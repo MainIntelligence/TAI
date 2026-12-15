@@ -52,8 +52,10 @@
    formula in it: Text). Sums (Σ_{i=1}^{n} body, or 1 + 3 + … + (2n + 1)) are function values defined by their
    own recursion (SUMS), so induction works on them like on told functions */
 /******************** FRACTIONS ***********************/
-/* An exact fraction n/d (d > 0, lowest terms): Poly's multipliers, so 1/2 + 1/2 = 1 and n/2 + n/2 = n.
-   PROBLEM: overflow past long long isn't caught (fine for proofs' small numbers) */
+//struct Q moved to Rewrite.h (numerals' values, for the engine too)
+/*(******************** FRACTIONS ***********************)
+(* An exact fraction n/d (d > 0, lowest terms): Poly's multipliers, so 1/2 + 1/2 = 1 and n/2 + n/2 = n.
+   PROBLEM: overflow past long long isn't caught (fine for proofs' small numbers) *)
 struct Q {
   long long n = 0, d = 1;
   Q() = default;
@@ -75,6 +77,7 @@ struct Q {
   std::string Str() const { return d == 1 ? std::to_string(n) : std::to_string(n) + "/" + std::to_string(d); }
 };
 
+*/
 using Mono = std::vector<std::string>;  //letters multiplied, sorted: {k, m} is k times m; {} a number alone; @f(...) a function's value
 inline std::map<std::string, std::pair<std::string, std::map<Mono, Q>>> polyApps;  //a function value's name => its function and argument (Poly::App)
 struct Poly {
@@ -1845,6 +1848,7 @@ struct Math {
   void Forms() const {
     userForms.clear();
     laws.clear();
+    told.clear();
     for (const Fact& f : w.facts) {
       if (!f.sure.Believed()) { continue; }
       bool neg = false;
@@ -1862,7 +1866,17 @@ struct Math {
       LettersOf(u.lhs, u.metas);
       if (plainFn) { u.metas.erase(u.lhs.name); }  //g(x, y): g is g, its arguments the pattern's
       Law law;
-      if (Classify(u.lhs, u.rhs, u.metas, law)) { laws.push_back(law); continue; }  //x ⊕ y = y ⊕ x
+      auto tell = [&]() {  //a law for the engine (Rewrite.h): either way, cited by its property's name
+        Rule r;
+        r.lhs = u.lhs;
+        r.rhs = u.rhs;
+        r.metas = law.metas.empty() ? u.metas : law.metas;  //x ∘ e = x: e is an element, not a letter to match
+        r.any = true;
+        r.from = "told";
+        r.name = NameOf(r, "");
+        told.push_back(r);
+      };
+      if (Classify(u.lhs, u.rhs, u.metas, law)) { laws.push_back(law); tell(); continue; }  //x ⊕ y = y ⊕ x
       //if (notation.Head(u.lhs.op) && notation.Head(u.lhs.op)->kind != "infix") { continue; }  //+, ^: not told
       //if (u.lhs.op == "+" || u.lhs.op == "−" || u.lhs.op == "·" || u.lhs.op == "/" || u.lhs.op == "^") { continue; }
       bool standard = (notation.Head(u.lhs.op) && notation.Head(u.lhs.op)->kind != "infix") || u.lhs.op == "+" || u.lhs.op == "−" || u.lhs.op == "·" || u.lhs.op == "/" || u.lhs.op == "^";
@@ -1870,7 +1884,7 @@ struct Math {
       bool structural = IsStructure(u.lhs);  //(a₁ … aₙ) + (b₁ … bₙ): + on vectors
       if (!told && !structural && !plainFn) {  //an identity of told things: a rule, big side to small
         std::function<bool(const Ex&)> algebraic = [&](const Ex& x) { if (!IsArith(x.op) && !x.IsNum() && !x.IsVar()) { return true; } for (const Ex& y : x.a) { if (algebraic(y)) { return true; } } return false; };
-        if ((algebraic(u.lhs) || algebraic(u.rhs)) && Orient(u.lhs, u.rhs, u.metas, law)) { laws.push_back(law); }
+        if ((algebraic(u.lhs) || algebraic(u.rhs)) && Orient(u.lhs, u.rhs, u.metas, law)) { laws.push_back(law); tell(); }
         continue;
       }
       std::vector<Ex> ts;
@@ -1898,6 +1912,7 @@ struct Math {
       u.fold = told && !(u.rhs.op == "+" || u.rhs.op == "−" || u.rhs.op == "·" || u.rhs.op == "/" || u.rhs.op == "^" || u.rhs.op == "neg" || u.rhs.IsNum() || u.rhs.IsVar());
       userForms.push_back(u);
     }
+    Rank();  //the engine's order: told distributive laws rank their operations
   }
 
   /******************** ALGEBRA ***********************/
@@ -1967,7 +1982,11 @@ struct Math {
     if (x) {
       Ex e;
       if (!HasWritten(x) || !ExOf(x, e)) { return false; }
-      Ex n = Sized(Normal(e));
+      //Ex n = Sized(Normal(e));
+      Ex n = Normal(e);
+      if (HasSum(n)) { normWhy.clear(); n = NormalOld(e); }  //sums over indices: the older normal form (Algebra.h NormOld)
+      else { n = Present(Simplest(n)); }
+      n = Sized(n);
       out.push_back(Capital(Eq(Formula(e), Formula(n))) + reasons() + ".");
       return true;
     }
@@ -1985,6 +2004,16 @@ struct Math {
     normWhy.clear();
     Ex NR = Normal(GR);
     std::string whyR = reasons();
+    if (!(NL == NR) && (HasSum(NL) || HasSum(NR))) {  //sums over indices: the older normal form (Algebra.h NormOld)
+      normWhy.clear();
+      NL = NormalOld(GL);
+      whyL = reasons();
+      normWhy.clear();
+      NR = NormalOld(GR);
+      whyR = reasons();
+    }
+    if (!HasSum(NL)) { NL = Present(NL); }
+    if (!HasSum(NR)) { NR = Present(NR); }
     NL = Sized(NL);
     NR = Sized(NR);
     std::string lets;
@@ -2007,7 +2036,13 @@ struct Math {
     numberForm = NumberForm;
     sizeEq.clear();
     Ex e;
-    std::string out = ExOf(t, e) ? Formula(Sized(Normal(e))) : "";
+    //std::string out = ExOf(t, e) ? Formula(Sized(Normal(e))) : "";
+    std::string out;
+    if (ExOf(t, e)) {
+      Ex n = Normal(e);
+      n = HasSum(n) ? NormalOld(e) : Present(Simplest(n));
+      out = Formula(Sized(n));
+    }
     sayStyle = before;
     return out;
   }

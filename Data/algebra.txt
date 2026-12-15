@@ -1,0 +1,34 @@
+//What the engine starts from (Rewrite.h BACKGROUND): written math, read once. Nothing else about any operation is
+//built in; numerals only count (2 + 3 = 5). Letters here are any numbers.
+
+//Names of properties: ∘ and ⋆ stand for any operations, e for an element. A rule of one of these shapes is cited
+//by its name (the commutativity of ⊕), and the engine treats it by its shape (Rewrite.h BAGS)
+name commutative: x ∘ y = y ∘ x
+name associative: (x ∘ y) ∘ z = x ∘ (y ∘ z)
+name identity: x ∘ e = x
+name identity: e ∘ x = x
+name absorbing: x ∘ e = e
+name absorbing: e ∘ x = e
+name idempotent: x ∘ x = x
+name distributive: x ∘ (y ⋆ z) = (x ∘ y) ⋆ (x ∘ z)
+name distributive: (y ⋆ z) ∘ x = (y ∘ x) ⋆ (z ∘ x)
+
+//Numbers
+x + y = y + x
+(x + y) + z = x + (y + z)
+x + 0 = x
+x·y = y·x
+(x·y)·z = x·(y·z)
+x·1 = x
+x·0 = 0
+x·(y + z) = x·y + x·z
+a·x + b·x = (a + b)·x
+x^a·x^b = x^(a + b)
+(x^a)^b = x^(a·b)
+(x·y)^a = x^a·y^a
+x^1 = x
+x^0 = 1
+1^x = 1
+define: x − y = x + (−1)·y
+define: −x = (−1)·x
+define: x/y = x·y^(−1)
