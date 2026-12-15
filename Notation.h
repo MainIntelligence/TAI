@@ -158,8 +158,20 @@ inline std::string Utf8(uint32_t cp) {
   else { s += (char)(0xF0 | (cp >> 18)); s += (char)(0x80 | ((cp >> 12) & 0x3F)); s += (char)(0x80 | ((cp >> 6) & 0x3F)); s += (char)(0x80 | (cp & 0x3F)); }
   return s;
 }
-//² => '2', ⁿ => 'n', ⁻ => '-'; 0 if cp isn't a superscript
+//Superscript letters (ᵃ ᵇ ᶜ ... ᶻ; no q: Unicode has none) and brackets, by plain character
+inline const std::map<char, std::string>& SuperLetters() {
+  static const std::map<char, std::string> m = {
+    {'a', "ᵃ"}, {'b', "ᵇ"}, {'c', "ᶜ"}, {'d', "ᵈ"}, {'e', "ᵉ"}, {'f', "ᶠ"}, {'g', "ᵍ"}, {'h', "ʰ"}, {'i', "ⁱ"}, {'j', "ʲ"},
+    {'k', "ᵏ"}, {'l', "ˡ"}, {'m', "ᵐ"}, {'n', "ⁿ"}, {'o', "ᵒ"}, {'p', "ᵖ"}, {'r', "ʳ"}, {'s', "ˢ"}, {'t', "ᵗ"}, {'u', "ᵘ"},
+    {'v', "ᵛ"}, {'w', "ʷ"}, {'x', "ˣ"}, {'y', "ʸ"}, {'z', "ᶻ"}, {'(', "⁽"}, {')', "⁾"}, {'=', "⁼"}};
+  return m;
+}
+//² => '2', ⁿ => 'n', ⁻ => '-', ᵏ => 'k'; 0 if cp isn't a superscript
 inline char Super(uint32_t cp) {
+  for (auto& [c, g] : SuperLetters()) {
+    int n;
+    if (c != 'i' && c != 'n' && CodeAt(g, 0, n) == cp) { return c; }
+  }
   if (cp == 0xB9) { return '1'; }
   if (cp == 0xB2) { return '2'; }
   if (cp == 0xB3) { return '3'; }
@@ -177,6 +189,8 @@ inline std::string SuperOf(char c) {
   if (c == 'n') { return "ⁿ"; }
   if (c == 'i') { return "ⁱ"; }
   if (c == '-') { return "⁻"; }
+  if (c == '+') { return "⁺"; }
+  if (auto it = SuperLetters().find(c); it != SuperLetters().end()) { return it->second; }
   return "";
 }
 inline bool Sub(uint32_t cp) { return cp >= 0x2080 && cp <= 0x2089; }  //₀ .. ₉
@@ -315,6 +329,7 @@ inline std::vector<Ex> Unfamily(const std::vector<Ex>& parts, size_t most = 1000
    (\dsum), 'F' \frac, '_' below, or the bracket or comma itself. sp: whitespace before it */
 struct MTok { char k = 0; std::string s; long long v = 0; bool sp = false; Ex sup; std::vector<Ex> subs; };  //subs: a letter's indices (aᵢ)
 inline bool ReadIndices(const std::string& txt, std::vector<Ex>& out);
+inline bool ReadFormula(const std::string& s, Ex& e);
 inline bool LexFormula(const std::string& s, std::vector<MTok>& out) {
   out.clear();
   bool sp = false;
@@ -422,9 +437,15 @@ inline bool LexFormula(const std::string& s, std::vector<MTok>& out) {
       bool neg = run[0] == '-';
       std::string body = neg ? run.substr(1) : run;
       if (body.empty()) { return false; }
-      if (std::isdigit((unsigned char)body[0])) { long long v = std::stoll(body); t.sup = Ex::Num(neg ? -v : v); }
+      //if (std::isdigit((unsigned char)body[0])) { long long v = std::stoll(body); t.sup = Ex::Num(neg ? -v : v); }
+      //else if (body.size() == 1) { t.sup = neg ? Ex::Op("neg", {Ex::Var(body)}) : Ex::Var(body); }
+      //else { return false; }
+      bool digits = true;
+      for (char d : body) { digits &= std::isdigit((unsigned char)d) != 0; }
+      if (digits) { long long v = std::stoll(body); t.sup = Ex::Num(neg ? -v : v); }
       else if (body.size() == 1) { t.sup = neg ? Ex::Op("neg", {Ex::Var(body)}) : Ex::Var(body); }
-      else { return false; }
+      else if (!ReadFormula(run, t.sup)) { return false; }  //2ⁿ⁺¹, 2²ⁿ, xᵐⁿ: the exponent is a formula
+      
       push(t);
       continue;
     }
@@ -1048,15 +1069,26 @@ struct MathWriter {
       std::string b = PrecOf(e.a[0]) < ATOM_PREC || (e.a[0].IsNum() && e.a[0].v < 0) ? Group(Write(e.a[0])) : Write(e.a[0]);
       if (Tex()) { return b + "^{" + Write(e.a[1]) + "}"; }
       if (st == Style::Text) {  //n², 2ⁿ
-        std::string x = e.a[1].IsNum() ? std::to_string(e.a[1].v) : e.a[1].IsVar() ? e.a[1].name : "", sup;
-        for (char c : x) { if (std::string u = SuperOf(c); !u.empty()) { sup += u; } else { sup.clear(); break; } }
+        //std::string x = e.a[1].IsNum() ? std::to_string(e.a[1].v) : e.a[1].IsVar() ? e.a[1].name : "", sup;
+        std::string x = Write(e.a[1]), sup;  //2ⁿ⁺¹, 2²ⁿ: an exponent of letters, digits and + − written raised
+        std::string plain;
+        for (size_t k = 0; k < x.size(); k++) {
+          if (x[k] == ' ') { continue; }
+          if (x.compare(k, 3, "−") == 0) { plain += '-'; k += 2; continue; }
+          plain += x[k];
+        }
+        bool fits = PrecOf(e.a[1]) >= JUXT_PREC || e.a[1].op == "+" || e.a[1].op == "−";
+        for (char c : plain) { if (std::string u = SuperOf(c); fits && !u.empty() && c != '(' && c != ')') { sup += u; } else { sup.clear(); break; } }
+        x = plain;
         if (!x.empty() && !sup.empty()) { return b + sup; }
       }
       return b + "^" + In(e.a[1], ATOM_PREC);
     }
     if (e.op == "·") { return Product(e); }
     if (e.op == "/" && Tex()) { return "\\frac{" + Write(e.a[0]) + "}{" + Write(e.a[1]) + "}"; }
-    if (e.op == "/" && PrecOf(e.a[0]) == ATOM_PREC && PrecOf(e.a[1]) == ATOM_PREC && !(e.a[0].IsNum() && e.a[0].v < 0)) { return Write(e.a[0]) + "/" + Write(e.a[1]); }  //1/2, n/2
+    //if (e.op == "/" && PrecOf(e.a[0]) == ATOM_PREC && PrecOf(e.a[1]) == ATOM_PREC && !(e.a[0].IsNum() && e.a[0].v < 0)) { return Write(e.a[0]) + "/" + Write(e.a[1]); }  //1/2, n/2
+    auto tight = [&](const Ex& x) { return PrecOf(x) == ATOM_PREC || (x.op == "^" && PrecOf(x.a[0]) == ATOM_PREC && st == Style::Text && Write(x).find('^') == std::string::npos); };
+    if (e.op == "/" && tight(e.a[0]) && tight(e.a[1]) && !(e.a[0].IsNum() && e.a[0].v < 0)) { return Write(e.a[0]) + "/" + Write(e.a[1]); }  //1/2, n/2, 9/10ⁿ
     if (e.op == "Σ") {
       std::string lim = "_{" + Letter(e.name) + "=" + Write(e.a[0]) + "}^{" + Write(e.a[1]) + "} ";
       if (e.a[1].IsVar() && e.a[1].name == "#" + e.name && e.a[0] == Ex::Num(1)) { lim = "_" + Letter(e.name) + " "; }  //over all j

@@ -684,3 +684,13 @@ DONE 2026-12-15 ALGEBRA (Algebra.h, Notation.h INDEXED LETTERS and FAMILIES, Mat
  PROBLEM: AB with A, B matrices is written as juxtaposition, which for told structures is fine, but a product of a
    matrix and a vector has no shape check (sizes are matched, not checked: [1 2][3 4] is read, then fails to match)
  PROBLEM: told laws and kinds are global until Forget, not per proof or story
+DONE 2026-12-15 LETTER EXPONENTS (Math.h Poly POWERS: IsPow, Pow, PowOf, MergePowers, Inverse; WritePowers; Notation.h
+ superscript letters ᵃ…ᶻ ⁺ ⁻ read and written). 2ⁿ⁺¹ = 2·2ⁿ, 2ⁿ·2ᵐ = 2ᵐ⁺ⁿ, 4ⁿ = 2²ⁿ (written 4ⁿ), (2ⁿ)³ = 8ⁿ,
+ 6ⁿ/3ⁿ = 2ⁿ, 2ⁿ·2⁻ⁿ = 1, (2ⁿ + 1)(2ⁿ − 1) = 4ⁿ − 1, 4^(1/2) = 2; f(n) = 2ⁿ, 1 + 2 + … + 2ⁿ = 2ⁿ⁺¹ − 1,
+ 9 + 90 + … + 9·10ⁿ = 10ⁿ⁺¹ − 1 (the largest n + 1 digit number), 9/10 + … + 9/10ⁿ = 1 − 1/10ⁿ (a repeating decimal cut
+ at n places), 2ⁿ ≥ n + 1, 2ⁿ ≥ 2n if n ≥ 1, 3ⁿ − 1 is even (induction on the exponent's letter); 2ⁿ ≥ n² refuted (n = 3)
+ PROBLEM: x·xⁿ isn't merged with xⁿ⁺¹'s written form for a letter base with a negative constant (x⁻¹·xⁿ vs xⁿ⁻¹);
+   (−1)ⁿ doesn't know (−1)²ⁿ = 1; 0ⁿ and (n + 1)ᵏ stay one factor (no binomial expansion)
+ PROBLEM: still no limits (0.999… = 1: needs a limit operation, or x = 0.999…, 10x − x = 9 with a shift rule), no
+   existence statements (positional numerals: every number below bᴺ has N digits, the witness by division)
+ PROBLEM: spoken powers (two to the n, two to the power of n) aren't read
