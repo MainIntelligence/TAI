@@ -84,8 +84,10 @@ marked `PROBLEM:` and finished work marked `DONE:`.
   equations over parts of any size (`(a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n)`,
   `[a_{ij}]·[b_{jk}] = [\sum_j a_{ij}b_{jk}]`), and laws told about an operation (`x ⊕ y = y ⊕ x`, `x ∘ e = x`) decide
   how it is simplified. A law about all vectors is proved through a general one, `u = (u₁ … uₙ)` (Algebra.h).
-- **Numbers are fractions.** Coefficients are exact rationals (`1/2 + 1/3 = 5/6`, `0.1 + 0.2 = 0.3`); exponents are
-  still whole numbers, so `2ⁿ` and limits (repeating decimals) are beyond the prover for now (todo.txt).
+- **Numbers are fractions, exponents can be letters.** Coefficients are exact rationals (`1/2 + 1/3 = 5/6`,
+  `0.1 + 0.2 = 0.3`); powers like `2ⁿ⁺¹ = 2·2ⁿ`, `6ⁿ/3ⁿ = 2ⁿ` are in normal form, so geometric sums
+  (`9/10 + … + 9/10ⁿ = 1 − 1/10ⁿ`) and `2ⁿ ≥ n + 1` are proved by induction. Limits (`0.999… = 1`) and existence
+  statements (every number has N digits) are not yet (todo.txt).
 - **Nonsense gets said to be nonsense.** A reply to something that isn't a whole statement, question or command (a
   bare letter, a fragment) is "I don't understand what you're trying to say."
 - **Users define notation by saying it.** `x ⊕ y = x + y + 1` defines an operator, and

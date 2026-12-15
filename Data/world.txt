@@ -579,7 +579,7 @@ reply: x is even if and only if x is two times some number x is odd if and only 
 reply: what is 1/2 + 1/3? => 1/2 + 1/3 = 5/6.
 reply: prove that n/2 + n/2 = n => Let n be any number. n/2 + n/2 = n and n = n. So n/2 + n/2 = n.
 reply: prove that 0.1 + 0.2 = 0.3 => 0.1 + 0.2 = 3/10 and 0.3 = 3/10. So 0.1 + 0.2 = 0.3.
-reply: prove that 2^(-1) = 1/2 => 2^(−1) = 1/2. So 2^(−1) = 1/2.
+reply: prove that 2^(-1) = 1/2 => 2⁻¹ = 1/2. So 2⁻¹ = 1/2.
 notate: aᵢ + a_{i+1} => aᵢ + aᵢ₊₁
 tex: a_{ij} + a_{1,n} => \(a_{ij} + a_{1,n}\)
 notate: (a_1 ... a_n) => (a₁ … aₙ)
@@ -610,3 +610,30 @@ reply: x ∧ 0 = 0 simplify (a ∧ b) ∧ 0 => a ∧ b ∧ 0 = 0, by the absorbi
 reply: x ⊕ y = y ⊕ x what is (a ⊕ b) + (b ⊕ a)? => a ⊕ b + b ⊕ a = 2(a ⊕ b), by the commutativity of ⊕.
 reply: x is a number x(y+1) => I don't understand what you're trying to say.
 reply: the dog barked the cat => I don't understand what you're trying to say.
+
+//Letter exponents (Math.h POWERS): powers as factors in normal form, written raised; induction on an exponent's letter
+reply: what is 2^n · 2^m? => 2ⁿ·2ᵐ = 2ᵐ⁺ⁿ.
+reply: what is x^(k+2)? => xᵏ⁺² = x²xᵏ.
+reply: what is 4^n? => 4ⁿ = 4ⁿ.
+reply: what is 2ⁿ⁺¹ − 2ⁿ? => 2ⁿ⁺¹ − 2ⁿ = 2ⁿ.
+reply: what is 6^n/3^n? => 6ⁿ/3ⁿ = 2ⁿ.
+reply: what is 2^n·2^(−n)? => 2ⁿ·2⁻ⁿ = 1.
+reply: what is (1/2)^n · 2^(n+1)? => (1/2)ⁿ·2ⁿ⁺¹ = 2.
+reply: what is (2^n)^3? => (2ⁿ)³ = 8ⁿ.
+reply: what is (2^n + 1)(2^n − 1)? => (2ⁿ + 1)(2ⁿ − 1) = 4ⁿ − 1.
+reply: what is 2^n · 5^n? => 2ⁿ·5ⁿ = 10ⁿ.
+reply: what is 4^(1/2)? => 4^(1/2) = 2.
+notate: 2^(n+1) + x^(2k) + 10^(−k) => 2ⁿ⁺¹ + x²ᵏ + 10⁻ᵏ
+tex: 2^(n+1) => \(2^{n + 1}\)
+simplify: (4^n − 1)/3 + 4^n => 4ⁿ⁺¹/3 − 1/3
+reply: prove that 2^n + 2^n = 2^(n+1) => Let n be any number. 2ⁿ + 2ⁿ = 2ⁿ⁺¹ and 2ⁿ⁺¹ = 2ⁿ⁺¹. So 2ⁿ + 2ⁿ = 2ⁿ⁺¹.
+reply: f(0) = 1 f(n+1) = 2f(n) prove that f(n) = 2^n => By induction on n. When n = 0, f(n) = 1 and 2ⁿ = 1. Suppose f(k) = 2ᵏ, for some number k. When n = k + 1, f(n) = 2f(k), by the definition of f. That is 2ᵏ⁺¹, because f(k) = 2ᵏ. And 2ⁿ = 2ᵏ⁺¹ too. So f(n) = 2ⁿ.
+reply: prove that 1 + 2 + 4 + ... + 2^n = 2^(n+1) − 1 => By induction on n. When n = 0, 1 + 2 + 4 + … + 2ⁿ = 1 and 2ⁿ⁺¹ − 1 = 1. Suppose 1 + 2 + 4 + … + 2ᵏ = 2ᵏ⁺¹ − 1, for some number k. When n = k + 1, 1 + 2 + 4 + … + 2ⁿ = 2ᵏ⁺¹ + (1 + 2 + … + 2ᵏ), by the definition of the sum. That is 2ᵏ⁺² − 1, because 1 + 2 + 4 + … + 2ᵏ = 2ᵏ⁺¹ − 1. And 2ⁿ⁺¹ − 1 = 2ᵏ⁺² − 1 too. So 1 + 2 + 4 + … + 2ⁿ = 2ⁿ⁺¹ − 1.
+reply: prove that 9 + 90 + ... + 9·10^n = 10^(n+1) − 1 => By induction on n. When n = 0, 9 + 90 + … + 9·10ⁿ = 9 and 10ⁿ⁺¹ − 1 = 9. Suppose 9 + 90 + … + 9·10ᵏ = 10ᵏ⁺¹ − 1, for some number k. When n = k + 1, 9 + 90 + … + 9·10ⁿ = 9·10ᵏ⁺¹ + (9 + 90 + … + 9·10ᵏ), by the definition of the sum. That is 10ᵏ⁺² − 1, because 9 + 90 + … + 9·10ᵏ = 10ᵏ⁺¹ − 1. And 10ⁿ⁺¹ − 1 = 10ᵏ⁺² − 1 too. So 9 + 90 + … + 9·10ⁿ = 10ⁿ⁺¹ − 1.
+reply: prove that 9/10 + 9/100 + ... + 9/10^n = 1 − 1/10^n => By induction on n. When n = 0, 9/10 + 9/100 + … + 9/10ⁿ = 0 and 1 − 1/10ⁿ = 0. Suppose 9/10 + 9/100 + … + 9/10ᵏ = 1 − 1/10ᵏ, for some number k. When n = k + 1, 9/10 + 9/100 + … + 9/10ⁿ = 9/10ᵏ⁺¹ + (9/10 + 9/100 + … + 9/10ᵏ), by the definition of the sum. That is 1 − 1/10ᵏ⁺¹, because 9/10 + 9/100 + … + 9/10ᵏ = 1 − 1/10ᵏ. And 1 − 1/10ⁿ = 1 − 1/10ᵏ⁺¹ too. So 9/10 + 9/100 + … + 9/10ⁿ = 1 − 1/10ⁿ.
+reply: prove that 2^n ≥ n + 1 => By induction on n. When n = 0, 2ⁿ = 1 and n + 1 = 1, and 1 ≥ 1. Suppose 2ᵏ ≥ k + 1, for some number k. When n = k + 1, 2ⁿ = 2ᵏ⁺¹ and n + 1 = k + 2. So from k to k + 1, 2ⁿ grows by 2ᵏ and n + 1 by 1. 2ᵏ ≥ 1. So 2ⁿ stays at least n + 1. So 2ⁿ ≥ n + 1.
+reply: prove that 2^n ≥ 2n if n ≥ 1 => By induction on n, from 1. When n = 1, 2ⁿ = 2 and 2n = 2, and 2 ≥ 2. Suppose 2ᵏ ≥ 2k, for some number k ≥ 1. When n = k + 1, 2ⁿ = 2ᵏ⁺¹ and 2n = 2k + 2. So from k to k + 1, 2ⁿ grows by 2ᵏ and 2n by 2. 2ᵏ ≥ 2, because 2ᵏ ≥ 2k and k ≥ 1. So 2ⁿ stays at least 2n. So 2ⁿ ≥ 2n if n ≥ 1.
+reply: prove that 2^n ≥ n² => By induction on n. When n = 0, 2ⁿ = 1 and n² = 0, and 1 ≥ 0. Suppose 2ᵏ ≥ k², for some number k. I could not show that 2ᵏ⁺¹ ≥ (k + 1)², so I tried the next numbers. When n = 3, 2ⁿ = 8, but n² = 9, and 8 < 9. So it is not true that 2ⁿ ≥ n².
+reply: prove that 3^n ≥ 1 => Let n be any number. 3ⁿ − 1 is at least 0, because 3ⁿ ≥ 3⁰ and 3⁰ = 1, so 3ⁿ ≥ 1. So 3ⁿ ≥ 1.
+reply: x is even if and only if x is two times some number prove that 3^n − 1 is even => By induction on n. When n = 0, 3ⁿ − 1 = 0, which is even. Suppose 3ᵏ − 1 is even, for some number k: then 3ᵏ − 1 = 2m for some number m. When n = k + 1, 3ⁿ − 1 = 3ᵏ − 1 + 2·3ᵏ. That is 2·3ᵏ + 2m, because 3ᵏ − 1 = 2m. That is 2(3ᵏ + m), and 3ᵏ + m is a number, so 3ⁿ − 1 is even. So 3ⁿ − 1 is even.
+proof: prove that 2^n > n => By induction on \(n\). When \(n = 0\), \(2^{n} = 1\) and \(n = 0\), and \(1 > 0\). Suppose \(2^{k} > k\), for some number \(k\). When \(n = k + 1\), \(2^{n} = 2^{k + 1}\) and \(n = k + 1\). So from \(k\) to \(k + 1\), \(2^{n}\) grows by \(2^{k}\) and \(n\) by \(1\). \(2^{k} \ge 1\). So \(2^{n}\) stays greater than \(n\). So \(2^{n} > n\).

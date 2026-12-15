@@ -39,8 +39,12 @@
    //PROBLEM: no powers, division or inequalities; witnesses are whole numbers only
    //PROBLEM: powers only to a number (n², not 2ⁿ); division only where it's exact; witnesses are whole numbers only
    Multipliers are fractions (Q: 1/2 + 1/3 = 5/6, n/2 + n/2 = n, 2.5); division by a number is a fraction
-   PROBLEM: powers only to a number (n², 2^(-1), not 2ⁿ: exponents aren't Polys), so positional numerals (bᴺ) and
-     geometric sums (repeating decimals: Σ 9/10ᵏ = 1 − 1/10ⁿ) can't be stated; no limits; witnesses are whole numbers
+   //PROBLEM: powers only to a number (n², 2^(-1), not 2ⁿ: exponents aren't Polys), so positional numerals (bᴺ) and
+   //  geometric sums (repeating decimals: Σ 9/10ᵏ = 1 − 1/10ⁿ) can't be stated; no limits; witnesses are whole numbers
+   Letter exponents (Poly POWERS): 2ⁿ⁺¹ = 2·2ⁿ, 4ⁿ = 2²ⁿ, 6ⁿ/3ⁿ = 2ⁿ; geometric sums prove by induction
+   (9/10 + … + 9/10ⁿ = 1 − 1/10ⁿ); a power of a number at least one is at least one (2ⁿ ≥ n + 1 by induction on n)
+   PROBLEM: no limits (0.999… = 1), no "for every N there is" (positional numerals: every number below bᴺ has N
+     digits), witnesses are whole numbers; spoken powers (two to the n) aren't read
    PROBLEM: a proof isn't kept as a belief with its steps as reasons yet (why? after a proof)
    Written math (Notation.h): a formula is one token, read into Ex, its term built from Ex (+(n*, 1), Σ(i*, 1, n*,
    i*)); spoken terms are read into Ex flat (Flatten), so both reach Poly the same way (Eval). Proofs are said in a
@@ -97,7 +101,8 @@ struct Poly {
         Mono m = a;
         m.insert(m.end(), b.begin(), b.end());
         std::ranges::sort(m);
-        r = r + Poly{{{m, x * y}}};
+        //r = r + Poly{{{m, x * y}}};
+        r = r + MergePowers(m, x * y);
       }
     }
     return r;
@@ -137,13 +142,156 @@ struct Poly {
   }
   static std::string Fn(const std::string& a) { return polyApps.at(a).first; }
   static Poly Arg(const std::string& a) { Poly p; p.c = polyApps.at(a).second; return p; }
+  //An argument's parts by place (‹1›, ‹2›, ...): g(x, y), a_{ij}, a power's base and exponent
+  static std::vector<Poly> Places(const Poly& arg) {
+    std::vector<Poly> out;
+    for (int k = 1;; k++) {
+      std::string mark = "‹" + std::to_string(k) + "›";
+      Poly at;
+      for (auto& [m, v] : arg.c) {
+        auto it = std::ranges::find(m, mark);
+        if (it == m.end()) { continue; }
+        Mono rest = m;
+        rest.erase(rest.begin() + (it - m.begin()));
+        at.c[rest] = v;
+      }
+      if (at.c.empty()) { break; }
+      out.push_back(at);
+    }
+    return out;
+  }
+
+  /* POWERS. bᴱ with E not a whole number is one factor, @^ with base and exponent by place, in a normal form:
+       a whole constant in E is multiplied out             2ⁿ⁺¹ = 2·2ⁿ, x^(k+2) = x²xᵏ
+       a number base is its primes, a product its factors 4ⁿ = 2²ⁿ, 6ⁿ = 2ⁿ3ⁿ, (1/2)ⁿ = 2⁻ⁿ, (xy)ⁿ = xⁿyⁿ
+       a power's power multiplies exponents                (2ⁿ)ᵐ = 2ⁿᵐ
+       powers of one base in a product add exponents       2ⁿ·2ᵐ = 2ⁿ⁺ᵐ, 2ⁿ·2⁻ⁿ = 1
+     so equal powers are one factor. Substituting a number for the exponent's letter works it out (2ⁿ, n = 3: 8).
+     PROBLEM: a letter times its power isn't merged (x·xⁿ stays, x^(n+1) is written x·xⁿ: the same form, but
+       x⁻¹·xⁿ and x^(n−1) differ); (−1)ⁿ doesn't know (−1)²ⁿ = 1; 0ⁿ stays a power; a sum's power stays one factor */
+  static bool IsPow(const std::string& x) { return x.starts_with("@^"); }
+  static Poly Base(const std::string& x) { return Places(Arg(x))[0]; }
+  static Poly Exp(const std::string& x) { auto ps = Places(Arg(x)); return ps.size() > 1 ? ps[1] : Poly{}; }
+  static Poly RawPow(const Poly& b, const Poly& e) {  //bᴱ as one factor, as given
+    if (e.c.empty()) { return Num(1); }
+    Poly arg = b * Letter("‹1›") + e * Letter("‹2›");
+    std::string n = "@^(" + b.Key() + ")(" + e.Key() + ")";
+    polyApps[n] = {"^", arg.c};
+    return Letter(n);
+  }
+  static std::vector<std::pair<long long, int>> Primes(long long n) {
+    std::vector<std::pair<long long, int>> out;
+    for (long long p = 2; p * p <= n; p++) {
+      int k = 0;
+      while (n % p == 0) { n /= p; k++; }
+      if (k) { out.push_back({p, k}); }
+    }
+    if (n > 1) { out.push_back({n, 1}); }
+    return out;
+  }
+  //b to a whole number k (negative only for a number base); false if it can't be
+  static bool WholePow(const Poly& b, long long k, Poly& p) {
+    if (k > 64 || k < -64) { return false; }
+    Poly x = b;
+    if (k < 0) {
+      if (!b.Const() || b.Coef() == 0) { return false; }
+      x = Num(Q(1) / b.Coef());
+    }
+    p = Num(1);
+    for (long long i = 0; i < std::abs(k); i++) { p = p * x; }
+    return true;
+  }
+  static bool Pow(const Poly& b, const Poly& e, Poly& p) {
+    Q c = e.Coef();
+    long long whole = c.Whole() ? c.n : 0;
+    Poly rest = e - Num(whole);
+    if (rest.c.empty()) {
+      if (WholePow(b, whole, p)) { return true; }
+      if (b.c.size() != 1) { return false; }
+      rest = e;  //x⁻¹: kept as a power
+      whole = 0;
+    }
+    Poly head;
+    if (!WholePow(b, whole, head)) { return false; }
+    p = head * PowOf(b, rest);
+    return true;
+  }
+  static Poly PowOf(const Poly& b, const Poly& e) {  //bᴱ, E with no whole constant: factor by factor
+    if (b.c.size() != 1) { return RawPow(b, e); }  //(n + 1)ᵏ: one factor
+    auto& [m, q] = *b.c.begin();
+    Poly r = Num(1);
+    if (q != 1) {
+      if (q < 0) { r = r * RawPow(Num(-1), e); }
+      long long n = q.n < 0 ? -q.n : q.n;
+      for (auto& [pr, k] : Primes(n)) { r = r * RawPow(Num(pr), e * Q(k)); }
+      for (auto& [pr, k] : Primes(q.d)) { r = r * RawPow(Num(pr), e * Q(-k)); }
+    }
+    for (const std::string& x : m) {
+      if (IsPow(x)) { Poly t; if (Pow(Base(x), Exp(x) * e, t)) { r = r * t; } else { r = r * RawPow(Base(x), Exp(x) * e); } }
+      else { r = r * RawPow(Letter(x), e); }
+    }
+    return r;
+  }
+  //1/b for b a number times powers (3·2ⁿ: 2⁻ⁿ/3); false for anything else (a letter, a sum)
+  static bool Inverse(const Poly& b, Poly& inv) {
+    if (b.c.size() != 1 || b.c.begin()->second == 0) { return false; }
+    auto& [m, q] = *b.c.begin();
+    inv = Num(Q(1) / q);
+    for (const std::string& x : m) {
+      if (!IsPow(x)) { return false; }
+      Poly t;
+      if (!Pow(Base(x), Exp(x) * Q(-1), t)) { return false; }
+      inv = inv * t;
+    }
+    return true;
+  }
+  //A product's powers of one base made one: 2ⁿ·2ᵐ = 2ⁿ⁺ᵐ
+  static Poly MergePowers(const Mono& m, Q k) {
+    int n = 0;
+    for (const std::string& x : m) { n += IsPow(x); }
+    if (n < 2) { return Poly{{{m, k}}}; }
+    Mono rest;
+    std::map<std::string, std::pair<Poly, Poly>> by;  //base key => base, summed exponent
+    for (const std::string& x : m) {
+      if (!IsPow(x)) { rest.push_back(x); continue; }
+      Poly b = Base(x);
+      auto& [bb, ee] = by[b.Key()];
+      bb = b;
+      ee = ee + Exp(x);
+    }
+    bool merged = by.size() < (size_t)n;
+    if (!merged) { return Poly{{{m, k}}}; }
+    Poly r = Poly{{{rest, k}}};
+    for (auto& [key, be] : by) {
+      Poly t;
+      if (!Pow(be.first, be.second, t)) { t = RawPow(be.first, be.second); }
+      Poly s;  //multiplied in without merging again (one factor per base now)
+      for (auto& [rm, rv] : r.c) {
+        for (auto& [tm, tv] : t.c) {
+          Mono u = rm;
+          u.insert(u.end(), tm.begin(), tm.end());
+          std::ranges::sort(u);
+          if ((s.c[u] += rv * tv) == 0) { s.c.erase(u); }
+        }
+      }
+      r = s;
+    }
+    return r;
+  }
   //Letter l put as by: x => 2k + 1 (in function values too: f of x => f of 2k + 1)
   Poly Subst(const std::string& l, const Poly& by) const {
     Poly r;
     for (auto& [m, v] : c) {
       Poly t = Num(v);
       //for (const std::string& x : m) { t = t * (x == l ? by : Letter(x)); }
-      for (const std::string& x : m) { t = t * (x == l ? by : IsApp(x) ? App(Fn(x), Arg(x).Subst(l, by)) : Letter(x)); }
+      for (const std::string& x : m) {
+        if (IsPow(x)) {  //2ⁿ, n = 3: 8
+          Poly b = Base(x).Subst(l, by), e = Exp(x).Subst(l, by), v;
+          t = t * (Pow(b, e, v) ? v : RawPow(b, e));
+          continue;
+        }
+        t = t * (x == l ? by : IsApp(x) ? App(Fn(x), Arg(x).Subst(l, by)) : Letter(x));
+      }
       r = r + t;
     }
     return r;
@@ -165,6 +313,7 @@ struct Poly {
     for (auto& [m, v] : c) {
       for (const std::string& x : m) {
         if (!IsApp(x)) { out.insert(x); continue; }
+        if (IsPow(x)) { for (const Poly& part : Places(Arg(x))) { for (const std::string& y : part.Letters()) { out.insert(y); } } continue; }
         for (const std::string& y : Arg(x).Letters()) { out.insert(y); }
       }
     }
@@ -463,7 +612,10 @@ struct Math {
     if (e.op == "^") {
       Poly b, x;
       //if (!Eval(e.a[0], b) || !Eval(e.a[1], x) || !x.Const() || x.Value() < 0 || x.Value() > 64) { return false; }
-      if (!Eval(e.a[0], b) || !Eval(e.a[1], x) || !x.Const() || !x.Coef().Whole() || x.Value() > 64 || x.Value() < -64) { return false; }
+      //if (!Eval(e.a[0], b) || !Eval(e.a[1], x) || !x.Const() || !x.Coef().Whole() || x.Value() > 64 || x.Value() < -64) { return false; }
+      if (!Eval(e.a[0], b) || !Eval(e.a[1], x)) { return false; }
+      if (!x.Const() || !x.Coef().Whole()) { return Poly::Pow(b, x, p); }  //2ⁿ, x^(k+1), 4^(1/2) (Poly POWERS)
+      if (x.Value() > 64 || x.Value() < -64) { return false; }
       if (x.Value() < 0) {  //2⁻¹ = 1/2: a number's only
         if (!b.Const() || b.Coef() == 0) { return false; }
         b = Poly::Num(Q(1) / b.Coef());
@@ -475,8 +627,12 @@ struct Math {
     if (e.op == "/") {  //by a number: a fraction (n/2); by an expression with letters: not a normal form
       Poly a, b;
       //return Eval(e.a[0], a) && Eval(e.a[1], b) && b.Const() && a.Divides(b.Value(), p);
-      if (!Eval(e.a[0], a) || !Eval(e.a[1], b) || !b.Const() || b.Coef() == 0) { return false; }
-      p = a * (Q(1) / b.Coef());
+      //if (!Eval(e.a[0], a) || !Eval(e.a[1], b) || !b.Const() || b.Coef() == 0) { return false; }
+      if (!Eval(e.a[0], a) || !Eval(e.a[1], b)) { return false; }
+      Poly inv;
+      if (b.Const() && b.Coef() != 0) { inv = Poly::Num(Q(1) / b.Coef()); }
+      else if (!Poly::Inverse(b, inv)) { return false; }  //by powers: 6ⁿ/3ⁿ = 2ⁿ
+      p = a * inv;
       return true;
     }
     if (e.op == "sub") {  //aᵢ: a's value at i (a function of its index); several: each index marked by place (‹1›, ‹2›)
@@ -603,6 +759,9 @@ struct Math {
     for (auto& [m, v] : p.c) { if (!m.empty()) { ms.push_back({m, v}); } }
     std::ranges::stable_sort(ms, [](auto& a, auto& b) { return a.first.size() > b.first.size(); });
     if (p.c.contains({})) { ms.push_back({{}, p.c.at({})}); }
+    bool allNeg = true;
+    for (size_t i = 0; i + 1 < ms.size(); i++) { allNeg &= ms[i].second < 0; }
+    if (ms.size() > 1 && allNeg && ms.back().first.empty() && ms.back().second > 0) { std::rotate(ms.begin(), ms.end() - 1, ms.end()); }  //1 − 1/10ᵏ, not −1/10ᵏ + 1
     Ex e;
     bool first = true;
     for (auto& [m, v] : ms) {
@@ -613,7 +772,59 @@ struct Math {
     return e;
   }
   static Ex NumEx(Q k) { return k.Whole() ? Ex::Num(k.n) : Ex::Op("/", {Ex::Num(k.n), Ex::Num(k.d)}); }  //1/2: as written
+  /* Powers as they'd be written: prime bases with one exponent joined (2ᵏ5ᵏ = 10ᵏ), a whole multiple taken into
+     the base (2²ⁿ = 4ⁿ), the multiplier folded in where it's a power of the base (4·2ⁿ = 2ⁿ⁺², 1/10 · 10⁻ᵏ = 10⁻ᵏ⁻¹),
+     negative exponents under the line (10⁻ᵏ: 1/10ᵏ). up: factors written over the line, down: under it */
+  static void WritePowers(std::vector<std::string>& fs, Q& k, std::vector<Ex>& up, std::vector<Ex>& down) {
+    struct Group { Q base = 1; Poly exp; };
+    std::map<std::string, Group> gs;  //by the exponent's key once its whole content is taken out
+    std::vector<std::string> keep;
+    for (const std::string& x : fs) {
+      if (!Poly::IsPow(x)) { keep.push_back(x); continue; }
+      Poly b = Poly::Base(x), e = Poly::Exp(x);
+      bool whole = e.Whole() && !e.c.empty();
+      if (!b.Const() || !b.Coef().Whole() || !whole) { up.push_back(AppEx(x)); continue; }
+      long long g = 0;
+      for (auto& [m, v] : e.c) { g = std::gcd(g, v.n < 0 ? -v.n : v.n); }
+      if (e.c.begin()->second < 0) { g = -g; }  //exponent's first term positive: 2⁻ᵏ is (1/2)ᵏ
+      Poly r = e * (Q(1) / Q(g));
+      Q bg = 1;
+      for (long long i = 0; i < std::abs(g); i++) { bg = bg * b.Coef(); }
+      if (g < 0) { bg = Q(1) / bg; }
+      Group& gr = gs[r.Key()];
+      gr.base = gr.base * bg;
+      gr.exp = r;
+    }
+    fs = keep;
+    for (auto& [key, gr] : gs) {
+      Poly e = gr.exp;
+      Q b = gr.base;
+      if (b == 1) { continue; }
+      bool under = b.n == 1;  //(1/10)ᵏ: 10ᵏ under the line
+      long long B = under ? b.d : b.n;
+      if (b.n != 1 && b.d != 1) { up.push_back(Ex::Op("^", {NumEx(b), FromPoly(e)})); continue; }
+      while (B > 1) {  //the multiplier's own powers of B folded in: 4·2ⁿ = 2ⁿ⁺²
+        if (!under && k.n % B == 0) { k = Q(k.n / B, k.d); e = e + Poly::Num(1); continue; }
+        if (under && k.d % B == 0) { k = Q(k.n, k.d / B); e = e + Poly::Num(1); continue; }
+        break;
+      }
+      (under ? down : up).push_back(Ex::Op("^", {Ex::Num(B), FromPoly(e)}));
+    }
+  }
   static Ex MonoEx(const Mono& m, Q k) {
+    std::vector<Ex> up, down;
+    std::vector<std::string> pf(m.begin(), m.end());
+    WritePowers(pf, k, up, down);
+    if (!up.empty() || !down.empty()) {  //with powers: the rest, then powers; under the line what's negative
+      Ex top = MonoEx(Mono(pf.begin(), pf.end()), Q(k.n < 0 ? -k.n : k.n));
+      bool one = top.IsNum() && top.v == 1;
+      for (const Ex& x : up) { top = one ? x : Ex::Op("·", {top, x}); one = false; }
+      if (k.n < 0) { top = Ex::Op("neg", {top}); }
+      Ex bot = Ex::Num(k.d);
+      bool none = k.d == 1;
+      for (const Ex& x : down) { bot = none ? x : Ex::Op("·", {bot, x}); none = false; }
+      return none ? top : Ex::Op("/", {top, bot});
+    }
     std::vector<std::string> fs;
     for (const std::string& x : m) { if (!Poly::IsApp(x)) { fs.push_back(x); } }
     for (const std::string& x : m) { if (Poly::IsApp(x)) { fs.push_back(x); } }
@@ -637,6 +848,7 @@ struct Math {
   static Ex AppEx(const std::string& a) {  //f(m + 1), or a sum: Σ_{i=1}^{m+1} i (as it was read: 1 + 2 + … + (m + 1))
     std::string f = Poly::Fn(a);
     Poly arg = Poly::Arg(a);
+    if (Poly::IsPow(a)) { return Ex::Op("^", {FromPoly(Poly::Base(a)), FromPoly(Poly::Exp(a))}); }  //2ⁿ
     if (f.starts_with("_")) {  //aᵢ, a_{ij}: its indices back from their places
       std::vector<Ex> idx;
       for (int k = 1;; k++) {
@@ -726,7 +938,7 @@ struct Math {
   //A letter, or a function's value: of(f*, plus(n*, 1))
   static uint32_t FactorTerm(const std::string& x) {
     if (!Poly::IsApp(x)) { return LetterTerm(x); }
-    if (sumDefs.contains(Poly::Fn(x))) { return TermOf(AppEx(x)); }  //a sum: as written
+    if (sumDefs.contains(Poly::Fn(x)) || Poly::IsPow(x)) { return TermOf(AppEx(x)); }  //a sum, a power: as written
     return MkApp(World::Word("of", "preposition"), {LetterTerm(Poly::Fn(x)), ToTerm(Poly::Arg(x))});
   }
   //A product of letters times k, as a term: times(2, times(k, m))
@@ -893,8 +1105,16 @@ struct Math {
      as its least plus a number (m: three plus m), every multiplier is then at least zero. why: the letters whose
      least mattered */
   static bool NonNeg(const Poly& p, const std::map<std::string, long long>& low, bool strict, std::set<std::string>* why = nullptr) {
-    if (!p.Apps().empty()) { return false; }
+    //if (!p.Apps().empty()) { return false; }
     Poly q = p;
+    int t = 0;
+    for (const std::string& a : p.Apps()) {  //bᴱ, b ≥ 1 a whole number, E at least 0: one plus some number
+      if (!Poly::IsPow(a)) { return false; }
+      Poly b = Poly::Base(a), e = Poly::Exp(a);
+      if (!b.Const() || !b.Coef().Whole() || b.Value() < 1) { return false; }
+      for (auto& [m, v] : e.c) { if (v < 0) { return false; } }
+      q = q.SubstApp(a, Poly::Num(1) + Poly::Letter("#t" + std::to_string(t++)));
+    }
     for (auto& [l, v] : low) {
       if (!v || !p.Letters().contains(l)) { continue; }
       q = q.Subst(l, Poly::Letter(l) + Poly::Num(v));
@@ -1172,6 +1392,15 @@ struct Math {
   //g with v put as at, said: f of m is m times m
   std::string SayAt(const Goal& g, const std::string& v, const Poly& at) const { return Left(g, v, &at) + Rel(g) + (g.rel ? Right(g, v, &at) : ""); }
   //The letter to step on: said (by induction on n), else what the definitions' arguments step on, else the bounded or first free letter
+  //Is there a power with a letter in its exponent (2ⁿ)? Its letter, else ""
+  static std::string PowerLetter(const Poly& p) {
+    for (const std::string& a : p.Apps()) {
+      if (!Poly::IsPow(a)) { continue; }
+      std::set<std::string> ls = Poly::Exp(a).Letters();
+      if (!ls.empty()) { return *ls.rbegin(); }
+    }
+    return "";
+  }
   std::string InductionLetter(const Goal& g, const std::map<std::string, FnDef>& fs) const {
     std::string v;
     for (const Poly* p : {&g.expr, &g.rhs}) {
@@ -1181,6 +1410,7 @@ struct Math {
       }
     }
     if (!v.empty()) { return v; }
+    for (const Poly* p : {&g.expr, &g.rhs}) { if (std::string l = PowerLetter(*p); !l.empty()) { return l; } }  //2ⁿ ≥ n + 1: on n
     for (auto& [l, lo] : g.low) { return l; }
     std::set<std::string> free = g.expr.Letters();
     for (const std::string& l : g.rhs.Letters()) { free.insert(l); }
@@ -1374,7 +1604,8 @@ struct Math {
     //ls minus rs: written as one expression (n² − 2n, x − (y + 1))
     std::string diff = ls + " minus " + rs;
     if (Ex a, b; Notated() && ExOf(g.said ? g.said : ToTerm(g.expr), a) && ExOf(g.rsaid ? g.rsaid : ToTerm(g.rhs), b)) { diff = Formula(Ex::Op("−", {a, b})); }
-    if (SayP(d) != diff) { steps.push_back(Eq(Capital(diff), SayP(d)) + "."); }
+    bool shown = SayP(d) != diff;
+    if (shown) { steps.push_back(Eq(Capital(diff), SayP(d)) + "."); }
     if (!why.empty()) {
       Poly q = d;
       std::string put;
@@ -1384,8 +1615,18 @@ struct Math {
         put += std::string(put.empty() ? "" : " and ") + Eq(Lt(l), SayP(Poly::Letter(j) + Poly::Num(g.low.at(l)))) + " for some number " + Lt(j);
       }
       steps.push_back(Capital(put) + ", so " + Eq(diff, SayP(q)) + ".");
+      shown = true;
     }
-    steps.push_back(std::string("That is ") + (g.rel == '>' ? "more than " : "at least ") + Expr(Num(0)) + ", so " + ls + Rel(g) + rs + ".");
+    std::string pows;  //why a power counts as at least one: 3ⁿ ≥ 1
+    for (const std::string& a : d.Apps()) {
+      if (!Poly::IsPow(a)) { continue; }
+      //std::string w = AtLeast(Formula(AppEx(a)), Expr(Num(1)));
+      Ex pw = AppEx(a), zero = Ex::Op("^", {pw.a[0], Ex::Num(0)});  //3ⁿ ≥ 3⁰ = 1: a base at least one, an exponent at least zero
+      std::string w = Notated() ? Formula(Ex::Op("≥", {pw, zero})) + " and " + Formula(Ex::Op("=", {zero, Ex::Num(1)})) : AtLeast(Formula(pw), Expr(Num(1)));
+      if (pows.find(w) == std::string::npos) { pows += (pows.empty() ? "" : " and ") + w; }
+    }
+    std::string that = shown ? std::string("That") : Capital(diff);
+    steps.push_back(that + " is " + (g.rel == '>' ? "more than " : "at least ") + Expr(Num(0)) + (pows.empty() ? "" : ", because " + pows) + ", so " + ls + Rel(g) + rs + ".");
     return 1;
   }
 
@@ -1849,6 +2090,11 @@ struct Math {
     std::map<std::string, FnDef> fs = Fns();
     if (std::getenv("TAI_MATH")) { std::cerr << "GOAL rel " << (int)g.rel << " fns " << fs.size() << " heard"; for (auto& h : w.heard) { std::cerr << " [" << h << "]"; } std::cerr << "\n"; }  //FOR TESTING
     bool rec = HasFns(g.expr, fs) || HasFns(g.rhs, fs);
+    //Powers with a letter exponent: a comparison or a kind (2ⁿ ≥ n + 1, 3ⁿ − 1 is even) is shown by induction on it,
+    //if it isn't shown directly; equations are equal normal forms
+    if (!rec && g.rel != '=' && (!PowerLetter(g.expr).empty() || !PowerLetter(g.rhs).empty())) {
+      rec = !(g.rel && NonNeg(g.expr - g.rhs, g.low, g.rel == '>'));
+    }
     //if (const Def* d = DefOf(ds, g.adj); !d || !d->fold) { return {}; }  //nothing told of what makes one: answered otherwise
     if (const Def* d = DefOf(ds, g.adj); !g.rel && (!d || !d->fold)) { return {}; }  //nothing told of what makes one: answered otherwise
     steps = g.intro;
