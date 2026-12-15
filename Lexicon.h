@@ -87,6 +87,10 @@ struct Lexicon {
   std::unordered_map<std::string, std::vector<Analysis>> irregular;  //key: lowercase form
 
   bool Load(const std::string& dir) {
+    wordKnown = [this](const std::string& w) {  //formulas (Notation.h Weak): AB isn't a word, is is
+      for (const Analysis& a : Analyze(Lower(w))) { if (!tree.SensesOf(a.lemma).empty()) { return true; } }
+      return irregular.contains(Lower(w));
+    };
     wordnet.Load(dir + "/wordnet");  //optional: words to look up, irregular forms
     return wtypes.Load(dir + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(dir + "/irregular.txt") && notation.Load(dir + "/notation.txt");
   }
@@ -868,6 +872,9 @@ struct Lexicon {
       AddType(items, "ordinal", syms.Get(o), {o}, 1);
     }
     if (items.empty()) { Guess(tok, items); } else { SwitchRoles(tok, items); }
+    if (tok.size() == 1 && std::isupper((unsigned char)tok[0]) && tok != "I" && !items.empty() && items.back().type != "name?") {  //let A be a matrix: a letter too (A dog: the article, if it parses so)
+      items.push_back({CAT_NP, MkSym(syms.Get(tok + "*")), UNKNOWN_W, "name?"});
+    }
     return items;
   }
 
@@ -895,7 +902,8 @@ struct Lexicon {
       return;
     }
     if (low.size() == 1 && std::isalpha((unsigned char)low[0])) {  //x, y, n: a letter names one thing (a variable), it isn't a kind
-      items.push_back({CAT_NP, MkSym(syms.Get(low + "*")), UNKNOWN_W, "name?"});
+      //items.push_back({CAT_NP, MkSym(syms.Get(low + "*")), UNKNOWN_W, "name?"});
+      items.push_back({CAT_NP, MkSym(syms.Get(tok + "*")), UNKNOWN_W, "name?"});  //A, B: matrices' letters keep their case
       return;
     }
     //PROBLEM: a capital marks a name, which speech won't have (the user means to add speech: don't lean on spelling cues)

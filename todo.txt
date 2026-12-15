@@ -642,10 +642,11 @@ DONE: LETTER KINDS (Notation.h, Data/notation.txt fnletter; Math.h NoteLetters):
  function if it usually names one (f, g, h: the table), is told one (let p be a function, p is a function), is
  defined by its values (p(0) = 1, or p(n + 1) = 2p(n) in the same formula), or has two arguments (x(a, b)); told a
  number (x is a number, an integer, a variable) or anything else: times (x(y + 1)). Told kinds are kept until Forget
- PROBLEM: a bare expression after a sentence (x is a number x(y+1)) segments as x + is a number x(y+1)? (a question);
-   with a verb after it (x(y+1) is even) it's found right
+ //PROBLEM: a bare expression after a sentence (x is a number x(y+1)) segments as x + is a number x(y+1)? (a question);
+ //  with a verb after it (x(y+1) is even) it's found right
+ (done: a reply to it is "I don't understand what you're trying to say": x alone says nothing, Tai::Meaningful)
  PROBLEM: told kinds are global (letterKinds), not per story or per proof: let x be a function holds until Forget
-TODO: VECTORS AND MATRICES, taught, not built in. Eval's normal form (Poly) is a polynomial over whole numbers whose
+//TODO: VECTORS AND MATRICES, taught, not built in. Eval's normal form (Poly) is a polynomial over whole numbers whose
  letters commute; a vector or matrix isn't a number. Plan: (1) a Poly letter can stand for a component (v₁, M₁₂) and
  vec/mat are what they're made of: told definitions read as notations (UserForm) that unfold structures, e.g.
  (a b) + (c d) = (a+c b+d), k(a b) = (ka kb), (a b)·(c d) = ac + bd, [a b | c d][x y] = (ax+by cx+dy) with ... for
@@ -654,9 +655,32 @@ TODO: VECTORS AND MATRICES, taught, not built in. Eval's normal form (Poly) is a
  for vectors, AB ≠ BA for matrices: letters with a kind (let A be a matrix: letterKinds 'm') don't commute in Poly
  (Mono keeps their order). (3) proofs by components: a vector law is proved by unfolding both sides to components
  and proving each as numbers (Math.h already proves those)
-TODO: POWERS AND DIVISION. Poly's multipliers are whole numbers and its exponents are whole numbers (a Mono is a
+//TODO: POWERS AND DIVISION (fractions and decimals done; letter exponents still open, see ALGEBRA below). Poly's multipliers are whole numbers and its exponents are whole numbers (a Mono is a
  list of letters, n² = {n, n}): n^k with k a letter, 2ⁿ, 4^0.5, 1/2 + 1/2, n/2 + n/2, 2.5 aren't in the normal form, so
  those statements aren't proved (no answer). Plan: rational multipliers (fractions: 1/2 + 1/2 = 1), a Mono as
  letter => exponent Poly (n^k · n = n^(k + 1), 2^(n + 1) = 2·2ⁿ: 2ⁿ an atom with exponent rules), and decimals as
  fractions (2.5 = 5/2); irrational results (√2, 4^0.5 = 2 only when exact) stay symbolic
 
+DONE 2026-12-15 ALGEBRA (Algebra.h, Notation.h INDEXED LETTERS and FAMILIES, Math.h FRACTIONS and ALGEBRA,
+ Tai::Simplify, ./tai -simplify, test mode simplify:). Structures of any size and algebras taught by equations:
+ - fractions (Q multipliers: 1/2 + 1/3 = 5/6, n/2 + n/2 = n, 2^(-1) = 1/2) and decimals (0.1 + 0.2 = 0.3)
+ - indexed letters aᵢ, a_{i+1}, a_{ij}, a_{1,n} (sub); families (a₁ … aₙ), [a_{ij}], \avg{a₁, …, aₙ} (fam: an index,
+   its ends, a body), written back with corners (TeX \cdots, \vdots) or by the general entry
+ - definitions over structures, matched part by part: (1 2 3) + (4 5 6) = (5 7 9), 2(1 2 3), dot products,
+   [1 2 | 3 4][5 6 | 7 8] = [19 22 | 43 50], (x₁ … xₘ) + (y₁ … yₘ); commands and functions of several expressions
+ - laws of told operators: commutative, associative, identity, idempotent, absorbing, distributive, rules; reasons
+   cited (by the identity e of ∘ and the associativity of ∘)
+ - proofs about all vectors/matrices through a general one: u + v = v + u, k(u + v) = ku + kv, A(B + C) = AB + AC,
+   (AB)C = A(BC); AB = BA and u + v = u correctly not shown
+ - "I don't understand what you're trying to say" for a reply to fragments or bare formulas that say nothing
+ - math no wording reads back to is said as written math ((a + b)², [aᵢⱼ])
+ PROBLEM: exponents are numbers only: 2ⁿ, bᴺ aren't Polys. Positional numerals (N digits name every number below
+   bᴺ) need letter exponents, a witness built by the division algorithm, and induction on N; repeating decimals need
+   letter exponents for the finite sum (Σ_{k=1}^{n} 9/10ᵏ = 1 − 1/10ⁿ) and limits (or x = 0.999…, 10x − x = 9) for
+   the infinite one. Plan: exponent laws as told laws over Ex (Algebra.h rewriting, not Poly), quantifiers (for
+   every N there is a), and a limit as an operation with its own laws
+ PROBLEM: equal-size laws have no direction (one beyond the known properties is never used)
+ PROBLEM: a₁₁ … a₁ₙ reads as index 11 then 1n (write a_{1,1}); "let u, v and w be vectors" (a comma list) isn't read
+ PROBLEM: AB with A, B matrices is written as juxtaposition, which for told structures is fine, but a product of a
+   matrix and a vector has no shape check (sizes are matched, not checked: [1 2][3 4] is read, then fails to match)
+ PROBLEM: told laws and kinds are global until Forget, not per proof or story

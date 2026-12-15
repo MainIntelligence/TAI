@@ -409,8 +409,21 @@ struct Tai {
   std::vector<Reading> Converse(const std::string& text, bool learn = false) {
     std::vector<Reading> out;
     std::string who;
+    auto mark = [&](size_t from) {  //[John]: a name, letters only (not [a_{ij}], [1 2 | 3 4], [AB]: math)
+      for (size_t o = text.find('[', from); o != std::string::npos; o = text.find('[', o + 1)) {
+        size_t c = text.find(']', o);
+        if (c == std::string::npos) { return std::string::npos; }
+        std::string n = text.substr(o + 1, c - o - 1);
+        bool name = n.size() >= 2 && std::isupper((unsigned char)n[0]);
+        bool lower = false;
+        for (char ch : n) { name &= std::isalpha((unsigned char)ch) != 0; lower |= std::islower((unsigned char)ch) != 0; }
+        if (name && lower) { return o; }
+      }
+      return std::string::npos;
+    };
     for (size_t p = 0; p < text.size();) {
-      size_t open = text.find('[', p);
+      //size_t open = text.find('[', p);
+      size_t open = mark(p);
       std::string part = text.substr(p, open == std::string::npos ? std::string::npos : open - p);
       if (part.find_first_not_of(" \t\n") != std::string::npos) {
         for (Reading& r : Hear(who, part, learn)) { out.push_back(r); }
@@ -442,7 +455,14 @@ struct Tai {
      Understand (statements in it teach first). Questions it can't answer from kinds yet are left out */
   std::vector<std::string> Reply(const std::string& text) {
     size_t from = world.replies.size();
-    Converse(text);
+    //Converse(text);
+    bool waiting = !world.wanted.empty();  //it asked something: a bare answer (a hammer, yes) is meant
+    std::vector<Reading> rs = Converse(text);
+    for (const Reading& r : rs) {
+      if (Meaningful(r, waiting)) { continue; }
+      world.replies.resize(from);  //what came with it was likely misheard too: not answered
+      return {NOT_UNDERSTOOD};
+    }
     std::vector<std::string> out;
     for (size_t i = from; i < world.replies.size(); i++) {
       Speaker sp;
@@ -451,6 +471,18 @@ struct Tai {
       out.push_back(sp.Say(world.replies[i].second, ok));
     }
     return out;
+  }
+
+  /* Does a reading say something: a statement, question, command or interjection (yes), or a bare answer when this
+     mind is waiting for one? "x is a number x(y+1)" segments as x + is a number x(y+1)?: x alone says nothing */
+  static constexpr const char* NOT_UNDERSTOOD = "I don't understand what you're trying to say.";
+  static bool Meaningful(const Reading& r, bool waiting) {
+    if (!r.full || r.terms.size() != 1) { return false; }
+    uint32_t t = r.terms[0];
+    if (Speaker::IsClause(t) || waiting) { return true; }
+    uint32_t h = World::T(t).k == TK::App ? World::Head(t) : t;
+    std::string n = World::T(h).k == TK::Sym ? World::Name(h) : "";
+    return n == "QUESTION" || n == "COMMAND" || Speaker::Branch(h) == "interjection" || Speaker::Branch(h) == "conjunction";
   }
 
   /* This mind's own opinions (World.h OPINIONS: what it predicted or chose while thinking), each said as sure as it
@@ -493,6 +525,14 @@ struct Tai {
     if (r.terms.empty() || !r.terms[0]) { return ""; }
     Math m(world);
     return m.Notate(r.full ? CanonTerm(r.terms[0]) : r.terms[0], st);
+  }
+  /* The last expression of text in normal form, those before it told first (definitions and laws: Algebra.h):
+     "(a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n). (1 2) + (3 4)" => "(4 6)"; "" if it isn't one */
+  std::string Simplify(const std::string& text, Style st = Style::Text) {
+    Reading r = ::Read(Told(text), false, false);
+    if (!r.full || r.terms.empty()) { return ""; }
+    Math m(world);
+    return m.Simplify(r.terms[0], st);
   }
   //A proof of the last sentence of text, those before it told first (f(0) = 0. f(n+1) = f(n) + 1. prove that f(n) = n)
   std::vector<std::string> ProveAfter(const std::string& text, Style st = Style::Auto) { return Prove(Told(text), st); }
@@ -711,6 +751,14 @@ struct Tai {
     Speaker sp;
     bool ok;
     std::string s = sp.Say(term, ok);
+    if (!ok) {  //(a + b)², [1 2 | 3 4]: no words read back, but written math may (one formula, read as it's written)
+      Math m(world);
+      std::string w = m.Notate(term, Style::Text);
+      if (!w.empty()) {
+        Reading r = ::Read(::Hear(w).Next(), false, false);
+        if (r.full && CanonTerm(r.terms[0]) == CanonTerm(term)) { s = w + (w.ends_with("?") ? "" : "."); ok = true; }  //as written: a capital would be another letter
+      }
+    }
     if (exact) { *exact = ok; }
     Fail(ok, "no wording reads back to " + TermStr(term, true));
     return s;
