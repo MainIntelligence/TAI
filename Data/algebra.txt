@@ -32,3 +32,11 @@ x^0 = 1
 define: x − y = x + (−1)·y
 define: −x = (−1)·x
 define: x/y = x·y^(−1)
+
+//Sums: Σ adds up a family (its index is bound: a rule never moves it out)
+\sum_{i=a}^{b} (f(i) + g(i)) = \sum_{i=a}^{b} f(i) + \sum_{i=a}^{b} g(i)
+\sum_{i=a}^{b} c·f(i) = c·\sum_{i=a}^{b} f(i)
+\sum_{i=a}^{b} f(i)·c = (\sum_{i=a}^{b} f(i))·c
+\sum_{i=a}^{b} 0 = 0
+define: \sum_{i=a}^{b} c = (b − a + 1)·c
+\sum_{i=a}^{b} \sum_{j=c}^{d} f(i, j) = \sum_{j=c}^{d} \sum_{i=a}^{b} f(i, j)

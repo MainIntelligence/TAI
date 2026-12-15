@@ -503,11 +503,13 @@ inline std::string ShapeOf(const std::string& kind) {
 }
 /* What an expression is: "number", a kind (vector, matrix, element), or "" (not known: a product of two vectors is
    whatever its definition makes it). Sums and differences of one kind are of it; a number times one is of it */
+inline std::function<std::string(const Ex&)> resultKind;  //what a defined operation gives (Algebra.h: from its definition); "" if not known
 inline std::string ExKind(const Ex& e) {
   if (e.IsNum() || e.op == "sub" || e.op == "of" || e.op == "Σ" || e.op == "abs") { return "number"; }
   if (e.IsVar()) { std::string k = KindLetter(e.name); return k.empty() ? "number" : k; }
   if (e.op == "vec" || e.op == "mat" || e.op == "row") { return ShapeName(e.op == "row" ? "vec" : e.op); }
   if (e.op == "neg") { return ExKind(e.a[0]); }
+  if (resultKind) { std::string k = resultKind(e); if (!k.empty()) { return k; } }  //u·v: a number, by the definition of · on vectors
   std::vector<std::string> ks;
   for (const Ex& x : e.a) { ks.push_back(ExKind(x)); }
   bool nums = true;
@@ -1329,6 +1331,18 @@ inline Ex Inst(const Ex& p, const std::set<std::string>& metas, const Binding& b
   }
   Ex r = p;
   if (r.op == "Σ" && b.v.contains(r.name) && b.v.at(r.name).IsVar()) { r.name = b.v.at(r.name).name; }
+  else if ((r.op == "Σ" || r.op == "fam") && r.a.size() == 3) {  //the pattern's own index: renamed if what's put in uses its letter (k[a_{ij}] in [Σ_j a_{ij}b_{jk}]: k isn't the column)
+    std::set<std::string> in;
+    for (auto& [m, x] : b.v) { LettersIn(x, in); }
+    for (auto& [m, f] : b.fn) { std::set<std::string> l; LettersIn(f.second, l); for (const std::string& q : f.first) { l.erase(q); } in.insert(l.begin(), l.end()); }
+    for (auto& [m, f] : b.seqFn) { std::set<std::string> l; LettersIn(f.second, l); for (const std::string& q : f.first) { l.erase(q); } in.insert(l.begin(), l.end()); }
+    if (in.contains(r.name)) {
+      std::string to = r.name;
+      while (in.contains(to)) { to += "′"; }
+      r.a[2] = SubstVar(r.a[2], r.name, Ex::Var(to));
+      r.name = to;
+    }
+  }
   //for (Ex& x : r.a) { x = Inst(x, metas, b); }
   if (r.op == "fam") {  //a family's ends first: whole numbers make it its parts (in its container: Unfamily)
     r.a[0] = FoldNum(Inst(r.a[0], metas, b));
@@ -1367,7 +1381,15 @@ inline bool Expand(const Ex& e, Ex& out) {
     //if (f.lhs.op != e.op || f.lhs.a.size() != e.a.size()) { continue; }
     if (f.lhs.op != e.op || f.lhs.name != e.name || (f.lhs.a.size() != e.a.size() && !HasFam(f.lhs.a))) { continue; }
     Binding b;
-    if (Match(f.lhs, e, f.metas, b)) { out = Inst(f.rhs, f.metas, b); return true; }
+    if (Match(f.lhs, e, f.metas, b)) {
+      out = Inst(f.rhs, f.metas, b);
+      if (std::getenv("TAI_TRACE")) {  //FOR TESTING
+        std::cerr << "expand " << WriteEx(e, Style::Ascii) << " => " << WriteEx(out, Style::Ascii) << "\n";
+        for (auto& [m, x] : b.v) { std::cerr << "   v " << m << " = " << WriteEx(x, Style::Ascii) << "\n"; }
+        for (auto& [m, x] : b.seqFn) { std::cerr << "   seqFn " << m << "("; for (auto& q : x.first) std::cerr << q << ","; std::cerr << ") = " << WriteEx(x.second, Style::Ascii) << "\n"; }
+      }
+      return true;
+    }
   }
   return false;
 }

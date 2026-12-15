@@ -1910,7 +1910,25 @@ struct Math {
       if (!u.fold) { u.rhs = Seriesed(u.rhs); }  //(a₁ + … + aₙ)/n: the series inside a sum too
       //u.fold = !(u.rhs.op == "+" || u.rhs.op == "−" || u.rhs.op == "·" || u.rhs.op == "/" || u.rhs.op == "^" || u.rhs.op == "neg" || u.rhs.IsNum() || u.rhs.IsVar());
       u.fold = told && !(u.rhs.op == "+" || u.rhs.op == "−" || u.rhs.op == "·" || u.rhs.op == "/" || u.rhs.op == "^" || u.rhs.op == "neg" || u.rhs.IsNum() || u.rhs.IsVar());
+      {  //its own indices named apart: a letter of what it's used on isn't taken for one (k[B] in [a_{ij}]·[b_{jk}]: k isn't the column)
+        std::set<std::string> binders;
+        std::function<void(const Ex&)> look = [&](const Ex& x) { if ((x.op == "fam" || x.op == "Σ") && u.metas.contains(x.name)) { binders.insert(x.name); } for (const Ex& y : x.a) { look(y); } };
+        look(u.lhs);
+        look(u.rhs);
+        for (const std::string& n : binders) {
+          std::string to = "⟪" + n + "⟫";
+          u.lhs = RenameAll(u.lhs, n, to);
+          u.rhs = RenameAll(u.rhs, n, to);
+          u.metas.erase(n);
+          u.metas.insert(to);
+        }
+      }
       userForms.push_back(u);
+    }
+    {  //laws learned from other definitions (another context) no longer hold
+      std::string key;
+      for (const UserForm& u : userForms) { key += WriteEx(u.lhs, Style::Ascii) + "=" + WriteEx(u.rhs, Style::Ascii) + ";"; }
+      if (key != learnedFor) { learned.clear(); learnedFor.clear(); }
     }
     Rank();  //the engine's order: told distributive laws rank their operations
   }
@@ -1983,9 +2001,11 @@ struct Math {
       Ex e;
       if (!HasWritten(x) || !ExOf(x, e)) { return false; }
       //Ex n = Sized(Normal(e));
+      UseLearned(e);
       Ex n = Normal(e);
-      if (HasSum(n)) { normWhy.clear(); n = NormalOld(e); }  //sums over indices: the older normal form (Algebra.h NormOld)
-      else { n = Present(Simplest(n)); }
+      //if (HasSum(n)) { normWhy.clear(); n = NormalOld(e); }  //sums over indices: the older normal form (Algebra.h NormOld)
+      //else { n = Present(Simplest(n)); }
+      n = HasSum(n) ? Present(n) : Present(Simplest(n));  //sums: by the engine's sum laws (Data/algebra.txt)
       n = Sized(n);
       out.push_back(Capital(Eq(Formula(e), Formula(n))) + reasons() + ".");
       return true;
@@ -2004,7 +2024,7 @@ struct Math {
     normWhy.clear();
     Ex NR = Normal(GR);
     std::string whyR = reasons();
-    if (!(NL == NR) && (HasSum(NL) || HasSum(NR))) {  //sums over indices: the older normal form (Algebra.h NormOld)
+    if (false && !(NL == NR) && (HasSum(NL) || HasSum(NR))) {  //sums over indices: the older normal form (Algebra.h NormOld): no longer needed
       normWhy.clear();
       NL = NormalOld(GL);
       whyL = reasons();
@@ -2012,8 +2032,8 @@ struct Math {
       NR = NormalOld(GR);
       whyR = reasons();
     }
-    if (!HasSum(NL)) { NL = Present(NL); }
-    if (!HasSum(NR)) { NR = Present(NR); }
+    NL = Present(NL);
+    NR = Present(NR);
     NL = Sized(NL);
     NR = Sized(NR);
     std::string lets;
@@ -2028,6 +2048,71 @@ struct Math {
     return true;
   }
 
+  /* LEARNING AN ALGEBRA (Rewrite.h Explore): for each kind with operations told by definitions (vector: + and ·),
+     the laws they obey, found on examples and proved through general structures; kept as rules (learned) until the
+     definitions change. Lines: the laws (with their names), then what held on the examples but wasn't proved */
+  static inline std::string learnedFor;  //the definitions the learned rules were found from
+  //Letters of a defined structure's kind in e (u + v with u, v vectors): the laws of its operations learned first, to use
+  void UseLearned(const Ex& e) {
+    std::set<std::string> ls;
+    LettersIn(e, ls);
+    for (const std::string& l : ls) {
+      std::string k = KindLetter(l);
+      if (k.empty() || k == "number") { continue; }
+      for (const UserForm& u : userForms) { if (IsStructure(u.lhs) && ExKind(u.lhs.a.empty() ? u.lhs : u.lhs.a.back()) == k) { Learn(false); return; } }
+    }
+  }
+  std::vector<std::string> Learn(bool say, int most = 5) {
+    Forms();
+    std::string key;
+    for (const UserForm& u : userForms) { key += WriteEx(u.lhs, Style::Ascii) + "=" + WriteEx(u.rhs, Style::Ascii) + ";"; }
+    std::vector<std::string> out;
+    if (key == learnedFor && !say) { return out; }
+    learned.clear();
+    learnedFor = key;
+    Rank();
+    std::map<std::string, std::set<std::string>> opsOf;  //kind => operations defined on it
+    for (const UserForm& u : userForms) {
+      if (u.lhs.a.size() != 2 || u.lhs.op == "of" || !IsStructure(u.lhs)) { continue; }
+      for (const Ex& x : u.lhs.a) { std::string k = ExKind(x); if (!k.empty() && k != "number" && !ShapeOf(k).empty()) { opsOf[k].insert(u.lhs.op); } }
+    }
+    auto sample = [](const std::string& kind, std::mt19937& rng, Ex& x) {
+      std::uniform_int_distribution<int> d(-5, 7);
+      if (kind == "number") { x = Ex::Num(d(rng)); return true; }
+      std::string shape = ShapeOf(kind);
+      if (shape == "vec") { x = Ex::Op("vec", {Ex::Num(d(rng)), Ex::Num(d(rng)), Ex::Num(d(rng))}); return true; }
+      if (shape == "mat") { x = Ex::Op("mat", {Ex::Op("row", {Ex::Num(d(rng)), Ex::Num(d(rng))}), Ex::Op("row", {Ex::Num(d(rng)), Ex::Num(d(rng))})}); return true; }
+      return false;
+    };
+    auto prove = [&](const Ex& a, const Ex& b, std::vector<std::string>& steps) {
+      struct Aside { std::vector<Rule> keep; Aside() { keep.swap(learned); Rank(); } ~Aside() { keep.swap(learned); Rank(); } } aside;  //proved from the definitions alone (0u = 𝟎 would fold 𝟎's meaning back)
+      sizeEq.clear();
+      std::vector<std::pair<std::string, Ex>> said;
+      Ex ga = Generic(a, &said), gb = Generic(b, &said);
+      Ex na = Normal(ga), nb = Normal(gb);
+      //if (!(Sized(na) == Sized(nb)) && (HasSum(na) || HasSum(nb))) { na = NormalOld(ga); nb = NormalOld(gb); }
+      na = Normal(Sized(na));  //sizes matched equal (#u, #v) named as one, then put in order again (sums by their ends)
+      nb = Normal(Sized(nb));
+      if (std::getenv("TAI_EXPLORE")) { std::cerr << "  " << ExKey(ga) << " => " << ExKey(na) << "\n  " << ExKey(gb) << " => " << ExKey(nb) << "\n"; }  //FOR TESTING
+      if (!(na == nb)) { return false; }
+      steps.push_back(Formula(a) + " = " + Formula(Present(na)) + " = " + Formula(b));
+      return true;
+    };
+    unfold = ::Unfold;
+    for (auto& [kind, ops] : opsOf) {
+      Discovery d = Explore(kind, std::vector<std::string>(ops.begin(), ops.end()), sample, prove, most);
+      if (!say) { continue; }
+      std::map<std::string, std::string> keep = letterKinds;  //written with u, v, w of the kind (u(vw) grouped)
+      for (const std::string& v : {"u", "v", "w"}) { letterKinds[v] = kind; }
+      for (const std::string& v : {"k", "j"}) { letterKinds.erase(v); }
+      out.push_back("On " + PluralOf(kind) + " (" + std::to_string(d.terms) + " terms tried):");
+      for (const Rule& r : d.laws) { out.push_back("  " + Formula(r.lhs) + " = " + Formula(r.rhs) + (r.name.empty() ? "" : "   (" + r.name + ")")); }
+      for (const Rule& r : d.guesses) { out.push_back("  " + Formula(r.lhs) + " = " + Formula(r.rhs) + "   (held on examples, not proved)"); }
+      letterKinds = keep;
+    }
+    learnedFor = key;
+    return out;
+  }
   //An expression's normal form written in st (Algebra.h: told definitions and laws): (1 2) + (3 4) => (4 6); "" if t isn't one
   std::string Simplify(uint32_t t, Style st) {
     Style before = sayStyle;
@@ -2039,8 +2124,9 @@ struct Math {
     //std::string out = ExOf(t, e) ? Formula(Sized(Normal(e))) : "";
     std::string out;
     if (ExOf(t, e)) {
+      UseLearned(e);
       Ex n = Normal(e);
-      n = HasSum(n) ? NormalOld(e) : Present(Simplest(n));
+      n = HasSum(n) ? Present(n) : Present(Simplest(n));
       out = Formula(Sized(n));
     }
     sayStyle = before;

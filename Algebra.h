@@ -221,6 +221,27 @@ inline Ex NormOld(const Ex& e, int depth) {
   if (ByLaws(r, x, depth)) { return x; }
   return r;
 }
+/* What a defined operation gives: the kind of the right side of the definition whose left side's parts are of the
+   kinds of e's parts ((a₁ … aₙ)·(b₁ … bₙ) = a₁b₁ + … + aₙbₙ: two vectors give a number). "" if none says */
+inline std::string DefinedKind(const Ex& e) {
+  if (e.a.empty() || e.IsVar() || e.IsNum() || e.op == "vec" || e.op == "mat" || e.op == "row" || e.op == "fam") { return ""; }
+  static int depth = 0;
+  if (depth > 4) { return ""; }
+  depth++;
+  std::string out;
+  for (const UserForm& u : userForms) {
+    if (u.lhs.op != e.op || u.lhs.a.size() != e.a.size() || !IsStructure(u.lhs)) { continue; }
+    bool fits = true;
+    for (size_t k = 0; k < e.a.size() && fits; k++) {
+      std::string pk = ExKind(u.lhs.a[k]), ek = ExKind(e.a[k]);
+      fits = !ek.empty() && pk == ek;
+    }
+    if (fits) { out = ExKind(u.rhs); break; }
+  }
+  depth--;
+  return out;
+}
+inline const bool resultKindSet = (resultKind = DefinedKind, true);
 //How a definition used on r is cited: the definition of + on vectors
 inline std::string DefWhy(const Ex& r) {
   std::string k;  //the kind it's on: k(a₁ … aₙ) is on vectors
