@@ -37,7 +37,7 @@ enum struct Style : uint8_t { Words, Text, TeX, Ascii, Auto };
 struct Ex {
   std::string op;    //"#" a number, "v" a letter, "of" a function's value, "…" an ellipsis, or what joins its parts: + − · / ^ neg Σ vec mat row abs, a relation (= ≠ < > ≤ ≥), a told symbol (⊕) or command (\dsum)
   std::string name;  //"v": the letter (x, x₀, α); "of": the function (f, sin); "Σ": the index letter
-  long long v = 0;   //"#": the number; "Σ": 1 if it's written as a series (1 + 2 + … + n)
+  long long v = 0;   //"#": the number (name: its decimal places, 2.5 = 25 with "1"); "Σ": 1 if it's written as a series (1 + 2 + … + n)
   std::vector<Ex> a; //its parts (Σ: from, to, body)
   bool operator==(const Ex&) const = default;
   static Ex Num(long long v) { return {"#", "", v, {}}; }
@@ -47,6 +47,42 @@ struct Ex {
   bool IsNum() const { return op == "#"; }
   bool IsVar() const { return op == "v"; }
 };
+
+/******************** INDEXED LETTERS ***********************/
+/* A letter with indices: a₁ (a whole number: the letter's own name, as x₀ always was), aᵢ, a_{i+1}, a_{ij}, a_{1,n}
+   (sub: name the letter, a its indices). In a structure's parts, a letter's indices say which part it stands for:
+   (a₁ … aₙ) is the vector of the aᵢ (FAMILIES: Algebra.h) */
+inline std::string Utf8(uint32_t cp);
+inline Ex SubEx(const std::string& base, std::vector<Ex> idx) {
+  if (idx.size() == 1 && idx[0].IsNum() && idx[0].v >= 0 && idx[0].name.empty()) {  //a₁: a letter's name
+    std::string n = base;
+    for (char c : std::to_string(idx[0].v)) { n += Utf8(0x2080 + (c - '0')); }
+    return Ex::Var(n);
+  }
+  Ex e = Ex::Op("sub", std::move(idx));
+  e.name = base;
+  return e;
+}
+inline uint32_t CodeAt(const std::string& s, size_t i, int& n);
+inline bool Sub(uint32_t cp);
+//Is e an indexed letter (a₁, aᵢ)? base: the letter; idx: its indices
+inline bool Indexed(const Ex& e, std::string& base, std::vector<Ex>& idx) {
+  if (e.op == "sub") { base = e.name; idx = e.a; return true; }
+  if (!e.IsVar() || e.name.empty()) { return false; }
+  int n;
+  CodeAt(e.name, 0, n);
+  size_t i = n;
+  long long v = 0;
+  if (i >= e.name.size()) { return false; }
+  for (int m; i < e.name.size(); i += m) {
+    uint32_t cp = CodeAt(e.name, i, m);
+    if (!Sub(cp)) { return false; }
+    v = v * 10 + (cp - 0x2080);
+  }
+  base = e.name.substr(0, n);
+  idx = {Ex::Num(v)};
+  return true;
+}
 
 /******************** FORMS ***********************/
 constexpr int TOLD_PREC = 15;  //a symbol nobody listed (⊕ before it's in notation.txt): between plus and times
@@ -92,7 +128,7 @@ struct Notation {
   bool IsHead(const std::string& h) const {
     if (h.empty()) { return false; }
     if (const Form* f = Head(h); f && f->kind != "fn" && f->kind != "letter" && f->kind != "fnletter" && f->kind != "dots") { return true; }
-    if (h == "vec" || h == "mat" || h == "row" || h == "abs" || h == "tuple") { return true; }
+    if (h == "vec" || h == "mat" || h == "row" || h == "abs" || h == "tuple" || h == "sub" || h == "fam") { return true; }
     return h[0] == '\\' || (unsigned char)h[0] >= 0x80;  //\dsum, a told symbol (⊕)
   }
   int Prec(const std::string& h) const {
@@ -142,6 +178,23 @@ inline std::string SuperOf(char c) {
   return "";
 }
 inline bool Sub(uint32_t cp) { return cp >= 0x2080 && cp <= 0x2089; }  //₀ .. ₉
+//Any subscript glyph (₀..₉ ₊ ₋ ₍ ₎ ₐ ₑ ₒ ₓ ₕ ₖ ₗ ₘ ₙ ₚ ₛ ₜ ᵢ ᵣ ᵤ ᵥ ⱼ) as its plain character; 0 if cp isn't one
+inline char SubChar(uint32_t cp) {
+  if (Sub(cp)) { return '0' + (cp - 0x2080); }
+  static const std::map<uint32_t, char> m = {{0x208A, '+'}, {0x208B, '-'}, {0x208D, '('}, {0x208E, ')'}, {0x2090, 'a'}, {0x2091, 'e'},
+    {0x2092, 'o'}, {0x2093, 'x'}, {0x2095, 'h'}, {0x2096, 'k'}, {0x2097, 'l'}, {0x2098, 'm'}, {0x2099, 'n'}, {0x209A, 'p'}, {0x209B, 's'},
+    {0x209C, 't'}, {0x1D62, 'i'}, {0x1D63, 'r'}, {0x1D64, 'u'}, {0x1D65, 'v'}, {0x2C7C, 'j'}};
+  auto it = m.find(cp);
+  return it == m.end() ? 0 : it->second;
+}
+inline std::string SubOf(char c) {  //'i' => ᵢ; "" if there's no glyph for it
+  if (c >= '0' && c <= '9') { return Utf8(0x2080 + (c - '0')); }
+  static const std::map<char, uint32_t> m = {{'+', 0x208A}, {'-', 0x208B}, {'(', 0x208D}, {')', 0x208E}, {'a', 0x2090}, {'e', 0x2091},
+    {'o', 0x2092}, {'x', 0x2093}, {'h', 0x2095}, {'k', 0x2096}, {'l', 0x2097}, {'m', 0x2098}, {'n', 0x2099}, {'p', 0x209A}, {'s', 0x209B},
+    {'t', 0x209C}, {'i', 0x1D62}, {'r', 0x1D63}, {'u', 0x1D64}, {'v', 0x1D65}, {'j', 0x2C7C}};
+  auto it = m.find(c);
+  return it == m.end() ? "" : Utf8(it->second);
+}
 inline bool Greek(uint32_t cp) { return ((cp >= 0x3B1 && cp <= 0x3C9) || (cp >= 0x391 && cp <= 0x3A9)) && cp != 0x3A3; }  //not Σ: a sum
 //A symbol in a math block of Unicode: read as an operator even if nobody listed it (⊕, ★)
 inline bool MathSymbol(uint32_t cp) {
@@ -152,7 +205,8 @@ inline bool MathSymbol(uint32_t cp) {
 /* A formula's pieces: k is 'n' a number, 'i' a letter (s, with its subscripts: x₀), 'f' a function's name, 'o' an
    operator (s: its head), 'r' a relation, 'S' a sum sign, 'e' an ellipsis, 'p' a superscript (sup), 'c' a command
    (\dsum), 'F' \frac, '_' below, or the bracket or comma itself. sp: whitespace before it */
-struct MTok { char k = 0; std::string s; long long v = 0; bool sp = false; Ex sup; };
+struct MTok { char k = 0; std::string s; long long v = 0; bool sp = false; Ex sup; std::vector<Ex> subs; };  //subs: a letter's indices (aᵢ)
+inline bool ReadIndices(const std::string& txt, std::vector<Ex>& out);
 inline bool LexFormula(const std::string& s, std::vector<MTok>& out) {
   out.clear();
   bool sp = false;
@@ -188,8 +242,15 @@ inline bool LexFormula(const std::string& s, std::vector<MTok>& out) {
       long long v = 0;
       size_t j = i;
       for (; j < s.size() && std::isdigit((unsigned char)s[j]); j++) { if (v > 1000000000000000LL) { return false; } v = v * 10 + (s[j] - '0'); }
+      std::string places;  //2.5: 25, one place (Ex: a decimal)
+      if (j + 1 < s.size() && s[j] == '.' && std::isdigit((unsigned char)s[j + 1])) {
+        size_t k = j + 1;
+        for (; k < s.size() && std::isdigit((unsigned char)s[k]); k++) { if (v > 100000000000000LL) { return false; } v = v * 10 + (s[k] - '0'); }
+        places = std::to_string(k - j - 1);
+        j = k;
+      }
       i = j;
-      push({'n', "", v});
+      push({'n', places, v});
       continue;
     }
     if ((ascii && std::isalpha((unsigned char)cp)) || Greek(cp)) {
@@ -205,29 +266,38 @@ inline bool LexFormula(const std::string& s, std::vector<MTok>& out) {
       }
       std::string name = f && f->kind == "letter" ? f->head : run;
       i = j;
-      for (;;) {  //x₀, x_0, x_{12}, x_i
+      /*for (;;) {  //x₀, x_0, x_{12}, x_i
+        ...before indexed letters (2026-12-15): x_i was a name
+      }*/
+      std::string sub;  //x₀, x_0, x_{12}, xᵢ, x_i, x_{i+1}, x_{ij}, x_{1,n}: its indices' text
+      for (;;) {
         int m;
         uint32_t c2 = i < s.size() ? CodeAt(s, i, m) : 0;
-        if (c2 && Sub(c2)) { name += s.substr(i, m); i += m; continue; }
-        if (c2 == '_' && i + 1 < s.size() && std::isdigit((unsigned char)s[i + 1])) {
-          for (i++; i < s.size() && std::isdigit((unsigned char)s[i]); i++) { name += Utf8(0x2080 + (s[i] - '0')); }
-          continue;
-        }
+        if (char c = c2 ? SubChar(c2) : 0) { sub += c; i += m; continue; }
         if (c2 == '_' && i + 2 < s.size() && s[i + 1] == '{') {
-          size_t e = s.find('}', i + 2);
-          if (e == std::string::npos) { return false; }
-          std::string in = s.substr(i + 2, e - i - 2);
-          bool digits = !in.empty();
-          for (char c : in) { digits &= std::isdigit((unsigned char)c) != 0; }
-          if (digits) { for (char c : in) { name += Utf8(0x2080 + (c - '0')); } }
-          else { name += "_" + in; }
+          int depth = 0;
+          size_t e = i + 1;
+          for (; e < s.size(); e++) { depth += (s[e] == '{') - (s[e] == '}'); if (depth == 0) { break; } }
+          if (e >= s.size()) { return false; }
+          sub += (sub.empty() ? "" : ",") + s.substr(i + 2, e - i - 2);
           i = e + 1;
           continue;
         }
-        if (c2 == '_' && i + 1 < s.size() && std::isalpha((unsigned char)s[i + 1])) { name += "_" + std::string(1, s[i + 1]); i += 2; continue; }
+        if (c2 == '_' && i + 1 < s.size() && std::isdigit((unsigned char)s[i + 1])) {
+          for (i++; i < s.size() && std::isdigit((unsigned char)s[i]); i++) { sub += s[i]; }
+          continue;
+        }
+        if (c2 == '_' && i + 1 < s.size() && std::isalpha((unsigned char)s[i + 1])) { sub += s[i + 1]; i += 2; continue; }
         break;
       }
-      push({'i', name});
+      MTok t{'i', name};
+      if (!sub.empty()) {
+        std::vector<Ex> idx;
+        if (!ReadIndices(sub, idx)) { return false; }
+        Ex x = SubEx(name, idx);
+        if (x.IsVar()) { t.s = x.name; } else { t.subs = idx; }  //x₀: a name, as before
+      }
+      push(t);
       continue;
     }
     if (char c = Super(cp)) {  //n², 2ⁿ, x⁻¹
@@ -404,8 +474,9 @@ struct MathReader {
   bool Atom(Ex& e, bool el) {
     if (End()) { return false; }
     const MTok& k = t[i];
-    if (k.k == 'n') { i++; e = Ex::Num(k.v); return true; }
+    if (k.k == 'n') { i++; e = Ex::Num(k.v); e.name = k.s; return true; }  //2.5: name says its places
     if (k.k == 'e') { i++; e = Ex::Op("…", {}); return true; }
+    if (k.k == 'i' && !k.subs.empty()) { i++; e = SubEx(k.s, k.subs); return true; }  //aᵢ, a_{i+1}
     if (k.k == 'i' || k.k == 'f') {
       i++;
       //bool call = Is('(') && !t[i].sp && (k.k == 'f' || !plain.contains(k.s));
@@ -494,6 +565,29 @@ inline bool ReadFormula(const std::string& s, Ex& e) {
   MathReader r(toks);
   return r.Rel(e, false) && r.End();
 }
+/* A letter's indices from their text: 12 (one number), i+1 (one expression), ij (letters alone: one each), 1,n (at
+   commas). Written back the same way (MathWriter: aᵢⱼ, a_{1,n}) */
+inline bool ReadIndices(const std::string& txt, std::vector<Ex>& out) {
+  out.clear();
+  std::vector<std::string> parts;
+  int depth = 0;
+  std::string cur;
+  for (char c : txt) {
+    depth += (c == '(' || c == '{') - (c == ')' || c == '}');
+    if (c == ',' && depth == 0) { parts.push_back(cur); cur.clear(); continue; }
+    cur += c;
+  }
+  parts.push_back(cur);
+  bool letters = parts.size() == 1 && txt.size() > 1;
+  for (char c : txt) { letters &= std::isalpha((unsigned char)c) != 0; }
+  if (letters) { for (char c : txt) { out.push_back(Ex::Var(std::string(1, c))); } return true; }  //ij
+  for (const std::string& p : parts) {
+    Ex x;
+    if (!ReadFormula(p, x)) { return false; }
+    out.push_back(x);
+  }
+  return !out.empty();
+}
 
 /******************** FINDING FORMULAS ***********************/
 /* Which spans of written text are formulas: runs of words, at least one with a math symbol (n², 2n, f(n), +, ≥,
@@ -507,7 +601,7 @@ inline bool Strong(const std::string& w) {  //a word with a math symbol in it
     int n;
     uint32_t cp = CodeAt(w, i, n);
     if (cp >= 0x80) {
-      if (Super(cp) || Sub(cp) || MathSymbol(cp)) { return true; }
+      if (Super(cp) || SubChar(cp) || MathSymbol(cp)) { return true; }
       if (const Form* f = notation.Written(w.substr(i, n)); f && f->kind != "letter") { return true; }
     }
     else if (std::string("+*/^=<>()[]{}|\\_").find((char)cp) != std::string::npos) { return true; }
@@ -530,15 +624,16 @@ inline bool Strong(const std::string& w) {  //a word with a math symbol in it
 inline bool Weak(const std::string& w) {  //a letter or number alone: x, x₀, α, 3
   if (w.empty()) { return false; }
   bool digits = true;
-  for (char c : w) { digits &= std::isdigit((unsigned char)c) != 0; }
-  if (digits) { return true; }
+  int points = 0;
+  for (char c : w) { if (c == '.') { points++; } else { digits &= std::isdigit((unsigned char)c) != 0; } }
+  if (digits && points <= 1 && std::isdigit((unsigned char)w[0]) && std::isdigit((unsigned char)w.back())) { return true; }  //3, 2.5
   int n;
   uint32_t cp = CodeAt(w, 0, n);
   if (!(cp < 0x80 && std::isalpha((unsigned char)cp)) && !Greek(cp)) { return false; }
   for (size_t i = n; i < w.size();) {  //subscripts only after it (Greek letters may run together: αβ)
     int m;
     uint32_t c2 = CodeAt(w, i, m);
-    if (!Sub(c2) && !(Greek(cp) && Greek(c2))) { return false; }
+    if (!SubChar(c2) && !(Greek(cp) && Greek(c2))) { return false; }
     i += m;
   }
   return true;
@@ -618,7 +713,7 @@ inline std::function<bool(uint32_t t, bool clause, std::string& out)> sayWritten
 /******************** WRITING ***********************/
 inline int PrecOf(const Ex& e) {
   if (e.IsNum()) { return e.v < 0 ? notation.Prec("neg") : ATOM_PREC; }
-  if (e.IsVar() || e.op == "of" || e.op == "…" || e.op == "vec" || e.op == "mat" || e.op == "abs" || e.op[0] == '\\') { return ATOM_PREC; }
+  if (e.IsVar() || e.op == "sub" || e.op == "of" || e.op == "…" || e.op == "vec" || e.op == "mat" || e.op == "abs" || e.op[0] == '\\') { return ATOM_PREC; }
   if (e.op == "Σ") { return JUXT_PREC; }
   return notation.Prec(e.op);
 }
@@ -651,6 +746,28 @@ struct MathWriter {
     if (Ascii()) { return base + (sub.empty() ? "" : "_" + sub); }
     return n;
   }
+  //aᵢ, aᵢ₊₁, aᵢⱼ (Text: glyphs when there are some for it), a_{i+1} (TeX), a_{1,n} (several, not all letters)
+  std::string Indices(const Ex& e) const {
+    bool letters = e.a.size() > 1;
+    for (const Ex& x : e.a) { letters &= x.IsVar() && x.name.size() == 1; }
+    std::string in;
+    for (const Ex& x : e.a) { in += (in.empty() || letters ? "" : ",") + Write(x); }
+    if (st == Style::Text && (e.a.size() == 1 || letters)) {
+      std::string g, plain;
+      for (size_t i = 0; i < in.size();) {
+        int m;
+        uint32_t cp = CodeAt(in, i, m);
+        i += m;
+        if (cp == ' ') { continue; }
+        plain += cp == 0x2212 ? '-' : cp < 0x80 ? (char)cp : '?';
+      }
+      for (char c : plain) { std::string u = SubOf(c); if (u.empty()) { g.clear(); break; } g += u; }
+      if (!g.empty()) { return Letter(e.name) + g; }
+    }
+    std::string compact;  //a_{i+1}: no spaces inside
+    for (char c : in) { if (c != ' ') { compact += c; } }
+    return Letter(e.name) + "_{" + compact + "}";
+  }
   std::string Fn(const std::string& f) const {
     if (!Tex()) { return f; }
     if (const Form* x = notation.Head(f); x && x->kind == "fn") { return x->tex; }
@@ -660,7 +777,7 @@ struct MathWriter {
   std::string In(const Ex& e, int p) const { return PrecOf(e) < p ? Group(Write(e)) : Write(e); }
   //Does the factor start with a letter, function or bracket (so a number before it is written beside it: 2n, 2f(k), 2(n + 1))?
   static bool Lettered(const Ex& e) {
-    if (e.IsVar() || e.op == "of" || e.op == "vec" || e.op == "abs") { return true; }
+    if (e.IsVar() || e.op == "sub" || e.op == "of" || e.op == "vec" || e.op == "abs") { return true; }
     if (e.op == "^") { return Lettered(e.a[0]) || PrecOf(e.a[0]) < ATOM_PREC; }
     if (e.op == "·") { return Lettered(e.a[0]); }
     return false;
@@ -704,8 +821,18 @@ struct MathWriter {
     return s;
   }
   std::string Write(const Ex& e) const {
-    if (e.IsNum()) { return e.v < 0 ? (Tex() || Ascii() ? "-" : "−") + std::to_string(-e.v) : std::to_string(e.v); }
+    //if (e.IsNum()) { return e.v < 0 ? (Tex() || Ascii() ? "-" : "−") + std::to_string(-e.v) : std::to_string(e.v); }
+    if (e.IsNum()) {
+      std::string d = std::to_string(e.v < 0 ? -e.v : e.v);
+      if (!e.name.empty()) {  //2.5
+        size_t k = std::stoul(e.name);
+        if (d.size() <= k) { d = std::string(k + 1 - d.size(), '0') + d; }
+        d.insert(d.size() - k, ".");
+      }
+      return e.v < 0 ? (Tex() || Ascii() ? "-" : "−") + d : d;
+    }
     if (e.IsVar()) { return Letter(e.name); }
+    if (e.op == "sub") { return Indices(e); }
     if (e.op == "…") { return Sym("…"); }
     if (e.op == "of") {
       std::string s;
@@ -725,6 +852,7 @@ struct MathWriter {
     }
     if (e.op == "·") { return Product(e); }
     if (e.op == "/" && Tex()) { return "\\frac{" + Write(e.a[0]) + "}{" + Write(e.a[1]) + "}"; }
+    if (e.op == "/" && PrecOf(e.a[0]) == ATOM_PREC && PrecOf(e.a[1]) == ATOM_PREC && !(e.a[0].IsNum() && e.a[0].v < 0)) { return Write(e.a[0]) + "/" + Write(e.a[1]); }  //1/2, n/2
     if (e.op == "Σ") {
       std::string lim = "_{" + Letter(e.name) + "=" + Write(e.a[0]) + "}^{" + Write(e.a[1]) + "} ";
       return (Tex() ? "\\sum" : Ascii() ? "sum" : Sym("Σ")) + lim + In(e.a[2], JUXT_PREC);
@@ -773,9 +901,10 @@ inline void LettersOf(const Ex& e, std::set<std::string>& out) {
 }
 inline Ex SubstVar(const Ex& e, const std::string& v, const Ex& by) {
   if (e.IsVar()) { return e.name == v ? by : e; }
-  if (e.op == "Σ" && e.name == v) { return e; }  //bound here
+  if ((e.op == "Σ" || e.op == "fam") && e.name == v) { return e; }  //bound here
   Ex r = e;
   for (Ex& x : r.a) { x = SubstVar(x, v, by); }
+  if (r.op == "sub") { return SubEx(r.name, r.a); }  //aᵢ, i = 1: a₁
   return r;
 }
 struct Binding {

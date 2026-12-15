@@ -569,7 +569,7 @@ reply: let q be a function q(0) = 1 q(n+1) = 2q(n) prove that q(3) = 8 => q(3) =
 speak: if n ≥ 3 then n² > 2n => n times n is greater than two times n if n is at least three
 //Numbers alone, sums and told functions worked out (Math.h Proof)
 reply: prove that 2^3 = 8 => 2³ = 8. So 2³ = 8.
-reply: prove that 6/2 = 3 => 6 / 2 = 3. So 6 / 2 = 3.
+reply: prove that 6/2 = 3 => 6/2 = 3. So 6/2 = 3.
 reply: prove that 1 + 2 + ... + 10 = 55 => 1 + 2 + … + 10 = 55. So 1 + 2 + … + 10 = 55.
 reply: prove that 1 + 2 + ... + 10 = 50 => 1 + 2 + … + 10 = 55, and 55 ≠ 50. So it is not true that 1 + 2 + … + 10 = 50.
 reply: f(0) = 0 f(n+1) = f(n) + 2n + 1 prove that f(3) = 9 => f(3) = 9. So f(3) = 9.
