@@ -1,0 +1,16 @@
+Semantics
+
+Typing
+
+Content words / Open classes: (Very commonly added to)
+-Things:
+-Actions (*thing): describes what a thing does, without an explicit thing, these are commands
+-Adjectives (thing(s)): describe or modify things
+-Adverbs : Modify other content words (besides things), usually to tell how,when,where,or how much (quickly, very, yesterday). These words can also be nouns (depending on their usage).
+
+Function Words / Closed classes: (grammar words connecting and framing semantics)
+-Pronouns (~entity): refers $entity without explicit ID (she, they, it, mine)
+-Determiners (thing(s)): reduces scope of nouns to an implicit local scope (the, a, this, my, some)
+-Prepositions (thing, concept): define relationships between noun and rest of sentence (in, on, under, before)
+-Conjunction (concept, concept): modifies scope, adds conditions or reasoning. (and, or, but, because)
+-Interjections (): short bursts/exclamation expressing a reaction/emotion.

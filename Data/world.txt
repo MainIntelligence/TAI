@@ -1,0 +1,576 @@
+//Situation model (World.h): text => what was understood, said back from this mind's side (your "I" is its "you").
+//Each line is read in a fresh conversation. Facts said again affirm, not repeat; referents are told apart
+
+//The two talking: the speaker is "you", this mind is "I"
+I loved my girlfriend => You loved your girlfriend.
+you love me => I love you.
+
+//Pronouns and descriptions find their referent; a fact said again is affirmed, said once
+I loved my girlfriend. She left me. My girlfriend left me. => You loved your girlfriend. Your girlfriend left you.
+John saw a dog. The dog barked. It ran. => John saw a dog. The dog barked. The dog ran.
+John saw a dog. John saw the dog. => John saw a dog.
+//"the animal" is the dog: a man is a person first (the nearest kind wins)
+a big dog bit the man. the animal ran. => A big dog bit the man. The dog ran.
+//The verb's expectations pick the pronoun's referent: eating expects an animal
+I gave the dog an apple. it ate the apple. => You gave the dog an apple. The dog ate the apple.
+I gave the dog a bone. it ate the bone. => You gave the dog a bone. The dog ate the bone.
+I saw two dogs. they ran. => You saw two dogs. The dogs ran.
+//A pronoun prefers who had its role last sentence, and isn't another argument of its own verb (no gender yet)
+John met Mary. he loved her. => John met Mary. John loved Mary.
+//A pronoun leans to the last sentence's subject as said: in a passive, the one it was done to
+John loved Zach. he was happy. => John loved Zach. John was happy.
+Mary was loved by John. she was happy. => John loved Mary. Mary was happy.
+the pig was bitten by the wolf. it ran. => The wolf bit the pig. The pig ran.
+the wolf bit the pig. it ran. => The wolf bit the pig. The wolf ran.
+John's dog ran to the park. it barked. => John's dog ran to the park. John's dog barked.
+
+//Two of a kind: later mentions say the trait that tells them apart
+I saw a big dog and a small dog. the big dog ran. => You saw a big dog and a small dog. The big dog ran.
+//A quality that takes one value (size: single): small replaces big
+I saw a big dog and a small dog. the small dog ran. => You saw a big dog and a small dog. The small dog ran.
+I saw a big dog. the dog is small. the small dog ran. => You saw a big dog. The dog is small. The dog ran.
+
+//A relative clause is a fact of its own
+I saw the man who ate the apple => The man ate the apple. You saw the man.
+
+//Groups. "we" is the speaker and others, not this mind; "they" after it is someone else
+my sister and I ate apples. they were good. => Your sister and you ate apples. The apples were good.
+we ate. they ran. => You and some people ate. They ran.
+we played baseball for two hours. we ate. => You and some people played baseball for two hours. You and the people ate.
+
+//The copula teaches the referent; a generic sentence is about kinds, not things
+John is a teacher. John is tall. => John is a teacher. John is tall.
+a hammer is a tool => A hammer is a tool.
+
+//What someone thinks stays inside the fact; questions tell nothing
+I think that she left => You think she left.
+did you eat? => 
+
+//Thought: no one else is talking. "I" (and "you", said to itself) is this mind, @1
+think: I need a tool. you are tired. => I need a tool. I am tired.
+think: we ate apples. => We ate apples.
+
+//Statements fill slots with meanings (Tree.h SLOTS). How each is said is data on the slot's concept:
+//purpose (marker for, via using), material (marker of, via making), part (via having)
+slot: a hammer is a tool for hitting nails => hammer purpose: GERUND(hitting(_, PLURAL(nail*)))
+slot: a hammer is for hitting nails => hammer purpose: GERUND(hitting(_, PLURAL(nail*)))
+slot: hammers are used for hitting nails => hammer purpose: GERUND(hitting(_, PLURAL(nail*)))
+slot: a knife is made of metal => knife material: metal*
+slot: a car has wheels => car part: PLURAL(wheel*)
+//Fillings are inherited by the kinds under
+slot: a hammer is a tool for hitting nails. a mallet is a hammer. => mallet purpose: GERUND(hitting(_, PLURAL(nail*)))
+//A kind that needs a slot it hasn't filled is a question: every tool must say what it's for
+ask: a zorp is a tool => What is a zorp used for?
+ask: a zorp is a tool. a zorp is for cutting wood. => 
+ask: a hammer is used for hitting nails. a hammer is a tool. => 
+ask: a knife is made of metal. a knife is a tool. => What is a knife used for?
+//Refined: zorp is learned as a thing (from its material), then moved under tool, so it needs a purpose
+ask: a zorp is made of metal. a zorp is a tool. => What is a zorp used for?
+//A new kind goes under what it's said to be; a known kind moves down when told something more specific
+a zorp is a tool. a zorp is for cutting wood. => A zorp is a tool. A zorp is for cutting wood.
+
+//Answers from slots and kinds (World.h ANSWERING), said canonically
+reply: a hammer is a tool for hitting nails. what is a hammer for? => A hammer is for hitting nails.
+reply: a hammer is a tool for hitting nails. what is a hammer used for? => A hammer is used for hitting nails.
+reply: a knife is made of metal. what is a knife made of? => A knife is made of metal.
+reply: a car has wheels. a car has doors. what does a car have? => A car has wheels and doors.
+reply: a hammer is a tool for hitting nails. a mallet is a hammer. what is a mallet for? => A mallet is for hitting nails.
+reply: a hammer is a tool. what is a hammer? => A hammer is a tool.
+reply: a hammer is a tool. is a hammer a tool? => Yes, a hammer is a tool.
+reply: a hammer is for hitting nails. is a hammer for hitting nails? => Yes, a hammer is for hitting nails.
+reply: is a dog a tool? => No, a dog is an animal.
+//Nothing known: the slot is empty, or the word is unknown
+reply: a zorp is a tool. what is a zorp used for? => I do not know.
+reply: what is a blarg for? => I do not know.
+//Taught after asked: the answer is what was known when asked
+reply: what is a zorp for? a zorp is for cutting wood. what is a zorp for? => I do not know. A zorp is for cutting wood.
+
+//BELIEFS (Belief.h): confidence lo..hi from evidence. Told once by a person: 0.6..1 (their trust's sure part)
+sure: the dog ran => 0.6..1
+//Said again by the same source: a little surer (not as much as a second source)
+sure: the dog ran. the dog ran. => 0.68..1
+sure: [John] the dog ran. [Mary] the dog ran. => 0.84..1
+//"not" is evidence against the same fact
+sure: the dog didn't run => 0..0.4
+the dog didn't run => The dog did not run.
+//One source says both: ask them; nothing is recounted until it's settled. Word against word becomes ignorance
+//(Yager's rule): 0.24..0.76, plausible either way
+sure: the dog ran. the dog didn't run. => 0.24..0.76
+the dog ran. the dog didn't run. => 
+ask: the dog ran. the dog didn't run. => Did the dog run?
+//Sources disagree: ask. Votes don't settle it: two denials leave it plausible (hi >= its support) and asked
+ask: [John] the dog ran. [Mary] the dog didn't run. => Did the dog run?
+[John] the dog ran. [Mary] the dog didn't run. [Sue] the dog didn't run. => 
+sure: [John] the dog ran. [Mary] the dog didn't run. [Sue] the dog didn't run. => 0.1..0.66
+ask: [John] the dog ran. [Mary] the dog didn't run. [Sue] the dog didn't run. => Did the dog run?
+trust: [John] the dog ran. [Mary] the dog didn't run. [Sue] the dog didn't run. => John 0.6..0.9
+trust: [John] the dog ran. [Mary] the dog ran. => John 0.6..0.9
+//This mind's own thoughts are trusted more
+think: the dog ran. => The dog ran.
+//A generic statement against what the dictionary knows: a dog is an animal, so "a dog is a tool" is doubted
+//(the tree has one parent per kind: other branches are inferred not to hold, DISJOINT_W) and asked about
+a dog is a tool => 
+ask: a dog is a tool => Can a dog be a tool? What is a dog used for?
+sure: a dog is an animal => 1..1
+//A disputed kind: asked, with what would prove it (a tool needs a purpose)
+reply: [John] a blorp is a tool. [Mary] a blorp is not a tool. [Sue] a blorp is not a tool. is a blorp a tool? => I do not know.
+reply: [John] a blorp is a tool. [Mary] a blorp is not a tool. is a blorp a tool? => I do not know.
+ask: [John] a blorp is a tool. [Mary] a blorp is not a tool. => Is a blorp a tool? What is a blorp used for?
+//PROOF: the advocate says what it's used for, unrefuted: a blorp fills what a tool needs, so it's a tool. The
+//denial is overruled, and the denier loses trust
+[John] a blorp is a tool. [Mary] a blorp is not a tool. [John] a blorp is used for cutting wood. => A blorp is a tool. A blorp is used for cutting wood.
+ask: [John] a blorp is a tool. [Mary] a blorp is not a tool. [John] a blorp is used for cutting wood. => 
+reply: [John] a blorp is a tool. [Mary] a blorp is not a tool. [John] a blorp is used for cutting wood. is a blorp a tool? => Yes, a blorp is a tool.
+trust: [John] a blorp is a tool. [Mary] a blorp is not a tool. [John] a blorp is used for cutting wood. => Mary 0.54..0.81
+//Refuting the premise takes the proof away: disputed again, and the denier's trust comes back
+ask: [John] a blorp is a tool. [Mary] a blorp is not a tool. [John] a blorp is used for cutting wood. [Mary] a blorp is not used for cutting wood. => Is a blorp a tool? Is a blorp used for cutting wood?
+trust: [John] a blorp is a tool. [Mary] a blorp is not a tool. [John] a blorp is used for cutting wood. [Mary] a blorp is not used for cutting wood. => Mary 0.6..0.9
+//A kind that's already another kind of thing (a dog, an animal) proven to meet a class's definition is one only
+//sometimes: a dog that guards houses proves some dogs are tools, not all. Asked no more; nobody loses trust
+a dog is a tool. a dog is used for guarding houses. => A dog is used for guarding houses. Some dogs are tools.
+ask: a dog is a tool. a dog is used for guarding houses. => 
+[John] a dog is a tool. [Mary] a dog is not a tool. [John] a dog is used for guarding houses. => A dog is used for guarding houses. Some dogs are tools.
+trust: [John] a dog is a tool. [Mary] a dog is not a tool. [John] a dog is used for guarding houses. => Mary 0.6..0.9
+//Given knowledge is proof: one denial doesn't unsettle it
+sure: a dog is not an animal => 1..1
+//A compound statement is separate beliefs: Mary's two statements add to John's one
+sure: [John] a zorp is a tool for cutting wood. [Mary] a zorp is a tool. [Mary] a zorp is for cutting wood. => 0.84..1; 0.84..1
+//Asked about its own contradiction, a source's answer replaces what it said before (yes/no are taken off)
+the dog ran. the dog didn't run. yes, the dog ran. => The dog ran.
+ask: the dog ran. the dog didn't run. yes, the dog ran. => 
+//Repeating a side isn't proof: still asked
+ask: [John] the dog ran. [Mary] the dog didn't run. [John] yes, the dog ran. => Did the dog run?
+//Yes/no questions about what happened, from what's believed
+reply: the dog ran. did the dog run? => Yes, the dog ran.
+reply: the dog didn't run. did the dog run? => No, the dog did not run.
+reply: [John] the dog ran. [Mary] the dog didn't run. did the dog run? => I do not know.
+reply: John saw a dog. did John see the dog? => Yes, John saw the dog.
+reply: did the cat run? => I do not know.
+//OCCASIONAL TRUTH (World.h HOW MANY): every way of saying how many is one fact in one normal form
+some dogs are tools => Some dogs are tools.
+a dog is sometimes a tool => Some dogs are tools.
+sometimes a dog is a tool => Some dogs are tools.
+a dog can be a tool => Some dogs are tools.
+people use dogs as tools => Some dogs are tools.
+some people use a dog as a tool => Some dogs are tools.
+there are dogs that are tools => Some dogs are tools.
+no dog is a tool => No dogs are tools.
+a dog is never a tool => No dogs are tools.
+all dogs are animals => A dog is an animal.
+most dogs are pets => Most dogs are pets.
+a dog is usually a pet => Most dogs are pets.
+//Some doesn't clash with what a dog is (an animal): plausible, believed on one person's word; all does
+sure: some dogs are tools => 0.6..1
+ask: some dogs are tools => 
+ask: a dog is a tool => Can a dog be a tool? What is a dog used for?
+ask: a dog is a tool. some dogs are tools. => 
+sure: no dog is a tool => 0..0.4
+//Asked
+reply: can a dog be a tool? => I do not know.
+reply: some dogs are tools. can a dog be a tool? => Yes, some dogs are tools.
+reply: some dogs are tools. is a dog a tool? => Some dogs are tools.
+reply: some dogs are tools. are all dogs tools? => Some dogs are tools.
+reply: a dog is a tool. a dog is used for guarding houses. are some dogs tools? => Yes, some dogs are tools.
+reply: no dog is a tool. can a dog be a tool? => No dogs are tools.
+reply: [John] a dog is a tool. [Mary] a dog is not a tool. is a dog a tool? => I do not know.
+reply: a blorp is a tool. are some blorps tools? => Yes, some blorps are tools.
+//MORE PARENTS (Tree.h LINKS): learned some-links aren't IS-A; given all-links are (house +building)
+links: some dogs are tools => dog +tool%0.01..0.99~0.6..1
+links: a dog is a tool. a dog is used for guarding houses. => dog +tool%0.01..0.99~0.6..1
+links: a dog is a tool => dog
+reply: is a house a building? => Yes, a house is a building.
+I saw a house. the building was big. => You saw a house. The house was big.
+reply: some dogs are tools. is a dog an animal? => Yes, a dog is an animal.
+//X DOES Y (World.h Does): what a kind does is its behavior slot, the kind taken out (_); quantified like class claims
+a dog barks => A dog barks.
+dogs bark => Dogs bark.
+some dogs bite people => Some dogs bite people.
+a dog usually barks => Most dogs bark.
+a dog never flies => No dogs fly.
+no dog flies => No dogs fly.
+every car has wheels => A car has wheels.
+some cars have wheels => Some cars have wheels.
+a dog can swim => Some dogs swim.
+slots: a dog barks => dog <behavior: barking(_) ~0.6..1>
+slots: some dogs bite people => dog <behavior: biting(_, people) %0.01..0.99 ~0.6..1>
+slots: a dog never flies => dog <behavior: flying(_) %0..0 ~0.6..1>
+slots: some cars have wheels => car <part: PLURAL(wheel*) %0.01..0.99 ~0.6..1>
+//STAGING: a denial of something new makes it (a thing, for now) with what's known of it
+slots: a zorp does not fly => zorp <behavior: flying(_) %0..0 ~0.6..1>
+//...and placing it later makes that an exception to its new kind's rule
+penguins do not fly. a penguin is a bird. birds fly. => Penguins do not fly. A penguin is a bird. Almost all birds fly.
+reply: penguins do not fly. a penguin is a bird. birds fly. does a penguin fly? => No, a penguin does not fly.
+//Defaults: what holds for all of a kind is inherited; a kind's own value overrides it
+reply: birds fly. does a bird fly? => Yes, a bird flies.
+reply: birds fly. a penguin is a bird. does a penguin fly? => Yes, a penguin flies.
+reply: birds fly. a penguin is a bird. a penguin does not fly. does a penguin fly? => No, a penguin does not fly.
+reply: birds fly. a penguin is a bird. a penguin does not fly. can a penguin fly? => No penguins fly.
+ask: birds fly. a penguin is a bird. a penguin does not fly. => 
+//Some isn't inherited, nor all from some
+reply: some birds fly. a penguin is a bird. does a penguin fly? => I do not know.
+reply: some dogs bite. does a dog bite? => Some dogs bite.
+reply: some dogs bite. do some dogs bite? => Yes, some dogs bite.
+reply: a dog barks. do some dogs bark? => Yes, some dogs bark.
+reply: no dog flies. can a dog fly? => No dogs fly.
+reply: no dog flies. does a dog fly? => No, a dog does not fly.
+reply: some cars have wheels. does a car have wheels? => Some cars have wheels.
+reply: a dog barks. some dogs bite. what does a dog do? => A dog barks and some dogs bite.
+reply: what does a cat do? => I do not know.
+//Disputed: asked
+ask: [John] a dog barks. [Mary] a dog does not bark. => Does a dog bark?
+reply: [John] a dog barks. [Mary] a dog does not bark. does a dog bark? => I do not know.
+//EXCEPTIONS REVISE THE RULE: a penguin is a bird that doesn't fly, so not all birds fly: almost all do
+birds fly. a penguin is a bird. a penguin does not fly. => Almost all birds fly. A penguin is a bird. A penguin does not fly.
+//How many is counted (World::Estimate): what was told counts as 100 / (10 + kinds known) kinds, each kind as one:
+//one penguin, 9.1 / 10.1 = 0.9
+slots: birds fly. a penguin is a bird. a penguin does not fly. => bird <behavior: flying(_) %0.72..0.95 told 1..1 ~0.6..1>
+reply: birds fly. a penguin is a bird. a penguin does not fly. do birds fly? => Almost all birds fly.
+//One individual is enough
+birds fly. Tweety is a bird. Tweety does not fly. => Almost all birds fly. Tweety is a bird. Tweety does not fly.
+//Told both ways: one fact
+birds fly. a penguin is a bird. a penguin does not fly. almost all birds fly. => Almost all birds fly. A penguin is a bird. A penguin does not fly.
+//DEFAULTS: what holds for all or most of a kind, for one of its kinds or one of its members: probably
+reply: almost all birds fly. a sparrow is a bird. does a sparrow fly? => A sparrow probably flies.
+reply: most dogs bark. a poodle is a dog. does a poodle bark? => A poodle probably barks.
+reply: almost all birds fly. Tweety is a bird. does Tweety fly? => Tweety probably flies.
+reply: birds fly. Tweety is a bird. does Tweety fly? => Yes, Tweety flies.
+reply: almost all birds fly. a sparrow is a bird. what does a sparrow do? => A sparrow probably flies.
+//...unless it's an exception itself, or its kind is
+reply: birds fly. a penguin is a bird. a penguin does not fly. Pingu is a penguin. does Pingu fly? => No, Pingu does not fly.
+reply: birds fly. Tweety is a bird. Tweety does not fly. does Tweety fly? => No, Tweety does not fly.
+//Some isn't a default
+reply: some birds fly. Tweety is a bird. does Tweety fly? => I do not know.
+//Defaults are about now, habitually: not an event
+reply: birds fly. Tweety is a bird. did Tweety fly? => I do not know.
+//More exceptions, fewer, and what was told weighs less as more kinds are known: 7.1 / 11.1 = 0.64
+slots: birds fly. a penguin is a bird. a penguin does not fly. an ostrich is a bird. an ostrich does not fly. an emu is a bird. an emu does not fly. a kiwi is a bird. a kiwi does not fly. => bird <behavior: flying(_) %0.37..0.92 told 1..1 ~0.6..1>
+reply: birds fly. a penguin is a bird. a penguin does not fly. an ostrich is a bird. an ostrich does not fly. an emu is a bird. an emu does not fly. a kiwi is a bird. a kiwi does not fly. do birds fly? => Most birds fly.
+//KNOWLEDGE: only kinds known about count. A sparrow and a finch nothing's known of don't (as penguin alone)...
+slots: birds fly. a sparrow is a bird. a finch is a bird. a penguin is a bird. a penguin does not fly. => bird <behavior: flying(_) %0.72..0.95 told 1..1 ~0.6..1>
+//...told they fly, they do: a bit each on bird's rule (known sparrow, finch), no value of their own: (7.7 + 2) / 10.7
+slots: birds fly. a sparrow is a bird. a finch is a bird. a penguin is a bird. a penguin does not fly. a sparrow flies. a finch flies. => bird <behavior: flying(_) %0.74..0.95 told 1..1 ~0.6..1 known sparrow, finch>
+slots: birds fly. a sparrow is a bird. a sparrow flies. => sparrow 
+//Told before the rule: the value becomes a bit once the rule comes
+slots: a sparrow is a bird. a sparrow flies. birds fly. => bird <behavior: flying(_) ~0.6..1 known sparrow>
+//A known follower answers plainly; an assumed one probably
+reply: almost all birds fly. a sparrow is a bird. a sparrow flies. does a sparrow fly? => Yes, a sparrow flies.
+reply: almost all birds fly. a finch is a bird. does a finch fly? => A finch probably flies.
+//No exception: as told
+slots: birds fly. a sparrow is a bird. => bird <behavior: flying(_) ~0.6..1>
+//An exception deeper down counts through the kind it's under: an emperor doesn't, so penguins are 10/11 fliers, and
+//count as 0.9 of one for bird
+slots: birds fly. a penguin is a bird. an emperor is a penguin. an emperor does not fly. => bird <behavior: flying(_) %0.91..0.95 told 1..1 ~0.6..1>
+//Told from most: (9.1 * 0.75) / 10.1 = 0.68
+slots: most dogs bark. a basenji is a dog. a basenji does not bark. => dog <behavior: barking(_) %0.39..0.95 told 0.5..1 ~0.6..1>
+//INDIVIDUALS only break an absolute rule: all => almost all, none => few. They don't count as kinds
+slots: birds fly. Tweety is a bird. Tweety does not fly. => bird <behavior: flying(_) %0.8..0.99 told 1..1 ~0.6..1>
+slots: birds fly. a penguin is a bird. a penguin does not fly. Tweety is a bird. Tweety does not fly. => bird <behavior: flying(_) %0.72..0.95 told 1..1 ~0.6..1>
+//...not even through their kind: Tweety the sparrow breaks all birds fly, but sparrows still count as fliers
+slots: birds fly. a sparrow is a bird. Tweety is a sparrow. Tweety does not fly. => bird <behavior: flying(_) %0.8..0.99 told 1..1 ~0.6..1>
+a penguin is a bird. no penguin flies. Pingu is a penguin. Pingu flies. => A penguin is a bird. Few penguins fly. Pingu is a penguin. Pingu flies.
+reply: a penguin is a bird. no penguin flies. Pingu is a penguin. Pingu flies. does a penguin fly? => Few penguins fly.
+//A kind that does it breaks none, counted: no birds swim, a penguin does
+no birds swim. a penguin is a bird. a penguin swims. => Few birds swim. A penguin is a bird. A penguin swims.
+slots: no birds swim. a penguin is a bird. a penguin swims. => bird <behavior: swimming(_) %0.05..0.28 told 0..0 ~0.6..1>
+//REASONS: what follows from what's believed keeps why; thoughts, not recounted
+birds fly. Tweety is a bird. => Birds fly. Tweety is a bird.
+concl: birds fly. Tweety is a bird. => Tweety flies.
+concl: almost all birds fly. Tweety is a bird. => Tweety probably flies.
+concl: some birds fly. Tweety is a bird. => 
+concl: a penguin is a bird. no penguin flies. Pingu is a penguin. => Pingu does not fly.
+//Its kind through the tree: Tweety is a sparrow, a sparrow is a bird
+concl: birds fly. a sparrow is a bird. Tweety is a sparrow. => Tweety flies.
+//A conclusion lasts only while its premises do: Tweety's kind disputed, nothing follows
+reply: [John] birds fly. Tweety is a bird. [Mary] Tweety is not a bird. does Tweety fly? => I do not know.
+concl: [John] birds fly. Tweety is a bird. [Mary] Tweety is not a bird. => 
+//...or its rule: disputed
+reply: [John] Tweety is a bird. birds fly. [Mary] birds do not fly. does Tweety fly? => I do not know.
+//A default yields to what's told about the one; an all-rule clashes and is revised (all => almost all)
+reply: almost all birds fly. Tweety is a bird. Tweety does not fly. does Tweety fly? => No, Tweety does not fly.
+reply: birds fly. Tweety is a bird. Tweety does not fly. does Tweety fly? => No, Tweety does not fly.
+//WHY: the reasons said
+reply: birds fly. Tweety is a bird. why does Tweety fly? => Tweety flies because Tweety is a bird and a bird flies.
+reply: almost all birds fly. Tweety is a bird. why does Tweety fly? => Tweety probably flies because Tweety is a bird and almost all birds fly.
+reply: almost all birds fly. a sparrow is a bird. why does a sparrow fly? => A sparrow probably flies because a sparrow is a bird and almost all birds fly.
+reply: a penguin is a bird. no penguin flies. Pingu is a penguin. why does Pingu not fly? => Pingu does not fly because Pingu is a penguin and no penguins fly.
+reply: a penguin is a bird. no penguin flies. Pingu is a penguin. why does Pingu fly? => Pingu does not fly.
+reply: a dog is a tool. a dog is used for guarding houses. why are some dogs tools? => Some dogs are tools because a dog is used for guarding houses.
+reply: [John] Tweety flies. why does Tweety fly? => John told me.
+reply: why does Tweety fly? => I do not know.
+//RULES (World.h): if P, Q with variables (a bird ... it); a belief like any other, kept on its kind once believed
+if a bird has wings, it can fly. => A bird flies if it has wings.
+rules: if birds have wings, they can fly. => A bird flies if it has wings.
+rules: if a bird has wings then it can fly. => A bird flies if it has wings.
+rules: a bird can not fly if it has no wings. => A bird does not fly if it does not have wings.
+slots: if a bird has wings, it can fly. => bird <rule: if(PRESENT(flying(?1(bird))), PRESENT(having(?1(bird), PLURAL(wing*)))) ~0.6..1>
+reply: if a bird has wings, it can fly. Tweety is a bird. Tweety has wings. can Tweety fly? => Yes, Tweety flies.
+reply: if a bird has wings, it can fly. Tweety is a bird. does Tweety fly? => I do not know.
+//Premises from the dictionary: a bird has wings (birds do)
+concl: birds have wings. if a bird has wings, it can fly. Tweety is a bird. => Tweety has wings. Tweety flies.
+reply: birds have wings. if a bird has wings, it can fly. a sparrow is a bird. does a sparrow fly? => Yes, a sparrow flies.
+reply: if a bird has wings, it can fly. a sparrow is a bird. a sparrow has wings. why does a sparrow fly? => A sparrow flies because a sparrow has wings and a bird flies if it has wings.
+//Chains, negation, several premises, two variables
+reply: if an animal has wings, it can fly. if an animal can fly, it is fast. Tweety is an animal. Tweety has wings. why is Tweety fast? => Tweety is fast because Tweety flies and an animal is fast if it flies.
+reply: if a bird does not have wings, it can not fly. Pingu is a bird. Pingu does not have wings. does Pingu fly? => No, Pingu does not fly.
+reply: if a bird has wings and feathers, it can fly. Tweety is a bird. Tweety has wings. Tweety has feathers. does Tweety fly? => Yes, Tweety flies.
+reply: if a bird has wings and feathers, it can fly. Tweety is a bird. Tweety has wings. does Tweety fly? => I do not know.
+reply: if a dog sees a cat, it chases the cat. Rex is a dog. Tom is a cat. Rex sees Tom. why does Rex chase Tom? => Rex chases Tom because Rex sees Tom and a dog chases a cat if it sees the cat.
+//About this situation
+reply: John has a dog and a cat. if the dog barks, the cat runs. the dog barks. does the cat run? => Yes, the cat runs.
+reply: if Tweety is a bird, Tweety flies. Tweety is a bird. does Tweety fly? => Yes, Tweety flies.
+//Word against word: opposite rules dispute, nothing follows, and it asks
+reply: [John] if a bird has wings, it can fly. [Mary] Tweety is a bird. Tweety has wings. [Sue] a bird can not fly if it has wings. does Tweety fly? => I do not know.
+ask: [John] if a bird has wings, it can fly. [Sue] a bird can not fly if it has wings. => Does a bird fly if it has wings? Does a bird not fly if it has wings?
+//Numbers: a numeral is a number; letters are variables
+reply: if a number is even, it is divisible by two. four is even. why is four divisible by two? => Four is divisible by two because four is even and a number is divisible by two if it is even.
+reply: if x is even, x is divisible by two. four is even. is four divisible by two? => Yes, four is divisible by two.
+reply: if x is even, x is divisible by two. four is even. is six even? => I do not know.
+if x is even, x is divisible by two. => X is divisible by two if x is even.
+//Impersonal it: what rains has to be up there (raining expects weather), so the ground can't: it is raining
+it rains. => It is raining.
+the ground is wet. it rains. => The ground is wet. It is raining.
+I saw a cloud. it rained. => You saw a cloud. The cloud rained.
+reply: if it rains, the ground is wet. it rains. why is the ground wet? => The ground is wet because it is raining and the ground is wet if it is raining.
+//BACKWARD (World.h): working back from a question through rules; the missing premise is asked, yes / no answers it
+reply: if a bird has wings, it can fly. Tweety is a bird. does Tweety fly? => I do not know.
+ask: if a bird has wings, it can fly. Tweety is a bird. does Tweety fly? => Does Tweety have wings?
+ask: if an animal has wings, it can fly. if an animal can fly, it is fast. Tweety is an animal. is Tweety fast? => Does Tweety have wings?
+ask: if a bird has wings, it can fly. a penguin is a bird. does a penguin fly? => Does a penguin have wings?
+reply: if a bird has wings, it can fly. Tweety is a bird. does Tweety fly? yes. does Tweety fly? => I do not know. Yes, Tweety flies.
+if a bird has wings, it can fly. Tweety is a bird. does Tweety fly? no. => A bird flies if it has wings. Tweety is a bird. Tweety does not have wings.
+//Not having the premise doesn't deny the conclusion
+reply: if a bird has wings, it can fly. Tweety is a bird. Tweety does not have wings. does Tweety fly? => I do not know.
+//Contrapositive: P => Q and not Q: not P
+reply: if a bird has wings, it can fly. Pingu is a bird. Pingu does not fly. does Pingu have wings? => No, Pingu does not have wings.
+reply: if a bird has wings, it can fly. Pingu is a bird. Pingu does not fly. why does Pingu not have wings? => Pingu does not have wings because Pingu does not fly and a bird flies if it has wings.
+//Worked out: divisibility; rules one way only (divisible => even says nothing of seven)
+reply: if x is divisible by two, x is even. is six even? => Yes, six is even.
+reply: if x is divisible by two, x is even. why is six even? => Six is even because six is divisible by two and x is even if x is divisible by two.
+reply: if x is divisible by two, x is even. is seven even? => I do not know.
+reply: is nine divisible by three? is ten divisible by three? => Yes, nine is divisible by three. No, ten is not divisible by three.
+//INDIVIDUALS: an ordinal is who it is (the third pig isn't the first); the Nth of a kind met (the first house); "of"
+//and "with" phrases are traits (a house of straw); a group says how many (three little pigs) and its members are in it
+there were three dogs. the first dog ran. the second dog sat. the first dog barked. => There were three dogs. The first dog ran. The second dog sat. The first dog barked.
+reply: there were three dogs. the first dog ran. the second dog sat. which dog sat? => The second dog.
+reply: John has a house of straw and a house of bricks. the house of bricks is big. which house is big? => The house of bricks.
+//TIMELINE: told order; which / who / what with first / last, what happened first / after / before, where
+reply: the dog ran. the cat ran. the dog barked. what happened first? what happened last? => The dog ran. The dog barked.
+reply: the dog ran. the cat ran. the dog barked. what happened after the cat ran? what happened before the cat ran? => The dog barked. The dog ran.
+reply: John has a dog and a cat. the dog ran to the house. the cat ran to the tree. where did the cat run? => To the tree.
+reply: the dog ran. the cat ran. which animal ran first? which animal ran last? => The dog. The cat.
+//Possessives: his can be the subject (the pig saved his brothers), said back as his (the pig was called he), else their / its
+there were two dogs. the first dog saw his toy. => There were two dogs. The first dog saw his toy.
+//STORY (read: unknown words looked up in WordNet as it reads)
+story: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => There were three little pigs once upon a time. The first pig built a house of straw. The second pig built a house of sticks. The third pig built a house of bricks. A wolf came to the first house. The wolf wanted to eat the first pig. The wolf blew the first house down. The first pig ran to the second house. The wolf blew the second house down. The two pigs ran to the third house. The wolf could not blow the third house down. The third pig saved his brothers.
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. which pig saved his brothers? which house was blown down first? which house was blown down last? who blew the house down? where did the first pig run? which pig built a house of bricks? => The third pig. The first house. The second house. The wolf. To the second house. The third pig.
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. what happened first? what happened after the wolf blew the first house down? what did the wolf want? => There were three little pigs once upon a time. The first pig ran to the second house. The wolf wanted to eat the first pig.
+//IF AND ONLY IF: a rule both ways
+reply: x is even if and only if x is divisible by two. is seven even? why is seven not even? => No, seven is not even. Seven is not even because seven is not divisible by two and x is divisible by two if x is even.
+rules: x is even iff x is divisible by two. => X is even if x is divisible by two. X is divisible by two if x is even.
+//Letters are names, not nouns a number can count (no comma needed: speech has none)
+reply: if x is divisible by two x is even. is six even? => Yes, six is even.
+//NO PUNCTUATION: sentences found by the parse (speech has no periods); questions by word order
+reply: John has a dog and a cat if the dog barks the cat runs the dog barks does the cat run => Yes, the cat runs.
+reply: if a bird has wings it can fly Tweety is a bird does Tweety fly yes does Tweety fly => I do not know. Yes, Tweety flies.
+reply: the dog ran the cat ran the dog barked what happened first what happened last => The dog ran. The dog barked.
+reply: the dog ran the cat ran which animal ran first which animal ran last => The dog. The cat.
+story: once upon a time there were three little pigs the first pig built a house of straw the second pig built a house of sticks the third pig built a house of bricks a wolf came to the first house he wanted to eat the first pig he blew the house down the first pig ran to the second house the wolf blew the second house down the two pigs ran to the third house the wolf could not blow the third house down the third pig saved his brothers  => There were three little pigs once upon a time. The first pig built a house of straw. The second pig built a house of sticks. The third pig built a house of bricks. A wolf came to the first house. The wolf wanted to eat the first pig. The wolf blew the first house down. The first pig ran to the second house. The wolf blew the second house down. The two pigs ran to the third house. The wolf could not blow the third house down. The third pig saved his brothers.
+read: once upon a time there were three little pigs the first pig built a house of straw the second pig built a house of sticks the third pig built a house of bricks a wolf came to the first house he wanted to eat the first pig he blew the house down the first pig ran to the second house the wolf blew the second house down the two pigs ran to the third house the wolf could not blow the third house down the third pig saved his brothers  which pig saved his brothers which house was blown down first who blew the house down where did the first pig run => The third pig. The first house. The wolf. To the second house.
+//QUALITIES: a relative adjective (big: under a scale) said of a kind is its quality slot; members have it by default; adjectives on a kind's
+//class say it too (a dog is a big animal: a dog is big)
+reply: dogs are big. is a dog big? is a dog happy? => Yes, a dog is big. I do not know.
+//ABSOLUTE ADJECTIVES are classes (World.h ADJECTIVES): a link with a share, exceptions counted like behaviors,
+//members in them by default; not in one says nothing (classes overlap)
+reply: dogs are wet. is a dog wet? is a cat wet? are some dogs wet? => Yes, a dog is wet. I do not know. Yes, some dogs are wet.
+reply: some dogs are wet. is a dog wet? => Some dogs are wet.
+reply: birds are wet. a penguin is a bird. a sparrow is a bird. a penguin is not wet. is a sparrow wet? is a penguin wet? are birds wet? why is a sparrow wet? => A sparrow is probably wet. No, a penguin is not wet. Almost all birds are wet. A sparrow is probably wet because a sparrow is a bird and almost all birds are wet.
+reply: birds are wet. a penguin is a bird. a penguin is not wet. an ostrich is a bird. an ostrich is not wet. an emu is a bird. an emu is not wet. are birds wet? => Most birds are wet.
+reply: a dog is wet. Rex is a dog. Rex is not wet. are dogs wet? => Almost all dogs are wet.
+reply: a dog is wet. John has a dog. is the dog wet? why is the dog wet? => Yes, the dog is wet. The dog is wet because the dog is a dog and a dog is wet.
+reply: animals are hungry. why is a dog hungry? => A dog is hungry because a dog is an animal and an animal is hungry.
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. is a brother a male? is a wolf predatory? => Yes, a brother is male. Yes, a wolf is predatory.
+reply: a dog is a big animal. is a dog big? what is a dog? => Yes, a dog is big. A dog is an animal.
+//reply: dogs are big. John has a dog. is the dog big? why is the dog big? => Yes, the dog is big. The dog is big because the dog is a dog and a dog is big.
+//Relative: dogs are big as animals go; this dog, as dogs go, isn't said to be
+reply: dogs are big. John has a dog. is the dog big? => I do not know.
+//DEFINITIONS (WordNet glosses, read for each noun looked up; a reference: background, not the story)
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. is a wolf carnivorous? is a pig domestic? is the wolf carnivorous? what is a brick made of? => Yes, a wolf is carnivorous. Yes, a pig is domestic. Yes, the wolf is carnivorous. A brick is made of clay baked by the sun or baked in a kiln.
+story: the pig saved his brothers => The pig saved his brothers.
+//A brother is a male, says WordNet, which placed brother under kinsman: a link, not a doubt to ask about
+wonder: the pig saved his brothers => 
+//RELATIVE ADJECTIVES (World.h MEASURES): high or low against a kind's range, worked out when asked; bare, against
+//the kind above (a kitten is small: as cats go); a referent's against its own kind (Jimmy is big: as kittens go)
+measure: a kitten is a small cat. Jimmy is a kitten. Jimmy is big. => cat 25cm..45cm..75cm
+measure: a kitten is a small cat. Jimmy is a kitten. Jimmy is big. => kitten 25cm..33.541cm..45cm
+measure: a kitten is a small cat. Jimmy is a kitten. Jimmy is big. => Jimmy 33.541cm..38.8503cm..45cm
+reply: a kitten is a small cat. Jimmy is a kitten. Jimmy is big. is a kitten a small cat? is Jimmy a small cat? is Jimmy a big kitten? is Jimmy small? is a kitten small? => Yes, a kitten is a small cat. No, Jimmy is not a small cat. Yes, Jimmy is a big kitten. No, Jimmy is not small. Yes, a kitten is small.
+reply: is a dog big? is a dog small? is a mouse small? => No, a dog is not big. No, a dog is not small. I do not know.
+measure: a mouse is a small animal. a whale is a big animal. => whale 40cm..3.4641m..30m
+//DENYING ADJECTIVES (World.h ADJECTIVES): the noun they're on isn't so: a fake dog isn't a dog (it's still "the dog")
+reply: John has a fake dog. is the dog a dog? is the dog an animal? is the dog fake? => No, the dog is a fake dog. No, the dog is a fake dog. Yes, the dog is fake.
+//Alleged: an unknown accuser's word (TRUST_ACCUSER): possibly; what the speaker says after weighs with it
+reply: John saw an alleged thief. is the thief a thief? => The thief is possibly a thief.
+reply: John saw an alleged thief. the thief is a thief. is the thief a thief? => Yes, the thief is a thief.
+reply: John saw an alleged thief. the thief is not a thief. is the thief a thief? => I do not know.
+reply: a decoy is a fake duck. is a decoy a duck? => No, a decoy is not a duck.
+//a toy X is a toy (the noun), not an X; a denial agrees with the dictionary: nothing to ask
+ask: a pistol is a toy dog => 
+reply: a pistol is a toy dog. is a pistol a toy? is a pistol a dog? => Yes, a pistol is a toy. No, a pistol is not a dog.
+//Traits as described answer: the big dog is big, not small
+reply: John has a big dog. is the dog big? is the dog small? => Yes, the dog is big. No, the dog is not small.
+//Fakes keep what their keeps list names of the kind (fake: parts, size, look; toy: parts, look): not what it does
+reply: a dog has legs. dogs bark. John has a fake dog. does the dog have legs? does the dog bark? how big is the dog? => Yes, the dog has legs. I do not know. The dog is about 60 centimeters.
+reply: a dog has legs. John has a toy dog. does the dog have legs? how big is the dog? => Yes, the dog has legs. The dog is about 20 centimeters.
+//SCALED: every scale under scaled has ranges (size, age, speed, temperature; length measures size); how ADJ is X?
+//and comparatives (bigger than) answer from them; a told comparison wins for a referent; my kitten Jimmy: a name after a noun
+reply: a kitten is a small cat. my kitten Jimmy is big. how big is Jimmy? is Jimmy smaller than a cat? is a dog bigger than a cat? is a dog faster than a person? how old is a dog? => Jimmy is about 39 centimeters. Yes, Jimmy is smaller than a cat. Yes, a dog is bigger than a cat. Yes, a dog is faster than a person. A dog is about six years.
+reply: a puppy is a young dog. Rex is a puppy. is a puppy a young dog? is a dog old? how old is a puppy? => Yes, a puppy is a young dog. No, a dog is not old. A puppy is about three years.
+reply: my cat Tom is bigger than a dog. is Tom bigger than a dog? is a cat bigger than a dog? => Yes, Tom is bigger than a dog. No, a cat is not bigger than a dog.
+measure: a kitten is a small cat. my kitten Jimmy is big. => Jimmy 33.541cm..38.8503cm..45cm
+//MEASURES TOLD: an amount on a scale (four years old, under 18 months old: under = less than) is the range itself, a
+//comparison (bigger than a dog) bounds it; a referent's kept on it, a kind's as its own property
+reply: Rex is a dog. Rex is four years old. how old is Rex? is Rex older than two years? is Rex an old dog? => Rex is about four years. Yes, Rex is older than two years. No, Rex is not an old dog.
+reply: my cat Tom is bigger than a dog. how big is Tom? is Tom a big cat? is a cat bigger than a dog? => Tom is about 67 centimeters. Yes, Tom is a big cat. No, a cat is not bigger than a dog.
+reply: a puppy is a young dog. a puppy is under 18 months old. how old is a puppy? Rex is a puppy. how old is Rex? => A puppy is about one year. Rex is about one year.
+measure: Rex is a dog. Rex is four years old. => Rex age 4y..4y..4y
+measure: a puppy is a young dog. a puppy is under 18 months old. => puppy age 0s..1.03491y..1.47844y
+//TIMES (World.h): former / future (shifted): was one, isn't now / will be; implied, not recounted
+reply: John is a former teacher. is John a teacher? was John a teacher? => No, John is not a teacher. Yes, John was a teacher.
+story: John is a former teacher => John is a former teacher.
+reply: Mary is a future teacher. is Mary a teacher? will Mary be a teacher? => No, Mary is not a teacher. Yes, Mary will be a teacher.
+//REPORTS: what someone says is their word for it; an alleged claim with no claimant asks who says it
+reply: John says the dog ran. did the dog run? => Yes, the dog ran.
+reply: John saw an alleged thief. Mary says the thief is a thief. is the thief a thief? => Yes, the thief is a thief.
+ask: John saw an alleged thief => Who says the thief is a thief?
+//Goals (World.h GOALS): a goal verb (want, try, need) with a clause is its subject's goal; met when it happens after, failed when denied
+goals: a wolf came to a house. the wolf wanted to eat a pig. the wolf could not eat the pig. => The wolf wanted to eat the pig. (failed)
+goals: John wanted to see Mary. he saw her. the dog tried to run. => John wanted to see Mary. (met) The dog tried to run. (open)
+//Why a goal: a want a rule gave that it serves (hungry => wants to eat), else what its kind does (carnivores eat animals)
+read: if an animal is hungry it wants to eat. a wolf came to a house. he was hungry. he wanted to eat a pig. why did the wolf want to eat the pig? => The wolf wanted to eat the pig because the wolf was hungry.
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. carnivores eat animals. why did the wolf want to eat the first pig? why would the wolf try to eat the pigs? => The wolf wanted to eat the first pig because a wolf eats animals and a pig is an animal. The wolf would try to eat the pigs because a wolf eats animals and a pig is an animal.
+//Why an act: the goal it is (because they wanted to), else probably a means to the goal they held then
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. why did the wolf blow the house down? why did the wolf come to the first house? => The wolf probably blew the first house down because the wolf wanted to eat the first pig. The wolf probably came to the first house because the wolf wanted to eat the first pig.
+reply: John wanted to see Mary. he went to the park. why did John go to the park? => John probably went to the park because John wanted to see Mary.
+read: a wolf came to a house. he wanted to eat a pig. he ate the pig. why did the wolf eat the pig? => The wolf ate the pig because the wolf wanted to eat the pig.
+//A bare word WordNet knows as a person, seldom used otherwise, is a name (john: John); with a determiner it's the kind (the john)
+read: john wanted to see a dog. he went to the park. why did john go to the park? => John probably went to the park because John wanted to see the dog.
+read: the john was dirty. is the john a room? => Yes, the john is a room.
+//Matching: something more general believed of the same one answers probably (carnivores eat animals, a pig is an animal)
+read: a wolf came to a house. carnivores eat animals. does a wolf eat pigs? does the wolf eat pigs? does a wolf eat rocks? => A wolf probably eats pigs. The wolf probably eats pigs. I do not know.
+//CHANGES: what acts bring about (World.h CHANGES): told causes (because, so), a particle's result, WordNet's causes (kill > die)
+read: a wolf came. the pig ran because the wolf came. why did the pig run? the wolf came so the dog barked. why did the dog bark? => The pig ran because the wolf came. The dog barked because the wolf came.
+read: the first pig built a house. a wolf blew the house down. is the house down? why is the house down? => Yes, the house is down. The house is down because the wolf blew the house down.
+read: a hunter killed a wolf. did the wolf die? why did the wolf die? => Yes, the wolf died. The wolf died because the hunter killed the wolf.
+read: a hunter killed a wolf. is the wolf dead? why is the wolf dead? => Yes, the wolf is dead. The wolf is dead because the wolf died.
+//WordNet corrections (Data/wordnet.fix): beef is the meat first; hungry ends when full (not thirsty)
+read: the man ate beef. is beef meat? => Yes, beef is meat.
+reply: the house is down. is the house down? => Yes, the house is down.
+//A rule's conclusion takes its premises' time: the wolf was hungry => the wolf wanted to eat
+concl: if an animal is hungry it wants to eat. a dog was hungry. => The dog wanted to eat.
+//PREDICTION: how someone turned out, from how their story ended: an unmet aim stays unmet, and the need behind it (WordNet: hungry is a need or desire to eat)
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. how do you think the wolf turned out after the story ended? how did the wolf turn out? => The wolf was probably hungry because the wolf did not eat the first pig. The wolf was probably hungry because the wolf did not eat the first pig.
+read: john wanted to see a dog. how did john turn out? => John probably did not see the dog.
+//What happened to someone: the last told event done to them
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. what happened to the first house? what happened to the wolf? => The wolf blew the first house down. I do not know.
+//CHOOSING: a slot to fill (what should I eat?): what the verb expects there (eating: food), what they have, and preferences from their states (WordNet: lazy is disinclined to work, so the least preparation)
+read: I am hungry. I am lazy. a salad is food. a steak is food. I have apples. I have a salad. I have a steak. a salad needs preparing. a steak needs cooking. what should I eat? what should I do? => You should eat the apples because you are lazy and the salad needs preparing and the steak needs cooking. You should eat the apples because you are lazy and the salad needs preparing and the steak needs cooking.
+read: I am hungry. a salad is food. I have a salad. what should I eat? => You should eat the salad.
+reply: what should I eat? => I do not know.
+//THINKING (TAI.h, the loop): idle, it helps the one talking with a need, asks what it wonders, predicts how stories turned out, then reads definitions of kinds it met only on the way up
+idle: 1 I am hungry. I am lazy. a salad is food. I have apples. I have a salad. a salad needs preparing. => You should eat the apples because you are lazy and the salad needs preparing.
+idle: 1 a zorp is a tool. => What is a zorp used for?
+idle: 3 once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => I think the wolf was probably hungry because the wolf did not eat the first pig. I looked up an artiodactyl: an artiodactyl is a placental mammal having hooves with an even number of functional toes on each foot. I looked up an ungulate: ungulates are mammals with hooves that are superficially similar but not necessarily closely related taxonomically.
+//PROOF METHODS: construction (some number is: an example found) and counter-example (all numbers are: one that isn't), searched among small numbers
+reply: x is even if and only if x is divisible by two. is some number even? are all numbers even? is some number divisible by seven? => Yes, two is even. No, one is not even. Yes, seven is divisible by seven.
+reply: if x is divisible by two, x is even. are all numbers even? => I do not know.
+//Gender: he/she only mean someone of that sex (told by a pronoun, a kind or a name, as WordNet defines them)
+story: John wanted to see Mary. She went to the house. He saw her. => John wanted to see Mary. Mary went to the house. John saw Mary.
+story: the queen met the king. she loved him. => The queen met the king. The queen loved the king.
+story: a woman met a man. he saw her. => A woman met a man. The man saw the woman.
+//HEDGES: a likelihood adverb on a clause is how sure its speaker was: believed that far, said back with it
+reply: the wolf was probably hungry. was the wolf hungry? => The wolf was probably hungry.
+reply: the wolf was possibly hungry. was the wolf hungry? the wolf was hungry. was the wolf hungry? => The wolf was possibly hungry. Yes, the wolf was hungry.
+story: the wolf was probably hungry => The wolf was probably hungry.
+//OPINIONS: what it predicts or chooses is its own belief, with a range; asked again it answers from it; told otherwise, it yields
+opinions: a wolf came to the house. he wanted to eat the pig. the wolf could not eat the pig. how did the wolf turn out? => The wolf was probably hungry. (0.42..1)
+read: a wolf came to the house. he wanted to eat the pig. the wolf could not eat the pig. how did the wolf turn out? was the wolf hungry? why was the wolf hungry? => The wolf was probably hungry because the wolf did not eat the pig. The wolf was probably hungry. The wolf was probably hungry because the wolf wanted to eat the pig and the wolf did not eat the pig.
+read: a wolf came to the house. he wanted to eat the pig. the wolf could not eat the pig. how did the wolf turn out? the wolf was not hungry. was the wolf hungry? => The wolf was probably hungry because the wolf did not eat the pig. No, the wolf was not hungry.
+read: I am hungry. I am lazy. a salad is food. I have apples. I have a salad. a salad needs preparing. what should I eat? should I eat the apples? => You should eat the apples because you are lazy and the salad needs preparing. You should probably eat the apples.
+//MATH (Math.h): definitions with a witness (two times some number), expressions in normal form, proofs said step by step: direct, contradiction, cases
+reply: [Ann] x is even if and only if x is two times some number [Ann] x is odd if and only if x is two times some number plus one [Ann] prove that the sum of two even numbers is even => Let x and y be even numbers. X is two times k for some number k, because x is even. Y is two times m for some number m, because y is even. So the sum of x and y is two times k plus two times m. That is two times the sum of k and m, and the sum of k and m is a number, so the sum of x and y is even. So two even numbers' sum is even.
+//Without turn marks: if and only if only follows its clause, subject and verb agree (some number prove: no), and a sentence
+//running to the window's edge is heard out before the one before it ends (Parser.h SEGMENTING)
+reply: x is even if and only if x is two times some number x is odd if and only if x is two times some number plus one prove that the sum of two even numbers is even => Let x and y be even numbers. X is two times k for some number k, because x is even. Y is two times m for some number m, because y is even. So the sum of x and y is two times k plus two times m. That is two times the sum of k and m, and the sum of k and m is a number, so the sum of x and y is even. So two even numbers' sum is even.
+reply: x is even if and only if x is two times some number x is odd if and only if x is two times some number plus one prove that if x is even and y is even then x plus y is even => Suppose x is even and y is even. X is two times k for some number k, because x is even. Y is two times m for some number m, because y is even. So x plus y is two times k plus two times m. That is two times the sum of k and m, and the sum of k and m is a number, so x plus y is even. So x plus y is even if x is even and y is even.
+reply: x is even if and only if x is two times some number x is odd if and only if x is two times some number plus one prove that if x is odd and y is odd then x plus y is even => Suppose x is odd and y is odd. X is two times k plus one for some number k, because x is odd. Y is two times m plus one for some number m, because y is odd. So x plus y is two times k plus two times m plus two. That is two times the sum of k and m and one, and the sum of k and m and one is a number, so x plus y is even. So x plus y is even if x is odd and y is odd.
+reply: x is even if and only if x is two times some number x is odd if and only if x is two times some number plus one prove that if x is even then x times y is even => Suppose x is even. X is two times k for some number k, because x is even. So x times y is two times k times y. K times y is a number, so x times y is even. So x times y is even if x is even.
+reply: x is even if and only if x is two times some number x is odd if and only if x is two times some number plus one prove that the sum of an even number and an odd number is not even => Let x be an even number and let y be an odd number. X is two times k for some number k, because x is even. Y is two times m plus one for some number m, because y is odd. So the sum of x and y is two times k plus two times m plus one. That is two times the sum of k and m plus one, so the sum of x and y is odd. Suppose the sum of x and y were even: then it would be two times j for some number j, and two times the difference of j and the sum of k and m would be one. But one is not two times any whole number. So the sum of x and y is not even. So the sum of an even number and an odd number is not even.
+reply: x is even if and only if x is two times some number x is odd if and only if x is two times some number plus one prove that x times x plus x is even => Let x be any number. Every number is even or odd, so take each case. Suppose x is even. X is two times k for some number k, because x is even. So x times x plus x is four times k times k plus two times k. That is two times the sum of two times k times k and k, and the sum of two times k times k and k is a number, so x times x plus x is even. Suppose x is odd. X is two times m plus one for some number m, because x is odd. So x times x plus x is four times m times m plus six times m plus two. That is two times the sum of two times m times m and three times m and one, and the sum of two times m times m and three times m and one is a number, so x times x plus x is even. In every case, x times x plus x is even. So x times x plus x is even.
+//INDUCTION (Math.h): one method, along the order the definitions work down in: told functions (f of n plus one is ...), from a premise's least (at least three, more than two), a stride with two starts (g of n plus two), other letters held (p of m plus n), parity steps; counter-examples when the step fails
+reply: f of zero is zero f of n plus one is f of n plus two times n plus one prove that f of n is n times n => By induction on n. When n is zero, f of n is zero, and so is n times n. Suppose f of k is k times k, for some number k. When n is k plus one, f of n is f of k plus two times k plus one, by the definition of f. That is k times k plus two times k plus one, because f of k is k times k. And n times n is k times k plus two times k plus one too. So f of n is n times n.
+reply: p of zero is one p of n plus one is two times p of n prove that p of n is greater than n => By induction on n. When n is zero, p of n is one and n is zero, and one is greater than zero. Suppose p of k is greater than k, for some number k. When n is k plus one, p of n is two times p of k and n is k plus one, by the definition of p. So from k to k plus one, p of n grows by p of k and n by one. P of k is at least one, because p of k is greater than k. So p of n stays greater than n. So p of n is greater than n.
+reply: p of zero is one p of n plus one is two times p of n prove that p of m plus n is p of m times p of n => Let m be any number. By induction on n. When n is zero, p of m plus n is p of m, and so is p of m times p of n. Suppose p of m plus k is p of m times p of k, for some number k. When n is k plus one, p of m plus n is two times p of k plus m, by the definition of p. That is two times p of k times p of m, because p of m plus k is p of m times p of k. And p of m times p of n is two times p of k times p of m too. So p of m plus n is p of m times p of n.
+reply: g of zero is zero g of one is one g of n plus two is g of n plus two prove that g of n is n => By induction on n. When n is zero, g of n is zero, and so is n. When n is one, g of n is one, and so is n. Suppose g of k is k and g of k plus one is k plus one, for some number k. When n is k plus two, g of n is g of k plus two, by the definition of g. That is k plus two, because g of k is k. And n is k plus two too. So g of n is n.
+reply: prove by induction that if n is at least three then n times n is greater than two times n => By induction on n, from three. When n is three, n times n is nine and two times n is six, and nine is greater than six. Suppose k times k is greater than two times k, for some number k that is at least three. When n is k plus one, n times n is k times k plus two times k plus one and two times n is two times k plus two. So from k to k plus one, n times n grows by two times k plus one and two times n by two. Two times k plus one is at least two, because k is at least three. So n times n stays greater than two times n. So n times n is greater than two times n if n is at least three.
+reply: prove by induction on n that if n is more than two then n times n is greater than two times n => By induction on n, from three. When n is three, n times n is nine and two times n is six, and nine is greater than six. Suppose k times k is greater than two times k, for some number k that is at least three. When n is k plus one, n times n is k times k plus two times k plus one and two times n is two times k plus two. So from k to k plus one, n times n grows by two times k plus one and two times n by two. Two times k plus one is at least two, because k is at least three. So n times n stays greater than two times n. So n times n is greater than two times n if n is more than two.
+reply: x is even if and only if x is two times some number x is odd if and only if x is two times some number plus one prove by induction that n times n plus n is even => By induction on n. When n is zero, n times n plus n is zero, which is even. Suppose k times k plus k is even, for some number k: then k times k plus k is two times m for some number m. When n is k plus one, n times n plus n is k times k plus k plus two times k plus two. That is two times k plus two times m plus two, because k times k plus k is two times m. That is two times the sum of k and m and one, and the sum of k and m and one is a number, so n times n plus n is even. So n times n plus n is even.
+reply: x is even if and only if x is two times some number x is odd if and only if x is two times some number plus one f of zero is one f of n plus one is f of n plus two prove that f of n is odd => By induction on n. When n is zero, f of n is one, which is odd. Suppose f of k is odd, for some number k: then f of k is two times m plus one for some number m. When n is k plus one, f of n is f of k plus two, by the definition of f. That is two times m plus three, because f of k is two times m plus one. That is two times the sum of m and one plus one, and the sum of m and one is a number, so f of n is odd. So f of n is odd.
+reply: f of zero is zero f of n plus one is f of n plus two prove that f of n is n times n => By induction on n. When n is zero, f of n is zero, and so is n times n. Suppose f of k is k times k, for some number k. When n is k plus one, f of n is f of k plus two, by the definition of f. I could not show that f of k plus one is k plus one times k plus one, so I tried the next numbers. When n is one, f of n is two, but n times n is one, and two is not one. So it is not true that f of n is n times n.
+reply: prove that if n is at least three then n times n is greater than two times n => Suppose n is at least three. N is k plus three for some number k, so n times n minus two times n is k times k plus four times k plus three. That is more than zero, so n times n is greater than two times n. So n times n is greater than two times n if n is at least three.
+reply: prove that x plus y is y plus x => Let x and y be any numbers. X plus y is x plus y, and so is y plus x. So x plus y is y plus x.
+//NOTATION (Notation.h, Math.h): written math. A formula is one token, read into its structure (n² + n, f(n+1), Σ_{i=1}^{n} i, [x₀ x₁ | y₀ y₁], ⊕); proofs asked in writing are written (reply: Unicode; proof: TeX for MathJax); notate: / tex: / speak: write the last sentence in Unicode, TeX, or words, those before it told. Told notations (x ⊕ y = x + y + 1, \dsum{x=a, N, f(x)} = f(a) + ... + f(N)) are worked out by their definitions and written back the user's way
+reply: f(0) = 0 f(n+1) = f(n) + 2n + 1 prove that f(n) = n² => By induction on n. When n = 0, f(n) = 0 and n² = 0. Suppose f(k) = k², for some number k. When n = k + 1, f(n) = f(k) + 2k + 1, by the definition of f. That is k² + 2k + 1, because f(k) = k². And n² = k² + 2k + 1 too. So f(n) = n².
+reply: p(0) = 1 p(n+1) = 2p(n) prove that p(m+n) = p(m)·p(n) => Let m be any number. By induction on n. When n = 0, p(m + n) = p(m) and p(m)·p(n) = p(m). Suppose p(m + k) = p(m)·p(k), for some number k. When n = k + 1, p(m + n) = 2p(k + m), by the definition of p. That is 2p(k)·p(m), because p(m + k) = p(m)·p(k). And p(m)·p(n) = 2p(k)·p(m) too. So p(m + n) = p(m)·p(n).
+reply: prove that if n ≥ 3 then n² > 2n => Suppose n ≥ 3. n = k + 3 for some number k, so n² − 2n = k² + 4k + 3. That is more than 0, so n² > 2n. So n² > 2n if n ≥ 3.
+reply: prove by induction that if n >= 3 then n^2 > 2n => By induction on n, from 3. When n = 3, n² = 9 and 2n = 6, and 9 > 6. Suppose k² > 2k, for some number k ≥ 3. When n = k + 1, n² = k² + 2k + 1 and 2n = 2k + 2. So from k to k + 1, n² grows by 2k + 1 and 2n by 2. 2k + 1 ≥ 2, because k ≥ 3. So n² stays greater than 2n. So n² > 2n if n ≥ 3.
+reply: x is even if and only if x is two times some number x is odd if and only if x is two times some number plus one prove that n(n+1) is even => Let n be any number. Every number is even or odd, so take each case. Suppose n is even. n = 2k for some number k, because n is even. So n(n + 1) = 4k² + 2k. That is 2(2k² + k), and 2k² + k is a number, so n(n + 1) is even. Suppose n is odd. n = 2m + 1 for some number m, because n is odd. So n(n + 1) = 4m² + 6m + 2. That is 2(2m² + 3m + 1), and 2m² + 3m + 1 is a number, so n(n + 1) is even. In every case, n(n + 1) is even. So n(n + 1) is even.
+reply: x is even if and only if x is two times some number x is odd if and only if x is two times some number plus one prove that if x is odd and y is odd then x + y is even => Suppose x is odd and y is odd. x = 2k + 1 for some number k, because x is odd. y = 2m + 1 for some number m, because y is odd. So x + y = 2k + 2m + 2. That is 2(k + m + 1), and k + m + 1 is a number, so x + y is even. So x + y is even if x is odd and y is odd.
+reply: prove that Σ_{i=1}^{n} 2i = n² + n => By induction on n. When n = 0, ∑_{i=1}^{n} 2i = 0 and n² + n = 0. Suppose ∑_{i=1}^{k} 2i = k² + k, for some number k. When n = k + 1, ∑_{i=1}^{n} 2i = ∑_{i=1}^{k} 2i + 2k + 2, by the definition of the sum. That is k² + 3k + 2, because ∑_{i=1}^{k} 2i = k² + k. And n² + n = k² + 3k + 2 too. So ∑_{i=1}^{n} 2i = n² + n.
+reply: prove that 1 + 3 + ... + (2n+1) = (n+1)² => By induction on n. When n = 0, 1 + 3 + … + (2n + 1) = 1 and (n + 1)² = 1. Suppose 1 + 3 + … + (2k + 1) = (k + 1)², for some number k. When n = k + 1, 1 + 3 + … + (2n + 1) = 1 + 3 + … + (2k + 1) + 2k + 3, by the definition of the sum. That is k² + 4k + 4, because 1 + 3 + … + (2k + 1) = (k + 1)². And (n + 1)² = k² + 4k + 4 too. So 1 + 3 + … + (2n + 1) = (n + 1)².
+reply: x ⊕ y = x + y + 1 prove that a ⊕ b = b ⊕ a => Let a and b be any numbers. a ⊕ b = a + b + 1 and b ⊕ a = a + b + 1. So a ⊕ b = b ⊕ a.
+reply: f(0) = 0 f(n+1) = f(n) + 2 prove that f(n) = n² => By induction on n. When n = 0, f(n) = 0 and n² = 0. Suppose f(k) = k², for some number k. When n = k + 1, f(n) = f(k) + 2, by the definition of f. I could not show that f(k + 1) = (k + 1)², so I tried the next numbers. When n = 1, f(n) = 2, but n² = 1, and 2 ≠ 1. So it is not true that f(n) = n².
+proof: f(0) = 0 f(n+1) = f(n) + 2n + 1 prove that f(n) = n² => By induction on \(n\). When \(n = 0\), \(f(n) = 0\) and \(n^{2} = 0\). Suppose \(f(k) = k^{2}\), for some number \(k\). When \(n = k + 1\), \(f(n) = f(k) + 2k + 1\), by the definition of \(f\). That is \(k^{2} + 2k + 1\), because \(f(k) = k^{2}\). And \(n^{2} = k^{2} + 2k + 1\) too. So \(f(n) = n^{2}\).
+proof: \dsum{x=a, N, f(x)} = f(a) + f(a+1) + ... + f(N) prove that 1 + 3 + ... + (2n+1) = (n+1)² => By induction on \(n\). When \(n = 0\), \(\dsum{i=0, n, 2i + 1} = 1\) and \((n + 1)^{2} = 1\). Suppose \(\dsum{i=0, k, 2i + 1} = (k + 1)^{2}\), for some number \(k\). When \(n = k + 1\), \(\dsum{i=0, n, 2i + 1} = \dsum{i=0, k, 2i + 1} + 2k + 3\), by the definition of the sum. That is \(k^{2} + 4k + 4\), because \(\dsum{i=0, k, 2i + 1} = (k + 1)^{2}\). And \((n + 1)^{2} = k^{2} + 4k + 4\) too. So \(\dsum{i=0, n, 2i + 1} = (n + 1)^{2}\).
+notate: two times the sum of n and one => 2(n + 1)
+notate: p of m times p of n => p(m)·p(n)
+notate: n^2 >= 2n => n² ≥ 2n
+notate: x_0 + x_1 <= 2 => x₀ + x₁ ≤ 2
+notate: Σ_{i=1}^{n} i^2 => ∑_{i=1}^{n} i²
+notate: \sum_{i=1}^{n} i^{2} => ∑_{i=1}^{n} i²
+notate: 1 + 3 + ... + (2n+1) => 1 + 3 + … + (2n + 1)
+notate: [x₀ x₁ | y₀ y₁] => [x₀ x₁ | y₀ y₁]
+notate: (x y ... z) => (x y … z)
+notate: |x − 1| => |x − 1|
+notate: n·n·m => n²m
+notate: if n is at least three then n times n is greater than two times n => n² > 2n if n ≥ 3
+notate: prove that $\frac{n^{2}+n}{2}$ is even => prove that (n² + n) / 2 is even
+notate: \dsum{x=a, N, f(x)} = f(a) + f(a+1) + ... + f(N) 1 + 3 + ... + (2n+1) => \dsum{i=0, n, 2i + 1}
+notate: x ⊕ y = x + y + 1 a ⊕ (b ⊕ c) => a ⊕ (b ⊕ c)
+tex: n^2 >= 2n => \(n^{2} \ge 2n\)
+tex: x_0 + x_1 <= 2 => \(x_{0} + x_{1} \le 2\)
+tex: Σ_{i=1}^{n} i^2 => \(\sum_{i=1}^{n} i^{2}\)
+tex: [x₀ x₁ | y₀ y₁] => \(\begin{bmatrix} x_{0} & x_{1} \\ y_{0} & y_{1} \end{bmatrix}\)
+tex: (x y ... z) => \(\begin{pmatrix} x & y & \dots & z \end{pmatrix}\)
+tex: |x − 1| => \(\left|x - 1\right|\)
+tex: αβ + k·k·m => \(\alpha\beta + k^{2}m\)
+tex: \frac{n^2+n}{2} => \(\frac{n^{2} + n}{2}\)
+tex: x ⊕ y => \(x \oplus y\)
+speak: n² + 2n + 1 => n times n plus two times n plus one
+speak: 2(n+1) => two times the sum of n and one
+speak: f(n) + 1 => one plus f of n
+speak: f(n) − 1 => the difference of f of n and one
+//A letter before a bracket: a function if it usually names one (f, g, h), is told one, or is defined by its values; else times (Notation.h LETTER KINDS)
+speak: let p be a function p(m)·p(n) => p of m times p of n
+speak: x(y+1) => x times the sum of y and one
+speak: let x be a function x(y+1) => x of y plus one
+speak: let g be a number g(y+1) => g times the sum of y and one
+speak: x(a, b) + 1 => one plus x of a and b
+reply: let q be a function q(0) = 1 q(n+1) = 2q(n) prove that q(3) = 8 => q(3) = 8. So q(3) = 8.
+speak: if n ≥ 3 then n² > 2n => n times n is greater than two times n if n is at least three
+//Numbers alone, sums and told functions worked out (Math.h Proof)
+reply: prove that 2^3 = 8 => 2³ = 8. So 2³ = 8.
+reply: prove that 6/2 = 3 => 6 / 2 = 3. So 6 / 2 = 3.
+reply: prove that 1 + 2 + ... + 10 = 55 => 1 + 2 + … + 10 = 55. So 1 + 2 + … + 10 = 55.
+reply: prove that 1 + 2 + ... + 10 = 50 => 1 + 2 + … + 10 = 55, and 55 ≠ 50. So it is not true that 1 + 2 + … + 10 = 50.
+reply: f(0) = 0 f(n+1) = f(n) + 2n + 1 prove that f(3) = 9 => f(3) = 9. So f(3) = 9.
+reply: x is even if and only if x is two times some number x is odd if and only if x is two times some number plus one is the sum of two odd numbers odd => No. Let x and y be odd numbers. X is two times k plus one for some number k, because x is odd. Y is two times m plus one for some number m, because y is odd. So the sum of x and y is two times k plus two times m plus two. That is two times the sum of k and m and one, so the sum of x and y is even. Suppose the sum of x and y were odd: then it would be two times j plus one for some number j, and two times the difference of the sum of k and m and one and j would be one. But one is not two times any whole number. So the sum of x and y is not odd. So it is not true that two odd numbers' sum is odd.

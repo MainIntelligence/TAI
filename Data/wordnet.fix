@@ -1,0 +1,9 @@
+//Corrections to WordNet (WordNet.h FIXES), read when WordNet loads. Senses are numbered as WordNet orders them
+//beef: the meat before the cattle (beef needs cooking)
+first beef n 2
+//hungry's opposite is full (satisfied with food), not thirsty (a need to drink: a different need)
+unlink hungry a ! thirsty
+unlink thirsty a ! hungry
+link hungry a ! full
+//a change verb's state: what dies is dead after
+result die v dead

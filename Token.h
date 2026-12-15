@@ -1,0 +1,97 @@
+#pragma once
+#include <string>
+#include <vector>
+#include "Sym.h"
+#include "Notation.h"
+
+/******************** TOKENIZER ***********************/
+//Splits on spaces, drops punctuation except '?', and splits contractions:
+//  don't => do not, can't => can not, I'm => I am, girlfriend's => girlfriend 's
+inline void PushWord(std::vector<std::string>& out, const std::string& w) {
+  if (w.empty()) { return; }
+  std::string low = Lower(w);
+  if (low.size() > 3 && low.ends_with("n't")) {
+    if (low == "can't") { out.push_back(w.substr(0, 2)); }
+    else if (low == "won't") { out.push_back("will"); }
+    else { out.push_back(w.substr(0, w.size() - 3)); }
+    out.push_back("not");
+    return;
+  }
+  if (low.size() > 1 && low.ends_with("s'")) {  //plural possessive: dogs' => dogs 's
+    out.push_back(w.substr(0, w.size() - 1));
+    out.push_back("'s");
+    return;
+  }
+  size_t ap = low.find('\'');
+  if (ap != std::string::npos && ap > 0) {
+    std::string suf = low.substr(ap);
+    static const std::vector<std::pair<std::string, std::string>> contr = {
+      {"'s", "'s"}, {"'m", "am"}, {"'re", "are"}, {"'ve", "have"}, {"'ll", "will"}, {"'d", "would"}};
+    for (auto& [c, full] : contr) {
+      if (suf == c) {
+        out.push_back(w.substr(0, ap));
+        out.push_back(full);
+        return;
+      }
+    }
+  }
+  out.push_back(w);
+}
+
+inline std::vector<std::string> TokenizeWords(const std::string& line);
+/* Formulas (Notation.h SplitFormulas: n² + n, f(n+1) = f(n) + 2n + 1) are one token each, marked $...$ (the
+   lexicon reads them whole: Math.h); the words around them as before */
+inline std::vector<std::string> Tokenize(std::string line) {
+  //Curly apostrophe (UTF-8 E2 80 99) => '
+  for (size_t p = line.find("\xE2\x80\x99"); p != std::string::npos; p = line.find("\xE2\x80\x99")) { line.replace(p, 3, "'"); }
+  std::vector<std::string> out;
+  for (const Piece& pc : SplitFormulas(line)) {
+    if (pc.math) { out.push_back("$" + pc.s + "$"); continue; }
+    for (const std::string& w : TokenizeWords(pc.s)) { out.push_back(w); }
+  }
+  return out;
+}
+inline std::vector<std::string> TokenizeWords(const std::string& line) {
+  std::vector<std::string> out;
+  std::string cur;
+  for (int i = 0; i < line.size(); i++) {
+    char c = line[i];
+    //Inside numbers: 3.5 keeps its point, 419,000 drops its comma (3 digits after it: a thousands separator)
+    bool digits = i > 0 && i + 1 < line.size() && std::isdigit((unsigned char)line[i - 1]) && std::isdigit((unsigned char)line[i + 1]);
+    if (digits && c == '.') { cur += c; continue; }
+    if (digits && c == ',' && i + 3 < line.size() && std::isdigit((unsigned char)line[i + 2]) && std::isdigit((unsigned char)line[i + 3]) &&
+        (i + 4 >= line.size() || !std::isdigit((unsigned char)line[i + 4]))) { continue; }
+    if (std::isspace((unsigned char)c) || std::string(".,!?;:\"()").find(c) != std::string::npos) {
+      PushWord(out, cur);
+      cur.clear();
+      if (c == '?') { out.push_back("?"); }
+      //Commas aren't cues: speech has none (a listener puts them in by what they expect)
+      //if ((c == ',' || c == ';' || c == ':') && !out.empty() && out.back() != ",") { out.push_back(","); }  //a pause: Parser.h
+    } else {
+      cur += c;
+    }
+  }
+  PushWord(out, cur);
+  return out;
+}
+
+/* Unused: sentences are found by the parse, not by punctuation (Parser.h SEGMENTING, Hear)
+//Splits text into sentences at . ! ? (the ? stays as a token of its sentence), each tokenized
+//PROBLEM: abbreviations (Mr. Smith) split too
+inline std::vector<std::vector<std::string>> Sentences(const std::string& text) {
+  std::vector<std::vector<std::string>> out;
+  std::string cur;
+  for (int i = 0; i < text.size(); i++) {
+    char c = text[i];
+    cur += c;
+    if (c != '.' && c != '!' && c != '?') { continue; }
+    if (c == '.' && i > 0 && i + 1 < text.size() && std::isdigit((unsigned char)text[i - 1]) && std::isdigit((unsigned char)text[i + 1])) { continue; }  //3.5
+    std::vector<std::string> toks = Tokenize(cur);
+    if (!toks.empty() && toks != std::vector<std::string>{"?"}) { out.push_back(toks); }
+    cur.clear();
+  }
+  std::vector<std::string> toks = Tokenize(cur);
+  if (!toks.empty()) { out.push_back(toks); }
+  return out;
+}
+*/

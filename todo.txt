@@ -1,0 +1,662 @@
+DONE
+-Symbol / category / term tables with IDs, terms hash-consed (equal meanings share an ID)
+-Word types (Data/types.txt) with categorial-grammar categories + meaning templates
+-Lexicon (~250 words) and irregular forms, suffix morphology => PLURAL, PAST, PRESENT, COMPARATIVE, SUPERLATIVE, -ing, participles
+-CKY chart parser: application, coordination, bare plurals, commands, best parse by expectation (sense weights) + proximity (modifier distance)
+-Copula, progressive, perfect, do-support, modals, will, negation, yes/no questions, infinitives, subject relatives, subordinate clauses
+-Every finite present verb gets PRESENT; bare forms (Sb) are used after to/do/modals and in commands
+-Gerunds: -ing verb phrase as a thing, subject left as _ ("I love eating apples" => GERUND(eat(_, PLURAL(apple))))
+-Placeholders: missing arguments become _ to fill from context later ("I loves" => PRESENT(love(I, _)), "loves her" => love(_, her))
+-Type tree: one IS-A tree of concepts in Data/dict.bin (binary, varints + string table). Root concept, branches
+ action (all verbs), noun, pronoun, adjective, ... One node per word; a word's first type decides its branch,
+ later types are other uses of the concept (love: action.trans, thing@0.3). ./tai -isa <word>, -export, -import
+-Synonyms: other words for a concept (I for me, run for running, large for big). Verb concepts are named by gerund
+ (Define does this for learned verbs, Gerund() in Tree.h), pronouns by object form. Deriving from a synonym derives from
+ its canonical concept. TypeTree::Canon maps a sense to the concept's name sense
+-Working context (Context.h): a timeline of events from parsed sentences. Concepts stay in context while their
+ event is live (soft 0..1): elapsed story time vs its lasts range, cut by clashes (same agent, same uses: we played
+ baseball, I slept) and explicit endings (the game ended). Homograph senses pick by context first, expectations second
+-Numbers (Lexicon.h NUMBERS): cardinal words 0-19, tens, hundred, thousand, million, billion, trillion
+ (value; multiplier; scale). Ordinals (419th), fractions (2/3, three and a half, half an hour) and decimals
+ (two point five) derive by spelling rules; irregulars are properties (ordinal first; fraction half halves).
+ A run of number words splits into the fewest well-formed numbers (one thousand two thousand => 1000, 2000).
+ Tai::Number gives value and token. New number words are data (dozen: value 12; multiplier)
+-Numbers 2: negatives (minus/negative: negates), percent (ratio multiplier, printed 50%), dozen, uncertain amounts
+ as ranges lo..typ..hi (a few, a couple, several, a handful, a lot; a few hundred; plural multipliers hundreds, dozens
+ = plural count 2..4..9 times), half a dozen. Split runs get an informal "or" (1000 or 2000). Digits join words
+ (minus 5, 1.5 million). Spelling back out: Tai::Spell, ./tai -spell; reading: ./tai -number
+-Numbers 3: ranges (two to three, between five and ten, from 5 to 10, 5-10 => lo..hi; a closing multiplier/ratio spreads:
+ two to three hundred => 200..300), approximations (about/around/roughly/nearly/at least/at most/up to/more than/less
+ than: approx factor property). numeral word type: the two dogs, the first two dogs => the(1st(two(PLURAL(dog))))
+-NUMBERS still missing: "per cent" as two words, "few" alone (not many: no value), "two or three" as a range
+ (now or(two(..), three(..))), "dozens and dozens", "one in five"
+-Questions: wh words (what, who/whom, which, how much, how many: wh/wh.det; where, why, how, when: adverb.wh).
+ Forward composition for sentences (X/Y Y/Z => X/Z, X = S or Sq; COMPOSE_PEN) leaves the gap a fronted object fills:
+ how much wood could a woodchuck chuck => QUESTION(could(chuck*(a(woodchuck*), how much(wood*)))). if on questions.
+ Guessed words print with * (chuck*); a bare unknown word may be a thing, a verb (GUESS_VERB_W) or a modifier (GUESS_MOD_W).
+ Lexicon::Phrases joins multi-word spellings (how much). per cent joins into percent only right after a number.
+-Gaps: a subject meets a verb missing its object (NP (S\NP)/Z => S/Z, Parser.h) and composition carries the gap
+ through chains (she wanted to read _). Embedded questions (wh NP/(S/NP): I know what you ate => know(I, QUESTION(..)))
+ and object-gap relatives (relative (NP\NP)/(S/NP): the apple that you ate). Bare and to-forms take no subject on
+ their left (the book which she wanted to read isn't read(the book ...))
+-Reduced relatives (NP S/NP => NP with an implicit that, REDUCED_PEN) and stranded prepositions (VP P/NP => VP/NP,
+ STRAND_PEN, after the distance cost like other modifiers): the apple you ate, who did you talk to, the house I lived in
+-Whose (wh.det; relative.poss => POSSESSIVE(m, n)), what kind of (= what sort of, what type of), which kind of, what + noun
+-Pied-piping: clauses missing a modifier (S/Mf, Sq/Mf: Mf its own atom so only fronted phrases fill it, PIED_PEN) and
+ preposition + gap filler (to + whom: A/(B/NP) => A/(B/Mf)): to whom did you talk, the house in which I lived.
+ Prepositions stranded on nouns (NP P/NP => NP/NP): what is this a picture of
+-Fronted preposition phrases (Mf gap, FRONT_PEN; the deepest verb is preferred: to him I will talk = I will talk to
+ him). Object control: action.objcontrol (want/tell/ask/allow/expect/help him to go), action.objbare (make/let/help/
+ see/hear/watch him go) => make(she, him, eat(him))
+-Gaps in controlled objects ((A/B)/NP B => A/NP, SKIP_PEN: who did you see run) and passives of object control
+ (aux.be taking a control participle and a to-verb: he was made to eat, he was told to go by her, was he told to go)
+-Progressive control: action.objing (see/hear/watch/catch/keep/find him running => PROGRESSIVE(run(him))) and its
+ passives (he was seen running). GERUND_PEN: a verb reading beats -ing as a thing in a tie (heard her singing).
+ Pied-piped noun phrases (P + relative => ((NP\NP)/G)\NP: the man the dog of whom ran, the book the cover of which)
+-Pied-piping generalized (of + any gap filler F => F\NP: the cover of which book did you read). Fronted noun phrases
+ (NP S/NP => S, TOPIC_PEN: that book I read). Long-distance gaps (what did you say you ate) and crossed subject gaps
+ (X/S S\NP => X/NP, CROSS_PEN: who did you say ate the apple). Identity words (complementizer that) don't compose;
+ pronouns take no reduced relatives. Main-verb do weight 0.3 (what did you: not "do" to you)
+-QUESTIONS still missing: "whom" vs "who" case isn't checked (whom ate it parses), that-trace (who did you say that
+ ate it: should be odd), standalone reduced relatives now read as fronted statements (the dog I loved), commas
+ aren't tokens so "That book, I read" can't use the comma as a cue
+-Speaking (Speak.h): meaning => canonical text. Candidates (complementizer that, relative that, possessive for the
+ X of Y, passive with by: last, only if no active wording reads back) are each parsed back in the context; the shortest whose meaning matches wins (CanonTerm: synonyms, number
+ values, relative words, tags moved out past modifiers). Fixed choices: active voice, stranded prepositions, fronted
+ phrases put back, no pied-piping (CanonTerm: the X of Y = Y's X when X has the, so whose), numbers up to ten in words, small fractions in words, amount words (a few hundred, about 50).
+ A final ? now applies to the whole sentence (Parser::Parse). Tai::Say, Paraphrase, Canonical; ./tai -say
+-Quantifiers: determiner.pre (all the dogs), determiner.float (I ate it all, the dogs all ran), all/both/each alone.
+ Said after a pronoun (it all), before a noun phrase otherwise. Fragments are said on one line (?? a | b) with the reason
+-Unknown -s words: Lexicon::SStem guesses a plural noun (PLURAL(zorp*)) or a he/she verb (blarg* PRESENT), whole
+ word less likely (GUESS_WHOLE_W).
+-Role switching (Lexicon::SwitchRoles): a known word used as a thing when the tree only has it as a verb, or the other
+ way, gets a guessed reading marked ** (the flies ran => PLURAL(fly**), they dogged me => dog**), ROLE_W below an
+ unknown word's guess. Guesses whose stem is known are ** too. Function words never switch. A verb used as a thing
+ names its own act (run** has the sense of running, like sleep: thing@0.3). TODO: learn the new role into the tree
+ once it's seen often (CountUses). Real noun homographs (fly the insect, run the enclosure) must be added to the tree
+ as their own concepts; then context/expectations pick. Thing-as-verb (dog**) has no concept: to dog isn't the dog.
+ Word knowledge besides IS-A: types, expect, rel (topics), props, uses. MISSING: definitions (the DAG), morphology
+ links between related concepts (run/runner/running), what a derived noun means (act, result, place, agent)
+-Situation model (World.h, Tai::Recount, ./tai -world <text>, Data/world.txt): referents (the speaker @1, this
+ mind @2, things @3...) and facts (meanings with referents put in). Resolves I/you, a/the/this, possessives (my:
+ owner me), names, it/he/she/they/we, groups (and), bare plurals, relative clauses (a fact of their own), amounts
+ and quantifiers left as said. "The X": the fit with the most said traits, then nearest kind (the animal = the dog,
+ not the man), then latest. Pronouns: what the verb expects (it ate: an animal), then the same role as last
+ sentence, then latest; never another argument of the same verb. Facts said again affirm (seen++). Copula teaches
+ traits and kinds; a quality flagged single (size: big, small) keeps one value. Generic facts (a hammer is a tool,
+ dogs bark) kept as said. Recount says it back from this mind's side (you loved your girlfriend), minimal.
+ Adjectives grouped under qualities (size, age, speed, length, temperature, goodness, mood, color)
+-This mind is always referent @1, whoever talks to it @2. Thought (Tai::Think, ./tai -think): inner speech, I = @1
+-Slots (Tree.h SLOTS, dict.bin v7, <...> in the text form, ./tai -slot): a class declares slots its kinds fill
+ (tool <purpose!>, thing <part; material>); keys are concepts (aspect: purpose, material; part); values are meanings
+ in text form (MeaningStr/ParseMeaning). Generic statements teach (World.h TEACHING): new kinds from unknown words,
+ a known kind moves down when told something more specific, slots filled by how the key is said (marker for / via
+ using / via having). Empty needed slots become questions (Tai::Questions: What is a zorp used for?)
+-Answering from kinds (World.h ANSWERING, Tai::Reply, ./tai -world shows "> answer"): what is X for / used for /
+ made of, what does X have (slot values, inherited, joined by and), what is X (its parent), is X a Y (yes / no by
+ branches), is X for Z. Unknown: "I do not know." Slot values are term IDs (dict.bin v8: words by sense ID)
+-Questions with a preposition on the whole question or stranded at its end: what is a tool used for ((Sq\Sq)/NP)
+-Beliefs (Belief.h, World.h BELIEFS): confidence as a range lo..hi (Dempster-Shafer belief..plausibility). Facts keep
+ their evidence (source, for/against, times); sources have trust ranges (this mind 0.9..1, people 0.6..0.9).
+ Repeats add a little, independent sources add up, for/against combine by Yager's rule: conflict becomes
+ ignorance, so word against word settles nothing and what isn't disproved stays plausible. Disagreements are asked
+ (Did the dog run? Is a blorp a tool? What is a blorp used for?). PROOF settles them: a kind filling every slot a
+ class needs (a tool's purpose) with believed values is proven that class; given knowledge is proof. Proof
+ overrules denials; deniers lose trust, and get it back if they refute the premise. A source asked about its own
+ contradiction: its answer replaces what it said. Yes/no questions about facts answered from beliefs. Generic beliefs join the dictionary at lo >= 0.5 with their confidence (dict.bin v9, ~lo..hi in the text
+ form); what the dictionary knows counts as evidence (a dog is a tool: doubted, as dog is an animal => Can a dog be
+ a tool? What is a dog used for?). Answers follow confidence (No, a blorp is not a tool). Speakers: Tai::Hear,
+ Tai::Converse ("[John] ... [Mary] ..."), Tai::Trust. Compound generics split into atomic beliefs
+-not before a noun phrase (a blorp is not a tool); normal form makes a negated predicate a negated statement
+-SPEAKING still missing: unambiguity is only "reads back to the same best parse": no margin over the runner-up
+ parse; the parser has no subject-verb agreement (the dog hit the ball reads as present: needs agreement, then
+ "hits"/"hit" decide); "with a bat I hit the ball" (present hit) has no unambiguous wording; long sentences and
+ lists (and/or of three); pronouns for repeated things (the dog ... it) once there's pronoun resolution; responses
+ (generating new meanings to say) aren't built yet; questions of yes/no embedded (I know if you ate: whether)
+-Time words: then (after), later / two hours later (gap), meanwhile (during), for two hours (duration, learned
+ with -learn). Numbers (value) and time units (span). Time phrases attach to events (time: attaches action).
+ A sentence is read in the context after its own time words act (Context::Before)
+-C++ API: TAI.h (struct Tai). The command line is a thin wrapper over it. Readings give terms and chosen senses;
+ Notice/Wait feed perception and passing time into the context
+-Property narrowing: a derived concept's range must lie inside the inherited one; sightings widen ancestors
+-Properties on concepts (Tree.h PROPERTIES): inherited ranges with units (lasts, size), word lists (uses, includes),
+ flags (state, ends). Learned from sightings: ./tai -observe baseball lasts 4h. dict.bin v6
+-Passive: be + participle missing its object. she was loved => PAST(love(_, she)), by him => love(him, she).
+ Agent "by" is its own homograph (preposition.agent, category AGT) apart from by@near
+-Argument expectations: concepts list what their arguments should be (eating: [animal, food]), inherited down the tree.
+ Misfitting noun arguments cost MISFIT_PEN; cells keep one item per (category, head sense) so homographs survive
+ until judged. "the bat flew" => animal, "I used the bat" => tool. ./tai -expect word slot...
+-Senses: a spelling maps to senses, each with its own concept ID, types and use count (homographs: bat@animal,
+ bat@thing, like@feeling, like@preposition). Parsed terms carry sense IDs. Concept/sense IDs persist in dict.bin v3
+-Learning: TypeTree::Define / AddSynonym / MakeCanon / Move / Revoke (+ ./tai commands), saved to dict.bin
+-Revoke policy: any word of a verb forgets the whole verb (all its senses); a noun's name hands over to its most
+ used synonym. Word use counts (./tai -learn) are stored in dict.bin (format v2)
+-Unknown words guessed from suffix: -ly adverb, -ing gerund/progressive, -ed past/participle
+-Test runner: ./tai -test (Data/tests.txt)
+
+TODO
+-SITUATION MODEL next:
+   -Answer questions about referents from facts (did John see the dog? who ate the apple?), not only about kinds
+   -BELIEFS next: "did the cat run?"
+    creates a cat referent; a "reasonable" purpose is any believed value; refutations beyond denying a premise;
+    proof by contradiction (needs inference: derived beliefs justified by their premises, so a derived
+    contradiction retracts the assumption); partial / occasional truth (some dogs are tools: a frequency range per
+    kind-level belief, "dogs bark" = most, "a dog can be a tool" = some); a doubted learned link isn't undone (blorp
+    stays under tool, doubted); trust per topic; guessing a forgotten source (your math teacher taught you calculus);
+    confidence on given knowledge that turns out wrong; time vs contradiction (the dog is big, later small)
+   -what did you hit the ball with => with(the(ball), what): the noun stranding beats the verb's
+   -Slots: merge values that mean the same, values
+    about the kind's own referents (its user: the _ in GERUND(hitting(_, ...))), unknown words in values (nail*)
+    becoming kinds too, a statement that doesn't fit what's known (a dog is a tool) should raise a doubt/question,
+    ask about a word** (what does fly mean here?). Slot concepts with no marker/via can't be told yet
+   -More parents per concept (knife: tool, +artifact): a primary parent for naming, others for slots
+   -Facts in time: link each fact to its Context event (start, duration), so "before"/"while" are answerable
+   -Contradictions: the dog didn't run / the dog ran are both kept; same-quality traits just replace. Needs time
+    (states change) vs. conflict (someone is wrong): sources and certainty per fact
+   -Gender (he/she), salience beyond the last sentence, "one" (a big one), reflexives (himself), each other
+   -Other minds: whose belief a fact is (I think that she left: the speaker's), for relevant people only
+   -The self (@2): needs, goals, wants as its slots
+   -Unnamed concepts: a node with no word, said by its slots (a thing that causes fires)
+   -Recount: pronouns where unambiguous? (minimal vs unambiguous); merge facts about one referent (the dog is big
+    and small); fragments and questions are dropped
+-TYPE TREE / TRUTH VALUES: a hierarchy of meanings so we can test statements against what we've been told.
+   -DONE: the tree, synonyms and learning ops. Still one parent per node; later this becomes the definition DAG
+    from SemanticPrimes.txt (a word defined by other words). Adjectives are flat for now
+   -Learned words need a source/confidence so a revoke can also drop statements that used them (pranks)
+   -Keep a store of given statements as term IDs ("they ran" => PAST(run(they)))
+   -Query: Truth(term) => TRUE / FALSE / UNKNOWN
+     TRUE: a given statement matches it after walking up the tree (ran => moved: run IS-A move, so PAST(run(they)) entails PAST(move(they)))
+     FALSE: the negation is entailed ("they did not move" vs given "they ran")
+     UNKNOWN: nothing given decides it (given "they moved", "they ran" is UNKNOWN, since moving doesn't imply running)
+   -Direction matters: going up the tree is safe in positive statements, going down is safe under not(...)
+    (not(move) => not(run)). Quantifiers (all, some) and tense tags need their own rules
+   -Add a "./tai -ask" mode: read statements, then answer questions with TRUE/FALSE/UNKNOWN, plus tests for it
+-Forgetting rarely used words automatically (uses below some threshold after enough text) isn't done yet
+-Gerund spelling can't see stress (begin => begining, should be beginning). Fix when a learned word gets it wrong
+-PRONOUNS FROM CONTEXT: resolve he/she/it to referents in the working context (Context.h), then judge the referent
+ against expectations like a noun (today pronouns aren't judged, and "it" doesn't pick a bat)
+-TOPICS: only a few concepts have topic links ({baseball}). Learn them from co-occurrence: concepts that keep
+ appearing in the same conversations get linked (and the link weakens if they stop)
+-TIME WORDS, still unread: after the game, during the game, until, at noon, all day, half an hour, a few hours.
+ "Then" ends only the events just before it; "we played baseball. Then the bat flew." reads the game as over
+-SPECIFIC EVENTS/OBJECTS: properties are per concept. A particular game that took 5h, or the actual size of one
+ seen dog, needs instances (entities) with their own props that override the concept's. Events already have their
+ own lo/typ/hi; entities don't exist yet (also needed for pronouns and "the bat" meaning a bat seen earlier)
+-OTHER PROJECTS will add their own keys to concept properties:
+ 1. experience updates expected durations, of event types (LearnProp) and of specific events (needs instances)
+ 2. vision: size ranges of object types, and known sizes of actual objects, to estimate distance from image size.
+    Audio: size from loudness of footsteps or voice, to guess animals. Keys are open-ended: no code change needed
+-EVENT TOPICS: dead events go to Context::past but nothing brings them back yet ("back at the game...")
+-CONTEXT: only homographs of one branch use it. Sentence splitting breaks on abbreviations (Mr.) and decimals
+-EXPECTATIONS: ties when no sense fits (the dog ate the bat) fall to lexicon order. Only a few verbs have them yet
+-Parses print the surface word (love(she, me)); truth checking should compare canonical concepts (me => I) via Canon
+-PROBLEM: "say hello for me" attaches "for me" to "hello" (nearest), giving say(you, for(hello, me)), not for(say(you, hello), me).
+ Proximity alone can't tell; may need sense preferences (prepositions prefer actions over interjection-things)
+-"She is the best": determiner + bare adjective (superlatives, "the rich")
+-Unknown words before nouns ("the flurble dog"): noun compounds or guess adjective from position
+-Fill placeholders from context: answer to "what are you doing?" => "eating apples" fills _ with the asker's "you" => I
+-Object relatives and wh-questions ("the dog that I love", "what do you love?") need composition (X/Y Y/Z => X/Z) and gaps
+-Object control ("I want her to go")
+-//No subject-verb agreement ("I loves" is read as love(I, _), on purpose) (done: a penalty, AGREE_PEN, still understood). Modals (can, must) are untagged: decide if they carry tense
+-Adverb attachment ties ("will see you tomorrow": tomorrow inside or outside FUTURE) are decided by insertion order
+-Pronoun references (she => which entity), later with the entity map
+-Multi-word expressions ("a long time", "there is" from SemanticPrimes.txt)
+
+DONE: MORE PARENTS AND OCCASIONAL TRUTH
+ A concept has one primary parent (what it is) and other links (Tree.h LINKS: Node.also), each with a share (how
+ many of it are one: Belief.h SHARE) and a confidence. All-links are IS-A (Tree::Is, Lineage, World::Chain follow
+ them; house +building@place); some-links aren't inherited (dog +tool%0.01..0.99). -link/-unlink, Tai::Link.
+ dict.bin v10. Quantifiers and frequency adverbs carry a share property (some, most, many, few, no, all, sometimes,
+ usually, often, rarely, never, can); World.h HOW MANY turns every way of saying it into one normal form (some dogs
+ are tools = a dog is sometimes a tool = a dog can be a tool = people use dogs as tools = there are dogs that are
+ tools; no dog is a tool = its denial). Some doesn't clash with what a kind is: plausible on one word. A proven clash
+ (a dog is a tool + its purpose) proves only some: settled, nobody loses trust. Answers: can a dog be a tool? are
+ some dogs tools? is a dog a tool? (Some dogs are tools.)
+   -next: a "some" told still counts against "all";
+    shares learned from counts of instances (3 of 5 dogs seen were pets); the definition DAG (a word defined by
+    several others)
+DONE: X DOES Y
+ What a kind does is its behavior slot (a dog barks: dog <behavior: bark*(_)>), with the kind taken out (_). Slot
+ values carry a share (dict.bin v11; text: biting(_) %0.01..0.99 ~0.6..1). Quantified the same way (some dogs bite,
+ a dog usually barks, a dog never flies, every car has wheels). Values for all of a kind are inherited as defaults; a
+ kind's own value overrides them (birds fly; a penguin does not fly). Doubted generics are stored as none (share 0),
+ unless they'd only make a new kind. Answers: does a dog bark? do some dogs bite? what does a dog do?
+   -next: "can" is ability, not occasional (a dog can swim = some dogs swim now); tense and frequency of one
+    individual (John usually walks) vs kinds
+DONE: EXCEPTIONS AND DEFAULTS
+ An exception revises the rule (World::Revise): a subkind or a member that doesn't do what all of its kind were said
+ to (a penguin does not fly; Tweety does not fly) makes it almost all (share hi < 1), in the dictionary and in the
+ told fact (Birds fly => Almost all birds fly). How many is counted (World::Estimate): each kind directly under
+ the kind counts as one (what its own value says, else its own count, else it follows), and what was told as
+ PRIOR_KINDS^2 / (PRIOR_KINDS + kinds known) more (10 knowing none, 1 knowing 90: experience outweighs what we were
+ told); a Beta-like range. Individuals only break an absolute rule (all => almost all, none => few), not counting as
+ kinds, not even through theirs. None-rules are counted too (no birds swim, a penguin does: few). The slot keeps the told share and the
+ estimate (dict.bin v12: %0.74..0.95 told 1..1). What holds for most or more of a kind (Tree.h DEFAULT_LO) is a
+ default: subkinds and members probably do it (A sparrow probably flies. Tweety probably flies.) unless they're
+ exceptions. All stays Yes. Only present habits, not events. Speak puts how often / how likely before the verb.
+   -next: exceptions to class claims (all birds are animals) aren't revised; a default's strength doesn't show in
+    the answer (most vs almost all: both "probably"); the told weight could also grow with how sure / how many
+    sources; many individuals of a kind could stand for it (9 of 10 sparrows met fly)
+DONE: KNOWLEDGE BITS AND STAGING
+ A rule is stored once, on its kind; each direct kind known to follow it is one bit on the rule (Tree.h KNOWLEDGE,
+ dict.bin v13, text "known sparrow, finch"), not a value of its own; only exceptions store values. Bits follow kids
+ through moves / removals. Values told before the rule become bits (World::Compact). Only known kinds count in the
+ estimate (a bit, an exception, or known kinds of its own); known followers answer plainly (Yes, a sparrow flies),
+ assumed ones probably. Staging: a denial of something new creates it under thing (no penguin flies); placing it
+ later (a penguin is a bird) makes it an exception there. Paraphrase compares against learned words.
+   -PROBLEM: compacting loses a follower's own confidence (the rule's stands for it); a bit isn't undone if the
+    follower is later doubted
+NEXT: LOGIC AND PROOF (design agreed 2026-12-13)
+ 1 DONE reason-tracked beliefs (World.h REASONS): a derived fact keeps Reasons (rule + premises); weighed every review
+   as its weakest link times the rule's share; strict rules (all / none) compete with what's told, defaults yield to
+   it; revision reads only what was told. Rebuilt each review, so a doubted premise takes its conclusions with it.
+   Two inferences so far: a member does what its kind does (Tweety flies), a definition met (some dogs are tools).
+   Conclusions about individuals are thoughts (Tai::Conclusions, -world "= "), not recounted. Why-questions say the
+   reasons (because ... and ...), or who told it.
+ 2 DONE rules as data (World.h RULES): if P, Q told in English becomes if(Q, P) with variables ?1(bird) (a bird ...
+   it / the bird; birds ... they; letters: x); a belief like any other (sources, disputes: the opposite rule is word
+   against it, and it asks: Does a bird fly if it has wings?); believed, kept as a rule slot on the variable's kind.
+   Applied forward to a fixed point in Infer over facts, conclusions and the dictionary (a sparrow has wings: birds
+   do); conclusions carry the rule and matched premises (why answers). Premises: and, negation, can = does, has no
+   X = doesn't have X. Rules about this situation (if the dog barks, the cat runs) and numbers (four is a number;
+   if x is even, x is divisible by two). Tai::Rules, world test modes rules: / concl:.
+   DONE dummy it: a verb's expectation picks it (raining: [weather]; what rains has to be up there first), so the
+   ground can't rain; with nothing said that can, it is the weather, unnamed, and "it rains" is "it is raining"
+   PROBLEM: verbs with no expectation still take the latest thing (I saw a dog on the ground. It ran: the ground)
+   DONE backward (World.h BACKWARD): questions and whys work back through rules (Prove), premises from facts, the
+   dictionary, other rules, or worked out (Calculated: divisible by); contrapositive (Pingu doesn't fly, so no
+   wings); the deepest premise nothing settles is asked (Does Tweety have wings?) and a bare yes / no answers it.
+   Questions keep a / bare plurals as patterns (does Tweety have wings? any wings), not new referents.
+   Commas are pauses (Parser.h): a determiner doesn't take a noun across one (by two, x is even)
+   DONE if and only if (iff): two rules, one each way; seven is shown not even by contrapositive
+   PROBLEM: can is taken as does (ability vs habit vs now)
+   STILL TO DO from 2: premises that compare amounts over the dictionary's ranges (lift(wings(x)) >= weight(x)),
+   giving a Sure from how the ranges overlap; missing amounts become questions (how heavy is a penguin?)
+ 3 track records: each rule counts predictions right / wrong (cheap, like knowledge bits). A failed prediction is a
+   cue: doubt the weakest premise first (a broken wing), else the rule is incomplete: it drops to a default, the mind
+   asks why not (Why can't a penguin fly? It has wings.), or compares followers and exceptions on known amounts to
+   find the condition that separates them and learns its threshold (propulsion => ENOUGH propulsion)
+ 4 amount words: enough, too small, heavier than => comparison premises
+ 5 physics as entered rules (lift ~ wing area * speed^2, weight = mass * g), replacing learned thresholds when they
+   predict better; revised like any other rule
+
+LATER: THINKING (the user's model, generalized)
+ A thought is a problem worked to a choice:
+   problem      a need or goal, with its conditions: I'm hungry (+ I feel lazy: a condition on solutions)
+   question     what would satisfy it: What should I eat? (the kind of answer: food)
+   method       steps that narrow the choices, each a question and its answer:
+                  limiting question  What's in the fridge?  =>  limiting statement  apples, salad, beef
+   criteria     what makes a choice better, from the problem and its conditions: is it food (needed), how much
+                preparation (lazy: less is better). Each choice is scored by what's believed of it:
+                  apples: food, no preparation => high; salad: food, a little => just below; beef: food, cooking => low
+   choice       the best scored: Let's eat apples.
+ Generalized: a goal (a slot to fill: what to eat), candidates (from memory or by asking / looking), constraints
+ (must hold: is food) and preferences (scored: less effort when lazy), each candidate's facts looked up or inferred
+ (REASONS), scored, the best chosen; each step is inner speech (Tai::Think) and can be explained (why apples? Because
+ apples are food and take no preparation). Needs (hunger) come from the self (project vision).
+THINKING DESIGN (decided with the user 2026-12-14; not built)
+ Loop: thinking is a tree of branches over open goals; each step takes the most pressing goal and one operation:
+   recall, infer forward, prove backward, look up, ask, simulate forward, choose. Each step is inner speech and leaves
+   Reasons (why? works after). A branch ends when its goal is met, fails, or its step budget runs out.
+ Idle by default: with nothing asked, it works on root goals that never finish (gain knowledge and skills; help the
+   people close to me / society), branching into sub-goals (learn linear algebra, learn a language, program something),
+   chosen by what's useful now (also decides what is worth keeping: FORGETTING).
+ Interrupts: a question (from someone, or its own) or a need opens a new branch above the current one; the idle branch
+   is suspended and resumed. A question it asks the user is a step of the current branch: the answer changes how that
+   branch goes on (new candidates, constraints, a premise settled).
+ Cause and effect, from every source: told (because, so, X causes Y), learned from stories (X then Y, counted over many),
+   WordNet verb links (causes: kill => die; entails: snore => sleep), later seen (camera: X then Y at once => X caused Y).
+   Actions record what they cause and what they need; states last until something changes them.
+ Confidence: from the weakest reason. Definite steps (math, definitions) lose nothing: the prediction is as sure as its
+   assumptions, 100% when they are. PROBLEM: doubt about one's own math (step errors) is ignored for now.
+ Other minds: statistics (what kinds of people / characters usually do) when their goals and ways aren't known;
+   simulation (this loop, run with their goals and habits) when they are (the wolf wants to eat the pigs).
+ Stages: 1 goals and agents (DONE 2026-12-14, below)
+         2-5 DONE 2026-12-14 (below); 6 proof methods: construction and counter-example done, the rest waits on a
+         design choice (expressions, equality, existence)
+LATER: PROOF METHODS to support (as ways of building Reasons):
+ direct         P -> Q: assume P, apply definitions, rules, proven implications until Q
+ contrapositive P -> Q by ~Q -> ~P
+ contradiction  X by showing ~X leads to a contradiction (two conclusions that clash: doubt the weakest premise)
+ induction      X = (Y0, Y1, ...) with Y(i+1) = N(Yi): show Y0, show Y -> N(Y)  (DONE for numbers: INDUCTION below)
+ cases          split into cases that cover everything, prove each
+ construction   an example E where S(E) holds proves some X have S
+ non-constructive existence: case splitting, contradiction, pigeonhole
+ counter-example one E where S(E) fails disproves all X have S (already: an exception breaks an absolute rule)
+
+TESTS THE USER PLANS (2026-12-13): build toward these
+ 1 a short story, then short-answer questions about it (who, what, where, why, what happened after): needs events
+   in order (Context.h timeline), referents through the story, causes (because, so), goals and feelings, why from
+   REASONS; answers short (In the cave. Because he was hungry.)
+   The story: The Three Little Pigs. Taken live: it reads, wonders (what is a pig / wolf / house? why would the
+   wolf try to eat the pigs?) and fills its own gaps from a dictionary: an ASCII copy (WordNet: glosses and IS-A,
+   which maps onto the tree; offline, so nothing leaves the machine) first, maybe an internet search module later.
+   Answers found (a wolf is a carnivore; carnivores eat animals; a pig is an animal) become rules and facts with
+   the source's trust, and the why is worked back (BACKWARD). Questions at points in the timeline and after:
+     which house was blown down first?   events in order, told apart by their objects (the straw house)
+     which pig saved his brothers?       individuals of one kind told apart (the third pig, the one with bricks)
+     how do you think the wolf turned out after the story ended?   prediction from the end state, goals and
+                                         what usually follows (THINKING): an opinion, said as one (probably)
+ 2 mathematical facts, then a request to prove something: needs rules as definitions (even: divisible by two),
+   numbers and arithmetic as terms, quantifiers over numbers (for all x), and the PROOF METHODS above, with the proof
+   said as steps
+
+DONE 2026-12-13 (story reading, toward the Three Little Pigs)
+ WORDNET (WordNet.h, Data/wordnet): read in place. Tai::LookUp learns a word as its most common part of speech under
+   the nearest known hypernym, with the one-word hypernyms between (pig => swine => ... => mammal => animal); verbs
+   typed by the frames of all their senses; irregular forms from its lists (built, blew) for reading and speaking.
+   Tai::curious (-read, test modes read: / story:) looks up each unknown word while reading; -wordnet word saves;
+   -gloss word. Loaded on demand rather than whole: the tree stays small (117k nouns would dwarf it)
+   //NEXT: read glosses (done: DEFINITIONS below)
+   PROBLEM: first sense only outside a definition; lex names of WordNet's top (entity, object) are mapped to thing
+ INDIVIDUALS (World.h): ordinals are identity (the third pig); "the Nth X" picks the one told so, else the Nth of that
+   kind met (the first house), else one more, in the group of X (three little pigs: count 3); "of" / "with" phrases are
+   traits (a house of straw); referents said apart by ordinal or phrase; his can be the subject (said their / its)
+   PROBLEM: "the two pigs" is a new group of two in the three, its members not known (which two: the ones who fled)
+ TIMELINE (World.h TIMELINE): facts in told order; questions match events by shape (verb, arguments, modifiers,
+   particles, places): which / who / what, first / last, what happened (first / after / before X), where
+   PROBLEM: told order is time order (no before-clauses or flashbacks yet)
+ Existentials: there were three pigs => existing(three pigs), said "there were"
+ Gaps: an object skipped for a gap (see _ run) is filled from the front, never by what follows (wanted to eat the dog)
+ PUNCTUATION: commas are no cue (speech has none): letters are names (if x is even x is ...)
+   //PROBLEM: sentences are still split at . ! ? (done: SEGMENTING below)
+ SEGMENTING (Parser.h SEGMENTING, Tai::Segment, ./tai -segment): . ! , are dropped; a sentence ends where the parse is
+   whole (S, question, command, interjection) and the cut scores best: a DP over spans, each sentence its best whole
+   reading less SENT_PEN, distance penalties left out (they rank readings, not cuts), a non-whole tail joins the one
+   before. A ? is kept only as rising pitch (RISE_W, a bonus for ending there); questions come from word order.
+   Word cues: then / meanwhile / afterwards (adverb.seq) start a sentence; down / up / away (adverb.particle) end a
+   verb phrase; object pronouns (him) can't start one; numbers in a row are "or" only when consecutive (two three)
+   Reduced passive relatives (a block of clay baked by the sun: Spss, RPASS_PEN) so glosses parse whole
+   PROBLEM: capitals still join and mark names (North America); speech will need names from the dictionary/context
+   //PROBLEM: no number agreement (wolves ... Eurasia that hunt), so attachments can be wrong (done: Parser.h
+   //AGREEMENT, relatives too: now on North America and Eurasia, which agrees; on the mammals would be better)
+   PROBLEM: windowed CKY doubles test time (5s => 10.5s)
+ DEFINITIONS (TAI.h READING DEFINITIONS, Tai::Definition, ./tai -definition word): a looked-up noun's gloss (before ;
+   without asides) is read as a sentence (any of various X => <plural> are X; else a <word> is a <gloss>) from the
+   reference WordNet (trust 0.8..0.95: background, not the story: not recounted, not on the timeline, no pronoun means
+   it). Adjectives on the class are qualities (quality slot: a pig is a domestic swine => a pig is domestic, members
+   too: the wolf is carnivorous because a wolf is); WordNet's synset marks (wordnet n<offset>) keep senses apart;
+   words in a definition take the sense that fits the defined word (brother is a male: the person); a second kind it
+   names is a link, not a doubt (brother under kinsman, also a male)
+   PROBLEM: verb and adjective glosses aren't read; relative clauses (that usually hunt in packs) aren't behavior yet
+   PROBLEM: mass nouns get "a" (a brick is made of clay); adjectives taken as intersective (a fake gun is a gun)
+ ADJECTIVES AS CLASSES (World.h ADJECTIVES, user 2026-12-13): an absolute adjective (carnivorous, male, wet) names a
+   class: a kind said to be one links to it (wolf +carnivorous) with a share; exceptions counted as for behaviors (birds
+   are wet, a penguin isn't: almost all); members are by default, with the reason (the wolf is carnivorous because a
+   wolf is); its domain is the nearest hand-made kind above what it's said of, kept as its expectation (male: [person]).
+   A relative adjective (big, old, fast: under a single-valued scale) stays a quality slot value: a big mouse is a small
+   animal. A noun modifier that's a kind under the head is the kind (canine mammals: canine); "a male", said of a kind
+   not under the noun, is the adjective's class (a brother is male)
+   PROBLEM: the domain is only an expectation: nothing male is inferred to be a person
+   PROBLEM: a link's told share isn't saved (Tree.h Link)
+ RELATIVE ADJECTIVES (World.h MEASURES, Tai::Measure, test mode measure:): adjective > relative > size/age/speed/...,
+   each value high or low. Against a kind's range on the scale (size: the dictionary's lo..typ..hi): a kitten is a
+   small cat => the lower half of the cat's range (geometric middles: sizes compare by ratio); Jimmy (a kitten) is big
+   => the upper half of the kitten's, between a typical kitten and a typical cat. Worked out when asked, so changes
+   carry down. Bare: against the kind above (kittens are small: as cats go); a referent's: against its own kind, so
+   members don't inherit the kind's relative values. Is Jimmy a small cat? is a dog big? judged a third of the way out
+   //PROBLEM: only size has ranges; no comparatives, no "how big is X?", no apposition (done 2026-12-14, below)
+ SCALED (2026-12-14): relative > scaled > size, age, speed, length (measures size), temperature: every kind has a
+   range on each (dictionary: thing temperature, animal / dog / cat / bird / person / car / house size, age, speed);
+   units m/s, km/h, C. Middles by ratio when above 0, else by difference (ages from 0s, temperatures below 0C).
+   Parsed and answered: how big / old / fast is X? (about 39 centimeters), X is bigger than Y (than: preposition.than,
+   ADJ\ADJ; a told comparison wins for a referent), my kitten Jimmy (a name after a noun phrase: APPOS)
+   //PROBLEM: young/new as the lower half makes a puppy about 3 years (user: imprecise words; a puppy is under 18
+   //months old refines it, done below); "4 years old" not parsed; comparisons not learned (done below)
+   PROBLEM: goodness has no measure
+ MEASURES TOLD (2026-12-14): four years old, under 18 months old, two meters tall (adjective.measure ADJ\NP; units
+   as words with span: centimeter, meter, kilogram, degree; under = less than): the range itself; bigger than a dog:
+   bounded below by a typical dog. A referent keeps them (Entity.measured), a kind gets its own property (within
+   its parent's range)
+ DENYING ADJECTIVES (World.h ADJECTIVES): adjective > denying > resembling (fake, imitation, counterfeit, toy), shifted
+   (former, future), doubted (alleged, supposed, putative). A referent keeps its kind word for reference (the dog) but
+   isn't one (No, the dog is a fake dog) and inherits nothing from it; alleged: not known. Said of a kind: a decoy is a
+   fake duck => not a duck; a toy dog is a toy
+   FAKES keep what their keeps list names (resembling: part size quality; counterfeit + material; toy: part quality,
+   a toy's size): the kind's slots and properties as bits, 1 kept; the rest (purpose, behavior) not had. ALLEGED: an
+   unknown accuser (TRUST_ACCUSER 0.25..0.9) says it is one: possibly, until someone else says otherwise or confirms
+   //PROBLEM: former/future should be facts at another time; who accuses isn't parsed (done below)
+   PROBLEM: a generic fake (a decoy is a fake duck) keeps nothing of a duck yet
+ TIMES (World.h, 2026-12-14): timelines: reality (line 0, wall clock: PRESENT at the telling, PAST before, FUTURE
+   after) and each story's (once upon a time: a fiction, its own line, events in told order). A former teacher was
+   one (PAST) and isn't now; a future one will be (implied facts, not recounted)
+   PROBLEM: non-fiction accounts aren't placed over a range of reality yet (yesterday, in 1990, for two hours);
+   stories end only with Clear; questions can't ask when
+ CLAIMS AND REPORTS (2026-12-14): adjective > denying > claim (alleged, supposed, putative): an unknown accuser's
+   word until the claimant is known; asks "Who says the thief is a thief?". What someone says, alleges or claims is
+   their evidence for it (John says the dog ran: John's word, weighed by John's trust)
+   PROBLEM: segmentation still merges "... is a thief who says ..." (a relative clause) and "teacher once upon a
+   time there was" without pauses: intonation (speech) or a better sentence-start cue is needed
+ NEXT for the story: how do you think the wolf turned out? (THINKING: predict from goals and the end state)
+
+DONE 2026-12-14 THINKING STAGE 1: GOALS AND AGENTS (World.h GOALS, Tai::Goals, -world/-read print "! goal", test mode goals:)
+ A goal is a fact: a goal verb (want, try; need under want: dictionary flag goal) taking a clause; its subject owns it.
+   Read off the facts when needed (World::Goals), never stored apart: met (the aim happened after, on the same line),
+   failed (denied after: could not eat the pig), open. Aims match by Serves: same verb or one under it, each argument
+   covered (eating(_, PLURAL(animal)) is served by eating(@4, @6), a pig)
+ Why a goal (Motive): the premises of a want a rule gave that it serves, said as told (if an animal is hungry it wants
+   to eat + the wolf was hungry => because the wolf was hungry), else the owner's kind's behavior it is (carnivores eat
+   animals => because a wolf eats animals and a pig is an animal); "why would the wolf try to eat the pigs" too
+ Why an act (WhyDone): the goal it is (because he wanted to eat the pig), else the nearest goal of the agent open at the
+   time, told before derived: probably, as a means (the wolf probably blew the first house down because ...). The act
+   asked about is found by shape (TIMELINE Matching) when "the house" resolves to another
+ PROBLEM: a means is any act while a goal is open, unchecked (stage 2: effects and needs of acts say which serve)
+ PROBLEM: goals don't nest (one serving another); no goals from needs alone without a rule (hungry: WordNet's gloss
+   "feeling a need or desire to eat food" could give the rule)
+ PROBLEM: a rule's conclusion takes the rule's tense (the wolf was hungry => the wolf wants to eat)
+ PROBLEM: "does a wolf eat pigs?" isn't answered from "carnivores eat animals" (Serves could cover it); "does the wolf
+   eat animals?" (a referent) isn't either
+ PROBLEM: without lookups an unknown kind (wolf*) isn't he; an unknown verb (blew*) misparses
+ NEXT: stage 2, effects and lasting states (done below)
+
+DONE 2026-12-14 NAMES (TAI.h Bare, WordNet::Proper): a bare word (no determiner before it, adjectives skipped) that
+ WordNet knows as a person (noun.person, a capitalized lemma) and that is seldom used otherwise (< NAME_MAX_USES in the
+ tagged corpus, every part of speech) is a name: not looked up, read as a name (capitalized). john wanted => John; the
+ john => the room; clay (11 uses), hunt (a verb) stay words
+ //PROBLEM: he/she don't check gender (John wanted to see Mary. he went => Mary) (done: GENDER below)
+ PROBLEM: bill (22 uses) is never Bill
+MATCHING (World::Matched, Serves): a question answered from something more general believed of the same one: the
+ wolf eats animals (carnivores do), a pig is an animal => the wolf probably eats pigs; kinds too (a wolf probably eats
+ pigs)
+ PROBLEM: WordNet's entailments (eat * chew, swallow) aren't used to answer yet (did the dog chew the apple?)
+
+DONE 2026-12-14 THINKING STAGE 2: EFFECTS AND LASTING STATES (World.h CHANGES)
+ Told causes: X because Y / Y so X => a reason for X (premise Y): why did the pig run? because the wolf came
+ Effects of told events, each review: a particle's result (blew the house down => the house is down; is the house
+ down? => yes, because the wolf blew it down), WordNet's causes (kill > die: the hunter killed the wolf => the wolf
+ died, because the hunter killed it). A state lasts to the end of its timeline (said in the present) unless ended
+ later: its denial, a WordNet antonym said, or (a need) its goal met (World::Ends: a hungry animal that eats)
+ Rule conclusions take their premises' time (the wolf was hungry => the wolf wanted to eat); a present premise
+ matches a past fact
+ "is the house down?" (a particle read as the copula's modifier) is read as the state (World::Resultative)
+ PROBLEM: no state for a change verb itself (die => dead: WordNet doesn't link them); WordNet's antonyms aren't all
+   opposites (hungry ! thirsty); causes aren't learned from stories yet (X then Y, counted over many); told causes
+   stay with their story (not generalized to the verbs)
+ PROBLEM: a failed act (could not blow it down) changes nothing, and nothing says the house is still standing
+
+DONE 2026-12-14 THINKING STAGE 3: PREDICTION (World.h PREDICTION)
+ How did X turn out? / how do you think X turned out after the story ended? From the end of X's story: the last
+ unmet aim stays unmet, and the need behind it (told; a rule's; or WordNet's: an adjective whose gloss is a need or
+ desire to do the aim: hungry, eat) => The wolf was probably hungry because the wolf did not eat the first pig. Else:
+ John probably did not see the dog. What happened to X? the last told event done to X (not what X wanted)
+ Words a prediction needs are looked up while reading (World::lookup = Tai::LookUp)
+ "was probably hungry" parses (types.txt: an adverb between the copula and its adjective, about the statement);
+ likelihood adverbs go before do-not (the wolf probably did not eat it: Speak.h)
+ PROBLEM: what usually follows isn't known (a hungry wolf looks elsewhere, or starves): stories would teach it
+ PROBLEM: a met goal predicts nothing (the wolf ate the pig: was he full?)
+ //PROBLEM: opinions are said, not kept as this mind's beliefs (done: OPINIONS below)
+
+DONE 2026-12-14 THINKING STAGE 4: CHOOSING (World.h CHOOSING)
+ what should I eat? => constraint: what the verb expects there (eating: food); candidates: told referents that meet it,
+ what the chooser has first; preference from the chooser's states, by WordNet's glosses (lazy: disinclined to work)
+ => the least work first (what a candidate needs done: a steak needs cooking, as long as the doing lasts, else
+ CHOOSE_STEP); said with why: You should eat the apples because you are lazy and the salad needs preparing (the
+ runner-up's work). what should I do? takes the aim of a need (hungry: eat)
+ Questions read in a definition aren't answered (a reference asks nothing)
+ PROBLEM: one preference (effort); taste, health, cost unknown. Bare mass nouns (salad is food, beef needs cooking)
+   aren't read as kinds; WordNet's first senses mislead (beef: beef cattle; salad: a tossed mixture)
+ //PROBLEM: a reason with three clauses misparses (A because B and C and D): only the runner-up is said (done below)
+
+DONE 2026-12-14 THINKING STAGE 5: THE LOOP (TAI.h THINKING, Tai::Step/Run/Ask/Answer, -idle N text, test mode idle:)
+ Branches on a stack; a question asked (Tai::Ask) is a branch above idle thought, answered, then done. Idle works the
+ root goals (ROOTS): help (someone talking with a need: choose for them), then knowledge (ask what it wonders, once;
+ predict how the stories turned out; read the definitions of kinds met only on the way up, nearest the story first,
+ in the sense they were learned as). Each step is inner speech (Tai::thoughts); what it asked waits (Tai::asking)
+ until Tai::Answer, whose answer joins what's known
+ //PROBLEM: inner speech isn't believed (opinions aren't facts of @1) (done: OPINIONS below)
+ PROBLEM: priorities are a fixed order; no budget per branch;
+   skills (learn linear algebra, program something) have no steps; no forgetting yet (FORGETTING)
+
+THINKING STAGE 6: PROOF METHODS (World.h PROOF METHODS), begun 2026-12-14
+ done: direct and contrapositive (REASONS, BACKWARD), construction (is some number even? Yes, two is even),
+   counter-example (are all numbers even? No, one is not even), searched among 1..EXAMPLE_MAX
+ //WAITING ON THE USER: general proofs need expressions as terms (a + b, 2 * k), equality and rewriting, and existence
+   (even: two times some whole number); then contradiction, induction, cases
+ The user chose (2026-12-14) math in the mind's own meanings: expressions as terms, a normal form, definitions with a
+   witness, each step said (done: MATH below)
+
+DONE 2026-12-14 GENDER (World.h GENDER, WordNet::Sex, Tai::SexOf): he/she only mean someone not known to be the other
+ sex. Known from: being called he/she (kept), a male/female trait, WordNet's definitions of a name's person senses by
+ vote (Mary: the mother of Jesus; John: King of England...) or of a kind and two hypernyms (a male sovereign: king).
+ Said back as his/her (the pig saved his brothers)
+ PROBLEM: few first names are in WordNet (no Susan, Jane). The user's idea: a tree of name parts (short substrings)
+   per sex, built from known names; a name that parses through one tree is likely that sex
+ PROBLEM: it/they take the latest fit, not the most salient one
+
+DONE 2026-12-14 WORDNET FIXES (Data/wordnet.fix, WordNet.h FIXES, Tai::Correct, ./tai -correct "line"): corrections
+ kept apart from WordNet: first (a sense used first: beef is the meat), gloss (a sense's definition), link/unlink
+ (hungry ! full, not thirsty), result (die => dead). Effects chain (killed => died => is dead)
+ PROBLEM: no cross-checking yet (an internet search, or another dictionary, when WordNet's sense doesn't fit)
+ PROBLEM: dict.bin isn't canonical after a homograph is defined (minus, times): its bytes differ from its text form
+   read back (same text), so the round-trip test fails until ./tai -export f; ./tai -import f
+
+DONE 2026-12-14 REASONS WITH MANY CLAUSES: A because B and C and D keeps each clause as a cause (World::absorbed);
+ and joining a gerund with a thing is penalized (Parser.h UNLIKE_PEN: needs preparing and the steak); choosing says
+ every loser's work (because you are lazy and the salad needs preparing and the steak needs cooking)
+
+DONE 2026-12-14 HEDGES (World.h HEDGES): a likelihood adverb on a clause (the dictionary's likely property: probably
+ 0.75, possibly/maybe 0.4) scales its source's support (Just::likely); answered and recounted with it (the wolf was
+ probably hungry) unless someone says it plainly
+
+DONE 2026-12-14 OPINIONS (World.h OPINIONS, Tai::Opinions, test mode opinions:, -world prints ~): what this mind
+ predicts or chooses is its belief, kept with its reason (Reason::own: the premises, plus what else it rests on: the
+ wolf did not eat the pig), rederived each review, as sure as its weakest premise times GUESS (0.7): told premises
+ make it probable (0.42..1). Asked again it answers from it (was the wolf hungry? probably; why? its reasons); told
+ otherwise, it yields
+ PROBLEM: GUESS is fixed; outcomes told later should tune it per kind of guess. Motives (WhyDone) aren't kept yet
+
+DONE 2026-12-14 MATH (Math.h; types.txt operator: plus, minus, times; sum/product/difference of): expressions are
+ terms, in normal form (Poly: whole-number multiples of products of letters; said flat, times binds first);
+ definitions are told rules with a witness (x is even if and only if x is two times some number); prove that ... /
+ is ...? (a statement with letters, if-premises, or the sum/product of N ADJ numbers) is shown step by step: suppose,
+ unfold (x is two times k for some number k, because x is even), normal form, fold (two times the sum of k and m, a
+ number: so even); contradiction (definitions with the same multiplier and other remainders exclude each other: two
+ times a number would be one); cases (a letter nothing is said of: every number is even or odd). prove: a verb
+ (thinking), action.sent
+ PROBLEM: no induction (needs sums to n, or statements about n and n plus one); no powers, division, inequalities
+ PROBLEM: a proof isn't kept as a belief with its steps as reasons (why? after it); nested sums said flat are
+   ambiguous (the difference of the sum of k and m and one and j)
+ //PROBLEM: segmenting without punctuation splits definitions badly (x is even | if and only if ... some number x is
+ //  odd); no subject-verb agreement (some number prove that ...). Tests mark turns ([Ann] ...) for now (done: see
+ //  AGREEMENT below; the sum-of test runs without marks)
+
+DONE: PRONOUNS BY SUBJECT (World.h REFERENTS: Latest, Roles, SaidAt)
+ A pronoun leans to the last sentence's subject as said (John loved Zach. He was happy: John), after the verb's
+ expectation and parallel roles (John met Mary. He loved her). A passive means its active (love(Zach, John)), so
+ the subject as said is found from word order (World::heard, the sentence's tokens): the object said first
+ PROBLEM: SaidAt finds a referent by name, noun or a fitting pronoun; irregular plurals (men) and nounless
+   descriptions aren't found, and two referents of one noun both match the first
+ PROBLEM: adjacent names join (John loved Zach Mary gave him a book: Zach Mary); names WordNet lacks (Zach) have
+   no sex, so "she" can still take them over a known woman (the name-parts tree would help)
+
+DONE: AGREEMENT (Parser.h AGREEMENT: Agrees, RelAgrees, Number, AGREE_PEN)
+ A subject and present verb that disagree pay AGREE_PEN (some number prove that, the dogs runs: still understood);
+ relative clauses too (Eurasia that hunt). Past and present readings of one form (hit, let) are kept apart, so
+ agreement picks: she hit him is past. Relative pronouns take their antecedent's number; people/police/cattle plural
+ "if and only if" is conjunction.post (types.txt): only after its clause, never fronted
+ Definitions run together without turn marks are found whole (x is even if and only if x is two times some number |
+ x is odd if and only if ... plus one | prove that ...)
+ A WordNet gloss is read as one sentence when it parses whole (TAI.h Understand, defining): written, not speech
+ Tests: world lines restore the tree, and now forget what was looked up too (looked), so lookups don't leak
+ //PROBLEM: a sentence the segmenting window cuts short (prove that if x is even and y is even then _) can steer the
+ //  plan (x is two times | some number plus one prove that ...): the if-form math test still marks turns (done:
+ //  WINDOW EDGE below)
+ PROBLEM: agreement checks only the word's spelling (runs, is, has); unknown verbs (zorps) and nouns like sheep
+   aren't judged
+
+DONE: WINDOW EDGE (Parser.h SEGMENTING: FirstSentence, SEG_MARGIN)
+ Where the first sentence ends is decided against the sentence after it in the plan; if that one runs to within
+ SEG_MARGIN tokens of a cut-off window's edge, it may have been cut short there (then** x: a reading cut short
+ needn't leave a hole), so the window grows by half a window and the plan is made again. Growing by half, not
+ doubling: the chart costs the cube of its length (tests 24s => 29s; doubling took 40s)
+ All the math tests run without turn marks (one keeps them, for Converse); if ... then proofs work run together
+ Math.h: a factored form that says the same as the step before isn't said again (x times y is two times k times y.
+ K times y is a number)
+ PROBLEM: a long sentence near the edge still costs a bigger chart each time it's re-planned; a listener would also
+   use pauses
+DONE: INDUCTION (Math.h RECURSION, INDUCTION; Tai::Prove; world.txt INDUCTION)
+ One method: well-founded induction along the order told definitions work down in. Functions are told by their
+ values (f of zero is zero, f of n plus one is f of n plus two times n plus one); a function's value is one factor
+ in Poly (@f(arg)), worked out by Unfold. From the definitions: the start (a premise's least: at least three, more
+ than two), the stride (g of n plus two: two starts, both values below supposed: strong induction), the letter
+ (what arguments step on; other letters held: p of m plus n is p of m times p of n). Goals: is (put a supposed
+ value for what it is, or both grow alike), even/odd (the supposed number plus what it grew by), greater / at
+ least (grows by at least what it's compared with; a value supposed greater than m is at least m plus one). A
+ start that fails at numbers is a counter-example; a failed step tries the next numbers. "prove by induction (on
+ n) that" forces it. Also: equations and comparisons without functions (direct: normal forms; a letter put as its
+ least plus a number). Expressions are re-read from the order said (times first, then plus/minus left to right);
+ polynomials are said highest degree first. A letter or expression is one number for agreement (n plus one
+ proves); a bare that-clause isn't a sentence (FRAG_PEN). more than / at least and less than / at most differ by
+ their typical (dict: 1..1.6..3, 0..0.8..1)
+ PROBLEM: structures other than numbers (lists, trees: constructors and terms for them) aren't read
+ PROBLEM: one letter at a time; pairs in order (lexicographic) and two-argument functions (a of m and n) aren't read
+ PROBLEM: f of n minus one in definitions; a stronger statement isn't looked for when a step fails
+ PROBLEM: "f of n plus one" is f(n+1) by default and f(n)+1 only where a definition needs it smaller: pauses would
+ settle it
+ PROBLEM: at least n (a letter) isn't read: the amount words only take numbers
+ PROBLEM: a range has no open end: more than vs at least is only their typical value
+DONE: NOTATION (Notation.h, Data/notation.txt; Math.h SUMS, SAYING, FORMULAS; Tai::Notate/ProveAfter/ProofHtml)
+ Written math is read and written as math (the user's choice, 2026-12-15: in writing, think in math). A formula in
+ text is one token ($...$ inside: Token.h, Notation.h SplitFormulas: words with a math symbol that parse whole;
+ whitespace never multiplies, so f(0) = 0 f(n+1) = ... splits), read by precedence from one table
+ (Data/notation.txt: head, kind, prec, Unicode, TeX, ASCII) into Ex, whose structure is its meaning: +(n*, 1),
+ of(f*, n*), Σ(i*, 1, n*, i*), vec, mat, abs, ⊕. Relations are statements (= being, > than greater, ≥ at least).
+ Spoken terms are read into Ex flat, so both reach Poly the same way (Eval); Poly is written back from Ex
+ (FromPoly: n², 2(k + m), letters before function values). Unicode, ASCII (n^2, >=, x_0) and TeX (\sum_{i=1}^{n},
+ \frac, \le, \alpha) are read. Sums (Σ, or a series 1 + 3 + ... + (2n+1): start and body found from its terms) are
+ function values defined by their own recursion, so induction proves them. Proofs are said in a style: Words,
+ Text (Unicode), TeX (\(...\) for MathJax), Ascii; Auto (default): written if asked in writing. Told notations:
+ x ⊕ y = x + y + 1 (worked out by it), \dsum{x=a, N, f(x)} = f(a) + ... + f(N) (a pattern: its letters match
+ any expression, f(x) any expression in the index; sums are written back the user's way: Fold). The Speaker says
+ written math as written (Speak.h sayWritten), so it reads back; Words says it aloud (n² + 2n: n times n plus two
+ times n; f(n) + 1: one plus f of n). A capital letter alone is a letter, not a name (World::IsName). Numbers
+ alone are worked out (1 + 2 + ... + 10 = 55, f(3) = 9). ./tai -prove/-notate [-tex|-text|-ascii|-words],
+ -html (a MathJax page; told commands become its macros)
+ PROBLEM: vectors, matrices, sizes have no algebra; powers only to a number; division only where exact
+ PROBLEM: relations don't chain; for all / where in a formula aren't read; a told ⊕ isn't written back from its
+   meaning (only structures: sums)
+ PROBLEM: if ... then isn't said so it reads back (Speak.h: "Then P if Q"), written or said
+ PROBLEM: a command named with _ (\display_sum) isn't a TeX name: MathJax can't be given it as a macro
+ //PROBLEM: n(n+1) is times only because n is also alone there; x(y+1) with x nowhere else is a function
+DONE: LETTER KINDS (Notation.h, Data/notation.txt fnletter; Math.h NoteLetters): a letter before a bracket is a
+ function if it usually names one (f, g, h: the table), is told one (let p be a function, p is a function), is
+ defined by its values (p(0) = 1, or p(n + 1) = 2p(n) in the same formula), or has two arguments (x(a, b)); told a
+ number (x is a number, an integer, a variable) or anything else: times (x(y + 1)). Told kinds are kept until Forget
+ PROBLEM: a bare expression after a sentence (x is a number x(y+1)) segments as x + is a number x(y+1)? (a question);
+   with a verb after it (x(y+1) is even) it's found right
+ PROBLEM: told kinds are global (letterKinds), not per story or per proof: let x be a function holds until Forget
+TODO: VECTORS AND MATRICES, taught, not built in. Eval's normal form (Poly) is a polynomial over whole numbers whose
+ letters commute; a vector or matrix isn't a number. Plan: (1) a Poly letter can stand for a component (v₁, M₁₂) and
+ vec/mat are what they're made of: told definitions read as notations (UserForm) that unfold structures, e.g.
+ (a b) + (c d) = (a+c b+d), k(a b) = (ka kb), (a b)·(c d) = ac + bd, [a b | c d][x y] = (ax+by cx+dy) with ... for
+ any size; Expand already matches told patterns, it needs: patterns over parts with ... (a₁ ... aₙ), and results
+ that are structures (Eval of vec: componentwise Polys). (2) laws as rules about kinds (World.h RULES): u + v = v + u
+ for vectors, AB ≠ BA for matrices: letters with a kind (let A be a matrix: letterKinds 'm') don't commute in Poly
+ (Mono keeps their order). (3) proofs by components: a vector law is proved by unfolding both sides to components
+ and proving each as numbers (Math.h already proves those)
+TODO: POWERS AND DIVISION. Poly's multipliers are whole numbers and its exponents are whole numbers (a Mono is a
+ list of letters, n² = {n, n}): n^k with k a letter, 2ⁿ, 4^0.5, 1/2 + 1/2, n/2 + n/2, 2.5 aren't in the normal form, so
+ those statements aren't proved (no answer). Plan: rational multipliers (fractions: 1/2 + 1/2 = 1), a Mono as
+ letter => exponent Poly (n^k · n = n^(k + 1), 2^(n + 1) = 2·2ⁿ: 2ⁿ an atom with exponent rules), and decimals as
+ fractions (2.5 = 5/2); irrational results (√2, 4^0.5 = 2 only when exact) stay symbolic
+

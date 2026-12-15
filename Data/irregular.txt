@@ -1,0 +1,80 @@
+/* Irregular inflections:   form: lemma TAG TAG; lemma TAG   (; separates alternative readings)
+   Tags: PRESENT, PAST, BARE (to __), PARTICIPLE (have __), ING (be __), PLURAL, COMPARATIVE, SUPERLATIVE
+   If a form is listed with itself as lemma (be, read), its verb readings come only from this file
+   Regular forms (dogs, loved, cried, running, bigger) are handled by the suffix rules in Lexicon.h */
+
+/******************** BE / HAVE / DO ***********************/
+be: be BARE
+am: be PRESENT
+is: be PRESENT
+are: be PRESENT
+'s: be PRESENT
+was: be PAST
+were: be PAST
+been: be PARTICIPLE
+being: be ING
+has: have PRESENT
+had: have PAST; have PARTICIPLE
+does: do PRESENT
+did: do PAST
+done: do PARTICIPLE
+
+/******************** VERBS ***********************/
+went: go PAST
+gone: go PARTICIPLE
+came: come PAST
+ran: run PAST
+saw: see PAST
+seen: see PARTICIPLE
+heard: hear PAST; hear PARTICIPLE
+knew: know PAST
+known: know PARTICIPLE
+thought: think PAST; think PARTICIPLE
+felt: feel PAST; feel PARTICIPLE
+said: say PAST; say PARTICIPLE
+told: tell PAST; tell PARTICIPLE
+gave: give PAST
+given: give PARTICIPLE
+took: take PAST
+taken: take PARTICIPLE
+made: make PAST; make PARTICIPLE
+found: find PAST; find PARTICIPLE
+bought: buy PAST; buy PARTICIPLE
+held: hold PAST; hold PARTICIPLE
+hit: hit PRESENT; hit BARE; hit PAST; hit PARTICIPLE
+bit: bite PAST
+bitten: bite PARTICIPLE
+read: read PRESENT; read BARE; read PAST; read PARTICIPLE
+wrote: write PAST
+written: write PARTICIPLE
+ate: eat PAST
+eaten: eat PARTICIPLE
+drank: drink PAST
+drunk: drink PARTICIPLE
+sang: sing PAST
+sung: sing PARTICIPLE
+slept: sleep PAST; sleep PARTICIPLE
+left: leave PAST; leave PARTICIPLE
+swam: swim PAST
+swum: swim PARTICIPLE
+flew: fly PAST
+flown: fly PARTICIPLE
+sat: sit PAST; sit PARTICIPLE
+stood: stand PAST; stand PARTICIPLE
+
+/******************** NOUNS ***********************/
+children: child PLURAL
+men: man PLURAL
+women: woman PLURAL
+
+/******************** ADJECTIVES ***********************/
+better: good COMPARATIVE
+best: good SUPERLATIVE
+worse: bad COMPARATIVE
+worst: bad SUPERLATIVE
+kept: keep PAST; keep PARTICIPLE
+caught: catch PAST; catch PARTICIPLE
+met: meet PAST; meet PARTICIPLE
+fell: fall PAST
+fallen: fall PARTICIPLE
+let: let PRESENT; let BARE; let PAST; let PARTICIPLE

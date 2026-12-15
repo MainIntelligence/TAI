@@ -1,0 +1,61 @@
+Axioms:
+ 1. Proximal relation axiom
+ 2. Expectation Optimization axiom
+ 3. Thoughts happen in our native language
+
+************************************************************************
+1. Proximal relation axiom: P(relation | close) > P(relation | far)
+
+Things tend to be more related the more proximal they are in:
+  1. Space
+    -think about people
+    -Also works for arbitrary things, if a face defines a person, the rest of the 'parts' of that person are nearby, and are related to that person (very closely, they all belong to that person)
+  2. Time (think events)
+    -If you hear a loud sound, and look to see something moving, there is a high chance the sound and moving object are related
+  3. Space over time
+    -Spacial proximity over time often tells more than spacial proximity alone. We may be around a stranger for a bit, but being recurrently and more often proximal is generally not a coincidence. 
+
+***********************************************************************
+2. The greatest optimizations in thought come from expectation
+  -Vision: 
+    - knowing the typical size of something, and the retinal size tells us almost exactly how far it is.
+    - Knowing that most things are inanimate/uninteresting tells us where to put our attention to understand the system of things around us.
+  -Speech: Knowing words helps us insert boundaries between spoken words.
+           (boater,boater,boater,... vs turbo,turbo,turbo...)
+    -Context, grammar, and experience tell us what words are likely next
+    -Knowing both of these help us match phoneme probabilities into words
+
+***********************************************************************
+3. Thoughts happen in our native language
+ -We generate thoughts in our native language, thought always precedes speech (even if its nearly concurrent, we always think what we say before saying it).
+ -Example: Asian cultures missing conjunction when speaking English
+   -Thoughts in their language converted word for word, w/o added conjunction
+ -
+
+Vision specific:
+  -Depth: Binocular disparity (two-eye parallax) helps at close range
+    -Motion parallax: As we move, nearby things move faster than far ones
+       -2x the distance = 1/2x the speed
+    -Overlap: Only a nearer object blocks a further object
+    -Relative and familiar size: smaller retinal image means further away
+      -2x the image size = 2x closer
+      -Knowing the expected/typical size of the thing gives a very good approximation of how far it is.
+    -Finer textures up close, shadows, haziness, retinal distance between parallel lines 
+
+Speech specific:
+ -Brocas area: planning articulation (mouth/vocal movements), form words and sentences, manage grammar
+ -Wernicke's area: Both in understanding language, and in creating meaningful language (semantic <=> linguistic translation)
+ 
+Functional mappings to different brain regions:
+ *Thalamus: sensory signals sent to cerebral cortex (we must think about what we are sensing to make efficient use of it, using expectations, etc.)
+ *Hypothalamus & pituitary: basic auto-regulation & hormone release to drive necessary functions
+ *Hippocampus & amygdala: memory formation and emotion processing
+ *Basal Ganglia: Habit formation, smooth movement, and reward
+ *Pineal gland: Hormones to manage sleep cycle
+ *PFC:
+   -Planning/ Problem solving: Mapping out steps/plans, weighing outcomes, complex planning/tasks
+   -Attention and working memory: Maintaining a bank of useful information in the moment, filtering distractions
+   -Decision-making & impulse control: Choosing actions that best fit goals, pausing automatic reactions, resisting short-term temptations
+   -Emotional/Social regulation: Calming emotional reactions, adapting to rule/situational shifts, reading social cues
+   -coordinating with memory, sensory, and emotion regions to function
+   

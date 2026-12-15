@@ -1,0 +1,235 @@
+#pragma once
+#include <cctype>
+#include <map>
+#include <string>
+#include <tuple>
+#include <vector>
+#include "Sym.h"
+
+/******************** TERMS ***********************/
+/* Functional forms are terms, built from symbol IDs:
+     Sym  a word or tag              love, PAST   (words also carry their sense ID: which "bat" it is)
+     App  function applied to args   love(I, my(girlfriend)), very(big)(dog)
+     Var  a variable                 _3
+     Lam  \v.body, a function still waiting for an argument (only appears mid-parse)
+   Every term is stored once (hash-consed), so equal meanings share one ID. ID 0 = none */
+enum struct TK : uint8_t { Sym, Var, Lam, App };
+
+struct Term {
+  TK k = TK::Sym;
+  uint32_t v = 0;              //Sym: symbol ID, Var/Lam: variable number
+  uint32_t s = 0;              //Sym of a known word: its sense ID in the type tree (0 = tag or unknown word)
+  std::vector<uint32_t> args;  //Lam: {body}, App: {function, arg1, arg2, ...}
+};
+
+struct TermMap {
+  std::vector<Term> terms{Term{}};
+  std::map<std::tuple<TK, uint32_t, uint32_t, std::vector<uint32_t>>, uint32_t> ids;
+  uint32_t nextvar = 1;
+
+  uint32_t Make(TK k, uint32_t v, std::vector<uint32_t> args, uint32_t s = 0) {
+    auto key = std::make_tuple(k, v, s, args);
+    auto it = ids.find(key);
+    if (it != ids.end()) { return it->second; }
+    terms.push_back({k, v, s, std::move(args)});
+    ids[key] = terms.size() - 1;
+    return terms.size() - 1;
+  }
+  Term Get(uint32_t id) const { return terms[id]; }  //copy: Make() can reallocate the vector
+};
+
+inline TermMap terms;
+inline uint32_t DOLLAR = syms.Get("$");  //template placeholder for the word itself
+inline uint32_t HASH = syms.Get("#");    //template placeholder for where inflection tags go
+
+inline uint32_t MkSym(uint32_t s) { return terms.Make(TK::Sym, s, {}); }
+inline uint32_t MkWord(uint32_t s, uint32_t sense) { return terms.Make(TK::Sym, s, {}, sense); }
+inline uint32_t MkVar(uint32_t v) { return terms.Make(TK::Var, v, {}); }
+inline uint32_t MkLam(uint32_t v, uint32_t body) { return terms.Make(TK::Lam, v, {body}); }
+inline uint32_t MkApp(uint32_t f, std::vector<uint32_t> a) { a.insert(a.begin(), f); return terms.Make(TK::App, 0, std::move(a)); }
+inline uint32_t FreshVar() { return terms.nextvar++; }
+
+/******************** REDUCTION ***********************/
+inline bool FreeIn(uint32_t v, uint32_t t) {
+  Term x = terms.Get(t);
+  if (x.k == TK::Var) { return x.v == v; }
+  if (x.k == TK::Lam) { return x.v != v && FreeIn(v, x.args[0]); }
+  for (uint32_t a : x.args) { if (FreeIn(v, a)) { return true; } }
+  return false;
+}
+
+//t[v := r]. No capture check needed: every argument passed in the parser is a closed term,
+//and every lexical template is instantiated with fresh variables
+inline uint32_t Subst(uint32_t t, uint32_t v, uint32_t r) {
+  Term x = terms.Get(t);
+  switch (x.k) {
+    case TK::Sym: return t;
+    case TK::Var: return x.v == v ? r : t;
+    case TK::Lam: return x.v == v ? t : MkLam(x.v, Subst(x.args[0], v, r));
+    case TK::App: {
+      std::vector<uint32_t> a;
+      for (int i = 1; i < x.args.size(); i++) { a.push_back(Subst(x.args[i], v, r)); }
+      return MkApp(Subst(x.args[0], v, r), a);
+    }
+  }
+  return t;
+}
+
+//Normal form: beta-reduce (\v.b)(a) => b[v:=a], and eta-reduce \v.f(v) => f so "\n.big(n)" prints as "big"
+inline uint32_t Norm(uint32_t t) {
+  Term x = terms.Get(t);
+  if (x.k == TK::Lam) {
+    uint32_t b = Norm(x.args[0]);
+    Term bt = terms.Get(b);
+    if (bt.k == TK::App && bt.args.size() == 2 && bt.args[1] == MkVar(x.v) && !FreeIn(x.v, bt.args[0])) { return bt.args[0]; }
+    return MkLam(x.v, b);
+  }
+  if (x.k != TK::App) { return t; }
+  uint32_t f = Norm(x.args[0]);
+  std::vector<uint32_t> rest;
+  for (int i = 1; i < x.args.size(); i++) { rest.push_back(Norm(x.args[i])); }
+  int used = 0;
+  while (used < rest.size() && terms.Get(f).k == TK::Lam) {
+    Term ft = terms.Get(f);
+    f = Norm(Subst(ft.args[0], ft.v, rest[used]));
+    used++;
+  }
+  if (used > 0 && used == rest.size()) { return f; }
+  rest.erase(rest.begin(), rest.begin() + used);
+  return MkApp(f, rest);  //zero-arg calls like wow() stay calls
+}
+
+//holes: print missing arguments as "_" and hide the lambdas (say(_, hello) instead of \_1.say(_1, hello))
+inline std::string TermStr(uint32_t t, bool holes = false) {
+  Term x = terms.Get(t);
+  switch (x.k) {
+    case TK::Sym: return syms.Name(x.v);
+    case TK::Var: return holes ? "_" : "_" + std::to_string(x.v);
+    case TK::Lam: return (holes ? "" : "\\_" + std::to_string(x.v) + ".") + TermStr(x.args[0], holes);
+    case TK::App: {
+      std::string s = TermStr(x.args[0], holes) + "(";
+      for (int i = 1; i < x.args.size(); i++) { s += (i > 1 ? ", " : "") + TermStr(x.args[i], holes); }
+      return s + ")";
+    }
+  }
+  return "";
+}
+
+/******************** TEMPLATES ***********************/
+/* Templates give a word type's meaning, e.g. transitive actions: \o.\s.$(s, o)
+     $       the word itself (its lemma)
+     \x.     a variable waiting for an argument (in the order the category takes them)
+     #(...)  where inflection tags go. Without #, tags wrap the body under the lambdas
+   Any other name is a symbol (QUESTION, PROGRESSIVE, you). */
+struct TParser {
+  const std::string& s;
+  size_t p = 0;
+  bool bad = false;
+  std::vector<std::pair<std::string, uint32_t>> scope;
+  uint32_t nvar = 0;
+
+  void Skip() { while (p < s.size() && std::isspace((unsigned char)s[p])) { p++; } }
+  bool Eat(char c) { Skip(); if (p < s.size() && s[p] == c) { p++; return true; } return false; }
+  std::string Ident() {
+    Skip();
+    size_t st = p;
+    while (p < s.size() && (std::isalnum((unsigned char)s[p]) || s[p] == '_' || s[p] == '~' || s[p] == '\'')) { p++; }
+    return s.substr(st, p - st);
+  }
+  uint32_t Expr() {
+    if (Eat('\\')) {
+      std::string n = Ident();
+      if (n.empty() || !Eat('.')) { bad = true; return 0; }
+      uint32_t v = ++nvar;
+      scope.push_back({n, v});
+      uint32_t b = Expr();
+      scope.pop_back();
+      return b ? MkLam(v, b) : 0;
+    }
+    uint32_t a = Atom();
+    while (a && Eat('(')) {
+      std::vector<uint32_t> args;
+      if (!Eat(')')) {
+        do {
+          uint32_t x = Expr();
+          if (!x) { return 0; }
+          args.push_back(x);
+        } while (Eat(','));
+        if (!Eat(')')) { bad = true; return 0; }
+      }
+      a = MkApp(a, args);
+    }
+    return a;
+  }
+  uint32_t Atom() {
+    if (Eat('(')) {
+      uint32_t x = Expr();
+      if (!Eat(')')) { bad = true; return 0; }
+      return x;
+    }
+    if (Eat('$')) { return MkSym(DOLLAR); }
+    if (Eat('#')) { return MkSym(HASH); }
+    std::string n = Ident();
+    if (n.empty()) { bad = true; return 0; }
+    for (int i = (int)scope.size() - 1; i >= 0; i--) {
+      if (scope[i].first == n) { return MkVar(scope[i].second); }
+    }
+    return MkSym(syms.Get(n));
+  }
+};
+
+inline uint32_t ParseTemplate(const std::string& s) {
+  TParser tp{s};
+  uint32_t t = tp.Expr();
+  tp.Skip();
+  return (tp.bad || tp.p != s.size()) ? 0 : t;
+}
+
+inline bool HasHash(uint32_t t) {
+  Term x = terms.Get(t);
+  if (x.k == TK::Sym) { return x.v == HASH; }
+  for (uint32_t a : x.args) { if (HasHash(a)) { return true; } }
+  return false;
+}
+
+//Tags apply innermost first: {PRESENT} around x => PRESENT(x)
+inline uint32_t Wrap(uint32_t x, const std::vector<uint32_t>& tags) {
+  for (uint32_t tg : tags) { x = MkApp(MkSym(tg), {x}); }
+  return x;
+}
+
+inline uint32_t WrapBody(uint32_t t, const std::vector<uint32_t>& tags) {
+  Term x = terms.Get(t);
+  if (x.k == TK::Lam) { return MkLam(x.v, WrapBody(x.args[0], tags)); }
+  return Wrap(t, tags);
+}
+
+inline uint32_t Inst(uint32_t t, std::map<uint32_t, uint32_t>& ren, uint32_t word, uint32_t sense, const std::vector<uint32_t>& tags) {
+  Term x = terms.Get(t);
+  switch (x.k) {
+    case TK::Sym: return x.v == DOLLAR ? MkWord(word, sense) : t;
+    case TK::Var: return MkVar(ren[x.v]);
+    case TK::Lam: {
+      uint32_t nv = FreshVar();
+      ren[x.v] = nv;
+      return MkLam(nv, Inst(x.args[0], ren, word, sense, tags));
+    }
+    case TK::App: {
+      Term f = terms.Get(x.args[0]);
+      if (f.k == TK::Sym && f.v == HASH && x.args.size() == 2) { return Wrap(Inst(x.args[1], ren, word, sense, tags), tags); }
+      std::vector<uint32_t> a;
+      for (int i = 1; i < x.args.size(); i++) { a.push_back(Inst(x.args[i], ren, word, sense, tags)); }
+      return MkApp(Inst(x.args[0], ren, word, sense, tags), a);
+    }
+  }
+  return t;
+}
+
+//Builds a word's meaning from its type's template, with fresh variables and its inflection tags.
+//sense: which meaning of the word (type tree sense ID), 0 for unknown words
+inline uint32_t Instantiate(uint32_t tmpl, uint32_t word, uint32_t sense, const std::vector<uint32_t>& tags) {
+  std::map<uint32_t, uint32_t> ren;
+  uint32_t t = Inst(tmpl, ren, word, sense, tags);
+  if (!HasHash(tmpl) && !tags.empty()) { t = WrapBody(t, tags); }
+  return Norm(t);
+}

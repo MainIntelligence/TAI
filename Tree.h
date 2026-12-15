@@ -1,0 +1,1603 @@
+#pragma once
+#include <algorithm>
+#include <bit>
+#include <charconv>
+#include <map>
+#include <optional>
+#include <cmath>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <sstream>
+#include <string>
+#include <tuple>
+#include <unordered_map>
+#include <vector>
+#include "Belief.h"
+#include "Types.h"
+
+/******************** TYPE TREE ***********************/
+/* The dictionary as one IS-A tree of concepts, stored in Data/dict.bin (binary, see BINARY FORMAT).
+     concept                         root: everything is a concept
+       action                        branches: action (all verbs), noun, pronoun, adjective, adverb, ...
+         feeling  (= feel)           a concept, named by its canonical sense, with synonyms
+           loving (= love)           loving IS-A feeling IS-A action IS-A concept
+   A sense is one meaning of a spelling: its concept, its types (types.txt) and how often it's been seen.
+   A spelling can have several senses in different concepts (homographs): bat the animal, bat the club.
+   Each concept has one canonical sense (its name) and synonym senses (me = I, feeling = feel).
+   A sense's first type decides its branch (a noun only goes under noun); later types are other uses of the
+   same concept (love: action.trans, thing@0.3).
+   Deriving from a synonym derives from its concept, so defining under "feel" puts the word under "feeling".
+   Canonical names: verbs are named by their gerund (running = run), since "running IS-A moving" reads as
+   concept > concept. Pronouns by their object form (me = I).
+   Concepts and senses are referred to by ID (0 = none). The IDs stay the same through dict.bin, so stored
+   statements can refer to them. The tree changes as the program learns: Define, AddSynonym, MakeCanon, Move,
+   Revoke, then Save */
+
+//Gerund spelling: run => running, make => making, die => dying, see => seeing, be => being
+inline std::string Gerund(const std::string& v) {
+  auto vowel = [](char c) { return std::string("aeiou").contains(c); };
+  int n = v.size();
+  if (n > 2 && v.ends_with("ie")) { return v.substr(0, n - 2) + "ying"; }
+  if (n > 2 && v[n - 1] == 'e' && !std::string("eoy").contains(v[n - 2])) { return v.substr(0, n - 1) + "ing"; }
+  //One syllable ending consonant-vowel-consonant doubles the consonant: run, swim, sit
+  //FIX: longer words depend on stress (begin => beginning, visit => visiting), which spelling can't show
+  int groups = 0;
+  for (int i = 0; i < n; i++) { if (vowel(v[i]) && (i == 0 || !vowel(v[i - 1]))) { groups++; } }
+  if (groups == 1 && n >= 3 && !vowel(v[n - 1]) && vowel(v[n - 2]) && !vowel(v[n - 3]) && !std::string("wxy").contains(v[n - 1])) {
+    return v + v[n - 1] + "ing";
+  }
+  return v + "ing";
+}
+
+//Verbs (not modals: can, will have no gerund) get their gerund as the concept name
+inline bool NamedByGerund(const TypeList& tl) {
+  return !tl.empty() && wtypes.types[tl[0].first].pos == "action" && wtypes.types[tl[0].first].cls != "modal";
+}
+
+/******************** PROPERTIES ***********************/
+/* Open-ended facts about a concept, inherited down the tree unless a concept has its own. Other projects add
+   their own keys (vision: size to judge distance from image size; audio: size from loudness of steps).
+   A derived concept makes things more specific: its own range must lie inside the one it would inherit
+   (dog size within animal size), checked on set, move and load. Its own word list or flag replaces the inherited one.
+   Learning a sighting outside an ancestor's range widens that ancestor too (a 1.5m dog means animals can be 1.5m)
+     range    lasts 1h..2.5h..3.5h      shortest..typical..longest, in base units (seconds, meters, kg)
+              size 3cm..15cm..40cm      a single value is all three; lo..hi has typical = their geometric mean
+              x5 at the end = seen 5 times: learned ranges (TypeTree::LearnProp) weigh new sightings by it
+     words    uses body mouth           a list of names
+     flag     state / state no          present or switched off for this concept and those under it
+   Units: ms s min h d y (time), mm cm m km (length: m is meters, minutes are min), g kg (mass).
+   Text form keeps 6 significant digits */
+struct Unit { const char* name; double f; char dim; };
+inline constexpr Unit UNITS[] = {{"y", 31557600, 't'}, {"d", 86400, 't'}, {"h", 3600, 't'}, {"min", 60, 't'}, {"s", 1, 't'}, {"ms", 0.001, 't'},
+                                 {"km", 1000, 'l'}, {"m", 1, 'l'}, {"cm", 0.01, 'l'}, {"mm", 0.001, 'l'}, {"kg", 1, 'w'}, {"g", 0.001, 'w'},
+                                 {"m/s", 1, 'v'}, {"km/h", 1 / 3.6, 'v'},  //speed: m/s (a walk 1.4m/s = 5km/h)
+                                 {"C", 1, 'c'}};                           //temperature: degrees Celsius
+
+struct Prop {
+  bool range = false;
+  char dim = 0;                    //unit kind of a range: 't' time, 'l' length, 'w' mass, 'v' speed, 'c' temperature, 0 none
+  double lo = 0, typ = 0, hi = 0;  //base units
+  uint32_t seen = 0;               //sightings learned into the range
+  std::vector<std::string> words;  //word list, or a flag (empty = on, "no" = off)
+
+  bool On() const { return !range && (words.empty() || words[0] != "no"); }
+  bool Has(const std::string& w) const { return std::ranges::find(words, w) != words.end(); }
+};
+
+//"2.5h" => 9000 seconds, dim 't'. false if not a number
+inline bool ParseQty(const std::string& s, double& v, char& dim) {
+  const char* e = s.data() + s.size();
+  auto r = std::from_chars(s.data(), e, v);
+  if (r.ec != std::errc() || r.ptr == s.data()) { return false; }
+  std::string u(r.ptr, e);
+  dim = 0;
+  if (u.empty()) { return true; }
+  for (const Unit& x : UNITS) { if (u == x.name) { v *= x.f; dim = x.dim; return true; } }
+  return false;
+}
+
+//A number token: 419, -5, 2.5, 2/3, 11/3, 50% (= 0.5). false if it isn't one
+inline bool NumberToken(const std::string& s, double& v) {
+  if (s.size() > 1 && s.back() == '%') {
+    if (!NumberToken(s.substr(0, s.size() - 1), v)) { return false; }
+    v /= 100;
+    return true;
+  }
+  size_t sl = s.find('/');
+  char dim;
+  if (sl == std::string::npos) { return ParseQty(s, v, dim) && dim == 0; }
+  double a, b;
+  if (!ParseQty(s.substr(0, sl), a, dim) || dim || !ParseQty(s.substr(sl + 1), b, dim) || dim || b == 0) { return false; }
+  v = a / b;
+  return true;
+}
+
+//An amount that may be uncertain: a few => 2..3..5, a few hundred => 200..300..500, two => 2..2..2
+struct Amount {
+  double lo = 0, typ = 0, hi = 0;
+  static Amount Of(double v) { return {v, v, v}; }
+  bool Exact() const { return lo == hi; }
+  Amount operator+(const Amount& o) const { return {lo + o.lo, typ + o.typ, hi + o.hi}; }
+  Amount operator*(const Amount& o) const {  //both may be negative: take the extremes
+    double a = lo * o.lo, b = lo * o.hi, c = hi * o.lo, d = hi * o.hi;
+    return {std::min({a, b, c, d}), typ * o.typ, std::max({a, b, c, d})};
+  }
+  Amount operator-() const { return {-hi, -typ, -lo}; }
+};
+
+//An amount token: a number token, a range lo..typ..hi (200..300..500) or lo..hi (2..3, 10%..15%). false if neither
+inline bool AmountToken(const std::string& s, Amount& a) {
+  size_t d1 = s.find("..");
+  if (d1 == std::string::npos) {
+    double v;
+    if (!NumberToken(s, v)) { return false; }
+    a = Amount::Of(v);
+    return true;
+  }
+  size_t d2 = s.find("..", d1 + 2);
+  if (d2 == std::string::npos) {  //lo..hi: a plain range, typical in the middle
+    if (!NumberToken(s.substr(0, d1), a.lo) || !NumberToken(s.substr(d1 + 2), a.hi)) { return false; }
+    a.typ = (a.lo + a.hi) / 2;
+    return true;
+  }
+  return NumberToken(s.substr(0, d1), a.lo) && NumberToken(s.substr(d1 + 2, d2 - d1 - 2), a.typ) && NumberToken(s.substr(d2 + 2), a.hi);
+}
+
+//9000, 't' => "2.5h": the largest unit the value reaches
+inline std::string QtyStr(double v, char dim) {
+  std::string unit;
+  double f = 1;
+  for (const Unit& x : UNITS) {
+    if (x.dim != dim) { continue; }
+    unit = x.name;
+    f = x.f;
+    if (std::abs(v) >= x.f || (v == 0 && x.f == 1)) { break; }  //0 in the base unit: 0s, not 0ms
+  }
+  char buf[32];
+  std::snprintf(buf, sizeof buf, "%.6g", v / f);
+  return buf + unit;
+}
+
+//"lasts 1h..2.5h..3.5h x2" / "uses body mouth" / "state"
+inline bool ParseProp(const std::string& text, std::string& key, Prop& p, std::string& err) {
+  std::stringstream ss(text);
+  std::vector<std::string> ws;
+  for (std::string w; ss >> w;) { ws.push_back(w); }
+  if (ws.empty()) { err = "empty property"; return false; }
+  key = ws[0];
+  p = Prop{};
+  double v;
+  char dim;
+  if (ws.size() < 2 || !ParseQty(ws[1].substr(0, ws[1].find("..")), v, dim)) {
+    p.words.assign(ws.begin() + 1, ws.end());
+    return true;
+  }
+  std::vector<double> vals;
+  std::string r = ws[1];
+  for (size_t a = 0; a != std::string::npos;) {
+    size_t b = r.find("..", a);
+    std::string part = r.substr(a, b == std::string::npos ? std::string::npos : b - a);
+    char d;
+    if (!ParseQty(part, v, d) || (d != dim)) { err = "bad range '" + r + "' (mixed or unknown units?)"; return false; }
+    vals.push_back(v);
+    a = b == std::string::npos ? b : b + 2;
+  }
+  if (vals.size() > 3) { err = "a range is lo..typical..hi: " + r; return false; }
+  p.range = true;
+  p.dim = dim;
+  p.lo = vals[0];
+  p.hi = vals.back();
+  p.typ = vals.size() == 3 ? vals[1] : vals.size() == 2 ? std::sqrt(std::max(0.0, vals[0] * vals[1])) : vals[0];
+  if (!(p.lo <= p.typ && p.typ <= p.hi)) { err = "range must go lo <= typical <= hi: " + r; return false; }
+  if (ws.size() > 2) {
+    if (ws.size() > 3 || ws[2][0] != 'x') { err = "after a range only xN (times seen): " + text; return false; }
+    p.seen = std::strtoul(ws[2].c_str() + 1, nullptr, 10);
+  }
+  return true;
+}
+
+inline std::string PropStr(const std::string& key, const Prop& p) {
+  std::string out = key;
+  if (p.range) {
+    out += " " + QtyStr(p.lo, p.dim);
+    if (p.hi != p.lo) { out += ".." + QtyStr(p.typ, p.dim) + ".." + QtyStr(p.hi, p.dim); }
+    if (p.seen) { out += " x" + std::to_string(p.seen); }
+  }
+  for (const std::string& w : p.words) { out += " " + w; }
+  return out;
+}
+
+struct Sense {
+  uint32_t sym = 0;   //spelling, as printed
+  uint32_t node = 0;  //concept it names
+  TypeList types;     //empty for pure concept names (concept, action, running)
+  uint32_t uses = 0;  //times seen in parsed text (./tai -learn). Revoking a noun's name promotes its most used synonym
+  bool live = false;
+};
+
+/* A slot: something every kind under a class says about itself (Tree.h SLOTS). key: the concept the slot is
+   (purpose). A declaration (val 0) says the kinds below have it, need: must have it (tool: purpose!).
+   A filling gives the value as a meaning: a term ID (Term.h), its words by sense ID, so it means the same concepts
+   whatever they're later called (hammer: purpose GERUND(hitting(_, PLURAL(nail)))). Equal meanings, equal IDs */
+struct Slot {
+  uint32_t key = 0;
+  bool need = false;
+  uint32_t val = 0;
+  Sure sure = GIVEN;  //how sure the value is (learned from someone: their trust), Belief.h
+  Share share = ALL;  //how many of the kind it holds for: some dogs bite 0.01..0.99, no penguin flies 0..0
+  Share told = ALL;   //how many it was said to hold for; share is estimated from it and the exceptions (World::Revise)
+  std::vector<uint64_t> known;  //a rule's knowledge bits: bit i, the node's i-th kind is known to follow it (KNOWLEDGE)
+};
+
+//A slot value as a kind has it: its own (from: the kind), or inherited (from: the ancestor it came from). known: its
+//own, or a rule it's known to follow (a knowledge bit), not just a default it's assumed to
+struct SlotEntry : Slot {
+  uint32_t from = 0;
+  bool known = false;
+};
+
+/* Another parent besides the primary one (Node.parent: what the concept is, where it's named and inherits its
+   properties). share: how many of it are one (all knives are weapons: 1..1, an IS-A link; some dogs are tools:
+   0.01..0.99, not inherited); sure: how sure (Belief.h) */
+struct Link {
+  uint32_t parent = 0;
+  Share share = ALL;
+  Sure sure = GIVEN;
+  Share told{-1, -1};  //as said (birds are carnivorous: all), when share is estimated from exceptions (World::Revise); unset: share
+                       //PROBLEM: not saved in dict.bin: a link loaded keeps its estimate and isn't estimated again
+  Share Told() const { return told.lo < 0 ? share : told; }
+};
+
+struct Node {
+  uint32_t name = 0;           //sense ID of the canonical word
+  uint32_t parent = 0;         //node ID, 0 = root
+  std::vector<uint32_t> kids;  //node IDs, in order
+  std::vector<uint32_t> syns;  //sense IDs of the other words for this concept, in order
+  std::string pre;             //comment lines just above it in the text form, kept through save/load
+  bool live = false;           //false for unused IDs and revoked concepts
+  //What each argument is expected to be, in term order (fly(s), eat(s, o)): per slot, concept IDs it should be
+  //under (any of them), empty = anything. Empty list = inherit the parent's. See TypeTree::Fits
+  std::vector<std::vector<uint32_t>> expect;
+  //Topics: concepts this one comes up with (bat@tool: baseball). Links count both ways. See TypeTree::Sim
+  std::vector<uint32_t> rel;
+  std::map<std::string, Prop> props;  //see PROPERTIES. Inherited: TypeTree::PropOf
+  std::vector<Slot> slots;            //see SLOTS. Inherited: TypeTree::SlotVals, Missing
+  Sure sure = GIVEN;                  //how sure it is that this concept is under its parent (GIVEN: entered by hand)
+  std::vector<Link> also;             //more parents (see LINKS): all knives are weapons, some dogs are tools
+};
+
+struct TypeTree {
+  std::vector<Node> nodes{Node{}};
+  std::vector<Sense> senses{Sense{}};
+  std::vector<uint32_t> roots;
+  std::unordered_map<std::string, std::vector<uint32_t>> spell;  //lowercase spelling => live sense IDs
+  std::string tail;                                              //comment lines after the last node
+
+  /******************** LOOKUP ***********************/
+  std::vector<uint32_t>& KidsOf(uint32_t parent) { return parent ? nodes[parent].kids : roots; }
+  std::string Spell(uint32_t s) const { return syms.Name(senses[s].sym); }
+  std::string Name(uint32_t n) const { return Spell(nodes[n].name); }
+  bool IsCanon(uint32_t s) const { return nodes[senses[s].node].name == s; }
+  uint32_t Canon(uint32_t s) const { return s ? nodes[senses[s].node].name : 0; }  //sense I => sense me
+
+  std::vector<uint32_t> SensesOf(const std::string& w) const {
+    auto it = spell.find(Lower(w));
+    return it == spell.end() ? std::vector<uint32_t>{} : it->second;
+  }
+
+  //The sense of spelling w in concept n, 0 if n has no such word
+  uint32_t SenseIn(const std::string& w, uint32_t n) const {
+    for (uint32_t s : SensesOf(w)) { if (senses[s].node == n) { return s; } }
+    return 0;
+  }
+
+  std::vector<uint32_t> NodeSenses(uint32_t n) const {
+    std::vector<uint32_t> out{nodes[n].name};
+    out.insert(out.end(), nodes[n].syns.begin(), nodes[n].syns.end());
+    return out;
+  }
+
+  /* A concept from a reference:  word         (must have one sense)
+                                  word@parent  (the sense whose concept is under parent: bat@animal)
+                                  #id          (concept ID)
+     0 + err if missing or ambiguous */
+  uint32_t Find(const std::string& ref, std::string& err) const {
+    if (ref.starts_with("#")) {
+      uint32_t id = std::strtoul(ref.c_str() + 1, nullptr, 10);
+      if (id && id < nodes.size() && nodes[id].live) { return id; }
+      err = "no concept " + ref;
+      return 0;
+    }
+    size_t at = ref.find('@', 1);
+    std::string word = ref.substr(0, at), par = at == std::string::npos ? "" : Lower(ref.substr(at + 1));
+    std::vector<uint32_t> hits;
+    for (uint32_t s : SensesOf(word)) {
+      uint32_t n = senses[s].node;
+      if (par.empty() || (nodes[n].parent && Lower(Name(nodes[n].parent)) == par)) { hits.push_back(n); }
+    }
+    if (hits.size() == 1) { return hits[0]; }
+    if (hits.empty()) { err = "no word '" + ref + "'"; return 0; }
+    //One made by hand beside ones learned from WordNet (action the branch, and action the noun met looking up blow):
+    //the hand-made one is what code and the dictionary text mean by the bare name
+    std::vector<uint32_t> made;
+    for (uint32_t n : hits) { if (!nodes[n].props.contains("wordnet")) { made.push_back(n); } }
+    if (made.size() == 1 && par.empty()) { return made[0]; }
+    err = "'" + ref + "' is ambiguous, use one of:";
+    for (uint32_t n : hits) { err += " " + word + "@" + Name(nodes[n].parent) + " (#" + std::to_string(n) + ")"; }
+    return 0;
+  }
+
+  //The sense a reference means: word@parent => that spelling in that concept, #id => the concept's name
+  uint32_t FindSense(const std::string& ref, std::string& err) const {
+    uint32_t n = Find(ref, err);
+    if (!n) { return 0; }
+    return ref.starts_with("#") ? nodes[n].name : SenseIn(ref.substr(0, ref.find('@', 1)), n);
+  }
+
+  bool IsAnc(uint32_t n, uint32_t anc) const {
+    for (; n; n = nodes[n].parent) { if (n == anc) { return true; } }
+    return false;
+  }
+
+  /******************** LINKS ***********************/
+  /* A concept can be more than one thing: its primary parent (the tree), and more parents (Node.also). Is(n, anc)
+     follows both, but only links that hold for all members and are believed: all knives are weapons makes a knife a
+     weapon; some dogs are tools doesn't make a dog a tool. IsAnc follows the primary tree only (structure: moving,
+     naming, properties) */
+  bool Is(uint32_t n, uint32_t anc, int depth = 0) const {
+    if (!n || !anc || depth > 32) { return false; }
+    if (n == anc) { return true; }
+    if (Is(nodes[n].parent, anc, depth + 1)) { return true; }
+    for (const Link& l : nodes[n].also) { if (l.share.All() && l.sure.Believed() && Is(l.parent, anc, depth + 1)) { return true; } }
+    return false;
+  }
+
+  //n and everything it is, nearest first (primary parents, then the other full links)
+  std::vector<uint32_t> Lineage(uint32_t n) const {
+    std::vector<uint32_t> out{n};
+    for (int i = 0; i < out.size() && out.size() < 256; i++) {
+      uint32_t c = out[i];
+      auto add = [&](uint32_t p) { if (p && std::ranges::find(out, p) == out.end()) { out.push_back(p); } };
+      add(nodes[c].parent);
+      for (const Link& l : nodes[c].also) { if (l.share.All() && l.sure.Believed()) { add(l.parent); } }
+    }
+    return out;
+  }
+
+  //n's own link to y (primary or another), nullptr if none. The primary one is all, as sure as n's place
+  const Link* LinkTo(uint32_t n, uint32_t y) const {
+    for (const Link& l : nodes[n].also) { if (l.parent == y) { return &l; } }
+    return nullptr;
+  }
+
+  //Sets n's other link to y (added, or its share and confidence updated)
+  void SetLink(uint32_t n, uint32_t y, Share share, Sure sure) {
+    for (Link& l : nodes[n].also) { if (l.parent == y) { l.share = share; l.sure = sure; return; } }
+    nodes[n].also.push_back({y, share, sure});
+  }
+
+  //+tool%0.01..0.99~0.6..1 (share and confidence shown when not all / given)
+  std::string LinksStr(uint32_t n) const {
+    std::string out;
+    for (const Link& l : nodes[n].also) {
+      out += " +" + Ref(l.parent) + (l.share.All() ? "" : "%" + l.share.Str()) + (l.sure.Given() ? "" : "~" + l.sure.Str());
+    }
+    return out;
+  }
+  bool ParseLink(uint32_t n, const std::string& tok, std::string& err) {  //tok without the +
+    Link l;
+    size_t pc = tok.find('%'), tl = tok.find('~');
+    std::string ref = tok.substr(0, std::min(pc, tl));
+    if (pc != std::string::npos && !Share::Parse(tok.substr(pc + 1, tl == std::string::npos || tl < pc ? std::string::npos : tl - pc - 1), l.share)) { err = "bad share in +" + tok; return false; }
+    if (tl != std::string::npos && !Sure::Parse(tok.substr(tl + 1, pc != std::string::npos && pc > tl ? pc - tl - 1 : std::string::npos), l.sure)) { err = "bad confidence in +" + tok; return false; }
+    l.parent = Find(ref, err);
+    if (!l.parent) { return false; }
+    if (l.parent == n) { err = Name(n) + " can't be its own parent"; return false; }
+    nodes[n].also.push_back(l);
+    return true;
+  }
+
+  //Sense s IS-A concept anc (the sense IDs in parsed terms: run IS-A moving), by any parent that holds for all
+  bool IsA(uint32_t s, uint32_t anc) const { return s && Is(senses[s].node, anc); }
+
+  //Some sense of word a IS-A some concept named b (for tests and the command line)
+  bool IsAName(const std::string& a, const std::string& b) const {
+    for (uint32_t sa : SensesOf(a)) {
+      for (uint32_t sb : SensesOf(b)) { if (Is(senses[sa].node, senses[sb].node)) { return true; } }
+    }
+    return false;
+  }
+
+  //Part of speech = name of the ancestor just below the root (concept > action > moving > going: action)
+  std::string Branch(uint32_t n) const {
+    if (!n || !nodes[n].parent) { return ""; }
+    while (nodes[nodes[n].parent].parent) { n = nodes[n].parent; }
+    return Name(n);
+  }
+
+  /* Argument expectations: eating expects [animal, food], so "the bat flew" prefers the animal bat.
+     A concept without its own list uses its nearest ancestor's (devouring under eating expects what eating does) */
+  const std::vector<std::vector<uint32_t>>* Expect(uint32_t n) const {
+    for (; n; n = nodes[n].parent) { if (!nodes[n].expect.empty()) { return &nodes[n].expect; } }
+    return nullptr;
+  }
+
+  //Does sense arg fit what sense head expects in argument slot i? Only nouns are judged: a pronoun's referent
+  //isn't known yet (she flew), and clauses or unknown words (sense 0) have nothing to compare
+  //This is the context-free fallback: the working context (Context.h) outweighs it, so in a talk about baseball
+  //"the bat flew" is the baseball bat. Expectations decide only when the context says nothing
+  bool Fits(uint32_t head, int i, uint32_t arg) const {
+    if (!head || !arg || Branch(senses[arg].node) != "noun") { return true; }
+    const auto* ex = Expect(senses[head].node);
+    if (!ex || i >= ex->size() || (*ex)[i].empty()) { return true; }
+    for (uint32_t n : (*ex)[i]) { if (IsA(arg, n)) { return true; } }
+    return false;
+  }
+
+  //May a phrase with object sense obj modify sense mod? obj's "attaches" property names the concepts a phrase
+  //with it can modify (time: attaches action). Only nouns are judged as mod, like Fits
+  bool Attaches(uint32_t obj, uint32_t mod) const {
+    if (!obj || !mod || Branch(senses[mod].node) != "noun") { return true; }
+    const Prop* p = PropOf(senses[obj].node, "attaches");
+    if (!p || p->range) { return true; }
+    std::string err;
+    for (const std::string& w : p->words) { if (uint32_t n = Find(w, err); n && IsA(mod, n)) { return true; } }
+    return false;
+  }
+
+  //A concept as a text reference: its name, or name@parent when the name is a homograph
+  std::string Ref(uint32_t n) const {
+    std::string err;
+    return Find(Name(n), err) == n ? Name(n) : Name(n) + "@" + Name(nodes[n].parent);
+  }
+
+  //[animal|machine, food]  (_ = anything)
+  std::string ExpectStr(uint32_t n) const {
+    if (nodes[n].expect.empty()) { return ""; }
+    std::string out = "[";
+    for (int i = 0; i < nodes[n].expect.size(); i++) {
+      if (i) { out += ", "; }
+      if (nodes[n].expect[i].empty()) { out += "_"; }
+      for (int k = 0; k < nodes[n].expect[i].size(); k++) { out += (k ? "|" : "") + Ref(nodes[n].expect[i][k]); }
+    }
+    return out + "]";
+  }
+
+  //Parses slots like {"animal|machine", "food", "_"} into concept IDs. err on an unknown or ambiguous name
+  bool ParseExpect(const std::vector<std::string>& slots, std::vector<std::vector<uint32_t>>& out, std::string& err) const {
+    out.clear();
+    for (const std::string& sl : slots) {
+      out.emplace_back();
+      if (sl == "_" || sl.empty()) { continue; }
+      std::stringstream ss(sl);
+      std::string ref;
+      while (std::getline(ss, ref, '|')) {
+        uint32_t n = Find(ref, err);
+        if (!n) { return false; }
+        out.back().push_back(n);
+      }
+    }
+    return true;
+  }
+
+  /******************** PROPERTIES ***********************/
+  //Concept n's property key: its own, or its nearest ancestor's. nullptr if none
+  const Prop* PropOf(uint32_t n, const std::string& key) const {
+    for (; n; n = nodes[n].parent) {
+      auto it = nodes[n].props.find(key);
+      if (it != nodes[n].props.end()) { return &it->second; }
+    }
+    return nullptr;
+  }
+
+  bool Flag(uint32_t n, const std::string& key) const {
+    const Prop* p = PropOf(n, key);
+    return p && p->On();
+  }
+
+  //Sets one property from text: "lasts 1h..3h", "uses mouth", "state" (a flag), "state no".
+  //A range must fit inside the inherited one, and still hold the ranges of concepts under n
+  bool SetProp(uint32_t n, const std::string& text, std::string& err) {
+    std::string key;
+    Prop p;
+    if (!ParseProp(text, key, p, err)) { return false; }
+    return SetProp(n, key, p, err);
+  }
+
+  bool SetProp(uint32_t n, const std::string& key, const Prop& p, std::string& err) {
+    auto& props = nodes[n].props;
+    std::optional<Prop> old;
+    if (props.count(key)) { old = props[key]; }
+    props[key] = p;
+    if (CheckAll(n, err)) { return true; }
+    if (old) { props[key] = *old; } else { props.erase(key); }
+    return false;
+  }
+
+  //Removes concept n's own property key, so it inherits again
+  bool RemoveProp(uint32_t n, const std::string& key, std::string& err) {
+    if (nodes[n].props.erase(key)) { return true; }
+    err = Name(n) + " has no property " + key + " of its own";
+    return false;
+  }
+
+  /* Learn from a sighting: a baseball game that took 4h, a dog seen to be 70cm. The concept gets its own copy of
+     the inherited range if it has none. The range widens to include v, and typical moves toward v by
+     1 / (PRIOR + seen): the hand-entered typical counts as PRIOR sightings, so one odd case doesn't swing it */
+  static constexpr double PROP_PRIOR = 5;
+  bool LearnProp(uint32_t n, const std::string& key, double v, std::string& err) {
+    const Prop* in = PropOf(n, key);
+    if (in && !in->range) { err = key + " isn't a range"; return false; }
+    Prop p = in ? *in : Prop{true, 0, v, v, v, 0, {}};
+    p.lo = std::min(p.lo, v);
+    p.hi = std::max(p.hi, v);
+    p.typ += (v - p.typ) / (PROP_PRIOR + p.seen);
+    p.seen++;
+    nodes[n].props[key] = p;
+    for (uint32_t a = nodes[n].parent; a; a = nodes[a].parent) {  //what a dog can be, an animal can be
+      auto it = nodes[a].props.find(key);
+      if (it == nodes[a].props.end() || !it->second.range) { continue; }
+      it->second.lo = std::min(it->second.lo, v);
+      it->second.hi = std::max(it->second.hi, v);
+      it->second.typ = std::clamp(it->second.typ, it->second.lo, it->second.hi);
+    }
+    return true;
+  }
+
+  //(lasts 1h..2.5h..3.5h; uses body)
+  std::string PropsStr(uint32_t n) const {
+    if (nodes[n].props.empty()) { return ""; }
+    std::string out = "(";
+    for (auto& [k, p] : nodes[n].props) { out += (out.size() > 1 ? "; " : "") + PropStr(k, p); }
+    return out + ")";
+  }
+
+  /******************** SLOTS ***********************/
+  /* What kinds of things say about themselves: a tool has a purpose, a structure its parts and material. A class
+     declares a slot once (tool: <purpose!>, ! = every kind under it must fill it) and the kinds under it fill it
+     with meanings (hammer: <purpose: GERUND(hitting(_, PLURAL(nail)))>). Keys are concepts, so a new kind of slot
+     is learned like any concept. Fillings are inherited (a claw hammer is for hitting nails too).
+     How a statement fills a slot is a property of the key concept (World.h TEACHING):
+       marker for        "a hammer is (a tool) for hitting nails": the phrase after for
+       via using         "a hammer is used for hitting nails": the verb the marker hangs on (passive)
+       via having        "a car has wheels": the verb's object (no marker) */
+  //<purpose!; part; purpose: GERUND(hitting(_, PLURAL(nail)))>
+  std::string SlotStr(uint32_t n) const {
+    if (nodes[n].slots.empty()) { return ""; }
+    std::string out = "<";
+    for (const Slot& sl : nodes[n].slots) {
+      out += (out.size() > 1 ? "; " : "") + Ref(sl.key) + (!sl.val ? (sl.need ? "!" : "") : ": " + MeaningStr(sl.val));
+      if (sl.val && !sl.share.All()) { out += " %" + sl.share.Str(); }
+      if (sl.val && !(sl.told == sl.share)) { out += " told " + sl.told.Str(); }
+      if (sl.val && !sl.sure.Given()) { out += " ~" + sl.sure.Str(); }
+      if (sl.val) { out += KnownStr(n, sl); }
+    }
+    return out + ">";
+  }
+
+  //Parses "purpose!; part; purpose: GERUND(...)" into n's slots
+  bool ParseSlots(uint32_t n, const std::string& text, std::string& err) {
+    std::vector<Slot> out;
+    std::stringstream ss(text);
+    for (std::string item; std::getline(ss, item, ';');) {
+      size_t a = item.find_first_not_of(" \t");
+      if (a == std::string::npos) { continue; }
+      item = item.substr(a, item.find_last_not_of(" \t") - a + 1);
+      Slot sl;
+      size_t c = item.find(':');
+      std::string key = c == std::string::npos ? item : item.substr(0, c);
+      if (c != std::string::npos) {
+        std::string v = item.substr(c + 1);
+        v = v.substr(std::min(v.size(), v.find_first_not_of(" \t")));
+        if (size_t t = v.rfind(" known "); t != std::string::npos) {  //... known sparrow, finch: kinds known to follow it
+          std::stringstream ks(v.substr(t + 7));
+          for (std::string r; std::getline(ks, r, ',');) {
+            size_t f = r.find_first_not_of(' ');
+            if (f == std::string::npos) { continue; }
+            r = r.substr(f, r.find_last_not_of(' ') - f + 1);
+            uint32_t kid = Find(r, err);
+            if (!kid) { return false; }
+            if (nodes[kid].parent != n) { err = Name(n) + ": " + r + " isn't one of its kinds"; return false; }
+            MarkKnown(n, sl, kid);
+          }
+          v = v.substr(0, t);
+        }
+        if (size_t t = v.find(" ~"); t != std::string::npos) {  //GERUND(...) ~0.6..1: how sure
+          if (!Sure::Parse(v.substr(t + 2), sl.sure)) { err = Name(n) + ": bad confidence " + v.substr(t + 1); return false; }
+          v = v.substr(0, t);
+        }
+        bool told = false;
+        if (size_t t = v.find(" told "); t != std::string::npos) {  //flying(_) %0.79..0.99 told 1..1: as said
+          if (!Share::Parse(v.substr(t + 6), sl.told)) { err = Name(n) + ": bad share " + v.substr(t + 1); return false; }
+          v = v.substr(0, t);
+          told = true;
+        }
+        if (size_t t = v.find(" %"); t != std::string::npos) {  //biting(_) %0.01..0.99: how many
+          if (!Share::Parse(v.substr(t + 2), sl.share)) { err = Name(n) + ": bad share " + v.substr(t + 1); return false; }
+          v = v.substr(0, t);
+        }
+        if (!told) { sl.told = sl.share; }
+        sl.val = ParseMeaning(v);
+        if (!sl.val) { err = Name(n) + ": slot " + key + " isn't a meaning: " + v; return false; }
+      } else if (key.ends_with("!")) {
+        sl.need = true;
+        key.pop_back();
+      }
+      while (!key.empty() && key.back() == ' ') { key.pop_back(); }
+      sl.key = Find(key, err);
+      if (!sl.key) { return false; }
+      out.push_back(sl);
+    }
+    nodes[n].slots = out;
+    return true;
+  }
+
+  //n's kinds have slot key (need: must fill it). Replaces an earlier declaration of key on n
+  void DeclareSlot(uint32_t n, uint32_t key, bool need) {
+    std::erase_if(nodes[n].slots, [&](const Slot& sl) { return sl.key == key && !sl.val; });
+    nodes[n].slots.push_back({key, need, 0});
+  }
+
+  //n's slot key has value val (a meaning), this sure. false if n already has it (its confidence is updated)
+  bool FillSlot(uint32_t n, uint32_t key, uint32_t val, Sure sure = GIVEN, Share share = ALL) {
+    for (Slot& sl : nodes[n].slots) {  //told again: a new estimate from it comes later (World::Revise)
+      if (sl.key != key || sl.val != val) { continue; }
+      sl.sure = sure;
+      if (!(sl.told == share)) { sl.told = sl.share = share; }
+      return false;
+    }
+    nodes[n].slots.push_back({key, false, val, sure, share, share});
+    return true;
+  }
+
+  /* n's values of slot key: its own, and defaults: what holds for all or most of the kinds it is (DEFAULT_LO:
+     inherited, nearest first; from says where). A nearer value overrides a farther one: almost all birds fly, but no
+     penguin does. Some of a kind isn't inherited: some animals fly says nothing of dogs. With the none (share 0)
+     values: see SlotVals */
+  static constexpr float DEFAULT_LO = 0.5f;  //most (0.5..1) and up are defaults for the kinds under it
+  std::vector<SlotEntry> SlotEntries(uint32_t n, uint32_t key) const {
+    std::vector<SlotEntry> out;
+    for (uint32_t a : Lineage(n)) {
+      for (const Slot& sl : nodes[a].slots) {
+        if (sl.key != key || !sl.val || (a != n && sl.share.lo < DEFAULT_LO)) { continue; }
+        if (std::ranges::find_if(out, [&](const Slot& o) { return o.val == sl.val; }) == out.end()) {
+          SlotEntry e;
+          static_cast<Slot&>(e) = sl;
+          e.from = a;
+          e.known = a == n;
+          if (uint32_t c = KidToward(a, n); c && KnownKid(a, sl, c)) { e.known = true; e.share = sl.told; }  //a sparrow: known to fly
+          out.push_back(e);
+        }
+      }
+    }
+    return out;
+  }
+
+  /******************** KNOWLEDGE ***********************/
+  /* A rule is said once, on the kind it's about (bird <behavior: flying(_)>), and its kinds inherit it. Each kind
+     that's known to follow it costs one bit on the rule (known sparrow, finch: bits of bird's kids, in order), not a
+     value of its own; only an exception stores one (penguin <behavior: flying(_) %0..0>). A kind with neither is
+     assumed to follow, but isn't counted as knowledge (World::Estimate). The bits follow the kids when they're
+     moved or removed (KeepKnown / Rebit) */
+  static bool Bit(const std::vector<uint64_t>& b, int i) { return i >= 0 && i / 64 < b.size() && ((b[i / 64] >> (i % 64)) & 1); }
+  static void SetBit(std::vector<uint64_t>& b, int i) {
+    if (b.size() <= i / 64) { b.resize(i / 64 + 1); }
+    b[i / 64] |= 1ull << (i % 64);
+  }
+  int KidIndex(uint32_t p, uint32_t kid) const {
+    const std::vector<uint32_t>& ks = nodes[p].kids;
+    for (int i = 0; i < ks.size(); i++) { if (ks[i] == kid) { return i; } }
+    return -1;
+  }
+  bool KnownKid(uint32_t p, const Slot& sl, uint32_t kid) const { return Bit(sl.known, KidIndex(p, kid)); }
+  void MarkKnown(uint32_t p, Slot& sl, uint32_t kid) { if (int i = KidIndex(p, kid); i >= 0) { SetBit(sl.known, i); } }
+  //The kind directly under a on the way down to n (n itself if it's a's), 0 if n isn't under a in the tree
+  uint32_t KidToward(uint32_t a, uint32_t n) const {
+    for (uint32_t c = n; c; c = nodes[c].parent) { if (nodes[c].parent == a) { return c; } }
+    return 0;
+  }
+  //p's rules' known kids by ID, to put back by position once p's kids change (Rebit)
+  std::vector<std::vector<uint32_t>> KeepKnown(uint32_t p) const {
+    std::vector<std::vector<uint32_t>> out;
+    if (!p) { return out; }
+    for (const Slot& sl : nodes[p].slots) {
+      std::vector<uint32_t> ks;
+      for (int i = 0; i < nodes[p].kids.size(); i++) { if (Bit(sl.known, i)) { ks.push_back(nodes[p].kids[i]); } }
+      out.push_back(ks);
+    }
+    return out;
+  }
+  void Rebit(uint32_t p, const std::vector<std::vector<uint32_t>>& kept) {
+    if (!p) { return; }
+    for (int j = 0; j < nodes[p].slots.size() && j < kept.size(); j++) {
+      Slot& sl = nodes[p].slots[j];
+      sl.known.clear();
+      for (uint32_t k : kept[j]) { MarkKnown(p, sl, k); }
+    }
+  }
+  //" known sparrow, finch" for the text form, "" if none
+  std::string KnownStr(uint32_t p, const Slot& sl) const {
+    std::string out;
+    for (int i = 0; i < nodes[p].kids.size(); i++) { if (Bit(sl.known, i)) { out += (out.empty() ? " known " : ", ") + Ref(nodes[p].kids[i]); } }
+    return out;
+  }
+
+  //Values of slot key for n that hold for some of it at least (own or inherited, SlotEntries)
+  std::vector<uint32_t> SlotVals(uint32_t n, uint32_t key) const {
+    std::vector<uint32_t> v;
+    for (const Slot& sl : SlotEntries(n, key)) { if (!sl.share.None()) { v.push_back(sl.val); } }
+    return v;
+  }
+
+  //Slots n must fill but hasn't: declared needed by an ancestor (not n itself: tool needn't say what tools are for),
+  //up to a link that's doubted (Belief.h)
+  std::vector<uint32_t> Missing(uint32_t n) const {
+    std::vector<uint32_t> out;
+    std::vector<uint32_t> up = Lineage(n);
+    for (uint32_t a : up) {
+      if (a == n) { continue; }
+      bool doubted = false;  //a blorp that's doubted to be a tool needn't say what it's for
+      if (IsAnc(n, a)) { for (uint32_t b = n; b != a; b = nodes[b].parent) { doubted |= nodes[b].sure.Doubted(); } }
+      if (doubted) { continue; }
+      for (const Slot& sl : nodes[a].slots) {
+        if (!sl.need || std::ranges::find(out, sl.key) != out.end()) { continue; }
+        if (SlotVals(n, sl.key).empty()) { out.push_back(sl.key); }
+      }
+    }
+    return out;
+  }
+
+  /* A meaning written so it can be read and edited (slot values in the text form): words by their concept's
+     reference (canonical name, name@parent for a homograph: bat@animal), tags and guessed words as they are, _ for a
+     gap: GERUND(hitting(_, PLURAL(nail*))). Reading it back gives each word its concept's canonical sense */
+  std::string MeaningStr(uint32_t t) const {
+    Term x = terms.Get(t);
+    if (x.k == TK::Sym) { return x.s && x.s < senses.size() && senses[x.s].live ? Ref(senses[x.s].node) : syms.Name(x.v); }
+    if (x.k == TK::Var) { return "_"; }
+    if (x.k == TK::Lam) { return MeaningStr(x.args[0]); }
+    std::string out = MeaningStr(x.args[0]) + "(";
+    for (int i = 1; i < x.args.size(); i++) { out += (i > 1 ? ", " : "") + MeaningStr(x.args[i]); }
+    return out + ")";
+  }
+
+  //Reads MeaningStr's form. 0 if it isn't well formed or names no concept it should
+  uint32_t ParseMeaning(const std::string& text, size_t& p) const {
+    auto skip = [&] { while (p < text.size() && text[p] == ' ') { p++; } };
+    skip();
+    size_t a = p;
+    while (p < text.size() && text[p] != '(' && text[p] != ')' && text[p] != ',' && text[p] != ' ') { p++; }
+    if (p == a) { return 0; }
+    std::string w = text.substr(a, p - a), err;
+    uint32_t head;
+    bool raw = std::isupper((unsigned char)w[0]) || w == "_" || w.ends_with("*") || std::isdigit((unsigned char)w[0]) || w[0] == '-' || w[0] == '?';  //?1: a rule's variable
+    uint32_t n = raw ? 0 : Find(w, err);
+    if (n) {
+      uint32_t s = nodes[n].name;
+      head = MkWord(senses[s].sym, s);
+    } else if (raw) {
+      head = MkSym(syms.Get(w));
+    } else {
+      return 0;  //a word the tree doesn't know (unknown words carry their *)
+    }
+    skip();
+    if (p >= text.size() || text[p] != '(') { return head; }
+    p++;
+    std::vector<uint32_t> args;
+    while (true) {
+      uint32_t arg = ParseMeaning(text, p);
+      if (!arg) { return 0; }
+      args.push_back(arg);
+      skip();
+      if (p < text.size() && text[p] == ',') { p++; continue; }
+      if (p < text.size() && text[p] == ')') { p++; break; }
+      return 0;
+    }
+    return MkApp(head, args);
+  }
+  uint32_t ParseMeaning(const std::string& text) const {
+    size_t p = 0;
+    uint32_t t = ParseMeaning(text, p);
+    return p == text.size() ? t : 0;
+  }
+
+  /******************** RELATEDNESS ***********************/
+  /* How strongly concept c being in the conversation suggests concept n (0..1). Used to pick homographs by
+     context (Context.h): after "we played baseball", bat@tool (linked to baseball) beats bat@animal.
+       same concept                          1
+       linked (either lists the other)       0.8
+       linked to the same topic              0.5    bat@tool and ball, both linked to baseball
+       close in the tree                     0.5 per edge to their nearest common ancestor: bat@animal and bird
+                                                    (under animal) 0.25. Ancestors as broad as thing don't count */
+  static constexpr float SIM_LINK = 0.8f, SIM_TOPIC = 0.5f, SIM_EDGE = 0.5f;
+  static constexpr int SIM_MIN_DEPTH = 3;  //concept 0 > noun 1 > thing 2 > animal 3: sharing only thing says nothing
+
+  int Depth(uint32_t n) const {
+    int d = 0;
+    for (n = nodes[n].parent; n; n = nodes[n].parent) { d++; }
+    return d;
+  }
+
+  bool Linked(uint32_t a, uint32_t b) const {
+    return std::ranges::find(nodes[a].rel, b) != nodes[a].rel.end() || std::ranges::find(nodes[b].rel, a) != nodes[b].rel.end();
+  }
+
+  float Sim(uint32_t n, uint32_t c) const {
+    if (!n || !c) { return 0; }
+    if (n == c) { return 1; }
+    if (Linked(n, c)) { return SIM_LINK; }
+    float best = 0;
+    for (uint32_t t : nodes[n].rel) { if (t == c || Linked(c, t)) { best = SIM_TOPIC; break; } }
+    int dn = 0;  //edges from n up to the common ancestor
+    for (uint32_t a = n; a; a = nodes[a].parent, dn++) {
+      if (!IsAnc(c, a)) { continue; }
+      if (Depth(a) < SIM_MIN_DEPTH) { break; }
+      int dc = 0;
+      for (uint32_t b = c; b != a; b = nodes[b].parent) { dc++; }
+      best = std::max(best, std::pow(SIM_EDGE, (float)(dn + dc)));
+      break;
+    }
+    return best;
+  }
+
+  //{baseball, game}
+  std::string RelStr(uint32_t n) const {
+    if (nodes[n].rel.empty()) { return ""; }
+    std::string out = "{";
+    for (int i = 0; i < nodes[n].rel.size(); i++) { out += (i ? ", " : "") + Ref(nodes[n].rel[i]); }
+    return out + "}";
+  }
+
+  //Counts the word senses in a parsed term as seen (tags like PAST and unknown words have no sense)
+  void CountUses(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k == TK::Sym && x.s && senses[x.s].live) { senses[x.s].uses++; }
+    for (uint32_t a : x.args) { CountUses(a); }
+  }
+
+  /******************** CHECKS ***********************/
+  //A sense's first type must belong to its branch (PosOf). Later types are extra uses and can be anything
+  bool CheckSense(uint32_t s, std::string& err) const {
+    if (senses[s].types.empty()) { return true; }
+    const WordType& wt = wtypes.types[senses[s].types[0].first];
+    std::string br = Branch(senses[s].node);
+    if (wt.pos == br) { return true; }
+    err = Spell(s) + ": " + wt.name + " is " + wt.pos + ", but it's under " + (br.empty() ? "the root" : br);
+    return false;
+  }
+
+  //n's own ranges must narrow what it would inherit (a child of a parent can't outlast the parent's longest)
+  bool CheckProps(uint32_t n, std::string& err) const {
+    for (auto& [k, p] : nodes[n].props) {
+      const Prop* up = nodes[n].parent ? PropOf(nodes[n].parent, k) : nullptr;
+      if (!p.range || !up || !up->range) { continue; }
+      if (p.dim != up->dim || p.lo < up->lo || p.hi > up->hi) {
+        err = Name(n) + ": " + PropStr(k, p) + " isn't within what it inherits (" + PropStr(k, *up) + ")";
+        return false;
+      }
+    }
+    return true;
+  }
+
+  bool CheckNode(uint32_t n, std::string& err) const {
+    for (uint32_t s : NodeSenses(n)) { if (!CheckSense(s, err)) { return false; } }
+    return CheckProps(n, err);
+  }
+
+  bool CheckAll(uint32_t n, std::string& err) const {
+    if (!CheckNode(n, err)) { return false; }
+    for (uint32_t k : nodes[n].kids) { if (!CheckAll(k, err)) { return false; } }
+    return true;
+  }
+
+  //Checks every concept, printing each problem
+  bool Validate() const {
+    bool ok = true;
+    std::vector<uint32_t> todo = roots;
+    while (!todo.empty()) {
+      uint32_t n = todo.back();
+      todo.pop_back();
+      std::string err;
+      if (!CheckNode(n, err)) { std::cerr << err << "\n"; ok = false; }
+      todo.insert(todo.end(), nodes[n].kids.begin(), nodes[n].kids.end());
+    }
+    return ok;
+  }
+
+  /******************** BUILDING ***********************/
+  //id: reuse a stored ID (loading dict.bin), 0 = next free one
+  uint32_t NewSense(const std::string& w, uint32_t n, const TypeList& tl, uint32_t id = 0) {
+    if (!id) { id = senses.size(); }
+    if (id >= senses.size()) { senses.resize(id + 1); }
+    senses[id] = {syms.Get(w), n, tl, 0, true};
+    spell[Lower(w)].push_back(id);
+    return id;
+  }
+
+  uint32_t NewNode(uint32_t parent, const std::string& pre, uint32_t id = 0) {
+    if (!id) { id = nodes.size(); }
+    if (id >= nodes.size()) { nodes.resize(id + 1); }
+    nodes[id] = {0, parent, {}, {}, pre, true};
+    KidsOf(parent).push_back(id);
+    return id;
+  }
+
+  //A new concept named word. Homographs are fine, but not two concepts with the same name under one parent
+  uint32_t AddNode(const std::string& w, uint32_t parent, const TypeList& tl, const std::string& pre, std::string& err, uint32_t id = 0, uint32_t sid = 0) {
+    for (uint32_t s : SensesOf(w)) {
+      if (nodes[senses[s].node].parent == parent) { err = "'" + w + "' is already under " + (parent ? Name(parent) : "the root"); return 0; }
+    }
+    uint32_t n = NewNode(parent, pre, id);
+    nodes[n].name = NewSense(w, n, tl, sid);
+    return n;
+  }
+
+  //Another word for concept n. Returns the sense ID, 0 + err if n already has that word
+  uint32_t AddSyn(const std::string& w, uint32_t n, const TypeList& tl, std::string& err, uint32_t sid = 0) {
+    if (SenseIn(w, n)) { err = "'" + w + "' is already a word for " + Name(n); return 0; }
+    uint32_t s = NewSense(w, n, tl, sid);
+    nodes[n].syns.push_back(s);
+    return s;
+  }
+
+  //Forgets one sense: off its spelling and its concept's synonym list
+  void DropSense(uint32_t s) {
+    std::vector<uint32_t>& sp = spell[Lower(Spell(s))];
+    for (int i = 0; i < sp.size(); i++) { if (sp[i] == s) { sp.erase(sp.begin() + i); break; } }
+    if (sp.empty()) { spell.erase(Lower(Spell(s))); }
+    std::vector<uint32_t>& ss = nodes[senses[s].node].syns;
+    for (int i = 0; i < ss.size(); i++) { if (ss[i] == s) { ss.erase(ss.begin() + i); break; } }
+    senses[s].live = false;
+  }
+
+  /******************** LEARNING ***********************/
+  //Set the topics concept n comes up with (none: clear them)
+  bool SetRelated(uint32_t n, const std::vector<std::string>& refs, std::string& err) {
+    std::vector<uint32_t> rel;
+    for (const std::string& r : refs) {
+      uint32_t c = Find(r, err);
+      if (!c) { return false; }
+      if (c == n) { err = "a concept can't be its own topic"; return false; }
+      rel.push_back(c);
+    }
+    nodes[n].rel = rel;
+    return true;
+  }
+
+  //Set what concept n expects of its arguments (no slots: inherit from its parent again)
+  bool SetExpect(uint32_t n, const std::vector<std::string>& slots, std::string& err) {
+    std::vector<std::vector<uint32_t>> ex;
+    if (!ParseExpect(slots, ex, err)) { return false; }
+    nodes[n].expect = ex;
+    return true;
+  }
+
+  //Learn a new concept for word under parent (any word for the parent concept: "feel" means feeling).
+  //A verb's concept is named by its gerund, with the verb as a synonym: zorp => zorping (= zorp)
+  uint32_t Define(const std::string& word, uint32_t parent, const std::string& typestr, std::string& err) {
+    TypeList tl;
+    if (!wtypes.Parse(typestr, tl, err)) { return 0; }
+    bool ger = NamedByGerund(tl);
+    uint32_t n = AddNode(ger ? Gerund(Lower(word)) : word, parent, ger ? TypeList{} : tl, "", err);
+    if (!n) { return 0; }
+    if (ger) { AddSyn(word, n, tl, err); }
+    if (CheckNode(n, err)) { return n; }
+    Erase(n, true);
+    return 0;
+  }
+
+  //Learn another word for an existing concept (large = big). Returns the sense ID or 0 + err
+  uint32_t AddSynonym(const std::string& word, uint32_t n, const std::string& typestr, std::string& err) {
+    TypeList tl;
+    if (!wtypes.Parse(typestr, tl, err)) { return 0; }
+    uint32_t s = AddSyn(word, n, tl, err);
+    if (!s) { return 0; }
+    if (CheckSense(s, err)) { return s; }
+    DropSense(s);
+    return 0;
+  }
+
+  //A verb concept: some sense of it is a verb (named by its gerund). Its senses are all forms of one verb
+  bool IsVerbConcept(uint32_t n) const {
+    for (uint32_t s : NodeSenses(n)) { if (NamedByGerund(senses[s].types)) { return true; } }
+    return false;
+  }
+
+  //Make a synonym sense the concept's name (its old name becomes a synonym)
+  bool MakeCanon(uint32_t s, std::string& err) {
+    if (IsCanon(s)) { return true; }
+    Node& x = nodes[senses[s].node];
+    if (IsVerbConcept(senses[s].node)) { err = "verb concepts are named by their gerund (" + Name(senses[s].node) + ")"; return false; }
+    for (int i = 0; i < x.syns.size(); i++) { if (x.syns[i] == s) { x.syns[i] = x.name; } }
+    x.name = s;
+    return true;
+  }
+
+  //The synonym seen most in text (ties: the first listed)
+  uint32_t MostUsedSyn(uint32_t n) const {
+    uint32_t best = nodes[n].syns[0];
+    for (uint32_t s : nodes[n].syns) { if (senses[s].uses > senses[best].uses) { best = s; } }
+    return best;
+  }
+
+  //Move a concept (and everything under it) to a new parent, as we learn where it belongs
+  bool Move(uint32_t n, uint32_t parent, std::string& err) {
+    if (IsAnc(parent, n)) { err = "can't move " + Name(n) + " under itself"; return false; }
+    for (uint32_t s : SensesOf(Name(n))) {
+      if (senses[s].node != n && nodes[senses[s].node].parent == parent) { err = "'" + Name(n) + "' is already under " + Name(parent); return false; }
+    }
+    uint32_t old = nodes[n].parent;
+    Detach(n);
+    nodes[n].parent = parent;
+    KidsOf(parent).push_back(n);
+    if (CheckAll(n, err)) { return true; }
+    Detach(n);
+    nodes[n].parent = old;
+    KidsOf(old).push_back(n);  //PROBLEM: undoing a move puts the node last among its old siblings
+    return false;
+  }
+
+  /* Forget a sense (we were pranked: it isn't real, or it's barely used). Other senses of the spelling stay.
+       a verb (any sense of it)     the whole concept and all its senses go: they are forms of one verb
+       a non-verb synonym           just that sense goes
+       a non-verb concept's name    its most used synonym becomes the name, the concept stays
+       a concept with no synonyms   the concept goes, its children move up to its parent
+       all = true                   the concept, all its senses and everything under it go */
+  bool Revoke(uint32_t s, bool all, std::string& err) {
+    uint32_t n = senses[s].node;
+    bool verb = IsVerbConcept(n);
+    if (!all && !verb && !IsCanon(s)) { DropSense(s); return true; }
+    if (!all && !verb && !nodes[n].syns.empty()) {
+      MakeCanon(MostUsedSyn(n), err);
+      DropSense(s);
+      return true;
+    }
+    bool branch = !nodes[n].parent || !nodes[nodes[n].parent].parent;  //concept, noun, action, ...: kids would change branch
+    if (!all && branch && !nodes[n].kids.empty()) { err = Name(n) + " is a branch, its words would have nowhere to go"; return false; }
+    Erase(n, all);
+    return true;
+  }
+
+  void Detach(uint32_t n) {
+    uint32_t p = nodes[n].parent;
+    auto kept = KeepKnown(p);
+    std::vector<uint32_t>& kids = KidsOf(p);
+    for (int i = 0; i < kids.size(); i++) { if (kids[i] == n) { kids.erase(kids.begin() + i); break; } }
+    Rebit(p, kept);
+  }
+
+  //Removes a concept and its senses. subtree: its descendants too, otherwise they take its place under its parent
+  void Erase(uint32_t n, bool subtree) {
+    uint32_t par = nodes[n].parent;
+    auto kept = KeepKnown(par);
+    std::vector<uint32_t>& sib = KidsOf(par);
+    int pos = 0;
+    while (pos < sib.size() && sib[pos] != n) { pos++; }
+    if (pos < sib.size()) { sib.erase(sib.begin() + pos); }
+    std::vector<uint32_t> kids = nodes[n].kids;
+    nodes[n].kids.clear();
+    for (int i = 0; i < kids.size(); i++) {
+      if (subtree) { Erase(kids[i], true); continue; }
+      nodes[kids[i]].parent = nodes[n].parent;
+      sib.insert(sib.begin() + pos + i, kids[i]);
+    }
+    Rebit(par, kept);
+    for (uint32_t s : NodeSenses(n)) { DropSense(s); }
+    nodes[n].live = false;
+    nodes[n].expect.clear();
+    nodes[n].rel.clear();
+    nodes[n].also.clear();
+    nodes[n].slots.clear();
+    for (Node& x : nodes) {  //expectations, topics, links and slot keys naming a forgotten concept lose it
+      for (auto& slot : x.expect) { std::erase(slot, n); }
+      std::erase(x.rel, n);
+      std::erase_if(x.also, [&](const Link& l) { return l.parent == n; });
+      std::erase_if(x.slots, [&](const Slot& sl) { return sl.key == n; });
+    }
+  }
+
+  /******************** TEXT FORM ***********************/
+  /* For reading and hand editing (./tai -export, -import). Indent 2 spaces per level:
+       feeling:
+         = feel: action.pred, action.trans    a synonym of the concept above, with its own types
+         loving:                              a child concept
+           = love: action.trans, thing@0.3 #4 #4 = seen 4 times
+       eating: [animal, food]                 expects its subject under animal and object under food (_ = anything)
+       bat: thing {baseball}                  comes up with baseball (topic links, for picking senses by context)
+       baseball: thing (lasts 1h..2.5h..3.5h) properties, ; between them (see PROPERTIES)
+       tool: thing <purpose!>                 slots, ; between them (see SLOTS): declared (! = needed) or filled
+       knife: thing +weapon                   more parents (LINKS): +parent, %share when not all, ~confidence
+       dog: thing +tool%0.01..0.99~0.6..1     some dogs are tools (not inherited: not all are)
+       zorp: thing ~0.6..1                    learned, not given: how sure it is under its parent (Belief.h);
+                                              a slot value can have one too: <purpose: GERUND(...) ~0.6..1>
+     A homograph is just the same spelling in another place. IDs aren't written: -import numbers concepts afresh */
+  std::string SenseStr(uint32_t s) const {
+    const Sense& x = senses[s];
+    return (x.types.empty() ? "" : " " + wtypes.Str(x.types)) + (x.uses ? " #" + std::to_string(x.uses) : "");
+  }
+
+  void Emit(uint32_t n, int depth, std::string& out) const {
+    const Sense& x = senses[nodes[n].name];
+    std::string ex = ExpectStr(n), rl = RelStr(n), pr = PropsStr(n), sl = SlotStr(n);
+    out += nodes[n].pre + std::string(depth * 2, ' ') + Name(n) + ":" + (x.types.empty() ? "" : " " + wtypes.Str(x.types)) +
+           (ex.empty() ? "" : " " + ex) + (rl.empty() ? "" : " " + rl) + (pr.empty() ? "" : " " + pr) + (sl.empty() ? "" : " " + sl) +
+           (nodes[n].sure.Given() ? "" : " ~" + nodes[n].sure.Str()) + LinksStr(n) +
+           (x.uses ? " #" + std::to_string(x.uses) : "") + "\n";
+    for (uint32_t s : nodes[n].syns) { out += std::string(depth * 2 + 2, ' ') + "= " + Spell(s) + ":" + SenseStr(s) + "\n"; }
+    for (uint32_t k : nodes[n].kids) { Emit(k, depth + 1, out); }
+  }
+
+  std::string Text() const {
+    std::string out;
+    for (uint32_t r : roots) { Emit(r, 0, out); }
+    return out + tail;
+  }
+
+  //Builds an empty tree from the text form. Errors go to std::cerr
+  bool FromText(const std::string& text) {
+    std::stringstream in(text);
+    std::string line, pending, err;
+    std::vector<std::pair<int, uint32_t>> stack;  //(indent, node) on the path from the root
+    std::vector<std::tuple<int, uint32_t, std::string>> expects, rels, slots, alsos;  //(line, node, [..] / {..} / <..>) resolved at the end: they can name later concepts
+    bool incomment = false, ok = true;
+    int no = 0;
+    auto bad = [&](const std::string& why) { std::cerr << "line " << no << ": " << why << "\n"; ok = false; };
+    while (std::getline(in, line)) {
+      no++;
+      size_t b = line.find_first_not_of(" \t\r");
+      bool note = b == std::string::npos || incomment || line.compare(b, 2, "/*") == 0 || line.compare(b, 2, "//") == 0;
+      if (b != std::string::npos && (incomment || line.compare(b, 2, "/*") == 0)) { incomment = line.find("*/") == std::string::npos; }
+      if (note) { pending += line + "\n"; continue; }
+      int indent = 0;
+      for (int i = 0; i < b; i++) { indent += line[i] == '\t' ? 2 : 1; }
+      bool syn = line.compare(b, 2, "= ") == 0;
+      if (syn) { b += 2; }
+      std::string sl;  //<slots> first: their meanings have ( ) and : in them
+      if (size_t ls = line.find('<', b), rs = line.rfind('>'); ls != std::string::npos && rs != std::string::npos && rs > ls) {
+        sl = line.substr(ls + 1, rs - ls - 1);
+        line = line.substr(0, ls) + line.substr(rs + 1);
+      }
+      Sure sure = GIVEN;
+      if (size_t tl = line.find(" ~", b); tl != std::string::npos) {  //zorp: thing ~0.6..1
+        size_t te = line.find(' ', tl + 2);
+        if (!Sure::Parse(line.substr(tl + 2, te == std::string::npos ? std::string::npos : te - tl - 2), sure)) { bad("bad confidence: " + line); continue; }
+        line = line.substr(0, tl) + (te == std::string::npos ? "" : line.substr(te));
+      }
+      std::vector<std::string> links;  //+weapon, +tool%0.01..0.99~0.6..1
+      for (size_t pl = line.find(" +", b); pl != std::string::npos; pl = line.find(" +", b)) {
+        size_t pe = line.find(' ', pl + 2);
+        links.push_back(line.substr(pl + 2, pe == std::string::npos ? std::string::npos : pe - pl - 2));
+        line = line.substr(0, pl) + (pe == std::string::npos ? "" : line.substr(pe));
+      }
+      size_t colon = line.find(':', b + 1), hash = line.find('#', colon == std::string::npos ? b : colon);
+      uint32_t uses = hash == std::string::npos ? 0 : std::stoul(line.substr(hash + 1));
+      std::string rest = colon == std::string::npos ? "" : line.substr(colon + 1, hash == std::string::npos ? std::string::npos : hash - colon - 1), ex;
+      size_t lb = rest.find('['), rb = rest.find(']');
+      if (lb != std::string::npos && rb != std::string::npos && rb > lb) {
+        ex = rest.substr(lb + 1, rb - lb - 1);
+        rest = rest.substr(0, lb) + rest.substr(rb + 1);
+      }
+      std::string pr;
+      size_t lp = rest.find('('), rp = rest.rfind(')');
+      if (lp != std::string::npos && rp != std::string::npos && rp > lp) {
+        pr = rest.substr(lp + 1, rp - lp - 1);
+        rest = rest.substr(0, lp) + rest.substr(rp + 1);
+      }
+      std::string rl;
+      size_t lc = rest.find('{'), rc = rest.find('}');
+      if (lc != std::string::npos && rc != std::string::npos && rc > lc) {
+        rl = rest.substr(lc + 1, rc - lc - 1);
+        rest = rest.substr(0, lc) + rest.substr(rc + 1);
+      }
+      TypeList tl;
+      if (colon == std::string::npos || !wtypes.Parse(rest, tl, err)) {
+        bad("bad line (" + err + "): " + line);
+        continue;
+      }
+      std::string word = line.substr(b, colon - b);
+      while (!stack.empty() && stack.back().first >= indent) { stack.pop_back(); }
+      if (syn) {
+        if (stack.empty()) { bad("synonym with no concept above it: " + line); continue; }
+        if (!ex.empty() || !rl.empty() || !pr.empty() || !sl.empty()) { bad("expectations, topics, properties and slots go on the concept's line, not a synonym's: " + line); continue; }
+        uint32_t s = AddSyn(word, stack.back().second, tl, err);
+        if (!s) { bad(err); continue; }
+        senses[s].uses = uses;
+        continue;
+      }
+      uint32_t n = AddNode(word, stack.empty() ? 0 : stack.back().second, tl, pending, err);
+      if (!n) { bad(err); continue; }
+      senses[nodes[n].name].uses = uses;
+      nodes[n].sure = sure;
+      if (!ex.empty()) { expects.push_back({no, n, ex}); }
+      if (!rl.empty()) { rels.push_back({no, n, rl}); }
+      if (!sl.empty()) { slots.push_back({no, n, sl}); }
+      for (const std::string& l : links) { alsos.push_back({no, n, l}); }
+      std::stringstream ps(pr);
+      for (std::string item; std::getline(ps, item, ';');) {
+        if (item.find_first_not_of(" \t") == std::string::npos) { continue; }
+        std::string key;
+        Prop p;
+        if (!ParseProp(item, key, p, err)) { bad(err); continue; }
+        nodes[n].props[key] = p;
+      }
+      pending.clear();
+      stack.push_back({indent, n});
+    }
+    tail = pending;
+    for (auto& [ln, n, ex] : expects) {
+      std::vector<std::string> slots;
+      std::stringstream ss(ex);
+      std::string sl;
+      while (std::getline(ss, sl, ',')) {
+        size_t a = sl.find_first_not_of(" \t"), z = sl.find_last_not_of(" \t");
+        slots.push_back(a == std::string::npos ? "" : sl.substr(a, z - a + 1));
+      }
+      no = ln;
+      if (!ParseExpect(slots, nodes[n].expect, err)) { bad(err); }
+    }
+    for (auto& [ln, n, rl] : rels) {
+      std::vector<std::string> refs;
+      std::stringstream ss(rl);
+      std::string r;
+      while (std::getline(ss, r, ',')) {
+        size_t a = r.find_first_not_of(" \t"), z = r.find_last_not_of(" \t");
+        if (a != std::string::npos) { refs.push_back(r.substr(a, z - a + 1)); }
+      }
+      no = ln;
+      if (!SetRelated(n, refs, err)) { bad(err); }
+    }
+    for (auto& [ln, n, sl] : slots) {
+      no = ln;
+      if (!ParseSlots(n, sl, err)) { bad(err); }
+    }
+    for (auto& [ln, n, l] : alsos) {
+      no = ln;
+      if (!ParseLink(n, l, err)) { bad(err); }
+    }
+    return ok && Validate();
+  }
+
+  /******************** BINARY FORMAT ***********************/
+  /* Data/dict.bin. All numbers are LEB128 varints (7 bits per byte, high bit = more follows).
+       "TAID" version
+       string table:  count, then each string as length + bytes. String 0 is ""
+       concepts:      count, then in depth-first order (parents before children):
+                        concept ID, parent (0 = root, else 1 + its index in this list), comment,
+                        canonical sense, synonym count, synonym senses,
+                        expectation slot count, per slot: concept count, concept IDs,
+                        topic count, topic concept IDs,
+                        property count, per property: key, kind (0 words, 1 range), then
+                          words: count, words   range: unit kind, lo, typ, hi (double bits), times seen
+                        slot count, per slot: key concept ID, need, value: a term, preorder (v8; v7 had text),
+                          its confidence (v9)
+                        confidence under its parent (v9): lo, hi in thousandths
+                        other parents (v10): count, per link: parent concept ID, share lo, hi, confidence lo, hi
+                        slot value shares (v11): after each slot's confidence, share lo, hi in thousandths
+                        told shares (v12): after that, the share it was said to have, lo, hi
+                        knowledge bits (v13): after that, count of 64-bit words, the words
+     term: 0 word: sense ID, spelling   1 symbol (tag, guessed word): name   2 application: arg count, function, args
+           3 variable
+       tail comment
+     sense: sense ID, spelling, type count, per type: type name, weight * 100 (0.3 => 30), then uses
+     Spellings, comments and type names are indexes into the string table, so each is stored once.
+     Concept and sense IDs are kept, so they mean the same thing every run */
+  static constexpr uint8_t BIN_VERSION = 13;  //6 (no slots), 7 (slot values as text), 8 (no confidence), 9 (one parent), 10-12 load
+
+  struct BinOut {
+    std::vector<uint8_t> body;
+    std::vector<std::string> strs{""};
+    std::unordered_map<std::string, uint32_t> ids{{"", 0}};
+
+    static void Var(std::vector<uint8_t>& b, uint64_t v) {
+      do {
+        uint8_t c = v & 0x7f;
+        v >>= 7;
+        b.push_back(c | (v ? 0x80 : 0));
+      } while (v);
+    }
+    void U(uint64_t v) { Var(body, v); }
+    void Str(const std::string& s) {
+      auto it = ids.find(s);
+      if (it == ids.end()) { it = ids.emplace(s, strs.size()).first; strs.push_back(s); }
+      U(it->second);
+    }
+    void Sure_(const Sure& s) { U((uint64_t)std::lround(s.lo * 1000)); U((uint64_t)std::lround(s.hi * 1000)); }
+    void Term_(uint32_t t) {
+      ::Term x = terms.Get(t);
+      if (x.k == TK::Sym && x.s) { U(0); U(x.s); Str(syms.Name(x.v)); }
+      else if (x.k == TK::Sym) { U(1); Str(syms.Name(x.v)); }
+      else if (x.k == TK::App) {
+        U(2);
+        U(x.args.size() - 1);
+        for (uint32_t a : x.args) { Term_(a); }
+      } else { U(3); }  //variables and lambdas don't belong in a stored meaning
+    }
+    void SenseRec(uint32_t id, const Sense& x) {
+      U(id);
+      Str(syms.Name(x.sym));
+      U(x.types.size());
+      for (auto [ti, w] : x.types) { Str(wtypes.types[ti].name); U((uint64_t)std::lround(w * 100)); }
+      U(x.uses);
+    }
+  };
+
+  struct BinIn {
+    const std::vector<uint8_t>& b;
+    size_t p = 0;
+    bool bad = false;
+    std::vector<std::string> strs;
+
+    uint64_t U() {
+      uint64_t v = 0;
+      for (int sh = 0; sh < 64; sh += 7) {
+        if (p >= b.size()) { break; }
+        uint8_t c = b[p++];
+        v |= (uint64_t)(c & 0x7f) << sh;
+        if (!(c & 0x80)) { return v; }
+      }
+      bad = true;
+      return 0;
+    }
+    Sure Sure_() {
+      Sure s;
+      s.lo = U() / 1000.f;
+      s.hi = U() / 1000.f;
+      if (!(s.lo <= s.hi && s.hi <= 1)) { bad = true; }
+      return s;
+    }
+    uint32_t Term_(int depth = 0) {
+      if (depth > 64) { bad = true; return 0; }
+      uint64_t k = U();
+      if (k == 0) {
+        uint32_t s = U();
+        return MkWord(syms.Get(Str()), s);
+      }
+      if (k == 1) { return MkSym(syms.Get(Str())); }
+      if (k == 3) { return MkSym(syms.Get("_")); }
+      if (k != 2) { bad = true; return 0; }
+      uint64_t n = U();
+      if (n > 64) { bad = true; return 0; }
+      uint32_t f = Term_(depth + 1);
+      std::vector<uint32_t> a;
+      for (uint64_t i = 0; i < n && !bad; i++) { a.push_back(Term_(depth + 1)); }
+      return bad ? 0 : MkApp(f, a);
+    }
+    std::string Str() {
+      uint64_t i = U();
+      if (i >= strs.size()) { bad = true; return ""; }
+      return strs[i];
+    }
+    //Reads a sense record: ID, spelling, types, uses
+    bool SenseRec(uint32_t& id, std::string& w, TypeList& tl, uint32_t& uses) {
+      id = U();
+      w = Str();
+      uint64_t n = U();
+      for (uint64_t i = 0; i < n && !bad; i++) {
+        std::string name = Str();
+        float wt = U() / 100.f;
+        int ti = wtypes.Find(name);
+        if (ti < 0) { std::cerr << "dict.bin: unknown type " << name << "\n"; return false; }
+        tl.push_back({ti, wt});
+      }
+      uses = U();
+      return !bad && id;
+    }
+  };
+
+  //Every word in a stored meaning names a live sense
+  bool LiveSenses(uint32_t t) const {
+    ::Term x = terms.Get(t);
+    if (x.k == TK::Sym) { return !x.s || (x.s < senses.size() && senses[x.s].live); }
+    for (uint32_t a : x.args) { if (!LiveSenses(a)) { return false; } }
+    return true;
+  }
+
+  void Order(uint32_t n, std::vector<uint32_t>& out) const {
+    out.push_back(n);
+    for (uint32_t k : nodes[n].kids) { Order(k, out); }
+  }
+
+  std::vector<uint8_t> Bytes() const {
+    std::vector<uint32_t> order;
+    for (uint32_t r : roots) { Order(r, order); }
+    std::unordered_map<uint32_t, uint32_t> pos;  //node ID => 1 + index in order
+    BinOut o;
+    o.U(order.size());
+    for (int i = 0; i < order.size(); i++) {
+      const Node& x = nodes[order[i]];
+      pos[order[i]] = i + 1;
+      o.U(order[i]);
+      o.U(x.parent ? pos[x.parent] : 0);
+      o.Str(x.pre);
+      o.SenseRec(x.name, senses[x.name]);
+      o.U(x.syns.size());
+      for (uint32_t s : x.syns) { o.SenseRec(s, senses[s]); }
+      o.U(x.expect.size());
+      for (auto& slot : x.expect) {
+        o.U(slot.size());
+        for (uint32_t e : slot) { o.U(e); }
+      }
+      o.U(x.rel.size());
+      for (uint32_t r : x.rel) { o.U(r); }
+      o.U(x.props.size());
+      for (auto& [k, p] : x.props) {
+        o.Str(k);
+        o.U(p.range);
+        if (!p.range) {
+          o.U(p.words.size());
+          for (const std::string& w : p.words) { o.Str(w); }
+          continue;
+        }
+        o.U((uint8_t)p.dim);
+        for (double d : {p.lo, p.typ, p.hi}) { o.U(std::bit_cast<uint64_t>(d)); }
+        o.U(p.seen);
+      }
+      o.U(x.slots.size());
+      for (const Slot& sl : x.slots) {
+        o.U(sl.key);
+        o.U(sl.need);
+        o.U(sl.val != 0);
+        if (sl.val) { o.Term_(sl.val); }
+        o.Sure_(sl.sure);
+        o.Sure_({sl.share.lo, sl.share.hi});
+        o.Sure_({sl.told.lo, sl.told.hi});
+        o.U(sl.known.size());
+        for (uint64_t w : sl.known) { o.U(w); }
+      }
+      o.Sure_(x.sure);
+      o.U(x.also.size());
+      for (const Link& l : x.also) { o.U(l.parent); o.Sure_({l.share.lo, l.share.hi}); o.Sure_(l.sure); }
+    }
+    o.Str(tail);
+    std::vector<uint8_t> out{'T', 'A', 'I', 'D', BIN_VERSION};
+    BinOut::Var(out, o.strs.size() - 1);
+    for (int i = 1; i < o.strs.size(); i++) {
+      BinOut::Var(out, o.strs[i].size());
+      out.insert(out.end(), o.strs[i].begin(), o.strs[i].end());
+    }
+    out.insert(out.end(), o.body.begin(), o.body.end());
+    return out;
+  }
+
+  //Builds an empty tree from Bytes()
+  bool FromBytes(const std::vector<uint8_t>& b) {
+    if (b.size() < 5 || b[0] != 'T' || b[1] != 'A' || b[2] != 'I' || b[3] != 'D' || (b[4] != BIN_VERSION && (b[4] < 6 || b[4] > BIN_VERSION))) {
+      std::cerr << "dict.bin: not a TAI dictionary, or an old version (re-import its text form)\n";
+      return false;
+    }
+    BinIn in{b, 5};
+    in.strs.push_back("");
+    uint64_t nstr = in.U();
+    for (uint64_t i = 0; i < nstr && !in.bad; i++) {
+      uint64_t len = in.U();
+      if (in.p + len > b.size()) { in.bad = true; break; }
+      in.strs.emplace_back(b.begin() + in.p, b.begin() + in.p + len);
+      in.p += len;
+    }
+    std::vector<uint32_t> ids;
+    std::vector<std::tuple<uint32_t, size_t, std::string>> texts;  //v7 slot values, read once every concept is in
+    std::string err, w;
+    uint64_t nnodes = in.U();
+    for (uint64_t i = 0; i < nnodes && !in.bad; i++) {
+      uint32_t id = in.U();
+      uint64_t par = in.U();
+      std::string pre = in.Str();
+      uint32_t sid = 0, uses = 0;
+      TypeList tl;
+      if (!id || par > ids.size() || (id < nodes.size() && nodes[id].live) || !in.SenseRec(sid, w, tl, uses)) { in.bad = true; break; }
+      if (sid < senses.size() && senses[sid].live) { in.bad = true; break; }
+      uint32_t n = AddNode(w, par ? ids[par - 1] : 0, tl, pre, err, id, sid);
+      if (!n) { std::cerr << "dict.bin: " << err << "\n"; return false; }
+      senses[sid].uses = uses;
+      ids.push_back(n);
+      uint64_t nsyn = in.U();
+      for (uint64_t k = 0; k < nsyn && !in.bad; k++) {
+        TypeList stl;
+        if (!in.SenseRec(sid, w, stl, uses) || (sid < senses.size() && senses[sid].live)) { in.bad = true; break; }
+        if (!AddSyn(w, n, stl, err, sid)) { std::cerr << "dict.bin: " << err << "\n"; return false; }
+        senses[sid].uses = uses;
+      }
+      uint64_t nslot = in.U();
+      if (nslot > 16) { in.bad = true; break; }  //a word has a few arguments; more means a corrupt file
+      nodes[n].expect.resize(nslot);
+      for (auto& slot : nodes[n].expect) {
+        uint64_t ne = in.U();
+        if (ne > b.size()) { in.bad = true; break; }
+        slot.resize(ne);
+        for (uint32_t& e : slot) { e = in.U(); }
+      }
+      uint64_t nrel = in.U();
+      if (nrel > b.size()) { in.bad = true; break; }
+      nodes[n].rel.resize(nrel);
+      for (uint32_t& r : nodes[n].rel) { r = in.U(); }
+      uint64_t nprop = in.U();
+      for (uint64_t k = 0; k < nprop && !in.bad; k++) {
+        std::string key = in.Str();
+        Prop& p = nodes[n].props[key];
+        p.range = in.U();
+        if (!p.range) {
+          uint64_t nw = in.U();
+          for (uint64_t w = 0; w < nw && !in.bad; w++) { p.words.push_back(in.Str()); }
+          continue;
+        }
+        p.dim = (char)in.U();
+        p.lo = std::bit_cast<double>(in.U());
+        p.typ = std::bit_cast<double>(in.U());
+        p.hi = std::bit_cast<double>(in.U());
+        p.seen = in.U();
+      }
+      uint64_t nsl = b[4] >= 7 ? in.U() : 0;
+      if (nsl > b.size()) { in.bad = true; break; }
+      for (uint64_t k = 0; k < nsl && !in.bad; k++) {
+        Slot sl;
+        sl.key = in.U();
+        sl.need = in.U();
+        if (b[4] == 7) {
+          std::string v = in.Str();
+          if (!v.empty()) { texts.push_back({n, nodes[n].slots.size(), v}); }
+        } else if (in.U()) {
+          sl.val = in.Term_();
+        }
+        if (b[4] >= 9) { sl.sure = in.Sure_(); }
+        if (b[4] >= 11) { Sure sh = in.Sure_(); sl.share = sl.told = {sh.lo, sh.hi}; }
+        if (b[4] >= 12) { Sure sh = in.Sure_(); sl.told = {sh.lo, sh.hi}; }
+        if (b[4] >= 13) {
+          uint64_t nw = in.U();
+          if (nw > 1024) { in.bad = true; break; }
+          for (uint64_t k = 0; k < nw; k++) { sl.known.push_back(in.U()); }
+        }
+        nodes[n].slots.push_back(sl);
+      }
+      if (b[4] >= 9) { nodes[n].sure = in.Sure_(); }
+      uint64_t nl = b[4] >= 10 ? in.U() : 0;
+      if (nl > 64) { in.bad = true; break; }
+      for (uint64_t k = 0; k < nl && !in.bad; k++) {
+        Link l;
+        l.parent = in.U();
+        Sure sh = in.Sure_();
+        l.share = {sh.lo, sh.hi};
+        l.sure = in.Sure_();
+        nodes[n].also.push_back(l);
+      }
+    }
+    tail = in.Str();
+    for (uint32_t n : ids) {  //expectations may name concepts stored after them, so check once all are in
+      for (auto& slot : nodes[n].expect) {
+        for (uint32_t e : slot) { if (!e || e >= nodes.size() || !nodes[e].live) { in.bad = true; } }
+      }
+      for (uint32_t r : nodes[n].rel) { if (!r || r >= nodes.size() || !nodes[r].live) { in.bad = true; } }
+      for (const Slot& sl : nodes[n].slots) {
+        if (!sl.key || sl.key >= nodes.size() || !nodes[sl.key].live || (sl.val && !LiveSenses(sl.val))) { in.bad = true; }
+      }
+      for (const Link& l : nodes[n].also) { if (!l.parent || l.parent >= nodes.size() || !nodes[l.parent].live || l.parent == n) { in.bad = true; } }
+    }
+    for (auto& [n, i, v] : texts) { if (!(nodes[n].slots[i].val = ParseMeaning(v))) { in.bad = true; } }
+    if (in.bad) { std::cerr << "dict.bin: truncated or corrupt\n"; return false; }
+    return Validate();
+  }
+
+  bool Load(const std::string& path) {
+    std::ifstream f(path, std::ios::binary);
+    if (!f) { std::cerr << "Can't open " << path << "\n"; return false; }
+    std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    //return FromBytes(b);  //loaded onto what was there: a second load failed
+    TypeTree t;
+    if (!t.FromBytes(b)) { return false; }
+    *this = std::move(t);
+    return true;
+  }
+
+  bool Save(const std::string& path) const {
+    std::vector<uint8_t> b = Bytes();
+    std::ofstream f(path, std::ios::binary);
+    if (!f) { std::cerr << "Can't write " << path << "\n"; return false; }
+    f.write((const char*)b.data(), b.size());
+    return true;
+  }
+};
+
+inline TypeTree tree;
+
+//The global tree's meaning text (TypeTree::MeaningStr / ParseMeaning)
+inline std::string MeaningStr(uint32_t t) { return tree.MeaningStr(t); }
+inline uint32_t ParseMeaning(const std::string& text) { return tree.ParseMeaning(text); }

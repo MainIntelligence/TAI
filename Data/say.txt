@@ -1,0 +1,77 @@
+//Canonical text (Speak.h). Each line: an input, an arrow, and what the system says for its meaning. The output must
+//read back to the same meaning (main.cpp also checks that every single sentence in tests.txt does). Each line is its
+//own conversation
+
+//Canonical words and forms
+I loved my girlfriend => I loved my girlfriend.
+afterwards the bat flew => Then the bat flew.
+what sort of dog is that => What kind of dog is that?
+She doesn't love me => She does not love me.
+You love me? => Do you love me?
+//Minimal: that is dropped when the meaning doesn't need it
+I think that she is happy => I think she is happy.
+the apple which you ate was good => The apple you ate was good.
+the dog that ate the apple ran => The dog that ate the apple ran.
+//One wording for moved phrases: stranded prepositions, fronted phrases put back
+to whom did you talk => Who did you talk to?
+the house in which I lived was big => The house I lived in was big.
+to him I will talk => I will talk to him.
+that book I read => I read that book.
+the cover of which book did you read => Which book did you read the cover of?
+//No pied-piping: the x of y is y's x (when x has the), so whose; possessives when shorter
+the man the dog of whom ran was happy => The man whose dog ran was happy.
+the book the cover of which is red => The book whose cover is red.
+the cover of the book is red => The book's cover is red.
+I saw a picture of the dog => I saw a picture of the dog.
+//Active voice when the doer is known; passive only when no active wording reads back (the dog hit: past, as a present would be hits)
+she was loved by him => He loved her.
+she was loved => She was loved.
+The ball was hit by the dog => The dog hit the ball.
+//Questions, control, aspect
+what did you say you ate => What did you say you ate?
+who did you see run => Who did you see run?
+I know where you went => I know where you went.
+he was told to go by her => She told him to go.
+I saw him running => I saw him running.
+she has been singing => She has been singing.
+do not eat the apple => Do not eat the apple.
+she is happily zorping => She is zorping happily.
+My girlfriend's dog is bigger => My girlfriend's dog is bigger.
+how much wood could a woodchuck chuck if a woodchuck could chuck wood => How much wood could a woodchuck chuck if a woodchuck could chuck wood?
+//Numbers: up to ten in words, larger in digits, small fractions in words, amounts by their words
+I saw four hundred and nineteen dogs => I saw 419 dogs.
+We walked for 3 hours => We walked for three hours.
+We walked for half an hour => We walked for half an hour.
+I ate two thirds of the apple => I ate two thirds of the apple.
+I saw a few hundred dogs => I saw a few hundred dogs.
+I saw hundreds of dogs => I saw hundreds of dogs.
+I saw about fifty dogs => I saw about 50 dogs.
+I saw 5-10 dogs => I saw five to ten dogs.
+I saw one thousand two thousand dogs => I saw 1000 dogs or 2000 dogs.
+it was minus five => It was minus five.
+//Quantifiers go after a pronoun (it all), before a noun phrase otherwise (all the dogs)
+I ate it all => I ate it all.
+we both ran => We both ran.
+the dogs all ran => All the dogs ran.
+I ate all => I ate all.
+//Guessed words keep their inflections
+the zorp blargs fleep => The zorp blargs fleep.
+the zorps ran => The zorps ran.
+she has blarged the zorp => She has blarged the zorp.
+//Known words in new roles keep their inflections
+the flies ran => The flies ran.
+they dogged me => They dogged me.
+//How often and how likely go before the verb, after an auxiliary
+a dog always barks => A dog always barks.
+a sparrow probably flies => A sparrow probably flies.
+a dog does not always bark => A dog does not always bark.
+does a dog always bark? => Does a dog always bark?
+the dog is always happy => The dog is always happy.
+almost all birds fly => Almost all birds fly.
+//A reduced passive relative: the participle alone (Parser.h Spss; Speak.h Clause)
+the house built by the pig fell => The house built by the pig fell.
+//Apposition, comparatives, how ADJ questions
+my kitten Jimmy is big => My kitten Jimmy is big.
+Jimmy is bigger than a cat => Jimmy is bigger than a cat.
+how big is Jimmy? => How big is Jimmy?
+Rex is four years old => Rex is four years old.

@@ -1,0 +1,786 @@
+#include <filesystem>
+#include <functional>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include "TAI.h"
+
+/* tai                          read sentences from stdin, print functional forms
+   tai I love my girlfriend     translate (sentences split at . ! ? share the working context, see Context.h)
+   tai -test                    run Data/tests.txt and the type tree tests
+   tai -prove [-tex|-text|-ascii|-words] text    a proof, step by step (told sentences first, the last proved)
+   tai -notate [-tex|-text|-ascii|-words] text   math written in a style (f of n plus one => f(n + 1))
+   tai -html text               a proof as a web page (TeX, typeset by MathJax)
+   tai -v ...                   also show each word's senses and the result's category, score and term ID
+   tai -learn ...               count the words of each full parse as used, and save dict.bin
+   Type tree (Data/dict.bin), changes are saved back to the file:
+   tai -number four hundred and nineteenth   read a number phrase: 419th (see Lexicon.h NUMBERS)
+   tai -say to whom did you talk   say a sentence the canonical way: Who did you talk to? (Speak.h)
+   tai -spell 419000            spell a number token out: four hundred and nineteen thousand
+   tai -isa run                 show each sense's path up the tree: run (= running) > going > moving > action > concept
+   tai -define zorp move action.intrans   learn a concept under a parent (any word for it: feel => feeling)
+   tai -synonym large big adjective       learn another word for a concept
+   tai -expect eat animal food  what a concept's arguments should be (slot: concept, a|b, or _). No slots: inherit
+   tai -relate bat@tool baseball   topics a concept comes up with, for picking senses by context. None: clear
+   tai -prop baseball lasts 1h..2.5h..3.5h   set a property (see Tree.h PROPERTIES). -unprop baseball lasts: inherit again
+   tai -observe baseball lasts 4h            learn from one sighting: widens the range, moves typical toward it
+   tai -canon glad              make a synonym the concept's name
+   tai -move zorp say           move a concept (and what's under it) to a new parent
+   tai -revoke zorp [-all]      forget a sense (see TypeTree::Revoke). -all forgets the concept and everything under it
+   tai -export [file]           write the tree as text (stdout without a file)
+   tai -import file             replace the tree with a text one (concept IDs are numbered afresh)
+   A homograph is picked as word@parent (bat@animal, like@preposition), a concept as #id (shown by -isa) */
+
+/******************** TESTS ***********************/
+struct Tally {
+  int pass = 0, fail = 0;
+  void Check(bool ok, const std::string& what, const std::string& detail = "") {
+    if (ok) { pass++; return; }
+    fail++;
+    std::cout << "FAIL: " << what << (detail.empty() ? "" : "\n  " + detail) << "\n";
+  }
+};
+
+//Data/tests.txt: "input => expected" per line
+void RunParseTests(const std::string& path, bool verbose, Tally& t) {
+  std::ifstream in(path);
+  if (!in) { t.Check(false, "can't open " + path); return; }
+  std::string line;
+  while (std::getline(in, line)) {
+    size_t arrow = line.find("=>");
+    if (line.empty() || line.starts_with("//") || arrow == std::string::npos) { continue; }
+    std::string input = line.substr(0, arrow), want = line.substr(arrow + 2);
+    while (!input.empty() && input.back() == ' ') { input.pop_back(); }
+    while (!want.empty() && std::isspace((unsigned char)want.front())) { want.erase(0, 1); }
+    while (!want.empty() && std::isspace((unsigned char)want.back())) { want.pop_back(); }
+    context.Clear();  //each test line is its own conversation. Several sentences in one line share a context
+    std::string got = Translate(input, verbose);
+    for (size_t p = got.find('\n'); p != std::string::npos; p = got.find('\n')) { got.replace(p, 1, " ; "); }  //sentences: a ; b
+    t.Check(got == want, input, "want: " + want + "\n  got:  " + got);
+  }
+}
+
+//Canonical text (Data/say.txt): input => what the system says for its meaning, and that it reads back
+void RunSayTests(const std::string& dir, Tai& tai, Tally& t) {
+  std::ifstream in(dir + "/say.txt");
+  if (!in) { t.Check(false, "can't open " + dir + "/say.txt"); return; }
+  std::string line;
+  while (std::getline(in, line)) {
+    size_t arrow = line.find("=>");
+    if (line.empty() || line.starts_with("//") || arrow == std::string::npos) { continue; }
+    std::string input = line.substr(0, arrow), want = line.substr(arrow + 2);
+    while (!input.empty() && input.back() == ' ') { input.pop_back(); }
+    while (!want.empty() && std::isspace((unsigned char)want.front())) { want.erase(0, 1); }
+    context.Clear();
+    bool exact;
+    std::string got = tai.Paraphrase(input, &exact);
+    t.Check(got == want && exact, "say: " + input, "want: " + want + "\n  got:  " + got + (exact ? "" : " (doesn't read back)"));
+  }
+  //A sentence that only parses in fragments is said on one line, marked, with the reason in err
+  context.Clear();
+  bool fx;
+  std::string frag = tai.Paraphrase("I ate it the", &fx);
+  t.Check(!fx && frag.starts_with("?? ") && frag.find(" | ") != std::string::npos && tai.err.starts_with("not a full parse"),
+          "fragments are said piece by piece on one line, with the reason", frag + " / " + tai.err);
+  //Every single sentence in tests.txt is said in a way that reads back to its meaning
+  std::ifstream tin(dir + "/tests.txt");
+  std::string bad;
+  int n = 0;
+  //KNOWN: with a bat I hit the ball (hit: present or past, and no wording here fixes the present)
+  while (std::getline(tin, line)) {
+    size_t arrow = line.find("=>");
+    if (line.empty() || line.starts_with("//") || arrow == std::string::npos || line.find(';') != std::string::npos) { continue; }
+    std::string input = line.substr(0, arrow);
+    if (input.starts_with("with a bat I hit")) { continue; }
+    context.Clear();
+    bool exact;
+    std::string got = tai.Paraphrase(input, &exact);
+    n++;
+    if (!exact) { bad += "\n  " + input + " => " + got; }
+  }
+  t.Check(bad.empty(), "every sentence in tests.txt (" + std::to_string(n) + ") is said so it reads back", bad);
+}
+
+/* Data/world.txt: text => what the situation model recounts of it (World.h). Each line starts fresh, and what a
+   line teaches the tree is undone after it. Prefixes:
+     think: text => recount        said by this mind to itself (Tai::Think)
+     ask: text => questions        what it wonders after (Tai::Questions), joined by spaces
+     slot: text => kind key: value  a slot's value after (Tai::SlotValues), values joined by "; "
+     reply: text => answers         its answers to the questions in text (Tai::Reply), joined by spaces
+     sure: text => lo..hi; ...      each fact's confidence (Belief.h)
+     trust: text => Name lo..hi     a source's trust after
+     idle: [n] text => thoughts     what it thinks of by itself after, up to n steps (Tai::Run), words looked up
+     goals: text => goals           the goals read, each with (open), (met) or (failed) (Tai::Goals)
+     notate: text => math           the last sentence written in Unicode, those before it told (Tai::Notate)
+     tex: / speak: text => math     the same in TeX (for MathJax) / said in words
+     proof: text => steps           a proof of the last sentence in TeX, steps joined (Tai::ProveAfter)
+   Text may mark speakers: [John] the dog ran. [Mary] it didn't (Tai::Converse) */
+constexpr int IDLE_TEST_STEPS = 12;  //steps of idle thought an idle: test runs (it stops sooner with nothing to do)
+void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
+  std::ifstream in(dir + "/world.txt");
+  if (!in) { t.Check(false, "can't open " + dir + "/world.txt"); return; }
+  TypeTree saved = tree;
+  std::string line;
+  while (std::getline(in, line)) {
+    size_t arrow = line.find("=>");
+    if (line.empty() || line.starts_with("//") || arrow == std::string::npos) { continue; }
+    std::string input = line.substr(0, arrow), want = line.substr(arrow + 2), mode;
+    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
+    while (!input.empty() && input.back() == ' ') { input.pop_back(); }
+    while (!input.empty() && input.front() == ' ') { input.erase(0, 1); }
+    while (!want.empty() && std::isspace((unsigned char)want.front())) { want.erase(0, 1); }
+    tai.Forget();
+    int steps = IDLE_TEST_STEPS;  //idle: 3 text: three steps
+    if (mode == "idle:" && !input.empty() && std::isdigit((unsigned char)input[0])) { steps = std::atoi(input.c_str()); input.erase(0, input.find(' ') + 1); }
+    std::vector<std::string> replies;
+    tai.curious = mode == "read:" || mode == "story:" || mode == "wonder:" || mode == "idle:" || mode == "opinions:";  //reading: unknown words looked up (WordNet), as a reader would
+    bool math = mode == "notate:" || mode == "tex:" || mode == "speak:" || mode == "proof:";  //written math (Notation.h): told, then the last written or proved
+    if (mode == "think:") { tai.Think(input); } else if (!math) { replies = tai.Reply(input); }
+    tai.curious = false;
+    bool exact = true;
+    std::string got;
+    if (math && mode != "proof:") {  //the last sentence written: Text, TeX, or said (Words)
+      got = tai.Notate(input, mode == "tex:" ? Style::TeX : mode == "speak:" ? Style::Words : Style::Text);
+    } else if (mode == "proof:") {  //a proof in TeX, its steps joined
+      for (const std::string& st : tai.ProveAfter(input, Style::TeX)) { got += (got.empty() ? "" : " ") + st; }
+    } else if (mode == "sure:") {  //each fact's confidence, in order
+      for (const Fact& f : tai.Situation().facts) { got += (got.empty() ? "" : "; ") + f.sure.Str(); }
+    } else if (mode == "trust:") {  //want: Name lo..hi
+      std::string who = want.substr(0, want.find(' '));
+      got = who + " " + tai.Trust(who).Str();
+    } else if (mode == "story:") {  //what it understood of a story, words looked up (reads back or not)
+      got = tai.Recount();
+    } else if (mode == "reply:" || mode == "read:") {
+      for (const std::string& r : replies) { got += (got.empty() ? "" : " ") + r; }
+    } else if (mode == "ask:" || mode == "wonder:") {  //wonder: as ask, words looked up while reading
+      for (const std::string& q : tai.Questions()) { got += (got.empty() ? "" : " ") + q; }
+    } else if (mode == "rules:") {  //the rules it believes
+      for (const std::string& c : tai.Rules()) { got += (got.empty() ? "" : " ") + c; }
+    } else if (mode == "idle:") {  //what it thinks of by itself after reading text (Tai::Run: the loop), words looked up
+      tai.curious = true;
+      for (const std::string& g : tai.Run(steps)) { got += (got.empty() ? "" : " ") + g; }
+      tai.curious = false;
+    } else if (mode == "goals:") {  //the goals told, with how each turned out (World.h GOALS)
+      for (const std::string& g : tai.Goals()) { got += (got.empty() ? "" : " ") + g; }
+    } else if (mode == "opinions:") {  //its own opinions, formed answering (World.h OPINIONS), with their ranges
+      for (const std::string& c : tai.Opinions()) { got += (got.empty() ? "" : " ") + c; }
+    } else if (mode == "concl:") {  //what it concluded without being told
+      for (const std::string& c : tai.Conclusions()) { got += (got.empty() ? "" : " ") + c; }
+    } else if (mode == "slots:") {  //want: kind <slots as the text form has them>
+      std::string kind = want.substr(0, want.find(' '));
+      got = kind + " " + tai.Slots(kind);
+    } else if (mode == "measure:") {  //want: kind-or-name [scale] lo..typ..hi (its size, or that scale, worked out)
+      std::stringstream ws(want);
+      std::vector<std::string> w;
+      for (std::string x; ws >> x;) { w.push_back(x); }
+      std::string what = w.empty() ? "" : w[0], scale = w.size() == 3 ? w[1] : "size";
+      got = what + (w.size() == 3 ? " " + scale : "") + " " + tai.Measure(what, scale);
+    } else if (mode == "links:") {  //want: kind +parent%share~sure (its other parents, as the text form has them)
+      std::string kind = want.substr(0, want.find(' '));
+      got = kind + tai.Links(kind);
+    } else if (mode == "slot:") {  //want: kind key: value
+      size_t sp = want.find(' '), c = want.find(':');
+      std::string kind = want.substr(0, sp), key = want.substr(sp + 1, c - sp - 1);
+      got = kind + " " + key + ":";
+      std::string vals;
+      for (uint32_t v : tai.SlotValues(kind, key)) { vals += (vals.empty() ? " " : "; ") + MeaningStr(v); }
+      got += vals;
+    } else {
+      got = tai.Recount(&exact);
+    }
+    t.Check(got == want && exact, "world: " + mode + input, "want: " + want + "\n  got:  " + got + (exact ? "" : " (doesn't read back)") + "\n" + tai.WorldStr());
+    tree = saved;
+    tai.looked.clear();  //what it looked up is forgotten with the tree: looked up again (canine, an adjective too)
+  }
+  { //THINKING (TAI.h): a question interrupts idle thought; what it asks is asked once, and the answer ends the branch
+    TypeTree before = tree;
+    tai.Forget();
+    tai.Reply("a zorp is a tool");
+    tai.Ask("what is a zorp?");
+    std::string a = tai.Step(), q = tai.Step();
+    tai.Answer("a zorp is for cutting wood");
+    std::string after = tai.Step();
+    t.Check(a == "A zorp is a tool." && q == "What is a zorp used for?" && after != q && tai.asking.empty(), "a question interrupts idle thought, its answer ends what was asked",
+            "got: " + a + " | " + q + " | " + after);
+    tree = before;
+  }
+  //A filled slot survives dict.bin and the text form
+  tai.Forget();
+  tai.Understand("a hammer is a tool for hitting nails");
+  TypeTree bin, txt;
+  std::string err;
+  bool ok = bin.FromBytes(tree.Bytes()) && txt.FromText(tree.Text());
+  t.Check(ok && bin.Text() == tree.Text() && txt.Text() == tree.Text() && !bin.SlotVals(bin.Find("hammer", err), bin.Find("purpose", err)).empty(),
+          "slot values round trip through dict.bin and the text form");
+  tree = saved;
+  //So do learned links (some dogs are tools), with their share and confidence
+  tai.Forget();
+  tai.Understand("some dogs are tools. some dogs bite people. no dog flies. birds fly. a sparrow is a bird. a zorp is a bird. a sparrow flies. a zorp flies.");
+  TypeTree bin2, txt2;
+  ok = bin2.FromBytes(tree.Bytes()) && txt2.FromText(tree.Text());
+  t.Check(ok && bin2.Text() == tree.Text() && txt2.Text() == tree.Text() && tree.Text().find("+tool%0.01..0.99~0.6..1") != std::string::npos && tree.Text().find("flying(_) %0..0 ~0.6..1") != std::string::npos && tree.Text().find("known sparrow, zorp") != std::string::npos,
+          "links, slot shares and knowledge bits round trip through dict.bin and the text form");
+  tree = saved;
+  tai.Forget();
+}
+
+//Binary and text forms reproduce the tree, and learning (define / synonym / move / revoke) behaves. Restores the tree
+void RunTreeTests(Tally& t) {
+  TypeTree bin, txt;
+  t.Check(bin.FromBytes(tree.Bytes()) && bin.Bytes() == tree.Bytes() && bin.Text() == tree.Text(), "dict.bin round trip");
+  t.Check(txt.FromText(tree.Text()) && txt.Text() == tree.Text() && txt.Bytes() == tree.Bytes(), "text form round trip");
+
+  std::string unknown;
+  for (auto& [form, as] : lex.irregular) { for (const Analysis& a : as) { if (!lex.Known(a.lemma)) { unknown += " " + form + ">" + a.lemma; } } }
+  t.Check(unknown.empty(), "irregular.txt lemmas are all in the tree", "unknown:" + unknown);
+
+  TypeTree saved = tree;
+  std::string err;
+  auto node = [&](const std::string& ref) { return tree.Find(ref, err); };
+  auto sense = [&](const std::string& ref) { return tree.FindSense(ref, err); };
+  auto isa = [&](const std::string& a, const std::string& b) { return tree.IsAName(a, b); };
+  auto live = [&](const std::string& w) { return !tree.SensesOf(w).empty(); };
+
+  t.Check(isa("run", "moving") && isa("girlfriend", "animal") && isa("love", "feeling") && isa("feeling", "action") && !isa("someone", "noun"),
+          "IS-A: run > moving, girlfriend > animal, love > feeling > action, someone not a noun");
+  t.Check(tree.SensesOf("love").size() == 1 && tree.senses[sense("love")].types.size() == 3, "love is one sense with its verb and noun uses");
+  t.Check(node("I") == node("me") && tree.Canon(sense("I")) == sense("me") && isa("I", "someone"), "I is a synonym of me (object forms are canonical)");
+  t.Check(tree.Name(node("run")) == "running" && tree.Name(node("die")) == "dying" && tree.Name(node("can")) == "can", "verbs are named by gerund, modals aren't");
+  bool gernames = true;  //every verb concept is named by the gerund of one of its verbs
+  for (uint32_t s = 1; s < tree.senses.size(); s++) {
+    if (!tree.senses[s].live || !NamedByGerund(tree.senses[s].types)) { continue; }
+    uint32_t n = tree.senses[s].node;
+    bool any = false;
+    for (uint32_t o : tree.nodes[n].syns) { if (Gerund(Lower(tree.Spell(o))) == tree.Name(n)) { any = true; } }
+    if (!any || tree.IsCanon(s)) { gernames = false; std::cout << "  not gerund-named: " << tree.Spell(s) << "\n"; }
+  }
+  t.Check(gernames, "all verb concepts are gerund-named");
+
+  //Homographs: one spelling, several concepts
+  t.Check(!node("like") && node("like@feeling") && node("like@preposition") && node("like@feeling") != node("like@preposition"),
+          "like is two concepts: liking (verb) and like (preposition)");
+  t.Check(tree.SensesOf("bat").size() == 2 && isa("bat", "animal") && tree.IsA(sense("bat@tool"), node("tool")) && !tree.IsA(sense("bat@tool"), node("animal")),
+          "bat the animal and bat the club");
+  t.Check(tree.SensesOf("building").size() == 2 && node("building@place") && node("building@making"), "building: a place, and the gerund of build");
+  {
+    Parser p;
+    Result r = p.Parse(Tokenize("I saw a saw"));
+    std::vector<uint32_t> ss;  //senses in the parse, in order
+    std::function<void(uint32_t)> walk = [&](uint32_t x) { Term y = terms.Get(x); if (y.s) { ss.push_back(y.s); } for (uint32_t a : y.args) { walk(a); } };
+    if (r.Full()) { walk(r.pieces[0]); }
+    bool seeing = false, tool = false;
+    for (uint32_t x : ss) { seeing |= tree.IsA(x, node("seeing")); tool |= tree.Spell(x) == "saw" && tree.IsA(x, node("thing")); }
+    t.Check(Translate("I saw a saw", false) == "PAST(see(I, a(saw)))" && seeing && tool, "I saw a saw: see (seeing) and saw (a thing) are different senses");
+  }
+
+  //Argument expectations pick homographs: the parse's sense of "bat" must be under want
+  //before: earlier sentences of the conversation (the working context), empty = none
+  auto picks = [&](const std::string& line, const std::string& word, const std::string& want, const std::string& before = "") {
+    context.Clear();
+    if (!before.empty()) { Translate(before, false); }
+    std::vector<Reading> rs = Understand(line);
+    context.Clear();
+    bool ok = rs.size() == 1 && rs[0].full;
+    for (uint32_t x : ok ? rs[0].senses : std::vector<uint32_t>{}) { if (tree.Spell(x) == word && !tree.IsA(x, node(want))) { ok = false; } }
+    return ok;
+  };
+  t.Check(picks("The bat flew", "bat", "animal") && picks("The bat bit the dog", "bat", "animal"), "the bat flew / bit: the animal (flying, biting expect [animal])");
+  t.Check(picks("I used the bat", "bat", "tool") && picks("She used a saw", "saw", "tool"), "I used the bat: the tool (using expects [_, tool])");
+  //Working context rules over expectations: the conversation decides which bat flew
+  t.Check(picks("The bat flew", "bat", "tool", "We played baseball."), "after we played baseball, the bat flew is the baseball bat (context beats flying's [animal])");
+  t.Check(picks("The bat flew", "bat", "animal", "We went to the cave."), "after we went to the cave, the bat flew is the animal");
+  t.Check(picks("The bat hit the ball", "bat", "tool"), "the bat hit the ball: ball in the same sentence suggests baseball");
+  //Events: a topic lives as long as its event could still be going on
+  t.Check(picks("The bat flew", "bat", "tool", "We played baseball. I ate."), "eating fits during a game (no shared uses, 20min of 2.5h): still the baseball bat");
+  t.Check(picks("The bat flew", "bat", "animal", "We played baseball. I ate. I slept. I sang."), "sleeping can't happen during the game (both use body), so the game is over: the animal");
+  t.Check(picks("The bat flew", "bat", "animal", "We played baseball. I slept."), "we includes I: my sleeping ends our game");
+  t.Check(picks("The bat flew", "bat", "animal", "We played baseball. The dog slept."), "the dog sleeping doesn't clash, but 7h more is past the game's longest (3.5h)");
+  t.Check(picks("The bat flew", "bat", "animal", "We played baseball. The game ended."), "the game ended: baseball (a game) ends outright");
+  t.Check(picks("The bat flew", "bat", "animal", "We played baseball. We stopped playing."), "we stopped playing: ends the playing");
+  t.Check(picks("The bat flew", "bat", "tool", "We played baseball. I loved her. She was happy."), "states (loving, being) don't move story time");
+  t.Check(picks("The bat flew", "bat", "tool", "I ate while we played baseball. I drank."), "while: eating and the game start together");
+  t.Check(picks("The bat flew", "bat", "animal", "Did we play baseball? I slept. I worked."), "a question isn't real: it doesn't move time, and fades as the story moves on");
+  //Time words
+  t.Check(picks("The bat flew", "bat", "animal", "We played baseball. Then I ate."), "then: the game is over before I ate");
+  t.Check(picks("The bat flew", "bat", "tool", "We played baseball. I ate. Then I sang."), "then ends only what came just before (eating), not the game around it");
+  t.Check(picks("Ten minutes later the bat flew", "bat", "tool", "We played baseball.") && picks("Five hours later the bat flew", "bat", "animal", "We played baseball."),
+          "later with an amount moves the clock before the sentence is read: 10 minutes keeps the game, 5 hours ends it");
+  t.Check(picks("The bat flew", "bat", "animal", "We played baseball for an hour. I ate."), "for an hour: the game lasted exactly that, so after eating it's over");
+  t.Check(picks("The bat flew", "bat", "tool", "We played baseball for three hours."), "for three hours: right after it, the game is still in context");
+  {
+    context.Clear();
+    Translate("We played baseball for two hours. Later I ate.", false);
+    t.Check(context.past.size() + context.events.size() == 2 && context.now > 2 * 3600 + 3600, "for two hours sets the clock by 2h; later adds the usual gap (1h)", context.Str());
+    context.Clear();
+    Translate("I ate. Meanwhile we played baseball.", false);
+    t.Check(context.events.size() + context.past.size() == 2 && context.events.back().start == 0 && context.now == 2.5 * 3600,
+            "meanwhile: the game starts with the eating (at 0), and the clock moves to its end", context.Str());
+    context.Clear();
+    Translate("We walked for 3 hours.", false);
+    t.Check(context.events.size() == 1 && context.events[0].typ == 3 * 3600 && context.events[0].fixed, "digits count: for 3 hours", context.Str());
+    context.Clear();
+  }
+  t.Check(picks("The bat flew", "bat", "tool", "We played baseball. The bat flew. I sang."), "a resolved bat stays in context: the next bat is the same one");
+  t.Check(picks("I saw a dog", "dog", "animal", "We played baseball."), "context only chooses between homographs of one branch: unambiguous words are untouched");
+  {
+    context.Clear();
+    Translate("We played baseball.", false);
+    t.Check(context.act.count(node("baseball")) && !context.act.count(node("the")) && context.act[node("playing")] == 1, "content words become context, function words don't", context.Str());
+    t.Check(context.events.size() == 1 && context.events[0].typ == 2.5 * 3600 && context.now == 2.5 * 3600, "playing baseball lasts as long as baseball (2.5h): the clock moves by it", context.Str());
+    Translate("I sang.", false);
+    float l = context.act[node("baseball")];
+    t.Check(l < 1 && l > 0.8f, "5 minutes past its typical length the game is still almost surely on", context.Str());
+    Translate("I worked.", false);
+    t.Check(!context.act.count(node("baseball")) && std::ranges::any_of(context.past, [&](const Event& e) { return e.verb == node("playing"); }), "4h of work later it's gone (kept in past)", context.Str());
+    context.Clear();
+  }
+  t.Check(tree.Sim(node("bat@tool"), node("baseball")) == TypeTree::SIM_LINK && tree.Sim(node("bat@tool"), node("ball")) == TypeTree::SIM_TOPIC &&
+          tree.Sim(node("bat@animal"), node("bird")) == 0.25f && tree.Sim(node("bat@tool"), node("bird")) == 0,
+          "similarity: linked 0.8, shared topic 0.5, under animal 0.25, sharing only thing 0");
+  //Properties: inherited, learned, other projects' own keys
+  {
+    const Prop* fl = tree.PropOf(node("flying"), "uses");
+    const Prop* sz = tree.PropOf(node("bat@animal"), "size");
+    t.Check(fl && fl->Has("body") && tree.Flag(node("loving"), "state") && !tree.Flag(node("sleeping"), "state") && sz && sz->typ == 0.15,
+            "properties inherit (flying uses body from moving), state no switches off, sizes in meters");
+    t.Check(tree.LearnProp(node("baseball"), "lasts", 5 * 3600, err) && tree.PropOf(node("baseball"), "lasts")->hi == 5 * 3600 &&
+            std::abs(tree.PropOf(node("baseball"), "lasts")->typ - 3 * 3600) < 1, "learning a 5h game widens the range and moves typical 1/5 of the way", err);
+    t.Check(tree.LearnProp(node("bat@animal"), "loudness", 20, err) && tree.PropOf(node("bat@animal"), "loudness")->typ == 20, "a new key starts from its first sighting", err);
+    t.Check(tree.SetProp(node("dog"), "size 30cm..1m", err) && std::abs(tree.PropOf(node("dog"), "size")->typ - std::sqrt(0.3)) < 1e-9 &&
+            tree.PropsStr(node("dog")) == "(age 0s..6y..20y; size 30cm..54.7723cm..1m; speed 0m/s..2m/s..20m/s)" && !tree.SetProp(node("dog"), "size 1h..2m", err), "set a range; lo..hi has the geometric mean as typical; units can't mix", err);
+    TypeTree e;
+    std::string ee;
+    t.Check(e.FromBytes(tree.Bytes()) && e.PropsStr(e.Find("baseball", ee)) == tree.PropsStr(node("baseball")) && e.Text() == tree.Text(), "properties survive dict.bin and the text form");
+    //t.Check(tree.RemoveProp(node("dog"), "size", err) && !tree.PropOf(node("dog"), "size") && !tree.RemoveProp(node("dog"), "size", err), "remove a property", err);
+    t.Check(tree.RemoveProp(node("dog"), "size", err) && !tree.nodes[node("dog")].props.count("size") && !tree.RemoveProp(node("dog"), "size", err), "remove a property (animal's still inherited)", err);
+  }
+  t.Check(tree.SetRelated(node("saw"), {"baseball"}, err) && tree.RelStr(node("saw")) == "{baseball}" && !tree.SetRelated(node("saw"), {"saw"}, err), "set topics; not itself", err);
+  {
+    TypeTree e;
+    std::string ee;
+    t.Check(e.FromBytes(tree.Bytes()) && e.RelStr(e.Find("saw", ee)) == "{baseball}" && e.Text() == tree.Text(), "topics survive dict.bin and the text form");
+  }
+  t.Check(picks("The bat was used", "bat", "tool"), "passives keep the argument order, so expectations still apply: the bat was used => the tool");
+  {
+    Parser p;
+    Result r = p.Parse(Tokenize("She flew"));
+    t.Check(r.Full() && r.score == 0, "pronouns aren't judged: she flew costs nothing", std::to_string(r.score));
+  }
+  t.Check(tree.Expect(node("devour")) == nullptr && tree.Define("devour", node("eat"), "action.trans", err) && tree.Expect(node("devour")) == &tree.nodes[node("eating")].expect,
+          "devouring inherits eating's expectations", err);
+  t.Check(tree.SetExpect(node("devour"), {"animal", "animal|food"}, err) && picks("The dog devoured the bat", "bat", "animal") && tree.ExpectStr(node("devour")) == "[animal, animal|food]",
+          "its own expectations override: devouring [animal, animal|food]", err);
+  t.Check(!tree.SetExpect(node("devour"), {"bat"}, err), "an ambiguous concept in an expectation is refused");
+  {
+    TypeTree e;
+    std::string ee;
+    e.FromBytes(tree.Bytes());
+    t.Check(e.ExpectStr(e.Find("devouring", ee)) == "[animal, animal|food]" && e.Text() == tree.Text(), "expectations survive dict.bin and the text form");
+  }
+  t.Check(tree.Revoke(sense("water"), false, err) && tree.ExpectStr(node("drinking")) == "[animal, _]", "revoking water removes it from drinking's expectations", err);
+  t.Check(tree.Revoke(sense("baseball"), false, err) && tree.RelStr(node("bat@tool")).empty(), "revoking baseball removes it from bat's topics", err);
+
+  uint32_t z = tree.Define("zorp", node("feel"), "action.intrans", err);
+  t.Check(z && tree.nodes[z].parent == node("feeling") && isa("zorp", "feeling") && tree.Name(z) == "zorping", "defining zorp under synonym feel: zorping under feeling", err);
+  t.Check(Translate("I zorp", false) == "PRESENT(zorp(I))", "a defined word parses", Translate("I zorp", false));
+  t.Check(tree.AddSynonym("zorpify", z, "action.intrans", err) && isa("zorpify", "feeling"), "add synonym zorpify", err);
+  t.Check(!tree.AddSynonym("blick", z, "thing", err), "a noun can't be a synonym in the action branch");
+  t.Check(tree.Define("bat", node("action"), "action.trans", err) && tree.SensesOf("bat").size() == 3, "a third bat: the verb (batting)", err);
+  t.Check(!tree.Define("bat", node("animal"), "thing", err), "but not a second bat under animal");
+  t.Check(tree.Move(z, node("say"), err) && isa("zorpify", "say") && !isa("zorp", "feeling"), "move zorping under say", err);
+  t.Check(!tree.Define("blick", node("action"), "thing", err), "a noun can't be defined under action");
+  t.Check(!tree.Move(node("dog"), node("action"), err) && isa("dog", "animal"), "a noun can't move into action");
+  t.Check(!tree.Move(node("animal"), node("person"), err), "can't move a node under its own child");
+  t.Check(!tree.MakeCanon(sense("zorp"), err), "a verb concept keeps its gerund name");
+  t.Check(tree.Revoke(sense("zorpify"), false, err) && !live("zorp") && !live("zorping") && !live("zorpify"),
+          "revoking any word of a verb forgets the whole verb", err);
+  t.Check(Translate("I zorpify", false) != "PRESENT(zorpify(I))", "revoked verb no longer parses", Translate("I zorpify", false));
+  t.Check(tree.Revoke(sense("bat@animal"), false, err) && tree.SensesOf("bat").size() == 2 && node("bat@tool"), "revoking one bat keeps the others", err);
+  t.Check(tree.AddSynonym("huge", node("big"), "adjective", err), "add synonym huge", err);
+  tree.senses[sense("large")].uses = 2;
+  tree.senses[sense("huge")].uses = 9;
+  TypeTree rt;
+  t.Check(rt.FromBytes(tree.Bytes()) && rt.senses[sense("huge")].uses == 9 && rt.Text() == tree.Text() && rt.Find("bat@tool", err) == node("bat@tool"),
+          "uses and IDs survive dict.bin");
+  t.Check(tree.Revoke(sense("big"), false, err) && tree.Name(node("large")) == "huge" && !live("big"), "revoking big promotes the most used synonym", err);
+  uint32_t before = tree.senses[sense("love")].uses;
+  Translate("I love her", false, true);
+  t.Check(tree.senses[sense("love")].uses == before + 1, "learning counts sense uses");
+  t.Check(tree.Revoke(sense("friend"), false, err) && isa("girlfriend", "person") && !isa("girlfriend", "friend"), "revoking friend keeps girlfriend under person", err);
+  t.Check(!tree.Revoke(sense("noun"), false, err), "can't revoke a branch and keep its words");
+  t.Check(tree.Revoke(sense("I"), false, err) && !live("I") && node("me"), "revoking synonym I keeps me", err);
+  t.Check(tree.MakeCanon(sense("glad"), err) && tree.Name(node("happy")) == "glad" && tree.Revoke(sense("animal"), true, err) && !live("person"),
+          "canon glad; revoke animal -all forgets everything under it", err);
+  tree = saved;
+}
+
+/******************** API TESTS ***********************/
+//The C++ API (TAI.h), as another program would use it. Restores the tree and context after
+void RunApiTests(Tally& t, const std::string& dir) {
+  TypeTree saved = tree;
+  Tai tai;
+  tai.dir = dir;
+  tai.ResetContext();
+  std::vector<Reading> rs = tai.Understand("We played baseball. The bat flew.");
+  uint32_t bat = 0;
+  for (uint32_t s : rs.size() == 2 ? rs[1].senses : std::vector<uint32_t>{}) { if (tree.Spell(s) == "bat") { bat = tai.ConceptOf(s); } }
+  t.Check(rs.size() == 2 && rs[1].full && rs[1].text == "PAST(fly(the(bat)))" && bat == tai.Concept("bat@tool"), "Understand: readings per sentence, with the sense each word got");
+  t.Check(tai.Live(tai.Concept("baseball")) > 0.9f && tai.Events().size() == 2, "context: Live, Events");
+  t.Check(!tai.Concept("bat") && tai.err.find("ambiguous") != std::string::npos && tai.Concept("#" + std::to_string(bat)) == bat, "ambiguous refs fail with a reason; #id works", tai.err);
+  t.Check(tai.Describe(tai.Sense("bat@tool")).starts_with("bat > tool > thing") && tai.IsA("dog", "animal") && tai.IsA(tai.Concept("dog"), tai.Concept("thing")), "Describe, IsA");
+
+  tai.ResetContext();
+  tai.Notice({tai.Concept("cave")});
+  rs = tai.Understand("The bat flew.");
+  t.Check(!rs.empty() && std::ranges::any_of(rs[0].senses, [&](uint32_t s) { return tai.ConceptOf(s) == tai.Concept("bat@animal"); }), "Notice: a perceived cave makes the bat the animal");
+  tai.ResetContext();
+  tai.Understand("We played baseball.");
+  tai.Wait(10 * 3600);
+  t.Check(tai.Live(tai.Concept("baseball")) == 0, "Wait: 10 hours on, the game is gone from context");
+
+  t.Check(tai.Define("zib", "dog", "thing") && tai.Synonym("zibby", "zib", "thing") && tai.IsA("zibby", "animal") && tai.Revoke("zib") && tai.Concept("zibby") &&
+          tai.Revoke("zibby") && !tai.Concept("zib"), "Define, Synonym, Revoke", tai.err);
+  t.Check(!tai.SetProp("baseball", "lasts 1h..10h") && tai.err.find("within") != std::string::npos && tai.SetProp("baseball", "lasts 1h..2h..3h"),
+          "a derived concept can only narrow: baseball can't outlast a game (4h)", tai.err);
+  t.Check(tai.Observe("girlfriend", "size", "2.3m") && tai.GetProp("person", "size")->hi == 2.3 && tai.GetProp("girlfriend", "size")->seen == 1,
+          "a sighting outside the range widens the ancestors that hold it", tai.err);
+  t.Check(tai.SetRange(tai.Concept("cat"), "size", 0.2, 0.8, 0, 'l') && tree.PropsStr(tai.Concept("cat")).find("size 20cm..40cm..80cm") != std::string::npos &&
+          !tai.SetRange(tai.Concept("cat"), "size", 0.2, 0.8, 0.9), "SetRange in base units", tree.PropsStr(tai.Concept("cat")));
+  tai.ResetContext();
+  double before = tai.GetProp("baseball", "lasts")->typ;
+  tai.Understand("We played baseball for three hours.", true);
+  t.Check(tai.GetProp("baseball", "lasts")->seen == 1 && tai.GetProp("baseball", "lasts")->typ > before, "learn: a said duration teaches the tree");
+  {
+    std::vector<std::pair<std::string, double>> good = {{"four hundred and nineteen", 419}, {"four hundred and nineteen thousand", 419000},
+      {"twenty-one", 21}, {"a hundred", 100}, {"two thousand three hundred and five", 2305}, {"nineteen hundred", 1900},
+      {"one hundred thousand", 100000}, {"eleven thousand and twelve", 11012}, {"seventy", 70}, {"zero", 0}, {"nine hundred and ninety nine thousand nine hundred and ninety nine", 999999}};
+    std::string bad;
+    double v0 = 0;
+    for (auto& [w, want] : good) { double v = -1; if (!tai.Number(w, v) || v != want) { bad += " " + w + "=" + std::to_string(v); } }
+    t.Check(bad.empty(), "number phrases: hundred multiplies, thousand closes the group, and joins", bad);
+    for (std::string w : {"two three", "hundred", "four hundred hundred", "twenty twelve", "one thousand two thousand", "ten and five", "dog"}) {
+      double v;
+      if (tai.Number(w, v)) { bad += " " + w; }
+    }
+    t.Check(bad.empty(), "malformed number phrases aren't one number", bad);
+    t.Check(lex.Numbers({"one", "thousand", "two", "thousand"}) == std::vector<std::string>{"1000", "or", "2000"} &&
+            lex.Numbers({"two", "three", "dogs"}) == std::vector<std::string>{"two", "or", "three", "dogs"} &&
+            //lex.Numbers({"one", "hundred", "two", "hundred", "and", "five"}) == std::vector<std::string>{"100", "or", "205"} &&
+            lex.Numbers({"one", "hundred", "two", "hundred"}) == std::vector<std::string>{"100", "or", "200"} &&
+            lex.Numbers({"two", "four"}) == std::vector<std::string>{"two", "four"} &&  //not consecutive: two phrases (by two | four is even)
+            lex.Numbers({"the", "first", "two"}) == std::vector<std::string>{"the", "first", "two"},
+            "benefit of the doubt: a run splits into the fewest well-formed numbers, with an informal or between consecutive counts");
+    std::vector<std::tuple<std::string, double, std::string>> kinds = {
+      {"four hundred and nineteenth", 419, "419th"}, {"twenty-first", 21, "21st"}, {"first", 1, "1st"}, {"twelfth", 12, "12th"},
+      {"hundredth", 100, "100th"}, {"one hundredth", 0.01, "0.01"}, {"twentieth", 20, "20th"}, {"one thousand and third", 1003, "1003rd"}, {"eleventh", 11, "11th"},
+      {"two thirds", 2.0 / 3, "2/3"}, {"a quarter", 0.25, "0.25"}, {"three quarters", 0.75, "0.75"}, {"three fourths", 0.75, "0.75"},
+      {"one fifth", 0.2, "0.2"}, {"three and a half", 3.5, "3.5"}, {"one and two thirds", 5.0 / 3, "5/3"}, {"half an", 0.5, "0.5"},
+      {"a quarter of an", 0.25, "0.25"}, {"seven hundredths", 0.07, "0.07"}, {"twenty thirds", 20.0 / 3, "20/3"},
+      {"two point five", 2.5, "2.5"}, {"point zero five", 0.05, "0.05"}, {"three point one four one", 3.141, "3.141"},
+      {"a million", 1e6, "1000000"}, {"three million four hundred thousand and two", 3400002, "3400002"}};
+    for (auto& [w, want, wtok] : kinds) {
+      double v = -1;
+      std::string tok;
+      if (!tai.Number(w, v, tok) || std::abs(v - want) > 1e-9 || tok != wtok) { bad += " [" + w + " => " + tok + "]"; }
+    }
+    t.Check(bad.empty(), "ordinals, fractions, decimals by rule from the cardinal words", bad);
+    for (std::string w : {"twenty third thirds", "a second", "two halfs", "one thirds", "two third", "point", "point twelve", "first two", "half", "a twenty"}) {
+      double v;
+      if (tai.Number(w, v)) { bad += " " + w; }
+    }
+    t.Check(bad.empty(), "malformed: a second isn't 1/2, one takes the singular, others the plural, digits after point", bad);
+    t.Check(tai.Define("score", "number@determiner", "determiner") && tai.SetProp("score", "value 20") && tai.SetProp("score", "multiplier") &&
+            tai.Number("four score and seven", v0) && v0 == 87 && tai.Number("a score", v0) && v0 == 20 && tai.Number("scores", v0) && v0 == 80,
+            "a new number word is just data: score (value 20; multiplier) => four score and seven = 87, scores = 2..4..9 * 20", tai.err);
+    tai.Revoke("score");
+    tai.ResetContext();
+    tai.Understand("We walked for two hundred and fifty minutes.");
+    t.Check(tai.Events().size() == 1 && tai.Events()[0].typ == 250 * 60, "compound amounts in durations: for two hundred and fifty minutes");
+    //Negatives, ratios, uncertain amounts, plural multipliers
+    std::vector<std::pair<std::string, std::string>> toks = {{"minus five", "-5"}, {"negative two thirds", "-2/3"}, {"minus two point five", "-2.5"},
+      {"minus 5", "-5"}, {"fifty percent", "50%"}, {"two and a half percent", "2.5%"}, {"a few", "2..3..5"}, {"a few hundred", "200..300..500"},
+      {"several thousand", "3000..5000..9000"}, {"hundreds", "200..400..900"}, {"dozens", "24..48..108"}, {"three dozen", "36"},
+      {"half a dozen", "6"}, {"a quarter of a million", "250000"}, {"hundreds of thousands", "200000..400000..900000"}, {"2 thousand", "2000"},
+      {"1.5 million", "1500000"}, {"a couple", "2..2..3"}, {"minus a few", "-5..-3..-2"},
+      {"two to three", "2..3"}, {"between five and ten", "5..10"}, {"from 5 to 10", "5..10"}, {"5-10", "5..10"},
+      {"two to three hundred", "200..300"}, {"five to three hundred", "5..300"}, {"ten to fifteen percent", "10%..15%"},
+      {"between one hundred and five and two hundred", "105..200"}, {"about fifty", "45..55"}, {"at least five", "5..7.5..15"},
+      {"up to ten", "0..8..10"}, {"minus five to five", "-5..5"}};
+    for (auto& [w, want] : toks) {
+      Amount a;
+      std::string tok;
+      if (!tai.Amount_(w, a, tok) || tok != want) { bad += " [" + w + " => " + tok + "]"; }
+    }
+    t.Check(bad.empty(), "negatives, percent, uncertain amounts (ranges), plural multipliers, digits with words", bad);
+    for (std::string w : {"minus", "percent", "minus first", "a few a few", "two hundreds", "hundreds and five", "fifty percent percent", "five to two", "between five", "about first"}) {
+      Amount a;
+      std::string tok;
+      if (tai.Amount_(w, a, tok)) { bad += " " + w; }
+    }
+    t.Check(bad.empty(), "malformed: minus or percent alone, ordinals can't be negative, two hundreds", bad);
+    //Spelling out, and reading it back
+    std::vector<std::pair<std::string, std::string>> sp = {{"419", "four hundred and nineteen"}, {"419000", "four hundred and nineteen thousand"},
+      {"2005", "two thousand and five"}, {"21st", "twenty-first"}, {"419th", "four hundred and nineteenth"}, {"2/3", "two thirds"},
+      {"1/5", "one fifth"}, {"7/2", "three and a half"}, {"-5", "minus five"}, {"2.05", "two point zero five"}, {"50%", "fifty percent"},
+      {"0", "zero"}, {"1000000", "one million"}, {"3/4", "three quarters"}, {"1/23", "one twenty-third"}, {"200..300..500", "about three hundred"},
+      {"12th", "twelfth"}, {"2..3", "two to three"}, {"100th", "hundredth"}, {"101st", "one hundred and first"}};
+    for (auto& [tok, want] : sp) { if (tai.Spell(tok) != want) { bad += " [" + tok + " => " + tai.Spell(tok) + "]"; } }
+    t.Check(bad.empty(), "spelling number tokens back out as words", bad);
+    for (long long v = -50; v <= 3000 && bad.size() < 200; v++) {
+      std::string tok;
+      double got;
+      if (!tai.Number(tai.Spell((double)v), got, tok) || got != v) { bad += " " + std::to_string(v) + "=" + tai.Spell((double)v); }
+    }
+    for (long long v : {12345LL, 999999LL, 1000001LL, 7000000000LL, 123456789012LL}) {
+      double got;
+      if (!tai.Number(tai.Spell((double)v), got) || got != v) { bad += " " + std::to_string(v); }
+    }
+    for (long long v : {1LL, 2LL, 3LL, 11LL, 12LL, 20LL, 21LL, 99LL, 100LL, 101LL, 1000LL, 2023LL}) {
+      std::string tok;
+      double got;
+      if (!tai.Number(tai.SpellOrdinal(v), got, tok) || tok != Lexicon::OrdStr(v)) { bad += " " + tai.SpellOrdinal(v); }
+    }
+    t.Check(bad.empty(), "spell and read back: every number -50..3000, big ones, ordinals", bad);
+    tai.ResetContext();
+    tai.Understand("We walked for a few hours.");
+    t.Check(tai.Events().size() == 1 && tai.Events()[0].lo == 2 * 3600 && tai.Events()[0].typ == 3 * 3600 && tai.Events()[0].hi == 5 * 3600 && !tai.Events()[0].fixed,
+            "for a few hours: the event lasts 2h..3h..5h, not a fixed time");
+    tai.ResetContext();
+    tai.Understand("We walked for two to three hours.");
+    t.Check(tai.Events().size() == 1 && tai.Events()[0].lo == 2 * 3600 && tai.Events()[0].typ == 2.5 * 3600 && tai.Events()[0].hi == 3 * 3600,
+            "for two to three hours: the event lasts 2h..2.5h..3h");
+    tai.ResetContext();
+    tai.Understand("We walked for half an hour.");
+    double half = tai.Events().empty() ? 0 : tai.Events()[0].typ;
+    tai.ResetContext();
+    tai.Understand("We walked for three and a half hours.");
+    t.Check(half == 1800 && tai.Events().size() == 1 && tai.Events()[0].typ == 3.5 * 3600, "fractions in durations: half an hour, three and a half hours");
+    tai.ResetContext();
+  }
+  std::string text = tai.ExportText();
+  t.Check(tai.ImportText(text) && tai.ExportText() == text && tai.Concept("bat@tool"), "ExportText / ImportText round trip");
+  t.Check(tai.SexOf("mary", true) == 'f' && tai.SexOf("king", false) == 'm' && tai.SexOf("teacher", false) == 0, "SexOf: WordNet's definitions say he or she");
+  tai.Forget();
+  tai.Reply("I am hungry. I am lazy. a salad is food. I have apples. I have a salad. a salad needs preparing. what should I eat?");
+  t.Check(tai.Opinions().size() == 1 && tai.Opinions()[0].starts_with("You should probably eat"), "Opinions: a choice is kept as its own belief");
+  tai.Forget();
+  { //MATH NOTATION (Notation.h): a proof as a MathJax page, told notations given to MathJax as macros; math written in a style
+    std::string page = tai.ProofHtml("\\dsum{x=a, N, f(x)} = f(a) + f(a+1) + ... + f(N) prove that 1 + 3 + ... + (2n+1) = (n+1)²");
+    t.Check(page.find("MathJax") != std::string::npos && page.find("dsum: [") != std::string::npos && page.find("<p>So \\(\\dsum{i=0, n, 2i + 1} = (n + 1)^{2}\\).</p>") != std::string::npos,
+            "ProofHtml: TeX steps for MathJax, a told command its macro", page);
+    tai.Forget();
+    t.Check(tai.Notate("n^2 >= 2n", Style::Ascii) == "n^2 >= 2n" && tai.Notate("n² ≥ 2n", Style::Ascii) == "n^2 >= 2n" && tai.Notate("x₀ · y", Style::Ascii) == "x_0*y",
+            "Notate: Ascii reads back the same as Unicode", tai.Notate("x₀ · y", Style::Ascii));
+    tai.Forget();
+    std::vector<std::string> steps = tai.Prove("prove that x + y = y + x", Style::Words);
+    t.Check(!steps.empty() && steps.back() == "So x plus y is y plus x.", "Prove: a written statement said in words", steps.empty() ? "" : steps.back());
+    tai.Forget();
+  }
+  t.Check(!tai.ImportText("concept:\n  noun:\n    dog: action.trans\n") && !tai.err.empty() && tai.Concept("bat@tool"), "a bad import leaves the tree alone and says why", tai.err);
+  tree = saved;
+  tai.ResetContext();
+}
+
+/******************** TREE COMMANDS ***********************/
+//Every sense of a word, one line each (homographs give several)
+bool PrintPaths(Tai& tai, const std::string& word) {
+  std::vector<uint32_t> ss = tai.Senses(word.substr(0, word.find('@', 1)));
+  if (ss.empty()) { std::cerr << "Not in the tree: " << word << "\n"; return false; }
+  for (uint32_t s : ss) { std::cout << tai.Describe(s) << "\n"; }
+  return true;
+}
+
+//Says when a reference is a synonym (feel => feeling), as commands act on its concept
+void NoteSynonym(Tai& tai, const std::string& ref) {
+  uint32_t s = tai.Sense(ref);
+  if (s && !tree.IsCanon(s)) { std::cout << tree.Spell(s) << " is a synonym, using " << tai.Name(tai.ConceptOf(s)) << "\n"; }
+}
+
+//-define / -synonym / -expect / ... / -import, through the C++ API (TAI.h). Saves dict.bin on success.
+//Words can be references: word@parent picks a homograph (bat@animal), #id picks a concept. Returns the exit code
+int TreeCommand(Tai& tai, const std::string& cmd, const std::vector<std::string>& args) {
+  auto join = [&](int from) { std::string s; for (int i = from; i < args.size(); i++) { s += args[i] + " "; } return s; };
+  std::vector<std::string> rest(args.begin() + std::min<size_t>(1, args.size()), args.end());
+  bool ok = false;
+  if (cmd == "-define" && args.size() >= 3) { NoteSynonym(tai, args[1]); ok = tai.Define(args[0], args[1], join(2)); }
+  else if (cmd == "-synonym" && args.size() >= 3) { NoteSynonym(tai, args[1]); ok = tai.Synonym(args[0], args[1], join(2)); }
+  else if (cmd == "-expect" && args.size() >= 1) { NoteSynonym(tai, args[0]); ok = tai.Expect(args[0], rest); }
+  else if (cmd == "-relate" && args.size() >= 1) { NoteSynonym(tai, args[0]); ok = tai.Relate(args[0], rest); }
+  else if (cmd == "-prop" && args.size() >= 2) { NoteSynonym(tai, args[0]); ok = tai.SetProp(args[0], join(1)); }
+  else if (cmd == "-unprop" && args.size() == 2) { ok = tai.RemoveProp(args[0], args[1]); }
+  else if (cmd == "-observe" && args.size() == 3) { NoteSynonym(tai, args[0]); ok = tai.Observe(args[0], args[1], args[2]); }
+  else if (cmd == "-canon" && args.size() == 1) { ok = tai.Canon(args[0]); }
+  else if (cmd == "-slot" && args.size() == 2) {  //-slot tool purpose! (declare; ! = needed)
+    std::string k = args[1];
+    bool need = k.ends_with("!");
+    if (need) { k.pop_back(); }
+    ok = tai.DeclareSlot(args[0], k, need);
+  } else if (cmd == "-slot" && args.size() >= 3) { ok = tai.FillSlot(args[0], args[1], join(2)); }  //-slot hammer purpose GERUND(...)
+  else if (cmd == "-link" && (args.size() == 2 || args.size() == 3)) { ok = tai.Link(args[0], args[1], args.size() == 3 ? args[2] : "all"); }  //-link dog tool some
+  else if (cmd == "-unlink" && args.size() == 2) { ok = tai.Unlink(args[0], args[1]); }
+  else if (cmd == "-move" && args.size() == 2) { NoteSynonym(tai, args[1]); ok = tai.Move(args[0], args[1]); }
+  else if (cmd == "-revoke" && (args.size() == 1 || (args.size() == 2 && args[1] == "-all"))) {
+    if (!tai.Revoke(args[0], args.size() == 2)) { std::cerr << tai.err << "\n"; return 1; }
+    std::cout << "revoked " << args[0] << "\n";
+    return tai.Save() ? 0 : 1;
+  } else if (cmd == "-import" && args.size() == 1) {
+    if (!tai.Import(args[0])) { std::cerr << tai.err << "import failed: " << args[0] << "\n"; return 1; }
+    int nsenses = 0;
+    for (const Sense& x : tree.senses) { nsenses += x.live; }
+    std::cout << "imported " << nsenses << " senses\n";
+    return tai.Save() ? 0 : 1;
+  } else {
+    std::cerr << "usage: -define word parent types | -synonym word of types | -expect word [slot...] | -relate word [topic...] | -prop word key [values] | -unprop word key | -observe word key value | -canon word | -move word parent | -revoke word [-all] | -import file\n";
+    return 1;
+  }
+  if (!ok) { std::cerr << tai.err << "\n"; return 1; }
+  PrintPaths(tai, args[0]);
+  return tai.Save() ? 0 : 1;
+}
+
+int main(int argc, char** argv) {
+  Tai tai;
+  std::string dir = "Data";
+  if (!std::filesystem::exists(dir)) { dir = (std::filesystem::path(argv[0]).parent_path() / "Data").string(); }
+  //-import builds the tree from text, so it can run before dict.bin exists
+  if (argc == 3 && std::string(argv[1]) == "-import") {
+    if (!tai.LoadTypes(dir)) { std::cerr << tai.err << "\n"; return 1; }
+    int r = TreeCommand(tai, "-import", {argv[2]});
+    return r ? r : (tai.LoadIrregular() ? 0 : 1);
+  }
+  if (!tai.Load(dir)) { return 1; }
+
+  bool verbose = false, test = false, learn = false;
+  std::string sentence;
+  for (int i = 1; i < argc; i++) {
+    std::string a = argv[i];
+    if (a == "-v") { verbose = true; }
+    else if (a == "-learn") { learn = true; }
+    else if (a == "-test") { test = true; }
+    else if (a == "-isa" && i + 1 < argc) { return PrintPaths(tai, argv[i + 1]) ? 0 : 1; }
+    else if (a == "-say" && i + 1 < argc) {  //text => meaning => canonical text: to whom did you talk => Who did you talk to?
+      std::string text;
+      for (int k = i + 1; k < argc; k++) { text += std::string(argv[k]) + " "; }
+      bool exact;
+      std::cout << tai.Paraphrase(text, &exact) << (exact ? "" : "   (inexact: " + tai.err + ")") << "\n";
+      return 0;
+    }
+    else if ((a == "-world" || a == "-think" || a == "-read") && i + 1 < argc) {  //text => what was understood, then what it wonders (-read: looks up words it doesn't know)
+      tai.curious = a == "-read";
+      std::string text;  //-world: told by someone (John saw a dog. It barked.); -think: said to itself (I need a tool)
+      for (int k = i + 1; k < argc; k++) { text += std::string(argv[k]) + " "; }
+      std::vector<std::string> answers;
+      if (a == "-think") { tai.Think(text); } else { answers = tai.Reply(text); }
+      if (verbose) { std::cout << tai.WorldStr(); }
+      bool exact;
+      std::cout << tai.Recount(&exact) << (exact ? "" : "   (inexact: " + tai.err + ")") << "\n";
+      for (const std::string& c : tai.Conclusions()) { std::cout << "= " << c << "\n"; }  //what it concluded, unsaid
+      for (const std::string& g : tai.Goals()) { std::cout << "! " << g << "\n"; }        //goals held (World.h GOALS)
+      for (const std::string& o : tai.Opinions()) { std::cout << "~ " << o << "\n"; }     //its own opinions (World.h OPINIONS)
+      for (const std::string& r : answers) { std::cout << "> " << r << "\n"; }      //answers to its questions
+      for (const std::string& q : tai.Questions()) { std::cout << "  " << q << "\n"; }  //what it wonders
+      return 0;
+    }
+    else if (a == "-idle" && i + 2 < argc) {  //tai -idle 10 "text": reads text, then thinks by itself up to 10 steps (Tai::Run)
+      tai.curious = true;
+      std::string text;
+      for (int k = i + 2; k < argc; k++) { text += std::string(argv[k]) + " "; }
+      for (const std::string& r : tai.Reply(text)) { std::cout << "> " << r << "\n"; }
+      for (const std::string& th : tai.Run(std::atoi(argv[i + 1]))) { std::cout << "~ " << th << "\n"; }
+      return 0;
+    }
+    else if (a == "-wordnet" && i + 1 < argc) {  //tai -wordnet pig wolf built: learn words from WordNet (saved)
+      for (int k = i + 1; k < argc; k++) {
+        uint32_t n = tai.LookUp(argv[k]);
+        std::cout << argv[k] << ": " << (n ? tai.Describe(tree.nodes[n].name) : "not learned " + tai.err) << "\n";
+      }
+      return tai.Save() ? 0 : 1;
+    }
+    else if ((a == "-prove" || a == "-notate" || a == "-html") && i + 1 < argc) {  //math (Math.h, Notation.h): a proof, math written, a proof as a page
+      Style st = a == "-notate" ? Style::Text : Style::Auto;
+      int k = i + 1;
+      for (; k < argc; k++) {  //-tex, -text, -ascii, -words: how it's written
+        std::string o = argv[k];
+        if (o == "-tex") { st = Style::TeX; } else if (o == "-text") { st = Style::Text; } else if (o == "-ascii") { st = Style::Ascii; } else if (o == "-words") { st = Style::Words; } else { break; }
+      }
+      std::string text;
+      for (; k < argc; k++) { text += std::string(argv[k]) + " "; }
+      if (a == "-html") { std::cout << tai.ProofHtml(text); return 0; }  //told sentences first, the last proved
+      if (a == "-notate") {  //the last sentence written; those before it are told (definitions, notations)
+        std::string w = tai.Notate(text, st);
+        std::cout << (w.empty() ? "not math: " + text : w) << "\n";
+        return w.empty();
+      }
+      std::vector<std::string> steps = tai.ProveAfter(text, st);
+      for (const std::string& stp : steps) { std::cout << stp << "\n"; }
+      return steps.empty();
+    }
+    else if (a == "-segment" && i + 1 < argc) {  //tai -segment "the dog ran the cat sat": one sentence per line, found by the parse
+      std::string text;
+      for (int k = i + 1; k < argc; k++) { text += std::string(argv[k]) + " "; }
+      for (const std::string& s : tai.Segment(text)) { std::cout << s << "\n"; }
+      return 0;
+    }
+    else if (a == "-correct" && i + 1 < argc) {  //tai -correct "first beef n 2": a WordNet correction, kept in Data/wordnet.fix
+      return tai.Correct(argv[i + 1]) ? 0 : 1;
+    }
+    else if (a == "-definition" && i + 1 < argc) {  //tai -definition wolf: the sentence its gloss is read as
+      std::cout << tai.Definition(argv[i + 1]) << "\n";
+      return 0;
+    }
+    else if (a == "-gloss" && i + 1 < argc) {  //tai -gloss wolf: what WordNet says it means
+      std::cout << tai.Gloss(argv[i + 1]) << "\n";
+      return 0;
+    }
+    else if (a == "-spell" && i + 1 < argc) {  //419 => four hundred and nineteen
+      std::string s = tai.Spell(std::string(argv[i + 1]));
+      std::cout << (s.empty() ? tai.err : s) << "\n";
+      return s.empty();
+    }
+    else if (a == "-number" && i + 1 < argc) {  //four hundred and nineteen => 419
+      std::string words;
+      for (int k = i + 1; k < argc; k++) { words += std::string(argv[k]) + " "; }
+      Amount v;
+      std::string tok;
+      if (!tai.Amount_(words, v, tok)) { std::cerr << tai.err << "\n"; return 1; }
+      std::cout << tok << "\n";
+      return 0;
+    }
+    else if (a == "-export") {
+      if (i + 1 >= argc) { std::cout << tai.ExportText(); return 0; }
+      return tai.Export(argv[i + 1]) ? 0 : (std::cerr << tai.err << "\n", 1);
+    }
+    else if (a == "-define" || a == "-synonym" || a == "-expect" || a == "-relate" || a == "-prop" || a == "-unprop" || a == "-observe" || a == "-canon" || a == "-slot" || a == "-link" || a == "-unlink" || a == "-move" || a == "-revoke" || a == "-import") {
+      return TreeCommand(tai, a, std::vector<std::string>(argv + i + 1, argv + argc));
+    }
+    else { sentence += a + " "; }
+  }
+  if (test) {
+    Tally t;
+    TypeTree dict = tree;  //generic sentences teach the tree as they're read: each group starts from the dictionary
+    RunParseTests(dir + "/tests.txt", verbose, t);
+    tree = dict;
+    RunTreeTests(t);
+    tree = dict;
+    RunApiTests(t, dir);
+    tree = dict;
+    tai.Forget();
+    RunSayTests(dir, tai, t);
+    tree = dict;
+    tai.Forget();
+    RunWorldTests(dir, tai, t);
+    std::cout << t.pass << " passed, " << t.fail << " failed\n";
+    return t.fail ? 1 : 0;
+  }
+  //Verbose output (the chart, the timeline) goes through Translate's verbose flag; the API's calls are quiet
+  if (!sentence.empty()) {
+    std::cout << Translate(sentence, verbose, learn) << "\n";
+    return learn && !tai.Save() ? 1 : 0;
+  }
+  std::string line;
+  while (std::cout << "> " << std::flush && std::getline(std::cin, line)) {
+    if (line == "quit" || line == "exit") { break; }
+    std::cout << Translate(line, verbose, learn) << "\n";
+  }
+  return learn && !tai.Save() ? 1 : 0;
+}

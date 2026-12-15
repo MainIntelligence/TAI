@@ -1,0 +1,99 @@
+# TAI
+
+TAI turns English into meaning and reasons with it. A sentence becomes a functional form:
+
+```
+I loved my girlfriend        =>  PAST(love(I, my(girlfriend)))
+prove that n² + n is even    =>  COMMAND(prove(you, PRESENT(be(+(^(n*, 2), n*), even))))
+```
+
+Those meanings feed a situation model (who did what, when, why), a belief system with confidence ranges, rules
+and backward reasoning, choices and predictions, and a math prover that reads and writes mathematical notation.
+The aim is to model a mind from the bottom up: semantics and time first, with language as the vessel.
+
+It is header-only C++23 with no dependencies beyond the standard library.
+
+## Build and test
+
+```
+make            # builds ./tai
+make test       # runs Data/tests.txt (parses), Data/say.txt (canonical wording), Data/world.txt (understanding, proofs)
+```
+
+WordNet isn't in the repository. Download Princeton WordNet 3.1 and unpack its `dict` folder as `Data/wordnet`
+(the files `data.noun`, `index.noun`, ... go directly in `Data/wordnet`):
+
+```
+curl -LO https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz
+tar xzf wn3.1.dict.tar.gz && mv dict Data/wordnet
+```
+
+WordNet stays as published; TAI's corrections to it live in `Data/wordnet.fix`.
+
+## Trying it
+
+```
+./tai the dog chased the cat                 # the meaning
+./tai -v the dog chased the cat              # with each word's senses and the parse's score
+./tai -say to whom did you talk              # the canonical wording: Who did you talk to?
+./tai -world "once upon a time there were three pigs ..."   # the situation model
+./tai -prove "f(0) = 0. f(n+1) = f(n) + 2n + 1. prove that f(n) = n²"
+./tai -prove -tex "..."                      # the proof in TeX; also -text, -ascii, -words
+./tai -notate -words "f(n) + 1"              # one plus f of n
+./tai -html "..." > proof.html               # a proof as a MathJax page
+```
+
+`./tai` with no arguments prints every option. Everything the command line does is also a method on `struct Tai`
+in `TAI.h`, which is the C++ API.
+
+## Layout
+
+| File | What it holds |
+|---|---|
+| `TAI.h` | `struct Tai`, the API: understanding, replies, proofs, the thinking loop, import and export |
+| `Token.h`, `Lexicon.h`, `Parser.h`, `Cat.h`, `Types.h` | words to categories to a parse; finding sentence ends without punctuation |
+| `Term.h`, `Sym.h` | the term store (meanings as hash-consed terms) and symbols |
+| `Tree.h` | the concept tree (one IS-A tree; homographs are separate concepts), slots, properties, links |
+| `Context.h` | the working context: a timeline of events that picks word senses |
+| `World.h` | the situation model: referents, facts, rules, beliefs, goals, causes, measures, choices |
+| `Belief.h` | confidence ranges and how sources combine |
+| `Speak.h` | meaning back to words: the shortest wording that reads back to the same meaning |
+| `Math.h` | arithmetic in normal form, proofs (direct, contradiction, cases, induction), sums, styles |
+| `Notation.h` | reading and writing formulas: precedence parsing, the notation table, told notations |
+| `WordNet.h` | reading WordNet on demand: looking words up, reading their definitions |
+| `Data/` | `types.txt` (word types), `dict.bin` (the dictionary tree), `notation.txt` (math symbols), test files |
+
+`CLAUDE.md` is a short reference for every subsystem. `todo.txt` is the running task list, with open problems
+marked `PROBLEM:` and finished work marked `DONE:`.
+
+## Important notes
+
+- **No punctuation as a cue.** Input will come from speech, so sentences end where the parse is whole and the cut
+  scores best (Parser.h SEGMENTING). A `?` only stands for rising pitch.
+- **Meanings are compared in normal form** (`CanonTerm`). Saying is tested by reading back: every sentence in
+  `Data/tests.txt` must be said in a way that parses to the same meaning.
+- **Guessed words carry stars.** `zorp*` is an unknown word; `fly**` is a known word in a role the tree doesn't give it.
+- **The dictionary's bytes must match its text form.** Edit the tree with `-define`, `-synonym`, `-move`, ..., or
+  `-export`, edit, `-import`. Re-import after defining homographs.
+- **Math in writing is math.** A formula is one token, read into a structure (`Ex`) that is its meaning. Proofs come
+  out in the style they were asked in: Words, Text (Unicode), TeX (for MathJax), or Ascii. One table,
+  `Data/notation.txt`, drives both reading and writing, so a new symbol is one line there.
+- **Users define notation by saying it.** `x ⊕ y = x + y + 1` defines an operator, and
+  `\dsum{x=a, N, f(x)} = f(a) + ... + f(N)` defines a pattern that sums are written back in.
+- **Side by side multiplies; whitespace never does.** `2n` and `2(n+1)` are products. Inside brackets, spaces separate
+  parts: `(x y z)` is a vector and `[x₀ x₁ | y₀ y₁]` is a matrix.
+- **A letter before a bracket is a function only when it names one.** That means f, g, h by default, a letter told
+  to be one (`let p be a function`), or one defined by its values (`p(0) = 1`). Otherwise it's times: `x(y + 1)`.
+
+## Code style
+
+- Header-only (`#pragma once`, inline); `struct`, not `class`.
+- PascalCase functions and types, short lowercase locals, 2-space indent, braces on the same line.
+- Comments are `//like this`, with no space after the slashes; sections use
+  `/******************** NAME ***********************/` banners.
+- Old code is kept commented out rather than deleted. Open issues are marked `//PROBLEM:`.
+- Every new ability gets a `Tai` method, and every new construction gets a test line.
+
+## Workflow
+
+`main` holds working code that passes `make test`. New work goes on a branch, which is merged by pull request.

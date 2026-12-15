@@ -1,0 +1,1712 @@
+#pragma once
+#include <functional>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+#include "Notation.h"
+#include "World.h"
+
+/******************** MATH ***********************/
+/* Mathematics in the mind's own meanings (the user's choice, 2026-12-14): expressions are terms like any other, and
+   proofs are steps it can say.
+     x plus y, two times k, x minus one   plus(x, y), times(2, k), minus(x, 1): operators (types.txt operator)
+     the sum of x and y                   of(the(sum), and(x, y)): as plus (product: times, difference: minus)
+     two times some number plus one       said flat, times binds first: plus(times(2, #), 1); # the number some
+                                          number stands for (a witness)
+     a letter (x, k)                      any number
+   Normal form (Poly): a sum of whole-number multiples of products of letters (2k + 2m), so equal expressions are
+   the same form, and each rewrite is a step: x plus y is two times k plus two times m, that is two times the sum of
+   k and m.
+   Definitions are told, as rules with a witness (x is even if and only if x is two times some number): unfolded,
+   a fact gives a new number (x is even: x is two times some number k); folded, an expression of that shape is one
+   (two times the sum of k and m is even, the sum of k and m being a number: sums and products of numbers are).
+   Proof methods (todo.txt LOGIC):
+     direct          suppose the premises, unfold them, put the expression in normal form, fold it into the goal
+     contradiction   the goal's opposite: what the expression is (odd) can't also be the goal (even): two times a
+                     number would be one, and one isn't two times any whole number. Definitions sharing a multiplier
+                     with different remainders exclude each other (division leaves one remainder)
+     cases           a number with nothing said of it: each remainder the definitions cover (every number is even
+                     or odd: two leaves zero or one), proved one by one
+     construction, counter-example   among small numbers (World.h PROOF METHODS)
+     induction       along the order told functions work down in (RECURSION, INDUCTION): starts, stride, letter
+     equations, comparisons   x plus y is y plus x; n times n is greater than two times n if n is at least three
+   //PROBLEM: no induction yet (a step from n to n plus one needs statements about n, e.g. sums up to n)
+   PROBLEM: sums up to n (the sum of the numbers from one to n) aren't read: tell them as a function (s of n plus
+   one is s of n plus n plus one)
+   //PROBLEM: no powers, division or inequalities; witnesses are whole numbers only
+   PROBLEM: powers only to a number (n², not 2ⁿ); division only where it's exact; witnesses are whole numbers only
+   PROBLEM: a proof isn't kept as a belief with its steps as reasons yet (why? after a proof)
+   Written math (Notation.h): a formula is one token, read into Ex, its term built from Ex (+(n*, 1), Σ(i*, 1, n*,
+   i*)); spoken terms are read into Ex flat (Flatten), so both reach Poly the same way (Eval). Proofs are said in a
+   style (sayStyle): Words (Speak.h), or Text, TeX, Ascii through the notation's writer; Auto: as it was asked (a
+   formula in it: Text). Sums (Σ_{i=1}^{n} body, or 1 + 3 + … + (2n + 1)) are function values defined by their
+   own recursion (SUMS), so induction works on them like on told functions */
+using Mono = std::vector<std::string>;  //letters multiplied, sorted: {k, m} is k times m; {} a number alone; @f(...) a function's value
+inline std::map<std::string, std::pair<std::string, std::map<Mono, long long>>> polyApps;  //a function value's name => its function and argument (Poly::App)
+struct Poly {
+  std::map<Mono, long long> c;  //monomial => its whole-number multiplier (none 0)
+
+  static Poly Num(long long v) { Poly p; if (v) { p.c[{}] = v; } return p; }
+  static Poly Letter(const std::string& l) { Poly p; p.c[{l}] = 1; return p; }
+  Poly operator+(const Poly& o) const {
+    Poly r = *this;
+    for (auto& [m, v] : o.c) { if ((r.c[m] += v) == 0) { r.c.erase(m); } }
+    return r;
+  }
+  Poly operator*(long long k) const {
+    Poly r;
+    if (k) { for (auto& [m, v] : c) { r.c[m] = v * k; } }
+    return r;
+  }
+  Poly operator-(const Poly& o) const { return *this + o * -1; }
+  Poly operator*(const Poly& o) const {
+    Poly r;
+    for (auto& [a, x] : c) {
+      for (auto& [b, y] : o.c) {
+        Mono m = a;
+        m.insert(m.end(), b.begin(), b.end());
+        std::ranges::sort(m);
+        r = r + Poly{{{m, x * y}}};
+      }
+    }
+    return r;
+  }
+  bool operator==(const Poly&) const = default;
+  bool Const() const { return c.empty() || (c.size() == 1 && c.begin()->first.empty()); }
+  long long Value() const { auto it = c.find({}); return it == c.end() ? 0 : it->second; }
+  //Is every multiplier a multiple of k? q: this over k
+  bool Divides(long long k, Poly& q) const {
+    if (!k) { return false; }
+    q = {};
+    for (auto& [m, v] : c) {
+      if (v % k) { return false; }
+      q.c[m] = v / k;
+    }
+    return true;
+  }
+  /* A function's value (f of n plus one) is one factor, named by the function and its argument's normal form, so
+     equal arguments are the same value: @f(1;1.n;) */
+  static bool IsApp(const std::string& x) { return x.starts_with("@"); }
+  std::string Key() const {
+    std::string s;
+    for (auto& [m, v] : c) { s += std::to_string(v); for (const std::string& x : m) { s += "." + x; } s += ";"; }
+    return s;
+  }
+  static Poly App(const std::string& fn, const Poly& arg) {
+    std::string n = "@" + fn + "(" + arg.Key() + ")";
+    polyApps[n] = {fn, arg.c};
+    return Letter(n);
+  }
+  static std::string Fn(const std::string& a) { return polyApps.at(a).first; }
+  static Poly Arg(const std::string& a) { Poly p; p.c = polyApps.at(a).second; return p; }
+  //Letter l put as by: x => 2k + 1 (in function values too: f of x => f of 2k + 1)
+  Poly Subst(const std::string& l, const Poly& by) const {
+    Poly r;
+    for (auto& [m, v] : c) {
+      Poly t = Num(v);
+      //for (const std::string& x : m) { t = t * (x == l ? by : Letter(x)); }
+      for (const std::string& x : m) { t = t * (x == l ? by : IsApp(x) ? App(Fn(x), Arg(x).Subst(l, by)) : Letter(x)); }
+      r = r + t;
+    }
+    return r;
+  }
+  //A function value a put as by: f of m => m times m
+  Poly SubstApp(const std::string& a, const Poly& by) const {
+    Poly r;
+    for (auto& [m, v] : c) {
+      Poly t = Num(v);
+      for (const std::string& x : m) { t = t * (x == a ? by : Letter(x)); }
+      r = r + t;
+    }
+    return r;
+  }
+  //The letters, in function values' arguments too (f of n: n)
+  std::set<std::string> Letters() const {
+    std::set<std::string> out;
+    //for (auto& [m, v] : c) { for (const std::string& x : m) { out.insert(x); } }
+    for (auto& [m, v] : c) {
+      for (const std::string& x : m) {
+        if (!IsApp(x)) { out.insert(x); continue; }
+        for (const std::string& y : Arg(x).Letters()) { out.insert(y); }
+      }
+    }
+    return out;
+  }
+  std::set<std::string> Apps() const {
+    std::set<std::string> out;
+    for (auto& [m, v] : c) { for (const std::string& x : m) { if (IsApp(x)) { out.insert(x); } } }
+    return out;
+  }
+  //a's multiplier if a is only ever alone (3 f of m, not f of m times m); false if not
+  bool Linear(const std::string& a, long long& k) const {
+    k = 0;
+    for (auto& [m, v] : c) {
+      if (std::ranges::find(m, a) == m.end()) { continue; }
+      if (m.size() != 1) { return false; }
+      k = v;
+    }
+    return true;
+  }
+  bool IsAtom(std::string& a) const {  //exactly one function value, alone: f of m
+    if (c.size() != 1 || c.begin()->second != 1 || c.begin()->first.size() != 1 || !IsApp(c.begin()->first[0])) { return false; }
+    a = c.begin()->first[0];
+    return true;
+  }
+};
+
+/******************** SUMS ***********************/
+/* A sum is a function of its end (Σ_{i=a}^{n} body: S(n)), defined by its own recursion: S(a) = body(a), S(n + 1) =
+   S(n) + body(n + 1) (S(a − 1) = 0: none added). Its name says its body (in #i) and start, so equal sums are one
+   value; series: written as one (1 + 3 + … + (2n + 1)) when it was read so */
+struct SumDef { std::string var; Poly body; long long from = 0; bool series = false; };
+inline std::map<std::string, SumDef> sumDefs;
+inline Style sayStyle = Style::Words;  //how math is said (Math::Prove sets it)
+
+struct Math {
+  World& w;
+  explicit Math(World& wd) : w(wd) {}
+
+  /******************** EXPRESSIONS ***********************/
+  static uint32_t Num(long long v) { return MkSym(syms.Get(std::to_string(v))); }
+  static uint32_t LetterTerm(const std::string& l) { return MkSym(syms.Get(l + "*")); }
+  //A letter standing for a number: x*, k* (one letter, said as a name), x₀*, α* (written), ?1 (a rule's variable)
+  static bool LetterName(const std::string& n) {
+    if (n.empty()) { return false; }
+    int k;
+    uint32_t cp = CodeAt(n, 0, k);
+    if (!(cp < 0x80 && std::isalpha((unsigned char)cp)) && !Greek(cp)) { return false; }
+    for (size_t i = k; i < n.size();) {  //x₀, x_i
+      int m;
+      uint32_t c2 = CodeAt(n, i, m);
+      if (Sub(c2)) { i += m; continue; }
+      if (c2 == '_' && i + 1 < n.size()) { return true; }
+      return false;
+    }
+    return true;
+  }
+  static bool IsLetter(uint32_t t, std::string& l) {
+    Term x = World::T(t);
+    if (x.k != TK::Sym) { return false; }
+    std::string n = World::Name(t);
+    if (n.starts_with("?")) { l = n; return true; }
+    bool star = n.ends_with("*");
+    while (n.ends_with("*")) { n.pop_back(); }
+    //if (n.size() != 1 || !std::isalpha((unsigned char)n[0]) || n == "a" || n == "i") { return false; }
+    if (!LetterName(n) || (!star && (n == "a" || n == "i"))) { return false; }  //a, i (said): words; a*, i* (written): letters
+    if (x.s && World::BranchOf(t) != "noun") { return false; }
+    l = n;
+    return true;
+  }
+  static std::string Op(uint32_t h) {
+    std::string n = tree.Name(World::NodeOf(h));
+    return World::BranchOf(h) == "operator" ? n : "";
+  }
+  //of(the(sum), and(A, B)) => plus, A, B; "" if t isn't one
+  static std::string OfPhrase(uint32_t t, std::vector<uint32_t>& parts) {
+    if (World::T(t).k != TK::App || World::Arity(t) != 2) { return ""; }
+    uint32_t n = World::Arg(t, 1), a = World::Arg(t, 2), kn = 0;
+    if (World::Name(World::Head(t)) == "POSSESSIVE") { kn = a; a = n; }  //in normal form: POSSESSIVE(and(x, y), sum)
+    else if (World::Name(World::Head(t)) == "of" && World::T(n).k == TK::App && World::Arity(n) == 1 && World::Name(World::Head(n)) == "the") { kn = World::Arg(n, 1); }
+    else { return ""; }
+    std::string k = tree.Name(World::NodeOf(kn));
+    std::string op = k == "sum" ? "plus" : k == "product" ? "times" : k == "difference" ? "minus" : "";
+    if (op.empty()) { return ""; }
+    parts.clear();
+    if (World::T(a).k == TK::App && World::Name(World::Head(a)) == "and") { for (int i = 1; i <= World::Arity(a); i++) { parts.push_back(World::Arg(a, i)); } }
+    else { parts.push_back(a); }
+    return op;
+  }
+  static bool IsWitness(uint32_t t) {
+    return World::T(t).k == TK::App && World::Arity(t) == 1 && World::Name(World::Head(t)) == "some" && tree.Name(World::NodeOf(World::Arg(t, 1))) == "number";
+  }
+  static Poly Apply(const std::string& op, const Poly& a, const Poly& b) { return op == "plus" ? a + b : op == "minus" ? a - b : a * b; }
+  static std::string Sign(const std::string& op) { return op == "plus" ? "+" : op == "minus" ? "−" : "·"; }  //said => written
+  /* An expression is said flat, so its parse is only an order of words: two times k plus one is (two times k) plus
+     one, though parsed times(2, plus(k, 1)). It's read again from that order (Flatten): times binds first, then
+     plus and minus left to right. A function's value (f of X, f a letter) takes as its argument, by default, all up
+     to the next function said: p of m plus n is p(m + n), p of m times p of n is p(m) times p(n). In a definition's
+     right side (below: what's defined, n plus one) it takes the longest that's smaller, as a definition works down:
+     f of n plus two times n plus one is f(n) + 2n + 1. What was written (+(n*, 1): Notation.h) has its structure
+     already: one piece, read as it is (StructEx).
+     PROBLEM: pauses would settle it (f of n, plus one); speech can't be read back yet */
+  struct Tok { int k = 0; uint32_t t = 0; std::string s; };  //k: 0 a number said (t), 1 an operator (s: plus), 2 a function (s: f, said f of)
+  static void Flatten(uint32_t t, std::vector<Tok>& out) {
+    if (World::T(t).k == TK::App && World::Arity(t) == 2) {
+      if (std::string op = Op(World::Head(t)); !op.empty()) {
+        Flatten(World::Arg(t, 1), out);
+        out.push_back({1, 0, op});
+        Flatten(World::Arg(t, 2), out);
+        return;
+      }
+      std::string f;
+      if (World::Name(World::Head(t)) == "of" && IsLetter(World::Arg(t, 1), f) && !f.starts_with("?")) {
+        out.push_back({2, 0, f});
+        Flatten(World::Arg(t, 2), out);
+        return;
+      }
+    }
+    out.push_back({0, t, ""});
+  }
+  //A term built from a written formula (Notation.h): its head is the notation's (+, ^, Σ, ⊕, \dsum)
+  static bool Written(uint32_t t) { return World::T(t).k == TK::App && World::T(World::Head(t)).k == TK::Sym && notation.IsHead(World::Name(World::Head(t))); }
+  static bool StructEx(uint32_t t, Ex& e) {
+    std::string h = World::Name(World::Head(t));
+    std::vector<Ex> a;
+    for (int i = (h == "Σ" ? 2 : 1); i <= World::Arity(t); i++) {
+      Ex x;
+      if (!ExOf(World::Arg(t, i), x)) { return false; }
+      a.push_back(x);
+    }
+    e = Ex::Op(h, a);
+    if (h == "Σ") {
+      std::string l;
+      if (World::Arity(t) != 4 || !IsLetter(World::Arg(t, 1), l)) { return false; }
+      e.name = l;
+    }
+    return true;
+  }
+  //One number said or written: 3, x, some number, the sum of x and y, n² + 1, fib(n)
+  static bool Leaf(uint32_t t, Ex& e) {
+    std::string l;
+    double v;
+    if (World::IsNumeral(t) && NumberToken(World::Name(t), v) && v == (long long)v) { e = Ex::Num((long long)v); return true; }
+    if (IsWitness(t)) { e = Ex::Var("#"); return true; }
+    if (IsLetter(t, l)) { e = Ex::Var(l); return true; }
+    if (World::T(t).k == TK::Sym && World::Name(t) == "…") { e = Ex::Op("…", {}); return true; }
+    if (Written(t)) { return StructEx(t, e); }
+    if (World::T(t).k == TK::App && World::Arity(t) == 2 && World::Name(World::Head(t)) == "of" && World::T(World::Arg(t, 1)).k == TK::Sym) {  //fib(n), f(x, y)
+      std::string f = World::Name(World::Arg(t, 1));
+      while (f.ends_with("*")) { f.pop_back(); }
+      uint32_t arg = World::Arg(t, 2);
+      if (f.empty() || World::T(World::Arg(t, 1)).s) { return false; }
+      e = Ex::Of(f, {});
+      bool tuple = World::T(arg).k == TK::App && World::Name(World::Head(arg)) == "tuple";
+      for (int i = 1; i <= (tuple ? World::Arity(arg) : 1); i++) {
+        Ex x;
+        if (!ExOf(tuple ? World::Arg(arg, i) : arg, x)) { return false; }
+        e.a.push_back(x);
+      }
+      return true;
+    }
+    std::vector<uint32_t> parts;
+    if (std::string op = OfPhrase(t, parts); !op.empty() && parts.size() >= 2) {
+      if (!ExOf(parts[0], e)) { return false; }
+      for (int i = 1; i < parts.size(); i++) {
+        Ex q;
+        if (!ExOf(parts[i], q)) { return false; }
+        e = Ex::Op(Sign(op), {e, q});
+      }
+      return true;
+    }
+    return false;
+  }
+  struct Seq { const std::vector<Tok>& v; const Poly* below = nullptr; };
+  static bool SeqSum(const Seq& s, int& i, int end, Ex& p) {
+    if (!SeqProd(s, i, end, p)) { return false; }
+    while (i < end && s.v[i].k == 1 && s.v[i].s != "times") {
+      std::string op = s.v[i++].s;
+      Ex q;
+      if (!SeqProd(s, i, end, q)) { return false; }
+      p = Ex::Op(Sign(op), {p, q});
+    }
+    return true;
+  }
+  static bool SeqProd(const Seq& s, int& i, int end, Ex& p) {
+    if (!SeqFactor(s, i, end, p)) { return false; }
+    while (i < end && s.v[i].k == 1 && s.v[i].s == "times") {
+      i++;
+      Ex q;
+      if (!SeqFactor(s, i, end, q)) { return false; }
+      p = Ex::Op("·", {p, q});
+    }
+    return true;
+  }
+  static bool SeqFactor(const Seq& s, int& i, int end, Ex& p) {
+    if (i >= end) { return false; }
+    const Tok& t = s.v[i];
+    if (t.k == 0) { i++; return Leaf(t.t, p); }
+    if (t.k != 2) { return false; }
+    int a = i + 1, e = end;
+    for (int j = a + 1; j < end; j++) { if (s.v[j].k == 2) { e = j - 1; break; } }  //up to the next function said
+    if (s.below) {  //a definition's right side: the longest argument smaller than what's defined
+      for (int x = end; x > a; x--) {
+        if ((x < end && s.v[x].k != 1) || s.v[x - 1].k != 0) { continue; }
+        int k = a;
+        Ex q;
+        Poly qp;
+        if (!SeqSum(s, k, x, q) || k != x || !Eval(q, qp)) { continue; }
+        Poly d = *s.below - qp;
+        if (d.Const() && d.Value() > 0) { e = x; break; }
+      }
+    }
+    int k = a;
+    Ex q;
+    if (e <= a || !SeqSum(s, k, e, q) || k != e) { return false; }
+    i = e;
+    //p = Ex::Of(t.s, {q});
+    p = q.op == "tuple" ? Ex::Of(t.s, q.a) : Ex::Of(t.s, {q});  //x(m, n): its arguments, not one tuple
+    return true;
+  }
+  /* t as an expression (said: read flat; written: as it is); false if t isn't one */
+  static bool ExOf(uint32_t t, Ex& e, const Poly* below = nullptr) {
+    std::vector<Tok> v;
+    Flatten(t, v);
+    Seq s{v, below};
+    int i = 0;
+    return SeqSum(s, i, v.size(), e) && i == v.size();
+  }
+  /* t's normal form; false if t isn't an expression */
+  static bool ToPoly(uint32_t t, Poly& p, const Poly* below = nullptr) {
+    Ex e;
+    return ExOf(t, e, below) && Eval(e, p);
+  }
+  /* Before Ex (2026-12-15): read straight to Poly
+  static bool Leaf(uint32_t t, Poly& p) {
+    std::string l;
+    double v;
+    if (World::IsNumeral(t) && NumberToken(World::Name(t), v) && v == (long long)v) { p = Poly::Num((long long)v); return true; }
+    if (IsWitness(t)) { p = Poly::Letter("#"); return true; }
+    if (IsLetter(t, l)) { p = Poly::Letter(l); return true; }
+    std::vector<uint32_t> parts;
+    if (std::string op = OfPhrase(t, parts); !op.empty() && parts.size() >= 2) {
+      if (!ToPoly(parts[0], p)) { return false; }
+      for (int i = 1; i < parts.size(); i++) {
+        Poly q;
+        if (!ToPoly(parts[i], q)) { return false; }
+        p = Apply(op, p, q);
+      }
+      return true;
+    }
+    return false;
+  }
+  (SeqSum, SeqProd, SeqFactor as above, building Poly: Apply(op, p, q), p * q, Poly::App(t.s, q))
+  static bool ToPoly(uint32_t t, Poly& p, const Poly* below = nullptr) {
+    std::vector<Tok> v;
+    Flatten(t, v);
+    Seq s{v, below};
+    int i = 0;
+    return SeqSum(s, i, v.size(), p) && i == v.size();
+  }
+  */
+  /* An expression's normal form: sums, differences, products; powers to a number (n² = n times n); division where
+     it's exact; a told symbol by its definition (Notation.h Expand); a sum (Σ, or a series: 1 + 2 + … + n) as a
+     function value (SUMS). False if it has no normal form (a vector, 2ⁿ) */
+  static bool Eval(const Ex& e, Poly& p) {
+    if (e.IsNum()) { p = Poly::Num(e.v); return true; }
+    if (e.IsVar()) { p = Poly::Letter(e.name); return true; }
+    if (e.op == "+" || e.op == "−" || e.op == "·") {
+      if (e.op == "+") {  //1 + 3 + … + (2n + 1): a sum
+        std::vector<Ex> ts;
+        Terms(e, ts);
+        for (const Ex& x : ts) {
+          if (x.op != "…") { continue; }
+          Ex sum;
+          return Settle(ts, sum) && Eval(sum, p);
+        }
+      }
+      Poly a, b;
+      if (e.a.size() != 2 || !Eval(e.a[0], a) || !Eval(e.a[1], b)) { return false; }
+      p = e.op == "+" ? a + b : e.op == "−" ? a - b : a * b;
+      return true;
+    }
+    if (e.op == "neg") { Poly a; if (!Eval(e.a[0], a)) { return false; } p = a * -1; return true; }
+    if (e.op == "^") {
+      Poly b, x;
+      if (!Eval(e.a[0], b) || !Eval(e.a[1], x) || !x.Const() || x.Value() < 0 || x.Value() > 64) { return false; }
+      p = Poly::Num(1);
+      for (long long k = 0; k < x.Value(); k++) { p = p * b; }
+      return true;
+    }
+    if (e.op == "/") {
+      Poly a, b;
+      return Eval(e.a[0], a) && Eval(e.a[1], b) && b.Const() && a.Divides(b.Value(), p);
+    }
+    if (e.op == "of") {
+      Poly a;
+      if (e.a.size() != 1 || !Eval(e.a[0], a)) { return false; }
+      p = Poly::App(e.name, a);
+      return true;
+    }
+    if (e.op == "Σ") {
+      Poly from, to, body;
+      if (e.a.size() != 3 || !Eval(e.a[0], from) || !from.Const() || !Eval(e.a[1], to) || !Eval(e.a[2], body)) { return false; }
+      body = body.Subst(e.name, Poly::Letter("#i"));
+      std::string n = "Σ" + std::to_string(from.Value()) + "[" + body.Key() + "]";
+      sumDefs[n] = {e.name, body, from.Value(), e.v == 1};  //written as it was read last
+      p = Poly::App(n, to);
+      return true;
+    }
+    Ex x;
+    if (notation.IsHead(e.op) && Expand(e, x)) { return Eval(x, p); }  //a ⊕ b, told
+    return false;
+  }
+  static void Terms(const Ex& e, std::vector<Ex>& out) {  //a + b + c, left to right
+    if (e.op == "+") { Terms(e.a[0], out); out.push_back(e.a[1]); } else { out.push_back(e); }
+  }
+  /* A series as a sum: 1 + 3 + 5 + … + (2n + 1) is Σ_{i=0}^{n} (2i + 1). The last term says the body (the letter
+     the first lacks is where the index goes: 2i + 1, up to n); the start is the index giving the first term (a
+     number, or a letter of it: f(a) + … + f(N) from a), checked against the terms before the ellipsis. Numbers
+     alone (1 + 2 + … + 100): the first two terms' step */
+  static bool Settle(const std::vector<Ex>& ts, Ex& out) {
+    int dots = -1;
+    for (int k = 0; k < ts.size(); k++) { if (ts[k].op == "…") { if (dots >= 0) { return false; } dots = k; } }
+    if (dots < 1 || dots != (int)ts.size() - 2) { return false; }
+    auto vars = [](const Ex& x) { std::set<std::string> ls; VarsOf(x, ls); return ls; };
+    std::set<std::string> all;
+    for (const Ex& x : ts) { for (const std::string& l : vars(x)) { all.insert(l); } }
+    std::string var;
+    for (const char* c : {"i", "j", "k", "m", "r", "s", "t"}) { if (!all.contains(c)) { var = c; break; } }
+    if (var.empty()) { return false; }
+    const Ex& last = ts.back();
+    std::set<std::string> lv = vars(last), fv = vars(ts[0]), fresh;
+    for (const std::string& l : lv) { if (!fv.contains(l)) { fresh.insert(l); } }
+    auto same = [](const Ex& a, const Ex& b) { Poly x, y; return Eval(a, x) && Eval(b, y) && x == y; };
+    if (fresh.size() == 1) {
+      std::string bound = *fresh.begin();
+      Ex body = SubstVar(last, bound, Ex::Var(var));
+      std::vector<Ex> starts;
+      for (long long c = -1; c <= 20; c++) { starts.push_back(Ex::Num(c)); }
+      for (const std::string& l : fv) { starts.push_back(Ex::Var(l)); }
+      for (const Ex& c : starts) {
+        bool ok = true;
+        for (int k = 0; k < dots && ok; k++) {
+          Ex at = k == 0 ? c : c.IsNum() ? Ex::Num(c.v + k) : Ex::Op("+", {c, Ex::Num(k)});
+          ok = same(SubstVar(body, var, at), ts[k]);
+        }
+        if (!ok) { continue; }
+        out = Ex::Op("Σ", {c, Ex::Var(bound), body});
+        out.name = var;
+        out.v = 1;
+        return true;
+      }
+      return false;
+    }
+    Poly t0, t1, tl;
+    if (!fresh.empty() || dots < 2 || !Eval(ts[0], t0) || !Eval(ts[1], t1) || !Eval(last, tl) || !t0.Const()) { return false; }
+    Poly d = t1 - t0, n;
+    if (!d.Const() || !d.Value() || !(tl - t0).Divides(d.Value(), n) || !n.Const() || n.Value() < 0) { return false; }
+    out = Ex::Op("Σ", {Ex::Num(0), Ex::Num(n.Value()), FromPoly(t0 + Poly::Letter(var) * d.Value())});
+    out.name = var;
+    out.v = 1;
+    return true;
+  }
+  static void VarsOf(const Ex& e, std::set<std::string>& out) {  //the letters (not functions, not a sum's own index)
+    if (e.IsVar()) { out.insert(e.name); }
+    std::set<std::string> in;
+    for (const Ex& x : e.a) { VarsOf(x, in); }
+    if (e.op == "Σ") { in.erase(e.name); }
+    out.insert(in.begin(), in.end());
+  }
+  //An expression as a term (a meaning): +(n*, 1), of(f*, n*), Σ(i*, 1, n*, i*), ⊕(x*, y*)
+  static uint32_t TermOf(const Ex& e) {
+    if (e.IsNum()) { return e.v < 0 ? MkApp(MkSym(syms.Get("neg")), {Num(-e.v)}) : Num(e.v); }
+    if (e.IsVar()) { return LetterTerm(e.name); }
+    if (e.op == "…") { return MkSym(syms.Get("…")); }
+    if (e.op == "of") {
+      uint32_t f = LetterName(e.name) ? LetterTerm(e.name) : MkSym(syms.Get(e.name + "*"));
+      std::vector<uint32_t> a;
+      for (const Ex& x : e.a) { a.push_back(TermOf(x)); }
+      return MkApp(World::Word("of", "preposition"), {f, a.size() == 1 ? a[0] : MkApp(MkSym(syms.Get("tuple")), a)});
+    }
+    std::vector<uint32_t> a;
+    if (e.op == "Σ") { a.push_back(LetterTerm(e.name)); }
+    for (const Ex& x : e.a) { a.push_back(TermOf(x)); }
+    return MkApp(MkSym(syms.Get(e.op)), a);
+  }
+  /* A written relation as a statement: a = b is being (a is b), a > b greater than, a ≥ b at least, a ≠ b not */
+  static uint32_t StatementOf(const Ex& e) {
+    uint32_t l = TermOf(e.a[0]), r = TermOf(e.a[1]);
+    if (e.op == ">" || e.op == "<") { r = MkApp(World::Word("than", "preposition"), {MkSym(syms.Get(e.op == ">" ? "greater*" : "less*")), r}); }
+    else if (e.op == "≥" || e.op == "≤") { r = MkApp(World::Word("at", "preposition"), {MkSym(syms.Get(e.op == "≥" ? "least*" : "most*")), r}); }
+    else if (e.op == "≠") { r = MkApp(World::Word("not"), {r}); }
+    return World::Present(MkApp(World::Word("be", "action"), {l, r}));  //as said: be(...), being the concept
+  }
+  //A normal form written: highest degree first, letters before function values, n·n as n²
+  static Ex FromPoly(const Poly& p) {
+    if (p.c.empty()) { return Ex::Num(0); }
+    std::vector<std::pair<Mono, long long>> ms;
+    for (auto& [m, v] : p.c) { if (!m.empty()) { ms.push_back({m, v}); } }
+    std::ranges::stable_sort(ms, [](auto& a, auto& b) { return a.first.size() > b.first.size(); });
+    if (p.c.contains({})) { ms.push_back({{}, p.c.at({})}); }
+    Ex e;
+    bool first = true;
+    for (auto& [m, v] : ms) {
+      Ex x = MonoEx(m, v < 0 ? -v : v);
+      if (first) { e = v < 0 ? (x.IsNum() ? Ex::Num(v) : Ex::Op("neg", {x})) : x; first = false; continue; }
+      e = Ex::Op(v < 0 ? "−" : "+", {e, x});
+    }
+    return e;
+  }
+  static Ex MonoEx(const Mono& m, long long k) {
+    std::vector<std::string> fs;
+    for (const std::string& x : m) { if (!Poly::IsApp(x)) { fs.push_back(x); } }
+    for (const std::string& x : m) { if (Poly::IsApp(x)) { fs.push_back(x); } }
+    Ex e;
+    bool any = false;
+    for (size_t i = 0; i < fs.size();) {
+      size_t j = i;
+      while (j < fs.size() && fs[j] == fs[i]) { j++; }
+      Ex f = Poly::IsApp(fs[i]) ? AppEx(fs[i]) : Ex::Var(fs[i]);
+      if (j - i > 1) { f = Ex::Op("^", {f, Ex::Num(j - i)}); }
+      e = any ? Ex::Op("·", {e, f}) : f;
+      any = true;
+      i = j;
+    }
+    if (!any) { return Ex::Num(k); }
+    return k == 1 ? e : Ex::Op("·", {Ex::Num(k), e});
+  }
+  static Ex AppEx(const std::string& a) {  //f(m + 1), or a sum: Σ_{i=1}^{m+1} i (as it was read: 1 + 2 + … + (m + 1))
+    std::string f = Poly::Fn(a);
+    Poly arg = Poly::Arg(a);
+    auto it = sumDefs.find(f);
+    if (it == sumDefs.end()) { return Ex::Of(f, {FromPoly(arg)}); }
+    const SumDef& d = it->second;
+    std::string var = d.var;
+    std::set<std::string> ls = arg.Letters();
+    for (const char* c : {"i", "j", "k", "m", "r", "s", "t"}) { if (!ls.contains(var)) { break; } var = c; }
+    Ex e = Ex::Op("Σ", {Ex::Num(d.from), FromPoly(arg), FromPoly(d.body.Subst("#i", Poly::Letter(var)))});
+    e.name = var;
+    e.v = d.series ? 1 : 0;  //written as a series (Unseries) unless a told notation takes it
+    return e;
+  }
+  /* Written, a sum is first a sum (a series read: Σ, so a told notation can take it: Fold), then a series again if
+     it was read as one: body(a) + body(a + 1) + … + body(n), or listed when there are few */
+  static Ex Seriesed(const Ex& e) {
+    Ex r = e;
+    for (Ex& x : r.a) { x = Seriesed(x); }
+    if (r.op != "+") { return r; }
+    std::vector<Ex> ts;
+    Terms(r, ts);
+    Ex sum;
+    for (const Ex& x : ts) { if (x.op == "…") { return Settle(ts, sum) ? sum : r; } }
+    return r;
+  }
+  static Ex Unseries(const Ex& e) {
+    Ex r = e;
+    for (Ex& x : r.a) { x = Unseries(x); }
+    Poly body, to, from;
+    if (r.op != "Σ" || r.v != 1 || !Eval(r.a[2], body) || !Eval(r.a[1], to) || !Eval(r.a[0], from) || !from.Const()) { return r; }
+    long long a = from.Value();
+    auto at = [&](const Poly& x) { return FromPoly(body.Subst(r.name, x)); };
+    if (to.Const() && to.Value() <= a + 2) {  //few enough to list
+      if (to.Value() < a) { return Ex::Num(0); }
+      Ex s = at(Poly::Num(a));
+      for (long long c = a + 1; c <= to.Value(); c++) { s = Ex::Op("+", {s, at(Poly::Num(c))}); }
+      return s;
+    }
+    return Ex::Op("+", {Ex::Op("+", {Ex::Op("+", {at(Poly::Num(a)), at(Poly::Num(a + 1))}), Ex::Op("…", {})}), at(to)});
+  }
+  /* Before reading again from the order said (2026-12-14): kept for reference
+  static bool ToPolyTree(uint32_t t, Poly& p) {
+    std::string l;
+    double v;
+    if (World::IsNumeral(t) && NumberToken(World::Name(t), v) && v == (long long)v) { p = Poly::Num((long long)v); return true; }
+    if (IsWitness(t)) { p = Poly::Letter("#"); return true; }
+    if (IsLetter(t, l)) { p = Poly::Letter(l); return true; }
+    std::vector<uint32_t> parts;
+    if (std::string op = OfPhrase(t, parts); !op.empty() && parts.size() >= 2) {
+      if (!ToPoly(parts[0], p)) { return false; }
+      for (int i = 1; i < parts.size(); i++) {
+        Poly q;
+        if (!ToPoly(parts[i], q)) { return false; }
+        p = Apply(op, p, q);
+      }
+      return true;
+    }
+    if (World::T(t).k != TK::App || World::Arity(t) != 2) { return false; }
+    std::string op = Op(World::Head(t));
+    if (op.empty()) { return false; }
+    uint32_t a = World::Arg(t, 1), b = World::Arg(t, 2);
+    if (op == "times" && World::T(b).k == TK::App && World::Arity(b) == 2 && (Op(World::Head(b)) == "plus" || Op(World::Head(b)) == "minus")) {  //flat: times first
+      return ToPoly(MkApp(World::Head(b), {MkApp(World::Head(t), {a, World::Arg(b, 1)}), World::Arg(b, 2)}), p);
+    }
+    Poly x, y;
+    if (!ToPoly(a, x) || !ToPoly(b, y)) { return false; }
+    p = Apply(op, x, y);
+    return true;
+  }
+  */
+  //A letter, or a function's value: of(f*, plus(n*, 1))
+  static uint32_t FactorTerm(const std::string& x) {
+    if (!Poly::IsApp(x)) { return LetterTerm(x); }
+    if (sumDefs.contains(Poly::Fn(x))) { return TermOf(AppEx(x)); }  //a sum: as written
+    return MkApp(World::Word("of", "preposition"), {LetterTerm(Poly::Fn(x)), ToTerm(Poly::Arg(x))});
+  }
+  //A product of letters times k, as a term: times(2, times(k, m))
+  static uint32_t MonoTerm(const Mono& m, long long k) {
+    uint32_t t = 0, times = World::Word("times", "operator");
+    //for (const std::string& x : m) { t = t ? MkApp(times, {t, LetterTerm(x)}) : LetterTerm(x); }
+    for (const std::string& x : m) { t = t ? MkApp(times, {t, FactorTerm(x)}) : FactorTerm(x); }
+    if (!t) { return Num(k); }
+    return k == 1 ? t : MkApp(times, {Num(k), t});
+  }
+  //p as a term, letters first, said flat: two times k plus two times m plus one
+  static uint32_t ToTerm(const Poly& p) {
+    if (p.c.empty()) { return Num(0); }
+    std::vector<std::pair<Mono, long long>> ms;
+    for (auto& [m, v] : p.c) { if (!m.empty()) { ms.push_back({m, v}); } }
+    std::ranges::stable_sort(ms, [](auto& a, auto& b) { return a.first.size() > b.first.size(); });  //highest degree first: k times k plus two times k
+    if (p.c.contains({})) { ms.push_back({{}, p.c.at({})}); }
+    uint32_t t = 0;
+    for (auto& [m, v] : ms) {
+      if (!t) { t = v < 0 && !m.empty() ? MkApp(World::Word("minus", "operator"), {Num(0), MonoTerm(m, -v)}) : MonoTerm(m, v); continue; }
+      t = MkApp(World::Word(v < 0 ? "minus" : "plus", "operator"), {t, MonoTerm(m, v < 0 ? -v : v)});
+    }
+    return t;
+  }
+  //Several numbers as one: the sum of k and m (one: itself)
+  static uint32_t SumTerm(const std::vector<uint32_t>& parts) {
+    if (parts.size() == 1) { return parts[0]; }
+    return MkApp(World::Word("of", "preposition"), {MkApp(World::Word("the", "determiner"), {World::Word("sum", "noun")}), World::And(parts)});
+  }
+  /* k times q, q said as one number: two times the sum of k and m (not two times k plus m); with some taken away,
+     the difference of what's added and what's taken: two times the difference of j and the sum of k and m */
+  static uint32_t Factored(long long k, const Poly& q) {
+    std::vector<uint32_t> pos, neg;
+    std::vector<std::pair<Mono, long long>> ms(q.c.begin(), q.c.end());
+    std::ranges::stable_sort(ms, [](auto& a, auto& b) { return a.first.size() > b.first.size(); });  //highest degree first
+    //for (auto& [m, v] : q.c) { if (!m.empty()) { (v > 0 ? pos : neg).push_back(MonoTerm(m, v < 0 ? -v : v)); } }
+    for (auto& [m, v] : ms) { if (!m.empty()) { (v > 0 ? pos : neg).push_back(MonoTerm(m, v < 0 ? -v : v)); } }
+    if (q.c.contains({})) { long long v = q.c.at({}); (v > 0 ? pos : neg).push_back(Num(v < 0 ? -v : v)); }
+    uint32_t inner = ToTerm(q);
+    if (!pos.empty() && neg.empty() && pos.size() > 1) { inner = SumTerm(pos); }
+    else if (!pos.empty() && !neg.empty()) { inner = MkApp(World::Word("of", "preposition"), {MkApp(World::Word("the", "determiner"), {World::Word("difference", "noun")}), MkApp(World::Word("and", "conjunction"), {SumTerm(pos), SumTerm(neg)})}); }
+    return k == 1 ? inner : MkApp(World::Word("times", "operator"), {Num(k), inner});
+  }
+
+  /******************** DEFINITIONS ***********************/
+  /* A told definition with a witness: adj (even) is k times some number plus d (2, 0). unfold: being adj gives
+     the number (if x is even, x is two times some number); fold: the shape makes adj (if x is two times some
+     number, x is even). Both: if and only if */
+  struct Def { uint32_t adj = 0; long long k = 0, d = 0; bool unfold = false, fold = false; };
+  std::vector<Def> Defs() const {
+    std::vector<Def> out;
+    auto shape = [](uint32_t x, long long& k, long long& d) {  //k times # plus d
+      Poly p;
+      if (!ToPoly(x, p) || !p.Letters().contains("#") || p.Letters().size() != 1) { return false; }
+      for (auto& [m, v] : p.c) { if (m.size() > 1) { return false; } }
+      k = p.c.contains({"#"}) ? p.c.at({"#"}) : 0;
+      d = p.Value();
+      return k > 0 && d >= 0 && d < k;
+    };
+    auto being = [](uint32_t t, uint32_t& who, uint32_t& what) {
+      bool neg = false;
+      uint32_t c = World::Untensed(t, neg);
+      if (neg || World::T(c).k != TK::App || World::Arity(c) != 2 || tree.Name(World::NodeOf(World::Head(c))) != "being") { return false; }
+      who = World::Arg(c, 1);
+      what = World::Arg(c, 2);
+      return true;
+    };
+    for (auto [r, sure] : w.Rules()) {
+      if (!sure.Believed()) { continue; }
+      uint32_t w1, x1, w2, x2;
+      if (!being(World::Arg(r, 1), w1, x1) || !being(World::Arg(r, 2), w2, x2) || w1 != w2) { continue; }
+      long long k, d;
+      bool adj1 = World::BranchOf(x1) == "adjective", adj2 = World::BranchOf(x2) == "adjective";
+      Def df;
+      if (adj1 && shape(x2, k, d)) { df = {x1, k, d, false, true}; }       //x is even if x is 2k
+      else if (adj2 && shape(x1, k, d)) { df = {x2, k, d, true, false}; }  //x is 2k if x is even
+      else { continue; }
+      bool merged = false;
+      for (Def& o : out) { if (o.adj == df.adj && o.k == df.k && o.d == df.d) { o.unfold |= df.unfold; o.fold |= df.fold; merged = true; } }
+      if (!merged) { out.push_back(df); }
+    }
+    return out;
+  }
+  const Def* DefOf(const std::vector<Def>& ds, uint32_t adj) const {
+    for (const Def& d : ds) { if (d.adj == adj) { return &d; } }
+    return nullptr;
+  }
+
+  /******************** RECURSION ***********************/
+  /* A function told by its values (f a letter): at numbers (f of zero is zero) and a step down (f of n plus one is
+     f of n plus two times n plus one): f(x + s) from values below it. Its definition is the order it works down in,
+     which is the induction that fits it (INDUCTION).
+     PROBLEM: only one argument, stepping down by a number; f of n minus one, two arguments (a of m and n),
+     structures other than numbers (lists, trees: their constructors told) aren't read yet */
+  struct FnDef { std::string fn, x; long long s = 0; Poly body; std::map<long long, Poly> base; };
+  std::map<std::string, FnDef> Fns() const {
+    std::map<std::string, FnDef> out;
+    for (const Fact& f : w.facts) {
+      if (!f.sure.Believed()) { continue; }
+      bool neg = false;
+      uint32_t c = World::Untensed(f.term, neg);
+      if (neg || World::T(c).k != TK::App || World::Arity(c) != 2 || tree.Name(World::NodeOf(World::Head(c))) != "being") { continue; }
+      uint32_t l = World::Arg(c, 1), r = World::Arg(c, 2);
+      std::vector<Tok> v;
+      Flatten(l, v);
+      Poly lp, rp;
+      std::string at;
+      if (v.empty() || v[0].k != 2 || !ToPoly(l, lp) || !lp.IsAtom(at)) { continue; }
+      Poly a = Poly::Arg(at);
+      FnDef& d = out[Poly::Fn(at)];
+      d.fn = Poly::Fn(at);
+      if (a.Const()) {  //f of zero is zero
+        if (ToPoly(r, rp)) { d.base[a.Value()] = rp; }
+        continue;
+      }
+      std::set<std::string> ls = a.Letters();  //f of n plus s
+      if (ls.size() != 1 || !(a - Poly::Letter(*ls.begin())).Const() || a.Value() <= 0 || !ToPoly(r, rp, &a)) { continue; }
+      d.x = *ls.begin();
+      d.s = a.Value();
+      d.body = rp;
+    }
+    for (auto& [n, sd] : sumDefs) {  //sums read (SUMS): S(t + 1) = S(t) + body(t + 1), S(a) = body(a), S(a − 1) = 0
+      FnDef& d = out[n];
+      d.fn = n;
+      d.x = "#t";
+      d.s = 1;
+      d.body = Poly::App(n, Poly::Letter("#t")) + sd.body.Subst("#i", Poly::Letter("#t") + Poly::Num(1));
+      d.base[sd.from] = sd.body.Subst("#i", Poly::Num(sd.from));
+      if (sd.from >= 1) { d.base[sd.from - 1] = Poly{}; }
+    }
+    return out;
+  }
+  /* Function values worked out by their definitions: at a number, to the end (f of three: nine); at something plus
+     s or more, down to below it (f of m plus one: f of m plus two times m plus one). by: the functions used */
+  static Poly Unfold(const Poly& p, const std::map<std::string, FnDef>& fs, std::set<std::string>* by = nullptr) {
+    Poly cur = p;
+    for (int round = 0; round < 256; round++) {
+      bool any = false;
+      for (const std::string& a : cur.Apps()) {
+        auto it = fs.find(Poly::Fn(a));
+        if (it == fs.end()) { continue; }
+        const FnDef& d = it->second;
+        Poly arg = Poly::Arg(a), put;
+        if (arg.Const() && d.base.contains(arg.Value())) { put = d.base.at(arg.Value()); }
+        else if (d.s > 0 && arg.Value() >= d.s) { put = d.body.Subst(d.x, arg - Poly::Num(d.s)); }
+        else { continue; }
+        cur = cur.SubstApp(a, put);
+        if (by) { by->insert(d.fn); }
+        any = true;
+        break;
+      }
+      if (!any) { break; }
+    }
+    return cur;
+  }
+  bool HasFns(const Poly& p, const std::map<std::string, FnDef>& fs) const {
+    for (const std::string& a : p.Apps()) { if (fs.contains(Poly::Fn(a))) { return true; } }
+    return false;
+  }
+  /* Is p at least zero (more than zero: strict), each letter a whole number from its least (low)? Put each letter
+     as its least plus a number (m: three plus m), every multiplier is then at least zero. why: the letters whose
+     least mattered */
+  static bool NonNeg(const Poly& p, const std::map<std::string, long long>& low, bool strict, std::set<std::string>* why = nullptr) {
+    if (!p.Apps().empty()) { return false; }
+    Poly q = p;
+    for (auto& [l, v] : low) {
+      if (!v || !p.Letters().contains(l)) { continue; }
+      q = q.Subst(l, Poly::Letter(l) + Poly::Num(v));
+      if (why) { why->insert(l); }
+    }
+    for (auto& [m, v] : q.c) { if (v < 0) { return false; } }
+    return !strict || q.Value() > 0;
+  }
+
+  /******************** PROOFS ***********************/
+  /* What's to be shown: expr (in letters) is adj, or isn't (neg); hyps: what each letter is (x: even). said: the
+     expression as said (the sum of x and y) */
+  struct Goal {
+    Poly expr;
+    uint32_t said = 0, adj = 0;
+    bool neg = false;
+    char rel = 0;                                         //0: expr is adj; '=': is rhs; '>': greater than rhs; 'g': at least rhs (less, at most: the sides swapped)
+    Poly rhs;
+    uint32_t rsaid = 0;
+    std::map<std::string, long long> low;                 //a letter's least (n is at least three: 3; more than two: 3)
+    std::vector<std::pair<std::string, uint32_t>> hyps;  //letter => adjective, in order
+    std::vector<std::string> intro;                       //how the letters were taken (Let x and y be even numbers)
+  };
+  std::vector<std::string> steps;  //the proof, said
+  std::set<std::string> used;      //letters taken
+  static std::string Say(uint32_t t) { Speaker sp; bool ok; return sp.Say(t, ok); }
+  //Written math keeps its letters' case (F(n) isn't f(n)): only words are capitalized
+  static std::string Capital(std::string s) { if (!s.empty() && !Notated()) { s[0] = std::toupper((unsigned char)s[0]); } return s; }
+  static std::string Lower(std::string s) { if (!s.empty() && !Notated() && !(s.size() > 1 && s[0] == 'I' && s[1] == ' ')) { s[0] = std::tolower((unsigned char)s[0]); } return s; }
+  static std::string Bare(std::string s) { if (!s.empty() && (s.back() == '.' || s.back() == '?')) { s.pop_back(); } return s; }
+  static uint32_t Is(uint32_t who, uint32_t what) { return World::Present(MkApp(World::Word("being", "action"), {who, what})); }
+  static std::string Adj(uint32_t a) { return tree.Name(World::NodeOf(a)); }  //even
+  //An expression said alone: two times the sum of k and m (as said after "x is"); written: 2(k + m)
+  //static std::string Expr(uint32_t t) { std::string s = Bare(Say(Is(LetterTerm("x"), t))); return s.size() > 5 ? s.substr(5) : s; }
+  static std::string Expr(uint32_t t) {
+    if (!Notated() && HasWritten(t)) { if (Ex e; ExOf(t, e)) { if (uint32_t sp = Spoken(e)) { t = sp; } else { return Formula(e); } } }  //n² said: n times n
+    if (Notated() || HasWritten(t)) { if (Ex e; ExOf(t, e)) { return Formula(e); } }
+    std::string s = Bare(Say(Is(LetterTerm("x"), t)));
+    return s.size() > 5 ? s.substr(5) : s;
+  }
+  /* Written math as it's said, so it reads back flat (EXPRESSIONS): times first, then plus and minus left to right;
+     a sum inside a product or after minus is said as one (two times the sum of n and one); a function's value goes
+     last in a sum or product (it takes all after it: n plus f of n, not f of n plus n); n² is n times n. 0 if it
+     can't be said (Σ, a vector, 2ⁿ) */
+  static uint32_t Spoken(const Ex& e) {
+    auto word = [](const char* w) { return World::Word(w, "operator"); };
+    auto loose = [](const Ex& x) { return x.op == "+" || x.op == "−"; };
+    auto ends = [](const Ex& x) { return x.op == "of"; };  //takes what's after it
+    auto one = [&](const Ex& x) -> uint32_t {  //said as one number: the sum of a and b
+      if (!loose(x)) { return Spoken(x); }
+      uint32_t a = Spoken(x.a[0]), b = Spoken(x.a[1]);
+      if (!a || !b) { return 0; }
+      return MkApp(World::Word("of", "preposition"), {MkApp(World::Word("the", "determiner"), {World::Word(x.op == "+" ? "sum" : "difference", "noun")}), World::And({a, b})});
+    };
+    if (e.IsNum()) { return e.v < 0 ? 0 : Num(e.v); }
+    if (e.IsVar()) { return LetterTerm(e.name); }
+    if (e.op == "of") {
+      //uint32_t a = e.a.size() == 1 ? Spoken(e.a[0]) : 0;
+      uint32_t a = e.a.size() == 1 ? Spoken(e.a[0]) : 0;
+      if (e.a.size() > 1) {  //x of a and b
+        std::vector<uint32_t> parts;
+        for (const Ex& x : e.a) { if (uint32_t y = Spoken(x)) { parts.push_back(y); } else { return 0; } }
+        a = World::And(parts);
+      }
+      return a && LetterName(e.name) ? MkApp(World::Word("of", "preposition"), {LetterTerm(e.name), a}) : 0;
+    }
+    if (e.op == "+" || e.op == "·") {
+      Ex a = e.a[0], b = e.a[1];
+      if ((ends(a) && !ends(b)) || (e.op == "+" && a.op == "+" && ends(a.a[1]))) { std::swap(a, b); }  //f(n) + 1: one plus f of n
+      if (ends(a) && !ends(b)) { return 0; }  //p of m times p of n: up to the next function said
+      uint32_t x = e.op == "·" ? one(a) : Spoken(a), y = e.op == "·" || loose(b) ? one(b) : Spoken(b);
+      return x && y ? MkApp(word(e.op == "+" ? "plus" : "times"), {x, y}) : 0;
+    }
+    if (e.op == "−") {
+      if (ends(e.a[0])) { return one(e); }  //f(n) − 1: the difference of f of n and one
+      uint32_t x = Spoken(e.a[0]), y = one(e.a[1]);
+      return x && y ? MkApp(word("minus"), {x, y}) : 0;
+    }
+    if (e.op == "^" && e.a[1].IsNum() && e.a[1].v >= 2 && e.a[1].v <= 4) {
+      Ex p = e.a[0];
+      for (long long k = 1; k < e.a[1].v; k++) { p = Ex::Op("·", {p, e.a[0]}); }
+      return Spoken(p);
+    }
+    return 0;
+  }
+  static bool HasWritten(uint32_t t) {
+    if (Written(t) || (World::T(t).k == TK::Sym && World::Name(t) == "…")) { return true; }
+    if (World::T(t).k != TK::App) { return false; }
+    for (int i = 1; i <= World::Arity(t); i++) { if (HasWritten(World::Arg(t, i))) { return true; } }
+    return false;
+  }
+
+  /******************** SAYING ***********************/
+  /* Proofs are said in sayStyle: Words (two times k plus one), or written: Text (2k + 1), TeX (\(2k + 1\), for
+     MathJax), Ascii (2k + 1, n^2). The steps keep their words (Suppose, so, because); what they say of numbers is
+     written: x is two times k => x = 2k, is at least => ≥. A told notation is written the user's way (Fold) */
+  static bool Notated() { return sayStyle != Style::Words; }
+  static std::string Formula(const Ex& e) {
+    bool folds = false;
+    for (const UserForm& f : userForms) { folds |= f.fold; }
+    Ex x = Unseries(Fold(folds ? Seriesed(e) : e));
+    std::string s = WriteEx(x, sayStyle == Style::Words ? Style::Text : sayStyle);
+    return sayStyle == Style::TeX ? "\\(" + s + "\\)" : s;
+  }
+  static std::string Lt(const std::string& l) { return Notated() ? Formula(Ex::Var(l)) : l; }  //a letter
+  static std::string Eq(const std::string& a, const std::string& b) { return a + (Notated() ? " = " : " is ") + b; }
+  //a relation written: = ≠ > ≤ ≥ < (yes: as it is; else its opposite: not greater than is at most)
+  static std::string RelSign(char rel, bool yes = true) {
+    std::string h = rel == '=' ? (yes ? "=" : "≠") : rel == '>' ? (yes ? ">" : "≤") : (yes ? "≥" : "<");
+    MathWriter mw{sayStyle};
+    return " " + mw.Sym(h) + " ";
+  }
+  static std::string AtLeast(const std::string& a, const std::string& b) { return a + (Notated() ? RelSign('g') : " is at least ") + b; }
+  //k times q plus d, q one number: two times the sum of k and m plus one; written 2(k + m) + 1
+  static std::string FactorStr(long long k, const Poly& q, long long d) {
+    if (Notated()) {
+      Ex e = FromPoly(q);
+      if (k != 1) { e = Ex::Op("·", {Ex::Num(k), e}); }
+      if (d) { e = Ex::Op("+", {e, Ex::Num(d)}); }
+      return Formula(e);
+    }
+    uint32_t f = d ? MkApp(World::Word("plus", "operator"), {Factored(k, q), Num(d)}) : Factored(k, q);
+    return Bare(Lower(Say(Is(LetterTerm("x"), f))).substr(5));
+  }
+  static std::string QStr(const Poly& q) { return Notated() ? Formula(FromPoly(q)) : Expr(Factored(1, q)); }  //the sum of k and m; k + m
+  //x is even (said: X is even, as Speak.h says it)
+  static std::string IsAdj(const std::string& l, uint32_t adj) { return Notated() ? Lt(l) + " is " + Adj(adj) : Bare(Lower(Say(Is(LetterTerm(l), adj)))); }
+  //Several things joined: x, y and z
+  static std::string Joined(const std::vector<std::string>& xs) {
+    std::string s;
+    for (int i = 0; i < xs.size(); i++) { s += (i ? i + 1 == xs.size() ? " and " : ", " : "") + xs[i]; }
+    return s;
+  }
+  //TeX: \(a\) = \(b\) => \(a = b\) (one formula where only a relation came between)
+  static std::string MergeTex(std::string s) {
+    static const std::set<std::string> joins = {"=", ">", "<", "\\ge", "\\le", "\\ne", "+", "-"};
+    for (size_t p = s.find("\\)"); p != std::string::npos; p = s.find("\\)", p + 1)) {
+      size_t q = s.find("\\(", p + 2);
+      if (q == std::string::npos) { break; }
+      std::string mid = s.substr(p + 2, q - p - 2), core = mid;
+      while (!core.empty() && core.front() == ' ') { core.erase(0, 1); }
+      while (!core.empty() && core.back() == ' ') { core.pop_back(); }
+      if (!joins.contains(core)) { continue; }
+      s.replace(p, q + 2 - p, mid);
+    }
+    return s;
+  }
+  std::string Fresh() {
+    for (const char* l : {"k", "m", "j", "n", "p", "q", "r", "s", "t", "u", "v"}) { if (used.insert(l).second) { return l; } }
+    return "z";
+  }
+
+  /* Shows g (or its opposite): 1 shown, 0 shown false, -1 not shown. Steps are said as it goes */
+  int Show(const Goal& g, int depth = 0) {
+    std::vector<Def> ds = Defs();
+    const Def* gd = DefOf(ds, g.adj);
+    if (!gd || !gd->fold) { steps.push_back("I do not know what makes a number " + Adj(g.adj) + "."); return -1; }
+    Poly e = g.expr;
+    //std::string name = Lower(Bare(Say(g.said ? g.said : ToTerm(g.expr))));
+    std::string name = Notated() ? (g.said ? Expr(g.said) : SayP(g.expr)) : Lower(Bare(Say(g.said ? g.said : ToTerm(g.expr))));
+    std::vector<std::string> mine;  //this branch's steps (cases put theirs in order)
+    for (auto& [l, adj] : g.hyps) {  //unfold what's supposed: x is even, so x is two times some number k
+      const Def* hd = DefOf(ds, adj);
+      if (!hd || !hd->unfold) { continue; }
+      std::string k = Fresh();
+      Poly by = Poly::Letter(k) * hd->k + Poly::Num(hd->d);
+      e = e.Subst(l, by);
+      if (Notated()) { steps.push_back(Eq(Lt(l), SayP(by)) + " for some number " + Lt(k) + ", because " + IsAdj(l, adj) + "."); continue; }
+      steps.push_back(Bare(Say(Is(LetterTerm(l), ToTerm(by)))) + " for some number " + k + ", because " + Lower(Say(Is(LetterTerm(l), adj))));
+    }
+    if (!(e == g.expr)) { steps.push_back("So " + Eq(name, SayP(e)) + "."); }  //put as the supposed say
+    Poly q;
+    if ((e - Poly::Num(gd->d)).Divides(gd->k, q)) {  //direct: the goal's shape
+      std::string qs = QStr(q);
+      //if (!(Poly::Num(gd->d) + q * gd->k == e) || e.Const() || q.c.size() > 1 || true) { steps.push_back("That is " + Bare(Lower(Say(Is(LetterTerm("x"), f))).substr(5)) + ", and " + qs + " is a number, so " + name + " is " + Adj(g.adj) + "."); }
+      std::string fs = FactorStr(gd->k, q, gd->d);
+      if (fs == SayP(e)) { steps.push_back(Capital(qs) + " is a number, so " + name + " is " + Adj(g.adj) + "."); }  //already in its shape: two times k times y
+      else { steps.push_back("That is " + fs + ", and " + qs + " is a number, so " + name + " is " + Adj(g.adj) + "."); }
+      if (g.neg) { steps.push_back("So it is not true that " + name + " is not " + Adj(g.adj) + "."); return 0; }
+      return 1;
+    }
+    for (const Def& o : ds) {  //contradiction: it has another remainder of the same multiplier (odd, not even)
+      if (o.adj == g.adj || o.k != gd->k || !o.fold || o.d == gd->d || !(e - Poly::Num(o.d)).Divides(o.k, q)) { continue; }
+      steps.push_back("That is " + FactorStr(o.k, q, o.d) + ", so " + name + " is " + Adj(o.adj) + ".");
+      std::string j = Fresh();
+      long long diff = o.d - gd->d;
+      Poly gap = Poly::Letter(j) - q;  //k j + d = k q + o.d => k (j - q) = o.d - d
+      if (diff < 0) { diff = -diff; gap = q - Poly::Letter(j); }  //said the way round that's positive
+      steps.push_back("Suppose " + name + " were " + Adj(g.adj) + ": then it would be " + SayP(Poly::Letter(j) * gd->k + Poly::Num(gd->d)) + " for some number " + Lt(j) +
+                      ", and " + FactorStr(gd->k, gap, 0) + " would be " + Expr(Num(diff)) +
+                      ". But " + Expr(Num(diff)) + " is not " + Expr(Num(gd->k)) + " times any whole number.");
+      steps.push_back("So " + name + " is not " + Adj(g.adj) + ".");
+      return g.neg ? 1 : 0;
+    }
+    if (depth < 2) {  //cases: a letter nothing is said of, each remainder the definitions cover
+      std::set<std::string> free = g.expr.Letters();
+      for (auto& [l, adj] : g.hyps) { free.erase(l); }
+      std::vector<const Def*> cover;
+      for (const Def& o : ds) { if (o.k == gd->k && o.unfold) { cover.push_back(&o); } }
+      std::set<long long> rems;
+      for (const Def* o : cover) { rems.insert(o->d); }
+      if (!free.empty() && rems.size() == (size_t)gd->k) {
+        std::string l = *free.begin();
+        std::string all;
+        for (int i = 0; i < cover.size(); i++) { all += (i ? i + 1 == cover.size() ? " or " : ", " : "") + Adj(cover[i]->adj); }
+        steps.push_back("Every number is " + all + ", so take each case.");
+        int got = 1;
+        for (const Def* o : cover) {
+          Goal c = g;
+          c.hyps.push_back({l, o->adj});
+          steps.push_back("Suppose " + Lt(l) + " is " + Adj(o->adj) + ".");
+          int r = Show(c, depth + 1);
+          if (r < 0) { return -1; }
+          if (r != 1) { got = r; }
+        }
+        steps.push_back("In every case, " + name + " is " + (g.neg ? "not " : "") + Adj(g.adj) + ".");
+        return got;
+      }
+    }
+    steps.push_back("I could not show that " + name + " is " + (g.neg ? "not " : "") + Adj(g.adj) + ".");
+    return -1;
+  }
+
+  /******************** INDUCTION ***********************/
+  /* One method for every induction: well-founded induction along the order the definitions work down in (each
+     value from values below it, and every way down ends: the numbers are well-ordered). From that order:
+       the start      a premise's least (if n is at least three: from three), else zero
+       the stride     how far a definition steps down (g of n plus two is g of n plus two: two at a time, so two
+                      starting cases, and each step supposes both values below it: strong induction)
+       the letter     what the definitions' arguments step on (p of m plus n: n); the other letters stay any
+                      number, the same in the supposition (p of m plus k is p of m times p of k)
+     Shown at each start; then supposed below n (for some number m) and shown at n (m plus the stride), its values
+     unfolded down to those supposed (f of m plus one: f of m plus two times m plus one), and the supposition used:
+       is        a value supposed is put for what it is (f of m: m times m); else both sides grow alike
+       even      what's supposed has a number (two times j): the step's value is that plus what it grew by
+       greater   the value grows by at least what it's compared with grows by; a value supposed greater than
+                 something is at least it (p of m is at least m plus one)
+     A start that fails at numbers alone is a counter-example: the statement is false; when the step can't be shown,
+     the next numbers are tried for one (f of n plus one is f of n plus two: f of one is two, not one times one).
+     PROBLEM: numbers only; structures (lists, trees) need their constructors told and terms for them
+     PROBLEM: one letter; pairs in order (lexicographic: m, then n) aren't tried
+     PROBLEM: a stronger statement isn't looked for when the step fails (strengthening the supposition) */
+  static uint32_t SwapLetter(uint32_t t, const std::string& v, uint32_t to) {
+    std::string l;
+    if (IsLetter(t, l)) { return l == v ? to : t; }
+    if (World::T(t).k != TK::App) { return t; }
+    std::vector<uint32_t> a;
+    for (int i = 1; i <= World::Arity(t); i++) { a.push_back(SwapLetter(World::Arg(t, i), v, to)); }
+    return MkApp(World::Head(t), a);
+  }
+  //static std::string SayP(const Poly& p) { return Expr(ToTerm(p)); }
+  static std::string SayP(const Poly& p) { return Notated() ? Formula(FromPoly(p)) : Expr(ToTerm(p)); }
+  std::string Rel(const Goal& g, bool yes = true) const {
+    if (!g.rel) { return std::string(g.neg != !yes ? " is not " : " is ") + Adj(g.adj); }
+    if (Notated()) { return RelSign(g.rel, yes); }
+    if (g.rel == '=') { return yes ? " is " : " is not "; }
+    if (g.rel == '>') { return yes ? " is greater than " : " is not greater than "; }
+    return yes ? " is at least " : " is less than ";
+  }
+  //What's said with v put as at; written, put in the expression (its brackets kept: (k + 1)²)
+  static std::string SaidAt(uint32_t t, const std::string& v, const Poly* at) {
+    if (Ex e; Notated() && ExOf(t, e)) { return Formula(at ? SubstVar(e, v, FromPoly(*at)) : e); }
+    return Expr(at ? SwapLetter(t, v, ToTerm(*at)) : t);
+  }
+  std::string Left(const Goal& g, const std::string& v = "", const Poly* at = nullptr) const {
+    if (Notated()) { return g.said ? SaidAt(g.said, v, at) : SayP(at ? g.expr.Subst(v, *at) : g.expr); }
+    uint32_t t = g.said ? g.said : ToTerm(g.expr);
+    return Expr(at ? SwapLetter(t, v, ToTerm(*at)) : t);
+  }
+  std::string Right(const Goal& g, const std::string& v = "", const Poly* at = nullptr) const {
+    if (Notated()) { return g.rsaid ? SaidAt(g.rsaid, v, at) : SayP(at ? g.rhs.Subst(v, *at) : g.rhs); }
+    uint32_t t = g.rsaid ? g.rsaid : ToTerm(g.rhs);
+    return Expr(at ? SwapLetter(t, v, ToTerm(*at)) : t);
+  }
+  //g with v put as at, said: f of m is m times m
+  std::string SayAt(const Goal& g, const std::string& v, const Poly& at) const { return Left(g, v, &at) + Rel(g) + (g.rel ? Right(g, v, &at) : ""); }
+  //The letter to step on: said (by induction on n), else what the definitions' arguments step on, else the bounded or first free letter
+  std::string InductionLetter(const Goal& g, const std::map<std::string, FnDef>& fs) const {
+    std::string v;
+    for (const Poly* p : {&g.expr, &g.rhs}) {
+      for (const std::string& a : p->Apps()) {
+        if (!fs.contains(Poly::Fn(a))) { continue; }
+        for (const std::string& l : Poly::Arg(a).Letters()) { if (l > v) { v = l; } }
+      }
+    }
+    if (!v.empty()) { return v; }
+    for (auto& [l, lo] : g.low) { return l; }
+    std::set<std::string> free = g.expr.Letters();
+    for (const std::string& l : g.rhs.Letters()) { free.insert(l); }
+    for (auto& [l, a] : g.hyps) { free.erase(l); }
+    return free.empty() ? "" : *free.begin();
+  }
+  //1 shown, 0 shown false (the step fails at numbers alone), -1 not shown. Steps are said as it goes
+  int Induct(const Goal& g, const std::string& v) {
+    std::map<std::string, FnDef> fs = Fns();
+    std::map<std::string, long long> low = g.low;
+    long long a = low.contains(v) ? low[v] : 0, s = 1;
+    for (const Poly* p : {&g.expr, &g.rhs}) {
+      for (const std::string& ap : p->Apps()) {
+        if (fs.contains(Poly::Fn(ap)) && Poly::Arg(ap).Letters().contains(v)) { s = std::max(s, fs.at(Poly::Fn(ap)).s); }
+      }
+    }
+    std::vector<Def> ds = Defs();
+    const Def* gd = nullptr;
+    if (!g.rel) {
+      gd = DefOf(ds, g.adj);
+      if (!gd || !gd->fold || g.neg) { steps.push_back("I do not know what makes a number " + Adj(g.adj) + "."); return -1; }
+    }
+    std::string ls = Left(g), rs = g.rel ? Right(g) : "";
+    auto holds = [&](const Poly& L, const Poly& R) {
+      if (g.rel == '=') { return L == R ? 1 : (L - R).Const() ? 0 : -1; }
+      if (g.rel) { return NonNeg(L - R, low, g.rel == '>') ? 1 : (L - R).Const() ? 0 : -1; }
+      Poly q;
+      return (L - Poly::Num(gd->d)).Divides(gd->k, q) ? 1 : L.Const() ? 0 : -1;
+    };
+    steps.push_back("By induction on " + Lt(v) + (a ? ", from " + Expr(Num(a)) : "") + ".");
+    for (long long c = a; c < a + s; c++) {  //the starts
+      Poly L = Unfold(g.expr.Subst(v, Poly::Num(c)), fs), R = g.rel ? Unfold(g.rhs.Subst(v, Poly::Num(c)), fs) : Poly{};
+      int r = holds(L, R);
+      std::string when = "When " + Eq(Lt(v), Expr(Num(c))) + ", " + Eq(ls, SayP(L));
+      if (g.rel == '=' && Notated()) { when += (r == 1 ? " and " : " but ") + Eq(rs, SayP(R)); }
+      else if (g.rel == '=') { when += r == 1 ? ", and so is " + rs : ", but " + rs + " is " + SayP(R); }
+      else if (g.rel) { when += " and " + Eq(rs, SayP(R)) + ", and " + SayP(L) + Rel(g, r == 1) + SayP(R); }
+      else { when += ", which" + Rel(g, r == 1); }
+      steps.push_back(when + ".");
+      if (r == 0) { return 0; }
+      if (r < 0) { steps.push_back("I could not show that " + SayAt(g, v, Poly::Num(c)) + "."); return -1; }
+    }
+    std::string m = Fresh();  //below: m, then m plus the stride
+    low.erase(v);
+    low[m] = a;
+    std::vector<Poly> IL, IR;
+    std::vector<std::string> said;
+    std::string sup;
+    for (long long i = 0; i < s; i++) {
+      Poly at = Poly::Letter(m) + Poly::Num(i);
+      IL.push_back(Unfold(g.expr.Subst(v, at), fs));
+      IR.push_back(g.rel ? Unfold(g.rhs.Subst(v, at), fs) : Poly{});
+      said.push_back(Lower(SayAt(g, v, at)));
+      sup += (i ? " and " : "") + said.back();
+    }
+    //sup = "Suppose " + sup + ", for some number " + m + (a ? " that is at least " + Expr(Num(a)) : "");
+    if (Notated()) { sup = "Suppose " + sup + ", for some number " + (a ? AtLeast(Lt(m), Expr(Num(a))) : Lt(m)); }
+    else { sup = "Suppose " + sup + ", for some number " + m + (a ? " that is at least " + Expr(Num(a)) : ""); }
+    Poly at = Poly::Letter(m) + Poly::Num(s);
+    std::set<std::string> by;
+    Poly L = Unfold(g.expr.Subst(v, at), fs, &by), R = g.rel ? Unfold(g.rhs.Subst(v, at), fs, &by) : Poly{};
+    std::string defs;
+    //for (const std::string& f : by) { defs += (defs.empty() ? ", by the definition of " : " and of ") + f; }
+    for (const std::string& f : by) { defs += (defs.empty() ? ", by the definition of " : " and of ") + (sumDefs.contains(f) ? std::string("the sum") : Lt(f)); }
+    std::string when = "When " + Eq(Lt(v), SayP(at)) + ", ";
+    std::string fail = "I could not show that " + SayAt(g, v, at) + ".";
+    auto counter = [&]() {  //the step not shown: a number past the starts where it fails, if there's no other letter
+      std::set<std::string> ls2 = g.expr.Letters();
+      for (const std::string& l : g.rhs.Letters()) { ls2.insert(l); }
+      if (ls2.size() != 1) { return false; }
+      for (long long c = a + s; c < a + s + 12; c++) {
+        Poly L = Unfold(g.expr.Subst(v, Poly::Num(c)), fs), R = g.rel ? Unfold(g.rhs.Subst(v, Poly::Num(c)), fs) : Poly{};
+        if (holds(L, R) != 0) { continue; }
+        steps.push_back(fail.substr(0, fail.size() - 1) + ", so I tried the next numbers.");
+        std::string say = "When " + Eq(Lt(v), Expr(Num(c))) + ", " + Eq(ls, SayP(L));
+        if (g.rel) { say += ", but " + Eq(rs, SayP(R)) + ", and " + SayP(L) + Rel(g, false) + SayP(R); }
+        else { say += ", which" + Rel(g, false); }
+        steps.push_back(say + ".");
+        return true;
+      }
+      return false;
+    };
+    if (g.rel == '=') {
+      Poly L2 = L, R2 = R;
+      std::string because;
+      for (long long i = 0; i < s; i++) {  //a value supposed, put for what it is
+        std::string atom;
+        Poly put;
+        if (IL[i].IsAtom(atom)) { put = IR[i]; }
+        else if (IR[i].IsAtom(atom)) { put = IL[i]; }
+        else { continue; }
+        if (!L2.Apps().contains(atom) && !R2.Apps().contains(atom)) { continue; }
+        L2 = L2.SubstApp(atom, put);
+        R2 = R2.SubstApp(atom, put);
+        because += (because.empty() ? "" : " and ") + said[i];
+      }
+      steps.push_back(sup + ".");
+      steps.push_back(when + Eq(ls, SayP(L)) + defs + ".");
+      if (L2 == R2) {
+        if (!because.empty()) { steps.push_back("That is " + SayP(L2) + ", because " + because + "."); }
+        steps.push_back("And " + Eq(rs, SayP(R2)) + " too.");
+        return 1;
+      }
+      for (long long i = 0; i < s; i++) {  //both grow alike
+        if (!((L - R) - (IL[i] - IR[i])).c.empty()) { continue; }
+        Poly from = Poly::Letter(m) + Poly::Num(i);
+        steps.push_back("So from " + SayP(from) + " to " + SayP(at) + ", " + ls + " and " + rs + " both grow by " + SayP(L - IL[i]) + ", and stay the same.");
+        return 1;
+      }
+      if (counter()) { return 0; }
+      steps.push_back(fail);
+      return -1;
+    }
+    if (!g.rel) {  //even: what's supposed has a number
+      for (long long i = 0; i < s; i++) {
+        std::string atom;
+        Poly W = Poly::Letter("#w") * gd->k + Poly::Num(gd->d), e2, grew = L - IL[i], q;
+        bool alone = IL[i].IsAtom(atom) && L.Apps().contains(atom);
+        e2 = alone ? L.SubstApp(atom, W) : W + grew;
+        if (!(e2 - Poly::Num(gd->d)).Divides(gd->k, q)) { continue; }
+        std::string j = Fresh();
+        W = W.Subst("#w", Poly::Letter(j));
+        e2 = e2.Subst("#w", Poly::Letter(j));
+        q = q.Subst("#w", Poly::Letter(j));
+        Poly below = Poly::Letter(m) + Poly::Num(i);
+        steps.push_back(sup + ": then " + Eq(Lower(Left(g, v, &below)), SayP(W)) + " for some number " + Lt(j) + ".");
+        bool pos = true;
+        for (auto& [mo, k] : grew.c) { pos &= k > 0; }
+        if (alone || !pos) { steps.push_back(when + Eq(ls, SayP(L)) + defs + "."); }
+        else if (Notated()) { steps.push_back(when + Eq(ls, Formula(Ex::Op("+", {FromPoly(IL[i]), FromPoly(grew)}))) + defs + "."); }
+        else { steps.push_back(when + ls + " is " + Expr(MkApp(World::Word("plus", "operator"), {ToTerm(IL[i]), ToTerm(grew)})) + defs + "."); }
+        std::string fstr = FactorStr(gd->k, q, gd->d), qs = QStr(q);
+        steps.push_back("That is " + SayP(e2) + ", because " + Eq(Lower(Left(g, v, &below)), SayP(W)) + ".");
+        if (fstr == SayP(e2)) { steps.push_back(Capital(qs) + " is a number, so " + ls + " is " + Adj(g.adj) + "."); }
+        else { steps.push_back("That is " + fstr + ", and " + qs + " is a number, so " + ls + " is " + Adj(g.adj) + "."); }
+        return 1;
+      }
+      steps.push_back(sup + ".");
+      if (counter()) { return 0; }
+      steps.push_back(fail);
+      return -1;
+    }
+    for (long long i = 0; i < s; i++) {  //greater, at least: grows by at least what it's compared with grows by
+      Poly dL = L - IL[i], dR = R - IR[i], G = dL - dR;
+      std::set<std::string> why;
+      std::string bound;
+      bool ok = NonNeg(G, low, false, &why);
+      for (long long j = 0; !ok && j < s; j++) {  //a value supposed greater than something is at least it
+        std::string atom;
+        long long k;
+        if (!IL[j].IsAtom(atom) || !G.Linear(atom, k) || k <= 0) { continue; }
+        Poly G2 = G.SubstApp(atom, IR[j] + Poly::Num(g.rel == '>' ? 1 : 0));
+        why.clear();
+        if (NonNeg(G2, low, false, &why)) { ok = true; bound = said[j]; }
+      }
+      if (!ok) { continue; }
+      Poly from = Poly::Letter(m) + Poly::Num(i);
+      steps.push_back(sup + ".");
+      steps.push_back(when + Eq(ls, SayP(L)) + " and " + Eq(rs, SayP(R)) + defs + ".");
+      steps.push_back("So from " + SayP(from) + " to " + SayP(at) + ", " + ls + " grows by " + SayP(dL) + " and " + rs + (dR.c.empty() ? " does not grow." : " by " + SayP(dR) + "."));
+      std::string because = bound;
+      for (const std::string& l : why) { because += (because.empty() ? "" : " and ") + AtLeast(Lt(l), Expr(Num(low[l]))); }
+      steps.push_back(AtLeast(Capital(SayP(dL)), SayP(dR)) + (because.empty() ? "" : ", because " + because) + ".");
+      steps.push_back("So " + ls + " stays " + (g.rel == '>' ? "greater than " : "at least ") + rs + ".");
+      return 1;
+    }
+    steps.push_back(sup + ".");
+    if (counter()) { return 0; }
+    steps.push_back(fail);
+    return -1;
+  }
+  /* An equation or comparison with no function to step on: equal normal forms; or the difference at least zero,
+     each letter put as its least plus a number (n: three plus n) */
+  int Direct(const Goal& g) {
+    std::string ls = Left(g), rs = Right(g);
+    Poly d = g.expr - g.rhs;
+    if (g.rel == '=') {
+      if (d.c.empty() && Notated()) { steps.push_back(Eq(ls, SayP(g.expr)) + " and " + Eq(rs, SayP(g.rhs)) + "."); return 1; }
+      if (d.c.empty()) { steps.push_back(Capital(ls) + " is " + SayP(g.expr) + ", and so is " + rs + "."); return 1; }
+      steps.push_back(Eq(Capital(ls), SayP(g.expr)) + ", but " + Eq(rs, SayP(g.rhs)) + ".");
+      if (d.Const()) { return 0; }
+      steps.push_back("I could not show that " + Eq(ls, rs) + ".");
+      return -1;
+    }
+    std::set<std::string> why;
+    if (!NonNeg(d, g.low, g.rel == '>', &why)) {
+      if (d.Const()) { steps.push_back(Capital(ls) + Rel(g, false) + rs + "."); return 0; }
+      steps.push_back("I could not show that " + ls + Rel(g) + rs + ".");
+      return -1;
+    }
+    //ls minus rs: written as one expression (n² − 2n, x − (y + 1))
+    std::string diff = ls + " minus " + rs;
+    if (Ex a, b; Notated() && ExOf(g.said ? g.said : ToTerm(g.expr), a) && ExOf(g.rsaid ? g.rsaid : ToTerm(g.rhs), b)) { diff = Formula(Ex::Op("−", {a, b})); }
+    if (SayP(d) != diff) { steps.push_back(Eq(Capital(diff), SayP(d)) + "."); }
+    if (!why.empty()) {
+      Poly q = d;
+      std::string put;
+      for (const std::string& l : why) {
+        std::string j = Fresh();
+        q = q.Subst(l, Poly::Letter(j) + Poly::Num(g.low.at(l)));
+        put += std::string(put.empty() ? "" : " and ") + Eq(Lt(l), SayP(Poly::Letter(j) + Poly::Num(g.low.at(l)))) + " for some number " + Lt(j);
+      }
+      steps.push_back(Capital(put) + ", so " + Eq(diff, SayP(q)) + ".");
+    }
+    steps.push_back(std::string("That is ") + (g.rel == '>' ? "more than " : "at least ") + Expr(Num(0)) + ", so " + ls + Rel(g) + rs + ".");
+    return 1;
+  }
+
+  /******************** STATEMENTS ***********************/
+  //Let m and n be any numbers.
+  static std::string AnyNumbers(const std::set<std::string>& ls) {
+    std::string s;
+    int i = 0;
+    for (const std::string& l : ls) { s += (i ? i + 1 == ls.size() ? " and " : ", " : "") + Lt(l); i++; }
+    return "Let " + s + (ls.size() > 1 ? " be any numbers." : " be any number.");
+  }
+  /* A comparison said as what something is: than(greater, F) (greater, more, bigger: '>'; less, smaller: '<'), or
+     an amount word's range (at least three: 3..4.5..9 'g'; more than three: 3..4.8..9 '>', its typical a little
+     higher; at most three: 0..2.4..3 'l'; less than, under three: 0..2.1..3 '<'). r: what it's compared with.
+     PROBLEM: a range has no open end, so more than and at least differ only by their typical value (dict.bin) */
+  bool Compare(uint32_t x, char& rel, uint32_t& r) const {
+    auto plain = [](std::string n) { while (n.ends_with("*")) { n.pop_back(); } return n; };
+    if (World::T(x).k == TK::App && World::Arity(x) == 2 && World::Name(World::Head(x)) == "than") {
+      std::string c = plain(World::Name(World::Arg(x, 1)));
+      if (c == "greater" || c == "more" || c == "bigger" || c == "larger") { rel = '>'; }
+      else if (c == "less" || c == "smaller" || c == "fewer") { rel = '<'; }
+      else { return false; }
+      r = World::Arg(x, 2);
+      return true;
+    }
+    if (World::T(x).k == TK::App && World::Arity(x) == 2 && World::Name(World::Head(x)) == "at") {  //written: n ≥ m, at(least*, m)
+      std::string c = plain(World::Name(World::Arg(x, 1)));
+      if (c != "least" && c != "most") { return false; }
+      rel = c == "least" ? 'g' : 'l';
+      r = World::Arg(x, 2);
+      return true;
+    }
+    if (World::T(x).k != TK::Sym) { return false; }
+    std::string n = World::Name(x);
+    std::vector<double> v;
+    for (size_t p = 0; p <= n.size();) {
+      size_t q = n.find("..", p);
+      std::string part = n.substr(p, q == std::string::npos ? std::string::npos : q - p);
+      char* end = nullptr;
+      double d = std::strtod(part.c_str(), &end);
+      if (part.empty() || *end) { return false; }
+      v.push_back(d);
+      if (q == std::string::npos) { break; }
+      p = q + 2;
+    }
+    if (v.size() != 3) { return false; }
+    double lo = v[0], typ = v[1], hi = v[2];
+    auto heard = [&](const char* wd) {  //more, more than (one token)
+      for (const std::string& h : w.heard) { if (h == wd || h.starts_with(std::string(wd) + " ")) { return true; } }
+      return false;
+    };
+    //if (lo > 0 && std::abs(typ - 1.5 * lo) < 1e-6 && std::abs(hi - 3 * lo) < 1e-6 && lo == (long long)lo) { rel = heard("more") ? '>' : 'g'; r = Num((long long)lo); return true; }
+    //if (lo == 0 && std::abs(typ - 0.7 * hi) < 1e-6 && hi == (long long)hi) { rel = heard("less") || heard("fewer") ? '<' : 'l'; r = Num((long long)hi); return true; }
+    (void)heard;
+    if (lo > 0 && std::abs(hi - 3 * lo) < 1e-6 && lo == (long long)lo && (std::abs(typ - 1.5 * lo) < 1e-6 || std::abs(typ - 1.6 * lo) < 1e-6)) {
+      rel = std::abs(typ - 1.6 * lo) < 1e-6 ? '>' : 'g';
+      r = Num((long long)lo);
+      return true;
+    }
+    if (lo == 0 && hi == (long long)hi && hi > 0 && (std::abs(typ - 0.7 * hi) < 1e-6 || std::abs(typ - 0.8 * hi) < 1e-6)) {
+      rel = std::abs(typ - 0.8 * hi) < 1e-6 ? 'l' : '<';
+      r = Num((long long)hi);
+      return true;
+    }
+    return false;
+  }
+  /* What's to be proved, from its meaning:
+       E is ADJ / E is not ADJ                  x plus y is even (letters: any numbers)
+       if P1 and P2, E is ADJ                   if x is even and y is even, x plus y is even
+       the sum of two ADJ numbers is ADJ        of(the(sum), two(even(PLURAL(number))))
+       the product of an ADJ number and a number
+     false if t isn't one */
+  bool Statement(uint32_t t, Goal& g) {
+    std::vector<uint32_t> premises;
+    if (World::IsRule(t)) {
+      premises = World::Conjuncts(World::Arg(t, 2));
+      t = World::Unthen(World::Arg(t, 1));
+    }
+    bool neg = false;
+    uint32_t c = World::Untensed(t, neg);
+    if (World::T(c).k != TK::App || World::Arity(c) != 2 || tree.Name(World::NodeOf(World::Head(c))) != "being") { return false; }
+    uint32_t e = World::Arg(c, 1), adj = World::Arg(c, 2);
+    if (World::T(adj).k == TK::App && World::Arity(adj) == 1 && World::Name(World::Head(adj)) == "not") { neg = !neg; adj = World::Arg(adj, 1); }
+    //if (World::BranchOf(adj) != "adjective") { return false; }
+    g = {};
+    char rel = 0;
+    uint32_t other = 0;
+    Poly op;
+    if (World::BranchOf(adj) == "adjective") { g.adj = adj; }
+    else if (Compare(adj, rel, other)) {}
+    else if (ToPoly(adj, op)) { rel = '='; other = adj; }
+    else { return false; }
+    //g.adj = adj;
+    g.neg = neg;
+    std::vector<uint32_t> bounds;  //n is at least three
+    for (uint32_t p : premises) {  //x is even
+      bool n2 = false;
+      uint32_t pc = World::Untensed(p, n2);
+      std::string l;
+      //if (n2 || World::T(pc).k != TK::App || World::Arity(pc) != 2 || !IsLetter(World::Arg(pc, 1), l) || World::BranchOf(World::Arg(pc, 2)) != "adjective") { return false; }
+      if (n2 || World::T(pc).k != TK::App || World::Arity(pc) != 2 || !IsLetter(World::Arg(pc, 1), l)) { return false; }
+      char pr = 0;
+      uint32_t at = 0;
+      Poly ap;
+      if (World::BranchOf(World::Arg(pc, 2)) == "adjective") { g.hyps.push_back({l, World::Arg(pc, 2)}); continue; }
+      if (!Compare(World::Arg(pc, 2), pr, at) || (pr != '>' && pr != 'g') || !ToPoly(at, ap) || !ap.Const()) { return false; }
+      g.low[l] = std::max(g.low[l], ap.Value() + (pr == '>' ? 1 : 0));
+      bounds.push_back(p);
+    }
+    if (rel) {  //f of n is n times n, n times n is greater than two times n
+      if (neg) { return false; }
+      if (rel == '<' || rel == 'l') { std::swap(e, other); rel = rel == '<' ? '>' : 'g'; }
+      if (!ToPoly(e, g.expr) || !ToPoly(other, g.rhs)) { return false; }
+      bool fns = !g.expr.Apps().empty() || !g.rhs.Apps().empty() || HasWritten(e) || HasWritten(other);  //1 + 2 + … + 10 = 55, 2³ = 8: worked out here (Proof)
+      if ((g.expr.Letters().empty() && g.rhs.Letters().empty() && !fns) || g.expr.Letters().contains("#") || g.rhs.Letters().contains("#")) { return false; }  //six is two times three: worked out (World.h)
+      g.rel = rel;
+      g.said = e;
+      g.rsaid = other;
+      std::set<std::string> free = g.expr.Letters();
+      for (const std::string& l : g.rhs.Letters()) { free.insert(l); }
+      for (const std::string& l : free) { used.insert(l); }
+      for (auto& [l, a] : g.hyps) { free.erase(l); }
+      for (auto& [l, v] : g.low) { free.erase(l); }
+      if (!free.empty()) { g.intro.push_back(AnyNumbers(free)); }
+      std::string sup;
+      for (int i = 0; i < g.hyps.size(); i++) { sup += (sup.empty() ? "" : " and ") + IsAdj(g.hyps[i].first, g.hyps[i].second); }
+      for (uint32_t b : bounds) { sup += (sup.empty() ? "" : " and ") + (Notated() || HasWritten(b) ? StatementStr(b) : Bare(Lower(Say(b)))); }
+      if (!sup.empty()) { g.intro.push_back("Suppose " + sup + "."); }
+      return true;
+    }
+    std::vector<uint32_t> parts;
+    if (std::string op = OfPhrase(e, parts); !op.empty()) {  //the sum of two even numbers
+      std::vector<std::pair<uint32_t, int>> kinds;  //adjective (0: any number), how many
+      for (uint32_t p : parts) {
+        if (World::T(p).k != TK::App || World::Arity(p) != 1) { return false; }
+        std::string d = World::Name(World::Head(p));
+        double cnt = 1;
+        if (!(d == "a" || d == "an" || d == "any" || (World::IsNumeral(World::Head(p)) && NumberToken(d, cnt)))) { return false; }
+        uint32_t n = World::Arg(p, 1), a = 0;
+        if (World::T(n).k == TK::App && World::Arity(n) == 1 && World::BranchOf(World::Head(n)) == "adjective") { a = World::Head(n); n = World::Arg(n, 1); }
+        if (World::T(n).k == TK::App && World::Arity(n) == 1 && World::Name(World::Head(n)) == "PLURAL") { n = World::Arg(n, 1); }
+        if (tree.Name(World::NodeOf(n)) != "number") { return false; }
+        kinds.push_back({a, (int)cnt});
+      }
+      std::vector<std::string> ls;
+      Poly p;
+      std::string intro;
+      for (auto& [a, n] : kinds) {
+        std::string these;
+        for (int i = 0; i < n; i++) {
+          std::string l = used.insert("x").second ? "x" : used.insert("y").second ? "y" : used.insert("z").second ? "z" : Fresh();
+          Poly lp = Poly::Letter(l);
+          p = ls.empty() ? lp : Apply(op, p, lp);
+          ls.push_back(l);
+          if (a) { g.hyps.push_back({l, a}); }
+          these += (i ? i + 1 == n ? " and " : ", " : "") + Lt(l);
+        }
+        std::string kind = (a ? Adj(a) + " " : "") + (n > 1 ? "numbers" : "number");
+        intro += std::string(intro.empty() ? "Let " : " and let ") + these + (n > 1 ? " be " : " be " + std::string(a && std::string("aeiou").find(Adj(a)[0]) != std::string::npos ? "an " : "a ")) + kind;
+      }
+      g.expr = p;
+      g.intro.push_back(intro + ".");
+      std::vector<uint32_t> lt;
+      for (const std::string& l : ls) { lt.push_back(LetterTerm(l)); }
+      std::string noun = op == "plus" ? "sum" : op == "times" ? "product" : "difference";
+      g.said = MkApp(World::Word("of", "preposition"), {MkApp(World::Word("the", "determiner"), {World::Word(noun, "noun")}), MkApp(World::Word("and", "conjunction"), lt)});
+      return true;
+    }
+    if (!ToPoly(e, g.expr) || g.expr.Letters().contains("#") || g.expr.Letters().empty()) { return false; }  //six is even: worked out (World.h)
+    for (const std::string& l : g.expr.Letters()) { used.insert(l); }
+    g.said = e;
+    std::set<std::string> free = g.expr.Letters();
+    for (auto& [l, a] : g.hyps) { free.erase(l); }
+    if (!free.empty() && g.hyps.empty()) { g.intro.push_back(AnyNumbers(free)); }  //x times x plus x is even: for any number x
+    if (!g.hyps.empty()) {
+      std::string s;
+      for (int i = 0; i < g.hyps.size(); i++) { s += (i ? i + 1 == g.hyps.size() ? " and " : ", " : "") + IsAdj(g.hyps[i].first, g.hyps[i].second); }
+      g.intro.push_back("Suppose " + s + ".");
+    }
+    return true;
+  }
+
+  /* A statement written: n² + n is even, f(n) = n², n² > 2n if n ≥ 3 (words where it isn't math) */
+  std::string StatementStr(uint32_t t) const {
+    if (World::IsRule(t)) {
+      std::vector<std::string> ps;
+      for (uint32_t p : World::Conjuncts(World::Arg(t, 2))) { ps.push_back(StatementStr(p)); }
+      return StatementStr(World::Unthen(World::Arg(t, 1))) + " if " + Joined(ps);
+    }
+    bool neg = false;
+    uint32_t c = World::Untensed(t, neg);
+    if (World::T(c).k == TK::App && World::Arity(c) == 2 && tree.Name(World::NodeOf(World::Head(c))) == "being") {
+      uint32_t l = World::Arg(c, 1), r = World::Arg(c, 2);
+      Ex le;
+      if (ExOf(l, le)) {
+        std::string ls = Notated() ? Formula(le) : Expr(l);
+        if (World::T(r).k == TK::App && World::Arity(r) == 1 && World::Name(World::Head(r)) == "not") { neg = !neg; r = World::Arg(r, 1); }
+        if (World::BranchOf(r) == "adjective") { return ls + (neg ? " is not " : " is ") + Adj(r); }
+        char rel;
+        uint32_t o;
+        static const std::map<char, std::string> said = {{'>', " is greater than "}, {'g', " is at least "}, {'<', " is less than "}, {'l', " is at most "}};
+        if (Compare(r, rel, o) && !neg) {
+          if (!Notated()) { return ls + said.at(rel) + Expr(o); }
+          if (rel == '<' || rel == 'l') { return ls + RelSign(rel == '<' ? 'g' : '>', false) + Expr(o); }
+          return ls + RelSign(rel) + Expr(o);
+        }
+        if (Ex re; ExOf(r, re)) { return ls + (Notated() ? RelSign('=', !neg) + Formula(re) : (neg ? " is not " : " is ") + Expr(r)); }
+      }
+    }
+    return Bare(Say(t));
+  }
+  /* Notations told (Notation.h UserForm): a fact lhs = rhs, lhs a new symbol or command over letters (x ⊕ y,
+     \dsum{x=a, N, f(x)}); a series on the right is a sum, its index the letter lhs binds (x) */
+  void Forms() const {
+    userForms.clear();
+    for (const Fact& f : w.facts) {
+      if (!f.sure.Believed()) { continue; }
+      bool neg = false;
+      uint32_t c = World::Untensed(f.term, neg);
+      if (neg || World::T(c).k != TK::App || World::Arity(c) != 2 || tree.Name(World::NodeOf(World::Head(c))) != "being" || !Written(World::Arg(c, 1))) { continue; }
+      UserForm u;
+      if (!ExOf(World::Arg(c, 1), u.lhs) || !ExOf(World::Arg(c, 2), u.rhs)) { continue; }
+      if (notation.Head(u.lhs.op) && notation.Head(u.lhs.op)->kind != "infix") { continue; }  //+, ^: not told
+      if (u.lhs.op == "+" || u.lhs.op == "−" || u.lhs.op == "·" || u.lhs.op == "/" || u.lhs.op == "^") { continue; }
+      LettersOf(u.lhs, u.metas);
+      std::vector<Ex> ts;
+      Terms(u.rhs, ts);
+      Ex sum;
+      if (ts.size() > 2 && Settle(ts, sum)) {  //f(a) + f(a+1) + ... + f(N): a sum, its index lhs's own letter
+        std::set<std::string> free;
+        VarsOf(u.rhs, free);
+        for (const std::string& l : u.metas) {
+          if (free.contains(l) || l == sum.name) { continue; }
+          bool fn = false;
+          std::function<void(const Ex&)> look = [&](const Ex& x) { if (x.op == "of" && x.name == l) { fn = true; } for (const Ex& y : x.a) { look(y); } };
+          look(u.lhs);
+          if (fn) { continue; }
+          sum.a[2] = SubstVar(sum.a[2], sum.name, Ex::Var(l));
+          sum.name = l;
+          break;
+        }
+        u.rhs = sum;
+        u.rhs.v = 0;
+      }
+      u.fold = !(u.rhs.op == "+" || u.rhs.op == "−" || u.rhs.op == "·" || u.rhs.op == "/" || u.rhs.op == "^" || u.rhs.op == "neg" || u.rhs.IsNum() || u.rhs.IsVar());
+      userForms.push_back(u);
+    }
+  }
+
+  //t written in st: an expression (2(k + m)), a statement (n² ≥ 2n if n ≥ 3), prove that ...; "" if it isn't math
+  std::string Notate(uint32_t t, Style st) {
+    Style before = sayStyle;
+    sayStyle = st;
+    Forms();
+    std::string out;
+    uint32_t u = t;
+    bool cmd = World::T(u).k == TK::App && World::Arity(u) == 1 && World::Name(World::Head(u)) == "COMMAND";
+    if (cmd) { u = World::Arg(u, 1); }
+    if (cmd && World::T(u).k == TK::App && World::Arity(u) == 2 && tree.Name(World::NodeOf(World::Head(u))) == "proving") { u = World::Arg(u, 2); }
+    if (Ex e; ExOf(u, e)) { out = Notated() ? Formula(e) : Expr(u); }
+    else {
+      bool neg = false;
+      uint32_t c = World::IsRule(u) ? 0 : World::Untensed(u, neg);
+      bool being = c && World::T(c).k == TK::App && World::Arity(c) == 2 && tree.Name(World::NodeOf(World::Head(c))) == "being";
+      Ex le;
+      if (World::IsRule(u) || (being && ExOf(World::Arg(c, 1), le))) { out = StatementStr(u); }
+    }
+    if (!out.empty() && cmd) { out = "prove that " + out; }
+    if (sayStyle == Style::TeX) { out = MergeTex(out); }
+    sayStyle = before;
+    return out;
+  }
+
+  //An amount word's range heard as more / less than (more than two: 2..3..6, said back as at least two) put as greater / less than
+  uint32_t Strict(uint32_t t) const {
+    char rel;
+    uint32_t r;
+    if (World::T(t).k == TK::Sym && Compare(t, rel, r) && (rel == '>' || rel == '<')) { return MkApp(World::Word("than", "preposition"), {MkSym(syms.Get(rel == '>' ? "greater*" : "less*")), r}); }
+    if (World::T(t).k != TK::App) { return t; }
+    std::vector<uint32_t> a;
+    for (int i = 1; i <= World::Arity(t); i++) { a.push_back(Strict(World::Arg(t, i))); }
+    return MkApp(World::Head(t), a);
+  }
+  /* A proof of t (a statement, or prove(you, S)): its steps, then the verdict. Empty if t isn't mathematical */
+  Style style = Style::Words;  //how the proof is said (Auto: written if it was asked in writing: a formula heard)
+  std::vector<std::string> Prove(uint32_t t) {
+    Style before = sayStyle;
+    sayStyle = style;
+    if (style == Style::Auto) {
+      sayStyle = Style::Words;
+      for (const std::string& h : w.heard) { if (IsFormula(h)) { sayStyle = Style::Text; } }
+    }
+    Forms();
+    std::vector<std::string> out = Proof(t);
+    if (sayStyle == Style::TeX) { for (std::string& x : out) { x = MergeTex(x); } }
+    sayStyle = before;
+    return out;
+  }
+  std::vector<std::string> Proof(uint32_t t) {
+    steps.clear();
+    used.clear();
+    bool asked = World::T(t).k == TK::App && World::Arity(t) == 1 && World::Name(World::Head(t)) == "QUESTION";
+    if (World::T(t).k == TK::App && World::Arity(t) == 1 && (World::Name(World::Head(t)) == "COMMAND" || asked)) { t = World::Arg(t, 1); }
+    if (World::T(t).k == TK::App && World::Arity(t) == 2 && tree.Name(World::NodeOf(World::Head(t))) == "proving") { t = World::Arg(t, 2); }
+    bool induct = false;  //by induction, by induction on n
+    std::string on;
+    bool n0 = false;
+    if (uint32_t u = World::Untensed(t, n0); !n0 && u != t && World::T(u).k == TK::App && World::Arity(u) == 2 && World::Name(World::Head(u)) == "by") {  //in normal form: PRESENT(by(being(...), induction))
+      t = MkApp(World::Head(t), {World::Arg(u, 1)});
+      t = MkApp(World::Word("by", "preposition"), {t, World::Arg(u, 2)});
+    }
+    if (World::T(t).k == TK::App && World::Arity(t) == 2 && World::Name(World::Head(t)) == "by") {
+      uint32_t how = World::Arg(t, 2);
+      if (World::T(how).k == TK::App && World::Arity(how) == 2 && World::Name(World::Head(how)) == "on") { IsLetter(World::Arg(how, 2), on); how = World::Arg(how, 1); }
+      std::string hn = World::Name(how);
+      while (hn.ends_with("*")) { hn.pop_back(); }
+      if (hn != "induction") { return {}; }
+      induct = true;
+      t = World::Arg(t, 1);
+    }
+    Goal g;
+    if (std::getenv("TAI_MATH")) { std::cerr << "PROVE " << TermStr(t) << " induct " << induct << "\n"; }  //FOR TESTING
+    if (!Statement(t, g)) { return {}; }
+    std::vector<Def> ds = Defs();
+    std::map<std::string, FnDef> fs = Fns();
+    if (std::getenv("TAI_MATH")) { std::cerr << "GOAL rel " << (int)g.rel << " fns " << fs.size() << " heard"; for (auto& h : w.heard) { std::cerr << " [" << h << "]"; } std::cerr << "\n"; }  //FOR TESTING
+    bool rec = HasFns(g.expr, fs) || HasFns(g.rhs, fs);
+    //if (const Def* d = DefOf(ds, g.adj); !d || !d->fold) { return {}; }  //nothing told of what makes one: answered otherwise
+    if (const Def* d = DefOf(ds, g.adj); !g.rel && (!d || !d->fold)) { return {}; }  //nothing told of what makes one: answered otherwise
+    steps = g.intro;
+    //int r = Show(g);
+    int r = -1;
+    if (g.rel && g.expr.Letters().empty() && g.rhs.Letters().empty()) {  //no letters: worked out (f(3) = 9, 1 + 2 + … + 10 = 55)
+      Poly L = Unfold(g.expr, fs), R = Unfold(g.rhs, fs);
+      if (!L.Const() || !R.Const()) { return {}; }
+      r = g.rel == '=' ? L == R : NonNeg(L - R, {}, g.rel == '>');
+      steps = {Eq(Capital(Left(g)), SayP(L)) + (Right(g) == SayP(R) ? "" : " and " + Eq(Right(g), SayP(R))) + (r ? "" : ", and " + SayP(L) + Rel(g, false) + SayP(R)) + "."};
+    }
+    else if (induct || rec) {  //INDUCTION: the other letters are any numbers
+      std::string v = on.empty() ? InductionLetter(g, fs) : on;
+      if (v.empty()) { return {}; }
+      steps.clear();
+      std::set<std::string> others = g.expr.Letters();
+      for (const std::string& l : g.rhs.Letters()) { others.insert(l); }
+      others.erase(v);
+      for (auto& [l, a] : g.hyps) { others.erase(l); }
+      for (auto& [l, lo] : g.low) { others.erase(l); }
+      if (!others.empty()) { steps.push_back(AnyNumbers(others)); }
+      r = Induct(g, v);
+    }
+    else if (g.rel) { r = Direct(g); }
+    else { r = Show(g); }
+    if (r < 0) { return steps; }
+    if (asked) { steps.insert(steps.begin(), r == 1 ? "Yes." : "No."); }
+    //t = Strict(t);  //needless once more than has its own range: said back as more than
+    bool written = Notated() || HasWritten(t);
+    std::string s = written ? StatementStr(t) : Say(t);
+    if (World::IsRule(t) && !written) { s = Say(MkApp(World::Head(t), {World::Unthen(World::Arg(t, 1)), World::Arg(t, 2)})); }
+    steps.push_back(r == 1 ? "So " + Lower(Bare(s)) + "." : "So it is not true that " + Lower(Bare(s)) + ".");
+    return steps;
+  }
+};
+
+/******************** FORMULAS ***********************/
+/* A formula token ($n² + n$: Token.h) as the lexicon has it: a relation is a statement (S: f(n) = n², n ≥ 3), an
+   expression one thing (NP: n² + n, so n² + n is even reads as words do) */
+inline void FormulaItems(const std::string& s, std::vector<LexItem>& items) {
+  Ex e;
+  if (!ReadFormula(s, e)) { return; }
+  static const std::set<std::string> rels = {"=", "≠", "<", ">", "≤", "≥"};
+  if (rels.contains(e.op)) { items.push_back({CAT_S, Math::StatementOf(e), 1, "formula"}); }
+  else { items.push_back({CAT_NP, Math::TermOf(e), 1, "formula"}); }
+}
+inline bool formulaHooked = (formulaItems = FormulaItems, true);
+/* What a told sentence says a letter is (Notation.h LETTER KINDS), so later formulas read it so: let p be a function,
+   p is a function, x is a number (or an integer, a real number, a variable), p(0) = 1 (defined by its values) */
+inline void NoteLetters(uint32_t t) {
+  if (World::T(t).k != TK::App) { return; }
+  for (int i = 1; i <= World::Arity(t); i++) { NoteLetters(World::Arg(t, i)); }
+  if (World::Arity(t) != 2 || tree.Name(World::NodeOf(World::Head(t))) != "being") { return; }
+  uint32_t l = World::Arg(t, 1), r = World::Arg(t, 2);
+  std::string x;
+  if (World::T(l).k == TK::App && World::Arity(l) == 2 && World::Name(World::Head(l)) == "of" && Math::IsLetter(World::Arg(l, 1), x)) {
+    letterKinds[x] = 'f';  //p(0) = 1
+    return;
+  }
+  if (!Math::IsLetter(l, x) || World::T(r).k != TK::App || World::Arity(r) != 1) { return; }  //a(kind)
+  std::string kind = TermStr(World::Arg(r, 1));
+  if (kind.starts_with("function")) { letterKinds[x] = 'f'; }
+  else {
+    for (const char* w : {"number", "integer", "variable", "constant", "scalar"}) { if (kind.find(w) != std::string::npos) { letterKinds[x] = 'n'; } }
+  }
+}
+/* Written math as the Speaker says it (Speak.h): as written (Text), so it reads back the same; an expression with
+   the notation's heads, or a relation with one in it (f(n+1) = f(n) + 1, n ≥ 3) */
+inline bool SayWritten(uint32_t t, bool clause, std::string& out) {
+  auto atLeast = [](uint32_t c) {  //n ≥ 3: at(least*, 3) is only ever written
+    if (World::T(c).k != TK::App || World::Arity(c) != 2) { return false; }
+    uint32_t r = World::Arg(c, 2);
+    return World::T(r).k == TK::App && World::Arity(r) == 2 && World::Name(World::Head(r)) == "at" && (World::Name(World::Arg(r, 1)) == "least*" || World::Name(World::Arg(r, 1)) == "most*");
+  };
+  if (!Math::HasWritten(t) && !(clause && atLeast(t))) { return false; }
+  Style before = sayStyle;
+  sayStyle = Style::Text;
+  Ex e;
+  bool ok = false;
+  if (!clause) { ok = Math::ExOf(t, e); }
+  else if (World::T(t).k == TK::App && World::Arity(t) == 2 && tree.Name(World::NodeOf(World::Head(t))) == "being") {
+    uint32_t l = World::Arg(t, 1), r = World::Arg(t, 2);
+    std::string op = "=";
+    if (World::T(r).k == TK::App && World::Arity(r) == 2) {
+      std::string h = World::Name(World::Head(r)), c = World::Name(World::Arg(r, 1));
+      if (h == "than" && (c == "greater*" || c == "less*")) { op = c == "greater*" ? ">" : "<"; r = World::Arg(r, 2); }
+      else if (h == "at" && (c == "least*" || c == "most*")) { op = c == "least*" ? "≥" : "≤"; r = World::Arg(r, 2); }
+    }
+    Ex a, b;
+    if (Math::ExOf(l, a) && Math::ExOf(r, b)) { e = Ex::Op(op, {a, b}); ok = true; }
+  }
+  if (ok) { out = Math::Formula(e); }
+  sayStyle = before;
+  return ok;
+}
+inline bool sayHooked = (sayWritten = SayWritten, true);

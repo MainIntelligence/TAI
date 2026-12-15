@@ -1,0 +1,991 @@
+#pragma once
+#include <algorithm>
+#include "WordNet.h"
+#include "Notation.h"
+#include <cmath>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <set>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+#include "Tree.h"
+
+/******************** LEXICON ***********************/
+/* Data/types.txt      word types (thing, action.trans, determiner, ...), see Types.h
+   Data/dict.bin       the dictionary as an IS-A type tree (binary), see Tree.h
+   Data/irregular.txt  irregular inflections (was => be PAST)
+   The lexicon turns a token into every (category, meaning) it can have */
+
+//One reading of a surface form: lemma + inflection
+struct Analysis {
+  std::string lemma;
+  std::vector<uint32_t> tags;  //wrapping tags, innermost first
+  uint32_t swap = 0;           //category atom replacing S (Sb bare, Sing -ing, Sen participle), 0 = none
+  std::string need;            //word class needed: "verb", "nonverb", "thing", "adjective", or "" (any)
+  bool operator<(const Analysis& o) const { return std::tie(lemma, tags, swap, need) < std::tie(o.lemma, o.tags, o.swap, o.need); }
+};
+
+struct LexItem {
+  uint32_t cat = 0, term = 0;
+  float weight = 1;
+  std::string type;
+};
+
+//A formula token ($...$, Token.h) and what it means: Math.h reads it (an expression: NP; a relation: S)
+inline bool IsFormula(const std::string& tok) { return tok.size() > 2 && tok.front() == '$' && tok.back() == '$'; }
+inline std::function<void(const std::string&, std::vector<LexItem>&)> formulaItems;
+constexpr float UNKNOWN_W = 0.1f;  //weight of the guessed sense for a word not in the lexicon
+constexpr float GUESS_VERB_W = 0.5f;
+constexpr float ROLE_W = 0.5f;         //a known word in a role the tree doesn't give it (fly as a thing), relative to an unknown word
+constexpr float GUESS_WHOLE_W = 0.3f;  //an unknown -s word kept whole (news), relative to as a plural
+constexpr float GUESS_MOD_W = 0.3f;   //a bare unknown word describing a thing (net profit), relative to as a thing  //a bare unknown word as a verb, relative to as a thing
+
+inline bool IsVerbClass(const std::string& cls) { return cls == "action" || cls == "aux"; }
+
+inline bool ClassFits(const std::string& need, const std::string& cls) {
+  if (need.empty()) { return true; }
+  if (need == "verb") { return IsVerbClass(cls); }
+  if (need == "nonverb") { return !IsVerbClass(cls); }
+  return need == cls;
+}
+
+/******************** INFLECTION TAGS ***********************/
+//Turns tag names into an Analysis. BARE, PARTICIPLE and ING change the category instead of wrapping
+inline bool AddTag(Analysis& a, const std::string& tag) {
+  std::string need;
+  if (tag == "PLURAL") { need = "thing"; }
+  else if (tag == "PRESENT" || tag == "PAST" || tag == "BARE" || tag == "PARTICIPLE" || tag == "ING") { need = "verb"; }
+  else if (tag == "COMPARATIVE" || tag == "SUPERLATIVE") { need = "adjective"; }
+  else { return false; }
+  if (!a.need.empty() && a.need != need) { return false; }
+  a.need = need;
+  if (tag == "BARE") { a.swap = CAT_SB; }
+  else if (tag == "PARTICIPLE") { a.swap = CAT_SEN; }
+  else if (tag == "ING") { a.swap = CAT_SING; }
+  else { a.tags.push_back(syms.Get(tag)); }
+  return true;
+}
+
+inline Analysis Tagged(const std::string& lemma, const std::string& tag) {
+  Analysis a{lemma};
+  AddTag(a, tag);
+  return a;
+}
+
+//Stem of an unknown word once a suffix is removed: zorpping => zorp. Doubled l/s/f/z are usually part of the word (kill, pass)
+inline std::string GuessStem(const std::string& low, int suflen) {
+  std::string base = low.substr(0, low.size() - suflen);
+  int n = base.size();
+  if (n > 2 && base[n - 1] == base[n - 2] && !std::string("aeioulsfz").contains(base[n - 1])) { base.pop_back(); }
+  return base;
+}
+
+struct Lexicon {
+  std::unordered_map<std::string, std::vector<Analysis>> irregular;  //key: lowercase form
+
+  bool Load(const std::string& dir) {
+    wordnet.Load(dir + "/wordnet");  //optional: words to look up, irregular forms
+    return wtypes.Load(dir + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(dir + "/irregular.txt") && notation.Load(dir + "/notation.txt");
+  }
+
+  //A word we can parse: some live tree node with types
+  bool Known(const std::string& lemma) const {
+    for (uint32_t s : tree.SensesOf(lemma)) { if (!tree.senses[s].types.empty()) { return true; } }
+    return false;
+  }
+
+  //form: lemma TAG TAG; lemma TAG
+  bool LoadIrregular(const std::string& path) {
+    return ForLines(path, [&](const std::string& line, int) {
+      size_t colon = line.find(':', 1);
+      if (colon == std::string::npos) { return false; }
+      std::string form = Lower(line.substr(0, colon));
+      for (const std::string& reading : SplitTrim(line.substr(colon + 1), ';')) {
+        std::stringstream ss(reading);
+        Analysis a;
+        ss >> a.lemma;
+        a.lemma = Lower(a.lemma);
+        std::string tag;
+        while (ss >> tag) { if (!AddTag(a, tag)) { return false; } }
+        //A lemma the tree doesn't know (revoked, or not learned yet) is kept but finds nothing. Typos: see RunTreeTests
+        irregular[form].push_back(a);
+      }
+      return true;
+    });
+  }
+
+  /******************** MORPHOLOGY ***********************/
+  bool HasClass(const std::string& lemma, const std::string& need) {
+    for (uint32_t s : tree.SensesOf(lemma)) {
+      for (auto [ti, wt] : tree.senses[s].types) { if (ClassFits(need, wtypes.types[ti].cls)) { return true; } }
+    }
+    return false;
+  }
+
+  //Possible stems once a suffix is removed: lov+e, cri => cry, dy => die, runn => run
+  static std::vector<std::string> Stems(const std::string& base) {
+    std::vector<std::string> out{base, base + "e"};
+    int n = base.size();
+    if (n > 1 && base[n - 1] == 'i') { out.push_back(base.substr(0, n - 1) + "y"); }
+    if (n > 1 && base[n - 1] == 'y') { out.push_back(base.substr(0, n - 1) + "ie"); }  //dy+ing => die
+    if (n > 2 && base[n - 1] == base[n - 2] && !std::string("aeiou").contains(base[n - 1])) { out.push_back(base.substr(0, n - 1)); }
+    return out;
+  }
+
+  std::vector<Analysis> Analyze(const std::string& low) {
+    std::set<Analysis> out;
+    bool listed = false;  //irregular.txt lists this form as its own lemma (be, read): it gives all verb readings
+    if (irregular.count(low)) {
+      for (const Analysis& a : irregular[low]) {
+        out.insert(a);
+        if (a.lemma == low) { listed = true; }
+      }
+    }
+    if (!irregular.count(low)) {  //not listed: WordNet's irregular forms of words the tree knows (built => build, blew => blow)
+      if (std::string l = wordnet.Irregular(low, 'v'); !l.empty() && l != low && Known(l)) { out.insert(Tagged(l, "PAST")); out.insert(Tagged(l, "PARTICIPLE")); }
+      if (std::string l = wordnet.Irregular(low, 'n'); !l.empty() && l != low && Known(l)) { out.insert(Tagged(l, "PLURAL")); }
+    }
+    if (Known(low)) {
+      out.insert({low, {}, 0, "nonverb"});
+      //A verb's base form is finite present (I love) or bare (to love, do love, love me!)
+      if (!listed) { out.insert(Tagged(low, "PRESENT")); out.insert(Tagged(low, "BARE")); }
+    }
+    static const std::vector<std::pair<std::string, std::string>> rules = {
+      {"s", "PLURAL"}, {"es", "PLURAL"}, {"s", "PRESENT"}, {"es", "PRESENT"},
+      {"ed", "PAST"}, {"ed", "PARTICIPLE"}, {"ing", "ING"}, {"er", "COMPARATIVE"}, {"est", "SUPERLATIVE"}};
+    for (auto& [suf, tag] : rules) {
+      if (low.size() <= suf.size() + 1 || !low.ends_with(suf)) { continue; }
+      for (const std::string& stem : Stems(low.substr(0, low.size() - suf.size()))) {
+        Analysis a = Tagged(stem, tag);
+        if (HasClass(stem, a.need)) { out.insert(a); }
+      }
+    }
+    return {out.begin(), out.end()};
+  }
+
+  /******************** NUMBERS ***********************/
+  /* Number phrases become one token before parsing, from the number words in the tree and spelling rules:
+       cardinal   four hundred and nineteen thousand => 419000     twenty-one => 21     a hundred => 100
+       ordinal    four hundred and nineteenth => 419th            twenty-first => 21st  (the last word is ordinal)
+       fraction   two thirds => 2/3   one fifth => 0.2   three and a half => 3.5   half an hour => 0.5 hour
+       decimal    two point five => 2.5   point zero five => 0.05 (digit words after point)
+       negative   minus five => -5   negative two thirds => -2/3 (a word with the negates flag, before a number)
+       ratio      fifty percent => 50% (= 0.5): a multiplier with the ratio flag applies to the whole number before it
+       uncertain  a few hundred => 200..300..500 (lo..typical..hi): amount words have ranges (a few: value 2..3..5)
+       plural     hundreds => 200..400..900, dozens of => 24..48..108: a plural multiplier is an uncertain count
+                  (the plural property, inherited from number) times it. hundreds of thousands multiplies on
+       of a       half a dozen => 6, a quarter of a million => 250000
+       range      two to three => 2..3, between five and ten, from 5 to 10, 5-10 => 5..10 (typical: the middle).
+                  A multiplier or ratio at the end of a range applies to both ends when that keeps it rising:
+                  two to three hundred => 200..300, ten to fifteen percent => 10%..15%, but five to three hundred => 5..300.
+                  Ends must rise (five to two dogs isn't a range)
+       approx     about fifty => 45..55, at least five => 5..7.5..15: a word with an approx factor range scales the number
+     Cardinals: each number word has a value; a multiplier multiplies the group so far (four hundred), needing a
+     smaller number before it; a scale also closes the group into the total (thousand, million), and scales shrink.
+     Small words add: a tens word may take a unit after it (twenty one). "and" joins after a multiplier, "a" means
+     one before a multiplier (a hundred). Amount words (a few, several) start a group: a few thousand.
+     Ordinals: the number's ordinal property (first, second, fifth, twelfth), else -y => -ieth (twentieth), else +th.
+     Denominators: the number's fraction property (half halves, quarter quarters fourth fourths: singular, plural
+     pairs), else its ordinal and ordinal+s (third thirds). Two has no ordinal denominator, so "a second" isn't 1/2.
+     One takes the singular (one fifth, a third), other numerators the plural (two fifths): twenty third is 23rd.
+     A fraction absorbs a following "a"/"an" or "of a"/"of an" (half an hour, a quarter of an hour). Uncertain
+     amounts absorb "of" before a bare noun (a couple of dogs => a couple(PLURAL(dog)), not before the: of the dogs).
+     Benefit of the doubt: a run of number words splits into the fewest well-formed numbers that leave no malformed
+     word behind, and informal runs like that mean "or": one thousand two thousand dollars => 1000 or 2000 dollars.
+     Single words stay words: two => two(...), a few => a few(...), first => 1st (Lookup), half alone stays half */
+  struct NumWord {
+    bool is = false;            //a cardinal or ordinal form exists
+    Amount v;                   //its value (a range for amount words)
+    bool mult = false, scale = false, ratio = false, plural = false, counts = false;  //counts: under number
+    Amount count;               //plural multipliers: the uncertain count (hundreds: 2..4..9 hundreds)
+  };
+  struct NumForm {
+    NumWord card, ord;          //cardinal (four), ordinal (fourth)
+    double den = 0;             //denominator it names (third => 3), 0 if none
+    bool plural = false;        //thirds
+    bool neg = false;           //minus, negative
+    bool approx = false;        //about, at least: scales the number after it by factor
+    Amount factor;
+    std::string symbol;         //ratio words: % for percent
+  };
+  struct NumForms {
+    std::unordered_map<std::string, NumForm> f;
+    std::vector<std::string> multi;                  //spellings with spaces: a few, a couple
+    std::map<double, std::string> words;             //value => cardinal word (for spelling out): 19 => nineteen
+    std::map<double, std::string, std::greater<>> scales;  //1000000 => million, 1000 => thousand
+    std::string hundred, negword = "minus";
+    std::map<std::string, std::string> ordinals;    //four => fourth
+    std::map<double, std::pair<std::string, std::string>> dens;  //4 => quarter, quarters
+    const NumForm* Get(const std::string& w) const {
+      auto it = f.find(w);
+      return it == f.end() ? nullptr : &it->second;
+    }
+  };
+
+  //Ordinal spelling by rule: four => fourth, twenty => twentieth (irregular ones are properties)
+  static std::string OrdinalSpell(const std::string& w) {
+    if (w.ends_with("y")) { return w.substr(0, w.size() - 1) + "ieth"; }
+    return w + "th";
+  }
+
+  //Every number word form, from the tree's properties (concepts under number get ordinals and denominators)
+  NumForms Forms() const {
+    NumForms nf;
+    auto& f = nf.f;
+    std::string err;
+    uint32_t number = tree.Find("number@determiner", err);
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+      if (!tree.nodes[n].live) { continue; }
+      const auto& props = tree.nodes[n].props;
+      if (tree.Flag(n, "negates") && props.count("negates")) {
+        for (uint32_t s : tree.NodeSenses(n)) { f[Lower(tree.Spell(s))].neg = true; }
+        nf.negword = Lower(tree.Name(n));
+      }
+      if (auto ap = props.find("approx"); ap != props.end() && ap->second.range) {
+        for (uint32_t s : tree.NodeSenses(n)) {
+          std::string sp = Lower(tree.Spell(s));
+          f[sp].approx = true;
+          f[sp].factor = {ap->second.lo, ap->second.typ, ap->second.hi};
+          if (sp.find(' ') != std::string::npos) { nf.multi.push_back(sp); }
+        }
+      }
+      auto it = props.find("value");
+      if (it == props.end() || !it->second.range) { continue; }
+      NumWord x;
+      x.is = true;
+      x.v = {it->second.lo, it->second.typ, it->second.hi};
+      x.mult = tree.Flag(n, "multiplier");
+      x.scale = tree.Flag(n, "scale");
+      x.ratio = tree.Flag(n, "ratio");
+      x.counts = number && tree.IsAnc(n, number);
+      std::string name = Lower(tree.Name(n));
+      for (uint32_t s : tree.NodeSenses(n)) {
+        std::string sp = Lower(tree.Spell(s));
+        f[sp].card = x;
+        if (sp.find(' ') != std::string::npos) { nf.multi.push_back(sp); }
+        if (auto sy = props.find("symbol"); sy != props.end() && !sy->second.words.empty()) { f[sp].symbol = sy->second.words[0]; }
+      }
+      if (!x.counts || !x.v.Exact() || x.ratio) { continue; }  //ordinals, plurals and spelling: exact numbers only
+      double v = x.v.typ;
+      if (x.scale) { nf.scales[v] = name; }
+      else if (x.mult && v == 100) { nf.hundred = name; }
+      else if (!x.mult && !nf.words.count(v)) { nf.words[v] = name; }
+      auto op = props.find("ordinal");
+      std::string ord = op != props.end() && !op->second.words.empty() ? op->second.words[0] : OrdinalSpell(name);
+      f[ord].ord = x;
+      nf.ordinals[name] = ord;
+      if (x.mult) {  //hundreds, dozens: an uncertain count of them
+        NumWord p = x;
+        p.plural = true;
+        const Prop* c = tree.PropOf(n, "plural");
+        p.count = c && c->range ? Amount{c->lo, c->typ, c->hi} : Amount{2, 4, 9};
+        f[name + "s"].card = p;
+      }
+      if (v < 2) { continue; }  //no zeroths or firsts as fractions
+      auto fp = props.find("fraction");
+      std::vector<std::string> dw;
+      if (fp != props.end()) { dw = fp->second.words; } else { dw = {ord, ord + "s"}; }
+      for (int i = 0; i < dw.size(); i++) { f[dw[i]].den = v; f[dw[i]].plural = i % 2 == 1; }
+      if (dw.size() >= 2 && !nf.dens.count(v)) { nf.dens[v] = {dw[0], dw[1]}; }
+    }
+    std::ranges::sort(nf.multi, [](const std::string& a, const std::string& b) { return a.size() > b.size(); });
+    return nf;
+  }
+
+  static bool IsA_(const std::string& w) { return w == "a" || w == "an"; }
+
+  //A plain number written in digits (5, 2.5): it can join number words (minus 5, 2 thousand)
+  static bool Digits(const std::string& w, double& v) {
+    return !w.empty() && (std::isdigit((unsigned char)w[0]) || (w[0] == '.' && w.size() > 1)) && w.find('/') == std::string::npos &&
+           w.back() != '%' && NumberToken(w, v);
+  }
+
+  /* Cardinal (or, with the last word ordinal, ordinal) number in w[i..j). false unless it's exactly one */
+  static bool Cardinal(const std::vector<std::string>& w, int i, int j, const NumForms& nf, Amount& val, bool& ordinal) {
+    Amount total, cur;
+    double lastscale = HUGE_VAL;
+    int small = 0;  //last word: 0 a multiplier or nothing, 1 a unit, teen or amount, 2 a tens word
+    bool aftermult = false, afterplural = false, of = false;
+    int words = 0;
+    ordinal = false;
+    auto form = [&](int k, NumWord& x, bool& ord) {
+      const NumForm* nf_ = nf.Get(w[k]);
+      if (double d; !nf_ && Digits(w[k], d)) {  //2 thousand, 1.5 million: digits act as one group
+        x = NumWord{};
+        x.is = true;
+        x.v = Amount::Of(d);
+        x.counts = true;
+        ord = false;
+        return true;
+      }
+      if (!nf_) { return false; }
+      if (nf_->card.is && !nf_->card.ratio) { x = nf_->card; ord = false; return true; }
+      if (nf_->ord.is && k == j - 1) { x = nf_->ord; ord = true; return true; }
+      return false;
+    };
+    for (int k = i; k < j; k++) {
+      NumWord x;
+      bool ord = false;
+      if (w[k] == "and") {
+        if (!aftermult || afterplural || k + 1 >= j || !form(k + 1, x, ord) || x.mult) { return false; }
+        continue;
+      }
+      if (w[k] == "of") {  //hundreds of thousands
+        if (!afterplural || k + 1 >= j || !form(k + 1, x, ord) || !x.plural) { return false; }
+        of = true;
+        continue;
+      }
+      if (IsA_(w[k])) {  //a hundred
+        if (k != i || k + 1 >= j || !form(k + 1, x, ord) || !x.mult || x.plural) { return false; }
+        cur = Amount::Of(1);
+        small = 1;
+        words++;
+        continue;
+      }
+      if (!form(k, x, ord)) { return false; }
+      if (afterplural && !of) { return false; }  //hundreds ends the number, or goes on with of
+      if (x.plural) {
+        if (of) { if (x.v.typ == lastscale) { return false; } cur = cur * x.v; }  //hundreds of thousands
+        else if (cur.typ != 0 || total.typ != 0) { return false; }  //two hundreds
+        else { cur = x.count * x.v; }
+        if (x.scale) { total = total + cur; cur = {}; lastscale = x.v.typ; }
+        afterplural = true;
+        of = false;
+        aftermult = true;
+        small = 0;
+      } else if (x.mult) {
+        if (ord && k == i) { cur = Amount::Of(1); }                //the hundredth: one hundred implied
+        if (cur.typ <= 0 || cur.typ >= x.v.typ) { return false; }   //four hundred, not hundred alone or four hundred hundred
+        if (x.scale) {
+          if (x.v.typ >= lastscale) { return false; }               //thousand after million, not thousand after thousand
+          total = total + cur * x.v;
+          cur = {};
+          lastscale = x.v.typ;
+        } else {
+          cur = cur * x.v;
+        }
+        small = 0;
+        aftermult = true;
+      } else if (!x.v.Exact()) {  //a few, several: only to start a group (a few thousand)
+        if (cur.typ != 0 || small) { return false; }
+        cur = x.v;
+        small = 1;
+        aftermult = false;
+      } else {
+        double v = x.v.typ;
+        bool tens = v >= 20 && v < 100 && std::fmod(v, 10) == 0 && !Digits(w[k], v);
+        if (small == 1 || (small == 2 && v >= 10)) { return false; }  //twenty one, not twenty twelve or one two
+        cur = cur + x.v;
+        small = tens ? 2 : 1;
+        aftermult = false;
+      }
+      ordinal = ord;
+      words++;
+    }
+    val = total + cur;
+    return words > 0 && !of;
+  }
+
+  static long long Gcd(long long a, long long b) { return b ? Gcd(b, a % b) : std::llabs(a); }
+
+  //n/d as a token: a decimal when it ends (0.25, 3.5), else a reduced fraction (2/3, 11/3)
+  static std::string FracStr(double n, double d) {
+    long long a = std::llround(n), b = std::llround(d), g = Gcd(a, b);
+    if (g) { a /= g; b /= g; }
+    long long r = b;
+    while (r % 2 == 0) { r /= 2; }
+    while (r % 5 == 0) { r /= 5; }
+    char buf[48];
+    if (r == 1) { std::snprintf(buf, sizeof buf, "%.12g", (double)a / b); } else { std::snprintf(buf, sizeof buf, "%lld/%lld", a, b); }
+    return buf;
+  }
+
+  //1st 2nd 3rd 4th 11th 12th 13th 21st 419th
+  static std::string OrdStr(double v) {
+    long long x = std::llround(v);
+    long long a = std::llabs(x);
+    const char* suf = (a % 100 >= 11 && a % 100 <= 13) ? "th" : a % 10 == 1 ? "st" : a % 10 == 2 ? "nd" : a % 10 == 3 ? "rd" : "th";
+    return std::to_string(x) + suf;
+  }
+
+  static std::string NumStr(double v) {
+    char buf[32];
+    std::snprintf(buf, sizeof buf, v == std::floor(v) && std::abs(v) < 1e15 ? "%.0f" : "%.12g", v);
+    return buf;
+  }
+
+  //An amount as a token: 419, or lo..typ..hi when uncertain
+  static std::string AmountStr(const Amount& a) {
+    if (a.Exact()) { return NumStr(a.typ); }
+    if (std::abs(a.typ - (a.lo + a.hi) / 2) < 1e-9 * std::max(1.0, std::abs(a.typ))) { return NumStr(a.lo) + ".." + NumStr(a.hi); }  //a plain range
+    return NumStr(a.lo) + ".." + NumStr(a.typ) + ".." + NumStr(a.hi);
+  }
+
+  /* w[i..j) as exactly one number of any kind: its value and its token (419, 21st, 2/3, 2.5, -5, 50%, 200..300..500).
+     Lowercase words. ordfirst: right after a determiner (the one hundredth dog) an ordinal beats a fraction (1/100).
+     kind: 1 exact count (419, 2/3), 2 ordinal, 3 uncertain amount */
+  static bool Number(const std::vector<std::string>& w, int i, int j, const NumForms& nf, Amount& val, std::string& tok, bool ordfirst, int& kind) {
+    if (j <= i) { return false; }
+    bool ord;
+    kind = 1;
+    //Range: [from] a to b, between a and b
+    bool between = w[i] == "between", from = w[i] == "from";
+    for (int p = i + 1 + (between || from); p < j - 1; p++) {
+      if (w[p] != (between ? "and" : "to")) { continue; }
+      if (Range(w, i + (between || from), p, j, nf, val, tok)) { kind = 3; return true; }
+    }
+    if (between || from) { return false; }
+    //Approximation: about <number>
+    if (const NumForm* x = nf.Get(w[i]); x && x->approx && j - i >= 2) {
+      if (!Number(w, i + 1, j, nf, val, tok, false, kind) || kind == 2) { return false; }
+      val = val * x->factor;
+      tok = AmountStr(val);
+      kind = 3;
+      return true;
+    }
+    //Negative: minus <number>
+    if (const NumForm* x = nf.Get(w[i]); x && x->neg && j - i >= 2) {
+      if (!Number(w, i + 1, j, nf, val, tok, false, kind) || kind == 2 || tok.starts_with("-")) { return false; }
+      val = -val;
+      if (tok.find("..") != std::string::npos) { tok = AmountStr(val); } else { tok = "-" + tok; }
+      return true;
+    }
+    //Ratio: <number> percent
+    if (const NumForm* x = nf.Get(w[j - 1]); x && x->card.ratio && j - i >= 2) {
+      for (int k = i; k < j - 1; k++) { if (const NumForm* y = nf.Get(w[k]); y && y->card.ratio) { return false; } }  //once
+      if (!Number(w, i, j - 1, nf, val, tok, false, kind) || kind == 2) { return false; }
+      tok = x->symbol.empty() ? AmountStr(val * x->card.v) : (tok + x->symbol);
+      val = val * x->card.v;
+      return true;
+    }
+    if (ordfirst && Cardinal(w, i, j, nf, val, ord) && ord) {
+      tok = OrdStr(val.typ);
+      kind = 2;
+      return true;
+    }
+    //Decimal: [cardinal] point digit...
+    for (int p = i; p < j; p++) {
+      if (w[p] != "point") { continue; }
+      std::string digits;
+      for (int k = p + 1; k < j; k++) {
+        const NumForm* x = nf.Get(w[k]);
+        if (!x || !x->card.is || !x->card.v.Exact() || x->card.v.typ < 0 || x->card.v.typ > 9 || x->card.mult) { return false; }
+        digits += char('0' + (int)x->card.v.typ);
+      }
+      Amount whole;
+      if (digits.empty() || (p > i && (!Cardinal(w, i, p, nf, whole, ord) || ord || !whole.Exact()))) { return false; }
+      tok = NumStr(whole.typ) + "." + digits;
+      val = Amount::Of(std::strtod(tok.c_str(), nullptr));
+      return true;
+    }
+    //Times a multiplier after a fraction with its article: half a dozen, a quarter of a million
+    if (const NumForm* m = nf.Get(w[j - 1]); m && m->card.mult && !m->card.plural && !m->card.ratio && j - i >= 3 && IsA_(w[j - 2])) {
+      Amount fr;
+      std::string ft;
+      int fk;
+      if (Number(w, i, j - 1, nf, fr, ft, false, fk) && fk == 1) {
+        val = fr * m->card.v;
+        tok = AmountStr(val);
+        return true;
+      }
+    }
+    //Fraction: [numerator | whole and numerator] denominator [of] [a|an]
+    int k = j;
+    bool absorbed = false;
+    if (k - 1 > i && IsA_(w[k - 1])) {
+      k--;
+      absorbed = true;
+      if (k - 1 > i && w[k - 1] == "of") { k--; }
+    }
+    const NumForm* dn = nf.Get(w[k - 1]);
+    if (dn && dn->den > 0) {
+      double d = dn->den;
+      Amount n = Amount::Of(1), whole;
+      bool ok = false;
+      if (k - 1 == i) {
+        ok = absorbed;  //half an hour; half alone stays a word
+      } else if (k - 1 == i + 1 && IsA_(w[i])) {
+        ok = true;      //a third
+      } else {
+        for (int q = i + 1; q < k - 1 && !ok; q++) {  //three and a half, one and two thirds
+          if (w[q] != "and" || !Cardinal(w, i, q, nf, whole, ord) || ord) { continue; }
+          if (q + 1 == k - 2 && IsA_(w[q + 1])) { n = Amount::Of(1); ok = true; }
+          else if (Cardinal(w, q + 1, k - 1, nf, n, ord) && !ord) { ok = true; }
+        }
+        if (!ok) { whole = {}; ok = Cardinal(w, i, k - 1, nf, n, ord) && !ord; }
+      }
+      if (ok && n.Exact() && whole.Exact() && (n.typ == 1) == !dn->plural) {  //one fifth, two fifths
+        val = Amount::Of(whole.typ + n.typ / d);
+        tok = FracStr(whole.typ * d + n.typ, d);
+        return true;
+      }
+      if (absorbed) { return false; }
+    }
+    //Cardinal or ordinal
+    if (!Cardinal(w, i, j, nf, val, ord)) { return false; }
+    kind = ord ? 2 : val.Exact() ? 1 : 3;
+    tok = ord ? OrdStr(val.typ) : AmountStr(val);
+    return true;
+  }
+
+  /* A range w[i..p) to w[p+1..j): its ends must be numbers that rise. A multiplier or ratio ending the range spreads
+     to a bare first end when that keeps it rising: two to three hundred => 200..300 */
+  static bool Range(const std::vector<std::string>& w, int i, int p, int j, const NumForms& nf, Amount& val, std::string& tok) {
+    Amount a, b;
+    std::string at, bt;
+    int ak, bk;
+    if (!Number(w, i, p, nf, a, at, false, ak) || ak == 2 || !Number(w, p + 1, j, nf, b, bt, false, bk) || bk == 2) { return false; }
+    const NumForm* m = nf.Get(w[j - 1]);
+    if (m && (m->card.mult || m->card.ratio) && !m->card.plural) {
+      bool bare = true;
+      for (int k = i; k < p; k++) { if (const NumForm* y = nf.Get(w[k]); y && (y->card.mult || y->card.ratio)) { bare = false; } }
+      std::vector<std::string> spread(w.begin() + i, w.begin() + p);
+      spread.push_back(w[j - 1]);
+      Amount s;
+      std::string st;
+      int sk;
+      if (bare && Number(spread, 0, spread.size(), nf, s, st, false, sk) && sk != 2 && s.typ < b.typ) { a = s; at = st; }
+    }
+    if (a.hi >= b.lo || a.typ >= b.typ) { return false; }
+    val = {a.lo, (a.typ + b.typ) / 2, b.hi};
+    bool simple = a.Exact() && b.Exact() && at.find("..") == std::string::npos && bt.find("..") == std::string::npos;
+    tok = simple ? at + ".." + bt : AmountStr(val);  //10%..15%, 2/3..3/4, or lo..typ..hi
+    return true;
+  }
+
+  //Lowercase words, hyphens split (twenty-one; 5-10 => 5 to 10), amount words with spaces joined (a few)
+  static std::vector<std::string> NumWords(const std::vector<std::string>& toks, const NumForms& nf, std::vector<std::string>* orig = nullptr) {
+    std::vector<std::string> t, o;
+    for (const std::string& tok : toks) {
+      std::vector<std::string> parts;
+      std::stringstream ss(tok);
+      for (std::string p; std::getline(ss, p, '-');) { parts.push_back(p); }
+      double d;
+      bool digits = parts.size() == 2 && Digits(parts[0], d) && Digits(parts[1], d);
+      if (digits) { t.insert(t.end(), {parts[0], "to", parts[1]}); o.insert(o.end(), {parts[0], "to", parts[1]}); continue; }
+      bool num = parts.size() > 1 && std::ranges::all_of(parts, [&](const std::string& p) { return nf.Get(Lower(p)) != nullptr; });
+      if (num) { for (auto& p : parts) { t.push_back(Lower(p)); o.push_back(p); } } else { t.push_back(Lower(tok)); o.push_back(tok); }
+    }
+    std::vector<std::string> out, oout;
+    auto numeric = [&](const std::string& p) {
+      double d;
+      const NumForm* x = nf.Get(p);
+      return Digits(p, d) || (x && (x->card.is || x->ord.is));
+    };
+    for (int i = 0; i < t.size();) {
+      bool joined = false;
+      for (const std::string& m : nf.multi) {  //a few, a couple
+        //per cent is percent only after a unitless amount (100 per cent); after units it's per (2 cents per cent)
+        if (const NumForm* x = nf.Get(m); x && x->card.ratio && (out.empty() || !numeric(out.back()))) { continue; }
+        std::stringstream ss(m);
+        std::vector<std::string> mw;
+        for (std::string x; ss >> x;) { mw.push_back(x); }
+        if (i + mw.size() > t.size() || !std::equal(mw.begin(), mw.end(), t.begin() + i)) { continue; }
+        out.push_back(m);
+        std::string oj;
+        for (int k = 0; k < mw.size(); k++) { oj += (k ? " " : "") + o[i + k]; }
+        oout.push_back(oj);
+        i += mw.size();
+        joined = true;
+        break;
+      }
+      if (!joined) { out.push_back(t[i]); oout.push_back(o[i]); i++; }
+    }
+    if (orig) { *orig = oout; }
+    return out;
+  }
+
+  //The value of a whole word list as one number (four hundred and nineteen => 419). false if it isn't one
+  bool NumberOf(const std::vector<std::string>& words, Amount& val, std::string& tok) const {
+    NumForms nf = Forms();
+    std::vector<std::string> w = NumWords(words, nf);
+    int kind;
+    return Number(w, 0, w.size(), nf, val, tok, false, kind);
+  }
+  bool NumberOf(const std::vector<std::string>& words, double& val, std::string& tok) const {
+    Amount a;
+    if (!NumberOf(words, a, tok)) { return false; }
+    val = a.typ;
+    return true;
+  }
+
+  /* Two numbers in a row mean "or" only when the second is the next one up at the first's last place: two three
+     days, one thousand two thousand dollars, twenty thirty. Otherwise they belong to different phrases, likely
+     different sentences (divisible by two | four is even): speech has no period between them */
+  static double Value(const std::string& w, const NumForms& nf) {  //an exact number piece's value (-1: none)
+    double v = -1;
+    if (Digits(w, v)) { return v; }
+    const NumForm* x = nf.Get(Lower(w));
+    return x && x->card.is && x->card.v.Exact() ? x->card.v.typ : -1;
+  }
+  static bool Consecutive(double x, double y) {
+    if (x <= 0 || x != std::floor(x)) { return false; }
+    double step = 1;
+    while (std::fmod(x, step * 10) == 0) { step *= 10; }
+    return y - x == step;
+  }
+  //Tokens with number phrases joined: {four, hundred, and, nineteen, dogs} => {419, dogs}. Splits twenty-one
+  std::vector<std::string> Numbers(const std::vector<std::string>& toks) const {
+    NumForms nf = Forms();
+    std::vector<std::string> t;
+    std::vector<std::string> low = NumWords(toks, nf, &t);
+    auto isnum = [&](const std::string& p) {
+      double d;
+      return nf.Get(p) || Digits(p, d) || p == "and" || p == "point" || p == "of" || IsA_(p) || p == "to" || p == "from" || p == "between";
+    };
+    auto det = [&](int i) {  //a determiner that isn't a number: the, my, this
+      if (i < 0 || nf.Get(low[i])) { return false; }
+      for (uint32_t s : tree.SensesOf(low[i])) { if (tree.Branch(tree.senses[s].node) == "determiner") { return true; } }
+      return false;
+    };
+    /* Fewest pieces, from the end: a joined phrase costs 1, a single number word 1, a malformed single one
+       (a multiplier alone: thousand) MALFORMED, any other word 0. Ties keep the longer phrase first */
+    constexpr int MALFORMED = 10, MAXLEN = 40;
+    int n = t.size();
+    std::vector<int> cost(n + 1, 0), next(n + 1, 0), kind(n + 1, 0);
+    std::vector<std::string> piece(n + 1);
+    for (int i = n - 1; i >= 0; i--) {
+      cost[i] = 1 << 30;
+      if (isnum(low[i])) {
+        for (int j = std::min(n, i + MAXLEN); j >= i + 2; j--) {
+          if (!isnum(low[j - 1]) || 1 + cost[j] >= cost[i]) { continue; }
+          Amount v;
+          std::string tok;
+          int k;
+          if (Number(low, i, j, nf, v, tok, det(i - 1), k)) { cost[i] = 1 + cost[j]; next[i] = j; piece[i] = tok; kind[i] = k; }
+        }
+      }
+      const NumForm* x = nf.Get(low[i]);
+      double dg;
+      bool digits = Digits(low[i], dg);
+      int single = digits ? 1 : !x || (!x->card.is && !x->ord.is) ? 0 : (x->card.mult && !x->card.plural) || x->card.ratio ? MALFORMED : 1;
+      if (single + cost[i + 1] < cost[i]) {
+        cost[i] = single + cost[i + 1];
+        next[i] = i + 1;
+        piece[i] = t[i];
+        bool exact = digits || (x && x->card.is && x->card.counts && x->card.v.Exact() && !x->card.mult);
+        kind[i] = exact ? 1 : x && x->card.is && (!x->card.v.Exact() || x->card.plural) ? 3 : 0;
+        if (x && x->card.plural) { piece[i] = AmountStr(x->card.count * x->card.v); }  //hundreds => 200..400..900
+      }
+    }
+    std::vector<std::string> out;
+    int prevkind = 0;
+    for (int i = 0; i < n; i = next[i]) {
+      //if (kind[i] == 1 && prevkind == 1) { out.push_back("or"); }  //one thousand two thousand: 1000 or 2000
+      if (kind[i] == 1 && prevkind == 1 && Consecutive(Value(out.back(), nf), Value(piece[i], nf))) { out.push_back("or"); }  //one thousand two thousand: 1000 or 2000
+      if (low[i] == "of" && prevkind == 3 && next[i] < n && !det(next[i]) && !nf.Get(low[next[i]])) { prevkind = 0; continue; }  //a couple of dogs
+      out.push_back(piece[i]);
+      prevkind = kind[i];
+    }
+    return out;
+  }
+
+  /* Tokens with the tree's multi-word spellings joined: {how, much, wood} => {how much, wood}. Longest first.
+     Number and approximation words are left to Numbers (per cent joins only after a number) */
+  std::vector<std::string> Phrases(const std::vector<std::string>& toks) const {
+    NumForms nf = Forms();
+    std::vector<std::vector<std::string>> multi;
+    for (uint32_t s = 1; s < tree.senses.size(); s++) {
+      if (!tree.nodes[tree.senses[s].node].live) { continue; }
+      std::string sp = Lower(tree.Spell(s));
+      if (sp.find(' ') == std::string::npos || nf.Get(sp)) { continue; }
+      std::stringstream ss(sp);
+      std::vector<std::string> mw;
+      for (std::string x; ss >> x;) { mw.push_back(x); }
+      multi.push_back(mw);
+    }
+    std::ranges::sort(multi, [](auto& a, auto& b) { return a.size() > b.size(); });
+    std::vector<std::string> out;
+    for (int i = 0; i < toks.size();) {
+      bool joined = false;
+      for (auto& mw : multi) {
+        if (i + mw.size() > toks.size()) { continue; }
+        bool same = true;
+        for (int k = 0; k < mw.size() && same; k++) { same = Lower(toks[i + k]) == mw[k]; }
+        if (!same) { continue; }
+        std::string j;
+        for (int k = 0; k < mw.size(); k++) { j += (k ? " " : "") + toks[i + k]; }
+        out.push_back(j);
+        i += mw.size();
+        joined = true;
+        break;
+      }
+      if (!joined) { out.push_back(toks[i++]); }
+    }
+    return out;
+  }
+
+  //An ordinal token: first, nineteenth, 21st => its value. -1 if not one
+  double OrdinalOf(const std::string& tok) const {
+    std::string low = Lower(tok);
+    size_t d = low.starts_with("-") ? 1 : 0;
+    while (d < low.size() && std::isdigit((unsigned char)low[d])) { d++; }
+    if (d && d + 2 == low.size()) {
+      double v = std::strtod(low.c_str(), nullptr);
+      if (OrdStr(v) == low) { return v; }
+    }
+    NumForms nf = Forms();
+    const NumForm* x = nf.Get(low);
+    return x && x->ord.is ? x->ord.v.typ : -1;
+  }
+
+  /******************** SPELLING NUMBERS ***********************/
+  /* Numbers back to words, from the same tree data (so new words spell too):
+       419 => four hundred and nineteen      419000 => four hundred and nineteen thousand    -5 => minus five
+       21st => twenty-first                  2/3 => two thirds    0.2 => zero point two     1/5 => one fifth
+       3.5 => three point five               50% => fifty percent    200..300..500 => about three hundred
+     "and" goes before the last part under 100 when something comes before it (two thousand and five) */
+  static std::string Below100(long long r, const NumForms& nf) {
+    if (auto it = nf.words.find(r); it != nf.words.end()) { return it->second; }
+    auto t = nf.words.find(r / 10 * 10), u = nf.words.find(r % 10);
+    if (t == nf.words.end() || u == nf.words.end()) { return std::to_string(r); }
+    return t->second + "-" + u->second;
+  }
+
+  static std::string Below1000(long long g, const NumForms& nf) {
+    if (g < 100 || nf.hundred.empty()) { return Below100(g, nf); }
+    std::string out = Below100(g / 100, nf) + " " + nf.hundred;
+    if (g % 100) { out += " and " + Below100(g % 100, nf); }
+    return out;
+  }
+
+  static std::string SpellInt(long long v, const NumForms& nf) {
+    if (v < 0) { return nf.negword + " " + SpellInt(-v, nf); }
+    if (v == 0) { return nf.words.count(0) ? nf.words.at(0) : "0"; }
+    std::vector<std::string> parts;
+    long long rest = v;
+    for (auto& [sv, name] : nf.scales) {
+      long long s = (long long)sv;
+      if (rest < s) { continue; }
+      long long q = rest / s;
+      parts.push_back((q >= 1000 ? SpellInt(q, nf) : Below1000(q, nf)) + " " + name);
+      rest %= s;
+    }
+    if (rest >= 1000) { parts.push_back(std::to_string(rest)); rest = 0; }  //no scale word big enough
+    if (rest) { parts.push_back((!parts.empty() && rest < 100 ? "and " : "") + Below1000(rest, nf)); }
+    std::string out;
+    for (int i = 0; i < parts.size(); i++) { out += (i ? " " : "") + parts[i]; }
+    return out;
+  }
+
+  static std::string SpellOrdinal(long long v, const NumForms& nf) {
+    std::string s = SpellInt(v, nf);
+    if (s.starts_with("one ") && s.find(' ', 4) == std::string::npos && (nf.hundred == s.substr(4) || std::ranges::any_of(nf.scales, [&](auto& x) { return x.second == s.substr(4); }))) {
+      s = s.substr(4);  //100th => hundredth: "one hundredth" alone reads as 1/100
+    }
+    size_t cut = s.find_last_of(" -");
+    std::string head = cut == std::string::npos ? "" : s.substr(0, cut + 1), last = cut == std::string::npos ? s : s.substr(cut + 1);
+    auto it = nf.ordinals.find(last);
+    return head + (it != nf.ordinals.end() ? it->second : OrdinalSpell(last));
+  }
+
+  static std::string SpellFraction(long long n, long long d, const NumForms& nf) {
+    if (d < 0) { n = -n; d = -d; }
+    if (n < 0) { return nf.negword + " " + SpellFraction(-n, d, nf); }
+    long long g = Gcd(n, d);
+    if (g) { n /= g; d /= g; }
+    if (d == 1) { return SpellInt(n, nf); }
+    long long whole = n / d, r = n % d;
+    auto den = [&](bool plural) {
+      if (auto it = nf.dens.find(d); it != nf.dens.end()) { return plural ? it->second.second : it->second.first; }
+      return SpellOrdinal(d, nf) + (plural ? "s" : "");
+    };
+    std::string frac = r == 1 ? (whole ? "a " : "one ") + den(false) : SpellInt(r, nf) + " " + den(true);
+    return whole ? SpellInt(whole, nf) + " and " + frac : frac;
+  }
+
+  //Any number token in words: 419, -5, 21st, 2/3, 2.5, 50%, 200..300..500. "" if it isn't one
+  std::string Spell(const std::string& tok) const {
+    NumForms nf = Forms();
+    std::string pct;
+    for (auto& [w, x] : nf.f) { if (x.symbol == "%" && (pct.empty() || w.size() < pct.size())) { pct = w; } }  //percent, not per cent
+    if (tok.size() > 1 && tok.back() == '%' && !pct.empty()) {
+      std::string s = Spell(tok.substr(0, tok.size() - 1));
+      return s.empty() ? "" : s + " " + pct;
+    }
+    if (size_t d1 = tok.find(".."); d1 != std::string::npos) {
+      Amount a;
+      if (!AmountToken(tok, a)) { return ""; }
+      size_t d2 = tok.find("..", d1 + 2);
+      if (d2 == std::string::npos) { return Spell(tok.substr(0, d1)) + " to " + Spell(tok.substr(d1 + 2)); }  //2..3: two to three
+      return "about " + Spell(NumStr(a.typ));
+    }
+    if (double o = OrdinalOf(tok); o != -1 && std::isdigit((unsigned char)tok[tok.starts_with("-") ? 1 : 0])) { return SpellOrdinal(std::llround(o), nf); }
+    if (size_t sl = tok.find('/'); sl != std::string::npos) {
+      double a, b;
+      char dim;
+      if (!ParseQty(tok.substr(0, sl), a, dim) || !ParseQty(tok.substr(sl + 1), b, dim) || b == 0) { return ""; }
+      return SpellFraction(std::llround(a), std::llround(b), nf);
+    }
+    double v;
+    if (!NumberToken(tok, v)) { return ""; }
+    if (size_t dot = tok.find('.'); dot != std::string::npos) {  //digits after the point one by one
+      std::string out = SpellInt(std::llround(std::trunc(v)), nf) + " point";
+      if (v < 0 && std::trunc(v) == 0) { out = nf.negword + " " + out; }
+      for (char c : tok.substr(dot + 1)) { out += " " + SpellInt(c - '0', nf); }
+      return out;
+    }
+    return SpellInt(std::llround(v), nf);
+  }
+
+  /******************** LOOKUP ***********************/
+  //Items for every category + template of type wt, with the analysis' inflection applied.
+  //sense: the word's sense ID in the tree (0 for guessed words), carried into the term
+  void AddSenses(std::vector<LexItem>& items, const WordType& wt, uint32_t wsym, uint32_t sense, const Analysis& a, float w) {
+    for (const TypeSense& ts : wt.senses) {
+      uint32_t cat = a.swap ? SwapResult(ts.cat, CAT_S, a.swap) : ts.cat;
+      if (a.swap && cat == ts.cat) { continue; }  //no S to turn into a bare/-ing/participle form
+      items.push_back({cat, Instantiate(ts.tmpl, wsym, sense, a.tags), w * ts.weight, wt.name});
+    }
+  }
+  void AddType(std::vector<LexItem>& items, const std::string& type, uint32_t wsym, const Analysis& a, float w, uint32_t sense = 0) {
+    int ti = wtypes.Find(type);
+    if (ti >= 0) { AddSenses(items, wtypes.types[ti], wsym, sense, a, w); }
+  }
+
+  //Every (category, meaning) a token can have: each sense of each reading (homographs give several)
+  //PROBLEM: the parser keeps one item per category per span, so two same-category homographs (bat the animal,
+  //bat the club) are decided by order here. Needs context: what the verb expects of its arguments
+  std::vector<LexItem> Lookup(const std::string& tok) {
+    std::vector<LexItem> items;
+    if (IsFormula(tok)) {  //$n² + n$: read whole (Math.h: an expression, or a statement)
+      if (formulaItems) { formulaItems(tok.substr(1, tok.size() - 2), items); }
+      return items;
+    }
+    for (const Analysis& a : Analyze(Lower(tok))) {
+      for (uint32_t s : tree.SensesOf(a.lemma)) {
+        const Sense& x = tree.senses[s];
+        for (auto [ti, w] : x.types) {
+          if (ClassFits(a.need, wtypes.types[ti].cls)) { AddSenses(items, wtypes.types[ti], x.sym, s, a, w); }
+        }
+      }
+    }
+    if (double v = OrdinalOf(tok); v >= 0) {  //first, nineteenth, 21st => 1st, 19th, 21st (beside any other senses: second)
+      std::string o = OrdStr(v);
+      AddType(items, "ordinal", syms.Get(o), {o}, 1);
+    }
+    if (items.empty()) { Guess(tok, items); } else { SwitchRoles(tok, items); }
+    return items;
+  }
+
+  /******************** UNKNOWN WORDS ***********************/
+  /* The stem of an unknown word ending in -s (a plural noun or a verb's he/she form): zorps => zorp, blarches => blarch,
+     flies => fly. "" if it doesn't look like one: bus, glass, this (-ss, -us, -is) */
+  static std::string SStem(const std::string& w) {
+    int n = w.size();
+    if (n < 4 || !w.ends_with("s") || w.ends_with("ss") || w.ends_with("us") || w.ends_with("is")) { return ""; }
+    if (w.ends_with("ies") && n > 4) { return w.substr(0, n - 3) + "y"; }
+    for (const char* e : {"ches", "shes", "xes", "zes", "sses"}) { if (w.ends_with(e)) { return w.substr(0, n - 2); } }
+    return w.substr(0, n - 1);
+  }
+
+  /* Default rules for words not in the lexicon, from their spelling. A guessed word prints with a * (chuck*): its type
+     is a guess, not something the tree knows. Number tokens are read by rule, not guessed, so they get no star */
+  void Guess(const std::string& tok, std::vector<LexItem>& items) {
+    std::string low = Lower(tok);
+    if (Amount a; AmountToken(low, a)) {
+      AddType(items, "numeral", syms.Get(low), {low}, 1);  //2 hours => 2(PLURAL(hour)), the 2 dogs, I counted 419
+      return;
+    }
+    if (low.size() > 4 && low.ends_with("ly")) {  //quickly
+      AddType(items, "adverb", syms.Get(low + "*"), {low}, UNKNOWN_W);
+      return;
+    }
+    if (low.size() == 1 && std::isalpha((unsigned char)low[0])) {  //x, y, n: a letter names one thing (a variable), it isn't a kind
+      items.push_back({CAT_NP, MkSym(syms.Get(low + "*")), UNKNOWN_W, "name?"});
+      return;
+    }
+    //PROBLEM: a capital marks a name, which speech won't have (the user means to add speech: don't lean on spelling cues)
+    bool cap = std::isupper((unsigned char)tok[0]);
+    if (cap && !low.ends_with("ing") && !low.ends_with("ed")) {  //a name: John
+      //items.push_back({CAT_NP, MkSym(syms.Get(tok + "*")), UNKNOWN_W, "name?"});
+      AddType(items, "name", syms.Get(tok + "*"), {tok}, UNKNOWN_W);  //and after a noun phrase: my kitten Jimmy
+      return;
+    }
+    GuessVerbs(low, items, "*", 1);
+    GuessNouns(low, items, "*", 1);
+    if (!low.ends_with("ing") && !low.ends_with("ed") && SStem(low).empty()) {
+      AddType(items, "adjective", syms.Get(low + "*"), {low}, UNKNOWN_W * GUESS_MOD_W);  //our net* profit*: a describing word
+    }
+  }
+
+  /* A word as a thing, by its spelling: zorps => PLURAL(zorp*) (or zorps* whole, less likely: news), zorp => zorp*.
+     -ing and -ed words are verbs first: as things they're kept whole, less likely. mark: * unknown, ** a known word
+     used in a role the tree doesn't give it. w scales the weights.
+     A known verb used as a thing names its own act, like sleep (sleeping) does in the tree: I love the runs =>
+     PLURAL(run**) with run**'s sense the concept running. Other meanings of the spelling (a run: an enclosure) are
+     homographs the tree has to be told about; then context picks between them */
+  void GuessNouns(const std::string& low, std::vector<LexItem>& items, const std::string& mark, float w) {
+    auto sym = [&](const std::string& x) { return syms.Get(x + (Known(x) ? "**" : mark)); };  //dogged: dog is known => dog**
+    std::string stem = SStem(low);
+    if (!stem.empty()) {
+      AddType(items, "thing", sym(stem), Tagged(stem, "PLURAL"), UNKNOWN_W * w, ActOf(stem));
+      items.push_back({CAT_N, MkSym(sym(low)), UNKNOWN_W * GUESS_WHOLE_W * w, "thing?"});
+      return;
+    }
+    bool verbish = (low.size() > 5 && low.ends_with("ing")) || (low.size() > 4 && low.ends_with("ed"));
+    AddType(items, "thing", sym(low), {low}, UNKNOWN_W * (verbish ? GUESS_WHOLE_W : 1) * w, ActOf(low));
+  }
+
+  //The sense of a verb spelled lemma (run => the run of running), 0 if the tree has no verb by that spelling
+  uint32_t ActOf(const std::string& lemma) const {
+    for (uint32_t s : tree.SensesOf(lemma)) {
+      for (auto [ti, w] : tree.senses[s].types) { if (IsVerbClass(wtypes.types[ti].cls)) { return s; } }
+    }
+    return 0;
+  }
+
+  /* A word as a verb, by its spelling: zorping => zorp* -ing, zorped => PAST/PARTICIPLE, zorps => PRESENT (she zorps),
+     zorp => bare or PRESENT. A bare word is a thing first (GUESS_VERB_W) */
+  void GuessVerbs(const std::string& low, std::vector<LexItem>& items, const std::string& mark, float w) {
+    auto sym = [&](const std::string& x) { return syms.Get(x + (Known(x) ? "**" : mark)); };  //dogged: dog is known => dog**
+    auto both = [&](const std::string& stem, const char* tag, float wt) {
+      AddType(items, "action.trans", sym(stem), Tagged(stem, tag), wt * w);
+      AddType(items, "action.intrans", sym(stem), Tagged(stem, tag), wt * w);
+    };
+    if (low.size() > 5 && low.ends_with("ing")) {  //zorping => "is zorping", or GERUND(zorp*(_)) by the parser
+      both(Stem(low, 3), "ING", UNKNOWN_W);
+      return;
+    }
+    if (low.size() > 4 && low.ends_with("ed")) {  //zorped => PAST(zorp*(...)) or "has zorped"
+      std::string stem = Stem(low, 2);
+      both(stem, "PAST", UNKNOWN_W);
+      both(stem, "PARTICIPLE", UNKNOWN_W);
+      return;
+    }
+    if (std::string stem = SStem(low); !stem.empty()) {
+      both(stem, "PRESENT", UNKNOWN_W * GUESS_VERB_W);
+      return;
+    }
+    both(low, "BARE", UNKNOWN_W * GUESS_VERB_W);  //could a woodchuck chuck* wood
+    both(low, "PRESENT", UNKNOWN_W * GUESS_VERB_W);
+  }
+
+  //A guessed stem once a suffix is removed, preferring one the tree knows: dogged => dog, loved => love, zorpped => zorp
+  std::string Stem(const std::string& low, int suflen) const {
+    for (const std::string& st : Stems(low.substr(0, low.size() - suflen))) { if (Known(st)) { return st; } }
+    return GuessStem(low, suflen);
+  }
+
+  /* A known word used in a role the tree doesn't give it: a verb as a thing (the flies ran => PLURAL(fly**)) or a thing
+     as a verb (they dogged me => PAST(dog**(they, me))). Marked ** (a word we know, in a role we don't), and less likely
+     than any reading the tree gives (ROLE_W), so the sentence has to need it. Function words never switch */
+  void SwitchRoles(const std::string& tok, std::vector<LexItem>& items) {
+    bool noun = false, verb = false;
+    for (const LexItem& li : items) {
+      std::string cls = li.type.substr(0, li.type.find('.'));
+      if (cls == "thing" || cls == "name") { noun = true; }
+      else if (cls == "action") { verb = true; }
+      else if (cls != "adjective" && cls != "adverb") { return; }  //the, of, could, two: closed classes keep their roles
+    }
+    std::string low = Lower(tok);
+    if (irregular.count(low) && !Known(low)) { return; }  //ran, geese: an irregular form keeps the role it inflects
+    if (!noun) { GuessNouns(low, items, "**", ROLE_W); }
+    if (!verb) { GuessVerbs(low, items, "**", ROLE_W); }
+  }
+};
+
+inline Lexicon lex;

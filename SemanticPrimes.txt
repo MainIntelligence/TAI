@@ -1,0 +1,182 @@
+65 Semantic Primes:
+
+
+TYPES:
+Substantives (What/Things)
+Relational Substantives (Defining Relations between)
+Determiners (Which)
+Quantifiers (How many)
+Evaluators (Quality)
+Descriptors (Magnitude)
+Mental Predicates (Mental assertions)
+Speech (Language in general)
+Actions, Events, Movement 
+Location, Existence, Specification (General being)
+Possession
+Life and Death
+Time
+Place 
+Logical Concepts
+Augmentor / Intensifier 
+Similarity
+
+
+************************************
+1. Substantives (6)
+
+1. I (~ ME)
+2. YOU
+3. SOMEONE
+4. SOMETHING ~ THING
+5. PEOPLE
+6. BODY
+
+************************************
+2. Relational Substantives (2)
+
+7. KIND
+8. PART
+
+************************************
+3. Determiners (3)
+
+9. THIS
+10. THE SAME
+11. OTHER ~ ELSE
+
+************************************
+4. Quantifiers (6)
+
+12. ONE
+13. TWO
+14. SOME
+15. ALL
+16. MUCH ~ MANY
+17. LITTLE ~ FEW
+
+************************************
+5. Evaluators (2)
+
+18. GOOD
+19. BAD
+
+************************************
+6. Descriptors (2)
+
+20. BIG
+21. SMALL
+
+************************************
+7. Mental Predicates (7)
+
+22. KNOW
+23. THINK
+24. WANT
+25. DON'T WANT
+26. FEEL
+27. SEE
+28. HEAR
+
+************************************
+8. Speech (3)
+
+29. SAY
+30. WORDS
+31. TRUE
+
+************************************
+9. Actions, Events, Movement (3)
+
+32. DO
+33. HAPPEN
+34. MOVE
+
+************************************
+10. Location, Existence, Specification (3)
+
+35. BE (SOMEWHERE)
+36. THERE IS
+37. BE (SOMEONE/SOMETHING)
+
+************************************
+11. Possession (1)
+
+38. (IS) MINE
+
+************************************
+12. Life and Death (2)
+
+39. LIVE
+40. DIE
+
+************************************
+13. Time (8)
+
+41. WHEN ~ TIME
+42. NOW
+43. BEFORE
+44. AFTER
+45. A LONG TIME
+46. A SHORT TIME
+47. FOR SOME TIME
+48. MOMENT
+
+************************************
+14. Place (9)
+
+49. WHERE ~ PLACE
+50. HERE
+51. ABOVE
+52. BELOW
+53. FAR
+54. NEAR
+55. SIDE
+56. INSIDE
+57. TOUCH
+
+************************************
+16. Logical Concepts (5)
+
+58. NOT
+59. MAYBE
+60. CAN
+61. BECAUSE
+62. IF
+
+************************************
+17. Augmentor / Intensifier (2)
+
+63. VERY
+64. MORE
+
+************************************
+18. Similarity (1)
+
+65. LIKE (~ AS / WAY)
+
+************************************
+Building Understanding:
+ -Semantic molecules are defined using primes and other molecules
+ -Forms a directed acyclic graph (DAG) from used terms to terms that use them in their definition
+
+Any language system must handle the problem of computer recall and storage.
+  -Storage: Take the ids used in definition, compute a hash, and place it in the table
+  -Recall: Dynamically form a meaning using primes/known words, compute the hash, check the table
+
+*****************************************************
+Problems: When making statements NSM usually uses inflections & conjunctions to make sentences simple
+  -(Time) Tense: ex. felt: semantically this is the same as (FEEL BEFORE)
+  -Conjunction: ex. of: (showing belonging, origin, amount, or cause). *Has many meanings, but can be rewritten in every case
+ 
+To apply it purely, we can use definitions like in a mathematical proof: (Ex. "I want to see the thing of mine")
+1. There is a thing; (definition, now "this thing" is a reference to what was defined here)
+2. This thing is mine. (defining properties of the defined thing)
+3. I want to see this thing (writing the intended statement in terms of what we defined)
+
+DEFINITION => PROPERTY DEFINITIONS => STATEMENT
+  -Theirs: (person, thing) => $person can say "$thing is mine"
+  -about: topic => think or say words with $topic in mind
+*************************************************
+Conceptually, these become language, but they are irreducible concepts not bound up by specific language. We must have a model for these elsewhere
+
+

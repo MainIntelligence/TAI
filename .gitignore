@@ -1,0 +1,6 @@
+# Build output
+tai
+*.o
+
+# Princeton WordNet 3.1: downloaded separately (README.md)
+Data/wordnet/

@@ -1,0 +1,864 @@
+#pragma once
+#include <cmath>
+#include <cstdlib>
+#include <iostream>
+#include "Context.h"
+#include "Lexicon.h"
+#include "Token.h"
+
+/******************** CHART PARSER ***********************/
+/* CKY chart over token spans: chart[i][j] holds what tokens i..j-1 can mean.
+   Neighbouring spans combine by function application (X/Y Y => X, Y X\Y => X) and coordination (X and X => X).
+   Scores follow ThoughtAxioms.txt:
+     Expectation: each word sense adds log(weight), so common senses win
+     Proximal relation: modifiers and coordination cost DIST_W per token between the two heads, so they attach nearby
+     Context: a homograph sense gains CTX_W * how much the conversation supports it (Context.h), so after
+       "we played baseball", "the bat flew" is the baseball bat. Only between senses of the same branch (two nouns):
+       when senses differ in part of speech (her: pronoun or determiner), the grammar decides
+     Fit: each noun argument outside what its head concept expects costs MISFIT_PEN (fly expects [animal]: the bat flew).
+       Context outweighs it: expectations only decide when the context says nothing
+   Each cell keeps the best item per (category, head sense), so homographs survive until something judges them:
+   "the bat" keeps both bats until "flew" picks the animal. */
+struct Item {
+  uint32_t cat = 0, term = 0;
+  float score = 0;
+  int head = 0;  //token index of the head word
+  bool gap = false;  //it skipped an object to leave a gap (see _ run): filled from the front, not by what follows
+  float dist = 0;    //of score, what was paid for distance (DIST_W): finding sentence ends leaves it out (SEGMENTING)
+};
+
+struct Result {
+  std::vector<uint32_t> pieces;  //one term for a full parse, several when only fragments parse
+  uint32_t cat = 0;
+  float score = 0;
+  bool Full() const { return pieces.size() == 1; }
+};
+
+constexpr float DIST_W = 0.5f;    //per token between the heads of two combined spans
+constexpr float BARE_NP = 1.0f;   //noun used as a full thing without a determiner (dogs, water)
+constexpr float CMD_PEN = 0.5f;   //subjectless sentence read as a command
+constexpr float FRAG_PEN = 3.0f;  //whole input is a phrase but not a sentence (a big dog)
+constexpr float COMPOSE_PEN = 0.5f;  //a sentence composed with a verb missing its object (could a woodchuck chuck _)
+constexpr float STRAND_PEN = 0.5f;   //a preposition missing its object (who did you talk to _)
+constexpr float REDUCED_PEN = 1.0f;  //a relative clause without its relative word (the apple you ate)
+constexpr float PIED_PEN = 0.2f;     //a clause missing a modifier, for a fronted preposition phrase (to whom did you talk)
+constexpr float PIED_SUBJ_PEN = 0.8f;  //the same gap on a whole finite verb phrase (I + will talk _): more than the deepest
+                                       //verb (I will + talk _, with COMPOSE_PEN), so the gap sits where the phrase would
+constexpr float FRONT_PEN = 0.3f;    //a preposition phrase moved before its clause (to him I talked)
+constexpr float SKIP_PEN = 0.5f;     //a verb skipping its object to leave a gap (did you see _ run)
+constexpr float GERUND_PEN = 0.2f;   //an -ing verb used as a thing (her singing): a verb reading wins a tie (I heard her singing)
+constexpr float TOPIC_PEN = 1.5f;    //a noun phrase moved before its statement (that book I read): less than a lone
+                                     //noun phrase (REDUCED_PEN + FRAG_PEN), so a whole input reads as a statement
+constexpr float CROSS_PEN = 0.5f;    //on top of COMPOSE_PEN: a subject gap inside a sentence (say _ ate it)
+constexpr float GAP_PEN = 2.0f;   //per missing argument filled with the placeholder _ (I loves => love(I, _))
+constexpr float PASS_PEN = 0.5f;   //a participle read as passive (baked _: Spss\NP)
+constexpr float AGREE_PEN = 3.0f;   //a subject and present verb that don't agree (some number prove that, the dogs runs): rare, though understood (Parser::Agrees)
+constexpr float UNLIKE_PEN = 3.0f;  //and joining a gerund with a thing (needs preparing and the steak): unlike things rarely join
+constexpr float RPASS_PEN = 1.5f;  //it after a noun, the relative and be left out (a block baked by the sun): rarer than is a tool used
+constexpr float SENT_PEN = 1.0f;   //per sentence, finding where sentences end (Parser::FirstSentence)
+constexpr int SEG_WINDOW = 24;
+constexpr int SEG_MARGIN = 4;  //a plan ending within this many tokens of a cut-off window's edge isn't trusted: the window grows
+constexpr float SEG_DIST = 1.0f;
+constexpr float RISE_W = 1.0f;     //a sentence ending where the voice rose (a written ?): a hint, never needed   //how much of the distance paid finding sentence ends leaves out (Item::dist)     //tokens read ahead to place the first sentence's end
+constexpr float MISFIT_PEN = 1.0f;  //per noun argument outside its head's expectations (TypeTree::Fits)
+
+inline uint32_t SYM_COMMAND = syms.Get("COMMAND");
+inline uint32_t SYM_YOU = syms.Get("you");
+inline uint32_t SYM_GERUND = syms.Get("GERUND");
+inline uint32_t SYM_GAP = syms.Get("_");  //placeholder for an argument left implicit, to be filled from context later
+inline uint32_t CAT_SINGVP = ParseCat("Sing\\NP");
+
+//Coordinates two meanings of category c: for functions, \x.and(a(x), b(x)), so "sing and dance" shares its subject
+inline uint32_t Coord(uint32_t c, uint32_t conj, uint32_t a, uint32_t b) {
+  Cat x = cats.Get(c);
+  if (!x.IsFunc()) { return MkApp(conj, {a, b}); }
+  uint32_t v = FreshVar();
+  return MkLam(v, Coord(x.res, conj, Norm(MkApp(a, {MkVar(v)})), Norm(MkApp(b, {MkVar(v)}))));
+}
+
+/* The sense a term is about: a word is its sense, PAST(x) and the(x) are about x (tags, determiners,
+   adjectives and adverbs pass through to what they modify), fly(x) is about fly. 0 = no word (variables, _) */
+inline uint32_t ArgSense(uint32_t t) {
+  Term x = terms.Get(t);
+  if (x.k == TK::Sym) { return x.s; }
+  if (x.k == TK::Lam) { return ArgSense(x.args[0]); }
+  if (x.k != TK::App) { return 0; }
+  Term f = terms.Get(x.args[0]);
+  if (f.k == TK::Sym && f.s) {
+    std::string br = tree.Branch(tree.senses[f.s].node);
+    if (br != "determiner" && br != "adjective" && br != "adverb" && br != "grammar") { return f.s; }
+  } else if (f.k != TK::Sym) {
+    return ArgSense(x.args[0]);  //very(big)(dog): the function decides
+  }
+  return ArgSense(x.args.back());
+}
+
+struct Parser {
+  std::vector<std::string> toks;
+  std::vector<bool> pauses;  //pauses[i]: a comma before token i
+  std::vector<std::vector<std::vector<Item>>> chart;
+  std::unordered_map<uint32_t, float> fits;  //term ID => Fit (per parse: the tree can change between parses)
+  const Context* base = &context;            //the conversation this sentence is read in
+  Context local;                             //base plus this sentence's own words
+
+  /* Penalty for every argument in t that doesn't fit what its head expects (negative or 0).
+     Item scores include Fit of their term: combining adds Fit(new) - Fit(parts), so nothing is counted twice */
+  float Fit(uint32_t t) {
+    auto it = fits.find(t);
+    if (it != fits.end()) { return it->second; }
+    Term x = terms.Get(t);
+    float f = 0;
+    for (uint32_t a : x.args) { f += Fit(a); }
+    if (x.k == TK::App) {
+      Term h = terms.Get(x.args[0]);
+      if (h.k == TK::Sym && h.s) {
+        for (int i = 1; i < x.args.size(); i++) { if (!tree.Fits(h.s, i - 1, ArgSense(x.args[i]))) { f -= MISFIT_PEN; } }
+      }
+      //A phrase whose object says what it attaches to (time: attaches action) mustn't modify anything else:
+      //"played baseball for two hours" is about the playing, not a baseball-for-two-hours
+      if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.Branch(tree.senses[h.s].node) == "preposition" &&
+          !tree.Attaches(ArgSense(x.args[2]), ArgSense(x.args[1]))) { f -= MISFIT_PEN; }
+    }
+    fits[t] = f;
+    return f;
+  }
+
+  //Builds an item from parts, adding the change in fit
+  Item Made(uint32_t cat, uint32_t term, float score, int head, uint32_t from1, uint32_t from2 = 0) {
+    return {cat, term, score + Fit(term) - Fit(from1) - (from2 ? Fit(from2) : 0), head};
+  }
+
+  void Add(std::vector<Item>& cell, Item it) {
+    Cat c = cats.Get(it.cat);
+    if (curgap && c.IsFunc() && c.arg == CAT_NP) { it.gap = true; }  //still waiting for its gap's filler
+    uint32_t hs = ArgSense(it.term);
+    for (int i = 0; i < cell.size(); i++) {
+      //if (cell[i].cat == it.cat && ArgSense(cell[i].term) == hs && cell[i].gap == it.gap) {
+      if (cell[i].cat == it.cat && ArgSense(cell[i].term) == hs && cell[i].gap == it.gap && Present(cell[i].term) == Present(it.term)) {  //hit: past and present both kept (she hit him: agreement picks)
+        if (it.score > cell[i].score) { cell[i] = it; }
+        return;
+      }
+    }
+    cell.push_back(it);
+  }
+
+  //Rules that change one item's category. atend: the span ends the sentence, so missing right arguments can be gaps
+  void Unary(std::vector<Item>& cell, bool atend) {
+    for (int i = 0; i < cell.size(); i++) {
+      Item it = cell[i];
+      Cat c = cats.Get(it.cat);
+      if (it.cat == CAT_N) {  //dogs => a full thing
+        Add(cell, {CAT_NP, it.term, it.score - BARE_NP, it.head, false, it.dist});  //same term, same fit
+      } else if (it.cat == CAT_SINGVP) {  //eating apples => GERUND(eat(_, PLURAL(apple))), _ = whoever does it
+        Item g = Made(CAT_N, MkApp(MkSym(SYM_GERUND), {Norm(MkApp(it.term, {MkSym(SYM_GAP)}))}), it.score - GERUND_PEN, it.head, it.term);
+        g.dist = it.dist;
+        Add(cell, g);
+      } else if (it.cat == CAT_TRANSPART) {  //baked => what was baked: \x.bake(_, x), modifiers attach (by the sun)
+        uint32_t x = FreshVar();
+        Item g = Made(CAT_PASSVP, Norm(MkLam(x, MkApp(MkApp(it.term, {MkVar(x)}), {MkSym(SYM_GAP)}))), it.score - PASS_PEN, it.head, it.term);
+        g.dist = it.dist;
+        Add(cell, g);
+      }
+      if (atend && c.IsFunc() && !c.left && !c.IsMod() && it.cat != CAT_N && it.cat != CAT_SINGVP) {  //I loves => love(I, _)
+        Item g = Made(c.res, Norm(MkApp(it.term, {MkSym(SYM_GAP)})), it.score - GAP_PEN, it.head, it.term);
+        g.dist = it.dist;
+        Add(cell, g);
+      }
+    }
+  }
+
+  //Can functor f take a (on side left)? res = resulting category. Modifiers keep a's category, so an
+  //S\NP adverb applied to a bare Sb\NP stays Sb\NP
+  static bool Applies(const Cat& f, bool left, uint32_t a, uint32_t& res) {
+    if (!f.IsFunc() || f.left != left) { return false; }
+    if (f.arg == a) { res = f.res; return true; }
+    uint32_t form = 0;
+    if (!f.IsMod() || !MatchCat(f.arg, a, form)) { return false; }
+    res = a;
+    return true;
+  }
+
+  //\x.x: a word that passes its argument through unchanged
+  static bool Identity(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k != TK::Lam) { return false; }
+    Term b = terms.Get(x.args[0]);
+    return b.k == TK::Var && b.v == x.v;
+  }
+
+  //An object pronoun (him, them, me: its concept's subject property names another word): never a sentence's subject
+  static bool ObjectForm(uint32_t t) {
+    if (!Pronoun(t)) { return false; }
+    Term x = terms.Get(t);
+    const Prop* p = tree.PropOf(tree.senses[x.s].node, "subject");
+    return p && !p->words.empty() && std::ranges::find(p->words, syms.Name(x.v)) == p->words.end();
+  }
+  //The relative word that, for relatives said without it (the apple you ate)
+  static uint32_t RelThat() {
+    uint32_t that = 0;
+    for (uint32_t s : tree.SensesOf("that")) { for (auto [ti, w] : tree.senses[s].types) { if (wtypes.types[ti].cls == "relative") { that = s; } } }
+    return MkWord(syms.Get("that"), that);
+  }
+  //A particle by itself (adverb.particle: down, away), not a phrase built on one (down the road)
+  static bool Particle(uint32_t t) {
+    uint32_t s = HeadSense(t);
+    if (!s || Senses(t) != 1) { return false; }
+    for (auto [ti, w] : tree.senses[s].types) { if (wtypes.types[ti].name == "adverb.particle") { return true; } }
+    return false;
+  }
+  static int Senses(uint32_t t) {
+    Term x = terms.Get(t);
+    int n = x.k == TK::Sym && x.s ? 1 : 0;
+    for (uint32_t a : x.args) { n += Senses(a); }
+    return n;
+  }
+
+  //A bare pronoun (him, it), not a phrase built on one
+  static bool Pronoun(uint32_t t) {
+    Term x = terms.Get(t);
+    return x.k == TK::Sym && x.s && tree.Branch(tree.senses[x.s].node) == "pronoun";
+  }
+
+  //A sentence or a verb phrase (S, Sq, Sto\NP, ...): what composition may build on
+  static bool SentLike(uint32_t c) {
+    Cat x = cats.Get(c);
+    if (x.IsFunc()) { return x.left && x.arg == CAT_NP && SentLike(x.res) && !cats.Get(x.res).IsFunc(); }
+    return c == CAT_S || c == CAT_SQ || c == CAT_SB || c == CAT_STO || c == CAT_SING || c == CAT_SEN;
+  }
+
+  bool curgap = false;  //combining something with a gap (Item::gap)
+  float paid = 0, paying = 0;  //distance paid by the parts, and by this combination if it's optional (Item::dist)
+  void Put(std::vector<Item>& out, bool far, Item it) {
+    it.dist = paid + (far ? paying : 0);
+    Add(out, it);
+  }
+  void Combine(const Item& l, const Item& r, std::vector<Item>& out, bool pause = false) {
+    curgap = l.gap || r.gap;
+    CombineItems(l, r, out, pause);
+    curgap = false;
+  }
+  void CombineItems(const Item& l, const Item& r, std::vector<Item>& out, bool pause) {
+    Cat lc = cats.Get(l.cat), rc = cats.Get(r.cat);
+    //if (pause && lc.IsFunc() && !lc.left && lc.arg == CAT_N && lc.res == CAT_NP) { return; }  //a determiner doesn't reach past a comma: by two, x (commas are no cue: speech has none)
+    //Only optional attachments (modifiers, coordination) pay for distance. Arguments a word requires are expected
+    float sc = l.score + r.score, dist = DIST_W * std::abs(l.head - r.head);
+    paid = l.dist + r.dist;
+    paying = dist;
+    uint32_t res = 0;
+    //X/Y Y => X
+    //(a gap left by skipping an object isn't filled by the noun phrase after it: wanted _ to eat + the dog isn't
+    //"wanted the dog to eat")
+    if (!(l.gap && lc.arg == CAT_NP && r.cat == CAT_NP) && Applies(lc, false, r.cat, res)) { Put(out, lc.IsMod(), Made(res, Norm(MkApp(l.term, {r.term})), sc - (lc.IsMod() ? dist : 0), lc.IsMod() ? r.head : l.head, l.term, r.term)); }
+    //Y X\Y => X. Bare and to-forms (read, to read) never take a subject on their left: their subject comes from
+    //the verb above them (she wanted to read) or is the listener (commands)
+    bool nonfinite = rc.IsFunc() && rc.left && rc.arg == CAT_NP && (rc.res == CAT_SB || rc.res == CAT_STO || rc.res == CAT_SPSS);
+    bool near = rc.IsMod() && !Particle(r.term);
+    if (rc.IsFunc() && rc.left && rc.arg == CAT_NP && rc.res == CAT_S && ObjectForm(l.term)) { nonfinite = true; }  //him eat: no sentence (make him eat)  //a particle belongs to its verb: blew the house down pays no distance
+    //if (!nonfinite && Applies(rc, true, l.cat, res)) { Put(out, near, Made(res, Norm(MkApp(r.term, {l.term})), sc - (near ? dist : 0), rc.IsMod() ? l.head : r.head, l.term, r.term)); }
+    if (!nonfinite && Applies(rc, true, l.cat, res)) {
+      uint32_t t = Norm(MkApp(r.term, {l.term}));
+      float pen = !rc.IsMod() && l.cat == CAT_NP && SentLike(res) && !Agrees(l.term, t, r.head) ? AGREE_PEN : 0;  //some number prove that: no sentence, mostly
+      if (rc.IsMod() && l.cat == CAT_NP && res == CAT_NP && !RelAgrees(l.term, t, r.head)) { pen = AGREE_PEN; }  //Eurasia that hunt: on the mammals
+      Put(out, near, Made(res, t, sc - (near ? dist : 0) - pen, rc.IsMod() ? l.head : r.head, l.term, r.term));
+    }
+    //X/Y Y/Z => X/Z when X is a sentence: a sentence still missing something further right. This is how a question
+    //leaves a gap for a fronted object: could a woodchuck + chuck _ => Sq/NP, then how much wood fills it
+    //Not for words that add nothing (the complementizer that: \x.x), so the house that I lived in stays a relative
+    if (lc.IsFunc() && !lc.left && rc.IsFunc() && !rc.left && SentLike(lc.res) && !Identity(l.term)) {
+      if (rc.res == lc.arg) {  //a modifier (if X: S/S) composed pays for distance as when applied: no way around it
+        uint32_t z = FreshVar();
+        uint32_t t = Norm(MkLam(z, MkApp(l.term, {MkApp(r.term, {MkVar(z)})})));
+        Put(out, lc.IsMod(), Made(cats.Func(lc.res, false, rc.arg), t, sc - COMPOSE_PEN - (lc.IsMod() ? dist : 0), l.head, l.term, r.term));
+      }
+    }
+    //X/S S\NP => X/NP: a clause missing its subject inside a verb that takes a sentence (crossed composition).
+    //who did you say ate the apple => QUESTION(PAST(say(you, PAST(eat(who, the(apple))))))
+    if (lc.IsFunc() && !lc.left && lc.arg == CAT_S && r.cat == CAT_VP && SentLike(lc.res) && !Identity(l.term)) {
+      uint32_t z = FreshVar();
+      uint32_t t = Norm(MkLam(z, MkApp(l.term, {MkApp(r.term, {MkVar(z)})})));
+      Put(out, false, Made(cats.Func(lc.res, false, CAT_NP), t, sc - COMPOSE_PEN - CROSS_PEN, l.head, l.term, r.term));
+    }
+    //NP (S\NP)/Z => S/Z: a subject waiting for the rest of its verb phrase. you ate _ => S/NP, which a relative
+    //(the apple that you ate) or an embedded question (I know what you ate) fills
+    if (l.cat == CAT_NP && rc.IsFunc() && !rc.left && rc.res == CAT_VP) {
+      uint32_t z = FreshVar();
+      uint32_t t = Norm(MkLam(z, MkApp(MkApp(r.term, {MkVar(z)}), {l.term})));
+      //Put(out, false, Made(cats.Func(CAT_S, false, rc.arg), t, sc - COMPOSE_PEN, r.head, l.term, r.term));
+      Put(out, false, Made(cats.Func(CAT_S, false, rc.arg), t, sc - COMPOSE_PEN - (Agrees(l.term, t, r.head) ? 0 : AGREE_PEN), r.head, l.term, r.term));
+    }
+    /* Pied-piping: a clause still missing a modifier, which a fronted preposition phrase fills (to whom did you talk).
+       did you + talk => Sq/Mf as well as Sq, and I + talked => S/Mf as well as S. Mf is its own atom, so ordinary
+       modifiers after the clause still attach the usual way (and pay for distance) */
+    if (rc.IsFunc() && rc.left && rc.arg == CAT_NP && rc.res == CAT_S && SentLike(r.cat) && l.cat == CAT_NP) {  //I talked _
+      uint32_t m = FreshVar();
+      uint32_t t = Norm(MkLam(m, MkApp(MkApp(MkVar(m), {r.term}), {l.term})));
+      //Put(out, false, Made(cats.Func(CAT_S, false, CAT_FRONT), t, sc - PIED_SUBJ_PEN, r.head, l.term, r.term));
+      Put(out, false, Made(cats.Func(CAT_S, false, CAT_FRONT), t, sc - PIED_SUBJ_PEN - (Agrees(l.term, Norm(MkApp(r.term, {l.term})), r.head) ? 0 : AGREE_PEN), r.head, l.term, r.term));
+    }
+    if (lc.IsFunc() && !lc.left && (lc.res == CAT_S || lc.res == CAT_SQ) && lc.arg == r.cat && SentLike(r.cat) && rc.IsFunc() && !lc.IsMod()) {
+      uint32_t m = FreshVar();  //did you + talk _
+      uint32_t t = Norm(MkLam(m, MkApp(l.term, {MkApp(MkVar(m), {r.term})})));
+      Put(out, false, Made(cats.Func(lc.res, false, CAT_FRONT), t, sc - PIED_PEN, r.head, l.term, r.term));
+    }
+    /* A preposition before a word that fills an object gap (what, whom, which: A/(B/NP)) makes a phrase that fills a
+       modifier gap (A/(B/M)): to whom => fills did you talk _, giving QUESTION(PAST(to(talk(you), whom))) like the
+       stranded who did you talk to. Works for questions, embedded questions and relatives (the man to whom I talked) */
+    if (lc.IsFunc() && !lc.left && lc.arg == CAT_NP && lc.res == CAT_VPMOD && rc.IsFunc() && !rc.left) {
+      Cat ra = cats.Get(rc.arg);
+      if (ra.IsFunc() && !ra.left && ra.arg == CAT_NP && (ra.res == CAT_S || ra.res == CAT_SQ)) {
+        uint32_t g = FreshVar(), z = FreshVar();
+        uint32_t gap = MkLam(z, MkApp(MkVar(g), {MkApp(l.term, {MkVar(z)})}));
+        uint32_t t = Norm(MkLam(g, MkApp(r.term, {gap})));
+        Put(out, false, Made(cats.Func(rc.res, false, cats.Func(ra.res, false, CAT_FRONT)), t, sc, r.head, l.term, r.term));
+      }
+    }
+    //A fronted preposition phrase fills the same gap: to him I will talk => FUTURE(to(talk(I), him)), like I will talk to him
+    if (l.cat == CAT_VPMOD && rc.IsFunc() && !rc.left && rc.arg == CAT_FRONT) {
+      Put(out, false, Made(rc.res, Norm(MkApp(r.term, {l.term})), sc - FRONT_PEN, r.head, l.term, r.term));
+    }
+    /* (A/B)/NP B => A/NP: a controlled object left as a gap. see _ run => (Sb\NP)/NP: who did you see run =>
+       QUESTION(PAST(see(you, who, run(who)))), the man I saw run. B is a verb phrase (run, to go) */
+    if (lc.IsFunc() && !lc.left && lc.arg == CAT_NP && SentLike(r.cat) && rc.IsFunc()) {
+      Cat inner = cats.Get(lc.res);
+      if (inner.IsFunc() && !inner.left && inner.arg == r.cat && SentLike(inner.res)) {
+        uint32_t z = FreshVar();
+        uint32_t t = Norm(MkLam(z, MkApp(MkApp(l.term, {MkVar(z)}), {r.term})));
+        Item m = Made(cats.Func(inner.res, false, CAT_NP), t, sc - SKIP_PEN, l.head, l.term, r.term);
+        m.gap = true;
+        Put(out, false, m);
+      }
+    }
+    /* Pied-piped noun phrases: a preposition before a gap filler (a relative word, or a question phrase: which book),
+       with the noun phrase it belongs to in front. of + F => F\NP, taking the cover on its left, and filling F's gap
+       with of(the cover, ...): the man the dog of whom ran => whom(the(man), PAST(run(of(the(dog), the(man))))),
+       the cover of which book did you read => QUESTION(PAST(read(you, of(the(cover), which(book))))).
+       F takes a clause with a noun gap (S\NP, S/NP, Sq/NP); the result fills it the same way */
+    if (lc.IsFunc() && !lc.left && lc.arg == CAT_NP && lc.res == CAT_NPMOD && rc.IsFunc() && !rc.left) {
+      Cat g = cats.Get(rc.arg);
+      if (g.IsFunc() && g.arg == CAT_NP && (g.res == CAT_S || g.res == CAT_SQ)) {
+        uint32_t x = FreshVar(), v = FreshVar(), z = FreshVar();
+        uint32_t inner = MkLam(z, MkApp(MkVar(v), {MkApp(l.term, {MkVar(z), MkVar(x)})}));  //\z.v(of(x, z))
+        uint32_t t = Norm(MkLam(x, MkLam(v, MkApp(r.term, {inner}))));
+        Put(out, false, Made(cats.Func(r.cat, true, CAT_NP), t, sc - PIED_PEN, r.head, l.term, r.term));
+      }
+    }
+    //NP S/NP => S: a noun phrase moved to the front of its statement. that book I read => PAST(read(I, that(book)))
+    if (l.cat == CAT_NP && r.cat == CAT_SGAP) {
+      Put(out, false, Made(CAT_S, Norm(MkApp(r.term, {l.term})), sc - TOPIC_PEN, r.head, l.term, r.term));
+    }
+    sc -= dist;  //everything below is optional attachment
+    //VP P/NP => VP/NP: a stranded preposition, its object fronted or relativized. talk + to _ => (Sb\NP)/NP:
+    //who did you talk to => QUESTION(PAST(to(talk(you), who))), the house I lived in
+    //On nouns too: a picture of _ => NP/NP: what is this a picture of => be(this, of(a(picture), what))
+    //On whole questions: is a tool used + for _ => Sq/NP: what is a tool used for
+    if (((SentLike(l.cat) && lc.IsFunc()) || l.cat == CAT_NP || l.cat == CAT_SQ) && rc.IsFunc() && !rc.left && rc.arg == CAT_NP) {
+      Cat m = cats.Get(rc.res);
+      uint32_t mres = 0;
+      if (m.IsMod() && Applies(m, true, l.cat, mres)) {
+        uint32_t z = FreshVar();
+        uint32_t t = Norm(MkLam(z, MkApp(MkApp(r.term, {MkVar(z)}), {l.term})));
+        Put(out, true, Made(cats.Func(l.cat, false, CAT_NP), t, sc - STRAND_PEN, l.head, l.term, r.term));
+      }
+    }
+    /* NP Spss\NP => NP: a reduced passive relative, a block of clay baked by the sun => that(a(block), by(baking(_,
+       a(block)), the(sun))) (a noun said with what's done to it, as in definitions) */
+    if (l.cat == CAT_NP && r.cat == CAT_PASSVP && !Pronoun(l.term)) {
+      uint32_t t = MkApp(RelThat(), {l.term, Norm(MkApp(r.term, {l.term}))});
+      Put(out, true, Made(CAT_NP, t, sc - RPASS_PEN, l.head, l.term, r.term));
+    }
+    //NP S/NP => NP: a reduced relative, the relative word left out. the apple you ate => that(the(apple), ...),
+    //with the implicit that (like the implicit you of commands)
+    if (l.cat == CAT_NP && r.cat == CAT_SGAP && !Pronoun(l.term)) {  //not him I saw: pronouns take no relative clause
+      //std::vector<uint32_t> rel = tree.SensesOf("that");
+      //uint32_t that = 0;
+      //for (uint32_t s : rel) { for (auto [ti, w] : tree.senses[s].types) { if (wtypes.types[ti].cls == "relative") { that = s; } } }
+      uint32_t t = MkApp(RelThat(), {l.term, Norm(MkApp(r.term, {l.term}))});
+      Put(out, true, Made(CAT_NP, t, sc - REDUCED_PEN, l.head, l.term, r.term));
+    }
+    //and X => X[conj]
+    if (l.cat == CAT_CONJ && r.cat != CAT_CONJ && !rc.conj) { Put(out, true, Made(cats.Conj(r.cat), MkApp(l.term, {r.term}), sc, r.head, l.term, r.term)); }
+    //X X[conj] => X
+    if (rc.conj && rc.res == l.cat) {
+      Term rt = terms.Get(r.term);
+      float pen = Gerund(l.term) != Gerund(rt.args[1]) ? UNLIKE_PEN : 0;  //preparing and the steak: two clauses (the salad needs preparing and the steak needs cooking)
+      Put(out, true, Made(l.cat, Norm(Coord(l.cat, rt.args[0], l.term, rt.args[1])), sc - pen, l.head, l.term, r.term));
+    }
+  }
+
+  /******************** AGREEMENT ***********************/
+  /* Does subject np agree with the present-tense verb said at token vh (t: the sentence they make)? the dog runs,
+     the dogs run, I am, you are. A penalty (AGREE_PEN), not a rule: people say "I loves" and are understood, but
+     without punctuation it tells where sentences end (x is two times some number plus one | prove that ...).
+     Only a known number is checked: a singular noun, a plural (PLURAL, and), a pronoun */
+  bool Agrees(uint32_t np, uint32_t t, int vh) const {
+    if (vh < 0 || vh >= toks.size() || !Present(t)) { return true; }
+    return Agree(Number(np), Lower(toks[vh]));
+  }
+  /* A relative clause on np (that(np, clause): mammals that hunt, Eurasia that hunts): does its present verb, found
+     after the relative word at token rh by its lemma, agree with np? Picks which noun the clause is on */
+  bool RelAgrees(uint32_t np, uint32_t t, int rh) const {
+    Term x = terms.Get(t);
+    if (x.k != TK::App || x.args.size() != 3 || x.args[1] != np || terms.Get(x.args[0]).k != TK::Sym) { return true; }
+    std::string rel = syms.Name(terms.Get(x.args[0]).v);
+    if (rel != "that" && rel != "which" && rel != "who") { return true; }
+    std::string v = PresentVerb(x.args[2]);
+    if (v.empty() || rh < 0) { return true; }
+    std::vector<std::string> forms = {v, v + "s", v + "es"};
+    if (v == "be") { forms = {"is", "are", "am"}; }
+    if (v == "have") { forms.push_back("has"); }
+    if (v.ends_with("y")) { forms.push_back(v.substr(0, v.size() - 1) + "ies"); }  //carry, carries
+    for (int i = rh + 1; i < toks.size() && i <= rh + 4; i++) {  //that usually hunt: an adverb or two between
+      std::string w = Lower(toks[i]);
+      if (std::ranges::find(forms, w) != forms.end()) { return Agree(Number(np), w); }
+    }
+    return true;
+  }
+  //The lemma of the verb a present clause is said by (usually(in(PRESENT(hunt(x)), packs)) => hunt), "" if none
+  static std::string PresentVerb(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k == TK::Lam) { return PresentVerb(x.args[0]); }
+    if (x.k != TK::App) { return ""; }
+    if (terms.Get(x.args[0]).k == TK::Sym && syms.Name(terms.Get(x.args[0]).v) == "PRESENT") {
+      Term c = terms.Get(x.args[1]);
+      uint32_t h = c.k == TK::App ? c.args[0] : x.args[1];
+      if (terms.Get(h).k != TK::Sym) { return ""; }
+      std::string w = syms.Name(terms.Get(h).v);
+      return w.ends_with("*") ? "" : w;
+    }
+    for (int i = 1; i < x.args.size(); i++) { if (IsClauseish(x.args[i])) { if (std::string v = PresentVerb(x.args[i]); !v.empty()) { return v; } } }
+    return "";
+  }
+  static bool IsClauseish(uint32_t t) { return terms.Get(t).k == TK::App; }
+  //Person and number n (Number) with the present verb form w: the dog runs, I am, they are; 0 can't tell: agrees
+  static bool Agree(char n, const std::string& w) {
+    if (!n) { return true; }
+    if (std::getenv("TAI_AGREE")) { std::cerr << "  agree? " << w << " " << n << "\n"; }  //FOR TESTING
+    static const std::set<std::string> modal = {"can", "could", "will", "would", "shall", "should", "may", "might", "must", "was", "were", "had", "did"};
+    if (modal.contains(w) || w.ends_with("*")) { return true; }
+    if (w == "am") { return n == '1'; }
+    if (w == "is" || w == "has" || w == "does") { return n == 's'; }
+    if (w == "are" || w == "have" || w == "do") { return n != 's'; }
+    bool s3 = w.size() > 2 && w.ends_with("s") && !w.ends_with("ss") && !w.ends_with("us") && !w.ends_with("is");  //runs, goes (not kiss, focus)
+    return n == 's' ? s3 : !s3 || n == '?';
+  }
+  //Is the sentence in the present, said by its verb (PRESENT(...), not under a modal or a past)?
+  static bool Present(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k == TK::Lam) { return Present(x.args[0]); }  //you see _: a sentence still missing something
+    if (x.k != TK::App || terms.Get(x.args[0]).k != TK::Sym) { return false; }
+    std::string h = syms.Name(terms.Get(x.args[0]).v);
+    if (h == "PRESENT") { return true; }
+    return (h == "not" || h == "QUESTION") && x.args.size() == 2 && Present(x.args[1]);
+  }
+  /* A noun phrase's person and number: 's' third singular (the dog, John, some number, it), 'p' plural (the dogs,
+     we, John and Mary), '1' I, '2' you (sing or plural: agrees like a plural), 0 can't tell (sheep, a guess) */
+  static char Number(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k == TK::Sym) {
+      std::string w = syms.Name(x.v);
+      if (w == "I" || w == "me") { return '1'; }
+      if (w == "you") { return '2'; }
+      if (w == "we" || w == "us" || w == "they" || w == "them" || w == "these" || w == "those") { return 'p'; }
+      if (w == "people" || w == "police" || w == "cattle") { return 'p'; }  //plural with no plural ending
+      if (w == "sheep" || w == "fish" || w == "deer") { return 0; }  //either
+      if (w == "that" || w == "which" || w == "who" || w == "whom" || w == "what") { return 0; }  //mammals that hunt: as its antecedent
+      if (w.size() == 2 && w[1] == '*' && std::isalpha((unsigned char)w[0])) { return 's'; }  //x*: a letter stands for one number
+      if (w.ends_with("*")) { return w.size() > 1 && std::isupper((unsigned char)w[0]) ? 's' : 0; }  //Zach*: a name; zorp*: can't tell
+      return x.s ? 's' : 0;
+    }
+    if (x.k != TK::App || terms.Get(x.args[0]).k != TK::Sym) { return 0; }
+    std::string h = syms.Name(terms.Get(x.args[0]).v);
+    if (h == "PLURAL" || h == "and") { return 'p'; }
+    if (h == "plus" || h == "minus" || h == "times") { return 's'; }  //n plus one is one number (n plus one proves: not "prove")
+    if (notation.IsHead(h)) { return 's'; }  //n² + n (written: Notation.h) too
+    if (h == "or") { return Number(x.args.back()); }
+    //the(dog), some(number), big(dog), that(dog, ...): the noun inside decides; of(X, Y), a relative: the first
+    return x.args.size() >= 2 ? Number(x.args[1]) : 0;
+  }
+
+  //Is t a gerund (GERUND(preparing(_))), or several joined?
+  static bool Gerund(uint32_t t) {
+    Term x = terms.Get(t);
+    return x.k == TK::App && terms.Get(x.args[0]).k == TK::Sym && syms.Name(terms.Get(x.args[0]).v) == "GERUND";
+  }
+
+  /* A final ? marks the whole sentence, so it's taken off and applied to the result: a statement becomes a
+     question (you ate? => QUESTION(PAST(eat(you)))), a question stays one. Inside, it could attach to an embedded
+     clause (what did you say you ate ?: QUESTION on "you ate") */
+  //Commas (Tokenize keeps them) come out as pauses before the next token: if x is divisible by two, x is even
+  Result Parse(const std::vector<std::string>& in) {
+    std::vector<std::string> t;
+    pauses.clear();
+    bool pausing = false;
+    for (const std::string& w : in) {
+      if (w == ",") { pausing = !t.empty(); continue; }
+      t.push_back(w);
+      pauses.push_back(pausing);
+      pausing = false;
+    }
+    return ParseToks(t);
+  }
+  Result ParseToks(const std::vector<std::string>& t) {
+    if (t.size() > 1 && t.back() == "?") {
+      Result r = ParseToks(std::vector<std::string>(t.begin(), t.end() - 1));
+      if (r.Full() && r.cat == CAT_S) { r.pieces[0] = MkApp(MkSym(syms.Get("QUESTION")), {r.pieces[0]}); r.cat = CAT_SQ; }
+      return r;
+    }
+    Fill(t);
+    int n = toks.size();
+    Result res;
+    if (n == 0) { return res; }
+    return Close(0, n, res) ? res : Fragments();
+  }
+
+  //The chart for tokens t: every reading of every span
+  void Fill(const std::vector<std::string>& t) {
+    toks = t;
+    int n = toks.size();
+    chart.assign(n, std::vector<std::vector<Item>>(n + 1));
+    std::vector<std::vector<LexItem>> look(n);
+    for (int i = 0; i < n; i++) { look[i] = lex.Lookup(toks[i]); }
+    local = *base;  //the conversation, plus this sentence's unambiguous words (the bat hit the ball: ball)
+    for (int i = 0; i < n; i++) {
+      std::set<uint32_t> cs;
+      for (const LexItem& li : look[i]) { if (uint32_t s = HeadSense(li.term)) { cs.insert(tree.senses[s].node); } }
+      if (cs.size() == 1 && Context::Topical(*cs.begin())) { local.Touch(*cs.begin(), 1); }
+    }
+    for (int i = 0; i < n; i++) {
+      for (const LexItem& li : look[i]) {
+        uint32_t s = HeadSense(li.term);
+        float ctx = Rival(look[i], s) ? CTX_W * local.Affinity(s) : 0;
+        Add(chart[i][i + 1], {li.cat, li.term, std::log(li.weight) + ctx, i});
+      }
+      Unary(chart[i][i + 1], i + 1 == n);
+    }
+    for (int len = 2; len <= n; len++) {
+      for (int i = 0; i + len <= n; i++) {
+        int j = i + len;
+        for (int k = i + 1; k < j; k++) {
+          for (const Item& l : chart[i][k]) {
+            for (const Item& r : chart[k][j]) { Combine(l, r, chart[i][j], k < pauses.size() && pauses[k]); }
+          }
+        }
+        Unary(chart[i][j], j == n);
+      }
+    }
+  }
+
+  //Does t say word w anywhere (that(dog), that(_, ...))?
+  static bool HasWord(uint32_t t, const std::string& w) {
+    Term x = terms.Get(t);
+    if (x.k == TK::Sym) { return syms.Name(x.v) == w; }
+    if (x.k != TK::App) { return false; }
+    for (uint32_t a : x.args) { if (HasWord(a, w)) { return true; } }
+    return false;
+  }
+  /* The best reading of the span i..j as a whole utterance: a sentence, a command (bare verb: to you), a verb phrase
+     missing its subject, else a phrase (FRAG_PEN). false: nothing spans it. complete: it's a sentence or command */
+  bool Close(int i, int j, Result& res, bool* complete = nullptr, float* nodist = nullptr) {
+    bool found = false;
+    for (const Item& it : chart[i][j]) {
+      Item c = it;
+      if (it.cat == CAT_BVP) {  //bare verb with no subject: a command to "you"
+        std::vector<uint32_t> you = tree.SensesOf("you");
+        c.term = MkApp(MkSym(SYM_COMMAND), {Norm(MkApp(it.term, {MkWord(SYM_YOU, you.empty() ? 0 : you[0])}))});
+        c.score += Fit(c.term) - Fit(it.term) - CMD_PEN;
+      } else if (it.cat == CAT_VP) {  //finite verb with no subject: loves her => love(_, her)
+        c.term = Norm(MkApp(it.term, {MkSym(SYM_GAP)}));
+        c.cat = CAT_S;
+        c.score += Fit(c.term) - Fit(it.term) - GAP_PEN;
+      } else if (it.cat != CAT_S && it.cat != CAT_SQ && it.cat != cats.Atom("INTJ")) {  //yes: whole by itself
+        c.score -= FRAG_PEN;
+      } else if (Lower(toks[i]) == "that" && !HasWord(c.term, "that")) {  //that x is even: a clause to be said of, not a sentence by itself
+        c.score -= FRAG_PEN;
+      }
+      if (cats.Get(c.cat).conj) { continue; }
+      if (!found || c.score > res.score) {
+        res = {{c.term}, c.cat, c.score};
+        found = true;
+        if (complete) { *complete = c.cat == CAT_S || c.cat == CAT_SQ || c.cat == cats.Atom("INTJ") || it.cat == CAT_BVP; }  //yes, fly: whole
+        if (nodist) { *nodist = c.score + c.dist; }
+      }
+    }
+    return found;
+  }
+
+  /******************** SEGMENTING ***********************/
+  /* Where does a sentence end? Speech has no periods: a listener hears where the words they have make a whole
+     sentence and the next words start another. So: read a window of what comes (SEG_WINDOW tokens), find the cut of
+     it into whole utterances that reads best (each its best reading's score, less SENT_PEN: one reading of the words
+     beats two that split it, all else equal; pieces no reading makes whole pay FRAG_PEN), and take the first.
+     the dog chased the cat the cat ran => the dog chased the cat | the cat ran (not the cat [the cat ran _]: a
+     reduced relative pays REDUCED_PEN and needs a gap)
+     When the window ends mid-sentence, the cut is planned up to its last whole sentence; if the first sentence
+     reaches that far it may go on, and if the sentence after it runs to the edge (SEG_MARGIN) it may have been cut
+     short there: either way look further (half a window more), so long sentences aren't cut short
+     Distance (DIST_W) is left out of the scores compared: it picks where a phrase attaches within a sentence, and
+     would make a phrase at a sentence's end (we played baseball for two hours) cost more than starting the next
+     with it (for two hours later I ate). Without it, a fronted phrase pays for its rarer type, so what can close the
+     sentence being heard does (late closure). Words help: a sequence adverb starts its sentence (then I ate:
+     adverb.seq), a particle ends one (blew the house down: adverb.particle), an object pronoun starts none (him),
+     two numbers in a row aren't "or" unless consecutive (by two | four is even). A rising voice (a written ?) gives
+     a small bonus to ending there (RISE_W)
+     PROBLEM: an utterance that is a sentence and also starts a longer one (the dog ran | home) is cut where the
+     reading is best; a listener also hears pauses and pitch, of which only the rise is here. Unknown words (guesses)
+     can take any role, so they blur where sentences end: curious reading looks them up first */
+  int FirstSentence(const std::vector<std::string>& all, int from, const std::vector<bool>* rise = nullptr) {
+    int total = all.size() - from;
+    //for (int w = SEG_WINDOW; ; w *= 2) {
+    for (int w = SEG_WINDOW; ; w += SEG_WINDOW / 2) {  //hear more: half a window at a time (the chart costs the cube of its length)
+      int n = std::min(total, w);
+      pauses.clear();
+      Fill(std::vector<std::string>(all.begin() + from, all.begin() + from + n));
+      constexpr float NONE = -1e30f;
+      std::vector<float> best(n + 1, NONE);
+      std::vector<int> back(n + 1, 0);
+      std::vector<bool> whole(n + 1, false);
+      best[0] = 0;
+      for (int j = 1; j <= n; j++) {
+        for (int i = 0; i < j; i++) {
+          if (best[i] == NONE) { continue; }
+          Result r;
+          bool comp = false;
+          float nd = 0;
+          if (!Close(i, j, r, &comp, &nd)) { continue; }
+          float sc = best[i] + r.score + SEG_DIST * (nd - r.score) - SENT_PEN;
+          if (rise && (*rise)[from + j - 1]) { sc += RISE_W; }  //the voice rose here: a question likely ends  //Close charges a piece that isn't whole FRAG_PEN
+          if (sc > best[j]) { best[j] = sc; back[j] = i; whole[j] = comp; }
+        }
+      }
+      int e = n;
+      if (n < total) {  //cut off: plan to the last whole sentence in the window
+        for (int j = n - 1; j > 0; j--) { if (best[j] != NONE && whole[j]) { e = j; break; } }
+        //PROBLEM: a sentence the window cuts short (prove that if x is even and y is even then _) can steer the plan:
+        //x is two times | some number plus one prove that ... (planning short of the edge broke other cuts)
+        //(done: below, a plan ending near the edge hears more before it commits)
+      }
+      if (std::getenv("TAI_SEG")) {  //FOR TESTING: the cut planned
+        std::vector<int> cuts;
+        for (int j = e; j > 0; j = back[j]) { cuts.insert(cuts.begin(), j); }
+        int i = 0;
+        for (int j : cuts) {
+          Result r;
+          bool comp = false;
+          float nd = 0;
+          Close(i, j, r, &comp, &nd);
+          std::cerr << "  [" << nd << (comp ? "" : " frag") << "]";
+          for (int k = i; k < j; k++) { std::cerr << " " << toks[k]; }
+          std::cerr << "\n";
+          i = j;
+        }
+        std::cerr << "  --\n";
+      }
+      std::vector<int> cuts;  //segment ends, in order
+      for (int j = e; j > 0; j = back[j]) { cuts.insert(cuts.begin(), j); }
+      int c = 0;
+      while (c + 1 < cuts.size() && !whole[cuts[c + 1]]) { c++; }  //trailing pieces stay with it: I ate it the (a broken sentence)
+      int first = cuts[c];
+      //if (first < e || n == total) { return first; }
+      /* A plan whose last sentence ends near the window's edge may have been cut short there (prove that if x is
+         even and y is even then _), and pulled the first cut to fit it: hear more before committing, as a listener
+         waits when what they heard last isn't done */
+      //if (n == total || (first < e && e <= n - SEG_MARGIN)) { return first; }
+      /* Where the first sentence ends is decided against the one after it: if that one runs to the window's edge, it
+         may have been cut short there (x is odd if and only if x is two times | some number plus one prove that if
+         ... then x: the rest, plus y is even, unheard), so hear more first */
+      int next = c + 1 < cuts.size() ? cuts[c + 1] : n;
+      if (n == total || (first < e && next <= n - SEG_MARGIN)) { return first; }
+    }
+  }
+
+  //Tried for a window cut short, and dropped: a reading cut short needn't leave a hole (then** x), and a plan to well
+  //inside the window can share the wrong first cut. Kept for reference:
+  ///* Is the sentence read from token i to j still waiting for words: does its reading leave a slot open (_) that
+  //   words after j could fill? prove that if x is even and y is even then _ (cut there by the window) */
+  //bool Waiting(int i, int j) {
+  //  Result r;
+  //  bool comp = false;
+  //  float nd = 0;
+  //  if (!Close(i, j, r, &comp, &nd) || r.pieces.empty()) { return true; }
+  //  return Holes(r.pieces[0]);
+  //}
+  //static bool Holes(uint32_t t) {
+  //  Term x = terms.Get(t);
+  //  if (x.k == TK::Sym) { return x.v == SYM_GAP; }
+  //  for (uint32_t a : x.args) { if (Holes(a)) { return true; } }
+  //  return false;
+  //}
+
+  ///* The first sentence of the best plan to the last whole sentence ending at or before upto, -1 if none: what the
+  //   cut would be without the window's last words (FirstSentence: a plan near the edge is checked against it) */
+  //static int FirstCut(const std::vector<float>& best, const std::vector<int>& back, const std::vector<bool>& whole, int upto) {
+  //  int e = 0;
+  //  for (int j = std::min(upto, (int)best.size() - 1); j > 0; j--) { if (best[j] > -1e29f && whole[j]) { e = j; break; } }
+  //  if (!e) { return -1; }
+  //  std::vector<int> cuts;
+  //  for (int j = e; j > 0; j = back[j]) { cuts.insert(cuts.begin(), j); }
+  //  int c = 0;
+  //  while (c + 1 < cuts.size() && !whole[cuts[c + 1]]) { c++; }
+  //  return cuts[c];
+  //}
+
+  //No full parse: cover the input with the fewest spans that did parse
+  Result Fragments() {
+    int n = toks.size();
+    std::vector<int> cnt(n + 1, 1 << 30), from(n + 1, 0);
+    std::vector<float> sc(n + 1, 0);
+    std::vector<Item> piece(n + 1);
+    cnt[0] = 0;
+    for (int j = 1; j <= n; j++) {
+      for (int i = 0; i < j; i++) {
+        if (cnt[i] == (1 << 30)) { continue; }
+        for (const Item& it : chart[i][j]) {
+          if (cats.Get(it.cat).conj) { continue; }
+          int c = cnt[i] + 1;
+          float s = sc[i] + it.score;
+          if (c < cnt[j] || (c == cnt[j] && s > sc[j])) { cnt[j] = c; sc[j] = s; from[j] = i; piece[j] = it; }
+        }
+      }
+    }
+    Result res;
+    res.score = sc[n];
+    for (int j = n; j > 0; j = from[j]) { res.pieces.insert(res.pieces.begin(), piece[j].term); }
+    return res;
+  }
+
+  //Does the token have another sense of s's branch in a different concept (bat@animal vs bat@tool)?
+  static bool Rival(const std::vector<LexItem>& items, uint32_t s) {
+    if (!s) { return false; }
+    std::string br = tree.Branch(tree.senses[s].node);
+    for (const LexItem& li : items) {
+      uint32_t o = HeadSense(li.term);
+      if (o && tree.senses[o].node != tree.senses[s].node && tree.Branch(tree.senses[o].node) == br) { return true; }
+    }
+    return false;
+  }
+
+  //First word sense in a term (the word itself, for a lexical item)
+  static uint32_t HeadSense(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k == TK::Sym) { return x.s; }
+    for (uint32_t a : x.args) { if (uint32_t s = HeadSense(a)) { return s; } }
+    return 0;
+  }
+
+  void Dump() {
+    for (int i = 0; i < toks.size(); i++) {
+      std::cout << "  " << toks[i] << "\n";
+      for (const Item& it : chart[i][i + 1]) {
+        uint32_t hs = HeadSense(it.term);
+        std::cout << "      " << CatStr(it.cat) << "  " << TermStr(it.term) << "  (" << it.score << ")";
+        if (hs) { std::cout << "  sense " << hs << " of concept #" << tree.senses[hs].node << " " << tree.Name(tree.senses[hs].node) << " > " << tree.Name(tree.nodes[tree.senses[hs].node].parent); }
+        std::cout << "\n";
+      }
+    }
+  }
+};
+
+//What one sentence was understood as
+struct Reading {
+  std::vector<std::string> toks;
+  std::vector<uint32_t> terms;   //one term for a full parse, several fragments otherwise
+  bool full = false;
+  float score = 0;
+  std::string text;              //as printed: PAST(love(I, my(girlfriend))), fragments as ?? a | b
+  std::vector<uint32_t> senses;  //word senses in the terms, in order: which bat, which her (tree.senses[s].node)
+};
+
+//Every word sense in a term, in order
+inline void SensesIn(uint32_t t, std::vector<uint32_t>& out) {
+  Term x = terms.Get(t);
+  if (x.k == TK::Sym && x.s) { out.push_back(x.s); }
+  for (uint32_t a : x.args) { SensesIn(a, out); }
+}
+
+/* One sentence => functional form, e.g. "I loved my girlfriend" => PAST(love(I, my(girlfriend))).
+   Read in the working context, which it then joins (Context::Observe).
+   learn: count the words of a full parse as used (TypeTree::CountUses) and learn said durations; the caller saves */
+inline Reading Read(const std::vector<std::string>& words, bool verbose = false, bool learn = false) {
+  Reading rd;
+  std::vector<std::string> toks = lex.Phrases(lex.Numbers(words));  //four hundred and nineteen => 419, how much => one token
+  rd.toks = toks;
+  if (toks.empty()) { return rd; }
+  Parser p;
+  Result r = p.Parse(toks);
+  Context pre = context.Before(r.pieces);  //its time words may change what's live: read it again in that context
+  if (pre.Differs(context)) {
+    p = Parser{};
+    p.base = &pre;
+    r = p.Parse(toks);
+  }
+  if (verbose) {
+    if (!context.events.empty()) { std::cout << "  context: " << context.Str() << "\n"; }
+    p.Dump();
+    std::cout << "  => " << (r.Full() ? CatStr(r.cat) : "fragments") << ", score " << r.score << ", term #" << r.pieces[0] << "\n";
+  }
+  if (learn && r.Full()) { tree.CountUses(r.pieces[0]); }
+  context.Observe(r.pieces, learn);  //what was said becomes the context for what comes next
+  rd.terms = r.pieces;
+  rd.full = r.Full();
+  rd.score = r.score;
+  rd.text = r.Full() ? "" : "?? ";
+  for (int i = 0; i < r.pieces.size(); i++) {
+    rd.text += (i ? " | " : "") + TermStr(r.pieces[i], true);
+    SensesIn(r.pieces[i], rd.senses);
+  }
+  return rd;
+}
+
+/******************** HEARING ***********************/
+/* Text as a listener gets it: words, no sentence marks (. ! and commas are dropped: speech has none, and a listener
+   puts them in by what they expect). A ? is kept as rising pitch (you ate? a question said as a statement), which
+   speech does have; it never ends a sentence by itself. Sentences are found by the parse (Parser::FirstSentence) */
+struct Heard {
+  std::vector<std::string> toks;  //number phrases and fixed phrases joined (Lexicon::Numbers, Phrases)
+  std::vector<bool> rise;         //the voice rose after this token
+  int at = 0;                     //the next sentence starts here
+
+  bool Done() const { return at >= toks.size(); }
+  //The next sentence's tokens (a final ? for a rise at its end), moving past it
+  std::vector<std::string> Next() {
+    Parser p;
+    int n = p.FirstSentence(toks, at, &rise);
+    if (n <= 0) { n = toks.size() - at; }
+    std::vector<std::string> out(toks.begin() + at, toks.begin() + at + n);
+    at += n;
+    if (rise[at - 1]) { out.push_back("?"); }
+    return out;
+  }
+};
+//A word the lexicon only guesses at (zorp*, North*)
+inline bool Unknown(const std::string& tok) {
+  for (const LexItem& li : lex.Lookup(tok)) { if (TermStr(li.term).find('*') == std::string::npos) { return false; } }
+  return true;
+}
+inline Heard Hear(const std::string& text) {
+  Heard h;
+  for (const std::string& w : lex.Phrases(lex.Numbers(Tokenize(text)))) {
+    if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; } continue; }
+    //Names in a row are one name: North America, New York (PROBLEM: capitals are the cue, which speech hasn't)
+    if (!h.toks.empty() && std::isupper((unsigned char)w[0]) && std::isupper((unsigned char)h.toks.back()[0]) && Unknown(w) && Unknown(h.toks.back())) {
+      h.toks.back() += " " + w;
+      continue;
+    }
+    h.toks.push_back(w);
+    h.rise.push_back(false);
+  }
+  return h;
+}
+
+//Text => one Reading per sentence (found by the parse: Heard). Sentences share the working context, so earlier ones
+//pick the senses of later ones: "We played baseball. The bat flew." => the baseball bat
+inline std::vector<Reading> Understand(const std::string& text, bool verbose = false, bool learn = false) {
+  std::vector<Reading> out;
+  //for (const std::vector<std::string>& toks : Sentences(text)) { out.push_back(Read(toks, verbose, learn)); }  //split at . ! ?
+  for (Heard h = Hear(text); !h.Done();) { out.push_back(Read(h.Next(), verbose, learn)); }
+  return out;
+}
+
+//Text => functional form, one line per sentence
+inline std::string Translate(const std::string& text, bool verbose = false, bool learn = false) {
+  std::string out;
+  for (const Reading& r : Understand(text, verbose, learn)) { out += (out.empty() ? "" : "\n") + r.text; }
+  return out;
+}
