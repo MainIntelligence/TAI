@@ -29,7 +29,8 @@
    PROBLEM: relations don't chain (a < b < c); a formula's own words (for all x, where) aren't read
    //PROBLEM: a letter before a bracket is a function unless it's also a plain letter there (n(n+1): times)
    A letter before a bracket is a function only when it names one (LETTER KINDS): x(y + 1) is times, f(x) isn't
-   PROBLEM: vectors, matrices and sizes are read and written but have no algebra yet (Math.h Eval: no normal form)
+   //PROBLEM: vectors, matrices and sizes are read and written but have no algebra yet (Math.h Eval: no normal form)
+   Vectors and matrices have the algebra they're told (Algebra.h)
    PROBLEM: a told operator (⊕) is only worked out, never written back from its meaning: folding a + b + 1 into
      a ⊕ b would undo the step that unfolds it; structures (sums) are */
 enum struct Style : uint8_t { Words, Text, TeX, Ascii, Auto };
@@ -210,6 +211,7 @@ inline bool MathSymbol(uint32_t cp) {
    are checked against it), written back as corners. A family with whole-number ends is its parts (Unfamily).
    PROBLEM: a₁₁ … a₁ₙ reads as index 11 then 1n; matrices' corners need a_{1,1} … a_{1,n} (or [a_{ij}]) */
 inline Ex SubstVar(const Ex& e, const std::string& v, const Ex& by);
+inline Ex Rebind(const Ex& e, const std::string& from, const std::string& to);
 inline Ex Fam(const std::string& i, Ex from, Ex to, Ex body) {
   Ex e = Ex::Op("fam", {std::move(from), std::move(to), std::move(body)});
   e.name = i;
@@ -542,7 +544,7 @@ struct MathReader {
   bool Juxt() const {
     if (End() || t[i].sp) { return false; }
     char k = t[i].k;
-    return k == 'i' || k == 'f' || k == '(' || k == 'S' || k == 'c' || k == 'F' || (k == 'n' && i > 0 && t[i - 1].k != 'n');
+    return k == 'i' || k == 'f' || k == '(' || k == '[' || k == 'S' || k == 'c' || k == 'F' || (k == 'n' && i > 0 && t[i - 1].k != 'n');  //[1 2 | 3 4][5 6 | 7 8]
   }
   bool Rel(Ex& e, bool el) {
     if (!Expr(e, 0, el)) { return false; }
@@ -660,6 +662,10 @@ struct MathReader {
         e.a.push_back(Ex::Op("row", Familize(r)));
       }
       e.a = Familize(e.a);
+      if (e.a.size() == 1 && e.a[0].op == "fam" && e.a[0].a[2].op == "row" && e.a[0].a[2].a.size() == 1 && e.a[0].a[2].a[0].op == "fam") {
+        std::string o = e.a[0].name, in = e.a[0].a[2].a[0].name;  //rows i, columns j (the rows were made a family last)
+        if (o > in) { e = Rebind(Rebind(Rebind(e, in, "‹t›"), o, in), "‹t›", o); }
+      }
       if (e.a.size() == 1 && e.a[0].op == "row" && e.a[0].a.size() == 1) {  //[a_{ij}]: by its general entry
         std::vector<std::string> free;
         std::function<void(const Ex&, std::set<std::string>)> look = [&](const Ex& x, std::set<std::string> bound) {

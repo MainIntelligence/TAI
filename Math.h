@@ -37,7 +37,10 @@
    PROBLEM: sums up to n (the sum of the numbers from one to n) aren't read: tell them as a function (s of n plus
    one is s of n plus n plus one)
    //PROBLEM: no powers, division or inequalities; witnesses are whole numbers only
-   PROBLEM: powers only to a number (n², not 2ⁿ); division only where it's exact; witnesses are whole numbers only
+   //PROBLEM: powers only to a number (n², not 2ⁿ); division only where it's exact; witnesses are whole numbers only
+   Multipliers are fractions (Q: 1/2 + 1/3 = 5/6, n/2 + n/2 = n, 2.5); division by a number is a fraction
+   PROBLEM: powers only to a number (n², 2^(-1), not 2ⁿ: exponents aren't Polys), so positional numerals (bᴺ) and
+     geometric sums (repeating decimals: Σ 9/10ᵏ = 1 − 1/10ⁿ) can't be stated; no limits; witnesses are whole numbers
    PROBLEM: a proof isn't kept as a belief with its steps as reasons yet (why? after a proof)
    Written math (Notation.h): a formula is one token, read into Ex, its term built from Ex (+(n*, 1), Σ(i*, 1, n*,
    i*)); spoken terms are read into Ex flat (Flatten), so both reach Poly the same way (Eval). Proofs are said in a
@@ -1735,21 +1738,38 @@ struct Math {
     std::vector<std::pair<std::string, Ex>> said;
     Ex GL = Generic(L, &said), GR = Generic(R, &said);
     //Ex NL = Norm(GL), NR = Norm(GR);
-    Ex NL = Normal(GL), NR = Normal(GR);
+    //Ex NL = Normal(GL), NR = Normal(GR);
+    Ex NL = Normal(GL);
+    std::string whyL = reasons();
+    normWhy.clear();
+    Ex NR = Normal(GR);
+    std::string whyR = reasons();
     NL = Sized(NL);
     NR = Sized(NR);
     std::string lets;
     for (auto& [l, g] : said) { lets += (lets.empty() ? "" : " and ") + Eq(Formula(Ex::Var(l)), Formula(Sized(g))); }
     if (!lets.empty()) { out.push_back("Let " + lets + "."); }
-    std::string why = reasons();
-    if (!(NL == GL && said.empty())) { out.push_back(Capital(Eq(Formula(L), Formula(NL))) + why + "."); }
-    if (!(NR == GR && said.empty())) { out.push_back(Capital(Eq(Formula(R), Formula(NR))) + (NL == NR ? " too" : "") + "."); }
+    bool left = !(NL == GL && said.empty());
+    if (left) { out.push_back(Capital(Eq(Formula(L), Formula(NL))) + whyL + "."); }
+    if (!(NR == GR && said.empty())) { out.push_back(Capital(Eq(Formula(R), Formula(NR))) + whyR + (NL == NR && left && whyR.empty() ? " too" : "") + "."); }
     Ex st = Ex::Op("=", {L, R});
     if (NL == NR) { out.push_back("So " + Lower(Formula(st)) + "."); return true; }
     out.push_back("I could not show that " + Lower(Formula(st)) + ": " + Formula(NL) + (Notated() ? " ≠ " : " is not ") + Formula(NR) + " as far as I can rewrite them.");
     return true;
   }
 
+  //An expression's normal form written in st (Algebra.h: told definitions and laws): (1 2) + (3 4) => (4 6); "" if t isn't one
+  std::string Simplify(uint32_t t, Style st) {
+    Style before = sayStyle;
+    sayStyle = st;
+    Forms();
+    numberForm = NumberForm;
+    sizeEq.clear();
+    Ex e;
+    std::string out = ExOf(t, e) ? Formula(Sized(Normal(e))) : "";
+    sayStyle = before;
+    return out;
+  }
   //t written in st: an expression (2(k + m)), a statement (n² ≥ 2n if n ≥ 3), prove that ...; "" if it isn't math
   std::string Notate(uint32_t t, Style st) {
     Style before = sayStyle;

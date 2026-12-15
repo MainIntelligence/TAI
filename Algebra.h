@@ -28,8 +28,11 @@
    it can't take apart is one atom); then a definition (rewritten and normalized again); then the operation's laws.
    Letters of a kind with a shape (u: a vector) are a general one of it in proofs (Generic: u = (u₁ … uₙ)), so a
    law about all vectors is proved by their parts (u + v = v + u since uᵢ + vᵢ = vᵢ + uᵢ).
-   PROBLEM: a sum's terms don't move across sums (Σ_k (Σ_j a_{ij}b_{jk}) c_{kl} vs Σ_j a_{ij} Σ_k b_{jk}c_{kl}), so
-     matrix products don't associate yet; same-ranged sums are merged (Σ f + Σ g = Σ (f + g))
+   //PROBLEM: a sum's terms don't move across sums (Σ_k (Σ_j a_{ij}b_{jk}) c_{kl} vs Σ_j a_{ij} Σ_k b_{jk}c_{kl}), so
+   //  matrix products don't associate yet; same-ranged sums are merged (Σ f + Σ g = Σ (f + g))
+   Canon puts expressions equal but for bound names in one form: indices renamed by position, nested finite sums
+   with independent ranges put in one order (so (AB)C = A(BC) is proved by swapping two sums)
+   PROBLEM: sums whose ranges depend on each other (Σ_{i≤n} Σ_{j≤i}) aren't reordered (that's a change of range)
    PROBLEM: equal-size laws (x ⊕ y = y ⊕ x is one; a rule like (x ⊕ y) ⊗ z = (x ⊗ z) ⊕ (y ⊗ z) another) have
      no direction to rewrite in, unless they're one of the properties above */
 struct Law {
@@ -81,6 +84,14 @@ inline bool Classify(const Ex& l0, const Ex& r0, const std::set<std::string>& me
       return true;
     }
     if (meta(x) && meta(y) && x == y && r == x) { law.k = Law::IDEM; return true; }
+    if (meta(x) && meta(y) && !(x == y) && (r == x || r == y)) {  //x ∘ e = x: the letter that goes is an identity, not a variable
+      const Ex& e = r == x ? y : x;
+      law.k = Law::UNIT;
+      law.el = e;
+      law.left = r == y;
+      law.metas.erase(e.name);
+      return true;
+    }
     if (meta(x) && !HasMeta(y, metas) && r == x) { law.k = Law::UNIT; law.el = y; law.left = false; return true; }
     if (meta(y) && !HasMeta(x, metas) && r == y) { law.k = Law::UNIT; law.el = x; law.left = true; return true; }
     if (meta(x) && !HasMeta(y, metas) && r == y) { law.k = Law::ZERO; law.el = y; return true; }

@@ -11,6 +11,8 @@
    tai -prove [-tex|-text|-ascii|-words] text    a proof, step by step (told sentences first, the last proved)
    tai -notate [-tex|-text|-ascii|-words] text   math written in a style (f of n plus one => f(n + 1))
    tai -html text               a proof as a web page (TeX, typeset by MathJax)
+   tai -simplify [-tex|-text|-ascii|-words] text   the last expression in normal form, told definitions and laws first
+                                (Algebra.h): (a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n). (1 2) + (3 4) => (4 6)
    tai -v ...                   also show each word's senses and the result's category, score and term ID
    tai -learn ...               count the words of each full parse as used, and save dict.bin
    Type tree (Data/dict.bin), changes are saved back to the file:
@@ -114,6 +116,7 @@ void RunSayTests(const std::string& dir, Tai& tai, Tally& t) {
      notate: text => math           the last sentence written in Unicode, those before it told (Tai::Notate)
      tex: / speak: text => math     the same in TeX (for MathJax) / said in words
      proof: text => steps           a proof of the last sentence in TeX, steps joined (Tai::ProveAfter)
+     simplify: text => expression   the last expression in normal form, told definitions and laws first (Tai::Simplify)
    Text may mark speakers: [John] the dog ran. [Mary] it didn't (Tai::Converse) */
 constexpr int IDLE_TEST_STEPS = 12;  //steps of idle thought an idle: test runs (it stops sooner with nothing to do)
 void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
@@ -125,7 +128,7 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     size_t arrow = line.find("=>");
     if (line.empty() || line.starts_with("//") || arrow == std::string::npos) { continue; }
     std::string input = line.substr(0, arrow), want = line.substr(arrow + 2), mode;
-    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
+    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
     while (!input.empty() && input.back() == ' ') { input.pop_back(); }
     while (!input.empty() && input.front() == ' ') { input.erase(0, 1); }
     while (!want.empty() && std::isspace((unsigned char)want.front())) { want.erase(0, 1); }
@@ -134,12 +137,13 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     if (mode == "idle:" && !input.empty() && std::isdigit((unsigned char)input[0])) { steps = std::atoi(input.c_str()); input.erase(0, input.find(' ') + 1); }
     std::vector<std::string> replies;
     tai.curious = mode == "read:" || mode == "story:" || mode == "wonder:" || mode == "idle:" || mode == "opinions:";  //reading: unknown words looked up (WordNet), as a reader would
-    bool math = mode == "notate:" || mode == "tex:" || mode == "speak:" || mode == "proof:";  //written math (Notation.h): told, then the last written or proved
+    bool math = mode == "notate:" || mode == "tex:" || mode == "speak:" || mode == "proof:" || mode == "simplify:";  //written math (Notation.h): told, then the last written or proved
     if (mode == "think:") { tai.Think(input); } else if (!math) { replies = tai.Reply(input); }
     tai.curious = false;
     bool exact = true;
     std::string got;
-    if (math && mode != "proof:") {  //the last sentence written: Text, TeX, or said (Words)
+    if (mode == "simplify:") { got = tai.Simplify(input); }  //the last expression's normal form (Algebra.h)
+    else if (math && mode != "proof:") {  //the last sentence written: Text, TeX, or said (Words)
       got = tai.Notate(input, mode == "tex:" ? Style::TeX : mode == "speak:" ? Style::Words : Style::Text);
     } else if (mode == "proof:") {  //a proof in TeX, its steps joined
       for (const std::string& st : tai.ProveAfter(input, Style::TeX)) { got += (got.empty() ? "" : " ") + st; }
@@ -696,8 +700,8 @@ int main(int argc, char** argv) {
       }
       return tai.Save() ? 0 : 1;
     }
-    else if ((a == "-prove" || a == "-notate" || a == "-html") && i + 1 < argc) {  //math (Math.h, Notation.h): a proof, math written, a proof as a page
-      Style st = a == "-notate" ? Style::Text : Style::Auto;
+    else if ((a == "-prove" || a == "-notate" || a == "-html" || a == "-simplify") && i + 1 < argc) {  //math (Math.h, Notation.h): a proof, math written, a proof as a page
+      Style st = a == "-notate" || a == "-simplify" ? Style::Text : Style::Auto;
       int k = i + 1;
       for (; k < argc; k++) {  //-tex, -text, -ascii, -words: how it's written
         std::string o = argv[k];
@@ -706,6 +710,11 @@ int main(int argc, char** argv) {
       std::string text;
       for (; k < argc; k++) { text += std::string(argv[k]) + " "; }
       if (a == "-html") { std::cout << tai.ProofHtml(text); return 0; }  //told sentences first, the last proved
+      if (a == "-simplify") {  //the last expression in normal form; told definitions and laws first (Algebra.h)
+        std::string w = tai.Simplify(text, st);
+        std::cout << (w.empty() ? "not math: " + text : w) << "\n";
+        return 0;
+      }
       if (a == "-notate") {  //the last sentence written; those before it are told (definitions, notations)
         std::string w = tai.Notate(text, st);
         std::cout << (w.empty() ? "not math: " + text : w) << "\n";

@@ -574,3 +574,39 @@ reply: prove that 1 + 2 + ... + 10 = 55 => 1 + 2 + … + 10 = 55. So 1 + 2 + …
 reply: prove that 1 + 2 + ... + 10 = 50 => 1 + 2 + … + 10 = 55, and 55 ≠ 50. So it is not true that 1 + 2 + … + 10 = 50.
 reply: f(0) = 0 f(n+1) = f(n) + 2n + 1 prove that f(3) = 9 => f(3) = 9. So f(3) = 9.
 reply: x is even if and only if x is two times some number x is odd if and only if x is two times some number plus one is the sum of two odd numbers odd => No. Let x and y be odd numbers. X is two times k plus one for some number k, because x is odd. Y is two times m plus one for some number m, because y is odd. So the sum of x and y is two times k plus two times m plus two. That is two times the sum of k and m and one, so the sum of x and y is even. Suppose the sum of x and y were odd: then it would be two times j plus one for some number j, and two times the difference of the sum of k and m and one and j would be one. But one is not two times any whole number. So the sum of x and y is not odd. So it is not true that two odd numbers' sum is odd.
+
+//Algebra (Algebra.h): fractions, decimals, indexed letters, families of any size, structures taught by definitions, algebras taught by laws; nonsense is said to be not understood
+reply: what is 1/2 + 1/3? => 1/2 + 1/3 = 5/6.
+reply: prove that n/2 + n/2 = n => Let n be any number. n/2 + n/2 = n and n = n. So n/2 + n/2 = n.
+reply: prove that 0.1 + 0.2 = 0.3 => 0.1 + 0.2 = 3/10 and 0.3 = 3/10. So 0.1 + 0.2 = 0.3.
+reply: prove that 2^(-1) = 1/2 => 2^(−1) = 1/2. So 2^(−1) = 1/2.
+notate: aᵢ + a_{i+1} => aᵢ + aᵢ₊₁
+tex: a_{ij} + a_{1,n} => \(a_{ij} + a_{1,n}\)
+notate: (a_1 ... a_n) => (a₁ … aₙ)
+tex: (a_1 + b_1 ... a_n + b_n) => \(\begin{pmatrix} a_{1} + b_{1} & \cdots & a_{n} + b_{n} \end{pmatrix}\)
+notate: [a_{ij}] => [aᵢⱼ]
+notate: [a_{1,1} ... a_{1,n} | ... | a_{m,1} ... a_{m,n}] => [aᵢⱼ]
+notate: \avg{a_1, ..., a_n} => \avg{a₁, …, aₙ}
+reply: (a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n) k(a_1 ... a_n) = (ka_1 ... ka_n) (a_1 ... a_n)·(b_1 ... b_n) = a_1b_1 + ... + a_nb_n what is (1 2 3) + (4 5 6)? => (1 2 3) + (4 5 6) = (5 7 9), by the definition of + on vectors.
+reply: (a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n) k(a_1 ... a_n) = (ka_1 ... ka_n) (a_1 ... a_n)·(b_1 ... b_n) = a_1b_1 + ... + a_nb_n what is 2(1 2 3)? => 2(1 2 3) = (2 4 6), by the definition of · on vectors.
+reply: (a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n) k(a_1 ... a_n) = (ka_1 ... ka_n) (a_1 ... a_n)·(b_1 ... b_n) = a_1b_1 + ... + a_nb_n what is (1 2 3)·(4 5 6)? => (1 2 3)·(4 5 6) = 32, by the definition of · on vectors.
+reply: (a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n) k(a_1 ... a_n) = (ka_1 ... ka_n) (a_1 ... a_n)·(b_1 ... b_n) = a_1b_1 + ... + a_nb_n what is (x_1 ... x_m) + (y_1 ... y_m)? => (x₁ … xₘ) + (y₁ … yₘ) = (x₁ + y₁ … xₘ + yₘ), by the definition of + on vectors.
+simplify: (a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n) k(a_1 ... a_n) = (ka_1 ... ka_n) (a_1 ... a_n)·(b_1 ... b_n) = a_1b_1 + ... + a_nb_n 2(1 2) + (1/2)(4 6) => (4 7)
+reply: (a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n) k(a_1 ... a_n) = (ka_1 ... ka_n) (a_1 ... a_n)·(b_1 ... b_n) = a_1b_1 + ... + a_nb_n let u and v be vectors prove that u + v = v + u => Let u = (u₁ … uₙ) and v = (v₁ … vₙ). u + v = (u₁ + v₁ … uₙ + vₙ), by the definition of + on vectors. v + u = (u₁ + v₁ … uₙ + vₙ), by the definition of + on vectors. So u + v = v + u.
+reply: (a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n) k(a_1 ... a_n) = (ka_1 ... ka_n) (a_1 ... a_n)·(b_1 ... b_n) = a_1b_1 + ... + a_nb_n let u and v be vectors prove that k(u + v) = ku + kv => Let u = (u₁ … uₙ) and v = (v₁ … vₙ). k(u + v) = (ku₁ + kv₁ … kuₙ + kvₙ), by the definition of + on vectors and the definition of · on vectors. ku + kv = (ku₁ + kv₁ … kuₙ + kvₙ), by the definition of · on vectors and the definition of + on vectors. So k(u + v) = ku + kv.
+reply: (a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n) k(a_1 ... a_n) = (ka_1 ... ka_n) (a_1 ... a_n)·(b_1 ... b_n) = a_1b_1 + ... + a_nb_n let u and v be vectors prove that u + v = u => Let u = (u₁ … uₙ) and v = (v₁ … vₙ). u + v = (u₁ + v₁ … uₙ + vₙ), by the definition of + on vectors. u = (u₁ … uₙ). I could not show that u + v = u: (u₁ + v₁ … uₙ + vₙ) ≠ (u₁ … uₙ) as far as I can rewrite them.
+reply: [a_{ij}] + [b_{ij}] = [a_{ij} + b_{ij}] [a_{ij}]·[b_{jk}] = [\sum_j a_{ij}b_{jk}] what is [1 2 | 3 4]·[5 6 | 7 8]? => [1 2 | 3 4]·[5 6 | 7 8] = [19 22 | 43 50], by the definition of · on matrices.
+simplify: [a_{ij}] + [b_{ij}] = [a_{ij} + b_{ij}] [a_{ij}]·[b_{jk}] = [\sum_j a_{ij}b_{jk}] [1 2 3][4 | 5 | 6] => [32]
+reply: [a_{ij}] + [b_{ij}] = [a_{ij} + b_{ij}] [a_{ij}]·[b_{jk}] = [\sum_j a_{ij}b_{jk}] let A and B be matrices let C be a matrix prove that A(B + C) = AB + AC => Let A = [Aᵢⱼ] and B = [Bᵢⱼ] and C = [Cᵢⱼ]. A(B + C) = [∑_{k=1}^{n} (AᵢₖBₖⱼ + AᵢₖCₖⱼ)], by the definition of + on matrices and the definition of · on matrices. AB + AC = [∑_{k=1}^{n} (AᵢₖBₖⱼ + AᵢₖCₖⱼ)], by the definition of · on matrices and the definition of + on matrices. So A(B + C) = AB + AC.
+reply: [a_{ij}] + [b_{ij}] = [a_{ij} + b_{ij}] [a_{ij}]·[b_{jk}] = [\sum_j a_{ij}b_{jk}] let A and B be matrices let C be a matrix prove that (AB)C = A(BC) => Let A = [Aᵢⱼ] and B = [Bᵢⱼ] and C = [Cᵢⱼ]. ABC = [∑_{k=1}^{n} ∑_{l=1}^{p} AᵢₖBₖₗCₗⱼ], by the definition of · on matrices. A(BC) = [∑_{k=1}^{n} ∑_{l=1}^{p} AᵢₖBₖₗCₗⱼ], by the definition of · on matrices. So ABC = A(BC).
+reply: [a_{ij}] + [b_{ij}] = [a_{ij} + b_{ij}] [a_{ij}]·[b_{jk}] = [\sum_j a_{ij}b_{jk}] let A and B be matrices prove that AB = BA => Let A = [Aᵢⱼ] and B = [Bᵢⱼ]. AB = [∑_{k=1}^{n} AᵢₖBₖⱼ], by the definition of · on matrices. BA = [∑_{k=1}^{m} AₖⱼBᵢₖ], by the definition of · on matrices. I could not show that AB = BA: [∑_{k=1}^{n} AᵢₖBₖⱼ] ≠ [∑_{k=1}^{m} AₖⱼBᵢₖ] as far as I can rewrite them.
+proof: [a_{ij}] + [b_{ij}] = [a_{ij} + b_{ij}] [a_{ij}]·[b_{jk}] = [\sum_j a_{ij}b_{jk}] let A and B be matrices prove that A + B = B + A => Let \(A = \left[A_{ij}\right]\) and \(B = \left[B_{ij}\right]\). \(A + B = \left[A_{ij} + B_{ij}\right]\), by the definition of + on matrices. \(B + A = \left[A_{ij} + B_{ij}\right]\), by the definition of + on matrices. So \(A + B = B + A\).
+reply: \avg{a_1, ..., a_n} = (a_1 + ... + a_n)/n what is \avg{x, 2x, 3y}? => \avg{x, 2x, 3y} = x + y, by the definition of \avg.
+reply: g(x, y) = x² + y what is g(3, 1)? => g(3, 1) = 10.
+reply: x ∘ e = x e ∘ x = x (x ∘ y) ∘ z = x ∘ (y ∘ z) simplify (a ∘ e) ∘ (b ∘ c) => a ∘ e ∘ (b ∘ c) = a ∘ b ∘ c, by the identity e of ∘ and the associativity of ∘.
+reply: x ⊗ (y ⊕ z) = x ⊗ y ⊕ x ⊗ z simplify a ⊗ (b ⊕ c) => a ⊗ (b ⊕ c) = a ⊗ b ⊕ a ⊗ c, by the distributivity of ⊗ over ⊕.
+reply: x ∨ y = y ∨ x x ∨ x = x (x ∨ y) ∨ z = x ∨ (y ∨ z) prove that (a ∨ b) ∨ a = b ∨ a => a ∨ b ∨ a = a ∨ b, by the commutativity of ∨ and the idempotence of ∨. b ∨ a = a ∨ b, by the commutativity of ∨. So a ∨ b ∨ a = b ∨ a.
+reply: x ∧ 0 = 0 simplify (a ∧ b) ∧ 0 => a ∧ b ∧ 0 = 0, by the absorbing 0 of ∧.
+reply: x ⊕ y = y ⊕ x what is (a ⊕ b) + (b ⊕ a)? => a ⊕ b + b ⊕ a = 2(a ⊕ b), by the commutativity of ⊕.
+reply: x is a number x(y+1) => I don't understand what you're trying to say.
+reply: the dog barked the cat => I don't understand what you're trying to say.

@@ -32,18 +32,19 @@ neg   prefix  25  −    -
 …     dots    0   …    \dots    ...  ⋯  \cdots  \ldots
 
 //Symbols a user may tell the meaning of
+//Additive-looking symbols (⊕ ⊖ ∨ ...) at 15, multiplicative-looking ones (⊗ ⊙ ∘ ∧ ∗) at 17: x ⊗ y ⊕ x ⊗ z is (x ⊗ y) ⊕ (x ⊗ z)
 ⊕     infix   15  ⊕    \oplus
-⊗     infix   15  ⊗    \otimes
+⊗     infix   17  ⊗    \otimes
 ⊖     infix   15  ⊖    \ominus
-⊙     infix   15  ⊙    \odot
-∘     infix   15  ∘    \circ
+⊙     infix   17  ⊙    \odot
+∘     infix   17  ∘    \circ
 ★     infix   15  ★    \star
 ⋆     infix   15  ⋆    \star
-∗     infix   15  ∗    \ast
+∗     infix   17  ∗    \ast
 ◇     infix   15  ◇    \diamond
 △     infix   15  △    \triangle
 ∨     infix   15  ∨    \vee
-∧     infix   15  ∧    \wedge
+∧     infix   17  ∧    \wedge
 
 //Functions written by name
 sin   fn      0   sin  \sin

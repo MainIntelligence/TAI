@@ -41,6 +41,7 @@ WordNet stays as published; TAI's corrections to it live in `Data/wordnet.fix`.
 ./tai -prove -tex "..."                      # the proof in TeX; also -text, -ascii, -words
 ./tai -notate -words "f(n) + 1"              # one plus f of n
 ./tai -html "..." > proof.html               # a proof as a MathJax page
+./tai -simplify "(a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n). (1 2) + (3 4)"   # (4 6)
 ```
 
 `./tai` with no arguments prints every option. Everything the command line does is also a method on `struct Tai`
@@ -59,7 +60,8 @@ in `TAI.h`, which is the C++ API.
 | `Belief.h` | confidence ranges and how sources combine |
 | `Speak.h` | meaning back to words: the shortest wording that reads back to the same meaning |
 | `Math.h` | arithmetic in normal form, proofs (direct, contradiction, cases, induction), sums, styles |
-| `Notation.h` | reading and writing formulas: precedence parsing, the notation table, told notations |
+| `Notation.h` | reading and writing formulas: precedence parsing, the notation table, told notations, indexed letters, families |
+| `Algebra.h` | algebras taught by equations: definitions over structures, laws (commutative, identity, ...) as rewriting |
 | `WordNet.h` | reading WordNet on demand: looking words up, reading their definitions |
 | `Data/` | `types.txt` (word types), `dict.bin` (the dictionary tree), `notation.txt` (math symbols), test files |
 
@@ -78,6 +80,14 @@ marked `PROBLEM:` and finished work marked `DONE:`.
 - **Math in writing is math.** A formula is one token, read into a structure (`Ex`) that is its meaning. Proofs come
   out in the style they were asked in: Words, Text (Unicode), TeX (for MathJax), or Ascii. One table,
   `Data/notation.txt`, drives both reading and writing, so a new symbol is one line there.
+- **Algebra is taught, not built in.** Vectors and matrices have no hard-coded meaning: their operations are told as
+  equations over parts of any size (`(a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n)`,
+  `[a_{ij}]·[b_{jk}] = [\sum_j a_{ij}b_{jk}]`), and laws told about an operation (`x ⊕ y = y ⊕ x`, `x ∘ e = x`) decide
+  how it is simplified. A law about all vectors is proved through a general one, `u = (u₁ … uₙ)` (Algebra.h).
+- **Numbers are fractions.** Coefficients are exact rationals (`1/2 + 1/3 = 5/6`, `0.1 + 0.2 = 0.3`); exponents are
+  still whole numbers, so `2ⁿ` and limits (repeating decimals) are beyond the prover for now (todo.txt).
+- **Nonsense gets said to be nonsense.** A reply to something that isn't a whole statement, question or command (a
+  bare letter, a fragment) is "I don't understand what you're trying to say."
 - **Users define notation by saying it.** `x ⊕ y = x + y + 1` defines an operator, and
   `\dsum{x=a, N, f(x)} = f(a) + ... + f(N)` defines a pattern that sums are written back in.
 - **Side by side multiplies; whitespace never does.** `2n` and `2(n+1)` are products. Inside brackets, spaces separate
