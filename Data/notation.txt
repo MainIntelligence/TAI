@@ -62,6 +62,10 @@ f     fnletter 0  f    f
 g     fnletter 0  g    g
 h     fnletter 0  h    h
 
+//Shapes: what a bracket's structure is called (let u be a vector: u is made like ( ), Algebra.h Generic)
+vec   shape    0  vec  vec  vector tuple
+mat   shape    0  mat  mat  matrix
+
 //Greek letters
 α     letter  0   α    \alpha
 β     letter  0   β    \beta

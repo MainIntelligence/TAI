@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include "Notation.h"
+#include "Algebra.h"
 #include "World.h"
 
 /******************** MATH ***********************/
@@ -206,6 +207,7 @@ struct Math {
   //A letter standing for a number: x*, k* (one letter, said as a name), x₀*, α* (written), ?1 (a rule's variable)
   static bool LetterName(const std::string& n) {
     if (n.empty()) { return false; }
+    if (n.size() > 1 && n[0] == '#' && LetterName(n.substr(1))) { return true; }  //#i: how many i runs over (Notation.h FAMILIES)
     int k;
     uint32_t cp = CodeAt(n, 0, k);
     if (!(cp < 0x80 && std::isalpha((unsigned char)cp)) && !Greek(cp)) { return false; }
@@ -437,7 +439,8 @@ struct Math {
   static bool Eval(const Ex& e, Poly& p) {
     //if (e.IsNum()) { p = Poly::Num(e.v); return true; }
     if (e.IsNum()) { p = Poly::Num(e.name.empty() ? Q(e.v) : Q(e.v, Pow10(std::stoi(e.name)))); return true; }  //2.5: 25 tenths
-    if (e.IsVar()) { p = Poly::Letter(e.name); return true; }
+    //if (e.IsVar()) { p = Poly::Letter(e.name); return true; }
+    if (e.IsVar()) { if (!KindLetter(e.name).empty()) { return false; } p = Poly::Letter(e.name); return true; }  //u, a vector: not a number (Algebra.h)
     if (e.op == "+" || e.op == "−" || e.op == "·") {
       if (e.op == "+") {  //1 + 3 + … + (2n + 1): a sum
         std::vector<Ex> ts;
@@ -484,6 +487,7 @@ struct Math {
       return true;
     }
     if (e.op == "of") {
+      if (Ex x; Expand(e, x)) { return Eval(x, p); }  //g(3, 1), g told by a formula
       Poly a;
       if (e.a.size() != 1 || !Eval(e.a[0], a)) { return false; }
       p = Poly::App(e.name, a);
@@ -1592,18 +1596,39 @@ struct Math {
   }
   /* Notations told (Notation.h UserForm): a fact lhs = rhs, lhs a new symbol or command over letters (x ⊕ y,
      \dsum{x=a, N, f(x)}); a series on the right is a sum, its index the letter lhs binds (x) */
+  /* What's been told about written operations: definitions (userForms: x ⊕ y = x + y + 1, a structure's operation
+     by its parts, g(x, y) = x² + y) and laws (Algebra.h: x ⊕ y = y ⊕ x) */
   void Forms() const {
     userForms.clear();
+    laws.clear();
     for (const Fact& f : w.facts) {
       if (!f.sure.Believed()) { continue; }
       bool neg = false;
       uint32_t c = World::Untensed(f.term, neg);
-      if (neg || World::T(c).k != TK::App || World::Arity(c) != 2 || tree.Name(World::NodeOf(World::Head(c))) != "being" || !Written(World::Arg(c, 1))) { continue; }
+      //if (neg || World::T(c).k != TK::App || World::Arity(c) != 2 || tree.Name(World::NodeOf(World::Head(c))) != "being" || !Written(World::Arg(c, 1))) { continue; }
+      if (neg || World::T(c).k != TK::App || World::Arity(c) != 2 || tree.Name(World::NodeOf(World::Head(c))) != "being") { continue; }
       UserForm u;
       if (!ExOf(World::Arg(c, 1), u.lhs) || !ExOf(World::Arg(c, 2), u.rhs)) { continue; }
-      if (notation.Head(u.lhs.op) && notation.Head(u.lhs.op)->kind != "infix") { continue; }  //+, ^: not told
-      if (u.lhs.op == "+" || u.lhs.op == "−" || u.lhs.op == "·" || u.lhs.op == "/" || u.lhs.op == "^") { continue; }
+      bool plainFn = u.lhs.op == "of" && !u.lhs.a.empty();  //g(x, y) = x² + y: g by a formula (not by its values: FnDefs)
+      std::set<std::string> args;
+      for (const Ex& x : u.lhs.a) { plainFn &= x.IsVar() && !KindLetter(x.name).size() && args.insert(x.name).second; }
+      std::function<bool(const Ex&)> uses = [&](const Ex& x) { if (x.op == "of" && x.name == u.lhs.name) { return true; } for (const Ex& y : x.a) { if (uses(y)) { return true; } } return false; };
+      plainFn &= !uses(u.rhs);
+      if (!Written(World::Arg(c, 1)) && !plainFn) { continue; }
       LettersOf(u.lhs, u.metas);
+      if (plainFn) { u.metas.erase(u.lhs.name); }  //g(x, y): g is g, its arguments the pattern's
+      Law law;
+      if (Classify(u.lhs, u.rhs, u.metas, law)) { laws.push_back(law); continue; }  //x ⊕ y = y ⊕ x
+      //if (notation.Head(u.lhs.op) && notation.Head(u.lhs.op)->kind != "infix") { continue; }  //+, ^: not told
+      //if (u.lhs.op == "+" || u.lhs.op == "−" || u.lhs.op == "·" || u.lhs.op == "/" || u.lhs.op == "^") { continue; }
+      bool standard = (notation.Head(u.lhs.op) && notation.Head(u.lhs.op)->kind != "infix") || u.lhs.op == "+" || u.lhs.op == "−" || u.lhs.op == "·" || u.lhs.op == "/" || u.lhs.op == "^";
+      bool told = !standard && u.lhs.op != "of";
+      bool structural = IsStructure(u.lhs);  //(a₁ … aₙ) + (b₁ … bₙ): + on vectors
+      if (!told && !structural && !plainFn) {  //an identity of told things: a rule, big side to small
+        std::function<bool(const Ex&)> algebraic = [&](const Ex& x) { if (!IsArith(x.op) && !x.IsNum() && !x.IsVar()) { return true; } for (const Ex& y : x.a) { if (algebraic(y)) { return true; } } return false; };
+        if ((algebraic(u.lhs) || algebraic(u.rhs)) && Orient(u.lhs, u.rhs, u.metas, law)) { laws.push_back(law); }
+        continue;
+      }
       std::vector<Ex> ts;
       Terms(u.rhs, ts);
       Ex sum;
@@ -1616,6 +1641,7 @@ struct Math {
           std::function<void(const Ex&)> look = [&](const Ex& x) { if (x.op == "of" && x.name == l) { fn = true; } for (const Ex& y : x.a) { look(y); } };
           look(u.lhs);
           if (fn) { continue; }
+          if (structural) { break; }  //a₁b₁ + … + aₙbₙ: its own index
           sum.a[2] = SubstVar(sum.a[2], sum.name, Ex::Var(l));
           sum.name = l;
           break;
@@ -1623,9 +1649,105 @@ struct Math {
         u.rhs = sum;
         u.rhs.v = 0;
       }
-      u.fold = !(u.rhs.op == "+" || u.rhs.op == "−" || u.rhs.op == "·" || u.rhs.op == "/" || u.rhs.op == "^" || u.rhs.op == "neg" || u.rhs.IsNum() || u.rhs.IsVar());
+      if (!u.fold) { u.rhs = Seriesed(u.rhs); }  //(a₁ + … + aₙ)/n: the series inside a sum too
+      //u.fold = !(u.rhs.op == "+" || u.rhs.op == "−" || u.rhs.op == "·" || u.rhs.op == "/" || u.rhs.op == "^" || u.rhs.op == "neg" || u.rhs.IsNum() || u.rhs.IsVar());
+      u.fold = told && !(u.rhs.op == "+" || u.rhs.op == "−" || u.rhs.op == "·" || u.rhs.op == "/" || u.rhs.op == "^" || u.rhs.op == "neg" || u.rhs.IsNum() || u.rhs.IsVar());
       userForms.push_back(u);
     }
+  }
+
+  /******************** ALGEBRA ***********************/
+  /* A number's normal form for Algebra.h (numberForm): what Poly can't take apart (a ⊕ b told no definition, a
+     product of vectors) is one atom; sums over the same range are one sum (MergeSums) */
+  static bool NumberForm(const Ex& e, Ex& out) {
+    std::vector<std::pair<std::string, Ex>> atoms;
+    std::function<Ex(const Ex&)> atomize = [&](const Ex& x) -> Ex {
+      if (!IsArith(x.op) && !x.IsNum() && !x.IsVar() && x.op != "…") {
+        for (auto& [n, a] : atoms) { if (a == x) { return Ex::Var(n); } }
+        atoms.push_back({"⟦" + std::to_string(atoms.size()) + "⟧", x});
+        return Ex::Var(atoms.back().first);
+      }
+      Ex y = x;
+      for (Ex& z : y.a) { z = atomize(z); }
+      return y;
+    };
+    Poly p;
+    if (!Eval(atomize(e), p)) { return false; }
+    out = FromPoly(MergeSums(p));
+    for (auto& [n, x] : atoms) { out = SubstVar(out, n, x); }
+    return true;
+  }
+  /* Sums over the same range as one, what multiplies each taken inside (k·Σ_j f + Σ_j g = Σ_j (kf + g)): so equal
+     sums written apart are one form */
+  static Poly MergeSums(const Poly& p) {
+    std::map<std::string, std::pair<Poly, std::string>> groups;  //from|end => body so far, an end's function value
+    Poly rest;
+    for (auto& [m, v] : p.c) {
+      int at = -1, n = 0;
+      for (int k = 0; k < m.size(); k++) { if (Poly::IsApp(m[k]) && sumDefs.contains(Poly::Fn(m[k]))) { at = k; n++; } }
+      if (n != 1) { rest.c[m] = v; continue; }
+      const SumDef& sd = sumDefs.at(Poly::Fn(m[at]));
+      Poly factor = Poly::Num(v);
+      for (int k = 0; k < m.size(); k++) { if (k != at) { factor = factor * Poly::Letter(m[k]); } }
+      std::string key = std::to_string(sd.from) + "|" + Poly::Arg(m[at]).Key();
+      auto& g = groups[key];
+      g.first = g.first + factor * sd.body;
+      g.second = m[at];
+    }
+    for (auto& [key, g] : groups) {
+      if (g.first.c.empty()) { continue; }
+      const SumDef& sd = sumDefs.at(Poly::Fn(g.second));
+      std::string n = "Σ" + std::to_string(sd.from) + "[" + g.first.Key() + "]";
+      if (!sumDefs.contains(n)) { sumDefs[n] = {sd.var, g.first, sd.from, false}; }
+      rest = rest + Poly::App(n, Poly::Arg(g.second));
+    }
+    return rest;
+  }
+  /* What is (1 2) + (3 4)? simplify ...: its normal form (Algebra.h Norm). An equation Poly can't take (structures,
+     operations told by laws) proved by both sides' normal forms; letters of a kind as a general one (Generic).
+     false: not for this (Poly's proofs go on) */
+  bool Algebraic(uint32_t t, bool asked, std::vector<std::string>& out) {
+    bool neg = false;
+    uint32_t c = World::Untensed(t, neg);
+    numberForm = NumberForm;
+    normWhy.clear();
+    sizeEq.clear();
+    auto reasons = [&]() {
+      std::string s;
+      for (size_t k = 0; k < normWhy.size(); k++) { s += (k ? (k + 1 == normWhy.size() ? " and " : ", ") : "") + normWhy[k]; }
+      return s.empty() ? "" : ", by " + s;
+    };
+    uint32_t x = 0;
+    if (asked && !neg && World::T(c).k == TK::App && World::Arity(c) == 2 && tree.Name(World::NodeOf(World::Head(c))) == "being" && World::Name(World::Arg(c, 2)) == "what") { x = World::Arg(c, 1); }
+    if (!asked && World::T(t).k == TK::App && World::Arity(t) == 2 && World::Name(World::Head(t)).starts_with("simplify")) { x = World::Arg(t, 2); }  //simplify (x ⊕ 0) ⊕ y
+    if (x) {
+      Ex e;
+      if (!HasWritten(x) || !ExOf(x, e)) { return false; }
+      Ex n = Sized(Normal(e));
+      out.push_back(Capital(Eq(Formula(e), Formula(n))) + reasons() + ".");
+      return true;
+    }
+    if (neg || World::T(c).k != TK::App || World::Arity(c) != 2 || tree.Name(World::NodeOf(World::Head(c))) != "being") { return false; }
+    Ex L, R;
+    Poly pl, pr;
+    if (!HasWritten(c) || !ExOf(World::Arg(c, 1), L) || !ExOf(World::Arg(c, 2), R)) { return false; }
+    if (Eval(L, pl) && Eval(R, pr)) { return false; }  //numbers: Poly's proofs
+    std::vector<std::pair<std::string, Ex>> said;
+    Ex GL = Generic(L, &said), GR = Generic(R, &said);
+    //Ex NL = Norm(GL), NR = Norm(GR);
+    Ex NL = Normal(GL), NR = Normal(GR);
+    NL = Sized(NL);
+    NR = Sized(NR);
+    std::string lets;
+    for (auto& [l, g] : said) { lets += (lets.empty() ? "" : " and ") + Eq(Formula(Ex::Var(l)), Formula(Sized(g))); }
+    if (!lets.empty()) { out.push_back("Let " + lets + "."); }
+    std::string why = reasons();
+    if (!(NL == GL && said.empty())) { out.push_back(Capital(Eq(Formula(L), Formula(NL))) + why + "."); }
+    if (!(NR == GR && said.empty())) { out.push_back(Capital(Eq(Formula(R), Formula(NR))) + (NL == NR ? " too" : "") + "."); }
+    Ex st = Ex::Op("=", {L, R});
+    if (NL == NR) { out.push_back("So " + Lower(Formula(st)) + "."); return true; }
+    out.push_back("I could not show that " + Lower(Formula(st)) + ": " + Formula(NL) + (Notated() ? " ≠ " : " is not ") + Formula(NR) + " as far as I can rewrite them.");
+    return true;
   }
 
   //t written in st: an expression (2(k + m)), a statement (n² ≥ 2n if n ≥ 3), prove that ...; "" if it isn't math
@@ -1683,6 +1805,7 @@ struct Math {
     bool asked = World::T(t).k == TK::App && World::Arity(t) == 1 && World::Name(World::Head(t)) == "QUESTION";
     if (World::T(t).k == TK::App && World::Arity(t) == 1 && (World::Name(World::Head(t)) == "COMMAND" || asked)) { t = World::Arg(t, 1); }
     if (World::T(t).k == TK::App && World::Arity(t) == 2 && tree.Name(World::NodeOf(World::Head(t))) == "proving") { t = World::Arg(t, 2); }
+    if (std::vector<std::string> a; Algebraic(t, asked, a)) { return a; }  //structures, laws, what is ...? (Algebra.h)
     bool induct = false;  //by induction, by induction on n
     std::string on;
     bool n0 = false;
@@ -1762,15 +1885,30 @@ inline void NoteLetters(uint32_t t) {
   uint32_t l = World::Arg(t, 1), r = World::Arg(t, 2);
   std::string x;
   if (World::T(l).k == TK::App && World::Arity(l) == 2 && World::Name(World::Head(l)) == "of" && Math::IsLetter(World::Arg(l, 1), x)) {
-    letterKinds[x] = 'f';  //p(0) = 1
+    letterKinds[x] = "function";  //p(0) = 1
     return;
   }
-  if (!Math::IsLetter(l, x) || World::T(r).k != TK::App || World::Arity(r) != 1) { return; }  //a(kind)
-  std::string kind = TermStr(World::Arg(r, 1));
-  if (kind.starts_with("function")) { letterKinds[x] = 'f'; }
-  else {
-    for (const char* w : {"number", "integer", "variable", "constant", "scalar"}) { if (kind.find(w) != std::string::npos) { letterKinds[x] = 'n'; } }
+  std::vector<std::string> xs;  //u, or u and v (PLURAL(vector*))
+  std::function<bool(uint32_t)> letters = [&](uint32_t y) {
+    std::string z;
+    if (Math::IsLetter(y, z)) { xs.push_back(z); return true; }
+    if (World::T(y).k != TK::App || World::Name(World::Head(y)) != "and") { return false; }
+    for (int i = 1; i <= World::Arity(y); i++) { if (!letters(World::Arg(y, i))) { return false; } }
+    return true;
+  };
+  if (!letters(l) || World::T(r).k != TK::App || World::Arity(r) != 1) { return; }  //a(kind), PLURAL(kind)
+  if (xs.size() > 1) {
+    for (const std::string& z : xs) { NoteLetters(MkApp(World::Head(t), {Math::LetterTerm(z), MkApp(MkSym(syms.Get("a")), {World::Arg(r, 1)})})); }
+    return;
   }
+  x = xs[0];
+  std::string kind = TermStr(World::Arg(r, 1));
+  //if (kind.starts_with("function")) { letterKinds[x] = 'f'; }
+  if (kind.starts_with("function")) { letterKinds[x] = "function"; return; }
+  for (const char* w : {"number", "integer", "variable", "constant", "scalar"}) { if (kind.find(w) != std::string::npos) { letterKinds[x] = "number"; return; } }
+  std::string noun;  //vector*, PLURAL(matrix*): the noun, its stars off
+  for (char c : kind) { if (std::isalpha((unsigned char)c)) { noun += c; } else if (!noun.empty() && noun != "PLURAL") { break; } else { noun.clear(); } }
+  if (!noun.empty() && noun != "PLURAL") { letterKinds[x] = noun; }
 }
 /* Written math as the Speaker says it (Speak.h): as written (Text), so it reads back the same; an expression with
    the notation's heads, or a relation with one in it (f(n+1) = f(n) + 1, n ≥ 3) */

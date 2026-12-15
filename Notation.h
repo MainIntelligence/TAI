@@ -119,6 +119,7 @@ struct Notation {
     forms.push_back(f);
     int i = forms.size() - 1;
     byHead[f.head] = i;
+    if (f.kind == "shape") { return; }  //a bracket's structure, named (vec: vector): nothing to read
     for (const std::string& w : {f.text, f.tex}) { if (!byWritten.contains(w)) { byWritten[w] = i; } }
     for (const std::string& w : f.also) { if (!byWritten.contains(w)) { byWritten[w] = i; } }
   }
@@ -199,6 +200,111 @@ inline bool Greek(uint32_t cp) { return ((cp >= 0x3B1 && cp <= 0x3C9) || (cp >= 
 //A symbol in a math block of Unicode: read as an operator even if nobody listed it (⊕, ★)
 inline bool MathSymbol(uint32_t cp) {
   return (cp >= 0x2190 && cp <= 0x22FF) || (cp >= 0x2A00 && cp <= 0x2AFF) || (cp >= 0x25A0 && cp <= 0x27BF) || (cp >= 0x2980 && cp <= 0x29FF);
+}
+
+/******************** FAMILIES ***********************/
+/* A structure's parts given by one part's form over an index, so a structure can be any size: (a₁ … aₙ) is vec with
+   one part fam(i, 1, n, aᵢ); (a₁ + b₁ … aₙ + bₙ) is fam(i, 1, n, aᵢ + bᵢ); [a_{ij}] is a matrix by its general entry
+   (rows fam(i, 1, #i, row(fam(j, 1, #j, a_{ij})))): #i, as many as there are (a size, bound when matched). Read
+   from parts with … (Familize: the first and last part say where the index goes and its range; the parts before …
+   are checked against it), written back as corners. A family with whole-number ends is its parts (Unfamily).
+   PROBLEM: a₁₁ … a₁ₙ reads as index 11 then 1n; matrices' corners need a_{1,1} … a_{1,n} (or [a_{ij}]) */
+inline Ex SubstVar(const Ex& e, const std::string& v, const Ex& by);
+inline Ex Fam(const std::string& i, Ex from, Ex to, Ex body) {
+  Ex e = Ex::Op("fam", {std::move(from), std::move(to), std::move(body)});
+  e.name = i;
+  return e;
+}
+inline bool HasFam(const std::vector<Ex>& parts) { for (const Ex& x : parts) { if (x.op == "fam") { return true; } } return false; }
+//Whole-number arithmetic done (indices: i + 1 with i = 2 is 3); anything else as it is
+inline Ex FoldNum(const Ex& e) {
+  Ex r = e;
+  for (Ex& x : r.a) { x = FoldNum(x); }
+  auto num = [](const Ex& x) { return x.IsNum() && x.name.empty(); };
+  if (r.op == "neg" && num(r.a[0])) { return Ex::Num(-r.a[0].v); }
+  if (r.a.size() == 2 && num(r.a[0]) && num(r.a[1])) {
+    long long a = r.a[0].v, b = r.a[1].v;
+    if (r.op == "+") { return Ex::Num(a + b); }
+    if (r.op == "−") { return Ex::Num(a - b); }
+    if (r.op == "·") { return Ex::Num(a * b); }
+  }
+  if (r.op == "sub") { return SubEx(r.name, r.a); }
+  return r;
+}
+inline void LettersIn(const Ex& e, std::set<std::string>& out) {  //every letter's name, indexed letters' too
+  if (e.IsVar() || e.op == "sub" || e.op == "of" || e.op == "Σ" || e.op == "fam") { out.insert(e.name); }
+  std::string b;
+  std::vector<Ex> idx;
+  if (Indexed(e, b, idx)) { out.insert(b); }
+  for (const Ex& x : e.a) { LettersIn(x, out); }
+}
+//A letter for an index that none of these use: i, j, k, ...
+inline std::string FreshIndex(const std::vector<Ex>& in) {
+  std::set<std::string> used;
+  for (const Ex& x : in) { LettersIn(x, used); }
+  for (const char* c : {"i", "j", "k", "l", "r", "s", "t", "p", "q"}) { if (!used.contains(c)) { return c; } }
+  return "";
+}
+/* p and q alike but where an index differs (a₁ and aₙ; 1 and n): body is their form with index i there, lo..hi the
+   index's range. Every place that differs has to differ the same way (a₁ + b₁, aₙ + bₙ) */
+inline bool AntiUnify(const Ex& p, const Ex& q, const std::string& i, Ex& body, Ex& lo, Ex& hi, bool& any) {
+  if (p == q) { body = p; return true; }
+  auto spot = [&](const Ex& a, const Ex& b) {
+    if (!any) { lo = a; hi = b; any = true; return true; }
+    return lo == a && hi == b;
+  };
+  std::string bp, bq;
+  std::vector<Ex> ip, iq;
+  if (Indexed(p, bp, ip) && Indexed(q, bq, iq)) {
+    if (bp != bq || ip.size() != iq.size()) { return false; }
+    std::vector<Ex> idx;
+    for (size_t k = 0; k < ip.size(); k++) {
+      if (ip[k] == iq[k]) { idx.push_back(ip[k]); continue; }
+      if (!spot(ip[k], iq[k])) { return false; }
+      idx.push_back(Ex::Var(i));
+    }
+    body = Ex::Op("sub", idx);
+    body.name = bp;
+    return true;
+  }
+  if (p.IsNum() && !(q.IsVar() && !Indexed(q, bq, iq) && false)) {  //(1 2 … n), (1 2 … 10)
+    if (!spot(p, q)) { return false; }
+    body = Ex::Var(i);
+    return true;
+  }
+  if (p.op != q.op || p.name != q.name || p.a.size() != q.a.size() || p.IsNum() || p.IsVar()) { return false; }
+  body = p;
+  for (size_t k = 0; k < p.a.size(); k++) { if (!AntiUnify(p.a[k], q.a[k], i, body.a[k], lo, hi, any)) { return false; } }
+  return true;
+}
+//Parts with … made a family where they say one (a₁ … aₙ, x₁ + 1 … xₙ + 1, 1 2 … n); as they were if they don't
+inline std::vector<Ex> Familize(const std::vector<Ex>& parts) {
+  int dots = -1;
+  for (int k = 0; k < parts.size(); k++) { if (parts[k].op == "…") { if (dots >= 0) { return parts; } dots = k; } }
+  if (dots < 1 || dots != (int)parts.size() - 2) { return parts; }
+  std::string i = FreshIndex(parts);
+  Ex body, lo, hi;
+  bool any = false;
+  if (i.empty() || !AntiUnify(parts[0], parts.back(), i, body, lo, hi, any) || !any) { return parts; }
+  for (int k = 1; k < dots; k++) {  //the parts before …: the index stepping by one
+    Ex at = lo.IsNum() ? Ex::Num(lo.v + k) : Ex::Op("+", {lo, Ex::Num(k)});
+    if (!(FoldNum(SubstVar(body, i, at)) == FoldNum(parts[k]))) { return parts; }
+  }
+  return {Fam(i, lo, hi, body)};
+}
+//Families with whole-number ends as their parts: (fam(i, 1, 3, aᵢ)) => (a₁ a₂ a₃); a family of rows, rows
+inline std::vector<Ex> Unfamily(const std::vector<Ex>& parts, size_t most = 10000) {
+  std::vector<Ex> out;
+  for (const Ex& x : parts) {
+    Ex lo = x.op == "fam" ? FoldNum(x.a[0]) : Ex(), hi = x.op == "fam" ? FoldNum(x.a[1]) : Ex();
+    if (x.op != "fam" || !lo.IsNum() || !hi.IsNum() || hi.v - lo.v + 1 > (long long)most || hi.v < lo.v - 1) { out.push_back(x); continue; }
+    for (long long k = lo.v; k <= hi.v; k++) {
+      Ex y = FoldNum(SubstVar(x.a[2], x.name, Ex::Num(k)));
+      if (y.op == "row" || y.op == "vec") { y.a = Unfamily(y.a, most); }
+      out.push_back(y);
+    }
+  }
+  return out;
 }
 
 /******************** READING ***********************/
@@ -346,13 +452,50 @@ inline bool LexFormula(const std::string& s, std::vector<MTok>& out) {
 /* What a letter before a bracket is (f(x): a function; x(y + 1): times). Told first (Math.h NoteLetters: let p be a
    function, x is a number, p(0) = 1 defines p by its values), else the table's usual function letters (f, g, h:
    kind fnletter), else a number. A formula defining a letter by its values (p(n + 1) = 2p(n)) says so itself */
-inline std::map<std::string, char> letterKinds;  //letter => 'f' a function, 'n' a number (told)
+//inline std::map<std::string, char> letterKinds;  //letter => 'f' a function, 'n' a number (told)
+/* Any other kind told (let u be a vector, let A be a matrix, let g be an element) makes a letter stand for something
+   that isn't a number: it never joins numbers' arithmetic (Math.h Eval), so only what's told of its kind holds of
+   it (Algebra.h LAWS: AB isn't BA unless told). A kind with a shape (Data/notation.txt shape: vec is a vector) is
+   made of parts: proofs about it look at a general one (Algebra.h Generic) */
+inline std::map<std::string, std::string> letterKinds;  //letter => "function", "number" or the kind told (vector)
 inline bool FnLetter(const std::string& l) {
-  if (auto it = letterKinds.find(l); it != letterKinds.end()) { return it->second == 'f'; }
+  if (auto it = letterKinds.find(l); it != letterKinds.end()) { return it->second == "function"; }
   const Form* f = notation.Head(l);
   return f && f->kind == "fnletter";
 }
-inline bool NumLetter(const std::string& l) { auto it = letterKinds.find(l); return it != letterKinds.end() && it->second == 'n'; }
+inline bool NumLetter(const std::string& l) { auto it = letterKinds.find(l); return it != letterKinds.end() && it->second == "number"; }
+//The kind a letter was told to be, if it isn't a number or a function: vector, matrix, element ("" if none)
+inline std::string KindLetter(const std::string& l) {
+  auto it = letterKinds.find(l);
+  return it == letterKinds.end() || it->second == "number" || it->second == "function" ? "" : it->second;
+}
+//A shape's kind (vec => vector: Data/notation.txt), and a kind's shape (vector => vec; "" if it has none)
+inline std::string ShapeName(const std::string& head) {
+  const Form* f = notation.Head(head);
+  return f && f->kind == "shape" && !f->also.empty() ? f->also[0] : head;
+}
+inline std::string ShapeOf(const std::string& kind) {
+  for (const Form& f : notation.forms) { if (f.kind == "shape" && std::ranges::find(f.also, kind) != f.also.end()) { return f.head; } }
+  return "";
+}
+/* What an expression is: "number", a kind (vector, matrix, element), or "" (not known: a product of two vectors is
+   whatever its definition makes it). Sums and differences of one kind are of it; a number times one is of it */
+inline std::string ExKind(const Ex& e) {
+  if (e.IsNum() || e.op == "sub" || e.op == "of" || e.op == "Σ" || e.op == "abs") { return "number"; }
+  if (e.IsVar()) { std::string k = KindLetter(e.name); return k.empty() ? "number" : k; }
+  if (e.op == "vec" || e.op == "mat" || e.op == "row") { return ShapeName(e.op == "row" ? "vec" : e.op); }
+  if (e.op == "neg") { return ExKind(e.a[0]); }
+  std::vector<std::string> ks;
+  for (const Ex& x : e.a) { ks.push_back(ExKind(x)); }
+  bool nums = true;
+  for (const std::string& k : ks) { nums &= k == "number"; }
+  if (nums && !ks.empty()) { return "number"; }
+  if (ks.size() != 2) { return ""; }
+  if (e.op == "+" || e.op == "−") { return ks[0] == ks[1] ? ks[0] : ""; }
+  if (e.op == "·") { return ks[0] == "number" ? ks[1] : ks[1] == "number" ? ks[0] : ""; }
+  if (e.op == "/" || e.op == "^") { return ks[1] == "number" ? ks[0] : ""; }
+  return "";
+}
 
 /* A formula read by precedence (Data/notation.txt): relations loosest, then plus, told symbols, times (also side by
    side: 2n, kn, 2(n + 1)), the minus sign, powers. Inside brackets parts apart are a vector's: (x y z) */
@@ -366,7 +509,10 @@ struct MathReader {
     for (size_t k = 0; k < t.size(); k++) { if (t[k].k == 'i' && (k + 1 >= t.size() || t[k + 1].k != '(' || t[k + 1].sp)) { plain.insert(t[k].s); } }
     if (t.size() > 2 && t[0].k == 'i' && t[1].k == '(' && !t[1].sp) {
       size_t c = Close(1);
-      if (c + 1 < t.size() && t[c + 1].k == 'r' && t[c + 1].s == "=") { defined = t[0].s; }
+      bool apart = false;  //k(a₁ … aₙ) = ...: parts apart, a vector (times), not an argument
+      for (size_t j = 2; j < c; j++) { if (t[j].sp && t[j].k != 'o' && t[j].k != 'r' && t[j - 1].k != 'o' && t[j - 1].k != 'r' && t[j - 1].k != ',') { apart = true; } }
+      bool alone = plain.contains(t[0].s) || !KindLetter(t[0].s).empty();  //k(u + v) = ku + kv: k is a number there
+      if (c + 1 < t.size() && t[c + 1].k == 'r' && t[c + 1].s == "=" && !apart && !alone) { defined = t[0].s; }
     }
   }
   //The bracket closing the one at k (t.size() if none); commas: parts apart at its own depth
@@ -489,7 +635,8 @@ struct MathReader {
       i++;
       std::vector<std::vector<Ex>> rows;
       if (!Parts(')', rows, false) || rows[0].empty()) { return false; }
-      e = Ex::Of(k.s, rows[0]);
+      //e = Ex::Of(k.s, rows[0]);
+      e = Ex::Of(k.s, Familize(rows[0]));  //max(a₁, …, aₙ)
       return true;
     }
     if (k.k == '(' || k.k == '{') {
@@ -497,7 +644,8 @@ struct MathReader {
       std::vector<std::vector<Ex>> rows;
       if (!Parts(k.k == '(' ? ')' : '}', rows, k.k == '(')) { return false; }
       if (rows[0].empty()) { return false; }
-      e = rows[0].size() == 1 ? rows[0][0] : Ex::Op("vec", rows[0]);
+      //e = rows[0].size() == 1 ? rows[0][0] : Ex::Op("vec", rows[0]);
+      e = rows[0].size() == 1 ? rows[0][0] : Ex::Op("vec", Familize(rows[0]));  //(a₁ … aₙ)
       return true;
     }
     if (k.k == '[') {
@@ -505,7 +653,26 @@ struct MathReader {
       std::vector<std::vector<Ex>> rows;
       if (!Parts(']', rows, true)) { return false; }
       e = Ex::Op("mat", {});
-      for (auto& r : rows) { if (r.empty()) { return false; } e.a.push_back(Ex::Op("row", r)); }
+      //for (auto& r : rows) { if (r.empty()) { return false; } e.a.push_back(Ex::Op("row", r)); }
+      for (auto& r : rows) {
+        if (r.empty()) { return false; }
+        if (r.size() == 1 && r[0].op == "…") { e.a.push_back(r[0]); continue; }  //[… | … ]: rows left out
+        e.a.push_back(Ex::Op("row", Familize(r)));
+      }
+      e.a = Familize(e.a);
+      if (e.a.size() == 1 && e.a[0].op == "row" && e.a[0].a.size() == 1) {  //[a_{ij}]: by its general entry
+        std::vector<std::string> free;
+        std::function<void(const Ex&, std::set<std::string>)> look = [&](const Ex& x, std::set<std::string> bound) {
+          if (x.op == "Σ") { bound.insert(x.name); }
+          if (x.op == "sub") { for (const Ex& y : x.a) { if (y.IsVar() && !bound.contains(y.name) && std::ranges::find(free, y.name) == free.end()) { free.push_back(y.name); } } }
+          for (const Ex& y : x.a) { look(y, bound); }
+        };
+        look(e.a[0].a[0], {});
+        if (free.size() == 2) {
+          Ex entry = e.a[0].a[0];
+          e.a = {Fam(free[0], Ex::Num(1), Ex::Var("#" + free[0]), Ex::Op("row", {Fam(free[1], Ex::Num(1), Ex::Var("#" + free[1]), entry)}))};
+        }
+      }
       return true;
     }
     if (k.k == '|') {
@@ -529,6 +696,13 @@ struct MathReader {
       Ex low;
       if (Take('{')) { if (!Rel(low, false) || !Take('}')) { return false; } }
       else if (!Rel(low, false)) { return false; }
+      if (low.IsVar()) {  //\sum_j: over all j (from 1 to as many as there are: #j)
+        Ex body;
+        if (!Expr(body, JUXT_PREC, el)) { return false; }
+        e.name = low.name;
+        e.a = {Ex::Num(1), Ex::Var("#" + low.name), body};
+        return true;
+      }
       if (low.op != "=" || !low.a[0].IsVar()) { return false; }
       Ex high;
       if (Is('p')) { high = t[i++].sup; }
@@ -553,6 +727,7 @@ struct MathReader {
         if (!Parts('}', rows, false)) { return false; }
         for (Ex& x : rows[0]) { e.a.push_back(x); }
       }
+      e.a = Familize(e.a);  //\avg{a₁, …, aₙ}: any number of parts
       return !e.a.empty();
     }
     return false;
@@ -593,7 +768,7 @@ inline bool ReadIndices(const std::string& txt, std::vector<Ex>& out) {
 /* Which spans of written text are formulas: runs of words, at least one with a math symbol (n², 2n, f(n), +, ≥,
    x₀), the rest letters or numbers alone, that parse whole (ReadFormula); a long run that doesn't is cut where its
    longest start that does ends (f(0) = 0 f(n+1) = ...: two). A word of two letters or more is never in one (is,
-   even), nor is 2nd. $...$ marks a formula outright. Punctuation after one (. , ; : ? !) isn't part of it */
+   even), nor is 2nd, unless it isn't a word (ku, AB: letters side by side, up to four). $...$ marks a formula outright. Punctuation after one (. , ; : ? !) isn't part of it */
 struct Piece { std::string s; bool math = false; };
 inline bool Strong(const std::string& w) {  //a word with a math symbol in it
   bool letters2 = false;
@@ -621,8 +796,12 @@ inline bool Strong(const std::string& w) {  //a word with a math symbol in it
   }
   return w.find("...") != std::string::npos;
 }
-inline bool Weak(const std::string& w) {  //a letter or number alone: x, x₀, α, 3
+inline std::function<bool(const std::string&)> wordKnown;  //is w a word (is, an, even)? Lexicon.h sets it
+inline bool Weak(const std::string& w) {  //a letter or number alone: x, x₀, α, 3; letters that aren't a word: ku, AB
   if (w.empty()) { return false; }
+  bool letters = w.size() > 1 && w.size() <= 4;
+  for (char c : w) { letters &= c > 0 && std::isalpha((unsigned char)c) != 0; }
+  if (letters && wordKnown && !wordKnown(w)) { return true; }  //= ku + kv, AB + AC: products written side by side
   bool digits = true;
   int points = 0;
   for (char c : w) { if (c == '.') { points++; } else { digits &= std::isdigit((unsigned char)c) != 0; } }
@@ -768,6 +947,18 @@ struct MathWriter {
     for (char c : in) { if (c != ' ') { compact += c; } }
     return Letter(e.name) + "_{" + compact + "}";
   }
+  //Parts written, a family as its corners: a₁ … aₙ (rows: its first row | … | its last)
+  std::vector<std::string> Corners(const std::vector<Ex>& parts, bool rows) const {
+    std::vector<std::string> out;
+    std::string dots = Tex() ? (rows ? "\\vdots" : "\\cdots") : Ascii() ? "..." : "…";
+    for (const Ex& x : parts) {
+      if (x.op != "fam") { out.push_back(x.op == "…" ? dots : Write(x)); continue; }
+      out.push_back(Write(FoldNum(SubstVar(x.a[2], x.name, x.a[0]))));
+      out.push_back(dots);
+      out.push_back(Write(FoldNum(SubstVar(x.a[2], x.name, x.a[1]))));
+    }
+    return out;
+  }
   std::string Fn(const std::string& f) const {
     if (!Tex()) { return f; }
     if (const Form* x = notation.Head(f); x && x->kind == "fn") { return x->tex; }
@@ -784,12 +975,18 @@ struct MathWriter {
   }
   std::string Product(const Ex& e) const {
     std::vector<const Ex*> fs;
-    std::vector<const Ex*> stack{&e};
+    /*std::vector<const Ex*> stack{&e};
     while (!stack.empty()) {  //times, left to right
       const Ex* x = stack.back();
       stack.pop_back();
       if (x->op == "·") { stack.push_back(&x->a[1]); stack.push_back(&x->a[0]); } else { fs.push_back(x); }
-    }
+    }*/
+    std::function<void(const Ex&)> collect = [&](const Ex& x) {  //times, left to right; A(BC) kept: it isn't (AB)C unless told
+      if (x.op != "·") { fs.push_back(&x); return; }
+      collect(x.a[0]);
+      if (x.a[1].op == "·" && ExKind(x.a[1]) != "number") { fs.push_back(&x.a[1]); } else { collect(x.a[1]); }
+    };
+    collect(e);
     std::vector<Ex> pows;  //n·n => n² (a letter times itself, as written: kept apart from its other factors)
     pows.reserve(fs.size());
     for (size_t k = 0; k < fs.size();) {
@@ -801,12 +998,12 @@ struct MathWriter {
     std::string s;
     for (size_t k = 0; k < fs.size(); k++) {
       const Ex& f = *fs[k];
-      bool grouped = PrecOf(f) < JUXT_PREC || (k > 0 && (f.op == "Σ" || (f.IsNum() && f.v < 0)));
+      bool grouped = PrecOf(f) < JUXT_PREC || f.op == "·" || (k > 0 && (f.op == "Σ" || (f.IsNum() && f.v < 0)));
       std::string w = grouped ? Group(Write(f)) : Write(f);
       if (k > 0) {
         const Ex& p = *fs[k - 1];
         bool beside = !f.IsNum() && !(f.IsNum() && f.v < 0) && f.op != "of" && p.op != "of" && f.op != "Σ" &&
-                      (p.IsNum() || p.IsVar() || (p.op == "^" && Lettered(p)) || grouped) && (Lettered(f) || grouped);
+                      (p.IsNum() || p.IsVar() || p.op == "sub" || (p.op == "^" && Lettered(p)) || grouped) && (Lettered(f) || grouped);
         if (p.IsNum() && f.op == "of") { beside = true; }  //2f(k)
         if (Ascii() && !p.IsNum()) { beside = false; }  //x_0*y: ASCII letters beside each other would run together
         if (!beside) { s += Tex() ? " \\cdot " : Ascii() ? "*" : "·"; }
@@ -836,7 +1033,8 @@ struct MathWriter {
     if (e.op == "…") { return Sym("…"); }
     if (e.op == "of") {
       std::string s;
-      for (const Ex& x : e.a) { s += (s.empty() ? "" : ", ") + Write(x); }
+      //for (const Ex& x : e.a) { s += (s.empty() ? "" : ", ") + Write(x); }
+      for (const std::string& x : Corners(e.a, false)) { s += (s.empty() ? "" : ", ") + x; }
       return Fn(e.name) + "(" + s + ")";
     }
     if (e.op == "neg") { return std::string(Tex() || Ascii() ? "-" : "−") + In(e.a[0], JUXT_PREC); }
@@ -855,22 +1053,34 @@ struct MathWriter {
     if (e.op == "/" && PrecOf(e.a[0]) == ATOM_PREC && PrecOf(e.a[1]) == ATOM_PREC && !(e.a[0].IsNum() && e.a[0].v < 0)) { return Write(e.a[0]) + "/" + Write(e.a[1]); }  //1/2, n/2
     if (e.op == "Σ") {
       std::string lim = "_{" + Letter(e.name) + "=" + Write(e.a[0]) + "}^{" + Write(e.a[1]) + "} ";
+      if (e.a[1].IsVar() && e.a[1].name == "#" + e.name && e.a[0] == Ex::Num(1)) { lim = "_" + Letter(e.name) + " "; }  //over all j
       return (Tex() ? "\\sum" : Ascii() ? "sum" : Sym("Σ")) + lim + In(e.a[2], JUXT_PREC);
     }
     if (e.op == "vec" || e.op == "row") {
       std::string s;
-      for (const Ex& x : e.a) { s += (s.empty() ? "" : Tex() ? " & " : " ") + Write(x); }
+      //for (const Ex& x : e.a) { s += (s.empty() ? "" : Tex() ? " & " : " ") + Write(x); }
+      for (const std::string& x : Corners(e.a, false)) { s += (s.empty() ? "" : Tex() ? " & " : " ") + x; }
       if (e.op == "row") { return s; }
       return Tex() ? "\\begin{pmatrix} " + s + " \\end{pmatrix}" : "(" + s + ")";
     }
     if (e.op == "mat") {
       std::string s;
-      for (const Ex& r : e.a) { s += (s.empty() ? "" : Tex() ? " \\\\ " : " | ") + Write(r); }
+      if (e.a.size() == 1 && e.a[0].op == "fam" && !e.a[0].a[1].IsNum()) {  //[a_{ij}]: by its general entry, its size not a number
+        const Ex& r = e.a[0].a[2];
+        if (r.op == "row" && r.a.size() == 1 && r.a[0].op == "fam" && !r.a[0].a[1].IsNum()) {
+          std::string x = Write(r.a[0].a[2]);
+          return Tex() ? "\\left[" + x + "\\right]" : "[" + x + "]";
+        }
+      }
+      //for (const Ex& r : e.a) { s += (s.empty() ? "" : Tex() ? " \\\\ " : " | ") + Write(r); }
+      for (const std::string& r : Corners(e.a, true)) { s += (s.empty() ? "" : Tex() ? " \\\\ " : " | ") + r; }
       return Tex() ? "\\begin{bmatrix} " + s + " \\end{bmatrix}" : "[" + s + "]";
     }
     if (e.op == "abs") { return Tex() ? "\\left|" + Write(e.a[0]) + "\\right|" : "|" + Write(e.a[0]) + "|"; }
     if (e.op[0] == '\\') {  //a told command, as the user writes it: \dsum{i=0, n, 2i + 1}
       std::string s;
+      //for (const Ex& x : e.a) { s += (s.empty() ? "" : ", ") + (x.op == "=" ? Write(x.a[0]) + "=" + Write(x.a[1]) : Write(x)); }
+      if (HasFam(e.a)) { for (const std::string& x : Corners(e.a, false)) { s += (s.empty() ? "" : ", ") + x; } return e.op + "{" + s + "}"; }
       for (const Ex& x : e.a) { s += (s.empty() ? "" : ", ") + (x.op == "=" ? Write(x.a[0]) + "=" + Write(x.a[1]) : Write(x)); }
       return e.op + "{" + s + "}";
     }
@@ -896,7 +1106,11 @@ struct UserForm { Ex lhs, rhs; std::set<std::string> metas; bool fold = false; }
 inline std::vector<UserForm> userForms;  //refreshed from what's been told (Math::Forms)
 
 inline void LettersOf(const Ex& e, std::set<std::string>& out) {
-  if (e.IsVar() || e.op == "of" || e.op == "Σ") { out.insert(e.name); }
+  //if (e.IsVar() || e.op == "of" || e.op == "Σ") { out.insert(e.name); }
+  std::string base;
+  std::vector<Ex> idx;
+  if (Indexed(e, base, idx)) { out.insert(base); }  //a₁, aᵢ: a's parts are the pattern's
+  else if (e.IsVar() || e.op == "of" || e.op == "Σ") { out.insert(e.name); }
   for (const Ex& x : e.a) { LettersOf(x, out); }
 }
 inline Ex SubstVar(const Ex& e, const std::string& v, const Ex& by) {
@@ -910,13 +1124,62 @@ inline Ex SubstVar(const Ex& e, const std::string& v, const Ex& by) {
 struct Binding {
   std::map<std::string, Ex> v;                                            //a letter => what it matched
   std::map<std::string, std::pair<std::vector<std::string>, Ex>> fn;     //a function letter => its parameters, body
+  std::map<std::string, std::map<std::vector<long long>, Ex>> seq;        //an indexed letter => its parts by index: (a₁ … aₙ) matched (1 2 3)
+  std::map<std::string, std::pair<std::vector<std::string>, Ex>> seqFn;  //... or its general part, in its indices: (a₁ … aₙ) matched (x₁ … xₘ)
+  std::set<std::string> idx;  //the pattern's family indices here (aᵢ with i one: the general part)
+  bool any = false;  //a law's plain letters match anything; a definition's only numbers (x ⊕ y on numbers)
 };
+/* Sizes that a match says are equal (the n of (a₁ … aₙ) + (b₁ … bₙ) is u's and v's size: they're one), for proofs
+   about any structures of a kind (Algebra.h Generic): #u and #v are one size from then on */
+inline std::map<std::string, std::string> sizeEq;
+inline std::string SizeRep(std::string n) { while (sizeEq.contains(n) && sizeEq.at(n) != n) { n = sizeEq.at(n); } return n; }
+inline bool SameSize(const Ex& a, const Ex& b) {
+  if (a == b) { return true; }
+  if (!a.IsVar() || !b.IsVar() || !a.name.starts_with("#") || !b.name.starts_with("#")) { return false; }
+  std::string x = SizeRep(a.name), y = SizeRep(b.name);
+  if (x != y) { sizeEq[y] = x; }
+  return true;
+}
+//Can a pattern's letter stand for t? A letter of a told kind (u: a vector) for that kind; a law's for anything; a definition's for numbers
+inline bool Fits(const std::string& meta, const Ex& t, const Binding& b) {
+  std::string k = KindLetter(meta), tk = ExKind(t);
+  if (!k.empty()) { return tk == k || tk.empty(); }
+  return b.any || tk == "number" || meta.starts_with("#");
+}
 inline Ex Inst(const Ex& p, const std::set<std::string>& metas, const Binding& b);
+inline bool MatchParts(const std::vector<Ex>& ps, const std::vector<Ex>& ts, const std::set<std::string>& metas, Binding& b);
+inline Ex Rebind(const Ex& e, const std::string& from, const std::string& to);
 inline bool Match(const Ex& p, const Ex& t, const std::set<std::string>& metas, Binding& b) {
+  std::string base;
+  std::vector<Ex> pi;
+  if (Indexed(p, base, pi) && metas.contains(base)) {  //aᵢ: a part of what a stands for
+    std::vector<long long> key;
+    bool nums = true;
+    for (const Ex& x : pi) { Ex y = FoldNum(x); if (y.IsNum()) { key.push_back(y.v); } else { nums = false; } }
+    if (b.seqFn.contains(base)) { return Inst(p, metas, b) == t; }
+    if (nums) {
+      auto& m = b.seq[base];
+      if (auto it = m.find(key); it != m.end()) { return it->second == t; }
+      if (!b.any && !Fits(base, t, b)) { return false; }
+      m[key] = t;
+      return true;
+    }
+    std::vector<std::string> ps;
+    for (const Ex& x : pi) { if (!x.IsVar() || !b.idx.contains(x.name)) { return false; } ps.push_back(x.name); }
+    if (b.seq.contains(base)) { return false; }
+    b.seqFn[base] = {ps, t};
+    return true;
+  }
   if (p.IsVar() && metas.contains(p.name)) {
-    if (auto it = b.v.find(p.name); it != b.v.end()) { return it->second == t; }
+    //if (auto it = b.v.find(p.name); it != b.v.end()) { return it->second == t; }
+    if (auto it = b.v.find(p.name); it != b.v.end()) { return it->second == t || SameSize(it->second, t); }
+    if (!Fits(p.name, t, b)) { return false; }
     b.v[p.name] = t;
     return true;
+  }
+  if (HasFam(p.a) || HasFam(t.a)) {  //(a₁ … aₙ): parts of any number
+    if (p.op != t.op || p.name != t.name) { return false; }
+    return MatchParts(p.a, t.a, metas, b);
   }
   if (p.op == "of" && metas.contains(p.name)) {  //f(x): any expression in what x stands for
     if (b.fn.contains(p.name)) { return Inst(p, metas, b) == t; }
@@ -940,8 +1203,86 @@ inline bool Match(const Ex& p, const Ex& t, const std::set<std::string>& metas, 
   for (size_t k = 0; k < p.a.size(); k++) { if (!Match(p.a[k], t.a[k], metas, b)) { return false; } }
   return true;
 }
+/* Parts against parts: a family against the parts there are (its end: their number; each part: the general one at
+   its index), or against a family (its general part, the index renamed) */
+inline bool MatchParts(const std::vector<Ex>& ps, const std::vector<Ex>& ts, const std::set<std::string>& metas, Binding& b) {
+  if (ps.size() != 1 || ps[0].op != "fam") {
+    if (ps.size() != ts.size()) { return false; }
+    for (size_t k = 0; k < ps.size(); k++) { if (!Match(ps[k], ts[k], metas, b)) { return false; } }
+    return true;
+  }
+  const Ex& f = ps[0];
+  if (ts.size() == 1 && ts[0].op == "fam") {
+    const Ex& g = ts[0];
+    if (!Match(f.a[0], g.a[0], metas, b) || !Match(f.a[1], g.a[1], metas, b)) { return false; }
+    bool had = b.idx.contains(f.name);
+    b.idx.insert(f.name);
+    Ex gb = g.a[2];
+    if (g.name != f.name) {  //g's index named as f's; an index inside g already named so moves aside first (i => j over a j)
+      std::set<std::string> used;
+      LettersIn(gb, used);
+      if (used.contains(f.name)) { gb = Rebind(gb, f.name, FreshIndex({gb, f.a[2], Ex::Var(f.name), Ex::Var(g.name)})); }
+    }
+    bool ok = Match(f.a[2], SubstVar(gb, g.name, Ex::Var(f.name)), metas, b);
+    if (!had) { b.idx.erase(f.name); }
+    return ok;
+  }
+  if (HasFam(ts)) { return false; }
+  Ex lo = FoldNum(Inst(f.a[0], metas, b));
+  if (!lo.IsNum() || !Match(f.a[1], Ex::Num(lo.v + ts.size() - 1), metas, b)) { return false; }
+  for (size_t k = 0; k < ts.size(); k++) { if (!Match(FoldNum(SubstVar(f.a[2], f.name, Ex::Num(lo.v + k))), ts[k], metas, b)) { return false; } }
+  return true;
+}
+//Indices bound in e (a family's, a sum's) named from renamed to: they mean the same, and from is free for another
+inline Ex Rebind(const Ex& e, const std::string& from, const std::string& to) {
+  Ex r = e;
+  if ((r.op == "fam" || r.op == "Σ") && r.name == from) {
+    r.name = to;
+    r.a.back() = SubstVar(r.a.back(), from, Ex::Var(to));
+  }
+  for (Ex& x : r.a) { x = Rebind(x, from, to); }
+  return r;
+}
+//Does e use an indexed letter whose parts were matched one by one (so a sum over it is its terms)?
+inline bool UsesSeq(const Ex& e, const Binding& b) {
+  std::string base;
+  std::vector<Ex> idx;
+  if (Indexed(e, base, idx) && b.seq.contains(base)) { return true; }
+  for (const Ex& x : e.a) { if (UsesSeq(x, b)) { return true; } }
+  return false;
+}
 inline Ex Inst(const Ex& p, const std::set<std::string>& metas, const Binding& b) {
+  std::string base;
+  std::vector<Ex> pi;
+  if (Indexed(p, base, pi) && (b.seq.contains(base) || b.seqFn.contains(base))) {  //aᵢ: the part matched there
+    std::vector<Ex> ii;
+    for (const Ex& x : pi) { ii.push_back(FoldNum(Inst(x, metas, b))); }
+    if (auto it = b.seqFn.find(base); it != b.seqFn.end()) {
+      Ex r = it->second.second;
+      std::map<std::string, Ex> to;
+      for (size_t k = 0; k < it->second.first.size() && k < ii.size(); k++) { to[it->second.first[k]] = ii[k]; }
+      for (auto& [v, x] : to) { r = SubstVar(r, v, Ex::Var("‹" + v + "›")); }  //at once: i => j and j => i don't step on each other
+      for (auto& [v, x] : to) { r = SubstVar(r, "‹" + v + "›", x); }
+      return FoldNum(r);
+    }
+    std::vector<long long> key;
+    for (const Ex& x : ii) { if (!x.IsNum()) { return SubEx(base, ii); } key.push_back(x.v); }
+    auto& m = b.seq.at(base);
+    if (auto it = m.find(key); it != m.end()) { return it->second; }
+    return SubEx(base, ii);
+  }
   if (p.IsVar() && b.v.contains(p.name)) { return b.v.at(p.name); }
+  if ((p.op == "Σ") && b.seq.size() && UsesSeq(p.a[2], b)) {  //a₁b₁ + … over parts matched one by one: the terms themselves
+    Ex lo = FoldNum(Inst(p.a[0], metas, b)), hi = FoldNum(Inst(p.a[1], metas, b));
+    if (lo.IsNum() && hi.IsNum() && hi.v >= lo.v && hi.v - lo.v < 10000) {
+      Ex sum;
+      for (long long k = lo.v; k <= hi.v; k++) {
+        Ex term = Inst(FoldNum(SubstVar(p.a[2], p.name, Ex::Num(k))), metas, b);
+        sum = k == lo.v ? term : Ex::Op("+", {sum, term});
+      }
+      return sum;
+    }
+  }
   if (p.op == "of" && b.fn.contains(p.name)) {
     auto& [params, body] = b.fn.at(p.name);
     Ex r = body;
@@ -950,7 +1291,25 @@ inline Ex Inst(const Ex& p, const std::set<std::string>& metas, const Binding& b
   }
   Ex r = p;
   if (r.op == "Σ" && b.v.contains(r.name) && b.v.at(r.name).IsVar()) { r.name = b.v.at(r.name).name; }
-  for (Ex& x : r.a) { x = Inst(x, metas, b); }
+  //for (Ex& x : r.a) { x = Inst(x, metas, b); }
+  if (r.op == "fam") {  //a family's ends first: whole numbers make it its parts (in its container: Unfamily)
+    r.a[0] = FoldNum(Inst(r.a[0], metas, b));
+    r.a[1] = FoldNum(Inst(r.a[1], metas, b));
+    if (r.a[0].IsNum() && r.a[1].IsNum() && b.seq.size()) {
+      Ex g = Ex::Op("famparts", {});
+      for (long long k = r.a[0].v; k <= r.a[1].v && k - r.a[0].v < 10000; k++) { g.a.push_back(Inst(FoldNum(SubstVar(r.a[2], r.name, Ex::Num(k))), metas, b)); }
+      return g;
+    }
+    r.a[2] = Inst(r.a[2], metas, b);
+    return r;
+  }
+  std::vector<Ex> parts;
+  for (const Ex& x : r.a) {
+    Ex y = Inst(x, metas, b);
+    if (y.op == "famparts") { for (Ex& z : y.a) { parts.push_back(z); } } else { parts.push_back(y); }
+  }
+  r.a = parts;
+  if (r.op == "sub") { return SubEx(r.name, r.a); }
   return r;
 }
 //e written the user's way where a told notation's meaning has its shape (a sum => \dsum{i=1, n, i})
@@ -967,7 +1326,8 @@ inline Ex Fold(const Ex& e) {
 //A told symbol or command worked out by its definition (a ⊕ b => a + b + 1); false if it wasn't told
 inline bool Expand(const Ex& e, Ex& out) {
   for (const UserForm& f : userForms) {
-    if (f.lhs.op != e.op || f.lhs.a.size() != e.a.size()) { continue; }
+    //if (f.lhs.op != e.op || f.lhs.a.size() != e.a.size()) { continue; }
+    if (f.lhs.op != e.op || f.lhs.name != e.name || (f.lhs.a.size() != e.a.size() && !HasFam(f.lhs.a))) { continue; }
     Binding b;
     if (Match(f.lhs, e, f.metas, b)) { out = Inst(f.rhs, f.metas, b); return true; }
   }
