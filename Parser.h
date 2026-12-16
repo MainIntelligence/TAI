@@ -59,6 +59,7 @@ constexpr float SENT_PEN = 1.0f;   //per sentence, finding where sentences end (
 constexpr int SEG_WINDOW = 24;
 constexpr int SEG_MARGIN = 4;  //a plan ending within this many tokens of a cut-off window's edge isn't trusted: the window grows
 constexpr float SEG_DIST = 1.0f;
+constexpr float PAUSE_W = 1.5f;    //a sentence ending at a pause (a written . or !), or paid for each pause inside one: a cue, never a rule
 constexpr float RISE_W = 1.0f;     //a sentence ending where the voice rose (a written ?): a hint, never needed   //how much of the distance paid finding sentence ends leaves out (Item::dist)     //tokens read ahead to place the first sentence's end
 constexpr float MISFIT_PEN = 1.0f;  //per noun argument outside its head's expectations (TypeTree::Fits)
 
@@ -599,11 +600,13 @@ struct Parser {
      sentence being heard does (late closure). Words help: a sequence adverb starts its sentence (then I ate:
      adverb.seq), a particle ends one (blew the house down: adverb.particle), an object pronoun starts none (him),
      two numbers in a row aren't "or" unless consecutive (by two | four is even). A rising voice (a written ?) gives
-     a small bonus to ending there (RISE_W)
+     a small bonus to ending there (RISE_W); a pause (a written . or !: writing's stand-in for the pause a speaker
+     makes) a bonus to ending there and a cost to going on past it (PAUSE_W): I know the laws. prove that ... is two
+     sentences, I know the laws prove that ... one. Cues, never rules: a sentence can still end without one
      PROBLEM: an utterance that is a sentence and also starts a longer one (the dog ran | home) is cut where the
-     reading is best; a listener also hears pauses and pitch, of which only the rise is here. Unknown words (guesses)
+     reading is best; a listener also hears pitch beyond the rise; pauses come only from writing yet. Unknown words (guesses)
      can take any role, so they blur where sentences end: curious reading looks them up first */
-  int FirstSentence(const std::vector<std::string>& all, int from, const std::vector<bool>* rise = nullptr) {
+  int FirstSentence(const std::vector<std::string>& all, int from, const std::vector<bool>* rise = nullptr, const std::vector<bool>* pause = nullptr) {
     int total = all.size() - from;
     //for (int w = SEG_WINDOW; ; w *= 2) {
     for (int w = SEG_WINDOW; ; w += SEG_WINDOW / 2) {  //hear more: half a window at a time (the chart costs the cube of its length)
@@ -623,7 +626,11 @@ struct Parser {
           float nd = 0;
           if (!Close(i, j, r, &comp, &nd)) { continue; }
           float sc = best[i] + r.score + SEG_DIST * (nd - r.score) - SENT_PEN;
-          if (rise && (*rise)[from + j - 1]) { sc += RISE_W; }  //the voice rose here: a question likely ends  //Close charges a piece that isn't whole FRAG_PEN
+          if (rise && (*rise)[from + j - 1]) { sc += RISE_W; }
+          if (pause) {  //the speaker paused here (a written . or !): likely an end; a pause inside costs
+            if ((*pause)[from + j - 1]) { sc += PAUSE_W; }
+            for (int k = i; k < j - 1; k++) { if ((*pause)[from + k]) { sc -= PAUSE_W; } }
+          }  //the voice rose here: a question likely ends  //Close charges a piece that isn't whole FRAG_PEN
           if (sc > best[j]) { best[j] = sc; back[j] = i; whole[j] = comp; }
         }
       }
@@ -807,19 +814,20 @@ inline Reading Read(const std::vector<std::string>& words, bool verbose = false,
 }
 
 /******************** HEARING ***********************/
-/* Text as a listener gets it: words, no sentence marks (. ! and commas are dropped: speech has none, and a listener
-   puts them in by what they expect). A ? is kept as rising pitch (you ate? a question said as a statement), which
-   speech does have; it never ends a sentence by itself. Sentences are found by the parse (Parser::FirstSentence) */
+/* Text as a listener gets it: words, and the cues a voice gives. A ? is kept as rising pitch (you ate? a question
+   said as a statement); a . or ! as a pause (2026-12-16: written text's stand-in for one: without it "I know the
+   laws prove that ..." is truly ambiguous). Neither ends a sentence by itself; commas are dropped. Sentences are found by the parse (Parser::FirstSentence) */
 struct Heard {
   std::vector<std::string> toks;  //number phrases and fixed phrases joined (Lexicon::Numbers, Phrases)
   std::vector<bool> rise;         //the voice rose after this token
+  std::vector<bool> pause;        //the speaker paused after this token (a written . or !)
   int at = 0;                     //the next sentence starts here
 
   bool Done() const { return at >= toks.size(); }
   //The next sentence's tokens (a final ? for a rise at its end), moving past it
   std::vector<std::string> Next() {
     Parser p;
-    int n = p.FirstSentence(toks, at, &rise);
+    int n = p.FirstSentence(toks, at, &rise, &pause);
     if (n <= 0) { n = toks.size() - at; }
     std::vector<std::string> out(toks.begin() + at, toks.begin() + at + n);
     at += n;
@@ -834,8 +842,9 @@ inline bool Unknown(const std::string& tok) {
 }
 inline Heard Hear(const std::string& text) {
   Heard h;
-  for (const std::string& w : lex.Phrases(lex.Numbers(Tokenize(text)))) {
+  for (const std::string& w : lex.Phrases(lex.Numbers(Tokenize(text, true)))) {
     if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; } continue; }
+    if (w == ".") { if (!h.pause.empty()) { h.pause.back() = true; } continue; }
     //Names in a row are one name: North America, New York (PROBLEM: capitals are the cue, which speech hasn't)
     if (!h.toks.empty() && std::isupper((unsigned char)w[0]) && std::isupper((unsigned char)h.toks.back()[0]) && Unknown(w) && Unknown(h.toks.back())) {
       h.toks.back() += " " + w;
@@ -843,6 +852,7 @@ inline Heard Hear(const std::string& text) {
     }
     h.toks.push_back(w);
     h.rise.push_back(false);
+    h.pause.push_back(false);
   }
   return h;
 }
