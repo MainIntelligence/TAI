@@ -541,22 +541,31 @@ struct Math {
     return w.ok;
   }
   /* CITING THE ENGINE'S RULES. A proof's step says which rules made its expression what it is (That is k² + 4k + 4,
-     by the distributivity of · over +). Cited: the substance (distributivity, rules like xᵃxᵇ = xᵃ⁺ᵇ, sums' laws,
-     a merge's rule); not: putting operands in order (commutativity, associativity), dropping an identity or taking
-     an absorbing element (x + 0, x·0), counting numerals, and definitions that only say a notation (x − y = x +
-     (−1)·y: its operation's letters are all its parts) */
+     by the distributivity of · over +). Whether a citation is said is the listener's (World.h LISTENER: Worth): each
+     has a worth, how much it helps (citeWorth): a told definition (by the definition of f) 1; the substance the
+     engine took (distributivity, rules like xᵃxᵇ = xᵃ⁺ᵇ, sums' laws, a merge's rule) 0.6; putting operands in order
+     (commutativity, associativity), dropping an identity or taking an absorbing element (x + 0, x·0) 0.15, said only
+     to someone who finds this mind vague; definitions that only say a notation (x − y = x + (−1)·y: its operation's
+     letters are all its parts) 0.05. Counting numerals is never cited.
+     PROBLEM: a proof tried and dropped (a method that failed) still counts its citations as said to the listener */
+  static constexpr float CITE_DEFINED = 1, CITE_LAW = 0.6f, CITE_ORDER = 0.15f, CITE_NOTATION = 0.05f;
+  static inline std::map<std::string, float> citeWorth;  //a citation's worth, by its text
+  static std::string Cite(const std::string& text, float worth) { citeWorth[text] = worth; return text; }
   static std::string RuleCite(const Rule& r) {
     std::string prop = PropertyOf(r);
-    if (prop == "commutative" || prop == "associative" || prop.starts_with("identity") || prop.starts_with("absorbing")) { return ""; }
+    //if (prop == "commutative" || prop == "associative" || prop.starts_with("identity") || prop.starts_with("absorbing")) { return ""; }
+    bool order = prop == "commutative" || prop == "associative" || prop.starts_with("identity") || prop.starts_with("absorbing");
     if (r.def) {
       bool notation = true;
       for (const Ex& x : r.lhs.a) { notation &= x.IsVar(); }
-      if (notation) { return ""; }
+      //if (notation) { return ""; }
+      if (notation) { return Cite(::Cite(r), CITE_NOTATION); }
     }
-    if (!r.name.empty()) { return r.name; }
-    if (std::string n = NameOf(r, ""); !n.empty()) { return n; }
+    float worth = order ? CITE_ORDER : CITE_LAW;
+    if (!r.name.empty()) { return Cite(r.name, worth); }
+    if (std::string n = NameOf(r, ""); !n.empty()) { return Cite(n, worth); }
     Rule p = Public(r);
-    return "the rule " + Formula(Ex::Op("=", {p.lhs, p.rhs}));
+    return Cite("the rule " + Formula(Ex::Op("=", {p.lhs, p.rhs})), worth);
   }
   static inline std::vector<std::vector<std::string>*> citing;  //who's collecting, innermost last
   struct Citing {
@@ -568,8 +577,10 @@ struct Math {
     if (citing.empty()) { return; }
     for (const std::string& c : cs) { if (!c.empty() && std::ranges::find(*citing.back(), c) == citing.back()->end()) { citing.back()->push_back(c); } }
   }
-  //Rules cited, said: "by the distributivity of · over + and xᵃxᵇ = xᵃ⁺ᵇ" ("" for none)
-  static std::string ByRules(const std::vector<std::string>& cs) {
+  //Rules cited, as many as the listener wants said: "by the distributivity of · over + and xᵃxᵇ = xᵃ⁺ᵇ" ("" for none)
+  std::string ByRules(const std::vector<std::string>& all) {
+    std::vector<std::string> cs;
+    for (const std::string& c : all) { if (w.Worth(c, citeWorth.contains(c) ? citeWorth[c] : CITE_LAW)) { cs.push_back(c); } }
     std::string s;
     for (size_t k = 0; k < cs.size(); k++) { s += (k ? (k + 1 == cs.size() ? " and " : ", ") : "") + cs[k]; }
     return s.empty() ? "" : "by " + s;
@@ -2400,14 +2411,18 @@ struct Math {
     Ex L, R = Ex::Num(0);
     { Citing c; L = Unfold(Put(g.expr, v, at), fs, &by); citeL = c.got; }
     if (g.rel) { Citing c; R = Unfold(Put(g.rhs, v, at), fs, &by); citeR = c.got; }
-    auto also = [](const std::string& before, const std::vector<std::string>& cs) {  //", by the definition of f" + " and the distributivity of · over +"
+    auto also = [this](const std::string& before, const std::vector<std::string>& cs) {  //", by the definition of f" + " and the distributivity of · over +"
       std::string r = ByRules(cs);
       if (r.empty()) { return before; }
       return before.empty() ? ", " + r : before + " and " + r.substr(3);
     };
     std::string defs;
     //for (const std::string& f : by) { defs += (defs.empty() ? ", by the definition of " : " and of ") + f; }
-    for (const std::string& f : by) { defs += (defs.empty() ? ", by the definition of " : " and of ") + (f == "Σ" ? std::string("the sum") : Lt(f)); }
+    //for (const std::string& f : by) { defs += (defs.empty() ? ", by the definition of " : " and of ") + (f == "Σ" ? std::string("the sum") : Lt(f)); }
+    for (const std::string& f : by) {  //as the listener wants (World.h LISTENER)
+      std::string fn = f == "Σ" ? std::string("the sum") : Lt(f);
+      if (w.Worth("the definition of " + fn, CITE_DEFINED)) { defs += (defs.empty() ? ", by the definition of " : " and of ") + fn; }
+    }
     std::string when = "When " + Eq(Lt(v), SayP(at)) + ", ";
     std::string fail = "I could not show that " + SayAt(g, v, at) + ".";
     auto counter = [&]() {  //the step not shown: a number past the starts where it fails, if there's no other letter

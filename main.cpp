@@ -129,7 +129,7 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     size_t arrow = line.find("=>");
     if (line.empty() || line.starts_with("//") || arrow == std::string::npos) { continue; }
     std::string input = line.substr(0, arrow), want = line.substr(arrow + 2), mode;
-    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
+    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
     while (!input.empty() && input.back() == ' ') { input.pop_back(); }
     while (!input.empty() && input.front() == ' ') { input.erase(0, 1); }
     while (!want.empty() && std::isspace((unsigned char)want.front())) { want.erase(0, 1); }
@@ -156,6 +156,10 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
       got = who + " " + tai.Trust(who).Str();
     } else if (mode == "story:") {  //what it understood of a story, words looked up (reads back or not)
       got = tai.Recount();
+    } else if (mode == "detail:") {  //how much it would say to whoever told the text (World.h LISTENER)
+      std::ostringstream o;
+      o << tai.Detail();
+      got = o.str();
     } else if (mode == "reply:" || mode == "read:") {
       for (const std::string& r : replies) { got += (got.empty() ? "" : " ") + r; }
     } else if (mode == "ask:" || mode == "wonder:") {  //wonder: as ask, words looked up while reading
@@ -729,6 +733,13 @@ int main(int argc, char** argv) {
       std::vector<std::string> steps = tai.ProveAfter(text, st);
       for (const std::string& stp : steps) { std::cout << stp << "\n"; }
       return steps.empty();
+    }
+    else if (a == "-detail" && i + 1 < argc) {  //tai -detail "you are pedantic": how much it would say to them after the text (World.h LISTENER)
+      std::string text;
+      for (int k = i + 1; k < argc; k++) { text += std::string(argv[k]) + " "; }
+      tai.Reply(text);
+      std::cout << tai.Detail() << "\n";
+      return 0;
     }
     else if (a == "-segment" && i + 1 < argc) {  //tai -segment "the dog ran the cat sat": one sentence per line, found by the parse
       std::string text;

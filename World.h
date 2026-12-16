@@ -4085,6 +4085,57 @@ struct World {
     Review();
   }
 
+  /******************** LISTENER ***********************/
+  /* How much to say to whoever this mind talks to (@2): what it believes they think of how much it says. You are
+     pedantic (verbose, tedious) said by them is that it says too much; you are vague (terse, unclear) too little: a
+     relative adjective on the detail scale (Data dict: detail, high or low), said of this mind (@1). Each is weighed by
+     how far they stand by it (what they said for it, less what they said against: you are not pedantic takes it back),
+     very / too count half again. Detail: 1 as told nothing, halved for each complaint of too much, up by 1.5 for each
+     of too little.
+     What's optional in what it says (a proof's citations: by the distributivity of · over +) has a worth: how much it
+     helps (Math.h CITING THE ENGINE'S RULES: a told definition 1, a law the engine took 0.6, reordering 0.15) times the
+     detail; with less detail asked, each time it was said to them before counts it down again (they've heard it). Said
+     when the worth reaches SAY_LEAST (Worth); Tai::Detail reports the level
+     PROBLEM: only this mind's citations ask yet; Recount, Reply and the loop's thoughts say everything they have
+     PROBLEM: the scale is one number for everything; "you don't need to cite distributivity" (one kind of thing known
+       to them) isn't read */
+  static constexpr float SAY_LEAST = 0.35f;
+  std::map<std::string, int> toldThem;  //each optional thing, times said to them
+  //How much they want said (1 as told nothing)
+  float Detail() const {
+    double l = 0;  //complaints: + too much, - too little
+    for (const Fact& f : facts) {
+      if (f.generic) { continue; }
+      bool neg = false;
+      uint32_t c = Untensed(f.term, neg);
+      if (neg || T(c).k != TK::App || Arity(c) != 2 || tree.Name(NodeOf(Head(c))) != "being" || RefId(Arg(c, 1)) != SELF) { continue; }
+      uint32_t a = Arg(c, 2);
+      double much = 1;
+      if (T(a).k == TK::App && Arity(a) == 1) {  //very pedantic, too pedantic
+        std::string m = tree.Name(NodeOf(Head(a)));
+        if (m != "very" && m != "too") { continue; }
+        much = 1.5;
+        a = Arg(a, 1);
+      }
+      uint32_t n = NodeOf(a), d = Concept("detail");
+      if (!n || !d || !tree.IsAnc(n, d)) { continue; }
+      int way = tree.Flag(n, "high") ? 1 : tree.Flag(n, "low") ? -1 : 0;
+      double stand = 0;  //how far they stand by it
+      for (const Just& j : f.just) { if (j.source == SPEAKER) { stand += (j.against ? -1 : 1) * j.likely * j.times; } }
+      if (stand > 0) { l += way * much * std::min(stand, 2.0); }
+    }
+    return l > 0 ? (float)std::pow(0.5, l) : (float)(1 - 1.5 * l);
+  }
+  //Is optional thing what (worth base as help) worth saying to them now? If so it counts as said
+  bool Worth(const std::string& what, float base) {
+    float d = Detail();
+    int before = toldThem.count(what) ? toldThem[what] : 0;
+    float w = d >= 1 ? base * d : base * (float)std::pow(d, 1 + before);
+    if (w < SAY_LEAST) { return false; }
+    toldThem[what]++;
+    return true;
+  }
+
   /******************** RECOUNT ***********************/
   //Is e the only referent its bare noun could mean? Then "the dog" is enough
   bool Unique(const Entity& e) const {

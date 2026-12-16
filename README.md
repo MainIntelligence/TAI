@@ -95,7 +95,9 @@ marked `PROBLEM:` and finished work marked `DONE:`.
 - **Numbers too.** Proofs about numbers (induction, parity, inequalities) run on the same engine: their normal forms
   come from `Data/algebra.txt`'s rules (powers included: `one way:` rules, letters limited to numerals), and the proof methods read
   the engine's expressions directly (Math.h NUMBERS IN NORMAL FORM), and each step cites the engine rules it took
-  ("That is k² + 4k + 4, because …, by the distributivity of · over +").
+  ("That is k² + 4k + 4, because …, by the distributivity of · over +"). How much of that it says is up to
+  its model of the listener (World.h LISTENER): after "you are pedantic" it drops routine laws and repeats,
+  keeping told definitions; `./tai -detail text` shows the level.
 - **Numbers are fractions, exponents can be letters.** Coefficients are exact rationals (`1/2 + 1/3 = 5/6`,
   `0.1 + 0.2 = 0.3`); powers like `2ⁿ⁺¹ = 2·2ⁿ`, `6ⁿ/3ⁿ = 2ⁿ` are in normal form, so geometric sums
   (`9/10 + … + 9/10ⁿ = 1 − 1/10ⁿ`) and `2ⁿ ≥ n + 1` are proved by induction. Limits (`0.999… = 1`) and existence

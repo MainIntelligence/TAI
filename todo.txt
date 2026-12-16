@@ -171,6 +171,16 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
    distributivity of · over +, the rule xᵃxᵇ = xᵃ⁺ᵇ, sums' laws; not: reordering, identities, absorbing elements,
    numeral counting, notation definitions (x − y); in Show (the supposed put in), Induct (the step's values, the
    supposition put in, the other side), Direct (the sides, their difference)
+ - how much it says is the listener's (World.h LISTENER): what it believes they think of how much it says (you are
+   pedantic, verbose, tedious: too much; vague, terse, unclear: too little; very / too; taken back by "not") is a
+   detail level (Tai::Detail, ./tai -detail); optional things said (proof citations, each with a worth: told
+   definition 1, engine law 0.6, reordering 0.15, notation 0.05) are said when worth × detail reaches SAY_LEAST,
+   things already said to them counting down when less is wanted (World::Worth); dictionary: adjective > relative >
+   detail
+ PROBLEM: only proofs' citations ask the listener; Recount, Reply, why-answers and the loop's thoughts say all they have
+ PROBLEM: detail is one number; "I know distributivity" / "you don't need to cite that" (one thing known to them)
+   isn't read, nor praise (that was clear) or a request (explain more, show every step)
+ PROBLEM: reordering and identities are bag work, not rules used, so a listener who finds it vague gets nothing more
  PROBLEM: in Words proofs the rules are still written with symbols (the distributivity of · over +, xᵃxᵇ = xᵃ⁺ᵇ);
    starts of an induction (numbers worked out) cite nothing; x·x = x² cites xᵃxᵇ = xᵃ⁺ᵇ, which can read as noise
  - the proof methods (direct, contradiction, cases, induction, comparisons, function recursion, sums) read the

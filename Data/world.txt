@@ -640,6 +640,13 @@ reply: what is 2^(n+m) · 2^(1−m)? => 2ⁿ⁺ᵐ·2¹⁻ᵐ = 2ⁿ⁺¹.
 reply: what is (n+1)^(k+1)? => (n + 1)ᵏ⁺¹ = n(n + 1)ᵏ + (n + 1)ᵏ.
 reply: what is 12^n/(2^n · 3^n)? => 12ⁿ / (2ⁿ·3ⁿ) = 2ⁿ.
 reply: prove that Σ_{j=1}^{n} 2j = n² + n => By induction on n. When n = 0, ∑_{j=1}^{n} 2j = 0 and n² + n = 0. Suppose ∑_{j=1}^{k} 2j = k² + k, for some number k. When n = k + 1, ∑_{j=1}^{n} 2j = ∑_{j=1}^{k} 2j + 2k + 2, by the definition of the sum and the distributivity of · over +. That is k² + 3k + 2, because ∑_{j=1}^{k} 2j = k² + k, by the distributivity of · over +. And n² + n = k² + 3k + 2 too, by the rule xᵃxᵇ = xᵃ⁺ᵇ and the distributivity of · over +. So ∑_{j=1}^{n} 2j = n² + n.
+detail: prove that 2^n > n => 1
+detail: you are pedantic => 0.5
+detail: you are very pedantic => 0.353553
+detail: you are vague => 2.5
+detail: you are pedantic. you are not pedantic => 1
+reply: you are pedantic. prove that 2^n + 2^n = 2^(n+1) => Let n be any number. 2ⁿ + 2ⁿ = 2ⁿ⁺¹ and 2ⁿ⁺¹ = 2ⁿ⁺¹. So 2ⁿ + 2ⁿ = 2ⁿ⁺¹.
+reply: you are pedantic. prove that 1 + 3 + ... + (2n+1) = (n+1)^2 => By induction on n. When n = 0, 1 + 3 + … + (2n + 1) = 1 and (n + 1)² = 1. Suppose 1 + 3 + … + (2k + 1) = (k + 1)², for some number k. When n = k + 1, 1 + 3 + … + (2n + 1) = 1 + 3 + … + (2k + 1) + 2k + 3, by the definition of the sum. That is k² + 4k + 4, because 1 + 3 + … + (2k + 1) = (k + 1)². And (n + 1)² = k² + 4k + 4 too. So 1 + 3 + … + (2n + 1) = (n + 1)².
 notate: 2^(n+1) + x^(2k) + 10^(−k) => 2ⁿ⁺¹ + x²ᵏ + 10⁻ᵏ
 tex: 2^(n+1) => \(2^{n + 1}\)
 simplify: (4^n − 1)/3 + 4^n => 4ⁿ⁺¹/3 − 1/3

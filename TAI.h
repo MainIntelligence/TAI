@@ -485,6 +485,10 @@ struct Tai {
     return n == "QUESTION" || n == "COMMAND" || Speaker::Branch(h) == "interjection" || Speaker::Branch(h) == "conjunction";
   }
 
+  /* How much whoever it talks to wants said (World.h LISTENER): 1 as told nothing, less after "you are pedantic",
+     more after "you are vague"; what's optional (a proof's citations) is said by it */
+  float Detail() const { return world.Detail(); }
+
   /* This mind's own opinions (World.h OPINIONS: what it predicted or chose while thinking), each said as sure as it
      is, with its confidence range: "The wolf was probably hungry. (0.42..1)" */
   std::vector<std::string> Opinions() {
