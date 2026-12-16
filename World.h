@@ -4,6 +4,7 @@
 #include <vector>
 #include "Context.h"
 #include "Speak.h"
+#include "Persona.h"
 
 /******************** SITUATION MODEL ***********************/
 /* What the mind holds about the world it has been told of: particular things (referents) and what is true of them
@@ -3991,8 +3992,12 @@ struct World {
       if (uint32_t r = Why(Arg(Arg(t, 1), 1))) { replies.push_back({t, r}); }
       return;
     }
+    if (speaker == listener && speaker != SELF && !ents[speaker].reference) { lastAct = "talk"; }  //a proof asked sets math below (PERSONALITY)
     if (speaker == listener && speaker != SELF && !ents[speaker].reference) {  //of its saying: praise, requests (SHARING)
-      if (int p = Praise(t)) { Praised(p); }
+      if (int p = Praise(t)) {
+        Praised(p);
+        if (std::string a = Acknowledge(t, p); !a.empty()) { replies.push_back({t, Quoted(a)}); }  //as its personality has it
+      }
       if (Request(t)) { return; }
     }
     if (ThinkingQ(t) && musing) { replies.push_back({t, Quoted(musing())}); return; }  //what are you thinking about?
@@ -4009,7 +4014,7 @@ struct World {
       std::vector<std::string> steps = math(t);
       std::string all;
       for (const std::string& st : steps) { all += (all.empty() ? "" : " ") + st; }
-      if (!all.empty()) { replies.push_back({t, Quoted(all)}); return; }
+      if (!all.empty()) { replies.push_back({t, Quoted(all)}); lastAct = "math"; return; }
     }
     if (h == "QUESTION") {  //asked: answered from what's known, if it's about kinds
       if (uint32_t r = Answer(t)) { replies.push_back({t, r}); }
@@ -4168,7 +4173,9 @@ struct World {
     if (int asked = Asked(kind); asked) { base *= asked > 0 ? 1.5f : KNOWN_WORTH; }  //stop citing distributivity (SHARING)
     std::string cat = Category(what, kind);
     if (auto it = liked.find(std::to_string(listener) + " " + cat); it != liked.end()) { base *= (float)std::pow(PRAISE_GAIN, it->second); }  //praised for it
-    float d = Detail();
+    float d = Detail() * (float)(1 + Trait("verbosity") / 2);  //talkative says more (PERSONALITY)
+    if (cat == "tell") { base *= (float)(1 + Trait("sociability") / 2); }  //outgoing tells more
+    if (cat == "ask") { base *= (float)(1 + Trait("approach") / 2); }      //prospecting asks more
     std::string key = std::to_string(listener) + " " + what;
     int before = toldThem.count(key) ? toldThem[key] : 0;
     float w = d >= 1 ? base * d : base * (float)std::pow(d, 1 + before);
@@ -4221,7 +4228,7 @@ struct World {
      asked for is missing 1, a contradiction 0.8, a doubt 0.7, a needed slot 0.6), and anything an open goal is about
      counts fully (Pertinent). Then the listener decides (Worth: ask), so a listener who finds it pedantic is asked less.
      Telling: a conclusion is told when they'd want it (Interest: about their goals 1, drawn from what they told 0.6,
-     resting on background they didn't give 0.2) times how sure it is, unless it would offend (Offends) or they told it. Help it chooses for someone is told.
+     resting on background they didn't give 0.2; or for what it implies, thought but not said: Implications) times how sure it is, unless it would offend (Offends) or they told it. Help it chooses for someone is told.
      What it's thinking about (what are you thinking about?): the topic of its latest thought (TAI.h Musing), unless
      saying it would offend someone present: then I would rather not say.
      Requests (Request): say less, be brief (less overall), say more, explain more, be thorough, show every step (more),
@@ -4280,7 +4287,13 @@ struct World {
     }
     std::string on = NodeName(o);
     if (on == "more" || on == "less") { return keep(v == "citing" ? "law" : "", on == "more" ? 1 : -1); }  //say less, cite less
-    if (v == "being") {  //be brief, be thorough
+    if (v == "being") {  //be brief, be thorough; be serious, be more outgoing (PERSONALITY)
+      uint32_t pn = NodeOf(T(o).k == TK::App && Arity(o) == 1 ? Arg(o, 1) : o);  //more(outgoing)
+      if (std::string tr = TraitOf(pn); !tr.empty()) {
+        double by = tree.Flag(pn, "high") ? 0.5 : tree.Flag(pn, "low") ? -0.5 : 0;
+        traitAsks.push_back({listener, tr, neg ? -by : by});
+        return true;
+      }
       uint32_t n = NodeOf(o), d = Concept("detail");
       if (!n || !d || !tree.IsAnc(n, d)) { return false; }
       return keep("", tree.Flag(n, "high") ? 1 : tree.Flag(n, "low") ? -1 : 0);
@@ -4378,7 +4391,7 @@ struct World {
       if (T(u).k == TK::App && Arity(u) == 1) { u = Arg(u, 1); }  //PLURAL(zorp)
     }
     if (T(u).k == TK::App) { return ""; }
-    if (uint32_t n = NodeOf(u); n && tree.Branch(n) == "noun") { return tree.Name(n); }
+    if (uint32_t n = NodeOf(u); n && (tree.Branch(n) == "noun" || tree.Branch(n) == "adjective")) { return tree.Name(n); }  //a fast pet: fast too
     std::string nm = Name(u);
     return !nm.empty() && nm.back() == '*' && !std::isupper((unsigned char)nm[0]) ? nm.substr(0, nm.size() - 1) : "";  //zorp*: a guess
   }
@@ -4389,8 +4402,12 @@ struct World {
       bool neg = false;
       uint32_t c = Untensed(f.term, neg), owner = 0;
       uint32_t aim = AimOf(c, &owner);
-      if (!aim || (owner != SELF && owner != listener)) { continue; }  //its own or the listener's, not a character's (the wolf's)
+      if (!aim && T(c).k == TK::App && Arity(c) == 2 && GoalVerb(Head(c))) { aim = Arg(c, 2); owner = RefId(Arg(c, 1)); }  //I want a fast pet: a thing wanted
+      if (!aim || neg || (owner != SELF && owner != listener)) { continue; }  //its own or the listener's, not a character's (the wolf's)
       std::function<void(uint32_t)> walk = [&](uint32_t u) {
+        if (uint32_t id = RefId(u); id >= FIRST_THING && id < ents.size()) {  //a fast pet: what it is and what it's like
+          for (uint32_t tr : ents[id].traits) { if (std::string n = NounName(tr); !n.empty()) { out.push_back(n); } }
+        }
         if (std::string n = NounName(u); !n.empty()) { out.push_back(n); return; }
         Term x = T(u);
         if (x.k == TK::App) { for (size_t i = 1; i < x.args.size(); i++) { walk(x.args[i]); } }
@@ -4413,10 +4430,28 @@ struct World {
     walk(t);
     return hit;
   }
-  /* How much they'd want to hear conclusion f: about their goals 1; drawn from what they told (its rule and premises
-     theirs, or conclusions from theirs) 0.6; resting on background they didn't give (a WordNet definition: the pig is
-     domestic) 0.2 */
-  float Interest(const Fact& f) const {
+  /* How much they'd want to hear conclusion f: about their goals 1; drawn from what they told (a rule of theirs, its
+     premises theirs or conclusions from theirs) 0.6; resting on background they didn't give (a WordNet definition: the pig is
+     domestic) 0.2; and what it implies counts (IMPLIED_W of the most an implication of it is worth: Tweety flies, so
+     Tweety is fast, to someone who wants a fast pet) */
+  static constexpr float IMPLIED_W = 0.9f;
+  float Interest(const Fact& f, int depth = 2) const {
+    float v = Own(f);
+    if (depth > 0) { for (const Fact* g : Implications(f)) { v = std::max(v, IMPLIED_W * Interest(*g, depth - 1)); } }
+    return v;
+  }
+  /* What conclusion f implies: the conclusions that rest on it (a reason with it as a premise). Thought, not said:
+     they judge whether f is worth telling (Interest), and Tai::Implications lists them */
+  std::vector<const Fact*> Implications(const Fact& f) const {
+    std::vector<const Fact*> out;
+    for (const Fact& g : facts) {
+      if (&g == &f) { continue; }
+      for (const Reason& r : g.why) { if (std::ranges::find(r.premises, f.term) != r.premises.end()) { out.push_back(&g); break; } }
+    }
+    return out;
+  }
+  //Interest in f by itself (Interest without what it implies)
+  float Own(const Fact& f) const {
     if (Pertinent(f.term)) { return 1; }
     for (const Reason& r : f.why) {
       bool theirs = !r.premises.empty() && r.rule && TheirOwn(r.rule);  //no rule (blew it down: it's down): what they said, again
@@ -4442,6 +4477,99 @@ struct World {
   }
   static inline std::function<std::string()> musing;  //what it's thinking about, said (TAI.h Musing)
 
+  /******************** PERSONALITY ***********************/
+  /* This mind's traits (Persona.h, Data/personality.txt): scales in the dictionary (adjective > relative >
+     personality: humor serious..funny, verbosity straightforward..talkative, sociability reserved..outgoing,
+     perception observant..intuitive, warmth blunt..empathetic, approach avoidant..prospecting, energy calm..energetic),
+     each -1..1: its base, moved by the situation (Situation: math, story, help, talk) and by what the listener asked
+     (be serious, be more outgoing: World::Request, half a step each). What they change:
+       verbosity     how much it says (Worth: detail times 1 + verbosity/2)
+       sociability   telling what it concluded (worth times 1 + sociability/2); acknowledging praise
+       approach      asking for help (worth times 1 + approach/2)
+       warmth        acknowledging (with sociability); tact (Tact) when what it would say offends someone present:
+                     empathetic (0.5 up) withholds it, between softens it (stupid => not very clever: Soften), blunt
+                     (below 0) says it as it is
+       humor         a lighter acknowledgement (Thank you, I try my best.)
+       energy        acknowledgements exclaimed
+     PROBLEM: perception (observant..intuitive) changes nothing yet: it should weigh guesses (opinions, predictions)
+       against what's told
+     PROBLEM: traits don't change with experience (praise for being funny, a listener who likes it brief) */
+  struct TraitAsk { uint32_t who = 0; std::string trait; double by = 0; };
+  std::vector<TraitAsk> traitAsks;
+  std::string lastAct = "talk";  //what was just done: math (a proof), or talk (Situation)
+  //The situation it's in: help (someone talking has a need), math (a proof was just asked), story (a story's timeline
+  //is open), talk
+  std::string Situation() const {
+    for (const Fact& f : facts) {
+      if (f.generic || !f.sure.Believed()) { continue; }
+      bool neg = false;
+      uint32_t c = Untensed(f.term, neg);
+      if (!neg && T(c).k == TK::App && Arity(c) == 2 && HeadName(c) == "being" && RefId(Arg(c, 1)) == listener && !AimsOf(Arg(c, 2)).empty()) { return "help"; }
+    }
+    if (lastAct == "math") { return "math"; }
+    return line > 0 ? "story" : "talk";
+  }
+  //How much of trait (a personality scale: humor) it has now, -1..1
+  double Trait(const std::string& trait) const {
+    double v = persona.base.count(trait) ? persona.base.at(trait) : 0;
+    if (auto it = persona.shifts.find(Situation()); it != persona.shifts.end() && it->second.count(trait)) { v += it->second.at(trait); }
+    for (const TraitAsk& a : traitAsks) { if (a.who == listener && a.trait == trait) { v += a.by; } }
+    return std::clamp(v, -1.0, 1.0);
+  }
+  //The personality scale adjective n is on (funny: humor), "" if none
+  static std::string TraitOf(uint32_t n) {
+    uint32_t p = Concept("personality");
+    if (!n || !p || !tree.IsAnc(n, p)) { return ""; }
+    while (n && tree.nodes[n].parent != p) { n = tree.nodes[n].parent; }
+    return n ? tree.Name(n) : "";
+  }
+  //How to say what would offend: 'w' withhold, 's' soften, 'p' plainly (by warmth)
+  char Tact() const {
+    double w = Trait("warmth");
+    return w >= 0.5 ? 'w' : w >= 0 ? 's' : 'p';
+  }
+  /* t said kindly: a low word on an evaluative scale (stupid) as its scale's high word, denied and hedged (not very
+     clever); bad as not very good */
+  static uint32_t Soften(uint32_t t) {
+    Term x = T(t);
+    if (x.k == TK::App) {
+      std::vector<uint32_t> a;
+      for (size_t i = 1; i < x.args.size(); i++) { a.push_back(Soften(x.args[i])); }
+      return MkApp(x.args[0], a);
+    }
+    if (Goodness(t) >= 0) { return t; }
+    uint32_t n = NodeOf(t), sc = tree.nodes[n].parent;
+    for (uint32_t k = 1; k < tree.nodes.size(); k++) {
+      if (tree.nodes[k].parent != sc || !tree.nodes[k].live || !tree.Flag(k, "high")) { continue; }
+      uint32_t c = tree.nodes[k].name;
+      return MkApp(Word("not", "adverb"), {MkApp(Word("very", "adverb"), {MkWord(tree.senses[c].sym, c)})});
+    }
+    return t;
+  }
+  //t as it'd be said with tact; 0 if withheld
+  uint32_t Tactful(uint32_t t) const {
+    if (!Offends(t)) { return t; }
+    char m = Tact();
+    return m == 'w' ? 0 : m == 's' ? Soften(t) : t;
+  }
+  //Praise or thanks acknowledged as its personality has it ("" for nothing): You are welcome. Thank you. I am sorry.
+  std::string Acknowledge(uint32_t t, int praise) const {
+    double social = Trait("sociability") + Trait("warmth");
+    std::string end = Trait("energy") > 0.3 ? "!" : ".";
+    if (praise < 0) { return Trait("warmth") > 0.2 ? "I am sorry" + end : ""; }
+    if (social <= 0.2) { return ""; }
+    bool thanks = false;
+    uint32_t th = Concept("thanking");
+    std::function<void(uint32_t)> walk = [&](uint32_t u) {
+      Term x = T(u);
+      if (x.k == TK::App) { for (uint32_t a : x.args) { walk(a); } return; }
+      if (uint32_t n = NodeOf(u); n && th && (n == th || tree.IsAnc(n, th))) { thanks = true; }
+    };
+    walk(t);
+    if (thanks) { return "You are welcome" + end; }
+    return Trait("humor") > 0.3 ? "Thank you, I try my best" + end : "Thank you" + end;
+  }
+
   /******************** RECOUNT ***********************/
   //Is e the only referent its bare noun could mean? Then "the dog" is enough
   bool Unique(const Entity& e) const {
@@ -4459,7 +4587,8 @@ struct World {
     const Entity& e = ents[id];
     bool first = !said[id];
     said[id] = true;
-    if (id == SPEAKER) { return Word("you", "pronoun"); }
+    //if (id == SPEAKER) { return Word("you", "pronoun"); }
+    if (id == SPEAKER || (id == listener && id != SELF)) { return Word("you", "pronoun"); }  //whoever it's talking to ([Mary] ...)
     if (id == SELF) { return Word("me", "pronoun"); }
     if (e.name) { return e.name; }
     if (e.pron && std::ranges::find(e.members, SELF) != e.members.end()) { return Word("us", "pronoun"); }  //we, in thought

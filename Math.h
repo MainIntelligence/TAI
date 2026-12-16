@@ -1285,7 +1285,8 @@ struct Math {
   /* A written relation as a statement: a = b is being (a is b), a > b greater than, a ≥ b at least, a ≠ b not */
   static uint32_t StatementOf(const Ex& e) {
     uint32_t l = TermOf(e.a[0]), r = TermOf(e.a[1]);
-    if (e.op == ">" || e.op == "<") { r = MkApp(World::Word("than", "preposition"), {MkSym(syms.Get(e.op == ">" ? "greater*" : "less*")), r}); }
+    //if (e.op == ">" || e.op == "<") { r = MkApp(World::Word("than", "preposition"), {MkSym(syms.Get(e.op == ">" ? "greater*" : "less*")), r}); }
+    if (e.op == ">" || e.op == "<") { r = MkApp(World::Word("than", "preposition"), {Comparing(e.op == ">"), r}); }
     else if (e.op == "≥" || e.op == "≤") { r = MkApp(World::Word("at", "preposition"), {MkSym(syms.Get(e.op == "≥" ? "least*" : "most*")), r}); }
     else if (e.op == "≠") { r = MkApp(World::Word("not"), {r}); }
     return World::Present(MkApp(World::Word("be", "action"), {l, r}));  //as said: be(...), being the concept
@@ -2817,6 +2818,21 @@ struct Math {
     for (const std::string& l : ls) { s += (i ? i + 1 == ls.size() ? " and " : ", " : "") + Lt(l); i++; }
     return "Let " + s + (ls.size() > 1 ? " be any numbers." : " be any number.");
   }
+  /* Comparing numbers (Parser.h ADJECTIVE SENSES): COMPARATIVE(great@magnitude) is greater, of numbers; a magnitude
+     adjective high on its scale is >, low <. 1, -1, or 0 if c isn't one (greater* as guessed is read below) */
+  static int Magnitude(uint32_t c) {
+    if (World::T(c).k != TK::App || World::Arity(c) != 1 || World::Name(World::Head(c)) != "COMPARATIVE") { return 0; }
+    uint32_t n = World::NodeOf(World::Arg(c, 1)), m = World::Concept("magnitude");
+    if (!n || !m || !tree.IsAnc(n, m)) { return 0; }
+    return tree.Flag(n, "high") ? 1 : tree.Flag(n, "low") ? -1 : 0;
+  }
+  //greater (more: true) or less, said of numbers: COMPARATIVE(great@magnitude), less* while less has no magnitude sense
+  static uint32_t Comparing(bool more) {
+    uint32_t n = more ? World::Concept("great@magnitude") : 0;
+    if (!n) { return MkSym(syms.Get(more ? "greater*" : "less*")); }
+    uint32_t c = tree.nodes[n].name;
+    return MkApp(MkSym(syms.Get("COMPARATIVE")), {MkWord(tree.senses[c].sym, c)});
+  }
   /* A comparison said as what something is: than(greater, F) (greater, more, bigger: '>'; less, smaller: '<'), or
      an amount word's range (at least three: 3..4.5..9 'g'; more than three: 3..4.8..9 '>', its typical a little
      higher; at most three: 0..2.4..3 'l'; less than, under three: 0..2.1..3 '<'). r: what it's compared with.
@@ -2824,6 +2840,7 @@ struct Math {
   bool Compare(uint32_t x, char& rel, uint32_t& r) const {
     auto plain = [](std::string n) { while (n.ends_with("*")) { n.pop_back(); } return n; };
     if (World::T(x).k == TK::App && World::Arity(x) == 2 && World::Name(World::Head(x)) == "than") {
+      if (int m = Magnitude(World::Arg(x, 1))) { rel = m > 0 ? '>' : '<'; r = World::Arg(x, 2); return true; }  //greater: great@magnitude
       std::string c = plain(World::Name(World::Arg(x, 1)));
       if (c == "greater" || c == "more" || c == "bigger" || c == "larger") { rel = '>'; }
       else if (c == "less" || c == "smaller" || c == "fewer") { rel = '<'; }
@@ -3542,7 +3559,8 @@ struct Math {
   uint32_t Strict(uint32_t t) const {
     char rel;
     uint32_t r;
-    if (World::T(t).k == TK::Sym && Compare(t, rel, r) && (rel == '>' || rel == '<')) { return MkApp(World::Word("than", "preposition"), {MkSym(syms.Get(rel == '>' ? "greater*" : "less*")), r}); }
+    //if (World::T(t).k == TK::Sym && Compare(t, rel, r) && (rel == '>' || rel == '<')) { return MkApp(World::Word("than", "preposition"), {MkSym(syms.Get(rel == '>' ? "greater*" : "less*")), r}); }
+    if (World::T(t).k == TK::Sym && Compare(t, rel, r) && (rel == '>' || rel == '<')) { return MkApp(World::Word("than", "preposition"), {Comparing(rel == '>'), r}); }
     if (World::T(t).k != TK::App) { return t; }
     std::vector<uint32_t> a;
     for (int i = 1; i <= World::Arity(t); i++) { a.push_back(Strict(World::Arg(t, i))); }
@@ -3769,7 +3787,9 @@ inline bool SayWritten(uint32_t t, bool clause, std::string& out) {
     std::string op = "=";
     if (World::T(r).k == TK::App && World::Arity(r) == 2) {
       std::string h = World::Name(World::Head(r)), c = World::Name(World::Arg(r, 1));
-      if (h == "than" && (c == "greater*" || c == "less*")) { op = c == "greater*" ? ">" : "<"; r = World::Arg(r, 2); }
+      //if (h == "than" && (c == "greater*" || c == "less*")) { op = c == "greater*" ? ">" : "<"; r = World::Arg(r, 2); }
+      if (int m = h == "than" ? Math::Magnitude(World::Arg(r, 1)) : 0) { op = m > 0 ? ">" : "<"; r = World::Arg(r, 2); }
+      else if (h == "than" && (c == "greater*" || c == "less*")) { op = c == "greater*" ? ">" : "<"; r = World::Arg(r, 2); }
       else if (h == "at" && (c == "least*" || c == "most*")) { op = c == "least*" ? "≥" : "≤"; r = World::Arg(r, 2); }
     }
     Ex a, b;

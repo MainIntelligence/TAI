@@ -61,7 +61,8 @@ constexpr int SEG_MARGIN = 4;  //a plan ending within this many tokens of a cut-
 constexpr float SEG_DIST = 1.0f;
 constexpr float PAUSE_W = 1.5f;    //a sentence ending at a pause (a written . or !), or paid for each pause inside one: a cue, never a rule
 constexpr float RISE_W = 1.0f;     //a sentence ending where the voice rose (a written ?): a hint, never needed   //how much of the distance paid finding sentence ends leaves out (Item::dist)     //tokens read ahead to place the first sentence's end
-constexpr float MISFIT_PEN = 1.0f;  //per noun argument outside its head's expectations (TypeTree::Fits)
+constexpr float MISFIT_PEN = 1.0f;
+constexpr float ADJ_FIT_W = 0.5f;   //an adjective whose expectations name what it describes (great@magnitude: [number], n is greater than m): its sense, over one that says nothing  //per noun argument outside its head's expectations (TypeTree::Fits)
 
 inline uint32_t SYM_COMMAND = syms.Get("COMMAND");
 inline uint32_t SYM_YOU = syms.Get("you");
@@ -102,6 +103,82 @@ struct Parser {
   const Context* base = &context;            //the conversation this sentence is read in
   Context local;                             //base plus this sentence's own words
 
+  /* ADJECTIVE SENSES. Homograph adjectives are told apart by what they describe, as verbs by their arguments: an
+     adjective's expectations (slot 0: what it's said of) name kinds, and a number as said (a numeral, a letter,
+     arithmetic, a formula, a noun under number) is a number. great@goodness (a great idea) and great@magnitude
+     (expects [number]: n is greater than two times n) are two concepts: said of numbers on each side of than, the
+     magnitude sense fits and gets ADJ_FIT_W; said of a thing that isn't one, MISFIT_PEN. Adjectives with no
+     expectations are judged as before (not at all) */
+  //Is t a number as said: 3, two, n*, times(n, n), $n²$, the sum (a noun under number)?
+  static bool Numeric(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k == TK::Sym) {
+      std::string w = syms.Name(x.v);
+      if (!w.empty() && (std::isdigit((unsigned char)w[0]) || w[0] == '$')) { return true; }
+      if (w.size() == 2 && w[1] == '*' && std::isalpha((unsigned char)w[0])) { return true; }  //n*: a letter
+      if (x.s) {
+        uint32_t nd = tree.senses[x.s].node;
+        std::string err;
+        uint32_t num = tree.Find("number@thing", err);
+        if (tree.PropOf(nd, "value")) { return true; }  //two
+        if (num && (nd == num || tree.IsAnc(nd, num))) { return true; }
+      }
+      return false;
+    }
+    if (x.k != TK::App) { return false; }
+    Term f = terms.Get(x.args[0]);
+    if (f.k == TK::Sym && f.s && tree.Branch(tree.senses[f.s].node) == "operator") { return true; }  //times(n, n)
+    if (f.k == TK::Sym && f.s && tree.Branch(tree.senses[f.s].node) == "determiner" && x.args.size() == 2) { return Numeric(x.args[1]); }  //the sum
+    if (f.k == TK::Sym && syms.Name(f.v) == "of" && x.args.size() == 3) { return Numeric(x.args[1]); }  //the sum of ...
+    return false;
+  }
+  //How well adjective sense adj fits what it's said of (subj; and what it's compared with, other, if any): ADJ_FIT_W,
+  //0 (no expectations, or nothing known of subj), -MISFIT_PEN
+  static float AdjFit(uint32_t adj, uint32_t subj, uint32_t other) {
+    if (!adj) { return 0; }
+    const auto* ex = tree.Expect(tree.senses[adj].node);
+    if (!ex || ex->empty() || (*ex)[0].empty()) { return 0; }
+    std::string err;
+    uint32_t num = tree.Find("number@thing", err);
+    auto fits = [&](uint32_t t, int& known) {
+      bool numeric = Numeric(t);
+      uint32_t s = ArgSense(t);
+      bool noun = s && tree.Branch(tree.senses[s].node) == "noun";
+      if (!numeric && !noun) { return true; }  //nothing known of it
+      known++;
+      for (uint32_t n : (*ex)[0]) {
+        if (numeric && num && (num == n || tree.IsAnc(num, n))) { return true; }
+        if (noun && tree.IsA(s, n)) { return true; }
+      }
+      return false;
+    };
+    int known = 0;
+    bool ok = fits(subj, known) && (!other || fits(other, known));
+    if (!ok) { return -MISFIT_PEN; }
+    return known ? ADJ_FIT_W : 0;
+  }
+  //The adjective senses in t that have homographs among adjectives (great: goodness, magnitude), combined: items that
+  //differ only there are both kept (Add), since what the adjective is said of may come later
+  static uint64_t AdjKey(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k == TK::Sym) {
+      if (!x.s || tree.Branch(tree.senses[x.s].node) != "adjective") { return 0; }
+      int n = 0;
+      for (uint32_t s : tree.SensesOf(tree.Name(tree.senses[x.s].node))) { if (tree.Branch(tree.senses[s].node) == "adjective") { n++; } }
+      return n > 1 ? x.s : 0;
+    }
+    uint64_t k = 0;
+    for (uint32_t a : x.args) { k = k * 1000003 + AdjKey(a); }
+    return k;
+  }
+  //The adjective sense of a predicate (great, COMPARATIVE(great), very(great)), 0 if none
+  static uint32_t AdjSense(uint32_t a) {
+    Term x = terms.Get(a);
+    if (x.k == TK::Sym) { return x.s && tree.Branch(tree.senses[x.s].node) == "adjective" ? x.s : 0; }
+    if (x.k == TK::App && x.args.size() == 2) { return AdjSense(x.args[1]); }  //COMPARATIVE(great), very(great)
+    return 0;
+  }
+
   /* Penalty for every argument in t that doesn't fit what its head expects (negative or 0).
      Item scores include Fit of their term: combining adds Fit(new) - Fit(parts), so nothing is counted twice */
   float Fit(uint32_t t) {
@@ -119,6 +196,13 @@ struct Parser {
       //"played baseball for two hours" is about the playing, not a baseball-for-two-hours
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.Branch(tree.senses[h.s].node) == "preposition" &&
           !tree.Attaches(ArgSense(x.args[2]), ArgSense(x.args[1]))) { f -= MISFIT_PEN; }
+      //be(n, great), be(n, than(COMPARATIVE(great), m)): the adjective's sense by what it's said of (ADJECTIVE SENSES)
+      if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.Name(tree.senses[h.s].node) == "being") {
+        uint32_t a = x.args[2], other = 0;
+        Term ax = terms.Get(a);
+        if (ax.k == TK::App && ax.args.size() == 3 && syms.Name(terms.Get(ax.args[0]).v) == "than") { other = ax.args[2]; a = ax.args[1]; }
+        f += AdjFit(AdjSense(a), x.args[1], other);
+      }
     }
     fits[t] = f;
     return f;
@@ -135,7 +219,9 @@ struct Parser {
     uint32_t hs = ArgSense(it.term);
     for (int i = 0; i < cell.size(); i++) {
       //if (cell[i].cat == it.cat && ArgSense(cell[i].term) == hs && cell[i].gap == it.gap) {
-      if (cell[i].cat == it.cat && ArgSense(cell[i].term) == hs && cell[i].gap == it.gap && Present(cell[i].term) == Present(it.term)) {  //hit: past and present both kept (she hit him: agreement picks)
+      //if (cell[i].cat == it.cat && ArgSense(cell[i].term) == hs && cell[i].gap == it.gap && Present(cell[i].term) == Present(it.term)) {  //hit: past and present both kept (she hit him: agreement picks)
+      if (cell[i].cat == it.cat && ArgSense(cell[i].term) == hs && cell[i].gap == it.gap && Present(cell[i].term) == Present(it.term) &&
+          AdjKey(cell[i].term) == AdjKey(it.term)) {  //and is greater than: both greats kept until the subject picks (ADJECTIVE SENSES)
         if (it.score > cell[i].score) { cell[i] = it; }
         return;
       }

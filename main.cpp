@@ -129,7 +129,7 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     size_t arrow = line.find("=>");
     if (line.empty() || line.starts_with("//") || arrow == std::string::npos) { continue; }
     std::string input = line.substr(0, arrow), want = line.substr(arrow + 2), mode;
-    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:", "turns:", "thinking:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
+    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:", "turns:", "thinking:", "personality:", "implies:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
     while (!input.empty() && input.back() == ' ') { input.pop_back(); }
     while (!input.empty() && input.front() == ' ') { input.erase(0, 1); }
     while (!want.empty() && std::isspace((unsigned char)want.front())) { want.erase(0, 1); }
@@ -171,6 +171,11 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
       got = tai.Recount();
     } else if (mode == "turns:" || mode == "thinking:") {
       got = turnsGot;
+    } else if (mode == "implies:") {  //what its conclusions imply, thought (World.h SHARING)
+      for (const std::string& c : tai.Implications()) { got += (got.empty() ? "" : " | ") + c; }
+    } else if (mode == "personality:") {  //its traits after the text, in the situation it's in (World.h PERSONALITY)
+      got = tai.Now();
+      for (const std::string& p : tai.Personality()) { got += " | " + p; }
     } else if (mode == "detail:") {  //how much it would say to whoever told the text (World.h LISTENER)
       std::ostringstream o;
       o << tai.Detail();

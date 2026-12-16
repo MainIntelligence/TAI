@@ -104,6 +104,14 @@ marked `PROBLEM:` and finished work marked `DONE:`.
 - The thinking loop asks for help only when a question is hard (it can't answer it itself) and important
   (an open goal is about it), tells conclusions the listener would want, and answers "what are you thinking
   about?" unless that would offend someone present (World.h SHARING).
+- Personality (Data/personality.txt, World.h PERSONALITY): traits on scales from the dictionary (serious..funny,
+  blunt..empathetic, reserved..outgoing, ...), shifted by the situation (math, story, help) and by requests (be
+  serious). They decide how it acknowledges praise, how much it says, asks and tells, and its tact: withholding,
+  softening ("not very clever") or saying plainly what would offend someone present.
+- Conclusions carry implications, thought but not said; one is worth telling if what it implies matters to the
+  listener ("Tweety flies" to someone who wants a fast pet).
+- Homograph adjectives are told apart by what they describe: "a great idea" (goodness) vs "n is greater than m"
+  (magnitude, which expects numbers).
 - Writing's punctuation stands for speech cues: ? is rising pitch, . and ! a pause; both are weighed when
   finding where sentences end, never treated as rules.
 - **Numbers are fractions, exponents can be letters.** Coefficients are exact rationals (`1/2 + 1/3 = 5/6`,

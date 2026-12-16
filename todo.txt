@@ -210,7 +210,23 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
    withholding)
  PROBLEM: praise reinforces kinds of saying, salience and root goals; not methods (which proof method worked) nor
    beliefs; praise isn't acknowledged (thank you back)
- PROBLEM: "great" as a goodness adjective makes "greater than" a comparative (math reads greater*): left out
+ //PROBLEM: "great" as a goodness adjective makes "greater than" a comparative (math reads greater*): left out
+ - adjective senses by what they describe (Parser.h ADJECTIVE SENSES: AdjFit, Numeric, AdjKey): great@goodness and
+   great@magnitude ([number@thing]); Math reads and writes COMPARATIVE(great@magnitude) (Magnitude, Comparing)
+ - personality (World.h PERSONALITY, Persona.h, Data/personality.txt): trait scales in the dictionary; base, situation
+   shifts (Situation: math, story, help, talk), requests (be serious); verbosity, sociability, approach scale what's
+   said, told, asked; acknowledging praise (Acknowledge); tact by warmth (Tactful: withhold, Soften, plain); evaluative
+   scales under goodness (intelligence, beauty, manners) give softened words
+ - implications (World::Implications): conclusions resting on a conclusion, thought not said; Interest takes the most
+   an implication is worth (IMPLIED_W); goals count a wanted thing and its traits (I want a fast pet)
+ - whoever it talks to is "you" when said ([John] ... why? You told me)
+ - praise doesn't reinforce the proof method: which method works depends on the problem, not on thanks (by design)
+ PROBLEM: "less" has no magnitude sense yet (less than is read as a phrase or less*); few adjectives have
+   expectations, so most homographs still fall to context and order
+ PROBLEM: perception (observant..intuitive) changes nothing; humor only flavors acknowledgements (no jokes); traits
+   don't change with experience
+ PROBLEM: implications are only conclusions already drawn; what a conclusion would change for someone's goals (met,
+   failed) isn't weighed yet
  PROBLEM: reordering and identities are bag work, not rules used, so a listener who finds it vague gets nothing more
  PROBLEM: in Words proofs the rules are still written with symbols (the distributivity of · over +, xᵃxᵇ = xᵃ⁺ᵇ);
    starts of an induction (numbers worked out) cite nothing; x·x = x² cites xᵃxᵇ = xᵃ⁺ᵇ, which can read as noise
