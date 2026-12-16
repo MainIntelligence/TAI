@@ -163,8 +163,16 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
    4ⁿ = 2²ⁿ, 6ⁿ/3ⁿ = 2ⁿ, (1/2)ⁿ = 2⁻ⁿ); a pattern's operands match in any order where a letter is limited
  - NormOld, ByLaws, numberForm (Algebra.h) and NumberForm/MergeSums (Math.h) retired (commented); "what is" and
    simplify on a number write the engine's form with Math.h's number writer (FromPoly: 10ⁿ, 2ⁿ⁺¹, 4ⁿ⁺¹/3)
- PROBLEM: Poly is still the proof methods' view (multipliers, monomials: Divides, NonNeg, Linear); they could read the
-   engine's Ex directly, and their steps aren't cited by the rules used
+ //PROBLEM: Poly is still the proof methods' view (multipliers, monomials: Divides, NonNeg, Linear); they could read the
+ //  engine's Ex directly, and their steps aren't cited by the rules used (done below: Ex directly)
+ PROBLEM: the proof methods' steps aren't cited by the engine's rules used (x plus y is 2k + 2m: by what)
+ - the proof methods (direct, contradiction, cases, induction, comparisons, function recursion, sums) read the
+   engine's Ex directly (Math.h NUMBERS IN NORMAL FORM): Work names values by what they are (@f(1 + n)) for the
+   engine, numerals in one form (0.3 = 3/10); Summands, MultOf, ConstOf, Divides, ValuesIn, ValueAlone, Linear,
+   FreeLetters read; Add, Minus, Mul, Scale, Put, PutAt work; sums are Σ nodes (index #i) unfolded by their own
+   recursion (Unfold), written with the letter read (sumLook); Poly, polyApps, sumDefs retired (commented)
+ PROBLEM: Math.h keeps every replaced Poly function commented beside its Ex version (about 1300 lines): prune once
+   the Ex versions have settled
  PROBLEM: AC matching (operands in any order) only for rules with limited letters (all rules: 4x slower, other rules
    fire); x·xⁿ isn't merged (x isn't x¹ for the merge rule), (−1)²ⁿ isn't 1
 

@@ -93,8 +93,8 @@ marked `PROBLEM:` and finished work marked `DONE:`.
   them (the commutativity of + on matrices, the vector 𝟎 that 0u is for every u, the associativity of · on matrices),
   and prunes those the rest explain. Simplifying letters of that kind then uses them: `v + 0u + 1u = u + v`.
 - **Numbers too.** Proofs about numbers (induction, parity, inequalities) run on the same engine: their normal forms
-  come from `Data/algebra.txt`'s rules (powers included: `one way:` rules, letters limited to numerals), and Math.h's
-  `Poly` is only how the proof methods read a normal form's terms.
+  come from `Data/algebra.txt`'s rules (powers included: `one way:` rules, letters limited to numerals), and the proof methods read
+  the engine's expressions directly (Math.h NUMBERS IN NORMAL FORM).
 - **Numbers are fractions, exponents can be letters.** Coefficients are exact rationals (`1/2 + 1/3 = 5/6`,
   `0.1 + 0.2 = 0.3`); powers like `2ⁿ⁺¹ = 2·2ⁿ`, `6ⁿ/3ⁿ = 2ⁿ` are in normal form, so geometric sums
   (`9/10 + … + 9/10ⁿ = 1 − 1/10ⁿ`) and `2ⁿ ≥ n + 1` are proved by induction. Limits (`0.999… = 1`) and existence
