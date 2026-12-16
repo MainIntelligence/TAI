@@ -683,6 +683,15 @@ implies: Tweety is a bird. birds fly. an animal is fast if it flies. => Tweety f
 turns: [Mary] Tweety is a bird. [John] birds fly. an animal is fast if it flies. [Mary] I want a fast pet. => Tweety flies.
 turns: [Mary] Tweety is a bird. [John] birds fly. an animal is fast if it flies. [Mary] I want a pet. => 
 reply: the idea was great. that was great => Thank you.
+forget: 60 the dog ran. I am hungry. I want to eat an apple. => The dog ran. You are hungry. You want to eat an apple.
+forget: 120 the dog ran. I am hungry. I want to eat an apple. => You are hungry. You want to eat an apple.
+forget: 120 Tweety is a bird. birds fly. | does Tweety fly? =>  | I do not know.
+forget: 120 Tweety is a bird. birds fly. | does a bird fly? =>  | Yes, a bird flies.
+forget: 120 the dog ran. | did the dog run? =>  | I do not know.
+forget: 120 Tweety is a bird. Tweety is a bird. Tweety is a bird. => Tweety is a bird.
+forget: 200 Tweety is a bird. Tweety is a bird. Tweety is a bird. => 
+personality: you are funny. be cold. => talk | humor -0.2 (serious..funny) | verbosity 0 (straightforward..talkative) | sociability 0.3 (reserved..outgoing) | perception 0 (observant..intuitive) | warmth -0.2 (blunt..empathetic) | approach 0.3 (avoidant..prospecting) | energy 0 (calm..energetic)
+personality: it is snowing. be cold. => talk | humor -0.2 (serious..funny) | verbosity 0 (straightforward..talkative) | sociability 0.3 (reserved..outgoing) | perception 0 (observant..intuitive) | warmth 0.3 (blunt..empathetic) | approach 0.3 (avoidant..prospecting) | energy 0 (calm..energetic)
 personality: prove that 2 + 2 = 4 => math | humor -0.7 (serious..funny) | verbosity 0 (straightforward..talkative) | sociability 0.3 (reserved..outgoing) | perception 0 (observant..intuitive) | warmth 0.1 (blunt..empathetic) | approach 0.3 (avoidant..prospecting) | energy 0 (calm..energetic)
 personality: I am hungry => help | humor -0.2 (serious..funny) | verbosity 0 (straightforward..talkative) | sociability 0.3 (reserved..outgoing) | perception 0 (observant..intuitive) | warmth 0.7 (blunt..empathetic) | approach 0.3 (avoidant..prospecting) | energy -0.2 (calm..energetic)
 personality: once upon a time there was a wolf. be serious. => story | humor -0.5 (serious..funny) | verbosity 0 (straightforward..talkative) | sociability 0.3 (reserved..outgoing) | perception 0 (observant..intuitive) | warmth 0.3 (blunt..empathetic) | approach 0.3 (avoidant..prospecting) | energy 0.2 (calm..energetic)

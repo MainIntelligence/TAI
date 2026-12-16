@@ -110,6 +110,9 @@ marked `PROBLEM:` and finished work marked `DONE:`.
   softening ("not very clever") or saying plainly what would offend someone present.
 - Conclusions carry implications, thought but not said; one is worth telling if what it implies matters to the
   listener ("Tweety flies" to someone who wants a fast pet).
+- Forgetting (World.h FORGETTING): told facts fade unless important or used (rehearsed: said again, given as
+  reasons, recounted, praised; spaced rehearsal lasts longer than massed). The forgotten episode goes, with what
+  it said of individuals; what it taught the dictionary stays. `./tai -pass 120 "text"` shows what's left.
 - Homograph adjectives are told apart by what they describe: "a great idea" (goodness) vs "n is greater than m"
   (magnitude, which expects numbers).
 - Writing's punctuation stands for speech cues: ? is rising pitch, . and ! a pause; both are weighed when

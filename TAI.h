@@ -510,6 +510,22 @@ struct Tai {
     }
     return out;
   }
+  /* Time passes without anything said (World.h FORGETTING): n moments, in which what isn't important or used fades;
+     what fell under recall is forgotten (its episode; what it taught stays) */
+  void Pass(int n) { world.Pass(n); }
+  //What it forgot, in order (as it was held: PRESENT(being(@3, a(dog))))
+  std::vector<std::string> Forgotten() const { return world.forgotten; }
+  //How well it remembers each told fact now, 0..1: "PRESENT(being(@3, a(dog))) 0.71"
+  std::vector<std::string> Memories() const {
+    std::vector<std::string> out;
+    for (const Fact& f : world.facts) {
+      if (!f.Heard()) { continue; }
+      std::ostringstream o;
+      o << TermStr(f.term) << " " << std::round(world.Recall(f) * 100) / 100;
+      out.push_back(o.str());
+    }
+    return out;
+  }
   std::string Now() const { return world.Situation(); }  //the situation it is in (World::Situation)
   //Sets this mind's base value of trait (-1..1); false if trait isn't a personality scale
   bool SetTrait(const std::string& trait, double v) {
@@ -812,6 +828,7 @@ struct Tai {
   std::string SayTerm(uint32_t t) { Speaker sp; bool ok; return sp.Say(t, ok); }
   //One step of thought: what was thought (or said to someone), "" if there's nothing to do
   std::string Step() {
+    world.Pass();  //a moment of thought: memories fade (World.h FORGETTING)
     if (!branches.empty()) {  //a question: answered
       Branch b = branches.back();
       branches.pop_back();
