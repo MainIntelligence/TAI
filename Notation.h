@@ -1168,7 +1168,15 @@ struct Binding {
   std::map<std::string, std::pair<std::vector<std::string>, Ex>> seqFn;  //... or its general part, in its indices: (a₁ … aₙ) matched (x₁ … xₘ)
   std::set<std::string> idx;  //the pattern's family indices here (aᵢ with i one: the general part)
   bool any = false;  //a law's plain letters match anything; a definition's only numbers (x ⊕ y on numbers)
+  std::set<std::string> lits;  //letters that only take numerals (Data/algebra.txt: where c is a numeral)
 };
+//Is t a numeral: 3, 2.5, −4, 1/2 (Rewrite.h Lit, for matching)
+inline bool NumeralEx(const Ex& t) {
+  if (t.IsNum()) { return true; }
+  return (t.op == "/" && t.a.size() == 2 && t.a[0].IsNum() && t.a[1].IsNum()) || (t.op == "neg" && t.a.size() == 1 && t.a[0].IsNum());
+}
+//Is op commutative and associative where t is (Rewrite.h IsBag): its operands then match in any order
+inline std::function<bool(const std::string&, const Ex&)> bagOp;
 /* Sizes that a match says are equal (the n of (a₁ … aₙ) + (b₁ … bₙ) is u's and v's size: they're one), for proofs
    about any structures of a kind (Algebra.h Generic): #u and #v are one size from then on */
 inline std::map<std::string, std::string> sizeEq;
@@ -1213,6 +1221,7 @@ inline bool Match(const Ex& p, const Ex& t, const std::set<std::string>& metas, 
   if (p.IsVar() && metas.contains(p.name)) {
     //if (auto it = b.v.find(p.name); it != b.v.end()) { return it->second == t; }
     if (auto it = b.v.find(p.name); it != b.v.end()) { return it->second == t || SameSize(it->second, t); }
+    if (b.lits.contains(p.name) && !NumeralEx(t)) { return false; }
     if (!Fits(p.name, t, b)) { return false; }
     b.v[p.name] = t;
     return true;
@@ -1240,6 +1249,24 @@ inline bool Match(const Ex& p, const Ex& t, const std::set<std::string>& metas, 
     else if (p.name != t.name) { return false; }
   }
   else if (p.name != t.name && !(p.op == "of" && metas.contains(p.name))) { return false; }
+  if (p.a.size() == 2 && !b.lits.empty() && p.op != "Σ" && bagOp && bagOp(p.op, t)) {  //x + c against 1 + n: operands in any order (only where a letter takes numerals: else the plain order, as the rules were written)
+    Binding keep = b;
+    if (Match(p.a[0], t.a[0], metas, b) && Match(p.a[1], t.a[1], metas, b)) { return true; }
+    std::vector<Ex> xs;
+    std::function<void(const Ex&)> ops = [&](const Ex& x) { if (x.op == t.op && x.a.size() == 2) { ops(x.a[0]); ops(x.a[1]); } else { xs.push_back(x); } };
+    ops(t);
+    for (size_t i = 0; i < xs.size(); i++) {  //one operand for one side, the rest for the other
+      Ex rest;
+      bool any = false;
+      for (size_t k = 0; k < xs.size(); k++) { if (k != i) { rest = any ? Ex::Op(t.op, {rest, xs[k]}) : xs[k]; any = true; } }
+      for (int s = 0; s < 2; s++) {
+        b = keep;
+        if (Match(p.a[s], xs[i], metas, b) && Match(p.a[1 - s], rest, metas, b)) { return true; }
+      }
+    }
+    b = keep;
+    return false;
+  }
   for (size_t k = 0; k < p.a.size(); k++) { if (!Match(p.a[k], t.a[k], metas, b)) { return false; } }
   return true;
 }
