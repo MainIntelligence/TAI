@@ -510,9 +510,33 @@ struct Tai {
     }
     return out;
   }
+  /* What told events did to whom (World.h EMOTIONS), in told order: "The wolf wanted to eat the first pig: the first
+     pig afraid", and surprised (how much) when the mind expected otherwise */
+  std::vector<std::string> Emotions() {
+    std::vector<std::string> out;
+    std::vector<bool> said(world.ents.size(), true);
+    for (const Fact& f : world.facts) {
+      if (f.felt.empty() && f.surprise < World::SURPRISED_AT) { continue; }
+      bool against = !f.just.empty() && std::ranges::all_of(f.just, [](const Just& j) { return j.against; });  //as told: Tweety does not fly
+      std::string s = Unend(SayTerm(world.Speakable(against ? World::Negated(f.term) : f.term, said))) + ":";
+      bool first = true;
+      for (const Feeling& x : f.felt) {
+        std::string who = Lower1(Unend(SayTerm(world.Speakable(World::Ref(x.who), said))));
+        s += std::string(first ? " " : ", ") + who + " " + x.kind;
+        first = false;
+      }
+      if (f.surprise >= World::SURPRISED_AT) {
+        std::ostringstream o;
+        o << std::round(f.surprise * 100) / 100;
+        s += std::string(first ? " " : ", ") + "surprised " + o.str();
+      }
+      out.push_back(s);
+    }
+    return out;
+  }
   /* Time passes without anything said (World.h FORGETTING): n moments, in which what isn't important or used fades;
      what fell under recall is forgotten (its episode; what it taught stays) */
-  void Pass(int n) { world.Pass(n); }
+  void Pass(int n) { world.Pass(n); FadeThoughts(); }
   //What it forgot, in order (as it was held: PRESENT(being(@3, a(dog))))
   std::vector<std::string> Forgotten() const { return world.forgotten; }
   //How well it remembers each told fact now, 0..1: "PRESENT(being(@3, a(dog))) 0.71"
@@ -521,7 +545,7 @@ struct Tai {
     for (const Fact& f : world.facts) {
       if (!f.Heard()) { continue; }
       std::ostringstream o;
-      o << TermStr(f.term) << " " << std::round(world.Recall(f) * 100) / 100;
+      o << TermStr(f.term) << " " << std::round(world.Recall(f) * 100) / 100 << " (gist " << std::round(f.gist * 100) / 100 << ")";
       out.push_back(o.str());
     }
     return out;
@@ -732,7 +756,7 @@ struct Tai {
   }
   const World& Situation() const { return world; }
   //Forget the conversation: the working context and the situation model
-  void Forget() { context.Clear(); world.Clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); said.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  void Forget() { context.Clear(); world.Clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); said.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:
@@ -755,6 +779,20 @@ struct Tai {
   std::vector<Branch> branches;       //the top is worked; none: idle, on the root goals
   std::vector<std::string> thoughts;  //inner speech, in order
   std::vector<uint32_t> thoughtTerms; //each one's meaning (0: none kept), for what it's about (Musing)
+  std::vector<int> thoughtAt;         //the moment each was thought (World::now): thoughts fade first (World.h FADING)
+  /* Thoughts are what can be made again (thought again from what's remembered): their half-life is THOUGHT_W of a
+     told fact's, and the faded are forgotten (what it has worked on, thought, stays: it doesn't redo it)
+     PROBLEM: forgetting that it worked on something should let it think it again */
+  static constexpr double THOUGHT_W = 0.5;
+  void FadeThoughts() {
+    for (size_t i = 0; i < thoughts.size();) {
+      double r = std::pow(0.5, (world.now - thoughtAt[i]) / (World::HALF_LIFE * THOUGHT_W));
+      if (r >= World::FORGET_AT) { i++; continue; }
+      thoughts.erase(thoughts.begin() + i);
+      thoughtTerms.erase(thoughtTerms.begin() + i);
+      thoughtAt.erase(thoughtAt.begin() + i);
+    }
+  }
   std::vector<std::string> said;      //what it said to someone of its own accord: asked, told, advised (World.h SHARING)
   std::vector<std::string> asking;    //what it asked someone, not answered yet
   std::set<std::string> thought;      //what it has worked on already (a question, a word, a story's end, a need)
@@ -766,7 +804,7 @@ struct Tai {
     return Reply(text);
   }
   //Says s as inner speech (kept), and returns it; t its meaning, if any
-  std::string Thinks(const std::string& s, uint32_t t = 0) { thoughts.push_back(s); thoughtTerms.push_back(t); return s; }
+  std::string Thinks(const std::string& s, uint32_t t = 0) { thoughts.push_back(s); thoughtTerms.push_back(t); thoughtAt.push_back(world.now); return s; }
   //Says s to whoever it's talking to too (World.h SHARING), for root goal g
   std::string Tells(const std::string& s, uint32_t t, const std::string& g) { said.push_back(s); world.lastGoal = g; return Thinks(s, t); }
   //What it said to someone of its own accord (asked, told, advised), in order
@@ -829,6 +867,7 @@ struct Tai {
   //One step of thought: what was thought (or said to someone), "" if there's nothing to do
   std::string Step() {
     world.Pass();  //a moment of thought: memories fade (World.h FORGETTING)
+    FadeThoughts();
     if (!branches.empty()) {  //a question: answered
       Branch b = branches.back();
       branches.pop_back();

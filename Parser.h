@@ -335,7 +335,13 @@ struct Parser {
     //X/Y Y => X
     //(a gap left by skipping an object isn't filled by the noun phrase after it: wanted _ to eat + the dog isn't
     //"wanted the dog to eat")
-    if (!(l.gap && lc.arg == CAT_NP && r.cat == CAT_NP) && Applies(lc, false, r.cat, res)) { Put(out, lc.IsMod(), Made(res, Norm(MkApp(l.term, {r.term})), sc - (lc.IsMod() ? dist : 0), lc.IsMod() ? r.head : l.head, l.term, r.term)); }
+    //if (!(l.gap && lc.arg == CAT_NP && r.cat == CAT_NP) && Applies(lc, false, r.cat, res)) { Put(out, lc.IsMod(), Made(res, Norm(MkApp(l.term, {r.term})), sc - (lc.IsMod() ? dist : 0), lc.IsMod() ? r.head : l.head, l.term, r.term)); }
+    if (!(l.gap && lc.arg == CAT_NP && r.cat == CAT_NP) && Applies(lc, false, r.cat, res)) {
+      uint32_t t = Norm(MkApp(l.term, {r.term}));
+      uint32_t subj = lc.arg == CAT_VP && SentLike(res) ? PresentSubject(t) : 0;  //the car almost + hit John: the subject came first, now its verb
+      float pen = subj && !Agrees(subj, t, r.head) ? AGREE_PEN : 0;
+      Put(out, lc.IsMod(), Made(res, t, sc - (lc.IsMod() ? dist : 0) - pen, lc.IsMod() ? r.head : l.head, l.term, r.term));
+    }
     //Y X\Y => X. Bare and to-forms (read, to read) never take a subject on their left: their subject comes from
     //the verb above them (she wanted to read) or is the listener (commands)
     bool nonfinite = rc.IsFunc() && rc.left && rc.arg == CAT_NP && (rc.res == CAT_SB || rc.res == CAT_STO || rc.res == CAT_SPSS);
@@ -479,7 +485,24 @@ struct Parser {
      Only a known number is checked: a singular noun, a plural (PLURAL, and), a pronoun */
   bool Agrees(uint32_t np, uint32_t t, int vh) const {
     if (vh < 0 || vh >= toks.size() || !Present(t)) { return true; }
+    //return Agree(Number(np), Lower(toks[vh]));
+    if (std::string v = PresentVerb(t); !v.empty()) {  //the head an adverb (the car almost hit John): the verb's own form
+      std::vector<std::string> forms = Forms(v);
+      if (std::ranges::find(forms, Lower(toks[vh])) == forms.end()) {
+        for (int i = vh + 1; i < toks.size() && i <= vh + 3; i++) {
+          if (std::ranges::find(forms, Lower(toks[i])) != forms.end()) { return Agree(Number(np), Lower(toks[i])); }
+        }
+      }
+    }
     return Agree(Number(np), Lower(toks[vh]));
+  }
+  //A verb's present forms by its lemma (hunt: hunt hunts; be: is are am)
+  static std::vector<std::string> Forms(const std::string& v) {
+    std::vector<std::string> forms = {v, v + "s", v + "es"};
+    if (v == "be") { forms = {"is", "are", "am"}; }
+    if (v == "have") { forms.push_back("has"); }
+    if (v.ends_with("y")) { forms.push_back(v.substr(0, v.size() - 1) + "ies"); }  //carry, carries
+    return forms;
   }
   /* A relative clause on np (that(np, clause): mammals that hunt, Eurasia that hunts): does its present verb, found
      after the relative word at token rh by its lemma, agree with np? Picks which noun the clause is on */
@@ -515,6 +538,16 @@ struct Parser {
     for (int i = 1; i < x.args.size(); i++) { if (IsClauseish(x.args[i])) { if (std::string v = PresentVerb(x.args[i]); !v.empty()) { return v; } } }
     return "";
   }
+  //The subject of the present clause in t (almost(PRESENT(hit(the(car), John))) => the(car)), 0 if none
+  static uint32_t PresentSubject(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k != TK::App) { return 0; }
+    if (terms.Get(x.args[0]).k == TK::Sym && syms.Name(terms.Get(x.args[0]).v) == "PRESENT") {
+      Term c = terms.Get(x.args[1]);
+      return c.k == TK::App && c.args.size() >= 2 ? c.args[1] : 0;
+    }
+    return x.args.size() == 2 ? PresentSubject(x.args[1]) : 0;
+  }
   static bool IsClauseish(uint32_t t) { return terms.Get(t).k == TK::App; }
   //Person and number n (Number) with the present verb form w: the dog runs, I am, they are; 0 can't tell: agrees
   static bool Agree(char n, const std::string& w) {
@@ -535,7 +568,9 @@ struct Parser {
     if (x.k != TK::App || terms.Get(x.args[0]).k != TK::Sym) { return false; }
     std::string h = syms.Name(terms.Get(x.args[0]).v);
     if (h == "PRESENT") { return true; }
-    return (h == "not" || h == "QUESTION") && x.args.size() == 2 && Present(x.args[1]);
+    //return (h == "not" || h == "QUESTION") && x.args.size() == 2 && Present(x.args[1]);
+    if (h == "PAST" || h == "FUTURE") { return false; }
+    return x.args.size() == 2 && Present(x.args[1]);  //not, QUESTION, an adverb on the clause (the car almost hit John: past)
   }
   /* A noun phrase's person and number: 's' third singular (the dog, John, some number, it), 'p' plural (the dogs,
      we, John and Mary), '1' I, '2' you (sing or plural: agrees like a plural), 0 can't tell (sheep, a guess) */
@@ -929,7 +964,8 @@ inline bool Unknown(const std::string& tok) {
 inline Heard Hear(const std::string& text) {
   Heard h;
   for (const std::string& w : lex.Phrases(lex.Numbers(Tokenize(text, true)))) {
-    if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; } continue; }
+    //if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; } continue; }
+    if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; h.pause.back() = true; } continue; }  //a voice rises, then stops: how did the pig feel? how did the wolf feel?
     if (w == ".") { if (!h.pause.empty()) { h.pause.back() = true; } continue; }
     //Names in a row are one name: North America, New York (PROBLEM: capitals are the cue, which speech hasn't)
     if (!h.toks.empty() && std::isupper((unsigned char)w[0]) && std::isupper((unsigned char)h.toks.back()[0]) && Unknown(w) && Unknown(h.toks.back())) {

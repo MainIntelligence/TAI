@@ -683,12 +683,14 @@ implies: Tweety is a bird. birds fly. an animal is fast if it flies. => Tweety f
 turns: [Mary] Tweety is a bird. [John] birds fly. an animal is fast if it flies. [Mary] I want a fast pet. => Tweety flies.
 turns: [Mary] Tweety is a bird. [John] birds fly. an animal is fast if it flies. [Mary] I want a pet. => 
 reply: the idea was great. that was great => Thank you.
-forget: 60 the dog ran. I am hungry. I want to eat an apple. => The dog ran. You are hungry. You want to eat an apple.
+forget: 30 the dog ran. I am hungry. I want to eat an apple. => The dog ran. You are hungry. You want to eat an apple.
+forget: 60 the dog ran. I am hungry. I want to eat an apple. => You are hungry. You want to eat an apple.
 forget: 120 the dog ran. I am hungry. I want to eat an apple. => You are hungry. You want to eat an apple.
 forget: 120 Tweety is a bird. birds fly. | does Tweety fly? =>  | I do not know.
 forget: 120 Tweety is a bird. birds fly. | does a bird fly? =>  | Yes, a bird flies.
 forget: 120 the dog ran. | did the dog run? =>  | I do not know.
-forget: 120 Tweety is a bird. Tweety is a bird. Tweety is a bird. => Tweety is a bird.
+forget: 75 Tweety is a bird. Tweety is a bird. Tweety is a bird. => Tweety is a bird.
+forget: 75 Tweety is a bird. => 
 forget: 200 Tweety is a bird. Tweety is a bird. Tweety is a bird. => 
 personality: you are funny. be cold. => talk | humor -0.2 (serious..funny) | verbosity 0 (straightforward..talkative) | sociability 0.3 (reserved..outgoing) | perception 0 (observant..intuitive) | warmth -0.2 (blunt..empathetic) | approach 0.3 (avoidant..prospecting) | energy 0 (calm..energetic)
 personality: it is snowing. be cold. => talk | humor -0.2 (serious..funny) | verbosity 0 (straightforward..talkative) | sociability 0.3 (reserved..outgoing) | perception 0 (observant..intuitive) | warmth 0.3 (blunt..empathetic) | approach 0.3 (avoidant..prospecting) | energy 0 (calm..energetic)
@@ -709,3 +711,18 @@ reply: prove that 2^n ≥ n² => By induction on n. When n = 0, 2ⁿ = 1 and n²
 reply: prove that 3^n ≥ 1 => Let n be any number. 3ⁿ − 1 is at least 0, because 3ⁿ ≥ 3⁰ and 3⁰ = 1, so 3ⁿ ≥ 1. So 3ⁿ ≥ 1.
 reply: x is even if and only if x is two times some number prove that 3^n − 1 is even => By induction on n. When n = 0, 3ⁿ − 1 = 0, which is even. Suppose 3ᵏ − 1 is even, for some number k: then 3ᵏ − 1 = 2m for some number m. When n = k + 1, 3ⁿ − 1 = 3ᵏ − 1 + 2·3ᵏ. That is 2·3ᵏ + 2m, because 3ᵏ − 1 = 2m. That is 2(3ᵏ + m), and 3ᵏ + m is a number, so 3ⁿ − 1 is even. So 3ⁿ − 1 is even.
 proof: prove that 2^n > n => By induction on \(n\). When \(n = 0\), \(2^{n} = 1\) and \(n = 0\), and \(1 > 0\). Suppose \(2^{k} > k\), for some number \(k\). When \(n = k + 1\), \(2^{n} = 2^{k + 1}\) and \(n = k + 1\), by the rule \(x^{a + c} = x^{c}x^{a}\). So from \(k\) to \(k + 1\), \(2^{n}\) grows by \(2^{k}\) and \(n\) by \(1\). \(2^{k} \ge 1\). So \(2^{n}\) stays greater than \(n\). So \(2^{n} > n\).
+//EMOTIONS: what events do to goals (fear, relief, disappointment, happy, sad), surprise against what was expected (a conclusion, a
+//habit), a near miss leaves a lesson; FADING: a story fades to its setting, what was felt and its outcome (quotes, habits, dead ends first)
+feels: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => The wolf wanted to eat the first pig: the first pig afraid | The wolf blew the first house down: the first pig afraid, the wolf hopeful | The wolf blew the second house down: the first pig afraid, the wolf hopeful | The wolf could not blow the third house down: the wolf disappointed, the first pig relieved, surprised 0.67
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. how did the first pig feel? how did the wolf feel? how did the third pig feel? => The first pig was afraid because the wolf wanted to eat the first pig. The wolf was disappointed because the wolf could not blow the third house down. I do not know.
+forget: 130 once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => There were three little pigs once upon a time. The first pig built a house of straw. The second pig built a house of sticks. The third pig built a house of bricks. A wolf came to the first house. The wolf wanted to eat the first pig. The wolf could not blow the third house down.
+forget: 80 once upon a time there were three little pigs. the first pig built a house of straw. a wolf came to the house. he wanted to eat the pig. the wolf said little pig let me come in. the pig said no. the wolf blew the house down. the wolf climbed down the chimney into a pot of boiling water. => There were three little pigs once upon a time. The first pig built a house of straw. A wolf came to the house of straw. The wolf wanted to eat the pig. The wolf blew the house of straw down.
+feels: I ran into the road. a car almost hit me. => The car nearly hit you: you afraid
+opinions: I ran into the road. a car almost hit me. => You probably should not run into the road. (0.42..1)
+read: I ran into the road. a car almost hit me. why should I not run into the road? => You probably should not run into the road because you ran into the road and the car nearly hit you.
+feels: Tweety is a bird. birds fly. Tweety does not fly. => Tweety does not fly: surprised 0.6
+feels: a wolf came to a house. he wanted to eat a pig. he ate the pig. => The wolf wanted to eat the pig: the pig afraid | The wolf ate the pig: the pig sad, the wolf happy
+feels: a wolf came to a house. he wanted to eat a pig. he could not eat the pig. => The wolf wanted to eat the pig: the pig afraid | The wolf could not eat the pig: the pig relieved, the wolf disappointed
+feels: the wolf bit the pig. => The wolf bit the pig: the pig sad
+feels: the man killed the dog. => The man killed the dog: the dog sad
+read: the man killed the dog. how did the dog feel? => The dog was sad because the man killed the dog.

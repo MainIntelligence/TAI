@@ -396,3 +396,10 @@ aᵢ + a_{i+1} => +(sub(a*, i*), sub(a*, +(i*, 1)))
 //Letter exponents written raised
 2ⁿ⁺¹ + 2²ⁿ => +(^(2, +(n*, 1)), ^(2, ·(2, n*)))
 x^(k+1) => ^(x*, +(k*, 1))
+
+//Agreement under an adverb: the verb's own form (the car almost hit John: hit is past with a singular subject)
+the car almost hit John => almost(PAST(hit(the(car), John*)))
+the car hit John => PAST(hit(the(car), John*))
+//How someone is or felt: how fills the adjective slot (whole, so two questions stay two)
+how did the pig feel => how(QUESTION(PAST(feel(the(pig*), _))))
+how big is the pig => QUESTION(PRESENT(be(the(pig*), how(big))))
