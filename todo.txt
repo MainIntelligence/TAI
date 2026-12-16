@@ -188,10 +188,29 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
    (Worthy: at least one, news first); generic claims match however the kind was said (SameClaim)
  - the listener is whoever spoke last (Tai::Hear: [Mary] ...), not WordNet; complaints, knowledge and what was said
    to them are each listener's own
- PROBLEM: the loop's thoughts, conclusions and the questions it asks say all they have
- PROBLEM: praise (that was clear) and requests (explain more, show every step, cite less) aren't read
- PROBLEM: "I know the laws. prove that ..." reads as one clause (know + the laws prove that ...): the segmenter
-   should weigh the command reading
+ //PROBLEM: the loop's thoughts, conclusions and the questions it asks say all they have
+ //PROBLEM: praise (that was clear) and requests (explain more, show every step, cite less) aren't read
+ //PROBLEM: "I know the laws. prove that ..." reads as one clause (know + the laws prove that ...): the segmenter
+ //  should weigh the command reading
+ - a written . or ! is a pause (Parser.h SEGMENTING: PAUSE_W, a bonus for ending there and a cost for going past it),
+   as ? is a rise: "I know the laws. prove that ..." is two sentences; without the period it stays one (truly
+   ambiguous in writing)
+ - sharing (World.h SHARING): the loop asks what it wonders when it can't answer it itself (SelfAnswer) and it's
+   important (Wonder's weights, Pertinent: an open goal of its own or the listener's) as the listener allows;
+   tells conclusions they'd want (Interest: their goals 1, a rule of theirs 0.6, background or restatement 0.2);
+   advice is said; Tai::Said; what are you thinking about? (Musing: the latest thought's topic, or I would rather
+   not say if it would offend someone present: Offends)
+ - requests (World::Request: say less / more, be brief / thorough, explain more, show every step, cite less, stop
+   citing / do not cite / cite distributivity) and praise (World::Praise: thank you, well done, good job, that was
+   clear, you are helpful; scolding: that was bad): a reward for the kinds of things said this turn and the last
+   (liked: PRAISE_GAIN per praise), the referents used more salient, the root goal served weighs more (Step's order)
+ - test modes turns: (a | b | ...: reply, a step of thought, what it said) and thinking: (inner speech | question)
+ PROBLEM: interest in a conclusion is by what it mentions, not what it changes for them
+ PROBLEM: offends only on low-goodness words about someone present; no taboo topics, no tact (softening instead of
+   withholding)
+ PROBLEM: praise reinforces kinds of saying, salience and root goals; not methods (which proof method worked) nor
+   beliefs; praise isn't acknowledged (thank you back)
+ PROBLEM: "great" as a goodness adjective makes "greater than" a comparative (math reads greater*): left out
  PROBLEM: reordering and identities are bag work, not rules used, so a listener who finds it vague gets nothing more
  PROBLEM: in Words proofs the rules are still written with symbols (the distributivity of · over +, xᵃxᵇ = xᵃ⁺ᵇ);
    starts of an induction (numbers worked out) cite nothing; x·x = x² cites xᵃxᵇ = xᵃ⁺ᵇ, which can read as noise

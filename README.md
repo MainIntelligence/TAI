@@ -99,7 +99,13 @@ marked `PROBLEM:` and finished work marked `DONE:`.
   its model of the listener (World.h LISTENER): after "you are pedantic" it drops routine laws and repeats,
   keeping told definitions; after "I know distributivity" (laws are kinds in the tree) it stops citing that
   law. Recounts and answers ask the same model: no echoing back what they told, a bare "Yes." to a pedantic
-  listener; `./tai -detail text` shows the level.
+  listener; `./tai -detail text` shows the level. Requests (say less, show every step, stop citing
+  distributivity) and praise (thank you, good job: a reward for what it just did) shape it too.
+- The thinking loop asks for help only when a question is hard (it can't answer it itself) and important
+  (an open goal is about it), tells conclusions the listener would want, and answers "what are you thinking
+  about?" unless that would offend someone present (World.h SHARING).
+- Writing's punctuation stands for speech cues: ? is rising pitch, . and ! a pause; both are weighed when
+  finding where sentences end, never treated as rules.
 - **Numbers are fractions, exponents can be letters.** Coefficients are exact rationals (`1/2 + 1/3 = 5/6`,
   `0.1 + 0.2 = 0.3`); powers like `2ⁿ⁺¹ = 2·2ⁿ`, `6ⁿ/3ⁿ = 2ⁿ` are in normal form, so geometric sums
   (`9/10 + … + 9/10ⁿ = 1 − 1/10ⁿ`) and `2ⁿ ≥ n + 1` are proved by induction. Limits (`0.999… = 1`) and existence

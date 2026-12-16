@@ -38,20 +38,21 @@ inline void PushWord(std::vector<std::string>& out, const std::string& w) {
   out.push_back(w);
 }
 
-inline std::vector<std::string> TokenizeWords(const std::string& line);
+inline std::vector<std::string> TokenizeWords(const std::string& line, bool pauses = false);
 /* Formulas (Notation.h SplitFormulas: n² + n, f(n+1) = f(n) + 2n + 1) are one token each, marked $...$ (the
    lexicon reads them whole: Math.h); the words around them as before */
-inline std::vector<std::string> Tokenize(std::string line) {
+//pauses: a sentence mark (. !) is kept as "." where a speaker would pause (Parser.h SEGMENTING: PAUSE_W)
+inline std::vector<std::string> Tokenize(std::string line, bool pauses = false) {
   //Curly apostrophe (UTF-8 E2 80 99) => '
   for (size_t p = line.find("\xE2\x80\x99"); p != std::string::npos; p = line.find("\xE2\x80\x99")) { line.replace(p, 3, "'"); }
   std::vector<std::string> out;
   for (const Piece& pc : SplitFormulas(line)) {
     if (pc.math) { out.push_back("$" + pc.s + "$"); continue; }
-    for (const std::string& w : TokenizeWords(pc.s)) { out.push_back(w); }
+    for (const std::string& w : TokenizeWords(pc.s, pauses)) { out.push_back(w); }
   }
   return out;
 }
-inline std::vector<std::string> TokenizeWords(const std::string& line) {
+inline std::vector<std::string> TokenizeWords(const std::string& line, bool pauses) {
   std::vector<std::string> out;
   std::string cur;
   for (int i = 0; i < line.size(); i++) {
@@ -65,6 +66,7 @@ inline std::vector<std::string> TokenizeWords(const std::string& line) {
       PushWord(out, cur);
       cur.clear();
       if (c == '?') { out.push_back("?"); }
+      if (pauses && (c == '.' || c == '!') && (out.empty() || out.back() != ".")) { out.push_back("."); }  //written for a pause
       //Commas aren't cues: speech has none (a listener puts them in by what they expect)
       //if ((c == ',' || c == ';' || c == ':') && !out.empty() && out.back() != ",") { out.push_back(","); }  //a pause: Parser.h
     } else {

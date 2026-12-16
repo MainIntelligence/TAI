@@ -3916,41 +3916,46 @@ struct World {
   /* Questions from what's missing: a kind that came up and hasn't filled a slot it needs (a zorp is a tool, but
      what is it for?). Asked the way the slot is said: marker and via (what is a zorp used for?), marker alone
      (what is a zorp for?), via alone (what does a zorp have?) */
-  std::vector<uint32_t> Wonder() {
+  //ws: how important each is (SHARING: whether it's worth asking someone)
+  std::vector<uint32_t> Wonder(std::vector<float>* ws = nullptr) {
     std::vector<uint32_t> out;
+    auto put = [&](uint32_t q, float w) {
+      out.push_back(q);
+      if (ws) { ws->push_back(Pertinent(q) ? 1.0f : w); }  //an open goal is about it: fully
+    };
     std::vector<bool> said(ents.size(), true);  //referents as known: the dog
     for (const Fact& f : facts) {  //contradictions: Did the dog run?
       if (!f.ask) { continue; }
       Prior p = f.generic ? Known(f.term) : Prior{};
       if (p.clash) { continue; }  //asked below: can a dog be a tool?
       uint32_t sp = Speakable(f.term, said);
-      if (IsRule(f.term)) { out.push_back(MkApp(Head(sp), {MkApp(MkSym(syms.Get("QUESTION")), {Arg(sp, 1)}), Arg(sp, 2)})); continue; }  //does a bird fly if it has wings?
-      out.push_back(MkApp(MkSym(syms.Get("QUESTION")), {sp}));  //is a blorp a tool?
+      if (IsRule(f.term)) { put(MkApp(Head(sp), {MkApp(MkSym(syms.Get("QUESTION")), {Arg(sp, 1)}), Arg(sp, 2)}), 0.8f); continue; }  //does a bird fly if it has wings?
+      put(MkApp(MkSym(syms.Get("QUESTION")), {sp}), 0.8f);  //is a blorp a tool?
     }
     for (auto [k, y] : doubts) {  //a dog is a tool? Can a dog be a tool? and what being one would need: its purpose
       if (!tree.nodes[k].live || !tree.nodes[y].live || tree.IsAnc(k, y)) { continue; }
       if (SomeKnown(k, y)) { continue; }  //some dogs are tools (told, or proven by what they're used for): settled
-      out.push_back(CanBe(k, y));
+      put(CanBe(k, y), 0.7f);
       std::vector<uint32_t> keys;
       for (uint32_t a = y; a; a = tree.nodes[a].parent) {
         for (const Slot& sl : tree.nodes[a].slots) {
           if (sl.need && !sl.val && std::ranges::find(keys, sl.key) == keys.end() && tree.SlotVals(k, sl.key).empty()) { keys.push_back(sl.key); }
         }
       }
-      for (uint32_t key : keys) { if (uint32_t q = Ask(k, key)) { out.push_back(q); } }
+      for (uint32_t key : keys) { if (uint32_t q = Ask(k, key)) { put(q, 0.7f); } }
     }
     for (uint32_t k : kinds) {
       if (!tree.nodes[k].live) { continue; }
-      for (uint32_t key : tree.Missing(k)) { if (uint32_t q = Ask(k, key)) { out.push_back(q); } }
+      for (uint32_t key : tree.Missing(k)) { if (uint32_t q = Ask(k, key)) { put(q, 0.6f); } }
     }
     for (const Fact& f : facts) {  //an alleged thief: who says the thief is a thief?
       if (!f.alleged || !Alleged(f)) { continue; }
       uint32_t says = MkApp(Word("saying", "action"), {Word("who", "pronoun"), Speakable(f.term, said)});
-      out.push_back(MkApp(MkSym(syms.Get("QUESTION")), {Present(says)}));
+      put(MkApp(MkSym(syms.Get("QUESTION")), {Present(says)}), 0.6f);
     }
     for (uint32_t w : wanted) {  //what a proof was missing: does Tweety have wings?
       if (Strength(w, false) >= MERGE_AT || Strength(w, true) >= MERGE_AT) { continue; }  //answered since
-      out.push_back(MkApp(MkSym(syms.Get("QUESTION")), {Speakable(w, said)}));
+      put(MkApp(MkSym(syms.Get("QUESTION")), {Speakable(w, said)}), 1.0f);
     }
     return out;
   }
@@ -3986,6 +3991,11 @@ struct World {
       if (uint32_t r = Why(Arg(Arg(t, 1), 1))) { replies.push_back({t, r}); }
       return;
     }
+    if (speaker == listener && speaker != SELF && !ents[speaker].reference) {  //of its saying: praise, requests (SHARING)
+      if (int p = Praise(t)) { Praised(p); }
+      if (Request(t)) { return; }
+    }
+    if (ThinkingQ(t) && musing) { replies.push_back({t, Quoted(musing())}); return; }  //what are you thinking about?
     if (uint32_t who = TurnedOut(t)) {  //how did the wolf turn out? (PREDICTION)
       uint32_t r = Predict(who);
       replies.push_back({t, r ? r : DontKnow()});
@@ -4130,6 +4140,7 @@ struct World {
       for (const Just& j : f.just) { if (j.source == listener) { stand += (j.against ? -1 : 1) * j.likely * j.times; } }
       if (stand > 0) { l += way * much * std::min(stand, 2.0); }
     }
+    for (const Wish& r : requests) { if (r.who == listener && r.kind.empty()) { l -= r.way; } }  //say less, show every step (SHARING)
     return l > 0 ? (float)std::pow(0.5, l) : (float)(1 - 1.5 * l);
   }
   //Do they know kind (a concept: distributivity)? 1 told they do (or a kind above it), -1 told they don't, 0 not told
@@ -4154,14 +4165,20 @@ struct World {
   //Is optional thing what (worth base as help; of kind, a concept, if any) worth saying to them now? If so it counts as said
   bool Worth(const std::string& what, float base, const std::string& kind = "") {
     if (int kn = Knows(kind); kn) { base *= kn > 0 ? KNOWN_WORTH : 1.5f; }  //I know distributivity
+    if (int asked = Asked(kind); asked) { base *= asked > 0 ? 1.5f : KNOWN_WORTH; }  //stop citing distributivity (SHARING)
+    std::string cat = Category(what, kind);
+    if (auto it = liked.find(std::to_string(listener) + " " + cat); it != liked.end()) { base *= (float)std::pow(PRAISE_GAIN, it->second); }  //praised for it
     float d = Detail();
     std::string key = std::to_string(listener) + " " + what;
     int before = toldThem.count(key) ? toldThem[key] : 0;
     float w = d >= 1 ? base * d : base * (float)std::pow(d, 1 + before);
     if (w < SAY_LEAST) { return false; }
     toldThem[key]++;
+    if (std::ranges::find(saidNow, cat) == saidNow.end()) { saidNow.push_back(cat); }
     return true;
   }
+  //What kind of saying it is, for praise: its kind (distributivity), else the first word of what (recounted, reason, ask, tell)
+  static std::string Category(const std::string& what, const std::string& kind) { return kind.empty() ? what.substr(0, what.find(' ')) : kind; }
   //Are generic a and b one claim about a kind, however its kind was said (birds fly, a bird flies)?
   static bool SameClaim(uint32_t a, uint32_t b) {
     if (Name(Head(a)) != "PRESENT" || Name(Head(b)) != "PRESENT" || Arity(a) != 1 || Arity(b) != 1) { return false; }
@@ -4180,6 +4197,7 @@ struct World {
   std::vector<uint32_t> Worthy(const std::vector<uint32_t>& parts) {
     std::vector<uint32_t> out;
     for (uint32_t p : parts) { if (Worth("reason " + std::to_string(p), TheirOwn(p) ? ECHO_WORTH : 1)) { out.push_back(p); } }
+    for (uint32_t p : out) { usedNow.push_back(p); }
     if (out.empty() && !parts.empty()) {
       uint32_t keep = parts[0];
       for (uint32_t p : parts) { if (!TheirOwn(p)) { keep = p; break; } }
@@ -4195,6 +4213,234 @@ struct World {
     if (w != "yes" && w != "no") { return a; }
     return Worth("restated " + std::to_string(Arg(a, 1)), ECHO_WORTH) ? a : Head(a);
   }
+
+  /******************** SHARING ***********************/
+  /* What this mind says to someone of its own accord, and how it takes what they say of its saying.
+     Asking for help (TAI.h THINKING): a question it wonders is asked when it's hard (it tried to answer it itself and
+     couldn't: an easy one is just thought through) and important: Wonder weighs each (a premise a proof someone
+     asked for is missing 1, a contradiction 0.8, a doubt 0.7, a needed slot 0.6), and anything an open goal is about
+     counts fully (Pertinent). Then the listener decides (Worth: ask), so a listener who finds it pedantic is asked less.
+     Telling: a conclusion is told when they'd want it (Interest: about their goals 1, drawn from what they told 0.6,
+     resting on background they didn't give 0.2) times how sure it is, unless it would offend (Offends) or they told it. Help it chooses for someone is told.
+     What it's thinking about (what are you thinking about?): the topic of its latest thought (TAI.h Musing), unless
+     saying it would offend someone present: then I would rather not say.
+     Requests (Request): say less, be brief (less overall), say more, explain more, be thorough, show every step (more),
+     cite less (fewer citations: law), stop citing distributivity / do not cite it (that kind as if known), cite it.
+     Praise (Praise: thank you, well done, good job, that was clear, you are helpful; scolding: that was bad) is a
+     reward for what was just said and done: each kind of thing said this turn and the last (saidNow, saidBefore:
+     distributivity, reason, ask, tell, recounted) is worth PRAISE_GAIN more to that listener for each praise (less
+     for scolding); the referents of what it used (usedNow: a why's reasons, a recount's facts) are more salient; the
+     root goal its last act served (Tai::lastGoal) weighs more, so the loop turns to it first
+     PROBLEM: interest in a conclusion is by what it mentions, not by what it changes for them
+     PROBLEM: offends only on a low-goodness word about someone present; taboo topics aren't known */
+  struct Wish { uint32_t who = 0; std::string kind; int way = 0; };  //kind "": how much overall; else a kind in the tree (law: every citation)
+  std::vector<Wish> requests;
+  static constexpr double PRAISE_GAIN = 1.5;
+  std::map<std::string, double> liked;           //listener + " " + category: praise less scolding
+  std::vector<std::string> saidNow, saidBefore;  //categories said this turn, and the turn before (what praise is for)
+  std::vector<uint32_t> usedNow, usedBefore;     //facts it said or gave as reasons, this turn and the last
+  std::map<std::string, double> goalWeight;      //root goals as reinforced (TAI.h THINKING)
+  std::string lastGoal;                          //the root goal its last outward act served
+  void BeginTurn() { saidBefore = saidNow; saidNow.clear(); usedBefore = usedNow; usedNow.clear(); }
+  //Net requests of this listener for kind (a concept, or one above it: law): 1 more, -1 less, 0 none
+  int Asked(const std::string& kind) const {
+    uint32_t k = kind.empty() ? 0 : Concept(kind);
+    if (!k) { return 0; }
+    int net = 0;
+    for (const Wish& r : requests) {
+      uint32_t rk = r.kind.empty() ? 0 : Concept(r.kind);
+      if (r.who == listener && rk && (rk == k || tree.IsAnc(k, rk))) { net += r.way; }
+    }
+    return net > 0 ? 1 : net < 0 ? -1 : 0;
+  }
+  //The concept name of a word term (citing => citing), "" if none
+  static std::string NodeName(uint32_t t) { uint32_t n = T(t).k == TK::App ? 0 : NodeOf(t); return n ? tree.Name(n) : ""; }
+  static std::string HeadName(uint32_t t) { return T(t).k == TK::App ? NodeName(Head(t)) : ""; }
+  //A command about how it says things; false if t isn't one. Kept as the listener's (requests)
+  bool Request(uint32_t t) {
+    if (Name(Head(t)) != "COMMAND" || Arity(t) != 1) { return false; }
+    uint32_t c = Arg(t, 1);
+    bool neg = false;
+    if (T(c).k == TK::App && Arity(c) == 1 && Name(Head(c)) == "not") { neg = true; c = Arg(c, 1); }
+    auto keep = [&](const std::string& kind, int way) { requests.push_back({listener, kind, neg ? -way : way}); return true; };
+    if (T(c).k != TK::App) { return false; }
+    std::string v = HeadName(c);
+    if (Arity(c) == 1 && (v == "more" || v == "less")) {  //explain more, say less
+      std::string inner = HeadName(Arg(c, 1));
+      return keep(inner == "citing" ? "law" : "", v == "more" ? 1 : -1);
+    }
+    if (Arity(c) != 2) { return false; }
+    uint32_t o = Arg(c, 2);
+    if (v == "stopping" && T(o).k == TK::App && Arity(o) == 1 && Name(Head(o)) == "GERUND") {  //stop citing distributivity
+      c = Arg(o, 1);
+      neg = !neg;
+      if (T(c).k != TK::App || Arity(c) != 2) { return false; }
+      v = HeadName(c);
+      o = Arg(c, 2);
+    }
+    std::string on = NodeName(o);
+    if (on == "more" || on == "less") { return keep(v == "citing" ? "law" : "", on == "more" ? 1 : -1); }  //say less, cite less
+    if (v == "being") {  //be brief, be thorough
+      uint32_t n = NodeOf(o), d = Concept("detail");
+      if (!n || !d || !tree.IsAnc(n, d)) { return false; }
+      return keep("", tree.Flag(n, "high") ? 1 : tree.Flag(n, "low") ? -1 : 0);
+    }
+    uint32_t bare = T(o).k == TK::App && Arity(o) == 1 && BranchOf(Head(o)) == "determiner" ? Arg(o, 1) : o;  //every step
+    if (v == "showing" && NodeOf(bare) == Concept("step@work")) { return keep("", 2); }  //show every step
+    if (v == "explaining") { return keep("", 1); }
+    if (v == "citing") {  //cite distributivity, do not cite the laws
+      uint32_t id = RefId(o);
+      uint32_t n = id && id < ents.size() ? ents[id].kind : NodeOf(KindWord(o));
+      return n ? keep(tree.Name(n), 1) : false;
+    }
+    return false;
+  }
+  //Is word term w on the goodness scale? 1 high (good, clear), -1 low (bad, stupid), 0 not
+  static int Goodness(uint32_t w) {
+    uint32_t n = T(w).k == TK::App ? 0 : NodeOf(w), g = Concept("goodness");
+    if (!n || !g || !tree.IsAnc(n, g)) { return 0; }
+    return tree.Flag(n, "high") ? 1 : tree.Flag(n, "low") ? -1 : 0;
+  }
+  static bool Flagged(uint32_t t, const std::string& flag) {
+    Term x = T(t);
+    if (x.k == TK::App) { for (uint32_t a : x.args) { if (Flagged(a, flag)) { return true; } } return false; }
+    uint32_t n = NodeOf(t);
+    return n && tree.Flag(n, flag);
+  }
+  /* Praise of this mind or what it just said: 1 (thank you, well done, good job, that was clear, you are helpful),
+     scolding -1 (that was bad, you are stupid), 0 neither */
+  static int Praise(uint32_t t) {
+    bool neg = false;
+    uint32_t c = Untensed(t, neg);
+    if (Name(Head(c)) == "COMMAND" && Arity(c) == 1) { c = Untensed(Arg(c, 1), neg); }
+    if (Flagged(c, "praise")) { return neg ? 0 : 1; }  //thank you, well done
+    if (T(c).k != TK::App) { return 0; }
+    if (Arity(c) == 2 && HeadName(c) == "being") {  //that was clear, you are helpful
+      std::string who = NodeName(Arg(c, 1));
+      if (who != "you" && who != "that" && who != "it" && who != "this" && RefId(Arg(c, 1)) != SELF) { return 0; }
+      uint32_t a = Arg(c, 2);
+      if (T(a).k == TK::App && Arity(a) == 1 && Goodness(Arg(a, 1))) { a = Arg(a, 1); }  //very clear
+      int g = Goodness(a);
+      return neg ? -g : g;
+    }
+    if (Arity(c) == 1 && Goodness(Head(c))) {  //good job, great answer
+      uint32_t n = NodeOf(KindWord(Arg(c, 1))), w = Concept("work@thing");
+      if (n && w && (n == w || tree.IsAnc(n, w))) { return neg ? -Goodness(Head(c)) : Goodness(Head(c)); }
+    }
+    return 0;
+  }
+  //Praise (v 1) or scolding (-1) taken: what was just said and done is reinforced (or weakened)
+  void Praised(int v) {
+    std::vector<std::string> cats = saidNow;
+    for (const std::string& c : saidBefore) { if (std::ranges::find(cats, c) == cats.end()) { cats.push_back(c); } }
+    for (const std::string& c : cats) {
+      double& l = liked[std::to_string(listener) + " " + c];
+      l = std::clamp(l + v, -2.0, 3.0);
+    }
+    std::vector<uint32_t> used = usedNow;
+    used.insert(used.end(), usedBefore.begin(), usedBefore.end());
+    for (uint32_t t : used) { ForRefs(t, [&](uint32_t id) { if (id >= FIRST_THING && id < ents.size()) { ents[id].seen = std::max(1, ents[id].seen + v); } }); }
+    if (!lastGoal.empty()) { goalWeight[lastGoal] += v; }
+  }
+  template <typename F> static void ForRefs(uint32_t t, F f) {
+    if (uint32_t id = RefId(t)) { f(id); return; }
+    Term x = T(t);
+    if (x.k == TK::App) { for (uint32_t a : x.args) { ForRefs(a, f); } }
+  }
+  //Has id spoken here (a source of something told), or is it who it's talking to?
+  bool Here(uint32_t id) const {
+    if (id == listener || id == SPEAKER) { return true; }
+    for (const Fact& f : facts) { for (const Just& j : f.just) { if (j.source == id) { return true; } } }
+    return false;
+  }
+  /* Would saying t offend someone present: something low on goodness (stupid, rude) and someone here it's about (you,
+     or a name or referent of someone who has spoken)? */
+  bool Offends(uint32_t t) const {
+    bool low = false, here = false;
+    std::function<void(uint32_t)> walk = [&](uint32_t u) {
+      Term x = T(u);
+      if (x.k == TK::App) { for (uint32_t a : x.args) { walk(a); } return; }
+      if (Goodness(u) < 0) { low = true; }
+      if (NodeName(u) == "you") { here = true; }
+      if (uint32_t id = RefId(u); id && Here(id)) { here = true; }
+      for (uint32_t id = FIRST_THING; id < ents.size(); id++) { if (ents[id].name && ents[id].name == u && Here(id)) { here = true; } }
+    };
+    walk(t);
+    return low && here;
+  }
+  //A noun's name, as a goal or question says it: a referent's kind (or its noun, if not placed yet: a zorp), a kind word
+  std::string NounName(uint32_t u) const {
+    if (uint32_t id = RefId(u)) {
+      if (id >= ents.size() || id < FIRST_THING) { return ""; }
+      if (ents[id].kind) { return tree.Name(ents[id].kind); }
+      u = ents[id].head;
+      if (!u) { return ""; }
+      if (T(u).k == TK::App && Arity(u) == 1) { u = Arg(u, 1); }  //PLURAL(zorp)
+    }
+    if (T(u).k == TK::App) { return ""; }
+    if (uint32_t n = NodeOf(u); n && tree.Branch(n) == "noun") { return tree.Name(n); }
+    std::string nm = Name(u);
+    return !nm.empty() && nm.back() == '*' && !std::isupper((unsigned char)nm[0]) ? nm.substr(0, nm.size() - 1) : "";  //zorp*: a guess
+  }
+  //What the open goals of this mind and its listener are about (their aims' nouns), for Pertinent
+  std::vector<std::string> GoalNodes() const {
+    std::vector<std::string> out;
+    for (const Fact& f : facts) {
+      bool neg = false;
+      uint32_t c = Untensed(f.term, neg), owner = 0;
+      uint32_t aim = AimOf(c, &owner);
+      if (!aim || (owner != SELF && owner != listener)) { continue; }  //its own or the listener's, not a character's (the wolf's)
+      std::function<void(uint32_t)> walk = [&](uint32_t u) {
+        if (std::string n = NounName(u); !n.empty()) { out.push_back(n); return; }
+        Term x = T(u);
+        if (x.k == TK::App) { for (size_t i = 1; i < x.args.size(); i++) { walk(x.args[i]); } }
+      };
+      walk(aim);
+    }
+    return out;
+  }
+  //Is t (a question or conclusion, words or referents) about what an open goal is about?
+  bool Pertinent(uint32_t t) const {
+    std::vector<std::string> g = GoalNodes();
+    if (g.empty()) { return false; }
+    bool hit = false;
+    std::function<void(uint32_t)> walk = [&](uint32_t u) {
+      if (hit) { return; }
+      if (std::string n = NounName(u); !n.empty() && std::ranges::find(g, n) != g.end()) { hit = true; return; }
+      Term x = T(u);
+      if (x.k == TK::App) { for (uint32_t a : x.args) { walk(a); } }
+    };
+    walk(t);
+    return hit;
+  }
+  /* How much they'd want to hear conclusion f: about their goals 1; drawn from what they told (its rule and premises
+     theirs, or conclusions from theirs) 0.6; resting on background they didn't give (a WordNet definition: the pig is
+     domestic) 0.2 */
+  float Interest(const Fact& f) const {
+    if (Pertinent(f.term)) { return 1; }
+    for (const Reason& r : f.why) {
+      bool theirs = !r.premises.empty() && r.rule && TheirOwn(r.rule);  //no rule (blew it down: it's down): what they said, again
+      for (uint32_t p : r.premises) { theirs &= TheirOwn(p) || Drawn(p); }
+      if (theirs) { return 0.6f; }
+    }
+    return 0.2f;
+  }
+  //Is t a conclusion of this mind's (not told by anyone)?
+  bool Drawn(uint32_t t) const {
+    for (const Fact& f : facts) { if (f.term == t) { return !f.Heard() && !f.why.empty(); } }
+    return false;
+  }
+  //Is t asking what this mind is thinking about (what are you thinking about?)
+  static bool ThinkingQ(uint32_t t) {
+    if (Name(Head(t)) != "QUESTION" || Arity(t) != 1) { return false; }
+    bool neg = false;
+    uint32_t c = Untensed(Arg(t, 1), neg);
+    while (T(c).k == TK::App && Arity(c) == 1 && IsTagSym(Head(c))) { c = Arg(c, 1); }  //PROGRESSIVE
+    if (T(c).k != TK::App || Arity(c) != 2 || HeadName(c) != "about" || !IsWhWord(Arg(c, 2))) { return false; }
+    uint32_t th = Arg(c, 1);
+    return T(th).k == TK::App && Arity(th) == 1 && HeadName(th) == "thinking" && (NodeName(Arg(th, 1)) == "you" || RefId(Arg(th, 1)) == SELF);
+  }
+  static inline std::function<std::string()> musing;  //what it's thinking about, said (TAI.h Musing)
 
   /******************** RECOUNT ***********************/
   //Is e the only referent its bare noun could mean? Then "the dog" is enough
@@ -4304,6 +4550,7 @@ struct World {
       if (out.find(sen) != std::string::npos) { continue; }  //birds fly, almost all birds fly: said once
       bool echo = now == (f.sure.Believed() ? f.term : Denied(f.term)) && TheirOwn(f.term);  //as they told it: an echo (LISTENER)
       if (!Worth("recounted " + sen, echo ? ECHO_WORTH : 1)) { said = keep; continue; }
+      usedNow.push_back(f.term);
       out += (out.empty() ? "" : " ") + sen;
       all &= ok;
     }

@@ -95,6 +95,7 @@ struct Tai {
       if (rs.back().full) { world.heard = rs.back().toks; world.Absorb(rs.back().terms[0]); NoteLetters(rs.back().terms[0]); }
     }*/
     Heard h = ::Hear(text);  //no sentence marks: the parse finds where each ends (Parser.h SEGMENTING)
+    World::musing = [this]() { return Musing(); };  //what are you thinking about? (THINKING)
     World::math = [this](uint32_t t) { Math m(world); m.style = mathStyle; return m.Prove(t); };  //proofs (Math.h), said in mathStyle
     World::lookup = nullptr;  //reasoning looks words up only while reading (PREDICTION: hungry, a need to eat)
     if (curious) { World::lookup = [this](const std::string& w) { return LookUp(w); }; }
@@ -401,7 +402,7 @@ struct Tai {
   std::vector<Reading> Hear(const std::string& who, const std::string& text, bool learn = false) {
     uint32_t was = world.speaker;
     world.speaker = who.empty() ? SPEAKER : world.Named(MkSym(syms.Get(who + "*")));
-    if (!world.ents[world.speaker].reference) { world.listener = world.speaker; }  //whoever spoke last is who it answers (World.h LISTENER), not WordNet
+    if (!world.ents[world.speaker].reference && world.speaker != SELF) { world.listener = world.speaker; }  //whoever spoke last is who it answers (World.h LISTENER), not WordNet
     std::vector<Reading> rs = Understand(text, learn);
     world.speaker = was;
     return rs;
@@ -449,6 +450,7 @@ struct Tai {
     world.speaker = SELF;
     std::vector<Reading> rs = Understand(text, learn);
     world.speaker = was;
+    for (const Reading& r : rs) { if (r.full && r.terms.size() == 1) { Thinks(text, r.terms[0]); } }  //inner speech is a thought (THINKING)
     return rs;
   }
   /* Answers to the questions in text (World.h ANSWERING), one per question, said canonically: "a hammer is a tool
@@ -456,6 +458,7 @@ struct Tai {
      Understand (statements in it teach first). Questions it can't answer from kinds yet are left out */
   std::vector<std::string> Reply(const std::string& text) {
     size_t from = world.replies.size();
+    world.BeginTurn();  //what praise in this text is for: what was said since (World.h SHARING)
     //Converse(text);
     bool waiting = !world.wanted.empty();  //it asked something: a bare answer (a hammer, yes) is meant
     std::vector<Reading> rs = Converse(text);
@@ -481,7 +484,7 @@ struct Tai {
   static bool Meaningful(const Reading& r, bool waiting) {
     if (!r.full || r.terms.size() != 1) { return false; }
     uint32_t t = r.terms[0];
-    if (Speaker::IsClause(t) || waiting) { return true; }
+    if (Speaker::IsClause(t) || waiting || World::Praise(t)) { return true; }  //good job: praise (World.h SHARING)
     uint32_t h = World::T(t).k == TK::App ? World::Head(t) : t;
     std::string n = World::T(h).k == TK::Sym ? World::Name(h) : "";
     return n == "QUESTION" || n == "COMMAND" || Speaker::Branch(h) == "interjection" || Speaker::Branch(h) == "conjunction";
@@ -669,7 +672,7 @@ struct Tai {
   }
   const World& Situation() const { return world; }
   //Forget the conversation: the working context and the situation model
-  void Forget() { context.Clear(); world.Clear(); branches.clear(); thoughts.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  void Forget() { context.Clear(); world.Clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); said.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:
@@ -683,12 +686,16 @@ struct Tai {
      when heard (Answer), joins what's known, so the branch that asked goes on from it.
      //PROBLEM: inner speech is said, not believed: the opinions it forms (the wolf was probably hungry) aren't facts of
      //this mind's yet (done: World.h OPINIONS, predictions and choices are kept as its beliefs)
-     PROBLEM: no priorities beyond order (help first, then learn); no budget per branch beyond one step; skills (learn
+     What it says to someone of its own (asks, tells, advises: Tells, Said) is decided by World.h SHARING; the root
+     goals' order follows praise (goalWeight: help first unless learning was praised more)
+     PROBLEM: no priorities beyond that order; no budget per branch beyond one step; skills (learn
      linear algebra, program something) have no steps to take yet */
   static constexpr const char* ROOTS[] = {"gain knowledge and skills", "help the people close to me"};
   struct Branch { std::string goal; std::string question; };
   std::vector<Branch> branches;       //the top is worked; none: idle, on the root goals
   std::vector<std::string> thoughts;  //inner speech, in order
+  std::vector<uint32_t> thoughtTerms; //each one's meaning (0: none kept), for what it's about (Musing)
+  std::vector<std::string> said;      //what it said to someone of its own accord: asked, told, advised (World.h SHARING)
   std::vector<std::string> asking;    //what it asked someone, not answered yet
   std::set<std::string> thought;      //what it has worked on already (a question, a word, a story's end, a need)
   //Someone asks: a branch above the rest (interrupting idle thought)
@@ -698,8 +705,46 @@ struct Tai {
     if (!asking.empty()) { asking.erase(asking.begin()); }
     return Reply(text);
   }
-  //Says s as inner speech (kept), and returns it
-  std::string Thinks(const std::string& s) { thoughts.push_back(s); return s; }
+  //Says s as inner speech (kept), and returns it; t its meaning, if any
+  std::string Thinks(const std::string& s, uint32_t t = 0) { thoughts.push_back(s); thoughtTerms.push_back(t); return s; }
+  //Says s to whoever it's talking to too (World.h SHARING), for root goal g
+  std::string Tells(const std::string& s, uint32_t t, const std::string& g) { said.push_back(s); world.lastGoal = g; return Thinks(s, t); }
+  //What it said to someone of its own accord (asked, told, advised), in order
+  std::vector<std::string> Said() const { return said; }
+  /* What it's thinking about, said (what are you thinking about?): the topic of its latest thought with a meaning:
+     I am thinking about the wolf. Not if saying it would offend someone present (World::Offends): I would rather not
+     say. Nothing thought yet: I am not thinking about anything */
+  std::string Musing() {
+    for (int i = (int)thoughts.size() - 1; i >= 0; i--) {
+      uint32_t t = thoughtTerms[i];
+      if (!t) { continue; }
+      if (world.Offends(t)) { return "I would rather not say."; }
+      if (uint32_t np = Topic(t)) {
+        std::vector<bool> said(world.ents.size(), true);
+        Speaker sp;
+        bool ok;
+        std::string w = sp.Say(world.Speakable(np, said), ok);
+        while (!w.empty() && (w.back() == '.' || w.back() == '?')) { w.pop_back(); }
+        bool phrase = World::RefId(np) || World::T(np).k == TK::App;  //the wolf, a zorp: not a name
+        if (phrase && !w.empty() && !w.starts_with("I ")) { w[0] = std::tolower((unsigned char)w[0]); }
+        return "I am thinking about " + w + ".";
+      }
+    }
+    return "I am not thinking about anything.";
+  }
+  //What t is about: its first referent other than the two talking, else its first noun phrase or name (0: none)
+  static uint32_t Topic(uint32_t t) {
+    if (uint32_t id = World::RefId(t)) { return id >= FIRST_THING ? t : 0; }
+    Term x = World::T(t);
+    if (x.k != TK::App) {
+      uint32_t n = World::NodeOf(t);
+      std::string nm = World::Name(t);
+      return (n && tree.Branch(n) == "noun") || (!nm.empty() && nm.back() == '*' && std::isupper((unsigned char)nm[0])) ? t : 0;
+    }
+    if (x.args.size() == 2 && World::BranchOf(x.args[0]) == "determiner") { return t; }  //the wolf, a zorp
+    for (size_t i = 1; i < x.args.size(); i++) { if (uint32_t r = Topic(x.args[i])) { return r; } }
+    return 0;
+  }
   std::string SayTerm(uint32_t t) { Speaker sp; bool ok; return sp.Say(t, ok); }
   //One step of thought: what was thought (or said to someone), "" if there's nothing to do
   std::string Step() {
@@ -710,6 +755,15 @@ struct Tai {
       for (const std::string& r : Reply(b.question)) { out += (out.empty() ? "" : " ") + r; }
       return Thinks(out.empty() ? "I do not know." : out);
     }
+    //The root goals in turn: help first, unless praise has made learning weigh more (World.h SHARING: goalWeight)
+    bool learnFirst = world.goalWeight[ROOTS[0]] > world.goalWeight[ROOTS[1]];
+    if (learnFirst) { if (std::string k = Learn(); !k.empty()) { return k; } }
+    if (std::string h = Help(); !h.empty()) { return h; }
+    if (!learnFirst) { if (std::string k = Learn(); !k.empty()) { return k; } }
+    return Explore();
+  }
+  //Help: the one talking with a need, chosen for (CHOOSING); "" if none
+  std::string Help() {
     for (int id = FIRST_THING - 1; id < world.ents.size(); id++) {  //help: the one talking (@2) with a need
       if (id < SPEAKER || id == SELF) { continue; }
       for (const Fact& f : world.facts) {
@@ -718,18 +772,45 @@ struct Tai {
         if (tree.Name(World::NodeOf(World::Head(c))) != "being" || World::Arity(c) != 2 || World::RefId(World::Arg(c, 1)) != id) { continue; }
         if (World::AimsOf(World::Arg(c, 2)).empty() || !thought.insert("need " + TermStr(f.term)).second) { continue; }
         uint32_t q = MkApp(MkSym(syms.Get("QUESTION")), {MkApp(World::Word("should", ""), {MkApp(World::Word("doing", "action"), {World::Ref(id), World::Word("what", "")})})});
-        if (uint32_t r = world.ShouldQ(q); r && r != World::DontKnow()) { return Thinks(SayTerm(r)); }
+        if (uint32_t r = world.ShouldQ(q); r && r != World::DontKnow()) { return Tells(SayTerm(r), r, ROOTS[1]); }  //advice: said to them
       }
     }
-    for (uint32_t q : world.Wonder()) {  //knowledge: what it wonders, asked (a question it can't look up)
-      std::string s = SayTerm(q);
+    return "";
+  }
+  //Learn: what it wonders (asked, if worth it) and what it concluded (told, if they'd want it); "" if nothing
+  std::string Learn() {
+    //for (uint32_t q : world.Wonder()) {  //knowledge: what it wonders, asked (a question it can't look up)
+    //  std::string s = SayTerm(q);
+    //  if (!thought.insert("ask " + s).second) { continue; }
+    //  asking.push_back(s);
+    //  return Thinks(s);
+    //}
+    std::vector<float> ws;
+    std::vector<uint32_t> qs = world.Wonder(&ws);
+    for (size_t i = 0; i < qs.size(); i++) {  //knowledge: what it wonders, asked if hard and important (World.h SHARING)
+      std::string s = SayTerm(qs[i]);
       if (!thought.insert("ask " + s).second) { continue; }
-      asking.push_back(s);
-      return Thinks(s);
+      if (std::string a = SelfAnswer(s); !a.empty()) { return Thinks(a, 0); }  //easy: no one need be asked
+      if (world.Worth("ask " + s, ws[i])) { asking.push_back(s); return Tells(s, qs[i], ROOTS[0]); }
+      return Thinks(s, qs[i]);  //wondered, not asked: not worth their while
     }
+    std::vector<bool> said1(world.ents.size(), true);
+    for (const Fact& f : world.facts) {  //conclusions they'd want to hear, told (World.h SHARING)
+      if (f.Heard() || f.generic || f.why.empty()) { continue; }
+      uint32_t t = f.sure.Believed() ? f.term : f.sure.Doubted() ? World::Denied(f.term) : f.reasoned > 0 ? World::Probably(f.term) : 0;
+      if (!t || world.TheirOwn(f.term) || world.Offends(f.term)) { continue; }
+      std::string s = SayTerm(world.Speakable(t, said1));
+      if (!thought.insert("tell " + s).second) { continue; }
+      float sure = f.sure.Believed() || f.sure.Doubted() ? 1.0f : 0.7f;
+      if (world.Worth("tell " + s, world.Interest(f) * sure)) { return Tells(s, f.term, ROOTS[0]); }
+    }
+    return "";
+  }
+  //Explore: how stories turned out, definitions of kinds met on the way up; "" if nothing
+  std::string Explore() {
     for (int id = FIRST_THING; id < world.ents.size(); id++) {  //how the stories turned out
       if (!world.ents[id].kind || !thought.insert("predict " + std::to_string(id)).second) { continue; }
-      if (uint32_t r = world.Predict(id)) { return Thinks("I think " + Lower1(SayTerm(r))); }
+      if (uint32_t r = world.Predict(id)) { return Thinks("I think " + Lower1(SayTerm(r)), r); }
     }
     std::vector<uint32_t> near;  //kinds met only on the way up: those above what was told of first (canine, with wolf)
     for (int id = FIRST_THING; id < world.ents.size(); id++) {
@@ -747,7 +828,7 @@ struct Tai {
       const std::string& id = mark->second.words[0];  //n02083346: the sense it was learned as
       std::string d = id.size() > 1 && id[0] == 'n' ? Definition(w, wordnet.Read(std::atol(id.c_str() + 1), 'n')) : "";
       if (d.empty() || !ReadDefinition(w, d)) { continue; }
-      return Thinks("I looked up " + Speaker::Article(w) + " " + w + ": " + d + ".");
+      return Thinks("I looked up " + Speaker::Article(w) + " " + w + ": " + d + ".", World::AKind(n));
     }
     return "";
   }
@@ -759,6 +840,25 @@ struct Tai {
       if (s.empty()) { break; }
       out.push_back(s);
     }
+    return out;
+  }
+  /* Asks itself first (inner speech, I = this mind): its answer if it has one, "" if not (then it's hard: worth asking
+     someone, World.h SHARING) */
+  std::string SelfAnswer(const std::string& q) {
+    size_t from = world.replies.size();
+    uint32_t was = world.speaker;
+    world.speaker = SELF;
+    Understand(q);
+    world.speaker = was;
+    std::string out;
+    for (size_t i = from; i < world.replies.size(); i++) {
+      if (world.replies[i].second == World::DontKnow()) { continue; }
+      Speaker sp;
+      bool ok;
+      std::string q2;
+      out += (out.empty() ? "" : " ") + (World::IsQuoted(world.replies[i].second, q2) ? q2 : sp.Say(world.replies[i].second, ok));
+    }
+    world.replies.resize(from);
     return out;
   }
   static std::string Lower1(std::string s) { if (!s.empty() && !(s.size() > 1 && s[0] == 'I' && s[1] == ' ')) { s[0] = std::tolower((unsigned char)s[0]); } return s; }

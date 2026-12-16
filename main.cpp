@@ -129,7 +129,7 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     size_t arrow = line.find("=>");
     if (line.empty() || line.starts_with("//") || arrow == std::string::npos) { continue; }
     std::string input = line.substr(0, arrow), want = line.substr(arrow + 2), mode;
-    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
+    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:", "turns:", "thinking:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
     while (!input.empty() && input.back() == ' ') { input.pop_back(); }
     while (!input.empty() && input.front() == ' ') { input.erase(0, 1); }
     while (!want.empty() && std::isspace((unsigned char)want.front())) { want.erase(0, 1); }
@@ -139,7 +139,20 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     std::vector<std::string> replies;
     tai.curious = mode == "read:" || mode == "story:" || mode == "wonder:" || mode == "idle:" || mode == "opinions:";  //reading: unknown words looked up (WordNet), as a reader would
     bool math = mode == "notate:" || mode == "tex:" || mode == "speak:" || mode == "proof:" || mode == "simplify:" || mode == "laws:";  //written math (Notation.h): told, then the last written or proved
-    if (mode == "think:") { tai.Think(input); } else if (!math) { replies = tai.Reply(input); }
+    std::string turnsGot;
+    if (mode == "turns:" || mode == "thinking:") {  //turns: a | b | ...: each replied to, then a step of thought; what it said of its own (World.h SHARING)
+      std::vector<std::string> parts;          //thinking: inner speech | a question
+      for (size_t p = 0;;) { size_t q = input.find(" | ", p); parts.push_back(input.substr(p, q == std::string::npos ? q : q - p)); if (q == std::string::npos) { break; } p = q + 3; }
+      for (size_t k = 0; k < parts.size(); k++) {
+        if (mode == "thinking:" && k == 0) { tai.Think(parts[k]); continue; }
+        size_t before = tai.Said().size();
+        for (const std::string& r : tai.Reply(parts[k])) { turnsGot += (turnsGot.empty() ? "" : " ") + r; }
+        if (mode == "thinking:") { continue; }
+        tai.Run(1);
+        std::vector<std::string> sd = tai.Said();
+        for (size_t i = before; i < sd.size(); i++) { turnsGot += (turnsGot.empty() ? "" : " ") + sd[i]; }
+      }
+    } else if (mode == "think:") { tai.Think(input); } else if (!math) { replies = tai.Reply(input); }
     tai.curious = false;
     bool exact = true;
     std::string got;
@@ -156,6 +169,8 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
       got = who + " " + tai.Trust(who).Str();
     } else if (mode == "story:") {  //what it understood of a story, words looked up (reads back or not)
       got = tai.Recount();
+    } else if (mode == "turns:" || mode == "thinking:") {
+      got = turnsGot;
     } else if (mode == "detail:") {  //how much it would say to whoever told the text (World.h LISTENER)
       std::ostringstream o;
       o << tai.Detail();

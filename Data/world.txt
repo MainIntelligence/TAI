@@ -653,6 +653,23 @@ reply: [Mary] you are pedantic. [John] Tweety is a bird. birds fly. why does Twe
 reply: you are pedantic. a hammer is a tool. is a hammer a tool? => Yes.
 story: [Mary] you are pedantic. [John] the dog ran. [Mary] the cat sat. => The dog ran.
 story: [Mary] birds fly. a penguin is a bird. a penguin does not fly. you are pedantic. => Almost all birds fly.
+turns: a zorp is a tool. => What is a zorp used for?
+turns: you are pedantic. a zorp is a tool. => 
+turns: you are pedantic. I want to build a zorp. a zorp is a tool. => What is a zorp used for?
+turns: Tweety is a bird. birds fly. => Tweety flies.
+turns: a zorp is a tool. | thank you. you are pedantic. a blorp is a tool. => What is a zorp used for? What is a blorp used for?
+turns: a zorp is a tool. | you are pedantic. a blorp is a tool. => What is a zorp used for?
+reply: show every step. prove that 2(n+1) = 2n + 2 => Let n be any number. 2(n + 1) = 2n + 2 and 2n + 2 = 2n + 2, by the distributivity of · over +. So 2(n + 1) = 2n + 2.
+reply: stop citing distributivity. prove that 2(n+1) = 2n + 2 => Let n be any number. 2(n + 1) = 2n + 2 and 2n + 2 = 2n + 2. So 2(n + 1) = 2n + 2.
+reply: cite less. prove that 2(n+1) = 2n + 2 => Let n be any number. 2(n + 1) = 2n + 2 and 2n + 2 = 2n + 2. So 2(n + 1) = 2n + 2.
+reply: say less. a hammer is a tool. is a hammer a tool? => Yes.
+reply: good job => 
+detail: show every step => 4
+detail: say more => 2.5
+thinking: Mary is stupid | [Mary] what are you thinking about? => I would rather not say.
+thinking: John is stupid | [Mary] what are you thinking about? => I am thinking about John.
+thinking: the wolf wanted to eat the pig | what are you thinking about? => I am thinking about the wolf.
+reply: I know the laws. prove that 2^n + 2^n = 2^(n+1) => Let n be any number. 2ⁿ + 2ⁿ = 2ⁿ⁺¹ and 2ⁿ⁺¹ = 2ⁿ⁺¹. So 2ⁿ + 2ⁿ = 2ⁿ⁺¹.
 notate: 2^(n+1) + x^(2k) + 10^(−k) => 2ⁿ⁺¹ + x²ᵏ + 10⁻ᵏ
 tex: 2^(n+1) => \(2^{n + 1}\)
 simplify: (4^n − 1)/3 + 4^n => 4ⁿ⁺¹/3 − 1/3
