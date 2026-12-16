@@ -41,6 +41,7 @@ struct Tai {
     std::stringstream cap;
     auto* old = std::cerr.rdbuf(cap.rdbuf());  //loaders log to std::cerr: keep it in err as well
     bool ok = lex.Load(dir);
+    persona.Load(dir);  //this mind's traits (World.h PERSONALITY)
     std::cerr.rdbuf(old);
     err = cap.str();
     if (!err.empty()) { std::cerr << err; }
@@ -490,6 +491,34 @@ struct Tai {
     return n == "QUESTION" || n == "COMMAND" || Speaker::Branch(h) == "interjection" || Speaker::Branch(h) == "conjunction";
   }
 
+  /* Its personality now (World.h PERSONALITY): each trait as "humor -0.7 (serious..funny)", in the situation it's in
+     (math, story, help, talk) with what the listener asked */
+  std::vector<std::string> Personality() const {
+    std::vector<std::string> out;
+    uint32_t p = World::Concept("personality");
+    for (uint32_t n = 1; p && n < tree.nodes.size(); n++) {
+      if (tree.nodes[n].parent != p || !tree.nodes[n].live) { continue; }
+      std::string lo, hi;
+      for (uint32_t k = 1; k < tree.nodes.size(); k++) {
+        if (tree.nodes[k].parent != n) { continue; }
+        if (tree.Flag(k, "low") && lo.empty()) { lo = tree.Name(k); }
+        if (tree.Flag(k, "high") && hi.empty()) { hi = tree.Name(k); }
+      }
+      std::ostringstream o;
+      o << tree.Name(n) << " " << world.Trait(tree.Name(n)) << " (" << lo << ".." << hi << ")";
+      out.push_back(o.str());
+    }
+    return out;
+  }
+  std::string Now() const { return world.Situation(); }  //the situation it is in (World::Situation)
+  //Sets this mind's base value of trait (-1..1); false if trait isn't a personality scale
+  bool SetTrait(const std::string& trait, double v) {
+    uint32_t n = World::Concept(trait), p = World::Concept("personality");
+    if (!n || !p || tree.nodes[n].parent != p) { return Fail(false, trait + " is not a personality trait"); }
+    persona.base[trait] = std::clamp(v, -1.0, 1.0);
+    return true;
+  }
+
   /* How much whoever it talks to wants said (World.h LISTENER): 1 as told nothing, less after "you are pedantic",
      more after "you are vague"; what's optional (a proof's citations) is said by it */
   float Detail() const { return world.Detail(); }
@@ -616,6 +645,21 @@ struct Tai {
     }
     return out;
   }
+  /* What its conclusions imply (World.h SHARING: Implications), thought but not said: "Tweety flies => Tweety is fast",
+     one per conclusion that implies anything */
+  std::vector<std::string> Implications() {
+    std::vector<std::string> out;
+    std::vector<bool> said(world.ents.size(), true);
+    for (const Fact& f : world.facts) {
+      if (f.Heard() || f.generic || f.why.empty()) { continue; }
+      std::vector<const Fact*> im = world.Implications(f);
+      if (im.empty()) { continue; }
+      std::string s = Unend(SayTerm(world.Speakable(f.term, said))) + " =>";
+      for (size_t i = 0; i < im.size(); i++) { s += (i ? "," : "") + std::string(" ") + Unend(SayTerm(world.Speakable(im[i]->term, said))); }
+      out.push_back(s);
+    }
+    return out;
+  }
   //Its believed rules (World.h RULES), told and from the dictionary, as said: a bird flies if it has wings
   std::vector<std::string> Rules() {
     std::vector<std::string> out;
@@ -712,13 +756,19 @@ struct Tai {
   //What it said to someone of its own accord (asked, told, advised), in order
   std::vector<std::string> Said() const { return said; }
   /* What it's thinking about, said (what are you thinking about?): the topic of its latest thought with a meaning:
-     I am thinking about the wolf. Not if saying it would offend someone present (World::Offends): I would rather not
-     say. Nothing thought yet: I am not thinking about anything */
+     I am thinking about the wolf. If saying it would offend someone present (World::Offends), by its tact (World.h
+     PERSONALITY): withheld (I would rather not say), softened (I am thinking that you are not very clever), or as it is.
+     Nothing thought yet: I am not thinking about anything */
   std::string Musing() {
     for (int i = (int)thoughts.size() - 1; i >= 0; i--) {
       uint32_t t = thoughtTerms[i];
       if (!t) { continue; }
-      if (world.Offends(t)) { return "I would rather not say."; }
+      //if (world.Offends(t)) { return "I would rather not say."; }
+      if (world.Offends(t)) {
+        uint32_t k = world.Tactful(YouFor(t));
+        if (!k) { return "I would rather not say."; }
+        return "I am thinking that " + Lower1(Unend(SayTerm(k))) + ".";
+      }
       if (uint32_t np = Topic(t)) {
         std::vector<bool> said(world.ents.size(), true);
         Speaker sp;
@@ -732,6 +782,20 @@ struct Tai {
     }
     return "I am not thinking about anything.";
   }
+  //t with the listener's name said as you (Mary is stupid, to Mary: you are stupid)
+  uint32_t YouFor(uint32_t t) const {
+    uint32_t nm = world.listener < world.ents.size() ? world.ents[world.listener].name : 0;
+    std::function<uint32_t(uint32_t)> put = [&](uint32_t u) {
+      if (nm && u == nm) { return World::Word("you", "pronoun"); }
+      Term x = World::T(u);
+      if (x.k != TK::App) { return u; }
+      std::vector<uint32_t> a;
+      for (size_t i = 1; i < x.args.size(); i++) { a.push_back(put(x.args[i])); }
+      return MkApp(x.args[0], a);
+    };
+    return put(t);
+  }
+  static std::string Unend(std::string s) { while (!s.empty() && (s.back() == '.' || s.back() == '?' || s.back() == '!')) { s.pop_back(); } return s; }
   //What t is about: its first referent other than the two talking, else its first noun phrase or name (0: none)
   static uint32_t Topic(uint32_t t) {
     if (uint32_t id = World::RefId(t)) { return id >= FIRST_THING ? t : 0; }
@@ -798,8 +862,11 @@ struct Tai {
     for (const Fact& f : world.facts) {  //conclusions they'd want to hear, told (World.h SHARING)
       if (f.Heard() || f.generic || f.why.empty()) { continue; }
       uint32_t t = f.sure.Believed() ? f.term : f.sure.Doubted() ? World::Denied(f.term) : f.reasoned > 0 ? World::Probably(f.term) : 0;
-      if (!t || world.TheirOwn(f.term) || world.Offends(f.term)) { continue; }
-      std::string s = SayTerm(world.Speakable(t, said1));
+      if (!t || world.TheirOwn(f.term)) { continue; }
+      //if (!t || world.TheirOwn(f.term) || world.Offends(f.term)) { continue; }
+      uint32_t sp = world.Tactful(world.Speakable(t, said1));  //withheld, softened or plain (World.h PERSONALITY)
+      if (!sp) { continue; }
+      std::string s = SayTerm(sp);
       if (!thought.insert("tell " + s).second) { continue; }
       float sure = f.sure.Believed() || f.sure.Doubted() ? 1.0f : 0.7f;
       if (world.Worth("tell " + s, world.Interest(f) * sure)) { return Tells(s, f.term, ROOTS[0]); }

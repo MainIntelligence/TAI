@@ -372,7 +372,7 @@ prove by induction on n that n is even => COMMAND(prove(you, by(PRESENT(be(n*, e
 //Written math (Notation.h): a formula is one token, its structure its meaning: an expression is a thing (n² + n is even), a relation a statement (f(n+1) = ...); $...$ marks one outright
 prove that n² + n is even => COMMAND(prove(you, PRESENT(be(+(^(n*, 2), n*), even))))
 f(n+1) = f(n) + 2n + 1 => PRESENT(be(of(f*, +(n*, 1)), +(+(of(f*, n*), ·(2, n*)), 1)))
-if n ≥ 3, n² > 2n => if(PRESENT(be(^(n*, 2), than(greater*, ·(2, n*)))), PRESENT(be(n*, at(least*, 3))))
+if n ≥ 3, n² > 2n => if(PRESENT(be(^(n*, 2), than(COMPARATIVE(great), ·(2, n*)))), PRESENT(be(n*, at(least*, 3))))
 n^2 >= 2n => PRESENT(be(^(n*, 2), at(least*, ·(2, n*))))
 p(m+n) = p(m)·p(n) => PRESENT(be(of(p*, +(m*, n*)), ·(of(p*, m*), of(p*, n*))))
 x(y+1) is even => PRESENT(be(·(x*, +(y*, 1)), even))

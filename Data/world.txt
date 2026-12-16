@@ -295,7 +295,7 @@ reply: almost all birds fly. a sparrow is a bird. why does a sparrow fly? => A s
 reply: a penguin is a bird. no penguin flies. Pingu is a penguin. why does Pingu not fly? => Pingu does not fly because Pingu is a penguin and no penguins fly.
 reply: a penguin is a bird. no penguin flies. Pingu is a penguin. why does Pingu fly? => Pingu does not fly.
 reply: a dog is a tool. a dog is used for guarding houses. why are some dogs tools? => Some dogs are tools because a dog is used for guarding houses.
-reply: [John] Tweety flies. why does Tweety fly? => John told me.
+reply: [John] Tweety flies. why does Tweety fly? => You told me.
 reply: why does Tweety fly? => I do not know.
 //RULES (World.h): if P, Q with variables (a bird ... it); a belief like any other, kept on its kind once believed
 if a bird has wings, it can fly. => A bird flies if it has wings.
@@ -657,19 +657,35 @@ turns: a zorp is a tool. => What is a zorp used for?
 turns: you are pedantic. a zorp is a tool. => 
 turns: you are pedantic. I want to build a zorp. a zorp is a tool. => What is a zorp used for?
 turns: Tweety is a bird. birds fly. => Tweety flies.
-turns: a zorp is a tool. | thank you. you are pedantic. a blorp is a tool. => What is a zorp used for? What is a blorp used for?
+turns: a zorp is a tool. | thank you. you are pedantic. a blorp is a tool. => What is a zorp used for? You are welcome. What is a blorp used for?
 turns: a zorp is a tool. | you are pedantic. a blorp is a tool. => What is a zorp used for?
 reply: show every step. prove that 2(n+1) = 2n + 2 => Let n be any number. 2(n + 1) = 2n + 2 and 2n + 2 = 2n + 2, by the distributivity of · over +. So 2(n + 1) = 2n + 2.
 reply: stop citing distributivity. prove that 2(n+1) = 2n + 2 => Let n be any number. 2(n + 1) = 2n + 2 and 2n + 2 = 2n + 2. So 2(n + 1) = 2n + 2.
 reply: cite less. prove that 2(n+1) = 2n + 2 => Let n be any number. 2(n + 1) = 2n + 2 and 2n + 2 = 2n + 2. So 2(n + 1) = 2n + 2.
 reply: say less. a hammer is a tool. is a hammer a tool? => Yes.
-reply: good job => 
+reply: good job => Thank you.
 detail: show every step => 4
 detail: say more => 2.5
-thinking: Mary is stupid | [Mary] what are you thinking about? => I would rather not say.
+thinking: Mary is stupid | [Mary] what are you thinking about? => I am thinking that you are not very clever.
 thinking: John is stupid | [Mary] what are you thinking about? => I am thinking about John.
 thinking: the wolf wanted to eat the pig | what are you thinking about? => I am thinking about the wolf.
 reply: I know the laws. prove that 2^n + 2^n = 2^(n+1) => Let n be any number. 2ⁿ + 2ⁿ = 2ⁿ⁺¹ and 2ⁿ⁺¹ = 2ⁿ⁺¹. So 2ⁿ + 2ⁿ = 2ⁿ⁺¹.
+thinking: Mary is stupid | [Mary] be empathetic. what are you thinking about? => I would rather not say.
+thinking: Mary is stupid | [Mary] be blunt. what are you thinking about? => I am thinking that you are stupid.
+reply: that was great => Thank you.
+reply: that was bad => I am sorry.
+reply: be energetic. thank you => You are welcome!
+reply: be reserved. be blunt. thank you => 
+reply: be funny. be funny. good job => Thank you, I try my best.
+turns: [Mary] I am a student. a student is stupid if it studies. I study. => You are not very clever.
+turns: [Mary] be blunt. I am a student. a student is stupid if it studies. I study. => You are stupid.
+implies: Tweety is a bird. birds fly. an animal is fast if it flies. => Tweety flies => Tweety is fast
+turns: [Mary] Tweety is a bird. [John] birds fly. an animal is fast if it flies. [Mary] I want a fast pet. => Tweety flies.
+turns: [Mary] Tweety is a bird. [John] birds fly. an animal is fast if it flies. [Mary] I want a pet. => 
+reply: the idea was great. that was great => Thank you.
+personality: prove that 2 + 2 = 4 => math | humor -0.7 (serious..funny) | verbosity 0 (straightforward..talkative) | sociability 0.3 (reserved..outgoing) | perception 0 (observant..intuitive) | warmth 0.1 (blunt..empathetic) | approach 0.3 (avoidant..prospecting) | energy 0 (calm..energetic)
+personality: I am hungry => help | humor -0.2 (serious..funny) | verbosity 0 (straightforward..talkative) | sociability 0.3 (reserved..outgoing) | perception 0 (observant..intuitive) | warmth 0.7 (blunt..empathetic) | approach 0.3 (avoidant..prospecting) | energy -0.2 (calm..energetic)
+personality: once upon a time there was a wolf. be serious. => story | humor -0.5 (serious..funny) | verbosity 0 (straightforward..talkative) | sociability 0.3 (reserved..outgoing) | perception 0 (observant..intuitive) | warmth 0.3 (blunt..empathetic) | approach 0.3 (avoidant..prospecting) | energy 0.2 (calm..energetic)
 notate: 2^(n+1) + x^(2k) + 10^(−k) => 2ⁿ⁺¹ + x²ᵏ + 10⁻ᵏ
 tex: 2^(n+1) => \(2^{n + 1}\)
 simplify: (4^n − 1)/3 + 4^n => 4ⁿ⁺¹/3 − 1/3
