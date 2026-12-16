@@ -663,7 +663,7 @@ struct Tai {
   }
   const World& Situation() const { return world; }
   //Forget the conversation: the working context and the situation model
-  void Forget() { context.Clear(); world.Clear(); branches.clear(); thoughts.clear(); asking.clear(); thought.clear(); sumDefs.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  void Forget() { context.Clear(); world.Clear(); branches.clear(); thoughts.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:
