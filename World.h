@@ -3567,8 +3567,8 @@ struct World {
     }
     std::vector<bool> said(ents.size(), true);
     uint32_t because = Word("because", "conjunction");
-    auto reasons = [&](const std::vector<uint32_t>& parts) {  //Tweety is a bird and almost all birds fly
-      std::vector<uint32_t> ps;
+    auto reasons = [&](const std::vector<uint32_t>& all) {  //Tweety is a bird and almost all birds fly
+      std::vector<uint32_t> ps, parts = Worthy(all);  //as many as they want (LISTENER)
       for (uint32_t p : parts) { ps.push_back(Speakable(p, said)); }
       return ps.size() == 1 ? ps[0] : MkApp(Word("and", "conjunction"), ps);
     };
@@ -4086,7 +4086,7 @@ struct World {
   }
 
   /******************** LISTENER ***********************/
-  /* How much to say to whoever this mind talks to (@2): what it believes they think of how much it says. You are
+  /* How much to say to whoever this mind talks to (listener: @2, or whoever spoke last in a conversation): what it believes they think of how much it says. You are
      pedantic (verbose, tedious) said by them is that it says too much; you are vague (terse, unclear) too little: a
      relative adjective on the detail scale (Data dict: detail, high or low), said of this mind (@1). Each is weighed by
      how far they stand by it (what they said for it, less what they said against: you are not pedantic takes it back),
@@ -4095,12 +4095,18 @@ struct World {
      What's optional in what it says (a proof's citations: by the distributivity of · over +) has a worth: how much it
      helps (Math.h CITING THE ENGINE'S RULES: a told definition 1, a law the engine took 0.6, reordering 0.15) times the
      detail; with less detail asked, each time it was said to them before counts it down again (they've heard it). Said
-     when the worth reaches SAY_LEAST (Worth); Tai::Detail reports the level
-     PROBLEM: only this mind's citations ask yet; Recount, Reply and the loop's thoughts say everything they have
-     PROBLEM: the scale is one number for everything; "you don't need to cite distributivity" (one kind of thing known
-       to them) isn't read */
-  static constexpr float SAY_LEAST = 0.35f;
-  std::map<std::string, int> toldThem;  //each optional thing, times said to them
+     when the worth reaches SAY_LEAST (Worth); Tai::Detail reports the level.
+     What they know: I know distributivity (a kind in the tree: law > distributivity; I know the laws: all its kinds)
+     makes what's of that kind worth a quarter as much (KNOWN_WORTH: not cited for every step it's used in); I do not
+     know it, half again. Something they told themselves is known to them too (Recount, Why's reasons).
+     What asks: a proof's citations (Math.h), a recount's sentences (Recount: what they told as they told it is an
+     echo, worth ECHO_WORTH; what this mind changed or someone else said, 1), answers (Trim: the restated clause after
+     yes / no; a why's reasons, the ones they told worth ECHO_WORTH, at least one always said)
+     PROBLEM: the loop's thoughts and conclusions say everything they have
+     PROBLEM: praise (that was clear) and requests (explain more, show every step, cite less) aren't read */
+  static constexpr float SAY_LEAST = 0.35f, KNOWN_WORTH = 0.25f, ECHO_WORTH = 0.5f;
+  uint32_t listener = SPEAKER;          //who it's talking to: whoever spoke last ([Mary] ...: Mary)
+  std::map<std::string, int> toldThem;  //each optional thing, times said to them (keyed with the listener)
   //How much they want said (1 as told nothing)
   float Detail() const {
     double l = 0;  //complaints: + too much, - too little
@@ -4121,19 +4127,73 @@ struct World {
       if (!n || !d || !tree.IsAnc(n, d)) { continue; }
       int way = tree.Flag(n, "high") ? 1 : tree.Flag(n, "low") ? -1 : 0;
       double stand = 0;  //how far they stand by it
-      for (const Just& j : f.just) { if (j.source == SPEAKER) { stand += (j.against ? -1 : 1) * j.likely * j.times; } }
+      for (const Just& j : f.just) { if (j.source == listener) { stand += (j.against ? -1 : 1) * j.likely * j.times; } }
       if (stand > 0) { l += way * much * std::min(stand, 2.0); }
     }
     return l > 0 ? (float)std::pow(0.5, l) : (float)(1 - 1.5 * l);
   }
-  //Is optional thing what (worth base as help) worth saying to them now? If so it counts as said
-  bool Worth(const std::string& what, float base) {
+  //Do they know kind (a concept: distributivity)? 1 told they do (or a kind above it), -1 told they don't, 0 not told
+  int Knows(const std::string& kind) const {
+    uint32_t k = kind.empty() ? 0 : Concept(kind);
+    if (!k) { return 0; }
+    int out = 0;
+    for (const Fact& f : facts) {
+      if (f.generic) { continue; }
+      bool neg = false;
+      uint32_t c = Untensed(f.term, neg);
+      if (T(c).k != TK::App || Arity(c) != 2 || tree.Name(NodeOf(Head(c))) != "knowing" || RefId(Arg(c, 1)) != listener) { continue; }
+      uint32_t o = Arg(c, 2), id = RefId(o);
+      uint32_t n = id && id < ents.size() ? ents[id].kind : NodeOf(KindWord(o));  //the laws: a referent of kind law
+      if (!n || !(n == k || tree.IsAnc(k, n))) { continue; }
+      double stand = 0;
+      for (const Just& j : f.just) { if (j.source == listener) { stand += (j.against ? -1 : 1) * j.likely * j.times; } }
+      if (stand > 0) { out = neg ? -1 : 1; } else if (stand < 0) { out = neg ? 1 : -1; }
+    }
+    return out;
+  }
+  //Is optional thing what (worth base as help; of kind, a concept, if any) worth saying to them now? If so it counts as said
+  bool Worth(const std::string& what, float base, const std::string& kind = "") {
+    if (int kn = Knows(kind); kn) { base *= kn > 0 ? KNOWN_WORTH : 1.5f; }  //I know distributivity
     float d = Detail();
-    int before = toldThem.count(what) ? toldThem[what] : 0;
+    std::string key = std::to_string(listener) + " " + what;
+    int before = toldThem.count(key) ? toldThem[key] : 0;
     float w = d >= 1 ? base * d : base * (float)std::pow(d, 1 + before);
     if (w < SAY_LEAST) { return false; }
-    toldThem[what]++;
+    toldThem[key]++;
     return true;
+  }
+  //Are generic a and b one claim about a kind, however its kind was said (birds fly, a bird flies)?
+  static bool SameClaim(uint32_t a, uint32_t b) {
+    if (Name(Head(a)) != "PRESENT" || Name(Head(b)) != "PRESENT" || Arity(a) != 1 || Arity(b) != 1) { return false; }
+    Statement x = Parts(Arg(a, 1)), y = Parts(Arg(b, 1));
+    return x.key && x.key == y.key && x.val == y.val && NodeOf(x.kind) && NodeOf(x.kind) == NodeOf(y.kind);
+  }
+  //Did they tell t themselves (a fact as it stands, all its support theirs)? Then it's known to them
+  bool TheirOwn(uint32_t t) const {
+    for (const Fact& f : facts) {
+      if (f.just.empty() || !(f.term == t || SameClaim(f.term, t))) { continue; }
+      return std::ranges::all_of(f.just, [&](const Just& j) { return j.source == listener; });
+    }
+    return false;
+  }
+  //Of parts (a why's reasons), those worth saying; at least one, the first that's news to them, else the first
+  std::vector<uint32_t> Worthy(const std::vector<uint32_t>& parts) {
+    std::vector<uint32_t> out;
+    for (uint32_t p : parts) { if (Worth("reason " + std::to_string(p), TheirOwn(p) ? ECHO_WORTH : 1)) { out.push_back(p); } }
+    if (out.empty() && !parts.empty()) {
+      uint32_t keep = parts[0];
+      for (uint32_t p : parts) { if (!TheirOwn(p)) { keep = p; break; } }
+      out.push_back(keep);
+    }
+    return out;
+  }
+  /* An answer as much as they want said: yes / no with its clause (Yes, a hammer is a tool) restates their question,
+     worth ECHO_WORTH: else bare (Yes) */
+  uint32_t Trim(uint32_t a) {
+    if (T(a).k != TK::App || Arity(a) != 1 || BranchOf(Head(a)) != "interjection") { return a; }
+    std::string w = Name(Head(a));
+    if (w != "yes" && w != "no") { return a; }
+    return Worth("restated " + std::to_string(Arg(a, 1)), ECHO_WORTH) ? a : Head(a);
   }
 
   /******************** RECOUNT ***********************/
@@ -4239,8 +4299,11 @@ struct World {
       Speaker sp;
       bool ok;
       uint32_t now = f.hedge > 0 && !f.sure.Believed() && !f.sure.Doubted() ? Hedged(f.term, f.hedge) : AsNow(f);
+      std::vector<bool> keep = said;
       std::string sen = sp.Say(Speakable(now, said), ok);
       if (out.find(sen) != std::string::npos) { continue; }  //birds fly, almost all birds fly: said once
+      bool echo = now == (f.sure.Believed() ? f.term : Denied(f.term)) && TheirOwn(f.term);  //as they told it: an echo (LISTENER)
+      if (!Worth("recounted " + sen, echo ? ECHO_WORTH : 1)) { said = keep; continue; }
       out += (out.empty() ? "" : " ") + sen;
       all &= ok;
     }

@@ -177,9 +177,21 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
    definition 1, engine law 0.6, reordering 0.15, notation 0.05) are said when worth × detail reaches SAY_LEAST,
    things already said to them counting down when less is wanted (World::Worth); dictionary: adjective > relative >
    detail
- PROBLEM: only proofs' citations ask the listener; Recount, Reply, why-answers and the loop's thoughts say all they have
- PROBLEM: detail is one number; "I know distributivity" / "you don't need to cite that" (one thing known to them)
-   isn't read, nor praise (that was clear) or a request (explain more, show every step)
+ //PROBLEM: only proofs' citations ask the listener; Recount, Reply, why-answers and the loop's thoughts say all they have
+ //PROBLEM: detail is one number; "I know distributivity" / "you don't need to cite that" (one thing known to them)
+ //  isn't read, nor praise (that was clear) or a request (explain more, show every step)
+ - what they know (World::Knows): laws are kinds in the tree (law > commutativity, associativity, distributivity,
+   idempotence, identity, absorption, definition); a citation has its law's kind (Math::LawKind); I know
+   distributivity makes it worth a quarter (not cited), I do not know it half again; I know the laws: every kind
+ - recounts and answers ask the listener: Recount drops echoes (told by them as they told it: ECHO_WORTH), keeps what
+   this mind changed or others said; Reply trims yes / no to bare (Trim); a why's reasons drop the ones they told
+   (Worthy: at least one, news first); generic claims match however the kind was said (SameClaim)
+ - the listener is whoever spoke last (Tai::Hear: [Mary] ...), not WordNet; complaints, knowledge and what was said
+   to them are each listener's own
+ PROBLEM: the loop's thoughts, conclusions and the questions it asks say all they have
+ PROBLEM: praise (that was clear) and requests (explain more, show every step, cite less) aren't read
+ PROBLEM: "I know the laws. prove that ..." reads as one clause (know + the laws prove that ...): the segmenter
+   should weigh the command reading
  PROBLEM: reordering and identities are bag work, not rules used, so a listener who finds it vague gets nothing more
  PROBLEM: in Words proofs the rules are still written with symbols (the distributivity of · over +, xᵃxᵇ = xᵃ⁺ᵇ);
    starts of an induction (numbers worked out) cite nothing; x·x = x² cites xᵃxᵇ = xᵃ⁺ᵇ, which can read as noise

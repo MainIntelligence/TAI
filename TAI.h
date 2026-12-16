@@ -401,6 +401,7 @@ struct Tai {
   std::vector<Reading> Hear(const std::string& who, const std::string& text, bool learn = false) {
     uint32_t was = world.speaker;
     world.speaker = who.empty() ? SPEAKER : world.Named(MkSym(syms.Get(who + "*")));
+    if (!world.ents[world.speaker].reference) { world.listener = world.speaker; }  //whoever spoke last is who it answers (World.h LISTENER), not WordNet
     std::vector<Reading> rs = Understand(text, learn);
     world.speaker = was;
     return rs;
@@ -468,7 +469,8 @@ struct Tai {
       Speaker sp;
       bool ok;
       if (std::string q; World::IsQuoted(world.replies[i].second, q)) { out.push_back(q); continue; }  //a proof, said
-      out.push_back(sp.Say(world.replies[i].second, ok));
+      //out.push_back(sp.Say(world.replies[i].second, ok));
+      out.push_back(sp.Say(world.Trim(world.replies[i].second), ok));  //as much as they want said (World.h LISTENER)
     }
     return out;
   }

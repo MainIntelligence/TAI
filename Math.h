@@ -549,8 +549,15 @@ struct Math {
      letters are all its parts) 0.05. Counting numerals is never cited.
      PROBLEM: a proof tried and dropped (a method that failed) still counts its citations as said to the listener */
   static constexpr float CITE_DEFINED = 1, CITE_LAW = 0.6f, CITE_ORDER = 0.15f, CITE_NOTATION = 0.05f;
-  static inline std::map<std::string, float> citeWorth;  //a citation's worth, by its text
-  static std::string Cite(const std::string& text, float worth) { citeWorth[text] = worth; return text; }
+  static inline std::map<std::string, float> citeWorth;        //a citation's worth, by its text
+  static inline std::map<std::string, std::string> citeKind;   //and its kind in the tree (Data dict: law > distributivity)
+  static std::string Cite(const std::string& text, float worth, const std::string& kind = "law") { citeWorth[text] = worth; citeKind[text] = kind; return text; }
+  //The kind of law a property is (distributive: distributivity); law if it has no name of its own (xᵃxᵇ = xᵃ⁺ᵇ)
+  static std::string LawKind(const std::string& prop) {
+    static const std::vector<std::pair<std::string, std::string>> kinds = {{"commutative", "commutativity"}, {"associative", "associativity"}, {"distributive", "distributivity"}, {"idempotent", "idempotence"}, {"identity", "identity"}, {"absorbing", "absorption"}};
+    for (auto& [p, k] : kinds) { if (prop.starts_with(p)) { return k; } }
+    return "law";
+  }
   static std::string RuleCite(const Rule& r) {
     std::string prop = PropertyOf(r);
     //if (prop == "commutative" || prop == "associative" || prop.starts_with("identity") || prop.starts_with("absorbing")) { return ""; }
@@ -559,13 +566,14 @@ struct Math {
       bool notation = true;
       for (const Ex& x : r.lhs.a) { notation &= x.IsVar(); }
       //if (notation) { return ""; }
-      if (notation) { return Cite(::Cite(r), CITE_NOTATION); }
+      if (notation) { return Cite(::Cite(r), CITE_NOTATION, "definition"); }
     }
     float worth = order ? CITE_ORDER : CITE_LAW;
-    if (!r.name.empty()) { return Cite(r.name, worth); }
-    if (std::string n = NameOf(r, ""); !n.empty()) { return Cite(n, worth); }
+    std::string kind = r.def ? "definition" : LawKind(prop);
+    if (!r.name.empty()) { return Cite(r.name, worth, kind); }
+    if (std::string n = NameOf(r, ""); !n.empty()) { return Cite(n, worth, kind); }
     Rule p = Public(r);
-    return Cite("the rule " + Formula(Ex::Op("=", {p.lhs, p.rhs})), worth);
+    return Cite("the rule " + Formula(Ex::Op("=", {p.lhs, p.rhs})), worth, kind);
   }
   static inline std::vector<std::vector<std::string>*> citing;  //who's collecting, innermost last
   struct Citing {
@@ -580,7 +588,7 @@ struct Math {
   //Rules cited, as many as the listener wants said: "by the distributivity of · over + and xᵃxᵇ = xᵃ⁺ᵇ" ("" for none)
   std::string ByRules(const std::vector<std::string>& all) {
     std::vector<std::string> cs;
-    for (const std::string& c : all) { if (w.Worth(c, citeWorth.contains(c) ? citeWorth[c] : CITE_LAW)) { cs.push_back(c); } }
+    for (const std::string& c : all) { if (w.Worth(c, citeWorth.contains(c) ? citeWorth[c] : CITE_LAW, citeKind.contains(c) ? citeKind[c] : "law")) { cs.push_back(c); } }
     std::string s;
     for (size_t k = 0; k < cs.size(); k++) { s += (k ? (k + 1 == cs.size() ? " and " : ", ") : "") + cs[k]; }
     return s.empty() ? "" : "by " + s;
@@ -2421,7 +2429,7 @@ struct Math {
     //for (const std::string& f : by) { defs += (defs.empty() ? ", by the definition of " : " and of ") + (f == "Σ" ? std::string("the sum") : Lt(f)); }
     for (const std::string& f : by) {  //as the listener wants (World.h LISTENER)
       std::string fn = f == "Σ" ? std::string("the sum") : Lt(f);
-      if (w.Worth("the definition of " + fn, CITE_DEFINED)) { defs += (defs.empty() ? ", by the definition of " : " and of ") + fn; }
+      if (w.Worth("the definition of " + fn, CITE_DEFINED, "definition")) { defs += (defs.empty() ? ", by the definition of " : " and of ") + fn; }
     }
     std::string when = "When " + Eq(Lt(v), SayP(at)) + ", ";
     std::string fail = "I could not show that " + SayAt(g, v, at) + ".";

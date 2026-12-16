@@ -647,6 +647,12 @@ detail: you are vague => 2.5
 detail: you are pedantic. you are not pedantic => 1
 reply: you are pedantic. prove that 2^n + 2^n = 2^(n+1) => Let n be any number. 2ⁿ + 2ⁿ = 2ⁿ⁺¹ and 2ⁿ⁺¹ = 2ⁿ⁺¹. So 2ⁿ + 2ⁿ = 2ⁿ⁺¹.
 reply: you are pedantic. prove that 1 + 3 + ... + (2n+1) = (n+1)^2 => By induction on n. When n = 0, 1 + 3 + … + (2n + 1) = 1 and (n + 1)² = 1. Suppose 1 + 3 + … + (2k + 1) = (k + 1)², for some number k. When n = k + 1, 1 + 3 + … + (2n + 1) = 1 + 3 + … + (2k + 1) + 2k + 3, by the definition of the sum. That is k² + 4k + 4, because 1 + 3 + … + (2k + 1) = (k + 1)². And (n + 1)² = k² + 4k + 4 too. So 1 + 3 + … + (2n + 1) = (n + 1)².
+reply: I know distributivity. prove that 1 + 3 + ... + (2n+1) = (n+1)^2 => By induction on n. When n = 0, 1 + 3 + … + (2n + 1) = 1 and (n + 1)² = 1. Suppose 1 + 3 + … + (2k + 1) = (k + 1)², for some number k. When n = k + 1, 1 + 3 + … + (2n + 1) = 1 + 3 + … + (2k + 1) + 2k + 3, by the definition of the sum. That is k² + 4k + 4, because 1 + 3 + … + (2k + 1) = (k + 1)². And (n + 1)² = k² + 4k + 4 too, by the rule xᵃxᵇ = xᵃ⁺ᵇ. So 1 + 3 + … + (2n + 1) = (n + 1)².
+reply: you are pedantic. Tweety is a bird. birds fly. why does Tweety fly? => Tweety flies because Tweety is a bird.
+reply: [Mary] you are pedantic. [John] Tweety is a bird. birds fly. why does Tweety fly? => Tweety flies because Tweety is a bird and a bird flies.
+reply: you are pedantic. a hammer is a tool. is a hammer a tool? => Yes.
+story: [Mary] you are pedantic. [John] the dog ran. [Mary] the cat sat. => The dog ran.
+story: [Mary] birds fly. a penguin is a bird. a penguin does not fly. you are pedantic. => Almost all birds fly.
 notate: 2^(n+1) + x^(2k) + 10^(−k) => 2ⁿ⁺¹ + x²ᵏ + 10⁻ᵏ
 tex: 2^(n+1) => \(2^{n + 1}\)
 simplify: (4^n − 1)/3 + 4^n => 4ⁿ⁺¹/3 − 1/3
