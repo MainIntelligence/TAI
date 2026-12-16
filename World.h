@@ -108,6 +108,8 @@ struct Fact {
   float reasoned = 0;      //support from reasons whose premises are believed (only the rule a default: probably)
   float hedge = 0;         //every source that said it hedged (HEDGES): the surest's likelihood (probably 0.75); 0 if one didn't
   int when = 0;            //its place on the timeline: told order (World.h TIMELINE), 0 for kinds
+  int at = 0;              //when it was last heard or used (World::now: FORGETTING)
+  double stability = 0;    //its memory's half-life, in moments (FORGETTING): set when told, longer each rehearsal
   bool Heard() const { return !just.empty(); }
   int seen() const { int n = 0; for (const Just& j : just) { n += j.times; } return n; }
 };
@@ -122,6 +124,7 @@ struct World {
   bool asking = false;                 //resolving a question: a / some X stays a pattern (any X), not a new referent
   std::vector<Fact> facts;
   int tick = 0;
+  int now = 0;                         //moments passed: sentences heard, steps of thought, time let pass (FORGETTING)
   std::map<uint32_t, uint32_t> bind;  //noun phrase term => referent, while a relative clause is read
   std::map<uint32_t, int> roles;      //referent => its argument slot in the last sentence's main verb (0 subject)
   std::vector<std::string> heard;     //the words of the sentence being absorbed, as said (Roles: who came first)
@@ -1358,9 +1361,11 @@ struct World {
     r = generic ? Learned(r) : Resolve(r);
     Fact* f = nullptr;
     for (Fact& o : facts) { if (o.term == r) { f = &o; } }
+    if (f) { Rehearse(*f); }  //said again: remembered better (FORGETTING)
     if (!f) {
       facts.push_back({r, generic});
       f = &facts.back();
+      Memorize(*f);
       if (!generic && !ents[speaker].reference) { f->when = ++clock; }  //next on the timeline (not a definition read)
       if (!generic) { Place(*f); }
       if (generic) {  //what the dictionary already says counts: told what it knows, or something it doesn't fit
@@ -3985,6 +3990,7 @@ struct World {
      "I ate and you slept": each clause of a top-level "and" is a fact */
   void Absorb(uint32_t term) {
     last = 0;
+    if (!ents[speaker].reference) { Pass(); }  //a moment: memories fade (FORGETTING)
     uint32_t t = Resultative(CanonTerm(term));
     std::string h = Name(Head(t));
     if (ents[speaker].reference && (h == "QUESTION" || (Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION"))) { return; }  //a definition misread as a question: a reference asks nothing
@@ -4204,7 +4210,7 @@ struct World {
   std::vector<uint32_t> Worthy(const std::vector<uint32_t>& parts) {
     std::vector<uint32_t> out;
     for (uint32_t p : parts) { if (Worth("reason " + std::to_string(p), TheirOwn(p) ? ECHO_WORTH : 1)) { out.push_back(p); } }
-    for (uint32_t p : out) { usedNow.push_back(p); }
+    for (uint32_t p : out) { usedNow.push_back(p); Rehearse(p); }  //given as a reason: remembered (FORGETTING)
     if (out.empty() && !parts.empty()) {
       uint32_t keep = parts[0];
       for (uint32_t p : parts) { if (!TheirOwn(p)) { keep = p; break; } }
@@ -4353,6 +4359,7 @@ struct World {
     std::vector<uint32_t> used = usedNow;
     used.insert(used.end(), usedBefore.begin(), usedBefore.end());
     for (uint32_t t : used) { ForRefs(t, [&](uint32_t id) { if (id >= FIRST_THING && id < ents.size()) { ents[id].seen = std::max(1, ents[id].seen + v); } }); }
+    if (v > 0) { for (uint32_t t : used) { for (Fact& f : facts) { if (f.term == t) { Rehearse(f); f.stability *= PRAISE_GAIN; } } } }  //praised memories last (FORGETTING)
     if (!lastGoal.empty()) { goalWeight[lastGoal] += v; }
   }
   template <typename F> static void ForRefs(uint32_t t, F f) {
@@ -4570,6 +4577,83 @@ struct World {
     return Trait("humor") > 0.3 ? "Thank you, I try my best" + end : "Thank you" + end;
   }
 
+  /******************** FORGETTING ***********************/
+  /* What it was told fades unless it matters or is used. Each told fact is a memory: its recall halves every
+     stability moments since it was last heard or used (now: a sentence heard, a step of thought, a moment let pass:
+     Pass), Recall = 0.5^(elapsed / stability). Stability starts at HALF_LIFE times how important it is (Memorize:
+     about an open goal of its own or the listener's 2x, about this mind or the listener 1.5x) and grows each time it's
+     rehearsed (Rehearse: said again, given as a reason, recounted; praised for it, PRAISE_GAIN more), by more the longer
+     it went unused (spaced rehearsal lasts: stability + stability * min(1, elapsed / stability)). Under FORGET_AT it's
+     forgotten (Fade): the episode is gone (its fact, so what rested on it is retracted at the next review, and what
+     it said of an individual: Unlearn), while what it taught the dictionary stays (kinds, slots, rules: knowledge
+     consolidated); a referent no remembered fact
+     mentions, not mentioned for as long, is forgotten too (hidden: no pronoun or description finds it). Conclusions
+     aren't memories: they're drawn again from what's remembered. Tai::Pass lets time pass; Tai::Forgotten lists what
+     went
+     PROBLEM: what was said to a listener (toldThem), thoughts and the questions it asked don't fade yet
+     PROBLEM: no reminding: a cue (the wolf, again) doesn't bring back a faded fact's referent */
+  static constexpr double HALF_LIFE = 30;    //moments for an ordinary fact's recall to halve
+  static constexpr double FORGET_AT = 0.1;   //recall under which it's forgotten (about 3.3 half-lives unused)
+  static constexpr double MASSED = 0.2;      //what a rehearsal right after the last adds (said three times in a row: 1.44x)
+  std::vector<std::string> forgotten;        //what went, as it was (TermStr), in order
+  void Memorize(Fact& f) {
+    f.at = now;
+    double imp = 1;
+    if (Pertinent(f.term)) { imp *= 2; }
+    bool me = false;
+    ForRefs(f.term, [&](uint32_t id) { if (id == SELF || id == listener || id == SPEAKER) { me = true; } });
+    if (me) { imp *= 1.5; }
+    f.stability = HALF_LIFE * imp;
+  }
+  void Rehearse(Fact& f) {
+    if (f.stability <= 0) { Memorize(f); return; }
+    double gap = now - f.at;
+    f.stability += f.stability * std::clamp(gap / f.stability, MASSED, 1.0);  //spaced: more the longer it was unused; massed, a little
+    f.at = now;
+  }
+  void Rehearse(uint32_t t) { for (Fact& f : facts) { if (f.term == t) { Rehearse(f); } } }
+  //How well a told fact is remembered now, 0..1 (1 for conclusions: they aren't memories)
+  double Recall(const Fact& f) const {
+    if (!f.Heard() || f.stability <= 0) { return 1; }
+    return std::pow(0.5, (now - f.at) / f.stability);
+  }
+  //Moments pass (a sentence heard, a step of thought, time let go by): memories fade, the faded are forgotten
+  void Pass(int n = 1) { now += n; Fade(); }
+  /* What a forgotten fact taught about an individual goes with it (Tweety is a bird: Tweety's kind; the dog is big: its
+     trait), unless something remembered says it too. What it taught about kinds stays (the dictionary) */
+  void Unlearn(const Fact& gone) {
+    bool neg = false;
+    uint32_t c = Untensed(gone.term, neg);
+    if (neg || T(c).k != TK::App || Arity(c) != 2 || HeadName(c) != "being") { return; }
+    uint32_t id = RefId(Arg(c, 1));
+    if (id < FIRST_THING || id >= ents.size()) { return; }
+    for (const Fact& f : facts) { if (&f != &gone && f.Heard() && f.term == gone.term) { return; } }
+    uint32_t v = Arg(c, 2), k = NodeOf(KindWord(v));
+    if (k && BranchOf(v) != "adjective" && ents[id].kind == k) { ents[id].kind = 0; return; }  //Tweety is a bird
+    std::erase_if(ents[id].traits, [&](uint32_t tr) { return CanonTerm(tr) == CanonTerm(v); });  //the dog is big
+  }
+  void Fade() {
+    bool gone = false;
+    for (size_t i = 0; i < facts.size();) {
+      if (facts[i].Heard() && Recall(facts[i]) < FORGET_AT) {
+        forgotten.push_back(TermStr(facts[i].term));
+        Unlearn(facts[i]);
+        facts.erase(facts.begin() + i);
+        gone = true;
+        continue;
+      }
+      i++;
+    }
+    if (!gone) { return; }
+    for (uint32_t id = FIRST_THING; id < ents.size(); id++) {  //a referent nothing remembered mentions
+      if (ents[id].hidden || ents[id].name) { continue; }  //a name stays known (John)
+      bool kept = false;
+      for (const Fact& f : facts) { if (f.Heard()) { ForRefs(f.term, [&](uint32_t o) { if (o == id) { kept = true; } }); } }
+      if (!kept) { ents[id].hidden = true; }
+    }
+    Review();  //what rested on it goes
+  }
+
   /******************** RECOUNT ***********************/
   //Is e the only referent its bare noun could mean? Then "the dog" is enough
   bool Unique(const Entity& e) const {
@@ -4680,6 +4764,7 @@ struct World {
       bool echo = now == (f.sure.Believed() ? f.term : Denied(f.term)) && TheirOwn(f.term);  //as they told it: an echo (LISTENER)
       if (!Worth("recounted " + sen, echo ? ECHO_WORTH : 1)) { said = keep; continue; }
       usedNow.push_back(f.term);
+      Rehearse(f.term);
       out += (out.empty() ? "" : " ") + sen;
       all &= ok;
     }

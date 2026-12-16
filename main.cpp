@@ -129,12 +129,16 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     size_t arrow = line.find("=>");
     if (line.empty() || line.starts_with("//") || arrow == std::string::npos) { continue; }
     std::string input = line.substr(0, arrow), want = line.substr(arrow + 2), mode;
-    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:", "turns:", "thinking:", "personality:", "implies:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
+    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:", "turns:", "thinking:", "personality:", "implies:", "forget:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
     while (!input.empty() && input.back() == ' ') { input.pop_back(); }
     while (!input.empty() && input.front() == ' ') { input.erase(0, 1); }
     while (!want.empty() && std::isspace((unsigned char)want.front())) { want.erase(0, 1); }
     tai.Forget();
     int steps = IDLE_TEST_STEPS;  //idle: 3 text: three steps
+    int passing = 0;  //forget: N text: N moments pass after reading, then what it recounts (World.h FORGETTING)
+    std::string after;  //forget: N text | question: asked after the moments pass
+    if (mode == "forget:" && !input.empty() && std::isdigit((unsigned char)input[0])) { passing = std::atoi(input.c_str()); input.erase(0, input.find(' ') + 1); }
+    if (mode == "forget:" && input.find(" | ") != std::string::npos) { after = input.substr(input.find(" | ") + 3); input = input.substr(0, input.find(" | ")); }
     if (mode == "idle:" && !input.empty() && std::isdigit((unsigned char)input[0])) { steps = std::atoi(input.c_str()); input.erase(0, input.find(' ') + 1); }
     std::vector<std::string> replies;
     tai.curious = mode == "read:" || mode == "story:" || mode == "wonder:" || mode == "idle:" || mode == "opinions:";  //reading: unknown words looked up (WordNet), as a reader would
@@ -171,6 +175,10 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
       got = tai.Recount();
     } else if (mode == "turns:" || mode == "thinking:") {
       got = turnsGot;
+    } else if (mode == "forget:") {
+      tai.Pass(passing);
+      got = tai.Recount();
+      if (!after.empty()) { for (const std::string& r : tai.Reply(after)) { got += (got.empty() ? "| " : " | ") + r; } }
     } else if (mode == "implies:") {  //what its conclusions imply, thought (World.h SHARING)
       for (const std::string& c : tai.Implications()) { got += (got.empty() ? "" : " | ") + c; }
     } else if (mode == "personality:") {  //its traits after the text, in the situation it's in (World.h PERSONALITY)
@@ -759,6 +767,16 @@ int main(int argc, char** argv) {
       for (int k = i + 1; k < argc; k++) { text += std::string(argv[k]) + " "; }
       tai.Reply(text);
       std::cout << tai.Detail() << "\n";
+      return 0;
+    }
+    else if (a == "-pass" && i + 2 < argc) {  //tai -pass 100 "the dog ran. I am hungry": what's remembered after 100 moments (World.h FORGETTING)
+      std::string text;
+      for (int k = i + 2; k < argc; k++) { text += std::string(argv[k]) + " "; }
+      tai.Reply(text);
+      tai.Pass(std::atoi(argv[i + 1]));
+      for (const std::string& m : tai.Memories()) { std::cout << m << "\n"; }
+      for (const std::string& f : tai.Forgotten()) { std::cout << "forgot " << f << "\n"; }
+      std::cout << tai.Recount() << "\n";
       return 0;
     }
     else if (a == "-segment" && i + 1 < argc) {  //tai -segment "the dog ran the cat sat": one sentence per line, found by the parse
