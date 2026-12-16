@@ -2,6 +2,7 @@
 #include <algorithm>
 #include "WordNet.h"
 #include "Notation.h"
+#include "Rewrite.h"
 #include <cmath>
 #include <functional>
 #include <iostream>
@@ -92,7 +93,7 @@ struct Lexicon {
       return irregular.contains(Lower(w));
     };
     wordnet.Load(dir + "/wordnet");  //optional: words to look up, irregular forms
-    return wtypes.Load(dir + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(dir + "/irregular.txt") && notation.Load(dir + "/notation.txt");
+    return wtypes.Load(dir + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(dir + "/irregular.txt") && notation.Load(dir + "/notation.txt") && LoadAlgebra(dir + "/algebra.txt");  //algebra.txt is written math: after notation
   }
 
   //A word we can parse: some live tree node with types

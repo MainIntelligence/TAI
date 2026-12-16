@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include "Notation.h"
+#include "Rewrite.h"
 
 /******************** ALGEBRA ***********************/
 /* Algebras taught, not built in (the user's choice, 2026-12-15): what an operation does on a structure, and which
@@ -148,6 +149,7 @@ inline bool IsArith(const std::string& op) {
 }
 
 inline Ex Norm(const Ex& e, int depth = 0);
+inline Ex NormOld(const Ex& e, int depth = 0);
 //The operation's laws on e (its parts already normal): multiplied out, rules, then its operands' order and repeats
 inline bool ByLaws(const Ex& e, Ex& out, int depth) {
   if (e.a.size() != 2) { return false; }
@@ -157,7 +159,7 @@ inline bool ByLaws(const Ex& e, Ex& out, int depth) {
     b.any = true;
     if (!Match(law.lhs, e, law.metas, b) || !LawFits(law, e.a)) { continue; }
     Why(law.k == Law::DIST ? "the distributivity of " + OpName(law.op) + " over " + OpName(law.over) : "the rule " + WriteEx(law.lhs, Style::Text) + " = " + WriteEx(law.rhs, Style::Text));
-    out = Norm(Inst(law.rhs, law.metas, b), depth + 1);
+    out = NormOld(Inst(law.rhs, law.metas, b), depth + 1);
     return true;
   }
   bool comm = false, assoc = false, idem = false;
@@ -167,8 +169,8 @@ inline bool ByLaws(const Ex& e, Ex& out, int depth) {
     if (law.k == Law::COMM) { comm = true; }
     if (law.k == Law::ASSOC) { assoc = true; }
     if (law.k == Law::IDEM) { idem = true; }
-    if (law.k == Law::UNIT) { units.push_back(Norm(law.el, depth + 1)); }
-    if (law.k == Law::ZERO) { zeros.push_back(Norm(law.el, depth + 1)); }
+    if (law.k == Law::UNIT) { units.push_back(NormOld(law.el, depth + 1)); }
+    if (law.k == Law::ZERO) { zeros.push_back(NormOld(law.el, depth + 1)); }
   }
   if (!comm && !assoc && !idem && units.empty() && zeros.empty()) { return false; }
   std::vector<Ex> xs;
@@ -196,12 +198,13 @@ inline bool ByLaws(const Ex& e, Ex& out, int depth) {
   out = ys.size() == 1 ? ys[0] : Nest(e.op, ys);
   return !(out == e);
 }
-/* e's normal form: parts first, a family with whole-number ends as its parts; a number by Poly; a structure by its
-   definition; then the laws */
-inline Ex Norm(const Ex& e, int depth) {
+/* The older normal form (before Rewrite.h): parts first, a family with whole-number ends as its parts; a number by
+   Poly; a structure by its definition; then the laws by kind. Kept for sums over indices (matrix products), which the
+   engine can't rewrite under their binders yet */
+inline Ex NormOld(const Ex& e, int depth) {
   if (depth > 60) { return e; }  //PROBLEM: rules that loop (x = x ⊕ 0 told both ways) stop here, not found
   Ex r = e;
-  for (Ex& x : r.a) { x = Norm(x, depth + 1); }
+  for (Ex& x : r.a) { x = NormOld(x, depth + 1); }
   if (r.op == "vec" || r.op == "row" || r.op == "mat" || r.op[0] == '\\' || r.op == "of") { r.a = Unfamily(r.a); }
   if (IsArith(r.op) && !r.IsNum() && !r.IsVar() && ExKind(r) == "number" && numberForm) {
     Ex x;
@@ -213,9 +216,71 @@ inline Ex Norm(const Ex& e, int depth) {
     for (const Ex& y : r.a) { if (k.empty() && IsStructure(y)) { k = ExKind(y); } }
     if (k.ends_with("ix") || k.ends_with("ex")) { k = k.substr(0, k.size() - 2) + "ice"; }  //matrices
     Why("the definition of " + (r.op[0] == '\\' || r.op == "of" ? (r.op == "of" ? r.name : r.op) : OpName(r.op)) + (k.empty() ? "" : " on " + k + "s"));
-    return Norm(x, depth + 1);
+    return NormOld(x, depth + 1);
   }
   if (ByLaws(r, x, depth)) { return x; }
+  return r;
+}
+/* What a defined operation gives: the kind of the right side of the definition whose left side's parts are of the
+   kinds of e's parts ((a₁ … aₙ)·(b₁ … bₙ) = a₁b₁ + … + aₙbₙ: two vectors give a number). "" if none says */
+inline std::string DefinedKind(const Ex& e) {
+  if (e.a.empty() || e.IsVar() || e.IsNum() || e.op == "vec" || e.op == "mat" || e.op == "row" || e.op == "fam") { return ""; }
+  static int depth = 0;
+  if (depth > 4) { return ""; }
+  depth++;
+  std::string out;
+  for (const UserForm& u : userForms) {
+    if (u.lhs.op != e.op || u.lhs.a.size() != e.a.size() || !IsStructure(u.lhs)) { continue; }
+    bool fits = true;
+    for (size_t k = 0; k < e.a.size() && fits; k++) {
+      std::string pk = ExKind(u.lhs.a[k]), ek = ExKind(e.a[k]);
+      fits = !ek.empty() && pk == ek;
+    }
+    if (fits) { out = ExKind(u.rhs); break; }
+  }
+  depth--;
+  return out;
+}
+inline const bool resultKindSet = (resultKind = DefinedKind, true);
+//How a definition used on r is cited: the definition of + on vectors
+inline std::string DefWhy(const Ex& r) {
+  std::string k;  //the kind it's on: k(a₁ … aₙ) is on vectors
+  for (const Ex& y : r.a) { if (k.empty() && IsStructure(y)) { k = ExKind(y); } }
+  return "the definition of " + (r.op[0] == '\\' || r.op == "of" ? (r.op == "of" ? r.name : r.op) : OpName(r.op)) + (k.empty() ? "" : " on " + PluralOf(k));
+}
+/* What the engine (Rewrite.h) unfolds: a family with whole-number ends is its parts, a sum with numeral ends its
+   terms (Σ_{j=1}^{2} f = f(1) + f(2)), a told definition its right side (Notation.h Expand) */
+inline bool Unfold(const Ex& e, Ex& out, std::string& why) {
+  why.clear();
+  if (e.op == "vec" || e.op == "row" || e.op == "mat" || (!e.op.empty() && e.op[0] == '\\') || e.op == "of") {
+    std::vector<Ex> ps = Unfamily(e.a);
+    if (!(ps == e.a)) { out = e; out.a = ps; return true; }
+  }
+  if (e.op == "Σ" && e.a.size() == 3 && e.a[0].IsNum() && e.a[1].IsNum() && e.a[0].name.empty() && e.a[1].name.empty() && e.a[1].v - e.a[0].v < 64) {
+    if (e.a[1].v < e.a[0].v) { out = Ex::Num(0); return true; }
+    out = SubstVar(e.a[2], e.name, Ex::Num(e.a[0].v));
+    for (long long k = e.a[0].v + 1; k <= e.a[1].v; k++) { out = Ex::Op("+", {out, SubstVar(e.a[2], e.name, Ex::Num(k))}); }
+    return true;
+  }
+  if (Expand(e, out) && !(out == e)) { why = DefWhy(e); return true; }
+  return false;
+}
+/* e's normal form by the engine: told definitions unfolded, then the rules (told, learned, Data/algebra.txt) by
+   ordered rewriting; what it used goes to normWhy */
+inline Ex Norm(const Ex& e, int depth) {
+  (void)depth;
+  unfold = Unfold;
+  std::vector<Step> st;
+  Ex r = Reduce(e, &st);
+  for (const Step& s : st) {
+    std::string w = s.why;
+    for (size_t at = 0; !w.empty();) {
+      size_t c = w.find("; ", at);
+      Why(w.substr(0, c));
+      if (c == std::string::npos) { break; }
+      w = w.substr(c + 2);
+    }
+  }
   return r;
 }
 /* Bound indices named by where they are (the first family's i, the next j, ...), and sums nested directly in one
@@ -277,6 +342,8 @@ inline Ex Canon(const Ex& e) {
 }
 //Normal and canonical: equal expressions are equal Ex
 inline Ex Normal(const Ex& e) { return Canon(Norm(Canon(Norm(e)))); }
+inline Ex NormalOld(const Ex& e) { return Canon(NormOld(Canon(NormOld(e)))); }
+inline bool HasSum(const Ex& e) { if (e.op == "Σ") { return true; } for (const Ex& x : e.a) { if (HasSum(x)) { return true; } } return false; }
 
 //Generic sizes renamed for reading: #u => n, #v => m (one letter each, not used in e)
 inline Ex Sized(const Ex& e) {

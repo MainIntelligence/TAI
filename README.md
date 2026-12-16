@@ -62,8 +62,9 @@ in `TAI.h`, which is the C++ API.
 | `Math.h` | arithmetic in normal form, proofs (direct, contradiction, cases, induction), sums, styles |
 | `Notation.h` | reading and writing formulas: precedence parsing, the notation table, told notations, indexed letters, families |
 | `Algebra.h` | algebras taught by equations: definitions over structures, laws (commutative, identity, ...) as rewriting |
+| `Rewrite.h` | the rewriting engine: rules as data, properties found by shape, ordered rewriting with cited steps, learning an algebra from definitions |
 | `WordNet.h` | reading WordNet on demand: looking words up, reading their definitions |
-| `Data/` | `types.txt` (word types), `dict.bin` (the dictionary tree), `notation.txt` (math symbols), test files |
+| `Data/` | `types.txt` (word types), `dict.bin` (the dictionary tree), `notation.txt` (math symbols), `algebra.txt` (the number algebra's rules, as data), test files |
 
 `CLAUDE.md` is a short reference for every subsystem. `todo.txt` is the running task list, with open problems
 marked `PROBLEM:` and finished work marked `DONE:`.
@@ -84,6 +85,13 @@ marked `PROBLEM:` and finished work marked `DONE:`.
   equations over parts of any size (`(a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n)`,
   `[a_{ij}]·[b_{jk}] = [\sum_j a_{ij}b_{jk}]`), and laws told about an operation (`x ⊕ y = y ⊕ x`, `x ∘ e = x`) decide
   how it is simplified. A law about all vectors is proved through a general one, `u = (u₁ … uₙ)` (Algebra.h).
+- **One engine, every algebra is data.** `Rewrite.h` knows only how to rewrite: the rules of numbers are lines in
+  `Data/algebra.txt`, a told law (`x ∘ e = x`) is a rule, and properties (commutative, identity, distributive, ...)
+  are recognized by their shape, which decides how an operation is normalized and how steps are cited.
+- **Algebras are learned, not told.** `./tai -laws <definitions>` (`Tai::Laws`) takes structures and operations
+  defined in writing, tries every small term on random examples, proves the equal ones from the definitions, names
+  them (the commutativity of + on matrices, the vector 𝟎 that 0u is for every u, the associativity of · on matrices),
+  and prunes those the rest explain. Simplifying letters of that kind then uses them: `v + 0u + 1u = u + v`.
 - **Numbers are fractions, exponents can be letters.** Coefficients are exact rationals (`1/2 + 1/3 = 5/6`,
   `0.1 + 0.2 = 0.3`); powers like `2ⁿ⁺¹ = 2·2ⁿ`, `6ⁿ/3ⁿ = 2ⁿ` are in normal form, so geometric sums
   (`9/10 + … + 9/10ⁿ = 1 − 1/10ⁿ`) and `2ⁿ ≥ n + 1` are proved by induction. Limits (`0.999… = 1`) and existence

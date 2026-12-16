@@ -134,6 +134,25 @@ DONE
 -Unknown words guessed from suffix: -ly adverb, -ing gerund/progressive, -ed past/participle
 -Test runner: ./tai -test (Data/tests.txt)
 
+DONE 2026-12-15 ONE REWRITING ENGINE, ALGEBRAS LEARNED (Rewrite.h, Data/algebra.txt, Tai::Laws, ./tai -laws)
+ - rules as data: the number algebra is Data/algebra.txt (background), told laws and definitions are rules, learned
+   laws are rules; properties recognized by template (commutative, associative, identity, absorbing, idempotent,
+   distributive); a term order (LPO) from the rules' ranks; bags (AC), chains (A), merges (a·x + b·x); cited steps;
+   Simplest (shortest written form) and ProveEq (both sides searched); numeral arithmetic the only built-in
+ - sums by laws (Σ(f + g), c·Σ = Σ c·, Σ c = (b − a + 1)c, nested sums exchanged); a definition's own indices named
+   apart (k[B] in [a_{ij}]·[b_{jk}] no longer captures k); the number algebra only fits numbers, merges too
+ - learning: terms over u, v, w (the kind) and k, j (numbers) up to size 5, valued on 8 random examples; equal values
+   conjectured, proved from the definitions alone, named; constants (0u = 𝟎); the derivable pruned (unnamed only);
+   vectors: commutativity of + and ·, 𝟎, identities, associativity; matrices: + commutative, · associative (not
+   commutative), 𝟎 absorbing; used on letters of the kind (v + 0u + 1u = u + v), forgotten when definitions change
+ PROBLEM: Poly (Math.h) still drives number proofs (induction, parity, inequalities); NormOld (Algebra.h) is kept, no longer
+   called by proofs or simplifying
+ PROBLEM: ExKind's structure kinds are still built in (vec, mat, row); result kinds come from definitions (u·v: number)
+ PROBLEM: distributivity (k(u + v) = ku + kv) needs size-7 terms (6s); found laws are instances ((k + 1)u = ku + u)
+ PROBLEM: no completion (Knuth-Bendix): learned laws are oriented by the term order and may not be confluent; pruning
+   uses a bounded search (ProveEq), so a law it can't reach stays
+ PROBLEM: proofs of learned laws are shown as one equation (no step chain), and sizes of 𝟎 aren't tracked (0(u²) = 𝟎)
+
 TODO
 -SITUATION MODEL next:
    -Answer questions about referents from facts (did John see the dog? who ate the apple?), not only about kinds

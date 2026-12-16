@@ -534,6 +534,19 @@ struct Tai {
     Math m(world);
     return m.Simplify(r.terms[0], st);
   }
+  /* The algebra learned from what text tells (Rewrite.h Explore): for each kind with defined operations, the laws
+     they obey, found on examples and proved, then kept as rules: "(a_1 ... a_n) + (b_1 ... b_n) = ..." => u + v = v + u
+     (the commutativity of + on vectors), ... */
+  std::vector<std::string> Laws(const std::string& text, Style st = Style::Text) {
+    std::vector<std::string> last = Told(text);
+    if (Reading r = ::Read(last, false, false); r.full) { world.heard = r.toks; world.Absorb(r.terms[0]); NoteLetters(r.terms[0]); }  //the last is told too
+    Math m(world);
+    Style before = sayStyle;
+    sayStyle = st;
+    std::vector<std::string> out = m.Learn(true);
+    sayStyle = before;
+    return out;
+  }
   //A proof of the last sentence of text, those before it told first (f(0) = 0. f(n+1) = f(n) + 1. prove that f(n) = n)
   std::vector<std::string> ProveAfter(const std::string& text, Style st = Style::Auto) { return Prove(Told(text), st); }
   //Understands every sentence of text but the last, whose words it returns. A formula alone at the end isn't a
