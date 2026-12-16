@@ -495,7 +495,7 @@ inline std::vector<Ex> Elements(const std::string& prop, const std::string& op, 
 /* Merge rules: f(g(x, a), g(x, b)) = g(x, h(a, b)) (a·x + b·x = (a + b)·x; x^a·x^b = x^(a + b)). For two operands
    of the bag f with the same x and numeral a, b: one, g(x, a h b) counted. An operand not of the form g(x, a) is
    g(x, u) for g's identity u (x = 1·x, x = x¹) */
-struct Merge { std::string f, g, h; int xside = 0; Ex unit; bool counts = false; std::string xkind, why; };  //why: how it's cited ("" for the number algebra's)  //xkind: what x must be (the number algebra's merges: numbers)
+struct Merge { std::string f, g, h; int xside = 0; Ex unit; bool counts = false; std::string xkind, why; const Rule* rule = nullptr; };  //rule: the rule it comes from (a·x + b·x = (a + b)·x)  //why: how it's cited ("" for the number algebra's)  //xkind: what x must be (the number algebra's merges: numbers)
 inline bool MergeFits(const Merge& m, const Ex& x) {
   if (m.xkind.empty()) { return true; }
   std::string k = ExKind(x);
@@ -527,6 +527,7 @@ inline std::vector<Merge> Merges() {
         const Ex& hab = rr.a[1 - xs];
         if (hab.a.size() != 2 || !(hab.a[0] == p.a[1 - xs]) || !(hab.a[1] == q.a[1 - xs])) { continue; }
         Merge m{l.op, p.op, hab.op, xs, {}, false};
+        m.rule = r;
         m.why = r->from == "background" ? "" : Cite(*r);
         if (auto it = r->kinds.find(p.a[xs].name); it != r->kinds.end()) { m.xkind = it->second; }
         else if (r->from == "background" && !r->any) { m.xkind = "number"; }
@@ -557,7 +558,12 @@ struct Reducer {
   int depth = 0;  //reducers inside reducers (a merge's count worked out)
   void Note(const Ex& whole, const std::vector<int>& at, const Rule* r, bool back, const std::string& why) {
     steps.push_back({at, r, back, why, whole});
+    if (r) { Use(r); }
   }
+  /* Every rule used, cited or not (the number algebra's rules aren't cited in steps, a merge isn't a step's rule):
+     in the order first used, for whoever says why (Math.h proofs: ByRules) */
+  std::vector<const Rule*> used;
+  void Use(const Rule* r) { if (r && std::ranges::find(used, r) == used.end()) { used.push_back(r); } }
   //A bag's operands put in order, counted and merged; true if it changed
   std::vector<std::string> cites;  //what a bag step used
   //A rule cited for what it did at: of at's kind (the commutativity of + on matrices isn't why numbers were swapped)
@@ -645,6 +651,7 @@ struct Reducer {
           }
           //for (const Rule* r : AllRules()) { if (r->from != "background" && Merges().size() && PropertyOf(*r).empty() && r->lhs.op == m.f) { cites.push_back(Cite(*r)); break; } }
           if (!m.why.empty() && std::ranges::find(cites, m.why) == cites.end()) { cites.push_back(m.why); }
+          Use(m.rule);
           ys[i] = Join(m, xi, c);
           ys.erase(ys.begin() + j);
           j--;
@@ -716,6 +723,7 @@ struct Reducer {
       Ex out = y;
       for (long long c = 1; c < k.n; c++) { out = Ex::Op(m.f, {out, y}); }
       e = out;
+      Use(m.rule);
       Note(whole, at, nullptr, false, "");
       return true;
     }
@@ -772,10 +780,11 @@ struct Reducer {
     return e;  //PROBLEM: out of budget (rules that grow without end) isn't reported
   }
 };
-inline Ex Reduce(const Ex& e, std::vector<Step>* steps = nullptr) {
+inline Ex Reduce(const Ex& e, std::vector<Step>* steps = nullptr, std::vector<const Rule*>* used = nullptr) {
   Reducer r;
   Ex out = r.Reduce(e);
   if (steps) { *steps = r.steps; }
+  if (used) { *used = r.used; }
   return out;
 }
 

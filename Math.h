@@ -504,30 +504,75 @@ struct Math {
      letter it was read with: sumLook). Work hands an expression to the engine with each value named by what it is
      (@f(1 + n)), so the engine only does arithmetic, and equal values sort alike; arithmetic on normal forms is the
      engine's too (Add, Sub, Mul, Scale, Put, PutAt). Worked-out forms are remembered until the rules change */
-  static inline std::unordered_map<std::string, std::pair<bool, Ex>> worked;
+  struct Worked1 { bool ok = false; Ex out; std::vector<std::string> cites; };
+  static inline std::unordered_map<std::string, Worked1> worked;
   static inline int workedGen = -1;
-  //e's normal form; false if it isn't a number's (u a vector, 1/(n + 1), a ⊕ b with nothing told of ⊕)
+  //e's normal form; false if it isn't a number's (u a vector, 1/(n + 1), a ⊕ b with nothing told of ⊕). The rules
+  //it took go to whoever is citing (Citing)
   static bool Work(const Ex& e, Ex& out) {
     if (workedGen != ruleGen) { worked.clear(); workedGen = ruleGen; }
     std::string key = ExKey(e);
-    if (auto it = worked.find(key); it != worked.end()) { out = it->second.second; return it->second.first; }
+    if (auto it = worked.find(key); it != worked.end()) { out = it->second.out; Cited(it->second.cites); return it->second.ok; }
     if (std::getenv("TAI_WORK")) { std::cerr << "worked " << key << "\n"; }  //FOR TESTING
-    std::map<std::string, Ex> named;  //@f(1 + n) => f(1 + n)
-    Ex x;
-    bool ok = Opaque(e, x, named);
-    out = Ex::Num(0);
-    if (ok) {
-      auto keep = unfold;
-      unfold = nullptr;  //nothing here to unfold: values are named
-      Ex r = Reduce(x);
-      unfold = keep;
-      ok = NumberShape(r);
-      r = Numerals(r);
-      for (auto& [n, v] : named) { r = Replace(r, Ex::Var(n), v); }
-      out = r;
+    Worked1 w;
+    {
+      Citing in;  //what its parts took (f(n + 1)'s argument), then the engine's own steps
+      std::map<std::string, Ex> named;  //@f(1 + n) => f(1 + n)
+      Ex x;
+      w.ok = Opaque(e, x, named);
+      w.out = Ex::Num(0);
+      if (w.ok) {
+        auto keep = unfold;
+        unfold = nullptr;  //nothing here to unfold: values are named
+        std::vector<const Rule*> used;
+        Ex r = Reduce(x, nullptr, &used);
+        unfold = keep;
+        w.ok = NumberShape(r);
+        r = Numerals(r);
+        for (auto& [n, v] : named) { r = Replace(r, Ex::Var(n), v); }
+        w.out = r;
+        for (const Rule* u : used) { Cited({RuleCite(*u)}); }
+      }
+      w.cites = in.got;
     }
-    worked[key] = {ok, out};
-    return ok;
+    worked[key] = w;
+    out = w.out;
+    Cited(w.cites);
+    return w.ok;
+  }
+  /* CITING THE ENGINE'S RULES. A proof's step says which rules made its expression what it is (That is k² + 4k + 4,
+     by the distributivity of · over +). Cited: the substance (distributivity, rules like xᵃxᵇ = xᵃ⁺ᵇ, sums' laws,
+     a merge's rule); not: putting operands in order (commutativity, associativity), dropping an identity or taking
+     an absorbing element (x + 0, x·0), counting numerals, and definitions that only say a notation (x − y = x +
+     (−1)·y: its operation's letters are all its parts) */
+  static std::string RuleCite(const Rule& r) {
+    std::string prop = PropertyOf(r);
+    if (prop == "commutative" || prop == "associative" || prop.starts_with("identity") || prop.starts_with("absorbing")) { return ""; }
+    if (r.def) {
+      bool notation = true;
+      for (const Ex& x : r.lhs.a) { notation &= x.IsVar(); }
+      if (notation) { return ""; }
+    }
+    if (!r.name.empty()) { return r.name; }
+    if (std::string n = NameOf(r, ""); !n.empty()) { return n; }
+    Rule p = Public(r);
+    return "the rule " + Formula(Ex::Op("=", {p.lhs, p.rhs}));
+  }
+  static inline std::vector<std::vector<std::string>*> citing;  //who's collecting, innermost last
+  struct Citing {
+    std::vector<std::string> got;
+    Citing() { citing.push_back(&got); }
+    ~Citing() { citing.pop_back(); }
+  };
+  static void Cited(const std::vector<std::string>& cs) {
+    if (citing.empty()) { return; }
+    for (const std::string& c : cs) { if (!c.empty() && std::ranges::find(*citing.back(), c) == citing.back()->end()) { citing.back()->push_back(c); } }
+  }
+  //Rules cited, said: "by the distributivity of · over + and xᵃxᵇ = xᵃ⁺ᵇ" ("" for none)
+  static std::string ByRules(const std::vector<std::string>& cs) {
+    std::string s;
+    for (size_t k = 0; k < cs.size(); k++) { s += (k ? (k + 1 == cs.size() ? " and " : ", ") : "") + cs[k]; }
+    return s.empty() ? "" : "by " + s;
   }
   //e with values named (Work); false if part of it isn't a number
   static bool Opaque(const Ex& e, Ex& out, std::map<std::string, Ex>& named) {
@@ -1871,6 +1916,7 @@ struct Math {
     char rel = 0;                                         //0: expr is adj; '=': is rhs; '>': greater than rhs; 'g': at least rhs (less, at most: the sides swapped)
     Ex rhs = Ex::Num(0);
     uint32_t rsaid = 0;
+    std::vector<std::string> whyL, whyR;                  //the engine's rules its sides' normal forms took
     std::map<std::string, long long> low;                 //a letter's least (n is at least three: 3; more than two: 3)
     std::vector<std::pair<std::string, uint32_t>> hyps;  //letter => adjective, in order
     std::vector<std::string> intro;                       //how the letters were taken (Let x and y be even numbers)
@@ -2028,6 +2074,7 @@ struct Math {
     //std::string name = Lower(Bare(Say(g.said ? g.said : NumberTerm(g.expr))));
     std::string name = Notated() ? (g.said ? Expr(g.said) : SayP(g.expr)) : Lower(Bare(Say(g.said ? g.said : NumberTerm(g.expr))));
     std::vector<std::string> mine;  //this branch's steps (cases put theirs in order)
+    Citing put;  //the rules putting the supposed in took
     for (auto& [l, adj] : g.hyps) {  //unfold what's supposed: x is even, so x is two times some number k
       const Def* hd = DefOf(ds, adj);
       if (!hd || !hd->unfold) { continue; }
@@ -2037,7 +2084,8 @@ struct Math {
       if (Notated()) { steps.push_back(Eq(Lt(l), SayP(by)) + " for some number " + Lt(k) + ", because " + IsAdj(l, adj) + "."); continue; }
       steps.push_back(Bare(Say(Is(LetterTerm(l), NumberTerm(by)))) + " for some number " + k + ", because " + Lower(Say(Is(LetterTerm(l), adj))));
     }
-    if (!(e == g.expr)) { steps.push_back("So " + Eq(name, SayP(e)) + "."); }  //put as the supposed say
+    std::string putBy = ByRules(put.got);
+    if (!(e == g.expr)) { steps.push_back("So " + Eq(name, SayP(e)) + (putBy.empty() ? "" : ", " + putBy) + "."); }  //put as the supposed say
     Ex q;
     if (Divides(AddN(e, -gd->d), gd->k, q)) {  //direct: the goal's shape
       std::string qs = QStr(q);
@@ -2348,7 +2396,15 @@ struct Math {
     else { sup = "Suppose " + sup + ", for some number " + m + (a ? " that is at least " + Expr(Num(a)) : ""); }
     Ex at = Plus(m, s);
     std::set<std::string> by;
-    Ex L = Unfold(Put(g.expr, v, at), fs, &by), R = g.rel ? Unfold(Put(g.rhs, v, at), fs, &by) : Ex::Num(0);
+    std::vector<std::string> citeL, citeR;  //the engine's rules each side took
+    Ex L, R = Ex::Num(0);
+    { Citing c; L = Unfold(Put(g.expr, v, at), fs, &by); citeL = c.got; }
+    if (g.rel) { Citing c; R = Unfold(Put(g.rhs, v, at), fs, &by); citeR = c.got; }
+    auto also = [](const std::string& before, const std::vector<std::string>& cs) {  //", by the definition of f" + " and the distributivity of · over +"
+      std::string r = ByRules(cs);
+      if (r.empty()) { return before; }
+      return before.empty() ? ", " + r : before + " and " + r.substr(3);
+    };
     std::string defs;
     //for (const std::string& f : by) { defs += (defs.empty() ? ", by the definition of " : " and of ") + f; }
     for (const std::string& f : by) { defs += (defs.empty() ? ", by the definition of " : " and of ") + (f == "Σ" ? std::string("the sum") : Lt(f)); }
@@ -2373,6 +2429,7 @@ struct Math {
     if (g.rel == '=') {
       Ex L2 = L, R2 = R;
       std::string because;
+      Citing putIn;  //what putting the supposed in took
       for (long long i = 0; i < s; i++) {  //a value supposed, put for what it is
         Ex atom, put;
         if (ValueAlone(IL[i], &atom)) { put = IR[i]; }
@@ -2384,10 +2441,12 @@ struct Math {
         because += (because.empty() ? "" : " and ") + said[i];
       }
       steps.push_back(sup + ".");
-      steps.push_back(when + Eq(ls, SayP(L)) + defs + ".");
+      steps.push_back(when + Eq(ls, SayP(L)) + also(defs, citeL) + ".");
       if (L2 == R2) {
-        if (!because.empty()) { steps.push_back("That is " + SayP(L2) + ", because " + because + "."); }
-        steps.push_back("And " + Eq(rs, SayP(R2)) + " too.");
+        std::string pb = ByRules(putIn.got);
+        if (!because.empty()) { steps.push_back("That is " + SayP(L2) + ", because " + because + (pb.empty() ? "" : ", " + pb) + "."); }
+        std::string rb = ByRules(citeR);
+        steps.push_back("And " + Eq(rs, SayP(R2)) + " too" + (rb.empty() ? "" : ", " + rb) + ".");
         return 1;
       }
       for (long long i = 0; i < s; i++) {  //both grow alike
@@ -2405,7 +2464,8 @@ struct Math {
         Ex atom;
         Ex W = AddN(Scale(Ex::Var("#w"), gd->k), gd->d), e2, grew = Minus(L, IL[i]), q;
         bool alone = ValueAlone(IL[i], &atom) && HasValue(L, atom);
-        e2 = alone ? PutAt(L, atom, W) : Add(W, grew);
+        std::vector<std::string> citeE;
+        { Citing c; e2 = alone ? PutAt(L, atom, W) : Add(W, grew); citeE = c.got; }
         if (!Divides(AddN(e2, -gd->d), gd->k, q)) { continue; }
         std::string j = Fresh();
         W = Put(W, "#w", Ex::Var(j));
@@ -2415,11 +2475,12 @@ struct Math {
         steps.push_back(sup + ": then " + Eq(Lower(Left(g, v, &below)), SayP(W)) + " for some number " + Lt(j) + ".");
         bool pos = true;
         for (const Ex& t : Summands(grew)) { pos &= MultOf(t) > 0; }
-        if (alone || !pos) { steps.push_back(when + Eq(ls, SayP(L)) + defs + "."); }
+        if (alone || !pos) { steps.push_back(when + Eq(ls, SayP(L)) + also(defs, citeL) + "."); }
         else if (Notated()) { steps.push_back(when + Eq(ls, Formula(Ex::Op("+", {NumberEx(IL[i]), NumberEx(grew)}))) + defs + "."); }
         else { steps.push_back(when + ls + " is " + Expr(MkApp(World::Word("plus", "operator"), {NumberTerm(IL[i]), NumberTerm(grew)})) + defs + "."); }
         std::string fstr = FactorStr(gd->k, q, gd->d), qs = QStr(q);
-        steps.push_back("That is " + SayP(e2) + ", because " + Eq(Lower(Left(g, v, &below)), SayP(W)) + ".");
+        std::string eb = ByRules(citeE);
+        steps.push_back("That is " + SayP(e2) + ", because " + Eq(Lower(Left(g, v, &below)), SayP(W)) + (eb.empty() ? "" : ", " + eb) + ".");
         if (fstr == SayP(e2)) { steps.push_back(Capital(qs) + " is a number, so " + ls + " is " + Adj(g.adj) + "."); }
         else { steps.push_back("That is " + fstr + ", and " + qs + " is a number, so " + ls + " is " + Adj(g.adj) + "."); }
         return 1;
@@ -2445,7 +2506,9 @@ struct Math {
       if (!ok) { continue; }
       Ex from = Plus(m, i);
       steps.push_back(sup + ".");
-      steps.push_back(when + Eq(ls, SayP(L)) + " and " + Eq(rs, SayP(R)) + defs + ".");
+      std::vector<std::string> both = citeL;
+      for (const std::string& c : citeR) { if (std::ranges::find(both, c) == both.end()) { both.push_back(c); } }
+      steps.push_back(when + Eq(ls, SayP(L)) + " and " + Eq(rs, SayP(R)) + also(defs, both) + ".");
       steps.push_back("So from " + SayP(from) + " to " + SayP(at) + ", " + ls + " grows by " + SayP(dL) + " and " + rs + (IsZero(dR) ? " does not grow." : " by " + SayP(dR) + "."));
       std::string because = bound;
       for (const std::string& l : why) { because += (because.empty() ? "" : " and ") + AtLeast(Lt(l), Expr(Num(low[l]))); }
@@ -2628,10 +2691,14 @@ struct Math {
      each letter put as its least plus a number (n: three plus n) */
   int Direct(const Goal& g) {
     std::string ls = Left(g), rs = Right(g);
-    Ex d = Minus(g.expr, g.rhs);
+    std::vector<std::string> sides = g.whyL, diffWhy;  //the rules reading the sides took; and their difference
+    for (const std::string& c : g.whyR) { if (std::ranges::find(sides, c) == sides.end()) { sides.push_back(c); } }
+    Ex d;
+    { Citing c; d = Minus(g.expr, g.rhs); diffWhy = sides; Cited(c.got); for (const std::string& x : c.got) { if (std::ranges::find(diffWhy, x) == diffWhy.end()) { diffWhy.push_back(x); } } }
+    std::string by = ByRules(sides), dby = ByRules(diffWhy);
     if (g.rel == '=') {
-      if (IsZero(d) && Notated()) { steps.push_back(Eq(ls, SayP(g.expr)) + " and " + Eq(rs, SayP(g.rhs)) + "."); return 1; }
-      if (IsZero(d)) { steps.push_back(Capital(ls) + " is " + SayP(g.expr) + ", and so is " + rs + "."); return 1; }
+      if (IsZero(d) && Notated()) { steps.push_back(Eq(ls, SayP(g.expr)) + " and " + Eq(rs, SayP(g.rhs)) + (by.empty() ? "" : ", " + by) + "."); return 1; }
+      if (IsZero(d)) { steps.push_back(Capital(ls) + " is " + SayP(g.expr) + ", and so is " + rs + (by.empty() ? "" : ", " + by) + "."); return 1; }
       steps.push_back(Eq(Capital(ls), SayP(g.expr)) + ", but " + Eq(rs, SayP(g.rhs)) + ".");
       if (IsConst(d)) { return 0; }
       steps.push_back("I could not show that " + Eq(ls, rs) + ".");
@@ -2647,7 +2714,7 @@ struct Math {
     std::string diff = ls + " minus " + rs;
     if (Ex a, b; Notated() && ExOf(g.said ? g.said : NumberTerm(g.expr), a) && ExOf(g.rsaid ? g.rsaid : NumberTerm(g.rhs), b)) { diff = Formula(Ex::Op("−", {a, b})); }
     bool shown = SayP(d) != diff;
-    if (shown) { steps.push_back(Eq(Capital(diff), SayP(d)) + "."); }
+    if (shown) { steps.push_back(Eq(Capital(diff), SayP(d)) + (dby.empty() ? "" : ", " + dby) + "."); }
     if (!why.empty()) {
       Ex q = d;
       std::string put;
@@ -2828,7 +2895,8 @@ struct Math {
     if (rel) {  //f of n is n times n, n times n is greater than two times n
       if (neg) { return false; }
       if (rel == '<' || rel == 'l') { std::swap(e, other); rel = rel == '<' ? '>' : 'g'; }
-      if (!ToNum(e, g.expr) || !ToNum(other, g.rhs)) { return false; }
+      { Citing c; if (!ToNum(e, g.expr)) { return false; } g.whyL = c.got; }
+      { Citing c; if (!ToNum(other, g.rhs)) { return false; } g.whyR = c.got; }
       bool fns = !ValuesIn(g.expr).empty() || !ValuesIn(g.rhs).empty() || HasWritten(e) || HasWritten(other);  //1 + 2 + … + 10 = 55, 2³ = 8: worked out here (Proof)
       if ((FreeLetters(g.expr).empty() && FreeLetters(g.rhs).empty() && !fns) || FreeLetters(g.expr).contains("#") || FreeLetters(g.rhs).contains("#")) { return false; }  //six is two times three: worked out (World.h)
       g.rel = rel;

@@ -165,7 +165,14 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
    simplify on a number write the engine's form with Math.h's number writer (FromPoly: 10ⁿ, 2ⁿ⁺¹, 4ⁿ⁺¹/3)
  //PROBLEM: Poly is still the proof methods' view (multipliers, monomials: Divides, NonNeg, Linear); they could read the
  //  engine's Ex directly, and their steps aren't cited by the rules used (done below: Ex directly)
- PROBLEM: the proof methods' steps aren't cited by the engine's rules used (x plus y is 2k + 2m: by what)
+ //PROBLEM: the proof methods' steps aren't cited by the engine's rules used (x plus y is 2k + 2m: by what)
+ - steps cite the engine's rules they took (Math.h CITING THE ENGINE'S RULES): Reducer.used records every rule (merges
+   too), Work remembers them with each normal form and hands them to whoever is collecting (Citing); cited: the
+   distributivity of · over +, the rule xᵃxᵇ = xᵃ⁺ᵇ, sums' laws; not: reordering, identities, absorbing elements,
+   numeral counting, notation definitions (x − y); in Show (the supposed put in), Induct (the step's values, the
+   supposition put in, the other side), Direct (the sides, their difference)
+ PROBLEM: in Words proofs the rules are still written with symbols (the distributivity of · over +, xᵃxᵇ = xᵃ⁺ᵇ);
+   starts of an induction (numbers worked out) cite nothing; x·x = x² cites xᵃxᵇ = xᵃ⁺ᵇ, which can read as noise
  - the proof methods (direct, contradiction, cases, induction, comparisons, function recursion, sums) read the
    engine's Ex directly (Math.h NUMBERS IN NORMAL FORM): Work names values by what they are (@f(1 + n)) for the
    engine, numerals in one form (0.3 = 3/10); Summands, MultOf, ConstOf, Divides, ValuesIn, ValueAlone, Linear,
