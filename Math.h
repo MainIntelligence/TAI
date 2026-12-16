@@ -17,9 +17,13 @@
      two times some number plus one       said flat, times binds first: plus(times(2, #), 1); # the number some
                                           number stands for (a witness)
      a letter (x, k)                      any number
-   Normal form (Poly): a sum of whole-number multiples of products of letters (2k + 2m), so equal expressions are
-   the same form, and each rewrite is a step: x plus y is two times k plus two times m, that is two times the sum of
-   k and m.
+   //Normal form (Poly): a sum of whole-number multiples of products of letters (2k + 2m), so equal expressions are
+   //the same form, and each rewrite is a step: x plus y is two times k plus two times m, that is two times the sum of
+   //k and m.
+   Normal form: the engine's (Rewrite.h, by Data/algebra.txt's number rules: 2026-12-15), read as a Poly: a sum of
+   numeral multiples of products of factors (2k + 2m), so equal expressions are the same form, and each rewrite is
+   a step: x plus y is two times k plus two times m, that is two times the sum of k and m. Poly has no arithmetic
+   of its own (Poly::Work); the proof methods below read its terms (multipliers, letters, function values)
    Definitions are told, as rules with a witness (x is even if and only if x is two times some number): unfolded,
    a fact gives a new number (x is even: x is two times some number k); folded, an expression of that shape is one
    (two times the sum of k and m is even, the sum of k and m being a number: sums and products of numbers are).
@@ -86,6 +90,106 @@ struct Poly {
 
   static Poly Num(Q v) { Poly p; if (v != 0) { p.c[{}] = v; } return p; }
   static Poly Letter(const std::string& l) { Poly p; p.c[{l}] = 1; return p; }
+  /* THE ENGINE'S NORMAL FORM. A Poly is no algebra of its own (2026-12-15): it's how the proofs read a number's
+     normal form, a sum of numeral multiples of products of factors (letters, function values, powers). Every sum,
+     product, power and substitution is worked out by the engine (Rewrite.h Reduce, by Data/algebra.txt's number
+     rules) and read back (Read); a function value is one opaque factor (its name), so the engine only sees
+     numbers' arithmetic. Worked-out forms are remembered until the rules change (ruleGen) */
+  static Ex ToEx(const Poly& p) { return ToExBy(p, [](const std::string&) { return Ex(); }); }
+  //Written as the engine reads it; by: what a factor stands for instead (an empty Ex: itself)
+  static Ex ToExBy(const Poly& p, const std::function<Ex(const std::string&)>& by) {
+    Ex out;
+    bool any = false;
+    for (auto& [m, v] : p.c) {
+      Ex t;
+      bool has = false;
+      if (v != 1 || m.empty()) { t = LitEx(v); has = true; }
+      for (const std::string& x : m) {
+        Ex f = by(x);
+        if (f.op.empty() && !f.IsNum() && !f.IsVar()) { f = IsPow(x) ? Ex::Op("^", {ToExBy(Base(x), by), ToExBy(Exp(x), by)}) : Ex::Var(x); }
+        t = has ? Ex::Op("·", {t, f}) : f;
+        has = true;
+      }
+      out = any ? Ex::Op("+", {out, t}) : t;
+      any = true;
+    }
+    return any ? out : Ex::Num(0);
+  }
+  //A normal form read: false if it isn't a sum of numeral multiples of products (1/(n + 1))
+  static bool Read(const Ex& e, Poly& p) {
+    Q q;
+    if (Lit(e, &q)) { p = Num(q); return true; }
+    if (e.IsVar()) { p = Letter(e.name); return true; }
+    Poly a, b;
+    if (e.op == "+" && e.a.size() == 2) {
+      if (!Read(e.a[0], a) || !Read(e.a[1], b)) { return false; }
+      p = a;
+      for (auto& [m, v] : b.c) { if ((p.c[m] += v) == 0) { p.c.erase(m); } }
+      return true;
+    }
+    if (e.op == "·" && e.a.size() == 2) {
+      if (!Read(e.a[0], a) || !Read(e.a[1], b)) { return false; }
+      p = {};
+      for (auto& [ma, x] : a.c) {  //factors side by side (the engine has multiplied out already)
+        for (auto& [mb, y] : b.c) {
+          Mono m = ma;
+          m.insert(m.end(), mb.begin(), mb.end());
+          std::ranges::sort(m);
+          if ((p.c[m] += x * y) == 0) { p.c.erase(m); }
+        }
+      }
+      return true;
+    }
+    if (e.op == "^" && e.a.size() == 2) {
+      if (!Read(e.a[0], a) || !Read(e.a[1], b)) { return false; }
+      bool whole = b.Const() && b.Coef().Whole() && !b.c.empty();
+      if (whole && b.Value() > 0 && b.Value() <= 64 && a.c.size() == 1 && a.c.begin()->second == 1) {  //x²: x twice
+        Mono m;
+        for (long long k = 0; k < b.Value(); k++) { m.insert(m.end(), a.c.begin()->first.begin(), a.c.begin()->first.end()); }
+        std::ranges::sort(m);
+        p = {};
+        p.c[m] = 1;
+        return true;
+      }
+      if (whole && b.Value() < 0 && a.c.size() != 1) { return false; }  //1/(n + 1): no normal form
+      p = RawPow(a, b);
+      return true;
+    }
+    return false;
+  }
+  static inline std::unordered_map<std::string, Poly> worked;
+  static inline int workedGen = -1;
+  //e worked out by the engine and read; false if it has no normal form
+  static bool Work(const Ex& e, Poly& p) {
+    if (workedGen != ruleGen) { worked.clear(); workedGen = ruleGen; }
+    std::string key = ExKey(e);
+    if (auto it = worked.find(key); it != worked.end()) { p = it->second; return !(p.c.size() == 1 && p.c.contains({"⊥"})); }
+    if (std::getenv("TAI_WORK")) { std::cerr << "worked " << key << "\n"; }  //FOR TESTING
+    auto keep = unfold;
+    unfold = nullptr;  //nothing here to unfold: function values are opaque
+    bool ok = Read(Reduce(e), p);
+    unfold = keep;
+    if (!ok) { p = Letter("⊥"); }
+    worked[key] = p;
+    return ok;
+  }
+  static Poly Worked(const Ex& e) { Poly p; if (!Work(e, p)) { std::cerr << "Poly: no normal form for " << ExKey(e) << "\n"; return {}; } return p; }
+  Poly operator+(const Poly& o) const {
+    if (c.empty()) { return o; }
+    if (o.c.empty()) { return *this; }
+    return Worked(Ex::Op("+", {ToEx(*this), ToEx(o)}));
+  }
+  Poly operator*(Q k) const {
+    if (k == 0 || c.empty()) { return {}; }
+    if (k == 1) { return *this; }
+    return Worked(Ex::Op("·", {LitEx(k), ToEx(*this)}));
+  }
+  Poly operator-(const Poly& o) const { return *this + o * -1; }
+  Poly operator*(const Poly& o) const {
+    if (c.empty() || o.c.empty()) { return {}; }
+    return Worked(Ex::Op("·", {ToEx(*this), ToEx(o)}));
+  }
+  /*(old: Poly's own arithmetic, before the engine did it)
   Poly operator+(const Poly& o) const {
     Poly r = *this;
     for (auto& [m, v] : o.c) { if ((r.c[m] += v) == 0) { r.c.erase(m); } }
@@ -96,7 +200,6 @@ struct Poly {
     if (k != 0) { for (auto& [m, v] : c) { r.c[m] = v * k; } }
     return r;
   }
-  Poly operator-(const Poly& o) const { return *this + o * -1; }
   Poly operator*(const Poly& o) const {
     Poly r;
     for (auto& [a, x] : c) {
@@ -104,12 +207,12 @@ struct Poly {
         Mono m = a;
         m.insert(m.end(), b.begin(), b.end());
         std::ranges::sort(m);
-        //r = r + Poly{{{m, x * y}}};
         r = r + MergePowers(m, x * y);
       }
     }
     return r;
   }
+  */
   bool operator==(const Poly&) const = default;
   bool Const() const { return c.empty() || (c.size() == 1 && c.begin()->first.empty()); }
   //long long Value() const { auto it = c.find({}); return it == c.end() ? 0 : it->second; }
@@ -177,11 +280,15 @@ struct Poly {
   static Poly Exp(const std::string& x) { auto ps = Places(Arg(x)); return ps.size() > 1 ? ps[1] : Poly{}; }
   static Poly RawPow(const Poly& b, const Poly& e) {  //bᴱ as one factor, as given
     if (e.c.empty()) { return Num(1); }
-    Poly arg = b * Letter("‹1›") + e * Letter("‹2›");
+    //Poly arg = b * Letter("‹1›") + e * Letter("‹2›");
+    Poly arg;  //base and exponent marked by place: tags, not arithmetic
+    for (auto& [m, v] : b.c) { Mono x = m; x.push_back("‹1›"); std::ranges::sort(x); arg.c[x] = v; }
+    for (auto& [m, v] : e.c) { Mono x = m; x.push_back("‹2›"); std::ranges::sort(x); arg.c[x] = v; }
     std::string n = "@^(" + b.Key() + ")(" + e.Key() + ")";
     polyApps[n] = {"^", arg.c};
     return Letter(n);
   }
+  /*(old: powers worked out by Poly itself; now Data/algebra.txt's power rules and Rewrite.h PrimePowers)
   static std::vector<std::pair<long long, int>> Primes(long long n) {
     std::vector<std::pair<long long, int>> out;
     for (long long p = 2; p * p <= n; p++) {
@@ -299,6 +406,34 @@ struct Poly {
     }
     return r;
   }
+  */
+  //bᴱ worked out (2ⁿ⁺¹ = 2·2ⁿ, 4ⁿ = 2²ⁿ); false if it has no normal form
+  static bool Pow(const Poly& b, const Poly& e, Poly& p) { return Work(Ex::Op("^", {ToEx(b), ToEx(e)}), p); }
+  //1/b for b a number times powers (3·2ⁿ: 2⁻ⁿ/3); false for anything else (a letter, a sum)
+  static bool Inverse(const Poly& b, Poly& inv) {
+    if (b.c.size() != 1 || b.c.begin()->second == 0) { return false; }
+    for (const std::string& x : b.c.begin()->first) { if (!IsPow(x)) { return false; } }
+    return Work(Ex::Op("^", {ToEx(b), Ex::Num(-1)}), inv);
+  }
+  //Letter l put as by: x => 2k + 1 (in function values and powers too: f of x => f of 2k + 1; 2ⁿ, n = 3: 8)
+  Poly Subst(const std::string& l, const Poly& by) const {
+    Ex b = ToEx(by);
+    std::function<Ex(const std::string&)> put = [&](const std::string& x) -> Ex {
+      if (x == l) { return b; }
+      if (IsApp(x) && !IsPow(x)) {
+        Poly v = App(Fn(x), Arg(x).Subst(l, by));
+        return ToEx(v);
+      }
+      return Ex();
+    };
+    return Worked(ToExBy(*this, put));
+  }
+  //A function value a put as by: f of m => m times m
+  Poly SubstApp(const std::string& a, const Poly& by) const {
+    Ex b = ToEx(by);
+    return Worked(ToExBy(*this, [&](const std::string& x) { return x == a ? b : Ex(); }));
+  }
+  /*(old: before the engine)
   //A function value a put as by: f of m => m times m
   Poly SubstApp(const std::string& a, const Poly& by) const {
     Poly r;
@@ -309,6 +444,7 @@ struct Poly {
     }
     return r;
   }
+  */
   //The letters, in function values' arguments too (f of n: n)
   std::set<std::string> Letters() const {
     std::set<std::string> out;
@@ -591,6 +727,66 @@ struct Math {
      it's exact; a told symbol by its definition (Notation.h Expand); a sum (Σ, or a series: 1 + 2 + … + n) as a
      function value (SUMS). False if it has no normal form (a vector, 2ⁿ) */
   static long long Pow10(int k) { long long r = 1; while (k-- > 0) { r *= 10; } return r; }
+  /* The arithmetic is the engine's (Poly::Work): what it can't see into is named first, one opaque factor each
+     (Atoms): a function's value f(n + 1), an indexed letter aᵢ, a sum Σ (SUMS); a told symbol is its definition
+     (Notation.h Expand); a series (1 + 3 + … + (2n + 1)) a sum. Division only by what has an inverse here (a
+     number, powers: 6ⁿ/3ⁿ), else it isn't a normal form (n/(n + 1)) */
+  static bool Eval(const Ex& e, Poly& p) {
+    Ex x;
+    return Atoms(e, x) && Poly::Work(x, p);
+  }
+  static bool Atoms(const Ex& e, Ex& out) {
+    if (e.IsNum()) { out = e; return true; }  //2.5: the engine's numeral too
+    if (e.IsVar()) { if (!KindLetter(e.name).empty()) { return false; } out = e; return true; }  //u, a vector: not a number (Algebra.h)
+    if (e.op == "+") {  //1 + 3 + … + (2n + 1): a sum
+      std::vector<Ex> ts;
+      Terms(e, ts);
+      for (const Ex& x : ts) {
+        if (x.op != "…") { continue; }
+        Ex sum;
+        return Settle(ts, sum) && Atoms(sum, out);
+      }
+    }
+    if (e.op == "+" || e.op == "−" || e.op == "·" || e.op == "^" || e.op == "/" || e.op == "neg") {
+      if (e.a.size() != (e.op == "neg" ? 1u : 2u)) { return false; }
+      out = e;
+      for (Ex& x : out.a) { if (!Atoms(x, x)) { return false; } }
+      if (e.op == "/") {  //by a number, or by powers (6ⁿ/3ⁿ = 2ⁿ)
+        Poly b, inv;
+        if (!Poly::Work(out.a[1], b) || (!(b.Const() && b.Coef() != 0) && !Poly::Inverse(b, inv))) { return false; }
+      }
+      return true;
+    }
+    Poly p;
+    if (e.op == "sub") {  //aᵢ: a's value at i (a function of its index); several: each index marked by place (‹1›, ‹2›)
+      Poly arg;
+      for (size_t k = 0; k < e.a.size(); k++) {
+        Poly x;
+        if (!Eval(e.a[k], x)) { return false; }
+        arg = arg + (e.a.size() == 1 ? x : x * Poly::Letter("‹" + std::to_string(k + 1) + "›"));
+      }
+      p = Poly::App("_" + e.name, arg);
+    }
+    else if (e.op == "of") {
+      if (Ex x; Expand(e, x)) { return Atoms(x, out); }  //g(3, 1), g told by a formula
+      Poly a;
+      if (e.a.size() != 1 || !Eval(e.a[0], a)) { return false; }
+      p = Poly::App(e.name, a);
+    }
+    else if (e.op == "Σ") {
+      Poly from, to, body;
+      if (e.a.size() != 3 || !Eval(e.a[0], from) || !from.Const() || !Eval(e.a[1], to) || !Eval(e.a[2], body)) { return false; }
+      body = body.Subst(e.name, Poly::Letter("#i"));
+      std::string n = "Σ" + std::to_string(from.Value()) + "[" + body.Key() + "]";
+      sumDefs[n] = {e.name, body, from.Value(), e.v == 1};  //written as it was read last
+      p = Poly::App(n, to);
+    }
+    else if (Ex x; notation.IsHead(e.op) && Expand(e, x)) { return Atoms(x, out); }  //a ⊕ b, told
+    else { return false; }
+    out = Poly::ToEx(p);  //one factor (a₃ by its name)
+    return true;
+  }
+  /*(old: Eval worked each operation by Poly's own arithmetic)
   static bool Eval(const Ex& e, Poly& p) {
     //if (e.IsNum()) { p = Poly::Num(e.v); return true; }
     if (e.IsNum()) { p = Poly::Num(e.name.empty() ? Q(e.v) : Q(e.v, Pow10(std::stoi(e.name)))); return true; }  //2.5: 25 tenths
@@ -668,6 +864,7 @@ struct Math {
     if (notation.IsHead(e.op) && Expand(e, x)) { return Eval(x, p); }  //a ⊕ b, told
     return false;
   }
+  */
   static void Terms(const Ex& e, std::vector<Ex>& out) {  //a + b + c, left to right
     if (e.op == "+") { Terms(e.a[0], out); out.push_back(e.a[1]); } else { out.push_back(e); }
   }
@@ -1934,8 +2131,9 @@ struct Math {
   }
 
   /******************** ALGEBRA ***********************/
-  /* A number's normal form for Algebra.h (numberForm): what Poly can't take apart (a ⊕ b told no definition, a
-     product of vectors) is one atom; sums over the same range are one sum (MergeSums) */
+  /*(retired 2026-12-15 with Algebra.h NormOld: numbers are the engine's like everything else)
+  (* A number's normal form for Algebra.h (numberForm): what Poly can't take apart (a ⊕ b told no definition, a
+     product of vectors) is one atom; sums over the same range are one sum (MergeSums) *)
   static bool NumberForm(const Ex& e, Ex& out) {
     std::vector<std::pair<std::string, Ex>> atoms;
     std::function<Ex(const Ex&)> atomize = [&](const Ex& x) -> Ex {
@@ -1954,8 +2152,8 @@ struct Math {
     for (auto& [n, x] : atoms) { out = SubstVar(out, n, x); }
     return true;
   }
-  /* Sums over the same range as one, what multiplies each taken inside (k·Σ_j f + Σ_j g = Σ_j (kf + g)): so equal
-     sums written apart are one form */
+  (* Sums over the same range as one, what multiplies each taken inside (k·Σ_j f + Σ_j g = Σ_j (kf + g)): so equal
+     sums written apart are one form *)
   static Poly MergeSums(const Poly& p) {
     std::map<std::string, std::pair<Poly, std::string>> groups;  //from|end => body so far, an end's function value
     Poly rest;
@@ -1980,13 +2178,14 @@ struct Math {
     }
     return rest;
   }
+  */
   /* What is (1 2) + (3 4)? simplify ...: its normal form (Algebra.h Norm). An equation Poly can't take (structures,
      operations told by laws) proved by both sides' normal forms; letters of a kind as a general one (Generic).
      false: not for this (Poly's proofs go on) */
   bool Algebraic(uint32_t t, bool asked, std::vector<std::string>& out) {
     bool neg = false;
     uint32_t c = World::Untensed(t, neg);
-    numberForm = NumberForm;
+    //numberForm = NumberForm;
     normWhy.clear();
     sizeEq.clear();
     auto reasons = [&]() {
@@ -2006,6 +2205,7 @@ struct Math {
       //if (HasSum(n)) { normWhy.clear(); n = NormalOld(e); }  //sums over indices: the older normal form (Algebra.h NormOld)
       //else { n = Present(Simplest(n)); }
       n = HasSum(n) ? Present(n) : Present(Simplest(n));  //sums: by the engine's sum laws (Data/algebra.txt)
+      if (Poly p; Eval(e, p) && !HasSum(e)) { n = FromPoly(p); }  //a number: the engine's form written as numbers are (10ᵏ, 2ⁿ⁺¹, 1/10ᵏ)
       n = Sized(n);
       out.push_back(Capital(Eq(Formula(e), Formula(n))) + reasons() + ".");
       return true;
@@ -2024,14 +2224,14 @@ struct Math {
     normWhy.clear();
     Ex NR = Normal(GR);
     std::string whyR = reasons();
-    if (false && !(NL == NR) && (HasSum(NL) || HasSum(NR))) {  //sums over indices: the older normal form (Algebra.h NormOld): no longer needed
-      normWhy.clear();
-      NL = NormalOld(GL);
-      whyL = reasons();
-      normWhy.clear();
-      NR = NormalOld(GR);
-      whyR = reasons();
-    }
+    //if (false && !(NL == NR) && (HasSum(NL) || HasSum(NR))) {  //sums over indices: the older normal form (Algebra.h NormOld): no longer needed
+    //  normWhy.clear();
+    //  NL = NormalOld(GL);
+    //  whyL = reasons();
+    //  normWhy.clear();
+    //  NR = NormalOld(GR);
+    //  whyR = reasons();
+    //}
     NL = Present(NL);
     NR = Present(NR);
     NL = Sized(NL);
@@ -2118,7 +2318,7 @@ struct Math {
     Style before = sayStyle;
     sayStyle = st;
     Forms();
-    numberForm = NumberForm;
+    //numberForm = NumberForm;
     sizeEq.clear();
     Ex e;
     //std::string out = ExOf(t, e) ? Formula(Sized(Normal(e))) : "";
@@ -2127,6 +2327,7 @@ struct Math {
       UseLearned(e);
       Ex n = Normal(e);
       n = HasSum(n) ? Present(n) : Present(Simplest(n));
+      if (Poly p; Eval(e, p) && !HasSum(e)) { n = FromPoly(p); }  //a number: written as numbers are
       out = Formula(Sized(n));
     }
     sayStyle = before;

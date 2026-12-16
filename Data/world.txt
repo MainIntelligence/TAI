@@ -623,7 +623,7 @@ reply: x is a number x(y+1) => I don't understand what you're trying to say.
 reply: the dog barked the cat => I don't understand what you're trying to say.
 
 //Letter exponents (Math.h POWERS): powers as factors in normal form, written raised; induction on an exponent's letter
-reply: what is 2^n · 2^m? => 2ⁿ·2ᵐ = 2ᵐ·2ⁿ.
+reply: what is 2^n · 2^m? => 2ⁿ·2ᵐ = 2ᵐ⁺ⁿ.
 reply: what is x^(k+2)? => xᵏ⁺² = x²xᵏ.
 reply: what is 4^n? => 4ⁿ = 4ⁿ.
 reply: what is 2ⁿ⁺¹ − 2ⁿ? => 2ⁿ⁺¹ − 2ⁿ = 2ⁿ.
@@ -634,9 +634,14 @@ reply: what is (2^n)^3? => (2ⁿ)³ = 8ⁿ.
 reply: what is (2^n + 1)(2^n − 1)? => (2ⁿ + 1)(2ⁿ − 1) = 4ⁿ − 1.
 reply: what is 2^n · 5^n? => 2ⁿ·5ⁿ = 10ⁿ.
 reply: what is 4^(1/2)? => 4^(1/2) = 2.
+//Number proofs on the engine (Rewrite.h, Data/algebra.txt's power rules): exponents merge only when neither is a numeral
+reply: what is x^n · x^(1−n)? => xⁿx¹⁻ⁿ = x.
+reply: what is 2^(n+m) · 2^(1−m)? => 2ⁿ⁺ᵐ·2¹⁻ᵐ = 2ⁿ⁺¹.
+reply: what is (n+1)^(k+1)? => (n + 1)ᵏ⁺¹ = n(n + 1)ᵏ + (n + 1)ᵏ.
+reply: what is 12^n/(2^n · 3^n)? => 12ⁿ / (2ⁿ·3ⁿ) = 2ⁿ.
 notate: 2^(n+1) + x^(2k) + 10^(−k) => 2ⁿ⁺¹ + x²ᵏ + 10⁻ᵏ
 tex: 2^(n+1) => \(2^{n + 1}\)
-simplify: (4^n − 1)/3 + 4^n => 4·4ⁿ / 3 − 1/3
+simplify: (4^n − 1)/3 + 4^n => 4ⁿ⁺¹/3 − 1/3
 reply: prove that 2^n + 2^n = 2^(n+1) => Let n be any number. 2ⁿ + 2ⁿ = 2ⁿ⁺¹ and 2ⁿ⁺¹ = 2ⁿ⁺¹. So 2ⁿ + 2ⁿ = 2ⁿ⁺¹.
 reply: f(0) = 1 f(n+1) = 2f(n) prove that f(n) = 2^n => By induction on n. When n = 0, f(n) = 1 and 2ⁿ = 1. Suppose f(k) = 2ᵏ, for some number k. When n = k + 1, f(n) = 2f(k), by the definition of f. That is 2ᵏ⁺¹, because f(k) = 2ᵏ. And 2ⁿ = 2ᵏ⁺¹ too. So f(n) = 2ⁿ.
 reply: prove that 1 + 2 + 4 + ... + 2^n = 2^(n+1) − 1 => By induction on n. When n = 0, 1 + 2 + 4 + … + 2ⁿ = 1 and 2ⁿ⁺¹ − 1 = 1. Suppose 1 + 2 + 4 + … + 2ᵏ = 2ᵏ⁺¹ − 1, for some number k. When n = k + 1, 1 + 2 + 4 + … + 2ⁿ = 2ᵏ⁺¹ + (1 + 2 + … + 2ᵏ), by the definition of the sum. That is 2ᵏ⁺² − 1, because 1 + 2 + 4 + … + 2ᵏ = 2ᵏ⁺¹ − 1. And 2ⁿ⁺¹ − 1 = 2ᵏ⁺² − 1 too. So 1 + 2 + 4 + … + 2ⁿ = 2ⁿ⁺¹ − 1.

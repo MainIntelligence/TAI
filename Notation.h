@@ -1168,7 +1168,8 @@ struct Binding {
   std::map<std::string, std::pair<std::vector<std::string>, Ex>> seqFn;  //... or its general part, in its indices: (a₁ … aₙ) matched (x₁ … xₘ)
   std::set<std::string> idx;  //the pattern's family indices here (aᵢ with i one: the general part)
   bool any = false;  //a law's plain letters match anything; a definition's only numbers (x ⊕ y on numbers)
-  std::set<std::string> lits;  //letters that only take numerals (Data/algebra.txt: where c is a numeral)
+  std::set<std::string> lits;     //letters that only take numerals (Data/algebra.txt: where c is a numeral)
+  std::set<std::string> nonlits;  //... that never do (where a, b are not numerals)
 };
 //Is t a numeral: 3, 2.5, −4, 1/2 (Rewrite.h Lit, for matching)
 inline bool NumeralEx(const Ex& t) {
@@ -1222,6 +1223,7 @@ inline bool Match(const Ex& p, const Ex& t, const std::set<std::string>& metas, 
     //if (auto it = b.v.find(p.name); it != b.v.end()) { return it->second == t; }
     if (auto it = b.v.find(p.name); it != b.v.end()) { return it->second == t || SameSize(it->second, t); }
     if (b.lits.contains(p.name) && !NumeralEx(t)) { return false; }
+    if (b.nonlits.contains(p.name) && NumeralEx(t)) { return false; }
     if (!Fits(p.name, t, b)) { return false; }
     b.v[p.name] = t;
     return true;
@@ -1249,7 +1251,7 @@ inline bool Match(const Ex& p, const Ex& t, const std::set<std::string>& metas, 
     else if (p.name != t.name) { return false; }
   }
   else if (p.name != t.name && !(p.op == "of" && metas.contains(p.name))) { return false; }
-  if (p.a.size() == 2 && !b.lits.empty() && p.op != "Σ" && bagOp && bagOp(p.op, t)) {  //x + c against 1 + n: operands in any order (only where a letter takes numerals: else the plain order, as the rules were written)
+  if (p.a.size() == 2 && (!b.lits.empty() || !b.nonlits.empty()) && p.op != "Σ" && bagOp && bagOp(p.op, t)) {  //x + c against 1 + n: operands in any order (only where a letter takes numerals: else the plain order, as the rules were written)
     Binding keep = b;
     if (Match(p.a[0], t.a[0], metas, b) && Match(p.a[1], t.a[1], metas, b)) { return true; }
     std::vector<Ex> xs;

@@ -145,13 +145,28 @@ DONE 2026-12-15 ONE REWRITING ENGINE, ALGEBRAS LEARNED (Rewrite.h, Data/algebra.
    conjectured, proved from the definitions alone, named; constants (0u = 𝟎); the derivable pruned (unnamed only);
    vectors: commutativity of + and ·, 𝟎, identities, associativity; matrices: + commutative, · associative (not
    commutative), 𝟎 absorbing; used on letters of the kind (v + 0u + 1u = u + v), forgotten when definitions change
- PROBLEM: Poly (Math.h) still drives number proofs (induction, parity, inequalities); NormOld (Algebra.h) is kept, no longer
-   called by proofs or simplifying
+ //PROBLEM: Poly (Math.h) still drives number proofs (induction, parity, inequalities); NormOld (Algebra.h) is kept, no longer
+ //  called by proofs or simplifying (done below: number proofs on the engine, NormOld retired)
  PROBLEM: ExKind's structure kinds are still built in (vec, mat, row); result kinds come from definitions (u·v: number)
  PROBLEM: distributivity (k(u + v) = ku + kv) needs size-7 terms (6s); found laws are instances ((k + 1)u = ku + u)
  PROBLEM: no completion (Knuth-Bendix): learned laws are oriented by the term order and may not be confluent; pruning
    uses a bounded search (ProveEq), so a law it can't reach stays
  PROBLEM: proofs of learned laws are shown as one equation (no step chain), and sizes of 𝟎 aren't tracked (0(u²) = 𝟎)
+
+DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt powers, Rewrite.h PrimePowers)
+ - Poly has no arithmetic of its own: every sum, product, power, inverse and substitution is the engine's Reduce by
+   Data/algebra.txt's rules, read back as terms (Poly::Read); Eval hands each expression over whole, function values,
+   indexed letters and sums named as opaque factors; worked-out forms remembered until the rules change (ruleGen)
+ - powers in one form by rules: "one way:" (left to right only), "where c is a numeral" / "where a, b are not
+   numerals" (letters limited); 2ⁿ⁺¹ = 2·2ⁿ, xⁿ⁺² = x²xⁿ, (n + 1)ᵏ⁺¹ multiplied out; exponents merge only when neither
+   is a numeral (2ⁿ2ᵐ = 2ⁿ⁺ᵐ, xⁿx¹⁻ⁿ = x), so a split is never undone; numeral bases by their primes (counting:
+   4ⁿ = 2²ⁿ, 6ⁿ/3ⁿ = 2ⁿ, (1/2)ⁿ = 2⁻ⁿ); a pattern's operands match in any order where a letter is limited
+ - NormOld, ByLaws, numberForm (Algebra.h) and NumberForm/MergeSums (Math.h) retired (commented); "what is" and
+   simplify on a number write the engine's form with Math.h's number writer (FromPoly: 10ⁿ, 2ⁿ⁺¹, 4ⁿ⁺¹/3)
+ PROBLEM: Poly is still the proof methods' view (multipliers, monomials: Divides, NonNeg, Linear); they could read the
+   engine's Ex directly, and their steps aren't cited by the rules used
+ PROBLEM: AC matching (operands in any order) only for rules with limited letters (all rules: 4x slower, other rules
+   fire); x·xⁿ isn't merged (x isn't x¹ for the merge rule), (−1)²ⁿ isn't 1
 
 TODO
 -SITUATION MODEL next:
