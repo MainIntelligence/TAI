@@ -25,8 +25,10 @@
                    anything else                a rule, used from its bigger side to its smaller
    A law's letters may be told a kind (let u and v be vectors: u + v = v + u holds of vectors), else it's of
    anything. A definition's plain letters stand for numbers (k above), its indexed ones for parts (aᵢ).
-   Normal form (Norm): parts first; numbers by Poly (Math.h numberForm: fractions, letters, function values; what
-   it can't take apart is one atom); then a definition (rewritten and normalized again); then the operation's laws.
+   //Normal form (Norm): parts first; numbers by Poly (Math.h numberForm: fractions, letters, function values; what
+   //it can't take apart is one atom); then a definition (rewritten and normalized again); then the operation's laws.
+   Normal form (Norm): the engine's (Rewrite.h): told definitions unfolded, then every rule by ordered rewriting;
+   numbers by Data/algebra.txt's rules like everything else.
    Letters of a kind with a shape (u: a vector) are a general one of it in proofs (Generic: u = (u₁ … uₙ)), so a
    law about all vectors is proved by their parts (u + v = v + u since uᵢ + vᵢ = vᵢ + uᵢ).
    //PROBLEM: a sum's terms don't move across sums (Σ_k (Σ_j a_{ij}b_{jk}) c_{kl} vs Σ_j a_{ij} Σ_k b_{jk}c_{kl}), so
@@ -48,7 +50,7 @@ struct Law {
   }
 };
 inline std::vector<Law> laws;
-inline std::function<bool(const Ex&, Ex&)> numberForm;  //a number's normal form, written (Math.h: Eval, FromPoly)
+//inline std::function<bool(const Ex&, Ex&)> numberForm;  //a number's normal form, written (Math.h: Eval, FromPoly) (retired with NormOld)
 inline std::vector<std::string> normWhy;               //what Norm used, for a proof's reasons
 
 inline int ExSize(const Ex& e) { int n = 1; for (const Ex& x : e.a) { n += ExSize(x); } return n; }
@@ -149,7 +151,8 @@ inline bool IsArith(const std::string& op) {
 }
 
 inline Ex Norm(const Ex& e, int depth = 0);
-inline Ex NormOld(const Ex& e, int depth = 0);
+//inline Ex NormOld(const Ex& e, int depth = 0);
+/*(retired 2026-12-15: the older normal form, by Poly and laws by kind; the engine (Rewrite.h) does all of it now)
 //The operation's laws on e (its parts already normal): multiplied out, rules, then its operands' order and repeats
 inline bool ByLaws(const Ex& e, Ex& out, int depth) {
   if (e.a.size() != 2) { return false; }
@@ -198,9 +201,9 @@ inline bool ByLaws(const Ex& e, Ex& out, int depth) {
   out = ys.size() == 1 ? ys[0] : Nest(e.op, ys);
   return !(out == e);
 }
-/* The older normal form (before Rewrite.h): parts first, a family with whole-number ends as its parts; a number by
+(* The older normal form (before Rewrite.h): parts first, a family with whole-number ends as its parts; a number by
    Poly; a structure by its definition; then the laws by kind. Kept for sums over indices (matrix products), which the
-   engine can't rewrite under their binders yet */
+   engine can't rewrite under their binders yet *)
 inline Ex NormOld(const Ex& e, int depth) {
   if (depth > 60) { return e; }  //PROBLEM: rules that loop (x = x ⊕ 0 told both ways) stop here, not found
   Ex r = e;
@@ -221,6 +224,7 @@ inline Ex NormOld(const Ex& e, int depth) {
   if (ByLaws(r, x, depth)) { return x; }
   return r;
 }
+*/
 /* What a defined operation gives: the kind of the right side of the definition whose left side's parts are of the
    kinds of e's parts ((a₁ … aₙ)·(b₁ … bₙ) = a₁b₁ + … + aₙbₙ: two vectors give a number). "" if none says */
 inline std::string DefinedKind(const Ex& e) {
@@ -342,7 +346,7 @@ inline Ex Canon(const Ex& e) {
 }
 //Normal and canonical: equal expressions are equal Ex
 inline Ex Normal(const Ex& e) { return Canon(Norm(Canon(Norm(e)))); }
-inline Ex NormalOld(const Ex& e) { return Canon(NormOld(Canon(NormOld(e)))); }
+//inline Ex NormalOld(const Ex& e) { return Canon(NormOld(Canon(NormOld(e)))); }
 inline bool HasSum(const Ex& e) { if (e.op == "Σ") { return true; } for (const Ex& x : e.a) { if (HasSum(x)) { return true; } } return false; }
 
 //Generic sizes renamed for reading: #u => n, #v => m (one letter each, not used in e)

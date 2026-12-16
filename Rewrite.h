@@ -28,8 +28,14 @@
                  proved ones become rules (an algebra learned, not told). Properties are named by templates in
                  Data/algebra.txt (commutative: x ∘ y = y ∘ x)
    The one built-in: numerals count (2 + 3 = 5, 2·3 = 6, 2⁻¹ = 1/2): Lit, EvalLit.
-   PROBLEM: Math.h's proofs about numbers (induction, parity, inequalities) still use Poly, a built-in normal form
-     for one algebra; they should run on this engine once it's as strong (ring normal forms by search are slow)
+   //PROBLEM: Math.h's proofs about numbers (induction, parity, inequalities) still use Poly, a built-in normal form
+   //  for one algebra; they should run on this engine once it's as strong (ring normal forms by search are slow)
+   Math.h's proofs about numbers (induction, parity, inequalities) run on this engine too: Poly is only how they
+   read its normal form (2026-12-15). Powers have one form by rules limited to numerals (where c is a numeral:
+   2ⁿ⁺¹ = 2·2ⁿ; exponents merge only when neither is one: 2ⁿ2ᵐ = 2ⁿ⁺ᵐ, never undoing a split) and PrimePowers
+   (4ⁿ = 2²ⁿ: counting); a pattern's operands match in any order where a letter is limited so
+   PROBLEM: matching in any order (AC matching) only for rules with limited letters: for all rules it was 4x slower
+     and changes which rules fire
    PROBLEM: kinds of results (a sum of vectors is a vector) still come from Notation.h ExKind, not from definitions
    PROBLEM: sums (Σ) and families are reduced part by part, but laws about sums (Σ (f + g) = Σ f + Σ g) need
      matching under a binder; matrix proofs fall back on Algebra.h's older Norm */
@@ -112,6 +118,36 @@ inline bool EvalLit(const Ex& e, Ex& out) {
   return true;
 }
 
+/* A numeral to a power that isn't one, written by its primes: 6ⁿ = 2ⁿ·3ⁿ, 4ⁿ = 2^(2·n), (1/2)ⁿ = 2^((−1)·n),
+   (−3)ⁿ = (−1)ⁿ·3ⁿ. Numerals' own facts (which numbers multiply to 6), so powers of one number are one form; false
+   if e isn't that or is already a prime's power */
+inline bool PrimePowers(const Ex& e, Ex& out) {
+  Q c;
+  if (e.op != "^" || e.a.size() != 2 || !Lit(e.a[0], &c) || Lit(e.a[1]) || c == 0) { return false; }
+  auto primes = [](long long n, std::vector<std::pair<long long, int>>& out) {
+    for (long long p = 2; p * p <= n; p++) {
+      int k = 0;
+      while (n % p == 0) { n /= p; k++; }
+      if (k) { out.push_back({p, k}); }
+    }
+    if (n > 1) { out.push_back({n, 1}); }
+  };
+  std::vector<std::pair<long long, int>> ps;
+  primes(c.n < 0 ? -c.n : c.n, ps);
+  std::vector<std::pair<long long, int>> qs;
+  primes(c.d, qs);
+  for (auto& [p, k] : qs) { ps.push_back({p, -k}); }
+  if (c.n > 0 && ps.size() == 1 && ps[0].second == 1) { return false; }  //2ⁿ
+  if (c.n < 0 && ps.empty()) { return false; }  //(−1)ⁿ
+  const Ex& x = e.a[1];
+  std::vector<Ex> fs;
+  if (c.n < 0) { fs.push_back(Ex::Op("^", {Ex::Num(-1), x})); }
+  for (auto& [p, k] : ps) { fs.push_back(Ex::Op("^", {Ex::Num(p), k == 1 ? x : Ex::Op("·", {Ex::Num(k), x})})); }
+  out = fs[0];
+  for (size_t i = 1; i < fs.size(); i++) { out = Ex::Op("·", {out, fs[i]}); }
+  return true;
+}
+
 /******************** RULES ***********************/
 struct Rule {
   Ex lhs, rhs;
@@ -144,6 +180,8 @@ inline bool KindsFit(const Rule& r, const Binding& b) {
   for (auto& [m, k] : r.kinds) {
     auto it = b.v.find(m);
     if (it == b.v.end()) { continue; }
+    if (k == "numeral") { if (!Lit(it->second)) { return false; } continue; }  //where c is a numeral (Data/algebra.txt)
+    if (k == "nonnumeral") { if (Lit(it->second)) { return false; } continue; }  //where a is not a numeral
     std::string xk = ExKind(it->second);
     if (!xk.empty() && xk != k) { return false; }
   }
@@ -152,6 +190,7 @@ inline bool KindsFit(const Rule& r, const Binding& b) {
 inline bool RuleMatch(const Rule& r, const Ex& pat, const Ex& t, Binding& b) {
   b = {};
   b.any = r.any || !r.kinds.empty();
+  for (auto& [m, k] : r.kinds) { if (k == "numeral") { b.lits.insert(m); } if (k == "nonnumeral") { b.nonlits.insert(m); } }
   if (!Match(pat, t, r.metas, b)) { return false; }
   if (!r.kinds.empty()) {
     for (const std::string& m : r.metas) {  //letters with no kind given: numbers
@@ -253,8 +292,10 @@ inline std::vector<const Rule*> WithProperty(const std::string& prop, const std:
 /* Ranks of operations, from the rules: f distributes over g (x f (y g z) = (x f y) g (x f z)): f above g; a definition's
    operation above those it's defined by. A term order (LPO) on these: a step must go down it */
 inline std::map<std::string, int> ranks;
+inline int ruleGen = 0;  //counts changes to the rules (Rank): what was worked out under older rules is stale
 inline std::string Head(const Ex& e) { return e.op == "of" || e.op == "sub" ? e.op + e.name : e.op; }
 inline void Rank() {
+  ruleGen++;
   ranks.clear();
   std::vector<std::pair<std::string, std::string>> above;
   for (const Rule* r : AllRules()) {
@@ -427,6 +468,14 @@ inline bool IsBag(const std::string& op, const Ex& at) {
   }
   return a;
 }
+inline const bool bagOpSet = (bagOp = [](const std::string& op, const Ex& at) {
+  static bool in = false;  //IsBag matches properties' shapes itself: plainly
+  if (in) { return false; }
+  in = true;
+  bool r = IsBag(op, at);
+  in = false;
+  return r;
+}, true);
 inline bool BagLess(const Ex& a, const Ex& b) { int c = AtomCmp(a, b); if (Atom(a) && Atom(b)) { return c < 0; } return ExKey(a) < ExKey(b); }
 //An element named by a property for op that fits these operands (identity: 0 of +)
 inline std::vector<Ex> Elements(const std::string& prop, const std::string& op, const Ex& at) {
@@ -468,6 +517,7 @@ inline std::vector<Merge> Merges() {
   std::vector<Merge> out;
   for (const Rule* r : AllRules()) {
     for (int dir = 0; dir < 2; dir++) {
+      if (dir && r->def) { continue; }  //a definition only unfolds: (xy)ⁿ = xⁿyⁿ doesn't merge 2ⁿ3ⁿ back into 6ⁿ
       const Ex& l = dir ? r->rhs : r->lhs;
       const Ex& rr = dir ? r->lhs : r->rhs;
       if (l.a.size() != 2 || l.a[0].op != l.a[1].op || l.a[0].a.size() != 2 || rr.op != l.a[0].op || rr.a.size() != 2) { continue; }
@@ -658,6 +708,7 @@ struct Reducer {
     if (e.IsVar() || e.IsNum()) { return false; }
     Ex x;
     if (EvalLit(e, x)) { e = x; Note(whole, at, nullptr, false, ""); return true; }  //counting: not cited
+    if (PrimePowers(e, x)) { e = x; Note(whole, at, nullptr, false, ""); return true; }  //6ⁿ = 2ⁿ3ⁿ: counting too
     for (const Merge& m : merges) {  //(n + 1)²: (n + 1)(n + 1)
       Q k;
       if (!m.counts || e.op != m.g || e.a.size() != 2 || !Lit(e.a[1 - m.xside], &k) || !k.Whole() || k.n < 2 || k.n > 12 || !SpreadsOver(m.f, e.a[m.xside]) || !MergeFits(m, e.a[m.xside])) { continue; }
@@ -692,7 +743,7 @@ struct Reducer {
             for (size_t j = 0; j < xs.size(); j++) {
               if (i == j) { continue; }
               Ex pair = Ex::Op(e.op, {xs[i], xs[j]}), z;
-              if (!Rewrite(pair, {}, *r, back, z) || !Greater(pair, z)) { continue; }
+              if (!Rewrite(pair, {}, *r, back, z) || !((r->def && !back) || Greater(pair, z))) { continue; }
               std::vector<Ex> rest;
               for (size_t k = 0; k < xs.size(); k++) { if (k != i && k != j) { rest.push_back(xs[k]); } }
               rest.push_back(z);
@@ -750,6 +801,7 @@ inline Ex Present(const Ex& e0) {
       if (ExKey(y).size() < ExKey(e).size()) { e = y; }
     }
   }
+  if (e.op == "·" && e.a.size() == 2 && Lit(e.a[1]) && !Lit(e.a[0])) { std::swap(e.a[0], e.a[1]); }  //2²ⁿ·(4/3): the numeral first
   if (e.op == "·" && e.a.size() == 2 && Lit(e.a[0]) && !e.a[0].IsNum() && !Lit(e.a[1])) {  //(4/3)·4ⁿ => 4·4ⁿ/3
     Q q;
     Lit(e.a[0], &q);
@@ -786,6 +838,9 @@ inline Ex Present(const Ex& e0) {
   };
   for (const Rule* r : AllRules()) {
     if (!r->def) { continue; }
+    bool limited = false;  //a rule for numerals only is a normal form's choice (x²xᵏ), not a way of writing
+    for (auto& [m, k] : r->kinds) { limited |= k == "numeral" || k == "nonnumeral"; }
+    if (limited) { continue; }
     std::vector<Ex> tries = {e};
     Ex s;
     if (split(e, s)) { tries.push_back(s); }
@@ -795,7 +850,7 @@ inline Ex Present(const Ex& e0) {
       if (!RuleMatch(*r, r->rhs, t, b)) { continue; }
       Ex f = Inst(r->lhs, r->metas, b);
       if (ExKey(f).size() > ExKey(e).size() + 2) { continue; }
-      for (Ex& x : f.a) { x = Present(x); }
+      for (Ex& x : f.a) { x = Counted(Present(x)); }  //2²ⁿ: (2²)ⁿ, 4ⁿ; 2ⁿ5ⁿ: (2·5)ⁿ, 10ⁿ
       return f;
     }
   }
@@ -951,7 +1006,23 @@ inline bool LoadAlgebra(const std::string& path) {
       continue;
     }
     if (line.starts_with("define:")) { r.def = true; line = line.substr(7); }
+    if (line.starts_with("one way:")) { r.def = true; line = line.substr(8); }  //used left to right only, like a definition
+    std::vector<std::string> lits;  //x^(a + c) = c... where x, c are numerals: those letters only take numerals
+    if (size_t wh = line.find(" where "); wh != std::string::npos) {
+      std::string cond = line.substr(wh + 7);
+      line = line.substr(0, wh);
+      bool non = cond.find(" not ") != std::string::npos;
+      size_t are = cond.find(non ? " are not numerals" : " are numerals"), is = cond.find(non ? " is not a numeral" : " is a numeral");
+      cond = cond.substr(0, std::min(are, is));
+      if (non) { cond = "!" + cond; }
+      for (char& ch : cond) { if (ch == ',') { ch = ' '; } }
+      std::istringstream ws(cond);
+      for (std::string l; ws >> l;) { if (l != "and") { lits.push_back(l); } }
+    }
     if (!RuleOf(line, r)) { std::cerr << "algebra.txt: can't read " << line << "\n"; continue; }
+    bool non = !lits.empty() && lits[0].starts_with("!");
+    if (non) { lits[0] = lits[0].substr(1); }
+    for (const std::string& l : lits) { r.kinds[l] = non ? "nonnumeral" : "numeral"; }
     Private(r);
     background.push_back(r);
   }

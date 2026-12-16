@@ -62,7 +62,7 @@ in `TAI.h`, which is the C++ API.
 | `Math.h` | arithmetic in normal form, proofs (direct, contradiction, cases, induction), sums, styles |
 | `Notation.h` | reading and writing formulas: precedence parsing, the notation table, told notations, indexed letters, families |
 | `Algebra.h` | algebras taught by equations: definitions over structures, laws (commutative, identity, ...) as rewriting |
-| `Rewrite.h` | the rewriting engine: rules as data, properties found by shape, ordered rewriting with cited steps, learning an algebra from definitions |
+| `Rewrite.h` | the rewriting engine: rules as data, properties found by shape, ordered rewriting with cited steps, learning an algebra from definitions; number proofs' normal forms too |
 | `WordNet.h` | reading WordNet on demand: looking words up, reading their definitions |
 | `Data/` | `types.txt` (word types), `dict.bin` (the dictionary tree), `notation.txt` (math symbols), `algebra.txt` (the number algebra's rules, as data), test files |
 
@@ -92,6 +92,9 @@ marked `PROBLEM:` and finished work marked `DONE:`.
   defined in writing, tries every small term on random examples, proves the equal ones from the definitions, names
   them (the commutativity of + on matrices, the vector 𝟎 that 0u is for every u, the associativity of · on matrices),
   and prunes those the rest explain. Simplifying letters of that kind then uses them: `v + 0u + 1u = u + v`.
+- **Numbers too.** Proofs about numbers (induction, parity, inequalities) run on the same engine: their normal forms
+  come from `Data/algebra.txt`'s rules (powers included: `one way:` rules, letters limited to numerals), and Math.h's
+  `Poly` is only how the proof methods read a normal form's terms.
 - **Numbers are fractions, exponents can be letters.** Coefficients are exact rationals (`1/2 + 1/3 = 5/6`,
   `0.1 + 0.2 = 0.3`); powers like `2ⁿ⁺¹ = 2·2ⁿ`, `6ⁿ/3ⁿ = 2ⁿ` are in normal form, so geometric sums
   (`9/10 + … + 9/10ⁿ = 1 − 1/10ⁿ`) and `2ⁿ ≥ n + 1` are proved by induction. Limits (`0.999… = 1`) and existence

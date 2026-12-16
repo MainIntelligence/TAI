@@ -23,9 +23,13 @@ x·1 = x
 x·0 = 0
 x·(y + z) = x·y + x·z
 a·x + b·x = (a + b)·x
-x^a·x^b = x^(a + b)
-(x^a)^b = x^(a·b)
-(x·y)^a = x^a·y^a
+//Powers: one form for equal powers (2ⁿ⁺¹ = 2·2ⁿ, xⁿ⁺² = x²xⁿ, 4ⁿ = 2²ⁿ, 6ⁿ/3ⁿ = 2ⁿ); a numeral base is its primes
+//(Rewrite.h PrimePowers); numeral exponents merge by counting (x·x = x²). "one way:" rules are used left to right
+//only; "where c is a numeral" limits a letter to numerals
+one way: x^a·x^b = x^(a + b) where a, b are not numerals
+one way: (x^a)^b = x^(a·b)
+one way: (x·y)^a = x^a·y^a
+one way: x^(a + c) = x^c·x^a where c is a numeral
 x^1 = x
 x^0 = 1
 1^x = 1
