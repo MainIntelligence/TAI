@@ -733,10 +733,34 @@ whys: once upon a time there were three little pigs. the first pig built a house
 whys: once upon a time a wolf came to a house. => 
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. why did the wolf come to the first house? => The wolf came to the first house because the wolf probably wanted to eat the first pig.
 feels: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. => The wolf came to the first house: the first pig afraid
-expects: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. => The wolf will probably eat the first pig. (0.6)
+expects: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. => The wolf will probably eat the first pig. (0.4)
 expects: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. => The wolf will probably eat the first pig. (0.72)
 expects: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. => The wolf will probably eat the first pig. (0.4)
 expects: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => 
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. why did the first pig run to the second house? => The first pig probably ran to the second house because the first pig was afraid.
 expects: once upon a time there was a pig. the pig built a house. the pig saved his brothers. => The pig's brothers would have been hurt. (0.7)
 feels: once upon a time there was a pig. the pig built a house. the pig saved his brothers. => The pig saved his brothers: the pig's brothers relieved
+//EXPLAINING: an act's explanations weighed (kind or wanting something back, until more is seen), unclear whys asked;
+//NEEDS: a need state is a goal (hungry => eat, cold => get warm); PAIRS: what follows what, told (when ...) or seen twice
+explains: a stranger gave me a gift. => The stranger gave you the gift: the stranger was kind 0.42, the stranger wanted to get something from you 0.33
+explains: a stranger gave me a gift. he asked me for money. => The stranger gave you the gift: the stranger wanted to get something from you 0.81, the stranger was kind 0.08
+explains: a stranger gave me a gift. he helped me. => The stranger gave you the gift: the stranger was kind 0.48, the stranger wanted to get something from you 0.38 | The stranger helped you: the stranger was kind 0.42, the stranger wanted to get something from you 0.33
+explains: a stranger gave me a gift. he is kind. => The stranger gave you the gift: the stranger was kind 1, the stranger wanted to get something from you 0
+read: a stranger gave me a gift. why did the stranger give me a gift? => The stranger gave you the gift because the stranger was possibly kind or the stranger possibly wanted to get something from you.
+whys: a stranger gave me a gift. => Why did the stranger give you the gift? The stranger was possibly kind or the stranger possibly wanted to get something from you.
+turns: [Mary] a stranger gave me a gift. => Why did the stranger give you the gift?
+turns: [Mary] a stranger gave me a gift. | [Mary] he wants money. | [Mary] why did the stranger give me a gift? => Why did the stranger give you the gift? The stranger probably gave you a gift because the stranger probably wanted to get something from you.
+turns: [Mary] once upon a time there were three little pigs. the first pig built a house of straw. a zorp came to the first house. => Why did the zorp come to the house?
+expects: the wolf was hungry. => The wolf will probably eat. (0.44)
+expects: I am cold. => You will probably get warm. (0.44)
+expects: the wolf was hungry. the wolf ate the pig. => 
+expects: the wolf was hungry. the wolf was not hungry. => 
+explains: once upon a time there were three little pigs. the first pig built a house of straw. a wolf came to the first house. the wolf was hungry. => The wolf came to the house: the wolf wanted to eat the pig 0.86 | The wolf was hungry: the wolf wanted to eat 0.73
+expects: when china is dropped it breaks. I dropped the china. => The china will probably break. (0.85)
+feels: when china is dropped it breaks. I dropped the china. the china did not break. => The china did not break: surprised 0.85
+expects: when a glass is dropped it breaks. I dropped the china. => 
+expects: we dressed. the dog hid under the bed. we dressed. the dog hid under the bed. we dressed. => The dog will probably hide under the bed. (0.67)
+expects: we dressed. the dog hid under the bed. we dressed. => 
+expects: Levi was challenged. he got emotional. Levi was challenged. he got emotional. Levi was challenged. => Levi will probably get emotional. (0.67)
+read: if a cup is cracked it is fragile. my cup is cracked. is my cup fragile? => Yes, your cup is fragile.
+whys: once upon a time there were three little pigs. the first pig built a house of straw. a wolf came to the first house. he wanted to eat the first pig. the first pig ran to the second house. => Why did the wolf come to the first house? The wolf probably wanted to eat the pig. | Why did the pig run to the second house? The pig was probably afraid.
