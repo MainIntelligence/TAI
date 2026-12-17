@@ -121,6 +121,7 @@ struct Fact {
   double gist = 1;         //how much it's worth keeping as the timeline stands (FADING): stability's multiplier
   std::vector<Feeling> felt;  //what it did to who it touched (EMOTIONS), appraised when told
   float surprise = 0;      //how sure the mind was of otherwise before it was told (EMOTIONS): 0 expected .. 1
+  float shift = 0;         //how much it moved its timeline's outcome space (OUTCOMES): how much it matters
   float expected = 0;      //how sure it was of it already (a habit kept, a conclusion told): what can be made again
   bool Heard() const { return !just.empty(); }
   int seen() const { int n = 0; for (const Just& j : just) { n += j.times; } return n; }
@@ -2706,6 +2707,9 @@ struct World {
     int when = 0, line = 0;
     char status = 'o';    //o open, m met, f failed
     bool told = false;    //said (else a rule gave it: hungry => wants to eat)
+    bool guessed = false; //guessed from what its owner's kind does, to explain an act (OUTCOMES: why did the wolf come?)
+    uint32_t act = 0;     //guessed: the act it explains (PAST(to(coming(@11), @6)))
+    float p = 0;          //guessed: how likely it is the goal
   };
   //t without its tense, aspect, modals and negations (which flip neg): could(not(eating(@4, @6))) => eating(@4, @6)
   static uint32_t Untensed(uint32_t t, bool& neg) {
@@ -2772,15 +2776,26 @@ struct World {
       g.when = f.when;
       g.line = f.line;
       g.told = f.Heard();
-      for (const Fact& h : facts) {  //what became of it
-        bool n = false;
-        if (h.generic || h.when <= f.when || h.line != f.line || !Serves(g.aim, Untensed(h.term, n))) { continue; }
-        if (h.sure.Believed() != n) { g.status = 'm'; }
-        else if (h.sure.Believed() || h.sure.Doubted()) { g.status = 'f'; }
-      }
+      Became(g);
+      out.push_back(g);
+    }
+    for (Goal g : guesses) {  //guessed to explain an act (OUTCOMES), unless a goal was told that it is
+      if (who && g.owner != who) { continue; }
+      bool known = std::ranges::any_of(out, [&](const Goal& o) { return o.owner == g.owner && o.line == g.line && (Serves(o.aim, g.aim) || Serves(g.aim, o.aim)); });
+      if (known) { continue; }
+      Became(g);
       out.push_back(g);
     }
     return out;
+  }
+  //What became of goal g: met (its aim happened after it), failed (denied after it), else open
+  void Became(Goal& g) const {
+    for (const Fact& h : facts) {
+      bool n = false;
+      if (h.generic || h.when <= g.when || h.line != g.line || !Serves(g.aim, Untensed(h.term, n))) { continue; }
+      if (h.sure.Believed() != n) { g.status = 'm'; }
+      else if (h.sure.Believed() || h.sure.Doubted()) { g.status = 'f'; }
+    }
   }
   /* Why owner would want aim, as the reasons to say (empty: none known); sure: whether they hold for certain (a rule
      for all of the kind) or probably:
@@ -2863,10 +2878,22 @@ struct World {
       if (best && best->told && !g.told) { continue; }  //what was said first, then what a rule gave
       if (!best || (g.told && !best->told) || std::abs(g.when - when) < std::abs(best->when - when)) { best = &g; }
     }
-    if (!best) { return 0; }
+    if (!best) {  //no goal: fear, if it was afraid then (the first pig ran to the second house: the wolf wanted to eat it)
+      const Feeling* fear = nullptr;
+      for (const Fact& f : facts) {
+        if (f.generic || !f.when || f.line != line || (when && f.when >= when)) { continue; }
+        for (const Feeling& x : f.felt) { if (x.who == owner) { fear = std::string(x.kind) == "afraid" ? &x : nullptr; } }
+      }
+      if (!fear) { return 0; }
+      uint32_t was = MkApp(MkSym(syms.Get("PAST")), {MkApp(Word("being", "action"), {Ref(owner), Word("afraid", "mood")})});
+      return MkApp(because, {Probably(Speakable(head, said)), Speakable(was, said)});
+    }
     uint32_t as = Speakable(head, said);
-    bool direct = Serves(best->aim, c);
-    return MkApp(because, {direct ? as : Probably(as), reasons({best->fact})});
+    //bool direct = Serves(best->aim, c);
+    //return MkApp(because, {direct ? as : Probably(as), reasons({best->fact})});
+    bool direct = Serves(best->aim, c) || (best->guessed && best->when == when);  //the act it was guessed from: what's guessed is the goal
+    uint32_t why = best->guessed ? Probably(Speakable(best->fact, said)) : reasons({best->fact});
+    return MkApp(because, {direct ? as : Probably(as), why});
   }
 
   /******************** CHANGES ***********************/
@@ -3138,7 +3165,7 @@ struct World {
     if (line < 0) { return 0; }
     const Goal* g = nullptr;
     std::vector<Goal> gs = Goals(who);
-    for (const Goal& x : gs) { if (x.line == line && x.status != 'm') { g = &x; } }  //the last aim never met
+    for (const Goal& x : gs) { if (x.line == line && x.status != 'm' && !x.guessed) { g = &x; } }  //the last aim never met (told: a guess is what could happen, OUTCOMES)
     if (!g) { return 0; }
     uint32_t past = MkSym(syms.Get("PAST"));
     uint32_t unmet = MkApp(past, {Negated(g->aim)});
@@ -4690,6 +4717,7 @@ struct World {
     if (who >= ents.size()) { return false; }
     if (ents[who].in == doer) { return true; }
     const Entity& g = ents[doer];  //the two pigs: some pigs, probably with the first among them (who they are isn't kept)
+    if (g.owner && g.owner < ents.size() && g.owner != who && (g.plural || g.count > 1) && ents[g.owner].in && ents[who].in == ents[g.owner].in) { return true; }  //his brothers: the others of his group (the third pig's: the first and second)
     return g.members.empty() && (g.plural || g.count > 1) && g.kind && ents[who].kind && tree.Is(ents[who].kind, g.kind);
   }
   //Is event c toward who: about them, or what they made, have or went to (the wolf blew the house down: the house the
@@ -4735,9 +4763,14 @@ struct World {
       else if (neg) { if (doer && doer != v) { feel(v, 0.5f, "relieved", 0); } }  //the wolf could not bite the pig
       else { feel(v, -1, "sad", 0); }                                    //the wolf bit the pig
     }
+    if (uint32_t x = Spared(c); x && !neg) {  //the third pig saved his brothers: they, and who an outcome would have harmed among them
+      feel(x, 0.8f, "relieved", 0);
+      for (const Goal& g : Goals()) { if (uint32_t gv = Victim(g.aim); gv && g.line == e.line && Among(x, gv)) { feel(gv, 0.8f, "relieved", g.fact); } }
+    }
     for (const Goal& g : Goals()) {
       if (g.line != e.line || g.when > e.when) { continue; }
       uint32_t gv = Victim(g.aim);  //whom the goal would harm
+      if (g.guessed && g.act == e.term) { if (gv) { feel(gv, -0.7f * g.p / GUESS_P, "afraid", g.fact); } continue; }  //a wolf came to the first house: probably to eat the first pig
       if (g.fact == e.term) { if (gv) { feel(gv, -0.7f, "afraid", g.fact); } continue; }  //he wanted to eat the first pig
       if (g.when == e.when || MetBefore(g, e.when)) { continue; }
       if (Serves(g.aim, c)) {
@@ -4788,9 +4821,20 @@ struct World {
       float h = k / (k + 1.f);
       if (neg || near) { surprise = std::max(surprise, h); } else { expected = std::max(expected, h); }
     }
-    f.surprise = surprise;
-    f.expected = expected;
-    f.felt = Appraise(f);
+    size_t fi = &f - facts.data();
+    Anticipate(f);  //why? (OUTCOMES)
+    Fact& e = facts[fi];
+    float ended = 0;
+    e.shift = Shift(e, ended);
+    surprise = std::max(surprise, ended);  //what was likely didn't happen
+    if (!neg) {  //a guessed goal told: expected
+      bool n2 = false;
+      uint32_t o = 0, aim = AimOf(Untensed(e.term, n2), &o);
+      for (const Goal& g : guesses) { if (aim && g.owner == o && (Serves(g.aim, aim) || Serves(aim, g.aim))) { expected = std::max(expected, g.p); } }
+    }
+    e.surprise = surprise;
+    e.expected = expected;
+    e.felt = Appraise(e);
     if (!near) { return; }
     uint32_t v = Victim(c);
     if (!v) { return; }
@@ -4847,6 +4891,187 @@ struct World {
     return MkApp(Word("because", "conjunction"), {Speakable(was, said), Speakable(fs[best].second->term, said)});
   }
 
+  /******************** OUTCOMES ***********************/
+  /* What could happen next, and how likely (Forecast: the outcome space at a moment of a timeline), kept up as each
+     event is told: the mind is always predicting. Outcomes come from goals, told or guessed:
+       why?        an act with no goal known to explain it (a wolf came to the first house) asks why (Anticipate):
+                   what its doer's kind does (its drives: the behavior slot, carnivores eat animals; else the classes
+                   it's linked to, read in WordNet: carnivorous, feeding on animals) to someone the act is toward (the
+                   first pig built the first house) is guessed as its goal: probably to eat the first pig (GUESS_P).
+                   Without contention (no one there) nothing is guessed. A goal told later that it is replaces it,
+                   expected (it fades as what can be made again). No drive known: wondered, unanswered (whys)
+       likely      a goal's aim starts at GOAL_P (told) or its guess's; each means of the owner toward its victim moves
+                   it up (MEANS_W of what's left: the wolf blew the house down), a failed one down (FAIL_W: could not
+                   blow the third house down); met or failed, it's no longer an outcome but what happened
+       prevented   an act that prevents harm (the dictionary's prevents harm: save, rescue, protect) to who an outcome
+                   would harm ends it (p 0); with none foreseen it says there was one (IMPLIED_P): the third pig saved
+                   his brothers => his brothers would have been hurt
+     How much an event moves the space (shift: the sum of the changes, what it made or ended included) is how much it
+     matters: it lasts (FADING: SHIFT_W), and what ends an outcome that was likely surprises (as likely as it was)
+     PROBLEM: one guess per act, by the first drive that finds someone; drives are only eating-like (who to do it to)
+     PROBLEM: outcomes are only goals' aims: what a state leads to (a hungry wolf hunts) and what usually follows an
+     event aren't predicted yet (CHANGES: causes from stories) */
+  static constexpr float GOAL_P = 0.6f;     //a told goal's aim, at first
+  static constexpr float GUESS_P = 0.6f;    //a guessed goal (times the drive's share)
+  static constexpr float MEANS_W = 0.3f;    //a means toward it closes this much of the rest
+  static constexpr float FAIL_W = 0.5f;     //a failed means takes this much away
+  static constexpr float IMPLIED_P = 0.7f;  //a harm prevented that wasn't foreseen: how likely it was, said after
+  static constexpr float SURE_AT = 0.9f;    //an outcome said as what will happen, not probably
+  struct Outcome {
+    uint32_t aim = 0;      //what could happen: eating(@11, @5)
+    uint32_t goal = 0;     //the goal fact it's the aim of
+    uint32_t owner = 0, victim = 0;
+    float p = 0;
+    bool guessed = false;
+  };
+  std::vector<Goal> guesses;  //goals guessed to explain acts (Anticipate)
+  std::vector<std::pair<uint32_t, uint32_t>> whys;  //(an act asked why of, the answer: 0 none known), in order: thought
+  //Does act clause c prevent harm, and to whom (saving(@9, @13) => @13)
+  uint32_t Spared(uint32_t c) const {
+    uint32_t vc = VerbClause(c), n = vc ? NodeOf(Head(vc)) : 0;
+    const Prop* pr = n ? tree.PropOf(n, "prevents") : nullptr;
+    if (!pr || !pr->Has("harm") || Arity(vc) < 2) { return 0; }
+    return RefId(Arg(vc, 2));
+  }
+  //What a kind does to others (its drives): (verb word, the kind it's done to, how many do it)
+  struct Drive { uint32_t verb = 0, to = 0; float share = 1; };
+  std::vector<Drive> Drives(uint32_t k) const {
+    std::vector<Drive> out;
+    if (!k) { return out; }
+    for (const SlotEntry& sl : tree.SlotEntries(k, Concept("behavior"))) {  //carnivores eat animals
+      Term v = T(sl.val);
+      if (!sl.sure.Believed() || sl.share.None() || v.k != TK::App || v.args.size() < 3) { continue; }
+      if (uint32_t to = KindIn(v.args[2])) { out.push_back({v.args[0], to, sl.share.All() ? 1 : sl.share.Mid()}); }
+    }
+    for (uint32_t a : tree.Lineage(k)) {  //carnivorous: feeding on animals (WordNet)
+      if (tree.Branch(a) != "adjective") { continue; }
+      if (uint32_t to = Feeds(tree.Name(a))) { out.push_back({Word("eating", "action"), to, 1}); }
+    }
+    return out;
+  }
+  //The kind an adjective's WordNet gloss says it feeds on (carnivorous: feeding on animals => animal), 0 if none
+  static uint32_t Feeds(const std::string& adj) {
+    for (const std::string& g : wordnet.Glosses(adj, 'a')) {
+      for (const char* cue : {"feeding on ", "preying on ", "feeds on ", "living on "}) {
+        size_t at = g.find(cue);
+        if (at == std::string::npos) { continue; }
+        std::stringstream ws(g.substr(at + std::strlen(cue)));
+        std::string w;
+        ws >> w;
+        if (w == "other" || w == "small" || w == "living") { ws >> w; }
+        while (!w.empty() && !std::isalpha((unsigned char)w.back())) { w.pop_back(); }
+        std::vector<std::string> bs = wordnet.Bases(w, 'n');
+        for (const std::string& b : bs.empty() ? std::vector<std::string>{w} : bs) {
+          for (uint32_t sn : tree.SensesOf(b)) { if (tree.Branch(tree.senses[sn].node) == "noun") { return tree.senses[sn].node; } }
+        }
+      }
+    }
+    return 0;
+  }
+  //Told event e: if its doer's act isn't explained by a goal of theirs, why? A drive of their kind toward someone the act
+  //is toward is guessed as the goal (see OUTCOMES)
+  void Anticipate(const Fact& e) {
+    bool neg = false, near = false;
+    uint32_t c = Event(e.term, neg, near), a = Agent(c);
+    if (neg || near || !a || a >= ents.size() || a == SELF || !Animate(a) || AimOf(c) || !e.when) { return; }
+    uint32_t vc = VerbClause(c), vn = vc ? NodeOf(Head(vc)) : 0;
+    if (!vn || tree.Flag(vn, "state")) { return; }  //being, having: nothing done
+    for (const Goal& g : Goals(a)) { if (g.line == e.line && g.status == 'o') { return; } }  //an open goal explains it (probably)
+    std::vector<uint32_t> others;  //who it's toward: someone, or what they made, have or went to
+    for (uint32_t id = FIRST_THING; id < ents.size(); id++) {
+      if (id != a && !Among(a, id) && !ents[id].hidden && Animate(id) && ents[id].members.empty() && !ents[id].plural && Toward(c, id, e.line, e.when + 1)) { others.push_back(id); }
+    }
+    if (others.empty()) { return; }  //no one there: no contention
+    uint32_t answer = 0;
+    for (const Drive& d : Drives(ents[a].kind)) {
+      for (uint32_t r : others) {
+        if (!ents[r].kind || !tree.Is(ents[r].kind, d.to)) { continue; }
+        Goal g;
+        g.owner = a;
+        g.aim = MkApp(d.verb, {Ref(a), Ref(r)});
+        uint32_t tense = T(e.term).k == TK::App && IsTagSym(Head(e.term)) ? Head(e.term) : MkSym(syms.Get("PAST"));
+        g.fact = MkApp(tense, {MkApp(Word("wanting", "action"), {Ref(a), g.aim})});
+        g.when = e.when;
+        g.line = e.line;
+        g.guessed = true;
+        g.act = e.term;
+        g.p = GUESS_P * d.share;
+        guesses.push_back(g);
+        answer = g.fact;
+        break;
+      }
+      if (answer) { break; }
+    }
+    whys.push_back({e.term, answer});
+  }
+  //The outcome space of timeline line after the event at when (upto): goals' aims still open, how likely
+  std::vector<Outcome> Forecast(int line, int upto) const {
+    std::vector<Outcome> out;
+    for (const Goal& g : Goals()) {
+      if (g.line != line || g.when > upto) { continue; }
+      Outcome o{g.aim, g.fact, g.owner, Victim(g.aim), g.guessed ? g.p : GOAL_P, g.guessed};
+      bool over = false;
+      for (const Fact& h : facts) {
+        bool n = false, nr = false;
+        if (h.generic || h.line != line || h.when <= g.when || h.when > upto) { continue; }
+        uint32_t hc = Event(h.term, n, nr);
+        if (Serves(g.aim, hc) && !nr) { over = true; break; }  //met or failed: what happened, not what could
+        if (uint32_t x = Spared(hc); x && !n && o.victim && Among(x, o.victim)) { over = true; break; }  //saved
+        if (Agent(hc) != g.owner || !o.victim || !Toward(hc, o.victim, line, h.when)) { continue; }
+        if (nr || !n) { o.p += (1 - o.p) * MEANS_W; } else { o.p *= 1 - FAIL_W; }
+      }
+      if (!over && o.p > 0.01f) { out.push_back(o); }
+    }
+    return out;
+  }
+  //How much told event e moved its timeline's outcome space, and how likely what it ended was (ended: for surprise)
+  float Shift(const Fact& e, float& ended) const {
+    std::vector<Outcome> before = Forecast(e.line, e.when - 1), after = Forecast(e.line, e.when);
+    float sh = 0;
+    ended = 0;
+    for (const Outcome& b : before) {
+      auto it = std::ranges::find_if(after, [&](const Outcome& a) { return a.aim == b.aim; });
+      if (it == after.end()) {  //it happened, failed or was prevented
+        bool n = false, nr = false;
+        uint32_t c = Event(e.term, n, nr);
+        bool met = Serves(b.aim, c) && !n;
+        sh += met ? 1 - b.p : b.p;
+        if (!met) { ended = std::max(ended, b.p); }
+      } else {
+        sh += std::abs(it->p - b.p);
+      }
+    }
+    for (const Outcome& a : after) { if (std::ranges::none_of(before, [&](const Outcome& b) { return b.aim == a.aim; })) { sh += a.p; } }
+    bool n = false, nr = false;
+    if (uint32_t x = Spared(Event(e.term, n, nr)); x && !n && ended == 0) { sh += IMPLIED_P; }  //saved from a harm not foreseen
+    return sh;
+  }
+  /* What it expects on line after everything told so far: the open outcomes, likeliest first, said (The wolf will
+     probably eat the first pig.) with how likely; and harms prevented that weren't foreseen (His brothers would have
+     been hurt.) */
+  std::vector<std::pair<uint32_t, float>> Outlook(int line) {
+    std::vector<std::pair<uint32_t, float>> out;
+    int last = 0;
+    for (const Fact& f : facts) { if (f.line == line) { last = std::max(last, f.when); } }
+    std::vector<bool> said(ents.size(), true);
+    std::vector<Outcome> os = Forecast(line, last);
+    std::ranges::stable_sort(os, [](const Outcome& a, const Outcome& b) { return a.p > b.p; });
+    uint32_t fut = MkSym(syms.Get("FUTURE"));
+    for (const Outcome& o : os) { out.push_back({Speakable(MkApp(fut, {o.p >= SURE_AT ? o.aim : Probably(o.aim)}), said), o.p}); }
+    for (const Fact& f : facts) {  //spared from a harm no one foresaw: there was one
+      bool n = false, nr = false;
+      if (f.generic || f.line != line || !f.when) { continue; }
+      uint32_t x = Spared(Event(f.term, n, nr));
+      float ended = 0;
+      if (!x || n) { continue; }
+      Shift(f, ended);
+      if (ended > 0) { continue; }
+      uint32_t hurt = MkApp(Word("would", ""), {MkApp(MkSym(syms.Get("PERFECT")), {MkApp(Word("being", "action"), {Ref(x), Word("hurt", "")})})});
+      out.push_back({Speakable(hurt, said), IMPLIED_P});
+    }
+    return out;
+  }
+
   /******************** FADING ***********************/
   /* Forgetting goes over the timeline and fades each memory by what kind of event it is (Weigh sets gist, its
      stability's multiplier, each moment): what can be made again goes first, what the story stands on stays.
@@ -4857,6 +5082,7 @@ struct World {
                                                       conclusion it would draw anyway (told, but it follows)
        words said     × QUOTE_W                       the wording of what someone said (the wolf said let me come in):
                                                       the gist is what happened
+       a turn         × (1 + SHIFT_W × shift)        it moved what could happen (OUTCOMES: the wolf came; saved)
        a dead end     × DETAIL_W                      what it brought in nothing uses, and nothing follows from it
                                                       (climbed down the chimney into a pot of boiling water)
      So a story fades to how it started (who, what they had), what was felt, and how it came out; what was imagined
@@ -4867,6 +5093,7 @@ struct World {
   static constexpr double RECON_W = 0.5;     //what can be made again keeps half as long, at most
   static constexpr double QUOTE_W = 0.5;     //the wording of speech
   static constexpr double DETAIL_W = 0.6;    //a detail nothing uses
+  static constexpr double SHIFT_W = 0.5;     //what moved the outcome space (OUTCOMES: shift), at most this more
   void Weigh() {
     std::map<uint32_t, size_t> first;  //referent => the fact that brought it in
     for (size_t i = 0; i < facts.size(); i++) {
@@ -4886,6 +5113,7 @@ struct World {
       Fact& f = facts[i];
       if (!f.Heard() || f.generic) { f.gist = 1; continue; }
       double g = 1 + EMOTION_W * Intensity(f);
+      g *= 1 + SHIFT_W * std::min(1.0f, f.shift);  //it changed what could happen (OUTCOMES)
       g *= 1 + SETTING_W * std::min(4, uses[i]);
       double again = f.expected;
       for (const Reason& r : f.why) {  //it follows anyway (told, and a conclusion)

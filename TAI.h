@@ -468,6 +468,7 @@ struct Tai {
       world.replies.resize(from);  //what came with it was likely misheard too: not answered
       return {NOT_UNDERSTOOD};
     }
+    Wondered();  //why the story's acts were done, thought while reading (World.h OUTCOMES)
     std::vector<std::string> out;
     for (size_t i = from; i < world.replies.size(); i++) {
       Speaker sp;
@@ -479,6 +480,19 @@ struct Tai {
     return out;
   }
 
+  /* Acts asked why of while reading (World.h OUTCOMES: Anticipate), as inner speech: "Why did the wolf come to the first
+     house? The wolf probably wanted to eat the first pig." (or only the question, when nothing it knows answers it) */
+  size_t whysThought = 0;
+  void Wondered() {
+    for (; whysThought < world.whys.size(); whysThought++) {
+      auto [act, answer] = world.whys[whysThought];
+      std::vector<bool> said(world.ents.size(), true);
+      uint32_t q = MkApp(World::Word("why", "adverb"), {MkApp(MkSym(syms.Get("QUESTION")), {world.Speakable(act, said)})});
+      std::string s = SayTerm(q);
+      if (answer) { s += " " + SayTerm(world.Speakable(World::Probably(answer), said)); }
+      Thinks(s, answer ? answer : act);
+    }
+  }
   /* Does a reading say something: a statement, question, command or interjection (yes), or a bare answer when this
      mind is waiting for one? "x is a number x(y+1)" segments as x + is a number x(y+1)?: x alone says nothing */
   static constexpr const char* NOT_UNDERSTOOD = "I don't understand what you're trying to say.";
@@ -531,6 +545,19 @@ struct Tai {
         s += std::string(first ? " " : ", ") + "surprised " + o.str();
       }
       out.push_back(s);
+    }
+    return out;
+  }
+  /* What it expects next on the latest timeline (World.h OUTCOMES): "The wolf will probably eat the first pig. (0.6)",
+     likeliest first, and harms prevented no one foresaw (His brothers would have been hurt.) */
+  std::vector<std::string> Outlook() {
+    std::vector<std::string> out;
+    int line = 0;
+    for (const Fact& f : world.facts) { if (f.when) { line = f.line; } }
+    for (auto [t, p] : world.Outlook(line)) {
+      std::ostringstream o;
+      o << SayTerm(t) << " (" << std::round(p * 100) / 100 << ")";
+      out.push_back(o.str());
     }
     return out;
   }
@@ -756,7 +783,7 @@ struct Tai {
   }
   const World& Situation() const { return world; }
   //Forget the conversation: the working context and the situation model
-  void Forget() { context.Clear(); world.Clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); said.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  void Forget() { context.Clear(); world.Clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:

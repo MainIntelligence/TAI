@@ -117,6 +117,10 @@ marked `PROBLEM:` and finished work marked `DONE:`.
   sad; threatened: afraid; spared: relieved. A near miss leaves a lesson ("you should not run into the road").
   Surprise is the mind's own: its model was wrong. Felt events are remembered longer; a story fades to its
   setting, what was felt and its outcome, while habits, quotes, dead ends and thoughts go first (World.h FADING).
+- Outcomes (World.h OUTCOMES): it keeps predicting what comes next. An act with no known goal asks why ("a wolf
+  came to the first house": wolves are carnivorous, feeding on animals, so probably to eat the first pig), goals
+  become outcomes whose likelihood events move, and saving someone ends a harm (or says there was one). Events
+  that move the outcomes are remembered longer. `./tai -idle 0 "<story>"` shows its thoughts while reading.
 - Homograph adjectives are told apart by what they describe: "a great idea" (goodness) vs "n is greater than m"
   (magnitude, which expects numbers).
 - Writing's punctuation stands for speech cues: ? is rising pitch, . and ! a pause; both are weighed when

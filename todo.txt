@@ -235,8 +235,14 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
  - fading by kind on the timeline (World.h FADING, Weigh: gist): felt, settings (uses of what they brought in),
    made again (habits, told conclusions), quotes and characters' words, dead ends; thoughts fade (Tai THOUGHT_W)
  - parser: agreement finds the verb under an adverb (Agrees, PresentSubject); ? is a pause too; how: wh.manner
- PROBLEM: a dangerous kind nearby (a wolf came: wolves eat animals) isn't a threat until a goal is told
- PROBLEM: no anger, pride, shame, nor feelings about others' feelings; saving isn't known as stopping harm
+ //PROBLEM: a dangerous kind nearby (a wolf came: wolves eat animals) isn't a threat until a goal is told (done: OUTCOMES)
+ //PROBLEM: no anger, pride, shame, nor feelings about others' feelings; saving isn't known as stopping harm (saving: done)
+ PROBLEM: no anger, pride, shame, nor feelings about others' feelings
+ - outcomes (World.h OUTCOMES): Anticipate (why? a guessed goal from Drives: behavior slot, WordNet Feeds), Forecast
+   (goals' aims, means, failures, Spared), Shift (fading, surprise), Outlook / Tai::Outlook, whys as thoughts
+   (Tai::Wondered), afraid acts (WhyDone), his brothers (Among); test modes expects:, whys:
+ PROBLEM: outcomes are only goals' aims; what states lead to (a hungry wolf hunts) and what usually follows isn't
+   predicted; one guess per act; unanswered whys aren't asked of anyone yet (SHARING could weigh them)
  PROBLEM: "the two pigs" isn't resolved to who they are: any group of the kind counts (World::Among)
  PROBLEM: a quote's "me" is the listener, not the one quoted (the wolf said let me come in: let you come in)
  PROBLEM: like events don't merge into one gist (the wolf blew down two houses)
