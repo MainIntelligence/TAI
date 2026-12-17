@@ -124,7 +124,13 @@ marked `PROBLEM:` and finished work marked `DONE:`.
 - Explaining (World.h EXPLAINING, MOTIVES): an act's possible reasons are kept with likelihoods, learned rather
   than listed: the first "a stranger gave me a gift" is a question; told "he wants money", the next gift is
   possibly that, and after a few, probably. Motives are kept on the class of action and the kind of doer, and
-  acts that came before a reason before count as evidence for it. When none is clear, it can ask why. Needs
+  acts that came before a reason before count as evidence for it. When none is clear, it can ask why. A trait
+  told after an act that isn't about wants ("he was tall") is checked: "Did the man give you the gift because the
+  man was tall?"
+- Corrections (TAI.h CORRECTIONS): "when I said he was tall, I meant he was kind" goes back to before it was said
+  and hears it again, undoing everything the misreading did.
+- Memory (TAI.h MEMORY): what it learns is kept in Data/mind/ (not in git) and recalled next run by the modes that
+  hear (-world, -read, -think, -idle, -pass, -detail, -talk); `-nosave` keeps nothing. `./tai -talk` converses. Needs
   are goals (hungry => eat, cold => get warm). Pairs (World.h PAIRS): what follows what, told ("when china is
   dropped it breaks") or seen ("we dressed. the dog hid under the bed." twice), predicted next time.
 - Homograph adjectives are told apart by what they describe: "a great idea" (goodness) vs "n is greater than m"

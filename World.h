@@ -4040,6 +4040,11 @@ struct World {
       hard.insert(q);  //only guesses answer it: ask
       put(q, us || harm ? 1.0f : 0.5f);
     }
+    if (Confirm* k = Confirming()) {  //did I understand you? (MOTIVES: a trait that isn't a reason for acts like it)
+      uint32_t q = ConfirmQ(*k);
+      hard.insert(q);
+      put(q, 1.0f);
+    }
     for (uint32_t w : wanted) {  //what a proof was missing: does Tweety have wings?
       if (Strength(w, false) >= MERGE_AT || Strength(w, true) >= MERGE_AT) { continue; }  //answered since
       put(MkApp(MkSym(syms.Get("QUESTION")), {Speakable(w, said)}), 1.0f);
@@ -4116,6 +4121,11 @@ struct World {
     }
     if (h == "COMMAND") { return; }
     if (int yes = YesNo(t); yes >= 0) {  //yes / no: to the first thing it asked that's still open (Does Tweety have wings?)
+      if (Confirm* k = Confirming()) {  //Did the man give you the gift because he was tall? (MOTIVES)
+        k->answer = yes;
+        if (yes) { Learn(k->act, k->reason); }
+        return;
+      }
       for (uint32_t w : wanted) {
         if (Strength(w, false) >= MERGE_AT || Strength(w, true) >= MERGE_AT) { continue; }
         Absorb(yes ? w : Negated(w));
@@ -4137,7 +4147,9 @@ struct World {
       Absorb(Arg(t, 1));  //the pig ran because the wolf came: both told, and the second why the first (CHANGES)
       std::vector<uint32_t> a(absorbed.begin() + n0, absorbed.end());
       size_t n1 = absorbed.size();
+      telling = cj == "because";
       Absorb(Arg(t, 2));  //because you are lazy and the salad needs preparing: each clause a cause
+      telling = false;
       std::vector<uint32_t> b(absorbed.begin() + n1, absorbed.end());
       if (cj == "so") { std::swap(a, b); }
       if (cj == "because") { for (uint32_t e : a) { for (uint32_t r : b) { Learn(e, r); } } }  //he gave me a gift because he is kind (MOTIVES)
@@ -5458,8 +5470,44 @@ struct World {
     if (!Wanted(c)) {  //a trait answers only an unclear why
       auto ex = Explain(e->term);
       if (!ex.empty() && ex[0].second >= CLEAR_P) { return; }
+      bool en = false, er = false;
+      uint32_t ec = Told(*e, en, er);
+      if (!telling && !Motivating(Arg(c, 2), VerbOf(ec), who < ents.size() ? ents[who].kind : 0)) {  //he was tall: not why one gives, unless they say so
+        if (std::ranges::none_of(confirming, [&](const Confirm& k) { return k.act == e->term; })) { confirming.push_back({e->term, f.term, -1}); }
+        return;
+      }
     }
     Learn(e->term, f.term);
+  }
+  /* A trait told right after an act is its reason only if traits like it are about what one wants: personality or
+     conduct (kind, funny: the dictionary's personality and goodness scales), a want WordNet gives it (greedy: wanting;
+     carnivorous: feeding on animals), or a reason already known for acts like it. Otherwise (the man gave me a gift.
+     he was tall) it asks: Did the man give you the gift because the man was tall? (Confirm; yes learns it, no
+     doesn't); with because it's taken as said */
+  struct Confirm { uint32_t act = 0, reason = 0; int answer = -1; };
+  bool telling = false;  //hearing the reason a because gives: taken as said
+  std::vector<Confirm> confirming;
+  bool Motivating(uint32_t adj, uint32_t v, uint32_t k) const {
+    std::string w = NodeOf(adj) ? tree.Name(NodeOf(adj)) : Name(adj);
+    for (uint32_t sn : tree.SensesOf(w)) {
+      uint32_t n = tree.senses[sn].node;
+      if (tree.Is(n, Concept("personality")) || tree.Is(n, Concept("goodness"))) { return true; }
+    }
+    if (!AimsOf(adj).empty() || Feeds(w)) { return true; }
+    for (auto [m, p] : MotivesOf(v, k)) {
+      uint32_t c = m->claim;
+      if (T(c).k == TK::App && Arity(c) == 2 && Name(Arg(c, 2)) == Name(adj)) { return true; }
+    }
+    return false;
+  }
+  //The open confirmation (the latest), nullptr if none
+  Confirm* Confirming() {
+    for (int i = (int)confirming.size() - 1; i >= 0; i--) { if (confirming[i].answer < 0) { return &confirming[i]; } }
+    return nullptr;
+  }
+  uint32_t ConfirmQ(const Confirm& k) {
+    std::vector<bool> said(ents.size(), true);
+    return MkApp(Word("because", "conjunction"), {MkApp(MkSym(syms.Get("QUESTION")), {Speakable(k.act, said)}), Speakable(k.reason, said)});  //Did the man give you the gift because the man was tall?
   }
   //Act (a fact's term) was done for reason (a told fact's term): a motive of its class, and what came between counted
   void Learn(uint32_t act, uint32_t reason) {
@@ -5476,6 +5524,7 @@ struct World {
     if (!acted.contains({v, dk})) { acted[{v, dk}] = 1; }  //told why before it was wondered (because)
     uint32_t pat = RolePat(core, c);
     std::string key = TermStr(pat);
+    keyTerm[key] = pat;
     std::vector<Learnt>& ms = motives[v];
     auto it = ms.end();
     it = std::ranges::find_if(ms, [&](const Learnt& m) { return m.key == key && m.doer == dk; });
@@ -5505,6 +5554,73 @@ struct World {
       if (fn || Agent(fc) != who || !VerbOf(fc) || Wanted(fc)) { continue; }
       evid[key][VerbOf(fc)]++;
     }
+  }
+
+  /******************** EXPERIENCE ***********************/
+  /* What it learned from what happened, beyond the dictionary: motives (MOTIVES), acts seen, evidence, pairs and the
+     times causes were seen (PAIRS). Kept between sessions as text (Tai::Remember: Data/mind/experience.txt), one per
+     line, fields split by tabs, terms in the dictionary's meaning form (Tree.h MeaningStr):
+       motive  <verb>  <doer kind | ->  <times>  <claim>
+       acted   <verb>  <doer kind | ->  <times>
+       evid    <motive claim>  <verb>  <times>
+       evidn   <motive claim>  <times>
+       pair    <cause>  <effect>  <told>  <followed>
+       seen    <pattern>  <times>
+     PROBLEM: kinds in patterns are node IDs (%164.1): a dictionary rebuilt with other IDs mismatches them */
+  std::map<std::string, uint32_t> keyTerm;  //motive key / pattern key => its term (to write)
+  std::string ExperienceStr() const {
+    std::ostringstream o;
+    auto ref = [](uint32_t n) { return n ? tree.Ref(n) : std::string("-"); };
+    auto kt = [&](const std::string& k) { auto it = keyTerm.find(k); return it == keyTerm.end() ? std::string() : MeaningStr(it->second); };
+    for (const auto& [v, ms] : motives) { for (const Learnt& m : ms) { o << "motive\t" << ref(v) << "\t" << ref(m.doer) << "\t" << m.times << "\t" << MeaningStr(m.claim) << "\n"; } }
+    for (const auto& [vk, n] : acted) { o << "acted\t" << ref(vk.first) << "\t" << ref(vk.second) << "\t" << n << "\n"; }
+    for (const auto& [k, vs] : evid) { std::string t = kt(k); if (t.empty()) { continue; } for (auto [v, n] : vs) { o << "evid\t" << t << "\t" << ref(v) << "\t" << n << "\n"; } }
+    for (const auto& [k, n] : evidN) { std::string t = kt(k); if (!t.empty()) { o << "evidn\t" << t << "\t" << n << "\n"; } }
+    for (const Pair& x : pairs) { o << "pair\t" << MeaningStr(x.cause) << "\t" << MeaningStr(x.effect) << "\t" << x.told << "\t" << x.followed << "\n"; }
+    for (const auto& [k, n] : causesSeen) { std::string t = kt(k); if (!t.empty()) { o << "seen\t" << t << "\t" << n << "\n"; } }
+    return o.str();
+  }
+  //Reads ExperienceStr's form; lines naming what the dictionary doesn't know are skipped. How many were read
+  int LoadExperience(const std::string& text) {
+    std::istringstream in(text);
+    std::string line;
+    int read = 0;
+    auto node = [](const std::string& r) -> uint32_t { if (r == "-") { return 0; } std::string err; return tree.Find(r, err); };
+    while (std::getline(in, line)) {
+      std::vector<std::string> f;
+      for (size_t p = 0;;) { size_t q = line.find('\t', p); f.push_back(line.substr(p, q == std::string::npos ? q : q - p)); if (q == std::string::npos) { break; } p = q + 1; }
+      if (f[0] == "motive" && f.size() == 5) {
+        uint32_t v = node(f[1]), k = node(f[2]), c = ParseMeaning(f[4]);
+        if (!v || !c || (f[2] != "-" && !k)) { continue; }
+        motives[v].push_back({TermStr(c), c, std::stoi(f[3]), k});
+        keyTerm[TermStr(c)] = c;
+      } else if (f[0] == "acted" && f.size() == 4) {
+        uint32_t v = node(f[1]), k = node(f[2]);
+        if (!v || (f[2] != "-" && !k)) { continue; }
+        acted[{v, k}] = std::stoi(f[3]);
+      } else if (f[0] == "evid" && f.size() == 4) {
+        uint32_t c = ParseMeaning(f[1]), v = node(f[2]);
+        if (!c || !v) { continue; }
+        evid[TermStr(c)][v] = std::stoi(f[3]);
+        keyTerm[TermStr(c)] = c;
+      } else if (f[0] == "evidn" && f.size() == 3) {
+        uint32_t c = ParseMeaning(f[1]);
+        if (!c) { continue; }
+        evidN[TermStr(c)] = std::stoi(f[2]);
+        keyTerm[TermStr(c)] = c;
+      } else if (f[0] == "pair" && f.size() == 5) {
+        uint32_t c = ParseMeaning(f[1]), e = ParseMeaning(f[2]);
+        if (!c || !e) { continue; }
+        pairs.push_back({c, e, std::stof(f[3]), std::stoi(f[4])});
+      } else if (f[0] == "seen" && f.size() == 3) {
+        uint32_t c = ParseMeaning(f[1]);
+        if (!c) { continue; }
+        causesSeen[TermStr(c)] = std::stoi(f[2]);
+        keyTerm[TermStr(c)] = c;
+      } else { continue; }
+      read++;
+    }
+    return read;
   }
 
   /******************** NEEDS ***********************/
@@ -5575,6 +5691,10 @@ struct World {
   struct Pair { uint32_t cause = 0, effect = 0; float told = 0; int followed = 0; };
   std::vector<Pair> pairs;
   std::map<std::string, int> causesSeen;  //pattern key => times it happened
+  //Is fact f only from references (a WordNet definition read: background, not the story)?
+  bool Background(const Fact& f) const {
+    return !f.just.empty() && std::ranges::all_of(f.just, [&](const Just& j) { return j.source < ents.size() && ents[j.source].reference; });
+  }
   uint32_t lastTold = 0;  //the last statement told (said again right after: emphasis, not another happening)
   //Is fact term t an event (something happening: dressed, hid), not a state (is hungry, has wings)?
   static bool Happens(uint32_t t) {
@@ -5690,14 +5810,17 @@ struct World {
   void Observe(const Fact& e) {
     bool n = false, r = false;
     uint32_t c = Told(e, n, r);
-    if (n || r || !e.when || e.generic) { return; }
+    if (n || r || !e.when || e.generic || Background(e) || Wanted(c)) { return; }  //a definition read, a want: not what happened
     std::map<uint32_t, int> own;
-    causesSeen[TermStr(Pattern(c, own, true))]++;
+    uint32_t cp0 = Pattern(c, own, true);
+    causesSeen[TermStr(cp0)]++;
+    keyTerm[TermStr(cp0)] = cp0;
     for (const Fact& p : facts) {
       bool pn = false, pr = false;
       if (p.generic || !p.Heard() || p.line != e.line || p.when != e.when - 1) { continue; }
+      if (Background(p)) { return; }
       uint32_t pc = Told(p, pn, pr);
-      if (pn || pr || AimOf(pc) || AimOf(c)) { return; }
+      if (pn || pr || AimOf(pc) || AimOf(c) || Wanted(pc)) { return; }
       uint32_t pv = VerbClause(pc), ev = VerbClause(c);
       if (!pv || !ev || Head(pv) == Head(ev)) { return; }  //the first pig built a house, the second pig built a house: one after another, not one because of the other
       std::map<uint32_t, int> roles;

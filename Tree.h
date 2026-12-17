@@ -770,7 +770,7 @@ struct TypeTree {
     if (p == a) { return 0; }
     std::string w = text.substr(a, p - a), err;
     uint32_t head;
-    bool raw = std::isupper((unsigned char)w[0]) || w == "_" || w.ends_with("*") || std::isdigit((unsigned char)w[0]) || w[0] == '-' || w[0] == '?';  //?1: a rule's variable
+    bool raw = std::isupper((unsigned char)w[0]) || w == "_" || w.ends_with("*") || std::isdigit((unsigned char)w[0]) || w[0] == '-' || w[0] == '?' || w[0] == '%';  //?1: a rule's variable; %a1, %164.1: a pattern's roles (World.h MOTIVES, PAIRS)
     uint32_t n = raw ? 0 : Find(w, err);
     if (n) {
       uint32_t s = nodes[n].name;
