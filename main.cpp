@@ -15,6 +15,10 @@
                                 (Algebra.h): (a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n). (1 2) + (3 4) => (4 6)
    tai -v ...                   also show each word's senses and the result's category, score and term ID
    tai -learn ...               count the words of each full parse as used, and save dict.bin
+   tai -talk                    a conversation on stdin: replies, then what it says of its own (when I said ..., I meant ...
+                                corrects it). -world, -think, -read, -idle, -pass, -detail and -talk recall what this mind
+                                learned (Data/mind: its dictionary and experience) and remember what they learn; -nosave
+                                first (tai -nosave -read ...) keeps nothing
    Type tree (Data/dict.bin), changes are saved back to the file:
    tai -number four hundred and nineteenth   read a number phrase: 419th (see Lexicon.h NUMBERS)
    tai -say to whom did you talk   say a sentence the canonical way: Who did you talk to? (Speak.h)
@@ -467,6 +471,15 @@ void RunApiTests(Tally& t, const std::string& dir) {
   Tai tai;
   tai.dir = dir;
   tai.ResetContext();
+  {  //experience written and read back the same (TAI.h MEMORY, World.h EXPERIENCE): motives, counts, pairs
+    tai.Forget();
+    tai.Reply("a man gave me a gift. he wants money. the dog barked. the cat ran. the dog barked. the cat ran.");
+    std::string e = world.ExperienceStr();
+    world.Clear();
+    int n = world.LoadExperience(e);
+    t.Check(n > 3 && world.ExperienceStr() == e && e.find("motive\tgiving") != std::string::npos, "experience is kept and read back", e);
+    tai.Forget();
+  }
   std::vector<Reading> rs = tai.Understand("We played baseball. The bat flew.");
   uint32_t bat = 0;
   for (uint32_t s : rs.size() == 2 ? rs[1].senses : std::vector<uint32_t>{}) { if (tree.Spell(s) == "bat") { bat = tai.ConceptOf(s); } }
@@ -695,6 +708,16 @@ int main(int argc, char** argv) {
     return r ? r : (tai.LoadIrregular() ? 0 : 1);
   }
   if (!tai.Load(dir)) { return 1; }
+  //What it learns is kept (TAI.h MEMORY): the modes that hear and think recall Data/mind first and remember at the end
+  bool mind = false, nosave = false;
+  for (int i = 1; i < argc; i++) {
+    std::string a = argv[i];
+    if (a == "-nosave") { nosave = true; }
+    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk") { mind = true; break; }
+    if (!a.starts_with("-")) { break; }
+  }
+  if (mind && !tai.Recall()) { std::cerr << tai.err << "\n"; }
+  struct Keep { Tai& t; bool on; ~Keep() { if (on && !t.Remember()) { std::cerr << t.err << "\n"; } } } keep{tai, mind && !nosave};
 
   bool verbose = false, test = false, learn = false;
   std::string sentence;
@@ -702,6 +725,21 @@ int main(int argc, char** argv) {
     std::string a = argv[i];
     if (a == "-v") { verbose = true; }
     else if (a == "-learn") { learn = true; }
+    else if (a == "-nosave") {}  //read above: what it learns isn't kept
+    else if (a == "-talk") {  //a conversation: each line replied to, then a step of thought (what it says of its own), remembered as it goes
+      tai.curious = true;
+      std::string line;
+      while (std::cout << "> " << std::flush && std::getline(std::cin, line)) {
+        if (line == "quit" || line == "exit") { break; }
+        size_t before = tai.Said().size();
+        for (const std::string& r : tai.Reply(line)) { std::cout << r << "\n"; }
+        tai.Run(1);
+        std::vector<std::string> sd = tai.Said();
+        for (size_t k = before; k < sd.size(); k++) { std::cout << sd[k] << "\n"; }
+        if (!nosave) { tai.Remember(); }
+      }
+      return 0;
+    }
     else if (a == "-test") { test = true; }
     else if (a == "-isa" && i + 1 < argc) { return PrintPaths(tai, argv[i + 1]) ? 0 : 1; }
     else if (a == "-say" && i + 1 < argc) {  //text => meaning => canonical text: to whom did you talk => Who did you talk to?

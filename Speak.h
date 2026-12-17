@@ -740,7 +740,7 @@ struct Speaker {
   }
   static bool Asks(uint32_t t) {
     Parts p = Peel(t);
-    if (!p.question && !p.whadv && T(t).k == TK::App && T(t).args.size() == 3 && Word(T(t).args[0]) == "if") { return Asks(T(t).args[1]); }  //does a bird fly if it has wings?
+    if (!p.question && !p.whadv && T(t).k == TK::App && T(t).args.size() == 3 && (Word(T(t).args[0]) == "if" || Word(T(t).args[0]) == "because")) { return Asks(T(t).args[1]); }  //does a bird fly if it has wings? did he give it because ...?
     return p.question || p.whadv;
   }
 

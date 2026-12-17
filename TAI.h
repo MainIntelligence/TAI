@@ -1,5 +1,7 @@
 #pragma once
 #include <cstring>
+#include <deque>
+#include <regex>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -46,6 +48,103 @@ struct Tai {
     err = cap.str();
     if (!err.empty()) { std::cerr << err; }
     return ok;
+  }
+
+  /******************** MEMORY ***********************/
+  /* What it learns is kept (Remember): the dictionary as this mind has it (words looked up, kinds and rules told) and
+     its experience (World.h EXPERIENCE: motives, pairs, counts), in dir/mind/, apart from the curated dictionary
+     (dir/dict.bin, which the tests and the editing commands use). Recall loads them back; a mind's dictionary older
+     than the curated one is set aside (the curated one was edited: words are looked up again), its experience kept
+     PROBLEM: what it was told (episodes) isn't kept between sessions, only what it learned from them */
+  std::string MindDir() const { return dir + "/mind"; }
+  bool Remember() {
+    std::error_code ec;
+    std::filesystem::create_directories(MindDir(), ec);
+    if (!tree.Save(MindDir() + "/dict.bin")) { return Fail(false, "can't write " + MindDir() + "/dict.bin"); }
+    std::ofstream o(MindDir() + "/experience.txt");
+    o << world.ExperienceStr();
+    return Fail((bool)o, "can't write " + MindDir() + "/experience.txt");
+  }
+  bool Recall() {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    std::string mine = MindDir() + "/dict.bin", base = dir + "/dict.bin";
+    if (fs::exists(mine, ec)) {
+      if (fs::last_write_time(base, ec) > fs::last_write_time(mine, ec)) { std::cerr << "the dictionary changed since this mind saved: starting from it\n"; }
+      else if (!tree.Load(mine)) { return Fail(false, "can't read " + mine); }
+    }
+    std::ifstream in(MindDir() + "/experience.txt");
+    if (in) { std::stringstream ss; ss << in.rdbuf(); world.LoadExperience(ss.str()); }
+    recalled = true;
+    return true;
+  }
+  bool recalled = false;  //a mind with memory: Forget (a new conversation) keeps what it learned (the tests start bare)
+  void KeepExperience(const World& from) {
+    if (!recalled) { return; }
+    world.motives = from.motives; world.acted = from.acted; world.evid = from.evid; world.evidN = from.evidN;
+    world.pairs = from.pairs; world.causesSeen = from.causesSeen; world.keyTerm = from.keyTerm;
+  }
+
+  /******************** CORRECTIONS ***********************/
+  /* Misunderstood, it's told so: "when I said he was tall, I meant he was kind" (or "by ..., I meant ...", or "I meant
+     ..." for the last thing they said). Each thing heard is journaled with the mind as it was before it (dictionary,
+     situation, working context); a correction finds what they said (their latest words containing it), goes back
+     to before it, and hears it again with what they meant, then everything heard after: whatever the misreading
+     did (facts, conclusions, feelings, motives learned, kinds taught) is undone. It says I see.
+     PROBLEM: a correction is recognized by its words, not parsed; only the last JOURNAL_MAX things heard can be
+     corrected; its own thoughts since (inner speech) stay as they were */
+  static constexpr int JOURNAL_MAX = 24;
+  struct Heard1 { std::string who, text; bool learn; TypeTree tree; World world; Context context; };
+  std::deque<Heard1> journal;
+  std::string corrected;  //what it says having been corrected
+  size_t replyFrom = 0;   //replies from here on are to what was said after the correction
+  static std::string Lower0(std::string s) { for (char& c : s) { c = (char)std::tolower((unsigned char)c); } return s; }
+  static std::string Trim0(std::string s) {
+    while (!s.empty() && (std::isspace((unsigned char)s.back()) || s.back() == '.' || s.back() == '!' || s.back() == '"' || s.back() == '\'' || s.back() == ',')) { s.pop_back(); }
+    size_t a = 0;
+    while (a < s.size() && (std::isspace((unsigned char)s[a]) || s[a] == '"' || s[a] == '\'')) { a++; }
+    return s.substr(a);
+  }
+  //Is text a correction? was: what they said ("" the last thing), meant: what they meant
+  static bool Meant(const std::string& text, std::string& was, std::string& meant) {
+    static const std::regex said(R"(^\s*(?:no,?\s*)?(?:when i said|by)\s+(.+?),?\s+i meant\s+(.+)$)", std::regex::icase);
+    static const std::regex bare(R"(^\s*(?:no,?\s*)?i meant\s+(.+)$)", std::regex::icase);
+    std::smatch m;
+    if (std::regex_match(text, m, said)) { was = Trim0(m[1]); meant = Trim0(m[2]); return !was.empty() && !meant.empty(); }
+    if (std::regex_match(text, m, bare)) { was = ""; meant = Trim0(m[1]); return !meant.empty(); }
+    return false;
+  }
+  //Text heard from who a correction? Then it's done: back to before what they said, heard again as meant
+  bool Corrected(const std::string& who, const std::string& text) {
+    std::string was, meant;
+    if (!Meant(text, was, meant)) { return false; }
+    int at = -1;
+    size_t pos = 0, len = 0;
+    for (int i = (int)journal.size() - 1; i >= 0 && at < 0; i--) {
+      if (journal[i].who != who) { continue; }
+      std::string t = journal[i].text;
+      if (was.empty()) {  //I meant ...: the last sentence they said
+        size_t end = t.find_last_not_of(" \t\n.!?\"'");  //its last word, before the end marks
+        if (end == std::string::npos) { continue; }
+        size_t cut = t.find_last_of(".!?", end);
+        pos = t.find_first_not_of(" \t\n\"'", cut == std::string::npos ? 0 : cut + 1);
+        len = end + 1 - pos;
+        at = i;
+      } else if (size_t p = Lower0(t).find(Lower0(was)); p != std::string::npos) { pos = p; len = was.size(); at = i; }
+    }
+    if (at < 0) { corrected = "I don't remember you saying that."; replyFrom = world.replies.size(); return true; }
+    std::vector<Heard1> after(journal.begin() + at + 1, journal.end());
+    Heard1 e = journal[at];
+    tree = e.tree;
+    world = e.world;
+    context = e.context;
+    journal.resize(at);
+    std::string fixed = e.text.substr(0, pos) + meant + e.text.substr(pos + len);
+    Hear(e.who, fixed, e.learn);
+    for (const Heard1& h : after) { Hear(h.who, h.text, h.learn); }
+    corrected = "I see.";
+    replyFrom = world.replies.size();
+    return true;
   }
 
   //Writes the dictionary to dir/dict.bin
@@ -401,6 +500,9 @@ struct Tai {
   /* Text said by someone in particular (a name: "John"), so its claims are weighed by their trust (Belief.h):
      what John says and what Mary says can disagree, and the more trusted wins. "" = whoever is talking (@2) */
   std::vector<Reading> Hear(const std::string& who, const std::string& text, bool learn = false) {
+    if (Corrected(who, text)) { return {}; }  //when I said ..., I meant ... (CORRECTIONS)
+    journal.push_back({who, text, learn, tree, world, context});  //what it was like before: to go back to if misunderstood
+    if (journal.size() > JOURNAL_MAX) { journal.pop_front(); }
     uint32_t was = world.speaker;
     world.speaker = who.empty() ? SPEAKER : world.Named(MkSym(syms.Get(who + "*")));
     if (!world.ents[world.speaker].reference && world.speaker != SELF) { world.listener = world.speaker; }  //whoever spoke last is who it answers (World.h LISTENER), not WordNet
@@ -463,13 +565,14 @@ struct Tai {
     //Converse(text);
     bool waiting = !world.wanted.empty();  //it asked something: a bare answer (a hammer, yes) is meant
     std::vector<Reading> rs = Converse(text);
+    std::vector<std::string> out;
+    if (!corrected.empty()) { out.push_back(corrected); corrected.clear(); from = replyFrom; }  //understood again (CORRECTIONS): what's said after it answered as usual
     for (const Reading& r : rs) {
       if (Meaningful(r, waiting)) { continue; }
-      world.replies.resize(from);  //what came with it was likely misheard too: not answered
+      world.replies.resize(std::min(from, world.replies.size()));  //what came with it was likely misheard too: not answered
       return {NOT_UNDERSTOOD};
     }
     Wondered();  //why the story's acts were done, thought while reading (World.h OUTCOMES)
-    std::vector<std::string> out;
     for (size_t i = from; i < world.replies.size(); i++) {
       Speaker sp;
       bool ok;
@@ -806,7 +909,7 @@ struct Tai {
   }
   const World& Situation() const { return world; }
   //Forget the conversation: the working context and the situation model
-  void Forget() { context.Clear(); world.Clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  void Forget() { World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:
