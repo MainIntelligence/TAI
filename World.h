@@ -1374,6 +1374,8 @@ struct World {
     r = generic ? Learned(r) : Resolve(r);
     Fact* f = nullptr;
     for (Fact& o : facts) { if (o.term == r) { f = &o; } }
+    if (f && !generic && !neg && f->Heard() && !ents[speaker].reference && Happens(r) && lastTold && lastTold != r) { f = nullptr; }  //we dressed (again, after something else): it happened again (PAIRS)
+    if (!generic && !ents[speaker].reference) { lastTold = r; }
     if (f) { Rehearse(*f); }  //said again: remembered better (FORGETTING)
     if (!f) {
       facts.push_back({r, generic});
@@ -2710,6 +2712,7 @@ struct World {
     bool guessed = false; //guessed from what its owner's kind does, to explain an act (OUTCOMES: why did the wolf come?)
     uint32_t act = 0;     //guessed: the act it explains (PAST(to(coming(@11), @6)))
     float p = 0;          //guessed: how likely it is the goal
+    int hyp = -1;         //guessed: its explanation (World::hyps, EXPLAINING)
   };
   //t without its tense, aspect, modals and negations (which flip neg): could(not(eating(@4, @6))) => eating(@4, @6)
   static uint32_t Untensed(uint32_t t, bool& neg) {
@@ -2779,8 +2782,20 @@ struct World {
       Became(g);
       out.push_back(g);
     }
-    for (Goal g : guesses) {  //guessed to explain an act (OUTCOMES), unless a goal was told that it is
-      if (who && g.owner != who) { continue; }
+    //for (Goal g : guesses) {  //guessed to explain an act (OUTCOMES), unless a goal was told that it is
+    for (int i = 0; i < hyps.size(); i++) {  //guessed to explain an act or a need (EXPLAINING), unless a goal was told that it is
+      const Hyp& h = hyps[i];
+      if (!h.aim || (who && h.owner != who)) { continue; }
+      Goal g;
+      g.owner = h.owner;
+      g.aim = h.aim;
+      g.fact = h.claim;
+      g.when = h.when;
+      g.line = h.line;
+      g.guessed = true;
+      g.act = h.act;
+      g.hyp = i;
+      g.p = Chance(h, EVER);
       bool known = std::ranges::any_of(out, [&](const Goal& o) { return o.owner == g.owner && o.line == g.line && (Serves(o.aim, g.aim) || Serves(g.aim, o.aim)); });
       if (known) { continue; }
       Became(g);
@@ -2855,6 +2870,7 @@ struct World {
       return And(ps);
     };
     uint32_t head = pos;  //why would the wolf try to eat the pigs? The wolf would try ...
+    if (uint32_t u = Unclear(pos, head)) { return u; }  //possibly because ..., or possibly because ... (EXPLAINING)
     if (uint32_t aim = AimOf(c, &owner); aim && owner) {  //a goal: why they want it
       bool sure = false;
       std::vector<uint32_t> parts = Motive(owner, aim, sure);
@@ -3964,10 +3980,12 @@ struct World {
   }
 
   /******************** WONDERING ***********************/
-  /* Questions from what's missing: a kind that came up and hasn't filled a slot it needs (a zorp is a tool, but
-     what is it for?). Asked the way the slot is said: marker and via (what is a zorp used for?), marker alone
+  /* Questions from what's missing: why an act was done when no explanation of it is clear (whys, EXPLAINING: hard,
+     so asked even though a guess answers it; important when done to us or a harm is among the guesses), a kind that
+     came up and hasn't filled a slot it needs (a zorp is a tool, but what is it for?). Asked the way the slot is said: marker and via (what is a zorp used for?), marker alone
      (what is a zorp for?), via alone (what does a zorp have?) */
   //ws: how important each is (SHARING: whether it's worth asking someone)
+  std::set<uint32_t> hard;  //questions it can only guess at: asked though it could guess (why did the stranger give you a gift?)
   std::vector<uint32_t> Wonder(std::vector<float>* ws = nullptr) {
     std::vector<uint32_t> out;
     auto put = [&](uint32_t q, float w) {
@@ -4003,6 +4021,18 @@ struct World {
       if (!f.alleged || !Alleged(f)) { continue; }
       uint32_t says = MkApp(Word("saying", "action"), {Word("who", "pronoun"), Speakable(f.term, said)});
       put(MkApp(MkSym(syms.Get("QUESTION")), {Present(says)}), 0.6f);
+    }
+    for (auto [act, ans] : whys) {  //why did the stranger give you a gift? (EXPLAINING: no explanation clear)
+      auto ex = Explain(act);
+      if (!ex.empty() && ex[0].second >= CLEAR_P) { continue; }
+      bool near = false, n = false;
+      uint32_t c = Event(act, n, near);
+      bool us = false;
+      ForRefs(c, [&](uint32_t id) { us |= id == SELF || id == SPEAKER || id == listener; });  //done to us: it matters
+      bool harm = std::ranges::any_of(ex, [&](auto& e) { return e.first->aim && Victim(e.first->aim); });
+      uint32_t q = MkApp(Word("why", "adverb"), {MkApp(MkSym(syms.Get("QUESTION")), {Speakable(act, said)})});
+      hard.insert(q);  //only guesses answer it: ask
+      put(q, us || harm ? 1.0f : 0.5f);
     }
     for (uint32_t w : wanted) {  //what a proof was missing: does Tweety have wings?
       if (Strength(w, false) >= MERGE_AT || Strength(w, true) >= MERGE_AT) { continue; }  //answered since
@@ -4066,6 +4096,7 @@ struct World {
     if (uint32_t r = ShouldQ(t)) { replies.push_back({t, r}); return; }  //what should I eat? (CHOOSING)
     if (uint32_t who = HappenedQ(t)) { uint32_t r = HappenedTo(who); replies.push_back({t, r ? r : DontKnow()}); return; }  //what happened to the first house?
     if (uint32_t r = Story(t)) { replies.push_back({t, r}); return; }  //which pig saved his brothers? what happened first?
+    if (!ents[speaker].reference && TellPair(t)) { return; }  //when china is dropped it breaks (PAIRS)
     if ((h == "QUESTION" || h == "COMMAND") && math) {  //prove that the sum of two even numbers is even (Math.h)
       std::vector<std::string> steps = math(t);
       std::string all;
@@ -4654,6 +4685,12 @@ struct World {
   static constexpr float SURPRISE_W = 1.0f;  //and surprise
   static constexpr float EMPATHY = 0.5f;     //a character's feelings, felt along by the reader: half (warmth 0)
   static constexpr float SURPRISED_AT = 0.3f;  //surprise under which it isn't said to be
+  //Told fact f's event (Event), its polarity as told too: the china did not break is breaking(@4), told against
+  static uint32_t Told(const Fact& f, bool& neg, bool& near) {
+    uint32_t c = Event(f.term, neg, near);
+    if (!f.just.empty() && std::ranges::all_of(f.just, [](const Just& j) { return j.against; })) { neg = !neg; }
+    return c;
+  }
   //t's event without tense, negation and almost/nearly (near): almost(PAST(hit(a(car), @2))) => hit(@3, @2)
   static uint32_t Event(uint32_t t, bool& neg, bool& near) {
     for (;;) {
@@ -4757,7 +4794,7 @@ struct World {
     };
     if (e.generic || !e.Heard() || !e.when) { return out; }
     bool neg = false, near = false;
-    uint32_t c = Event(e.term, neg, near), doer = Agent(c);
+    uint32_t c = Told(e, neg, near), doer = Agent(c);
     if (uint32_t v = Victim(c)) {
       if (near && !neg) { feel(v, -0.8f, "afraid", 0); }                 //a car almost hit me
       else if (neg) { if (doer && doer != v) { feel(v, 0.5f, "relieved", 0); } }  //the wolf could not bite the pig
@@ -4770,7 +4807,7 @@ struct World {
     for (const Goal& g : Goals()) {
       if (g.line != e.line || g.when > e.when) { continue; }
       uint32_t gv = Victim(g.aim);  //whom the goal would harm
-      if (g.guessed && g.act == e.term) { if (gv) { feel(gv, -0.7f * g.p / GUESS_P, "afraid", g.fact); } continue; }  //a wolf came to the first house: probably to eat the first pig
+      if (g.guessed && g.act == e.term) { if (gv) { feel(gv, -0.7f * std::min(1.0f, Chance(hyps[g.hyp], e.when) / GUESS_P), "afraid", g.fact); } continue; }  //a wolf came to the first house: probably to eat the first pig
       if (g.fact == e.term) { if (gv) { feel(gv, -0.7f, "afraid", g.fact); } continue; }  //he wanted to eat the first pig
       if (g.when == e.when || MetBefore(g, e.when)) { continue; }
       if (Serves(g.aim, c)) {
@@ -4800,14 +4837,14 @@ struct World {
   //A habit: how many times before e its doer did the same kind of act on its line (the wolf blew two houses down)
   int Habit(const Fact& e) const {
     bool neg = false, near = false;
-    uint32_t c = Event(e.term, neg, near), doer = Agent(c);
+    uint32_t c = Told(e, neg, near), doer = Agent(c);
     if (!doer) { return 0; }
     std::string k = ActKey(c, doer);
     int n = 0;
     for (const Fact& h : facts) {
       bool hn = false, hr = false;
       if (&h == &e || h.generic || h.line != e.line || !h.when || h.when >= e.when) { continue; }
-      uint32_t hc = Event(h.term, hn, hr);
+      uint32_t hc = Told(h, hn, hr);
       if (!hn && !hr && Agent(hc) == doer && ActKey(hc, doer) == k) { n++; }
     }
     return n;
@@ -4816,12 +4853,13 @@ struct World {
   //a near miss. Called once, when it's first told
   void Feel(Fact& f, float surprise, float expected) {
     bool neg = false, near = false;
-    uint32_t c = Event(f.term, neg, near);
+    uint32_t c = Told(f, neg, near);
     if (int k = Habit(f)) {  //two houses blown down: a third expected
       float h = k / (k + 1.f);
       if (neg || near) { surprise = std::max(surprise, h); } else { expected = std::max(expected, h); }
     }
     size_t fi = &f - facts.data();
+    Observe(f);     //what followed what (PAIRS)
     Anticipate(f);  //why? (OUTCOMES)
     Fact& e = facts[fi];
     float ended = 0;
@@ -4830,7 +4868,8 @@ struct World {
     if (!neg) {  //a guessed goal told: expected
       bool n2 = false;
       uint32_t o = 0, aim = AimOf(Untensed(e.term, n2), &o);
-      for (const Goal& g : guesses) { if (aim && g.owner == o && (Serves(g.aim, aim) || Serves(aim, g.aim))) { expected = std::max(expected, g.p); } }
+      //for (const Goal& g : guesses) { if (aim && g.owner == o && (Serves(g.aim, aim) || Serves(aim, g.aim))) { expected = std::max(expected, g.p); } }
+      for (const Hyp& h : hyps) { if (aim && h.aim && h.owner == o && (Serves(h.aim, aim) || Serves(aim, h.aim))) { expected = std::max(expected, Chance(h, e.when - 1)); } }
     }
     e.surprise = surprise;
     e.expected = expected;
@@ -4842,7 +4881,7 @@ struct World {
     for (const Fact& h : facts) {
       bool hn = false, hr = false;
       if (&h == &f || h.generic || h.line != f.line || !h.when || h.when >= f.when) { continue; }
-      uint32_t hc = Event(h.term, hn, hr);
+      uint32_t hc = Told(h, hn, hr);
       if (!hn && !hr && Agent(hc) == v && !Victim(hc)) { before = &h; }
     }
     if (!before) { return; }
@@ -4972,56 +5011,89 @@ struct World {
   //is toward is guessed as the goal (see OUTCOMES)
   void Anticipate(const Fact& e) {
     bool neg = false, near = false;
-    uint32_t c = Event(e.term, neg, near), a = Agent(c);
-    if (neg || near || !a || a >= ents.size() || a == SELF || !Animate(a) || AimOf(c) || !e.when) { return; }
+    uint32_t c = Told(e, neg, near), a = Agent(c);
+    if (neg || near || !e.when) { return; }
+    if (Need(e)) { return; }  //a need: a goal of its own (NEEDS)
+    if (!a || a >= ents.size() || a == SELF || !Animate(a) || AimOf(c)) { return; }
     uint32_t vc = VerbClause(c), vn = vc ? NodeOf(Head(vc)) : 0;
     if (!vn || tree.Flag(vn, "state")) { return; }  //being, having: nothing done
-    for (const Goal& g : Goals(a)) { if (g.line == e.line && g.status == 'o') { return; } }  //an open goal explains it (probably)
+    if (!tree.Is(vn, Concept("doing")) && !tree.Is(vn, Concept("moving")) && !tree.Flag(vn, "benefits") && !tree.Flag(vn, "harm")) { return; }  //meant: done, or going somewhere (not seeing, falling)
+    for (const Goal& g : Goals(a)) { if (g.line == e.line && g.status == 'o' && (!g.guessed || Chance(hyps[g.hyp], e.when) >= CLEAR_P)) { return; } }  //an open goal explains it (probably)
     std::vector<uint32_t> others;  //who it's toward: someone, or what they made, have or went to
-    for (uint32_t id = FIRST_THING; id < ents.size(); id++) {
+    for (uint32_t id = SELF; id < ents.size(); id++) {
       if (id != a && !Among(a, id) && !ents[id].hidden && Animate(id) && ents[id].members.empty() && !ents[id].plural && Toward(c, id, e.line, e.when + 1)) { others.push_back(id); }
     }
     if (others.empty()) { return; }  //no one there: no contention
-    uint32_t answer = 0;
-    for (const Drive& d : Drives(ents[a].kind)) {
+    size_t from = hyps.size();
+    uint32_t tense = T(e.term).k == TK::App && IsTagSym(Head(e.term)) ? Head(e.term) : MkSym(syms.Get("PAST"));
+    auto add = [&](uint32_t aim, uint32_t claim, uint32_t target, float prior, const char* why) {
+      for (size_t i = from; i < hyps.size(); i++) { if (aim && hyps[i].aim == aim) { hyps[i].prior = std::max(hyps[i].prior, prior); return; } }  //carnivorous and predatory: one guess
+      Hyp h;
+      h.act = e.term;
+      h.owner = a;
+      h.aim = aim;
+      h.claim = claim ? claim : MkApp(tense, {MkApp(Word("wanting", "action"), {Ref(a), aim})});
+      h.target = target;
+      h.prior = prior;
+      h.when = e.when;
+      h.line = e.line;
+      h.why = why;
+      hyps.push_back(h);
+    };
+    if (Benefits(c)) {  //a stranger gave me a gift: kind, or wanting something back (until more is seen)
       for (uint32_t r : others) {
-        if (!ents[r].kind || !tree.Is(ents[r].kind, d.to)) { continue; }
-        Goal g;
-        g.owner = a;
-        g.aim = MkApp(d.verb, {Ref(a), Ref(r)});
-        uint32_t tense = T(e.term).k == TK::App && IsTagSym(Head(e.term)) ? Head(e.term) : MkSym(syms.Get("PAST"));
-        g.fact = MkApp(tense, {MkApp(Word("wanting", "action"), {Ref(a), g.aim})});
-        g.when = e.when;
-        g.line = e.line;
-        g.guessed = true;
-        g.act = e.term;
-        g.p = GUESS_P * d.share;
-        guesses.push_back(g);
-        answer = g.fact;
+        if (!Mentions(c, r)) { continue; }
+        add(0, MkApp(tense, {MkApp(Word("being", "action"), {Ref(a), Word("kind", "adjective")})}), r, KIND_P, "kind");
+        add(MkApp(Word("from", "preposition"), {MkApp(Word("getting", "action"), {Ref(a), Word("something", "")}), Ref(r)}), 0, r, FAVOR_P, "favor");
         break;
       }
-      if (answer) { break; }
     }
-    whys.push_back({e.term, answer});
+    for (const Fact& f : facts) {  //afraid then (the first pig ran to the second house): fleeing
+      if (f.line != e.line || !f.when || f.when >= e.when) { continue; }
+      for (const Feeling& x : f.felt) {
+        if (x.who != a || std::string(x.kind) != "afraid") { continue; }
+        add(0, MkApp(tense, {MkApp(Word("being", "action"), {Ref(a), Word("afraid", "mood")})}), 0, FEAR_P, "fear");
+        break;
+      }
+      if (hyps.size() > from && hyps.back().why == "fear") { break; }
+    }
+    for (const Drive& d : Drives(ents[a].kind)) {  //what its kind does to others: to eat the first pig
+      for (uint32_t r : others) {
+        if (!ents[r].kind || !tree.Is(ents[r].kind, d.to)) { continue; }
+        add(MkApp(d.verb, {Ref(a), Ref(r)}), 0, r, GUESS_P * d.share, "drive");
+        break;
+      }
+    }
+    whys.push_back({e.term, hyps.size() > from ? hyps[from].claim : 0});
   }
   //The outcome space of timeline line after the event at when (upto): goals' aims still open, how likely
   std::vector<Outcome> Forecast(int line, int upto) const {
     std::vector<Outcome> out;
     for (const Goal& g : Goals()) {
       if (g.line != line || g.when > upto) { continue; }
-      Outcome o{g.aim, g.fact, g.owner, Victim(g.aim), g.guessed ? g.p : GOAL_P, g.guessed};
+      //Outcome o{g.aim, g.fact, g.owner, Victim(g.aim), g.guessed ? g.p : GOAL_P, g.guessed};
+      Outcome o{g.aim, g.fact, g.owner, Victim(g.aim), GOAL_P, g.guessed};  //how likely it's met if it's the goal; a guess times how likely it is
+      float intent = g.guessed ? Chance(hyps[g.hyp], upto) : 1;
       bool over = false;
+      bool gn = false, gr = false;
+      uint32_t state = g.guessed ? Event(g.act, gn, gr) : 0;
       for (const Fact& h : facts) {
         bool n = false, nr = false;
         if (h.generic || h.line != line || h.when <= g.when || h.when > upto) { continue; }
-        uint32_t hc = Event(h.term, n, nr);
+        uint32_t hc = Told(h, n, nr);
+        if (state && n && hc == state) { over = true; break; }  //a need gone (the wolf was not hungry anymore)
         if (Serves(g.aim, hc) && !nr) { over = true; break; }  //met or failed: what happened, not what could
         if (uint32_t x = Spared(hc); x && !n && o.victim && Among(x, o.victim)) { over = true; break; }  //saved
         if (Agent(hc) != g.owner || !o.victim || !Toward(hc, o.victim, line, h.when)) { continue; }
         if (nr || !n) { o.p += (1 - o.p) * MEANS_W; } else { o.p *= 1 - FAIL_W; }
       }
+      if (g.guessed) {  //a need denied (the wolf was not hungry): the same fact, doubted now
+        for (const Fact& h : facts) { if (h.term == g.act && !h.sure.Believed()) { over = true; } }
+      }
+      o.p *= intent;
       if (!over && o.p > 0.01f) { out.push_back(o); }
     }
+    for (const Outcome& o : Follows(line, upto)) { out.push_back(o); }  //what usually follows what happened (PAIRS)
     return out;
   }
   //How much told event e moved its timeline's outcome space, and how likely what it ended was (ended: for surprise)
@@ -5033,7 +5105,7 @@ struct World {
       auto it = std::ranges::find_if(after, [&](const Outcome& a) { return a.aim == b.aim; });
       if (it == after.end()) {  //it happened, failed or was prevented
         bool n = false, nr = false;
-        uint32_t c = Event(e.term, n, nr);
+        uint32_t c = Told(e, n, nr);
         bool met = Serves(b.aim, c) && !n;
         sh += met ? 1 - b.p : b.p;
         if (!met) { ended = std::max(ended, b.p); }
@@ -5043,7 +5115,7 @@ struct World {
     }
     for (const Outcome& a : after) { if (std::ranges::none_of(before, [&](const Outcome& b) { return b.aim == a.aim; })) { sh += a.p; } }
     bool n = false, nr = false;
-    if (uint32_t x = Spared(Event(e.term, n, nr)); x && !n && ended == 0) { sh += IMPLIED_P; }  //saved from a harm not foreseen
+    if (uint32_t x = Spared(Told(e, n, nr)); x && !n && ended == 0) { sh += IMPLIED_P; }  //saved from a harm not foreseen
     return sh;
   }
   /* What it expects on line after everything told so far: the open outcomes, likeliest first, said (The wolf will
@@ -5061,13 +5133,356 @@ struct World {
     for (const Fact& f : facts) {  //spared from a harm no one foresaw: there was one
       bool n = false, nr = false;
       if (f.generic || f.line != line || !f.when) { continue; }
-      uint32_t x = Spared(Event(f.term, n, nr));
+      uint32_t x = Spared(Told(f, n, nr));
       float ended = 0;
       if (!x || n) { continue; }
       Shift(f, ended);
       if (ended > 0) { continue; }
       uint32_t hurt = MkApp(Word("would", ""), {MkApp(MkSym(syms.Get("PERFECT")), {MkApp(Word("being", "action"), {Ref(x), Word("hurt", "")})})});
       out.push_back({Speakable(hurt, said), IMPLIED_P});
+    }
+    return out;
+  }
+
+  /******************** EXPLAINING ***********************/
+  /* Why someone did something isn't one answer but several, each kept with how likely it is, the mind open until more
+     is seen (Hyp: an explanation of an act; Chance):
+       drive     what their kind does to someone the act is toward (the wolf came to the first house: to eat the pig)
+       kind      an act done for someone (benefits: give, help): they're kind
+       favor     or they want something from them (a stranger gave me a gift: both, about equally)
+       need      a need of theirs (NEEDS: the wolf was hungry: to eat)
+       fear      afraid then (EMOTIONS: the first pig ran to the second house)
+     Each starts at a prior; what they do next weighs it (likelihood ratios): doing or trying the aim ×4, a
+     means toward its target ×2; for kind, more kindness ×2, harm ×0.3, asking for something ×0.5; for favor, asking
+     ×3; a need told that the aim answers ×3; told outright, it's that (a goal or a trait said): Bears. Normalized among the
+     act's explanations and OTHER_W (what it hasn't thought of): Chance. Under CLEAR_P none answers why: the question is
+     hard (it can't answer it itself) and can be asked (WONDERING: whys)
+     PROBLEM: priors are fixed; how often strangers who give want something back should be learned from what's seen */
+  static constexpr float OTHER_W = 0.3f;   //an explanation not thought of: the mind stays open
+  static constexpr int EVER = 1 << 30;     //after everything told
+  static constexpr float CLEAR_P = 0.6f;   //an explanation this likely answers why
+  static constexpr float KIND_P = 0.5f;    //a kindness: they're kind
+  static constexpr float FAVOR_P = 0.4f;   //or they want something back
+  static constexpr float NEED_P = 0.8f;    //a living thing in need seeks what it needs
+  static constexpr float FEAR_P = 0.8f;    //afraid, it gets away
+  struct Hyp {
+    uint32_t act = 0, owner = 0;
+    uint32_t aim = 0;     //a goal (0: a trait)
+    uint32_t claim = 0;   //what's said: PAST(wanting(@11, eating(@11, @5))), PAST(being(@4, kind))
+    uint32_t target = 0;  //who it's toward
+    float prior = 0;
+    int when = 0, line = 0;
+    std::string why;      //drive, kind, favor, need
+  };
+  std::vector<Hyp> hyps;
+  //Is clause c done for someone (the dictionary's benefits: give, help)
+  static bool Benefits(uint32_t c) {
+    uint32_t vc = VerbClause(c), n = vc ? NodeOf(Head(vc)) : 0;
+    return n && tree.Flag(n, "benefits");
+  }
+  //Does clause c ask for something (he asked me for money)
+  static bool Asks(uint32_t c) {
+    uint32_t vc = VerbClause(c), n = vc ? NodeOf(Head(vc)) : 0;
+    return n && (tree.Name(n) == "asking" || tree.Name(n) == "begging" || tree.Name(n) == "demanding");
+  }
+  //How much what's told on h's line up to upto (and needs told of its owner) bears it out: a likelihood ratio
+  float Bears(const Hyp& h, int upto) const {
+    float s = 1;
+    for (const Fact& f : facts) {
+      if (f.generic || !f.Heard() || f.line != h.line || f.when > upto || !f.when) { continue; }
+      bool n = false, nr = false;
+      uint32_t c = Told(f, n, nr);
+      if (uint32_t pre = NeedOf(f); pre && f.term != h.act && h.aim && !n) {  //hungry: to eat
+        bool sn = false;
+        uint32_t o = 0;
+        if (Agent(pre) == h.owner && T(pre).k == TK::App && T(h.aim).k == TK::App && VerbClause(pre) && VerbClause(h.aim) && Head(VerbClause(pre)) == Head(VerbClause(h.aim))) { s *= 3; }
+        (void)sn; (void)o;
+      }
+      if (f.when <= h.when) { continue; }
+      bool n2 = false;
+      uint32_t o = 0, ga = AimOf(Untensed(f.term, n2), &o);
+      if (ga && o == h.owner && h.aim && (Serves(ga, h.aim) || Serves(h.aim, ga))) { return n2 ? 0 : 1e6f; }  //told: that's the goal
+      if (h.claim) {
+        bool hn = false, hr = false;
+        if (TermStr(CanonTerm(Event(h.claim, hn, hr))) == TermStr(CanonTerm(c))) { return n || f.sure.Doubted() ? 0 : 1e6f; }  //told: he is kind / not
+      }
+      if (Agent(c) != h.owner) { continue; }
+      if (h.aim && Serves(h.aim, c)) { s *= 4; }  //did it, or tried
+      else if (h.aim && h.target && Toward(c, h.target, h.line, f.when)) { s *= 2; }  //a means
+      if (h.why == "kind") { if (Benefits(c) && !n) { s *= 2; } if (Victim(c) && !n) { s *= 0.3f; } if (Asks(c)) { s *= 0.5f; } }
+      if (h.why == "favor" && Asks(c)) { s *= 3; }
+      if (h.why == "favor" && T(c).k == TK::App && Arity(c) == 2 && GoalVerb(Head(c)) && !IsClause(Arg(c, 2)) && !n) { s *= 5; }  //he wants money
+    }
+    return s;
+  }
+  //How likely explanation h is after the event at upto, among its act's others and what it hasn't thought of
+  float Chance(const Hyp& h, int upto) const {
+    float tot = OTHER_W, mine = 0;
+    for (const Hyp& o : hyps) {
+      if (o.act != h.act || o.when > upto) { continue; }
+      float w = o.prior * Bears(o, upto);
+      tot += w;
+      if (&o == &h) { mine = w; }
+    }
+    return mine / tot;
+  }
+  //The explanations of act (a fact's term), likeliest first, with how likely after everything told
+  std::vector<std::pair<const Hyp*, float>> Explain(uint32_t act) const {
+    std::vector<std::pair<const Hyp*, float>> out;
+    for (const Hyp& h : hyps) { if (h.act == act) { out.push_back({&h, Chance(h, EVER)}); } }
+    std::ranges::stable_sort(out, [](auto& a, auto& b) { return a.second > b.second; });
+    return out;
+  }
+  //Why act was done, as said when no explanation is clear (Possibly because A, or possibly because B), 0 if one is
+  //clear or there are none
+  uint32_t Unclear(uint32_t act, uint32_t head) {
+    auto ex = Explain(act);
+    if (ex.empty() || ex[0].second >= CLEAR_P) { return 0; }
+    std::vector<bool> said(ents.size(), true);
+    std::vector<uint32_t> ps;
+    for (auto [h, p] : ex) { if (p >= 0.15f && ps.size() < 3) { ps.push_back(Possibly(Speakable(h->claim, said))); } }
+    if (ps.empty()) { return 0; }
+    uint32_t because = Word("because", "conjunction");
+    uint32_t why = ps[0];
+    for (size_t i = 1; i < ps.size(); i++) { why = MkApp(Word("or", "conjunction"), {why, ps[i]}); }
+    return MkApp(because, {Speakable(head, said), why});
+  }
+
+  /******************** NEEDS ***********************/
+  /* A living thing keeps its body above baseline: a need state (the dictionary's seeks: hungry seeks eating, thirsty
+     drinking, tired sleeping, cold getting warm; else WordNet's need or desire to) told of it is a goal of its own,
+     NEED_P likely: the wolf was hungry => the wolf will probably eat. It lasts until met or the state is denied, and
+     it explains what they do (Bears: a need the aim answers)
+     PROBLEM: things have rules too (cracked => fragile, shiny => slippery): told as rules (RULES) they work; they aren't
+     known before told */
+  //What need state adj makes who seek (hungry => eating(@4)), 0 if none
+  uint32_t Seeks(uint32_t adj, uint32_t who) const {
+    uint32_t n = NodeOf(adj);
+    if (!n) { return 0; }
+    const Prop* p = tree.PropOf(n, "seeks");
+    if (!p || p->words.empty() || p->words[0] == "no") { return 0; }
+    std::vector<uint32_t> as{Ref(who)};
+    for (size_t i = 1; i < p->words.size(); i++) {  //warm: beside cold on its scale
+      std::string err;
+      uint32_t sib = tree.Find(p->words[i] + "@" + tree.Name(tree.nodes[n].parent), err);
+      as.push_back(sib ? MkWord(tree.senses[tree.nodes[sib].name].sym, tree.nodes[sib].name) : Word(p->words[i]));
+    }
+    return MkApp(Word(p->words[0], "action"), as);
+  }
+  //The aim told fact f's need state gives its holder (the wolf was hungry => eating(@4)), 0 if f isn't one
+  uint32_t NeedOf(const Fact& f) const {
+    bool neg = false, near = false;
+    uint32_t c = Told(f, neg, near);
+    if (neg || T(c).k != TK::App || Arity(c) != 2 || tree.Name(NodeOf(Head(c))) != "being") { return 0; }
+    uint32_t who = RefId(Arg(c, 1));
+    if (!Animate(who)) { return 0; }
+    if (uint32_t aim = Seeks(Arg(c, 2), who)) { return aim; }
+    std::vector<uint32_t> vs = AimsOf(Arg(c, 2));  //WordNet: a need or desire to
+    return vs.empty() ? 0 : MkApp(vs[0], {Ref(who)});
+  }
+  //A need told (f): a goal of its holder's own (NEEDS). Was it one?
+  bool Need(const Fact& f) {
+    uint32_t aim = NeedOf(f);
+    if (!aim) { return false; }
+    bool neg = false, near = false;
+    uint32_t c = Told(f, neg, near), who = RefId(Arg(c, 1));
+    for (const Goal& g : Goals(who)) { if (g.line == f.line && g.status == 'o' && Serves(Head(g.aim) == Head(aim) ? g.aim : aim, aim)) { return true; } }  //already after it
+    uint32_t tense = T(f.term).k == TK::App && IsTagSym(Head(f.term)) ? Head(f.term) : MkSym(syms.Get("PRESENT"));
+    Hyp h;
+    h.act = f.term;
+    h.owner = who;
+    h.aim = aim;
+    h.claim = MkApp(tense, {MkApp(Word("wanting", "action"), {Ref(who), aim})});
+    h.prior = NEED_P;
+    h.when = f.when;
+    h.line = f.line;
+    h.why = "need";
+    hyps.push_back(h);
+    return true;
+  }
+
+  /******************** PAIRS ***********************/
+  /* What follows what (event pairing): a cause and its usual effect, as patterns (referents and noun phrases as their
+     kinds: %<kind>, shared between the two when the same; _ anything), and how likely:
+       told       when china is dropped, it breaks (when / whenever with kinds, not individuals): PAIR_TOLD
+       observed   one event then the next on a timeline, counted: we dressed, the dog hid under the bed (twice, then
+                  we dressed: the dog will probably hide under the bed): followed / times the cause was seen, from
+                  PAIR_SEEN followings on. What states lead to is the same (Levi was challenged, he got emotional)
+     Each is an outcome after its cause (Follows), until it happens or is denied (the china did not break: surprising)
+     PROBLEM: counts are kept for the session (not in the dictionary); patterns are by kind, so two of a kind can be
+     confused; nothing generalizes up the tree (a cup breaks, a glass breaks => brittle things break) */
+  static constexpr float PAIR_TOLD = 0.85f;  //a told pairing, said of kinds
+  static constexpr int PAIR_SEEN = 2;       //followings seen before it's expected
+  struct Pair { uint32_t cause = 0, effect = 0; float told = 0; int followed = 0; };
+  std::vector<Pair> pairs;
+  std::map<std::string, int> causesSeen;  //pattern key => times it happened
+  uint32_t lastTold = 0;  //the last statement told (said again right after: emphasis, not another happening)
+  //Is fact term t an event (something happening: dressed, hid), not a state (is hungry, has wings)?
+  static bool Happens(uint32_t t) {
+    bool n = false, r = false;
+    uint32_t c = Event(t, n, r), vc = VerbClause(c), vn = vc ? NodeOf(Head(vc)) : 0;
+    return vn && !tree.Flag(vn, "state") && !AimOf(c);
+  }
+  static bool Pronoun(uint32_t t) { std::string n = Name(t); return n == "it" || n == "he" || n == "she" || n == "they" || n == "him" || n == "her" || n == "them"; }
+  /* Event clause c as a pattern: referents and noun phrases as their kinds. In a cause each is a role (%<kind>.<n>);
+     in an effect, one that was in the cause is that role (the china dropped breaks: the same china), another is any
+     of its kind (%<kind>: some house, not the one blown down); pronouns %? (what a told effect's it stands for) */
+  uint32_t Pattern(uint32_t c, std::map<uint32_t, int>& roles, bool cause) const {
+    auto slot = [&](uint32_t key, uint32_t k) {
+      auto it = roles.find(key);
+      if (it == roles.end() && cause) { it = roles.emplace(key, (int)roles.size() + 1).first; }
+      return MkSym(syms.Get("%" + std::to_string(k) + (it != roles.end() ? "." + std::to_string(it->second) : "")));
+    };
+    if (uint32_t id = RefId(c)) { return slot(c, id < ents.size() ? ents[id].kind : 0); }
+    if (Pronoun(c)) { return MkSym(syms.Get("%?")); }
+    Term x = T(c);
+    if (x.k == TK::Sym) { uint32_t n = NodeOf(c); return n && tree.Branch(n) == "noun" ? slot(c, n) : c; }
+    if (x.k != TK::App) { return c; }
+    if (!IsVerb(x.args[0]) && !IsClause(c)) {  //a noun phrase: china, a(glass), PLURAL(cup)
+      if (uint32_t w = KindWord(c); w && NodeOf(w) && tree.Branch(NodeOf(w)) == "noun") { return slot(MkSym(syms.Get("%k" + std::to_string(NodeOf(w)))), NodeOf(w)); }
+    }
+    std::vector<uint32_t> as;
+    for (int i = 1; i < x.args.size(); i++) { as.push_back(Pattern(x.args[i], roles, cause)); }
+    return MkApp(x.args[0], as);
+  }
+  static bool Role(uint32_t p) { return Name(p).starts_with("%") && Name(p).find('.') != std::string::npos; }
+  static uint32_t SlotKind(uint32_t p) {
+    std::string n = Name(p).substr(1);
+    if (n == "?") { return 0; }
+    return (uint32_t)std::stoul(n.substr(0, n.find('.')));
+  }
+  //The last %k placeholder in p (what a pronoun in the effect stands for: when china is dropped it breaks)
+  static uint32_t LastSlot(uint32_t p) {
+    if (Role(p)) { return p; }
+    Term x = T(p);
+    uint32_t r = 0;
+    if (x.k == TK::App) { for (int i = 1; i < x.args.size(); i++) { if (uint32_t s = LastSlot(x.args[i])) { r = s; } } }
+    return r;
+  }
+  static uint32_t Fill(uint32_t p, uint32_t from, uint32_t to) {
+    if (p == from) { return to; }
+    Term x = T(p);
+    if (x.k != TK::App) { return p; }
+    std::vector<uint32_t> as;
+    for (int i = 1; i < x.args.size(); i++) { as.push_back(Fill(x.args[i], from, to)); }
+    return MkApp(x.args[0], as);
+  }
+  //Does event clause c fit pattern p (binding its %k to referents and phrases)?
+  bool Match(uint32_t p, uint32_t c, std::map<uint32_t, uint32_t>& b) const {
+    std::string pn = Name(p);
+    if (pn == "_") { return true; }
+    if (pn.starts_with("%")) {
+      uint32_t k = SlotKind(p);
+      uint32_t ck = KindIn(c);
+      if (!RefId(c) && !ck) { return false; }
+      if (k && (!ck || !tree.Is(ck, k))) { return false; }
+      if (!Role(p)) { return true; }  //any of its kind
+      if (auto it = b.find(p); it != b.end()) { return it->second == c; }
+      b[p] = c;
+      return true;
+    }
+    Term x = T(p), y = T(c);
+    if (x.k != y.k) { return false; }
+    if (x.k == TK::Sym) { return p == c || (NodeOf(p) && NodeOf(p) == NodeOf(c)); }
+    if (x.k != TK::App || x.args.size() != y.args.size()) { return false; }
+    if (x.args[0] != y.args[0] && !(NodeOf(x.args[0]) && NodeOf(x.args[0]) == NodeOf(y.args[0]))) { return false; }
+    for (int i = 1; i < x.args.size(); i++) { if (!Match(x.args[i], y.args[i], b)) { return false; } }
+    return true;
+  }
+  //Effect pattern e made an event on line: its placeholders as bound, else the latest referent of that kind, else a kind
+  uint32_t Make(uint32_t e, const std::map<uint32_t, uint32_t>& b) const {
+    std::string pn = Name(e);
+    if (pn.starts_with("%")) {
+      if (auto it = b.find(e); it != b.end()) { return it->second; }
+      uint32_t k = SlotKind(e), best = 0;
+      auto bound = [&](uint32_t id) { return std::ranges::any_of(b, [&](auto& kv) { return RefId(kv.second) == id; }); };  //another of its kind
+      for (uint32_t id = FIRST_THING; id < ents.size(); id++) { if (k && ents[id].kind && tree.Is(ents[id].kind, k) && !bound(id) && (!best || ents[id].last > ents[best].last)) { best = id; } }
+      return best ? Ref(best) : k ? AKind(k) : Word("something", "");
+    }
+    Term x = T(e);
+    if (x.k != TK::App) { return e; }
+    std::vector<uint32_t> as;
+    for (int i = 1; i < x.args.size(); i++) { as.push_back(Make(x.args[i], b)); }
+    return MkApp(x.args[0], as);
+  }
+  //A told pairing (when(effect, cause) of kinds, before referents are put in): kept, said nothing back. Was t one?
+  bool TellPair(uint32_t t) {
+    if (T(t).k != TK::App || Arity(t) != 2) { return false; }
+    std::string h = tree.Name(NodeOf(Head(t)));
+    if (h != "when" && h != "whenever") { return false; }
+    std::function<bool(uint32_t)> definite = [&](uint32_t u) {  //the dog, John: about individuals, not kinds
+      Term x = T(u);
+      if (x.k == TK::Sym) { return Name(u) == "the" || (Name(u).ends_with("*") && std::isupper((unsigned char)Name(u)[0])) || Name(u) == "I" || Name(u) == "you" || Name(u) == "we"; }
+      for (uint32_t a : x.args) { if (definite(a)) { return true; } }
+      return false;
+    };
+    uint32_t eff = Arg(t, 1), cause = Arg(t, 2);
+    if (!IsClause(eff) || !IsClause(cause) || definite(t)) { return false; }
+    bool n1 = false, r1 = false, n2 = false, r2 = false;
+    std::map<uint32_t, int> roles;
+    uint32_t cp = Pattern(Event(cause, n1, r1), roles, true), ep = Pattern(Event(eff, n2, r2), roles, false);
+    if (n1 || n2) { return false; }
+    if (uint32_t last = LastSlot(cp)) { ep = Fill(ep, MkSym(syms.Get("%?")), last); }  //it: what was dropped
+    for (Pair& p : pairs) { if (p.cause == cp && p.effect == ep) { p.told = PAIR_TOLD; return true; } }
+    pairs.push_back({cp, ep, PAIR_TOLD, 0});
+    return true;
+  }
+  //Told event e and the one told just before it on its line: one more following seen
+  void Observe(const Fact& e) {
+    bool n = false, r = false;
+    uint32_t c = Told(e, n, r);
+    if (n || r || !e.when || e.generic) { return; }
+    std::map<uint32_t, int> own;
+    causesSeen[TermStr(Pattern(c, own, true))]++;
+    for (const Fact& p : facts) {
+      bool pn = false, pr = false;
+      if (p.generic || !p.Heard() || p.line != e.line || p.when != e.when - 1) { continue; }
+      uint32_t pc = Told(p, pn, pr);
+      if (pn || pr || AimOf(pc) || AimOf(c)) { return; }
+      uint32_t pv = VerbClause(pc), ev = VerbClause(c);
+      if (!pv || !ev || Head(pv) == Head(ev)) { return; }  //the first pig built a house, the second pig built a house: one after another, not one because of the other
+      std::map<uint32_t, int> roles;
+      uint32_t cp = Pattern(pc, roles, true), ep = Pattern(c, roles, false);
+      for (Pair& x : pairs) { if (x.cause == cp && x.effect == ep) { x.followed++; return; } }
+      pairs.push_back({cp, ep, 0, 1});
+      return;
+    }
+  }
+  //How likely pair x's effect is after its cause
+  float PairP(const Pair& x) const {
+    float seen = 0;
+    if (x.followed >= PAIR_SEEN) {
+      auto it = causesSeen.find(TermStr(x.cause));
+      int n = it == causesSeen.end() ? 0 : it->second;
+      seen = x.followed / (float)std::max(n, x.followed + 1);  //followed of the times seen, this one too (not followed yet)
+    }
+    return std::max(x.told, seen);
+  }
+  //What's expected to follow what happened on line up to upto (PAIRS): each pair's latest cause, its effect not yet told
+  std::vector<Outcome> Follows(int line, int upto) const {
+    std::vector<Outcome> out;
+    for (const Pair& x : pairs) {
+      float p = PairP(x);
+      if (p < 0.3f) { continue; }
+      const Fact* cause = nullptr;
+      std::map<uint32_t, uint32_t> b;
+      for (const Fact& h : facts) {
+        bool n = false, r = false;
+        if (h.generic || !h.Heard() || h.line != line || !h.when || h.when > upto) { continue; }
+        std::map<uint32_t, uint32_t> hb;
+        if (Match(x.cause, Told(h, n, r), hb) && !n && !r) { cause = &h; b = hb; }
+      }
+      if (!cause) { continue; }
+      uint32_t eff = Make(x.effect, b);
+      bool over = false;
+      for (const Fact& h : facts) {
+        bool n = false, r = false;
+        if (h.generic || h.line != line || h.when <= cause->when || h.when > upto) { continue; }
+        std::map<uint32_t, uint32_t> hb = b;
+        if (Told(h, n, r) == eff || Match(x.effect, Told(h, n, r), hb)) { over = true; break; }  //it happened, or didn't
+      }
+      if (over || std::ranges::any_of(out, [&](const Outcome& o) { return o.aim == eff; })) { continue; }
+      out.push_back({eff, 0, Agent(eff), Victim(eff), p, false});
     }
     return out;
   }
@@ -5122,7 +5537,7 @@ struct World {
       }
       g *= 1 - RECON_W * std::min(1.0, again);
       bool neg = false, near = false;
-      uint32_t c = Event(f.term, neg, near), vc = VerbClause(c);
+      uint32_t c = Told(f, neg, near), vc = VerbClause(c);
       uint32_t vn = vc ? NodeOf(Head(vc)) : 0;
       //if (vn && tree.Is(vn, Concept("saying")) && Arity(vc) >= 2 && IsClause(Arg(vc, Arity(vc)))) { g *= QUOTE_W; }  //the wolf said let me come in
       bool quoted = std::ranges::all_of(f.just, [&](const Just& j) { return j.source >= FIRST_THING && j.source < ents.size() && !ents[j.source].reference; });

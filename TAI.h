@@ -489,7 +489,9 @@ struct Tai {
       std::vector<bool> said(world.ents.size(), true);
       uint32_t q = MkApp(World::Word("why", "adverb"), {MkApp(MkSym(syms.Get("QUESTION")), {world.Speakable(act, said)})});
       std::string s = SayTerm(q);
-      if (answer) { s += " " + SayTerm(world.Speakable(World::Probably(answer), said)); }
+      auto ex = world.Explain(act);
+      if (!ex.empty() && ex[0].second >= World::CLEAR_P) { s += " " + SayTerm(world.Speakable(World::Probably(ex[0].first->claim), said)); }
+      else if (uint32_t u = world.Unclear(act, act)) { s += " " + Unend(SayTerm(World::Arg(u, 2))) + "."; }  //maybe this, maybe that
       Thinks(s, answer ? answer : act);
     }
   }
@@ -543,6 +545,26 @@ struct Tai {
         std::ostringstream o;
         o << std::round(f.surprise * 100) / 100;
         s += std::string(first ? " " : ", ") + "surprised " + o.str();
+      }
+      out.push_back(s);
+    }
+    return out;
+  }
+  /* Why each act was done, as it weighs it (World.h EXPLAINING): "The stranger gave you a gift: the stranger was kind
+     0.42, the stranger wanted to get something from you 0.33" */
+  std::vector<std::string> Explanations() {
+    std::vector<std::string> out;
+    std::vector<bool> said(world.ents.size(), true);
+    std::vector<uint32_t> acts;
+    for (const auto& h : world.hyps) { if (std::ranges::find(acts, h.act) == acts.end()) { acts.push_back(h.act); } }
+    for (uint32_t a : acts) {
+      std::string s = Unend(SayTerm(world.Speakable(a, said))) + ":";
+      bool first = true;
+      for (auto [h, p] : world.Explain(a)) {
+        std::ostringstream o;
+        o << std::round(p * 100) / 100;
+        s += std::string(first ? " " : ", ") + Lower1(Unend(SayTerm(world.Speakable(h->claim, said)))) + " " + o.str();
+        first = false;
       }
       out.push_back(s);
     }
@@ -937,7 +959,8 @@ struct Tai {
     for (size_t i = 0; i < qs.size(); i++) {  //knowledge: what it wonders, asked if hard and important (World.h SHARING)
       std::string s = SayTerm(qs[i]);
       if (!thought.insert("ask " + s).second) { continue; }
-      if (std::string a = SelfAnswer(s); !a.empty()) { return Thinks(a, 0); }  //easy: no one need be asked
+      //if (std::string a = SelfAnswer(s); !a.empty()) { return Thinks(a, 0); }  //easy: no one need be asked
+      if (!world.hard.contains(qs[i])) { if (std::string a = SelfAnswer(s); !a.empty()) { return Thinks(a, 0); } }  //easy: no one need be asked (a guess isn't easy)
       if (world.Worth("ask " + s, ws[i])) { asking.push_back(s); return Tells(s, qs[i], ROOTS[0]); }
       return Thinks(s, qs[i]);  //wondered, not asked: not worth their while
     }

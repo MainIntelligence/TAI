@@ -129,7 +129,7 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     size_t arrow = line.find("=>");
     if (line.empty() || line.starts_with("//") || arrow == std::string::npos) { continue; }
     std::string input = line.substr(0, arrow), want = line.substr(arrow + 2), mode;
-    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:", "turns:", "thinking:", "personality:", "implies:", "forget:", "feels:", "expects:", "whys:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
+    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:", "turns:", "thinking:", "personality:", "implies:", "forget:", "feels:", "expects:", "whys:", "explains:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
     while (!input.empty() && input.back() == ' ') { input.pop_back(); }
     while (!input.empty() && input.front() == ' ') { input.erase(0, 1); }
     while (!want.empty() && std::isspace((unsigned char)want.front())) { want.erase(0, 1); }
@@ -141,7 +141,7 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     if (mode == "forget:" && input.find(" | ") != std::string::npos) { after = input.substr(input.find(" | ") + 3); input = input.substr(0, input.find(" | ")); }
     if (mode == "idle:" && !input.empty() && std::isdigit((unsigned char)input[0])) { steps = std::atoi(input.c_str()); input.erase(0, input.find(' ') + 1); }
     std::vector<std::string> replies;
-    tai.curious = mode == "read:" || mode == "story:" || mode == "wonder:" || mode == "idle:" || mode == "opinions:" || mode == "feels:" || mode == "forget:" || mode == "expects:" || mode == "whys:";  //reading: unknown words looked up (WordNet), as a reader would
+    tai.curious = mode == "read:" || mode == "story:" || mode == "wonder:" || mode == "idle:" || mode == "opinions:" || mode == "feels:" || mode == "forget:" || mode == "expects:" || mode == "whys:" || mode == "explains:";  //reading: unknown words looked up (WordNet), as a reader would
     bool math = mode == "notate:" || mode == "tex:" || mode == "speak:" || mode == "proof:" || mode == "simplify:" || mode == "laws:";  //written math (Notation.h): told, then the last written or proved
     std::string turnsGot;
     if (mode == "turns:" || mode == "thinking:") {  //turns: a | b | ...: each replied to, then a step of thought; what it said of its own (World.h SHARING)
@@ -181,6 +181,8 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
       if (!after.empty()) { for (const std::string& r : tai.Reply(after)) { got += (got.empty() ? "| " : " | ") + r; } }
     } else if (mode == "whys:") {  //what it thought while reading: why the story's acts were done (World.h OUTCOMES)
       for (const std::string& c : tai.thoughts) { got += (got.empty() ? "" : " | ") + c; }
+    } else if (mode == "explains:") {  //why each act was done, weighed (World.h EXPLAINING)
+      for (const std::string& c : tai.Explanations()) { got += (got.empty() ? "" : " | ") + c; }
     } else if (mode == "expects:") {  //what it expects next (World.h OUTCOMES)
       for (const std::string& c : tai.Outlook()) { got += (got.empty() ? "" : " | ") + c; }
     } else if (mode == "feels:") {  //what told events did to whom (World.h EMOTIONS)

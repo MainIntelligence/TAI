@@ -191,6 +191,8 @@ struct Parser {
       Term h = terms.Get(x.args[0]);
       if (h.k == TK::Sym && h.s) {
         for (int i = 1; i < x.args.size(); i++) { if (!tree.Fits(h.s, i - 1, ArgSense(x.args[i]))) { f -= MISFIT_PEN; } }
+        //an embedded question is said of a verb that takes a clause (I know when he came), not any (it breaks when ...: a conjunction)
+        for (int i = 2; i < x.args.size(); i++) { if (EmbeddedQ(x.args[i]) && !TakesClause(h.s)) { f -= MISFIT_PEN; } }
       }
       //A phrase whose object says what it attaches to (time: attaches action) mustn't modify anything else:
       //"played baseball for two hours" is about the playing, not a baseball-for-two-hours
@@ -208,6 +210,22 @@ struct Parser {
     return f;
   }
 
+  //QUESTION(...) or a wh adverb on one (when(QUESTION(...))): an embedded question as an argument
+  static bool EmbeddedQ(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k != TK::App || terms.Get(x.args[0]).k != TK::Sym) { return false; }
+    std::string h = syms.Name(terms.Get(x.args[0]).v);
+    if (h == "QUESTION") { return true; }
+    return x.args.size() == 2 && terms.Get(x.args[1]).k == TK::App && terms.Get(terms.Get(x.args[1]).args[0]).k == TK::Sym && syms.Name(terms.Get(terms.Get(x.args[1]).args[0]).v) == "QUESTION";
+  }
+  //Can verb sense s take a clause (action.sent: know, say, wonder)? Unknown verbs and non-verbs: yes (not judged)
+  static bool TakesClause(uint32_t s) {
+    const Sense& sn = tree.senses[s];
+    if (tree.Branch(sn.node) != "action") { return true; }
+    for (auto [id, w] : sn.types) { if (wtypes.types[id].name == "action.sent" || wtypes.types[id].name == "action.control") { return true; } }
+    for (uint32_t o : tree.SensesOf(syms.Name(sn.sym))) { for (auto [id, w] : tree.senses[o].types) { if (wtypes.types[id].name == "action.sent") { return true; } } }
+    return false;
+  }
   //Builds an item from parts, adding the change in fit
   Item Made(uint32_t cat, uint32_t term, float score, int head, uint32_t from1, uint32_t from2 = 0) {
     return {cat, term, score + Fit(term) - Fit(from1) - (from2 ? Fit(from2) : 0), head};

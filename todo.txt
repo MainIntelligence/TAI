@@ -241,8 +241,16 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
  - outcomes (World.h OUTCOMES): Anticipate (why? a guessed goal from Drives: behavior slot, WordNet Feeds), Forecast
    (goals' aims, means, failures, Spared), Shift (fading, surprise), Outlook / Tai::Outlook, whys as thoughts
    (Tai::Wondered), afraid acts (WhyDone), his brothers (Among); test modes expects:, whys:
- PROBLEM: outcomes are only goals' aims; what states lead to (a hungry wolf hunts) and what usually follows isn't
-   predicted; one guess per act; unanswered whys aren't asked of anyone yet (SHARING could weigh them)
+ //PROBLEM: outcomes are only goals' aims; what states lead to (a hungry wolf hunts) and what usually follows isn't
+ //  predicted; one guess per act; unanswered whys aren't asked of anyone yet (done: EXPLAINING, NEEDS, PAIRS)
+ - explaining (World.h EXPLAINING): Hyp, Chance/Bears, drive/need/fear/kind/favor, Unclear, whys in Wonder (hard: asked
+   though a guess answers), Tai::Explanations, test mode explains:
+ - needs (World.h NEEDS): seeks in the dictionary, NeedOf, Need; outcomes intent x success
+ - pairs (World.h PAIRS): Pattern with roles, TellPair (when), Observe, Follows; Happens (events again), Told (polarity)
+ PROBLEM: explanation priors are fixed (how often strangers who give want something back should be learned)
+ PROBLEM: pairs are kept for the session only, by kind (no generalizing up the tree: cups and glasses break => brittle)
+ PROBLEM: "we put our clothes on" / "we got dressed" segment badly (put ... on, got dressed)
+ PROBLEM: things' rules (cracked => fragile) work only when told (RULES); none are known beforehand
  PROBLEM: "the two pigs" isn't resolved to who they are: any group of the kind counts (World::Among)
  PROBLEM: a quote's "me" is the listener, not the one quoted (the wolf said let me come in: let you come in)
  PROBLEM: like events don't merge into one gist (the wolf blew down two houses)
