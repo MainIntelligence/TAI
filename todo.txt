@@ -228,7 +228,18 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
    unremembered referents, review); Tai::Pass, Forgotten, Memories; ./tai -pass; test mode forget:
  PROBLEM: what was said to a listener (toldThem), thoughts, questions asked and the thought set don't fade
  PROBLEM: no reminding: a cue doesn't revive a faded memory (forgotten is gone, not just hard to reach)
- PROBLEM: emotion (surprise, fear) should make memories last; nothing sets it yet
+ //PROBLEM: emotion (surprise, fear) should make memories last; nothing sets it yet (done: EMOTIONS, FADING)
+ - emotions (World.h EMOTIONS): Appraise (goals met / failed, harm, threats and their means, relief), Victim (harm flag,
+   WordNet), surprise at telling (a conclusion's belief, Habit), near misses (Event: almost/nearly) leave a lesson
+   (Opine should not), Felt / FeelQ (how did the pig feel?), Tai::Emotions, test mode feels:
+ - fading by kind on the timeline (World.h FADING, Weigh: gist): felt, settings (uses of what they brought in),
+   made again (habits, told conclusions), quotes and characters' words, dead ends; thoughts fade (Tai THOUGHT_W)
+ - parser: agreement finds the verb under an adverb (Agrees, PresentSubject); ? is a pause too; how: wh.manner
+ PROBLEM: a dangerous kind nearby (a wolf came: wolves eat animals) isn't a threat until a goal is told
+ PROBLEM: no anger, pride, shame, nor feelings about others' feelings; saving isn't known as stopping harm
+ PROBLEM: "the two pigs" isn't resolved to who they are: any group of the kind counts (World::Among)
+ PROBLEM: a quote's "me" is the listener, not the one quoted (the wolf said let me come in: let you come in)
+ PROBLEM: like events don't merge into one gist (the wolf blew down two houses)
  PROBLEM: "less" has no magnitude sense yet (less than is read as a phrase or less*); few adjectives have
    expectations, so most homographs still fall to context and order
  PROBLEM: perception (observant..intuitive) changes nothing; humor only flavors acknowledgements (no jokes); traits

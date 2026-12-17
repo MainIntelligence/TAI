@@ -113,6 +113,10 @@ marked `PROBLEM:` and finished work marked `DONE:`.
 - Forgetting (World.h FORGETTING): told facts fade unless important or used (rehearsed: said again, given as
   reasons, recounted, praised; spaced rehearsal lasts longer than massed). The forgotten episode goes, with what
   it said of individuals; what it taught the dictionary stays. `./tai -pass 120 "text"` shows what's left.
+- Emotions (World.h EMOTIONS): what an event does to someone's goals. Met: happy; failed: disappointed; harmed:
+  sad; threatened: afraid; spared: relieved. A near miss leaves a lesson ("you should not run into the road").
+  Surprise is the mind's own: its model was wrong. Felt events are remembered longer; a story fades to its
+  setting, what was felt and its outcome, while habits, quotes, dead ends and thoughts go first (World.h FADING).
 - Homograph adjectives are told apart by what they describe: "a great idea" (goodness) vs "n is greater than m"
   (magnitude, which expects numbers).
 - Writing's punctuation stands for speech cues: ? is rising pitch, . and ! a pause; both are weighed when

@@ -87,6 +87,14 @@ struct Reason {
   bool Strict() const { return share.All(); }
 };
 
+//What an event did to someone's goals (World.h EMOTIONS): who felt it, how good or bad (-1..1), the word for it
+struct Feeling {
+  uint32_t who = 0;       //referent
+  float val = 0;          //-1 (it stopped their goals) .. 1 (it met them)
+  const char* kind = "";  //the mood adjective it's said with: afraid, relieved, happy, sad, disappointed, hopeful
+  uint32_t about = 0;     //the goal fact it was about (0: their life itself: harm)
+};
+
 struct Fact {
   uint32_t term = 0;       //PAST(loving(@1, @3)), always the positive form: "not" is evidence against
   bool generic = false;    //about kinds: a hammer is a tool
@@ -110,6 +118,10 @@ struct Fact {
   int when = 0;            //its place on the timeline: told order (World.h TIMELINE), 0 for kinds
   int at = 0;              //when it was last heard or used (World::now: FORGETTING)
   double stability = 0;    //its memory's half-life, in moments (FORGETTING): set when told, longer each rehearsal
+  double gist = 1;         //how much it's worth keeping as the timeline stands (FADING): stability's multiplier
+  std::vector<Feeling> felt;  //what it did to who it touched (EMOTIONS), appraised when told
+  float surprise = 0;      //how sure the mind was of otherwise before it was told (EMOTIONS): 0 expected .. 1
+  float expected = 0;      //how sure it was of it already (a habit kept, a conclusion told): what can be made again
   bool Heard() const { return !just.empty(); }
   int seen() const { int n = 0; for (const Just& j : just) { n += j.times; } return n; }
 };
@@ -1377,9 +1389,15 @@ struct World {
         if (p.clash && !neg && std::ranges::find(doubts, std::pair{p.kind, p.cls}) == doubts.end()) { doubts.push_back({p.kind, p.cls}); }  //a pistol is not a dog: as the dictionary has it
       }
     }
+    float surprise = 0, expected = 0;  //what it expected (EMOTIONS): a conclusion it had drawn, now told so or otherwise
+    if (!generic && !f->Heard() && !ents[speaker].reference) {
+      if (neg) { surprise = f->sure.lo; expected = 1 - f->sure.hi; }
+      else { surprise = 1 - f->sure.hi; expected = f->sure.lo; }
+    }
     Evidence(*f, speaker, neg);
     size_t i = f - facts.data();
     Review();
+    if (!generic && !ents[speaker].reference && facts[i].Heard()) { Feel(facts[i], surprise, expected); }
     if (!generic && facts[i].sure.Believed()) {  //Tweety is a bird: its kind is known now, and what follows from it
       Learn(r);
       Review();
@@ -4012,6 +4030,11 @@ struct World {
       replies.push_back({t, r ? r : DontKnow()});
       return;
     }
+    if (uint32_t who = FeelQ(t)) {  //how did the first pig feel? (EMOTIONS)
+      uint32_t r = Felt(who);
+      replies.push_back({t, r ? r : DontKnow()});
+      return;
+    }
     if (tree.Name(NodeOf(Head(t))) == "how" && Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION") { replies.push_back({t, DontKnow()}); return; }  //how did ...? not a fact
     if (uint32_t r = ShouldQ(t)) { replies.push_back({t, r}); return; }  //what should I eat? (CHOOSING)
     if (uint32_t who = HappenedQ(t)) { uint32_t r = HappenedTo(who); replies.push_back({t, r ? r : DontKnow()}); return; }  //what happened to the first house?
@@ -4577,6 +4600,313 @@ struct World {
     return Trait("humor") > 0.3 ? "Thank you, I try my best" + end : "Thank you" + end;
   }
 
+  /******************** EMOTIONS ***********************/
+  /* What an event does to someone's goals, felt (Feel, when told; Tai::Emotions lists them; how did the pig feel?):
+       met their goal                  happy (1)          the wolf ate the pig: the wolf
+       failed their goal               disappointed (-.8) the wolf could not eat the pig
+       harmed them                     sad (-1)           harm stops every goal they have, stated or not (alive, they
+                                                          have some): the verb's harm flag (hit, bite, eat, kill; die:
+                                                          harm subject), or WordNet's (causes die; under kill, injure)
+       a goal to harm them             afraid (-.7)       the wolf wanted to eat the first pig: the first pig
+       its means, toward them          afraid (-.6)       the wolf blew the house down (the house the pig built, ran
+                                                          to): the threat closes in; the owner hopeful (.3)
+       its means or aim failing        relieved (.6..8)   the wolf could not blow the third house down; the owner
+                                                          disappointed
+       nearly harmed                   afraid (-.8)       a car almost hit me, and a lesson: what they did just before
+                                                          they should not do (an opinion, its reason the near miss:
+                                                          you should not run into the road)
+     Surprise is the mind's own: its model was wrong, good news or bad. How sure it was of otherwise when told: a
+     conclusion it had drawn (Tweety is a bird, birds fly: Tweety does not fly), or a habit (the wolf blew down two
+     houses: could not blow down the third, 2/3). An expected event is the reverse (expected): what can be made again.
+     A felt event is remembered longer (FADING): stability × (1 + EMOTION_W × intensity), intensity the strongest
+     feeling, a character's felt along by EMPATHY (more the warmer it is: PERSONALITY), surprise by SURPRISE_W
+     PROBLEM: a dangerous kind near (a wolf came to the house: wolves eat animals) isn't a threat until a goal is told
+     PROBLEM: no anger (someone else blocked a goal), pride or shame (one's own act met or failed one), nor feelings
+     about others' feelings (the brothers glad the pig was saved); saving isn't known as stopping harm */
+  static constexpr float EMOTION_W = 1.0f;   //how much the strongest feeling lengthens a memory (1: doubles it at full)
+  static constexpr float SURPRISE_W = 1.0f;  //and surprise
+  static constexpr float EMPATHY = 0.5f;     //a character's feelings, felt along by the reader: half (warmth 0)
+  static constexpr float SURPRISED_AT = 0.3f;  //surprise under which it isn't said to be
+  //t's event without tense, negation and almost/nearly (near): almost(PAST(hit(a(car), @2))) => hit(@3, @2)
+  static uint32_t Event(uint32_t t, bool& neg, bool& near) {
+    for (;;) {
+      uint32_t u = Untensed(t, neg);
+      Term x = T(u);
+      if (x.k == TK::App && x.args.size() == 2 && (Name(x.args[0]) == "almost" || Name(x.args[0]) == "nearly")) { near = true; t = x.args[1]; continue; }
+      return u;
+    }
+  }
+  //Does who have goals to be stopped: a person or animal (this mind and who it talks to too)
+  bool Animate(uint32_t id) const {
+    if (!id || id >= ents.size()) { return false; }
+    if (id == SELF || id == SPEAKER || id == listener) { return true; }
+    return IsPerson(ents[id]) || IsAnimal(ents[id]) || TermStr(ents[id].head).ends_with("*");  //wolf*: a guess that acts
+  }
+  //The clause whose head is the verb, under particles and places (down(blowing(@4), @5) => blowing(@4))
+  static uint32_t VerbClause(uint32_t c) {
+    Term x = T(c);
+    if (x.k != TK::App || x.args.size() < 2) { return 0; }
+    if (IsVerb(x.args[0])) { return c; }
+    return IsClause(x.args[1]) ? VerbClause(x.args[1]) : 0;
+  }
+  //Is verb word v one that harms (the dictionary's harm flag, else WordNet: causes die, or under kill, injure, ...)?
+  //subj: it harms its doer (die)
+  static bool Harms(uint32_t v, bool& subj) {
+    if (uint32_t n = NodeOf(v)) {
+      const Prop* p = tree.PropOf(n, "harm");
+      if (!p || !p->On()) { return false; }
+      subj = p->Has("subject");
+      return true;
+    }
+    std::string w = Name(v);
+    if (!w.ends_with("*")) { return false; }
+    w.pop_back();
+    static const std::set<std::string> harm = {"kill", "injure", "hurt", "harm", "wound", "attack", "murder", "die"};
+    if (harm.contains(w)) { subj = w == "die"; return true; }
+    std::vector<std::string> causes = wordnet.Links(w, 'v', ">");
+    if (std::ranges::find(causes, "die") != causes.end()) { return true; }  //kill causes die
+    std::string up = w;
+    for (int i = 0; i < 4; i++) {  //under kill, injure, attack
+      std::vector<std::string> hs = wordnet.Links(up, 'v', "@");
+      if (hs.empty()) { break; }
+      up = hs[0];
+      if (harm.contains(up)) { return true; }
+    }
+    return false;
+  }
+  //Who event clause c harms (an animate referent), 0 if none: the wolf bit the pig => the pig
+  uint32_t Victim(uint32_t c) const {
+    uint32_t vc = VerbClause(c);
+    bool subj = false;
+    if (!vc || !Harms(Head(vc), subj)) { return 0; }
+    uint32_t id = subj ? RefId(Arg(vc, 1)) : Arity(vc) >= 2 ? RefId(Arg(vc, 2)) : 0;
+    return Animate(id) ? id : 0;
+  }
+  //Who did clause c, or a group they're in (the two pigs ran: the first pig is one): is who among them?
+  bool Among(uint32_t doer, uint32_t who) const {
+    if (doer == who) { return true; }
+    if (!doer || doer >= ents.size()) { return false; }
+    if (std::ranges::find(ents[doer].members, who) != ents[doer].members.end()) { return true; }
+    if (who >= ents.size()) { return false; }
+    if (ents[who].in == doer) { return true; }
+    const Entity& g = ents[doer];  //the two pigs: some pigs, probably with the first among them (who they are isn't kept)
+    return g.members.empty() && (g.plural || g.count > 1) && g.kind && ents[who].kind && tree.Is(ents[who].kind, g.kind);
+  }
+  //Is event c toward who: about them, or what they made, have or went to (the wolf blew the house down: the house the
+  //first pig built, or ran to) on line before when
+  bool Toward(uint32_t c, uint32_t who, int line, int when) const {
+    if (Mentions(c, who)) { return true; }
+    for (const Fact& f : facts) {
+      bool n = false;
+      if (f.generic || f.line != line || !f.when || f.when >= when) { continue; }
+      uint32_t h = Untensed(f.term, n);
+      if (n || !Among(Agent(h), who)) { continue; }
+      bool tied = false;
+      ForRefs(h, [&](uint32_t id) { if (id != who && !Among(id, who) && Mentions(c, id)) { tied = true; } });
+      if (tied) { return true; }
+    }
+    return false;
+  }
+  //Was goal g met before when (a goal already met is done with: what follows isn't its means)
+  bool MetBefore(const Goal& g, int when) const {
+    for (const Fact& h : facts) {
+      bool n = false;
+      if (!h.generic && h.line == g.line && h.when > g.when && h.when < when && Serves(g.aim, Untensed(h.term, n)) && !n && h.sure.Believed()) { return true; }
+    }
+    return false;
+  }
+  //What told event e did to who it touched (see EMOTIONS)
+  std::vector<Feeling> Appraise(const Fact& e) const {
+    std::vector<Feeling> out;
+    auto feel = [&](uint32_t who, float v, const char* k, uint32_t about) {
+      if (!Animate(who)) { return; }
+      for (Feeling& f : out) {
+        if (f.who != who) { continue; }
+        if (std::abs(v) > std::abs(f.val)) { f = {who, v, k, about}; }  //the strongest: harm outweighs hope
+        return;
+      }
+      out.push_back({who, v, k, about});
+    };
+    if (e.generic || !e.Heard() || !e.when) { return out; }
+    bool neg = false, near = false;
+    uint32_t c = Event(e.term, neg, near), doer = Agent(c);
+    if (uint32_t v = Victim(c)) {
+      if (near && !neg) { feel(v, -0.8f, "afraid", 0); }                 //a car almost hit me
+      else if (neg) { if (doer && doer != v) { feel(v, 0.5f, "relieved", 0); } }  //the wolf could not bite the pig
+      else { feel(v, -1, "sad", 0); }                                    //the wolf bit the pig
+    }
+    for (const Goal& g : Goals()) {
+      if (g.line != e.line || g.when > e.when) { continue; }
+      uint32_t gv = Victim(g.aim);  //whom the goal would harm
+      if (g.fact == e.term) { if (gv) { feel(gv, -0.7f, "afraid", g.fact); } continue; }  //he wanted to eat the first pig
+      if (g.when == e.when || MetBefore(g, e.when)) { continue; }
+      if (Serves(g.aim, c)) {
+        if (near) { feel(g.owner, -0.5f, "disappointed", g.fact); if (gv) { feel(gv, -0.8f, "afraid", g.fact); } }
+        else if (!neg) { feel(g.owner, 1, "happy", g.fact); if (gv) { feel(gv, -1, "sad", g.fact); } }
+        else { feel(g.owner, -0.8f, "disappointed", g.fact); if (gv) { feel(gv, 0.8f, "relieved", g.fact); } }
+        continue;
+      }
+      if (doer != g.owner || !gv || !Toward(c, gv, e.line, e.when)) { continue; }  //its means, toward its victim
+      if (!neg) { feel(gv, -0.6f, "afraid", g.fact); feel(g.owner, 0.3f, "hopeful", g.fact); }
+      else { feel(g.owner, -0.6f, "disappointed", g.fact); feel(gv, 0.6f, "relieved", g.fact); }
+    }
+    return out;
+  }
+  //The event as a kind of act: its doer's verb, other referents any (down(blowing(@4), @5) => down(blowing(@4), _))
+  static std::string ActKey(uint32_t t, uint32_t doer) {
+    std::function<uint32_t(uint32_t)> key = [&](uint32_t u) -> uint32_t {
+      if (uint32_t id = RefId(u)) { return id == doer ? u : MkSym(syms.Get("_")); }
+      Term x = T(u);
+      if (x.k != TK::App) { return u; }
+      std::vector<uint32_t> as;
+      for (int i = 1; i < x.args.size(); i++) { as.push_back(key(x.args[i])); }
+      return MkApp(x.args[0], as);
+    };
+    return TermStr(key(t));
+  }
+  //A habit: how many times before e its doer did the same kind of act on its line (the wolf blew two houses down)
+  int Habit(const Fact& e) const {
+    bool neg = false, near = false;
+    uint32_t c = Event(e.term, neg, near), doer = Agent(c);
+    if (!doer) { return 0; }
+    std::string k = ActKey(c, doer);
+    int n = 0;
+    for (const Fact& h : facts) {
+      bool hn = false, hr = false;
+      if (&h == &e || h.generic || h.line != e.line || !h.when || h.when >= e.when) { continue; }
+      uint32_t hc = Event(h.term, hn, hr);
+      if (!hn && !hr && Agent(hc) == doer && ActKey(hc, doer) == k) { n++; }
+    }
+    return n;
+  }
+  //Told event f: what it did to whom, how surprising (what the mind expected: a conclusion, a habit), the lesson of
+  //a near miss. Called once, when it's first told
+  void Feel(Fact& f, float surprise, float expected) {
+    bool neg = false, near = false;
+    uint32_t c = Event(f.term, neg, near);
+    if (int k = Habit(f)) {  //two houses blown down: a third expected
+      float h = k / (k + 1.f);
+      if (neg || near) { surprise = std::max(surprise, h); } else { expected = std::max(expected, h); }
+    }
+    f.surprise = surprise;
+    f.expected = expected;
+    f.felt = Appraise(f);
+    if (!near) { return; }
+    uint32_t v = Victim(c);
+    if (!v) { return; }
+    const Fact* before = nullptr;  //the lesson: what they did just before (I ran into the road)
+    for (const Fact& h : facts) {
+      bool hn = false, hr = false;
+      if (&h == &f || h.generic || h.line != f.line || !h.when || h.when >= f.when) { continue; }
+      uint32_t hc = Event(h.term, hn, hr);
+      if (!hn && !hr && Agent(hc) == v && !Victim(hc)) { before = &h; }
+    }
+    if (!before) { return; }
+    bool hn = false, hr = false;
+    uint32_t act = Event(before->term, hn, hr);
+    Opine(MkApp(Word("should", ""), {Negated(act)}), {before->term, f.term}, 0, GUESS);  //you should not run into the road
+  }
+  //How strongly event f is felt by this mind, 0..1: the strongest feeling (a character's felt along), or surprise
+  double Intensity(const Fact& f) const {
+    double v = SURPRISE_W * f.surprise;
+    double emp = EMPATHY * (1 + Trait("warmth") / 2);
+    for (const Feeling& x : f.felt) {
+      double w = x.who == SELF || x.who == SPEAKER || x.who == listener ? 1 : emp;
+      v = std::max(v, w * std::abs(x.val));
+    }
+    return std::min(1.0, v);
+  }
+  //What who felt, strongest first then latest: (feeling, the event)
+  std::vector<std::pair<Feeling, const Fact*>> FeelingsOf(uint32_t who) const {
+    std::vector<std::pair<Feeling, const Fact*>> out;
+    for (const Fact& f : facts) { for (const Feeling& x : f.felt) { if (x.who == who) { out.push_back({x, &f}); } } }
+    std::ranges::stable_sort(out, [](auto& a, auto& b) { return std::abs(a.first.val) > std::abs(b.first.val); });
+    return out;
+  }
+  //A question how someone felt (how did the first pig feel?): who, 0 if t isn't one
+  uint32_t FeelQ(uint32_t t) {
+    if (tree.Name(NodeOf(Head(t))) != "how" || Arity(t) != 1 || Name(Head(Arg(t, 1))) != "QUESTION") { return 0; }
+    bool neg = false;
+    uint32_t c = Untensed(Arg(Arg(t, 1), 1), neg);
+    if (T(c).k != TK::App || Arity(c) < 1 || tree.Name(NodeOf(Head(c))) != "feeling") { return 0; }
+    asking = true;
+    uint32_t r = Resolve(Arg(c, 1));
+    asking = false;
+    return RefId(r);
+  }
+  //How who felt: the strongest feeling, said with what caused it (The first pig was afraid because the wolf wanted to
+  //eat the first pig); 0 if none
+  uint32_t Felt(uint32_t who) {
+    auto fs = FeelingsOf(who);
+    if (fs.empty()) { return 0; }
+    // the latest of the strongest
+    size_t best = 0;
+    for (size_t i = 1; i < fs.size() && std::abs(fs[i].first.val) == std::abs(fs[0].first.val); i++) { best = i; }
+    std::vector<bool> said(ents.size(), true);
+    uint32_t was = MkApp(MkSym(syms.Get("PAST")), {MkApp(Word("being", "action"), {Ref(who), Word(fs[best].first.kind, "mood")})});
+    return MkApp(Word("because", "conjunction"), {Speakable(was, said), Speakable(fs[best].second->term, said)});
+  }
+
+  /******************** FADING ***********************/
+  /* Forgetting goes over the timeline and fades each memory by what kind of event it is (Weigh sets gist, its
+     stability's multiplier, each moment): what can be made again goes first, what the story stands on stays.
+       felt           × (1 + EMOTION_W × intensity)   harm, goals met and failed, surprise (EMOTIONS)
+       a setting      × (1 + SETTING_W × uses)        it brought in referents later events use (there were three
+                                                      little pigs; the first pig built a house of straw), up to 4
+       made again     × (1 - RECON_W × expected)      a habit kept (the wolf blew the second house down too), or a
+                                                      conclusion it would draw anyway (told, but it follows)
+       words said     × QUOTE_W                       the wording of what someone said (the wolf said let me come in):
+                                                      the gist is what happened
+       a dead end     × DETAIL_W                      what it brought in nothing uses, and nothing follows from it
+                                                      (climbed down the chimney into a pot of boiling water)
+     So a story fades to how it started (who, what they had), what was felt, and how it came out; what was imagined
+     about it (thoughts, Tai: THOUGHT_W) goes first of all
+     PROBLEM: a dead end at the very end (the outcome) is only kept if it's felt
+     PROBLEM: gist doesn't merge like events into one (the wolf blew down two houses) */
+  static constexpr double SETTING_W = 0.25;  //per later use of what it brought in, up to 4 (2x)
+  static constexpr double RECON_W = 0.5;     //what can be made again keeps half as long, at most
+  static constexpr double QUOTE_W = 0.5;     //the wording of speech
+  static constexpr double DETAIL_W = 0.6;    //a detail nothing uses
+  void Weigh() {
+    std::map<uint32_t, size_t> first;  //referent => the fact that brought it in
+    for (size_t i = 0; i < facts.size(); i++) {
+      if (!facts[i].Heard() || facts[i].generic) { continue; }
+      ForRefs(facts[i].term, [&](uint32_t id) { if (id >= FIRST_THING && !first.contains(id)) { first[id] = i; } });
+    }
+    std::vector<int> uses(facts.size(), 0), brought(facts.size(), 0);
+    for (auto [id, i] : first) { brought[i]++; }
+    for (size_t j = 0; j < facts.size(); j++) {
+      if (!facts[j].Heard() || facts[j].generic) { continue; }
+      std::set<size_t> from;
+      auto use = [&](uint32_t id) { if (auto it = first.find(id); it != first.end() && it->second < j) { from.insert(it->second); } };
+      ForRefs(facts[j].term, [&](uint32_t id) { use(id); if (id < ents.size() && ents[id].in) { use(ents[id].in); } });  //the first pig: one of the three little pigs
+      for (size_t i : from) { uses[i]++; }
+    }
+    for (size_t i = 0; i < facts.size(); i++) {
+      Fact& f = facts[i];
+      if (!f.Heard() || f.generic) { f.gist = 1; continue; }
+      double g = 1 + EMOTION_W * Intensity(f);
+      g *= 1 + SETTING_W * std::min(4, uses[i]);
+      double again = f.expected;
+      for (const Reason& r : f.why) {  //it follows anyway (told, and a conclusion)
+        if (r.own || r.against || r.premises.empty() || std::ranges::find(r.premises, f.term) != r.premises.end()) { continue; }
+        if (PremiseSure(r) >= MERGE_AT) { again = 1; }
+      }
+      g *= 1 - RECON_W * std::min(1.0, again);
+      bool neg = false, near = false;
+      uint32_t c = Event(f.term, neg, near), vc = VerbClause(c);
+      uint32_t vn = vc ? NodeOf(Head(vc)) : 0;
+      //if (vn && tree.Is(vn, Concept("saying")) && Arity(vc) >= 2 && IsClause(Arg(vc, Arity(vc)))) { g *= QUOTE_W; }  //the wolf said let me come in
+      bool quoted = std::ranges::all_of(f.just, [&](const Just& j) { return j.source >= FIRST_THING && j.source < ents.size() && !ents[j.source].reference; });
+      if ((vn && tree.Is(vn, Concept("saying"))) || quoted) { g *= QUOTE_W; }  //the wolf said let me come in; the pig said no; and what they said
+      bool used = std::ranges::any_of(facts, [&](const Fact& o) { return std::ranges::any_of(o.why, [&](const Reason& r) { return std::ranges::find(r.premises, f.term) != r.premises.end(); }); });
+      bool goal = AimOf(c) != 0;
+      bool exists = vn && tree.Is(vn, Concept("existing"));  //there were three little pigs: a setting, used or not
+      if (brought[i] > 0 && uses[i] == 0 && f.felt.empty() && f.surprise < SURPRISED_AT && !used && !goal && !exists) { g *= DETAIL_W; }
+      f.gist = g;
+    }
+  }
+
   /******************** FORGETTING ***********************/
   /* What it was told fades unless it matters or is used. Each told fact is a memory: its recall halves every
      stability moments since it was last heard or used (now: a sentence heard, a step of thought, a moment let pass:
@@ -4615,7 +4945,7 @@ struct World {
   //How well a told fact is remembered now, 0..1 (1 for conclusions: they aren't memories)
   double Recall(const Fact& f) const {
     if (!f.Heard() || f.stability <= 0) { return 1; }
-    return std::pow(0.5, (now - f.at) / f.stability);
+    return std::pow(0.5, (now - f.at) / (f.stability * f.gist));
   }
   //Moments pass (a sentence heard, a step of thought, time let go by): memories fade, the faded are forgotten
   void Pass(int n = 1) { now += n; Fade(); }
@@ -4633,6 +4963,7 @@ struct World {
     std::erase_if(ents[id].traits, [&](uint32_t tr) { return CanonTerm(tr) == CanonTerm(v); });  //the dog is big
   }
   void Fade() {
+    Weigh();  //what each is worth keeping, as the timeline stands (FADING)
     bool gone = false;
     for (size_t i = 0; i < facts.size();) {
       if (facts[i].Heard() && Recall(facts[i]) < FORGET_AT) {
