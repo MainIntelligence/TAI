@@ -154,7 +154,16 @@ struct World {
      A fiction (once upon a time) is never placed on reality; a true account would be, over the range it happened
      PROBLEM: only "once upon a time" opens a story's line; non-fiction (yesterday, in 1990) isn't placed yet; dates
      and durations (for two hours) don't set times */
-  struct Line { std::string name; bool real = true; };
+  //struct Line { std::string name; bool real = true; };
+  struct Line {
+    std::string name;
+    bool real = true;
+    int parent = 0;      //the line it branched off: this mind's life (LIFE)
+    int from = 0;        //the moment (now) it began
+    uint32_t story = 0;  //the story it is (a referent: told on the life line)
+    int same = -1;       //a story heard before (the line first heard): told again
+    bool known = false;  //compared with the stories heard before
+  };
   std::vector<Line> lines{{"reality", true}};
   int line = 0;  //the line what's told now goes on
   static double Now() { return (double)std::time(nullptr); }
@@ -177,8 +186,9 @@ struct World {
       return false;
     };
     if (!fiction(t)) { return; }
-    lines.push_back({"story " + std::to_string(lines.size()), false});
-    line = lines.size() - 1;
+    //lines.push_back({"story " + std::to_string(lines.size()), false});
+    //line = lines.size() - 1;
+    Branch();
   }
   /* A former teacher was one and isn't now; a future one will be and isn't yet (their adjective's when): said as
      facts at those times, the speaker's word */
@@ -2501,7 +2511,7 @@ struct World {
   //Told events, believed, in timeline order
   std::vector<const Fact*> Events() const {
     std::vector<const Fact*> out;
-    for (const Fact& f : facts) { if (!f.generic && f.when && f.Heard() && f.sure.Believed() && !IsRule(f.term)) { out.push_back(&f); } }
+    for (const Fact& f : facts) { if (!f.generic && f.when && f.Heard() && f.sure.Believed() && !IsRule(f.term) && !f.implied) { out.push_back(&f); } }  //not the telling of a story (LIFE)
     std::ranges::sort(out, [](const Fact* a, const Fact* b) { return a->when < b->when; });
     return out;
   }
@@ -4107,6 +4117,7 @@ struct World {
     if (tree.Name(NodeOf(Head(t))) == "how" && Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION") { replies.push_back({t, DontKnow()}); return; }  //how did ...? not a fact
     if (uint32_t r = ShouldQ(t)) { replies.push_back({t, r}); return; }  //what should I eat? (CHOOSING)
     if (uint32_t who = HappenedQ(t)) { uint32_t r = HappenedTo(who); replies.push_back({t, r ? r : DontKnow()}); return; }  //what happened to the first house?
+    if (uint32_t r = StoryQ(t)) { replies.push_back({t, r}); return; }  //do you remember the story about the wolf? (LIFE)
     if (uint32_t r = Story(t)) { replies.push_back({t, r}); return; }  //which pig saved his brothers? what happened first?
     if (!ents[speaker].reference && TellPair(t)) { return; }  //when china is dropped it breaks (PAIRS)
     if ((h == "QUESTION" || h == "COMMAND") && math) {  //prove that the sum of two even numbers is even (Math.h)
@@ -4881,6 +4892,7 @@ struct World {
     }
     size_t fi = &f - facts.data();
     Observe(f);     //what followed what (PAIRS)
+    Recognize(f);   //a story heard before? (LIFE)
     Resolve(f);     //an act's reason told (MOTIVES)
     Anticipate(f);  //why? (OUTCOMES)
     Fact& e = facts[fi];
@@ -5623,6 +5635,331 @@ struct World {
     return read;
   }
 
+  /******************** LIFE ***********************/
+  /* This mind's life is the main timeline (line 0): what it's told of reality, and the tellings. A story told
+     branches off it (Branch): a referent (a story) told on the life line (Mary told me a story: implied, not
+     recounted), its own line from that moment (Line.parent, from). A story told again is recognized by its opening
+     (Recognize: its first facts' shapes, as patterns, the same as an earlier story's: Line.same, thought: I have
+     heard this story before), so what's asked of it finds the first telling. A story is asked about by what's in it
+     (StoryOf: the story about the wolf, of the three little pigs, this story): do you remember the story about the
+     wolf? (who told it), tell me the story about the wolf / what happened in it? (recounted, as remembered).
+     The whole of it is kept between sessions (LifeStr, LoadLife: Data/mind/life.txt), fading as it does (FORGETTING)
+     PROBLEM: only once upon a time opens a story; a story's title isn't kept (the three little pigs: found by what's
+     in it); a retelling's own facts stay on its line beside the first's */
+  std::vector<int> recognized;  //story lines just recognized as told before (thought: TAI.h Wondered)
+  int since = 0;                //the first fact of this session (Recount says what's new)
+  void Branch() {
+    Entity e;
+    e.id = ents.size();
+    e.kind = Concept("story");
+    e.head = e.noun = Word("story", "thing");
+    e.det = Word("a", "determiner");
+    e.since = clock + 1;
+    ents.push_back(e);
+    int was = line;
+    uint32_t told = Add(MkApp(MkSym(syms.Get("PAST")), {MkApp(Word("telling", "action"), {Ref(speaker), Ref(SELF), Ref(e.id)})}), false);
+    for (Fact& f : facts) { if (f.term == told) { f.implied = true; } }  //Mary told me a story: the life line's, not the story's
+    Line l;
+    l.name = "story " + std::to_string(lines.size());
+    l.real = false;
+    l.parent = was;
+    l.from = now;
+    l.story = e.id;
+    lines.push_back(l);
+    line = lines.size() - 1;
+  }
+  //Was fact term t (or fact f) known before this session (remembered: not listed as new)?
+  bool Old(uint32_t t) const { for (int i = 0; i < since && i < facts.size(); i++) { if (facts[i].term == t) { return true; } } return false; }
+  bool Old(const Fact* f) const { return f >= facts.data() && f < facts.data() + std::min<size_t>(since, facts.size()); }
+  //The first n heard facts of line, as patterns with roles shared among them
+  std::vector<std::string> Opening(int ln, size_t n) const {
+    std::vector<const Fact*> fs;
+    for (const Fact& f : facts) { if (f.line == ln && f.when && !f.generic && f.Heard() && !Background(f)) { fs.push_back(&f); } }
+    std::ranges::stable_sort(fs, [](const Fact* a, const Fact* b) { return a->when < b->when; });
+    std::vector<std::string> out;
+    std::map<uint32_t, int> roles;
+    for (size_t i = 0; i < fs.size() && i < n; i++) {
+      bool neg = false, near = false;
+      out.push_back(TermStr(Pattern(Told(*fs[i], neg, near), roles, true)) + (neg ? "!" : ""));
+    }
+    return out;
+  }
+  //A fact told on a story's line: is it a story heard before?
+  void Recognize(const Fact& f) {
+    if (!f.line || f.line >= lines.size() || lines[f.line].same >= 0 || lines[f.line].known) { return; }
+    std::vector<std::string> mine = Opening(f.line, 3);
+    if (mine.size() < 2) { return; }
+    for (int l = 1; l < f.line; l++) {
+      if (lines[l].real || lines[l].same >= 0) { continue; }
+      if (Opening(l, mine.size()) != mine) { continue; }
+      lines[f.line].same = l;
+      recognized.push_back(f.line);
+      return;
+    }
+    if (mine.size() >= 3) { lines[f.line].known = true; }  //a new story
+  }
+  //The story line phrase np asks about (the story about the wolf, of the three pigs, this story): the first telling; -1
+  int StoryOf(uint32_t np) const {
+    Term x = T(np);
+    uint32_t what = 0, st = np;
+    if (x.k == TK::App && Arity(np) == 2 && (tree.Name(NodeOf(Head(np))) == "about" || tree.Name(NodeOf(Head(np))) == "of")) { st = Arg(np, 1); what = Arg(np, 2); }
+    if (x.k == TK::App && Arity(np) == 2 && Name(Head(np)) == "POSSESSIVE") { st = Arg(np, 2); what = Arg(np, 1); }  //the three little pigs' story
+    uint32_t kw = PhraseNoun(st);
+    if (!kw || (NodeOf(kw) ? tree.Name(NodeOf(kw)) : Name(kw)) != "story") { return -1; }
+    std::vector<std::string> want;  //what it's about: the nouns in it
+    std::function<void(uint32_t)> nouns = [&](uint32_t u) {
+      if (uint32_t w = PhraseNoun(u)) { std::string n = NodeOf(w) ? tree.Name(NodeOf(w)) : Name(w); if (n.ends_with("*")) { n.pop_back(); } want.push_back(n); }
+      Term y = T(u);
+      if (y.k == TK::App && Arity(u) >= 2) { for (int i = 1; i < y.args.size(); i++) { nouns(y.args[i]); } }  //the wolf and the pigs
+    };
+    if (what) { nouns(what); }
+    int best = -1;
+    float bw = 0;
+    for (int l = 1; l < lines.size(); l++) {
+      if (lines[l].real) { continue; }
+      int first = lines[l].same >= 0 ? lines[l].same : l;
+      float w = 0.001f * l;  //the latest, when nothing tells them apart (this story)
+      std::set<uint32_t> in;
+      for (const Fact& f : facts) { if (f.line == l) { ForRefs(f.term, [&](uint32_t id) { in.insert(id); }); } }
+      for (uint32_t id : in) {
+        if (id >= ents.size()) { continue; }
+        std::string k = ents[id].kind ? tree.Name(ents[id].kind) : "", hd = ents[id].head && PhraseNoun(ents[id].head) ? Name(PhraseNoun(ents[id].head)) : "";
+        if (hd.ends_with("*")) { hd.pop_back(); }
+        for (const std::string& n : want) { if (n == k || n == hd || (ents[id].kind && NodeOf(Word(n)) && tree.Is(ents[id].kind, NodeOf(Word(n))))) { w += 1; } }
+      }
+      if (what && w < 1) { continue; }
+      if (w > bw) { bw = w; best = first; }
+    }
+    return best;
+  }
+  //The noun under a phrase's determiners, numbers and adjectives: the(three(little(PLURAL(pig)))) => pig
+  static uint32_t PhraseNoun(uint32_t t) {
+    while (T(t).k == TK::App && Arity(t) >= 1 && Arity(t) <= 2 && !IsClause(t)) { t = Arg(t, Arity(t)); }
+    return T(t).k == TK::Sym ? t : 0;
+  }
+  //Who told story line l (its first telling): the told fact on the life line
+  uint32_t ToldBy(int l) const {
+    if (l < 0 || l >= lines.size()) { return 0; }
+    for (const Fact& f : facts) {
+      bool n = false;
+      uint32_t c = Untensed(f.term, n);
+      if (T(c).k == TK::App && Arity(c) == 3 && tree.Name(NodeOf(Head(c))) == "telling" && RefId(Arg(c, 3)) == lines[l].story) { return f.term; }
+    }
+    return 0;
+  }
+  //Questions about stories heard: do you remember the story about the wolf? tell me the story about the wolf, what
+  //happened in it? A reply, 0 if t isn't one
+  uint32_t StoryQ(uint32_t t) {
+    std::string h = Name(Head(t));
+    if ((h != "QUESTION" && h != "COMMAND") || Arity(t) != 1) { return 0; }
+    uint32_t c = Arg(t, 1);
+    bool n = false;
+    uint32_t u = Untensed(c, n);
+    std::string v = T(u).k == TK::App ? tree.Name(NodeOf(Head(u))) : "";
+    std::vector<bool> said(ents.size(), true);
+    if (h == "QUESTION" && v == "remembering" && Arity(u) == 2) {  //do you remember the story about the wolf?
+      int l = StoryOf(Arg(u, 2));
+      if (l < 0) { return StoryNP(Arg(u, 2)) ? MkApp(Word("no", "interjection"), {Speakable(Negated(Present(MkApp(Word("remembering", "action"), {Ref(SELF), Arg(u, 2)}))), said)}) : 0; }
+      uint32_t told = ToldBy(l);
+      return MkApp(Word("yes", "interjection"), {told ? Speakable(told, said) : Present(MkApp(Word("remembering", "action"), {Ref(SELF), Ref(lines[l].story)}))});
+    }
+    uint32_t np = 0;
+    if (h == "COMMAND" && v == "telling" && Arity(u) == 3) { np = Arg(u, 3); }  //tell me the story about the wolf
+    if (h == "COMMAND" && v == "telling" && Arity(u) == 2) { np = Arg(u, 2); }
+    if (h == "QUESTION" && T(u).k == TK::App && Arity(u) == 2 && tree.Name(NodeOf(Head(u))) == "in") { np = Arg(u, 2); }  //what happened in the story about the wolf?
+    if (!np || !StoryNP(np)) { return 0; }
+    int l = StoryOf(np);
+    std::string r = l < 0 ? "" : Recount(nullptr, l);
+    return Quoted(r.empty() ? "I don't remember it." : r);
+  }
+  bool StoryNP(uint32_t np) const {
+    uint32_t st = T(np).k == TK::App && Arity(np) == 2 ? (Name(Head(np)) == "POSSESSIVE" ? Arg(np, 2) : Arg(np, 1)) : np;
+    uint32_t kw = PhraseNoun(st);
+    return kw && (NodeOf(kw) ? tree.Name(NodeOf(kw)) : Name(kw)) == "story";
+  }
+
+  /* Its life written as text, a record per line (tabs between fields), terms in the dictionary's meaning form (Enc:
+     words as the dictionary names them, `quoted` when they have spaces, $raw for symbols that aren't words) */
+  static std::string Enc(uint32_t t) {
+    if (!t) { return "0"; }
+    Term x = T(t);
+    auto tok = [](const std::string& w) {
+      bool q = w.empty() || w.find_first_of(" (),`\t\n") != std::string::npos;
+      return q ? "`" + w + "`" : w;
+    };
+    if (x.k == TK::Sym) {
+      if (x.s && x.s < tree.senses.size() && tree.senses[x.s].live) { return tok(tree.Ref(tree.senses[x.s].node)); }
+      return "$" + tok(syms.Name(x.v));
+    }
+    if (x.k == TK::Var) { return "$_"; }
+    if (x.k == TK::Lam) { return Enc(x.args[0]); }
+    std::string out = Enc(x.args[0]) + "(";
+    for (int i = 1; i < x.args.size(); i++) { out += (i > 1 ? ", " : "") + Enc(x.args[i]); }
+    return out + ")";
+  }
+  static uint32_t Dec(const std::string& s, size_t& p) {
+    while (p < s.size() && s[p] == ' ') { p++; }
+    bool raw = p < s.size() && s[p] == '$';
+    if (raw) { p++; }
+    std::string w;
+    if (p < s.size() && s[p] == '`') {
+      size_t e = s.find('`', p + 1);
+      if (e == std::string::npos) { return 0; }
+      w = s.substr(p + 1, e - p - 1);
+      p = e + 1;
+    } else {
+      size_t a = p;
+      while (p < s.size() && s[p] != '(' && s[p] != ')' && s[p] != ',' && s[p] != ' ') { p++; }
+      w = s.substr(a, p - a);
+    }
+    if (w.empty()) { return 0; }
+    if (!raw && w == "0") { return 0; }
+    uint32_t head;
+    if (raw) { head = MkSym(syms.Get(w)); }
+    else {
+      std::string err;
+      uint32_t n = tree.Find(w, err);
+      if (!n) { return 0; }  //a word the dictionary doesn't have now
+      head = MkWord(tree.senses[tree.nodes[n].name].sym, tree.nodes[n].name);
+    }
+    if (p >= s.size() || s[p] != '(') { return head; }
+    p++;
+    std::vector<uint32_t> as;
+    for (;;) {
+      uint32_t a = Dec(s, p);
+      if (!a) { return 0; }
+      as.push_back(a);
+      while (p < s.size() && s[p] == ' ') { p++; }
+      if (p < s.size() && s[p] == ',') { p++; continue; }
+      if (p < s.size() && s[p] == ')') { p++; break; }
+      return 0;
+    }
+    return MkApp(head, as);
+  }
+  static uint32_t Dec(const std::string& s) { size_t p = 0; return s == "0" ? 0 : Dec(s, p); }
+  static std::string Num(double d) { std::ostringstream o; o.precision(17); o << d; return o.str(); }
+  static std::string NodeEnc(uint32_t n) { return n ? "`" + tree.Ref(n) + "`" : "-"; }
+  static uint32_t NodeDec(const std::string& s) {
+    if (s == "-" || s.size() < 2) { return 0; }
+    std::string err;
+    return tree.Find(s.substr(1, s.size() - 2), err);
+  }
+  static std::string Terms(const std::vector<uint32_t>& ts) { std::string o; for (uint32_t t : ts) { o += (o.empty() ? "" : " ; ") + Enc(t); } return o; }
+  static std::vector<uint32_t> UnTerms(const std::string& s) {
+    std::vector<uint32_t> out;
+    for (size_t p = 0; p < s.size();) {
+      size_t q = s.find(" ; ", p);
+      std::string one = s.substr(p, q == std::string::npos ? q : q - p);
+      if (uint32_t t = Dec(one)) { out.push_back(t); }
+      if (q == std::string::npos) { break; }
+      p = q + 3;
+    }
+    return out;
+  }
+  static const char* Intern(const std::string& s) { static std::set<std::string> pool; return pool.insert(s).first->c_str(); }
+  std::string LifeStr() const {
+    std::ostringstream o;
+    auto sure = [&](const Sure& x) { return Num(x.lo) + "\t" + Num(x.hi); };
+    o << "world\t" << clock << "\t" << tick << "\t" << now << "\n";
+    for (int l = 1; l < lines.size(); l++) { const Line& x = lines[l]; o << "line\t" << x.name << "\t" << x.real << "\t" << x.parent << "\t" << x.from << "\t" << x.story << "\t" << x.same << "\t" << x.known << "\n"; }
+    for (uint32_t id = FIRST_THING; id < ents.size(); id++) {
+      const Entity& e = ents[id];
+      std::string ms, ts;
+      for (uint32_t m : e.members) { ms += (ms.empty() ? "" : " ") + std::to_string(m); }
+      o << "ent\t" << NodeEnc(e.kind) << "\t" << Enc(e.noun) << "\t" << Enc(e.head) << "\t" << Enc(e.det) << "\t" << Enc(e.name) << "\t" << NodeEnc(e.pron) << "\t" << e.owner << "\t" << ms
+        << "\t" << Terms(e.traits) << "\t" << e.ord << "\t" << e.count << "\t" << e.in << "\t" << e.plural << "\t" << (e.sex ? std::string(1, e.sex) : "-") << "\t" << e.hidden << "\t" << e.seen
+        << "\t" << e.last << "\t" << e.since << "\t" << sure(e.trust) << "\t" << e.reference << "\t" << e.alleged << "\t" << e.shifted << "\t" << Enc(e.taken) << "\n";
+    }
+    for (const Fact& f : facts) {
+      o << "fact\t" << Enc(f.term) << "\t" << f.generic << "\t" << sure(f.sure) << "\t" << Num(f.conflict) << "\t" << f.ask << "\t" << f.settled << "\t" << f.taught << "\t" << Num(f.known) << "\t" << Num(f.unknown)
+        << "\t" << f.given << "\t" << Num(f.proof) << "\t" << f.alleged << "\t" << f.line << "\t" << f.implied << "\t" << Num(f.tlo) << "\t" << Num(f.thi) << "\t" << sure(f.told) << "\t" << Num(f.reasoned)
+        << "\t" << Num(f.hedge) << "\t" << f.when << "\t" << f.at << "\t" << Num(f.stability) << "\t" << Num(f.gist) << "\t" << Num(f.surprise) << "\t" << Num(f.shift) << "\t" << Num(f.expected) << "\n";
+      for (const Just& j : f.just) { o << "just\t" << j.source << "\t" << j.against << "\t" << j.times << "\t" << Num(j.likely) << "\n"; }
+      for (const Reason& r : f.why) { o << "why\t" << Enc(r.rule) << "\t" << Terms(r.premises) << "\t" << sure(r.sure) << "\t" << Num(r.share.lo) << "\t" << Num(r.share.hi) << "\t" << r.against << "\t" << r.support << "\t" << r.own << "\n"; }
+      for (const Feeling& x : f.felt) { o << "felt\t" << x.who << "\t" << Num(x.val) << "\t" << x.kind << "\t" << Enc(x.about) << "\n"; }
+    }
+    for (uint32_t k : kinds) { o << "kind\t" << NodeEnc(k) << "\n"; }
+    for (const auto& [e, cs] : causes) { o << "cause\t" << Enc(e) << "\t" << Terms(cs) << "\n"; }
+    for (const Hyp& h : hyps) { o << "hyp\t" << Enc(h.act) << "\t" << h.owner << "\t" << Enc(h.aim) << "\t" << Enc(h.claim) << "\t" << h.target << "\t" << Num(h.prior) << "\t" << h.when << "\t" << h.line << "\t" << h.why << "\t" << (h.key.empty() ? "-" : h.key) << "\n"; }
+    for (auto [a, b] : whys) { o << "whyq\t" << Enc(a) << "\t" << Enc(b) << "\n"; }
+    for (auto [a, w] : actOther) { o << "other\t" << Enc(a) << "\t" << Num(w) << "\n"; }
+    for (uint32_t a : resolved) { o << "resolved\t" << Enc(a) << "\n"; }
+    for (const Confirm& k : confirming) { o << "confirm\t" << Enc(k.act) << "\t" << Enc(k.reason) << "\t" << k.answer << "\n"; }
+    for (const auto& [t, r] : opined) { o << "opined\t" << Enc(t) << "\t" << Enc(r.rule) << "\t" << Terms(r.premises) << "\t" << sure(r.sure) << "\t" << Num(r.share.lo) << "\t" << Num(r.share.hi) << "\t" << r.against << "\t" << r.support << "\t" << r.own << "\n"; }
+    for (const auto& [k, v] : liked) { o << "liked\t" << k << "\t" << Num(v) << "\n"; }
+    for (const auto& [k, v] : goalWeight) { o << "goalw\t" << k << "\t" << Num(v) << "\n"; }
+    for (const auto& [k, v] : toldThem) { o << "toldthem\t" << k << "\t" << v << "\n"; }
+    for (const std::string& f : forgotten) { o << "forgot\t" << f << "\n"; }
+    return o.str();
+  }
+  //Reads LifeStr's form into an empty world (what it can't read now is left out); lines read
+  int LoadLife(const std::string& text) {
+    std::istringstream in(text);
+    std::string ln;
+    int read = 0;
+    auto sure = [](const std::vector<std::string>& f, size_t i) { return Sure{std::stof(f[i]), std::stof(f[i + 1])}; };
+    auto flag = [](const std::string& s) { return s == "1"; };
+    while (std::getline(in, ln)) {
+      std::vector<std::string> f;
+      for (size_t p = 0;;) { size_t q = ln.find('\t', p); f.push_back(ln.substr(p, q == std::string::npos ? q : q - p)); if (q == std::string::npos) { break; } p = q + 1; }
+      const std::string& k = f[0];
+      try {
+        if (k == "world" && f.size() == 4) { clock = std::stoi(f[1]); tick = std::stoi(f[2]); now = std::stoi(f[3]); }
+        else if (k == "line" && f.size() == 8) { lines.push_back({f[1], flag(f[2]), std::stoi(f[3]), std::stoi(f[4]), (uint32_t)std::stoul(f[5]), std::stoi(f[6]), flag(f[7])}); }
+        else if (k == "ent" && f.size() == 25) {
+          Entity e;
+          e.id = ents.size();
+          e.kind = NodeDec(f[1]); e.noun = Dec(f[2]); e.head = Dec(f[3]); e.det = Dec(f[4]); e.name = Dec(f[5]); e.pron = NodeDec(f[6]); e.owner = std::stoul(f[7]);
+          for (std::istringstream ms(f[8]); ;) { uint32_t m; if (!(ms >> m)) { break; } e.members.push_back(m); }
+          e.traits = UnTerms(f[9]); e.ord = std::stoi(f[10]); e.count = std::stoi(f[11]); e.in = std::stoul(f[12]); e.plural = flag(f[13]); e.sex = f[14] == "-" ? 0 : f[14][0];
+          e.hidden = flag(f[15]); e.seen = std::stoi(f[16]); e.last = std::stoi(f[17]); e.since = std::stoi(f[18]); e.trust = sure(f, 19); e.reference = flag(f[21]); e.alleged = flag(f[22]);
+          e.shifted = flag(f[23]); e.taken = Dec(f[24]);
+          ents.push_back(e);
+        } else if (k == "fact" && f.size() == 29) {
+          Fact x;
+          x.term = Dec(f[1]);
+          x.generic = flag(f[2]); x.sure = sure(f, 3); x.conflict = std::stof(f[5]); x.ask = flag(f[6]); x.settled = flag(f[7]); x.taught = flag(f[8]); x.known = std::stof(f[9]); x.unknown = std::stof(f[10]);
+          x.given = flag(f[11]); x.proof = std::stof(f[12]); x.alleged = flag(f[13]); x.line = std::stoi(f[14]); x.implied = flag(f[15]); x.tlo = std::stod(f[16]); x.thi = std::stod(f[17]); x.told = sure(f, 18);
+          x.reasoned = std::stof(f[20]); x.hedge = std::stof(f[21]); x.when = std::stoi(f[22]); x.at = std::stoi(f[23]); x.stability = std::stod(f[24]); x.gist = std::stod(f[25]); x.surprise = std::stof(f[26]);
+          x.shift = std::stof(f[27]); x.expected = std::stof(f[28]);
+          if (!x.term) { facts.push_back({}); facts.back().term = 0; continue; }  //a placeholder: its evidence lines follow
+          facts.push_back(x);
+        } else if (k == "just" && f.size() == 5 && !facts.empty()) { facts.back().just.push_back({(uint32_t)std::stoul(f[1]), flag(f[2]), std::stoi(f[3]), std::stof(f[4])}); }
+        else if (k == "why" && f.size() == 10 && !facts.empty()) {  //why rule premises sure.lo sure.hi share.lo share.hi against support own
+          facts.back().why.push_back({Dec(f[1]), UnTerms(f[2]), sure(f, 3), Share{std::stof(f[5]), std::stof(f[6])}, flag(f[7]), flag(f[8]), flag(f[9])});
+        }
+        else if (k == "felt" && f.size() == 5 && !facts.empty()) { facts.back().felt.push_back({(uint32_t)std::stoul(f[1]), std::stof(f[2]), Intern(f[3]), Dec(f[4])}); }
+        else if (k == "kind" && f.size() == 2) { if (uint32_t n = NodeDec(f[1])) { kinds.push_back(n); } }
+        else if (k == "cause" && f.size() == 3) { if (uint32_t e = Dec(f[1])) { causes.push_back({e, UnTerms(f[2])}); } }
+        else if (k == "hyp" && f.size() == 11) {
+          Hyp h;
+          h.act = Dec(f[1]); h.owner = std::stoul(f[2]); h.aim = Dec(f[3]); h.claim = Dec(f[4]); h.target = std::stoul(f[5]); h.prior = std::stof(f[6]); h.when = std::stoi(f[7]); h.line = std::stoi(f[8]);
+          h.why = f[9]; h.key = f[10] == "-" ? "" : f[10];
+          if (h.act && h.claim) { hyps.push_back(h); }
+        } else if (k == "whyq" && f.size() == 3) { if (uint32_t a = Dec(f[1])) { whys.push_back({a, Dec(f[2])}); } }
+        else if (k == "other" && f.size() == 3) { if (uint32_t a = Dec(f[1])) { actOther[a] = std::stof(f[2]); } }
+        else if (k == "resolved" && f.size() == 2) { if (uint32_t a = Dec(f[1])) { resolved.insert(a); } }
+        else if (k == "confirm" && f.size() == 4) { uint32_t a = Dec(f[1]), r = Dec(f[2]); if (a && r) { confirming.push_back({a, r, std::stoi(f[3])}); } }
+        else if (k == "opined" && f.size() == 11) {
+          uint32_t t = Dec(f[1]);
+          Reason r{Dec(f[2]), UnTerms(f[3]), sure(f, 4), Share{std::stof(f[6]), std::stof(f[7])}, flag(f[8]), flag(f[9]), flag(f[10])};
+          if (t) { opined.push_back({t, r}); }
+        }
+        else if (k == "liked" && f.size() == 3) { liked[f[1]] = std::stod(f[2]); }
+        else if (k == "goalw" && f.size() == 3) { goalWeight[f[1]] = std::stod(f[2]); }
+        else if (k == "toldthem" && f.size() == 3) { toldThem[f[1]] = std::stoi(f[2]); }
+        else if (k == "forgot" && f.size() == 2) { forgotten.push_back(f[1]); }
+        else { continue; }
+      } catch (...) { continue; }  //a damaged line: left out
+      read++;
+    }
+    std::erase_if(facts, [](const Fact& x) { return !x.term; });  //what the dictionary can't say now
+    line = 0;
+    since = facts.size();
+    Review();
+    return read;
+  }
+
   /******************** NEEDS ***********************/
   /* A living thing keeps its body above baseline: a need state (the dictionary's seeks: hungry seeks eating, thirsty
      drinking, tired sleeping, cold getting warm; else WordNet's need or desire to) told of it is a goal of its own,
@@ -6102,11 +6439,15 @@ struct World {
   }
 
   //What was understood, as text: each fact once, in the order learned. exact: every sentence reads back
-  std::string Recount(bool* exact = nullptr) {
+  //only: a story's line (and its retellings), else what was told this session (LIFE)
+  std::string Recount(bool* exact = nullptr, int only = -1) {
     std::vector<bool> said(ents.size());
     std::string out;
     bool all = true;
-    for (const Fact& f : facts) {  //believed facts as true, doubted as false, the undecided not at all (hedged: as said)
+    for (size_t fi = 0; fi < facts.size(); fi++) {  //believed facts as true, doubted as false, the undecided not at all (hedged: as said)
+      const Fact& f = facts[fi];
+      if (only < 0 && (int)fi < since) { continue; }  //before this session: remembered, asked about, not recounted
+      if (only >= 0 && f.line != only) { continue; }
       if (!f.sure.Believed() && !f.sure.Doubted() && !(f.hedge > 0 && f.Heard() && !f.generic)) { continue; }
       if (!f.Heard() && f.proof <= 0) { continue; }  //a conclusion (Tweety flies): thought, not told (a proof is: some dogs are tools)
       if (std::ranges::all_of(f.just, [&](const Just& j) { return ents[j.source].reference; }) && f.Heard()) { continue; }  //looked up, not told

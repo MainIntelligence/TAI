@@ -127,8 +127,11 @@ marked `PROBLEM:` and finished work marked `DONE:`.
   acts that came before a reason before count as evidence for it. When none is clear, it can ask why. A trait
   told after an act that isn't about wants ("he was tall") is checked: "Did the man give you the gift because the
   man was tall?"
-- Corrections (TAI.h CORRECTIONS): "when I said he was tall, I meant he was kind" goes back to before it was said
-  and hears it again, undoing everything the misreading did.
+- Corrections (TAI.h CORRECTIONS): admitting a mistake, however it's said ("when I said he was tall, I meant he
+  was kind", "I meant the cat", "oops, the dog slept", "I was wrong", "actually, ...") goes back to before it was
+  said and hears it again, undoing everything the misreading did; thoughts that rested on it are dropped.
+- Life (World.h LIFE): its life is the main timeline; each story branches off it, a story told again is recognized,
+  and stories can be asked about ("do you remember the story about the wolf?"). Kept between sessions.
 - Memory (TAI.h MEMORY): what it learns is kept in Data/mind/ (not in git) and recalled next run by the modes that
   hear (-world, -read, -think, -idle, -pass, -detail, -talk); `-nosave` keeps nothing. `./tai -talk` converses. Needs
   are goals (hungry => eat, cold => get warm). Pairs (World.h PAIRS): what follows what, told ("when china is

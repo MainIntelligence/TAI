@@ -480,6 +480,19 @@ void RunApiTests(Tally& t, const std::string& dir) {
     t.Check(n > 3 && world.ExperienceStr() == e && e.find("motive\tgiving") != std::string::npos, "experience is kept and read back", e);
     tai.Forget();
   }
+  {  //its life written and read back (World.h LIFE): the same again, and what it was told still known
+    tai.Forget();
+    tai.Reply("once upon a time there was a dog. the dog built a house. a cat came to the house. the cat was hungry.");
+    std::string l = world.LifeStr();
+    world.Clear();
+    world.LoadLife(l);
+    std::string l2 = world.LifeStr();
+    std::vector<std::string> a = tai.Reply("did the dog build a house?");
+    std::vector<std::string> b = tai.Reply("do you remember the story about the cat?");
+    t.Check(l2 == l, "life is kept and read back", l + "\n---\n" + l2);
+    t.Check(a.size() == 1 && a[0] == "Yes, the dog built a house." && b.size() == 1 && b[0] == "Yes, you told me the story.", "a life read back is remembered", (a.empty() ? "" : a[0]) + " | " + (b.empty() ? "" : b[0]));
+    tai.Forget();
+  }
   std::vector<Reading> rs = tai.Understand("We played baseball. The bat flew.");
   uint32_t bat = 0;
   for (uint32_t s : rs.size() == 2 ? rs[1].senses : std::vector<uint32_t>{}) { if (tree.Spell(s) == "bat") { bat = tai.ConceptOf(s); } }

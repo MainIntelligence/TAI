@@ -63,7 +63,12 @@ struct Tai {
     if (!tree.Save(MindDir() + "/dict.bin")) { return Fail(false, "can't write " + MindDir() + "/dict.bin"); }
     std::ofstream o(MindDir() + "/experience.txt");
     o << world.ExperienceStr();
-    return Fail((bool)o, "can't write " + MindDir() + "/experience.txt");
+    std::ofstream l(MindDir() + "/life.txt");  //its life: the main timeline and the stories branched off it (World.h LIFE)
+    l << world.LifeStr();
+    for (size_t i = 0; i < thoughts.size(); i++) { l << "thought\t" << thoughts[i] << "\t" << World::Enc(thoughtTerms[i]) << "\t" << thoughtAt[i] << "\n"; }
+    for (const std::string& x : said) { l << "said\t" << x << "\n"; }
+    for (const std::string& x : thought) { l << "worked\t" << x << "\n"; }
+    return Fail(o && l, "can't write " + MindDir());
   }
   bool Recall() {
     namespace fs = std::filesystem;
@@ -72,6 +77,20 @@ struct Tai {
     if (fs::exists(mine, ec)) {
       if (fs::last_write_time(base, ec) > fs::last_write_time(mine, ec)) { std::cerr << "the dictionary changed since this mind saved: starting from it\n"; }
       else if (!tree.Load(mine)) { return Fail(false, "can't read " + mine); }
+    }
+    if (std::ifstream lf(MindDir() + "/life.txt"); lf) {  //its life (World.h LIFE), then its thoughts
+      std::stringstream ss;
+      ss << lf.rdbuf();
+      world.LoadLife(ss.str());
+      std::string ln;
+      for (std::istringstream rd(ss.str()); std::getline(rd, ln);) {
+        std::vector<std::string> f;
+        for (size_t p = 0;;) { size_t q = ln.find('\t', p); f.push_back(ln.substr(p, q == std::string::npos ? q : q - p)); if (q == std::string::npos) { break; } p = q + 1; }
+        if (f[0] == "thought" && f.size() == 4) { thoughts.push_back(f[1]); thoughtTerms.push_back(World::Dec(f[2])); thoughtAt.push_back(std::atoi(f[3].c_str())); }
+        else if (f[0] == "said" && f.size() == 2) { said.push_back(f[1]); }
+        else if (f[0] == "worked" && f.size() == 2) { thought.insert(f[1]); }
+      }
+      whysThought = world.whys.size();
     }
     std::ifstream in(MindDir() + "/experience.txt");
     if (in) { std::stringstream ss; ss << in.rdbuf(); world.LoadExperience(ss.str()); }
@@ -86,65 +105,220 @@ struct Tai {
   }
 
   /******************** CORRECTIONS ***********************/
-  /* Misunderstood, it's told so: "when I said he was tall, I meant he was kind" (or "by ..., I meant ...", or "I meant
-     ..." for the last thing they said). Each thing heard is journaled with the mind as it was before it (dictionary,
-     situation, working context); a correction finds what they said (their latest words containing it), goes back
-     to before it, and hears it again with what they meant, then everything heard after: whatever the misreading
-     did (facts, conclusions, feelings, motives learned, kinds taught) is undone. It says I see.
-     PROBLEM: a correction is recognized by its words, not parsed; only the last JOURNAL_MAX things heard can be
-     corrected; its own thoughts since (inner speech) stay as they were */
-  static constexpr int JOURNAL_MAX = 24;
-  struct Heard1 { std::string who, text; bool learn; TypeTree tree; World world; Context context; };
+  /* Misunderstood, it's told so, any way it's said: what's admitted is found in the meaning, not the wording.
+       replaced    when I said X, I meant Y; I said X but Y; I meant Y (their last statement); I should have said Y;
+                   I meant the cat (a phrase: put for the like one in their last statement)
+       retracted   I was wrong, that was a mistake, I misspoke, that is not what I meant, sorry, oops (the words the
+                   dictionary marks error): what they say next in the same turn is what they meant, else it's taken
+                   back
+       prefixed    oops / sorry / no, Y (no only when it asked nothing): Y for their last statement; actually Y: only
+                   if it contradicts it (same subject or verb), else told
+       //self-denial they deny what they just said: the first taken back (no: a bare contradiction admits nothing,
+       //            it's asked about: the dog ran. the dog didn't run. => Did the dog run?)
+     Each sentence heard is journaled with the mind as it was before it (dictionary, situation, working context); a
+     correction goes back to before the sentence and hears it again as meant, then everything heard after: every
+     effect of the misreading (facts, conclusions, feelings, motives learned, kinds taught) is undone. Its thoughts
+     since then that rest on the misreading (Tainted: what the sentence became, conclusions with it as a premise,
+     explanations of it, questions about it) are dropped, as built on a false premise; the rest stay. It says I see.
+     //PROBLEM: a correction is recognized by its words, not parsed (done: Admits)
+     PROBLEM: only the last JOURNAL_MAX sentences can be corrected, and only this session's; what thinking did to the
+     situation since (definitions read, opinions formed) is redone only as far as hearing again redoes it */
+  static constexpr int JOURNAL_MAX = 32;
+  struct Heard1 {
+    uint32_t speaker = 0;
+    std::string text;               //the sentence, as heard
+    uint32_t raw = 0;               //its meaning as read (before its referents are put in)
+    bool learn = false;
+    TypeTree tree;                  //the mind before it
+    World world;
+    Context context;
+    std::vector<uint32_t> became;   //the facts it became
+    int at = 0;                     //the moment it was heard
+  };
   std::deque<Heard1> journal;
-  std::string corrected;  //what it says having been corrected
-  size_t replyFrom = 0;   //replies from here on are to what was said after the correction
-  static std::string Lower0(std::string s) { for (char& c : s) { c = (char)std::tolower((unsigned char)c); } return s; }
-  static std::string Trim0(std::string s) {
-    while (!s.empty() && (std::isspace((unsigned char)s.back()) || s.back() == '.' || s.back() == '!' || s.back() == '"' || s.back() == '\'' || s.back() == ',')) { s.pop_back(); }
-    size_t a = 0;
-    while (a < s.size() && (std::isspace((unsigned char)s[a]) || s[a] == '"' || s[a] == '\'')) { a++; }
-    return s.substr(a);
+  std::string corrected;   //what it says having been corrected
+  size_t replyFrom = 0;    //replies from here on are to what was said after the correction
+  bool replaying = false;  //hearing again what came after a correction
+  uint32_t admitted = 0;   //who admitted a mistake and hasn't said what they meant yet
+  int admitAt = -1;        //what they took back (a journal index)
+  static std::string NodeName(uint32_t t) { uint32_t n = World::NodeOf(World::T(t).k == TK::App ? World::Head(t) : t); return n ? tree.Name(n) : ""; }
+  static bool Error(uint32_t t) { uint32_t n = World::NodeOf(World::T(t).k == TK::App ? World::Head(t) : t); return n && tree.Flag(n, "error"); }
+  static bool IsI(uint32_t t) { return World::T(t).k == TK::Sym && World::Name(t) == "I"; }
+  static bool IsStatement(uint32_t t) { std::string h = World::T(t).k == TK::App ? World::Name(World::Head(t)) : ""; return h != "QUESTION" && h != "COMMAND" && Speaker::IsClause(t); }
+  //The latest statement who made (a journal index), -1 if none
+  int LastSaid(uint32_t who) const {
+    for (int i = (int)journal.size() - 1; i >= 0; i--) { if (journal[i].speaker == who && IsStatement(journal[i].raw)) { return i; } }
+    return -1;
   }
-  //Is text a correction? was: what they said ("" the last thing), meant: what they meant
-  static bool Meant(const std::string& text, std::string& was, std::string& meant) {
-    static const std::regex said(R"(^\s*(?:no,?\s*)?(?:when i said|by)\s+(.+?),?\s+i meant\s+(.+)$)", std::regex::icase);
-    static const std::regex bare(R"(^\s*(?:no,?\s*)?i meant\s+(.+)$)", std::regex::icase);
-    std::smatch m;
-    if (std::regex_match(text, m, said)) { was = Trim0(m[1]); meant = Trim0(m[2]); return !was.empty() && !meant.empty(); }
-    if (std::regex_match(text, m, bare)) { was = ""; meant = Trim0(m[1]); return !meant.empty(); }
+  //The latest statement who made that reads as x, -1 if none
+  int Said(uint32_t who, uint32_t x) const {
+    for (int i = (int)journal.size() - 1; i >= 0; i--) { if (journal[i].speaker == who && TermStr(journal[i].raw) == TermStr(x)) { return i; } }
+    return -1;
+  }
+  //Clause c with x in it (a subterm, under any tense or not) for the first fitting place: x itself
+  static uint32_t Find(uint32_t c, const std::function<bool(uint32_t)>& fits) {
+    if (fits(c)) { return c; }
+    Term x = World::T(c);
+    if (x.k != TK::App) { return 0; }
+    for (int i = 1; i < x.args.size(); i++) { if (uint32_t r = Find(x.args[i], fits)) { return r; } }
+    return 0;
+  }
+  //Statement t with phrase np put for its most alike phrase (I meant the cat: the dog barked => the cat barked), 0 if none
+  static uint32_t PutFor(uint32_t t, uint32_t np) {
+    auto noun = [](uint32_t p) { uint32_t w = World::KindWord(p); return w ? World::NodeOf(w) : 0; };
+    uint32_t mine = noun(np), best = 0;
+    float bw = -1;
+    std::function<void(uint32_t)> walk = [&](uint32_t u) {
+      Term x = World::T(u);
+      if (u != t && !Speaker::IsClause(u) && (noun(u) || (x.k == TK::Sym && World::Name(u).ends_with("*")))) {
+        uint32_t k = noun(u);
+        float w = !mine || !k ? 0.1f : tree.Is(k, mine) || tree.Is(mine, k) ? 1 : tree.nodes[k].parent == tree.nodes[mine].parent ? 0.7f : tree.Branch(k) == tree.Branch(mine) ? 0.4f : 0;
+        if (w > bw) { bw = w; best = u; }
+        return;
+      }
+      if (x.k == TK::App) { for (int i = 1; i < x.args.size(); i++) { walk(x.args[i]); } }
+    };
+    walk(t);
+    if (!best) { return 0; }
+    std::function<uint32_t(uint32_t)> put = [&](uint32_t u) -> uint32_t {
+      if (u == best) { return np; }
+      Term x = World::T(u);
+      if (x.k != TK::App) { return u; }
+      std::vector<uint32_t> as;
+      for (int i = 1; i < x.args.size(); i++) { as.push_back(put(x.args[i])); }
+      return MkApp(x.args[0], as);
+    };
+    return put(t);
+  }
+  //Do t and u say something of the same (subject or verb)? actually, the dog slept: of the dog barked
+  static bool Clash(uint32_t t, uint32_t u) {
+    bool n1 = false, n2 = false;
+    uint32_t a = World::Untensed(t, n1), b = World::Untensed(u, n2);
+    if (World::T(a).k != TK::App || World::T(b).k != TK::App) { return false; }
+    return World::Head(a) == World::Head(b) || (World::Arity(a) >= 1 && World::Arity(b) >= 1 && World::Arg(a, 1) == World::Arg(b, 1));
+  }
+  //Is statement t (as read) an admission of a mistake by who is speaking? Then it's dealt with (CORRECTIONS)
+  bool Admits(uint32_t t) {
+    uint32_t who = world.speaker;
+    Term x = World::T(t);
+    std::string h = NodeName(t);
+    if (x.k == TK::App && World::Arity(t) == 1 && Speaker::IsClause(World::Arg(t, 1)) && (Error(t) || h == "no" || (World::NodeOf(World::Head(t)) && tree.Flag(World::NodeOf(World::Head(t)), "correcting")))) {
+      uint32_t y = World::Arg(t, 1);
+      if (h == "no" && (world.Confirming() || !world.wanted.empty())) { return false; }  //an answer to what it asked
+      if (Admits(y)) { return true; }  //sorry, I meant the cat
+      int i = LastSaid(who);
+      if (!Error(t) && h != "no" && (i < 0 || !Clash(journal[i].raw, y))) { return false; }  //actually: only against what they said
+      return Replace(i, y);
+    }
+    auto meanBy = [&](uint32_t u) { return World::T(u).k == TK::App && World::Arity(u) == 2 && NodeName(u) == "meaning" && IsI(World::Arg(u, 1)); };
+    auto sayBy = [&](uint32_t u) { return World::T(u).k == TK::App && World::Arity(u) == 2 && NodeName(u) == "saying" && IsI(World::Arg(u, 1)); };
+    uint32_t mean = Find(t, meanBy), say = Find(t, sayBy);
+    bool neg = false;
+    World::Positive(t, neg);
+    std::string ts = TermStr(t);
+    if (mean && (neg || ts.find("not(") != std::string::npos || ts.find("QUESTION") != std::string::npos)) {  //that is not what I meant
+      admitted = who; admitAt = LastSaid(who); return true;
+    }
+    if (say && World::T(World::Arg(say, 2)).k == TK::App && NodeName(World::Arg(say, 2)) == "but") {  //I said X but Y
+      uint32_t b = World::Arg(say, 2);
+      return Replace(Said(who, World::Arg(b, 1)), World::Arg(b, 2));
+    }
+    if (mean && say) { return Replace(Said(who, World::Arg(say, 2)), World::Arg(mean, 2)); }  //when I said X, I meant Y
+    if (mean) { return Replace(LastSaid(who), World::Arg(mean, 2)); }  //I meant Y
+    if (say && ts.find("should(") != std::string::npos) { return Replace(LastSaid(who), World::Arg(say, 2)); }  //I should have said Y
+    bool owned = false;  //I was wrong, that was a mistake, I made a mistake, I misspoke
+    if (x.k == TK::App && World::Arity(t) == 1) {
+      uint32_t c = World::Untensed(t, neg);
+      if (!neg && World::T(c).k == TK::App) {
+        bool subj = World::Arity(c) >= 1 && (IsI(World::Arg(c, 1)) || World::Name(World::Arg(c, 1)) == "that" || World::Name(World::Arg(c, 1)) == "it");
+        if (subj && World::Arity(c) == 1 && Error(c)) { owned = true; }  //I misspoke
+        if (subj && World::Arity(c) == 2 && (NodeName(c) == "being" || NodeName(c) == "making") && Find(World::Arg(c, 2), [](uint32_t u) { return Error(u); })) { owned = true; }
+      }
+    }
+    if (owned) { admitted = who; admitAt = LastSaid(who); return true; }
+    if (x.k == TK::Sym && Error(t)) { admitted = who; admitAt = LastSaid(who); return true; }  //oops
+    if (admitted == who && IsStatement(t)) { admitted = 0; return Replace(admitAt, t); }  //I was wrong. the dog slept
+    /*bool dn = false, sn = false;  //a bare contradiction admits nothing: it asks which (Did the dog run?)
+    uint32_t denied = World::Untensed(t, dn);
+    if (dn) {  //the dog barked. the dog did not bark: what they just said, taken back (and this told)
+      int i = LastSaid(who);
+      if (i >= 0 && TermStr(World::Untensed(journal[i].raw, sn)) == TermStr(denied) && !sn) { Redo(i, nullptr); }
+    }*/
     return false;
   }
-  //Text heard from who a correction? Then it's done: back to before what they said, heard again as meant
-  bool Corrected(const std::string& who, const std::string& text) {
-    std::string was, meant;
-    if (!Meant(text, was, meant)) { return false; }
-    int at = -1;
-    size_t pos = 0, len = 0;
-    for (int i = (int)journal.size() - 1; i >= 0 && at < 0; i--) {
-      if (journal[i].who != who) { continue; }
-      std::string t = journal[i].text;
-      if (was.empty()) {  //I meant ...: the last sentence they said
-        size_t end = t.find_last_not_of(" \t\n.!?\"'");  //its last word, before the end marks
-        if (end == std::string::npos) { continue; }
-        size_t cut = t.find_last_of(".!?", end);
-        pos = t.find_first_not_of(" \t\n\"'", cut == std::string::npos ? 0 : cut + 1);
-        len = end + 1 - pos;
-        at = i;
-      } else if (size_t p = Lower0(t).find(Lower0(was)); p != std::string::npos) { pos = p; len = was.size(); at = i; }
-    }
-    if (at < 0) { corrected = "I don't remember you saying that."; replyFrom = world.replies.size(); return true; }
-    std::vector<Heard1> after(journal.begin() + at + 1, journal.end());
-    Heard1 e = journal[at];
+  //Statement i (a journal index) was meant as y (a statement, or a phrase for its like): heard again so. Done?
+  bool Replace(int i, uint32_t y) {
+    if (i < 0) { corrected = "I don't remember you saying that."; replyFrom = world.replies.size(); return true; }
+    if (!Speaker::IsClause(y)) { y = PutFor(journal[i].raw, y); }
+    if (!y) { return false; }
+    Speaker sp;
+    bool ok;
+    std::string text = sp.Say(y, ok);
+    Redo(i, &text);
+    return true;
+  }
+  //Back to before journal entry i, then it heard as text (nullptr: not at all) and everything after it again
+  void Redo(int i, const std::string* text) {
+    if (i < 0 || i >= journal.size()) { return; }
+    std::vector<uint32_t> bad = Tainted(journal[i]);
+    std::vector<Heard1> after(journal.begin() + i + 1, journal.end());
+    Heard1 e = journal[i];
+    uint32_t now = world.speaker, lis = world.listener;
     tree = e.tree;
     world = e.world;
     context = e.context;
-    journal.resize(at);
-    std::string fixed = e.text.substr(0, pos) + meant + e.text.substr(pos + len);
-    Hear(e.who, fixed, e.learn);
-    for (const Heard1& h : after) { Hear(h.who, h.text, h.learn); }
+    journal.resize(i);
+    replaying = true;
+    if (text) { Rehear(e.speaker, *text, e.learn); }
+    for (const Heard1& h : after) { Rehear(h.speaker, h.text, h.learn); }
+    replaying = false;
+    world.speaker = now;
+    world.listener = lis;
+    Unthink(bad, e.at);
+    whysThought = std::min(whysThought, world.whys.size());
     corrected = "I see.";
     replyFrom = world.replies.size();
-    return true;
+  }
+  void Rehear(uint32_t who, const std::string& text, bool learn) {
+    world.speaker = who;
+    if (!world.ents[who].reference && who != SELF) { world.listener = who; }
+    Understand(text, learn);
+  }
+  //What rests on what e was heard as: the facts it became, conclusions drawn from them, explanations of them,
+  //questions about them (their meanings, as said and with referents put in)
+  std::vector<uint32_t> Tainted(const Heard1& e) {
+    std::set<uint32_t> bad(e.became.begin(), e.became.end());
+    for (bool more = true; more;) {
+      more = false;
+      for (const Fact& f : world.facts) {
+        if (bad.contains(f.term)) { continue; }
+        for (const Reason& r : f.why) { if (std::ranges::any_of(r.premises, [&](uint32_t p) { return bad.contains(p); })) { bad.insert(f.term); more = true; break; } }
+      }
+      for (const World::Hyp& h : world.hyps) { if (bad.contains(h.act) && !bad.contains(h.claim)) { bad.insert(h.claim); more = true; } }
+      for (const World::Confirm& k : world.confirming) { if (bad.contains(k.act) && !bad.contains(k.reason)) { bad.insert(k.reason); more = true; } }
+    }
+    std::vector<uint32_t> out;
+    std::vector<bool> said(world.ents.size(), true);
+    for (uint32_t b : bad) {
+      out.push_back(World::Untensed0(b));
+      out.push_back(World::Untensed0(world.Speakable(b, said)));
+    }
+    return out;
+  }
+  //Its thoughts since moment from that rest on what's bad (Tainted): dropped, with what it said and asked of them
+  void Unthink(const std::vector<uint32_t>& bad, int from) {
+    std::set<uint32_t> b(bad.begin(), bad.end());
+    auto rests = [&](uint32_t t) { return t && Find(t, [&](uint32_t u) { return b.contains(World::Untensed0(u)); }); };
+    for (int i = (int)thoughts.size() - 1; i >= 0; i--) {
+      if (thoughtAt[i] < from || !rests(thoughtTerms[i])) { continue; }
+      std::string s = thoughts[i];
+      thoughts.erase(thoughts.begin() + i);
+      thoughtTerms.erase(thoughtTerms.begin() + i);
+      thoughtAt.erase(thoughtAt.begin() + i);
+      std::erase(said, s);
+      std::erase(asking, s);
+      for (const char* k : {"ask ", "tell ", ""}) { thought.erase(k + s); }
+    }
   }
 
   //Writes the dictionary to dir/dict.bin
@@ -224,7 +398,23 @@ struct Tai {
     }
     while (!h.Done()) {  //one at a time: what one teaches, the next can use
       rs.push_back(::Read(h.Next(), verbose, learn));
-      if (rs.back().full) { world.heard = rs.back().toks; world.Absorb(rs.back().terms[0]); NoteLetters(rs.back().terms[0]); }
+      //if (rs.back().full) { world.heard = rs.back().toks; world.Absorb(rs.back().terms[0]); NoteLetters(rs.back().terms[0]); }
+      if (!rs.back().full) { continue; }
+      uint32_t t = rs.back().terms[0];
+      bool told = !defining && world.speaker != SELF && !world.ents[world.speaker].reference;
+      if (told && !replaying && Admits(t)) { continue; }  //I meant ..., I was wrong, oops, ... (CORRECTIONS)
+      bool kept = !defining && !world.ents[world.speaker].reference;
+      if (kept) {  //what it was like before: to go back to if misunderstood
+        std::string sen;
+        for (const std::string& w : rs.back().toks) { sen += (sen.empty() ? "" : " ") + w; }
+        journal.push_back({world.speaker, sen, t, learn, tree, world, context, {}, world.now});
+        if (journal.size() > JOURNAL_MAX) { journal.pop_front(); }
+      }
+      size_t a0 = world.absorbed.size();
+      world.heard = rs.back().toks;
+      world.Absorb(t);
+      NoteLetters(t);
+      if (kept) { journal.back().became.assign(world.absorbed.begin() + std::min(a0, world.absorbed.size()), world.absorbed.end()); }
     }
     return rs;
   }
@@ -500,13 +690,14 @@ struct Tai {
   /* Text said by someone in particular (a name: "John"), so its claims are weighed by their trust (Belief.h):
      what John says and what Mary says can disagree, and the more trusted wins. "" = whoever is talking (@2) */
   std::vector<Reading> Hear(const std::string& who, const std::string& text, bool learn = false) {
-    if (Corrected(who, text)) { return {}; }  //when I said ..., I meant ... (CORRECTIONS)
-    journal.push_back({who, text, learn, tree, world, context});  //what it was like before: to go back to if misunderstood
-    if (journal.size() > JOURNAL_MAX) { journal.pop_front(); }
+    //if (Corrected(who, text)) { return {}; }  //when I said ..., I meant ... (CORRECTIONS)
+    //journal.push_back({who, text, learn, tree, world, context});  //what it was like before: to go back to if misunderstood
+    //if (journal.size() > JOURNAL_MAX) { journal.pop_front(); }
     uint32_t was = world.speaker;
     world.speaker = who.empty() ? SPEAKER : world.Named(MkSym(syms.Get(who + "*")));
     if (!world.ents[world.speaker].reference && world.speaker != SELF) { world.listener = world.speaker; }  //whoever spoke last is who it answers (World.h LISTENER), not WordNet
     std::vector<Reading> rs = Understand(text, learn);
+    if (admitted && admitted == world.speaker) { admitted = 0; Redo(admitAt, nullptr); }  //I was wrong (and nothing said instead): taken back
     world.speaker = was;
     return rs;
   }
@@ -597,6 +788,13 @@ struct Tai {
       else if (uint32_t u = world.Unclear(act, act)) { s += " " + Unend(SayTerm(World::Arg(u, 2))) + "."; }  //maybe this, maybe that
       Thinks(s, answer ? answer : act);
     }
+    for (int l : world.recognized) {  //a story told again (World.h LIFE)
+      int first = world.lines[l].same;
+      uint32_t told = world.ToldBy(first);
+      std::vector<bool> said(world.ents.size(), true);
+      Thinks("I have heard this story before" + std::string(told ? ": " + Lower1(Unend(SayTerm(world.Speakable(told, said)))) : "") + ".", told);
+    }
+    world.recognized.clear();
   }
   /* Does a reading say something: a statement, question, command or interjection (yes), or a bare answer when this
      mind is waiting for one? "x is a number x(y+1)" segments as x + is a number x(y+1)?: x alone says nothing */
@@ -721,6 +919,7 @@ struct Tai {
   std::vector<std::string> Opinions() {
     std::vector<std::string> out;
     for (const Fact* f : world.Opinions()) {
+      if (world.Old(f)) { continue; }  //formed in an earlier session (World.h LIFE)
       std::vector<bool> said(world.ents.size(), true);
       uint32_t t = world.Speakable(f->term, said);
       if (!f->sure.Believed()) { t = f->sure.Doubted() ? World::Negated(t) : World::Probably(t); }
@@ -829,7 +1028,7 @@ struct Tai {
     std::vector<std::string> out;
     std::vector<bool> said(world.ents.size(), true);
     for (const Fact& f : world.facts) {
-      if (f.Heard() || f.generic || f.why.empty()) { continue; }
+      if (f.Heard() || f.generic || f.why.empty() || world.Old(&f)) { continue; }  //not one drawn in an earlier session (World.h LIFE)
       uint32_t t = f.sure.Believed() ? f.term : f.sure.Doubted() ? World::Denied(f.term) : f.reasoned > 0 ? World::Probably(f.term) : 0;
       if (!t) { continue; }
       Speaker sp;
@@ -896,6 +1095,7 @@ struct Tai {
     std::vector<std::string> out;
     std::vector<bool> said(world.ents.size(), true);
     for (const World::Goal& g : world.Goals()) {
+      if (world.Old(g.fact)) { continue; }  //held in an earlier session's story (World.h LIFE)
       const Entity& e = world.ents[g.owner];
       std::string nm = e.name ? World::Name(e.name) : e.kind ? tree.Name(e.kind) : "";
       while (nm.ends_with("*")) { nm.pop_back(); }
