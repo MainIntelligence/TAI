@@ -742,14 +742,6 @@ expects: once upon a time there was a pig. the pig built a house. the pig saved 
 feels: once upon a time there was a pig. the pig built a house. the pig saved his brothers. => The pig saved his brothers: the pig's brothers relieved
 //EXPLAINING: an act's explanations weighed (kind or wanting something back, until more is seen), unclear whys asked;
 //NEEDS: a need state is a goal (hungry => eat, cold => get warm); PAIRS: what follows what, told (when ...) or seen twice
-explains: a stranger gave me a gift. => The stranger gave you the gift: the stranger was kind 0.42, the stranger wanted to get something from you 0.33
-explains: a stranger gave me a gift. he asked me for money. => The stranger gave you the gift: the stranger wanted to get something from you 0.81, the stranger was kind 0.08
-explains: a stranger gave me a gift. he helped me. => The stranger gave you the gift: the stranger was kind 0.48, the stranger wanted to get something from you 0.38 | The stranger helped you: the stranger was kind 0.42, the stranger wanted to get something from you 0.33
-explains: a stranger gave me a gift. he is kind. => The stranger gave you the gift: the stranger was kind 1, the stranger wanted to get something from you 0
-read: a stranger gave me a gift. why did the stranger give me a gift? => The stranger gave you the gift because the stranger was possibly kind or the stranger possibly wanted to get something from you.
-whys: a stranger gave me a gift. => Why did the stranger give you the gift? The stranger was possibly kind or the stranger possibly wanted to get something from you.
-turns: [Mary] a stranger gave me a gift. => Why did the stranger give you the gift?
-turns: [Mary] a stranger gave me a gift. | [Mary] he wants money. | [Mary] why did the stranger give me a gift? => Why did the stranger give you the gift? The stranger probably gave you a gift because the stranger probably wanted to get something from you.
 turns: [Mary] once upon a time there were three little pigs. the first pig built a house of straw. a zorp came to the first house. => Why did the zorp come to the house?
 expects: the wolf was hungry. => The wolf will probably eat. (0.44)
 expects: I am cold. => You will probably get warm. (0.44)
@@ -764,3 +756,19 @@ expects: we dressed. the dog hid under the bed. we dressed. =>
 expects: Levi was challenged. he got emotional. Levi was challenged. he got emotional. Levi was challenged. => Levi will probably get emotional. (0.67)
 read: if a cup is cracked it is fragile. my cup is cracked. is my cup fragile? => Yes, your cup is fragile.
 whys: once upon a time there were three little pigs. the first pig built a house of straw. a wolf came to the first house. he wanted to eat the first pig. the first pig ran to the second house. => Why did the wolf come to the first house? The wolf probably wanted to eat the pig. | Why did the pig run to the second house? The pig was probably afraid.
+//MOTIVES: why acts are done is learned from reasons told, on the class of action and the kind of doer
+explains: a stranger gave me a gift. => 
+whys: a stranger gave me a gift. => Why did the stranger give you the gift?
+read: a stranger gave me a gift. why did the stranger give me a gift? => I do not know.
+explains: a stranger gave me a gift. he wants money. a stranger gave Mary a gift. => The stranger gave you the gift: the stranger wants money 1 | The stranger gave Mary the gift: the stranger wanted money 0.5
+explains: a stranger gave me a gift. he wants money. a stranger gave Mary a gift. he wants money. a stranger gave John a gift. => The stranger gave you the gift: the stranger wants money 1 | The stranger gave Mary the gift: the stranger wanted money 1 | The stranger gave John the gift: the stranger wanted money 0.67
+explains: a stranger gave me a gift. he wants money. a stranger gave Mary a gift. he is kind. a stranger gave John a gift. => The stranger gave you the gift: the stranger wants money 1 | The kind stranger gave Mary the gift: the kind stranger is kind 1, the kind stranger wanted money 0 | The stranger gave John the gift: the stranger was kind 0.33, the stranger wanted money 0.33
+read: a stranger gave me a gift because he is kind. a stranger gave Mary a gift. why did the stranger give Mary a gift? => The stranger gave Mary the gift because the stranger was possibly kind.
+explains: a stranger gave me a gift. he wants money. a stranger helped Mary. => The stranger gave you the gift: the stranger wants money 1 | The stranger helped Mary: the stranger wanted money 0.33
+explains: a stranger gave me a gift. he asked me for money. he wants money. a stranger helped Mary. he asked her for money. => The stranger gave you the gift: the stranger wants money 1 | The stranger helped Mary: the stranger wanted money 0.43
+explains: a stranger gave me a gift. he is kind. => The stranger gave you the gift: the stranger is kind 1
+expects: a stranger gave me a gift. he wants money. a stranger gave Mary a gift. => The stranger will probably get money. (0.6) | The stranger will probably get money. (0.3)
+read: [Mary] a stranger gave me a gift. [Mary] because he is kind. [Mary] a stranger gave John a gift. [Mary] why did the stranger give John a gift? => The stranger gave John the gift because the stranger was possibly kind.
+turns: [Mary] a man gave me a gift. | [Mary] because he is kind. | [Mary] a man gave John a gift. | [Mary] why did the man give John a gift? => Why did the man give you the gift? Why did the man give John the gift? The man gave John the gift because the man was possibly kind.
+turns: [Mary] a man gave me a gift. | [Mary] he wants money. | [Mary] why did the man give me a gift? => Why did the man give you the gift? The man gave you the gift because the man wants money.
+explains: once upon a time there were three little pigs. the first pig built a house of straw. a wolf came to the first house. he wanted to eat the first pig. the first pig ran to the second house. => The wolf came to the first house: the wolf wanted to eat the pig 1 | The pig ran to the second house: the pig was afraid 0.73

@@ -121,8 +121,10 @@ marked `PROBLEM:` and finished work marked `DONE:`.
   came to the first house": wolves are carnivorous, feeding on animals, so probably to eat the first pig), goals
   become outcomes whose likelihood events move, and saving someone ends a harm (or says there was one). Events
   that move the outcomes are remembered longer. `./tai -idle 0 "<story>"` shows its thoughts while reading.
-- Explaining (World.h EXPLAINING): an act's possible reasons are kept with likelihoods ("a stranger gave me a gift":
-  kind 0.42, wants something back 0.33) and weighed by what follows; when none is clear, it can ask why. Needs
+- Explaining (World.h EXPLAINING, MOTIVES): an act's possible reasons are kept with likelihoods, learned rather
+  than listed: the first "a stranger gave me a gift" is a question; told "he wants money", the next gift is
+  possibly that, and after a few, probably. Motives are kept on the class of action and the kind of doer, and
+  acts that came before a reason before count as evidence for it. When none is clear, it can ask why. Needs
   are goals (hungry => eat, cold => get warm). Pairs (World.h PAIRS): what follows what, told ("when china is
   dropped it breaks") or seen ("we dressed. the dog hid under the bed." twice), predicted next time.
 - Homograph adjectives are told apart by what they describe: "a great idea" (goodness) vs "n is greater than m"
