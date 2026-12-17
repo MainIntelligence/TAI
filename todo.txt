@@ -254,8 +254,16 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
  //PROBLEM: a trait told right after an unexplained act is taken as its reason (done: Motivating, else Confirm)
  - corrections (TAI.h CORRECTIONS): journal with snapshots, when I said ..., I meant ... replays; memory (Data/mind),
    -talk, -nosave
- PROBLEM: corrections are recognized by their words, not parsed; its own thoughts since the misreading stay
- PROBLEM: episodes (what it was told) aren't kept between sessions, only what it learned from them
+ //PROBLEM: corrections are recognized by their words, not parsed; its own thoughts since the misreading stay (done)
+ //PROBLEM: episodes (what it was told) aren't kept between sessions, only what it learned from them (done: LIFE)
+ - corrections by meaning (Admits, Replace, Redo, Tainted, Unthink); life timeline (Branch, Recognize, StoryOf,
+   StoryQ, LifeStr/LoadLife, Data/mind/life.txt with thoughts); dictionary: mean, misspeak, remember, story, mistake,
+   wrong, actually, oops, sorry
+ PROBLEM: corrections reach only this session's last JOURNAL_MAX sentences; what thinking did since (definitions read,
+   opinions) is redone only as far as hearing again redoes it
+ PROBLEM: a story has no title (found by what's in it); a retelling's facts stay on its own line beside the first's
+ PROBLEM: only once upon a time opens a story; true accounts aren't branched (yesterday, in 1990)
+ PROBLEM: an entity's measured ranges (MEASURES) and listener requests aren't kept between sessions
  PROBLEM: pattern kinds are node IDs in experience.txt: a re-imported dictionary renumbers them
  PROBLEM: "because he is kind. a man gave John a gift" reads as a fronted because (punctuation is only a cue)
  PROBLEM: pairs are kept for the session only, by kind (no generalizing up the tree: cups and glasses break => brittle)

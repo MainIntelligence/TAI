@@ -79,3 +79,6 @@ fell: fall PAST
 fallen: fall PARTICIPLE
 let: let PRESENT; let BARE; let PAST; let PARTICIPLE
 hurt: hurt PRESENT; hurt BARE; hurt PAST; hurt PARTICIPLE
+meant: mean PAST; mean PARTICIPLE
+misspoke: misspeak PAST
+misspoken: misspeak PARTICIPLE
