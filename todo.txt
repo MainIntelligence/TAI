@@ -247,7 +247,12 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
    though a guess answers), Tai::Explanations, test mode explains:
  - needs (World.h NEEDS): seeks in the dictionary, NeedOf, Need; outcomes intent x success
  - pairs (World.h PAIRS): Pattern with roles, TellPair (when), Observe, Follows; Happens (events again), Told (polarity)
- PROBLEM: explanation priors are fixed (how often strangers who give want something back should be learned)
+ //PROBLEM: explanation priors are fixed (how often strangers who give want something back should be learned) (done: MOTIVES)
+ - motives (World.h MOTIVES): learned from told reasons (because, a goal after, a trait while unclear, a bare because
+   answer), kept per verb concept and doer kind, priors from counts, evidence ratios from acts before the reason
+ PROBLEM: motives and their counts last only the session (not saved in the dictionary)
+ PROBLEM: "because he is kind. a man gave John a gift" reads as a fronted because (punctuation is only a cue)
+ PROBLEM: a trait told right after an unexplained act is taken as its reason (the wolf came. the wolf was big.)
  PROBLEM: pairs are kept for the session only, by kind (no generalizing up the tree: cups and glasses break => brittle)
  PROBLEM: "we put our clothes on" / "we got dressed" segment badly (put ... on, got dressed)
  PROBLEM: things' rules (cracked => fragile) work only when told (RULES); none are known beforehand

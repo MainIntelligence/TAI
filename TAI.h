@@ -499,6 +499,7 @@ struct Tai {
      mind is waiting for one? "x is a number x(y+1)" segments as x + is a number x(y+1)?: x alone says nothing */
   static constexpr const char* NOT_UNDERSTOOD = "I don't understand what you're trying to say.";
   static bool Meaningful(const Reading& r, bool waiting) {
+    if (r.terms.size() == 1 && World::Because(r.terms[0]) != r.terms[0]) { return true; }  //because he is kind: an answer to why (World.h MOTIVES)
     if (!r.full || r.terms.size() != 1) { return false; }
     uint32_t t = r.terms[0];
     if (Speaker::IsClause(t) || waiting || World::Praise(t)) { return true; }  //good job: praise (World.h SHARING)
