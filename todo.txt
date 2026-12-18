@@ -295,7 +295,11 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
  PROBLEM: an act told without its doer brought there (Mary picked up the marble in the garden, from the kitchen) doesn't move them there
  PROBLEM: a closed box hides what's in it from sight; containers are all open
  PROBLEM: knowledge profiles: what someone knows, by item or by whole class (knows nothing of medicine but aspirin; knows all we know of birds but not penguins)
- PROBLEM: goals by type for everyone (living things want to live, animals not to be hungry, thirsty, tired) (expectations worked out as theirs: done, OUTCOMES inside AsThem)
+ //PROBLEM: goals by type for everyone (living things want to live, animals not to be hungry, thirsty, tired) (expectations worked out as theirs: done, OUTCOMES inside AsThem) (done: World.h KIND GOALS, the dictionary's wants / avoids)
+ PROBLEM: a kind's goals don't make needs yet (a need is still the state's seeks), and there are no plants or living things above animal in the tree for wants living to sit on
+ PROBLEM: getting away is the only answer to harm foreseen (hiding, fighting, asking for help aren't weighed), and why did the pig run? says afraid, not that it didn't want to be eaten
+ PROBLEM: does a dog want to be cold? reads cold as blunt (said of an animal, nothing about weather)
+ PROBLEM: knowledge profiles next: by item and by whole class, and by kind (mathematicians know math): the type tree as the classes
  PROBLEM: feeding someone doesn't end their hunger (John fed the wolf: the wolf will still probably eat)
  PROBLEM: will the wolf eat? after it ate is I do not know: a goal met isn't said as what happened
  PROBLEM: what someone expects of another's plans needs those plans to reach them (told or seen): what they'd guess of a kind's drives does (ThinkAs re-explains acts)

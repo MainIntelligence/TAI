@@ -894,3 +894,16 @@ read: Mary and Anne are here. the wolf was hungry. what does Mary expect to happ
 read: Mary and Anne are here. the wolf was hungry. Mary left. the wolf ate. what does Mary expect? does Anne think that the wolf will eat? => Mary thinks the wolf will probably eat. Anne probably does not think the wolf will eat.
 read: Mary and Anne are here. Mary left. John told Anne that he wanted to eat the cake. what does Anne expect? what does Mary expect? => Anne thinks John will probably eat the cake. I do not know.
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. what does the third pig expect? => The third pig thinks the wolf will probably eat the first pig.
+//KIND GOALS (World.h): what everything of a kind wants, never told (the dictionary's wants / avoids: animal wants living, avoids hungry thirsty tired cold); harm to it is against them; one who foresees harm to themselves (from their view) gets away
+read: does a pig want to live? => Yes, a pig wants to live.
+read: does a pig want to die? => No, a pig does not want to die.
+read: does the wolf want to be hungry? => No, the wolf does not want to be hungry.
+read: John was hungry. does John want to be hungry? => No, John does not want to be hungry.
+read: does a stone want to live? => I do not know.
+read: what does a pig want? => A pig wants to live and a pig does not want to be hungry or thirsty or tired or cold.
+read: the wolf was hungry. what does the wolf want? => The wolf probably wants to eat.
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. what will the first pig do? => The first pig will probably run away from the wolf.
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. what will the third pig do? => I do not know.
+read: Mary and Anne are here. Mary left. the wolf was hungry. the wolf came to Mary. what will Mary do? => Mary will probably run away from the wolf.
+read: Mary and Anne are here. Mary left. the wolf was hungry. the wolf came to Anne. what will Mary do? => I do not know.
+read: Mary and Anne are here. the wolf was hungry. the wolf came to Anne. what will Anne do? => Anne will probably run away from the wolf.

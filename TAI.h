@@ -1037,6 +1037,19 @@ struct Tai {
     }
     return out;
   }
+  /* What someone or something of a kind wants as its kind does (World.h KIND GOALS: the dictionary's wants / avoids):
+     "pig" => "A pig wants to live.", "A pig does not want to be hungry or thirsty or tired or cold."; a referent's name
+     ("the wolf", "John") for theirs; empty if its kind says nothing */
+  std::vector<std::string> Wants(const std::string& who) {
+    uint32_t id = Referent(who), k = 0;
+    if (!id) {
+      for (uint32_t sn : tree.SensesOf(who)) { if (tree.Branch(tree.senses[sn].node) == "noun") { k = tree.senses[sn].node; break; } }
+      if (!k) { return {}; }
+    }
+    std::vector<std::string> out;
+    for (uint32_t t : world.KindGoals(id, k)) { out.push_back(SayTerm(t)); }
+    return out;
+  }
   /* Time passes without anything said (World.h FORGETTING): n moments, in which what isn't important or used fades;
      what fell under recall is forgotten (its episode; what it taught stays) */
   void Pass(int n) { world.Pass(n); FadeThoughts(); }

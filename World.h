@@ -208,6 +208,7 @@ struct World {
       return false;
     };
     if (!fiction(t)) { return; }
+    if (asThem) { return; }  //their view of a story is on the story's line (ThinkAs): once upon a time doesn't open another
     //lines.push_back({"story " + std::to_string(lines.size()), false});
     //line = lines.size() - 1;
     Branch();
@@ -4186,8 +4187,15 @@ struct World {
     if (tree.Name(NodeOf(Head(t))) == "how" && Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION") { replies.push_back({t, DontKnow()}); return; }  //how did ...? not a fact
     if (uint32_t r = ShouldQ(t)) { replies.push_back({t, r}); return; }  //what should I eat? (CHOOSING)
     if (uint32_t who = HappenedQ(t)) { uint32_t r = HappenedTo(who); replies.push_back({t, r ? r : DontKnow()}); return; }  //what happened to the first house?
+    if (uint32_t r = WantQ(t)) { replies.push_back({t, r}); return; }  //does a pig want to live? (KIND GOALS)
     if (uint32_t r = WorldQ(t)) { replies.push_back({t, r}); return; }  //where does Mary think the marble is? (WORLDS)
-    if (uint32_t who = DoQ(t)) { uint32_t r = WhatNext(who); replies.push_back({t, r ? r : DontKnow()}); return; }  //what will the dog do? (WORLDS)
+    //if (uint32_t who = DoQ(t)) { uint32_t r = WhatNext(who); replies.push_back({t, r ? r : DontKnow()}); return; }  //what will the dog do? (WORLDS)
+    if (uint32_t who = DoQ(t)) {  //what will the dog do? (WORLDS) what they're after, else what they'd do about a harm they foresee (KIND GOALS)
+      uint32_t r = WhatNext(who);
+      if (!r && !imagining) { r = Defend(who); }
+      replies.push_back({t, r ? r : DontKnow()});
+      return;
+    }
     if (HappenQ(t)) { uint32_t r = WhatNext(); replies.push_back({t, r ? r : DontKnow()}); return; }  //what will happen? (OUTCOMES)
     if (uint32_t r = StoryQ(t)) { replies.push_back({t, r}); return; }  //do you remember the story about the wolf? (LIFE)
     if (uint32_t r = Story(t)) { replies.push_back({t, r}); return; }  //which pig saved his brothers? what happened first?
@@ -5194,7 +5202,8 @@ struct World {
     }
     for (const Drive& d : Drives(ents[a].kind)) {  //what its kind does to others: to eat the first pig
       for (uint32_t r : others) {
-        if (!ents[r].kind || !tree.Is(ents[r].kind, d.to)) { continue; }
+        //if (!ents[r].kind || !tree.Is(ents[r].kind, d.to)) { continue; }
+        if (!KindOf(r) || !tree.Is(KindOf(r), d.to)) { continue; }  //Mary: a person, so an animal
         add(MkApp(d.verb, {Ref(a), Ref(r)}), 0, r, GUESS_P * d.share, "drive");
         break;
       }
@@ -7441,6 +7450,164 @@ struct World {
     h.why = "need";
     hyps.push_back(h);
     return true;
+  }
+
+  /******************** KIND GOALS ***********************/
+  /* What everything of a kind wants, never told: standing goals, the dictionary's wants / avoids on a kind, inherited
+     (animal: wants living; avoids hungry thirsty tired cold hurt). They answer what someone wants of themselves:
+       does a pig want to live?            Yes, a pig wants to live.
+       does the wolf want to be hungry?    No, the wolf does not want to be hungry. (a state avoided)
+       does a pig want to die / be eaten?  No (harm to it: the verb's harm flag, harm subject for dying)
+       what does the wolf want?            an open goal of its own first (the wolf was hungry: to eat), else its kind's
+     and what someone does about a harm they foresee to themselves (what will the first pig do?): worked out from their
+     view (OutlookOf), a harm to them that their kind avoids is got away from: The first pig will probably run away from
+     the wolf. (FLEE_P times how likely they think the harm is)
+     PROBLEM: a kind's goals don't make needs (a need is still the state's seeks); wanting what others want (a mother
+     her child's) and goals of purpose (a job, a game) aren't kinds' yet
+     PROBLEM: does a dog want to be cold? with nothing about weather reads cold as blunt (said of an animal): unanswered
+     PROBLEM: getting away is the only answer to a harm foreseen; hiding, fighting, asking for help aren't weighed */
+  static constexpr float FLEE_P = 0.8f;  //one who foresees harm to themselves tries to get away
+  //What kind k's dictionary lists under key, from its nearest ancestor that says (animal: avoids hungry ...)
+  std::vector<std::string> KindList(uint32_t k, const char* key) const {
+    if (!k) { return {}; }
+    for (uint32_t a : tree.Lineage(k)) { if (const Prop* p = tree.PropOf(a, key)) { return p->words; } }
+    return {};
+  }
+  //A referent's kind: its own, or a person if it's someone by name (John)
+  uint32_t KindOf(uint32_t id) const {
+    if (!id || id >= ents.size()) { return 0; }
+    return ents[id].kind ? ents[id].kind : IsPerson(ents[id]) ? Concept("person") : 0;
+  }
+  //The kind a subject term is: a referent's kind, or the kind a(pig) names
+  uint32_t KindOfTerm(uint32_t s) const {
+    if (uint32_t id = RefId(s); id && id < ents.size()) { return KindOf(id); }
+    uint32_t w = KindWord(s);
+    return w ? NodeOf(w) : 0;
+  }
+  //Does s (a referent, or a kind: a pig), of kind k, want clause c by what its kind wants? 1 wants (living), 0 doesn't
+  //(a state avoided, harm to it), -1 its kind says nothing of it
+  int KindWants(uint32_t k, uint32_t s, uint32_t c) const {
+    std::vector<std::string> wants = KindList(k, "wants"), avoids = KindList(k, "avoids");
+    if (wants.empty() && avoids.empty()) { return -1; }
+    auto same = [&](uint32_t a) { return a == s || (RefId(a) && RefId(a) == RefId(s)) || (!RefId(s) && KindWord(a) && KindWord(a) == KindWord(s)); };
+    auto in = [](const std::vector<std::string>& l, const std::string& w) { return std::ranges::find(l, w) != l.end(); };
+    if (T(c).k == TK::App && Arity(c) == 1 && Name(Head(c)) == "not") { int w = KindWants(k, s, Arg(c, 1)); return w < 0 ? w : 1 - w; }  //not to be hungry
+    if (HeadName(c) == "being" && Arity(c) == 2 && same(Arg(c, 1))) {
+      std::string a = NodeName(Arg(c, 2));
+      if (in(avoids, a)) { return 0; }
+      if (in(wants, a)) { return 1; }
+    }
+    uint32_t vc = VerbClause(c);
+    if (!vc) { return -1; }
+    bool subj = false;
+    if (Harms(Head(vc), subj)) {  //to die, to be eaten
+      if (subj && same(Arg(vc, 1))) { return 0; }
+      if (!subj && Arity(vc) >= 2 && same(Arg(vc, 2))) { return 0; }
+    }
+    if (in(wants, HeadName(vc)) && same(Arg(vc, 1))) { return 1; }  //to live
+    return -1;
+  }
+  //What s (of kind k) wants as its kind does, said: wanting(s, living(s)), and not wanting the states it avoids
+  std::vector<uint32_t> KindGoalsOf(uint32_t k, uint32_t s) const {
+    std::vector<uint32_t> out;
+    uint32_t w = Word("wanting", "action");
+    for (const std::string& v : KindList(k, "wants")) {
+      uint32_t n = Concept(v.c_str());
+      if (n && tree.Branch(n) == "action") { out.push_back(MkApp(w, {s, MkApp(Word(v, "action"), {s})})); }
+    }
+    std::vector<uint32_t> as;
+    for (const std::string& v : KindList(k, "avoids")) { if (!tree.SensesOf(v).empty()) { as.push_back(Word(v, "adjective")); } }
+    if (!as.empty()) {
+      //uint32_t st = as.size() == 1 ? as[0] : MkApp(Word("or", "conjunction"), as);
+      uint32_t st = as.back();  //hungry or (thirsty or (tired or cold)), as read
+      for (int i = (int)as.size() - 2; i >= 0; i--) { st = MkApp(Word("or", "conjunction"), {as[i], st}); }
+      out.push_back(Negated(MkApp(w, {s, MkApp(Word("being", "action"), {s, st})})));
+    }
+    return out;
+  }
+  //What a referent or a kind (pig: a pig) wants as its kind does, said; empty if its kind says nothing
+  std::vector<uint32_t> KindGoals(uint32_t id, uint32_t k) {
+    uint32_t sub = 0;
+    if (id) { sub = Ref(id); k = KindOfTerm(sub); }
+    else if (k) { uint32_t sn = tree.nodes[k].name; sub = MkApp(Word("a", ""), {MkWord(tree.senses[sn].sym, sn)}); }
+    std::vector<bool> said(ents.size(), true);
+    std::vector<uint32_t> out;
+    for (uint32_t g : KindGoalsOf(k, sub)) { out.push_back(Speakable(Present(g), said)); }
+    return out;
+  }
+  /* does a pig want to live? does the wolf want to be hungry? what does the wolf want? (KIND GOALS), 0 if t isn't one
+     its kind's goals answer */
+  uint32_t WantQ(uint32_t t) {
+    if (Name(Head(t)) != "QUESTION" || Arity(t) != 1) { return 0; }
+    uint32_t in = Arg(t, 1);
+    if (Name(Head(in)) != "PRESENT" || Arity(in) != 1) { return 0; }
+    uint32_t c0 = Arg(in, 1);
+    if (HeadName(c0) != "wanting" || Arity(c0) != 2) { return 0; }
+    asking = true;
+    uint32_t r = Resolve(in);
+    asking = false;
+    bool neg = false;
+    uint32_t c = Untensed(r, neg);
+    if (HeadName(c) != "wanting" || Arity(c) != 2) { return 0; }
+    uint32_t s = Arg(c, 1), x = Arg(c, 2), k = KindOfTerm(s);
+    std::vector<bool> said(ents.size(), true);
+    if (IsWhat(x)) {  //what does the wolf want? its own open goal first, else what its kind wants
+      if (uint32_t id = RefId(s)) {
+        float best = 0;
+        uint32_t aim = 0;
+        for (const Goal& g : Goals(id)) {
+          if (g.status != 'o') { continue; }
+          float p = g.guessed ? g.p : 1;
+          if (p > best) { best = p; aim = g.aim; }
+        }
+        if (aim) {
+          uint32_t a = Present(MkApp(Word("wanting", "action"), {s, aim}));
+          return Speakable(best >= SURE_AT ? a : Probably(a), said);
+        }
+      }
+      std::vector<uint32_t> gs = KindGoalsOf(k, s);
+      if (gs.empty()) { return 0; }
+      for (uint32_t& g : gs) { g = Present(g); }
+      return Speakable(gs.size() == 1 ? gs[0] : MkApp(Word("and", "conjunction"), gs), said);
+    }
+    if (!IsClause(x)) { return 0; }
+    int w = KindWants(k, s, x);
+    if (w < 0) { return 0; }
+    if ((w == 1) != neg) { return MkApp(Word("yes", "interjection"), {Speakable(r, said)}); }
+    return MkApp(Word("no", "interjection"), {Speakable(Present(w == 1 ? c : Negated(c)), said)});
+  }
+  /* What who will do about a harm they foresee to themselves (from their view: OutlookOf's outcomes), if their kind
+     avoids it: get away from whoever would do it. 0 if they foresee none */
+  uint32_t Defend(uint32_t who) {
+    if (!who || who >= ents.size() || !Animate(who)) { return 0; }
+    int ln = LineOf(who);
+    std::vector<Outcome> os;
+    AsThem({who}, ln, [&] {
+      os = Expected(ln);
+      for (Outcome& o : os) {  //the wolf was hungry and came to Anne: to eat, so her (its kind's drive toward hers, and an act toward her)
+        uint32_t vc = VerbClause(o.aim);
+        if (o.victim || !o.owner || !vc || Arity(vc) != 1) { continue; }
+        bool drive = false, toward = false;
+        for (const Drive& d : Drives(ents[o.owner].kind)) { drive |= NodeOf(d.verb) == NodeOf(Head(vc)) && KindOf(who) && tree.Is(KindOf(who), d.to); }
+        for (const Fact& f : facts) {
+          bool n = false, nr = false;
+          if (f.line != ln || f.generic) { continue; }
+          uint32_t c = Told(f, n, nr);
+          toward |= !n && !nr && Agent(c) == o.owner && Toward(c, who, ln, EVER);
+        }
+        if (drive && toward) { o.aim = MkApp(Head(vc), {Arg(vc, 1), Ref(who)}); o.victim = who; }
+      }
+    });
+    uint32_t k = KindOfTerm(Ref(who));
+    for (const Outcome& o : os) {
+      if (!o.owner || o.owner == who || !o.victim || !Among(o.victim, who)) { continue; }
+      if (KindWants(k, Ref(who), o.aim) != 0) { continue; }
+      float p = o.p * FLEE_P;
+      uint32_t run = MkApp(Word("from", "preposition"), {MkApp(Word("away", "adverb"), {MkApp(Word("running", "action"), {Ref(who)})}), Ref(o.owner)});
+      std::vector<bool> said(ents.size(), true);
+      return Speakable(MkApp(MkSym(syms.Get("FUTURE")), {p >= SURE_AT ? run : Probably(run)}), said);
+    }
+    return 0;
   }
 
   /******************** PAIRS ***********************/

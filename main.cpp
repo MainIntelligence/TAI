@@ -547,6 +547,9 @@ void RunApiTests(Tally& t, const std::string& dir) {
     tai.Reply("Mary and Anne are here. the wolf was hungry. Mary left. the wolf ate.");
     std::vector<std::string> em = tai.Expects({"Mary"}), ea = tai.Expects({"Anne"});
     t.Check(em.size() == 1 && em[0].starts_with("Mary thinks the wolf will probably eat.") && ea.empty(), "Expects: what they'd foresee from what they hold", (em.empty() ? "" : em[0]) + " / " + std::to_string(ea.size()));
+    tai.Forget();  //goals every animal has (World.h KIND GOALS)
+    std::vector<std::string> wd = tai.Wants("dog");
+    t.Check(wd.size() == 2 && wd[0] == "A dog wants to live." && wd[1] == "A dog does not want to be hungry or thirsty or tired or cold.", "Wants: a kind's standing goals", wd.empty() ? "" : wd[0] + " | " + wd.back());
     tai.curious = false;
     tai.Forget();
   }
