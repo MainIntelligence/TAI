@@ -285,7 +285,11 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
    Differs, WhatNext, DoQ); Tai::Believes, Where, Imagine, Referent; grammar: Sc (that-clauses), action.dsent, not
    before a place, if fronted before a question; parser NameRel; dictionary: put, hide, return, lie, believe, suppose,
    imagine, back, out, places/imagines flags, calling/naming expect [animal]
- PROBLEM: a view holds only what was seen or told: nothing is reasoned inside it (rules, goals of its own)
+ //PROBLEM: a view holds only what was seen or told: nothing is reasoned inside it (rules, goals of its own) (done: World::ThinkAs, Within, Tai::Thinks)
+ PROBLEM: what we're told someone doesn't know (Mary doesn't know that birds fly) is still theirs when thinking as them
+ PROBLEM: what someone would do or expect isn't worked out as them (what will Mary do? OUTCOMES on their view)
+ PROBLEM: does Tweety not fly? is answered Yes, Tweety does not fly (a negated question over a conclusion)
+ PROBLEM: "Anne is here. Mary is here." reads as one sentence; "Anne met Mary" brings Mary in a moment late
  PROBLEM: who's there is only by leaving and coming back on one timeline, not by place (in the room, behind the door)
  //PROBLEM: a counterfactual takes out all its subject did after, not only what rests on what changed (EXPLAINING) (done: World::DependsOn)
  //PROBLEM: a counterfactual keeps means toward a goal that went (the wolf came to the house, to eat the pig) (done: Supports, its explanations' aims)
