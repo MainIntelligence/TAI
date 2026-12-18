@@ -1019,6 +1019,24 @@ struct Tai {
     }
     return out;
   }
+  /* What someone expects (World.h WORLDS: OutlookOf, what OUTCOMES gives worked out from their view), likeliest first:
+     {"Mary"} => "Mary thinks the wolf will probably eat. (0.44)"; a chain is nested ({"Anne", "Mary"}); empty if a
+     holder isn't known */
+  std::vector<std::string> Expects(const std::vector<std::string>& chain) {
+    std::vector<uint32_t> ids;
+    for (const std::string& w : chain) {
+      uint32_t id = Referent(w);
+      if (!id) { return {}; }
+      ids.push_back(id);
+    }
+    std::vector<std::string> out;
+    for (auto [t, p] : world.OutlookOf(ids)) {
+      std::ostringstream o;
+      o << SayTerm(t) << " (" << std::round(p * 100) / 100 << ")";
+      out.push_back(o.str());
+    }
+    return out;
+  }
   /* Time passes without anything said (World.h FORGETTING): n moments, in which what isn't important or used fades;
      what fell under recall is forgotten (its episode; what it taught stays) */
   void Pass(int n) { world.Pass(n); FadeThoughts(); }
