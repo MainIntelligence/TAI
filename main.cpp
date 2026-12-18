@@ -480,6 +480,54 @@ void RunApiTests(Tally& t, const std::string& dir) {
     t.Check(n > 3 && world.ExperienceStr() == e && e.find("motive\tgiving") != std::string::npos, "experience is kept and read back", e);
     tai.Forget();
   }
+  {  //undoing what sentences did (Undo.h): the mind exactly as it was, and only what changed kept to do it
+    tai.Forget();
+    tai.Reply("the dog barked. a cat is an animal.");
+    World w0 = world;
+    TypeTree t0 = tree;
+    Context c0 = context;
+    tai.Reply("a blorp is a tool. the dog ate the blorp. my cat is big. the cat chased the dog.");
+    size_t noted = tai.Noted();
+    int n = tai.Unhear(4);
+    std::string diff;
+#define DIFF(x) if (!(world.x == w0.x)) { diff += " " #x; }
+    WORLD_REST(DIFF)
+    DIFF(ents) DIFF(facts) DIFF(kinds) DIFF(lines) DIFF(hyps) DIFF(absorbed) DIFF(replies) DIFF(whys) DIFF(guesses) DIFF(opined) DIFF(confirming) DIFF(pairs)
+#undef DIFF
+    if (!(tree == t0)) { diff += " tree"; }
+    if (!(context == c0)) { diff += " context"; }
+    t.Check(n == 4 && diff.empty(), "undoing what was heard puts the mind back as it was", "undid " + std::to_string(n) + ", differs:" + diff);
+    t.Check(noted > 0 && noted < (world.facts.size() + tree.nodes.size()) / 2, "what's kept to undo is what changed, not the whole mind", std::to_string(noted) + " kept, " + std::to_string(world.facts.size() + tree.nodes.size()) + " in the mind");
+    tai.Forget();
+  }
+  {  //thoughts drawn from a misreading dropped, by what they rest on (World::Grounds); the rest kept (CORRECTIONS)
+    tai.Forget();
+    tai.Reply("[Mary] a man gave me a gift.");
+    tai.Run(1);
+    tai.Reply("[Mary] he was tall.");
+    tai.Run(1);
+    tai.Reply("[Mary] when I said he was tall I meant he was kind.");
+    bool why = false, tall = false;
+    for (const std::string& x : tai.thoughts) { why |= x == "Why did the man give you the gift?"; tall |= x.find("tall") != std::string::npos; }
+    std::string ts;
+    for (const std::string& x : tai.thoughts) { ts += x + " | "; }
+    t.Check(why && !tall, "a correction drops the thoughts resting on what was misread, keeps the rest", ts);
+    tai.Forget();
+  }
+  {  //a mind's life and thoughts written and read back (Tai::LifeStr): a story told again kept once, all of it the same
+    tai.Forget();
+    std::string p = "once upon a time there was a dog. the dog built a house. a cat came to the house. ";
+    tai.Reply("[Mary] I will tell you a story called the dog and the cat. " + p);
+    tai.Reply("[John] " + p + "the cat was hungry.");
+    std::string l = tai.LifeStr();
+    tai.Forget();
+    tai.LoadLife(l);
+    std::string l2 = tai.LifeStr();
+    std::vector<std::string> a = tai.Reply("tell me the story called the dog and the cat.");
+    t.Check(l2 == l, "a mind's life is kept and read back whole", l + "\n---\n" + l2);
+    t.Check(a.size() == 1 && a[0] == "There was a dog once upon a time. The dog built a house. A cat came to the house. The cat was hungry.", "a story told twice is one story, by its title", a.empty() ? "" : a[0]);
+    tai.Forget();
+  }
   {  //its life written and read back (World.h LIFE): the same again, and what it was told still known
     tai.Forget();
     tai.Reply("once upon a time there was a dog. the dog built a house. a cat came to the house. the cat was hungry.");

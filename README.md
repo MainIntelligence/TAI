@@ -130,8 +130,12 @@ marked `PROBLEM:` and finished work marked `DONE:`.
 - Corrections (TAI.h CORRECTIONS): admitting a mistake, however it's said ("when I said he was tall, I meant he
   was kind", "I meant the cat", "oops, the dog slept", "I was wrong", "actually, ...") goes back to before it was
   said and hears it again, undoing everything the misreading did; thoughts that rested on it are dropped.
-- Life (World.h LIFE): its life is the main timeline; each story branches off it, a story told again is recognized,
-  and stories can be asked about ("do you remember the story about the wolf?"). Kept between sessions.
+- Life (World.h LIFE): its life is the main timeline; each story branches off it. A story can have a title ("a story
+  called the three little pigs") and is asked about by title or contents ("do you remember the story about the
+  wolf?"). A story told again is kept once: the new telling is noted on the life timeline, details it adds are filled
+  in. Everything is kept between sessions; waking, it knows how long it's been.
+- Undo (Undo.h): what each sentence does to the mind is noted as inverse operations, so corrections undo only what
+  changed instead of keeping copies of the whole mind.
 - Memory (TAI.h MEMORY): what it learns is kept in Data/mind/ (not in git) and recalled next run by the modes that
   hear (-world, -read, -think, -idle, -pass, -detail, -talk); `-nosave` keeps nothing. `./tai -talk` converses. Needs
   are goals (hungry => eat, cold => get warm). Pairs (World.h PAIRS): what follows what, told ("when china is

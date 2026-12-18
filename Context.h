@@ -46,6 +46,7 @@ struct Event {
   uint32_t source = 0;             //concept its duration came from (the verb, or an event noun: baseball)
   uint32_t id = 0;                 //1, 2, ... in the order events were placed
   float cut = 1;                   //1, CONFLICT_LIVE once something incompatible followed, 0 once ended outright
+  bool operator==(const Event&) const = default;
 
   float Live(double now) const {
     double e = now - start;
@@ -69,8 +70,8 @@ struct Event {
 };
 
 struct Context {
-  std::vector<Event> events;                //live events, in story order
-  std::vector<Event> past;                  //events that left the context (episodic memory)
+  Bank<Event> events;                       //live events, in story order (noted: Undo.h)
+  Bank<Event> past;                         //events that left the context (episodic memory)
   double now = 0;                           //story clock, seconds since the conversation began
   uint32_t nextid = 1;
   std::vector<uint32_t> last;               //IDs of the most recently placed events (what "then" follows)
@@ -78,6 +79,9 @@ struct Context {
   std::unordered_map<uint32_t, float> act;  //concept ID => liveness of the most live event it's in
 
   void Clear() { *this = Context{}; }
+  bool operator==(const Context&) const = default;
+  //The mind's own context: what changes in it is noted (Undo.h), so a correction puts it back
+  void Note() { events.logs = past.logs = true; Watch(now); Watch(nextid); Watch(last); Watch(laststart); Watch(act); }
 
   //Topics are content words and pronouns: the, to, and say nothing about what the talk is about
   static bool Topical(uint32_t n) {

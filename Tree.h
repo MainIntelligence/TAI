@@ -15,6 +15,7 @@
 #include <vector>
 #include "Belief.h"
 #include "Types.h"
+#include "Undo.h"
 
 /******************** TYPE TREE ***********************/
 /* The dictionary as one IS-A tree of concepts, stored in Data/dict.bin (binary, see BINARY FORMAT).
@@ -80,6 +81,7 @@ struct Prop {
   double lo = 0, typ = 0, hi = 0;  //base units
   uint32_t seen = 0;               //sightings learned into the range
   std::vector<std::string> words;  //word list, or a flag (empty = on, "no" = off)
+  bool operator==(const Prop&) const = default;
 
   bool On() const { return !range && (words.empty() || words[0] != "no"); }
   bool Has(const std::string& w) const { return std::ranges::find(words, w) != words.end(); }
@@ -214,6 +216,7 @@ struct Sense {
   TypeList types;     //empty for pure concept names (concept, action, running)
   uint32_t uses = 0;  //times seen in parsed text (./tai -learn). Revoking a noun's name promotes its most used synonym
   bool live = false;
+  bool operator==(const Sense&) const = default;
 };
 
 /* A slot: something every kind under a class says about itself (Tree.h SLOTS). key: the concept the slot is
@@ -228,6 +231,7 @@ struct Slot {
   Share share = ALL;  //how many of the kind it holds for: some dogs bite 0.01..0.99, no penguin flies 0..0
   Share told = ALL;   //how many it was said to hold for; share is estimated from it and the exceptions (World::Revise)
   std::vector<uint64_t> known;  //a rule's knowledge bits: bit i, the node's i-th kind is known to follow it (KNOWLEDGE)
+  bool operator==(const Slot&) const = default;
 };
 
 //A slot value as a kind has it: its own (from: the kind), or inherited (from: the ancestor it came from). known: its
@@ -247,6 +251,7 @@ struct Link {
   Share told{-1, -1};  //as said (birds are carnivorous: all), when share is estimated from exceptions (World::Revise); unset: share
                        //PROBLEM: not saved in dict.bin: a link loaded keeps its estimate and isn't estimated again
   Share Told() const { return told.lo < 0 ? share : told; }
+  bool operator==(const Link&) const = default;
 };
 
 struct Node {
@@ -265,14 +270,21 @@ struct Node {
   std::vector<Slot> slots;            //see SLOTS. Inherited: TypeTree::SlotVals, Missing
   Sure sure = GIVEN;                  //how sure it is that this concept is under its parent (GIVEN: entered by hand)
   std::vector<Link> also;             //more parents (see LINKS): all knives are weapons, some dogs are tools
+  bool operator==(const Node&) const = default;
 };
 
 struct TypeTree {
-  std::vector<Node> nodes{Node{}};
-  std::vector<Sense> senses{Sense{}};
+  //std::vector<Node> nodes{Node{}};
+  //std::vector<Sense> senses{Sense{}};
+  Bank<Node> nodes{Node{}};    //what changes is noted (Undo.h): a correction puts it back
+  Bank<Sense> senses{Sense{}};
   std::vector<uint32_t> roots;
-  std::unordered_map<std::string, std::vector<uint32_t>> spell;  //lowercase spelling => live sense IDs
+  //std::unordered_map<std::string, std::vector<uint32_t>> spell;  //lowercase spelling => live sense IDs
+  LogMap<std::unordered_map<std::string, std::vector<uint32_t>>> spell;  //lowercase spelling => live sense IDs
   std::string tail;                                              //comment lines after the last node
+  //The mind's own dictionary: what changes in it is noted (Undo.h)
+  void Note() { nodes.logs = senses.logs = spell.logs = true; Watch(roots); Watch(tail); }
+  bool operator==(const TypeTree&) const = default;
 
   /******************** LOOKUP ***********************/
   std::vector<uint32_t>& KidsOf(uint32_t parent) { return parent ? nodes[parent].kids : roots; }
