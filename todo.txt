@@ -287,7 +287,11 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
    imagine, back, out, places/imagines flags, calling/naming expect [animal]
  PROBLEM: a view holds only what was seen or told: nothing is reasoned inside it (rules, goals of its own)
  PROBLEM: who's there is only by leaving and coming back on one timeline, not by place (in the room, behind the door)
- PROBLEM: a counterfactual takes out all its subject did after, not only what rests on what changed (EXPLAINING)
+ //PROBLEM: a counterfactual takes out all its subject did after, not only what rests on what changed (EXPLAINING) (done: World::DependsOn)
+ //PROBLEM: a counterfactual keeps means toward a goal that went (the wolf came to the house, to eat the pig) (done: Supports, its explanations' aims)
+ //PROBLEM: a counterfactual takes out an effect even when another cause of it is still there (done: Supports, every way lost)
+ PROBLEM: what an act needs first isn't known (to blow a house down the wolf must be at it): without coming, it still blows
+ PROBLEM: irregular forms whose lemmas aren't in the dictionary are commented out in irregular.txt (break, blow, become, ...)
  PROBLEM: "Anne told Mary the marble was in the basket" (no that) reads as two sentences
  PROBLEM: what Mary thinks is in the box? (a what inside a belief) isn't answered; things carried move with no one
  PROBLEM: "less" has no magnitude sense yet (less than is read as a phrase or less*); few adjectives have

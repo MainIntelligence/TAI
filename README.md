@@ -142,7 +142,7 @@ marked `PROBLEM:` and finished work marked `DONE:`.
   for the marble?" => "In the basket."). Beliefs nest (Anne thinks Mary thinks ...). A claim against what the
   claimant knew is a lie. Seeing what you believed otherwise is a surprise. "If Tweety had wings, could Tweety fly?"
   is imagined: the supposition is made, the question answered, and everything undone with the undo log. Against
-  what was told ("if John had not been hungry"), it goes back to that point and predicts from there.
+  what was told ("if John had not been hungry"), it goes back to that point, takes out only what is known to depend on the change, by asking why back along what it knows (told causes, the goal an act was for and what that goal came from, learned pairs); something goes only when every way it was supported is lost (John still read his book; the pig still ran if the dog also scared it), and predicts from there.
 - Memory (TAI.h MEMORY): what it learns is kept in Data/mind/ (not in git) and recalled next run by the modes that
   hear (-world, -read, -think, -idle, -pass, -detail, -talk); `-nosave` keeps nothing. `./tai -talk` converses. Needs
   are goals (hungry => eat, cold => get warm). Pairs (World.h PAIRS): what follows what, told ("when china is

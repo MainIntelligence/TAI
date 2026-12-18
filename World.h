@@ -2912,6 +2912,20 @@ struct World {
     }
     return {};
   }
+  /* Which of goals gs (their owner's) act c, done at when on line, serves: what they wanted it for (why did the wolf
+     come? to eat), -1 if none. The goal it is, else the nearest open one, told before what a rule gave */
+  int BestGoal(const std::vector<Goal>& gs, uint32_t c, int when, int line) const {
+    int best = -1;
+    for (int i = 0; i < gs.size(); i++) {
+      const Goal& g = gs[i];
+      if (g.line != line) { continue; }
+      if (Serves(g.aim, c)) { return i; }  //it is what they wanted: because they wanted to
+      if (g.status == 'm' && when && g.when < when) { continue; }  //met before: done with
+      if (best >= 0 && gs[best].told && !g.told) { continue; }  //what was said first, then what a rule gave
+      if (best < 0 || (g.told && !gs[best].told) || std::abs(g.when - when) < std::abs(gs[best].when - when)) { best = i; }
+    }
+    return best;
+  }
   /* Why was pos (a fact or a supposed one, its referents in: PAST(wanting(@4, eating(@4, @6)))) done or wanted? By
      the goal's motive, or the act's goal; 0 if neither is known */
   uint32_t WhyDone(uint32_t pos, uint32_t raw = 0) {
@@ -2953,15 +2967,9 @@ struct World {
       bool n = false;
       if (!f.generic && Untensed(f.term, n) == c && !n) { when = f.when; line = f.line; }
     }
-    const Goal* best = nullptr;
     std::vector<Goal> gs = Goals(owner);
-    for (const Goal& g : gs) {
-      if (g.line != line) { continue; }
-      if (Serves(g.aim, c)) { best = &g; break; }  //it is what they wanted: because they wanted to
-      if (g.status == 'm' && when && g.when < when) { continue; }  //met before: done with
-      if (best && best->told && !g.told) { continue; }  //what was said first, then what a rule gave
-      if (!best || (g.told && !best->told) || std::abs(g.when - when) < std::abs(best->when - when)) { best = &g; }
-    }
+    int bi = BestGoal(gs, c, when, line);
+    const Goal* best = bi < 0 ? nullptr : &gs[bi];
     if (!best) {  //no goal: fear, if it was afraid then (the first pig ran to the second house: the wolf wanted to eat it)
       const Feeling* fear = nullptr;
       for (const Fact& f : facts) {
@@ -5106,6 +5114,12 @@ struct World {
     }
     return 0;
   }
+  //Is clause c done on purpose: done, or going somewhere (not being or having, seeing, falling)?
+  static bool Deliberate(uint32_t c) {
+    uint32_t vc = VerbClause(c), vn = vc ? NodeOf(Head(vc)) : 0;
+    if (!vn || tree.Flag(vn, "state")) { return false; }  //being, having: nothing done
+    return tree.Is(vn, Concept("doing")) || tree.Is(vn, Concept("moving")) || tree.Flag(vn, "benefits") || tree.Flag(vn, "harm");
+  }
   //Told event e: if its doer's act isn't explained by a goal of theirs, why? A drive of their kind toward someone the act
   //is toward is guessed as the goal (see OUTCOMES)
   void Anticipate(const Fact& e) {
@@ -5115,8 +5129,9 @@ struct World {
     if (Need(e)) { return; }  //a need: a goal of its own (NEEDS)
     if (!a || a >= ents.size() || a == SELF || !Animate(a) || AimOf(c)) { return; }
     uint32_t vc = VerbClause(c), vn = vc ? NodeOf(Head(vc)) : 0;
-    if (!vn || tree.Flag(vn, "state")) { return; }  //being, having: nothing done
-    if (!tree.Is(vn, Concept("doing")) && !tree.Is(vn, Concept("moving")) && !tree.Flag(vn, "benefits") && !tree.Flag(vn, "harm")) { return; }  //meant: done, or going somewhere (not seeing, falling)
+    //if (!vn || tree.Flag(vn, "state")) { return; }  //being, having: nothing done
+    //if (!tree.Is(vn, Concept("doing")) && ...) { return; }  //meant: done, or going somewhere (not seeing, falling)
+    if (!Deliberate(c)) { return; }
     for (const Goal& g : Goals(a)) { if (g.line == e.line && g.status == 'o' && (!g.guessed || Chance(hyps[g.hyp], e.when) >= CLEAR_P)) { return; } }  //an open goal explains it (probably)
     std::vector<uint32_t> others;  //who it's toward: someone, or what they made, have or went to
     for (uint32_t id = SELF; id < ents.size(); id++) {
@@ -6734,8 +6749,71 @@ struct World {
     if (uint32_t a = Agent(c)) { return a; }
     return T(c).k == TK::App && Arity(c) >= 1 ? RefId(Arg(c, 1)) : 0;
   }
+  /* What told fact f rests on, as far as it's known: each way it's supported, as the facts that way needs together
+     (A because B and C: {B, C}). Known ways:
+       told causes        the pig ran because the wolf came: {the wolf came}
+       goals and needs    John was hungry (a need: to eat) / John wanted to eat: what its owner did after that the aim
+                          covers (John ate an apple) rests on each; what else John did doesn't (John read a book)
+       steps toward one   why did the wolf come to the house? probably to eat the pig (its explanations, EXPLAINING:
+                          hyps and guessed goals): it rests on each goal or need told before it that's after that aim
+       explanations       a hyp whose claim was told (he was kind)
+       pairs              what usually follows what (PAIRS): the effect, after its cause, bound alike
+     A kind's drive (wolves eat pigs) isn't a way of its own: what's told before it is what moved them
+     PROBLEM: a step toward a step (came to the house, to blow it down, to eat the pig) is found only one why back */
+  std::vector<std::vector<uint32_t>> Supports(const Fact& f) const {
+    std::vector<std::vector<uint32_t>> out;
+    bool fn = false, fr = false;
+    uint32_t fc = Told(f, fn, fr);
+    for (const auto& [e, cs] : causes) { if (e == f.term && !cs.empty()) { out.push_back(cs); } }
+    std::vector<std::pair<uint32_t, uint32_t>> whys;  //(owner, aim) of f's explanations: why f was done
+    for (const Hyp& h : hyps) { if (h.act == f.term && h.aim && h.prior > 0) { whys.push_back({h.owner, h.aim}); } }
+    for (const Goal& g : guesses) { if (g.act == f.term && g.aim) { whys.push_back({g.owner, g.aim}); } }
+    if (uint32_t a = fn ? 0 : Agent(fc); a && Deliberate(fc)) {  //why was it done? for a goal (WhyDone): it rests on what that rests on
+      std::vector<Goal> gs = Goals(a);
+      int bi = BestGoal(gs, fc, f.when, f.line);
+      if (bi >= 0 && gs[bi].when <= f.when && gs[bi].fact != f.term) {
+        if (gs[bi].act && gs[bi].act != f.term) { out.push_back({gs[bi].act}); }  //a need's (hungry: to eat), or what it was guessed from
+        for (const Fact& g : facts) {
+          if (g.term != gs[bi].fact || g.line != f.line) { continue; }
+          if (g.Heard()) { out.push_back({g.term}); }  //he wanted to eat: told
+          for (const Reason& r : g.why) { if (!r.premises.empty()) { out.push_back(r.premises); } }  //hungry => wants to eat
+        }
+      }
+    }
+    for (const Fact& g : facts) {
+      if (g.generic || !g.Heard() || g.line != f.line || !g.when || g.when >= f.when || g.term == f.term) { continue; }
+      bool gn = false, gr = false;
+      uint32_t gc = Told(g, gn, gr), owner = 0, aim = 0;
+      if (gn) { continue; }
+      aim = AimOf(gc, &owner);
+      if (!aim) { if ((aim = NeedOf(g))) { owner = RefId(Arg(gc, 1)); } }
+      bool by = false;
+      if (aim && owner && !fn && Agent(fc) == owner && Serves(aim, fc)) { by = true; }  //hungry, then ate
+      for (const auto& [o, a] : whys) { if (aim && o == owner && (Serves(aim, a) || Serves(a, aim))) { by = true; } }  //hungry, then came (to eat)
+      for (const Pair& x : pairs) {
+        std::map<uint32_t, uint32_t> b;
+        if (!by && PairP(x) >= 0.3f && Match(x.cause, gc, b) && Match(x.effect, fc, b)) { by = true; }
+      }
+      for (const Hyp& h : hyps) {
+        bool hn = false, hr = false;
+        if (!by && h.act == f.term && h.claim && Event(h.claim, hn, hr) == Event(g.term, gn, gr) && !hn) { by = true; }
+      }
+      if (by) { out.push_back({g.term}); }
+    }
+    return out;
+  }
+  /* Does f depend on what's gone: it rests on something that went, and every way it was supported lost one (the pig
+     ran because the wolf came, and because the dog barked: without the wolf it still ran). What isn't known to rest
+     on anything stays */
+  bool DependsOn(const Fact& f, const std::set<uint32_t>& gone) const {
+    std::vector<std::vector<uint32_t>> ways = Supports(f);
+    if (ways.empty()) { return false; }
+    for (const auto& w : ways) { if (std::ranges::none_of(w, [&](uint32_t t) { return gone.contains(t); })) { return false; } }
+    return true;
+  }
   /* Supposed: p made so in the mind (inside Imagine). Against what was told (if John had not been hungry), it goes
-     back there: what was told against it goes, and what its subject did after (what's to be imagined again) */
+     back there: what was told against it goes, and what's known to depend on that (DependsOn: what's to be imagined
+     again); what isn't stays */
   void Suppose(uint32_t p) {
     p = Unperfect(p);
     bool neg = false;
@@ -6755,18 +6833,22 @@ struct World {
     uint32_t was = speaker;
     speaker = SELF;
     if (back < 0) { Absorb(p); speaker = was; return; }  //not against anything told: as if told
-    uint32_t subj = SubjectOf(c);
+    //uint32_t subj = SubjectOf(c);
     std::set<uint32_t> gone;
-    for (size_t i = 0; i < facts.size();) {  //what was told against it, and what its subject did after
-      const Fact& f = facts[i];
+    for (const Fact& f : facts) {  //what was told against it
       bool fn = false, nr = false;
-      uint32_t fc = f.generic || f.line != back ? 0 : Event(f.term, fn, nr);
-      if (fc && (fc == c || (f.when > at && subj && SubjectOf(fc) == subj))) {
-        gone.insert(f.term);
-        Unlearn(f);
-        facts.erase(facts.begin() + i);
-        continue;
+      if (!f.generic && f.line == back && Event(f.term, fn, nr) == c) { gone.insert(f.term); }
+    }
+    //for (...) { if (fc && (fc == c || (f.when > at && subj && SubjectOf(fc) == subj))) ... }  //what its subject did after: all of it (now only what depends on it)
+    for (bool more = true; more;) {  //and what's known to depend on what goes, until nothing more does
+      more = false;
+      for (const Fact& f : facts) {
+        if (gone.contains(f.term) || f.generic || f.line != back || !f.Heard()) { continue; }
+        if (DependsOn(f, gone)) { gone.insert(f.term); more = true; }
       }
+    }
+    for (size_t i = 0; i < facts.size();) {
+      if (facts[i].line == back && gone.contains(facts[i].term)) { Unlearn(facts[i]); facts.erase(facts.begin() + i); continue; }
       i++;
     }
     for (Hyp& h : hyps) { if (gone.contains(h.act)) { h.prior = 0; } }  //what they explained or made one want (NEEDS) goes with them
