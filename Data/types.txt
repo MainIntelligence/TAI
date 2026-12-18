@@ -29,6 +29,10 @@ action.objbare    ((S\NP)/(Sb\NP))/NP   \o.\v.\s.$(s, o, v(o))
 //objing: the object is in the middle of doing it. I saw him running => see(I, him, PROGRESSIVE(run(him)))
 action.objing     ((S\NP)/(Sing\NP))/NP \o.\v.\s.$(s, o, PROGRESSIVE(v(o)))
 action.pred       (S\NP)/ADJ            \a.\s.$(s, a)
+//Telling someone a clause: Anne told Mary that the marble was in the basket => tell(Anne, Mary, PAST(...)) (World.h WORLDS)
+action.dsent      ((S\NP)/Sc)/NP        \o.\p.\s.$(s, o, p)
+//PROBLEM: without that (Anne told Mary the marble was in the basket) it would outweigh a story called ...: two sentences
+//action.dsent      ((S\NP)/S)/NP  @0.1   \o.\p.\s.$(s, o, p)
 
 //Adjectives (thing): attributive (big dog) and predicate (is big)
 adjective         N/N                   \n.#($)(n)
@@ -101,6 +105,8 @@ conjunction.sub   (S\S)/S               \b.\a.$(a, b)
 conjunction.sub   (S/S)/S               \b.\a.$(a, b)
 //A question with a condition: how much wood could a woodchuck chuck if a woodchuck could chuck wood
 conjunction.sub   (Sq\Sq)/S             \b.\a.$(a, b)
+//Fronted before a question: if Tweety had wings, could Tweety fly? => if(QUESTION(could(fly(Tweety))), ...) (World.h WORLDS: imagined)
+conjunction.sub   (Sq/Sq)/S             \b.\a.$(a, b)
 //Only after its clause: x is even if and only if x is two times some number (not fronted: without punctuation, a
 //fronted one would take the next definition as its clause)
 conjunction.post  (S\S)/S               \b.\a.$(a, b)
@@ -124,9 +130,14 @@ relative          (NP\NP)/(S/NP)        \v.\n.$(n, v(n))
 relative.poss     ((NP\NP)/(S\NP))/N    \n.\v.\m.$(m, v(POSSESSIVE(m, n)))
 relative.poss     ((NP\NP)/(S/NP))/N    \n.\v.\m.$(m, v(POSSESSIVE(m, n)))
 complementizer    S/S                   \x.x
+//A clause said with that (Sc): what telling takes most (Anne told Mary that ...), so a story called the three little
+//pigs stays a story, not a clause told
+complementizer    Sc/S                  \x.x
 infinitive        (Sto\NP)/(Sb\NP)      \v.v
 negation          (S\NP)/(S\NP)         \v.\s.$(v(s))
 negation          ADJ/ADJ               \a.$(a)
+//Not where it was: the marble was not in the basket => be(the(marble), not(in(the(basket))))
+negation          PP/PP       @0.5      \p.$(p)
 //A passive participle: the ball was not hit, a blorp is not used for cutting wood
 negation          ((Sen\NP)/NP)/((Sen\NP)/NP)   \v.\a.\b.$(v(a)(b))
 //After be: a blorp is not a tool. Normal form: a negated predicate is a negated statement (CanonTerm)

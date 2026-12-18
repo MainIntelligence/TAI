@@ -136,6 +136,13 @@ marked `PROBLEM:` and finished work marked `DONE:`.
   in. Everything is kept between sessions; waking, it knows how long it's been.
 - Undo (Undo.h): what each sentence does to the mind is noted as inverse operations, so corrections undo only what
   changed instead of keeping copies of the whole mind.
+- Worlds (World.h WORLDS): other minds and suppositions are worlds inside the one situation model. What someone
+  believes is worked out when asked from what they were there to see and what they were told, so a false belief
+  falls out ("Mary put the marble in the basket. Mary left. Anne moved the marble into the box. Where will Mary look
+  for the marble?" => "In the basket."). Beliefs nest (Anne thinks Mary thinks ...). A claim against what the
+  claimant knew is a lie. Seeing what you believed otherwise is a surprise. "If Tweety had wings, could Tweety fly?"
+  is imagined: the supposition is made, the question answered, and everything undone with the undo log. Against
+  what was told ("if John had not been hungry"), it goes back to that point and predicts from there.
 - Memory (TAI.h MEMORY): what it learns is kept in Data/mind/ (not in git) and recalled next run by the modes that
   hear (-world, -read, -think, -idle, -pass, -detail, -talk); `-nosave` keeps nothing. `./tai -talk` converses. Needs
   are goals (hungry => eat, cold => get warm). Pairs (World.h PAIRS): what follows what, told ("when china is

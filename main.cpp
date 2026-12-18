@@ -500,6 +500,42 @@ void RunApiTests(Tally& t, const std::string& dir) {
     t.Check(noted > 0 && noted < (world.facts.size() + tree.nodes.size()) / 2, "what's kept to undo is what changed, not the whole mind", std::to_string(noted) + " kept, " + std::to_string(world.facts.size() + tree.nodes.size()) + " in the mind");
     tai.Forget();
   }
+  {  //worlds inside the world (World.h WORLDS): what each believes, nested; where things are; imagining leaves the mind as it was
+    tai.Forget();
+    tai.curious = true;
+    tai.Reply("Mary and Anne were in the room. Mary put the marble in the basket. Mary left. Anne moved the marble into the box.");
+    std::string w = tai.Where("the marble"), wm = tai.Where("the marble", {"Mary"}), wam = tai.Where("the marble", {"Anne", "Mary"});
+    std::vector<std::string> mb = tai.Believes({"Mary"});
+    bool basket = std::ranges::find(mb, "The marble is in the basket.") != mb.end() && std::ranges::none_of(mb, [](const std::string& x) { return x.find("box") != std::string::npos; });
+    std::string bs;
+    for (const std::string& x : mb) { bs += x + " | "; }
+    t.Check(w == "in the box" && wm == "in the basket" && wam == "in the basket" && basket, "Where, Believes: a false belief, and Anne knows Mary's", w + " / " + wm + " / " + wam + " / " + bs);
+    std::string life = tai.LifeStr();  //views are worked out from what's kept: the same after waking
+    tai.Forget();
+    tai.LoadLife(life);
+    t.Check(tai.Where("the marble", {"Mary"}) == "in the basket" && tai.Where("the marble") == "in the box", "what someone believes is the same after the life is read back", tai.Where("the marble", {"Mary"}));
+    tai.Reply("if a bird has wings, it can fly. Tweety is a bird.");
+    std::string a = tai.Imagine("Tweety had wings", "could Tweety fly?");
+    tai.Reply("suppose that Tweety had wings.");  //kept for what's asked next: imagined directly, nothing heard
+    Reading rq = ::Read(Tokenize("could Tweety fly?"), false, false);
+    World w0 = world;
+    TypeTree t0 = tree;
+    uint32_t ia = rq.full ? world.Imagine(world.supposed, CanonTerm(rq.terms[0])) : 0;
+    Speaker sp;
+    bool ok;
+    std::string ias = ia ? sp.Say(ia, ok) : "";
+    std::string diff;
+#define DIFF(x) if (!(world.x == w0.x)) { diff += " " #x; }
+    DIFF(ents) DIFF(facts) DIFF(kinds) DIFF(lines) DIFF(hyps) DIFF(guesses) DIFF(supposed)
+#undef DIFF
+    if (!(tree == t0)) { diff += " tree"; }
+    world.supposed.clear();
+    std::vector<std::string> b = tai.Reply("can Tweety fly?");
+    t.Check(a == "Yes, Tweety could fly." && b.size() >= 1 && b[0] == "I do not know.", "Imagine: answered inside the supposition, then it's gone", a + " | " + (b.empty() ? "" : b[0]));
+    t.Check(diff.empty() && ias == "Yes, Tweety could fly.", "imagining undoes all it did (the mind's own operations, no copy)", ias + " differs:" + diff);
+    tai.curious = false;
+    tai.Forget();
+  }
   {  //thoughts drawn from a misreading dropped, by what they rest on (World::Grounds); the rest kept (CORRECTIONS)
     tai.Forget();
     tai.Reply("[Mary] a man gave me a gift.");

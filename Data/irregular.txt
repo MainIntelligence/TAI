@@ -82,3 +82,4 @@ hurt: hurt PRESENT; hurt BARE; hurt PAST; hurt PARTICIPLE
 meant: mean PAST; mean PARTICIPLE
 misspoke: misspeak PAST
 misspoken: misspeak PARTICIPLE
+put: put PRESENT; put BARE; put PAST; put PARTICIPLE
