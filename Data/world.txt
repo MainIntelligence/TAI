@@ -907,3 +907,20 @@ read: once upon a time there were three little pigs. the first pig built a house
 read: Mary and Anne are here. Mary left. the wolf was hungry. the wolf came to Mary. what will Mary do? => Mary will probably run away from the wolf.
 read: Mary and Anne are here. Mary left. the wolf was hungry. the wolf came to Anne. what will Mary do? => I do not know.
 read: Mary and Anne are here. the wolf was hungry. the wolf came to Anne. what will Anne do? => Anne will probably run away from the wolf.
+//KNOWLEDGE PROFILES (World.h): what someone knows of what we know of kinds, by class (a kind's subtree, or a field: biology covers animal; math special) or item, told of them or of their kind (mathematician: knows math; children know nothing about wolves); thinking as them leaves out what they don't know
+read: birds fly. penguins do not fly. Mary knows nothing about birds. Mary is here. Tweety is a bird. Mary left. Tweety is a penguin. does Mary think Tweety flies? => I do not know.
+read: birds fly. penguins do not fly. Mary knows nothing about birds. Mary knows that birds fly. Mary is here. Tweety is a bird. does Mary think Tweety flies? => Yes, Mary thinks Tweety flies.
+read: birds fly. penguins do not fly. Mary does not know that penguins do not fly. Mary is here. Tweety is a penguin. does Mary think Tweety flies? => Yes, Mary thinks Tweety flies.
+read: birds fly. penguins do not fly. Mary is here. Tweety is a penguin. does Mary think Tweety flies? => No, Mary thinks Tweety does not fly.
+read: Mary knows nothing about wolves. Mary and Anne are here. a wolf came to Mary. what will Mary do? => I do not know.
+read: Mary knows nothing about biology. Mary and Anne are here. a wolf came to Mary. what will Mary do? => I do not know.
+read: Mary knows nothing about biology. Mary knows about wolves. Mary and Anne are here. a wolf came to Mary. what will Mary do? => Mary will probably run away from the wolf.
+read: children know nothing about wolves. Mary is a child. a wolf came to Mary. what will Mary do? => I do not know.
+read: children know nothing about wolves. Mary is a child. Mary knows about wolves. a wolf came to Mary. what will Mary do? => Mary will probably run away from the wolf.
+read: Mary knows nothing about birds. does Mary know about birds? => No, Mary does not know about birds.
+read: Mary knows nothing about birds. does Mary know that birds fly? => No, Mary does not know birds fly.
+read: Mary is a mathematician. does Mary know math? => Yes, Mary knows math.
+read: does John know math? => John probably does not know math.
+read: does John know about birds? => John probably knows about birds.
+read: John is a doctor. does John know medicine? => Yes, John knows medicine.
+reply: I am a mathematician. prove that 1 + 3 + ... + (2n+1) = (n+1)^2 => By induction on n. When n = 0, 1 + 3 + … + (2n + 1) = 1 and (n + 1)² = 1. Suppose 1 + 3 + … + (2k + 1) = (k + 1)², for some number k. When n = k + 1, 1 + 3 + … + (2n + 1) = 1 + 3 + … + (2k + 1) + 2k + 3. That is k² + 4k + 4, because 1 + 3 + … + (2k + 1) = (k + 1)². And (n + 1)² = k² + 4k + 4 too. So 1 + 3 + … + (2n + 1) = (n + 1)².

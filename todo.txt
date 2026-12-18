@@ -299,7 +299,11 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
  PROBLEM: a kind's goals don't make needs yet (a need is still the state's seeks), and there are no plants or living things above animal in the tree for wants living to sit on
  PROBLEM: getting away is the only answer to harm foreseen (hiding, fighting, asking for help aren't weighed), and why did the pig run? says afraid, not that it didn't want to be eaten
  PROBLEM: does a dog want to be cold? reads cold as blunt (said of an animal, nothing about weather)
- PROBLEM: knowledge profiles next: by item and by whole class, and by kind (mathematicians know math): the type tree as the classes
+ //PROBLEM: knowledge profiles next: by item and by whole class, and by kind (mathematicians know math): the type tree as the classes (done: World.h KNOWLEDGE PROFILES)
+ PROBLEM: a class out takes only what's said of its own kinds, not what they inherit from above it (wolves are mammals: what mammals do stays)
+ PROBLEM: what someone knows of individuals and the story is still only what reached them (View), not a profile; rules told (if a bird has wings ...) aren't masked by class
+ PROBLEM: fields are few (science, biology, math, medicine); medicine covers nothing in the tree yet
+ PROBLEM: "Mary is a child Anne is here": X is here after a sentence still runs on (segmenting)
  PROBLEM: feeding someone doesn't end their hunger (John fed the wolf: the wolf will still probably eat)
  PROBLEM: will the wolf eat? after it ate is I do not know: a goal met isn't said as what happened
  PROBLEM: what someone expects of another's plans needs those plans to reach them (told or seen): what they'd guess of a kind's drives does (ThinkAs re-explains acts)

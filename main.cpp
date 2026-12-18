@@ -547,6 +547,10 @@ void RunApiTests(Tally& t, const std::string& dir) {
     tai.Reply("Mary and Anne are here. the wolf was hungry. Mary left. the wolf ate.");
     std::vector<std::string> em = tai.Expects({"Mary"}), ea = tai.Expects({"Anne"});
     t.Check(em.size() == 1 && em[0].starts_with("Mary thinks the wolf will probably eat.") && ea.empty(), "Expects: what they'd foresee from what they hold", (em.empty() ? "" : em[0]) + " / " + std::to_string(ea.size()));
+    tai.Forget();  //what someone knows (World.h KNOWLEDGE PROFILES): told of them, of their kind, a special field not by default
+    tai.Reply("Mary knows nothing about birds. John is a mathematician.");
+    bool kb = tai.KnowsAbout("Mary", "bird"), kw = tai.KnowsAbout("Mary", "dog"), jm = tai.KnowsAbout("John", "math"), mm = tai.KnowsAbout("Mary", "math"), km = tai.KnowsAbout("mathematician", "math");
+    t.Check(!kb && kw && jm && !mm && km, "KnowsAbout: classes in or out, by kind", std::to_string(kb) + std::to_string(kw) + std::to_string(jm) + std::to_string(mm) + std::to_string(km));
     tai.Forget();  //goals every animal has (World.h KIND GOALS)
     std::vector<std::string> wd = tai.Wants("dog");
     t.Check(wd.size() == 2 && wd[0] == "A dog wants to live." && wd[1] == "A dog does not want to be hungry or thirsty or tired or cold.", "Wants: a kind's standing goals", wd.empty() ? "" : wd[0] + " | " + wd.back());

@@ -1050,6 +1050,19 @@ struct Tai {
     for (uint32_t t : world.KindGoals(id, k)) { out.push_back(SayTerm(t)); }
     return out;
   }
+  /* Does someone (a name, or a kind: "mathematician") know what we know of a kind or field ("birds", "math")? (World.h
+     KNOWLEDGE PROFILES: told of them, of their kind, else we take them to, unless a special field covers it) */
+  bool KnowsAbout(const std::string& who, const std::string& about) {
+    auto noun = [&](const std::string& w) -> uint32_t {
+      for (uint32_t sn : tree.SensesOf(w)) { if (tree.Branch(tree.senses[sn].node) == "noun") { return tree.senses[sn].node; } }
+      return 0;
+    };
+    uint32_t id = Referent(who), k = id ? 0 : noun(who), n = noun(about);
+    if ((!id && !k) || !n) { return false; }
+    std::vector<World::Know> pr = world.Profile(id, k);
+    for (uint32_t c : world.Covers(n)) { if (!world.KnowsIn(pr, c)) { return false; } }
+    return true;
+  }
   /* Time passes without anything said (World.h FORGETTING): n moments, in which what isn't important or used fades;
      what fell under recall is forgotten (its episode; what it taught stays) */
   void Pass(int n) { world.Pass(n); FadeThoughts(); }
