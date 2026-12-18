@@ -978,6 +978,16 @@ struct Tai {
     std::vector<bool> all(world.ents.size(), true);
     return Lower1(Unend(SayTerm(world.Speakable(at, all))));
   }
+  /* Whether a chain of holders would think statement so (World.h WORLDS: ThinkAs), reasoning as they would from
+     what they hold and what's known of kinds: {"Mary"}, "Tweety flies" => "Yes, Mary thinks Tweety flies."; nested
+     {"Anne", "Mary"}: what Anne thinks Mary would think. Asked as a question (heard) */
+  std::string Thinks(const std::vector<std::string>& chain, const std::string& statement) {
+    if (chain.empty()) { return ""; }
+    std::string q = "does " + chain[0] + " think that ";
+    for (size_t i = 1; i < chain.size(); i++) { q += chain[i] + " thinks that "; }
+    std::vector<std::string> r = Reply(q + statement + "?");
+    return r.empty() ? "" : r.back();
+  }
   /* What would be if supposition were so (World.h WORLDS: imagined): question answered inside it, the mind as it was
      after ("Tweety had wings", "could Tweety fly?" => "Yes, Tweety could fly.") */
   std::string Imagine(const std::string& supposition, const std::string& question) {
