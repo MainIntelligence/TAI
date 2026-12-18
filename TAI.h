@@ -978,6 +978,17 @@ struct Tai {
     std::vector<bool> all(world.ents.size(), true);
     return Lower1(Unend(SayTerm(world.Speakable(at, all))));
   }
+  /* What passes between two referents now (World.h PRESENCE: Between): "see hear touch", any of them, "reach" when
+     one can get to the other; "" if nothing ("Mary", "Anne" in two rooms of one house => "hear") */
+  std::string Senses(const std::string& a, const std::string& b) {
+    uint32_t x = Referent(a), y = Referent(b);
+    if (!x || !y) { return ""; }
+    std::vector<World::Held> real = world.Real(world.LineOf(x));
+    World::Reach r = world.Between(x, y, World::EVER, real);
+    std::string out;
+    for (auto [on, w] : {std::pair{r.see, "see"}, {r.hear, "hear"}, {r.touch, "touch"}, {r.Get(), "reach"}}) { if (on) { out += (out.empty() ? "" : " ") + std::string(w); } }
+    return out;
+  }
   /* Whether a chain of holders would think statement so (World.h WORLDS: ThinkAs), reasoning as they would from
      what they hold and what's known of kinds: {"Mary"}, "Tweety flies" => "Yes, Mary thinks Tweety flies."; nested
      {"Anne", "Mary"}: what Anne thinks Mary would think. Asked as a question (heard) */
