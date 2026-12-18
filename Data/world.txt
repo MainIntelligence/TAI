@@ -845,6 +845,9 @@ read: the wolf came so the pig ran. If the wolf had not come, would the pig have
 read: the pig ran because the wolf came. the pig sang. If the wolf had not come, would the pig have sung? => Yes, the pig would have sung.
 read: when a cup is dropped it breaks. John dropped the cup. the cup broke. If John had not dropped the cup, would the cup have broken? => The cup probably would not have broken.
 read: when a cup is dropped it breaks. John dropped the cup. the cup broke. Mary sang. If John had not dropped the cup, would Mary have sung? => Yes, Mary would have sung.
+read: once upon a time there was a wolf. the wolf was hungry. the wolf came to the house of the pig. If the wolf had not been hungry, would the wolf have come to the house? => The wolf probably would not have come to the pig's house.
+read: the pig ran because the wolf came. the pig ran because the dog barked. If the wolf had not come, would the pig have run? => Yes, the pig would have run.
+read: John was hungry. John wanted to eat. John ate an apple. If John had not been hungry, would he have eaten the apple? => Yes, John would have eaten the apple.
 read: once upon a time there was a wolf. the wolf was hungry. the wolf came to the house of the pig. what would happen if the wolf was not hungry? => The wolf probably would not eat.
 read: the dog is hungry. what would happen if the dog was not hungry? what will the dog do? => The dog probably would not eat. The dog will probably eat.
 read: If the dog is hungry, what will it do? => The dog will probably eat.

@@ -23,7 +23,9 @@ done: do PARTICIPLE
 went: go PAST
 gone: go PARTICIPLE
 came: come PAST
+come: come PRESENT; come BARE; come PARTICIPLE
 ran: run PAST
+run: run PRESENT; run BARE; run PARTICIPLE
 saw: see PAST
 seen: see PARTICIPLE
 heard: hear PAST; hear PARTICIPLE
@@ -83,3 +85,22 @@ meant: mean PAST; mean PARTICIPLE
 misspoke: misspeak PAST
 misspoken: misspeak PARTICIPLE
 put: put PRESENT; put BARE; put PAST; put PARTICIPLE
+//PROBLEM: these lemmas are not in the dictionary yet (irregular.txt lemmas must be in the tree): add them, then uncomment
+//broke: break PAST
+//broken: break PARTICIPLE
+//blew: blow PAST
+//blown: blow PARTICIPLE
+//became: become PAST
+//become: become PRESENT; become BARE; become PARTICIPLE
+//threw: throw PAST
+//thrown: throw PARTICIPLE
+//spoke: speak PAST
+//spoken: speak PARTICIPLE
+//brought: bring PAST; bring PARTICIPLE
+//lost: lose PAST; lose PARTICIPLE
+//won: win PAST; win PARTICIPLE
+//began: begin PAST
+//begun: begin PARTICIPLE
+//grew: grow PAST
+//grown: grow PARTICIPLE
+//sent: send PAST; send PARTICIPLE
