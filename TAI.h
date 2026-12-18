@@ -44,6 +44,8 @@ struct Tai {
     auto* old = std::cerr.rdbuf(cap.rdbuf());  //loaders log to std::cerr: keep it in err as well
     bool ok = lex.Load(dir);
     persona.Load(dir);  //this mind's traits (World.h PERSONALITY)
+    static bool noted = false;
+    if (!noted) { tree.Note(); world.Note(); context.Note(); noted = true; }  //what changes in the mind is noted (Undo.h): corrections undo it
     std::cerr.rdbuf(old);
     err = cap.str();
     if (!err.empty()) { std::cerr << err; }
@@ -55,7 +57,8 @@ struct Tai {
      its experience (World.h EXPERIENCE: motives, pairs, counts), in dir/mind/, apart from the curated dictionary
      (dir/dict.bin, which the tests and the editing commands use). Recall loads them back; a mind's dictionary older
      than the curated one is set aside (the curated one was edited: words are looked up again), its experience kept
-     PROBLEM: what it was told (episodes) isn't kept between sessions, only what it learned from them */
+     //PROBLEM: what it was told (episodes) isn't kept between sessions, only what it learned from them (done: its life,
+     //life.txt: World.h LIFE, and its thoughts; a new conversation in a mind with memory wakes it as it was) */
   std::string MindDir() const { return dir + "/mind"; }
   bool Remember() {
     std::error_code ec;
@@ -64,11 +67,45 @@ struct Tai {
     std::ofstream o(MindDir() + "/experience.txt");
     o << world.ExperienceStr();
     std::ofstream l(MindDir() + "/life.txt");  //its life: the main timeline and the stories branched off it (World.h LIFE)
+    //l << world.LifeStr();
+    l << LifeStr();
+    return Fail(o && l, "can't write " + MindDir());
+  }
+  //Its life (World::LifeStr) and its thoughts: all but the working context (what it was just reading)
+  std::string LifeStr() const {
+    std::ostringstream l;
     l << world.LifeStr();
-    for (size_t i = 0; i < thoughts.size(); i++) { l << "thought\t" << thoughts[i] << "\t" << World::Enc(thoughtTerms[i]) << "\t" << thoughtAt[i] << "\n"; }
+    for (size_t i = 0; i < thoughts.size(); i++) { l << "thought\t" << thoughts[i] << "\t" << World::Enc(thoughtTerms[i]) << "\t" << thoughtAt[i] << "\t" << World::Terms(thoughtWhy[i]) << "\n"; }
     for (const std::string& x : said) { l << "said\t" << x << "\n"; }
     for (const std::string& x : thought) { l << "worked\t" << x << "\n"; }
-    return Fail(o && l, "can't write " + MindDir());
+    for (const std::string& x : asking) { l << "asking\t" << x << "\n"; }
+    return l.str();
+  }
+  //Reads LifeStr's form back (into an empty mind); it knows how long it's been (World::away: a thought)
+  void LoadLife(const std::string& text) {
+    world.LoadLife(text);
+    std::string ln;
+    for (std::istringstream rd(text); std::getline(rd, ln);) {
+      std::vector<std::string> f;
+      for (size_t p = 0;;) { size_t q = ln.find('\t', p); f.push_back(ln.substr(p, q == std::string::npos ? q : q - p)); if (q == std::string::npos) { break; } p = q + 1; }
+      if (f[0] == "thought" && f.size() >= 4) { thoughts.push_back(f[1]); thoughtTerms.push_back(World::Dec(f[2])); thoughtAt.push_back(std::atoi(f[3].c_str())); thoughtWhy.push_back(f.size() > 4 ? World::UnTerms(f[4]) : std::vector<uint32_t>{}); }
+      else if (f[0] == "said" && f.size() == 2) { said.push_back(f[1]); }
+      else if (f[0] == "worked" && f.size() == 2) { thought.insert(f[1]); }
+      else if (f[0] == "asking" && f.size() == 2) { asking.push_back(f[1]); }
+    }
+    whysThought = world.whys.size();
+    if (world.away >= 60) { Thinks("It has been " + Duration(world.away) + " since I last talked with anyone."); }  //time has passed
+  }
+  //Seconds as said roughly: three hours, a day, two weeks
+  std::string Duration(double sec) {
+    struct U { double s; const char* one; const char* many; };
+    static const U us[] = {{31557600, "a year", "years"}, {2629800, "a month", "months"}, {604800, "a week", "weeks"}, {86400, "a day", "days"}, {3600, "an hour", "hours"}, {60, "a minute", "minutes"}};
+    for (const U& u : us) {
+      long long n = std::llround(sec / u.s);
+      if (sec < u.s * 0.95) { continue; }
+      return n <= 1 ? u.one : Spell((double)n) + " " + u.many;
+    }
+    return "a moment";
   }
   bool Recall() {
     namespace fs = std::filesystem;
@@ -81,16 +118,7 @@ struct Tai {
     if (std::ifstream lf(MindDir() + "/life.txt"); lf) {  //its life (World.h LIFE), then its thoughts
       std::stringstream ss;
       ss << lf.rdbuf();
-      world.LoadLife(ss.str());
-      std::string ln;
-      for (std::istringstream rd(ss.str()); std::getline(rd, ln);) {
-        std::vector<std::string> f;
-        for (size_t p = 0;;) { size_t q = ln.find('\t', p); f.push_back(ln.substr(p, q == std::string::npos ? q : q - p)); if (q == std::string::npos) { break; } p = q + 1; }
-        if (f[0] == "thought" && f.size() == 4) { thoughts.push_back(f[1]); thoughtTerms.push_back(World::Dec(f[2])); thoughtAt.push_back(std::atoi(f[3].c_str())); }
-        else if (f[0] == "said" && f.size() == 2) { said.push_back(f[1]); }
-        else if (f[0] == "worked" && f.size() == 2) { thought.insert(f[1]); }
-      }
-      whysThought = world.whys.size();
+      LoadLife(ss.str());
     }
     std::ifstream in(MindDir() + "/experience.txt");
     if (in) { std::stringstream ss; ss << in.rdbuf(); world.LoadExperience(ss.str()); }
@@ -115,27 +143,32 @@ struct Tai {
                    if it contradicts it (same subject or verb), else told
        //self-denial they deny what they just said: the first taken back (no: a bare contradiction admits nothing,
        //            it's asked about: the dog ran. the dog didn't run. => Did the dog run?)
-     Each sentence heard is journaled with the mind as it was before it (dictionary, situation, working context); a
-     correction goes back to before the sentence and hears it again as meant, then everything heard after: every
-     effect of the misreading (facts, conclusions, feelings, motives learned, kinds taught) is undone. Its thoughts
+     Each sentence heard is journaled with what it and the thinking after it did to the mind (Ops: the inverse of
+     each change to the dictionary, situation and working context, noted as it's made: Undo.h); a correction undoes
+     them back to before the sentence, newest first, and hears it again as meant, then everything heard after:
+     every effect of the misreading (facts, conclusions, feelings, motives learned, kinds taught) is undone.
+     //Each sentence heard is journaled with the mind as it was before it (dictionary, situation, working context) Its thoughts
      since then that rest on the misreading (Tainted: what the sentence became, conclusions with it as a premise,
      explanations of it, questions about it) are dropped, as built on a false premise; the rest stay. It says I see.
      //PROBLEM: a correction is recognized by its words, not parsed (done: Admits)
      PROBLEM: only the last JOURNAL_MAX sentences can be corrected, and only this session's; what thinking did to the
-     situation since (definitions read, opinions formed) is redone only as far as hearing again redoes it */
+     situation since (definitions read, opinions formed) is redone only as far as hearing again redoes it; its own
+     thoughts aren't noted (Undo.h): they're dropped by their grounds, not undone */
   static constexpr int JOURNAL_MAX = 32;
   struct Heard1 {
     uint32_t speaker = 0;
     std::string text;               //the sentence, as heard
     uint32_t raw = 0;               //its meaning as read (before its referents are put in)
     bool learn = false;
-    TypeTree tree;                  //the mind before it
-    World world;
-    Context context;
+    //TypeTree tree;                  //the mind before it
+    //World world;
+    //Context context;
+    std::shared_ptr<Ops> ops;       //what it and the thinking after it did, as their inverses (Undo.h)
     std::vector<uint32_t> became;   //the facts it became
     int at = 0;                     //the moment it was heard
   };
   std::deque<Heard1> journal;
+  int hearing = 0;         //Understand calls under way (a definition read while hearing a sentence)
   std::string corrected;   //what it says having been corrected
   size_t replyFrom = 0;    //replies from here on are to what was said after the correction
   bool replaying = false;  //hearing again what came after a correction
@@ -264,10 +297,10 @@ struct Tai {
     std::vector<Heard1> after(journal.begin() + i + 1, journal.end());
     Heard1 e = journal[i];
     uint32_t now = world.speaker, lis = world.listener;
-    tree = e.tree;
-    world = e.world;
-    context = e.context;
-    journal.resize(i);
+    //tree = e.tree;
+    //world = e.world;
+    //context = e.context;
+    Unhear(journal.size() - i);
     replaying = true;
     if (text) { Rehear(e.speaker, *text, e.learn); }
     for (const Heard1& h : after) { Rehear(h.speaker, h.text, h.learn); }
@@ -279,13 +312,23 @@ struct Tai {
     corrected = "I see.";
     replyFrom = world.replies.size();
   }
+  //Undoes what the last n sentences heard did (and the thinking after them), newest first: as if never heard.
+  //Sentences undone (only this session's last JOURNAL_MAX can be)
+  int Unhear(int n = 1) {
+    Close();
+    int k = 0;
+    for (; k < n && !journal.empty(); k++) { journal.back().ops->Undo(); journal.pop_back(); }
+    return k;
+  }
+  //How many values the journal keeps to undo with (Undo.h): what the sentences changed, not the whole mind
+  size_t Noted() { if (noting) { noting->Compact(true); } size_t n = 0; for (const Heard1& h : journal) { n += h.ops->Count(); } return n; }
   void Rehear(uint32_t who, const std::string& text, bool learn) {
     world.speaker = who;
     if (!world.ents[who].reference && who != SELF) { world.listener = who; }
     Understand(text, learn);
   }
-  //What rests on what e was heard as: the facts it became, conclusions drawn from them, explanations of them,
-  //questions about them (their meanings, as said and with referents put in)
+  //What rests on what e was heard as: the facts it became, conclusions drawn from them (their reasons' premises),
+  //explanations of them, reasons asked about with them (fact terms, as stored)
   std::vector<uint32_t> Tainted(const Heard1& e) {
     std::set<uint32_t> bad(e.became.begin(), e.became.end());
     for (bool more = true; more;) {
@@ -297,24 +340,29 @@ struct Tai {
       for (const World::Hyp& h : world.hyps) { if (bad.contains(h.act) && !bad.contains(h.claim)) { bad.insert(h.claim); more = true; } }
       for (const World::Confirm& k : world.confirming) { if (bad.contains(k.act) && !bad.contains(k.reason)) { bad.insert(k.reason); more = true; } }
     }
-    std::vector<uint32_t> out;
-    std::vector<bool> said(world.ents.size(), true);
-    for (uint32_t b : bad) {
-      out.push_back(World::Untensed0(b));
-      out.push_back(World::Untensed0(world.Speakable(b, said)));
-    }
-    return out;
+    //std::vector<uint32_t> out;
+    //std::vector<bool> said(world.ents.size(), true);
+    //for (uint32_t b : bad) {
+    //  out.push_back(World::Untensed0(b));
+    //  out.push_back(World::Untensed0(world.Speakable(b, said)));
+    //}
+    //return out;
+    return {bad.begin(), bad.end()};
   }
-  //Its thoughts since moment from that rest on what's bad (Tainted): dropped, with what it said and asked of them
+  //Its thoughts since moment from with what's bad (Tainted) among their grounds (World::Grounds: what they were
+  //drawn from, not what they mention): dropped, with what it said and asked of them
   void Unthink(const std::vector<uint32_t>& bad, int from) {
     std::set<uint32_t> b(bad.begin(), bad.end());
-    auto rests = [&](uint32_t t) { return t && Find(t, [&](uint32_t u) { return b.contains(World::Untensed0(u)); }); };
+    //auto rests = [&](uint32_t t) { return t && Find(t, [&](uint32_t u) { return b.contains(World::Untensed0(u)); }); };
+    auto rests = [&](int i) { return std::ranges::any_of(thoughtWhy[i], [&](uint32_t g) { return b.contains(g); }); };
     for (int i = (int)thoughts.size() - 1; i >= 0; i--) {
-      if (thoughtAt[i] < from || !rests(thoughtTerms[i])) { continue; }
+      //if (thoughtAt[i] < from || !rests(thoughtTerms[i])) { continue; }
+      if (thoughtAt[i] < from || !rests(i)) { continue; }
       std::string s = thoughts[i];
       thoughts.erase(thoughts.begin() + i);
       thoughtTerms.erase(thoughtTerms.begin() + i);
       thoughtAt.erase(thoughtAt.begin() + i);
+      thoughtWhy.erase(thoughtWhy.begin() + i);
       std::erase(said, s);
       std::erase(asking, s);
       for (const char* k : {"ask ", "tell ", ""}) { thought.erase(k + s); }
@@ -368,6 +416,25 @@ struct Tai {
       rs.push_back(::Read(toks, verbose, learn));
       if (rs.back().full) { world.heard = rs.back().toks; world.Absorb(rs.back().terms[0]); NoteLetters(rs.back().terms[0]); }
     }*/
+    //What hearing it does is noted from the start (Undo.h), with its first sentence journaled; if none is (a
+    //question), with the last sentence heard. Only the outermost hearing (a definition read is heard inside it)
+    struct Stretch {
+      Tai& t;
+      std::shared_ptr<Ops> pending;
+      explicit Stretch(Tai& x) : t(x) {
+        if (t.hearing++) { return; }
+        pending = std::make_shared<Ops>();
+        Close();
+        Open(*pending);
+      }
+      ~Stretch() {
+        t.hearing--;
+        if (!pending) { return; }
+        Close();
+        if (!t.journal.empty()) { Append(*t.journal.back().ops, *pending); Open(*t.journal.back().ops); }
+      }
+    } stretch(*this);
+    std::shared_ptr<Ops>& pending = stretch.pending;
     Heard h = ::Hear(text);  //no sentence marks: the parse finds where each ends (Parser.h SEGMENTING)
     World::musing = [this]() { return Musing(); };  //what are you thinking about? (THINKING)
     World::math = [this](uint32_t t) { Math m(world); m.style = mathStyle; return m.Prove(t); };  //proofs (Math.h), said in mathStyle
@@ -403,12 +470,16 @@ struct Tai {
       uint32_t t = rs.back().terms[0];
       bool told = !defining && world.speaker != SELF && !world.ents[world.speaker].reference;
       if (told && !replaying && Admits(t)) { continue; }  //I meant ..., I was wrong, oops, ... (CORRECTIONS)
-      bool kept = !defining && !world.ents[world.speaker].reference;
+      bool kept = !defining && !world.ents[world.speaker].reference && hearing == 1;
       if (kept) {  //what it was like before: to go back to if misunderstood
         std::string sen;
         for (const std::string& w : rs.back().toks) { sen += (sen.empty() ? "" : " ") + w; }
-        journal.push_back({world.speaker, sen, t, learn, tree, world, context, {}, world.now});
+        //journal.push_back({world.speaker, sen, t, learn, tree, world, context, {}, world.now});
+        if (!pending) { Close(); }  //the last one's done: what it did stays noted with it
+        journal.push_back({world.speaker, sen, t, learn, pending ? pending : std::make_shared<Ops>(), {}, world.now});
         if (journal.size() > JOURNAL_MAX) { journal.pop_front(); }
+        if (!pending) { Open(*journal.back().ops); }
+        pending = nullptr;
       }
       size_t a0 = world.absorbed.size();
       world.heard = rs.back().toks;
@@ -1109,7 +1180,20 @@ struct Tai {
   }
   const World& Situation() const { return world; }
   //Forget the conversation: the working context and the situation model
-  void Forget() { World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  //A new conversation: what it was told and thought is gone (the tests start bare); a mind with memory (recalled)
+  //keeps all of it, as on waking (LifeStr read back: the working context fresh)
+  void Forget() {
+    if (recalled) {
+      Close();
+      std::string l = LifeStr(), x = world.ExperienceStr();
+      context.Clear(); world.Clear(); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); said.clear(); asking.clear(); thought.clear();
+      LoadLife(l);
+      world.LoadExperience(x);
+      return;
+    }
+    Forget0();
+  }
+  void Forget0() { Close(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:
@@ -1133,6 +1217,7 @@ struct Tai {
   std::vector<std::string> thoughts;  //inner speech, in order
   std::vector<uint32_t> thoughtTerms; //each one's meaning (0: none kept), for what it's about (Musing)
   std::vector<int> thoughtAt;         //the moment each was thought (World::now): thoughts fade first (World.h FADING)
+  std::vector<std::vector<uint32_t>> thoughtWhy;  //the facts each rests on (World::Grounds): dropped if they were misread
   /* Thoughts are what can be made again (thought again from what's remembered): their half-life is THOUGHT_W of a
      told fact's, and the faded are forgotten (what it has worked on, thought, stays: it doesn't redo it)
      PROBLEM: forgetting that it worked on something should let it think it again */
@@ -1144,6 +1229,7 @@ struct Tai {
       thoughts.erase(thoughts.begin() + i);
       thoughtTerms.erase(thoughtTerms.begin() + i);
       thoughtAt.erase(thoughtAt.begin() + i);
+      thoughtWhy.erase(thoughtWhy.begin() + i);
     }
   }
   std::vector<std::string> said;      //what it said to someone of its own accord: asked, told, advised (World.h SHARING)
@@ -1157,7 +1243,8 @@ struct Tai {
     return Reply(text);
   }
   //Says s as inner speech (kept), and returns it; t its meaning, if any
-  std::string Thinks(const std::string& s, uint32_t t = 0) { thoughts.push_back(s); thoughtTerms.push_back(t); thoughtAt.push_back(world.now); return s; }
+  //std::string Thinks(const std::string& s, uint32_t t = 0) { thoughts.push_back(s); thoughtTerms.push_back(t); thoughtAt.push_back(world.now); return s; }
+  std::string Thinks(const std::string& s, uint32_t t = 0) { thoughts.push_back(s); thoughtTerms.push_back(t); thoughtAt.push_back(world.now); thoughtWhy.push_back(world.Grounds(t)); return s; }
   //Says s to whoever it's talking to too (World.h SHARING), for root goal g
   std::string Tells(const std::string& s, uint32_t t, const std::string& g) { said.push_back(s); world.lastGoal = g; return Thinks(s, t); }
   //What it said to someone of its own accord (asked, told, advised), in order
@@ -1338,7 +1425,12 @@ struct Tai {
     world.replies.resize(from);
     return out;
   }
-  static std::string Lower1(std::string s) { if (!s.empty() && !(s.size() > 1 && s[0] == 'I' && s[1] == ' ')) { s[0] = std::tolower((unsigned char)s[0]); } return s; }
+  //static std::string Lower1(std::string s) { if (!s.empty() && !(s.size() > 1 && s[0] == 'I' && s[1] == ' ')) { s[0] = std::tolower((unsigned char)s[0]); } return s; }
+  static std::string Lower1(std::string s) {  //not I, or a name (Mary: no word of the dictionary)
+    std::string w = s.substr(0, s.find(' '));
+    if (!s.empty() && w != "I" && !tree.SensesOf(w).empty()) { s[0] = std::tolower((unsigned char)s[0]); }
+    return s;
+  }
 
   /******************** SPEAKING ***********************/
   /* Meaning => canonical text (Speak.h): the shortest wording that reads back, in the current context, to the same

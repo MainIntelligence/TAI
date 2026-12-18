@@ -261,7 +261,13 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
    wrong, actually, oops, sorry
  PROBLEM: corrections reach only this session's last JOURNAL_MAX sentences; what thinking did since (definitions read,
    opinions) is redone only as far as hearing again redoes it
- PROBLEM: a story has no title (found by what's in it); a retelling's facts stay on its own line beside the first's
+ //PROBLEM: a story has no title (found by what's in it); a retelling's facts stay on its own line beside the first's (done)
+ - undo log instead of snapshots (Undo.h: Bank, LogMap, Watch, Ops; Tai::Unhear, Noted); thoughts dropped by grounds
+   (World::Grounds, Tai::thoughtWhy); titles (Title, Titled, TitleIn), retelling kept once (Retell, MatchRefs, Rename,
+   Retold, Entity.as); everything saved (measures, guesses, requests, doubts, asking), away time; dictionary: call,
+   name, title, little
+ PROBLEM: Undo.h keeps touched elements whole (a fact one counter of which changed); watched maps whole (motives)
+ PROBLEM: the name of the story is X isn't a title; a retelling told differently isn't told apart from a new detail
  PROBLEM: only once upon a time opens a story; true accounts aren't branched (yesterday, in 1990)
  PROBLEM: an entity's measured ranges (MEASURES) and listener requests aren't kept between sessions
  PROBLEM: pattern kinds are node IDs in experience.txt: a re-imported dictionary renumbers them
