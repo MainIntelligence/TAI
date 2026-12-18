@@ -6734,8 +6734,44 @@ struct World {
     if (uint32_t a = Agent(c)) { return a; }
     return T(c).k == TK::App && Arity(c) >= 1 ? RefId(Arg(c, 1)) : 0;
   }
+  /* Does told fact f depend on one of the facts gone (as they were), as far as it's known? Known ways:
+       told causes        the pig ran because the wolf came: the wolf's coming gone, the running goes
+       goals and needs    John was hungry (a need: to eat) / John wanted to eat: what its owner did after that the aim
+                          covers (John ate an apple) goes; what else John did stays
+       explanations       an act explained (EXPLAINING) by something gone: its hyp's claim was what went
+       pairs              what usually follows what (PAIRS): the effect, after a cause that's gone, bound alike
+     what isn't known to depend on it stays (John read a book)
+     PROBLEM: means toward a goal (the wolf came to the house, to eat the pig) stay; only acts the aim covers go
+     PROBLEM: an effect with another cause still there goes too (no other sufficient cause is looked for) */
+  bool DependsOn(const Fact& f, const std::vector<Fact>& gone) const {
+    bool fn = false, fr = false;
+    uint32_t fc = Told(f, fn, fr);
+    auto in = [&](uint32_t t) { return std::ranges::any_of(gone, [&](const Fact& g) { return g.term == t; }); };
+    for (const auto& [e, cs] : causes) { if (e == f.term && std::ranges::any_of(cs, in)) { return true; } }
+    for (const Fact& g : gone) {
+      if (g.when >= f.when) { continue; }
+      bool gn = false, gr = false;
+      uint32_t gc = Told(g, gn, gr), owner = 0, aim = 0;
+      if (!gn) { aim = AimOf(gc, &owner); }
+      if (!aim) { if ((aim = NeedOf(g))) { owner = RefId(Arg(gc, 1)); } }
+      if (aim && owner && !fn && Agent(fc) == owner && Serves(aim, fc)) { return true; }  //hungry, then ate
+      for (const Pair& x : pairs) {
+        if (gn || PairP(x) < 0.3f) { continue; }
+        std::map<uint32_t, uint32_t> b;
+        if (Match(x.cause, gc, b) && Match(x.effect, fc, b)) { return true; }
+      }
+    }
+    for (const Hyp& h : hyps) {  //explained by what went
+      if (h.act != f.term || !h.claim) { continue; }
+      bool hn = false, hr = false;
+      uint32_t hc = Event(h.claim, hn, hr);
+      for (const Fact& g : gone) { bool gn = false, gr = false; if (!hn && Event(g.term, gn, gr) == hc && !gn) { return true; } }
+    }
+    return false;
+  }
   /* Supposed: p made so in the mind (inside Imagine). Against what was told (if John had not been hungry), it goes
-     back there: what was told against it goes, and what its subject did after (what's to be imagined again) */
+     back there: what was told against it goes, and what's known to depend on that (DependsOn: what's to be imagined
+     again); what isn't stays */
   void Suppose(uint32_t p) {
     p = Unperfect(p);
     bool neg = false;
@@ -6755,18 +6791,23 @@ struct World {
     uint32_t was = speaker;
     speaker = SELF;
     if (back < 0) { Absorb(p); speaker = was; return; }  //not against anything told: as if told
-    uint32_t subj = SubjectOf(c);
+    //uint32_t subj = SubjectOf(c);
     std::set<uint32_t> gone;
-    for (size_t i = 0; i < facts.size();) {  //what was told against it, and what its subject did after
-      const Fact& f = facts[i];
+    std::vector<Fact> was0;  //what goes, as it was: what depends on it is found from these
+    for (const Fact& f : facts) {  //what was told against it
       bool fn = false, nr = false;
-      uint32_t fc = f.generic || f.line != back ? 0 : Event(f.term, fn, nr);
-      if (fc && (fc == c || (f.when > at && subj && SubjectOf(fc) == subj))) {
-        gone.insert(f.term);
-        Unlearn(f);
-        facts.erase(facts.begin() + i);
-        continue;
+      if (!f.generic && f.line == back && Event(f.term, fn, nr) == c) { gone.insert(f.term); was0.push_back(f); }
+    }
+    //for (...) { if (fc && (fc == c || (f.when > at && subj && SubjectOf(fc) == subj))) ... }  //what its subject did after: all of it (now only what depends on it)
+    for (bool more = true; more;) {  //and what's known to depend on what goes, until nothing more does
+      more = false;
+      for (const Fact& f : facts) {
+        if (gone.contains(f.term) || f.generic || f.line != back || !f.Heard()) { continue; }
+        if (DependsOn(f, was0)) { gone.insert(f.term); was0.push_back(f); more = true; }
       }
+    }
+    for (size_t i = 0; i < facts.size();) {
+      if (facts[i].line == back && gone.contains(facts[i].term)) { Unlearn(facts[i]); facts.erase(facts.begin() + i); continue; }
       i++;
     }
     for (Hyp& h : hyps) { if (gone.contains(h.act)) { h.prior = 0; } }  //what they explained or made one want (NEEDS) goes with them
