@@ -54,6 +54,7 @@ constexpr float GAP_PEN = 2.0f;   //per missing argument filled with the placeho
 constexpr float PASS_PEN = 0.5f;   //a participle read as passive (baked _: Spss\NP)
 constexpr float AGREE_PEN = 3.0f;   //a subject and present verb that don't agree (some number prove that, the dogs runs): rare, though understood (Parser::Agrees)
 constexpr float UNLIKE_PEN = 3.0f;  //and joining a gerund with a thing (needs preparing and the steak): unlike things rarely join
+constexpr float NAME_REL_PEN = 1.0f;  //a relative clause with that on a name (told Mary that ...: the clause is told): Parser::NameRel
 constexpr float RPASS_PEN = 1.5f;  //it after a noun, the relative and be left out (a block baked by the sun): rarer than is a tool used
 constexpr float SENT_PEN = 1.0f;   //per sentence, finding where sentences end (Parser::FirstSentence)
 constexpr int SEG_WINDOW = 24;
@@ -318,6 +319,14 @@ struct Parser {
     return n;
   }
 
+  /* A restrictive relative on a name (Mary that the marble was): names say which one already, so that is the clause
+     a verb takes (Anne told Mary that the marble was in the basket) */
+  bool NameRel(const Item& l, uint32_t t) const {
+    Term x = terms.Get(l.term), y = terms.Get(t);
+    if (x.k != TK::Sym || l.head < 0 || l.head >= toks.size() || toks[l.head].empty() || !std::isupper((unsigned char)toks[l.head][0])) { return false; }
+    if (y.k != TK::App || y.args.size() != 3 || y.args[1] != l.term || terms.Get(y.args[0]).k != TK::Sym) { return false; }
+    return syms.Name(terms.Get(y.args[0]).v) == "that";
+  }
   //A bare pronoun (him, it), not a phrase built on one
   static bool Pronoun(uint32_t t) {
     Term x = terms.Get(t);
@@ -370,6 +379,7 @@ struct Parser {
       uint32_t t = Norm(MkApp(r.term, {l.term}));
       float pen = !rc.IsMod() && l.cat == CAT_NP && SentLike(res) && !Agrees(l.term, t, r.head) ? AGREE_PEN : 0;  //some number prove that: no sentence, mostly
       if (rc.IsMod() && l.cat == CAT_NP && res == CAT_NP && !RelAgrees(l.term, t, r.head)) { pen = AGREE_PEN; }  //Eurasia that hunt: on the mammals
+      if (rc.IsMod() && l.cat == CAT_NP && res == CAT_NP && NameRel(l, t)) { pen += NAME_REL_PEN; }  //told Mary that ...: a clause told, not which Mary
       Put(out, near, Made(res, t, sc - (near ? dist : 0) - pen, rc.IsMod() ? l.head : r.head, l.term, r.term));
     }
     //X/Y Y/Z => X/Z when X is a sentence: a sentence still missing something further right. This is how a question

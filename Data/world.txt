@@ -812,3 +812,34 @@ read: [Mary] I will tell you a story called the three little pigs. once upon a t
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. tell me the story about the pigs. => There were three little pigs once upon a time. The first pig built a house of straw. The second pig built a house of sticks. The third pig built a house of bricks.
 whys: [Mary] once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. [John] once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. => I have heard this story before: Mary told me the story.
 read: [Mary] once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. [Mary] this story is called the three little pigs. [John] I will tell you a story called the three little pigs. once upon a time the third pig built a house of bricks. [Mary] tell me the story called the three little pigs. => There were three little pigs once upon a time. The first pig built a house of straw. The second pig built a house of sticks. The third pig built a house of bricks once upon a time.
+//WORLDS: where things are (told, or where they were put: the dictionary's places)
+read: the cake is in the box. where is the cake? => In the box.
+read: Mary put the marble in the basket. Anne moved the marble into the box. where is the marble? => In the box.
+read: Mary put the marble in the basket. Anne moved the marble into the box. is the marble in the basket? => No, the marble is in the box.
+//What someone believes: what they were there for (not what happened after they left), told, or said to think
+read: Mary put the marble in the basket. Mary left. Anne moved the marble into the box. where does Mary think the marble is? => Mary thinks the marble is in the basket.
+read: Mary put the marble in the basket. Mary left. Anne moved the marble into the box. where will Mary look for the marble? => In the basket.
+read: Mary put the marble in the basket. Mary left. Anne moved the marble into the box. does Mary think that the marble is in the box? => No, Mary thinks the marble is in the basket.
+read: Mary put the marble in the basket. Mary left. Anne moved the marble into the box. does Anne think that the marble is in the box? => Yes, Anne thinks the marble is in the box.
+read: Mary put the marble in the basket. Mary left. Anne moved the marble into the box. Mary came back. Anne told Mary that the marble was in the box. where does Mary think the marble is? => Mary thinks the marble is in the box.
+read: Mary thinks that the cake is in the box. is the cake in the box? => I do not know.
+//Nested: what Anne thinks Mary thinks (Anne saw Mary leave)
+read: Mary and Anne were in the room. Mary put the marble in the basket. Mary left. Anne moved the marble into the box. where does Anne think that Mary thinks the marble is? => Anne thinks Mary thinks the marble is in the basket.
+read: Mary put the marble in the basket. Mary left. Anne moved the marble into the box. Anne thinks that Mary thinks that the marble is in the basket. does Anne think that Mary thinks that the marble is in the box? => No, Anne thinks Mary thinks the marble is in the basket.
+//Lies: a claim against what the claimant's own world held (not their word for it); a false claim believed (John was not there) is a mistake
+read: Mary put the marble in the basket. Mary left. Anne moved the marble into the box. Mary came back. Anne told Mary that the marble was in the basket. did Anne lie to Mary? => Yes, Anne knew the marble was in the box.
+read: Mary put the marble in the basket. Mary left. Anne moved the marble into the box. Mary came back. Anne told Mary that the marble was in the basket. where does Mary think the marble is? => Mary thinks the marble is in the basket.
+read: Mary put the marble in the basket. Mary left. Anne moved the marble into the box. Anne said that the marble was in the basket. where is the marble? => In the box.
+read: Mary put the marble in the basket. Mary left. Anne moved the marble into the box. Mary came back. Mary said that the marble was in the basket. did Mary lie? => No, Mary thought the marble was in the basket.
+read: Mary put the marble in the basket. Mary left. Anne moved the marble into the box. John said that the marble was in the basket. did John lie? => No, John thought the marble was in the basket.
+//Surprise: someone there sees what their world held otherwise
+read: Mary put the marble in the basket. Mary left. Anne moved the marble into the box. Mary came back. Mary looked in the basket. the marble was not in the basket. how did Mary feel? => Mary was surprised because the marble was not in the basket.
+//Imagined: the supposition made so, the question asked there, all of it undone (Undo.h); against what was told, back to there
+read: if a bird has wings, it can fly. Tweety is a bird. If Tweety had wings, could Tweety fly? => Yes, Tweety could fly.
+read: if a bird has wings, it can fly. Tweety is a bird. If Tweety had wings, could Tweety fly? can Tweety fly? => Yes, Tweety could fly. I do not know.
+read: John was hungry. John ate an apple. If John had not been hungry, would he have eaten the apple? => John probably would not have eaten the apple.
+read: John was hungry. John ate an apple. If John had been hungry, would he have eaten the apple? => Yes, John would have eaten the apple.
+read: once upon a time there was a wolf. the wolf was hungry. the wolf came to the house of the pig. what would happen if the wolf was not hungry? => The wolf probably would not eat.
+read: the dog is hungry. what would happen if the dog was not hungry? what will the dog do? => The dog probably would not eat. The dog will probably eat.
+read: If the dog is hungry, what will it do? => The dog will probably eat.
+read: suppose that Tweety is a penguin. can Tweety fly? => Tweety probably can not fly.

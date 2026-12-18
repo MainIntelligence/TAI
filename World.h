@@ -33,7 +33,8 @@
    he/she check sex (World::Sex: told by a pronoun, a kind, a trait or a name, as WordNet defines them).
    //PROBLEM: he/she don't check gender (the tree has none) (done 2026-12-14: Sex)
    PROBLEM: it/they take the latest fit, not the most salient one.
-   PROBLEM: one world per conversation; facts have no time yet beyond their tense (Context.h has the timeline) */
+   //PROBLEM: one world per conversation; facts have no time yet beyond their tense (Context.h has the timeline)
+   (done: TIMES and LIFE give timelines; WORLDS gives others' beliefs and suppositions inside this one) */
 constexpr uint32_t SELF = 1, SPEAKER = 2;  //referent IDs of this mind and of whoever is talking to it
 constexpr uint32_t FIRST_THING = 3;        //the first referent that isn't one of the two talking
 
@@ -134,7 +135,7 @@ struct Fact {
 };
 
 //What World::Note watches whole (the rest of its state: its vectors are banks)
-#define WORLD_REST(X) X(speaker) X(clock) X(proved) X(wanted) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away)
+#define WORLD_REST(X) X(speaker) X(clock) X(proved) X(wanted) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed)
 
 struct World {
   Bank<Entity> ents{Entity{}, Entity{SELF}, Entity{SPEAKER}};  //index = ID, 0 none
@@ -1459,6 +1460,7 @@ struct World {
     size_t i = f - facts.data();
     Review();
     if (!generic && !ents[speaker].reference && facts[i].Heard()) { Feel(facts[i], surprise, expected); }
+    if (!generic && !ents[speaker].reference && facts[i].Heard()) { Surprised(facts[i]); }  //against what someone there held (WORLDS)
     if (!generic && TitleOf(facts[i].term)) { facts[i].implied = true; }  //a story called the three little pigs: said with it, not recounted (LIFE)
     if (!generic && facts[i].sure.Believed()) {  //Tweety is a bird: its kind is known now, and what follows from it
       Learn(r);
@@ -4141,6 +4143,12 @@ struct World {
     uint32_t t = Resultative(CanonTerm(term));
     std::string h = Name(Head(t));
     if (ents[speaker].reference && (h == "QUESTION" || (Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION"))) { return; }  //a definition misread as a question: a reference asks nothing
+    if (!imagining && !ents[speaker].reference) {  //if Tweety had wings, ... / suppose that ...: a world imagined (WORLDS)
+      bool took = false;
+      uint32_t a = Supposing(t, took);
+      if (took) { if (a) { replies.push_back({t, a}); } return; }
+      if (!supposed.empty() && h != "QUESTION" && !(Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION")) { supposed.clear(); }  //something told: the supposition is over
+    }
     if (tree.Name(NodeOf(Head(t))) == "why" && Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION") {  //why does Tweety fly?
       if (uint32_t r = Why(Arg(Arg(t, 1), 1))) { replies.push_back({t, r}); }
       return;
@@ -4167,6 +4175,8 @@ struct World {
     if (tree.Name(NodeOf(Head(t))) == "how" && Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION") { replies.push_back({t, DontKnow()}); return; }  //how did ...? not a fact
     if (uint32_t r = ShouldQ(t)) { replies.push_back({t, r}); return; }  //what should I eat? (CHOOSING)
     if (uint32_t who = HappenedQ(t)) { uint32_t r = HappenedTo(who); replies.push_back({t, r ? r : DontKnow()}); return; }  //what happened to the first house?
+    if (uint32_t r = WorldQ(t)) { replies.push_back({t, r}); return; }  //where does Mary think the marble is? (WORLDS)
+    if (uint32_t who = DoQ(t)) { uint32_t r = WhatNext(who); replies.push_back({t, r ? r : DontKnow()}); return; }  //what will the dog do? (WORLDS)
     if (uint32_t r = StoryQ(t)) { replies.push_back({t, r}); return; }  //do you remember the story about the wolf? (LIFE)
     if (uint32_t r = Story(t)) { replies.push_back({t, r}); return; }  //which pig saved his brothers? what happened first?
     if (!ents[speaker].reference && TellPair(t)) { return; }  //when china is dropped it breaks (PAIRS)
@@ -4257,6 +4267,7 @@ struct World {
     if (!v || !Concept("saying") || !tree.IsAnc(v, Concept("saying")) || !who || who == speaker) { return; }
     const Fact* said = Like(r);
     if (!said || !said->sure.Believed()) { return; }
+    if (Lying(who, Arg(c, 2), said->line, said->when)) { return; }  //they knew otherwise: a lie, not their word (WORLDS)
     uint32_t was = speaker;
     speaker = who;
     uint32_t claim = Add(Arg(c, 2), false);
@@ -5011,7 +5022,10 @@ struct World {
     for (size_t i = 1; i < fs.size() && std::abs(fs[i].first.val) == std::abs(fs[0].first.val); i++) { best = i; }
     std::vector<bool> said(ents.size(), true);
     uint32_t was = MkApp(MkSym(syms.Get("PAST")), {MkApp(Word("being", "action"), {Ref(who), Word(fs[best].first.kind, "mood")})});
-    return MkApp(Word("because", "conjunction"), {Speakable(was, said), Speakable(fs[best].second->term, said)});
+    const Fact* why = fs[best].second;
+    bool n = false, nr = false;
+    Told(*why, n, nr);
+    return MkApp(Word("because", "conjunction"), {Speakable(was, said), Speakable(n ? Negated(why->term) : why->term, said)});  //told it wasn't: said so
   }
 
   /******************** OUTCOMES ***********************/
@@ -6278,6 +6292,658 @@ struct World {
     since = facts.size();
     Review();
     return read;
+  }
+
+  /******************** WORLDS ***********************/
+  /* Worlds inside the world: what someone else believes, and what would be if. One situation model holds both:
+       a mind's world (View)   what a character believes, worked out when asked (nothing stored): what happened on
+                               its timeline while it was there to see (Saw: it came up by then, hadn't left, or it
+                               did it), what it was told (Anne told Mary that ...), what it's said to think, believe
+                               or know (Mary thinks that ...), and its own word (Mary said that ...). The latest wins:
+                               what Mary didn't see doesn't change hers (Mary put the marble in the basket. Mary left.
+                               Anne moved the marble into the box. => Mary thinks the marble is in the basket)
+       nested                  a view of a view: Anne thinks that Mary thinks ... (what Anne holds that Mary saw or
+                               was told)
+       places (Spot)           where a thing is in a view: told (the cake is in the box, not in the basket) or where
+                               it was put or went (the dictionary's places: put, move, hide; going, running)
+       lies (Lying)            a claim against what its claimant's own world holds (Anne saw the marble moved and said
+                               it was in the basket): not their word for it (REPORTS); its hearer believes it
+       surprise (Surprised)    one who sees what their world held otherwise is surprised (Mary looked in the basket.
+                               the marble was not in the basket.)
+       imagined (Imagine)      if Tweety had wings, could Tweety fly? / suppose that ... / what would happen if ...?:
+                               the supposition is done to the mind itself and the question asked there, then all of
+                               it undone (Undo.h: the inverse operations, no copy of the mind). Against what was told
+                               (if John had not been hungry ...) it goes back to there: what was told against it and
+                               what its subject did after are taken out, and what's expected instead (OUTCOMES)
+                               answers (Probably not.)
+       PROBLEM: what a subject did after a counterfactual is taken out whole, not by what it rests on (EXPLAINING)
+       PROBLEM: a view holds only what was seen or told: nothing reasoned within it (rules, goals of their own)
+       PROBLEM: who's there is only by leaving and coming back on the same timeline, not by place (in the room) */
+  struct Held {
+    uint32_t c = 0;    //the clause, untensed: being(@5, in(@6))
+    bool neg = false;  //held not so
+    int when = 0;      //since when (its timeline's order)
+    uint32_t t = 0;    //as told, tensed: PAST(being(@5, in(@6)))
+    bool operator==(const Held&) const = default;
+  };
+  std::vector<uint32_t> supposed;  //what's supposed for the questions that follow (if Tweety had wings, ...), until something is told
+  bool imagining = false;          //answering inside a supposition (Imagine)
+
+  //What's so on timeline line before when upto (0: all): the told facts believed or doubted, in told order (not what
+  //someone in it only said: Mary said that ..., their word for it as REPORTS has it)
+  std::vector<Held> Real(int line, int upto = 0) const {
+    std::set<std::pair<uint32_t, uint32_t>> claims;  //(claimant, clause) said on this line
+    for (const Fact& g : facts) {
+      uint32_t claim = 0;
+      if (g.generic || g.line != line) { continue; }
+      if (uint32_t who = Claim(g, claim)) { claims.insert({who, Untensed0(claim)}); }
+    }
+    auto reported = [&](const Fact& f) {
+      if (f.just.empty() || claims.empty()) { return false; }
+      uint32_t c = Untensed0(f.term);
+      for (const Just& j : f.just) { if (!claims.contains({j.source, c})) { return false; } }
+      return true;
+    };
+    std::vector<Held> out;
+    for (const Fact& f : facts) {
+      if (f.generic || !f.when || f.line != line || (upto && f.when >= upto) || (!f.sure.Believed() && !f.sure.Doubted()) || reported(f)) { continue; }
+      bool neg = false, nr = false;
+      uint32_t c = Event(f.term, neg, nr);
+      if (f.sure.Doubted()) { neg = !neg; }
+      if (!nr) { out.push_back({c, neg, f.when, f.term}); }
+    }
+    std::ranges::stable_sort(out, [](const Held& a, const Held& b) { return a.when < b.when; });
+    return out;
+  }
+  //An attitude toward a clause (thinking, believing, knowing, saying: not supposing, lying): its holder and clause
+  bool Attitude(uint32_t c, uint32_t& who, uint32_t& p) const {
+    Term x = T(c);
+    if (x.k != TK::App || x.args.size() < 3 || !IsClause(x.args.back())) { return false; }
+    uint32_t v = NodeOf(x.args[0]);
+    if (!v || tree.Flag(v, "imagines")) { return false; }
+    auto under = [&](const char* w) { uint32_t k = Concept(w); return k && tree.Is(v, k); };
+    if (x.args.size() == 3 && (under("thinking") || under("knowing") || under("saying"))) { who = RefId(x.args[1]); p = x.args[2]; return who; }
+    if (x.args.size() == 4 && under("telling")) { who = RefId(x.args[2]); p = x.args[3]; return who; }  //told: the hearer's
+    return false;
+  }
+  //Particles on clause c's verb (out(PAST(going(@4))) => out)
+  static std::vector<std::string> ParticlesOf(uint32_t c) {
+    std::vector<std::string> out;
+    for (int d = 0; d < 8; d++) {
+      Term x = T(c);
+      if (x.k != TK::App || x.args.size() < 2 || IsVerb(x.args[0])) { break; }
+      if (BranchOf(x.args[0]) == "adverb") { out.push_back(NodeName(x.args[0])); }
+      c = x.args[1];
+    }
+    return out;
+  }
+  //Does clause c take who away (left, went out, went away): 1; bring them back (came, came back, returned): -1; else 0
+  int Leaves(uint32_t c, uint32_t who) const {
+    uint32_t vc = VerbClause(c);
+    if (!vc || Agent(vc) != who) { return 0; }
+    uint32_t v = NodeOf(Head(vc));
+    auto under = [&](const char* w) { uint32_t k = Concept(w); return k && v && tree.Is(v, k); };
+    std::vector<std::string> ps = ParticlesOf(c);
+    auto has = [&](const char* p) { return std::ranges::find(ps, p) != ps.end(); };
+    if (under("leaving") || (under("going") && !under("coming") && (has("out") || has("away")))) { return 1; }
+    if (under("coming") || has("back")) { return -1; }
+    return 0;
+  }
+  //Was who there for what happened at when on line: it came up by then and hadn't left (or it did it)
+  bool There(uint32_t who, int line, int when, const std::vector<Held>* real = nullptr) const {
+    if (who >= ents.size() || ents[who].since > when) { return false; }
+    std::vector<Held> own;
+    if (!real) { own = Real(line, when); real = &own; }
+    bool gone = false;
+    for (const Held& h : *real) { if (h.when < when && !h.neg) { if (int l = Leaves(h.c, who)) { gone = l > 0; } } }
+    return !gone;
+  }
+  //What who holds of view v (on line): what they were there for and what they were told or are said to think
+  std::vector<Held> Of(uint32_t who, const std::vector<Held>& v, int line) const {
+    std::vector<Held> out, real = Real(line);
+    for (const Held& h : v) {
+      uint32_t w = 0, p = 0;
+      if (!h.neg && Attitude(h.c, w, p) && w == who) {
+        bool neg = false;
+        uint32_t c = Untensed(p, neg);
+        uint32_t v = NodeOf(Head(h.c)), sk = Concept("saying");
+        if (v && sk && tree.Is(v, sk) && Arity(h.c) == 2) {  //their own word: unless they knew otherwise (a lie)
+          int k = Holds(c, out);
+          if (k >= 0 && (k == 1) == neg) { continue; }
+        }
+        out.push_back({c, neg, h.when, p});
+        continue;
+      }
+      if (Mentions(h.c, who) || There(who, line, h.when, &real)) { out.push_back(h); }
+    }
+    return out;
+  }
+  //The view of a chain of holders (Anne, Mary: what Anne thinks Mary thinks) on line, before upto (0: all)
+  std::vector<Held> View(const std::vector<uint32_t>& chain, int line, int upto = 0) const {
+    std::vector<Held> v = Real(line, upto);
+    for (uint32_t who : chain) { v = Of(who, v, line); }
+    return v;
+  }
+  //The timeline a referent was last told of on (0: reality)
+  int LineOf(uint32_t id) const {
+    int l = line;
+    for (const Fact& f : facts) { if (!f.generic && f.when && Mentions(f.term, id)) { l = f.line; } }
+    return l;
+  }
+
+  //A place phrase (in(@6)), its preposition as it's held: into the box is in it, onto on, to at
+  static uint32_t PlaceOf(uint32_t pp) {
+    Term x = T(pp);
+    if (x.k != TK::App || x.args.size() != 2 || BranchOf(x.args[0]) != "preposition") { return 0; }
+    std::string p = NodeName(x.args[0]);
+    if (p == "into" || p == "inside") { p = "in"; } else if (p == "onto") { p = "on"; } else if (p == "to") { p = "at"; }
+    if (p != "in" && p != "on" && p != "under" && p != "at" && p != "behind" && p != "near" && p != "by" && p != "over" && p != "below" && p != "above") { return 0; }
+    return MkApp(Word(p, "preposition"), {x.args[1]});
+  }
+  //Where clause c puts something: (thing, place) for the cake is in the box, Mary put the marble in the basket,
+  //the pig ran to the house; neg: the cake is not in the box. 0 if it says nothing of where
+  uint32_t Puts(uint32_t c, uint32_t& place, bool& neg) const {
+    Term x = T(c);
+    if (x.k != TK::App) { return 0; }
+    if (HeadName(c) == "being" && Arity(c) == 2) {  //the cake is (not) in the box
+      uint32_t a = Arg(c, 2);
+      if (Name(Head(a)) == "not" && Arity(a) == 1) { neg = !neg; a = Arg(a, 1); }
+      place = PlaceOf(a);
+      return place ? RefId(Arg(c, 1)) : 0;
+    }
+    uint32_t v = IsVerb(x.args[0]) ? NodeOf(x.args[0]) : 0;
+    if (v && tree.Flag(v, "places")) {
+      if (Arity(c) == 3 && (place = PlaceOf(Arg(c, 3)))) { return RefId(Arg(c, 2)); }  //put the marble in the basket
+      if (Arity(c) == 2 && T(Arg(c, 2)).k == TK::App && Arity(Arg(c, 2)) == 2) {  //moved into(the marble, the box)
+        uint32_t pp = Arg(c, 2);
+        if ((place = PlaceOf(MkApp(Head(pp), {Arg(pp, 2)})))) { return RefId(Arg(pp, 1)); }
+      }
+      return 0;
+    }
+    if (!v && Arity(c) == 2 && IsClause(Arg(c, 1)) && (place = PlaceOf(MkApp(Head(c), {Arg(c, 2)})))) {  //ran to(the pig ran, the house)
+      uint32_t vc = VerbClause(Arg(c, 1));
+      uint32_t n = vc ? NodeOf(Head(vc)) : 0;
+      if (n && tree.Flag(n, "places") && Arity(vc) >= 1) { return RefId(Arg(vc, Arity(vc) == 2 ? 2 : 1)); }  //put(Mary, marble) in the basket: the object
+    }
+    place = 0;
+    return 0;
+  }
+  //Where thing id is in view v (in(@6)), 0 if it doesn't say
+  uint32_t Spot(uint32_t id, const std::vector<Held>& v) const {
+    uint32_t at = 0;
+    for (const Held& h : v) {
+      uint32_t pl = 0;
+      bool neg = h.neg;
+      if (Puts(h.c, pl, neg) != id) { continue; }
+      if (!neg) { at = pl; } else if (at && Arg(at, 1) == Arg(pl, 1)) { at = 0; }
+    }
+    return at;
+  }
+  //Held clause c in view v: 1 so, 0 not so, -1 it doesn't say (the latest that does)
+  int Holds(uint32_t c, const std::vector<Held>& v) const {
+    uint32_t pl = 0;
+    bool neg = false;
+    if (uint32_t id = Puts(c, pl, neg); id && HeadName(c) == "being") {  //where: where it is now in that world
+      uint32_t at = Spot(id, v);
+      if (!at) { return -1; }
+      return (Arg(at, 1) == Arg(pl, 1)) != neg ? 1 : 0;
+    }
+    int r = -1;
+    for (const Held& h : v) {
+      std::map<uint32_t, uint32_t> b;
+      if (h.c == c || Unify(c, h.c, b)) { r = h.neg ? 0 : 1; }
+    }
+    return r;
+  }
+
+  /* A lie: what claim (a told fact: John said that ... / Anne told Mary that ...) says against what its claimant's
+     own world held then */
+  bool Lying(uint32_t who, uint32_t claim, int line, int when) const {
+    bool neg = false;
+    uint32_t c = Untensed(claim, neg);
+    int h = Holds(c, View({who}, line, when));
+    return h >= 0 && (h == 1) == neg;
+  }
+  //Told fact f a claim (said or told): its claimant and the clause, else 0
+  uint32_t Claim(const Fact& f, uint32_t& claim) const {
+    bool neg = false, nr = false;
+    uint32_t c = Told(f, neg, nr);
+    if (neg || T(c).k != TK::App || !IsClause(T(c).args.back())) { return 0; }
+    uint32_t v = NodeOf(Head(c)), sk = Concept("saying");
+    if (!v || !sk || !tree.Is(v, sk)) { return 0; }
+    claim = T(c).args.back();
+    return RefId(Arg(c, 1));
+  }
+  //Did who lie (to whom, 0: anyone)? The latest lie, as a told fact, else nullptr
+  const Fact* LieOf(uint32_t who, uint32_t to) const {
+    const Fact* out = nullptr;
+    for (const Fact& f : facts) {
+      uint32_t claim = 0;
+      if (f.generic || Claim(f, claim) != who || !Lying(who, claim, f.line, f.when)) { continue; }
+      uint32_t c = Untensed0(f.term);
+      if (to && !(Arity(c) == 3 && RefId(Arg(c, 2)) == to)) { continue; }
+      out = &f;
+    }
+    return out;
+  }
+
+  //A false claim who made believing it (to whom, 0: anyone): the latest, else nullptr
+  const Fact* WrongOf(uint32_t who, uint32_t to) const {
+    const Fact* out = nullptr;
+    for (const Fact& f : facts) {
+      uint32_t claim = 0;
+      if (f.generic || Claim(f, claim) != who || Lying(who, claim, f.line, f.when)) { continue; }
+      uint32_t c = Untensed0(f.term);
+      if (to && !(Arity(c) == 3 && RefId(Arg(c, 2)) == to)) { continue; }
+      bool neg = false;
+      int h = Holds(Untensed(claim, neg), Real(f.line));
+      if (h >= 0 && (h == 1) == neg) { out = &f; }
+    }
+    return out;
+  }
+  //No, who didn't lie: they thought their false claim (told fact f) was so, or they didn't (c: the lie asked of)
+  uint32_t NotLying(uint32_t who, uint32_t to, uint32_t c, const std::string& tense, std::vector<bool>& said) {
+    if (const Fact* f = WrongOf(who, to)) {
+      uint32_t claim = 0;
+      Claim(*f, claim);
+      return MkApp(Word("no", "interjection"), {Speakable(MkApp(MkSym(syms.Get("PAST")), {MkApp(Word("thinking", "action"), {Ref(who), claim})}), said)});
+    }
+    return MkApp(Word("no", "interjection"), {Speakable(MkApp(MkSym(syms.Get(tense)), {Negated(c)}), said)});
+  }
+  //What a liar knew instead of their claim (told fact f): Anne knew the marble was in the box
+  uint32_t Knew(uint32_t who, const Fact& f, std::vector<bool>& said) {
+    uint32_t claim = 0;
+    Claim(f, claim);
+    bool neg = false;
+    uint32_t c = Untensed(claim, neg), pl = 0;
+    bool pn = false;
+    uint32_t inst = 0;
+    if (uint32_t id = Puts(c, pl, pn); id && HeadName(c) == "being") {
+      if (uint32_t at = Spot(id, View({who}, f.line, f.when))) { inst = MkApp(Head(c), {Arg(c, 1), at}); }
+    }
+    uint32_t knew = MkApp(MkSym(syms.Get("PAST")), {inst ? inst : (neg ? c : Negated(c))});
+    return Speakable(MkApp(MkSym(syms.Get("PAST")), {MkApp(Word("knowing", "action"), {Ref(who), knew})}), said);
+  }
+  //Told fact f against what someone there held: they're surprised (Mary looked in the basket. The marble was not in the basket.)
+  void Surprised(Fact& f) {
+    if (f.generic || !f.when) { return; }
+    bool neg = false, nr = false;
+    uint32_t c = Event(f.term, neg, nr);
+    if (f.sure.Doubted()) { neg = !neg; }  //told it wasn't: as believed
+    if (nr) { return; }
+    std::vector<Held> real = Real(f.line);
+    for (uint32_t id = FIRST_THING; id < ents.size(); id++) {
+      if (!Animate(id) || ents[id].hidden || ents[id].as || ents[id].plural || (!Mentions(c, id) && !There(id, f.line, f.when, &real))) { continue; }
+      std::vector<Held> v = View({id}, f.line, f.when);
+      int h = Holds(c, v);
+      if (h < 0 || (h == 1) != neg) { continue; }
+      if (Mentions(c, id) && Agent(c) == id) { continue; }  //what one does oneself isn't a surprise
+      if (std::ranges::none_of(f.felt, [&](const Feeling& x) { return x.who == id && std::string(x.kind) == "surprised"; })) { f.felt.push_back({id, -0.5f, "surprised", 0}); }
+    }
+  }
+
+  /* Questions about worlds (0 if t isn't one):
+       where is the marble?                         its place, as things stand: In the box.
+       is the marble in the basket?                 No, the marble is in the box.
+       where does Mary think the marble is?         Mary thinks the marble is in the basket. (nested: Anne thinks Mary thinks ...)
+       does Mary think that the marble is in the box?   No, Mary thinks the marble is in the basket.
+       where will Mary look for the marble?         where she thinks it is: In the basket.
+       did Anne lie to Mary?                        Yes, Anne lied to Mary. / No. */
+  uint32_t WorldQ(uint32_t t) {
+    std::vector<bool> said(ents.size(), true);
+    bool where = tree.Name(NodeOf(Head(t))) == "where" && Arity(t) == 1;
+    uint32_t q = where ? Arg(t, 1) : t;
+    if (Name(Head(q)) != "QUESTION" || Arity(q) != 1) { return 0; }
+    uint32_t inner = Arg(q, 1);
+    std::string tense = IsTagSym(Head(inner)) ? Name(Head(inner)) : "PRESENT";
+    asking = true;
+    uint32_t r = Resolve(inner);
+    asking = false;
+    bool neg = false;
+    uint32_t c = Untensed(r, neg);
+    //Whose world: thinks that ... (thinks that ...)
+    std::vector<uint32_t> chain;
+    uint32_t who = 0, p = 0;
+    uint32_t outer = c;
+    while (Attitude(c, who, p) && !neg && chain.size() < 4) {
+      chain.push_back(who);
+      c = Untensed(p, neg);
+    }
+    auto say = [&](uint32_t clause) {  //Mary thinks (that Anne thinks) clause, as asked
+      uint32_t x = MkApp(MkSym(syms.Get(tense)), {clause});
+      for (int i = (int)chain.size() - 1; i >= 0; i--) { x = Present(MkApp(Word("thinking", "action"), {Ref(chain[i]), x})); }
+      return Speakable(x, said);
+    };
+    auto look = [&](uint32_t x, uint32_t& thing) {  //looking for the marble: whose, what
+      Term y = T(x);
+      if (y.k == TK::App && y.args.size() == 3 && NodeName(y.args[0]) == "for" && IsClause(y.args[1])) {
+        uint32_t vc = VerbClause(y.args[1]);
+        if (vc && (HeadName(vc) == "looking" || HeadName(vc) == "searching")) { thing = RefId(y.args[2]); return Agent(vc); }
+      }
+      return 0u;
+    };
+    int line0 = 0;
+    {
+      uint32_t any = 0;
+      ForRefs(c, [&](uint32_t id) { if (!any && id >= FIRST_THING) { any = id; } });
+      line0 = any ? LineOf(any) : line;
+    }
+    if (where) {
+      uint32_t thing = 0;
+      if (uint32_t seeker = look(c, thing); seeker && thing) {  //where will Mary look for the marble? where she thinks it is
+        uint32_t at = Spot(thing, View({seeker}, LineOf(thing)));
+        return at ? MkApp(Head(at), {Speakable(Arg(at, 1), said)}) : 0;
+      }
+      if (HeadName(c) != "being" || Arity(c) != 2 || Name(Arg(c, 2)) != "_") { return 0; }
+      uint32_t id = RefId(Arg(c, 1));
+      if (!id) { return 0; }
+      uint32_t at = Spot(id, View(chain, LineOf(id)));
+      if (!at) { return chain.empty() ? 0 : DontKnow(); }
+      if (chain.empty()) { return MkApp(Head(at), {Speakable(Arg(at, 1), said)}); }
+      return say(MkApp(Head(c), {Arg(c, 1), at}));
+    }
+    if (HasWh(c)) { return 0; }
+    if (HeadName(c) == "lying") {  //did Anne lie (to Mary)?
+      uint32_t liar = RefId(Arg(c, 1)), to = 0;
+      if (!liar) { return 0; }
+      if (const Fact* f = LieOf(liar, to)) { return MkApp(Word("yes", "interjection"), {Knew(liar, *f, said)}); }
+      return NotLying(liar, to, c, tense, said);
+    }
+    if (T(c).k == TK::App && Arity(c) == 2 && NodeName(Head(c)) == "to" && IsClause(Arg(c, 1)) && HeadName(VerbClause(Arg(c, 1))) == "lying") {
+      uint32_t liar = Agent(Arg(c, 1)), to = RefId(Arg(c, 2));
+      if (!liar) { return 0; }
+      if (const Fact* f = LieOf(liar, to)) { return MkApp(Word("yes", "interjection"), {Knew(liar, *f, said)}); }
+      return NotLying(liar, to, VerbClause(Arg(c, 1)), tense, said);
+    }
+    uint32_t pl = 0;
+    bool pn = false;
+    uint32_t id = Puts(c, pl, pn);
+    if (chain.empty()) {  //is the marble in the basket? where it is now
+      if (!id || HeadName(c) != "being" || tense != "PRESENT") { return 0; }
+      uint32_t at = Spot(id, View({}, LineOf(id)));
+      if (!at) { return 0; }
+      bool so = (Arg(at, 1) == Arg(pl, 1)) != pn;
+      if (so != neg) { return MkApp(Word("yes", "interjection"), {Speakable(r, said)}); }
+      return MkApp(Word("no", "interjection"), {Speakable(Present(MkApp(Head(c), {Arg(c, 1), at})), said)});
+    }
+    std::vector<Held> v = View(chain, line0);
+    int h = Holds(c, v);
+    if (h < 0) { return 0; }
+    bool so = (h == 1) != neg;
+    uint32_t asked = MkApp(MkSym(syms.Get(tense)), {neg ? Negated(c) : c});
+    for (int i = (int)chain.size() - 1; i >= 0; i--) { asked = Present(MkApp(Word("thinking", "action"), {Ref(chain[i]), asked})); }
+    if (so) { return MkApp(Word("yes", "interjection"), {Speakable(asked, said)}); }
+    if (id && HeadName(c) == "being") {  //No, Mary thinks the marble is in the basket
+      if (uint32_t at = Spot(id, v)) { return MkApp(Word("no", "interjection"), {say(MkApp(Head(c), {Arg(c, 1), at}))}); }
+    }
+    (void)outer;
+    return MkApp(Word("no", "interjection"), {say(neg ? c : Negated(c))});
+  }
+
+  /******************** IMAGINING ***********************/
+  //would(PERFECT(eating(...))) => the clause asked of as it would be told: PAST(eating(...)); would(X) => PRESENT(X);
+  //could(X) => can(X) (as can Tweety fly? is read)
+  static uint32_t Demodal(uint32_t t, bool& perfect) {
+    Term x = T(t);
+    if (x.k != TK::App) { return t; }
+    std::string h = Name(x.args[0]);
+    if ((h == "would" || h == "could") && x.args.size() == 2) {
+      uint32_t c = x.args[1];
+      if (Name(Head(c)) == "PERFECT" && Arity(c) == 1) { perfect = true; c = Arg(c, 1); }
+      if (h == "could") { return perfect ? MkApp(MkSym(syms.Get("PAST")), {MkApp(Word("can", "modal"), {c})}) : MkApp(Word("can", "modal"), {c}); }
+      return MkApp(MkSym(syms.Get(perfect ? "PAST" : "PRESENT")), {c});
+    }
+    std::vector<uint32_t> a;
+    for (int i = 1; i < x.args.size(); i++) { a.push_back(Demodal(x.args[i], perfect)); }
+    return MkApp(x.args[0], a);
+  }
+  /* An answer said as what would be: Yes, Tweety can fly => Yes, Tweety could fly; John did not eat the apple =>
+     John would not have eaten the apple (perfect: asked of the past); probably stays outside */
+  static uint32_t Would(uint32_t t, bool perfect, bool could = false) {
+    Term x = T(t);
+    if (x.k != TK::App) { return t; }
+    std::string h = Name(x.args[0]);
+    bool tag = x.args.size() == 2 && (h == "PRESENT" || h == "PAST" || h == "FUTURE");
+    bool can = (x.args.size() == 2 && h == "can") || (tag && could);  //could Tweety fly? Yes, Tweety could fly
+    if (tag || can) {
+      uint32_t c = x.args[1];
+      if (tag && Name(Head(c)) == "probably" && Arity(c) == 1) { return MkApp(Word("probably", "adverb"), {Would(MkApp(x.args[0], {Arg(c, 1)}), perfect, could)}); }
+      bool pf = perfect || h == "PAST";
+      if (tag && Name(Head(c)) == "can" && Arity(c) == 1) { can = true; c = Arg(c, 1); }
+      bool neg = false;
+      if (Name(Head(c)) == "not" && Arity(c) == 1) { neg = true; c = Arg(c, 1); }
+      if (pf) { c = MkApp(MkSym(syms.Get("PERFECT")), {c}); }
+      if (neg) { c = MkApp(Word("not", ""), {c}); }
+      return MkApp(Word(can ? "could" : "would", ""), {c});
+    }
+    std::vector<uint32_t> a;
+    for (int i = 1; i < x.args.size(); i++) { a.push_back(Would(x.args[i], perfect, could)); }
+    return MkApp(x.args[0], a);
+  }
+  //PAST(PERFECT(X)) => PAST(X): had not been hungry, as told
+  static uint32_t Unperfect(uint32_t t) {
+    Term x = T(t);
+    if (x.k != TK::App) { return t; }
+    if (Name(x.args[0]) == "PERFECT" && x.args.size() == 2) { return Unperfect(x.args[1]); }
+    std::vector<uint32_t> a;
+    for (int i = 1; i < x.args.size(); i++) { a.push_back(Unperfect(x.args[i])); }
+    return MkApp(x.args[0], a);
+  }
+  //The subject a clause is about: its agent, or what it says something is (John was hungry: John)
+  static uint32_t SubjectOf(uint32_t c) {
+    if (uint32_t a = Agent(c)) { return a; }
+    return T(c).k == TK::App && Arity(c) >= 1 ? RefId(Arg(c, 1)) : 0;
+  }
+  /* Supposed: p made so in the mind (inside Imagine). Against what was told (if John had not been hungry), it goes
+     back there: what was told against it goes, and what its subject did after (what's to be imagined again) */
+  void Suppose(uint32_t p) {
+    p = Unperfect(p);
+    bool neg = false;
+    asking = true;
+    uint32_t pos = Resolve(Positive(p, neg));
+    asking = false;
+    bool n0 = false;
+    uint32_t c = Untensed(pos, n0);
+    int back = -1, at = 0;
+    for (size_t i = 0; i < facts.size(); i++) {
+      const Fact& f = facts[i];
+      bool fn = false, nr = false;
+      if (f.generic || !f.when || Event(f.term, fn, nr) != c) { continue; }
+      if (f.sure.Doubted()) { fn = !fn; }
+      if (fn != neg) { back = f.line; at = f.when; }
+    }
+    uint32_t was = speaker;
+    speaker = SELF;
+    if (back < 0) { Absorb(p); speaker = was; return; }  //not against anything told: as if told
+    uint32_t subj = SubjectOf(c);
+    std::set<uint32_t> gone;
+    for (size_t i = 0; i < facts.size();) {  //what was told against it, and what its subject did after
+      const Fact& f = facts[i];
+      bool fn = false, nr = false;
+      uint32_t fc = f.generic || f.line != back ? 0 : Event(f.term, fn, nr);
+      if (fc && (fc == c || (f.when > at && subj && SubjectOf(fc) == subj))) {
+        gone.insert(f.term);
+        Unlearn(f);
+        facts.erase(facts.begin() + i);
+        continue;
+      }
+      i++;
+    }
+    for (Hyp& h : hyps) { if (gone.contains(h.act)) { h.prior = 0; } }  //what they explained or made one want (NEEDS) goes with them
+    erase_if(guesses, [&](const Goal& g) { return gone.contains(g.act) || gone.contains(g.fact); });
+    int ln = line;
+    line = back;
+    Absorb(p);
+    for (Fact& f : facts) { if (f.term == last && last && f.line == back) { f.when = at; } }  //where it was told otherwise
+    line = ln;
+    speaker = was;
+    Review();
+  }
+  //What's expected of clause c on its timeline (OUTCOMES), when nothing told answers it: Probably. / Probably not.
+  uint32_t Expect(uint32_t pos, uint32_t said) {
+    bool neg = false;
+    uint32_t c = Untensed(pos, neg);
+    uint32_t id = SubjectOf(c);
+    int ln = id ? LineOf(id) : line;
+    int last = 0;
+    for (const Fact& f : facts) { if (f.line == ln) { last = std::max(last, f.when); } }
+    float p = 0;
+    for (const Outcome& o : Forecast(ln, last)) { if (Serves(o.aim, c) || Serves(c, o.aim)) { p = std::max(p, o.p); } }
+    if (p >= SURE_AT) { return MkApp(Word("yes", "interjection"), {said}); }
+    if (p > 0) { return Probably(said); }
+    return Probably(Negated(said));
+  }
+  //What would happen, from what's expected on the current timeline (what would happen if ...?), 0 if nothing
+  uint32_t WhatNext(uint32_t who = 0) {
+    std::vector<bool> said(ents.size(), true);
+    int ln = who ? LineOf(who) : line, last = 0;
+    for (const Fact& f : facts) { if (f.line == ln) { last = std::max(last, f.when); } }
+    std::vector<Outcome> os = Forecast(ln, last);
+    std::ranges::stable_sort(os, [](const Outcome& a, const Outcome& b) { return a.p > b.p; });
+    for (const Outcome& o : os) {
+      if (who && o.owner != who && Agent(o.aim) != who) { continue; }
+      uint32_t fut = MkSym(syms.Get("FUTURE"));
+      return Speakable(MkApp(fut, {o.p >= SURE_AT ? o.aim : Probably(o.aim)}), said);
+    }
+    return 0;
+  }
+  //The outcomes expected on line after everything told on it (OUTCOMES), likeliest first
+  std::vector<Outcome> Expected(int ln) const {
+    int last = 0;
+    for (const Fact& f : facts) { if (f.line == ln) { last = std::max(last, f.when); } }
+    std::vector<Outcome> os = Forecast(ln, last);
+    std::ranges::stable_sort(os, [](const Outcome& a, const Outcome& b) { return a.p > b.p; });
+    return os;
+  }
+  /* What would happen (imagined) against what was expected (before): something new expected, else something
+     expected that wouldn't be (The wolf probably would not eat.), else what's still expected; 0 if nothing */
+  uint32_t Differs(const std::vector<Outcome>& before, int ln) {
+    std::vector<bool> said(ents.size(), true);
+    std::vector<Outcome> now = Expected(ln);
+    uint32_t fut = MkSym(syms.Get("FUTURE"));
+    auto in = [](const std::vector<Outcome>& os, uint32_t aim) { return std::ranges::any_of(os, [&](const Outcome& o) { return o.aim == aim; }); };
+    for (const Outcome& o : now) { if (!in(before, o.aim)) { return Speakable(MkApp(fut, {o.p >= SURE_AT ? o.aim : Probably(o.aim)}), said); } }
+    for (const Outcome& o : before) { if (!in(now, o.aim)) { return Speakable(MkApp(fut, {Probably(Negated(o.aim))}), said); } }
+    if (!now.empty()) { return Speakable(MkApp(fut, {now[0].p >= SURE_AT ? now[0].aim : Probably(now[0].aim)}), said); }
+    return 0;
+  }
+  //A question what someone will do (what will the dog do?): who, else 0
+  uint32_t DoQ(uint32_t t) {
+    if (Name(Head(t)) != "QUESTION" || Arity(t) != 1) { return 0; }
+    uint32_t in = Arg(t, 1);
+    if (Name(Head(in)) != "FUTURE" || Arity(in) != 1) { return 0; }
+    uint32_t c = Arg(in, 1);
+    if (HeadName(c) != "doing" || Arity(c) != 2 || !IsWhat(Arg(c, 2))) { return 0; }
+    asking = true;
+    uint32_t r = Resolve(Arg(c, 1));
+    asking = false;
+    return RefId(r);
+  }
+  /* Question q answered inside the suppositions sups (Imagine): they're made so, q asked, its answer kept and
+     everything done undone (Undo.h), so the mind is as it was. Said as what would be: Yes, Tweety could fly */
+  uint32_t Imagine(const std::vector<uint32_t>& sups, uint32_t q) {
+    bool perfect = false;
+    uint32_t asked = Demodal(q, perfect);
+    bool modal = asked != q;  //would / could: answered as what would be
+    bool could = false;
+    for (uint32_t u = q; T(u).k == TK::App && !could; u = T(u).args.back()) { could = Name(Head(u)) == "could"; if (Arity(u) < 1) { break; } }
+    std::vector<uint32_t> ss;
+    for (uint32_t p : sups) {  //if Tweety had wings, could it fly? the past of a supposition is now (had been: then)
+      bool pf = false;
+      for (uint32_t u = p; T(u).k == TK::App; u = T(u).args.back()) { pf |= Name(Head(u)) == "PERFECT"; if (Arity(u) < 1) { break; } }
+      if (!pf && !perfect && Name(Head(p)) == "PAST" && Arity(p) == 1) { p = Present(Arg(p, 1)); }
+      ss.push_back(p);
+    }
+    bool what = false;  //what would happen?
+    if (Name(Head(asked)) == "QUESTION" && Arity(asked) == 1) {
+      bool n = false;
+      uint32_t c = Untensed(Arg(asked, 1), n);
+      what = HeadName(c) == "happening" && Arity(c) == 1 && IsWhat(Arg(c, 1));
+    }
+    std::vector<Outcome> before = Expected(line);  //what's expected as things are: what would happen is what differs
+    bool noted = facts.logs && ents.logs;
+    std::optional<World> copy;
+    if (!noted) { copy = *this; }  //not the mind's own (a test's): put back from a copy
+    uint32_t ans = 0;
+    {
+      Ops ops;
+      Ops* was = noting;
+      if (noted) { Open(ops); }
+      bool im = imagining;
+      imagining = true;
+      for (uint32_t p : ss) { Suppose(p); }
+      size_t n0 = replies.size();
+      if (what) { ans = Differs(before, line); }
+      else {
+        Absorb(asked);
+        if (replies.size() > n0) { ans = replies.back().second; }
+        if ((!ans || ans == DontKnow()) && Name(Head(asked)) == "QUESTION" && !HasWh(asked)) {  //nothing told: what's expected
+          asking = true;
+          uint32_t pos = Resolve(Arg(asked, 1));
+          asking = false;
+          std::vector<bool> said(ents.size(), true);
+          ans = Expect(pos, Speakable(pos, said));
+        }
+      }
+      imagining = im;
+      if (noted) { ops.Undo(); noting = was; }
+    }
+    if (copy) { *this = std::move(*copy); }
+    if (!ans) { return DontKnow(); }
+    return modal && ans != DontKnow() ? Would(ans, perfect, could) : ans;
+  }
+  /* A supposition (if Tweety had wings, / suppose that Tweety has wings), kept for the questions that follow, or a
+     question asked in one (what would happen if ...?): its answer; 0 if t isn't one */
+  uint32_t Supposing(uint32_t t, bool& took) {
+    took = false;
+    Term x = T(t);
+    std::string h = Name(Head(t));
+    if (x.k == TK::App && x.args.size() == 3 && tree.Name(NodeOf(x.args[0])) == "if" && IsClause(x.args[2])) {
+      if (Name(x.args[1]) == "_") { supposed.push_back(x.args[2]); took = true; return 0; }  //if Tweety had wings, ...
+      if (Name(Head(x.args[1])) == "QUESTION") {  //what would happen if the wolf was not hungry? would Tweety fly if ...
+        std::vector<uint32_t> s = supposed;
+        s.push_back(x.args[2]);
+        took = true;
+        return Imagine(s, x.args[1]);
+      }
+    }
+    if (h == "COMMAND" && Arity(t) == 1) {  //suppose that Tweety has wings
+      uint32_t c = Arg(t, 1);
+      uint32_t v = T(c).k == TK::App ? NodeOf(Head(c)) : 0;
+      if (v && tree.Flag(v, "imagines") && IsClause(T(c).args.back())) { supposed.push_back(T(c).args.back()); took = true; return 0; }
+    }
+    if (!supposed.empty() && (h == "QUESTION" || (tree.Name(NodeOf(Head(t))) == "where" && Arity(t) == 1))) { took = true; return Imagine(supposed, t); }
+    return 0;
+  }
+
+  //What a chain of holders believes (Mary; Anne, Mary), as told: each clause once, the latest way (Tai::Believes)
+  std::vector<uint32_t> BelievedBy(const std::vector<uint32_t>& chain) {
+    std::vector<uint32_t> out;
+    if (chain.empty()) { return out; }
+    std::vector<Held> v = View(chain, LineOf(chain.back()));
+    std::vector<bool> said(ents.size(), false);
+    for (size_t i = 0; i < v.size(); i++) {
+      bool later = false;
+      for (size_t j = i + 1; j < v.size(); j++) { later |= v[j].c == v[i].c; }
+      uint32_t pl = 0;
+      bool pn = false;
+      uint32_t id = Puts(v[i].c, pl, pn);
+      for (size_t j = i + 1; j < v.size() && id; j++) { uint32_t p2 = 0; bool n2 = false; later |= Puts(v[j].c, p2, n2) == id; }  //where it is: the latest place
+      if (later) { continue; }
+      bool n = false;
+      uint32_t t = Positive(v[i].t, n);
+      out.push_back(Speakable(v[i].neg ? Negated(t) : t, said));
+    }
+    std::vector<uint32_t> placed;  //where things are now, in that world: The marble is in the basket.
+    for (const Held& h : v) {
+      uint32_t pl = 0;
+      bool pn = false;
+      uint32_t id = Puts(h.c, pl, pn);
+      if (!id || std::ranges::find(placed, id) != placed.end()) { continue; }
+      placed.push_back(id);
+      if (uint32_t at = Spot(id, v)) { out.push_back(Speakable(Present(MkApp(Word("being", "action"), {Ref(id), at})), said)); }
+    }
+    return out;
   }
 
   /******************** NEEDS ***********************/

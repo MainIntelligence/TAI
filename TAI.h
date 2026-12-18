@@ -943,6 +943,48 @@ struct Tai {
     }
     return out;
   }
+  /******************** WORLDS ***********************/
+  //The referent said as said (Mary, the marble), case aside; 0 if none
+  uint32_t Referent(const std::string& said) {
+    auto low = [](std::string s) { for (char& c : s) { c = std::tolower((unsigned char)c); } return s; };
+    std::vector<bool> all(world.ents.size(), true);
+    for (uint32_t id = FIRST_THING; id < world.ents.size(); id++) {
+      if (world.ents[id].hidden || world.ents[id].as) { continue; }
+      if (low(Unend(SayTerm(world.Speakable(World::Ref(id), all)))) == low(said)) { return id; }
+    }
+    return 0;
+  }
+  /* What someone believes (World.h WORLDS), worked out from what they saw and were told: {"Mary"} => "Mary put the
+     marble in the basket.", ...; a chain is nested: {"Anne", "Mary"}: what Anne thinks Mary believes */
+  std::vector<std::string> Believes(const std::vector<std::string>& chain) {
+    std::vector<uint32_t> ids;
+    for (const std::string& w : chain) {
+      uint32_t id = Referent(w);
+      if (!id) { return {}; }
+      ids.push_back(id);
+    }
+    std::vector<std::string> out;
+    for (uint32_t t : world.BelievedBy(ids)) { out.push_back(SayTerm(t)); }
+    return out;
+  }
+  //Where a thing is (World.h WORLDS: Spot), or where a chain of holders thinks it is: "in the box"; "" if not known
+  std::string Where(const std::string& thing, const std::vector<std::string>& chain = {}) {
+    uint32_t id = Referent(thing);
+    if (!id) { return ""; }
+    std::vector<uint32_t> ids;
+    for (const std::string& w : chain) { if (uint32_t h = Referent(w)) { ids.push_back(h); } else { return ""; } }
+    uint32_t at = world.Spot(id, world.View(ids, world.LineOf(id)));
+    if (!at) { return ""; }
+    std::vector<bool> all(world.ents.size(), true);
+    return Lower1(Unend(SayTerm(world.Speakable(at, all))));
+  }
+  /* What would be if supposition were so (World.h WORLDS: imagined): question answered inside it, the mind as it was
+     after ("Tweety had wings", "could Tweety fly?" => "Yes, Tweety could fly.") */
+  std::string Imagine(const std::string& supposition, const std::string& question) {
+    std::vector<std::string> r = Reply("suppose that " + supposition + ". " + question);
+    world.supposed.clear();
+    return r.empty() ? "" : r.back();
+  }
   /* What it expects next on the latest timeline (World.h OUTCOMES): "The wolf will probably eat the first pig. (0.6)",
      likeliest first, and harms prevented no one foresaw (His brothers would have been hurt.) */
   std::vector<std::string> Outlook() {

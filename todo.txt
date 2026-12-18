@@ -278,6 +278,18 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
  PROBLEM: "the two pigs" isn't resolved to who they are: any group of the kind counts (World::Among)
  PROBLEM: a quote's "me" is the listener, not the one quoted (the wolf said let me come in: let you come in)
  PROBLEM: like events don't merge into one gist (the wolf blew down two houses)
+ - worlds (World.h WORLDS): places (Spot, Puts: told, put, moved, went), what someone believes worked out when asked
+   from what they were there for and were told (View, Of, There, Leaves; nested chains), lies (Lying, LieOf, Knew,
+   WrongOf; REPORTS skips a liar's word, Real leaves out what people in a story only said), characters' surprise
+   (Surprised); imagining (IMAGINING: Supposing, Suppose, Imagine done in an Ops and undone; Demodal, Would, Expect,
+   Differs, WhatNext, DoQ); Tai::Believes, Where, Imagine, Referent; grammar: Sc (that-clauses), action.dsent, not
+   before a place, if fronted before a question; parser NameRel; dictionary: put, hide, return, lie, believe, suppose,
+   imagine, back, out, places/imagines flags, calling/naming expect [animal]
+ PROBLEM: a view holds only what was seen or told: nothing is reasoned inside it (rules, goals of its own)
+ PROBLEM: who's there is only by leaving and coming back on one timeline, not by place (in the room, behind the door)
+ PROBLEM: a counterfactual takes out all its subject did after, not only what rests on what changed (EXPLAINING)
+ PROBLEM: "Anne told Mary the marble was in the basket" (no that) reads as two sentences
+ PROBLEM: what Mary thinks is in the box? (a what inside a belief) isn't answered; things carried move with no one
  PROBLEM: "less" has no magnitude sense yet (less than is read as a phrase or less*); few adjectives have
    expectations, so most homographs still fall to context and order
  PROBLEM: perception (observant..intuitive) changes nothing; humor only flavors acknowledgements (no jokes); traits
