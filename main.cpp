@@ -533,6 +533,10 @@ void RunApiTests(Tally& t, const std::string& dir) {
     std::vector<std::string> b = tai.Reply("can Tweety fly?");
     t.Check(a == "Yes, Tweety could fly." && b.size() >= 1 && b[0] == "I do not know.", "Imagine: answered inside the supposition, then it's gone", a + " | " + (b.empty() ? "" : b[0]));
     t.Check(diff.empty() && ias == "Yes, Tweety could fly.", "imagining undoes all it did (the mind's own operations, no copy)", ias + " differs:" + diff);
+    tai.Forget();  //presence (World.h PRESENCE): what passes between people by where they are
+    tai.Reply("the kitchen is in the house. the bedroom is in the house. Mary is in the kitchen. Anne is in the bedroom. John is beside Mary.");
+    std::string ma = tai.Senses("Mary", "Anne"), mj = tai.Senses("Mary", "John");
+    t.Check(ma == "hear" && mj == "see hear touch reach", "Senses: two rooms of one house hear, beside is within reach", ma + " / " + mj);
     tai.Forget();  //reasoning as they would: what they hold and what we know of kinds (birds fly teaches the dictionary: put back after)
     TypeTree t1 = tree;
     tai.Reply("birds fly. penguins do not fly. Mary is here. Tweety is a bird. Mary left. Tweety is a penguin.");

@@ -3612,8 +3612,9 @@ struct World {
     }
     std::vector<bool> said(ents.size(), true);
     uint32_t t = Speakable(pos, said);
-    if (sr.Believed() != neg && (sr.Believed() || sr.Doubted())) { return MkApp(Word("yes", "interjection"), {neg ? Negated(t) : t}); }
-    if (sr.Believed() || sr.Doubted()) { return MkApp(Word("no", "interjection"), {neg ? t : Negated(t)}); }
+    //if (sr.Believed() != neg && (sr.Believed() || sr.Doubted())) { ... }  //flipped twice: sr is already of what was asked
+    if (sr.Believed()) { return MkApp(Word("yes", "interjection"), {neg ? Negated(t) : t}); }  //does Tweety not fly? Yes, Tweety does not fly
+    if (sr.Doubted()) { return MkApp(Word("no", "interjection"), {neg ? t : Negated(t)}); }  //No, Tweety flies
     //if (!neg && !Told(pos)) { if (uint32_t d = ByDefault(pos, t)) { return d; } }  //replaced by concluded facts (REASONS)
     for (const Fact& f : facts) { if (f.term == pos && !neg && f.reasoned > 0) { return Probably(t); } }  //almost all birds fly: Tweety probably does
     for (const Fact& f : facts) { if (f.term == pos && !neg && f.hedge > 0 && !f.sure.Doubted()) { return Hedged(t, f.hedge); } }  //told: the wolf was probably hungry
@@ -6432,7 +6433,22 @@ struct World {
         out.push_back({c, neg, h.when, p});
         continue;
       }
-      if (Mentions(h.c, who) || There(who, line, h.when, &real)) { out.push_back(h); }
+      //if (Mentions(h.c, who) || There(who, line, h.when, &real)) { out.push_back(h); }
+      if (!Perceives(who, h, real)) { continue; }  //there, by the sense it needs (PRESENCE)
+      out.push_back(h);
+      uint32_t sk = Concept("saying"), hv = NodeOf(Head(h.c));
+      if (!h.neg && w && w != who && p && hv && sk && tree.Is(hv, sk) && Arity(h.c) == 2) {  //heard someone say it: their word, taken
+        bool neg = false;
+        uint32_t c = Untensed(p, neg), pl = 0;
+        bool pn = false;
+        uint32_t thing = Puts(c, pl, pn);
+        if (!thing && T(c).k == TK::App && Arity(c) >= 1) { thing = RefId(Arg(c, 1)); }
+        int k = Holds(c, out);
+        bool against = k >= 0 && (k == 1) == neg;
+        //against what they hold: taken only from one placed to know it who they aren't (Anne in the kitchen, Mary in the bedroom)
+        if (against && !(thing && Between(w, thing, h.when, real).see && !Between(who, thing, h.when, real).see)) { continue; }
+        out.push_back({c, neg, h.when, p});
+      }
     }
     return out;
   }
@@ -6455,7 +6471,7 @@ struct World {
     if (x.k != TK::App || x.args.size() != 2 || BranchOf(x.args[0]) != "preposition") { return 0; }
     std::string p = NodeName(x.args[0]);
     if (p == "into" || p == "inside") { p = "in"; } else if (p == "onto") { p = "on"; } else if (p == "to") { p = "at"; }
-    if (p != "in" && p != "on" && p != "under" && p != "at" && p != "behind" && p != "near" && p != "by" && p != "over" && p != "below" && p != "above") { return 0; }
+    if (p != "in" && p != "on" && p != "under" && p != "at" && p != "behind" && p != "near" && p != "by" && p != "over" && p != "below" && p != "above" && p != "beside" && p != "across") { return 0; }
     return MkApp(Word(p, "preposition"), {x.args[1]});
   }
   //Where clause c puts something: (thing, place) for the cake is in the box, Mary put the marble in the basket,
@@ -6512,6 +6528,202 @@ struct World {
       if (h.c == c || Unify(c, h.c, b)) { r = h.neg ? 0 : 1; }
     }
     return r;
+  }
+
+  /******************** PRESENCE ***********************/
+  /* Who is where, and what reaches whom (World.h WORLDS). Each referent, at a moment on a timeline, is (Pos):
+       gone      not in the context yet, or left (left, went out / away) and not back
+       the scene here, nowhere said: everyone unplaced is taken to be together
+       placed    where it was told to be or was put or went (Puts), in something that may be in something else (the
+                 kitchen is in the house: Chain); came back puts one where they were before they left
+     Between two of them, what can pass (Reach): see, hear, touch
+       at it / near / beside / by one another          touch, see, hear (close enough to touch)
+       the same place                                  see, hear
+       different places in the same one (two rooms)    hear (through the walls)
+       behind a barrier                                what it passes (the dictionary's passes: window sight, wall sound)
+       across something (across the field)             see (too far to hear)
+       unplaced and placed: together, unless the placed one went there (Mary went to the kitchen); else nothing
+     What someone takes in of an event (Perceives): what's said or sounds (saying, WordNet communication: barked) by
+     hearing, the rest by sight, of whoever does it or what it's of. Acts that change something by handling it need its
+     doer to reach it (NeedsReach: put, move, hit, eat; WordNet contact and consumption; an effect on it: blew the
+     house down => it's down): what brought them there is what the act rests on (Requires, for counterfactuals)
+     PROBLEM: distance is only these steps (no metres, no line of sight past things in the way, no light or dark)
+     PROBLEM: an act told without its doer having been brought there (Mary picked up the marble in the garden, from the
+     kitchen) doesn't move them there */
+  struct Pos { char k = 'g'; uint32_t pl = 0; bool moved = false; };  //g gone, s the scene, p placed (pl: in(@6)); moved: went there
+  struct Reach {
+    bool see = false, hear = false, touch = false, sure = true;
+    bool Any() const { return see || hear || touch; }
+    bool Get() const { return touch || (see && hear && sure); }  //can get to it: beside it, or in the same place (not behind glass, not across a field)
+  };
+  //Did who go where clause c puts them (Mary went to the kitchen), rather than being said to be there (Mary was in it)?
+  static bool Went(uint32_t c, uint32_t who) {
+    uint32_t vc = VerbClause(c);
+    return vc && HeadName(vc) != "being" && Agent(vc) == who;
+  }
+  //Where id is on the timeline real holds (Real), before when
+  Pos PosOf(uint32_t id, int when, const std::vector<Held>& real) const {
+    Pos p;
+    if (!id || id >= ents.size() || ents[id].since > when) { return p; }
+    p.k = 's';
+    Pos before;
+    before.k = 's';
+    for (const Held& h : real) {
+      if (h.when >= when) { break; }
+      if (int l = h.neg ? 0 : Leaves(h.c, id)) {
+        if (l > 0) { if (p.k != 'g') { before = p; } p = Pos{}; }
+        else { p = before; }  //came back: where they were
+      }
+      uint32_t pl = 0;
+      bool n = h.neg;
+      uint32_t put = Puts(h.c, pl, n);
+      if (!put || (put != id && std::ranges::find(ents[put].members, id) == ents[put].members.end())) { continue; }  //Mary and Anne were in the kitchen: each of them
+      if (!n) { p = Pos{'p', pl, Went(h.c, put)}; }
+      else if (p.k == 'p' && Arg(p.pl, 1) == Arg(pl, 1)) { p = Pos{}; p.k = 's'; }  //not in the box: nowhere said
+    }
+    return p;
+  }
+  //Where the scene is: where the first ones placed without going there were (Mary and Anne were in the kitchen), 0 if nowhere
+  uint32_t Scene(const std::vector<Held>& real) const {
+    for (const Held& h : real) {
+      uint32_t pl = 0;
+      bool n = h.neg;
+      uint32_t id = Puts(h.c, pl, n);
+      bool live = id && (Animate(id) || std::ranges::any_of(ents[id].members, [&](uint32_t m) { return Animate(m); }));
+      if (live && !n && !Went(h.c, id)) { return RefId(Arg(pl, 1)); }
+    }
+    return 0;
+  }
+  //What place p is in, innermost first: the marble in the box in the kitchen in the house => box, kitchen, house; what's
+  //nowhere said is in the scene (Scene)
+  std::vector<uint32_t> Chain(const Pos& p, int when, const std::vector<Held>& real, bool scene = true) const {
+    std::vector<uint32_t> out;
+    Pos q = p;
+    for (int d = 0; d < 6 && q.k == 'p'; d++) {
+      uint32_t o = RefId(Arg(q.pl, 1));
+      if (!o || std::ranges::find(out, o) != out.end()) { break; }
+      out.push_back(o);
+      q = PosOf(o, when, real);
+    }
+    uint32_t top = out.empty() ? 0 : out.back(), pk = Concept("place");
+    bool place = top && ents[top].kind && pk && tree.Is(ents[top].kind, pk);  //the garden: a place of its own, not in the scene
+    uint32_t sc = scene && !place && q.k != 'p' && (!out.empty() || q.k == 's') ? Scene(real) : 0;  //the box, nowhere said: in the kitchen, where it began
+    if (sc && std::ranges::find(out, sc) == out.end()) {
+      out.push_back(sc);
+      for (uint32_t up : Chain(PosOf(sc, when, real), when, real, false)) { if (std::ranges::find(out, up) == out.end() && up != sc) { out.push_back(up); } }
+    }
+    return out;
+  }
+  //What barrier id lets through (the dictionary's passes: window sight, wall sound); not a barrier: nothing known
+  Reach Passes(uint32_t id) const {
+    Reach r;
+    uint32_t k = id < ents.size() ? ents[id].kind : 0;
+    const Prop* p = k ? tree.PropOf(k, "passes") : nullptr;
+    if (!p) { return r; }
+    r.see = p->Has("sight");
+    r.hear = p->Has("sound");
+    return r;
+  }
+  //What passes between a and b on the timeline real holds, before when
+  Reach Between(uint32_t a, uint32_t b, int when, const std::vector<Held>& real) const {
+    Reach r;
+    if (a == b) { return Reach{true, true, true}; }
+    Pos pa = PosOf(a, when, real), pb = PosOf(b, when, real);
+    if (pa.k == 'g' || pb.k == 'g') { return r; }
+    auto prep = [](const Pos& p) { return p.k == 'p' ? NodeName(Head(p.pl)) : std::string(); };
+    auto at = [](const Pos& p, uint32_t o) { return p.k == 'p' && RefId(Arg(p.pl, 1)) == o; };
+    auto close = [](const std::string& pr) { return pr == "near" || pr == "beside" || pr == "by"; };
+    if (at(pa, b) || at(pb, a)) { return Reach{true, true, true}; }  //at the house: within reach of it
+    std::vector<uint32_t> ca = Chain(pa, when, real), cb = Chain(pb, when, real);
+    for (auto [p, q, cq] : {std::tuple{pa, pb, &cb}, std::tuple{pb, pa, &ca}}) {  //behind the window, across the field
+      if (prep(p) == "behind" && !(prep(q) == "behind" && Arg(q.pl, 1) == Arg(p.pl, 1))) { return Passes(RefId(Arg(p.pl, 1))); }
+      if (prep(p) == "across" && !(prep(q) == "across" && Arg(q.pl, 1) == Arg(p.pl, 1))) { r.see = true; return r; }
+      (void)cq;
+    }
+    if (!ca.empty() && !cb.empty()) {
+      if (ca[0] == cb[0]) { return Reach{true, true, close(prep(pa)) || close(prep(pb))}; }  //in the same room
+      for (uint32_t x : ca) {
+        if (std::ranges::find(cb, x) == cb.end()) { continue; }
+        if (x == ca[0] || x == cb[0]) { return Reach{true, true, false}; }  //one in the room the other's in something in (the box in the kitchen)
+        r.hear = true;  //rooms of one house
+        return r;
+      }
+      return r;
+    }
+    if (ca.empty() && cb.empty()) { return Reach{true, true, false, false}; }  //nowhere said: together, near enough not known
+    const Pos& placed = ca.empty() ? pb : pa;
+    if (placed.moved) { return r; }  //went to the kitchen: not here
+    return Reach{true, true, false, false};  //Mary is in the kitchen, Anne nowhere said: together
+  }
+  //Is clause c taken in by hearing (said, a sound: barked) rather than sight?
+  static bool Heard(uint32_t c) {
+    uint32_t vc = VerbClause(c), vn = vc ? NodeOf(Head(vc)) : 0;
+    if (!vn) { return false; }
+    for (const char* w : {"saying", "telling", "talking"}) { if (uint32_t k = Concept(w); k && tree.Is(vn, k)) { return true; } }
+    for (const std::string& sp : Spellings(vn)) { if (wordnet.ok && wordnet.First(sp, 'v').lex == 32) { return true; } }  //verb.communication: bark, shout
+    return false;
+  }
+  //Does who take in held event h (on the timeline real holds): about them, or reaching them by the sense it needs
+  bool Perceives(uint32_t who, const Held& h, const std::vector<Held>& real) const {
+    if (Mentions(h.c, who)) { return true; }
+    uint32_t src = Agent(h.c);
+    if (!src && T(h.c).k == TK::App && Arity(h.c) >= 1) { src = RefId(Arg(h.c, 1)); }  //the marble is in the box: the marble
+    if (!src) { return There(who, 0, h.when, &real); }
+    Reach r = Between(who, src, h.when, real);
+    return Heard(h.c) ? r.hear : r.see;
+  }
+  //Does act c need its doer to reach what it's done to (obj): it handles it or changes it
+  bool NeedsReach(uint32_t c, uint32_t& obj) const {
+    uint32_t vc = VerbClause(c), vn = vc ? NodeOf(Head(vc)) : 0;
+    obj = vc && Arity(vc) >= 2 ? RefId(Arg(vc, 2)) : 0;
+    if (!vn || !obj || obj == Agent(vc) || tree.Branch(vn) != "action") { return false; }
+    if (tree.Flag(vn, "places") || tree.Flag(vn, "harm")) { return true; }
+    for (uint32_t e : EffectsOf(c)) { if (Mentions(e, obj)) { return true; } }  //blew the house down: the house is down
+    for (const std::string& sp : Spellings(vn)) {
+      int lex = wordnet.ok ? wordnet.First(sp, 'v').lex : 0;
+      if (lex == 34 || lex == 35) { return true; }  //verb.consumption, verb.contact
+    }
+    return false;
+  }
+  //What act f needed done first to be possible: what brought its doer within reach of what it was done to
+  std::vector<uint32_t> Requires(const Fact& f) const {
+    bool fn = false, fr = false;
+    uint32_t fc = Told(f, fn, fr), obj = 0, a = Agent(fc);
+    if (fn || !a || !NeedsReach(fc, obj)) { return {}; }
+    std::vector<Held> real = Real(f.line);
+    if (!Between(a, obj, f.when, real).Get()) { return {}; }
+    for (int i = (int)real.size() - 1; i >= 0; i--) {
+      const Held& h = real[i];
+      if (h.when >= f.when || h.neg) { continue; }
+      uint32_t pl = 0;
+      bool n = false;
+      if (Puts(h.c, pl, n) != a && !Leaves(h.c, a)) { continue; }
+      if (!Between(a, obj, h.when, real).Get()) { return {h.t}; }  //it's what brought them there
+      break;
+    }
+    return {};
+  }
+  /* Can a see / hear / touch (reach) b? (c: seeing(@3, @4), as asked now): Yes, Mary can see Anne. / No, ...; 0 if
+     it isn't one, or how near isn't known */
+  uint32_t ReachQ(uint32_t c, bool neg, const std::string& tense) {
+    uint32_t vc = VerbClause(c);
+    if (tense != "PRESENT") { return 0; }  //did John see the dog? what was told
+    if (!vc || vc != c || Arity(c) != 2) { return 0; }
+    uint32_t a = RefId(Arg(c, 1)), b = RefId(Arg(c, 2)), vn = NodeOf(Head(c));
+    std::string w = Name(Head(c));
+    if (!w.empty() && w.back() == '*') { w.pop_back(); }
+    if (vn) { for (const std::string& sp : Spellings(vn)) { if (sp == "see" || sp == "hear" || sp == "touch" || sp == "reach") { w = sp; } } }  //seeing = see
+    if (!a || !b || (w != "see" && w != "hear" && w != "touch" && w != "reach")) { return 0; }
+    int ln = LineOf(a);
+    std::vector<Held> real = Real(ln);
+    Reach r = Between(a, b, EVER, real);
+    if ((w == "touch" || w == "reach") && !r.sure) { return 0; }
+    bool so = (w == "see" ? r.see : w == "hear" ? r.hear : w == "reach" ? r.Get() : r.touch) != neg;
+    std::vector<bool> said(ents.size(), true);
+    uint32_t md = Word("can", ""), nt = Word("not", "");  //can(not(seeing(...))): Mary can not see Anne
+    uint32_t yes = MkApp(md, {c}), no = MkApp(md, {MkApp(nt, {c})});
+    if (so) { return MkApp(Word("yes", "interjection"), {Speakable(neg ? no : yes, said)}); }
+    return MkApp(Word("no", "interjection"), {Speakable(neg ? yes : no, said)});
   }
 
   /* A lie: what claim (a told fact: John said that ... / Anne told Mary that ...) says against what its claimant's
@@ -6733,6 +6945,7 @@ struct World {
       if (const Fact* f = LieOf(liar, to)) { return MkApp(Word("yes", "interjection"), {Knew(liar, *f, said)}); }
       return NotLying(liar, to, VerbClause(Arg(c, 1)), tense, said);
     }
+    if (uint32_t rq = chain.empty() ? ReachQ(c, neg, tense) : 0) { return rq; }  //can Mary see Anne? (PRESENCE)
     uint32_t pl = 0;
     bool pn = false;
     uint32_t id = Puts(c, pl, pn);
@@ -6870,6 +7083,7 @@ struct World {
      ran because the wolf came, and because the dog barked: without the wolf it still ran). What isn't known to rest
      on anything stays */
   bool DependsOn(const Fact& f, const std::set<uint32_t>& gone) const {
+    for (uint32_t r : Requires(f)) { if (gone.contains(r)) { return true; } }  //what had to be first (PRESENCE): the wolf came to the house, then blew it down
     std::vector<std::vector<uint32_t>> ways = Supports(f);
     if (ways.empty()) { return false; }
     for (const auto& w : ways) { if (std::ranges::none_of(w, [&](uint32_t t) { return gone.contains(t); })) { return false; } }
