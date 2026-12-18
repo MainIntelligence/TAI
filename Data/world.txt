@@ -852,3 +852,11 @@ read: once upon a time there was a wolf. the wolf was hungry. the wolf came to t
 read: the dog is hungry. what would happen if the dog was not hungry? what will the dog do? => The dog probably would not eat. The dog will probably eat.
 read: If the dog is hungry, what will it do? => The dog will probably eat.
 read: suppose that Tweety is a penguin. can Tweety fly? => Tweety probably can not fly.
+read: birds fly. Mary is here. Tweety is a bird. does Mary think that Tweety flies? => Yes, Mary thinks Tweety flies.
+read: birds fly. Tweety is a bird. Mary came. does Mary think that Tweety flies? => I do not know.
+read: birds fly. John told Mary that Tweety is a bird. does Mary think that Tweety flies? => Yes, Mary thinks Tweety flies.
+read: birds fly. penguins do not fly. Mary is here. Tweety is a bird. Mary left. Tweety is a penguin. does Mary think that Tweety flies? => Yes, Mary thinks Tweety flies.
+read: birds fly. penguins do not fly. Mary is here. Tweety is a bird. Mary left. Tweety is a penguin. does Tweety fly? => No, Tweety does not fly.
+read: birds fly. Mary is here. Tweety is a bird. does Mary think that Tweety does not fly? => No, Mary thinks Tweety flies.
+read: birds fly. Anne and Mary are here. Tweety is a bird. does Anne think that Mary thinks that Tweety flies? => Yes, Anne thinks Mary thinks Tweety flies.
+read: if a bird has wings, it can fly. Mary is here. Tweety is a bird. John told Mary that Tweety has wings. does Mary think that Tweety can fly? => Yes, Mary thinks Tweety flies.

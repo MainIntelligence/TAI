@@ -6329,10 +6329,13 @@ struct World {
                                the supposition is done to the mind itself and the question asked there, then all of
                                it undone (Undo.h: the inverse operations, no copy of the mind). Against what was told
                                (if John had not been hungry ...) it goes back to there: what was told against it and
-                               what its subject did after are taken out, and what's expected instead (OUTCOMES)
-                               answers (Probably not.)
-       PROBLEM: what a subject did after a counterfactual is taken out whole, not by what it rests on (EXPLAINING)
-       PROBLEM: a view holds only what was seen or told: nothing reasoned within it (rules, goals of their own)
+                               what rests on that (Supports, DependsOn) are taken out, and what's expected instead
+                               (OUTCOMES) answers (Probably not.)
+       reasoned (ThinkAs)      does Mary think that Tweety flies? Not held as such: what's told is replaced by her view
+                               (Within: undone after), what we know of kinds kept as hers, and asked there: Yes, Mary
+                               thinks Tweety flies (she saw it was a bird; she left before it was said to be a penguin)
+       //PROBLEM: what a subject did after a counterfactual is taken out whole, not by what it rests on (EXPLAINING) (done: Supports)
+       //PROBLEM: a view holds only what was seen or told: nothing reasoned within it (rules, goals of their own) (done: ThinkAs; goals: see ThinkAs)
        PROBLEM: who's there is only by leaving and coming back on the same timeline, not by place (in the room) */
   struct Held {
     uint32_t c = 0;    //the clause, untensed: being(@5, in(@6))
@@ -6597,6 +6600,66 @@ struct World {
     }
   }
 
+  /* fn done inside a world that's put back after (Undo.h: the mind's own is noted and its ops undone; another, a
+     test's, is copied and restored): imagining, thinking as someone else */
+  template <class Fn> void Within(Fn fn) {
+    bool noted = facts.logs && ents.logs;
+    std::optional<World> copy;
+    if (!noted) { copy = *this; }
+    {
+      Ops ops;
+      Ops* was = noting;
+      if (noted) { Open(ops); }
+      bool im = imagining;
+      imagining = true;
+      fn();
+      imagining = im;
+      if (noted) { ops.Undo(); noting = was; }
+    }
+    if (copy) { *this = std::move(*copy); }
+  }
+  /* Thinking as the holders of chain would (Anne, Mary: as Anne thinks Mary would) on line: what's told there is
+     replaced by their view (what they were there for or told), what's known of kinds kept (they're taken to know what
+     we know of birds), and clause c (tensed as asked, neg: asked not so) asked there; the answer said as theirs
+     (Mary probably thinks that Tweety flies), 0 if they'd not know. Inside Within: nothing of it stays
+     PROBLEM: what we're told they don't know (Mary doesn't know that birds fly) is still theirs; rules aren't per mind
+     PROBLEM: their own goals and expectations aren't asked as theirs (what will Mary do?: OUTCOMES on the view) */
+  uint32_t ThinkAs(const std::vector<uint32_t>& chain, int ln, uint32_t c, const std::string& tense, bool neg) {
+    std::vector<Held> v = View(chain, ln);
+    uint32_t ans = 0;
+    Within([&] {
+      for (size_t i = 0; i < facts.size();) {  //what's so there, as we know it: gone
+        if (!facts[i].generic && (facts[i].line == ln || !facts[i].Heard())) { Unlearn(facts[i]); facts.erase(facts.begin() + i); continue; }
+        i++;
+      }
+      uint32_t was = speaker;
+      int l0 = line;
+      speaker = SELF;
+      line = ln;
+      for (const Held& h : v) {  //what they hold, as if told
+        uint32_t tag = T(h.t).k == TK::App && IsTagSym(Head(h.t)) ? Head(h.t) : MkSym(syms.Get("PAST"));
+        Absorb(MkApp(tag, {h.neg ? Negated(h.c) : h.c}));
+      }
+      size_t n0 = replies.size();
+      uint32_t asked = MkApp(MkSym(syms.Get(tense)), {c});  //asked so: not so is the answer flipped (does Tweety not fly? is answered Yes, Tweety does not fly)
+      Absorb(MkApp(MkSym(syms.Get("QUESTION")), {asked}));
+      if (replies.size() > n0) { ans = replies.back().second; }
+      speaker = was;
+      line = l0;
+    });
+    if (!ans || ans == DontKnow()) { return 0; }
+    if (neg && T(ans).k == TK::App && Arity(ans) == 1 && (Name(Head(ans)) == "yes" || Name(Head(ans)) == "no")) {  //does Mary think Tweety does not fly? No, Mary thinks Tweety flies
+      ans = MkApp(Word(Name(Head(ans)) == "yes" ? "no" : "yes", "interjection"), {Arg(ans, 1)});
+    }
+    std::vector<bool> said(ents.size(), true);
+    std::function<uint32_t(uint32_t)> theirs = [&](uint32_t a) -> uint32_t {  //Yes, Tweety flies => Yes, Mary thinks that Tweety flies
+      std::string h = Name(Head(a));
+      if (T(a).k == TK::App && Arity(a) == 1 && (h == "yes" || h == "no" || h == "probably" || h == "possibly")) { return MkApp(Head(a), {theirs(Arg(a, 1))}); }
+      for (int i = (int)chain.size() - 1; i >= 0; i--) { a = Present(MkApp(Word("thinking", "action"), {Ref(chain[i]), a})); }
+      return a;
+    };
+    return Speakable(theirs(ans), said);
+  }
   /* Questions about worlds (0 if t isn't one):
        where is the marble?                         its place, as things stand: In the box.
        is the marble in the basket?                 No, the marble is in the box.
@@ -6683,7 +6746,8 @@ struct World {
     }
     std::vector<Held> v = View(chain, line0);
     int h = Holds(c, v);
-    if (h < 0) { return 0; }
+    //if (h < 0) { return 0; }
+    if (h < 0) { return ThinkAs(chain, line0, c, tense, neg); }  //not held as such: what they'd make of what they hold
     bool so = (h == 1) != neg;
     uint32_t asked = MkApp(MkSym(syms.Get(tense)), {neg ? Negated(c) : c});
     for (int i = (int)chain.size() - 1; i >= 0; i--) { asked = Present(MkApp(Word("thinking", "action"), {Ref(chain[i]), asked})); }
