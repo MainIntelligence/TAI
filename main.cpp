@@ -283,6 +283,19 @@ void RunTreeTests(Tally& t) {
   std::string unknown;
   for (auto& [form, as] : lex.irregular) { for (const Analysis& a : as) { if (!lex.Known(a.lemma)) { unknown += " " + form + ">" + a.lemma; } } }
   t.Check(unknown.empty(), "irregular.txt lemmas are all in the tree", "unknown:" + unknown);
+  {  //word endings are the language's data, one table both ways (Lexicon.h MORPHOLOGY, Data/lang/en/morphology.txt)
+    std::string bad;
+    for (auto [w, f, form] : std::vector<std::tuple<std::string, std::string, std::string>>{
+           {"love", "PAST", "loved"}, {"stop", "PAST", "stopped"}, {"cry", "PAST", "cried"}, {"run", "ING", "running"}, {"die", "ING", "dying"},
+           {"see", "ING", "seeing"}, {"make", "ING", "making"}, {"fly", "PRESENT", "flies"}, {"go", "PRESENT", "goes"}, {"box", "PLURAL", "boxes"},
+           {"dog", "PLURAL", "dogs"}, {"happy", "COMPARATIVE", "happier"}, {"big", "SUPERLATIVE", "biggest"}, {"large", "COMPARATIVE", "larger"}}) {
+      if (lex.Inflect(w, f) != form) { bad += " " + w + " " + f + " => " + lex.Inflect(w, f); }
+      auto back = lex.Unending(form);
+      if (std::ranges::find(back, std::pair<std::string, std::string>{w, f}) == back.end()) { bad += " " + form + " not read back to " + w; }
+    }
+    if (lex.Article("hour") != "an" || lex.Article("unit") != "a" || lex.Article("apple") != "an" || lex.Article("dog") != "a") { bad += " articles"; }
+    t.Check(bad.empty(), "morphology.txt: endings written and read back by one table; a / an", bad);
+  }
 
   TypeTree saved = tree;
   std::string err;
