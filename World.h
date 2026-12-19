@@ -1000,7 +1000,8 @@ struct World {
           uint32_t claim = ClaimOf(key, sl.val, MkSym(syms.Get("_")));
           if (!claim) { continue; }
           Reason r;
-          uint32_t from = tree.nodes[sl.from].name;
+          //uint32_t from = tree.nodes[sl.from].name;
+          uint32_t from = tree.nodes[tree.IsProperty(sl.from) ? e.kind : sl.from].name;  //a property: what its kind is (PROPERTIES)
           uint32_t fw = MkWord(tree.senses[from].sym, from);
           r.rule = sl.share.None() ? Denied(SharedDoes(claim, fw, {0.01f, 0.99f})) : SharedDoes(claim, fw, sl.share);  //no penguins fly
           r.premises = {is};
@@ -1012,7 +1013,10 @@ struct World {
       }
       if (DenyOf(id)) { continue; }
       for (auto [u, lk] : LikelyKinds(e.kind)) {  //Tweety is a finch, probably a songbird: probably flies (ABSTRACTION)
-        for (const Slot& sl : tree.nodes[u].slots) {
+        std::vector<Slot> ss = tree.nodes[u].slots;
+        for (const Link& l : tree.nodes[u].also) { if (l.share.All() && tree.IsProperty(l.parent)) { ss.insert(ss.end(), tree.nodes[l.parent].slots.begin(), tree.nodes[l.parent].slots.end()); } }  //and the properties it has (PROPERTIES)
+        //for (const Slot& sl : tree.nodes[u].slots) {
+        for (const Slot& sl : ss) {
           if (!sl.val || !sl.share.All() || !sl.sure.Believed()) { continue; }
           if (std::ranges::any_of(tree.SlotEntries(e.kind, sl.key), [&](const SlotEntry& o) { return o.val == sl.val; })) { continue; }  //its kind says already
           uint32_t claim = ClaimOf(sl.key, sl.val, MkSym(syms.Get("_")));
@@ -2028,7 +2032,9 @@ struct World {
     Classify(k, y, sure);
     //if (k && y) { std::erase_if(tree.nodes[k].also, [&](const Link& l) { return l.parent == y && tree.Is(k, y); }); }  //all now: the link goes
     if (k && y) { std::erase_if(tree.nodes[k].also, [&](const Link& l) { return l.parent == y && tree.IsAnc(k, y); }); }  //under it now: the link goes (not one just made: a brother is also a male)
-    if (k && st.key && st.val && !IsWhat(st.val) && !Given(k, st.key, st.val) && !Follows(k, st.key, st.val, st.share)) { tree.FillSlot(k, st.key, st.val, sure, st.share); }
+    //if (k && st.key && st.val && !IsWhat(st.val) && !Given(k, st.key, st.val) && !Follows(k, st.key, st.val, st.share)) { tree.FillSlot(k, st.key, st.val, sure, st.share); }
+    if (k && st.key && st.val && !IsWhat(st.val) && !Given(k, st.key, st.val) && !Follows(k, st.key, st.val, st.share) && !HasProperty(k, st.key, st.val, st.share)) { tree.FillSlot(k, st.key, st.val, sure, st.share); }
+    if (k && st.key && st.val && !IsWhat(st.val)) { Propertize(st.key, st.val); }  //sparrows, ducks and bats fly: a property they have (PROPERTIES)
     Saw(k);
     if (k) { Made(Abstract(tree.nodes[k].parent)); }  //kinds sharing what their parent doesn't: a kind of their own (ABSTRACTION)
   }
@@ -2115,12 +2121,19 @@ struct World {
     for (const SlotEntry& e : tree.SlotEntries(n, f.key)) { if (e.val == f.val) { return !e.share.None() && e.share.lo >= TypeTree::DEFAULT_LO; } }
     return false;
   }
-  /* How telling feature f is of kind-of-kinds u, judging k (left out): of the kinds under u's parent that have it (a
-     kind of kinds counted by its kinds), the share in u (cue validity). Singing, only songbirds: 1; flying, when ducks
+  /* How telling feature f is of kind-of-kinds u, judging k (left out): of the kinds that have it anywhere (a kind of
+     kinds counted by its kinds; was: under u's parent), the share in u (cue validity). Singing, only songbirds: 1; flying, when ducks
      fly too: 3 of 4 */
   static float Validity(uint32_t u, const Feature& f, uint32_t k) {
-    uint32_t p = tree.nodes[u].parent;
     int in = 0, all = 0;
+    for (uint32_t x = 1; x < tree.nodes.size(); x++) {  //every kind that has it, a kind of kinds by its kinds (PROPERTIES: bats fly too)
+      if (!tree.nodes[x].live || !tree.nodes[x].kids.empty() || tree.IsProperty(x) || tree.Branch(x) != "noun") { continue; }
+      if (tree.IsAnc(x, k) || !HasFeature(x, f)) { continue; }
+      all++;
+      if (tree.IsAnc(x, u)) { in++; }
+    }
+    return all ? (float)in / all : 1;
+    uint32_t p = tree.nodes[u].parent;
     for (uint32_t c : tree.nodes[p].kids) {
       if (c == k || !tree.nodes[c].live) { continue; }
       std::vector<uint32_t> ks = tree.nodes[c].kids.empty() ? std::vector<uint32_t>{c} : std::vector<uint32_t>(tree.nodes[c].kids.begin(), tree.nodes[c].kids.end());
@@ -2148,6 +2161,9 @@ struct World {
       if (std::ranges::binary_search(own, f)) { has += v; continue; }
       for (const Slot& sl : tree.nodes[k].slots) { if (f.key && sl.key == f.key && sl.val == f.val && sl.share.None()) { return 0; } }
       for (const Link& l : tree.nodes[k].also) { if (!f.key && l.parent == f.val && l.share.None()) { return 0; } }
+      if (!f.key && tree.IsProperty(f.val)) {  //finches do not fly: not of a kind that does (PROPERTIES)
+        for (const Slot& ps : tree.nodes[f.val].slots) { if (ExceptionUnder(k, ps.key, ps.val)) { return 0; } }
+      }
     }
     //if (!m) { return 0; }
     //return (m + 1.0f) / (def.size() + 2.0f);
@@ -2180,6 +2196,7 @@ struct World {
     for (const Slot& sl : tree.nodes[u].slots) { if (sl.val && sl.share.All()) { out.push_back(CanonTerm(Present(Fill(DoneBy(sl.val, MkSym(syms.Get("_"))), np)))); } }
     for (const Link& l : tree.nodes[u].also) {
       if (!l.share.All()) { continue; }
+      if (tree.IsProperty(l.parent)) { std::vector<uint32_t> ps = Described(l.parent, np); out.insert(out.end(), ps.begin(), ps.end()); continue; }  //flying: fly (PROPERTIES)
       uint32_t sn = tree.nodes[l.parent].name;
       out.push_back(CanonTerm(Present(MkApp(Word("being", "action"), {np, MkWord(tree.senses[sn].sym, sn)}))));
     }
@@ -2323,6 +2340,88 @@ struct World {
     while (name.ends_with("*")) { name.pop_back(); }
     //uint32_t u = tree.nodes[k].parent; (named in NameNode now)
     return NameNode(tree.nodes[k].parent, name);
+  }
+
+  /******************** PROPERTIES ***********************/
+  /* What kinds have in common wherever they are in the tree is a property they inherit: when PROPERTY_KINDS or more
+     kinds are told the same feature for all of them (sparrows fly, ducks fly, bats fly), a property is made (property 1
+     <behavior: flying(_)>, under the dictionary's property), their own copies go and each links to it (a kind of kinds
+     made from them: its link); a kind told it later joins (gulls fly). A property is what it holds: whatever links to
+     it has it, known (Tree.h SlotEntries), and an exception under a kind that links to it (kiwis are songbirds, kiwis
+     do not fly) takes the kind's link back, the feature its own rule again, as told. Kinds of kinds (ABSTRACTION) are
+     made of links to properties as of anything else (songbirds: flying, singing), and a feature's validity counts every
+     kind in the tree that has it (Validity: bats fly too).
+     PROBLEM: properties have no words (things that fly are fliers); only slot features of all of a kind (most dogs
+     bark makes none); a told exception takes back a kind's link as a rule for all of it, not most */
+  static constexpr int PROPERTY_KINDS = 3;  //this many kinds told the same feature make a property
+  //The property holding feature key/val, 0 if none
+  static uint32_t PropertyOf(uint32_t key, uint32_t val) {
+    uint32_t pr = Concept("property");
+    for (uint32_t c : pr ? tree.nodes[pr].kids : std::vector<uint32_t>{}) {
+      if (!tree.nodes[c].live) { continue; }
+      for (const Slot& sl : tree.nodes[c].slots) { if (sl.key == key && sl.val == val && sl.share.All()) { return c; } }
+    }
+    return 0;
+  }
+  //k has key/val by a property it is (said again: nothing of its own to keep)
+  static bool HasProperty(uint32_t k, uint32_t key, uint32_t val, Share sh) {
+    uint32_t pr = sh.All() ? PropertyOf(key, val) : 0;
+    if (!pr || !tree.Is(k, pr)) { return false; }
+    std::erase_if(tree.nodes[k].slots, [&](const Slot& o) { return o.key == key && o.val == val && !o.sure.Given(); });
+    return true;
+  }
+  //Is there an exception to key/val at n or under it (kiwis do not fly)?
+  static bool ExceptionUnder(uint32_t n, uint32_t key, uint32_t val) {
+    for (const Slot& sl : tree.nodes[n].slots) { if (sl.key == key && sl.val == val && sl.share.None()) { return true; } }
+    for (uint32_t c : tree.nodes[n].kids) { if (tree.nodes[c].live && ExceptionUnder(c, key, val)) { return true; } }
+    return false;
+  }
+  //Feature key/val told of kinds: a property once PROPERTY_KINDS have it, kinds that have it linked to it; links with
+  //an exception under them taken back. The property, 0 if none
+  static uint32_t Propertize(uint32_t key, uint32_t val) {
+    uint32_t root = Concept("property");
+    if (!root || !key || !val) { return 0; }
+    uint32_t pr = PropertyOf(key, val);
+    if (pr) {  //kiwis do not fly, and they're songbirds: songbirds fly as a rule of their own again
+      for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+        if (!tree.nodes[n].live) { continue; }
+        const Link* l = tree.LinkTo(n, pr);
+        if (!l || !ExceptionUnder(n, key, val)) { continue; }
+        Sure sure = l->sure;
+        std::erase_if(tree.nodes[n].also, [&](const Link& o) { return o.parent == pr; });
+        tree.FillSlot(n, key, val, sure, ALL);
+        for (Slot& r : tree.nodes[n].slots) {  //its kinds had it as kinds of it: known to follow, but the exception
+          if (r.key != key || r.val != val) { continue; }
+          for (uint32_t c : tree.nodes[n].kids) { if (tree.nodes[c].live && !ExceptionUnder(c, key, val)) { tree.MarkKnown(n, r, c); } }
+        }
+      }
+    }
+    std::vector<uint32_t> hs;
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+      if (!tree.nodes[n].live || tree.IsProperty(n) || tree.Branch(n) != "noun") { continue; }
+      for (const Slot& sl : tree.nodes[n].slots) {
+        if (sl.key == key && sl.val == val && sl.share.All() && sl.told.All() && sl.sure.Believed() && !sl.sure.Given() && !ExceptionUnder(n, key, val)) { hs.push_back(n); break; }
+      }
+    }
+    if (!pr && hs.size() < PROPERTY_KINDS) { return 0; }
+    std::ranges::stable_sort(hs, [](uint32_t a, uint32_t b) { return tree.Lineage(a).size() < tree.Lineage(b).size(); });  //kinds above first: those under have it through them
+    Sure sure = GIVEN;
+    for (uint32_t h : hs) { for (const Slot& sl : tree.nodes[h].slots) { if (sl.key == key && sl.val == val && sl.sure.lo < sure.lo) { sure = sl.sure; } } }
+    if (!pr) {
+      int i = 1;
+      std::string name, err;
+      do { name = "property " + std::to_string(i++); } while (!tree.SensesOf(name).empty());
+      pr = tree.Define(name, root, "thing", err);
+      if (!pr) { std::cerr << "can't make a property: " << err << "\n"; return 0; }
+      tree.FillSlot(pr, key, val, sure, ALL);
+    }
+    for (uint32_t h : hs) {
+      Sure hsure = sure;
+      for (const Slot& sl : tree.nodes[h].slots) { if (sl.key == key && sl.val == val) { hsure = sl.sure; } }
+      std::erase_if(tree.nodes[h].slots, [&](const Slot& o) { return o.key == key && o.val == val; });
+      if (!tree.Is(h, pr)) { tree.SetLink(h, pr, ALL, hsure); }
+    }
+    return pr;
   }
 
   //Is this slot value on k entered by hand (given)? Learning doesn't overrule it
@@ -7373,12 +7472,19 @@ struct World {
     for (uint32_t n = 1; n < tree.nodes.size() && !any; n++) {
       for (const Slot& sl : tree.nodes[n].slots) { if (sl.val && !known(n, sl.key, sl.val)) { any = true; break; } }
       for (const Link& l : tree.nodes[n].also) { if (tree.Branch(l.parent) == "adjective" && !known(n, 0, l.parent)) { any = true; break; } }
+      for (const Link& l : tree.nodes[n].also) {
+        if (!tree.IsProperty(l.parent)) { continue; }
+        for (const Slot& ps : tree.nodes[l.parent].slots) { if (ps.val && !known(n, ps.key, ps.val)) { any = true; } }
+      }
     }
     if (!any) { return false; }
     saved = tree;
     for (uint32_t n = 1; n < tree.nodes.size(); n++) {
       std::erase_if(tree.nodes[n].slots, [&](const Slot& sl) { return sl.val && !known(n, sl.key, sl.val); });
       std::erase_if(tree.nodes[n].also, [&](const Link& l) { return tree.Branch(l.parent) == "adjective" && !known(n, 0, l.parent); });
+      std::erase_if(tree.nodes[n].also, [&](const Link& l) {  //flying, as a property: known as the feature it is (PROPERTIES)
+        return tree.IsProperty(l.parent) && std::ranges::any_of(tree.nodes[l.parent].slots, [&](const Slot& ps) { return ps.val && !known(n, ps.key, ps.val); });
+      });
     }
     for (size_t i = 0; i < facts.size();) {  //birds fly, as told: theirs only if they know it
       bool neg = false;
