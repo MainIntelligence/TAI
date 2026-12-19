@@ -15,9 +15,12 @@
 #include "Tree.h"
 
 /******************** LEXICON ***********************/
-/* Data/types.txt      word types (thing, action.trans, determiner, ...), see Types.h
-   Data/dict.bin       the dictionary as an IS-A type tree (binary), see Tree.h
-   Data/irregular.txt  irregular inflections (was => be PAST)
+/* Data/dict.bin       the dictionary as an IS-A type tree (binary), see Tree.h
+   A language's grammar is data in Data/lang/<language> (en: English), read by Lexicon::Load:
+     types.txt         word types (thing, action.trans, determiner, ...), see Types.h
+     irregular.txt     irregular inflections (was => be PAST)
+     morphology.txt    word endings, one table for reading and writing (MORPHOLOGY), and a / an
+   PROBLEM: one grammar is read at a time (grammar); words of another language need its types.txt alongside
    The lexicon turns a token into every (category, meaning) it can have */
 
 //One reading of a surface form: lemma + inflection
@@ -93,8 +96,13 @@ struct Lexicon {
       return irregular.contains(Lower(w));
     };
     wordnet.Load(dir + "/wordnet");  //optional: words to look up, irregular forms
-    return wtypes.Load(dir + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(dir + "/irregular.txt") && notation.Load(dir + "/notation.txt") && LoadAlgebra(dir + "/algebra.txt");  //algebra.txt is written math: after notation
+    //return wtypes.Load(dir + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(dir + "/irregular.txt") && notation.Load(dir + "/notation.txt") && LoadAlgebra(dir + "/algebra.txt");  //algebra.txt is written math: after notation
+    std::string g = LangDir(dir);  //the grammar: per language
+    return wtypes.Load(g + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(g + "/irregular.txt") && LoadMorphology(g + "/morphology.txt") &&
+           notation.Load(dir + "/notation.txt") && LoadAlgebra(dir + "/algebra.txt");  //algebra.txt is written math: after notation
   }
+  std::string grammar = "en";  //the language whose grammar is read and written: Data/lang/<grammar>
+  std::string LangDir(const std::string& dir) const { return dir + "/lang/" + grammar; }
 
   //A word we can parse: some live tree node with types
   bool Known(const std::string& lemma) const {
@@ -103,6 +111,7 @@ struct Lexicon {
   }
 
   //form: lemma TAG TAG; lemma TAG
+  std::set<std::tuple<std::string, std::vector<uint32_t>, uint32_t>> irregularOf;  //lemma, tags, swap: the forms listed (a regular ending doesn't make them)
   bool LoadIrregular(const std::string& path) {
     return ForLines(path, [&](const std::string& line, int) {
       size_t colon = line.find(':', 1);
@@ -117,12 +126,108 @@ struct Lexicon {
         while (ss >> tag) { if (!AddTag(a, tag)) { return false; } }
         //A lemma the tree doesn't know (revoked, or not learned yet) is kept but finds nothing. Typos: see RunTreeTests
         irregular[form].push_back(a);
+        if (form != a.lemma) { irregularOf.insert({a.lemma, a.tags, a.swap}); }  //run: run PRESENT is the word itself, runs still regular
       }
       return true;
     });
   }
 
   /******************** MORPHOLOGY ***********************/
+  /* Word endings are the language's data (morphology.txt): rules FORMS ENDS OFF ON, one table for both ways. Writing
+     (Inflect): the first rule for the form whose ENDS fits. Reading (Analyze): every rule backwards (ON off, OFF
+     back on), kept when the dictionary has the stem as a word of the class the form needs */
+  struct Ending { std::vector<std::string> forms; std::string ends, off, on; };
+  std::vector<Ending> endings;
+  std::vector<std::pair<std::string, std::vector<std::string>>> articles;  //a / an by the next word's beginning
+  std::string vowels = "aeiou";
+  bool LoadMorphology(const std::string& path) {
+    endings.clear();
+    articles.clear();
+    return ForLines(path, [&](const std::string& line, int) {
+      std::stringstream ss(line);
+      std::string a;
+      ss >> a;
+      if (a == "vowels") { return (bool)(ss >> vowels); }
+      if (a == "article") {
+        std::string w, p;
+        std::vector<std::string> ps;
+        if (!(ss >> w)) { return false; }
+        while (ss >> p) { ps.push_back(p); }
+        articles.push_back({w, ps});
+        return !ps.empty();
+      }
+      Ending e;
+      e.forms = SplitTrim(a, ',');
+      if (!(ss >> e.ends >> e.off >> e.on)) { return false; }
+      if (e.off == "-") { e.off.clear(); }
+      endings.push_back(e);
+      return true;
+    });
+  }
+  bool Vowel(char c) const { return vowels.find(c) != std::string::npos; }
+  int Syllables(const std::string& w) const {
+    int n = 0;
+    for (int i = 0; i < w.size(); i++) { if (Vowel(w[i]) && (i == 0 || !Vowel(w[i - 1]))) { n++; } }
+    return n;
+  }
+  //Doubles its last letter before an ending: stop, run (one syllable, consonant vowel consonant, not w x y)
+  bool Doubles(const std::string& w) const {
+    int n = w.size();
+    return n >= 3 && !Vowel(w[n - 1]) && !std::string("wxy").contains(w[n - 1]) && Vowel(w[n - 2]) && !Vowel(w[n - 3]) && Syllables(w) == 1;
+  }
+  //Does w end the way ends says (letters, C consonant, V vowel, *, double)?
+  bool Ends(const std::string& w, const std::string& ends) const {
+    if (ends == "*") { return true; }
+    if (ends == "double") { return Doubles(w); }
+    if (w.size() < ends.size()) { return false; }
+    for (int i = 0; i < ends.size(); i++) {
+      char c = w[w.size() - ends.size() + i], p = ends[i];
+      if (p == 'C' ? (Vowel(c) || !std::isalpha((unsigned char)c)) : p == 'V' ? !Vowel(c) : c != p) { return false; }
+    }
+    return true;
+  }
+  //w in form (a tag: PAST, PARTICIPLE, ING, PRESENT, PLURAL, COMPARATIVE, SUPERLATIVE) by the endings; w if none fits
+  std::string Inflect(const std::string& w, const std::string& form) const {
+    for (const Ending& e : endings) {
+      if (std::ranges::find(e.forms, form) == e.forms.end() || !Ends(w, e.ends) || !w.ends_with(e.off)) { continue; }
+      std::string stem = w.substr(0, w.size() - e.off.size()), on = e.on;
+      if (on.starts_with("@")) { on = std::string(1, stem.empty() ? ' ' : stem.back()) + on.substr(1); }
+      return stem + on;
+    }
+    return w;
+  }
+  //a or an before next (an apple, an hour, a unit), by the article rules
+  std::string Article(const std::string& next) const {
+    std::string w = Lower(next);
+    for (auto& [a, ps] : articles) {
+      for (const std::string& p : ps) {
+        if (p == "*" || (p == "V" && !w.empty() && Vowel(w[0])) || (p != "V" && w.starts_with(p))) { return a; }
+      }
+    }
+    return articles.empty() ? "a" : articles.back().first;
+  }
+  //Stems low could be in form by the endings read backwards: lov+ed => love (e - d), flies => fly, running => run
+  std::vector<std::pair<std::string, std::string>> Unending(const std::string& low) const {
+    std::vector<std::pair<std::string, std::string>> out;
+    for (const Ending& e : endings) {
+      std::string on = e.on;
+      bool dbl = on.starts_with("@");
+      if (dbl) { on = on.substr(1); }
+      if (low.size() <= on.size() + (dbl ? 1 : 0) || !low.ends_with(on)) { continue; }
+      std::string stem = low.substr(0, low.size() - on.size());
+      if (dbl) {
+        if (stem.size() < 2 || stem.back() != stem[stem.size() - 2]) { continue; }
+        stem.pop_back();
+      }
+      stem += e.off;
+      for (const std::string& f : e.forms) {
+        std::pair<std::string, std::string> p{stem, f};
+        if (std::ranges::find(out, p) == out.end()) { out.push_back(p); }
+      }
+    }
+    return out;
+  }
+
   bool HasClass(const std::string& lemma, const std::string& need) {
     for (uint32_t s : tree.WordSenses(lemma, language)) {
       for (auto [ti, wt] : tree.senses[s].types) { if (ClassFits(need, wtypes.types[ti].cls)) { return true; } }
@@ -130,7 +235,7 @@ struct Lexicon {
     return false;
   }
 
-  //Possible stems once a suffix is removed: lov+e, cri => cry, dy => die, runn => run
+  //Possible stems once a suffix is removed: lov+e, cri => cry, dy => die, runn => run (the old rules: Unending reads morphology.txt now)
   static std::vector<std::string> Stems(const std::string& base) {
     std::vector<std::string> out{base, base + "e"};
     int n = base.size();
@@ -158,7 +263,7 @@ struct Lexicon {
       //A verb's base form is finite present (I love) or bare (to love, do love, love me!)
       if (!listed) { out.insert(Tagged(low, "PRESENT")); out.insert(Tagged(low, "BARE")); }
     }
-    static const std::vector<std::pair<std::string, std::string>> rules = {
+    /*static const std::vector<std::pair<std::string, std::string>> rules = {
       {"s", "PLURAL"}, {"es", "PLURAL"}, {"s", "PRESENT"}, {"es", "PRESENT"},
       {"ed", "PAST"}, {"ed", "PARTICIPLE"}, {"ing", "ING"}, {"er", "COMPARATIVE"}, {"est", "SUPERLATIVE"}};
     for (auto& [suf, tag] : rules) {
@@ -167,6 +272,12 @@ struct Lexicon {
         Analysis a = Tagged(stem, tag);
         if (HasClass(stem, a.need)) { out.insert(a); }
       }
+    }*/
+    for (auto& [stem, tag] : Unending(low)) {  //the language's endings, read backwards (morphology.txt)
+      if (stem.size() < 2) { continue; }
+      Analysis a = Tagged(stem, tag);
+      if (irregularOf.contains({a.lemma, a.tags, a.swap})) { continue; }  //be has was: bed isn't be+d
+      if (HasClass(stem, a.need)) { out.insert(a); }
     }
     return {out.begin(), out.end()};
   }

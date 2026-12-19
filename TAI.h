@@ -33,7 +33,7 @@
    context (Context.h: events, story clock), lex (Lexicon.h), wtypes (Types.h), terms (Term.h), all one per program.
    PROBLEM: the globals mean one dictionary and one conversation per program; terms are never freed */
 struct Tai {
-  std::string dir = "Data";  //types.txt, dict.bin, irregular.txt
+  std::string dir = "Data";  //dict.bin; each language's grammar in lang/<language> (types.txt, irregular.txt, morphology.txt)
   std::string err;           //why the last call failed
 
   /******************** SETUP ***********************/
@@ -395,9 +395,11 @@ struct Tai {
   }
   bool LoadTypes(const std::string& data = "Data") {
     dir = data;
-    return Fail(wtypes.Load(dir + "/types.txt"), "can't load " + dir + "/types.txt");
+    //return Fail(wtypes.Load(dir + "/types.txt"), "can't load " + dir + "/types.txt");
+    return Fail(wtypes.Load(lex.LangDir(dir) + "/types.txt"), "can't load " + lex.LangDir(dir) + "/types.txt");
   }
-  bool LoadIrregular() { return Fail(lex.LoadIrregular(dir + "/irregular.txt"), "can't load " + dir + "/irregular.txt"); }
+  //bool LoadIrregular() { return Fail(lex.LoadIrregular(dir + "/irregular.txt"), "can't load " + dir + "/irregular.txt"); }
+  bool LoadIrregular() { return Fail(lex.LoadIrregular(lex.LangDir(dir) + "/irregular.txt"), "can't load " + lex.LangDir(dir) + "/irregular.txt"); }
 
   std::string ExportText() const { return tree.Text(); }
   bool Export(const std::string& path) {

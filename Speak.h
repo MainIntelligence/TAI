@@ -167,6 +167,7 @@ struct Speaker {
   /******************** MORPHOLOGY ***********************/
   enum Form { BASE, PAST, PART, ING, S3, PLURAL };
 
+  //The old English rules, before morphology.txt (Lexicon.h MORPHOLOGY): kept for reference
   static bool Vowel(char c) { return std::string("aeiou").contains(c); }
   static int Syllables(const std::string& w) {
     int n = 0;
@@ -201,40 +202,44 @@ struct Speaker {
   static std::string Inflect(const std::string& w, Form f) {
     if (f == BASE || w.empty()) { return w; }
     if (std::string irr = Irregular(w, f); !irr.empty()) { return irr; }
-    int n = w.size();
-    bool cy = n > 1 && w[n - 1] == 'y' && !Vowel(w[n - 2]);
-    switch (f) {
-      case PAST: case PART:
-        if (w.ends_with("e")) { return w + "d"; }
-        if (cy) { return w.substr(0, n - 1) + "ied"; }
-        return Doubles(w) ? w + w.back() + "ed" : w + "ed";
-      case ING:
-        if (w.ends_with("ie")) { return w.substr(0, n - 2) + "ying"; }
-        if (w.ends_with("e") && !w.ends_with("ee") && !w.ends_with("ye") && !w.ends_with("oe") && n > 2) { return w.substr(0, n - 1) + "ing"; }
-        return Doubles(w) ? w + w.back() + "ing" : w + "ing";
-      case S3: case PLURAL:
-        if (w.ends_with("s") || w.ends_with("x") || w.ends_with("z") || w.ends_with("ch") || w.ends_with("sh") || (n > 1 && w[n - 1] == 'o' && !Vowel(w[n - 2]))) { return w + "es"; }
-        if (cy) { return w.substr(0, n - 1) + "ies"; }
-        return w + "s";
-      default: return w;
-    }
+    static const char* tags[] = {"", "PAST", "PARTICIPLE", "ING", "PRESENT", "PLURAL"};  //by Form
+    return lex.Inflect(w, tags[f]);  //the language's endings (Lexicon.h MORPHOLOGY, morphology.txt)
+    //int n = w.size();
+    //bool cy = n > 1 && w[n - 1] == 'y' && !Vowel(w[n - 2]);
+    //switch (f) {
+    //  case PAST: case PART:
+    //    if (w.ends_with("e")) { return w + "d"; }
+    //    if (cy) { return w.substr(0, n - 1) + "ied"; }
+    //    return Doubles(w) ? w + w.back() + "ed" : w + "ed";
+    //  case ING:
+    //    if (w.ends_with("ie")) { return w.substr(0, n - 2) + "ying"; }
+    //    if (w.ends_with("e") && !w.ends_with("ee") && !w.ends_with("ye") && !w.ends_with("oe") && n > 2) { return w.substr(0, n - 1) + "ing"; }
+    //    return Doubles(w) ? w + w.back() + "ing" : w + "ing";
+    //  case S3: case PLURAL:
+    //    if (w.ends_with("s") || w.ends_with("x") || w.ends_with("z") || w.ends_with("ch") || w.ends_with("sh") || (n > 1 && w[n - 1] == 'o' && !Vowel(w[n - 2]))) { return w + "es"; }
+    //    if (cy) { return w.substr(0, n - 1) + "ies"; }
+    //    return w + "s";
+    //  default: return w;
+    //}
   }
 
   //a or an, by the sound of the next word: an apple, an hour, a unit, a one
   static std::string Article(const std::string& next) {
     if (next.empty()) { return "a"; }
-    std::string w = Lower(next);
-    for (const char* p : {"hour", "honest", "honor", "heir"}) { if (w.starts_with(p)) { return "an"; } }
-    for (const char* p : {"uni", "use", "usu", "one", "eu", "ui"}) { if (w.starts_with(p)) { return "a"; } }
-    return Vowel(w[0]) ? "an" : "a";
+    return lex.Article(next);  //morphology.txt article rules
+    //std::string w = Lower(next);
+    //for (const char* p : {"hour", "honest", "honor", "heir"}) { if (w.starts_with(p)) { return "an"; } }
+    //for (const char* p : {"uni", "use", "usu", "one", "eu", "ui"}) { if (w.starts_with(p)) { return "a"; } }
+    //return Vowel(w[0]) ? "an" : "a";
   }
 
   //big => bigger, biggest; happy => happier; large => larger
   static std::string Degree(const std::string& w, const std::string& suf) {
-    int n = w.size();
-    if (w.ends_with("e")) { return w + suf.substr(1); }
-    if (n > 1 && w[n - 1] == 'y' && !Vowel(w[n - 2])) { return w.substr(0, n - 1) + "i" + suf; }
-    return Doubles(w) ? w + w.back() + suf : w + suf;
+    return lex.Inflect(w, suf == "er" ? "COMPARATIVE" : "SUPERLATIVE");  //morphology.txt
+    //int n = w.size();
+    //if (w.ends_with("e")) { return w + suf.substr(1); }
+    //if (n > 1 && w[n - 1] == 'y' && !Vowel(w[n - 2])) { return w.substr(0, n - 1) + "i" + suf; }
+    //return Doubles(w) ? w + w.back() + suf : w + suf;
   }
 
   //Pluralizes the last word of a phrase: big dog => big dogs
