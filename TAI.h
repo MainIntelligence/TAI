@@ -175,6 +175,7 @@ struct Tai {
   uint32_t admitted = 0;   //who admitted a mistake and hasn't said what they meant yet
   int admitAt = -1;        //what they took back (a journal index)
   static std::string NodeName(uint32_t t) { uint32_t n = World::NodeOf(World::T(t).k == TK::App ? World::Head(t) : t); return n ? tree.Name(n) : ""; }
+  static uint32_t NodeIdOf(uint32_t t) { return World::NodeOf(World::T(t).k == TK::App ? World::Head(t) : t); }  //as NodeName, the concept (Core.h)
   static bool Error(uint32_t t) { uint32_t n = World::NodeOf(World::T(t).k == TK::App ? World::Head(t) : t); return n && tree.Flag(n, "error"); }
   static bool IsI(uint32_t t) { return World::T(t).k == TK::Sym && World::Name(t) == "I"; }
   static bool IsStatement(uint32_t t) { std::string h = World::T(t).k == TK::App ? World::Name(World::Head(t)) : ""; return h != "QUESTION" && h != "COMMAND" && Speaker::IsClause(t); }
@@ -243,8 +244,8 @@ struct Tai {
       if (!Error(t) && h != "no" && (i < 0 || !Clash(journal[i].raw, y))) { return false; }  //actually: only against what they said
       return Replace(i, y);
     }
-    auto meanBy = [&](uint32_t u) { return World::T(u).k == TK::App && World::Arity(u) == 2 && NodeName(u) == "meaning" && IsI(World::Arg(u, 1)); };
-    auto sayBy = [&](uint32_t u) { return World::T(u).k == TK::App && World::Arity(u) == 2 && NodeName(u) == "saying" && IsI(World::Arg(u, 1)); };
+    auto meanBy = [&](uint32_t u) { return World::T(u).k == TK::App && World::Arity(u) == 2 && NodeIdOf(u) == CORE(meaning) && IsI(World::Arg(u, 1)); };
+    auto sayBy = [&](uint32_t u) { return World::T(u).k == TK::App && World::Arity(u) == 2 && NodeIdOf(u) == CORE(saying) && IsI(World::Arg(u, 1)); };
     uint32_t mean = Find(t, meanBy), say = Find(t, sayBy);
     bool neg = false;
     World::Positive(t, neg);
@@ -252,7 +253,7 @@ struct Tai {
     if (mean && (neg || ts.find("not(") != std::string::npos || ts.find("QUESTION") != std::string::npos)) {  //that is not what I meant
       admitted = who; admitAt = LastSaid(who); return true;
     }
-    if (say && World::T(World::Arg(say, 2)).k == TK::App && NodeName(World::Arg(say, 2)) == "but") {  //I said X but Y
+    if (say && World::T(World::Arg(say, 2)).k == TK::App && NodeIdOf(World::Arg(say, 2)) == CORE(but)) {  //I said X but Y
       uint32_t b = World::Arg(say, 2);
       return Replace(Said(who, World::Arg(b, 1)), World::Arg(b, 2));
     }
@@ -265,7 +266,7 @@ struct Tai {
       if (!neg && World::T(c).k == TK::App) {
         bool subj = World::Arity(c) >= 1 && (IsI(World::Arg(c, 1)) || World::Name(World::Arg(c, 1)) == "that" || World::Name(World::Arg(c, 1)) == "it");
         if (subj && World::Arity(c) == 1 && Error(c)) { owned = true; }  //I misspoke
-        if (subj && World::Arity(c) == 2 && (NodeName(c) == "being" || NodeName(c) == "making") && Find(World::Arg(c, 2), [](uint32_t u) { return Error(u); })) { owned = true; }
+        if (subj && World::Arity(c) == 2 && (NodeIdOf(c) == CORE(being) || NodeIdOf(c) == CORE(making)) && Find(World::Arg(c, 2), [](uint32_t u) { return Error(u); })) { owned = true; }
       }
     }
     if (owned) { admitted = who; admitAt = LastSaid(who); return true; }
@@ -449,7 +450,7 @@ struct Tai {
           continue;
         }
         uint32_t n = LookUp(h.toks[i]);
-        if (n && !defining && tree.Branch(n) == "noun") { nouns.push_back(h.toks[i]); }
+        if (n && !defining && tree.BranchNode(n) == CORE(noun)) { nouns.push_back(h.toks[i]); }
       }
       for (const std::string& w : nouns) { ReadDefinition(w); }  //what a pig is, before the story goes on
     }
@@ -558,7 +559,7 @@ struct Tai {
     for (uint32_t s : tree.SensesOf(word)) {
       uint32_t n = tree.senses[s].node;
       if (tree.Branch(n) != branch || tree.senses[s].types.empty()) { continue; }
-      if (branch == "noun" && Concept("aspect") && tree.IsAnc(n, Concept("aspect"))) { continue; }  //material, purpose: slot keys
+      if (branch == "noun" && CORE(aspect) && tree.IsAnc(n, CORE(aspect))) { continue; }  //material, purpose: slot keys
       out.push_back(n);
     }
     return out;
@@ -853,7 +854,7 @@ struct Tai {
     for (; whysThought < world.whys.size(); whysThought++) {
       auto [act, answer] = world.whys[whysThought];
       std::vector<bool> said(world.ents.size(), true);
-      uint32_t q = MkApp(World::Word("why", "adverb"), {MkApp(MkSym(syms.Get("QUESTION")), {world.Speakable(act, said)})});
+      uint32_t q = MkApp(World::W(CORE(why)), {MkApp(MkSym(syms.Get("QUESTION")), {world.Speakable(act, said)})});
       std::string s = SayTerm(q);
       auto ex = world.Explain(act);
       if (!ex.empty() && ex[0].second >= World::CLEAR_P) { s += " " + SayTerm(world.Speakable(World::Probably(ex[0].first->claim), said)); }
@@ -885,7 +886,7 @@ struct Tai {
      (math, story, help, talk) with what the listener asked */
   std::vector<std::string> Personality() const {
     std::vector<std::string> out;
-    uint32_t p = World::Concept("personality");
+    uint32_t p = CORE(personality);
     for (uint32_t n = 1; p && n < tree.nodes.size(); n++) {
       if (tree.nodes[n].parent != p || !tree.nodes[n].live) { continue; }
       std::string lo, hi;
@@ -1044,7 +1045,7 @@ struct Tai {
   std::vector<std::string> Wants(const std::string& who) {
     uint32_t id = Referent(who), k = 0;
     if (!id) {
-      for (uint32_t sn : tree.SensesOf(who)) { if (tree.Branch(tree.senses[sn].node) == "noun") { k = tree.senses[sn].node; break; } }
+      for (uint32_t sn : tree.SensesOf(who)) { if (tree.BranchNode(tree.senses[sn].node) == CORE(noun)) { k = tree.senses[sn].node; break; } }
       if (!k) { return {}; }
     }
     std::vector<std::string> out;
@@ -1055,7 +1056,7 @@ struct Tai {
      KNOWLEDGE PROFILES: told of them, of their kind, else we take them to, unless a special field covers it) */
   bool KnowsAbout(const std::string& who, const std::string& about) {
     auto noun = [&](const std::string& w) -> uint32_t {
-      for (uint32_t sn : tree.SensesOf(w)) { if (tree.Branch(tree.senses[sn].node) == "noun") { return tree.senses[sn].node; } }
+      for (uint32_t sn : tree.SensesOf(w)) { if (tree.BranchNode(tree.senses[sn].node) == CORE(noun)) { return tree.senses[sn].node; } }
       return 0;
     };
     uint32_t id = Referent(who), k = id ? 0 : noun(who), n = noun(about);
@@ -1091,7 +1092,7 @@ struct Tai {
      "property 1: flying; songbird, duck, bat" */
   std::vector<std::string> Properties() const {
     std::vector<std::string> out;
-    uint32_t root = World::Concept("property");
+    uint32_t root = CORE(property);
     for (uint32_t p : root ? tree.nodes[root].kids : std::vector<uint32_t>{}) {
       if (!tree.nodes[p].live) { continue; }
       std::string fs, ks;
@@ -1101,7 +1102,7 @@ struct Tai {
         while (w.ends_with("*")) { w.pop_back(); }
         fs += (fs.empty() ? "" : ", ") + w;
       }
-      for (uint32_t n = 1; n < tree.nodes.size(); n++) { if (tree.nodes[n].live && tree.LinkTo(n, p)) { ks += (ks.empty() ? "" : ", ") + tree.Name(n); } }
+      for (uint32_t n = 1; n < tree.nodes.size(); n++) { if (tree.nodes[n].live && tree.LinkTo(n, p)) { ks += (ks.empty() ? "" : ", ") + tree.Called(n, language); } }
       out.push_back(tree.Name(p) + ": " + fs + "; " + ks);
     }
     return out;
@@ -1112,7 +1113,7 @@ struct Tai {
     std::vector<std::string> out;
     for (uint32_t sn : tree.SensesOf(kind)) {
       uint32_t k = tree.senses[sn].node;
-      if (tree.Branch(k) != "noun") { continue; }
+      if (tree.BranchNode(k) != CORE(noun)) { continue; }
       for (auto [u, p] : World::LikelyKinds(k)) {
         std::ostringstream o;
         o << tree.Called(u, language) << " (" << std::round(p * 100) / 100 << ")";
@@ -1141,7 +1142,7 @@ struct Tai {
   std::string Now() const { return world.Situation(); }  //the situation it is in (World::Situation)
   //Sets this mind's base value of trait (-1..1); false if trait isn't a personality scale
   bool SetTrait(const std::string& trait, double v) {
-    uint32_t n = World::Concept(trait), p = World::Concept("personality");
+    uint32_t n = World::Concept(trait), p = CORE(personality);
     if (!n || !p || tree.nodes[n].parent != p) { return Fail(false, trait + " is not a personality trait"); }
     persona.base[trait] = std::clamp(v, -1.0, 1.0);
     return true;
@@ -1446,7 +1447,7 @@ struct Tai {
   uint32_t YouFor(uint32_t t) const {
     uint32_t nm = world.listener < world.ents.size() ? world.ents[world.listener].name : 0;
     std::function<uint32_t(uint32_t)> put = [&](uint32_t u) {
-      if (nm && u == nm) { return World::Word("you", "pronoun"); }
+      if (nm && u == nm) { return World::W(CORE(you)); }
       Term x = World::T(u);
       if (x.k != TK::App) { return u; }
       std::vector<uint32_t> a;
@@ -1463,9 +1464,9 @@ struct Tai {
     if (x.k != TK::App) {
       uint32_t n = World::NodeOf(t);
       std::string nm = World::Name(t);
-      return (n && tree.Branch(n) == "noun") || (!nm.empty() && nm.back() == '*' && std::isupper((unsigned char)nm[0])) ? t : 0;
+      return (n && tree.BranchNode(n) == CORE(noun)) || (!nm.empty() && nm.back() == '*' && std::isupper((unsigned char)nm[0])) ? t : 0;
     }
-    if (x.args.size() == 2 && World::BranchOf(x.args[0]) == "determiner") { return t; }  //the wolf, a zorp
+    if (x.args.size() == 2 && World::BranchNodeOf(x.args[0]) == CORE(determiner)) { return t; }  //the wolf, a zorp
     for (size_t i = 1; i < x.args.size(); i++) { if (uint32_t r = Topic(x.args[i])) { return r; } }
     return 0;
   }
@@ -1495,9 +1496,9 @@ struct Tai {
       for (const Fact& f : world.facts) {
         if (!f.sure.Believed() || World::Name(World::Head(f.term)) != "PRESENT" || f.generic) { continue; }
         uint32_t c = World::Arg(f.term, 1);
-        if (tree.Name(World::NodeOf(World::Head(c))) != "being" || World::Arity(c) != 2 || World::RefId(World::Arg(c, 1)) != id) { continue; }
+        if ((World::NodeOf(World::Head(c))) != CORE(being) || World::Arity(c) != 2 || World::RefId(World::Arg(c, 1)) != id) { continue; }
         if (World::AimsOf(World::Arg(c, 2)).empty() || !thought.insert("need " + TermStr(f.term)).second) { continue; }
-        uint32_t q = MkApp(MkSym(syms.Get("QUESTION")), {MkApp(World::Word("should", ""), {MkApp(World::Word("doing", "action"), {World::Ref(id), World::Word("what", "")})})});
+        uint32_t q = MkApp(MkSym(syms.Get("QUESTION")), {MkApp(World::W(CORE(should)), {MkApp(World::W(CORE(doing)), {World::Ref(id), World::W(CORE(what))})})});
         if (uint32_t r = world.ShouldQ(q); r && r != World::DontKnow()) { return Tells(SayTerm(r), r, ROOTS[1]); }  //advice: said to them
       }
     }
@@ -1551,7 +1552,7 @@ struct Tai {
     for (uint32_t n : near) {
       const Node& nd = tree.nodes[n];
       auto mark = nd.props.find("wordnet");
-      if (!nd.live || tree.Branch(n) != "noun" || mark == nd.props.end() || mark->second.words.empty()) { continue; }
+      if (!nd.live || tree.BranchNode(n) != CORE(noun) || mark == nd.props.end() || mark->second.words.empty()) { continue; }
       std::string w = tree.Name(n);
       if (looked.contains(w) || !thought.insert("define " + w).second) { continue; }
       looked.insert(w);
@@ -1761,6 +1762,8 @@ struct Tai {
     }
     return out;
   }
+  //Core concepts (Core.h) the dictionary loaded doesn't have: each "key" or "key P:parent"; empty when all resolve
+  std::vector<std::string> MissingCore() { return coreset.Missing(); }
   //Reads and speaks lang from now on ("en", "fr", ...). PROBLEM: the grammar is English's in every language
   bool Language(const std::string& lang) {
     int lg = tree.LangId(lang);

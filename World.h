@@ -223,7 +223,7 @@ struct World {
       e.shifted = true;
       const Prop* w = tree.PropOf(DenyAdj(id), "when");
       std::string when = w && !w->words.empty() ? w->words[0] : "past";
-      uint32_t is = MkApp(Word("being", "action"), {Ref(id), MkApp(Word("a", "determiner"), {head})});
+      uint32_t is = MkApp(W(CORE(being)), {Ref(id), MkApp(W(CORE(a)), {head})});
       uint32_t a = Add(MkApp(MkSym(syms.Get(when == "future" ? "FUTURE" : "PAST")), {is}), false);  //John was a teacher
       uint32_t b = Add(Negated(Present(is)), false);                                                //and isn't now
       for (Fact& f : facts) { if ((f.term == a || f.term == b) && f.just.size() == 1) { f.implied = true; } }
@@ -238,6 +238,13 @@ struct World {
   }
   static std::string Name(uint32_t t) { Term x = T(t); return x.k == TK::Sym ? syms.Name(x.v) : ""; }
   static std::string BranchOf(uint32_t t) { uint32_t n = NodeOf(t); return n ? tree.Branch(n) : ""; }
+  static uint32_t BranchNodeOf(uint32_t t) { uint32_t n = NodeOf(t); return n ? tree.BranchNode(n) : 0; }  //compared with CORE(action) (Core.h)
+  //Concept n as a word in a meaning: its key (Tree.h LANGUAGES), W(CORE(being)) (Core.h); a bare ? if there's none
+  static uint32_t W(uint32_t n) {
+    if (!n) { return MkSym(syms.Get("?")); }
+    uint32_t s = tree.nodes[n].name;
+    return MkWord(tree.senses[s].sym, s);
+  }
   static uint32_t Concept(const std::string& ref) { std::string err; return tree.Find(ref, err); }
   static uint32_t Head(uint32_t t) { Term x = T(t); return x.k == TK::App ? x.args[0] : 0; }
   static int Arity(uint32_t t) { Term x = T(t); return x.k == TK::App ? (int)x.args.size() - 1 : 0; }
@@ -269,7 +276,7 @@ struct World {
     Term x = T(t);
     if (x.k != TK::App) { return false; }
     std::string h = Name(x.args[0]);
-    if (BranchOf(x.args[0]) == "action" || h == "PAST" || h == "PRESENT" || h == "FUTURE") { return true; }
+    if (BranchNodeOf(x.args[0]) == CORE(action) || h == "PAST" || h == "PRESENT" || h == "FUTURE") { return true; }
     for (int i = 1; i < x.args.size(); i++) { if (IsClause(x.args[i])) { return true; } }
     return false;
   }
@@ -286,14 +293,14 @@ struct World {
   }
 
   bool IsPerson(const Entity& e) const {
-    static uint32_t person = Concept("person");
+    static uint32_t person = CORE(person);
     if (e.id == SPEAKER || e.id == SELF || e.name) { return true; }
     return e.kind && person && tree.Is(e.kind, person);
   }
 
   //Animals are he or she too (the wolf wanted to eat the pig. He blew the house down)
   bool IsAnimal(const Entity& e) const {
-    static uint32_t animal = Concept("animal");
+    static uint32_t animal = CORE(animal);
     return e.kind && animal && tree.Is(e.kind, animal);
   }
 
@@ -316,7 +323,7 @@ struct World {
     }
     for (uint32_t k = e.kind; k && wordnet.ok; k = tree.nodes[k].parent) {
       if (char c = wordnet.Sex(tree.Name(k), false)) { return c; }
-      if (tree.Name(k) == "person" || tree.Name(k) == "animal" || tree.Name(k) == "concept") { break; }
+      if ((k) == CORE(person) || (k) == CORE(animal) || (k) == CORE(concept_)) { break; }
     }
     return 0;
   }
@@ -363,7 +370,7 @@ struct World {
      2 known to fit, 1 can't tell (no expectation, or an unknown kind: bone*), 0 doesn't fit. A name is a person */
   int Suits(const Entity& e, uint32_t verb, int slot) const {
     const auto* ex = verb ? tree.Expect(verb) : nullptr;
-    uint32_t kind = e.kind ? e.kind : IsPerson(e) ? Concept("person") : 0;
+    uint32_t kind = e.kind ? e.kind : IsPerson(e) ? CORE(person) : 0;
     if (!ex || slot >= ex->size() || (*ex)[slot].empty() || !kind) { return 1; }
     for (uint32_t n : (*ex)[slot]) { if (tree.Is(kind, n)) { return 2; } }
     return 0;
@@ -401,11 +408,11 @@ struct World {
       id = Latest([&](const Entity& e) { return e.pron == n; });
       if (!id) {  //the others aren't this mind: said back, "we played" is "you and some people played"
         Entity& o = New();
-        o.kind = Concept("people");
-        o.head = o.noun = Word("people", "noun");
+        o.kind = CORE(people);
+        o.head = o.noun = W(CORE(people));
         o.plural = true;
         o.hidden = true;
-        o.det = Word("some", "determiner");
+        o.det = W(CORE(some));
         uint32_t others = o.id;
         Entity& g = New();
         g.pron = n;
@@ -451,7 +458,7 @@ struct World {
       uint32_t h = Head(t);
       Amount a;
       if (Name(h) == "PLURAL") { d.plural = true; }
-      else if (BranchOf(h) == "adjective") { d.traits.push_back(h); }
+      else if (BranchNodeOf(h) == CORE(adjective)) { d.traits.push_back(h); }
       else if (int o = Ordinal(h)) { d.ord = o; }
       else if (int c = CountOf(h)) { d.count = c; }
       t = Arg(t, 1);
@@ -617,7 +624,7 @@ struct World {
     if (x.k == TK::Sym) {
       if (IsName(t)) { return Ref(Named(t)); }
       uint32_t n = NodeOf(t);
-      if (n && tree.Branch(n) == "pronoun") {
+      if (n && tree.BranchNode(n) == CORE(pronoun)) {
         uint32_t id = Pronoun(n, verb, slot);
         return id ? Ref(id) : t;
       }
@@ -628,7 +635,7 @@ struct World {
     std::string hn = Name(h);
     Amount q;
     if (Context::Quantity(t, q)) { return t; }  //two hours: an amount
-    if (Arity(t) == 1 && (BranchOf(h) == "determiner" || IsNumeral(h))) {  //the dog; three pigs
+    if (Arity(t) == 1 && (BranchNodeOf(h) == CORE(determiner) || IsNumeral(h))) {  //the dog; three pigs
       if ((pred || asking) && Definiteness(h) == 'i') { return t; }  //John is a teacher; does Tweety have wings? (any)
       uint32_t owner = 0;
       if (const Prop* o = tree.PropOf(NodeOf(h), "owner"); o && !o->words.empty()) {  //my, her: the owner is a pronoun
@@ -641,9 +648,9 @@ struct World {
       uint32_t id = Noun(h, x.args[1], owner);
       return id ? Ref(id) : MkApp(h, {Resolve(x.args[1])});
     }
-    if ((hn == "of" || hn == "with") && BranchOf(h) == "preposition" && Arity(t) == 2 && !IsClause(x.args[2])) {  //a house of straw: a trait of the house
+    if ((hn == "of" || hn == "with") && BranchNodeOf(h) == CORE(preposition) && Arity(t) == 2 && !IsClause(x.args[2])) {  //a house of straw: a trait of the house
       uint32_t np = x.args[1];
-      if (T(np).k == TK::App && Arity(np) == 1 && BranchOf(Head(np)) == "determiner" && !tree.PropOf(NodeOf(Head(np)), "owner")) {
+      if (T(np).k == TK::App && Arity(np) == 1 && BranchNodeOf(Head(np)) == CORE(determiner) && !tree.PropOf(NodeOf(Head(np)), "owner")) {
         uint32_t o = Resolve(x.args[2], true);  //of bricks: what kind, not some bricks (the house of the man: him)
         if (uint32_t id = Noun(Head(np), Arg(np, 1), 0, {MkApp(h, {o})})) { return Ref(id); }
       }
@@ -675,14 +682,14 @@ struct World {
       bind.erase(x.args[1]);
       return r;
     }
-    if (BranchOf(h) == "conjunction" && !IsClause(t)) {  //my sister and I
+    if (BranchNodeOf(h) == CORE(conjunction) && !IsClause(t)) {  //my sister and I
       std::vector<uint32_t> ids;
       for (int i = 1; i < x.args.size(); i++) { ids.push_back(RefId(Resolve(x.args[i], pred))); }
       if (std::ranges::find(ids, 0u) == ids.end()) { return Ref(Group(ids)); }
     }
-    bool cop = tree.Name(NodeOf(h)) == "being";
-    bool verbal = BranchOf(h) == "action" || (T(h).k == TK::Sym && !T(h).s && Name(h).ends_with("*"));  //bark*: a guessed verb
-    uint32_t v = BranchOf(h) == "action" ? NodeOf(h) : 0;
+    bool cop = (NodeOf(h)) == CORE(being);
+    bool verbal = BranchNodeOf(h) == CORE(action) || (T(h).k == TK::Sym && !T(h).s && Name(h).ends_with("*"));  //bark*: a guessed verb
+    uint32_t v = BranchNodeOf(h) == CORE(action) ? NodeOf(h) : 0;
     std::vector<uint32_t> saved = coargs, a;
     if (verbal) { coargs.clear(); }
     std::string vn = v ? tree.Name(v) : "";
@@ -700,12 +707,12 @@ struct World {
   void Learn(uint32_t t) {
     Term x = T(t);
     if (x.k != TK::App) { return; }
-    if (tree.Name(NodeOf(x.args[0])) == "being" && x.args.size() == 3) {
+    if ((NodeOf(x.args[0])) == CORE(being) && x.args.size() == 3) {
       uint32_t id = RefId(x.args[1]);
       if (!id || id < FIRST_THING) { return; }
       Entity& e = ents[id];
       uint32_t p = x.args[2];
-      if (BranchOf(p) == "adjective" && std::ranges::find(e.traits, p) == e.traits.end()) {  //the dog is small: no longer big
+      if (BranchNodeOf(p) == CORE(adjective) && std::ranges::find(e.traits, p) == e.traits.end()) {  //the dog is small: no longer big
         std::erase_if(e.traits, [&](uint32_t o) { return Clashes(o, p); });
         e.traits.push_back(p);
       }
@@ -728,7 +735,7 @@ struct World {
   //A verb applied (known or guessed)
   static bool IsVerbal(uint32_t t) {
     uint32_t h = Head(t);
-    return h && (BranchOf(h) == "action" || (T(h).k == TK::Sym && !T(h).s && Name(h).ends_with("*")));
+    return h && (BranchNodeOf(h) == CORE(action) || (T(h).k == TK::Sym && !T(h).s && Name(h).ends_with("*")));
   }
 
   //The verb a clause is about and its subject, under tags: PRESENT(being(a(hammer), ...)) => a(hammer)
@@ -736,7 +743,7 @@ struct World {
     Term x = T(t);
     if (x.k != TK::App) { return 0; }
     if (IsTagSym(x.args[0]) || Name(x.args[0]) == "not") { return x.args.size() == 2 ? Subject(x.args[1]) : 0; }
-    if (BranchOf(x.args[0]) == "preposition" && x.args.size() > 1 && IsVerbal(x.args[1])) { return Subject(x.args[1]); }  //for(using(...), Z)
+    if (BranchNodeOf(x.args[0]) == CORE(preposition) && x.args.size() > 1 && IsVerbal(x.args[1])) { return Subject(x.args[1]); }  //for(using(...), Z)
     if (x.args.size() > 2 && Name(x.args[1]) == "_") { return x.args.back(); }  //using(_, a(hammer)): a passive's subject
     return x.args.size() > 1 ? x.args[1] : 0;  //the verb, known or guessed
   }
@@ -757,8 +764,8 @@ struct World {
     if (x.k != TK::App) { return 0; }
     uint32_t h = x.args[0];
     if (IsTagSym(h) || Name(h) == "not") { return x.args.size() == 2 ? MainVerb(x.args[1]) : 0; }
-    if (BranchOf(h) == "action" || (T(h).k == TK::Sym && !T(h).s && Name(h).ends_with("*"))) { return t; }
-    for (int i = 1; i < x.args.size(); i++) { if (IsClause(x.args[i]) || BranchOf(Head(x.args[i])) == "action") { return MainVerb(x.args[i]); } }
+    if (BranchNodeOf(h) == CORE(action) || (T(h).k == TK::Sym && !T(h).s && Name(h).ends_with("*"))) { return t; }
+    for (int i = 1; i < x.args.size(); i++) { if (IsClause(x.args[i]) || BranchNodeOf(Head(x.args[i])) == CORE(action)) { return MainVerb(x.args[i]); } }
     return 0;
   }
 
@@ -832,7 +839,7 @@ struct World {
     Statement st = Name(Head(t)) == "PRESENT" && Arity(t) == 1 ? Parts(Arg(t, 1)) : Statement{};
     if (st.kind && !st.share.All()) {  //some dogs bite => no dogs bite
       uint32_t c = Arg(t, 1);
-      return Present(DoneBy(c, MkApp(Word("no", "determiner"), {Arg(Arg(c, 1), 1)})));
+      return Present(DoneBy(c, MkApp(W(CORE(no_determiner)), {Arg(Arg(c, 1), 1)})));
     }
     return Negated(t);
   }
@@ -841,7 +848,7 @@ struct World {
   static uint32_t Negated(uint32_t t) {
     Term x = T(t);
     if (x.k == TK::App && x.args.size() == 2 && IsTagSym(x.args[0])) { return MkApp(x.args[0], {Negated(x.args[1])}); }
-    return MkApp(Word("not", ""), {t});
+    return MkApp(W(CORE(not_)), {t});
   }
 
   /* f's confidence: support for and against from its sources (each by its trust and repeats, independent sources
@@ -910,7 +917,7 @@ struct World {
     if (Name(Head(pos)) != "PRESENT" || Arity(pos) != 1) { return 0; }
     Statement st = Parts(Arg(pos, 1));
     uint32_t k = NodeOf(st.kind);
-    if (!k || tree.Branch(k) != "noun") { return 0; }
+    if (!k || tree.BranchNode(k) != CORE(noun)) { return 0; }
     if (uint32_t y = st.cls && !st.key ? AdjClass(NodeOf(st.cls)) : 0) {  //a wolf is carnivorous
       const Link* l = ClassLink(k, y);
       if (!l) { return neg ? 0 : tree.Is(k, y) ? 1 : 0; }
@@ -932,7 +939,7 @@ struct World {
   bool KindKnown(uint32_t t) const {
     if (Name(Head(t)) != "PRESENT" || Arity(t) != 1) { return false; }
     uint32_t c = Arg(t, 1);
-    if (tree.Name(NodeOf(Head(c))) != "being" || Arity(c) != 2) { return false; }
+    if ((NodeOf(Head(c))) != CORE(being) || Arity(c) != 2) { return false; }
     uint32_t id = RefId(Arg(c, 1)), k = NodeOf(KindWord(Arg(c, 2)));
     return id && id < ents.size() && k && ents[id].kind && tree.Is(ents[id].kind, k) && !DenyOf(id);  //a fake knife isn't one
   }
@@ -940,7 +947,7 @@ struct World {
   int Trait(uint32_t pos) const {
     if (Name(Head(pos)) != "PRESENT" || Arity(pos) != 1) { return -1; }
     uint32_t c = Arg(pos, 1);
-    if (tree.Name(NodeOf(Head(c))) != "being" || Arity(c) != 2 || BranchOf(Arg(c, 2)) != "adjective") { return -1; }
+    if ((NodeOf(Head(c))) != CORE(being) || Arity(c) != 2 || BranchNodeOf(Arg(c, 2)) != CORE(adjective)) { return -1; }
     uint32_t id = RefId(Arg(c, 1));
     if (!id || id >= ents.size()) { return -1; }
     for (uint32_t t : ents[id].traits) {
@@ -954,7 +961,7 @@ struct World {
   float DeniedKind(uint32_t pos, bool neg) const {
     if (Name(Head(pos)) != "PRESENT" || Arity(pos) != 1) { return -1; }
     uint32_t c = Arg(pos, 1);
-    if (tree.Name(NodeOf(Head(c))) != "being" || Arity(c) != 2) { return -1; }
+    if ((NodeOf(Head(c))) != CORE(being) || Arity(c) != 2) { return -1; }
     uint32_t id = RefId(Arg(c, 1)), k = NodeOf(KindWord(Arg(c, 2)));
     char d = DenyOf(id);
     if (!d || !k || !ents[id].kind || !tree.Is(ents[id].kind, k)) { return -1; }
@@ -990,16 +997,16 @@ struct World {
     for (int id = FIRST_THING; id < ents.size(); id++) {  //one of a kind does what its kind does: Tweety flies, has wings
       const Entity& e = ents[id];
       if (!e.kind || e.plural || !e.members.empty() || e.pron || (DenyOf(id) && DenyOf(id) != 'r')) { continue; }  //a former president does nothing a president does (PROBLEM: an alleged thief probably steals)
-      uint32_t is = Present(MkApp(Word("being", "action"), {Ref(id), AKind(e.kind)}));
+      uint32_t is = Present(MkApp(W(CORE(being)), {Ref(id), AKind(e.kind)}));
       if (DenyOf(id) == 'r') {  //a fake dog: as it's described (the dog is fake), not as a dog
         uint32_t adj = DenyAdj(id);
-        is = Present(MkApp(Word("being", "action"), {Ref(id), MkWord(tree.senses[tree.nodes[adj].name].sym, tree.nodes[adj].name)}));
+        is = Present(MkApp(W(CORE(being)), {Ref(id), MkWord(tree.senses[tree.nodes[adj].name].sym, tree.nodes[adj].name)}));
       }
       for (uint32_t key : SlotKeys(e.kind)) {
         if (DenyOf(id) == 'r' && !Keeps(DenyAdj(id), tree.Name(key))) { continue; }  //a fake dog has a dog's parts, doesn't bark
         for (const SlotEntry& sl : tree.SlotEntries(e.kind, key)) {
           if (!sl.sure.Believed() || (sl.share.lo < TypeTree::DEFAULT_LO && !sl.share.None())) { continue; }  //some birds fly: says nothing of Tweety
-          if (key == Concept("quality") && Relative(NodeOf(sl.val))) { continue; }  //kittens are small (as cats go): Jimmy, as kittens go, isn't (MEASURES)
+          if (key == CORE(quality) && Relative(NodeOf(sl.val))) { continue; }  //kittens are small (as cats go): Jimmy, as kittens go, isn't (MEASURES)
           uint32_t claim = ClaimOf(key, sl.val, MkSym(syms.Get("_")));
           if (!claim) { continue; }
           Reason r;
@@ -1036,7 +1043,7 @@ struct World {
     for (int id = FIRST_THING; id < ents.size(); id++) {  //one of a kind is in the classes its kind is: the wolf is carnivorous
       const Entity& e = ents[id];
       if (!e.kind || e.plural || !e.members.empty() || e.pron || DenyOf(id)) { continue; }  //a fake knife doesn't cut (PROBLEM: an alleged thief probably steals; a fake one has its form: parts)
-      uint32_t is = Present(MkApp(Word("being", "action"), {Ref(id), AKind(e.kind)}));
+      uint32_t is = Present(MkApp(W(CORE(being)), {Ref(id), AKind(e.kind)}));
       std::vector<uint32_t> seen;
       for (uint32_t a : tree.Lineage(e.kind)) {
         for (const Link& l : tree.nodes[a].also) {
@@ -1045,14 +1052,14 @@ struct World {
           seen.push_back(y);  //the nearest kind's says it (a penguin isn't, though birds are)
           if (!l.sure.Believed() || (l.share.lo < TypeTree::DEFAULT_LO && !l.share.None())) { continue; }  //some wolves are: says nothing of this one
           uint32_t aw = MkWord(tree.senses[tree.nodes[a].name].sym, tree.nodes[a].name), yw = MkWord(tree.senses[tree.nodes[y].name].sym, tree.nodes[y].name);
-          uint32_t claim = MkApp(Word("being", "action"), {MkSym(syms.Get("_")), yw});
+          uint32_t claim = MkApp(W(CORE(being)), {MkSym(syms.Get("_")), yw});
           Reason r;
           r.rule = l.share.None() ? Denied(SharedDoes(claim, aw, {0.01f, 0.99f})) : SharedDoes(claim, aw, l.share);
           r.premises = {is};
           r.sure = l.sure;
           r.share = l.share.None() ? ALL : l.share;
           r.against = l.share.None();
-          Derive(Present(MkApp(Word("being", "action"), {Ref(id), yw})), r, false);
+          Derive(Present(MkApp(W(CORE(being)), {Ref(id), yw})), r, false);
         }
       }
     }
@@ -1096,8 +1103,8 @@ struct World {
   /* A slot value said of sub, as a clause: behavior barking(_) => barking(sub); part PLURAL(wing) => having(sub,
      PLURAL(wing)) (the key's via verb). 0 if it isn't said of one with a verb (purpose: a hammer is for ...) */
   static uint32_t ClaimOf(uint32_t key, uint32_t val, uint32_t sub) {
-    if (key == Concept("behavior")) { return DoneBy(val, sub); }
-    if (key == Concept("quality")) { return MkApp(Word("being", "action"), {sub, val}); }  //wolves are carnivorous: this wolf is
+    if (key == CORE(behavior)) { return DoneBy(val, sub); }
+    if (key == CORE(quality)) { return MkApp(W(CORE(being)), {sub, val}); }  //wolves are carnivorous: this wolf is
     const Prop* via = tree.PropOf(key, "via");
     if (!via || via->words.empty() || tree.PropOf(key, "marker")) { return 0; }
     return MkApp(Word(via->words[0], "action"), {sub, val});
@@ -1118,7 +1125,7 @@ struct World {
     if (Name(Head(t)) != "PRESENT" || x.args.size() != 2) { return 0; }
     Statement st = Parts(x.args[1]);
     uint32_t k = st.kind ? NodeOf(st.kind) : 0, y = st.cls && !st.key ? NodeOf(st.cls) : 0;
-    if (!k || !y || tree.Branch(y) != "noun" || st.share.None()) { return 0; }
+    if (!k || !y || tree.BranchNode(y) != CORE(noun) || st.share.None()) { return 0; }
     if (st.share.All() && Elsewhere(k, y)) { return 0; }
     return Defines(k, y);
   }
@@ -1263,7 +1270,7 @@ struct World {
     Tally c;
     if (depth > 16) { return c; }
     for (uint32_t ch : tree.nodes[n].kids) {
-      if (!tree.nodes[ch].live || tree.Branch(ch) != "noun") { continue; }
+      if (!tree.nodes[ch].live || tree.BranchNode(ch) != CORE(noun)) { continue; }
       Share est = told;
       bool known = false;
       if (const Link* l = tree.LinkTo(ch, y); l && l->sure.Believed()) {
@@ -1284,7 +1291,7 @@ struct World {
     for (const Fact& f : facts) {  //Rex (a dog) is not carnivorous: as told
       if (f.generic || !f.Heard() || Name(Head(f.term)) != "PRESENT" || Arity(f.term) != 1 || (!f.told.Believed() && !f.told.Doubted())) { continue; }
       uint32_t cl = Arg(f.term, 1);
-      if (tree.Name(NodeOf(Head(cl))) != "being" || Arity(cl) != 2 || NodeOf(Arg(cl, 2)) != y) { continue; }
+      if ((NodeOf(Head(cl))) != CORE(being) || Arity(cl) != 2 || NodeOf(Arg(cl, 2)) != y) { continue; }
       uint32_t id = RefId(Arg(cl, 1));
       if (!id || id >= ents.size() || !ents[id].kind || !tree.Is(ents[id].kind, n)) { continue; }
       if (f.told.Believed()) { c.brokeNone = true; } else { c.brokeAll = true; }
@@ -1322,7 +1329,7 @@ struct World {
     const Slot* rule = nullptr;  //n's own rule, with its knowledge bits
     for (const Slot& sl : tree.nodes[n].slots) { if (sl.key == key && sl.val == val) { rule = &sl; } }
     for (uint32_t ch : subs) {
-      if (!tree.nodes[ch].live || tree.Branch(ch) != "noun") { continue; }
+      if (!tree.nodes[ch].live || tree.BranchNode(ch) != CORE(noun)) { continue; }
       /* Only kinds known about count: one known to follow (a bit on the rule), an exception (a value of its own),
          or one with kinds of its own known about. The rest are assumed to follow and say nothing */
       bool known = rule && tree.KnownKid(n, *rule, ch);
@@ -1369,8 +1376,8 @@ struct World {
       if (c.follow > 0.001f) { out.lo = std::max(out.lo, 0.5f / tot); }      //one does: not none
     }
     Share w;
-    if (out.All() && c.brokeAll) { out = ShareOf(Word("almost all", "determiner"), w) ? w : Share{0.8f, 0.99f}; }  //Tweety doesn't fly
-    if (out.None() && c.brokeNone) { out = ShareOf(Word("few", "determiner"), w) ? w : Share{0.001f, 0.3f}; }    //Pingu flies
+    if (out.All() && c.brokeAll) { out = ShareOf(W(CORE(almost_all)), w) ? w : Share{0.8f, 0.99f}; }  //Tweety doesn't fly
+    if (out.None() && c.brokeNone) { out = ShareOf(W(CORE(few)), w) ? w : Share{0.001f, 0.3f}; }    //Pingu flies
     return out;
   }
 
@@ -1385,9 +1392,9 @@ struct World {
     if (!f.generic || Name(Head(f.term)) != "PRESENT" || Arity(f.term) != 1) { return 0; }
     Statement st = Parts(Arg(f.term, 1));
     uint32_t k = st.kind ? NodeOf(st.kind) : 0, y = st.cls && !st.key ? NodeOf(st.cls) : 0;
-    if (!k || !y || !st.share.All() || tree.Branch(y) != "noun" || !Elsewhere(k, y)) { return 0; }
+    if (!k || !y || !st.share.All() || tree.BranchNode(y) != CORE(noun) || !Elsewhere(k, y)) { return 0; }
     Share sh;
-    ShareOf(Word("some", "determiner"), sh);
+    ShareOf(W(CORE(some)), sh);
     return SharedClaim(st.kind, st.cls, sh);
   }
 
@@ -1412,7 +1419,7 @@ struct World {
     if (Name(Head(t)) != "PRESENT" || x.args.size() != 2) { return p; }
     Statement st = Parts(x.args[1]);
     uint32_t k = st.kind ? NodeOf(st.kind) : 0;
-    if (!k || tree.Branch(k) != "noun") { return p; }
+    if (!k || tree.BranchNode(k) != CORE(noun)) { return p; }
     if (uint32_t y = st.cls && !st.key ? AdjClass(NodeOf(st.cls)) : 0) {  //wolves are carnivorous: never a clash (classes overlap)
       //only k's own link: one inherited is a default, not evidence (birds are wet; a penguin isn't overrides it)
       const Link* l = tree.LinkTo(k, y);
@@ -1421,7 +1428,7 @@ struct World {
       else if (l && l->share.None()) { p.opp = l->sure.lo; }
       return p;
     }
-    if (uint32_t y = st.cls ? NodeOf(st.cls) : 0; y && tree.Branch(y) == "noun") {
+    if (uint32_t y = st.cls ? NodeOf(st.cls) : 0; y && tree.BranchNode(y) == CORE(noun)) {
       const Link* l = tree.LinkTo(k, y);
       if (tree.Is(k, y)) { p.sup = Chain(k, y).lo; }  //all are: so some are too
       else if (!st.share.All()) {  //some dogs are tools: nothing against it; for it if the dictionary has it
@@ -1537,9 +1544,9 @@ struct World {
 
   //The determiner that says share best (some, most, many, few), for the normal form
   static uint32_t ShareWord(Share sh) {
-    uint32_t best = Word("some", "determiner");
+    uint32_t best = W(CORE(some));
     float d = 9;
-    std::vector<uint32_t> all{Concept("determiner")};
+    std::vector<uint32_t> all{CORE(determiner)};
     for (int i = 0; i < all.size(); i++) { for (uint32_t c : tree.nodes[all[i]].kids) { all.push_back(c); } }
     for (uint32_t n : all) {
       const Prop* p = tree.PropOf(n, "share");
@@ -1552,10 +1559,10 @@ struct World {
 
   //"k are y" said with share: a(k) is a(y) for all, Q(PLURAL(k)) are PLURAL(y) for some, the negated some for none
   static uint32_t SharedClaim(uint32_t k, uint32_t y, Share sh) {
-    uint32_t be = Word("being", "action"), pl = MkSym(syms.Get("PLURAL"));
-    bool adj = BranchOf(y) == "adjective";  //some dogs are wet: a class an adjective names takes no a or plural
-    if (sh.All()) { return Present(MkApp(be, {MkApp(Word("a", "determiner"), {k}), adj ? y : MkApp(Word("a", "determiner"), {y})})); }
-    uint32_t c = MkApp(be, {MkApp(sh.None() ? Word("some", "determiner") : ShareWord(sh), {MkApp(pl, {k})}), adj ? y : MkApp(pl, {y})});
+    uint32_t be = W(CORE(being)), pl = MkSym(syms.Get("PLURAL"));
+    bool adj = BranchNodeOf(y) == CORE(adjective);  //some dogs are wet: a class an adjective names takes no a or plural
+    if (sh.All()) { return Present(MkApp(be, {MkApp(W(CORE(a)), {k}), adj ? y : MkApp(W(CORE(a)), {y})})); }
+    uint32_t c = MkApp(be, {MkApp(sh.None() ? W(CORE(some)) : ShareWord(sh), {MkApp(pl, {k})}), adj ? y : MkApp(pl, {y})});
     return sh.None() ? Negated(Present(c)) : Present(c);
   }
 
@@ -1593,18 +1600,18 @@ struct World {
       if (T(as).k != TK::App || Name(Head(as)) != "as" || Arity(as) != 2) { return 0; }
       k = KindWord(Arg(as, 1));
       y = KindWord(Arg(as, 2));
-      if (!said) { ShareOf(Word("some", "determiner"), sh); said = true; }
-    } else if (Name(Head(x)) == "there" && Arity(x) == 1) {
+      if (!said) { ShareOf(W(CORE(some)), sh); said = true; }
+    } else if (NodeOf(Head(x)) == CORE(there) && Arity(x) == 1) {
       return Quantified(Present(Arg(x, 1)));
-    } else if (tree.Name(NodeOf(Head(x))) == "existing" && Arity(x) == 1) {  //there are dogs that are tools: some dogs are
+    } else if ((NodeOf(Head(x))) == CORE(existing) && Arity(x) == 1) {  //there are dogs that are tools: some dogs are
       uint32_t r = Arg(x, 1);
       if (T(r).k != TK::App || Arity(r) != 2 || Name(Head(r)) != "that" || Name(Head(Arg(r, 2))) != "PRESENT") { return 0; }
       uint32_t c = Arg(Arg(r, 2), 1);
       k = KindWord(Arg(r, 1));
       if (!k || Name(Head(Arg(r, 1))) != "PLURAL") { return 0; }
-      ShareOf(Word("some", "determiner"), sh);
+      ShareOf(W(CORE(some)), sh);
       said = true;
-      if (tree.Name(NodeOf(Head(c))) == "being" && Arity(c) == 2) { y = KindWord(Arg(c, 2)); }
+      if ((NodeOf(Head(c))) == CORE(being) && Arity(c) == 2) { y = KindWord(Arg(c, 2)); }
       else if (IsVerb(Head(c))) { return SharedDoes(c, k, sh); }
     } else if (IsVerb(Head(x)) && Arity(x) >= 1) {  //some dogs bite, a dog never flies, every car has wheels
       uint32_t sub = Arg(x, 1);
@@ -1613,7 +1620,7 @@ struct World {
       if (Arity(sub) == 1 && ShareOf(Head(sub), w)) { sh = said ? Share{std::min(sh.lo, w.lo), std::min(sh.hi, w.hi)} : w; said = true; sub = Arg(sub, 1); }
       else if (!(Arity(sub) == 1 && Definiteness(Head(sub)) == 'i') && Name(Head(sub)) != "PLURAL") { return 0; }  //the dog: not a kind
       k = KindWord(sub);
-      if (!said || !k || tree.Branch(NodeOf(k)) == "pronoun") { return 0; }
+      if (!said || !k || tree.BranchNode(NodeOf(k)) == CORE(pronoun)) { return 0; }
       return SharedDoes(x, k, sh);
     }
     if (!said || !k || !y) { return 0; }
@@ -1623,7 +1630,7 @@ struct World {
   //Clause c (its subject the kind k) said with share: a(k) for all, Q(PLURAL(k)) for some, the negated some for none
   static uint32_t SharedDoes(uint32_t c, uint32_t k, Share sh) {
     uint32_t pl = MkSym(syms.Get("PLURAL"));
-    uint32_t sub = sh.All() ? MkApp(Word("a", "determiner"), {k}) : MkApp(sh.None() ? Word("some", "determiner") : ShareWord(sh), {MkApp(pl, {k})});
+    uint32_t sub = sh.All() ? MkApp(W(CORE(a)), {k}) : MkApp(sh.None() ? W(CORE(some)) : ShareWord(sh), {MkApp(pl, {k})});
     uint32_t t = Present(DoneBy(c, sub));
     return sh.None() ? Negated(t) : t;
   }
@@ -1647,7 +1654,7 @@ struct World {
       std::string w = Name(t);
       if (x.s || !w.ends_with("*") || (!roles && w.ends_with("**"))) { return t; }
       while (w.ends_with("*")) { w.pop_back(); }
-      for (uint32_t s : tree.SensesOf(w)) { if (tree.Branch(tree.senses[s].node) == "noun") { return MkWord(tree.senses[s].sym, s); } }
+      for (uint32_t s : tree.SensesOf(w)) { if (tree.BranchNode(tree.senses[s].node) == CORE(noun)) { return MkWord(tree.senses[s].sym, s); } }
       return t;
     }
     if (x.k != TK::App) { return t; }
@@ -1671,9 +1678,9 @@ struct World {
     std::string name = Name(w);
     if (!name.ends_with("*")) { return NodeOf(w); }
     while (name.ends_with("*")) { name.pop_back(); }
-    for (uint32_t s : tree.SensesOf(name)) { if (tree.Branch(tree.senses[s].node) == "noun") { return tree.senses[s].node; } }
+    for (uint32_t s : tree.SensesOf(name)) { if (tree.BranchNode(tree.senses[s].node) == CORE(noun)) { return tree.senses[s].node; } }
     std::string err;
-    uint32_t n = tree.Define(name, parent ? parent : Concept("thing"), "thing", err);
+    uint32_t n = tree.Define(name, parent ? parent : CORE(thing), "thing", err);
     if (!n) { std::cerr << "can't learn " << name << ": " << err << "\n"; return 0; }
     tree.nodes[n].sure = sure;  //learned: as sure as what taught it
     return n;
@@ -1729,11 +1736,11 @@ struct World {
          Taken at reading: a decoy is a fake duck => a decoy is not a duck; the fake dog stays "the dog", but isn't a
          dog, an animal or anything a dog does (DeniedKind; an alleged thief: not known) */
   //An adjective said of something: big, carnivorous
-  static bool Adjective(uint32_t p) { return T(p).k == TK::Sym && BranchOf(p) == "adjective"; }
+  static bool Adjective(uint32_t p) { return T(p).k == TK::Sym && BranchNodeOf(p) == CORE(adjective); }
   //Relative: under relative (big: size, relative), said against a kind
   static bool Relative(uint32_t n) {
     //for (uint32_t a = n ? tree.nodes[n].parent : 0; a; a = tree.nodes[a].parent) { if (tree.Flag(a, "single")) { return true; } }
-    return n && Concept("relative") && tree.IsAnc(n, Concept("relative"));
+    return n && CORE(relative) && tree.IsAnc(n, CORE(relative));
   }
   /* Denying: the noun it's on isn't so of the thing. 'r' resembling (a fake gun: not a gun, like one), 's' shifted (a
      former president: one at another time), 'd' doubted (an alleged thief: said to be, not known). 0: not denying */
@@ -1780,45 +1787,45 @@ struct World {
       }
       uint32_t was = speaker;
       speaker = accuser;
-      uint32_t claim = Present(MkApp(Word("being", "action"), {Ref(id), MkApp(Word("a", "determiner"), {ents[id].taken ? ents[id].taken : ents[id].head})}));  //the thief is a thief
+      uint32_t claim = Present(MkApp(W(CORE(being)), {Ref(id), MkApp(W(CORE(a)), {ents[id].taken ? ents[id].taken : ents[id].head})}));  //the thief is a thief
       Add(claim, false);
       speaker = was;
       for (Fact& f : facts) { if (f.term == claim) { f.alleged = true; } }
     }
   }
   //A relative adjective said of a kind: its quality slot
-  static bool Quality(uint32_t p) { return Adjective(p) && Relative(NodeOf(p)) && Concept("quality"); }
+  static bool Quality(uint32_t p) { return Adjective(p) && Relative(NodeOf(p)) && CORE(quality); }
   //An absolute adjective concept (a class) or 0
-  static uint32_t AdjClass(uint32_t y) { return y && tree.Branch(y) == "adjective" && !Relative(y) && !Denying(y) ? y : 0; }
+  static uint32_t AdjClass(uint32_t y) { return y && tree.BranchNode(y) == CORE(adjective) && !Relative(y) && !Denying(y) ? y : 0; }
   static Statement Parts(uint32_t c) {
     Statement st;
     uint32_t h = Head(c);
     if (!h || Arity(c) < 1) { return st; }
     std::string hn = tree.Name(NodeOf(h));
-    if (Arity(c) == 1 || (!SlotFor("", hn) && hn != "being" && BranchOf(h) != "preposition")) { return Does(c); }  //a dog barks
+    if (Arity(c) == 1 || (!SlotFor("", hn) && hn != "being" && BranchNodeOf(h) != CORE(preposition))) { return Does(c); }  //a dog barks
     if (Arity(c) != 2) { return st; }
     if (hn == "being") {  //a hammer is (a tool) (for hitting nails)
       uint32_t p = Arg(c, 2), sub = Arg(c, 1);
       if (T(sub).k == TK::App && Arity(sub) == 1 && ShareOf(Head(sub), st.share)) { sub = Arg(sub, 1); }  //some dogs
       st.kind = KindWord(sub);
       if (Quality(p)) {  //a dog is big: big is a value of its quality
-        st.key = Concept("quality");
+        st.key = CORE(quality);
         st.val = p;
       } else if (Adjective(p)) {  //a wolf is carnivorous: a class (a decoy is fake: nothing, it says only what isn't)
         if (!Denying(NodeOf(p))) { st.cls = p; }
-      } else if (T(p).k == TK::App && BranchOf(Head(p)) == "preposition") {  //for(a(tool), Z) or for(Z)
+      } else if (T(p).k == TK::App && BranchNodeOf(Head(p)) == CORE(preposition)) {  //for(a(tool), Z) or for(Z)
         st.key = SlotFor(Name(Head(p)), "");
         st.val = Arg(p, Arity(p));
         if (Arity(p) == 2) { st.cls = KindWord(Arg(p, 1)); }
       } else {
         st.cls = KindWord(p);
       }
-    } else if (BranchOf(h) == "preposition" && T(Arg(c, 1)).k == TK::App) {  //for(using(_, a(hammer)), Z)
+    } else if (BranchNodeOf(h) == CORE(preposition) && T(Arg(c, 1)).k == TK::App) {  //for(using(_, a(hammer)), Z)
       uint32_t v = Arg(c, 1);
       st.kind = Arity(v) == 2 ? KindWord(Arg(v, 2)) : 0;
       st.key = st.kind ? SlotFor(Name(h), tree.Name(NodeOf(Head(v)))) : 0;
       st.val = Arg(c, 2);
-    } else if (BranchOf(h) == "action") {  //having(a(car), PLURAL(wheel))
+    } else if (BranchNodeOf(h) == CORE(action)) {  //having(a(car), PLURAL(wheel))
       uint32_t sub = Arg(c, 1);
       if (T(sub).k == TK::App && Arity(sub) == 1 && ShareOf(Head(sub), st.share)) { sub = Arg(sub, 1); }  //some cars
       st.key = SlotFor("", hn);
@@ -1833,16 +1840,16 @@ struct World {
        a dog barks           kind dog, key behavior, val barking(_)
        some dogs bite people kind dog, key behavior, val biting(_, people), share some
        what does a dog do    kind dog, key behavior, val what */
-  static bool IsVerb(uint32_t h) { return BranchOf(h) == "action" || (T(h).k == TK::Sym && !T(h).s && Name(h).ends_with("*")); }
+  static bool IsVerb(uint32_t h) { return BranchNodeOf(h) == CORE(action) || (T(h).k == TK::Sym && !T(h).s && Name(h).ends_with("*")); }
   static Statement Does(uint32_t c) {
     Statement st;
     uint32_t h = Head(c), sub = Arg(c, 1);
     if (!IsVerb(h) || T(sub).k != TK::App) { return st; }
     if (Arity(sub) == 1 && ShareOf(Head(sub), st.share)) { sub = Arg(sub, 1); }
     st.kind = KindWord(sub);
-    st.key = st.kind ? Concept("behavior") : 0;
+    st.key = st.kind ? CORE(behavior) : 0;
     if (!st.key) { return {}; }
-    if (tree.Name(NodeOf(h)) == "doing" && Arity(c) == 2 && IsWhat(Arg(c, 2))) { st.val = Arg(c, 2); return st; }
+    if ((NodeOf(h)) == CORE(doing) && Arity(c) == 2 && IsWhat(Arg(c, 2))) { st.val = Arg(c, 2); return st; }
     Term x = T(c);
     std::vector<uint32_t> a(x.args.begin() + 1, x.args.end());
     a[0] = MkSym(syms.Get("_"));
@@ -1873,31 +1880,31 @@ struct World {
     Term x = T(t);
     if (Name(Head(t)) != "PRESENT" || x.args.size() != 2) { return {t}; }
     uint32_t c = x.args[1];
-    if (tree.Name(NodeOf(Head(c))) != "being" || Arity(c) != 2) { return {t}; }
+    if ((NodeOf(Head(c))) != CORE(being) || Arity(c) != 2) { return {t}; }
     uint32_t p = Arg(c, 2);
     uint32_t pres = x.args[0], be = Head(c), s = Arg(c, 1);
     if (Amount am; T(p).k == TK::App && Arity(p) == 1 && HasTypeW(Head(p), "adjective.measure") && Context::Quantity(Arg(p, 1), am)) { return {t}; }  //under 18 months old: a measure, whole
     std::vector<uint32_t> out;
     auto say = [&](uint32_t pred) { out.push_back(MkApp(pres, {MkApp(be, {s, pred})})); };
-    if (T(p).k == TK::App && BranchOf(Head(p)) == "preposition" && Arity(p) == 2 && KindWord(Core(Arg(p, 1)))) {  //a tool for cutting wood
+    if (T(p).k == TK::App && BranchNodeOf(Head(p)) == CORE(preposition) && Arity(p) == 2 && KindWord(Core(Arg(p, 1)))) {  //a tool for cutting wood
       if (!Names(Arg(p, 2))) { say(MkApp(Head(p), {Arg(p, 2)})); }
       p = Arg(p, 1);
     }
     char deny = 0;  //a denying adjective met: what's under it isn't claimed (a fake duck: not a duck)
     for (;;) {  //a domestic swine: the adjectives off the noun (inside its determiner, if any)
       uint32_t det = 0, n = p;
-      if (T(n).k == TK::App && Arity(n) == 1 && BranchOf(Head(n)) == "determiner") { det = Head(n); n = Arg(n, 1); }
+      if (T(n).k == TK::App && Arity(n) == 1 && BranchNodeOf(Head(n)) == CORE(determiner)) { det = Head(n); n = Arg(n, 1); }
       if (T(n).k != TK::App || Arity(n) != 1 || !KindWord(Core(Arg(n, 1)))) { break; }
       uint32_t core = KindWord(Core(Arg(n, 1)));
-      if (char dn = BranchOf(Head(n)) == "adjective" ? Denying(NodeOf(Head(n))) : 0) {  //a fake duck, a toy gun (a toy), a former wife
+      if (char dn = BranchNodeOf(Head(n)) == CORE(adjective) ? Denying(NodeOf(Head(n))) : 0) {  //a fake duck, a toy gun (a toy), a former wife
         deny = dn;
         p = det ? MkApp(det, {Arg(n, 1)}) : Arg(n, 1);
         if (uint32_t tn = dn == 'r' ? NounOf(Head(n)) : 0) { say(Swap(p, tn)); }
         break;  //adjectives under it describe what it isn't
       }
       if (uint32_t kn = KindUnder(Head(n), core)) { say(Swap(Arg(n, 1), kn)); }  //canine mammals: canines (under mammal)
-      else if (BranchOf(Head(n)) == "adjective") { say(Head(n)); }
-      else if (BranchOf(Head(n)) != "noun") { break; }  //a noun before it (forest animals) narrows it: not said of the kind
+      else if (BranchNodeOf(Head(n)) == CORE(adjective)) { say(Head(n)); }
+      else if (BranchNodeOf(Head(n)) != CORE(noun)) { break; }  //a noun before it (forest animals) narrows it: not said of the kind
       p = det ? MkApp(det, {Arg(n, 1)}) : Arg(n, 1);
     }
     if (deny == 'r') { out.push_back(Negated(MkApp(pres, {MkApp(be, {s, p})}))); return out; }  //a decoy is not a duck
@@ -1910,7 +1917,7 @@ struct World {
   //The kind the word w also names (toy: the noun), 0 if none
   static uint32_t NounOf(uint32_t w) {
     if (T(w).k != TK::Sym) { return 0; }
-    for (uint32_t sn : tree.SensesOf(Name(w))) { if (tree.Branch(tree.senses[sn].node) == "noun") { return MkWord(tree.senses[sn].sym, sn); } }
+    for (uint32_t sn : tree.SensesOf(Name(w))) { if (tree.BranchNode(tree.senses[sn].node) == CORE(noun)) { return MkWord(tree.senses[sn].sym, sn); } }
     return 0;
   }
   //The noun the word w also names, if it's a kind under kind word core (canine, of canine mammals: the canine under mammal)
@@ -1919,7 +1926,7 @@ struct World {
     if (!c || T(w).k != TK::Sym) { return 0; }
     for (uint32_t sn : tree.SensesOf(Name(w))) {
       uint32_t n = tree.senses[sn].node;
-      if (n != c && tree.Branch(n) == "noun" && tree.IsAnc(n, c)) { return MkWord(tree.senses[sn].sym, sn); }
+      if (n != c && tree.BranchNode(n) == CORE(noun) && tree.IsAnc(n, c)) { return MkWord(tree.senses[sn].sym, sn); }
     }
     return 0;
   }
@@ -1927,7 +1934,7 @@ struct World {
   static uint32_t Swap(uint32_t t, uint32_t w) {
     Term x = T(t);
     if (x.k != TK::App) { return w; }
-    if (Arity(t) == 1 && (Name(Head(t)) == "PLURAL" || BranchOf(Head(t)) == "determiner")) { return MkApp(Head(t), {Swap(Arg(t, 1), w)}); }
+    if (Arity(t) == 1 && (Name(Head(t)) == "PLURAL" || BranchNodeOf(Head(t)) == CORE(determiner))) { return MkApp(Head(t), {Swap(Arg(t, 1), w)}); }
     return Swap(Core(t) == t ? Arg(t, Arity(t)) : Core(t), w);
   }
   /* A noun that also names an absolute adjective, said of a kind not under it, is the adjective's class: a brother is
@@ -1936,7 +1943,7 @@ struct World {
   static uint32_t Nominal(uint32_t sub, uint32_t p) {
     uint32_t nw = KindWord(p), k = NodeOf(KindWord(Core(sub)));
     uint32_t n = nw ? NodeOf(nw) : 0;
-    if (!n || !k || tree.Branch(n) != "noun" || tree.Is(k, n)) { return p; }
+    if (!n || !k || tree.BranchNode(n) != CORE(noun) || tree.Is(k, n)) { return p; }
     for (uint32_t sn : tree.SensesOf(Name(nw))) {
       if (AdjClass(tree.senses[sn].node)) { return MkWord(tree.senses[sn].sym, sn); }
     }
@@ -1948,7 +1955,7 @@ struct World {
     for (;;) {
       Term x = T(t);
       if (x.k != TK::App) { return t; }
-      if (Arity(t) == 1 && (BranchOf(Head(t)) == "adjective" || BranchOf(Head(t)) == "noun")) { t = Arg(t, 1); continue; }  //canine mammals
+      if (Arity(t) == 1 && (BranchNodeOf(Head(t)) == CORE(adjective) || BranchNodeOf(Head(t)) == CORE(noun))) { t = Arg(t, 1); continue; }  //canine mammals
       if (Arity(t) == 2 && Name(Head(t)) == "that" && !IsClause(Arg(t, 1))) { t = Arg(t, 1); continue; }
       return t;
     }
@@ -1958,7 +1965,7 @@ struct World {
     t = Core(t);
     Term x = T(t);
     if (IsName(t)) { return true; }
-    if (x.k != TK::App || Name(Head(t)) != "and") { return false; }
+    if (x.k != TK::App || NodeOf(Head(t)) != CORE(and_)) { return false; }
     for (int i = 1; i < x.args.size(); i++) { if (!Names(x.args[i])) { return false; } }
     return true;
   }
@@ -1971,12 +1978,12 @@ struct World {
     uint32_t lca = 0;
     for (int n = 1; n < tree.nodes.size(); n++) {
       const Link* l = tree.nodes[n].live ? tree.LinkTo(n, y) : nullptr;
-      if (!l || l->share.None() || tree.Branch(n) != "noun") { continue; }
+      if (!l || l->share.None() || tree.BranchNode(n) != CORE(noun)) { continue; }
       if (!lca) { lca = n; continue; }
       while (lca && !tree.IsAnc(n, lca)) { lca = tree.nodes[lca].parent; }  //up to one above n too
     }
     while (lca && tree.nodes[lca].props.contains("wordnet")) { lca = tree.nodes[lca].parent; }
-    if (!lca || tree.Name(lca) == "noun") { return; }
+    if (!lca || (lca) == CORE(noun)) { return; }
     tree.nodes[y].expect = {{lca}};
   }
 
@@ -1986,7 +1993,7 @@ struct World {
     Term x = T(t);
     if (Name(Head(t)) != "PRESENT" || x.args.size() != 2) { return; }
     Statement st = Parts(x.args[1]);
-    if (!denied && st.kind && tree.Name(NodeOf(Head(x.args[1]))) == "being" && Arity(x.args[1]) == 2) {  //a puppy is under 18 months old
+    if (!denied && st.kind && (NodeOf(Head(x.args[1]))) == CORE(being) && Arity(x.args[1]) == 2) {  //a puppy is under 18 months old
       std::string key;
       Prop out;
       uint32_t k = 0;
@@ -2135,7 +2142,7 @@ struct World {
   static float Validity(uint32_t u, const Feature& f, uint32_t k) {
     int in = 0, all = 0;
     for (uint32_t x = 1; x < tree.nodes.size(); x++) {  //every kind that has it, a kind of kinds by its kinds (PROPERTIES: bats fly too)
-      if (!tree.nodes[x].live || !tree.nodes[x].kids.empty() || tree.IsProperty(x) || tree.Branch(x) != "noun") { continue; }
+      if (!tree.nodes[x].live || !tree.nodes[x].kids.empty() || tree.IsProperty(x) || tree.BranchNode(x) != CORE(noun)) { continue; }
       if (tree.IsAnc(x, k) || !HasFeature(x, f)) { continue; }
       all++;
       if (tree.IsAnc(x, u)) { in++; }
@@ -2206,7 +2213,7 @@ struct World {
       if (!l.share.All()) { continue; }
       if (tree.IsProperty(l.parent)) { std::vector<uint32_t> ps = Described(l.parent, np); out.insert(out.end(), ps.begin(), ps.end()); continue; }  //flying: fly (PROPERTIES)
       uint32_t sn = tree.nodes[l.parent].name;
-      out.push_back(CanonTerm(Present(MkApp(Word("being", "action"), {np, MkWord(tree.senses[sn].sym, sn)}))));
+      out.push_back(CanonTerm(Present(MkApp(W(CORE(being)), {np, MkWord(tree.senses[sn].sym, sn)}))));
     }
     return out;
   }
@@ -2220,9 +2227,9 @@ struct World {
     uint32_t np = Plural(tree.nodes[u].parent);
     std::vector<uint32_t> ds = Described(u, np);
     if (ds.empty()) { return 0; }
-    uint32_t d = ds.size() == 1 ? ds[0] : MkApp(Word("and", "conjunction"), ds);
-    uint32_t rel = MkApp(Word("that", "pronoun"), {np, d});
-    return MkApp(MkSym(syms.Get("QUESTION")), {Present(MkApp(Word("calling", "action"), {Word("you", "pronoun"), rel, Word("what", "pronoun")}))});
+    uint32_t d = ds.size() == 1 ? ds[0] : MkApp(W(CORE(and_)), ds);
+    uint32_t rel = MkApp(W(CORE(that_something)), {np, d});
+    return MkApp(MkSym(syms.Get("QUESTION")), {Present(MkApp(W(CORE(calling)), {W(CORE(you)), rel, W(CORE(what))}))});
   }
   //The kind it asked the name of last that's still unnamed, 0 if none
   uint32_t NameAsked() const {
@@ -2238,14 +2245,14 @@ struct World {
     auto word = [](uint32_t w) { uint32_t k = KindWord(w); return k && Name(k).ends_with("*") ? k : 0u; };  //a new word: songbirds
     auto they = [](uint32_t x) { std::string n = Name(x); return n == "they" || n == "them" || n == "those"; };
     uint32_t u = 0, w = 0;
-    if (HeadName(c) == "being" && Arity(c) == 2 && (w = word(Arg(c, 2)))) {
+    if (HeadNode(c) == CORE(being) && Arity(c) == 2 && (w = word(Arg(c, 2)))) {
       uint32_t x = Arg(c, 1);
       if (they(x)) { u = NameAsked(); }
       else if (T(x).k == TK::App && NodeName(Head(x)) == "that" && Arity(x) == 2) {  //birds that fly and sing
         uint32_t p = NodeOf(KindWord(Arg(x, 1)));
         std::vector<uint32_t> said;
         std::function<void(uint32_t)> parts = [&](uint32_t d) {
-          if (BranchOf(Head(d)) == "conjunction" && NodeName(Head(d)) == "and") { for (int i = 1; i <= Arity(d); i++) { parts(Arg(d, i)); } return; }
+          if (BranchNodeOf(Head(d)) == CORE(conjunction) && NodeId(Head(d)) == CORE(and_)) { for (int i = 1; i <= Arity(d); i++) { parts(Arg(d, i)); } return; }
           said.push_back(CanonTerm(d));
         };
         parts(Arg(x, 2));
@@ -2257,7 +2264,7 @@ struct World {
           if (ds == said) { u = k; break; }
         }
       }
-    } else if (HeadName(c) == "calling" && Arity(c) == 3 && Name(Arg(c, 1)) == "_" && they(Arg(c, 3)) && (w = word(Arg(c, 2)))) {  //they are called songbirds
+    } else if (HeadNode(c) == CORE(calling) && Arity(c) == 3 && Name(Arg(c, 1)) == "_" && they(Arg(c, 3)) && (w = word(Arg(c, 2)))) {  //they are called songbirds
       u = NameAsked();
     } else if (T(c).k == TK::App && Arity(c) == 1 && Name(Arg(c, 1)) == "_" && Name(Head(c)).ends_with("*") && NameAsked()) {  //songbirds (read as a verb)
       w = Head(c);
@@ -2285,7 +2292,7 @@ struct World {
   /* Under parent p: kinds that share features make a kind (or join one that has them). Returns the kind made or
      joined, 0 if none */
   static uint32_t Abstract(uint32_t p) {
-    if (!p || tree.Branch(p) != "noun") { return 0; }
+    if (!p || tree.BranchNode(p) != CORE(noun)) { return 0; }
     std::vector<uint32_t> kids;
     for (uint32_t k : tree.nodes[p].kids) { if (tree.nodes[k].live) { kids.push_back(k); } }
     std::map<uint32_t, std::vector<Feature>> fs;
@@ -2368,7 +2375,7 @@ struct World {
   static constexpr int PROPERTY_KINDS = 3;  //this many kinds told the same feature make a property
   //The property holding feature key/val, 0 if none
   static uint32_t PropertyOf(uint32_t key, uint32_t val) {
-    uint32_t pr = Concept("property");
+    uint32_t pr = CORE(property);
     for (uint32_t c : pr ? tree.nodes[pr].kids : std::vector<uint32_t>{}) {
       if (!tree.nodes[c].live) { continue; }
       for (const Slot& sl : tree.nodes[c].slots) { if (sl.key == key && sl.val == val && sl.share.All()) { return c; } }
@@ -2391,7 +2398,7 @@ struct World {
   //Feature key/val told of kinds: a property once PROPERTY_KINDS have it, kinds that have it linked to it; links with
   //an exception under them taken back. The property, 0 if none
   static uint32_t Propertize(uint32_t key, uint32_t val) {
-    uint32_t root = Concept("property");
+    uint32_t root = CORE(property);
     if (!root || !key || !val) { return 0; }
     uint32_t pr = PropertyOf(key, val);
     if (pr) {  //kiwis do not fly, and they're songbirds: songbirds fly as a rule of their own again
@@ -2410,7 +2417,7 @@ struct World {
     }
     std::vector<uint32_t> hs;
     for (uint32_t n = 1; n < tree.nodes.size(); n++) {
-      if (!tree.nodes[n].live || tree.IsProperty(n) || tree.Branch(n) != "noun") { continue; }
+      if (!tree.nodes[n].live || tree.IsProperty(n) || tree.BranchNode(n) != CORE(noun)) { continue; }
       for (const Slot& sl : tree.nodes[n].slots) {
         if (sl.key == key && sl.val == val && sl.share.All() && sl.told.All() && sl.sure.Believed() && !sl.sure.Given() && !ExceptionUnder(n, key, val)) { hs.push_back(n); break; }
       }
@@ -2457,7 +2464,7 @@ struct World {
      has wings
      PROBLEM: no backward use yet (asking for a missing premise), no amounts (enough), no track record */
   static constexpr int RULE_ROUNDS = 6;  //rules on conclusions of rules, this deep
-  static bool IsRule(uint32_t t) { return T(t).k == TK::App && Name(Head(t)) == "if" && Arity(t) == 2; }
+  static bool IsRule(uint32_t t) { return T(t).k == TK::App && NodeOf(Head(t)) == CORE(if_) && Arity(t) == 2; }
   static bool IsVar(uint32_t t) {
     uint32_t h = T(t).k == TK::App && Arity(t) == 1 ? Head(t) : t;
     return T(h).k == TK::Sym && !T(h).s && Name(h).starts_with("?");
@@ -2467,8 +2474,8 @@ struct World {
 
   //can(flying(x)) => PRESENT(flying(x)): what something can do is taken as what it does (not(can(...)) too)
   static uint32_t Able(uint32_t t) {
-    if (T(t).k == TK::App && Arity(t) == 1 && Name(Head(t)) == "can") { return Present(Arg(t, 1)); }
-    if (T(t).k == TK::App && Arity(t) == 1 && Name(Head(t)) == "not") { return Negated(Able(Arg(t, 1))); }
+    if (T(t).k == TK::App && Arity(t) == 1 && NodeOf(Head(t)) == CORE(can)) { return Present(Arg(t, 1)); }
+    if (T(t).k == TK::App && Arity(t) == 1 && NodeOf(Head(t)) == CORE(not_)) { return Negated(Able(Arg(t, 1))); }
     return t;
   }
 
@@ -2477,7 +2484,7 @@ struct World {
   static std::vector<uint32_t> Conjuncts(uint32_t t) {
     Term x = T(t);
     if (x.k != TK::App) { return {t}; }
-    if (Name(x.args[0]) == "and" && BranchOf(x.args[0]) == "conjunction" && IsClause(t)) {
+    if (Name(x.args[0]) == "and" && BranchNodeOf(x.args[0]) == CORE(conjunction) && IsClause(t)) {
       std::vector<uint32_t> out;
       for (int i = 1; i < x.args.size(); i++) { for (uint32_t c : Conjuncts(x.args[i])) { out.push_back(c); } }
       return out;
@@ -2489,7 +2496,7 @@ struct World {
     }
     for (int i = 1; i < x.args.size(); i++) {  //having(x, and(A, B)) => having(x, A), having(x, B)
       uint32_t a = x.args[i];
-      if (T(a).k != TK::App || Name(Head(a)) != "and" || IsClause(a)) { continue; }
+      if (T(a).k != TK::App || NodeOf(Head(a)) != CORE(and_) || IsClause(a)) { continue; }
       std::vector<uint32_t> out;
       for (int j = 1; j <= Arity(a); j++) {
         std::vector<uint32_t> args(x.args.begin() + 1, x.args.end());
@@ -2506,14 +2513,14 @@ struct World {
     uint32_t c = Arg(t, 1);
     if (T(c).k != TK::App || Arity(c) != 2 || !IsVerb(Head(c))) { return t; }
     uint32_t o = Arg(c, 2);
-    if (T(o).k != TK::App || Arity(o) != 1 || Name(Head(o)) != "no" || BranchOf(Head(o)) != "determiner") { return t; }
-    return MkApp(Head(t), {MkApp(Word("not", "adverb"), {MkApp(Head(c), {Arg(c, 1), Arg(o, 1)})})});
+    if (T(o).k != TK::App || Arity(o) != 1 || Name(Head(o)) != "no" || BranchNodeOf(Head(o)) != CORE(determiner)) { return t; }
+    return MkApp(Head(t), {MkApp(W(CORE(not_)), {MkApp(Head(c), {Arg(c, 1), Arg(o, 1)})})});
   }
   //PRESENT(then(x)) => PRESENT(x)
   static uint32_t Unthen(uint32_t t) {
     if (T(t).k != TK::App || Arity(t) != 1) { return t; }
-    if (tree.Name(NodeOf(Head(t))) == "then") { return Arg(t, 1); }
-    if (IsTagSym(Head(t)) && T(Arg(t, 1)).k == TK::App && Arity(Arg(t, 1)) == 1 && tree.Name(NodeOf(Head(Arg(t, 1)))) == "then") { return MkApp(Head(t), {Arg(Arg(t, 1), 1)}); }
+    if ((NodeOf(Head(t))) == CORE(then)) { return Arg(t, 1); }
+    if (IsTagSym(Head(t)) && T(Arg(t, 1)).k == TK::App && Arity(Arg(t, 1)) == 1 && (NodeOf(Head(Arg(t, 1)))) == CORE(then)) { return MkApp(Head(t), {Arg(Arg(t, 1), 1)}); }
     return t;
   }
   static uint32_t Swap(uint32_t t, uint32_t from, uint32_t to) {
@@ -2551,7 +2558,7 @@ struct World {
     Term x = T(t);
     if (x.k == TK::Sym) {
       std::string n = tree.Name(NodeOf(t));
-      return (plural ? n == "them" : n == "it") && BranchOf(t) == "pronoun" ? t : 0;
+      return (plural ? n == "them" : n == "it") && BranchNodeOf(t) == CORE(pronoun) ? t : 0;
     }
     for (int i = 1; i < x.args.size(); i++) { if (uint32_t r = BackRef(x.args[i], plural)) { return r; } }
     return 0;
@@ -2563,7 +2570,7 @@ struct World {
     uint32_t q = Unthen(Able(Unthen(Arg(t, 1)))), p = Unthen(Arg(t, 2));  //can(then(fly)): then inside can
     {  //its premises one by one, can as does: and(...) of them
       std::vector<uint32_t> ps = Conjuncts(p);
-      p = ps.size() == 1 ? ps[0] : MkApp(Word("and", "conjunction"), ps);
+      p = ps.size() == 1 ? ps[0] : MkApp(W(CORE(and_)), ps);
     }
     std::vector<uint32_t> nps;
     Phrases(p, nps);
@@ -2597,7 +2604,7 @@ struct World {
     q = Impersonal(WithNames(q));  //what's left of it (not a variable): if it rains => if it is raining
     std::vector<uint32_t> ps = Conjuncts(p);
     for (uint32_t& x : ps) { x = Impersonal(x); }
-    p = ps.size() == 1 ? ps[0] : MkApp(Word("and", "conjunction"), ps);
+    p = ps.size() == 1 ? ps[0] : MkApp(W(CORE(and_)), ps);
     return MkApp(Head(t), {q, p});
   }
   //Names and the Xs put in as referents: if it rains, the ground is wet => wet(@4) (a rule about this situation)
@@ -2633,8 +2640,8 @@ struct World {
       uint32_t named = k ? AKind(k) : MkSym(syms.Get(Name(VarId(v)) == "?1" ? "x*" : Name(VarId(v)) == "?2" ? "y*" : "z*"));  //letters are unknown words
       q = Swap(q, v, named);
       bool back = k && Has(Arg(rule, 1), v);  //said already, in the conclusion
-      uint32_t the = MkApp(Word("the", "determiner"), {MkWord(T(KindWord(named)).v, T(KindWord(named)).s)});
-      p = Swap(p, v, !back ? named : v == vs[0] ? Word("it", "pronoun") : the);  //if it sees the cat
+      uint32_t the = MkApp(W(CORE(the)), {MkWord(T(KindWord(named)).v, T(KindWord(named)).s)});
+      p = Swap(p, v, !back ? named : v == vs[0] ? W(CORE(it)) : the);  //if it sees the cat
     }
     return MkApp(Head(rule), {q, p});
   }
@@ -2643,7 +2650,7 @@ struct World {
   std::vector<std::pair<uint32_t, Sure>> Rules() const {
     std::vector<std::pair<uint32_t, Sure>> out;
     for (const Fact& f : facts) { if (IsRule(f.term) && f.sure.Believed()) { out.push_back({f.term, f.sure}); } }
-    uint32_t key = Concept("rule");
+    uint32_t key = CORE(rule);
     for (int n = 1; key && n < tree.nodes.size(); n++) {
       if (!tree.nodes[n].live) { continue; }
       for (const Slot& sl : tree.nodes[n].slots) {
@@ -2663,7 +2670,7 @@ struct World {
   //Is t (a referent, a kind's phrase, a word) of kind k?
   bool OfKind(uint32_t t, uint32_t k) const {
     if (uint32_t id = RefId(t)) { return id < ents.size() && ents[id].kind && tree.Is(ents[id].kind, k); }
-    if (IsNumeral(t)) { return tree.Is(Concept("number@thing"), k); }  //four: a number
+    if (IsNumeral(t)) { return tree.Is(CORE(number_thing), k); }  //four: a number
     uint32_t w = KindWord(t);
     return w && NodeOf(w) && tree.Is(NodeOf(w), k);
   }
@@ -2678,7 +2685,7 @@ struct World {
       return true;
     }
     if (pat == t) { return true; }
-    if (uint32_t id = RefId(t); id && id < ents.size() && T(pat).k == TK::Sym && BranchOf(pat) == "pronoun" && ents[id].head == pat) { return true; }  //it rains: the weather's it
+    if (uint32_t id = RefId(t); id && id < ents.size() && T(pat).k == TK::Sym && BranchNodeOf(pat) == CORE(pronoun) && ents[id].head == pat) { return true; }  //it rains: the weather's it
     Term x = T(pat);
     if (x.k == TK::App && x.args.size() == 2 && (Definiteness(x.args[0]) == 'i' || Name(x.args[0]) == "PLURAL") && KindWord(pat)) {
       if (uint32_t id = RefId(t)) {  //wings: Tweety's wings (@4), described so or of that kind
@@ -2718,7 +2725,7 @@ struct World {
   void Apply(uint32_t rule, Sure sure) {
     std::vector<uint32_t> prem;
     uint32_t p = Arg(rule, 2);
-    if (BranchOf(Head(p)) == "conjunction" && Name(Head(p)) == "and") { for (int i = 1; i <= Arity(p); i++) { prem.push_back(Arg(p, i)); } }
+    if (BranchNodeOf(Head(p)) == CORE(conjunction) && NodeOf(Head(p)) == CORE(and_)) { for (int i = 1; i <= Arity(p); i++) { prem.push_back(Arg(p, i)); } }
     else { prem.push_back(p); }
     bool cneg = false;
     uint32_t concl = Positive(Arg(rule, 1), cneg);
@@ -2781,7 +2788,7 @@ struct World {
     if (!f) {
       facts.push_back({r, true});
       f = &facts.back();
-      uint32_t key = Concept("rule");
+      uint32_t key = CORE(rule);
       for (int n = 1; n < tree.nodes.size(); n++) {  //the dictionary has it already
         for (const Slot& sl : tree.nodes[n].slots) { if (sl.key == key && sl.val == r) { f->known = sl.sure.lo; f->taught = true; f->given = sl.sure.Given(); } }
       }
@@ -2803,7 +2810,7 @@ struct World {
       for (uint32_t a : T(t).args) { find(a); }
     };
     find(Arg(rule, 2));
-    if (k && Ground(Named0(rule))) { tree.FillSlot(k, Concept("rule"), rule, sure); }
+    if (k && Ground(Named0(rule))) { tree.FillSlot(k, CORE(rule), rule, sure); }
   }
   //PROBLEM: a rule naming a referent (@3) can't be kept: referents are this conversation's
   static uint32_t Named0(uint32_t t) {
@@ -2821,7 +2828,7 @@ struct World {
     Term x = T(t);
     uint32_t h = x.k == TK::App ? x.args[0] : t;
     std::string w = tree.Name(NodeOf(h));
-    if ((w != "yes" && w != "no") || (BranchOf(h) != "interjection" && x.k == TK::App)) { return -1; }  //no alone: read as the determiner
+    if ((w != "yes" && w != "no") || (BranchNodeOf(h) != CORE(interjection) && x.k == TK::App)) { return -1; }  //no alone: read as the determiner
     if (x.k == TK::App && x.args.size() == 2 && !HasGap(x.args[1])) { return -1; }  //yes, the dog ran: said, not just yes
     if (x.k == TK::App && x.args.size() > 2) { return -1; }
     return w == "yes";
@@ -2860,7 +2867,7 @@ struct World {
   static bool Particle(uint32_t h) {  //down, up, away: an adverb that can also be a preposition
     uint32_t n = WordNode(h);
     if (!n) { return false; }
-    for (uint32_t s : tree.SensesOf(tree.Name(n))) { if (tree.Branch(tree.senses[s].node) == "adverb") { return true; } }
+    for (uint32_t s : tree.SensesOf(tree.Name(n))) { if (tree.BranchNode(tree.senses[s].node) == CORE(adverb)) { return true; } }
     return false;
   }
   static void Flatten(uint32_t t, Shape& s) {
@@ -2889,7 +2896,7 @@ struct World {
       return;
     }
     if (x.args.size() == 3 && IsClause(x.args[1])) {  //to(running(x), y); down(blowing(_), which(house)): particle and object
-      if (Particle(h) && T(x.args[2]).k == TK::App && !IsClause(x.args[2]) && BranchOf(Head(x.args[2])) != "preposition") {
+      if (Particle(h) && T(x.args[2]).k == TK::App && !IsClause(x.args[2]) && BranchNodeOf(Head(x.args[2])) != CORE(preposition)) {
         s.mods.push_back(WordNode(h));
         Flatten(x.args[1], s);
         s.args.push_back(x.args[2]);
@@ -2919,16 +2926,16 @@ struct World {
     if (p == a) { return true; }
     if (e) {
       if (IsName(p)) { return e->name && Name(e->name) == Name(p); }
-      if (T(p).k == TK::Sym && BranchOf(p) == "pronoun") { return true; }  //he, it: whoever it was
+      if (T(p).k == TK::Sym && BranchNodeOf(p) == CORE(pronoun)) { return true; }  //he, it: whoever it was
       Term x = T(p);
-      if (x.k == TK::App && x.args.size() == 3 && BranchOf(x.args[0]) == "preposition") {  //a house of bricks
+      if (x.k == TK::App && x.args.size() == 3 && BranchNodeOf(x.args[0]) == CORE(preposition)) {  //a house of bricks
         if (!ArgFits(x.args[1], a, wh)) { return false; }
         for (uint32_t tr : e->traits) {
           if (T(tr).k == TK::App && Head(tr) == x.args[0]) { uint32_t w2 = 0; if (ArgFits(x.args[2], Arg(tr, 1), w2) || Arg(tr, 1) == x.args[2]) { return true; } }
         }
         return false;
       }
-      uint32_t noun = x.k == TK::App && Arity(p) == 1 && (BranchOf(Head(p)) == "determiner" || IsNumeral(Head(p))) ? Arg(p, 1) : p;
+      uint32_t noun = x.k == TK::App && Arity(p) == 1 && (BranchNodeOf(Head(p)) == CORE(determiner) || IsNumeral(Head(p))) ? Arg(p, 1) : p;
       Desc d = Describe(noun);
       if (!d.kind || !e->kind || !tree.Is(e->kind, d.kind)) { return false; }
       if (d.ord && e->ord != d.ord) { return false; }
@@ -3030,7 +3037,7 @@ struct World {
     if (found.size() == 1) { return Speakable(found[0], said); }
     std::vector<uint32_t> a;
     for (uint32_t b : found) { a.push_back(Speakable(b, said)); }
-    return MkApp(Word("and", "conjunction"), a);
+    return MkApp(W(CORE(and_)), a);
   }
 
   /******************** BACKWARD ***********************/
@@ -3050,7 +3057,7 @@ struct World {
   static std::vector<uint32_t> Premises(uint32_t rule) {
     uint32_t p = Arg(rule, 2);
     std::vector<uint32_t> out;
-    if (BranchOf(Head(p)) == "conjunction" && Name(Head(p)) == "and") { for (int i = 1; i <= Arity(p); i++) { out.push_back(Arg(p, i)); } }
+    if (BranchNodeOf(Head(p)) == CORE(conjunction) && NodeOf(Head(p)) == CORE(and_)) { for (int i = 1; i <= Arity(p); i++) { out.push_back(Arg(p, i)); } }
     else { out.push_back(p); }
     return out;
   }
@@ -3060,7 +3067,7 @@ struct World {
   static int Calculated(uint32_t pos) {
     if (Name(Head(pos)) != "PRESENT" || Arity(pos) != 1) { return -1; }
     uint32_t c = Arg(pos, 1);
-    if (T(c).k != TK::App || Arity(c) != 2 || tree.Name(NodeOf(Head(c))) != "being" || !IsNumeral(Arg(c, 1))) { return -1; }
+    if (T(c).k != TK::App || Arity(c) != 2 || (NodeOf(Head(c))) != CORE(being) || !IsNumeral(Arg(c, 1))) { return -1; }
     uint32_t d = Arg(c, 2);
     if (T(d).k != TK::App || Arity(d) != 1 || tree.Name(NodeOf(Head(d))) != "divisible") { return -1; }
     uint32_t by = Arg(d, 1);
@@ -3304,7 +3311,7 @@ struct World {
     uint32_t k = owner < ents.size() ? ents[owner].kind : 0;
     if (!k) { return {}; }
     uint32_t kw = MkWord(tree.senses[tree.nodes[k].name].sym, tree.nodes[k].name);
-    for (const SlotEntry& sl : tree.SlotEntries(k, Concept("behavior"))) {  //a wolf eats animals
+    for (const SlotEntry& sl : tree.SlotEntries(k, CORE(behavior))) {  //a wolf eats animals
       if (!sl.sure.Believed() || sl.share.None() || !Serves(sl.val, aim)) { continue; }
       Share sh = sl.from == k ? sl.share : ALL;
       sure = sl.share.All();
@@ -3312,7 +3319,7 @@ struct World {
       Term v = T(sl.val), a = T(aim);
       for (int i = 2; i < v.args.size(); i++) {  //and a pig is an animal (what the aim is done to, as the kind says)
         uint32_t c = KindIn(v.args[i]), ak = KindIn(a.args[i]);
-        if (c && ak && ak != c && !RefId(v.args[i])) { out.push_back(Present(MkApp(Word("being", "action"), {AKind(ak), AKind(c)}))); }
+        if (c && ak && ak != c && !RefId(v.args[i])) { out.push_back(Present(MkApp(W(CORE(being)), {AKind(ak), AKind(c)}))); }
       }
       return out;
     }
@@ -3351,7 +3358,7 @@ struct World {
       }
     }
     std::vector<bool> said(ents.size(), true);
-    uint32_t because = Word("because", "conjunction");
+    uint32_t because = W(CORE(because));
     auto reasons = [&](const std::vector<uint32_t>& parts) {
       std::vector<uint32_t> ps;
       for (uint32_t p : parts) { ps.push_back(Speakable(p, said)); }
@@ -3383,7 +3390,7 @@ struct World {
         for (const Feeling& x : f.felt) { if (x.who == owner) { fear = std::string(x.kind) == "afraid" ? &x : nullptr; } }
       }
       if (!fear) { return 0; }
-      uint32_t was = MkApp(MkSym(syms.Get("PAST")), {MkApp(Word("being", "action"), {Ref(owner), Word("afraid", "mood")})});
+      uint32_t was = MkApp(MkSym(syms.Get("PAST")), {MkApp(W(CORE(being)), {Ref(owner), Word("afraid", "mood")})});
       return MkApp(because, {Probably(Speakable(head, said)), Speakable(was, said)});
     }
     uint32_t as = Speakable(head, said);
@@ -3418,7 +3425,7 @@ struct World {
   float hedge = 1;  //the clause being absorbed: how sure its speaker said they were
   static float Likely(uint32_t adv) {
     uint32_t n = NodeOf(adv);
-    const Prop* p = n && BranchOf(adv) == "adverb" ? tree.PropOf(n, "likely") : nullptr;
+    const Prop* p = n && BranchNodeOf(adv) == CORE(adverb) ? tree.PropOf(n, "likely") : nullptr;
     if (!p) { return 0; }
     return p->range ? (float)p->typ : !p->words.empty() ? std::strtof(p->words[0].c_str(), nullptr) : 0;  //a number is a range
   }
@@ -3469,18 +3476,18 @@ struct World {
     if (x.args.size() == 2 && Speaker::HasType(x.args[0], "adverb.particle") && IsClause(x.args[1])) {  //down(blowing(@4, @9)): the house is down
       uint32_t v = x.args[1];
       uint32_t who = Arity(v) >= 2 ? Arg(v, Arity(v)) : Arg(v, 1);
-      if (RefId(who)) { out.push_back(MkApp(Word("being", "action"), {who, x.args[0]})); }
+      if (RefId(who)) { out.push_back(MkApp(W(CORE(being)), {who, x.args[0]})); }
       x = T(v);
     }
     uint32_t vn = NodeOf(x.args[0]);
-    if (vn && tree.Branch(vn) == "action" && x.args.size() >= 3 && RefId(x.args[2])) {
+    if (vn && tree.BranchNode(vn) == CORE(action) && x.args.size() >= 3 && RefId(x.args[2])) {
       for (uint32_t e : LinkedTo(vn, 'v', ">")) { out.push_back(MkApp(e, {x.args[2]})); }  //kill > die: what was killed dies
     }
-    if (vn && tree.Branch(vn) == "action" && x.args.size() >= 2) {  //die => dead (wordnet.fix): the object, else the subject
+    if (vn && tree.BranchNode(vn) == CORE(action) && x.args.size() >= 2) {  //die => dead (wordnet.fix): the object, else the subject
       uint32_t who = x.args.size() >= 3 ? x.args[2] : x.args[1];
       for (const std::string& sp : Spellings(vn)) {
         std::vector<std::string> rs = wordnet.Results(sp);
-        for (const std::string& a : rs) { if (RefId(who)) { out.push_back(MkApp(Word("being", "action"), {who, Word(a, "adjective")})); } }
+        for (const std::string& a : rs) { if (RefId(who)) { out.push_back(MkApp(W(CORE(being)), {who, Word(a, "adjective")})); } }
         if (!rs.empty()) { break; }
       }
     }
@@ -3492,7 +3499,7 @@ struct World {
     bool neg = false;
     uint32_t c = Untensed(t, neg);
     if (c == s) { return neg; }
-    if (neg || tree.Name(NodeOf(Head(s))) != "being" || Arity(s) != 2) { return false; }
+    if (neg || (NodeOf(Head(s))) != CORE(being) || Arity(s) != 2) { return false; }
     uint32_t who = Arg(s, 1);
     if (T(c).k == TK::App && Arity(c) == 2 && Head(c) == Head(s) && Arg(c, 1) == who && NodeOf(Arg(s, 2))) {  //alive, after dead
       for (uint32_t o : LinkedTo(NodeOf(Arg(s, 2)), 'a', "!")) { if (o == Arg(c, 2)) { return true; } }
@@ -3500,7 +3507,7 @@ struct World {
     for (auto [rule, sure] : Rules()) {  //a need met: if an animal is hungry it wants to eat, and it ate
       bool n1 = false, n2 = false;
       uint32_t con = Untensed(Arg(rule, 1), n1), pre = Untensed(Arg(rule, 2), n2);
-      if (n1 || n2 || tree.Name(NodeOf(Head(pre))) != "being" || Arity(pre) != 2 || Arg(pre, 2) != Arg(s, 2)) { continue; }
+      if (n1 || n2 || (NodeOf(Head(pre))) != CORE(being) || Arity(pre) != 2 || Arg(pre, 2) != Arg(s, 2)) { continue; }
       uint32_t aim = AimOf(con);
       if (aim && IsClause(aim) && Arity(aim) >= 1 && Agent(c) == RefId(who)) {
         std::map<uint32_t, uint32_t> b;
@@ -3529,7 +3536,7 @@ struct World {
       for (uint32_t e : EffectsOf(c)) {
         Reason r;
         r.premises = {evs[i].term};
-        bool state = tree.Name(NodeOf(Head(e))) == "being";
+        bool state = (NodeOf(Head(e))) == CORE(being);
         bool lasts = true;
         for (int j = i + 1; j < evs.size() && lasts; j++) { if (evs[j].line == evs[i].line && Ends(e, evs[j].term)) { lasts = false; } }
         for (const Fact& f : facts) { if (lasts && f.Heard() && f.when > evs[i].when && f.line == evs[i].line && Ends(e, f.term)) { lasts = false; } }
@@ -3547,14 +3554,14 @@ struct World {
     Term x = T(t);
     if (x.k != TK::App) { return t; }
     if (x.args.size() == 2 && Particle(x.args[0]) && Name(x.args[1]) == "_") { return x.args[0]; }  //the house is down(_)
-    if (uint32_t c = x.args.size() == 2 && Particle(x.args[0]) ? x.args[1] : 0; c && T(c).k == TK::App && Arity(c) == 2 && tree.Name(NodeOf(Head(c))) == "being" && Name(Arg(c, 1)) == "_") {
+    if (uint32_t c = x.args.size() == 2 && Particle(x.args[0]) ? x.args[1] : 0; c && T(c).k == TK::App && Arity(c) == 2 && (NodeOf(Head(c))) == CORE(being) && Name(Arg(c, 1)) == "_") {
       return MkApp(Head(c), {Arg(c, 2), x.args[0]});  //PRESENT(down(being(_, the(house))))
     }
     if (x.args.size() == 2 && Particle(x.args[0])) {
       uint32_t in = x.args[1];
       if (T(in).k == TK::App && Arity(in) == 1 && IsTagSym(Head(in))) {
         uint32_t c = Arg(in, 1);
-        if (T(c).k == TK::App && Arity(c) == 2 && tree.Name(NodeOf(Head(c))) == "being" && Name(Arg(c, 1)) == "_") {
+        if (T(c).k == TK::App && Arity(c) == 2 && (NodeOf(Head(c))) == CORE(being) && Name(Arg(c, 1)) == "_") {
           return MkApp(Head(in), {MkApp(Head(c), {Arg(c, 2), x.args[0]})});
         }
       }
@@ -3603,7 +3610,7 @@ struct World {
     for (auto [rule, sure] : Rules()) {
       bool n1 = false, n2 = false;
       uint32_t con = Untensed(Arg(rule, 1), n1), pre = Untensed(Arg(rule, 2), n2), g = AimOf(con);
-      if (!n1 && !n2 && g && tree.Name(NodeOf(Head(pre))) == "being" && Arity(pre) == 2 && T(g).k == TK::App && T(aim).k == TK::App && Head(g) == Head(aim)) { add(Arg(pre, 2)); }
+      if (!n1 && !n2 && g && (NodeOf(Head(pre))) == CORE(being) && Arity(pre) == 2 && T(g).k == TK::App && T(aim).k == TK::App && Head(g) == Head(aim)) { add(Arg(pre, 2)); }
     }
     uint32_t v = NodeOf(Head(aim));
     if (!v) { return out; }
@@ -3612,14 +3619,14 @@ struct World {
       for (const std::string& a : adjs) {
         bool known = false;
         for (uint32_t s : tree.SensesOf(a)) {
-          if (tree.Branch(tree.senses[s].node) != "adjective") { continue; }
+          if (tree.BranchNode(tree.senses[s].node) != CORE(adjective)) { continue; }
           uint32_t n = tree.senses[s].node;
           add(MkWord(tree.senses[tree.nodes[n].name].sym, tree.nodes[n].name));
           known = true;
           break;
         }
         if (!known && lookup && lookup(a)) {  //not known yet: looked up, as a reader would
-          for (uint32_t s : tree.SensesOf(a)) { if (tree.Branch(tree.senses[s].node) == "adjective") { add(MkWord(tree.senses[s].sym, s)); break; } }
+          for (uint32_t s : tree.SensesOf(a)) { if (tree.BranchNode(tree.senses[s].node) == CORE(adjective)) { add(MkWord(tree.senses[s].sym, s)); break; } }
         }
       }
       if (!adjs.empty()) { break; }
@@ -3669,20 +3676,20 @@ struct World {
     uint32_t unmet = MkApp(past, {Negated(g->aim)});
     std::vector<bool> said(ents.size(), true);
     for (uint32_t a : NeedsFor(g->aim)) {  //the need behind it, unmet: the wolf was probably hungry
-      uint32_t is = MkApp(past, {MkApp(Word("being", "action"), {Ref(who), a})});
+      uint32_t is = MkApp(past, {MkApp(W(CORE(being)), {Ref(who), a})});
       Opine(is, {g->fact}, unmet);  //held, not only said (OPINIONS)
-      return MkApp(Word("because", "conjunction"), {Speakable(Probably(is), said), Speakable(unmet, said)});
+      return MkApp(W(CORE(because)), {Speakable(Probably(is), said), Speakable(unmet, said)});
     }
     return Speakable(Probably(unmet), said);  //the wolf probably did not eat the first pig
   }
   /* A question about how someone turned out (how did the wolf turn out? how do you think the wolf turned out after the
      story ended?): who, 0 if t isn't one */
   uint32_t TurnedOut(uint32_t t) {
-    if (tree.Name(NodeOf(Head(t))) != "how" || Arity(t) != 1 || Name(Head(Arg(t, 1))) != "QUESTION") { return 0; }
+    if ((NodeOf(Head(t))) != CORE(how) || Arity(t) != 1 || Name(Head(Arg(t, 1))) != "QUESTION") { return 0; }
     bool neg = false;
     uint32_t c = Untensed(Arg(Arg(t, 1), 1), neg);
-    if (tree.Name(NodeOf(Head(c))) == "thinking" && Arity(c) == 2) { c = Untensed(Arg(c, 2), neg); }  //do you think
-    if (tree.Name(NodeOf(Head(c))) == "after" && Arity(c) == 2) { c = Untensed(Arg(c, 1), neg); }    //after the story ended
+    if ((NodeOf(Head(c))) == CORE(thinking) && Arity(c) == 2) { c = Untensed(Arg(c, 2), neg); }  //do you think
+    if ((NodeOf(Head(c))) == CORE(after) && Arity(c) == 2) { c = Untensed(Arg(c, 1), neg); }    //after the story ended
     if (T(c).k != TK::App || Arity(c) != 1) { return 0; }
     std::string p = tree.Name(NodeOf(Head(c))), v = tree.Name(NodeOf(Head(Arg(c, 1))));
     if (!((p == "out" && v == "turning") || (p == "up" && v == "ending"))) { return 0; }
@@ -3698,7 +3705,7 @@ struct World {
     uint32_t c = Untensed(Arg(t, 1), neg);  //PAST(to(happening(what), X)) in normal form
     if (tree.Name(NodeOf(Head(c))) != "to" || Arity(c) != 2) { return 0; }
     uint32_t h = Untensed(Arg(c, 1), neg);
-    if (T(h).k != TK::App || Arity(h) != 1 || tree.Name(NodeOf(Head(h))) != "happening" || !IsWhWord(Arg(h, 1))) { return 0; }
+    if (T(h).k != TK::App || Arity(h) != 1 || (NodeOf(Head(h))) != CORE(happening) || !IsWhWord(Arg(h, 1))) { return 0; }
     asking = true;
     uint32_t r = Resolve(Arg(c, 2));
     asking = false;
@@ -3734,7 +3741,7 @@ struct World {
   //Clauses joined as read: and(A, and(B, C)) (A and B and C)
   static uint32_t And(const std::vector<uint32_t>& ps) {
     if (ps.size() == 1) { return ps[0]; }
-    return MkApp(Word("and", "conjunction"), {ps[0], And(std::vector<uint32_t>(ps.begin() + 1, ps.end()))});
+    return MkApp(W(CORE(and_)), {ps[0], And(std::vector<uint32_t>(ps.begin() + 1, ps.end()))});
   }
   static constexpr double CHOOSE_STEP = 60;  //seconds a needed doing counts with no duration known (one step)
   //Verbs a state is a disinclination to (lazy: disinclined to work or exertion => work), by WordNet's senses
@@ -3764,7 +3771,7 @@ struct World {
       if (std::ranges::find(adjs, a) == adjs.end()) { continue; }
       for (uint32_t s : tree.SensesOf(v)) {
         uint32_t n = tree.senses[s].node;
-        if (tree.Branch(n) == "action") { out.push_back(MkWord(tree.senses[tree.nodes[n].name].sym, tree.nodes[n].name)); break; }
+        if (tree.BranchNode(n) == CORE(action)) { out.push_back(MkWord(tree.senses[tree.nodes[n].name].sym, tree.nodes[n].name)); break; }
       }
     }
     return out;
@@ -3796,7 +3803,7 @@ struct World {
       if (!e.kind || e.hidden || IsPerson(e) || std::ranges::none_of(must, [&](uint32_t k) { return tree.Is(e.kind, k); })) { continue; }
       if (!ToldOf(id)) { continue; }  //not one a definition spoke of (a salad tossed)
       cands.push_back(id);
-      uint32_t has = Present(MkApp(Word("having", "action"), {Ref(who), Ref(id)}));
+      uint32_t has = Present(MkApp(W(CORE(having)), {Ref(who), Ref(id)}));
       if (SureOf(has).Believed()) { had.push_back(id); }
     }
     if (!had.empty()) { cands = had; }  //what they have, first
@@ -3804,7 +3811,7 @@ struct World {
     std::vector<uint32_t> why;
     bool lazy = false;
     for (const Fact& f : facts) {  //the chooser's states that make a preference: lazy
-      if (!f.sure.Believed() || Name(Head(f.term)) != "PRESENT" || tree.Name(NodeOf(Head(Arg(f.term, 1)))) != "being") { continue; }
+      if (!f.sure.Believed() || Name(Head(f.term)) != "PRESENT" || (NodeOf(Head(Arg(f.term, 1)))) != CORE(being)) { continue; }
       uint32_t c = Arg(f.term, 1);
       if (Arity(c) != 2 || RefId(Arg(c, 1)) != who || Disinclined(Arg(c, 2)).empty()) { continue; }
       lazy = true;
@@ -3821,31 +3828,31 @@ struct World {
     std::vector<uint32_t> a(x.args.begin() + 1, x.args.end());
     a[slot - 1] = Ref(best);
     std::vector<bool> said(ents.size(), true);
-    uint32_t should = MkApp(Word("should", ""), {MkApp(x.args[0], a)});
+    uint32_t should = MkApp(W(CORE(should)), {MkApp(x.args[0], a)});
     if (!why.empty()) { Opine(should, why); }  //held: you should eat the apples (OPINIONS)
     uint32_t choice = Speakable(should, said);
     if (!lazy || why.size() < 2) { return choice; }
     std::vector<uint32_t> ps;
     for (uint32_t w : why) { ps.push_back(Speakable(w, said)); }
-    return MkApp(Word("because", "conjunction"), {choice, And(ps)});
+    return MkApp(W(CORE(because)), {choice, And(ps)});
   }
   /* A question what someone should do (what should I eat? => QUESTION(should(eating(I, what)))): the choice, 0 if t
      isn't one. What should I do? takes the aim of a need they have (hungry: eat what?) */
   uint32_t ShouldQ(uint32_t t) {
-    if (Name(Head(t)) != "QUESTION" || Arity(t) != 1 || Name(Head(Arg(t, 1))) != "should" || Arity(Arg(t, 1)) != 1) { return 0; }
+    if (Name(Head(t)) != "QUESTION" || Arity(t) != 1 || NodeOf(Head(Arg(t, 1))) != CORE(should) || Arity(Arg(t, 1)) != 1) { return 0; }
     uint32_t c = Arg(Arg(t, 1), 1);
     if (T(c).k != TK::App || Arity(c) < 1) { return 0; }
     asking = true;
     uint32_t who = RefId(Resolve(Arg(c, 1)));
     asking = false;
     if (!who) { return 0; }
-    if (tree.Name(NodeOf(Head(c))) == "doing" && Arity(c) == 2 && IsWhWord(Arg(c, 2))) {  //what should I do? a need's aim
+    if ((NodeOf(Head(c))) == CORE(doing) && Arity(c) == 2 && IsWhWord(Arg(c, 2))) {  //what should I do? a need's aim
       for (const Fact& f : facts) {
-        if (!f.sure.Believed() || Name(Head(f.term)) != "PRESENT" || tree.Name(NodeOf(Head(Arg(f.term, 1)))) != "being") { continue; }
+        if (!f.sure.Believed() || Name(Head(f.term)) != "PRESENT" || (NodeOf(Head(Arg(f.term, 1)))) != CORE(being)) { continue; }
         uint32_t s = Arg(f.term, 1);
         if (Arity(s) != 2 || RefId(Arg(s, 1)) != who) { continue; }
         for (uint32_t v : AimsOf(Arg(s, 2))) {
-          if (uint32_t r = Choose(who, MkApp(v, {Ref(who), Word("what", "")}), 2)) { return r; }
+          if (uint32_t r = Choose(who, MkApp(v, {Ref(who), W(CORE(what))}), 2)) { return r; }
         }
       }
       return DontKnow();
@@ -3877,13 +3884,13 @@ struct World {
   uint32_t ByExample(uint32_t t) {
     if (Name(Head(t)) != "PRESENT" || Arity(t) != 1) { return 0; }
     uint32_t c = Arg(t, 1);
-    if (T(c).k != TK::App || Arity(c) != 2 || tree.Name(NodeOf(Head(c))) != "being") { return 0; }
+    if (T(c).k != TK::App || Arity(c) != 2 || (NodeOf(Head(c))) != CORE(being)) { return 0; }
     uint32_t s = Arg(c, 1);
     if (T(s).k != TK::App || Arity(s) != 1) { return 0; }
     std::string q = tree.Name(NodeOf(Head(s)));
     bool all = q == "all" || q == "every" || q == "each";
     if (!all && q != "some" && q != "any") { return 0; }
-    uint32_t kw = KindWord(Arg(s, 1)), num = Concept("number@thing");
+    uint32_t kw = KindWord(Arg(s, 1)), num = CORE(number_thing);
     if (!kw || !num || !NodeOf(kw) || !tree.Is(NodeOf(kw), num)) { return 0; }
     for (int n = 1; n <= EXAMPLE_MAX; n++) {  //from one: the examples one would give first (zero is even, but two is the one said)
       uint32_t claim = Present(MkApp(Head(c), {MkSym(syms.Get(std::to_string(n))), Arg(c, 2)}));
@@ -3891,8 +3898,8 @@ struct World {
       float yes = Prove(claim, false, PROVE_DEPTH, seen, missing);
       seen.clear();
       float no = Prove(claim, true, PROVE_DEPTH, seen, missing);
-      if (!all && yes >= MERGE_AT && no < MERGE_AT) { return MkApp(Word("yes", "interjection"), {claim}); }  //two is even
-      if (all && no >= MERGE_AT && yes < MERGE_AT) { return MkApp(Word("no", "interjection"), {Negated(claim)}); }  //one is not even
+      if (!all && yes >= MERGE_AT && no < MERGE_AT) { return MkApp(W(CORE(yes)), {claim}); }  //two is even
+      if (all && no >= MERGE_AT && yes < MERGE_AT) { return MkApp(W(CORE(no_interjection)), {Negated(claim)}); }  //one is not even
     }
     return DontKnow();
   }
@@ -3909,7 +3916,7 @@ struct World {
      PROBLEM: "no" assumes one parent per kind: with more parents (todo: DAG) disjointness must be said */
   Bank<std::pair<uint32_t, uint32_t>> replies;  //(question, answer) meanings, in the order asked
 
-  static bool IsWhat(uint32_t t) { return tree.Name(NodeOf(t)) == "what"; }
+  static bool IsWhat(uint32_t t) { return (NodeOf(t)) == CORE(what); }
 
   //t with every what replaced by r
   static uint32_t Put(uint32_t t, uint32_t r) {
@@ -3922,9 +3929,9 @@ struct World {
   }
 
   static uint32_t Present(uint32_t c) { return MkApp(MkSym(syms.Get("PRESENT")), {c}); }
-  static uint32_t DontKnow() { return Present(MkApp(Word("not", ""), {MkApp(Word("knowing", "action"), {Word("me", "pronoun")})})); }
-  static uint32_t Yes(uint32_t c) { return MkApp(Word("yes", "interjection"), {Present(c)}); }
-  static uint32_t No(uint32_t c) { return MkApp(Word("no", "interjection"), {Present(c)}); }
+  static uint32_t DontKnow() { return Present(MkApp(W(CORE(not_)), {MkApp(W(CORE(knowing)), {W(CORE(me))})})); }
+  static uint32_t Yes(uint32_t c) { return MkApp(W(CORE(yes)), {Present(c)}); }
+  static uint32_t No(uint32_t c) { return MkApp(W(CORE(no_interjection)), {Present(c)}); }
 
   /* How sure k is an anc: every link on the way (each link's lo and hi multiply), by its surest way up (its primary
      parent, or another that holds for all: a knife is a weapon). 0..0 if it isn't one */
@@ -3961,13 +3968,13 @@ struct World {
   static uint32_t Behaviors(uint32_t k) {
     std::vector<uint32_t> out;
     uint32_t s = tree.nodes[k].name, w = MkWord(tree.senses[s].sym, s);
-    for (const SlotEntry& sl : tree.SlotEntries(k, Concept("behavior"))) {
+    for (const SlotEntry& sl : tree.SlotEntries(k, CORE(behavior))) {
       if (!sl.sure.Believed() || sl.share.None()) { continue; }
       if (sl.from == k || sl.share.All()) { out.push_back(SharedDoes(sl.val, w, sl.from == k ? sl.share : ALL)); }
       else { out.push_back(Probably(SharedDoes(sl.val, w, ALL))); }  //a sparrow probably flies
     }
     if (out.empty()) { return DontKnow(); }
-    return out.size() == 1 ? out[0] : MkApp(Word("and", "conjunction"), out);
+    return out.size() == 1 ? out[0] : MkApp(W(CORE(and_)), out);
   }
 
   //k's value val of slot key as the dictionary has it (own, or inherited for all), nullptr if it has none
@@ -3981,7 +3988,7 @@ struct World {
   //a(X) for a kind: a hammer
   static uint32_t AKind(uint32_t n) {
     uint32_t s = tree.nodes[n].name;
-    return MkApp(Word("a", "determiner"), {MkWord(tree.senses[s].sym, s)});
+    return MkApp(W(CORE(a)), {MkWord(tree.senses[s].sym, s)});
   }
 
   //Does t ask something (what, who, where...)?
@@ -4001,26 +4008,26 @@ struct World {
     asking = false;
     Sure sr = SureLike(pos);
     if (neg) { sr = {1 - sr.hi, 1 - sr.lo}; }  //didn't the dog run? asks the opposite
-    if (Name(Head(pos)) == "PRESENT" && Arity(pos) == 1 && tree.Name(NodeOf(Head(Arg(pos, 1)))) == "being" && Arity(Arg(pos, 1)) == 2) {
+    if (Name(Head(pos)) == "PRESENT" && Arity(pos) == 1 && (NodeOf(Head(Arg(pos, 1)))) == CORE(being) && Arity(Arg(pos, 1)) == 2) {
       uint32_t c = Arg(pos, 1);
       if (int m = RefId(Arg(c, 1)) ? Measured(RefId(Arg(c, 1)), 0, Arg(c, 2)) : -1; m >= 0 && !Like(pos)) {  //is Jimmy a small cat?
         std::vector<bool> said(ents.size(), true);
         uint32_t t = Speakable(pos, said);
-        return (m == 1) != neg ? MkApp(Word("yes", "interjection"), {neg ? Negated(t) : t}) : MkApp(Word("no", "interjection"), {neg ? t : Negated(t)});
+        return (m == 1) != neg ? MkApp(W(CORE(yes)), {neg ? Negated(t) : t}) : MkApp(W(CORE(no_interjection)), {neg ? t : Negated(t)});
       }
     }
     if (float d = DeniedKind(pos, false); d >= 0 && !neg && !Like(pos)) {  //is the fake dog a dog? No, it is a fake dog
       uint32_t id = RefId(Arg(Arg(pos, 1), 1));
-      uint32_t as = Present(MkApp(Word("being", "action"), {Ref(id), MkApp(Word("a", "determiner"), {ents[id].noun})}));
+      uint32_t as = Present(MkApp(W(CORE(being)), {Ref(id), MkApp(W(CORE(a)), {ents[id].noun})}));
       std::vector<bool> said(ents.size(), true);
       if (DenyOf(id) == 'd') { return DontKnow(); }  //the alleged thief: said to be one, not known
-      return MkApp(Word("no", "interjection"), {Speakable(as, said)});
+      return MkApp(W(CORE(no_interjection)), {Speakable(as, said)});
     }
     std::vector<bool> said(ents.size(), true);
     uint32_t t = Speakable(pos, said);
     //if (sr.Believed() != neg && (sr.Believed() || sr.Doubted())) { ... }  //flipped twice: sr is already of what was asked
-    if (sr.Believed()) { return MkApp(Word("yes", "interjection"), {neg ? Negated(t) : t}); }  //does Tweety not fly? Yes, Tweety does not fly
-    if (sr.Doubted()) { return MkApp(Word("no", "interjection"), {neg ? t : Negated(t)}); }  //No, Tweety flies
+    if (sr.Believed()) { return MkApp(W(CORE(yes)), {neg ? Negated(t) : t}); }  //does Tweety not fly? Yes, Tweety does not fly
+    if (sr.Doubted()) { return MkApp(W(CORE(no_interjection)), {neg ? t : Negated(t)}); }  //No, Tweety flies
     //if (!neg && !Told(pos)) { if (uint32_t d = ByDefault(pos, t)) { return d; } }  //replaced by concluded facts (REASONS)
     for (const Fact& f : facts) { if (f.term == pos && !neg && f.reasoned > 0) { return Probably(t); } }  //almost all birds fly: Tweety probably does
     for (const Fact& f : facts) { if (f.term == pos && !neg && f.hedge > 0 && !f.sure.Doubted()) { return Hedged(t, f.hedge); } }  //told: the wolf was probably hungry
@@ -4049,8 +4056,8 @@ struct World {
       if (f.term != pos || f.why.empty()) { continue; }
       std::vector<bool> said(ents.size(), true);
       uint32_t t = Speakable(pos, said);
-      if (f.sure.Believed()) { return MkApp(Word("yes", "interjection"), {t}); }
-      if (f.sure.Doubted()) { return MkApp(Word("no", "interjection"), {Negated(t)}); }
+      if (f.sure.Believed()) { return MkApp(W(CORE(yes)), {t}); }
+      if (f.sure.Doubted()) { return MkApp(W(CORE(no_interjection)), {Negated(t)}); }
       if (f.reasoned > 0) { return Probably(t); }
     }
     if (uint32_t b = Backward(pos, false)) { return b; }
@@ -4080,29 +4087,29 @@ struct World {
     uint32_t id = T(c).k == TK::App && Arity(c) >= 1 && IsVerb(Head(c)) ? RefId(Arg(c, 1)) : 0;
     uint32_t k = id && id < ents.size() ? ents[id].kind : 0;
     if (!k) { return 0; }
-    const SlotEntry* sl = ValueOf(k, Concept("behavior"), DoneBy(c, MkSym(syms.Get("_"))));
+    const SlotEntry* sl = ValueOf(k, CORE(behavior), DoneBy(c, MkSym(syms.Get("_"))));
     if (!sl || !sl->sure.Believed()) {  //Tweety is a finch: probably a songbird, so probably flies (ABSTRACTION)
       for (auto [u, r] : LikelyKinds(k)) {
-        if (const SlotEntry* ul = ValueOf(u, Concept("behavior"), DoneBy(c, MkSym(syms.Get("_")))); ul && ul->sure.Believed() && ul->share.All()) { return Hedged(r, t); }
+        if (const SlotEntry* ul = ValueOf(u, CORE(behavior), DoneBy(c, MkSym(syms.Get("_")))); ul && ul->sure.Believed() && ul->share.All()) { return Hedged(r, t); }
       }
       return 0;
     }
-    if (sl->share.None()) { return MkApp(Word("no", "interjection"), {Negated(t)}); }
-    if (sl->share.All()) { return MkApp(Word("yes", "interjection"), {t}); }
+    if (sl->share.None()) { return MkApp(W(CORE(no_interjection)), {Negated(t)}); }
+    if (sl->share.All()) { return MkApp(W(CORE(yes)), {t}); }
     if (sl->share.lo < TypeTree::DEFAULT_LO) { return 0; }  //some birds fly: says nothing of Tweety
     return Probably(t);
   }
 
   //PRESENT(being(x, a(thief))) => PRESENT(possibly(being(...))): the man is possibly a thief
   static uint32_t Possibly(uint32_t t) {
-    if (Arity(t) == 1 && IsTagSym(Head(t))) { return MkApp(Head(t), {MkApp(Word("possibly", "adverb"), {Arg(t, 1)})}); }
-    return MkApp(Word("possibly", "adverb"), {t});
+    if (Arity(t) == 1 && IsTagSym(Head(t))) { return MkApp(Head(t), {MkApp(W(CORE(possibly)), {Arg(t, 1)})}); }
+    return MkApp(W(CORE(possibly)), {t});
   }
   //PRESENT(flying(x)) => PRESENT(probably(flying(x))): Tweety probably flies
   static uint32_t Probably(uint32_t t) {
     //PAST(not(...)): probably did not, outside the tense (as read)
-    if (Arity(t) == 1 && IsTagSym(Head(t)) && Name(Head(Arg(t, 1))) != "not") { return MkApp(Head(t), {MkApp(Word("probably", "adverb"), {Arg(t, 1)})}); }
-    return MkApp(Word("probably", "adverb"), {t});
+    if (Arity(t) == 1 && IsTagSym(Head(t)) && NodeOf(Head(Arg(t, 1))) != CORE(not_)) { return MkApp(Head(t), {MkApp(W(CORE(probably)), {Arg(t, 1)})}); }
+    return MkApp(W(CORE(probably)), {t});
   }
 
   /* Why is t so? Its reasons said (REASONS): Tweety probably flies because Tweety is a bird and almost all birds fly.
@@ -4121,11 +4128,11 @@ struct World {
       Prove(pos, neg, PROVE_DEPTH, seen, missing);
     }
     std::vector<bool> said(ents.size(), true);
-    uint32_t because = Word("because", "conjunction");
+    uint32_t because = W(CORE(because));
     auto reasons = [&](const std::vector<uint32_t>& all) {  //Tweety is a bird and almost all birds fly
       std::vector<uint32_t> ps, parts = Worthy(all);  //as many as they want (LISTENER)
       for (uint32_t p : parts) { ps.push_back(Speakable(p, said)); }
-      return ps.size() == 1 ? ps[0] : MkApp(Word("and", "conjunction"), ps);
+      return ps.size() == 1 ? ps[0] : MkApp(W(CORE(and_)), ps);
     };
     for (const Fact& f : facts) {
       if (f.term != pos) { continue; }
@@ -4144,7 +4151,7 @@ struct World {
       if (uint32_t m = neg ? 0 : WhyDone(pos, raw)) { return m; }  //a goal's motive, an act's goal (GOALS)
       for (const Just& j : f.just) {  //told: by whom
         if (j.against != neg || j.source == SELF) { continue; }
-        return Speakable(MkApp(MkSym(syms.Get("PAST")), {MkApp(Word("telling", "action"), {Ref(j.source), Ref(SELF)})}), said);
+        return Speakable(MkApp(MkSym(syms.Get("PAST")), {MkApp(W(CORE(telling)), {Ref(j.source), Ref(SELF)})}), said);
       }
     }
     if (uint32_t m = gen || neg ? 0 : WhyDone(pos, raw)) { return m; }  //why would the wolf try to eat the pigs? (not told)
@@ -4156,7 +4163,7 @@ struct World {
       uint32_t y = st.cls && !st.key ? AdjClass(NodeOf(st.cls)) : 0, from = 0;
       if (const Link* l = y ? ClassLink(k, y, &from) : nullptr; l && from != k && !l->share.None()) {  //a wolf is carnivorous because a wolf is a carnivore and carnivores are
         uint32_t fn = tree.nodes[from].name, fw = MkWord(tree.senses[fn].sym, fn);
-        uint32_t is = Present(MkApp(Word("being", "action"), {AKind(k), AKind(from)}));
+        uint32_t is = Present(MkApp(W(CORE(being)), {AKind(k), AKind(from)}));
         uint32_t head = l->share.All() ? Present(c) : Probably(Present(c));
         return MkApp(because, {head, reasons({is, SharedDoes(MkApp(Head(c), {MkSym(syms.Get("_")), Arg(c, 2)}), fw, l->share)})});
       }
@@ -4164,7 +4171,7 @@ struct World {
         uint32_t fn = tree.nodes[sl->from].name, fw = MkWord(tree.senses[fn].sym, fn);
         Share sh;
         EstimateOf(sl->from, st.key, st.val, sh);
-        uint32_t is = Present(MkApp(Word("being", "action"), {AKind(k), AKind(sl->from)}));
+        uint32_t is = Present(MkApp(W(CORE(being)), {AKind(k), AKind(sl->from)}));
         uint32_t head = sl->known || sh.All() ? Present(c) : Probably(Present(c));
         return MkApp(because, {head, reasons({is, SharedDoes(sl->val, fw, sh)})});
       }
@@ -4181,7 +4188,7 @@ struct World {
     Statement st = Parts(Arg(pos, 1));
     if (st.share.All()) { return Answer(MkApp(MkSym(syms.Get("QUESTION")), {pos})); }
     uint32_t k = st.kind ? NodeOf(st.kind) : 0, y = st.cls && !st.key ? NodeOf(st.cls) : 0;
-    if (!k || tree.Branch(k) != "noun" || (!y && !st.val) || (y && tree.Branch(y) != "noun" && !AdjClass(y))) { return DontKnow(); }
+    if (!k || tree.BranchNode(k) != CORE(noun) || (!y && !st.val) || (y && tree.BranchNode(y) != CORE(noun) && !AdjClass(y))) { return DontKnow(); }
     Sure sr = SureOf(pos);
     bool yes = sr.Believed(), no = sr.Doubted();
     if (y) {
@@ -4192,8 +4199,8 @@ struct World {
       yes |= !sl->share.None();
       no |= sl->share.None();
     }
-    if (yes != no && yes != neg) { return MkApp(Word("yes", "interjection"), {neg ? Denied(pos) : pos}); }
-    if (yes != no) { return neg ? MkApp(Word("no", "interjection"), {pos}) : Present(Arg(Denied(pos), 1)); }  //No dogs are tools
+    if (yes != no && yes != neg) { return MkApp(W(CORE(yes)), {neg ? Denied(pos) : pos}); }
+    if (yes != no) { return neg ? MkApp(W(CORE(no_interjection)), {pos}) : Present(Arg(Denied(pos), 1)); }  //No dogs are tools
     return DontKnow();
   }
 
@@ -4216,7 +4223,7 @@ struct World {
     Term x = T(q);
     if (Name(Head(q)) != "QUESTION" || x.args.size() != 2) { return 0; }
     if (uint32_t a = AnswerScale(x.args[1])) { return a; }  //how big is Jimmy? is a dog bigger than a cat?
-    if (uint32_t t = x.args[1]; Generic(t) && Name(Head(t)) == "PRESENT" && Arity(t) == 1 && tree.Name(NodeOf(Head(Arg(t, 1)))) == "being" && Arity(Arg(t, 1)) == 2) {
+    if (uint32_t t = x.args[1]; Generic(t) && Name(Head(t)) == "PRESENT" && Arity(t) == 1 && (NodeOf(Head(Arg(t, 1)))) == CORE(being) && Arity(Arg(t, 1)) == 2) {
       uint32_t c = Arg(t, 1), k = NodeOf(KindWord(Arg(c, 1)));  //is a kitten a small cat?
       if (int m = k ? Measured(0, k, Arg(c, 2)) : -1; m >= 0) { return m ? Yes(c) : No(Negated(c)); }
     }
@@ -4228,18 +4235,18 @@ struct World {
     Statement st = Parts(c);
     if (!st.kind || (!st.cls && !st.key)) { return 0; }
     uint32_t k = NodeOf(st.kind);
-    if (!k || tree.Branch(k) != "noun") { return DontKnow(); }  //zorp*: a word it doesn't know
-    if (st.key == Concept("behavior") && IsWhat(st.val)) { return Behaviors(k); }  //what does a dog do?
+    if (!k || tree.BranchNode(k) != CORE(noun)) { return DontKnow(); }  //zorp*: a word it doesn't know
+    if (st.key == CORE(behavior) && IsWhat(st.val)) { return Behaviors(k); }  //what does a dog do?
     if (st.key && IsWhat(st.val)) {  //what is a hammer for?
       std::vector<uint32_t> vals = Believed(k, st.key);
       if (vals.empty()) { return DontKnow(); }
       uint32_t v = vals[0];
-      if (vals.size() > 1) { v = MkApp(Word("and", "conjunction"), vals); }
+      if (vals.size() > 1) { v = MkApp(W(CORE(and_)), vals); }
       return Present(Put(c, v));
     }
     if (st.key && st.val) {  //is a hammer for hitting nails? does a dog bark? (Some dogs bark. No, a penguin does not fly.)
       const SlotEntry* sl = ValueOf(k, st.key, st.val);
-      if ((!sl || !sl->sure.Believed()) && st.key == Concept("quality")) {  //is a dog big? against what it is (an animal), measured
+      if ((!sl || !sl->sure.Believed()) && st.key == CORE(quality)) {  //is a dog big? against what it is (an animal), measured
         Prop r, base;
         uint32_t a = NodeOf(st.val);
         std::string key = ScaleOf(a);
@@ -4266,7 +4273,7 @@ struct World {
     if (IsWhat(st.cls)) {  //what is a hammer?
       uint32_t p = tree.nodes[k].parent;
       while (Unnamed(p)) { p = tree.nodes[p].parent; }  //a crow is a bird (the unnamed kind of birds it's in has no word: ABSTRACTION)
-      return p && tree.Branch(p) == "noun" && p != Concept("thing") ? Present(Put(c, AKind(p))) : DontKnow();
+      return p && tree.BranchNode(p) == CORE(noun) && p != CORE(thing) ? Present(Put(c, AKind(p))) : DontKnow();
     }
     if (uint32_t y = AdjClass(NodeOf(st.cls))) { return AnswerClass(c, st, k, y); }  //is a wolf carnivorous?
     if (uint32_t a = Nominal(Arg(c, 1), st.cls); a != st.cls) {  //is a brother a male? as is a brother male
@@ -4275,7 +4282,7 @@ struct World {
       return AnswerClass(MkApp(Head(c), {Arg(c, 1), a}), as, k, NodeOf(a));
     }
     uint32_t y = NodeOf(st.cls);
-    if (!y || tree.Branch(y) != "noun") { return DontKnow(); }
+    if (!y || tree.BranchNode(y) != CORE(noun)) { return DontKnow(); }
     if (tree.Is(k, y)) {  //is a hammer a tool? As sure as each link up to tool
       Sure ch = Chain(k, y);
       return ch.Believed() ? Yes(c) : ch.Doubted() ? No(Negated(c)) : DontKnow();
@@ -4283,7 +4290,7 @@ struct World {
     if (tree.IsAnc(y, k)) { return DontKnow(); }  //is a tool a hammer? some are
     if (float r = Resembles(k, y); r >= MEMBER_AT) { return Hedged(r, Present(c)); }  //is a finch a songbird? it sings: probably (ABSTRACTION)
     Share sh;
-    ShareOf(Word("some", "determiner"), sh);
+    ShareOf(W(CORE(some)), sh);
     if (uint32_t some = SharedClaim(st.kind, st.cls, sh); SomeKnown(k, y) || SureOf(some).Believed()) { return some; }  //is a dog a tool? Some dogs are tools
     for (const Fact& f : facts) { if (f.term == Present(c) && !f.sure.Believed() && !f.sure.Doubted()) { return DontKnow(); } }  //disputed
     if (const Link* l = tree.LinkTo(k, y); l && l->share.None() && l->sure.Believed()) { return No(Negated(c)); }  //told it isn't: a decoy is not a duck
@@ -4301,7 +4308,7 @@ struct World {
      dictionary. Others (goodness) are only told */
   //The property a relative adjective's scale measures: its parent (big: size), or what that measures (long: size)
   static std::string ScaleOf(uint32_t adj) {
-    if (!adj || !Relative(adj) || !Concept("scaled") || !tree.IsAnc(adj, Concept("scaled"))) { return ""; }
+    if (!adj || !Relative(adj) || !CORE(scaled) || !tree.IsAnc(adj, CORE(scaled))) { return ""; }
     uint32_t sc = tree.nodes[adj].parent;
     const Prop* m = tree.PropOf(sc, "measures");
     return m && !m->words.empty() ? m->words[0] : tree.Name(sc);
@@ -4321,7 +4328,7 @@ struct World {
     if (auto it = tree.nodes[n].props.find(key); it != tree.nodes[n].props.end() && it->second.range) { out = it->second; return true; }
     if (!Measure(tree.nodes[n].parent, key, out, depth + 1)) { return false; }
     for (const Slot& sl : tree.nodes[n].slots) {  //kittens are small: against what's above
-      uint32_t a = sl.key == Concept("quality") ? NodeOf(sl.val) : 0;
+      uint32_t a = sl.key == CORE(quality) ? NodeOf(sl.val) : 0;
       if (a && ScaleOf(a) == key && sl.sure.Believed() && sl.share.lo >= TypeTree::DEFAULT_LO) { out = Shifted(out, a); }
     }
     return true;
@@ -4354,7 +4361,7 @@ struct World {
      its range against N's. -1: not that kind of question */
   int Measured(uint32_t id, uint32_t k, uint32_t cls) const {
     uint32_t c = cls;
-    if (T(c).k == TK::App && Arity(c) == 1 && BranchOf(Head(c)) == "determiner") { c = Arg(c, 1); }
+    if (T(c).k == TK::App && Arity(c) == 1 && BranchNodeOf(Head(c)) == CORE(determiner)) { c = Arg(c, 1); }
     if (T(c).k != TK::App || Arity(c) != 1) { return -1; }
     uint32_t a = NodeOf(Head(c)), n = NodeOf(KindWord(Arg(c, 1)));
     std::string key = ScaleOf(a);
@@ -4371,10 +4378,10 @@ struct World {
   uint32_t AnswerScale(uint32_t t, bool neg = false) {
     if (Name(Head(t)) != "PRESENT" || Arity(t) != 1) { return 0; }
     uint32_t c = Arg(t, 1);
-    if (tree.Name(NodeOf(Head(c))) != "being" || Arity(c) != 2 || T(Arg(c, 2)).k != TK::App) { return 0; }
+    if ((NodeOf(Head(c))) != CORE(being) || Arity(c) != 2 || T(Arg(c, 2)).k != TK::App) { return 0; }
     uint32_t p = Arg(c, 2), ph = Head(p);
-    bool how = Arity(p) == 1 && tree.Name(NodeOf(ph)) == "how";
-    bool than = Arity(p) == 2 && tree.Name(NodeOf(ph)) == "than" && T(Arg(p, 1)).k == TK::App && Name(Head(Arg(p, 1))) == "COMPARATIVE";
+    bool how = Arity(p) == 1 && (NodeOf(ph)) == CORE(how);
+    bool than = Arity(p) == 2 && (NodeOf(ph)) == CORE(than) && T(Arg(p, 1)).k == TK::App && Name(Head(Arg(p, 1))) == "COMPARATIVE";
     if (!how && !than) { return 0; }
     uint32_t adj = how ? Arg(p, 1) : Arg(Arg(p, 1), 1), a = NodeOf(adj);
     std::string key = ScaleOf(a);
@@ -4387,18 +4394,18 @@ struct World {
       uint32_t pos = Present(MkApp(Head(c), {x, MkApp(ph, {Arg(p, 1), y})}));
       if (const Fact* f = Like(pos); f && (f->sure.Believed() || f->sure.Doubted())) {
         uint32_t told = Speakable(pos, said);
-        return f->sure.Believed() != neg ? MkApp(Word("yes", "interjection"), {neg ? Negated(told) : told}) : MkApp(Word("no", "interjection"), {neg ? told : Negated(told)});
+        return f->sure.Believed() != neg ? MkApp(W(CORE(yes)), {neg ? Negated(told) : told}) : MkApp(W(CORE(no_interjection)), {neg ? told : Negated(told)});
       }
     }
     Prop rx, ry;
     if (!RangeOf(x, key, rx) || (than && !RangeOf(y, key, ry))) { return DontKnow(); }
     if (how) {  //Jimmy is about 39 centimeters
-      return Speakable(Present(MkApp(Word("being", "action"), {x, MkApp(Word("about", ""), {QtyTerm(rx.typ, rx.dim)})})), said);
+      return Speakable(Present(MkApp(W(CORE(being)), {x, MkApp(W(CORE(about)), {QtyTerm(rx.typ, rx.dim)})})), said);
     }
     bool yes = tree.Flag(a, "low") ? rx.typ < ry.typ : rx.typ > ry.typ;  //a dog is bigger than a cat: 60cm > 45cm
-    uint32_t told = Speakable(Present(MkApp(Word("being", "action"), {x, MkApp(ph, {Arg(p, 1), y})})), said);
-    if (yes != neg) { return MkApp(Word("yes", "interjection"), {neg ? Negated(told) : told}); }
-    return MkApp(Word("no", "interjection"), {neg ? told : Negated(told)});
+    uint32_t told = Speakable(Present(MkApp(W(CORE(being)), {x, MkApp(ph, {Arg(p, 1), y})})), said);
+    if (yes != neg) { return MkApp(W(CORE(yes)), {neg ? Negated(told) : told}); }
+    return MkApp(W(CORE(no_interjection)), {neg ? told : Negated(told)});
   }
   /* A measure told (p: what the thing is said to be), folded into its range: out, on scale key. base gives the range
      it had (its kind's, or as told before). false if p isn't one
@@ -4417,7 +4424,7 @@ struct World {
       out.lo = a.lo; out.typ = a.typ; out.hi = a.hi;
       return true;
     }
-    if (Arity(p) == 2 && tree.Name(NodeOf(h)) == "than" && T(Arg(p, 1)).k == TK::App && Name(Head(Arg(p, 1))) == "COMPARATIVE") {
+    if (Arity(p) == 2 && (NodeOf(h)) == CORE(than) && T(Arg(p, 1)).k == TK::App && Name(Head(Arg(p, 1))) == "COMPARATIVE") {
       uint32_t a = NodeOf(Arg(Arg(p, 1), 1));
       key = ScaleOf(a);
       Prop r, y;
@@ -4518,7 +4525,7 @@ struct World {
     }
     for (const Fact& f : facts) {  //an alleged thief: who says the thief is a thief?
       if (!f.alleged || !Alleged(f)) { continue; }
-      uint32_t says = MkApp(Word("saying", "action"), {Word("who", "pronoun"), Speakable(f.term, said)});
+      uint32_t says = MkApp(W(CORE(saying)), {W(CORE(who)), Speakable(f.term, said)});
       put(MkApp(MkSym(syms.Get("QUESTION")), {Present(says)}), 0.6f);
     }
     for (auto [act, ans] : whys) {  //why did the stranger give you a gift? (EXPLAINING: no explanation clear)
@@ -4529,7 +4536,7 @@ struct World {
       bool us = false;
       ForRefs(c, [&](uint32_t id) { us |= id == SELF || id == SPEAKER || id == listener; });  //done to us: it matters
       bool harm = std::ranges::any_of(ex, [&](auto& e) { return e.first->aim && Victim(e.first->aim); });
-      uint32_t q = MkApp(Word("why", "adverb"), {MkApp(MkSym(syms.Get("QUESTION")), {Speakable(act, said)})});
+      uint32_t q = MkApp(W(CORE(why)), {MkApp(MkSym(syms.Get("QUESTION")), {Speakable(act, said)})});
       hard.insert(q);  //only guesses answer it: ask
       put(q, us || harm ? 1.0f : 0.5f);
     }
@@ -4547,7 +4554,7 @@ struct World {
 
   //Can a dog be a tool?
   static uint32_t CanBe(uint32_t k, uint32_t y) {
-    uint32_t c = MkApp(Word("can", ""), {MkApp(Word("being", "action"), {AKind(k), AKind(y)})});
+    uint32_t c = MkApp(W(CORE(can)), {MkApp(W(CORE(being)), {AKind(k), AKind(y)})});
     return MkApp(MkSym(syms.Get("QUESTION")), {Present(c)});
   }
 
@@ -4555,11 +4562,11 @@ struct World {
     const Prop* m = tree.PropOf(key, "marker");
     const Prop* v = tree.PropOf(key, "via");
     uint32_t s = tree.nodes[kind].name;
-    uint32_t np = MkApp(Word("a", "determiner"), {MkWord(tree.senses[s].sym, s)});
-    uint32_t what = Word("what", "pronoun"), c = 0;
+    uint32_t np = MkApp(W(CORE(a)), {MkWord(tree.senses[s].sym, s)});
+    uint32_t what = W(CORE(what)), c = 0;
     std::string mw = m && !m->words.empty() ? m->words[0] : "", vw = v && !v->words.empty() ? v->words[0] : "";
     if (!mw.empty() && !vw.empty()) { c = MkApp(Word(mw, "preposition"), {MkApp(Word(vw, "action"), {MkSym(syms.Get("_")), np}), what}); }
-    else if (!mw.empty()) { c = MkApp(Word("being", "action"), {np, MkApp(Word(mw, "preposition"), {what})}); }
+    else if (!mw.empty()) { c = MkApp(W(CORE(being)), {np, MkApp(Word(mw, "preposition"), {what})}); }
     else if (!vw.empty()) { c = MkApp(Word(vw, "action"), {np, what}); }
     if (!c) { return 0; }
     return MkApp(MkSym(syms.Get("QUESTION")), {MkApp(MkSym(syms.Get("PRESENT")), {c})});
@@ -4580,7 +4587,7 @@ struct World {
       if (took) { if (a) { replies.push_back({t, a}); } return; }
       if (!supposed.empty() && h != "QUESTION" && !(Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION")) { supposed.clear(); }  //something told: the supposition is over
     }
-    if (tree.Name(NodeOf(Head(t))) == "why" && Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION") {  //why does Tweety fly?
+    if ((NodeOf(Head(t))) == CORE(why) && Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION") {  //why does Tweety fly?
       if (uint32_t r = Why(Arg(Arg(t, 1), 1))) { replies.push_back({t, r}); }
       return;
     }
@@ -4604,7 +4611,7 @@ struct World {
       replies.push_back({t, r ? r : DontKnow()});
       return;
     }
-    if (tree.Name(NodeOf(Head(t))) == "how" && Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION") { replies.push_back({t, DontKnow()}); return; }  //how did ...? not a fact
+    if ((NodeOf(Head(t))) == CORE(how) && Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION") { replies.push_back({t, DontKnow()}); return; }  //how did ...? not a fact
     if (uint32_t r = ShouldQ(t)) { replies.push_back({t, r}); return; }  //what should I eat? (CHOOSING)
     if (uint32_t who = HappenedQ(t)) { uint32_t r = HappenedTo(who); replies.push_back({t, r ? r : DontKnow()}); return; }  //what happened to the first house?
     if (uint32_t r = WantQ(t)) { replies.push_back({t, r}); return; }  //does a pig want to live? (KIND GOALS)
@@ -4648,16 +4655,16 @@ struct World {
       }
       return;
     }
-    if (BranchOf(Head(t)) == "interjection" && Arity(t) == 1) { Absorb(Arg(t, 1)); return; }  //yes, the dog ran
+    if (BranchNodeOf(Head(t)) == CORE(interjection) && Arity(t) == 1) { Absorb(Arg(t, 1)); return; }  //yes, the dog ran
     if (IsRule(t)) { AddRule(t); return; }  //if a bird has wings, it can fly (before and-clauses: if is a conjunction)
-    if (T(t).k == TK::App && Arity(t) == 2 && tree.Name(NodeOf(Head(t))) == "if and only if") {  //both ways: x is even iff x is divisible by two
-      uint32_t i = Word("if", "conjunction");
+    if (T(t).k == TK::App && Arity(t) == 2 && (NodeOf(Head(t))) == CORE(if_and_only_if)) {  //both ways: x is even iff x is divisible by two
+      uint32_t i = W(CORE(if_));
       AddRule(MkApp(i, {Arg(t, 1), Arg(t, 2)}));
       AddRule(MkApp(i, {Arg(t, 2), Arg(t, 1)}));
       return;
     }
-    if (tree.Name(NodeOf(Head(t))) == "because" && Arity(t) == 2 && Name(Arg(t, 1)) == "_" && IsClause(Arg(t, 2))) { Absorb(Arg(t, 2)); return; }  //because he is kind: an answer to why (MOTIVES: Resolve)
-    if (std::string cj = tree.Name(NodeOf(Head(t))); BranchOf(Head(t)) == "conjunction" && (cj == "because" || cj == "so") && Arity(t) == 2 && IsClause(Arg(t, 1)) && IsClause(Arg(t, 2))) {
+    if ((NodeOf(Head(t))) == CORE(because) && Arity(t) == 2 && Name(Arg(t, 1)) == "_" && IsClause(Arg(t, 2))) { Absorb(Arg(t, 2)); return; }  //because he is kind: an answer to why (MOTIVES: Resolve)
+    if (std::string cj = tree.Name(NodeOf(Head(t))); BranchNodeOf(Head(t)) == CORE(conjunction) && (cj == "because" || cj == "so") && Arity(t) == 2 && IsClause(Arg(t, 1)) && IsClause(Arg(t, 2))) {
       size_t n0 = absorbed.size();
       Absorb(Arg(t, 1));  //the pig ran because the wolf came: both told, and the second why the first (CHANGES)
       std::vector<uint32_t> a(absorbed.begin() + n0, absorbed.end());
@@ -4674,7 +4681,7 @@ struct World {
       }
       return;
     }
-    if (BranchOf(Head(t)) == "conjunction" && IsClause(t)) {
+    if (BranchNodeOf(Head(t)) == CORE(conjunction) && IsClause(t)) {
       Term x = T(t);
       bool all = true;
       for (int i = 1; i < x.args.size(); i++) { all &= IsClause(x.args[i]); }
@@ -4708,7 +4715,7 @@ struct World {
     uint32_t c = Arg(r, 1);
     if (T(c).k != TK::App || Arity(c) != 2 || !IsClause(Arg(c, 2))) { return; }
     uint32_t v = NodeOf(Head(c)), who = RefId(Arg(c, 1));
-    if (!v || !Concept("saying") || !tree.IsAnc(v, Concept("saying")) || !who || who == speaker) { return; }
+    if (!v || !CORE(saying) || !tree.IsAnc(v, CORE(saying)) || !who || who == speaker) { return; }
     const Fact* said = Like(r);
     if (!said || !said->sure.Believed()) { return; }
     if (Lying(who, Arg(c, 2), said->line, said->when)) { return; }  //they knew otherwise: a lie, not their word (WORLDS)
@@ -4753,7 +4760,7 @@ struct World {
       if (f.generic) { continue; }
       bool neg = false;
       uint32_t c = Untensed(f.term, neg);
-      if (neg || T(c).k != TK::App || Arity(c) != 2 || tree.Name(NodeOf(Head(c))) != "being" || RefId(Arg(c, 1)) != SELF) { continue; }
+      if (neg || T(c).k != TK::App || Arity(c) != 2 || (NodeOf(Head(c))) != CORE(being) || RefId(Arg(c, 1)) != SELF) { continue; }
       uint32_t a = Arg(c, 2);
       double much = 1;
       if (T(a).k == TK::App && Arity(a) == 1) {  //very pedantic, too pedantic
@@ -4762,7 +4769,7 @@ struct World {
         much = 1.5;
         a = Arg(a, 1);
       }
-      uint32_t n = NodeOf(a), d = Concept("detail");
+      uint32_t n = NodeOf(a), d = CORE(detail);
       if (!n || !d || !tree.IsAnc(n, d)) { continue; }
       int way = tree.Flag(n, "high") ? 1 : tree.Flag(n, "low") ? -1 : 0;
       double stand = 0;  //how far they stand by it
@@ -4781,7 +4788,7 @@ struct World {
       if (f.generic) { continue; }
       bool neg = false;
       uint32_t c = Untensed(f.term, neg);
-      if (T(c).k != TK::App || Arity(c) != 2 || tree.Name(NodeOf(Head(c))) != "knowing" || RefId(Arg(c, 1)) != listener) { continue; }
+      if (T(c).k != TK::App || Arity(c) != 2 || (NodeOf(Head(c))) != CORE(knowing) || RefId(Arg(c, 1)) != listener) { continue; }
       uint32_t o = Arg(c, 2), id = RefId(o);
       uint32_t n = id && id < ents.size() ? ents[id].kind : NodeOf(KindWord(o));  //the laws: a referent of kind law
       if (!n || !(n == k || tree.IsAnc(k, n))) { continue; }
@@ -4840,7 +4847,7 @@ struct World {
   /* An answer as much as they want said: yes / no with its clause (Yes, a hammer is a tool) restates their question,
      worth ECHO_WORTH: else bare (Yes) */
   uint32_t Trim(uint32_t a) {
-    if (T(a).k != TK::App || Arity(a) != 1 || BranchOf(Head(a)) != "interjection") { return a; }
+    if (T(a).k != TK::App || Arity(a) != 1 || BranchNodeOf(Head(a)) != CORE(interjection)) { return a; }
     std::string w = Name(Head(a));
     if (w != "yes" && w != "no") { return a; }
     return Worth("restated " + std::to_string(Arg(a, 1)), ECHO_WORTH) ? a : Head(a);
@@ -4888,12 +4895,14 @@ struct World {
   //The concept name of a word term (citing => citing), "" if none
   static std::string NodeName(uint32_t t) { uint32_t n = T(t).k == TK::App ? 0 : NodeOf(t); return n ? tree.Name(n) : ""; }
   static std::string HeadName(uint32_t t) { return T(t).k == TK::App ? NodeName(Head(t)) : ""; }
+  static uint32_t NodeId(uint32_t t) { return T(t).k == TK::App ? 0 : NodeOf(t); }        //as NodeName, the concept (Core.h)
+  static uint32_t HeadNode(uint32_t t) { return T(t).k == TK::App ? NodeId(Head(t)) : 0; }  //as HeadName, the concept
   //A command about how it says things; false if t isn't one. Kept as the listener's (requests)
   bool Request(uint32_t t) {
     if (Name(Head(t)) != "COMMAND" || Arity(t) != 1) { return false; }
     uint32_t c = Arg(t, 1);
     bool neg = false;
-    if (T(c).k == TK::App && Arity(c) == 1 && Name(Head(c)) == "not") { neg = true; c = Arg(c, 1); }
+    if (T(c).k == TK::App && Arity(c) == 1 && NodeOf(Head(c)) == CORE(not_)) { neg = true; c = Arg(c, 1); }
     auto keep = [&](const std::string& kind, int way) { requests.push_back({listener, kind, neg ? -way : way}); return true; };
     if (T(c).k != TK::App) { return false; }
     std::string v = HeadName(c);
@@ -4919,12 +4928,12 @@ struct World {
         traitAsks.push_back({listener, tr, neg ? -by : by});
         return true;
       }
-      uint32_t n = NodeOf(o), d = Concept("detail");
+      uint32_t n = NodeOf(o), d = CORE(detail);
       if (!n || !d || !tree.IsAnc(n, d)) { return false; }
       return keep("", tree.Flag(n, "high") ? 1 : tree.Flag(n, "low") ? -1 : 0);
     }
-    uint32_t bare = T(o).k == TK::App && Arity(o) == 1 && BranchOf(Head(o)) == "determiner" ? Arg(o, 1) : o;  //every step
-    if (v == "showing" && NodeOf(bare) == Concept("step@work")) { return keep("", 2); }  //show every step
+    uint32_t bare = T(o).k == TK::App && Arity(o) == 1 && BranchNodeOf(Head(o)) == CORE(determiner) ? Arg(o, 1) : o;  //every step
+    if (v == "showing" && NodeOf(bare) == CORE(step)) { return keep("", 2); }  //show every step
     if (v == "explaining") { return keep("", 1); }
     if (v == "citing") {  //cite distributivity, do not cite the laws
       uint32_t id = RefId(o);
@@ -4935,7 +4944,7 @@ struct World {
   }
   //Is word term w on the goodness scale? 1 high (good, clear), -1 low (bad, stupid), 0 not
   static int Goodness(uint32_t w) {
-    uint32_t n = T(w).k == TK::App ? 0 : NodeOf(w), g = Concept("goodness");
+    uint32_t n = T(w).k == TK::App ? 0 : NodeOf(w), g = CORE(goodness);
     if (!n || !g || !tree.IsAnc(n, g)) { return 0; }
     return tree.Flag(n, "high") ? 1 : tree.Flag(n, "low") ? -1 : 0;
   }
@@ -4953,7 +4962,7 @@ struct World {
     if (Name(Head(c)) == "COMMAND" && Arity(c) == 1) { c = Untensed(Arg(c, 1), neg); }
     if (Flagged(c, "praise")) { return neg ? 0 : 1; }  //thank you, well done
     if (T(c).k != TK::App) { return 0; }
-    if (Arity(c) == 2 && HeadName(c) == "being") {  //that was clear, you are helpful
+    if (Arity(c) == 2 && HeadNode(c) == CORE(being)) {  //that was clear, you are helpful
       std::string who = NodeName(Arg(c, 1));
       if (who != "you" && who != "that" && who != "it" && who != "this" && RefId(Arg(c, 1)) != SELF) { return 0; }
       uint32_t a = Arg(c, 2);
@@ -4962,7 +4971,7 @@ struct World {
       return neg ? -g : g;
     }
     if (Arity(c) == 1 && Goodness(Head(c))) {  //good job, great answer
-      uint32_t n = NodeOf(KindWord(Arg(c, 1))), w = Concept("work@thing");
+      uint32_t n = NodeOf(KindWord(Arg(c, 1))), w = CORE(work);
       if (n && w && (n == w || tree.IsAnc(n, w))) { return neg ? -Goodness(Head(c)) : Goodness(Head(c)); }
     }
     return 0;
@@ -5000,7 +5009,7 @@ struct World {
       Term x = T(u);
       if (x.k == TK::App) { for (uint32_t a : x.args) { walk(a); } return; }
       if (Goodness(u) < 0) { low = true; }
-      if (NodeName(u) == "you") { here = true; }
+      if (NodeId(u) == CORE(you)) { here = true; }
       if (uint32_t id = RefId(u); id && Here(id)) { here = true; }
       for (uint32_t id = FIRST_THING; id < ents.size(); id++) { if (ents[id].name && ents[id].name == u && Here(id)) { here = true; } }
     };
@@ -5017,7 +5026,7 @@ struct World {
       if (T(u).k == TK::App && Arity(u) == 1) { u = Arg(u, 1); }  //PLURAL(zorp)
     }
     if (T(u).k == TK::App) { return ""; }
-    if (uint32_t n = NodeOf(u); n && (tree.Branch(n) == "noun" || tree.Branch(n) == "adjective")) { return tree.Name(n); }  //a fast pet: fast too
+    if (uint32_t n = NodeOf(u); n && (tree.BranchNode(n) == CORE(noun) || tree.BranchNode(n) == CORE(adjective))) { return tree.Name(n); }  //a fast pet: fast too
     std::string nm = Name(u);
     return !nm.empty() && nm.back() == '*' && !std::isupper((unsigned char)nm[0]) ? nm.substr(0, nm.size() - 1) : "";  //zorp*: a guess
   }
@@ -5097,9 +5106,9 @@ struct World {
     bool neg = false;
     uint32_t c = Untensed(Arg(t, 1), neg);
     while (T(c).k == TK::App && Arity(c) == 1 && IsTagSym(Head(c))) { c = Arg(c, 1); }  //PROGRESSIVE
-    if (T(c).k != TK::App || Arity(c) != 2 || HeadName(c) != "about" || !IsWhWord(Arg(c, 2))) { return false; }
+    if (T(c).k != TK::App || Arity(c) != 2 || HeadNode(c) != CORE(about) || !IsWhWord(Arg(c, 2))) { return false; }
     uint32_t th = Arg(c, 1);
-    return T(th).k == TK::App && Arity(th) == 1 && HeadName(th) == "thinking" && (NodeName(Arg(th, 1)) == "you" || RefId(Arg(th, 1)) == SELF);
+    return T(th).k == TK::App && Arity(th) == 1 && HeadNode(th) == CORE(thinking) && (NodeId(Arg(th, 1)) == CORE(you) || RefId(Arg(th, 1)) == SELF);
   }
   static inline std::function<std::string()> musing;  //what it's thinking about, said (TAI.h Musing)
 
@@ -5130,7 +5139,7 @@ struct World {
       if (f.generic || !f.sure.Believed()) { continue; }
       bool neg = false;
       uint32_t c = Untensed(f.term, neg);
-      if (!neg && T(c).k == TK::App && Arity(c) == 2 && HeadName(c) == "being" && RefId(Arg(c, 1)) == listener && !AimsOf(Arg(c, 2)).empty()) { return "help"; }
+      if (!neg && T(c).k == TK::App && Arity(c) == 2 && HeadNode(c) == CORE(being) && RefId(Arg(c, 1)) == listener && !AimsOf(Arg(c, 2)).empty()) { return "help"; }
     }
     if (lastAct == "math") { return "math"; }
     return line > 0 ? "story" : "talk";
@@ -5144,7 +5153,7 @@ struct World {
   }
   //The personality scale adjective n is on (funny: humor), "" if none
   static std::string TraitOf(uint32_t n) {
-    uint32_t p = Concept("personality");
+    uint32_t p = CORE(personality);
     if (!n || !p || !tree.IsAnc(n, p)) { return ""; }
     while (n && tree.nodes[n].parent != p) { n = tree.nodes[n].parent; }
     return n ? tree.Name(n) : "";
@@ -5168,7 +5177,7 @@ struct World {
     for (uint32_t k = 1; k < tree.nodes.size(); k++) {
       if (tree.nodes[k].parent != sc || !tree.nodes[k].live || !tree.Flag(k, "high")) { continue; }
       uint32_t c = tree.nodes[k].name;
-      return MkApp(Word("not", "adverb"), {MkApp(Word("very", "adverb"), {MkWord(tree.senses[c].sym, c)})});
+      return MkApp(W(CORE(not_)), {MkApp(W(CORE(very)), {MkWord(tree.senses[c].sym, c)})});
     }
     return t;
   }
@@ -5185,7 +5194,7 @@ struct World {
     if (praise < 0) { return Trait("warmth") > 0.2 ? "I am sorry" + end : ""; }
     if (social <= 0.2) { return ""; }
     bool thanks = false;
-    uint32_t th = Concept("thanking");
+    uint32_t th = CORE(thanking);
     std::function<void(uint32_t)> walk = [&](uint32_t u) {
       Term x = T(u);
       if (x.k == TK::App) { for (uint32_t a : x.args) { walk(a); } return; }
@@ -5427,7 +5436,7 @@ struct World {
     if (!before) { return; }
     bool hn = false, hr = false;
     uint32_t act = Event(before->term, hn, hr);
-    Opine(MkApp(Word("should", ""), {Negated(act)}), {before->term, f.term}, 0, GUESS);  //you should not run into the road
+    Opine(MkApp(W(CORE(should)), {Negated(act)}), {before->term, f.term}, 0, GUESS);  //you should not run into the road
   }
   //How strongly event f is felt by this mind, 0..1: the strongest feeling (a character's felt along), or surprise
   double Intensity(const Fact& f) const {
@@ -5448,7 +5457,7 @@ struct World {
   }
   //A question how someone felt (how did the first pig feel?): who, 0 if t isn't one
   uint32_t FeelQ(uint32_t t) {
-    if (tree.Name(NodeOf(Head(t))) != "how" || Arity(t) != 1 || Name(Head(Arg(t, 1))) != "QUESTION") { return 0; }
+    if ((NodeOf(Head(t))) != CORE(how) || Arity(t) != 1 || Name(Head(Arg(t, 1))) != "QUESTION") { return 0; }
     bool neg = false;
     uint32_t c = Untensed(Arg(Arg(t, 1), 1), neg);
     if (T(c).k != TK::App || Arity(c) < 1 || tree.Name(NodeOf(Head(c))) != "feeling") { return 0; }
@@ -5466,11 +5475,11 @@ struct World {
     size_t best = 0;
     for (size_t i = 1; i < fs.size() && std::abs(fs[i].first.val) == std::abs(fs[0].first.val); i++) { best = i; }
     std::vector<bool> said(ents.size(), true);
-    uint32_t was = MkApp(MkSym(syms.Get("PAST")), {MkApp(Word("being", "action"), {Ref(who), Word(fs[best].first.kind, "mood")})});
+    uint32_t was = MkApp(MkSym(syms.Get("PAST")), {MkApp(W(CORE(being)), {Ref(who), Word(fs[best].first.kind, "mood")})});
     const Fact* why = fs[best].second;
     bool n = false, nr = false;
     Told(*why, n, nr);
-    return MkApp(Word("because", "conjunction"), {Speakable(was, said), Speakable(n ? Negated(why->term) : why->term, said)});  //told it wasn't: said so
+    return MkApp(W(CORE(because)), {Speakable(was, said), Speakable(n ? Negated(why->term) : why->term, said)});  //told it wasn't: said so
   }
 
   /******************** OUTCOMES ***********************/
@@ -5521,14 +5530,14 @@ struct World {
   std::vector<Drive> Drives(uint32_t k) const {
     std::vector<Drive> out;
     if (!k) { return out; }
-    for (const SlotEntry& sl : tree.SlotEntries(k, Concept("behavior"))) {  //carnivores eat animals
+    for (const SlotEntry& sl : tree.SlotEntries(k, CORE(behavior))) {  //carnivores eat animals
       Term v = T(sl.val);
       if (!sl.sure.Believed() || sl.share.None() || v.k != TK::App || v.args.size() < 3) { continue; }
       if (uint32_t to = KindIn(v.args[2])) { out.push_back({v.args[0], to, sl.share.All() ? 1 : sl.share.Mid()}); }
     }
     for (uint32_t a : tree.Lineage(k)) {  //carnivorous: feeding on animals (WordNet)
-      if (tree.Branch(a) != "adjective") { continue; }
-      if (uint32_t to = Feeds(tree.Name(a))) { out.push_back({Word("eating", "action"), to, 1}); }
+      if (tree.BranchNode(a) != CORE(adjective)) { continue; }
+      if (uint32_t to = Feeds(tree.Name(a))) { out.push_back({W(CORE(eating)), to, 1}); }
     }
     return out;
   }
@@ -5545,7 +5554,7 @@ struct World {
         while (!w.empty() && !std::isalpha((unsigned char)w.back())) { w.pop_back(); }
         std::vector<std::string> bs = wordnet.Bases(w, 'n');
         for (const std::string& b : bs.empty() ? std::vector<std::string>{w} : bs) {
-          for (uint32_t sn : tree.SensesOf(b)) { if (tree.Branch(tree.senses[sn].node) == "noun") { return tree.senses[sn].node; } }
+          for (uint32_t sn : tree.SensesOf(b)) { if (tree.BranchNode(tree.senses[sn].node) == CORE(noun)) { return tree.senses[sn].node; } }
         }
       }
     }
@@ -5555,7 +5564,7 @@ struct World {
   static bool Deliberate(uint32_t c) {
     uint32_t vc = VerbClause(c), vn = vc ? NodeOf(Head(vc)) : 0;
     if (!vn || tree.Flag(vn, "state")) { return false; }  //being, having: nothing done
-    return tree.Is(vn, Concept("doing")) || tree.Is(vn, Concept("moving")) || tree.Flag(vn, "benefits") || tree.Flag(vn, "harm");
+    return tree.Is(vn, CORE(doing)) || tree.Is(vn, CORE(moving)) || tree.Flag(vn, "benefits") || tree.Flag(vn, "harm");
   }
   //Told event e: if its doer's act isn't explained by a goal of theirs, why? A drive of their kind toward someone the act
   //is toward is guessed as the goal (see OUTCOMES)
@@ -5567,7 +5576,7 @@ struct World {
     if (!a || a >= ents.size() || a == SELF || !Animate(a) || AimOf(c)) { return; }
     uint32_t vc = VerbClause(c), vn = vc ? NodeOf(Head(vc)) : 0;
     //if (!vn || tree.Flag(vn, "state")) { return; }  //being, having: nothing done
-    //if (!tree.Is(vn, Concept("doing")) && ...) { return; }  //meant: done, or going somewhere (not seeing, falling)
+    //if (!tree.Is(vn, CORE(doing)) && ...) { return; }  //meant: done, or going somewhere (not seeing, falling)
     if (!Deliberate(c)) { return; }
     for (const Goal& g : Goals(a)) { if (g.line == e.line && g.status == 'o' && (!g.guessed || Chance(hyps[g.hyp], e.when) >= CLEAR_P)) { return; } }  //an open goal explains it (probably)
     std::vector<uint32_t> others;  //who it's toward: someone, or what they made, have or went to
@@ -5586,7 +5595,7 @@ struct World {
       h.act = e.term;
       h.owner = a;
       h.aim = aim;
-      h.claim = claim ? claim : MkApp(tense, {MkApp(Word("wanting", "action"), {Ref(a), aim})});
+      h.claim = claim ? claim : MkApp(tense, {MkApp(W(CORE(wanting)), {Ref(a), aim})});
       h.target = target;
       h.prior = prior;
       h.when = e.when;
@@ -5598,8 +5607,8 @@ struct World {
     /*if (Benefits(c)) {  //a stranger gave me a gift: kind, or wanting something back (until more is seen)
       for (uint32_t r : others) {
         if (!Mentions(c, r)) { continue; }
-        add(0, MkApp(tense, {MkApp(Word("being", "action"), {Ref(a), Word("kind", "adjective")})}), r, KIND_P, "kind");
-        add(MkApp(Word("from", "preposition"), {MkApp(Word("getting", "action"), {Ref(a), Word("something", "")}), Ref(r)}), 0, r, FAVOR_P, "favor");
+        add(0, MkApp(tense, {MkApp(W(CORE(being)), {Ref(a), W(CORE(kind_adjective))})}), r, KIND_P, "kind");
+        add(MkApp(W(CORE(from)), {MkApp(W(CORE(getting)), {Ref(a), W(CORE(something))}), Ref(r)}), 0, r, FAVOR_P, "favor");
         break;
       }
     }*/
@@ -5607,7 +5616,7 @@ struct World {
       uint32_t core = FromRoles(m->claim, c);
       uint32_t aim = 0, tgt = 0;
       if (uint32_t w = Wanted(core)) {
-        aim = IsClause(w) ? w : MkApp(Word("getting", "action"), {Ref(a), w});  //wanting money: to get money
+        aim = IsClause(w) ? w : MkApp(W(CORE(getting)), {Ref(a), w});  //wanting money: to get money
         ForRefs(w, [&](uint32_t id) { if (!tgt && id != a) { tgt = id; } });
       }
       add(aim, MkApp(tense, {core}), tgt, prior, "learned");
@@ -5617,7 +5626,7 @@ struct World {
       if (f.line != e.line || !f.when || f.when >= e.when) { continue; }
       for (const Feeling& x : f.felt) {
         if (x.who != a || std::string(x.kind) != "afraid") { continue; }
-        add(0, MkApp(tense, {MkApp(Word("being", "action"), {Ref(a), Word("afraid", "mood")})}), 0, FEAR_P, "fear");
+        add(0, MkApp(tense, {MkApp(W(CORE(being)), {Ref(a), Word("afraid", "mood")})}), 0, FEAR_P, "fear");
         break;
       }
       if (hyps.size() > from && hyps.back().why == "fear") { break; }
@@ -5704,7 +5713,7 @@ struct World {
       if (!x || n) { continue; }
       Shift(f, ended);
       if (ended > 0) { continue; }
-      uint32_t hurt = MkApp(Word("would", ""), {MkApp(MkSym(syms.Get("PERFECT")), {MkApp(Word("being", "action"), {Ref(x), Word("hurt", "")})})});
+      uint32_t hurt = MkApp(W(CORE(would)), {MkApp(MkSym(syms.Get("PERFECT")), {MkApp(W(CORE(being)), {Ref(x), Word("hurt", "")})})});
       out.push_back({Speakable(hurt, said), IMPLIED_P});
     }
     return out;
@@ -5750,7 +5759,7 @@ struct World {
   //Does clause c ask for something (he asked me for money)
   static bool Asks(uint32_t c) {
     uint32_t vc = VerbClause(c), n = vc ? NodeOf(Head(vc)) : 0;
-    return n && (tree.Name(n) == "asking" || tree.Name(n) == "begging" || tree.Name(n) == "demanding");
+    return n && ((n) == CORE(asking) || tree.Name(n) == "begging" || tree.Name(n) == "demanding");
   }
   //How much what's told on h's line up to upto (and needs told of its owner) bears it out: a likelihood ratio
   float Bears(const Hyp& h, int upto) const {
@@ -5811,9 +5820,9 @@ struct World {
     std::vector<uint32_t> ps;
     for (auto [h, p] : ex) { if (p >= 0.15f && ps.size() < 3) { ps.push_back(Possibly(Speakable(h->claim, said))); } }
     if (ps.empty()) { return 0; }
-    uint32_t because = Word("because", "conjunction");
+    uint32_t because = W(CORE(because));
     uint32_t why = ps[0];
-    for (size_t i = 1; i < ps.size(); i++) { why = MkApp(Word("or", "conjunction"), {why, ps[i]}); }
+    for (size_t i = 1; i < ps.size(); i++) { why = MkApp(W(CORE(or_)), {why, ps[i]}); }
     return MkApp(because, {Speakable(head, said), why});
   }
 
@@ -5850,14 +5859,14 @@ struct World {
     Term x = T(t);
     if (x.k != TK::Lam) { return t; }
     Term b = T(x.args[0]);
-    if (b.k != TK::App || b.args.size() != 3 || tree.Name(NodeOf(b.args[0])) != "because" || T(b.args[1]).k != TK::Var || T(b.args[1]).v != x.v) { return t; }
+    if (b.k != TK::App || b.args.size() != 3 || (NodeOf(b.args[0])) != CORE(because) || T(b.args[1]).k != TK::Var || T(b.args[1]).v != x.v) { return t; }
     return MkApp(b.args[0], {MkSym(syms.Get("_")), b.args[2]});
   }
   //Does asked clause q fit told t, an indefinite phrase in q standing for any referent (giving(@6, @7, a(gift)))?
   static bool Loosely(uint32_t q, uint32_t t) {
     if (q == t) { return true; }
     Term x = T(q), y = T(t);
-    if (x.k == TK::App && Arity(q) == 1 && (Name(Head(q)) == "a" || Name(Head(q)) == "an" || Name(Head(q)) == "some") && RefId(t)) { return true; }
+    if (x.k == TK::App && Arity(q) == 1 && (NodeOf(Head(q)) == CORE(a) || NodeOf(Head(q)) == CORE(a) || NodeOf(Head(q)) == CORE(some)) && RefId(t)) { return true; }
     if (x.k != TK::App || y.k != TK::App || x.args.size() != y.args.size() || x.args[0] != y.args[0]) { return false; }
     for (int i = 1; i < x.args.size(); i++) { if (!Loosely(x.args[i], y.args[i])) { return false; } }
     return true;
@@ -5892,7 +5901,7 @@ struct World {
     if (pn.starts_with("%a")) {
       uint32_t vc = VerbClause(c);
       int i = std::stoi(pn.substr(2));
-      return vc && i <= Arity(vc) ? Arg(vc, i) : Word("someone", "");
+      return vc && i <= Arity(vc) ? Arg(vc, i) : W(CORE(someone));
     }
     if (pn.starts_with("%")) { std::map<uint32_t, uint32_t> none; return Make(p, none); }
     Term x = T(p);
@@ -5909,7 +5918,7 @@ struct World {
     for (int d = 0; d < 2; d++) {
       p = tree.nodes[p].parent;
       w *= 0.5f;
-      if (!p || p == Concept("action") || p == Concept("concept")) { return 0; }
+      if (!p || p == CORE(action) || p == CORE(concept_)) { return 0; }
       if (tree.Is(u, p)) { return w; }
     }
     return 0;
@@ -5924,7 +5933,7 @@ struct World {
     for (int d = 0; d < 2; d++) {
       p = tree.nodes[p].parent;
       w *= 0.5f;
-      if (!p || p == Concept("animal") || p == Concept("thing") || p == Concept("noun") || p == Concept("concept")) { return 0; }
+      if (!p || p == CORE(animal) || p == CORE(thing) || p == CORE(noun) || p == CORE(concept_)) { return 0; }
       if (tree.Is(j, p)) { return w; }
     }
     return 0;
@@ -5995,7 +6004,7 @@ struct World {
     if (n || r || !f.when || f.generic) { return; }
     uint32_t who = 0;
     if (Wanted(c)) { who = RefId(Arg(c, 1)); }
-    else if (T(c).k == TK::App && Arity(c) == 2 && tree.Name(NodeOf(Head(c))) == "being" && BranchOf(Arg(c, 2)) == "adjective" && !NeedOf(f)) { who = RefId(Arg(c, 1)); }
+    else if (T(c).k == TK::App && Arity(c) == 2 && (NodeOf(Head(c))) == CORE(being) && BranchNodeOf(Arg(c, 2)) == CORE(adjective) && !NeedOf(f)) { who = RefId(Arg(c, 1)); }
     if (!who) { return; }
     const Fact* e = Pending(who, f.line, f.when);
     if (!e) { return; }
@@ -6023,7 +6032,7 @@ struct World {
     std::string w = NodeOf(adj) ? tree.Name(NodeOf(adj)) : Name(adj);
     for (uint32_t sn : tree.SensesOf(w)) {
       uint32_t n = tree.senses[sn].node;
-      if (tree.Is(n, Concept("personality")) || tree.Is(n, Concept("goodness"))) { return true; }
+      if (tree.Is(n, CORE(personality)) || tree.Is(n, CORE(goodness))) { return true; }
     }
     if (!AimsOf(adj).empty() || Feeds(w)) { return true; }
     for (auto [m, p] : MotivesOf(v, k)) {
@@ -6039,7 +6048,7 @@ struct World {
   }
   uint32_t ConfirmQ(const Confirm& k) {
     std::vector<bool> said(ents.size(), true);
-    return MkApp(Word("because", "conjunction"), {MkApp(MkSym(syms.Get("QUESTION")), {Speakable(k.act, said)}), Speakable(k.reason, said)});  //Did the man give you the gift because the man was tall?
+    return MkApp(W(CORE(because)), {MkApp(MkSym(syms.Get("QUESTION")), {Speakable(k.act, said)}), Speakable(k.reason, said)});  //Did the man give you the gift because the man was tall?
   }
   //Act (a fact's term) was done for reason (a told fact's term): a motive of its class, and what came between counted
   void Learn(uint32_t act, uint32_t reason) {
@@ -6073,7 +6082,7 @@ struct World {
       h.line = e->line;
       h.why = "told";
       h.key = key;
-      if (uint32_t w = Wanted(core)) { h.aim = IsClause(w) ? w : MkApp(Word("getting", "action"), {Ref(who), w}); }
+      if (uint32_t w = Wanted(core)) { h.aim = IsClause(w) ? w : MkApp(W(CORE(getting)), {Ref(who), w}); }
       hyps.push_back(h);
     }
     int told = e->when;
@@ -6187,7 +6196,7 @@ struct World {
     matched.clear();
     lastMatch = 0;
     retoldFrom = ents.size();
-    uint32_t sk = Concept("story"), id = 0;
+    uint32_t sk = CORE(story), id = 0;
     for (uint32_t i = ents.size() - 1; i >= FIRST_THING && !id; i--) {  //a story just spoken of: I will tell you a story called the three little pigs
       if (ents[i].kind != sk || ents[i].hidden || ents[i].since + 1 < clock) { continue; }
       if (std::ranges::none_of(lines.Vec(), [&](const Line& l) { return l.story == i; })) { id = i; }
@@ -6197,7 +6206,7 @@ struct World {
       e.id = ents.size();
       e.kind = sk;
       e.head = e.noun = Word("story", "thing");
-      e.det = Word("a", "determiner");
+      e.det = W(CORE(a));
       e.since = clock + 1;
       e.last = ++tick;
       ents.push_back(e);
@@ -6205,7 +6214,7 @@ struct World {
     }
     Entity& e = ents[id];
     int was = line;
-    uint32_t told = Add(MkApp(MkSym(syms.Get("PAST")), {MkApp(Word("telling", "action"), {Ref(speaker), Ref(SELF), Ref(e.id)})}), false);
+    uint32_t told = Add(MkApp(MkSym(syms.Get("PAST")), {MkApp(W(CORE(telling)), {Ref(speaker), Ref(SELF), Ref(e.id)})}), false);
     for (Fact& f : facts) { if (f.term == told) { f.implied = true; } }  //Mary told me a story: the life line's, not the story's
     Line l;
     l.name = "story " + std::to_string(lines.size());
@@ -6236,7 +6245,7 @@ struct World {
   //Does t speak of a story told (a referent that is one: I will tell you a story, it was called X)?
   bool AboutStory(uint32_t t) const {
     bool about = false;
-    uint32_t sk = Concept("story");
+    uint32_t sk = CORE(story);
     ForRefs(t, [&](uint32_t id) { about |= id < ents.size() && ents[id].kind == sk; });
     return about;
   }
@@ -6244,7 +6253,7 @@ struct World {
   bool TitleOf(uint32_t t) const {
     uint32_t st = 0;
     if (!TitleIn(t, &st) || !RefId(st) || RefId(st) >= ents.size()) { return false; }
-    return ents[RefId(st)].kind == Concept("story");
+    return ents[RefId(st)].kind == CORE(story);
   }
   //A title as compared: its words, guessed or known (pig*, pig)
   static std::string TitleKey(uint32_t t) { std::string k = Lower(TermStr(t)); std::erase(k, '*'); return k; }
@@ -6345,7 +6354,7 @@ struct World {
   bool Telling(uint32_t t) const {
     bool n = false;
     uint32_t c = Untensed(t, n);
-    return T(c).k == TK::App && Arity(c) == 3 && tree.Name(NodeOf(Head(c))) == "telling" && RefId(Arg(c, 3)) && ents[RefId(Arg(c, 3))].kind == Concept("story");
+    return T(c).k == TK::App && Arity(c) == 3 && (NodeOf(Head(c))) == CORE(telling) && RefId(Arg(c, 3)) && ents[RefId(Arg(c, 3))].kind == CORE(story);
   }
   //The retelling's referents taken for the first's (alias) everywhere; the retelling's facts said again merged into the
   //first's, the rest moved to its line (L0)
@@ -6454,7 +6463,7 @@ struct World {
     if (int l = Titled(np); l >= 0) { return l; }  //the three little pigs
     Term x = T(np);
     uint32_t what = 0, st = np;
-    if (x.k == TK::App && Arity(np) == 2 && (tree.Name(NodeOf(Head(np))) == "about" || tree.Name(NodeOf(Head(np))) == "of")) { st = Arg(np, 1); what = Arg(np, 2); }
+    if (x.k == TK::App && Arity(np) == 2 && ((NodeOf(Head(np))) == CORE(about) || (NodeOf(Head(np))) == CORE(of))) { st = Arg(np, 1); what = Arg(np, 2); }
     if (x.k == TK::App && Arity(np) == 2 && Name(Head(np)) == "POSSESSIVE") { st = Arg(np, 2); what = Arg(np, 1); }  //the three little pigs' story
     if (what) { if (int l = Titled(what); l >= 0) { return l; } }  //the story of the three little pigs: its title, if it has one
     uint32_t kw = PhraseNoun(st);
@@ -6497,7 +6506,7 @@ struct World {
       bool n = false;
       uint32_t c = Untensed(f.term, n);
       if (n || Name(Head(f.term)) != "PAST") { continue; }  //told, not to be told
-      if (T(c).k == TK::App && Arity(c) == 3 && tree.Name(NodeOf(Head(c))) == "telling" && RefId(Arg(c, 3)) == lines[l].story) { return f.term; }
+      if (T(c).k == TK::App && Arity(c) == 3 && (NodeOf(Head(c))) == CORE(telling) && RefId(Arg(c, 3)) == lines[l].story) { return f.term; }
     }
     return 0;
   }
@@ -6513,14 +6522,14 @@ struct World {
     std::vector<bool> said(ents.size(), true);
     if (h == "QUESTION" && v == "remembering" && Arity(u) == 2) {  //do you remember the story about the wolf?
       int l = StoryOf(Arg(u, 2));
-      if (l < 0) { return StoryNP(Arg(u, 2)) ? MkApp(Word("no", "interjection"), {Speakable(Negated(Present(MkApp(Word("remembering", "action"), {Ref(SELF), Arg(u, 2)}))), said)}) : 0; }
+      if (l < 0) { return StoryNP(Arg(u, 2)) ? MkApp(W(CORE(no_interjection)), {Speakable(Negated(Present(MkApp(W(CORE(remembering)), {Ref(SELF), Arg(u, 2)}))), said)}) : 0; }
       uint32_t told = ToldBy(l);
-      return MkApp(Word("yes", "interjection"), {told ? Speakable(told, said) : Present(MkApp(Word("remembering", "action"), {Ref(SELF), Ref(lines[l].story)}))});
+      return MkApp(W(CORE(yes)), {told ? Speakable(told, said) : Present(MkApp(W(CORE(remembering)), {Ref(SELF), Ref(lines[l].story)}))});
     }
     uint32_t np = 0;
     if (h == "COMMAND" && v == "telling" && Arity(u) == 3) { np = Arg(u, 3); }  //tell me the story about the wolf
     if (h == "COMMAND" && v == "telling" && Arity(u) == 2) { np = Arg(u, 2); }
-    if (h == "QUESTION" && T(u).k == TK::App && Arity(u) == 2 && tree.Name(NodeOf(Head(u))) == "in") { np = Arg(u, 2); }  //what happened in the story about the wolf?
+    if (h == "QUESTION" && T(u).k == TK::App && Arity(u) == 2 && (NodeOf(Head(u))) == CORE(in)) { np = Arg(u, 2); }  //what happened in the story about the wolf?
     if (!np || !StoryNP(np)) { return 0; }
     int l = StoryOf(np);
     std::string r = l < 0 ? "" : Recount(nullptr, l);
@@ -6815,9 +6824,9 @@ struct World {
   //An attitude toward a clause (thinking, believing, knowing, saying: not supposing, lying): its holder and clause
   bool Attitude(uint32_t c, uint32_t& who, uint32_t& p) const {
     Term x = T(c);
-    if (x.k == TK::App && x.args.size() == 3 && IsWhat(x.args[2]) && HeadName(c) == "expecting") {  //what does Mary expect? what she thinks will happen
+    if (x.k == TK::App && x.args.size() == 3 && IsWhat(x.args[2]) && HeadNode(c) == CORE(expecting)) {  //what does Mary expect? what she thinks will happen
       who = RefId(x.args[1]);
-      p = MkApp(MkSym(syms.Get("FUTURE")), {MkApp(Word("happening", "action"), {x.args[2]})});
+      p = MkApp(MkSym(syms.Get("FUTURE")), {MkApp(W(CORE(happening)), {x.args[2]})});
       return who;
     }
     if (x.k != TK::App || x.args.size() < 3 || !IsClause(x.args.back())) { return false; }
@@ -6841,7 +6850,7 @@ struct World {
     for (int d = 0; d < 8; d++) {
       Term x = T(c);
       if (x.k != TK::App || x.args.size() < 2 || IsVerb(x.args[0])) { break; }
-      if (BranchOf(x.args[0]) == "adverb") { out.push_back(NodeName(x.args[0])); }
+      if (BranchNodeOf(x.args[0]) == CORE(adverb)) { out.push_back(NodeName(x.args[0])); }
       c = x.args[1];
     }
     return out;
@@ -6883,7 +6892,7 @@ struct World {
       if (!h.neg && Attitude(h.c, w, p) && w == who) {
         bool neg = false;
         uint32_t c = Untensed(p, neg);
-        uint32_t v = NodeOf(Head(h.c)), sk = Concept("saying");
+        uint32_t v = NodeOf(Head(h.c)), sk = CORE(saying);
         if (v && sk && tree.Is(v, sk) && Arity(h.c) == 2) {  //their own word: unless they knew otherwise (a lie)
           int k = Holds(c, out);
           if (k >= 0 && (k == 1) == neg) { continue; }
@@ -6894,7 +6903,7 @@ struct World {
       //if (Mentions(h.c, who) || There(who, line, h.when, &real)) { out.push_back(h); }
       if (!Perceives(who, h, real)) { continue; }  //there, by the sense it needs (PRESENCE)
       out.push_back(h);
-      uint32_t sk = Concept("saying"), hv = NodeOf(Head(h.c));
+      uint32_t sk = CORE(saying), hv = NodeOf(Head(h.c));
       if (!h.neg && w && w != who && p && hv && sk && tree.Is(hv, sk) && Arity(h.c) == 2) {  //heard someone say it: their word, taken
         bool neg = false;
         uint32_t c = Untensed(p, neg), pl = 0;
@@ -6926,7 +6935,7 @@ struct World {
   //A place phrase (in(@6)), its preposition as it's held: into the box is in it, onto on, to at
   static uint32_t PlaceOf(uint32_t pp) {
     Term x = T(pp);
-    if (x.k != TK::App || x.args.size() != 2 || BranchOf(x.args[0]) != "preposition") { return 0; }
+    if (x.k != TK::App || x.args.size() != 2 || BranchNodeOf(x.args[0]) != CORE(preposition)) { return 0; }
     std::string p = NodeName(x.args[0]);
     if (p == "into" || p == "inside") { p = "in"; } else if (p == "onto") { p = "on"; } else if (p == "to") { p = "at"; }
     if (p != "in" && p != "on" && p != "under" && p != "at" && p != "behind" && p != "near" && p != "by" && p != "over" && p != "below" && p != "above" && p != "beside" && p != "across") { return 0; }
@@ -6937,9 +6946,9 @@ struct World {
   uint32_t Puts(uint32_t c, uint32_t& place, bool& neg) const {
     Term x = T(c);
     if (x.k != TK::App) { return 0; }
-    if (HeadName(c) == "being" && Arity(c) == 2) {  //the cake is (not) in the box
+    if (HeadNode(c) == CORE(being) && Arity(c) == 2) {  //the cake is (not) in the box
       uint32_t a = Arg(c, 2);
-      if (Name(Head(a)) == "not" && Arity(a) == 1) { neg = !neg; a = Arg(a, 1); }
+      if (NodeOf(Head(a)) == CORE(not_) && Arity(a) == 1) { neg = !neg; a = Arg(a, 1); }
       place = PlaceOf(a);
       return place ? RefId(Arg(c, 1)) : 0;
     }
@@ -6975,7 +6984,7 @@ struct World {
   int Holds(uint32_t c, const std::vector<Held>& v) const {
     uint32_t pl = 0;
     bool neg = false;
-    if (uint32_t id = Puts(c, pl, neg); id && HeadName(c) == "being") {  //where: where it is now in that world
+    if (uint32_t id = Puts(c, pl, neg); id && HeadNode(c) == CORE(being)) {  //where: where it is now in that world
       uint32_t at = Spot(id, v);
       if (!at) { return -1; }
       return (Arg(at, 1) == Arg(pl, 1)) != neg ? 1 : 0;
@@ -7017,7 +7026,7 @@ struct World {
   //Did who go where clause c puts them (Mary went to the kitchen), rather than being said to be there (Mary was in it)?
   static bool Went(uint32_t c, uint32_t who) {
     uint32_t vc = VerbClause(c);
-    return vc && HeadName(vc) != "being" && Agent(vc) == who;
+    return vc && HeadNode(vc) != CORE(being) && Agent(vc) == who;
   }
   //Where id is on the timeline real holds (Real), before when
   Pos PosOf(uint32_t id, int when, const std::vector<Held>& real) const {
@@ -7064,7 +7073,7 @@ struct World {
       out.push_back(o);
       q = PosOf(o, when, real);
     }
-    uint32_t top = out.empty() ? 0 : out.back(), pk = Concept("place");
+    uint32_t top = out.empty() ? 0 : out.back(), pk = CORE(place);
     bool place = top && ents[top].kind && pk && tree.Is(ents[top].kind, pk);  //the garden: a place of its own, not in the scene
     uint32_t sc = scene && !place && q.k != 'p' && (!out.empty() || q.k == 's') ? Scene(real) : 0;  //the box, nowhere said: in the kitchen, where it began
     if (sc && std::ranges::find(out, sc) == out.end()) {
@@ -7135,7 +7144,7 @@ struct World {
   bool NeedsReach(uint32_t c, uint32_t& obj) const {
     uint32_t vc = VerbClause(c), vn = vc ? NodeOf(Head(vc)) : 0;
     obj = vc && Arity(vc) >= 2 ? RefId(Arg(vc, 2)) : 0;
-    if (!vn || !obj || obj == Agent(vc) || tree.Branch(vn) != "action") { return false; }
+    if (!vn || !obj || obj == Agent(vc) || tree.BranchNode(vn) != CORE(action)) { return false; }
     if (tree.Flag(vn, "places") || tree.Flag(vn, "harm")) { return true; }
     for (uint32_t e : EffectsOf(c)) { if (Mentions(e, obj)) { return true; } }  //blew the house down: the house is down
     for (const std::string& sp : Spellings(vn)) {
@@ -7179,10 +7188,10 @@ struct World {
     if ((w == "touch" || w == "reach") && !r.sure) { return 0; }
     bool so = (w == "see" ? r.see : w == "hear" ? r.hear : w == "reach" ? r.Get() : r.touch) != neg;
     std::vector<bool> said(ents.size(), true);
-    uint32_t md = Word("can", ""), nt = Word("not", "");  //can(not(seeing(...))): Mary can not see Anne
+    uint32_t md = W(CORE(can)), nt = W(CORE(not_));  //can(not(seeing(...))): Mary can not see Anne
     uint32_t yes = MkApp(md, {c}), no = MkApp(md, {MkApp(nt, {c})});
-    if (so) { return MkApp(Word("yes", "interjection"), {Speakable(neg ? no : yes, said)}); }
-    return MkApp(Word("no", "interjection"), {Speakable(neg ? yes : no, said)});
+    if (so) { return MkApp(W(CORE(yes)), {Speakable(neg ? no : yes, said)}); }
+    return MkApp(W(CORE(no_interjection)), {Speakable(neg ? yes : no, said)});
   }
 
   /* A lie: what claim (a told fact: John said that ... / Anne told Mary that ...) says against what its claimant's
@@ -7198,7 +7207,7 @@ struct World {
     bool neg = false, nr = false;
     uint32_t c = Told(f, neg, nr);
     if (neg || T(c).k != TK::App || !IsClause(T(c).args.back())) { return 0; }
-    uint32_t v = NodeOf(Head(c)), sk = Concept("saying");
+    uint32_t v = NodeOf(Head(c)), sk = CORE(saying);
     if (!v || !sk || !tree.Is(v, sk)) { return 0; }
     claim = T(c).args.back();
     return RefId(Arg(c, 1));
@@ -7235,9 +7244,9 @@ struct World {
     if (const Fact* f = WrongOf(who, to)) {
       uint32_t claim = 0;
       Claim(*f, claim);
-      return MkApp(Word("no", "interjection"), {Speakable(MkApp(MkSym(syms.Get("PAST")), {MkApp(Word("thinking", "action"), {Ref(who), claim})}), said)});
+      return MkApp(W(CORE(no_interjection)), {Speakable(MkApp(MkSym(syms.Get("PAST")), {MkApp(W(CORE(thinking)), {Ref(who), claim})}), said)});
     }
-    return MkApp(Word("no", "interjection"), {Speakable(MkApp(MkSym(syms.Get(tense)), {Negated(c)}), said)});
+    return MkApp(W(CORE(no_interjection)), {Speakable(MkApp(MkSym(syms.Get(tense)), {Negated(c)}), said)});
   }
   //What a liar knew instead of their claim (told fact f): Anne knew the marble was in the box
   uint32_t Knew(uint32_t who, const Fact& f, std::vector<bool>& said) {
@@ -7247,11 +7256,11 @@ struct World {
     uint32_t c = Untensed(claim, neg), pl = 0;
     bool pn = false;
     uint32_t inst = 0;
-    if (uint32_t id = Puts(c, pl, pn); id && HeadName(c) == "being") {
+    if (uint32_t id = Puts(c, pl, pn); id && HeadNode(c) == CORE(being)) {
       if (uint32_t at = Spot(id, View({who}, f.line, f.when))) { inst = MkApp(Head(c), {Arg(c, 1), at}); }
     }
     uint32_t knew = MkApp(MkSym(syms.Get("PAST")), {inst ? inst : (neg ? c : Negated(c))});
-    return Speakable(MkApp(MkSym(syms.Get("PAST")), {MkApp(Word("knowing", "action"), {Ref(who), knew})}), said);
+    return Speakable(MkApp(MkSym(syms.Get("PAST")), {MkApp(W(CORE(knowing)), {Ref(who), knew})}), said);
   }
   //Told fact f against what someone there held: they're surprised (Mary looked in the basket. The marble was not in the basket.)
   void Surprised(Fact& f) {
@@ -7322,13 +7331,13 @@ struct World {
   //The kinds field or kind n stands for: a field of knowledge, what it covers (math: number, law) and its subfields';
   //anything else, itself
   std::vector<uint32_t> Covers(uint32_t n) const {
-    uint32_t kn = Concept("knowledge");
+    uint32_t kn = CORE(knowledge);
     if (!n || !kn || !tree.IsAnc(n, kn)) { return {n}; }
     std::vector<uint32_t> out;
     std::function<void(uint32_t)> walk = [&](uint32_t f) {
       if (const Prop* p = tree.PropOf(f, "covers")) {
         for (const std::string& w : p->words) {
-          for (uint32_t sn : tree.SensesOf(w)) { if (tree.Branch(tree.senses[sn].node) == "noun") { out.push_back(tree.senses[sn].node); break; } }
+          for (uint32_t sn : tree.SensesOf(w)) { if (tree.BranchNode(tree.senses[sn].node) == CORE(noun)) { out.push_back(tree.senses[sn].node); break; } }
         }
       }
       for (uint32_t k : tree.nodes[f].kids) { walk(k); }
@@ -7362,7 +7371,7 @@ struct World {
   }
   //What knowing x says is known (x: what's known: a clause, a kind or field, about(nothing / everything, X)), added to pr
   void KnowsOf(uint32_t x, bool knows, int rank, std::vector<Know>& pr) const {
-    if (T(x).k == TK::App && NodeName(Head(x)) == "about" && Arity(x) == 2) {  //nothing / everything about birds
+    if (T(x).k == TK::App && NodeId(Head(x)) == CORE(about) && Arity(x) == 2) {  //nothing / everything about birds
       std::string q = Name(Arg(x, 1));
       if (q == "nothing") { knows = !knows; }
       else if (q != "everything" && q != "a lot") { return; }
@@ -7388,12 +7397,12 @@ struct World {
     if (k) {
       for (uint32_t a : tree.Lineage(k)) {  //mathematician: knows math
         if (const Prop* p = tree.PropOf(a, "knows")) {
-          for (const std::string& w : p->words) { for (uint32_t sn : tree.SensesOf(w)) { if (tree.Branch(tree.senses[sn].node) == "noun") { for (uint32_t c : Covers(tree.senses[sn].node)) { pr.push_back({c, 0, 0, true, 0}); } break; } } }
+          for (const std::string& w : p->words) { for (uint32_t sn : tree.SensesOf(w)) { if (tree.BranchNode(tree.senses[sn].node) == CORE(noun)) { for (uint32_t c : Covers(tree.senses[sn].node)) { pr.push_back({c, 0, 0, true, 0}); } break; } } }
         }
       }
-      for (const SlotEntry& sl : tree.SlotEntries(k, Concept("behavior"))) {  //mathematicians know math (told: a behavior of the kind)
+      for (const SlotEntry& sl : tree.SlotEntries(k, CORE(behavior))) {  //mathematicians know math (told: a behavior of the kind)
         uint32_t vc = VerbClause(sl.val);
-        if (!vc || HeadName(vc) != "knowing" || Arity(vc) != 2 || !sl.sure.Believed()) { continue; }
+        if (!vc || HeadNode(vc) != CORE(knowing) || Arity(vc) != 2 || !sl.sure.Believed()) { continue; }
         KnowsOf(Arg(vc, 2), !sl.share.None(), 0, pr);
       }
     }
@@ -7403,8 +7412,8 @@ struct World {
       uint32_t c = Untensed(f.term, neg);
       if (!f.Heard() || (!f.sure.Believed() && !f.sure.Doubted())) { continue; }  //told of them (what's concluded of them from their kind is rank 0, above)
       if (f.sure.Doubted()) { neg = !neg; }
-      if (HeadName(c) == "knowing" && Arity(c) == 2 && RefId(Arg(c, 1)) == who) { KnowsOf(Arg(c, 2), !neg, 1, pr); continue; }
-      if (T(c).k == TK::App && NodeName(Head(c)) == "about" && Arity(c) == 2 && HeadName(Arg(c, 1)) == "knowing" && Arity(Arg(c, 1)) == 1 && RefId(Arg(Arg(c, 1), 1)) == who) {
+      if (HeadNode(c) == CORE(knowing) && Arity(c) == 2 && RefId(Arg(c, 1)) == who) { KnowsOf(Arg(c, 2), !neg, 1, pr); continue; }
+      if (T(c).k == TK::App && NodeId(Head(c)) == CORE(about) && Arity(c) == 2 && HeadNode(Arg(c, 1)) == CORE(knowing) && Arity(Arg(c, 1)) == 1 && RefId(Arg(Arg(c, 1), 1)) == who) {
         KnowsOf(Arg(c, 2), !neg, 1, pr);  //Mary knows about birds
       }
     }
@@ -7425,7 +7434,7 @@ struct World {
   }
   bool KnowsIn(const std::vector<Know>& pr, uint32_t n, uint32_t key = 0, uint32_t val = 0) const {
     if (int said = KnowsSaid(pr, n, key, val)) { return said > 0; }
-    uint32_t kn = Concept("knowledge");  //nothing said: known, unless a special field covers it
+    uint32_t kn = CORE(knowledge);  //nothing said: known, unless a special field covers it
     if (!kn) { return true; }
     std::function<bool(uint32_t)> special = [&](uint32_t f) {
       if (tree.Flag(f, "special")) { for (uint32_t c : Covers(f)) { if (tree.IsAnc(n, c)) { return true; } } }
@@ -7442,8 +7451,8 @@ struct World {
     uint32_t in = Arg(t, 1);
     if (Name(Head(in)) != "PRESENT" || Arity(in) != 1) { return 0; }
     uint32_t c0 = Arg(in, 1), s0 = 0, x = 0;
-    if (HeadName(c0) == "knowing" && Arity(c0) == 2) { s0 = Arg(c0, 1); x = Arg(c0, 2); }
-    else if (T(c0).k == TK::App && NodeName(Head(c0)) == "about" && Arity(c0) == 2 && HeadName(Arg(c0, 1)) == "knowing" && Arity(Arg(c0, 1)) == 1) { s0 = Arg(Arg(c0, 1), 1); x = Arg(c0, 2); }
+    if (HeadNode(c0) == CORE(knowing) && Arity(c0) == 2) { s0 = Arg(c0, 1); x = Arg(c0, 2); }
+    else if (T(c0).k == TK::App && NodeId(Head(c0)) == CORE(about) && Arity(c0) == 2 && HeadNode(Arg(c0, 1)) == CORE(knowing) && Arity(Arg(c0, 1)) == 1) { s0 = Arg(Arg(c0, 1), 1); x = Arg(c0, 2); }
     if (!s0) { return 0; }
     std::vector<Know> asked;
     KnowsOf(x, true, 1, asked);  //what's asked of, as a profile entry: a class or an item
@@ -7465,9 +7474,9 @@ struct World {
     std::vector<bool> sd(ents.size(), true);
     bool neg = false;
     uint32_t c = Untensed(r, neg);
-    if (HeadName(c) == "knowing" && Arity(c) == 2 && IsClause(Arg(c, 2))) { c = MkApp(Head(c), {Arg(c, 1), AsKinds(NoThat(Arg(c, 2)))}); }  //that birds fly, not the birds
-    if (said > 0) { return MkApp(Word("yes", "interjection"), {Speakable(Present(c), sd)}); }
-    if (said < 0) { return MkApp(Word("no", "interjection"), {Speakable(Present(Negated(c)), sd)}); }
+    if (HeadNode(c) == CORE(knowing) && Arity(c) == 2 && IsClause(Arg(c, 2))) { c = MkApp(Head(c), {Arg(c, 1), AsKinds(NoThat(Arg(c, 2)))}); }  //that birds fly, not the birds
+    if (said > 0) { return MkApp(W(CORE(yes)), {Speakable(Present(c), sd)}); }
+    if (said < 0) { return MkApp(W(CORE(no_interjection)), {Speakable(Present(Negated(c)), sd)}); }
     return Speakable(Probably(Present(dflt ? c : Negated(c))), sd);
   }
   //Does who know what's known of kind n (and that item)? (KNOWLEDGE PROFILES)
@@ -7483,7 +7492,7 @@ struct World {
     bool any = false;
     for (uint32_t n = 1; n < tree.nodes.size() && !any; n++) {
       for (const Slot& sl : tree.nodes[n].slots) { if (sl.val && !known(n, sl.key, sl.val)) { any = true; break; } }
-      for (const Link& l : tree.nodes[n].also) { if (tree.Branch(l.parent) == "adjective" && !known(n, 0, l.parent)) { any = true; break; } }
+      for (const Link& l : tree.nodes[n].also) { if (tree.BranchNode(l.parent) == CORE(adjective) && !known(n, 0, l.parent)) { any = true; break; } }
       for (const Link& l : tree.nodes[n].also) {
         if (!tree.IsProperty(l.parent)) { continue; }
         for (const Slot& ps : tree.nodes[l.parent].slots) { if (ps.val && !known(n, ps.key, ps.val)) { any = true; } }
@@ -7493,7 +7502,7 @@ struct World {
     saved = tree;
     for (uint32_t n = 1; n < tree.nodes.size(); n++) {
       std::erase_if(tree.nodes[n].slots, [&](const Slot& sl) { return sl.val && !known(n, sl.key, sl.val); });
-      std::erase_if(tree.nodes[n].also, [&](const Link& l) { return tree.Branch(l.parent) == "adjective" && !known(n, 0, l.parent); });
+      std::erase_if(tree.nodes[n].also, [&](const Link& l) { return tree.BranchNode(l.parent) == CORE(adjective) && !known(n, 0, l.parent); });
       std::erase_if(tree.nodes[n].also, [&](const Link& l) {  //flying, as a property: known as the feature it is (PROPERTIES)
         return tree.IsProperty(l.parent) && std::ranges::any_of(tree.nodes[l.parent].slots, [&](const Slot& ps) { return ps.val && !known(n, ps.key, ps.val); });
       });
@@ -7549,18 +7558,18 @@ struct World {
     std::vector<bool> said(ents.size(), true);
     if ((!ans || ans == DontKnow()) && tense == "FUTURE" && !neg && !HasWh(c)) {  //nothing in their view leads them to expect it: they probably don't
       uint32_t x = MkApp(MkSym(syms.Get("FUTURE")), {c});
-      for (int i = (int)chain.size() - 1; i >= 0; i--) { x = Present(MkApp(Word("thinking", "action"), {Ref(chain[i]), x})); }
+      for (int i = (int)chain.size() - 1; i >= 0; i--) { x = Present(MkApp(W(CORE(thinking)), {Ref(chain[i]), x})); }
       return Speakable(Probably(Negated(x)), said);
     }
     if (!ans || ans == DontKnow()) { return 0; }
-    if (neg && T(ans).k == TK::App && Arity(ans) == 1 && (Name(Head(ans)) == "yes" || Name(Head(ans)) == "no")) {  //does Mary think Tweety does not fly? No, Mary thinks Tweety flies
-      ans = MkApp(Word(Name(Head(ans)) == "yes" ? "no" : "yes", "interjection"), {Arg(ans, 1)});
+    if (neg && T(ans).k == TK::App && Arity(ans) == 1 && (NodeOf(Head(ans)) == CORE(yes) || Name(Head(ans)) == "no")) {  //does Mary think Tweety does not fly? No, Mary thinks Tweety flies
+      ans = MkApp(Word(NodeOf(Head(ans)) == CORE(yes) ? "no" : "yes", "interjection"), {Arg(ans, 1)});
     }
     //std::vector<bool> said(ents.size(), true);
     std::function<uint32_t(uint32_t)> theirs = [&](uint32_t a) -> uint32_t {  //Yes, Tweety flies => Yes, Mary thinks that Tweety flies
       std::string h = Name(Head(a));
       if (T(a).k == TK::App && Arity(a) == 1 && (h == "yes" || h == "no" || h == "probably" || h == "possibly")) { return MkApp(Head(a), {theirs(Arg(a, 1))}); }
-      for (int i = (int)chain.size() - 1; i >= 0; i--) { a = Present(MkApp(Word("thinking", "action"), {Ref(chain[i]), a})); }
+      for (int i = (int)chain.size() - 1; i >= 0; i--) { a = Present(MkApp(W(CORE(thinking)), {Ref(chain[i]), a})); }
       return a;
     };
     return Speakable(theirs(ans), said);
@@ -7574,7 +7583,7 @@ struct World {
     AsThem(chain, ln, [&] { out = Outlook(ln); });
     std::vector<bool> said(ents.size(), true);
     for (auto& [t, p] : out) {
-      for (int i = (int)chain.size() - 1; i >= 0; i--) { t = Present(MkApp(Word("thinking", "action"), {Ref(chain[i]), t})); }
+      for (int i = (int)chain.size() - 1; i >= 0; i--) { t = Present(MkApp(W(CORE(thinking)), {Ref(chain[i]), t})); }
       t = Speakable(t, said);
     }
     return out;
@@ -7588,7 +7597,7 @@ struct World {
        did Anne lie to Mary?                        Yes, Anne lied to Mary. / No. */
   uint32_t WorldQ(uint32_t t) {
     std::vector<bool> said(ents.size(), true);
-    bool where = tree.Name(NodeOf(Head(t))) == "where" && Arity(t) == 1;
+    bool where = (NodeOf(Head(t))) == CORE(where) && Arity(t) == 1;
     uint32_t q = where ? Arg(t, 1) : t;
     if (Name(Head(q)) != "QUESTION" || Arity(q) != 1) { return 0; }
     uint32_t inner = Arg(q, 1);
@@ -7609,14 +7618,14 @@ struct World {
     }
     auto say = [&](uint32_t clause) {  //Mary thinks (that Anne thinks) clause, as asked
       uint32_t x = MkApp(MkSym(syms.Get(tense)), {clause});
-      for (int i = (int)chain.size() - 1; i >= 0; i--) { x = Present(MkApp(Word("thinking", "action"), {Ref(chain[i]), x})); }
+      for (int i = (int)chain.size() - 1; i >= 0; i--) { x = Present(MkApp(W(CORE(thinking)), {Ref(chain[i]), x})); }
       return Speakable(x, said);
     };
     auto look = [&](uint32_t x, uint32_t& thing) {  //looking for the marble: whose, what
       Term y = T(x);
-      if (y.k == TK::App && y.args.size() == 3 && NodeName(y.args[0]) == "for" && IsClause(y.args[1])) {
+      if (y.k == TK::App && y.args.size() == 3 && NodeId(y.args[0]) == CORE(for_) && IsClause(y.args[1])) {
         uint32_t vc = VerbClause(y.args[1]);
-        if (vc && (HeadName(vc) == "looking" || HeadName(vc) == "searching")) { thing = RefId(y.args[2]); return Agent(vc); }
+        if (vc && (HeadNode(vc) == CORE(looking) || HeadName(vc) == "searching")) { thing = RefId(y.args[2]); return Agent(vc); }
       }
       return 0u;
     };
@@ -7632,7 +7641,7 @@ struct World {
         uint32_t at = Spot(thing, View({seeker}, LineOf(thing)));
         return at ? MkApp(Head(at), {Speakable(Arg(at, 1), said)}) : 0;
       }
-      if (HeadName(c) != "being" || Arity(c) != 2 || Name(Arg(c, 2)) != "_") { return 0; }
+      if (HeadNode(c) != CORE(being) || Arity(c) != 2 || Name(Arg(c, 2)) != "_") { return 0; }
       uint32_t id = RefId(Arg(c, 1));
       if (!id) { return 0; }
       uint32_t at = Spot(id, View(chain, LineOf(id)));
@@ -7643,16 +7652,16 @@ struct World {
     //if (HasWh(c)) { return 0; }
     if (HasWh(c) && chain.empty()) { return 0; }
     if (HasWh(c)) { uint32_t r = ThinkAs(chain, line0, c, tense, neg); return r ? r : DontKnow(); }  //what does Mary think the wolf will do?
-    if (HeadName(c) == "lying") {  //did Anne lie (to Mary)?
+    if (HeadNode(c) == CORE(lying)) {  //did Anne lie (to Mary)?
       uint32_t liar = RefId(Arg(c, 1)), to = 0;
       if (!liar) { return 0; }
-      if (const Fact* f = LieOf(liar, to)) { return MkApp(Word("yes", "interjection"), {Knew(liar, *f, said)}); }
+      if (const Fact* f = LieOf(liar, to)) { return MkApp(W(CORE(yes)), {Knew(liar, *f, said)}); }
       return NotLying(liar, to, c, tense, said);
     }
-    if (T(c).k == TK::App && Arity(c) == 2 && NodeName(Head(c)) == "to" && IsClause(Arg(c, 1)) && HeadName(VerbClause(Arg(c, 1))) == "lying") {
+    if (T(c).k == TK::App && Arity(c) == 2 && NodeName(Head(c)) == "to" && IsClause(Arg(c, 1)) && HeadNode(VerbClause(Arg(c, 1))) == CORE(lying)) {
       uint32_t liar = Agent(Arg(c, 1)), to = RefId(Arg(c, 2));
       if (!liar) { return 0; }
-      if (const Fact* f = LieOf(liar, to)) { return MkApp(Word("yes", "interjection"), {Knew(liar, *f, said)}); }
+      if (const Fact* f = LieOf(liar, to)) { return MkApp(W(CORE(yes)), {Knew(liar, *f, said)}); }
       return NotLying(liar, to, VerbClause(Arg(c, 1)), tense, said);
     }
     if (uint32_t rq = chain.empty() ? ReachQ(c, neg, tense) : 0) { return rq; }  //can Mary see Anne? (PRESENCE)
@@ -7660,12 +7669,12 @@ struct World {
     bool pn = false;
     uint32_t id = Puts(c, pl, pn);
     if (chain.empty()) {  //is the marble in the basket? where it is now
-      if (!id || HeadName(c) != "being" || tense != "PRESENT") { return 0; }
+      if (!id || HeadNode(c) != CORE(being) || tense != "PRESENT") { return 0; }
       uint32_t at = Spot(id, View({}, LineOf(id)));
       if (!at) { return 0; }
       bool so = (Arg(at, 1) == Arg(pl, 1)) != pn;
-      if (so != neg) { return MkApp(Word("yes", "interjection"), {Speakable(r, said)}); }
-      return MkApp(Word("no", "interjection"), {Speakable(Present(MkApp(Head(c), {Arg(c, 1), at})), said)});
+      if (so != neg) { return MkApp(W(CORE(yes)), {Speakable(r, said)}); }
+      return MkApp(W(CORE(no_interjection)), {Speakable(Present(MkApp(Head(c), {Arg(c, 1), at})), said)});
     }
     std::vector<Held> v = View(chain, line0);
     int h = tense == "FUTURE" ? -1 : Holds(c, v);  //what will be isn't held: it's expected, as they would (ThinkAs)
@@ -7673,13 +7682,13 @@ struct World {
     if (h < 0) { return ThinkAs(chain, line0, c, tense, neg); }  //not held as such: what they'd make of what they hold
     bool so = (h == 1) != neg;
     uint32_t asked = MkApp(MkSym(syms.Get(tense)), {neg ? Negated(c) : c});
-    for (int i = (int)chain.size() - 1; i >= 0; i--) { asked = Present(MkApp(Word("thinking", "action"), {Ref(chain[i]), asked})); }
-    if (so) { return MkApp(Word("yes", "interjection"), {Speakable(asked, said)}); }
-    if (id && HeadName(c) == "being") {  //No, Mary thinks the marble is in the basket
-      if (uint32_t at = Spot(id, v)) { return MkApp(Word("no", "interjection"), {say(MkApp(Head(c), {Arg(c, 1), at}))}); }
+    for (int i = (int)chain.size() - 1; i >= 0; i--) { asked = Present(MkApp(W(CORE(thinking)), {Ref(chain[i]), asked})); }
+    if (so) { return MkApp(W(CORE(yes)), {Speakable(asked, said)}); }
+    if (id && HeadNode(c) == CORE(being)) {  //No, Mary thinks the marble is in the basket
+      if (uint32_t at = Spot(id, v)) { return MkApp(W(CORE(no_interjection)), {say(MkApp(Head(c), {Arg(c, 1), at}))}); }
     }
     (void)outer;
-    return MkApp(Word("no", "interjection"), {say(neg ? c : Negated(c))});
+    return MkApp(W(CORE(no_interjection)), {say(neg ? c : Negated(c))});
   }
 
   /******************** IMAGINING ***********************/
@@ -7692,7 +7701,7 @@ struct World {
     if ((h == "would" || h == "could") && x.args.size() == 2) {
       uint32_t c = x.args[1];
       if (Name(Head(c)) == "PERFECT" && Arity(c) == 1) { perfect = true; c = Arg(c, 1); }
-      if (h == "could") { return perfect ? MkApp(MkSym(syms.Get("PAST")), {MkApp(Word("can", "modal"), {c})}) : MkApp(Word("can", "modal"), {c}); }
+      if (h == "could") { return perfect ? MkApp(MkSym(syms.Get("PAST")), {MkApp(W(CORE(can)), {c})}) : MkApp(W(CORE(can)), {c}); }
       return MkApp(MkSym(syms.Get(perfect ? "PAST" : "PRESENT")), {c});
     }
     std::vector<uint32_t> a;
@@ -7709,13 +7718,13 @@ struct World {
     bool can = (x.args.size() == 2 && h == "can") || (tag && could);  //could Tweety fly? Yes, Tweety could fly
     if (tag || can) {
       uint32_t c = x.args[1];
-      if (tag && Name(Head(c)) == "probably" && Arity(c) == 1) { return MkApp(Word("probably", "adverb"), {Would(MkApp(x.args[0], {Arg(c, 1)}), perfect, could)}); }
+      if (tag && NodeOf(Head(c)) == CORE(probably) && Arity(c) == 1) { return MkApp(W(CORE(probably)), {Would(MkApp(x.args[0], {Arg(c, 1)}), perfect, could)}); }
       bool pf = perfect || h == "PAST";
-      if (tag && Name(Head(c)) == "can" && Arity(c) == 1) { can = true; c = Arg(c, 1); }
+      if (tag && NodeOf(Head(c)) == CORE(can) && Arity(c) == 1) { can = true; c = Arg(c, 1); }
       bool neg = false;
-      if (Name(Head(c)) == "not" && Arity(c) == 1) { neg = true; c = Arg(c, 1); }
+      if (NodeOf(Head(c)) == CORE(not_) && Arity(c) == 1) { neg = true; c = Arg(c, 1); }
       if (pf) { c = MkApp(MkSym(syms.Get("PERFECT")), {c}); }
-      if (neg) { c = MkApp(Word("not", ""), {c}); }
+      if (neg) { c = MkApp(W(CORE(not_)), {c}); }
       return MkApp(Word(can ? "could" : "would", ""), {c});
     }
     std::vector<uint32_t> a;
@@ -7860,7 +7869,7 @@ struct World {
     for (const Fact& f : facts) { if (f.line == ln) { last = std::max(last, f.when); } }
     float p = 0;
     for (const Outcome& o : Forecast(ln, last)) { if (Serves(o.aim, c) || Serves(c, o.aim)) { p = std::max(p, o.p); } }
-    if (p >= SURE_AT) { return MkApp(Word("yes", "interjection"), {said}); }
+    if (p >= SURE_AT) { return MkApp(W(CORE(yes)), {said}); }
     if (p > 0) { return Probably(said); }
     if (!deny) { return 0; }
     return Probably(Negated(said));
@@ -7916,7 +7925,7 @@ struct World {
     uint32_t in = Arg(t, 1);
     if (Name(Head(in)) != "FUTURE" || Arity(in) != 1) { return false; }
     uint32_t c = Arg(in, 1);
-    return HeadName(c) == "happening" && Arity(c) == 1 && IsWhat(Arg(c, 1));
+    return HeadNode(c) == CORE(happening) && Arity(c) == 1 && IsWhat(Arg(c, 1));
   }
   //A question what someone will do (what will the dog do?): who, else 0
   uint32_t DoQ(uint32_t t) {
@@ -7924,7 +7933,7 @@ struct World {
     uint32_t in = Arg(t, 1);
     if (Name(Head(in)) != "FUTURE" || Arity(in) != 1) { return 0; }
     uint32_t c = Arg(in, 1);
-    if (HeadName(c) != "doing" || Arity(c) != 2 || !IsWhat(Arg(c, 2))) { return 0; }
+    if (HeadNode(c) != CORE(doing) || Arity(c) != 2 || !IsWhat(Arg(c, 2))) { return 0; }
     asking = true;
     uint32_t r = Resolve(Arg(c, 1));
     asking = false;
@@ -7937,7 +7946,7 @@ struct World {
     uint32_t asked = Demodal(q, perfect);
     bool modal = asked != q;  //would / could: answered as what would be
     bool could = false;
-    for (uint32_t u = q; T(u).k == TK::App && !could; u = T(u).args.back()) { could = Name(Head(u)) == "could"; if (Arity(u) < 1) { break; } }
+    for (uint32_t u = q; T(u).k == TK::App && !could; u = T(u).args.back()) { could = NodeOf(Head(u)) == CORE(could); if (Arity(u) < 1) { break; } }
     std::vector<uint32_t> ss;
     for (uint32_t p : sups) {  //if Tweety had wings, could it fly? the past of a supposition is now (had been: then)
       bool pf = false;
@@ -7949,7 +7958,7 @@ struct World {
     if (Name(Head(asked)) == "QUESTION" && Arity(asked) == 1) {
       bool n = false;
       uint32_t c = Untensed(Arg(asked, 1), n);
-      what = HeadName(c) == "happening" && Arity(c) == 1 && IsWhat(Arg(c, 1));
+      what = HeadNode(c) == CORE(happening) && Arity(c) == 1 && IsWhat(Arg(c, 1));
     }
     std::vector<Outcome> before = Expected(line);  //what's expected as things are: what would happen is what differs
     bool noted = facts.logs && ents.logs;
@@ -7989,7 +7998,7 @@ struct World {
     took = false;
     Term x = T(t);
     std::string h = Name(Head(t));
-    if (x.k == TK::App && x.args.size() == 3 && tree.Name(NodeOf(x.args[0])) == "if" && IsClause(x.args[2])) {
+    if (x.k == TK::App && x.args.size() == 3 && (NodeOf(x.args[0])) == CORE(if_) && IsClause(x.args[2])) {
       if (Name(x.args[1]) == "_") { supposed.push_back(x.args[2]); took = true; return 0; }  //if Tweety had wings, ...
       if (Name(Head(x.args[1])) == "QUESTION") {  //what would happen if the wolf was not hungry? would Tweety fly if ...
         std::vector<uint32_t> s = supposed;
@@ -8003,7 +8012,7 @@ struct World {
       uint32_t v = T(c).k == TK::App ? NodeOf(Head(c)) : 0;
       if (v && tree.Flag(v, "imagines") && IsClause(T(c).args.back())) { supposed.push_back(T(c).args.back()); took = true; return 0; }
     }
-    if (!supposed.empty() && (h == "QUESTION" || (tree.Name(NodeOf(Head(t))) == "where" && Arity(t) == 1))) { took = true; return Imagine(supposed, t); }
+    if (!supposed.empty() && (h == "QUESTION" || ((NodeOf(Head(t))) == CORE(where) && Arity(t) == 1))) { took = true; return Imagine(supposed, t); }
     return 0;
   }
 
@@ -8032,7 +8041,7 @@ struct World {
       uint32_t id = Puts(h.c, pl, pn);
       if (!id || std::ranges::find(placed, id) != placed.end()) { continue; }
       placed.push_back(id);
-      if (uint32_t at = Spot(id, v)) { out.push_back(Speakable(Present(MkApp(Word("being", "action"), {Ref(id), at})), said)); }
+      if (uint32_t at = Spot(id, v)) { out.push_back(Speakable(Present(MkApp(W(CORE(being)), {Ref(id), at})), said)); }
     }
     return out;
   }
@@ -8062,7 +8071,7 @@ struct World {
   uint32_t NeedOf(const Fact& f) const {
     bool neg = false, near = false;
     uint32_t c = Told(f, neg, near);
-    if (neg || T(c).k != TK::App || Arity(c) != 2 || tree.Name(NodeOf(Head(c))) != "being") { return 0; }
+    if (neg || T(c).k != TK::App || Arity(c) != 2 || (NodeOf(Head(c))) != CORE(being)) { return 0; }
     uint32_t who = RefId(Arg(c, 1));
     if (!Animate(who)) { return 0; }
     if (uint32_t aim = Seeks(Arg(c, 2), who)) { return aim; }
@@ -8081,7 +8090,7 @@ struct World {
     h.act = f.term;
     h.owner = who;
     h.aim = aim;
-    h.claim = MkApp(tense, {MkApp(Word("wanting", "action"), {Ref(who), aim})});
+    h.claim = MkApp(tense, {MkApp(W(CORE(wanting)), {Ref(who), aim})});
     h.prior = NEED_P;
     h.when = f.when;
     h.line = f.line;
@@ -8118,12 +8127,12 @@ struct World {
     for (const Fact& f : facts) {  //I am a mathematician: what it's told they are, the latest
       bool neg = false;
       uint32_t c = Untensed(f.term, neg);
-      if (neg || f.generic || !f.sure.Believed() || HeadName(c) != "being" || Arity(c) != 2 || RefId(Arg(c, 1)) != id) { continue; }
+      if (neg || f.generic || !f.sure.Believed() || HeadNode(c) != CORE(being) || Arity(c) != 2 || RefId(Arg(c, 1)) != id) { continue; }
       uint32_t w = KindWord(Arg(c, 2)), n = w ? NodeOf(w) : 0;
-      if (n && tree.Branch(n) == "noun" && (!ents[id].kind || tree.IsAnc(n, ents[id].kind))) { told = n; }
+      if (n && tree.BranchNode(n) == CORE(noun) && (!ents[id].kind || tree.IsAnc(n, ents[id].kind))) { told = n; }
     }
     if (told) { return told; }
-    return ents[id].kind ? ents[id].kind : IsPerson(ents[id]) ? Concept("person") : 0;
+    return ents[id].kind ? ents[id].kind : IsPerson(ents[id]) ? CORE(person) : 0;
   }
   //The kind a subject term is: a referent's kind, or the kind a(pig) names
   uint32_t KindOfTerm(uint32_t s) const {
@@ -8138,8 +8147,8 @@ struct World {
     if (wants.empty() && avoids.empty()) { return -1; }
     auto same = [&](uint32_t a) { return a == s || (RefId(a) && RefId(a) == RefId(s)) || (!RefId(s) && KindWord(a) && KindWord(a) == KindWord(s)); };
     auto in = [](const std::vector<std::string>& l, const std::string& w) { return std::ranges::find(l, w) != l.end(); };
-    if (T(c).k == TK::App && Arity(c) == 1 && Name(Head(c)) == "not") { int w = KindWants(k, s, Arg(c, 1)); return w < 0 ? w : 1 - w; }  //not to be hungry
-    if (HeadName(c) == "being" && Arity(c) == 2 && same(Arg(c, 1))) {
+    if (T(c).k == TK::App && Arity(c) == 1 && NodeOf(Head(c)) == CORE(not_)) { int w = KindWants(k, s, Arg(c, 1)); return w < 0 ? w : 1 - w; }  //not to be hungry
+    if (HeadNode(c) == CORE(being) && Arity(c) == 2 && same(Arg(c, 1))) {
       std::string a = NodeName(Arg(c, 2));
       if (in(avoids, a)) { return 0; }
       if (in(wants, a)) { return 1; }
@@ -8157,18 +8166,18 @@ struct World {
   //What s (of kind k) wants as its kind does, said: wanting(s, living(s)), and not wanting the states it avoids
   std::vector<uint32_t> KindGoalsOf(uint32_t k, uint32_t s) const {
     std::vector<uint32_t> out;
-    uint32_t w = Word("wanting", "action");
+    uint32_t w = W(CORE(wanting));
     for (const std::string& v : KindList(k, "wants")) {
       uint32_t n = Concept(v.c_str());
-      if (n && tree.Branch(n) == "action") { out.push_back(MkApp(w, {s, MkApp(Word(v, "action"), {s})})); }
+      if (n && tree.BranchNode(n) == CORE(action)) { out.push_back(MkApp(w, {s, MkApp(Word(v, "action"), {s})})); }
     }
     std::vector<uint32_t> as;
     for (const std::string& v : KindList(k, "avoids")) { if (!tree.SensesOf(v).empty()) { as.push_back(Word(v, "adjective")); } }
     if (!as.empty()) {
-      //uint32_t st = as.size() == 1 ? as[0] : MkApp(Word("or", "conjunction"), as);
+      //uint32_t st = as.size() == 1 ? as[0] : MkApp(W(CORE(or_)), as);
       uint32_t st = as.back();  //hungry or (thirsty or (tired or cold)), as read
-      for (int i = (int)as.size() - 2; i >= 0; i--) { st = MkApp(Word("or", "conjunction"), {as[i], st}); }
-      out.push_back(Negated(MkApp(w, {s, MkApp(Word("being", "action"), {s, st})})));
+      for (int i = (int)as.size() - 2; i >= 0; i--) { st = MkApp(W(CORE(or_)), {as[i], st}); }
+      out.push_back(Negated(MkApp(w, {s, MkApp(W(CORE(being)), {s, st})})));
     }
     return out;
   }
@@ -8176,7 +8185,7 @@ struct World {
   std::vector<uint32_t> KindGoals(uint32_t id, uint32_t k) {
     uint32_t sub = 0;
     if (id) { sub = Ref(id); k = KindOfTerm(sub); }
-    else if (k) { uint32_t sn = tree.nodes[k].name; sub = MkApp(Word("a", ""), {MkWord(tree.senses[sn].sym, sn)}); }
+    else if (k) { uint32_t sn = tree.nodes[k].name; sub = MkApp(W(CORE(a)), {MkWord(tree.senses[sn].sym, sn)}); }
     std::vector<bool> said(ents.size(), true);
     std::vector<uint32_t> out;
     for (uint32_t g : KindGoalsOf(k, sub)) { out.push_back(Speakable(Present(g), said)); }
@@ -8208,20 +8217,20 @@ struct World {
           if (p > best) { best = p; aim = g.aim; }
         }
         if (aim) {
-          uint32_t a = Present(MkApp(Word("wanting", "action"), {s, aim}));
+          uint32_t a = Present(MkApp(W(CORE(wanting)), {s, aim}));
           return Speakable(best >= SURE_AT ? a : Probably(a), said);
         }
       }
       std::vector<uint32_t> gs = KindGoalsOf(k, s);
       if (gs.empty()) { return 0; }
       for (uint32_t& g : gs) { g = Present(g); }
-      return Speakable(gs.size() == 1 ? gs[0] : MkApp(Word("and", "conjunction"), gs), said);
+      return Speakable(gs.size() == 1 ? gs[0] : MkApp(W(CORE(and_)), gs), said);
     }
     if (!IsClause(x)) { return 0; }
     int w = KindWants(k, s, x);
     if (w < 0) { return 0; }
-    if ((w == 1) != neg) { return MkApp(Word("yes", "interjection"), {Speakable(r, said)}); }
-    return MkApp(Word("no", "interjection"), {Speakable(Present(w == 1 ? c : Negated(c)), said)});
+    if ((w == 1) != neg) { return MkApp(W(CORE(yes)), {Speakable(r, said)}); }
+    return MkApp(W(CORE(no_interjection)), {Speakable(Present(w == 1 ? c : Negated(c)), said)});
   }
   /* What who will do about a harm they foresee to themselves (from their view: OutlookOf's outcomes), if their kind
      avoids it: get away from whoever would do it. 0 if they foresee none */
@@ -8250,7 +8259,7 @@ struct World {
       if (!o.owner || o.owner == who || !o.victim || !Among(o.victim, who)) { continue; }
       if (KindWants(k, Ref(who), o.aim) != 0) { continue; }
       float p = o.p * FLEE_P;
-      uint32_t run = MkApp(Word("from", "preposition"), {MkApp(Word("away", "adverb"), {MkApp(Word("running", "action"), {Ref(who)})}), Ref(o.owner)});
+      uint32_t run = MkApp(W(CORE(from)), {MkApp(W(CORE(away)), {MkApp(W(CORE(running)), {Ref(who)})}), Ref(o.owner)});
       std::vector<bool> said(ents.size(), true);
       return Speakable(MkApp(MkSym(syms.Get("FUTURE")), {p >= SURE_AT ? run : Probably(run)}), said);
     }
@@ -8296,10 +8305,10 @@ struct World {
     if (uint32_t id = RefId(c)) { return slot(c, id < ents.size() ? ents[id].kind : 0); }
     if (Pronoun(c)) { return MkSym(syms.Get("%?")); }
     Term x = T(c);
-    if (x.k == TK::Sym) { uint32_t n = NodeOf(c); return n && tree.Branch(n) == "noun" ? slot(c, n) : c; }
+    if (x.k == TK::Sym) { uint32_t n = NodeOf(c); return n && tree.BranchNode(n) == CORE(noun) ? slot(c, n) : c; }
     if (x.k != TK::App) { return c; }
     if (!IsVerb(x.args[0]) && !IsClause(c)) {  //a noun phrase: china, a(glass), PLURAL(cup)
-      if (uint32_t w = KindWord(c); w && NodeOf(w) && tree.Branch(NodeOf(w)) == "noun") { return slot(MkSym(syms.Get("%k" + std::to_string(NodeOf(w)))), NodeOf(w)); }
+      if (uint32_t w = KindWord(c); w && NodeOf(w) && tree.BranchNode(NodeOf(w)) == CORE(noun)) { return slot(MkSym(syms.Get("%k" + std::to_string(NodeOf(w)))), NodeOf(w)); }
     }
     std::vector<uint32_t> as;
     for (int i = 1; i < x.args.size(); i++) { as.push_back(Pattern(x.args[i], roles, cause)); }
@@ -8357,7 +8366,7 @@ struct World {
       uint32_t k = SlotKind(e), best = 0;
       auto bound = [&](uint32_t id) { return std::ranges::any_of(b, [&](auto& kv) { return RefId(kv.second) == id; }); };  //another of its kind
       for (uint32_t id = FIRST_THING; id < ents.size(); id++) { if (k && ents[id].kind && tree.Is(ents[id].kind, k) && !bound(id) && (!best || ents[id].last > ents[best].last)) { best = id; } }
-      return best ? Ref(best) : k ? AKind(k) : Word("something", "");
+      return best ? Ref(best) : k ? AKind(k) : W(CORE(something));
     }
     Term x = T(e);
     if (x.k != TK::App) { return e; }
@@ -8502,12 +8511,12 @@ struct World {
       bool neg = false, near = false;
       uint32_t c = Told(f, neg, near), vc = VerbClause(c);
       uint32_t vn = vc ? NodeOf(Head(vc)) : 0;
-      //if (vn && tree.Is(vn, Concept("saying")) && Arity(vc) >= 2 && IsClause(Arg(vc, Arity(vc)))) { g *= QUOTE_W; }  //the wolf said let me come in
+      //if (vn && tree.Is(vn, CORE(saying)) && Arity(vc) >= 2 && IsClause(Arg(vc, Arity(vc)))) { g *= QUOTE_W; }  //the wolf said let me come in
       bool quoted = std::ranges::all_of(f.just, [&](const Just& j) { return j.source >= FIRST_THING && j.source < ents.size() && !ents[j.source].reference; });
-      if ((vn && tree.Is(vn, Concept("saying"))) || quoted) { g *= QUOTE_W; }  //the wolf said let me come in; the pig said no; and what they said
+      if ((vn && tree.Is(vn, CORE(saying))) || quoted) { g *= QUOTE_W; }  //the wolf said let me come in; the pig said no; and what they said
       bool used = std::ranges::any_of(facts, [&](const Fact& o) { return std::ranges::any_of(o.why, [&](const Reason& r) { return std::ranges::find(r.premises, f.term) != r.premises.end(); }); });
       bool goal = AimOf(c) != 0;
-      bool exists = vn && tree.Is(vn, Concept("existing"));  //there were three little pigs: a setting, used or not
+      bool exists = vn && tree.Is(vn, CORE(existing));  //there were three little pigs: a setting, used or not
       if (brought[i] > 0 && uses[i] == 0 && f.felt.empty() && f.surprise < SURPRISED_AT && !used && !goal && !exists) { g *= DETAIL_W; }
       f.gist = g;
     }
@@ -8560,12 +8569,12 @@ struct World {
   void Unlearn(const Fact& gone) {
     bool neg = false;
     uint32_t c = Untensed(gone.term, neg);
-    if (neg || T(c).k != TK::App || Arity(c) != 2 || HeadName(c) != "being") { return; }
+    if (neg || T(c).k != TK::App || Arity(c) != 2 || HeadNode(c) != CORE(being)) { return; }
     uint32_t id = RefId(Arg(c, 1));
     if (id < FIRST_THING || id >= ents.size()) { return; }
     for (const Fact& f : facts) { if (&f != &gone && f.Heard() && f.term == gone.term) { return; } }
     uint32_t v = Arg(c, 2), k = NodeOf(KindWord(v));
-    if (k && BranchOf(v) != "adjective" && ents[id].kind == k) { ents[id].kind = 0; return; }  //Tweety is a bird
+    if (k && BranchNodeOf(v) != CORE(adjective) && ents[id].kind == k) { ents[id].kind = 0; return; }  //Tweety is a bird
     std::erase_if(ents[id].traits, [&](uint32_t tr) { return CanonTerm(tr) == CanonTerm(v); });  //the dog is big
   }
   void Fade() {
@@ -8608,11 +8617,11 @@ struct World {
     const Entity& e = ents[id];
     bool first = !said[id];
     said[id] = true;
-    //if (id == SPEAKER) { return Word("you", "pronoun"); }
-    if (id == SPEAKER || (id == listener && id != SELF)) { return Word("you", "pronoun"); }  //whoever it's talking to ([Mary] ...)
-    if (id == SELF) { return Word("me", "pronoun"); }
+    //if (id == SPEAKER) { return W(CORE(you)); }
+    if (id == SPEAKER || (id == listener && id != SELF)) { return W(CORE(you)); }  //whoever it's talking to ([Mary] ...)
+    if (id == SELF) { return W(CORE(me)); }
     if (e.name) { return e.name; }
-    if (e.pron && std::ranges::find(e.members, SELF) != e.members.end()) { return Word("us", "pronoun"); }  //we, in thought
+    if (e.pron && std::ranges::find(e.members, SELF) != e.members.end()) { return W(CORE(us)); }  //we, in thought
     if (e.pron && e.members.empty()) {
       uint32_t s = tree.nodes[e.pron].name;
       return MkWord(tree.senses[s].sym, s);
@@ -8620,7 +8629,7 @@ struct World {
     if (!e.members.empty()) {
       std::vector<uint32_t> a;
       for (uint32_t m : e.members) { a.push_back(Words(m, said)); }
-      return MkApp(Word("and", "conjunction"), a);
+      return MkApp(W(CORE(and_)), a);
     }
     bool unique = Unique(e);
     uint32_t noun = first ? e.noun : unique ? e.head : Described(e);  //later traits are facts, said as such
@@ -8628,8 +8637,8 @@ struct World {
     bool phrase = std::ranges::any_of(e.traits, [](uint32_t tr) { return T(tr).k == TK::App; });
     if (!first && !unique && !e.ord && phrase) { noun = e.head; }  //the house of bricks: the phrase tells it apart
     uint32_t np;
-    if (e.owner == SPEAKER) { np = MkApp(Word("your", "determiner"), {noun}); }
-    else if (e.owner == SELF) { np = MkApp(Word("my", "determiner"), {noun}); }
+    if (e.owner == SPEAKER) { np = MkApp(W(CORE(your)), {noun}); }
+    else if (e.owner == SELF) { np = MkApp(W(CORE(my)), {noun}); }
     else if (e.owner && std::ranges::find(spoken, e.owner) != spoken.end()) {  //the pig saved its brothers (PROBLEM: no gender: their)
       const Entity& o = ents[e.owner];
       //np = MkApp(Word(o.plural || IsPerson(o) || IsAnimal(o) ? "their" : "its", "determiner"), {noun});
@@ -8638,7 +8647,7 @@ struct World {
     }
     else if (e.owner) { np = MkApp(MkSym(syms.Get("POSSESSIVE")), {Words(e.owner, said), noun}); }
     else if (first) { np = e.det ? MkApp(e.det, {noun}) : noun; }
-    else { np = MkApp(Word("the", "determiner"), {noun}); }
+    else { np = MkApp(W(CORE(the)), {noun}); }
     if (first || (!unique && !e.ord)) {  //a house of straw; later the house of straw, if that tells it apart
       for (uint32_t tr : e.traits) { if (T(tr).k == TK::App) { np = MkApp(Head(tr), {np, Speakable(Arg(tr, 1), said)}); } }
     }

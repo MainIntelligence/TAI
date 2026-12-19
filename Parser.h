@@ -128,8 +128,8 @@ struct Parser {
     }
     if (x.k != TK::App) { return false; }
     Term f = terms.Get(x.args[0]);
-    if (f.k == TK::Sym && f.s && tree.Branch(tree.senses[f.s].node) == "operator") { return true; }  //times(n, n)
-    if (f.k == TK::Sym && f.s && tree.Branch(tree.senses[f.s].node) == "determiner" && x.args.size() == 2) { return Numeric(x.args[1]); }  //the sum
+    if (f.k == TK::Sym && f.s && tree.BranchNode(tree.senses[f.s].node) == CORE(operator_)) { return true; }  //times(n, n)
+    if (f.k == TK::Sym && f.s && tree.BranchNode(tree.senses[f.s].node) == CORE(determiner) && x.args.size() == 2) { return Numeric(x.args[1]); }  //the sum
     if (f.k == TK::Sym && syms.Name(f.v) == "of" && x.args.size() == 3) { return Numeric(x.args[1]); }  //the sum of ...
     return false;
   }
@@ -144,7 +144,7 @@ struct Parser {
     auto fits = [&](uint32_t t, int& known) {
       bool numeric = Numeric(t);
       uint32_t s = ArgSense(t);
-      bool noun = s && tree.Branch(tree.senses[s].node) == "noun";
+      bool noun = s && tree.BranchNode(tree.senses[s].node) == CORE(noun);
       if (!numeric && !noun) { return true; }  //nothing known of it
       known++;
       for (uint32_t n : (*ex)[0]) {
@@ -163,9 +163,9 @@ struct Parser {
   static uint64_t AdjKey(uint32_t t) {
     Term x = terms.Get(t);
     if (x.k == TK::Sym) {
-      if (!x.s || tree.Branch(tree.senses[x.s].node) != "adjective") { return 0; }
+      if (!x.s || tree.BranchNode(tree.senses[x.s].node) != CORE(adjective)) { return 0; }
       int n = 0;
-      for (uint32_t s : tree.SensesOf(tree.Name(tree.senses[x.s].node))) { if (tree.Branch(tree.senses[s].node) == "adjective") { n++; } }
+      for (uint32_t s : tree.SensesOf(tree.Name(tree.senses[x.s].node))) { if (tree.BranchNode(tree.senses[s].node) == CORE(adjective)) { n++; } }
       return n > 1 ? x.s : 0;
     }
     uint64_t k = 0;
@@ -175,7 +175,7 @@ struct Parser {
   //The adjective sense of a predicate (great, COMPARATIVE(great), very(great)), 0 if none
   static uint32_t AdjSense(uint32_t a) {
     Term x = terms.Get(a);
-    if (x.k == TK::Sym) { return x.s && tree.Branch(tree.senses[x.s].node) == "adjective" ? x.s : 0; }
+    if (x.k == TK::Sym) { return x.s && tree.BranchNode(tree.senses[x.s].node) == CORE(adjective) ? x.s : 0; }
     if (x.k == TK::App && x.args.size() == 2) { return AdjSense(x.args[1]); }  //COMPARATIVE(great), very(great)
     return 0;
   }
@@ -197,10 +197,10 @@ struct Parser {
       }
       //A phrase whose object says what it attaches to (time: attaches action) mustn't modify anything else:
       //"played baseball for two hours" is about the playing, not a baseball-for-two-hours
-      if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.Branch(tree.senses[h.s].node) == "preposition" &&
+      if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.BranchNode(tree.senses[h.s].node) == CORE(preposition) &&
           !tree.Attaches(ArgSense(x.args[2]), ArgSense(x.args[1]))) { f -= MISFIT_PEN; }
       //be(n, great), be(n, than(COMPARATIVE(great), m)): the adjective's sense by what it's said of (ADJECTIVE SENSES)
-      if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.Name(tree.senses[h.s].node) == "being") {
+      if (h.k == TK::Sym && h.s && x.args.size() == 3 && (tree.senses[h.s].node) == CORE(being)) {
         uint32_t a = x.args[2], other = 0;
         Term ax = terms.Get(a);
         if (ax.k == TK::App && ax.args.size() == 3 && syms.Name(terms.Get(ax.args[0]).v) == "than") { other = ax.args[2]; a = ax.args[1]; }
@@ -222,7 +222,7 @@ struct Parser {
   //Can verb sense s take a clause (action.sent: know, say, wonder)? Unknown verbs and non-verbs: yes (not judged)
   static bool TakesClause(uint32_t s) {
     const Sense& sn = tree.senses[s];
-    if (tree.Branch(sn.node) != "action") { return true; }
+    if (tree.BranchNode(sn.node) != CORE(action)) { return true; }
     for (auto [id, w] : sn.types) { if (wtypes.types[id].name == "action.sent" || wtypes.types[id].name == "action.control") { return true; } }
     for (uint32_t o : tree.SensesOf(syms.Name(sn.sym))) { for (auto [id, w] : tree.senses[o].types) { if (wtypes.types[id].name == "action.sent") { return true; } } }
     return false;
@@ -330,7 +330,7 @@ struct Parser {
   //A bare pronoun (him, it), not a phrase built on one
   static bool Pronoun(uint32_t t) {
     Term x = terms.Get(t);
-    return x.k == TK::Sym && x.s && tree.Branch(tree.senses[x.s].node) == "pronoun";
+    return x.k == TK::Sym && x.s && tree.BranchNode(tree.senses[x.s].node) == CORE(pronoun);
   }
 
   //A sentence or a verb phrase (S, Sq, Sto\NP, ...): what composition may build on

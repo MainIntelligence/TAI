@@ -167,7 +167,7 @@ struct Context {
     e.state = tree.Flag(verb, "state");
     const Prop* d = tree.PropOf(verb, "lasts");
     uint32_t obj = x.args.size() > 2 ? About(x.args[2]) : 0;
-    if (obj && tree.Branch(obj) == "noun" && tree.PropOf(obj, "lasts")) { d = tree.PropOf(obj, "lasts"); e.source = obj; }  //play baseball: a game long
+    if (obj && tree.BranchNode(obj) == CORE(noun) && tree.PropOf(obj, "lasts")) { d = tree.PropOf(obj, "lasts"); e.source = obj; }  //play baseball: a game long
     if (d && d->range) { e.lo = d->lo; e.typ = d->typ; e.hi = d->hi; }
     return e;
   }
@@ -185,7 +185,7 @@ struct Context {
     if (x.k != TK::App) { return loose; }
     Term h = terms.Get(x.args[0]);
     uint32_t hn = h.k == TK::Sym ? NodeOf(h.s) : 0;
-    if (hn && tree.Branch(hn) == "action") {
+    if (hn && tree.BranchNode(hn) == CORE(action)) {
       out.push_back({FromVerb(x, hn, real), slot++});
       return loose;
     }
@@ -356,7 +356,7 @@ struct Context {
     if (concepts.empty()) { return; }
     Draft d{Event{}, 0};
     d.e.concepts = concepts;
-    d.e.verb = tree.Branch(concepts[0]) == "action" ? concepts[0] : 0;
+    d.e.verb = tree.BranchNode(concepts[0]) == CORE(action) ? concepts[0] : 0;
     d.e.source = concepts[0];
     const Prop* l = tree.PropOf(concepts[0], "lasts");
     if (secs > 0) { d.e.lo = d.e.typ = d.e.hi = secs; d.e.fixed = true; }
