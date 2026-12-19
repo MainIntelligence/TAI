@@ -564,6 +564,9 @@ void RunApiTests(Tally& t, const std::string& dir) {
       tai.Reply("songbirds. a finch is a bird. finches sing.");
       std::vector<std::string> lk = tai.LikelyKinds("finch");
       t.Check(asked && tai.Unnamed().empty() && lk.size() == 1 && lk[0] == "songbird (0.5)", "a made kind asked its name, named by a bare answer; LikelyKinds by some of its features", (asked ? "asked " : "not asked ") + (lk.empty() ? "" : lk[0]));
+      tai.Reply("a duck is a bird. ducks fly. ducks swim. a gull is a bird. gulls fly.");
+      std::vector<std::string> lg = tai.LikelyKinds("gull"), lf = tai.LikelyKinds("finch");
+      t.Check(lg.size() == 1 && lg[0] == "songbird (0.5)" && lf.size() == 1 && lf[0] == "songbird (0.56)", "LikelyKinds: features weighed by how telling they are", (lg.empty() ? "" : lg[0]) + " / " + (lf.empty() ? "" : lf[0]));
       tai.Forget();  //what it was told goes before the dictionary is put back: its referents' kinds are in this one
       tree = t2;
       tai.curious = cu;
