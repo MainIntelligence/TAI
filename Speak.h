@@ -128,12 +128,13 @@ struct Speaker {
   //A verb concept's spelling: its first sense used as a verb (loving => love)
   static std::string VerbLemma(uint32_t n) {
     for (uint32_t s : tree.NodeSenses(n)) {
+      if (tree.senses[s].lang != language) { continue; }  //the language spoken (Tree.h LANGUAGES)
       for (auto [ti, w] : tree.senses[s].types) {
         const std::string& c = wtypes.types[ti].cls;
         if (c == "action" || c == "aux" || c == "modal") { return Lower(tree.Spell(s)); }
       }
     }
-    return tree.Name(n);
+    return tree.Called(n, language);
   }
 
   //The canonical word for a symbol: its concept's name (whom => who, afterwards => then), verbs by their lemma.
@@ -148,7 +149,8 @@ struct Speaker {
       return w;
     }
     uint32_t n = tree.senses[x.s].node;
-    return tree.Branch(n) == "action" ? VerbLemma(n) : tree.Name(n);
+    //return tree.Branch(n) == "action" ? VerbLemma(n) : tree.Name(n);
+    return tree.Branch(n) == "action" ? VerbLemma(n) : tree.Called(n, language);  //its word in the language spoken, not its key
   }
 
   //Pronouns: the name is the object form (me), the subject property the subject form (I)

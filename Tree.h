@@ -216,6 +216,7 @@ struct Sense {
   TypeList types;     //empty for pure concept names (concept, action, running)
   uint32_t uses = 0;  //times seen in parsed text (./tai -learn). Revoking a noun's name promotes its most used synonym
   bool live = false;
+  uint8_t lang = 0;   //the language it's a word of (TypeTree::langs; 0: English). See LANGUAGES
   bool operator==(const Sense&) const = default;
 };
 
@@ -282,8 +283,9 @@ struct TypeTree {
   //std::unordered_map<std::string, std::vector<uint32_t>> spell;  //lowercase spelling => live sense IDs
   LogMap<std::unordered_map<std::string, std::vector<uint32_t>>> spell;  //lowercase spelling => live sense IDs
   std::string tail;                                              //comment lines after the last node
+  std::vector<std::string> langs{"en"};                          //languages its words are in (LANGUAGES)
   //The mind's own dictionary: what changes in it is noted (Undo.h)
-  void Note() { nodes.logs = senses.logs = spell.logs = true; Watch(roots); Watch(tail); }
+  void Note() { nodes.logs = senses.logs = spell.logs = true; Watch(roots); Watch(tail); Watch(langs); }
   bool operator==(const TypeTree&) const = default;
 
   /******************** LOOKUP ***********************/
@@ -310,6 +312,44 @@ struct TypeTree {
     return out;
   }
 
+  /******************** LANGUAGES ***********************/
+  /* Concepts aren't words. A concept is its node; its name sense is its key, how the code and the dictionary's text
+     refer to it, and what a meaning holds in normal form (CanonTerm: every word for it => its key). Words are senses,
+     each in a language (Sense.lang: langs, en first): the name sense is also an English word when it has word types
+     (dog: thing); without them it's a key only (running, unnamed bird 1 once it's called songbird). Synonyms are words
+     of any language (= [fr] chien: thing). Reading takes the words of the language being read (WordSenses); speaking
+     says a concept by its word in the language spoken (WordFor, Called), its key when it has none; the code finds
+     concepts by key (Find: keys first), so a word of another language never stands for one (chat: talk, not cat).
+     PROBLEM: grammar (types.txt, Parser, Speak's word order and endings, irregular.txt) is still English's only */
+  int LangId(const std::string& l) {
+    for (int i = 0; i < langs.size(); i++) { if (langs[i] == l) { return i; } }
+    if (langs.size() >= 255) { return -1; }
+    langs.push_back(l);
+    return (int)langs.size() - 1;
+  }
+  int LangOf(const std::string& l) const {
+    for (int i = 0; i < langs.size(); i++) { if (langs[i] == l) { return i; } }
+    return -1;
+  }
+  bool IsKey(uint32_t s) const { return s && senses[s].live && nodes[senses[s].node].name == s; }
+  bool IsWord(uint32_t s) const { return s && senses[s].live && !senses[s].types.empty(); }
+  //Senses spelled w that are words of language lg (a key without word types isn't one)
+  std::vector<uint32_t> WordSenses(const std::string& w, int lg) const {
+    std::vector<uint32_t> out;
+    for (uint32_t s : SensesOf(w)) { if (IsWord(s) && senses[s].lang == lg) { out.push_back(s); } }
+    return out;
+  }
+  //The word concept n is said with in language lg: its name if that's a word of lg, else its first synonym in lg; 0 if none
+  uint32_t WordFor(uint32_t n, int lg) const {
+    if (!n || !nodes[n].live) { return 0; }
+    uint32_t k = nodes[n].name;
+    if (IsWord(k) && senses[k].lang == lg) { return k; }
+    for (uint32_t s : nodes[n].syns) { if (IsWord(s) && senses[s].lang == lg) { return s; } }
+    return 0;
+  }
+  //What n is called in language lg: its word, else its key
+  std::string Called(uint32_t n, int lg = 0) const { uint32_t s = WordFor(n, lg); return s ? Spell(s) : Name(n); }
+
   /* A concept from a reference:  word         (must have one sense)
                                   word@parent  (the sense whose concept is under parent: bat@animal)
                                   #id          (concept ID)
@@ -324,9 +364,13 @@ struct TypeTree {
     size_t at = ref.find('@', 1);
     std::string word = ref.substr(0, at), par = at == std::string::npos ? "" : Lower(ref.substr(at + 1));
     std::vector<uint32_t> hits;
-    for (uint32_t s : SensesOf(word)) {
-      uint32_t n = senses[s].node;
-      if (par.empty() || (nodes[n].parent && Lower(Name(nodes[n].parent)) == par)) { hits.push_back(n); }
+    for (int keys = 1; keys >= 0 && hits.empty(); keys--) {  //a concept's key first, then any word for it (LANGUAGES)
+      for (uint32_t s : SensesOf(word)) {
+        uint32_t n = senses[s].node;
+        if (keys && !IsKey(s)) { continue; }
+        if (std::ranges::find(hits, n) != hits.end()) { continue; }
+        if (par.empty() || (nodes[n].parent && Lower(Name(nodes[n].parent)) == par)) { hits.push_back(n); }
+      }
     }
     if (hits.size() == 1) { return hits[0]; }
     if (hits.empty()) { err = "no word '" + ref + "'"; return 0; }
@@ -945,9 +989,11 @@ struct TypeTree {
   }
 
   //Another word for concept n. Returns the sense ID, 0 + err if n already has that word
-  uint32_t AddSyn(const std::string& w, uint32_t n, const TypeList& tl, std::string& err, uint32_t sid = 0) {
-    if (SenseIn(w, n)) { err = "'" + w + "' is already a word for " + Name(n); return 0; }
+  uint32_t AddSyn(const std::string& w, uint32_t n, const TypeList& tl, std::string& err, uint32_t sid = 0, int lg = 0) {
+    //if (SenseIn(w, n)) { err = "'" + w + "' is already a word for " + Name(n); return 0; }
+    for (uint32_t o : SensesOf(w)) { if (senses[o].node == n && senses[o].lang == lg) { err = "'" + w + "' is already a word for " + Name(n); return 0; } }
     uint32_t s = NewSense(w, n, tl, sid);
+    senses[s].lang = lg;
     nodes[n].syns.push_back(s);
     return s;
   }
@@ -999,10 +1045,10 @@ struct TypeTree {
   }
 
   //Learn another word for an existing concept (large = big). Returns the sense ID or 0 + err
-  uint32_t AddSynonym(const std::string& word, uint32_t n, const std::string& typestr, std::string& err) {
+  uint32_t AddSynonym(const std::string& word, uint32_t n, const std::string& typestr, std::string& err, int lg = 0) {
     TypeList tl;
     if (!wtypes.Parse(typestr, tl, err)) { return 0; }
-    uint32_t s = AddSyn(word, n, tl, err);
+    uint32_t s = AddSyn(word, n, tl, err, 0, lg);
     if (!s) { return 0; }
     if (CheckSense(s, err)) { return s; }
     DropSense(s);
@@ -1119,10 +1165,13 @@ struct TypeTree {
        baseball: thing (lasts 1h..2.5h..3.5h) properties, ; between them (see PROPERTIES)
        tool: thing <purpose!>                 slots, ; between them (see SLOTS): declared (! = needed) or filled
        knife: thing +weapon                   more parents (LINKS): +parent, %share when not all, ~confidence
+         = [fr] couteau: thing                a word of another language (LANGUAGES): [language] before it
        dog: thing +tool%0.01..0.99~0.6..1     some dogs are tools (not inherited: not all are)
        zorp: thing ~0.6..1                    learned, not given: how sure it is under its parent (Belief.h);
                                               a slot value can have one too: <purpose: GERUND(...) ~0.6..1>
      A homograph is just the same spelling in another place. IDs aren't written: -import numbers concepts afresh */
+  //A word of another language than English: [fr] before it
+  std::string LangTag(uint32_t s) const { return senses[s].lang ? "[" + langs[senses[s].lang] + "] " : ""; }
   std::string SenseStr(uint32_t s) const {
     const Sense& x = senses[s];
     return (x.types.empty() ? "" : " " + wtypes.Str(x.types)) + (x.uses ? " #" + std::to_string(x.uses) : "");
@@ -1135,7 +1184,8 @@ struct TypeTree {
            (ex.empty() ? "" : " " + ex) + (rl.empty() ? "" : " " + rl) + (pr.empty() ? "" : " " + pr) + (sl.empty() ? "" : " " + sl) +
            (nodes[n].sure.Given() ? "" : " ~" + nodes[n].sure.Str()) + LinksStr(n) +
            (x.uses ? " #" + std::to_string(x.uses) : "") + "\n";
-    for (uint32_t s : nodes[n].syns) { out += std::string(depth * 2 + 2, ' ') + "= " + Spell(s) + ":" + SenseStr(s) + "\n"; }
+    //for (uint32_t s : nodes[n].syns) { out += std::string(depth * 2 + 2, ' ') + "= " + Spell(s) + ":" + SenseStr(s) + "\n"; }
+    for (uint32_t s : nodes[n].syns) { out += std::string(depth * 2 + 2, ' ') + "= " + LangTag(s) + Spell(s) + ":" + SenseStr(s) + "\n"; }
     for (uint32_t k : nodes[n].kids) { Emit(k, depth + 1, out); }
   }
 
@@ -1164,6 +1214,12 @@ struct TypeTree {
       for (int i = 0; i < b; i++) { indent += line[i] == '\t' ? 2 : 1; }
       bool syn = line.compare(b, 2, "= ") == 0;
       if (syn) { b += 2; }
+      int lg = 0;  //= [fr] chien: thing (LANGUAGES)
+      if (syn && line.compare(b, 1, "[") == 0) {
+        size_t e = line.find(']', b);
+        if (e == std::string::npos || (lg = LangId(line.substr(b + 1, e - b - 1))) < 0) { bad("bad language: " + line); continue; }
+        b = line.find_first_not_of(' ', e + 1);
+      }
       std::string sl;  //<slots> first: their meanings have ( ) and : in them
       if (size_t ls = line.find('<', b), rs = line.rfind('>'); ls != std::string::npos && rs != std::string::npos && rs > ls) {
         sl = line.substr(ls + 1, rs - ls - 1);
@@ -1211,7 +1267,7 @@ struct TypeTree {
       if (syn) {
         if (stack.empty()) { bad("synonym with no concept above it: " + line); continue; }
         if (!ex.empty() || !rl.empty() || !pr.empty() || !sl.empty()) { bad("expectations, topics, properties and slots go on the concept's line, not a synonym's: " + line); continue; }
-        uint32_t s = AddSyn(word, stack.back().second, tl, err);
+        uint32_t s = AddSyn(word, stack.back().second, tl, err, 0, lg);
         if (!s) { bad(err); continue; }
         senses[s].uses = uses;
         continue;
@@ -1287,13 +1343,15 @@ struct TypeTree {
                         slot value shares (v11): after each slot's confidence, share lo, hi in thousandths
                         told shares (v12): after that, the share it was said to have, lo, hi
                         knowledge bits (v13): after that, count of 64-bit words, the words
+       languages (v14), after the tail: count, names (string table), then count of senses in another language than
+         English, per sense: sense ID, language index
      term: 0 word: sense ID, spelling   1 symbol (tag, guessed word): name   2 application: arg count, function, args
            3 variable
        tail comment
      sense: sense ID, spelling, type count, per type: type name, weight * 100 (0.3 => 30), then uses
      Spellings, comments and type names are indexes into the string table, so each is stored once.
      Concept and sense IDs are kept, so they mean the same thing every run */
-  static constexpr uint8_t BIN_VERSION = 13;  //6 (no slots), 7 (slot values as text), 8 (no confidence), 9 (one parent), 10-12 load
+  static constexpr uint8_t BIN_VERSION = 14;  //14: languages  //6 (no slots), 7 (slot values as text), 8 (no confidence), 9 (one parent), 10-12 load
 
   struct BinOut {
     std::vector<uint8_t> body;
@@ -1461,6 +1519,12 @@ struct TypeTree {
       for (const Link& l : x.also) { o.U(l.parent); o.Sure_({l.share.lo, l.share.hi}); o.Sure_(l.sure); }
     }
     o.Str(tail);
+    o.U(langs.size());
+    for (const std::string& l : langs) { o.Str(l); }
+    std::vector<uint32_t> other;
+    for (uint32_t s = 1; s < senses.size(); s++) { if (senses[s].live && senses[s].lang) { other.push_back(s); } }
+    o.U(other.size());
+    for (uint32_t s : other) { o.U(s); o.U(senses[s].lang); }
     std::vector<uint8_t> out{'T', 'A', 'I', 'D', BIN_VERSION};
     BinOut::Var(out, o.strs.size() - 1);
     for (int i = 1; i < o.strs.size(); i++) {
@@ -1573,6 +1637,19 @@ struct TypeTree {
       }
     }
     tail = in.Str();
+    if (b[4] >= 14) {  //languages
+      uint64_t nl = in.U();
+      if (nl < 1 || nl > 255) { in.bad = true; }
+      langs.clear();
+      for (uint64_t k = 0; k < nl && !in.bad; k++) { langs.push_back(in.Str()); }
+      uint64_t no = in.U();
+      if (no > senses.size()) { in.bad = true; }
+      for (uint64_t k = 0; k < no && !in.bad; k++) {
+        uint32_t s = in.U(), l = in.U();
+        if (s >= senses.size() || !senses[s].live || l >= langs.size()) { in.bad = true; break; }
+        senses[s].lang = l;
+      }
+    }
     for (uint32_t n : ids) {  //expectations may name concepts stored after them, so check once all are in
       for (auto& slot : nodes[n].expect) {
         for (uint32_t e : slot) { if (!e || e >= nodes.size() || !nodes[e].live) { in.bad = true; } }
@@ -1609,6 +1686,7 @@ struct TypeTree {
 };
 
 inline TypeTree tree;
+inline int language = 0;  //the language read and spoken: an index into tree.langs (LANGUAGES)
 
 //The global tree's meaning text (TypeTree::MeaningStr / ParseMeaning)
 inline std::string MeaningStr(uint32_t t) { return tree.MeaningStr(t); }

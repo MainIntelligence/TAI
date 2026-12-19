@@ -901,3 +901,8 @@ DONE 2026-12-15 LETTER EXPONENTS (Math.h Poly POWERS: IsPow, Pow, PowOf, MergePo
  PROBLEM: still no limits (0.999… = 1: needs a limit operation, or x = 0.999…, 10x − x = 9 with a shift rule), no
    existence statements (positional numerals: every number below bᴺ has N digits, the witness by division)
  PROBLEM: spoken powers (two to the n, two to the power of n) aren't read
+ LANGUAGES (Tree.h): concepts are keys, words are senses in a language
+ PROBLEM: grammar is English only: types.txt word types, Parser patterns, Lexicon morphology and irregular.txt, Speak's word order, endings and grammar words (the, that, of) need to be per-language data
+ PROBLEM: code still compares keys as strings (Concept("behavior"), Word("being", "action"), HeadName == "calling"): fine as identifiers, but core concepts could be resolved once into constants
+ PROBLEM: WordNet, glosses and definitions are English; a concept with no word in the language spoken is said by its key
+ PROBLEM: no flavor in meanings yet (topic/focus, politeness, indirect requests): read-back is many to one (step 3)

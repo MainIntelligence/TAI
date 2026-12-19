@@ -307,8 +307,10 @@ void RunTreeTests(Tally& t) {
   t.Check(gernames, "all verb concepts are gerund-named");
 
   //Homographs: one spelling, several concepts
-  t.Check(!node("like") && node("like@feeling") && node("like@preposition") && node("like@feeling") != node("like@preposition"),
-          "like is two concepts: liking (verb) and like (preposition)");
+  //t.Check(!node("like") && node("like@feeling") && node("like@preposition") && node("like@feeling") != node("like@preposition"),
+  //        "like is two concepts: liking (verb) and like (preposition)");
+  t.Check(node("like") == node("like@preposition") && node("like@feeling") && node("like@preposition") && node("like@feeling") != node("like@preposition"),
+          "like is two concepts: liking (verb) and like (preposition); like the key is the preposition's (Tree.h LANGUAGES)");
   t.Check(tree.SensesOf("bat").size() == 2 && isa("bat", "animal") && tree.IsA(sense("bat@tool"), node("tool")) && !tree.IsA(sense("bat@tool"), node("animal")),
           "bat the animal and bat the club");
   t.Check(tree.SensesOf("building").size() == 2 && node("building@place") && node("building@making"), "building: a place, and the gerund of build");
@@ -571,6 +573,21 @@ void RunApiTests(Tally& t, const std::string& dir) {
       tree = t2;
       tai.curious = cu;
     }
+    {  //words are in languages; concepts are keys (Tree.h LANGUAGES); the dictionary put back after
+      TypeTree t2 = tree;
+      bool w1 = tai.Word("chien", "dog", "fr") && tai.Word("chat", "cat", "fr");
+      std::string ws = tai.Words("dog"), cf = tai.Called("cat", "fr"), ce = tai.Called("cat", "en");
+      std::vector<std::string> rd{tai.Translate("the chien barks")};
+      bool unknown = rd[0].find("chien*") != std::string::npos;  //not an English word
+      TypeTree tx{}, tb{};
+      bool text = tx.FromText(tree.Text()) && tx.WordFor(tx.Find("dog", tai.err), tx.LangOf("fr")) && tx.Spell(tx.WordFor(tx.Find("dog", tai.err), tx.LangOf("fr"))) == "chien";
+      bool bin = tb.FromBytes(tree.Bytes()) && tb.Spell(tb.WordFor(tb.Find("cat", tai.err), tb.LangOf("fr"))) == "chat";
+      bool lang = tai.Language("fr") && tai.Language() == "fr";
+      tai.Language("en");
+      t.Check(w1 && ws == "dog (en), chien (fr)" && cf == "chat" && ce == "cat" && unknown && text && bin && lang, "Word / Words / Called / Language: words of other languages for the same concepts; read only in the language read; kept in both forms",
+              ws + " / " + cf + " / " + (rd.empty() ? "" : rd[0]) + " / " + std::to_string(text) + std::to_string(bin));
+      tree = t2;
+    }
     tai.Forget();
     tai.Forget();  //goals every animal has (World.h KIND GOALS)
     std::vector<std::string> wd = tai.Wants("dog");
@@ -802,6 +819,7 @@ int TreeCommand(Tai& tai, const std::string& cmd, const std::vector<std::string>
   bool ok = false;
   if (cmd == "-define" && args.size() >= 3) { NoteSynonym(tai, args[1]); ok = tai.Define(args[0], args[1], join(2)); }
   else if (cmd == "-synonym" && args.size() >= 3) { NoteSynonym(tai, args[1]); ok = tai.Synonym(args[0], args[1], join(2)); }
+  else if (cmd == "-word" && args.size() >= 3) { ok = tai.Word(args[1], args[2], args[0], join(3)); }  //-word fr chien dog [types]
   else if (cmd == "-expect" && args.size() >= 1) { NoteSynonym(tai, args[0]); ok = tai.Expect(args[0], rest); }
   else if (cmd == "-relate" && args.size() >= 1) { NoteSynonym(tai, args[0]); ok = tai.Relate(args[0], rest); }
   else if (cmd == "-prop" && args.size() >= 2) { NoteSynonym(tai, args[0]); ok = tai.SetProp(args[0], join(1)); }
@@ -1001,7 +1019,8 @@ int main(int argc, char** argv) {
       if (i + 1 >= argc) { std::cout << tai.ExportText(); return 0; }
       return tai.Export(argv[i + 1]) ? 0 : (std::cerr << tai.err << "\n", 1);
     }
-    else if (a == "-define" || a == "-synonym" || a == "-expect" || a == "-relate" || a == "-prop" || a == "-unprop" || a == "-observe" || a == "-canon" || a == "-slot" || a == "-link" || a == "-unlink" || a == "-move" || a == "-revoke" || a == "-import") {
+    else if (a == "-words" && i + 1 < argc) { std::string w = tai.Words(argv[i + 1]); std::cout << (w.empty() ? tai.err : w) << "\n"; return w.empty(); }
+    else if (a == "-define" || a == "-word" || a == "-synonym" || a == "-expect" || a == "-relate" || a == "-prop" || a == "-unprop" || a == "-observe" || a == "-canon" || a == "-slot" || a == "-link" || a == "-unlink" || a == "-move" || a == "-revoke" || a == "-import") {
       return TreeCommand(tai, a, std::vector<std::string>(argv + i + 1, argv + argc));
     }
     else { sentence += a + " "; }
