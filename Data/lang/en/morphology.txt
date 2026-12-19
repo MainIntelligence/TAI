@@ -1,0 +1,46 @@
+/* English word endings (Lexicon.h MORPHOLOGY): one table for reading and writing.
+     vowels LETTERS               the letters that are vowels (V below; any other letter is a consonant, C)
+     FORMS  ENDS  OFF  ON         a word ending in ENDS takes OFF off its end and ON on in each of FORMS (, between)
+       ENDS: letters, C a consonant, V a vowel, * anything; double: one syllable ending consonant vowel consonant
+       (not w, x, y: stop, run). OFF: letters, - nothing. ON: letters, @ its last letter again (run => runn+ing)
+     Writing (Speak.h Inflect): the first rule for the form whose ENDS fits. Reading (Analyze): every rule backwards,
+     kept when the stem is a word of the dictionary that takes the form. Irregular forms are irregular.txt's
+     article WORD BEFORE...       a or an by the next word: BEFORE are its beginnings, V a vowel, * anything; first fits */
+vowels aeiou
+
+PAST,PARTICIPLE        e       -   d
+PAST,PARTICIPLE        Cy      y   ied
+PAST,PARTICIPLE        double  -   @ed
+PAST,PARTICIPLE        *       -   ed
+
+ING                    ie      ie  ying
+ING                    ee      -   ing
+ING                    ye      -   ing
+ING                    oe      -   ing
+ING                    e       e   ing
+ING                    double  -   @ing
+ING                    *       -   ing
+
+//PRESENT here is the third person singular (she goes); its other persons are the word itself (Analyze)
+PRESENT,PLURAL         s       -   es
+PRESENT,PLURAL         x       -   es
+PRESENT,PLURAL         z       -   es
+PRESENT,PLURAL         ch      -   es
+PRESENT,PLURAL         sh      -   es
+PRESENT,PLURAL         Co      -   es
+PRESENT,PLURAL         Cy      y   ies
+PRESENT,PLURAL         *       -   s
+
+COMPARATIVE            e       -   r
+COMPARATIVE            Cy      y   ier
+COMPARATIVE            double  -   @er
+COMPARATIVE            *       -   er
+SUPERLATIVE            e       -   st
+SUPERLATIVE            Cy      y   iest
+SUPERLATIVE            double  -   @est
+SUPERLATIVE            *       -   est
+
+article an   hour honest honor heir
+article a    uni use usu one eu ui
+article an   V
+article a    *
