@@ -894,3 +894,40 @@ read: Mary and Anne are here. the wolf was hungry. what does Mary expect to happ
 read: Mary and Anne are here. the wolf was hungry. Mary left. the wolf ate. what does Mary expect? does Anne think that the wolf will eat? => Mary thinks the wolf will probably eat. Anne probably does not think the wolf will eat.
 read: Mary and Anne are here. Mary left. John told Anne that he wanted to eat the cake. what does Anne expect? what does Mary expect? => Anne thinks John will probably eat the cake. I do not know.
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. what does the third pig expect? => The third pig thinks the wolf will probably eat the first pig.
+//KIND GOALS (World.h): what everything of a kind wants, never told (the dictionary's wants / avoids: animal wants living, avoids hungry thirsty tired cold); harm to it is against them; one who foresees harm to themselves (from their view) gets away
+read: does a pig want to live? => Yes, a pig wants to live.
+read: does a pig want to die? => No, a pig does not want to die.
+read: does the wolf want to be hungry? => No, the wolf does not want to be hungry.
+read: John was hungry. does John want to be hungry? => No, John does not want to be hungry.
+read: does a stone want to live? => I do not know.
+read: what does a pig want? => A pig wants to live and a pig does not want to be hungry or thirsty or tired or cold.
+read: the wolf was hungry. what does the wolf want? => The wolf probably wants to eat.
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. what will the first pig do? => The first pig will probably run away from the wolf.
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. what will the third pig do? => I do not know.
+read: Mary and Anne are here. Mary left. the wolf was hungry. the wolf came to Mary. what will Mary do? => Mary will probably run away from the wolf.
+read: Mary and Anne are here. Mary left. the wolf was hungry. the wolf came to Anne. what will Mary do? => I do not know.
+read: Mary and Anne are here. the wolf was hungry. the wolf came to Anne. what will Anne do? => Anne will probably run away from the wolf.
+//KNOWLEDGE PROFILES (World.h): what someone knows of what we know of kinds, by class (a kind's subtree, or a field: biology covers animal; math special) or item, told of them or of their kind (mathematician: knows math; children know nothing about wolves); thinking as them leaves out what they don't know
+read: birds fly. penguins do not fly. Mary knows nothing about birds. Mary is here. Tweety is a bird. Mary left. Tweety is a penguin. does Mary think Tweety flies? => I do not know.
+read: birds fly. penguins do not fly. Mary knows nothing about birds. Mary knows that birds fly. Mary is here. Tweety is a bird. does Mary think Tweety flies? => Yes, Mary thinks Tweety flies.
+read: birds fly. penguins do not fly. Mary does not know that penguins do not fly. Mary is here. Tweety is a penguin. does Mary think Tweety flies? => Yes, Mary thinks Tweety flies.
+read: birds fly. penguins do not fly. Mary is here. Tweety is a penguin. does Mary think Tweety flies? => No, Mary thinks Tweety does not fly.
+read: Mary knows nothing about wolves. Mary and Anne are here. a wolf came to Mary. what will Mary do? => I do not know.
+read: Mary knows nothing about biology. Mary and Anne are here. a wolf came to Mary. what will Mary do? => I do not know.
+read: Mary knows nothing about biology. Mary knows about wolves. Mary and Anne are here. a wolf came to Mary. what will Mary do? => Mary will probably run away from the wolf.
+read: children know nothing about wolves. Mary is a child. a wolf came to Mary. what will Mary do? => I do not know.
+read: children know nothing about wolves. Mary is a child. Mary knows about wolves. a wolf came to Mary. what will Mary do? => Mary will probably run away from the wolf.
+read: Mary knows nothing about birds. does Mary know about birds? => No, Mary does not know about birds.
+read: Mary knows nothing about birds. does Mary know that birds fly? => No, Mary does not know birds fly.
+read: Mary is a mathematician. does Mary know math? => Yes, Mary knows math.
+read: does John know math? => John probably does not know math.
+read: does John know about birds? => John probably knows about birds.
+read: John is a doctor. does John know medicine? => Yes, John knows medicine.
+reply: I am a mathematician. prove that 1 + 3 + ... + (2n+1) = (n+1)^2 => By induction on n. When n = 0, 1 + 3 + … + (2n + 1) = 1 and (n + 1)² = 1. Suppose 1 + 3 + … + (2k + 1) = (k + 1)², for some number k. When n = k + 1, 1 + 3 + … + (2n + 1) = 1 + 3 + … + (2k + 1) + 2k + 3. That is k² + 4k + 4, because 1 + 3 + … + (2k + 1) = (k + 1)². And (n + 1)² = k² + 4k + 4 too. So 1 + 3 + … + (2n + 1) = (n + 1)².
+//ABSTRACTION (World.h): three kinds under one parent sharing two features of their own (sparrows, robins, crows fly and sing) make an unnamed kind between (unnamed bird 1) that holds them; a name told for a member's kind names it (a sparrow is a songbird); a kind that comes to have them all joins
+reply: a sparrow is a bird. a robin is a bird. a crow is a bird. a penguin is a bird. sparrows fly. sparrows sing. robins fly. robins sing. crows fly. crows sing. penguins swim. do robins sing? is a crow a bird? what is a crow? => Yes, robins sing. Yes, a crow is a bird. A crow is a bird.
+reply: a sparrow is a bird. a robin is a bird. a crow is a bird. a penguin is a bird. sparrows fly. sparrows sing. robins fly. robins sing. crows fly. crows sing. penguins swim. a sparrow is a songbird. is a robin a songbird? do songbirds sing? => Yes, a robin is a songbird. Yes, songbirds sing.
+reply: a sparrow is a bird. a robin is a bird. a crow is a bird. a penguin is a bird. sparrows fly. sparrows sing. robins fly. robins sing. crows fly. crows sing. penguins swim. a sparrow is a songbird. a finch is a bird. finches fly. finches sing. is a finch a songbird? => Yes, a finch is a songbird.
+reply: a sparrow is a bird. a robin is a bird. a crow is a bird. a penguin is a bird. sparrows fly. sparrows sing. robins fly. robins sing. crows fly. crows sing. penguins swim. a sparrow is a songbird. a blackbird is a songbird. does a blackbird fly? => Yes, a blackbird flies.
+reply: a sparrow is a bird. a robin is a bird. a crow is a bird. a penguin is a bird. sparrows fly. sparrows sing. robins fly. robins sing. crows fly. crows sing. penguins swim. is a penguin a bird? does a penguin sing? => Yes, a penguin is a bird. I do not know.
+reply: a fox is an animal. a lion is an animal. a tiger is an animal. a cow is an animal. foxes are beautiful. foxes hunt. lions are beautiful. lions hunt. tigers are beautiful. tigers hunt. cows eat grass. is a tiger beautiful? do lions hunt? is a cow beautiful? what is a fox? => Yes, a tiger is beautiful. Yes, lions hunt. I do not know. A fox is an animal.

@@ -208,6 +208,7 @@ struct World {
       return false;
     };
     if (!fiction(t)) { return; }
+    if (asThem) { return; }  //their view of a story is on the story's line (ThinkAs): once upon a time doesn't open another
     //lines.push_back({"story " + std::to_string(lines.size()), false});
     //line = lines.size() - 1;
     Branch();
@@ -1987,12 +1988,14 @@ struct World {
     }
     if (uint32_t y = st.cls && !st.key ? AdjClass(NodeOf(st.cls)) : 0) {  //wolves are carnivorous: a link to the class
       uint32_t k = Kind(st.kind, 0, sure);
-      if (k && !tree.IsAnc(k, y)) {
+      bool above = st.share.All() && k && tree.nodes[k].parent && tree.Is(tree.nodes[k].parent, y) && !tree.LinkTo(k, y);  //foxes are beautiful, and so are all of the kind they're in (ABSTRACTION): theirs already
+      if (k && !tree.IsAnc(k, y) && !above) {
         tree.SetLink(k, y, st.share, sure);
         for (Link& l : tree.nodes[k].also) { if (l.parent == y) { l.told = st.share; } }  //estimated from it (Revise)
         Domain(y);
       }
       Saw(k);
+      if (k) { Abstract(tree.nodes[k].parent); }  //(ABSTRACTION)
       return;
     }
     if (st.cls && !st.key && !st.share.All()) {  //some dogs are tools: a link to tool, not inherited
@@ -2001,6 +2004,10 @@ struct World {
       Saw(k);
       return;
     }
+    if (st.cls && !st.key && st.share.All()) {  //a sparrow is a songbird: the unnamed kind it's under is called that (ABSTRACTION)
+      uint32_t k0 = Kind(st.kind, 0, sure);
+      if (NameKind(k0, st.cls)) { Saw(k0); return; }
+    }
     uint32_t y = st.cls ? Kind(st.cls, 0, sure) : 0;
     uint32_t k = Kind(st.kind, y, sure);
     Classify(k, y, sure);
@@ -2008,6 +2015,7 @@ struct World {
     if (k && y) { std::erase_if(tree.nodes[k].also, [&](const Link& l) { return l.parent == y && tree.IsAnc(k, y); }); }  //under it now: the link goes (not one just made: a brother is also a male)
     if (k && st.key && st.val && !IsWhat(st.val) && !Given(k, st.key, st.val) && !Follows(k, st.key, st.val, st.share)) { tree.FillSlot(k, st.key, st.val, sure, st.share); }
     Saw(k);
+    if (k) { Abstract(tree.nodes[k].parent); }  //kinds sharing what their parent doesn't: a kind of their own (ABSTRACTION)
   }
 
   /* k's parent has the rule k is said to follow (birds fly; a sparrow flies): a knowledge bit on the rule instead of a
@@ -2030,6 +2038,118 @@ struct World {
       std::vector<Slot> own = tree.nodes[n].slots;
       for (const Slot& sl : own) { if (sl.val && !sl.sure.Given()) { Follows(n, sl.key, sl.val, sl.told); } }
     }
+  }
+
+  /******************** ABSTRACTION ***********************/
+  /* Kinds that share what their parent doesn't have make a kind of their own: when ABSTRACT_KINDS or more kinds under
+     one parent each have ABSTRACT_FEATURES or more of the same features of their own (a slot value for all of it:
+     sparrows fly, sparrows sing; a link to a class: wolves are carnivorous), an unnamed kind goes between them and the
+     parent (unnamed bird 1: birds that fly and sing), the features move up to it (the kinds keep a known bit each:
+     KNOWLEDGE, Tree.h) and they go under it. A kind under the same parent that comes to have them all joins it later.
+     Told a name for it (a sparrow is a songbird: a new word for what a member is), the unnamed kind takes the name.
+     Abstract runs after something is taught of a kind (Teach)
+     PROBLEM: a kind with only some of the features isn't guessed to be one (finches sing: probably fly too?)
+     PROBLEM: it never asks what they're called (What do you call birds that fly and sing?) */
+  static constexpr int ABSTRACT_KINDS = 3;     //this many kinds sharing ...
+  static constexpr int ABSTRACT_FEATURES = 2;  //... this many features of their own make a kind
+  struct Feature {
+    uint32_t key = 0, val = 0;  //a slot value (key 0: val is a class linked to)
+    bool operator==(const Feature&) const = default;
+    auto operator<=>(const Feature&) const = default;
+  };
+  //What kind n has of its own, for all of it, that its parent doesn't already: values and class links, believed
+  static std::vector<Feature> OwnFeatures(uint32_t n) {
+    std::vector<Feature> out;
+    uint32_t p = tree.nodes[n].parent;
+    for (const Slot& sl : tree.nodes[n].slots) {
+      if (!sl.val || !sl.share.All() || !sl.sure.Believed()) { continue; }
+      bool up = false;
+      for (const SlotEntry& e : p ? tree.SlotEntries(p, sl.key) : std::vector<SlotEntry>{}) { up |= e.val == sl.val && e.share.All(); }
+      if (!up) { out.push_back({sl.key, sl.val}); }
+    }
+    for (const Link& l : tree.nodes[n].also) {
+      if (!l.share.All() || !l.sure.Believed() || (p && tree.Is(p, l.parent))) { continue; }
+      out.push_back({0, l.parent});
+    }
+    std::ranges::sort(out);
+    return out;
+  }
+  static bool Unnamed(uint32_t n) { return n && tree.Name(n).starts_with("unnamed "); }
+  /* Under parent p: kinds that share features make a kind (or join one that has them). Returns the kind made or
+     joined, 0 if none */
+  static uint32_t Abstract(uint32_t p) {
+    if (!p || tree.Branch(p) != "noun") { return 0; }
+    std::vector<uint32_t> kids;
+    for (uint32_t k : tree.nodes[p].kids) { if (tree.nodes[k].live) { kids.push_back(k); } }
+    std::map<uint32_t, std::vector<Feature>> fs;
+    for (uint32_t k : kids) { fs[k] = OwnFeatures(k); }
+    auto has = [&](uint32_t k, const std::vector<Feature>& want) { return std::ranges::all_of(want, [&](const Feature& f) { return std::ranges::binary_search(fs[k], f); }); };
+    for (uint32_t u : kids) {  //a kind of kinds with its features (one made before, named since or not): a kind that has them all joins it
+      if (tree.nodes[u].kids.empty()) { continue; }
+      std::vector<Feature> def;
+      for (const Slot& sl : tree.nodes[u].slots) { if (sl.val && sl.share.All() && sl.sure.Believed()) { def.push_back({sl.key, sl.val}); } }
+      for (const Link& l : tree.nodes[u].also) { if (l.share.All()) { def.push_back({0, l.parent}); } }
+      std::ranges::sort(def);
+      if (def.size() < ABSTRACT_FEATURES) { continue; }
+      for (uint32_t k : kids) { if (k != u && !Unnamed(k) && has(k, def)) { Gather(u, {k}, def); return u; } }
+    }
+    std::vector<uint32_t> best;  //the most kinds sharing, then the most shared
+    std::vector<Feature> shared;
+    for (uint32_t k : kids) {
+      for (const Feature& f : fs[k]) {
+        std::vector<uint32_t> g;
+        for (uint32_t o : kids) { if (!Unnamed(o) && std::ranges::binary_search(fs[o], f)) { g.push_back(o); } }
+        if (g.size() < ABSTRACT_KINDS || g.size() == kids.size()) { continue; }  //all the parent's kinds: nothing to set them apart
+        std::vector<Feature> common = fs[g[0]];
+        for (uint32_t o : g) { std::erase_if(common, [&](const Feature& c) { return !std::ranges::binary_search(fs[o], c); }); }
+        if (common.size() < ABSTRACT_FEATURES) { continue; }
+        if (g.size() > best.size() || (g.size() == best.size() && common.size() > shared.size())) { best = g; shared = common; }
+      }
+    }
+    if (best.empty()) { return 0; }
+    int i = 1;
+    std::string name;
+    do { name = "unnamed " + tree.Name(p) + " " + std::to_string(i++); } while (!tree.SensesOf(name).empty());
+    std::string err;
+    uint32_t u = tree.Define(name, p, "thing", err);
+    if (!u) { std::cerr << "can't make a kind under " << tree.Name(p) << ": " << err << "\n"; return 0; }
+    Sure sure = GIVEN;  //as sure as the least sure of what it's made from
+    for (uint32_t k : best) { for (const Slot& sl : tree.nodes[k].slots) { if (std::ranges::binary_search(shared, Feature{sl.key, sl.val}) && sl.sure.lo < sure.lo) { sure = sl.sure; } } }
+    //tree.nodes[u].sure = sure;  //a crow is a bird, as sure as told: under the unnamed kind it adds no doubt of its own
+    for (const Feature& f : shared) {
+      if (f.key) { tree.FillSlot(u, f.key, f.val, sure, ALL); } else { tree.SetLink(u, f.val, ALL, sure); }
+    }
+    Gather(u, best, shared);
+    return u;
+  }
+  //Kinds ks go under u, their own copies of its features feats becoming known bits on it
+  static void Gather(uint32_t u, const std::vector<uint32_t>& ks, const std::vector<Feature>& feats) {
+    std::string err;
+    for (uint32_t k : ks) {
+      if (!tree.Move(k, u, err)) { std::cerr << "can't move " << tree.Name(k) << ": " << err << "\n"; continue; }
+      for (const Feature& f : feats) {
+        if (f.key) {
+          std::erase_if(tree.nodes[k].slots, [&](const Slot& o) { return o.key == f.key && o.val == f.val; });
+          for (Slot& r : tree.nodes[u].slots) { if (r.key == f.key && r.val == f.val) { tree.MarkKnown(u, r, k); } }
+        } else {
+          std::erase_if(tree.nodes[k].also, [&](const Link& l) { return l.parent == f.val; });
+        }
+      }
+    }
+  }
+  /* A sparrow is a songbird, songbird a word not known, sparrow under an unnamed kind: that's its name. True if so */
+  static bool NameKind(uint32_t k, uint32_t w) {
+    std::string name = Name(w);
+    if (!k || !name.ends_with("*")) { return false; }
+    while (name.ends_with("*")) { name.pop_back(); }
+    uint32_t u = tree.nodes[k].parent;
+    if (!Unnamed(u) || !tree.SensesOf(name).empty()) { return false; }
+    std::string err;
+    uint32_t old = tree.nodes[u].name;
+    uint32_t sn = tree.AddSyn(name, u, tree.senses[old].types, err);
+    if (!sn || !tree.MakeCanon(sn, err)) { std::cerr << "can't name " << tree.Name(u) << ": " << err << "\n"; return false; }
+    tree.DropSense(old);
+    return true;
   }
 
   //Is this slot value on k entered by hand (given)? Learning doesn't overrule it
@@ -3851,6 +3971,7 @@ struct World {
     }
     if (IsWhat(st.cls)) {  //what is a hammer?
       uint32_t p = tree.nodes[k].parent;
+      while (Unnamed(p)) { p = tree.nodes[p].parent; }  //a crow is a bird (the unnamed kind of birds it's in has no word: ABSTRACTION)
       return p && tree.Branch(p) == "noun" && p != Concept("thing") ? Present(Put(c, AKind(p))) : DontKnow();
     }
     if (uint32_t y = AdjClass(NodeOf(st.cls))) { return AnswerClass(c, st, k, y); }  //is a wolf carnivorous?
@@ -4186,8 +4307,16 @@ struct World {
     if (tree.Name(NodeOf(Head(t))) == "how" && Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION") { replies.push_back({t, DontKnow()}); return; }  //how did ...? not a fact
     if (uint32_t r = ShouldQ(t)) { replies.push_back({t, r}); return; }  //what should I eat? (CHOOSING)
     if (uint32_t who = HappenedQ(t)) { uint32_t r = HappenedTo(who); replies.push_back({t, r ? r : DontKnow()}); return; }  //what happened to the first house?
+    if (uint32_t r = WantQ(t)) { replies.push_back({t, r}); return; }  //does a pig want to live? (KIND GOALS)
+    if (uint32_t r = KnowQ(t)) { replies.push_back({t, r}); return; }  //does Mary know about birds? (KNOWLEDGE PROFILES)
     if (uint32_t r = WorldQ(t)) { replies.push_back({t, r}); return; }  //where does Mary think the marble is? (WORLDS)
-    if (uint32_t who = DoQ(t)) { uint32_t r = WhatNext(who); replies.push_back({t, r ? r : DontKnow()}); return; }  //what will the dog do? (WORLDS)
+    //if (uint32_t who = DoQ(t)) { uint32_t r = WhatNext(who); replies.push_back({t, r ? r : DontKnow()}); return; }  //what will the dog do? (WORLDS)
+    if (uint32_t who = DoQ(t)) {  //what will the dog do? (WORLDS) what they're after, else what they'd do about a harm they foresee (KIND GOALS)
+      uint32_t r = WhatNext(who);
+      if (!r && !imagining) { r = Defend(who); }
+      replies.push_back({t, r ? r : DontKnow()});
+      return;
+    }
     if (HappenQ(t)) { uint32_t r = WhatNext(); replies.push_back({t, r ? r : DontKnow()}); return; }  //what will happen? (OUTCOMES)
     if (uint32_t r = StoryQ(t)) { replies.push_back({t, r}); return; }  //do you remember the story about the wolf? (LIFE)
     if (uint32_t r = Story(t)) { replies.push_back({t, r}); return; }  //which pig saved his brothers? what happened first?
@@ -4360,6 +4489,7 @@ struct World {
       for (const Just& j : f.just) { if (j.source == listener) { stand += (j.against ? -1 : 1) * j.likely * j.times; } }
       if (stand > 0) { out = neg ? -1 : 1; } else if (stand < 0) { out = neg ? 1 : -1; }
     }
+    if (!out) { out = KnowsSaid(Profile(listener), k); }  //I am a mathematician: they know math, so its laws (KNOWLEDGE PROFILES)
     return out;
   }
   //Is optional thing what (worth base as help; of kind, a concept, if any) worth saying to them now? If so it counts as said
@@ -5194,7 +5324,8 @@ struct World {
     }
     for (const Drive& d : Drives(ents[a].kind)) {  //what its kind does to others: to eat the first pig
       for (uint32_t r : others) {
-        if (!ents[r].kind || !tree.Is(ents[r].kind, d.to)) { continue; }
+        //if (!ents[r].kind || !tree.Is(ents[r].kind, d.to)) { continue; }
+        if (!KindOf(r) || !tree.Is(KindOf(r), d.to)) { continue; }  //Mary: a person, so an animal
         add(MkApp(d.verb, {Ref(a), Ref(r)}), 0, r, GUESS_P * d.share, "drive");
         break;
       }
@@ -6865,10 +6996,216 @@ struct World {
      PROBLEM: what we're told they don't know (Mary doesn't know that birds fly) is still theirs; rules aren't per mind
      //PROBLEM: their own goals and expectations aren't asked as theirs (what will Mary do?: OUTCOMES on the view) (done: AsThem re-explains and
      //re-forecasts what they hold: does Mary think the wolf will eat? what does Mary expect? OutlookOf) */
+  /******************** KNOWLEDGE PROFILES ***********************/
+  /* What someone knows of what this mind knows of kinds: whole classes or single items, told of them or of their kind.
+     People mostly know almost nothing of a class or nearly all we know of it, so a profile is classes in or out, and
+     items against them (knows nothing of birds but that they fly; knows all of birds but that penguins don't fly):
+       a class       a kind and everything under it (birds), or a field of knowledge (the dictionary's knowledge: math
+                     covers number and law; special: known only by those it's told of, or whose kind knows it)
+       an item       one thing known of a kind: birds fly (a slot value), a penguin is a bird, wolves are carnivorous (a link)
+       told          Mary knows nothing about birds / Mary knows about birds / Mary does not know that penguins do not
+                     fly / Mary knows that birds fly: of them (rank 1); mathematicians know math (a behavior of the kind),
+                     or the dictionary's knows on a kind (mathematician: knows math): of their kind (rank 0)
+     The most specific wins: of them over of their kind, an item over a class, a deeper class over one above it; with
+     nothing said a class is known, unless a special field covers it. Thinking as them (AsThem) takes what they don't
+     know out of the dictionary (filled slots, links to classes like carnivorous) and of what's told of kinds, and puts
+     it back after: Mary knows nothing about wolves, so a wolf coming to her isn't to eat her, as far as she can tell
+     PROBLEM: what someone knows of individuals and the story is still what reached them (View), not a profile
+     PROBLEM: a class out takes only what's said of its kinds, not what they inherit (wolves are mammals: what mammals do stays) */
+  struct Know {
+    uint32_t cls = 0;            //a class: a kind's concept (its subtree)
+    uint32_t key = 0, val = 0;   //an item on cls: a slot (behavior, flying), or key 0 and val a class it links to (carnivorous)
+    bool knows = true;
+    int rank = 0;                //1 told of them, 0 of their kind
+    bool Item() const { return key || val; }
+  };
+  //The kinds field or kind n stands for: a field of knowledge, what it covers (math: number, law) and its subfields';
+  //anything else, itself
+  std::vector<uint32_t> Covers(uint32_t n) const {
+    uint32_t kn = Concept("knowledge");
+    if (!n || !kn || !tree.IsAnc(n, kn)) { return {n}; }
+    std::vector<uint32_t> out;
+    std::function<void(uint32_t)> walk = [&](uint32_t f) {
+      if (const Prop* p = tree.PropOf(f, "covers")) {
+        for (const std::string& w : p->words) {
+          for (uint32_t sn : tree.SensesOf(w)) { if (tree.Branch(tree.senses[sn].node) == "noun") { out.push_back(tree.senses[sn].node); break; } }
+        }
+      }
+      for (uint32_t k : tree.nodes[f].kids) { walk(k); }
+    };
+    walk(n);
+    if (out.empty()) { out.push_back(n); }  //medicine: nothing in the tree it covers yet, so itself
+    return out;
+  }
+  //that(PLURAL(bird)) => PLURAL(bird) (know that birds fly: that read on the noun)
+  static uint32_t NoThat(uint32_t t) {
+    Term x = T(t);
+    if (x.k != TK::App) { return t; }
+    if (x.args.size() == 2 && NodeName(x.args[0]) == "that" && !IsClause(x.args[1])) { return NoThat(x.args[1]); }
+    std::vector<uint32_t> a;
+    for (int i = 1; i < x.args.size(); i++) { a.push_back(NoThat(x.args[i])); }
+    return MkApp(x.args[0], a);
+  }
+  //Referents in t as their kinds (@5, some wolves => PLURAL(wolf)): what's known of them is of the kind
+  uint32_t AsKinds(uint32_t t) const {
+    if (uint32_t id = RefId(t)) {
+      uint32_t k = id < ents.size() ? ents[id].kind : 0;
+      if (!k) { return t; }
+      uint32_t sn = tree.nodes[k].name;
+      return MkApp(MkSym(syms.Get("PLURAL")), {MkWord(tree.senses[sn].sym, sn)});
+    }
+    Term x = T(t);
+    if (x.k != TK::App) { return t; }
+    std::vector<uint32_t> a;
+    for (int i = 1; i < x.args.size(); i++) { a.push_back(AsKinds(x.args[i])); }
+    return MkApp(x.args[0], a);
+  }
+  //What knowing x says is known (x: what's known: a clause, a kind or field, about(nothing / everything, X)), added to pr
+  void KnowsOf(uint32_t x, bool knows, int rank, std::vector<Know>& pr) const {
+    if (T(x).k == TK::App && NodeName(Head(x)) == "about" && Arity(x) == 2) {  //nothing / everything about birds
+      std::string q = Name(Arg(x, 1));
+      if (q == "nothing") { knows = !knows; }
+      else if (q != "everything" && q != "a lot") { return; }
+      x = Arg(x, 2);
+    }
+    if (IsClause(x)) {  //that birds fly: one item
+      bool neg = false;
+      uint32_t c = AsKinds(NoThat(Untensed(x, neg)));
+      Statement st = Parts(c);
+      uint32_t k = NodeOf(st.kind);
+      if (!k || (!st.key && !st.cls)) { return; }
+      pr.push_back({k, st.key, st.key ? st.val : NodeOf(st.cls), knows, rank});
+      return;
+    }
+    uint32_t id = RefId(x), n = id && id < ents.size() ? ents[id].kind : NodeOf(KindWord(x));  //wolves: a referent of kind wolf
+    if (!n) { return; }
+    for (uint32_t c : Covers(n)) { if (c) { pr.push_back({c, 0, 0, knows, rank}); } }
+  }
+  //who's profile: what's told of them and of their kind (who 0: kind k's own)
+  std::vector<Know> Profile(uint32_t who, uint32_t k = 0) const {
+    std::vector<Know> pr;
+    if (who) { k = KindOf(who); }
+    if (k) {
+      for (uint32_t a : tree.Lineage(k)) {  //mathematician: knows math
+        if (const Prop* p = tree.PropOf(a, "knows")) {
+          for (const std::string& w : p->words) { for (uint32_t sn : tree.SensesOf(w)) { if (tree.Branch(tree.senses[sn].node) == "noun") { for (uint32_t c : Covers(tree.senses[sn].node)) { pr.push_back({c, 0, 0, true, 0}); } break; } } }
+        }
+      }
+      for (const SlotEntry& sl : tree.SlotEntries(k, Concept("behavior"))) {  //mathematicians know math (told: a behavior of the kind)
+        uint32_t vc = VerbClause(sl.val);
+        if (!vc || HeadName(vc) != "knowing" || Arity(vc) != 2 || !sl.sure.Believed()) { continue; }
+        KnowsOf(Arg(vc, 2), !sl.share.None(), 0, pr);
+      }
+    }
+    for (const Fact& f : facts) {  //Mary knows nothing about birds; Mary does not know that penguins do not fly
+      if (!who) { break; }
+      bool neg = false;
+      uint32_t c = Untensed(f.term, neg);
+      if (!f.Heard() || (!f.sure.Believed() && !f.sure.Doubted())) { continue; }  //told of them (what's concluded of them from their kind is rank 0, above)
+      if (f.sure.Doubted()) { neg = !neg; }
+      if (HeadName(c) == "knowing" && Arity(c) == 2 && RefId(Arg(c, 1)) == who) { KnowsOf(Arg(c, 2), !neg, 1, pr); continue; }
+      if (T(c).k == TK::App && NodeName(Head(c)) == "about" && Arity(c) == 2 && HeadName(Arg(c, 1)) == "knowing" && Arity(Arg(c, 1)) == 1 && RefId(Arg(Arg(c, 1), 1)) == who) {
+        KnowsOf(Arg(c, 2), !neg, 1, pr);  //Mary knows about birds
+      }
+    }
+    return pr;
+  }
+  //Does profile pr know what's known of kind n (and, if key or val, that item on it)? The most specific entry says
+  //What pr says of kind n (and that item): 1 known, -1 not, 0 nothing said
+  int KnowsSaid(const std::vector<Know>& pr, uint32_t n, uint32_t key = 0, uint32_t val = 0) const {
+    int best = -1;
+    bool out = true;
+    for (const Know& k : pr) {
+      if (!k.cls || !tree.IsAnc(n, k.cls)) { continue; }
+      if (k.Item() && !(k.cls == n && k.key == key && k.val == val)) { continue; }
+      int score = k.rank * 1000 + (k.Item() ? 500 : 0) + (int)tree.Lineage(k.cls).size();
+      if (score > best) { best = score; out = k.knows; }
+    }
+    return best < 0 ? 0 : out ? 1 : -1;
+  }
+  bool KnowsIn(const std::vector<Know>& pr, uint32_t n, uint32_t key = 0, uint32_t val = 0) const {
+    if (int said = KnowsSaid(pr, n, key, val)) { return said > 0; }
+    uint32_t kn = Concept("knowledge");  //nothing said: known, unless a special field covers it
+    if (!kn) { return true; }
+    std::function<bool(uint32_t)> special = [&](uint32_t f) {
+      if (tree.Flag(f, "special")) { for (uint32_t c : Covers(f)) { if (tree.IsAnc(n, c)) { return true; } } }
+      for (uint32_t k : tree.nodes[f].kids) { if (special(k)) { return true; } }
+      return false;
+    };
+    return !special(kn);
+  }
+  /* does Mary know about birds? does Mary know that birds fly? does a mathematician know math? (KNOWLEDGE PROFILES), 0 if t
+     isn't one about kinds or fields (does Mary know that the marble is in the box? is WORLDS'). Told: Yes / No; nothing
+     said: Probably (we take them to know what we do), Probably not for a special field */
+  uint32_t KnowQ(uint32_t t) {
+    if (Name(Head(t)) != "QUESTION" || Arity(t) != 1) { return 0; }
+    uint32_t in = Arg(t, 1);
+    if (Name(Head(in)) != "PRESENT" || Arity(in) != 1) { return 0; }
+    uint32_t c0 = Arg(in, 1), s0 = 0, x = 0;
+    if (HeadName(c0) == "knowing" && Arity(c0) == 2) { s0 = Arg(c0, 1); x = Arg(c0, 2); }
+    else if (T(c0).k == TK::App && NodeName(Head(c0)) == "about" && Arity(c0) == 2 && HeadName(Arg(c0, 1)) == "knowing" && Arity(Arg(c0, 1)) == 1) { s0 = Arg(Arg(c0, 1), 1); x = Arg(c0, 2); }
+    if (!s0) { return 0; }
+    std::vector<Know> asked;
+    KnowsOf(x, true, 1, asked);  //what's asked of, as a profile entry: a class or an item
+    if (asked.empty()) { return 0; }
+    asking = true;
+    uint32_t r = Resolve(in);
+    uint32_t who = RefId(Resolve(s0));
+    asking = false;
+    uint32_t k = who ? 0 : NodeOf(KindWord(s0));
+    if (!who && !k) { return 0; }
+    std::vector<Know> pr = Profile(who, k);
+    int said = 0;
+    bool dflt = true;
+    for (const Know& a : asked) {  //math: number and law, each
+      int s = KnowsSaid(pr, a.cls, a.key, a.val);
+      if (s < 0 || !said) { said = s; }
+      dflt = dflt && KnowsIn(pr, a.cls, a.key, a.val);
+    }
+    std::vector<bool> sd(ents.size(), true);
+    bool neg = false;
+    uint32_t c = Untensed(r, neg);
+    if (HeadName(c) == "knowing" && Arity(c) == 2 && IsClause(Arg(c, 2))) { c = MkApp(Head(c), {Arg(c, 1), AsKinds(NoThat(Arg(c, 2)))}); }  //that birds fly, not the birds
+    if (said > 0) { return MkApp(Word("yes", "interjection"), {Speakable(Present(c), sd)}); }
+    if (said < 0) { return MkApp(Word("no", "interjection"), {Speakable(Present(Negated(c)), sd)}); }
+    return Speakable(Probably(Present(dflt ? c : Negated(c))), sd);
+  }
+  //Does who know what's known of kind n (and that item)? (KNOWLEDGE PROFILES)
+  bool KnowsOfKind(uint32_t who, uint32_t n, uint32_t key = 0, uint32_t val = 0) const { return KnowsIn(Profile(who), n, key, val); }
+  /* What the holders of chain don't know taken out: the dictionary's filled slots and links to classes on kinds they
+     don't know (kept in saved to put back), and what's told of those kinds. prs: their profiles (Profile, read before
+     what's told is taken out). False if nothing was taken */
+  bool Unknown(const std::vector<std::vector<Know>>& prs, TypeTree& saved) {
+    auto known = [&](uint32_t n, uint32_t key, uint32_t val) {
+      for (const std::vector<Know>& pr : prs) { if (!KnowsIn(pr, n, key, val)) { return false; } }
+      return true;
+    };
+    bool any = false;
+    for (uint32_t n = 1; n < tree.nodes.size() && !any; n++) {
+      for (const Slot& sl : tree.nodes[n].slots) { if (sl.val && !known(n, sl.key, sl.val)) { any = true; break; } }
+      for (const Link& l : tree.nodes[n].also) { if (tree.Branch(l.parent) == "adjective" && !known(n, 0, l.parent)) { any = true; break; } }
+    }
+    if (!any) { return false; }
+    saved = tree;
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+      std::erase_if(tree.nodes[n].slots, [&](const Slot& sl) { return sl.val && !known(n, sl.key, sl.val); });
+      std::erase_if(tree.nodes[n].also, [&](const Link& l) { return tree.Branch(l.parent) == "adjective" && !known(n, 0, l.parent); });
+    }
+    for (size_t i = 0; i < facts.size();) {  //birds fly, as told: theirs only if they know it
+      bool neg = false;
+      Statement st = Parts(NoThat(Untensed(facts[i].term, neg)));
+      uint32_t k = NodeOf(st.kind);
+      if (k && (st.key || st.cls) && !known(k, st.key, st.key ? st.val : NodeOf(st.cls))) { Unlearn(facts[i]); facts.erase(facts.begin() + i); continue; }
+      i++;
+    }
+    return true;
+  }
   /* fn done as the holders of chain would think on line ln (inside Within): what's told there replaced by their view,
      told to this mind (SELF) so it's felt, explained and expected again (asThem), as they'd do it */
   template <class Fn> void AsThem(const std::vector<uint32_t>& chain, int ln, Fn fn) {
     std::vector<Held> v = View(chain, ln);
+    std::vector<std::vector<Know>> prs;
+    for (uint32_t h : chain) { prs.push_back(Profile(h)); }
     Within([&] {
       for (size_t i = 0; i < facts.size();) {  //what's so there, as we know it: gone
         if (!facts[i].generic && (facts[i].line == ln || !facts[i].Heard())) { Unlearn(facts[i]); facts.erase(facts.begin() + i); continue; }
@@ -6876,6 +7213,8 @@ struct World {
       }
       for (size_t i = 0; i < guesses.size();) { if (guesses[i].line == ln) { guesses.erase(guesses.begin() + i); continue; } i++; }  //and what we guessed of it: theirs is guessed again from their view
       for (size_t i = 0; i < hyps.size(); i++) { if (hyps[i].line == ln) { hyps[i].prior = 0; } }
+      TypeTree saved;
+      bool masked = Unknown(prs, saved);  //what they don't know of kinds (KNOWLEDGE PROFILES)
       uint32_t was = speaker;
       int l0 = line;
       speaker = SELF;
@@ -6889,6 +7228,7 @@ struct World {
       speaker = was;
       line = l0;
       asThem = false;
+      if (masked) { tree = std::move(saved); }
     });
   }
   uint32_t ThinkAs(const std::vector<uint32_t>& chain, int ln, uint32_t c, const std::string& tense, bool neg) {
@@ -7441,6 +7781,173 @@ struct World {
     h.why = "need";
     hyps.push_back(h);
     return true;
+  }
+
+  /******************** KIND GOALS ***********************/
+  /* What everything of a kind wants, never told: standing goals, the dictionary's wants / avoids on a kind, inherited
+     (animal: wants living; avoids hungry thirsty tired cold hurt). They answer what someone wants of themselves:
+       does a pig want to live?            Yes, a pig wants to live.
+       does the wolf want to be hungry?    No, the wolf does not want to be hungry. (a state avoided)
+       does a pig want to die / be eaten?  No (harm to it: the verb's harm flag, harm subject for dying)
+       what does the wolf want?            an open goal of its own first (the wolf was hungry: to eat), else its kind's
+     and what someone does about a harm they foresee to themselves (what will the first pig do?): worked out from their
+     view (OutlookOf), a harm to them that their kind avoids is got away from: The first pig will probably run away from
+     the wolf. (FLEE_P times how likely they think the harm is)
+     PROBLEM: a kind's goals don't make needs (a need is still the state's seeks); wanting what others want (a mother
+     her child's) and goals of purpose (a job, a game) aren't kinds' yet
+     PROBLEM: does a dog want to be cold? with nothing about weather reads cold as blunt (said of an animal): unanswered
+     PROBLEM: getting away is the only answer to a harm foreseen; hiding, fighting, asking for help aren't weighed */
+  static constexpr float FLEE_P = 0.8f;  //one who foresees harm to themselves tries to get away
+  //What kind k's dictionary lists under key, from its nearest ancestor that says (animal: avoids hungry ...)
+  std::vector<std::string> KindList(uint32_t k, const char* key) const {
+    if (!k) { return {}; }
+    for (uint32_t a : tree.Lineage(k)) { if (const Prop* p = tree.PropOf(a, key)) { return p->words; } }
+    return {};
+  }
+  //A referent's kind: its own, or a person if it's someone by name (John)
+  uint32_t KindOf(uint32_t id) const {
+    if (!id || id >= ents.size()) { return 0; }
+    uint32_t told = 0;
+    for (const Fact& f : facts) {  //I am a mathematician: what it's told they are, the latest
+      bool neg = false;
+      uint32_t c = Untensed(f.term, neg);
+      if (neg || f.generic || !f.sure.Believed() || HeadName(c) != "being" || Arity(c) != 2 || RefId(Arg(c, 1)) != id) { continue; }
+      uint32_t w = KindWord(Arg(c, 2)), n = w ? NodeOf(w) : 0;
+      if (n && tree.Branch(n) == "noun" && (!ents[id].kind || tree.IsAnc(n, ents[id].kind))) { told = n; }
+    }
+    if (told) { return told; }
+    return ents[id].kind ? ents[id].kind : IsPerson(ents[id]) ? Concept("person") : 0;
+  }
+  //The kind a subject term is: a referent's kind, or the kind a(pig) names
+  uint32_t KindOfTerm(uint32_t s) const {
+    if (uint32_t id = RefId(s); id && id < ents.size()) { return KindOf(id); }
+    uint32_t w = KindWord(s);
+    return w ? NodeOf(w) : 0;
+  }
+  //Does s (a referent, or a kind: a pig), of kind k, want clause c by what its kind wants? 1 wants (living), 0 doesn't
+  //(a state avoided, harm to it), -1 its kind says nothing of it
+  int KindWants(uint32_t k, uint32_t s, uint32_t c) const {
+    std::vector<std::string> wants = KindList(k, "wants"), avoids = KindList(k, "avoids");
+    if (wants.empty() && avoids.empty()) { return -1; }
+    auto same = [&](uint32_t a) { return a == s || (RefId(a) && RefId(a) == RefId(s)) || (!RefId(s) && KindWord(a) && KindWord(a) == KindWord(s)); };
+    auto in = [](const std::vector<std::string>& l, const std::string& w) { return std::ranges::find(l, w) != l.end(); };
+    if (T(c).k == TK::App && Arity(c) == 1 && Name(Head(c)) == "not") { int w = KindWants(k, s, Arg(c, 1)); return w < 0 ? w : 1 - w; }  //not to be hungry
+    if (HeadName(c) == "being" && Arity(c) == 2 && same(Arg(c, 1))) {
+      std::string a = NodeName(Arg(c, 2));
+      if (in(avoids, a)) { return 0; }
+      if (in(wants, a)) { return 1; }
+    }
+    uint32_t vc = VerbClause(c);
+    if (!vc) { return -1; }
+    bool subj = false;
+    if (Harms(Head(vc), subj)) {  //to die, to be eaten
+      if (subj && same(Arg(vc, 1))) { return 0; }
+      if (!subj && Arity(vc) >= 2 && same(Arg(vc, 2))) { return 0; }
+    }
+    if (in(wants, HeadName(vc)) && same(Arg(vc, 1))) { return 1; }  //to live
+    return -1;
+  }
+  //What s (of kind k) wants as its kind does, said: wanting(s, living(s)), and not wanting the states it avoids
+  std::vector<uint32_t> KindGoalsOf(uint32_t k, uint32_t s) const {
+    std::vector<uint32_t> out;
+    uint32_t w = Word("wanting", "action");
+    for (const std::string& v : KindList(k, "wants")) {
+      uint32_t n = Concept(v.c_str());
+      if (n && tree.Branch(n) == "action") { out.push_back(MkApp(w, {s, MkApp(Word(v, "action"), {s})})); }
+    }
+    std::vector<uint32_t> as;
+    for (const std::string& v : KindList(k, "avoids")) { if (!tree.SensesOf(v).empty()) { as.push_back(Word(v, "adjective")); } }
+    if (!as.empty()) {
+      //uint32_t st = as.size() == 1 ? as[0] : MkApp(Word("or", "conjunction"), as);
+      uint32_t st = as.back();  //hungry or (thirsty or (tired or cold)), as read
+      for (int i = (int)as.size() - 2; i >= 0; i--) { st = MkApp(Word("or", "conjunction"), {as[i], st}); }
+      out.push_back(Negated(MkApp(w, {s, MkApp(Word("being", "action"), {s, st})})));
+    }
+    return out;
+  }
+  //What a referent or a kind (pig: a pig) wants as its kind does, said; empty if its kind says nothing
+  std::vector<uint32_t> KindGoals(uint32_t id, uint32_t k) {
+    uint32_t sub = 0;
+    if (id) { sub = Ref(id); k = KindOfTerm(sub); }
+    else if (k) { uint32_t sn = tree.nodes[k].name; sub = MkApp(Word("a", ""), {MkWord(tree.senses[sn].sym, sn)}); }
+    std::vector<bool> said(ents.size(), true);
+    std::vector<uint32_t> out;
+    for (uint32_t g : KindGoalsOf(k, sub)) { out.push_back(Speakable(Present(g), said)); }
+    return out;
+  }
+  /* does a pig want to live? does the wolf want to be hungry? what does the wolf want? (KIND GOALS), 0 if t isn't one
+     its kind's goals answer */
+  uint32_t WantQ(uint32_t t) {
+    if (Name(Head(t)) != "QUESTION" || Arity(t) != 1) { return 0; }
+    uint32_t in = Arg(t, 1);
+    if (Name(Head(in)) != "PRESENT" || Arity(in) != 1) { return 0; }
+    uint32_t c0 = Arg(in, 1);
+    if (HeadName(c0) != "wanting" || Arity(c0) != 2) { return 0; }
+    asking = true;
+    uint32_t r = Resolve(in);
+    asking = false;
+    bool neg = false;
+    uint32_t c = Untensed(r, neg);
+    if (HeadName(c) != "wanting" || Arity(c) != 2) { return 0; }
+    uint32_t s = Arg(c, 1), x = Arg(c, 2), k = KindOfTerm(s);
+    std::vector<bool> said(ents.size(), true);
+    if (IsWhat(x)) {  //what does the wolf want? its own open goal first, else what its kind wants
+      if (uint32_t id = RefId(s)) {
+        float best = 0;
+        uint32_t aim = 0;
+        for (const Goal& g : Goals(id)) {
+          if (g.status != 'o') { continue; }
+          float p = g.guessed ? g.p : 1;
+          if (p > best) { best = p; aim = g.aim; }
+        }
+        if (aim) {
+          uint32_t a = Present(MkApp(Word("wanting", "action"), {s, aim}));
+          return Speakable(best >= SURE_AT ? a : Probably(a), said);
+        }
+      }
+      std::vector<uint32_t> gs = KindGoalsOf(k, s);
+      if (gs.empty()) { return 0; }
+      for (uint32_t& g : gs) { g = Present(g); }
+      return Speakable(gs.size() == 1 ? gs[0] : MkApp(Word("and", "conjunction"), gs), said);
+    }
+    if (!IsClause(x)) { return 0; }
+    int w = KindWants(k, s, x);
+    if (w < 0) { return 0; }
+    if ((w == 1) != neg) { return MkApp(Word("yes", "interjection"), {Speakable(r, said)}); }
+    return MkApp(Word("no", "interjection"), {Speakable(Present(w == 1 ? c : Negated(c)), said)});
+  }
+  /* What who will do about a harm they foresee to themselves (from their view: OutlookOf's outcomes), if their kind
+     avoids it: get away from whoever would do it. 0 if they foresee none */
+  uint32_t Defend(uint32_t who) {
+    if (!who || who >= ents.size() || !Animate(who)) { return 0; }
+    int ln = LineOf(who);
+    std::vector<Outcome> os;
+    AsThem({who}, ln, [&] {
+      os = Expected(ln);
+      for (Outcome& o : os) {  //the wolf was hungry and came to Anne: to eat, so her (its kind's drive toward hers, and an act toward her)
+        uint32_t vc = VerbClause(o.aim);
+        if (o.victim || !o.owner || !vc || Arity(vc) != 1) { continue; }
+        bool drive = false, toward = false;
+        for (const Drive& d : Drives(ents[o.owner].kind)) { drive |= NodeOf(d.verb) == NodeOf(Head(vc)) && KindOf(who) && tree.Is(KindOf(who), d.to); }
+        for (const Fact& f : facts) {
+          bool n = false, nr = false;
+          if (f.line != ln || f.generic) { continue; }
+          uint32_t c = Told(f, n, nr);
+          toward |= !n && !nr && Agent(c) == o.owner && Toward(c, who, ln, EVER);
+        }
+        if (drive && toward) { o.aim = MkApp(Head(vc), {Arg(vc, 1), Ref(who)}); o.victim = who; }
+      }
+    });
+    uint32_t k = KindOfTerm(Ref(who));
+    for (const Outcome& o : os) {
+      if (!o.owner || o.owner == who || !o.victim || !Among(o.victim, who)) { continue; }
+      if (KindWants(k, Ref(who), o.aim) != 0) { continue; }
+      float p = o.p * FLEE_P;
+      uint32_t run = MkApp(Word("from", "preposition"), {MkApp(Word("away", "adverb"), {MkApp(Word("running", "action"), {Ref(who)})}), Ref(o.owner)});
+      std::vector<bool> said(ents.size(), true);
+      return Speakable(MkApp(MkSym(syms.Get("FUTURE")), {p >= SURE_AT ? run : Probably(run)}), said);
+    }
+    return 0;
   }
 
   /******************** PAIRS ***********************/

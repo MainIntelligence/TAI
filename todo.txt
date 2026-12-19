@@ -295,7 +295,18 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
  PROBLEM: an act told without its doer brought there (Mary picked up the marble in the garden, from the kitchen) doesn't move them there
  PROBLEM: a closed box hides what's in it from sight; containers are all open
  PROBLEM: knowledge profiles: what someone knows, by item or by whole class (knows nothing of medicine but aspirin; knows all we know of birds but not penguins)
- PROBLEM: goals by type for everyone (living things want to live, animals not to be hungry, thirsty, tired) (expectations worked out as theirs: done, OUTCOMES inside AsThem)
+ //PROBLEM: goals by type for everyone (living things want to live, animals not to be hungry, thirsty, tired) (expectations worked out as theirs: done, OUTCOMES inside AsThem) (done: World.h KIND GOALS, the dictionary's wants / avoids)
+ PROBLEM: a kind's goals don't make needs yet (a need is still the state's seeks), and there are no plants or living things above animal in the tree for wants living to sit on
+ PROBLEM: getting away is the only answer to harm foreseen (hiding, fighting, asking for help aren't weighed), and why did the pig run? says afraid, not that it didn't want to be eaten
+ PROBLEM: does a dog want to be cold? reads cold as blunt (said of an animal, nothing about weather)
+ //PROBLEM: knowledge profiles next: by item and by whole class, and by kind (mathematicians know math): the type tree as the classes (done: World.h KNOWLEDGE PROFILES)
+ PROBLEM: a class out takes only what's said of its own kinds, not what they inherit from above it (wolves are mammals: what mammals do stays)
+ PROBLEM: what someone knows of individuals and the story is still only what reached them (View), not a profile; rules told (if a bird has wings ...) aren't masked by class
+ PROBLEM: fields are few (science, biology, math, medicine); medicine covers nothing in the tree yet
+ //PROBLEM: kinds that share features their parent lacks aren't grouped (done: World.h ABSTRACTION, unnamed kinds)
+ PROBLEM: abstraction: a kind with only some of the features isn't guessed to be one (finches sing: probably fly?); it never asks what they're called; thresholds (3 kinds, 2 features) are fixed; features are slots and class links only (not measures, parts)
+ PROBLEM: abstraction under WordNet's placements: kinds looked up land under different parents (fox: canine, lion: feline), so they rarely share one
+ PROBLEM: "Mary is a child Anne is here": X is here after a sentence still runs on (segmenting)
  PROBLEM: feeding someone doesn't end their hunger (John fed the wolf: the wolf will still probably eat)
  PROBLEM: will the wolf eat? after it ate is I do not know: a goal met isn't said as what happened
  PROBLEM: what someone expects of another's plans needs those plans to reach them (told or seen): what they'd guess of a kind's drives does (ThinkAs re-explains acts)

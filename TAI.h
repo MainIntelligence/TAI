@@ -1037,6 +1037,51 @@ struct Tai {
     }
     return out;
   }
+  /* What someone or something of a kind wants as its kind does (World.h KIND GOALS: the dictionary's wants / avoids):
+     "pig" => "A pig wants to live.", "A pig does not want to be hungry or thirsty or tired or cold."; a referent's name
+     ("the wolf", "John") for theirs; empty if its kind says nothing */
+  std::vector<std::string> Wants(const std::string& who) {
+    uint32_t id = Referent(who), k = 0;
+    if (!id) {
+      for (uint32_t sn : tree.SensesOf(who)) { if (tree.Branch(tree.senses[sn].node) == "noun") { k = tree.senses[sn].node; break; } }
+      if (!k) { return {}; }
+    }
+    std::vector<std::string> out;
+    for (uint32_t t : world.KindGoals(id, k)) { out.push_back(SayTerm(t)); }
+    return out;
+  }
+  /* Does someone (a name, or a kind: "mathematician") know what we know of a kind or field ("birds", "math")? (World.h
+     KNOWLEDGE PROFILES: told of them, of their kind, else we take them to, unless a special field covers it) */
+  bool KnowsAbout(const std::string& who, const std::string& about) {
+    auto noun = [&](const std::string& w) -> uint32_t {
+      for (uint32_t sn : tree.SensesOf(w)) { if (tree.Branch(tree.senses[sn].node) == "noun") { return tree.senses[sn].node; } }
+      return 0;
+    };
+    uint32_t id = Referent(who), k = id ? 0 : noun(who), n = noun(about);
+    if ((!id && !k) || !n) { return false; }
+    std::vector<World::Know> pr = world.Profile(id, k);
+    for (uint32_t c : world.Covers(n)) { if (!world.KnowsIn(pr, c)) { return false; } }
+    return true;
+  }
+  /* Kinds it made itself that have no word yet (World.h ABSTRACTION), with what they're made of:
+     "unnamed bird 1: sparrow, robin, crow; flying, singing" */
+  std::vector<std::string> Unnamed() const {
+    std::vector<std::string> out;
+    auto word = [](uint32_t t) {  //flying(_) => flying, beautiful => beautiful
+      std::string w = World::Name(World::T(t).k == TK::App ? World::Head(t) : t);
+      while (w.ends_with("*")) { w.pop_back(); }
+      return w;
+    };
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+      if (!tree.nodes[n].live || !World::Unnamed(n)) { continue; }
+      std::string ks, fs;
+      for (uint32_t k : tree.nodes[n].kids) { ks += (ks.empty() ? "" : ", ") + tree.Name(k); }
+      for (const Slot& sl : tree.nodes[n].slots) { if (sl.val) { fs += (fs.empty() ? "" : ", ") + word(sl.val); } }
+      for (const auto& l : tree.nodes[n].also) { fs += (fs.empty() ? "" : ", ") + tree.Name(l.parent); }
+      out.push_back(tree.Name(n) + ": " + ks + "; " + fs);
+    }
+    return out;
+  }
   /* Time passes without anything said (World.h FORGETTING): n moments, in which what isn't important or used fades;
      what fell under recall is forgotten (its episode; what it taught stays) */
   void Pass(int n) { world.Pass(n); FadeThoughts(); }
