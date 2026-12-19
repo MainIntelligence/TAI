@@ -364,34 +364,37 @@ struct Speaker {
     if (IsTag(h, "COMPARATIVE") && n == 1) { return Degree(NP(x.args[1]), "er"); }
     if (IsTag(h, "SUPERLATIVE") && n == 1) { return Degree(NP(x.args[1]), "est"); }
     if (IsTag(h, "GERUND") && n == 1) { return VP(x.args[1], GER); }
-    if (IsTag(h, "APPOS") && n == 2) { return Join({NP(x.args[1], subject), NP(x.args[2])}); }  //my kitten Jimmy
+    if (IsTag(h, "APPOS") && n == 2) { return Order("appositive", {{"noun", NP(x.args[1], subject)}, {"name", NP(x.args[2])}}); }  //my kitten Jimmy
     if (IsTag(h, "POSSESSIVE") && n == 2) {
       if (t == gap) { return ""; }
-      std::string o = NP(x.args[1]);
-      return Join({o.ends_with("s") && Plural(x.args[1]) ? o + "'" : o + "'s", NP(x.args[2])});
+      //std::string o = NP(x.args[1]);
+      //return Join({o.ends_with("s") && Plural(x.args[1]) ? o + "'" : o + "'s", NP(x.args[2])});
+      return Order("possessive", {{"owner", Owner(x.args[1])}, {"possessed", NP(x.args[2])}});
     }
     if (IsTag(h, "QUESTION") && n == 1) { return Embedded(t); }
     if (IsClass(h, "relative") && n == 2) { return Relative(x.args[1], x.args[2]); }
     if (Sense(h) && BranchNode(h) == CORE(conjunction) && n == 2) {
-      if (IsClause(x.args[1])) { return Join({Clause(x.args[1], DECL), Word(h), Clause(x.args[2], DECL)}); }
-      return Join({NP(x.args[1], subject), Word(h), NP(x.args[2], subject)});
+      if (IsClause(x.args[1])) { return Order("conjoined", {{"left", Clause(x.args[1], DECL)}, {"conjunction", Word(h)}, {"right", Clause(x.args[2], DECL)}}); }
+      return Order("conjoined", {{"left", NP(x.args[1], subject)}, {"conjunction", Word(h)}, {"right", NP(x.args[2], subject)}});
     }
     if (IsClause(t)) { return Complement(t); }
     if ((opt & POSS) && OfThe(t) && x.args[2] != gap && !Contains(x.args[2], gap)) {  //the cover of the book => the book's cover
-      std::string o = NP(x.args[2]);
-      return Join({o.ends_with("s") && Plural(x.args[2]) ? o + "'" : o + "'s", NP(Arg(x.args[1], 0))});
+      //std::string o = NP(x.args[2]);
+      //return Join({o.ends_with("s") && Plural(x.args[2]) ? o + "'" : o + "'s", NP(Arg(x.args[1], 0))});
+      return Order("possessive", {{"owner", Owner(x.args[2])}, {"possessed", NP(Arg(x.args[1], 0))}});
     }
-    if (BranchNode(h) == CORE(operator_) && n == 2) { return Join({NP(x.args[1], subject), Word(h), NP(x.args[2])}); }  //x plus y (Math.h)
-    if (BranchNode(h) == CORE(preposition) && n == 2) { return Join({NP(x.args[1], subject), Word(h), NP(x.args[2])}); }  //the dog in the house
-    if (BranchNode(h) == CORE(preposition) && n == 1) { return Join({Word(h), NP(x.args[1])}); }                          //(gave it) to the dog
+    if ((BranchNode(h) == CORE(operator_) || BranchNode(h) == CORE(preposition)) && n == 2) {  //x plus y (Math.h), the dog in the house
+      return Order("infix", {{"left", NP(x.args[1], subject)}, {"head", Word(h)}, {"right", NP(x.args[2])}});
+    }
+    if (BranchNode(h) == CORE(preposition) && n == 1) { return Order("prepositional", {{"head", Word(h)}, {"object", NP(x.args[1])}}); }  //(gave it) to the dog
     if (n == 1 && HasType(h, "adjective.measure") && Context::Quantity(x.args[1], *std::make_unique<Amount>())) {  //four years old
-      return Join({NP(x.args[1]), NP(h)});
+      return Order("measure", {{"amount", NP(x.args[1])}, {"adjective", NP(h)}});
     }
     if (n == 1) {  //determiners, numbers, ordinals, adjectives, question words: the dog, two dogs, big dog, which dog
       std::string mod = T(h).k == TK::App ? NP(h) : NP(h);
       if (IsClass(h, "negation")) { mod = G("negation"); }
       if (HasType(h, "determiner.float") && T(x.args[1]).k == TK::Sym && BranchNode(x.args[1]) == CORE(pronoun)) {
-        return Join({NP(x.args[1], subject), NP(h)});  //it all, we both: a quantifier goes after a pronoun (not all it)
+        return Order("floated", {{"pronoun", NP(x.args[1], subject)}, {"quantifier", NP(h)}});  //it all, we both: a quantifier goes after a pronoun (not all it)
       }
       std::string rest = NP(x.args[1]);
       if (!rest.empty()) {  //hundreds of dogs, a lot of dogs: plural multipliers and words flagged of take of before a noun
@@ -400,16 +403,54 @@ struct Speaker {
         if ((f && f->card.plural) || Flag(h, "of")) { mod += " " + G("partitive"); }
       }
       if (IsNumber(h) && mod == "one half" && !rest.empty() && !Plural(x.args[1])) {  //half an hour
-        return Join({G("half"), Article(rest), rest});
+        return Order("half", {{"article", Article(rest)}, {"noun", rest}});
       }
       if (Sense(h) && NodeOf(h) == CORE(a)) { mod = Article(rest); }
-      return Join({mod, rest});
+      return Order("modified", {{"modifier", mod}, {"head", rest}});
     }
     return TermStr(t, true);
   }
 
+  //An owner as said before what it has: the dog's, the dogs' (grammar.txt possessive, possessive-after-s)
+  std::string Owner(uint32_t t) {
+    std::string o = NP(t), mark = G("possessive"), after = G("possessive-after-s");
+    if (!after.empty() && !mark.empty() && Plural(t) && o.ends_with(mark.back())) { return o + after; }  //a plural ending as the mark does
+    return o + mark;
+  }
+
   //A predicate after be: happy, not happy, very big, a dog
   std::string Pred(uint32_t t) { return NP(t); }
+
+  /******************** WORD ORDER ***********************/
+  /* A phrase's parts put in the language's order (grammar.txt: order NAME: SLOTS). Parts are named by slot; a slot with
+     no part given is the role word of that name (infinitive: to), else nothing; empty parts are left out. With no
+     such order the parts go as given */
+  using Slots = std::vector<std::pair<std::string, std::string>>;
+  static std::vector<std::string> Ordered(const char* name, const Slots& parts) {
+    std::vector<std::string> out;
+    const std::vector<std::string>& slots = lex.Order(name);
+    for (const std::string& s : slots) {
+      auto it = std::ranges::find_if(parts, [&](auto& p) { return p.first == s; });
+      std::string w = it != parts.end() ? it->second : lex.RoleWord(s);
+      if (!w.empty()) { out.push_back(w); }
+    }
+    if (slots.empty()) { for (auto& [k, v] : parts) { if (!v.empty()) { out.push_back(v); } } }
+    return out;
+  }
+  static std::string Order(const char* name, const Slots& parts) {
+    std::string out;
+    for (const std::string& w : Ordered(name, parts)) { out = Join({out, w}); }
+    return out;
+  }
+  //A form tag of the grammar (BARE, PARTICIPLE, ING, PAST) as Inflect's
+  static Form FormOf(const std::string& tag) {
+    if (tag == "PARTICIPLE") { return PART; }
+    if (tag == "ING") { return ING; }
+    if (tag == "PAST") { return PAST; }
+    if (tag == "PRESENT") { return S3; }
+    if (tag == "PLURAL") { return PLURAL; }
+    return BASE;
+  }
 
   /******************** CLAUSES ***********************/
   enum Mode { DECL, QUEST, TO, BARE, GER, COMMAND };  //GER: the -ing verb phrase
@@ -463,9 +504,9 @@ struct Speaker {
     uint32_t h = x.args[0];
     if (BranchNode(h) == CORE(preposition) || IsClass(h, "preposition")) {
       std::string o = x.args.size() > 2 ? NP(x.args[2]) : "";
-      return Join({Word(h), o});
+      return Order("prepositional", {{"head", Word(h)}, {"object", o}});
     }
-    if (x.args.size() > 2) { return Join({NP(x.args[2]), Word(h)}); }  //two hours later
+    if (x.args.size() > 2) { return Order("later", {{"amount", NP(x.args[2])}, {"adverb", Word(h)}}); }  //two hours later
     return Word(h);
   }
   static bool Mid(uint32_t m) {  //how often, how likely: before the verb (always, sometimes, probably)
@@ -509,7 +550,8 @@ struct Speaker {
   //A sentence as a verb's argument: (that) she ran
   std::string Complement(uint32_t t) {
     std::string c = Clause(t, DECL);
-    return (opt & THAT) && !c.empty() ? "that " + c : c;
+    //return (opt & THAT) && !c.empty() ? "that " + c : c;
+    return (opt & THAT) && !c.empty() ? Order("that-clause", {{"clause", c}}) : c;
   }
 
   //A verb phrase without its subject: to eat the apple, eat it, eating it
@@ -535,25 +577,28 @@ struct Speaker {
       passive = true;
       doer = subj;
     }
-    std::vector<uint32_t> rest;
-    if (passive) { subj = args[1]; rest.assign(args.begin() + 2, args.end()); }
-    else if (!args.empty()) { rest.assign(args.begin() + 1, args.end()); }
+    std::vector<uint32_t> rest_;  //the arguments after the subject
+    if (passive) { subj = args[1]; rest_.assign(args.begin() + 2, args.end()); }
+    else if (!args.empty()) { rest_.assign(args.begin() + 1, args.end()); }
     std::string lemma = Sense(verb) ? Word(verb) : Word(verb);
     bool there = NodeOf(verb) && (NodeOf(verb)) == CORE(existing) && args.size() == 1;  //there were three pigs
     if (there) { lemma = G("copula"); }
     bool be = lemma == G("copula");
-    //Verb group: [modal|will] [have] [be -ing] [be -en] verb
-    std::vector<std::pair<std::string, int>> grp;  //word, kind: 0 modal, 1 have, 2 be(progressive), 3 be(passive), 4 verb
-    if (p.modal) { grp.push_back({Word(p.modal), 0}); } else if (p.future) { grp.push_back({G("future"), 0}); }  //grammar.txt
-    if (p.perfect) { grp.push_back({G("perfect"), 1}); }
-    if (p.prog) { grp.push_back({G("progressive"), 2}); }
-    if (passive) { grp.push_back({G("passive"), 3}); }
-    grp.push_back({lemma, 4});
+    //Verb group: its words in the grammar's order (order verbs: modal perfect progressive passive verb)
+    std::vector<std::pair<std::string, std::string>> grp;  //word, kind (a slot of order verbs, or support)
+    for (const std::string& k : lex.Order("verbs")) {
+      if (k == "modal" && p.modal) { grp.push_back({Word(p.modal), k}); }
+      else if (k == "modal" && p.future) { grp.push_back({G("future"), k}); }
+      else if (k == "perfect" && p.perfect) { grp.push_back({G("perfect"), k}); }
+      else if (k == "progressive" && p.prog) { grp.push_back({G("progressive"), k}); }
+      else if (k == "passive" && passive) { grp.push_back({G("passive"), k}); }
+      else if (k == "verb") { grp.push_back({lemma, k}); }
+    }
     bool finite = mode == DECL || mode == QUEST;
     bool tensed = p.past || p.present;
     bool inv = mode == QUEST;
     //do-support: a plain tensed verb (not be) asked or negated
-    if (finite && tensed && grp.size() == 1 && !be && (inv || p.neg)) { grp.insert(grp.begin(), {G("support"), 0}); }
+    if (finite && tensed && grp.size() == 1 && !be && (inv || p.neg)) { grp.insert(grp.begin(), {G("support"), "support"}); }
     Person per = subj ? PersonOf(subj) : THIRD;
     std::vector<std::string> w;
     bool reduced = passive && finite && !tensed && !p.modal && !p.future && !p.perfect && !p.prog && !p.neg;  //clay baked by the sun
@@ -562,21 +607,18 @@ struct Speaker {
       std::string f;
       if (i == 0 && reduced) { continue; }  //the be of a passive with no tense: a reduced relative says only the participle
       if (i == 0) {
-        if (k == 0) { f = v == G("support") ? Finite(v, p.past, per) : v; }
+        if (k == "support") { f = Finite(v, p.past, per); }
+        else if (k == "modal") { f = v; }
         else if (mode == TO || mode == BARE || mode == COMMAND) { f = v; }
         else if (mode == GER) { f = Inflect(v, ING); }
         else if (tensed) { f = Finite(v, p.past, per); }
         else { f = v; }
       } else {
-        int pk = grp[i - 1].second;
-        f = pk == 0 ? v : pk == 1 ? Inflect(v, PART) : pk == 2 ? Inflect(v, ING) : Inflect(v, PART);
+        auto af = lex.afterForm.find(grp[i - 1].second);  //after perfect: PARTICIPLE
+        f = Inflect(v, af == lex.afterForm.end() ? BASE : FormOf(af->second));
       }
       w.push_back(f);
     }
-    if (p.neg && mode == COMMAND) { w.insert(w.begin(), {G("support"), G("negation")}); }  //do not eat it
-    else if (p.neg) { w.insert(w.begin() + (finite ? 1 : 0), G("negation")); }
-    std::string comps = Complements(verb, rest, subj, passive);
-    if (doer) { comps = Join({comps, G("agent"), NP(doer)}); }
     std::string pre, post, mid;
     bool likely = false;  //how likely (probably, possibly: flag mid), not how often
     for (int i = p.mods.size() - 1; i >= 0; i--) {
@@ -584,25 +626,93 @@ struct Speaker {
       else if (Mid(p.mods[i])) { mid = Join({Mod(p.mods[i]), mid}); likely |= !HasType(Head(p.mods[i]), "adverb.freq"); }
       else { post = Join({post, Mod(p.mods[i])}); }
     }
-    if (!mid.empty()) {  //after the first auxiliary (is, does not, can), else before the verb: a dog always barks
-      int at = be || w.size() > 1 ? 1 : 0;
-      if (likely && p.neg && !be && finite) { at = 0; }  //the wolf probably did not eat it (did not probably)
-      else if (at < w.size() && w[at] == G("negation")) { at++; }
-      w.insert(w.begin() + std::min<int>(at, w.size()), mid);
-    }
+    //Where not and a mid adverb go (grammar.txt order group ...): after the first auxiliary, before a lone verb
+    const char* gorder = "group";
+    if (p.neg && mode == COMMAND) { gorder = "group-command-negated"; }
+    else if (finite && likely && p.neg && !be) { gorder = "group-likely"; }
+    else if (!finite && p.neg) { gorder = "group-nonfinite-negated"; }
+    else if (!p.neg && !be && w.size() == 1) { gorder = "group-one"; }
+    std::string rest;
+    for (int i = 1; i < w.size(); i++) { rest = Join({rest, w[i]}); }
+    w = Ordered(gorder, {{"first", w.empty() ? "" : w[0]}, {"rest", rest}, {"negation", p.neg ? G("negation") : ""}, {"mid", mid}});
+    std::string comps = Complements(verb, rest_, subj, passive);
+    if (doer) { comps = Order("by", {{"comps", comps}, {"doer", NP(doer)}}); }
     std::string group;
     for (int i = (inv ? 1 : 0); i < w.size(); i++) { group = Join({group, w[i]}); }
     std::string s = subj && mode != COMMAND ? NP(subj, true) : "";
+    std::string aux = inv && !w.empty() ? w[0] : "";
+    Slots parts = {{"pre", pre}, {"aux", aux}, {"subject", s}, {"group", group}, {"comps", comps}, {"post", post}};
     std::string out;
-    if (mode == TO) { out = Join({G("infinitive"), group, comps, post}); }
-    else if (mode == BARE || mode == GER || mode == COMMAND) { out = Join({group, comps, post}); }
-    else if (there && inv) { out = Join({pre, w[0], G("existential"), group, s, comps, post}); }
-    else if (there) { out = Join({pre, G("existential"), group, s, comps, post}); }
-    else if (inv) { out = Join({pre, w[0], s, group, comps, post}); }
-    else { out = Join({pre, s, group, comps, post}); }
-    if (p.whadv) { out = Join({Word(p.whadv), Clause(Strip(t, p.whadv), QUEST)}); }
+    if (mode == TO) { out = Order("to", parts); }
+    else if (mode == BARE || mode == GER || mode == COMMAND) { out = Order("verb-phrase", parts); }
+    else if (there && inv) { out = Order("there-question", parts); }
+    else if (there) { out = Order("there", parts); }
+    else if (inv) { out = Order("question", parts); }
+    else { out = Order("statement", parts); }
+    if (p.whadv) { out = Order("wh-adverb", {{"wh", Word(p.whadv)}, {"clause", Clause(Strip(t, p.whadv), QUEST)}}); }
     return out;
   }
+    //The old English order, before grammar.txt (WORD ORDER):
+    ////Verb group: [modal|will] [have] [be -ing] [be -en] verb
+    //std::vector<std::pair<std::string, int>> grp;  //word, kind: 0 modal, 1 have, 2 be(progressive), 3 be(passive), 4 verb
+    //if (p.modal) { grp.push_back({Word(p.modal), 0}); } else if (p.future) { grp.push_back({G("future"), 0}); }  //grammar.txt
+    //if (p.perfect) { grp.push_back({G("perfect"), 1}); }
+    //if (p.prog) { grp.push_back({G("progressive"), 2}); }
+    //if (passive) { grp.push_back({G("passive"), 3}); }
+    //grp.push_back({lemma, 4});
+    //bool finite = mode == DECL || mode == QUEST;
+    //bool tensed = p.past || p.present;
+    //bool inv = mode == QUEST;
+    ////do-support: a plain tensed verb (not be) asked or negated
+    //if (finite && tensed && grp.size() == 1 && !be && (inv || p.neg)) { grp.insert(grp.begin(), {G("support"), 0}); }
+    //Person per = subj ? PersonOf(subj) : THIRD;
+    //std::vector<std::string> w;
+    //bool reduced = passive && finite && !tensed && !p.modal && !p.future && !p.perfect && !p.prog && !p.neg;  //clay baked by the sun
+    //for (int i = 0; i < grp.size(); i++) {
+    //  auto [v, k] = grp[i];
+    //  std::string f;
+    //  if (i == 0 && reduced) { continue; }  //the be of a passive with no tense: a reduced relative says only the participle
+    //  if (i == 0) {
+    //    if (k == 0) { f = v == G("support") ? Finite(v, p.past, per) : v; }
+    //    else if (mode == TO || mode == BARE || mode == COMMAND) { f = v; }
+    //    else if (mode == GER) { f = Inflect(v, ING); }
+    //    else if (tensed) { f = Finite(v, p.past, per); }
+    //    else { f = v; }
+    //  } else {
+    //    int pk = grp[i - 1].second;
+    //    f = pk == 0 ? v : pk == 1 ? Inflect(v, PART) : pk == 2 ? Inflect(v, ING) : Inflect(v, PART);
+    //  }
+    //  w.push_back(f);
+    //}
+    //if (p.neg && mode == COMMAND) { w.insert(w.begin(), {G("support"), G("negation")}); }  //do not eat it
+    //else if (p.neg) { w.insert(w.begin() + (finite ? 1 : 0), G("negation")); }
+    //std::string comps = Complements(verb, rest, subj, passive);
+    //if (doer) { comps = Join({comps, G("agent"), NP(doer)}); }
+    //std::string pre, post, mid;
+    //bool likely = false;  //how likely (probably, possibly: flag mid), not how often
+    //for (int i = p.mods.size() - 1; i >= 0; i--) {
+    //  if (Fronted(p.mods[i])) { pre = Join({Mod(p.mods[i]), pre}); }
+    //  else if (Mid(p.mods[i])) { mid = Join({Mod(p.mods[i]), mid}); likely |= !HasType(Head(p.mods[i]), "adverb.freq"); }
+    //  else { post = Join({post, Mod(p.mods[i])}); }
+    //}
+    //if (!mid.empty()) {  //after the first auxiliary (is, does not, can), else before the verb: a dog always barks
+    //  int at = be || w.size() > 1 ? 1 : 0;
+    //  if (likely && p.neg && !be && finite) { at = 0; }  //the wolf probably did not eat it (did not probably)
+    //  else if (at < w.size() && w[at] == G("negation")) { at++; }
+    //  w.insert(w.begin() + std::min<int>(at, w.size()), mid);
+    //}
+    //std::string group;
+    //for (int i = (inv ? 1 : 0); i < w.size(); i++) { group = Join({group, w[i]}); }
+    //std::string s = subj && mode != COMMAND ? NP(subj, true) : "";
+    //std::string out;
+    //if (mode == TO) { out = Join({G("infinitive"), group, comps, post}); }
+    //else if (mode == BARE || mode == GER || mode == COMMAND) { out = Join({group, comps, post}); }
+    //else if (there && inv) { out = Join({pre, w[0], G("existential"), group, s, comps, post}); }
+    //else if (there) { out = Join({pre, G("existential"), group, s, comps, post}); }
+    //else if (inv) { out = Join({pre, w[0], s, group, comps, post}); }
+    //else { out = Join({pre, s, group, comps, post}); }
+    //if (p.whadv) { out = Join({Word(p.whadv), Clause(Strip(t, p.whadv), QUEST)}); }
+    //return out;
 
   //t without the adverb.wh wrapper h: where(QUESTION(x)) => QUESTION(x)
   static uint32_t Strip(uint32_t t, uint32_t h) {
@@ -640,7 +750,7 @@ struct Speaker {
     std::string front = NP(w);
     uint32_t old = gap;
     gap = w;
-    std::string out = Join({front, Clause(t, QUEST)});
+    std::string out = Order("wh-question", {{"wh", front}, {"clause", Clause(t, QUEST)}});
     gap = old;
     return out;
   }
@@ -677,13 +787,13 @@ struct Speaker {
     if (p.whadv) { t = Strip(t, p.whadv); }
     t = Untag(t, "QUESTION");
     uint32_t w = FindWhOut(t);
-    if (p.whadv) { return Join({Word(p.whadv), Clause(t, DECL)}); }
-    if (!w) { return Join({G("conditional"), Clause(t, DECL)}); }
+    if (p.whadv) { return Order("embedded", {{"wh", Word(p.whadv)}, {"clause", Clause(t, DECL)}}); }
+    if (!w) { return Order("if-question", {{"clause", Clause(t, DECL)}}); }
     if (SubjectOf(t) && Contains(SubjectOf(t), w)) { return Clause(t, DECL); }
     std::string front = NP(w);
     uint32_t old = gap;
     gap = w;
-    std::string out = Join({front, Clause(t, DECL)});
+    std::string out = Order("embedded", {{"wh", front}, {"clause", Clause(t, DECL)}});
     gap = old;
     return out;
   }
@@ -707,14 +817,14 @@ struct Speaker {
     };
     if (uint32_t ps = poss(clause)) {
       gap = ps;
-      out = Join({head, G("relative-of"), NP(Arg(ps, 1)), Clause(clause, DECL)});
+      out = Order("relative-of", {{"head", head}, {"owner", NP(Arg(ps, 1))}, {"clause", Clause(clause, DECL)}});
     } else if (uint32_t of = ofthe(clause)) {  //the man the dog of whom ran => the man whose dog ran
       gap = of;
-      out = Join({head, G("relative-of"), NP(Arg(Arg(of, 0), 0)), Clause(clause, DECL)});
+      out = Order("relative-of", {{"head", head}, {"owner", NP(Arg(Arg(of, 0), 0))}, {"clause", Clause(clause, DECL)}});
     } else {
       gap = n;
       bool subj = SubjectOf(clause) == n;
-      out = Join({head, (opt & REL) || subj ? G("relative") : "", Clause(clause, DECL)});
+      out = Order("relative", {{"head", head}, {"relative", (opt & REL) || subj ? G("relative") : ""}, {"clause", Clause(clause, DECL)}});
     }
     gap = old;
     return out;
