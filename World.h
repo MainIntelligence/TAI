@@ -2066,8 +2066,9 @@ struct World {
      //PROBLEM: a kind with only some of the features isn't guessed to be one (finches sing: probably fly too?) (done: Resembles)
      //PROBLEM: it never asks what they're called (What do you call birds that fly and sing?) (done: NameQ, NamesKind)
      Guessed members: a kind under the same parent with some of a kind-of-kinds' features (none against) is probably one,
-     (m + 1) / (n + 2) for m of its n features (Resembles: worked out when asked, never stored), so it probably has the
-     rest: finches sing => is a finch a songbird? Probably; does a finch fly? A finch probably flies. Under MEMBER_AT: no
+     (m + 1) / (n + 2) for m of its n features, each counted by how telling it is (Validity: the share of the kinds that
+     have it that are in the kind; flying says less of songbirds when ducks fly too) (Resembles: worked out when asked,
+     never stored), so it probably has the rest: finches sing => is a finch a songbird? Probably; does a finch fly? A finch probably flies. Under MEMBER_AT: no
      guess. Asking: a kind made this conversation and still unnamed is wondered about (What do you call birds that fly
      and sing?); answered by they are (called) songbirds, a bare songbirds, birds that fly and sing are songbirds, or a
      member's kind told (a sparrow is a songbird) */
@@ -2108,20 +2109,50 @@ struct World {
     if (def.size() < ABSTRACT_FEATURES) { def.clear(); }
     return def;
   }
-  //How likely kind k (beside u, under the same parent) is one of u, by u's features it has: (m + 1) / (n + 2); 0 if it's
-  //under u already, isn't beside it, has none of them, or one is denied of it (penguins do not fly: not a songbird)
+  //Does kind n have feature f (its own, or from a kind above it: a sparrow flies, songbirds do)?
+  static bool HasFeature(uint32_t n, const Feature& f) {
+    if (!f.key) { return tree.Is(n, f.val); }
+    for (const SlotEntry& e : tree.SlotEntries(n, f.key)) { if (e.val == f.val) { return !e.share.None() && e.share.lo >= TypeTree::DEFAULT_LO; } }
+    return false;
+  }
+  /* How telling feature f is of kind-of-kinds u, judging k (left out): of the kinds under u's parent that have it (a
+     kind of kinds counted by its kinds), the share in u (cue validity). Singing, only songbirds: 1; flying, when ducks
+     fly too: 3 of 4 */
+  static float Validity(uint32_t u, const Feature& f, uint32_t k) {
+    uint32_t p = tree.nodes[u].parent;
+    int in = 0, all = 0;
+    for (uint32_t c : tree.nodes[p].kids) {
+      if (c == k || !tree.nodes[c].live) { continue; }
+      std::vector<uint32_t> ks = tree.nodes[c].kids.empty() ? std::vector<uint32_t>{c} : std::vector<uint32_t>(tree.nodes[c].kids.begin(), tree.nodes[c].kids.end());
+      for (uint32_t x : ks) {
+        if (x == k || !HasFeature(x, f)) { continue; }
+        all++;
+        if (c == u) { in++; }
+      }
+    }
+    return all ? (float)in / all : 1;
+  }
+  /* How likely kind k (beside u, under the same parent) is one of u, by u's features it has, each weighed by how telling
+     it is (Validity): (has + 1) / (all + 2), has and all the weights summed (with every feature only u's: m of n,
+     (m + 1) / (n + 2)); 0 if it's under u already, isn't beside it, has none of them, or one is denied of it (penguins do
+     not fly: not a songbird) */
   static float Resembles(uint32_t k, uint32_t u) {
     if (!k || !u || k == u || tree.nodes[k].parent != tree.nodes[u].parent) { return 0; }
     std::vector<Feature> def = Defining(u), own = OwnFeatures(k);
     if (def.empty()) { return 0; }
-    int m = 0;
+    //int m = 0;
+    float has = 0, all = 0;
     for (const Feature& f : def) {
-      if (std::ranges::binary_search(own, f)) { m++; continue; }
+      float v = Validity(u, f, k);
+      all += v;
+      if (std::ranges::binary_search(own, f)) { has += v; continue; }
       for (const Slot& sl : tree.nodes[k].slots) { if (f.key && sl.key == f.key && sl.val == f.val && sl.share.None()) { return 0; } }
       for (const Link& l : tree.nodes[k].also) { if (!f.key && l.parent == f.val && l.share.None()) { return 0; } }
     }
-    if (!m) { return 0; }
-    return (m + 1.0f) / (def.size() + 2.0f);
+    //if (!m) { return 0; }
+    //return (m + 1.0f) / (def.size() + 2.0f);
+    if (has <= 0) { return 0; }
+    return (has + 1) / (all + 2);
   }
   //The kinds-of-kinds beside k it's likely one of, likeliest first (Resembles >= MEMBER_AT)
   static std::vector<std::pair<uint32_t, float>> LikelyKinds(uint32_t k) {
