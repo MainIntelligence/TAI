@@ -1078,8 +1078,31 @@ struct Tai {
       std::string ks, fs;
       for (uint32_t k : tree.nodes[n].kids) { ks += (ks.empty() ? "" : ", ") + tree.Name(k); }
       for (const Slot& sl : tree.nodes[n].slots) { if (sl.val) { fs += (fs.empty() ? "" : ", ") + word(sl.val); } }
-      for (const auto& l : tree.nodes[n].also) { fs += (fs.empty() ? "" : ", ") + tree.Name(l.parent); }
+      //for (const auto& l : tree.nodes[n].also) { fs += (fs.empty() ? "" : ", ") + tree.Name(l.parent); }
+      for (const auto& l : tree.nodes[n].also) {  //a property by what it is: flying (World.h PROPERTIES)
+        if (!tree.IsProperty(l.parent)) { fs += (fs.empty() ? "" : ", ") + tree.Name(l.parent); continue; }
+        for (const Slot& sl : tree.nodes[l.parent].slots) { if (sl.val) { fs += (fs.empty() ? "" : ", ") + word(sl.val); } }
+      }
       out.push_back(tree.Name(n) + ": " + ks + "; " + fs);
+    }
+    return out;
+  }
+  /* The properties kinds have in common wherever they are (World.h PROPERTIES), each with the kinds that link to it:
+     "property 1: flying; songbird, duck, bat" */
+  std::vector<std::string> Properties() const {
+    std::vector<std::string> out;
+    uint32_t root = World::Concept("property");
+    for (uint32_t p : root ? tree.nodes[root].kids : std::vector<uint32_t>{}) {
+      if (!tree.nodes[p].live) { continue; }
+      std::string fs, ks;
+      for (const Slot& sl : tree.nodes[p].slots) {
+        if (!sl.val) { continue; }
+        std::string w = World::Name(World::T(sl.val).k == TK::App ? World::Head(sl.val) : sl.val);
+        while (w.ends_with("*")) { w.pop_back(); }
+        fs += (fs.empty() ? "" : ", ") + w;
+      }
+      for (uint32_t n = 1; n < tree.nodes.size(); n++) { if (tree.nodes[n].live && tree.LinkTo(n, p)) { ks += (ks.empty() ? "" : ", ") + tree.Name(n); } }
+      out.push_back(tree.Name(p) + ": " + fs + "; " + ks);
     }
     return out;
   }

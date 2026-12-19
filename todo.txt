@@ -307,7 +307,9 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
  //PROBLEM: abstraction: a kind with only some of the features isn't guessed to be one (finches sing: probably fly?); it never asks what they're called (done: Resembles, LikelyKinds; NameQ, NamesKind)
  PROBLEM: abstraction: thresholds (3 kinds, 2 features) are fixed; features are slots and class links only (not measures, parts)
  //PROBLEM: every feature counts the same (singing tells more than flying if other birds fly: cue validity) (done: World::Validity)
- PROBLEM: cue validity counts kinds, not how many of each there are or how often they're met; kinds under other parents aren't counted (bats fly too)
+ PROBLEM: cue validity counts kinds, not how many of each there are or how often they're met
+ //PROBLEM: kinds under other parents aren't counted (bats fly too) (done: PROPERTIES, Validity over the whole tree)
+ PROBLEM: properties have no words (things that fly are fliers: name them, and ask like unnamed kinds); only features told of all of a kind make them (most dogs bark makes none); an exception takes back a kind's link as a rule for all of it, estimated again from its kinds
  PROBLEM: why does Tweety fly? (a finch, probably a songbird) says most finches fly, not that a finch is probably a songbird
  PROBLEM: abstraction under WordNet's placements: kinds looked up land under different parents (fox: canine, lion: feline), so they rarely share one
  PROBLEM: "Mary is a child Anne is here": X is here after a sentence still runs on (segmenting)

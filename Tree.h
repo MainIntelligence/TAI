@@ -421,6 +421,9 @@ struct TypeTree {
     return out;
   }
 
+  //Is n a property (World.h PROPERTIES: a kind of property, holding a feature kinds link to)?
+  bool IsProperty(uint32_t n) const { return n && nodes[n].parent && Name(nodes[n].parent) == "property"; }
+
   //n's own link to y (primary or another), nullptr if none. The primary one is all, as sure as n's place
   const Link* LinkTo(uint32_t n, uint32_t y) const {
     for (const Link& l : nodes[n].also) { if (l.parent == y) { return &l; } }
@@ -723,6 +726,7 @@ struct TypeTree {
           e.from = a;
           e.known = a == n;
           if (uint32_t c = KidToward(a, n); c && KnownKid(a, sl, c)) { e.known = true; e.share = sl.told; }  //a sparrow: known to fly
+          if (a != n && IsProperty(a)) { e.known = true; e.share = sl.told; }  //from a property it has: what the property is (World.h PROPERTIES)
           out.push_back(e);
         }
       }
