@@ -1,0 +1,55 @@
+/* English's grammar words (Lexicon.h GRAMMAR WORDS): what the code needs of a language's words, by role.
+     ROLE: WORDS                    the words that play the role (the code names roles; each language lists its words)
+     finite VERB TENSE PERSON: FORM a verb's form by person that its endings don't give: 1 first singular, 3 third
+                                    singular, * the others. Spoken (Speak.h Finite) and heard (Parser.h Agree) */
+//Person and number of a noun phrase (Parser.h AGREEMENT, Speak.h): their words; plural nouns with no plural ending
+first: I me
+second: you
+plural: we us they them these those people police cattle
+either: sheep fish deer
+//Relative words (that, which, who): a relative clause takes its number from what it's on; the first is said for one left out
+relative: that which who whom what
+//Verb forms that agree with any subject (modals, past forms)
+unmarked: can could will would shall should may might must was were had did
+
+finite be PRESENT 1: am
+finite be PRESENT 3: is
+finite be PRESENT *: are
+finite be PAST 1: was
+finite be PAST 3: was
+finite be PAST *: were
+finite have PRESENT 3: has
+finite have PRESENT *: have
+finite do PRESENT 3: does
+finite do PRESENT *: do
+
+//Saying a clause (Speak.h CLAUSES): the words its verb group and clause are built with. The order they're put in is
+//still code (PROBLEM: generate from types.txt)
+copula: be
+future: will
+perfect: have
+progressive: be
+passive: be
+support: do
+negation: not
+infinitive: to
+agent: by
+existential: there
+conditional: if
+relative-of: whose
+partitive: of
+half: half
+//A clause said of something (that x is even: not a sentence by itself)
+complementizer: that
+
+//Numbers said in words (Lexicon.h NUMBERS): two thousand and five, hundreds of thousands, a hundred, two point five,
+//from two to five, between two and five, one thousand two thousand (or)
+number-and: and
+number-of: of
+number-a: a an
+number-point: point
+range-from: from
+range-to: to
+range-between: between
+range-and: and
+number-or: or

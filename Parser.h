@@ -66,7 +66,7 @@ constexpr float MISFIT_PEN = 1.0f;
 constexpr float ADJ_FIT_W = 0.5f;   //an adjective whose expectations name what it describes (great@magnitude: [number], n is greater than m): its sense, over one that says nothing  //per noun argument outside its head's expectations (TypeTree::Fits)
 
 inline uint32_t SYM_COMMAND = syms.Get("COMMAND");
-inline uint32_t SYM_YOU = syms.Get("you");
+//inline uint32_t SYM_YOU = syms.Get("you");  //the language's word now: grammar.txt second
 inline uint32_t SYM_GERUND = syms.Get("GERUND");
 inline uint32_t SYM_GAP = syms.Get("_");  //placeholder for an argument left implicit, to be filled from context later
 inline uint32_t CAT_SINGVP = ParseCat("Sing\\NP");
@@ -130,7 +130,7 @@ struct Parser {
     Term f = terms.Get(x.args[0]);
     if (f.k == TK::Sym && f.s && tree.BranchNode(tree.senses[f.s].node) == CORE(operator_)) { return true; }  //times(n, n)
     if (f.k == TK::Sym && f.s && tree.BranchNode(tree.senses[f.s].node) == CORE(determiner) && x.args.size() == 2) { return Numeric(x.args[1]); }  //the sum
-    if (f.k == TK::Sym && syms.Name(f.v) == "of" && x.args.size() == 3) { return Numeric(x.args[1]); }  //the sum of ...
+    if (f.k == TK::Sym && f.s && tree.senses[f.s].node == CORE(of) && x.args.size() == 3) { return Numeric(x.args[1]); }  //the sum of ...
     return false;
   }
   //How well adjective sense adj fits what it's said of (subj; and what it's compared with, other, if any): ADJ_FIT_W,
@@ -203,7 +203,7 @@ struct Parser {
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && (tree.senses[h.s].node) == CORE(being)) {
         uint32_t a = x.args[2], other = 0;
         Term ax = terms.Get(a);
-        if (ax.k == TK::App && ax.args.size() == 3 && syms.Name(terms.Get(ax.args[0]).v) == "than") { other = ax.args[2]; a = ax.args[1]; }
+        if (ax.k == TK::App && ax.args.size() == 3 && terms.Get(ax.args[0]).s && tree.senses[terms.Get(ax.args[0]).s].node == CORE(than)) { other = ax.args[2]; a = ax.args[1]; }
         f += AdjFit(AdjSense(a), x.args[1], other);
       }
     }
@@ -302,8 +302,9 @@ struct Parser {
   //The relative word that, for relatives said without it (the apple you ate)
   static uint32_t RelThat() {
     uint32_t that = 0;
-    for (uint32_t s : tree.SensesOf("that")) { for (auto [ti, w] : tree.senses[s].types) { if (wtypes.types[ti].cls == "relative") { that = s; } } }
-    return MkWord(syms.Get("that"), that);
+    std::string rw = lex.RoleWord("relative");  //grammar.txt: the relative said for one left out
+    for (uint32_t s : tree.WordSenses(rw, language)) { for (auto [ti, w] : tree.senses[s].types) { if (wtypes.types[ti].cls == "relative") { that = s; } } }
+    return MkWord(syms.Get(rw), that);
   }
   //A particle by itself (adverb.particle: down, away), not a phrase built on one (down the road)
   static bool Particle(uint32_t t) {
@@ -325,7 +326,7 @@ struct Parser {
     Term x = terms.Get(l.term), y = terms.Get(t);
     if (x.k != TK::Sym || l.head < 0 || l.head >= toks.size() || toks[l.head].empty() || !std::isupper((unsigned char)toks[l.head][0])) { return false; }
     if (y.k != TK::App || y.args.size() != 3 || y.args[1] != l.term || terms.Get(y.args[0]).k != TK::Sym) { return false; }
-    return syms.Name(terms.Get(y.args[0]).v) == "that";
+    return syms.Name(terms.Get(y.args[0]).v) == lex.RoleWord("relative");
   }
   //A bare pronoun (him, it), not a phrase built on one
   static bool Pronoun(uint32_t t) {
@@ -526,6 +527,7 @@ struct Parser {
   }
   //A verb's present forms by its lemma (hunt: hunt hunts; be: is are am)
   static std::vector<std::string> Forms(const std::string& v) {
+    return lex.PresentForms(v);  //the language's endings and finite forms (grammar.txt, morphology.txt)
     std::vector<std::string> forms = {v, v + "s", v + "es"};
     if (v == "be") { forms = {"is", "are", "am"}; }
     if (v == "have") { forms.push_back("has"); }
@@ -538,13 +540,11 @@ struct Parser {
     Term x = terms.Get(t);
     if (x.k != TK::App || x.args.size() != 3 || x.args[1] != np || terms.Get(x.args[0]).k != TK::Sym) { return true; }
     std::string rel = syms.Name(terms.Get(x.args[0]).v);
-    if (rel != "that" && rel != "which" && rel != "who") { return true; }
+    //if (rel != "that" && rel != "which" && rel != "who") { return true; }
+    if (!lex.InRole("relative", rel)) { return true; }  //grammar.txt
     std::string v = PresentVerb(x.args[2]);
     if (v.empty() || rh < 0) { return true; }
-    std::vector<std::string> forms = {v, v + "s", v + "es"};
-    if (v == "be") { forms = {"is", "are", "am"}; }
-    if (v == "have") { forms.push_back("has"); }
-    if (v.ends_with("y")) { forms.push_back(v.substr(0, v.size() - 1) + "ies"); }  //carry, carries
+    std::vector<std::string> forms = Forms(v);
     for (int i = rh + 1; i < toks.size() && i <= rh + 4; i++) {  //that usually hunt: an adverb or two between
       std::string w = Lower(toks[i]);
       if (std::ranges::find(forms, w) != forms.end()) { return Agree(Number(np), w); }
@@ -581,12 +581,15 @@ struct Parser {
   static bool Agree(char n, const std::string& w) {
     if (!n) { return true; }
     if (std::getenv("TAI_AGREE")) { std::cerr << "  agree? " << w << " " << n << "\n"; }  //FOR TESTING
-    static const std::set<std::string> modal = {"can", "could", "will", "would", "shall", "should", "may", "might", "must", "was", "were", "had", "did"};
-    if (modal.contains(w) || w.ends_with("*")) { return true; }
-    if (w == "am") { return n == '1'; }
-    if (w == "is" || w == "has" || w == "does") { return n == 's'; }
-    if (w == "are" || w == "have" || w == "do") { return n != 's'; }
-    bool s3 = w.size() > 2 && w.ends_with("s") && !w.ends_with("ss") && !w.ends_with("us") && !w.ends_with("is");  //runs, goes (not kiss, focus)
+    //static const std::set<std::string> modal = {"can", "could", "will", "would", "shall", "should", "may", "might", "must", "was", "were", "had", "did"};
+    if (lex.InRole("unmarked", w) || w.ends_with("*")) { return true; }  //grammar.txt: modals, past forms
+    if (std::string ps = lex.PersonsOf(w); !ps.empty()) {  //am, is, are, has (grammar.txt finite forms)
+      if (ps.contains('1') && n == '1') { return true; }
+      if (ps.contains('3') && n == 's') { return true; }
+      return ps.contains('*') && n != 's' && !(n == '1' && ps == "*" && false);
+    }
+    //bool s3 = w.size() > 2 && w.ends_with("s") && !w.ends_with("ss") && !w.ends_with("us") && !w.ends_with("is");  //runs, goes (not kiss, focus)
+    bool s3 = lex.ThirdSingular(w);  //runs, goes (not kiss, focus): the language's endings
     return n == 's' ? s3 : !s3 || n == '?';
   }
   //Is the sentence in the present, said by its verb (PRESENT(...), not under a modal or a past)?
@@ -606,22 +609,25 @@ struct Parser {
     Term x = terms.Get(t);
     if (x.k == TK::Sym) {
       std::string w = syms.Name(x.v);
-      if (w == "I" || w == "me") { return '1'; }
-      if (w == "you") { return '2'; }
-      if (w == "we" || w == "us" || w == "they" || w == "them" || w == "these" || w == "those") { return 'p'; }
-      if (w == "people" || w == "police" || w == "cattle") { return 'p'; }  //plural with no plural ending
-      if (w == "sheep" || w == "fish" || w == "deer") { return 0; }  //either
-      if (w == "that" || w == "which" || w == "who" || w == "whom" || w == "what") { return 0; }  //mammals that hunt: as its antecedent
+      //Person and number by the language's words (grammar.txt): I, you, we, people (no plural ending), sheep (either),
+      //that (a relative: as its antecedent)
+      if (lex.InRole("first", w)) { return '1'; }
+      if (lex.InRole("second", w)) { return '2'; }
+      if (lex.InRole("plural", w)) { return 'p'; }
+      if (lex.InRole("either", w) || lex.InRole("relative", w)) { return 0; }
       if (w.size() == 2 && w[1] == '*' && std::isalpha((unsigned char)w[0])) { return 's'; }  //x*: a letter stands for one number
       if (w.ends_with("*")) { return w.size() > 1 && std::isupper((unsigned char)w[0]) ? 's' : 0; }  //Zach*: a name; zorp*: can't tell
       return x.s ? 's' : 0;
     }
     if (x.k != TK::App || terms.Get(x.args[0]).k != TK::Sym) { return 0; }
     std::string h = syms.Name(terms.Get(x.args[0]).v);
-    if (h == "PLURAL" || h == "and") { return 'p'; }
-    if (h == "plus" || h == "minus" || h == "times") { return 's'; }  //n plus one is one number (n plus one proves: not "prove")
+    //if (h == "PLURAL" || h == "and") { return 'p'; }
+    //if (h == "plus" || h == "minus" || h == "times") { return 's'; }  //n plus one is one number (n plus one proves: not "prove")
+    uint32_t hs = terms.Get(x.args[0]).s, hn = hs ? tree.senses[hs].node : 0;  //by concept (Core.h), not word
+    if (h == "PLURAL" || (hn && hn == CORE(and_))) { return 'p'; }
+    if (hn && (hn == CORE(plus) || hn == CORE(minus_operator) || hn == CORE(times))) { return 's'; }  //n plus one is one number (n plus one proves: not "prove")
     if (notation.IsHead(h)) { return 's'; }  //n² + n (written: Notation.h) too
-    if (h == "or") { return Number(x.args.back()); }
+    if (hn && hn == CORE(or_)) { return Number(x.args.back()); }
     //the(dog), some(number), big(dog), that(dog, ...): the noun inside decides; of(X, Y), a relative: the first
     return x.args.size() >= 2 ? Number(x.args[1]) : 0;
   }
@@ -710,8 +716,9 @@ struct Parser {
     for (const Item& it : chart[i][j]) {
       Item c = it;
       if (it.cat == CAT_BVP) {  //bare verb with no subject: a command to "you"
-        std::vector<uint32_t> you = tree.SensesOf("you");
-        c.term = MkApp(MkSym(SYM_COMMAND), {Norm(MkApp(it.term, {MkWord(SYM_YOU, you.empty() ? 0 : you[0])}))});
+        std::string yw = lex.RoleWord("second");  //grammar.txt: who a command is to
+        std::vector<uint32_t> you = tree.WordSenses(yw, language);
+        c.term = MkApp(MkSym(SYM_COMMAND), {Norm(MkApp(it.term, {MkWord(syms.Get(yw), you.empty() ? 0 : you[0])}))});
         c.score += Fit(c.term) - Fit(it.term) - CMD_PEN;
       } else if (it.cat == CAT_VP) {  //finite verb with no subject: loves her => love(_, her)
         c.term = Norm(MkApp(it.term, {MkSym(SYM_GAP)}));
@@ -719,7 +726,7 @@ struct Parser {
         c.score += Fit(c.term) - Fit(it.term) - GAP_PEN;
       } else if (it.cat != CAT_S && it.cat != CAT_SQ && it.cat != cats.Atom("INTJ")) {  //yes: whole by itself
         c.score -= FRAG_PEN;
-      } else if (Lower(toks[i]) == "that" && !HasWord(c.term, "that")) {  //that x is even: a clause to be said of, not a sentence by itself
+      } else if (lex.InRole("complementizer", toks[i]) && !HasWord(c.term, Lower(toks[i]))) {  //that x is even: a clause to be said of, not a sentence by itself
         c.score -= FRAG_PEN;
       }
       if (cats.Get(c.cat).conj) { continue; }

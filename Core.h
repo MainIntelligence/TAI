@@ -120,6 +120,7 @@
   X(where, "where", "") \
   X(who, "who", "") \
   X(why, "why", "") \
+  X(while_, "while", "P:conjunction") \
   X(work, "work", "") \
   X(would, "would", "") \
   X(yes, "yes", "") \

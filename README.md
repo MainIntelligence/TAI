@@ -64,7 +64,7 @@ in `TAI.h`, which is the C++ API.
 | `Algebra.h` | algebras taught by equations: definitions over structures, laws (commutative, identity, ...) as rewriting |
 | `Rewrite.h` | the rewriting engine: rules as data, properties found by shape, ordered rewriting with cited steps, learning an algebra from definitions; number proofs' normal forms too |
 | `WordNet.h` | reading WordNet on demand: looking words up, reading their definitions |
-| `Data/lang/<language>/` | a language's grammar: `types.txt` (word types), `irregular.txt`, `morphology.txt` (word endings, read and written from one table; a / an) |
+| `Data/lang/<language>/` | a language's grammar: `types.txt` (word types), `irregular.txt`, `morphology.txt` (word endings, read and written from one table; a / an; guessing unknown words; ordinals), `grammar.txt` (grammar words by role, verbs' finite forms) |
 | `Data/` | `dict.bin` (the dictionary tree), `notation.txt` (math symbols), `algebra.txt` (the number algebra's rules, as data), test files |
 
 `CLAUDE.md` is a short reference for every subsystem. `todo.txt` is the running task list, with open problems
