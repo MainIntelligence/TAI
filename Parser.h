@@ -66,7 +66,7 @@ constexpr float MISFIT_PEN = 1.0f;
 constexpr float ADJ_FIT_W = 0.5f;   //an adjective whose expectations name what it describes (great@magnitude: [number], n is greater than m): its sense, over one that says nothing  //per noun argument outside its head's expectations (TypeTree::Fits)
 
 inline uint32_t SYM_COMMAND = syms.Get("COMMAND");
-inline uint32_t SYM_YOU = syms.Get("you");
+//inline uint32_t SYM_YOU = syms.Get("you");  //the language's word now: grammar.txt second
 inline uint32_t SYM_GERUND = syms.Get("GERUND");
 inline uint32_t SYM_GAP = syms.Get("_");  //placeholder for an argument left implicit, to be filled from context later
 inline uint32_t CAT_SINGVP = ParseCat("Sing\\NP");
@@ -130,7 +130,7 @@ struct Parser {
     Term f = terms.Get(x.args[0]);
     if (f.k == TK::Sym && f.s && tree.BranchNode(tree.senses[f.s].node) == CORE(operator_)) { return true; }  //times(n, n)
     if (f.k == TK::Sym && f.s && tree.BranchNode(tree.senses[f.s].node) == CORE(determiner) && x.args.size() == 2) { return Numeric(x.args[1]); }  //the sum
-    if (f.k == TK::Sym && syms.Name(f.v) == "of" && x.args.size() == 3) { return Numeric(x.args[1]); }  //the sum of ...
+    if (f.k == TK::Sym && f.s && tree.senses[f.s].node == CORE(of) && x.args.size() == 3) { return Numeric(x.args[1]); }  //the sum of ...
     return false;
   }
   //How well adjective sense adj fits what it's said of (subj; and what it's compared with, other, if any): ADJ_FIT_W,
@@ -203,7 +203,7 @@ struct Parser {
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && (tree.senses[h.s].node) == CORE(being)) {
         uint32_t a = x.args[2], other = 0;
         Term ax = terms.Get(a);
-        if (ax.k == TK::App && ax.args.size() == 3 && syms.Name(terms.Get(ax.args[0]).v) == "than") { other = ax.args[2]; a = ax.args[1]; }
+        if (ax.k == TK::App && ax.args.size() == 3 && terms.Get(ax.args[0]).s && tree.senses[terms.Get(ax.args[0]).s].node == CORE(than)) { other = ax.args[2]; a = ax.args[1]; }
         f += AdjFit(AdjSense(a), x.args[1], other);
       }
     }
@@ -302,8 +302,9 @@ struct Parser {
   //The relative word that, for relatives said without it (the apple you ate)
   static uint32_t RelThat() {
     uint32_t that = 0;
-    for (uint32_t s : tree.SensesOf("that")) { for (auto [ti, w] : tree.senses[s].types) { if (wtypes.types[ti].cls == "relative") { that = s; } } }
-    return MkWord(syms.Get("that"), that);
+    std::string rw = lex.RoleWord("relative");  //grammar.txt: the relative said for one left out
+    for (uint32_t s : tree.WordSenses(rw, language)) { for (auto [ti, w] : tree.senses[s].types) { if (wtypes.types[ti].cls == "relative") { that = s; } } }
+    return MkWord(syms.Get(rw), that);
   }
   //A particle by itself (adverb.particle: down, away), not a phrase built on one (down the road)
   static bool Particle(uint32_t t) {
@@ -325,7 +326,7 @@ struct Parser {
     Term x = terms.Get(l.term), y = terms.Get(t);
     if (x.k != TK::Sym || l.head < 0 || l.head >= toks.size() || toks[l.head].empty() || !std::isupper((unsigned char)toks[l.head][0])) { return false; }
     if (y.k != TK::App || y.args.size() != 3 || y.args[1] != l.term || terms.Get(y.args[0]).k != TK::Sym) { return false; }
-    return syms.Name(terms.Get(y.args[0]).v) == "that";
+    return syms.Name(terms.Get(y.args[0]).v) == lex.RoleWord("relative");
   }
   //A bare pronoun (him, it), not a phrase built on one
   static bool Pronoun(uint32_t t) {
@@ -715,8 +716,9 @@ struct Parser {
     for (const Item& it : chart[i][j]) {
       Item c = it;
       if (it.cat == CAT_BVP) {  //bare verb with no subject: a command to "you"
-        std::vector<uint32_t> you = tree.SensesOf("you");
-        c.term = MkApp(MkSym(SYM_COMMAND), {Norm(MkApp(it.term, {MkWord(SYM_YOU, you.empty() ? 0 : you[0])}))});
+        std::string yw = lex.RoleWord("second");  //grammar.txt: who a command is to
+        std::vector<uint32_t> you = tree.WordSenses(yw, language);
+        c.term = MkApp(MkSym(SYM_COMMAND), {Norm(MkApp(it.term, {MkWord(syms.Get(yw), you.empty() ? 0 : you[0])}))});
         c.score += Fit(c.term) - Fit(it.term) - CMD_PEN;
       } else if (it.cat == CAT_VP) {  //finite verb with no subject: loves her => love(_, her)
         c.term = Norm(MkApp(it.term, {MkSym(SYM_GAP)}));
@@ -724,7 +726,7 @@ struct Parser {
         c.score += Fit(c.term) - Fit(it.term) - GAP_PEN;
       } else if (it.cat != CAT_S && it.cat != CAT_SQ && it.cat != cats.Atom("INTJ")) {  //yes: whole by itself
         c.score -= FRAG_PEN;
-      } else if (Lower(toks[i]) == "that" && !HasWord(c.term, "that")) {  //that x is even: a clause to be said of, not a sentence by itself
+      } else if (lex.InRole("complementizer", toks[i]) && !HasWord(c.term, Lower(toks[i]))) {  //that x is even: a clause to be said of, not a sentence by itself
         c.score -= FRAG_PEN;
       }
       if (cats.Get(c.cat).conj) { continue; }

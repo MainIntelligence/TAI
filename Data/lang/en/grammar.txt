@@ -22,3 +22,22 @@ finite have PRESENT 3: has
 finite have PRESENT *: have
 finite do PRESENT 3: does
 finite do PRESENT *: do
+
+//Saying a clause (Speak.h CLAUSES): the words its verb group and clause are built with. The order they're put in is
+//still code (PROBLEM: generate from types.txt)
+copula: be
+future: will
+perfect: have
+progressive: be
+passive: be
+support: do
+negation: not
+infinitive: to
+agent: by
+existential: there
+conditional: if
+relative-of: whose
+partitive: of
+half: half
+//A clause said of something (that x is even: not a sentence by itself)
+complementizer: that
