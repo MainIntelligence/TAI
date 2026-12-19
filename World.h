@@ -252,11 +252,14 @@ struct World {
   }
 
   //A word as a term, by its concept's canonical sense (or the first sense of a spelling): the, a, you, and
+  //The concept keyed w (on branch), as a word in a meaning; a word for it if no key is (Tree.h LANGUAGES)
   static uint32_t Word(const std::string& w, const std::string& branch = "") {
-    for (uint32_t s : tree.SensesOf(w)) {
-      uint32_t n = tree.senses[s].node;
-      if (!branch.empty() && tree.Branch(n) != branch) { continue; }
-      return MkWord(tree.senses[s].sym, s);
+    for (int keys = 1; keys >= 0; keys--) {
+      for (uint32_t s : tree.SensesOf(w)) {
+        uint32_t n = tree.senses[s].node;
+        if ((keys && !tree.IsKey(s)) || (!branch.empty() && tree.Branch(n) != branch)) { continue; }
+        return MkWord(tree.senses[s].sym, s);
+      }
     }
     return MkSym(syms.Get(w));
   }
@@ -2102,7 +2105,12 @@ struct World {
     std::ranges::sort(out);
     return out;
   }
-  static bool Unnamed(uint32_t n) { return n && tree.Name(n).starts_with("unnamed "); }
+  //static bool Unnamed(uint32_t n) { return n && tree.Name(n).starts_with("unnamed "); }
+  static bool Unnamed(uint32_t n) {  //made, and no word for it in the language spoken but its key (Tree.h LANGUAGES)
+    if (!n || !tree.Name(n).starts_with("unnamed ")) { return false; }
+    uint32_t w = tree.WordFor(n, language);
+    return !w || w == tree.nodes[n].name;
+  }
   static constexpr float MEMBER_AT = 0.4f;  //a kind this likely one of a kind-of-kinds is said to be possibly one (0.5: probably)
   std::vector<uint32_t> made;  //kinds made this conversation (Abstract): asked what they're called while unnamed
   //What kind-of-kinds u is made of: its features for all of it (a kind under it has them); empty if u isn't one
@@ -2265,9 +2273,13 @@ struct World {
     if (!Unnamed(u) || !tree.SensesOf(name).empty()) { return false; }
     std::string err;
     uint32_t old = tree.nodes[u].name;
-    uint32_t sn = tree.AddSyn(name, u, tree.senses[old].types, err);
-    if (!sn || !tree.MakeCanon(sn, err)) { std::cerr << "can't name " << tree.Name(u) << ": " << err << "\n"; return false; }
-    tree.DropSense(old);
+    //uint32_t sn = tree.AddSyn(name, u, tree.senses[old].types, err);
+    //if (!sn || !tree.MakeCanon(sn, err)) { std::cerr << "can't name " << tree.Name(u) << ": " << err << "\n"; return false; }
+    //tree.DropSense(old);
+    //A word for it in the language spoken; its key stays what it is (Tree.h LANGUAGES), a key only now
+    uint32_t sn = tree.AddSyn(name, u, tree.senses[old].types, err, 0, language);
+    if (!sn) { std::cerr << "can't name " << tree.Name(u) << ": " << err << "\n"; return false; }
+    tree.senses[old].types.clear();
     return true;
   }
   /* Under parent p: kinds that share features make a kind (or join one that has them). Returns the kind made or

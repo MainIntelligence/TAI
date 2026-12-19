@@ -1115,7 +1115,7 @@ struct Tai {
       if (tree.Branch(k) != "noun") { continue; }
       for (auto [u, p] : World::LikelyKinds(k)) {
         std::ostringstream o;
-        o << tree.Name(u) << " (" << std::round(p * 100) / 100 << ")";
+        o << tree.Called(u, language) << " (" << std::round(p * 100) / 100 << ")";
         out.push_back(o.str());
       }
       break;
@@ -1735,6 +1735,47 @@ struct Tai {
     uint32_t n = Concept(of);
     return n ? tree.AddSynonym(word, n, types, err) : 0;
   }
+  /******************** LANGUAGES ***********************/
+  /* Words of other languages for concepts (Tree.h LANGUAGES): Word("chien", "dog", "fr") makes chien a French word for
+     dog, with the types of dog's English word unless types are given. The concept's key and meaning don't change */
+  uint32_t Word(const std::string& word, const std::string& of, const std::string& lang, std::string types = "") {
+    uint32_t n = Concept(of);
+    if (!n) { return 0; }
+    int lg = tree.LangId(lang);
+    if (lg < 0) { return Fail(0u, "too many languages"); }
+    if (types.empty()) {
+      uint32_t w = tree.WordFor(n, 0);
+      if (!w) { return Fail(0u, tree.Name(n) + " has no English word to take types from: give them"); }
+      types = wtypes.Str(tree.senses[w].types);
+    }
+    return tree.AddSynonym(word, n, types, err, lg);
+  }
+  //A concept's words, each with its language: "dog (en), chien (fr)"; its key in [ ] when it's no word
+  std::string Words(const std::string& of) {
+    uint32_t n = Concept(of);
+    if (!n) { return ""; }
+    std::string out;
+    for (uint32_t s : tree.NodeSenses(n)) {
+      if (!tree.IsWord(s)) { if (tree.IsKey(s)) { out += (out.empty() ? "" : ", ") + std::string("[") + tree.Spell(s) + "]"; } continue; }
+      out += (out.empty() ? "" : ", ") + tree.Spell(s) + " (" + tree.langs[tree.senses[s].lang] + ")";
+    }
+    return out;
+  }
+  //Reads and speaks lang from now on ("en", "fr", ...). PROBLEM: the grammar is English's in every language
+  bool Language(const std::string& lang) {
+    int lg = tree.LangId(lang);
+    if (lg < 0) { return Fail(false, "too many languages"); }
+    language = lg;
+    return true;
+  }
+  std::string Language() const { return tree.langs[language]; }
+  //What concept ref is called in lang: its word there, else its key
+  std::string Called(const std::string& ref, const std::string& lang) {
+    uint32_t n = Concept(ref);
+    int lg = tree.LangOf(lang);
+    return n ? (lg < 0 ? tree.Name(n) : tree.Called(n, lg)) : "";
+  }
+
   bool Canon(const std::string& ref) {
     uint32_t s = Sense(ref);
     return s && tree.MakeCanon(s, err);

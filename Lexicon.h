@@ -98,8 +98,8 @@ struct Lexicon {
 
   //A word we can parse: some live tree node with types
   bool Known(const std::string& lemma) const {
-    for (uint32_t s : tree.SensesOf(lemma)) { if (!tree.senses[s].types.empty()) { return true; } }
-    return false;
+    //for (uint32_t s : tree.SensesOf(lemma)) { if (!tree.senses[s].types.empty()) { return true; } }
+    return !tree.WordSenses(lemma, language).empty();  //a word of the language read (Tree.h LANGUAGES)
   }
 
   //form: lemma TAG TAG; lemma TAG
@@ -124,7 +124,7 @@ struct Lexicon {
 
   /******************** MORPHOLOGY ***********************/
   bool HasClass(const std::string& lemma, const std::string& need) {
-    for (uint32_t s : tree.SensesOf(lemma)) {
+    for (uint32_t s : tree.WordSenses(lemma, language)) {
       for (auto [ti, wt] : tree.senses[s].types) { if (ClassFits(need, wtypes.types[ti].cls)) { return true; } }
     }
     return false;
@@ -861,7 +861,7 @@ struct Lexicon {
       return items;
     }
     for (const Analysis& a : Analyze(Lower(tok))) {
-      for (uint32_t s : tree.SensesOf(a.lemma)) {
+      for (uint32_t s : tree.WordSenses(a.lemma, language)) {  //words of the language read (Tree.h LANGUAGES)
         const Sense& x = tree.senses[s];
         for (auto [ti, w] : x.types) {
           if (ClassFits(a.need, wtypes.types[ti].cls)) { AddSenses(items, wtypes.types[ti], x.sym, s, a, w); }
@@ -941,7 +941,7 @@ struct Lexicon {
 
   //The sense of a verb spelled lemma (run => the run of running), 0 if the tree has no verb by that spelling
   uint32_t ActOf(const std::string& lemma) const {
-    for (uint32_t s : tree.SensesOf(lemma)) {
+    for (uint32_t s : tree.WordSenses(lemma, language)) {
       for (auto [ti, w] : tree.senses[s].types) { if (IsVerbClass(wtypes.types[ti].cls)) { return s; } }
     }
     return 0;
