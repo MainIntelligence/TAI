@@ -19,7 +19,8 @@
    A language's grammar is data in Data/lang/<language> (en: English), read by Lexicon::Load:
      types.txt         word types (thing, action.trans, determiner, ...), see Types.h
      irregular.txt     irregular inflections (was => be PAST)
-     morphology.txt    word endings, one table for reading and writing (MORPHOLOGY), and a / an
+     morphology.txt    word endings, one table for reading and writing (MORPHOLOGY), a / an, guessing unknown words
+     grammar.txt       grammar words by role (GRAMMAR WORDS): person and number, relatives, verbs' finite forms
    PROBLEM: one grammar is read at a time (grammar); words of another language need its types.txt alongside
    The lexicon turns a token into every (category, meaning) it can have */
 
@@ -98,7 +99,7 @@ struct Lexicon {
     wordnet.Load(dir + "/wordnet");  //optional: words to look up, irregular forms
     //return wtypes.Load(dir + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(dir + "/irregular.txt") && notation.Load(dir + "/notation.txt") && LoadAlgebra(dir + "/algebra.txt");  //algebra.txt is written math: after notation
     std::string g = LangDir(dir);  //the grammar: per language
-    return wtypes.Load(g + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(g + "/irregular.txt") && LoadMorphology(g + "/morphology.txt") &&
+    return wtypes.Load(g + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(g + "/irregular.txt") && LoadMorphology(g + "/morphology.txt") && LoadGrammar(g + "/grammar.txt") &&
            notation.Load(dir + "/notation.txt") && LoadAlgebra(dir + "/algebra.txt");  //algebra.txt is written math: after notation
   }
   std::string grammar = "en";  //the language whose grammar is read and written: Data/lang/<grammar>
@@ -132,22 +133,110 @@ struct Lexicon {
     });
   }
 
+  /******************** GRAMMAR WORDS ***********************/
+  /* What the code needs of a language's words, by role (grammar.txt): ROLE: WORDS (first: I me; relative: that which
+     who), and verbs' finite forms by person (finite be PRESENT 1: am), spoken and heard from the same lines */
+  std::map<std::string, std::vector<std::string>> roles;
+  struct Finite { std::string verb, tense; char person = '*'; std::string form; };
+  std::vector<Finite> finites;
+  bool LoadGrammar(const std::string& path) {
+    roles.clear();
+    finites.clear();
+    return ForLines(path, [&](const std::string& line, int) {
+      size_t colon = line.find(':');
+      if (colon == std::string::npos) { return false; }
+      std::stringstream hs(line.substr(0, colon)), ws(line.substr(colon + 1));
+      std::string role;
+      hs >> role;
+      if (role == "finite") {
+        Finite f;
+        std::string p;
+        if (!(hs >> f.verb >> f.tense >> p) || p.size() != 1 || !(ws >> f.form)) { return false; }
+        f.person = p[0];
+        finites.push_back(f);
+        return true;
+      }
+      std::vector<std::string>& r = roles[role];
+      for (std::string w; ws >> w;) { r.push_back(Lower(w)); }
+      return !r.empty();
+    });
+  }
+  const std::vector<std::string>& Role(const std::string& role) const {
+    static const std::vector<std::string> none;
+    auto it = roles.find(role);
+    return it == roles.end() ? none : it->second;
+  }
+  bool InRole(const std::string& role, const std::string& w) const { const auto& r = Role(role); return std::ranges::find(r, Lower(w)) != r.end(); }
+  std::string RoleWord(const std::string& role) const { const auto& r = Role(role); return r.empty() ? "" : r[0]; }  //the one said
+  //verb's form in tense for person ('1', '3', else the others), "" if the table doesn't give one
+  std::string FiniteOf(const std::string& verb, const std::string& tense, char person) const {
+    for (const Finite& f : finites) { if (f.verb == verb && f.tense == tense && f.person == person) { return f.form; } }
+    if (person != '*') { return FiniteOf(verb, tense, '*'); }
+    return "";
+  }
+  //The persons form w agrees with, as listed: "1", "3", "*", "13" (was); "" if it isn't a listed form
+  std::string PersonsOf(const std::string& w) const {
+    std::string out;
+    for (const Finite& f : finites) { if (f.form == Lower(w) && out.find(f.person) == std::string::npos) { out += f.person; } }
+    return out;
+  }
+  //A verb's present forms (hunt: hunt hunts; be: am is are): the word, its PRESENT ending, irregular and finite forms
+  std::vector<std::string> PresentForms(const std::string& v) const {
+    std::vector<std::string> out{v, Inflect(v, "PRESENT")};
+    for (const Finite& f : finites) { if (f.verb == v && f.tense == "PRESENT") { out.push_back(f.form); } }
+    for (auto& [form, as] : irregular) {
+      for (const Analysis& a : as) { if (a.lemma == v && a.tags.size() == 1 && syms.Name(a.tags[0]) == "PRESENT") { out.push_back(form); } }
+    }
+    return out;
+  }
+  //Is w a third person singular present form (runs, goes, not kiss)? A known verb's, else a guessed one's
+  bool ThirdSingular(const std::string& w) {
+    std::string low = Lower(w);
+    for (auto& [stem, f] : Unending(low)) {
+      if (f != "PRESENT" || stem.size() < 2) { continue; }
+      Analysis a = Tagged(stem, f);
+      if (HasClass(stem, a.need)) { return true; }
+    }
+    return !Known(low) && !SStem(low).empty();
+  }
+
   /******************** MORPHOLOGY ***********************/
   /* Word endings are the language's data (morphology.txt): rules FORMS ENDS OFF ON, one table for both ways. Writing
      (Inflect): the first rule for the form whose ENDS fits. Reading (Analyze): every rule backwards (ON off, OFF
      back on), kept when the dictionary has the stem as a word of the class the form needs */
   struct Ending { std::vector<std::string> forms; std::string ends, off, on; };
   std::vector<Ending> endings;
+  struct GuessRule { std::vector<std::string> forms; int min = 0; std::string ending, put; };  //UNKNOWN WORDS
+  std::vector<GuessRule> guesses;
+  std::vector<std::string> nots;          //endings that aren't an -s form (bus, glass)
+  std::string keepDouble;                 //letters a guessed stem keeps doubled
+  bool capitalNames = false;              //a capital marks a name
   std::vector<std::pair<std::string, std::vector<std::string>>> articles;  //a / an by the next word's beginning
   std::string vowels = "aeiou";
   bool LoadMorphology(const std::string& path) {
     endings.clear();
     articles.clear();
+    guesses.clear();
+    nots.clear();
+    keepDouble.clear();
+    capitalNames = false;
     return ForLines(path, [&](const std::string& line, int) {
       std::stringstream ss(line);
       std::string a;
       ss >> a;
       if (a == "vowels") { return (bool)(ss >> vowels); }
+      if (a == "guess") {
+        GuessRule g;
+        std::string fs;
+        if (!(ss >> fs >> g.min >> g.ending >> g.put)) { return false; }
+        g.forms = SplitTrim(fs, ',');
+        if (g.put == "-") { g.put.clear(); }
+        guesses.push_back(g);
+        return true;
+      }
+      if (a == "nots") { for (std::string e; ss >> e;) { nots.push_back(e); } return true; }
+      if (a == "undouble") { return (bool)(ss >> keepDouble); }
+      if (a == "names") { std::string c; ss >> c; capitalNames = c == "capital"; return true; }
       if (a == "article") {
         std::string w, p;
         std::vector<std::string> ps;
@@ -993,7 +1082,25 @@ struct Lexicon {
   /******************** UNKNOWN WORDS ***********************/
   /* The stem of an unknown word ending in -s (a plural noun or a verb's he/she form): zorps => zorp, blarches => blarch,
      flies => fly. "" if it doesn't look like one: bus, glass, this (-ss, -us, -is) */
-  static std::string SStem(const std::string& w) {
+  //A guessed stem of low in form by the guess rules (morphology.txt): zorps => zorp (PRESENT), zorping => zorp (ING); ""
+  std::string GuessOf(const std::string& low, const std::string& form) const {
+    if (form == "PRESENT" || form == "PLURAL") { for (const std::string& e : nots) { if (low.ends_with(e)) { return ""; } } }
+    for (const GuessRule& g : guesses) {
+      if (std::ranges::find(g.forms, form) == g.forms.end() || (int)low.size() < g.min || !low.ends_with(g.ending)) { continue; }
+      return low.substr(0, low.size() - g.ending.size()) + g.put;
+    }
+    return "";
+  }
+  //Does low end like a guessed verb form (-ing, -ed), long enough or not (Running: not a name)?
+  bool VerbEnding(const std::string& low, bool longEnough) const {
+    for (const GuessRule& g : guesses) {
+      bool verb = std::ranges::find(g.forms, "ING") != g.forms.end() || std::ranges::find(g.forms, "PAST") != g.forms.end();
+      if (verb && low.ends_with(g.ending) && (!longEnough || (int)low.size() >= g.min)) { return true; }
+    }
+    return false;
+  }
+  std::string SStem(const std::string& w) const { return GuessOf(w, "PRESENT"); }  //data now (guess rules)
+  static std::string SStemOld(const std::string& w) {  //the old English rule, before morphology.txt
     int n = w.size();
     if (n < 4 || !w.ends_with("s") || w.ends_with("ss") || w.ends_with("us") || w.ends_with("is")) { return ""; }
     if (w.ends_with("ies") && n > 4) { return w.substr(0, n - 3) + "y"; }
@@ -1009,8 +1116,10 @@ struct Lexicon {
       AddType(items, "numeral", syms.Get(low), {low}, 1);  //2 hours => 2(PLURAL(hour)), the 2 dogs, I counted 419
       return;
     }
-    if (low.size() > 4 && low.ends_with("ly")) {  //quickly
-      AddType(items, "adverb", syms.Get(low + "*"), {low}, UNKNOWN_W);
+    //if (low.size() > 4 && low.ends_with("ly")) {  //quickly
+    for (const GuessRule& g : guesses) {  //a word type guessed whole by its ending (guess adverb 5 ly: quickly)
+      if (g.forms.size() != 1 || wtypes.Find(g.forms[0]) < 0 || (int)low.size() < g.min || !low.ends_with(g.ending)) { continue; }
+      AddType(items, g.forms[0], syms.Get(low + "*"), {low}, UNKNOWN_W);
       return;
     }
     if (low.size() == 1 && std::isalpha((unsigned char)low[0])) {  //x, y, n: a letter names one thing (a variable), it isn't a kind
@@ -1020,14 +1129,16 @@ struct Lexicon {
     }
     //PROBLEM: a capital marks a name, which speech won't have (the user means to add speech: don't lean on spelling cues)
     bool cap = std::isupper((unsigned char)tok[0]);
-    if (cap && !low.ends_with("ing") && !low.ends_with("ed")) {  //a name: John
+    //if (cap && !low.ends_with("ing") && !low.ends_with("ed")) {  //a name: John
+    if (capitalNames && cap && !VerbEnding(low, false)) {  //a name: John
       //items.push_back({CAT_NP, MkSym(syms.Get(tok + "*")), UNKNOWN_W, "name?"});
       AddType(items, "name", syms.Get(tok + "*"), {tok}, UNKNOWN_W);  //and after a noun phrase: my kitten Jimmy
       return;
     }
     GuessVerbs(low, items, "*", 1);
     GuessNouns(low, items, "*", 1);
-    if (!low.ends_with("ing") && !low.ends_with("ed") && SStem(low).empty()) {
+    //if (!low.ends_with("ing") && !low.ends_with("ed") && SStem(low).empty()) {
+    if (!VerbEnding(low, false) && SStem(low).empty()) {
       AddType(items, "adjective", syms.Get(low + "*"), {low}, UNKNOWN_W * GUESS_MOD_W);  //our net* profit*: a describing word
     }
   }
@@ -1046,7 +1157,8 @@ struct Lexicon {
       items.push_back({CAT_N, MkSym(sym(low)), UNKNOWN_W * GUESS_WHOLE_W * w, "thing?"});
       return;
     }
-    bool verbish = (low.size() > 5 && low.ends_with("ing")) || (low.size() > 4 && low.ends_with("ed"));
+    //bool verbish = (low.size() > 5 && low.ends_with("ing")) || (low.size() > 4 && low.ends_with("ed"));
+    bool verbish = VerbEnding(low, true);
     AddType(items, "thing", sym(low), {low}, UNKNOWN_W * (verbish ? GUESS_WHOLE_W : 1) * w, ActOf(low));
   }
 
@@ -1066,12 +1178,12 @@ struct Lexicon {
       AddType(items, "action.trans", sym(stem), Tagged(stem, tag), wt * w);
       AddType(items, "action.intrans", sym(stem), Tagged(stem, tag), wt * w);
     };
-    if (low.size() > 5 && low.ends_with("ing")) {  //zorping => "is zorping", or GERUND(zorp*(_)) by the parser
-      both(Stem(low, 3), "ING", UNKNOWN_W);
+    if (std::string g = GuessOf(low, "ING"); !g.empty()) {  //zorping => "is zorping", or GERUND(zorp*(_)) by the parser
+      both(Stem(low, g), "ING", UNKNOWN_W);
       return;
     }
-    if (low.size() > 4 && low.ends_with("ed")) {  //zorped => PAST(zorp*(...)) or "has zorped"
-      std::string stem = Stem(low, 2);
+    if (std::string g = GuessOf(low, "PAST"); !g.empty()) {  //zorped => PAST(zorp*(...)) or "has zorped"
+      std::string stem = Stem(low, g);
       both(stem, "PAST", UNKNOWN_W);
       both(stem, "PARTICIPLE", UNKNOWN_W);
       return;
@@ -1088,6 +1200,15 @@ struct Lexicon {
   std::string Stem(const std::string& low, int suflen) const {
     for (const std::string& st : Stems(low.substr(0, low.size() - suflen))) { if (Known(st)) { return st; } }
     return GuessStem(low, suflen);
+  }
+  //As Stem, from a guess rule's stem (GuessOf): a known word the endings read back to (loved => love), else the guess with
+  //its doubled last letter undone unless the language keeps it (zorpped => zorp, filled => fill)
+  std::string Stem(const std::string& low, const std::string& guess) const {
+    for (auto& [st, f] : Unending(low)) { if (st.size() >= 2 && Known(st)) { return st; } }
+    std::string base = guess;
+    int n = base.size();
+    if (n > 2 && base[n - 1] == base[n - 2] && keepDouble.find(base[n - 1]) == std::string::npos) { base.pop_back(); }
+    return base;
   }
 
   /* A known word used in a role the tree doesn't give it: a verb as a thing (the flies ran => PLURAL(fly**)) or a thing

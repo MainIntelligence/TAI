@@ -526,6 +526,7 @@ struct Parser {
   }
   //A verb's present forms by its lemma (hunt: hunt hunts; be: is are am)
   static std::vector<std::string> Forms(const std::string& v) {
+    return lex.PresentForms(v);  //the language's endings and finite forms (grammar.txt, morphology.txt)
     std::vector<std::string> forms = {v, v + "s", v + "es"};
     if (v == "be") { forms = {"is", "are", "am"}; }
     if (v == "have") { forms.push_back("has"); }
@@ -538,13 +539,11 @@ struct Parser {
     Term x = terms.Get(t);
     if (x.k != TK::App || x.args.size() != 3 || x.args[1] != np || terms.Get(x.args[0]).k != TK::Sym) { return true; }
     std::string rel = syms.Name(terms.Get(x.args[0]).v);
-    if (rel != "that" && rel != "which" && rel != "who") { return true; }
+    //if (rel != "that" && rel != "which" && rel != "who") { return true; }
+    if (!lex.InRole("relative", rel)) { return true; }  //grammar.txt
     std::string v = PresentVerb(x.args[2]);
     if (v.empty() || rh < 0) { return true; }
-    std::vector<std::string> forms = {v, v + "s", v + "es"};
-    if (v == "be") { forms = {"is", "are", "am"}; }
-    if (v == "have") { forms.push_back("has"); }
-    if (v.ends_with("y")) { forms.push_back(v.substr(0, v.size() - 1) + "ies"); }  //carry, carries
+    std::vector<std::string> forms = Forms(v);
     for (int i = rh + 1; i < toks.size() && i <= rh + 4; i++) {  //that usually hunt: an adverb or two between
       std::string w = Lower(toks[i]);
       if (std::ranges::find(forms, w) != forms.end()) { return Agree(Number(np), w); }
@@ -581,12 +580,15 @@ struct Parser {
   static bool Agree(char n, const std::string& w) {
     if (!n) { return true; }
     if (std::getenv("TAI_AGREE")) { std::cerr << "  agree? " << w << " " << n << "\n"; }  //FOR TESTING
-    static const std::set<std::string> modal = {"can", "could", "will", "would", "shall", "should", "may", "might", "must", "was", "were", "had", "did"};
-    if (modal.contains(w) || w.ends_with("*")) { return true; }
-    if (w == "am") { return n == '1'; }
-    if (w == "is" || w == "has" || w == "does") { return n == 's'; }
-    if (w == "are" || w == "have" || w == "do") { return n != 's'; }
-    bool s3 = w.size() > 2 && w.ends_with("s") && !w.ends_with("ss") && !w.ends_with("us") && !w.ends_with("is");  //runs, goes (not kiss, focus)
+    //static const std::set<std::string> modal = {"can", "could", "will", "would", "shall", "should", "may", "might", "must", "was", "were", "had", "did"};
+    if (lex.InRole("unmarked", w) || w.ends_with("*")) { return true; }  //grammar.txt: modals, past forms
+    if (std::string ps = lex.PersonsOf(w); !ps.empty()) {  //am, is, are, has (grammar.txt finite forms)
+      if (ps.contains('1') && n == '1') { return true; }
+      if (ps.contains('3') && n == 's') { return true; }
+      return ps.contains('*') && n != 's' && !(n == '1' && ps == "*" && false);
+    }
+    //bool s3 = w.size() > 2 && w.ends_with("s") && !w.ends_with("ss") && !w.ends_with("us") && !w.ends_with("is");  //runs, goes (not kiss, focus)
+    bool s3 = lex.ThirdSingular(w);  //runs, goes (not kiss, focus): the language's endings
     return n == 's' ? s3 : !s3 || n == '?';
   }
   //Is the sentence in the present, said by its verb (PRESENT(...), not under a modal or a past)?
@@ -606,22 +608,25 @@ struct Parser {
     Term x = terms.Get(t);
     if (x.k == TK::Sym) {
       std::string w = syms.Name(x.v);
-      if (w == "I" || w == "me") { return '1'; }
-      if (w == "you") { return '2'; }
-      if (w == "we" || w == "us" || w == "they" || w == "them" || w == "these" || w == "those") { return 'p'; }
-      if (w == "people" || w == "police" || w == "cattle") { return 'p'; }  //plural with no plural ending
-      if (w == "sheep" || w == "fish" || w == "deer") { return 0; }  //either
-      if (w == "that" || w == "which" || w == "who" || w == "whom" || w == "what") { return 0; }  //mammals that hunt: as its antecedent
+      //Person and number by the language's words (grammar.txt): I, you, we, people (no plural ending), sheep (either),
+      //that (a relative: as its antecedent)
+      if (lex.InRole("first", w)) { return '1'; }
+      if (lex.InRole("second", w)) { return '2'; }
+      if (lex.InRole("plural", w)) { return 'p'; }
+      if (lex.InRole("either", w) || lex.InRole("relative", w)) { return 0; }
       if (w.size() == 2 && w[1] == '*' && std::isalpha((unsigned char)w[0])) { return 's'; }  //x*: a letter stands for one number
       if (w.ends_with("*")) { return w.size() > 1 && std::isupper((unsigned char)w[0]) ? 's' : 0; }  //Zach*: a name; zorp*: can't tell
       return x.s ? 's' : 0;
     }
     if (x.k != TK::App || terms.Get(x.args[0]).k != TK::Sym) { return 0; }
     std::string h = syms.Name(terms.Get(x.args[0]).v);
-    if (h == "PLURAL" || h == "and") { return 'p'; }
-    if (h == "plus" || h == "minus" || h == "times") { return 's'; }  //n plus one is one number (n plus one proves: not "prove")
+    //if (h == "PLURAL" || h == "and") { return 'p'; }
+    //if (h == "plus" || h == "minus" || h == "times") { return 's'; }  //n plus one is one number (n plus one proves: not "prove")
+    uint32_t hs = terms.Get(x.args[0]).s, hn = hs ? tree.senses[hs].node : 0;  //by concept (Core.h), not word
+    if (h == "PLURAL" || (hn && hn == CORE(and_))) { return 'p'; }
+    if (hn && (hn == CORE(plus) || hn == CORE(minus_operator) || hn == CORE(times))) { return 's'; }  //n plus one is one number (n plus one proves: not "prove")
     if (notation.IsHead(h)) { return 's'; }  //n² + n (written: Notation.h) too
-    if (h == "or") { return Number(x.args.back()); }
+    if (hn && hn == CORE(or_)) { return Number(x.args.back()); }
     //the(dog), some(number), big(dog), that(dog, ...): the noun inside decides; of(X, Y), a relative: the first
     return x.args.size() >= 2 ? Number(x.args[1]) : 0;
   }
