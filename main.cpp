@@ -567,6 +567,13 @@ void RunApiTests(Tally& t, const std::string& dir) {
       tai.Reply("a duck is a bird. ducks fly. ducks swim. a gull is a bird. gulls fly.");
       std::vector<std::string> lg = tai.LikelyKinds("gull"), lf = tai.LikelyKinds("finch");
       t.Check(lg.size() == 1 && lg[0] == "songbird (0.5)" && lf.size() == 1 && lf[0] == "songbird (0.56)", "LikelyKinds: features weighed by how telling they are", (lg.empty() ? "" : lg[0]) + " / " + (lf.empty() ? "" : lf[0]));
+      tai.Reply("a bat is an animal. bats fly. a moth is an animal. moths fly.");
+      std::vector<std::string> pr = tai.Properties();
+      lg = tai.LikelyKinds("gull");
+      std::string got;
+      for (const std::string& x : pr) { got += x + " | "; }
+      got += lg.empty() ? "" : lg[0];
+      t.Check(got == "property 1: flying; bat, songbird, duck, gull, moth | property 2: singing; songbird, finch | songbird (0.46)", "Properties: what kinds have in common anywhere; every kind with it counted", got);
       tai.Forget();  //what it was told goes before the dictionary is put back: its referents' kinds are in this one
       tree = t2;
       tai.curious = cu;
