@@ -882,3 +882,15 @@ read: the cake was in the kitchen. John went to the kitchen. John ate the cake. 
 read: the cake was in the kitchen. John went to the kitchen. John ate the cake. John sang. If John had not gone to the kitchen, would John have sung? => Yes, John would have sung.
 read: Tweety flies. does Tweety not fly? => No, Tweety flies.
 read: Tweety does not fly. does Tweety not fly? => Yes, Tweety does not fly.
+//EXPECTATIONS AS THEIRS (World.h WORLDS: ThinkAs, AsThem, OutlookOf): will X? nothing told answers it, so what's expected (OUTCOMES: WillQ, HappenQ); asked of someone, worked out from their view (what they saw, as they'd guess why), expect read as thinking it will
+read: the wolf was hungry. will the wolf eat? => The wolf will probably eat.
+read: will John sing? => I do not know.
+read: the wolf was hungry. what will happen? => The wolf will probably eat.
+read: Mary and Anne are here. the wolf was hungry. does Mary think that the wolf will eat? => Mary thinks the wolf will probably eat.
+read: Mary and Anne are here. Mary left. the wolf was hungry. does Mary think that the wolf will eat? => Mary probably does not think the wolf will eat.
+read: Mary and Anne are here. the wolf was hungry. what does Mary think the wolf will do? => Mary thinks the wolf will probably eat.
+read: Mary and Anne are here. the wolf was hungry. does Mary expect the wolf to eat? => Mary thinks the wolf will probably eat.
+read: Mary and Anne are here. the wolf was hungry. what does Mary expect to happen? => Mary thinks the wolf will probably eat.
+read: Mary and Anne are here. the wolf was hungry. Mary left. the wolf ate. what does Mary expect? does Anne think that the wolf will eat? => Mary thinks the wolf will probably eat. Anne probably does not think the wolf will eat.
+read: Mary and Anne are here. Mary left. John told Anne that he wanted to eat the cake. what does Anne expect? what does Mary expect? => Anne thinks John will probably eat the cake. I do not know.
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. what does the third pig expect? => The third pig thinks the wolf will probably eat the first pig.

@@ -543,6 +543,10 @@ void RunApiTests(Tally& t, const std::string& dir) {
     std::string th = tai.Thinks({"Mary"}, "Tweety flies");
     t.Check(th == "Yes, Mary thinks Tweety flies.", "Thinks: a conclusion drawn from a false belief", th);
     tree = t1;
+    tai.Forget();  //expectations worked out from their view: Mary left before the wolf ate, Anne saw it
+    tai.Reply("Mary and Anne are here. the wolf was hungry. Mary left. the wolf ate.");
+    std::vector<std::string> em = tai.Expects({"Mary"}), ea = tai.Expects({"Anne"});
+    t.Check(em.size() == 1 && em[0].starts_with("Mary thinks the wolf will probably eat.") && ea.empty(), "Expects: what they'd foresee from what they hold", (em.empty() ? "" : em[0]) + " / " + std::to_string(ea.size()));
     tai.curious = false;
     tai.Forget();
   }

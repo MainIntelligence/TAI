@@ -287,7 +287,7 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
    imagine, back, out, places/imagines flags, calling/naming expect [animal]
  //PROBLEM: a view holds only what was seen or told: nothing is reasoned inside it (rules, goals of its own) (done: World::ThinkAs, Within, Tai::Thinks)
  PROBLEM: what we're told someone doesn't know (Mary doesn't know that birds fly) is still theirs when thinking as them
- PROBLEM: what someone would do or expect isn't worked out as them (what will Mary do? OUTCOMES on their view)
+ //PROBLEM: what someone would do or expect isn't worked out as them (what will Mary do? OUTCOMES on their view) (done: AsThem, OutlookOf; what does Mary expect? does Mary think the wolf will eat?)
  //PROBLEM: does Tweety not fly? is answered Yes, Tweety does not fly (a negated question over a conclusion) (done: AnswerFact flipped twice)
  PROBLEM: "Anne is here. Mary is here." reads as one sentence; "Anne met Mary" brings Mary in a moment late
  //PROBLEM: who's there is only by leaving and coming back on one timeline, not by place (in the room, behind the door) (done: World.h PRESENCE)
@@ -295,7 +295,11 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
  PROBLEM: an act told without its doer brought there (Mary picked up the marble in the garden, from the kitchen) doesn't move them there
  PROBLEM: a closed box hides what's in it from sight; containers are all open
  PROBLEM: knowledge profiles: what someone knows, by item or by whole class (knows nothing of medicine but aspirin; knows all we know of birds but not penguins)
- PROBLEM: goals by type for everyone (living things want to live, animals not to be hungry, thirsty, tired) and expectations worked out as theirs (OUTCOMES inside ThinkAs)
+ PROBLEM: goals by type for everyone (living things want to live, animals not to be hungry, thirsty, tired) (expectations worked out as theirs: done, OUTCOMES inside AsThem)
+ PROBLEM: feeding someone doesn't end their hunger (John fed the wolf: the wolf will still probably eat)
+ PROBLEM: will the wolf eat? after it ate is I do not know: a goal met isn't said as what happened
+ PROBLEM: what someone expects of another's plans needs those plans to reach them (told or seen): what they'd guess of a kind's drives does (ThinkAs re-explains acts)
+ //PROBLEM: the members of a group count as there only from when each is named (the third pig missed the first two houses) (done: World::Since)
  //PROBLEM: a counterfactual takes out all its subject did after, not only what rests on what changed (EXPLAINING) (done: World::DependsOn)
  //PROBLEM: a counterfactual keeps means toward a goal that went (the wolf came to the house, to eat the pig) (done: Supports, its explanations' aims)
  //PROBLEM: a counterfactual takes out an effect even when another cause of it is still there (done: Supports, every way lost)
