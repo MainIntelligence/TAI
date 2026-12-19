@@ -135,7 +135,7 @@ struct Fact {
 };
 
 //What World::Note watches whole (the rest of its state: its vectors are banks)
-#define WORLD_REST(X) X(speaker) X(clock) X(proved) X(wanted) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed)
+#define WORLD_REST(X) X(speaker) X(clock) X(proved) X(wanted) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made)
 
 struct World {
   Bank<Entity> ents{Entity{}, Entity{SELF}, Entity{SPEAKER}};  //index = ID, 0 none
@@ -1007,6 +1007,21 @@ struct World {
           r.sure = sl.sure;
           r.share = sl.share.None() ? ALL : sl.share;  //none: all of them don't
           r.against = sl.share.None();
+          Derive(Present(DoneBy(claim, Ref(id))), r, false);
+        }
+      }
+      if (DenyOf(id)) { continue; }
+      for (auto [u, lk] : LikelyKinds(e.kind)) {  //Tweety is a finch, probably a songbird: probably flies (ABSTRACTION)
+        for (const Slot& sl : tree.nodes[u].slots) {
+          if (!sl.val || !sl.share.All() || !sl.sure.Believed()) { continue; }
+          if (std::ranges::any_of(tree.SlotEntries(e.kind, sl.key), [&](const SlotEntry& o) { return o.val == sl.val; })) { continue; }  //its kind says already
+          uint32_t claim = ClaimOf(sl.key, sl.val, MkSym(syms.Get("_")));
+          if (!claim) { continue; }
+          Reason r;
+          r.rule = SharedDoes(claim, MkWord(tree.senses[tree.nodes[e.kind].name].sym, tree.nodes[e.kind].name), {lk, lk});  //as likely as its kind is one: most finches fly
+          r.premises = {is};
+          r.sure = sl.sure;
+          r.share = {lk, lk};
           Derive(Present(DoneBy(claim, Ref(id))), r, false);
         }
       }
@@ -1995,7 +2010,7 @@ struct World {
         Domain(y);
       }
       Saw(k);
-      if (k) { Abstract(tree.nodes[k].parent); }  //(ABSTRACTION)
+      if (k) { Made(Abstract(tree.nodes[k].parent)); }  //(ABSTRACTION)
       return;
     }
     if (st.cls && !st.key && !st.share.All()) {  //some dogs are tools: a link to tool, not inherited
@@ -2015,7 +2030,7 @@ struct World {
     if (k && y) { std::erase_if(tree.nodes[k].also, [&](const Link& l) { return l.parent == y && tree.IsAnc(k, y); }); }  //under it now: the link goes (not one just made: a brother is also a male)
     if (k && st.key && st.val && !IsWhat(st.val) && !Given(k, st.key, st.val) && !Follows(k, st.key, st.val, st.share)) { tree.FillSlot(k, st.key, st.val, sure, st.share); }
     Saw(k);
-    if (k) { Abstract(tree.nodes[k].parent); }  //kinds sharing what their parent doesn't: a kind of their own (ABSTRACTION)
+    if (k) { Made(Abstract(tree.nodes[k].parent)); }  //kinds sharing what their parent doesn't: a kind of their own (ABSTRACTION)
   }
 
   /* k's parent has the rule k is said to follow (birds fly; a sparrow flies): a knowledge bit on the rule instead of a
@@ -2048,8 +2063,14 @@ struct World {
      KNOWLEDGE, Tree.h) and they go under it. A kind under the same parent that comes to have them all joins it later.
      Told a name for it (a sparrow is a songbird: a new word for what a member is), the unnamed kind takes the name.
      Abstract runs after something is taught of a kind (Teach)
-     PROBLEM: a kind with only some of the features isn't guessed to be one (finches sing: probably fly too?)
-     PROBLEM: it never asks what they're called (What do you call birds that fly and sing?) */
+     //PROBLEM: a kind with only some of the features isn't guessed to be one (finches sing: probably fly too?) (done: Resembles)
+     //PROBLEM: it never asks what they're called (What do you call birds that fly and sing?) (done: NameQ, NamesKind)
+     Guessed members: a kind under the same parent with some of a kind-of-kinds' features (none against) is probably one,
+     (m + 1) / (n + 2) for m of its n features (Resembles: worked out when asked, never stored), so it probably has the
+     rest: finches sing => is a finch a songbird? Probably; does a finch fly? A finch probably flies. Under MEMBER_AT: no
+     guess. Asking: a kind made this conversation and still unnamed is wondered about (What do you call birds that fly
+     and sing?); answered by they are (called) songbirds, a bare songbirds, birds that fly and sing are songbirds, or a
+     member's kind told (a sparrow is a songbird) */
   static constexpr int ABSTRACT_KINDS = 3;     //this many kinds sharing ...
   static constexpr int ABSTRACT_FEATURES = 2;  //... this many features of their own make a kind
   struct Feature {
@@ -2075,6 +2096,132 @@ struct World {
     return out;
   }
   static bool Unnamed(uint32_t n) { return n && tree.Name(n).starts_with("unnamed "); }
+  static constexpr float MEMBER_AT = 0.4f;  //a kind this likely one of a kind-of-kinds is said to be possibly one (0.5: probably)
+  std::vector<uint32_t> made;  //kinds made this conversation (Abstract): asked what they're called while unnamed
+  //What kind-of-kinds u is made of: its features for all of it (a kind under it has them); empty if u isn't one
+  static std::vector<Feature> Defining(uint32_t u) {
+    std::vector<Feature> def;
+    if (!u || tree.nodes[u].kids.empty()) { return def; }
+    for (const Slot& sl : tree.nodes[u].slots) { if (sl.val && sl.share.All() && sl.sure.Believed()) { def.push_back({sl.key, sl.val}); } }
+    for (const Link& l : tree.nodes[u].also) { if (l.share.All()) { def.push_back({0, l.parent}); } }
+    std::ranges::sort(def);
+    if (def.size() < ABSTRACT_FEATURES) { def.clear(); }
+    return def;
+  }
+  //How likely kind k (beside u, under the same parent) is one of u, by u's features it has: (m + 1) / (n + 2); 0 if it's
+  //under u already, isn't beside it, has none of them, or one is denied of it (penguins do not fly: not a songbird)
+  static float Resembles(uint32_t k, uint32_t u) {
+    if (!k || !u || k == u || tree.nodes[k].parent != tree.nodes[u].parent) { return 0; }
+    std::vector<Feature> def = Defining(u), own = OwnFeatures(k);
+    if (def.empty()) { return 0; }
+    int m = 0;
+    for (const Feature& f : def) {
+      if (std::ranges::binary_search(own, f)) { m++; continue; }
+      for (const Slot& sl : tree.nodes[k].slots) { if (f.key && sl.key == f.key && sl.val == f.val && sl.share.None()) { return 0; } }
+      for (const Link& l : tree.nodes[k].also) { if (!f.key && l.parent == f.val && l.share.None()) { return 0; } }
+    }
+    if (!m) { return 0; }
+    return (m + 1.0f) / (def.size() + 2.0f);
+  }
+  //The kinds-of-kinds beside k it's likely one of, likeliest first (Resembles >= MEMBER_AT)
+  static std::vector<std::pair<uint32_t, float>> LikelyKinds(uint32_t k) {
+    std::vector<std::pair<uint32_t, float>> out;
+    uint32_t p = k ? tree.nodes[k].parent : 0;
+    if (!p) { return out; }
+    for (uint32_t u : tree.nodes[p].kids) { if (float r = Resembles(k, u); r >= MEMBER_AT) { out.push_back({u, r}); } }
+    std::ranges::stable_sort(out, [](auto& a, auto& b) { return a.second > b.second; });
+    return out;
+  }
+  //Said as sure as p: Probably (0.5 and up), else Possibly
+  static uint32_t Hedged(float p, uint32_t t) { return p >= 0.5f ? Probably(t) : Possibly(t); }
+  //t with every _ put as r (flying(_) => flying(PLURAL(bird)))
+  static uint32_t Fill(uint32_t t, uint32_t r) {
+    if (Name(t) == "_") { return r; }
+    Term x = T(t);
+    if (x.k != TK::App) { return t; }
+    std::vector<uint32_t> a;
+    for (int i = 1; i < x.args.size(); i++) { a.push_back(Fill(x.args[i], r)); }
+    return MkApp(x.args[0], a);
+  }
+  //What unnamed kind u is, said of np (PLURAL(bird)): its features as clauses (fly, sing, are beautiful), in normal form
+  static std::vector<uint32_t> Described(uint32_t u, uint32_t np) {
+    std::vector<uint32_t> out;
+    for (const Slot& sl : tree.nodes[u].slots) { if (sl.val && sl.share.All()) { out.push_back(CanonTerm(Present(Fill(DoneBy(sl.val, MkSym(syms.Get("_"))), np)))); } }
+    for (const Link& l : tree.nodes[u].also) {
+      if (!l.share.All()) { continue; }
+      uint32_t sn = tree.nodes[l.parent].name;
+      out.push_back(CanonTerm(Present(MkApp(Word("being", "action"), {np, MkWord(tree.senses[sn].sym, sn)}))));
+    }
+    return out;
+  }
+  //Kind n's word as a bare plural: PLURAL(bird)
+  static uint32_t Plural(uint32_t n) {
+    uint32_t sn = tree.nodes[n].name;
+    return MkApp(MkSym(syms.Get("PLURAL")), {MkWord(tree.senses[sn].sym, sn)});
+  }
+  //What do you call birds that fly and sing? (unnamed kind u)
+  static uint32_t NameQ(uint32_t u) {
+    uint32_t np = Plural(tree.nodes[u].parent);
+    std::vector<uint32_t> ds = Described(u, np);
+    if (ds.empty()) { return 0; }
+    uint32_t d = ds.size() == 1 ? ds[0] : MkApp(Word("and", "conjunction"), ds);
+    uint32_t rel = MkApp(Word("that", "pronoun"), {np, d});
+    return MkApp(MkSym(syms.Get("QUESTION")), {Present(MkApp(Word("calling", "action"), {Word("you", "pronoun"), rel, Word("what", "pronoun")}))});
+  }
+  //The kind it asked the name of last that's still unnamed, 0 if none
+  uint32_t NameAsked() const {
+    for (int i = (int)made.size() - 1; i >= 0; i--) { if (made[i] < tree.nodes.size() && tree.nodes[made[i]].live && Unnamed(made[i])) { return made[i]; } }
+    return 0;
+  }
+  /* t names an unnamed kind: they are (called) songbirds / songbirds (to What do you call ...?) / birds that fly and
+     sing are songbirds. True if one was named */
+  bool NamesKind(uint32_t t) {
+    bool neg = false;
+    uint32_t c = Untensed(t, neg);
+    if (neg) { return false; }
+    auto word = [](uint32_t w) { uint32_t k = KindWord(w); return k && Name(k).ends_with("*") ? k : 0u; };  //a new word: songbirds
+    auto they = [](uint32_t x) { std::string n = Name(x); return n == "they" || n == "them" || n == "those"; };
+    uint32_t u = 0, w = 0;
+    if (HeadName(c) == "being" && Arity(c) == 2 && (w = word(Arg(c, 2)))) {
+      uint32_t x = Arg(c, 1);
+      if (they(x)) { u = NameAsked(); }
+      else if (T(x).k == TK::App && NodeName(Head(x)) == "that" && Arity(x) == 2) {  //birds that fly and sing
+        uint32_t p = NodeOf(KindWord(Arg(x, 1)));
+        std::vector<uint32_t> said;
+        std::function<void(uint32_t)> parts = [&](uint32_t d) {
+          if (BranchOf(Head(d)) == "conjunction" && NodeName(Head(d)) == "and") { for (int i = 1; i <= Arity(d); i++) { parts(Arg(d, i)); } return; }
+          said.push_back(CanonTerm(d));
+        };
+        parts(Arg(x, 2));
+        std::ranges::sort(said);
+        for (uint32_t k : p ? tree.nodes[p].kids : std::vector<uint32_t>{}) {
+          if (!Unnamed(k)) { continue; }
+          std::vector<uint32_t> ds = Described(k, Arg(x, 1));
+          std::ranges::sort(ds);
+          if (ds == said) { u = k; break; }
+        }
+      }
+    } else if (HeadName(c) == "calling" && Arity(c) == 3 && Name(Arg(c, 1)) == "_" && they(Arg(c, 3)) && (w = word(Arg(c, 2)))) {  //they are called songbirds
+      u = NameAsked();
+    } else if (T(c).k == TK::App && Arity(c) == 1 && Name(Arg(c, 1)) == "_" && Name(Head(c)).ends_with("*") && NameAsked()) {  //songbirds (read as a verb)
+      w = Head(c);
+      u = NameAsked();
+    }
+    if (!u || !w) { return false; }
+    std::string name = Name(w);
+    while (name.ends_with("*")) { name.pop_back(); }
+    return NameNode(u, name);
+  }
+  //Unnamed kind u is called name (songbird) from now on. False if the word is taken
+  static bool NameNode(uint32_t u, const std::string& name) {
+    if (!Unnamed(u) || !tree.SensesOf(name).empty()) { return false; }
+    std::string err;
+    uint32_t old = tree.nodes[u].name;
+    uint32_t sn = tree.AddSyn(name, u, tree.senses[old].types, err);
+    if (!sn || !tree.MakeCanon(sn, err)) { std::cerr << "can't name " << tree.Name(u) << ": " << err << "\n"; return false; }
+    tree.DropSense(old);
+    return true;
+  }
   /* Under parent p: kinds that share features make a kind (or join one that has them). Returns the kind made or
      joined, 0 if none */
   static uint32_t Abstract(uint32_t p) {
@@ -2122,6 +2269,7 @@ struct World {
     Gather(u, best, shared);
     return u;
   }
+  void Made(uint32_t u) { if (Unnamed(u) && std::ranges::find(made, u) == made.end()) { made.push_back(u); } }
   //Kinds ks go under u, their own copies of its features feats becoming known bits on it
   static void Gather(uint32_t u, const std::vector<uint32_t>& ks, const std::vector<Feature>& feats) {
     std::string err;
@@ -2142,14 +2290,8 @@ struct World {
     std::string name = Name(w);
     if (!k || !name.ends_with("*")) { return false; }
     while (name.ends_with("*")) { name.pop_back(); }
-    uint32_t u = tree.nodes[k].parent;
-    if (!Unnamed(u) || !tree.SensesOf(name).empty()) { return false; }
-    std::string err;
-    uint32_t old = tree.nodes[u].name;
-    uint32_t sn = tree.AddSyn(name, u, tree.senses[old].types, err);
-    if (!sn || !tree.MakeCanon(sn, err)) { std::cerr << "can't name " << tree.Name(u) << ": " << err << "\n"; return false; }
-    tree.DropSense(old);
-    return true;
+    //uint32_t u = tree.nodes[k].parent; (named in NameNode now)
+    return NameNode(tree.nodes[k].parent, name);
   }
 
   //Is this slot value on k entered by hand (given)? Learning doesn't overrule it
@@ -3797,7 +3939,12 @@ struct World {
     uint32_t k = id && id < ents.size() ? ents[id].kind : 0;
     if (!k) { return 0; }
     const SlotEntry* sl = ValueOf(k, Concept("behavior"), DoneBy(c, MkSym(syms.Get("_"))));
-    if (!sl || !sl->sure.Believed()) { return 0; }
+    if (!sl || !sl->sure.Believed()) {  //Tweety is a finch: probably a songbird, so probably flies (ABSTRACTION)
+      for (auto [u, r] : LikelyKinds(k)) {
+        if (const SlotEntry* ul = ValueOf(u, Concept("behavior"), DoneBy(c, MkSym(syms.Get("_")))); ul && ul->sure.Believed() && ul->share.All()) { return Hedged(r, t); }
+      }
+      return 0;
+    }
     if (sl->share.None()) { return MkApp(Word("no", "interjection"), {Negated(t)}); }
     if (sl->share.All()) { return MkApp(Word("yes", "interjection"), {t}); }
     if (sl->share.lo < TypeTree::DEFAULT_LO) { return 0; }  //some birds fly: says nothing of Tweety
@@ -3958,6 +4105,11 @@ struct World {
           if (int m = Judge(r, base, a); m >= 0) { return m ? Yes(c) : No(Negated(c)); }
         }
       }
+      if (!sl || !sl->sure.Believed()) {  //a finch is probably a songbird, and songbirds fly: probably (ABSTRACTION)
+        for (auto [u, r] : LikelyKinds(k)) {
+          if (const SlotEntry* ul = ValueOf(u, st.key, st.val); ul && ul->sure.Believed() && ul->share.All()) { return Hedged(r, Present(c)); }
+        }
+      }
       if (!sl || !sl->sure.Believed()) {  //does a wolf eat pigs? a wolf eats animals (carnivores do): probably
         for (const SlotEntry& se : tree.SlotEntries(k, st.key)) {
           if (se.sure.Believed() && !se.share.None() && se.val != st.val && Serves(se.val, st.val)) { return Probably(Present(c)); }
@@ -3987,6 +4139,7 @@ struct World {
       return ch.Believed() ? Yes(c) : ch.Doubted() ? No(Negated(c)) : DontKnow();
     }
     if (tree.IsAnc(y, k)) { return DontKnow(); }  //is a tool a hammer? some are
+    if (float r = Resembles(k, y); r >= MEMBER_AT) { return Hedged(r, Present(c)); }  //is a finch a songbird? it sings: probably (ABSTRACTION)
     Share sh;
     ShareOf(Word("some", "determiner"), sh);
     if (uint32_t some = SharedClaim(st.kind, st.cls, sh); SomeKnown(k, y) || SureOf(some).Believed()) { return some; }  //is a dog a tool? Some dogs are tools
@@ -4217,6 +4370,10 @@ struct World {
       if (!tree.nodes[k].live) { continue; }
       for (uint32_t key : tree.Missing(k)) { if (uint32_t q = Ask(k, key)) { put(q, 0.6f); } }
     }
+    for (uint32_t u : made) {  //a kind it made: what do you call birds that fly and sing? (ABSTRACTION)
+      if (u >= tree.nodes.size() || !tree.nodes[u].live || !Unnamed(u)) { continue; }
+      if (uint32_t q = NameQ(u)) { hard.insert(q); put(q, 0.6f); }
+    }
     for (const Fact& f : facts) {  //an alleged thief: who says the thief is a thief?
       if (!f.alleged || !Alleged(f)) { continue; }
       uint32_t says = MkApp(Word("saying", "action"), {Word("who", "pronoun"), Speakable(f.term, said)});
@@ -4293,6 +4450,7 @@ struct World {
       }
       if (Request(t)) { return; }
     }
+    if (h != "QUESTION" && !ents[speaker].reference && NamesKind(t)) { return; }  //they are called songbirds (ABSTRACTION)
     if (ThinkingQ(t) && musing) { replies.push_back({t, Quoted(musing())}); return; }  //what are you thinking about?
     if (uint32_t who = TurnedOut(t)) {  //how did the wolf turn out? (PREDICTION)
       uint32_t r = Predict(who);

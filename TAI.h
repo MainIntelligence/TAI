@@ -825,7 +825,8 @@ struct Tai {
     size_t from = world.replies.size();
     world.BeginTurn();  //what praise in this text is for: what was said since (World.h SHARING)
     //Converse(text);
-    bool waiting = !world.wanted.empty();  //it asked something: a bare answer (a hammer, yes) is meant
+    //bool waiting = !world.wanted.empty();  //it asked something: a bare answer (a hammer, yes) is meant
+    bool waiting = !world.wanted.empty() || world.NameAsked();  //it asked something: a bare answer (a hammer, yes, songbirds) is meant
     std::vector<Reading> rs = Converse(text);
     std::vector<std::string> out;
     if (!corrected.empty()) { out.push_back(corrected); corrected.clear(); from = replyFrom; }  //understood again (CORRECTIONS): what's said after it answered as usual
@@ -1079,6 +1080,22 @@ struct Tai {
       for (const Slot& sl : tree.nodes[n].slots) { if (sl.val) { fs += (fs.empty() ? "" : ", ") + word(sl.val); } }
       for (const auto& l : tree.nodes[n].also) { fs += (fs.empty() ? "" : ", ") + tree.Name(l.parent); }
       out.push_back(tree.Name(n) + ": " + ks + "; " + fs);
+    }
+    return out;
+  }
+  /* The kinds-of-kinds a kind is likely one of by some of their features (World.h ABSTRACTION: Resembles), likeliest
+     first: "finch" after finches sing => "songbird (0.5)"; empty if none */
+  std::vector<std::string> LikelyKinds(const std::string& kind) const {
+    std::vector<std::string> out;
+    for (uint32_t sn : tree.SensesOf(kind)) {
+      uint32_t k = tree.senses[sn].node;
+      if (tree.Branch(k) != "noun") { continue; }
+      for (auto [u, p] : World::LikelyKinds(k)) {
+        std::ostringstream o;
+        o << tree.Name(u) << " (" << std::round(p * 100) / 100 << ")";
+        out.push_back(o.str());
+      }
+      break;
     }
     return out;
   }
