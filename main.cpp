@@ -551,6 +551,19 @@ void RunApiTests(Tally& t, const std::string& dir) {
     tai.Reply("Mary knows nothing about birds. John is a mathematician.");
     bool kb = tai.KnowsAbout("Mary", "bird"), kw = tai.KnowsAbout("Mary", "dog"), jm = tai.KnowsAbout("John", "math"), mm = tai.KnowsAbout("Mary", "math"), km = tai.KnowsAbout("mathematician", "math");
     t.Check(!kb && kw && jm && !mm && km, "KnowsAbout: classes in or out, by kind", std::to_string(kb) + std::to_string(kw) + std::to_string(jm) + std::to_string(mm) + std::to_string(km));
+    tai.Forget();  //kinds sharing what their parent doesn't make one (World.h ABSTRACTION); the dictionary put back after
+    {
+      TypeTree t2 = tree;
+      bool cu = tai.curious;
+      tai.curious = false;  //as told, not as WordNet places them
+      tai.Reply("a sparrow is a bird. a robin is a bird. a crow is a bird. a penguin is a bird. sparrows fly. sparrows sing. robins fly. robins sing. crows fly. crows sing. penguins swim.");
+      std::vector<std::string> un = tai.Unnamed();
+      t.Check(un.size() == 1 && un[0] == "unnamed bird 1: sparrow, robin, crow; flying, singing", "Unnamed: a kind made of kinds sharing features", un.empty() ? "" : un[0]);
+      tai.Forget();  //what it was told goes before the dictionary is put back: its referents' kinds are in this one
+      tree = t2;
+      tai.curious = cu;
+    }
+    tai.Forget();
     tai.Forget();  //goals every animal has (World.h KIND GOALS)
     std::vector<std::string> wd = tai.Wants("dog");
     t.Check(wd.size() == 2 && wd[0] == "A dog wants to live." && wd[1] == "A dog does not want to be hungry or thirsty or tired or cold.", "Wants: a kind's standing goals", wd.empty() ? "" : wd[0] + " | " + wd.back());

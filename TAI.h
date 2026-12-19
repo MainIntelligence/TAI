@@ -1063,6 +1063,25 @@ struct Tai {
     for (uint32_t c : world.Covers(n)) { if (!world.KnowsIn(pr, c)) { return false; } }
     return true;
   }
+  /* Kinds it made itself that have no word yet (World.h ABSTRACTION), with what they're made of:
+     "unnamed bird 1: sparrow, robin, crow; flying, singing" */
+  std::vector<std::string> Unnamed() const {
+    std::vector<std::string> out;
+    auto word = [](uint32_t t) {  //flying(_) => flying, beautiful => beautiful
+      std::string w = World::Name(World::T(t).k == TK::App ? World::Head(t) : t);
+      while (w.ends_with("*")) { w.pop_back(); }
+      return w;
+    };
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+      if (!tree.nodes[n].live || !World::Unnamed(n)) { continue; }
+      std::string ks, fs;
+      for (uint32_t k : tree.nodes[n].kids) { ks += (ks.empty() ? "" : ", ") + tree.Name(k); }
+      for (const Slot& sl : tree.nodes[n].slots) { if (sl.val) { fs += (fs.empty() ? "" : ", ") + word(sl.val); } }
+      for (const auto& l : tree.nodes[n].also) { fs += (fs.empty() ? "" : ", ") + tree.Name(l.parent); }
+      out.push_back(tree.Name(n) + ": " + ks + "; " + fs);
+    }
+    return out;
+  }
   /* Time passes without anything said (World.h FORGETTING): n moments, in which what isn't important or used fades;
      what fell under recall is forgotten (its episode; what it taught stays) */
   void Pass(int n) { world.Pass(n); FadeThoughts(); }

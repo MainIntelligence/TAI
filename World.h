@@ -1988,12 +1988,14 @@ struct World {
     }
     if (uint32_t y = st.cls && !st.key ? AdjClass(NodeOf(st.cls)) : 0) {  //wolves are carnivorous: a link to the class
       uint32_t k = Kind(st.kind, 0, sure);
-      if (k && !tree.IsAnc(k, y)) {
+      bool above = st.share.All() && k && tree.nodes[k].parent && tree.Is(tree.nodes[k].parent, y) && !tree.LinkTo(k, y);  //foxes are beautiful, and so are all of the kind they're in (ABSTRACTION): theirs already
+      if (k && !tree.IsAnc(k, y) && !above) {
         tree.SetLink(k, y, st.share, sure);
         for (Link& l : tree.nodes[k].also) { if (l.parent == y) { l.told = st.share; } }  //estimated from it (Revise)
         Domain(y);
       }
       Saw(k);
+      if (k) { Abstract(tree.nodes[k].parent); }  //(ABSTRACTION)
       return;
     }
     if (st.cls && !st.key && !st.share.All()) {  //some dogs are tools: a link to tool, not inherited
@@ -2002,6 +2004,10 @@ struct World {
       Saw(k);
       return;
     }
+    if (st.cls && !st.key && st.share.All()) {  //a sparrow is a songbird: the unnamed kind it's under is called that (ABSTRACTION)
+      uint32_t k0 = Kind(st.kind, 0, sure);
+      if (NameKind(k0, st.cls)) { Saw(k0); return; }
+    }
     uint32_t y = st.cls ? Kind(st.cls, 0, sure) : 0;
     uint32_t k = Kind(st.kind, y, sure);
     Classify(k, y, sure);
@@ -2009,6 +2015,7 @@ struct World {
     if (k && y) { std::erase_if(tree.nodes[k].also, [&](const Link& l) { return l.parent == y && tree.IsAnc(k, y); }); }  //under it now: the link goes (not one just made: a brother is also a male)
     if (k && st.key && st.val && !IsWhat(st.val) && !Given(k, st.key, st.val) && !Follows(k, st.key, st.val, st.share)) { tree.FillSlot(k, st.key, st.val, sure, st.share); }
     Saw(k);
+    if (k) { Abstract(tree.nodes[k].parent); }  //kinds sharing what their parent doesn't: a kind of their own (ABSTRACTION)
   }
 
   /* k's parent has the rule k is said to follow (birds fly; a sparrow flies): a knowledge bit on the rule instead of a
@@ -2031,6 +2038,118 @@ struct World {
       std::vector<Slot> own = tree.nodes[n].slots;
       for (const Slot& sl : own) { if (sl.val && !sl.sure.Given()) { Follows(n, sl.key, sl.val, sl.told); } }
     }
+  }
+
+  /******************** ABSTRACTION ***********************/
+  /* Kinds that share what their parent doesn't have make a kind of their own: when ABSTRACT_KINDS or more kinds under
+     one parent each have ABSTRACT_FEATURES or more of the same features of their own (a slot value for all of it:
+     sparrows fly, sparrows sing; a link to a class: wolves are carnivorous), an unnamed kind goes between them and the
+     parent (unnamed bird 1: birds that fly and sing), the features move up to it (the kinds keep a known bit each:
+     KNOWLEDGE, Tree.h) and they go under it. A kind under the same parent that comes to have them all joins it later.
+     Told a name for it (a sparrow is a songbird: a new word for what a member is), the unnamed kind takes the name.
+     Abstract runs after something is taught of a kind (Teach)
+     PROBLEM: a kind with only some of the features isn't guessed to be one (finches sing: probably fly too?)
+     PROBLEM: it never asks what they're called (What do you call birds that fly and sing?) */
+  static constexpr int ABSTRACT_KINDS = 3;     //this many kinds sharing ...
+  static constexpr int ABSTRACT_FEATURES = 2;  //... this many features of their own make a kind
+  struct Feature {
+    uint32_t key = 0, val = 0;  //a slot value (key 0: val is a class linked to)
+    bool operator==(const Feature&) const = default;
+    auto operator<=>(const Feature&) const = default;
+  };
+  //What kind n has of its own, for all of it, that its parent doesn't already: values and class links, believed
+  static std::vector<Feature> OwnFeatures(uint32_t n) {
+    std::vector<Feature> out;
+    uint32_t p = tree.nodes[n].parent;
+    for (const Slot& sl : tree.nodes[n].slots) {
+      if (!sl.val || !sl.share.All() || !sl.sure.Believed()) { continue; }
+      bool up = false;
+      for (const SlotEntry& e : p ? tree.SlotEntries(p, sl.key) : std::vector<SlotEntry>{}) { up |= e.val == sl.val && e.share.All(); }
+      if (!up) { out.push_back({sl.key, sl.val}); }
+    }
+    for (const Link& l : tree.nodes[n].also) {
+      if (!l.share.All() || !l.sure.Believed() || (p && tree.Is(p, l.parent))) { continue; }
+      out.push_back({0, l.parent});
+    }
+    std::ranges::sort(out);
+    return out;
+  }
+  static bool Unnamed(uint32_t n) { return n && tree.Name(n).starts_with("unnamed "); }
+  /* Under parent p: kinds that share features make a kind (or join one that has them). Returns the kind made or
+     joined, 0 if none */
+  static uint32_t Abstract(uint32_t p) {
+    if (!p || tree.Branch(p) != "noun") { return 0; }
+    std::vector<uint32_t> kids;
+    for (uint32_t k : tree.nodes[p].kids) { if (tree.nodes[k].live) { kids.push_back(k); } }
+    std::map<uint32_t, std::vector<Feature>> fs;
+    for (uint32_t k : kids) { fs[k] = OwnFeatures(k); }
+    auto has = [&](uint32_t k, const std::vector<Feature>& want) { return std::ranges::all_of(want, [&](const Feature& f) { return std::ranges::binary_search(fs[k], f); }); };
+    for (uint32_t u : kids) {  //a kind of kinds with its features (one made before, named since or not): a kind that has them all joins it
+      if (tree.nodes[u].kids.empty()) { continue; }
+      std::vector<Feature> def;
+      for (const Slot& sl : tree.nodes[u].slots) { if (sl.val && sl.share.All() && sl.sure.Believed()) { def.push_back({sl.key, sl.val}); } }
+      for (const Link& l : tree.nodes[u].also) { if (l.share.All()) { def.push_back({0, l.parent}); } }
+      std::ranges::sort(def);
+      if (def.size() < ABSTRACT_FEATURES) { continue; }
+      for (uint32_t k : kids) { if (k != u && !Unnamed(k) && has(k, def)) { Gather(u, {k}, def); return u; } }
+    }
+    std::vector<uint32_t> best;  //the most kinds sharing, then the most shared
+    std::vector<Feature> shared;
+    for (uint32_t k : kids) {
+      for (const Feature& f : fs[k]) {
+        std::vector<uint32_t> g;
+        for (uint32_t o : kids) { if (!Unnamed(o) && std::ranges::binary_search(fs[o], f)) { g.push_back(o); } }
+        if (g.size() < ABSTRACT_KINDS || g.size() == kids.size()) { continue; }  //all the parent's kinds: nothing to set them apart
+        std::vector<Feature> common = fs[g[0]];
+        for (uint32_t o : g) { std::erase_if(common, [&](const Feature& c) { return !std::ranges::binary_search(fs[o], c); }); }
+        if (common.size() < ABSTRACT_FEATURES) { continue; }
+        if (g.size() > best.size() || (g.size() == best.size() && common.size() > shared.size())) { best = g; shared = common; }
+      }
+    }
+    if (best.empty()) { return 0; }
+    int i = 1;
+    std::string name;
+    do { name = "unnamed " + tree.Name(p) + " " + std::to_string(i++); } while (!tree.SensesOf(name).empty());
+    std::string err;
+    uint32_t u = tree.Define(name, p, "thing", err);
+    if (!u) { std::cerr << "can't make a kind under " << tree.Name(p) << ": " << err << "\n"; return 0; }
+    Sure sure = GIVEN;  //as sure as the least sure of what it's made from
+    for (uint32_t k : best) { for (const Slot& sl : tree.nodes[k].slots) { if (std::ranges::binary_search(shared, Feature{sl.key, sl.val}) && sl.sure.lo < sure.lo) { sure = sl.sure; } } }
+    //tree.nodes[u].sure = sure;  //a crow is a bird, as sure as told: under the unnamed kind it adds no doubt of its own
+    for (const Feature& f : shared) {
+      if (f.key) { tree.FillSlot(u, f.key, f.val, sure, ALL); } else { tree.SetLink(u, f.val, ALL, sure); }
+    }
+    Gather(u, best, shared);
+    return u;
+  }
+  //Kinds ks go under u, their own copies of its features feats becoming known bits on it
+  static void Gather(uint32_t u, const std::vector<uint32_t>& ks, const std::vector<Feature>& feats) {
+    std::string err;
+    for (uint32_t k : ks) {
+      if (!tree.Move(k, u, err)) { std::cerr << "can't move " << tree.Name(k) << ": " << err << "\n"; continue; }
+      for (const Feature& f : feats) {
+        if (f.key) {
+          std::erase_if(tree.nodes[k].slots, [&](const Slot& o) { return o.key == f.key && o.val == f.val; });
+          for (Slot& r : tree.nodes[u].slots) { if (r.key == f.key && r.val == f.val) { tree.MarkKnown(u, r, k); } }
+        } else {
+          std::erase_if(tree.nodes[k].also, [&](const Link& l) { return l.parent == f.val; });
+        }
+      }
+    }
+  }
+  /* A sparrow is a songbird, songbird a word not known, sparrow under an unnamed kind: that's its name. True if so */
+  static bool NameKind(uint32_t k, uint32_t w) {
+    std::string name = Name(w);
+    if (!k || !name.ends_with("*")) { return false; }
+    while (name.ends_with("*")) { name.pop_back(); }
+    uint32_t u = tree.nodes[k].parent;
+    if (!Unnamed(u) || !tree.SensesOf(name).empty()) { return false; }
+    std::string err;
+    uint32_t old = tree.nodes[u].name;
+    uint32_t sn = tree.AddSyn(name, u, tree.senses[old].types, err);
+    if (!sn || !tree.MakeCanon(sn, err)) { std::cerr << "can't name " << tree.Name(u) << ": " << err << "\n"; return false; }
+    tree.DropSense(old);
+    return true;
   }
 
   //Is this slot value on k entered by hand (given)? Learning doesn't overrule it
@@ -3852,6 +3971,7 @@ struct World {
     }
     if (IsWhat(st.cls)) {  //what is a hammer?
       uint32_t p = tree.nodes[k].parent;
+      while (Unnamed(p)) { p = tree.nodes[p].parent; }  //a crow is a bird (the unnamed kind of birds it's in has no word: ABSTRACTION)
       return p && tree.Branch(p) == "noun" && p != Concept("thing") ? Present(Put(c, AKind(p))) : DontKnow();
     }
     if (uint32_t y = AdjClass(NodeOf(st.cls))) { return AnswerClass(c, st, k, y); }  //is a wolf carnivorous?
