@@ -211,12 +211,16 @@ struct Lexicon {
   std::vector<std::string> nots;          //endings that aren't an -s form (bus, glass)
   std::string keepDouble;                 //letters a guessed stem keeps doubled
   bool capitalNames = false;              //a capital marks a name
+  std::vector<Ending> ordEndings;         //spelled ordinals (four => fourth), written only (NUMBERS)
+  static inline std::vector<std::pair<std::string, std::string>> ordDigits;  //21 => st: digits a numeral ends in, suffix
   std::vector<std::pair<std::string, std::vector<std::string>>> articles;  //a / an by the next word's beginning
   std::string vowels = "aeiou";
   bool LoadMorphology(const std::string& path) {
     endings.clear();
     articles.clear();
     guesses.clear();
+    ordEndings.clear();
+    ordDigits.clear();
     nots.clear();
     keepDouble.clear();
     capitalNames = false;
@@ -236,6 +240,21 @@ struct Lexicon {
       }
       if (a == "nots") { for (std::string e; ss >> e;) { nots.push_back(e); } return true; }
       if (a == "undouble") { return (bool)(ss >> keepDouble); }
+      if (a == "ordinal") {
+        Ending e{{"ORDINAL"}};
+        if (!(ss >> e.ends >> e.off >> e.on)) { return false; }
+        if (e.off == "-") { e.off.clear(); }
+        if (e.on == "-") { e.on.clear(); }
+        ordEndings.push_back(e);
+        return true;
+      }
+      if (a == "digits") {
+        std::pair<std::string, std::string> d;
+        if (!(ss >> d.first >> d.second)) { return false; }
+        if (d.first == "*") { d.first.clear(); }
+        ordDigits.push_back(d);
+        return true;
+      }
       if (a == "names") { std::string c; ss >> c; capitalNames = c == "capital"; return true; }
       if (a == "article") {
         std::string w, p;
@@ -276,7 +295,8 @@ struct Lexicon {
     return true;
   }
   //w in form (a tag: PAST, PARTICIPLE, ING, PRESENT, PLURAL, COMPARATIVE, SUPERLATIVE) by the endings; w if none fits
-  std::string Inflect(const std::string& w, const std::string& form) const {
+  std::string Inflect(const std::string& w, const std::string& form) const { return Inflect(w, form, endings); }
+  std::string Inflect(const std::string& w, const std::string& form, const std::vector<Ending>& endings) const {
     for (const Ending& e : endings) {
       if (std::ranges::find(e.forms, form) == e.forms.end() || !Ends(w, e.ends) || !w.ends_with(e.off)) { continue; }
       std::string stem = w.substr(0, w.size() - e.off.size()), on = e.on;
@@ -424,6 +444,13 @@ struct Lexicon {
     std::string hundred, negword = "minus";
     std::map<std::string, std::string> ordinals;    //four => fourth
     std::map<double, std::pair<std::string, std::string>> dens;  //4 => quarter, quarters
+    std::map<std::string, std::vector<std::string>> roles;        //the language's grammar words (grammar.txt): number-and: and
+    std::function<std::string(const std::string&)> ordinal, plural;  //four => fourth, third => thirds (morphology.txt)
+    bool Is(const char* role, const std::string& w) const {
+      auto it = roles.find(role);
+      return it != roles.end() && std::ranges::find(it->second, w) != it->second.end();
+    }
+    std::string W(const char* role) const { auto it = roles.find(role); return it == roles.end() || it->second.empty() ? "" : it->second[0]; }
     const NumForm* Get(const std::string& w) const {
       auto it = f.find(w);
       return it == f.end() ? nullptr : &it->second;
@@ -431,7 +458,8 @@ struct Lexicon {
   };
 
   //Ordinal spelling by rule: four => fourth, twenty => twentieth (irregular ones are properties)
-  static std::string OrdinalSpell(const std::string& w) {
+  std::string OrdinalSpell(const std::string& w) const { return Inflect(w, "ORDINAL", ordEndings); }  //morphology.txt ordinal
+  static std::string OrdinalSpellOld(const std::string& w) {  //the old English rule
     if (w.ends_with("y")) { return w.substr(0, w.size() - 1) + "ieth"; }
     return w + "th";
   }
@@ -440,6 +468,9 @@ struct Lexicon {
   NumForms Forms() const {
     NumForms nf;
     auto& f = nf.f;
+    nf.roles = roles;
+    nf.ordinal = [this](const std::string& w) { return OrdinalSpell(w); };
+    nf.plural = [this](const std::string& w) { return Inflect(w, "PLURAL"); };
     std::string err;
     uint32_t number = tree.Find("number@determiner", err);
     for (uint32_t n = 1; n < tree.nodes.size(); n++) {
@@ -487,12 +518,12 @@ struct Lexicon {
         p.plural = true;
         const Prop* c = tree.PropOf(n, "plural");
         p.count = c && c->range ? Amount{c->lo, c->typ, c->hi} : Amount{2, 4, 9};
-        f[name + "s"].card = p;
+        f[Inflect(name, "PLURAL")].card = p;
       }
       if (v < 2) { continue; }  //no zeroths or firsts as fractions
       auto fp = props.find("fraction");
       std::vector<std::string> dw;
-      if (fp != props.end()) { dw = fp->second.words; } else { dw = {ord, ord + "s"}; }
+      if (fp != props.end()) { dw = fp->second.words; } else { dw = {ord, Inflect(ord, "PLURAL")}; }
       for (int i = 0; i < dw.size(); i++) { f[dw[i]].den = v; f[dw[i]].plural = i % 2 == 1; }
       if (dw.size() >= 2 && !nf.dens.count(v)) { nf.dens[v] = {dw[0], dw[1]}; }
     }
@@ -500,7 +531,7 @@ struct Lexicon {
     return nf;
   }
 
-  static bool IsA_(const std::string& w) { return w == "a" || w == "an"; }
+  //static bool IsA_(const std::string& w) { return w == "a" || w == "an"; }
 
   //A plain number written in digits (5, 2.5): it can join number words (minus 5, 2 thousand)
   static bool Digits(const std::string& w, double& v) {
@@ -534,16 +565,16 @@ struct Lexicon {
     for (int k = i; k < j; k++) {
       NumWord x;
       bool ord = false;
-      if (w[k] == "and") {
+      if (nf.Is("number-and", w[k])) {
         if (!aftermult || afterplural || k + 1 >= j || !form(k + 1, x, ord) || x.mult) { return false; }
         continue;
       }
-      if (w[k] == "of") {  //hundreds of thousands
+      if (nf.Is("number-of", w[k])) {  //hundreds of thousands
         if (!afterplural || k + 1 >= j || !form(k + 1, x, ord) || !x.plural) { return false; }
         of = true;
         continue;
       }
-      if (IsA_(w[k])) {  //a hundred
+      if (nf.Is("number-a", w[k])) {  //a hundred
         if (k != i || k + 1 >= j || !form(k + 1, x, ord) || !x.mult || x.plural) { return false; }
         cur = Amount::Of(1);
         small = 1;
@@ -612,7 +643,13 @@ struct Lexicon {
   static std::string OrdStr(double v) {
     long long x = std::llround(v);
     long long a = std::llabs(x);
-    const char* suf = (a % 100 >= 11 && a % 100 <= 13) ? "th" : a % 10 == 1 ? "st" : a % 10 == 2 ? "nd" : a % 10 == 3 ? "rd" : "th";
+    //const char* suf = (a % 100 >= 11 && a % 100 <= 13) ? "th" : a % 10 == 1 ? "st" : a % 10 == 2 ? "nd" : a % 10 == 3 ? "rd" : "th";
+    std::string ds = std::to_string(a), suf;
+    size_t best = 0;
+    bool found = false;
+    for (auto& [d, s] : ordDigits) {  //morphology.txt digits: the longest the numeral ends in
+      if (ds.ends_with(d) && (!found || d.size() > best)) { suf = s; best = d.size(); found = true; }
+    }
     return std::to_string(x) + suf;
   }
 
@@ -637,9 +674,9 @@ struct Lexicon {
     bool ord;
     kind = 1;
     //Range: [from] a to b, between a and b
-    bool between = w[i] == "between", from = w[i] == "from";
+    bool between = nf.Is("range-between", w[i]), from = nf.Is("range-from", w[i]);
     for (int p = i + 1 + (between || from); p < j - 1; p++) {
-      if (w[p] != (between ? "and" : "to")) { continue; }
+      if (!nf.Is(between ? "range-and" : "range-to", w[p])) { continue; }
       if (Range(w, i + (between || from), p, j, nf, val, tok)) { kind = 3; return true; }
     }
     if (between || from) { return false; }
@@ -673,7 +710,7 @@ struct Lexicon {
     }
     //Decimal: [cardinal] point digit...
     for (int p = i; p < j; p++) {
-      if (w[p] != "point") { continue; }
+      if (!nf.Is("number-point", w[p])) { continue; }
       std::string digits;
       for (int k = p + 1; k < j; k++) {
         const NumForm* x = nf.Get(w[k]);
@@ -687,7 +724,7 @@ struct Lexicon {
       return true;
     }
     //Times a multiplier after a fraction with its article: half a dozen, a quarter of a million
-    if (const NumForm* m = nf.Get(w[j - 1]); m && m->card.mult && !m->card.plural && !m->card.ratio && j - i >= 3 && IsA_(w[j - 2])) {
+    if (const NumForm* m = nf.Get(w[j - 1]); m && m->card.mult && !m->card.plural && !m->card.ratio && j - i >= 3 && nf.Is("number-a", w[j - 2])) {
       Amount fr;
       std::string ft;
       int fk;
@@ -700,10 +737,10 @@ struct Lexicon {
     //Fraction: [numerator | whole and numerator] denominator [of] [a|an]
     int k = j;
     bool absorbed = false;
-    if (k - 1 > i && IsA_(w[k - 1])) {
+    if (k - 1 > i && nf.Is("number-a", w[k - 1])) {
       k--;
       absorbed = true;
-      if (k - 1 > i && w[k - 1] == "of") { k--; }
+      if (k - 1 > i && nf.Is("number-of", w[k - 1])) { k--; }
     }
     const NumForm* dn = nf.Get(w[k - 1]);
     if (dn && dn->den > 0) {
@@ -712,12 +749,12 @@ struct Lexicon {
       bool ok = false;
       if (k - 1 == i) {
         ok = absorbed;  //half an hour; half alone stays a word
-      } else if (k - 1 == i + 1 && IsA_(w[i])) {
+      } else if (k - 1 == i + 1 && nf.Is("number-a", w[i])) {
         ok = true;      //a third
       } else {
         for (int q = i + 1; q < k - 1 && !ok; q++) {  //three and a half, one and two thirds
-          if (w[q] != "and" || !Cardinal(w, i, q, nf, whole, ord) || ord) { continue; }
-          if (q + 1 == k - 2 && IsA_(w[q + 1])) { n = Amount::Of(1); ok = true; }
+          if (!nf.Is("number-and", w[q]) || !Cardinal(w, i, q, nf, whole, ord) || ord) { continue; }
+          if (q + 1 == k - 2 && nf.Is("number-a", w[q + 1])) { n = Amount::Of(1); ok = true; }
           else if (Cardinal(w, q + 1, k - 1, nf, n, ord) && !ord) { ok = true; }
         }
         if (!ok) { whole = {}; ok = Cardinal(w, i, k - 1, nf, n, ord) && !ord; }
@@ -770,7 +807,7 @@ struct Lexicon {
       for (std::string p; std::getline(ss, p, '-');) { parts.push_back(p); }
       double d;
       bool digits = parts.size() == 2 && Digits(parts[0], d) && Digits(parts[1], d);
-      if (digits) { t.insert(t.end(), {parts[0], "to", parts[1]}); o.insert(o.end(), {parts[0], "to", parts[1]}); continue; }
+      if (digits) { t.insert(t.end(), {parts[0], nf.W("range-to"), parts[1]}); o.insert(o.end(), {parts[0], nf.W("range-to"), parts[1]}); continue; }
       bool num = parts.size() > 1 && std::ranges::all_of(parts, [&](const std::string& p) { return nf.Get(Lower(p)) != nullptr; });
       if (num) { for (auto& p : parts) { t.push_back(Lower(p)); o.push_back(p); } } else { t.push_back(Lower(tok)); o.push_back(tok); }
     }
@@ -839,7 +876,9 @@ struct Lexicon {
     std::vector<std::string> low = NumWords(toks, nf, &t);
     auto isnum = [&](const std::string& p) {
       double d;
-      return nf.Get(p) || Digits(p, d) || p == "and" || p == "point" || p == "of" || IsA_(p) || p == "to" || p == "from" || p == "between";
+      //return nf.Get(p) || Digits(p, d) || p == "and" || p == "point" || p == "of" || IsA_(p) || p == "to" || p == "from" || p == "between";
+      return nf.Get(p) || Digits(p, d) || nf.Is("number-and", p) || nf.Is("number-point", p) || nf.Is("number-of", p) || nf.Is("number-a", p) ||
+             nf.Is("range-to", p) || nf.Is("range-from", p) || nf.Is("range-between", p);
     };
     auto det = [&](int i) {  //a determiner that isn't a number: the, my, this
       if (i < 0 || nf.Get(low[i])) { return false; }
@@ -880,8 +919,8 @@ struct Lexicon {
     int prevkind = 0;
     for (int i = 0; i < n; i = next[i]) {
       //if (kind[i] == 1 && prevkind == 1) { out.push_back("or"); }  //one thousand two thousand: 1000 or 2000
-      if (kind[i] == 1 && prevkind == 1 && Consecutive(Value(out.back(), nf), Value(piece[i], nf))) { out.push_back("or"); }  //one thousand two thousand: 1000 or 2000
-      if (low[i] == "of" && prevkind == 3 && next[i] < n && !det(next[i]) && !nf.Get(low[next[i]])) { prevkind = 0; continue; }  //a couple of dogs
+      if (kind[i] == 1 && prevkind == 1 && Consecutive(Value(out.back(), nf), Value(piece[i], nf))) { out.push_back(nf.W("number-or")); }  //one thousand two thousand: 1000 or 2000
+      if (nf.Is("number-of", low[i]) && prevkind == 3 && next[i] < n && !det(next[i]) && !nf.Get(low[next[i]])) { prevkind = 0; continue; }  //a couple of dogs
       out.push_back(piece[i]);
       prevkind = kind[i];
     }
@@ -970,7 +1009,7 @@ struct Lexicon {
       rest %= s;
     }
     if (rest >= 1000) { parts.push_back(std::to_string(rest)); rest = 0; }  //no scale word big enough
-    if (rest) { parts.push_back((!parts.empty() && rest < 100 ? "and " : "") + Below1000(rest, nf)); }
+    if (rest) { parts.push_back((!parts.empty() && rest < 100 ? nf.W("number-and") + " " : "") + Below1000(rest, nf)); }
     std::string out;
     for (int i = 0; i < parts.size(); i++) { out += (i ? " " : "") + parts[i]; }
     return out;
@@ -978,13 +1017,15 @@ struct Lexicon {
 
   static std::string SpellOrdinal(long long v, const NumForms& nf) {
     std::string s = SpellInt(v, nf);
-    if (s.starts_with("one ") && s.find(' ', 4) == std::string::npos && (nf.hundred == s.substr(4) || std::ranges::any_of(nf.scales, [&](auto& x) { return x.second == s.substr(4); }))) {
-      s = s.substr(4);  //100th => hundredth: "one hundredth" alone reads as 1/100
+    std::string one = (nf.words.count(1) ? nf.words.at(1) : "1") + " ";
+    size_t ol = one.size();
+    if (s.starts_with(one) && s.find(' ', ol) == std::string::npos && (nf.hundred == s.substr(ol) || std::ranges::any_of(nf.scales, [&](auto& x) { return x.second == s.substr(ol); }))) {
+      s = s.substr(ol);  //100th => hundredth: "one hundredth" alone reads as 1/100
     }
     size_t cut = s.find_last_of(" -");
     std::string head = cut == std::string::npos ? "" : s.substr(0, cut + 1), last = cut == std::string::npos ? s : s.substr(cut + 1);
     auto it = nf.ordinals.find(last);
-    return head + (it != nf.ordinals.end() ? it->second : OrdinalSpell(last));
+    return head + (it != nf.ordinals.end() ? it->second : nf.ordinal ? nf.ordinal(last) : last);
   }
 
   static std::string SpellFraction(long long n, long long d, const NumForms& nf) {
@@ -996,10 +1037,11 @@ struct Lexicon {
     long long whole = n / d, r = n % d;
     auto den = [&](bool plural) {
       if (auto it = nf.dens.find(d); it != nf.dens.end()) { return plural ? it->second.second : it->second.first; }
-      return SpellOrdinal(d, nf) + (plural ? "s" : "");
+      return plural && nf.plural ? nf.plural(SpellOrdinal(d, nf)) : SpellOrdinal(d, nf);
     };
-    std::string frac = r == 1 ? (whole ? "a " : "one ") + den(false) : SpellInt(r, nf) + " " + den(true);
-    return whole ? SpellInt(whole, nf) + " and " + frac : frac;
+    std::string one = nf.words.count(1) ? nf.words.at(1) : "1";
+    std::string frac = r == 1 ? (whole ? nf.W("number-a") : one) + " " + den(false) : SpellInt(r, nf) + " " + den(true);
+    return whole ? SpellInt(whole, nf) + " " + nf.W("number-and") + " " + frac : frac;
   }
 
   //Any number token in words: 419, -5, 21st, 2/3, 2.5, 50%, 200..300..500. "" if it isn't one

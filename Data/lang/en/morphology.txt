@@ -65,3 +65,17 @@ guess PAST,PARTICIPLE   5  ed    -
 guess adverb            5  ly    -
 undouble aeioulsfz
 names capital
+
+/* Number words (Lexicon.h NUMBERS): a cardinal's ordinal when the dictionary gives none (four => fourth, twenty =>
+   twentieth; first, second are told), and a numeral's ordinal suffix by the digits it ends in, longest listed first
+     ordinal ENDS OFF ON          as the endings above, for spelled ordinals
+     digits DIGITS SUFFIX         21 => 21st, 11 => 11th; * any */
+ordinal  Cy  y  ieth
+ordinal  *   -  th
+digits 11 th
+digits 12 th
+digits 13 th
+digits 1  st
+digits 2  nd
+digits 3  rd
+digits *  th

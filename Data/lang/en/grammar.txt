@@ -41,3 +41,15 @@ partitive: of
 half: half
 //A clause said of something (that x is even: not a sentence by itself)
 complementizer: that
+
+//Numbers said in words (Lexicon.h NUMBERS): two thousand and five, hundreds of thousands, a hundred, two point five,
+//from two to five, between two and five, one thousand two thousand (or)
+number-and: and
+number-of: of
+number-a: a an
+number-point: point
+range-from: from
+range-to: to
+range-between: between
+range-and: and
+number-or: or

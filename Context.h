@@ -190,8 +190,10 @@ struct Context {
       return loose;
     }
     std::string name = h.k == TK::Sym ? syms.Name(h.v) : "";
-    bool hypo = name == "QUESTION" || name == "COMMAND" || name == "FUTURE" || Lower(name) == "not";
-    bool together = Lower(name) == "while";
+    //bool hypo = name == "QUESTION" || name == "COMMAND" || name == "FUTURE" || Lower(name) == "not";
+    //bool together = Lower(name) == "while";
+    bool hypo = name == "QUESTION" || name == "COMMAND" || name == "FUTURE" || (hn && hn == CORE(not_));  //by concept, not word
+    bool together = hn && hn == CORE(while_);
     int first = out.size(), slot0 = slot;
     std::vector<uint32_t> plain;  //arguments that held no event (the amount in for two hours)
     bool timing = hn && Timing(hn);
