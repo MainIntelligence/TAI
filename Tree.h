@@ -274,6 +274,14 @@ struct Node {
   bool operator==(const Node&) const = default;
 };
 
+//Which load of a dictionary a tree is (Core.h: core concepts are resolved again for another); copies keep it, and
+//trees compare equal whatever load they're from
+struct TreeGen {
+  uint64_t v = 0;
+  bool operator==(const TreeGen&) const { return true; }
+  static uint64_t Next() { static uint64_t n = 0; return ++n; }
+};
+
 struct TypeTree {
   //std::vector<Node> nodes{Node{}};
   //std::vector<Sense> senses{Sense{}};
@@ -284,6 +292,7 @@ struct TypeTree {
   LogMap<std::unordered_map<std::string, std::vector<uint32_t>>> spell;  //lowercase spelling => live sense IDs
   std::string tail;                                              //comment lines after the last node
   std::vector<std::string> langs{"en"};                          //languages its words are in (LANGUAGES)
+  TreeGen gen;                                                   //which load it is (Core.h)
   //The mind's own dictionary: what changes in it is noted (Undo.h)
   void Note() { nodes.logs = senses.logs = spell.logs = true; Watch(roots); Watch(tail); Watch(langs); }
   bool operator==(const TypeTree&) const = default;
@@ -469,6 +478,12 @@ struct TypeTree {
   }
 
   //Part of speech = name of the ancestor just below the root (concept > action > moving > going: action)
+  //The branch n is on, as a concept (action, noun, ...): compared with CORE(noun); 0 for the root and branches' parent
+  uint32_t BranchNode(uint32_t n) const {
+    if (!n || !nodes[n].parent) { return 0; }
+    while (nodes[nodes[n].parent].parent) { n = nodes[n].parent; }
+    return n;
+  }
   std::string Branch(uint32_t n) const {
     if (!n || !nodes[n].parent) { return ""; }
     while (nodes[nodes[n].parent].parent) { n = nodes[n].parent; }
@@ -1201,6 +1216,7 @@ struct TypeTree {
 
   //Builds an empty tree from the text form. Errors go to std::cerr
   bool FromText(const std::string& text) {
+    gen.v = TreeGen::Next();
     std::stringstream in(text);
     std::string line, pending, err;
     std::vector<std::pair<int, uint32_t>> stack;  //(indent, node) on the path from the root
@@ -1541,6 +1557,7 @@ struct TypeTree {
 
   //Builds an empty tree from Bytes()
   bool FromBytes(const std::vector<uint8_t>& b) {
+    gen.v = TreeGen::Next();
     if (b.size() < 5 || b[0] != 'T' || b[1] != 'A' || b[2] != 'I' || b[3] != 'D' || (b[4] != BIN_VERSION && (b[4] < 6 || b[4] > BIN_VERSION))) {
       std::cerr << "dict.bin: not a TAI dictionary, or an old version (re-import its text form)\n";
       return false;
@@ -1690,6 +1707,7 @@ struct TypeTree {
 };
 
 inline TypeTree tree;
+#include "Core.h"
 inline int language = 0;  //the language read and spoken: an index into tree.langs (LANGUAGES)
 
 //The global tree's meaning text (TypeTree::MeaningStr / ParseMeaning)

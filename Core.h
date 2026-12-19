@@ -1,0 +1,170 @@
+#pragma once
+//Included at the end of Tree.h: needs TypeTree and the global tree
+
+/******************** CORE CONCEPTS ***********************/
+/* The concepts the code reasons with by name (being, behavior, saying, the branches: action, noun, ...) are
+   constants: CORE(being) is the being concept's node, W(CORE(being)) its word in a meaning (World::W). They're
+   resolved once from their keys (Tree.h LANGUAGES: a concept's name sense; P:parent picks among concepts sharing a
+   key) whenever the dictionary is another load than the one they were resolved from (TypeTree::gen: copies keep it,
+   an import or a load gets a new one), so the code never looks a concept up by a language's word, and a key is
+   spelled in one place: this table. 0 if the dictionary has no such concept (Missing lists them).
+   PROBLEM: tags (PAST, PLURAL), pronoun and grammar-word checks by spelling (they, us, that) are still strings */
+#define CORE_CONCEPTS(X) \
+  X(a, "a", "") \
+  X(about, "about", "") \
+  X(action, "action", "") \
+  X(adjective, "adjective", "") \
+  X(adverb, "adverb", "") \
+  X(after, "after", "") \
+  X(almost_all, "almost all", "") \
+  X(and_, "and", "") \
+  X(animal, "animal", "") \
+  X(asking, "asking", "") \
+  X(aspect, "aspect", "") \
+  X(at, "at", "") \
+  X(away, "away", "") \
+  X(bat_tool, "bat", "P:tool") \
+  X(because, "because", "") \
+  X(behavior, "behavior", "") \
+  X(being, "being", "") \
+  X(but, "but", "") \
+  X(by_near, "by", "P:near") \
+  X(calling, "calling", "") \
+  X(can, "can", "") \
+  X(concept_, "concept", "") \
+  X(conjunction, "conjunction", "") \
+  X(could, "could", "") \
+  X(detail, "detail", "") \
+  X(determiner, "determiner", "") \
+  X(difference, "difference", "") \
+  X(dog, "dog", "") \
+  X(doing, "doing", "") \
+  X(eating, "eating", "") \
+  X(existing, "existing", "") \
+  X(expecting, "expecting", "") \
+  X(few, "few", "") \
+  X(for_, "for", "") \
+  X(from, "from", "") \
+  X(getting, "getting", "") \
+  X(goodness, "goodness", "") \
+  X(great_magnitude, "great", "P:magnitude") \
+  X(happening, "happening", "") \
+  X(having, "having", "") \
+  X(how, "how", "") \
+  X(hurting, "hurting", "") \
+  X(if_, "if", "") \
+  X(if_and_only_if, "if and only if", "") \
+  X(in, "in", "") \
+  X(interjection, "interjection", "") \
+  X(it, "it", "") \
+  X(kind_adjective, "kind", "P:adjective") \
+  X(knowing, "knowing", "") \
+  X(knowledge, "knowledge", "") \
+  X(looking, "looking", "") \
+  X(lying, "lying", "") \
+  X(magnitude, "magnitude", "") \
+  X(making, "making", "") \
+  X(me, "me", "") \
+  X(meaning, "meaning", "") \
+  X(minus_operator, "minus", "P:operator") \
+  X(moving, "moving", "") \
+  X(my, "my", "") \
+  X(no_determiner, "no", "P:determiner") \
+  X(no_interjection, "no", "P:interjection") \
+  X(not_, "not", "") \
+  X(noun, "noun", "") \
+  X(number_thing, "number", "P:thing") \
+  X(of, "of", "") \
+  X(operator_, "operator", "") \
+  X(or_, "or", "") \
+  X(people, "people", "") \
+  X(person, "person", "") \
+  X(personality, "personality", "") \
+  X(place, "place", "") \
+  X(plus, "plus", "") \
+  X(possibly, "possibly", "") \
+  X(preposition, "preposition", "") \
+  X(probably, "probably", "") \
+  X(pronoun, "pronoun", "") \
+  X(property, "property", "") \
+  X(proving, "proving", "") \
+  X(quality, "quality", "") \
+  X(relative, "relative", "") \
+  X(remembering, "remembering", "") \
+  X(rule, "rule", "") \
+  X(running, "running", "") \
+  X(saying, "saying", "") \
+  X(scaled, "scaled", "") \
+  X(should, "should", "") \
+  X(some, "some", "") \
+  X(someone, "someone", "") \
+  X(something, "something", "") \
+  X(step, "step", "") \
+  X(story, "story", "") \
+  X(sum, "sum", "") \
+  X(telling, "telling", "") \
+  X(than, "than", "") \
+  X(thanking, "thanking", "") \
+  X(that_something, "that", "P:something") \
+  X(the, "the", "") \
+  X(then, "then", "") \
+  X(there, "there", "") \
+  X(thing, "thing", "") \
+  X(thinking, "thinking", "") \
+  X(times, "times", "") \
+  X(to_preposition, "to", "P:preposition") \
+  X(us, "us", "") \
+  X(very, "very", "") \
+  X(wanting, "wanting", "") \
+  X(what, "what", "") \
+  X(where, "where", "") \
+  X(who, "who", "") \
+  X(why, "why", "") \
+  X(work, "work", "") \
+  X(would, "would", "") \
+  X(yes, "yes", "") \
+  X(you, "you", "") \
+  X(your, "your", "")
+
+struct CoreIds {
+#define CORE_FIELD(id, key, spec) uint32_t id = 0;
+  CORE_CONCEPTS(CORE_FIELD)
+#undef CORE_FIELD
+};
+
+struct Core : CoreIds {
+  uint64_t gen = ~0ull;  //the load of the dictionary they were resolved from
+  //The concept keyed key; spec P:parent picks the one under parent when the key names several
+  static uint32_t Find(const TypeTree& t, const std::string& key, const std::string& spec) {
+    for (int keys = 1; keys >= 0; keys--) {
+      for (uint32_t s : t.SensesOf(key)) {
+        uint32_t n = t.senses[s].node;
+        if (keys && !t.IsKey(s)) { continue; }
+        if (spec.starts_with("P:") && (!t.nodes[n].parent || Lower(t.Name(t.nodes[n].parent)) != spec.substr(2))) { continue; }
+        return n;
+      }
+    }
+    return 0;
+  }
+  void Resolve() {
+#define CORE_SET(id, key, spec) id = Find(tree, key, spec);
+    CORE_CONCEPTS(CORE_SET)
+#undef CORE_SET
+    gen = tree.gen.v;
+  }
+  const CoreIds& Get() {
+    if (gen != tree.gen.v) { Resolve(); }
+    return *this;
+  }
+  //The core concepts the dictionary doesn't have
+  std::vector<std::string> Missing() {
+    std::vector<std::string> out;
+    Get();
+#define CORE_MISS(id, key, spec) if (!id) { out.push_back(std::string(key) + (std::string(spec).empty() ? "" : " " + std::string(spec))); }
+    CORE_CONCEPTS(CORE_MISS)
+#undef CORE_MISS
+    return out;
+  }
+};
+inline Core coreset;  //the core concepts, resolved (CORE(id))
+#define CORE(id) (::coreset.Get().id)

@@ -45,6 +45,7 @@ struct Speaker {
   static uint32_t Sense(uint32_t t) { Term x = T(t); return x.k == TK::Sym ? x.s : 0; }
   static uint32_t NodeOf(uint32_t t) { uint32_t s = Sense(t); return s ? tree.senses[s].node : 0; }
   static std::string Branch(uint32_t t) { uint32_t n = NodeOf(t); return n ? tree.Branch(n) : ""; }
+  static uint32_t BranchNode(uint32_t t) { uint32_t n = NodeOf(t); return n ? tree.BranchNode(n) : 0; }  //compared with CORE(noun) (Core.h)
   static bool Flag(uint32_t t, const char* f) { uint32_t n = NodeOf(t); return n && tree.Flag(n, f); }
 
   //The sense has a type whose name starts with prefix (action.objbare, wh, relative)
@@ -81,31 +82,31 @@ struct Speaker {
   static bool FullNP(uint32_t t) {
     Term x = T(t);
     if (x.k == TK::Sym) {
-      if (x.s) { return Branch(t) == "pronoun"; }
+      if (x.s) { return BranchNode(t) == CORE(pronoun); }
       std::string w = syms.Name(x.v);
       return IsNumber(t) || (!w.empty() && std::isupper((unsigned char)w[0]));
     }
     uint32_t h = Head(t);
-    return IsTag(h, "PLURAL") || IsTag(h, "POSSESSIVE") || IsTag(h, "GERUND") || (Branch(h) == "determiner" && Arity(t) == 1) ||
-           IsClass(h, "relative") || IsNumber(h) || (Sense(h) && Branch(h) == "conjunction");
+    return IsTag(h, "PLURAL") || IsTag(h, "POSSESSIVE") || IsTag(h, "GERUND") || (BranchNode(h) == CORE(determiner) && Arity(t) == 1) ||
+           IsClass(h, "relative") || IsNumber(h) || (Sense(h) && BranchNode(h) == CORE(conjunction));
   }
 
   //of(the(x), y): the x of y, the same as y's x
   static bool OfThe(uint32_t t) {
     Term x = T(t);
-    if (x.k != TK::App || x.args.size() != 3 || Word(x.args[0]) != "of" || Branch(x.args[0]) != "preposition") { return false; }
+    if (x.k != TK::App || x.args.size() != 3 || NodeOf(x.args[0]) != CORE(of) || BranchNode(x.args[0]) != CORE(preposition)) { return false; }
     uint32_t a = x.args[1];
     if (!(Arity(a) == 1 && Sense(Head(a)) && Word(Head(a)) == "the" && !IsClause(x.args[2]) && IsNP(x.args[2]))) { return false; }
     uint32_t y = x.args[2];  //a bare noun isn't an owner: the house of bricks (what it's made of), not the bricks' house
-    return !(T(y).k == TK::App && IsTag(Head(y), "PLURAL")) && !(T(y).k == TK::Sym && Branch(y) == "noun");
+    return !(T(y).k == TK::App && IsTag(Head(y), "PLURAL")) && !(T(y).k == TK::Sym && BranchNode(y) == CORE(noun));
   }
 
   //A noun phrase: a pronoun, a name, a determiner phrase, a plural
   static bool IsNP(uint32_t t) {
     Term x = T(t);
-    if (x.k == TK::Sym) { return x.s ? Branch(t) == "pronoun" || Branch(t) == "noun" : !x.s; }
+    if (x.k == TK::Sym) { return x.s ? BranchNode(t) == CORE(pronoun) || BranchNode(t) == CORE(noun) : !x.s; }
     uint32_t h = Head(t);
-    return IsTag(h, "PLURAL") || IsTag(h, "POSSESSIVE") || IsTag(h, "GERUND") || Branch(h) == "determiner" || IsClass(h, "relative");
+    return IsTag(h, "PLURAL") || IsTag(h, "POSSESSIVE") || IsTag(h, "GERUND") || BranchNode(h) == CORE(determiner) || IsClass(h, "relative");
   }
 
   //Something with a verb: a tagged clause, a verb (or modal) applied to its arguments, a modifier on one
@@ -149,8 +150,8 @@ struct Speaker {
       return w;
     }
     uint32_t n = tree.senses[x.s].node;
-    //return tree.Branch(n) == "action" ? VerbLemma(n) : tree.Name(n);
-    return tree.Branch(n) == "action" ? VerbLemma(n) : tree.Called(n, language);  //its word in the language spoken, not its key
+    //return tree.BranchNode(n) == CORE(action) ? VerbLemma(n) : tree.Name(n);
+    return tree.BranchNode(n) == CORE(action) ? VerbLemma(n) : tree.Called(n, language);  //its word in the language spoken, not its key
   }
 
   //Pronouns: the name is the object form (me), the subject property the subject form (I)
@@ -260,14 +261,14 @@ struct Speaker {
     uint32_t h = x.args[0];
     if (IsTag(h, "PLURAL")) { return true; }
     if (IsTag(h, "POSSESSIVE") && x.args.size() == 3) { return Plural(x.args[2]); }
-    if (Sense(h) && Word(h) == "and") { return true; }
+    if (Sense(h) && NodeOf(h) == CORE(and_)) { return true; }
     if (Sense(h) && Word(h) == "or" && x.args.size() == 3) { return Plural(x.args[2]); }
     if (IsClass(h, "relative")) { return Plural(x.args[1]); }
     if (x.args.size() == 2) {
-      if (Branch(h) == "preposition") { return Plural(x.args[1]); }
+      if (BranchNode(h) == CORE(preposition)) { return Plural(x.args[1]); }
       return Plural(x.args[1]) || (T(h).k == TK::Sym && Plural(h) && !Sense(h));
     }
-    if (x.args.size() == 3 && Branch(h) == "preposition") { return Plural(x.args[1]); }
+    if (x.args.size() == 3 && BranchNode(h) == CORE(preposition)) { return Plural(x.args[1]); }
     return false;
   }
   static Person PersonOf(uint32_t t) {
@@ -347,8 +348,8 @@ struct Speaker {
         if (AmountToken(w, a)) { return NumText(w); }
         return Word(t);
       }
-      if (Branch(t) == "pronoun") { return Pronoun(t, subject); }
-      if (const Prop* v = tree.PropOf(NodeOf(t), "value"); v && v->range && v->lo == v->hi && Word(t) != "a") { return NumText(NumStr(v->typ)); }
+      if (BranchNode(t) == CORE(pronoun)) { return Pronoun(t, subject); }
+      if (const Prop* v = tree.PropOf(NodeOf(t), "value"); v && v->range && v->lo == v->hi && NodeOf(t) != CORE(a)) { return NumText(NumStr(v->typ)); }
       return Word(t);
     }
     uint32_t h = x.args[0];
@@ -365,7 +366,7 @@ struct Speaker {
     }
     if (IsTag(h, "QUESTION") && n == 1) { return Embedded(t); }
     if (IsClass(h, "relative") && n == 2) { return Relative(x.args[1], x.args[2]); }
-    if (Sense(h) && Branch(h) == "conjunction" && n == 2) {
+    if (Sense(h) && BranchNode(h) == CORE(conjunction) && n == 2) {
       if (IsClause(x.args[1])) { return Join({Clause(x.args[1], DECL), Word(h), Clause(x.args[2], DECL)}); }
       return Join({NP(x.args[1], subject), Word(h), NP(x.args[2], subject)});
     }
@@ -374,16 +375,16 @@ struct Speaker {
       std::string o = NP(x.args[2]);
       return Join({o.ends_with("s") && Plural(x.args[2]) ? o + "'" : o + "'s", NP(Arg(x.args[1], 0))});
     }
-    if (Branch(h) == "operator" && n == 2) { return Join({NP(x.args[1], subject), Word(h), NP(x.args[2])}); }  //x plus y (Math.h)
-    if (Branch(h) == "preposition" && n == 2) { return Join({NP(x.args[1], subject), Word(h), NP(x.args[2])}); }  //the dog in the house
-    if (Branch(h) == "preposition" && n == 1) { return Join({Word(h), NP(x.args[1])}); }                          //(gave it) to the dog
+    if (BranchNode(h) == CORE(operator_) && n == 2) { return Join({NP(x.args[1], subject), Word(h), NP(x.args[2])}); }  //x plus y (Math.h)
+    if (BranchNode(h) == CORE(preposition) && n == 2) { return Join({NP(x.args[1], subject), Word(h), NP(x.args[2])}); }  //the dog in the house
+    if (BranchNode(h) == CORE(preposition) && n == 1) { return Join({Word(h), NP(x.args[1])}); }                          //(gave it) to the dog
     if (n == 1 && HasType(h, "adjective.measure") && Context::Quantity(x.args[1], *std::make_unique<Amount>())) {  //four years old
       return Join({NP(x.args[1]), NP(h)});
     }
     if (n == 1) {  //determiners, numbers, ordinals, adjectives, question words: the dog, two dogs, big dog, which dog
       std::string mod = T(h).k == TK::App ? NP(h) : NP(h);
       if (IsClass(h, "negation")) { mod = "not"; }
-      if (HasType(h, "determiner.float") && T(x.args[1]).k == TK::Sym && Branch(x.args[1]) == "pronoun") {
+      if (HasType(h, "determiner.float") && T(x.args[1]).k == TK::Sym && BranchNode(x.args[1]) == CORE(pronoun)) {
         return Join({NP(x.args[1], subject), NP(h)});  //it all, we both: a quantifier goes after a pronoun (not all it)
       }
       std::string rest = NP(x.args[1]);
@@ -395,7 +396,7 @@ struct Speaker {
       if (IsNumber(h) && mod == "one half" && !rest.empty() && !Plural(x.args[1])) {  //half an hour
         return Join({"half", Article(rest), rest});
       }
-      if (Sense(h) && Word(h) == "a") { mod = Article(rest); }
+      if (Sense(h) && NodeOf(h) == CORE(a)) { mod = Article(rest); }
       return Join({mod, rest});
     }
     return TermStr(t, true);
@@ -454,7 +455,7 @@ struct Speaker {
   std::string Mod(uint32_t m) {
     Term x = T(m);
     uint32_t h = x.args[0];
-    if (Branch(h) == "preposition" || IsClass(h, "preposition")) {
+    if (BranchNode(h) == CORE(preposition) || IsClass(h, "preposition")) {
       std::string o = x.args.size() > 2 ? NP(x.args[2]) : "";
       return Join({Word(h), o});
     }
@@ -463,11 +464,11 @@ struct Speaker {
   }
   static bool Mid(uint32_t m) {  //how often, how likely: before the verb (always, sometimes, probably)
     uint32_t h = Head(m);
-    return Branch(h) == "adverb" && T(m).args.size() == 2 && (HasType(h, "adverb.freq") || Flag(h, "mid"));
+    return BranchNode(h) == CORE(adverb) && T(m).args.size() == 2 && (HasType(h, "adverb.freq") || Flag(h, "mid"));
   }
   static bool Fronted(uint32_t m) {  //time adverbs go first: then, later, meanwhile
     uint32_t h = Head(m);
-    return Branch(h) == "adverb" && (Flag(h, "after") || Flag(h, "during") || tree.PropOf(NodeOf(h), "gap"));
+    return BranchNode(h) == CORE(adverb) && (Flag(h, "after") || Flag(h, "during") || tree.PropOf(NodeOf(h), "gap"));
   }
 
   //The verb's arguments after its subject: objects, to-verbs, sentences
@@ -532,7 +533,7 @@ struct Speaker {
     if (passive) { subj = args[1]; rest.assign(args.begin() + 2, args.end()); }
     else if (!args.empty()) { rest.assign(args.begin() + 1, args.end()); }
     std::string lemma = Sense(verb) ? Word(verb) : Word(verb);
-    bool there = NodeOf(verb) && tree.Name(NodeOf(verb)) == "existing" && args.size() == 1;  //there were three pigs
+    bool there = NodeOf(verb) && (NodeOf(verb)) == CORE(existing) && args.size() == 1;  //there were three pigs
     if (there) { lemma = "be"; }
     bool be = lemma == "be";
     //Verb group: [modal|will] [have] [be -ing] [be -en] verb
@@ -721,10 +722,10 @@ struct Speaker {
     if (x.k == TK::App) {
       uint32_t h = x.args[0];
       int n = x.args.size() - 1;
-      if (Branch(h) == "conjunction" && n == 2 && IsClause(x.args[1]) && IsClause(x.args[2])) {
+      if (BranchNode(h) == CORE(conjunction) && n == 2 && IsClause(x.args[1]) && IsClause(x.args[2])) {
         return Join({Sentence(x.args[1]), Word(h), IsClass(h, "conjunction") ? Sentence(x.args[2]) : Clause(x.args[2], DECL)});
       }
-      if (Branch(h) == "interjection") { return n ? Word(h) + ", " + Sentence(x.args[1]) : Word(h); }  //yes, a hammer is a tool
+      if (BranchNode(h) == CORE(interjection)) { return n ? Word(h) + ", " + Sentence(x.args[1]) : Word(h); }  //yes, a hammer is a tool
       if (n == 2 && Sense(h) && IsTag(Head(x.args[1]), "QUESTION") && IsClause(x.args[2])) {  //what happened after the cat ran?
         return Join({Sentence(x.args[1]), Word(h), Clause(x.args[2], DECL)});
       }
@@ -747,7 +748,7 @@ struct Speaker {
   }
   static bool Asks(uint32_t t) {
     Parts p = Peel(t);
-    if (!p.question && !p.whadv && T(t).k == TK::App && T(t).args.size() == 3 && (Word(T(t).args[0]) == "if" || Word(T(t).args[0]) == "because")) { return Asks(T(t).args[1]); }  //does a bird fly if it has wings? did he give it because ...?
+    if (!p.question && !p.whadv && T(t).k == TK::App && T(t).args.size() == 3 && (NodeOf(T(t).args[0]) == CORE(if_) || NodeOf(T(t).args[0]) == CORE(because))) { return Asks(T(t).args[1]); }  //does a bird fly if it has wings? did he give it because ...?
     return p.question || p.whadv;
   }
 
@@ -806,7 +807,7 @@ struct Speaker {
 inline uint32_t Existential(uint32_t t) {
   Term x = terms.Get(t);
   if (x.k != TK::App) { return t; }
-  if (x.args.size() == 2 && Speaker::Word(x.args[0]) == "there") {
+  if (x.args.size() == 2 && Speaker::NodeOf(x.args[0]) == CORE(there)) {
     Term c = terms.Get(x.args[1]);
     if (c.k == TK::App && c.args.size() == 2 && Speaker::ClauseTag(c.args[0])) {
       Term b = terms.Get(c.args[1]);
@@ -856,7 +857,7 @@ inline uint32_t CanonTerm(uint32_t t) {
   }
   //A negated predicate is a negated statement: being(x, not(y)) => not(being(x, y)) (the dog is not big). The same
   //for how often: being(a(dog), sometimes(a(tool))) => sometimes(being(a(dog), a(tool)))
-  if (a.size() == 2 && tree.Name(Speaker::NodeOf(h)) == "being") {
+  if (a.size() == 2 && (Speaker::NodeOf(h)) == CORE(being)) {
     Term p = terms.Get(a[1]);
     if (p.k == TK::App && p.args.size() == 2 && (Speaker::IsClass(p.args[0], "negation") || Speaker::HasType(p.args[0], "adverb.freq"))) {
       return MkApp(p.args[0], {MkApp(h, {a[0], p.args[1]})});

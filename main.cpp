@@ -282,6 +282,18 @@ void RunTreeTests(Tally& t) {
 
   std::string unknown;
   for (auto& [form, as] : lex.irregular) { for (const Analysis& a : as) { if (!lex.Known(a.lemma)) { unknown += " " + form + ">" + a.lemma; } } }
+  {  //core concepts are constants resolved from their keys (Core.h), again for another load of the dictionary
+    std::vector<std::string> miss = coreset.Missing();  //Tai::MissingCore
+    std::string ms;
+    for (const std::string& m : miss) { ms += " " + m; }
+    uint32_t being = CORE(being);
+    TypeTree saved = tree, fresh{};
+    bool same = fresh.FromText(tree.Text());
+    tree = fresh;  //numbered afresh: the constants follow
+    bool follows = same && CORE(being) && tree.Name(CORE(being)) == "being" && tree.Branch(CORE(noun)) == "noun" && CORE(bat_tool) && tree.Name(tree.nodes[CORE(bat_tool)].parent) == "tool";
+    tree = saved;
+    t.Check(miss.empty() && being && CORE(being) == being && follows, "Core: every core concept in the dictionary, resolved again for another load", ms);
+  }
   t.Check(unknown.empty(), "irregular.txt lemmas are all in the tree", "unknown:" + unknown);
   {  //word endings are the language's data, one table both ways (Lexicon.h MORPHOLOGY, Data/lang/en/morphology.txt)
     std::string bad;

@@ -754,7 +754,7 @@ struct Lexicon {
     };
     auto det = [&](int i) {  //a determiner that isn't a number: the, my, this
       if (i < 0 || nf.Get(low[i])) { return false; }
-      for (uint32_t s : tree.SensesOf(low[i])) { if (tree.Branch(tree.senses[s].node) == "determiner") { return true; } }
+      for (uint32_t s : tree.SensesOf(low[i])) { if (tree.BranchNode(tree.senses[s].node) == CORE(determiner)) { return true; } }
       return false;
     };
     /* Fewest pieces, from the end: a joined phrase costs 1, a single number word 1, a malformed single one
