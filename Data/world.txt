@@ -406,6 +406,12 @@ measure: a kitten is a small cat. Jimmy is a kitten. Jimmy is big. => Jimmy 33.5
 reply: a kitten is a small cat. Jimmy is a kitten. Jimmy is big. is a kitten a small cat? is Jimmy a small cat? is Jimmy a big kitten? is Jimmy small? is a kitten small? => Yes, a kitten is a small cat. No, Jimmy is not a small cat. Yes, Jimmy is a big kitten. No, Jimmy is not small. Yes, a kitten is small.
 reply: is a dog big? is a dog small? is a mouse small? => No, a dog is not big. No, a dog is not small. I do not know.
 measure: a mouse is a small animal. a whale is a big animal. => whale 40cm..3.4641m..30m
+//FEATURES: a relative adjective is a feature class too, a kind linked to it against its own kind's kind (dogs are big: as animals go);
+//one place on a scale (dogs are small takes back big); not estimated from kinds under it, nor said of members (each against its own kind)
+links: dogs are big. dogs are small. => dog +small~0.6..1
+reply: most dogs are big. is a dog big? => Most dogs are big.
+reply: dogs are big. dogs are small. is a dog big? is a dog small? => No, a dog is not big. Yes, a dog is small.
+reply: dogs are big. a chihuahua is a dog. a chihuahua is small. is a dog big? is a chihuahua big? is a chihuahua small? => Yes, a dog is big. No, a chihuahua is not big. Yes, a chihuahua is small.
 //DENYING ADJECTIVES (World.h ADJECTIVES): the noun they're on isn't so: a fake dog isn't a dog (it's still "the dog")
 reply: John has a fake dog. is the dog a dog? is the dog an animal? is the dog fake? => No, the dog is a fake dog. No, the dog is a fake dog. Yes, the dog is fake.
 //Alleged: an unknown accuser's word (TRUST_ACCUSER): possibly; what the speaker says after weighs with it
@@ -413,6 +419,9 @@ reply: John saw an alleged thief. is the thief a thief? => The thief is possibly
 reply: John saw an alleged thief. the thief is a thief. is the thief a thief? => Yes, the thief is a thief.
 reply: John saw an alleged thief. the thief is not a thief. is the thief a thief? => I do not know.
 reply: a decoy is a fake duck. is a decoy a duck? => No, a decoy is not a duck.
+//...and a denying one said of a kind (decoys are fake, a decoy is a fake duck): a class members have
+reply: a decoy is a fake duck. is a decoy fake? is a decoy a duck? => Yes, a decoy is fake. No, a decoy is not a duck.
+reply: decoys are fake. Bob is a decoy. is Bob fake? => Yes, Bob is fake.
 //a toy X is a toy (the noun), not an X; a denial agrees with the dictionary: nothing to ask
 ask: a pistol is a toy dog => 
 reply: a pistol is a toy dog. is a pistol a toy? is a pistol a dog? => Yes, a pistol is a toy. No, a pistol is not a dog.

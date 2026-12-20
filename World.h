@@ -942,7 +942,8 @@ struct World {
     uint32_t c = Arg(t, 1);
     if ((NodeOf(Head(c))) != CORE(being) || Arity(c) != 2) { return false; }
     uint32_t id = RefId(Arg(c, 1)), k = NodeOf(KindWord(Arg(c, 2)));
-    return id && id < ents.size() && k && ents[id].kind && tree.Is(ents[id].kind, k) && !DenyOf(id);  //a fake knife isn't one
+    //return id && id < ents.size() && k && ents[id].kind && tree.Is(ents[id].kind, k) && !DenyOf(id);  //a fake knife isn't one
+    return id && id < ents.size() && k && !Relative(k) && ents[id].kind && tree.Is(ents[id].kind, k) && !DenyOf(id);  //a fake knife isn't one; dogs are big isn't this dog (MEASURES)
   }
   //Is pos (being(@3, big)) one of the referent's traits as described (the big dog)? 1 yes, 0 one that clashes, -1 neither
   int Trait(uint32_t pos) const {
@@ -1050,7 +1051,8 @@ struct World {
       std::vector<uint32_t> seen;
       for (uint32_t a : tree.Lineage(e.kind)) {
         for (const Link& l : tree.nodes[a].also) {
-          uint32_t y = AdjClass(l.parent);
+          //uint32_t y = AdjClass(l.parent);
+          uint32_t y = !tree.IsProperty(l.parent) && MembersHave(l.parent) ? l.parent : 0;  //carnivorous, fake; not big (as its kind's kind goes: MEASURES)
           if (!y || std::ranges::find(seen, y) != seen.end()) { continue; }
           seen.push_back(y);  //the nearest kind's says it (a penguin isn't, though birds are)
           if (!l.sure.Believed() || (l.share.lo < TypeTree::DEFAULT_LO && !l.share.None())) { continue; }  //some wolves are: says nothing of this one
@@ -1273,6 +1275,7 @@ struct World {
         //if (AdjClass(l.parent) && l.told.lo >= 0 && (l.told.lo >= TypeTree::DEFAULT_LO || l.told.None())) { l.share = Estimated(CountLink(n, l.parent, l.told, true, 0), l.told); }
         if (l.told.lo < 0 && tree.IsProperty(l.parent)) { l.told = l.share; }  //made so (ABSTRACTION: songbirds fly): as told
         if (!FeatureClass(l.parent) || l.told.lo < 0 || !(l.told.lo >= TypeTree::DEFAULT_LO || l.told.None())) { continue; }  //songbirds fly, kiwis don't: almost all do (FEATURES)
+        if (Relative(l.parent)) { continue; }  //dogs are big (as animals go), chihuahuas small (as dogs go): no exception, each against its own
         Feature f = FeatureOf(l.parent);
         if (f.key) { l.share = Estimate(n, f.key, f.val, l.told); }
       }
@@ -1757,10 +1760,12 @@ struct World {
        absolute (carnivorous, male, wet): names a class, the things it's true of: a kind said to be one links to it
          (wolf +carnivorous), with a share like any link, and its members are too
        relative (big, old, fast: under relative, on a scale): where a thing stands against a kind (a big mouse is a
-         small animal): a value of the kind's quality slot, measured where the scale is a property (MEASURES)
+         small animal): a class a kind links to, as its kind's kind goes, measured where the scale is a property
+         (MEASURES; was a value of the kind's quality slot: FEATURES)
        denying (fake, toy: resembling; former: shifted; alleged: doubted): the noun it's on isn't so of the thing.
          Taken at reading: a decoy is a fake duck => a decoy is not a duck; the fake dog stays "the dog", but isn't a
-         dog, an animal or anything a dog does (DeniedKind; an alleged thief: not known) */
+         dog, an animal or anything a dog does (DeniedKind; an alleged thief: not known). Said of a kind, a class
+         (decoys are fake; a decoy is a fake duck says it too: FEATURES) */
   //An adjective said of something: big, carnivorous
   static bool Adjective(uint32_t p) { return T(p).k == TK::Sym && BranchNodeOf(p) == CORE(adjective); }
   //Relative: under relative (big: size, relative), said against a kind
@@ -1834,6 +1839,11 @@ struct World {
   static bool Quality(uint32_t p) { return Adjective(p) && Relative(NodeOf(p)) && CORE(quality); }
   //An absolute adjective concept (a class) or 0
   static uint32_t AdjClass(uint32_t y) { return y && tree.BranchNode(y) == CORE(adjective) && !Relative(y) && !Denying(y) ? y : 0; }
+  //Any adjective concept, absolute, relative or denying (each a feature class: FEATURES), or 0
+  static uint32_t AdjFeature(uint32_t y) { return y && tree.BranchNode(y) == CORE(adjective) ? y : 0; }
+  /* A feature class whose members have its feature as their kind does (carnivorous, fake, a property): not a relative
+     one (kittens are small as cats go; Jimmy, as kittens go, isn't said to be) */
+  static bool MembersHave(uint32_t y) { return FeatureClass(y) && !Relative(y); }
   static Statement Parts(uint32_t c) {
     Statement st;
     uint32_t h = Head(c);
@@ -1845,11 +1855,14 @@ struct World {
       uint32_t p = Arg(c, 2), sub = Arg(c, 1);
       if (T(sub).k == TK::App && Arity(sub) == 1 && ShareOf(Head(sub), st.share)) { sub = Arg(sub, 1); }  //some dogs
       st.kind = KindWord(sub);
-      if (Quality(p)) {  //a dog is big: big is a value of its quality
+      /*if (Quality(p)) {  //a dog is big: big is a value of its quality
         st.key = CORE(quality);
         st.val = p;
       } else if (Adjective(p)) {  //a wolf is carnivorous: a class (a decoy is fake: nothing, it says only what isn't)
         if (!Denying(NodeOf(p))) { st.cls = p; }
+      } else*/
+      if (Adjective(p)) {  //a wolf is carnivorous, a dog is big, a decoy is fake: a feature class (FEATURES)
+        st.cls = p;
       } else if (T(p).k == TK::App && BranchNodeOf(Head(p)) == CORE(preposition)) {  //for(a(tool), Z) or for(Z)
         st.key = SlotFor(Name(Head(p)), "");
         st.val = Arg(p, Arity(p));
@@ -1911,8 +1924,9 @@ struct World {
        (canine also names a kind under mammal: the noun) and mammals (of North America: a name isn't a material, so
        that phrase is left out)
        a brother is a male => a brother is male (Nominal: the adjective's class)
-     PROBLEM: not every adjective says so of the kind: a fake gun isn't a gun (relative ones, a small elephant, are
-     values of the quality slot, but always as of the kind itself) */
+     //PROBLEM: not every adjective says so of the kind: a fake gun isn't a gun (relative ones, a small elephant, are
+     //values of the quality slot, but always as of the kind itself) (done: a denying one takes back the noun and is a
+     //class of its own, a decoy is fake; a relative one is a class linked against the kind's kind: FEATURES) */
   static std::vector<uint32_t> Atoms(uint32_t t) {
     Term x = T(t);
     if (Name(Head(t)) != "PRESENT" || x.args.size() != 2) { return {t}; }
@@ -1937,6 +1951,7 @@ struct World {
         deny = dn;
         p = det ? MkApp(det, {Arg(n, 1)}) : Arg(n, 1);
         if (uint32_t tn = dn == 'r' ? NounOf(Head(n)) : 0) { say(Swap(p, tn)); }
+        else if (dn == 'r') { say(Head(n)); }  //a decoy is a fake duck: decoys are fake (a feature class: FEATURES)
         break;  //adjectives under it describe what it isn't
       }
       if (uint32_t kn = KindUnder(Head(n), core)) { say(Swap(Arg(n, 1), kn)); }  //canine mammals: canines (under mammal)
@@ -2057,9 +2072,12 @@ struct World {
       uint32_t k = Kind(st.kind, 0, sure);
       bool above = st.share.All() && k && tree.nodes[k].parent && tree.Is(tree.nodes[k].parent, y) && !tree.LinkTo(k, y);  //foxes are beautiful, and so are all of the kind they're in (ABSTRACTION): theirs already
       if (k && !tree.IsAnc(k, y) && !above) {
+        if (Relative(y) && st.share.lo >= TypeTree::DEFAULT_LO) {  //dogs are big, then small: one place on a scale (size)
+          std::erase_if(tree.nodes[k].also, [&](const Link& o) { return o.parent != y && Relative(o.parent) && tree.nodes[o.parent].parent == tree.nodes[y].parent && o.share.lo >= TypeTree::DEFAULT_LO; });
+        }
         tree.SetLink(k, y, st.share, sure);
         for (Link& l : tree.nodes[k].also) { if (l.parent == y) { l.told = st.share; } }  //estimated from it (Revise)
-        if (AdjClass(y)) { Domain(y); }
+        if (AdjClass(y)) { Domain(y); }  //(a relative or denying one: what it's said of isn't its domain)
       }
       Saw(k);
       if (k) { Made(Abstract(tree.nodes[k].parent)); }  //(ABSTRACTION)
@@ -2433,27 +2451,32 @@ struct World {
      //PROBLEM: properties have no words (things that fly are fliers); only slot features of all of a kind (most dogs
      //bark makes none); a told exception takes back a kind's link as a rule for all of it, not most (done: NamesKind;
      //most or all of three kinds make one, links keep the share told; exceptions are none links, estimated by Revise)
-     PROBLEM: relative adjectives (big, old) stay quality values measured against a kind's range (MEASURES), not classes;
-     denying ones (fake) take back their noun: neither is a feature class
+     //PROBLEM: relative adjectives (big, old) stay quality values measured against a kind's range (MEASURES), not classes;
+     //denying ones (fake) take back their noun: neither is a feature class (done: every adjective is one, AdjFeature. A
+     //relative one's link is against the linking kind's kind (dogs are big: as animals go), so it's one place on a scale
+     //(dogs are small takes back big), moves the kind's range (Measure), isn't estimated from kinds under it (a chihuahua,
+     //small as dogs go, is no exception) nor had by members (MembersHave); a denying one takes back its noun when it's on
+     //one (a fake duck), and said of a kind is a class like carnivorous: decoys are fake, so Bob the decoy is)
      PROBLEM: a property is named by a noun (flier); a language with an adjective for it (airborne) names it the same way,
      but nothing yet says its word is an adjective */
   static constexpr int PROPERTY_KINDS = 3;  //this many kinds told the same feature (for most or all of them) make a property
   //A concept's word as a meaning (carnivorous)
   static uint32_t WordTerm(uint32_t n) { uint32_t sn = tree.nodes[n].name; return MkWord(tree.senses[sn].sym, sn); }
   //Is n a feature class: an absolute adjective (carnivorous) or a property (property 1: flying)?
-  static bool FeatureClass(uint32_t n) { return AdjClass(n) || tree.IsProperty(n); }
+  //static bool FeatureClass(uint32_t n) { return AdjClass(n) || tree.IsProperty(n); }
+  static bool FeatureClass(uint32_t n) { return AdjFeature(n) || tree.IsProperty(n); }
   //The feature class a statement says a kind is in (wolves are carnivorous, seals are barkers), 0 if none
   static uint32_t StatedClass(const Statement& st) { uint32_t y = st.cls && !st.key ? NodeOf(st.cls) : 0; return FeatureClass(y) ? y : 0; }
   //The feature class n holds: an adjective, the quality it names; a property, its value. {0, 0} if n isn't one
   static Feature FeatureOf(uint32_t n) {
-    if (AdjClass(n)) { return {CORE(quality), WordTerm(n)}; }
+    if (AdjFeature(n)) { return {CORE(quality), WordTerm(n)}; }
     if (tree.IsProperty(n)) { for (const Slot& sl : tree.nodes[n].slots) { if (sl.val) { return {sl.key, sl.val}; } } }
     return {};
   }
   //The class holding feature key/val, 0 if none yet: an absolute adjective is its own; else a property
   static uint32_t ClassFor(uint32_t key, uint32_t val) {
     if (!key || !val) { return 0; }
-    if (key == CORE(quality)) { if (uint32_t y = AdjClass(NodeOf(val))) { return y; } }
+    if (key == CORE(quality)) { if (uint32_t y = AdjFeature(NodeOf(val))) { return y; } }
     return PropertyOf(key, val);
   }
   /* Feature key/val told of kind k with share sh (most dogs bark, kiwis do not fly, wolves are carnivorous): a link to
@@ -2495,7 +2518,7 @@ struct World {
      linked too (counted: Count). The property, 0 if none */
   static uint32_t Propertize(uint32_t key, uint32_t val) {
     uint32_t root = CORE(property);
-    if (!root || !key || !val || (key == CORE(quality) && AdjClass(NodeOf(val)))) { return 0; }  //carnivorous is its own class
+    if (!root || !key || !val || (key == CORE(quality) && AdjFeature(NodeOf(val)))) { return 0; }  //carnivorous, big, fake: their own classes
     uint32_t pr = PropertyOf(key, val);
     /* Was: an exception under a kind linked to it took the link back, the feature its own rule again (kiwis do not fly,
        and they're songbirds: songbirds fly as a rule of their own). Now the link stays and Revise estimates its share
@@ -4298,7 +4321,7 @@ struct World {
     Statement st = Parts(Arg(pos, 1));
     if (st.share.All()) { return Answer(MkApp(MkSym(syms.Get("QUESTION")), {pos})); }
     uint32_t k = st.kind ? NodeOf(st.kind) : 0, y = st.cls && !st.key ? NodeOf(st.cls) : 0;
-    if (!k || tree.BranchNode(k) != CORE(noun) || (!y && !st.val) || (y && tree.BranchNode(y) != CORE(noun) && !AdjClass(y))) { return DontKnow(); }
+    if (!k || tree.BranchNode(k) != CORE(noun) || (!y && !st.val) || (y && tree.BranchNode(y) != CORE(noun) && !AdjFeature(y))) { return DontKnow(); }
     Sure sr = SureOf(pos);
     bool yes = sr.Believed(), no = sr.Doubted();
     if (y) {
@@ -4386,7 +4409,20 @@ struct World {
       return p && tree.BranchNode(p) == CORE(noun) && p != CORE(thing) ? Present(Put(c, AKind(p))) : DontKnow();
     }
     //if (uint32_t y = AdjClass(NodeOf(st.cls))) { return AnswerClass(c, st, k, y); }  //is a wolf carnivorous?
-    if (uint32_t y = st.cls && FeatureClass(NodeOf(st.cls)) ? NodeOf(st.cls) : 0) { return AnswerClass(c, st, k, y); }  //is a wolf carnivorous? is a seal a barker? (FEATURES)
+    if (uint32_t y = st.cls && FeatureClass(NodeOf(st.cls)) ? NodeOf(st.cls) : 0) {  //is a wolf carnivorous? is a seal a barker? (FEATURES)
+      uint32_t from = 0;
+      const Link* l = Relative(y) ? ClassLink(k, y, &from) : nullptr;
+      bool own = l && from == k;  //a chihuahua is small (as dogs go): dogs being big (as animals go) doesn't answer is a chihuahua big
+      for (const Link& o : !own && Relative(y) ? tree.nodes[k].also : std::vector<Link>{}) { if (Relative(o.parent) && tree.nodes[o.parent].parent == tree.nodes[y].parent) { l = nullptr; } }
+      if (Relative(y) && (!l || !l->sure.Believed())) {  //is a dog big? against what it is (an animal), measured
+        Prop r, base;
+        std::string key = ScaleOf(y);
+        if (!key.empty() && Measure(k, key, r) && Measure(tree.nodes[k].parent, key, base)) {
+          if (int m = Judge(r, base, y); m >= 0) { return m ? Yes(c) : No(Negated(c)); }
+        }
+      }
+      return AnswerClass(c, st, k, y);
+    }
     if (uint32_t a = Nominal(Arg(c, 1), st.cls); a != st.cls) {  //is a brother a male? as is a brother male
       Statement as = st;
       as.cls = a;
@@ -4441,6 +4477,9 @@ struct World {
     for (const Slot& sl : tree.nodes[n].slots) {  //kittens are small: against what's above
       uint32_t a = sl.key == CORE(quality) ? NodeOf(sl.val) : 0;
       if (a && ScaleOf(a) == key && sl.sure.Believed() && sl.share.lo >= TypeTree::DEFAULT_LO) { out = Shifted(out, a); }
+    }
+    for (const Link& l : tree.nodes[n].also) {  //as a link to its feature class (FEATURES)
+      if (ScaleOf(l.parent) == key && l.sure.Believed() && l.share.lo >= TypeTree::DEFAULT_LO) { out = Shifted(out, l.parent); }
     }
     return true;
   }
