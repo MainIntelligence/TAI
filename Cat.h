@@ -120,6 +120,8 @@ inline uint32_t CAT_FRONT = cats.Atom("Mf");  //the gap a fronted modifier fills
 inline uint32_t CAT_BVP = ParseCat("Sb\\NP");  //bare verb phrase with no subject: a command
 inline uint32_t CAT_TRANSPART = ParseCat("(Sen\\NP)/NP");  //a transitive participle: baked, used
 inline uint32_t CAT_PASSVP = ParseCat("Spss\\NP");  //its passive: what was baked (the NP) by whoever
+inline uint32_t CAT_SINGVP = ParseCat("Sing\\NP");  //an -ing verb phrase (was Parser.h's)
+//These are English's directions; types.txt category lines name them in the grammar's (Types.h DIRECTIONS)
 
 //Verb forms other than finite S: bare, to-infinitive, -ing, participle
 inline bool IsVerbForm(uint32_t c) { return c == CAT_SB || c == CAT_STO || c == CAT_SING || c == CAT_SEN || c == CAT_SPSS; }

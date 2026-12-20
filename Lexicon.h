@@ -99,7 +99,10 @@ struct Lexicon {
     wordnet.Load(dir + "/wordnet");  //optional: words to look up, irregular forms
     //return wtypes.Load(dir + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(dir + "/irregular.txt") && notation.Load(dir + "/notation.txt") && LoadAlgebra(dir + "/algebra.txt");  //algebra.txt is written math: after notation
     std::string g = LangDir(dir);  //the grammar: per language
-    return wtypes.Load(g + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(g + "/irregular.txt") && LoadMorphology(g + "/morphology.txt") && LoadGrammar(g + "/grammar.txt") &&
+    //word order first: types.txt's slashes take their directions from grammar.txt's orders (Types.h DIRECTIONS)
+    if (!LoadGrammar(g + "/grammar.txt")) { return false; }
+    wtypes.orders = &orders;
+    return wtypes.Load(g + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(g + "/irregular.txt") && LoadMorphology(g + "/morphology.txt") &&
            notation.Load(dir + "/notation.txt") && LoadAlgebra(dir + "/algebra.txt");  //algebra.txt is written math: after notation
   }
   std::string grammar = "en";  //the language whose grammar is read and written: Data/lang/<grammar>

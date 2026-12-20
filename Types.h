@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -81,12 +82,78 @@ struct TypeTable {
   std::vector<WordType> types;
   std::unordered_map<std::string, int> ids;
 
-  //name  category  [@weight]  template
+  /******************** DIRECTIONS ***********************/
+  /* Named slashes (types.txt WORD ORDER): slash subj: group subject => |subj: is \ when subject comes before group in
+     the grammar's word order (grammar.txt order lines, the ones Speak says by), else /. Reading and speaking share it */
+  const std::map<std::string, std::vector<std::string>>* orders = nullptr;  //Lexicon::orders, set before Load
+  std::map<std::string, char> slashes;
+  std::map<std::string, uint32_t> named;  //category VP: S|subj:NP
+  //slash NAME: FUNCTOR ARG [ORDER]
+  bool Slash(const std::string& full, std::string& err) {
+    std::string line = full.substr(0, full.find("//"));
+    size_t colon = line.find(':');
+    std::stringstream hs(line.substr(0, colon)), ws(colon == std::string::npos ? "" : line.substr(colon + 1));
+    std::string kw, name, fun, arg, only;
+    hs >> kw >> name;
+    if (!(ws >> fun >> arg)) { err = "slash needs a functor and an argument slot"; return false; }
+    ws >> only;
+    if (!orders) { err = "no word order loaded (grammar.txt)"; return false; }
+    char dir = 0;
+    std::string first;
+    for (auto& [on, slots] : *orders) {
+      if (!only.empty() && on != only) { continue; }
+      auto f = std::ranges::find(slots, fun), a = std::ranges::find(slots, arg);
+      if (f == slots.end() || a == slots.end()) { continue; }
+      char d = a < f ? '\\' : '/';
+      if (dir && d != dir) { err = "orders " + first + " and " + on + " disagree on " + arg + " and " + fun + ": name one"; return false; }
+      if (!dir) { first = on; }
+      dir = d;
+    }
+    if (!dir) { err = "no order has both " + fun + " and " + arg; return false; }
+    slashes[name] = dir;
+    return true;
+  }
+  //A category with named slashes in the grammar's directions: (S|subj:NP)|obj:NP => (S\NP)/NP
+  bool Directions(std::string& cat, std::string& err) const {
+    std::string out;
+    for (size_t i = 0; i < cat.size(); i++) {
+      if (cat[i] != '|') { out += cat[i]; continue; }
+      size_t c = cat.find(':', i);
+      if (c == std::string::npos) { err = "| with no : in " + cat; return false; }
+      auto it = slashes.find(cat.substr(i + 1, c - i - 1));
+      if (it == slashes.end()) { err = "unknown slash " + cat.substr(i + 1, c - i - 1); return false; }
+      out += it->second;
+      i = c;
+    }
+    cat = out;
+    return true;
+  }
+  uint32_t Named(const std::string& name) const { auto it = named.find(name); return it == named.end() ? 0 : it->second; }
+
+  //name  category  [@weight]  template; slash and category lines (DIRECTIONS)
   bool Load(const std::string& path) {
-    return ForLines(path, [&](const std::string& line, int) {
+    bool ok = ForLines(path, [&](const std::string& full, int) {
+      const std::string& line = full;
       std::stringstream ss(line);
-      std::string name, cat;
-      ss >> name >> cat >> std::ws;
+      std::string name, cat, err;
+      ss >> name;
+      if (name == "slash") {
+        if (!Slash(line, err)) { std::cerr << "types: " << err << "\n"; return false; }
+        return true;
+      }
+      if (name == "category") {
+        std::string line = full.substr(0, full.find("//"));
+        size_t colon = line.find(':');
+        std::stringstream hs(line.substr(0, colon)), ws(colon == std::string::npos ? "" : line.substr(colon + 1));
+        std::string kw, cn;
+        hs >> kw >> cn;
+        ws >> cat;
+        if (!Directions(cat, err)) { std::cerr << "types: " << err << "\n"; return false; }
+        named[cn] = ParseCat(cat);
+        return named[cn] != 0;
+      }
+      ss >> cat >> std::ws;
+      if (!Directions(cat, err)) { std::cerr << "types: " << err << "\n"; return false; }
       TypeSense ts;
       if (ss.peek() == '@') { ss.get(); ss >> ts.weight >> std::ws; }
       std::string tmpl;
@@ -102,8 +169,15 @@ struct TypeTable {
         types.push_back({name, cls, PosOf(cls), {}});
       }
       types[ids[name]].senses.push_back(ts);
+      if (std::getenv("TAI_DUMPCATS")) { std::cerr << "CAT " << name << " " << CatStr(ts.cat) << "\n"; }  //FOR TESTING
       return true;
     });
+    //The parser's own categories in this grammar's directions (Cat.h; English's are the defaults)
+    for (auto [n, c] : std::initializer_list<std::pair<const char*, uint32_t*>>{{"VP", &CAT_VP}, {"SGAP", &CAT_SGAP}, {"NPMOD", &CAT_NPMOD},
+           {"VPMOD", &CAT_VPMOD}, {"BVP", &CAT_BVP}, {"TRANSPART", &CAT_TRANSPART}, {"PASSVP", &CAT_PASSVP}, {"SINGVP", &CAT_SINGVP}}) {
+      if (uint32_t x = Named(n)) { *c = x; }
+    }
+    return ok;
   }
 
   int Find(const std::string& name) const { auto it = ids.find(name); return it == ids.end() ? -1 : it->second; }

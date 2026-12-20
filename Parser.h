@@ -69,7 +69,7 @@ inline uint32_t SYM_COMMAND = syms.Get("COMMAND");
 //inline uint32_t SYM_YOU = syms.Get("you");  //the language's word now: grammar.txt second
 inline uint32_t SYM_GERUND = syms.Get("GERUND");
 inline uint32_t SYM_GAP = syms.Get("_");  //placeholder for an argument left implicit, to be filled from context later
-inline uint32_t CAT_SINGVP = ParseCat("Sing\\NP");
+//inline uint32_t CAT_SINGVP = ParseCat("Sing\\NP");  //Cat.h now: named by types.txt
 
 //Coordinates two meanings of category c: for functions, \x.and(a(x), b(x)), so "sing and dance" shares its subject
 inline uint32_t Coord(uint32_t c, uint32_t conj, uint32_t a, uint32_t b) {

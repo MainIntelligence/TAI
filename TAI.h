@@ -396,6 +396,8 @@ struct Tai {
   bool LoadTypes(const std::string& data = "Data") {
     dir = data;
     //return Fail(wtypes.Load(dir + "/types.txt"), "can't load " + dir + "/types.txt");
+    if (!Fail(lex.LoadGrammar(lex.LangDir(dir) + "/grammar.txt"), "can't load " + lex.LangDir(dir) + "/grammar.txt")) { return false; }  //word order first
+    wtypes.orders = &lex.orders;
     return Fail(wtypes.Load(lex.LangDir(dir) + "/types.txt"), "can't load " + lex.LangDir(dir) + "/types.txt");
   }
   //bool LoadIrregular() { return Fail(lex.LoadIrregular(dir + "/irregular.txt"), "can't load " + dir + "/irregular.txt"); }
