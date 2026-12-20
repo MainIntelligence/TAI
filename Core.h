@@ -140,7 +140,18 @@
   X(formal, "formal", "P:pragmatic") \
   X(rude, "rude", "P:pragmatic") \
   X(indirect, "indirect", "P:pragmatic") \
-  X(sarcastic, "sarcastic", "P:pragmatic")
+  X(sarcastic, "sarcastic", "P:pragmatic") \
+  X(own_word, "own-word", "P:form") \
+  X(that_said, "that-said", "P:form") \
+  X(contracted, "contracted", "P:form") \
+  X(uninverted, "uninverted", "P:form") \
+  X(spelled, "spelled", "P:form") \
+  X(digits, "digits", "P:form") \
+  X(dashed, "dashed", "P:form") \
+  X(of_phrase, "of-phrase", "P:form") \
+  X(early_adverb, "early-adverb", "P:form") \
+  X(floated, "floated", "P:form") \
+  X(piped, "piped", "P:form")
 
 struct CoreIds {
 #define CORE_FIELD(id, key, spec) uint32_t id = 0;

@@ -1652,7 +1652,13 @@ struct Tai {
   /* A sentence's meaning and how it was said (Flavor.h): the first sentence of text, read into the context like
      Understand. term 0 if it didn't parse whole */
   Utterance FlavorOf(const std::string& text) {
-    for (const Reading& r : Understand(text)) { return r.full ? Utterance{World::Learned(r.terms[0], false), r.flavor} : Utterance{}; }
+    //for (const Reading& r : Understand(text)) { return r.full ? Utterance{World::Learned(r.terms[0], false), r.flavor} : Utterance{}; }
+    for (const Reading& r : Understand(text)) {
+      if (!r.full) { return {}; }
+      uint32_t t = World::Learned(r.terms[0], false);
+      Speaker sp;
+      return {t, sp.Extract(text, t)};  //the marks that make it say just these words (Speak.h FLAVOR)
+    }
     return {};
   }
   //An utterance said as it was (its flavor), or nearest it
@@ -1664,18 +1670,19 @@ struct Tai {
     bool ok = false;
     std::string s = u.term ? Say(u, &ok) : "";
     if (said) { *said = s; }
-    return ok && Spoken(s) == Spoken(text);
+    return ok && SpokenWords(s) == SpokenWords(text);
   }
-  //Text as its words, lowercase, marks dropped: what Verbatim compares
-  static std::vector<std::string> Spoken(const std::string& text) {
-    std::vector<std::string> out;
-    std::string w;
-    for (char c : text + " ") {
-      if (std::isalnum((unsigned char)c) || c == '\'' || c == '-') { w += std::tolower((unsigned char)c); }
-      else if (!w.empty()) { out.push_back(w); w.clear(); }
-    }
-    return out;
-  }
+  //(Was Spoken: now SpokenWords, Flavor.h)
+  ////Text as its words, lowercase, marks dropped: what Verbatim compares
+  //static std::vector<std::string> Spoken(const std::string& text) {
+  //  std::vector<std::string> out;
+  //  std::string w;
+  //  for (char c : text + " ") {
+  //    if (std::isalnum((unsigned char)c) || c == '\'' || c == '-') { w += std::tolower((unsigned char)c); }
+  //    else if (!w.empty()) { out.push_back(w); w.clear(); }
+  //  }
+  //  return out;
+  //}
 
   //Text => its meaning => canonical text, sentence by sentence (the text joins the context like Understand):
   //"to whom did you talk" => "Who did you talk to?". A sentence that only parsed in fragments is said piece by

@@ -1,5 +1,6 @@
 #pragma once
 #include <functional>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -18,7 +19,10 @@
    the man the dog of whom ran; who did you talk to, not to whom did you talk), canonical words (afterwards => then, whom => who, what sort of => what kind of),
    numbers up to ten in words and larger ones in digits, time adverbs (then, later, meanwhile) first.
    Candidates differ in the optional words (complementizer that, relative that); each is parsed back and the shortest
-   whose meaning matches wins. If none matches, the fullest one is given and exact is false */
+   whose meaning matches wins. If none matches, the fullest one is given and exact is false.
+   Those are the choices with no flavor wanted; a flavor (Flavor.h) makes them where it marks them (Speaker FLAVOR:
+   the ball was hit by the dog, to whom did you talk, I saw 5-10 dogs), and Extract reads a sentence's flavor back as
+   the fewest marks that make Say give just its words */
 
 //Meaning in a normal form, for comparing two meanings: synonyms => their concept's name sense, number words =>
 //their value (two => 2), relative words => that, and tense, modal and negation tags moved out past modifiers:
@@ -33,6 +37,41 @@ struct Speaker {
                                                //(the man the dog of whom ran: only when stranding doesn't read back)
   int opt = THAT | REL;
   uint32_t gap = 0;                  //the term a relative clause or question leaves out (said elsewhere or not at all)
+
+  /******************** FLAVOR ***********************/
+  /* How it's to be said (Flavor.h): the marks wanted, by the term they're on (key 0: the whole utterance), set by Say
+     from a flavor's paths. Each choice Speak can make asks Marked where it makes it (only where the choice would
+     change what's said), so Extract can find which choices a sentence made:
+       own-word      a symbol said as its own sense, not its concept's word (afterwards, what sort of, which)
+       that-said     a sentence argument with that (Complement)
+       contracted    not joined to the word before (doesn't)
+       uninverted    a yes-no question by the rise alone (you love me?)
+       demoted       (pragmatic) a doer said with by, the clause passive (the ball was hit by the dog)
+       spelled / digits / dashed   a number in words / digits / a range with a dash (NumText)
+       of-phrase     the x of y kept (not y's x)
+       early-adverb  a modifier before the verb (she is happily zorping)
+       floated       a quantifier after what it counts (the dogs all ran)
+       piped         a preposition's phrase moved with the question or relative word (to whom did you talk, the
+                     house in which I lived, the cover of which book did you read, the man the dog of whom ran)
+     PROBLEM: marks are found by term, so a part said twice (the(dog) in the dog that ate) shares them */
+  static inline std::map<uint32_t, std::vector<uint32_t>> marked;
+  static inline std::vector<std::pair<uint32_t, uint32_t>>* probe = nullptr;  //Extract: the choices asked about
+  //Is feature feat (a flavor concept) wanted on term t (0: the whole utterance)? Recorded as a choice point when probing
+  static bool Marked(uint32_t t, uint32_t feat) {
+    if (!feat) { return false; }
+    if (probe && std::ranges::find(*probe, std::pair{t, feat}) == probe->end()) { probe->push_back({t, feat}); }
+    auto it = marked.find(t);
+    return it != marked.end() && std::ranges::find(it->second, feat) != it->second.end();
+  }
+  //A flavor's marks by the terms of t they're on (a mark on all of it: on 0 and on t)
+  static std::map<uint32_t, std::vector<uint32_t>> Resolve(uint32_t t, const Flavor& fl) {
+    std::map<uint32_t, std::vector<uint32_t>> out;
+    for (const Mark& m : fl.marks) {
+      if (m.at.empty()) { out[0].push_back(m.feat); out[t].push_back(m.feat); continue; }
+      if (uint32_t x = At(t, m.at)) { out[x].push_back(m.feat); }
+    }
+    return out;
+  }
   const Context* ctx = &context;     //the context the round trip is read in
 
   /******************** TERMS ***********************/
@@ -151,7 +190,11 @@ struct Speaker {
     }
     uint32_t n = tree.senses[x.s].node;
     //return tree.BranchNode(n) == CORE(action) ? VerbLemma(n) : tree.Name(n);
-    return tree.BranchNode(n) == CORE(action) ? VerbLemma(n) : tree.Called(n, language);  //its word in the language spoken, not its key
+    //return tree.BranchNode(n) == CORE(action) ? VerbLemma(n) : tree.Called(n, language);  //its word in the language spoken, not its key
+    std::string w = tree.BranchNode(n) == CORE(action) ? VerbLemma(n) : tree.Called(n, language);  //its word in the language spoken, not its key
+    std::string own = Lower(tree.Spell(x.s));
+    if (own != w && tree.senses[x.s].lang == language && Marked(t, CORE(own_word))) { return own; }  //afterwards, as said (FLAVOR)
+    return w;
   }
 
   //Pronouns: the name is the object form (me), the subject property the subject form (I)
@@ -291,12 +334,16 @@ struct Speaker {
   }
 
   /******************** NUMBERS ***********************/
-  //A number token as said: up to ten in words, others in digits; ranges with to; amounts by their words (a few hundred)
-  static std::string NumText(const std::string& tok) {
+  /* A number token as said: up to ten in words, others in digits; ranges with to; amounts by their words (a few
+     hundred). style (FLAVOR): 0 as usual, 'w' in words (four hundred and nineteen), 'd' in digits (3 hours); dash:
+     a range with a dash (5-10) */
+  static std::string NumText(const std::string& tok, char style = 0, bool dash = false) {
     Amount a;
     if (!AmountToken(tok, a)) { return tok; }
     if (a.Exact()) {
       double v = a.typ;
+      if (style == 'd') { return tok; }
+      if (style == 'w') { if (std::string s = lex.Spell(tok); !s.empty()) { return s; } }
       if (tok.find('%') != std::string::npos) { return tok; }
       if (v == std::floor(v) && std::abs(v) <= 10 && tok.find('/') == std::string::npos) { return lex.Spell(tok); }
       for (int d = 2; d <= 10; d++) {  //small fractions in words: two thirds, one fifth (not 0.2)
@@ -313,13 +360,15 @@ struct Speaker {
       if (!f.approx) { continue; }
       for (double base : {a.lo, a.typ, a.hi}) {
         if (base == 0 || !same(Amount::Of(base) * f.factor)) { continue; }
-        std::string s = w + " " + NumText(NumStr(base));
+        std::string s = w + " " + NumText(NumStr(base), style);
         if (approx.empty() || s.size() < approx.size()) { approx = s; }  //about 50, not approximately 50
       }
     }
     if (!approx.empty()) { return approx; }
     size_t d1 = tok.find(".."), d2 = tok.find("..", d1 + 2);
-    if (d2 == std::string::npos) { return NumText(tok.substr(0, d1)) + " to " + NumText(tok.substr(d1 + 2)); }
+    //if (d2 == std::string::npos) { return NumText(tok.substr(0, d1)) + " to " + NumText(tok.substr(d1 + 2)); }
+    if (d2 == std::string::npos && dash) { return NumText(tok.substr(0, d1), style) + "-" + NumText(tok.substr(d1 + 2), style); }  //5-10
+    if (d2 == std::string::npos) { return NumText(tok.substr(0, d1), style) + " to " + NumText(tok.substr(d1 + 2), style); }
     //An uncertain amount: an amount word, times a multiplier (a few hundred), or a plural multiplier (hundreds)
     for (auto& [w, f] : nf.f) {
       if (f.card.is && f.card.plural && same(f.card.count * f.card.v)) { return w; }
@@ -329,7 +378,17 @@ struct Speaker {
         if (g.card.is && g.card.mult && !g.card.plural && !g.card.ratio && same(f.card.v * g.card.v)) { return w + " " + m; }
       }
     }
-    return "between " + NumText(NumStr(a.lo)) + " and " + NumText(NumStr(a.hi));
+    return "between " + NumText(NumStr(a.lo), style) + " and " + NumText(NumStr(a.hi), style);
+  }
+  //Number token tok (the term t) as its marks say: in words, in digits, a range with a dash, where that changes it
+  static std::string NumSaid(uint32_t t, const std::string& tok) {
+    std::string usual = NumText(tok);
+    bool range = tok.find("..") != std::string::npos && tok.find("..", tok.find("..") + 2) == std::string::npos;
+    bool dash = range && Marked(t, CORE(dashed));
+    char style = 0;
+    if (NumText(tok, 'w', dash) != NumText(tok, 0, dash) && Marked(t, CORE(spelled))) { style = 'w'; }
+    else if (NumText(tok, 'd', dash) != NumText(tok, 0, dash) && Marked(t, CORE(digits))) { style = 'd'; }
+    return style || dash ? NumText(tok, style, dash) : usual;
   }
   static std::string NumStr(double v) { return Lexicon::NumStr(v); }
 
@@ -351,7 +410,8 @@ struct Speaker {
         std::string w = syms.Name(x.v);
         if (double o = lex.OrdinalOf(w); o > 0 && o <= 10 && o == std::floor(o)) { return lex.Spell(w); }
         Amount a;
-        if (AmountToken(w, a)) { return NumText(w); }
+        //if (AmountToken(w, a)) { return NumText(w); }
+        if (AmountToken(w, a)) { return NumSaid(t, w); }  //as its marks say (FLAVOR)
         return Word(t);
       }
       if (BranchNode(t) == CORE(pronoun)) { return Pronoun(t, subject); }
@@ -372,13 +432,14 @@ struct Speaker {
       return Order("possessive", {{"owner", Owner(x.args[1])}, {"possessed", NP(x.args[2])}});
     }
     if (IsTag(h, "QUESTION") && n == 1) { return Embedded(t); }
-    if (IsClass(h, "relative") && n == 2) { return Relative(x.args[1], x.args[2]); }
+    if (IsClass(h, "relative") && n == 2) { return Relative(x.args[1], x.args[2], h); }
     if (Sense(h) && BranchNode(h) == CORE(conjunction) && n == 2) {
       if (IsClause(x.args[1])) { return Order("conjoined", {{"left", Clause(x.args[1], DECL)}, {"conjunction", Word(h)}, {"right", Clause(x.args[2], DECL)}}); }
       return Order("conjoined", {{"left", NP(x.args[1], subject)}, {"conjunction", Word(h)}, {"right", NP(x.args[2], subject)}});
     }
     if (IsClause(t)) { return Complement(t); }
-    if ((opt & POSS) && OfThe(t) && x.args[2] != gap && !Contains(x.args[2], gap)) {  //the cover of the book => the book's cover
+    //if ((opt & POSS) && OfThe(t) && x.args[2] != gap && !Contains(x.args[2], gap)) {  //the cover of the book => the book's cover
+    if ((opt & POSS) && OfThe(t) && x.args[2] != gap && !Contains(x.args[2], gap) && !Marked(t, CORE(of_phrase))) {  //the cover of the book => the book's cover, unless kept (FLAVOR)
       //std::string o = NP(x.args[2]);
       //return Join({o.ends_with("s") && Plural(x.args[2]) ? o + "'" : o + "'s", NP(Arg(x.args[1], 0))});
       return Order("possessive", {{"owner", Owner(x.args[2])}, {"possessed", NP(Arg(x.args[1], 0))}});
@@ -393,7 +454,8 @@ struct Speaker {
     if (n == 1) {  //determiners, numbers, ordinals, adjectives, question words: the dog, two dogs, big dog, which dog
       std::string mod = T(h).k == TK::App ? NP(h) : NP(h);
       if (IsClass(h, "negation")) { mod = G("negation"); }
-      if (HasType(h, "determiner.float") && T(x.args[1]).k == TK::Sym && BranchNode(x.args[1]) == CORE(pronoun)) {
+      bool pron = T(x.args[1]).k == TK::Sym && BranchNode(x.args[1]) == CORE(pronoun);
+      if (HasType(h, "determiner.float") && (pron || Marked(t, CORE(floated)))) {  //(the dogs all ran: FLAVOR)
         return Order("floated", {{"pronoun", NP(x.args[1], subject)}, {"quantifier", NP(h)}});  //it all, we both: a quantifier goes after a pronoun (not all it)
       }
       std::string rest = NP(x.args[1]);
@@ -458,6 +520,7 @@ struct Speaker {
   struct Parts {
     bool past = false, present = false, future = false, perfect = false, prog = false, question = false, command = false, neg = false;
     uint32_t modal = 0, whadv = 0, core = 0;
+    uint32_t negt = 0;           //the negated part, not(...): where a contraction is marked (FLAVOR)
     std::vector<uint32_t> mods;  //modifier terms around the clause, outermost first
   };
 
@@ -477,7 +540,7 @@ struct Speaker {
         continue;
       }
       if (n == 1 && IsClass(h, "modal") && IsClause(x.args[1])) { p.modal = h; t = x.args[1]; continue; }
-      if (n == 1 && IsClass(h, "negation") && IsClause(x.args[1])) { p.neg = true; t = x.args[1]; continue; }
+      if (n == 1 && IsClass(h, "negation") && IsClause(x.args[1])) { p.neg = true; p.negt = t; t = x.args[1]; continue; }
       if (n == 1 && HasType(h, "adverb.wh") && IsClause(x.args[1])) { p.whadv = h; t = x.args[1]; continue; }
       std::string b = Branch(h);
       bool guessed = !Sense(h) && T(h).k == TK::Sym && !ClauseTag(h) && n == 1;  //happily*(...)
@@ -496,6 +559,21 @@ struct Speaker {
   static uint32_t SubjectOf(uint32_t t) {
     Parts p = Peel(t);
     return Arity(p.core) >= 1 ? Arg(p.core, 0) : 0;
+  }
+
+  /* The preposition phrase whose object is w, inside t: the phrase pied-piping takes along with w (to(talk(you),
+     whom), of(the(cover), which(book))), 0 if none */
+  static uint32_t PipeOf(uint32_t t, uint32_t w) {
+    Term x = T(t);
+    if (x.k != TK::App) { return 0; }
+    if (x.args.size() == 3 && BranchNode(x.args[0]) == CORE(preposition) && x.args[2] == w) { return t; }
+    for (int i = 1; i < x.args.size(); i++) { if (uint32_t p = PipeOf(x.args[i], w)) { return p; } }
+    return 0;
+  }
+  //Phrase pp said moved to the front, with what stands for its object (whom, which book, which): to whom, the cover of which
+  std::string PipeText(uint32_t pp, const std::string& obj) {
+    if (IsClause(Arg(pp, 0))) { return Order("prepositional", {{"head", Word(Head(pp))}, {"object", obj}}); }
+    return Order("infix", {{"left", NP(Arg(pp, 0))}, {"head", Word(Head(pp))}, {"right", obj}});
   }
 
   //A modifier as said after (or before) its clause: in the house, quickly, two hours later
@@ -551,7 +629,8 @@ struct Speaker {
   std::string Complement(uint32_t t) {
     std::string c = Clause(t, DECL);
     //return (opt & THAT) && !c.empty() ? "that " + c : c;
-    return (opt & THAT) && !c.empty() ? Order("that-clause", {{"clause", c}}) : c;
+    //return (opt & THAT) && !c.empty() ? Order("that-clause", {{"clause", c}}) : c;
+    return !c.empty() && ((opt & THAT) || Marked(t, CORE(that_said))) ? Order("that-clause", {{"clause", c}}) : c;  //I think that she is happy (FLAVOR)
   }
 
   //A verb phrase without its subject: to eat the apple, eat it, eating it
@@ -573,7 +652,9 @@ struct Speaker {
     uint32_t subj = args.empty() ? 0 : args[0];
     bool passive = subj && IsGap(subj) && args.size() >= 2 && (mode == DECL || mode == QUEST);  //eating apples: no subject, not passive
     uint32_t doer = 0;  //VOICE: the ball was hit by the dog
-    if ((opt & VOICE) && !passive && subj && args.size() >= 2 && (mode == DECL || mode == QUEST) && IsNP(args[1]) && !IsClause(args[1]) && args[1] != gap && subj != gap) {
+    //if ((opt & VOICE) && !passive && subj && args.size() >= 2 && (mode == DECL || mode == QUEST) && IsNP(args[1]) && !IsClause(args[1]) && args[1] != gap && subj != gap) {
+    if (!passive && subj && args.size() >= 2 && (mode == DECL || mode == QUEST) && IsNP(args[1]) && !IsClause(args[1]) && args[1] != gap && subj != gap &&
+        (Marked(subj, CORE(demoted)) || (opt & VOICE))) {  //the doer demoted (FLAVOR), or no active wording reads back
       passive = true;
       doer = subj;
     }
@@ -622,8 +703,11 @@ struct Speaker {
     std::string pre, post, mid;
     bool likely = false;  //how likely (probably, possibly: flag mid), not how often
     for (int i = p.mods.size() - 1; i >= 0; i--) {
+      if (p.mods[i] == gap) { continue; }  //moved to the front with what it asks (to whom did you talk: FLAVOR piped)
+      bool word = T(p.mods[i]).args.size() == 2;  //a bare adverb (happily), not a phrase (in the house)
       if (Fronted(p.mods[i])) { pre = Join({Mod(p.mods[i]), pre}); }
       else if (Mid(p.mods[i])) { mid = Join({Mod(p.mods[i]), mid}); likely |= !HasType(Head(p.mods[i]), "adverb.freq"); }
+      else if (word && Marked(p.mods[i], CORE(early_adverb))) { mid = Join({Mod(p.mods[i]), mid}); }  //she is happily zorping (FLAVOR)
       else { post = Join({post, Mod(p.mods[i])}); }
     }
     //Where not and a mid adverb go (grammar.txt order group ...): after the first auxiliary, before a lone verb
@@ -635,6 +719,11 @@ struct Speaker {
     std::string rest;
     for (int i = 1; i < w.size(); i++) { rest = Join({rest, w[i]}); }
     w = Ordered(gorder, {{"first", w.empty() ? "" : w[0]}, {"rest", rest}, {"negation", p.neg ? G("negation") : ""}, {"mid", mid}});
+    for (int i = 1; p.neg && i < w.size(); i++) {  //doesn't: not joined to the word before it (FLAVOR)
+      if (w[i] != G("negation") || i != 1 || !Marked(p.negt, CORE(contracted))) { continue; }
+      w[0] = ContractNot(w[0]);
+      w.erase(w.begin() + 1);
+    }
     std::string comps = Complements(verb, rest_, subj, passive);
     if (doer) { comps = Order("by", {{"comps", comps}, {"doer", NP(doer)}}); }
     std::string group;
@@ -745,11 +834,13 @@ struct Speaker {
     Parts p = Peel(t);
     if (p.whadv) { return Clause(t, DECL); }
     uint32_t w = AskedWh(t);
+    if (!w && (Marked(0, CORE(uninverted)))) { return Clause(Untag(t, "QUESTION"), DECL); }  //you love me? (FLAVOR)
     if (!w) { return Clause(t, QUEST); }
     if (SubjectOf(t) && Contains(SubjectOf(t), w)) { return Clause(Untag(t, "QUESTION"), DECL); }  //who ate it, the cover of which book is red
     std::string front = NP(w);
     uint32_t old = gap;
     gap = w;
+    if (uint32_t pp = PipeOf(t, w); pp && Marked(pp, CORE(piped))) { front = PipeText(pp, front); gap = pp; }  //to whom did you talk (FLAVOR)
     std::string out = Order("wh-question", {{"wh", front}, {"clause", Clause(t, QUEST)}});
     gap = old;
     return out;
@@ -799,7 +890,7 @@ struct Speaker {
   }
 
   //A relative clause: the dog that ate it, the apple (that) you ate, the man whose dog ran
-  std::string Relative(uint32_t n, uint32_t clause) {
+  std::string Relative(uint32_t n, uint32_t clause, uint32_t relw = 0) {  //relw: the relative word as read (which)
     std::string head = NP(n);
     uint32_t old = gap;
     std::string out;
@@ -815,7 +906,13 @@ struct Speaker {
       for (int i = 1; i < x.args.size(); i++) { if (uint32_t r = ofthe(x.args[i])) { return r; } }
       return 0;
     };
-    if (uint32_t ps = poss(clause)) {
+    std::string rel = (opt & REL) || SubjectOf(clause) == n ? G("relative") : "";  //that, or nothing
+    if (relw && Word(relw) != G("relative") && Marked(relw, CORE(own_word))) { rel = Word(relw); }  //the apple which you ate (FLAVOR)
+    if (uint32_t pp = PipeOf(clause, n); pp && Marked(pp, CORE(piped))) {  //the house in which I lived, the man the dog of whom ran (FLAVOR)
+      gap = pp;
+      std::string rw = relw && Sense(relw) ? Lower(tree.Spell(Sense(relw))) : G("relative");  //the relative word as read: in which, of whom
+      out = Order("relative", {{"head", head}, {"relative", PipeText(pp, rw)}, {"clause", Clause(clause, DECL)}});
+    } else if (uint32_t ps = poss(clause)) {
       gap = ps;
       out = Order("relative-of", {{"head", head}, {"owner", NP(Arg(ps, 1))}, {"clause", Clause(clause, DECL)}});
     } else if (uint32_t of = ofthe(clause)) {  //the man the dog of whom ran => the man whose dog ran
@@ -823,8 +920,9 @@ struct Speaker {
       out = Order("relative-of", {{"head", head}, {"owner", NP(Arg(Arg(of, 0), 0))}, {"clause", Clause(clause, DECL)}});
     } else {
       gap = n;
-      bool subj = SubjectOf(clause) == n;
-      out = Order("relative", {{"head", head}, {"relative", (opt & REL) || subj ? G("relative") : ""}, {"clause", Clause(clause, DECL)}});
+      //bool subj = SubjectOf(clause) == n;
+      //out = Order("relative", {{"head", head}, {"relative", (opt & REL) || subj ? G("relative") : ""}, {"clause", Clause(clause, DECL)}});
+      out = Order("relative", {{"head", head}, {"relative", rel}, {"clause", Clause(clause, DECL)}});
     }
     gap = old;
     return out;
@@ -872,13 +970,13 @@ struct Speaker {
   }
 
   //The meaning text reads back to, in the context (one sentence)
-  uint32_t ReadBack(const std::string& text, bool& full, Flavor* fl = nullptr) const {
+  uint32_t ReadBack(const std::string& text, bool& full) const {
     std::vector<std::string> toks = lex.Phrases(lex.Numbers(Tokenize(text)));
     Parser pr;
     pr.base = ctx;
     Result r = pr.Parse(toks);
     full = r.Full();
-    if (fl) { *fl = full ? Extract(toks, r.pieces[0]) : Flavor{}; }  //how it reads (FLAVOR)
+    //if (fl) { *fl = full ? Extract(toks, r.pieces[0]) : Flavor{}; }  //how it reads (FLAVOR phase 0)
     return r.pieces.empty() ? 0 : r.pieces[0];
   }
 
@@ -889,12 +987,53 @@ struct Speaker {
     return Sentence(t);
   }
 
-  /* The canonical text for a meaning: the shortest candidate that reads back to it. exact: one did. With a flavor
-     (Flavor.h: how it's to be said), the one that reads back to it, or nearest it (fewest marks apart), shortest
-     among those: neutral is the canonical text, and the first candidate reading back with no marks ends the search */
-  std::string Say(uint32_t t, bool& exact, const Flavor& want_fl = {}) {
+  //(Phase 0: candidates ranked by the flavor each read back to)
+  ///* The canonical text for a meaning: the shortest candidate that reads back to it. exact: one did. With a flavor
+  //   (Flavor.h: how it's to be said), the one that reads back to it, or nearest it (fewest marks apart), shortest
+  //   among those: neutral is the canonical text, and the first candidate reading back with no marks ends the search */
+  //std::string Say(uint32_t t, bool& exact, const Flavor& want_fl = {}) {
+  //  t = Existential(t);  //there was a dog: said with there (Clause)
+  //  std::string want = TermStr(CanonTerm(t), true);
+  //  std::vector<std::string> cands;
+  //  for (int o = 0; o < 16; o++) {
+  //    opt = o;
+  //    gap = 0;
+  //    std::string s = Finish(Sentence(t), Asks(t) || IsTag(Head(t), "QUESTION"));
+  //    if (std::find(cands.begin(), cands.end(), s) == cands.end()) { cands.push_back(s); }
+  //  }
+  //  //Shortest first, but active voice before passive: a passive with by only when no active wording reads back
+  //  std::ranges::stable_sort(cands, [&](const std::string& a, const std::string& b) {
+  //    bool pa = a.find(" by ") != std::string::npos, pb = b.find(" by ") != std::string::npos;
+  //    if (pa != pb) { return !pa; }
+  //    return a.size() < b.size();
+  //  });
+  //  std::string best;  //the nearest the flavor wanted, so far (FLAVOR)
+  //  int off = -1;
+  //  for (const std::string& s : cands) {
+  //    bool full;
+  //    Flavor fl;
+  //    uint32_t back = ReadBack(s, full, &fl);
+  //    std::string hit;
+  //    if (full && TermStr(CanonTerm(back), true) == want) { hit = s; }
+  //    std::string low = s;  //X is even: the capital is ours (Finish), not a name's
+  //    low[0] = std::tolower((unsigned char)low[0]);
+  //    if (hit.empty() && low != s) {
+  //      back = ReadBack(low, full, &fl);
+  //      bool formula = Strong(low.substr(0, low.find(' ')));  //f(n + 1) = 1: math keeps its letters' case (Notation.h)
+  //      if (full && TermStr(CanonTerm(back), true) == want) { hit = formula ? low : s; }
+  //    }
+  //    if (hit.empty()) { continue; }
+  //    int m = fl.Mismatch(want_fl);
+  //    if (off < 0 || m < off) { best = hit; off = m; }
+  //    if (!m) { break; }
+  //  }
+  //  if (off >= 0) { exact = true; return best; }
+  //  exact = false;
+  //  return cands.front();  //none reads back: the shortest
+  //}
+  //Every wording tried for t, with the marks wanted (marked): shortest first, active before a passive with by
+  std::vector<std::string> Cands(uint32_t t) {
     t = Existential(t);  //there was a dog: said with there (Clause)
-    std::string want = TermStr(CanonTerm(t), true);
     std::vector<std::string> cands;
     for (int o = 0; o < 16; o++) {
       opt = o;
@@ -908,29 +1047,88 @@ struct Speaker {
       if (pa != pb) { return !pa; }
       return a.size() < b.size();
     });
-    std::string best;  //the nearest the flavor wanted, so far (FLAVOR)
-    int off = -1;
+    return cands;
+  }
+  //The first of Cands that reads back to t, with the marks wanted. exact: one did (else the shortest)
+  std::string SayMarked(uint32_t t, bool& exact) {
+    std::string want = TermStr(CanonTerm(Existential(t)), true);
+    std::vector<std::string> cands = Cands(t);
     for (const std::string& s : cands) {
       bool full;
-      Flavor fl;
-      uint32_t back = ReadBack(s, full, &fl);
-      std::string hit;
-      if (full && TermStr(CanonTerm(back), true) == want) { hit = s; }
+      uint32_t back = ReadBack(s, full);
+      if (full && TermStr(CanonTerm(back), true) == want) { exact = true; return s; }
       std::string low = s;  //X is even: the capital is ours (Finish), not a name's
       low[0] = std::tolower((unsigned char)low[0]);
-      if (hit.empty() && low != s) {
-        back = ReadBack(low, full, &fl);
-        bool formula = Strong(low.substr(0, low.find(' ')));  //f(n + 1) = 1: math keeps its letters' case (Notation.h)
-        if (full && TermStr(CanonTerm(back), true) == want) { hit = formula ? low : s; }
-      }
-      if (hit.empty()) { continue; }
-      int m = fl.Mismatch(want_fl);
-      if (off < 0 || m < off) { best = hit; off = m; }
-      if (!m) { break; }
+      if (low == s) { continue; }
+      back = ReadBack(low, full);
+      bool formula = Strong(low.substr(0, low.find(' ')));  //f(n + 1) = 1: math keeps its letters' case (Notation.h)
+      if (full && TermStr(CanonTerm(back), true) == want) { exact = true; return formula ? low : s; }
     }
-    if (off >= 0) { exact = true; return best; }
     exact = false;
     return cands.front();  //none reads back: the shortest
+  }
+  /* The canonical text for a meaning: the shortest candidate that reads back to it. exact: one did. With a flavor
+     (Flavor.h: how it's to be said), its choices made where it marks them (FLAVOR); if no wording with them reads
+     back, the canonical one */
+  std::string Say(uint32_t t, bool& exact, const Flavor& want_fl = {}) {
+    auto was = marked;
+    marked = Resolve(t, want_fl);
+    std::string s = SayMarked(t, exact);
+    if (!exact && !want_fl.Neutral()) { marked.clear(); s = SayMarked(t, exact); }
+    marked = was;
+    return s;
+  }
+
+  /* How text was said, as the flavor of t, its meaning (read in the context): the fewest marks (up to MAX_MARKS) that
+     make Say give just its words (SpokenWords). The choices are those Speak asks about saying t (Marked, probed), and
+     those a choice opens (passive: its by). Neutral if none does (Tai::Verbatim then says so) */
+  static constexpr int MAX_MARKS = 3;
+  static constexpr int MAX_CHOICES = 40;
+  Flavor Extract(const std::string& text, uint32_t t) {
+    auto was = marked;
+    std::vector<std::string> heard = SpokenWords(text);
+    using Choice = std::pair<uint32_t, uint32_t>;  //the term, the feature
+    std::vector<Choice> pts;
+    auto gen = [&](const std::vector<Choice>& ms, bool rec) {
+      marked.clear();
+      for (auto [x, f] : ms) { marked[x].push_back(f); }
+      std::vector<Choice> got;
+      probe = rec ? &got : nullptr;
+      std::vector<std::string> cs = Cands(t);
+      probe = nullptr;
+      for (const Choice& c : got) { if (std::ranges::find(pts, c) == pts.end() && pts.size() < MAX_CHOICES) { pts.push_back(c); } }
+      return cs;
+    };
+    gen({}, true);
+    for (int i = 0; i < pts.size(); i++) { gen({pts[i]}, true); }  //choices a choice opens
+    std::vector<Choice> cur, best;
+    bool found = false;
+    std::function<void(int, int)> pick = [&](int from, int left) {  //every set of left more choices after from
+      if (found) { return; }
+      if (!left) {
+        std::vector<std::string> cs = gen(cur, false);
+        if (std::ranges::none_of(cs, [&](const std::string& c) { return SpokenWords(c) == heard; })) { return; }
+        bool ok;
+        std::string w = SayMarked(t, ok);  //said so only if it's the one Say gives: shorter ones don't read back
+        if (ok && SpokenWords(w) == heard) { found = true; best = cur; }
+        return;
+      }
+      for (int i = from; i < pts.size() && !found; i++) {
+        cur.push_back(pts[i]);
+        pick(i + 1, left - 1);
+        cur.pop_back();
+      }
+    };
+    for (int k = 0; k <= MAX_MARKS && !found; k++) { pick(0, k); }
+    marked = was;
+    Flavor fl;
+    for (auto [x, f] : best) {
+      Mark m;
+      m.feat = f;
+      if (x && x != t && !PathTo(t, x, m.at)) { continue; }
+      fl.Add(m);
+    }
+    return fl;
   }
 };
 
