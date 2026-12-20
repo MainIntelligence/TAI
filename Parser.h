@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <iostream>
 #include "Context.h"
+#include "Flavor.h"
 #include "Lexicon.h"
 #include "Token.h"
 
@@ -1152,6 +1153,7 @@ struct Reading {
   float score = 0;
   std::string text;              //as printed: PAST(love(I, my(girlfriend))), fragments as ?? a | b
   std::vector<uint32_t> senses;  //word senses in the terms, in order: which bat, which her (tree.senses[s].node)
+  Flavor flavor;                 //how it was said (Flavor.h): a full parse's
 };
 
 //Every word sense in a term, in order
@@ -1186,6 +1188,7 @@ inline Reading Read(const std::vector<std::string>& words, bool verbose = false,
   context.Observe(r.pieces, learn);  //what was said becomes the context for what comes next
   rd.terms = r.pieces;
   rd.full = r.Full();
+  if (rd.full) { rd.flavor = Extract(toks, r.pieces[0]); }  //(FLAVOR)
   rd.score = r.score;
   rd.text = r.Full() ? "" : "?? ";
   for (int i = 0; i < r.pieces.size(); i++) {

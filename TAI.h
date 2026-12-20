@@ -1631,10 +1631,11 @@ struct Tai {
   /******************** SPEAKING ***********************/
   /* Meaning => canonical text (Speak.h): the shortest wording that reads back, in the current context, to the same
      meaning. exact: false if no wording tried did (the fullest one is returned) */
-  std::string Say(uint32_t term, bool* exact = nullptr) {
+  //std::string Say(uint32_t term, bool* exact = nullptr) {
+  std::string Say(uint32_t term, bool* exact = nullptr, const Flavor& fl = {}) {  //fl: how (Flavor.h), neutral the canonical text
     Speaker sp;
     bool ok;
-    std::string s = sp.Say(term, ok);
+    std::string s = sp.Say(term, ok, fl);
     if (!ok) {  //(a + b)², [1 2 | 3 4]: no words read back, but written math may (one formula, read as it's written)
       Math m(world);
       std::string w = m.Notate(term, Style::Text);
@@ -1647,6 +1648,35 @@ struct Tai {
     Fail(ok, "no wording reads back to " + TermStr(term, true));
     return s;
   }
+  /******************** FLAVOR ***********************/
+  /* A sentence's meaning and how it was said (Flavor.h): the first sentence of text, read into the context like
+     Understand. term 0 if it didn't parse whole */
+  Utterance FlavorOf(const std::string& text) {
+    for (const Reading& r : Understand(text)) { return r.full ? Utterance{World::Learned(r.terms[0], false), r.flavor} : Utterance{}; }
+    return {};
+  }
+  //An utterance said as it was (its flavor), or nearest it
+  std::string Say(const Utterance& u, bool* exact = nullptr) { return Say(u.term, exact, u.flavor); }
+  /* Is the first sentence of text said back word for word from its own meaning and flavor (case and marks aside)?
+     What it says is put in said. Reading is one to one when every sentence is (FLAVOR's goal) */
+  bool Verbatim(const std::string& text, std::string* said = nullptr) {
+    Utterance u = FlavorOf(text);
+    bool ok = false;
+    std::string s = u.term ? Say(u, &ok) : "";
+    if (said) { *said = s; }
+    return ok && Spoken(s) == Spoken(text);
+  }
+  //Text as its words, lowercase, marks dropped: what Verbatim compares
+  static std::vector<std::string> Spoken(const std::string& text) {
+    std::vector<std::string> out;
+    std::string w;
+    for (char c : text + " ") {
+      if (std::isalnum((unsigned char)c) || c == '\'' || c == '-') { w += std::tolower((unsigned char)c); }
+      else if (!w.empty()) { out.push_back(w); w.clear(); }
+    }
+    return out;
+  }
+
   //Text => its meaning => canonical text, sentence by sentence (the text joins the context like Understand):
   //"to whom did you talk" => "Who did you talk to?". A sentence that only parsed in fragments is said piece by
   //piece on one line, marked like Translate: "?? I ate it | all"

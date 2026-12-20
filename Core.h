@@ -125,7 +125,22 @@
   X(would, "would", "") \
   X(yes, "yes", "") \
   X(you, "you", "") \
-  X(your, "your", "")
+  X(your, "your", "") \
+  /*FLAVOR (Flavor.h): how a meaning was said, beside what it says*/ \
+  X(flavor, "flavor", "") \
+  X(pragmatic, "pragmatic", "P:flavor") \
+  X(form_flavor, "form", "P:flavor") \
+  X(topic_flavor, "topic", "P:pragmatic") \
+  X(focus_flavor, "focus", "P:pragmatic") \
+  X(contrast_flavor, "contrast", "P:pragmatic") \
+  X(emphasis_flavor, "emphasis", "P:pragmatic") \
+  X(demoted, "demoted", "P:pragmatic") \
+  X(polite, "polite", "P:pragmatic") \
+  X(casual, "casual", "P:pragmatic") \
+  X(formal, "formal", "P:pragmatic") \
+  X(rude, "rude", "P:pragmatic") \
+  X(indirect, "indirect", "P:pragmatic") \
+  X(sarcastic, "sarcastic", "P:pragmatic")
 
 struct CoreIds {
 #define CORE_FIELD(id, key, spec) uint32_t id = 0;
