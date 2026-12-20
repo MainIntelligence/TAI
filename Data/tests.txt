@@ -44,7 +44,7 @@ I saw her dog => PAST(see(I, her(dog)))
 I want to see the dog => PRESENT(want(I, see(I, the(dog))))
 I like to dance => PRESENT(like(I, dance(I)))
 I think that she is happy => PRESENT(think(I, PRESENT(be(she, happy))))
-I gave her a book => PAST(give(I, her, a(book)))
+I gave her a book => PAST(give(I, a(book), to(her)))
 I gave a book to her => PAST(give(I, a(book), to(her)))
 
 //Commands and questions

@@ -869,7 +869,53 @@ struct Parser {
       pauses.push_back(pausing);
       pausing = false;
     }
-    return ParseToks(t);
+    //return ParseToks(t);
+    Result r = ParseToks(t);
+    for (uint32_t& p : r.pieces) { p = Settle(p); }  //one meaning however it was put (gave Mary a book, took down the book)
+    return r;
+  }
+
+  /******************** SETTLING ***********************/
+  /* Wordings of one meaning made one term (Flavor.h: how they were said is their flavor, not their content):
+       DATIVE(x)                     the dative role's preposition (grammar.txt dative: to): gave Mary a book reads as
+                                     give(John, a(book), to(Mary)), as gave a book to Mary does (types.txt action.shift)
+       down(PAST(take(she)), o)      a particle its verb takes (the dictionary's particles: taking: down) before the
+                                     object: down(PAST(take(she, o))), as took the book down reads
+     PROBLEM: a guessed verb (blew*) has no particles known: blew down the house stays a place (down the house) */
+  static uint32_t Settle(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k != TK::App) { return t; }
+    std::vector<uint32_t> a;
+    for (int i = 1; i < x.args.size(); i++) { a.push_back(Settle(x.args[i])); }
+    uint32_t h = Settle(x.args[0]);
+    Term hx = terms.Get(h);
+    if (hx.k == TK::Sym && !hx.s && syms.Name(hx.v) == "DATIVE" && a.size() == 1) {  //the dative's preposition
+      std::string dw = lex.RoleWord("dative");
+      for (uint32_t s : dw.empty() ? std::vector<uint32_t>{} : tree.WordSenses(dw, language)) {
+        if (tree.BranchNode(tree.senses[s].node) == CORE(preposition)) { return MkApp(MkWord(syms.Get(dw), s), a); }
+      }
+    }
+    if (a.size() == 2 && hx.k == TK::Sym && hx.s) {  //a particle before the object: took down the book
+      std::string pn = tree.Name(tree.senses[hx.s].node);
+      if (uint32_t joined = JoinObject(a[0], pn, a[1])) { return MkApp(h, {joined}); }
+    }
+    return MkApp(h, a);
+  }
+  //Clause c (under its tags) with object o added, when its verb has only a subject and takes particle pn (taking:
+  //particles down). 0 if not
+  static uint32_t JoinObject(uint32_t c, const std::string& pn, uint32_t o) {
+    Term x = terms.Get(c);
+    if (x.k != TK::App) { return 0; }
+    uint32_t h = x.args[0];
+    Term hx = terms.Get(h);
+    if (x.args.size() == 2 && hx.k == TK::Sym && !hx.s && terms.Get(x.args[1]).k == TK::App) {  //PAST(...), PROGRESSIVE(...)
+      uint32_t in = JoinObject(x.args[1], pn, o);
+      return in ? MkApp(h, {in}) : 0;
+    }
+    if (x.args.size() != 2 || hx.k != TK::Sym || !hx.s || tree.BranchNode(tree.senses[hx.s].node) != CORE(action)) { return 0; }
+    const Prop* ps = tree.PropOf(tree.senses[hx.s].node, "particles");
+    if (!ps || !ps->Has(pn)) { return 0; }
+    return MkApp(h, {x.args[1], o});
   }
   Result ParseToks(const std::vector<std::string>& t) {
     //if (t.size() > 1 && t.back() == "?") {

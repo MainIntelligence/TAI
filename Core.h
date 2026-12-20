@@ -151,7 +151,10 @@
   X(of_phrase, "of-phrase", "P:form") \
   X(early_adverb, "early-adverb", "P:form") \
   X(floated, "floated", "P:form") \
-  X(piped, "piped", "P:form")
+  X(piped, "piped", "P:form") \
+  X(to_phrase, "to-phrase", "P:form") \
+  X(early_particle, "early-particle", "P:form") \
+  X(number_run, "number-run", "P:form")
 
 struct CoreIds {
 #define CORE_FIELD(id, key, spec) uint32_t id = 0;

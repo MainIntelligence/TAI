@@ -3056,6 +3056,9 @@ struct World {
       return true;
     }
     if (p == a) { return true; }
+    if (T(p).k == TK::App && T(a).k == TK::App && Arity(p) == 1 && Arity(a) == 1 && Head(p) == Head(a) && BranchNodeOf(Head(p)) == CORE(preposition)) {
+      return ArgFits(Arg(p, 1), Arg(a, 1), wh);  //to(Mary): what did John give Mary? (gave Mary a book: to(@4), Parser.h SETTLING)
+    }
     if (e) {
       if (IsName(p)) { return e->name && Name(e->name) == Name(p); }
       if (T(p).k == TK::Sym && BranchNodeOf(p) == CORE(pronoun)) { return true; }  //he, it: whoever it was
@@ -6364,7 +6367,8 @@ struct World {
     }
     Entity& e = ents[id];
     int was = line;
-    uint32_t told = Add(MkApp(MkSym(syms.Get("PAST")), {MkApp(W(CORE(telling)), {Ref(speaker), Ref(SELF), Ref(e.id)})}), false);
+    //uint32_t told = Add(MkApp(MkSym(syms.Get("PAST")), {MkApp(W(CORE(telling)), {Ref(speaker), Ref(SELF), Ref(e.id)})}), false);
+    uint32_t told = Add(MkApp(MkSym(syms.Get("PAST")), {MkApp(W(CORE(telling)), {Ref(speaker), Ref(e.id), ToWhom(Ref(SELF))})}), false);  //told a story to me
     for (Fact& f : facts) { if (f.term == told) { f.implied = true; } }  //Mary told me a story: the life line's, not the story's
     Line l;
     l.name = "story " + std::to_string(lines.size());
@@ -6500,11 +6504,23 @@ struct World {
     for (int i = 1; i < x.args.size(); i++) { a.push_back(Renamed(x.args[i], al)); }
     return MkApp(Renamed(x.args[0], al), a);
   }
+  /* What's told in telling clause c (tell(Mary, a(story), to(me)): the story), 0 if c isn't one. Mary told me a story
+     reads as Mary told a story to me (Parser.h SETTLING); a mind kept before that has tell(Mary, me, a(story)) */
+  static uint32_t ToldThing(uint32_t c) {
+    if (T(c).k != TK::App || Arity(c) != 3 || NodeOf(Head(c)) != CORE(telling)) { return 0; }
+    uint32_t r = Arg(c, 3);
+    bool to = T(r).k == TK::App && Arity(r) == 1 && BranchNodeOf(Head(r)) == CORE(preposition);
+    return to ? Arg(c, 2) : r;  //(was: Arg(c, 3) always)
+  }
+  //x as the dative's recipient: to(x) (grammar.txt dative)
+  static uint32_t ToWhom(uint32_t x) { return Parser::Settle(MkApp(MkSym(syms.Get("DATIVE")), {x})); }
   //Is t a telling of a story (Mary told me a story)? Each telling is its own, where it happened
   bool Telling(uint32_t t) const {
     bool n = false;
     uint32_t c = Untensed(t, n);
-    return T(c).k == TK::App && Arity(c) == 3 && (NodeOf(Head(c))) == CORE(telling) && RefId(Arg(c, 3)) && ents[RefId(Arg(c, 3))].kind == CORE(story);
+    //return T(c).k == TK::App && Arity(c) == 3 && (NodeOf(Head(c))) == CORE(telling) && RefId(Arg(c, 3)) && ents[RefId(Arg(c, 3))].kind == CORE(story);
+    uint32_t s = ToldThing(c);
+    return RefId(s) && ents[RefId(s)].kind == CORE(story);
   }
   //The retelling's referents taken for the first's (alias) everywhere; the retelling's facts said again merged into the
   //first's, the rest moved to its line (L0)
@@ -6656,7 +6672,8 @@ struct World {
       bool n = false;
       uint32_t c = Untensed(f.term, n);
       if (n || Name(Head(f.term)) != "PAST") { continue; }  //told, not to be told
-      if (T(c).k == TK::App && Arity(c) == 3 && (NodeOf(Head(c))) == CORE(telling) && RefId(Arg(c, 3)) == lines[l].story) { return f.term; }
+      //if (T(c).k == TK::App && Arity(c) == 3 && (NodeOf(Head(c))) == CORE(telling) && RefId(Arg(c, 3)) == lines[l].story) { return f.term; }
+      if (uint32_t s = ToldThing(c); s && RefId(s) == lines[l].story) { return f.term; }
     }
     return 0;
   }
@@ -6677,7 +6694,8 @@ struct World {
       return MkApp(W(CORE(yes)), {told ? Speakable(told, said) : Present(MkApp(W(CORE(remembering)), {Ref(SELF), Ref(lines[l].story)}))});
     }
     uint32_t np = 0;
-    if (h == "COMMAND" && v == "telling" && Arity(u) == 3) { np = Arg(u, 3); }  //tell me the story about the wolf
+    //if (h == "COMMAND" && v == "telling" && Arity(u) == 3) { np = Arg(u, 3); }  //tell me the story about the wolf
+    if (h == "COMMAND" && v == "telling" && Arity(u) == 3) { np = ToldThing(u); }  //tell me the story about the wolf
     if (h == "COMMAND" && v == "telling" && Arity(u) == 2) { np = Arg(u, 2); }
     if (h == "QUESTION" && T(u).k == TK::App && Arity(u) == 2 && (NodeOf(Head(u))) == CORE(in)) { np = Arg(u, 2); }  //what happened in the story about the wolf?
     if (!np || !StoryNP(np)) { return 0; }

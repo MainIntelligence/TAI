@@ -32,8 +32,10 @@ inline uint32_t Existential(uint32_t t);
 
 struct Speaker {
   /* Candidate choices: THAT the complementizer, REL the relative that, POSS the X of Y said as Y's X (shorter),
-     VOICE a known doer said with by (the ball was hit by the dog): only when no active wording reads back */
-  enum : int { THAT = 1, REL = 2, POSS = 4, VOICE = 8 };
+     VOICE a known doer said with by (the ball was hit by the dog): only when no active wording reads back, SHIFT the
+     recipient first (gave Mary a book: shorter than to Mary, unless it doesn't read back: gave it to Mary) */
+  enum : int { THAT = 1, REL = 2, POSS = 4, VOICE = 8, SHIFT = 16 };
+  static constexpr int OPTS = 32;  //every combination
                                                //(the man the dog of whom ran: only when stranding doesn't read back)
   int opt = THAT | REL;
   uint32_t gap = 0;                  //the term a relative clause or question leaves out (said elsewhere or not at all)
@@ -53,12 +55,17 @@ struct Speaker {
        floated       a quantifier after what it counts (the dogs all ran)
        piped         a preposition's phrase moved with the question or relative word (to whom did you talk, the
                      house in which I lived, the cover of which book did you read, the man the dog of whom ran)
+       to-phrase     the recipient kept after, with to (gave a book to Mary), where SHIFT would put it first
+       early-particle  a particle before the object (took down the book)
+       number-run    numbers one after another for either (one thousand two thousand dogs: or(1000(...), 2000(...)))
+     Speak makes only the form choices the language has (grammar.txt form-choices); pragmatic marks are any language's
      PROBLEM: marks are found by term, so a part said twice (the(dog) in the dog that ate) shares them */
   static inline std::map<uint32_t, std::vector<uint32_t>> marked;
   static inline std::vector<std::pair<uint32_t, uint32_t>>* probe = nullptr;  //Extract: the choices asked about
   //Is feature feat (a flavor concept) wanted on term t (0: the whole utterance)? Recorded as a choice point when probing
   static bool Marked(uint32_t t, uint32_t feat) {
     if (!feat) { return false; }
+    if (CORE(form_flavor) && tree.IsAnc(feat, CORE(form_flavor)) && !lex.InRole("form-choices", tree.Name(feat))) { return false; }  //not a choice this language has
     if (probe && std::ranges::find(*probe, std::pair{t, feat}) == probe->end()) { probe->push_back({t, feat}); }
     auto it = marked.find(t);
     return it != marked.end() && std::ranges::find(it->second, feat) != it->second.end();
@@ -433,6 +440,13 @@ struct Speaker {
     }
     if (IsTag(h, "QUESTION") && n == 1) { return Embedded(t); }
     if (IsClass(h, "relative") && n == 2) { return Relative(x.args[1], x.args[2], h); }
+    if (Sense(h) && BranchNode(h) == CORE(conjunction) && n == 2 && Word(h) == G("number-or")) {  //one thousand two thousand dogs (FLAVOR number-run)
+      uint32_t a = x.args[1], b = x.args[2];
+      if (T(a).k == TK::App && T(b).k == TK::App && Arity(a) == 1 && Arity(b) == 1 && IsNumber(Head(a)) && IsNumber(Head(b)) && Arg(a, 0) == Arg(b, 0) &&
+          Marked(t, CORE(number_run))) {
+        return Join({lex.Spell(syms.Name(T(Head(a)).v)), lex.Spell(syms.Name(T(Head(b)).v)), NP(Arg(a, 0))});
+      }
+    }
     if (Sense(h) && BranchNode(h) == CORE(conjunction) && n == 2) {
       if (IsClause(x.args[1])) { return Order("conjoined", {{"left", Clause(x.args[1], DECL)}, {"conjunction", Word(h)}, {"right", Clause(x.args[2], DECL)}}); }
       return Order("conjoined", {{"left", NP(x.args[1], subject)}, {"conjunction", Word(h)}, {"right", NP(x.args[2], subject)}});
@@ -599,6 +613,12 @@ struct Speaker {
   //The verb's arguments after its subject: objects, to-verbs, sentences
   std::string Complements(uint32_t verb, const std::vector<uint32_t>& args, uint32_t subj, bool passive) {
     std::string out;
+    bool weak = !args.empty() && T(args[0]).k == TK::Sym && BranchNode(args[0]) == CORE(pronoun);  //gave it to Mary, never gave Mary it
+    if (uint32_t to = args.size() == 2 && !passive && !weak && HasType(verb, "action.shift") && IsNP(args[0]) && args[0] != gap ? args[1] : 0;
+        to && Arity(to) == 1 && Sense(Head(to)) && Word(Head(to)) == G("dative") && IsNP(Arg(to, 0)) && Arg(to, 0) != gap && !Contains(to, gap) &&
+        (opt & SHIFT) && !Marked(to, CORE(to_phrase))) {  //gave Mary a book (types.txt action.shift; FLAVOR to-phrase keeps to)
+      return Join({NP(Arg(to, 0)), NP(args[0])});
+    }
     for (int i = 0; i < args.size(); i++) {
       uint32_t a = args[i];
       std::string s;
@@ -702,8 +722,11 @@ struct Speaker {
     }
     std::string pre, post, mid;
     bool likely = false;  //how likely (probably, possibly: flag mid), not how often
+    std::string early;  //a particle before the object (took down the book: FLAVOR early-particle)
     for (int i = p.mods.size() - 1; i >= 0; i--) {
       if (p.mods[i] == gap) { continue; }  //moved to the front with what it asks (to whom did you talk: FLAVOR piped)
+      if (T(p.mods[i]).args.size() == 2 && HasType(Head(p.mods[i]), "adverb.particle") && !rest_.empty() && IsNP(rest_.back()) && rest_.back() != gap &&
+          Marked(p.mods[i], CORE(early_particle))) { early = Join({early, Mod(p.mods[i])}); continue; }
       bool word = T(p.mods[i]).args.size() == 2;  //a bare adverb (happily), not a phrase (in the house)
       if (Fronted(p.mods[i])) { pre = Join({Mod(p.mods[i]), pre}); }
       else if (Mid(p.mods[i])) { mid = Join({Mod(p.mods[i]), mid}); likely |= !HasType(Head(p.mods[i]), "adverb.freq"); }
@@ -724,7 +747,13 @@ struct Speaker {
       w[0] = ContractNot(w[0]);
       w.erase(w.begin() + 1);
     }
+    if (be && !p.neg && rest_.size() == 1 && T(rest_[0]).k == TK::App && Arity(rest_[0]) == 1 && IsClass(Head(rest_[0]), "negation") && !w.empty() &&
+        Marked(rest_[0], CORE(contracted))) {  //the dog wasn't big: be(the(dog), not(big)) (FLAVOR)
+      w[0] = ContractNot(w[0]);
+      rest_[0] = Arg(rest_[0], 0);
+    }
     std::string comps = Complements(verb, rest_, subj, passive);
+    if (!early.empty()) { comps = Join({early, comps}); }
     if (doer) { comps = Order("by", {{"comps", comps}, {"doer", NP(doer)}}); }
     std::string group;
     for (int i = (inv ? 1 : 0); i < w.size(); i++) { group = Join({group, w[i]}); }
@@ -1035,7 +1064,7 @@ struct Speaker {
   std::vector<std::string> Cands(uint32_t t) {
     t = Existential(t);  //there was a dog: said with there (Clause)
     std::vector<std::string> cands;
-    for (int o = 0; o < 16; o++) {
+    for (int o = 0; o < OPTS; o++) {
       opt = o;
       gap = 0;
       std::string s = Finish(Sentence(t), Asks(t) || IsTag(Head(t), "QUESTION"));
@@ -1079,11 +1108,31 @@ struct Speaker {
     return s;
   }
 
-  /* How text was said, as the flavor of t, its meaning (read in the context): the fewest marks (up to MAX_MARKS) that
-     make Say give just its words (SpokenWords). The choices are those Speak asks about saying t (Marked, probed), and
-     those a choice opens (passive: its by). Neutral if none does (Tai::Verbatim then says so) */
-  static constexpr int MAX_MARKS = 3;
-  static constexpr int MAX_CHOICES = 40;
+  /* How text was said, as the flavor of t, its meaning (read in the context): the fewest marks that make Say give just
+     its words (SpokenWords). The choices are those Speak asks about saying t (Marked, probed), and those a choice opens
+     (passive: its by). Every set of up to EXHAUSTIVE marks is tried; past that, the nearest set found (fewest words
+     apart: WordDistance) grows a mark at a time, the one bringing it nearest, while that helps. Neutral if none does
+     (Tai::Verbatim then says so)
+     //PROBLEM: Extract's search tries up to MAX_MARKS of MAX_CHOICES choices (done: exhaustive to EXHAUSTIVE, then
+     //greedy by word distance; a choice still has to bring the words nearer by itself to be found past that) */
+  //static constexpr int MAX_MARKS = 3;
+  static constexpr int EXHAUSTIVE = 2;
+  static constexpr int MAX_CHOICES = 64;
+  //Words apart: the fewest insertions, deletions and replacements of words making a into b (Levenshtein)
+  static int WordDistance(const std::vector<std::string>& a, const std::vector<std::string>& b) {
+    std::vector<int> row(b.size() + 1);
+    for (int j = 0; j <= b.size(); j++) { row[j] = j; }
+    for (int i = 1; i <= a.size(); i++) {
+      int diag = row[0];
+      row[0] = i;
+      for (int j = 1; j <= b.size(); j++) {
+        int up = row[j];
+        row[j] = std::min({row[j] + 1, row[j - 1] + 1, diag + (a[i - 1] == b[j - 1] ? 0 : 1)});
+        diag = up;
+      }
+    }
+    return row[b.size()];
+  }
   Flavor Extract(const std::string& text, uint32_t t) {
     auto was = marked;
     std::vector<std::string> heard = SpokenWords(text);
@@ -1101,12 +1150,20 @@ struct Speaker {
     };
     gen({}, true);
     for (int i = 0; i < pts.size(); i++) { gen({pts[i]}, true); }  //choices a choice opens
-    std::vector<Choice> cur, best;
+    std::vector<Choice> cur, best, near;  //near: the set whose wordings come nearest the words heard
+    int nearD = 1 << 30;
     bool found = false;
+    auto apart = [&](const std::vector<std::string>& cs) {  //how far what Say would give is: its first candidate, shortest (no parse)
+      //int d = 1 << 30;
+      //for (const std::string& c : cs) { d = std::min(d, WordDistance(SpokenWords(c), heard)); }
+      //return d;
+      return cs.empty() ? 1 << 30 : WordDistance(SpokenWords(cs.front()), heard);
+    };
     std::function<void(int, int)> pick = [&](int from, int left) {  //every set of left more choices after from
       if (found) { return; }
       if (!left) {
         std::vector<std::string> cs = gen(cur, false);
+        if (int d = apart(cs); d < nearD) { nearD = d; near = cur; }
         if (std::ranges::none_of(cs, [&](const std::string& c) { return SpokenWords(c) == heard; })) { return; }
         bool ok;
         std::string w = SayMarked(t, ok);  //said so only if it's the one Say gives: shorter ones don't read back
@@ -1119,7 +1176,23 @@ struct Speaker {
         cur.pop_back();
       }
     };
-    for (int k = 0; k <= MAX_MARKS && !found; k++) { pick(0, k); }
+    //for (int k = 0; k <= MAX_MARKS && !found; k++) { pick(0, k); }
+    for (int k = 0; k <= EXHAUSTIVE && !found; k++) { pick(0, k); }
+    cur = near;
+    while (!found && nearD > 0 && cur.size() < pts.size()) {  //more marks: the one bringing the words nearest, while one does
+      int bestD = nearD;
+      Choice add{0, 0};
+      for (const Choice& c : pts) {
+        if (std::ranges::find(cur, c) != cur.end()) { continue; }
+        cur.push_back(c);
+        if (int d = apart(gen(cur, false)); d < bestD) { bestD = d; add = c; }
+        cur.pop_back();
+      }
+      if (!add.second) { break; }
+      cur.push_back(add);
+      nearD = bestD;
+      if (!nearD) { pick(0, 0); }  //as near as can be: said so by Say itself?
+    }
     marked = was;
     Flavor fl;
     for (auto [x, f] : best) {

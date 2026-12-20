@@ -4,28 +4,44 @@
 #include <vector>
 #include "Sym.h"
 #include "Notation.h"
+#include "Lexicon.h"
 
 /******************** TOKENIZER ***********************/
 //Splits on spaces, drops punctuation except '?', and splits contractions:
 //  don't => do not, can't => can not, I'm => I am, girlfriend's => girlfriend 's
-//Words whose not joins otherwise than word + n't, both ways (read here, written by Speak: FLAVOR contracted)
-//PROBLEM: English in code: contractions belong in the language's data
-inline const std::vector<std::pair<std::string, std::string>> NOT_JOINED = {{"can", "can't"}, {"will", "won't"}};
+/* Not joined to the word before it, both ways (read here, written by Speak: FLAVOR contracted), from grammar.txt:
+   not-joined the ending (n't), not-joined-word the words joined otherwise, each then its joined form (can can't)
+   //PROBLEM: English in code: contractions belong in the language's data (done: grammar.txt) */
+//inline const std::vector<std::pair<std::string, std::string>> NOT_JOINED = {{"can", "can't"}, {"will", "won't"}};
 //w with not joined to it: does => doesn't, can => can't
 inline std::string ContractNot(const std::string& w) {
-  for (auto& [a, j] : NOT_JOINED) { if (Lower(w) == a) { return j; } }
-  return w + "n't";
+  //for (auto& [a, j] : NOT_JOINED) { if (Lower(w) == a) { return j; } }
+  //return w + "n't";
+  const std::vector<std::string>& jw = lex.Role("not-joined-word");
+  for (size_t i = 0; i + 1 < jw.size(); i += 2) { if (Lower(w) == jw[i]) { return jw[i + 1]; } }
+  return w + lex.RoleWord("not-joined");
+}
+//A word with not joined to it (doesn't, can't) as the word it's on (does, can), "" if it isn't one
+inline std::string UncontractNot(const std::string& low) {
+  std::string end = lex.RoleWord("not-joined");
+  if (end.empty() || low.size() <= end.size() || !low.ends_with(end)) { return ""; }
+  const std::vector<std::string>& jw = lex.Role("not-joined-word");
+  for (size_t i = 0; i + 1 < jw.size(); i += 2) { if (low == jw[i + 1]) { return jw[i]; } }
+  return low.substr(0, low.size() - end.size());
 }
 inline void PushWord(std::vector<std::string>& out, const std::string& w) {
   if (w.empty()) { return; }
   std::string low = Lower(w);
-  if (low.size() > 3 && low.ends_with("n't")) {
-    //if (low == "can't") { out.push_back(w.substr(0, 2)); }  //(was "ca": can't read as an unknown word)
-    //else if (low == "won't") { out.push_back("will"); }
-    //else { out.push_back(w.substr(0, w.size() - 3)); }
-    auto it = std::ranges::find_if(NOT_JOINED, [&](auto& p) { return p.second == low; });
-    out.push_back(it != NOT_JOINED.end() ? it->first : w.substr(0, w.size() - 3));
-    out.push_back("not");
+  //if (low.size() > 3 && low.ends_with("n't")) {
+  //  if (low == "can't") { out.push_back(w.substr(0, 2)); }  //(was "ca": can't read as an unknown word)
+  //  else if (low == "won't") { out.push_back("will"); }
+  //  else { out.push_back(w.substr(0, w.size() - 3)); }
+  //  out.push_back("not");
+  //  return;
+  //}
+  if (std::string base = UncontractNot(low); !base.empty()) {  //doesn't => does not (grammar.txt not-joined)
+    out.push_back(std::isupper((unsigned char)w[0]) ? std::string(1, std::toupper((unsigned char)base[0])) + base.substr(1) : base);
+    out.push_back(lex.RoleWord("negation"));
     return;
   }
   if (low.size() > 1 && low.ends_with("s'")) {  //plural possessive: dogs' => dogs 's

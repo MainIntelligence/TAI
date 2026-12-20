@@ -22,7 +22,8 @@
                 pass the salt, a request), sarcastic (the literal claim's reverse meant)
      form       a free choice of one language's, dropped when translating (that said, digits or words, which / who /
                 that, the x of y or y's x): English's are own-word, that-said, contracted, uninverted, spelled, digits,
-                dashed, of-phrase, early-adverb, floated (Speak.h FLAVOR)
+                dashed, of-phrase, early-adverb, floated, piped, to-phrase, early-particle, number-run (Speak.h FLAVOR;
+                grammar.txt form-choices lists those a language makes)
    What's meant is the content: an indirect request is the request, its flavor how it was put (indirect: a question
    of ability); a sarcastic remark is what it meant, the literal claim rebuilt from content and flavor. Neutral (no
    marks) is how the system says a meaning when nothing asks otherwise: Speak's canonical text.

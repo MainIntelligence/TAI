@@ -175,6 +175,13 @@ void RunFlavorTests(const std::string& dir, Tai& tai, Tally& t) {
   Flavor g;
   t.Check(Flavor::Parse("{topic 1.2, polite}", g, err) && f.Mismatch(g) == 2 && g.Pragmatic() == g, "flavors compare by marks", std::to_string(f.Mismatch(g)));
   t.Check(!Flavor::Parse("{dog}", g, err), "only flavor features are marks", err);
+  auto roles = lex.roles;  //a form choice the language doesn't list (grammar.txt form-choices) isn't made, nor read
+  std::erase(lex.roles["form-choices"], "contracted");
+  context.Clear();
+  bool contracts = tai.Verbatim("She doesn't love me");
+  lex.roles = roles;
+  context.Clear();
+  t.Check(!contracts && tai.Verbatim("She doesn't love me"), "only the form choices grammar.txt lists are made");
   std::ifstream sin(dir + "/say.txt");
   int n = 0, same = 0;
   while (std::getline(sin, line)) {
