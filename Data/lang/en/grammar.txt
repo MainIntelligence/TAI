@@ -9,6 +9,9 @@ plural: we us they them these those people police cattle
 either: sheep fish deer
 //Relative words (that, which, who): a relative clause takes its number from what it's on; the first is said for one left out
 relative: that which who whom what
+//What a voice gives, written (Parser.h SEGMENTING Hear, ParseToks; Speak.h Finish): a rise (a question), a pause (an end)
+rise: ?
+pause: .
 //Verb forms that agree with any subject (modals, past forms)
 unmarked: can could will would shall should may might must was were had did
 
@@ -70,6 +73,9 @@ order wh-question: wh clause
 order embedded: wh clause
 order if-question: conditional clause
 order that-clause: complementizer clause
+//Where a sentence's rise or pause is said: after it (Speak.h Finish; heard there: Parser.h Hear; types.txt slash rise)
+order asked: sentence rise
+order told: sentence pause
 
 //The verb group: its words in order (modal or will, have, be -ing, be -en, the verb), each in the form its previous takes
 order verbs: modal perfect progressive passive verb

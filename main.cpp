@@ -84,6 +84,7 @@ void RunMirrorTests(const std::string& dir, Tai& tai, Tally& t) {
   for (auto& [input, want] : lines) {
     context.Clear();
     std::string got = Translate(input);
+    for (size_t p = got.find('\n'); p != std::string::npos; p = got.find('\n')) { got.replace(p, 1, " ; "); }
     t.Check(got == want, input, "want: " + want + "\n  got:  " + got);
   }
   bool ok = tai.Mirror();
@@ -98,6 +99,7 @@ void RunMirrorTests(const std::string& dir, Tai& tai, Tally& t) {
     for (const std::string& w : ws) { back += (back.empty() ? "" : " ") + w; }
     context.Clear();
     std::string got = Translate(back);
+    for (size_t p = got.find('\n'); p != std::string::npos; p = got.find('\n')) { got.replace(p, 1, " ; "); }  //sentences: a ; b
     t.Check(got == want, "mirrored: " + back, "want: " + want + "\n  got:  " + got);
   }
   tai.Mirror();

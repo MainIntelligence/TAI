@@ -47,6 +47,7 @@ slash wh:      wh clause                 //what did you eat, I know what you ate
 slash conjl:   conjunction left          //I ate and she ran
 slash conjr:   conjunction right
 slash by:      agent doer                //by him
+slash rise:    rise sentence             //a rise (a written ?) after its sentence: is it red?
 
 category VP:        S|subj:NP                       //a finite verb phrase
 category SGAP:      S|obj:NP                        //a statement missing its object: you ate _
@@ -190,9 +191,11 @@ negation      PP|neg:PP       @0.5      \p.$(p)
 negation          ((Sen|subj:NP)|obj:NP)|neg:((Sen|subj:NP)|obj:NP)   \v.\a.\b.$(v(a)(b))
 //After be: a blorp is not a tool. Normal form: a negated predicate is a negated statement (CanonTerm)
 negation      NP|neg:NP       @0.5      \o.$(o)
-//PROBLEM: a ? (rising pitch) has no slot in the orders: its direction is still written here
-question          Sq\Sq                 \x.x
-question          S\S         @0.5      \x.QUESTION(x)
+////PROBLEM: a ? (rising pitch) has no slot in the orders: its direction is still written here (done: slash rise, grammar.txt order asked)
+//question          Sq\Sq                 \x.x
+//question          S\S         @0.5      \x.QUESTION(x)
+question          Sq|rise:Sq            \x.x
+question          S|rise:S    @0.5      \x.QUESTION(x)
 
 //Question words. A question missing its object (could a woodchuck chuck _: Sq/NP, built by composition, Parser.h)
 //takes the fronted word as that object: what did you eat => QUESTION(PAST(eat(you, what)))

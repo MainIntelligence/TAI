@@ -871,8 +871,10 @@ struct Parser {
     return ParseToks(t);
   }
   Result ParseToks(const std::vector<std::string>& t) {
-    if (t.size() > 1 && t.back() == "?") {
-      Result r = ParseToks(std::vector<std::string>(t.begin(), t.end() - 1));
+    //if (t.size() > 1 && t.back() == "?") {
+    //  Result r = ParseToks(std::vector<std::string>(t.begin(), t.end() - 1));
+    if (t.size() > 1 && lex.InRole("rise", dirs.rise ? t.back() : t.front())) {  //a rise where order asked says (grammar.txt)
+      Result r = ParseToks(dirs.rise ? std::vector<std::string>(t.begin(), t.end() - 1) : std::vector<std::string>(t.begin() + 1, t.end()));
       if (r.Full() && r.cat == CAT_S) { r.pieces[0] = MkApp(MkSym(syms.Get("QUESTION")), {r.pieces[0]}); r.cat = CAT_SQ; }
       return r;
     }
@@ -978,6 +980,13 @@ struct Parser {
      PROBLEM: an utterance that is a sentence and also starts a longer one (the dog ran | home) is cut where the
      reading is best; a listener also hears pitch beyond the rise; pauses come only from writing yet. Unknown words (guesses)
      can take any role, so they blur where sentences end: curious reading looks them up first */
+  /* Did the voice rise at the cut before token end? rise[i] is a rise on token i's side of a sentence's edge: after it
+     when the grammar says a rise after its sentence (grammar.txt order asked: sentence rise; Cat.h dirs.rise), else
+     before it (? is it red): either way a cut there is likely */
+  static bool RoseAt(const std::vector<bool>& rise, int end) {
+    if (dirs.rise) { return end > 0 && end - 1 < rise.size() && rise[end - 1]; }
+    return end < rise.size() && rise[end];
+  }
   int FirstSentence(const std::vector<std::string>& all, int from, const std::vector<bool>* rise = nullptr, const std::vector<bool>* pause = nullptr) {
     int total = all.size() - from;
     //for (int w = SEG_WINDOW; ; w *= 2) {
@@ -998,7 +1007,8 @@ struct Parser {
           float nd = 0;
           if (!Close(i, j, r, &comp, &nd)) { continue; }
           float sc = best[i] + r.score + SEG_DIST * (nd - r.score) - SENT_PEN;
-          if (rise && (*rise)[from + j - 1]) { sc += RISE_W; }
+          //if (rise && (*rise)[from + j - 1]) { sc += RISE_W; }
+          if (rise && RoseAt(*rise, from + j)) { sc += RISE_W; }
           if (pause) {  //the speaker paused here (a written . or !): likely an end; a pause inside costs
             if ((*pause)[from + j - 1]) { sc += PAUSE_W; }
             for (int k = i; k < j - 1; k++) { if ((*pause)[from + k]) { sc -= PAUSE_W; } }
@@ -1191,7 +1201,7 @@ inline Reading Read(const std::vector<std::string>& words, bool verbose = false,
    laws prove that ..." is truly ambiguous). Neither ends a sentence by itself; commas are dropped. Sentences are found by the parse (Parser::FirstSentence) */
 struct Heard {
   std::vector<std::string> toks;  //number phrases and fixed phrases joined (Lexicon::Numbers, Phrases)
-  std::vector<bool> rise;         //the voice rose after this token
+  std::vector<bool> rise;         //the voice rose after this token (before it, when the grammar says a rise before its sentence: Parser::RoseAt)
   std::vector<bool> pause;        //the speaker paused after this token (a written . or !)
   int at = 0;                     //the next sentence starts here
 
@@ -1203,7 +1213,10 @@ struct Heard {
     if (n <= 0) { n = toks.size() - at; }
     std::vector<std::string> out(toks.begin() + at, toks.begin() + at + n);
     at += n;
-    if (rise[at - 1]) { out.push_back("?"); }
+    //if (rise[at - 1]) { out.push_back("?"); }
+    std::string mark = lex.RoleWord("rise");  //grammar.txt: said where order asked puts it
+    if (dirs.rise && rise[at - 1]) { out.push_back(mark); }
+    if (!dirs.rise && rise[at - n]) { out.insert(out.begin(), mark); }
     return out;
   }
 };
@@ -1214,17 +1227,26 @@ inline bool Unknown(const std::string& tok) {
 }
 inline Heard Hear(const std::string& text) {
   Heard h;
+  bool risen = false;
   for (const std::string& w : lex.Phrases(lex.Numbers(Tokenize(text, true)))) {
     //if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; } continue; }
-    if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; h.pause.back() = true; } continue; }  //a voice rises, then stops: how did the pig feel? how did the wolf feel?
-    if (w == ".") { if (!h.pause.empty()) { h.pause.back() = true; } continue; }
+    //if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; h.pause.back() = true; } continue; }  //a voice rises, then stops: how did the pig feel? how did the wolf feel?
+    if (lex.InRole("rise", w)) {  //a voice rises, then stops: how did the pig feel? how did the wolf feel? (grammar.txt rise)
+      if (!h.pause.empty()) { h.pause.back() = true; }
+      if (dirs.rise && !h.rise.empty()) { h.rise.back() = true; }
+      if (!dirs.rise) { risen = true; }  //a rise before its sentence: on the next word
+      continue;
+    }
+    //if (w == ".") { if (!h.pause.empty()) { h.pause.back() = true; } continue; }
+    if (lex.InRole("pause", w)) { if (!h.pause.empty()) { h.pause.back() = true; } continue; }  //grammar.txt pause: before the next sentence wherever it's written
     //Names in a row are one name: North America, New York (PROBLEM: capitals are the cue, which speech hasn't)
     if (!h.toks.empty() && std::isupper((unsigned char)w[0]) && std::isupper((unsigned char)h.toks.back()[0]) && Unknown(w) && Unknown(h.toks.back())) {
       h.toks.back() += " " + w;
       continue;
     }
     h.toks.push_back(w);
-    h.rise.push_back(false);
+    h.rise.push_back(risen);
+    risen = false;
     h.pause.push_back(false);
   }
   return h;

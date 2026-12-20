@@ -856,11 +856,14 @@ struct Speaker {
     return NP(t);
   }
 
-  //Capital first letter, end mark
+  //Capital first letter, end mark (a rise or a pause: grammar.txt)
   static std::string Finish(std::string s, bool question) {
     if (s.empty()) { return s; }
     s[0] = std::toupper((unsigned char)s[0]);
-    return s + (question ? "?" : ".");
+    //return s + (question ? "?" : ".");
+    std::string out;  //the mark where the grammar says (grammar.txt order asked / told: rise, pause), written against its sentence
+    for (const std::string& w : Ordered(question ? "asked" : "told", {{"sentence", s}})) { out += w; }
+    return out;
   }
   static bool Asks(uint32_t t) {
     Parts p = Peel(t);
