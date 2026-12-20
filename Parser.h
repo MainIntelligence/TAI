@@ -265,6 +265,7 @@ struct Parser {
         g.dist = it.dist;
         Add(cell, g);
       }
+      //PROBLEM: only arguments after their word are gaps at the end; a grammar with objects first would leave them at the start
       if (atend && c.IsFunc() && !c.left && !c.IsMod() && it.cat != CAT_N && it.cat != CAT_SINGVP) {  //I loves => love(I, _)
         Item g = Made(c.res, Norm(MkApp(it.term, {MkSym(SYM_GAP)})), it.score - GAP_PEN, it.head, it.term);
         g.dist = it.dist;
@@ -337,7 +338,8 @@ struct Parser {
   //A sentence or a verb phrase (S, Sq, Sto\NP, ...): what composition may build on
   static bool SentLike(uint32_t c) {
     Cat x = cats.Get(c);
-    if (x.IsFunc()) { return x.left && x.arg == CAT_NP && SentLike(x.res) && !cats.Get(x.res).IsFunc(); }
+    //if (x.IsFunc()) { return x.left && x.arg == CAT_NP && SentLike(x.res) && !cats.Get(x.res).IsFunc(); }
+    if (x.IsFunc()) { return x.left == dirs.subj && x.arg == CAT_NP && SentLike(x.res) && !cats.Get(x.res).IsFunc(); }  //waiting only for its subject
     return c == CAT_S || c == CAT_SQ || c == CAT_SB || c == CAT_STO || c == CAT_SING || c == CAT_SEN;
   }
 
@@ -352,6 +354,9 @@ struct Parser {
     CombineItems(l, r, out, pause);
     curgap = false;
   }
+  /* The rules below go by the slashes they mean (Cat.h SlashDirs: subj, obj, post, pre, ...), never by left and
+     right: in English a subject comes first and an object after; a grammar whose orders put them the other way gets
+     the same rules mirrored. Each rule picks its functor by the side the slash puts its argument on */
   void CombineItems(const Item& l, const Item& r, std::vector<Item>& out, bool pause) {
     Cat lc = cats.Get(l.cat), rc = cats.Get(r.cat);
     //if (pause && lc.IsFunc() && !lc.left && lc.arg == CAT_N && lc.res == CAT_NP) { return; }  //a determiner doesn't reach past a comma: by two, x (commas are no cue: speech has none)
@@ -359,153 +364,364 @@ struct Parser {
     float sc = l.score + r.score, dist = DIST_W * std::abs(l.head - r.head);
     paid = l.dist + r.dist;
     paying = dist;
-    uint32_t res = 0;
-    //X/Y Y => X
-    //(a gap left by skipping an object isn't filled by the noun phrase after it: wanted _ to eat + the dog isn't
-    //"wanted the dog to eat")
-    //if (!(l.gap && lc.arg == CAT_NP && r.cat == CAT_NP) && Applies(lc, false, r.cat, res)) { Put(out, lc.IsMod(), Made(res, Norm(MkApp(l.term, {r.term})), sc - (lc.IsMod() ? dist : 0), lc.IsMod() ? r.head : l.head, l.term, r.term)); }
-    if (!(l.gap && lc.arg == CAT_NP && r.cat == CAT_NP) && Applies(lc, false, r.cat, res)) {
-      uint32_t t = Norm(MkApp(l.term, {r.term}));
-      uint32_t subj = lc.arg == CAT_VP && SentLike(res) ? PresentSubject(t) : 0;  //the car almost + hit John: the subject came first, now its verb
-      float pen = subj && !Agrees(subj, t, r.head) ? AGREE_PEN : 0;
-      Put(out, lc.IsMod(), Made(res, t, sc - (lc.IsMod() ? dist : 0) - pen, lc.IsMod() ? r.head : l.head, l.term, r.term));
-    }
-    //Y X\Y => X. Bare and to-forms (read, to read) never take a subject on their left: their subject comes from
-    //the verb above them (she wanted to read) or is the listener (commands)
-    bool nonfinite = rc.IsFunc() && rc.left && rc.arg == CAT_NP && (rc.res == CAT_SB || rc.res == CAT_STO || rc.res == CAT_SPSS);
-    bool near = rc.IsMod() && !Particle(r.term);
-    if (rc.IsFunc() && rc.left && rc.arg == CAT_NP && rc.res == CAT_S && ObjectForm(l.term)) { nonfinite = true; }  //him eat: no sentence (make him eat)  //a particle belongs to its verb: blew the house down pays no distance
-    //if (!nonfinite && Applies(rc, true, l.cat, res)) { Put(out, near, Made(res, Norm(MkApp(r.term, {l.term})), sc - (near ? dist : 0), rc.IsMod() ? l.head : r.head, l.term, r.term)); }
-    if (!nonfinite && Applies(rc, true, l.cat, res)) {
-      uint32_t t = Norm(MkApp(r.term, {l.term}));
-      float pen = !rc.IsMod() && l.cat == CAT_NP && SentLike(res) && !Agrees(l.term, t, r.head) ? AGREE_PEN : 0;  //some number prove that: no sentence, mostly
-      if (rc.IsMod() && l.cat == CAT_NP && res == CAT_NP && !RelAgrees(l.term, t, r.head)) { pen = AGREE_PEN; }  //Eurasia that hunt: on the mammals
-      if (rc.IsMod() && l.cat == CAT_NP && res == CAT_NP && NameRel(l, t)) { pen += NAME_REL_PEN; }  //told Mary that ...: a clause told, not which Mary
-      Put(out, near, Made(res, t, sc - (near ? dist : 0) - pen, rc.IsMod() ? l.head : r.head, l.term, r.term));
-    }
-    //X/Y Y/Z => X/Z when X is a sentence: a sentence still missing something further right. This is how a question
-    //leaves a gap for a fronted object: could a woodchuck + chuck _ => Sq/NP, then how much wood fills it
-    //Not for words that add nothing (the complementizer that: \x.x), so the house that I lived in stays a relative
-    if (lc.IsFunc() && !lc.left && rc.IsFunc() && !rc.left && SentLike(lc.res) && !Identity(l.term)) {
-      if (rc.res == lc.arg) {  //a modifier (if X: S/S) composed pays for distance as when applied: no way around it
+    //X/Y Y => X, Y X\Y => X: application, every grammar's
+    Apply(l, r, lc, true, sc, dist, l, r, out);
+    Apply(r, l, rc, false, sc, dist, l, r, out);
+    //X/Y Y/Z => X/Z when X is a sentence: a sentence still missing something further along, on the side objects go.
+    //This is how a question leaves a gap for a fronted object: could a woodchuck + chuck _ => Sq/NP, then how much
+    //wood fills it. Not for words that add nothing (the complementizer that: \x.x), so the house that I lived in stays a relative
+    {
+      bool o = dirs.obj;
+      const Item &f = o ? r : l, &g = o ? l : r;
+      const Cat &fc = o ? rc : lc, &gc = o ? lc : rc;
+      if (fc.IsFunc() && fc.left == o && gc.IsFunc() && gc.left == o && SentLike(fc.res) && !Identity(f.term) && gc.res == fc.arg) {
+        uint32_t z = FreshVar();  //a modifier (if X: S/S) composed pays for distance as when applied: no way around it
+        uint32_t t = Norm(MkLam(z, MkApp(f.term, {MkApp(g.term, {MkVar(z)})})));
+        Put(out, fc.IsMod(), Made(cats.Func(fc.res, o, gc.arg), t, sc - COMPOSE_PEN - (fc.IsMod() ? dist : 0), f.head, l.term, r.term));
+      }
+      //X/S S\NP => X/NP: a clause missing its subject inside a verb that takes a sentence (crossed composition).
+      //who did you say ate the apple => QUESTION(PAST(say(you, PAST(eat(who, the(apple))))))
+      if (fc.IsFunc() && fc.left == o && fc.arg == CAT_S && g.cat == CAT_VP && SentLike(fc.res) && !Identity(f.term)) {
         uint32_t z = FreshVar();
-        uint32_t t = Norm(MkLam(z, MkApp(l.term, {MkApp(r.term, {MkVar(z)})})));
-        Put(out, lc.IsMod(), Made(cats.Func(lc.res, false, rc.arg), t, sc - COMPOSE_PEN - (lc.IsMod() ? dist : 0), l.head, l.term, r.term));
+        uint32_t t = Norm(MkLam(z, MkApp(f.term, {MkApp(g.term, {MkVar(z)})})));
+        Put(out, false, Made(cats.Func(fc.res, o, CAT_NP), t, sc - COMPOSE_PEN - CROSS_PEN, f.head, l.term, r.term));
       }
     }
-    //X/S S\NP => X/NP: a clause missing its subject inside a verb that takes a sentence (crossed composition).
-    //who did you say ate the apple => QUESTION(PAST(say(you, PAST(eat(who, the(apple))))))
-    if (lc.IsFunc() && !lc.left && lc.arg == CAT_S && r.cat == CAT_VP && SentLike(lc.res) && !Identity(l.term)) {
-      uint32_t z = FreshVar();
-      uint32_t t = Norm(MkLam(z, MkApp(l.term, {MkApp(r.term, {MkVar(z)})})));
-      Put(out, false, Made(cats.Func(lc.res, false, CAT_NP), t, sc - COMPOSE_PEN - CROSS_PEN, l.head, l.term, r.term));
-    }
     //NP (S\NP)/Z => S/Z: a subject waiting for the rest of its verb phrase. you ate _ => S/NP, which a relative
-    //(the apple that you ate) or an embedded question (I know what you ate) fills
-    if (l.cat == CAT_NP && rc.IsFunc() && !rc.left && rc.res == CAT_VP) {
-      uint32_t z = FreshVar();
-      uint32_t t = Norm(MkLam(z, MkApp(MkApp(r.term, {MkVar(z)}), {l.term})));
-      //Put(out, false, Made(cats.Func(CAT_S, false, rc.arg), t, sc - COMPOSE_PEN, r.head, l.term, r.term));
-      Put(out, false, Made(cats.Func(CAT_S, false, rc.arg), t, sc - COMPOSE_PEN - (Agrees(l.term, t, r.head) ? 0 : AGREE_PEN), r.head, l.term, r.term));
+    //(the apple that you ate) or an embedded question (I know what you ate) fills. Only where the subject and the
+    //object are on opposite sides of the verb: on the same side the object would come between
+    if (dirs.subj != dirs.obj) {
+      const Item &s = dirs.subj ? l : r, &v = dirs.subj ? r : l;
+      Cat vc = dirs.subj ? rc : lc;
+      if (s.cat == CAT_NP && vc.IsFunc() && vc.left == dirs.obj && vc.res == CAT_VP) {
+        uint32_t z = FreshVar();
+        uint32_t t = Norm(MkLam(z, MkApp(MkApp(v.term, {MkVar(z)}), {s.term})));
+        Put(out, false, Made(cats.Func(CAT_S, dirs.obj, vc.arg), t, sc - COMPOSE_PEN - (Agrees(s.term, t, v.head) ? 0 : AGREE_PEN), v.head, l.term, r.term));
+      }
     }
     /* Pied-piping: a clause still missing a modifier, which a fronted preposition phrase fills (to whom did you talk).
        did you + talk => Sq/Mf as well as Sq, and I + talked => S/Mf as well as S. Mf is its own atom, so ordinary
-       modifiers after the clause still attach the usual way (and pay for distance) */
-    if (rc.IsFunc() && rc.left && rc.arg == CAT_NP && rc.res == CAT_S && SentLike(r.cat) && l.cat == CAT_NP) {  //I talked _
-      uint32_t m = FreshVar();
-      uint32_t t = Norm(MkLam(m, MkApp(MkApp(MkVar(m), {r.term}), {l.term})));
-      //Put(out, false, Made(cats.Func(CAT_S, false, CAT_FRONT), t, sc - PIED_SUBJ_PEN, r.head, l.term, r.term));
-      Put(out, false, Made(cats.Func(CAT_S, false, CAT_FRONT), t, sc - PIED_SUBJ_PEN - (Agrees(l.term, Norm(MkApp(r.term, {l.term})), r.head) ? 0 : AGREE_PEN), r.head, l.term, r.term));
+       modifiers after the clause still attach the usual way (and pay for distance). The gap is where post modifiers go */
+    {
+      const Item &s = dirs.subj ? l : r, &v = dirs.subj ? r : l;
+      Cat vc = dirs.subj ? rc : lc;
+      if (vc.IsFunc() && vc.left == dirs.subj && vc.arg == CAT_NP && vc.res == CAT_S && SentLike(v.cat) && s.cat == CAT_NP) {  //I talked _
+        uint32_t m = FreshVar();
+        uint32_t t = Norm(MkLam(m, MkApp(MkApp(MkVar(m), {v.term}), {s.term})));
+        Put(out, false, Made(cats.Func(CAT_S, !dirs.post, CAT_FRONT), t, sc - PIED_SUBJ_PEN - (Agrees(s.term, Norm(MkApp(v.term, {s.term})), v.head) ? 0 : AGREE_PEN), v.head, l.term, r.term));
+      }
     }
-    if (lc.IsFunc() && !lc.left && (lc.res == CAT_S || lc.res == CAT_SQ) && lc.arg == r.cat && SentLike(r.cat) && rc.IsFunc() && !lc.IsMod()) {
-      uint32_t m = FreshVar();  //did you + talk _
-      uint32_t t = Norm(MkLam(m, MkApp(l.term, {MkApp(MkVar(m), {r.term})})));
-      Put(out, false, Made(cats.Func(lc.res, false, CAT_FRONT), t, sc - PIED_PEN, r.head, l.term, r.term));
+    {
+      bool a = dirs.avp;  //did you + talk _
+      const Item &f = a ? r : l, &g = a ? l : r;
+      const Cat &fc = a ? rc : lc, &gc = a ? lc : rc;
+      if (fc.IsFunc() && fc.left == a && (fc.res == CAT_S || fc.res == CAT_SQ) && fc.arg == g.cat && SentLike(g.cat) && gc.IsFunc() && !fc.IsMod()) {
+        uint32_t m = FreshVar();
+        uint32_t t = Norm(MkLam(m, MkApp(f.term, {MkApp(MkVar(m), {g.term})})));
+        Put(out, false, Made(cats.Func(fc.res, !dirs.post, CAT_FRONT), t, sc - PIED_PEN, g.head, l.term, r.term));
+      }
     }
     /* A preposition before a word that fills an object gap (what, whom, which: A/(B/NP)) makes a phrase that fills a
        modifier gap (A/(B/M)): to whom => fills did you talk _, giving QUESTION(PAST(to(talk(you), whom))) like the
        stranded who did you talk to. Works for questions, embedded questions and relatives (the man to whom I talked) */
-    if (lc.IsFunc() && !lc.left && lc.arg == CAT_NP && lc.res == CAT_VPMOD && rc.IsFunc() && !rc.left) {
-      Cat ra = cats.Get(rc.arg);
-      if (ra.IsFunc() && !ra.left && ra.arg == CAT_NP && (ra.res == CAT_S || ra.res == CAT_SQ)) {
-        uint32_t g = FreshVar(), z = FreshVar();
-        uint32_t gap = MkLam(z, MkApp(MkVar(g), {MkApp(l.term, {MkVar(z)})}));
-        uint32_t t = Norm(MkLam(g, MkApp(r.term, {gap})));
-        Put(out, false, Made(cats.Func(rc.res, false, cats.Func(ra.res, false, CAT_FRONT)), t, sc, r.head, l.term, r.term));
+    {
+      bool p = dirs.pobj;
+      const Item &f = p ? r : l, &w = p ? l : r;
+      const Cat &fc = p ? rc : lc, &wc = p ? lc : rc;
+      if (fc.IsFunc() && fc.left == p && fc.arg == CAT_NP && fc.res == CAT_VPMOD && wc.IsFunc() && wc.left == dirs.wh) {
+        Cat wa = cats.Get(wc.arg);
+        if (wa.IsFunc() && wa.left == dirs.obj && wa.arg == CAT_NP && (wa.res == CAT_S || wa.res == CAT_SQ)) {
+          uint32_t g = FreshVar(), z = FreshVar();
+          uint32_t gap = MkLam(z, MkApp(MkVar(g), {MkApp(f.term, {MkVar(z)})}));
+          uint32_t t = Norm(MkLam(g, MkApp(w.term, {gap})));
+          Put(out, false, Made(cats.Func(wc.res, wc.left, cats.Func(wa.res, !dirs.post, CAT_FRONT)), t, sc, w.head, l.term, r.term));
+        }
       }
     }
     //A fronted preposition phrase fills the same gap: to him I will talk => FUTURE(to(talk(I), him)), like I will talk to him
-    if (l.cat == CAT_VPMOD && rc.IsFunc() && !rc.left && rc.arg == CAT_FRONT) {
-      Put(out, false, Made(rc.res, Norm(MkApp(r.term, {l.term})), sc - FRONT_PEN, r.head, l.term, r.term));
+    {
+      const Item &m = dirs.pre ? r : l, &g = dirs.pre ? l : r;  //pre takes the clause after it (/): the fronted phrase first
+      Cat gc = cats.Get(g.cat);
+      if (m.cat == CAT_VPMOD && gc.IsFunc() && gc.left == !dirs.post && gc.arg == CAT_FRONT) {
+        Put(out, false, Made(gc.res, Norm(MkApp(g.term, {m.term})), sc - FRONT_PEN, g.head, l.term, r.term));
+      }
     }
     /* (A/B)/NP B => A/NP: a controlled object left as a gap. see _ run => (Sb\NP)/NP: who did you see run =>
        QUESTION(PAST(see(you, who, run(who)))), the man I saw run. B is a verb phrase (run, to go) */
-    if (lc.IsFunc() && !lc.left && lc.arg == CAT_NP && SentLike(r.cat) && rc.IsFunc()) {
-      Cat inner = cats.Get(lc.res);
-      if (inner.IsFunc() && !inner.left && inner.arg == r.cat && SentLike(inner.res)) {
-        uint32_t z = FreshVar();
-        uint32_t t = Norm(MkLam(z, MkApp(MkApp(l.term, {MkVar(z)}), {r.term})));
-        Item m = Made(cats.Func(inner.res, false, CAT_NP), t, sc - SKIP_PEN, l.head, l.term, r.term);
-        m.gap = true;
-        Put(out, false, m);
+    {
+      bool o = dirs.obj;
+      const Item &f = o ? r : l, &b = o ? l : r;
+      const Cat &fc = o ? rc : lc, &bc = o ? lc : rc;
+      if (fc.IsFunc() && fc.left == o && fc.arg == CAT_NP && SentLike(b.cat) && bc.IsFunc()) {
+        Cat inner = cats.Get(fc.res);
+        if (inner.IsFunc() && inner.left == o && inner.arg == b.cat && SentLike(inner.res)) {
+          uint32_t z = FreshVar();
+          uint32_t t = Norm(MkLam(z, MkApp(MkApp(f.term, {MkVar(z)}), {b.term})));
+          Item m = Made(cats.Func(inner.res, o, CAT_NP), t, sc - SKIP_PEN, f.head, l.term, r.term);
+          m.gap = true;
+          Put(out, false, m);
+        }
       }
     }
-    /* Pied-piped noun phrases: a preposition before a gap filler (a relative word, or a question phrase: which book),
-       with the noun phrase it belongs to in front. of + F => F\NP, taking the cover on its left, and filling F's gap
-       with of(the cover, ...): the man the dog of whom ran => whom(the(man), PAST(run(of(the(dog), the(man))))),
-       the cover of which book did you read => QUESTION(PAST(read(you, of(the(cover), which(book))))).
-       F takes a clause with a noun gap (S\NP, S/NP, Sq/NP); the result fills it the same way */
-    if (lc.IsFunc() && !lc.left && lc.arg == CAT_NP && lc.res == CAT_NPMOD && rc.IsFunc() && !rc.left) {
-      Cat g = cats.Get(rc.arg);
-      if (g.IsFunc() && g.arg == CAT_NP && (g.res == CAT_S || g.res == CAT_SQ)) {
-        uint32_t x = FreshVar(), v = FreshVar(), z = FreshVar();
-        uint32_t inner = MkLam(z, MkApp(MkVar(v), {MkApp(l.term, {MkVar(z), MkVar(x)})}));  //\z.v(of(x, z))
-        uint32_t t = Norm(MkLam(x, MkLam(v, MkApp(r.term, {inner}))));
-        Put(out, false, Made(cats.Func(r.cat, true, CAT_NP), t, sc - PIED_PEN, r.head, l.term, r.term));
+    {
+      bool p = dirs.pobj;
+      const Item &f = p ? r : l, &w = p ? l : r;
+      const Cat &fc = p ? rc : lc, &wc = p ? lc : rc;
+      /* Pied-piped noun phrases: a preposition before a gap filler (a relative word, or a question phrase: which book),
+         with the noun phrase it belongs to in front. of + F => F\NP, taking the cover on its left, and filling F's gap
+         with of(the cover, ...): the man the dog of whom ran => whom(the(man), PAST(run(of(the(dog), the(man))))),
+         the cover of which book did you read => QUESTION(PAST(read(you, of(the(cover), which(book))))).
+         F takes a clause with a noun gap (S\NP, S/NP, Sq/NP); the result fills it the same way, the cover on the side heads are */
+      if (fc.IsFunc() && fc.left == p && fc.arg == CAT_NP && fc.res == CAT_NPMOD && wc.IsFunc() && wc.left == dirs.wh) {
+        Cat g = cats.Get(wc.arg);
+        if (g.IsFunc() && g.arg == CAT_NP && (g.res == CAT_S || g.res == CAT_SQ)) {
+          uint32_t x = FreshVar(), v = FreshVar(), z = FreshVar();
+          uint32_t inner = MkLam(z, MkApp(MkVar(v), {MkApp(f.term, {MkVar(z), MkVar(x)})}));  //\z.v(of(x, z))
+          uint32_t t = Norm(MkLam(x, MkLam(v, MkApp(w.term, {inner}))));
+          Put(out, false, Made(cats.Func(w.cat, dirs.rhead, CAT_NP), t, sc - PIED_PEN, w.head, l.term, r.term));
+        }
       }
     }
     //NP S/NP => S: a noun phrase moved to the front of its statement. that book I read => PAST(read(I, that(book)))
-    if (l.cat == CAT_NP && r.cat == CAT_SGAP) {
-      Put(out, false, Made(CAT_S, Norm(MkApp(r.term, {l.term})), sc - TOPIC_PEN, r.head, l.term, r.term));
+    {
+      const Item &n = dirs.pre ? r : l, &g = dirs.pre ? l : r;
+      if (n.cat == CAT_NP && g.cat == CAT_SGAP) {
+        Put(out, false, Made(CAT_S, Norm(MkApp(g.term, {n.term})), sc - TOPIC_PEN, g.head, l.term, r.term));
+      }
     }
     sc -= dist;  //everything below is optional attachment
     //VP P/NP => VP/NP: a stranded preposition, its object fronted or relativized. talk + to _ => (Sb\NP)/NP:
     //who did you talk to => QUESTION(PAST(to(talk(you), who))), the house I lived in
     //On nouns too: a picture of _ => NP/NP: what is this a picture of => be(this, of(a(picture), what))
-    //On whole questions: is a tool used + for _ => Sq/NP: what is a tool used for
-    if (((SentLike(l.cat) && lc.IsFunc()) || l.cat == CAT_NP || l.cat == CAT_SQ) && rc.IsFunc() && !rc.left && rc.arg == CAT_NP) {
-      Cat m = cats.Get(rc.res);
-      uint32_t mres = 0;
-      if (m.IsMod() && Applies(m, true, l.cat, mres)) {
-        uint32_t z = FreshVar();
-        uint32_t t = Norm(MkLam(z, MkApp(MkApp(r.term, {MkVar(z)}), {l.term})));
-        Put(out, true, Made(cats.Func(l.cat, false, CAT_NP), t, sc - STRAND_PEN, l.head, l.term, r.term));
+    //On whole questions: is a tool used + for _ => Sq/NP: what is a tool used for. The preposition on the side post modifiers go
+    {
+      bool d = dirs.post;
+      const Item &h = d ? l : r, &p = d ? r : l;
+      Cat hc = d ? lc : rc, pc = d ? rc : lc;
+      if (((SentLike(h.cat) && hc.IsFunc()) || h.cat == CAT_NP || h.cat == CAT_SQ) && pc.IsFunc() && pc.left == dirs.pobj && pc.arg == CAT_NP) {
+        Cat m = cats.Get(pc.res);
+        uint32_t mres = 0;
+        if (m.IsMod() && Applies(m, d, h.cat, mres)) {
+          uint32_t z = FreshVar();
+          uint32_t t = Norm(MkLam(z, MkApp(MkApp(p.term, {MkVar(z)}), {h.term})));
+          Put(out, true, Made(cats.Func(h.cat, dirs.pobj, CAT_NP), t, sc - STRAND_PEN, h.head, l.term, r.term));
+        }
       }
     }
-    /* NP Spss\NP => NP: a reduced passive relative, a block of clay baked by the sun => that(a(block), by(baking(_,
-       a(block)), the(sun))) (a noun said with what's done to it, as in definitions) */
-    if (l.cat == CAT_NP && r.cat == CAT_PASSVP && !Pronoun(l.term)) {
-      uint32_t t = MkApp(RelThat(), {l.term, Norm(MkApp(r.term, {l.term}))});
-      Put(out, true, Made(CAT_NP, t, sc - RPASS_PEN, l.head, l.term, r.term));
-    }
-    //NP S/NP => NP: a reduced relative, the relative word left out. the apple you ate => that(the(apple), ...),
-    //with the implicit that (like the implicit you of commands)
-    if (l.cat == CAT_NP && r.cat == CAT_SGAP && !Pronoun(l.term)) {  //not him I saw: pronouns take no relative clause
-      //std::vector<uint32_t> rel = tree.SensesOf("that");
-      //uint32_t that = 0;
-      //for (uint32_t s : rel) { for (auto [ti, w] : tree.senses[s].types) { if (wtypes.types[ti].cls == "relative") { that = s; } } }
-      uint32_t t = MkApp(RelThat(), {l.term, Norm(MkApp(r.term, {l.term}))});
-      Put(out, true, Made(CAT_NP, t, sc - REDUCED_PEN, l.head, l.term, r.term));
+    {
+      const Item &n = dirs.rhead ? l : r, &c = dirs.rhead ? r : l;
+      /* NP Spss\NP => NP: a reduced passive relative, a block of clay baked by the sun => that(a(block), by(baking(_,
+         a(block)), the(sun))) (a noun said with what's done to it, as in definitions) */
+      if (n.cat == CAT_NP && c.cat == CAT_PASSVP && !Pronoun(n.term)) {
+        uint32_t t = MkApp(RelThat(), {n.term, Norm(MkApp(c.term, {n.term}))});
+        Put(out, true, Made(CAT_NP, t, sc - RPASS_PEN, n.head, l.term, r.term));
+      }
+      //NP S/NP => NP: a reduced relative, the relative word left out. the apple you ate => that(the(apple), ...),
+      //with the implicit that (like the implicit you of commands)
+      if (n.cat == CAT_NP && c.cat == CAT_SGAP && !Pronoun(n.term)) {  //not him I saw: pronouns take no relative clause
+        uint32_t t = MkApp(RelThat(), {n.term, Norm(MkApp(c.term, {n.term}))});
+        Put(out, true, Made(CAT_NP, t, sc - REDUCED_PEN, n.head, l.term, r.term));
+      }
     }
     //and X => X[conj]
-    if (l.cat == CAT_CONJ && r.cat != CAT_CONJ && !rc.conj) { Put(out, true, Made(cats.Conj(r.cat), MkApp(l.term, {r.term}), sc, r.head, l.term, r.term)); }
+    {
+      const Item &c = dirs.conjr ? r : l, &x = dirs.conjr ? l : r;
+      Cat xc = cats.Get(x.cat);
+      if (c.cat == CAT_CONJ && x.cat != CAT_CONJ && !xc.conj) { Put(out, true, Made(cats.Conj(x.cat), MkApp(c.term, {x.term}), sc, x.head, l.term, r.term)); }
+    }
     //X X[conj] => X
-    if (rc.conj && rc.res == l.cat) {
-      Term rt = terms.Get(r.term);
-      float pen = Gerund(l.term) != Gerund(rt.args[1]) ? UNLIKE_PEN : 0;  //preparing and the steak: two clauses (the salad needs preparing and the steak needs cooking)
-      Put(out, true, Made(l.cat, Norm(Coord(l.cat, rt.args[0], l.term, rt.args[1])), sc - pen, l.head, l.term, r.term));
+    {
+      const Item &x = dirs.conjl ? l : r, &c = dirs.conjl ? r : l;
+      Cat cc = cats.Get(c.cat);
+      if (cc.conj && cc.res == x.cat) {
+        Term ct = terms.Get(c.term);
+        float pen = Gerund(x.term) != Gerund(ct.args[1]) ? UNLIKE_PEN : 0;  //preparing and the steak: two clauses (the salad needs preparing and the steak needs cooking)
+        Put(out, true, Made(x.cat, Norm(Coord(x.cat, ct.args[0], x.term, ct.args[1])), sc - pen, x.head, l.term, r.term));
+      }
     }
   }
+  /* F A or A F => F(A) (fl: F is on the left). Bare and to-forms (read, to read) never take a subject: their subject
+     comes from the verb above them (she wanted to read) or is the listener (commands). A gap left by skipping an object
+     isn't filled by the noun phrase after it: wanted _ to eat + the dog isn't "wanted the dog to eat" */
+  void Apply(const Item& f, const Item& a, const Cat& fc, bool fl, float sc, float dist, const Item& l, const Item& r, std::vector<Item>& out) {
+    uint32_t res = 0;
+    if (f.gap && fc.IsFunc() && fc.left == dirs.obj && fc.arg == CAT_NP && a.cat == CAT_NP) { return; }
+    if (NoSubject(fc, a.term)) { return; }
+    if (!Applies(fc, !fl, a.cat, res)) { return; }
+    uint32_t t = Norm(MkApp(f.term, {a.term}));
+    float pen = 0;
+    if (fc.arg == CAT_VP && SentLike(res)) {  //the car almost + hit John: the subject came first, now its verb
+      uint32_t subj = PresentSubject(t);
+      if (subj && !Agrees(subj, t, a.head)) { pen = AGREE_PEN; }
+    }
+    if (!fc.IsMod() && fc.left == dirs.subj && a.cat == CAT_NP && SentLike(res) && !Agrees(a.term, t, f.head)) { pen = AGREE_PEN; }  //some number prove that: no sentence, mostly
+    if (fc.IsMod() && fc.left == dirs.rhead && a.cat == CAT_NP && res == CAT_NP) {
+      if (!RelAgrees(a.term, t, f.head)) { pen = AGREE_PEN; }  //Eurasia that hunt: on the mammals
+      if (NameRel(a, t)) { pen += NAME_REL_PEN; }  //told Mary that ...: a clause told, not which Mary
+    }
+    bool near = fc.IsMod() && !Particle(f.term);  //a particle belongs to its verb: blew the house down pays no distance
+    Put(out, near, Made(res, t, sc - (near ? dist : 0) - pen, fc.IsMod() ? a.head : f.head, l.term, r.term));
+  }
+  //A bare, to- or passive verb phrase's subject slot (Apply), and him eat: an object form as a sentence's subject (make him eat)
+  static bool NoSubject(const Cat& f, uint32_t a) {
+    if (!f.IsFunc() || f.left != dirs.subj || f.arg != CAT_NP) { return false; }
+    return f.res == CAT_SB || f.res == CAT_STO || f.res == CAT_SPSS || (f.res == CAT_S && ObjectForm(a));
+  }
+  //CombineItems in English's directions, before the rules asked the named slashes (Cat.h SlashDirs):
+  //void CombineItems(const Item& l, const Item& r, std::vector<Item>& out, bool pause) {
+  //  Cat lc = cats.Get(l.cat), rc = cats.Get(r.cat);
+  //  //if (pause && lc.IsFunc() && !lc.left && lc.arg == CAT_N && lc.res == CAT_NP) { return; }  //a determiner doesn't reach past a comma: by two, x (commas are no cue: speech has none)
+  //  //Only optional attachments (modifiers, coordination) pay for distance. Arguments a word requires are expected
+  //  float sc = l.score + r.score, dist = DIST_W * std::abs(l.head - r.head);
+  //  paid = l.dist + r.dist;
+  //  paying = dist;
+  //  uint32_t res = 0;
+  //  //X/Y Y => X
+  //  //(a gap left by skipping an object isn't filled by the noun phrase after it: wanted _ to eat + the dog isn't
+  //  //"wanted the dog to eat")
+  //  //if (!(l.gap && lc.arg == CAT_NP && r.cat == CAT_NP) && Applies(lc, false, r.cat, res)) { Put(out, lc.IsMod(), Made(res, Norm(MkApp(l.term, {r.term})), sc - (lc.IsMod() ? dist : 0), lc.IsMod() ? r.head : l.head, l.term, r.term)); }
+  //  if (!(l.gap && lc.arg == CAT_NP && r.cat == CAT_NP) && Applies(lc, false, r.cat, res)) {
+  //    uint32_t t = Norm(MkApp(l.term, {r.term}));
+  //    uint32_t subj = lc.arg == CAT_VP && SentLike(res) ? PresentSubject(t) : 0;  //the car almost + hit John: the subject came first, now its verb
+  //    float pen = subj && !Agrees(subj, t, r.head) ? AGREE_PEN : 0;
+  //    Put(out, lc.IsMod(), Made(res, t, sc - (lc.IsMod() ? dist : 0) - pen, lc.IsMod() ? r.head : l.head, l.term, r.term));
+  //  }
+  //  //Y X\Y => X. Bare and to-forms (read, to read) never take a subject on their left: their subject comes from
+  //  //the verb above them (she wanted to read) or is the listener (commands)
+  //  bool nonfinite = rc.IsFunc() && rc.left && rc.arg == CAT_NP && (rc.res == CAT_SB || rc.res == CAT_STO || rc.res == CAT_SPSS);
+  //  bool near = rc.IsMod() && !Particle(r.term);
+  //  if (rc.IsFunc() && rc.left && rc.arg == CAT_NP && rc.res == CAT_S && ObjectForm(l.term)) { nonfinite = true; }  //him eat: no sentence (make him eat)  //a particle belongs to its verb: blew the house down pays no distance
+  //  //if (!nonfinite && Applies(rc, true, l.cat, res)) { Put(out, near, Made(res, Norm(MkApp(r.term, {l.term})), sc - (near ? dist : 0), rc.IsMod() ? l.head : r.head, l.term, r.term)); }
+  //  if (!nonfinite && Applies(rc, true, l.cat, res)) {
+  //    uint32_t t = Norm(MkApp(r.term, {l.term}));
+  //    float pen = !rc.IsMod() && l.cat == CAT_NP && SentLike(res) && !Agrees(l.term, t, r.head) ? AGREE_PEN : 0;  //some number prove that: no sentence, mostly
+  //    if (rc.IsMod() && l.cat == CAT_NP && res == CAT_NP && !RelAgrees(l.term, t, r.head)) { pen = AGREE_PEN; }  //Eurasia that hunt: on the mammals
+  //    if (rc.IsMod() && l.cat == CAT_NP && res == CAT_NP && NameRel(l, t)) { pen += NAME_REL_PEN; }  //told Mary that ...: a clause told, not which Mary
+  //    Put(out, near, Made(res, t, sc - (near ? dist : 0) - pen, rc.IsMod() ? l.head : r.head, l.term, r.term));
+  //  }
+  //  //X/Y Y/Z => X/Z when X is a sentence: a sentence still missing something further right. This is how a question
+  //  //leaves a gap for a fronted object: could a woodchuck + chuck _ => Sq/NP, then how much wood fills it
+  //  //Not for words that add nothing (the complementizer that: \x.x), so the house that I lived in stays a relative
+  //  if (lc.IsFunc() && !lc.left && rc.IsFunc() && !rc.left && SentLike(lc.res) && !Identity(l.term)) {
+  //    if (rc.res == lc.arg) {  //a modifier (if X: S/S) composed pays for distance as when applied: no way around it
+  //      uint32_t z = FreshVar();
+  //      uint32_t t = Norm(MkLam(z, MkApp(l.term, {MkApp(r.term, {MkVar(z)})})));
+  //      Put(out, lc.IsMod(), Made(cats.Func(lc.res, false, rc.arg), t, sc - COMPOSE_PEN - (lc.IsMod() ? dist : 0), l.head, l.term, r.term));
+  //    }
+  //  }
+  //  //X/S S\NP => X/NP: a clause missing its subject inside a verb that takes a sentence (crossed composition).
+  //  //who did you say ate the apple => QUESTION(PAST(say(you, PAST(eat(who, the(apple))))))
+  //  if (lc.IsFunc() && !lc.left && lc.arg == CAT_S && r.cat == CAT_VP && SentLike(lc.res) && !Identity(l.term)) {
+  //    uint32_t z = FreshVar();
+  //    uint32_t t = Norm(MkLam(z, MkApp(l.term, {MkApp(r.term, {MkVar(z)})})));
+  //    Put(out, false, Made(cats.Func(lc.res, false, CAT_NP), t, sc - COMPOSE_PEN - CROSS_PEN, l.head, l.term, r.term));
+  //  }
+  //  //NP (S\NP)/Z => S/Z: a subject waiting for the rest of its verb phrase. you ate _ => S/NP, which a relative
+  //  //(the apple that you ate) or an embedded question (I know what you ate) fills
+  //  if (l.cat == CAT_NP && rc.IsFunc() && !rc.left && rc.res == CAT_VP) {
+  //    uint32_t z = FreshVar();
+  //    uint32_t t = Norm(MkLam(z, MkApp(MkApp(r.term, {MkVar(z)}), {l.term})));
+  //    //Put(out, false, Made(cats.Func(CAT_S, false, rc.arg), t, sc - COMPOSE_PEN, r.head, l.term, r.term));
+  //    Put(out, false, Made(cats.Func(CAT_S, false, rc.arg), t, sc - COMPOSE_PEN - (Agrees(l.term, t, r.head) ? 0 : AGREE_PEN), r.head, l.term, r.term));
+  //  }
+  //  /* Pied-piping: a clause still missing a modifier, which a fronted preposition phrase fills (to whom did you talk).
+  //     did you + talk => Sq/Mf as well as Sq, and I + talked => S/Mf as well as S. Mf is its own atom, so ordinary
+  //     modifiers after the clause still attach the usual way (and pay for distance) */
+  //  if (rc.IsFunc() && rc.left && rc.arg == CAT_NP && rc.res == CAT_S && SentLike(r.cat) && l.cat == CAT_NP) {  //I talked _
+  //    uint32_t m = FreshVar();
+  //    uint32_t t = Norm(MkLam(m, MkApp(MkApp(MkVar(m), {r.term}), {l.term})));
+  //    //Put(out, false, Made(cats.Func(CAT_S, false, CAT_FRONT), t, sc - PIED_SUBJ_PEN, r.head, l.term, r.term));
+  //    Put(out, false, Made(cats.Func(CAT_S, false, CAT_FRONT), t, sc - PIED_SUBJ_PEN - (Agrees(l.term, Norm(MkApp(r.term, {l.term})), r.head) ? 0 : AGREE_PEN), r.head, l.term, r.term));
+  //  }
+  //  if (lc.IsFunc() && !lc.left && (lc.res == CAT_S || lc.res == CAT_SQ) && lc.arg == r.cat && SentLike(r.cat) && rc.IsFunc() && !lc.IsMod()) {
+  //    uint32_t m = FreshVar();  //did you + talk _
+  //    uint32_t t = Norm(MkLam(m, MkApp(l.term, {MkApp(MkVar(m), {r.term})})));
+  //    Put(out, false, Made(cats.Func(lc.res, false, CAT_FRONT), t, sc - PIED_PEN, r.head, l.term, r.term));
+  //  }
+  //  /* A preposition before a word that fills an object gap (what, whom, which: A/(B/NP)) makes a phrase that fills a
+  //     modifier gap (A/(B/M)): to whom => fills did you talk _, giving QUESTION(PAST(to(talk(you), whom))) like the
+  //     stranded who did you talk to. Works for questions, embedded questions and relatives (the man to whom I talked) */
+  //  if (lc.IsFunc() && !lc.left && lc.arg == CAT_NP && lc.res == CAT_VPMOD && rc.IsFunc() && !rc.left) {
+  //    Cat ra = cats.Get(rc.arg);
+  //    if (ra.IsFunc() && !ra.left && ra.arg == CAT_NP && (ra.res == CAT_S || ra.res == CAT_SQ)) {
+  //      uint32_t g = FreshVar(), z = FreshVar();
+  //      uint32_t gap = MkLam(z, MkApp(MkVar(g), {MkApp(l.term, {MkVar(z)})}));
+  //      uint32_t t = Norm(MkLam(g, MkApp(r.term, {gap})));
+  //      Put(out, false, Made(cats.Func(rc.res, false, cats.Func(ra.res, false, CAT_FRONT)), t, sc, r.head, l.term, r.term));
+  //    }
+  //  }
+  //  //A fronted preposition phrase fills the same gap: to him I will talk => FUTURE(to(talk(I), him)), like I will talk to him
+  //  if (l.cat == CAT_VPMOD && rc.IsFunc() && !rc.left && rc.arg == CAT_FRONT) {
+  //    Put(out, false, Made(rc.res, Norm(MkApp(r.term, {l.term})), sc - FRONT_PEN, r.head, l.term, r.term));
+  //  }
+  //  /* (A/B)/NP B => A/NP: a controlled object left as a gap. see _ run => (Sb\NP)/NP: who did you see run =>
+  //     QUESTION(PAST(see(you, who, run(who)))), the man I saw run. B is a verb phrase (run, to go) */
+  //  if (lc.IsFunc() && !lc.left && lc.arg == CAT_NP && SentLike(r.cat) && rc.IsFunc()) {
+  //    Cat inner = cats.Get(lc.res);
+  //    if (inner.IsFunc() && !inner.left && inner.arg == r.cat && SentLike(inner.res)) {
+  //      uint32_t z = FreshVar();
+  //      uint32_t t = Norm(MkLam(z, MkApp(MkApp(l.term, {MkVar(z)}), {r.term})));
+  //      Item m = Made(cats.Func(inner.res, false, CAT_NP), t, sc - SKIP_PEN, l.head, l.term, r.term);
+  //      m.gap = true;
+  //      Put(out, false, m);
+  //    }
+  //  }
+  //  /* Pied-piped noun phrases: a preposition before a gap filler (a relative word, or a question phrase: which book),
+  //     with the noun phrase it belongs to in front. of + F => F\NP, taking the cover on its left, and filling F's gap
+  //     with of(the cover, ...): the man the dog of whom ran => whom(the(man), PAST(run(of(the(dog), the(man))))),
+  //     the cover of which book did you read => QUESTION(PAST(read(you, of(the(cover), which(book))))).
+  //     F takes a clause with a noun gap (S\NP, S/NP, Sq/NP); the result fills it the same way */
+  //  if (lc.IsFunc() && !lc.left && lc.arg == CAT_NP && lc.res == CAT_NPMOD && rc.IsFunc() && !rc.left) {
+  //    Cat g = cats.Get(rc.arg);
+  //    if (g.IsFunc() && g.arg == CAT_NP && (g.res == CAT_S || g.res == CAT_SQ)) {
+  //      uint32_t x = FreshVar(), v = FreshVar(), z = FreshVar();
+  //      uint32_t inner = MkLam(z, MkApp(MkVar(v), {MkApp(l.term, {MkVar(z), MkVar(x)})}));  //\z.v(of(x, z))
+  //      uint32_t t = Norm(MkLam(x, MkLam(v, MkApp(r.term, {inner}))));
+  //      Put(out, false, Made(cats.Func(r.cat, true, CAT_NP), t, sc - PIED_PEN, r.head, l.term, r.term));
+  //    }
+  //  }
+  //  //NP S/NP => S: a noun phrase moved to the front of its statement. that book I read => PAST(read(I, that(book)))
+  //  if (l.cat == CAT_NP && r.cat == CAT_SGAP) {
+  //    Put(out, false, Made(CAT_S, Norm(MkApp(r.term, {l.term})), sc - TOPIC_PEN, r.head, l.term, r.term));
+  //  }
+  //  sc -= dist;  //everything below is optional attachment
+  //  //VP P/NP => VP/NP: a stranded preposition, its object fronted or relativized. talk + to _ => (Sb\NP)/NP:
+  //  //who did you talk to => QUESTION(PAST(to(talk(you), who))), the house I lived in
+  //  //On nouns too: a picture of _ => NP/NP: what is this a picture of => be(this, of(a(picture), what))
+  //  //On whole questions: is a tool used + for _ => Sq/NP: what is a tool used for
+  //  if (((SentLike(l.cat) && lc.IsFunc()) || l.cat == CAT_NP || l.cat == CAT_SQ) && rc.IsFunc() && !rc.left && rc.arg == CAT_NP) {
+  //    Cat m = cats.Get(rc.res);
+  //    uint32_t mres = 0;
+  //    if (m.IsMod() && Applies(m, true, l.cat, mres)) {
+  //      uint32_t z = FreshVar();
+  //      uint32_t t = Norm(MkLam(z, MkApp(MkApp(r.term, {MkVar(z)}), {l.term})));
+  //      Put(out, true, Made(cats.Func(l.cat, false, CAT_NP), t, sc - STRAND_PEN, l.head, l.term, r.term));
+  //    }
+  //  }
+  //  /* NP Spss\NP => NP: a reduced passive relative, a block of clay baked by the sun => that(a(block), by(baking(_,
+  //     a(block)), the(sun))) (a noun said with what's done to it, as in definitions) */
+  //  if (l.cat == CAT_NP && r.cat == CAT_PASSVP && !Pronoun(l.term)) {
+  //    uint32_t t = MkApp(RelThat(), {l.term, Norm(MkApp(r.term, {l.term}))});
+  //    Put(out, true, Made(CAT_NP, t, sc - RPASS_PEN, l.head, l.term, r.term));
+  //  }
+  //  //NP S/NP => NP: a reduced relative, the relative word left out. the apple you ate => that(the(apple), ...),
+  //  //with the implicit that (like the implicit you of commands)
+  //  if (l.cat == CAT_NP && r.cat == CAT_SGAP && !Pronoun(l.term)) {  //not him I saw: pronouns take no relative clause
+  //    //std::vector<uint32_t> rel = tree.SensesOf("that");
+  //    //uint32_t that = 0;
+  //    //for (uint32_t s : rel) { for (auto [ti, w] : tree.senses[s].types) { if (wtypes.types[ti].cls == "relative") { that = s; } } }
+  //    uint32_t t = MkApp(RelThat(), {l.term, Norm(MkApp(r.term, {l.term}))});
+  //    Put(out, true, Made(CAT_NP, t, sc - REDUCED_PEN, l.head, l.term, r.term));
+  //  }
+  //  //and X => X[conj]
+  //  if (l.cat == CAT_CONJ && r.cat != CAT_CONJ && !rc.conj) { Put(out, true, Made(cats.Conj(r.cat), MkApp(l.term, {r.term}), sc, r.head, l.term, r.term)); }
+  //  //X X[conj] => X
+  //  if (rc.conj && rc.res == l.cat) {
+  //    Term rt = terms.Get(r.term);
+  //    float pen = Gerund(l.term) != Gerund(rt.args[1]) ? UNLIKE_PEN : 0;  //preparing and the steak: two clauses (the salad needs preparing and the steak needs cooking)
+  //    Put(out, true, Made(l.cat, Norm(Coord(l.cat, rt.args[0], l.term, rt.args[1])), sc - pen, l.head, l.term, r.term));
+  //  }
+  //}
 
   /******************** AGREEMENT ***********************/
   /* Does subject np agree with the present-tense verb said at token vh (t: the sentence they make)? the dog runs,
