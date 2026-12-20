@@ -12,5 +12,32 @@ does a dog always bark? => QUESTION(PRESENT(always(bark(a(dog))))) {}
 a sparrow probably flies => probably(PRESENT(fly(a(sparrow*)))) {}
 how big is Jimmy? => QUESTION(PRESENT(be(Jimmy*, how(big)))) {}
 
-//Phase 1 (not yet: read as neutral, said the canonical way):
-//the ball was hit by the dog => PAST(hit(the(dog), the(ball))) {topic 1.2, demoted 1.1}
+//PHASE 1: form choices (Speak.h FLAVOR), read by synthesis: the fewest marks that make Speak say just these words
+//Words as read, not their concept's (own-word: a path to the symbol; 0 is a term's head)
+afterwards the bat flew => afterwards(PAST(fly(the(bat)))) {own-word 0}
+what sort of dog is that => QUESTION(PRESENT(be(that, what sort of(dog)))) {own-word 1.1.2.0}
+the apple which you ate was good => PAST(be(which(the(apple), PAST(eat(you, the(apple)))), good)) {own-word 1.1.0}
+//that kept before a sentence; not joined (doesn't, can't); a yes-no question by the rise alone
+I think that she is happy => PRESENT(think(I, PRESENT(be(she, happy)))) {that-said 1.2}
+She doesn't love me => PRESENT(not(love(she, me))) {contracted 1}
+I can't go => can(not(go(I))) {contracted 1}
+You love me? => QUESTION(PRESENT(love(you, me))) {uninverted}
+//Passive: the doer demoted (pragmatic, carried into another language), said with by
+The ball was hit by the dog => PAST(hit(the(dog), the(ball))) {demoted 1.1}
+she was loved by him => PAST(love(him, she)) {demoted 1.1}
+he was told to go by her => PAST(tell(her, he, go(he))) {demoted 1.1}
+//Numbers in words or digits against the usual, a range with a dash
+I saw four hundred and nineteen dogs => PAST(see(I, 419(PLURAL(dog)))) {spelled 1.2.0}
+We walked for 3 hours => for(PAST(walk(we)), 3(PLURAL(hour))) {digits 2.0}
+I saw about fifty dogs => PAST(see(I, 45..55(PLURAL(dog)))) {spelled 1.2.0}
+I saw 5-10 dogs => PAST(see(I, 5..10(PLURAL(dog)))) {digits 1.2.0, dashed 1.2.0}
+//The x of y kept; an adverb before the verb; a quantifier after what it counts
+the cover of the book is red => PRESENT(be(of(the(cover), the(book)), red)) {of-phrase 1.1}
+she is happily zorping => PRESENT(PROGRESSIVE(happily*(zorp*(she)))) {early-adverb 1.1}
+the dogs all ran => PAST(run(all(the(PLURAL(dog))))) {floated 1.1}
+//Pied-piping: the preposition's phrase moved with the question or relative word
+to whom did you talk => QUESTION(PAST(to(talk(you), whom))) {own-word 1.1.2, piped 1.1}
+the house in which I lived was big => PAST(be(which(the(house), in(PAST(live(I)), the(house))), big)) {piped 1.1.2}
+the cover of which book did you read => QUESTION(PAST(read(you, of(the(cover), which(book))))) {piped 1.1.2}
+the man the dog of whom ran was happy => PAST(be(whom(the(man), PAST(run(of(the(dog), the(man))))), happy)) {piped 1.1.2.1.1}
+the book the cover of which is red => which(the(book), PRESENT(be(of(the(cover), the(book)), red))) {piped 2.1.1}

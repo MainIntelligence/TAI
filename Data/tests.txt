@@ -28,6 +28,8 @@ I have been happy => PRESENT(PERFECT(be(I, happy)))
 The dog had not come => PAST(PERFECT(not(come(the(dog)))))
 The dog would have run => would(PERFECT(run(the(dog))))
 She doesn't love me => PRESENT(not(love(she, me)))
+I can't go => can(not(go(I)))
+I won't go => FUTURE(not(go(I)))
 I can see you => can(see(I, you))
 I will see you tomorrow => FUTURE(tomorrow(see(I, you)))
 

@@ -14,19 +14,23 @@
    and its flavor together go one to one with what's said (Utterance).
      content  the term, as today: what reasoning works on (World never sees the flavor unless it asks for it)
      flavor   marks (Mark): a feature set on the content or on a part of it, by its path (at: argument indices from
-              the top, 1-based; empty: the whole utterance). The ball was hit by the dog: PAST(hit(the(dog),
-              the(ball))) {topic 1.2, demoted 1.1}
+              the top, 1-based, 0 the head; empty: the whole utterance). The ball was hit by the dog: PAST(hit(the(dog),
+              the(ball))) {demoted 1.1}
    Features are concepts, not words (Data: concept > flavor; Core.h CORE(polite)), in two layers:
      pragmatic  what it does, in any language, carried into another: topic, focus, contrast, emphasis, demoted (a
                 doer left out of the way), polite, casual, formal, rude, indirect (an act done by another: can you
                 pass the salt, a request), sarcastic (the literal claim's reverse meant)
-     form       a free choice of one language's, dropped when translating: grammar.txt names them (that dropped, digits
-                or words, which / who / that, gave Mary a book or gave a book to Mary)
+     form       a free choice of one language's, dropped when translating (that said, digits or words, which / who /
+                that, the x of y or y's x): English's are own-word, that-said, contracted, uninverted, spelled, digits,
+                dashed, of-phrase, early-adverb, floated (Speak.h FLAVOR)
    What's meant is the content: an indirect request is the request, its flavor how it was put (indirect: a question
    of ability); a sarcastic remark is what it meant, the literal claim rebuilt from content and flavor. Neutral (no
    marks) is how the system says a meaning when nothing asks otherwise: Speak's canonical text.
+   Read by synthesis (Speaker::Extract): a sentence's flavor is the fewest marks that make Speak say just its words, so
+   reading and saying agree by construction, and what a language can choose is said in one place (Speak, grammar.txt).
    //FOR TESTING text form: {topic 1.2, demoted 1.1, polite, indirect:asking} (feat, :val, path)
-   PROBLEM: nothing marks a flavor yet (Extract: neutral); Speak ranks by it, so wordings will follow it once read
+   //PROBLEM: nothing marks a flavor yet (Extract: neutral); Speak ranks by it, so wordings will follow it once read
+   //(done: Speaker::Extract, phase 1's form marks)
    PROBLEM: facts don't keep the flavor they were said with (quoting and recounting as said need it)
    PROBLEM: a path is into the term as read; CanonTerm moves tags out (to(PAST(x), y) => PAST(to(x, y))), which moves
    what's under them: marks are compared on terms as read, never on normal forms */
@@ -111,7 +115,7 @@ struct Flavor {
       for (size_t p = 0; p < path.size();) {
         size_t d = path.find('.', p);
         int a = std::atoi(path.substr(p, d == std::string::npos ? std::string::npos : d - p).c_str());
-        if (a < 1 || a > 255) { err = "a path is argument numbers from 1: " + path; return false; }
+        if (a < 0 || a > 255) { err = "a path is argument numbers (0 the head): " + path; return false; }
         m.at.push_back((uint8_t)a);
         p = d == std::string::npos ? path.size() : d + 1;
       }
@@ -127,7 +131,7 @@ struct Utterance {
   Flavor flavor;
 };
 
-//The part of term t at path at (argument indices from 1), 0 if the path leaves it
+//The part of term t at path at (argument indices from 1, 0 the head), 0 if the path leaves it
 inline uint32_t At(uint32_t t, const std::vector<uint8_t>& at) {
   for (uint8_t a : at) {
     Term x = terms.Get(t);
@@ -137,14 +141,38 @@ inline uint32_t At(uint32_t t, const std::vector<uint8_t>& at) {
   return t;
 }
 
+//The path to the first place part is in t (depth first, head first), false if it isn't
+inline bool PathTo(uint32_t t, uint32_t part, std::vector<uint8_t>& out) {
+  if (t == part) { return true; }
+  Term x = terms.Get(t);
+  if (x.k != TK::App) { return false; }
+  for (int i = 0; i < x.args.size() && i < 256; i++) {
+    out.push_back((uint8_t)i);
+    if (PathTo(x.args[i], part, out)) { return true; }
+    out.pop_back();
+  }
+  return false;
+}
+
+//Text as its words, lowercase, marks dropped (a ' or - inside a word kept: doesn't, 5-10): what's compared as said
+inline std::vector<std::string> SpokenWords(const std::string& text) {
+  std::vector<std::string> out;
+  std::string w;
+  for (char c : text + " ") {
+    bool in = std::isalnum((unsigned char)c) || ((c == '\'' || c == '-' || c == '.') && !w.empty());
+    if (in) { w += std::tolower((unsigned char)c); continue; }
+    while (!w.empty() && !std::isalnum((unsigned char)w.back())) { w.pop_back(); }
+    if (!w.empty()) { out.push_back(w); }
+    w.clear();
+  }
+  return out;
+}
+
 /******************** READING FLAVOR ***********************/
-/* The flavor of a sentence read to term t from tokens toks. Will come from the words (a sense's flavor: please
-   polite) and the constructions the derivation used (grammar.txt flavor NAME: marks), then from the context
-   (World: an indirect request, sarcasm, as guesses).
-   PROBLEM: neutral for now: nothing is marked yet (FLAVOR phase 1: voice, dative order, particles, numbers as said,
-   that, relative words, of / 's) */
+/* (Was: Extract(toks, t), the flavor a parse's words and constructions would give: read by synthesis now,
+   Speaker::Extract, in Speak.h)
 inline Flavor Extract(const std::vector<std::string>& toks, uint32_t t) {
   (void)toks;
   (void)t;
   return {};
-}
+} */

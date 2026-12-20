@@ -920,9 +920,17 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  PROBLEM: no flavor in meanings yet (topic/focus, politeness, indirect requests): read-back is many to one (step 3)
    (phase 0 done: Flavor.h, Utterance, marks with paths, flavor concepts in the dictionary, Speak ranks by flavor,
    Tai::FlavorOf/Verbatim, ./tai -flavor, Data/flavor.txt; 40 of 64 say.txt inputs said back word for word)
- PROBLEM: FLAVOR phase 1: form choices already lost (voice, dative order, particle position, digits or words, that,
-   which / who, of / 's): Extract marks them from the derivation, grammar.txt names each alternation's flavor; goal:
-   every say.txt input said back word for word
+ //PROBLEM: FLAVOR phase 1: form choices already lost (voice, dative order, particle position, digits or words, that,
+ //  which / who, of / 's): Extract marks them from the derivation, grammar.txt names each alternation's flavor; goal:
+ //  every say.txt input said back word for word (done: read by synthesis, Speaker::Extract; Speak's form marks; 61 of
+ //  64 say.txt inputs; can't read as can not, was "ca")
+ PROBLEM: FLAVOR: "I saw one thousand two thousand dogs" is read as 1000 or 2000 dogs, a structure no wording of it
+   gives back; dative order (gave Mary a book / gave a book to Mary) and particle position (blew down the house) are
+   still different terms, not one term with a form mark
+ PROBLEM: FLAVOR: the form choices are English's, in Speak's code; which a language has (and their marks) belong in
+   grammar.txt beside the orders
+ PROBLEM: FLAVOR: Extract's search tries up to MAX_MARKS of MAX_CHOICES choices; a long sentence with many marked
+   choices may not be found (said back canonically: Verbatim false)
  PROBLEM: FLAVOR phase 2: information structure (clefts: it was the dog that hit the ball; fronting; as for X)
  PROBLEM: FLAVOR phase 3: lexical flavor (register on senses, please / kindly, an honorific slot)
  PROBLEM: FLAVOR phase 4: speech acts (can you X: a request, indirect; World picks literal or meant; polite by warmth)
