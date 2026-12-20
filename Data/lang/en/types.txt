@@ -9,195 +9,244 @@
      #(...) = where inflection tags go (default: around the whole body)
    The word class used for inflections is the name up to the first '.' (action.trans => action) */
 
+/******************** WORD ORDER ***********************/
+/* Slashes are named, and their directions come from the word order Speak uses (grammar.txt order lines), so reading
+   and speaking share one order (Types.h DIRECTIONS):
+     slash NAME: FUNCTOR ARG [ORDER]   |NAME: in a category is \ when ARG comes before FUNCTOR in the orders that have
+                                       both (ORDER: only that one, when they disagree), else /
+     category NAME: CAT                a category the parser's own rules use (Cat.h, Parser.h): VP, SGAP ...
+   (S|subj:NP)|obj:NP is a verb with its subject before it and its object after: (S\NP)/NP in English */
+slash subj:    group subject statement   //a verb's subject (statement: there were three pigs puts it after)
+slash obj:     group comps               //its objects and complements
+slash asubj:   aux subject               //an asked auxiliary's subject: did you eat
+slash avp:     aux group                 //and the verb phrase after it
+slash mod:     modifier head             //determiners, numbers, adjectives on a noun: the big dog
+slash post:    post group                //adverbs and phrases after the verb phrase: ran quickly, ran to the house
+slash pre:     pre subject               //fronted: then I ate, in the house the dog slept
+slash mid:     mid rest                  //before the verb: always eats
+slash amid:    mid first group           //after the first auxiliary: was probably hungry
+slash pobj:    head object               //a preposition's object: to the house
+slash left:    head left                 //an infix's two sides: the dog in the house, x plus y, bigger than a cat
+slash right:   head right
+slash float:   quantifier pronoun        //we all
+slash amount:  adjective amount          //four years old
+slash later:   adverb amount             //two hours later
+slash appos:   name noun                 //my kitten Jimmy
+slash owner:   possessed owner           //the dog's (bone)
+slash owned:   owner possessed
+slash rhead:   relative head             //the dog that ran
+slash rclause: relative clause
+slash whead:   relative-of head          //the man whose dog ran
+slash wclause: relative-of clause
+slash whose:   relative-of owner
+slash that:    complementizer clause     //that she ran
+slash to:      infinitive group          //to eat
+slash neg:     negation rest             //not eat
+slash modal:   modal verb                //can eat
+slash wh:      wh clause                 //what did you eat, I know what you ate
+slash conjl:   conjunction left          //I ate and she ran
+slash conjr:   conjunction right
+slash by:      agent doer                //by him
+
+category VP:        S|subj:NP                       //a finite verb phrase
+category SGAP:      S|obj:NP                        //a statement missing its object: you ate _
+category NPMOD:     NP|rhead:NP                     //a noun phrase modifier: of the dog, that ran
+category VPMOD:     (S|subj:NP)|post:(S|subj:NP)    //a verb phrase modifier: to him, quickly
+category BVP:       Sb|subj:NP                      //a bare verb phrase with no subject: a command
+category TRANSPART: (Sen|subj:NP)|obj:NP            //a transitive participle: baked, used
+category PASSVP:    Spss|subj:NP                    //its passive: what was baked (the NP) by whoever
+category SINGVP:    Sing|subj:NP                    //an -ing verb phrase: eating apples
+
 /******************** CONTENT WORDS ***********************/
 thing             N                     $
 name              NP                    $
 //A name after a noun phrase says who it is (my kitten Jimmy, the pig Babe): the same referent, named
-name              NP\NP       @0.3      \n.APPOS(n, $)
+name        NP|appos:NP       @0.3      \n.APPOS(n, $)
 
 //Actions (*thing): subject on the left, objects on the right
-action.intrans    S\NP                  \s.$(s)
-action.trans      (S\NP)/NP             \o.\s.$(s, o)
-action.ditrans    ((S\NP)/NP)/NP        \i.\o.\s.$(s, i, o)
-action.dative     ((S\NP)/PP)/NP        \o.\p.\s.$(s, o, p)
-action.sent       (S\NP)/S              \p.\s.$(s, p)
-action.control    (S\NP)/(Sto\NP)       \v.\s.$(s, v(s))
+action.intrans    S|subj:NP                  \s.$(s)
+action.trans      (S|subj:NP)|obj:NP             \o.\s.$(s, o)
+action.ditrans    ((S|subj:NP)|obj:NP)|obj:NP        \i.\o.\s.$(s, i, o)
+action.dative     ((S|subj:NP)|obj:PP)|obj:NP        \o.\p.\s.$(s, o, p)
+action.sent       (S|subj:NP)|obj:S              \p.\s.$(s, p)
+action.control    (S|subj:NP)|obj:(Sto|subj:NP)       \v.\s.$(s, v(s))
 //Object control: the object does the second action. she made him eat => make(she, him, eat(him)),
 //I want him to go => want(I, him, go(him)). objbare takes a bare verb (make, let, see), objcontrol a to-verb
-action.objcontrol ((S\NP)/(Sto\NP))/NP  \o.\v.\s.$(s, o, v(o))
-action.objbare    ((S\NP)/(Sb\NP))/NP   \o.\v.\s.$(s, o, v(o))
+action.objcontrol ((S|subj:NP)|obj:(Sto|subj:NP))|obj:NP  \o.\v.\s.$(s, o, v(o))
+action.objbare    ((S|subj:NP)|obj:(Sb|subj:NP))|obj:NP   \o.\v.\s.$(s, o, v(o))
 //objing: the object is in the middle of doing it. I saw him running => see(I, him, PROGRESSIVE(run(him)))
-action.objing     ((S\NP)/(Sing\NP))/NP \o.\v.\s.$(s, o, PROGRESSIVE(v(o)))
-action.pred       (S\NP)/ADJ            \a.\s.$(s, a)
+action.objing     ((S|subj:NP)|obj:(Sing|subj:NP))|obj:NP \o.\v.\s.$(s, o, PROGRESSIVE(v(o)))
+action.pred       (S|subj:NP)|obj:ADJ            \a.\s.$(s, a)
 //Telling someone a clause: Anne told Mary that the marble was in the basket => tell(Anne, Mary, PAST(...)) (World.h WORLDS)
-action.dsent      ((S\NP)/Sc)/NP        \o.\p.\s.$(s, o, p)
+action.dsent      ((S|subj:NP)|obj:Sc)|obj:NP        \o.\p.\s.$(s, o, p)
 //PROBLEM: without that (Anne told Mary the marble was in the basket) it would outweigh a story called ...: two sentences
 //action.dsent      ((S\NP)/S)/NP  @0.1   \o.\p.\s.$(s, o, p)
 
 //Adjectives (thing): attributive (big dog) and predicate (is big)
-adjective         N/N                   \n.#($)(n)
+adjective     N|mod:N                   \n.#($)(n)
 adjective         ADJ                   #($)
 //Adjectives with a complement: divisible by two, afraid of dogs => divisible(by(2))
-adjective.pp      ADJ/PP                \p.#($)(p)
+adjective.pp ADJ|pobj:PP                \p.#($)(p)
 //Measures: an amount before a scale adjective is the value on it: four years old => old(4(PLURAL(year)))
-adjective.measure ADJ\NP                \n.#($)(n)
+adjective.measure ADJ|amount:NP                \n.#($)(n)
 //Comparison: bigger than a cat => than(COMPARATIVE(big), a(cat))
-preposition.than  (ADJ\ADJ)/NP          \o.\a.$(a, o)
+preposition.than  (ADJ|left:ADJ)|right:NP          \o.\a.$(a, o)
 
 //Ordinals (the 19th dog, the first): derived from number words by rule (Lexicon.h NUMBERS), printed as 19th
-ordinal           N/N                   \n.$(n)
+ordinal       N|mod:N                   \n.$(n)
 ordinal           N           @0.3      $
 
 //Adverbs: modify actions/statements, degree adverbs modify adjectives
-adverb            (S\NP)\(S\NP)         \v.\s.$(v(s))
-adverb            (S\NP)/(S\NP)         \v.\s.$(v(s))
-adverb            S/S         @0.5      \x.$(x)
+adverb            (S|subj:NP)|post:(S|subj:NP)         \v.\s.$(v(s))
+adverb            (S|subj:NP)|mid:(S|subj:NP)         \v.\s.$(v(s))
+adverb        S|pre:S         @0.5      \x.$(x)
 //After the copula, before its adjective (the wolf was probably hungry): about the whole statement
-adverb            ((S\NP)/ADJ)\((S\NP)/ADJ) @0.5 \c.\a.\s.$(c(a)(s))
+adverb            ((S|subj:NP)|obj:ADJ)|amid:((S|subj:NP)|obj:ADJ) @0.5 \c.\a.\s.$(c(a)(s))
 //Sequence adverbs (then, meanwhile): told events in order, mostly first in their sentence (then I ate); last, they
 //mean "at that time" (we played baseball then), which is rarer. With no period, then I ate is the next sentence
-adverb.seq        S/S                   \x.$(x)
-adverb.seq        (S\NP)/(S\NP) @0.5    \v.\s.$(v(s))
-adverb.seq        (S\NP)\(S\NP) @0.3    \v.\s.$(v(s))
+adverb.seq    S|pre:S                   \x.$(x)
+adverb.seq        (S|subj:NP)|mid:(S|subj:NP) @0.5    \v.\s.$(v(s))
+adverb.seq        (S|subj:NP)|post:(S|subj:NP) @0.3    \v.\s.$(v(s))
 //Particles: adverbs that belong to their verb (blow down, run away), said after it or after its object (blew the
 //house down) at no cost for distance (Parser.h), never fronted (not: down the pig ran)
-adverb.particle   (S\NP)\(S\NP)         \v.\s.$(v(s))
+adverb.particle   (S|subj:NP)|post:(S|subj:NP)         \v.\s.$(v(s))
 //Time adverbs that can take an amount before them: later, two hours later => later(PAST(fly(bat)), two(PLURAL(hour)))
-adverb.later      (S\NP)\(S\NP)         \v.\s.$(v(s))
-adverb.later      S/S                   \x.$(x)
-adverb.later      (S/S)\NP              \n.\x.$(x, n)
-adverb.later      ((S\NP)\(S\NP))\NP    \n.\v.\s.$(v(s), n)
+adverb.later      (S|subj:NP)|post:(S|subj:NP)         \v.\s.$(v(s))
+adverb.later  S|pre:S                   \x.$(x)
+adverb.later      (S|pre:S)|later:NP              \n.\x.$(x, n)
+adverb.later      ((S|subj:NP)|post:(S|subj:NP))|later:NP    \n.\v.\s.$(v(s), n)
 //How often (their share property, Belief.h): a dog always barks, sometimes a dog is a tool, a dog is sometimes a
 //tool, the dog is always happy. Normal form moves them out of a predicate: being(x, sometimes(y)) => sometimes(being(x, y))
-adverb.freq       (S\NP)\(S\NP)         \v.\s.$(v(s))
-adverb.freq       (S\NP)/(S\NP)         \v.\s.$(v(s))
-adverb.freq       S/S                   \x.$(x)
-adverb.freq       NP/NP       @0.5      \o.$(o)
-adverb.freq       ADJ/ADJ     @0.5      \a.$(a)
-adverb.degree     ADJ/ADJ               \a.$(a)
-adverb.degree     (N/N)/(N/N)           \f.\n.$(f)(n)
+adverb.freq       (S|subj:NP)|post:(S|subj:NP)         \v.\s.$(v(s))
+adverb.freq       (S|subj:NP)|mid:(S|subj:NP)         \v.\s.$(v(s))
+adverb.freq   S|pre:S                   \x.$(x)
+adverb.freq   NP|mod:NP       @0.5      \o.$(o)
+adverb.freq   ADJ|mod:ADJ     @0.5      \a.$(a)
+adverb.degree ADJ|mod:ADJ               \a.$(a)
+adverb.degree     (N|mod:N)|mod:(N|mod:N)           \f.\n.$(f)(n)
 
 /******************** FUNCTION WORDS ***********************/
 pronoun           NP                    $
-determiner        NP/N                  \n.$(n)
+determiner    NP|mod:N                  \n.$(n)
 //Quantifiers on a whole noun phrase: before it (all the dogs) or floated after it (I ate it all, the dogs all ran)
-determiner.pre    NP/NP                 \n.$(n)
-determiner.float  NP\NP                 \n.$(n)
+determiner.pre    NP|mod:NP                 \n.$(n)
+determiner.float  NP|float:NP                 \n.$(n)
 //Numbers count a thing (two dogs), follow a determiner (the two dogs, the first two dogs) or stand alone (I saw two)
-numeral           NP/N                  \n.$(n)
-numeral           N/N                   \n.$(n)
+numeral       NP|mod:N                  \n.$(n)
+numeral       N|mod:N                   \n.$(n)
 numeral           NP          @0.3      $
 
 //Prepositions (thing, concept): after a thing, after an action, as a predicate, or sentence-first
-preposition       (NP\NP)/NP            \o.\n.$(n, o)
-preposition       ((S\NP)\(S\NP))/NP    \o.\v.\s.$(v(s), o)
-preposition       PP/NP                 \o.$(o)
-preposition       (S/S)/NP    @0.3      \o.\x.$(x, o)
+preposition       (NP|left:NP)|right:NP            \o.\n.$(n, o)
+preposition       ((S|subj:NP)|post:(S|subj:NP))|pobj:NP    \o.\v.\s.$(v(s), o)
+preposition  PP|pobj:NP                 \o.$(o)
+preposition       (S|pre:S)|pobj:NP    @0.3      \o.\x.$(x, o)
 //On a question that's already whole (is a tool used + for hitting nails), and stranded at its end (what is a tool
 //used for: Parser's strand rule gives Sq/NP). Normal form lifts QUESTION out: QUESTION(PRESENT(for(using(...), what)))
-preposition       (Sq\Sq)/NP  @0.5      \o.\q.$(q, o)
+preposition       (Sq|post:Sq)|pobj:NP  @0.5      \o.\q.$(q, o)
 //"by" naming who did it in a passive: she was loved by him => love(him, she)
-preposition.agent AGT/NP                \o.o
+preposition.agent AGT|by:NP                \o.o
 
 //Conjunctions (concept, concept)
 conjunction       CONJ                  $
-conjunction.sub   (S\S)/S               \b.\a.$(a, b)
-conjunction.sub   (S/S)/S               \b.\a.$(a, b)
+conjunction.sub   (S|conjl:S)|conjr:S               \b.\a.$(a, b)
+conjunction.sub   (S|pre:S)|conjr:S               \b.\a.$(a, b)
 //A question with a condition: how much wood could a woodchuck chuck if a woodchuck could chuck wood
-conjunction.sub   (Sq\Sq)/S             \b.\a.$(a, b)
+conjunction.sub   (Sq|conjl:Sq)|conjr:S             \b.\a.$(a, b)
 //Fronted before a question: if Tweety had wings, could Tweety fly? => if(QUESTION(could(fly(Tweety))), ...) (World.h WORLDS: imagined)
-conjunction.sub   (Sq/Sq)/S             \b.\a.$(a, b)
+conjunction.sub   (Sq|pre:Sq)|conjr:S             \b.\a.$(a, b)
 //Only after its clause: x is even if and only if x is two times some number (not fronted: without punctuation, a
 //fronted one would take the next definition as its clause)
-conjunction.post  (S\S)/S               \b.\a.$(a, b)
-conjunction.post  (Sq\Sq)/S             \b.\a.$(a, b)
+conjunction.post  (S|conjl:S)|conjr:S               \b.\a.$(a, b)
+conjunction.post  (Sq|conjl:Sq)|conjr:S             \b.\a.$(a, b)
 
 //Arithmetic operators (concept): between two numbers, giving one (x plus y, two times k): plus(x, y) (Math.h)
-operator          (NP\NP)/NP            \b.\a.$(a, b)
+operator          (NP|left:NP)|right:NP            \b.\a.$(a, b)
 
 //Interjections ()
 interjection      INTJ                  $()
-interjection      S/S                   \x.$(x)
+interjection  S|pre:S                   \x.$(x)
 interjection      NP          @0.5      $
 
 /******************** GRAMMAR WORDS ***********************/
-possessive        (NP/N)\NP             \o.\n.POSSESSIVE(o, n)
-relative          (NP\NP)/(S\NP)        \v.\n.$(n, v(n))
+possessive        (NP|owned:N)|owner:NP             \o.\n.POSSESSIVE(o, n)
+relative          (NP|rhead:NP)|rclause:(S|subj:NP)        \v.\n.$(n, v(n))
 //Object gaps: the apple that you ate => that(the(apple), PAST(eat(you, the(apple))))
-relative          (NP\NP)/(S/NP)        \v.\n.$(n, v(n))
+relative          (NP|rhead:NP)|rclause:(S|obj:NP)        \v.\n.$(n, v(n))
 //Whose: the noun after it belongs to the one the clause is about. the man whose dog ran =>
 //whose(the(man), PAST(run(POSSESSIVE(the(man), dog)))), the man whose dog I saw
-relative.poss     ((NP\NP)/(S\NP))/N    \n.\v.\m.$(m, v(POSSESSIVE(m, n)))
-relative.poss     ((NP\NP)/(S/NP))/N    \n.\v.\m.$(m, v(POSSESSIVE(m, n)))
-complementizer    S/S                   \x.x
+relative.poss     ((NP|whead:NP)|wclause:(S|subj:NP))|whose:N    \n.\v.\m.$(m, v(POSSESSIVE(m, n)))
+relative.poss     ((NP|whead:NP)|wclause:(S|obj:NP))|whose:N    \n.\v.\m.$(m, v(POSSESSIVE(m, n)))
+complementizer    S|that:S                   \x.x
 //A clause said with that (Sc): what telling takes most (Anne told Mary that ...), so a story called the three little
 //pigs stays a story, not a clause told
-complementizer    Sc/S                  \x.x
-infinitive        (Sto\NP)/(Sb\NP)      \v.v
-negation          (S\NP)/(S\NP)         \v.\s.$(v(s))
-negation          ADJ/ADJ               \a.$(a)
+complementizer    Sc|that:S                  \x.x
+infinitive        (Sto|subj:NP)|to:(Sb|subj:NP)      \v.v
+negation          (S|subj:NP)|neg:(S|subj:NP)         \v.\s.$(v(s))
+negation      ADJ|neg:ADJ               \a.$(a)
 //Not where it was: the marble was not in the basket => be(the(marble), not(in(the(basket))))
-negation          PP/PP       @0.5      \p.$(p)
+negation      PP|neg:PP       @0.5      \p.$(p)
 //A passive participle: the ball was not hit, a blorp is not used for cutting wood
-negation          ((Sen\NP)/NP)/((Sen\NP)/NP)   \v.\a.\b.$(v(a)(b))
+negation          ((Sen|subj:NP)|obj:NP)|neg:((Sen|subj:NP)|obj:NP)   \v.\a.\b.$(v(a)(b))
 //After be: a blorp is not a tool. Normal form: a negated predicate is a negated statement (CanonTerm)
-negation          NP/NP       @0.5      \o.$(o)
+negation      NP|neg:NP       @0.5      \o.$(o)
+//PROBLEM: a ? (rising pitch) has no slot in the orders: its direction is still written here
 question          Sq\Sq                 \x.x
 question          S\S         @0.5      \x.QUESTION(x)
 
 //Question words. A question missing its object (could a woodchuck chuck _: Sq/NP, built by composition, Parser.h)
 //takes the fronted word as that object: what did you eat => QUESTION(PAST(eat(you, what)))
-wh                Sq/(Sq/NP)            \f.f($)
-wh                Sq/(S\NP)             \v.QUESTION(v($))
-wh.det            (Sq/(Sq/NP))/N        \n.\f.f($(n))
-wh.det            (Sq/(S\NP))/N         \n.\v.QUESTION(v($(n)))
-adverb.wh            Sq/Sq                 \x.$(x)
+wh         Sq|wh:(Sq|obj:NP)            \f.f($)
+wh        Sq|wh:(S|subj:NP)             \v.QUESTION(v($))
+wh.det (Sq|wh:(Sq|obj:NP))|mod:N        \n.\f.f($(n))
+wh.det            (Sq|wh:(S|subj:NP))|mod:N         \n.\v.QUESTION(v($(n)))
+adverb.wh         Sq|wh:Sq                 \x.$(x)
 //How much of a scale: how big is Jimmy? => QUESTION(PRESENT(be(Jimmy, how(big))))
-wh.degree         (Sq/(Sq/ADJ))/ADJ     \a.\f.f($(a))
+wh.degree         (Sq|wh:(Sq|obj:ADJ))|mod:ADJ     \a.\f.f($(a))
 //How someone is or felt fills the adjective slot (how did the pig feel? => how(QUESTION(PAST(feel(pig, _))))): whole, so
 //two in a row are two questions, not one taking the other (feel how ...)
-wh.manner         Sq/(Sq/ADJ)           \f.$(f(_))
+wh.manner  Sq|wh:(Sq|obj:ADJ)           \f.$(f(_))
 //Embedded questions are things a verb takes: I know what you ate => know(I, QUESTION(PAST(eat(you, what))))
-wh                NP/(S/NP)   @0.5      \f.QUESTION(f($))
-wh                NP/(S\NP)   @0.5      \v.QUESTION(v($))
-wh.det            (NP/(S/NP))/N  @0.5   \n.\f.QUESTION(f($(n)))
-wh.det            (NP/(S\NP))/N  @0.5   \n.\v.QUESTION(v($(n)))
-adverb.wh         NP/S        @0.5      \x.$(QUESTION(x))
+wh         NP|wh:(S|obj:NP)   @0.5      \f.QUESTION(f($))
+wh        NP|wh:(S|subj:NP)   @0.5      \v.QUESTION(v($))
+wh.det (NP|wh:(S|obj:NP))|mod:N  @0.5   \n.\f.QUESTION(f($(n)))
+wh.det            (NP|wh:(S|subj:NP))|mod:N  @0.5   \n.\v.QUESTION(v($(n)))
+adverb.wh      NP|wh:S        @0.5      \x.$(QUESTION(x))
 
 //Auxiliaries: be (copula, progressive), have (perfect), do (support). Sq senses are inverted questions
-aux.be            (S\NP)/ADJ            \a.\s.#($(s, a))
-aux.be            (S\NP)/NP             \o.\s.#($(s, o))
-aux.be            (S\NP)/PP             \p.\s.#($(s, p))
-aux.be            (S\NP)/(Sing\NP)      \v.\s.#(PROGRESSIVE(v(s)))
+aux.be   (S|subj:NP)|obj:ADJ            \a.\s.#($(s, a))
+aux.be   (S|subj:NP)|obj:NP             \o.\s.#($(s, o))
+aux.be   (S|subj:NP)|obj:PP             \p.\s.#($(s, p))
+aux.be            (S|subj:NP)|obj:(Sing|subj:NP)      \v.\s.#(PROGRESSIVE(v(s)))
 //Passive: be + a participle missing its object. The subject is what was acted on, the doer is _ or the by-phrase:
 //she was loved => PAST(love(_, she)), she was loved by him => PAST(love(him, she))
-aux.be            (S\NP)/((Sen\NP)/NP)            \v.\s.#(v(s)(_))
-aux.be            ((S\NP)/AGT)/((Sen\NP)/NP)      \v.\a.\s.#(v(s)(a))
+aux.be            (S|subj:NP)|obj:((Sen|subj:NP)|obj:NP)            \v.\s.#(v(s)(_))
+aux.be            ((S|subj:NP)|obj:AGT)|obj:((Sen|subj:NP)|obj:NP)      \v.\a.\s.#(v(s)(a))
 //Passive object control: the subject was the object, the to-verb its action (make/let take to in the passive):
 //he was made to eat => PAST(make(_, he, eat(he))), he was told to go by her => PAST(tell(her, he, go(he)))
-aux.be            ((S\NP)/(Sto\NP))/(((Sen\NP)/(Sto\NP))/NP)          \p.\v.\s.#(p(s)(v)(_))
-aux.be            ((S\NP)/(Sto\NP))/(((Sen\NP)/(Sb\NP))/NP)           \p.\v.\s.#(p(s)(v)(_))
-aux.be            (((S\NP)/AGT)/(Sto\NP))/(((Sen\NP)/(Sto\NP))/NP)    \p.\v.\a.\s.#(p(s)(v)(a))
-aux.be            (((S\NP)/AGT)/(Sto\NP))/(((Sen\NP)/(Sb\NP))/NP)     \p.\v.\a.\s.#(p(s)(v)(a))
-aux.be            ((Sq/(Sto\NP))/(((Sen\NP)/(Sto\NP))/NP))/NP         \s.\p.\v.QUESTION(#(p(s)(v)(_)))
-aux.be            ((Sq/(Sto\NP))/(((Sen\NP)/(Sb\NP))/NP))/NP          \s.\p.\v.QUESTION(#(p(s)(v)(_)))
+aux.be            ((S|subj:NP)|obj:(Sto|subj:NP))|obj:(((Sen|subj:NP)|obj:(Sto|subj:NP))|obj:NP)          \p.\v.\s.#(p(s)(v)(_))
+aux.be            ((S|subj:NP)|obj:(Sto|subj:NP))|obj:(((Sen|subj:NP)|obj:(Sb|subj:NP))|obj:NP)           \p.\v.\s.#(p(s)(v)(_))
+aux.be            (((S|subj:NP)|obj:AGT)|obj:(Sto|subj:NP))|obj:(((Sen|subj:NP)|obj:(Sto|subj:NP))|obj:NP)    \p.\v.\a.\s.#(p(s)(v)(a))
+aux.be            (((S|subj:NP)|obj:AGT)|obj:(Sto|subj:NP))|obj:(((Sen|subj:NP)|obj:(Sb|subj:NP))|obj:NP)     \p.\v.\a.\s.#(p(s)(v)(a))
+aux.be            ((Sq|avp:(Sto|subj:NP))|obj:(((Sen|subj:NP)|obj:(Sto|subj:NP))|obj:NP))|asubj:NP         \s.\p.\v.QUESTION(#(p(s)(v)(_)))
+aux.be            ((Sq|avp:(Sto|subj:NP))|obj:(((Sen|subj:NP)|obj:(Sb|subj:NP))|obj:NP))|asubj:NP          \s.\p.\v.QUESTION(#(p(s)(v)(_)))
 //Progressive control passives: he was seen running => PAST(see(_, he, PROGRESSIVE(run(he))))
-aux.be            ((S\NP)/(Sing\NP))/(((Sen\NP)/(Sing\NP))/NP)         \p.\v.\s.#(p(s)(v)(_))
-aux.be            (((S\NP)/AGT)/(Sing\NP))/(((Sen\NP)/(Sing\NP))/NP)   \p.\v.\a.\s.#(p(s)(v)(a))
-aux.be            ((Sq/(Sing\NP))/(((Sen\NP)/(Sing\NP))/NP))/NP        \s.\p.\v.QUESTION(#(p(s)(v)(_)))
-aux.be            (Sq/ADJ)/NP           \s.\a.QUESTION(#($(s, a)))
-aux.be            (Sq/NP)/NP            \s.\o.QUESTION(#($(s, o)))
-aux.be            (Sq/PP)/NP            \s.\p.QUESTION(#($(s, p)))
-aux.be            (Sq/(Sing\NP))/NP     \s.\v.QUESTION(#(PROGRESSIVE(v(s))))
-aux.be            (Sq/((Sen\NP)/NP))/NP         \s.\v.QUESTION(#(v(s)(_)))
-aux.be            ((Sq/AGT)/((Sen\NP)/NP))/NP   \s.\v.\a.QUESTION(#(v(s)(a)))
-aux.have          (S\NP)/(Sen\NP)       \v.\s.#(PERFECT(v(s)))
-aux.have          (Sq/(Sen\NP))/NP      \s.\v.QUESTION(#(PERFECT(v(s))))
-aux.do            (S\NP)/(Sb\NP)        \v.\s.#(v(s))
-aux.do            (Sq/(Sb\NP))/NP       \s.\v.QUESTION(#(v(s)))
+aux.be            ((S|subj:NP)|obj:(Sing|subj:NP))|obj:(((Sen|subj:NP)|obj:(Sing|subj:NP))|obj:NP)         \p.\v.\s.#(p(s)(v)(_))
+aux.be            (((S|subj:NP)|obj:AGT)|obj:(Sing|subj:NP))|obj:(((Sen|subj:NP)|obj:(Sing|subj:NP))|obj:NP)   \p.\v.\a.\s.#(p(s)(v)(a))
+aux.be            ((Sq|avp:(Sing|subj:NP))|obj:(((Sen|subj:NP)|obj:(Sing|subj:NP))|obj:NP))|asubj:NP        \s.\p.\v.QUESTION(#(p(s)(v)(_)))
+aux.be  (Sq|avp:ADJ)|asubj:NP           \s.\a.QUESTION(#($(s, a)))
+aux.be  (Sq|avp:NP)|asubj:NP            \s.\o.QUESTION(#($(s, o)))
+aux.be  (Sq|avp:PP)|asubj:NP            \s.\p.QUESTION(#($(s, p)))
+aux.be            (Sq|avp:(Sing|subj:NP))|asubj:NP     \s.\v.QUESTION(#(PROGRESSIVE(v(s))))
+aux.be            (Sq|avp:((Sen|subj:NP)|obj:NP))|asubj:NP         \s.\v.QUESTION(#(v(s)(_)))
+aux.be            ((Sq|avp:AGT)|obj:((Sen|subj:NP)|obj:NP))|asubj:NP   \s.\v.\a.QUESTION(#(v(s)(a)))
+aux.have          (S|subj:NP)|obj:(Sen|subj:NP)       \v.\s.#(PERFECT(v(s)))
+aux.have          (Sq|avp:(Sen|subj:NP))|asubj:NP      \s.\v.QUESTION(#(PERFECT(v(s))))
+aux.do            (S|subj:NP)|obj:(Sb|subj:NP)        \v.\s.#(v(s))
+aux.do            (Sq|avp:(Sb|subj:NP))|asubj:NP       \s.\v.QUESTION(#(v(s)))
 
 //Modals don't inflect (class "modal", not a verb class), so they never get PRESENT/PAST
-modal             (S\NP)/(Sb\NP)        \v.\s.$(v(s))
-modal             (Sq/(Sb\NP))/NP       \s.\v.QUESTION($(v(s)))
-modal.will        (S\NP)/(Sb\NP)        \v.\s.FUTURE(v(s))
-modal.will        (Sq/(Sb\NP))/NP       \s.\v.QUESTION(FUTURE(v(s)))
+modal             (S|subj:NP)|modal:(Sb|subj:NP)        \v.\s.$(v(s))
+modal             (Sq|avp:(Sb|subj:NP))|asubj:NP       \s.\v.QUESTION($(v(s)))
+modal.will        (S|subj:NP)|modal:(Sb|subj:NP)        \v.\s.FUTURE(v(s))
+modal.will        (Sq|avp:(Sb|subj:NP))|asubj:NP       \s.\v.QUESTION(FUTURE(v(s)))
