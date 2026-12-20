@@ -53,3 +53,53 @@ range-to: to
 range-between: between
 range-and: and
 number-or: or
+
+/* Word order (Speak.h WORD ORDER): order NAME: SLOTS. A slot is a part Speak makes (subject, group, comps ...) or, when
+   it makes none by that name, a role word above (infinitive: to). Empty parts are left out.
+     after KIND: FORM               the form a verb group's word takes after a word of KIND (have eaten, is eating) */
+//Clauses. pre: fronted adverbs (then, later); post: the rest (in the house, quickly); aux: the group's first word, asked
+order statement: pre subject group comps post
+order question: pre aux subject group comps post
+order there: pre existential group subject comps post
+order there-question: pre aux existential group subject comps post
+order to: infinitive group comps post
+order verb-phrase: group comps post
+order by: comps agent doer
+order wh-adverb: wh clause
+order wh-question: wh clause
+order embedded: wh clause
+order if-question: conditional clause
+order that-clause: complementizer clause
+
+//The verb group: its words in order (modal or will, have, be -ing, be -en, the verb), each in the form its previous takes
+order verbs: modal perfect progressive passive verb
+after modal: BARE
+after support: BARE
+after perfect: PARTICIPLE
+after progressive: ING
+after passive: PARTICIPLE
+/* Where not and a mid adverb (always, probably) go in the group: first is its first word, rest the others.
+   group: after the first auxiliary (is not always, did not eat, can always eat); group-one: a lone verb (always eats);
+   group-likely: how likely, with a negated verb (probably did not eat); group-nonfinite-negated: not always to have;
+   group-command-negated: do not always eat */
+order group: first negation mid rest
+order group-one: mid first
+order group-likely: mid first negation rest
+order group-nonfinite-negated: negation mid first rest
+order group-command-negated: support negation mid first rest
+
+//Noun phrases. modified: determiners, numbers, adjectives before the noun (the big dog)
+order modified: modifier head
+order floated: pronoun quantifier
+order measure: amount adjective
+order half: half article noun
+order appositive: noun name
+order possessive: owner possessed
+possessive: 's
+possessive-after-s: '
+order conjoined: left conjunction right
+order infix: left head right
+order prepositional: head object
+order later: amount adverb
+order relative: head relative clause
+order relative-of: head relative-of owner clause

@@ -139,15 +139,28 @@ struct Lexicon {
   std::map<std::string, std::vector<std::string>> roles;
   struct Finite { std::string verb, tense; char person = '*'; std::string form; };
   std::vector<Finite> finites;
+  std::map<std::string, std::vector<std::string>> orders;  //word order (Speak.h WORD ORDER): order statement: pre subject group ...
+  std::map<std::string, std::string> afterForm;            //after perfect: PARTICIPLE
   bool LoadGrammar(const std::string& path) {
     roles.clear();
     finites.clear();
+    orders.clear();
+    afterForm.clear();
     return ForLines(path, [&](const std::string& line, int) {
       size_t colon = line.find(':');
       if (colon == std::string::npos) { return false; }
       std::stringstream hs(line.substr(0, colon)), ws(line.substr(colon + 1));
       std::string role;
       hs >> role;
+      if (role == "order" || role == "after") {
+        std::string name;
+        if (!(hs >> name)) { return false; }
+        std::vector<std::string> slots;
+        for (std::string w; ws >> w;) { slots.push_back(w); }
+        if (slots.empty()) { return false; }
+        if (role == "order") { orders[name] = slots; } else { afterForm[name] = slots[0]; }
+        return true;
+      }
       if (role == "finite") {
         Finite f;
         std::string p;
@@ -165,6 +178,15 @@ struct Lexicon {
     static const std::vector<std::string> none;
     auto it = roles.find(role);
     return it == roles.end() ? none : it->second;
+  }
+  //The slots of word order name, empty (and an error said once) if the grammar has none
+  const std::vector<std::string>& Order(const std::string& name) const {
+    static const std::vector<std::string> none;
+    auto it = orders.find(name);
+    if (it != orders.end()) { return it->second; }
+    static std::set<std::string> said;
+    if (said.insert(name).second) { std::cerr << "grammar.txt: no order " << name << "\n"; }
+    return none;
   }
   bool InRole(const std::string& role, const std::string& w) const { const auto& r = Role(role); return std::ranges::find(r, Lower(w)) != r.end(); }
   std::string RoleWord(const std::string& role) const { const auto& r = Role(role); return r.empty() ? "" : r[0]; }  //the one said
