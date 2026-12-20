@@ -872,12 +872,13 @@ struct Speaker {
   }
 
   //The meaning text reads back to, in the context (one sentence)
-  uint32_t ReadBack(const std::string& text, bool& full) const {
+  uint32_t ReadBack(const std::string& text, bool& full, Flavor* fl = nullptr) const {
     std::vector<std::string> toks = lex.Phrases(lex.Numbers(Tokenize(text)));
     Parser pr;
     pr.base = ctx;
     Result r = pr.Parse(toks);
     full = r.Full();
+    if (fl) { *fl = full ? Extract(toks, r.pieces[0]) : Flavor{}; }  //how it reads (FLAVOR)
     return r.pieces.empty() ? 0 : r.pieces[0];
   }
 
@@ -888,8 +889,10 @@ struct Speaker {
     return Sentence(t);
   }
 
-  /* The canonical text for a meaning: the shortest candidate that reads back to it. exact: one did */
-  std::string Say(uint32_t t, bool& exact) {
+  /* The canonical text for a meaning: the shortest candidate that reads back to it. exact: one did. With a flavor
+     (Flavor.h: how it's to be said), the one that reads back to it, or nearest it (fewest marks apart), shortest
+     among those: neutral is the canonical text, and the first candidate reading back with no marks ends the search */
+  std::string Say(uint32_t t, bool& exact, const Flavor& want_fl = {}) {
     t = Existential(t);  //there was a dog: said with there (Clause)
     std::string want = TermStr(CanonTerm(t), true);
     std::vector<std::string> cands;
@@ -905,17 +908,27 @@ struct Speaker {
       if (pa != pb) { return !pa; }
       return a.size() < b.size();
     });
+    std::string best;  //the nearest the flavor wanted, so far (FLAVOR)
+    int off = -1;
     for (const std::string& s : cands) {
       bool full;
-      uint32_t back = ReadBack(s, full);
-      if (full && TermStr(CanonTerm(back), true) == want) { exact = true; return s; }
+      Flavor fl;
+      uint32_t back = ReadBack(s, full, &fl);
+      std::string hit;
+      if (full && TermStr(CanonTerm(back), true) == want) { hit = s; }
       std::string low = s;  //X is even: the capital is ours (Finish), not a name's
       low[0] = std::tolower((unsigned char)low[0]);
-      if (low == s) { continue; }
-      back = ReadBack(low, full);
-      bool formula = Strong(low.substr(0, low.find(' ')));  //f(n + 1) = 1: math keeps its letters' case (Notation.h)
-      if (full && TermStr(CanonTerm(back), true) == want) { exact = true; return formula ? low : s; }
+      if (hit.empty() && low != s) {
+        back = ReadBack(low, full, &fl);
+        bool formula = Strong(low.substr(0, low.find(' ')));  //f(n + 1) = 1: math keeps its letters' case (Notation.h)
+        if (full && TermStr(CanonTerm(back), true) == want) { hit = formula ? low : s; }
+      }
+      if (hit.empty()) { continue; }
+      int m = fl.Mismatch(want_fl);
+      if (off < 0 || m < off) { best = hit; off = m; }
+      if (!m) { break; }
     }
+    if (off >= 0) { exact = true; return best; }
     exact = false;
     return cands.front();  //none reads back: the shortest
   }
@@ -998,4 +1011,9 @@ inline uint32_t CanonTerm(uint32_t t) {
     }
   }
   return MkApp(h, a);
+}
+
+//Do two utterances mean the same (their terms in normal form), and, withFlavor, say it the same way (Flavor.h)?
+inline bool Same(const Utterance& a, const Utterance& b, bool withFlavor) {
+  return CanonTerm(a.term) == CanonTerm(b.term) && (!withFlavor || a.flavor == b.flavor);
 }

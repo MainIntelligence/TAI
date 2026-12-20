@@ -22,6 +22,7 @@
    Type tree (Data/dict.bin), changes are saved back to the file:
    tai -number four hundred and nineteenth   read a number phrase: 419th (see Lexicon.h NUMBERS)
    tai -say to whom did you talk   say a sentence the canonical way: Who did you talk to? (Speak.h)
+   tai -flavor the dog ran      its meaning and flavor, and what's said back from them (Flavor.h)
    tai -spell 419000            spell a number token out: four hundred and nineteen thousand
    tai -isa run                 show each sense's path up the tree: run (= running) > going > moving > action > concept
    tai -define zorp move action.intrans   learn a concept under a parent (any word for it: feel => feeling)
@@ -144,6 +145,47 @@ void RunSayTests(const std::string& dir, Tai& tai, Tally& t) {
     if (!exact) { bad += "\n  " + input + " => " + got; }
   }
   t.Check(bad.empty(), "every sentence in tests.txt (" + std::to_string(n) + ") is said so it reads back", bad);
+}
+
+/* Data/flavor.txt: a sentence => its meaning and flavor (Flavor.h: PAST(run(the(dog))) {}), and that it's said back
+   word for word from them. Then how many of say.txt's inputs are said back word for word (reported, not checked:
+   what FLAVOR's phases bring up to all of them) */
+void RunFlavorTests(const std::string& dir, Tai& tai, Tally& t) {
+  std::ifstream in(dir + "/flavor.txt");
+  if (!in) { t.Check(false, "can't open " + dir + "/flavor.txt"); return; }
+  std::string line;
+  while (std::getline(in, line)) {
+    size_t arrow = line.find("=>");
+    if (line.empty() || line.starts_with("//") || arrow == std::string::npos) { continue; }
+    std::string input = line.substr(0, arrow), want = line.substr(arrow + 2);
+    while (!input.empty() && input.back() == ' ') { input.pop_back(); }
+    while (!want.empty() && std::isspace((unsigned char)want.front())) { want.erase(0, 1); }
+    context.Clear();
+    Utterance u = tai.FlavorOf(input);
+    std::string got = u.term ? TermStr(u.term, true) + " " + u.flavor.Str() : "not a full parse";
+    context.Clear();
+    std::string said;
+    bool same = tai.Verbatim(input, &said);
+    t.Check(got == want && same, "flavor: " + input, "want: " + want + "\n  got:  " + got + (same ? "" : "\n  said back: " + said));
+  }
+  Flavor f;
+  std::string err;
+  bool ok = Flavor::Parse("{topic 1.2, demoted 1.1, indirect:asking, polite}", f, err);
+  t.Check(ok && f.Str() == "{topic 1.2, demoted 1.1, polite, indirect:asking}", "a flavor's text form reads back, marks in order", f.Str() + " " + err);
+  Flavor g;
+  t.Check(Flavor::Parse("{topic 1.2, polite}", g, err) && f.Mismatch(g) == 2 && g.Pragmatic() == g, "flavors compare by marks", std::to_string(f.Mismatch(g)));
+  t.Check(!Flavor::Parse("{dog}", g, err), "only flavor features are marks", err);
+  std::ifstream sin(dir + "/say.txt");
+  int n = 0, same = 0;
+  while (std::getline(sin, line)) {
+    size_t arrow = line.find("=>");
+    if (line.empty() || line.starts_with("//") || arrow == std::string::npos) { continue; }
+    context.Clear();
+    tai.Forget();
+    n++;
+    same += tai.Verbatim(line.substr(0, arrow));
+  }
+  std::cout << "flavor: " << same << " of " << n << " say.txt inputs said back word for word\n";
 }
 
 /* Data/world.txt: text => what the situation model recounts of it (World.h). Each line starts fresh, and what a
@@ -982,6 +1024,17 @@ int main(int argc, char** argv) {
       std::cout << tai.Paraphrase(text, &exact) << (exact ? "" : "   (inexact: " + tai.err + ")") << "\n";
       return 0;
     }
+    else if (a == "-flavor" && i + 1 < argc) {  //text => its meaning and flavor, and what's said back from them (Flavor.h)
+      std::string text;
+      for (int k = i + 1; k < argc; k++) { text += std::string(argv[k]) + " "; }
+      Utterance u = tai.FlavorOf(text);
+      if (!u.term) { std::cout << "not a full parse\n"; return 1; }
+      context.Clear();
+      std::string said;
+      bool same = tai.Verbatim(text, &said);
+      std::cout << TermStr(u.term, true) << " " << u.flavor.Str() << "\n" << said << (same ? "" : "   (not as said)") << "\n";
+      return 0;
+    }
     else if ((a == "-world" || a == "-think" || a == "-read") && i + 1 < argc) {  //text => what was understood, then what it wonders (-read: looks up words it doesn't know)
       tai.curious = a == "-read";
       std::string text;  //-world: told by someone (John saw a dog. It barked.); -think: said to itself (I need a tool)
@@ -1114,6 +1167,9 @@ int main(int argc, char** argv) {
     tree = dict;
     tai.Forget();
     RunSayTests(dir, tai, t);
+    tree = dict;
+    tai.Forget();
+    RunFlavorTests(dir, tai, t);
     tree = dict;
     tai.Forget();
     RunWorldTests(dir, tai, t);

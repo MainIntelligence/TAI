@@ -1,0 +1,16 @@
+//Flavor (Flavor.h): a sentence => its meaning and how it was said ({marks}: feature, :value, path into the term),
+//and the sentence said back word for word from them (Tai::Verbatim). Each line is its own conversation.
+//The test also reports how many of say.txt's inputs come back word for word: FLAVOR's phases raise it to all
+
+//Neutral: said the system's own way, nothing to mark
+I loved my girlfriend => PAST(love(I, my(girlfriend))) {}
+the dog that ate the apple ran => PAST(run(that(the(dog), PAST(eat(the(dog), the(apple)))))) {}
+she was loved => PAST(love(_, she)) {}
+who did you see run => QUESTION(PAST(see(you, who, run(who)))) {}
+do not eat the apple => COMMAND(not(eat(you, the(apple)))) {}
+does a dog always bark? => QUESTION(PRESENT(always(bark(a(dog))))) {}
+a sparrow probably flies => probably(PRESENT(fly(a(sparrow*)))) {}
+how big is Jimmy? => QUESTION(PRESENT(be(Jimmy*, how(big)))) {}
+
+//Phase 1 (not yet: read as neutral, said the canonical way):
+//the ball was hit by the dog => PAST(hit(the(dog), the(ball))) {topic 1.2, demoted 1.1}
