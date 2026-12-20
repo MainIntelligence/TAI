@@ -1108,8 +1108,8 @@ struct Tai {
     }
     return out;
   }
-  /* The properties kinds have in common wherever they are (World.h PROPERTIES), each with the kinds that link to it:
-     "property 1: flying; songbird, duck, bat" */
+  /* The properties kinds have in common wherever they are (World.h FEATURES), each with the kinds that link to it, a
+     share if not all: "property 1: flying; songbird, duck, bat, kiwi 0..0" */
   std::vector<std::string> Properties() const {
     std::vector<std::string> out;
     uint32_t root = CORE(property);
@@ -1122,8 +1122,17 @@ struct Tai {
         while (w.ends_with("*")) { w.pop_back(); }
         fs += (fs.empty() ? "" : ", ") + w;
       }
-      for (uint32_t n = 1; n < tree.nodes.size(); n++) { if (tree.nodes[n].live && tree.LinkTo(n, p)) { ks += (ks.empty() ? "" : ", ") + tree.Called(n, language); } }
-      out.push_back(tree.Name(p) + ": " + fs + "; " + ks);
+      //for (uint32_t n = 1; n < tree.nodes.size(); n++) { if (tree.nodes[n].live && tree.LinkTo(n, p)) { ks += (ks.empty() ? "" : ", ") + tree.Called(n, language); } }
+      for (uint32_t n = 1; n < tree.nodes.size(); n++) {  //a kind under one linked for all of it has it already (known followers keep a link: World.h FEATURES)
+        const ::Link* l = tree.nodes[n].live ? tree.LinkTo(n, p) : nullptr;
+        if (!l) { continue; }
+        bool above = false;
+        for (uint32_t a = tree.nodes[n].parent; a && !above; a = tree.nodes[a].parent) { if (const ::Link* al = tree.LinkTo(a, p); al && al->share.All()) { above = l->share.All(); } }
+        if (above) { continue; }
+        ks += (ks.empty() ? "" : ", ") + tree.Called(n, language) + (l->share.All() ? "" : " " + l->share.Str());  //most dogs: dog 0.5..1
+      }
+      //out.push_back(tree.Name(p) + ": " + fs + "; " + ks);
+      out.push_back(tree.Called(p, language) + ": " + fs + "; " + ks);  //its word once it's named (fliers)
     }
     return out;
   }

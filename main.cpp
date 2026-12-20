@@ -640,6 +640,11 @@ void RunApiTests(Tally& t, const std::string& dir) {
       for (const std::string& x : pr) { got += x + " | "; }
       got += lg.empty() ? "" : lg[0];
       t.Check(got == "property 1: flying; bat, songbird, duck, gull, moth | property 2: singing; songbird, finch | songbird (0.46)", "Properties: what kinds have in common anywhere; every kind with it counted", got);
+      tai.Forget();
+      tree = t2;
+      tai.Reply("dogs bark. most foxes bark. seals bark. cats do not bark. things that bark are barkers.");
+      pr = tai.Properties();
+      t.Check(pr.size() == 1 && pr[0] == "barker: barking; dog, cat 0..0, fox 0.5..1, seal", "Properties: links with their shares (most, none), named by a word (FEATURES)", pr.empty() ? "" : pr[0]);
       tai.Forget();  //what it was told goes before the dictionary is put back: its referents' kinds are in this one
       tree = t2;
       tai.curious = cu;

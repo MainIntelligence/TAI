@@ -240,6 +240,7 @@ struct Slot {
 struct SlotEntry : Slot {
   uint32_t from = 0;
   bool known = false;
+  uint32_t via = 0;  //the property it comes by (World.h FEATURES), 0: a value of its own kind or one above
 };
 
 /* Another parent besides the primary one (Node.parent: what the concept is, where it's named and inherits its
@@ -733,6 +734,7 @@ struct TypeTree {
   std::vector<SlotEntry> SlotEntries(uint32_t n, uint32_t key) const {
     std::vector<SlotEntry> out;
     for (uint32_t a : Lineage(n)) {
+      if (IsProperty(a) && a != n) { continue; }  //a property's feature comes by the link to it, with the link's share (below)
       for (const Slot& sl : nodes[a].slots) {
         if (sl.key != key || !sl.val || (a != n && sl.share.lo < DEFAULT_LO)) { continue; }
         if (std::ranges::find_if(out, [&](const Slot& o) { return o.val == sl.val; }) == out.end()) {
@@ -741,7 +743,24 @@ struct TypeTree {
           e.from = a;
           e.known = a == n;
           if (uint32_t c = KidToward(a, n); c && KnownKid(a, sl, c)) { e.known = true; e.share = sl.told; }  //a sparrow: known to fly
-          if (a != n && IsProperty(a)) { e.known = true; e.share = sl.told; }  //from a property it has: what the property is (World.h PROPERTIES)
+          //if (a != n && IsProperty(a)) { e.known = true; e.share = sl.told; }  //from a property it has: what the property is (World.h PROPERTIES)
+          out.push_back(e);
+        }
+      }
+      /* A feature it has by a link to the property holding it (World.h FEATURES: most dogs bark, kiwis do not fly): as
+         much as the link says, the link's own confidence, from the kind linked. Defaults as for values (DEFAULT_LO) */
+      for (const Link& l : nodes[a].also) {
+        if (!IsProperty(l.parent) || !l.sure.Believed() || (a != n && l.share.lo < DEFAULT_LO)) { continue; }
+        for (const Slot& ps : nodes[l.parent].slots) {
+          if (ps.key != key || !ps.val || std::ranges::find_if(out, [&](const Slot& o) { return o.val == ps.val; }) != out.end()) { continue; }
+          SlotEntry e;
+          static_cast<Slot&>(e) = ps;
+          e.share = l.share;
+          e.told = l.Told();
+          e.sure = l.sure;
+          e.from = a;
+          e.known = a == n || l.share.All();
+          e.via = l.parent;
           out.push_back(e);
         }
       }

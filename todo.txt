@@ -309,7 +309,7 @@ DONE 2026-12-15 NUMBER PROOFS ON THE ENGINE (Math.h Poly::Work, Data/algebra.txt
  //PROBLEM: every feature counts the same (singing tells more than flying if other birds fly: cue validity) (done: World::Validity)
  PROBLEM: cue validity counts kinds, not how many of each there are or how often they're met
  //PROBLEM: kinds under other parents aren't counted (bats fly too) (done: PROPERTIES, Validity over the whole tree)
- PROBLEM: properties have no words (things that fly are fliers: name them, and ask like unnamed kinds); only features told of all of a kind make them (most dogs bark makes none); an exception takes back a kind's link as a rule for all of it, estimated again from its kinds
+ //PROBLEM: properties have no words (things that fly are fliers: name them, and ask like unnamed kinds); only features told of all of a kind make them (most dogs bark makes none); an exception takes back a kind's link as a rule for all of it, estimated again from its kinds (done: World.h FEATURES; asking a property's name still open, below)
  PROBLEM: why does Tweety fly? (a finch, probably a songbird) says most finches fly, not that a finch is probably a songbird
  PROBLEM: abstraction under WordNet's placements: kinds looked up land under different parents (fox: canine, lion: feline), so they rarely share one
  PROBLEM: "Mary is a child Anne is here": X is here after a sentence still runs on (segmenting)
@@ -918,3 +918,9 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  PROBLEM: still strings: keys naming several concepts (that, no, number, to, by: compared by spelling, any of them), word-specific forms (be, hurt), string variables compared later (std::string hn = HeadName(c); hn == "being"), tags (PAST, PLURAL: language-neutral symbols, fine)
  PROBLEM: WordNet, glosses and definitions are English; a concept with no word in the language spoken is said by its key
  PROBLEM: no flavor in meanings yet (topic/focus, politeness, indirect requests): read-back is many to one (step 3)
+ FEATURES (World.h): qualities and properties as one feature model
+ //PROBLEM: absolute qualities (adjective classes) and properties (World.h PROPERTIES) were two mechanisms: properties all-or-nothing (an exception unlinked the kind), never partial (most dogs bark made none), never named (done: one feature model, World.h FEATURES: FeatureClass, FeatureOf, ClassFor, TellFeature, StatedClass; links with shares estimated by one Count; SlotEntries through partial and none links; Infer's DeriveFeature; one knowledge mask; NamesKind names properties: things that bark are barkers)
+ PROBLEM: relative adjectives (big, old: measured, MEASURES) and denying ones (fake) aren't feature classes; Statement still has cls (is carnivorous) beside key/val (flies), joined only at the class
+ PROBLEM: a property isn't asked its name (NameQ only asks made kinds: what do you call things that bark?); it's named by a noun (barker) and nothing says a language's word for it is an adjective
+ PROBLEM: kinds known to have a class's feature keep a link each (links have no knowledge bits, Tree.h KNOWLEDGE); Link.told isn't saved, so a property link loaded is estimated again from its estimate
+ PROBLEM: abstraction's Feature is {0, class} for a link and {key, val} for a value: a kind with the value and one linked to its property only meet once the property exists
