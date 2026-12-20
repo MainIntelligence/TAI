@@ -177,6 +177,11 @@ struct TypeTable {
            {"VPMOD", &CAT_VPMOD}, {"BVP", &CAT_BVP}, {"TRANSPART", &CAT_TRANSPART}, {"PASSVP", &CAT_PASSVP}, {"SINGVP", &CAT_SINGVP}}) {
       if (uint32_t x = Named(n)) { *c = x; }
     }
+    //and the slashes its rules ask (Cat.h SlashDirs)
+    for (auto [n, d] : std::initializer_list<std::pair<const char*, bool*>>{{"subj", &dirs.subj}, {"obj", &dirs.obj}, {"post", &dirs.post},
+           {"pre", &dirs.pre}, {"pobj", &dirs.pobj}, {"rhead", &dirs.rhead}, {"avp", &dirs.avp}, {"wh", &dirs.wh}, {"conjl", &dirs.conjl}, {"conjr", &dirs.conjr}}) {
+      if (auto it = slashes.find(n); it != slashes.end()) { *d = it->second == '\\'; }
+    }
     return ok;
   }
 

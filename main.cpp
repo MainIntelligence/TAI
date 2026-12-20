@@ -7,7 +7,7 @@
 
 /* tai                          read sentences from stdin, print functional forms
    tai I love my girlfriend     translate (sentences split at . ! ? share the working context, see Context.h)
-   tai -test                    run Data/tests.txt and the type tree tests
+   tai -test                    run Data/tests.txt (and mirror.txt, say.txt, world.txt) and the type tree tests
    tai -prove [-tex|-text|-ascii|-words] text    a proof, step by step (told sentences first, the last proved)
    tai -notate [-tex|-text|-ascii|-words] text   math written in a style (f of n plus one => f(n + 1))
    tai -html text               a proof as a web page (TeX, typeset by MathJax)
@@ -64,6 +64,43 @@ void RunParseTests(const std::string& path, bool verbose, Tally& t) {
     for (size_t p = got.find('\n'); p != std::string::npos; p = got.find('\n')) { got.replace(p, 1, " ; "); }  //sentences: a ; b
     t.Check(got == want, input, "want: " + want + "\n  got:  " + got);
   }
+}
+
+/* Data/mirror.txt: sentence => meaning, read as said, then said back to front with every order in grammar.txt
+   reversed (Tai::Mirror): the same meaning both ways, or a rule goes by left and right instead of the order tables */
+void RunMirrorTests(const std::string& dir, Tai& tai, Tally& t) {
+  std::ifstream in(dir + "/mirror.txt");
+  if (!in) { t.Check(false, "can't open " + dir + "/mirror.txt"); return; }
+  std::vector<std::pair<std::string, std::string>> lines;
+  std::string line;
+  while (std::getline(in, line)) {
+    size_t arrow = line.find("=>");
+    if (line.empty() || line.starts_with("//") || arrow == std::string::npos) { continue; }
+    std::string input = line.substr(0, arrow), want = line.substr(arrow + 2);
+    while (!input.empty() && input.back() == ' ') { input.pop_back(); }
+    while (!want.empty() && std::isspace((unsigned char)want.front())) { want.erase(0, 1); }
+    lines.push_back({input, want});
+  }
+  for (auto& [input, want] : lines) {
+    context.Clear();
+    std::string got = Translate(input);
+    t.Check(got == want, input, "want: " + want + "\n  got:  " + got);
+  }
+  bool ok = tai.Mirror();
+  t.Check(ok, "the grammar mirrored");
+  if (!ok) { return; }
+  for (auto& [input, want] : lines) {
+    std::vector<std::string> ws;
+    std::stringstream ss(input);
+    for (std::string w; ss >> w;) { ws.push_back(w); }
+    std::ranges::reverse(ws);
+    std::string back;
+    for (const std::string& w : ws) { back += (back.empty() ? "" : " ") + w; }
+    context.Clear();
+    std::string got = Translate(back);
+    t.Check(got == want, "mirrored: " + back, "want: " + want + "\n  got:  " + got);
+  }
+  tai.Mirror();
 }
 
 //Canonical text (Data/say.txt): input => what the system says for its meaning, and that it reads back
@@ -1061,6 +1098,8 @@ int main(int argc, char** argv) {
     Tally t;
     TypeTree dict = tree;  //generic sentences teach the tree as they're read: each group starts from the dictionary
     RunParseTests(dir + "/tests.txt", verbose, t);
+    tree = dict;
+    RunMirrorTests(dir, tai, t);
     tree = dict;
     RunTreeTests(t);
     tree = dict;

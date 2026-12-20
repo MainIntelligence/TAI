@@ -400,6 +400,22 @@ struct Tai {
     wtypes.orders = &lex.orders;
     return Fail(wtypes.Load(lex.LangDir(dir) + "/types.txt"), "can't load " + lex.LangDir(dir) + "/types.txt");
   }
+  /* The language's mirror image: every order in grammar.txt read backwards, and types.txt's slashes resolved again by
+     them (Types.h DIRECTIONS), so reading takes sentences said back to front. Mirror() again turns it back. A test
+     that reading goes by the order tables and not by left and right (Data/mirror.txt; Parser.h CombineItems) */
+  bool mirrored = false;
+  bool Mirror() {
+    for (auto& [n, slots] : lex.orders) { std::ranges::reverse(slots); }
+    TypeTable t;  //types listed in the same order: the dictionary's senses keep their type ids
+    t.orders = &lex.orders;
+    if (!t.Load(lex.LangDir(dir) + "/types.txt")) {
+      for (auto& [n, slots] : lex.orders) { std::ranges::reverse(slots); }
+      return Fail(false, "can't load " + lex.LangDir(dir) + "/types.txt mirrored");
+    }
+    wtypes = std::move(t);
+    mirrored = !mirrored;
+    return true;
+  }
   //bool LoadIrregular() { return Fail(lex.LoadIrregular(dir + "/irregular.txt"), "can't load " + dir + "/irregular.txt"); }
   bool LoadIrregular() { return Fail(lex.LoadIrregular(lex.LangDir(dir) + "/irregular.txt"), "can't load " + lex.LangDir(dir) + "/irregular.txt"); }
 

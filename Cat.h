@@ -123,6 +123,22 @@ inline uint32_t CAT_PASSVP = ParseCat("Spss\\NP");  //its passive: what was bake
 inline uint32_t CAT_SINGVP = ParseCat("Sing\\NP");  //an -ing verb phrase (was Parser.h's)
 //These are English's directions; types.txt category lines name them in the grammar's (Types.h DIRECTIONS)
 
+/* The slashes the parser's own rules ask (Parser.h CombineItems): true when the argument comes first (\). English's
+   are the defaults; types.txt's slash lines set them by grammar.txt's orders (Types.h DIRECTIONS, TypeTable::Load) */
+struct SlashDirs {
+  bool subj = true;    //a verb's subject: I ran
+  bool obj = false;    //its objects, and the side gaps are left on: ate _
+  bool post = true;    //modifiers after the verb phrase: ran to him (and the gap a fronted one fills)
+  bool pre = false;    //fronted, before the clause it takes: to him I talked, that book I read
+  bool pobj = false;   //a preposition's object: to him
+  bool rhead = true;   //a relative or noun modifier's head: the apple (that) you ate
+  bool avp = false;    //an asked auxiliary's verb phrase: did you + talk
+  bool wh = false;     //a question word's clause: whom + did you talk to
+  bool conjl = true;   //coordination: X + and X
+  bool conjr = false;  //and + X
+};
+inline SlashDirs dirs;
+
 //Verb forms other than finite S: bare, to-infinitive, -ing, participle
 inline bool IsVerbForm(uint32_t c) { return c == CAT_SB || c == CAT_STO || c == CAT_SING || c == CAT_SEN || c == CAT_SPSS; }
 
