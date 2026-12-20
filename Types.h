@@ -179,7 +179,7 @@ struct TypeTable {
     }
     //and the slashes its rules ask (Cat.h SlashDirs)
     for (auto [n, d] : std::initializer_list<std::pair<const char*, bool*>>{{"subj", &dirs.subj}, {"obj", &dirs.obj}, {"post", &dirs.post},
-           {"pre", &dirs.pre}, {"pobj", &dirs.pobj}, {"rhead", &dirs.rhead}, {"avp", &dirs.avp}, {"wh", &dirs.wh}, {"conjl", &dirs.conjl}, {"conjr", &dirs.conjr}}) {
+           {"pre", &dirs.pre}, {"pobj", &dirs.pobj}, {"rhead", &dirs.rhead}, {"avp", &dirs.avp}, {"wh", &dirs.wh}, {"conjl", &dirs.conjl}, {"conjr", &dirs.conjr}, {"rise", &dirs.rise}}) {
       if (auto it = slashes.find(n); it != slashes.end()) { *d = it->second == '\\'; }
     }
     return ok;

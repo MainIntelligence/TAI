@@ -136,6 +136,7 @@ struct SlashDirs {
   bool wh = false;     //a question word's clause: whom + did you talk to
   bool conjl = true;   //coordination: X + and X
   bool conjr = false;  //and + X
+  bool rise = true;    //a rise (a written ?) after its sentence: is it red? (grammar.txt order asked)
 };
 inline SlashDirs dirs;
 
