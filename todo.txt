@@ -1008,7 +1008,9 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //  casual (Speak::Fuse); World::NoteRegister counts a sentence's, a strict majority)
  //PROBLEM: whom isn't formal, nor contractions casual; fused forms are counted with the next sentence absorbed (done:
  //  grammar.txt register formal: whom; Heard.regs per token, each sentence its own: regsHeard)
- PROBLEM: contractions (don't, I'd) aren't casual: they're neutral in most speech, casual only beside formal words
+ //PROBLEM: contractions (don't, I'd) aren't casual: they're neutral in most speech, casual only beside formal words
+ //  (done: Token.h marks each contraction heard (=contracted, =joined), World::NoteRegister takes a formal word's vote
+ //  back for each: whom don't you like? says nothing; never counted casual; replies never contract)
  //PROBLEM: few register words; WordNet doesn't mark register (done: reside obtain depart inquire residence formal,
  //  folks buddy casual; WordNet's usage domains, colloquialism slang casual, disparagement obscenity rude: a register's
  //  usage prop, Tai::UsageRegister, Tai::UsageOf; looked-up words take it)
@@ -1018,7 +1020,12 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //PROBLEM: politeness isn't chosen by who's listening (a stranger, a child), only by warmth; would you kindly ...? isn't read
  //  (done: polite to whoever talks formally, Tai::AskFlavor; kindly's register opened by asked and pleasing together,
  //  Extract probes what the choices made open; choices only on the meaning's own terms)
- PROBLEM: politeness to strangers or children isn't chosen (who they are to it isn't known)
+ //PROBLEM: politeness to strangers or children isn't chosen (who they are to it isn't known) (done: World.h
+ //  ACQUAINTANCE: everyone's a stranger, asked politely, until it knows who they are (something said of them, their
+ //  register or politeness heard, ACQUAINT_AT sentences); then as they talk: polite if they were (please, could you:
+ //  Parser::politeOf), formal, else plainly; a child is matched by how they talk)
+ PROBLEM: acquaintance is per conversation (heardFrom, politeFrom aren't in life.txt); someone known from before is
+   known again only by what's remembered of them (facts)
  //PROBLEM: a title without a name (yes, sir; thank you, madam: a vocative) isn't read; Dr / Professor are kinds, not
  //  titles (done: VOCATIVE(utterance, who), Parser::Close, VOC_PEN, VOC_COMMA_W; sir madam thing.address; form mark
  //  early-address; Dr Professor titles)
@@ -1033,15 +1040,32 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //  can you tell me); hints (it's cold in here: close the window) and would you mind ...? aren't read; a request the
  //  mind could do (can you tell me a story?) isn't done, only answered (done: would / do you mind X-ing?,
  //  indirect:minded; can you tell me the story ...? is told: World's story requests take the meant command)
- PROBLEM: hints (it's cold in here: close the window) aren't read: what would help the speaker isn't inferred from a
-   state they mention
+ //PROBLEM: hints (it's cold in here: close the window) aren't read: what would help the speaker isn't inferred from a
+ //  state they mention (done: World.h HINTS: a negative state of the speaker or where they are, now, with the
+ //  dictionary's remedy (cold: closing window; bored: telling story; confused, not understanding: explaining) hints at
+ //  that act: done if it's this mind's (an act of saying: a story it knows told, I will explain), else suggested (You
+ //  could close the window.); Tai::Hints, test mode hints:)
+ PROBLEM: remedies are the dictionary's; what would help isn't worked out from causes (CHANGES, PAIRS) or a goal's
+   means, and whether the speaker can do it (is there a window?) isn't checked
  //PROBLEM: FLAVOR phase 5: attitude (sarcasm and irony as guesses, emphasis, stance; recounting as said) (done:
  //  stance adverbs, flavor stance:fortunately, mid-stance; World.h ATTITUDE: Fact.said, the speaker's feeling, recounted
  //  so; sarcasm a guess, praise of what went badly, sarcastic:great, SARCASM_SURE, sympathy; Tai::Attitudes)
  //PROBLEM: facts don't keep the flavor they were said with (Flavor.h) (done: attitude marks, Fact.said)
- PROBLEM: facts keep only attitude (stance, sarcasm), not register or information structure: recounts are neutral
- PROBLEM: sarcasm is read only as praise of what went badly; irony of other kinds (what a lovely day, when it rains;
-   yeah right; overstatement) and its tone of voice aren't; a bare great. after a story sentence is heard as part of it
+ //PROBLEM: facts keep only attitude (stance, sarcasm), not register or information structure: recounts are neutral
+ //  (done: Fact.words / heardAs, this conversation's: World::AsSaid extracts how it was put when recounted: To Mary
+ //  John gave a book. You're happy.; Heard.lastSaid keeps contractions)
+ PROBLEM: AsSaid's marks are paths into what was read; CanonTerm moves not (it isn't big: be(it, not(big)) read,
+   not(be(it, big)) kept), so a contraction there isn't recounted (Flavor.h's path PROBLEM)
+ //PROBLEM: sarcasm is read only as praise of what went badly; irony of other kinds (what a lovely day, when it rains;
+ //  yeah right; overstatement) and its tone of voice aren't; a bare great. after a story sentence is heard as part of it
+ //  (done: what went badly includes a state the speaker's kind avoids, theirs or where they are (it is cold), and the
+ //  weather that brings one (raining brings wet); exclamations, what a lovely day (types.txt interjection.exclaim,
+ //  Parser::Settle: it is a lovely day, form mark exclaimed); great. alone (form mark elided, Speak::Unelided); yeah
+ //  right: no, the dictionary's sarcastic word, disbelief of what someone else told (World::Disbelieve); a piece after
+ //  a pause is its own sentence (Parser::FirstSentence))
+ PROBLEM: overstatement (I just love waiting for hours) isn't read as irony; tone of voice needs speech
+ PROBLEM: an ironic word is said back as its concept's word (what a lovely day: what a wonderful day): a mark's value
+   is a concept, not the synonym heard
  FEATURES (World.h): qualities and properties as one feature model
  //PROBLEM: absolute qualities (adjective classes) and properties (World.h PROPERTIES) were two mechanisms: properties all-or-nothing (an exception unlinked the kind), never partial (most dogs bark made none), never named (done: one feature model, World.h FEATURES: FeatureClass, FeatureOf, ClassFor, TellFeature, StatedClass; links with shares estimated by one Count; SlotEntries through partial and none links; Infer's DeriveFeature; one knowledge mask; NamesKind names properties: things that bark are barkers)
  //PROBLEM: relative adjectives (big, old: measured, MEASURES) and denying ones (fake) aren't feature classes (done: every adjective is one; a relative link is against the kind's kind, one per scale, measured, not estimated or had by members; decoys are fake)

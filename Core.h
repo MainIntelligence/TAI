@@ -189,7 +189,9 @@
   X(unmarried, "unmarried", "") \
   X(stance, "stance", "P:pragmatic") \
   X(stance_adverb, "stance adverb", "P:adverb") \
-  X(mid_stance, "mid-stance", "P:form")
+  X(mid_stance, "mid-stance", "P:form") \
+  X(exclaimed, "exclaimed", "P:form") \
+  X(elided, "elided", "P:form")
 
 struct CoreIds {
 #define CORE_FIELD(id, key, spec) uint32_t id = 0;

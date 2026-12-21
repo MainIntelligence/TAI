@@ -153,11 +153,18 @@ struct Parser {
       bool numeric = Numeric(t);
       uint32_t s = ArgSense(t);
       bool noun = s && tree.BranchNode(tree.senses[s].node) == CORE(noun);
-      if (!numeric && !noun) { return true; }  //nothing known of it
+      std::vector<uint32_t> refs;  //a pronoun's: what's said of it is about (it: a thing, so it is cold isn't blunt); not what it refers to (I am cold: either)
+      for (const char* key : {"describes"}) {
+        if (const Prop* p = s && !noun && tree.BranchNode(tree.senses[s].node) == CORE(pronoun) ? tree.PropOf(tree.senses[s].node, key) : nullptr) {
+          for (const std::string& w : p->words) { if (uint32_t r = tree.Find(w, err)) { refs.push_back(r); } }
+        }
+      }
+      if (!numeric && !noun && refs.empty()) { return true; }  //nothing known of it
       known++;
       for (uint32_t n : (*ex)[0]) {
         if (numeric && num && (num == n || tree.IsAnc(num, n))) { return true; }
         if (noun && tree.IsA(s, n)) { return true; }
+        for (uint32_t r : refs) { if (tree.Is(r, n)) { return true; } }
       }
       return false;
     };
@@ -937,6 +944,16 @@ struct Parser {
      //(done: World::LearnParticle)
      //PROBLEM: a verb that learned a particle takes it before any object (ran down the hill: the hill run down) (done:
      //a verb of moving takes a particle before an object only when the object is known and no place) */
+  //Concept n as its word in a meaning (being: be), 0 if the language has none
+  static uint32_t WordOfNode(uint32_t n) {
+    uint32_t s = tree.WordFor(n, language);
+    return s ? MkWord(tree.senses[s].sym, s) : 0;
+  }
+  //Is t a noun phrase with the indefinite article (a lovely day)?
+  static bool IsIndefinite(uint32_t t) {
+    Term x = terms.Get(t);
+    return x.k == TK::App && x.args.size() == 2 && NodeOfSym(x.args[0]) == CORE(a);
+  }
   static uint32_t Settle(uint32_t t) {
     Term x = terms.Get(t);
     if (x.k != TK::App) { return t; }
@@ -962,12 +979,16 @@ struct Parser {
         return MkApp(c.args[0], ca);
       }
     }
+    if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(what) && IsIndefinite(a[0])) {  //what a lovely day: it is a lovely day, exclaimed (Speak.h ATTITUDE)
+      uint32_t be = WordOfNode(CORE(being)), it = WordOfNode(CORE(it));
+      if (be && it) { return MkApp(MkSym(syms.Get("PRESENT")), {MkApp(be, {it, a[0]})}); }
+    }
     if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.IsAnc(tree.senses[hx.s].node, CORE(stance_adverb)) && IsClausal(a[0])) {  //fortunately the dog ran: the dog ran, glad of it (Speak.h ATTITUDE)
       stanceOf = tree.senses[hx.s].node;
       return a[0];
     }
     if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(even_focus)) { return a[0]; }
-    if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(please)) { return a[0]; }  //please sit: sit, polite (Speak.h POLITENESS)  //even the dog: the dog, emphasized (Speak.h CONTRAST AND EMPHASIS)
+    if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(please)) { politeOf = true; return a[0]; }  //please sit: sit, polite (Speak.h POLITENESS)  //even the dog: the dog, emphasized (Speak.h CONTRAST AND EMPHASIS)
     if (a.size() == 2 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(as_for) && IsClausal(a[0])) {  //as for the dog, it ran
       if (uint32_t r = Resume(a[0], a[1])) { return r; }
     }
@@ -993,6 +1014,7 @@ struct Parser {
      a guess, and World picks (can you swim? asks whether it can: World.h SPEECH ACTS) */
   static inline std::map<uint32_t, uint32_t> literal;  //meant => the reading as said, for utterances read as another act
   static inline uint32_t stanceOf = 0;  //the stance adverb Settle took off what was read last (fortunately: World keeps it, ATTITUDE)
+  static inline bool politeOf = false;  //what was read last was put politely: please / kindly, or a request put as another act (World.h ACQUAINTANCE)
   static bool IsNode(uint32_t t, uint32_t n) { return n && NodeOfSym(t) == n; }
   static bool Modal(uint32_t h) { return IsNode(h, CORE(can)) || IsNode(h, CORE(could)) || IsNode(h, CORE(would)); }
   //The clause asked of you (can you X?, will you X?): X, 0 if it isn't one
@@ -1062,6 +1084,7 @@ struct Parser {
       }
     }
     if (!out) { return t; }
+    politeOf = true;  //asked, not told: put politely (World.h ACQUAINTANCE)
     literal[out] = t;
     return out;
   }
@@ -1527,7 +1550,10 @@ struct Parser {
       std::vector<int> cuts;  //segment ends, in order
       for (int j = e; j > 0; j = back[j]) { cuts.insert(cuts.begin(), j); }
       int c = 0;
-      while (c + 1 < cuts.size() && !whole[cuts[c + 1]]) { c++; }  //trailing pieces stay with it: I ate it the (a broken sentence)
+      //while (c + 1 < cuts.size() && !whole[cuts[c + 1]]) { c++; }  //trailing pieces stay with it: I ate it the (a broken sentence)
+      //PROBLEM: a bare great. after a story sentence is heard as part of it (my car broke great) (done: a piece after a
+      //pause is said on its own: my car broke. great.)
+      while (c + 1 < cuts.size() && !whole[cuts[c + 1]] && !(pause && (*pause)[from + cuts[c] - 1])) { c++; }  //trailing pieces stay with it: I ate it the (a broken sentence), unless the speaker paused before them
       int first = cuts[c];
       //if (first < e || n == total) { return first; }
       /* A plan whose last sentence ends near the window's edge may have been cut short there (prove that if x is
@@ -1696,6 +1722,7 @@ struct Heard {
   std::vector<bool> comma;        //a short pause before this token (a written ,: grammar.txt comma), inside a sentence
   std::vector<std::string> regs;  //the register this token is said in by grammar (whom: formal; a fused form's first word: wanna casual), "" if none
   std::vector<std::string> lastRegs;  //Next's sentence's registers by its words (World::NoteRegister, through regsHeard)
+  std::string lastSaid;               //Next's sentence as it was said: its contractions joined (World::AsSaid recounts it so)
   int at = 0;                     //the next sentence starts here
 
   bool Done() const { return at >= toks.size(); }
@@ -1707,10 +1734,18 @@ struct Heard {
     //std::vector<std::string> out(toks.begin() + at, toks.begin() + at + n);
     std::vector<std::string> out;  //its words, its commas between them (Parser::Parse hears them as pauses)
     lastRegs.clear();
+    lastSaid.clear();
     for (int i = at; i < at + n; i++) {
       if (i > at && comma[i]) { out.push_back(lex.RoleWord("comma")); }
       out.push_back(toks[i]);
       if (i < regs.size() && !regs[i].empty()) { lastRegs.push_back(regs[i]); }
+    }
+    for (int i = at; i < at + n; i++) {  //as said: a contraction joined again (doesn't, I'm: Token.h marks them)
+      std::string w = toks[i];
+      if (i > at && comma[i]) { lastSaid += lex.RoleWord("comma"); }
+      if (i + 1 < at + n && i < regs.size() && regs[i] == "contracted") { w = ContractNot(w); i++; }
+      else if (i + 1 < at + n && i < regs.size() && regs[i] == "joined" && !lex.JoinedForm(toks[i + 1]).empty()) { w += lex.JoinedForm(toks[i + 1]); i++; }
+      lastSaid += (lastSaid.empty() ? "" : " ") + w;
     }
     at += n;
     //if (rise[at - 1]) { out.push_back("?"); }
@@ -1733,7 +1768,8 @@ inline Heard Hear(const std::string& text) {
   std::vector<std::string> words = Tokenize(text, true);
   markFused = false;
   for (const std::string& w : lex.Phrases(lex.Numbers(words))) {
-    if (!w.empty() && w[0] == FUSED_MARK) { fusedReg = lex.RegisterOf(w.substr(1)); continue; }
+    //if (!w.empty() && w[0] == FUSED_MARK) { fusedReg = lex.RegisterOf(w.substr(1)); continue; }
+    if (!w.empty() && w[0] == FUSED_MARK) { fusedReg = w.size() > 1 && w[1] == '=' ? w.substr(2) : lex.RegisterOf(w.substr(1)); continue; }  //=contracted: a form (Token.h)
     //if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; } continue; }
     //if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; h.pause.back() = true; } continue; }  //a voice rises, then stops: how did the pig feel? how did the wolf feel?
     if (lex.InRole("rise", w)) {  //a voice rises, then stops: how did the pig feel? how did the wolf feel? (grammar.txt rise)

@@ -210,7 +210,8 @@ struct Speaker {
     //return tree.BranchNode(n) == CORE(action) ? VerbLemma(n) : tree.Called(n, language);  //its word in the language spoken, not its key
     std::string w = tree.BranchNode(n) == CORE(action) ? VerbLemma(n) : tree.Called(n, language);  //its word in the language spoken, not its key
     if (chosen.contains(t)) { return Lower(tree.Spell(x.s)); }  //kindly, picked so (SPEECH ACTS)
-    if (uint32_t o = Ironic(t, n)) { return tree.Called(o, language); }  //that is bad, sarcastically: that is great (ATTITUDE)
+    //if (uint32_t o = Ironic(t, n)) { return tree.Called(o, language); }  //that is bad, sarcastically: that is great (ATTITUDE)
+    if (uint32_t o = Ironic(t, n)) { return HeardCalled(o); }  //that is bad, sarcastically: that is great (ATTITUDE); what a lovely day
     if (uint32_t r = Register(t, n)) { return Lower(tree.Spell(tree.WordIn(n, language, r))); }  //kid: child, casual (REGISTER)
     std::string own = Lower(tree.Spell(x.s));
     //if (own != w && tree.senses[x.s].lang == language && Marked(t, CORE(own_word))) { return own; }  //afterwards, as said (FLAVOR)
@@ -292,9 +293,24 @@ struct Speaker {
     uint32_t sc = tree.nodes[n].parent;
     for (uint32_t k = 1; k < tree.nodes.size(); k++) {
       if (tree.nodes[k].parent != sc || !tree.nodes[k].live || !tree.Flag(k, "high")) { continue; }
-      if (HeardWord(Lower(tree.Called(k, language))) && (Marked(t, k) || MarkedWhole(k))) { return k; }
+      //if (HeardWord(Lower(tree.Called(k, language))) && (Marked(t, k) || MarkedWhole(k))) { return k; }
+      if (!HeardCalled(k).empty() && (Marked(t, k) || MarkedWhole(k))) { return k; }  //lovely: wonderful's
     }
     return 0;
+  }
+  //A reading of an adjective alone (great.) as what it says: that is great (World::Sarcastic reads it so)
+  static uint32_t Unelided(uint32_t t) {
+    if (T(t).k != TK::Sym || BranchNode(t) != CORE(adjective)) { return t; }
+    return MkApp(MkSym(syms.Get("PRESENT")), {MkApp(WordOf(CORE(being)), {WordOf(CORE(that_something)), t})});
+  }
+  //The word of concept n heard (wonderful: lovely, if that was said), "" if none of its words was (any, when not hearing)
+  static std::string HeardCalled(uint32_t n) {
+    std::string w = Lower(tree.Called(n, language));
+    if (!hearing || HeardWord(w)) { return w; }
+    for (uint32_t s : tree.nodes[n].syns) {
+      if (tree.IsWord(s) && tree.senses[s].lang == language && HeardWord(Lower(tree.Spell(s)))) { return Lower(tree.Spell(s)); }
+    }
+    return "";
   }
   //t as it reads when said sarcastically: each low word marked so as its praise (that is bad => that is great)
   static uint32_t Unironic(uint32_t t) {
@@ -307,7 +323,8 @@ struct Speaker {
     if (x.k != TK::App) { return t; }
     std::vector<uint32_t> a;
     for (size_t i = 1; i < x.args.size(); i++) { a.push_back(Unironic(x.args[i])); }
-    return MkApp(x.args[0], a);
+    //return MkApp(x.args[0], a);
+    return MkApp(Unironic(x.args[0]), a);  //a bad day: the adjective's the head
   }
   static inline std::set<uint32_t> stancing;  //clauses being said with their stance (said inside without it)
   bool Stanced(uint32_t t, std::string& out) {
@@ -958,6 +975,15 @@ struct Speaker {
       }
       return false;
     }
+    //great.: what just happened judged by the word alone (form mark elided); what a lovely day: it is one, exclaimed (ATTITUDE)
+    if (p.present && !p.question && !p.neg && !p.modal && !p.command && p.mods.empty() && c.k == TK::App && c.args.size() == 3 && NodeOf(c.args[0]) == CORE(being) && T(c.args[1]).k == TK::Sym) {
+      uint32_t sb = NodeOf(c.args[1]), o = c.args[2];
+      if (sb == CORE(that_something) && T(o).k == TK::Sym && BranchNode(o) == CORE(adjective) && Marked(t, CORE(elided))) { out = Word(o); return true; }
+      if (sb == CORE(it) && Parser::IsIndefinite(o) && Marked(o, CORE(exclaimed))) {
+        out = Order("exclaimed", {{"exclaim", Word(WordOf(CORE(what)))}, {"object", NP(o)}});
+        return true;
+      }
+    }
     //if (p.question || p.neg || p.modal || p.command || p.whadv || !(p.past || p.present || p.future) || c.k != TK::App || !IsClause(p.core)) { return false; }
     if (p.question || p.modal || p.command || p.whadv || !(p.past || p.present || p.future) || c.k != TK::App || !IsClause(p.core)) { return false; }
     uint32_t subj = c.args.size() > 1 ? c.args[1] : 0;
@@ -1488,7 +1514,7 @@ struct Speaker {
     std::vector<std::string> cands = Cands(t);
     for (const std::string& s : cands) {
       bool full;
-      uint32_t back = ReadBack(s, full);
+      uint32_t back = Unelided(ReadBack(s, full));
       if (full && (TermStr(CanonTerm(back), true) == want || TermStr(CanonTerm(back), true) == want2)) { exact = true; return s; }
       std::string low = s;  //X is even: the capital is ours (Finish), not a name's
       low[0] = std::tolower((unsigned char)low[0]);

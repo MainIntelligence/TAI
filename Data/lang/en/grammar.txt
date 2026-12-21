@@ -77,7 +77,7 @@ fused ain't casual: has not
 fused ain't casual: have not
 joined 'd: would had
 //The form choices English makes (Flavor.h, Speak.h FLAVOR: Speak makes only these, Extract looks only for these)
-form-choices: own-word that-said contracted uninverted spelled digits dashed of-phrase early-adverb floated piped to-phrase early-particle number-run joined pseudo-cleft as-for dislocated unstressed worded trailing early-address willing pleasing mid-stance
+form-choices: own-word that-said contracted uninverted spelled digits dashed of-phrase early-adverb floated piped to-phrase early-particle number-run joined pseudo-cleft as-for dislocated unstressed worded trailing early-address willing pleasing mid-stance exclaimed elided
 
 //Numbers said in words (Lexicon.h NUMBERS): two thousand and five, hundreds of thousands, a hundred, two point five,
 //from two to five, between two and five, one thousand two thousand (or)
@@ -117,6 +117,7 @@ order dislocated: topic comma clause
 order emphasized: marker phrase
 order polite-first: please clause
 order stance-first: stance comma clause
+order exclaimed: exclaim object
 order address-last: utterance comma address
 order address-first: address comma utterance
 order polite-last: clause comma please

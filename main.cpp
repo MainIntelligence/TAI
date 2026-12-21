@@ -226,7 +226,7 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     size_t arrow = line.find("=>");
     if (line.empty() || line.starts_with("//") || arrow == std::string::npos) { continue; }
     std::string input = line.substr(0, arrow), want = line.substr(arrow + 2), mode;
-    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:", "turns:", "thinking:", "personality:", "implies:", "forget:", "feels:", "attitudes:", "expects:", "whys:", "explains:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
+    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:", "turns:", "thinking:", "personality:", "implies:", "forget:", "feels:", "attitudes:", "hints:", "expects:", "whys:", "explains:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
     while (!input.empty() && input.back() == ' ') { input.pop_back(); }
     while (!input.empty() && input.front() == ' ') { input.erase(0, 1); }
     while (!want.empty() && std::isspace((unsigned char)want.front())) { want.erase(0, 1); }
@@ -286,6 +286,8 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
       for (const std::string& c : tai.Emotions()) { got += (got.empty() ? "" : " | ") + c; }
     } else if (mode == "attitudes:") {  //what was told with a stance or sarcastically (World.h ATTITUDE)
       for (const std::string& c : tai.Attitudes()) { got += (got.empty() ? "" : " | ") + c; }
+    } else if (mode == "hints:") {  //what negative states told hinted at, done or suggested (World.h HINTS)
+      for (const std::string& c : tai.Hints()) { got += (got.empty() ? "" : " | ") + c; }
     } else if (mode == "implies:") {  //what its conclusions imply, thought (World.h SHARING)
       for (const std::string& c : tai.Implications()) { got += (got.empty() ? "" : " | ") + c; }
     } else if (mode == "personality:") {  //its traits after the text, in the situation it's in (World.h PERSONALITY)
@@ -345,7 +347,7 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     std::string a = tai.Step(), q = tai.Step();
     tai.Answer("a zorp is for cutting wood");
     std::string after = tai.Step();
-    t.Check(a == "A zorp is a tool." && q == "What is a zorp used for?" && after != q && tai.asking.empty(), "a question interrupts idle thought, its answer ends what was asked",
+    t.Check(a == "A zorp is a tool." && q == "Could you tell me what a zorp is used for?" && after != q && tai.asking.empty(), "a question interrupts idle thought, its answer ends what was asked",
             "got: " + a + " | " + q + " | " + after);
     tree = before;
   }
@@ -723,7 +725,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     tai.Forget();
     tai.Forget();  //goals every animal has (World.h KIND GOALS)
     std::vector<std::string> wd = tai.Wants("dog");
-    t.Check(wd.size() == 2 && wd[0] == "A dog wants to live." && wd[1] == "A dog does not want to be hungry or thirsty or tired or cold.", "Wants: a kind's standing goals", wd.empty() ? "" : wd[0] + " | " + wd.back());
+    t.Check(wd.size() == 2 && wd[0] == "A dog wants to live." && wd[1] == "A dog does not want to be hungry or thirsty or tired or cold or wet.", "Wants: a kind's standing goals", wd.empty() ? "" : wd[0] + " | " + wd.back());
     tai.curious = false;
     tai.Forget();
   }

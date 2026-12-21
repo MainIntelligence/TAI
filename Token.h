@@ -50,6 +50,7 @@ inline void PushWord(std::vector<std::string>& out, const std::string& w) {
     return;
   }
   if (std::string base = UncontractNot(low); !base.empty()) {  //doesn't => does not (grammar.txt not-joined)
+    if (markFused) { out.push_back(std::string(1, FUSED_MARK) + "=contracted"); }  //heard: a contraction (World::NoteRegister: not formal)
     out.push_back(std::isupper((unsigned char)w[0]) ? std::string(1, std::toupper((unsigned char)base[0])) + base.substr(1) : base);
     out.push_back(lex.RoleWord("negation"));
     return;
@@ -72,6 +73,7 @@ inline void PushWord(std::vector<std::string>& out, const std::string& w) {
     //  }
     //}
     if (const std::vector<std::string>& ws = lex.JoinedWords(suf); !ws.empty()) {  //I'm => I am; he's => he 's: is, has (Lexicon.h JOINED)
+      if (markFused && ws.size() == 1) { out.push_back(std::string(1, FUSED_MARK) + "=joined"); }  //heard joined (World::NoteRegister: not formal); 's may be a possessive
       out.push_back(w.substr(0, ap));
       out.push_back(ws.size() == 1 ? ws[0] : suf);
       return;

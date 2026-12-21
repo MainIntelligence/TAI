@@ -492,9 +492,12 @@ struct Tai {
       //rs.push_back(::Read(h.Next(), verbose, learn));
       std::vector<std::string> sen = h.Next();
       Parser::stanceOf = 0;
+      Parser::politeOf = false;
       rs.push_back(::Read(sen, verbose, learn));
       world.stanceHeard = std::exchange(Parser::stanceOf, 0);  //fortunately: what the speaker thinks of it (World.h ATTITUDE)
+      world.politeHeard = std::exchange(Parser::politeOf, false);  //please, could you ...?: their tone (World.h ACQUAINTANCE)
       regsHeard = h.lastRegs;  //its words' registers (wanna, whom), for World::NoteRegister
+      std::string asSaid = h.lastSaid;
       //if (rs.back().full) { world.heard = rs.back().toks; world.Absorb(rs.back().terms[0]); NoteLetters(rs.back().terms[0]); }
       if (!rs.back().full) { continue; }
       uint32_t t = rs.back().terms[0];
@@ -515,6 +518,7 @@ struct Tai {
       world.heard = rs.back().toks;
       world.Absorb(t);
       NoteLetters(t);
+      if (world.absorbed.size() == a0 + 1 && told) { world.Worded(world.absorbed.back(), asSaid, t); }  //one fact from it: how it was put, for recounting it so (World::AsSaid)
       if (kept) { journal.back().became.assign(world.absorbed.begin() + std::min(a0, world.absorbed.size()), world.absorbed.end()); }
     }
     return rs;
@@ -953,6 +957,7 @@ struct Tai {
     if (!r.full || r.terms.size() != 1) { return false; }
     uint32_t t = r.terms[0];
     if (Speaker::IsClause(t) || waiting || World::Praise(t)) { return true; }  //good job: praise (World.h SHARING)
+    if (World::T(t).k == TK::Sym && World::Goodness(t)) { return true; }  //great.: that is great, said of what just happened (World.h ATTITUDE)
     uint32_t h = World::T(t).k == TK::App ? World::Head(t) : t;
     std::string n = World::T(h).k == TK::Sym ? World::Name(h) : "";
     return n == "QUESTION" || n == "COMMAND" || Speaker::Branch(h) == "interjection" || Speaker::Branch(h) == "conjunction";
@@ -1396,6 +1401,21 @@ struct Tai {
     return "";
   }
   //The register replies to the listener are said in (World.h REGISTER: as they talk), "" if none heard
+  /* What was hinted at (World.h HINTS), one per hint: the state told, then what it said or did about it: It is cold in
+     here. => You could close the window. / You are bored. => Tell me a story. (done) */
+  std::vector<std::string> Hints() {
+    std::vector<std::string> out;
+    std::vector<bool> said(world.ents.size(), true);
+    for (auto [r, act] : world.hints) {
+      std::string s = SayTerm(world.Speakable(r, said)) + " => ";
+      if (World::Name(World::Head(act)) == "COMMAND") { s += SayTerm(act) + " (done)"; }  //asked of it: Explain.
+      else { s += SayTerm(act); }
+      out.push_back(s);
+    }
+    return out;
+  }
+  //Does it know anything of who it's talking to (World.h ACQUAINTANCE)? A stranger is asked politely
+  bool Acquainted() { return world.Acquainted(world.listener); }
   std::string ListenerRegister() {
     auto it = world.registers.find(world.listener);
     return it == world.registers.end() ? "" : tree.Name(it->second);
@@ -1588,14 +1608,15 @@ struct Tai {
   }
   std::string SayTerm(uint32_t t) { Speaker sp; bool ok; return sp.Say(t, ok); }
   /* How it asks someone what it wonders (World.h SPEECH ACTS): warm enough (warmth at least POLITE_AT), or to
-     someone who talks formally, asked politely and indirectly, could you tell me ...?; else plainly. In the
-     listener's register either way */
+     a stranger or someone who talks politely or formally (World.h ACQUAINTANCE), asked politely and indirectly,
+     could you tell me ...?; else plainly. In the listener's register either way */
   static constexpr double POLITE_AT = 0.5;
   Flavor AskFlavor() {
     Flavor fl = world.ReplyFlavor();
     //if (world.Trait("warmth") >= POLITE_AT) {
-    bool formal = std::ranges::any_of(fl.marks, [](const ::Mark& m) { return m.feat == CORE(formal); });  //they talk formally: asked as they would
-    if (world.Trait("warmth") >= POLITE_AT || formal) {
+    //bool formal = std::ranges::any_of(fl.marks, [](const ::Mark& m) { return m.feat == CORE(formal); });  //they talk formally: asked as they would
+    //if (world.Trait("warmth") >= POLITE_AT || formal) {
+    if (world.Trait("warmth") >= POLITE_AT || world.PoliteTo(world.listener)) {  //a stranger, or as they talk
       ::Mark a;
       a.feat = CORE(indirect);
       a.val = CORE(asked);

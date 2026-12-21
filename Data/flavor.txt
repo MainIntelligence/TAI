@@ -144,3 +144,9 @@ frankly I am tired => PRESENT(be(I, tired)) {stance:frankly}
 my car broke. that is great => PRESENT(be(that, bad)) {sarcastic:great 1.2}
 the dog ate my homework. that was wonderful => PAST(be(that, bad)) {sarcastic:wonderful 1.2}
 the cat sat. that is great => PRESENT(be(that, great)) {}
+//Open problems after phase 5: exclamations (what a lovely day: it is one, exclaimed), an evaluation alone (great.: elided), other irony
+what a wonderful day => PRESENT(be(it, a(wonderful(day)))) {exclaimed 1.2}
+it is raining. what a wonderful day => PRESENT(be(it, a(bad(day)))) {sarcastic:wonderful 1.2.1.0, exclaimed 1.2}
+it is snowing. it is a great day => PRESENT(be(it, a(bad(day)))) {sarcastic:great 1.2.1.0}
+my car broke. great => PRESENT(being(that, bad)) {sarcastic:great 1.2, elided}
+yeah right => yeah right() {sarcastic 0}

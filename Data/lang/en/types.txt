@@ -189,6 +189,8 @@ operator          (NP|left:NP)|right:NP            \b.\a.$(a, b)
 
 //Interjections ()
 interjection      INTJ                  $()
+//An exclamation of a noun phrase (what a lovely day): it is one, exclaimed (Parser::Settle, Speak.h ATTITUDE)
+interjection.exclaim  INTJ|mod:NP       \n.$(n)
 interjection  S|pre:S                   \x.$(x)
 interjection      NP          @0.5      $
 

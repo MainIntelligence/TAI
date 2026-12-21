@@ -135,13 +135,15 @@ struct Fact {
   std::vector<uint32_t> onlys;  //only the dog ran: the referent (@3) nothing else in its place does; the dog only ran: its verb, the
                                 //only thing it did; both, told both ways (World.h ONLY)
   Flavor said;                  //the attitude it was told with (fortunately: stance; sarcastic): recounted so (ATTITUDE)
+  std::string words;            //the sentence it was told in, this conversation (not kept: Tai::Understand), and
+  uint32_t heardAs = 0;         //what was read from it: how it was said is worked out from them when recounted (Recount)
   bool Heard() const { return !just.empty(); }
   int seen() const { int n = 0; for (const Just& j : just) { n += j.times; } return n; }
   bool operator==(const Fact&) const = default;
 };
 
 //What World::Note watches whole (the rest of its state: its vectors are banks)
-#define WORLD_REST(X) X(speaker) X(clock) X(proved) X(wanted) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers)
+#define WORLD_REST(X) X(speaker) X(clock) X(proved) X(wanted) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers) X(heardFrom) X(politeFrom) X(hints)
 
 struct World {
   Bank<Entity> ents{Entity{}, Entity{SELF}, Entity{SPEAKER}};  //index = ID, 0 none
@@ -198,6 +200,7 @@ struct World {
   void Place(Fact& f) const {
     f.line = line;
     if (line && AboutStory(f.term)) { f.line = lines[line].parent; }  //I will tell you a story: the life line's, not the story's (LIFE)
+    if (line && Name(Head(f.term)) == "PRESENT" && (Mentions(f.term, speaker) || Mentions(f.term, SELF))) { f.line = lines[line].parent; }  //I am bored, said while telling one: the teller now
     if (!lines[line].real) { return; }
     double now = Now();
     std::string tag = Name(Head(f.term));
@@ -4946,7 +4949,7 @@ struct World {
       term = m;
       attitude.sarcastic = true;
     } else if (!ents[speaker].reference) { sarcasm.erase(term); }  //the cat sat. that is great: meant this time
-    if (!ents[speaker].reference) { NoteRegister(term); }  //the kid ran: they talk casually (REGISTER)
+    if (!ents[speaker].reference) { NoteRegister(term); NoteTone(); }  //the kid ran: they talk casually (REGISTER); please (ACQUAINTANCE)
     term = Because(term);  //because he is kind: what it answers left open
     uint32_t t = Resultative(CanonTerm(Additive(term)));
     std::string h = Name(Head(t));
@@ -5036,6 +5039,7 @@ struct World {
         Absorb(yes ? w : Negated(w));
         return;
       }
+      if (!yes && T(term).k == TK::App && tree.SenseReg(T(Head(term)).s) == CORE(sarcastic)) { Disbelieve(); }  //yeah right (as heard: its word): not believed (ATTITUDE)
       return;
     }
     if (BranchNodeOf(Head(t)) == CORE(interjection) && Arity(t) == 1) { Absorb(Arg(t, 1)); return; }  //yes, the dog ran
@@ -5085,6 +5089,7 @@ struct World {
     hedge = 1;
     last = r;
     if (r) { absorbed.push_back(r); }
+    if (r && speaker == listener && speaker != SELF && !ents[speaker].reference && !imagining) { Hint(t, r); }  //it's cold in here: close the window (HINTS)
     Roles(r);
     Report(r);  //John says the dog ran: John's word for it
     Allege();   //an alleged thief: accused
@@ -5155,7 +5160,9 @@ struct World {
   }
 
   /* Sarcasm: praise (a high word on goodness's scale: great, wonderful, good) of what just went badly for the speaker
-     (the last thing told harmed them or what's theirs, or they felt it: a goal failed) means its opposite (bad),
+     (the last thing told harmed them or what's theirs, or they felt it: a goal failed; a state their kind avoids, of
+     them or where they are, it is cold; weather that brings one, raining: wet) means its opposite (bad), on a noun
+     too (what a lovely day: a bad day),
      flavored sarcastic, a guess (SARCASM_SURE). Said of that / this / it, of what was harmed, or alone (great.). Heard
      => meant in sarcasm: what Tai::FlavorOf reads the words against. Speak says the opposite word when the mark is on
      (Speak.h ATTITUDE) */
@@ -5172,16 +5179,40 @@ struct World {
     for (const Feeling& x : f->felt) { if (x.val < 0 && theirs(x.who)) { return true; } }
     bool subj = false;
     uint32_t c = Untensed0(f->term);
-    if (T(c).k != TK::App || !Harms(Head(c), subj)) { return false; }
+    while (T(c).k == TK::App && Arity(c) == 1 && IsTagSym(Head(c))) { c = Arg(c, 1); }  //it is raining: PROGRESSIVE
+    //if (T(c).k != TK::App || !Harms(Head(c), subj)) { return false; }
+    if (T(c).k != TK::App) { return false; }
+    if (Arity(c) == 2 && HeadNode(c) == CORE(being)) {  //it is cold, I am wet: a state they keep away from
+      uint32_t who = RefId(Arg(c, 1));
+      bool near = who && ents[who].pron != CORE(it) ? theirs(who) : !about;  //theirs, or where they are (it)
+      return near && Unwelcome(Arg(c, 2));
+    }
+    if (const Prop* p = !about ? tree.PropOf(HeadNode(c), "brings") : nullptr) {  //it is raining: what it brings (wet)
+      for (const std::string& w : p->words) { if (Avoided(w)) { return true; } }
+    }
+    if (!Harms(Head(c), subj)) { return false; }
     for (int i = 1; i <= Arity(c); i++) { if (theirs(RefId(Arg(c, i)))) { return true; } }
     return false;
+  }
+  //Does the speaker's kind keep away from the state named (cold, wet: KIND GOALS' avoids)?
+  bool Avoided(const std::string& state) const {
+    uint32_t k = KindOf(speaker);
+    if (!k) { k = CORE(person); }
+    std::vector<std::string> as = KindList(k, "avoids");
+    return std::ranges::find(as, state) != as.end();
+  }
+  //Is word term adj a state no one wants: low on goodness (bad), or one the speaker's kind avoids (cold)?
+  bool Unwelcome(uint32_t adj) const {
+    uint32_t n = T(adj).k == TK::App ? 0 : NodeOf(adj);
+    return n && (Goodness(adj) < 0 || Avoided(tree.Name(n)));
   }
   //The other pole of an evaluative word's scale (great: bad), 0 if it has none
   static uint32_t Opposite(uint32_t n) { return Speaker::Opposite(n); }
   uint32_t Sarcastic(uint32_t t) {
     if (T(t).k == TK::Sym && Goodness(t) > 0) {  //great.: that is great
-      std::string err;
-      uint32_t th = tree.Find("that", err);
+      //std::string err;
+      //uint32_t th = tree.Find("that", err);
+      uint32_t th = CORE(that_something);  //that: the pronoun (Find has three)
       if (!th) { return 0; }
       uint32_t s = tree.nodes[th].name;
       t = MkApp(MkSym(syms.Get("PRESENT")), {MkApp(W(CORE(being)), {MkWord(tree.senses[s].sym, s), t})});
@@ -5190,6 +5221,8 @@ struct World {
     uint32_t c = Arg(t, 1);
     if (T(c).k != TK::App || Arity(c) != 2 || HeadNode(c) != CORE(being)) { return 0; }
     uint32_t adj = Arg(c, 2), subj = Arg(c, 1);
+    uint32_t np = 0;  //what a lovely day: the praise on a noun, a lovely day
+    if (Parser::IsIndefinite(adj) && T(Arg(adj, 1)).k == TK::App && Arity(Arg(adj, 1)) == 1) { np = adj; adj = Head(Arg(adj, 1)); }
     if (T(adj).k != TK::Sym || Goodness(adj) <= 0) { return 0; }
     uint32_t sn = NodeOf(subj);
     bool event = T(subj).k == TK::Sym && sn && (sn == CORE(it) || tree.BranchNode(sn) == CORE(pronoun) || tree.Name(sn) == "that" || tree.Name(sn) == "this");
@@ -5204,7 +5237,18 @@ struct World {
     if (!o) { return 0; }
     praised = NodeOf(adj);
     uint32_t os = tree.nodes[o].name;
-    return MkApp(Head(t), {MkApp(Head(c), {subj, MkWord(tree.senses[os].sym, os)})});
+    //return MkApp(Head(t), {MkApp(Head(c), {subj, MkWord(tree.senses[os].sym, os)})});
+    uint32_t ow = MkWord(tree.senses[os].sym, os);
+    if (np) { ow = MkApp(Head(np), {MkApp(ow, {Arg(Arg(np, 1), 1)})}); }  //a terrible day
+    return MkApp(Head(t), {MkApp(Head(c), {subj, ow})});
+  }
+  /* Disbelief said as agreement (yeah right: the dictionary's sarcastic word for no): what someone else just told
+     isn't so, by the speaker's word. Nothing asked is answered by it */
+  void Disbelieve() {
+    const Fact* f = nullptr;
+    for (const Fact& o : facts) { if (o.term == lastTold) { f = &o; } }
+    if (!f || f->generic || std::ranges::all_of(f->just, [&](const Just& j) { return j.source == speaker; })) { return; }
+    Absorb(Negated(lastTold));
   }
   //The fact r became, said sarcastically: kept so, and the speaker unhappy about what went badly
   void Sarcasm(uint32_t r, uint32_t praise) {
@@ -5247,10 +5291,18 @@ struct World {
     //  std::string err;
     //  if (const Lexicon::Fused* f = lex.FusedForm(w)) { if (uint32_t r = tree.Find(f->reg, err)) { n[r]++; } }
     //}
+    int joined = 0;
     for (const std::string& g : std::exchange(regsHeard, {})) {  //words in a register by grammar (I wanna go, to whom: Heard.regs)
       std::string err;
-      if (uint32_t r = tree.Find(g, err)) { n[r]++; }
+      //if (uint32_t r = tree.Find(g, err)) { n[r]++; }
+      uint32_t r = tree.Find(g, err);
+      if (r == CORE(contracted) || r == CORE(joined)) { joined++; continue; }  //don't, I'm: neutral, but not formal (below)
+      if (r) { n[r]++; }
     }
+    //PROBLEM: contractions (don't, I'd) aren't casual: they're neutral in most speech, casual only beside formal words
+    //(done: a contraction takes a formal word's vote back: whom don't you like? says nothing; never counted casual)
+    if (auto it = n.find(CORE(formal)); it != n.end()) { it->second -= joined; }
+    std::erase_if(n, [](const auto& rc) { return rc.first != CORE(casual) && rc.first != CORE(formal) && rc.first != CORE(rude); });  //registers only: yeah right is sarcastic, not a way to talk
     uint32_t best = 0;
     int most = 0;
     bool tie = false;
@@ -5258,7 +5310,7 @@ struct World {
       if (c > most) { best = r; most = c; tie = false; }
       else if (c == most) { tie = true; }
     }
-    if (best && !tie) { registers[speaker] = best; }
+    if (best && !tie && most > 0) { registers[speaker] = best; }
   }
   //How to say a reply to the listener: in their register (a mark on the whole of it), else as it comes
   Flavor ReplyFlavor() const {
@@ -5266,6 +5318,103 @@ struct World {
     //if (auto it = registers.find(listener); it != registers.end()) { Mark m; m.feat = it->second; fl.Add(m); }
     if (auto it = registers.find(listener); it != registers.end() && it->second != CORE(rude)) { Mark m; m.feat = it->second; fl.Add(m); }  //rude isn't answered in kind
     return fl;
+  }
+
+  /******************** HINTS ***********************/
+  /* A negative state the speaker tells of themselves or where they are, now (it's cold in here, I am bored, I do not
+     understand), that an act would change (the dictionary's remedy: cold closing window, bored telling story,
+     confused explaining; on a verb, what helps when it isn't so: understanding explaining) hints at that act: what
+     can be done about it. One this mind can do (it talks: an act of saying) is done as if asked: I am bored => a
+     story it knows told (LIFE), I do not understand => explained more (a request: LISTENER), I will explain. when
+     the doing says nothing. One it can't do, the speaker can: You could close the window. Said to this mind, now (a
+     story's past isn't), not in a supposition, as a statement
+     PROBLEM: remedies are the dictionary's; what would help isn't worked out from causes (CHANGES, PAIRS)
+     PROBLEM: whether the speaker can do it (a window there to close) isn't checked */
+  std::vector<std::pair<uint32_t, uint32_t>> hints;  //the fact told => what it hinted at (COMMAND(X): done, could(X): suggested)
+  //The act state n's remedy is, done by who (a word term: you, I) to the object it names (closing window: close(you, the(window))), 0 if none
+  uint32_t Remedy(uint32_t n, uint32_t who, bool ours) const {
+    const Prop* p = n ? tree.PropOf(n, "remedy") : nullptr;
+    if (!p || p->words.empty()) { return 0; }
+    uint32_t v = Word(p->words[0], "action");
+    if (!v) { return 0; }
+    std::vector<uint32_t> as{who};
+    if (p->words.size() > 1) {  //a story it knows; the window there
+      uint32_t o = Word(p->words[1], "noun");
+      if (!o) { return 0; }
+      as.push_back(MkApp(W(ours ? CORE(a) : CORE(the)), {o}));
+    }
+    return MkApp(v, as);
+  }
+  void Hint(uint32_t t, uint32_t r) {
+    bool neg = false;
+    uint32_t c = t;
+    if (T(c).k == TK::App && Arity(c) == 2 && BranchNodeOf(Head(c)) == CORE(preposition) && IsClause(Arg(c, 1))) { c = Arg(c, 1); }  //in here
+    if (Name(Head(c)) != "PRESENT") { return; }  //now: I was cold yesterday asks nothing
+    c = Untensed(c, neg);
+    if (T(c).k == TK::App && Arity(c) == 2 && BranchNodeOf(Head(c)) == CORE(preposition) && IsClause(Arg(c, 1))) { c = Arg(c, 1); }  //PRESENT(in(be(it, cold), here))
+    if (T(c).k != TK::App || Arity(c) < 1) { return; }
+    uint32_t sn = NodeOf(Arg(c, 1));
+    bool me = sn == CORE(me), here = sn == CORE(it);
+    if (!me && !here) { return; }
+    uint32_t n = 0;
+    if (!neg && Arity(c) == 2 && HeadNode(c) == CORE(being)) { n = NodeOf(Arg(c, 2)); }  //cold, bored
+    else if (neg && me && Arity(c) == 1) { n = HeadNode(c); }  //I do not understand
+    const Prop* p = n ? tree.PropOf(n, "remedy") : nullptr;
+    if (!p || p->words.empty()) { return; }
+    uint32_t vn = NodeOf(Word(p->words[0], "action"));
+    bool ours = vn && CORE(saying) && tree.IsAnc(vn, CORE(saying));  //it talks: telling, explaining
+    if (ours && p->words.size() > 1) {  //telling a story: only one it knows
+      uint32_t on = NodeOf(Word(p->words[1], "noun"));
+      bool has = false;
+      for (const Entity& e : ents) { has |= on && e.kind && (e.kind == on || tree.IsAnc(e.kind, on)); }
+      if (!has) { return; }
+    }
+    if (ours) {
+      uint32_t act = Remedy(n, W(CORE(you)), true), cmd = act ? MkApp(MkSym(syms.Get("COMMAND")), {act}) : 0;
+      if (!cmd) { return; }
+      hints.push_back({r, cmd});
+      size_t n0 = replies.size();
+      Absorb(cmd);
+      if (replies.size() == n0) { replies.push_back({t, MkApp(MkSym(syms.Get("FUTURE")), {Remedy(n, W(CORE(me)), true)})}); }  //I will explain
+      return;
+    }
+    uint32_t act = Remedy(n, W(CORE(you)), false);
+    if (!act) { return; }
+    uint32_t could = MkApp(W(CORE(could)), {act});
+    hints.push_back({r, could});
+    replies.push_back({t, could});  //You could close the window.
+  }
+
+  /******************** ACQUAINTANCE ***********************/
+  /* Who it's talking to decides how it talks (Tai::AskFlavor). Everyone is a stranger at first: asked politely and
+     indirectly (could you tell me ...?), in no register. Once it knows something of who they are (Acquainted: they've
+     said something of themselves, I am a student, I want a pet; their way of talking was heard, a register or
+     politeness; or ACQUAINT_AT sentences heard from them), it matches their tone: their register (REGISTER), polite if
+     they were (please, could you ...?: Parser::politeOf), else plainly (what is a zorp used for?). Warmth asks
+     politely either way (PERSONALITY). A child is matched like anyone: by how they talk */
+  static constexpr int ACQUAINT_AT = 5;  //sentences heard from someone after which they're no stranger
+  std::map<uint32_t, int> heardFrom;     //speaker => sentences heard from them
+  std::map<uint32_t, int> politeFrom;    //speaker => sentences of theirs put politely
+  bool politeHeard = false;              //the sentence being taken in was (set by Tai::Understand)
+  void NoteTone() {
+    heardFrom[speaker]++;
+    if (std::exchange(politeHeard, false)) { politeFrom[speaker]++; }
+  }
+  //Does it know anything of who they are (who: a referent, the listener)?
+  bool Acquainted(uint32_t who) const {
+    if (auto it = heardFrom.find(who); it != heardFrom.end() && it->second >= ACQUAINT_AT) { return true; }
+    if (registers.contains(who) || politeFrom.contains(who)) { return true; }  //how they talk
+    for (const Fact& f : facts) {  //what they said of themselves, or were told
+      if (!f.generic && f.Heard() && Mentions(f.term, who)) { return true; }
+    }
+    return false;
+  }
+  //Should it ask them politely? A stranger, or someone who talks politely or formally
+  bool PoliteTo(uint32_t who) const {
+    if (!Acquainted(who)) { return true; }
+    if (politeFrom.contains(who)) { return true; }
+    auto it = registers.find(who);
+    return it != registers.end() && it->second == CORE(formal);
   }
 
   /******************** LISTENER ***********************/
@@ -9280,7 +9429,15 @@ struct World {
       for (uint32_t o : f.sure.Believed() ? f.onlys : std::vector<uint32_t>{}) { if (RefId(o)) { now = Swap(now, o, MkApp(W(CORE(only)), {o})); } }  //only the dog ran (ONLY)
       for (uint32_t o : f.sure.Believed() ? f.onlys : std::vector<uint32_t>{}) { if (!RefId(o)) { now = MkApp(W(CORE(only)), {now}); } }  //the dog only ran
       //std::string sen = sp.Say(Speakable(now, said), ok);
+      //std::string sen = sp.Say(Speakable(now, said), ok, f.said);  //with the attitude it was told with: fortunately, ... (ATTITUDE)
+      std::vector<bool> before = said;
       std::string sen = sp.Say(Speakable(now, said), ok, f.said);  //with the attitude it was told with: fortunately, ... (ATTITUDE)
+      if (Flavor as = AsSaid(f); now == (f.sure.Believed() ? f.term : Denied(f.term)) && f.onlys.empty() && !as.Neutral()) {  //to Mary John gave a book: as it was put
+        bool ok2;
+        std::vector<bool> again = before;
+        std::string s2 = sp.Say(Speakable(now, again), ok2, as);
+        if (ok2) { sen = s2; said = again; }
+      }
       if (out.find(sen) != std::string::npos) { continue; }  //birds fly, almost all birds fly: said once
       if (!Worth("recounted " + sen, echo ? ECHO_WORTH : 1)) { said = keep; continue; }
       usedNow.push_back(f.term);
@@ -9290,6 +9447,25 @@ struct World {
     }
     if (exact) { *exact = all; }
     return out;
+  }
+
+  /* How fact f was put, worked out from the words it was told in (Speaker::Extract: the marks that make it say just
+     them), with its attitude: what a recount says it with. Its attitude alone when the words were said plainly, or
+     it had one (sarcasm reads against its literal words), or the words weren't kept (another conversation's)
+     PROBLEM: the marks are found on what was read and put on the fact said from this mind's side (I => you): a
+     wording whose shape changes with it (a pronoun's case) may not read back, and the attitude alone is said */
+  Flavor AsSaid(const Fact& f) const {
+    if (f.words.empty() || !f.heardAs || !f.said.Neutral() || std::getenv("TAI_NOASSAID")) { return f.said; }  //FOR TESTING: TAI_NOASSAID
+    uint32_t ht = Learned(f.heardAs, false);
+    Speaker sp;
+    bool ok;
+    if (SpokenWords(sp.Say(ht, ok)) == SpokenWords(f.words)) { return f.said; }  //said plainly
+    Flavor fl = sp.Extract(f.words, ht);
+    return fl;
+  }
+  //The sentence fact term r was told in, and what was read from it (Tai::Understand: one fact from one sentence)
+  void Worded(uint32_t r, const std::string& words, uint32_t heard) {
+    for (Fact& f : facts) { if (f.term == r) { f.words = words; f.heardAs = heard; } }
   }
 
   /* A decided fact as it's true now: believed as said, doubted denied, and a generic one as the dictionary now
