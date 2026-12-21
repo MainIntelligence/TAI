@@ -664,7 +664,90 @@ struct Speaker {
     for (int i = 0; i + 1 < o.size(); i++) { if (o[i] == a) { return o[i + 1] == b; } }
     return false;
   }
+  /******************** INFORMATION STRUCTURE ***********************/
+  /* What a clause says first or stresses (FLAVOR phase 2: pragmatic marks, carried into another language; English's
+     wording of them its form marks), the meaning the same (Parser.h INFORMATION STRUCTURE reads each back to it):
+       focus on an argument          it was the dog that hit the ball (order cleft)
+         with pseudo-cleft           what the dog hit was the ball (order pseudo-cleft)
+       topic on an object or phrase  that book I read, to him I will talk (order fronted: the rest with a gap)
+         with as-for                 as for the ball, the dog hit it (order as-for: Parser::Resumptive's pronoun)
+     Only a plain tensed statement is restructured (not asked, negated or under a modal); a cleft not in the future */
+  std::set<uint32_t> structuring;  //clauses being said restructured: not again inside
+  static uint32_t WordOf(uint32_t n) { uint32_t s = tree.nodes[n].name; return MkWord(tree.senses[s].sym, s); }
+  bool Structured(uint32_t t, std::string& out) {
+    if (structuring.contains(t)) { return false; }
+    Parts p = Peel(t);
+    Term c = T(p.core);
+    if (p.question && !AskedWh(t) && (p.past || p.present) && !p.neg && !p.modal && c.k == TK::App && IsClause(p.core)) {  //was it the dog that hit the ball?
+      for (int i = 1; i < c.args.size(); i++) {
+        uint32_t x = c.args[i];
+        if (x == gap || IsGap(x) || !IsNP(x) || IsClause(x) || Contains(x, gap) || !Marked(x, CORE(focus_flavor))) { continue; }
+        uint32_t in = Untag(t, "QUESTION");
+        structuring.insert(in);
+        out = Order("cleft-question", {{"be", Finite(G("copula"), p.past, THIRD)}, {"it", Word(WordOf(CORE(it)))}, {"focus", Relative(x, in)}});
+        structuring.erase(in);
+        return true;
+      }
+      return false;
+    }
+    if (p.question || p.neg || p.modal || p.command || p.whadv || !(p.past || p.present || p.future) || c.k != TK::App || !IsClause(p.core)) { return false; }
+    uint32_t subj = c.args.size() > 1 ? c.args[1] : 0;
+    std::string be = Finite(G("copula"), p.past, THIRD);
+    struct Guard { std::set<uint32_t>& s; uint32_t t; Guard(std::set<uint32_t>& s, uint32_t t) : s(s), t(t) { s.insert(t); } ~Guard() { s.erase(t); } };
+    for (int i = 1; i < c.args.size(); i++) {
+      uint32_t x = c.args[i];
+      bool pp = T(x).k == TK::App && Arity(x) == 1 && BranchNode(Head(x)) == CORE(preposition);  //to(her): to her John gave a book
+      if (x == gap || IsGap(x) || (!IsNP(x) && !pp) || IsClause(x) || Contains(x, gap)) { continue; }
+      if (pp && !Marked(x, CORE(topic_flavor))) { continue; }
+      if (pp) {
+        Guard g(structuring, t);
+        std::string topic = Join({Word(Head(x)), NP(Arg(x, 0))});
+        uint32_t old = gap;
+        gap = x;
+        out = Order("fronted", {{"topic", topic}, {"clause", Clause(t, DECL)}});
+        gap = old;
+        return true;
+      }
+      if ((p.past || p.present) && Marked(x, CORE(focus_flavor))) {  //it was: a cleft's be takes the clause's tense
+        Guard g(structuring, t);
+        if (Marked(x, CORE(pseudo_cleft))) {  //what the dog hit was the ball
+          out = Order("pseudo-cleft", {{"clause", Embedded(Parser::Swap(t, x, WordOf(CORE(what))))}, {"be", be}, {"focus", NP(x)}});
+        } else {
+          out = Order("cleft", {{"it", Word(WordOf(CORE(it)))}, {"be", be}, {"focus", Relative(x, t)}});
+        }
+        return true;
+      }
+      if (Marked(x, CORE(topic_flavor))) {
+        Guard g(structuring, t);
+        if (Marked(x, CORE(as_for_flavor))) {  //as for the ball, the dog hit it
+          uint32_t pr = Parser::Resumptive(x);
+          if (!pr) { continue; }
+          out = Order("as-for", {{"marker", Word(WordOf(CORE(as_for)))}, {"topic", NP(x)}, {"clause", Clause(Parser::Swap(t, x, WordOf(pr)), DECL)}});
+          return true;
+        }
+        if (x == subj) { continue; }  //said first already
+        std::string topic = NP(x);
+        uint32_t old = gap;
+        gap = x;
+        out = Order("fronted", {{"topic", topic}, {"clause", Clause(t, DECL)}});
+        gap = old;
+        return true;
+      }
+    }
+    for (uint32_t m : p.mods) {  //to him I will talk
+      if (m == gap || T(m).args.size() != 3 || !Marked(m, CORE(topic_flavor))) { continue; }
+      Guard g(structuring, t);
+      std::string topic = Mod(m);
+      uint32_t old = gap;
+      gap = m;
+      out = Order("fronted", {{"topic", topic}, {"clause", Clause(t, DECL)}});
+      gap = old;
+      return true;
+    }
+    return false;
+  }
   std::string Clause(uint32_t t, Mode mode) {
+    if (std::string s; (mode == DECL || mode == QUEST) && Structured(t, s)) { return s; }
     Parts p = Peel(t);
     if (p.command && mode == DECL) { mode = COMMAND; }
     if (std::string w; mode == DECL && p.present && !p.neg && p.mods.empty() && !p.modal && sayWritten && sayWritten(p.core, true, w)) { return w; }  //n ≥ 3
@@ -947,6 +1030,7 @@ struct Speaker {
       return 0;
     };
     std::string rel = (opt & REL) || SubjectOf(clause) == n ? G("relative") : "";  //that, or nothing
+    if (rel.empty() && Marked(clause, CORE(that_said))) { rel = G("relative"); }  //the ball that the dog hit, kept (FLAVOR that-said)
     if (relw && Word(relw) != G("relative") && Marked(relw, CORE(own_word))) { rel = Word(relw); }  //the apple which you ate (FLAVOR)
     if (uint32_t pp = PipeOf(clause, n); pp && Marked(pp, CORE(piped))) {  //the house in which I lived, the man the dog of whom ran (FLAVOR)
       gap = pp;
@@ -1160,7 +1244,12 @@ struct Speaker {
       return cs;
     };
     gen({}, true);
-    for (int i = 0; i < pts.size(); i++) { gen({pts[i]}, true); }  //choices a choice opens
+    std::vector<int> opener(pts.size(), -1);  //the choice that opened each (focus opens pseudo-cleft), -1 none
+    for (int i = 0; i < pts.size(); i++) {  //choices a choice opens
+      int had = pts.size();
+      gen({pts[i]}, true);
+      for (int j = had; j < pts.size(); j++) { opener.push_back(i); }
+    }
     std::vector<Choice> cur, best, near;  //near: the set whose wordings come nearest the words heard
     int nearD = 1 << 30;
     bool found = false;
@@ -1188,7 +1277,29 @@ struct Speaker {
       }
     };
     //for (int k = 0; k <= MAX_MARKS && !found; k++) { pick(0, k); }
-    for (int k = 0; k <= EXHAUSTIVE && !found; k++) { pick(0, k); }
+    //for (int k = 0; k <= EXHAUSTIVE && !found; k++) { pick(0, k); }
+    /* Every set of up to EXHAUSTIVE (two) marks, but pairs only of choices that bring the words nearer alone (useful),
+       or of a choice and one it opens: each clause offers topic and focus on every noun phrase (INFORMATION STRUCTURE),
+       too many to pair blindly */
+    pick(0, 0);
+    int d0 = nearD;
+    std::vector<bool> useful(pts.size());
+    for (int i = 0; i < pts.size() && !found; i++) {
+      cur = {pts[i]};
+      int before = nearD;
+      auto nb = near;
+      nearD = 1 << 30;
+      pick(0, 0);  //its own distance (nearD), kept as the nearest only if nearer than the best so far
+      useful[i] = nearD < d0;
+      if (nearD >= before) { nearD = before; near = nb; }
+    }
+    for (int i = 0; i < pts.size() && !found; i++) {
+      for (int j = i + 1; j < pts.size() && !found && EXHAUSTIVE >= 2; j++) {
+        if (!(useful[i] && useful[j]) && opener[j] != i) { continue; }
+        cur = {pts[i], pts[j]};
+        pick(0, 0);
+      }
+    }
     cur = near;
     while (!found && nearD > 0 && cur.size() < pts.size()) {  //more marks: the one bringing the words nearest, while one does
       int bestD = nearD;

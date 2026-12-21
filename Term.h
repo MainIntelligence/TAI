@@ -76,7 +76,18 @@ inline uint32_t Subst(uint32_t t, uint32_t v, uint32_t r) {
 }
 
 //Normal form: beta-reduce (\v.b)(a) => b[v:=a], and eta-reduce \v.f(v) => f so "\n.big(n)" prints as "big"
+/* Terms are made once and never change (TermMap: the same term is the same id), so a term's normal form is too:
+   kept by id (normOf, 0 not yet), the parser asks for the same ones over and over */
+inline std::vector<uint32_t> normOf;
+inline uint32_t NormOnce(uint32_t t);
 inline uint32_t Norm(uint32_t t) {
+  if (t < normOf.size() && normOf[t]) { return normOf[t]; }
+  uint32_t r = NormOnce(t);
+  if (t >= normOf.size()) { normOf.resize(t + t / 2 + 1024, 0); }
+  normOf[t] = r;
+  return r;
+}
+inline uint32_t NormOnce(uint32_t t) {
   Term x = terms.Get(t);
   if (x.k == TK::Lam) {
     uint32_t b = Norm(x.args[0]);

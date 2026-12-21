@@ -159,7 +159,13 @@
   X(joined, "joined", "P:form") \
   X(sex, "sex", "P:adjective") \
   X(male, "male", "P:sex") \
-  X(female, "female", "P:sex")
+  X(female, "female", "P:sex") \
+  X(as_for, "as for", "P:preposition") \
+  X(pseudo_cleft, "pseudo-cleft", "P:form") \
+  X(as_for_flavor, "as-for", "P:form") \
+  X(him, "him", "") \
+  X(her_pronoun, "her", "P:someone") \
+  X(them, "them", "")
 
 struct CoreIds {
 #define CORE_FIELD(id, key, spec) uint32_t id = 0;

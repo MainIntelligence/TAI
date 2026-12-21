@@ -244,6 +244,15 @@ struct Parser {
     return {cat, term, score + Fit(term) - Fit(from1) - (from2 ? Fit(from2) : 0), head};
   }
 
+  //Is there a PRESENT anywhere in t (a relative clause's: the dog that hit the ball)?
+  static bool HasPresent(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k == TK::Sym) { return syms.Name(x.v) == "PRESENT"; }
+    if (x.k == TK::Lam) { return HasPresent(x.args[0]); }
+    if (x.k != TK::App) { return false; }
+    for (uint32_t a : x.args) { if (HasPresent(a)) { return true; } }
+    return false;
+  }
   void Add(std::vector<Item>& cell, Item it) {
     Cat c = cats.Get(it.cat);
     if (curgap && c.IsFunc() && c.arg == CAT_NP) { it.gap = true; }  //still waiting for its gap's filler
@@ -252,7 +261,7 @@ struct Parser {
       //if (cell[i].cat == it.cat && ArgSense(cell[i].term) == hs && cell[i].gap == it.gap) {
       //if (cell[i].cat == it.cat && ArgSense(cell[i].term) == hs && cell[i].gap == it.gap && Present(cell[i].term) == Present(it.term)) {  //hit: past and present both kept (she hit him: agreement picks)
       if (cell[i].cat == it.cat && ArgSense(cell[i].term) == hs && cell[i].gap == it.gap && Present(cell[i].term) == Present(it.term) &&
-          AdjKey(cell[i].term) == AdjKey(it.term)) {  //and is greater than: both greats kept until the subject picks (ADJECTIVE SENSES)
+          AdjKey(cell[i].term) == AdjKey(it.term) && HasPresent(cell[i].term) == HasPresent(it.term)) {  //and is greater than: both greats kept until the subject picks (ADJECTIVE SENSES); the dog that hit: both tenses kept till it agrees
         if (it.score > cell[i].score) { cell[i] = it; }
         return;
       }
@@ -339,7 +348,16 @@ struct Parser {
     Term x = terms.Get(l.term), y = terms.Get(t);
     if (x.k != TK::Sym || l.head < 0 || l.head >= toks.size() || toks[l.head].empty() || !std::isupper((unsigned char)toks[l.head][0])) { return false; }
     if (y.k != TK::App || y.args.size() != 3 || y.args[1] != l.term || terms.Get(y.args[0]).k != TK::Sym) { return false; }
+    if (ItBe(l.head)) { return false; }  //it was John that I saw: a cleft (INFORMATION STRUCTURE)
     return syms.Name(terms.Get(y.args[0]).v) == lex.RoleWord("relative");
+  }
+  //Do the tokens before h say it and a form of be (it was | John that I saw)?
+  bool ItBe(int h) const {
+    if (h < 2) { return false; }
+    auto as = lex.Analyze(Lower(toks[h - 1]));
+    if (std::ranges::none_of(as, [](const Analysis& a) { return a.lemma == lex.RoleWord("copula"); })) { return false; }
+    for (uint32_t s : tree.WordSenses(Lower(toks[h - 2]), language)) { if (tree.senses[s].node == CORE(it)) { return true; } }
+    return false;
   }
   //A bare pronoun (him, it), not a phrase built on one
   static bool Pronoun(uint32_t t) {
@@ -772,6 +790,7 @@ struct Parser {
     if (!lex.InRole("relative", rel)) { return true; }  //grammar.txt
     std::string v = PresentVerb(x.args[2]);
     if (v.empty() || rh < 0) { return true; }
+    if (uint32_t ps = PresentSubject(x.args[2]); ps && ps != np) { return true; }  //the man that I love: I loves nothing, the clause's own subject agrees
     std::vector<std::string> forms = Forms(v);
     for (int i = rh + 1; i < toks.size() && i <= rh + 4; i++) {  //that usually hunt: an adverb or two between
       std::string w = Lower(toks[i]);
@@ -913,11 +932,117 @@ struct Parser {
         if (tree.BranchNode(tree.senses[s].node) == CORE(preposition)) { return MkApp(MkWord(syms.Get(dw), s), a); }
       }
     }
+    if (uint32_t c = a.size() == 1 && hx.k == TK::Sym && !hx.s && ClauseTagName(syms.Name(hx.v)) ? Uncleft(a[0]) : 0) { return c; }  //it was the dog that hit the ball
+    if (a.size() == 2 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(as_for) && IsClausal(a[0])) {  //as for the dog, it ran
+      if (uint32_t r = Resume(a[0], a[1])) { return r; }
+    }
+    if (a.size() == 2 && hx.k == TK::Sym && hx.s && tree.Spell(hx.s) == lex.RoleWord("dative")) {  //to her John gave a book: the dative fronted
+      if (uint32_t j = JoinDative(a[0], MkApp(h, {a[1]}))) { return j; }
+    }
     if (a.size() == 2 && hx.k == TK::Sym && hx.s) {  //a particle before the object: took down the book
       std::string pn = tree.Name(tree.senses[hx.s].node);
       if (uint32_t joined = JoinObject(a[0], pn, a[1])) { return MkApp(h, {joined}); }
     }
     return MkApp(h, a);
+  }
+  /******************** INFORMATION STRUCTURE ***********************/
+  /* Wordings that only move what's said first or stressed (Flavor.h: topic, focus) are the plain clause (Settle):
+       be(it, that(X, C))           it was the dog that hit the ball: C, X its focus (an it-cleft, under a tense)
+       be(QUESTION(C[what]), Y)     what the dog hit was the ball: C with Y for what (a pseudo-cleft); not when Y is
+                                    an adjective (what he said was true)
+       as for(C, X)                 as for the dog, it ran: C with X for its pronoun (Resumptive), else kept
+     Fronting (that book I read) is read so already (TOPIC_PEN, FRONT_PEN) */
+  static bool ClauseTagName(const std::string& n) { return n == "PAST" || n == "PRESENT" || n == "FUTURE"; }
+  static bool IsClausal(uint32_t t) { Term x = terms.Get(t); return x.k == TK::App && (terms.Get(x.args[0]).k != TK::Sym || !terms.Get(x.args[0]).s || tree.BranchNode(tree.senses[terms.Get(x.args[0]).s].node) == CORE(action) || tree.BranchNode(tree.senses[terms.Get(x.args[0]).s].node) == CORE(adverb)); }
+  static bool SenseClass(uint32_t t, const std::string& cls) {
+    Term x = terms.Get(t);
+    if (x.k != TK::Sym || !x.s) { return false; }
+    for (auto [ti, w] : tree.senses[x.s].types) { if (wtypes.types[ti].cls == cls) { return true; } }
+    return false;
+  }
+  static uint32_t NodeOfSym(uint32_t t) { Term x = terms.Get(t); return x.k == TK::Sym && x.s ? tree.senses[x.s].node : 0; }
+  static bool Mentions(uint32_t t, uint32_t part) {
+    if (t == part) { return true; }
+    Term x = terms.Get(t);
+    if (x.k != TK::App) { return false; }
+    for (uint32_t a : x.args) { if (Mentions(a, part)) { return true; } }
+    return false;
+  }
+  static uint32_t Swap(uint32_t t, uint32_t from, uint32_t to) {  //every from in t made to
+    if (t == from) { return to; }
+    Term x = terms.Get(t);
+    if (x.k != TK::App) { return t; }
+    std::vector<uint32_t> a;
+    for (uint32_t y : x.args) { a.push_back(Swap(y, from, to)); }
+    return MkApp(a[0], std::vector<uint32_t>(a.begin() + 1, a.end()));
+  }
+  //be(it, that(X, C)) => C; be(QUESTION(C[what]), Y) => C[what := Y]; else 0
+  static uint32_t Uncleft(uint32_t b) {
+    Term x = terms.Get(b);
+    if (x.k != TK::App || x.args.size() != 3 || NodeOfSym(x.args[0]) != CORE(being)) { return 0; }
+    uint32_t s = x.args[1], o = x.args[2];
+    Term ox = terms.Get(o), sx = terms.Get(s);
+    if (NodeOfSym(s) == CORE(it) && ox.k == TK::App && ox.args.size() == 3 && SenseClass(ox.args[0], "relative") && Mentions(ox.args[2], ox.args[1])) {
+      return ox.args[2];
+    }
+    if (sx.k == TK::App && sx.args.size() == 2 && terms.Get(sx.args[0]).k == TK::Sym && syms.Name(terms.Get(sx.args[0]).v) == "QUESTION") {
+      uint32_t c = sx.args[1], what = 0;
+      std::function<void(uint32_t)> find = [&](uint32_t t) {
+        if (NodeOfSym(t) == CORE(what)) { what = t; return; }
+        Term y = terms.Get(t);
+        if (y.k == TK::App) { for (int i = 1; i < y.args.size() && !what; i++) { find(y.args[i]); } }
+      };
+      find(c);
+      uint32_t ys = ArgSense(o);
+      if (what && !(ys && tree.BranchNode(tree.senses[ys].node) == CORE(adjective))) { return Swap(c, what, o); }
+    }
+    return 0;
+  }
+  /* The pronoun that stands for x (as for the dog, it ran): them for several, him / her for a male / female (the
+     dictionary's sex links), it for a thing, 0 if it can't tell (John: he or she). Speak says as for with it too */
+  static uint32_t Resumptive(uint32_t x) {
+    if (Number(x) == 'p') { return CORE(them); }
+    uint32_t s = ArgSense(x);
+    uint32_t n = s ? tree.senses[s].node : 0;
+    if (!n || tree.BranchNode(n) != CORE(noun)) { return 0; }
+    if (tree.Is(n, CORE(male))) { return CORE(him); }
+    if (tree.Is(n, CORE(female))) { return CORE(her_pronoun); }
+    if (tree.Is(n, CORE(person))) { return 0; }
+    return CORE(it);  //a dog: it (or he, she: Resume)
+  }
+  //c with x for its first pronoun that can stand for x, 0 if none does
+  static uint32_t Resume(uint32_t c, uint32_t x) {
+    uint32_t want = Resumptive(x), found = 0;
+    std::function<void(uint32_t)> find = [&](uint32_t t) {
+      uint32_t n = NodeOfSym(t);
+      bool sexed = n == CORE(him) || n == CORE(her_pronoun);
+      uint32_t s = ArgSense(x);
+      bool animal = s && tree.Is(tree.senses[s].node, CORE(animal)) && !tree.Is(tree.senses[s].node, CORE(person));
+      if (n && (want ? n == want || (animal && sexed) : sexed)) { found = t; return; }  //the dog: it, he or she
+      Term y = terms.Get(t);
+      if (y.k == TK::App) { for (int i = 1; i < y.args.size() && !found; i++) { find(y.args[i]); } }
+    };
+    find(c);
+    return found ? Swap(c, found, x) : 0;
+  }
+  //Clause c (under its tags) with to(x) as its third argument, when its verb shifts a dative (types.txt action.shift)
+  //and has only two: to her John gave a book. 0 if not
+  static uint32_t JoinDative(uint32_t c, uint32_t to) {
+    Term x = terms.Get(c);
+    if (x.k != TK::App) { return 0; }
+    Term hx = terms.Get(x.args[0]);
+    if (x.args.size() == 2 && hx.k == TK::Sym && !hx.s && terms.Get(x.args[1]).k == TK::App) {  //PAST(...)
+      uint32_t in = JoinDative(x.args[1], to);
+      return in ? MkApp(x.args[0], {in}) : 0;
+    }
+    if (x.args.size() != 3 || hx.k != TK::Sym || !hx.s) { return 0; }
+    for (auto [ti, w] : tree.senses[hx.s].types) {
+      if (wtypes.types[ti].name == "action.shift") { return MkApp(x.args[0], {x.args[1], x.args[2], to}); }
+    }
+    for (uint32_t s : tree.NodeSenses(tree.senses[hx.s].node)) {
+      for (auto [ti, w] : tree.senses[s].types) { if (wtypes.types[ti].name == "action.shift") { return MkApp(x.args[0], {x.args[1], x.args[2], to}); } }
+    }
+    return 0;
   }
   //Clause c (under its tags) with object o added, when its verb has only a subject and takes particle pn (taking:
   //particles down). 0 if not

@@ -962,7 +962,15 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //  WORDS, heard as every word, the parse picking: I'd gone had; said under the joined mark only between two words
  //  of a clause: Lexicon.h JOINED)
  PROBLEM: the of a relative is said as a possessive: the book she wrote down's cover
- PROBLEM: FLAVOR phase 2: information structure (clefts: it was the dog that hit the ball; fronting; as for X)
+ //PROBLEM: FLAVOR phase 2: information structure (clefts: it was the dog that hit the ball; fronting; as for X) (done:
+ //  Parser.h INFORMATION STRUCTURE settles it-clefts, pseudo-clefts, as for (Resumptive) and fronted datives to the
+ //  plain clause; Speak.h INFORMATION STRUCTURE makes them under focus / topic, with the form marks pseudo-cleft and
+ //  as-for, grammar.txt orders cleft, cleft-question, pseudo-cleft, fronted, as-for; say.txt 64 of 64 word for word)
+ PROBLEM: FLAVOR: contrast and emphasis have no wording yet (stress in speech; only, even, italics in writing)
+ PROBLEM: FLAVOR: left dislocation (the dog, it ran: commas dropped) isn't read; negated clefts (it wasn't the dog
+   that hit the ball) are neither read nor made
+ PROBLEM: two names in a row read as one (to Mary John gave a book: Mary John)
+ PROBLEM: who hit the ball? reads present (hit: either tense; the question has no agreement to pick)
  PROBLEM: FLAVOR phase 3: lexical flavor (register on senses, please / kindly, an honorific slot)
  PROBLEM: FLAVOR phase 4: speech acts (can you X: a request, indirect; World picks literal or meant; polite by warmth)
  PROBLEM: FLAVOR phase 5: attitude (sarcasm and irony as guesses, emphasis, stance; recounting as said)
