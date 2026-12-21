@@ -939,8 +939,15 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //PROBLEM: a guessed verb (blew*) has no particles known: blew down the house reads as a place (down the house)
  //  (done: grammar.txt particles-guessed for a verb not known, or learned from WordNet with none listed: Parser.h
  //  JoinObject; Tai::Particles)
- PROBLEM: a known verb heard with a particle after its object (pushed the door open) doesn't learn it takes it
- PROBLEM: she's eaten reads as the passive (she is eaten), not she has eaten: the parse takes either
+ //PROBLEM: a known verb heard with a particle after its object (pushed the door open) doesn't learn it takes it
+ //  (done: World::LearnParticle, noted like any dictionary change)
+ PROBLEM: a verb that learned a particle takes it before any object: after he ran the flag down, ran down the hill
+   would read as running the hill down (the object's kind should tell a path from a thing moved)
+ //PROBLEM: she's eaten reads as the passive (she is eaten), not she has eaten: the parse takes either (done: a
+ //  pronoun fits by what it refers to, the dictionary's refers: her refers animal, not food; Tree.h Fits)
+ PROBLEM: with no expectation to tell (she's seen, it's eaten) the passive still wins the tie over has
+ PROBLEM: a name as a preposition's object (looked the word up Mary looked ...) still splits sentences wrong; only
+   pronouns' case is weighed (Parser.h CASE_PEN)
  PROBLEM: isn't the dog big? reads be(not(the(dog)), big)
  //PROBLEM: she with no female referent known resolves to no one (the girl took the book. did she take the book?)
  //  (done: adjective > sex (single) > male, female, feature classes; person kinds link to one (girl: thing +female);

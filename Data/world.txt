@@ -153,6 +153,11 @@ reply: the girl took the book. did she take the book? is a king female? is a que
 reply: Zorbina is old. she can barely walk. is Zorbina female? is Zorbina male? => Yes, Zorbina is female. No, Zorbina is not male.
 reply: the zorp is old. she is tired. is the zorp tired? is the zorp female? => Yes, the zorp is tired. Yes, the zorp is female.
 reply: the boy is old. she is tired. is the boy tired? => I do not know.
+//Someone only known as he is he again; a preposition's object isn't the subject form (down he: a new sentence)
+reply: he cut the tree down. he cut down the bush. is the bush down? did he cut the bush down? => Yes, the bush is down. Yes, he cut the bush down.
+//A particle heard after a verb's object teaches the verb takes it (World::LearnParticle): moved down the box is then the box moved down
+reply: he moved down the box. is the box down? => I do not know.
+reply: he moved the chair down. he moved down the box. is the box down? => Yes, the box is down.
 reply: did the cat run? => I do not know.
 //OCCASIONAL TRUTH (World.h HOW MANY): every way of saying how many is one fact in one normal form
 some dogs are tools => Some dogs are tools.

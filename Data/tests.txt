@@ -428,3 +428,8 @@ the book is John's => PRESENT(be(the(book), POSSESSIVE(John*, _)))
 //A verb the dictionary doesn't know takes the particles most verbs do (grammar.txt particles-guessed)
 he zorped down the house => down(PAST(zorp*(he, the(house))))
 she took down the book => down(PAST(take(she, the(book))))
+//A pronoun fits a verb by what it refers to (the dictionary's refers: her refers animal): she is no food, so has eaten
+she's eaten => PRESENT(PERFECT(eat(she)))
+he's eaten the apple => PRESENT(PERFECT(eat(he, the(apple))))
+the apple's eaten => PRESENT(eat(_, the(apple)))
+he cut the tree down => down(PAST(cut(he, the(tree))))

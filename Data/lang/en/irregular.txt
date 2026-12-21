@@ -85,6 +85,7 @@ meant: mean PAST; mean PARTICIPLE
 misspoke: misspeak PAST
 misspoken: misspeak PARTICIPLE
 put: put PRESENT; put BARE; put PAST; put PARTICIPLE
+cut: cut PRESENT; cut BARE; cut PAST; cut PARTICIPLE
 //PROBLEM: these lemmas are not in the dictionary yet (irregular.txt lemmas must be in the tree): add them, then uncomment
 //broke: break PAST
 //broken: break PARTICIPLE

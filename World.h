@@ -337,7 +337,8 @@ struct World {
   bool SexFits(const Entity& e, char sex) const { char s = Sex(e); return !sex || !s || s == sex; }
   //Could e be a he or she: a person or an animal, or a thing of a kind not known (the zorp: she makes it one)
   bool Animate(const Entity& e) const {
-    return IsPerson(e) || IsAnimal(e) || (e.kind && tree.Is(e.kind, CORE(sex))) || (!e.kind && e.noun && !e.pron && e.members.empty());  //the female: she
+    return IsPerson(e) || IsAnimal(e) || (e.kind && tree.Is(e.kind, CORE(sex))) || (!e.kind && e.noun && !e.pron && e.members.empty()) ||  //the female: she
+           (e.pron && e.sex && !e.plural);  //someone only known as he: he cut the bush. did he cut the bush?
   }
 
   /******************** REFERENTS ***********************/
@@ -3693,6 +3694,29 @@ struct World {
     }
   }
 
+  /* A particle heard after a known verb's object (he cut the tree down: down(PAST(cut(he, the(tree))))) teaches that the
+     verb takes it, so it's read before the object too (he cut down the bush: Parser.h Settle, the dictionary's
+     particles). A verb learned from WordNet with none listed starts from grammar.txt's particles-guessed, those it took
+     already; a guessed verb (zorp*) has no concept to keep it on, and takes those anyway. Noted like any change to the
+     dictionary (Undo.h): a correction takes it back */
+  void LearnParticle(uint32_t t) {
+    Term x = T(t);
+    if (x.k != TK::App || x.args.size() != 2) { return; }
+    if (IsTagSym(x.args[0]) || Name(x.args[0]) == "not" || NodeOf(x.args[0]) == CORE(not_)) { LearnParticle(x.args[1]); return; }
+    if (!Particle(x.args[0])) { return; }
+    uint32_t c = x.args[1];
+    while (T(c).k == TK::App && Arity(c) == 1 && (IsTagSym(Head(c)) || Name(Head(c)) == "not")) { c = Arg(c, 1); }
+    uint32_t v = T(c).k == TK::App && Arity(c) >= 2 && BranchNodeOf(Head(c)) == CORE(action) ? NodeOf(Head(c)) : 0;
+    if (!v || Name(Arg(c, 1)) == "_" || Name(Arg(c, 2)) == "_" || IsClause(Arg(c, 2))) { return; }  //an object said, not a passive's gap
+    std::string pn = tree.Name(WordNode(x.args[0]));
+    Prop p;
+    if (const Prop* had = tree.PropOf(v, "particles")) { p = *had; }
+    else if (tree.nodes[v].props.contains("wordnet")) { p.words = lex.Role("particles-guessed"); }
+    if (p.Has(pn)) { return; }
+    p.words.push_back(pn);
+    tree.nodes[v].props["particles"] = p;
+  }
+
   /* A particle read as modifying a copula with no subject (is the house down? => down(PRESENT(being(_, the(house))))):
      the state it is, the particle said of the subject (PRESENT(being(the(house), down)))
      PROBLEM: the parse should read it so (a particle as the copula's complement) */
@@ -4762,6 +4786,7 @@ struct World {
     term = Because(term);  //because he is kind: what it answers left open
     uint32_t t = Resultative(CanonTerm(term));
     std::string h = Name(Head(t));
+    if (h != "QUESTION" && !ents[speaker].reference) { LearnParticle(t); }  //he cut the tree down: cutting takes down
     if (ents[speaker].reference && (h == "QUESTION" || (Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION"))) { return; }  //a definition misread as a question: a reference asks nothing
     if (!imagining && !ents[speaker].reference) {  //if Tweety had wings, ... / suppose that ...: a world imagined (WORLDS)
       bool took = false;

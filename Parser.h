@@ -64,6 +64,7 @@ constexpr float SEG_DIST = 1.0f;
 constexpr float PAUSE_W = 1.5f;    //a sentence ending at a pause (a written . or !), or paid for each pause inside one: a cue, never a rule
 constexpr float RISE_W = 1.0f;     //a sentence ending where the voice rose (a written ?): a hint, never needed   //how much of the distance paid finding sentence ends leaves out (Item::dist)     //tokens read ahead to place the first sentence's end
 constexpr float MISFIT_PEN = 1.0f;
+constexpr float CASE_PEN = 2.0f;    //a preposition's object in the subject form (to he): the object form is said there
 constexpr float ADJ_FIT_W = 0.5f;   //an adjective whose expectations name what it describes (great@magnitude: [number], n is greater than m): its sense, over one that says nothing  //per noun argument outside its head's expectations (TypeTree::Fits)
 
 inline uint32_t SYM_COMMAND = syms.Get("COMMAND");
@@ -181,6 +182,13 @@ struct Parser {
     return 0;
   }
 
+  //A pronoun said in its subject form (he, not him: the dictionary's subject he on him), not the form it's named by
+  static bool SubjectForm(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k != TK::Sym || !x.s || tree.IsCanon(x.s) || tree.BranchNode(tree.senses[x.s].node) != CORE(pronoun)) { return false; }
+    const Prop* p = tree.PropOf(tree.senses[x.s].node, "subject");
+    return p && p->Has(tree.Spell(x.s));
+  }
   /* Penalty for every argument in t that doesn't fit what its head expects (negative or 0).
      Item scores include Fit of their term: combining adds Fit(new) - Fit(parts), so nothing is counted twice */
   float Fit(uint32_t t) {
@@ -200,6 +208,9 @@ struct Parser {
       //"played baseball for two hours" is about the playing, not a baseball-for-two-hours
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.BranchNode(tree.senses[h.s].node) == CORE(preposition) &&
           !tree.Attaches(ArgSense(x.args[2]), ArgSense(x.args[1]))) { f -= MISFIT_PEN; }
+      //A preposition's object in the subject form (down he: the dictionary's subject he of him) is a sentence's start:
+      //he cut the tree down. he cut down the bush
+      if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.BranchNode(tree.senses[h.s].node) == CORE(preposition) && SubjectForm(x.args[2])) { f -= CASE_PEN; }
       //be(n, great), be(n, than(COMPARATIVE(great), m)): the adjective's sense by what it's said of (ADJECTIVE SENSES)
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && (tree.senses[h.s].node) == CORE(being)) {
         uint32_t a = x.args[2], other = 0;
