@@ -276,6 +276,7 @@ struct Speaker {
      ran). Offered only where its word was heard, so Extract's search stays small */
   //The other pole of an evaluative word's scale under goodness (bad: good; stupid: clever), 0 if it has none
   static uint32_t Opposite(uint32_t n) {
+    if (uint32_t o = n ? OppositeProp(n) : 0) { return o; }  //loving: hating (the dictionary's opposite)
     if (!n || !CORE(goodness) || !tree.IsAnc(n, CORE(goodness))) { return 0; }
     bool high = tree.Flag(n, "high");
     if (!high && !tree.Flag(n, "low")) { return 0; }
@@ -288,7 +289,17 @@ struct Speaker {
   /* Sarcasm (flavor sarcastic, its value the praise said: sarcastic:great; World.h ATTITUDE guesses it): a low word
      on an evaluative scale said as the high word marked, where it was heard. The words read back to the literal
      meaning (that is great), so SayMarked takes that as this one (Unironic) */
+  //The concept n's opposite prop names (loving: hating), 0 if none
+  static uint32_t OppositeProp(uint32_t n) {
+    const Prop* p = tree.PropOf(n, "opposite");
+    if (!p || p->words.empty()) { return 0; }
+    std::string err;
+    return tree.Find(p->words[0], err);
+  }
   static uint32_t Ironic(uint32_t t, uint32_t n) {
+    for (uint32_t k = 1; n && k < tree.nodes.size(); k++) {  //hating, said as loving (I just love waiting): what names n its opposite
+      if (tree.nodes[k].live && OppositeProp(k) == n && !HeardCalled(k).empty() && (Marked(t, k) || MarkedWhole(k))) { return k; }
+    }
     if (!n || !tree.Flag(n, "low") || !Opposite(n)) { return 0; }
     uint32_t sc = tree.nodes[n].parent;
     for (uint32_t k = 1; k < tree.nodes.size(); k++) {
@@ -1701,6 +1712,7 @@ struct Speaker {
       if (uint32_t up = tree.nodes[f].parent; up && up != CORE(pragmatic) && up != CORE(form_flavor) && tree.IsAnc(up, CORE(flavor))) { m.feat = up; m.val = f; }  //indirect:asked
       if (CORE(stance_adverb) && tree.nodes[f].parent == CORE(stance_adverb)) { m.feat = CORE(stance); m.val = f; }  //stance:fortunately (ATTITUDE)
       if (CORE(goodness) && tree.IsAnc(f, CORE(goodness)) && tree.Flag(f, "high")) { m.feat = CORE(sarcastic); m.val = f; }  //sarcastic:great
+      if (tree.PropOf(f, "opposite")) { m.feat = CORE(sarcastic); m.val = f; }  //sarcastic:loving (I just love waiting)
       if (x && x != t && !PathTo(t, x, m.at)) { continue; }
       fl.Add(m);
     }

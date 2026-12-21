@@ -150,3 +150,5 @@ it is raining. what a wonderful day => PRESENT(be(it, a(bad(day)))) {sarcastic:w
 it is snowing. it is a great day => PRESENT(be(it, a(bad(day)))) {sarcastic:great 1.2.1.0}
 my car broke. great => PRESENT(being(that, bad)) {sarcastic:great 1.2, elided}
 yeah right => yeah right() {sarcastic 0}
+it is raining. what a lovely day => PRESENT(be(it, a(bad(day)))) {sarcastic:lovely 1.2.1.0, exclaimed 1.2}
+I love waiting for hours => PRESENT(hating(I, for(GERUND(wait(_)), PLURAL(hour)))) {sarcastic:loving 1.0}

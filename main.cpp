@@ -757,6 +757,18 @@ void RunApiTests(Tally& t, const std::string& dir) {
     t.Check(a.size() == 1 && a[0] == "There was a dog once upon a time. The dog built a house. A cat came to the house. The cat was hungry.", "a story told twice is one story, by its title", a.empty() ? "" : a[0]);
     tai.Forget();
   }
+  {  //someone met before is no stranger (World.h ACQUAINTANCE: register, heardfrom kept in life.txt)
+    tai.Forget();
+    tai.Reply("[Mary] whom do you like? please sit.");
+    bool before = tai.Acquainted();
+    std::string l = tai.LifeStr();
+    tai.Forget();
+    bool forgot = tai.Acquainted();
+    tai.LoadLife(l);
+    tai.Reply("[Mary] the dog ran.");
+    t.Check(before && !forgot && tai.Acquainted() && tai.ListenerRegister() == "formal", "who it has met is kept with its life", tai.ListenerRegister());
+    tai.Forget();
+  }
   {  //its life written and read back (World.h LIFE): the same again, and what it was told still known
     tai.Forget();
     tai.Reply("once upon a time there was a dog. the dog built a house. a cat came to the house. the cat was hungry.");
