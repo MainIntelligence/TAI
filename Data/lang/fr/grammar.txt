@@ -1,0 +1,132 @@
+/* French's grammar words (Lexicon.h GRAMMAR WORDS), as English's (Data/lang/en/grammar.txt): what the code needs of a
+   language's words, by role, and its word order. types.txt is English's (shared: the dictionary keeps word types by
+   their place in it), its slashes' directions from the orders below (Types.h DIRECTIONS). Verb forms by person are
+   irregular.txt's (suis: être PRESENT/1) and morphology.txt's (mangeons: PRESENT/1p) */
+//Person and number of a noun phrase (Parser.h AGREEMENT, Speak.h PersonKey): their words
+first: je me moi
+second: tu te toi
+first-plural: nous
+second-plural: vous
+plural: ils elles eux les leur
+//Relative words: qui (subject), que (object)
+relative: qui que
+rise: ?
+pause: .
+comma: ,
+stress: *
+//A verb's dictionary word is its infinitive (manger), only bare; its present forms are its endings (Lexicon.h Analyze)
+base-forms: BARE
+//Modals agree with their subject (il peut, il va courir): read in these forms, the tense the modal's own
+modal-forms: PRESENT
+//Words heard that the meaning has no part for: pas (ne ... pas: ne is the negation), des (the bare plural: des chiens)
+unsaid: pas des
+
+//Saying a clause (Speak.h CLAUSES). No do-support, no progressive
+copula: être
+future: aller
+perfect: avoir
+passive: être
+negation: ne
+negation-after: pas
+agent: par
+conditional: si
+relative-of: dont
+partitive: de
+complementizer: que
+dative: à
+//A past is said as the perfect (passé composé: il a couru), and read back so (Parser.h Settle: PRESENT(PERFECT(x)) => PAST(x))
+past-said: perfect
+//Verbs whose perfect takes être, not avoir (elle est allée), their participle agreeing with the subject
+perfect-be: aller venir arriver partir entrer sortir naître mourir rester tomber devenir retourner monter descendre
+//A plural with no determiner is said with des (des chiens)
+bare-plural: des
+
+/* Words said otherwise before a vowel (Speak.h SOUNDS; heard back by Token.h): elided FORM: WORDS, the form said for
+   each word before a word starting with an elide-before letter (le chat, l'homme) */
+elide-before: a e i o u h é è ê à â î ô û
+elided l': le la
+elided j': je
+elided n': ne
+elided d': de
+elided qu': que
+elided m': me
+elided t': te
+elided s': se
+elided cet: ce
+elided vieil: vieux
+elided bel: beau
+elided nouvel: nouveau
+//An inverted question's subject is joined to its verb by a hyphen (es-tu, peux-tu), a t between vowels (a-t-il): heard apart (Token.h)
+hyphen-subject: je tu il elle on nous vous ils elles
+hyphen-infix: t
+//Words said as one always (Speak.h SOUNDS; Token.h reads them as the words): à le => au
+contracted au: à le
+contracted aux: à les
+contracted du: de le
+
+//The form choices French makes (Flavor.h, Speak.h FLAVOR)
+form-choices: own-word spelled digits dashed floated piped to-phrase early-adverb dislocated worded trailing early-address mid-stance exclaimed elided
+
+//Numbers said in words (Lexicon.h NUMBERS)
+number-and: et
+number-of: de
+number-a: un une
+number-point: virgule
+range-from: de
+range-to: à
+range-between: entre
+range-and: et
+number-or: ou
+
+/* Word order (Speak.h WORD ORDER): order NAME: SLOTS, as English's. A question is the statement with a rise (le chien
+   court?); inverted (court-il?) only gives the asked slashes their directions */
+order statement: pre subject group comps post
+order question: pre subject group comps post
+order inverted: aux subject group
+order to: infinitive group comps post
+order verb-phrase: group comps post
+order by: comps agent doer
+order wh-adverb: wh clause
+order wh-question: wh clause
+order fronted: topic clause
+order dislocated: topic comma clause
+order emphasized: marker phrase
+order polite-first: please clause
+order stance-first: stance comma clause
+order exclaimed: exclaim object
+order address-last: utterance comma address
+order address-first: address comma utterance
+order polite-last: clause comma please
+order embedded: wh clause
+order if-question: conditional clause
+order that-clause: complementizer clause
+order asked: sentence rise
+order told: sentence pause
+
+//The verb group: the modal or aller (future), avoir or être (perfect), être (passive), the verb
+order verbs: modal perfect passive verb
+after modal: BARE
+after perfect: PARTICIPLE
+after passive: PARTICIPLE
+/* ne before the group and its object pronouns (clitic: je ne t'aime pas), pas after its first word (n'a pas couru);
+   before the verb when it isn't finite (ne pas courir) */
+order group: negation clitic first negation-after mid rest
+order group-one: clitic first mid
+order group-likely: negation clitic first negation-after mid rest
+order group-nonfinite-negated: negation negation-after clitic first rest
+order group-command-negated: negation clitic first negation-after mid rest
+
+//Noun phrases: determiners and a few adjectives before the noun (le grand chien), most adjectives after (le chien noir)
+order modified: modifier head
+order described: head adjective
+order floated: pronoun quantifier
+order measure: amount adjective
+order appositive: noun name
+//No possessive ending (le livre de Marie: PROBLEM); its slashes need a direction
+order possessive: owner possessed
+order conjoined: left conjunction right
+order infix: left head right
+order prepositional: head object
+order later: amount adverb
+order relative: head relative clause
+order relative-of: head relative-of owner clause

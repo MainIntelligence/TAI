@@ -20,7 +20,9 @@ slash subj:    group subject statement   //a verb's subject (statement: there we
 slash obj:     group comps               //its objects and complements
 slash asubj:   aux subject               //an asked auxiliary's subject: did you eat
 slash avp:     aux group                 //and the verb phrase after it
-slash mod:     modifier head             //determiners, numbers, adjectives on a noun: the big dog
+slash mod:     modifier head             //determiners, numbers on a noun: the dog; French's few adjectives before it (le grand chien)
+slash attr:    adjective head            //adjectives on a noun: the big dog (le chien noir: French says most after)
+slash clitic:  clitic first              //an object pronoun before its verb: je t'aime (French; English has none)
 slash post:    post group                //adverbs and phrases after the verb phrase: ran quickly, ran to the house
 slash pre:     pre subject               //fronted: then I ate, in the house the dog slept
 slash mid:     mid rest                  //before the verb: always eats
@@ -87,8 +89,12 @@ action.dsent      ((S|subj:NP)|obj:Sc)|obj:NP        \o.\p.\s.$(s, o, p)
 //action.dsent      ((S\NP)/S)/NP  @0.1   \o.\p.\s.$(s, o, p)
 
 //Adjectives (thing): attributive (big dog) and predicate (is big)
-adjective     N|mod:N                   \n.#($)(n)
+//adjective     N|mod:N                   \n.#($)(n)
+adjective     N|attr:N                  \n.#($)(n)
 adjective         ADJ                   #($)
+//Adjectives said before the noun where most go after (French: le grand chien, but le chien noir)
+adjective.pre N|mod:N                   \n.#($)(n)
+adjective.pre     ADJ                   #($)
 //Adjectives with a complement: divisible by two, afraid of dogs => divisible(by(2))
 adjective.pp ADJ|pobj:PP                \p.#($)(p)
 //Measures: an amount before a scale adjective is the value on it: four years old => old(4(PLURAL(year)))
@@ -147,10 +153,14 @@ thing.title       NP|mod:NP                 \o.$(o)
 thing.address     NP                        $
 adverb.freq   ADJ|mod:ADJ     @0.5      \a.$(a)
 adverb.degree ADJ|mod:ADJ               \a.$(a)
+//adverb.degree     (N|mod:N)|mod:(N|mod:N)           \f.\n.$(f)(n)
+adverb.degree     (N|attr:N)|mod:(N|attr:N)         \f.\n.$(f)(n)
 adverb.degree     (N|mod:N)|mod:(N|mod:N)           \f.\n.$(f)(n)
 
 /******************** FUNCTION WORDS ***********************/
 pronoun           NP                    $
+//An object pronoun before its verb (French: je t'aime, je ne le vois pas); no English word has it
+pronoun.clitic    (S|subj:NP)|clitic:((S|subj:NP)|obj:NP)     \v.v($)
 determiner    NP|mod:N                  \n.$(n)
 //Quantifiers on a whole noun phrase: before it (all the dogs) or floated after it (I ate it all, the dogs all ran)
 determiner.pre    NP|mod:NP                 \n.$(n)
@@ -223,6 +233,8 @@ negation      NP|neg:NP       @0.5      \o.$(o)
 //question          S\S         @0.5      \x.QUESTION(x)
 question          Sq|rise:Sq            \x.x
 question          S|rise:S    @0.5      \x.QUESTION(x)
+//A word asking the clause after it (French est-ce que le chien court?); no English word has it
+question.marker   Sq|that:S                 \x.QUESTION(x)
 
 //Question words. A question missing its object (could a woodchuck chuck _: Sq/NP, built by composition, Parser.h)
 //takes the fronted word as that object: what did you eat => QUESTION(PAST(eat(you, what)))
@@ -271,6 +283,8 @@ aux.be            (Sq|avp:(Sing|subj:NP))|asubj:NP     \s.\v.QUESTION(#(PROGRESS
 aux.be            (Sq|avp:((Sen|subj:NP)|obj:NP))|asubj:NP         \s.\v.QUESTION(#(v(s)(_)))
 aux.be            ((Sq|avp:AGT)|obj:((Sen|subj:NP)|obj:NP))|asubj:NP   \s.\v.\a.QUESTION(#(v(s)(a)))
 aux.have          (S|subj:NP)|obj:(Sen|subj:NP)       \v.\s.#(PERFECT(v(s)))
+//The perfect said with be (French être: elle est allée); no English word has it
+aux.perfect       (S|subj:NP)|obj:(Sen|subj:NP)       \v.\s.#(PERFECT(v(s)))
 aux.have          (Sq|avp:(Sen|subj:NP))|asubj:NP      \s.\v.QUESTION(#(PERFECT(v(s))))
 aux.do            (S|subj:NP)|obj:(Sb|subj:NP)        \v.\s.#(v(s))
 aux.do            (Sq|avp:(Sb|subj:NP))|asubj:NP       \s.\v.QUESTION(#(v(s)))

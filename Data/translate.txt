@@ -1,0 +1,45 @@
+//Translating (TAI.h TRANSLATING, Tai::TranslateTo, ./tai -translate): from: text => to: text. Each sentence read in
+//the first language with how it was said (Flavor.h), its meaning said in the second, carrying only the pragmatic
+//marks (register, stance, ...): the second language's shortest wording that reads back to the same meaning
+//Tense: the past is said as the perfect in French (grammar.txt past-said), and read back so
+en: the dog ran => fr: Le chien a couru.
+fr: le chien a couru => en: The dog ran.
+en: the dog runs => fr: Le chien court.
+//Être verbs take être and agree with their subject (grammar.txt perfect-be)
+en: she went to the house => fr: Elle est allée à la maison.
+fr: les filles sont allées au jardin => en: The girls went to the garden.
+//Negation: ne ... pas around the verb's first word (grammar.txt negation, negation-after)
+en: the dog did not run => fr: Le chien n'a pas couru.
+fr: le chat ne mange pas la pomme => en: The cat does not eat the apple.
+//Object pronouns before the verb (types.txt pronoun.clitic), case forms (Tree.h GRAMMATICAL)
+en: I love you => fr: Je t'aime.
+fr: je t'aime => en: I love you.
+en: she does not love me => fr: Elle ne m'aime pas.
+//Agreement: determiners, adjectives (most after the noun, a few before), predicates (Speak.h AGREEMENT)
+en: the big house is red => fr: La grande maison est rouge.
+en: the red apples => fr: Les pommes rouges.
+en: a small girl ran => fr: Une petite fille a couru.
+en: my sister is happy => fr: Ma sœur est heureuse.
+en: the women are very happy => fr: Les femmes sont très heureuses.
+en: the very big dog ran => fr: Le très grand chien a couru.
+fr: la très petite fille est heureuse => en: The very small girl is happy.
+//Persons: the verb's form by its subject (irregular.txt PRESENT/1p, morphology.txt)
+fr: nous sommes heureux => en: We are happy.
+en: we will eat => fr: Nous allons manger.
+en: he can swim => fr: Il peut nager.
+en: the dogs eat the apples => fr: Les chiens mangent les pommes.
+//Sounds: elision and contraction, written and heard (grammar.txt elided, contracted)
+en: the old man saw the cat => fr: Le vieil homme a vu le chat.
+fr: l'homme a vu le chat => en: The man saw the cat.
+//Bare plurals take des (grammar.txt bare-plural); numbers in the language's words
+fr: des chiens courent => en: Dogs run.
+en: two dogs ran => fr: Deux chiens ont couru.
+//Questions: by the rise, est-ce que, or inverted with a hyphen
+en: who ate the apple? => fr: Qui a mangé la pomme?
+fr: est-ce que le chien court? => en: Does the dog run?
+fr: es-tu heureux? => en: Are you happy?
+//Pragmatic flavor carried: a register's word, a stance
+en: the kid ran => fr: Le gamin a couru.
+fr: le gamin a couru => en: The kid ran.
+en: fortunately the dog ran => fr: Heureusement, le chien a couru.
+fr: malheureusement, le chat a mangé la pomme => en: Unfortunately, the cat ate the apple.

@@ -854,14 +854,32 @@ struct Parser {
     //static const std::set<std::string> modal = {"can", "could", "will", "would", "shall", "should", "may", "might", "must", "was", "were", "had", "did"};
     if (lex.InRole("unmarked", w) || w.ends_with("*")) { return true; }  //grammar.txt: modals, past forms
     if (const auto& ws = lex.JoinedWords(w); !ws.empty()) { return std::ranges::any_of(ws, [&](const std::string& f) { return Agree(n, f); }); }  //'s: is or has
-    if (std::string ps = lex.PersonsOf(w); !ps.empty()) {  //am, is, are, has (grammar.txt finite forms)
-      if (ps.contains('1') && n == '1') { return true; }
-      if (ps.contains('3') && n == 's') { return true; }
-      return ps.contains('*') && n != 's' && !(n == '1' && ps == "*" && false);
+    //if (std::string ps = lex.PersonsOf(w); !ps.empty()) {  //am, is, are, has (grammar.txt finite forms)
+    //  if (ps.contains('1') && n == '1') { return true; }
+    //  if (ps.contains('3') && n == 's') { return true; }
+    //  return ps.contains('*') && n != 's' && !(n == '1' && ps == "*" && false);
+    //}
+    std::string key = PersonKey(n);
+    auto has = [](const std::vector<std::string>& ps, const std::string& k) { return std::ranges::find(ps, k) != ps.end(); };
+    if (std::vector<std::string> ps = lex.PersonsOf(w); !ps.empty()) {  //am, is, are, has; suis, sommes (grammar.txt finite forms, irregular.txt PRESENT/1)
+      if (has(ps, key)) { return true; }
+      return has(ps, "*") && key != "3";  //* the others: are (I are passes: n == '1' was never refused)
     }
+    if (std::vector<std::string> ps = lex.EndingPersons(w); !ps.empty()) { return n == '?' || has(ps, key); }  //mange 1 3, mangeons 1p (morphology.txt PRESENT/1p)
     //bool s3 = w.size() > 2 && w.ends_with("s") && !w.ends_with("ss") && !w.ends_with("us") && !w.ends_with("is");  //runs, goes (not kiss, focus)
     bool s3 = lex.ThirdSingular(w);  //runs, goes (not kiss, focus): the language's endings
     return n == 's' ? s3 : !s3 || n == '?';
+  }
+  //The person key of Number's n (finite forms, morphology.txt PRESENT/1p): 1 2 3 singular, 1p 2p 3p plural
+  static std::string PersonKey(char n) {
+    switch (n) {
+      case '1': return "1";
+      case '2': return "2";
+      case 's': return "3";
+      case 'n': return "1p";  //nous (grammar.txt first-plural)
+      case 'v': return "2p";  //vous (second-plural)
+      default: return "3p";
+    }
   }
   //Is the sentence in the present, said by its verb (PRESENT(...), not under a modal or a past)?
   static bool Present(uint32_t t) {
@@ -882,6 +900,8 @@ struct Parser {
       std::string w = syms.Name(x.v);
       //Person and number by the language's words (grammar.txt): I, you, we, people (no plural ending), sheep (either),
       //that (a relative: as its antecedent)
+      if (lex.InRole("first-plural", w)) { return 'n'; }  //nous: its own person (French)
+      if (lex.InRole("second-plural", w)) { return 'v'; }  //vous
       if (lex.InRole("first", w)) { return '1'; }
       if (lex.InRole("second", w)) { return '2'; }
       if (lex.InRole("plural", w)) { return 'p'; }
@@ -954,6 +974,13 @@ struct Parser {
     Term x = terms.Get(t);
     return x.k == TK::App && x.args.size() == 2 && NodeOfSym(x.args[0]) == CORE(a);
   }
+  //Is t a tensed clause (PRESENT(x), PAST(x))?
+  static bool IsTense(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k != TK::App || x.args.size() != 2 || terms.Get(x.args[0]).k != TK::Sym || terms.Get(x.args[0]).s) { return false; }
+    std::string n = syms.Name(terms.Get(x.args[0]).v);
+    return n == "PRESENT" || n == "PAST";
+  }
   static uint32_t Settle(uint32_t t) {
     Term x = terms.Get(t);
     if (x.k != TK::App) { return t; }
@@ -968,6 +995,17 @@ struct Parser {
       }
     }
     if (uint32_t c = a.size() == 1 && hx.k == TK::Sym && !hx.s && ClauseTagName(syms.Name(hx.v)) ? Uncleft(a[0]) : 0) { return c; }  //it was the dog that hit the ball
+    if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.BranchNode(tree.senses[hx.s].node) == CORE(adverb) && IsTense(a[0])) {  //ne court: not(PRESENT(x)) is PRESENT(not(x))
+      Term c = terms.Get(a[0]);
+      if (tree.senses[hx.s].node == CORE(not_)) { return Settle(MkApp(c.args[0], {MkApp(h, {c.args[1]})})); }
+    }
+    if (a.size() == 1 && hx.k == TK::Sym && !hx.s && syms.Name(hx.v) == "PRESENT" && lex.RoleWord("past-said") == "perfect") {  //a slot of order verbs, not a word
+      Term c = terms.Get(a[0]);  //il a couru: PRESENT(PERFECT(x)) is PAST(x) where the past is said so (grammar.txt past-said)
+      auto perfect = [](uint32_t u) { Term y = terms.Get(u); return y.k == TK::App && y.args.size() == 2 && terms.Get(y.args[0]).k == TK::Sym && syms.Name(terms.Get(y.args[0]).v) == "PERFECT"; };
+      uint32_t past = MkSym(syms.Get("PAST"));
+      if (perfect(a[0])) { return MkApp(past, {c.args[1]}); }
+      if (c.k == TK::App && c.args.size() == 2 && NodeOfSym(c.args[0]) == CORE(not_) && perfect(c.args[1])) { return MkApp(past, {MkApp(c.args[0], {terms.Get(c.args[1]).args[1]})}); }
+    }
     if (a.size() == 1 && hx.k == TK::Sym && !hx.s && syms.Name(hx.v) == "QUESTION") {  //isn't the dog big?, wasn't it the dog that ...?
       if (uint32_t u = Undeny(a[0]); u != a[0]) { a[0] = Settle(u); }
     }

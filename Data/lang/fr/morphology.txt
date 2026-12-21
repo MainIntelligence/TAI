@@ -1,0 +1,76 @@
+/* French word endings (Lexicon.h MORPHOLOGY), as English's (Data/lang/en/morphology.txt): one table for reading and
+   writing, the first rule for a form whose ENDS fits written, every rule read backwards for stems the dictionary knows.
+   Forms may be qualified (Lexicon.h AddTag): by person (PRESENT/1 je, /2 tu, /3 il, /1p nous, /2p vous, /3p ils) and
+   by agreement (ADJ/f feminine, /p plural, /fp both; PARTICIPLE/f ...), read as the plain form. Verbs listed in
+   irregular.txt (être, avoir, aller, courir ...) take their forms from there */
+vowels aeiouy
+
+//Present: -er verbs (manger: mange manges mange mangeons mangez mangent; aboyer: aboie)
+PRESENT/1              oyer   yer  ie
+PRESENT/1              er     er   e
+PRESENT/2              oyer   yer  ies
+PRESENT/2              er     er   es
+PRESENT/3              oyer   yer  ie
+PRESENT/3              er     er   e
+PRESENT/1p             ger    er   eons
+PRESENT/1p             er     er   ons
+PRESENT/2p             er     er   ez
+PRESENT/3p             oyer   yer  ient
+PRESENT/3p             er     er   ent
+//-ir verbs (finir: finis finis finit finissons finissez finissent)
+PRESENT/1              ir     ir   is
+PRESENT/2              ir     ir   is
+PRESENT/3              ir     ir   it
+PRESENT/1p             ir     ir   issons
+PRESENT/2p             ir     ir   issez
+PRESENT/3p             ir     ir   issent
+
+//Participles, agreeing after être (elle est allée, ils sont allés)
+PARTICIPLE             er     er   é
+PARTICIPLE             ir     ir   i
+PARTICIPLE/f           er     er   ée
+PARTICIPLE/f           ir     ir   ie
+PARTICIPLE/p           er     er   és
+PARTICIPLE/p           ir     ir   is
+PARTICIPLE/fp          er     er   ées
+PARTICIPLE/fp          ir     ir   ies
+
+//Nouns (chiens, oiseaux, chevaux; fils, prix, nez as they are)
+PLURAL                 eau    -    x
+PLURAL                 al     al   aux
+PLURAL                 s      -    -
+PLURAL                 x      -    -
+PLURAL                 z      -    -
+PLURAL                 *      -    s
+
+//Adjectives agree with their noun (grande, heureuse, bonne; grands, beaux; grandes)
+ADJ/f                  e      -    -
+ADJ/f                  eux    eux  euse
+ADJ/f                  er     er   ère
+ADJ/f                  el     -    le
+ADJ/f                  on     -    ne
+ADJ/f                  en     -    ne
+ADJ/f                  *      -    e
+ADJ/p                  s      -    -
+ADJ/p                  x      -    -
+ADJ/p                  eau    -    x
+ADJ/p                  al     al   aux
+ADJ/p                  *      -    s
+ADJ/fp                 e      -    s
+ADJ/fp                 eux    eux  euses
+ADJ/fp                 er     er   ères
+ADJ/fp                 el     -    les
+ADJ/fp                 on     -    nes
+ADJ/fp                 en     -    nes
+ADJ/fp                 *      -    es
+
+/* Guessing words the dictionary doesn't have (Lexicon.h UNKNOWN WORDS) */
+guess PLURAL           4  s     -
+nots s x z
+names capital
+
+//Ordinals (Lexicon.h NUMBERS): deuxième, troisième, 2e
+ordinal  e  e  ième
+ordinal  *  -  ième
+digits 1 er
+digits * e

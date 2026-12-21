@@ -218,6 +218,7 @@ struct Sense {
   bool live = false;
   uint8_t lang = 0;   //the language it's a word of (TypeTree::langs; 0: English). See LANGUAGES
   uint32_t reg = 0;   //its register: a pragmatic flavor concept (casual, formal, rude: kid for child), 0 neutral. See REGISTER
+  uint32_t gram = 0;  //a grammatical feature its language agrees with (feminine: maison; nominative: je), 0 the plain form. See GRAMMATICAL
   bool operator==(const Sense&) const = default;
 };
 
@@ -360,8 +361,28 @@ struct TypeTree {
     uint32_t k = nodes[n].name;
     if (IsWord(k) && senses[k].lang == lg) { return k; }
     //for (uint32_t s : nodes[n].syns) { if (IsWord(s) && senses[s].lang == lg) { return s; } }
-    for (uint32_t s : nodes[n].syns) { if (IsWord(s) && senses[s].lang == lg && !senses[s].reg) { return s; } }  //a neutral word (child, not kid)
+    //for (uint32_t s : nodes[n].syns) { if (IsWord(s) && senses[s].lang == lg && !senses[s].reg) { return s; } }  //a neutral word (child, not kid)
+    for (uint32_t s : nodes[n].syns) { if (IsWord(s) && senses[s].lang == lg && !senses[s].reg && !Case(s)) { return s; } }  //a neutral word (child, not kid), not a case form (je)
+    for (uint32_t s : nodes[n].syns) { if (IsWord(s) && senses[s].lang == lg && !senses[s].reg) { return s; } }
     for (uint32_t s : nodes[n].syns) { if (IsWord(s) && senses[s].lang == lg) { return s; } }
+    return 0;
+  }
+  /* GRAMMATICAL: a word's grammatical feature (Sense.gram, a concept under grammatical: = [fr] maison: thing (feminine);
+     = [fr] je: pronoun (nominative)): what its language's grammar agrees with or says it for, not what it means.
+     A gender (masculine, feminine) is the noun's: its determiners, adjectives and participles take that form (Speak.h
+     AGREEMENT); a case (nominative, disjunctive) is a pronoun form said in that place: je before the verb, moi after
+     a preposition, me the plain (object) form */
+  //Is sense s a case form (its feature under case)?
+  bool Case(uint32_t s) const {
+    if (!s || !senses[s].gram) { return false; }
+    for (uint32_t a = nodes[senses[s].gram].parent; a; a = nodes[a].parent) { if (Name(a) == "case") { return true; } }
+    return false;
+  }
+  //n's word in language lg with feature g (me, nominative: je), 0 if none
+  uint32_t WordWith(uint32_t n, int lg, uint32_t g) const {
+    if (!n || !nodes[n].live || !g) { return 0; }
+    if (uint32_t k = nodes[n].name; IsWord(k) && senses[k].lang == lg && senses[k].gram == g) { return k; }
+    for (uint32_t s : nodes[n].syns) { if (IsWord(s) && senses[s].lang == lg && senses[s].gram == g) { return s; } }
     return 0;
   }
   //n's word in language lg of register r (child, casual: kid), 0 if none (REGISTER)
@@ -1063,9 +1084,10 @@ struct TypeTree {
   //Another word for concept n. Returns the sense ID, 0 + err if n already has that word
   uint32_t AddSyn(const std::string& w, uint32_t n, const TypeList& tl, std::string& err, uint32_t sid = 0, int lg = 0) {
     //if (SenseIn(w, n)) { err = "'" + w + "' is already a word for " + Name(n); return 0; }
-    for (uint32_t o : SensesOf(w)) { if (senses[o].node == n && senses[o].lang == lg) { err = "'" + w + "' is already a word for " + Name(n); return 0; } }
+    //lg -1: its language is read later (dict.bin keeps languages after the senses), so a word of another language spelled the same is no clash
+    for (uint32_t o : SensesOf(w)) { if (lg >= 0 && senses[o].node == n && senses[o].lang == lg) { err = "'" + w + "' is already a word for " + Name(n); return 0; } }
     uint32_t s = NewSense(w, n, tl, sid);
-    senses[s].lang = lg;
+    senses[s].lang = lg < 0 ? 0 : lg;
     nodes[n].syns.push_back(s);
     return s;
   }
@@ -1144,9 +1166,10 @@ struct TypeTree {
   }
 
   //The synonym seen most in text (ties: the first listed)
+  //Its most used synonym in its key's language (a key is never another language's word: eau doesn't name water), 0 if none
   uint32_t MostUsedSyn(uint32_t n) const {
-    uint32_t best = nodes[n].syns[0];
-    for (uint32_t s : nodes[n].syns) { if (senses[s].uses > senses[best].uses) { best = s; } }
+    uint32_t best = 0, lg = senses[nodes[n].name].lang;
+    for (uint32_t s : nodes[n].syns) { if (senses[s].lang == lg && (!best || senses[s].uses > senses[best].uses)) { best = s; } }
     return best;
   }
 
@@ -1177,7 +1200,7 @@ struct TypeTree {
     uint32_t n = senses[s].node;
     bool verb = IsVerbConcept(n);
     if (!all && !verb && !IsCanon(s)) { DropSense(s); return true; }
-    if (!all && !verb && !nodes[n].syns.empty()) {
+    if (!all && !verb && MostUsedSyn(n)) {  //another word of its language takes its name; other languages' go with it
       MakeCanon(MostUsedSyn(n), err);
       DropSense(s);
       return true;
@@ -1261,7 +1284,9 @@ struct TypeTree {
     for (uint32_t s : nodes[n].syns) {
       const Sense& y = senses[s];
       out += std::string(depth * 2 + 2, ' ') + "= " + LangTag(s) + Spell(s) + ":" + (y.types.empty() ? "" : " " + wtypes.Str(y.types)) +
-             (y.reg ? " (" + Name(y.reg) + ")" : "") + (y.uses ? " #" + std::to_string(y.uses) : "") + "\n";
+             //(y.reg ? " (" + Name(y.reg) + ")" : "") + (y.uses ? " #" + std::to_string(y.uses) : "") + "\n";
+             (y.reg || y.gram ? " (" + (y.reg ? Name(y.reg) : "") + (y.reg && y.gram ? " " : "") + (y.gram ? Name(y.gram) : "") + ")" : "") +
+             (y.uses ? " #" + std::to_string(y.uses) : "") + "\n";
     }
     for (uint32_t k : nodes[n].kids) { Emit(k, depth + 1, out); }
   }
@@ -1372,11 +1397,22 @@ struct TypeTree {
       stack.push_back({indent, n});
     }
     tail = pending;
-    for (auto& [ln, s, r] : regs) {  //a register names a flavor concept, maybe later in the file
-      uint32_t rn = 0;
-      for (uint32_t o : SensesOf(r)) { if (nodes[senses[o].node].name == o) { rn = senses[o].node; } }
-      if (!rn) { no = ln; bad("no register concept " + r); continue; }
-      senses[s].reg = rn;
+    //for (auto& [ln, s, r] : regs) {  //a register names a flavor concept, maybe later in the file
+    //  uint32_t rn = 0;
+    //  for (uint32_t o : SensesOf(r)) { if (nodes[senses[o].node].name == o) { rn = senses[o].node; } }
+    //  if (!rn) { no = ln; bad("no register concept " + r); continue; }
+    //  senses[s].reg = rn;
+    //}
+    for (auto& [ln, s, rs] : regs) {  //a register names a flavor concept, a grammatical feature one under grammatical; maybe later in the file
+      std::stringstream ws(rs);
+      for (std::string r; ws >> r;) {
+        uint32_t rn = 0;
+        for (uint32_t o : SensesOf(r)) { if (nodes[senses[o].node].name == o) { rn = senses[o].node; } }
+        if (!rn) { no = ln; bad("no register or grammatical concept " + r); continue; }
+        bool gram = false;
+        for (uint32_t a = nodes[rn].parent; a && !gram; a = nodes[a].parent) { gram = Name(a) == "grammatical"; }
+        (gram ? senses[s].gram : senses[s].reg) = rn;
+      }
     }
     for (auto& [ln, n, ex] : expects) {
       std::vector<std::string> slots;
@@ -1432,13 +1468,14 @@ struct TypeTree {
        languages (v14), after the tail: count, names (string table), then count of senses in another language than
          English, per sense: sense ID, language index
        registers (v15), after that: count of senses with one, per sense: sense ID, register concept ID
+       grammatical features (v16), after that: count of senses with one, per sense: sense ID, feature concept ID
      term: 0 word: sense ID, spelling   1 symbol (tag, guessed word): name   2 application: arg count, function, args
            3 variable
        tail comment
      sense: sense ID, spelling, type count, per type: type name, weight * 100 (0.3 => 30), then uses
      Spellings, comments and type names are indexes into the string table, so each is stored once.
      Concept and sense IDs are kept, so they mean the same thing every run */
-  static constexpr uint8_t BIN_VERSION = 15;  //15: registers  //14: languages  //6 (no slots), 7 (slot values as text), 8 (no confidence), 9 (one parent), 10-12 load
+  static constexpr uint8_t BIN_VERSION = 16;  //16: grammatical features  //15: registers  //14: languages  //6 (no slots), 7 (slot values as text), 8 (no confidence), 9 (one parent), 10-12 load
 
   struct BinOut {
     std::vector<uint8_t> body;
@@ -1616,6 +1653,10 @@ struct TypeTree {
     for (uint32_t s = 1; s < senses.size(); s++) { if (senses[s].live && senses[s].reg) { reged.push_back(s); } }
     o.U(reged.size());
     for (uint32_t s : reged) { o.U(s); o.U(senses[s].reg); }
+    std::vector<uint32_t> grams;  //grammatical features (v16)
+    for (uint32_t s = 1; s < senses.size(); s++) { if (senses[s].live && senses[s].gram) { grams.push_back(s); } }
+    o.U(grams.size());
+    for (uint32_t s : grams) { o.U(s); o.U(senses[s].gram); }
     std::vector<uint8_t> out{'T', 'A', 'I', 'D', BIN_VERSION};
     BinOut::Var(out, o.strs.size() - 1);
     for (int i = 1; i < o.strs.size(); i++) {
@@ -1662,7 +1703,7 @@ struct TypeTree {
       for (uint64_t k = 0; k < nsyn && !in.bad; k++) {
         TypeList stl;
         if (!in.SenseRec(sid, w, stl, uses) || (sid < senses.size() && senses[sid].live)) { in.bad = true; break; }
-        if (!AddSyn(w, n, stl, err, sid)) { std::cerr << "dict.bin: " << err << "\n"; return false; }
+        if (!AddSyn(w, n, stl, err, sid, -1)) { std::cerr << "dict.bin: " << err << "\n"; return false; }  //its language comes later (v14)
         senses[sid].uses = uses;
       }
       uint64_t nslot = in.U();
@@ -1749,6 +1790,15 @@ struct TypeTree {
         uint32_t s = in.U(), r = in.U();
         if (s >= senses.size() || !senses[s].live || !r || r >= nodes.size()) { in.bad = true; break; }
         senses[s].reg = r;
+      }
+    }
+    if (b[4] >= 16) {  //grammatical features
+      uint64_t ng = in.U();
+      if (ng > senses.size()) { in.bad = true; }
+      for (uint64_t k = 0; k < ng && !in.bad; k++) {
+        uint32_t s = in.U(), g = in.U();
+        if (s >= senses.size() || !senses[s].live || !g || g >= nodes.size()) { in.bad = true; break; }
+        senses[s].gram = g;
       }
     }
     for (uint32_t n : ids) {  //expectations may name concepts stored after them, so check once all are in

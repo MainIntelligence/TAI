@@ -150,6 +150,31 @@ void RunSayTests(const std::string& dir, Tai& tai, Tally& t) {
 /* Data/flavor.txt: a sentence => its meaning and flavor (Flavor.h: PAST(run(the(dog))) {}), and that it's said back
    word for word from them. Then how many of say.txt's inputs are said back word for word (reported, not checked:
    what FLAVOR's phases bring up to all of them) */
+/* Translating (TAI.h TRANSLATING, Data/translate.txt): from: text => to: text, read in the first language and said in
+   the second; the context cleared before each */
+void RunTranslateTests(const std::string& dir, Tai& tai, Tally& t) {
+  std::ifstream in(dir + "/translate.txt");
+  if (!in) { t.Check(false, "can't open " + dir + "/translate.txt"); return; }
+  std::string line;
+  while (std::getline(in, line)) {
+    size_t arrow = line.find("=>"), c1 = line.find(':');
+    if (line.empty() || line.starts_with("//") || arrow == std::string::npos || c1 == std::string::npos || c1 > arrow) { continue; }
+    size_t c2 = line.find(':', arrow);
+    if (c2 == std::string::npos) { continue; }
+    auto trim = [](std::string x) { while (!x.empty() && std::isspace((unsigned char)x.back())) { x.pop_back(); } while (!x.empty() && std::isspace((unsigned char)x.front())) { x.erase(0, 1); } return x; };
+    std::string from = trim(line.substr(0, c1)), input = trim(line.substr(c1 + 1, arrow - c1 - 1));
+    std::string to = trim(line.substr(arrow + 2, c2 - arrow - 2)), want = trim(line.substr(c2 + 1));
+    context.Clear();
+    tai.Language(from);
+    std::vector<std::string> got = tai.TranslateTo(input, to);
+    tai.Language("en");
+    std::string g;
+    for (const std::string& x : got) { g += (g.empty() ? "" : " ") + x; }
+    t.Check(g == want, "translate " + from + " => " + to + ": " + input, "want: " + want + "\n  got:  " + g);
+  }
+  context.Clear();
+}
+
 void RunFlavorTests(const std::string& dir, Tai& tai, Tally& t) {
   std::ifstream in(dir + "/flavor.txt");
   if (!in) { t.Check(false, "can't open " + dir + "/flavor.txt"); return; }
@@ -709,18 +734,32 @@ void RunApiTests(Tally& t, const std::string& dir) {
     }
     {  //words are in languages; concepts are keys (Tree.h LANGUAGES); the dictionary put back after
       TypeTree t2 = tree;
-      bool w1 = tai.Word("chien", "dog", "fr") && tai.Word("chat", "cat", "fr");
-      std::string ws = tai.Words("dog"), cf = tai.Called("cat", "fr"), ce = tai.Called("cat", "en");
-      std::vector<std::string> rd{tai.Translate("the chien barks")};
-      bool unknown = rd[0].find("chien*") != std::string::npos;  //not an English word
+      //bool w1 = tai.Word("chien", "dog", "fr") && tai.Word("chat", "cat", "fr");  //(French words are the dictionary's now: German here)
+      bool w1 = tai.Word("hund", "dog", "de") && tai.Word("katze", "cat", "de");
+      std::string ws = tai.Words("dog"), cf = tai.Called("cat", "de"), ce = tai.Called("cat", "en");
+      std::vector<std::string> rd{tai.Translate("the hund barks")};
+      bool unknown = rd[0].find("hund*") != std::string::npos;  //not an English word
       TypeTree tx{}, tb{};
-      bool text = tx.FromText(tree.Text()) && tx.WordFor(tx.Find("dog", tai.err), tx.LangOf("fr")) && tx.Spell(tx.WordFor(tx.Find("dog", tai.err), tx.LangOf("fr"))) == "chien";
-      bool bin = tb.FromBytes(tree.Bytes()) && tb.Spell(tb.WordFor(tb.Find("cat", tai.err), tb.LangOf("fr"))) == "chat";
-      bool lang = tai.Language("fr") && tai.Language() == "fr";
+      bool text = tx.FromText(tree.Text()) && tx.WordFor(tx.Find("dog", tai.err), tx.LangOf("de")) && tx.Spell(tx.WordFor(tx.Find("dog", tai.err), tx.LangOf("de"))) == "hund";
+      bool bin = tb.FromBytes(tree.Bytes()) && tb.Spell(tb.WordFor(tb.Find("cat", tai.err), tb.LangOf("de"))) == "katze";
+      bool lang = tai.Language("de") && tai.Language() == "de" && lex.grammar == "en";  //no grammar for it (Data/lang/de): English's stays
+      bool fr = tai.Language("fr") && lex.grammar == "fr" && lex.RoleWord("negation") == "ne";  //French's is loaded (Lexicon::LoadLanguage)
       tai.Language("en");
-      t.Check(w1 && ws == "dog (en), mutt (en), chien (fr)" && cf == "chat" && ce == "cat" && unknown && text && bin && lang, "Word / Words / Called / Language: words of other languages for the same concepts; read only in the language read; kept in both forms",
-              ws + " / " + cf + " / " + (rd.empty() ? "" : rd[0]) + " / " + std::to_string(text) + std::to_string(bin));
+      bool en = lex.grammar == "en" && lex.RoleWord("negation") == "not" && tai.Translate("the dog did not run") == "PAST(not(run(the(dog))))";
+      t.Check(w1 && ws == "dog (en), chien (fr), mutt (en), hund (de)" && cf == "katze" && ce == "cat" && unknown && text && bin && lang && fr && en,
+              "Word / Words / Called / Language: words of other languages for the same concepts; read only in the language read; kept in both forms; a language's grammar loaded with it",
+              ws + " / " + cf + " / " + (rd.empty() ? "" : rd[0]) + " / " + std::to_string(text) + std::to_string(bin) + std::to_string(lang) + std::to_string(fr) + std::to_string(en));
       tree = t2;
+    }
+    {  //a conversation in French: read in its grammar, answered in it, vous to a stranger (TAI.h TRANSLATING, World.h ACQUAINTANCE)
+      tai.Forget();
+      tai.Language("fr");
+      std::vector<std::string> a = tai.Reply("le chien a mangé la pomme. est-ce que le chien a mangé la pomme?");
+      std::vector<std::string> b = tai.Reply("le le le.");
+      tai.Language("en");
+      tai.Forget();
+      t.Check(a == std::vector<std::string>{"Oui, le chien a mangé la pomme."} && b == std::vector<std::string>{"Je ne vous comprends pas."},
+              "a conversation in French is answered in French", (a.empty() ? "" : a[0]) + " | " + (b.empty() ? "" : b[0]));
     }
     tai.Forget();
     tai.Forget();  //goals every animal has (World.h KIND GOALS)
@@ -1029,6 +1068,13 @@ int main(int argc, char** argv) {
     if (a == "-v") { verbose = true; }
     else if (a == "-learn") { learn = true; }
     else if (a == "-nosave") {}  //read above: what it learns isn't kept
+    else if (a == "-translate" && i + 2 < argc) {  //-translate fr text: said in French (TAI.h TRANSLATING); -lang first for the language read
+      std::string text;
+      for (int k = i + 2; k < argc; k++) { text += (text.empty() ? "" : " ") + std::string(argv[k]); }
+      for (const std::string& x : tai.TranslateTo(text, argv[i + 1])) { std::cout << x << "\n"; }
+      return 0;
+    }
+    else if (a == "-lang" && i + 1 < argc) { if (!tai.Language(argv[++i])) { std::cerr << tai.err << "\n"; return 1; } }  //-lang fr: read and speak French from here on
     else if (a == "-talk") {  //a conversation: each line replied to, then a step of thought (what it says of its own), remembered as it goes
       tai.curious = true;
       std::string line;
@@ -1198,6 +1244,9 @@ int main(int argc, char** argv) {
     tree = dict;
     tai.Forget();
     RunFlavorTests(dir, tai, t);
+    tree = dict;
+    tai.Forget();
+    RunTranslateTests(dir, tai, t);
     tree = dict;
     tai.Forget();
     RunWorldTests(dir, tai, t);

@@ -147,6 +147,10 @@ order group-command-negated: support negation mid first rest
 
 //Noun phrases. modified: determiners, numbers, adjectives before the noun (the big dog)
 order modified: modifier head
+//Adjectives before the noun too (the big dog; French says most after it: le chien noir)
+order described: adjective head
+//No object pronouns before the verb in English; types.txt's clitic slash needs a direction (French: je t'aime)
+order clitic: clitic first
 order floated: pronoun quantifier
 order measure: amount adjective
 order half: half article noun

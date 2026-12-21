@@ -59,8 +59,18 @@ inline bool ClassFits(const std::string& need, const std::string& cls) {
 
 /******************** INFLECTION TAGS ***********************/
 //Turns tag names into an Analysis. BARE, PARTICIPLE and ING change the category instead of wrapping
-inline bool AddTag(Analysis& a, const std::string& tag) {
-  std::string need;
+/* A form may be qualified (FORM/QUALIFIER: PRESENT/3p, ADJ/f, PARTICIPLE/fp): a person or an agreement, written
+   by its own endings and irregular forms (Speak.h AGREEMENT) and read as the plain form: what a meaning keeps.
+   Agreement forms of words that aren't verbs or nouns (ADJ adjective, DET determiner) wrap nothing */
+inline std::string FormBase(const std::string& tag) { return tag.substr(0, tag.find('/')); }
+inline bool AddTag(Analysis& a, const std::string& qtag) {
+  std::string need, tag = FormBase(qtag);
+  if (tag == "ADJ" || tag == "DET") {  //grande: grand, la: le
+    need = tag == "ADJ" ? "adjective" : "determiner";
+    if (!a.need.empty() && a.need != need) { return false; }
+    a.need = need;
+    return true;
+  }
   if (tag == "PLURAL") { need = "thing"; }
   else if (tag == "PRESENT" || tag == "PAST" || tag == "BARE" || tag == "PARTICIPLE" || tag == "ING") { need = "verb"; }
   else if (tag == "COMPARATIVE" || tag == "SUPERLATIVE") { need = "adjective"; }
@@ -108,6 +118,35 @@ struct Lexicon {
   }
   std::string grammar = "en";  //the language whose grammar is read and written: Data/lang/<grammar>
   std::string LangDir(const std::string& dir) const { return dir + "/lang/" + grammar; }
+  /* A language's file, else English's: types.txt is shared (the dictionary keeps word types by their place in it),
+     its slashes' directions coming from the language's own orders (Types.h DIRECTIONS) */
+  std::string LangFile(const std::string& dir, const std::string& file) const {
+    std::string p = LangDir(dir) + "/" + file;
+    if (std::ifstream(p)) { return p; }
+    return dir + "/lang/en/" + file;
+  }
+  /* Reads and writes language lang from now on (Data/lang/<lang>): its grammar words and orders, word types in its
+     directions, irregular forms and endings; the dictionary stays (words are senses in a language). false (and the
+     grammar as it was) if it has none */
+  bool LoadLanguage(const std::string& dir, const std::string& lang) {
+    std::string was = grammar;
+    grammar = lang;
+    if (!std::ifstream(LangDir(dir) + "/grammar.txt")) { grammar = was; return false; }
+    irregular.clear();
+    irregularOf.clear();
+    formsOf.clear();
+    TypeTable t;  //listed in the same order as every language's (the dictionary's senses keep their type ids)
+    if (!LoadGrammar(LangDir(dir) + "/grammar.txt")) { grammar = was; return false; }
+    t.orders = &orders;
+    if (!t.Load(LangFile(dir, "types.txt")) || !LoadIrregular(LangFile(dir, "irregular.txt")) || !LoadMorphology(LangFile(dir, "morphology.txt"))) {
+      std::cerr << "can't load language " << lang << "\n";
+      return false;
+    }
+    if (t.types.size() != wtypes.types.size()) { std::cerr << "language " << lang << ": types.txt lists other types\n"; return false; }
+    wtypes = std::move(t);
+    stressMark = RoleWord("stress");
+    return true;
+  }
 
   //A word we can parse: some live tree node with types
   bool Known(const std::string& lemma) const {
@@ -117,6 +156,7 @@ struct Lexicon {
 
   //form: lemma TAG TAG; lemma TAG
   std::set<std::tuple<std::string, std::vector<uint32_t>, uint32_t>> irregularOf;  //lemma, tags, swap: the forms listed (a regular ending doesn't make them)
+  std::map<std::pair<std::string, std::string>, std::string> formsOf;  //lemma, qualified form => the form listed (le, DET/f: la)
   bool LoadIrregular(const std::string& path) {
     return ForLines(path, [&](const std::string& line, int) {
       size_t colon = line.find(':', 1);
@@ -128,7 +168,14 @@ struct Lexicon {
         ss >> a.lemma;
         a.lemma = Lower(a.lemma);
         std::string tag;
-        while (ss >> tag) { if (!AddTag(a, tag)) { return false; } }
+        //while (ss >> tag) { if (!AddTag(a, tag)) { return false; } }
+        while (ss >> tag) {
+          if (!AddTag(a, tag)) { return false; }
+          if (size_t sl = tag.find('/'); sl != std::string::npos) {  //suis: être PRESENT/1: a finite form by person; la: le DET/f
+            formsOf[{a.lemma, tag}] = form;
+            if (FormBase(tag) == "PRESENT" || FormBase(tag) == "PAST" || FormBase(tag) == "FUTURE") { finites.push_back({a.lemma, FormBase(tag), tag.substr(sl + 1), form}); }
+          }
+        }
         //A lemma the tree doesn't know (revoked, or not learned yet) is kept but finds nothing. Typos: see RunTreeTests
         irregular[form].push_back(a);
         if (form != a.lemma) { irregularOf.insert({a.lemma, a.tags, a.swap}); }  //run: run PRESENT is the word itself, runs still regular
@@ -141,7 +188,10 @@ struct Lexicon {
   /* What the code needs of a language's words, by role (grammar.txt): ROLE: WORDS (first: I me; relative: that which
      who), and verbs' finite forms by person (finite be PRESENT 1: am), spoken and heard from the same lines */
   std::map<std::string, std::vector<std::string>> roles;
-  struct Finite { std::string verb, tense; char person = '*'; std::string form; };
+  //struct Finite { std::string verb, tense; char person = '*'; std::string form; };
+  /* person: 1 2 3 first, second, third singular; 1p 2p 3p plural; * the persons not listed for the verb and tense
+     (English lists 1 and 3 for be: are is *) */
+  struct Finite { std::string verb, tense, person = "*", form; };
   std::vector<Finite> finites;
   std::map<std::string, std::vector<std::string>> orders;  //word order (Speak.h WORD ORDER): order statement: pre subject group ...
   std::map<std::string, std::string> afterForm;            //after perfect: PARTICIPLE
@@ -150,7 +200,13 @@ struct Lexicon {
   std::vector<Fused> fused;  //fused gonna casual: going to (words said as one in a register: FUSED)
   std::map<std::string, std::string> registered;  //register formal: whom (grammar words of a register: FUSED)
   bool joining = false;  //looking up a joined form's own senses
+  std::map<std::string, std::string> elideOf;  //elided l': le la => le: l' (SOUNDS)
+  std::map<std::string, std::string> elidedWord;  //l': le (the first word listed: what's heard)
+  std::vector<std::pair<std::string, std::vector<std::string>>> contracted;  //contracted au: à le (SOUNDS)
   bool LoadGrammar(const std::string& path) {
+    elideOf.clear();
+    elidedWord.clear();
+    contracted.clear();
     joined.clear();
     fused.clear();
     registered.clear();
@@ -170,6 +226,18 @@ struct Lexicon {
         std::vector<std::string>& r = joined[Lower(form)];
         for (std::string w; ws >> w;) { r.push_back(Lower(w)); }
         return !r.empty();
+      }
+      if (role == "elided" || role == "contracted") {  //elided l': le la; contracted au: à le
+        std::string form;
+        if (!(hs >> form)) { return false; }
+        form = Lower(form);
+        std::vector<std::string> words;
+        for (std::string w; ws >> w;) { words.push_back(Lower(w)); }
+        if (words.empty()) { return false; }
+        if (role == "contracted") { contracted.push_back({form, words}); return true; }
+        elidedWord[form] = words[0];
+        for (const std::string& w : words) { elideOf[w] = form; }
+        return true;
       }
       if (role == "register") {  //register formal: whom
         std::string reg;
@@ -199,8 +267,10 @@ struct Lexicon {
       if (role == "finite") {
         Finite f;
         std::string p;
-        if (!(hs >> f.verb >> f.tense >> p) || p.size() != 1 || !(ws >> f.form)) { return false; }
-        f.person = p[0];
+        //if (!(hs >> f.verb >> f.tense >> p) || p.size() != 1 || !(ws >> f.form)) { return false; }
+        //f.person = p[0];
+        if (!(hs >> f.verb >> f.tense >> p) || p.empty() || !(ws >> f.form)) { return false; }
+        f.person = p;
         finites.push_back(f);
         return true;
       }
@@ -215,6 +285,8 @@ struct Lexicon {
     return it == roles.end() ? none : it->second;
   }
   //The slots of word order name, empty (and an error said once) if the grammar has none
+  //Has the language an order by that name (a construction it says: French has no cleft order yet)?
+  bool HasOrder(const std::string& name) const { return orders.contains(name); }
   const std::vector<std::string>& Order(const std::string& name) const {
     static const std::vector<std::string> none;
     auto it = orders.find(name);
@@ -223,8 +295,57 @@ struct Lexicon {
     if (said.insert(name).second) { std::cerr << "grammar.txt: no order " << name << "\n"; }
     return none;
   }
+  //The forms a verb's dictionary word is (grammar.txt base-forms: PRESENT BARE in English)
+  std::vector<std::string> BaseForms() const {
+    const auto& r = Role("base-forms");
+    if (r.empty()) { return {"PRESENT", "BARE"}; }
+    std::vector<std::string> out;
+    for (std::string f : r) { for (char& c : f) { c = std::toupper((unsigned char)c); } out.push_back(f); }  //roles are read lowercase
+    return out;
+  }
   bool InRole(const std::string& role, const std::string& w) const { const auto& r = Role(role); return std::ranges::find(r, Lower(w)) != r.end(); }
   std::string RoleWord(const std::string& role) const { const auto& r = Role(role); return r.empty() ? "" : r[0]; }  //the one said
+  /******************** SOUNDS ***********************/
+  /* Words said otherwise beside others (grammar.txt): elided FORM: WORDS, each word said as FORM before a word starting
+     with an elide-before letter (le homme => l'homme, ce arbre => cet arbre); contracted FORM: WORDS, the words said as
+     one always (à le => au, de le => du). Written by Speak (Finish), heard back as the words (Token.h PushWord) */
+  bool ElidesBefore(const std::string& w) const {
+    std::string low = Lower(w);
+    for (const std::string& b : Role("elide-before")) { if (low.starts_with(b)) { return true; } }
+    return false;
+  }
+  std::string Sounds(const std::string& s) const {
+    if (elideOf.empty() && contracted.empty()) { return s; }
+    std::vector<std::string> ws;
+    std::stringstream ss(s);
+    for (std::string w; ss >> w;) { ws.push_back(w); }
+    for (size_t i = 0; i + 1 < ws.size(); i++) {  //l'homme, n'a, cet arbre
+      auto it = elideOf.find(Lower(ws[i]));
+      if (it == elideOf.end() || !ElidesBefore(ws[i + 1])) { continue; }
+      std::string f = it->second;
+      if (std::isupper((unsigned char)ws[i][0])) { f[0] = std::toupper((unsigned char)f[0]); }
+      if (f.ends_with("'")) { ws[i + 1] = f + ws[i + 1]; ws.erase(ws.begin() + i); i--; } else { ws[i] = f; }
+    }
+    for (const auto& [form, words] : contracted) {  //au, du
+      for (size_t i = 0; i + words.size() <= ws.size(); i++) {
+        bool all = true;
+        for (size_t k = 0; k < words.size() && all; k++) { all = Lower(ws[i + k]) == words[k]; }
+        if (!all) { continue; }
+        std::string f = form;
+        if (std::isupper((unsigned char)ws[i][0])) { f[0] = std::toupper((unsigned char)f[0]); }
+        ws[i] = f;
+        ws.erase(ws.begin() + i + 1, ws.begin() + i + words.size());
+      }
+    }
+    std::string out;
+    for (const std::string& w : ws) { out += (out.empty() ? "" : " ") + w; }
+    return out;
+  }
+  const std::vector<std::string>* ContractedWords(const std::string& form) const {
+    for (const auto& [f, ws] : contracted) { if (f == Lower(form)) { return &ws; } }
+    return nullptr;
+  }
+
   /******************** JOINED ***********************/
   /* Words said joined to the word before them (grammar.txt joined FORM: WORDS): I'm, he's, they'd. Heard as every word
      the form can be (Lookup; Agree), the parse picking (he's gone: has; he's happy: is; I'd gone: had; I'd go: would),
@@ -255,20 +376,55 @@ struct Lexicon {
     return "";
   }
   //verb's form in tense for person ('1', '3', else the others), "" if the table doesn't give one
-  std::string FiniteOf(const std::string& verb, const std::string& tense, char person) const {
+  //std::string FiniteOf(const std::string& verb, const std::string& tense, char person) const {
+  //  for (const Finite& f : finites) { if (f.verb == verb && f.tense == tense && f.person == person) { return f.form; } }
+  //  if (person != '*') { return FiniteOf(verb, tense, '*'); }
+  //  return "";
+  //}
+  std::string FiniteOf(const std::string& verb, const std::string& tense, const std::string& person) const {
     for (const Finite& f : finites) { if (f.verb == verb && f.tense == tense && f.person == person) { return f.form; } }
-    if (person != '*') { return FiniteOf(verb, tense, '*'); }
+    if (person != "*") { return FiniteOf(verb, tense, "*"); }
     return "";
   }
-  //The persons form w agrees with, as listed: "1", "3", "*", "13" (was); "" if it isn't a listed form
-  std::string PersonsOf(const std::string& w) const {
-    std::string out;
-    for (const Finite& f : finites) { if (f.form == Lower(w) && out.find(f.person) == std::string::npos) { out += f.person; } }
+  //The persons form w agrees with, as listed: {1}, {3}, {*}, {1, 3} (was); none if it isn't a listed form
+  //std::string PersonsOf(const std::string& w) const {
+  //  std::string out;
+  //  for (const Finite& f : finites) { if (f.form == Lower(w) && out.find(f.person) == std::string::npos) { out += f.person; } }
+  //  return out;
+  //}
+  std::vector<std::string> PersonsOf(const std::string& w) const {
+    std::vector<std::string> out;
+    for (const Finite& f : finites) { if (f.form == Lower(w) && std::ranges::find(out, f.person) == out.end()) { out.push_back(f.person); } }
     return out;
+  }
+  //The persons a regular present form w is for by the endings (mangeons: 1p; mange: 1 3), none if no ending says
+  std::vector<std::string> EndingPersons(const std::string& w) {
+    std::vector<std::string> out;
+    for (auto& [stem, f] : Unending(Lower(w))) {
+      if (FormBase(f) != "PRESENT" || f.find('/') == std::string::npos || stem.size() < 2) { continue; }
+      Analysis a = Tagged(stem, f);
+      if (!HasClass(stem, a.need)) { continue; }
+      std::string p = f.substr(f.find('/') + 1);
+      if (std::ranges::find(out, p) == out.end()) { out.push_back(p); }
+    }
+    return out;
+  }
+  //Is there an ending or a listed form for form (a qualified one: PRESENT/3p)?
+  bool HasForm(const std::string& form) const {
+    for (const Ending& e : endings) { if (std::ranges::find(e.forms, form) != e.forms.end()) { return true; } }
+    return false;
+  }
+  //w in form, a qualified one: its listed form (le DET/f: la), else by the endings, else w (Speak.h AGREEMENT)
+  std::string Agreed(const std::string& w, const std::string& form) const {
+    if (auto it = formsOf.find({Lower(w), form}); it != formsOf.end()) { return it->second; }
+    return Inflect(w, form);
   }
   //A verb's present forms (hunt: hunt hunts; be: am is are): the word, its PRESENT ending, irregular and finite forms
   std::vector<std::string> PresentForms(const std::string& v) const {
     std::vector<std::string> out{v, Inflect(v, "PRESENT")};
+    for (const Ending& e : endings) {  //mange, manges, mangeons ... (morphology.txt PRESENT/1 ...)
+      for (const std::string& f : e.forms) { if (f.starts_with("PRESENT/")) { out.push_back(Inflect(v, f)); } }
+    }
     for (const Finite& f : finites) { if (f.verb == v && f.tense == "PRESENT") { out.push_back(f.form); } }
     for (auto& [form, as] : irregular) {
       for (const Analysis& a : as) { if (a.lemma == v && a.tags.size() == 1 && syms.Name(a.tags[0]) == "PRESENT") { out.push_back(form); } }
@@ -354,6 +510,7 @@ struct Lexicon {
       e.forms = SplitTrim(a, ',');
       if (!(ss >> e.ends >> e.off >> e.on)) { return false; }
       if (e.off == "-") { e.off.clear(); }
+      if (e.on == "-") { e.on.clear(); }  //nothing put on (French PLURAL s - -: fils)
       endings.push_back(e);
       return true;
     });
@@ -415,6 +572,7 @@ struct Lexicon {
         stem.pop_back();
       }
       stem += e.off;
+      if (on.empty() && !dbl && !Ends(stem, e.ends)) { continue; }  //nothing put on (PLURAL s - -: fils): read only where it was written
       for (const std::string& f : e.forms) {
         std::pair<std::string, std::string> p{stem, f};
         if (std::ranges::find(out, p) == out.end()) { out.push_back(p); }
@@ -457,7 +615,8 @@ struct Lexicon {
     if (Known(low)) {
       out.insert({low, {}, 0, "nonverb"});
       //A verb's base form is finite present (I love) or bare (to love, do love, love me!)
-      if (!listed) { out.insert(Tagged(low, "PRESENT")); out.insert(Tagged(low, "BARE")); }
+      //if (!listed) { out.insert(Tagged(low, "PRESENT")); out.insert(Tagged(low, "BARE")); }
+      if (!listed) { for (const std::string& f : BaseForms()) { out.insert(Tagged(low, f)); } }  //grammar.txt base-forms (French: the infinitive, manger, is only bare)
     }
     /*static const std::vector<std::pair<std::string, std::string>> rules = {
       {"s", "PLURAL"}, {"es", "PLURAL"}, {"s", "PRESENT"}, {"es", "PRESENT"},
@@ -564,11 +723,12 @@ struct Lexicon {
       if (!tree.nodes[n].live) { continue; }
       const auto& props = tree.nodes[n].props;
       if (tree.Flag(n, "negates") && props.count("negates")) {
-        for (uint32_t s : tree.NodeSenses(n)) { f[Lower(tree.Spell(s))].neg = true; }
-        nf.negword = Lower(tree.Name(n));
+        for (uint32_t s : tree.NodeSenses(n)) { if (tree.senses[s].lang == language) { f[Lower(tree.Spell(s))].neg = true; } }  //the language's words (Tree.h LANGUAGES)
+        nf.negword = Lower(tree.Called(n, language));
       }
       if (auto ap = props.find("approx"); ap != props.end() && ap->second.range) {
         for (uint32_t s : tree.NodeSenses(n)) {
+          if (tree.senses[s].lang != language) { continue; }
           std::string sp = Lower(tree.Spell(s));
           f[sp].approx = true;
           f[sp].factor = {ap->second.lo, ap->second.typ, ap->second.hi};
@@ -584,8 +744,10 @@ struct Lexicon {
       x.scale = tree.Flag(n, "scale");
       x.ratio = tree.Flag(n, "ratio");
       x.counts = number && tree.IsAnc(n, number);
-      std::string name = Lower(tree.Name(n));
+      //std::string name = Lower(tree.Name(n));
+      std::string name = Lower(tree.Called(n, language));  //said in the language spoken: deux
       for (uint32_t s : tree.NodeSenses(n)) {
+        if (tree.senses[s].lang != language) { continue; }
         std::string sp = Lower(tree.Spell(s));
         f[sp].card = x;
         if (sp.find(' ') != std::string::npos) { nf.multi.push_back(sp); }
@@ -1144,7 +1306,8 @@ struct Lexicon {
       Amount a;
       if (!AmountToken(tok, a)) { return ""; }
       size_t d2 = tok.find("..", d1 + 2);
-      if (d2 == std::string::npos) { return Spell(tok.substr(0, d1)) + " to " + Spell(tok.substr(d1 + 2)); }  //2..3: two to three
+      //if (d2 == std::string::npos) { return Spell(tok.substr(0, d1)) + " to " + Spell(tok.substr(d1 + 2)); }  //2..3: two to three
+      if (d2 == std::string::npos) { return Spell(tok.substr(0, d1)) + " " + RoleWord("range-to") + " " + Spell(tok.substr(d1 + 2)); }  //2..3: two to three (grammar.txt range-to)
       return "about " + Spell(NumStr(a.typ));
     }
     if (double o = OrdinalOf(tok); o != -1 && std::isdigit((unsigned char)tok[tok.starts_with("-") ? 1 : 0])) { return SpellOrdinal(std::llround(o), nf); }
@@ -1157,7 +1320,8 @@ struct Lexicon {
     double v;
     if (!NumberToken(tok, v)) { return ""; }
     if (size_t dot = tok.find('.'); dot != std::string::npos) {  //digits after the point one by one
-      std::string out = SpellInt(std::llround(std::trunc(v)), nf) + " point";
+      //std::string out = SpellInt(std::llround(std::trunc(v)), nf) + " point";
+      std::string out = SpellInt(std::llround(std::trunc(v)), nf) + " " + RoleWord("number-point");  //grammar.txt
       if (v < 0 && std::trunc(v) == 0) { out = nf.negword + " " + out; }
       for (char c : tok.substr(dot + 1)) { out += " " + SpellInt(c - '0', nf); }
       return out;
@@ -1206,6 +1370,9 @@ struct Lexicon {
         const Sense& x = tree.senses[s];
         for (auto [ti, w] : x.types) {
           if (ClassFits(a.need, wtypes.types[ti].cls)) { AddSenses(items, wtypes.types[ti], x.sym, s, a, w); }
+          else if (wtypes.types[ti].cls == "modal" && a.need == "verb" && !a.swap && a.tags.size() == 1 && InRole("modal-forms", syms.Name(a.tags[0]))) {
+            AddSenses(items, wtypes.types[ti], x.sym, s, Analysis{a.lemma}, w);  //va, peut: a modal agreeing with its subject, its tense the modal's own (grammar.txt modal-forms)
+          }
         }
       }
     }

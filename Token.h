@@ -36,6 +36,27 @@ constexpr char FUSED_MARK = '\x01';
 inline void PushWord(std::vector<std::string>& out, const std::string& w) {
   if (w.empty()) { return; }
   std::string low = Lower(w);
+  auto cased = [&](std::string x) { if (std::isupper((unsigned char)w[0]) && !x.empty()) { x[0] = std::toupper((unsigned char)x[0]); } return x; };
+  if (lex.InRole("unsaid", low)) { return; }  //pas, des: the meaning has no part for them (grammar.txt unsaid)
+  if (const std::vector<std::string>* ws = lex.ContractedWords(low)) {  //au => à le (grammar.txt contracted: Lexicon.h SOUNDS)
+    for (size_t i = 0; i < ws->size(); i++) { out.push_back(i ? (*ws)[i] : cased((*ws)[i])); }
+    return;
+  }
+  if (auto it = lex.elidedWord.find(low); it != lex.elidedWord.end()) { out.push_back(cased(it->second)); return; }  //cet => ce
+  if (size_t hy = low.rfind('-'); hy != std::string::npos && hy > 0 && lex.InRole("hyphen-subject", low.substr(hy + 1))) {  //es-tu => es tu, a-t-il => a il (grammar.txt)
+    std::string before = w.substr(0, hy);
+    if (size_t h2 = before.rfind('-'); h2 != std::string::npos && lex.InRole("hyphen-infix", Lower(before.substr(h2 + 1)))) { before = before.substr(0, h2); }
+    PushWord(out, before);
+    out.push_back(w.substr(hy + 1));
+    return;
+  }
+  if (size_t ap = low.find('\''); ap != std::string::npos && ap > 0 && ap + 1 < low.size()) {  //l'homme => le homme, n'a => ne a
+    if (auto it = lex.elidedWord.find(low.substr(0, ap + 1)); it != lex.elidedWord.end()) {
+      out.push_back(cased(it->second));
+      PushWord(out, w.substr(ap + 1));
+      return;
+    }
+  }
   //if (low.size() > 3 && low.ends_with("n't")) {
   //  if (low == "can't") { out.push_back(w.substr(0, 2)); }  //(was "ca": can't read as an unknown word)
   //  else if (low == "won't") { out.push_back("will"); }

@@ -5331,6 +5331,7 @@ struct World {
     Flavor fl;
     //if (auto it = registers.find(listener); it != registers.end()) { Mark m; m.feat = it->second; fl.Add(m); }
     if (auto it = registers.find(listener); it != registers.end() && it->second != CORE(rude)) { Mark m; m.feat = it->second; fl.Add(m); }  //rude isn't answered in kind
+    if (PoliteTo(listener)) { Mark m; m.feat = CORE(deferent); fl.Add(m); }  //a stranger, or someone who talks politely: vous where a language says so (Speak.h REGISTER)
     return fl;
   }
 

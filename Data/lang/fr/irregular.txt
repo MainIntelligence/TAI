@@ -1,0 +1,148 @@
+/* French irregular forms (Lexicon.h LoadIrregular), as English's:   form: lemma TAG; lemma TAG
+   Qualified tags (PRESENT/1, DET/f) are the forms by person and agreement: a verb's are its finite forms (Speak.h
+   Finite, Parser.h Agree), a determiner's or adjective's its agreeing forms (Speak.h AGREEMENT) */
+
+/******************** ÊTRE / AVOIR / ALLER ***********************/
+suis: être PRESENT/1
+es: être PRESENT/2
+est: être PRESENT/3
+sommes: être PRESENT/1p
+êtes: être PRESENT/2p
+sont: être PRESENT/3p
+été: être PARTICIPLE
+ai: avoir PRESENT/1
+as: avoir PRESENT/2
+a: avoir PRESENT/3
+avons: avoir PRESENT/1p
+avez: avoir PRESENT/2p
+ont: avoir PRESENT/3p
+eu: avoir PARTICIPLE
+vais: aller PRESENT/1
+vas: aller PRESENT/2
+va: aller PRESENT/3
+allons: aller PRESENT/1p
+allez: aller PRESENT/2p
+vont: aller PRESENT/3p
+
+/******************** VERBS ***********************/
+cours: courir PRESENT/1; courir PRESENT/2
+court: courir PRESENT/3
+courons: courir PRESENT/1p
+courez: courir PRESENT/2p
+courent: courir PRESENT/3p
+couru: courir PARTICIPLE
+vois: voir PRESENT/1; voir PRESENT/2
+voit: voir PRESENT/3
+voyons: voir PRESENT/1p
+voyez: voir PRESENT/2p
+voient: voir PRESENT/3p
+vu: voir PARTICIPLE
+dors: dormir PRESENT/1; dormir PRESENT/2
+dort: dormir PRESENT/3
+dormons: dormir PRESENT/1p
+dormez: dormir PRESENT/2p
+dorment: dormir PRESENT/3p
+viens: venir PRESENT/1; venir PRESENT/2
+vient: venir PRESENT/3
+venons: venir PRESENT/1p
+venez: venir PRESENT/2p
+viennent: venir PRESENT/3p
+venu: venir PARTICIPLE
+venue: venir PARTICIPLE/f
+venus: venir PARTICIPLE/p
+venues: venir PARTICIPLE/fp
+veux: vouloir PRESENT/1; vouloir PRESENT/2
+veut: vouloir PRESENT/3
+voulons: vouloir PRESENT/1p
+voulez: vouloir PRESENT/2p
+veulent: vouloir PRESENT/3p
+voulu: vouloir PARTICIPLE
+peux: pouvoir PRESENT/1; pouvoir PRESENT/2
+peut: pouvoir PRESENT/3
+pouvons: pouvoir PRESENT/1p
+pouvez: pouvoir PRESENT/2p
+peuvent: pouvoir PRESENT/3p
+pu: pouvoir PARTICIPLE
+dois: devoir PRESENT/1; devoir PRESENT/2
+doit: devoir PRESENT/3
+devons: devoir PRESENT/1p
+devez: devoir PRESENT/2p
+doivent: devoir PRESENT/3p
+dû: devoir PARTICIPLE
+fais: faire PRESENT/1; faire PRESENT/2
+fait: faire PRESENT/3; faire PARTICIPLE
+faisons: faire PRESENT/1p
+faites: faire PRESENT/2p
+font: faire PRESENT/3p
+lis: lire PRESENT/1; lire PRESENT/2
+lit: lire PRESENT/3
+lisons: lire PRESENT/1p
+lisez: lire PRESENT/2p
+lisent: lire PRESENT/3p
+lu: lire PARTICIPLE
+écris: écrire PRESENT/1; écrire PRESENT/2
+écrit: écrire PRESENT/3; écrire PARTICIPLE
+écrivons: écrire PRESENT/1p
+écrivez: écrire PRESENT/2p
+écrivent: écrire PRESENT/3p
+bois: boire PRESENT/1; boire PRESENT/2
+boit: boire PRESENT/3
+buvons: boire PRESENT/1p
+buvez: boire PRESENT/2p
+boivent: boire PRESENT/3p
+bu: boire PARTICIPLE
+construis: construire PRESENT/1; construire PRESENT/2
+construit: construire PRESENT/3; construire PARTICIPLE
+construisons: construire PRESENT/1p
+construisez: construire PRESENT/2p
+construisent: construire PRESENT/3p
+sais: savoir PRESENT/1; savoir PRESENT/2
+sait: savoir PRESENT/3
+savons: savoir PRESENT/1p
+savez: savoir PRESENT/2p
+savent: savoir PRESENT/3p
+su: savoir PARTICIPLE
+comprends: comprendre PRESENT/1; comprendre PRESENT/2
+comprend: comprendre PRESENT/3
+comprenons: comprendre PRESENT/1p
+comprenez: comprendre PRESENT/2p
+comprennent: comprendre PRESENT/3p
+compris: comprendre PARTICIPLE
+ouvre: ouvrir PRESENT/1; ouvrir PRESENT/3
+ouvres: ouvrir PRESENT/2
+ouvrons: ouvrir PRESENT/1p
+ouvrez: ouvrir PRESENT/2p
+ouvrent: ouvrir PRESENT/3p
+ouvert: ouvrir PARTICIPLE
+vis: vivre PRESENT/1; vivre PRESENT/2
+vit: vivre PRESENT/3
+vivons: vivre PRESENT/1p
+vivez: vivre PRESENT/2p
+vivent: vivre PRESENT/3p
+vécu: vivre PARTICIPLE
+
+/******************** AGREEMENT ***********************/
+la: le DET/f
+les: le DET/p; le DET/fp
+une: un DET/f
+cette: ce DET/f
+ces: ce DET/p; ce DET/fp
+ma: mon DET/f
+mes: mon DET/p; mon DET/fp
+ta: ton DET/f
+tes: ton DET/p; ton DET/fp
+sa: son DET/f
+ses: son DET/p; son DET/fp
+nos: notre DET/p; notre DET/fp
+leurs: leur DET/p; leur DET/fp
+toute: tout DET/f
+tous: tout DET/p
+toutes: tout DET/fp
+belle: beau ADJ/f
+beaux: beau ADJ/p
+belles: beau ADJ/fp
+vieille: vieux ADJ/f
+vieilles: vieux ADJ/fp
+nouvelle: nouveau ADJ/f
+nouveaux: nouveau ADJ/p
+nouvelles: nouveau ADJ/fp

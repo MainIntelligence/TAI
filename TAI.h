@@ -544,6 +544,33 @@ struct Tai {
     return out;
   }
 
+  /******************** TRANSLATING ***********************/
+  /* Text in the language read said in language to (Data/lang/<to>'s grammar, the dictionary's words of it): each
+     sentence read with how it was said (FlavorOf, Extract), its meaning said there with only the pragmatic marks
+     (Flavor::Pragmatic: topic, polite, formal ... are carried; form choices are a language's own), so a sentence
+     becomes the other language's shortest wording of the same meaning that keeps its tone. The language read is put
+     back after. A sentence that doesn't parse whole is left as it was.
+     PROBLEM: a meaning the other language can't word (a construction its grammar lacks) is said nearest, not exactly */
+  std::vector<std::string> TranslateTo(const std::string& text, const std::string& to) {
+    std::string from = Language();
+    std::vector<std::pair<Utterance, std::string>> us;  //each sentence's meaning and flavor, or its words when not whole
+    for (const Reading& r : Understand(text)) {
+      std::string w;
+      for (const std::string& k : r.toks) { w += (w.empty() ? "" : " ") + k; }
+      if (!r.full) { us.push_back({{}, w}); continue; }
+      uint32_t heard = r.terms[0];
+      if (auto it = world.sarcasm.find(heard); it != world.sarcasm.end()) { heard = it->second; }  //that is great, meaning bad: said so there too
+      uint32_t t = World::Learned(heard, false);
+      Speaker sp;
+      us.push_back({{t, sp.Extract(w, t).Pragmatic()}, w});
+    }
+    std::vector<std::string> out;
+    if (!Language(to)) { return out; }
+    for (auto& [u, w] : us) { out.push_back(u.term ? Say(u) : w); }
+    Language(from);
+    return out;
+  }
+
   /******************** LOOKING UP (WordNet.h) ***********************/
   /* A reader that meets a word it doesn't know can look it up. curious: Understand looks up each unknown word in
      WordNet first (a capital mid-sentence is a name: not looked up. PROBLEM: speech has no capitals).
@@ -913,7 +940,8 @@ struct Tai {
     for (const Reading& r : rs) {
       if (Meaningful(r, waiting)) { continue; }
       world.replies.resize(std::min(from, world.replies.size()));  //what came with it was likely misheard too: not answered
-      return {NOT_UNDERSTOOD};
+      //return {NOT_UNDERSTOOD};
+      return {NotUnderstood()};
     }
     Wondered();  //why the story's acts were done, thought while reading (World.h OUTCOMES)
     for (size_t i = from; i < world.replies.size(); i++) {
@@ -952,6 +980,14 @@ struct Tai {
   /* Does a reading say something: a statement, question, command or interjection (yes), or a bare answer when this
      mind is waiting for one? "x is a number x(y+1)" segments as x + is a number x(y+1)?: x alone says nothing */
   static constexpr const char* NOT_UNDERSTOOD = "I don't understand what you're trying to say.";
+  //Said in the language spoken: English's words as they were, another's the meaning I do not understand you (je ne vous comprends pas)
+  std::string NotUnderstood() {
+    if (language == 0) { return NOT_UNDERSTOOD; }
+    uint32_t t = MkApp(MkSym(syms.Get("PRESENT")), {MkApp(World::W(CORE(not_)), {MkApp(World::W(CORE(understanding)), {World::W(CORE(me)), World::W(CORE(you))})})});
+    Speaker sp;
+    bool ok = false;
+    return sp.Say(t, ok, world.ReplyFlavor());
+  }
   static bool Meaningful(const Reading& r, bool waiting) {
     if (r.terms.size() == 1 && World::Because(r.terms[0]) != r.terms[0]) { return true; }  //because he is kind: an answer to why (World.h MOTIVES)
     if (!r.full || r.terms.size() != 1) { return false; }
@@ -1989,10 +2025,12 @@ struct Tai {
   //Core concepts (Core.h) the dictionary loaded doesn't have: each "key" or "key P:parent"; empty when all resolve
   std::vector<std::string> MissingCore() { return coreset.Missing(); }
   //Reads and speaks lang from now on ("en", "fr", ...). PROBLEM: the grammar is English's in every language
+  //(done: its grammar is Data/lang/<lang>'s where there is one: Lexicon::LoadLanguage; else the grammar stays)
   bool Language(const std::string& lang) {
     int lg = tree.LangId(lang);
     if (lg < 0) { return Fail(false, "too many languages"); }
     language = lg;
+    if (lex.grammar != lang && !mirrored) { lex.LoadLanguage(dir, lang); }
     return true;
   }
   std::string Language() const { return tree.langs[language]; }
