@@ -175,7 +175,14 @@
   X(worded, "worded", "P:form") \
   X(please, "please", "P:adverb") \
   X(titled, "titled", "P:person") \
-  X(trailing, "trailing", "P:form")
+  X(trailing, "trailing", "P:form") \
+  X(early_address, "early-address", "P:form") \
+  X(asked, "asked", "P:indirect") \
+  X(wanted, "wanted", "P:indirect") \
+  X(wondered, "wondered", "P:indirect") \
+  X(willing, "willing", "P:form") \
+  X(pleasing, "pleasing", "P:form") \
+  X(wondering, "wondering", "P:thinking")
 
 struct CoreIds {
 #define CORE_FIELD(id, key, spec) uint32_t id = 0;

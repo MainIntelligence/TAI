@@ -130,8 +130,10 @@ struct Fact {
   float surprise = 0;      //how sure the mind was of otherwise before it was told (EMOTIONS): 0 expected .. 1
   float shift = 0;         //how much it moved its timeline's outcome space (OUTCOMES): how much it matters
   float expected = 0;      //how sure it was of it already (a habit kept, a conclusion told): what can be made again
-  uint32_t only = 0;       //only the dog ran: the referent (@3) nothing else in its place does; the dog only ran: its verb, the
-                           //only thing it did (World.h ONLY); 0 none
+  //uint32_t only = 0;       //only the dog ran: the referent (@3) nothing else in its place does; the dog only ran: its verb, the
+  //                         //only thing it did (World.h ONLY); 0 none
+  std::vector<uint32_t> onlys;  //only the dog ran: the referent (@3) nothing else in its place does; the dog only ran: its verb, the
+                                //only thing it did; both, told both ways (World.h ONLY)
   bool Heard() const { return !just.empty(); }
   int seen() const { int n = 0; for (const Just& j : just) { n += j.times; } return n; }
   bool operator==(const Fact&) const = default;
@@ -4123,7 +4125,10 @@ struct World {
   //What only one thing does, as believed now: each fact's pattern with a hole where it was (@3 ran: _ ran)
   std::vector<Only> Onlys() const {
     std::vector<Only> out;
-    for (const Fact& f : facts) { if (f.only && f.sure.Believed()) { out.push_back({Swap(f.term, f.only, MkSym(SYM_GAP)), f.only}); } }
+    for (const Fact& f : facts) {
+      if (!f.sure.Believed()) { continue; }
+      for (uint32_t o : f.onlys) { out.push_back({Swap(f.term, o, MkSym(SYM_GAP)), o}); }
+    }
     return out;
   }
   //A clause under its tags (PAST(run(@3)) => run(@3)), tags: what was taken off, outermost first
@@ -4137,9 +4142,13 @@ struct World {
   //Does resolved clause r say something else did what only f's one did (the cat ran: only the dog did), or the one did
   //something else (the dog barked: the dog only ran)?
   static bool OnlyBreaks(const Fact& f, uint32_t r) {
-    if (!f.only || f.term == r) { return false; }
+    for (uint32_t o : f.onlys) { if (OnlyBreaks(f, o, r)) { return true; } }
+    return false;
+  }
+  static bool OnlyBreaks(const Fact& f, uint32_t only, uint32_t r) {
+    if (!only || f.term == r) { return false; }
     uint32_t y = 0;
-    if (RefId(f.only)) { return FillsHole(Swap(f.term, f.only, MkSym(SYM_GAP)), r, y) && y && y != f.only; }
+    if (RefId(only)) { return FillsHole(Swap(f.term, only, MkSym(SYM_GAP)), r, y) && y && y != only; }
     std::vector<uint32_t> ft, rt;
     uint32_t fc = Bare(f.term, &ft), rc = Bare(r, &rt);
     return ft == rt && Arity(fc) >= 1 && Arity(rc) >= 1 && Arg(fc, 1) == Arg(rc, 1) && Head(rc) != Head(fc);  //its doer, another verb
@@ -4164,7 +4173,11 @@ struct World {
     //if (RefId(rx) && rp != Swap(rp, rx, MkSym(SYM_GAP))) { onlys.push_back({Swap(rp, rx, MkSym(SYM_GAP)), rx}); }
     if (Bare(rx) == Bare(rp) && T(Bare(rp)).k == TK::App) { rx = Head(Bare(rp)); }  //the dog only ran: the verb (nothing else it did)
     else if (!RefId(rx) || rp == Swap(rp, rx, MkSym(SYM_GAP))) { return; }
-    for (int i = facts.size() - 1; i >= 0; i--) { if (facts[i].term == rp) { facts[i].only = rx; break; } }
+    for (int i = facts.size() - 1; i >= 0; i--) {
+      if (facts[i].term != rp) { continue; }
+      if (std::ranges::find(facts[i].onlys, rx) == facts[i].onlys.end()) { facts[i].onlys.push_back(rx); }  //only the dog ran. the dog only ran: both
+      break;
+    }
   }
   //A clause said with too / also (the cat ran too): the clause, told or asked (that something else did is what's known)
   static uint32_t Additive(uint32_t t) {
@@ -4180,7 +4193,8 @@ struct World {
   //Fact r (resolved, positive) told of something an only fact said nothing else did: only taken back (only the dog
   //ran. the cat ran too: the dog ran, and so did the cat)
   void Unonly(uint32_t r) {
-    for (Fact& f : facts) { if (OnlyBreaks(f, r)) { f.only = 0; } }
+    //for (Fact& f : facts) { if (OnlyBreaks(f, r)) { f.only = 0; } }
+    for (Fact& f : facts) { std::erase_if(f.onlys, [&](uint32_t o) { return OnlyBreaks(f, o, r); }); }
   }
   //Does resolved clause pos ask of something other than an only's one (did the cat run? only the dog did)?
   bool OnlyOther(uint32_t pos) const {
@@ -4900,6 +4914,8 @@ struct World {
     } resumedSex{*this, term};
     //if (!ents[speaker].reference) { Pass(); }  //a moment: memories fade (FORGETTING)
     if (!ents[speaker].reference && !onlying) { Pass(); }  //a moment: memories fade (FORGETTING)
+    if (Name(Head(term)) == "VOCATIVE" && Arity(term) == 2) { term = Arg(term, 1); }  //did you eat, John?: what's said (to whoever's addressed)
+    //PROBLEM: who's addressed isn't taken as the listener (John, sit down said in a story), nor sir / madam as their sex
     if (!ents[speaker].reference) { NoteRegister(term); }  //the kid ran: they talk casually (REGISTER)
     term = Because(term);  //because he is kind: what it answers left open
     uint32_t t = Resultative(CanonTerm(Additive(term)));
@@ -4967,7 +4983,16 @@ struct World {
       if (r) { replies.push_back({t, r}); }
       return;
     }
-    if (h == "COMMAND") { return; }
+    //if (h == "COMMAND") { return; }
+    if (h == "COMMAND") {  //nothing it does takes the request: if it was asked (can you swim?), it's answered as asked (SPEECH ACTS)
+      auto it = Parser::literal.find(term);
+      if (it == Parser::literal.end() || Name(Head(it->second)) != "QUESTION") { return; }
+      uint32_t lt = Resultative(CanonTerm(it->second));
+      uint32_t r = Answer(lt);
+      if (!r || r == DontKnow()) { if (uint32_t e = WillQ(lt)) { r = e; } }
+      if (r) { replies.push_back({lt, r}); }
+      return;
+    }
     if (int yes = YesNo(t); yes >= 0) {  //yes / no: to the first thing it asked that's still open (Does Tweety have wings?)
       if (Confirm* k = Confirming()) {  //Did the man give you the gift because he was tall? (MOTIVES)
         k->answer = yes;
@@ -5057,21 +5082,42 @@ struct World {
     Review();
   }
 
+  /******************** SPEECH ACTS ***********************/
+  /* What's heard is what's meant (Parser.h SPEECH ACTS: can you say less? is the request say less, I wonder what a
+     hammer is for the question), so the request is done or the question answered as if said plainly; a request
+     nothing it does takes (can you swim?: it doesn't swim when asked) is answered as it was put, a question (Absorb:
+     Parser::literal). Its own requests and questions are said as warmth has them (Tai::AskFlavor: could you tell me
+     ...? when it's warm, plainly when blunt) */
+
   /******************** REGISTER ***********************/
   /* How each speaker talks (Tree.h REGISTER: the dictionary's words of a register): the register of the last such word
      they used (kid: casual, purchase: formal), kept until they use another. Replies to them are said in it (ReplyFlavor:
      Speak.h REGISTER takes its words where there's one: the kid ran, did the child run? Yes, the kid ran), as people
      answer in the words they're spoken to in */
   std::map<uint32_t, uint32_t> registers;  //speaker => register concept (casual, formal, rude)
+  //A sentence's register: the one most of its register words have (wanna, ain't: grammar.txt fused, heard); a mix
+  //that ties says nothing (my dad purchased a car), the speaker's stays as it was
   void NoteRegister(uint32_t t) {
-    uint32_t r = 0;
+    std::map<uint32_t, int> n;
     std::function<void(uint32_t)> walk = [&](uint32_t x) {
       Term y = T(x);
-      if (y.k == TK::Sym && y.s && tree.senses[y.s].reg) { r = tree.senses[y.s].reg; }
+      if (uint32_t r = y.k == TK::Sym ? tree.SenseReg(y.s) : 0) { n[r]++; }
       if (y.k == TK::App) { for (uint32_t a : y.args) { walk(a); } }
     };
     walk(t);
-    if (r) { registers[speaker] = r; }
+    //PROBLEM: fused forms are counted when the next sentence is absorbed, not the one they were in (a text is tokenized whole)
+    for (const std::string& w : std::exchange(fusedHeard, {})) {  //words fused in a register (I wanna go)
+      std::string err;
+      if (const Lexicon::Fused* f = lex.FusedForm(w)) { if (uint32_t r = tree.Find(f->reg, err)) { n[r]++; } }
+    }
+    uint32_t best = 0;
+    int most = 0;
+    bool tie = false;
+    for (auto [r, c] : n) {
+      if (c > most) { best = r; most = c; tie = false; }
+      else if (c == most) { tie = true; }
+    }
+    if (best && !tie) { registers[speaker] = best; }
   }
   //How to say a reply to the listener: in their register (a mark on the whole of it), else as it comes
   Flavor ReplyFlavor() const {
@@ -7007,7 +7053,7 @@ struct World {
     for (const Fact& f : facts) {
       o << "fact\t" << Enc(f.term) << "\t" << f.generic << "\t" << sure(f.sure) << "\t" << Num(f.conflict) << "\t" << f.ask << "\t" << f.settled << "\t" << f.taught << "\t" << Num(f.known) << "\t" << Num(f.unknown)
         << "\t" << f.given << "\t" << Num(f.proof) << "\t" << f.alleged << "\t" << f.line << "\t" << f.implied << "\t" << Num(f.tlo) << "\t" << Num(f.thi) << "\t" << sure(f.told) << "\t" << Num(f.reasoned)
-        << "\t" << Num(f.hedge) << "\t" << f.when << "\t" << f.at << "\t" << Num(f.stability) << "\t" << Num(f.gist) << "\t" << Num(f.surprise) << "\t" << Num(f.shift) << "\t" << Num(f.expected) << "\t" << Enc(f.only) << "\n";
+        << "\t" << Num(f.hedge) << "\t" << f.when << "\t" << f.at << "\t" << Num(f.stability) << "\t" << Num(f.gist) << "\t" << Num(f.surprise) << "\t" << Num(f.shift) << "\t" << Num(f.expected) << "\t" << Terms(f.onlys) << "\n";
       for (const Just& j : f.just) { o << "just\t" << j.source << "\t" << j.against << "\t" << j.times << "\t" << Num(j.likely) << "\n"; }
       for (const Reason& r : f.why) { o << "why\t" << Enc(r.rule) << "\t" << Terms(r.premises) << "\t" << sure(r.sure) << "\t" << Num(r.share.lo) << "\t" << Num(r.share.hi) << "\t" << r.against << "\t" << r.support << "\t" << r.own << "\n"; }
       for (const Feeling& x : f.felt) { o << "felt\t" << x.who << "\t" << Num(x.val) << "\t" << x.kind << "\t" << Enc(x.about) << "\n"; }
@@ -7066,7 +7112,7 @@ struct World {
           x.given = flag(f[11]); x.proof = std::stof(f[12]); x.alleged = flag(f[13]); x.line = std::stoi(f[14]); x.implied = flag(f[15]); x.tlo = std::stod(f[16]); x.thi = std::stod(f[17]); x.told = sure(f, 18);
           x.reasoned = std::stof(f[20]); x.hedge = std::stof(f[21]); x.when = std::stoi(f[22]); x.at = std::stoi(f[23]); x.stability = std::stod(f[24]); x.gist = std::stod(f[25]); x.surprise = std::stof(f[26]);
           x.shift = std::stof(f[27]); x.expected = std::stof(f[28]);
-          if (f.size() > 29) { x.only = Dec(f[29]); }  //only the dog ran (ONLY)
+          if (f.size() > 29) { x.onlys = UnTerms(f[29]); }  //only the dog ran (ONLY)
           if (!x.term) { facts.push_back({}); facts.back().term = 0; continue; }  //a placeholder: its evidence lines follow
           facts.push_back(x);
         } else if (k == "just" && f.size() == 5 && !facts.empty()) { facts.back().just.push_back({(uint32_t)std::stoul(f[1]), flag(f[2]), std::stoi(f[3]), std::stof(f[4])}); }
@@ -9087,7 +9133,8 @@ struct World {
       uint32_t now = f.hedge > 0 && !f.sure.Believed() && !f.sure.Doubted() ? Hedged(f.term, f.hedge) : AsNow(f);
       std::vector<bool> keep = said;
       bool echo = now == (f.sure.Believed() ? f.term : Denied(f.term)) && TheirOwn(f.term);  //as they told it: an echo (LISTENER)
-      if (f.only && f.sure.Believed()) { now = RefId(f.only) ? Swap(now, f.only, MkApp(W(CORE(only)), {f.only})) : MkApp(W(CORE(only)), {now}); }  //only the dog ran, the dog only ran (ONLY)
+      for (uint32_t o : f.sure.Believed() ? f.onlys : std::vector<uint32_t>{}) { if (RefId(o)) { now = Swap(now, o, MkApp(W(CORE(only)), {o})); } }  //only the dog ran (ONLY)
+      for (uint32_t o : f.sure.Believed() ? f.onlys : std::vector<uint32_t>{}) { if (!RefId(o)) { now = MkApp(W(CORE(only)), {now}); } }  //the dog only ran
       std::string sen = sp.Say(Speakable(now, said), ok);
       if (out.find(sen) != std::string::npos) { continue; }  //birds fly, almost all birds fly: said once
       if (!Worth("recounted " + sen, echo ? ECHO_WORTH : 1)) { said = keep; continue; }

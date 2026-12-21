@@ -993,23 +993,39 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //  did, World::OnlyBreaks; even: emphasis, form mark worded; grammar.txt cleft-question-negated)
  //PROBLEM: written stress inside a noun phrase on a word that isn't its head (the *big* dog) is heard but has no mark:
  //  Extract comes nearest without it (done: contrast on an adjective's phrase stresses the adjective)
- PROBLEM: only told twice of one fact (only the dog ran. the dog only ran) keeps the last; only on an object (the dog
-   hit only the ball) reads but World asks only of referents in the hole, not who did it to what else
- PROBLEM: he / she said back of a name is what World or WordNet knows; a name neither knows (Zorbina, read alone by
-   -flavor) gets its sex only from the World of the same run
+ //PROBLEM: only told twice of one fact (only the dog ran. the dog only ran) keeps the last (done: Fact.onlys, each
+ //  broken on its own, World::OnlyBreaks per only)
+ PROBLEM: only on an object (the dog hit only the ball) reads but World asks only of referents in the hole, not who did
+   it to what else
+ //PROBLEM: he / she said back of a name is what World or WordNet knows; a name neither knows (Zorbina, read alone by
+ //  -flavor) gets its sex only from the World of the same run (done: Parser::heardSex, what a pronoun took it up as)
  PROBLEM: speech's stress is pitch and length; written stress (*dog*) stands in for it until the user adds speech
  //PROBLEM: FLAVOR phase 3: lexical flavor (register on senses, please / kindly, an honorific slot) (done: Sense.reg,
  //  dict.bin v15, = kid: thing (casual); Speak.h REGISTER and POLITENESS; World.h REGISTER replies in the listener's;
  //  titles Mr / Ms / Mrs / Miss before a name: Entity.title, their sex)
- PROBLEM: register is a word's only: constructions (gonna, ain't, whom) and contractions as casual, and a listener's
-   register from more than their last such word (a mix: my dad purchased a car is casual, the later word walked)
- PROBLEM: few register words (kid, dad, mom, guy, yeah; purchase, assist, dine); no rude ones; WordNet doesn't mark
-   register (its usage domains: colloquialism, slang, would)
- PROBLEM: please only on a command; can you please ...? / would you kindly ...? wait for phase 4 (speech acts);
-   politeness isn't chosen by warmth or by who's listening yet
- PROBLEM: a title without a name (yes, sir; thank you, madam: a vocative) isn't read; Dr / Professor are kinds, not
-   titles; Mrs / Miss say more than Ms (married) and are only its words
- PROBLEM: FLAVOR phase 4: speech acts (can you X: a request, indirect; World picks literal or meant; polite by warmth)
+ //PROBLEM: register is a word's only: constructions (gonna, ain't, whom) and contractions as casual, and a listener's
+ //  register from more than their last such word (done: grammar.txt fused, Lexicon.h FUSED, read expanded, said under
+ //  casual (Speak::Fuse); World::NoteRegister counts a sentence's, a strict majority)
+ PROBLEM: whom isn't formal, nor contractions casual; fused forms are counted with the next sentence absorbed
+ //PROBLEM: few register words; WordNet doesn't mark register (done: reside obtain depart inquire residence formal,
+ //  folks buddy casual; WordNet's usage domains, colloquialism slang casual, disparagement obscenity rude: a register's
+ //  usage prop, Tai::UsageRegister, Tai::UsageOf; looked-up words take it)
+ PROBLEM: no rude words in the dictionary itself
+ //PROBLEM: please only on a command; can you please ...? / would you kindly ...? wait for phase 4 (speech acts);
+ //  politeness isn't chosen by warmth (done: phase 4, form mark pleasing; asking by warmth: Tai::AskFlavor)
+ PROBLEM: politeness isn't chosen by who's listening (a stranger, a child), only by warmth; would you kindly ...? isn't read
+ //PROBLEM: a title without a name (yes, sir; thank you, madam: a vocative) isn't read; Dr / Professor are kinds, not
+ //  titles (done: VOCATIVE(utterance, who), Parser::Close, VOC_PEN, VOC_COMMA_W; sir madam thing.address; form mark
+ //  early-address; Dr Professor titles)
+ PROBLEM: Mrs / Miss say more than Ms (married) and are only its words; who's addressed isn't taken as the listener,
+   nor sir / madam as their sex
+ //PROBLEM: FLAVOR phase 4: speech acts (can you X: a request, indirect; World picks literal or meant; polite by warmth)
+ //  (done: Parser.h SPEECH ACTS, Meant, literal; indirect's values asked wanted wondered (marks with values, Extract
+ //  maps them); form marks willing pleasing; Speak.h SPEECH ACTS Literal; World answers as asked a request nothing
+ //  takes; Tai::AskFlavor: could you tell me ...? when warm)
+ PROBLEM: indirect acts are a fixed list (can / could / will / would you, I want you to, I want to know, I wonder,
+   can you tell me); hints (it's cold in here: close the window) and would you mind ...? aren't read; a request the
+   mind could do (can you tell me a story?) isn't done, only answered
  PROBLEM: FLAVOR phase 5: attitude (sarcasm and irony as guesses, emphasis, stance; recounting as said)
  PROBLEM: facts don't keep the flavor they were said with (Flavor.h)
  FEATURES (World.h): qualities and properties as one feature model

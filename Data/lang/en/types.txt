@@ -139,6 +139,8 @@ adverb.polite      (Sb|subj:NP)|mid:(Sb|subj:NP)         \v.\s.$(v(s))
 adverb.polite      (Sb|subj:NP)|post:(Sb|subj:NP) @0.5   \v.\s.$(v(s))
 //Titles before a name (Mr Smith => Mr(Smith*)): who they are, and their sex (World.h GENDER)
 thing.title       NP|mod:NP                 \o.$(o)
+//Address words: who's spoken to, said alone (yes, sir; John, sit down: Parser::Close, VOCATIVE)
+thing.address     NP                        $
 adverb.freq   ADJ|mod:ADJ     @0.5      \a.$(a)
 adverb.degree ADJ|mod:ADJ               \a.$(a)
 adverb.degree     (N|mod:N)|mod:(N|mod:N)           \f.\n.$(f)(n)

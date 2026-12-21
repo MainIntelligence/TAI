@@ -74,8 +74,9 @@ struct Speaker {
   static std::map<uint32_t, std::vector<uint32_t>> Resolve(uint32_t t, const Flavor& fl) {
     std::map<uint32_t, std::vector<uint32_t>> out;
     for (const Mark& m : fl.marks) {
-      if (m.at.empty()) { out[0].push_back(m.feat); out[t].push_back(m.feat); continue; }
-      if (uint32_t x = At(t, m.at)) { out[x].push_back(m.feat); }
+      uint32_t f = m.val ? m.val : m.feat;  //indirect:asked: the way is the choice Speak makes (SPEECH ACTS)
+      if (m.at.empty()) { out[0].push_back(f); out[t].push_back(f); continue; }
+      if (uint32_t x = At(t, m.at)) { out[x].push_back(f); }
     }
     return out;
   }
@@ -214,6 +215,43 @@ struct Speaker {
     if (own != w && tree.senses[x.s].lang == language && !tree.senses[x.s].reg && Marked(t, CORE(own_word))) { return own; }  //afterwards, as said (FLAVOR)
     return w;
   }
+  /******************** SPEECH ACTS ***********************/
+  /* An act said as another (Parser.h SPEECH ACTS reads them back; the flavor indirect, its value the way): what to say
+     for t, a command or question, by its marks:
+       COMMAND(X) asked      can you X? (polite: could; willing: will, would; pleasing: can you please X?)
+       Q asked               can you tell me Q? (the same modals)
+       COMMAND(X) wanted     I want you to X
+       Q wanted              I want to know Q
+       Q wondered            I wonder Q
+     Each only where its words were heard (hearing), so Extract's search stays small */
+  uint32_t Literal(uint32_t t) {
+    bool cmd = IsTag(Head(t), "COMMAND") && Arity(t) == 1, q = IsTag(Head(t), "QUESTION") && Arity(t) == 1;
+    if (!cmd && !q) { return t; }
+    uint32_t me = WordOf(CORE(me)), you = WordOf(CORE(you));
+    auto heard = [&](uint32_t n) { return HeardWord(Word(WordOf(n))); };
+    bool askCue = heard(CORE(can)) || heard(CORE(could)) || heard(CORE(would)) || HeardWord(G("future"));
+    if (askCue && Marked(t, CORE(asked))) {
+      bool polite = Marked(t, CORE(polite)), willing = Marked(t, CORE(willing));
+      uint32_t c = cmd ? Arg(t, 0) : MkApp(WordOf(CORE(telling)), {you, t, MkApp(Dative(), {me})});  //tell(you, Q, to(me))
+      if (Marked(t, CORE(pleasing))) { c = MkApp(WordOf(CORE(please)), {c}); }  //can you please sit?
+      uint32_t m = willing && !polite ? MkApp(MkSym(syms.Get("FUTURE")), {c}) : MkApp(WordOf(willing ? CORE(would) : polite ? CORE(could) : CORE(can)), {c});
+      return MkApp(MkSym(syms.Get("QUESTION")), {m});
+    }
+    if (heard(CORE(wanting)) && Marked(t, CORE(wanted))) {
+      uint32_t c = cmd ? MkApp(WordOf(CORE(wanting)), {me, you, Arg(t, 0)}) : MkApp(WordOf(CORE(wanting)), {me, MkApp(WordOf(CORE(knowing)), {me, t})});
+      return MkApp(MkSym(syms.Get("PRESENT")), {c});
+    }
+    if (q && heard(CORE(wondering)) && Marked(t, CORE(wondered))) { return MkApp(MkSym(syms.Get("PRESENT")), {MkApp(WordOf(CORE(wondering)), {me, t})}); }
+    return t;
+  }
+  //The language's dative preposition (to), as a word
+  static uint32_t Dative() {
+    std::string dw = G("dative");
+    for (uint32_t s : dw.empty() ? std::vector<uint32_t>{} : tree.WordSenses(dw, language)) {
+      if (tree.BranchNode(tree.senses[s].node) == CORE(preposition)) { return MkWord(syms.Get(dw), s); }
+    }
+    return MkSym(syms.Get(dw));
+  }
   /******************** POLITENESS ***********************/
   /* A command marked polite is said with the dictionary's please (adverb.polite: Parser.h Settle takes it off), the
      register's word for it if one's marked on the clause (kindly: formal); before the command (grammar.txt polite-first:
@@ -228,6 +266,22 @@ struct Speaker {
     return tree.Called(n, language);
   }
   /******************** REGISTER ***********************/
+  //Clause words said as one in the register marked on t (Lexicon.h FUSED: I want to go => I wanna go, casual)
+  std::string Fuse(uint32_t t, const std::string& out) {
+    for (const Lexicon::Fused& f : lex.fused) {
+      std::string words;
+      for (const std::string& w : f.words) { words += (words.empty() ? "" : " ") + w; }
+      std::string padded = " " + out + " ";
+      size_t at = padded.find(" " + words + " ");
+      if (at == std::string::npos || !HeardWord(f.form)) { continue; }
+      std::string err;
+      uint32_t r = tree.Find(f.reg, err);
+      if (!r || !Marked(t, r)) { continue; }
+      padded.replace(at + 1, words.size(), f.form);
+      return Fuse(t, padded.substr(1, padded.size() - 2));
+    }
+    return out;
+  }
   /* A concept said in a register (Tree.h REGISTER: the dictionary's words with one, = kid: thing (casual)): the
      register marked on its term, or on the whole utterance (a reply in the listener's register: World.h LISTENER),
      where the concept has a word of it in the language spoken. A pragmatic mark, so carried into another language
@@ -236,8 +290,10 @@ struct Speaker {
   //The register t (a word for concept n) is to be said in, 0 neutral
   static uint32_t Register(uint32_t t, uint32_t n) {
     std::vector<uint32_t> regs;
-    for (uint32_t s : tree.nodes[n].syns) {
-      uint32_t r = tree.senses[s].reg;
+    std::vector<uint32_t> ws = tree.nodes[n].syns;
+    ws.push_back(tree.nodes[n].name);
+    for (uint32_t s : ws) {
+      uint32_t r = tree.SenseReg(s);
       if (r && tree.senses[s].lang == language && tree.IsWord(s) && std::ranges::find(regs, r) == regs.end()) { regs.push_back(r); }
     }
     for (uint32_t r : regs) { if (Marked(t, r)) { return r; } }
@@ -717,7 +773,7 @@ struct Speaker {
   }
   static bool Mid(uint32_t m) {  //how often, how likely: before the verb (always, sometimes, probably)
     uint32_t h = Head(m);
-    return BranchNode(h) == CORE(adverb) && T(m).args.size() == 2 && (HasType(h, "adverb.freq") || HasType(h, "adverb.focus") || Flag(h, "mid"));  //the dog only ran
+    return BranchNode(h) == CORE(adverb) && T(m).args.size() == 2 && (HasType(h, "adverb.freq") || HasType(h, "adverb.focus") || HasType(h, "adverb.polite") || Flag(h, "mid"));  //the dog only ran, can you please sit?
   }
   static bool Fronted(uint32_t m) {  //time adverbs go first: then, later, meanwhile
     uint32_t h = Head(m);
@@ -728,10 +784,11 @@ struct Speaker {
   std::string Complements(uint32_t verb, const std::vector<uint32_t>& args, uint32_t subj, bool passive) {
     std::string out;
     bool weak = !args.empty() && T(args[0]).k == TK::Sym && BranchNode(args[0]) == CORE(pronoun);  //gave it to Mary, never gave Mary it
-    if (uint32_t to = args.size() == 2 && !passive && !weak && HasType(verb, "action.shift") && IsNP(args[0]) && args[0] != gap ? args[1] : 0;
+    bool asked = !args.empty() && IsTag(Head(args[0]), "QUESTION");  //tell me what a hammer is for: an embedded question shifts too
+    if (uint32_t to = args.size() == 2 && !passive && !weak && HasType(verb, "action.shift") && (IsNP(args[0]) || asked) && args[0] != gap ? args[1] : 0;
         to && Arity(to) == 1 && Sense(Head(to)) && Word(Head(to)) == G("dative") && IsNP(Arg(to, 0)) && Arg(to, 0) != gap && !Contains(to, gap) &&
         (opt & SHIFT) && !Marked(to, CORE(to_phrase))) {  //gave Mary a book (types.txt action.shift; FLAVOR to-phrase keeps to)
-      return Join({NP(Arg(to, 0)), NP(args[0])});
+      return Join({NP(Arg(to, 0)), asked ? Embedded(args[0]) : NP(args[0])});
     }
     for (int i = 0; i < args.size(); i++) {
       uint32_t a = args[i];
@@ -1018,7 +1075,7 @@ struct Speaker {
     else if (inv) { out = Order("question", parts); }
     else { out = Order("statement", parts); }
     if (p.whadv) { out = Order("wh-adverb", {{"wh", Word(p.whadv)}, {"clause", Clause(Strip(t, p.whadv), QUEST)}}); }
-    return out;
+    return Fuse(t, out);
   }
     //The old English order, before grammar.txt (WORD ORDER):
     ////Verb group: [modal|will] [have] [be -ing] [be -en] verb
@@ -1212,6 +1269,11 @@ struct Speaker {
   //A whole meaning as a sentence (no capital or end mark)
   std::string Sentence(uint32_t t) {
     while (T(t).k == TK::Lam) { t = Norm(MkApp(t, {MkSym(SYM_GAP)})); }  //a verb phrase still waiting for its subject
+    if (IsTag(Head(t), "VOCATIVE") && Arity(t) == 2) {  //yes, sir; John, sit down (form mark early-address: who first)
+      bool early = Marked(t, CORE(early_address));
+      return Order(early ? "address-first" : "address-last", {{"utterance", Sentence(Literal(Arg(t, 0)))}, {"address", NP(Arg(t, 1))}});
+    }
+    if (uint32_t l = Literal(t); l != t) { return Sentence(l); }  //can you sit? (SPEECH ACTS)
     Term x = T(t);
     if (x.k == TK::App) {
       uint32_t h = x.args[0];
@@ -1252,7 +1314,10 @@ struct Speaker {
 
   //The meaning text reads back to, in the context (one sentence)
   uint32_t ReadBack(const std::string& text, bool& full) const {
-    std::vector<std::string> toks = lex.Phrases(lex.Numbers(Tokenize(text)));
+    //std::vector<std::string> toks = lex.Phrases(lex.Numbers(Tokenize(text)));
+    std::vector<std::string> toks = Tokenize(text, true);  //commas kept: a pause the reading weighs (sit down, John)
+    std::erase_if(toks, [](const std::string& w) { return w == "." || w == "!"; });
+    toks = lex.Phrases(lex.Numbers(toks));
     Parser pr;
     pr.base = ctx;
     Result r = pr.Parse(toks);
@@ -1319,7 +1384,8 @@ struct Speaker {
     for (int o = 0; o < OPTS; o++) {
       opt = o;
       gap = 0;
-      std::string s = Finish(Sentence(t), Asks(t) || IsTag(Head(t), "QUESTION"));
+      uint32_t said = Literal(IsTag(Head(t), "VOCATIVE") ? Arg(t, 0) : t);  //sit down, John: as what's said to them; can you sit? (SPEECH ACTS)
+      std::string s = Finish(Sentence(t), Asks(said) || IsTag(Head(said), "QUESTION"));
       if (std::find(cands.begin(), cands.end(), s) == cands.end()) { cands.push_back(s); }
     }
     //Shortest first, but active voice before passive: a passive with by only when no active wording reads back
@@ -1476,10 +1542,12 @@ struct Speaker {
       //cur.push_back(add);
       std::vector<Choice> add;  //a choice, or one with a choice it opens (emphasis and worded: the dog didn't even run)
       auto has = [&](const Choice& c) { return std::ranges::find(cur, c) != cur.end(); };
+      auto opened = [&](int k) { return opener[k] >= 0 && has(pts[opener[k]]); };  //opened by a choice made already
       for (int i = 0; i < pts.size(); i++) {
         if (has(pts[i])) { continue; }
         for (int j = -1; j < (int)pts.size(); j++) {
-          if (j >= 0 && (opener[j] != i || has(pts[j]))) { continue; }
+          //if (j >= 0 && (opener[j] != i || has(pts[j]))) { continue; }
+          if (j >= 0 && (has(pts[j]) || j == i || !(opener[j] == i || opened(j)))) { continue; }  //would you please sit?: asked and please, then polite and willing
           std::vector<Choice> more = {pts[i]};
           if (j >= 0) { more.push_back(pts[j]); }
           cur.insert(cur.end(), more.begin(), more.end());
@@ -1497,6 +1565,7 @@ struct Speaker {
     for (auto [x, f] : best) {
       Mark m;
       m.feat = f;
+      if (uint32_t up = tree.nodes[f].parent; up && up != CORE(pragmatic) && up != CORE(form_flavor) && tree.IsAnc(up, CORE(flavor))) { m.feat = up; m.val = f; }  //indirect:asked
       if (x && x != t && !PathTo(t, x, m.at)) { continue; }
       fl.Add(m);
     }
