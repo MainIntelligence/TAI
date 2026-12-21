@@ -8,7 +8,7 @@ be: be BARE
 am: be PRESENT
 is: be PRESENT
 are: be PRESENT
-'s: be PRESENT
+//'s: be PRESENT  (grammar.txt joined 's: is has)
 was: be PAST
 were: be PAST
 been: be PARTICIPLE

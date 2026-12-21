@@ -52,14 +52,19 @@ inline void PushWord(std::vector<std::string>& out, const std::string& w) {
   size_t ap = low.find('\'');
   if (ap != std::string::npos && ap > 0) {
     std::string suf = low.substr(ap);
-    static const std::vector<std::pair<std::string, std::string>> contr = {
-      {"'s", "'s"}, {"'m", "am"}, {"'re", "are"}, {"'ve", "have"}, {"'ll", "will"}, {"'d", "would"}};
-    for (auto& [c, full] : contr) {
-      if (suf == c) {
-        out.push_back(w.substr(0, ap));
-        out.push_back(full);
-        return;
-      }
+    //static const std::vector<std::pair<std::string, std::string>> contr = {
+    //  {"'s", "'s"}, {"'m", "am"}, {"'re", "are"}, {"'ve", "have"}, {"'ll", "will"}, {"'d", "would"}};
+    //for (auto& [c, full] : contr) {
+    //  if (suf == c) {
+    //    out.push_back(w.substr(0, ap));
+    //    out.push_back(full);
+    //    return;
+    //  }
+    //}
+    if (const std::vector<std::string>& ws = lex.JoinedWords(suf); !ws.empty()) {  //I'm => I am; he's => he 's: is, has (Lexicon.h JOINED)
+      out.push_back(w.substr(0, ap));
+      out.push_back(ws.size() == 1 ? ws[0] : suf);
+      return;
     }
   }
   out.push_back(w);

@@ -144,7 +144,9 @@ struct Lexicon {
   std::vector<Finite> finites;
   std::map<std::string, std::vector<std::string>> orders;  //word order (Speak.h WORD ORDER): order statement: pre subject group ...
   std::map<std::string, std::string> afterForm;            //after perfect: PARTICIPLE
+  std::map<std::string, std::vector<std::string>> joined;   //joined 's: is has (words joined to the one before: JOINED)
   bool LoadGrammar(const std::string& path) {
+    joined.clear();
     roles.clear();
     finites.clear();
     orders.clear();
@@ -155,6 +157,13 @@ struct Lexicon {
       std::stringstream hs(line.substr(0, colon)), ws(line.substr(colon + 1));
       std::string role;
       hs >> role;
+      if (role == "joined") {  //joined 'd: would had
+        std::string form;
+        if (!(hs >> form)) { return false; }
+        std::vector<std::string>& r = joined[Lower(form)];
+        for (std::string w; ws >> w;) { r.push_back(Lower(w)); }
+        return !r.empty();
+      }
       if (role == "order" || role == "after") {
         std::string name;
         if (!(hs >> name)) { return false; }
@@ -193,6 +202,21 @@ struct Lexicon {
   }
   bool InRole(const std::string& role, const std::string& w) const { const auto& r = Role(role); return std::ranges::find(r, Lower(w)) != r.end(); }
   std::string RoleWord(const std::string& role) const { const auto& r = Role(role); return r.empty() ? "" : r[0]; }  //the one said
+  /******************** JOINED ***********************/
+  /* Words said joined to the word before them (grammar.txt joined FORM: WORDS): I'm, he's, they'd. Heard as every word
+     the form can be (Analyze; Agree), the parse picking (he's gone: has; he's happy: is; I'd gone: had; I'd go: would);
+     a form with one word is that word (Token.h PushWord). Said (Speak.h FLAVOR joined) only with a word before it and
+     one after it in its clause: not is he happy? (asked: nothing before), not yes, he is (nothing after) */
+  const std::vector<std::string>& JoinedWords(const std::string& form) const {
+    static const std::vector<std::string> none;
+    auto it = joined.find(Lower(form));
+    return it == joined.end() ? none : it->second;
+  }
+  //The form w is said as joined (is => 's, would => 'd), "" if none
+  std::string JoinedForm(const std::string& w) const {
+    for (auto& [f, ws] : joined) { if (std::ranges::find(ws, Lower(w)) != ws.end()) { return f; } }
+    return "";
+  }
   //verb's form in tense for person ('1', '3', else the others), "" if the table doesn't give one
   std::string FiniteOf(const std::string& verb, const std::string& tense, char person) const {
     for (const Finite& f : finites) { if (f.verb == verb && f.tense == tense && f.person == person) { return f.form; } }
@@ -381,6 +405,7 @@ struct Lexicon {
 
   std::vector<Analysis> Analyze(const std::string& low) {
     std::set<Analysis> out;
+    for (const std::string& w : JoinedWords(low)) { for (const Analysis& a : Analyze(w)) { out.insert(a); } }  //'d: would, had (JOINED)
     bool listed = false;  //irregular.txt lists this form as its own lemma (be, read): it gives all verb readings
     if (irregular.count(low)) {
       for (const Analysis& a : irregular[low]) {

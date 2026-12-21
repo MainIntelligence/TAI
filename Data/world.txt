@@ -148,6 +148,11 @@ reply: John saw a dog. did John see the dog? => Yes, John saw the dog.
 //Wordings of one meaning are one fact (Parser.h SETTLING): a shifted recipient is the to-phrase; a particle before or after the object
 reply: John gave Mary a book. did John give a book to Mary? what did John give Mary? who did John give a book to? => Yes, John gave Mary a book. The book. Mary.
 reply: Mary took the book down. did Mary take down the book? => Yes, Mary took the book down.
+//Sex (World.h GENDER): the dictionary's kinds link to male or female; she said of a name or a thing of a kind not known makes it so
+reply: the girl took the book. did she take the book? is a king female? is a queen female? => Yes, the girl took the book. No, a king is not female. Yes, a queen is female.
+reply: Zorbina is old. she can barely walk. is Zorbina female? is Zorbina male? => Yes, Zorbina is female. No, Zorbina is not male.
+reply: the zorp is old. she is tired. is the zorp tired? is the zorp female? => Yes, the zorp is tired. Yes, the zorp is female.
+reply: the boy is old. she is tired. is the boy tired? => I do not know.
 reply: did the cat run? => I do not know.
 //OCCASIONAL TRUTH (World.h HOW MANY): every way of saying how many is one fact in one normal form
 some dogs are tools => Some dogs are tools.
@@ -391,7 +396,7 @@ reply: birds are wet. a penguin is a bird. a penguin is not wet. an ostrich is a
 reply: a dog is wet. Rex is a dog. Rex is not wet. are dogs wet? => Almost all dogs are wet.
 reply: a dog is wet. John has a dog. is the dog wet? why is the dog wet? => Yes, the dog is wet. The dog is wet because the dog is a dog and a dog is wet.
 reply: animals are hungry. why is a dog hungry? => A dog is hungry because a dog is an animal and an animal is hungry.
-read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. is a brother a male? is a wolf predatory? => Yes, a brother is male. Yes, a wolf is predatory.
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. is a brother a male? is a wolf predatory? => Yes, a brother is a male. Yes, a wolf is predatory.
 reply: a dog is a big animal. is a dog big? what is a dog? => Yes, a dog is big. A dog is an animal.
 //reply: dogs are big. John has a dog. is the dog big? why is the dog big? => Yes, the dog is big. The dog is big because the dog is a dog and a dog is big.
 //Relative: dogs are big as animals go; this dog, as dogs go, isn't said to be

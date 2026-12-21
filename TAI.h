@@ -682,6 +682,22 @@ struct Tai {
   bool Correct(const std::string& line) { return wordnet.Correct(line); }
   //He or she: 'm', 'f', 0 for word as WordNet defines it (a name: John; a kind: queen)
   char SexOf(const std::string& word, bool name) { return wordnet.Sex(Lower(word), name); }
+  //He or she by the dictionary: 'm', 'f' for a kind linked to male or female (girl: thing +female), 0 if neither
+  char KindSex(const std::string& word) {
+    for (uint32_t n : InBranch(word, "noun")) { if (tree.Is(n, CORE(male))) { return 'm'; } if (tree.Is(n, CORE(female))) { return 'f'; } }
+    return 0;
+  }
+  //What a word joined to the one before can be (grammar.txt joined: 'd => would, had), empty if it isn't one
+  std::vector<std::string> Expansions(const std::string& form) { return lex.JoinedWords(form); }
+  //The particles verb takes before its object (Parser.h Settle): the dictionary's, else grammar.txt's particles-guessed
+  //for a verb not known or learned from WordNet with none listed
+  std::vector<std::string> Particles(const std::string& verb) {
+    for (uint32_t n : InBranch(verb, "action")) {
+      if (const Prop* p = tree.PropOf(n, "particles")) { return p->words; }
+      if (!tree.nodes[n].props.contains("wordnet")) { return {}; }
+    }
+    return lex.Role("particles-guessed");
+  }
 
   /******************** READING DEFINITIONS (WordNet glosses) ***********************/
   /* A word looked up comes with what it means: its gloss, read as a sentence about its kind, believed as a

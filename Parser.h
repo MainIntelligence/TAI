@@ -800,6 +800,7 @@ struct Parser {
     if (std::getenv("TAI_AGREE")) { std::cerr << "  agree? " << w << " " << n << "\n"; }  //FOR TESTING
     //static const std::set<std::string> modal = {"can", "could", "will", "would", "shall", "should", "may", "might", "must", "was", "were", "had", "did"};
     if (lex.InRole("unmarked", w) || w.ends_with("*")) { return true; }  //grammar.txt: modals, past forms
+    if (const auto& ws = lex.JoinedWords(w); !ws.empty()) { return std::ranges::any_of(ws, [&](const std::string& f) { return Agree(n, f); }); }  //'s: is or has
     if (std::string ps = lex.PersonsOf(w); !ps.empty()) {  //am, is, are, has (grammar.txt finite forms)
       if (ps.contains('1') && n == '1') { return true; }
       if (ps.contains('3') && n == 's') { return true; }
@@ -881,7 +882,10 @@ struct Parser {
                                      give(John, a(book), to(Mary)), as gave a book to Mary does (types.txt action.shift)
        down(PAST(take(she)), o)      a particle its verb takes (the dictionary's particles: taking: down) before the
                                      object: down(PAST(take(she, o))), as took the book down reads
-     PROBLEM: a guessed verb (blew*) has no particles known: blew down the house stays a place (down the house) */
+     //PROBLEM: a guessed verb (blew*) has no particles known: blew down the house stays a place (down the house)
+     //(done: a guessed verb, or one learned from WordNet with none listed, takes grammar.txt's particles-guessed, the
+     //particles most verbs take: blew down the house)
+     PROBLEM: a known verb heard with a particle after its object (pushed the door open) doesn't learn it takes it */
   static uint32_t Settle(uint32_t t) {
     Term x = terms.Get(t);
     if (x.k != TK::App) { return t; }
@@ -908,13 +912,17 @@ struct Parser {
     if (x.k != TK::App) { return 0; }
     uint32_t h = x.args[0];
     Term hx = terms.Get(h);
+    bool guessed = hx.k == TK::Sym && !hx.s && syms.Name(hx.v).ends_with('*');  //blew*: no particles known
+    if (guessed && x.args.size() == 2) { return lex.InRole("particles-guessed", pn) ? MkApp(h, {x.args[1], o}) : 0; }  //as most verbs (grammar.txt)
     if (x.args.size() == 2 && hx.k == TK::Sym && !hx.s && terms.Get(x.args[1]).k == TK::App) {  //PAST(...), PROGRESSIVE(...)
       uint32_t in = JoinObject(x.args[1], pn, o);
       return in ? MkApp(h, {in}) : 0;
     }
     if (x.args.size() != 2 || hx.k != TK::Sym || !hx.s || tree.BranchNode(tree.senses[hx.s].node) != CORE(action)) { return 0; }
     const Prop* ps = tree.PropOf(tree.senses[hx.s].node, "particles");
-    if (!ps || !ps->Has(pn)) { return 0; }
+    //if (!ps || !ps->Has(pn)) { return 0; }
+    bool learned = tree.nodes[tree.senses[hx.s].node].props.contains("wordnet");  //blow, looked up: WordNet lists no particles
+    if (ps ? !ps->Has(pn) : !(learned && lex.InRole("particles-guessed", pn))) { return 0; }
     return MkApp(h, {x.args[1], o});
   }
   Result ParseToks(const std::vector<std::string>& t) {

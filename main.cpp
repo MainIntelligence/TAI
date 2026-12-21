@@ -182,6 +182,11 @@ void RunFlavorTests(const std::string& dir, Tai& tai, Tally& t) {
   lex.roles = roles;
   context.Clear();
   t.Check(!contracts && tai.Verbatim("She doesn't love me"), "only the form choices grammar.txt lists are made");
+  t.Check(tai.Expansions("'d") == std::vector<std::string>{"would", "had"} && tai.Expansions("dog").empty(), "a joined word's expansions are grammar.txt's");
+  auto pt = tai.Particles("take"), pz = tai.Particles("zorp");
+  t.Check(std::ranges::find(pt, "down") != pt.end() && std::ranges::find(pz, "down") != pz.end() && tai.Particles("run").empty(),
+          "a verb's particles: the dictionary's, else the guessed ones for a verb not known");
+  t.Check(tai.KindSex("girl") == 'f' && tai.KindSex("king") == 'm' && tai.KindSex("person") == 0, "kinds' sex is the dictionary's links");
   std::ifstream sin(dir + "/say.txt");
   int n = 0, same = 0;
   while (std::getline(sin, line)) {
