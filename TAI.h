@@ -458,6 +458,10 @@ struct Tai {
     std::shared_ptr<Ops>& pending = stretch.pending;
     Heard h = ::Hear(text);  //no sentence marks: the parse finds where each ends (Parser.h SEGMENTING)
     World::musing = [this]() { return Musing(); };  //what are you thinking about? (THINKING)
+    Parser::nameSex = [this](uint32_t n) -> char {  //John, he ran: said back with he (World GENDER, else WordNet's)
+      if (uint32_t id = world.Latest([&](const Entity& e) { return e.name == n; })) { return world.Sex(world.ents[id]); }
+      return Parser::WordNetSex(n);
+    };
     World::math = [this](uint32_t t) { Math m(world); m.style = mathStyle; return m.Prove(t); };  //proofs (Math.h), said in mathStyle
     World::lookup = nullptr;  //reasoning looks words up only while reading (PREDICTION: hungry, a need to eat)
     if (curious) { World::lookup = [this](const std::string& w) { return LookUp(w); }; }
@@ -878,7 +882,8 @@ struct Tai {
       bool ok;
       if (std::string q; World::IsQuoted(world.replies[i].second, q)) { out.push_back(q); continue; }  //a proof, said
       //out.push_back(sp.Say(world.replies[i].second, ok));
-      out.push_back(sp.Say(world.Trim(world.replies[i].second), ok));  //as much as they want said (World.h LISTENER)
+      //out.push_back(sp.Say(world.Trim(world.replies[i].second), ok));  //as much as they want said (World.h LISTENER)
+      out.push_back(sp.Say(world.Trim(world.replies[i].second), ok, world.ReplyFlavor()));  //as much as they want said (World.h LISTENER), in their register (REGISTER)
     }
     return out;
   }
@@ -1340,13 +1345,25 @@ struct Tai {
   std::vector<std::string> Onlys() {
     std::vector<std::string> out;
     std::vector<bool> said(world.ents.size(), true);
-    for (const World::Only& on : world.onlys) {
-      uint32_t c = World::Swap(on.pattern, MkSym(SYM_GAP), MkApp(World::W(CORE(only)), {on.ref}));
+    for (const World::Only& on : world.Onlys()) {
+      //uint32_t c = World::Swap(on.pattern, MkSym(SYM_GAP), MkApp(World::W(CORE(only)), {on.ref}));
+      uint32_t c = World::RefId(on.ref) ? World::Swap(on.pattern, MkSym(SYM_GAP), MkApp(World::W(CORE(only)), {on.ref}))
+                                        : MkApp(World::W(CORE(only)), {World::Swap(on.pattern, MkSym(SYM_GAP), on.ref)});  //the dog only ran
       Speaker sp;
       bool ok;
       out.push_back(sp.Say(world.Speakable(c, said), ok));
     }
     return out;
+  }
+  //The register of a word (Tree.h REGISTER): kid => casual, purchase => formal, "" for a neutral word or none
+  std::string Register(const std::string& word) {
+    for (uint32_t s : tree.WordSenses(word, language)) { if (tree.senses[s].reg) { return tree.Name(tree.senses[s].reg); } }
+    return "";
+  }
+  //The register replies to the listener are said in (World.h REGISTER: as they talk), "" if none heard
+  std::string ListenerRegister() {
+    auto it = world.registers.find(world.listener);
+    return it == world.registers.end() ? "" : tree.Name(it->second);
   }
   std::vector<std::string> Rules() {
     std::vector<std::string> out;

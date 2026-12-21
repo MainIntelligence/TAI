@@ -169,7 +169,13 @@
   X(dislocated, "dislocated", "P:form") \
   X(unstressed, "unstressed", "P:form") \
   X(only, "only", "P:adverb") \
-  X(even_focus, "even", "P:adverb")
+  X(even_focus, "even", "P:adverb") \
+  X(too, "too", "P:adverb") \
+  X(also, "also", "P:adverb") \
+  X(worded, "worded", "P:form") \
+  X(please, "please", "P:adverb") \
+  X(titled, "titled", "P:person") \
+  X(trailing, "trailing", "P:form")
 
 struct CoreIds {
 #define CORE_FIELD(id, key, spec) uint32_t id = 0;

@@ -217,6 +217,7 @@ struct Sense {
   uint32_t uses = 0;  //times seen in parsed text (./tai -learn). Revoking a noun's name promotes its most used synonym
   bool live = false;
   uint8_t lang = 0;   //the language it's a word of (TypeTree::langs; 0: English). See LANGUAGES
+  uint32_t reg = 0;   //its register: a pragmatic flavor concept (casual, formal, rude: kid for child), 0 neutral. See REGISTER
   bool operator==(const Sense&) const = default;
 };
 
@@ -330,7 +331,11 @@ struct TypeTree {
      of any language (= [fr] chien: thing). Reading takes the words of the language being read (WordSenses); speaking
      says a concept by its word in the language spoken (WordFor, Called), its key when it has none; the code finds
      concepts by key (Find: keys first), so a word of another language never stands for one (chat: talk, not cat).
-     PROBLEM: grammar (types.txt, Parser, Speak's word order and endings, irregular.txt) is still English's only */
+     PROBLEM: grammar (types.txt, Parser, Speak's word order and endings, irregular.txt) is still English's only
+     REGISTER: a word can belong to a register (Sense.reg: casual, formal, rude, the dictionary's pragmatic flavors;
+     = kid: thing (casual) under child): the same concept, said a certain way. Speaking takes a neutral word (WordFor)
+     unless a register is wanted (WordIn, Speak.h REGISTER); reading keeps the word's sense, so how it was said is a
+     flavor mark beside the meaning (Flavor.h), carried into another language's word of that register */
   int LangId(const std::string& l) {
     for (int i = 0; i < langs.size(); i++) { if (langs[i] == l) { return i; } }
     if (langs.size() >= 255) { return -1; }
@@ -354,7 +359,15 @@ struct TypeTree {
     if (!n || !nodes[n].live) { return 0; }
     uint32_t k = nodes[n].name;
     if (IsWord(k) && senses[k].lang == lg) { return k; }
+    //for (uint32_t s : nodes[n].syns) { if (IsWord(s) && senses[s].lang == lg) { return s; } }
+    for (uint32_t s : nodes[n].syns) { if (IsWord(s) && senses[s].lang == lg && !senses[s].reg) { return s; } }  //a neutral word (child, not kid)
     for (uint32_t s : nodes[n].syns) { if (IsWord(s) && senses[s].lang == lg) { return s; } }
+    return 0;
+  }
+  //n's word in language lg of register r (child, casual: kid), 0 if none (REGISTER)
+  uint32_t WordIn(uint32_t n, int lg, uint32_t r) const {
+    if (!n || !nodes[n].live || !r) { return 0; }
+    for (uint32_t s : nodes[n].syns) { if (IsWord(s) && senses[s].lang == lg && senses[s].reg == r) { return s; } }
     return 0;
   }
   //What n is called in language lg: its word, else its key
@@ -1232,7 +1245,12 @@ struct TypeTree {
            (nodes[n].sure.Given() ? "" : " ~" + nodes[n].sure.Str()) + LinksStr(n) +
            (x.uses ? " #" + std::to_string(x.uses) : "") + "\n";
     //for (uint32_t s : nodes[n].syns) { out += std::string(depth * 2 + 2, ' ') + "= " + Spell(s) + ":" + SenseStr(s) + "\n"; }
-    for (uint32_t s : nodes[n].syns) { out += std::string(depth * 2 + 2, ' ') + "= " + LangTag(s) + Spell(s) + ":" + SenseStr(s) + "\n"; }
+    //for (uint32_t s : nodes[n].syns) { out += std::string(depth * 2 + 2, ' ') + "= " + LangTag(s) + Spell(s) + ":" + SenseStr(s) + "\n"; }
+    for (uint32_t s : nodes[n].syns) {
+      const Sense& y = senses[s];
+      out += std::string(depth * 2 + 2, ' ') + "= " + LangTag(s) + Spell(s) + ":" + (y.types.empty() ? "" : " " + wtypes.Str(y.types)) +
+             (y.reg ? " (" + Name(y.reg) + ")" : "") + (y.uses ? " #" + std::to_string(y.uses) : "") + "\n";
+    }
     for (uint32_t k : nodes[n].kids) { Emit(k, depth + 1, out); }
   }
 
@@ -1248,7 +1266,7 @@ struct TypeTree {
     std::stringstream in(text);
     std::string line, pending, err;
     std::vector<std::pair<int, uint32_t>> stack;  //(indent, node) on the path from the root
-    std::vector<std::tuple<int, uint32_t, std::string>> expects, rels, slots, alsos;  //(line, node, [..] / {..} / <..>) resolved at the end: they can name later concepts
+    std::vector<std::tuple<int, uint32_t, std::string>> expects, rels, slots, alsos, regs;  //regs: (line, sense, register)  //(line, node, [..] / {..} / <..>) resolved at the end: they can name later concepts
     bool incomment = false, ok = true;
     int no = 0;
     auto bad = [&](const std::string& why) { std::cerr << "line " << no << ": " << why << "\n"; ok = false; };
@@ -1314,10 +1332,12 @@ struct TypeTree {
       while (!stack.empty() && stack.back().first >= indent) { stack.pop_back(); }
       if (syn) {
         if (stack.empty()) { bad("synonym with no concept above it: " + line); continue; }
-        if (!ex.empty() || !rl.empty() || !pr.empty() || !sl.empty()) { bad("expectations, topics, properties and slots go on the concept's line, not a synonym's: " + line); continue; }
+        //if (!ex.empty() || !rl.empty() || !pr.empty() || !sl.empty()) { bad("expectations, topics, properties and slots go on the concept's line, not a synonym's: " + line); continue; }
+        if (!ex.empty() || !rl.empty() || !sl.empty()) { bad("expectations, topics, properties and slots go on the concept's line, not a synonym's: " + line); continue; }
         uint32_t s = AddSyn(word, stack.back().second, tl, err, 0, lg);
         if (!s) { bad(err); continue; }
         senses[s].uses = uses;
+        if (!pr.empty()) { regs.push_back({no, s, pr}); }  //= kid: thing (casual): its register (REGISTER)
         continue;
       }
       uint32_t n = AddNode(word, stack.empty() ? 0 : stack.back().second, tl, pending, err);
@@ -1340,6 +1360,12 @@ struct TypeTree {
       stack.push_back({indent, n});
     }
     tail = pending;
+    for (auto& [ln, s, r] : regs) {  //a register names a flavor concept, maybe later in the file
+      uint32_t rn = 0;
+      for (uint32_t o : SensesOf(r)) { if (nodes[senses[o].node].name == o) { rn = senses[o].node; } }
+      if (!rn) { no = ln; bad("no register concept " + r); continue; }
+      senses[s].reg = rn;
+    }
     for (auto& [ln, n, ex] : expects) {
       std::vector<std::string> slots;
       std::stringstream ss(ex);
@@ -1393,13 +1419,14 @@ struct TypeTree {
                         knowledge bits (v13): after that, count of 64-bit words, the words
        languages (v14), after the tail: count, names (string table), then count of senses in another language than
          English, per sense: sense ID, language index
+       registers (v15), after that: count of senses with one, per sense: sense ID, register concept ID
      term: 0 word: sense ID, spelling   1 symbol (tag, guessed word): name   2 application: arg count, function, args
            3 variable
        tail comment
      sense: sense ID, spelling, type count, per type: type name, weight * 100 (0.3 => 30), then uses
      Spellings, comments and type names are indexes into the string table, so each is stored once.
      Concept and sense IDs are kept, so they mean the same thing every run */
-  static constexpr uint8_t BIN_VERSION = 14;  //14: languages  //6 (no slots), 7 (slot values as text), 8 (no confidence), 9 (one parent), 10-12 load
+  static constexpr uint8_t BIN_VERSION = 15;  //15: registers  //14: languages  //6 (no slots), 7 (slot values as text), 8 (no confidence), 9 (one parent), 10-12 load
 
   struct BinOut {
     std::vector<uint8_t> body;
@@ -1573,6 +1600,10 @@ struct TypeTree {
     for (uint32_t s = 1; s < senses.size(); s++) { if (senses[s].live && senses[s].lang) { other.push_back(s); } }
     o.U(other.size());
     for (uint32_t s : other) { o.U(s); o.U(senses[s].lang); }
+    std::vector<uint32_t> reged;  //registers (v15)
+    for (uint32_t s = 1; s < senses.size(); s++) { if (senses[s].live && senses[s].reg) { reged.push_back(s); } }
+    o.U(reged.size());
+    for (uint32_t s : reged) { o.U(s); o.U(senses[s].reg); }
     std::vector<uint8_t> out{'T', 'A', 'I', 'D', BIN_VERSION};
     BinOut::Var(out, o.strs.size() - 1);
     for (int i = 1; i < o.strs.size(); i++) {
@@ -1697,6 +1728,15 @@ struct TypeTree {
         uint32_t s = in.U(), l = in.U();
         if (s >= senses.size() || !senses[s].live || l >= langs.size()) { in.bad = true; break; }
         senses[s].lang = l;
+      }
+    }
+    if (b[4] >= 15) {  //registers
+      uint64_t nr = in.U();
+      if (nr > senses.size()) { in.bad = true; }
+      for (uint64_t k = 0; k < nr && !in.bad; k++) {
+        uint32_t s = in.U(), r = in.U();
+        if (s >= senses.size() || !senses[s].live || !r || r >= nodes.size()) { in.bad = true; break; }
+        senses[s].reg = r;
       }
     }
     for (uint32_t n : ids) {  //expectations may name concepts stored after them, so check once all are in
