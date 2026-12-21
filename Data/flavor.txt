@@ -129,3 +129,18 @@ can you tell me what a hammer is for? => QUESTION(PRESENT(be(a(hammer*), for(wha
 I want to know what a hammer is for => QUESTION(PRESENT(be(a(hammer*), for(what)))) {indirect:wanted}
 I wonder what a hammer is for => QUESTION(PRESENT(be(a(hammer*), for(what)))) {indirect:wondered}
 can you sit, John? => VOCATIVE(COMMAND(sit(you)), John*) {indirect:asked 1}
+//Phase 4's open problems: would you kindly ...? (please's register, opened by asked and pleasing together), would you mind ...?
+would you kindly sit? => COMMAND(sit(you)) {polite, formal, indirect:asked, willing, pleasing}
+could you kindly tell me what a hammer is for? => QUESTION(PRESENT(be(a(hammer*), for(what)))) {polite, formal, indirect:asked, pleasing}
+would you mind closing the door? => COMMAND(close(you, the(door))) {indirect:minded, willing}
+do you mind opening the window? => COMMAND(open(you, the(window))) {indirect:minded}
+can you tell me the story about the wolf? => COMMAND(tell(you, about(the(story), the(wolf*)), to(me))) {indirect:asked}
+the mutt bit the brat => PAST(bite(the(mutt), the(brat))) {rude 1.1.1, rude 1.2.1}
+//Phase 5, attitude (Speak.h, World.h ATTITUDE): a stance kept beside what's said; sarcasm read as meant, after what went badly
+fortunately the dog ran => PAST(run(the(dog))) {stance:fortunately}
+the dog luckily ran => PAST(run(the(dog))) {stance:luckily, mid-stance}
+sadly the dog did not run => PAST(not(run(the(dog)))) {stance:sadly}
+frankly I am tired => PRESENT(be(I, tired)) {stance:frankly}
+my car broke. that is great => PRESENT(be(that, bad)) {sarcastic:great 1.2}
+the dog ate my homework. that was wonderful => PAST(be(that, bad)) {sarcastic:wonderful 1.2}
+the cat sat. that is great => PRESENT(be(that, great)) {}

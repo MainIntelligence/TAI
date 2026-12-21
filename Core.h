@@ -182,7 +182,14 @@
   X(wondered, "wondered", "P:indirect") \
   X(willing, "willing", "P:form") \
   X(pleasing, "pleasing", "P:form") \
-  X(wondering, "wondering", "P:thinking")
+  X(wondering, "wondering", "P:thinking") \
+  X(minded, "minded", "P:indirect") \
+  X(minding, "minding", "") \
+  X(married, "married", "") \
+  X(unmarried, "unmarried", "") \
+  X(stance, "stance", "P:pragmatic") \
+  X(stance_adverb, "stance adverb", "P:adverb") \
+  X(mid_stance, "mid-stance", "P:form")
 
 struct CoreIds {
 #define CORE_FIELD(id, key, spec) uint32_t id = 0;

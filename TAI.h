@@ -489,7 +489,12 @@ struct Tai {
       }
     }
     while (!h.Done()) {  //one at a time: what one teaches, the next can use
-      rs.push_back(::Read(h.Next(), verbose, learn));
+      //rs.push_back(::Read(h.Next(), verbose, learn));
+      std::vector<std::string> sen = h.Next();
+      Parser::stanceOf = 0;
+      rs.push_back(::Read(sen, verbose, learn));
+      world.stanceHeard = std::exchange(Parser::stanceOf, 0);  //fortunately: what the speaker thinks of it (World.h ATTITUDE)
+      regsHeard = h.lastRegs;  //its words' registers (wanna, whom), for World::NoteRegister
       //if (rs.back().full) { world.heard = rs.back().toks; world.Absorb(rs.back().terms[0]); NoteLetters(rs.back().terms[0]); }
       if (!rs.back().full) { continue; }
       uint32_t t = rs.back().terms[0];
@@ -1582,12 +1587,15 @@ struct Tai {
     return 0;
   }
   std::string SayTerm(uint32_t t) { Speaker sp; bool ok; return sp.Say(t, ok); }
-  /* How it asks someone what it wonders (World.h SPEECH ACTS): warm enough (warmth at least POLITE_AT), asked
-     politely and indirectly, could you tell me ...?; else plainly. In the listener's register either way */
+  /* How it asks someone what it wonders (World.h SPEECH ACTS): warm enough (warmth at least POLITE_AT), or to
+     someone who talks formally, asked politely and indirectly, could you tell me ...?; else plainly. In the
+     listener's register either way */
   static constexpr double POLITE_AT = 0.5;
   Flavor AskFlavor() {
     Flavor fl = world.ReplyFlavor();
-    if (world.Trait("warmth") >= POLITE_AT) {
+    //if (world.Trait("warmth") >= POLITE_AT) {
+    bool formal = std::ranges::any_of(fl.marks, [](const ::Mark& m) { return m.feat == CORE(formal); });  //they talk formally: asked as they would
+    if (world.Trait("warmth") >= POLITE_AT || formal) {
       ::Mark a;
       a.feat = CORE(indirect);
       a.val = CORE(asked);
@@ -1751,26 +1759,55 @@ struct Tai {
   /******************** FLAVOR ***********************/
   /* A sentence's meaning and how it was said (Flavor.h): the first sentence of text, read into the context like
      Understand. term 0 if it didn't parse whole */
-  Utterance FlavorOf(const std::string& text) {
+  /* The last sentence of text as meant and how it was said, read after the ones before it (my car broke. that is
+     great: that is bad, sarcastic:great, as World judged it: World.h ATTITUDE). words: that sentence's text */
+  Utterance FlavorOf(const std::string& text, std::string* words = nullptr) {
     //for (const Reading& r : Understand(text)) { return r.full ? Utterance{World::Learned(r.terms[0], false), r.flavor} : Utterance{}; }
-    for (const Reading& r : Understand(text)) {
-      if (!r.full) { return {}; }
-      uint32_t t = World::Learned(r.terms[0], false);
-      Speaker sp;
-      return {t, sp.Extract(text, t)};  //the marks that make it say just these words (Speak.h FLAVOR)
+    //for (const Reading& r : Understand(text)) {
+    //  if (!r.full) { return {}; }
+    //  uint32_t t = World::Learned(r.terms[0], false);
+    //  Speaker sp;
+    //  return {t, sp.Extract(text, t)};  //the marks that make it say just these words (Speak.h FLAVOR)
+    //}
+    std::vector<Reading> rs = Understand(text);
+    if (rs.empty() || !rs.back().full) { return {}; }
+    const Reading& r = rs.back();
+    std::string w = text;
+    if (rs.size() > 1) { w.clear(); for (const std::string& k : r.toks) { w += (w.empty() ? "" : " ") + k; } }
+    if (words) { *words = w; }
+    uint32_t heard = r.terms[0];
+    bool guessed = false;
+    if (auto it = world.sarcasm.find(heard); it != world.sarcasm.end()) { heard = it->second; guessed = true; }  //that is great, meaning bad
+    uint32_t t = World::Learned(heard, false);
+    Speaker sp;
+    Flavor fl = sp.Extract(w, t);  //the marks that make it say just these words (Speak.h FLAVOR)
+    for (::Mark& m : fl.marks) { if (guessed && m.feat == CORE(sarcastic)) { m.sure = World::SARCASM_SURE; } }  //a guess
+    return {t, fl};
+  }
+  /* What was told with an attitude (World.h ATTITUDE), one per fact: the fact as meant, then its marks and how sure
+     each reading is: Unfortunately, the wolf ate your pig. {stance:unfortunately} / That is bad. {sarcastic:great 0.7} */
+  std::vector<std::string> Attitudes() {
+    std::vector<std::string> out;
+    std::vector<bool> said(world.ents.size(), true);
+    for (const Fact& f : world.facts) {
+      if (f.said.Neutral()) { continue; }
+      std::string s = SayTerm(world.Speakable(f.term, said)) + " " + f.said.Str();
+      for (const ::Mark& m : f.said.marks) { if (m.sure < 1) { std::ostringstream o; o << " " << std::round(m.sure * 100) / 100; s += o.str(); } }
+      out.push_back(s);
     }
-    return {};
+    return out;
   }
   //An utterance said as it was (its flavor), or nearest it
   std::string Say(const Utterance& u, bool* exact = nullptr) { return Say(u.term, exact, u.flavor); }
   /* Is the first sentence of text said back word for word from its own meaning and flavor (case and marks aside)?
      What it says is put in said. Reading is one to one when every sentence is (FLAVOR's goal) */
   bool Verbatim(const std::string& text, std::string* said = nullptr) {
-    Utterance u = FlavorOf(text);
+    std::string words;
+    Utterance u = FlavorOf(text, &words);
     bool ok = false;
     std::string s = u.term ? Say(u, &ok) : "";
     if (said) { *said = s; }
-    return ok && SpokenWords(s) == SpokenWords(text);
+    return ok && SpokenWords(s) == SpokenWords(words);
   }
   //(Was Spoken: now SpokenWords, Flavor.h)
   ////Text as its words, lowercase, marks dropped: what Verbatim compares
