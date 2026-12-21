@@ -94,13 +94,16 @@ inline std::vector<std::string> TokenizeWords(const std::string& line, bool paus
     if (digits && c == '.') { cur += c; continue; }
     if (digits && c == ',' && i + 3 < line.size() && std::isdigit((unsigned char)line[i + 2]) && std::isdigit((unsigned char)line[i + 3]) &&
         (i + 4 >= line.size() || !std::isdigit((unsigned char)line[i + 4]))) { continue; }
+    //Written stress around a word (*dog*: grammar.txt stress) is a cue for how it was said, not a word: Flavor.h SpokenWords keeps it
+    if (stressMark.size() == 1 && c == stressMark[0] && (cur.empty() || i + 1 >= line.size() || !std::isalnum((unsigned char)line[i + 1]))) { continue; }
     if (std::isspace((unsigned char)c) || std::string(".,!?;:\"()").find(c) != std::string::npos) {
       PushWord(out, cur);
       cur.clear();
       if (c == '?') { out.push_back("?"); }
       if (pauses && (c == '.' || c == '!') && (out.empty() || out.back() != ".")) { out.push_back("."); }  //written for a pause
       //Commas aren't cues: speech has none (a listener puts them in by what they expect)
-      //if ((c == ',' || c == ';' || c == ':') && !out.empty() && out.back() != ",") { out.push_back(","); }  //a pause: Parser.h
+      //(2026-12-21: they are a short pause, a cue never relied on: Parser.h HEARING, the dog, it ran)
+      if (pauses && (c == ',' || c == ';' || c == ':') && !out.empty() && out.back() != ",") { out.push_back(","); }  //a short pause: Parser.h
     } else {
       cur += c;
     }

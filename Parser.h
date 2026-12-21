@@ -54,6 +54,9 @@ constexpr float CROSS_PEN = 0.5f;    //on top of COMPOSE_PEN: a subject gap insi
 constexpr float GAP_PEN = 2.0f;   //per missing argument filled with the placeholder _ (I loves => love(I, _))
 constexpr float PASS_PEN = 0.5f;   //a participle read as passive (baked _: Spss\NP)
 constexpr float AGREE_PEN = 3.0f;   //a subject and present verb that don't agree (some number prove that, the dogs runs): rare, though understood (Parser::Agrees)
+constexpr float DISLOC_PEN = 2.5f;  //a noun phrase before a whole sentence that takes it up (the dog it ran): Parser::Close. Rare without a pause: the first pig he blew ... is two
+constexpr float COMMA_W = 2.0f;     //a comma (a short pause) where a dislocated noun phrase ends: the dog, it ran
+constexpr float WH_AGREE_PEN = 0.5f;  //a question word as subject with a plural present (who run?): only picks the tense (who hit: past)
 constexpr float UNLIKE_PEN = 3.0f;  //and joining a gerund with a thing (needs preparing and the steak): unlike things rarely join
 constexpr float NAME_REL_PEN = 1.0f;  //a relative clause with that on a name (told Mary that ...: the clause is told): Parser::NameRel
 constexpr float RPASS_PEN = 1.5f;  //it after a noun, the relative and be left out (a block baked by the sun): rarer than is a tool used
@@ -101,6 +104,7 @@ inline uint32_t ArgSense(uint32_t t) {
 struct Parser {
   std::vector<std::string> toks;
   std::vector<bool> pauses;  //pauses[i]: a comma before token i
+  std::vector<bool> pronAt;  //pronAt[i]: token i can be a pronoun (left dislocation needs one: Close)
   std::vector<std::vector<std::vector<Item>>> chart;
   std::unordered_map<uint32_t, float> fits;  //term ID => Fit (per parse: the tree can change between parses)
   const Context* base = &context;            //the conversation this sentence is read in
@@ -404,7 +408,9 @@ struct Parser {
       bool o = dirs.obj;
       const Item &f = o ? r : l, &g = o ? l : r;
       const Cat &fc = o ? rc : lc, &gc = o ? lc : rc;
-      if (fc.IsFunc() && fc.left == o && gc.IsFunc() && gc.left == o && SentLike(fc.res) && !Identity(f.term) && gc.res == fc.arg) {
+      //Not into a focus word: what it's on can't be the gap (n plus n is even _: no object left there for a relative)
+      //if (fc.IsFunc() && fc.left == o && gc.IsFunc() && gc.left == o && SentLike(fc.res) && !Identity(f.term) && gc.res == fc.arg) {
+      if (fc.IsFunc() && fc.left == o && gc.IsFunc() && gc.left == o && SentLike(fc.res) && !Identity(f.term) && gc.res == fc.arg && !Focusing(g.term)) {
         uint32_t z = FreshVar();  //a modifier (if X: S/S) composed pays for distance as when applied: no way around it
         uint32_t t = Norm(MkLam(z, MkApp(f.term, {MkApp(g.term, {MkVar(z)})})));
         Put(out, fc.IsMod(), Made(cats.Func(fc.res, o, gc.arg), t, sc - COMPOSE_PEN - (fc.IsMod() ? dist : 0), f.head, l.term, r.term));
@@ -583,6 +589,7 @@ struct Parser {
     if (fc.arg == CAT_VP && SentLike(res)) {  //the car almost + hit John: the subject came first, now its verb
       uint32_t subj = PresentSubject(t);
       if (subj && !Agrees(subj, t, a.head)) { pen = AGREE_PEN; }
+      if (subj && WhSubject(subj) && !AgreesAs('s', t, a.head)) { pen = WH_AGREE_PEN; }  //who hit the ball?: past (who hits)
     }
     if (!fc.IsMod() && fc.left == dirs.subj && a.cat == CAT_NP && SentLike(res) && !Agrees(a.term, t, f.head)) { pen = AGREE_PEN; }  //some number prove that: no sentence, mostly
     if (fc.IsMod() && fc.left == dirs.rhead && a.cat == CAT_NP && res == CAT_NP) {
@@ -758,18 +765,25 @@ struct Parser {
      the dogs run, I am, you are. A penalty (AGREE_PEN), not a rule: people say "I loves" and are understood, but
      without punctuation it tells where sentences end (x is two times some number plus one | prove that ...).
      Only a known number is checked: a singular noun, a plural (PLURAL, and), a pronoun */
-  bool Agrees(uint32_t np, uint32_t t, int vh) const {
+  bool Agrees(uint32_t np, uint32_t t, int vh) const { return AgreesAs(Number(np), t, vh); }
+  //The same for a subject of person and number n (Number): who as a question's subject is one (who hits, who hit: past)
+  bool AgreesAs(char n, uint32_t t, int vh) const {
     if (vh < 0 || vh >= toks.size() || !Present(t)) { return true; }
     //return Agree(Number(np), Lower(toks[vh]));
     if (std::string v = PresentVerb(t); !v.empty()) {  //the head an adverb (the car almost hit John): the verb's own form
       std::vector<std::string> forms = Forms(v);
       if (std::ranges::find(forms, Lower(toks[vh])) == forms.end()) {
         for (int i = vh + 1; i < toks.size() && i <= vh + 3; i++) {
-          if (std::ranges::find(forms, Lower(toks[i])) != forms.end()) { return Agree(Number(np), Lower(toks[i])); }
+          if (std::ranges::find(forms, Lower(toks[i])) != forms.end()) { return Agree(n, Lower(toks[i])); }
         }
       }
     }
-    return Agree(Number(np), Lower(toks[vh]));
+    return Agree(n, Lower(toks[vh]));
+  }
+  //A question word standing for the subject itself (who, what: grammar.txt relative words, bare): it's one (who runs?)
+  static bool WhSubject(uint32_t t) {
+    Term x = terms.Get(t);
+    return x.k == TK::Sym && lex.InRole("relative", syms.Name(x.v));
   }
   //A verb's present forms by its lemma (hunt: hunt hunts; be: is are am)
   static std::vector<std::string> Forms(const std::string& v) {
@@ -895,7 +909,8 @@ struct Parser {
     pauses.clear();
     bool pausing = false;
     for (const std::string& w : in) {
-      if (w == ",") { pausing = !t.empty(); continue; }
+      //if (w == ",") { pausing = !t.empty(); continue; }
+      if (lex.InRole("comma", w)) { pausing = !t.empty(); continue; }  //grammar.txt comma
       t.push_back(w);
       pauses.push_back(pausing);
       pausing = false;
@@ -933,6 +948,7 @@ struct Parser {
       }
     }
     if (uint32_t c = a.size() == 1 && hx.k == TK::Sym && !hx.s && ClauseTagName(syms.Name(hx.v)) ? Uncleft(a[0]) : 0) { return c; }  //it was the dog that hit the ball
+    if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(even_focus)) { return a[0]; }  //even the dog: the dog, emphasized (Speak.h CONTRAST AND EMPHASIS)
     if (a.size() == 2 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(as_for) && IsClausal(a[0])) {  //as for the dog, it ran
       if (uint32_t r = Resume(a[0], a[1])) { return r; }
     }
@@ -951,6 +967,9 @@ struct Parser {
        be(QUESTION(C[what]), Y)     what the dog hit was the ball: C with Y for what (a pseudo-cleft); not when Y is
                                     an adjective (what he said was true)
        as for(C, X)                 as for the dog, it ran: C with X for its pronoun (Resumptive), else kept
+       be(it, not(that(X, C)))      it wasn't the dog that hit the ball: C denied (Negate), X its focus
+       X C                          the dog, it ran: C with X for its pronoun (left dislocation: Close, whole utterances)
+       even(X)                      even the dog: X, emphasized (only(X) stays: it's content, World.h ONLY)
      Fronting (that book I read) is read so already (TOPIC_PEN, FRONT_PEN) */
   static bool ClauseTagName(const std::string& n) { return n == "PAST" || n == "PRESENT" || n == "FUTURE"; }
   static bool IsClausal(uint32_t t) { Term x = terms.Get(t); return x.k == TK::App && (terms.Get(x.args[0]).k != TK::Sym || !terms.Get(x.args[0]).s || tree.BranchNode(tree.senses[terms.Get(x.args[0]).s].node) == CORE(action) || tree.BranchNode(tree.senses[terms.Get(x.args[0]).s].node) == CORE(adverb)); }
@@ -985,6 +1004,10 @@ struct Parser {
     if (NodeOfSym(s) == CORE(it) && ox.k == TK::App && ox.args.size() == 3 && SenseClass(ox.args[0], "relative") && Mentions(ox.args[2], ox.args[1])) {
       return ox.args[2];
     }
+    if (NodeOfSym(s) == CORE(it) && ox.k == TK::App && ox.args.size() == 2 && SenseClass(ox.args[0], "negation")) {  //it wasn't the dog that hit the ball
+      Term rx = terms.Get(ox.args[1]);
+      if (rx.k == TK::App && rx.args.size() == 3 && SenseClass(rx.args[0], "relative") && Mentions(rx.args[2], rx.args[1])) { return Negate(rx.args[2], ox.args[0]); }
+    }
     if (sx.k == TK::App && sx.args.size() == 2 && terms.Get(sx.args[0]).k == TK::Sym && syms.Name(terms.Get(sx.args[0]).v) == "QUESTION") {
       uint32_t c = sx.args[1], what = 0;
       std::function<void(uint32_t)> find = [&](uint32_t t) {
@@ -994,9 +1017,37 @@ struct Parser {
       };
       find(c);
       uint32_t ys = ArgSense(o);
+      if (Term nx = terms.Get(o); what && nx.k == TK::App && nx.args.size() == 2 && SenseClass(nx.args[0], "negation")) {  //what the dog hit was not the ball
+        uint32_t y = nx.args[1], ns = ArgSense(y);
+        if (!(ns && tree.BranchNode(tree.senses[ns].node) == CORE(adjective))) { return Negate(Swap(c, what, y), nx.args[0]); }
+      }
       if (what && !(ys && tree.BranchNode(tree.senses[ys].node) == CORE(adjective))) { return Swap(c, what, o); }
     }
     return 0;
+  }
+  //Is t a focus word (only, even: types.txt adverb.focus)?
+  static bool Focusing(uint32_t t) {
+    uint32_t s = HeadSense(t);
+    if (!s) { return false; }
+    for (auto [ti, w] : tree.senses[s].types) { if (wtypes.types[ti].name == "adverb.focus") { return true; } }
+    return false;
+  }
+  //Can x be said before a sentence that takes it up by a pronoun: a thing of a kind (the dog), or a name (John)? Not a
+  //clause (when I said he was tall, I meant ...: he isn't the saying)
+  static bool Dislocatable(uint32_t x) {
+    if (uint32_t s = ArgSense(x)) { return tree.BranchNode(tree.senses[s].node) == CORE(noun); }
+    Term t = terms.Get(x);
+    if (t.k != TK::Sym) { return false; }
+    std::string w = syms.Name(t.v);
+    return w.size() > 1 && w.ends_with("*") && std::isupper((unsigned char)w[0]);  //John*: a name
+  }
+  //Clause c denied by neg (not), inside its tense: PAST(hit(...)) => PAST(not(hit(...))), as the dog did not hit it reads
+  static uint32_t Negate(uint32_t c, uint32_t neg) {
+    Term x = terms.Get(c);
+    if (x.k == TK::App && x.args.size() == 2 && terms.Get(x.args[0]).k == TK::Sym && !terms.Get(x.args[0]).s && ClauseTagName(syms.Name(terms.Get(x.args[0]).v))) {
+      return MkApp(x.args[0], {Negate(x.args[1], neg)});
+    }
+    return MkApp(neg, {c});
   }
   /* The pronoun that stands for x (as for the dog, it ran): them for several, him / her for a male / female (the
      dictionary's sex links), it for a thing, 0 if it can't tell (John: he or she). Speak says as for with it too */
@@ -1090,6 +1141,10 @@ struct Parser {
     chart.assign(n, std::vector<std::vector<Item>>(n + 1));
     std::vector<std::vector<LexItem>> look(n);
     for (int i = 0; i < n; i++) { look[i] = lex.Lookup(toks[i]); }
+    pronAt.assign(n, false);
+    for (int i = 0; i < n; i++) {
+      for (const LexItem& li : look[i]) { if (uint32_t s = HeadSense(li.term); s && tree.BranchNode(tree.senses[s].node) == CORE(pronoun)) { pronAt[i] = true; } }
+    }
     local = *base;  //the conversation, plus this sentence's unambiguous words (the bat hit the ball: ball)
     for (int i = 0; i < n; i++) {
       std::set<uint32_t> cs;
@@ -1107,6 +1162,11 @@ struct Parser {
     for (int len = 2; len <= n; len++) {
       for (int i = 0; i + len <= n; i++) {
         int j = i + len;
+        if (NameRun(look, i, j)) {  //Mary John: one name, or two (to Mary John gave a book: gave wants its subject)
+          std::string nm;
+          for (int k = i; k < j; k++) { nm += (k > i ? " " : "") + toks[k]; }
+          for (const LexItem& li : lex.Lookup(nm)) { Add(chart[i][j], {li.cat, li.term, std::log(li.weight), i}); }
+        }
         for (int k = i + 1; k < j; k++) {
           for (const Item& l : chart[i][k]) {
             for (const Item& r : chart[k][j]) { Combine(l, r, chart[i][j], k < pauses.size() && pauses[k]); }
@@ -1117,6 +1177,16 @@ struct Parser {
     }
   }
 
+  /* Are tokens i..j words the lexicon only guesses at, each with a capital (Mary John, North America)? They may be one
+     name, said in parts: the chart has it whole beside its parts, and the parse picks (Hear used to join them)
+     PROBLEM: capitals are the cue, which speech hasn't */
+  bool NameRun(const std::vector<std::vector<LexItem>>& look, int i, int j) const {
+    for (int k = i; k < j; k++) {
+      if (toks[k].empty() || !std::isupper((unsigned char)toks[k][0])) { return false; }
+      for (const LexItem& li : look[k]) { if (TermStr(li.term).find('*') == std::string::npos) { return false; } }
+    }
+    return true;
+  }
   //Does t say word w anywhere (that(dog), that(_, ...))?
   static bool HasWord(uint32_t t, const std::string& w) {
     Term x = terms.Get(t);
@@ -1153,6 +1223,29 @@ struct Parser {
         if (nodist) { *nodist = c.score + c.dist; }
       }
     }
+    /* Left dislocation: a noun phrase, then a whole sentence that takes it up by a pronoun (the dog, it ran; the
+       ball, the dog hit it), read as that sentence with it in the pronoun's place (Resume), the noun phrase its topic
+       (Speak.h: form mark dislocated). Only a whole utterance is one, so it's never inside another. DISLOC_PEN keeps
+       it rarer than a sentence read straight; a comma where the noun phrase ends helps (COMMA_W), never needed */
+    bool pron = false;  //a pronoun to take it up
+    for (int k = i + 1; k < j && k < pronAt.size(); k++) { pron |= pronAt[k]; }
+    for (int k = i + 1; k < j && pron; k++) {
+      float cw = k < pauses.size() && pauses[k] ? COMMA_W : 0;
+      for (const Item& l : chart[i][k]) {
+        if (l.cat != CAT_NP || !Dislocatable(l.term)) { continue; }
+        for (const Item& r : chart[k][j]) {
+          if (r.cat != CAT_S) { continue; }
+          float sc = l.score + r.score - DISLOC_PEN + cw;
+          if (found && sc <= res.score) { continue; }
+          uint32_t t = Resume(r.term, l.term);
+          if (!t) { continue; }
+          res = {{t}, CAT_S, sc};
+          found = true;
+          if (complete) { *complete = true; }
+          if (nodist) { *nodist = sc + l.dist + r.dist; }
+        }
+      }
+    }
     return found;
   }
 
@@ -1185,12 +1278,13 @@ struct Parser {
     if (dirs.rise) { return end > 0 && end - 1 < rise.size() && rise[end - 1]; }
     return end < rise.size() && rise[end];
   }
-  int FirstSentence(const std::vector<std::string>& all, int from, const std::vector<bool>* rise = nullptr, const std::vector<bool>* pause = nullptr) {
+  int FirstSentence(const std::vector<std::string>& all, int from, const std::vector<bool>* rise = nullptr, const std::vector<bool>* pause = nullptr, const std::vector<bool>* comma = nullptr) {
     int total = all.size() - from;
     //for (int w = SEG_WINDOW; ; w *= 2) {
     for (int w = SEG_WINDOW; ; w += SEG_WINDOW / 2) {  //hear more: half a window at a time (the chart costs the cube of its length)
       int n = std::min(total, w);
       pauses.clear();
+      for (int k = 0; comma && k < n; k++) { pauses.push_back(k > 0 && (*comma)[from + k]); }  //the dog, it ran
       Fill(std::vector<std::string>(all.begin() + from, all.begin() + from + n));
       constexpr float NONE = -1e30f;
       std::vector<float> best(n + 1, NONE);
@@ -1366,8 +1460,9 @@ inline void SensesIn(uint32_t t, std::vector<uint32_t>& out) {
 inline Reading Read(const std::vector<std::string>& words, bool verbose = false, bool learn = false) {
   Reading rd;
   std::vector<std::string> toks = lex.Phrases(lex.Numbers(words));  //four hundred and nineteen => 419, how much => one token
-  rd.toks = toks;
-  if (toks.empty()) { return rd; }
+  //rd.toks = toks;
+  for (const std::string& w : toks) { if (!lex.InRole("comma", w)) { rd.toks.push_back(w); } }  //its words: commas are pauses (Parser::Parse)
+  if (rd.toks.empty()) { return rd; }
   Parser p;
   Result r = p.Parse(toks);
   Context pre = context.Before(r.pieces);  //its time words may change what's live: read it again in that context
@@ -1398,20 +1493,28 @@ inline Reading Read(const std::vector<std::string>& words, bool verbose = false,
 /******************** HEARING ***********************/
 /* Text as a listener gets it: words, and the cues a voice gives. A ? is kept as rising pitch (you ate? a question
    said as a statement); a . or ! as a pause (2026-12-16: written text's stand-in for one: without it "I know the
-   laws prove that ..." is truly ambiguous). Neither ends a sentence by itself; commas are dropped. Sentences are found by the parse (Parser::FirstSentence) */
+   laws prove that ..." is truly ambiguous). Neither ends a sentence by itself. A comma is a short pause inside one
+   (2026-12-21: grammar.txt comma; Heard.comma, the parser's pauses): a cue where a phrase ends, never needed (the
+   dog, it ran: Close, COMMA_W). Sentences are found by the parse (Parser::FirstSentence) */
 struct Heard {
   std::vector<std::string> toks;  //number phrases and fixed phrases joined (Lexicon::Numbers, Phrases)
   std::vector<bool> rise;         //the voice rose after this token (before it, when the grammar says a rise before its sentence: Parser::RoseAt)
   std::vector<bool> pause;        //the speaker paused after this token (a written . or !)
+  std::vector<bool> comma;        //a short pause before this token (a written ,: grammar.txt comma), inside a sentence
   int at = 0;                     //the next sentence starts here
 
   bool Done() const { return at >= toks.size(); }
   //The next sentence's tokens (a final ? for a rise at its end), moving past it
   std::vector<std::string> Next() {
     Parser p;
-    int n = p.FirstSentence(toks, at, &rise, &pause);
+    int n = p.FirstSentence(toks, at, &rise, &pause, &comma);
     if (n <= 0) { n = toks.size() - at; }
-    std::vector<std::string> out(toks.begin() + at, toks.begin() + at + n);
+    //std::vector<std::string> out(toks.begin() + at, toks.begin() + at + n);
+    std::vector<std::string> out;  //its words, its commas between them (Parser::Parse hears them as pauses)
+    for (int i = at; i < at + n; i++) {
+      if (i > at && comma[i]) { out.push_back(lex.RoleWord("comma")); }
+      out.push_back(toks[i]);
+    }
     at += n;
     //if (rise[at - 1]) { out.push_back("?"); }
     std::string mark = lex.RoleWord("rise");  //grammar.txt: said where order asked puts it
@@ -1427,7 +1530,7 @@ inline bool Unknown(const std::string& tok) {
 }
 inline Heard Hear(const std::string& text) {
   Heard h;
-  bool risen = false;
+  bool risen = false, commaed = false;
   for (const std::string& w : lex.Phrases(lex.Numbers(Tokenize(text, true)))) {
     //if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; } continue; }
     //if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; h.pause.back() = true; } continue; }  //a voice rises, then stops: how did the pig feel? how did the wolf feel?
@@ -1439,15 +1542,19 @@ inline Heard Hear(const std::string& text) {
     }
     //if (w == ".") { if (!h.pause.empty()) { h.pause.back() = true; } continue; }
     if (lex.InRole("pause", w)) { if (!h.pause.empty()) { h.pause.back() = true; } continue; }  //grammar.txt pause: before the next sentence wherever it's written
+    if (lex.InRole("comma", w)) { commaed = !h.toks.empty(); continue; }  //grammar.txt comma: a short pause before the next word
     //Names in a row are one name: North America, New York (PROBLEM: capitals are the cue, which speech hasn't)
-    if (!h.toks.empty() && std::isupper((unsigned char)w[0]) && std::isupper((unsigned char)h.toks.back()[0]) && Unknown(w) && Unknown(h.toks.back())) {
-      h.toks.back() += " " + w;
-      continue;
-    }
+    //(done: the chart has the run whole beside its parts, Parser::NameRun: to Mary John gave a book is two)
+    //if (!h.toks.empty() && std::isupper((unsigned char)w[0]) && std::isupper((unsigned char)h.toks.back()[0]) && Unknown(w) && Unknown(h.toks.back())) {
+    //  h.toks.back() += " " + w;
+    //  continue;
+    //}
     h.toks.push_back(w);
     h.rise.push_back(risen);
     risen = false;
     h.pause.push_back(false);
+    h.comma.push_back(commaed);
+    commaed = false;
   }
   return h;
 }

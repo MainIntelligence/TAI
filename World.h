@@ -135,7 +135,7 @@ struct Fact {
 };
 
 //What World::Note watches whole (the rest of its state: its vectors are banks)
-#define WORLD_REST(X) X(speaker) X(clock) X(proved) X(wanted) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made)
+#define WORLD_REST(X) X(speaker) X(clock) X(proved) X(wanted) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(onlys)
 
 struct World {
   Bank<Entity> ents{Entity{}, Entity{SELF}, Entity{SPEAKER}};  //index = ID, 0 none
@@ -4101,6 +4101,50 @@ struct World {
     return MkApp(Put(x.args[0], r), a);
   }
 
+  /******************** ONLY ***********************/
+  /* only the dog ran: the dog ran, and nothing else did (Speak.h CONTRAST AND EMPHASIS: only is content, even isn't).
+     Told, the clause is told without it and kept as a pattern with a hole where the dog was (onlys); asked of anything
+     else in the hole (did the cat run?), the answer is no
+     PROBLEM: only as a pattern isn't kept in life.txt, nor forgotten, nor weighed against what's told after */
+  struct Only { uint32_t pattern = 0, ref = 0; bool operator==(const Only&) const = default; };
+  std::vector<Only> onlys;  //what only one thing does, as told
+  bool onlying = false;     //absorbing a clause only was taken off: one moment, not two
+  //The only(X) argument of a clause t, 0 if none
+  static uint32_t OnlyIn(uint32_t t) {
+    Term x = T(t);
+    if (x.k != TK::App) { return 0; }
+    if (Arity(t) == 1 && NodeOf(Head(t)) == CORE(only)) { return t; }
+    for (int i = 1; i < x.args.size(); i++) { if (uint32_t o = OnlyIn(x.args[i])) { return o; } }
+    return 0;
+  }
+  void TellOnly(uint32_t t, uint32_t o) {
+    uint32_t t0 = Swap(t, o, Arg(o, 1));
+    onlying = true;
+    Absorb(t0);
+    onlying = false;
+    asking = true;
+    uint32_t rp = Resolve(t0), rx = Resolve(Arg(o, 1));
+    asking = false;
+    if (RefId(rx) && rp != Swap(rp, rx, MkSym(SYM_GAP))) { onlys.push_back({Swap(rp, rx, MkSym(SYM_GAP)), rx}); }
+  }
+  //Does resolved clause pos ask of something other than an only's one (did the cat run? only the dog did)?
+  bool OnlyOther(uint32_t pos) const {
+    for (const Only& on : onlys) {
+      uint32_t y = 0;
+      if (FillsHole(on.pattern, pos, y) && y && y != on.ref) { return true; }
+    }
+    return false;
+  }
+  //Is t pattern p with something in its hole (_)? y: what
+  static bool FillsHole(uint32_t p, uint32_t t, uint32_t& y) {
+    if (p == t) { return true; }
+    Term px = T(p), tx = T(t);
+    if (px.k == TK::Sym && px.v == SYM_GAP) { if (y && y != t) { return false; } y = t; return true; }
+    if (px.k != TK::App || tx.k != TK::App || px.args.size() != tx.args.size()) { return false; }
+    for (int i = 0; i < px.args.size(); i++) { if (!FillsHole(px.args[i], tx.args[i], y)) { return false; } }
+    return true;
+  }
+
   static uint32_t Present(uint32_t c) { return MkApp(MkSym(syms.Get("PRESENT")), {c}); }
   static uint32_t DontKnow() { return Present(MkApp(W(CORE(not_)), {MkApp(W(CORE(knowing)), {W(CORE(me))})})); }
   static uint32_t Yes(uint32_t c) { return MkApp(W(CORE(yes)), {Present(c)}); }
@@ -4207,6 +4251,7 @@ struct World {
     }
     std::vector<bool> said(ents.size(), true);
     uint32_t t = Speakable(pos, said);
+    if (!sr.Believed() && !sr.Doubted() && OnlyOther(pos)) { return neg ? MkApp(W(CORE(yes)), {Negated(t)}) : MkApp(W(CORE(no_interjection)), {Negated(t)}); }  //only the dog ran: did the cat run? (ONLY)
     //if (sr.Believed() != neg && (sr.Believed() || sr.Doubted())) { ... }  //flipped twice: sr is already of what was asked
     if (sr.Believed()) { return MkApp(W(CORE(yes)), {neg ? Negated(t) : t}); }  //does Tweety not fly? Yes, Tweety does not fly
     if (sr.Doubted()) { return MkApp(W(CORE(no_interjection)), {neg ? t : Negated(t)}); }  //No, Tweety flies
@@ -4785,10 +4830,12 @@ struct World {
      "I ate and you slept": each clause of a top-level "and" is a fact */
   void Absorb(uint32_t term) {
     last = 0;
-    if (!ents[speaker].reference) { Pass(); }  //a moment: memories fade (FORGETTING)
+    //if (!ents[speaker].reference) { Pass(); }  //a moment: memories fade (FORGETTING)
+    if (!ents[speaker].reference && !onlying) { Pass(); }  //a moment: memories fade (FORGETTING)
     term = Because(term);  //because he is kind: what it answers left open
     uint32_t t = Resultative(CanonTerm(term));
     std::string h = Name(Head(t));
+    if (uint32_t o = h != "QUESTION" && !onlying ? OnlyIn(t) : 0) { TellOnly(t, o); return; }  //only the dog ran (ONLY)
     if (h != "QUESTION" && !ents[speaker].reference) { LearnParticle(t); }  //he played the story down: playing takes down
     if (ents[speaker].reference && (h == "QUESTION" || (Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION"))) { return; }  //a definition misread as a question: a reference asks nothing
     if (!imagining && !ents[speaker].reference) {  //if Tweety had wings, ... / suppose that ...: a world imagined (WORLDS)

@@ -81,3 +81,10 @@ the dogs' bones are big => The dogs' bones are big.
 the wolf probably did not eat the pig => The wolf probably did not eat the pig.
 is he not always happy => Is he not always happy?
 do not always eat it => Do not always eat it.
+//Contrast, emphasis, dislocation and denied clefts are said back as they were (FLAVOR)
+the *dog* hit the ball => The dog hit the ball.
+the dog *did* hit the ball => The dog hit the ball.
+even the dog ran => The dog ran.
+the dog, it ran => The dog ran.
+it was not the dog that hit the ball => The dog did not hit the ball.
+as for the ball, the dog hit it => The dog hit the ball.

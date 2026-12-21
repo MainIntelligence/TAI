@@ -165,7 +165,11 @@
   X(as_for_flavor, "as-for", "P:form") \
   X(him, "him", "") \
   X(her_pronoun, "her", "P:someone") \
-  X(them, "them", "")
+  X(them, "them", "") \
+  X(dislocated, "dislocated", "P:form") \
+  X(unstressed, "unstressed", "P:form") \
+  X(only, "only", "P:adverb") \
+  X(even_focus, "even", "P:adverb")
 
 struct CoreIds {
 #define CORE_FIELD(id, key, spec) uint32_t id = 0;

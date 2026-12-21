@@ -155,15 +155,20 @@ inline bool PathTo(uint32_t t, uint32_t part, std::vector<uint8_t>& out) {
   return false;
 }
 
-//Text as its words, lowercase, marks dropped (a ' or - inside a word kept: doesn't, 5-10): what's compared as said
+//Text as its words, lowercase, marks dropped (a ' or - inside a word kept: doesn't, 5-10): what's compared as said.
+//Written stress is kept (*dog* or *the dog*: each word *dog, grammar.txt stress), as a voice's would be
 inline std::vector<std::string> SpokenWords(const std::string& text) {
   std::vector<std::string> out;
   std::string w;
+  bool stressed = false, closing = false;
   for (char c : text + " ") {
+    if (stressMark.size() == 1 && c == stressMark[0]) { if (w.empty()) { stressed = true; } else { closing = true; } continue; }  //grammar.txt stress
     bool in = std::isalnum((unsigned char)c) || ((c == '\'' || c == '-' || c == '.') && !w.empty());
     if (in) { w += std::tolower((unsigned char)c); continue; }
     while (!w.empty() && !std::isalnum((unsigned char)w.back())) { w.pop_back(); }
-    if (!w.empty()) { out.push_back(w); }
+    if (!w.empty()) { out.push_back(stressed ? stressMark + w : w); }
+    if (!w.empty() && closing) { stressed = false; }
+    closing = false;
     w.clear();
   }
   return out;
