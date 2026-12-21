@@ -52,7 +52,7 @@ dative: to
 not-joined: n't
 not-joined-word: can can't will won't
 //Words joined to the word before them (Lexicon.h JOINED): heard as each word they can be, the parse picking (he's gone:
-//has; I'd gone: had); said only between two words of a clause (not is he happy? nor yes, he is)
+//has; I'd gone: had; a tie to the first: it's eaten has); said only between two words of a clause (not is he happy? nor yes, he is)
 //The particles a verb the dictionary doesn't know is taken to take before its object (Parser.h Settle: he zorped down
 //the house as he zorped the house down); a known verb takes those its particles list
 particles-guessed: away back down off out up
@@ -60,7 +60,7 @@ joined 'm: am
 joined 're: are
 joined 've: have
 joined 'll: will
-joined 's: is has
+joined 's: has is
 joined 'd: would had
 //The form choices English makes (Flavor.h, Speak.h FLAVOR: Speak makes only these, Extract looks only for these)
 form-choices: own-word that-said contracted uninverted spelled digits dashed of-phrase early-adverb floated piped to-phrase early-particle number-run joined

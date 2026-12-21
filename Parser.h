@@ -896,7 +896,10 @@ struct Parser {
      //PROBLEM: a guessed verb (blew*) has no particles known: blew down the house stays a place (down the house)
      //(done: a guessed verb, or one learned from WordNet with none listed, takes grammar.txt's particles-guessed, the
      //particles most verbs take: blew down the house)
-     PROBLEM: a known verb heard with a particle after its object (pushed the door open) doesn't learn it takes it */
+     //PROBLEM: a known verb heard with a particle after its object (pushed the door open) doesn't learn it takes it
+     //(done: World::LearnParticle)
+     //PROBLEM: a verb that learned a particle takes it before any object (ran down the hill: the hill run down) (done:
+     //a verb of moving takes a particle before an object only when the object is known and no place) */
   static uint32_t Settle(uint32_t t) {
     Term x = terms.Get(t);
     if (x.k != TK::App) { return t; }
@@ -932,6 +935,10 @@ struct Parser {
     if (x.args.size() != 2 || hx.k != TK::Sym || !hx.s || tree.BranchNode(tree.senses[hx.s].node) != CORE(action)) { return 0; }
     const Prop* ps = tree.PropOf(tree.senses[hx.s].node, "particles");
     //if (!ps || !ps->Has(pn)) { return 0; }
+    if (tree.Is(tree.senses[hx.s].node, CORE(moving))) {  //moved down the road: a path, unless the object is known as no place (moved down the ball)
+      uint32_t os = ArgSense(o);
+      if (!os || tree.BranchNode(tree.senses[os].node) != CORE(noun) || tree.Is(tree.senses[os].node, CORE(place))) { return 0; }
+    }
     bool learned = tree.nodes[tree.senses[hx.s].node].props.contains("wordnet");  //blow, looked up: WordNet lists no particles
     if (ps ? !ps->Has(pn) : !(learned && lex.InRole("particles-guessed", pn))) { return 0; }
     return MkApp(h, {x.args[1], o});

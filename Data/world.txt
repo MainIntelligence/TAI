@@ -156,8 +156,10 @@ reply: the boy is old. she is tired. is the boy tired? => I do not know.
 //Someone only known as he is he again; a preposition's object isn't the subject form (down he: a new sentence)
 reply: he cut the tree down. he cut down the bush. is the bush down? did he cut the bush down? => Yes, the bush is down. Yes, he cut the bush down.
 //A particle heard after a verb's object teaches the verb takes it (World::LearnParticle): moved down the box is then the box moved down
-reply: he moved down the box. is the box down? => I do not know.
-reply: he moved the chair down. he moved down the box. is the box down? => Yes, the box is down.
+reply: he played down the zorp. is the zorp down? => I do not know.
+reply: he played the story down. he played down the zorp. is the zorp down? => Yes, the zorp is down.
+//A verb of moving with a place after its particle moves along it: moved down the road, after learning down too
+reply: he moved the chair down. he moved down the road. is the road down? => I do not know.
 reply: did the cat run? => I do not know.
 //OCCASIONAL TRUTH (World.h HOW MANY): every way of saying how many is one fact in one normal form
 some dogs are tools => Some dogs are tools.
@@ -978,3 +980,5 @@ reply: dogs bark. most foxes bark. seals bark. do foxes bark? Rex is a fox. does
 links: dogs bark. foxes bark. seals bark. cats do not bark. => cat +property 1%0..0~0.6..1
 reply: dogs bark. foxes bark. seals bark. cats do not bark. do cats bark? do seals bark? => No, cats do not bark. Yes, seals bark.
 reply: dogs bark. most foxes bark. seals bark. things that bark are barkers. is a seal a barker? is a fox a barker? a cat is a barker. does a cat bark? => Yes, a seal is a barker. Most foxes are barkers. Yes, a cat barks.
+//Looking a word up leaves it where it was (no particle state from seeing, knowing, thinking or saying)
+reply: Mary looked the word up. Mary looked up the name. did Mary look the name up? is the name up? => Yes, Mary looked the name up. I do not know.

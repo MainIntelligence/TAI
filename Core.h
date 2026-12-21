@@ -59,6 +59,7 @@
   X(it, "it", "") \
   X(kind_adjective, "kind", "P:adjective") \
   X(knowing, "knowing", "") \
+  X(seeing, "seeing", "P:action") \
   X(knowledge, "knowledge", "") \
   X(looking, "looking", "") \
   X(lying, "lying", "") \

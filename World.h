@@ -3623,7 +3623,9 @@ struct World {
     if (x.args.size() == 2 && Speaker::HasType(x.args[0], "adverb.particle") && IsClause(x.args[1])) {  //down(blowing(@4, @9)): the house is down
       uint32_t v = x.args[1];
       uint32_t who = Arity(v) >= 2 ? Arg(v, Arity(v)) : Arg(v, 1);
-      if (RefId(who)) { out.push_back(MkApp(W(CORE(being)), {who, x.args[0]})); }
+      uint32_t vn = NodeOf(Head(v));
+      bool mental = vn && std::ranges::any_of(std::vector<uint32_t>{CORE(seeing), CORE(knowing), CORE(thinking), CORE(saying)}, [&](uint32_t m) { return tree.Is(vn, m); });
+      if (RefId(who) && !mental) { out.push_back(MkApp(W(CORE(being)), {who, x.args[0]})); }  //looked the word up: it isn't up
       x = T(v);
     }
     uint32_t vn = NodeOf(x.args[0]);
@@ -3694,7 +3696,7 @@ struct World {
     }
   }
 
-  /* A particle heard after a known verb's object (he cut the tree down: down(PAST(cut(he, the(tree))))) teaches that the
+  /* A particle heard after a known verb's object (he played the story down: down(PAST(play(he, the(story))))) teaches that the
      verb takes it, so it's read before the object too (he cut down the bush: Parser.h Settle, the dictionary's
      particles). A verb learned from WordNet with none listed starts from grammar.txt's particles-guessed, those it took
      already; a guessed verb (zorp*) has no concept to keep it on, and takes those anyway. Noted like any change to the
@@ -3719,7 +3721,8 @@ struct World {
 
   /* A particle read as modifying a copula with no subject (is the house down? => down(PRESENT(being(_, the(house))))):
      the state it is, the particle said of the subject (PRESENT(being(the(house), down)))
-     PROBLEM: the parse should read it so (a particle as the copula's complement) */
+     //PROBLEM: the parse should read it so (a particle as the copula's complement) (done: types.txt adverb.particle ADJ;
+     //kept for a reading that still comes this way) */
   static uint32_t Resultative(uint32_t t) {
     Term x = T(t);
     if (x.k != TK::App) { return t; }
@@ -4786,7 +4789,7 @@ struct World {
     term = Because(term);  //because he is kind: what it answers left open
     uint32_t t = Resultative(CanonTerm(term));
     std::string h = Name(Head(t));
-    if (h != "QUESTION" && !ents[speaker].reference) { LearnParticle(t); }  //he cut the tree down: cutting takes down
+    if (h != "QUESTION" && !ents[speaker].reference) { LearnParticle(t); }  //he played the story down: playing takes down
     if (ents[speaker].reference && (h == "QUESTION" || (Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION"))) { return; }  //a definition misread as a question: a reference asks nothing
     if (!imagining && !ents[speaker].reference) {  //if Tweety had wings, ... / suppose that ...: a world imagined (WORLDS)
       bool took = false;

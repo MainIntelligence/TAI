@@ -433,3 +433,7 @@ she's eaten => PRESENT(PERFECT(eat(she)))
 he's eaten the apple => PRESENT(PERFECT(eat(he, the(apple))))
 the apple's eaten => PRESENT(eat(_, the(apple)))
 he cut the tree down => down(PAST(cut(he, the(tree))))
+//A tie between a joined form's words goes to the first grammar.txt lists ('s: has is); a particle is a state after be
+it's eaten => PRESENT(PERFECT(eat(it)))
+is the house down? => QUESTION(PRESENT(be(the(house), down)))
+Mary looked the word up => up(PAST(look(Mary*, the(word))))

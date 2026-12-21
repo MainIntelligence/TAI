@@ -144,7 +144,8 @@ struct Lexicon {
   std::vector<Finite> finites;
   std::map<std::string, std::vector<std::string>> orders;  //word order (Speak.h WORD ORDER): order statement: pre subject group ...
   std::map<std::string, std::string> afterForm;            //after perfect: PARTICIPLE
-  std::map<std::string, std::vector<std::string>> joined;   //joined 's: is has (words joined to the one before: JOINED)
+  std::map<std::string, std::vector<std::string>> joined;   //joined 's: has is (words joined to the one before: JOINED)
+  bool joining = false;  //looking up a joined form's own senses
   bool LoadGrammar(const std::string& path) {
     joined.clear();
     roles.clear();
@@ -204,7 +205,8 @@ struct Lexicon {
   std::string RoleWord(const std::string& role) const { const auto& r = Role(role); return r.empty() ? "" : r[0]; }  //the one said
   /******************** JOINED ***********************/
   /* Words said joined to the word before them (grammar.txt joined FORM: WORDS): I'm, he's, they'd. Heard as every word
-     the form can be (Analyze; Agree), the parse picking (he's gone: has; he's happy: is; I'd gone: had; I'd go: would);
+     the form can be (Lookup; Agree), the parse picking (he's gone: has; he's happy: is; I'd gone: had; I'd go: would),
+     a tie going to the one listed first (JOINED_W: it's eaten, has; the apple's eaten, is: an apple doesn't eat);
      a form with one word is that word (Token.h PushWord). Said (Speak.h FLAVOR joined) only with a word before it and
      one after it in its clause: not is he happy? (asked: nothing before), not yes, he is (nothing after) */
   const std::vector<std::string>& JoinedWords(const std::string& form) const {
@@ -405,7 +407,7 @@ struct Lexicon {
 
   std::vector<Analysis> Analyze(const std::string& low) {
     std::set<Analysis> out;
-    for (const std::string& w : JoinedWords(low)) { for (const Analysis& a : Analyze(w)) { out.insert(a); } }  //'d: would, had (JOINED)
+    //for (const std::string& w : JoinedWords(low)) { for (const Analysis& a : Analyze(w)) { out.insert(a); } }  //'d: would, had (JOINED)
     bool listed = false;  //irregular.txt lists this form as its own lemma (be, read): it gives all verb readings
     if (irregular.count(low)) {
       for (const Analysis& a : irregular[low]) {
@@ -1146,8 +1148,20 @@ struct Lexicon {
   //Every (category, meaning) a token can have: each sense of each reading (homographs give several)
   //PROBLEM: the parser keeps one item per category per span, so two same-category homographs (bat the animal,
   //bat the club) are decided by order here. Needs context: what the verb expects of its arguments
+  static constexpr float JOINED_W = 0.9f;  //each later word a joined form can be is this much less likely (a tie goes to the first)
   std::vector<LexItem> Lookup(const std::string& tok) {
     std::vector<LexItem> items;
+    if (const std::vector<std::string>& ws = JoinedWords(tok); !ws.empty() && !joining) {  //'s: has, is (grammar.txt order: JOINED)
+      joining = true;
+      items = Lookup(tok);  //its own senses ('s the possessive)
+      float w = 1;
+      for (const std::string& f : ws) {
+        for (LexItem li : Lookup(f)) { li.weight *= w; items.push_back(li); }
+        w *= JOINED_W;
+      }
+      joining = false;
+      return items;
+    }
     if (IsFormula(tok)) {  //$n² + n$: read whole (Math.h: an expression, or a statement)
       if (formulaItems) { formulaItems(tok.substr(1, tok.size() - 2), items); }
       return items;
