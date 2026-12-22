@@ -13,6 +13,7 @@
 #include <unordered_map>
 #include <vector>
 #include "Tree.h"
+#include "Construct.h"
 
 /******************** LEXICON ***********************/
 /* Data/dict.bin       the dictionary as an IS-A type tree (binary), see Tree.h
@@ -119,9 +120,10 @@ struct Lexicon {
     if (!LoadGrammar(g + "/grammar.txt")) { return false; }
     wtypes.orders = &orders;
     stressMark = RoleWord("stress");
-    return wtypes.Load(g + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(g + "/irregular.txt") && LoadMorphology(g + "/morphology.txt") &&
+    return wtypes.Load(g + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(g + "/irregular.txt") && LoadMorphology(g + "/morphology.txt") && cons.Load(g + "/constructions.txt") &&
            notation.Load(dir + "/notation.txt") && LoadAlgebra(dir + "/algebra.txt");  //algebra.txt is written math: after notation
   }
+  Constructions cons;  //forms with a meaning of their own (Construct.h)
   std::string grammar = "en";  //the language whose grammar is read and written: Data/lang/<grammar>
   std::string LangDir(const std::string& dir) const { return dir + "/lang/" + grammar; }
   /* A language's file, else English's: types.txt is shared (the dictionary keeps word types by their place in it),
@@ -151,12 +153,13 @@ struct Lexicon {
     if (t.types.size() != wtypes.types.size()) { std::cerr << "language " << lang << ": types.txt lists other types\n"; return false; }
     wtypes = std::move(t);
     stressMark = RoleWord("stress");
-    return true;
+    return cons.Load(LangDir(dir) + "/constructions.txt");
   }
 
   //A word we can parse: some live tree node with types
   bool Known(const std::string& lemma) const {
     //for (uint32_t s : tree.SensesOf(lemma)) { if (!tree.senses[s].types.empty()) { return true; } }
+    if (cons.heads.contains(lemma) || cons.fixed.contains(lemma)) { return true; }  //CONSTRUCTIONS: never guessed
     return !tree.WordSenses(lemma, language).empty();  //a word of the language read (Tree.h LANGUAGES)
   }
 
@@ -692,6 +695,7 @@ struct Lexicon {
   }
 
   bool HasClass(const std::string& lemma, const std::string& need) {
+    if (cons.Heads(lemma, [&](const std::string& cls) { return ClassFits(need, cls); })) { return true; }  //falloir (CONSTRUCTIONS)
     for (uint32_t s : tree.WordSenses(lemma, language)) {
       for (auto [ti, wt] : tree.senses[s].types) { if (ClassFits(need, wtypes.types[ti].cls) || (need == "verb" && !modals.empty() && wtypes.types[ti].cls == "modal")) { return true; } }  //pouvait: a modal's form (ModalForm)
     }
@@ -1482,12 +1486,47 @@ struct Lexicon {
     if (ti >= 0) { AddSenses(items, wtypes.types[ti], wsym, sense, a, w); }
   }
 
+  //What constructions make of a word (Construct.h): the senses hanging on it, and the category only it fills
+  void ConsItems(const std::string& tok, std::vector<LexItem>& items) {
+    if (cons.heads.empty() && cons.fixed.empty()) { return; }
+    std::set<std::string> filled;
+    for (const Analysis& a : Analyze(Lower(tok))) {
+      if (auto it = cons.heads.find(a.lemma); it != cons.heads.end()) {
+        for (int i : it->second) {
+          const Construction& c = cons.all[i];
+          if (!ClassFits(a.need, c.type.cls)) { continue; }
+          size_t from = items.size();
+          AddSenses(items, c.type, syms.Get(a.lemma), 0, a, 1);
+          for (size_t k = from; k < items.size(); k++) { items[k].term = Constructions::Words(items[k].term); }
+        }
+      }
+      if (cons.fixed.contains(a.lemma) && filled.insert(a.lemma).second) { items.push_back({Constructions::WordCat(a.lemma), MkSym(syms.Get(a.lemma)), 1, "fixed"}); }
+    }
+  }
+  //A row read as a sentence of the language, to see what it means word by word (Parser.h IDIOMS): its slots, its verb in the present
+  bool RowItems(const std::string& tok, std::vector<LexItem>& items) {
+    if (tok[0] == 2) {
+      std::string v = tok.substr(1);
+      for (uint32_t s : tree.WordSenses(v, language)) {
+        for (auto [ti, w] : tree.senses[s].types) { if (ClassFits("verb", wtypes.types[ti].cls)) { AddSenses(items, wtypes.types[ti], tree.senses[s].sym, s, Tagged(v, "PRESENT"), w); } }
+      }
+      return true;
+    }
+    if (tok[0] != 1) { return false; }
+    size_t c = tok.find(':');
+    uint32_t s = Constructions::SlotSym(tok.substr(1, c - 1));
+    std::string kind = tok.substr(c + 1);
+    if (kind == "action") { uint32_t v = FreshVar(); s = MkLam(v, MkApp(s, {MkVar(v)})); }
+    items.push_back({Constructions::CatOf(kind), s, 1, "slot"});
+    return true;
+  }
   //Every (category, meaning) a token can have: each sense of each reading (homographs give several)
   //PROBLEM: the parser keeps one item per category per span, so two same-category homographs (bat the animal,
   //bat the club) are decided by order here. Needs context: what the verb expects of its arguments
   static constexpr float JOINED_W = 0.9f;  //each later word a joined form can be is this much less likely (a tie goes to the first)
   std::vector<LexItem> Lookup(const std::string& tok) {
     std::vector<LexItem> items;
+    if (!tok.empty() && RowItems(tok, items)) { return items; }
     if (const std::vector<std::string>& ws = JoinedWords(tok); !ws.empty() && !joining) {  //'s: has, is (grammar.txt order: JOINED)
       joining = true;
       items = Lookup(tok);  //its own senses ('s the possessive)
@@ -1515,6 +1554,7 @@ struct Lexicon {
         }
       }
     }
+    ConsItems(tok, items);
     if (double v = OrdinalOf(tok); v >= 0) {  //first, nineteenth, 21st => 1st, 19th, 21st (beside any other senses: second)
       std::string o = OrdStr(v);
       AddType(items, "ordinal", syms.Get(o), {o}, 1);

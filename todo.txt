@@ -523,6 +523,80 @@ THINKING DESIGN (decided with the user 2026-12-14; not built)
  Stages: 1 goals and agents (DONE 2026-12-14, below)
          2-5 DONE 2026-12-14 (below); 6 proof methods: construction and counter-example done, the rest waits on a
          design choice (expressions, equality, existence)
+GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stage 0 built)
+ Goal: a language learned by being told about it and shown examples, with no file in Data/lang written by hand and no
+   C++ added for it. Baseline: Data/translate.txt with French's grammar files taken away (English's in their place, the
+   dictionary's French words kept) is 0 of 162; irregular.txt alone gone 22, grammar.txt 30, morphology.txt 55.
+ Today: a language is spread over four files and code. types.txt says what a word takes and means, grammar.txt orders and
+   words by role (68 roles, 42 orders the C++ asks for by name), morphology.txt endings, irregular.txt forms. What the
+   format can't say went into code: OBLIGED, NEEDED, COPULA, EXIST, PARTITIVE are tags a template can write only for
+   Parser.h Settle to rewrite, and Speak.h has a branch for each.
+ CONSTRUCTION: one kind of thing for all four, a form paired with a meaning:
+     form      a row of parts, each a fixed word, an ending, or a slot (its category, what may fill it: a branch of the
+               tree or a list, and what agrees with what)
+     meaning   a term over the slots, naming concepts by key
+     belief    how sure, lo..hi (Belief.h), from whom, and the examples for and against it
+     language  words, endings and orders are all constructions, from a single word up to a sentence:
+       [chien] = dog                              a word
+       [V:-er verb]+ons = V, said of us           an ending
+       [A:thing] [V:action] [B:thing] = V(A, B)   an order
+       [S:statement] 吗 = QUESTION(S)             a particle
+       il faut [V:bare verb] = must(V(_))         an idiom (now two types, two tags and Speak's Needed)
+   Reading: a construction with a fixed word compiles to a sense of that word (a category from the slots' sides, a
+     template), one with none to a word order (slashes, Types.h DIRECTIONS), an ending to a morphology line. The parser
+     stays as it is. Templates must be able to name concepts (must@(v(_))): then most of those tags go.
+     A row with several fixed words (ne ... pas) hangs on one; the others are categories only they fill.
+   Speaking: the meaning is matched against constructions' meanings, the slots said the same way, and the wording kept
+     that reads back (SayMarked, as now). What none matches falls to Speak's orders, so both can live side by side.
+   Kept: with the mind (Data/mind/lang/<name>), not Data/lang. Hand-written French and English stay as they are, given.
+ GIVEN, not learned: meanings (terms, tense, question, denial), the wide categories (thing, action, quality, statement),
+   and how a slot is filled. Everything about form is learned, new narrower classes too (measure words, verb groups).
+ LEARNING, three ways into one store:
+   1 Shown: "X means Y". Y is read in English to a term; X is lined up with it.
+       a. Known words in X are matched to the parts of the term they mean.
+       b. One word and one part left over: that word means that part. More left over: every pairing is kept as a guess, and
+          the next examples decide (a word is there when its meaning is, and not when it isn't).
+       c. Words left with no part (吗, 了, le) are matched to what's around the parts: QUESTION, PAST, the.
+       d. The order the matched parts come in is evidence for an order.
+       e. Two examples that differ in one place make a slot there, as wide as what filled it (the least branch of the tree
+          covering them), widened by later ones.
+       Of the sets of constructions that explain all examples, the smallest is preferred (fewest, shortest).
+   2 Told: a sentence about the language is a fact about constructions. These read now: "the verb comes before the
+       object" is before(PRESENT(come(the(verb*))), the(object*)). Needed: verb, object, ending, plural ... as concepts of
+       grammar, and rules from such facts to constructions. Examples outweigh what was told, as with kinds (Estimate).
+   3 Asked: where guesses compete it makes the sentence that tells most of them apart and asks (Is ... right?); yes, no
+       or a correction counts for or against each. Wonder and Worth already decide whether asking is worth it.
+   Exceptions: an ending or order is a rule while its exceptions are few for the words it's been seen on: at most
+     N / ln N (Yang's tolerance principle); past that it's a list. Exceptions are kept as their own words (irregular.txt).
+   A wrong lesson is taken back like anything said (CORRECTIONS: the journal undoes what came of it).
+ WORDS WITHOUT SPACES (Chinese): the pieces come from the parse, not from spaces: every known word starting at each
+   character goes in the chart, unknown stretches as one unknown word; the best whole parse decides, as sentence ends do.
+ STAGES, each tested before the next:
+   0 the construction and its compiler; templates name concepts; il faut, il y a, the partitive moved onto it. Nothing
+     changes in the tests: all still pass
+     (done 2026-12-21: Construct.h, Data/lang/<lang>/constructions.txt, Tai::Construct. OBLIGED, NEEDED, COPULA, EXIST,
+     PARTITIVE and Speak's Needed are gone; a row is a * word's sense, or an idiom matched after reading word by word)
+     PROBLEM: said only when its row is a statement with its * word second (il *falloir ...); the rest are read only
+     PROBLEM: orders and endings aren't constructions yet (stages 1 and 2 need them); nor kept with the mind
+     PROBLEM: have to and avoir à are read by a row but said by grammar.txt's obliged (it carries would, perfects)
+   1 shown: words and orders, on an invented language of about 20 words (Data/learn: lessons, then sentences never shown)
+   2 endings, agreement, exceptions
+   3 told
+   4 asking
+   5 French with no grammar files: taught by lessons, scored on Data/translate.txt, no test sentence among the lessons
+   6 Arabic, words too, with no C++ added for it: the real test, as the code was written knowing French (Chinese was the
+     first choice; a friend of the user speaks Arabic and can check the lessons. Which Arabic, standard or a dialect: ask)
+     It needs, so stages 1 and 2 must allow for:
+       words changing inside (kataba wrote, kitāb book, maktab office: the root k-t-b in a pattern): a form is a pattern
+         with the root's letters as slots, not only an ending; broken plurals (kitāb, kutub) too
+       verb first (kataba al-waladu), its subject often unsaid; no present be (al-baytu kabīr: the house is big)
+       two genders and a dual, agreeing on verbs and adjectives; a plural of things agreeing as feminine singular
+       words joined on (al- the, wa- and, bi- with, -hu his): pieces of a written word found by the parse
+       its script, right to left (only the order of display) with vowels unwritten: one spelling, several words
+     Chinese after it, for text with no spaces and measure words, if wanted
+ PROBLEM: French is a generous test: the C++ has its clitics, elision and agreement (off without the files' roles)
+ PROBLEM: many guesses at once make the chart, and speaking (already slow with flavor), slower: keep the few best each
+ PROBLEM: English comes first and is given: a language is learned through it, not from nothing as a child does
 LATER: PROOF METHODS to support (as ways of building Reasons):
  direct         P -> Q: assume P, apply definitions, rules, proven implications until Q
  contrapositive P -> Q by ~Q -> ~P

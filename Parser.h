@@ -274,6 +274,7 @@ struct Parser {
     return false;
   }
   void Add(std::vector<Item>& cell, Item it) {
+    if (lex.cons.guarded && !(it.term = Guarded(it.term))) { return; }  //il faut: no one but il
     Cat c = cats.Get(it.cat);
     if (curgap && c.IsFunc() && c.arg == CAT_NP) { it.gap = true; }  //still waiting for its gap's filler
     uint32_t hs = ArgSense(it.term);
@@ -466,7 +467,7 @@ struct Parser {
     {
       const Item &s = dirs.subj ? l : r, &v = dirs.subj ? r : l;
       Cat vc = dirs.subj ? rc : lc;
-      if (vc.IsFunc() && vc.left == dirs.subj && vc.arg == CAT_NP && vc.res == CAT_S && SentLike(v.cat) && s.cat == CAT_NP) {  //I talked _
+      if (vc.IsFunc() && vc.left == dirs.subj && vc.arg == CAT_NP && vc.res == CAT_S && SentLike(v.cat) && s.cat == CAT_NP && (!lex.cons.guarded || Guarded(Norm(MkApp(v.term, {s.term}))))) {  //I talked _
         uint32_t m = FreshVar();
         uint32_t t = Norm(MkLam(m, MkApp(MkApp(MkVar(m), {v.term}), {s.term})));
         Put(out, false, Made(cats.Func(CAT_S, !dirs.post, CAT_FRONT), t, sc - PIED_SUBJ_PEN - (Agrees(s.term, Norm(MkApp(v.term, {s.term})), v.head) ? 0 : AGREE_PEN), v.head, l.term, r.term));
@@ -625,6 +626,28 @@ struct Parser {
     }
     bool near = fc.IsMod() && !Particle(f.term);  //a particle belongs to its verb: blew the house down pays no distance
     Put(out, near, Made(res, t, sc - (near ? dist : 0) - pen, fc.IsMod() ? a.head : f.head, l.term, r.term));
+  }
+  /* t with each ONLY(x, =word, body) whose x is known settled (Construct.h: a construction's fixed word): body if x is that
+     word, else 0: no reading */
+  static uint32_t Guarded(uint32_t t) {
+    static std::map<uint32_t, uint32_t> memo;  //terms are kept: what one comes to stays so
+    Term x = terms.Get(t);
+    if (x.k != TK::App && x.k != TK::Lam) { return t; }
+    if (auto it = memo.find(t); it != memo.end()) { return it->second; }
+    static const uint32_t ONLY = syms.Get("ONLY");
+    uint32_t out = 0;
+    Term h = x.k == TK::App ? terms.Get(x.args[0]) : Term{};
+    if (x.k == TK::Lam) { uint32_t b = Guarded(x.args[0]); out = b ? MkLam(x.v, b) : 0; }
+    else if (h.k == TK::Sym && h.v == ONLY && x.args.size() == 4 && terms.Get(x.args[1]).k != TK::Var) {
+      Term w = terms.Get(x.args[1]);
+      out = w.k == TK::Sym && "=" + Lower(syms.Name(w.v)) == syms.Name(terms.Get(x.args[2]).v) ? Guarded(x.args[3]) : 0;
+    } else {
+      std::vector<uint32_t> a;
+      bool ok = true;
+      for (int i = 0; i < x.args.size() && ok; i++) { a.push_back(Guarded(x.args[i])); ok = a.back(); }
+      out = ok ? MkApp(a[0], std::vector<uint32_t>(a.begin() + 1, a.end())) : 0;
+    }
+    return memo[t] = out;
   }
   //A bare, to- or passive verb phrase's subject slot (Apply), and him eat: an object form as a sentence's subject (make him eat)
   static bool NoSubject(const Cat& f, uint32_t a) {
@@ -999,12 +1022,122 @@ struct Parser {
     std::string n = syms.Name(terms.Get(x.args[0]).v);
     return n == "PRESENT" || n == "PAST";
   }
+  /******************** IDIOMS ***********************/
+  /* Constructions made of words the grammar reads anyway (Construct.h idiom): each row is read once, its slots standing
+     for themselves, to what it says word by word (il y a [x]: there(PRESENT(having(il, x)))); whatever settles to that is
+     what the construction means. A tense inside it stands for any tense, not or adverb there (il n'y avait pas), which go
+     where the meaning has its #; those around it stay around */
+  struct IdiomRule { uint32_t from = 0, to = 0; };
+  static const std::vector<IdiomRule>& Idioms() {
+    static std::vector<IdiomRule> rules;
+    static int gen = -1;
+    static uint64_t dict = 0;
+    static bool busy = false;
+    if (busy || (gen == lex.cons.gen && dict == tree.gen.v)) { return rules; }
+    busy = true;  //reading a row settles it: with no idioms yet
+    rules.clear();
+    std::vector<IdiomRule> made;
+    for (const Construction& c : lex.cons.all) {
+      if (!c.idiom) { continue; }
+      std::vector<std::string> toks;
+      for (const Construction::Part& p : c.parts) { toks.push_back(p.word.empty() ? Constructions::SlotTok(p.slot, p.kind) : p.head ? Constructions::HeadTok(p.word) : p.word); }
+      Context none;
+      Parser p;
+      p.base = &none;
+      Result r = p.ParseToks(toks);
+      if (!r.Full()) { std::cerr << "constructions: no reading word by word: " << c.line << "\n"; continue; }
+      uint32_t t = Settle(r.pieces[0]);
+      if (uint32_t in = TagArg(t, "PRESENT")) { t = in; }
+      made.push_back({t, c.meaning});
+    }
+    rules = made;
+    gen = lex.cons.gen;
+    dict = tree.gen.v;
+    busy = false;
+    return rules;
+  }
+  struct Bound { std::map<std::string, uint32_t> slot; std::vector<uint32_t> chain; };  //chain: what stood where the pattern has a tense, outermost first
+  static bool SameSym(uint32_t p, uint32_t t) {
+    Term a = terms.Get(p), b = terms.Get(t);
+    if (a.k != TK::Sym || b.k != TK::Sym) { return false; }
+    if (uint32_t n = Constructions::ConceptOf(p)) { return NodeOfSym(t) == n; }
+    return a.v == b.v || (a.s && a.s == b.s);
+  }
+  //The clause's subject: eat(_, apple) under its phrases and not: _, 0 if it isn't one
+  static uint32_t DoerOf(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k != TK::App) { return 0; }
+    uint32_t n = NodeOfSym(x.args[0]), b = n ? tree.BranchNode(n) : 0;
+    if (n && b != CORE(action)) { return DoerOf(x.args[1]); }  //not(...), to(go(_), house), can(...)
+    if (!n && x.args.size() == 2 && terms.Get(x.args[1]).k == TK::App) { if (uint32_t d = DoerOf(x.args[1])) { return d; } }  //PROGRESSIVE(...)
+    return x.args[1];
+  }
+  static bool Fills(uint32_t p, uint32_t t, Bound& b) {
+    if (std::string s = Constructions::SlotOf(p); !s.empty()) {
+      auto [it, fresh] = b.slot.insert({s, t});
+      return fresh || it->second == t;
+    }
+    Term x = terms.Get(p), y = terms.Get(t);
+    if (x.k == TK::Sym) { return SameSym(p, t); }
+    if (x.k != TK::App) { return p == t; }
+    if (std::string s = Constructions::SlotOf(x.args[0]); !s.empty() && x.args.size() == 2) {  //an action with its doer
+      uint32_t d = DoerOf(t);
+      return d && Fills(x.args[1], d, b) && b.slot.insert({s, t}).second;
+    }
+    if (uint32_t in = TagArg(p, "PRESENT")) {
+      Bound was = b;
+      for (uint32_t u = t;;) {
+        Bound got = b;
+        if (Fills(in, u, got)) { b = got; return true; }
+        Term c = terms.Get(u);
+        if (c.k != TK::App || c.args.size() != 2 || terms.Get(c.args[1]).k != TK::App) { b = was; return false; }
+        b.chain.push_back(c.args[0]);
+        u = c.args[1];
+      }
+    }
+    if (y.k != TK::App || y.args.size() != x.args.size()) { return false; }
+    for (int i = 0; i < x.args.size(); i++) { if (!Fills(x.args[i], y.args[i], b)) { return false; } }
+    return true;
+  }
+  static uint32_t Filled(uint32_t m, const Bound& b) {  //a meaning with its slots filled
+    if (std::string s = Constructions::SlotOf(m); !s.empty()) { return b.slot.at(s); }
+    Term x = terms.Get(m);
+    if (x.k == TK::Sym) { return Constructions::Words(m); }
+    if (x.k != TK::App) { return m; }
+    if (std::string s = Constructions::SlotOf(x.args[0]); !s.empty()) { return b.slot.at(s); }
+    if (terms.Get(x.args[0]).v == HASH && terms.Get(x.args[0]).k == TK::Sym) {
+      uint32_t in = Filled(x.args[1], b);
+      for (int i = (int)b.chain.size() - 1; i >= 0; i--) { in = MkApp(b.chain[i], {in}); }
+      return in;
+    }
+    std::vector<uint32_t> a;
+    for (int i = 1; i < x.args.size(); i++) { a.push_back(Filled(x.args[i], b)); }
+    return MkApp(Filled(x.args[0], b), a);
+  }
+  static uint32_t Idiom(uint32_t t) {
+    const std::vector<IdiomRule>& rules = Idioms();
+    if (rules.empty()) { return 0; }
+    Term x = terms.Get(t);
+    uint32_t no = 0;
+    if (x.args.size() == 3 && NodeOfSym(x.args[0]) == CORE(being)) {  //it is not necessary: the not on the adjective is on the whole
+      Term y = terms.Get(x.args[2]);
+      if (y.k == TK::App && y.args.size() == 2 && NodeOfSym(y.args[0]) == CORE(not_)) { no = y.args[0]; t = MkApp(x.args[0], {x.args[1], y.args[1]}); }
+    }
+    for (const IdiomRule& r : rules) {
+      Bound b;
+      if (!Fills(r.from, t, b)) { continue; }
+      uint32_t m = Settle(Filled(r.to, b));
+      return no ? MkApp(no, {m}) : m;
+    }
+    return 0;
+  }
+
   /******************** OBLIGATION ***********************/
   /* One meaning for the ways of saying something must be: must(X), with a tense only where it isn't now, and what isn't
      said to be anyone's with its doer left out:
-       he has to eat, il a à manger (types.txt aux.need: OBLIGED)            must(eat(he))
+       he has to eat, il a à manger (constructions.txt)                      must(eat(he))
        he had to eat, il devait manger (grammar.txt modal must PAST)         PAST(must(eat(he)))
-       it is necessary to eat, il faut manger (NEEDED)                       must(eat(_))
+       it is necessary to eat, il faut manger                                must(eat(_))
        it is necessary that you eat, il faut que tu manges                   must(eat(you))
      He does not have to eat is not(must(eat(he))), he must not eat must(not(eat(he))). A language that says not around
      its verb (grammar.txt negation-after) says both the second way for every modal (il ne doit pas manger, il ne faut pas
@@ -1024,10 +1157,10 @@ struct Parser {
     for (auto [ti, w] : tree.senses[h.s].types) { if (wtypes.types[ti].cls == "modal") { return true; } }
     return false;
   }
-  static bool NotNeeded(uint32_t t) {  //having to, being necessary: a not on it is on the need (as heard, before it's settled)
+  static bool NotNeeded(uint32_t t) {  //having to, being necessary: a not on it is on the need (as heard, before it's settled: Construct.h whole)
     for (Term x = terms.Get(t); x.k == TK::App; x = terms.Get(t)) {
       Term h = terms.Get(x.args[0]);
-      if ((h.k == TK::Sym && !h.s && syms.Name(h.v) == "OBLIGED") || NodeOfSym(x.args[0]) == CORE(necessary)) { return true; }
+      if ((h.k == TK::Sym && !h.s && syms.Name(h.v) == "WHOLE")) { return true; }
       if (x.args.size() == 2) { t = x.args[1]; }
       else if (x.args.size() == 3 && NodeOfSym(x.args[0]) == CORE(being)) { t = x.args[2]; }
       else { return false; }
@@ -1040,16 +1173,17 @@ struct Parser {
     auto plain = [](uint32_t u) { uint32_t in = TagArg(u, "PRESENT"); return in ? in : u; };
     auto is = [](uint32_t u) { Term y = terms.Get(u); return y.k == TK::App && y.args.size() == 2 && NodeOfSym(y.args[0]) == CORE(must); };
     auto denied = [&](uint32_t u) { Term y = terms.Get(u); return y.k == TK::App && y.args.size() == 2 && NodeOfSym(y.args[0]) == CORE(not_) && is(y.args[1]); };
-    if (a.size() == 1 && (tag == "OBLIGED" || tag == "NEEDED")) { return MkApp(ConceptOf(CORE(must)), {plain(a[0])}); }
+    if (a.size() == 1 && tag == "WHOLE") { return a[0]; }
+    if (a.size() == 1 && NodeOfSym(h) == CORE(must) && plain(a[0]) != a[0]) { return MkApp(h, {plain(a[0])}); }  //it is necessary that you eat
     if (a.size() == 1 && tag == "CONDITIONAL") { return MkApp(ConceptOf(CORE(would)), {a[0]}); }
     if (a.size() == 1 && tag == "PRESENT" && (is(a[0]) || denied(a[0]))) { return a[0]; }
     if (a.size() == 1 && tag == "PROGRESSIVE" && (is(a[0]) || denied(a[0]))) { return a[0]; }  //il fallait: PAST(PROGRESSIVE(...))
-    if (a.size() == 2 && NodeOfSym(h) == CORE(being) && (NodeOfSym(a[0]) == CORE(it) || NodeOfSym(a[0]) == CORE(him))) {  //it is (not) necessary to eat
-      Term y = terms.Get(a[1]);
-      if (y.k == TK::App && y.args.size() == 2 && NodeOfSym(y.args[0]) == CORE(necessary)) { return MkApp(ConceptOf(CORE(must)), {plain(y.args[1])}); }
-      Term n = y.k == TK::App && y.args.size() == 2 && NodeOfSym(y.args[0]) == CORE(not_) ? terms.Get(y.args[1]) : Term{};
-      if (n.k == TK::App && n.args.size() == 2 && NodeOfSym(n.args[0]) == CORE(necessary)) { return MkApp(y.args[0], {MkApp(ConceptOf(CORE(must)), {plain(n.args[1])})}); }
-    }
+    //if (a.size() == 2 && NodeOfSym(h) == CORE(being) && (NodeOfSym(a[0]) == CORE(it) || NodeOfSym(a[0]) == CORE(him))) {  //it is (not) necessary to eat
+    //  Term y = terms.Get(a[1]);
+    //  if (y.k == TK::App && y.args.size() == 2 && NodeOfSym(y.args[0]) == CORE(necessary)) { return MkApp(ConceptOf(CORE(must)), {plain(y.args[1])}); }
+    //  Term n = y.k == TK::App && y.args.size() == 2 && NodeOfSym(y.args[0]) == CORE(not_) ? terms.Get(y.args[1]) : Term{};
+    //  if (n.k == TK::App && n.args.size() == 2 && NodeOfSym(n.args[0]) == CORE(necessary)) { return MkApp(y.args[0], {MkApp(ConceptOf(CORE(must)), {plain(n.args[1])})}); }
+    //}
     if (a.size() == 1 && NodeOfSym(h) == CORE(not_)) {
       bool need = NotNeeded(x.args[1]);
       Term c = terms.Get(a[0]);
@@ -1094,28 +1228,30 @@ struct Parser {
       if (uint32_t j = JoinDative(a[0], to)) { return j; }
       return terms.Get(to).k == TK::App ? MkApp(terms.Get(to).args[0], {a[0], a[1]}) : MkApp(h, a);
     }
-    if (tag == "PARTITIVE" && a.size() == 1) {  //de l'eau, de chien (after a denial): some of it, English's bare noun
-      Term d = terms.Get(a[0]);
-      return d.k == TK::App && d.args.size() == 2 && NodeOfSym(d.args[0]) == CORE(the) ? d.args[1] : a[0];
-    }
+    if (tag == "ONLY" && a.size() == 3) { return a[2]; }  //faut manger: its fixed word left unsaid
     if (uint32_t must = Oblige(x, h, tag, a)) { return must; }  //OBLIGATION
     if (tag == "POSSESSIVE" && a.size() == 2) {  //dont le chien: his dog
       Term d = terms.Get(a[1]);
       if (d.k == TK::App && d.args.size() == 2 && NodeOfSym(d.args[0]) == CORE(the)) { a[1] = d.args[1]; }
     }
-    if (tag == "COPULA" && a.size() == 2) { if (uint32_t be = WordOfNode(CORE(being))) { return MkApp(be, a); } }  //qu'est-ce qu'un marteau
-    if (tag == "EXIST" && a.size() == 2) {  //il y a un chien: there is a dog, there(PRESENT(be(_, a(dog)))); j'y vais: there(I go)
-      uint32_t be = WordOfNode(CORE(being)), y = a[1];
-      std::function<uint32_t(uint32_t)> exist = [&](uint32_t u) -> uint32_t {
-        Term c = terms.Get(u);
-        if (c.k != TK::App) { return 0; }
-        if (c.args.size() == 2) { uint32_t in = exist(c.args[1]); return in ? MkApp(c.args[0], {in}) : 0; }
-        bool none = c.args.size() == 3 && NodeOfSym(c.args[0]) == CORE(having) && (NodeOfSym(c.args[1]) == CORE(it) || NodeOfSym(c.args[1]) == CORE(him));
-        return none && be ? MkApp(be, {MkSym(SYM_GAP), c.args[2]}) : 0;
-      };
-      if (uint32_t e = exist(a[0])) { return MkApp(y, {e}); }
-      return MkApp(y, {a[0]});
-    }
+    //if (tag == "PARTITIVE" && a.size() == 1) {  //de l'eau, de chien (after a denial): some of it, English's bare noun
+    //  Term d = terms.Get(a[0]);
+    //  return d.k == TK::App && d.args.size() == 2 && NodeOfSym(d.args[0]) == CORE(the) ? d.args[1] : a[0];
+    //}
+    //if (tag == "COPULA" && a.size() == 2) { if (uint32_t be = WordOfNode(CORE(being))) { return MkApp(be, a); } }  //qu'est-ce qu'un marteau
+    //if (tag == "EXIST" && a.size() == 2) {  //il y a un chien: there is a dog, there(PRESENT(be(_, a(dog)))); j'y vais: there(I go)
+    //  uint32_t be = WordOfNode(CORE(being)), y = a[1];
+    //  std::function<uint32_t(uint32_t)> exist = [&](uint32_t u) -> uint32_t {
+    //    Term c = terms.Get(u);
+    //    if (c.k != TK::App) { return 0; }
+    //    if (c.args.size() == 2) { uint32_t in = exist(c.args[1]); return in ? MkApp(c.args[0], {in}) : 0; }
+    //    bool none = c.args.size() == 3 && NodeOfSym(c.args[0]) == CORE(having) && (NodeOfSym(c.args[1]) == CORE(it) || NodeOfSym(c.args[1]) == CORE(him));
+    //    return none && be ? MkApp(be, {MkSym(SYM_GAP), c.args[2]}) : 0;
+    //  };
+    //  if (uint32_t e = exist(a[0])) { return MkApp(y, {e}); }
+    //  return MkApp(y, {a[0]});
+    //}
+    if (uint32_t m = a.empty() || lex.cons.all.empty() ? 0 : Idiom(MkApp(h, a))) { return m; }  //il y a un chien, it is necessary to eat
     if (tag == "PAST" && a.size() == 1 && !lex.Role("imperfect-states").empty()) { a[0] = Unprogressed(a[0]); }  //il était heureux: was, not was being
     if (a.size() == 1 && hx.k == TK::Sym && NodeOfSym(h) == CORE(not_)) {  //il n'y a pas de chien: there is not a dog, its denial where English has it
       Term e = terms.Get(a[0]);
