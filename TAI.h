@@ -721,8 +721,8 @@ struct Tai {
     return out;
   }
   //What text of a learned language means (0: its lessons don't say), and meaning t said in it ("": they don't say how)
-  uint32_t ReadLearned(const std::string& lang, const std::string& text) { auto it = learned.find(lang); return it == learned.end() ? 0 : it->second.Read(text); }
-  std::string SayLearned(const std::string& lang, uint32_t t) { auto it = learned.find(lang); return it == learned.end() ? "" : it->second.Say(CanonTerm(t)); }
+  uint32_t ReadLearned(const std::string& lang, const std::string& text) { auto it = learned.find(lang); return it == learned.end() ? 0 : it->second.Understand(text); }
+  std::string SayLearned(const std::string& lang, uint32_t t) { auto it = learned.find(lang); return it == learned.end() ? "" : it->second.Composed(CanonTerm(t)); }
   /******************** TAUGHT IN WORDS ***********************/
   /* What's said of a learned language in English, by its meaning: the verb comes after the object; adjectives come before
      the noun; the plural of omo is omini; the past of cur is fui; gata is feminine; ma (at the end of a sentence) makes a
