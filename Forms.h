@@ -194,6 +194,7 @@ struct Forms {
       had[s.word][c][s.form]++;
       for (size_t i = 0; i < c.size(); i++) { values[i].insert(c[i]); }
     }
+    for (const End& e : ends) { for (size_t i = 0; i < feats.size(); i++) { if (feats[i] == e.feat) { values[i].insert(e.value); } } }
   }
   static std::string Most(const std::map<std::string, int>& fs) { std::string b; int n = 0; for (auto& [f, k] : fs) { if (k > n) { n = k; b = f; } } return b; }
 
@@ -280,13 +281,43 @@ struct Forms {
     auto it = rules.find({a, b});
     return it != rules.end() ? it->second : rules[{a, b}] = RulesOf(Both(a, b));
   }
-  //Form f of cell a changed to cell b's, "" if nothing says how
-  std::string Changed(const std::string& f, const Cell& a, const Cell& b, float* sure = nullptr) {
-    for (const Rule& r : RulesFor(a, b)) {
-      if (!r.hits || !For(r, f)) { continue; }
-      if (std::string s = Put(r.c, f); !s.empty()) { if (sure) { *sure = (float)r.hits / (r.n + 1); } return s; }
+  /* Told in words (Learn.h KINDS OF WORDS), for what lessons don't make a rule of: what a cell's words end in (the plural
+     ends in s: none put on what ends so already, taken off going back; rojo, roja: one for the other), and how letters are written before others (g
+     becomes ge before o: nageons), where a change brings them together */
+  struct End { std::string feat, value, end; };
+  struct Spell { std::string from, to, before; };
+  std::vector<End> ends;
+  std::vector<Spell> spells;
+  std::string Ended(const std::string& f, const Cell& a, const Cell& b) const {  //"" if nothing told says
+    if (ends.empty() || Differ(a, b) != 1) { return ""; }
+    for (const End& e : ends) {
+      for (size_t i = 0; i < feats.size(); i++) {
+        if (feats[i] != e.feat || a[i] == b[i]) { continue; }
+        std::string s = f;  //the one it had taken off (o, a: rojo, roja), the other put on
+        for (const End& o : ends) { if (o.feat == e.feat && o.value == a[i] && s.size() > o.end.size() && s.ends_with(o.end)) { s.resize(s.size() - o.end.size()); break; } }
+        for (const End& o : ends) { if (o.feat == e.feat && o.value == b[i] && !s.ends_with(o.end)) { s += o.end; break; } }
+        if (a[i] == e.value || b[i] == e.value) { return s; }
+      }
     }
     return "";
+  }
+  std::string Spelled(std::string s, const std::string& was) const {
+    for (const Spell& p : spells) {
+      const std::string met = p.from + p.before;
+      if (size_t at = s.rfind(met); at != std::string::npos && !was.contains(met)) { s.replace(at, p.from.size(), p.to); }
+    }
+    return s;
+  }
+  //Form f of cell a changed to cell b's, "" if nothing says how
+  std::string Changed(const std::string& f, const Cell& a, const Cell& b, float* sure = nullptr) {
+    const std::string told = Ended(f, a, b);
+    for (const Rule& r : RulesFor(a, b)) {
+      if (!r.hits || !For(r, f) || (!told.empty() && !r.ok)) { continue; }
+      if (std::string s = Put(r.c, f); !s.empty()) { if (sure) { *sure = (float)r.hits / (r.n + 1); } return Spelled(s, f); }
+    }
+    if (sure && !told.empty()) { *sure = 0.5f; }
+    //return "";
+    return Spelled(told, f);
   }
 
   /******************** THE FORM ***********************/
@@ -307,6 +338,27 @@ struct Forms {
     for (float& w : weigh) { w = 1 + 4 * w / most; }
   }
   float Apart(const Cell& a, const Cell& b) const { float n = 0; for (size_t i = 0; i < a.size(); i++) { n += a[i] != b[i] ? weigh[i] : 0; } return n; }
+  std::vector<size_t> Steps() const {  //gender's change is nearer the word than how many: petit, petite, petites
+    std::vector<size_t> by;
+    for (size_t i = 0; i < feats.size(); i++) { if (feats[i] == "gen") { by.insert(by.begin(), i); } else { by.push_back(i); } }
+    return by;
+  }
+  //Cell a's form f as c's, a feature at a time, as sure as all the steps are; "" if one isn't known
+  std::string Stepped(std::string f, Cell a, const Cell& c, float& sure) {
+    const std::vector<size_t> by = Steps();
+    sure = 1;
+    for (bool any = true; any && a != c;) {
+      any = false;
+      for (size_t i : by) {
+        if (a[i] == c[i]) { continue; }
+        Cell b = a;
+        b[i] = c[i];
+        float one = 0;
+        if (std::string s = Changed(f, a, b, &one); !s.empty()) { f = s; a = b; sure *= one; any = true; }
+      }
+    }
+    return a == c ? f : "";
+  }
   /* Word w's form in cell c: heard, else worked out from its others, each having its say, the nearer and the surer its
      rule the more: straight, by what most words do; else a
      feature at a time (a plural's object from its plural and what an object does), what nothing is known of left be */
@@ -320,7 +372,9 @@ struct Forms {
     for (auto& [a, forms] : it->second) {
       float sure = 0;
       std::string s = Changed(Most(forms), a, c, &sure);
-      if (!s.empty()) { say[s] += sure / Apart(a, c); }
+      if (s.empty() && Differ(a, c) > 1) { s = Stepped(Most(forms), a, c, sure); }
+      //if (!s.empty()) { say[s] += sure / Apart(a, c); }
+      if (!s.empty()) { say[s] += std::pow(sure, 4.0f) / Apart(a, c); }  //one sure rule over many doubtful ones: vouloir, not voulr
     }
     float top = 0;
     for (auto& [s, k] : say) { if (k > top) { top = k; best = s; } }
@@ -329,9 +383,10 @@ struct Forms {
       for (auto& [a, forms] : it->second) { if (!from || Apart(a, c) < Apart(*from, c)) { from = &a; } }
       Cell a = *from;
       best = Most(it->second.at(a));
+      const std::vector<size_t> by = Steps();
       for (bool any = true; any;) {
         any = false;
-        for (size_t i = 0; i < a.size(); i++) {
+        for (size_t i : by) {
           if (a[i] == c[i]) { continue; }
           Cell b = a;
           b[i] = c[i];

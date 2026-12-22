@@ -12,11 +12,13 @@
 #define CORE_CONCEPTS(X) \
   X(a, "a", "") \
   X(about, "about", "") \
+  X(acting, "acting", "") \
   X(action, "action", "") \
   X(adjective, "adjective", "") \
   X(adjectiveword, "adjectiveword", "") \
   X(adverb, "adverb", "") \
   X(after, "after", "") \
+  X(agreeing, "agreeing", "") \
   X(almost_all, "almost all", "") \
   X(and_, "and", "") \
   X(animal, "animal", "") \
@@ -77,6 +79,7 @@
   X(question, "question", "") \
   X(seeing, "seeing", "P:action") \
   X(knowledge, "knowledge", "") \
+  X(like_preposition, "like", "P:preposition") \
   X(looking, "looking", "") \
   X(lying, "lying", "") \
   X(magnitude, "magnitude", "") \
@@ -136,6 +139,7 @@
   X(us, "us", "") \
   X(verb, "verb", "") \
   X(very, "very", "") \
+  X(with, "with", "") \
   X(wanting, "wanting", "") \
   X(what, "what", "") \
   X(where, "where", "") \

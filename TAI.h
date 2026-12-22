@@ -765,12 +765,16 @@ struct Tai {
      question; ni means not; kato dor means the dog sleeps; the word for dog is kato. Kept as said (a line : SENTENCE of a
      lesson file). Lessons outweigh it (Learn.h TOLD). Said in conversation of a language named: In Zop, ...; asked there
      too: how do you say the dog sleeps in Zop? what does kato dor mean in Zop?
-     PROBLEM: its words are known by being no words of English: "in Spanish no means not" isn't understood */
+     A word or letter it's about that English has too is heard as a name (Mentioned): no means not, nouns that end in a
+     PROBLEM: its words are known by being no words of English: "in Spanish no means not" isn't understood (done: Mentioned) */
+  static constexpr const char* MENTION = "xqz";  //stands for it while the sentence is read
+  static inline std::string mentioned;           //what it stands for
   static bool Quoted(uint32_t t, std::string& out) {  //words of no language known here, as they were said
     Term x = terms.Get(t);
     if (x.k == TK::App) { return std::ranges::all_of(x.args, [&](uint32_t a) { return Quoted(a, out); }); }
     if (x.k != TK::Sym || !Learned::Name(t)) { return false; }
-    out += (out.empty() ? "" : " ") + Learned::Plain(t);
+    std::string w = Learned::Plain(t);
+    out += (out.empty() ? "" : " ") + (Lower(w) == MENTION ? mentioned : w);
     return true;
   }
   static bool Calls(uint32_t t, const std::string& lang) { return Learned::Leaf(t) && Learned::Name(t) && Lower(Learned::Plain(t)) == lang; }
@@ -810,14 +814,33 @@ struct Tai {
     return n == CORE(ending) ? 1 : n == CORE(starting) ? -1 : 0;
   }
   static uint32_t Meaning1(const std::string& w) { for (uint32_t s : tree.SensesOf(w)) { return MkWord(tree.senses[s].sym, s); } return MkSym(syms.Get(w + "*")); }
+  //Told with one word taken as a name: a grammar word, a letter or two (-a), or the first (no means not), whichever makes sense of it
+  bool Mentioned(Learned& l, const std::string& lang, const std::string& sentence) {
+    std::vector<std::string> ws = SplitTrim(sentence, ' ');
+    for (size_t i = 0; i < ws.size(); i++) {
+      std::string w = Lower(ws[i]);
+      while (w.size() > 1 && std::ispunct((unsigned char)w.back())) { w.pop_back(); }
+      if (w.size() > 1 && w[0] == '-') { w = w.substr(1); }
+      if (Forms::Letters(w).size() > 2 && i && !lex.InRole("relative", w)) { continue; }
+      std::string s;
+      for (size_t k = 0; k < ws.size(); k++) { s += (k ? " " : "") + (k == i ? std::string(MENTION) : ws[k]); }
+      mentioned = w;
+      uint32_t t = Meaning(s);
+      bool ok = t && Told(l, Within(t, lang), sentence);
+      mentioned.clear();
+      if (ok) { return true; }
+    }
+    return false;
+  }
   bool Tell(const std::string& lang, const std::string& sentence) {
     if (std::ifstream(dir + "/lang/" + lang + "/grammar.txt")) { return Fail(false, lang + " has a grammar already"); }
-    uint32_t t = Meaning(sentence);
-    if (!t) { return Fail(false, "can't read \"" + sentence + "\" whole"); }
     Shown(lang);
     Learned& l = learned[lang];
     if (std::ranges::find(l.told, sentence) != l.told.end()) { return true; }
-    if (!Told(l, Within(t, lang), sentence)) { return Fail(false, "\"" + sentence + "\" says nothing I can use of " + lang + ": " + TermStr(t)); }
+    uint32_t t = Meaning(sentence);
+    bool ok = (t && Told(l, Within(t, lang), sentence)) || Mentioned(l, lang, sentence);
+    if (!ok && !t) { return Fail(false, "can't read \"" + sentence + "\" whole"); }
+    if (!ok) { return Fail(false, "\"" + sentence + "\" says nothing I can use of " + lang + ": " + TermStr(t)); }
     l.told.push_back(sentence);
     l.fitted = false;
     return true;
@@ -828,7 +851,8 @@ struct Tai {
        beau becomes bel before a vowel sound; bel is used before a vowel sound
        qui is used for people after a preposition; que is used for the object
        qui does not change
-     PROBLEM: only of words by name: not "adjectives agree with the noun", "nouns that end in a are feminine" */
+       qui means whom after a preposition; que means that for the object: used as English's word is (Relatives)
+     PROBLEM: only of words by name: not "adjectives agree with the noun", "nouns that end in a are feminine" (done: KindRule) */
   static uint32_t Named(uint32_t t) {  //the concept a word in a rule is, one guessed as another kind of word too (the feminine)
     uint32_t n = Learned::Leaf(t) ? Speaker::NodeOf(t) : 0;
     return n || !Learned::Leaf(t) || !Learned::Name(t) ? n : Speaker::NodeOf(Meaning1(Lower(Learned::Plain(t))));
@@ -848,6 +872,99 @@ struct Tai {
     if (tree.Is(n, CORE(person))) { u.when["is"] = "person"; return true; }
     if (tree.BranchNode(n) == CORE(noun)) { u.when["is"] = "thing"; return true; }  //things, animals
     return false;
+  }
+  /* Kinds of words (Learn.h KINDS OF WORDS):
+       adjectives agree with the noun; verbs agree with the subject; adjectives do not change
+       nouns that end in a are feminine
+       the plural (of nouns) ends in s; the feminine of adjectives ends in e; the past ends in -ed
+       g becomes ge before o */
+  static bool KindIn(uint32_t t, std::string& cls, Feats& when) {  //the feminine of adjectives, plural nouns; false if there's more in it
+    Term x = terms.Get(t);
+    if (x.k == TK::App) { return std::ranges::all_of(x.args, [&](uint32_t a) { return KindIn(a, cls, when); }); }
+    if (Learned::Tag(t) == "PLURAL" || Learned::Tag(t) == "POSSESSIVE" || Learned::ClassOf(t) == "determiner") { return true; }
+    uint32_t n = Named(t);
+    const std::vector<std::pair<uint32_t, const char*>> of = {{CORE(nounword), "kind"}, {CORE(adjectiveword), "quality"}, {CORE(verb), "verb"}, {CORE(article), "determiner"}};
+    for (auto& [c, k] : of) { if (n && n == c) { cls = k; return true; } }
+    const std::vector<std::tuple<uint32_t, const char*, const char*>> fs = {{CORE(feminineword), "gen", "feminine"}, {CORE(feminine), "gen", "feminine"}, {CORE(masculineword), "gen", "masculine"}, {CORE(masculine), "gen", "masculine"},
+      {CORE(pluralword), "num", "PLURAL"}, {CORE(plural), "num", "PLURAL"}, {CORE(past), "tense", "PAST"}};
+    for (auto& [c, k, v] : fs) { if (n && n == c) { when[k] = v; return true; } }
+    return n && (n == CORE(of) || n == CORE(in) || n == CORE(for_));
+  }
+  static bool KindRule(Learned& l, uint32_t t) {
+    auto arg = [](uint32_t x, size_t i) { Term y = terms.Get(x); return y.k == TK::App && i < y.args.size() ? y.args[i] : 0; };
+    auto node = [](uint32_t x) { return x ? Speaker::NodeOf(x) : 0; };
+    std::string cls, w, v;
+    Feats f;
+    uint32_t c = arg(t, 1), h = node(arg(c, 0));
+    if (h == CORE(not_) || h == CORE(never_)) {  //adjectives do not change
+      uint32_t d = arg(c, 1);
+      if (node(arg(d, 0)) != CORE(changing) || terms.Get(d).args.size() != 2 || !KindIn(arg(d, 1), cls, f) || cls.empty() || !f.empty()) { return false; }
+      l.still.insert(cls);
+      return true;
+    }
+    if (h == CORE(with) && node(arg(arg(c, 1), 0)) == CORE(agreeing)) {  //adjectives agree with the noun
+      uint32_t with = node(Unmarked(arg(c, 2)));
+      if (!KindIn(arg(arg(c, 1), 1), cls, f) || cls.empty() || !f.empty()) { return false; }
+      if (with == CORE(nounword)) { l.agree[cls].insert({"gen", "num"}); }
+      else if (with == CORE(subject)) { l.agree[cls].insert({"num", "person"}); }
+      else { return false; }
+      return true;
+    }
+    auto ends = [&](uint32_t x, uint32_t& of) {  //ending(of) in -s
+      if (node(arg(x, 0)) != CORE(in) && node(arg(x, 0)) != CORE(with)) { return false; }
+      if (node(arg(arg(x, 1), 0)) != CORE(ending)) { return false; }
+      of = arg(arg(x, 1), 1);
+      return true;
+    };
+    uint32_t of = 0;
+    if (ends(c, of)) {
+      uint32_t end = arg(c, 2);
+      if (node(arg(end, 0)) == CORE(in)) { if (!KindIn(arg(end, 2), cls, f)) { return false; } end = arg(end, 1); }  //nouns end in s in the plural
+      if (!KindIn(of, cls, f) || f.size() != 1 || !Quoted(end, w)) { return false; }
+      if (cls.empty()) { cls = f.contains("num") ? "kind" : f.contains("gen") ? "quality" : "verb"; }
+      l.toldEnds.push_back({cls, f.begin()->first, f.begin()->second, Lower(w)});
+      return true;
+    }
+    if (h == CORE(being)) {  //nouns that end in a are feminine
+      uint32_t s = arg(c, 1);
+      if (Learned::Tag(arg(arg(s, 2), 0)) != "PRESENT" || !ends(arg(arg(s, 2), 1), of) || !KindIn(arg(s, 1), cls, f) || cls != "kind" || !f.empty()) { return false; }
+      if (!KindIn(arg(c, 2), v, f) || !f.contains("gen") || f.size() != 1 || !Quoted(arg(arg(arg(s, 2), 1), 2), w)) { return false; }
+      l.nounEnds[Lower(w)] = f["gen"];
+      return true;
+    }
+    if (h == CORE(becoming) && node(arg(arg(c, 2), 0)) == CORE(before)) {  //g becomes ge before o: letters, not words
+      std::string b;
+      if (!Quoted(arg(c, 1), w) || !Quoted(arg(arg(c, 2), 1), v) || !Quoted(arg(arg(c, 2), 2), b)) { return false; }
+      if (Forms::Letters(w).size() > 2 || Forms::Letters(b).size() > 2) { return false; }
+      l.spells.push_back({Lower(w), Lower(v), Lower(b)});
+      return true;
+    }
+    return false;
+  }
+  //qui means whom after a preposition, qui acts like whom: used where English's word is (grammar.txt means-person ...)
+  static bool Relatives(Learned& l, const std::string& w, uint32_t m) {
+    Learned::Use u;
+    if (Speaker::NodeOf(m) == 0) { if (Term x = terms.Get(m); x.k == TK::App && x.args.size() == 3 && Speaker::NodeOf(x.args[0])) { if (!Conditions(x.args[2], u)) { return false; } m = x.args[1]; } }
+    std::vector<std::string> as;
+    std::function<bool(uint32_t)> each = [&](uint32_t x) {  //whom or that
+      Term y = terms.Get(x);
+      if (y.k == TK::App) { uint32_t h = Speaker::NodeOf(y.args[0]); return (h == CORE(or_) || h == CORE(and_)) && std::ranges::all_of(y.args.begin() + 1, y.args.end(), each); }
+      as.push_back(Learned::Name(x) && Lower(Learned::Plain(x)) == MENTION ? mentioned : Lower(Learned::Plain(x)));
+      return lex.InRole("relative", as.back());
+    };
+    if (!each(m)) { return false; }
+    bool any = false;
+    for (const std::string& e : as) {
+      Learned::Use v = u;
+      v.word = w;
+      if (lex.InRole("means-person", e)) { v.when["is"] = "person"; }
+      if (lex.InRole("means-thing", e)) { v.when["is"] = "thing"; }
+      std::vector<std::string> parts = {v.part};
+      if (v.part.empty() && lex.InRole("means-object", e)) { parts = {"O", "P"}; }
+      else if (v.part.empty() && lex.InRole("means-person", e)) { parts = {"S"}; }
+      for (const std::string& p : parts) { v.part = p; if (!v.when.empty() || !p.empty()) { l.uses.push_back(v); any = true; } }
+    }
+    return any;
   }
   static bool ToldUse(Learned& l, uint32_t t, const std::string& sentence) {
     auto arg = [](uint32_t x, size_t i) { Term y = terms.Get(x); return y.k == TK::App && i < y.args.size() ? y.args[i] : 0; };
@@ -904,6 +1021,7 @@ struct Tai {
       return n && (n == CORE(feminine) || n == CORE(feminineword)) ? "feminine" : n && (n == CORE(masculine) || n == CORE(masculineword)) ? "masculine" : "";
     };
     if (Learned::Tag(arg(t, 0)) != "PRESENT") { return false; }
+    if (KindRule(l, t)) { return true; }
     uint32_t m, order = arg(t, 1), h = node(arg(order, 0));
     std::string w, v;
     //Orders: PRESENT(after(coming(the(verb)), the(object))), PRESENT(last(coming(the(verb))))
@@ -947,10 +1065,16 @@ struct Tai {
     if (uint32_t c = Doing(t, CORE(meaning))) {
       m = arg(c, 2);
       if (!m || !Quoted(arg(c, 1), w)) { return false; }
+      if (Relatives(l, Lower(w), m)) { return true; }
+      if (Learned::Name(m) && Lower(Learned::Plain(m)) == MENTION) { m = Meaning1(mentioned); }
       if (node(m) == CORE(not_) || node(arg(m, 0)) == CORE(not_)) { if (node(m) || Learned::IsGap(arg(m, 1))) { l.marks.push_back({Lower(w), "not", 0}); return true; } }
       return lesson(w, m);
     }
+    if (node(arg(order, 0)) == CORE(like_preposition) && node(arg(arg(order, 1), 0)) == CORE(acting)) {  //qui acts like whom
+      return Quoted(arg(arg(order, 1), 1), w) && Relatives(l, Lower(w), arg(order, 2));
+    }
     uint32_t c = Doing(t, CORE(being));
+    if (c && node(arg(arg(c, 2), 0)) == CORE(like_preposition)) { return Quoted(arg(c, 1), w) && Relatives(l, Lower(w), arg(arg(c, 2), 1)); }  //qui is like whom
     if (!c) { return ToldUse(l, t, sentence); }
     uint32_t s = arg(c, 1), o = arg(c, 2);
     if (node(arg(s, 0)) == CORE(for_) && node(Unmarked(arg(s, 1))) == CORE(word)) { return Quoted(o, w) && lesson(w, arg(s, 2)); }

@@ -69,6 +69,7 @@ constexpr float SEG_DIST = 1.0f;
 constexpr float PAUSE_W = 1.5f;    //a sentence ending at a pause (a written . or !), or paid for each pause inside one: a cue, never a rule
 constexpr float RISE_W = 1.0f;     //a sentence ending where the voice rose (a written ?): a hint, never needed   //how much of the distance paid finding sentence ends leaves out (Item::dist)     //tokens read ahead to place the first sentence's end
 constexpr float MISFIT_PEN = 1.0f;
+constexpr float PIED_Q_PEN = 2.5f;  //a thing with a question for its preposition (the boy with [whom they sing]): more than the relative clause it is costs
 constexpr float CASE_PEN = 2.0f;    //a preposition's object in the subject form (to he): the object form is said there
 constexpr float ADJ_FIT_W = 0.5f;   //an adjective whose expectations name what it describes (great@magnitude: [number], n is greater than m): its sense, over one that says nothing  //per noun argument outside its head's expectations (TypeTree::Fits)
 
@@ -217,6 +218,11 @@ struct Parser {
         for (int i = 1; i < x.args.size(); i++) { if (!tree.Fits(h.s, i - 1, ArgSense(x.args[i]))) { f -= MISFIT_PEN; } }
         //an embedded question is said of a verb that takes a clause (I know when he came), not any (it breaks when ...: a conjunction)
         for (int i = 2; i < x.args.size(); i++) { if (EmbeddedQ(x.args[i]) && !TakesClause(h.s)) { f -= MISFIT_PEN; } }
+      }
+      //the boy with whom they sing: not a boy with who it is they sing; only what's about something, or of it, has a question in it
+      if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.BranchNode(tree.senses[h.s].node) == CORE(preposition) && tree.senses[h.s].node != CORE(about) && tree.senses[h.s].node != CORE(of) && (EmbeddedQ(x.args[2]) || WhSubject(x.args[2]))) {
+        uint32_t n = ArgSense(x.args[1]);
+        if (n && (tree.BranchNode(tree.senses[n].node) == CORE(noun))) { f -= PIED_Q_PEN; }
       }
       //A phrase whose object says what it attaches to (time: attaches action) mustn't modify anything else:
       //"played baseball for two hours" is about the playing, not a baseball-for-two-hours
