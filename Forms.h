@@ -188,6 +188,7 @@ struct Forms {
     had.clear();
     rules.clear();
     guessed.clear();
+    maybe.clear();
     values.assign(feats.size(), {});
     for (const Seen& s : seen) {
       Cell c = CellOf(s.at);
@@ -313,7 +314,7 @@ struct Forms {
     const std::string told = Ended(f, a, b);
     for (const Rule& r : RulesFor(a, b)) {
       if (!r.hits || !For(r, f) || (!told.empty() && !r.ok)) { continue; }
-      if (std::string s = Put(r.c, f); !s.empty()) { if (sure) { *sure = (float)r.hits / (r.n + 1); } return Spelled(s, f); }
+      if (std::string s = Put(r.c, f); !s.empty()) { if (sure) { *sure = (r.hits + (r.c.from == r.c.to ? 0.5f : 0)) / (r.n + 1); } return Spelled(s, f); }  //no change, of two seen as little, is the likelier
     }
     if (sure && !told.empty()) { *sure = 0.5f; }
     //return "";
@@ -322,6 +323,10 @@ struct Forms {
 
   /******************** THE FORM ***********************/
   std::map<std::pair<uint32_t, Cell>, std::string> guessed;
+  std::map<std::pair<uint32_t, Cell>, std::set<std::string>> maybe;  //what else it might be there, understood though not said: dormira, though dortra seemed likelier
+  static constexpr float MAYBE = 0.2f;                               //of the likeliest's votes
+  bool Maybe(uint32_t w, const Cell& c, const std::string& f) { if (Form(w, c) == f) { return true; } auto it = maybe.find({w, c}); return it != maybe.end() && it->second.contains(f); }
+  static constexpr float STEPPED = 0.25f, SAME_FORM = 2;  //what a change by steps counts beside one straight there; how fast one form's further cells count less
   static int Differ(const Cell& a, const Cell& b) { int n = 0; for (size_t i = 0; i < a.size(); i++) { n += a[i] != b[i]; } return n; }
   //How far apart two cells are: a feature that tells many forms apart (past or present) counts more than one that tells few
   std::vector<float> weigh;  //of each of feats, 1 .. 5
@@ -336,6 +341,8 @@ struct Forms {
       most = std::max(most, weigh.back());
     }
     for (float& w : weigh) { w = 1 + 4 * w / most; }
+    auto aux = std::ranges::find(feats, "aux"), tense = std::ranges::find(feats, "tense");  //va venir's is another tense's form than viendra
+    if (aux != feats.end() && tense != feats.end()) { float& w = weigh[aux - feats.begin()]; w = std::max(w, weigh[tense - feats.begin()]); }
   }
   float Apart(const Cell& a, const Cell& b) const { float n = 0; for (size_t i = 0; i < a.size(); i++) { n += a[i] != b[i] ? weigh[i] : 0; } return n; }
   std::vector<size_t> Steps() const {  //gender's change is nearer the word than how many: petit, petite, petites
@@ -369,15 +376,21 @@ struct Forms {
     if (auto g = guessed.find({w, c}); g != guessed.end()) { return g->second; }
     std::string best;
     std::map<std::string, float> say;
+    std::map<std::string, std::map<std::string, std::vector<float>>> by;  //what it might be: by which of its forms, each time
     for (auto& [a, forms] : it->second) {
       float sure = 0;
       std::string s = Changed(Most(forms), a, c, &sure);
-      if (s.empty() && Differ(a, c) > 1) { s = Stepped(Most(forms), a, c, sure); }
+      float worth = 1;
+      if (s.empty() && Differ(a, c) > 1) { s = Stepped(Most(forms), a, c, sure); worth = STEPPED; }
       //if (!s.empty()) { say[s] += sure / Apart(a, c); }
-      if (!s.empty()) { say[s] += std::pow(sure, 4.0f) / Apart(a, c); }  //one sure rule over many doubtful ones: vouloir, not voulr
+      if (!s.empty()) { by[s][Most(forms)].push_back(worth * std::pow(sure, 4.0f) / Apart(a, c)); }  //one sure rule over many doubtful ones: vouloir, not voulr
+    }
+    for (auto& [s, fs] : by) {  //a form heard in many cells is still one: venir isn't ten reasons for venira, each counting less than the last
+      for (auto& [f, vs] : fs) { std::ranges::sort(vs, std::greater<>()); for (size_t i = 0; i < vs.size(); i++) { say[s] += vs[i] / std::pow((float)(i + 1), SAME_FORM); } }
     }
     float top = 0;
     for (auto& [s, k] : say) { if (k > top) { top = k; best = s; } }
+    for (auto& [s, k] : say) { if (k >= top * MAYBE && s != best) { maybe[{w, c}].insert(s); } }
     if (best.empty()) {  //a step at a time, from the nearest
       const Cell* from = nullptr;
       for (auto& [a, forms] : it->second) { if (!from || Apart(a, c) < Apart(*from, c)) { from = &a; } }
@@ -427,7 +440,7 @@ struct Forms {
     }
     //its forms in every cell c allows
     std::function<bool(size_t)> go = [&](size_t i) {
-      if (i == c.size()) { return Form(w, c) == f; }
+      if (i == c.size()) { return Maybe(w, c, f); }
       if (c[i] != "?") { return go(i + 1); }
       for (const std::string& v : values[i]) { c[i] = v; if (go(i + 1)) { c[i] = "?"; return true; } }
       c[i] = "?";
@@ -448,7 +461,7 @@ struct Forms {
     go(0);
     for (auto& [w, cs] : had) {
       for (auto& [a, forms] : cs) { for (auto& [f, n] : forms) { out[f].insert(w); } }
-      if (!feats.empty()) { for (const Cell& x : cells) { out[Form(w, x)].insert(w); } }
+      if (!feats.empty()) { for (const Cell& x : cells) { out[Form(w, x)].insert(w); if (auto m = maybe.find({w, x}); m != maybe.end()) { for (const std::string& f : m->second) { out[f].insert(w); } } } }
     }
     out.erase("");
     return out;

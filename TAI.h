@@ -703,10 +703,14 @@ struct Tai {
     if (a.size() == 3 && Speaker::NodeOf(a[0]) == CORE(being) && Learned::Asks(a[2]) && !Learned::Asks(a[1])) { std::swap(a[1], a[2]); }
     return MkApp(a[0], std::vector<uint32_t>(a.begin() + 1, a.end()));
   }
-  //s, said for what f says: the same but for a pronoun there are several of (ils, elles) and what agrees with it?
+  /* s, said for what f says: the same but for a pronoun there are several of (ils, elles) and what agrees with it? Or a
+     tense the lessons say two ways (il va manger, il mangera), in words they all have */
   bool AsGood(const std::string& lang, const std::string& s, const std::string& f, uint32_t m) {
     Learned& l = learned[lang];
     std::vector<std::string> a = l.Plainly(Learned::Tokens(Lower(s))), b = l.Plainly(Learned::Tokens(Lower(f)));
+    int word = 0, alone = 0;
+    for (auto& [k, n] : l.saidBy) { if (k.first == Learned::TenseOf(m)) { word += n.first; alone += n.second; } }
+    if (word > 1 && alone > 1 && std::ranges::all_of(a, [&](const std::string& w) { return l.words.contains(w); }) && ReadLearned(lang, s) == m && ReadLearned(lang, f) == m) { return true; }
     if (a.size() != b.size()) { return false; }
     bool pro = false;
     for (size_t i = 0; i < a.size(); i++) {
@@ -922,6 +926,7 @@ struct Tai {
       if (node(arg(end, 0)) == CORE(in)) { if (!KindIn(arg(end, 2), cls, f)) { return false; } end = arg(end, 1); }  //nouns end in s in the plural
       if (!KindIn(of, cls, f) || f.size() != 1 || !Quoted(end, w)) { return false; }
       if (cls.empty()) { cls = f.contains("num") ? "kind" : f.contains("gen") ? "quality" : "verb"; }
+      if (w.size() > 1 && w[0] == '-') { w = w.substr(1); }  //-ed
       l.toldEnds.push_back({cls, f.begin()->first, f.begin()->second, Lower(w)});
       return true;
     }
@@ -929,6 +934,7 @@ struct Tai {
       uint32_t s = arg(c, 1);
       if (Learned::Tag(arg(arg(s, 2), 0)) != "PRESENT" || !ends(arg(arg(s, 2), 1), of) || !KindIn(arg(s, 1), cls, f) || cls != "kind" || !f.empty()) { return false; }
       if (!KindIn(arg(c, 2), v, f) || !f.contains("gen") || f.size() != 1 || !Quoted(arg(arg(arg(s, 2), 1), 2), w)) { return false; }
+      if (w.size() > 1 && w[0] == '-') { w = w.substr(1); }
       l.nounEnds[Lower(w)] = f["gen"];
       return true;
     }

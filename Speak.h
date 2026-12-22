@@ -1850,8 +1850,9 @@ struct Speaker {
       std::string rw = relw && Sense(relw) ? Lower(tree.Spell(Sense(relw))) : G("relative");  //the relative word as read: in which, of whom
       if (std::string pw = G("relative-piped"); !pw.empty()) {  //la maison dans laquelle, l'homme à qui (grammar.txt relative-piped)
         uint32_t hs = ArgSense(n), k = hs ? tree.senses[hs].node : 0;
-        rw = k && CORE(person) && tree.Is(k, CORE(person)) ? G("relative-piped-person") : lex.Agreed(pw, "DET/" + AgreeOf(n));
-        if (AgreeOf(n).empty()) { rw = pw; }
+        //rw = k && CORE(person) && tree.Is(k, CORE(person)) ? G("relative-piped-person") : lex.Agreed(pw, "DET/" + AgreeOf(n));
+        //if (AgreeOf(n).empty()) { rw = pw; }  //made l'homme avec lequel of a man, though la femme avec qui
+        rw = k && CORE(person) && tree.Is(k, CORE(person)) ? G("relative-piped-person") : AgreeOf(n).empty() ? pw : lex.Agreed(pw, "DET/" + AgreeOf(n));
       }
       out = Order("relative", {{"head", head}, {"relative", PipeText(pp, rw)}, {"clause", Clause(clause, DECL)}});
     } else if (uint32_t ps = poss(clause)) {

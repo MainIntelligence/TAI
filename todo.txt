@@ -608,7 +608,9 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 5 built, and learning 
      six sentences and the rest told. And orders shown in some constructions carry over to those not shown (Supply), used
      only where what lessons showed fits clearly worse. Lessons outweigh what's told)
      PROBLEM: a language's words are known by being no words of English ("in Spanish no means not" isn't understood)
+     (done 2026-12-22: TAI.h Mentioned: a grammar word, a letter or the first word taken as a name when that makes sense of it)
      PROBLEM: rules of endings can't be told (the plural ends in s; nouns that end in a are feminine), nor agreement
+     (done 2026-12-22: Learn.h KINDS OF WORDS, TAI.h KindRule; Data/learn/clases.txt)
      When a word is used can (done 2026-12-22, Learn.h USES, TAI.h ToldUse): by gender, number, person or thing, the sound
      after it, its part (after a preposition, the subject, the object), as another's form, or that it doesn't change
    4 asking
@@ -660,11 +662,23 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 5 built, and learning 
      Data/learn/regles.txt is told what it's never shown. French, of 179 sentences made afterwards: 176 read and 171 said, from 170
      and 165 before; 2 more read are as good an answer (Score.readToo: wolves or the wolves). 34 more lessons and
      one told rule made little of that: with the old lessons 175 and 171)
-     PROBLEM: what's told is of words by name: not "adjectives agree with the noun", nor a kind of word
+     PROBLEM: what's told is of words by name: not "adjectives agree with the noun", nor a kind of word (done: KINDS OF WORDS)
      PROBLEM: qui as who, whom and that is three uses, not one word understood; nor is its likeness to English's used
-     PROBLEM: reading doesn't mind laquelle of a garden: what the clause is about isn't known while it's read
+     (done: told so, qui means whom after a preposition, qui acts like who: TAI.h Relatives, grammar.txt means-person ...)
+     PROBLEM: reading doesn't mind laquelle of a garden: what the clause is about isn't known while it's read (done: OfIt,
+     Known2: what its words cost once the noun is known)
      PROBLEM: est allés, vue: a participle's agreement; tu dois, nous venons, nageons: verbs whose own forms weren't shown
-     PROBLEM: the future by the verb alone (mangera) is in no lesson
+     (done: the features verb (est or a) and obj (~2: what's done to, said before) with a tense's own word; lessons; g
+     becomes ge before o, told)
+     PROBLEM: the future by the verb alone (mangera) is in no lesson (done: 22 lessons; it says va manger, reads both)
+     (2026-12-22, second part. How a form is worked out: many-step changes vote, sureness counts more, one form heard in many
+     cells counts less each time, no change is likelier when little is known: Forms::Form. Of 180 sentences made afterwards,
+     80 of them of these new kinds: 178 read and 175 said as well (158 word for word), from 128 and 132)
+     PROBLEM: whether a rule learned (or told) of a word holds of another language's word like it isn't asked
+     PROBLEM: qui told to act like whom isn't learned so from lessons alone: its uses are still found one by one
+     PROBLEM: aboyons (aboie), jetons (jette): changes inside a stem by the ending, when no lesson shows that verb so
+     PROBLEM: "the garden in which two pigs eat" is read as which two pigs (Parser.h), and French made from it is wrong
+     PROBLEM: a sentence with dont takes up to 8 seconds to read (STEPS)
    6 Arabic, words too, with no C++ added for it: the real test, as the code was written knowing French (Chinese was the
      first choice; a friend of the user speaks Arabic and can check the lessons. Which Arabic, standard or a dialect: ask)
      It needs, so stages 1 and 2 must allow for:

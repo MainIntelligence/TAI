@@ -857,6 +857,37 @@ void RunApiTests(Tally& t, const std::string& dir) {
       t.Check(got == "laquelle feminine|lesquels<lequel many|lesquelles<lequel feminine many|bel<beau vowel|bel vowel|qui person P|que O|lequel thing|fixed qui|-|-|", "Tell: when a word is used", got);
       tai.learned.erase("tak");
     }
+    {  //Kinds of words told of (Learn.h KINDS OF WORDS), and words and letters English has too, meant as names (Mentioned)
+      tai.Forget();
+      std::string got;
+      for (const char* x : {"adjectives agree with the noun", "verbs agree with the subject", "articles do not change", "nouns that end in a are feminine", "the plural ends in s", "the feminine of adjectives ends in -a",
+                            "plural adjectives end in i", "the past ends in ed", "nouns end in n in the plural", "g becomes ge before a", "qui means whom after a preposition", "que means that for the object", "qui acts like who",
+                            "no means not", "sin means without", "adjectives agree with the dog", "nouns that end in a are big"}) {
+        Learned& l = tai.learned["tak"];
+        size_t e = l.toldEnds.size(), n = l.nounEnds.size(), u = l.uses.size(), a = l.agree.size(), f = l.still.size(), g = l.spells.size(), m = l.marks.size(), w = l.lessons.size();
+        bool ok = tai.Tell("tak", x);
+        if (!ok) { got += "-"; }
+        if (l.toldEnds.size() > e) { const auto& k = l.toldEnds.back(); got += k.cls + " " + k.value + " -" + k.end; }
+        if (l.nounEnds.size() > n) { got += "-" + l.nounEnds.begin()->first + " " + l.nounEnds.begin()->second; }
+        if (l.uses.size() > u) { const auto& k = l.uses.back(); got += k.word + (k.when.contains("is") ? " " + k.when.at("is") : "") + " " + k.part; }
+        if (l.agree.size() > a) { got += "agree"; }
+        if (l.still.size() > f) { got += "still " + *l.still.begin(); }
+        if (l.spells.size() > g) { const auto& k = l.spells.back(); got += k.from + ">" + k.to + "/" + k.before; }
+        if (l.marks.size() > m) { got += l.marks.back().word + " " + l.marks.back().what; }
+        if (l.lessons.size() > w) { got += l.lessons.back().form + "=" + TermStr(l.lessons.back().term); }
+        got += "|";
+      }
+      t.Check(got == "agree|agree|still determiner|-a feminine|kind PLURAL -s|quality feminine -a|quality PLURAL -i|verb PAST -ed|kind PLURAL -n|g>ge/a|qui person P|que O|qui person S|no not|sin=without|-|-|", "Tell: rules of kinds of words; words mentioned", got);
+      tai.learned.erase("tak");
+      std::vector<std::pair<std::string, std::string>> tests;  //which noun a clause goes with is told by its words: laquelle of a garden costs more
+      tai.ShowLessons("tak", dir + "/learn/regles.txt", &tests);
+      float right = 0, wrong = 0;
+      Learned& l = tai.learned["tak"];
+      l.Understand("le jardin dans lequel le chat dort est petit", &right);
+      l.Understand("le jardin dans laquelle le chat dort est petit", &wrong);
+      t.Check(right > 0 && wrong > right + 2, "Learned: a relative clause's words by its noun, read", std::to_string(right) + " " + std::to_string(wrong));
+      tai.learned.erase("tak");
+    }
     {  //A small decision learned (Choice.h): by what it goes, never by a word where a kind of word does, and how sure it is
       Choice c;
       for (int i = 0; i < 6; i++) { c.seen.push_back({{{"bpro", "pro"}, {"wb", std::to_string(i % 3)}}, "<"}); c.seen.push_back({{{"bpro", "long"}, {"wb", std::to_string(10 + i)}}, ">"}); }

@@ -144,6 +144,12 @@ struct Learned {
       std::ranges::sort(by);
       for (auto& [k, y] : by) { shorts[w].push_back(y); }
     }
+    std::set<std::string> cut;  //a language cuts words before the same sounds: n'était, so j'étais, unless je is heard whole there
+    for (auto& [w, as] : cutBefore) { if (as.size() > 1) { cut.insert(as.begin(), as.end()); } }
+    for (auto& [w, as] : cutBefore) {
+      if (std::ranges::none_of(as, [&](const std::string& a) { return cut.contains(a); })) { continue; }
+      for (const std::string& a : cut) { if (std::ranges::none_of(shorts[w], [&](const std::string& y) { return next[y].contains(a); })) { as.insert(a); } }
+    }
     for (Lesson& l : lessons) {
       l.toks = Plainly(l.heard);
       for (size_t i = 1; i < l.toks.size(); i++) { if (l.heard[i].starts_with("-") && !l.toks[i].starts_with("-")) { dashed.insert({Lower(l.toks[i - 1]), Lower(l.toks[i])}); } }
@@ -2739,7 +2745,7 @@ struct Learned {
   static constexpr float TURN = 7;  //more unlikely an order than this isn't tried
   static constexpr size_t PARTS = 4;  //readings of a part tried in what it's part of
   std::map<std::string, float> least;  //O|V<: the least that order costs, wherever it's likeliest
-  static constexpr int STEPS = 150000;  //pieces tried for a sentence
+  static constexpr int STEPS = 400000;  //pieces tried for a sentence
   uint32_t PlaceAt(Heard2& c, int tok, uint32_t m) const {
     for (size_t k = 0; k < c.at.size(); k++) { if (c.at[k] == m && c.tokAt[k] == tok) { return PlaceSym(k); } }
     c.at.push_back(m);
@@ -2984,7 +2990,10 @@ struct Learned {
           for (const char* y : {"O", "O2", "A", "E"}) { if (uint32_t x = get(y)) { rest[0].push_back(x); } }
           rest[0].insert(rest[0].end(), taken.begin(), taken.end());
           if (role == "rel" && s != ABOUT && !have.contains("P~") && !HasAbout(s) && rest[0].empty()) { rest = {{ABOUT}}; }
-          else if (rest[0].empty()) { rest.push_back({Gap()}); }
+          else if (rest[0].empty()) {
+            rest.push_back({Gap()});
+            if (role == "asked") { for (uint32_t x : silent["O"]) { if (Asks(x)) { rest.push_back({x}); } } }  //what he wants, where no word says what
+          }
           for (auto& r : rest) {
             std::vector<uint32_t> as = {s};
             as.insert(as.end(), r.begin(), r.end());
@@ -3023,6 +3032,7 @@ struct Learned {
         for (const Take& k : ts) { own += k.cost; }
         if (ts.empty()) { Keep(out, g); } else { judge(g.term, own); }
       }
+      if (j == i + 1) { for (const Take& k : c.one[i]) { if (k.word.empty() && k.type == "N" && (Pronoun(k.t) || Asks(k.t))) { Keep(out, {k.cost, k.t}); } } }  //one word: as below, whatever it is there (ce que le chien veut)
       return c.had[key] = out;
     }
     auto after = [&](const std::string& y) {  //the least a part's order with those before can cost

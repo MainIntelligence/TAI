@@ -171,6 +171,7 @@ fr: il n'a pas à manger => en: He does not have to eat.
 //Relatives after a preposition: lequel by the thing, qui for someone (grammar.txt relative-piped)
 en: the house in which I live is big => fr: La maison dans laquelle je vis est grande.
 en: the girl to whom I talked is tall => fr: La fille à qui j'ai parlé est grande.
+en: the man with whom you swim is tall => fr: L'homme avec qui tu nages est grand.
 fr: la maison dans laquelle j'habite est grande => en: The house I live in is big.
 fr: les chiens avec lesquels il court sont grands => en: The dogs he runs with are big.
 fr: l'homme auquel j'ai parlé est vieux => en: The man I talked to is old.
