@@ -163,7 +163,7 @@ void RunSayTests(const std::string& dir, Tai& tai, Tally& t) {
 void RunLearnTests(const std::string& dir, Tai& tai, Tally& t) {
   std::set<std::string> files;
   std::error_code ec;
-  for (const auto& f : std::filesystem::directory_iterator(dir + "/learn", ec)) { files.insert(f.path().string()); }
+  for (const auto& f : std::filesystem::directory_iterator(dir + "/learn", ec)) { if (f.is_regular_file()) { files.insert(f.path().string()); } }  //scored/: how far lessons alone get, not to be right
   t.Check(!files.empty(), "Data/learn has languages to learn");
   for (const std::string& f : files) {
     std::string lang = std::filesystem::path(f).stem().string();
@@ -177,6 +177,8 @@ void RunLearnTests(const std::string& dir, Tai& tai, Tally& t) {
       t.Check(said == form, lang + " say: " + means, "want: " + form + "\n  got:  " + said);
     }
   }
+  Tai::Score sc = tai.ScoreLessons("zop", dir + "/learn/zop.txt");
+  t.Check(sc.of > 10 && sc.read == sc.of && sc.said == sc.of, "a language's score");
   //Asking (Learn.h): one shown a few of ledo's lessons asks for the rest itself, answered by one shown them all
   const std::vector<Learned::Lesson> ls = tai.learned["ledo"].lessons;
   if (ls.size() < 40) { t.Check(false, "ledo has lessons to ask about"); return; }
@@ -1229,6 +1231,13 @@ int main(int argc, char** argv) {
       if (!tai.ShowLessons(argv[i + 1], argv[i + 2]) || (!nosave && !tai.SaveLessons())) { std::cerr << tai.err << "\n"; return 1; }  //kept with the mind (-nosave first: not)
       i += 2;
       if (i + 1 == argc) { std::cout << tai.learned[argv[i - 1]].lessons.size() << " lessons in " << argv[i - 1] << "\n"; return 0; }
+    }
+    else if (a == "-score" && i + 2 < argc) {  //-score french file [i/n]: how many of its sentences never shown are read and said (after -lessons)
+      int k = 1, n = 1;
+      if (i + 3 < argc && std::sscanf(argv[i + 3], "%d/%d", &k, &n) == 2 && (n < 1 || k < 1 || k > n)) { std::cerr << "no share " << argv[i + 3] << "\n"; return 1; }
+      Tai::Score s = tai.ScoreLessons(argv[i + 1], argv[i + 2], k - 1, n);
+      std::cout << "read " << s.read << " said " << s.said << " of " << s.of << "\n";
+      return 0;
     }
     else if (a == "-learnt" && i + 1 < argc) { for (const std::string& c : tai.Learnt(argv[i + 1])) { std::cout << c << "\n"; } return 0; }
     else if (a == "-constructions") { for (const std::string& c : tai.Constructions()) { std::cout << c << "\n"; } return 0; }
