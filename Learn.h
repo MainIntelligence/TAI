@@ -163,12 +163,12 @@ struct Learned {
       if (ClassOf(m) == "determiner") { ds.push_back({w, m}); }
     }
     for (auto& [w, ls] : in) {
-      if (ls.size() < 3 || two.contains(w)) { continue; }
+      if (ls.size() < 3 || two.contains(w) || std::ranges::any_of(two, [&](const auto& p) { return p.second.first == w || p.second.second == w; })) { continue; }  //half of another
       float top = 0;
       std::pair<std::string, std::string> pick;
       for (auto& [p, pm] : ps) {
         for (auto& [d, dm] : ds) {
-          if (p == w || d == w || beside.contains({p, d})) { continue; }
+          if (p == w || d == w || two.contains(p) || two.contains(d) || beside.contains({p, d})) { continue; }
           if (auto o = words.find(w); o != words.end() && std::ranges::any_of(o->second, [&](const auto& x) { return x.first != pm && x.first != dm; })) { continue; }  //it means something itself
           bool like = std::ranges::any_of(ds, [&](const auto& o) { return o.second == dm && o.first != d && beside.contains({p, o.first}); });  //de la
           if (!like) { continue; }
@@ -604,6 +604,7 @@ struct Learned {
     gender.clear();
     saidBy.clear();
     for (const Lesson& l : lessons) {
+      if (aside.contains(&l)) { continue; }
       Tree tr;
       Grow(l.term, tr);
       Align(l, links, tr);
@@ -857,6 +858,20 @@ struct Learned {
   void Eliminate(std::vector<Left>& left, Links& links) {
     std::map<std::string, std::set<uint32_t>> known;
     for (const Lesson& l : lessons) { if (l.toks.size() == 1 && Leaf(l.term) && !IsGap(l.term)) { known[Lower(l.toks[0])].insert(l.term); } }
+    for (size_t i = 0; i < lessons.size(); i++) {  //il y a: y is there, and nothing's there in there is a dog: SET PHRASES
+      const Lesson& l = lessons[i];
+      if (l.toks.size() < 2) { continue; }
+      Bag in;
+      Atoms(l.term, in);
+      for (const std::string& w : l.toks) {
+        auto k = known.find(Lower(w));
+        if (k == known.end()) { continue; }
+        for (auto& [m, n] : in) {  //white, said of a cat or of a man: English's two are one word here
+          if (Leaf(m) && !k->second.contains(m) && std::ranges::any_of(k->second, [&](uint32_t o) { return terms.Get(o).s && ClassOf(o) == ClassOf(m) && Speaker::NodeOf(o) != Speaker::NodeOf(m) && syms.Name(terms.Get(o).v) == syms.Name(terms.Get(m).v); })) { k->second.insert(m); }
+        }
+        if (std::ranges::all_of(k->second, [&](uint32_t m) { std::string c = ClassOf(m); return !in.contains(m) && (c == "adverb" || c == "kind" || c == "quality" || c == "verb"); })) { aside.insert(&l); left[i] = {}; break; }
+      }
+    }
     std::set<std::string> taught;  //these mean something else only if it's clear
     for (auto& [w, ms] : known) { taught.insert(w); }
     if (known.empty()) { return; }  //PROBLEM: shown no words alone, it's all by which are there together (Link)
@@ -1221,6 +1236,11 @@ struct Learned {
     for (int i = 0; i < 3 && Twos(); i++) { Fit1(); }  //what's two words is seen once the others are known
     tries = was;
     if (tries) { Fit1(); }
+    if (lessons.empty()) { return; }
+    Keeping words_;
+    Forming here(formedTags);
+    Phrases();
+    if (!literals.empty()) { Compose(said_); }  //what they say word by word shows how those words go: il y a, y before a
   }
   void Fit1() {
     Keeping words_;
@@ -1248,6 +1268,7 @@ struct Learned {
       goals[KindOf(l.term)]++;
     }
     Links base;
+    aside.clear();
     Eliminate(left, base);
     Fused(left);
     for (int off = 0; off <= tries; off++) { Link(left, base, off); }  //the likeliest first
@@ -1267,7 +1288,9 @@ struct Learned {
     Forming here(formedTags);
     Change(links);
     Supply();
+    literals.clear();
     Compose(links);
+    said_ = links;
   }
   //A lesson; false if it's one already had
   bool Add(const std::string& form, const std::string& means, uint32_t term) {
@@ -1939,15 +1962,17 @@ struct Learned {
     phrases.clear();
     std::map<std::string, int> parts;  //a part: times there
     for (const Lesson& l : lessons) {
-      if (Leaf(l.term) || l.toks.size() > 60) { continue; }
+      if (Leaf(l.term) || l.toks.size() > 60 || (aside.contains(&l) && !literals.contains(&l))) { continue; }
+      auto lit = literals.find(&l);
+      const uint32_t term = lit == literals.end() ? l.term : lit->second;
       Tree tr;
-      Grow(l.term, tr);
+      Grow(term, tr);
       Align(l, links, tr);
       all.push_back({&l, {}, {}, std::vector<bool>(l.toks.size()), {}});
       Told2& x = all.back();
       std::vector<int> tok;
       for (int i : tr.leaves) { tok.push_back(tr.n[i].tok); if (tok.back() >= 0) { x.used[tok.back()] = true; } }
-      uint32_t t = PlacedAll(l.term, x.at);
+      uint32_t t = PlacedAll(term, x.at);
       Placing here(x.at);
       std::function<void(uint32_t)> joins = [&](uint32_t k) {  //that (the dog, it ran): no part of its own, its word goes with one (qui)
         const Term& y = terms.Get(k);
@@ -2166,6 +2191,7 @@ struct Learned {
   std::string Composed(uint32_t t) {
     Fit();
     Forming with(formedTags);
+    t = InWords(t);
     std::vector<uint32_t> at;
     uint32_t p = PlacedAll(t, at);
     Placing here(at);
@@ -2553,6 +2579,11 @@ struct Learned {
   uint32_t Understand(const std::string& text, float* cost = nullptr) {
     Fit();
     Keeping words_;
+    uint32_t t = Literal(text, cost);
+    return t ? Usual(t) : 0;
+  }
+  uint32_t Literal(const std::string& text, float* cost = nullptr) {  //by its words
+    Keeping words_;
     for (const Lesson& l : lessons) { if (Leaf(l.term) && Lower(l.form) == Lower(text)) { if (cost) { *cost = 0; } return BareAll(l.term); } }  //a word alone: as told
     Forming with(formedTags);
     Heard2 c;
@@ -2579,6 +2610,151 @@ struct Learned {
     }
     if (cost) { *cost = top.cost; }
     return top.term ? BareAll(top.term) : 0;
+  }
+
+  /******************** SET PHRASES ***********************/
+  /* Some of what's said means more, or other, than its words put together: il y a un chien is, word by word, it has a
+     dog there, and there is a dog is what's meant. It's still made of its words: such a lesson is read by the rules
+     like any other, and what it comes to literally goes with what it usually means, what both have in common (a dog)
+     free to be anything (_1). So a phrase is known as well as its parts are, takes its tense and its not from the
+     same rules (il n'y a pas de chien, il y avait), and one whose words do mean what's said (how are you) needs
+     nothing kept. A lesson is such a one if it has a word taught by itself whose meaning isn't in it (y: there) */
+  struct Phrase { std::vector<Mem> literal; uint32_t usual = 0; int n = 1; std::string from; int with = -1; };  //literal: the parts of the clause that make it it; both with slots
+  //with: the slot a phrase round it goes with, if it isn't the clause: there is (a wolf in the garden)
+  std::vector<Phrase> set;
+  std::map<const Lesson*, uint32_t> literals;  //what they say by their words
+  std::set<const Lesson*> aside;  //lessons that are set phrases by a word taught
+  static uint32_t SlotSym(int i) { return MkSym(syms.Get("\x05" + std::to_string(i))); }
+  static int SlotNo(uint32_t t) { const Term& x = terms.Get(t); if (x.k != TK::Sym || x.s) { return -1; } const std::string& n = syms.Name(x.v); return n.starts_with("\x05") ? std::stoi(n.substr(1)) : -1; }
+  static bool Fits(uint32_t p, uint32_t t, std::map<int, uint32_t>& got) {  //is t like p, its slots being got?
+    if (int i = SlotNo(p); i >= 0) { auto [it, fresh] = got.insert({i, t}); return fresh || it->second == t; }
+    if (p == t) { return true; }
+    const Term &x = terms.Get(p), &y = terms.Get(t);
+    if (x.k != TK::App || y.k != TK::App || x.args.size() != y.args.size()) { return false; }
+    for (size_t i = 0; i < x.args.size(); i++) { if (!Fits(x.args[i], y.args[i], got)) { return false; } }
+    return true;
+  }
+  static uint32_t Filled(uint32_t p, const std::map<int, uint32_t>& got) { return Constructions::Map(p, [&](uint32_t s) -> uint32_t { auto it = got.find(SlotNo(s)); return it == got.end() ? 0 : it->second; }); }
+  static uint32_t Put2(uint32_t t, uint32_t from, uint32_t to) {  //t with to for each from
+    if (t == from) { return to; }
+    const Term& x = terms.Get(t);
+    if (x.k != TK::App) { return t; }
+    std::vector<uint32_t> a;
+    for (uint32_t k : x.args) { a.push_back(Put2(k, from, to)); }
+    return MkApp(a[0], std::vector<uint32_t>(a.begin() + 1, a.end()));
+  }
+  static bool Wraps(const Mem& m) { return m.type[0] == '@' || m.type == "not" || m.type == "adv" || m.type == "modal" || (m.type[0] == 'P' && !m.arg); }  //round the clause
+  static uint32_t Wrap(const std::vector<Mem>& ws, uint32_t t) {  //outermost first
+    for (size_t i = ws.size(); i-- > 0;) { if (ws[i].type[0] == 'P') { const Term& p = terms.Get(ws[i].t); t = MkApp(p.args[0], {t, p.args[1]}); } else { t = MkApp(ws[i].t, {t}); } }
+    return t;
+  }
+  static size_t Size(uint32_t t) { size_t n = 1; for (uint32_t a : terms.Get(t).args) { n += Size(a); } return n; }
+  Links said_;  //each meaning's words, as the lessons were last read
+  static bool Whole(uint32_t t) { const Term& x = terms.Get(t); return x.k == TK::Sym ? x.s || !syms.Name(x.v).ends_with("*") : std::ranges::all_of(x.args, Whole); }  //no word in it not known
+  void Phrases() {
+    set.clear();
+    std::vector<const Lesson*> ls(aside.begin(), aside.end());
+    ls.insert(ls.end(), phrases.begin(), phrases.end());
+    for (const Lesson* l : ls) {
+      uint32_t lit = Literal(l->form), t = BareAll(l->term);
+      if (!lit || lit == t || !Clausal(lit) || !Clausal(t) || !Whole(lit)) { continue; }  //PROBLEM: phrases that aren't clauses (tout à fait: all at made) aren't learned
+      Group g = Parted(lit, {});
+      if (!g.ok || g.kind != "clause") { continue; }
+      Phrase p{{}, t, 1, l->form};
+      for (const Mem& m : g.ms) {  //the time is as said, whichever it is
+        if (m.type[0] != '@') { p.literal.push_back(m); continue; }
+        std::vector<Mem> ws;
+        uint32_t k = p.usual;
+        bool same = false;
+        while (!same) {
+          Group u = Parted(k, {});
+          if (u.ms.empty() || !Wraps(u.ms[0]) || u.ms[0].type[0] == 'P') { break; }
+          k = terms.Get(k).args[1];
+          if (u.ms[0].t == m.t) { same = true; } else { ws.push_back(u.ms[0]); }
+        }
+        if (same) { p.usual = Wrap(ws, k); } else { p.literal.push_back(m); }
+      }
+      std::vector<Mem*> by;
+      uint32_t into = 0;
+      for (Mem& m : p.literal) { if (!Wraps(m) && m.type != "V" && !IsGap(m.t)) { by.push_back(&m); } }
+      int n = 0;
+      for (size_t i = p.literal.size(); i-- > 0;) {  //in the garden, which its words put with having, is with the wolf in what's meant
+        if (p.literal[i].type != "P" || p.literal[i].arg) { continue; }
+        const Term& q = terms.Get(p.literal[i].t);
+        Mem* m = nullptr;
+        for (Mem* k : by) { if (Put2(p.usual, MkApp(q.args[0], {k->t, q.args[1]}), k->t) != p.usual) { m = k; } }
+        if (!m) { continue; }
+        p.usual = Put2(p.usual, MkApp(q.args[0], {m->t, q.args[1]}), m->t);
+        into = m->t;
+        p.literal[i].type = "";
+      }
+      std::ranges::stable_sort(by, {}, [](const Mem* m) { return -(int)Size(m->t); });
+      for (Mem* m : by) { uint32_t u = Put2(p.usual, m->t, SlotSym(n)); if (u != p.usual) { if (m->t == into) { p.with = n; } p.usual = u; m->t = SlotSym(n++); } }
+      std::erase_if(p.literal, [](const Mem& m) { return m.type.empty(); });
+      if (!n) { continue; }  //nothing in common: PROBLEM: said whole, always the same (s'il vous plaît), it isn't learned
+      auto same = [&](const Phrase& q) { return q.usual == p.usual && q.literal.size() == p.literal.size() && std::ranges::equal(q.literal, p.literal, [](const Mem& a, const Mem& b) { return a.type == b.type && a.t == b.t; }); };
+      if (auto it = std::ranges::find_if(set, same); it != set.end()) { it->n++; it->with = std::max(it->with, p.with); } else { set.push_back(p); }
+      literals[l] = lit;
+    }
+    std::ranges::stable_sort(set, {}, [](const Phrase& p) { return -(int)p.literal.size(); });  //the most particular first
+  }
+  //What t, read by its words, is usually said for
+  uint32_t Usual(uint32_t t) const {
+    const Term& x = terms.Get(t);
+    if (x.k != TK::App || set.empty()) { return t; }
+    if (Clausal(t)) {
+      Group g = Parted(t, {});
+      for (const Phrase& p : set) {
+        if (!g.ok) { break; }
+        std::map<int, uint32_t> got;
+        std::vector<Mem> rest = g.ms;
+        bool ok = true;
+        for (const Mem& m : p.literal) {
+          auto it = std::ranges::find_if(rest, [&](const Mem& r) { std::map<int, uint32_t> b = got; if (r.type != m.type || !Fits(m.t, r.t, b)) { return false; } got = b; return true; });
+          if (it == rest.end()) { ok = false; break; }
+          rest.erase(it);
+        }
+        if (!ok || !std::ranges::all_of(rest, Wraps)) { continue; }
+        for (auto& [i, v] : got) { v = Usual(v); }
+        if (p.with >= 0) {
+          for (size_t i = rest.size(); i-- > 0;) { if (rest[i].type == "P") { const Term& q = terms.Get(rest[i].t); got[p.with] = MkApp(q.args[0], {got[p.with], q.args[1]}); } }
+          std::erase_if(rest, [](const Mem& m) { return m.type == "P"; });
+        }
+        return Wrap(rest, Filled(p.usual, got));
+      }
+    }
+    std::vector<uint32_t> a;
+    for (uint32_t k : x.args) { a.push_back(Usual(k)); }
+    return MkApp(a[0], std::vector<uint32_t>(a.begin() + 1, a.end()));
+  }
+  //The words that usually mean t, taken literally: there is a dog: it has a dog there
+  uint32_t InWords(uint32_t t) const {
+    const Term& x = terms.Get(t);
+    if (x.k != TK::App || set.empty()) { return t; }
+    if (Clausal(t)) {
+      for (const Phrase& p : set) {
+        std::vector<Mem> ws;
+        for (uint32_t k = t;;) {
+          if (std::map<int, uint32_t> got; Fits(p.usual, k, got)) {
+            for (auto& [i, v] : got) { v = InWords(v); }
+            std::vector<Mem> in;
+            std::vector<uint32_t> as;
+            uint32_t v = 0;
+            for (Mem m : p.literal) { m.t = Filled(m.t, got); if (Wraps(m)) { in.push_back(m); } else if (m.type == "V") { v = m.t; } else { as.push_back(m.t); } }
+            in.insert(in.begin(), ws.begin(), ws.end());
+            std::ranges::stable_sort(in, {}, [](const Mem& m) { return m.type == "adv" ? 0 : 1; });
+            return Wrap(in, MkApp(v, as));
+          }
+          Group g = Parted(k, {});
+          if (!g.ok || g.ms.empty() || !Wraps(g.ms[0])) { break; }
+          ws.push_back(g.ms[0]);
+          k = terms.Get(k).args[1];
+        }
+      }
+    }
+    std::vector<uint32_t> a;
+    for (uint32_t k : x.args) { a.push_back(InWords(k)); }
+    return MkApp(a[0], std::vector<uint32_t>(a.begin() + 1, a.end()));
   }
 
   /******************** ASKING ***********************/
