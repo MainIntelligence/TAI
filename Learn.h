@@ -229,40 +229,45 @@ struct Learned {
   struct Placing { const std::vector<uint32_t>* was = places; Placing(const std::vector<uint32_t>& p) { places = &p; } ~Placing() { places = was; } };
   static uint32_t PlaceSym(int i) { return MkSym(syms.Get("\x04" + std::to_string(i))); }
   static int PlaceOf(uint32_t t) {
-    Term x = terms.Get(t);
-    if (!places || x.k != TK::Sym || x.s) { return -1; }
+    if (!places) { return -1; }
+    static std::vector<int> known;  //by term, which never changes: 0 not looked at, 1 no place, else its number + 2
+    if (t < known.size() && known[t]) { return known[t] - 2; }
+    const Term& x = terms.Get(t);
     const std::string& n = syms.Name(x.v);
-    return n.starts_with("\x04") ? std::stoi(n.substr(1)) : -1;
+    int i = x.k == TK::Sym && !x.s && n.starts_with("\x04") ? std::stoi(n.substr(1)) : -1;
+    if (t >= known.size()) { known.resize(t + t / 2 + 1024); }
+    known[t] = i + 2;
+    return i;
   }
   static uint32_t Bare(uint32_t t) { int i = PlaceOf(t); return i < 0 ? t : (*places)[i]; }
   static uint32_t BareAll(uint32_t t) { return Constructions::Map(t, [](uint32_t s) { return Bare(s); }); }
   static uint32_t Placed(uint32_t t, std::vector<uint32_t>& at) {  //t with its words as places; at: which word each is (every leaf counts one)
-    Term x = terms.Get(t);
+    const Term& x = terms.Get(t);
     if (x.k != TK::App) { at.push_back(t); return ClassOf(t).empty() ? t : PlaceSym(at.size() - 1); }
     std::vector<uint32_t> a;
     for (uint32_t k : x.args) { a.push_back(Placed(k, at)); }
     return MkApp(a[0], std::vector<uint32_t>(a.begin() + 1, a.end()));
   }
-  static uint32_t Head(uint32_t t) { Term x = terms.Get(t); return x.k == TK::App ? x.args[0] : t; }
+  static uint32_t Head(uint32_t t) { const Term& x = terms.Get(t); return x.k == TK::App ? x.args[0] : t; }
   static bool Leaf(uint32_t t) { return terms.Get(t).k == TK::Sym; }
-  static bool IsGap(uint32_t t) { t = Bare(t); Term x = terms.Get(t); return x.k == TK::Sym && x.v == SYM_GAP; }
+  static bool IsGap(uint32_t t) { t = Bare(t); const Term& x = terms.Get(t); return x.k == TK::Sym && x.v == SYM_GAP; }
   static std::string Tag(uint32_t t) {  //PAST, QUESTION ..., "" if t isn't one
     t = Bare(t);
-    Term x = terms.Get(t);
+    const Term& x = terms.Get(t);
     std::string n = x.k == TK::Sym && !x.s ? syms.Name(x.v) : "";
     return !n.empty() && std::ranges::all_of(n, [](unsigned char c) { return std::isupper(c); }) ? n : "";
   }
-  static bool Name(uint32_t t) { t = Bare(t); Term x = terms.Get(t); return x.k == TK::Sym && !x.s && x.v != SYM_GAP && Tag(t).empty(); }  //John*, 3
+  static bool Name(uint32_t t) { t = Bare(t); const Term& x = terms.Get(t); return x.k == TK::Sym && !x.s && x.v != SYM_GAP && Tag(t).empty(); }  //John*, 3
   static std::string Plain(uint32_t t) { t = Bare(t); std::string n = syms.Name(terms.Get(t).v); while (n.ends_with("*")) { n.pop_back(); } return n; }
   static bool Asks(uint32_t t) {  //is there a question word in t?
     t = Bare(t);
     if (t == ABOUT || t == WHO) { return false; }
-    Term x = terms.Get(t);
+    const Term& x = terms.Get(t);
     if (x.k == TK::Sym) { return x.s && Speaker::IsClass(t, "wh"); }
     return std::ranges::any_of(x.args, [](uint32_t a) { return Asks(a); });
   }
   static bool AsksHere(uint32_t t) {  //not in a clause within it (the wolf that sang)
-    Term x = terms.Get(t);
+    const Term& x = terms.Get(t);
     if (x.k == TK::Sym) { return Asks(t); }
     return std::ranges::any_of(x.args, [](uint32_t a) { return !Clausal(a) && AsksHere(a); });
   }
@@ -279,8 +284,17 @@ struct Learned {
     return out;
   }
   //The class of words t is one of, as a slot's kind; "" for what's always its own word (a tense, not)
+  /* The class of a word is asked for over and over while fitting and reading, when the dictionary stays as it is: kept
+     for as long as one of these is there */
+  struct Keeping { static inline int deep = 0; static inline const std::set<std::string>* of = nullptr; static inline std::unordered_map<uint32_t, std::string> had; Keeping() { if (!deep++) { had.clear(); } } ~Keeping() { deep--; } };
   static std::string ClassOf(uint32_t t) {
     t = Bare(t);
+    if (!Keeping::deep) { return ClassOnce(t); }
+    if (Keeping::of != formed) { Keeping::had.clear(); Keeping::of = formed; }
+    auto it = Keeping::had.find(t);
+    return it != Keeping::had.end() ? it->second : Keeping::had[t] = ClassOnce(t);
+  }
+  static std::string ClassOnce(uint32_t t) {
     if (formed) { if (std::string g = Tag(t); !g.empty() && formed->contains(g)) { return "=" + g; } }
     if (IsGap(t) || !Tag(t).empty()) { return ""; }
     if (Name(t)) { return "thing"; }
@@ -295,7 +309,7 @@ struct Learned {
   /* What t is: thing, kind (a noun with nothing said of which), quality, event (what happens, no when), statement (an
      event with its time, or that it can be), question, command, phrase (to the dog) */
   static std::string KindOf(uint32_t t) {
-    Term x = terms.Get(t);
+    const Term& x = terms.Get(t);
     if (x.k != TK::App) { return ClassOf(t); }
     uint32_t h = x.args[0], a = x.args.size() > 1 ? x.args[1] : 0;
     std::string g = Tag(h), c = Leaf(h) ? ClassOf(h) : KindOf(h);
@@ -331,7 +345,7 @@ struct Learned {
      open: t is a part of something not known yet: what's outside it is "?" */
   struct Noun { uint32_t word = 0; std::string num; };
   static Noun HeadNoun(uint32_t t) {
-    Term x = terms.Get(t);
+    const Term& x = terms.Get(t);
     if (x.k != TK::App) { return {Bare(t), ClassOf(t) == "thing" ? Person(t).second : ""}; }
     uint32_t h = x.args[0];
     std::string g = Tag(h), c = Leaf(h) ? ClassOf(h) : KindOf(h);
@@ -350,17 +364,17 @@ struct Learned {
   }
   static bool Pronoun(uint32_t t) { return Leaf(t) && Speaker::NodeOf(Bare(t)) && tree.BranchNode(Speaker::NodeOf(Bare(t))) == CORE(pronoun); }
   static uint32_t SubjectOf(uint32_t t) {  //who does what t says is done
-    Term x = terms.Get(t);
+    const Term& x = terms.Get(t);
     if (x.k != TK::App || x.args.size() < 2) { return 0; }
     return Leaf(x.args[0]) && ClassOf(x.args[0]) == "verb" ? x.args[1] : SubjectOf(x.args[1]);
   }
   static uint32_t VerbOf(uint32_t t) {  //what t says is done
-    Term x = terms.Get(t);
+    const Term& x = terms.Get(t);
     if (x.k != TK::App || x.args.size() < 2) { return 0; }
     return Leaf(x.args[0]) && ClassOf(x.args[0]) == "verb" ? Bare(x.args[0]) : VerbOf(x.args[1]);
   }
   static uint32_t VerbIn(uint32_t t) {  //the verb of the clause in t's: I want to see: seeing
-    Term x = terms.Get(t);
+    const Term& x = terms.Get(t);
     if (x.k != TK::App) { return 0; }
     if (Leaf(x.args[0]) && ClassOf(x.args[0]) == "verb") { return x.args.size() > 2 ? VerbOf(x.args[2]) : 0; }
     return x.args.size() > 1 ? VerbIn(x.args[1]) : 0;
@@ -391,7 +405,7 @@ struct Learned {
     if (std::string& v = f["verb"]; v.starts_with("v")) { auto a = apart.find(ClassOf(w)); v = a != apart.end() && a->second.contains(std::stoul(v.substr(1))) ? "1" : ""; }
   }
   static void Walk(uint32_t t, Feats f, std::map<int, Feats>& out) {
-    Term x = terms.Get(t);
+    const Term& x = terms.Get(t);
     auto noun = [](Feats& f, uint32_t of) {  //an adjective or determiner goes with a noun
       Noun n = HeadNoun(of);
       f["who"] = n.word && Speaker::NodeOf(n.word) && (Pronoun(n.word) || tree.IsAnc(Speaker::NodeOf(n.word), CORE(person))) ? "person" : "";
@@ -574,13 +588,13 @@ struct Learned {
   //How words change, from the lessons as the way chosen reads them
   std::map<std::pair<std::string, uint32_t>, std::pair<int, int>> saidBy;  //a tense, a verb: times a word said it, times the verb alone (il a mangé, il voulait)
   static std::string TenseOf(uint32_t t) {  //the first tag of a statement said in or by itself: PAST
-    Term x = terms.Get(t);
+    const Term& x = terms.Get(t);
     if (x.k != TK::App) { return ""; }
     std::string g = Leaf(x.args[0]) ? Tag(x.args[0]) : "";
     return g.empty() || g == "QUESTION" ? (x.args.size() > 1 ? TenseOf(x.args[1]) : "") : g;
   }
   static bool HasPlace(uint32_t t, const std::string& g) {  //is tag g in t a place (a word)?
-    Term x = terms.Get(t);
+    const Term& x = terms.Get(t);
     if (x.k != TK::App) { return PlaceOf(t) >= 0 && Tag(t) == g; }
     return std::ranges::any_of(x.args, [&](uint32_t a) { return HasPlace(a, g); });
   }
@@ -669,7 +683,7 @@ struct Learned {
   static constexpr float LINK_MIN = 0.5f, FORM_MIN = 0.7f, WRONG = 0.25f, SURE = 0.9f;  //WRONG: how much of what's heard of a word may be mistaken
   static constexpr int WAYS = 200, OFF = 3;  //ways tried at most, and how many of their choices aren't the likeliest
   static void Atoms(uint32_t t, Bag& out) {
-    Term x = terms.Get(t);
+    const Term& x = terms.Get(t);
     if (x.k == TK::Sym) { if (!IsGap(t)) { out[t]++; } return; }
     for (uint32_t a : x.args) { Atoms(a, out); }
   }
@@ -947,7 +961,7 @@ struct Learned {
   static int Grow(uint32_t t, Tree& tr) {
     int me = tr.n.size();
     tr.n.push_back({t});
-    Term x = terms.Get(t);
+    const Term& x = terms.Get(t);
     if (x.k != TK::App) { tr.leaves.push_back(me); return me; }
     for (uint32_t a : x.args) { int k = Grow(a, tr); tr.n[me].kids.push_back(k); }
     return me;
@@ -1209,6 +1223,7 @@ struct Learned {
     if (tries) { Fit1(); }
   }
   void Fit1() {
+    Keeping words_;
     best.clear();
     tried = 0;
     words.clear();
@@ -1312,7 +1327,7 @@ struct Learned {
   static void Parts(uint32_t m, std::map<std::string, std::string>& out, const std::string& as = "") {
     std::string s = Constructions::SlotOf(m);
     if (!s.empty()) { if (!as.empty()) { out[s] = as; } return; }
-    Term x = terms.Get(m);
+    const Term& x = terms.Get(m);
     if (x.k != TK::App) { return; }
     std::string h = Constructions::SlotOf(x.args[0]);
     size_t n = x.args.size();
@@ -1358,7 +1373,7 @@ struct Learned {
       int own = 0;
       std::string w;
       for (const Part& p : r.parts) { if (p.slot.empty()) { own++; w = p.word; } }
-      Term x = terms.Get(r.meaning);
+      const Term& x = terms.Get(r.meaning);
       if (own == 1 && x.k == TK::App && KindOf(r.meaning) == "statement") { when[Tag(x.args[0])] = w; }
     }
     for (const Mark& m : marks) { if ((m.what == "PAST" || m.what == "PRESENT" || m.what == "FUTURE") && !when.contains(m.what)) { when[m.what] = m.word; } }
@@ -1596,7 +1611,7 @@ struct Learned {
     if (std::string s = Constructions::SlotOf(p); !s.empty()) { return f.insert({s, t}).second; }
     if (p == t) { return true; }
     if (p == Bare(t)) { return ClassOf(t)[0] != '='; }  //a tense to be said by its word isn't left unsaid
-    Term x = terms.Get(p), y = terms.Get(t);
+    const Term& x = terms.Get(p), y = terms.Get(t);
     if (x.k != TK::App || y.k != TK::App || x.args.size() != y.args.size()) { return false; }
     for (size_t i = 0; i < x.args.size(); i++) { if (!Match(x.args[i], y.args[i], f)) { return false; } }
     return true;
@@ -1870,13 +1885,13 @@ struct Learned {
 
   /******************** LEARNING TO COMPOSE ***********************/
   static bool Taken(const Mem& m) { return m.type != "P~" && (m.type.ends_with("~") || m.type.ends_with("=")); }  //from outside: nothing of its own is said of it
-  static void Again(uint32_t t, std::set<int>& out) { Term x = terms.Get(t); if (x.k != TK::App) { out.insert(PlaceOf(t)); return; } for (uint32_t a : x.args) { Again(a, out); } }  //the places in t
+  static void Again(uint32_t t, std::set<int>& out) { const Term& x = terms.Get(t); if (x.k != TK::App) { out.insert(PlaceOf(t)); return; } for (uint32_t a : x.args) { Again(a, out); } }  //the places in t
   struct Piece2 { Group g; Outside o; std::vector<unsigned long long> on; int depth = 0; };  //of a lesson: on: which words each part is said by
   static void Pieces(uint32_t t, const Outside& o, const std::vector<int>& tok, std::vector<Piece2>& out, int depth) {
     if (Leaf(t)) { return; }
     Piece2 p{Parted(t, o), o, {}, depth};
     std::function<unsigned long long(uint32_t)> by = [&](uint32_t x) -> unsigned long long {
-      Term y = terms.Get(x);
+      const Term& y = terms.Get(x);
       if (y.k != TK::App) { int i = PlaceOf(x); return i >= 0 && tok[i] >= 0 && tok[i] < 63 ? 1ull << tok[i] : 0; }
       unsigned long long s = 0;
       for (uint32_t a : y.args) { s |= by(a); }
@@ -1888,7 +1903,7 @@ struct Learned {
   }
   std::vector<const Lesson*> phrases;  //lessons whose words don't mean, put together, what they say (SET PHRASES)
   static uint32_t PlacedAll(uint32_t t, std::vector<uint32_t>& at) {  //as Placed, tags and not too
-    Term x = terms.Get(t);
+    const Term& x = terms.Get(t);
     if (x.k != TK::App) { at.push_back(t); return IsGap(t) ? t : PlaceSym(at.size() - 1); }
     std::vector<uint32_t> a;
     for (uint32_t k : x.args) { a.push_back(PlacedAll(k, at)); }
@@ -1897,6 +1912,13 @@ struct Learned {
   static std::string Shape2(const Group& g) {
     std::string s;
     for (const Mem& m : g.ms) { std::string y = m.type.substr(0, m.type.find_first_of("~=")); if (y == "S" || y == "O" || y == "O2" || y == "A" || y == "E" || y == "S_" || y == "O_" || y == "P") { s += (s.empty() ? "" : " ") + (y == "S_" ? "S" : y == "P" && !m.arg ? "round" : y); } }
+    return s;
+  }
+  static std::string Round(const Group& g) {  //what a thing has with it besides its words: a phrase, a clause, an owner
+    std::set<std::string> ys;
+    for (const Mem& m : g.ms) { if (m.type == "P" || m.type == "rel" || m.type.starts_with("own")) { ys.insert(m.type); } }
+    std::string s;
+    for (const std::string& y : ys) { s += (s.empty() ? "" : " ") + y; }
     return s;
   }
   static std::string Tags(const Group& g) {
@@ -1928,7 +1950,7 @@ struct Learned {
       uint32_t t = PlacedAll(l.term, x.at);
       Placing here(x.at);
       std::function<void(uint32_t)> joins = [&](uint32_t k) {  //that (the dog, it ran): no part of its own, its word goes with one (qui)
-        Term y = terms.Get(k);
+        const Term& y = terms.Get(k);
         if (y.k != TK::App) { return; }
         if (y.args.size() == 3 && Leaf(y.args[0]) && KindOf(k) != "phrase" && !Clausal(y.args[1]) && Clausal(y.args[2]) && ClassOf(y.args[0]) != "conjunction" && ClassOf(y.args[0]) != "verb") {
           if (int i = PlaceOf(y.args[0]); i >= 0 && tok[i] >= 0) { x.used[tok[i]] = false; tok[i] = -1; }
@@ -2025,6 +2047,7 @@ struct Learned {
         if (f.contains("wh")) { wraps[g.kind + " " + x.ps[j].o.role + " wh"][Tags(g)]++; }  //what does it eat: a question
         wraps[g.kind][Tags(g)]++;
         for (size_t a = 0; a < g.ms.size(); a++) { for (size_t b = a + 1; b < g.ms.size(); b++) { nests[g.ms[a].type + ">" + g.ms[b].type]++; } }
+        if (g.kind == "thing") { shapes["thing"][Round(g)]++; }
         for (const Mem& m : g.ms) { if (m.type == "N") { shapes["N" + std::to_string(Bare(m.t))][f.contains("num") && f.at("num") == "many" ? "many" : "one"]++; } }
         for (const Mem& m : g.ms) { if (m.type == "V") { shapes[std::to_string(Bare(m.t))][Shape2(g)]++; shapes[""][Shape2(g)]++; } }
       }
@@ -2154,7 +2177,7 @@ struct Learned {
   /* The same rules the other way: what each stretch of words could be the parts of, put together into a meaning, and
      that meaning judged by what saying it so would cost (Costs): so nothing is understood by a rule it wouldn't be said
      by. A part left unsaid (the tense, the, who a command is to) is tried each way it may be */
-  struct Take { std::string type; uint32_t t = 0; std::string word; float cost = 0; int at = 0; };  //a stretch as a part: t its meaning, or word: one that goes with a part of that type
+  struct Take { std::string type; uint32_t t = 0; std::string word; float cost = 0; int at = 0; float low = 0; };  //a stretch as a part: t its meaning, or word: one that goes with a part of that type
   struct Heard2 { std::vector<std::string> toks, heard; std::vector<uint32_t> at; std::vector<int> tokAt; std::map<std::tuple<std::string, std::string, int, int>, Gots> had; std::vector<std::vector<Take>> one; int left = 0; std::map<std::tuple<std::string, std::string, int, int>, std::map<uint32_t, std::vector<Take>>> how; };  //how: the parts a thing was put together from
   static constexpr float MARGIN = 8;  //a reading of a stretch this much worse than its best isn't tried
   static constexpr float TURN = 9;  //more unlikely an order than this isn't tried
@@ -2195,7 +2218,7 @@ struct Learned {
         for (auto& [type, r] : said) {
           for (auto& [how, n] : r.nodes.empty() ? std::map<std::string, float>() : r.nodes[0].n) {
             if (n < 2 && r.nodes[0].all > 20) { continue; }  //once: some lesson misread
-            for (const std::string& x : SplitTrim(how, ' ')) { if ((x == code && !code.empty()) || x.substr(0, x.find('\x07')) == y) { if (had.insert({type, x}).second) { out.push_back({type, 0, x, 0, (int)i}); } } }
+            for (const std::string& x : SplitTrim(how, ' ')) { if ((x == code && !code.empty()) || x.substr(0, x.find('\x07')) == y) { if (had.insert({type, x}).second) { out.push_back({type, 0, x, 0, (int)i, r.Least(x)}); } } }
           }
         }
       }
@@ -2292,6 +2315,12 @@ struct Learned {
       if (w != wraps.end()) { for (auto& [k, m] : w->second) { all += m; n += k == tags ? m : 0; } }
       cost -= std::log((n + 0.05f) / (all + 1.0f));
       if (kind == "thing") {  //milk: never many
+        if (auto it = shapes.find("thing"); it != shapes.end()) {
+          std::string s = Round(g);
+          float a = 0, b = 0;
+          for (auto& [x, m] : it->second) { a += m; b += x == s ? m : 0; }
+          cost -= std::log((b + 0.05f) / (a + 1));
+        }
         for (const Mem& m : g.ms) {
           if (m.type != "N") { continue; }
           auto it = shapes.find("N" + std::to_string(Bare(m.t)));
@@ -2312,7 +2341,7 @@ struct Learned {
         n /= n + 2;
         cost -= std::log(std::max(n * share(v) + (1 - n) * share(""), 0.001f));
       }
-      Term x = terms.Get(t);
+      const Term& x = terms.Get(t);
       Keep(out, {cost, t, FORM_W * Misformed(t, c.heard, c.tokAt, open || kind != "clause")});
       if (kind == "thing") { if (auto h = c.how[key].insert({t, ts}); !h.second && std::ranges::any_of(out, [&](const Got& g) { return g.term == t && g.cost == cost; })) { h.first->second = ts; } }
     };
@@ -2335,6 +2364,9 @@ struct Learned {
         if (kind == "thing" && k.type != "N") { if (k.type != "of") { ws.push_back({k.type, k.t}); } }
         if (kind == "clause" && k.type[0] == 'P' && taken.contains(k.t)) { continue; }
         if (kind == "clause" && (k.type == "not" || k.type == "modal" || k.type == "adv" || k.type[0] == 'P' || k.type[0] == '@')) { ws.push_back({k.type, k.t}); }
+      }
+      if (kind == "clause" && !have.contains("not")) {  //mei: did not, in a word
+        for (const Take& k : ts) { if (k.word.empty() && k.type[0] == '@' && fused.contains(Lower(c.toks[k.at]))) { ws.push_back({"not", Parser::WordOfNode(CORE(not_))}); break; } }
       }
       if (kind == "phrase") {
         uint32_t t = get("T"), p = get("prep");
@@ -2442,7 +2474,7 @@ struct Learned {
         if (turn > TURN) { return; }
         bool fresh = have.insert(mark).second;
         ts.push_back(k);
-        go(end, cost + k.cost + turn);
+        go(end, cost + k.cost + k.low + turn);
         ts.pop_back();
         if (fresh) { have.erase(mark); }
       };
@@ -2487,6 +2519,7 @@ struct Learned {
   std::map<std::string, std::vector<uint32_t>> silent;  //a part: the words it is when it isn't said
   uint32_t Understand(const std::string& text, float* cost = nullptr) {
     Fit();
+    Keeping words_;
     for (const Lesson& l : lessons) { if (Leaf(l.term) && Lower(l.form) == Lower(text)) { if (cost) { *cost = 0; } return BareAll(l.term); } }  //a word alone: as told
     Forming with(formedTags);
     Heard2 c;
@@ -2507,6 +2540,7 @@ struct Learned {
     }
     if (std::getenv("TAI_GOTS")) {  //FOR TESTING
       for (auto& [k, gs] : c.had) { if (gs.empty()) { continue; } auto& [kind, role, i, j] = k; std::cerr << kind << " " << role << " "; for (int x = i; x < j; x++) { std::cerr << c.toks[x] << " "; } std::cerr << "\n"; for (const Got& g : gs) { std::cerr << "     " << g.cost << " + " << g.forms << "  " << TermStr(BareAll(g.term)) << "\n"; } }
+      for (size_t i = 0; i < c.one.size(); i++) { std::cerr << "TAKE " << c.toks[i]; for (const Take& k : c.one[i]) { std::cerr << "  " << k.type << (k.word.empty() ? " " + TermStr(BareAll(k.t)) : ":" + k.word) << " " << k.cost + k.low; } std::cerr << "\n"; }
       std::cerr << "steps left " << c.left << "\n";
     }
     if (cost) { *cost = top.cost; }
@@ -2529,7 +2563,7 @@ struct Learned {
   struct Seat { uint32_t verb; std::string role; auto operator<=>(const Seat&) const = default; };  //under this verb, in this role
   static void Seats(uint32_t t, std::map<int, Seat>& out, uint32_t verb = 0, const std::string& role = "") {
     if (int i = PlaceOf(t); i >= 0) { out[i] = {verb, role}; return; }
-    Term y = terms.Get(t);
+    const Term& y = terms.Get(t);
     if (y.k != TK::App) { return; }
     std::string c = Leaf(y.args[0]) ? ClassOf(y.args[0]) : "";
     Seats(y.args[0], out, 0, c == "verb" ? "verb" + std::to_string(y.args.size() - 1) : "");
@@ -2540,7 +2574,7 @@ struct Learned {
     }
   }
   static uint32_t Shorter(uint32_t t) {  //t without what's said of its things (big), or where it was
-    Term y = terms.Get(t);
+    const Term& y = terms.Get(t);
     if (y.k != TK::App) { return t; }
     std::string c = Leaf(y.args[0]) ? ClassOf(y.args[0]) : "";
     if ((c == "quality" && y.args.size() == 2) || (c == "preposition" && y.args.size() == 3)) { return Shorter(y.args[1]); }
@@ -2607,7 +2641,7 @@ struct Learned {
       }
       if (!ok) { continue; }
       auto swap = [&](uint32_t t, auto&& self) -> uint32_t {
-        Term y = terms.Get(t);
+        const Term& y = terms.Get(t);
         if (y.k != TK::App) { return put.contains(t) ? put[t] : Bare(t); }
         if (y.args.size() == 2 && y.args[0] == PLURAL && many.contains(y.args[1])) { return self(y.args[1], self); }  //one of them
         if (y.args.size() == 2 && ClassOf(y.args[0]) == "determiner" && Speaker::NodeOf(y.args[0]) != Core::Find(tree, "a", "") && many.contains(y.args[1])) { return MkApp(Bare(y.args[0]), {MkApp(PLURAL, {self(y.args[1], self)})}); }
@@ -2616,7 +2650,7 @@ struct Learned {
         return MkApp(a[0], std::vector<uint32_t>(a.begin() + 1, a.end()));
       };
       uint32_t t = swap(p, swap);
-      Term x = terms.Get(t);
+      const Term& x = terms.Get(t);
       if ((x.args[0] == PAST || x.args[0] == PRESENT) && rnd() < (one ? changed ? 0 : 1 : 0.3f)) { t = MkApp(x.args[0] == PAST ? PRESENT : PAST, {x.args[1]}); }
       if (had.insert(t).second) { out.push_back(t); }
     }

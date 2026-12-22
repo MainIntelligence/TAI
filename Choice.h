@@ -75,6 +75,17 @@ struct Choice {
     return std::max(p, LEAST);
   }
   static constexpr float LEAST = 0.002f, EKE = 0.3f;
+  //The least a word among how it's said can cost, wherever it's likeliest
+  float Least(const std::string& w) const {
+    float p = LEAST;
+    for (const Node& n : nodes) {
+      if (n.yes >= 0) { continue; }
+      float s = EKE;
+      for (auto& [how, k] : n.n) { if ((" " + how + " ").contains(" " + w + " ")) { s += k; } }
+      p = std::max(p, s / (n.all + EKE));
+    }
+    return -std::log(p);
+  }
   template<class F> std::string Most(const F& f) const {
     if (nodes.empty()) { return ""; }
     const Node& n = nodes[At(f)];

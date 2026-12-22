@@ -1,4 +1,6 @@
 #pragma once
+#include <deque>
+#include <unordered_set>
 #include <cctype>
 #include <map>
 #include <string>
@@ -23,19 +25,37 @@ struct Term {
 };
 
 struct TermMap {
-  std::vector<Term> terms{Term{}};
-  std::map<std::tuple<TK, uint32_t, uint32_t, std::vector<uint32_t>>, uint32_t> ids;
+  std::deque<Term> terms = std::deque<Term>(1);  //a deque: what Get gives stays where it is while more are made
+  //std::map<std::tuple<TK, uint32_t, uint32_t, std::vector<uint32_t>>, uint32_t> ids;
+  struct Same {  //the terms are their own keys: found by what's in them
+    using is_transparent = void;
+    const std::deque<Term>* of;
+    static size_t Of(TK k, uint32_t v, uint32_t s, const std::vector<uint32_t>& args) {
+      size_t h = ((size_t)k * 31 + v) * 0x9E3779B97F4A7C15ull + s;
+      for (uint32_t a : args) { h = (h ^ (h >> 29) ^ a) * 0xBF58476D1CE4E5B9ull; }
+      return h ^ (h >> 32);
+    }
+    size_t operator()(uint32_t i) const { const Term& t = (*of)[i]; return Of(t.k, t.v, t.s, t.args); }
+    size_t operator()(const Term& t) const { return Of(t.k, t.v, t.s, t.args); }
+    static bool Eq(const Term& a, const Term& b) { return a.k == b.k && a.v == b.v && a.s == b.s && a.args == b.args; }
+    bool operator()(uint32_t a, uint32_t b) const { return a == b; }
+    bool operator()(const Term& a, uint32_t b) const { return Eq(a, (*of)[b]); }
+    bool operator()(uint32_t a, const Term& b) const { return Eq((*of)[a], b); }
+  };
+  std::unordered_set<uint32_t, Same, Same> ids{1024, Same{&terms}, Same{&terms}};
+  TermMap() {}
+  TermMap(const TermMap&) = delete;  //ids look into terms
   uint32_t nextvar = 1;
 
   uint32_t Make(TK k, uint32_t v, std::vector<uint32_t> args, uint32_t s = 0) {
-    auto key = std::make_tuple(k, v, s, args);
-    auto it = ids.find(key);
-    if (it != ids.end()) { return it->second; }
-    terms.push_back({k, v, s, std::move(args)});
-    ids[key] = terms.size() - 1;
+    Term x{k, v, s, std::move(args)};
+    auto it = ids.find(x);
+    if (it != ids.end()) { return *it; }
+    terms.push_back(std::move(x));
+    ids.insert(terms.size() - 1);
     return terms.size() - 1;
   }
-  Term Get(uint32_t id) const { return terms[id]; }  //copy: Make() can reallocate the vector
+  const Term& Get(uint32_t id) const { return terms[id]; }  //stays good: terms are never moved
 };
 
 inline TermMap terms;
