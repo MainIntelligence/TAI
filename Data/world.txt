@@ -19,8 +19,8 @@ I saw two dogs. they ran. => You saw two dogs. The dogs ran.
 John met Mary. he loved her. => John met Mary. John loved Mary.
 //A pronoun leans to the last sentence's subject as said: in a passive, the one it was done to
 John loved Zach. he was happy. => John loved Zach. John was happy.
-Mary was loved by John. she was happy. => John loved Mary. Mary was happy.
-the pig was bitten by the wolf. it ran. => The wolf bit the pig. The pig ran.
+Mary was loved by John. she was happy. => Mary was loved by John. Mary was happy.
+the pig was bitten by the wolf. it ran. => The pig was bitten by the wolf. The pig ran.
 the wolf bit the pig. it ran. => The wolf bit the pig. The wolf ran.
 John's dog ran to the park. it barked. => John's dog ran to the park. John's dog barked.
 
@@ -43,7 +43,7 @@ John is a teacher. John is tall. => John is a teacher. John is tall.
 a hammer is a tool => A hammer is a tool.
 
 //What someone thinks stays inside the fact; questions tell nothing
-I think that she left => You think she left.
+I think that she left => You think that she left.
 did you eat? => 
 
 //Thought: no one else is talking. "I" (and "you", said to itself) is this mind, @1
@@ -92,7 +92,7 @@ sure: the dog ran. the dog ran. => 0.68..1
 sure: [John] the dog ran. [Mary] the dog ran. => 0.84..1
 //"not" is evidence against the same fact
 sure: the dog didn't run => 0..0.4
-the dog didn't run => The dog did not run.
+the dog didn't run => The dog didn't run.
 //One source says both: ask them; nothing is recounted until it's settled. Word against word becomes ignorance
 //(Yager's rule): 0.24..0.76, plausible either way
 sure: the dog ran. the dog didn't run. => 0.24..0.76
@@ -192,6 +192,32 @@ my car broke. that is great. => Your car broke. That is great.
 reply: my car broke. that is great. is that bad? => I am sorry. Yes, that is bad.
 feels: unfortunately the wolf ate my pig. hopefully it will rain. => The wolf ate your pig: your pig sad, you sad | It will rain: you hopeful
 attitudes: my car broke. that is great. sadly the dog ran. => That is bad. {sarcastic:great} 0.7 | The dog ran. {stance:sadly}
+//acquaintance (ACQUAINTANCE): a stranger is asked politely; once it knows who they are, as they talk (politely, formally or plainly)
+turns: can you please tell me what a dog is? a zorp is a tool. => A dog is an animal. Could you tell me what a zorp is used for?
+turns: I am a student. a zorp is a tool. => What is a zorp used for?
+turns: the dog ran. the cat sat. the bird flew. the fish swam. the pig ate. a zorp is a tool. => What is a zorp used for?
+turns: I am a student. whom do you like? a zorp is a tool. => Could you tell me what a zorp is used for?
+turns: I am a student. whom don't you like? a zorp is a tool. => What is a zorp used for?
+//hints (HINTS): a negative state of the speaker or where they are hints at what would change it: done if this mind can, else suggested
+reply: it's cold in here. => You could close a window.
+reply: the window is open. it's cold in here. => You could close the window.
+reply: when a door is closed, a room gets warm. it's cold in here. => You could close a door.
+reply: it was cold. => 
+reply: I do not understand. => I will explain.
+reply: I am confused. => I will explain.
+reply: I am bored. => 
+reply: Mary told me a story called the three little pigs. once upon a time there were three little pigs. the wolf ate the first pig. I am bored. => There were three little pigs once upon a time. The wolf ate the first pig.
+hints: it's cold in here. I am confused. => It is cold in here. => You could close a window. | You are confused. => Explain. (done)
+//irony beyond praise of a harm: praise of the weather it's in, an evaluation alone (great.), disbelief as agreement (yeah right)
+reply: it is raining. what a lovely day! => I am sorry.
+attitudes: it is raining. what a wonderful day! => It is a bad day. {sarcastic:wonderful} 0.7
+reply: my car broke. great. => I am sorry.
+reply: [John] the dog ran. [Mary] yeah right. [Mary] did the dog run? => I do not know.
+//recounted as it was said (World::AsSaid): fronted, contracted
+to Mary John gave a book. => To Mary John gave a book.
+I'm happy. => You're happy.
+it isn't big. => It isn't big.
+reply: I just love waiting for hours. => I am sorry.
 //speech acts: a request is done, a question answered, as if said plainly; a request it can't take is answered as asked
 reply: can you say less? could you tell me what a dog is? I wonder what a dog is => A dog is an animal. A dog is an animal.
 reply: the dog ran. did the dog run, sir? => Yes, the dog ran.
@@ -545,7 +571,7 @@ read: I am hungry. a salad is food. I have a salad. what should I eat? => You sh
 reply: what should I eat? => I do not know.
 //THINKING (TAI.h, the loop): idle, it helps the one talking with a need, asks what it wonders, predicts how stories turned out, then reads definitions of kinds it met only on the way up
 idle: 1 I am hungry. I am lazy. a salad is food. I have apples. I have a salad. a salad needs preparing. => You should eat the apples because you are lazy and the salad needs preparing.
-idle: 1 a zorp is a tool. => What is a zorp used for?
+idle: 1 a zorp is a tool. => Could you tell me what a zorp is used for?
 idle: 3 once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => I think the wolf was probably hungry because the wolf did not eat the first pig. I looked up an artiodactyl: an artiodactyl is a placental mammal having hooves with an even number of functional toes on each foot. I looked up an ungulate: ungulates are mammals with hooves that are superficially similar but not necessarily closely related taxonomically.
 //PROOF METHODS: construction (some number is: an example found) and counter-example (all numbers are: one that isn't), searched among small numbers
 reply: x is even if and only if x is divisible by two. is some number even? are all numbers even? is some number divisible by seven? => Yes, two is even. No, one is not even. Yes, seven is divisible by seven.
@@ -720,15 +746,15 @@ reply: [Mary] you are pedantic. [John] Tweety is a bird. birds fly. why does Twe
 reply: you are pedantic. a hammer is a tool. is a hammer a tool? => Yes.
 story: [Mary] you are pedantic. [John] the dog ran. [Mary] the cat sat. => The dog ran.
 story: [Mary] birds fly. a penguin is a bird. a penguin does not fly. you are pedantic. => Almost all birds fly.
-turns: a zorp is a tool. => What is a zorp used for?
+turns: a zorp is a tool. => Could you tell me what a zorp is used for?
 //asked as warmth has it: politely and indirectly when warm (World.h SPEECH ACTS, Tai::AskFlavor)
 turns: be empathetic. a zorp is a tool. => Could you tell me what a zorp is used for?
 turns: I purchased a car. a zorp is a tool. => Could you tell me what a zorp is used for?
 turns: you are pedantic. a zorp is a tool. => 
 turns: you are pedantic. I want to build a zorp. a zorp is a tool. => What is a zorp used for?
 turns: Tweety is a bird. birds fly. => Tweety flies.
-turns: a zorp is a tool. | thank you. you are pedantic. a blorp is a tool. => What is a zorp used for? You are welcome. What is a blorp used for?
-turns: a zorp is a tool. | you are pedantic. a blorp is a tool. => What is a zorp used for?
+turns: a zorp is a tool. | thank you. you are pedantic. a blorp is a tool. => Could you tell me what a zorp is used for? You are welcome. Could you tell me what a blorp is used for?
+turns: a zorp is a tool. | you are pedantic. a blorp is a tool. => Could you tell me what a zorp is used for?
 reply: show every step. prove that 2(n+1) = 2n + 2 => Let n be any number. 2(n + 1) = 2n + 2 and 2n + 2 = 2n + 2, by the distributivity of · over +. So 2(n + 1) = 2n + 2.
 reply: stop citing distributivity. prove that 2(n+1) = 2n + 2 => Let n be any number. 2(n + 1) = 2n + 2 and 2n + 2 = 2n + 2. So 2(n + 1) = 2n + 2.
 reply: cite less. prove that 2(n+1) = 2n + 2 => Let n be any number. 2(n + 1) = 2n + 2 and 2n + 2 = 2n + 2. So 2(n + 1) = 2n + 2.
@@ -970,7 +996,7 @@ read: does a pig want to die? => No, a pig does not want to die.
 read: does the wolf want to be hungry? => No, the wolf does not want to be hungry.
 read: John was hungry. does John want to be hungry? => No, John does not want to be hungry.
 read: does a stone want to live? => I do not know.
-read: what does a pig want? => A pig wants to live and a pig does not want to be hungry or thirsty or tired or cold.
+read: what does a pig want? => A pig wants to live and a pig does not want to be hungry or thirsty or tired or cold or wet.
 read: the wolf was hungry. what does the wolf want? => The wolf probably wants to eat.
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. what will the first pig do? => The first pig will probably run away from the wolf.
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. what will the third pig do? => I do not know.

@@ -153,11 +153,18 @@ struct Parser {
       bool numeric = Numeric(t);
       uint32_t s = ArgSense(t);
       bool noun = s && tree.BranchNode(tree.senses[s].node) == CORE(noun);
-      if (!numeric && !noun) { return true; }  //nothing known of it
+      std::vector<uint32_t> refs;  //a pronoun's: what's said of it is about (it: a thing, so it is cold isn't blunt); not what it refers to (I am cold: either)
+      for (const char* key : {"describes"}) {
+        if (const Prop* p = s && !noun && tree.BranchNode(tree.senses[s].node) == CORE(pronoun) ? tree.PropOf(tree.senses[s].node, key) : nullptr) {
+          for (const std::string& w : p->words) { if (uint32_t r = tree.Find(w, err)) { refs.push_back(r); } }
+        }
+      }
+      if (!numeric && !noun && refs.empty()) { return true; }  //nothing known of it
       known++;
       for (uint32_t n : (*ex)[0]) {
         if (numeric && num && (num == n || tree.IsAnc(num, n))) { return true; }
         if (noun && tree.IsA(s, n)) { return true; }
+        for (uint32_t r : refs) { if (tree.Is(r, n)) { return true; } }
       }
       return false;
     };
@@ -191,6 +198,7 @@ struct Parser {
   //A pronoun said in its subject form (he, not him: the dictionary's subject he on him), not the form it's named by
   static bool SubjectForm(uint32_t t) {
     Term x = terms.Get(t);
+    if (x.k == TK::Sym && x.s && CORE(nominative) && tree.senses[x.s].gram == CORE(nominative)) { return true; }  //tu, je (Tree.h GRAMMATICAL)
     if (x.k != TK::Sym || !x.s || tree.IsCanon(x.s) || tree.BranchNode(tree.senses[x.s].node) != CORE(pronoun)) { return false; }
     const Prop* p = tree.PropOf(tree.senses[x.s].node, "subject");
     return p && p->Has(tree.Spell(x.s));
@@ -217,6 +225,12 @@ struct Parser {
       //A preposition's object in the subject form (down he: the dictionary's subject he of him) is a sentence's start:
       //he cut the tree down. he cut down the bush
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.BranchNode(tree.senses[h.s].node) == CORE(preposition) && SubjectForm(x.args[2])) { f -= CASE_PEN; }
+      if (h.k == TK::Sym && h.s && CORE(nominative) && tree.BranchNode(tree.senses[h.s].node) == CORE(action)) {  //que veux-tu: tu isn't what's wanted
+        for (int i = 2; i < x.args.size(); i++) { Term o = terms.Get(x.args[i]); if (o.k == TK::Sym && o.s && tree.senses[o.s].gram == CORE(nominative)) { f -= CASE_PEN; } }
+        //que mange le chien?: que isn't who eats, having a word for that (qu'est-ce qui)
+        if (Term o = x.args.size() > 1 ? terms.Get(x.args[1]) : Term{}; o.k == TK::Sym && o.s && tree.senses[o.s].lang && tree.senses[o.s].gram != CORE(nominative) && WhSubject(x.args[1]) &&
+            tree.WordWith(tree.senses[o.s].node, tree.senses[o.s].lang, CORE(nominative))) { f -= CASE_PEN; }
+      }
       //be(n, great), be(n, than(COMPARATIVE(great), m)): the adjective's sense by what it's said of (ADJECTIVE SENSES)
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && (tree.senses[h.s].node) == CORE(being)) {
         uint32_t a = x.args[2], other = 0;
@@ -292,6 +306,9 @@ struct Parser {
         g.dist = it.dist;
         Add(cell, g);
       }
+      if (it.cat == CAT_BVP && lex.RoleWord("infinitive").empty() && lex.InRole("base-forms", "BARE")) {  //je veux manger: the infinitive needs no to (French)
+        Add(cell, {cats.Func(CAT_STO, dirs.subj, CAT_NP), it.term, it.score, it.head, false, it.dist});
+      }
       //PROBLEM: only arguments after their word are gaps at the end; a grammar with objects first would leave them at the start
       if (atend && c.IsFunc() && !c.left && !c.IsMod() && it.cat != CAT_N && it.cat != CAT_SINGVP) {  //I loves => love(I, _)
         Item g = Made(c.res, Norm(MkApp(it.term, {MkSym(SYM_GAP)})), it.score - GAP_PEN, it.head, it.term);
@@ -324,6 +341,7 @@ struct Parser {
   static bool ObjectForm(uint32_t t) {
     if (!Pronoun(t)) { return false; }
     Term x = terms.Get(t);
+    if (tree.senses[x.s].lang) { return tree.senses[x.s].gram && tree.senses[x.s].gram == CORE(disjunctive); }  //lui, eux; ils, elles are subjects (the property names English's words)
     const Prop* p = tree.PropOf(tree.senses[x.s].node, "subject");
     return p && !p->words.empty() && std::ranges::find(p->words, syms.Name(x.v)) == p->words.end();
   }
@@ -394,6 +412,11 @@ struct Parser {
      right: in English a subject comes first and an object after; a grammar whose orders put them the other way gets
      the same rules mirrored. Each rule picks its functor by the side the slash puts its argument on */
   void CombineItems(const Item& l, const Item& r, std::vector<Item>& out, bool pause) {
+    //The subject said first, then asked of by its pronoun (le chien a-t-il mangé?, où le chien va-t-il?), in a language
+    //that asks so (grammar.txt order complex-inversion): the question of it
+    if (l.cat == CAT_NP && r.cat == CAT_SQ && lex.HasOrder("complex-inversion") && Dislocatable(l.term)) {
+      if (uint32_t t = Resume(r.term, l.term)) { Put(out, false, Made(CAT_SQ, t, l.score + r.score - COMPOSE_PEN, r.head, l.term, r.term)); }
+    }
     Cat lc = cats.Get(l.cat), rc = cats.Get(r.cat);
     //if (pause && lc.IsFunc() && !lc.left && lc.arg == CAT_N && lc.res == CAT_NP) { return; }  //a determiner doesn't reach past a comma: by two, x (commas are no cue: speech has none)
     //Only optional attachments (modifiers, coordination) pay for distance. Arguments a word requires are expected
@@ -847,14 +870,32 @@ struct Parser {
     //static const std::set<std::string> modal = {"can", "could", "will", "would", "shall", "should", "may", "might", "must", "was", "were", "had", "did"};
     if (lex.InRole("unmarked", w) || w.ends_with("*")) { return true; }  //grammar.txt: modals, past forms
     if (const auto& ws = lex.JoinedWords(w); !ws.empty()) { return std::ranges::any_of(ws, [&](const std::string& f) { return Agree(n, f); }); }  //'s: is or has
-    if (std::string ps = lex.PersonsOf(w); !ps.empty()) {  //am, is, are, has (grammar.txt finite forms)
-      if (ps.contains('1') && n == '1') { return true; }
-      if (ps.contains('3') && n == 's') { return true; }
-      return ps.contains('*') && n != 's' && !(n == '1' && ps == "*" && false);
+    //if (std::string ps = lex.PersonsOf(w); !ps.empty()) {  //am, is, are, has (grammar.txt finite forms)
+    //  if (ps.contains('1') && n == '1') { return true; }
+    //  if (ps.contains('3') && n == 's') { return true; }
+    //  return ps.contains('*') && n != 's' && !(n == '1' && ps == "*" && false);
+    //}
+    std::string key = PersonKey(n);
+    auto has = [](const std::vector<std::string>& ps, const std::string& k) { return std::ranges::find(ps, k) != ps.end(); };
+    if (std::vector<std::string> ps = lex.PersonsOf(w); !ps.empty()) {  //am, is, are, has; suis, sommes (grammar.txt finite forms, irregular.txt PRESENT/1)
+      if (has(ps, key)) { return true; }
+      return has(ps, "*") && key != "3";  //* the others: are (I are passes: n == '1' was never refused)
     }
+    if (std::vector<std::string> ps = lex.EndingPersons(w); !ps.empty()) { return n == '?' || has(ps, key); }  //mange 1 3, mangeons 1p (morphology.txt PRESENT/1p)
     //bool s3 = w.size() > 2 && w.ends_with("s") && !w.ends_with("ss") && !w.ends_with("us") && !w.ends_with("is");  //runs, goes (not kiss, focus)
     bool s3 = lex.ThirdSingular(w);  //runs, goes (not kiss, focus): the language's endings
     return n == 's' ? s3 : !s3 || n == '?';
+  }
+  //The person key of Number's n (finite forms, morphology.txt PRESENT/1p): 1 2 3 singular, 1p 2p 3p plural
+  static std::string PersonKey(char n) {
+    switch (n) {
+      case '1': return "1";
+      case '2': return "2";
+      case 's': return "3";
+      case 'n': return "1p";  //nous (grammar.txt first-plural)
+      case 'v': return "2p";  //vous (second-plural)
+      default: return "3p";
+    }
   }
   //Is the sentence in the present, said by its verb (PRESENT(...), not under a modal or a past)?
   static bool Present(uint32_t t) {
@@ -875,6 +916,8 @@ struct Parser {
       std::string w = syms.Name(x.v);
       //Person and number by the language's words (grammar.txt): I, you, we, people (no plural ending), sheep (either),
       //that (a relative: as its antecedent)
+      if (lex.InRole("first-plural", w)) { return 'n'; }  //nous: its own person (French)
+      if (lex.InRole("second-plural", w)) { return 'v'; }  //vous
       if (lex.InRole("first", w)) { return '1'; }
       if (lex.InRole("second", w)) { return '2'; }
       if (lex.InRole("plural", w)) { return 'p'; }
@@ -937,6 +980,40 @@ struct Parser {
      //(done: World::LearnParticle)
      //PROBLEM: a verb that learned a particle takes it before any object (ran down the hill: the hill run down) (done:
      //a verb of moving takes a particle before an object only when the object is known and no place) */
+  //Concept n as its word in a meaning (being: be), 0 if the language has none
+  static uint32_t WordOfNode(uint32_t n) {
+    uint32_t s = tree.WordFor(n, language);
+    return s ? MkWord(tree.senses[s].sym, s) : 0;
+  }
+  //Is t a noun phrase with the indefinite article (a lovely day)?
+  static bool IsIndefinite(uint32_t t) {
+    Term x = terms.Get(t);
+    return x.k == TK::App && x.args.size() == 2 && NodeOfSym(x.args[0]) == CORE(a);
+  }
+  //Is t a tensed clause (PRESENT(x), PAST(x))?
+  static bool IsTense(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k != TK::App || x.args.size() != 2 || terms.Get(x.args[0]).k != TK::Sym || terms.Get(x.args[0]).s) { return false; }
+    std::string n = syms.Name(terms.Get(x.args[0]).v);
+    return n == "PRESENT" || n == "PAST";
+  }
+  /* What the imparfait says of c, a clause under PAST: PROGRESSIVE(x) as read is x where x is a state (grammar.txt
+     imperfect-states: il voulait une pomme) or already perfect (il avait mangé); through not and adverbs */
+  static uint32_t Unprogressed(uint32_t c) {
+    Term x = terms.Get(c);
+    if (x.k != TK::App) { return c; }
+    if (x.args.size() == 2 && syms.Name(terms.Get(x.args[0]).v) == "PROGRESSIVE" && terms.Get(x.args[0]).k == TK::Sym) {
+      uint32_t v = x.args[1];
+      Term y = terms.Get(v);
+      while (y.k == TK::App && y.args.size() == 2 && terms.Get(y.args[0]).k == TK::Sym && NodeOfSym(y.args[0]) && tree.BranchNode(NodeOfSym(y.args[0])) == CORE(adverb)) { y = terms.Get(y.args[1]); }
+      if (y.k != TK::App || terms.Get(y.args[0]).k != TK::Sym) { return c; }
+      if (syms.Name(terms.Get(y.args[0]).v) == "PERFECT") { return v; }
+      uint32_t s = terms.Get(y.args[0]).s;
+      return s && lex.InRole("imperfect-states", Lower(tree.Spell(s))) ? v : c;
+    }
+    if (x.args.size() == 2 && NodeOfSym(x.args[0]) && tree.BranchNode(NodeOfSym(x.args[0])) == CORE(adverb)) { return MkApp(x.args[0], {Unprogressed(x.args[1])}); }
+    return c;
+  }
   static uint32_t Settle(uint32_t t) {
     Term x = terms.Get(t);
     if (x.k != TK::App) { return t; }
@@ -950,7 +1027,54 @@ struct Parser {
         if (tree.BranchNode(tree.senses[s].node) == CORE(preposition)) { return MkApp(MkWord(syms.Get(dw), s), a); }
       }
     }
+    std::string tag = hx.k == TK::Sym && !hx.s ? syms.Name(hx.v) : "";
+    if (tag == "DATIVE" && a.size() == 2) {  //il me l'a donné, je lui parle: the recipient said before the verb, its verb's own argument or a phrase
+      uint32_t to = Settle(MkApp(h, {a[1]}));
+      if (uint32_t j = JoinDative(a[0], to)) { return j; }
+      return terms.Get(to).k == TK::App ? MkApp(terms.Get(to).args[0], {a[0], a[1]}) : MkApp(h, a);
+    }
+    if (tag == "PARTITIVE" && a.size() == 1) {  //de l'eau, de chien (after a denial): some of it, English's bare noun
+      Term d = terms.Get(a[0]);
+      return d.k == TK::App && d.args.size() == 2 && NodeOfSym(d.args[0]) == CORE(the) ? d.args[1] : a[0];
+    }
+    if (tag == "POSSESSIVE" && a.size() == 2) {  //dont le chien: his dog
+      Term d = terms.Get(a[1]);
+      if (d.k == TK::App && d.args.size() == 2 && NodeOfSym(d.args[0]) == CORE(the)) { a[1] = d.args[1]; }
+    }
+    if (tag == "COPULA" && a.size() == 2) { if (uint32_t be = WordOfNode(CORE(being))) { return MkApp(be, a); } }  //qu'est-ce qu'un marteau
+    if (tag == "EXIST" && a.size() == 2) {  //il y a un chien: there is a dog, there(PRESENT(be(_, a(dog)))); j'y vais: there(I go)
+      uint32_t be = WordOfNode(CORE(being)), y = a[1];
+      std::function<uint32_t(uint32_t)> exist = [&](uint32_t u) -> uint32_t {
+        Term c = terms.Get(u);
+        if (c.k != TK::App) { return 0; }
+        if (c.args.size() == 2) { uint32_t in = exist(c.args[1]); return in ? MkApp(c.args[0], {in}) : 0; }
+        bool none = c.args.size() == 3 && NodeOfSym(c.args[0]) == CORE(having) && (NodeOfSym(c.args[1]) == CORE(it) || NodeOfSym(c.args[1]) == CORE(him));
+        return none && be ? MkApp(be, {MkSym(SYM_GAP), c.args[2]}) : 0;
+      };
+      if (uint32_t e = exist(a[0])) { return MkApp(y, {e}); }
+      return MkApp(y, {a[0]});
+    }
+    if (tag == "PAST" && a.size() == 1 && !lex.Role("imperfect-states").empty()) { a[0] = Unprogressed(a[0]); }  //il était heureux: was, not was being
+    if (a.size() == 1 && hx.k == TK::Sym && NodeOfSym(h) == CORE(not_)) {  //il n'y a pas de chien: there is not a dog, its denial where English has it
+      Term e = terms.Get(a[0]);
+      Term c = e.k == TK::App && e.args.size() == 2 && NodeOfSym(e.args[0]) == CORE(there) ? terms.Get(e.args[1]) : Term{};
+      Term b = c.k == TK::App && c.args.size() == 2 ? terms.Get(c.args[1]) : Term{};
+      if (b.k == TK::App && b.args.size() == 3 && NodeOfSym(b.args[0]) == CORE(being) && terms.Get(b.args[1]).v == SYM_GAP) {
+        return MkApp(e.args[0], {MkApp(c.args[0], {MkApp(b.args[0], {b.args[1], MkApp(h, {b.args[2]})})})});
+      }
+    }
     if (uint32_t c = a.size() == 1 && hx.k == TK::Sym && !hx.s && ClauseTagName(syms.Name(hx.v)) ? Uncleft(a[0]) : 0) { return c; }  //it was the dog that hit the ball
+    if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.BranchNode(tree.senses[hx.s].node) == CORE(adverb) && IsTense(a[0])) {  //ne court: not(PRESENT(x)) is PRESENT(not(x))
+      Term c = terms.Get(a[0]);
+      if (tree.senses[hx.s].node == CORE(not_)) { return Settle(MkApp(c.args[0], {MkApp(h, {c.args[1]})})); }
+    }
+    if (a.size() == 1 && hx.k == TK::Sym && !hx.s && syms.Name(hx.v) == "PRESENT" && lex.RoleWord("past-said") == "perfect") {  //a slot of order verbs, not a word
+      Term c = terms.Get(a[0]);  //il a couru: PRESENT(PERFECT(x)) is PAST(x) where the past is said so (grammar.txt past-said)
+      auto perfect = [](uint32_t u) { Term y = terms.Get(u); return y.k == TK::App && y.args.size() == 2 && terms.Get(y.args[0]).k == TK::Sym && syms.Name(terms.Get(y.args[0]).v) == "PERFECT"; };
+      uint32_t past = MkSym(syms.Get("PAST"));
+      if (perfect(a[0])) { return MkApp(past, {c.args[1]}); }
+      if (c.k == TK::App && c.args.size() == 2 && NodeOfSym(c.args[0]) == CORE(not_) && perfect(c.args[1])) { return MkApp(past, {MkApp(c.args[0], {terms.Get(c.args[1]).args[1]})}); }
+    }
     if (a.size() == 1 && hx.k == TK::Sym && !hx.s && syms.Name(hx.v) == "QUESTION") {  //isn't the dog big?, wasn't it the dog that ...?
       if (uint32_t u = Undeny(a[0]); u != a[0]) { a[0] = Settle(u); }
     }
@@ -962,12 +1086,16 @@ struct Parser {
         return MkApp(c.args[0], ca);
       }
     }
+    if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(what) && IsIndefinite(a[0])) {  //what a lovely day: it is a lovely day, exclaimed (Speak.h ATTITUDE)
+      uint32_t be = WordOfNode(CORE(being)), it = WordOfNode(CORE(it));
+      if (be && it) { return MkApp(MkSym(syms.Get("PRESENT")), {MkApp(be, {it, a[0]})}); }
+    }
     if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.IsAnc(tree.senses[hx.s].node, CORE(stance_adverb)) && IsClausal(a[0])) {  //fortunately the dog ran: the dog ran, glad of it (Speak.h ATTITUDE)
       stanceOf = tree.senses[hx.s].node;
       return a[0];
     }
     if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(even_focus)) { return a[0]; }
-    if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(please)) { return a[0]; }  //please sit: sit, polite (Speak.h POLITENESS)  //even the dog: the dog, emphasized (Speak.h CONTRAST AND EMPHASIS)
+    if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(please)) { politeOf = true; return a[0]; }  //please sit: sit, polite (Speak.h POLITENESS)  //even the dog: the dog, emphasized (Speak.h CONTRAST AND EMPHASIS)
     if (a.size() == 2 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(as_for) && IsClausal(a[0])) {  //as for the dog, it ran
       if (uint32_t r = Resume(a[0], a[1])) { return r; }
     }
@@ -993,6 +1121,7 @@ struct Parser {
      a guess, and World picks (can you swim? asks whether it can: World.h SPEECH ACTS) */
   static inline std::map<uint32_t, uint32_t> literal;  //meant => the reading as said, for utterances read as another act
   static inline uint32_t stanceOf = 0;  //the stance adverb Settle took off what was read last (fortunately: World keeps it, ATTITUDE)
+  static inline bool politeOf = false;  //what was read last was put politely: please / kindly, or a request put as another act (World.h ACQUAINTANCE)
   static bool IsNode(uint32_t t, uint32_t n) { return n && NodeOfSym(t) == n; }
   static bool Modal(uint32_t h) { return IsNode(h, CORE(can)) || IsNode(h, CORE(could)) || IsNode(h, CORE(would)); }
   //The clause asked of you (can you X?, will you X?): X, 0 if it isn't one
@@ -1062,6 +1191,7 @@ struct Parser {
       }
     }
     if (!out) { return t; }
+    politeOf = true;  //asked, not told: put politely (World.h ACQUAINTANCE)
     literal[out] = t;
     return out;
   }
@@ -1527,7 +1657,10 @@ struct Parser {
       std::vector<int> cuts;  //segment ends, in order
       for (int j = e; j > 0; j = back[j]) { cuts.insert(cuts.begin(), j); }
       int c = 0;
-      while (c + 1 < cuts.size() && !whole[cuts[c + 1]]) { c++; }  //trailing pieces stay with it: I ate it the (a broken sentence)
+      //while (c + 1 < cuts.size() && !whole[cuts[c + 1]]) { c++; }  //trailing pieces stay with it: I ate it the (a broken sentence)
+      //PROBLEM: a bare great. after a story sentence is heard as part of it (my car broke great) (done: a piece after a
+      //pause is said on its own: my car broke. great.)
+      while (c + 1 < cuts.size() && !whole[cuts[c + 1]] && !(pause && (*pause)[from + cuts[c] - 1])) { c++; }  //trailing pieces stay with it: I ate it the (a broken sentence), unless the speaker paused before them
       int first = cuts[c];
       //if (first < e || n == total) { return first; }
       /* A plan whose last sentence ends near the window's edge may have been cut short there (prove that if x is
@@ -1696,6 +1829,7 @@ struct Heard {
   std::vector<bool> comma;        //a short pause before this token (a written ,: grammar.txt comma), inside a sentence
   std::vector<std::string> regs;  //the register this token is said in by grammar (whom: formal; a fused form's first word: wanna casual), "" if none
   std::vector<std::string> lastRegs;  //Next's sentence's registers by its words (World::NoteRegister, through regsHeard)
+  std::string lastSaid;               //Next's sentence as it was said: its contractions joined (World::AsSaid recounts it so)
   int at = 0;                     //the next sentence starts here
 
   bool Done() const { return at >= toks.size(); }
@@ -1707,10 +1841,18 @@ struct Heard {
     //std::vector<std::string> out(toks.begin() + at, toks.begin() + at + n);
     std::vector<std::string> out;  //its words, its commas between them (Parser::Parse hears them as pauses)
     lastRegs.clear();
+    lastSaid.clear();
     for (int i = at; i < at + n; i++) {
       if (i > at && comma[i]) { out.push_back(lex.RoleWord("comma")); }
       out.push_back(toks[i]);
       if (i < regs.size() && !regs[i].empty()) { lastRegs.push_back(regs[i]); }
+    }
+    for (int i = at; i < at + n; i++) {  //as said: a contraction joined again (doesn't, I'm: Token.h marks them)
+      std::string w = toks[i];
+      if (i > at && comma[i]) { lastSaid += lex.RoleWord("comma"); }
+      if (i + 1 < at + n && i < regs.size() && regs[i] == "contracted") { w = ContractNot(w); i++; }
+      else if (i + 1 < at + n && i < regs.size() && regs[i] == "joined" && !lex.JoinedForm(toks[i + 1]).empty()) { w += lex.JoinedForm(toks[i + 1]); i++; }
+      lastSaid += (lastSaid.empty() ? "" : " ") + w;
     }
     at += n;
     //if (rise[at - 1]) { out.push_back("?"); }
@@ -1733,7 +1875,8 @@ inline Heard Hear(const std::string& text) {
   std::vector<std::string> words = Tokenize(text, true);
   markFused = false;
   for (const std::string& w : lex.Phrases(lex.Numbers(words))) {
-    if (!w.empty() && w[0] == FUSED_MARK) { fusedReg = lex.RegisterOf(w.substr(1)); continue; }
+    //if (!w.empty() && w[0] == FUSED_MARK) { fusedReg = lex.RegisterOf(w.substr(1)); continue; }
+    if (!w.empty() && w[0] == FUSED_MARK) { fusedReg = w.size() > 1 && w[1] == '=' ? w.substr(2) : lex.RegisterOf(w.substr(1)); continue; }  //=contracted: a form (Token.h)
     //if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; } continue; }
     //if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; h.pause.back() = true; } continue; }  //a voice rises, then stops: how did the pig feel? how did the wolf feel?
     if (lex.InRole("rise", w)) {  //a voice rises, then stops: how did the pig feel? how did the wolf feel? (grammar.txt rise)

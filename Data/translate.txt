@@ -1,0 +1,141 @@
+//Translating (TAI.h TRANSLATING, Tai::TranslateTo, ./tai -translate): from: text => to: text. Each sentence read in
+//the first language with how it was said (Flavor.h), its meaning said in the second, carrying only the pragmatic
+//marks (register, stance, ...): the second language's shortest wording that reads back to the same meaning
+//Tense: the past is said as the perfect in French (grammar.txt past-said), and read back so
+en: the dog ran => fr: Le chien a couru.
+fr: le chien a couru => en: The dog ran.
+en: the dog runs => fr: Le chien court.
+//Être verbs take être and agree with their subject (grammar.txt perfect-be)
+en: she went to the house => fr: Elle est allée à la maison.
+fr: les filles sont allées au jardin => en: The girls went to the garden.
+//Negation: ne ... pas around the verb's first word (grammar.txt negation, negation-after)
+en: the dog did not run => fr: Le chien n'a pas couru.
+fr: le chat ne mange pas la pomme => en: The cat does not eat the apple.
+//Object pronouns before the verb (types.txt pronoun.clitic), case forms (Tree.h GRAMMATICAL)
+en: I love you => fr: Je t'aime.
+fr: je t'aime => en: I love you.
+en: she does not love me => fr: Elle ne m'aime pas.
+//Agreement: determiners, adjectives (most after the noun, a few before), predicates (Speak.h AGREEMENT)
+en: the big house is red => fr: La grande maison est rouge.
+en: the red apples => fr: Les pommes rouges.
+en: a small girl ran => fr: Une petite fille a couru.
+en: my sister is happy => fr: Ma sœur est heureuse.
+en: the women are very happy => fr: Les femmes sont très heureuses.
+en: the very big dog ran => fr: Le très grand chien a couru.
+fr: la très petite fille est heureuse => en: The very small girl is happy.
+//Persons: the verb's form by its subject (irregular.txt PRESENT/1p, morphology.txt)
+fr: nous sommes heureux => en: We are happy.
+en: we will eat => fr: Nous allons manger.
+en: he can swim => fr: Il peut nager.
+en: the dogs eat the apples => fr: Les chiens mangent les pommes.
+//Sounds: elision and contraction, written and heard (grammar.txt elided, contracted)
+en: the old man saw the cat => fr: Le vieil homme a vu le chat.
+fr: l'homme a vu le chat => en: The man saw the cat.
+//Bare plurals take des (grammar.txt bare-plural); numbers in the language's words
+fr: des chiens courent => en: Dogs run.
+en: two dogs ran => fr: Deux chiens ont couru.
+//Questions: by the rise, est-ce que, or inverted with a hyphen
+en: who ate the apple? => fr: Qui a mangé la pomme?
+fr: est-ce que le chien court? => en: Does the dog run?
+fr: es-tu heureux? => en: Are you happy?
+//Pragmatic flavor carried: a register's word, a stance
+en: the kid ran => fr: Le gamin a couru.
+fr: le gamin a couru => en: The kid ran.
+en: fortunately the dog ran => fr: Heureusement, le chien a couru.
+fr: malheureusement, le chat a mangé la pomme => en: Unfortunately, the cat ate the apple.
+//Questions: est-ce que (types.txt question.marker, order question), qu'est-ce que, inverted verbs (Lexicon.h INVERTED
+//VERBS), the subject said first (order complex-inversion), where someone is by the verb first (order question-be)
+en: what did you eat? => fr: Qu'est-ce que tu as mangé?
+en: did the dog eat? => fr: Est-ce que le chien a mangé?
+en: what ate the apple? => fr: Qu'est-ce qui a mangé la pomme?
+en: which dog does he see? => fr: Quel chien est-ce qu'il voit?
+en: where is the dog? => fr: Où est le chien?
+en: who is she? => fr: Qui est-elle?
+en: what is it? => fr: Qu'est-ce que c'est?
+en: what is a hammer? => fr: Qu'est-ce qu'un marteau?
+en: why did the dog run? => fr: Pourquoi est-ce que le chien a couru?
+en: who did you talk to? => fr: À qui est-ce que tu as parlé?
+en: I know what you ate => fr: Je sais ce que tu as mangé.
+fr: qu'est-ce que tu as mangé ? => en: What did you eat?
+fr: que mange le chien ? => en: What does the dog eat?
+fr: que veux-tu ? => en: What do you want?
+fr: le chien a-t-il mangé la pomme ? => en: Did the dog eat the apple?
+fr: pourquoi le loup a-t-il mangé le cochon ? => en: Why did the wolf eat the pig?
+fr: à qui as-tu parlé ? => en: Who did you talk to?
+fr: où habites-tu ? => en: Where do you live?
+fr: je sais ce que tu as mangé => en: I know what you ate.
+//Pronouns before the verb, the recipient too (Speak.h CLITICS, types.txt pronoun.dative); after a command, by hyphens
+en: I gave him the book => fr: Je lui ai donné le livre.
+en: I gave it to him => fr: Je le lui ai donné.
+en: he gives me the book => fr: Il me donne le livre.
+en: I talk to him => fr: Je lui parle.
+en: I do not give him the book => fr: Je ne lui donne pas le livre.
+en: I can see you => fr: Je peux te voir.
+en: I want to see you => fr: Je veux te voir.
+en: give it to me => fr: Donne-le-moi.
+en: do not eat it => fr: Ne le mange pas.
+fr: je lui donne le livre => en: I give him the book.
+fr: il me l'a donné => en: He gave it to me.
+fr: donne-moi le livre => en: Give me the book.
+fr: donne-le-moi => en: Give it to me.
+fr: donnez-nous le pain => en: Give us the bread.
+fr: ne lui donne pas le livre => en: Do not give the book to him.
+//A participle agrees with the object said before it (je l'ai vue, la pomme que j'ai mangée)
+en: I saw her => fr: Je l'ai vue.
+en: the apple that I ate is red => fr: La pomme que j'ai mangée est rouge.
+fr: le chat que tu as vu est noir => en: The cat you saw is black.
+//The imparfait (morphology.txt built IMPERFECT): going on, states (grammar.txt imperfect-states), had done
+en: the dog was running => fr: Le chien courait.
+en: he was happy => fr: Il était heureux.
+en: he wanted an apple => fr: Il voulait une pomme.
+en: he had eaten the apple => fr: Il avait mangé la pomme.
+fr: le chasseur chassait les loups => en: The hunter was hunting the wolves.
+fr: elle avait deux chats => en: She had two cats.
+//The passé simple and the simple future, read only
+fr: le loup mangea la pomme => en: The wolf ate the apple.
+fr: il fut heureux => en: He was happy.
+fr: je te donnerai une pomme => en: I will give you an apple.
+//The imperative; please, before a stranger or not
+en: eat the apple => fr: Mange la pomme.
+en: be happy => fr: Sois heureux.
+en: please eat the apple => fr: Mange la pomme, s'il te plaît.
+fr: mangez la pomme => en: Eat the apple.
+//What English says with no article (Speak.h ARTICLES): a kind in general, some of a mass, none after a denial
+en: dogs bark => fr: Les chiens aboient.
+en: I love apples => fr: J'aime les pommes.
+en: water is cold => fr: L'eau est froide.
+en: I drink water => fr: Je bois de l'eau.
+en: I do not eat apples => fr: Je ne mange pas de pommes.
+en: dogs are animals => fr: Les chiens sont des animaux.
+fr: les chiens aboient => en: Dogs bark.
+fr: j'aime les pommes => en: I love apples.
+fr: je bois du lait => en: I drink milk.
+//Possession by de, dont
+en: Mary's book is red => fr: Le livre de Mary est rouge.
+en: the dog's house is big => fr: La maison du chien est grande.
+en: the man whose dog ran is tired => fr: L'homme dont le chien a couru est fatigué.
+fr: la maison de Marie est grande => en: Marie's house is big.
+fr: l'homme dont le chien a couru est fatigué => en: The man whose dog ran is tired.
+//C'est (grammar.txt presentative), clefts (order cleft), il y a (existential)
+en: it is a dog => fr: C'est un chien.
+en: it is not a dog => fr: Ce n'est pas un chien.
+en: it was the dog that ate the apple => fr: C'est le chien qui a mangé la pomme.
+en: it was the apple that the dog ate => fr: C'est la pomme que le chien a mangée.
+en: there is a dog in the garden => fr: Il y a un chien dans le jardin.
+en: there is not a dog => fr: Il n'y a pas de chien.
+en: they were not happy => fr: Ils n'étaient pas heureux.
+fr: c'est la pomme que le chien a mangée => en: It was the apple the dog ate.
+fr: il y avait trois cochons dans la maison => en: There were three pigs in the house.
+//Pronouns by the gender of what they stand for (Speak.h PRONOUN GENDER)
+en: the apple is red. I ate it. it is good => fr: La pomme est rouge. Je l'ai mangée. Elle est bonne.
+en: the women ran. they are happy => fr: Les femmes ont couru. Elles sont heureuses.
+fr: la pomme est rouge. je l'ai mangée. elle est bonne => en: The apple is red. I ate it. It is good.
+fr: les pommes sont tombées. elles étaient rouges => en: The apples fell. They were red.
+fr: elles chantent => en: They sing.
+//Words the dictionary lacks, from Data/lang/fr/glossary.txt (TAI.h GLOSSARY); a guessed adjective goes after its noun
+en: the black wolf ate the bread => fr: Le loup noir a mangé le pain.
+en: the wolves were hunting the pigs => fr: Les loups chassaient les cochons.
+fr: les fleurs blanches sont belles => en: The white flowers are beautiful.
+en: the zorpy dog ran => fr: Le chien zorpy a couru.
+fr: le garçon court. je le vois. il est heureux => en: The boy runs. I see him. He is happy.
+fr: il pleuvait => en: It was raining.

@@ -1,0 +1,124 @@
+/* French word endings (Lexicon.h MORPHOLOGY), as English's (Data/lang/en/morphology.txt): one table for reading and
+   writing, the first rule for a form whose ENDS fits written, every rule read backwards for stems the dictionary knows.
+   Forms may be qualified (Lexicon.h AddTag): by person (PRESENT/1 je, /2 tu, /3 il, /1p nous, /2p vous, /3p ils) and
+   by agreement (ADJ/f feminine, /p plural, /fp both; PARTICIPLE/f ...), read as the plain form. Verbs listed in
+   irregular.txt (être, avoir, aller, courir ...) take their forms from there */
+vowels aeiouy
+
+//Present: -er verbs (manger: mange manges mange mangeons mangez mangent; aboyer: aboie)
+PRESENT/1              oyer   yer  ie
+PRESENT/1              er     er   e
+PRESENT/2              oyer   yer  ies
+PRESENT/2              er     er   es
+PRESENT/3              oyer   yer  ie
+PRESENT/3              er     er   e
+PRESENT/1p             ger    er   eons
+PRESENT/1p             er     er   ons
+PRESENT/2p             er     er   ez
+PRESENT/3p             oyer   yer  ient
+PRESENT/3p             er     er   ent
+//-ir verbs (finir: finis finis finit finissons finissez finissent)
+PRESENT/1              ir     ir   is
+PRESENT/2              ir     ir   is
+PRESENT/3              ir     ir   it
+PRESENT/1p             ir     ir   issons
+PRESENT/2p             ir     ir   issez
+PRESENT/3p             ir     ir   issent
+
+//-ir verbs' participles (fini), -er verbs' (mangé)
+PARTICIPLE             er     er   é
+PARTICIPLE             ir     ir   i
+
+/* Forms made from another form, not from the dictionary's word (built FORM: OTHER): a verb's OTHER form, then this one's
+   endings (Lexicon.h BUILT FORMS; read backwards the same way). So an irregular verb needs only the other form listed */
+//The participle agrees (elle est allée, je l'ai vue): vu => vue vus vues
+built PARTICIPLE/f     PARTICIPLE
+built PARTICIPLE/p     PARTICIPLE
+built PARTICIPLE/fp    PARTICIPLE
+PARTICIPLE/f           *      -    e
+PARTICIPLE/p           s      -    -
+PARTICIPLE/p           *      -    s
+PARTICIPLE/fp          *      -    es
+//The imparfait (il courait), from the nous form: courons => courais, mangeons => mangeait, mangions
+built IMPERFECT        PRESENT/1p
+IMPERFECT/1            ons    ons  ais
+IMPERFECT/2            ons    ons  ais
+IMPERFECT/3            ons    ons  ait
+IMPERFECT/1p           geons  eons ions
+IMPERFECT/1p           ons    ons  ions
+IMPERFECT/2p           geons  eons iez
+IMPERFECT/2p           ons    ons  iez
+IMPERFECT/3p           ons    ons  aient
+//The imperative (mange, cours, va; to vous: mangez), from the tu and vous forms, -es and -as losing their s
+built IMPERATIVE       PRESENT/2
+built IMPERATIVE/2p    PRESENT/2p
+IMPERATIVE             es     s    -
+IMPERATIVE             as     s    -
+IMPERATIVE             *      -    -
+IMPERATIVE/2p          *      -    -
+//The simple future (il mangera), read; aller's is said (il va manger). Irregular stems: irregular.txt
+FUTURE/1               re     e    ai
+FUTURE/1               r      -    ai
+FUTURE/2               re     e    as
+FUTURE/2               r      -    as
+FUTURE/3               re     e    a
+FUTURE/3               r      -    a
+FUTURE/1p              re     e    ons
+FUTURE/1p              r      -    ons
+FUTURE/2p              re     e    ez
+FUTURE/2p              r      -    ez
+FUTURE/3p              re     e    ont
+FUTURE/3p              r      -    ont
+//The passé simple (il mangea), books' past: read, never said (grammar.txt past-said)
+PAST/1                 ger    er   eai
+PAST/1                 er     er   ai
+PAST/2                 ger    er   eas
+PAST/2                 er     er   as
+PAST/3                 ger    er   ea
+PAST/3                 er     er   a
+PAST/1p                er     er   âmes
+PAST/2p                er     er   âtes
+PAST/3p                er     er   èrent
+PAST/3p                ir     ir   irent
+
+//Nouns (chiens, oiseaux, chevaux; fils, prix, nez as they are)
+PLURAL                 eau    -    x
+PLURAL                 al     al   aux
+PLURAL                 s      -    -
+PLURAL                 x      -    -
+PLURAL                 z      -    -
+PLURAL                 *      -    s
+
+//Adjectives agree with their noun (grande, heureuse, bonne; grands, beaux; grandes)
+ADJ/f                  e      -    -
+ADJ/f                  eux    eux  euse
+ADJ/f                  er     er   ère
+ADJ/f                  el     -    le
+ADJ/f                  on     -    ne
+ADJ/f                  en     -    ne
+ADJ/f                  *      -    e
+ADJ/p                  s      -    -
+ADJ/p                  x      -    -
+ADJ/p                  eau    -    x
+ADJ/p                  al     al   aux
+ADJ/p                  *      -    s
+ADJ/fp                 e      -    s
+ADJ/fp                 eux    eux  euses
+ADJ/fp                 er     er   ères
+ADJ/fp                 el     -    les
+ADJ/fp                 on     -    nes
+ADJ/fp                 en     -    nes
+ADJ/fp                 *      -    es
+
+/* Guessing words the dictionary doesn't have (Lexicon.h UNKNOWN WORDS) */
+guess PLURAL           4  s     -
+//An unknown word after a noun can be an adjective in the plural (les chiens zorpus: Lexicon.h Guess)
+guess ADJ/p            4  s     -
+nots ss is x z
+names capital
+
+//Ordinals (Lexicon.h NUMBERS): deuxième, troisième, 2e
+ordinal  e  e  ième
+ordinal  *  -  ième
+digits 1 er
+digits * e

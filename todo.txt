@@ -1008,7 +1008,9 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //  casual (Speak::Fuse); World::NoteRegister counts a sentence's, a strict majority)
  //PROBLEM: whom isn't formal, nor contractions casual; fused forms are counted with the next sentence absorbed (done:
  //  grammar.txt register formal: whom; Heard.regs per token, each sentence its own: regsHeard)
- PROBLEM: contractions (don't, I'd) aren't casual: they're neutral in most speech, casual only beside formal words
+ //PROBLEM: contractions (don't, I'd) aren't casual: they're neutral in most speech, casual only beside formal words
+ //  (done: Token.h marks each contraction heard (=contracted, =joined), World::NoteRegister takes a formal word's vote
+ //  back for each: whom don't you like? says nothing; never counted casual; replies never contract)
  //PROBLEM: few register words; WordNet doesn't mark register (done: reside obtain depart inquire residence formal,
  //  folks buddy casual; WordNet's usage domains, colloquialism slang casual, disparagement obscenity rude: a register's
  //  usage prop, Tai::UsageRegister, Tai::UsageOf; looked-up words take it)
@@ -1018,7 +1020,12 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //PROBLEM: politeness isn't chosen by who's listening (a stranger, a child), only by warmth; would you kindly ...? isn't read
  //  (done: polite to whoever talks formally, Tai::AskFlavor; kindly's register opened by asked and pleasing together,
  //  Extract probes what the choices made open; choices only on the meaning's own terms)
- PROBLEM: politeness to strangers or children isn't chosen (who they are to it isn't known)
+ //PROBLEM: politeness to strangers or children isn't chosen (who they are to it isn't known) (done: World.h
+ //  ACQUAINTANCE: everyone's a stranger, asked politely, until it knows who they are (something said of them, their
+ //  register or politeness heard, ACQUAINT_AT sentences); then as they talk: polite if they were (please, could you:
+ //  Parser::politeOf), formal, else plainly; a child is matched by how they talk)
+ //PROBLEM: acquaintance is per conversation (heardFrom, politeFrom aren't in life.txt); someone known from before is
+ //  known again only by what's remembered of them (facts) (done: life.txt register, heardfrom lines)
  //PROBLEM: a title without a name (yes, sir; thank you, madam: a vocative) isn't read; Dr / Professor are kinds, not
  //  titles (done: VOCATIVE(utterance, who), Parser::Close, VOC_PEN, VOC_COMMA_W; sir madam thing.address; form mark
  //  early-address; Dr Professor titles)
@@ -1033,16 +1040,94 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //  can you tell me); hints (it's cold in here: close the window) and would you mind ...? aren't read; a request the
  //  mind could do (can you tell me a story?) isn't done, only answered (done: would / do you mind X-ing?,
  //  indirect:minded; can you tell me the story ...? is told: World's story requests take the meant command)
- PROBLEM: hints (it's cold in here: close the window) aren't read: what would help the speaker isn't inferred from a
-   state they mention
+ //PROBLEM: hints (it's cold in here: close the window) aren't read: what would help the speaker isn't inferred from a
+ //  state they mention (done: World.h HINTS: a negative state of the speaker or where they are, now, with the
+ //  dictionary's remedy (cold: closing window; bored: telling story; confused, not understanding: explaining) hints at
+ //  that act: done if it's this mind's (an act of saying: a story it knows told, I will explain), else suggested (You
+ //  could close the window.); Tai::Hints, test mode hints:)
+ //PROBLEM: remedies are the dictionary's; what would help isn't worked out from causes (CHANGES, PAIRS) or a goal's
+ //  means, and whether the speaker can do it (is there a window?) isn't checked (done: World::RemedyByPairs, a pair
+ //  bringing the state sought first: when a door is closed, a room gets warm; the window if one is known, else a window)
+ PROBLEM: a remedy is suggested to whoever said it, not checked against what they can do (their kind's body, where
+   they are)
  //PROBLEM: FLAVOR phase 5: attitude (sarcasm and irony as guesses, emphasis, stance; recounting as said) (done:
  //  stance adverbs, flavor stance:fortunately, mid-stance; World.h ATTITUDE: Fact.said, the speaker's feeling, recounted
  //  so; sarcasm a guess, praise of what went badly, sarcastic:great, SARCASM_SURE, sympathy; Tai::Attitudes)
  //PROBLEM: facts don't keep the flavor they were said with (Flavor.h) (done: attitude marks, Fact.said)
- PROBLEM: facts keep only attitude (stance, sarcasm), not register or information structure: recounts are neutral
- PROBLEM: sarcasm is read only as praise of what went badly; irony of other kinds (what a lovely day, when it rains;
-   yeah right; overstatement) and its tone of voice aren't; a bare great. after a story sentence is heard as part of it
- FEATURES (World.h): qualities and properties as one feature model
+ //PROBLEM: facts keep only attitude (stance, sarcasm), not register or information structure: recounts are neutral
+ //  (done: Fact.words / heardAs, this conversation's: World::AsSaid extracts how it was put when recounted: To Mary
+ //  John gave a book. You're happy.; Heard.lastSaid keeps contractions)
+ //PROBLEM: AsSaid's marks are paths into what was read; CanonTerm moves not (it isn't big: be(it, not(big)) read,
+ //  not(be(it, big)) kept), so a contraction there isn't recounted (Flavor.h's path PROBLEM) (done: extracted on what was
+ //  read in normal form)
+ //PROBLEM: sarcasm is read only as praise of what went badly; irony of other kinds (what a lovely day, when it rains;
+ //  yeah right; overstatement) and its tone of voice aren't; a bare great. after a story sentence is heard as part of it
+ //  (done: what went badly includes a state the speaker's kind avoids, theirs or where they are (it is cold), and the
+ //  weather that brings one (raining brings wet); exclamations, what a lovely day (types.txt interjection.exclaim,
+ //  Parser::Settle: it is a lovely day, form mark exclaimed); great. alone (form mark elided, Speak::Unelided); yeah
+ //  right: no, the dictionary's sarcastic word, disbelief of what someone else told (World::Disbelieve); a piece after
+ //  a pause is its own sentence (Parser::FirstSentence))
+ //PROBLEM: overstatement (I just love waiting for hours) isn't read as irony (done: the speaker loving what's
+ //  unwelcome, the dictionary's flag (waiting) or a state avoided (being cold), means the verb's opposite prop
+ //  (loving: hating), sarcastic:loving; just is even's word, emphasis)
+ PROBLEM: tone of voice needs speech
+ PROBLEM: just said for emphasis isn't said back (Speak says even): an emphasis word is the concept's, not the one heard
+ //PROBLEM: an ironic word is said back as its concept's word (what a lovely day: what a wonderful day): a mark's value
+ //  is a concept, not the synonym heard (done: lovely and fantastic are concepts of their own)
+DONE 2026-12-21 A SECOND LANGUAGE: FRENCH (Data/lang/fr; Tai::Language loads its grammar, Tai::TranslateTo,
+ ./tai -lang fr, -translate fr text, Data/translate.txt)
+ -A language's grammar files (grammar.txt, morphology.txt, irregular.txt; types.txt shared, English's, its slashes'
+  directions from the language's orders: Lexicon::LoadLanguage, LangFile); the dictionary keeps one tree of concepts,
+  French words its senses (= [fr] chien: thing)
+ -Grammatical features on senses (Tree.h GRAMMATICAL, Sense.gram, dict.bin v16): gender (= [fr] maison: thing
+  (feminine)), case (= [fr] je: pronoun (nominative), moi (disjunctive), me the plain form said before its verb)
+ -Forms qualified by person and agreement (Lexicon.h AddTag: PRESENT/1p, ADJ/f, DET/fp, PARTICIPLE/f): finite forms
+  from irregular.txt (suis: être PRESENT/1), endings by person (mangeons); read as the plain form; Parser.h Agree by
+  person keys (1 2 3 1p 2p 3p: grammar.txt first-plural, second-plural)
+ -Speak.h AGREEMENT: determiners, adjectives, predicates and être participles take their noun's gender and number;
+  most adjectives after the noun (grammar.txt order described; types.txt slash attr), a few before (adjective.pre:
+  grand, petit, bon, vieux); degree words on either (le très grand chien, les pommes très rouges)
+ -The past said as the perfect (grammar.txt past-said: il a couru, read back as PAST by Parser.h Settle); être for
+  its verbs (perfect-be: elle est allée; types.txt aux.perfect); no do-support, no progressive (order verbs)
+ -ne ... pas (grammar.txt negation, negation-after; pas unsaid when reading); object pronouns before the verb
+  (types.txt pronoun.clitic, order group clitic: je ne t'aime pas)
+ -Sounds (Lexicon.h SOUNDS: elided l' j' n' d' qu' cet vieil, contracted au aux du), written and heard; bare plurals
+  with des (bare-plural, unsaid when reading); numbers in the language's words
+ -Questions by the rise, est-ce que (types.txt question.marker), inverted with a hyphen (es-tu: hyphen-subject)
+ -Modals agree (grammar.txt modal-forms: il peut nager; il va dormir is the future)
+ -Pragmatic marks carried (Flavor::Pragmatic): register (le gamin), stance (heureusement); deferent (a stranger, or
+  someone polite: World::ReplyFlavor) says you formally where the language can (je ne vous comprends pas)
+ -World answers in the language spoken (Oui, le chien a mangé la pomme.); Tai::NotUnderstood
+ PROBLEM: French object questions (qu'est-ce que tu as mangé?, que mange le chien?) and complex inversion (le chien
+   a-t-il mangé?) aren't read; questions are said by the rise only (done: see DONE FRENCH OPEN PROBLEMS below)
+ PROBLEM: a past participle doesn't agree with an object pronoun before it (je l'ai vue); dative pronouns (lui, leur:
+   je lui donne le livre) aren't made, à lui is said (done)
+ PROBLEM: no imparfait or passé simple (PAST(PROGRESSIVE) is said as the perfect); the imperative is the infinitive (done)
+ PROBLEM: generic plurals take des (les chiens aboient would be French's); possessives (le livre de Marie) and clefts
+   (c'est le chien qui ...) have no French wording; please (s'il vous plaît) has no French word (done)
+ PROBLEM: il is he or it, the parse picking; elles for a group of women isn't chosen (ils) (done)
+ PROBLEM: the French vocabulary is small (Data/dict.bin [fr] words); WordNet is English only, so unknown French words
+   aren't looked up (done)
+ PROBLEM: a guessed adjective (noir*, unknown) is placed before the noun (done)
+DONE 2026-12-21 FRENCH OPEN PROBLEMS (tests: Data/translate.txt)
+ -Questions: est-ce que, qu'est-ce que / qui, quel, inverted verbs (Lexicon.h Inverted), complex inversion (le chien
+  a-t-il mangé?), où est le chien?, je sais ce que tu as mangé
+ -Speak.h CLITICS: object and recipient pronouns before the verb (je le lui ai donné), after a command by hyphens
+  (donne-le-moi); participles agree with an object said before them (je l'ai vue, la pomme que j'ai mangée)
+ -Lexicon.h BUILT FORMS: imparfait (going on, states, had done), imperative; passé simple and simple future read only
+ -Speak.h ARTICLES: a kind in general (les chiens aboient), some of a mass (du lait), de after a denial; read back by
+  Tai::InGeneral and types.txt determiner.partitive. de and dont possession, c'est, clefts, il y a, s'il te / vous plaît
+ -Speak.h PRONOUN GENDER: il, elle, ils, elles by the noun they stand for, and it, he, she by it the other way
+ -TAI.h GLOSSARY: French words the dictionary lacks, from Data/lang/fr/glossary.txt; a guessed adjective after its noun
+ -Tests in shares (./tai -test SECTION i/n, test.sh); harm is to who's acted on, not the doer (World::WentBadly)
+ PROBLEM: the glossary is a small list (about 140 words); a French word in neither it nor the dictionary is only guessed
+ PROBLEM: some English words have no French one: could, would (pouvait, devait aren't read either), snow (says neiger)
+ PROBLEM: lequel, laquelle relatives aren't read; il faut isn't (it fauts)
+ PROBLEM: "do not give me the book" is read as a question in English, so it's translated as one (do not give the book to
+   me is right); "there is not bread" for il n'y a pas de pain
+ PROBLEM: a kind's singular (le chien aboie) is read as the dog; aimes-tu les pommes? as the apples
+ PROBLEM: a past participle's agreement with me, te, nous, vous isn't known (the speaker's sex isn't asked)
+FEATURES (World.h): qualities and properties as one feature model
  //PROBLEM: absolute qualities (adjective classes) and properties (World.h PROPERTIES) were two mechanisms: properties all-or-nothing (an exception unlinked the kind), never partial (most dogs bark made none), never named (done: one feature model, World.h FEATURES: FeatureClass, FeatureOf, ClassFor, TellFeature, StatedClass; links with shares estimated by one Count; SlotEntries through partial and none links; Infer's DeriveFeature; one knowledge mask; NamesKind names properties: things that bark are barkers)
  //PROBLEM: relative adjectives (big, old: measured, MEASURES) and denying ones (fake) aren't feature classes (done: every adjective is one; a relative link is against the kind's kind, one per scale, measured, not estimated or had by members; decoys are fake)
  PROBLEM: Statement still has cls (is carnivorous, is big) beside key/val (flies), joined only at the class

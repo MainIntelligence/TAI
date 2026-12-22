@@ -35,6 +35,7 @@
   X(conjunction, "conjunction", "") \
   X(could, "could", "") \
   X(detail, "detail", "") \
+  X(grammar_question, "?", "P:grammar") \
   X(determiner, "determiner", "") \
   X(difference, "difference", "") \
   X(dog, "dog", "") \
@@ -189,7 +190,16 @@
   X(unmarried, "unmarried", "") \
   X(stance, "stance", "P:pragmatic") \
   X(stance_adverb, "stance adverb", "P:adverb") \
-  X(mid_stance, "mid-stance", "P:form")
+  X(mid_stance, "mid-stance", "P:form") \
+  X(exclaimed, "exclaimed", "P:form") \
+  X(elided, "elided", "P:form") \
+  X(deferent, "deferent", "P:pragmatic") \
+  X(understanding, "understanding", "") \
+  X(grammatical, "grammatical", "P:grammar") \
+  X(masculine, "masculine", "P:gender") \
+  X(feminine, "feminine", "P:gender") \
+  X(nominative, "nominative", "P:case") \
+  X(disjunctive, "disjunctive", "P:case")
 
 struct CoreIds {
 #define CORE_FIELD(id, key, spec) uint32_t id = 0;

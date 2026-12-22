@@ -1,0 +1,645 @@
+/* French irregular forms (Lexicon.h LoadIrregular), as English's:   form: lemma TAG; lemma TAG
+   Qualified tags (PRESENT/1, DET/f) are the forms by person and agreement: a verb's are its finite forms (Speak.h
+   Finite, Parser.h Agree), a determiner's or adjective's its agreeing forms (Speak.h AGREEMENT) */
+
+/******************** ÊTRE / AVOIR / ALLER ***********************/
+suis: être PRESENT/1
+es: être PRESENT/2
+est: être PRESENT/3
+sommes: être PRESENT/1p
+êtes: être PRESENT/2p
+sont: être PRESENT/3p
+été: être PARTICIPLE
+ai: avoir PRESENT/1
+as: avoir PRESENT/2
+a: avoir PRESENT/3
+avons: avoir PRESENT/1p
+avez: avoir PRESENT/2p
+ont: avoir PRESENT/3p
+eu: avoir PARTICIPLE
+vais: aller PRESENT/1
+vas: aller PRESENT/2
+va: aller PRESENT/3
+allons: aller PRESENT/1p
+allez: aller PRESENT/2p
+vont: aller PRESENT/3p
+
+/******************** VERBS ***********************/
+cours: courir PRESENT/1; courir PRESENT/2
+court: courir PRESENT/3
+courons: courir PRESENT/1p
+courez: courir PRESENT/2p
+courent: courir PRESENT/3p
+couru: courir PARTICIPLE
+vois: voir PRESENT/1; voir PRESENT/2
+voit: voir PRESENT/3
+voyons: voir PRESENT/1p
+voyez: voir PRESENT/2p
+voient: voir PRESENT/3p
+vu: voir PARTICIPLE
+dors: dormir PRESENT/1; dormir PRESENT/2
+dort: dormir PRESENT/3
+dormons: dormir PRESENT/1p
+dormez: dormir PRESENT/2p
+dorment: dormir PRESENT/3p
+viens: venir PRESENT/1; venir PRESENT/2
+vient: venir PRESENT/3
+venons: venir PRESENT/1p
+venez: venir PRESENT/2p
+viennent: venir PRESENT/3p
+venu: venir PARTICIPLE
+veux: vouloir PRESENT/1; vouloir PRESENT/2
+veut: vouloir PRESENT/3
+voulons: vouloir PRESENT/1p
+voulez: vouloir PRESENT/2p
+veulent: vouloir PRESENT/3p
+voulu: vouloir PARTICIPLE
+peux: pouvoir PRESENT/1; pouvoir PRESENT/2
+peut: pouvoir PRESENT/3
+pouvons: pouvoir PRESENT/1p
+pouvez: pouvoir PRESENT/2p
+peuvent: pouvoir PRESENT/3p
+pu: pouvoir PARTICIPLE
+dois: devoir PRESENT/1; devoir PRESENT/2
+doit: devoir PRESENT/3
+devons: devoir PRESENT/1p
+devez: devoir PRESENT/2p
+doivent: devoir PRESENT/3p
+dû: devoir PARTICIPLE
+due: devoir PARTICIPLE/f
+dus: devoir PARTICIPLE/p
+dues: devoir PARTICIPLE/fp
+fais: faire PRESENT/1; faire PRESENT/2
+fait: faire PRESENT/3; faire PARTICIPLE
+faisons: faire PRESENT/1p
+faites: faire PRESENT/2p
+font: faire PRESENT/3p
+lis: lire PRESENT/1; lire PRESENT/2
+lit: lire PRESENT/3
+lisons: lire PRESENT/1p
+lisez: lire PRESENT/2p
+lisent: lire PRESENT/3p
+lu: lire PARTICIPLE
+écris: écrire PRESENT/1; écrire PRESENT/2
+écrit: écrire PRESENT/3; écrire PARTICIPLE
+écrivons: écrire PRESENT/1p
+écrivez: écrire PRESENT/2p
+écrivent: écrire PRESENT/3p
+bois: boire PRESENT/1; boire PRESENT/2
+boit: boire PRESENT/3
+buvons: boire PRESENT/1p
+buvez: boire PRESENT/2p
+boivent: boire PRESENT/3p
+bu: boire PARTICIPLE
+construis: construire PRESENT/1; construire PRESENT/2
+construit: construire PRESENT/3; construire PARTICIPLE
+construisons: construire PRESENT/1p
+construisez: construire PRESENT/2p
+construisent: construire PRESENT/3p
+sais: savoir PRESENT/1; savoir PRESENT/2
+sait: savoir PRESENT/3
+savons: savoir PRESENT/1p
+savez: savoir PRESENT/2p
+savent: savoir PRESENT/3p
+su: savoir PARTICIPLE
+comprends: comprendre PRESENT/1; comprendre PRESENT/2
+comprend: comprendre PRESENT/3
+comprenons: comprendre PRESENT/1p
+comprenez: comprendre PRESENT/2p
+comprennent: comprendre PRESENT/3p
+compris: comprendre PARTICIPLE
+ouvre: ouvrir PRESENT/1; ouvrir PRESENT/3
+ouvres: ouvrir PRESENT/2
+ouvrons: ouvrir PRESENT/1p
+ouvrez: ouvrir PRESENT/2p
+ouvrent: ouvrir PRESENT/3p
+ouvert: ouvrir PARTICIPLE
+vis: vivre PRESENT/1; vivre PRESENT/2
+vit: vivre PRESENT/3
+vivons: vivre PRESENT/1p
+vivez: vivre PRESENT/2p
+vivent: vivre PRESENT/3p
+vécu: vivre PARTICIPLE
+
+/******************** MORE VERBS ***********************/
+dis: dire PRESENT/1; dire PRESENT/2
+dit: dire PRESENT/3; dire PARTICIPLE
+disons: dire PRESENT/1p
+dites: dire PRESENT/2p
+disent: dire PRESENT/3p
+mets: mettre PRESENT/1; mettre PRESENT/2
+met: mettre PRESENT/3
+mettons: mettre PRESENT/1p
+mettez: mettre PRESENT/2p
+mettent: mettre PRESENT/3p
+mis: mettre PARTICIPLE
+prends: prendre PRESENT/1; prendre PRESENT/2
+prend: prendre PRESENT/3
+prenons: prendre PRESENT/1p
+prenez: prendre PRESENT/2p
+prennent: prendre PRESENT/3p
+pris: prendre PARTICIPLE
+apprends: apprendre PRESENT/1; apprendre PRESENT/2
+apprend: apprendre PRESENT/3
+apprenons: apprendre PRESENT/1p
+apprenez: apprendre PRESENT/2p
+apprennent: apprendre PRESENT/3p
+appris: apprendre PARTICIPLE
+pars: partir PRESENT/1; partir PRESENT/2
+part: partir PRESENT/3
+partons: partir PRESENT/1p
+partez: partir PRESENT/2p
+partent: partir PRESENT/3p
+parti: partir PARTICIPLE
+sors: sortir PRESENT/1; sortir PRESENT/2
+sort: sortir PRESENT/3
+sortons: sortir PRESENT/1p
+sortez: sortir PRESENT/2p
+sortent: sortir PRESENT/3p
+sorti: sortir PARTICIPLE
+sens: sentir PRESENT/1; sentir PRESENT/2
+sent: sentir PRESENT/3
+sentons: sentir PRESENT/1p
+sentez: sentir PRESENT/2p
+sentent: sentir PRESENT/3p
+senti: sentir PARTICIPLE
+sers: servir PRESENT/1; servir PRESENT/2
+sert: servir PRESENT/3
+servons: servir PRESENT/1p
+servez: servir PRESENT/2p
+servent: servir PRESENT/3p
+servi: servir PARTICIPLE
+tiens: tenir PRESENT/1; tenir PRESENT/2
+tient: tenir PRESENT/3
+tenons: tenir PRESENT/1p
+tenez: tenir PRESENT/2p
+tiennent: tenir PRESENT/3p
+tenu: tenir PARTICIPLE
+reviens: revenir PRESENT/1; revenir PRESENT/2
+revient: revenir PRESENT/3
+revenons: revenir PRESENT/1p
+revenez: revenir PRESENT/2p
+reviennent: revenir PRESENT/3p
+revenu: revenir PARTICIPLE
+deviens: devenir PRESENT/1; devenir PRESENT/2
+devient: devenir PRESENT/3
+devenons: devenir PRESENT/1p
+devenez: devenir PRESENT/2p
+deviennent: devenir PRESENT/3p
+devenu: devenir PARTICIPLE
+crois: croire PRESENT/1; croire PRESENT/2
+croit: croire PRESENT/3
+croyons: croire PRESENT/1p
+croyez: croire PRESENT/2p
+croient: croire PRESENT/3p
+cru: croire PARTICIPLE
+connais: connaître PRESENT/1; connaître PRESENT/2
+connaît: connaître PRESENT/3
+connaissons: connaître PRESENT/1p
+connaissez: connaître PRESENT/2p
+connaissent: connaître PRESENT/3p
+connu: connaître PARTICIPLE
+nais: naître PRESENT/1; naître PRESENT/2
+naît: naître PRESENT/3
+naissons: naître PRESENT/1p
+naissez: naître PRESENT/2p
+naissent: naître PRESENT/3p
+né: naître PARTICIPLE
+meurs: mourir PRESENT/1; mourir PRESENT/2
+meurt: mourir PRESENT/3
+mourons: mourir PRESENT/1p
+mourez: mourir PRESENT/2p
+meurent: mourir PRESENT/3p
+mort: mourir PARTICIPLE
+attends: attendre PRESENT/1; attendre PRESENT/2
+attend: attendre PRESENT/3
+attendons: attendre PRESENT/1p
+attendez: attendre PRESENT/2p
+attendent: attendre PRESENT/3p
+attendu: attendre PARTICIPLE
+entends: entendre PRESENT/1; entendre PRESENT/2
+entend: entendre PRESENT/3
+entendons: entendre PRESENT/1p
+entendez: entendre PRESENT/2p
+entendent: entendre PRESENT/3p
+entendu: entendre PARTICIPLE
+réponds: répondre PRESENT/1; répondre PRESENT/2
+répond: répondre PRESENT/3
+répondons: répondre PRESENT/1p
+répondez: répondre PRESENT/2p
+répondent: répondre PRESENT/3p
+répondu: répondre PARTICIPLE
+vends: vendre PRESENT/1; vendre PRESENT/2
+vend: vendre PRESENT/3
+vendons: vendre PRESENT/1p
+vendez: vendre PRESENT/2p
+vendent: vendre PRESENT/3p
+vendu: vendre PARTICIPLE
+perds: perdre PRESENT/1; perdre PRESENT/2
+perd: perdre PRESENT/3
+perdons: perdre PRESENT/1p
+perdez: perdre PRESENT/2p
+perdent: perdre PRESENT/3p
+perdu: perdre PARTICIPLE
+mords: mordre PRESENT/1; mordre PRESENT/2
+mord: mordre PRESENT/3
+mordons: mordre PRESENT/1p
+mordez: mordre PRESENT/2p
+mordent: mordre PRESENT/3p
+mordu: mordre PARTICIPLE
+descends: descendre PRESENT/1; descendre PRESENT/2
+descend: descendre PRESENT/3
+descendons: descendre PRESENT/1p
+descendez: descendre PRESENT/2p
+descendent: descendre PRESENT/3p
+descendu: descendre PARTICIPLE
+ris: rire PRESENT/1; rire PRESENT/2
+rit: rire PRESENT/3
+rions: rire PRESENT/1p
+riez: rire PRESENT/2p
+rient: rire PRESENT/3p
+ri: rire PARTICIPLE
+suis: suivre PRESENT/1; suivre PRESENT/2
+suit: suivre PRESENT/3
+suivons: suivre PRESENT/1p
+suivez: suivre PRESENT/2p
+suivent: suivre PRESENT/3p
+suivi: suivre PARTICIPLE
+détruis: détruire PRESENT/1; détruire PRESENT/2
+détruit: détruire PRESENT/3; détruire PARTICIPLE
+détruisons: détruire PRESENT/1p
+détruisez: détruire PRESENT/2p
+détruisent: détruire PRESENT/3p
+conduis: conduire PRESENT/1; conduire PRESENT/2
+conduit: conduire PRESENT/3; conduire PARTICIPLE
+conduisons: conduire PRESENT/1p
+conduisez: conduire PRESENT/2p
+conduisent: conduire PRESENT/3p
+offre: offrir PRESENT/1; offrir PRESENT/3
+offres: offrir PRESENT/2
+offrons: offrir PRESENT/1p
+offrez: offrir PRESENT/2p
+offrent: offrir PRESENT/3p
+offert: offrir PARTICIPLE
+couvre: couvrir PRESENT/1; couvrir PRESENT/3
+couvres: couvrir PRESENT/2
+couvrons: couvrir PRESENT/1p
+couvrez: couvrir PRESENT/2p
+couvrent: couvrir PRESENT/3p
+couvert: couvrir PARTICIPLE
+achète: acheter PRESENT/1; acheter PRESENT/3
+achètes: acheter PRESENT/2
+achetons: acheter PRESENT/1p
+achetez: acheter PRESENT/2p
+achètent: acheter PRESENT/3p
+acheté: acheter PARTICIPLE
+lève: lever PRESENT/1; lever PRESENT/3
+lèves: lever PRESENT/2
+levons: lever PRESENT/1p
+levez: lever PRESENT/2p
+lèvent: lever PRESENT/3p
+levé: lever PARTICIPLE
+promène: promener PRESENT/1; promener PRESENT/3
+promènes: promener PRESENT/2
+promenons: promener PRESENT/1p
+promenez: promener PRESENT/2p
+promènent: promener PRESENT/3p
+promené: promener PARTICIPLE
+appelle: appeler PRESENT/1; appeler PRESENT/3
+appelles: appeler PRESENT/2
+appelons: appeler PRESENT/1p
+appelez: appeler PRESENT/2p
+appellent: appeler PRESENT/3p
+appelé: appeler PARTICIPLE
+jette: jeter PRESENT/1; jeter PRESENT/3
+jettes: jeter PRESENT/2
+jetons: jeter PRESENT/1p
+jetez: jeter PRESENT/2p
+jettent: jeter PRESENT/3p
+jeté: jeter PARTICIPLE
+préfère: préférer PRESENT/1; préférer PRESENT/3
+préfères: préférer PRESENT/2
+préférons: préférer PRESENT/1p
+préférez: préférer PRESENT/2p
+préfèrent: préférer PRESENT/3p
+préféré: préférer PARTICIPLE
+espère: espérer PRESENT/1; espérer PRESENT/3
+espères: espérer PRESENT/2
+espérons: espérer PRESENT/1p
+espérez: espérer PRESENT/2p
+espèrent: espérer PRESENT/3p
+espéré: espérer PARTICIPLE
+protège: protéger PRESENT/1; protéger PRESENT/3
+protèges: protéger PRESENT/2
+protégeons: protéger PRESENT/1p
+protégez: protéger PRESENT/2p
+protègent: protéger PRESENT/3p
+protégé: protéger PARTICIPLE
+commence: commencer PRESENT/1; commencer PRESENT/3
+commences: commencer PRESENT/2
+commençons: commencer PRESENT/1p
+commencez: commencer PRESENT/2p
+commencent: commencer PRESENT/3p
+commencé: commencer PARTICIPLE
+essaie: essayer PRESENT/1; essayer PRESENT/3
+essaies: essayer PRESENT/2
+essayons: essayer PRESENT/1p
+essayez: essayer PRESENT/2p
+essaient: essayer PRESENT/3p
+essayé: essayer PARTICIPLE
+envoie: envoyer PRESENT/1; envoyer PRESENT/3
+envoies: envoyer PRESENT/2
+envoyons: envoyer PRESENT/1p
+envoyez: envoyer PRESENT/2p
+envoient: envoyer PRESENT/3p
+envoyé: envoyer PARTICIPLE
+bats: battre PRESENT/1; battre PRESENT/2
+bat: battre PRESENT/3
+battons: battre PRESENT/1p
+battez: battre PRESENT/2p
+battent: battre PRESENT/3p
+battu: battre PARTICIPLE
+plais: plaire PRESENT/1; plaire PRESENT/2
+plaît: plaire PRESENT/3
+plaisons: plaire PRESENT/1p
+plaisez: plaire PRESENT/2p
+plaisent: plaire PRESENT/3p
+plu: plaire PARTICIPLE
+reçois: recevoir PRESENT/1; recevoir PRESENT/2
+reçoit: recevoir PRESENT/3
+recevons: recevoir PRESENT/1p
+recevez: recevoir PRESENT/2p
+reçoivent: recevoir PRESENT/3p
+reçu: recevoir PARTICIPLE
+crains: craindre PRESENT/1; craindre PRESENT/2
+craint: craindre PRESENT/3; craindre PARTICIPLE
+craignons: craindre PRESENT/1p
+craignez: craindre PRESENT/2p
+craignent: craindre PRESENT/3p
+hais: haïr PRESENT/1; haïr PRESENT/2
+hait: haïr PRESENT/3
+haïssons: haïr PRESENT/1p
+haïssez: haïr PRESENT/2p
+haïssent: haïr PRESENT/3p
+haï: haïr PARTICIPLE
+pleut: pleuvoir PRESENT/3
+plu: pleuvoir PARTICIPLE
+pleuvait: pleuvoir IMPERFECT/3
+neigeait: neiger IMPERFECT/3
+
+/******************** IMPARFAIT AND IMPERATIVE ***********************/
+//Only those not built from the present (morphology.txt built: sommes isn't -ons; sois, aie, sache)
+étais: être IMPERFECT/1; être IMPERFECT/2
+était: être IMPERFECT/3
+étions: être IMPERFECT/1p
+étiez: être IMPERFECT/2p
+étaient: être IMPERFECT/3p
+sois: être IMPERATIVE
+soyez: être IMPERATIVE/2p
+aie: avoir IMPERATIVE
+ayez: avoir IMPERATIVE/2p
+sache: savoir IMPERATIVE
+sachez: savoir IMPERATIVE/2p
+veuille: vouloir IMPERATIVE
+veuillez: vouloir IMPERATIVE/2p
+
+/******************** SIMPLE FUTURE (READ) ***********************/
+serai: être FUTURE/1
+seras: être FUTURE/2
+sera: être FUTURE/3
+serons: être FUTURE/1p
+serez: être FUTURE/2p
+seront: être FUTURE/3p
+aurai: avoir FUTURE/1
+auras: avoir FUTURE/2
+aura: avoir FUTURE/3
+aurons: avoir FUTURE/1p
+aurez: avoir FUTURE/2p
+auront: avoir FUTURE/3p
+irai: aller FUTURE/1
+iras: aller FUTURE/2
+ira: aller FUTURE/3
+irons: aller FUTURE/1p
+irez: aller FUTURE/2p
+iront: aller FUTURE/3p
+viendrai: venir FUTURE/1
+viendras: venir FUTURE/2
+viendra: venir FUTURE/3
+viendrons: venir FUTURE/1p
+viendrez: venir FUTURE/2p
+viendront: venir FUTURE/3p
+tiendrai: tenir FUTURE/1
+tiendras: tenir FUTURE/2
+tiendra: tenir FUTURE/3
+tiendrons: tenir FUTURE/1p
+tiendrez: tenir FUTURE/2p
+tiendront: tenir FUTURE/3p
+verrai: voir FUTURE/1
+verras: voir FUTURE/2
+verra: voir FUTURE/3
+verrons: voir FUTURE/1p
+verrez: voir FUTURE/2p
+verront: voir FUTURE/3p
+voudrai: vouloir FUTURE/1
+voudras: vouloir FUTURE/2
+voudra: vouloir FUTURE/3
+voudrons: vouloir FUTURE/1p
+voudrez: vouloir FUTURE/2p
+voudront: vouloir FUTURE/3p
+pourrai: pouvoir FUTURE/1
+pourras: pouvoir FUTURE/2
+pourra: pouvoir FUTURE/3
+pourrons: pouvoir FUTURE/1p
+pourrez: pouvoir FUTURE/2p
+pourront: pouvoir FUTURE/3p
+devrai: devoir FUTURE/1
+devras: devoir FUTURE/2
+devra: devoir FUTURE/3
+devrons: devoir FUTURE/1p
+devrez: devoir FUTURE/2p
+devront: devoir FUTURE/3p
+ferai: faire FUTURE/1
+feras: faire FUTURE/2
+fera: faire FUTURE/3
+ferons: faire FUTURE/1p
+ferez: faire FUTURE/2p
+feront: faire FUTURE/3p
+saurai: savoir FUTURE/1
+sauras: savoir FUTURE/2
+saura: savoir FUTURE/3
+saurons: savoir FUTURE/1p
+saurez: savoir FUTURE/2p
+sauront: savoir FUTURE/3p
+courrai: courir FUTURE/1
+courras: courir FUTURE/2
+courra: courir FUTURE/3
+courrons: courir FUTURE/1p
+courrez: courir FUTURE/2p
+courront: courir FUTURE/3p
+mourrai: mourir FUTURE/1
+mourras: mourir FUTURE/2
+mourra: mourir FUTURE/3
+mourrons: mourir FUTURE/1p
+mourrez: mourir FUTURE/2p
+mourront: mourir FUTURE/3p
+enverrai: envoyer FUTURE/1
+enverras: envoyer FUTURE/2
+enverra: envoyer FUTURE/3
+enverrons: envoyer FUTURE/1p
+enverrez: envoyer FUTURE/2p
+enverront: envoyer FUTURE/3p
+reviendrai: revenir FUTURE/1
+reviendras: revenir FUTURE/2
+reviendra: revenir FUTURE/3
+reviendrons: revenir FUTURE/1p
+reviendrez: revenir FUTURE/2p
+reviendront: revenir FUTURE/3p
+deviendrai: devenir FUTURE/1
+deviendras: devenir FUTURE/2
+deviendra: devenir FUTURE/3
+deviendrons: devenir FUTURE/1p
+deviendrez: devenir FUTURE/2p
+deviendront: devenir FUTURE/3p
+achèterai: acheter FUTURE/1
+achèteras: acheter FUTURE/2
+achètera: acheter FUTURE/3
+achèterons: acheter FUTURE/1p
+achèterez: acheter FUTURE/2p
+achèteront: acheter FUTURE/3p
+appellerai: appeler FUTURE/1
+appelleras: appeler FUTURE/2
+appellera: appeler FUTURE/3
+appellerons: appeler FUTURE/1p
+appellerez: appeler FUTURE/2p
+appelleront: appeler FUTURE/3p
+
+/******************** PASSÉ SIMPLE (READ) ***********************/
+//Third persons, as stories have them; forms spelled as the present (il dit, il finit) are left to it
+fut: être PAST/3
+furent: être PAST/3p
+eut: avoir PAST/3
+eurent: avoir PAST/3p
+courut: courir PAST/3
+coururent: courir PAST/3p
+vint: venir PAST/3
+vinrent: venir PAST/3p
+revint: revenir PAST/3
+revinrent: revenir PAST/3p
+devint: devenir PAST/3
+devinrent: devenir PAST/3p
+tint: tenir PAST/3
+tinrent: tenir PAST/3p
+fit: faire PAST/3
+firent: faire PAST/3p
+mit: mettre PAST/3
+mirent: mettre PAST/3p
+prit: prendre PAST/3
+prirent: prendre PAST/3p
+vit: voir PAST/3
+virent: voir PAST/3p
+put: pouvoir PAST/3
+purent: pouvoir PAST/3p
+voulut: vouloir PAST/3
+voulurent: vouloir PAST/3p
+sut: savoir PAST/3
+surent: savoir PAST/3p
+dut: devoir PAST/3
+durent: devoir PAST/3p
+lut: lire PAST/3
+lurent: lire PAST/3p
+but: boire PAST/3
+burent: boire PAST/3p
+crut: croire PAST/3
+crurent: croire PAST/3p
+vécut: vivre PAST/3
+vécurent: vivre PAST/3p
+mourut: mourir PAST/3
+moururent: mourir PAST/3p
+dirent: dire PAST/3p
+rirent: rire PAST/3p
+écrivit: écrire PAST/3
+écrivirent: écrire PAST/3p
+répondit: répondre PAST/3
+répondirent: répondre PAST/3p
+entendit: entendre PAST/3
+entendirent: entendre PAST/3p
+attendit: attendre PAST/3
+attendirent: attendre PAST/3p
+perdit: perdre PAST/3
+perdirent: perdre PAST/3p
+mordit: mordre PAST/3
+mordirent: mordre PAST/3p
+naquit: naître PAST/3
+naquirent: naître PAST/3p
+construisit: construire PAST/3
+construisirent: construire PAST/3p
+détruisit: détruire PAST/3
+détruisirent: détruire PAST/3p
+comprit: comprendre PAST/3
+comprirent: comprendre PAST/3p
+dormit: dormir PAST/3
+dormirent: dormir PAST/3p
+partit: partir PAST/3
+partirent: partir PAST/3p
+sortit: sortir PAST/3
+sortirent: sortir PAST/3p
+ouvrit: ouvrir PAST/3
+ouvrirent: ouvrir PAST/3p
+suivit: suivre PAST/3
+suivirent: suivre PAST/3p
+
+/******************** AGREEMENT ***********************/
+la: le DET/f
+les: le DET/p; le DET/fp
+une: un DET/f
+cette: ce DET/f
+ces: ce DET/p; ce DET/fp
+ma: mon DET/f
+mes: mon DET/p; mon DET/fp
+ta: ton DET/f
+tes: ton DET/p; ton DET/fp
+sa: son DET/f
+ses: son DET/p; son DET/fp
+nos: notre DET/p; notre DET/fp
+leurs: leur DET/p; leur DET/fp
+toute: tout DET/f
+tous: tout DET/p
+toutes: tout DET/fp
+belle: beau ADJ/f
+beaux: beau ADJ/p
+belles: beau ADJ/fp
+vieille: vieux ADJ/f
+vieilles: vieux ADJ/fp
+nouvelle: nouveau ADJ/f
+nouveaux: nouveau ADJ/p
+nouvelles: nouveau ADJ/fp
+vieux: vieux ADJ/p
+sèche: sec ADJ/f
+sèches: sec ADJ/fp
+blanche: blanc ADJ/f
+blanches: blanc ADJ/fp
+longue: long ADJ/f
+longues: long ADJ/fp
+folle: fou ADJ/f
+folles: fou ADJ/fp
+grosse: gros ADJ/f
+grosses: gros ADJ/fp
+gentille: gentil ADJ/f
+gentilles: gentil ADJ/fp
+douce: doux ADJ/f
+douces: doux ADJ/fp
+fausse: faux ADJ/f
+fausses: faux ADJ/fp
+basse: bas ADJ/f
+basses: bas ADJ/fp
+vive: vif ADJ/f
+vives: vif ADJ/fp
+quelle: quel DET/f
+quels: quel DET/p
+quelles: quel DET/fp
+certaine: certain DET/f
+certains: certain DET/p
+certaines: certain DET/fp
+aucune: aucun DET/f
+vos: votre DET/p; votre DET/fp
+yeux: œil PLURAL

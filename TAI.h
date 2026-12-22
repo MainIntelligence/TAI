@@ -492,11 +492,17 @@ struct Tai {
       //rs.push_back(::Read(h.Next(), verbose, learn));
       std::vector<std::string> sen = h.Next();
       Parser::stanceOf = 0;
+      Parser::politeOf = false;
       rs.push_back(::Read(sen, verbose, learn));
       world.stanceHeard = std::exchange(Parser::stanceOf, 0);  //fortunately: what the speaker thinks of it (World.h ATTITUDE)
+      world.politeHeard = std::exchange(Parser::politeOf, false);  //please, could you ...?: their tone (World.h ACQUAINTANCE)
       regsHeard = h.lastRegs;  //its words' registers (wanna, whom), for World::NoteRegister
+      std::string asSaid = h.lastSaid;
       //if (rs.back().full) { world.heard = rs.back().toks; world.Absorb(rs.back().terms[0]); NoteLetters(rs.back().terms[0]); }
       if (!rs.back().full) { continue; }
+      if (language && Speaker::Gendered()) { rs.back().terms[0] = Speaker::Regender(rs.back().terms[0]); }  //elle, of la pomme: it (Speak.h PRONOUN GENDER)
+      rs.back().terms[0] = InGeneral(rs.back().terms[0]);  //les chiens aboient: dogs bark
+      Speaker::Refer(rs.back().terms[0]);
       uint32_t t = rs.back().terms[0];
       bool told = !defining && world.speaker != SELF && !world.ents[world.speaker].reference;
       if (told && !replaying && Admits(t)) { continue; }  //I meant ..., I was wrong, oops, ... (CORRECTIONS)
@@ -515,9 +521,35 @@ struct Tai {
       world.heard = rs.back().toks;
       world.Absorb(t);
       NoteLetters(t);
+      if (world.absorbed.size() == a0 + 1 && told) { world.Worded(world.absorbed.back(), asSaid, t); }  //one fact from it: how it was put, for recounting it so (World::AsSaid)
       if (kept) { journal.back().became.assign(world.absorbed.begin() + std::min(a0, world.absorbed.size()), world.absorbed.end()); }
     }
     return rs;
+  }
+  /* A kind said with the article a language gives it (Speak.h ARTICLES, grammar.txt generic-article): les chiens aboient,
+     j'aime les pommes are dogs bark, I love apples, where no such things have come up. The subject of a plain present
+     with nothing else definite in it (be: only when what it is is a kind too: les chiens sont des animaux), or the
+     object of generic-verbs. PROBLEM: a kind's singular (le chien aboie) is read as the dog */
+  uint32_t InGeneral(uint32_t t) {
+    if (lex.Role("generic-article").empty()) { return t; }
+    Speaker::Parts p = Speaker::Peel(t);
+    Term c = terms.Get(p.core);
+    if (!p.present || p.prog || p.perfect || p.question || p.modal || c.k != TK::App || c.args.size() < 2 || Parser::ObjectForm(c.args[0])) { return t; }
+    auto kinds = [&](uint32_t a) -> uint32_t {  //the(PLURAL(dog)) => PLURAL(dog), 0 if it's of some already spoken of
+      Term d = terms.Get(a);
+      if (d.k != TK::App || d.args.size() != 2 || Speaker::NodeOf(d.args[0]) != CORE(the) || !Speaker::Plural(d.args[1])) { return 0; }
+      uint32_t s = ::ArgSense(a), n = s ? tree.senses[s].node : 0;
+      return n && !world.Latest([&](const Entity& e) { return e.kind == n; }) ? d.args[1] : 0;
+    };
+    std::vector<uint32_t> a(c.args.begin() + 1, c.args.end());
+    uint32_t vs = Speaker::Sense(c.args[0]);
+    if (a.size() == 2 && vs && lex.InRole("generic-verbs", Lower(tree.Spell(vs)))) { if (uint32_t k = kinds(a[1])) { a[1] = k; } }
+    bool alone = p.mods.empty();  //nothing else definite, no place or time
+    for (int i = 1; i < a.size(); i++) { alone &= Speaker::NodeOf(Speaker::Head(a[i])) != CORE(the); }
+    if (Speaker::NodeOf(c.args[0]) == CORE(being)) { bool pl = false; alone &= a.size() == 2 && Speaker::BareNoun(a[1], pl) && pl; }
+    if (alone) { if (uint32_t k = kinds(a[0])) { a[0] = k; } }
+    uint32_t said = MkApp(c.args[0], a);
+    return said == p.core ? t : Parser::Swap(t, p.core, said);
   }
   //Where the sentences of text end, found by the parse (no punctuation needed: speech has none): each one's words
   std::vector<std::string> Segment(const std::string& text) {
@@ -537,6 +569,43 @@ struct Tai {
   std::string Translate(const std::string& text, bool learn = false, bool verbose = false) {
     std::string out;
     for (const Reading& r : Understand(text, learn, verbose)) { out += (out.empty() ? "" : "\n") + r.text; }
+    return out;
+  }
+
+  /******************** TRANSLATING ***********************/
+  /* Text in the language read said in language to (Data/lang/<to>'s grammar, the dictionary's words of it): each
+     sentence read with how it was said (FlavorOf, Extract), its meaning said there with only the pragmatic marks
+     (Flavor::Pragmatic: topic, polite, formal ... are carried; form choices are a language's own), so a sentence
+     becomes the other language's shortest wording of the same meaning that keeps its tone. The language read is put
+     back after. A sentence that doesn't parse whole is left as it was.
+     PROBLEM: a meaning the other language can't word (a construction its grammar lacks) is said nearest, not exactly */
+  std::vector<std::string> TranslateTo(const std::string& text, const std::string& to) {
+    std::string from = Language();
+    Glossed(text, to);  //words either language lacks (GLOSSARY)
+    auto refs = Speaker::refers;  //what pronouns stood for before (Speak.h PRONOUN GENDER)
+    std::vector<std::pair<Utterance, std::string>> us;  //each sentence's meaning and flavor, or its words when not whole
+    for (const Reading& r : Understand(text)) {
+      std::string w;
+      for (const std::string& k : r.toks) { w += (w.empty() ? "" : " ") + k; }
+      if (!r.full) { us.push_back({{}, w}); continue; }
+      uint32_t heard = r.terms[0];
+      if (auto it = world.sarcasm.find(heard); it != world.sarcasm.end()) { heard = it->second; }  //that is great, meaning bad: said so there too
+      uint32_t t = World::Learned(heard, false);
+      Speaker sp;
+      us.push_back({{t, sp.Extract(w, t).Pragmatic()}, w});
+    }
+    std::vector<std::string> out;
+    if (!Language(to)) { return out; }
+    //for (auto& [u, w] : us) { out.push_back(u.term ? Say(u) : w); }
+    for (auto& [u, w] : us) {
+      Speaker::refers = refs;
+      if (u.term) { Speaker::Refer(u.term); for (auto& [p, n] : refs) { Speaker::refers[p] = n; } }  //what's said before comes first, else this sentence's own
+      out.push_back(u.term ? Say(u) : w);
+      Speaker::refers = refs;
+      if (u.term) { Speaker::Refer(u.term); }
+      refs = Speaker::refers;
+    }
+    Language(from);
     return out;
   }
 
@@ -642,7 +711,93 @@ struct Tai {
   /* Every part of speech the word is used as (WordNet's tagged counts), most used first, each weighted by its
      share of use: pack (verb 5, noun 3), canine (noun and adjective, neither counted: both). One never seen in use
      when another was is left out (straw the verb). Returns the most used one's concept */
+  /* GLOSSARY: a language's words for concepts the dictionary may lack (Data/lang/<lang>/glossary.txt), WordNet being
+     English only. A word met in either language is learned from its line: the concept known by its key, else looked up
+     in WordNet by its English word, else put under the line's parent; then given the language's word. LookUp uses it
+     for a language that isn't English, and translating for every word one of the two languages lacks */
+  struct GlossEntry { std::string word, types, gram, key, parent, english; };
+  std::map<std::string, std::vector<GlossEntry>> glossaries;
+  const std::vector<GlossEntry>& Glossary(const std::string& lang) {
+    if (auto it = glossaries.find(lang); it != glossaries.end()) { return it->second; }
+    std::vector<GlossEntry>& out = glossaries[lang];
+    std::ifstream in(dir + "/lang/" + lang + "/glossary.txt");
+    auto trim = [](std::string s) {
+      while (!s.empty() && s.back() == ' ') { s.pop_back(); }
+      while (!s.empty() && s.front() == ' ') { s.erase(0, 1); }
+      return s;
+    };
+    bool comment = false;
+    for (std::string l; std::getline(in, l);) {
+      if (l.starts_with("/*")) { comment = true; }
+      if (comment || l.empty() || l.starts_with("//")) { if (l.find("*/") != std::string::npos) { comment = false; } continue; }
+      size_t c = l.find(": "), e = l.find(" = "), at = l.find('@', e == std::string::npos ? 0 : e);
+      if (c == std::string::npos || e == std::string::npos || at == std::string::npos || c > e) { std::cerr << "glossary.txt (" << lang << "): bad line " << l << "\n"; continue; }
+      GlossEntry g;
+      g.word = l.substr(0, c);
+      g.types = trim(l.substr(c + 2, e - c - 2));
+      if (size_t p = g.types.find('('); p != std::string::npos) { g.gram = g.types.substr(p + 1, g.types.find(')') - p - 1); g.types = trim(g.types.substr(0, p)); }
+      g.key = trim(l.substr(e + 3, at - e - 3));
+      g.parent = trim(l.substr(at + 1));
+      g.english = g.key;
+      if (size_t k = g.parent.find(": "); k != std::string::npos) { g.english = trim(g.parent.substr(k + 2)); g.parent = trim(g.parent.substr(0, k)); }
+      out.push_back(g);
+    }
+    return out;
+  }
+  //The concept of tok, a word (any form of it) of the language read, learned from language lang's glossary: its
+  //English word when English is read, else lang's own. 0 if it has no line
+  uint32_t FromGlossary(const std::string& tok, const std::string& lang) {
+    std::string low = Lower(tok);
+    std::set<std::string> bases{low};
+    for (auto& [stem, form] : lex.Unending(low)) {
+      bases.insert(stem);
+      for (auto& [st, f] : lex.Unending(stem)) { if (f == lex.BuiltOn(form)) { bases.insert(st); } }  //chassait: chassons: chasser
+      for (auto& [k, f] : lex.formsOf) { if (f == stem) { bases.insert(k.first); } }  //jetait: jetons: jeter (Lexicon.h BUILT FORMS)
+    }
+    for (auto& [k, f] : lex.formsOf) { if (f == low) { bases.insert(k.first); } }
+    if (!language) { for (char pos : {'n', 'v', 'a'}) { std::string b; int tg = 0; if (wordnet.First(low, pos, &b, &tg).off && !b.empty()) { bases.insert(b); } } }  //wolves
+    for (const GlossEntry& g : Glossary(lang)) {
+      if (!bases.contains(language ? g.word : g.english)) { continue; }
+      int lg = tree.LangId(lang), was = language;
+      std::string branch = tree.Branch(Concept(g.parent));
+      auto known = [&]() -> uint32_t {
+        for (const std::string& w : {g.key, g.english}) { for (uint32_t n : InBranch(w, branch)) { return n; } }
+        return 0;
+      };
+      uint32_t n = known();
+      if (!n) {
+        language = 0;  //its English word
+        LookUp(g.english);
+        language = was;
+        n = known();
+      }
+      if (!n) { n = Define(g.english, g.parent, g.types); }
+      if (!n) { return 0; }
+      if (!tree.WordFor(n, lg)) {
+        uint32_t s = tree.AddSynonym(g.word, n, g.types, err, lg);
+        if (s && g.gram == tree.Name(CORE(feminine))) { tree.senses[s].gram = CORE(feminine); }
+      }
+      return n;
+    }
+    return 0;
+  }
+  //Learns from the glossaries the words of text either language, the one read and to, has no word for
+  void Glossed(const std::string& text, const std::string& to) {
+    for (const std::string& lang : {Language(), to}) {
+      if (Glossary(lang).empty()) { continue; }
+      int lg = tree.LangId(to);
+      for (const std::string& w : Tokenize(text)) {
+        bool lacks = !KnownWord(w);
+        for (const LexItem& li : lacks ? std::vector<LexItem>{} : lex.Lookup(w)) {
+          uint32_t s = Parser::HeadSense(li.term);
+          lacks |= s && !tree.WordFor(tree.senses[s].node, lg);
+        }
+        if (lacks) { FromGlossary(w, lang); }
+      }
+    }
+  }
   uint32_t LookUp(const std::string& word) {
+    if (language) { return FromGlossary(word, Language()); }  //WordNet's words are English
     std::string low = Lower(word);
     looked.insert(low);
     struct Part { Synset s; std::string base; int tagged = 0; };
@@ -909,7 +1064,8 @@ struct Tai {
     for (const Reading& r : rs) {
       if (Meaningful(r, waiting)) { continue; }
       world.replies.resize(std::min(from, world.replies.size()));  //what came with it was likely misheard too: not answered
-      return {NOT_UNDERSTOOD};
+      //return {NOT_UNDERSTOOD};
+      return {NotUnderstood()};
     }
     Wondered();  //why the story's acts were done, thought while reading (World.h OUTCOMES)
     for (size_t i = from; i < world.replies.size(); i++) {
@@ -948,11 +1104,20 @@ struct Tai {
   /* Does a reading say something: a statement, question, command or interjection (yes), or a bare answer when this
      mind is waiting for one? "x is a number x(y+1)" segments as x + is a number x(y+1)?: x alone says nothing */
   static constexpr const char* NOT_UNDERSTOOD = "I don't understand what you're trying to say.";
+  //Said in the language spoken: English's words as they were, another's the meaning I do not understand you (je ne vous comprends pas)
+  std::string NotUnderstood() {
+    if (language == 0) { return NOT_UNDERSTOOD; }
+    uint32_t t = MkApp(MkSym(syms.Get("PRESENT")), {MkApp(World::W(CORE(not_)), {MkApp(World::W(CORE(understanding)), {World::W(CORE(me)), World::W(CORE(you))})})});
+    Speaker sp;
+    bool ok = false;
+    return sp.Say(t, ok, world.ReplyFlavor());
+  }
   static bool Meaningful(const Reading& r, bool waiting) {
     if (r.terms.size() == 1 && World::Because(r.terms[0]) != r.terms[0]) { return true; }  //because he is kind: an answer to why (World.h MOTIVES)
     if (!r.full || r.terms.size() != 1) { return false; }
     uint32_t t = r.terms[0];
     if (Speaker::IsClause(t) || waiting || World::Praise(t)) { return true; }  //good job: praise (World.h SHARING)
+    if (World::T(t).k == TK::Sym && World::Goodness(t)) { return true; }  //great.: that is great, said of what just happened (World.h ATTITUDE)
     uint32_t h = World::T(t).k == TK::App ? World::Head(t) : t;
     std::string n = World::T(h).k == TK::Sym ? World::Name(h) : "";
     return n == "QUESTION" || n == "COMMAND" || Speaker::Branch(h) == "interjection" || Speaker::Branch(h) == "conjunction";
@@ -1396,6 +1561,21 @@ struct Tai {
     return "";
   }
   //The register replies to the listener are said in (World.h REGISTER: as they talk), "" if none heard
+  /* What was hinted at (World.h HINTS), one per hint: the state told, then what it said or did about it: It is cold in
+     here. => You could close the window. / You are bored. => Tell me a story. (done) */
+  std::vector<std::string> Hints() {
+    std::vector<std::string> out;
+    std::vector<bool> said(world.ents.size(), true);
+    for (auto [r, act] : world.hints) {
+      std::string s = SayTerm(world.Speakable(r, said)) + " => ";
+      if (World::Name(World::Head(act)) == "COMMAND") { s += SayTerm(act) + " (done)"; }  //asked of it: Explain.
+      else { s += SayTerm(act); }
+      out.push_back(s);
+    }
+    return out;
+  }
+  //Does it know anything of who it's talking to (World.h ACQUAINTANCE)? A stranger is asked politely
+  bool Acquainted() { return world.Acquainted(world.listener); }
   std::string ListenerRegister() {
     auto it = world.registers.find(world.listener);
     return it == world.registers.end() ? "" : tree.Name(it->second);
@@ -1476,7 +1656,7 @@ struct Tai {
     }
     Forget0();
   }
-  void Forget0() { Close(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  void Forget0() { Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:
@@ -1588,14 +1768,15 @@ struct Tai {
   }
   std::string SayTerm(uint32_t t) { Speaker sp; bool ok; return sp.Say(t, ok); }
   /* How it asks someone what it wonders (World.h SPEECH ACTS): warm enough (warmth at least POLITE_AT), or to
-     someone who talks formally, asked politely and indirectly, could you tell me ...?; else plainly. In the
-     listener's register either way */
+     a stranger or someone who talks politely or formally (World.h ACQUAINTANCE), asked politely and indirectly,
+     could you tell me ...?; else plainly. In the listener's register either way */
   static constexpr double POLITE_AT = 0.5;
   Flavor AskFlavor() {
     Flavor fl = world.ReplyFlavor();
     //if (world.Trait("warmth") >= POLITE_AT) {
-    bool formal = std::ranges::any_of(fl.marks, [](const ::Mark& m) { return m.feat == CORE(formal); });  //they talk formally: asked as they would
-    if (world.Trait("warmth") >= POLITE_AT || formal) {
+    //bool formal = std::ranges::any_of(fl.marks, [](const ::Mark& m) { return m.feat == CORE(formal); });  //they talk formally: asked as they would
+    //if (world.Trait("warmth") >= POLITE_AT || formal) {
+    if (world.Trait("warmth") >= POLITE_AT || world.PoliteTo(world.listener)) {  //a stranger, or as they talk
       ::Mark a;
       a.feat = CORE(indirect);
       a.val = CORE(asked);
@@ -1807,7 +1988,7 @@ struct Tai {
     bool ok = false;
     std::string s = u.term ? Say(u, &ok) : "";
     if (said) { *said = s; }
-    return ok && SpokenWords(s) == SpokenWords(words);
+    return ok && Speaker::WordsOf(s) == Speaker::WordsOf(words);
   }
   //(Was Spoken: now SpokenWords, Flavor.h)
   ////Text as its words, lowercase, marks dropped: what Verbatim compares
@@ -1968,10 +2149,12 @@ struct Tai {
   //Core concepts (Core.h) the dictionary loaded doesn't have: each "key" or "key P:parent"; empty when all resolve
   std::vector<std::string> MissingCore() { return coreset.Missing(); }
   //Reads and speaks lang from now on ("en", "fr", ...). PROBLEM: the grammar is English's in every language
+  //(done: its grammar is Data/lang/<lang>'s where there is one: Lexicon::LoadLanguage; else the grammar stays)
   bool Language(const std::string& lang) {
     int lg = tree.LangId(lang);
     if (lg < 0) { return Fail(false, "too many languages"); }
     language = lg;
+    if (lex.grammar != lang && !mirrored) { lex.LoadLanguage(dir, lang); }
     return true;
   }
   std::string Language() const { return tree.langs[language]; }
