@@ -654,8 +654,19 @@ struct Tai {
     if (std::ifstream(dir + "/lang/" + lang + "/grammar.txt")) { return Fail(false, lang + " has a grammar already"); }
     Shown(lang);  //more of it
     for (const std::string& w : Learned::Tokens(english)) { if (!std::isupper((unsigned char)w[0]) && std::isalpha((unsigned char)w[0]) && !lex.KnownForm(w)) { LookUp(w); } }  //wolves, looked up before they're taken for a name
+    if (size_t plus = english.find(" + "); plus != std::string::npos) {  //du = de + le: two of its own words in one
+      learned[lang].toldTwo[Lower(form)] = {Lower(english.substr(0, plus)), Lower(english.substr(plus + 3))};
+      learned[lang].fitted = false;
+      return true;
+    }
     uint32_t t = Meaning(english);
     if (!t) { return Fail(false, "can't read \"" + english + "\" whole"); }
+    if (Learned::Tokens(form).size() == 1) {  //a word by itself: not = not(_(_)), in = in(_, _), who = _(who)
+      Learned::Bag m;
+      Learned::Atoms(t, m);
+      if (m.size() == 1) { t = m.begin()->first; }
+      if (english.starts_with("to ")) { if (uint32_t v = Learned::VerbIn(Meaning("I want " + english))) { t = v; } }  //to love: the doing, not the feeling
+    }
     learned[lang].Add(form, english, t);  //one it has already is no news
     return true;
   }
