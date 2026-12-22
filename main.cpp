@@ -806,6 +806,24 @@ void RunApiTests(Tally& t, const std::string& dir) {
       t.Check(none && ok && gone && got == want && said == "The dog zimmed gorp the cat." && other.find("swim(John") == std::string::npos, "Construct: a form paired with a meaning, read and said",
               std::to_string(none) + std::to_string(ok) + std::to_string(gone) + " " + all + said + " | " + other);
     }
+    {  //Forms of words (Forms.h): an ending, words of their own ending, a change inside, an irregular, a feature that matters and one that doesn't
+      Forms f;
+      auto seen = [&](uint32_t w, const char* form, const char* num, const char* det) { f.seen.push_back({w, form, {{"num", num}, {"det", det}}}); };
+      const std::vector<std::pair<const char*, const char*>> ps = {{"dog", "dogs"}, {"cat", "cats"}, {"boy", "boys"}, {"girl", "girls"}, {"tree", "trees"}, {"box", "boxes"}, {"fox", "foxes"}, {"child", "children"}};
+      uint32_t w = 1;
+      for (auto& [one, many] : ps) { seen(w, one, "", w % 2 ? "the" : "a"); seen(w++, many, "PLURAL", w % 2 ? "the" : "a"); }
+      seen(w, "tax", "", "the");
+      seen(w + 1, "house", "", "the");
+      f.Fit({"num", "det"});
+      Forms::Cell many = f.CellOf({{"num", "PLURAL"}, {"det", "the"}});
+      std::string got = std::to_string(f.feats.size()) + " " + f.Form(w, many) + " " + f.Form(w + 1, many) + " " + f.Form(8, many);
+      Forms r;
+      auto verb = [&](uint32_t w, const char* form, const char* tense) { r.seen.push_back({w, form, {{"tense", tense}}}); };
+      verb(1, "kataba", "PAST"); verb(1, "yaktubu", "PRESENT"); verb(2, "daraša", "PAST"); verb(2, "yadrušu", "PRESENT"); verb(3, "rakada", "PAST"); verb(3, "yarkudu", "PRESENT"); verb(4, "nazala", "PAST"); verb(5, "yaskunu", "PRESENT");
+      r.Fit({"tense"});
+      got += " " + r.Form(4, {"PRESENT"}) + " " + r.Form(5, {"PAST"}) + " " + std::to_string(r.Could(4, "yanzulu", {{"tense", "?"}})) + std::to_string(r.Could(4, "yanzulu", {{"tense", "PAST"}}));
+      t.Check(got == "1 taxes houses children yanzulu sakana 10", "Forms: words changed at their ends and inside, by what matters", got);
+    }
     {  //A language learned by being shown it (Learn.h): doubt, a word with two meanings and one meaning with two words, a word it lacks
       tai.Forget();
       auto teach = [&](std::vector<std::pair<const char*, const char*>> ls) { bool ok = true; for (auto& [f, e] : ls) { ok = tai.Teach("tik", f, e) && ok; } return ok; };

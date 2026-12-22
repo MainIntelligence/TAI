@@ -523,7 +523,7 @@ THINKING DESIGN (decided with the user 2026-12-14; not built)
  Stages: 1 goals and agents (DONE 2026-12-14, below)
          2-5 DONE 2026-12-14 (below); 6 proof methods: construction and counter-example done, the rest waits on a
          design choice (expressions, equality, existence)
-GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 and 1 built)
+GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 2 built)
  Goal: a language learned by being told about it and shown examples, with no file in Data/lang written by hand and no
    C++ added for it. Baseline: Data/translate.txt with French's grammar files taken away (English's in their place, the
    dictionary's French words kept) is 0 of 162; irregular.txt alone gone 22, grammar.txt 30, morphology.txt 55.
@@ -592,6 +592,16 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 and 1 built)
      PROBLEM: its words aren't in the dictionary (Tree.h LANGUAGES), only in Learned
      PROBLEM: a word heard once or twice next to a wrong lesson is learned wrong; nothing says which lesson is odd
    2 endings, agreement, exceptions
+     (done 2026-12-22: Forms.h, and Learn.h's FEATURES, GENDER, Family. Not morphemes put into the constructions: a word's
+     form is its stem put through a pattern, by where it stands in the meaning, and is checked when read; so endings,
+     prefixes, joined articles, changes inside, case and agreement are one thing, and a past no word marks is read off the
+     verb. Built on ledo (endings) and kital (roots); then run unchanged on Spanish and Arabic with 100 lessons each: of 40
+     unseen, Spanish 38 read and 38 said, Arabic 34 and 33. That found letters like ā taken for holes, and that whether a
+     noun is a person must be a feature; now at 100 lessons 38 and 38, 39 and 36; at 200 and 300, all 40)
+     PROBLEM: Arabic's lessons were generated from what I know of it; no speaker has checked them
+     PROBLEM: a letter doubled (arrajul, aššajara) is learned per letter, not as the l becoming the letter after it
+     PROBLEM: a word that is two (del, al: de + el, a + el) and a word's own class of change (declensions) but by its ending
+     PROBLEM: a word English glosses with one the dictionary lacks (teacher*) is taken for a name: look it up first
    3 told
    4 asking
    5 French with no grammar files: taught by lessons, scored on Data/translate.txt, no test sentence among the lessons
