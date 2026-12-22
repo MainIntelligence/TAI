@@ -187,21 +187,25 @@ struct Forms {
       }
     }
     /* Each alone may seem so where they aren't together: je voulais, il voulait differ in person and in gender (je has
-       none), so neither was seen to tell alone. Of those that together make two forms one cell, the least seen goes */
+       none), so neither was seen to tell alone. Of those that together make two forms one cell, the one without which
+       most are told apart goes; of two as good, the least seen */
     while (true) {
-      std::map<size_t, int> blame;
+      std::map<size_t, int> blame, solves;
       for (auto& [w, cs] : by) {
         std::map<Cell, std::vector<const Cell*>> to;
         for (auto& [c, fs] : cs) { to[Idled(c)].push_back(&c); }
         for (auto& [d, from] : to) {
           for (size_t x = 1; x < from.size(); x++) {
             if (Most(cs.at(*from[0])) == Most(cs.at(*from[x]))) { continue; }
-            for (size_t k = 0; k < idle.size(); k++) { const Idle& z = idle[k]; if ((*from[0])[z.when] == z.is && (*from[x])[z.when] == z.is && (*from[0])[z.feat] != (*from[x])[z.feat]) { blame[k]++; } }
+            const Cell &p = *from[0], &q = *from[x];
+            std::map<size_t, std::vector<size_t>> hid;  //a feature they differ in: what hides it
+            for (size_t k = 0; k < idle.size(); k++) { const Idle& z = idle[k]; if (p[z.when] == z.is && q[z.when] == z.is && p[z.feat] != q[z.feat]) { blame[k]++; hid[z.feat].push_back(k); } }
+            for (auto& [f, ks] : hid) { if (ks.size() == 1) { solves[ks[0]]++; } }
           }
         }
       }
       if (blame.empty()) { break; }
-      auto least = std::ranges::min_element(blame, {}, [&](const auto& b) { return idle[b.first].seen; });
+      auto least = std::ranges::min_element(blame, {}, [&](const auto& b) { return std::pair(-solves[b.first], idle[b.first].seen); });
       idle.erase(idle.begin() + least->first);
     }
   }
