@@ -584,7 +584,7 @@ struct Forms {
         if (Differ(a, b) != 1 || !(a < b)) { continue; }
         for (const Rule& r : RulesFor(a, b)) {
           std::string s = "  ";
-          for (size_t i = 0; i < a.size(); i++) { if (a[i] != b[i]) { s += feats[i] + " " + (a[i].empty() ? "none" : a[i]) + " to " + (b[i].empty() ? "none" : b[i]) + ": " + r.c.Str(); } }
+          for (size_t i = 0; i < a.size(); i++) { if (Unlike(a[i], b[i])) { s += feats[i] + " " + (a[i].empty() ? "none" : a[i]) + " to " + (b[i].empty() ? "none" : b[i]) + ": " + r.c.Str(); } }
           if (!r.end.empty()) { s += " after " + r.end; }
           if (!r.begin.empty()) { s += " before " + r.begin; }
           if (said.insert(s).second) { out.push_back(s + "   (" + std::to_string(r.hits) + " of " + std::to_string(r.n) + (r.ok ? "" : ", not a rule yet") + ")"); }
