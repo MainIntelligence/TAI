@@ -658,6 +658,12 @@ struct Speaker {
 
   /* Any clause. DECL: she ate it. QUEST: did she eat it (inverted). TO/BARE/ING: verb phrases without the subject.
      COMMAND: eat it. The gap, when it's an argument here, is left unsaid */
+  //Does slot a come right before slot b in word order name (grammar.txt)? A word joined to the one before needs it
+  static bool Adjacent(const std::string& name, const std::string& a, const std::string& b) {
+    const std::vector<std::string>& o = lex.Order(name);
+    for (int i = 0; i + 1 < o.size(); i++) { if (o[i] == a) { return o[i + 1] == b; } }
+    return false;
+  }
   std::string Clause(uint32_t t, Mode mode) {
     Parts p = Peel(t);
     if (p.command && mode == DECL) { mode = COMMAND; }
@@ -755,9 +761,14 @@ struct Speaker {
     std::string comps = Complements(verb, rest_, subj, passive);
     if (!early.empty()) { comps = Join({early, comps}); }
     if (doer) { comps = Order("by", {{"comps", comps}, {"doer", NP(doer)}}); }
+    std::string s = subj && mode != COMMAND ? NP(subj, true) : "";
+    if (!inv && !s.empty() && !w.empty() && (w.size() > 1 || !comps.empty() || !post.empty()) && Adjacent("statement", "subject", "group") &&
+        !lex.JoinedForm(w[0]).empty() && Marked(t, CORE(joined))) {  //he's gone: a word before it and one after (Lexicon.h JOINED)
+      s += lex.JoinedForm(w[0]);
+      w.erase(w.begin());
+    }
     std::string group;
     for (int i = (inv ? 1 : 0); i < w.size(); i++) { group = Join({group, w[i]}); }
-    std::string s = subj && mode != COMMAND ? NP(subj, true) : "";
     std::string aux = inv && !w.empty() ? w[0] : "";
     Slots parts = {{"pre", pre}, {"aux", aux}, {"subject", s}, {"group", group}, {"comps", comps}, {"post", post}};
     std::string out;

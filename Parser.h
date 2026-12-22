@@ -64,6 +64,7 @@ constexpr float SEG_DIST = 1.0f;
 constexpr float PAUSE_W = 1.5f;    //a sentence ending at a pause (a written . or !), or paid for each pause inside one: a cue, never a rule
 constexpr float RISE_W = 1.0f;     //a sentence ending where the voice rose (a written ?): a hint, never needed   //how much of the distance paid finding sentence ends leaves out (Item::dist)     //tokens read ahead to place the first sentence's end
 constexpr float MISFIT_PEN = 1.0f;
+constexpr float CASE_PEN = 2.0f;    //a preposition's object in the subject form (to he): the object form is said there
 constexpr float ADJ_FIT_W = 0.5f;   //an adjective whose expectations name what it describes (great@magnitude: [number], n is greater than m): its sense, over one that says nothing  //per noun argument outside its head's expectations (TypeTree::Fits)
 
 inline uint32_t SYM_COMMAND = syms.Get("COMMAND");
@@ -181,6 +182,13 @@ struct Parser {
     return 0;
   }
 
+  //A pronoun said in its subject form (he, not him: the dictionary's subject he on him), not the form it's named by
+  static bool SubjectForm(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k != TK::Sym || !x.s || tree.IsCanon(x.s) || tree.BranchNode(tree.senses[x.s].node) != CORE(pronoun)) { return false; }
+    const Prop* p = tree.PropOf(tree.senses[x.s].node, "subject");
+    return p && p->Has(tree.Spell(x.s));
+  }
   /* Penalty for every argument in t that doesn't fit what its head expects (negative or 0).
      Item scores include Fit of their term: combining adds Fit(new) - Fit(parts), so nothing is counted twice */
   float Fit(uint32_t t) {
@@ -200,6 +208,9 @@ struct Parser {
       //"played baseball for two hours" is about the playing, not a baseball-for-two-hours
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.BranchNode(tree.senses[h.s].node) == CORE(preposition) &&
           !tree.Attaches(ArgSense(x.args[2]), ArgSense(x.args[1]))) { f -= MISFIT_PEN; }
+      //A preposition's object in the subject form (down he: the dictionary's subject he of him) is a sentence's start:
+      //he cut the tree down. he cut down the bush
+      if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.BranchNode(tree.senses[h.s].node) == CORE(preposition) && SubjectForm(x.args[2])) { f -= CASE_PEN; }
       //be(n, great), be(n, than(COMPARATIVE(great), m)): the adjective's sense by what it's said of (ADJECTIVE SENSES)
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && (tree.senses[h.s].node) == CORE(being)) {
         uint32_t a = x.args[2], other = 0;
@@ -800,6 +811,7 @@ struct Parser {
     if (std::getenv("TAI_AGREE")) { std::cerr << "  agree? " << w << " " << n << "\n"; }  //FOR TESTING
     //static const std::set<std::string> modal = {"can", "could", "will", "would", "shall", "should", "may", "might", "must", "was", "were", "had", "did"};
     if (lex.InRole("unmarked", w) || w.ends_with("*")) { return true; }  //grammar.txt: modals, past forms
+    if (const auto& ws = lex.JoinedWords(w); !ws.empty()) { return std::ranges::any_of(ws, [&](const std::string& f) { return Agree(n, f); }); }  //'s: is or has
     if (std::string ps = lex.PersonsOf(w); !ps.empty()) {  //am, is, are, has (grammar.txt finite forms)
       if (ps.contains('1') && n == '1') { return true; }
       if (ps.contains('3') && n == 's') { return true; }
@@ -881,7 +893,13 @@ struct Parser {
                                      give(John, a(book), to(Mary)), as gave a book to Mary does (types.txt action.shift)
        down(PAST(take(she)), o)      a particle its verb takes (the dictionary's particles: taking: down) before the
                                      object: down(PAST(take(she, o))), as took the book down reads
-     PROBLEM: a guessed verb (blew*) has no particles known: blew down the house stays a place (down the house) */
+     //PROBLEM: a guessed verb (blew*) has no particles known: blew down the house stays a place (down the house)
+     //(done: a guessed verb, or one learned from WordNet with none listed, takes grammar.txt's particles-guessed, the
+     //particles most verbs take: blew down the house)
+     //PROBLEM: a known verb heard with a particle after its object (pushed the door open) doesn't learn it takes it
+     //(done: World::LearnParticle)
+     //PROBLEM: a verb that learned a particle takes it before any object (ran down the hill: the hill run down) (done:
+     //a verb of moving takes a particle before an object only when the object is known and no place) */
   static uint32_t Settle(uint32_t t) {
     Term x = terms.Get(t);
     if (x.k != TK::App) { return t; }
@@ -908,13 +926,21 @@ struct Parser {
     if (x.k != TK::App) { return 0; }
     uint32_t h = x.args[0];
     Term hx = terms.Get(h);
+    bool guessed = hx.k == TK::Sym && !hx.s && syms.Name(hx.v).ends_with('*');  //blew*: no particles known
+    if (guessed && x.args.size() == 2) { return lex.InRole("particles-guessed", pn) ? MkApp(h, {x.args[1], o}) : 0; }  //as most verbs (grammar.txt)
     if (x.args.size() == 2 && hx.k == TK::Sym && !hx.s && terms.Get(x.args[1]).k == TK::App) {  //PAST(...), PROGRESSIVE(...)
       uint32_t in = JoinObject(x.args[1], pn, o);
       return in ? MkApp(h, {in}) : 0;
     }
     if (x.args.size() != 2 || hx.k != TK::Sym || !hx.s || tree.BranchNode(tree.senses[hx.s].node) != CORE(action)) { return 0; }
     const Prop* ps = tree.PropOf(tree.senses[hx.s].node, "particles");
-    if (!ps || !ps->Has(pn)) { return 0; }
+    //if (!ps || !ps->Has(pn)) { return 0; }
+    if (tree.Is(tree.senses[hx.s].node, CORE(moving))) {  //moved down the road: a path, unless the object is known as no place (moved down the ball)
+      uint32_t os = ArgSense(o);
+      if (!os || tree.BranchNode(tree.senses[os].node) != CORE(noun) || tree.Is(tree.senses[os].node, CORE(place))) { return 0; }
+    }
+    bool learned = tree.nodes[tree.senses[hx.s].node].props.contains("wordnet");  //blow, looked up: WordNet lists no particles
+    if (ps ? !ps->Has(pn) : !(learned && lex.InRole("particles-guessed", pn))) { return 0; }
     return MkApp(h, {x.args[1], o});
   }
   Result ParseToks(const std::vector<std::string>& t) {

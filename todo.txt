@@ -936,9 +936,31 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //PROBLEM: FLAVOR: Extract's search tries up to MAX_MARKS of MAX_CHOICES choices; a long sentence with many marked
  //  choices may not be found (said back canonically: Verbatim false) (done: exhaustive to EXHAUSTIVE, then greedy by
  //  WordDistance of the shortest candidate)
- PROBLEM: a guessed verb (blew*) has no particles known: blew down the house reads as a place (down the house)
+ //PROBLEM: a guessed verb (blew*) has no particles known: blew down the house reads as a place (down the house)
+ //  (done: grammar.txt particles-guessed for a verb not known, or learned from WordNet with none listed: Parser.h
+ //  JoinObject; Tai::Particles)
+ //PROBLEM: a known verb heard with a particle after its object (pushed the door open) doesn't learn it takes it
+ //  (done: World::LearnParticle, noted like any dictionary change)
+ //PROBLEM: a verb that learned a particle takes it before any object: after he ran the flag down, ran down the hill
+ //  would read as running the hill down (the object's kind should tell a path from a thing moved) (done: a verb of
+ //  moving takes a particle before an object only when it's known and no place; hill, road, street, path, river added)
+ //PROBLEM: she's eaten reads as the passive (she is eaten), not she has eaten: the parse takes either (done: a
+ //  pronoun fits by what it refers to, the dictionary's refers: her refers animal, not food; Tree.h Fits)
+ //PROBLEM: with no expectation to tell (she's seen, it's eaten) the passive still wins the tie over has (done: a tie
+ //  goes to the word grammar.txt lists first, joined 's: has is, Lexicon.h JOINED_W: it's eaten has; she's seen stays
+ //  is seen, see being rarely said without its object)
+ //PROBLEM: a name as a preposition's object (looked the word up Mary looked ...) still splits sentences wrong; only
+ //  pronouns' case is weighed (Parser.h CASE_PEN) (done: look was intransitive; look up is phrasal, looking: particles
+ //  up, action.trans@0.3. A particle is a state after be, types.txt adverb.particle ADJ: is the house down? reads
+ //  whole, no gap, so it no longer loses to nonsense; seeing, knowing, thinking, saying leave no particle state)
  PROBLEM: isn't the dog big? reads be(not(the(dog)), big)
- PROBLEM: she with no female referent known resolves to no one (the girl took the book. did she take the book?)
+ //PROBLEM: she with no female referent known resolves to no one (the girl took the book. did she take the book?)
+ //  (done: adjective > sex (single) > male, female, feature classes; person kinds link to one (girl: thing +female);
+ //  World::Sex reads the links, Animate lets he / she take a name or a thing of a kind not known and makes it that
+ //  sex; is Zorbina female? asks Sex; is a king female? No: Excluded, sex takes one value)
+ //PROBLEM: contractions other than not were a table in Token.h ('d always would) (done: grammar.txt joined FORM:
+ //  WORDS, heard as every word, the parse picking: I'd gone had; said under the joined mark only between two words
+ //  of a clause: Lexicon.h JOINED)
  PROBLEM: the of a relative is said as a possessive: the book she wrote down's cover
  PROBLEM: FLAVOR phase 2: information structure (clefts: it was the dog that hit the ball; fronting; as for X)
  PROBLEM: FLAVOR phase 3: lexical flavor (register on senses, please / kindly, an honorific slot)

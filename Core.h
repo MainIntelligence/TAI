@@ -59,6 +59,7 @@
   X(it, "it", "") \
   X(kind_adjective, "kind", "P:adjective") \
   X(knowing, "knowing", "") \
+  X(seeing, "seeing", "P:action") \
   X(knowledge, "knowledge", "") \
   X(looking, "looking", "") \
   X(lying, "lying", "") \
@@ -154,7 +155,11 @@
   X(piped, "piped", "P:form") \
   X(to_phrase, "to-phrase", "P:form") \
   X(early_particle, "early-particle", "P:form") \
-  X(number_run, "number-run", "P:form")
+  X(number_run, "number-run", "P:form") \
+  X(joined, "joined", "P:form") \
+  X(sex, "sex", "P:adjective") \
+  X(male, "male", "P:sex") \
+  X(female, "female", "P:sex")
 
 struct CoreIds {
 #define CORE_FIELD(id, key, spec) uint32_t id = 0;

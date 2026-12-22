@@ -503,10 +503,19 @@ struct TypeTree {
   //This is the context-free fallback: the working context (Context.h) outweighs it, so in a talk about baseball
   //"the bat flew" is the baseball bat. Expectations decide only when the context says nothing
   bool Fits(uint32_t head, int i, uint32_t arg) const {
-    if (!head || !arg || Branch(senses[arg].node) != "noun") { return true; }
+    //if (!head || !arg || Branch(senses[arg].node) != "noun") { return true; }
+    if (!head || !arg) { return true; }
+    std::vector<uint32_t> as;  //what arg is: a noun itself; a pronoun what it refers to (her: refers animal: she's eaten has eaten)
+    std::string err;
+    if (Branch(senses[arg].node) == "noun") { as.push_back(senses[arg].node); }
+    else if (const Prop* p = Branch(senses[arg].node) == "pronoun" ? PropOf(senses[arg].node, "refers") : nullptr) {
+      for (const std::string& w : p->words) { if (uint32_t n = Find(w, err)) { as.push_back(n); } }
+    }
+    if (as.empty()) { return true; }
     const auto* ex = Expect(senses[head].node);
     if (!ex || i >= ex->size() || (*ex)[i].empty()) { return true; }
-    for (uint32_t n : (*ex)[i]) { if (IsA(arg, n)) { return true; } }
+    //for (uint32_t n : (*ex)[i]) { if (IsA(arg, n)) { return true; } }
+    for (uint32_t n : (*ex)[i]) { for (uint32_t a : as) { if (Is(a, n)) { return true; } } }
     return false;
   }
 

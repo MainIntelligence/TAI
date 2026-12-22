@@ -305,16 +305,22 @@ struct World {
   }
 
   /******************** GENDER ***********************/
-  /* A referent's sex: 'm', 'f', 0 not known (either fits). Told (he: World::Pronoun sets it), else a trait (a male
-     dog), else what WordNet says its name or kind is (Mary: the mother of Jesus; a king: a male sovereign), else its
-     kind's parents' (a princess, if only known as a royal). The two talking are 0: I and you aren't he or she */
+  /* A referent's sex: 'm', 'f', 0 not known (either fits). Told (he: World::Pronoun sets it, so Zorbina is old, she
+     can barely walk makes Zorbina female), else a trait (a male dog), else its kind's link to the dictionary's sex
+     classes (girl: thing +female; adjective > sex > male, female: feature classes like carnivorous), else what WordNet
+     says its name or kind is (Mary: the mother of Jesus; a princess: a female aristocrat), else its kind's parents'.
+     The two talking are 0: I and you aren't he or she */
   char Sex(const Entity& e) const {
     if (e.sex || e.id < FIRST_THING) { return e.sex; }
     for (uint32_t tr : e.traits) {
-      std::string n = Name(tr);
-      if (n == "male") { return 'm'; }
-      if (n == "female") { return 'f'; }
+      //std::string n = Name(tr);
+      //if (n == "male") { return 'm'; }
+      //if (n == "female") { return 'f'; }
+      if (NodeOf(tr) && tree.Is(NodeOf(tr), CORE(male))) { return 'm'; }
+      if (NodeOf(tr) && tree.Is(NodeOf(tr), CORE(female))) { return 'f'; }
     }
+    if (e.kind && tree.Is(e.kind, CORE(male))) { return 'm'; }  //a boy, a king (the dictionary's links)
+    if (e.kind && tree.Is(e.kind, CORE(female))) { return 'f'; }
     if (e.name) {
       std::string n = Name(e.name);
       while (!n.empty() && n.back() == '*') { n.pop_back(); }
@@ -329,6 +335,11 @@ struct World {
   }
   //Can he (sex 'm') or she ('f') mean e? Unless e is known to be the other
   bool SexFits(const Entity& e, char sex) const { char s = Sex(e); return !sex || !s || s == sex; }
+  //Could e be a he or she: a person or an animal, or a thing of a kind not known (the zorp: she makes it one)
+  bool Animate(const Entity& e) const {
+    return IsPerson(e) || IsAnimal(e) || (e.kind && tree.Is(e.kind, CORE(sex))) || (!e.kind && e.noun && !e.pron && e.members.empty()) ||  //the female: she
+           (e.pron && e.sex && !e.plural);  //someone only known as he: he cut the bush. did he cut the bush?
+  }
 
   /******************** REFERENTS ***********************/
   Entity& New() {
@@ -426,7 +437,8 @@ struct World {
     } else if (w == "him" || w == "her") {  //he/him, she/her: of the sex they say (GENDER)
       //id = Latest([&](const Entity& e) { return !e.plural && e.members.empty() && IsPerson(e); }, verb, slot);
       char sex = w == "him" ? 'm' : 'f';
-      id = Latest([&](const Entity& e) { return !e.plural && e.members.empty() && (IsPerson(e) || IsAnimal(e)) && SexFits(e, sex); }, verb, slot);  //the wolf: he
+      //id = Latest([&](const Entity& e) { return !e.plural && e.members.empty() && (IsPerson(e) || IsAnimal(e)) && SexFits(e, sex); }, verb, slot);  //the wolf: he
+      id = Latest([&](const Entity& e) { return !e.plural && e.members.empty() && Animate(e) && SexFits(e, sex); }, verb, slot);  //the wolf: he; the zorp: she
       if (id && !Sex(ents[id])) { ents[id].sex = sex; }  //the wolf, called he: a male now
     } else if (w == "them") {
       id = Latest([&](const Entity& e) {  //not a group with the speaker or this mind in it: we ate, they ran
@@ -3611,7 +3623,9 @@ struct World {
     if (x.args.size() == 2 && Speaker::HasType(x.args[0], "adverb.particle") && IsClause(x.args[1])) {  //down(blowing(@4, @9)): the house is down
       uint32_t v = x.args[1];
       uint32_t who = Arity(v) >= 2 ? Arg(v, Arity(v)) : Arg(v, 1);
-      if (RefId(who)) { out.push_back(MkApp(W(CORE(being)), {who, x.args[0]})); }
+      uint32_t vn = NodeOf(Head(v));
+      bool mental = vn && std::ranges::any_of(std::vector<uint32_t>{CORE(seeing), CORE(knowing), CORE(thinking), CORE(saying)}, [&](uint32_t m) { return tree.Is(vn, m); });
+      if (RefId(who) && !mental) { out.push_back(MkApp(W(CORE(being)), {who, x.args[0]})); }  //looked the word up: it isn't up
       x = T(v);
     }
     uint32_t vn = NodeOf(x.args[0]);
@@ -3682,9 +3696,33 @@ struct World {
     }
   }
 
+  /* A particle heard after a known verb's object (he played the story down: down(PAST(play(he, the(story))))) teaches that the
+     verb takes it, so it's read before the object too (he cut down the bush: Parser.h Settle, the dictionary's
+     particles). A verb learned from WordNet with none listed starts from grammar.txt's particles-guessed, those it took
+     already; a guessed verb (zorp*) has no concept to keep it on, and takes those anyway. Noted like any change to the
+     dictionary (Undo.h): a correction takes it back */
+  void LearnParticle(uint32_t t) {
+    Term x = T(t);
+    if (x.k != TK::App || x.args.size() != 2) { return; }
+    if (IsTagSym(x.args[0]) || Name(x.args[0]) == "not" || NodeOf(x.args[0]) == CORE(not_)) { LearnParticle(x.args[1]); return; }
+    if (!Particle(x.args[0])) { return; }
+    uint32_t c = x.args[1];
+    while (T(c).k == TK::App && Arity(c) == 1 && (IsTagSym(Head(c)) || Name(Head(c)) == "not")) { c = Arg(c, 1); }
+    uint32_t v = T(c).k == TK::App && Arity(c) >= 2 && BranchNodeOf(Head(c)) == CORE(action) ? NodeOf(Head(c)) : 0;
+    if (!v || Name(Arg(c, 1)) == "_" || Name(Arg(c, 2)) == "_" || IsClause(Arg(c, 2))) { return; }  //an object said, not a passive's gap
+    std::string pn = tree.Name(WordNode(x.args[0]));
+    Prop p;
+    if (const Prop* had = tree.PropOf(v, "particles")) { p = *had; }
+    else if (tree.nodes[v].props.contains("wordnet")) { p.words = lex.Role("particles-guessed"); }
+    if (p.Has(pn)) { return; }
+    p.words.push_back(pn);
+    tree.nodes[v].props["particles"] = p;
+  }
+
   /* A particle read as modifying a copula with no subject (is the house down? => down(PRESENT(being(_, the(house))))):
      the state it is, the particle said of the subject (PRESENT(being(the(house), down)))
-     PROBLEM: the parse should read it so (a particle as the copula's complement) */
+     //PROBLEM: the parse should read it so (a particle as the copula's complement) (done: types.txt adverb.particle ADJ;
+     //kept for a reading that still comes this way) */
   static uint32_t Resultative(uint32_t t) {
     Term x = T(t);
     if (x.k != TK::App) { return t; }
@@ -4151,6 +4189,15 @@ struct World {
         return (m == 1) != neg ? MkApp(W(CORE(yes)), {neg ? Negated(t) : t}) : MkApp(W(CORE(no_interjection)), {neg ? t : Negated(t)});
       }
     }
+    if (Name(Head(pos)) == "PRESENT" && Arity(pos) == 1 && NodeOf(Head(Arg(pos, 1))) == CORE(being) && Arity(Arg(pos, 1)) == 2 && !Like(pos)) {
+      uint32_t c = Arg(pos, 1), id = RefId(Arg(c, 1)), y = NodeOf(Arg(c, 2));
+      if (char s = id && id < ents.size() && y && y != CORE(sex) && tree.Is(y, CORE(sex)) ? Sex(ents[id]) : 0) {  //is Zorbina female? (GENDER: she said of her)
+        std::vector<bool> said(ents.size(), true);
+        uint32_t t = Speakable(pos, said);
+        bool is = (s == 'm') == tree.Is(y, CORE(male));
+        return is != neg ? MkApp(W(CORE(yes)), {neg ? Negated(t) : t}) : MkApp(W(CORE(no_interjection)), {neg ? t : Negated(t)});
+      }
+    }
     if (float d = DeniedKind(pos, false); d >= 0 && !neg && !Like(pos)) {  //is the fake dog a dog? No, it is a fake dog
       uint32_t id = RefId(Arg(Arg(pos, 1), 1));
       uint32_t as = Present(MkApp(W(CORE(being)), {Ref(id), MkApp(W(CORE(a)), {ents[id].noun})}));
@@ -4343,10 +4390,19 @@ struct World {
   /* Is a kind in an adjective's class (c: being(a(wolf), carnivorous))? By its own link or the nearest kind's above it:
      all: yes; none: no; most or more, inherited: probably; some, its own: some wolves are. Not being in it says
      nothing (classes overlap: a dog not said to be wet may be) */
+  //Is kind k all of another value of the quality class y is one of, one that takes one value (sex: single; male, female)?
+  static bool Excluded(uint32_t k, uint32_t y) {
+    uint32_t p = y ? tree.nodes[y].parent : 0;
+    if (!p || !tree.Flag(p, "single")) { return false; }
+    for (uint32_t s : tree.nodes[p].kids) { if (s != y && tree.nodes[s].live && tree.Is(k, s)) { return true; } }
+    return false;
+  }
   uint32_t AnswerClass(uint32_t c, const Statement& st, uint32_t k, uint32_t y) {
     uint32_t from = 0;
     const Link* l = ClassLink(k, y, &from);
     for (const Fact& f : facts) { if (f.term == Present(c) && !f.sure.Believed() && !f.sure.Doubted() && f.Heard()) { return DontKnow(); } }  //disputed
+    //if (!l) { return tree.Is(k, y) ? Yes(c) : Concluded(Present(c)); }
+    if (!l && !tree.Is(k, y) && Excluded(k, y)) { return No(Negated(c)); }  //is a king female? No: a king is male (sex: single)
     if (!l) { return tree.Is(k, y) ? Yes(c) : Concluded(Present(c)); }
     if (l->share.All()) { return Yes(c); }
     if (l->share.None()) { return No(Negated(c)); }
@@ -4733,6 +4789,7 @@ struct World {
     term = Because(term);  //because he is kind: what it answers left open
     uint32_t t = Resultative(CanonTerm(term));
     std::string h = Name(Head(t));
+    if (h != "QUESTION" && !ents[speaker].reference) { LearnParticle(t); }  //he played the story down: playing takes down
     if (ents[speaker].reference && (h == "QUESTION" || (Arity(t) == 1 && Name(Head(Arg(t, 1))) == "QUESTION"))) { return; }  //a definition misread as a question: a reference asks nothing
     if (!imagining && !ents[speaker].reference) {  //if Tweety had wings, ... / suppose that ...: a world imagined (WORLDS)
       bool took = false;
