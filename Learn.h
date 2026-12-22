@@ -764,7 +764,7 @@ struct Learned {
       for (auto& [i, f] : Around(t, false)) {
         if (Leaf(l.term) && ClassOf(l.term) == "verb") { f["tense"] = "modal"; }  //manger, to eat: as after a modal
         int tok = tr.n[tr.leaves[i]].tok;
-        if (tok < 0 || Name(at[i])) { continue; }
+        if (tok < 0 || (Name(at[i]) && !Number_(at[i]))) { continue; }
         if (ClassOf(at[i])[0] == '=' && bare) { continue; }  //j'avais deux chats: no word for having but avais, so it isn't only the past
         if (auto s = shorts.find(Lower(l.heard[tok])); s != shorts.end() && s->second.size() > 1) { continue; }  //l': le or la, not known which
         f.insert({"ctrl", ""});
@@ -1130,7 +1130,7 @@ struct Learned {
           }
         }
       }
-      for (auto& [w, ms] : like) { std::erase_if(ms, [&](const auto& p) { return fits[w][p.first] * 2 <= times[w] || own(w, p.first); }); }  //laquelle, belle: only sometimes there with beautiful
+      for (auto& [w, ms] : like) { std::erase_if(ms, [&](const auto& p) { return fits[w][p.first] * 2 <= times[w] || (p.second < 0.9f * fits[w][p.first] && own(w, p.first)); }); }  //kitabi, my book: all of kitab is in it, whatever else goes with it  //laquelle, belle: only sometimes there with beautiful
       std::erase_if(like, [](const auto& p) { return p.second.empty(); });
       for (auto& [w, ms] : like) { known[w].insert(std::ranges::max_element(ms, {}, [](const auto& p) { return p.second; })->first); any = true; }
       if (any) { all(); }
@@ -1144,6 +1144,9 @@ struct Learned {
       for (const Left& x : left) { for (auto& [w, n] : x.w) { times[w]++; for (auto& [m, k] : x.m) { near[w][m]++; } } }
       auto oftener = [&](const std::string& w, uint32_t m) { return (float)near[w][m] / times[w] * lessons.size() / std::max(1, had[m]); };  //as Link's: how much oftener m is there with w
       auto other = [&](const std::string& w, uint32_t m, bool beside) {  //the, left over with la (not): that says not, the is unsaid; beside: other things are left over (hal, a question, not being)
+        if (Pronoun(m) && near[w][m] * 2 < times[w]) {  //la tanam, do not sleep: you's unsaid, and la is mostly there without it, never without not
+          if (std::ranges::any_of(near[w], [&](const auto& p) { return p.second * 10 >= times[w] * 9 && !Content(p.first) && oftener(w, p.first) > oftener(w, m); })) { return true; }
+        }
         if (!beside && ClassOf(m) != "determiner") { return false; }
         return std::ranges::any_of(near[w], [&](const auto& p) { return p.first != m && p.second * 10 >= times[w] * 9 && (beside || !Content(p.first)) && oftener(w, p.first) > oftener(w, m) * TELLS; });
       };
@@ -2677,6 +2680,7 @@ struct Learned {
         for (size_t a = 0; a < g.ms.size(); a++) { for (size_t b = a + 1; b < g.ms.size(); b++) { nests[g.ms[a].type + ">" + g.ms[b].type]++; } }
         if (g.kind == "thing") { shapes["thing"][Round(g)]++; }
         for (const Mem& m : g.ms) { if (m.type == "N") { shapes["N" + std::to_string(Bare(m.t))][f.contains("num") && f.at("num") == "many" ? "many" : "one"]++; } }
+        if (g.kind == "clause") { for (const Mem& m : g.ms) { if ((m.type == "S" || m.type == "O") && Leaf(m.t) && Asks(m.t)) { shapes["?" + std::to_string(Bare(m.t))][m.type]++; } } }
         for (const Mem& m : g.ms) { if (m.type == "V") { shapes[std::to_string(Bare(m.t))][Shape2(g)]++; shapes[""][Shape2(g)]++; } }
       }
     }
@@ -3049,6 +3053,14 @@ struct Learned {
         if (own != shapes.end()) { for (auto& [x, m] : own->second) { n += m; } }
         n /= n + 2;
         cost -= std::log(std::max(n * share(v) + (1 - n) * share(""), 0.001f));
+        for (const Mem& m : g.ms) {  //who does it, or is it done to? as that word mostly is
+          if ((m.type != "S" && m.type != "O") || !Leaf(m.t) || !Asks(m.t)) { continue; }
+          auto it = shapes.find("?" + std::to_string(Bare(m.t)));
+          if (it == shapes.end()) { continue; }
+          float a = 0, b = 0;
+          for (auto& [x, k] : it->second) { a += k; b += x == m.type ? k : 0; }
+          cost -= std::log((b + 0.2f) / (a + 0.4f));
+        }
       }
       p.rest = cost;
       p.bad = false;
