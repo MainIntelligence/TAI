@@ -1,0 +1,386 @@
+#pragma once
+#include <algorithm>
+#include <cmath>
+#include <functional>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+/******************** FORMS OF WORDS ***********************/
+/* How a language's words change (todo.txt GRAMMAR LEARNING DESIGN, stage 2), learned from forms seen (Learn.h): each is a
+   word (its meaning) in a cell, what's true where it stands: tense=PAST num=PLURAL. Nothing is given but the forms.
+     CHANGES     one form to another of the same word as a pattern with holes: "1" => "1li" (kato, katoli), "1a2a3a" =>
+                 "ya12u3u" (kataba, yaktubu), so an ending, a beginning and a change inside are one kind of thing. A hole
+                 is what both forms share; which letters those are is tried each way, and the way that makes the most
+                 words' forms is kept
+     CELLS       only what the forms differ by is looked at (Pick): a language whose verbs don't change by who does it
+                 has no such feature
+     EXCEPTIONS  a form heard is used as heard. For a word not heard so, the change most words take, unless words ending
+                 (or beginning) as it does take their own (box: boxes). A change is a rule while what doesn't follow it is
+                 at most N / ln N of N words (Yang's tolerance principle), else a list: Rule.ok
+   Letters are characters (UTF-8), not sounds */
+using Feats = std::map<std::string, std::string>;  //feature: value; "?" isn't known yet (Learn.h READING)
+
+struct Forms {
+  using Word = std::vector<std::string>;  //letters
+  static Word Letters(const std::string& s) {
+    Word out;
+    for (size_t i = 0; i < s.size();) {
+      size_t n = 1;
+      while (i + n < s.size() && ((unsigned char)s[i + n] & 0xC0) == 0x80) { n++; }
+      out.push_back(s.substr(i, n));
+      i += n;
+    }
+    return out;
+  }
+  static std::string Join(const Word& w) { std::string s; for (const std::string& c : w) { s += c; } return s; }
+
+  /******************** CHANGES ***********************/
+  static bool Hole(const std::string& l) { return (unsigned char)l[0] < 32; }
+  struct Change {  //patterns: letters, and holes as one character \x01 ... each
+    Word from, to;
+    auto operator<=>(const Change&) const = default;
+    std::string Str() const {
+      auto show = [](const Word& w) { std::string s; for (const std::string& c : w) { s += Hole(c) ? std::to_string((int)c[0]) : c; } return s; };
+      return show(from) + " => " + show(to);
+    }
+  };
+  static constexpr int ALIGNS = 60;
+  //The letters two forms share, in order, as many as can be, each way (up to ALIGNS)
+  static void Shared(const Word& a, const Word& b, std::vector<std::vector<std::pair<int, int>>>& out) {
+    int n = a.size(), m = b.size();
+    std::vector<std::vector<int>> l(n + 1, std::vector<int>(m + 1));
+    for (int i = n - 1; i >= 0; i--) { for (int j = m - 1; j >= 0; j--) { l[i][j] = a[i] == b[j] ? 1 + l[i + 1][j + 1] : std::max(l[i + 1][j], l[i][j + 1]); } }
+    std::vector<std::pair<int, int>> cur;
+    std::function<void(int, int)> go = [&](int i, int j) {
+      if (out.size() >= ALIGNS) { return; }
+      if (!l[i][j]) { out.push_back(cur); return; }
+      for (int x = i; x < n; x++) {
+        for (int y = j; y < m; y++) {
+          if (a[x] != b[y] || 1 + l[x + 1][y + 1] != l[i][j]) { continue; }
+          cur.push_back({x, y});
+          go(x + 1, y + 1);
+          cur.pop_back();
+          break;  //the first such y does for this x: a later one only moves a letter past its like
+        }
+      }
+    };
+    go(0, 0);
+  }
+  static std::set<Change> Changes(const std::string& sa, const std::string& sb) {
+    Word a = Letters(sa), b = Letters(sb);
+    std::vector<std::vector<std::pair<int, int>>> ways;
+    Shared(a, b, ways);
+    std::set<Change> out;
+    for (const auto& w : ways) {
+      std::vector<int> ha(a.size(), 0), hb(b.size(), 0);  //which hole a letter is in
+      int hole = 0;
+      for (size_t k = 0; k < w.size(); k++) {
+        if (!k || w[k].first != w[k - 1].first + 1 || w[k].second != w[k - 1].second + 1) { hole++; }
+        if (hole > 25) { break; }
+        ha[w[k].first] = hb[w[k].second] = hole;
+      }
+      if (!hole || hole > 25) { continue; }
+      auto pat = [](const Word& x, const std::vector<int>& h) {
+        Word p;
+        for (size_t i = 0; i < x.size(); i++) { if (!h[i]) { p.push_back(x[i]); } else if (!i || h[i] != h[i - 1]) { p.push_back(std::string(1, (char)h[i])); } }
+        return p;
+      };
+      out.insert({pat(a, ha), pat(b, hb)});
+    }
+    return out;
+  }
+  //Word w put through a change, "" if it isn't such a word. Holes take as little as they can, the last what's left
+  static std::string Put(const Change& c, const std::string& w) {
+    Word x = Letters(w);
+    std::map<char, std::string> hole;
+    std::function<bool(size_t, size_t)> fit = [&](size_t p, size_t i) {
+      if (p == c.from.size()) { return i == x.size(); }
+      if (!Hole(c.from[p])) { return i < x.size() && x[i] == c.from[p] && fit(p + 1, i + 1); }
+      std::string s;
+      for (size_t e = i; e < x.size(); e++) {
+        s += x[e];
+        if (hole[c.from[p][0]] = s; fit(p + 1, e + 1)) { return true; }
+        hole[c.from[p][0]] = s;
+      }
+      return false;
+    };
+    if (!fit(0, 0)) { return ""; }
+    std::string out;
+    for (const std::string& l : c.to) { out += Hole(l) ? hole[l[0]] : l; }
+    return out;
+  }
+  //How alike two words are: the letters they share of the shorter's
+  static float Alike(const std::string& sa, const std::string& sb) {
+    Word a = Letters(sa), b = Letters(sb);
+    if (a.empty() || b.empty()) { return 0; }
+    std::vector<std::vector<int>> l(a.size() + 1, std::vector<int>(b.size() + 1));
+    for (int i = (int)a.size() - 1; i >= 0; i--) { for (int j = (int)b.size() - 1; j >= 0; j--) { l[i][j] = a[i] == b[j] ? 1 + l[i + 1][j + 1] : std::max(l[i + 1][j], l[i][j + 1]); } }
+    return (float)l[0][0] / std::min(a.size(), b.size());
+  }
+
+  /******************** CELLS ***********************/
+  using Cell = std::vector<std::string>;  //the values of what's looked at (feats), in its order
+  struct Seen { uint32_t word; std::string form; Feats at; };
+  std::vector<Seen> seen;
+  std::vector<std::string> feats;                                       //what its forms go by
+  std::map<uint32_t, std::map<Cell, std::map<std::string, int>>> had;   //word: cell: forms, times
+  std::vector<std::set<std::string>> values;                            //of each of feats
+  Cell CellOf(const Feats& at) const {
+    Cell c;
+    for (const std::string& f : feats) { auto it = at.find(f); c.push_back(it == at.end() ? "" : it->second); }
+    return c;
+  }
+  //Forms not told apart by the features in fs, and by how many words
+  std::pair<int, int> Mixed(const std::vector<std::string>& fs, std::map<uint32_t, int>* each = nullptr) const {
+    std::map<std::pair<uint32_t, Cell>, std::map<std::string, int>> g;
+    for (const Seen& s : seen) {
+      Cell c;
+      for (const std::string& f : fs) { auto it = s.at.find(f); c.push_back(it == s.at.end() ? "" : it->second); }
+      g[{s.word, c}][s.form]++;
+    }
+    int n = 0;
+    std::set<uint32_t> ws;
+    for (auto& [k, forms] : g) {
+      int all = 0, most = 0;
+      for (auto& [f, c] : forms) { all += c; most = std::max(most, c); }
+      n += all - most;
+      if (all > most) { ws.insert(k.first); if (each) { (*each)[k.first] += all - most; } }
+    }
+    return {n, (int)ws.size()};
+  }
+  /* The features the forms go by: each time the one that tells most forms apart, if it does for more than one word or for
+     nearly all there is to tell (one word's two forms may be two words; a lesson may be wrong); then any the others made needless goes. order: which
+     to prefer when two do as well */
+  void Pick(const std::vector<std::string>& order) {
+    feats.clear();
+    while (true) {
+      std::map<uint32_t, int> was;
+      int now = Mixed(feats, &was).first, best = now;
+      std::string pick;
+      for (const std::string& f : order) {
+        if (std::ranges::find(feats, f) != feats.end()) { continue; }
+        std::vector<std::string> fs = feats;
+        fs.push_back(f);
+        std::map<uint32_t, int> then;
+        int n = Mixed(fs, &then).first, helped = 0;
+        for (auto& [w, k] : was) { helped += then[w] < k; }
+        if (n < best && (helped > 1 || n * 4 <= now)) { best = n; pick = f; }
+      }
+      if (pick.empty()) { break; }
+      feats.push_back(pick);
+    }
+    for (size_t i = 0; i < feats.size();) {
+      std::vector<std::string> fs = feats;
+      fs.erase(fs.begin() + i);
+      if (Mixed(fs).first <= Mixed(feats).first) { feats = fs; } else { i++; }
+    }
+  }
+  void Fit(const std::vector<std::string>& order) {
+    Pick(order);
+    had.clear();
+    rules.clear();
+    guessed.clear();
+    values.assign(feats.size(), {});
+    for (const Seen& s : seen) {
+      Cell c = CellOf(s.at);
+      had[s.word][c][s.form]++;
+      for (size_t i = 0; i < c.size(); i++) { values[i].insert(c[i]); }
+    }
+  }
+  static std::string Most(const std::map<std::string, int>& fs) { std::string b; int n = 0; for (auto& [f, k] : fs) { if (k > n) { n = k; b = f; } } return b; }
+
+  /******************** RULES ***********************/
+  struct Rule {
+    Change c;
+    std::string end, begin;  //only for words so ending or beginning
+    int hits = 0, n = 0;     //words it makes the form of, of those it's for
+    bool ok = false;         //few enough exceptions
+  };
+  using Pairs = std::map<uint32_t, std::pair<std::string, std::string>>;  //word: its two forms
+  std::map<std::pair<Cell, Cell>, std::vector<Rule>> rules;               //the first is the most words', then those for some words only
+  static std::string Last(const std::string& w, size_t n) { Word x = Letters(w); return x.size() < n ? "" : Join({x.end() - n, x.end()}); }
+  static std::string First(const std::string& w) { Word x = Letters(w); return x.empty() ? "" : x[0]; }
+  static bool For(const Rule& r, const std::string& w) { return w.size() > r.end.size() && w.ends_with(r.end) && w.starts_with(r.begin); }
+  static std::vector<Rule> RulesOf(const Pairs& ps) {
+    std::set<Change> cs;
+    for (auto& [w, p] : ps) { for (const Change& c : Changes(p.first, p.second)) { cs.insert(c); } }
+    std::vector<Rule> all;
+    auto count = [&](Rule r) {
+      for (auto& [w, p] : ps) {
+        if (!For(r, p.first)) { continue; }
+        std::string got = Put(r.c, p.first);
+        if (got.empty()) { continue; }
+        r.n++;
+        r.hits += got == p.second;
+      }
+      r.ok = r.n > 1 && r.n - r.hits <= r.n / std::log((float)r.n) && r.hits * 2 > r.n;
+      return r;
+    };
+    //The change most words take, the one with the fewest holes and letters of its own if two do
+    for (const Change& c : cs) { all.push_back(count({c})); }
+    std::ranges::stable_sort(all, [](const Rule& a, const Rule& b) {
+      if (a.hits != b.hits) { return a.hits > b.hits; }
+      if (a.n != b.n) { return a.n < b.n; }
+      return a.c.from.size() + a.c.to.size() < b.c.from.size() + b.c.to.size();
+    });
+    std::vector<Rule> out;
+    for (const Rule& r : all) {  //the general ones, each for what those before it can't change
+      if (out.empty() || (r.hits > 1 && r.hits * 2 > r.n)) { out.push_back(r); }
+    }
+    if (out.empty()) { return out; }
+    //Those for some words' endings (or beginnings), where the general one is always wrong
+    std::vector<Rule> own;
+    const Change top = out[0].c;
+    for (auto& [w, p] : ps) {
+      if (Put(top, p.first) == p.second) { continue; }
+      for (const Change& c : Changes(p.first, p.second)) {
+        for (Rule r : {Rule{c, Last(p.first, 1), ""}, Rule{c, Last(p.first, 2), ""}, Rule{c, "", First(p.first)}}) {
+          if (r.end.empty() && r.begin.empty()) { continue; }
+          if (std::ranges::any_of(own, [&](const Rule& o) { return o.c == r.c && o.end == r.end && o.begin == r.begin; })) { continue; }
+          r = count(r);
+          bool wrong = true;
+          for (auto& [w2, p2] : ps) { if (For(r, p2.first) && Put(top, p2.first) == p2.second) { wrong = false; } }
+          if (r.hits > 1 && r.hits == r.n && wrong) { own.push_back(r); }
+        }
+      }
+    }
+    std::ranges::stable_sort(own, [](const Rule& a, const Rule& b) { return a.hits > b.hits; });
+    out.insert(out.begin(), own.begin(), own.end());
+    return out;
+  }
+  //Words heard in both cells; if none (a cell's other values never met), in two cells that differ just so
+  Pairs Both(const Cell& a, const Cell& b) const {
+    Pairs ps;
+    for (auto& [w, cells] : had) {
+      auto x = cells.find(a), y = cells.find(b);
+      if (x != cells.end() && y != cells.end()) { ps[w] = {Most(x->second), Most(y->second)}; }
+    }
+    int at = -1, k = 0;
+    for (size_t i = 0; i < a.size(); i++) { if (a[i] != b[i]) { at = i; k++; } }
+    if (!ps.empty() || k != 1) { return ps; }
+    for (auto& [w, cells] : had) {
+      for (auto& [c, forms] : cells) {
+        if (c[at] != a[at]) { continue; }
+        Cell d = c;
+        d[at] = b[at];
+        if (auto y = cells.find(d); y != cells.end()) { ps[w] = {Most(forms), Most(y->second)}; break; }
+      }
+    }
+    return ps;
+  }
+  const std::vector<Rule>& RulesFor(const Cell& a, const Cell& b) {
+    auto it = rules.find({a, b});
+    return it != rules.end() ? it->second : rules[{a, b}] = RulesOf(Both(a, b));
+  }
+  //Form f of cell a changed to cell b's, "" if nothing says how
+  std::string Changed(const std::string& f, const Cell& a, const Cell& b, float* sure = nullptr) {
+    for (const Rule& r : RulesFor(a, b)) {
+      if (!r.hits || !For(r, f)) { continue; }
+      if (std::string s = Put(r.c, f); !s.empty()) { if (sure) { *sure = (float)r.hits / (r.n + 1); } return s; }
+    }
+    return "";
+  }
+
+  /******************** THE FORM ***********************/
+  std::map<std::pair<uint32_t, Cell>, std::string> guessed;
+  static int Apart(const Cell& a, const Cell& b) { int n = 0; for (size_t i = 0; i < a.size(); i++) { n += a[i] != b[i]; } return n; }
+  /* Word w's form in cell c: heard, else worked out from its others, each having its say, the nearer and the surer its
+     rule the more: straight, by what most words do; else a
+     feature at a time (a plural's object from its plural and what an object does), what nothing is known of left be */
+  std::string Form(uint32_t w, const Cell& c) {
+    auto it = had.find(w);
+    if (it == had.end()) { return ""; }
+    if (auto x = it->second.find(c); x != it->second.end()) { return Most(x->second); }
+    if (auto g = guessed.find({w, c}); g != guessed.end()) { return g->second; }
+    std::string best;
+    std::map<std::string, float> say;
+    for (auto& [a, forms] : it->second) {
+      float sure = 0;
+      std::string s = Changed(Most(forms), a, c, &sure);
+      if (!s.empty()) { say[s] += sure / Apart(a, c); }
+    }
+    float top = 0;
+    for (auto& [s, k] : say) { if (k > top) { top = k; best = s; } }
+    if (best.empty()) {  //a step at a time, from the nearest
+      const Cell* from = nullptr;
+      for (auto& [a, forms] : it->second) { if (!from || Apart(a, c) < Apart(*from, c)) { from = &a; } }
+      Cell a = *from;
+      best = Most(it->second.at(a));
+      for (bool any = true; any;) {
+        any = false;
+        for (size_t i = 0; i < a.size(); i++) {
+          if (a[i] == c[i]) { continue; }
+          Cell b = a;
+          b[i] = c[i];
+          if (std::string s = Changed(best, a, b); !s.empty()) { best = s; a = b; any = true; }
+        }
+      }
+    }
+    return guessed[{w, c}] = best;
+  }
+  //Could form f be word w's where c holds ("?" anything)? A form heard there, or worked out for it
+  bool Could(uint32_t w, const std::string& f, const Feats& at) {
+    auto it = had.find(w);
+    if (it == had.end()) { return true; }
+    Cell c = CellOf(at);
+    for (auto& [a, forms] : it->second) {
+      if (!forms.contains(f)) { continue; }
+      bool fits = true;
+      for (size_t i = 0; i < c.size(); i++) { fits = fits && (c[i] == "?" || c[i] == a[i]); }
+      if (fits) { return true; }
+    }
+    //its forms in every cell c allows
+    std::function<bool(size_t)> go = [&](size_t i) {
+      if (i == c.size()) { return Form(w, c) == f; }
+      if (c[i] != "?") { return go(i + 1); }
+      for (const std::string& v : values[i]) { c[i] = v; if (go(i + 1)) { c[i] = "?"; return true; } }
+      c[i] = "?";
+      return false;
+    };
+    return go(0);
+  }
+  //Every form each word could have: form => words
+  std::map<std::string, std::set<uint32_t>> All() {
+    std::map<std::string, std::set<uint32_t>> out;
+    std::set<Cell> cells;
+    Cell c(feats.size());
+    std::function<void(size_t)> go = [&](size_t i) {
+      if (cells.size() > 400) { return; }  //PROBLEM: a language with more cells has forms not known when met
+      if (i == feats.size()) { cells.insert(c); return; }
+      for (const std::string& v : values[i]) { c[i] = v; go(i + 1); }
+    };
+    go(0);
+    for (auto& [w, cs] : had) {
+      for (auto& [a, forms] : cs) { for (auto& [f, n] : forms) { out[f].insert(w); } }
+      if (!feats.empty()) { for (const Cell& x : cells) { out[Form(w, x)].insert(w); } }
+    }
+    out.erase("");
+    return out;
+  }
+  //What it learned, as lines: what a class of words changes by, and each change of one value (num "" to PLURAL: 1 => 1li)
+  std::vector<std::string> Lines(const std::string& cls) {
+    std::vector<std::string> out;
+    if (feats.empty()) { return out; }
+    std::string by;
+    for (const std::string& f : feats) { by += " " + f; }
+    out.push_back(cls + " changes by" + by);
+    std::set<std::string> said;
+    std::set<Cell> cells;
+    for (auto& [w, cs] : had) { for (auto& [c, f] : cs) { cells.insert(c); } }
+    for (const Cell& a : cells) {
+      for (const Cell& b : cells) {
+        if (Apart(a, b) != 1 || !(a < b)) { continue; }
+        for (const Rule& r : RulesFor(a, b)) {
+          std::string s = "  ";
+          for (size_t i = 0; i < a.size(); i++) { if (a[i] != b[i]) { s += feats[i] + " " + (a[i].empty() ? "none" : a[i]) + " to " + (b[i].empty() ? "none" : b[i]) + ": " + r.c.Str(); } }
+          if (!r.end.empty()) { s += " after " + r.end; }
+          if (!r.begin.empty()) { s += " before " + r.begin; }
+          if (said.insert(s).second) { out.push_back(s + "   (" + std::to_string(r.hits) + " of " + std::to_string(r.n) + (r.ok ? "" : ", not a rule yet") + ")"); }
+        }
+      }
+    }
+    return out;
+  }
+};
