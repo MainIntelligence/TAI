@@ -1099,17 +1099,35 @@ DONE 2026-12-21 A SECOND LANGUAGE: FRENCH (Data/lang/fr; Tai::Language loads its
   someone polite: World::ReplyFlavor) says you formally where the language can (je ne vous comprends pas)
  -World answers in the language spoken (Oui, le chien a mangé la pomme.); Tai::NotUnderstood
  PROBLEM: French object questions (qu'est-ce que tu as mangé?, que mange le chien?) and complex inversion (le chien
-   a-t-il mangé?) aren't read; questions are said by the rise only
+   a-t-il mangé?) aren't read; questions are said by the rise only (done: see DONE FRENCH OPEN PROBLEMS below)
  PROBLEM: a past participle doesn't agree with an object pronoun before it (je l'ai vue); dative pronouns (lui, leur:
-   je lui donne le livre) aren't made, à lui is said
- PROBLEM: no imparfait or passé simple (PAST(PROGRESSIVE) is said as the perfect); the imperative is the infinitive
+   je lui donne le livre) aren't made, à lui is said (done)
+ PROBLEM: no imparfait or passé simple (PAST(PROGRESSIVE) is said as the perfect); the imperative is the infinitive (done)
  PROBLEM: generic plurals take des (les chiens aboient would be French's); possessives (le livre de Marie) and clefts
-   (c'est le chien qui ...) have no French wording; please (s'il vous plaît) has no French word
- PROBLEM: il is he or it, the parse picking; elles for a group of women isn't chosen (ils)
+   (c'est le chien qui ...) have no French wording; please (s'il vous plaît) has no French word (done)
+ PROBLEM: il is he or it, the parse picking; elles for a group of women isn't chosen (ils) (done)
  PROBLEM: the French vocabulary is small (Data/dict.bin [fr] words); WordNet is English only, so unknown French words
-   aren't looked up
- PROBLEM: a guessed adjective (noir*, unknown) is placed before the noun
- FEATURES (World.h): qualities and properties as one feature model
+   aren't looked up (done)
+ PROBLEM: a guessed adjective (noir*, unknown) is placed before the noun (done)
+DONE 2026-12-21 FRENCH OPEN PROBLEMS (tests: Data/translate.txt)
+ -Questions: est-ce que, qu'est-ce que / qui, quel, inverted verbs (Lexicon.h Inverted), complex inversion (le chien
+  a-t-il mangé?), où est le chien?, je sais ce que tu as mangé
+ -Speak.h CLITICS: object and recipient pronouns before the verb (je le lui ai donné), after a command by hyphens
+  (donne-le-moi); participles agree with an object said before them (je l'ai vue, la pomme que j'ai mangée)
+ -Lexicon.h BUILT FORMS: imparfait (going on, states, had done), imperative; passé simple and simple future read only
+ -Speak.h ARTICLES: a kind in general (les chiens aboient), some of a mass (du lait), de after a denial; read back by
+  Tai::InGeneral and types.txt determiner.partitive. de and dont possession, c'est, clefts, il y a, s'il te / vous plaît
+ -Speak.h PRONOUN GENDER: il, elle, ils, elles by the noun they stand for, and it, he, she by it the other way
+ -TAI.h GLOSSARY: French words the dictionary lacks, from Data/lang/fr/glossary.txt; a guessed adjective after its noun
+ -Tests in shares (./tai -test SECTION i/n, test.sh); harm is to who's acted on, not the doer (World::WentBadly)
+ PROBLEM: the glossary is a small list (about 140 words); a French word in neither it nor the dictionary is only guessed
+ PROBLEM: some English words have no French one: could, would (pouvait, devait aren't read either), snow (says neiger)
+ PROBLEM: lequel, laquelle relatives aren't read; il faut isn't (it fauts)
+ PROBLEM: "do not give me the book" is read as a question in English, so it's translated as one (do not give the book to
+   me is right); "there is not bread" for il n'y a pas de pain
+ PROBLEM: a kind's singular (le chien aboie) is read as the dog; aimes-tu les pommes? as the apples
+ PROBLEM: a past participle's agreement with me, te, nous, vous isn't known (the speaker's sex isn't asked)
+FEATURES (World.h): qualities and properties as one feature model
  //PROBLEM: absolute qualities (adjective classes) and properties (World.h PROPERTIES) were two mechanisms: properties all-or-nothing (an exception unlinked the kind), never partial (most dogs bark made none), never named (done: one feature model, World.h FEATURES: FeatureClass, FeatureOf, ClassFor, TellFeature, StatedClass; links with shares estimated by one Count; SlotEntries through partial and none links; Infer's DeriveFeature; one knowledge mask; NamesKind names properties: things that bark are barkers)
  //PROBLEM: relative adjectives (big, old: measured, MEASURES) and denying ones (fake) aren't feature classes (done: every adjective is one; a relative link is against the kind's kind, one per scale, measured, not estimated or had by members; decoys are fake)
  PROBLEM: Statement still has cls (is carnivorous, is big) beside key/val (flies), joined only at the class

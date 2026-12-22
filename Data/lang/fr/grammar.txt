@@ -8,8 +8,9 @@ second: tu te toi
 first-plural: nous
 second-plural: vous
 plural: ils elles eux les leur
-//Relative words: qui (subject), que (object)
+//Relative words: qui (subject), que (object, never left out: la pomme que j'ai mangée)
 relative: qui que
+relative-object: que
 rise: ?
 pause: .
 comma: ,
@@ -36,14 +37,27 @@ complementizer: que
 dative: à
 //A past is said as the perfect (passé composé: il a couru), and read back so (Parser.h Settle: PRESENT(PERFECT(x)) => PAST(x))
 past-said: perfect
+//Going on in the past is the imparfait (il courait: PAST(PROGRESSIVE(run(he)))), and so is the past of these verbs, states
+//(il était heureux, il voulait une pomme: PAST(want(...)), read back so: Parser.h Settle)
+imperfect-states: être avoir vouloir savoir pouvoir devoir aimer penser croire connaître détester préférer espérer
 //Verbs whose perfect takes être, not avoir (elle est allée), their participle agreeing with the subject
 perfect-be: aller venir arriver partir entrer sortir naître mourir rester tomber devenir retourner monter descendre
 //A plural with no determiner is said with des (des chiens)
 bare-plural: des
+/* What has no article in English (Speak.h ARTICLES; read back by Parser.h Undetermined):
+     generic-article      a kind in general is the kind with le (les chiens aboient, l'eau est froide): the subject of a
+                          present, and the object of generic-verbs (j'aime les pommes)
+     partitive-article    some of a mass is de with le (je bois de l'eau); de alone when denied (je ne bois pas d'eau)
+   These words before a noun are also of the: the parse picks (la porte de la maison) */
+generic-article: le
+generic-verbs: aimer détester préférer adorer haïr
+partitive-article: de
 
 /* Words said otherwise before a vowel (Speak.h SOUNDS; heard back by Token.h): elided FORM: WORDS, the form said for
    each word before a word starting with an elide-before letter (le chat, l'homme) */
-elide-before: a e i o u h é è ê à â î ô û
+elide-before: a e i o u h é è ê à â î ô û œ
+//A whole word elided before, though its letter isn't (il n'y a pas, but le yaourt)
+elide-before-word: y
 elided l': le la
 elided j': je
 elided n': ne
@@ -56,16 +70,37 @@ elided cet: ce
 elided vieil: vieux
 elided bel: beau
 elided nouvel: nouveau
+elided mon: ma
+elided ton: ta
+elided son: sa
 //An inverted question's subject is joined to its verb by a hyphen (es-tu, peux-tu), a t between vowels (a-t-il): heard apart (Token.h)
 hyphen-subject: je tu il elle on nous vous ils elles
 hyphen-infix: t
+/* Object pronouns (Speak.h CLITICS): before the verb in clitic-order (je le lui donne, il me le donne); after a command,
+   by hyphens, in clitic-order-after, me and te there moi and toi (donne-le-moi; ne me le donne pas). Heard put back
+   before the verb (Token.h) */
+clitic-order: me te se nous vous le la les lui leur y
+clitic-order-after: le la les me te lui nous vous leur y
+clitic-after: me moi te toi
+//Those only said with à otherwise when one of these is the object already (il me présente à lui)
+clitic-persons: me te nous vous
+//Verbs whose à-phrase is a recipient (je lui parle, not je lui vais)
+dative-verbs: parler répondre plaire téléphoner sourire
+//There is, there was: il y a un chien, il y avait trois cochons
+existential: il
+existential-verb: avoir
+existential-clitic: y
 //Words said as one always (Speak.h SOUNDS; Token.h reads them as the words): à le => au
 contracted au: à le
 contracted aux: à les
 contracted du: de le
+contracted c'est: ce est
+contracted c'était: ce était
+contracted s'il: si il
+contracted s'ils: si ils
 
 //The form choices French makes (Flavor.h, Speak.h FLAVOR)
-form-choices: own-word spelled digits dashed floated piped to-phrase early-adverb dislocated worded trailing early-address mid-stance exclaimed elided
+form-choices: uninverted own-word spelled digits dashed floated piped to-phrase early-adverb dislocated worded trailing early-address mid-stance exclaimed elided
 
 //Numbers said in words (Lexicon.h NUMBERS)
 number-and: et
@@ -78,11 +113,21 @@ range-between: entre
 range-and: et
 number-or: ou
 
-/* Word order (Speak.h WORD ORDER): order NAME: SLOTS, as English's. A question is the statement with a rise (le chien
-   court?); inverted (court-il?) only gives the asked slashes their directions */
+/* Word order (Speak.h WORD ORDER): order NAME: SLOTS, as English's. A question is asked by est-ce que (marker: the
+   dictionary's question.marker): est-ce que le chien court?, qu'est-ce que tu as mangé?; by the rise alone is a form
+   choice (uninverted: le chien court?); where someone or something is, by the verb first (où est le chien?), what it is
+   with no verb (qu'est-ce qu'un marteau?) */
 order statement: pre subject group comps post
-order question: pre subject group comps post
+order question: pre marker subject group comps post
+order question-be: pre group subject comps post
+order question-what: marker subject
+/* Heard too, never said: inverted (court-il?, as-tu mangé?), the verb before its subject (que mange le chien?: Lexicon.h
+   INVERTED VERBS), and the subject said first, taken up by a pronoun (le chien a-t-il mangé?: Parser.h) */
 order inverted: aux subject group
+order verb-inverted: verb subject
+order complex-inversion: topic aux subject group
+order there: pre existential group subject comps post
+order there-question: pre marker existential group subject comps post
 order to: infinitive group comps post
 order verb-phrase: group comps post
 order by: comps agent doer
@@ -91,13 +136,23 @@ order wh-question: wh clause
 order fronted: topic clause
 order dislocated: topic comma clause
 order emphasized: marker phrase
-order polite-first: please clause
+order polite-first: clause comma please
+//C'est le chien qui a mangé la pomme: always c'est, the clause keeping its tense
+order cleft: it be focus
+cleft-tense: present
+//What points something out (c'est un chien, c'est le chien qui a couru): it before être and a noun phrase
+presentative: ce
+//Form choices always made: a question takes its preposition along (de quoi est-ce que tu as parlé?), que is said (elle a dit qu'elle court)
+always: piped that-said
 order stance-first: stance comma clause
 order exclaimed: exclaim object
 order address-last: utterance comma address
 order address-first: address comma utterance
 order polite-last: clause comma please
 order embedded: wh clause
+//What, asked inside a sentence (je sais ce que tu as mangé, ce qui a mangé la pomme)
+embedded-what: ce que
+embedded-what-subject: ce qui
 order if-question: conditional clause
 order that-clause: complementizer clause
 order asked: sentence rise
@@ -122,7 +177,7 @@ order described: head adjective
 order floated: pronoun quantifier
 order measure: amount adjective
 order appositive: noun name
-//No possessive ending (le livre de Marie: PROBLEM); its slashes need a direction
+//No possessive ending: an owner is said with de (le livre de Marie, l'homme dont le chien a couru); its slashes need a direction
 order possessive: owner possessed
 order conjoined: left conjunction right
 order infix: left head right

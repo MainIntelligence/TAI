@@ -157,15 +157,21 @@ inline bool PathTo(uint32_t t, uint32_t part, std::vector<uint8_t>& out) {
 
 //Text as its words, lowercase, marks dropped (a ' or - inside a word kept: doesn't, 5-10): what's compared as said.
 //Written stress is kept (*dog* or *the dog*: each word *dog, grammar.txt stress), as a voice's would be
+//Is c, after w, a byte of a letter with an accent or œ (UTF-8 C3, C5 and what follows)?
+inline bool Accent(const std::string& w, char c) {
+  auto lead = [](unsigned char b) { return b == 0xC3 || b == 0xC5; };
+  return lead(c) || (!w.empty() && lead(w.back()) && (c & 0xC0) == 0x80);
+}
 inline std::vector<std::string> SpokenWords(const std::string& text) {
   std::vector<std::string> out;
   std::string w;
   bool stressed = false, closing = false;
   for (char c : text + " ") {
     if (stressMark.size() == 1 && c == stressMark[0]) { if (w.empty()) { stressed = true; } else { closing = true; } continue; }  //grammar.txt stress
-    bool in = std::isalnum((unsigned char)c) || ((c == '\'' || c == '-' || c == '.') && !w.empty());
+    bool in = std::isalnum((unsigned char)c) || Accent(w, c) || ((c == '\'' || c == '-' || c == '.') && !w.empty());
     if (in) { w += std::tolower((unsigned char)c); continue; }
-    while (!w.empty() && !std::isalnum((unsigned char)w.back())) { w.pop_back(); }
+    while (!w.empty() && !std::isalnum((unsigned char)w.back()) && (unsigned char)w.back() < 0x80) { w.pop_back(); }
+    w = Lower(w);  //É too
     if (!w.empty()) { out.push_back(stressed ? stressMark + w : w); }
     if (!w.empty() && closing) { stressed = false; }
     closing = false;

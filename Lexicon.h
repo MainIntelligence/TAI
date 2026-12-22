@@ -54,6 +54,7 @@ inline bool ClassFits(const std::string& need, const std::string& cls) {
   if (need.empty()) { return true; }
   if (need == "verb") { return IsVerbClass(cls); }
   if (need == "nonverb") { return !IsVerbClass(cls); }
+  if (need == "determiner" && cls == "wh") { return true; }  //quelle: quel agrees as a determiner does (French; no English word has the need)
   return need == cls;
 }
 
@@ -72,7 +73,8 @@ inline bool AddTag(Analysis& a, const std::string& qtag) {
     return true;
   }
   if (tag == "PLURAL") { need = "thing"; }
-  else if (tag == "PRESENT" || tag == "PAST" || tag == "BARE" || tag == "PARTICIPLE" || tag == "ING") { need = "verb"; }
+  //else if (tag == "PRESENT" || tag == "PAST" || tag == "BARE" || tag == "PARTICIPLE" || tag == "ING") { need = "verb"; }
+  else if (tag == "PRESENT" || tag == "PAST" || tag == "BARE" || tag == "PARTICIPLE" || tag == "ING" || tag == "IMPERFECT" || tag == "IMPERATIVE" || tag == "FUTURE") { need = "verb"; }
   else if (tag == "COMPARATIVE" || tag == "SUPERLATIVE") { need = "adjective"; }
   else { return false; }
   if (!a.need.empty() && a.need != need) { return false; }
@@ -80,6 +82,8 @@ inline bool AddTag(Analysis& a, const std::string& qtag) {
   if (tag == "BARE") { a.swap = CAT_SB; }
   else if (tag == "PARTICIPLE") { a.swap = CAT_SEN; }
   else if (tag == "ING") { a.swap = CAT_SING; }
+  else if (tag == "IMPERATIVE") { a.swap = CAT_SB; }  //mange, mangez: a bare verb, as a command is
+  else if (tag == "IMPERFECT") { a.tags.push_back(syms.Get("PROGRESSIVE")); a.tags.push_back(syms.Get("PAST")); }  //il courait: he was running (states: Parser.h Settle)
   else { a.tags.push_back(syms.Get(tag)); }
   return true;
 }
@@ -171,9 +175,10 @@ struct Lexicon {
         //while (ss >> tag) { if (!AddTag(a, tag)) { return false; } }
         while (ss >> tag) {
           if (!AddTag(a, tag)) { return false; }
+          if (tag.find('/') == std::string::npos) { formsOf.insert({{a.lemma, tag}, form}); }  //vu: voir PARTICIPLE, what others are built on (BUILT FORMS)
           if (size_t sl = tag.find('/'); sl != std::string::npos) {  //suis: être PRESENT/1: a finite form by person; la: le DET/f
             formsOf[{a.lemma, tag}] = form;
-            if (FormBase(tag) == "PRESENT" || FormBase(tag) == "PAST" || FormBase(tag) == "FUTURE") { finites.push_back({a.lemma, FormBase(tag), tag.substr(sl + 1), form}); }
+            if (FormBase(tag) == "PRESENT" || FormBase(tag) == "PAST" || FormBase(tag) == "FUTURE" || FormBase(tag) == "IMPERFECT") { finites.push_back({a.lemma, FormBase(tag), tag.substr(sl + 1), form}); }
           }
         }
         //A lemma the tree doesn't know (revoked, or not learned yet) is kept but finds nothing. Typos: see RunTreeTests
@@ -312,7 +317,8 @@ struct Lexicon {
   bool ElidesBefore(const std::string& w) const {
     std::string low = Lower(w);
     for (const std::string& b : Role("elide-before")) { if (low.starts_with(b)) { return true; } }
-    return false;
+    //return false;
+    return InRole("elide-before-word", low);  //y: n'y (not le yaourt)
   }
   std::string Sounds(const std::string& s) const {
     if (elideOf.empty() && contracted.empty()) { return s; }
@@ -322,6 +328,7 @@ struct Lexicon {
     for (size_t i = 0; i + 1 < ws.size(); i++) {  //l'homme, n'a, cet arbre
       auto it = elideOf.find(Lower(ws[i]));
       if (it == elideOf.end() || !ElidesBefore(ws[i + 1])) { continue; }
+      if (std::ranges::any_of(contracted, [&](auto& c) { return c.second.size() == 2 && c.second[0] == Lower(ws[i]) && c.second[1] == Lower(ws[i + 1]); })) { continue; }  //ce est: c'est, not cet est
       std::string f = it->second;
       if (std::isupper((unsigned char)ws[i][0])) { f[0] = std::toupper((unsigned char)f[0]); }
       if (f.ends_with("'")) { ws[i + 1] = f + ws[i + 1]; ws.erase(ws.begin() + i); i--; } else { ws[i] = f; }
@@ -416,8 +423,53 @@ struct Lexicon {
   }
   //w in form, a qualified one: its listed form (le DET/f: la), else by the endings, else w (Speak.h AGREEMENT)
   std::string Agreed(const std::string& w, const std::string& form) const {
+    //if (auto it = formsOf.find({Lower(w), form}); it != formsOf.end()) { return it->second; }
+    //return Inflect(w, form);
+    if (!HasForm(form) && !formsOf.contains({Lower(w), form})) { return w; }  //a language without it (English: loved)
+    return FormOf(w, form);
+  }
+  /* BUILT FORMS: a form made from another of the word's forms (morphology.txt built IMPERFECT: PRESENT/1p; courons =>
+     courait), so the endings for it go on that form. FormOf writes any form of a word, listed, built or regular; Built
+     reads one back to its word: every ending off, the other form found, and written again to check (cours: courir's
+     IMPERATIVE; manges isn't manger's: mange is) */
+  std::map<std::string, std::string> builtOn;
+  std::string BuiltOn(const std::string& form) const {
+    auto it = builtOn.find(form);
+    if (it != builtOn.end()) { return it->second; }
+    it = builtOn.find(FormBase(form));
+    return it == builtOn.end() ? "" : it->second;
+  }
+  std::string FormOf(const std::string& w, const std::string& form) const {
     if (auto it = formsOf.find({Lower(w), form}); it != formsOf.end()) { return it->second; }
-    return Inflect(w, form);
+    std::string on = BuiltOn(form);
+    return Inflect(on.empty() ? w : FormOf(w, on), form);
+  }
+  //The words low is a built form of, with the form
+  std::vector<std::pair<std::string, std::string>> Built(const std::string& low) const {
+    std::vector<std::pair<std::string, std::string>> out;
+    if (builtOn.empty()) { return out; }
+    for (auto& [other, form] : Unending(low)) {
+      std::string on = BuiltOn(form);
+      if (on.empty()) { continue; }
+      std::vector<std::string> words;  //those whose form on is other
+      for (auto& [k, f] : formsOf) { if (f == other && k.second == on) { words.push_back(k.first); } }
+      for (auto& [stem, f] : Unending(other)) { if (f == on && stem.size() >= 2) { words.push_back(stem); } }
+      for (const std::string& w : words) {
+        if (Known(w) && FormOf(w, form) == low && std::ranges::find(out, std::pair{w, form}) == out.end()) { out.push_back({w, form}); }
+      }
+    }
+    return out;
+  }
+  //Is low the form form of a verb it's read as (mangez: PRESENT/2p)?
+  bool IsForm(const std::string& low, const std::string& form) {
+    for (const Analysis& a : Analyze(low)) { if (HasClass(a.lemma, "verb") && FormOf(a.lemma, form) == low) { return true; } }
+    return false;
+  }
+  //Is low a participle agreeing with something feminine (vue, vues)?
+  bool FeminineParticiple(const std::string& low) const {
+    for (auto& [w, f] : Built(low)) { if (f == "PARTICIPLE/f" || f == "PARTICIPLE/fp") { return true; } }
+    for (auto& [k, f] : formsOf) { if (f == low && (k.second == "PARTICIPLE/f" || k.second == "PARTICIPLE/fp")) { return true; } }
+    return false;
   }
   //A verb's present forms (hunt: hunt hunts; be: am is are): the word, its PRESENT ending, irregular and finite forms
   std::vector<std::string> PresentForms(const std::string& v) const {
@@ -459,6 +511,7 @@ struct Lexicon {
   std::string vowels = "aeiou";
   bool LoadMorphology(const std::string& path) {
     endings.clear();
+    builtOn.clear();
     articles.clear();
     guesses.clear();
     ordEndings.clear();
@@ -478,6 +531,12 @@ struct Lexicon {
         g.forms = SplitTrim(fs, ',');
         if (g.put == "-") { g.put.clear(); }
         guesses.push_back(g);
+        return true;
+      }
+      if (a == "built") {  //built IMPERFECT PRESENT/1p (BUILT FORMS)
+        std::string f, on;
+        if (!(ss >> f >> on)) { return false; }
+        builtOn[f] = on;
         return true;
       }
       if (a == "nots") { for (std::string e; ss >> e;) { nots.push_back(e); } return true; }
@@ -632,7 +691,13 @@ struct Lexicon {
       if (stem.size() < 2) { continue; }
       Analysis a = Tagged(stem, tag);
       if (irregularOf.contains({a.lemma, a.tags, a.swap})) { continue; }  //be has was: bed isn't be+d
+      if (!BuiltOn(tag).empty()) { continue; }  //its stem is another form, not a word (Built)
+      if (tag.find('/') != std::string::npos && formsOf.contains({stem, tag}) && formsOf.at({stem, tag}) != low) { continue; }  //listed otherwise (FUTURE/1: serai, not êtrai)
       if (HasClass(stem, a.need)) { out.insert(a); }
+    }
+    for (auto& [w, tag] : Built(low)) {  //courait, vue, mange! (BUILT FORMS)
+      Analysis a = Tagged(w, tag);
+      if (HasClass(w, a.need)) { out.insert(a); }
     }
     return {out.begin(), out.end()};
   }
@@ -1337,7 +1402,29 @@ struct Lexicon {
       uint32_t cat = a.swap ? SwapResult(ts.cat, CAT_S, a.swap) : ts.cat;
       if (a.swap && cat == ts.cat) { continue; }  //no S to turn into a bare/-ing/participle form
       items.push_back({cat, Instantiate(ts.tmpl, wsym, sense, a.tags), w * ts.weight, wt.name});
+      if (!a.swap && !a.tags.empty() && HasOrder("verb-inverted")) { Inverted(items, cat, items.back().term, w * ts.weight * INVERT_W, wt.name); }
     }
+  }
+  /* INVERTED VERBS: a language that asks by saying a full verb before its subject (grammar.txt order verb-inverted: veux-tu
+     une pomme?, où va le chien?, que mange le chien?): a finite verb with its subject first after it, then its objects:
+     S\NP => Sq/NP, (S\NP)/NP => (Sq/NP)/NP, its meaning asked. Rarer than its statement (INVERT_W) */
+  static constexpr float INVERT_W = 0.2f;
+  void Inverted(std::vector<LexItem>& items, uint32_t cat, uint32_t term, float w, const std::string& type) const {
+    std::vector<uint32_t> args;  //its objects, outermost first
+    uint32_t c = cat;
+    if (cat == CAT_VPMOD || cats.Get(cat).IsMod()) { return; }
+    for (Cat x = cats.Get(c); c != CAT_VP; x = cats.Get(c)) {
+      if (!x.IsFunc() || x.left != dirs.obj) { return; }
+      args.push_back(x.arg);
+      c = x.res;
+    }
+    uint32_t sv = FreshVar(), t = term, q = CAT_SQ;
+    std::vector<uint32_t> vs;
+    for (size_t i = 0; i < args.size(); i++) { vs.push_back(FreshVar()); t = MkApp(t, {MkVar(vs[i])}); }
+    t = MkApp(MkSym(syms.Get("QUESTION")), {MkApp(t, {MkVar(sv)})});
+    for (int i = (int)args.size() - 1; i >= 0; i--) { t = MkLam(vs[i], t); }
+    for (int i = (int)args.size() - 1; i >= 0; i--) { q = cats.Func(q, dirs.obj, args[i]); }
+    items.push_back({cats.Func(q, dirs.avp, CAT_NP), Norm(MkLam(sv, t)), w, type});
   }
   void AddType(std::vector<LexItem>& items, const std::string& type, uint32_t wsym, const Analysis& a, float w, uint32_t sense = 0) {
     int ti = wtypes.Find(type);
@@ -1446,8 +1533,10 @@ struct Lexicon {
     GuessVerbs(low, items, "*", 1);
     GuessNouns(low, items, "*", 1);
     //if (!low.ends_with("ing") && !low.ends_with("ed") && SStem(low).empty()) {
-    if (!VerbEnding(low, false) && SStem(low).empty()) {
+    if (!VerbEnding(low, false) && SStem(low).empty() && GuessOf(low, "PLURAL").empty()) {
       AddType(items, "adjective", syms.Get(low + "*"), {low}, UNKNOWN_W * GUESS_MOD_W);  //our net* profit*: a describing word
+    } else if (std::string g = GuessOf(low, "ADJ/p"); !g.empty()) {  //les chiens zorpus: an adjective agreeing (morphology.txt guess ADJ/p)
+      AddType(items, "adjective", syms.Get(g + "*"), {g}, UNKNOWN_W * GUESS_MOD_W);
     }
   }
 
@@ -1459,7 +1548,8 @@ struct Lexicon {
      homographs the tree has to be told about; then context picks between them */
   void GuessNouns(const std::string& low, std::vector<LexItem>& items, const std::string& mark, float w) {
     auto sym = [&](const std::string& x) { return syms.Get(x + (Known(x) ? "**" : mark)); };  //dogged: dog is known => dog**
-    std::string stem = SStem(low);
+    //std::string stem = SStem(low);
+    std::string stem = GuessOf(low, "PLURAL");  //a language may end a plural as no verb form (French -s)
     if (!stem.empty()) {
       AddType(items, "thing", sym(stem), Tagged(stem, "PLURAL"), UNKNOWN_W * w, ActOf(stem));
       items.push_back({CAT_N, MkSym(sym(low)), UNKNOWN_W * GUESS_WHOLE_W * w, "thing?"});

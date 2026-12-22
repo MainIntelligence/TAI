@@ -33,6 +33,37 @@ inline std::string UncontractNot(const std::string& low) {
 inline std::vector<std::string> regsHeard;  //registers the sentence being taken in has by its words (wanna, whom: Heard), till World notes them (World::NoteRegister)
 inline bool markFused = false;                 //Hear: a fused form leaves its mark before its words (FUSED_MARK + form), so its sentence knows it
 constexpr char FUSED_MARK = '\x01';
+/* A command with its pronouns after it, joined by hyphens (donne-le-moi, vas-y: grammar.txt clitic-order-after): said
+   before the verb, in clitic-order, as anywhere else (me le donne), so one set of types reads both. The parts are its
+   subject instead where the verb's person fits (mangez-vous?: hyphen-subject). false: not one */
+inline bool HyphenSubject(const std::string& verb, const std::string& pron) {
+  if (!lex.InRole("hyphen-subject", pron)) { return false; }
+  std::string key = lex.InRole("first-plural", pron) ? "1p" : lex.InRole("second-plural", pron) ? "2p" : "";
+  if (key.empty() || !lex.InRole("clitic-order-after", pron)) { return true; }  //tu, il: only ever subjects
+  for (const char* f : {"PRESENT/", "IMPERFECT/", "FUTURE/"}) { if (lex.IsForm(verb, f + key)) { return true; } }
+  return false;  //donnez-nous, donne-nous: to us
+}
+inline bool PushCommand(std::vector<std::string>& out, const std::string& w) {
+  if (lex.Role("clitic-order-after").empty() || w.find('-') == std::string::npos) { return false; }
+  std::vector<std::string> ps;
+  for (size_t p = 0;;) { size_t q = w.find('-', p); ps.push_back(w.substr(p, q == std::string::npos ? q : q - p)); if (q == std::string::npos) { break; } p = q + 1; }
+  if (ps[0].empty() || HyphenSubject(Lower(ps[0]), Lower(ps.back()))) { return false; }
+  const std::vector<std::string>& after = lex.Role("clitic-after");  //me moi te toi
+  const std::vector<std::string>& ord = lex.Role("clitic-order");
+  std::vector<std::pair<int, std::string>> cl;
+  for (int i = 1; i < ps.size(); i++) {
+    std::string c = Lower(ps[i]);
+    for (int k = 0; k + 1 < after.size(); k += 2) { if (c == after[k + 1]) { c = after[k]; } }
+    auto at = std::ranges::find(ord, c);
+    if (at == ord.end()) { return false; }
+    cl.push_back({(int)(at - ord.begin()), c});
+  }
+  std::ranges::stable_sort(cl);
+  for (auto& [k, c] : cl) { out.push_back(c); }
+  std::string v = ps[0];  //its capital was the sentence's, not a name's
+  out.push_back(Lower(v));
+  return true;
+}
 inline void PushWord(std::vector<std::string>& out, const std::string& w) {
   if (w.empty()) { return; }
   std::string low = Lower(w);
@@ -43,13 +74,14 @@ inline void PushWord(std::vector<std::string>& out, const std::string& w) {
     return;
   }
   if (auto it = lex.elidedWord.find(low); it != lex.elidedWord.end()) { out.push_back(cased(it->second)); return; }  //cet => ce
-  if (size_t hy = low.rfind('-'); hy != std::string::npos && hy > 0 && lex.InRole("hyphen-subject", low.substr(hy + 1))) {  //es-tu => es tu, a-t-il => a il (grammar.txt)
+  if (size_t hy = low.rfind('-'); hy != std::string::npos && hy > 0 && HyphenSubject(low.substr(0, low.find('-')), low.substr(hy + 1))) {  //es-tu => es tu, a-t-il => a il (grammar.txt)
     std::string before = w.substr(0, hy);
     if (size_t h2 = before.rfind('-'); h2 != std::string::npos && lex.InRole("hyphen-infix", Lower(before.substr(h2 + 1)))) { before = before.substr(0, h2); }
     PushWord(out, before);
     out.push_back(w.substr(hy + 1));
     return;
   }
+  if (PushCommand(out, w)) { return; }  //donne-le-moi => me le donne
   if (size_t ap = low.find('\''); ap != std::string::npos && ap > 0 && ap + 1 < low.size()) {  //l'homme => le homme, n'a => ne a
     if (auto it = lex.elidedWord.find(low.substr(0, ap + 1)); it != lex.elidedWord.end()) {
       out.push_back(cased(it->second));
@@ -117,6 +149,16 @@ inline std::vector<std::string> Tokenize(std::string line, bool pauses = false) 
   }
   return out;
 }
+/* An object pronoun whose gender its elision hid (l'ai: le ai) is the feminine one where the participle after it says so
+   (je l'ai mangée: la ai mangée) */
+inline void Ungender(std::vector<std::string>& ws) {
+  if (lex.elideOf.empty()) { return; }
+  for (int i = 0; i + 1 < ws.size(); i++) {
+    std::string low = Lower(ws[i]), f = lex.Agreed(low, "DET/f");
+    if (f == low || !lex.InRole("clitic-order", low) || !lex.ElidesBefore(ws[i + 1])) { continue; }
+    for (int k = i + 2; k < ws.size() && k <= i + 3; k++) { if (lex.FeminineParticiple(Lower(ws[k]))) { ws[i] = f; break; } }
+  }
+}
 inline std::vector<std::string> TokenizeWords(const std::string& line, bool pauses) {
   std::vector<std::string> out;
   std::string cur;
@@ -142,6 +184,7 @@ inline std::vector<std::string> TokenizeWords(const std::string& line, bool paus
     }
   }
   PushWord(out, cur);
+  Ungender(out);
   return out;
 }
 

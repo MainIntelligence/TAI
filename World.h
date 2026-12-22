@@ -5191,7 +5191,10 @@ struct World {
       for (const std::string& w : p->words) { if (Avoided(w)) { return true; } }
     }
     if (!Harms(Head(c), subj)) { return false; }
-    for (int i = 1; i <= Arity(c); i++) { if (theirs(RefId(Arg(c, i)))) { return true; } }
+    //for (int i = 1; i <= Arity(c); i++) { if (theirs(RefId(Arg(c, i)))) { return true; } }
+    //Whoever the harm is to: the subject of dying, else what's acted on (I ate the apple went badly for the apple, not me)
+    bool own = subj || Arity(c) == 1;  //my car broke
+    for (int i = own ? 1 : 2; i <= (own ? 1 : Arity(c)); i++) { if (theirs(RefId(Arg(c, i)))) { return true; } }
     return false;
   }
   //Does the speaker's kind keep away from the state named (cold, wet: KIND GOALS' avoids)?

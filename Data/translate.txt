@@ -43,3 +43,99 @@ en: the kid ran => fr: Le gamin a couru.
 fr: le gamin a couru => en: The kid ran.
 en: fortunately the dog ran => fr: Heureusement, le chien a couru.
 fr: malheureusement, le chat a mangé la pomme => en: Unfortunately, the cat ate the apple.
+//Questions: est-ce que (types.txt question.marker, order question), qu'est-ce que, inverted verbs (Lexicon.h INVERTED
+//VERBS), the subject said first (order complex-inversion), where someone is by the verb first (order question-be)
+en: what did you eat? => fr: Qu'est-ce que tu as mangé?
+en: did the dog eat? => fr: Est-ce que le chien a mangé?
+en: what ate the apple? => fr: Qu'est-ce qui a mangé la pomme?
+en: which dog does he see? => fr: Quel chien est-ce qu'il voit?
+en: where is the dog? => fr: Où est le chien?
+en: who is she? => fr: Qui est-elle?
+en: what is it? => fr: Qu'est-ce que c'est?
+en: what is a hammer? => fr: Qu'est-ce qu'un marteau?
+en: why did the dog run? => fr: Pourquoi est-ce que le chien a couru?
+en: who did you talk to? => fr: À qui est-ce que tu as parlé?
+en: I know what you ate => fr: Je sais ce que tu as mangé.
+fr: qu'est-ce que tu as mangé ? => en: What did you eat?
+fr: que mange le chien ? => en: What does the dog eat?
+fr: que veux-tu ? => en: What do you want?
+fr: le chien a-t-il mangé la pomme ? => en: Did the dog eat the apple?
+fr: pourquoi le loup a-t-il mangé le cochon ? => en: Why did the wolf eat the pig?
+fr: à qui as-tu parlé ? => en: Who did you talk to?
+fr: où habites-tu ? => en: Where do you live?
+fr: je sais ce que tu as mangé => en: I know what you ate.
+//Pronouns before the verb, the recipient too (Speak.h CLITICS, types.txt pronoun.dative); after a command, by hyphens
+en: I gave him the book => fr: Je lui ai donné le livre.
+en: I gave it to him => fr: Je le lui ai donné.
+en: he gives me the book => fr: Il me donne le livre.
+en: I talk to him => fr: Je lui parle.
+en: I do not give him the book => fr: Je ne lui donne pas le livre.
+en: I can see you => fr: Je peux te voir.
+en: I want to see you => fr: Je veux te voir.
+en: give it to me => fr: Donne-le-moi.
+en: do not eat it => fr: Ne le mange pas.
+fr: je lui donne le livre => en: I give him the book.
+fr: il me l'a donné => en: He gave it to me.
+fr: donne-moi le livre => en: Give me the book.
+fr: donne-le-moi => en: Give it to me.
+fr: donnez-nous le pain => en: Give us the bread.
+fr: ne lui donne pas le livre => en: Do not give the book to him.
+//A participle agrees with the object said before it (je l'ai vue, la pomme que j'ai mangée)
+en: I saw her => fr: Je l'ai vue.
+en: the apple that I ate is red => fr: La pomme que j'ai mangée est rouge.
+fr: le chat que tu as vu est noir => en: The cat you saw is black.
+//The imparfait (morphology.txt built IMPERFECT): going on, states (grammar.txt imperfect-states), had done
+en: the dog was running => fr: Le chien courait.
+en: he was happy => fr: Il était heureux.
+en: he wanted an apple => fr: Il voulait une pomme.
+en: he had eaten the apple => fr: Il avait mangé la pomme.
+fr: le chasseur chassait les loups => en: The hunter was hunting the wolves.
+fr: elle avait deux chats => en: She had two cats.
+//The passé simple and the simple future, read only
+fr: le loup mangea la pomme => en: The wolf ate the apple.
+fr: il fut heureux => en: He was happy.
+fr: je te donnerai une pomme => en: I will give you an apple.
+//The imperative; please, before a stranger or not
+en: eat the apple => fr: Mange la pomme.
+en: be happy => fr: Sois heureux.
+en: please eat the apple => fr: Mange la pomme, s'il te plaît.
+fr: mangez la pomme => en: Eat the apple.
+//What English says with no article (Speak.h ARTICLES): a kind in general, some of a mass, none after a denial
+en: dogs bark => fr: Les chiens aboient.
+en: I love apples => fr: J'aime les pommes.
+en: water is cold => fr: L'eau est froide.
+en: I drink water => fr: Je bois de l'eau.
+en: I do not eat apples => fr: Je ne mange pas de pommes.
+en: dogs are animals => fr: Les chiens sont des animaux.
+fr: les chiens aboient => en: Dogs bark.
+fr: j'aime les pommes => en: I love apples.
+fr: je bois du lait => en: I drink milk.
+//Possession by de, dont
+en: Mary's book is red => fr: Le livre de Mary est rouge.
+en: the dog's house is big => fr: La maison du chien est grande.
+en: the man whose dog ran is tired => fr: L'homme dont le chien a couru est fatigué.
+fr: la maison de Marie est grande => en: Marie's house is big.
+fr: l'homme dont le chien a couru est fatigué => en: The man whose dog ran is tired.
+//C'est (grammar.txt presentative), clefts (order cleft), il y a (existential)
+en: it is a dog => fr: C'est un chien.
+en: it is not a dog => fr: Ce n'est pas un chien.
+en: it was the dog that ate the apple => fr: C'est le chien qui a mangé la pomme.
+en: it was the apple that the dog ate => fr: C'est la pomme que le chien a mangée.
+en: there is a dog in the garden => fr: Il y a un chien dans le jardin.
+en: there is not a dog => fr: Il n'y a pas de chien.
+en: they were not happy => fr: Ils n'étaient pas heureux.
+fr: c'est la pomme que le chien a mangée => en: It was the apple the dog ate.
+fr: il y avait trois cochons dans la maison => en: There were three pigs in the house.
+//Pronouns by the gender of what they stand for (Speak.h PRONOUN GENDER)
+en: the apple is red. I ate it. it is good => fr: La pomme est rouge. Je l'ai mangée. Elle est bonne.
+en: the women ran. they are happy => fr: Les femmes ont couru. Elles sont heureuses.
+fr: la pomme est rouge. je l'ai mangée. elle est bonne => en: The apple is red. I ate it. It is good.
+fr: les pommes sont tombées. elles étaient rouges => en: The apples fell. They were red.
+fr: elles chantent => en: They sing.
+//Words the dictionary lacks, from Data/lang/fr/glossary.txt (TAI.h GLOSSARY); a guessed adjective goes after its noun
+en: the black wolf ate the bread => fr: Le loup noir a mangé le pain.
+en: the wolves were hunting the pigs => fr: Les loups chassaient les cochons.
+fr: les fleurs blanches sont belles => en: The white flowers are beautiful.
+en: the zorpy dog ran => fr: Le chien zorpy a couru.
+fr: le garçon court. je le vois. il est heureux => en: The boy runs. I see him. He is happy.
+fr: il pleuvait => en: It was raining.

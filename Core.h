@@ -35,6 +35,7 @@
   X(conjunction, "conjunction", "") \
   X(could, "could", "") \
   X(detail, "detail", "") \
+  X(grammar_question, "?", "P:grammar") \
   X(determiner, "determiner", "") \
   X(difference, "difference", "") \
   X(dog, "dog", "") \

@@ -161,6 +161,19 @@ adverb.degree     (N|mod:N)|mod:(N|mod:N)           \f.\n.$(f)(n)
 pronoun           NP                    $
 //An object pronoun before its verb (French: je t'aime, je ne le vois pas); no English word has it
 pronoun.clitic    (S|subj:NP)|clitic:((S|subj:NP)|obj:NP)     \v.v($)
+//...of a bare verb (je veux te voir, mange-la: Token.h puts a command's back before it), of one still wanting its à-phrase (je le donne à Marie)
+pronoun.clitic    (Sb|subj:NP)|clitic:((Sb|subj:NP)|obj:NP)     \v.v($)
+pronoun.clitic    ((S|subj:NP)|obj:PP)|clitic:(((S|subj:NP)|obj:PP)|obj:NP)     \v.v($)
+pronoun.clitic    ((Sb|subj:NP)|obj:PP)|clitic:(((Sb|subj:NP)|obj:PP)|obj:NP)     \v.v($)
+//The recipient before its verb (je lui donne le livre, je le lui donne, donne-moi le livre): the dative's phrase (DATIVE:
+//grammar.txt dative, Parser.h Settle), so give(I, the(book), to(him)). Last: with a verb of its own (je lui parle)
+pronoun.dative    ((S|subj:NP)|obj:NP)|clitic:(((S|subj:NP)|obj:PP)|obj:NP)     \v.\o.v(o)(DATIVE($))
+pronoun.dative    ((Sb|subj:NP)|obj:NP)|clitic:(((Sb|subj:NP)|obj:PP)|obj:NP)     \v.\o.v(o)(DATIVE($))
+pronoun.dative    (S|subj:NP)|clitic:((S|subj:NP)|obj:PP)     \v.v(DATIVE($))
+pronoun.dative    (Sb|subj:NP)|clitic:((Sb|subj:NP)|obj:PP)     \v.v(DATIVE($))
+pronoun.dative    (S|subj:NP)|clitic:(S|subj:NP)     @0.3     \v.\s.DATIVE(v(s), $)
+//There, before its verb (French y): il y a un chien (EXIST: what having has no one having it is there, Parser.h Settle), j'y vais
+adverb.clitic     (S|subj:NP)|clitic:(S|subj:NP)     \v.\s.EXIST(v(s), $)
 determiner    NP|mod:N                  \n.$(n)
 //Quantifiers on a whole noun phrase: before it (all the dogs) or floated after it (I ate it all, the dogs all ran)
 determiner.pre    NP|mod:NP                 \n.$(n)
@@ -213,6 +226,9 @@ relative          (NP|rhead:NP)|rclause:(S|obj:NP)        \v.\n.$(n, v(n))
 //whose(the(man), PAST(run(POSSESSIVE(the(man), dog)))), the man whose dog I saw
 relative.poss     ((NP|whead:NP)|wclause:(S|subj:NP))|whose:N    \n.\v.\m.$(m, v(POSSESSIVE(m, n)))
 relative.poss     ((NP|whead:NP)|wclause:(S|obj:NP))|whose:N    \n.\v.\m.$(m, v(POSSESSIVE(m, n)))
+//...with the thing said whole, its article kept (French l'homme dont le chien a couru: the is dropped, Parser.h Settle)
+relative.poss     ((NP|whead:NP)|wclause:(S|subj:NP))|whose:NP    \n.\v.\m.$(m, v(POSSESSIVE(m, n)))
+relative.poss     ((NP|whead:NP)|wclause:(S|obj:NP))|whose:NP    \n.\v.\m.$(m, v(POSSESSIVE(m, n)))
 complementizer    S|that:S                   \x.x
 //A clause said with that (Sc): what telling takes most (Anne told Mary that ...), so a story called the three little
 //pigs stays a story, not a clause told
@@ -235,6 +251,10 @@ question          Sq|rise:Sq            \x.x
 question          S|rise:S    @0.5      \x.QUESTION(x)
 //A word asking the clause after it (French est-ce que le chien court?); no English word has it
 question.marker   Sq|that:S                 \x.QUESTION(x)
+//...or a noun phrase alone, its be unsaid (qu'est-ce qu'un marteau?: what is a hammer; COPULA: Parser.h Settle)
+question.marker   (Sq|obj:NP)|that:NP  @0.5      \s.\o.QUESTION(PRESENT(COPULA(s, o)))
+//Some of a mass (French de l'eau, du pain; de alone after a denial): the noun with no article (PARTITIVE: Parser.h Settle)
+determiner.partitive  NP|mod:NP  @3       \x.PARTITIVE(x)
 
 //Question words. A question missing its object (could a woodchuck chuck _: Sq/NP, built by composition, Parser.h)
 //takes the fronted word as that object: what did you eat => QUESTION(PAST(eat(you, what)))

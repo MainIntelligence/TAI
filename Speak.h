@@ -65,6 +65,7 @@ struct Speaker {
   //Is feature feat (a flavor concept) wanted on term t (0: the whole utterance)? Recorded as a choice point when probing
   static bool Marked(uint32_t t, uint32_t feat) {
     if (!feat) { return false; }
+    if (lex.InRole("always", tree.Name(feat))) { return true; }  //no other way in this language (grammar.txt always)
     if (CORE(form_flavor) && tree.IsAnc(feat, CORE(form_flavor)) && !lex.InRole("form-choices", tree.Name(feat))) { return false; }  //not a choice this language has
     if (probe && std::ranges::find(*probe, std::pair{t, feat}) == probe->end()) { probe->push_back({t, feat}); }
     auto it = marked.find(t);
@@ -409,7 +410,7 @@ struct Speaker {
     for (uint32_t r : regs) { if (Marked(t, r)) { return r; } }
     for (uint32_t r : regs) { if (MarkedWhole(r)) { return r; } }
     //Who's addressed kept at a distance (deferent: a stranger) is you said formally where the language has the word (vous; English has none)
-    if (n == CORE(you) && std::ranges::find(regs, CORE(formal)) != regs.end() && (Marked(t, CORE(deferent)) || MarkedWhole(CORE(deferent)))) { return CORE(formal); }
+    if ((n == CORE(you) || (n == CORE(please) && tree.WordIn(CORE(you), language, CORE(formal)))) && std::ranges::find(regs, CORE(formal)) != regs.end() && (Marked(t, CORE(deferent)) || MarkedWhole(CORE(deferent)))) { return CORE(formal); }
     return 0;
   }
 
@@ -426,6 +427,7 @@ struct Speaker {
      moi), else the nominative (avec elle); the plain word (me) is an object said before its verb (Clause: clitic) */
   static std::string Pronoun(uint32_t t, bool subject) {
     uint32_t n = NodeOf(t);
+    if (n && Feminine(t) && n != CORE(her_pronoun)) { if (std::string w = TypedWord(n, "pronoun", true); !w.empty()) { return w; } }  //la pomme: elle (PRONOUN GENDER)
     if (n && !Register(t, n)) {  //vous, formal: the register's word in every place
       uint32_t nom = tree.WordWith(n, language, CORE(nominative)), dis = tree.WordWith(n, language, CORE(disjunctive));
       if (subject && nom) { return Lower(tree.Spell(nom)); }
@@ -436,6 +438,67 @@ struct Speaker {
       if (p && !p->words.empty() && !tree.WordSenses(p->words[0], language).empty()) { return p->words[0]; }  //the language's word (I)
     }
     return Word(t);
+  }
+
+  //Concept n's word of just the type type in the language spoken (lui: pronoun.dative), of register reg, the feminine
+  //one if fem (elle, la for it), "" if none
+  static std::string TypedWord(uint32_t n, const std::string& type, bool fem, uint32_t reg = 0) {
+    for (uint32_t s : n ? tree.NodeSenses(n) : std::vector<uint32_t>{}) {
+      const auto& x = tree.senses[s];
+      if (x.lang != language || !tree.IsWord(s) || tree.SenseReg(s) != reg || (x.gram == CORE(feminine)) != fem) { continue; }
+      for (auto [ti, w] : x.types) { if (wtypes.types[ti].name == type) { return Lower(tree.Spell(s)); } }
+    }
+    return "";
+  }
+  /* PRONOUN GENDER: a language whose things have a gender says it by the noun it stands for (la pomme: elle est rouge,
+     je l'ai mangée; les femmes: elles): refers, a pronoun's concept => that noun phrase, the last one said it can stand
+     for (Refer), a subject over what's beside it. English says it either way, so what's read of such a language is put
+     right the same way (Regender: elle, of the apple, is it, not her) */
+  static inline std::map<uint32_t, uint32_t> refers;
+  static bool Gendered() { return tree.WordWith(CORE(it), language, CORE(feminine)) != 0; }
+  //The noun phrases in t, a clause's subject last
+  static void Nouns(uint32_t t, std::vector<uint32_t>& out) {
+    Term x = T(t);
+    if (IsNP(t) && !IsClause(t) && Parser::Dislocatable(t)) { out.push_back(t); }
+    if (x.k != TK::App) { return; }
+    for (int i = x.args.size() - 1; i >= 1; i--) { Nouns(x.args[i], out); }
+  }
+  static inline std::vector<uint32_t> spoken;  //the noun phrases of one thing said, the last (a subject) at the end
+  static void Refer(uint32_t t) {
+    std::vector<uint32_t> ns;
+    Nouns(t, ns);
+    for (uint32_t n : ns) {
+      uint32_t p = Parser::Resumptive(n);
+      if (p == CORE(it) || p == CORE(them)) { refers[p] = n; }
+      if (p != CORE(them)) { spoken.push_back(n); }
+    }
+    if (spoken.size() > 16) { spoken.erase(spoken.begin(), spoken.end() - 16); }
+  }
+  //What pronoun t, a word of a gendered language, stands for as English has it: it, him or her by the last thing said of
+  //its gender (il: le garçon, him; la pomme, elle: it). An animal is either: as read. t if nothing said fits it
+  static uint32_t Regendered(uint32_t t) {
+    uint32_t n = NodeOf(t);
+    if (n != CORE(it) && n != CORE(him) && n != CORE(her_pronoun)) { return t; }
+    bool fem = n == CORE(her_pronoun) || tree.senses[Sense(t)].gram == CORE(feminine);
+    for (int i = (int)spoken.size() - 1; i >= 0; i--) {
+      uint32_t s = ::ArgSense(spoken[i]), p = Parser::Resumptive(spoken[i]);
+      if (!s || !p || Feminine(spoken[i]) != fem) { continue; }
+      if (p == CORE(it) && tree.Is(tree.senses[s].node, CORE(animal))) { return t; }  //le chien, il: he or it
+      return p == n ? t : WordOf(p);
+    }
+    return t;
+  }
+  //t, read in a gendered language, with its pronouns as English has them (Regendered), where their verb takes what they'd be (il pleut stays it)
+  static uint32_t Regender(uint32_t t) {
+    Term x = T(t);
+    if (x.k != TK::App) { return t; }
+    std::vector<uint32_t> a;
+    for (int i = 1; i < x.args.size(); i++) {
+      uint32_t u = x.args[i], r = T(u).k == TK::Sym ? Regendered(u) : Regender(u);
+      if (r != u && T(u).k == TK::Sym && Sense(x.args[0]) && !tree.Fits(Sense(x.args[0]), i - 1, Sense(r))) { r = u; }
+      a.push_back(r);
+    }
+    return MkApp(x.args[0], a);
   }
 
   //The language's word for a grammatical role (grammar.txt, Lexicon.h GRAMMAR WORDS): G("negation") => not
@@ -574,6 +637,9 @@ struct Speaker {
     if (past) { return Inflect(v, PAST); }
     return key == "3" ? Inflect(v, S3) : v;
   }
+  //The past going on or lasting (il courait, il était), where the language has it (morphology.txt built IMPERFECT)
+  static bool HasImperfect() { return !lex.BuiltOn("IMPERFECT").empty(); }
+  static std::string Imperfect(const std::string& v, const std::string& key) { return lex.FormOf(v, "IMPERFECT/" + key); }
   //A subject's person and number (1 2 3 singular, 1p 2p 3p plural) by the language's words (grammar.txt first,
   //second, first-plural, second-plural) and its number
   static std::string PersonKey(uint32_t t) {
@@ -677,7 +743,17 @@ struct Speaker {
     if (!hearing) { return true; }
     return std::ranges::any_of(*hearing, [](const std::string& w) { return !stressMark.empty() && w.starts_with(stressMark); });
   }
-  static bool HeardWord(const std::string& w) { return !hearing || std::ranges::find(*hearing, w) != hearing->end(); }
+  //static bool HeardWord(const std::string& w) { return !hearing || std::ranges::find(*hearing, w) != hearing->end(); }
+  static bool HeardWord(const std::string& w) {
+    if (!hearing || std::ranges::find(*hearing, w) != hearing->end()) { return true; }
+    if (w.find(' ') == std::string::npos) {
+      for (const char* f : {"ADJ/f", "ADJ/p", "ADJ/fp"}) { if (std::string g = lex.Agreed(w, f); g != w && std::ranges::find(*hearing, g) != hearing->end()) { return true; } }  //bonne: bon (AGREEMENT)
+      return false;
+    }
+    std::string all = " ";  //a phrase (s'il te plaît), its words as they sound together
+    for (const std::string& h : *hearing) { all += h + " "; }
+    return all.contains(" " + w + " ") || all.contains(" " + lex.Sounds(w) + " ");
+  }
   bool HeardSupport() const {  //do, does, did
     if (!hearing) { return true; }
     for (bool past : {false, true}) { for (Person p : {FIRST, THIRD, OTHER}) { if (HeardWord(Finite(G("support"), past, p))) { return true; } } }
@@ -761,6 +837,10 @@ struct Speaker {
       if (t == gap) { return ""; }
       //std::string o = NP(x.args[1]);
       //return Join({o.ends_with("s") && Plural(x.args[1]) ? o + "'" : o + "'s", NP(x.args[2])});
+      if (G("possessive").empty()) {  //le livre de Marie: a language with no ending for it says of (read back so: CanonTerm)
+        uint32_t the = MkApp(WordOf(CORE(the)), {x.args[2]});
+        return Order("infix", {{"left", NP(the)}, {"head", G("partitive")}, {"right", NP(x.args[1])}});
+      }
       return Order("possessive", {{"owner", Owner(x.args[1])}, {"possessed", NP(x.args[2])}});
     }
     if (IsTag(h, "QUESTION") && n == 1) { return Embedded(t); }
@@ -778,7 +858,7 @@ struct Speaker {
     }
     if (IsClause(t)) { return Complement(t); }
     //if ((opt & POSS) && OfThe(t) && x.args[2] != gap && !Contains(x.args[2], gap)) {  //the cover of the book => the book's cover
-    if ((opt & POSS) && OfThe(t) && x.args[2] != gap && !Contains(x.args[2], gap) && !Marked(t, CORE(of_phrase))) {  //the cover of the book => the book's cover, unless kept (FLAVOR)
+    if ((opt & POSS) && !G("possessive").empty() && OfThe(t) && x.args[2] != gap && !Contains(x.args[2], gap) && !Marked(t, CORE(of_phrase))) {  //the cover of the book => the book's cover, unless kept (FLAVOR)
       //std::string o = NP(x.args[2]);
       //return Join({o.ends_with("s") && Plural(x.args[2]) ? o + "'" : o + "'s", NP(Arg(x.args[1], 0))});
       return Order("possessive", {{"owner", Owner(x.args[2])}, {"possessed", NP(Arg(x.args[1], 0))}});
@@ -799,6 +879,7 @@ struct Speaker {
       }
       //std::string rest = NP(x.args[1]);
       bool adj = BranchNode(h) == CORE(adjective) || (T(h).k == TK::App && BranchNode(Head(h)) == CORE(adverb));  //big, very(big)
+      if (T(h).k == TK::Sym && !Sense(h) && syms.Name(T(h).v).ends_with("*") && std::islower((unsigned char)syms.Name(T(h).v)[0]) && lex.HasForm("ADJ/f")) { adj = true; }  //le chien zorpu: a guessed one
       bool was = determined;
       determined = BranchNode(h) == CORE(determiner) || IsNumber(h) || (adj && was);  //les chiens noirs: no des under a determiner
       std::string rest = NP(x.args[1]);
@@ -840,9 +921,11 @@ struct Speaker {
       uint32_t n = NodeOf(t);
       if (!n) { return false; }
       if (n == CORE(her_pronoun)) { return true; }
+      if (auto it = refers.find(n); it != refers.end() && it->second != t && Gendered()) { return Feminine(it->second); }  //it, of the apple (PRONOUN GENDER)
       uint32_t s = tree.WordFor(n, language);
       return s && tree.senses[s].gram == CORE(feminine);
     }
+    if (IsTag(x.args.empty() ? 0 : x.args[0], "POSSESSIVE") && x.args.size() == 3) { return Feminine(x.args[2]); }  //la maison du chien
     return x.k == TK::App && x.args.size() >= 2 && Feminine(x.args[1]);  //the(PLURAL(house)), big(house), that(house, ...)
   }
   //An adjective, or one under a degree word (heureux, très heureux)?
@@ -1026,7 +1109,8 @@ struct Speaker {
         std::string agr = AgreeOf(subj), last = NP(T(a).k == TK::App ? Arg(a, 0) : a);
         if (!agr.empty() && s.ends_with(last)) { s = s.substr(0, s.size() - last.size()) + lex.Agreed(last, "ADJ/" + agr); }
       } else {
-        s = NP(a);
+        //s = NP(a);
+        s = ArgNP(a, false);
       }
       out = Join({out, s});
     }
@@ -1105,10 +1189,10 @@ struct Speaker {
     //if (p.question || p.neg || p.modal || p.command || p.whadv || !(p.past || p.present || p.future) || c.k != TK::App || !IsClause(p.core)) { return false; }
     if (p.question || p.modal || p.command || p.whadv || !(p.past || p.present || p.future) || c.k != TK::App || !IsClause(p.core)) { return false; }
     uint32_t subj = c.args.size() > 1 ? c.args[1] : 0;
-    std::string be = Finite(G("copula"), p.past, THIRD);
+    std::string be = Finite(G("copula"), p.past && G("cleft-tense") != "present", THIRD);
     //Denied, a cleft denies its be and says the clause plainly: it was not the dog that hit the ball (wasn't: contracted)
     uint32_t pos = p.neg ? Parser::Swap(t, p.negt, Arg(p.negt, 0)) : t;
-    if (p.neg) { be = Marked(p.negt, CORE(contracted)) ? ContractNot(be) : Join({be, G("negation")}); }
+    if (p.neg) { be = Marked(p.negt, CORE(contracted)) ? ContractNot(be) : Order("group", {{"first", be}, {"negation", G("negation")}, {"negation-after", G("negation-after")}}); }  //was not; n'est pas
     struct Guard { std::set<uint32_t>& s; uint32_t t; Guard(std::set<uint32_t>& s, uint32_t t) : s(s), t(t) { s.insert(t); } ~Guard() { s.erase(t); } };
     for (int i = 1; i < c.args.size(); i++) {
       uint32_t x = c.args[i];
@@ -1131,7 +1215,7 @@ struct Speaker {
         } else {
           uint32_t oldAs = relAs;
           relAs = t;  //the relative goes by the clause's marks (that-said), said undenied
-          out = Order("cleft", {{"it", Word(WordOf(CORE(it)))}, {"be", be}, {"focus", Relative(x, pos)}});
+          out = Order("cleft", {{"it", G("presentative").empty() ? Word(WordOf(CORE(it))) : G("presentative")}, {"be", be}, {"focus", Relative(x, pos)}});
           relAs = oldAs;
         }
         return true;
@@ -1176,7 +1260,12 @@ struct Speaker {
     if (std::string s; (mode == DECL || mode == QUEST) && Structured(t, s)) { return s; }
     Parts p = Peel(t);
     if (p.command && mode == DECL) { mode = COMMAND; }
-    if (p.past && !p.perfect && !p.modal && (mode == DECL || mode == QUEST) && G("past-said") == "perfect" && !G("perfect").empty()) {  //past-said names a slot of order verbs
+    bool there0 = NodeOf(Head(p.core)) == CORE(existing) && Arity(p.core) == 1;
+    std::string lem0 = there0 && !G("existential-verb").empty() ? G("existential-verb") : Word(Head(p.core));
+    bool imperf = p.past && !p.modal && !p.future && (mode == DECL || mode == QUEST) && HasImperfect() && (p.prog || p.perfect || there0 || lex.InRole("imperfect-states", lem0));  //il courait, il était heureux, il avait mangé
+    if (imperf) { p.prog = false; }
+    bool general = p.present && !p.prog && !p.perfect;  //what's always so (ARTICLES)
+    if (p.past && !imperf && !p.perfect && !p.modal && (mode == DECL || mode == QUEST) && G("past-said") == "perfect" && !G("perfect").empty()) {  //past-said names a slot of order verbs
       p.past = false;  //il a couru: the past said as the perfect (grammar.txt past-said; read back: Parser.h Settle)
       p.present = p.perfect = true;
     }
@@ -1204,17 +1293,80 @@ struct Speaker {
     std::vector<uint32_t> rest_;  //the arguments after the subject
     if (passive) { subj = args[1]; rest_.assign(args.begin() + 2, args.end()); }
     else if (!args.empty()) { rest_.assign(args.begin() + 1, args.end()); }
-    std::string clitic;  //an object pronoun said before its verb (grammar.txt order group: clitic; je t'aime)
-    if (const auto& go = lex.Order("group"); std::ranges::find(go, "clitic") != go.end() && !rest_.empty() && mode != COMMAND) {
-      uint32_t o = rest_[0];
-      if (o != gap && T(o).k == TK::Sym && T(o).s && BranchNode(o) == CORE(pronoun) && SaidAs(NodeOf(o), "pronoun.clitic")) {
-        clitic = Word(o);
-        rest_.erase(rest_.begin());
+    /* CLITICS: a verb's pronouns said before it (grammar.txt order group: clitic; je t'aime, je le lui donne), in the
+       order of clitic-order: its object (types.txt pronoun.clitic), its recipient (pronoun.dative: to(him), a third
+       argument, or the to-phrase of a verb in dative-verbs), and there (y) of a language's there is. After a command,
+       by hyphens, in clitic-order-after (donne-le-moi) */
+    //A denial around the verb where English has it in what follows: ils n'étaient pas heureux (be(they, not(happy))), je n'ai pas
+    //de chien (no dog), in a language whose not is said around it (grammar.txt negation-after)
+    if (!p.neg && !G("negation-after").empty() && !G("partitive-article").empty() && Arity(p.core) >= 1) {
+      auto lift = [&](uint32_t& u) {
+        if (T(u).k != TK::App || Arity(u) != 1 || u == gap) { return; }
+        bool no = NodeOf(Head(u)) == CORE(no_determiner);
+        if (!no && !(IsClass(Head(u), "negation") && (there0 || NodeOf(verb) == CORE(being)))) { return; }
+        p.neg = true;
+        u = Arg(u, 0);
+        bool plural = false;
+        if (no && BareNoun(u, plural) && !plural) { u = MkApp(WordOf(CORE(a)), {u}); }  //a counted thing (de chien), as after any denial
+      };
+      if (there0) { lift(subj); } else if (!rest_.empty()) { lift(rest_[0]); }
+    }
+    std::string clitic, cliticAfter;
+    uint32_t before = 0;  //an object said before its verb, which a perfect's participle agrees with (je l'ai vue, la pomme que j'ai mangée)
+    std::vector<uint32_t> cliticMods;  //the phrases said so
+    {
+      std::vector<std::pair<std::string, std::string>> cl;  //before the verb, after a command
+      const auto& go = lex.Order("group");
+      bool has = std::ranges::find(go, "clitic") != go.end();
+      auto after = [&](const std::string& w) {
+        const auto& ca = lex.Role("clitic-after");
+        for (int k = 0; k + 1 < ca.size(); k += 2) { if (ca[k] == w) { return ca[k + 1]; } }
+        return w;
+      };
+      auto said = [&](uint32_t o, const char* type) -> std::string {
+        if (!has || o == gap || T(o).k != TK::Sym || !T(o).s || BranchNode(o) != CORE(pronoun)) { return ""; }
+        uint32_t r = Register(o, NodeOf(o));
+        std::string w = NodeOf(o) != CORE(her_pronoun) && Feminine(o) ? TypedWord(NodeOf(o), type, true, r) : "";
+        return w.empty() ? TypedWord(NodeOf(o), type, false, r) : w;
+      };
+      auto toWhom = [&](uint32_t u) { return Arity(u) >= 1 && BranchNode(Head(u)) == CORE(preposition) && Word(Head(u)) == G("dative"); };
+      if (has && !rest_.empty() && rest_[0] == gap && !IsClause(rest_[0])) { before = gap; }
+      if (!rest_.empty()) {
+        if (std::string w = said(rest_[0], "pronoun.clitic"); !w.empty()) {
+          cl.push_back({w, after(w)});
+          before = rest_[0];
+          rest_.erase(rest_.begin());
+        }
       }
+      bool person = !cl.empty() && lex.InRole("clitic-persons", cl[0].first);  //il me présente à lui
+      for (int i = 0; i < rest_.size() && !person; i++) {
+        if (!toWhom(rest_[i]) || Arity(rest_[i]) != 1) { continue; }
+        std::string w = said(Arg(rest_[i], 0), "pronoun.dative");
+        if (w.empty()) { continue; }
+        cl.push_back({w, after(w)});
+        rest_.erase(rest_.begin() + i);
+        break;
+      }
+      for (uint32_t m : p.mods) {
+        if (!lex.InRole("dative-verbs", lem0) || m == gap || !toWhom(m) || Arity(m) != 2) { continue; }
+        std::string w = said(Arg(m, 1), "pronoun.dative");
+        if (w.empty()) { continue; }
+        cl.push_back({w, after(w)});
+        cliticMods.push_back(m);
+        break;
+      }
+      if (there0 && has && !G("existential-clitic").empty()) { cl.push_back({G("existential-clitic"), G("existential-clitic")}); }
+      auto joined = [&](const char* role, bool later, const char* sep) {
+        std::string out;
+        for (const std::string& o : lex.Role(role)) { for (auto& [b, a] : cl) { if (b == o) { out += (out.empty() ? "" : sep) + (later ? a : b); } } }
+        return out;
+      };
+      if (mode == COMMAND && !p.neg) { cliticAfter = joined("clitic-order-after", true, "-"); } else { clitic = joined("clitic-order", false, " "); }
     }
     std::string lemma = Sense(verb) ? Word(verb) : Word(verb);
     bool there = NodeOf(verb) && (NodeOf(verb)) == CORE(existing) && args.size() == 1;  //there were three pigs
     if (there) { lemma = G("copula"); }
+    if (there && !G("existential-verb").empty()) { lemma = lem0; }  //il y a
     bool be = lemma == G("copula");
     //Verb group: its words in the grammar's order (order verbs: modal perfect progressive passive verb)
     std::vector<std::pair<std::string, std::string>> grp;  //word, kind (a slot of order verbs, or support)
@@ -1243,6 +1395,8 @@ struct Speaker {
     if (finite && tensed && lone && (inv || p.neg || emph) && !G("support").empty()) { grp.insert(grp.begin(), {G("support"), "support"}); }  //none in French
     //Person per = subj ? PersonOf(subj) : THIRD;
     std::string per = subj ? PersonKey(subj) : "3";
+    if (there && !G("existential-verb").empty()) { per = "3"; }  //il y a deux chiens
+    bool formalYou = subj && NodeOf(subj) == CORE(you) && Register(subj, CORE(you)) == CORE(formal);
     std::vector<std::string> w;
     bool reduced = passive && finite && !tensed && !p.modal && !p.future && !p.perfect && !p.prog && !p.neg;  //clay baked by the sun
     for (int i = 0; i < grp.size(); i++) {
@@ -1253,15 +1407,19 @@ struct Speaker {
         if (k == "support") { f = Finite(v, p.past, per); }
         //else if (k == "modal") { f = v; }
         else if (k == "modal") { f = lex.InRole("unmarked", v) || !finite ? v : Finite(v, p.past, per); }  //can; peut, va (French modals agree)
+        else if (mode == COMMAND && !lex.BuiltOn("IMPERATIVE").empty()) { f = lex.FormOf(v, formalYou ? "IMPERATIVE/2p" : "IMPERATIVE"); }  //mange, mangez
         else if (mode == TO || mode == BARE || mode == COMMAND) { f = v; }
         else if (mode == GER) { f = Inflect(v, ING); }
+        else if (imperf) { f = Imperfect(v, per); }  //il courait
         else if (tensed) { f = Finite(v, p.past, per); }
         else { f = v; }
       } else {
         auto af = lex.afterForm.find(grp[i - 1].second);  //after perfect: PARTICIPLE
         f = Inflect(v, af == lex.afterForm.end() ? BASE : FormOf(af->second));
         std::string agr = subj ? AgreeOf(subj) : "";
-        if (af != lex.afterForm.end() && af->second == "PARTICIPLE" && grp[i - 1].first == G("copula") && !agr.empty()) {  //elle est allée (AGREEMENT)
+        bool copula = grp[i - 1].first == G("copula");
+        if (!copula && k == "verb" && grp[i - 1].second == "perfect") { agr = before ? AgreeOf(before) : ""; copula = true; }  //je l'ai vue: with the object before it
+        if (af != lex.afterForm.end() && af->second == "PARTICIPLE" && copula && !agr.empty()) {  //elle est allée (AGREEMENT)
           if (std::string a = lex.Agreed(v, "PARTICIPLE/" + agr); a != v) { f = a; }  //none where the language has no such form (English: loved)
         }
       }
@@ -1272,6 +1430,7 @@ struct Speaker {
     bool likely = false;  //how likely (probably, possibly: flag mid), not how often
     std::string early;  //a particle before the object (took down the book: FLAVOR early-particle)
     for (int i = p.mods.size() - 1; i >= 0; i--) {
+      if (std::ranges::find(cliticMods, p.mods[i]) != cliticMods.end()) { continue; }  //je lui parle
       if (p.mods[i] == gap) { continue; }  //moved to the front with what it asks (to whom did you talk: FLAVOR piped)
       if (T(p.mods[i]).args.size() == 2 && HasType(Head(p.mods[i]), "adverb.particle") && !rest_.empty() && IsNP(rest_.back()) && rest_.back() != gap &&
           Marked(p.mods[i], CORE(early_particle))) { early = Join({early, Mod(p.mods[i])}); continue; }
@@ -1291,6 +1450,8 @@ struct Speaker {
     else if (finite && likely && p.neg && !be) { gorder = "group-likely"; }
     else if (!finite && p.neg) { gorder = "group-nonfinite-negated"; }
     else if (!p.neg && !be && w.size() == 1) { gorder = "group-one"; }
+    if (!cliticAfter.empty() && !w.empty()) { w[0] += "-" + cliticAfter; }  //donne-le-moi
+    if (!clitic.empty() && w.size() > 1 && grp[0].second == "modal") { w[1] = Join({clitic, w[1]}); clitic = ""; }  //il peut le manger
     std::string rest;
     for (int i = 1; i < w.size(); i++) { rest = Join({rest, w[i]}); }
     //w = Ordered(gorder, {{"first", w.empty() ? "" : w[0]}, {"rest", rest}, {"negation", p.neg ? G("negation") : ""}, {"mid", mid}});
@@ -1306,10 +1467,16 @@ struct Speaker {
       w[0] = ContractNot(w[0]);
       rest_[0] = Arg(rest_[0], 0);
     }
+    ArtScope arts(*this, general, p.neg, lemma);
     std::string comps = Complements(verb, rest_, subj, passive);
     if (!early.empty()) { comps = Join({early, comps}); }
     if (doer) { comps = Order("by", {{"comps", comps}, {"doer", NP(doer)}}); }
-    std::string s = subj && mode != COMMAND ? NP(subj, true) : "";
+    //std::string s = subj && mode != COMMAND ? NP(subj, true) : "";
+    if (there) { art.verb = lemma; }
+    std::string s = subj && mode != COMMAND ? ArgNP(subj, !there) : "";
+    if (!s.empty() && NodeOf(subj) == CORE(it) && be && rest_.size() == 1 && !G("presentative").empty() && rest_[0] != gap && IsNP(rest_[0]) && !IsClause(rest_[0]) && !IsAdjectival(rest_[0]) &&
+        BranchNode(Head(rest_[0])) != CORE(preposition)) { s = G("presentative"); }  //c'est un chien
+    if (mode == QUEST && asking && !s.empty() && be && NodeOf(subj) == CORE(it) && NodeOf(gap) == CORE(what) && !G("presentative").empty()) { s = G("presentative"); }  //qu'est-ce que c'est?
     if (!inv && !s.empty() && !w.empty() && (w.size() > 1 || !comps.empty() || !post.empty()) && Adjacent("statement", "subject", "group") &&
         !lex.JoinedForm(w[0]).empty() && Marked(t, CORE(joined))) {  //he's gone: a word before it and one after (Lexicon.h JOINED)
       s += lex.JoinedForm(w[0]);
@@ -1319,16 +1486,21 @@ struct Speaker {
     for (int i = (inv ? 1 : 0); i < w.size(); i++) { group = Join({group, w[i]}); }
     std::string aux = inv && !w.empty() ? w[0] : "";
     Slots parts = {{"pre", pre}, {"aux", aux}, {"subject", s}, {"group", group}, {"comps", comps}, {"post", post}};
+    if (mode == QUEST) { parts.push_back({"marker", Marker()}); }  //est-ce que
     std::string out;
     if (mode == TO) { out = Order("to", parts); }
     else if (mode == COMMAND && trailing) { out = Order("polite-last", {{"clause", Order("verb-phrase", parts)}, {"please", please}}); }  //sit, please
     else if (mode == COMMAND && !please.empty()) { out = Order("polite-first", {{"please", please}, {"clause", Order("verb-phrase", parts)}}); }  //please do not run
     else if (mode == BARE || mode == GER || mode == COMMAND) { out = Order("verb-phrase", parts); }
-    else if (there && inv) { out = Order("there-question", parts); }
+    else if (there && mode == QUEST) { out = Order("there-question", parts); }
     else if (there) { out = Order("there", parts); }
-    else if (inv) { out = Order("question", parts); }
+    else if (mode == QUEST && be && asking && s.size() && s != G("presentative") && comps.empty() && lex.HasOrder("question-be")) {  //où est le chien?, qui est-elle?
+      out = Order("question-be", parts);
+      if (lex.InRole("hyphen-subject", s) && out.ends_with(" " + s)) { out[out.size() - s.size() - 1] = '-'; }
+    }
+    else if (inv || mode == QUEST) { out = Order("question", parts); }
     else { out = Order("statement", parts); }
-    if (p.whadv) { out = Order("wh-adverb", {{"wh", Word(p.whadv)}, {"clause", Clause(Strip(t, p.whadv), QUEST)}}); }
+    if (p.whadv) { out = Order("wh-adverb", {{"wh", Word(p.whadv)}, {"clause", Asked(Strip(t, p.whadv))}}); }
     return Fuse(t, out);
   }
     //The old English order, before grammar.txt (WORD ORDER):
@@ -1419,6 +1591,75 @@ struct Speaker {
     return false;
   }
 
+  //A role's words as one phrase (grammar.txt embedded-what: ce que)
+  static std::string RolePhrase(const char* role) {
+    std::string out;
+    for (const std::string& w : lex.Role(role)) { out += (out.empty() ? "" : " ") + w; }
+    return out;
+  }
+  //The dictionary's word that makes a statement a question (question.marker: est-ce que), "" if the language has none
+  static std::string Marker() {
+    if (uint32_t q = tree.nodes[CORE(grammar_question)].live ? CORE(grammar_question) : 0) { return TypedWord(q, "question.marker", false); }
+    return "";
+  }
+  bool asking = false;  //saying what a question word asks (où est le chien?: order question-be)
+  std::string Asked(uint32_t t) {
+    bool was = asking;
+    asking = true;
+    std::string s = Clause(t, QUEST);
+    asking = was;
+    return s;
+  }
+
+  /******************** ARTICLES ***********************/
+  /* What English says with no article (dogs, water), where the language spoken has one for it (grammar.txt
+     generic-article, partitive-article):
+       a kind in general         le with the noun: the subject of a present (les chiens aboient, l'eau est froide), the
+                                 object of generic-verbs (j'aime les pommes)
+       some of a mass            de with le: je bois de l'eau
+       none, after a denial      de alone, for a too: je ne mange pas de pommes, il n'y a pas de chien
+     The words read back to the noun with its article, so what was said for what is kept (articled) and the round trip
+     takes one for the other (SayMarked) */
+  std::vector<std::pair<uint32_t, uint32_t>> articled;  //a noun phrase meant => as said
+  struct Art { bool general = false, neg = false; std::string verb; } art;
+  struct ArtScope {
+    Speaker& s;
+    Art was;
+    ArtScope(Speaker& sp, bool general, bool neg, const std::string& verb) : s(sp), was(sp.art) { s.art = {general, neg, verb}; }
+    ~ArtScope() { s.art = was; }
+  };
+  //Is t a noun with nothing saying how much of it (water, cold water), or more than one of it (dogs, big dogs: plural)?
+  static bool BareNoun(uint32_t t, bool& plural) {
+    if (T(t).k == TK::Sym) { return Sense(t) && BranchNode(t) == CORE(noun) && !Plural(t); }
+    if (Arity(t) != 1) { return false; }
+    if (IsTag(Head(t), "PLURAL")) { bool p = false; plural = true; return BareNoun(Arg(t, 0), p); }
+    return IsAdjectival(Head(t)) && BareNoun(Arg(t, 0), plural);
+  }
+  std::string ArgNP(uint32_t t, bool subject) {
+    bool plural = false;
+    std::string gen = G("generic-article"), part = G("partitive-article");
+    if (gen.empty() || t == gap) { return NP(t, subject); }
+    uint32_t the = MkApp(WordOf(CORE(the)), {t});
+    auto as = [&](uint32_t said) { if (std::ranges::find(articled, std::pair{t, said}) == articled.end()) { articled.push_back({t, said}); } };
+    bool denied = !subject && art.neg && art.verb != G("copula");
+    if (denied && Arity(t) == 1 && NodeOf(Head(t)) == CORE(a)) {  //je ne mange pas de pomme
+      as(Arg(t, 0));
+      determined = true;
+      std::string w = NP(Arg(t, 0));
+      determined = false;
+      return Join({part, w});
+    }
+    if (!BareNoun(t, plural)) { return NP(t, subject); }
+    if ((subject && art.general) || (!subject && lex.InRole("generic-verbs", art.verb))) { as(the); return NP(the); }
+    if (denied) {
+      determined = true;
+      std::string w = NP(t);
+      determined = false;
+      return Join({part, w});
+    }
+    return plural ? NP(t, subject) : Join({part, NP(the)});
+  }
+
   //A question: who ate it (subject: no inversion), what did you eat (the rest asked with a gap)
   std::string Question(uint32_t t) {
     Parts p = Peel(t);
@@ -1427,11 +1668,16 @@ struct Speaker {
     if (!w && (Marked(0, CORE(uninverted)))) { return Clause(Untag(t, "QUESTION"), DECL); }  //you love me? (FLAVOR)
     if (!w) { return Clause(t, QUEST); }
     if (SubjectOf(t) && Contains(SubjectOf(t), w)) { return Clause(Untag(t, "QUESTION"), DECL); }  //who ate it, the cover of which book is red
-    std::string front = NP(w);
+    if (Term c = T(p.core); lex.HasOrder("question-what") && p.present && !p.neg && !p.modal && c.k == TK::App && c.args.size() == 3 && NodeOf(c.args[0]) == CORE(being) && c.args[2] == w &&
+        NodeOf(w) == CORE(what) && BranchNode(c.args[1]) != CORE(pronoun)) {  //qu'est-ce qu'un marteau?
+      return Order("wh-question", {{"wh", Word(w)}, {"clause", Order("question-what", {{"marker", Marker()}, {"subject", NP(c.args[1], true)}})}});
+    }
+    //std::string front = NP(w);
+    std::string front = T(w).k == TK::Sym && PipeOf(t, w) == 0 ? Word(w) : NP(w);  //que, not quoi (de quoi)
     uint32_t old = gap;
     gap = w;
     if (uint32_t pp = PipeOf(t, w); pp && Marked(pp, CORE(piped))) { front = PipeText(pp, front); gap = pp; }  //to whom did you talk (FLAVOR)
-    std::string out = Order("wh-question", {{"wh", front}, {"clause", Clause(t, QUEST)}});
+    std::string out = Order("wh-question", {{"wh", front}, {"clause", Asked(t)}});
     gap = old;
     return out;
   }
@@ -1470,8 +1716,10 @@ struct Speaker {
     uint32_t w = FindWhOut(t);
     if (p.whadv) { return Order("embedded", {{"wh", Word(p.whadv)}, {"clause", Clause(t, DECL)}}); }
     if (!w) { return Order("if-question", {{"clause", Clause(t, DECL)}}); }
+    std::string what = NodeOf(w) == CORE(what) ? RolePhrase("embedded-what") : "", whats = what.empty() ? "" : RolePhrase("embedded-what-subject");
+    if (SubjectOf(t) == w && !whats.empty()) { return Clause(Parser::Swap(t, w, MkSym(syms.Get(whats))), DECL); }  //je sais ce qui a mangé la pomme
     if (SubjectOf(t) && Contains(SubjectOf(t), w)) { return Clause(t, DECL); }
-    std::string front = NP(w);
+    std::string front = !what.empty() && !PipeOf(t, w) ? what : NP(w);  //je sais ce que tu as mangé
     uint32_t old = gap;
     gap = w;
     std::string out = Order("embedded", {{"wh", front}, {"clause", Clause(t, DECL)}});
@@ -1499,16 +1747,17 @@ struct Speaker {
     std::string rel = (opt & REL) || SubjectOf(clause) == n ? G("relative") : "";  //that, or nothing
     if (rel.empty() && Marked(relAs ? relAs : clause, CORE(that_said))) { rel = G("relative"); }  //the ball that the dog hit, kept (FLAVOR that-said)
     if (relw && Word(relw) != G("relative") && Marked(relw, CORE(own_word))) { rel = Word(relw); }  //the apple which you ate (FLAVOR)
+    if (rel.empty() || (SubjectOf(clause) != n && rel == G("relative"))) { if (std::string ro = G("relative-object"); !ro.empty()) { rel = ro; } }  //la pomme que j'ai mangée: never left out
     if (uint32_t pp = PipeOf(clause, n); pp && Marked(pp, CORE(piped))) {  //the house in which I lived, the man the dog of whom ran (FLAVOR)
       gap = pp;
       std::string rw = relw && Sense(relw) ? Lower(tree.Spell(Sense(relw))) : G("relative");  //the relative word as read: in which, of whom
       out = Order("relative", {{"head", head}, {"relative", PipeText(pp, rw)}, {"clause", Clause(clause, DECL)}});
     } else if (uint32_t ps = poss(clause)) {
       gap = ps;
-      out = Order("relative-of", {{"head", head}, {"owner", NP(Arg(ps, 1))}, {"clause", Clause(clause, DECL)}});
+      out = Order("relative-of", {{"head", head}, {"owner", NP(G("possessive").empty() ? MkApp(WordOf(CORE(the)), {Arg(ps, 1)}) : Arg(ps, 1))}, {"clause", Clause(clause, DECL)}});  //l'homme dont le chien a couru
     } else if (uint32_t of = ofthe(clause)) {  //the man the dog of whom ran => the man whose dog ran
       gap = of;
-      out = Order("relative-of", {{"head", head}, {"owner", NP(Arg(Arg(of, 0), 0))}, {"clause", Clause(clause, DECL)}});
+      out = Order("relative-of", {{"head", head}, {"owner", NP(G("possessive").empty() ? Arg(of, 0) : Arg(Arg(of, 0), 0))}, {"clause", Clause(clause, DECL)}});
     } else {
       gap = n;
       //bool subj = SubjectOf(clause) == n;
@@ -1556,7 +1805,8 @@ struct Speaker {
     if (s.empty()) { return s; }
     s = lex.Sounds(s);  //l'homme, au (grammar.txt elided, contracted)
     //s[0] = std::toupper((unsigned char)s[0]);
-    for (char& c : s) { if (std::isalnum((unsigned char)c)) { c = std::toupper((unsigned char)c); break; } }  //*He* ran
+    //for (char& c : s) { if (std::isalnum((unsigned char)c)) { c = std::toupper((unsigned char)c); break; } }  //*He* ran
+    for (size_t i = 0; i < s.size(); i++) { if (std::isalnum((unsigned char)s[i]) || (unsigned char)s[i] >= 0xC0) { Capital(s, i); break; } }  //*He* ran, À qui (Sym.h)
     //return s + (question ? "?" : ".");
     std::string out;  //the mark where the grammar says (grammar.txt order asked / told: rise, pause), written against its sentence
     for (const std::string& w : Ordered(question ? "asked" : "told", {{"sentence", s}})) { out += w; }
@@ -1652,16 +1902,41 @@ struct Speaker {
     });
     return cands;
   }
+  /* t with the pronouns and determiners the language spoken has one word for (il: it, him; son: his, her, its) made
+     one, for comparing what a wording reads back to: which it is isn't said */
+  static uint32_t SameSaid(uint32_t t) {
+    Term x = T(t);
+    if (x.k == TK::Sym) {
+      uint32_t n = NodeOf(t), b = n ? tree.BranchNode(n) : 0;
+      if (!b || (b != CORE(pronoun) && b != CORE(determiner))) { return t; }
+      uint32_t s = tree.WordFor(n, language), low = n;
+      for (uint32_t o : s ? tree.WordSenses(Lower(tree.Spell(s)), language) : std::vector<uint32_t>{}) {
+        uint32_t on = tree.senses[o].node;
+        if (tree.BranchNode(on) == b && on < low && !HasType(t, "relative")) { low = on; }
+      }
+      return low == n ? t : WordOf(low);
+    }
+    if (x.k != TK::App) { return t; }
+    std::vector<uint32_t> a;
+    for (int i = 1; i < x.args.size(); i++) { a.push_back(SameSaid(x.args[i])); }
+    return MkApp(SameSaid(x.args[0]), a);
+  }
   //The first of Cands that reads back to t, with the marks wanted. exact: one did (else the shortest)
   std::string SayMarked(uint32_t t, bool& exact) {
     std::string want = TermStr(CanonTerm(Existential(t)), true);
     uint32_t iro = Unironic(t);  //said sarcastically: it reads as the praise (ATTITUDE)
     std::string want2 = iro != t ? TermStr(CanonTerm(Existential(iro)), true) : want;
+    articled.clear();
     std::vector<std::string> cands = Cands(t);
+    uint32_t arts = Existential(t);  //as said with the language's articles (ARTICLES)
+    for (auto& [meant, said] : articled) { arts = Parser::Swap(arts, meant, said); }
+    std::string want3 = TermStr(SameSaid(CanonTerm(arts)), true);
+    bool same = Gendered();
     for (const std::string& s : cands) {
       bool full;
       uint32_t back = Unelided(ReadBack(s, full));
       if (full && (TermStr(CanonTerm(back), true) == want || TermStr(CanonTerm(back), true) == want2)) { exact = true; return s; }
+      if (full && same && TermStr(SameSaid(CanonTerm(back)), true) == want3) { exact = true; return s; }
       std::string low = s;  //X is even: the capital is ours (Finish), not a name's
       low[0] = std::tolower((unsigned char)low[0]);
       if (low == s) { continue; }
@@ -1709,9 +1984,17 @@ struct Speaker {
     }
     return row[b.size()];
   }
+  /* The words of text to compare a wording with: as spoken, or, in a language whose words change their sounds together
+     (c'est, l'homme, du: Lexicon.h SOUNDS), taken apart as they're read, so the text may be either */
+  static std::vector<std::string> WordsOf(const std::string& text) {
+    if (lex.elideOf.empty()) { return SpokenWords(text); }
+    std::string s;
+    for (const std::string& w : Tokenize(text)) { s += w + " "; }
+    return SpokenWords(s);
+  }
   Flavor Extract(const std::string& text, uint32_t t) {
     auto was = marked;
-    std::vector<std::string> heard = SpokenWords(text);
+    std::vector<std::string> heard = WordsOf(text);
     hearing = &heard;  //choices only where their cue was heard (CONTRAST AND EMPHASIS)
     struct Unhear { const std::vector<std::string>*& h; ~Unhear() { h = nullptr; } } unhear{hearing};
     using Choice = std::pair<uint32_t, uint32_t>;  //the term, the feature
@@ -1746,19 +2029,19 @@ struct Speaker {
     bool found = false;
     auto apart = [&](const std::vector<std::string>& cs) {  //how far what Say would give is: its first candidate, shortest (no parse)
       //int d = 1 << 30;
-      //for (const std::string& c : cs) { d = std::min(d, WordDistance(SpokenWords(c), heard)); }
+      //for (const std::string& c : cs) { d = std::min(d, WordDistance(WordsOf(c), heard)); }
       //return d;
-      return cs.empty() ? 1 << 30 : WordDistance(SpokenWords(cs.front()), heard);
+      return cs.empty() ? 1 << 30 : WordDistance(WordsOf(cs.front()), heard);
     };
     std::function<void(int, int)> pick = [&](int from, int left) {  //every set of left more choices after from
       if (found) { return; }
       if (!left) {
         std::vector<std::string> cs = gen(cur, false);
         if (int d = apart(cs); d < nearD) { nearD = d; near = cur; }
-        if (std::ranges::none_of(cs, [&](const std::string& c) { return SpokenWords(c) == heard; })) { return; }
+        if (std::ranges::none_of(cs, [&](const std::string& c) { return WordsOf(c) == heard; })) { return; }
         bool ok;
         std::string w = SayMarked(t, ok);  //said so only if it's the one Say gives: shorter ones don't read back
-        if (ok && SpokenWords(w) == heard) { found = true; best = cur; }
+        if (ok && WordsOf(w) == heard) { found = true; best = cur; }
         return;
       }
       for (int i = from; i < pts.size() && !found; i++) {

@@ -1,0 +1,168 @@
+/* French words for concepts the dictionary may not have (TAI.h GLOSSARY): WordNet knows only English, so a word met in
+   one language and unknown is found here, its concept taken from WordNet by its English word, or, where WordNet hasn't
+   it, put under PARENT. Read on demand: a line changes nothing until its word (in either language) is met.
+     WORD: TYPES [(GENDER)] = KEY@PARENT[: ENGLISH]      types as types.txt's; KEY the concept's, ENGLISH its word if not the key
+   Base forms only. PROBLEM: only the words listed; no French WordNet */
+
+/******************** ANIMALS ***********************/
+loup: thing = wolf@animal
+cochon: thing = pig@animal
+cheval: thing = horse@animal
+vache: thing (feminine) = cow@animal
+mouton: thing = sheep@animal
+poisson: thing = fish@animal
+souris: thing (feminine) = mouse@animal
+lapin: thing = rabbit@animal
+ours: thing = bear@animal
+lion: thing = lion@animal
+renard: thing = fox@animal
+canard: thing = duck@animal
+poule: thing (feminine) = hen@animal
+serpent: thing = snake@animal
+grenouille: thing (feminine) = frog@animal
+singe: thing = monkey@animal
+éléphant: thing = elephant@animal
+tigre: thing = tiger@animal
+abeille: thing (feminine) = bee@animal
+mouche: thing (feminine) = fly@animal
+araignée: thing (feminine) = spider@animal
+
+/******************** TOOLS ***********************/
+marteau: thing = hammer@tool
+clé: thing (feminine) = key@tool
+couteau: thing = knife@tool
+cuillère: thing (feminine) = spoon@tool
+fourchette: thing (feminine) = fork@tool
+lampe: thing (feminine) = lamp@tool
+tasse: thing (feminine) = cup@tool
+assiette: thing (feminine) = plate@tool
+bouteille: thing (feminine) = bottle@tool
+stylo: thing = pen@tool
+
+/******************** FOOD ***********************/
+pain: thing = bread@food
+fromage: thing = cheese@food
+lait: thing = milk@food
+viande: thing (feminine) = meat@food
+œuf: thing = egg@food
+gâteau: thing = cake@food
+vin: thing = wine@food
+café: thing = coffee@food
+thé: thing = tea@food
+sucre: thing = sugar@food
+sel: thing = salt@food
+soupe: thing (feminine) = soup@food
+fruit: thing = fruit@food
+
+/******************** THINGS ***********************/
+clou: thing = nail@thing
+table: thing (feminine) = table@thing
+chaise: thing (feminine) = chair@thing
+lit: thing = bed@thing
+sac: thing = bag@thing
+boîte: thing (feminine) = box@thing
+chapeau: thing = hat@thing
+chemise: thing (feminine) = shirt@thing
+chaussure: thing (feminine) = shoe@thing
+robe: thing (feminine) = dress@thing
+fleur: thing (feminine) = flower@thing
+forêt: thing (feminine) = forest@thing
+montagne: thing (feminine) = mountain@thing
+mer: thing (feminine) = sea@thing
+train: thing = train@thing
+bateau: thing = boat@thing
+avion: thing = plane@thing
+vélo: thing = bicycle@thing
+cadeau: thing = gift@thing
+lettre: thing (feminine) = letter@thing
+musique: thing (feminine) = music@thing
+chanson: thing (feminine) = song@thing
+soleil: thing = sun@thing
+lune: thing (feminine) = moon@thing
+étoile: thing (feminine) = star@thing
+pluie: thing (feminine) = rain@thing
+neige: thing (feminine) = snow@thing
+vent: thing = wind@thing
+feu: thing = fire@thing
+brique: thing (feminine) = brick@thing
+paille: thing (feminine) = straw@thing
+pierre: thing (feminine) = stone@thing
+main: thing (feminine) = hand@thing
+tête: thing (feminine) = head@thing
+œil: thing = eye@thing
+pied: thing = foot@thing
+cœur: thing = heart@thing
+queue: thing (feminine) = tail@thing
+nez: thing = nose@thing
+
+/******************** PLACES ***********************/
+plage: thing (feminine) = beach@place
+village: thing = village@place
+ville: thing (feminine) = city@place
+église: thing (feminine) = church@place
+pont: thing = bridge@place
+hôpital: thing = hospital@place
+restaurant: thing = restaurant@place
+gare: thing (feminine) = station@place
+ferme: thing (feminine) = farm@place
+
+/******************** PEOPLE ***********************/
+professeur: thing = teacher@person
+soldat: thing = soldier@person
+boulanger: thing = baker@person
+voisin: thing = neighbor@person
+bébé: thing = baby@person
+princesse: thing (feminine) = princess@person
+prince: thing = prince@person
+chasseur: thing = hunter@person
+sorcière: thing (feminine) = witch@person
+voleur: thing = thief@person
+
+/******************** ADJECTIVES ***********************/
+noir: adjective = black@color
+blanc: adjective = white@color
+jaune: adjective = yellow@color
+brun: adjective = brown@color
+gris: adjective = gray@color
+lourd: adjective = heavy@adjective
+léger: adjective = light@adjective
+fort: adjective = strong@adjective
+faible: adjective = weak@adjective
+riche: adjective = rich@adjective
+pauvre: adjective = poor@adjective
+doux: adjective = soft@adjective
+plein: adjective = full@adjective
+vide: adjective = empty@adjective
+propre: adjective = clean@adjective
+sale: adjective = dirty@adjective
+malade: adjective = sick@adjective
+mort: adjective = dead@adjective
+vivant: adjective = alive@adjective
+
+/******************** VERBS ***********************/
+chasser: action.trans = hunting@doing: hunt
+pousser: action.trans = pushing@doing: push
+tirer: action.trans = pulling@doing: pull
+jeter: action.trans = throwing@doing: throw
+porter: action.trans = carrying@doing: carry
+grimper: action.intrans = climbing@going: climb
+sauter: action.intrans = jumping@going: jump
+choisir: action.trans = choosing@doing: choose
+laver: action.trans = washing@doing: wash
+compter: action.trans = counting@doing: count
+embrasser: action.trans = kissing@doing: kiss
+suivre: action.trans = following@going: follow
+perdre: action.trans = losing@doing: lose
+gagner: action.trans = winning@doing: win
+vendre: action.trans = selling@doing: sell
+envoyer: action.dative = sending@doing: send
+apprendre: action.trans = learning@knowing: learn
+payer: action.trans = paying@doing: pay
+présenter: action.trans = introducing@doing: introduce
+visiter: action.trans = visiting@doing: visit
+cuisiner: action.trans = cooking@making: cook
+dessiner: action.trans = drawing@making: draw
+sourire: action.intrans = smiling@doing: smile
+tousser: action.intrans = coughing@doing: cough
+souffler: action.trans, action.intrans = blowing@doing: blow
+répondre: action.intrans = replying@saying: reply
