@@ -1287,7 +1287,7 @@ struct Learned {
     formedTags = FormedOf(links);
     Forming here(formedTags);
     Change(links);
-    Supply();
+    //Supply();
     literals.clear();
     Compose(links);
     said_ = links;
@@ -1301,26 +1301,50 @@ struct Learned {
     fitted = false;
     return true;
   }
-  //Its constructions as rows, the most used first
+  //Its rules, those most used first: orders of two parts, how a part is said, set phrases, genders, forms
   std::vector<std::string> Grammar() {
     Fit();
     Forming with(formedTags);
-    std::vector<Row> rs = rows;
-    std::ranges::stable_sort(rs, [](const Row& a, const Row& b) { return a.n > b.n; });
     std::vector<std::string> out;
-    for (const Row& r : rs) {
-      std::string m = TermStr(Constructions::Map(r.meaning, [](uint32_t s) -> uint32_t { std::string n = Constructions::SlotOf(s); return n.empty() ? 0 : MkSym(syms.Get(n)); }));
-      std::string s = r.result + ": " + Shape(r) + " = " + m + (r.asks ? "   (with a question word)" : "") + (r.guess ? "   (guessed)" : "");
-      auto list = [&](const auto& by, const char* how) {
-        for (auto& [slot, ws] : by) {
-          s += "   (" + slot + how;
-          for (uint32_t w : ws) { s += " " + Lower(TermStr(w)); }
-          s += ")";
-        }
-      };
-      list(r.only, " only");
-      list(r.never, " not");
-      out.push_back(s);
+    //How a part, a condition and what's said are written: @PAST is past, wme 43724 is the word itself
+    static const std::map<std::string, std::string> names = {{"V", "verb"}, {"S", "subject"}, {"O", "object"}, {"O2", "second object"}, {"A", "quality"}, {"E", "inner clause"}, {"P", "phrase"}, {"adv", "adverb"}, {"N", "noun"}, {"det", "a / the"}, {"nodet", "no a / the"}, {"num", "number"}, {"adj", "adjective"}, {"of", "of"}, {"own", "owner"}, {"rel", "relative"}, {"prep", "preposition"}, {"T", "its thing"}, {"J", "joining word"}, {"L", "first"}, {"R", "second"}, {"S_", "no subject"}, {"O_", "no object"}};
+    auto word = [&](const std::string& w) { uint32_t m = Coded(w); return m ? Lower(TermStr(m)) : w.substr(0, w.find('\x07')); };
+    auto part = [&](const std::string& y) {
+      std::string b = y.substr(0, y.find(':')), w = y.contains(':') ? word(y.substr(y.find(':') + 1)) : "", about = b.ends_with("~") ? " (what it's about)" : b.ends_with("=") ? " (the same one)" : "";
+      if (!about.empty()) { b.pop_back(); }
+      auto it = names.find(b);
+      return (w.empty() ? "" : "\"" + w + "\" of ") + (it != names.end() ? it->second : Lower(b[0] == '@' ? b.substr(1) : b)) + about;
+    };
+    auto when = [&](const std::string& f, const std::string& v) { return f[0] == 'w' && f != "wh" && !v.empty() && std::isdigit((unsigned char)v[0]) ? f.substr(1) + " " + Lower(TermStr(std::stoul(v))) : f + " " + v; };
+    std::vector<std::pair<int, std::string>> rules;
+    std::function<void(const Choice&, int, const std::string&, const std::function<std::string(const std::string&)>&)> walk = [&](const Choice& r, int i, const std::string& ifs, const auto& say) {
+      const Choice::Node& n = r.nodes[i];
+      if (n.yes >= 0) { walk(r, n.yes, ifs + (ifs.empty() ? "   if " : ", ") + when(n.f, n.v), say); walk(r, n.no, ifs, say); return; }
+      auto m = std::ranges::max_element(n.n, {}, [](const auto& p) { return p.second; });
+      if (m != n.n.end()) { rules.push_back({-(int)n.all, say(m->first) + ifs + "   (" + std::to_string((int)m->second) + " of " + std::to_string((int)n.all) + ")"}); }
+    };
+    for (auto& [k, r] : order) {
+      if (r.nodes.empty()) { continue; }
+      std::string a = part(k.substr(0, k.find('|'))), b = part(k.substr(k.find('|') + 1));
+      walk(r, 0, "", [&](const std::string& way) { return "order: " + (way == "<" ? a + ", " + b : b + ", " + a); });
+    }
+    for (auto& [k, r] : said) {
+      if (r.nodes.empty()) { continue; }
+      walk(r, 0, "", [&](const std::string& how) {
+        std::string s;
+        for (const std::string& w : SplitTrim(how, ' ')) { s += (s.empty() ? "" : " + ") + (w == "W" ? std::string("its word") : "\"" + word(w) + "\""); }
+        return "said: " + part(k) + ": " + (s.empty() ? "unsaid" : s);
+      });
+    }
+    std::ranges::stable_sort(rules, {}, [](const auto& p) { return p.first; });
+    for (auto& [n, s] : rules) { out.push_back(s); }
+    auto plain = [](uint32_t t) { return TermStr(Constructions::Map(t, [](uint32_t s) -> uint32_t { int i = SlotNo(s); return i < 0 ? 0 : MkSym(syms.Get("_" + std::to_string(i + 1))); })); };
+    for (const Phrase& p : set) {
+      std::vector<Mem> in;
+      std::vector<uint32_t> as;
+      uint32_t v = 0;
+      for (const Mem& m : p.literal) { if (Wraps(m)) { in.push_back(m); } else if (m.type == "V") { v = m.t; } else { as.push_back(m.t); } }
+      out.push_back("phrase: " + p.from + "   word by word " + plain(Wrap(in, MkApp(v, as))) + ", means " + plain(p.usual) + "   (" + std::to_string(p.n) + ")");
     }
     std::map<int, std::string> gs;
     for (auto& [n, g] : gender) { gs[g] += " " + Lower(TermStr(n)); }
@@ -1376,6 +1400,7 @@ struct Learned {
     for (const Part& p : r.parts) { std::string k = p.slot.empty() ? (own == 1 && by.contains("not") ? "not" : own == 1 ? "=" + p.word : "") : by.contains(p.slot) ? by[p.slot] : ""; out.push_back(k == "whole" ? (by.contains("not") ? "verb" : "") : k); }
     return out;
   }
+#if 0  //told orders are COMPOSING's now: Heeded
   void Supply() {
     std::map<std::pair<std::string, std::string>, float> first;  //how often one part came before another
     std::string no;                                              //the word for not
@@ -1507,7 +1532,10 @@ struct Learned {
     own.clear();
     for (const Row& r : rows) { for (const Part& p : r.parts) { if (p.slot.empty()) { own.insert(p.word); } } }
   }
+#endif
 
+  //The old way, by whole constructions (CONSTRUCTIONS): replaced by COMPOSING, whose small rules read and say more with less
+#if 0
   /******************** READING ***********************/
   /* The least costly way constructions make one meaning of all the words (rarer ones cost more). A word not known is taken
      for any class at GUESS_W: zog*. A bare noun is a thing where one is wanted, dearly
@@ -1714,6 +1742,7 @@ struct Learned {
     for (auto& [a, n] : m) { if (!ClassOf(a).empty() && !Name(a) && !saidAs.contains(a) && o.s.find(TermStr(a) + "*") != std::string::npos) { lacks.insert(a); wanted.insert(a); } }
     return Joined(o.s);
   }
+#endif
 
   /******************** COMPOSING ***********************/
   /* Words put together by small rules, as people do it: a phrase is as well understood as its parts are. What's said is
@@ -1853,11 +1882,17 @@ struct Learned {
   static Feats Two(const Feats& of, const Mem& a, const Mem& b) { Feats f = of; About(f, a, "a"); About(f, b, "b"); return f; }
   //A piece said: part i of the group, its own words or (word) one that goes with it; at: where
   struct Bit { int i = 0; std::string word; float at = 0; std::string Type(const Group& g) const { return g.ms[i].type + (word.empty() ? "" : ":" + word); } };
+  std::map<std::string, int> late;  //a piece: how many others it comes after, less those it comes before
   //No lesson has the two: a quality is nearer its noun than a or the is, as far as is known which side they're on
   float Unseen(const std::string& x, const std::string& y) const {
     auto side = [&](const std::string& p) { auto it = order.find("N|" + p); if (it == order.end() || it->second.seen.empty()) { return 0; } int n = 0; for (const auto& s : it->second.seen) { n += s.as == "<" ? 1 : -1; } return n < 0 ? -1 : 1; };
-    bool det = x == "det" && y == "adj", adj = x == "adj" && y == "det";
-    if (!det && !adj) { return 0.5f; }
+    const std::string bx = x.substr(0, x.find(':')), by = y.substr(0, y.find(':'));
+    bool det = bx == "det" && by == "adj", adj = bx == "adj" && by == "det";
+    if (!det && !adj) {  //ma, last with all it's been heard with, is likely last here
+      auto a = late.find(x), b = late.find(y);
+      int d = (a == late.end() ? 0 : a->second) - (b == late.end() ? 0 : b->second);
+      return d < 0 ? 0.55f : d > 0 ? 0.45f : 0.5f;
+    }
     int a = side("det"), b = side("adj");
     return a != b || !a ? 0.5f : det == (a < 0) ? 0.55f : 0.45f;
   }
@@ -2178,6 +2213,14 @@ struct Learned {
     }
     for (auto& [y, ms] : un) { for (auto& [m, n] : ms) { if (n > 1 || y == "S") { silent[y].push_back(m); } } }
     Heeded();
+    late.clear();
+    for (auto& [k, r] : order) {
+      int n = 0;
+      for (const auto& s : r.seen) { n += s.as == "<" ? 1 : -1; }
+      if (!n) { continue; }
+      late[k.substr(0, k.find('|'))] += n > 0 ? -1 : 1;
+      late[k.substr(k.find('|') + 1)] += n > 0 ? 1 : -1;
+    }
     for (auto& [k, r] : order) { r.Fit(); }
     for (auto& [k, r] : said) { r.Fit(); }
     least.clear();
@@ -2274,6 +2317,9 @@ struct Learned {
     Fit();
     Forming with(formedTags);
     t = InWords(t);
+    Bag lacks;
+    Atoms(t, lacks);
+    for (auto& [a, n] : lacks) { if (std::string c = ClassOf(a); (c == "kind" || c == "verb" || c == "quality" || c == "adverb" || c == "preposition") && !Name(a) && !saidAs.contains(a)) { wanted.insert(a); } }
     std::vector<uint32_t> at;
     uint32_t p = PlacedAll(t, at);
     Placing here(at);
@@ -2288,6 +2334,16 @@ struct Learned {
   /* The same rules the other way: what each stretch of words could be the parts of, put together into a meaning, and
      that meaning judged by what saying it so would cost (Costs): so nothing is understood by a rule it wouldn't be said
      by. A part left unsaid (the tense, the, who a command is to) is tried each way it may be */
+  static constexpr float GUESS_W = 6, NAME_W = 2, FORM_W = 8, NEW_W = 0.3f;  //a word not known (zog*); one that's a name; a word in a form it doesn't take there; a form worked out, not heard
+  static constexpr int KEEP = 12;  //readings kept of a stretch
+  struct Got { float cost = 1e9; uint32_t term = 0; float forms = 0; float All() const { return cost + forms; } };  //forms: what its words' forms cost, as far as is known yet
+  using Gots = std::vector<Got>;
+  static void Keep(Gots& g, Got x) {
+    for (Got& y : g) { if (y.term == x.term) { y.cost = std::min(y.cost, x.cost); return; } }
+    g.push_back(x);
+    std::ranges::stable_sort(g, {}, &Got::All);
+    if (g.size() > KEEP) { g.pop_back(); }
+  }
   struct Take { std::string type; uint32_t t = 0; std::string word; float cost = 0; int at = 0; float low = 0; };  //a stretch as a part: t its meaning, or word: one that goes with a part of that type
   struct Heard2 { std::vector<std::string> toks, heard; std::vector<uint32_t> at; std::vector<int> tokAt; std::map<std::tuple<std::string, std::string, int, int>, Gots> had; std::vector<std::vector<Take>> one; int left = 0; std::map<std::tuple<std::string, std::string, int, int>, std::map<uint32_t, std::vector<Take>>> how; };  //how: the parts a thing was put together from
   static constexpr size_t SAME = 4;  //ways to one place with the same parts that go on
