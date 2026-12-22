@@ -151,8 +151,9 @@ struct Forms {
     return {n, (int)ws.size()};
   }
   /* The features the forms go by: each time the one that tells most forms apart, if it does for more than one word or for
-     nearly all there is to tell (one word's two forms may be two words; a lesson may be wrong); then any the others made needless goes. order: which
-     to prefer when two do as well */
+     nearly all there is to tell (one word's two forms may be two words; a lesson may be wrong), or for a good part of it time
+     and again (the, the only article heard to change); then any the others made needless goes. order: which to prefer when
+     two do as well */
   void Pick(const std::vector<std::string>& order) {
     feats.clear();
     while (true) {
@@ -166,7 +167,7 @@ struct Forms {
         std::map<uint32_t, int> then;
         int n = Mixed(fs, &then).first, helped = 0;
         for (auto& [w, k] : was) { helped += then[w] < k; }
-        if (n < best && (helped > 1 || n * 4 <= now)) { best = n; pick = f; }
+        if (n < best && (helped > 1 || n * 4 <= now || (now - n >= 3 && (now - n) * 4 >= now))) { best = n; pick = f; }
       }
       if (pick.empty()) { break; }
       feats.push_back(pick);
@@ -319,6 +320,22 @@ struct Forms {
       }
     }
     return guessed[{w, c}] = best;
+  }
+  //How sure Form is of w in cell c: 1 heard there, else its rule's share of right, less if its forms disagree; 0 nothing says
+  float Sure(uint32_t w, const Cell& c) {
+    auto it = had.find(w);
+    if (it == had.end()) { return 0; }
+    if (it->second.contains(c)) { return 1; }
+    std::string f = Form(w, c);
+    float yes = 0, all = 0, best = 0;
+    for (auto& [a, forms] : it->second) {
+      float sure = 0;
+      std::string s = Changed(Most(forms), a, c, &sure);
+      if (s.empty()) { continue; }
+      all += sure;
+      if (s == f) { yes += sure; best = std::max(best, sure); }
+    }
+    return all > 0 ? best * yes / all : 0;
   }
   //Could form f be word w's where c holds ("?" anything)? A form heard there, or worked out for it
   bool Could(uint32_t w, const std::string& f, const Feats& at) {

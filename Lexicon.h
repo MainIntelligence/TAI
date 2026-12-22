@@ -156,6 +156,7 @@ struct Lexicon {
     return cons.Load(LangDir(dir) + "/constructions.txt");
   }
 
+  bool KnownForm(const std::string& w) { return std::ranges::any_of(Analyze(Lower(w)), [&](const Analysis& a) { return Known(a.lemma); }); }  //a word of the language read, in any form
   //A word we can parse: some live tree node with types
   bool Known(const std::string& lemma) const {
     //for (uint32_t s : tree.SensesOf(lemma)) { if (!tree.senses[s].types.empty()) { return true; } }

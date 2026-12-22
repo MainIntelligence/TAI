@@ -1,0 +1,29 @@
+/* Zug, an invented language mostly told in words (TAI.h TAUGHT IN WORDS): six sentences shown, the rest said of it,
+   a line : SENTENCE. Object before the verb, places before their preposition */
+kato dor = the dog sleeps
+kato rin = the dog runs
+omo dor = the man sleeps
+omo rin = the man runs
+omo kato zi = the man sees the dog
+kato omo zi = the dog sees the man
+: the word for cat is miu
+: the word for big is pik
+: the adjective comes after the noun
+: the plural of omo is omini
+: the past of zi is zia
+: ni means not
+: ni comes before the verb
+: ma at the end of a sentence makes a question
+: the verb comes at the end of the sentence
+: the word for house is tul
+: li means in
+: prepositions come after the noun
+
+? miu dor = the cat sleeps
+? miu pik omo zi = the big cat sees the man
+? omini dor = the men sleep
+? omo miu zia = the man saw the cat
+? kato ni rin = the dog does not run
+? kato omo ni zi = the dog does not see the man
+? kato dor ma = does the dog sleep?
+? omini kato pik zi = the men see the big dog

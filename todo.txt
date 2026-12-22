@@ -523,7 +523,7 @@ THINKING DESIGN (decided with the user 2026-12-14; not built)
  Stages: 1 goals and agents (DONE 2026-12-14, below)
          2-5 DONE 2026-12-14 (below); 6 proof methods: construction and counter-example done, the rest waits on a
          design choice (expressions, equality, existence)
-GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 2 built)
+GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 4 built)
  Goal: a language learned by being told about it and shown examples, with no file in Data/lang written by hand and no
    C++ added for it. Baseline: Data/translate.txt with French's grammar files taken away (English's in their place, the
    dictionary's French words kept) is 0 of 162; irregular.txt alone gone 22, grammar.txt 30, morphology.txt 55.
@@ -603,7 +603,22 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 2 built)
      PROBLEM: a word that is two (del, al: de + el, a + el) and a word's own class of change (declensions) but by its ending
      PROBLEM: a word English glosses with one the dictionary lacks (teacher*) is taken for a name: look it up first
    3 told
+     (done 2026-12-22: TAI.h TAUGHT IN WORDS, Learn.h TOLD: orders, a word's form, a gender, a word that marks something,
+     what a word or sentence means; in a lesson file as : SENTENCE, or in conversation, In Zop ...; Data/learn/zug.txt is
+     six sentences and the rest told. And orders shown in some constructions carry over to those not shown (Supply), used
+     only where what lessons showed fits clearly worse. Lessons outweigh what's told)
+     PROBLEM: a language's words are known by being no words of English ("in Spanish no means not" isn't understood)
+     PROBLEM: rules of endings can't be told (the plural ends in s; nouns that end in a are feminine), nor agreement
    4 asking
+     (done 2026-12-22: Learn.h ASKING, Tai::AskLesson, and the thinking loop asks while a language is being taught. A few
+     learners each from part of the lessons; what they'd say differently is asked. Measured from 20 to 30 lessons on,
+     answered by a learner shown every lesson, four starts each, of 40 unseen read / said, after 30 more (ledo 20):
+       its questions   ledo 38.5/37.8  kital 36.8/36.8  Spanish 35.0/33.5  Arabic 30.0/27.5
+       questions at random     34.5/35.5        31.5/33.0          32.5/31.5         27.2/25.5
+       lessons at random       36.0/37.5        37.0/36.2          38.5/38.5         29.2/28.0
+     The first way, asking by how unsure each form's rule was, did worse than any lessons: it asked for rare corners)
+     PROBLEM: a question takes one to a few seconds to think of with 50 lessons or more
+     PROBLEM: 100 Arabic lessons are enough or not by which they are (28, 39 or 30 of 40 read): plurals of their own
    5 French with no grammar files: taught by lessons, scored on Data/translate.txt, no test sentence among the lessons
    6 Arabic, words too, with no C++ added for it: the real test, as the code was written knowing French (Chinese was the
      first choice; a friend of the user speaks Arabic and can check the lessons. Which Arabic, standard or a dialect: ask)
