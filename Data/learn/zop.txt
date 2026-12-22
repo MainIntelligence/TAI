@@ -1,0 +1,54 @@
+/* Zop, an invented language (Learn.h): the verb last, adjectives after their noun but one (pik, small) before it, words
+   after what they relate (dom su: in the house), no word for the or the present, one after its object that means nothing
+   by itself (o), tense and question words last. FORM = ENGLISH teaches it; ? FORM = ENGLISH is never shown, only tested:
+   read and said */
+kato dor = the dog sleeps
+miu dor = the cat sleeps
+nano dor = the man sleeps
+kato dor ta = the dog slept
+lala dor ta = the woman slept
+nano kur = the man runs
+miu kur ta = the cat ran
+kato miu o vid = the dog sees the cat
+nano pan o gam = the man eats the apple
+lala kato o vid ta = the woman saw the dog
+miu pan o gam ta = the cat ate the apple
+lala pan wun o gam = the woman eats an apple
+nano dom wun o vid ta = the man saw a house
+kato gran dor = the big dog sleeps
+nano miu gran o vid = the man sees the big cat
+lala pan rud o gam ta = the woman ate the red apple
+pik kato kur = the small dog runs
+nano pik pan o gam = the man eats the small apple
+kato gran = the dog is big
+dom rud = the house is red
+nano pik = the man is small
+kato dor ma = does the dog sleep?
+miu pan o gam ta ma = did the cat eat the apple?
+kato dor ni ta = the dog did not sleep
+nano kur ni ta = the man did not run
+miu dor ni = the cat does not sleep
+kato li dor = the dogs sleep
+nano pan li o gam ta = the man ate the apples
+mi dor = I sleep
+mi kato o vid ta = I saw the dog
+kato ke o gam = what does the dog eat?
+nano ke o vid ta = what did the man see?
+kato dom su dor = the dog sleeps in the house
+miu dom su kur ta = the cat ran in the house
+
+? lala kur = the woman runs
+? miu lala o vid ta = the cat saw the woman
+? kato pan rud o gam = the dog eats the red apple
+? lala gran miu gran o vid ta = the big woman saw the big cat
+? pik miu dor ta = the small cat slept
+? lala kur ni = the woman does not run
+? nano kato o vid ma = does the man see the dog?
+? miu li dor ta = the cats slept
+? lala pik kato li o vid = the woman sees the small dogs
+? mi kur ta = I ran
+? mi pan wun o gam ta = I ate an apple
+? lala ke o gam ta = what did the woman eat?
+? lala dom su dor ta = the woman slept in the house
+? miu rud = the cat is red
+? miu rud wun dor = a red cat sleeps

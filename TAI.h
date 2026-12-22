@@ -9,6 +9,7 @@
 #include <vector>
 #include "Parser.h"
 #include "Speak.h"
+#include "Learn.h"
 #include "World.h"
 #include "Math.h"
 
@@ -69,7 +70,7 @@ struct Tai {
     std::ofstream l(MindDir() + "/life.txt");  //its life: the main timeline and the stories branched off it (World.h LIFE)
     //l << world.LifeStr();
     l << LifeStr();
-    return Fail(o && l, "can't write " + MindDir());
+    return Fail(o && l, "can't write " + MindDir()) && SaveLessons();
   }
   //Its life (World::LifeStr) and its thoughts: all but the working context (what it was just reading)
   std::string LifeStr() const {
@@ -619,6 +620,113 @@ struct Tai {
     return out;
   }
 
+  /******************** LEARNED LANGUAGES ***********************/
+  /* Languages learned by being shown them (Learn.h): Teach(zop, "kato dor", "the dog sleeps") is one lesson, "X means Y",
+     Y in English. Then TranslateTo reads and says the language by what its lessons taught; Learnt gives what that is.
+     ShowLessons reads a file of them (Data/learn: FORM = ENGLISH a lesson, ? FORM = ENGLISH only a test, given back in
+     tests). Kept with the mind as its lessons (MindDir/lang/<name>.txt), worked out again from them
+     PROBLEM: World doesn't answer in a learned language yet, only translates */
+  std::map<std::string, Learned> learned;
+  bool kept = true;  //languages taught before are found in the mind when asked for (the tests: not)
+  bool Shown(const std::string& lang) {  //has it been shown any of lang, now or before?
+    if (learned.contains(lang)) { return true; }
+    std::string p = MindDir() + "/lang/" + lang + ".txt";
+    if (!kept || !std::ifstream(p)) { return false; }
+    learned[lang];  //being read
+    ShowLessons(lang, p);
+    return true;
+  }
+  //What English text means, in normal form, nothing said by it (not heard: a lesson's gloss); 0 if it doesn't read whole
+  uint32_t Meaning(const std::string& english) {
+    std::string was = Language();
+    Context ctx = context;
+    Language("en");
+    context.Clear();
+    std::vector<std::vector<std::string>> ss;
+    for (Heard h = ::Hear(english); !h.Done();) { ss.push_back(h.Next()); }
+    Reading r;
+    if (ss.size() == 1) { r = ::Read(ss[0]); }
+    context = ctx;
+    Language(was);
+    return r.full ? CanonTerm(r.terms[0]) : 0;
+  }
+  bool Teach(const std::string& lang, const std::string& form, const std::string& english) {
+    if (std::ifstream(dir + "/lang/" + lang + "/grammar.txt")) { return Fail(false, lang + " has a grammar already"); }
+    Shown(lang);  //more of it
+    uint32_t t = Meaning(english);
+    if (!t) { return Fail(false, "can't read \"" + english + "\" whole"); }
+    learned[lang].Add(form, english, t);  //one it has already is no news
+    return true;
+  }
+  bool ShowLessons(const std::string& lang, const std::string& path, std::vector<std::pair<std::string, std::string>>* tests = nullptr) {
+    bool ok = true;
+    return ForLines(path, [&](const std::string& line, int) {
+      size_t eq = line.find(" = ");
+      if (eq == std::string::npos) { return false; }
+      std::string f = line.substr(0, eq), e = line.substr(eq + 3);
+      if (f.starts_with("?")) { if (tests) { tests->push_back({f.substr(f.find_first_not_of("? ")), e}); } return true; }
+      if (!Teach(lang, f, e)) { std::cerr << err << "\n"; ok = false; }
+      return true;
+    }) && ok;
+  }
+  //A learned language's words (kato = dog, ? for one the lessons leave open) and constructions, the most used first
+  std::vector<std::string> Learnt(const std::string& lang) {
+    std::vector<std::string> out;
+    Shown(lang);
+    auto it = learned.find(lang);
+    if (it == learned.end()) { return out; }
+    it->second.Fit();
+    for (auto& [w, ms] : it->second.words) {
+      std::string s = w + " =";
+      for (auto& [m, n] : ms) { s += (s.ends_with("=") ? " " : ", ") + TermStr(m); }
+      out.push_back(s + (it->second.unsure.contains(w) ? "?" : ""));
+    }
+    for (const std::string& r : it->second.Grammar()) { out.push_back(r); }
+    return out;
+  }
+  //What text of a learned language means (0: its lessons don't say), and meaning t said in it ("": they don't say how)
+  uint32_t ReadLearned(const std::string& lang, const std::string& text) { auto it = learned.find(lang); return it == learned.end() ? 0 : it->second.Read(text); }
+  std::string SayLearned(const std::string& lang, uint32_t t) { auto it = learned.find(lang); return it == learned.end() ? "" : it->second.Say(CanonTerm(t)); }
+  bool SaveLessons() {
+    std::error_code ec;
+    if (!learned.empty()) { std::filesystem::create_directories(MindDir() + "/lang", ec); }
+    for (auto& [n, l] : learned) {
+      std::ofstream o(MindDir() + "/lang/" + n + ".txt");
+      for (const Learned::Lesson& x : l.lessons) { o << x.form << " = " << x.means << "\n"; }
+      if (!o) { return Fail(false, "can't write " + MindDir() + "/lang/" + n + ".txt"); }
+    }
+    return true;
+  }
+  //TranslateTo, one side of it learned. A sentence it can't read or say stays as it was
+  std::vector<std::string> TranslateLearned(const std::string& text, const std::string& from, const std::string& to) {
+    std::vector<std::pair<uint32_t, std::string>> us;
+    if (Shown(from)) {  //PROBLEM: its sentences end where they're written to (. ? !), not where the parse is whole
+      std::string s;
+      for (size_t i = 0; i <= text.size(); i++) {
+        if (i < text.size()) { s += text[i]; }
+        if (i < text.size() && !std::string(".?!").contains(text[i])) { continue; }
+        while (!s.empty() && s[0] == ' ') { s = s.substr(1); }
+        if (!s.empty()) { us.push_back({ReadLearned(from, s), s}); }
+        s.clear();
+      }
+    } else {
+      for (const Reading& r : Understand(text)) {
+        std::string w;
+        for (const std::string& k : r.toks) { w += (w.empty() ? "" : " ") + k; }
+        us.push_back({r.full ? r.terms[0] : 0, w});
+      }
+    }
+    std::string was = Language();
+    if (!Shown(to)) { Language(to); }
+    std::vector<std::string> out;
+    for (auto& [t, w] : us) {
+      std::string s = !t ? "" : learned.contains(to) ? SayLearned(to, t) : Say(t);
+      out.push_back(s.empty() ? w : s);
+    }
+    Language(was);
+    return out;
+  }
+
   /******************** TRANSLATING ***********************/
   /* Text in the language read said in language to (Data/lang/<to>'s grammar, the dictionary's words of it): each
      sentence read with how it was said (FlavorOf, Extract), its meaning said there with only the pragmatic marks
@@ -628,6 +736,7 @@ struct Tai {
      PROBLEM: a meaning the other language can't word (a construction its grammar lacks) is said nearest, not exactly */
   std::vector<std::string> TranslateTo(const std::string& text, const std::string& to) {
     std::string from = Language();
+    if (Shown(from) || Shown(to)) { return TranslateLearned(text, from, to); }  //LEARNED LANGUAGES
     Glossed(text, to);  //words either language lacks (GLOSSARY)
     auto refs = Speaker::refers;  //what pronouns stood for before (Speak.h PRONOUN GENDER)
     std::vector<std::pair<Utterance, std::string>> us;  //each sentence's meaning and flavor, or its words when not whole
