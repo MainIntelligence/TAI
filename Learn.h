@@ -724,7 +724,7 @@ struct Learned {
         for (Forms::Seen& s : fm.seen) { s.at["gen"] = GenderOf(s.at["ctrl"]); Object(s.at); }
         KindTold(cls, fm);
         fm.Fit(still.contains(cls) ? std::vector<std::string>() : order);
-        if (auto g = std::ranges::find(fm.feats, "gen"); g != fm.feats.end() && pass < 2) { fm.feats.erase(g); }
+        if (auto g = std::ranges::find(fm.feats, "gen"); g != fm.feats.end() && pass < 2) { fm.feats.erase(g); fm.idle.clear(); }
       }
       if (pass < 2) { Genders(); }
     }
@@ -2096,20 +2096,31 @@ struct Learned {
   }
   //What a group said in these pieces costs: how each part is said, and each two's order
   float Costs(const Group& g, const Outside& o, const std::vector<Bit>& bs, float most = 1e9) const {  //most: no more than this is of use
-    Feats f = Known(g, o);
+    return Costs(PartsOf2(g, o), bs, most);
+  }
+  struct Apart2 { Group g; Feats f; std::vector<Feats> me, as, bes; float rest = 0, forms = -1; bool bad = false; };  //a meaning taken apart, and what's known of each part; rest, forms: Compound's
+  Apart2 PartsOf2(const Group& g, const Outside& o) const {
+    size_t n = g.ms.size();
+    Apart2 p{g, Known(g, o), std::vector<Feats>(n), std::vector<Feats>(n), std::vector<Feats>(n)};
+    for (size_t i = 0; i < n; i++) {
+      About(p.me[i], g.ms[i], "me");
+      Agreeing(p.me[i], g.ms[i], g, o);
+      About(p.as[i], g.ms[i], "a");
+      About(p.bes[i], g.ms[i], "b");
+    }
+    return p;
+  }
+  float Costs(const Apart2& p, const std::vector<Bit>& bs, float most = 1e9) const {
+    const Group& g = p.g;
+    const std::vector<Feats>&as = p.as, &bes = p.bes;
     float c = 0;
-    std::vector<Feats> as(g.ms.size()), bes(g.ms.size());
     for (size_t i = 0; i < g.ms.size(); i++) {
-      Feats me;
-      About(me, g.ms[i], "me");
-      Agreeing(me, g.ms[i], g, o);
       auto it = said.find(g.ms[i].type);
       std::string how = How(bs, i);
-      c -= std::log(it == said.end() ? how == "W" ? 0.5f : Choice::LEAST : SaidP(g.ms[i].type, it->second, Choice::View{&f, &me}, how));
+      c -= std::log(it == said.end() ? how == "W" ? 0.5f : Choice::LEAST : SaidP(g.ms[i].type, it->second, Choice::View{&p.f, &p.me[i]}, how));
       if (c > most) { return 1e9; }
-      About(as[i], g.ms[i], "a");
-      About(bes[i], g.ms[i], "b");
     }
+    Feats f = p.f;
     Auxed(f, g, bs);
     std::vector<std::string> ys;
     for (const Bit& b : bs) { ys.push_back(b.Type(g)); }
@@ -2738,14 +2749,29 @@ struct Learned {
     std::ranges::stable_sort(g, {}, &Got::All);
     if (g.size() > KEEP) { g.pop_back(); }
   }
-  struct Take { std::string type; uint32_t t = 0; std::string word; float cost = 0; int at = 0; float low = 0; };  //a stretch as a part: t its meaning, or word: one that goes with a part of that type
+  struct Take { std::string type; uint32_t t = 0; std::string word; float cost = 0; int at = 0; float low = 0; int no = -1; };  //a stretch as a part: t its meaning, or word: one that goes with a part of that type
   struct Heard2 { std::vector<std::string> toks, heard; std::vector<uint32_t> at; std::vector<int> tokAt; std::map<std::tuple<std::string, std::string, int, int>, Gots> had; std::vector<std::vector<Take>> one; int left = 0; std::map<uint32_t, std::vector<OfIt>> ofIt; std::map<std::tuple<std::string, std::string, int, int>, std::map<uint32_t, std::vector<Take>>> how; };  //how: the parts a thing was put together from
   static constexpr size_t SAME = 4;  //ways to one place with the same parts that go on
   static constexpr float MARGIN = 8;  //a reading of a stretch this much worse than its best isn't tried
   static constexpr float TURN = 7;  //more unlikely an order than this isn't tried
   static constexpr size_t PARTS = 4;  //readings of a part tried in what it's part of
   std::map<std::string, float> least;  //O|V<: the least that order costs, wherever it's likeliest
-  static constexpr int STEPS = 400000;  //pieces tried for a sentence
+  //Parts numbered, a type or a word that goes with one (det:le), and the least their order costs
+  std::unordered_map<std::string, int> numbered;
+  std::vector<std::string> marked;
+  std::unordered_map<long long, float> turns;
+  int Number(const std::string& y) { auto [it, fresh] = numbered.insert({y, (int)numbered.size()}); if (fresh) { marked.push_back(y); } return it->second; }
+  float Turn(int a, int b) {  //a before b
+    auto [it, fresh] = turns.insert({((long long)a << 32) | b, 0.0f});
+    if (fresh) {
+      const std::string &x = marked[a], &y = marked[b];
+      auto l = least.find(x < y ? x + "|" + y + "<" : y + "|" + x + ">");
+      if (l != least.end()) { it->second = l->second; }
+    }
+    return it->second;
+  }
+  static constexpr float ROUND = 4, GROW = 2;  //the first round's most, and how much more each next one's is
+  static constexpr int STEPS = 1000000;  //pieces tried for a sentence
   uint32_t PlaceAt(Heard2& c, int tok, uint32_t m) const {
     for (size_t k = 0; k < c.at.size(); k++) { if (c.at[k] == m && c.tokAt[k] == tok) { return PlaceSym(k); } }
     c.at.push_back(m);
@@ -2853,35 +2879,25 @@ struct Learned {
     const bool owns = goesWith.end() != std::ranges::find_if(goesWith, [](const auto& p) { return p.second.contains("own~") || p.second.contains("of"); });
     std::vector<Take> ts;
     std::set<std::string> have;
-    auto judge = [&](uint32_t t, float cost) {
-      if (role == "rel" && kind == "clause" && !HasAbout(t)) { return; }  //a clause said of a thing has the thing in it
+    float bound = 0;  //at least what the parts being judged come to, before how they're wrapped
+    auto most = [&]() { return std::min(out.size() >= KEEP ? out.back().All() : 1e9f, out.size() ? out[0].All() + MARGIN : 1e9f); };  //what costs more isn't kept, or not worth it
+    /* What only the meaning tells, worked out once, however many ways the words come to it: its parts, how likely such
+       a wrapping and such parts are together (rest), and its words' forms */
+    std::unordered_map<uint32_t, Apart2> met;
+    auto meet = [&](uint32_t t) -> Apart2& {
+      auto [it, fresh] = met.try_emplace(t);
+      Apart2& p = it->second;
+      if (!fresh) { return p; }
+      p.bad = true;
       Group g = Parted(t, o);
-      if (!g.ok || (g.kind != kind && !(kind == "clause" && g.kind == "clause"))) { return; }
-      std::vector<Bit> bs;
-      std::vector<bool> used(g.ms.size());
-      for (const Take& k : ts) {
-        int at = -1;
-        for (size_t m = 0; m < g.ms.size() && at < 0; m++) {
-          std::string y = g.ms[m].type;
-          if (k.word.empty() ? !used[m] && (g.ms[m].t == k.t || (y == k.type && (y == "E" || y == "rel"))) : y == k.type) { at = m; }
-        }
-        if (at < 0) { return; }
-        bool own = Leaf(g.ms[at].t) && g.ms[at].t && ClassOf(g.ms[at].t).empty();
-        if (k.word.empty()) { used[at] = true; }
-        bs.push_back({at, k.word.empty() ? own ? Lower(c.toks[k.at]) : "" : k.word, (float)k.at});
-      }
-      if (kind == "clause" && (role == "rel" || role == "inner") && Known(g, o).contains("wh")) { return; }  //a question's word is of the question
-      cost += Costs(g, o, bs, out.size() >= KEEP ? out.back().All() - cost : 1e9);
-      if (cost >= 1e8) { return; }
-      if (role == "rel" && kind == "clause") { c.ofIt[t] = Leaning2(g, o, bs); }
-      if (kind == "thing") {
-        for (const Take& k : ts) {
-          if (k.type != "rel" || !k.word.empty()) { continue; }
-          for (const Mem& m : g.ms) { if (m.type == "rel") { if (auto it = c.ofIt.find(k.t); it != c.ofIt.end()) { cost += Known2(it->second, Within(t, g, m, o).about); } } }
-        }
-      }
+      if (!g.ok || (g.kind != kind && !(kind == "clause" && g.kind == "clause"))) { return p; }
+      p = PartsOf2(g, o);
+      p.bad = true;
+      const bool wh = p.f.contains("wh");
+      if (kind == "clause" && (role == "rel" || role == "inner") && wh) { return p; }  //a question's word is of the question
+      float cost = 0;
       std::string tags = Tags(g);
-      auto w = wraps.find(kind + " " + role0 + (Known(g, o).contains("wh") ? " wh" : ""));
+      auto w = wraps.find(kind + " " + role0 + (wh ? " wh" : ""));
       if (w == wraps.end()) { w = wraps.find(kind); }
       int n = 0, all = 0;
       if (w != wraps.end()) { for (auto& [k, m] : w->second) { all += m; n += k == tags ? m : 0; } }
@@ -2913,8 +2929,41 @@ struct Learned {
         n /= n + 2;
         cost -= std::log(std::max(n * share(v) + (1 - n) * share(""), 0.001f));
       }
-      const Term& x = terms.Get(t);
-      Keep(out, {cost, t, FORM_W * Misformed(t, c.heard, c.tokAt, open || kind != "clause")});
+      p.rest = cost;
+      p.bad = false;
+      return p;
+    };
+    auto judge = [&](uint32_t t, float cost) {
+      if (std::max(bound, cost) > most()) { return; }
+      if (role == "rel" && kind == "clause" && !HasAbout(t)) { return; }  //a clause said of a thing has the thing in it
+      Apart2& p = meet(t);
+      if (p.bad || std::max(bound, cost) + p.rest > most()) { return; }
+      const Group& g = p.g;
+      cost += p.rest;
+      std::vector<Bit> bs;
+      std::vector<bool> used(g.ms.size());
+      for (const Take& k : ts) {
+        int at = -1;
+        for (size_t m = 0; m < g.ms.size() && at < 0; m++) {
+          std::string y = g.ms[m].type;
+          if (k.word.empty() ? !used[m] && (g.ms[m].t == k.t || (y == k.type && (y == "E" || y == "rel"))) : y == k.type) { at = m; }
+        }
+        if (at < 0) { return; }
+        bool own = Leaf(g.ms[at].t) && g.ms[at].t && ClassOf(g.ms[at].t).empty();
+        if (k.word.empty()) { used[at] = true; }
+        bs.push_back({at, k.word.empty() ? own ? Lower(c.toks[k.at]) : "" : k.word, (float)k.at});
+      }
+      cost += Costs(p, bs, most() - cost);
+      if (cost >= 1e8) { return; }
+      if (role == "rel" && kind == "clause") { c.ofIt[t] = Leaning2(g, o, bs); }
+      if (kind == "thing") {
+        for (const Take& k : ts) {
+          if (k.type != "rel" || !k.word.empty()) { continue; }
+          for (const Mem& m : g.ms) { if (m.type == "rel") { if (auto it = c.ofIt.find(k.t); it != c.ofIt.end()) { cost += Known2(it->second, Within(t, g, m, o).about); } } }
+        }
+      }
+      if (p.forms < 0) { p.forms = FORM_W * Misformed(t, c.heard, c.tokAt, open || kind != "clause"); }
+      Keep(out, {cost, t, p.forms});
       if (kind == "thing") { if (auto h = c.how[key].insert({t, ts}); !h.second && std::ranges::any_of(out, [&](const Got& g) { return g.term == t && g.cost == cost; })) { h.first->second = ts; } }
     };
     std::set<uint32_t> taken;  //phrases the verb takes
@@ -2984,6 +3033,7 @@ struct Learned {
         if (role != "inner") { for (uint32_t s : silent["S"]) { ss.push_back(s); } }
         ss.push_back(Gap());
       }
+      auto allOf = [](const auto& w) { int all = 0; for (auto& [k, m] : w->second) { all += m; } return all; };
       for (uint32_t v : vs) {
         for (uint32_t s : ss) {
           std::vector<std::vector<uint32_t>> rest = {{}};
@@ -3001,7 +3051,11 @@ struct Learned {
             uint32_t core = MkApp(v, as);
             auto w = wraps.find(kind + " " + role0);
             if (w == wraps.end()) { continue; }
+            auto wh = wraps.find(kind + " " + role0 + " wh");
             for (auto& [tags, n] : w->second) {  //tenses and moods it may be in, those said among them
+              float odds = (n + 0.05f) / (allOf(w) + 1.0f);  //the likelier it may turn out, a question or not
+              if (wh != wraps.end()) { auto q = wh->second.find(tags); odds = std::max(odds, ((q == wh->second.end() ? 0 : q->second) + 0.05f) / (allOf(wh) + 1.0f)); }
+              if (bound - std::log(odds) > most()) { continue; }
               std::vector<Mem> all = ws;
               std::vector<std::string> want = SplitTrim(tags, ' ');
               bool ok = true;
@@ -3035,14 +3089,9 @@ struct Learned {
       if (j == i + 1) { for (const Take& k : c.one[i]) { if (k.word.empty() && k.type == "N" && (Pronoun(k.t) || Asks(k.t))) { Keep(out, {k.cost, k.t}); } } }  //one word: as below, whatever it is there (ce que le chien veut)
       return c.had[key] = out;
     }
-    auto after = [&](const std::string& y) {  //the least a part's order with those before can cost
+    auto after = [&](int y) {  //the least a part's order with those before can cost; y: its Number
       float turn = 0;
-      for (const Take& p : ts) {
-        std::string x = p.type + (p.word.empty() ? "" : ":" + p.word);
-        if (x == y) { continue; }
-        auto l = least.find(x < y ? x + "|" + y + "<" : y + "|" + x + ">");
-        if (l != least.end()) { turn += l->second; }
-      }
+      for (const Take& p : ts) { if (p.no != y) { turn += Turn(p.no, y); } }
       return turn;
     };
     auto over = [&](float cost) { return cost > (out.size() >= KEEP ? out.back().All() : 1e9) || (out.size() && cost > out[0].All() + MARGIN); };
@@ -3057,9 +3106,16 @@ struct Learned {
       if (v.size() > SAME) { v.pop_back(); }
       return true;
     };
+    /* The likeliest ways first, by rounds: those that come to no more than upto, then dearer ones, till they come to
+       more than what's found is worth. What's found early rules out most of the rest without its being worked out */
+    float done = -1e9, upto = 0;
+    std::unordered_map<int, const Gots*> within;  //stretches as parts, by Try's no and where
+    std::string names[16];
     std::function<void(int, float)> go = [&](int at, float cost) {  //cost: at least what it will come to
+      if (cost > upto) { return; }
       if (c.left <= 0 || cost > (out.size() >= KEEP ? out.back().All() : 1e9) || (out.size() && cost > out[0].All() + MARGIN)) { return; }
-      if (at == j) { float own = 0; for (const Take& k : ts) { own += k.cost; } finish(own); return; }
+      if (at == j && cost <= done) { return; }  //in a round before
+      if (at == j) { float own = 0; for (const Take& k : ts) { own += k.cost; } bound = cost; finish(own); bound = 0; return; }
       if (!alike(at, cost)) { return; }
       if (main && !have.contains(main) && !(kind == "clause" && silent.contains("V"))) {  //none left to come
         bool any = false;
@@ -3073,7 +3129,8 @@ struct Learned {
         bool again = (k.type == "not" || k.type[0] == '@') && k.word.empty() && have.contains(mark);  //ne ... pas: one not in two words
         if (again) { k.word = Lower(c.toks[k.at]); mark = k.type + ":" + k.word; }
         if (have.contains(mark) && !many) { return; }
-        float turn = after(k.type + (k.word.empty() ? "" : ":" + k.word));
+        if (again || k.no < 0) { k.no = Number(mark); }
+        float turn = after(k.no);
         if (turn > TURN) { return; }
         bool fresh = have.insert(mark).second;
         size_t was = std::exchange(with, with + std::hash<std::string>()(mark));
@@ -3088,38 +3145,53 @@ struct Learned {
         if (kind == "quality" && y == "adj") { y = "A"; }
         if (!Fits2(kind, y)) { continue; }
         Take x = k;
-        x.type = y;
+        if (y != k.type) { x.type = y; x.no = -1; }
         put(x, at + 1);
+      }
+      struct Try { const char* kind; std::string role; int no; float turn; bool whole = true; };  //a part of several words that may come next; whole: even if it's all there is
+      std::vector<Try> tries;
+      auto part = [&](const std::string& type, const char* k2, const std::string& r2, int no, bool whole = true) {
+        if (have.contains(type) && type != "P") { return; }
+        if (float turn = after(Number(type)); turn <= TURN && !over(cost + turn)) { tries.push_back({k2, r2, no, turn, whole}); names[no] = type; }
+      };
+      if (kind == "phrase" && role != "rel") { part("T", "thing", "T", 0); }
+      if (kind == "clause") {
+        int no = 1;
+        for (const char* y : {"S", "O", "O2"}) {
+          if (y[1] != '2' || have.contains("O")) { part(y, "thing", y, no); if (role == "rel" && owns) { part(y, "thing", std::string(y) + "~", no + 1); } }
+          no += 2;
+        }
+        part("P", "phrase", "main", 7);
+        if (role == "rel") { part("P~", "phrase", "rel", 8); }
+        part("A", "quality", "main", 9);
+        bool takes = false;  //does its verb take a clause (wanting to see)?
+        for (const Take& k : ts) { if (k.type == "V" && k.word.empty()) { auto it = shapes.find(std::to_string(Bare(k.t))); takes = it == shapes.end() || std::ranges::any_of(it->second, [](const auto& p) { return p.first.contains('E'); }); } }
+        if (takes) { part("E", "clause", "inner", 10); part("E", "clause", "asked", 11); }
+      }
+      if (kind == "thing") {
+        part("own", "thing", "own", 12, at > i);
+        part("P", "phrase", "main", 7, at > i);
+        if (at > i) { part("rel", "clause", "rel", 13); }
       }
       for (int e = at + 1; e <= j; e++) {
         if (at == i && e == j && kind == "thing") { continue; }
-        auto part = [&](const std::string& type, const std::string& k2, const std::string& r2) {
-          if (have.contains(type) && type != "P") { return; }
-          if (float turn = after(type); turn > TURN || over(cost + turn)) { return; }
-          Gots gs = Compound(c, k2, r2, at, e);
-          if (gs.size() > PARTS) { gs.resize(PARTS); }
-          for (const Got& g : gs) { put({type, g.term, "", g.cost, at}, e); }
-        };
-        if (kind == "phrase") { if (role == "rel") { continue; } part("T", "thing", "T"); }
-        if (kind == "clause") {
-          for (const char* y : {"S", "O", "O2"}) { if (y[1] == '2' && !have.contains("O")) { continue; } part(y, "thing", y); if (role == "rel" && owns) { part(y, "thing", std::string(y) + "~"); } }
-          part("P", "phrase", "main");
-          if (role == "rel") { part("P~", "phrase", "rel"); }
-          part("A", "quality", "main");
-          bool takes = false;  //does its verb take a clause (wanting to see)?
-          for (const Take& k : ts) { if (k.type == "V" && k.word.empty()) { auto it = shapes.find(std::to_string(Bare(k.t))); takes = it == shapes.end() || std::ranges::any_of(it->second, [](const auto& p) { return p.first.contains('E'); }); } }
-          if (takes) { part("E", "clause", "inner"); part("E", "clause", "asked"); }
-        }
-        if (kind == "thing") {
-          if (at > i || e < j) { part("own", "thing", "own"); part("P", "phrase", "main"); }
-          if (at > i) { part("rel", "clause", "rel"); }
+        for (const Try& y : tries) {
+          if ((e == j && !y.whole) || over(cost + y.turn)) { continue; }
+          const Gots*& gs = within[(y.no * 64 + at) * 64 + e];
+          if (!gs) { gs = &Compound(c, y.kind, y.role, at, e); }
+          for (size_t q = 0; q < gs->size() && q < PARTS; q++) { put({names[y.no], (*gs)[q].term, "", (*gs)[q].cost, at}, e); }
         }
       }
     };
     if (kind == "thing" || kind == "quality") {  //one word
       if (j == i + 1) { for (const Take& k : c.one[i]) { if (k.word.empty() && (kind == "thing" ? k.type == "N" && ClassOf(k.t) == "thing" : k.type == "adj")) { Keep(out, {k.cost, k.t}); } } }
     }
-    go(i, 0);
+    for (float step = ROUND; done <= most() && done < 1e9f; step *= GROW) {
+      upto = step > 60 ? 1e9f : step;
+      came.clear();
+      go(i, 0);
+      done = upto;
+    }
     return c.had[key] = out;
   }
   static uint32_t Gap() { return MkSym(SYM_GAP); }
@@ -3144,7 +3216,9 @@ struct Learned {
     c.left = STEPS;
     c.at.reserve(4096);
     Placing here(c.at);
+    turns.clear();  //lessons may have been added
     Words2(c);
+    for (auto& ks : c.one) { for (Take& k : ks) { k.no = Number(k.word.empty() ? k.type : k.type + ":" + k.word); } }
     Got top;
     int n = c.toks.size();
     for (const char* k : {"clause", "thing"}) {

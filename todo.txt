@@ -677,8 +677,15 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 5 built, and learning 
      PROBLEM: whether a rule learned (or told) of a word holds of another language's word like it isn't asked
      PROBLEM: qui told to act like whom isn't learned so from lessons alone: its uses are still found one by one
      PROBLEM: aboyons (aboie), jetons (jette): changes inside a stem by the ending, when no lesson shows that verb so
+     (done 2026-12-22: from one verb like it, nettoyer: Forms.h ENDING, rules for words ending alike by up to five
+     letters; Idles, where a feature doesn't matter (no gender in the present, no person in a participle), so what's heard
+     of one is known of all; Still; Change.late)
      PROBLEM: "the garden in which two pigs eat" is read as which two pigs (Parser.h), and French made from it is wrong
+     (done 2026-12-22: PIED_Q_PEN, HasObject)
      PROBLEM: a sentence with dont takes up to 8 seconds to read (STEPS)
+     (after these three, of 180 more never shown: 180 read, 176 said as well; before them 177 and 171)
+     (2026-12-22: 10.4 s to 3 s on this machine: Compound works out each meaning once (Apart2, meet), the likeliest ways
+     first (ROUND), and what can't be worth it not at all (bound). Still the slowest kind of sentence)
    6 Arabic, words too, with no C++ added for it: the real test, as the code was written knowing French (Chinese was the
      first choice; a friend of the user speaks Arabic and can check the lessons. Which Arabic, standard or a dialect: ask)
      It needs, so stages 1 and 2 must allow for:
