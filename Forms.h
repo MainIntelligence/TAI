@@ -157,8 +157,9 @@ struct Forms {
      nearly all there is to tell (one word's two forms may be two words; a lesson may be wrong), or for a good part of it time
      and again (the, the only article heard to change); then any the others made needless goes. order: which to prefer when
      two do as well */
+  std::set<std::string> must;  //told to matter (Learn.h USES)
   void Pick(const std::vector<std::string>& order) {
-    feats.clear();
+    feats.assign(must.begin(), must.end());
     while (true) {
       std::map<uint32_t, int> was;
       int now = Mixed(feats, &was).first, best = now;
@@ -178,7 +179,7 @@ struct Forms {
     for (size_t i = 0; i < feats.size();) {
       std::vector<std::string> fs = feats;
       fs.erase(fs.begin() + i);
-      if (Mixed(fs).first <= Mixed(feats).first) { feats = fs; } else { i++; }
+      if (!must.contains(feats[i]) && Mixed(fs).first <= Mixed(feats).first) { feats = fs; } else { i++; }
     }
   }
   void Fit(const std::vector<std::string>& order) {

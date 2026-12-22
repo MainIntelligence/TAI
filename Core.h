@@ -220,6 +220,16 @@
   X(grammatical, "grammatical", "P:grammar") \
   X(masculine, "masculine", "P:gender") \
   X(feminine, "feminine", "P:gender") \
+  X(feminineword, "feminineword", "") \
+  X(masculineword, "masculineword", "") \
+  X(pluralword, "pluralword", "") \
+  X(singularword, "singularword", "") \
+  X(vowel, "vowel", "") \
+  X(consonant, "consonant", "") \
+  X(becoming, "becoming", "") \
+  X(changing, "changing", "") \
+  X(using_, "using", "") \
+  X(never_, "never", "") \
   X(nominative, "nominative", "P:case") \
   X(disjunctive, "disjunctive", "P:case")
 

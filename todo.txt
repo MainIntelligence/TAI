@@ -609,6 +609,8 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 5 built, and learning 
      only where what lessons showed fits clearly worse. Lessons outweigh what's told)
      PROBLEM: a language's words are known by being no words of English ("in Spanish no means not" isn't understood)
      PROBLEM: rules of endings can't be told (the plural ends in s; nouns that end in a are feminine), nor agreement
+     When a word is used can (done 2026-12-22, Learn.h USES, TAI.h ToldUse): by gender, number, person or thing, the sound
+     after it, its part (after a preposition, the subject, the object), as another's form, or that it doesn't change
    4 asking
      (done 2026-12-22: Learn.h ASKING, Tai::AskLesson, and the thinking loop asks while a language is being taught. A few
      learners each from part of the lessons; what they'd say differently is asked. Measured from 20 to 30 lessons on,
@@ -650,6 +652,19 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 5 built, and learning 
      PROBLEM: le lait read as the milk or milk in general: both are said so; needs what's being talked of
      PROBLEM: Data/learn/scored/french.txt is still this program's own French, checked by no speaker
      PROBLEM: the old way's code is kept but switched off (#if 0); Rows still runs in Link, to choose between doubtful words
+   5c what a choice goes by, shown or told (the user: can it learn grammar rules directly? bel before a vowel sound; qui,
+     lequel, laquelle)
+     (done 2026-12-22. Shown: the words a relative clause is said with go by the noun it's about (Agreeing: gender, number,
+     person or thing), a word's form by the sound after it (Next), n'avons pas à is the past's word agreeing as it does
+     (AuxOf), need not and must not are told apart (nest), a clause said of a noun has it in it. Told: USES.
+     Data/learn/regles.txt is told what it's never shown. French, of 179 sentences made afterwards: 176 read and 171 said, from 170
+     and 165 before; 2 more read are as good an answer (Score.readToo: wolves or the wolves). 34 more lessons and
+     one told rule made little of that: with the old lessons 175 and 171)
+     PROBLEM: what's told is of words by name: not "adjectives agree with the noun", nor a kind of word
+     PROBLEM: qui as who, whom and that is three uses, not one word understood; nor is its likeness to English's used
+     PROBLEM: reading doesn't mind laquelle of a garden: what the clause is about isn't known while it's read
+     PROBLEM: est allés, vue: a participle's agreement; tu dois, nous venons, nageons: verbs whose own forms weren't shown
+     PROBLEM: the future by the verb alone (mangera) is in no lesson
    6 Arabic, words too, with no C++ added for it: the real test, as the code was written knowing French (Chinese was the
      first choice; a friend of the user speaks Arabic and can check the lessons. Which Arabic, standard or a dialect: ask)
      It needs, so stages 1 and 2 must allow for:

@@ -1,0 +1,73 @@
+/* A little French, some of its rules told in words and never shown (TAI.h TAUGHT IN WORDS, Learn.h USES): a line : SENTENCE.
+   No lesson has laquelle, lesquels, lesquelles, bel, vieil, or qui after a preposition */
+chien = dog
+chat = cat
+homme = man
+garçon = boy
+femme = woman
+fille = girl
+maison = house
+jardin = garden
+arbre = tree
+beau = beautiful
+vieux = old
+petit = small
+dans = in
+avec = with
+dort = sleeps
+le chien dort = the dog sleeps
+le chat dort = the cat sleeps
+le garçon dort = the boy sleeps
+la femme dort = the woman sleeps
+la fille dort = the girl sleeps
+les chiens dorment = the dogs sleep
+les garçons dorment = the boys sleep
+les femmes dorment = the women sleep
+les filles dorment = the girls sleep
+le chien est petit = the dog is small
+le chat est petit = the cat is small
+le jardin est petit = the garden is small
+le garçon est petit = the boy is small
+la maison est petite = the house is small
+la femme est petite = the woman is small
+la fille est petite = the girl is small
+les chiens sont petits = the dogs are small
+les jardins sont petits = the gardens are small
+les garçons sont petits = the boys are small
+les maisons sont petites = the houses are small
+les femmes sont petites = the women are small
+le beau chien dort = the beautiful dog sleeps
+le beau garçon dort = the beautiful boy sleeps
+la belle femme dort = the beautiful woman sleeps
+la belle fille dort = the beautiful girl sleeps
+le vieux chien dort = the old dog sleeps
+le vieux chat dort = the old cat sleeps
+la vieille femme dort = the old woman sleeps
+le petit chat dort = the small cat sleeps
+la petite fille dort = the small girl sleeps
+le chien dort dans le jardin = the dog sleeps in the garden
+le chat dort dans la maison = the cat sleeps in the house
+le garçon dort avec le chien = the boy sleeps with the dog
+la fille dort avec le chat = the girl sleeps with the cat
+le jardin dans lequel le chien dort est petit = the garden in which the dog sleeps is small
+le jardin dans lequel le garçon dort est petit = the garden in which the boy sleeps is small
+le chien avec lequel la fille dort est petit = the dog with which the girl sleeps is small
+le chat avec lequel le garçon dort est petit = the cat with which the boy sleeps is small
+: arbre is masculine
+: the feminine of lequel is laquelle
+: the plural of lequel is lesquels
+: the feminine plural of lequel is lesquelles
+: beau becomes bel before a vowel sound
+: vieux becomes vieil before a vowel sound
+: qui is used for people after a preposition
+
+? la maison dans laquelle le chien dort est petite = the house in which the dog sleeps is small
+? la maison dans laquelle la fille dort est petite = the house in which the girl sleeps is small
+? les jardins dans lesquels le chat dort sont petits = the gardens in which the cat sleeps are small
+? les maisons dans lesquelles le chat dort sont petites = the houses in which the cat sleeps are small
+? le jardin dans lequel la femme dort est petit = the garden in which the woman sleeps is small
+? le garçon avec qui le chien dort est petit = the boy with whom the dog sleeps is small
+? la femme avec qui le chat dort est petite = the woman with whom the cat sleeps is small
+? le bel arbre est petit = the beautiful tree is small
+? le vieil arbre est petit = the old tree is small
+? le beau jardin est petit = the beautiful garden is small
