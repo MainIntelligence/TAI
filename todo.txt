@@ -523,7 +523,7 @@ THINKING DESIGN (decided with the user 2026-12-14; not built)
  Stages: 1 goals and agents (DONE 2026-12-14, below)
          2-5 DONE 2026-12-14 (below); 6 proof methods: construction and counter-example done, the rest waits on a
          design choice (expressions, equality, existence)
-GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stage 0 built)
+GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 and 1 built)
  Goal: a language learned by being told about it and shown examples, with no file in Data/lang written by hand and no
    C++ added for it. Baseline: Data/translate.txt with French's grammar files taken away (English's in their place, the
    dictionary's French words kept) is 0 of 162; irregular.txt alone gone 22, grammar.txt 30, morphology.txt 55.
@@ -580,6 +580,17 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stage 0 built)
      PROBLEM: orders and endings aren't constructions yet (stages 1 and 2 need them); nor kept with the mind
      PROBLEM: have to and avoir à are read by a row but said by grammar.txt's obliged (it carries would, perfects)
    1 shown: words and orders, on an invented language of about 20 words (Data/learn: lessons, then sentences never shown)
+     (done 2026-12-21: Learn.h, Tai::Teach/Learnt, zop (verb last), vaso (verb first), and pinyin, real Mandarin with its
+     words spaced. Built on the first two, then run on Mandarin unchanged: 14 of 14 unseen sentences read, 13 said; the
+     last wanted a question's ma kept from one with a question word: Row::plain.) A learned language is read and said by
+     its constructions alone, by a chart of its own, not compiled to Parser.h's types and Speak.h's orders as planned
+     above: those carry English's 42 orders and its rules, and a verb between or before its things fits them badly
+     PROBLEM: what a tense or not breaks apart is learned per number of things said of the verb (gou mei shui, gou mei
+       chi pingguo: two lessons): a verb phrase, with its subject outside, would make it one
+     PROBLEM: a phrase between a verb and its things (kato dom su dor) is learned for no object, not for one with
+     PROBLEM: meanings only, no flavor; a learned language isn't answered in, only translated
+     PROBLEM: its words aren't in the dictionary (Tree.h LANGUAGES), only in Learned
+     PROBLEM: a word heard once or twice next to a wrong lesson is learned wrong; nothing says which lesson is odd
    2 endings, agreement, exceptions
    3 told
    4 asking

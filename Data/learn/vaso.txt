@@ -1,0 +1,35 @@
+/* Vaso, an invented language with an order like Arabic's: the verb first, adjectives after their noun, no word for is or
+   a, one for the past and none for the present, not and is it so? before everything (Learn.h; zop.txt says how to read this) */
+nam al kelb = the dog sleeps
+nam al kit = the cat sleeps
+qad nam al kelb = the dog slept
+qad jara al rajul = the man ran
+jara al kit = the cat runs
+akal al kelb al tufa = the dog eats the apple
+qad akal al rajul al tufa = the man ate the apple
+qad ra al mara al kelb = the woman saw the dog
+ra al rajul al kit = the man sees the cat
+ra al kelb bayt = the dog sees a house
+qad akal al mara tufa = the woman ate an apple
+nam kelb = a dog sleeps
+nam al kelb kabir = the big dog sleeps
+qad ra al rajul bayt kabir = the man saw a big house
+jara al mara sagir = the small woman runs
+al kelb kabir = the big dog
+hal nam al kelb = does the dog sleep?
+hal akal al kit al tufa = does the cat eat the apple?
+hal qad jara al mara = did the woman run?
+ma nam al kit = the cat does not sleep
+ma jara al rajul = the man does not run
+nam al kelb fi al bayt = the dog sleeps in the house
+jara al rajul fi al bayt = the man runs in the house
+
+? qad nam al mara = the woman slept
+? ra al kit al rajul = the cat sees the man
+? qad akal al kit tufa = the cat ate an apple
+? jara al kit sagir = the small cat runs
+? qad ra al kelb kabir al bayt sagir = the big dog saw the small house
+? hal ra al mara al bayt = does the woman see the house?
+? hal qad akal al kelb al tufa = did the dog eat the apple?
+? ma nam rajul = a man does not sleep
+? nam al kit fi bayt kabir = the cat sleeps in a big house

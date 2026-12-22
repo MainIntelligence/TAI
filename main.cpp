@@ -158,6 +158,27 @@ void RunSayTests(const std::string& dir, Tai& tai, Tally& t) {
    what FLAVOR's phases bring up to all of them) */
 /* Translating (TAI.h TRANSLATING, Data/translate.txt): from: text => to: text, read in the first language and said in
    the second; the context cleared before each */
+//Languages learned by being shown them (Learn.h), each Data/learn/<name>.txt: its lessons, then sentences never shown,
+//read to what their English means and said back from it
+void RunLearnTests(const std::string& dir, Tai& tai, Tally& t) {
+  std::set<std::string> files;
+  std::error_code ec;
+  for (const auto& f : std::filesystem::directory_iterator(dir + "/learn", ec)) { files.insert(f.path().string()); }
+  t.Check(!files.empty(), "Data/learn has languages to learn");
+  for (const std::string& f : files) {
+    std::string lang = std::filesystem::path(f).stem().string();
+    std::vector<std::pair<std::string, std::string>> tests;
+    t.Check(tai.ShowLessons(lang, f, &tests), lang + ": every lesson's English reads");
+    for (const Learned::Lesson& l : tai.learned[lang].lessons) { tests.push_back({l.form, l.means}); }  //and what it was shown
+    for (auto& [form, means] : tests) {
+      uint32_t want = tai.Meaning(means), got = tai.ReadLearned(lang, form);
+      t.Check(want && got == want, lang + " read: " + form + " = " + means, "want: " + TermStr(want) + "\n  got:  " + (got ? TermStr(got) : "nothing"));
+      std::string said = tai.SayLearned(lang, want);
+      t.Check(said == form, lang + " say: " + means, "want: " + form + "\n  got:  " + said);
+    }
+  }
+}
+
 void RunTranslateTests(const std::string& dir, Tai& tai, Tally& t) {
   std::ifstream in(dir + "/translate.txt");
   if (!in) { t.Check(false, "can't open " + dir + "/translate.txt"); return; }
@@ -632,6 +653,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
   TypeTree saved = tree;
   Tai tai;
   tai.dir = dir;
+  tai.kept = false;  //only what the tests teach
   tai.ResetContext();
   {  //experience written and read back the same (TAI.h MEMORY, World.h EXPERIENCE): motives, counts, pairs
     tai.Forget();
@@ -783,6 +805,26 @@ void RunApiTests(Tally& t, const std::string& dir) {
       for (const std::string& x : got) { all += x + " | "; }
       t.Check(none && ok && gone && got == want && said == "The dog zimmed gorp the cat." && other.find("swim(John") == std::string::npos, "Construct: a form paired with a meaning, read and said",
               std::to_string(none) + std::to_string(ok) + std::to_string(gone) + " " + all + said + " | " + other);
+    }
+    {  //A language learned by being shown it (Learn.h): doubt, a word with two meanings and one meaning with two words, a word it lacks
+      tai.Forget();
+      auto teach = [&](std::vector<std::pair<const char*, const char*>> ls) { bool ok = true; for (auto& [f, e] : ls) { ok = tai.Teach("tik", f, e) && ok; } return ok; };
+      auto say = [&](const char* e) { std::string s; for (const std::string& x : tai.TranslateTo(e, "tik")) { s += x; } return s; };
+      auto read = [&](const char* f) { tai.Language("tik"); std::string s; for (const std::string& x : tai.TranslateTo(f, "en")) { s += (s.empty() ? "" : " ") + x; } tai.Language("en"); return s; };
+      bool ok = teach({{"bo ga", "the dog sleeps"}});
+      std::vector<std::string> l = tai.Learnt("tik");
+      bool doubt = std::ranges::any_of(l, [](const std::string& x) { return x.starts_with("bo =") && x.ends_with("?"); });
+      ok = ok && teach({{"bo ri", "the dog runs"}, {"mu ga", "the cat sleeps"}, {"mu ri", "the cat runs"}});
+      l = tai.Learnt("tik");
+      bool sure = std::ranges::find(l, "bo = dog") != l.end() && std::ranges::find(l, "ga = sleeping") != l.end();
+      ok = ok && teach({{"bo zi mu", "the dog sees the cat"}, {"mu zi bo", "the cat sees the dog"}, {"ha ri", "the man runs"}, {"ha ga", "the man sleeps"}, {"ke ri", "the man runs"}, {"ke ga", "the man sleeps"},
+                        {"ke zi bo", "the man sees the dog"}, {"bo zi ha", "the dog sees the man"}});
+      std::string two = read("ke ri. ha zi mu."), s1 = say("the cat sees the dog"), s2 = say("the house runs"), s3 = read("bo zi zog"), s4 = read("ri ri ri"), s5 = say("John sees the dog");
+      bool fr = !tai.Teach("fr", "le chien", "the dog") && !tai.Teach("tik", "bo", "dog the of the");
+      t.Check(ok && doubt && sure && fr && two == "The man runs. The man sees the cat." && s1 == "mu zi bo" && s2 == "house* ri" && s3 == "The dog sees the zog." && s4 == "ri ri ri" && s5 == "John zi bo",
+              "Teach / Learnt / TranslateTo: a language learned by being shown it", std::to_string(ok) + std::to_string(doubt) + std::to_string(sure) + std::to_string(fr) + " | " + two + " | " + s1 + " | " + s2 + " | " + s3 + " | " + s4 + " | " + s5);
+      tai.learned.clear();
+      tai.Forget();
     }
     {  //a conversation in French: read in its grammar, answered in it, vous to a stranger (TAI.h TRANSLATING, World.h ACQUAINTANCE)
       tai.Forget();
@@ -1136,6 +1178,12 @@ int main(int argc, char** argv) {
     }
     else if (a == "-lang" && i + 1 < argc) { if (!tai.Language(argv[++i])) { std::cerr << tai.err << "\n"; return 1; } }  //-lang fr: read and speak French from here on
     else if (a == "-construct" && i + 1 < argc) { if (!tai.Construct(argv[++i])) { std::cerr << tai.err << "\n"; return 1; } }  //a construction (Construct.h) for the sentences after it
+    else if (a == "-lessons" && i + 2 < argc) {  //-lessons zop file: a language shown (Learn.h); then -learnt, -lang zop -translate en text, or -translate zop text
+      if (!tai.ShowLessons(argv[i + 1], argv[i + 2]) || (!nosave && !tai.SaveLessons())) { std::cerr << tai.err << "\n"; return 1; }  //kept with the mind (-nosave first: not)
+      i += 2;
+      if (i + 1 == argc) { std::cout << tai.learned[argv[i - 1]].lessons.size() << " lessons in " << argv[i - 1] << "\n"; return 0; }
+    }
+    else if (a == "-learnt" && i + 1 < argc) { for (const std::string& c : tai.Learnt(argv[i + 1])) { std::cout << c << "\n"; } return 0; }
     else if (a == "-constructions") { for (const std::string& c : tai.Constructions()) { std::cout << c << "\n"; } return 0; }
     else if (a == "-talk") {  //a conversation: each line replied to, then a step of thought (what it says of its own), remembered as it goes
       tai.curious = true;
@@ -1307,6 +1355,7 @@ int main(int argc, char** argv) {
       {"say", [&]() { RunSayTests(dir, tai, t); }},
       {"flavor", [&]() { RunFlavorTests(dir, tai, t); }},
       {"translate", [&]() { RunTranslateTests(dir, tai, t); }},
+      {"learn", [&]() { RunLearnTests(dir, tai, t); }},
       {"world", [&]() { RunWorldTests(dir, tai, t); }}};
     bool any = false;
     for (auto& [name, run] : parts) {
