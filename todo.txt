@@ -620,6 +620,20 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 4 built)
      PROBLEM: a question takes one to a few seconds to think of with 50 lessons or more
      PROBLEM: 100 Arabic lessons are enough or not by which they are (28, 39 or 30 of 40 read): plurals of their own
    5 French with no grammar files: taught by lessons, scored on Data/translate.txt, no test sentence among the lessons
+     (done 2026-12-22, far from French: Data/learn/scored/french.txt, 903 lessons, Tai::ScoreLessons. Of 155 sentences of
+     Data/translate.txt, 17 of 66 read and 24 of 89 said word for word: 41, from 13 before this stage. Its misses were
+     read while the rules and lessons were being changed, so it's no clean test; of 213 sentences of the lessons' kinds,
+     never shown nor looked at: 116 read, 78 said. The lessons are this program's own French, checked by no speaker.
+     New in Learn.h: JOINED WORDS, words that are two (du), words that are one (est-ce que), LEANING (les before things in
+     general), Several (le: him, it), a tense's own words by who does it (a, ont) and which verbs take them (saidBy),
+     pronouns' own order (je le vois); Forms.h weighs features by how many forms they tell apart (Weigh))
+     PROBLEM: a pronoun and a thing (il me donne le livre), and what goes with a not or a modal, are each an order of
+       their own to learn: no verb group put together from parts
+     PROBLEM: a verb after a modal or a would is said in whichever form is nearest (il aurait manger); être is not one
+       word's forms; commands are said as statements
+     PROBLEM: clefts, il y a, il faut, c'est, whose, in which: a meaning with no words of its own isn't found
+     PROBLEM: vieil, bel: a word's form by the sound after it, but for one cut short
+     PROBLEM: 903 lessons take 54 s to work out again, each time one is added
    6 Arabic, words too, with no C++ added for it: the real test, as the code was written knowing French (Chinese was the
      first choice; a friend of the user speaks Arabic and can check the lessons. Which Arabic, standard or a dialect: ask)
      It needs, so stages 1 and 2 must allow for:

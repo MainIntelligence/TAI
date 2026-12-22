@@ -111,13 +111,16 @@ struct Forms {
     for (const std::string& l : c.to) { out += Hole(l) ? hole[l[0]] : l; }
     return out;
   }
-  //How alike two words are: the letters they share of the shorter's
+  /* How alike two words are: the letters they share of the shorter's; of the longer's for a short word (le is in belle
+     and allé, and is neither), where half is as good (le, la: ALIKE is 0.6) */
   static float Alike(const std::string& sa, const std::string& sb) {
     Word a = Letters(sa), b = Letters(sb);
     if (a.empty() || b.empty()) { return 0; }
     std::vector<std::vector<int>> l(a.size() + 1, std::vector<int>(b.size() + 1));
     for (int i = (int)a.size() - 1; i >= 0; i--) { for (int j = (int)b.size() - 1; j >= 0; j--) { l[i][j] = a[i] == b[j] ? 1 + l[i + 1][j + 1] : std::max(l[i + 1][j], l[i][j + 1]); } }
-    return (float)l[0][0] / std::min(a.size(), b.size());
+    //return (float)l[0][0] / std::min(a.size(), b.size());
+    size_t few = std::min(a.size(), b.size()), many = std::max(a.size(), b.size());
+    return few < 3 ? 1.2f * l[0][0] / many : (float)l[0][0] / few;
   }
 
   /******************** CELLS ***********************/
@@ -180,6 +183,7 @@ struct Forms {
   }
   void Fit(const std::vector<std::string>& order) {
     Pick(order);
+    Weigh();
     had.clear();
     rules.clear();
     guessed.clear();
@@ -286,7 +290,22 @@ struct Forms {
 
   /******************** THE FORM ***********************/
   std::map<std::pair<uint32_t, Cell>, std::string> guessed;
-  static int Apart(const Cell& a, const Cell& b) { int n = 0; for (size_t i = 0; i < a.size(); i++) { n += a[i] != b[i]; } return n; }
+  static int Differ(const Cell& a, const Cell& b) { int n = 0; for (size_t i = 0; i < a.size(); i++) { n += a[i] != b[i]; } return n; }
+  //How far apart two cells are: a feature that tells many forms apart (past or present) counts more than one that tells few
+  std::vector<float> weigh;  //of each of feats, 1 .. 5
+  void Weigh() {
+    weigh.clear();
+    float most = 1;
+    int all = Mixed(feats).first;
+    for (size_t i = 0; i < feats.size(); i++) {
+      std::vector<std::string> fs = feats;
+      fs.erase(fs.begin() + i);
+      weigh.push_back(Mixed(fs).first - all);
+      most = std::max(most, weigh.back());
+    }
+    for (float& w : weigh) { w = 1 + 4 * w / most; }
+  }
+  float Apart(const Cell& a, const Cell& b) const { float n = 0; for (size_t i = 0; i < a.size(); i++) { n += a[i] != b[i] ? weigh[i] : 0; } return n; }
   /* Word w's form in cell c: heard, else worked out from its others, each having its say, the nearer and the surer its
      rule the more: straight, by what most words do; else a
      feature at a time (a plural's object from its plural and what an object does), what nothing is known of left be */
@@ -388,7 +407,7 @@ struct Forms {
     for (auto& [w, cs] : had) { for (auto& [c, f] : cs) { cells.insert(c); } }
     for (const Cell& a : cells) {
       for (const Cell& b : cells) {
-        if (Apart(a, b) != 1 || !(a < b)) { continue; }
+        if (Differ(a, b) != 1 || !(a < b)) { continue; }
         for (const Rule& r : RulesFor(a, b)) {
           std::string s = "  ";
           for (size_t i = 0; i < a.size(); i++) { if (a[i] != b[i]) { s += feats[i] + " " + (a[i].empty() ? "none" : a[i]) + " to " + (b[i].empty() ? "none" : b[i]) + ": " + r.c.Str(); } }

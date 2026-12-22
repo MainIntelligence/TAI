@@ -653,6 +653,7 @@ struct Tai {
   bool Teach(const std::string& lang, const std::string& form, const std::string& english) {
     if (std::ifstream(dir + "/lang/" + lang + "/grammar.txt")) { return Fail(false, lang + " has a grammar already"); }
     Shown(lang);  //more of it
+    for (const std::string& w : Learned::Tokens(english)) { if (!std::isupper((unsigned char)w[0]) && std::isalpha((unsigned char)w[0]) && !lex.KnownForm(w)) { LookUp(w); } }  //wolves, looked up before they're taken for a name
     uint32_t t = Meaning(english);
     if (!t) { return Fail(false, "can't read \"" + english + "\" whole"); }
     learned[lang].Add(form, english, t);  //one it has already is no news
@@ -669,6 +670,26 @@ struct Tai {
       if (!Teach(lang, f, e)) { std::cerr << err << "\n"; ok = false; }
       return true;
     }) && ok;
+  }
+  /* How many of a file's sentences never shown (its ? lines) are read to what they mean, and said word for word:
+     {read, said, of}; share i of n of them */
+  struct Score { int read = 0, said = 0, of = 0; };
+  Score ScoreLessons(const std::string& lang, const std::string& path, int i = 0, int n = 1) {
+    Score s;
+    int k = 0;
+    ForLines(path, [&](const std::string& line, int) {
+      size_t eq = line.find(" = ");
+      if (!line.starts_with("?") || eq == std::string::npos || k++ % n != i) { return true; }
+      std::string f = line.substr(line.find_first_not_of("? "), eq - line.find_first_not_of("? "));
+      uint32_t m = Meaning(line.substr(eq + 3));
+      if (!m) { return true; }
+      auto bare = [](const std::string& x) { std::string o; for (char c : Lower(x)) { if (!std::string_view(".?!").contains(c)) { o += c; } } while (!o.empty() && o.back() == ' ') { o.pop_back(); } return o; };
+      s.of++;
+      s.read += ReadLearned(lang, f) == m;
+      s.said += bare(SayLearned(lang, m)) == bare(f);
+      return true;
+    });
+    return s;
   }
   //A learned language's words (kato = dog, ? for one the lessons leave open) and constructions, the most used first
   std::vector<std::string> Learnt(const std::string& lang) {

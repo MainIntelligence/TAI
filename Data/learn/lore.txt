@@ -1,0 +1,35 @@
+/* Lore, an invented language whose words run together as French's do (Learn.h JOINED WORDS): lo is l' before a vowel;
+   da lo is said dol; and the past has words of its own by who does it, not alike: a, on, i */
+lo gat dorme = the dog sleeps
+lo ruc dorme = the tree sleeps
+l'omo dorme = the man sleeps
+lo gat corre = the dog runs
+l'omo corre = the man runs
+lo ruc corre = the tree runs
+l'omo vide lo gat = the man sees the dog
+lo gat vide l'omo = the dog sees the man
+lo gat vide lo ruc = the dog sees the tree
+lo gat a dorme = the dog slept
+l'omo a dorme = the man slept
+lo gat a corre = the dog ran
+gati dorme = dogs sleep
+omi dorme = men sleep
+gati corre = dogs run
+omi corre = men run
+gati on dorme = dogs slept
+omi on dorme = men slept
+omi on corre = men ran
+gati on corre = dogs ran
+mi dorme = I sleep
+mi corre = I run
+mi i dorme = I slept
+mi i corre = I ran
+mi i vide lo gat = I saw the dog
+omi on vide lo gat = men saw the dog
+l'omo a vide lo ruc = the man saw the tree
+
+? l'omo a vide lo gat = the man saw the dog
+? lo gat a vide l'omo = the dog saw the man
+? mi i vide l'omo = I saw the man
+? gati on vide l'omo = dogs saw the man
+? mi vide lo ruc = I see the tree

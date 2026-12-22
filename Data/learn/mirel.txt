@@ -1,0 +1,33 @@
+/* Mirel, an invented language with what French has beside lore's (Learn.h): pronouns with a form of their own (vo: him, vu:
+   her) before the verb, where a thing is after it; and a question's words always together (sti-co: est-ce que) */
+le gat corre = the dog runs
+le lup corre = the wolf runs
+la fem corre = the woman runs
+le gat vide la fem = the dog sees the woman
+la fem vide le lup = the woman sees the wolf
+le lup vide le gat = the wolf sees the dog
+la fem vide le gat = the woman sees the dog
+il corre = he runs
+el corre = she runs
+il vide le gat = he sees the dog
+el vide le lup = she sees the wolf
+la fem vo vide = the woman sees him
+le gat vo vide = the dog sees him
+el vo vide = she sees him
+la fem vu vide = the woman sees her
+le lup vu vide = the wolf sees her
+le gat vu vide = the dog sees her
+le lup vo vide = the wolf sees him
+sti-co il corre = does he run?
+sti-co la fem corre = does the woman run?
+sti-co le gat corre = does the dog run?
+sti-co le lup corre = does the wolf run?
+sti-co la fem vide le gat = does the woman see the dog?
+sti-co el corre = does she run?
+
+? el vide le gat = she sees the dog
+? il vo vide = he sees him
+? el vu vide = she sees her
+? sti-co il vide le lup = does he see the wolf?
+? sti-co el vo vide = does she see him?
+? la fem vide la fem = the woman sees the woman
