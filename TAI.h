@@ -653,6 +653,7 @@ struct Tai {
   bool Teach(const std::string& lang, const std::string& form, const std::string& english) {
     if (std::ifstream(dir + "/lang/" + lang + "/grammar.txt")) { return Fail(false, lang + " has a grammar already"); }
     Shown(lang);  //more of it
+    for (const std::string& w : Learned::Tokens(english)) { if (!std::isupper((unsigned char)w[0]) && std::isalpha((unsigned char)w[0]) && !lex.KnownForm(w)) { LookUp(w); } }  //wolves, looked up before they're taken for a name
     uint32_t t = Meaning(english);
     if (!t) { return Fail(false, "can't read \"" + english + "\" whole"); }
     learned[lang].Add(form, english, t);  //one it has already is no news

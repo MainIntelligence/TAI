@@ -111,13 +111,16 @@ struct Forms {
     for (const std::string& l : c.to) { out += Hole(l) ? hole[l[0]] : l; }
     return out;
   }
-  //How alike two words are: the letters they share of the shorter's
+  /* How alike two words are: the letters they share of the shorter's; of the longer's for a short word (le is in belle
+     and allé, and is neither), where half is as good (le, la: ALIKE is 0.6) */
   static float Alike(const std::string& sa, const std::string& sb) {
     Word a = Letters(sa), b = Letters(sb);
     if (a.empty() || b.empty()) { return 0; }
     std::vector<std::vector<int>> l(a.size() + 1, std::vector<int>(b.size() + 1));
     for (int i = (int)a.size() - 1; i >= 0; i--) { for (int j = (int)b.size() - 1; j >= 0; j--) { l[i][j] = a[i] == b[j] ? 1 + l[i + 1][j + 1] : std::max(l[i + 1][j], l[i][j + 1]); } }
-    return (float)l[0][0] / std::min(a.size(), b.size());
+    //return (float)l[0][0] / std::min(a.size(), b.size());
+    size_t few = std::min(a.size(), b.size()), many = std::max(a.size(), b.size());
+    return few < 3 ? 1.2f * l[0][0] / many : (float)l[0][0] / few;
   }
 
   /******************** CELLS ***********************/
