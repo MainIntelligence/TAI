@@ -645,17 +645,31 @@ struct Tai {
     std::vector<std::vector<std::string>> ss;
     for (Heard h = ::Hear(english); !h.Done();) { ss.push_back(h.Next()); }
     Reading r;
+    uint32_t had = std::exchange(Parser::stanceOf, 0);
     if (ss.size() == 1) { r = ::Read(ss[0]); }
+    uint32_t stance = std::exchange(Parser::stanceOf, had);
     context = ctx;
     Language(was);
-    return r.full ? CanonTerm(r.terms[0]) : 0;
+    if (!r.full) { return 0; }
+    return stance ? MkApp(Parser::WordOfNode(stance), {CanonTerm(r.terms[0])}) : CanonTerm(r.terms[0]);  //fortunately: a word like any other, to one learning
   }
   bool Teach(const std::string& lang, const std::string& form, const std::string& english) {
     if (std::ifstream(dir + "/lang/" + lang + "/grammar.txt")) { return Fail(false, lang + " has a grammar already"); }
     Shown(lang);  //more of it
     for (const std::string& w : Learned::Tokens(english)) { if (!std::isupper((unsigned char)w[0]) && std::isalpha((unsigned char)w[0]) && !lex.KnownForm(w)) { LookUp(w); } }  //wolves, looked up before they're taken for a name
+    if (size_t plus = english.find(" + "); plus != std::string::npos) {  //du = de + le: two of its own words in one
+      learned[lang].toldTwo[Lower(form)] = {Lower(english.substr(0, plus)), Lower(english.substr(plus + 3))};
+      learned[lang].fitted = false;
+      return true;
+    }
     uint32_t t = Meaning(english);
     if (!t) { return Fail(false, "can't read \"" + english + "\" whole"); }
+    if (Learned::Tokens(form).size() == 1) {  //a word by itself: not = not(_(_)), in = in(_, _), who = _(who)
+      Learned::Bag m;
+      Learned::Atoms(t, m);
+      if (m.size() == 1) { t = m.begin()->first; }
+      if (english.starts_with("to ")) { if (uint32_t v = Learned::VerbIn(Meaning("I want " + english))) { t = v; } }  //to love: the doing, not the feeling
+    }
     learned[lang].Add(form, english, t);  //one it has already is no news
     return true;
   }
@@ -683,7 +697,7 @@ struct Tai {
       std::string f = line.substr(line.find_first_not_of("? "), eq - line.find_first_not_of("? "));
       uint32_t m = Meaning(line.substr(eq + 3));
       if (!m) { return true; }
-      auto bare = [](const std::string& x) { std::string o; for (char c : Lower(x)) { if (!std::string_view(".?!").contains(c)) { o += c; } } while (!o.empty() && o.back() == ' ') { o.pop_back(); } return o; };
+      auto bare = [](const std::string& x) { std::string o; for (char c : Lower(x)) { if (!std::string_view(".?!,").contains(c)) { o += c; } } while (!o.empty() && o.back() == ' ') { o.pop_back(); } return o; };
       s.of++;
       s.read += ReadLearned(lang, f) == m;
       s.said += bare(SayLearned(lang, m)) == bare(f);
@@ -707,8 +721,8 @@ struct Tai {
     return out;
   }
   //What text of a learned language means (0: its lessons don't say), and meaning t said in it ("": they don't say how)
-  uint32_t ReadLearned(const std::string& lang, const std::string& text) { auto it = learned.find(lang); return it == learned.end() ? 0 : it->second.Read(text); }
-  std::string SayLearned(const std::string& lang, uint32_t t) { auto it = learned.find(lang); return it == learned.end() ? "" : it->second.Say(CanonTerm(t)); }
+  uint32_t ReadLearned(const std::string& lang, const std::string& text) { auto it = learned.find(lang); return it == learned.end() ? 0 : it->second.Understand(text); }
+  std::string SayLearned(const std::string& lang, uint32_t t) { auto it = learned.find(lang); return it == learned.end() ? "" : it->second.Composed(CanonTerm(t)); }
   /******************** TAUGHT IN WORDS ***********************/
   /* What's said of a learned language in English, by its meaning: the verb comes after the object; adjectives come before
      the noun; the plural of omo is omini; the past of cur is fui; gata is feminine; ma (at the end of a sentence) makes a

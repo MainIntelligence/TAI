@@ -1551,7 +1551,8 @@ struct World {
     size_t i = f - facts.data();
     Review();
     //if (!generic && !ents[speaker].reference && facts[i].Heard()) { Feel(facts[i], surprise, expected); }
-    if (!generic && !ents[speaker].reference && (facts[i].Heard() || asThem)) { Feel(facts[i], surprise, expected); }  //what they hold is as told them (ThinkAs): why, what follows
+    if (!generic && !ents[speaker].reference && (facts[i].Heard() || asThem)) { i = Feel(facts[i], surprise, expected); }  //what they hold is as told them (ThinkAs): why, what follows
+    if (i >= facts.size()) { return r; }
     if (!generic && !ents[speaker].reference && facts[i].Heard()) { Surprised(facts[i]); }  //against what someone there held (WORLDS)
     if (!generic && TitleOf(facts[i].term)) { facts[i].implied = true; }  //a story called the three little pigs: said with it, not recounted (LIFE)
     if (!generic && facts[i].sure.Believed()) {  //Tweety is a bird: its kind is known now, and what follows from it
@@ -6148,7 +6149,8 @@ struct World {
   }
   //Told event f: what it did to whom, how surprising (what the mind expected: a conclusion, a habit), the lesson of
   //a near miss. Called once, when it's first told
-  void Feel(Fact& f, float surprise, float expected) {
+  //Where the fact is afterwards: a story heard before is recognized by it, and it's put with the first telling's (Retell)
+  size_t Feel(Fact& f, float surprise, float expected) {
     bool neg = false, near = false;
     uint32_t c = Told(f, neg, near);
     if (int k = Habit(f)) {  //two houses blown down: a third expected
@@ -6156,10 +6158,22 @@ struct World {
       if (neg || near) { surprise = std::max(surprise, h); } else { expected = std::max(expected, h); }
     }
     size_t fi = &f - facts.data();
-    Observe(f);     //what followed what (PAIRS)
-    Recognize(f);   //a story heard before? (LIFE)
-    Resolve(f);     //an act's reason told (MOTIVES)
-    Anticipate(f);  //why? (OUTCOMES)
+    //Each may add facts, and the list then moves: f is asked for again
+    Observe(facts[fi]);     //what followed what (PAIRS)
+    const uint32_t was = facts[fi].term;
+    const size_t n = facts.size();
+    Recognize(facts[fi]);   //a story heard before? (LIFE)
+    if (facts.size() < n) {  //the retelling's facts said again are gone from the list
+      const uint32_t t = Renamed(was, alias);
+      const size_t at = fi - std::min(fi, n - facts.size());  //where it is if it's still its own
+      if (at < facts.size() && facts[at].term == t) { fi = at; }
+      else {  //the first telling's now: felt when that was told
+        auto it = std::ranges::find(facts, t, &Fact::term);
+        return it == facts.end() ? facts.size() : it - facts.begin();
+      }
+    }
+    Resolve(facts[fi]);     //an act's reason told (MOTIVES)
+    Anticipate(facts[fi]);  //why? (OUTCOMES)
     Fact& e = facts[fi];
     float ended = 0;
     e.shift = Shift(e, ended);
@@ -6173,20 +6187,21 @@ struct World {
     e.surprise = surprise;
     e.expected = expected;
     e.felt = Appraise(e);
-    if (!near) { return; }
+    if (!near) { return fi; }
     uint32_t v = Victim(c);
-    if (!v) { return; }
+    if (!v) { return fi; }
     const Fact* before = nullptr;  //the lesson: what they did just before (I ran into the road)
     for (const Fact& h : facts) {
       bool hn = false, hr = false;
-      if (&h == &f || h.generic || h.line != f.line || !h.when || h.when >= f.when) { continue; }
+      if (&h == &e || h.generic || h.line != e.line || !h.when || h.when >= e.when) { continue; }
       uint32_t hc = Told(h, hn, hr);
       if (!hn && !hr && Agent(hc) == v && !Victim(hc)) { before = &h; }
     }
-    if (!before) { return; }
+    if (!before) { return fi; }
     bool hn = false, hr = false;
     uint32_t act = Event(before->term, hn, hr);
-    Opine(MkApp(W(CORE(should)), {Negated(act)}), {before->term, f.term}, 0, GUESS);  //you should not run into the road
+    Opine(MkApp(W(CORE(should)), {Negated(act)}), {before->term, e.term}, 0, GUESS);  //you should not run into the road
+    return fi;
   }
   //How strongly event f is felt by this mind, 0..1: the strongest feeling (a character's felt along), or surprise
   double Intensity(const Fact& f) const {

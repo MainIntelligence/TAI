@@ -841,6 +841,29 @@ void RunApiTests(Tally& t, const std::string& dir) {
       got += " " + r.Form(4, {"PRESENT"}) + " " + r.Form(5, {"PAST"}) + " " + std::to_string(r.Could(4, "yanzulu", {{"tense", "?"}})) + std::to_string(r.Could(4, "yanzulu", {{"tense", "PAST"}}));
       t.Check(got == "1 taxes houses children yanzulu sakana 10", "Forms: words changed at their ends and inside, by what matters", got);
     }
+    {  //A small decision learned (Choice.h): by what it goes, never by a word where a kind of word does, and how sure it is
+      Choice c;
+      for (int i = 0; i < 6; i++) { c.seen.push_back({{{"bpro", "pro"}, {"wb", std::to_string(i % 3)}}, "<"}); c.seen.push_back({{{"bpro", "long"}, {"wb", std::to_string(10 + i)}}, ">"}); }
+      c.Fit();
+      std::vector<std::string> l;
+      c.Lines(l, "O|V");
+      std::string got = c.Most(Feats{{"bpro", "pro"}, {"wb", "77"}}) + c.Most(Feats{{"bpro", "long"}, {"wb", "1"}}) + " " + std::to_string(l.size()) + (c.P(Feats{{"bpro", "pro"}}, "<") > 0.9f ? " sure" : " unsure");
+      t.Check(got == "<> 2 sure", "Choice: pronouns before, the rest after", got);
+    }
+    {  //Words first, then sentences of them; a set phrase (SET PHRASES) read word by word, and what that usually means, its parts free
+      tai.Forget();
+      bool ok = true;
+      for (auto [f, e] : std::vector<std::pair<const char*, const char*>>{{"bo", "dog"}, {"mu", "cat"}, {"ha", "man"}, {"dom", "house"}, {"zi", "to see"}, {"ten", "to have"}, {"ga", "to sleep"}, {"il", "it"}, {"ye", "there"}, {"wun", "a"}, {"ni", "not"}, {"ta", "in"},
+             {"bo ga", "the dog sleeps"}, {"mu ga", "the cat sleeps"}, {"bo zi mu", "the dog sees the cat"}, {"ha zi bo", "the man sees the dog"}, {"ha ten wun bo", "the man has a dog"}, {"il ten wun mu", "it has a cat"}, {"bo ni ga", "the dog does not sleep"},
+             {"ha ni zi mu", "the man does not see the cat"}, {"il ten wun bo ye", "there is a dog"}, {"il ten wun mu ye", "there is a cat"}}) { ok = tai.Teach("sik", f, e) && ok; }
+      auto say = [&](const char* e) { return tai.SayLearned("sik", tai.Meaning(e)); };
+      auto read = [&](const char* f, const char* e) { return tai.ReadLearned("sik", f) == tai.Meaning(e); };
+      std::string lit = TermStr(tai.learned["sik"].Literal("il ten wun ha ye"));
+      auto ls = tai.Learnt("sik");
+      int kept = std::ranges::count_if(ls, [](const std::string& x) { return x.starts_with("phrase: "); });
+      std::string got = say("there is a man") + " | " + say("there is a house") + " | " + std::to_string(read("il ten wun ha ye", "there is a man")) + std::to_string(read("ha ten wun mu", "the man has a cat")) + std::to_string(kept) + " | " + lit;
+      t.Check(ok && got == "il ten wun ha ye | il ten wun dom ye | 111 | there(PRESENT(having(it, a(man))))", "Set phrases: read by their words, linked to what they usually mean", got);
+    }
     {  //A language learned by being shown it (Learn.h): doubt, a word with two meanings and one meaning with two words, a word it lacks
       tai.Forget();
       auto teach = [&](std::vector<std::pair<const char*, const char*>> ls) { bool ok = true; for (auto& [f, e] : ls) { ok = tai.Teach("tik", f, e) && ok; } return ok; };

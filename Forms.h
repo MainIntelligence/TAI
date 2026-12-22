@@ -357,12 +357,14 @@ struct Forms {
     return all > 0 ? best * yes / all : 0;
   }
   //Could form f be word w's where c holds ("?" anything)? A form heard there, or worked out for it
+  static constexpr int RARE = 10;
   bool Could(uint32_t w, const std::string& f, const Feats& at) {
     auto it = had.find(w);
     if (it == had.end()) { return true; }
     Cell c = CellOf(at);
     for (auto& [a, forms] : it->second) {
-      if (!forms.contains(f)) { continue; }
+      auto n = forms.find(f);
+      if (n == forms.end() || n->second * RARE < std::ranges::max_element(forms, {}, [](const auto& p) { return p.second; })->second) { continue; }  //once in twenty: another word, or a slip
       bool fits = true;
       for (size_t i = 0; i < c.size(); i++) { fits = fits && (c[i] == "?" || c[i] == a[i]); }
       if (fits) { return true; }
