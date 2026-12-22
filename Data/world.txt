@@ -178,6 +178,11 @@ reply: the dog only ran. did the dog bark? did the dog run? => No, the dog did n
 reply: Mr Smith ran. is Smith male? did Smith run? => Yes, Mr Smith is male. Yes, Mr Smith ran.
 reply: the kid ran. did the child run? => Yeah, the kid ran.
 reply: the child ran. did the child run? => Yes, the child ran.
+//speech acts: a request is done, a question answered, as if said plainly; a request it can't take is answered as asked
+reply: can you say less? could you tell me what a dog is? I wonder what a dog is => A dog is an animal. A dog is an animal.
+reply: the dog ran. did the dog run, sir? => Yes, the dog ran.
+reply: Dr Smith ran. did Smith run? => Yes, Dr Smith ran.
+reply: I wanna run. do you know who I am? => I probably know who you are.
 //a name taken up by a pronoun says its sex
 reply: Zorbina, she ran. is Zorbina female? => Yes, Zorbina is female.
 reply: he played down the zorp. is the zorp down? => I do not know.
@@ -702,6 +707,8 @@ reply: you are pedantic. a hammer is a tool. is a hammer a tool? => Yes.
 story: [Mary] you are pedantic. [John] the dog ran. [Mary] the cat sat. => The dog ran.
 story: [Mary] birds fly. a penguin is a bird. a penguin does not fly. you are pedantic. => Almost all birds fly.
 turns: a zorp is a tool. => What is a zorp used for?
+//asked as warmth has it: politely and indirectly when warm (World.h SPEECH ACTS, Tai::AskFlavor)
+turns: be empathetic. a zorp is a tool. => Could you tell me what a zorp is used for?
 turns: you are pedantic. a zorp is a tool. => 
 turns: you are pedantic. I want to build a zorp. a zorp is a tool. => What is a zorp used for?
 turns: Tweety is a bird. birds fly. => Tweety flies.

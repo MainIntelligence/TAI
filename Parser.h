@@ -54,6 +54,8 @@ constexpr float CROSS_PEN = 0.5f;    //on top of COMPOSE_PEN: a subject gap insi
 constexpr float GAP_PEN = 2.0f;   //per missing argument filled with the placeholder _ (I loves => love(I, _))
 constexpr float PASS_PEN = 0.5f;   //a participle read as passive (baked _: Spss\NP)
 constexpr float AGREE_PEN = 3.0f;   //a subject and present verb that don't agree (some number prove that, the dogs runs): rare, though understood (Parser::Agrees)
+constexpr float VOC_COMMA_W = 3.5f;  //a pause between whoever's addressed and what's said to them: the usual cue (did you eat, John?), above COMMA_W
+constexpr float VOC_PEN = 3.0f;     //a name or sir / madam said to whoever's addressed, before or after a whole utterance (John, sit down; yes sir): Parser::Close
 constexpr float DISLOC_PEN = 2.5f;  //a noun phrase before a whole sentence that takes it up (the dog it ran): Parser::Close. Rare without a pause: the first pig he blew ... is two
 constexpr float COMMA_W = 2.0f;     //a comma (a short pause) where a dislocated noun phrase ends: the dog, it ran
 constexpr float WH_AGREE_PEN = 0.5f;  //a question word as subject with a plural present (who run?): only picks the tense (who hit: past)
@@ -917,7 +919,8 @@ struct Parser {
     }
     //return ParseToks(t);
     Result r = ParseToks(t);
-    for (uint32_t& p : r.pieces) { p = Settle(p); }  //one meaning however it was put (gave Mary a book, took down the book)
+    //for (uint32_t& p : r.pieces) { p = Settle(p); }  //one meaning however it was put (gave Mary a book, took down the book)
+    for (uint32_t& p : r.pieces) { p = Meant(Settle(p)); }  //one meaning however it was put (gave Mary a book, took down the book; can you sit?)
     return r;
   }
 
@@ -964,6 +967,74 @@ struct Parser {
       if (uint32_t joined = JoinObject(a[0], pn, a[1])) { return MkApp(h, {joined}); }
     }
     return MkApp(h, a);
+  }
+  /******************** SPEECH ACTS ***********************/
+  /* An utterance's act is what's meant (Flavor.h: content), however it's put; how is the flavor indirect, its value
+     the way (Speak.h SPEECH ACTS makes each back):
+       can / could / will / would you X?     COMMAND(X)            asked (could, would: polite; will: willing)
+       can you tell me Q?                    Q                     asked
+       I want you to X                       COMMAND(X)            wanted
+       I want to know Q                      Q                     wanted
+       I wonder Q                            Q                     wondered
+     A whole utterance only (he said I want you to sit stays). The literal reading is kept (literal): what's meant is
+     a guess, and World picks (can you swim? asks whether it can: World.h SPEECH ACTS) */
+  static inline std::map<uint32_t, uint32_t> literal;  //meant => the reading as said, for utterances read as another act
+  static bool IsNode(uint32_t t, uint32_t n) { return n && NodeOfSym(t) == n; }
+  static bool Modal(uint32_t h) { return IsNode(h, CORE(can)) || IsNode(h, CORE(could)) || IsNode(h, CORE(would)); }
+  //The clause asked of you (can you X?, will you X?): X, 0 if it isn't one
+  static uint32_t AskedOfYou(uint32_t q) {
+    Term x = terms.Get(q);
+    if (x.k != TK::App || x.args.size() != 2 || terms.Get(x.args[0]).k != TK::Sym || syms.Name(terms.Get(x.args[0]).v) != "QUESTION") { return 0; }
+    Term m = terms.Get(x.args[1]);
+    if (m.k != TK::App || m.args.size() != 2) { return 0; }
+    bool will = terms.Get(m.args[0]).k == TK::Sym && !terms.Get(m.args[0]).s && syms.Name(terms.Get(m.args[0]).v) == "FUTURE";
+    if (!will && !Modal(m.args[0])) { return 0; }
+    uint32_t v = m.args[1];
+    for (Term w = terms.Get(v); w.k == TK::App && w.args.size() == 2 && w.args[0] && NodeOfSym(w.args[0]) != CORE(not_) && tree.senses.size() > terms.Get(w.args[0]).s &&
+         terms.Get(w.args[0]).s && tree.BranchNode(tree.senses[terms.Get(w.args[0]).s].node) == CORE(adverb); w = terms.Get(v)) { v = w.args[1]; }  //down(sit(you))
+    Term c = terms.Get(v);
+    if (c.k != TK::App || c.args.size() < 2 || !IsNode(c.args[1], CORE(you)) || !terms.Get(c.args[0]).s) { return 0; }
+    if (NodeOfSym(m.args[1]) == CORE(not_)) { return 0; }  //can't you sit?: not a plain request
+    return m.args[1];
+  }
+  //Q, if t asks to be told it (tell(you, Q, to(me))), else 0
+  static uint32_t ToldMe(uint32_t t) {
+    Term c = terms.Get(t);
+    if (c.k != TK::App || c.args.size() != 4 || NodeOfSym(c.args[0]) != CORE(telling) || !IsNode(c.args[1], CORE(you))) { return 0; }
+    Term q = terms.Get(c.args[2]), to = terms.Get(c.args[3]);
+    if (q.k != TK::App || terms.Get(q.args[0]).k != TK::Sym || syms.Name(terms.Get(q.args[0]).v) != "QUESTION") { return 0; }
+    if (to.k != TK::App || to.args.size() != 2 || !IsNode(to.args[1], CORE(me))) { return 0; }
+    return c.args[2];
+  }
+  //What t, a whole utterance, means as an act: COMMAND(X) or a question asked another way; t if it's said plainly
+  static uint32_t Meant(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k == TK::App && x.args.size() == 3 && terms.Get(x.args[0]).k == TK::Sym && syms.Name(terms.Get(x.args[0]).v) == "VOCATIVE") {  //can you sit, John?
+      uint32_t m = Meant(x.args[1]);
+      return m == x.args[1] ? t : MkApp(x.args[0], {m, x.args[2]});
+    }
+    uint32_t out = 0;
+    if (uint32_t c = AskedOfYou(t)) {
+      if (uint32_t q = ToldMe(c)) { out = q; }  //can you tell me what a hammer is for?
+      else { out = MkApp(MkSym(SYM_COMMAND), {c}); }  //can you sit?
+    }
+    if (!out && x.k == TK::App && x.args.size() == 2 && syms.Name(terms.Get(x.args[0]).v) == "PRESENT") {
+      Term c = terms.Get(x.args[1]);
+      if (c.k == TK::App && c.args.size() >= 3 && IsNode(c.args[1], CORE(me))) {
+        uint32_t v = NodeOfSym(c.args[0]);
+        if (v == CORE(wanting) && c.args.size() == 4 && IsNode(c.args[2], CORE(you))) { out = MkApp(MkSym(SYM_COMMAND), {c.args[3]}); }  //I want you to sit
+        else if (v == CORE(wondering) && c.args.size() == 3 && syms.Name(terms.Get(terms.Get(c.args[2]).k == TK::App ? terms.Get(c.args[2]).args[0] : c.args[2]).v) == "QUESTION") {
+          out = c.args[2];  //I wonder what a hammer is for
+        } else if (v == CORE(wanting) && c.args.size() == 3) {  //I want to know what a hammer is for
+          Term k = terms.Get(c.args[2]);
+          if (k.k == TK::App && k.args.size() == 3 && NodeOfSym(k.args[0]) == CORE(knowing) && IsNode(k.args[1], CORE(me)) &&
+              terms.Get(k.args[2]).k == TK::App && syms.Name(terms.Get(terms.Get(k.args[2]).args[0]).v) == "QUESTION") { out = k.args[2]; }
+        }
+      }
+    }
+    if (!out) { return t; }
+    literal[out] = t;
+    return out;
   }
   /******************** INFORMATION STRUCTURE ***********************/
   /* Wordings that only move what's said first or stressed (Flavor.h: topic, focus) are the plain clause (Settle):
@@ -1097,7 +1168,13 @@ struct Parser {
     std::ranges::transform(n, n.begin(), [](unsigned char c) { return std::tolower(c); });
     return wordnet.ok ? wordnet.Sex(n, true) : 0;
   }
-  static char NameSex(uint32_t x) { return nameSex ? nameSex(x) : WordNetSex(x); }
+  static inline std::map<uint32_t, char> heardSex;  //names a pronoun took up, this run (Zorbina, she ran): said back so with no World
+  //static char NameSex(uint32_t x) { return nameSex ? nameSex(x) : WordNetSex(x); }
+  static char NameSex(uint32_t x) {
+    if (char c = nameSex ? nameSex(x) : 0) { return c; }  //told the World
+    if (auto it = heardSex.find(x); it != heardSex.end()) { return it->second; }
+    return WordNetSex(x);
+  }
   static uint32_t Resumptive(uint32_t x) {
     if (Number(x) == 'p') { return CORE(them); }
     if (IsNameSym(x)) { char c = NameSex(x); return c == 'm' ? CORE(him) : c == 'f' ? CORE(her_pronoun) : 0; }  //John: he, if known
@@ -1122,7 +1199,10 @@ struct Parser {
       if (y.k == TK::App) { for (int i = 1; i < y.args.size() && !found; i++) { find(y.args[i]); } }
     };
     find(c);
-    if (found && !want && IsNameSym(x)) { resumed.push_back({x, NodeOfSym(found) == CORE(him) ? 'm' : 'f'}); }  //Zorbina, she ran: female
+    if (found && !want && IsNameSym(x)) {  //Zorbina, she ran: female
+      resumed.push_back({x, NodeOfSym(found) == CORE(him) ? 'm' : 'f'});
+      heardSex[x] = resumed.back().second;
+    }
     return found ? Swap(c, found, x) : 0;
   }
   //Clause c (under its tags) with to(x) as its third argument, when its verb shifts a dative (types.txt action.shift)
@@ -1276,7 +1356,7 @@ struct Parser {
        ball, the dog hit it), read as that sentence with it in the pronoun's place (Resume), the noun phrase its topic
        (Speak.h: form mark dislocated). Only a whole utterance is one, so it's never inside another. DISLOC_PEN keeps
        it rarer than a sentence read straight; a comma where the noun phrase ends helps (COMMA_W), never needed */
-    bool pron = false;  //a pronoun to take it up
+    bool pron = false, disloc = false;  //a pronoun to take it up; a dislocation read
     for (int k = i + 1; k < j && k < pronAt.size(); k++) { pron |= pronAt[k]; }
     for (int k = i + 1; k < j && pron; k++) {
       float cw = k < pauses.size() && pauses[k] ? COMMA_W : 0;
@@ -1289,13 +1369,48 @@ struct Parser {
           uint32_t t = Resume(r.term, l.term);
           if (!t) { continue; }
           res = {{t}, CAT_S, sc};
-          found = true;
+          found = disloc = true;
           if (complete) { *complete = true; }
           if (nodist) { *nodist = sc + l.dist + r.dist; }
         }
       }
     }
+    /* Address (a vocative): whoever's spoken to, named first or last around a whole utterance (John, sit down; yes,
+       sir): VOCATIVE(utterance, who). A name, or the dictionary's address words (sir, madam: thing.address); VOC_PEN
+       keeps it rarer than any straight reading, and rarer than a dislocation (John, he ran: about John); a comma helps */
+    //if (!addressing) {
+    if (!addressing && !disloc) {  //John, he ran: taken up by a pronoun, it's about John (a dislocation), not said to him
+      addressing = true;
+      for (int k = i + 1; k < j; k++) {
+        float cw = k < pauses.size() && pauses[k] ? VOC_COMMA_W : 0;
+        for (bool first : {true, false}) {
+          int ai = first ? i : k, aj = first ? k : j, ui = first ? k : i, uj = first ? j : k;
+          for (const Item& a : chart[ai][aj]) {
+            if (a.cat != CAT_NP || !Address(a.term)) { continue; }
+            Result u;
+            bool whole = false;
+            if (!Close(ui, uj, u, &whole) || !whole) { continue; }
+            float sc = a.score + u.score - VOC_PEN + cw;
+            if (found && sc <= res.score) { continue; }
+            res = {{MkApp(MkSym(syms.Get("VOCATIVE")), {u.pieces[0], a.term})}, u.cat, sc};
+            found = true;
+            if (complete) { *complete = true; }
+            if (nodist) { *nodist = sc; }
+          }
+        }
+      }
+      addressing = false;
+    }
     return found;
+  }
+  bool addressing = false;  //inside Close's address: an utterance has one
+  //Can x be said to someone as who they are: a name (John), or an address word (sir, madam: thing.address)?
+  static bool Address(uint32_t x) {
+    if (IsNameSym(x)) { return true; }
+    Term t = terms.Get(x);
+    if (t.k != TK::Sym || !t.s) { return false; }
+    for (auto [ti, w] : tree.senses[t.s].types) { if (wtypes.types[ti].name == "thing.address") { return true; } }
+    return false;
   }
 
   /******************** SEGMENTING ***********************/

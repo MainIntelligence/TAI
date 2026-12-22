@@ -367,8 +367,20 @@ struct TypeTree {
   //n's word in language lg of register r (child, casual: kid), 0 if none (REGISTER)
   uint32_t WordIn(uint32_t n, int lg, uint32_t r) const {
     if (!n || !nodes[n].live || !r) { return 0; }
+    if (uint32_t k = nodes[n].name; IsWord(k) && senses[k].lang == lg && SenseReg(k) == r) { return k; }  //learned so (hoosegow: slang)
     for (uint32_t s : nodes[n].syns) { if (IsWord(s) && senses[s].lang == lg && senses[s].reg == r) { return s; } }
     return 0;
+  }
+  //A word's register: a synonym's own, or a concept's key's (its register property: a word WordNet marks as slang,
+  //learned as a concept of its own), 0 neutral
+  uint32_t SenseReg(uint32_t s) const {
+    if (!s || s >= senses.size()) { return 0; }
+    if (senses[s].reg) { return senses[s].reg; }
+    if (!IsKey(s)) { return 0; }
+    auto it = nodes[senses[s].node].props.find("register");
+    if (it == nodes[senses[s].node].props.end() || it->second.words.empty()) { return 0; }
+    std::string err;
+    return Find(it->second.words[0], err);
   }
   //What n is called in language lg: its word, else its key
   std::string Called(uint32_t n, int lg = 0) const { uint32_t s = WordFor(n, lg); return s ? Spell(s) : Name(n); }

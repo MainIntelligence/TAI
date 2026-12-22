@@ -109,3 +109,23 @@ sit, please => COMMAND(sit(you)) {polite, trailing}
 kindly sit => COMMAND(sit(you)) {polite, formal}
 please don't run => COMMAND(not(run(you))) {polite, contracted 1}
 Mr Smith ran => PAST(run(Mr(Smith*))) {}
+//Remaining phase 3 problems: casual forms (grammar.txt fused), address (VOCATIVE), titles of a post
+I wanna run => PRESENT(want(I, run(I))) {casual}
+he ain't big => PRESENT(be(he, not(big))) {casual}
+yes, sir => VOCATIVE(yes(), sir) {}
+John, sit down => VOCATIVE(COMMAND(down(sit(you))), John*) {early-address}
+sit down, John => VOCATIVE(COMMAND(down(sit(you))), John*) {}
+did you eat, John? => VOCATIVE(QUESTION(PAST(eat(you))), John*) {}
+Dr Smith ran => PAST(run(Dr(Smith*))) {}
+my buddy departed => PAST(depart(my(buddy))) {casual 1.1.1, formal 1.0}
+//Phase 4, speech acts (Parser.h, Speak.h SPEECH ACTS): what's meant, the way it was put indirect's value
+can you sit? => COMMAND(sit(you)) {indirect:asked}
+could you sit? => COMMAND(sit(you)) {polite, indirect:asked}
+will you sit? => COMMAND(sit(you)) {indirect:asked, willing}
+would you please sit down? => COMMAND(down(sit(you))) {polite, indirect:asked, willing, pleasing}
+can you please sit? => COMMAND(sit(you)) {indirect:asked, pleasing}
+I want you to sit => COMMAND(sit(you)) {indirect:wanted}
+can you tell me what a hammer is for? => QUESTION(PRESENT(be(a(hammer*), for(what)))) {indirect:asked}
+I want to know what a hammer is for => QUESTION(PRESENT(be(a(hammer*), for(what)))) {indirect:wanted}
+I wonder what a hammer is for => QUESTION(PRESENT(be(a(hammer*), for(what)))) {indirect:wondered}
+can you sit, John? => VOCATIVE(COMMAND(sit(you)), John*) {indirect:asked 1}

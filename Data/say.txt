@@ -96,3 +96,7 @@ the kid ran => The child ran.
 please sit => Sit.
 kindly do not run => Do not run.
 Ms Jones ate => Ms Jones ate.
+could you sit? => Sit.
+I wonder what a hammer is for => What is a hammer for?
+tell me what a hammer is for => Tell me what a hammer is for.
+sit down, John => Sit down, John.

@@ -460,7 +460,7 @@ struct Tai {
     World::musing = [this]() { return Musing(); };  //what are you thinking about? (THINKING)
     Parser::nameSex = [this](uint32_t n) -> char {  //John, he ran: said back with he (World GENDER, else WordNet's)
       if (uint32_t id = world.Latest([&](const Entity& e) { return e.name == n; })) { return world.Sex(world.ents[id]); }
-      return Parser::WordNetSex(n);
+      return (char)0;  //else what the pronoun said, else WordNet's (Parser::NameSex)
     };
     World::math = [this](uint32_t t) { Math m(world); m.style = mathStyle; return m.Prove(t); };  //proofs (Math.h), said in mathStyle
     World::lookup = nullptr;  //reasoning looks words up only while reading (PREDICTION: hungry, a need to eat)
@@ -668,8 +668,38 @@ struct Tai {
     if (pick.pos == 'v') {  //its frames from all its senses: blow (exhale) and blow (a house down)
       for (long o : wordnet.Offsets(best, 'v')) { for (int f : wordnet.Read(o, 'v').frames) { pick.frames.push_back(f); } }
     }
-    if (pick.pos == 'n' || pick.pos == 'v') { return LearnSynset(best, pick, branch, w); }
-    return Define(best, branch, Weighted(branch, w));
+    //if (pick.pos == 'n' || pick.pos == 'v') { return LearnSynset(best, pick, branch, w); }
+    //return Define(best, branch, Weighted(branch, w));
+    uint32_t n = pick.pos == 'n' || pick.pos == 'v' ? LearnSynset(best, pick, branch, w) : Define(best, branch, Weighted(branch, w));
+    if (uint32_t r = n ? UsageRegister(pick) : 0) { tree.nodes[n].props["register"].words = {tree.Name(r)}; }  //hoosegow: slang, casual (Tree.h REGISTER)
+    return n;
+  }
+  /* The register WordNet's usage domain for a synset says (;u: colloquialism, slang, disparagement): the pragmatic
+     flavor whose usage property lists it (the dictionary's casual: usage colloquialism slang), 0 none */
+  std::map<std::pair<long, char>, uint32_t> usageMembers;  //synsets a usage domain lists (-u: slang lists hoosegow), by register
+  bool usageRead = false;
+  uint32_t UsageRegister(const Synset& s) {
+    if (!usageRead && wordnet.ok) {  //once: each register's domains' members (WordNet keeps most there, not on the word)
+      usageRead = true;
+      for (uint32_t k : tree.nodes[CORE(pragmatic)].kids) {
+        const Prop* u = tree.PropOf(k, "usage");
+        for (const std::string& d : u ? u->words : std::vector<std::string>{}) {
+          for (long o : wordnet.Offsets(d, 'n')) {
+            for (const Synset::Ptr& p : wordnet.Read(o, 'n').ptrs) { if (p.sym == "-u") { usageMembers[{p.off, p.pos}] = k; } }
+          }
+        }
+      }
+    }
+    if (auto it = usageMembers.find({s.off, s.pos}); it != usageMembers.end()) { return it->second; }
+    for (const Synset::Ptr& p : s.ptrs) {
+      if (p.sym != ";u") { continue; }
+      Synset d = wordnet.Read(p.off, p.pos);
+      if (d.words.empty()) { continue; }
+      for (uint32_t k : tree.nodes[CORE(pragmatic)].kids) {
+        if (const Prop* u = tree.PropOf(k, "usage"); u && u->Has(Lower(d.words[0]))) { return k; }
+      }
+    }
+    return 0;
   }
   //action.trans, action.intrans at 0.5 => action.trans@0.5, action.intrans@0.5
   static std::string Weighted(const std::string& types, float w) {
@@ -1357,13 +1387,20 @@ struct Tai {
   }
   //The register of a word (Tree.h REGISTER): kid => casual, purchase => formal, "" for a neutral word or none
   std::string Register(const std::string& word) {
-    for (uint32_t s : tree.WordSenses(word, language)) { if (tree.senses[s].reg) { return tree.Name(tree.senses[s].reg); } }
+    for (uint32_t s : tree.WordSenses(word, language)) { if (uint32_t r = tree.SenseReg(s)) { return tree.Name(r); } }
     return "";
   }
   //The register replies to the listener are said in (World.h REGISTER: as they talk), "" if none heard
   std::string ListenerRegister() {
     auto it = world.registers.find(world.listener);
     return it == world.registers.end() ? "" : tree.Name(it->second);
+  }
+  //The register WordNet marks word as used in (colloquialism, slang: casual; disparagement: rude), "" if none
+  std::string UsageOf(const std::string& word) {
+    for (char pos : {'n', 'v', 'a', 'r'}) {
+      for (long o : wordnet.Offsets(Lower(word), pos)) { if (uint32_t r = UsageRegister(wordnet.Read(o, pos))) { return tree.Name(r); } }
+    }
+    return "";
   }
   std::vector<std::string> Rules() {
     std::vector<std::string> out;
@@ -1545,6 +1582,23 @@ struct Tai {
     return 0;
   }
   std::string SayTerm(uint32_t t) { Speaker sp; bool ok; return sp.Say(t, ok); }
+  /* How it asks someone what it wonders (World.h SPEECH ACTS): warm enough (warmth at least POLITE_AT), asked
+     politely and indirectly, could you tell me ...?; else plainly. In the listener's register either way */
+  static constexpr double POLITE_AT = 0.5;
+  Flavor AskFlavor() {
+    Flavor fl = world.ReplyFlavor();
+    if (world.Trait("warmth") >= POLITE_AT) {
+      ::Mark a;
+      a.feat = CORE(indirect);
+      a.val = CORE(asked);
+      fl.Add(a);
+      ::Mark p;
+      p.feat = CORE(polite);
+      fl.Add(p);
+    }
+    return fl;
+  }
+  std::string SayAsked(uint32_t q) { Speaker sp; bool ok; return sp.Say(q, ok, AskFlavor()); }
   //One step of thought: what was thought (or said to someone), "" if there's nothing to do
   std::string Step() {
     world.Pass();  //a moment of thought: memories fade (World.h FORGETTING)
@@ -1593,7 +1647,8 @@ struct Tai {
       if (!thought.insert("ask " + s).second) { continue; }
       //if (std::string a = SelfAnswer(s); !a.empty()) { return Thinks(a, 0); }  //easy: no one need be asked
       if (!world.hard.contains(qs[i])) { if (std::string a = SelfAnswer(s); !a.empty()) { return Thinks(a, 0); } }  //easy: no one need be asked (a guess isn't easy)
-      if (world.Worth("ask " + s, ws[i])) { asking.push_back(s); return Tells(s, qs[i], ROOTS[0]); }
+      //if (world.Worth("ask " + s, ws[i])) { asking.push_back(s); return Tells(s, qs[i], ROOTS[0]); }
+      if (world.Worth("ask " + s, ws[i])) { asking.push_back(s); return Tells(SayAsked(qs[i]), qs[i], ROOTS[0]); }  //could you tell me ...? (SPEECH ACTS)
       return Thinks(s, qs[i]);  //wondered, not asked: not worth their while
     }
     std::vector<bool> said1(world.ents.size(), true);

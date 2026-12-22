@@ -29,6 +29,7 @@ inline std::string UncontractNot(const std::string& low) {
   for (size_t i = 0; i + 1 < jw.size(); i += 2) { if (low == jw[i + 1]) { return jw[i]; } }
   return low.substr(0, low.size() - end.size());
 }
+inline std::vector<std::string> fusedHeard;  //fused forms heard (wanna), till World notes the register they're in (World::NoteRegister)
 inline void PushWord(std::vector<std::string>& out, const std::string& w) {
   if (w.empty()) { return; }
   std::string low = Lower(w);
@@ -39,6 +40,11 @@ inline void PushWord(std::vector<std::string>& out, const std::string& w) {
   //  out.push_back("not");
   //  return;
   //}
+  if (const Lexicon::Fused* f = lex.FusedForm(low)) {  //gonna => going to (Lexicon.h FUSED)
+    for (const std::string& x : f->words) { out.push_back(x); }
+    fusedHeard.push_back(low);
+    return;
+  }
   if (std::string base = UncontractNot(low); !base.empty()) {  //doesn't => does not (grammar.txt not-joined)
     out.push_back(std::isupper((unsigned char)w[0]) ? std::string(1, std::toupper((unsigned char)base[0])) + base.substr(1) : base);
     out.push_back(lex.RoleWord("negation"));
