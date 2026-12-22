@@ -39,7 +39,7 @@ dative: à
 past-said: perfect
 //Going on in the past is the imparfait (il courait: PAST(PROGRESSIVE(run(he)))), and so is the past of these verbs, states
 //(il était heureux, il voulait une pomme: PAST(want(...)), read back so: Parser.h Settle)
-imperfect-states: être avoir vouloir savoir pouvoir devoir aimer penser croire connaître détester préférer espérer
+imperfect-states: être avoir vouloir savoir pouvoir devoir aimer penser croire connaître détester préférer espérer falloir
 //Verbs whose perfect takes être, not avoir (elle est allée), their participle agreeing with the subject
 perfect-be: aller venir arriver partir entrer sortir naître mourir rester tomber devenir retourner monter descendre
 //A plural with no determiner is said with des (des chiens)
@@ -201,14 +201,6 @@ modal would: - CONDITIONAL
 obliged: avoir
 obliged-to: à
 after obliged: BARE
-needed: nécessaire
-needed-it: il
-needed-verb: falloir
-needed-denied-verb: être
-needed-to: de
-order needed: it negation be negation-after comps
-order needed-denied: it negation be negation-after needed to comps
-order needed-question: marker it negation be negation-after comps
 /* The relative word after a preposition: lequel, agreeing with the thing (la maison dans laquelle j'habite), qui for
    someone (l'homme à qui j'ai parlé) */
 relative-piped: lequel

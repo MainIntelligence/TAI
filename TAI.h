@@ -414,7 +414,7 @@ struct Tai {
     }
     wtypes = std::move(t);
     mirrored = !mirrored;
-    return true;
+    return lex.cons.Load(lex.LangDir(dir) + "/constructions.txt", mirrored);
   }
   //bool LoadIrregular() { return Fail(lex.LoadIrregular(dir + "/irregular.txt"), "can't load " + dir + "/irregular.txt"); }
   bool LoadIrregular() { return Fail(lex.LoadIrregular(lex.LangDir(dir) + "/irregular.txt"), "can't load " + lex.LangDir(dir) + "/irregular.txt"); }
@@ -2207,6 +2207,14 @@ struct Tai {
     return true;
   }
   std::string Language() const { return tree.langs[language]; }
+  /* Constructions (Construct.h): a form of the language spoken paired with a meaning, statement: il *falloir [v: action] =
+     must(v(_)). Construct adds one until the language is loaded again (PROBLEM: not kept yet); Constructions lists them */
+  bool Construct(const std::string& line) { err.clear(); return lex.cons.Add(line, err, mirrored); }
+  std::vector<std::string> Constructions() const {
+    std::vector<std::string> out;
+    for (const Construction& c : lex.cons.all) { out.push_back(c.line); }
+    return out;
+  }
   //What concept ref is called in lang: its word there, else its key
   std::string Called(const std::string& ref, const std::string& lang) {
     uint32_t n = Concept(ref);

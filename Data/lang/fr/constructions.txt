@@ -1,0 +1,16 @@
+/* French's constructions (Construct.h: a form and its meaning) */
+//Obligation, as English's: il faut manger, il faut que tu manges; il n'a pas à manger, il n'est pas nécessaire de manger
+statement: il *falloir [v: action] = must(v(_))
+statement: il *falloir [c: clause] = must(c)   (read)
+statement: [s: thing] *avoir à [v: action] = must(v(s))   (whole, read, 0.5)
+quality: *nécessaire de [v: action] = necessary(v(_))   (whole)
+quality: *nécessaire [c: clause] = necessary(c)   (whole)
+idiom statement: il *être nécessaire de [v: action] = must(v(_))   (whole)
+idiom statement: il *être nécessaire [c: clause] = must(c)   (whole, read)
+//There is: il y a un chien, il n'y avait pas de chiens. Said by Speak.h (grammar.txt existential)
+idiom statement: il y *avoir [x: thing] = there(#(being(_, x)))   (read)
+//Some of a mass, none after a denial: English's bare noun (Speak.h ARTICLES says it): je bois de l'eau, pas de pain
+thing: *de le [x: kind] = x   (read, 3)
+thing: *de [x: kind] = x   (read, 3)
+//What something is, its be unsaid: qu'est-ce qu'un marteau?
+question: *est-ce_que [s: thing] [o: thing] = QUESTION(PRESENT(being(s, o)))   (read, 0.5)

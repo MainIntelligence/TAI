@@ -175,6 +175,7 @@ struct Speaker {
     std::string b = Branch(h);
     if (b == "action") { return true; }
     if ((b == "adverb" || b == "preposition" || b == "conjunction" || b == "interjection") && x.args.size() >= 2) { return IsClause(x.args[1]); }
+    if (!Sense(h) && T(h).k == TK::Sym && syms.Name(T(h).v).starts_with("=") && syms.Name(T(h).v).size() > 1) { return true; }  //il faut (CONSTRUCTIONS)
     if (!Sense(h) && T(h).k == TK::Sym && !IsTag(h, "PLURAL") && !IsTag(h, "POSSESSIVE") && !IsTag(h, "GERUND") && !IsNumber(h)) {
       if (x.args.size() == 2 && IsClause(x.args[1])) { return true; }  //a guessed adverb on a clause: happily*(zorp*(she))
       return x.args.size() >= 3 || (x.args.size() == 2 && FullNP(x.args[1]));  //a guessed verb: chuck*(a(woodchuck*), wood*)
@@ -203,6 +204,7 @@ struct Speaker {
     if (!x.s) {
       if (x.v == SYM_GAP) { return ""; }  //a missing word stays unsaid: I want to
       std::string w = syms.Name(x.v);
+      if (w.starts_with("=") && w.size() > 1) { return w.substr(1); }  //a construction's own word (CONSTRUCTIONS)
       while (w.ends_with("*")) { w.pop_back(); }  //zorp* (unknown), fly** (known, in a role the tree doesn't give it)
       return w;
     }
@@ -1268,36 +1270,74 @@ struct Speaker {
     }
     return false;
   }
-  /******************** OBLIGATION ***********************/
-  /* What must be, no one said to have to do it (Parser.h OBLIGATION): it is necessary to eat, il faut manger. false if t
-     isn't that, or what's done to something says it (the apple must be eaten) */
-  bool Needed(uint32_t t, Mode mode, std::string& out) {
+  /******************** CONSTRUCTIONS ***********************/
+  /* What a construction says as one piece (Construct.h), said by its row: its * word in the clause's tense, with its not,
+     asked as any verb is, after the row's first part; the rest as it stands, its slots filled (il ne fallait pas manger, is it
+     necessary to eat?). A not on the need is only said by a whole one; one on what's done goes on the verb of one that
+     isn't (il ne faut pas manger). false if none says t, or what's done to something says it better (the apple must be eaten) */
+  bool Constructed(uint32_t t, Mode mode, std::string& out) {
+    if (lex.cons.all.empty()) { return false; }
     Parts p = Peel(t);
-    if (!p.modal || NodeOf(p.modal) != CORE(must) || Arity(p.core) < 1 || !IsGap(Arg(p.core, 0)) || p.whadv || !lex.HasOrder("needed")) { return false; }
-    if (Arity(p.core) > 1 && IsNP(Arg(p.core, 1))) { return false; }
-    bool denied = NeedDenied(p), inside = lex.InRole("needed-verb", G("copula")) ? false : p.neg && !denied;  //il ne faut pas manger: the verb's not is what's done's
-    uint32_t act = p.core;
-    if (p.neg && !denied && !inside) { act = MkApp(Head(p.negt), {act}); }
-    for (int i = (int)p.mods.size() - 1; i >= 0; i--) {
-      std::vector<uint32_t> a = {act};
-      for (int k = 1; k < Arity(p.mods[i]); k++) { a.push_back(Arg(p.mods[i], k)); }
-      act = MkApp(Head(p.mods[i]), a);
+    if (p.perfect || p.prog || p.command || p.whadv || p.would || T(p.core).k != TK::App) { return false; }
+    if (Arity(p.core) > 1 && IsGap(Arg(p.core, 0)) && IsNP(Arg(p.core, 1))) { return false; }
+    bool denied = NeedDenied(p) || (p.neg && !p.modal), inner = p.neg && !denied;
+    auto said = [&](bool no) {  //what's meant, its phrases inside its modal
+      uint32_t act = no ? MkApp(Head(p.negt), {p.core}) : p.core;
+      for (int i = (int)p.mods.size() - 1; i >= 0; i--) {
+        std::vector<uint32_t> a = {act};
+        for (int k = 1; k < Arity(p.mods[i]); k++) { a.push_back(Arg(p.mods[i], k)); }
+        act = MkApp(Head(p.mods[i]), a);
+      }
+      return p.modal ? MkApp(p.modal, {act}) : act;
+    };
+    for (const Construction& c : lex.cons.all) {
+      if (c.read || c.result != "statement" || (denied && !c.whole) || c.parts.size() < 2 || !c.parts[1].head) { continue; }
+      bool lift = inner && !c.whole;
+      Parser::Bound b;
+      if (!Parser::Fills(c.meaning, said(inner && !lift), b)) { continue; }
+      auto part = [&](const Construction::Part& q) -> std::string {
+        if (q.slot.empty()) { return q.word; }
+        uint32_t v = b.slot.at(q.slot);
+        return q.kind == "action" ? Clause(v, BARE) : q.kind == "clause" ? Join({G("complementizer"), Clause(v, DECL)}) : NP(v);
+      };
+      uint32_t subj = c.parts[0].slot.empty() ? MkSym(syms.Get("=" + c.parts[0].word)) : b.slot.at(c.parts[0].slot);
+      uint32_t g = MkApp(MkSym(syms.Get("=" + c.parts[1].word)), {subj});
+      if (denied || lift) { g = MkApp(Head(p.negt), {g}); }
+      g = MkApp(MkSym(syms.Get(p.past ? "PAST" : p.future ? "FUTURE" : "PRESENT")), {g});
+      if (p.question) { g = MkApp(MkSym(syms.Get("QUESTION")), {g}); }
+      out = Clause(g, mode);
+      for (int i = 2; i < c.parts.size(); i++) { out = Join({out, part(c.parts[i])}); }
+      return true;
     }
-    std::string v = G(denied ? "needed-denied-verb" : "needed-verb");
-    std::string be = p.future ? (lex.ModalSaid(tree.Name(CORE(must)), "FUTURE", false) ? lex.FormOf(v, "FUTURE/3") : Join({G("future"), v})) : p.past && HasImperfect() ? Imperfect(v, "3") : Finite(v, p.past, "3");
-    bool no = denied || inside, ask = p.question || mode == QUEST;
-    std::string it = G("needed-it");
-    out = Order(ask ? "needed-question" : denied ? "needed-denied" : "needed",
-                {{"it", it}, {"be", be}, {"negation", no ? G("negation") : ""}, {"negation-after", no ? G("negation-after") : ""}, {"needed", G("needed")},
-                 {"to", G("needed-to")}, {"marker", ask ? Marker() : ""}, {"comps", Clause(act, TO)}});
-    return true;
+    return false;
   }
+  //bool Needed(uint32_t t, Mode mode, std::string& out) {
+  //  Parts p = Peel(t);
+  //  if (!p.modal || NodeOf(p.modal) != CORE(must) || Arity(p.core) < 1 || !IsGap(Arg(p.core, 0)) || p.whadv || !lex.HasOrder("needed")) { return false; }
+  //  if (Arity(p.core) > 1 && IsNP(Arg(p.core, 1))) { return false; }
+  //  bool denied = NeedDenied(p), inside = lex.InRole("needed-verb", G("copula")) ? false : p.neg && !denied;  //il ne faut pas manger: the verb's not is what's done's
+  //  uint32_t act = p.core;
+  //  if (p.neg && !denied && !inside) { act = MkApp(Head(p.negt), {act}); }
+  //  for (int i = (int)p.mods.size() - 1; i >= 0; i--) {
+  //    std::vector<uint32_t> a = {act};
+  //    for (int k = 1; k < Arity(p.mods[i]); k++) { a.push_back(Arg(p.mods[i], k)); }
+  //    act = MkApp(Head(p.mods[i]), a);
+  //  }
+  //  std::string v = G(denied ? "needed-denied-verb" : "needed-verb");
+  //  std::string be = p.future ? (lex.ModalSaid(tree.Name(CORE(must)), "FUTURE", false) ? lex.FormOf(v, "FUTURE/3") : Join({G("future"), v})) : p.past && HasImperfect() ? Imperfect(v, "3") : Finite(v, p.past, "3");
+  //  bool no = denied || inside, ask = p.question || mode == QUEST;
+  //  std::string it = G("needed-it");
+  //  out = Order(ask ? "needed-question" : denied ? "needed-denied" : "needed",
+  //              {{"it", it}, {"be", be}, {"negation", no ? G("negation") : ""}, {"negation-after", no ? G("negation-after") : ""}, {"needed", G("needed")},
+  //               {"to", G("needed-to")}, {"marker", ask ? Marker() : ""}, {"comps", Clause(act, TO)}});
+  //  return true;
+  //}
   //Is a modal's not on it (he doesn't have to), not on what's done (he must not)?
   static bool NeedDenied(const Parts& p) { return p.neg && p.modal && p.negt && Peel(Arg(p.negt, 0)).modal; }
 
   std::string Clause(uint32_t t, Mode mode) {
     if (std::string s; (mode == DECL || mode == QUEST) && Structured(t, s)) { return s; }
-    if (std::string s; (mode == DECL || mode == QUEST) && Needed(t, mode, s)) { return s; }
+    if (std::string s; (mode == DECL || mode == QUEST) && Constructed(t, mode, s)) { return s; }
     Parts p = Peel(t);
     if (p.command && mode == DECL) { mode = COMMAND; }
     bool there0 = NodeOf(Head(p.core)) == CORE(existing) && Arity(p.core) == 1;

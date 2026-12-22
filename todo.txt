@@ -523,7 +523,7 @@ THINKING DESIGN (decided with the user 2026-12-14; not built)
  Stages: 1 goals and agents (DONE 2026-12-14, below)
          2-5 DONE 2026-12-14 (below); 6 proof methods: construction and counter-example done, the rest waits on a
          design choice (expressions, equality, existence)
-GRAMMAR LEARNING DESIGN (proposed 2026-12-21; not built)
+GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stage 0 built)
  Goal: a language learned by being told about it and shown examples, with no file in Data/lang written by hand and no
    C++ added for it. Baseline: Data/translate.txt with French's grammar files taken away (English's in their place, the
    dictionary's French words kept) is 0 of 162; irregular.txt alone gone 22, grammar.txt 30, morphology.txt 55.
@@ -574,12 +574,26 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; not built)
  STAGES, each tested before the next:
    0 the construction and its compiler; templates name concepts; il faut, il y a, the partitive moved onto it. Nothing
      changes in the tests: all still pass
+     (done 2026-12-21: Construct.h, Data/lang/<lang>/constructions.txt, Tai::Construct. OBLIGED, NEEDED, COPULA, EXIST,
+     PARTITIVE and Speak's Needed are gone; a row is a * word's sense, or an idiom matched after reading word by word)
+     PROBLEM: said only when its row is a statement with its * word second (il *falloir ...); the rest are read only
+     PROBLEM: orders and endings aren't constructions yet (stages 1 and 2 need them); nor kept with the mind
+     PROBLEM: have to and avoir à are read by a row but said by grammar.txt's obliged (it carries would, perfects)
    1 shown: words and orders, on an invented language of about 20 words (Data/learn: lessons, then sentences never shown)
    2 endings, agreement, exceptions
    3 told
    4 asking
    5 French with no grammar files: taught by lessons, scored on Data/translate.txt, no test sentence among the lessons
-   6 Chinese, words too, with no C++ added for it: the real test, as the code was written knowing French
+   6 Arabic, words too, with no C++ added for it: the real test, as the code was written knowing French (Chinese was the
+     first choice; a friend of the user speaks Arabic and can check the lessons. Which Arabic, standard or a dialect: ask)
+     It needs, so stages 1 and 2 must allow for:
+       words changing inside (kataba wrote, kitāb book, maktab office: the root k-t-b in a pattern): a form is a pattern
+         with the root's letters as slots, not only an ending; broken plurals (kitāb, kutub) too
+       verb first (kataba al-waladu), its subject often unsaid; no present be (al-baytu kabīr: the house is big)
+       two genders and a dual, agreeing on verbs and adjectives; a plural of things agreeing as feminine singular
+       words joined on (al- the, wa- and, bi- with, -hu his): pieces of a written word found by the parse
+       its script, right to left (only the order of display) with vowels unwritten: one spelling, several words
+     Chinese after it, for text with no spaces and measure words, if wanted
  PROBLEM: French is a generous test: the C++ has its clitics, elision and agreement (off without the files' roles)
  PROBLEM: many guesses at once make the chart, and speaking (already slow with flavor), slower: keep the few best each
  PROBLEM: English comes first and is given: a language is learned through it, not from nothing as a child does

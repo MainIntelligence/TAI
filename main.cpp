@@ -764,6 +764,26 @@ void RunApiTests(Tally& t, const std::string& dir) {
               ws + " / " + cf + " / " + (rd.empty() ? "" : rd[0]) + " / " + std::to_string(text) + std::to_string(bin) + std::to_string(lang) + std::to_string(fr) + std::to_string(en));
       tree = t2;
     }
+    {  //Constructions (Construct.h): one of any language added as data, read, said, inflected and taken away with the language
+      tai.Forget();
+      size_t had = tai.Constructions().size();
+      std::vector<std::string> bad = {"statement [s: thing] *zim", "nothing: *zim = dog", "statement: [s: thing] zim = love(s, s)", "statement: [s: thing] *zim = zorpish(s)", "idiom statement: [s: thing] *zorp the road = leaving(s)"};
+      bool none = true;
+      for (const std::string& b : bad) { none = none && !tai.Construct(b) && !tai.err.empty(); }
+      bool ok = tai.Construct("statement: [s: thing] *zim gorp [o: thing] = loving(s, o)") && tai.Construct("statement: it *glim to [v: action] = can(v(_))   (whole, read)") &&
+                tai.Construct("idiom statement: [s: thing] *hit the road = leaving(s)   (read)") && tai.Constructions().size() == had + 3;
+      std::vector<std::string> got, want = {"PAST(love(the(dog), the(cat)))", "PRESENT(love(PLURAL(dog), the(cat)))", "PRESENT(not(can(swim(_))))", "PAST(leave(John*))", "PAST(hit(John*, a(road)))", "QUESTION(PRESENT(love(the(dog), the(cat))))"};
+      for (const char* x : {"the dog zimmed gorp the cat", "dogs zim gorp the cat", "it does not glim to swim", "John hit the road", "John hit a road", "does the dog zim gorp the cat"}) { tai.Forget(); got.push_back(tai.Translate(x)); }
+      tai.Forget();
+      std::string said = tai.Paraphrase("the dog loved the cat"), other = tai.Translate("John glims to swim"), all;
+      tai.Language("fr");
+      tai.Language("en");
+      bool gone = tai.Constructions().size() == had;
+      tai.Forget();
+      for (const std::string& x : got) { all += x + " | "; }
+      t.Check(none && ok && gone && got == want && said == "The dog zimmed gorp the cat." && other.find("swim(John") == std::string::npos, "Construct: a form paired with a meaning, read and said",
+              std::to_string(none) + std::to_string(ok) + std::to_string(gone) + " " + all + said + " | " + other);
+    }
     {  //a conversation in French: read in its grammar, answered in it, vous to a stranger (TAI.h TRANSLATING, World.h ACQUAINTANCE)
       tai.Forget();
       tai.Language("fr");
@@ -1115,6 +1135,8 @@ int main(int argc, char** argv) {
       return 0;
     }
     else if (a == "-lang" && i + 1 < argc) { if (!tai.Language(argv[++i])) { std::cerr << tai.err << "\n"; return 1; } }  //-lang fr: read and speak French from here on
+    else if (a == "-construct" && i + 1 < argc) { if (!tai.Construct(argv[++i])) { std::cerr << tai.err << "\n"; return 1; } }  //a construction (Construct.h) for the sentences after it
+    else if (a == "-constructions") { for (const std::string& c : tai.Constructions()) { std::cout << c << "\n"; } return 0; }
     else if (a == "-talk") {  //a conversation: each line replied to, then a step of thought (what it says of its own), remembered as it goes
       tai.curious = true;
       std::string line;
