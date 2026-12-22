@@ -17,6 +17,9 @@
    and constructions (Construct.h's form and meaning, here any row of parts), and the language is read and said by those
    alone (READING, SAYING): no English order, and none of Parser.h's or Speak.h's rules, gets in.
      WORDS         which word means which part of a meaning, by which are there together and which aren't (Link)
+     COMPOSING     what the language is read and said by: the order of two parts, how a part is said, set phrases by their
+                   words (COMPOSING, SET PHRASES). CONSTRUCTIONS below is the way before it, now only used to choose
+                   between doubtful words
      CONSTRUCTIONS each lesson is cut into the smallest pieces whose words stand together (Rows): what's said by one word
                    of an open class (dog, eat, big, in) is a slot of that class, a tense or a not its own word:
                      event: [b: thing] [c: thing] [a: verb] = a(b, c)       the dog the cat eats

@@ -4,7 +4,7 @@
    most lines read back to the English's meaning, the rest kept but for kinds known to be wrong, so some are odd (la fille
    est mon ami): no speaker of French has checked it. No sentence of Data/translate.txt is among the lessons. After them
    (?): sentences of the same kinds, never shown, all of which the hand-written French reads back rightly; made after the
-   learner was, and not looked at while it was worked on */
+   learner was, and not used to work on it */
 chien = dog
 chat = cat
 garçon = boy

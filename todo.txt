@@ -523,7 +523,7 @@ THINKING DESIGN (decided with the user 2026-12-14; not built)
  Stages: 1 goals and agents (DONE 2026-12-14, below)
          2-5 DONE 2026-12-14 (below); 6 proof methods: construction and counter-example done, the rest waits on a
          design choice (expressions, equality, existence)
-GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 4 built)
+GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 5 built, and learning by composing: 5b)
  Goal: a language learned by being told about it and shown examples, with no file in Data/lang written by hand and no
    C++ added for it. Baseline: Data/translate.txt with French's grammar files taken away (English's in their place, the
    dictionary's French words kept) is 0 of 162; irregular.txt alone gone 22, grammar.txt 30, morphology.txt 55.
@@ -628,12 +628,28 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 4 built)
      general), Several (le: him, it), a tense's own words by who does it (a, ont) and which verbs take them (saidBy),
      pronouns' own order (je le vois); Forms.h weighs features by how many forms they tell apart (Weigh))
      PROBLEM: a pronoun and a thing (il me donne le livre), and what goes with a not or a modal, are each an order of
-       their own to learn: no verb group put together from parts
+       their own to learn: no verb group put together from parts (done: 5b)
      PROBLEM: a verb after a modal or a would is said in whichever form is nearest (il aurait manger); être is not one
        word's forms; commands are said as statements
      PROBLEM: clefts, il y a, il faut, c'est, whose, in which: a meaning with no words of its own isn't found
      PROBLEM: vieil, bel: a word's form by the sound after it, but for one cut short
-     PROBLEM: 903 lessons take 54 s to work out again, each time one is added
+     PROBLEM: 903 lessons take 54 s to work out again, each time one is added (11 s since 5b)
+   5b words first, then small rules that put them together (the user: people learn words, then grammar as a way of
+     composing them; a set phrase is understood through its parts)
+     (done 2026-12-22: Learn.h COMPOSING, Choice.h. A lesson can be one word (chien = dog), or a word that is two (du = de +
+     le). What's learned of a language is only the order of two parts of a clause or thing, and how a part is said, each a
+     small decision (Choice), so what one sentence shows holds in all. Reading tries what the words could make and
+     judges it by the same rules. Set phrases (il y a) are read word by word (there(it has a dog)) and linked to what they
+     usually mean, their parts free; how are you needs nothing stored. The old way by whole constructions is switched off.
+     French, 1,015 lessons, of 173 sentences of the lessons' kinds made afterwards and not used to work on it: 160 read, 163 said
+     word for word (the old way, from its 903: 110 and 60). With the words and 100 sentences 92 and 41, with 300 125 and
+     126. Of Data/translate.txt's 155: 36 of 66 read, 60 of 89 said (the old way, same lessons: 17 and 22); its misses
+     have been read, so that's no clean test. Working it all out again takes 11 s, from 39)
+     PROBLEM: read or said wrong yet: commands (donne-le-moi), inversion (que veux-tu), the future, c'est ... que, il faut's
+       _ read as he, pas de, agreement of a participle after its object (vue), lequel / laquelle, vieil before a vowel
+     PROBLEM: le lait read as the milk or milk in general: both are said so; needs what's being talked of
+     PROBLEM: Data/learn/scored/french.txt is still this program's own French, checked by no speaker
+     PROBLEM: the old way's code is kept but switched off (#if 0); Rows still runs in Link, to choose between doubtful words
    6 Arabic, words too, with no C++ added for it: the real test, as the code was written knowing French (Chinese was the
      first choice; a friend of the user speaks Arabic and can check the lessons. Which Arabic, standard or a dialect: ask)
      It needs, so stages 1 and 2 must allow for:
