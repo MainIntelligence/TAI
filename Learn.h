@@ -953,15 +953,6 @@ struct Learned {
       all();
       alike();
     }
-    if (std::getenv("TAI_KNOWN")) {  //FOR TESTING
-      for (auto& [w, ms] : known) { std::cerr << "KNOWN " << (taught.contains(w) ? "" : "+") << w; for (uint32_t m : ms) { std::cerr << " " << TermStr(m); } std::cerr << "\n"; }
-      std::map<std::string, int> over;
-      for (const Left& x : left) { std::string s; for (auto& [w, n] : x.w) { s += w + " "; } s += "| "; for (auto& [m, n] : x.m) { if (Content(m) || Tag(m) == "PAST" || Tag(m) == "PERFECT" || Tag(m) == "FUTURE") { s += TermStr(m) + " "; } } if (s != "| ") { over[s]++; } }
-      std::vector<std::pair<int, std::string>> o;
-      for (auto& [s, n] : over) { o.push_back({-n, s}); }
-      std::ranges::sort(o);
-      for (auto& [n, s] : o) { std::cerr << "LEFT " << -n << " " << s << "\n"; }
-    }
   }
   static constexpr float ALIKE = 0.6f;  //of the shorter's letters shared
   std::map<std::pair<std::string, std::string>, bool> alikes;
@@ -2161,7 +2152,7 @@ struct Learned {
         }
         if (pick.empty()) { break; }
         const std::string y = pick.substr(0, pick.find(' '));
-        for (auto [k, i] : left) { if (auto c = all[k].can[i].find(y); c != all[k].can[i].end() && (pick == y || meant(k, y, c->second) == pick)) { goesWith[w][y]++; if (std::getenv("TAI_IDLE")) { std::cerr << "IDLE " << w << " " << y << "   " << all[k].l->form << " = " << TermStr(all[k].l->term) << "\n"; } auto keep = c->second; all[k].can[i] = {{"", keep}}; } }
+        for (auto [k, i] : left) { if (auto c = all[k].can[i].find(y); c != all[k].can[i].end() && (pick == y || meant(k, y, c->second) == pick)) { goesWith[w][y]++; auto keep = c->second; all[k].can[i] = {{"", keep}}; } }
         std::erase_if(left, [&](const auto& p) { return all[p.first].can[p.second].contains(""); });
       }
     }
@@ -2554,10 +2545,11 @@ struct Learned {
           if (!of || have.contains("own")) { return; }
           ws.push_back({"own~", ABOUT});
         }
-        if (ClassOf(n) == "thing" && ws.size()) { for (const Mem& w : ws) { if (w.type != "rel" && w.type != "P") { return; } } }
+        const bool kindly = ClassOf(n) == "kind" || (Name(n) && !Whole(Bare(n)) && std::islower((unsigned char)Plain(n)[0]));  //a zog, whatever that is
+        if (!kindly && ws.size()) { for (const Mem& w : ws) { if (w.type != "rel" && w.type != "P") { return; } } }
         bool det = have.contains("det") || have.contains("num");
         std::vector<uint32_t> ds = {0};
-        if (!det && ClassOf(n) == "kind") { for (uint32_t d : silent["det"]) { ds.push_back(d); } }
+        if (!det && kindly) { for (uint32_t d : silent["det"]) { ds.push_back(d); } }
         for (uint32_t d : ds) {
           for (int many = 0; many < (ClassOf(n) == "kind" && !have.contains("@PLURAL") ? 2 : 1); many++) {
             std::vector<Mem> all = ws;
@@ -2653,7 +2645,6 @@ struct Learned {
         if (!any) { return; }
       }
       c.left--;
-      if (!tally.empty() || std::getenv("TAI_GOTS")) { tally[kind + " " + role]++; }  //FOR TESTING
       auto put = [&](Take k, int end) {
         bool many = k.type == "adj" || k.type == "adv" || k.type == "P";
         std::string mark = k.word.empty() ? k.type : k.type + ":" + k.word;
@@ -2709,7 +2700,6 @@ struct Learned {
     go(i, 0);
     return c.had[key] = out;
   }
-  inline static std::map<std::string, int> tally;  //FOR TESTING
   static uint32_t Gap() { return MkSym(SYM_GAP); }
   std::set<std::pair<uint32_t, bool>> unsaidIn;  //who it's about, not said: in a command?
   std::map<std::string, std::vector<uint32_t>> silent;  //a part: the words it is when it isn't said
@@ -2721,6 +2711,7 @@ struct Learned {
     return t ? Usual(t) : 0;
   }
   uint32_t Literal(const std::string& text, float* cost = nullptr) {  //by its words
+    Fit();
     Keeping words_;
     for (const Lesson& l : lessons) { if (Leaf(l.term) && Lower(l.form) == Lower(text)) { if (cost) { *cost = 0; } return BareAll(l.term); } }  //a word alone: as told
     Forming with(formedTags);
@@ -2739,12 +2730,6 @@ struct Learned {
         float w = g.cost + FORM_W * Misformed(g.term, c.heard, c.tokAt, false) + (k[0] == 't' ? 3 : 0);
         if (w < top.cost) { top = {w, g.term}; }
       }
-    }
-    if (std::getenv("TAI_GOTS")) {  //FOR TESTING
-      for (auto& [k, gs] : c.had) { if (gs.empty()) { continue; } auto& [kind, role, i, j] = k; std::cerr << kind << " " << role << " "; for (int x = i; x < j; x++) { std::cerr << c.toks[x] << " "; } std::cerr << "\n"; for (const Got& g : gs) { std::cerr << "     " << g.cost << " + " << g.forms << "  " << TermStr(BareAll(g.term)) << "\n"; } }
-      for (size_t i = 0; i < c.one.size(); i++) { std::cerr << "TAKE " << c.toks[i]; for (const Take& k : c.one[i]) { std::cerr << "  " << k.type << (k.word.empty() ? " " + TermStr(BareAll(k.t)) : ":" + k.word) << " " << k.cost + k.low; } std::cerr << "\n"; }
-      for (auto& [k, n] : tally) { std::cerr << "STEPS " << k << " " << n << "\n"; }
-      std::cerr << "steps left " << c.left << "\n";
     }
     if (cost) { *cost = top.cost; }
     return top.term ? BareAll(top.term) : 0;
