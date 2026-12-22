@@ -645,10 +645,13 @@ struct Tai {
     std::vector<std::vector<std::string>> ss;
     for (Heard h = ::Hear(english); !h.Done();) { ss.push_back(h.Next()); }
     Reading r;
+    uint32_t had = std::exchange(Parser::stanceOf, 0);
     if (ss.size() == 1) { r = ::Read(ss[0]); }
+    uint32_t stance = std::exchange(Parser::stanceOf, had);
     context = ctx;
     Language(was);
-    return r.full ? CanonTerm(r.terms[0]) : 0;
+    if (!r.full) { return 0; }
+    return stance ? MkApp(Parser::WordOfNode(stance), {CanonTerm(r.terms[0])}) : CanonTerm(r.terms[0]);  //fortunately: a word like any other, to one learning
   }
   bool Teach(const std::string& lang, const std::string& form, const std::string& english) {
     if (std::ifstream(dir + "/lang/" + lang + "/grammar.txt")) { return Fail(false, lang + " has a grammar already"); }
