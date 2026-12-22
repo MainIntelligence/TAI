@@ -164,3 +164,17 @@ order prepositional: head object
 order later: amount adverb
 order relative: head relative clause
 order relative-of: head relative-of owner clause
+
+/* Obligation (Parser.h OBLIGATION, Speak.h): must has no past or future of its own, and a not on it denies what's done
+   (he must not eat), so having to says those (he had to eat, he does not have to eat). What no one is said to have to do
+   is necessary (it is necessary to eat) */
+obliged: have
+obliged-to: to
+after obliged: BARE
+needed: necessary
+needed-it: it
+needed-verb: be
+needed-denied-verb: be
+order needed: it be negation needed comps
+order needed-denied: it be negation needed comps
+order needed-question: be it negation needed comps

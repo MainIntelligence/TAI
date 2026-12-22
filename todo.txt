@@ -1121,12 +1121,26 @@ DONE 2026-12-21 FRENCH OPEN PROBLEMS (tests: Data/translate.txt)
  -TAI.h GLOSSARY: French words the dictionary lacks, from Data/lang/fr/glossary.txt; a guessed adjective after its noun
  -Tests in shares (./tai -test SECTION i/n, test.sh); harm is to who's acted on, not the doer (World::WentBadly)
  PROBLEM: the glossary is a small list (about 140 words); a French word in neither it nor the dictionary is only guessed
- PROBLEM: some English words have no French one: could, would (pouvait, devait aren't read either), snow (says neiger)
- PROBLEM: lequel, laquelle relatives aren't read; il faut isn't (it fauts)
+   (waits for web search, which will replace WordNet: no French WordNet)
+ PROBLEM: some English words have no French one: could, would (pouvait, devait aren't read either), snow (says neiger) (done)
+ PROBLEM: lequel, laquelle relatives aren't read; il faut isn't (it fauts) (done)
  PROBLEM: "do not give me the book" is read as a question in English, so it's translated as one (do not give the book to
-   me is right); "there is not bread" for il n'y a pas de pain
- PROBLEM: a kind's singular (le chien aboie) is read as the dog; aimes-tu les pommes? as the apples
+   me is right); "there is not bread" for il n'y a pas de pain (done)
+ PROBLEM: a kind's singular (le chien aboie) is read as the dog; aimes-tu les pommes? as the apples (done:
+   what its kind is, le chien est un animal; le chien aboie is left as open as the dog barks is)
  PROBLEM: a past participle's agreement with me, te, nous, vous isn't known (the speaker's sex isn't asked)
+   (done: Tai::SexOfTalk, told or heard by agreement; masculine until known)
+DONE 2026-12-21 FRENCH GAPS (tests: Data/translate.txt, tests.txt, say.txt)
+ -Lexicon.h ModalForm (grammar.txt modal could: pouvoir IMPERFECT): could, might, may, should, would, had to by another
+  verb's form; morphology.txt built CONDITIONAL (il mangerait), SUBJUNCTIVE (read as the present)
+ -Parser.h / Speak.h OBLIGATION: must, having to, being necessary, falloir, avoir à are one meaning; a not on the need
+  (does not have to) apart from one on the act (must not)
+ -lequel after a preposition by the thing, qui for someone (grammar.txt relative-piped); auquel, duquel ...
+ -An asked auxiliary's subject is never a gap (do not give me the book: a command); no bread, no dogs
+ -Tai::InGeneral: asked, masses (the dictionary's mass), what a kind's own kind is. snow the thing
+ PROBLEM: a mass is said so only for the dictionary's few marked mass (water, wood, snow): j'aime le lait is the milk
+ PROBLEM: could is ambiguous: pouvait when told, pourrait when asked, whichever was meant; might and pourrait read back could
+ PROBLEM: the passé composé of a modal (il a dû manger, il a pu nager) and on (on mange) aren't read
 FEATURES (World.h): qualities and properties as one feature model
  //PROBLEM: absolute qualities (adjective classes) and properties (World.h PROPERTIES) were two mechanisms: properties all-or-nothing (an exception unlinked the kind), never partial (most dogs bark made none), never named (done: one feature model, World.h FEATURES: FeatureClass, FeatureOf, ClassFor, TellFeature, StatedClass; links with shares estimated by one Count; SlotEntries through partial and none links; Infer's DeriveFeature; one knowledge mask; NamesKind names properties: things that bark are barkers)
  //PROBLEM: relative adjectives (big, old: measured, MEASURES) and denying ones (fake) aren't feature classes (done: every adjective is one; a relative link is against the kind's kind, one per scale, measured, not estimated or had by members; decoys are fake)

@@ -97,6 +97,9 @@ adjective.pre N|mod:N                   \n.#($)(n)
 adjective.pre     ADJ                   #($)
 //Adjectives with a complement: divisible by two, afraid of dogs => divisible(by(2))
 adjective.pp ADJ|pobj:PP                \p.#($)(p)
+//Said of doing something, or of something being so: it is necessary to eat, that you eat (Parser.h OBLIGATION)
+adjective.act     ADJ|obj:(Sto|subj:NP)      \v.#($)(v(_))
+adjective.act     ADJ|obj:Sc                 \c.#($)(c)
 //Measures: an amount before a scale adjective is the value on it: four years old => old(4(PLURAL(year)))
 adjective.measure ADJ|amount:NP                \n.#($)(n)
 //Comparison: bigger than a cat => than(COMPARATIVE(big), a(cat))
@@ -308,6 +311,12 @@ aux.perfect       (S|subj:NP)|obj:(Sen|subj:NP)       \v.\s.#(PERFECT(v(s)))
 aux.have          (Sq|avp:(Sen|subj:NP))|asubj:NP      \s.\v.QUESTION(#(PERFECT(v(s))))
 aux.do            (S|subj:NP)|obj:(Sb|subj:NP)        \v.\s.#(v(s))
 aux.do            (Sq|avp:(Sb|subj:NP))|asubj:NP       \s.\v.QUESTION(#(v(s)))
+
+//Having to: he had to eat, il a à manger => OBLIGED, must in Parser.h Settle (OBLIGATION)
+aux.need          (S|subj:NP)|obj:(Sto|subj:NP)       \v.\s.#(OBLIGED(v(s)))
+//...said of no one (French falloir: il faut manger, il faut que tu manges); no English word has it
+aux.impersonal    (S|subj:NP)|obj:(Sb|subj:NP)        \v.\s.#(NEEDED(v(_)))
+aux.impersonal    (S|subj:NP)|obj:Sc                  \c.\s.#(NEEDED(c))
 
 //Modals don't inflect (class "modal", not a verb class), so they never get PRESENT/PAST
 modal             (S|subj:NP)|modal:(Sb|subj:NP)        \v.\s.$(v(s))

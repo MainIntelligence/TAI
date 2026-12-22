@@ -643,3 +643,51 @@ certaines: certain DET/fp
 aucune: aucun DET/f
 vos: votre DET/p; votre DET/fp
 yeux: œil PLURAL
+
+/******************** SUBJUNCTIVE (READ) ***********************/
+//Those not built from the ils form (morphology.txt)
+sois: être SUBJUNCTIVE/1; être SUBJUNCTIVE/2
+soit: être SUBJUNCTIVE/3
+soyons: être SUBJUNCTIVE/1p
+soyez: être SUBJUNCTIVE/2p
+soient: être SUBJUNCTIVE/3p
+aie: avoir SUBJUNCTIVE/1
+aies: avoir SUBJUNCTIVE/2
+ait: avoir SUBJUNCTIVE/3
+ayons: avoir SUBJUNCTIVE/1p
+ayez: avoir SUBJUNCTIVE/2p
+aient: avoir SUBJUNCTIVE/3p
+aille: aller SUBJUNCTIVE/1; aller SUBJUNCTIVE/3
+ailles: aller SUBJUNCTIVE/2
+aillent: aller SUBJUNCTIVE/3p
+fasse: faire SUBJUNCTIVE/1; faire SUBJUNCTIVE/3
+fasses: faire SUBJUNCTIVE/2
+fassions: faire SUBJUNCTIVE/1p
+fassiez: faire SUBJUNCTIVE/2p
+fassent: faire SUBJUNCTIVE/3p
+sache: savoir SUBJUNCTIVE/1; savoir SUBJUNCTIVE/3
+saches: savoir SUBJUNCTIVE/2
+sachions: savoir SUBJUNCTIVE/1p
+sachiez: savoir SUBJUNCTIVE/2p
+sachent: savoir SUBJUNCTIVE/3p
+puisse: pouvoir SUBJUNCTIVE/1; pouvoir SUBJUNCTIVE/3
+puisses: pouvoir SUBJUNCTIVE/2
+puissions: pouvoir SUBJUNCTIVE/1p
+puissiez: pouvoir SUBJUNCTIVE/2p
+puissent: pouvoir SUBJUNCTIVE/3p
+veuille: vouloir SUBJUNCTIVE/1; vouloir SUBJUNCTIVE/3
+veuilles: vouloir SUBJUNCTIVE/2
+veuillent: vouloir SUBJUNCTIVE/3p
+
+/******************** IMPERSONAL ***********************/
+faut: falloir PRESENT/3
+fallu: falloir PARTICIPLE
+faudra: falloir FUTURE/3
+faudrait: falloir CONDITIONAL/3
+fallait: falloir IMPERFECT/3
+faille: falloir SUBJUNCTIVE/3
+
+/******************** RELATIVE ***********************/
+laquelle: lequel DET/f
+lesquels: lequel DET/p
+lesquelles: lequel DET/fp

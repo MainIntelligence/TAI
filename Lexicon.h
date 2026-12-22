@@ -54,6 +54,7 @@ inline bool ClassFits(const std::string& need, const std::string& cls) {
   if (need.empty()) { return true; }
   if (need == "verb") { return IsVerbClass(cls); }
   if (need == "nonverb") { return !IsVerbClass(cls); }
+  if (need == "determiner" && cls == "relative") { return true; }  //laquelle: lequel agrees so too
   if (need == "determiner" && cls == "wh") { return true; }  //quelle: quel agrees as a determiner does (French; no English word has the need)
   return need == cls;
 }
@@ -74,7 +75,7 @@ inline bool AddTag(Analysis& a, const std::string& qtag) {
   }
   if (tag == "PLURAL") { need = "thing"; }
   //else if (tag == "PRESENT" || tag == "PAST" || tag == "BARE" || tag == "PARTICIPLE" || tag == "ING") { need = "verb"; }
-  else if (tag == "PRESENT" || tag == "PAST" || tag == "BARE" || tag == "PARTICIPLE" || tag == "ING" || tag == "IMPERFECT" || tag == "IMPERATIVE" || tag == "FUTURE") { need = "verb"; }
+  else if (tag == "PRESENT" || tag == "PAST" || tag == "BARE" || tag == "PARTICIPLE" || tag == "ING" || tag == "IMPERFECT" || tag == "IMPERATIVE" || tag == "FUTURE" || tag == "CONDITIONAL" || tag == "SUBJUNCTIVE") { need = "verb"; }
   else if (tag == "COMPARATIVE" || tag == "SUPERLATIVE") { need = "adjective"; }
   else { return false; }
   if (!a.need.empty() && a.need != need) { return false; }
@@ -84,6 +85,7 @@ inline bool AddTag(Analysis& a, const std::string& qtag) {
   else if (tag == "ING") { a.swap = CAT_SING; }
   else if (tag == "IMPERATIVE") { a.swap = CAT_SB; }  //mange, mangez: a bare verb, as a command is
   else if (tag == "IMPERFECT") { a.tags.push_back(syms.Get("PROGRESSIVE")); a.tags.push_back(syms.Get("PAST")); }  //il courait: he was running (states: Parser.h Settle)
+  else if (tag == "SUBJUNCTIVE") { a.tags.push_back(syms.Get("PRESENT")); }  //il faut que tu manges: read as the present, never said
   else { a.tags.push_back(syms.Get(tag)); }
   return true;
 }
@@ -198,6 +200,47 @@ struct Lexicon {
      (English lists 1 and 3 for be: are is *) */
   struct Finite { std::string verb, tense, person = "*", form; };
   std::vector<Finite> finites;
+  /* A modal a language has no word of its own for, only another's form (grammar.txt modal MODAL WHEN: VERB FORM: modal
+     could: pouvoir IMPERFECT, il pouvait nager), read and said. when: PAST or FUTURE, the modal in that tense (il devait
+     manger: he had to eat); asked, said so in a question (pourrais-tu ...?). VERB -: the clause's own verb takes the form
+     (would: il mangerait) */
+  struct ModalForm { std::string modal, when, verb, form; };
+  std::vector<ModalForm> modals;
+  const ModalForm* ModalSaid(const std::string& modal, const std::string& when, bool asked) const {
+    for (int k = asked ? 0 : 1; k < 2; k++) {
+      for (const ModalForm& m : modals) { if (m.modal == modal && m.when == (k ? when : "asked")) { return &m; } }
+    }
+    return nullptr;
+  }
+  //The form a finite analysis' tags stand for: CONDITIONAL, IMPERFECT ... "" if none
+  static std::string TagForm(const Analysis& a) {
+    if (a.tags.size() == 2 && syms.Name(a.tags[0]) == "PROGRESSIVE" && syms.Name(a.tags[1]) == "PAST") { return "IMPERFECT"; }
+    return a.tags.size() == 1 ? syms.Name(a.tags[0]) : "";
+  }
+  //The modals lemma's form says (pouvait: could), the first listed
+  void ModalItems(std::vector<LexItem>& items, const WordType& wt, const Analysis& a, float w) {
+    std::string f = TagForm(a), err;
+    for (const ModalForm& m : modals) {
+      if (m.verb != a.lemma || m.form != f) { continue; }
+      uint32_t n = tree.Find(m.modal, err), s = n ? tree.nodes[n].name : 0;
+      if (!s) { return; }
+      size_t from = items.size();
+      AddSenses(items, wt, tree.senses[s].sym, s, Analysis{a.lemma}, w);
+      if (m.when != "PAST" && m.when != "FUTURE") { return; }
+      std::function<uint32_t(uint32_t)> in = [&](uint32_t t) -> uint32_t {  //must(x) => PAST(must(x))
+        Term x = terms.Get(t);
+        if (x.k == TK::Lam) { return MkLam(x.v, in(x.args[0])); }
+        if (x.k != TK::App) { return t; }
+        Term h = terms.Get(x.args[0]);
+        if (h.k == TK::Sym && h.s == s) { return MkApp(MkSym(syms.Get(m.when)), {t}); }
+        std::vector<uint32_t> as;
+        for (int i = 1; i < x.args.size(); i++) { as.push_back(in(x.args[i])); }
+        return MkApp(x.args[0], as);
+      };
+      for (size_t i = from; i < items.size(); i++) { items[i].term = in(items[i].term); }
+      return;
+    }
+  }
   std::map<std::string, std::vector<std::string>> orders;  //word order (Speak.h WORD ORDER): order statement: pre subject group ...
   std::map<std::string, std::string> afterForm;            //after perfect: PARTICIPLE
   std::map<std::string, std::vector<std::string>> joined;   //joined 's: has is (words joined to the one before: JOINED)
@@ -217,6 +260,7 @@ struct Lexicon {
     registered.clear();
     roles.clear();
     finites.clear();
+    modals.clear();
     orders.clear();
     afterForm.clear();
     return ForLines(path, [&](const std::string& line, int) {
@@ -267,6 +311,13 @@ struct Lexicon {
         for (std::string w; ws >> w;) { slots.push_back(w); }
         if (slots.empty()) { return false; }
         if (role == "order") { orders[name] = slots; } else { afterForm[name] = slots[0]; }
+        return true;
+      }
+      if (role == "modal") {  //modal must PAST: devoir IMPERFECT
+        ModalForm m;
+        if (!(hs >> m.modal) || !(ws >> m.verb >> m.form)) { return false; }
+        hs >> m.when;
+        modals.push_back(m);
         return true;
       }
       if (role == "finite") {
@@ -642,7 +693,7 @@ struct Lexicon {
 
   bool HasClass(const std::string& lemma, const std::string& need) {
     for (uint32_t s : tree.WordSenses(lemma, language)) {
-      for (auto [ti, wt] : tree.senses[s].types) { if (ClassFits(need, wtypes.types[ti].cls)) { return true; } }
+      for (auto [ti, wt] : tree.senses[s].types) { if (ClassFits(need, wtypes.types[ti].cls) || (need == "verb" && !modals.empty() && wtypes.types[ti].cls == "modal")) { return true; } }  //pouvait: a modal's form (ModalForm)
     }
     return false;
   }
@@ -1460,6 +1511,7 @@ struct Lexicon {
           else if (wtypes.types[ti].cls == "modal" && a.need == "verb" && !a.swap && a.tags.size() == 1 && InRole("modal-forms", syms.Name(a.tags[0]))) {
             AddSenses(items, wtypes.types[ti], x.sym, s, Analysis{a.lemma}, w);  //va, peut: a modal agreeing with its subject, its tense the modal's own (grammar.txt modal-forms)
           }
+          else if (wtypes.types[ti].cls == "modal" && a.need == "verb" && !a.swap) { ModalItems(items, wtypes.types[ti], a, w); }  //pouvait, devrait
         }
       }
     }

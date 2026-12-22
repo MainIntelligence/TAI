@@ -460,6 +460,7 @@ void RunTreeTests(Tally& t) {
     if (!tree.senses[s].live || !NamedByGerund(tree.senses[s].types)) { continue; }
     uint32_t n = tree.senses[s].node;
     bool any = false;
+    if (tree.senses[s].lang) { for (auto [ti, w] : tree.senses[tree.nodes[n].name].types) { any |= wtypes.types[ti].cls == "modal"; } }  //falloir: French's verb for must
     for (uint32_t o : tree.nodes[n].syns) { if (Gerund(Lower(tree.Spell(o))) == tree.Name(n)) { any = true; } }
     if (!any || tree.IsCanon(s)) { gernames = false; std::cout << "  not gerund-named: " << tree.Spell(s) << "\n"; }
   }
@@ -789,6 +790,14 @@ void RunApiTests(Tally& t, const std::string& dir) {
       for (const std::string& x : fs) { got += x + " "; }
       tai.Language("en");
       tai.Forget();
+      //Modals by another's form, obligation, and agreement with who's talking (Lexicon.h ModalForm, Parser.h OBLIGATION, HearSex)
+      tai.Language("fr");
+      std::string cond = lex.FormOf("manger", "CONDITIONAL/3") + " " + lex.FormOf("pouvoir", "CONDITIONAL/1p") + " " + lex.FormOf("voir", "CONDITIONAL/3p");
+      tai.Translate("je suis fatiguée");
+      char sex = tai.SexOfTalk(false);
+      tai.Language("en");
+      tai.Forget();
+      t.Check(cond == "mangerait pourrions verraient" && sex == 'f', "French conditional; agreement tells the speaker's sex", cond + " " + std::string(1, sex ? sex : '0'));
       t.Check(got == "mangeait courions était va vues " && dogs == "PRESENT(aboyer(le(PLURAL(chien))))" , "French forms built on other forms", got + "/ " + dogs);
       tree = t3;
     }

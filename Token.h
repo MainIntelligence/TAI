@@ -40,7 +40,7 @@ inline bool HyphenSubject(const std::string& verb, const std::string& pron) {
   if (!lex.InRole("hyphen-subject", pron)) { return false; }
   std::string key = lex.InRole("first-plural", pron) ? "1p" : lex.InRole("second-plural", pron) ? "2p" : "";
   if (key.empty() || !lex.InRole("clitic-order-after", pron)) { return true; }  //tu, il: only ever subjects
-  for (const char* f : {"PRESENT/", "IMPERFECT/", "FUTURE/"}) { if (lex.IsForm(verb, f + key)) { return true; } }
+  for (const char* f : {"PRESENT/", "IMPERFECT/", "FUTURE/", "CONDITIONAL/"}) { if (lex.IsForm(verb, f + key)) { return true; } }
   return false;  //donnez-nous, donne-nous: to us
 }
 inline bool PushCommand(std::vector<std::string>& out, const std::string& w) {
