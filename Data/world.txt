@@ -178,6 +178,20 @@ reply: the dog only ran. did the dog bark? did the dog run? => No, the dog did n
 reply: Mr Smith ran. is Smith male? did Smith run? => Yes, Mr Smith is male. Yes, Mr Smith ran.
 reply: the kid ran. did the child run? => Yeah, the kid ran.
 reply: the child ran. did the child run? => Yes, the child ran.
+//address: you is whoever's named; sir / madam is who's answered, and their sex; Mrs / Miss say whether married
+reply: [Mary] John, you are tall. [Sue] is John tall? => Yes, John is tall.
+reply: [Mary] can you help me? [John] yes, madam. [Sue] is Mary female? => I do not know. Yes, Mary is female.
+reply: Mrs Smith ran. is Smith married? => Yes, Mrs Smith is married.
+reply: Miss Jones ran. is Jones married? => No, Miss Jones is not married.
+//register: grammar words (whom) count with their own sentence; rude isn't answered in kind
+reply: my father bought a car. to whom did you talk? did my father buy a car? => Yes, your father purchased a car.
+reply: the mutt bit my kid. did the dog bite the child? => Yes, the dog bit your child.
+//attitude (ATTITUDE): a stance is the speaker's feeling and recounted; praise of what went badly is sarcasm, met with sympathy
+fortunately the dog ran. the cat ran. => Fortunately, the dog ran. The cat ran.
+my car broke. that is great. => Your car broke. That is great.
+reply: my car broke. that is great. is that bad? => I am sorry. Yes, that is bad.
+feels: unfortunately the wolf ate my pig. hopefully it will rain. => The wolf ate your pig: your pig sad, you sad | It will rain: you hopeful
+attitudes: my car broke. that is great. sadly the dog ran. => That is bad. {sarcastic:great} 0.7 | The dog ran. {stance:sadly}
 //speech acts: a request is done, a question answered, as if said plainly; a request it can't take is answered as asked
 reply: can you say less? could you tell me what a dog is? I wonder what a dog is => A dog is an animal. A dog is an animal.
 reply: the dog ran. did the dog run, sir? => Yes, the dog ran.
@@ -709,6 +723,7 @@ story: [Mary] birds fly. a penguin is a bird. a penguin does not fly. you are pe
 turns: a zorp is a tool. => What is a zorp used for?
 //asked as warmth has it: politely and indirectly when warm (World.h SPEECH ACTS, Tai::AskFlavor)
 turns: be empathetic. a zorp is a tool. => Could you tell me what a zorp is used for?
+turns: I purchased a car. a zorp is a tool. => Could you tell me what a zorp is used for?
 turns: you are pedantic. a zorp is a tool. => 
 turns: you are pedantic. I want to build a zorp. a zorp is a tool. => What is a zorp used for?
 turns: Tweety is a bird. birds fly. => Tweety flies.

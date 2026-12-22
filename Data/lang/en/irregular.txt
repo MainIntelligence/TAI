@@ -51,6 +51,8 @@ wrote: write PAST
 written: write PARTICIPLE
 ate: eat PAST
 eaten: eat PARTICIPLE
+broke: break PAST
+broken: break PARTICIPLE
 drank: drink PAST
 drunk: drink PARTICIPLE
 sang: sing PAST
@@ -66,6 +68,8 @@ stood: stand PAST; stand PARTICIPLE
 
 /******************** NOUNS ***********************/
 children: child PLURAL
+//Titles: Mrs is its own word, not more than one Mr
+Messrs: Mr PLURAL
 men: man PLURAL
 women: woman PLURAL
 

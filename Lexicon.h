@@ -148,10 +148,12 @@ struct Lexicon {
   std::map<std::string, std::vector<std::string>> joined;   //joined 's: has is (words joined to the one before: JOINED)
   struct Fused { std::string form, reg; std::vector<std::string> words; };
   std::vector<Fused> fused;  //fused gonna casual: going to (words said as one in a register: FUSED)
+  std::map<std::string, std::string> registered;  //register formal: whom (grammar words of a register: FUSED)
   bool joining = false;  //looking up a joined form's own senses
   bool LoadGrammar(const std::string& path) {
     joined.clear();
     fused.clear();
+    registered.clear();
     roles.clear();
     finites.clear();
     orders.clear();
@@ -168,6 +170,13 @@ struct Lexicon {
         std::vector<std::string>& r = joined[Lower(form)];
         for (std::string w; ws >> w;) { r.push_back(Lower(w)); }
         return !r.empty();
+      }
+      if (role == "register") {  //register formal: whom
+        std::string reg;
+        if (!(hs >> reg)) { return false; }
+        bool any = false;
+        for (std::string w; ws >> w; any = true) { registered[Lower(w)] = reg; }
+        return any;
       }
       if (role == "fused") {  //fused gonna casual: going to
         Fused f;
@@ -230,6 +239,12 @@ struct Lexicon {
   /* FUSED: words said as one in a register (grammar.txt fused FORM REGISTER: WORDS: gonna casual: going to; ain't
      casual: is not, and am not, are not on lines after): heard as the first line's words (Token.h PushWord), said so
      where the words come together in a clause marked with the register (Speak.h REGISTER, Fuse) */
+  //The register a word heard is in by the grammar (register formal: whom), or as a fused form (wanna: casual), "" if none
+  std::string RegisterOf(const std::string& w) const {
+    if (auto it = registered.find(Lower(w)); it != registered.end()) { return it->second; }
+    const Fused* f = FusedForm(w);
+    return f ? f->reg : "";
+  }
   const Fused* FusedForm(const std::string& form) const {
     for (const Fused& f : fused) { if (f.form == Lower(form)) { return &f; } }
     return nullptr;

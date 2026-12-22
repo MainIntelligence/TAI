@@ -100,3 +100,6 @@ could you sit? => Sit.
 I wonder what a hammer is for => What is a hammer for?
 tell me what a hammer is for => Tell me what a hammer is for.
 sit down, John => Sit down, John.
+tell me the story about the wolf => Tell me the story about the wolf.
+Mr Smith and Mr Jones ran => Mr Smith and Mr Jones ran.
+fortunately the dog ran => The dog ran.

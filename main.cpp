@@ -226,7 +226,7 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     size_t arrow = line.find("=>");
     if (line.empty() || line.starts_with("//") || arrow == std::string::npos) { continue; }
     std::string input = line.substr(0, arrow), want = line.substr(arrow + 2), mode;
-    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:", "turns:", "thinking:", "personality:", "implies:", "forget:", "feels:", "expects:", "whys:", "explains:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
+    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:", "turns:", "thinking:", "personality:", "implies:", "forget:", "feels:", "attitudes:", "expects:", "whys:", "explains:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
     while (!input.empty() && input.back() == ' ') { input.pop_back(); }
     while (!input.empty() && input.front() == ' ') { input.erase(0, 1); }
     while (!want.empty() && std::isspace((unsigned char)want.front())) { want.erase(0, 1); }
@@ -284,6 +284,8 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
       for (const std::string& c : tai.Outlook()) { got += (got.empty() ? "" : " | ") + c; }
     } else if (mode == "feels:") {  //what told events did to whom (World.h EMOTIONS)
       for (const std::string& c : tai.Emotions()) { got += (got.empty() ? "" : " | ") + c; }
+    } else if (mode == "attitudes:") {  //what was told with a stance or sarcastically (World.h ATTITUDE)
+      for (const std::string& c : tai.Attitudes()) { got += (got.empty() ? "" : " | ") + c; }
     } else if (mode == "implies:") {  //what its conclusions imply, thought (World.h SHARING)
       for (const std::string& c : tai.Implications()) { got += (got.empty() ? "" : " | ") + c; }
     } else if (mode == "personality:") {  //its traits after the text, in the situation it's in (World.h PERSONALITY)
@@ -714,7 +716,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
       bool bin = tb.FromBytes(tree.Bytes()) && tb.Spell(tb.WordFor(tb.Find("cat", tai.err), tb.LangOf("fr"))) == "chat";
       bool lang = tai.Language("fr") && tai.Language() == "fr";
       tai.Language("en");
-      t.Check(w1 && ws == "dog (en), chien (fr)" && cf == "chat" && ce == "cat" && unknown && text && bin && lang, "Word / Words / Called / Language: words of other languages for the same concepts; read only in the language read; kept in both forms",
+      t.Check(w1 && ws == "dog (en), mutt (en), chien (fr)" && cf == "chat" && ce == "cat" && unknown && text && bin && lang, "Word / Words / Called / Language: words of other languages for the same concepts; read only in the language read; kept in both forms",
               ws + " / " + cf + " / " + (rd.empty() ? "" : rd[0]) + " / " + std::to_string(text) + std::to_string(bin));
       tree = t2;
     }

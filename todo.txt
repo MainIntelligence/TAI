@@ -995,8 +995,8 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //  Extract comes nearest without it (done: contrast on an adjective's phrase stresses the adjective)
  //PROBLEM: only told twice of one fact (only the dog ran. the dog only ran) keeps the last (done: Fact.onlys, each
  //  broken on its own, World::OnlyBreaks per only)
- PROBLEM: only on an object (the dog hit only the ball) reads but World asks only of referents in the hole, not who did
-   it to what else
+ //PROBLEM: only on an object (the dog hit only the ball) reads but World asks only of referents in the hole, not who did
+ //  it to what else (done: it was right: did the cat hit the ball? isn't the hole's, so not known)
  //PROBLEM: he / she said back of a name is what World or WordNet knows; a name neither knows (Zorbina, read alone by
  //  -flavor) gets its sex only from the World of the same run (done: Parser::heardSex, what a pronoun took it up as)
  PROBLEM: speech's stress is pitch and length; written stress (*dog*) stands in for it until the user adds speech
@@ -1006,28 +1006,42 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //PROBLEM: register is a word's only: constructions (gonna, ain't, whom) and contractions as casual, and a listener's
  //  register from more than their last such word (done: grammar.txt fused, Lexicon.h FUSED, read expanded, said under
  //  casual (Speak::Fuse); World::NoteRegister counts a sentence's, a strict majority)
- PROBLEM: whom isn't formal, nor contractions casual; fused forms are counted with the next sentence absorbed
+ //PROBLEM: whom isn't formal, nor contractions casual; fused forms are counted with the next sentence absorbed (done:
+ //  grammar.txt register formal: whom; Heard.regs per token, each sentence its own: regsHeard)
+ PROBLEM: contractions (don't, I'd) aren't casual: they're neutral in most speech, casual only beside formal words
  //PROBLEM: few register words; WordNet doesn't mark register (done: reside obtain depart inquire residence formal,
  //  folks buddy casual; WordNet's usage domains, colloquialism slang casual, disparagement obscenity rude: a register's
  //  usage prop, Tai::UsageRegister, Tai::UsageOf; looked-up words take it)
- PROBLEM: no rude words in the dictionary itself
+ //PROBLEM: no rude words in the dictionary itself (done: mutt, brat; replies never rude, ReplyFlavor)
  //PROBLEM: please only on a command; can you please ...? / would you kindly ...? wait for phase 4 (speech acts);
  //  politeness isn't chosen by warmth (done: phase 4, form mark pleasing; asking by warmth: Tai::AskFlavor)
- PROBLEM: politeness isn't chosen by who's listening (a stranger, a child), only by warmth; would you kindly ...? isn't read
+ //PROBLEM: politeness isn't chosen by who's listening (a stranger, a child), only by warmth; would you kindly ...? isn't read
+ //  (done: polite to whoever talks formally, Tai::AskFlavor; kindly's register opened by asked and pleasing together,
+ //  Extract probes what the choices made open; choices only on the meaning's own terms)
+ PROBLEM: politeness to strangers or children isn't chosen (who they are to it isn't known)
  //PROBLEM: a title without a name (yes, sir; thank you, madam: a vocative) isn't read; Dr / Professor are kinds, not
  //  titles (done: VOCATIVE(utterance, who), Parser::Close, VOC_PEN, VOC_COMMA_W; sir madam thing.address; form mark
  //  early-address; Dr Professor titles)
- PROBLEM: Mrs / Miss say more than Ms (married) and are only its words; who's addressed isn't taken as the listener,
-   nor sir / madam as their sex
+ //PROBLEM: Mrs / Miss say more than Ms (married) and are only its words; who's addressed isn't taken as the listener,
+ //  nor sir / madam as their sex (done: marital (single) married unmarried, Mrs Miss titles that link one, a trait
+ //  of the referent; World.h ADDRESS: you is whoever's named, sir / madam whoever's answered, and their sex)
  //PROBLEM: FLAVOR phase 4: speech acts (can you X: a request, indirect; World picks literal or meant; polite by warmth)
  //  (done: Parser.h SPEECH ACTS, Meant, literal; indirect's values asked wanted wondered (marks with values, Extract
  //  maps them); form marks willing pleasing; Speak.h SPEECH ACTS Literal; World answers as asked a request nothing
  //  takes; Tai::AskFlavor: could you tell me ...? when warm)
- PROBLEM: indirect acts are a fixed list (can / could / will / would you, I want you to, I want to know, I wonder,
-   can you tell me); hints (it's cold in here: close the window) and would you mind ...? aren't read; a request the
-   mind could do (can you tell me a story?) isn't done, only answered
- PROBLEM: FLAVOR phase 5: attitude (sarcasm and irony as guesses, emphasis, stance; recounting as said)
- PROBLEM: facts don't keep the flavor they were said with (Flavor.h)
+ //PROBLEM: indirect acts are a fixed list (can / could / will / would you, I want you to, I want to know, I wonder,
+ //  can you tell me); hints (it's cold in here: close the window) and would you mind ...? aren't read; a request the
+ //  mind could do (can you tell me a story?) isn't done, only answered (done: would / do you mind X-ing?,
+ //  indirect:minded; can you tell me the story ...? is told: World's story requests take the meant command)
+ PROBLEM: hints (it's cold in here: close the window) aren't read: what would help the speaker isn't inferred from a
+   state they mention
+ //PROBLEM: FLAVOR phase 5: attitude (sarcasm and irony as guesses, emphasis, stance; recounting as said) (done:
+ //  stance adverbs, flavor stance:fortunately, mid-stance; World.h ATTITUDE: Fact.said, the speaker's feeling, recounted
+ //  so; sarcasm a guess, praise of what went badly, sarcastic:great, SARCASM_SURE, sympathy; Tai::Attitudes)
+ //PROBLEM: facts don't keep the flavor they were said with (Flavor.h) (done: attitude marks, Fact.said)
+ PROBLEM: facts keep only attitude (stance, sarcasm), not register or information structure: recounts are neutral
+ PROBLEM: sarcasm is read only as praise of what went badly; irony of other kinds (what a lovely day, when it rains;
+   yeah right; overstatement) and its tone of voice aren't; a bare great. after a story sentence is heard as part of it
  FEATURES (World.h): qualities and properties as one feature model
  //PROBLEM: absolute qualities (adjective classes) and properties (World.h PROPERTIES) were two mechanisms: properties all-or-nothing (an exception unlinked the kind), never partial (most dogs bark made none), never named (done: one feature model, World.h FEATURES: FeatureClass, FeatureOf, ClassFor, TellFeature, StatedClass; links with shares estimated by one Count; SlotEntries through partial and none links; Infer's DeriveFeature; one knowledge mask; NamesKind names properties: things that bark are barkers)
  //PROBLEM: relative adjectives (big, old: measured, MEASURES) and denying ones (fake) aren't feature classes (done: every adjective is one; a relative link is against the kind's kind, one per scale, measured, not estimated or had by members; decoys are fake)

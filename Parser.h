@@ -954,6 +954,18 @@ struct Parser {
     if (a.size() == 1 && hx.k == TK::Sym && !hx.s && syms.Name(hx.v) == "QUESTION") {  //isn't the dog big?, wasn't it the dog that ...?
       if (uint32_t u = Undeny(a[0]); u != a[0]) { a[0] = Settle(u); }
     }
+    if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.Is(tree.senses[hx.s].node, CORE(titled))) {  //Mr Smith and Mr Jones: a title is its name's, not the and's
+      Term c = terms.Get(a[0]);
+      if (c.k == TK::App && c.args.size() >= 3 && NodeOfSym(c.args[0]) == CORE(and_) && IsNameSym(c.args[1])) {
+        std::vector<uint32_t> ca(c.args.begin() + 1, c.args.end());
+        ca[0] = MkApp(h, {ca[0]});
+        return MkApp(c.args[0], ca);
+      }
+    }
+    if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.IsAnc(tree.senses[hx.s].node, CORE(stance_adverb)) && IsClausal(a[0])) {  //fortunately the dog ran: the dog ran, glad of it (Speak.h ATTITUDE)
+      stanceOf = tree.senses[hx.s].node;
+      return a[0];
+    }
     if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(even_focus)) { return a[0]; }
     if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(please)) { return a[0]; }  //please sit: sit, polite (Speak.h POLITENESS)  //even the dog: the dog, emphasized (Speak.h CONTRAST AND EMPHASIS)
     if (a.size() == 2 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(as_for) && IsClausal(a[0])) {  //as for the dog, it ran
@@ -976,9 +988,11 @@ struct Parser {
        I want you to X                       COMMAND(X)            wanted
        I want to know Q                      Q                     wanted
        I wonder Q                            Q                     wondered
+       would / do you mind X-ing?            COMMAND(X)            minded (would: willing)
      A whole utterance only (he said I want you to sit stays). The literal reading is kept (literal): what's meant is
      a guess, and World picks (can you swim? asks whether it can: World.h SPEECH ACTS) */
   static inline std::map<uint32_t, uint32_t> literal;  //meant => the reading as said, for utterances read as another act
+  static inline uint32_t stanceOf = 0;  //the stance adverb Settle took off what was read last (fortunately: World keeps it, ATTITUDE)
   static bool IsNode(uint32_t t, uint32_t n) { return n && NodeOfSym(t) == n; }
   static bool Modal(uint32_t h) { return IsNode(h, CORE(can)) || IsNode(h, CORE(could)) || IsNode(h, CORE(would)); }
   //The clause asked of you (can you X?, will you X?): X, 0 if it isn't one
@@ -1006,6 +1020,20 @@ struct Parser {
     if (to.k != TK::App || to.args.size() != 2 || !IsNode(to.args[1], CORE(me))) { return 0; }
     return c.args[2];
   }
+  //X, if t is would / do you mind X-ing? (mind(you, GERUND(X))), else 0
+  static uint32_t MindedOf(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k != TK::App || x.args.size() != 2 || syms.Name(terms.Get(x.args[0]).v) != "QUESTION") { return 0; }
+    Term m = terms.Get(x.args[1]);
+    if (m.k != TK::App || m.args.size() != 2) { return 0; }
+    bool tensed = terms.Get(m.args[0]).k == TK::Sym && !terms.Get(m.args[0]).s && syms.Name(terms.Get(m.args[0]).v) == "PRESENT";
+    if (!tensed && !IsNode(m.args[0], CORE(would))) { return 0; }
+    Term c = terms.Get(m.args[1]);
+    if (c.k != TK::App || c.args.size() != 3 || NodeOfSym(c.args[0]) != CORE(minding) || !IsNode(c.args[1], CORE(you))) { return 0; }
+    Term g = terms.Get(c.args[2]);
+    if (g.k != TK::App || g.args.size() != 2 || syms.Name(terms.Get(g.args[0]).v) != "GERUND") { return 0; }
+    return Swap(g.args[1], MkSym(SYM_GAP), c.args[1]);
+  }
   //What t, a whole utterance, means as an act: COMMAND(X) or a question asked another way; t if it's said plainly
   static uint32_t Meant(uint32_t t) {
     Term x = terms.Get(t);
@@ -1014,7 +1042,8 @@ struct Parser {
       return m == x.args[1] ? t : MkApp(x.args[0], {m, x.args[2]});
     }
     uint32_t out = 0;
-    if (uint32_t c = AskedOfYou(t)) {
+    if (uint32_t c = MindedOf(t)) { out = MkApp(MkSym(SYM_COMMAND), {c}); }  //would you mind closing the door?
+    else if (uint32_t c = AskedOfYou(t)) {
       if (uint32_t q = ToldMe(c)) { out = q; }  //can you tell me what a hammer is for?
       else { out = MkApp(MkSym(SYM_COMMAND), {c}); }  //can you sit?
     }
@@ -1665,6 +1694,8 @@ struct Heard {
   std::vector<bool> rise;         //the voice rose after this token (before it, when the grammar says a rise before its sentence: Parser::RoseAt)
   std::vector<bool> pause;        //the speaker paused after this token (a written . or !)
   std::vector<bool> comma;        //a short pause before this token (a written ,: grammar.txt comma), inside a sentence
+  std::vector<std::string> regs;  //the register this token is said in by grammar (whom: formal; a fused form's first word: wanna casual), "" if none
+  std::vector<std::string> lastRegs;  //Next's sentence's registers by its words (World::NoteRegister, through regsHeard)
   int at = 0;                     //the next sentence starts here
 
   bool Done() const { return at >= toks.size(); }
@@ -1675,9 +1706,11 @@ struct Heard {
     if (n <= 0) { n = toks.size() - at; }
     //std::vector<std::string> out(toks.begin() + at, toks.begin() + at + n);
     std::vector<std::string> out;  //its words, its commas between them (Parser::Parse hears them as pauses)
+    lastRegs.clear();
     for (int i = at; i < at + n; i++) {
       if (i > at && comma[i]) { out.push_back(lex.RoleWord("comma")); }
       out.push_back(toks[i]);
+      if (i < regs.size() && !regs[i].empty()) { lastRegs.push_back(regs[i]); }
     }
     at += n;
     //if (rise[at - 1]) { out.push_back("?"); }
@@ -1695,7 +1728,12 @@ inline bool Unknown(const std::string& tok) {
 inline Heard Hear(const std::string& text) {
   Heard h;
   bool risen = false, commaed = false;
-  for (const std::string& w : lex.Phrases(lex.Numbers(Tokenize(text, true)))) {
+  std::string fusedReg;  //a fused form's register, for the word it starts (wanna: want)
+  markFused = true;
+  std::vector<std::string> words = Tokenize(text, true);
+  markFused = false;
+  for (const std::string& w : lex.Phrases(lex.Numbers(words))) {
+    if (!w.empty() && w[0] == FUSED_MARK) { fusedReg = lex.RegisterOf(w.substr(1)); continue; }
     //if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; } continue; }
     //if (w == "?") { if (!h.rise.empty()) { h.rise.back() = true; h.pause.back() = true; } continue; }  //a voice rises, then stops: how did the pig feel? how did the wolf feel?
     if (lex.InRole("rise", w)) {  //a voice rises, then stops: how did the pig feel? how did the wolf feel? (grammar.txt rise)
@@ -1714,6 +1752,8 @@ inline Heard Hear(const std::string& text) {
     //  continue;
     //}
     h.toks.push_back(w);
+    h.regs.push_back(!fusedReg.empty() ? fusedReg : lex.RegisterOf(w));  //wanna, whom
+    fusedReg.clear();
     h.rise.push_back(risen);
     risen = false;
     h.pause.push_back(false);

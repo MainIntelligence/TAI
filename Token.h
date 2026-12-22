@@ -29,7 +29,10 @@ inline std::string UncontractNot(const std::string& low) {
   for (size_t i = 0; i + 1 < jw.size(); i += 2) { if (low == jw[i + 1]) { return jw[i]; } }
   return low.substr(0, low.size() - end.size());
 }
-inline std::vector<std::string> fusedHeard;  //fused forms heard (wanna), till World notes the register they're in (World::NoteRegister)
+//inline std::vector<std::string> fusedHeard;  //fused forms heard (wanna), till World notes the register they're in (World::NoteRegister)
+inline std::vector<std::string> regsHeard;  //registers the sentence being taken in has by its words (wanna, whom: Heard), till World notes them (World::NoteRegister)
+inline bool markFused = false;                 //Hear: a fused form leaves its mark before its words (FUSED_MARK + form), so its sentence knows it
+constexpr char FUSED_MARK = '\x01';
 inline void PushWord(std::vector<std::string>& out, const std::string& w) {
   if (w.empty()) { return; }
   std::string low = Lower(w);
@@ -41,8 +44,9 @@ inline void PushWord(std::vector<std::string>& out, const std::string& w) {
   //  return;
   //}
   if (const Lexicon::Fused* f = lex.FusedForm(low)) {  //gonna => going to (Lexicon.h FUSED)
+    if (markFused) { out.push_back(std::string(1, FUSED_MARK) + low); }  //heard: its sentence is in its register (Heard.regs)
     for (const std::string& x : f->words) { out.push_back(x); }
-    fusedHeard.push_back(low);
+    //fusedHeard.push_back(low);
     return;
   }
   if (std::string base = UncontractNot(low); !base.empty()) {  //doesn't => does not (grammar.txt not-joined)

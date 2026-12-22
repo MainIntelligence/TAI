@@ -135,6 +135,10 @@ adverb.focus      NP|mod:NP                 \o.$(o)
 adverb.focus      (S|subj:NP)|mid:(S|subj:NP) @0.5   \v.\s.$(v(s))
 //Politeness words (please, kindly): before or after a command (a bare verb phrase), its flavor polite (Parser.h Settle
 //takes them off: please sit => COMMAND(sit(you)) {polite})
+//Stance: the speaker's attitude to what's said (fortunately, unfortunately, frankly: flavor stance, Settle takes it off;
+//Speak.h ATTITUDE says it), first or before the verb
+adverb.stance  S|pre:S                   \x.$(x)
+adverb.stance      (S|subj:NP)|mid:(S|subj:NP) @0.5   \v.\s.$(v(s))
 adverb.polite      (Sb|subj:NP)|mid:(Sb|subj:NP)         \v.\s.$(v(s))
 adverb.polite      (Sb|subj:NP)|post:(Sb|subj:NP) @0.5   \v.\s.$(v(s))
 //Titles before a name (Mr Smith => Mr(Smith*)): who they are, and their sex (World.h GENDER)
