@@ -162,6 +162,13 @@ reply: as for the dog, it ran. did the dog run? => Yes, the dog ran.
 reply: what the dog ate was the bone. what did the dog eat? => The bone.
 reply: that book I wrote. did I write that book? => Yes, you wrote the book.
 reply: John met Mary. to her John gave a book. did John give Mary a book? => Yes, John gave Mary a book.
+reply: to Mary John gave a book. did John give Mary a book? => Yes, John gave Mary a book.
+reply: it was not the dog that hit the ball. did the dog hit the ball? => No, the dog did not hit the ball.
+reply: the ball, the dog hit it. what did the dog hit? => The ball.
+reply: the dog hit the ball. who hit the ball? => The dog.
+reply: even the dog ran. did the dog run? => Yes, the dog ran.
+//only is content: nothing else did (World.h ONLY)
+reply: only the dog ran. did the dog run? did the cat run? who ran? => Yes, the dog ran. No, the cat did not run. The dog.
 reply: he played down the zorp. is the zorp down? => I do not know.
 reply: he played the story down. he played down the zorp. is the zorp down? => Yes, the zorp is down.
 //A verb of moving with a place after its particle moves along it: moved down the road, after learning down too

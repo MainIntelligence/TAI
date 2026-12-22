@@ -1336,6 +1336,18 @@ struct Tai {
     return out;
   }
   //Its believed rules (World.h RULES), told and from the dictionary, as said: a bird flies if it has wings
+  //What only one thing does, as told (World.h ONLY: only the dog ran => Only the dog ran.)
+  std::vector<std::string> Onlys() {
+    std::vector<std::string> out;
+    std::vector<bool> said(world.ents.size(), true);
+    for (const World::Only& on : world.onlys) {
+      uint32_t c = World::Swap(on.pattern, MkSym(SYM_GAP), MkApp(World::W(CORE(only)), {on.ref}));
+      Speaker sp;
+      bool ok;
+      out.push_back(sp.Say(world.Speakable(c, said), ok));
+    }
+    return out;
+  }
   std::vector<std::string> Rules() {
     std::vector<std::string> out;
     std::vector<bool> said(world.ents.size(), true);

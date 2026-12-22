@@ -407,9 +407,68 @@ struct Speaker {
     return out;
   }
 
+  /******************** CONTRAST AND EMPHASIS ***********************/
+  /* What a clause's argument is set against (FLAVOR pragmatic marks, carried into another language; Parser.h Settle):
+       contrast on a noun phrase     its head word stressed: the *dog* hit the ball (written stress: grammar.txt stress,
+                                     markdown's *; speech's is pitch and length)
+       emphasis on a noun phrase     even the dog ran (order emphasized: the dictionary's even, adverb.focus)
+       emphasis on a clause          the dog *did* hit the ball: its first verb word stressed, do for a lone verb;
+                                     form mark unstressed: the dog did hit the ball
+     only the dog ran isn't flavor: only says the others didn't (content, only(the(dog)): World.h ONLY)
+     Offered on a clause's arguments only (Clause: arguing), so the search for how it was said stays small */
+  std::set<uint32_t> stress;     //words said stressed (their terms)
+  std::set<uint32_t> arguing;    //noun phrases that are a clause's arguments: contrast and emphasis are asked of these
+  std::set<uint32_t> contrasting;  //being said contrasted: not again inside
+  /* The words heard, while Extract finds how they were said: a choice whose cue isn't among them isn't offered
+     (contrast: a stressed word; even: its word; emphatic do: stress or do). 0 when saying */
+  const std::vector<std::string>* hearing = nullptr;
+  bool HeardStress() const {
+    if (!hearing) { return true; }
+    return std::ranges::any_of(*hearing, [](const std::string& w) { return !stressMark.empty() && w.starts_with(stressMark); });
+  }
+  bool HeardWord(const std::string& w) const { return !hearing || std::ranges::find(*hearing, w) != hearing->end(); }
+  bool HeardSupport() const {  //do, does, did
+    if (!hearing) { return true; }
+    for (bool past : {false, true}) { for (Person p : {FIRST, THIRD, OTHER}) { if (HeardWord(Finite(G("support"), past, p))) { return true; } } }
+    return false;
+  }
+  //w stressed if t is (written *w*: grammar.txt stress)
+  std::string Stress(uint32_t t, const std::string& w) const { return stress.contains(t) && !w.empty() ? Stressed(w) : w; }
+  static std::string Stressed(const std::string& w) { std::string m = G("stress"); return m.empty() ? w : m + w + m; }
+  static std::string StressLast(const std::string& s) {
+    size_t sp = s.rfind(' ');
+    return sp == std::string::npos ? Stressed(s) : s.substr(0, sp + 1) + Stressed(s.substr(sp + 1));
+  }
+  //The word a noun phrase's stress falls on: its noun (the big dog: dog; the dog that ran: dog; the dog's bone: bone)
+  static uint32_t HeadWord(uint32_t t) {
+    Term x = T(t);
+    if (x.k == TK::Sym) { return t; }
+    if (x.k != TK::App || x.args.size() < 2) { return 0; }
+    if (IsTag(x.args[0], "POSSESSIVE") && x.args.size() == 3) { return HeadWord(x.args[2]); }
+    if (IsTag(x.args[0], "QUESTION") || IsClause(t)) { return 0; }
+    return HeadWord(x.args[1]);
+  }
+  bool Contrasted(uint32_t t, bool subject, std::string& out) {
+    if (!arguing.contains(t) || contrasting.contains(t) || !IsNP(t) || IsClause(t)) { return false; }
+    struct Guard { std::set<uint32_t>& s; uint32_t t; Guard(std::set<uint32_t>& s, uint32_t t) : s(s), t(t) { s.insert(t); } ~Guard() { s.erase(t); } };
+    if (HeardWord(Word(WordOf(CORE(even_focus)))) && Marked(t, CORE(emphasis_flavor))) {  //even the dog ran
+      Guard g(contrasting, t);
+      out = Order("emphasized", {{"marker", Word(WordOf(CORE(even_focus)))}, {"phrase", NP(t, subject)}});
+      return true;
+    }
+    uint32_t hw = HeadWord(t);
+    if (hw && HeardStress() && Marked(t, CORE(contrast_flavor))) {  //the *dog* ran
+      Guard g(contrasting, t), gs(stress, hw);
+      out = NP(t, subject);
+      return true;
+    }
+    return false;
+  }
+
   std::string NP(uint32_t t, bool subject = false) {
     if (t == gap) { return ""; }
     if (std::string w; sayWritten && sayWritten(t, false, w)) { return w; }  //n² + n: written math as it's written (Notation.h)
+    if (std::string w; Contrasted(t, subject, w)) { return w; }  //the *dog* ran, even the dog ran
     Term x = T(t);
     if (x.k == TK::Sym) {
       if (x.v == SYM_GAP) { return ""; }  //left unsaid, as it was (I want to)
@@ -421,13 +480,22 @@ struct Speaker {
         if (AmountToken(w, a)) { return NumSaid(t, w); }  //as its marks say (FLAVOR)
         return Word(t);
       }
-      if (BranchNode(t) == CORE(pronoun)) { return Pronoun(t, subject); }
+      //if (BranchNode(t) == CORE(pronoun)) { return Pronoun(t, subject); }
+      if (BranchNode(t) == CORE(pronoun)) { return Stress(t, Pronoun(t, subject)); }
       if (const Prop* v = tree.PropOf(NodeOf(t), "value"); v && v->range && v->lo == v->hi && NodeOf(t) != CORE(a)) { return NumText(NumStr(v->typ)); }
-      return Word(t);
+      //return Word(t);
+      return Stress(t, Word(t));
     }
     uint32_t h = x.args[0];
     int n = x.args.size() - 1;
-    if (IsTag(h, "PLURAL") && n == 1) { return PluralLast(NP(x.args[1])); }
+    //if (IsTag(h, "PLURAL") && n == 1) { return PluralLast(NP(x.args[1])); }
+    if (IsTag(h, "PLURAL") && n == 1) {  //dogs: stressed after its ending (the *dogs* ran)
+      if (!stress.contains(x.args[1])) { return PluralLast(NP(x.args[1])); }
+      stress.erase(x.args[1]);
+      std::string w = PluralLast(NP(x.args[1]));
+      stress.insert(x.args[1]);
+      return StressLast(w);
+    }
     if (IsTag(h, "COMPARATIVE") && n == 1) { return Degree(NP(x.args[1]), "er"); }
     if (IsTag(h, "SUPERLATIVE") && n == 1) { return Degree(NP(x.args[1]), "est"); }
     if (IsTag(h, "GERUND") && n == 1) { return VP(x.args[1], GER); }
@@ -515,7 +583,8 @@ struct Speaker {
   }
   static std::string Order(const char* name, const Slots& parts) {
     std::string out;
-    for (const std::string& w : Ordered(name, parts)) { out = Join({out, w}); }
+    //for (const std::string& w : Ordered(name, parts)) { out = Join({out, w}); }
+    for (const std::string& w : Ordered(name, parts)) { out = lex.InRole("comma", w) && !out.empty() ? out + w : Join({out, w}); }  //a comma against the word before
     return out;
   }
   //A form tag of the grammar (BARE, PARTICIPLE, ING, PAST) as Inflect's
@@ -671,8 +740,11 @@ struct Speaker {
          with pseudo-cleft           what the dog hit was the ball (order pseudo-cleft)
        topic on an object or phrase  that book I read, to him I will talk (order fronted: the rest with a gap)
          with as-for                 as for the ball, the dog hit it (order as-for: Parser::Resumptive's pronoun)
-     Only a plain tensed statement is restructured (not asked, negated or under a modal); a cleft not in the future */
+       denied, a cleft denies its be  it was not the dog that hit the ball (the clause said undenied: relAs)
+       topic with dislocated         the dog, it ran (order dislocated: the topic, a comma, the clause with a pronoun)
+     Only a plain tensed statement is restructured (not asked or under a modal); a cleft not in the future */
   std::set<uint32_t> structuring;  //clauses being said restructured: not again inside
+  uint32_t relAs = 0;              //a relative's clause said for another (a denied cleft's, undenied): its marks are that one's
   static uint32_t WordOf(uint32_t n) { uint32_t s = tree.nodes[n].name; return MkWord(tree.senses[s].sym, s); }
   bool Structured(uint32_t t, std::string& out) {
     if (structuring.contains(t)) { return false; }
@@ -690,9 +762,13 @@ struct Speaker {
       }
       return false;
     }
-    if (p.question || p.neg || p.modal || p.command || p.whadv || !(p.past || p.present || p.future) || c.k != TK::App || !IsClause(p.core)) { return false; }
+    //if (p.question || p.neg || p.modal || p.command || p.whadv || !(p.past || p.present || p.future) || c.k != TK::App || !IsClause(p.core)) { return false; }
+    if (p.question || p.modal || p.command || p.whadv || !(p.past || p.present || p.future) || c.k != TK::App || !IsClause(p.core)) { return false; }
     uint32_t subj = c.args.size() > 1 ? c.args[1] : 0;
     std::string be = Finite(G("copula"), p.past, THIRD);
+    //Denied, a cleft denies its be and says the clause plainly: it was not the dog that hit the ball (wasn't: contracted)
+    uint32_t pos = p.neg ? Parser::Swap(t, p.negt, Arg(p.negt, 0)) : t;
+    if (p.neg) { be = Marked(p.negt, CORE(contracted)) ? ContractNot(be) : Join({be, G("negation")}); }
     struct Guard { std::set<uint32_t>& s; uint32_t t; Guard(std::set<uint32_t>& s, uint32_t t) : s(s), t(t) { s.insert(t); } ~Guard() { s.erase(t); } };
     for (int i = 1; i < c.args.size(); i++) {
       uint32_t x = c.args[i];
@@ -709,20 +785,30 @@ struct Speaker {
         return true;
       }
       if ((p.past || p.present) && Marked(x, CORE(focus_flavor))) {  //it was: a cleft's be takes the clause's tense
-        Guard g(structuring, t);
+        Guard g(structuring, t), gp(structuring, pos);
         if (Marked(x, CORE(pseudo_cleft))) {  //what the dog hit was the ball
-          out = Order("pseudo-cleft", {{"clause", Embedded(Parser::Swap(t, x, WordOf(CORE(what))))}, {"be", be}, {"focus", NP(x)}});
+          out = Order("pseudo-cleft", {{"clause", Embedded(Parser::Swap(pos, x, WordOf(CORE(what))))}, {"be", be}, {"focus", NP(x)}});
         } else {
-          out = Order("cleft", {{"it", Word(WordOf(CORE(it)))}, {"be", be}, {"focus", Relative(x, t)}});
+          uint32_t oldAs = relAs;
+          relAs = t;  //the relative goes by the clause's marks (that-said), said undenied
+          out = Order("cleft", {{"it", Word(WordOf(CORE(it)))}, {"be", be}, {"focus", Relative(x, pos)}});
+          relAs = oldAs;
         }
         return true;
       }
+      if (p.neg && Marked(x, CORE(focus_flavor))) { return false; }  //it will not be the dog that ...: no cleft in the future
       if (Marked(x, CORE(topic_flavor))) {
         Guard g(structuring, t);
         if (Marked(x, CORE(as_for_flavor))) {  //as for the ball, the dog hit it
           uint32_t pr = Parser::Resumptive(x);
           if (!pr) { continue; }
           out = Order("as-for", {{"marker", Word(WordOf(CORE(as_for)))}, {"topic", NP(x)}, {"clause", Clause(Parser::Swap(t, x, WordOf(pr)), DECL)}});
+          return true;
+        }
+        if (Marked(x, CORE(dislocated))) {  //the dog, it ran: said first, then taken up by a pronoun
+          uint32_t pr = Parser::Resumptive(x);
+          if (!pr) { continue; }
+          out = Order("dislocated", {{"topic", NP(x)}, {"clause", Clause(Parser::Swap(t, x, WordOf(pr)), DECL)}});
           return true;
         }
         if (x == subj) { continue; }  //said first already
@@ -758,6 +844,7 @@ struct Speaker {
     if (c.k != TK::App || (!IsClause(p.core) && !vp)) { return NP(p.core); }
     uint32_t verb = c.args[0];
     std::vector<uint32_t> args(c.args.begin() + 1, c.args.end());
+    for (uint32_t a : args) { arguing.insert(a); }  //what contrast and emphasis are asked of
     uint32_t subj = args.empty() ? 0 : args[0];
     bool passive = subj && IsGap(subj) && args.size() >= 2 && (mode == DECL || mode == QUEST);  //eating apples: no subject, not passive
     uint32_t doer = 0;  //VOICE: the ball was hit by the dog
@@ -788,7 +875,10 @@ struct Speaker {
     bool tensed = p.past || p.present;
     bool inv = mode == QUEST;
     //do-support: a plain tensed verb (not be) asked or negated
-    if (finite && tensed && grp.size() == 1 && !be && (inv || p.neg)) { grp.insert(grp.begin(), {G("support"), "support"}); }
+    //if (finite && tensed && grp.size() == 1 && !be && (inv || p.neg)) { grp.insert(grp.begin(), {G("support"), "support"}); }
+    bool emph = mode == DECL && tensed && !p.neg && !p.question && (HeardStress() || HeardSupport()) && Marked(t, CORE(emphasis_flavor));  //the dog *did* hit the ball
+    bool lone = grp.size() == 1 && !be;
+    if (finite && tensed && lone && (inv || p.neg || emph)) { grp.insert(grp.begin(), {G("support"), "support"}); }
     Person per = subj ? PersonOf(subj) : THIRD;
     std::vector<std::string> w;
     bool reduced = passive && finite && !tensed && !p.modal && !p.future && !p.perfect && !p.prog && !p.neg;  //clay baked by the sun
@@ -809,6 +899,7 @@ struct Speaker {
       }
       w.push_back(f);
     }
+    if (emph && !w.empty() && !(lone && Marked(t, CORE(unstressed)))) { w[0] = Stressed(w[0]); }  //(the dog did hit the ball: unstressed)
     std::string pre, post, mid;
     bool likely = false;  //how likely (probably, possibly: flag mid), not how often
     std::string early;  //a particle before the object (took down the book: FLAVOR early-particle)
@@ -1030,7 +1121,7 @@ struct Speaker {
       return 0;
     };
     std::string rel = (opt & REL) || SubjectOf(clause) == n ? G("relative") : "";  //that, or nothing
-    if (rel.empty() && Marked(clause, CORE(that_said))) { rel = G("relative"); }  //the ball that the dog hit, kept (FLAVOR that-said)
+    if (rel.empty() && Marked(relAs ? relAs : clause, CORE(that_said))) { rel = G("relative"); }  //the ball that the dog hit, kept (FLAVOR that-said)
     if (relw && Word(relw) != G("relative") && Marked(relw, CORE(own_word))) { rel = Word(relw); }  //the apple which you ate (FLAVOR)
     if (uint32_t pp = PipeOf(clause, n); pp && Marked(pp, CORE(piped))) {  //the house in which I lived, the man the dog of whom ran (FLAVOR)
       gap = pp;
@@ -1081,7 +1172,8 @@ struct Speaker {
   //Capital first letter, end mark (a rise or a pause: grammar.txt)
   static std::string Finish(std::string s, bool question) {
     if (s.empty()) { return s; }
-    s[0] = std::toupper((unsigned char)s[0]);
+    //s[0] = std::toupper((unsigned char)s[0]);
+    for (char& c : s) { if (std::isalnum((unsigned char)c)) { c = std::toupper((unsigned char)c); break; } }  //*He* ran
     //return s + (question ? "?" : ".");
     std::string out;  //the mark where the grammar says (grammar.txt order asked / told: rise, pause), written against its sentence
     for (const std::string& w : Ordered(question ? "asked" : "told", {{"sentence", s}})) { out += w; }
@@ -1231,16 +1323,21 @@ struct Speaker {
   Flavor Extract(const std::string& text, uint32_t t) {
     auto was = marked;
     std::vector<std::string> heard = SpokenWords(text);
+    hearing = &heard;  //choices only where their cue was heard (CONTRAST AND EMPHASIS)
+    struct Unhear { const std::vector<std::string>*& h; ~Unhear() { h = nullptr; } } unhear{hearing};
     using Choice = std::pair<uint32_t, uint32_t>;  //the term, the feature
     std::vector<Choice> pts;
+    std::map<std::vector<Choice>, std::vector<std::string>> memo;  //what each set of marks gives: the openings pass makes each single one's
     auto gen = [&](const std::vector<Choice>& ms, bool rec) {
       marked.clear();
-      for (auto [x, f] : ms) { marked[x].push_back(f); }
+      for (auto [x, f] : ms) { marked[x].push_back(f); }  //set either way: SayMarked says by them after
+      if (auto it = memo.find(ms); it != memo.end() && !rec) { return it->second; }
       std::vector<Choice> got;
       probe = rec ? &got : nullptr;
       std::vector<std::string> cs = Cands(t);
       probe = nullptr;
       for (const Choice& c : got) { if (std::ranges::find(pts, c) == pts.end() && pts.size() < MAX_CHOICES) { pts.push_back(c); } }
+      memo[ms] = cs;
       return cs;
     };
     gen({}, true);

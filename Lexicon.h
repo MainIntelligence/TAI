@@ -102,6 +102,7 @@ struct Lexicon {
     //word order first: types.txt's slashes take their directions from grammar.txt's orders (Types.h DIRECTIONS)
     if (!LoadGrammar(g + "/grammar.txt")) { return false; }
     wtypes.orders = &orders;
+    stressMark = RoleWord("stress");
     return wtypes.Load(g + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(g + "/irregular.txt") && LoadMorphology(g + "/morphology.txt") &&
            notation.Load(dir + "/notation.txt") && LoadAlgebra(dir + "/algebra.txt");  //algebra.txt is written math: after notation
   }

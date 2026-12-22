@@ -966,11 +966,28 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //  Parser.h INFORMATION STRUCTURE settles it-clefts, pseudo-clefts, as for (Resumptive) and fronted datives to the
  //  plain clause; Speak.h INFORMATION STRUCTURE makes them under focus / topic, with the form marks pseudo-cleft and
  //  as-for, grammar.txt orders cleft, cleft-question, pseudo-cleft, fronted, as-for; say.txt 64 of 64 word for word)
- PROBLEM: FLAVOR: contrast and emphasis have no wording yet (stress in speech; only, even, italics in writing)
- PROBLEM: FLAVOR: left dislocation (the dog, it ran: commas dropped) isn't read; negated clefts (it wasn't the dog
-   that hit the ball) are neither read nor made
- PROBLEM: two names in a row read as one (to Mary John gave a book: Mary John)
- PROBLEM: who hit the ball? reads present (hit: either tense; the question has no agreement to pick)
+ //PROBLEM: FLAVOR: contrast and emphasis have no wording yet (stress in speech; only, even, italics in writing) (done:
+ //  Speak.h CONTRAST AND EMPHASIS: contrast stresses a noun phrase's head word, written *dog* (grammar.txt stress,
+ //  read as a cue: Token.h, SpokenWords); emphasis on a noun phrase is even (settled away), on a clause the first verb
+ //  word stressed, do for a lone verb (form mark unstressed: the dog did hit the ball); only is content: World.h ONLY)
+ //PROBLEM: FLAVOR: left dislocation (the dog, it ran: commas dropped) isn't read; negated clefts (it wasn't the dog
+ //  that hit the ball) are neither read nor made (done: commas are a short pause, a cue never needed (grammar.txt
+ //  comma, COMMA_W); Parser::Close reads a noun phrase before a whole sentence that takes it up (DISLOC_PEN, form
+ //  mark dislocated); Uncleft reads denied clefts, Structured says them; types.txt negation on a bare verb wanting
+ //  its object: that book I did not read)
+ //PROBLEM: two names in a row read as one (to Mary John gave a book: Mary John) (done: Parser::NameRun puts the
+ //  run in the chart whole beside its parts, Hear no longer joins them)
+ //PROBLEM: who hit the ball? reads present (hit: either tense; the question has no agreement to pick) (done: a
+ //  question word as the subject is one, WH_AGREE_PEN)
+ PROBLEM: John, he ran is read but not said back: Parser::Resumptive has no pronoun for a person of unknown sex
+   (the reading's pronoun is gone from the meaning; World knows the sex, Speak doesn't)
+ PROBLEM: only is content (World.h ONLY) but kept apart from facts: not in life.txt, not forgotten, not weighed
+   against what's told after (the cat ran too); a recount says the dog ran, not only the dog ran
+ PROBLEM: only and even on a clause (the dog only ran, the dog even ran) and on a verb aren't read; was it not the dog
+   that ...? (a denied cleft asked) isn't made
+ PROBLEM: written stress inside a noun phrase on a word that isn't its head (the *big* dog) is heard but has no mark:
+   Extract comes nearest without it
+ PROBLEM: speech's stress is pitch and length; written stress (*dog*) stands in for it until the user adds speech
  PROBLEM: FLAVOR phase 3: lexical flavor (register on senses, please / kindly, an honorific slot)
  PROBLEM: FLAVOR phase 4: speech acts (can you X: a request, indirect; World picks literal or meant; polite by warmth)
  PROBLEM: FLAVOR phase 5: attitude (sarcasm and irony as guesses, emphasis, stance; recounting as said)

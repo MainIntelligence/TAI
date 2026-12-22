@@ -39,6 +39,7 @@ struct TermMap {
 };
 
 inline TermMap terms;
+inline std::string stressMark;  //written stress around a word (grammar.txt stress: *dog*), set when the grammar loads: Token.h, Flavor.h SpokenWords
 inline uint32_t DOLLAR = syms.Get("$");  //template placeholder for the word itself
 inline uint32_t HASH = syms.Get("#");    //template placeholder for where inflection tags go
 

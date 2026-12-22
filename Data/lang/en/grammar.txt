@@ -12,6 +12,10 @@ relative: that which who whom what
 //What a voice gives, written (Parser.h SEGMENTING Hear, ParseToks; Speak.h Finish): a rise (a question), a pause (an end)
 rise: ?
 pause: .
+//A short pause inside a sentence (written ,): a cue where a phrase ends, never needed (the dog, it ran: Parser.h COMMA_W)
+comma: ,
+//Written stress, around the stressed word (markdown italics): the *dog* ran, the dog *did* run. Read as a cue (Token.h), said for contrast and emphasis (Speak.h CONTRAST AND EMPHASIS)
+stress: *
 //Verb forms that agree with any subject (modals, past forms)
 unmarked: can could will would shall should may might must was were had did
 
@@ -63,7 +67,7 @@ joined 'll: will
 joined 's: has is
 joined 'd: would had
 //The form choices English makes (Flavor.h, Speak.h FLAVOR: Speak makes only these, Extract looks only for these)
-form-choices: own-word that-said contracted uninverted spelled digits dashed of-phrase early-adverb floated piped to-phrase early-particle number-run joined pseudo-cleft as-for
+form-choices: own-word that-said contracted uninverted spelled digits dashed of-phrase early-adverb floated piped to-phrase early-particle number-run joined pseudo-cleft as-for dislocated unstressed
 
 //Numbers said in words (Lexicon.h NUMBERS): two thousand and five, hundreds of thousands, a hundred, two point five,
 //from two to five, between two and five, one thousand two thousand (or)
@@ -96,7 +100,10 @@ order cleft: it be focus
 order cleft-question: be it focus
 order pseudo-cleft: clause be focus
 order fronted: topic clause
-order as-for: marker topic clause
+//order as-for: marker topic clause
+order as-for: marker topic comma clause
+order dislocated: topic comma clause
+order emphasized: marker phrase
 order embedded: wh clause
 order if-question: conditional clause
 order that-clause: complementizer clause
