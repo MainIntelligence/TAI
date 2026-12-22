@@ -68,8 +68,17 @@ struct Choice {
   //How likely a choice is there; the few times seen eked out by the wider rule's
   template<class F> float P(const F& f, const std::string& as) const {
     if (nodes.empty()) { return 0; }
+    return PAt(f, as, 0);
+  }
+  //From node i down; what's not known yet (?) is taken whichever way likes it best
+  template<class F> float PAt(const F& f, const std::string& as, int i) const {
+    while (nodes[i].yes >= 0) {
+      const std::string& v = Of(f, nodes[i].f);
+      if (v == "?") { return std::max(PAt(f, as, nodes[i].yes), PAt(f, as, nodes[i].no)); }
+      i = v == nodes[i].v ? nodes[i].yes : nodes[i].no;
+    }
     int path[64], n0 = 0;
-    for (int i = At(f); i >= 0 && n0 < 64; i = nodes[i].up) { path[n0++] = i; }
+    for (; i >= 0 && n0 < 64; i = nodes[i].up) { path[n0++] = i; }
     float p = LEAST;
     for (int k = n0; k-- > 0;) { const Node& n = nodes[path[k]]; auto it = n.n.find(as); p = ((it == n.n.end() ? 0 : it->second) + EKE * p) / (n.all + EKE); }
     return std::max(p, LEAST);

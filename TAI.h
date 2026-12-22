@@ -653,6 +653,14 @@ struct Tai {
     if (!r.full) { return 0; }
     return stance ? MkApp(Parser::WordOfNode(stance), {CanonTerm(r.terms[0])}) : CanonTerm(r.terms[0]);  //fortunately: a word like any other, to one learning
   }
+  uint32_t GlossOf(const std::string& form, const std::string& english, uint32_t t) {  //t, what english means, as the meaning of form
+    if (!t || Learned::Tokens(form).size() != 1) { return t; }
+    Learned::Bag m;  //a word by itself: not = not(_(_)), in = in(_, _), who = _(who)
+    Learned::Atoms(t, m);
+    if (m.size() == 1) { t = m.begin()->first; }
+    if (english.starts_with("to ")) { if (uint32_t v = Learned::VerbIn(Meaning("I want " + english))) { t = v; } }  //to love: the doing, not the feeling
+    return t;
+  }
   bool Teach(const std::string& lang, const std::string& form, const std::string& english) {
     if (std::ifstream(dir + "/lang/" + lang + "/grammar.txt")) { return Fail(false, lang + " has a grammar already"); }
     Shown(lang);  //more of it
@@ -664,12 +672,7 @@ struct Tai {
     }
     uint32_t t = Meaning(english);
     if (!t) { return Fail(false, "can't read \"" + english + "\" whole"); }
-    if (Learned::Tokens(form).size() == 1) {  //a word by itself: not = not(_(_)), in = in(_, _), who = _(who)
-      Learned::Bag m;
-      Learned::Atoms(t, m);
-      if (m.size() == 1) { t = m.begin()->first; }
-      if (english.starts_with("to ")) { if (uint32_t v = Learned::VerbIn(Meaning("I want " + english))) { t = v; } }  //to love: the doing, not the feeling
-    }
+    t = GlossOf(form, english, t);
     learned[lang].Add(form, english, t);  //one it has already is no news
     return true;
   }
@@ -686,8 +689,37 @@ struct Tai {
     }) && ok;
   }
   /* How many of a file's sentences never shown (its ? lines) are read to what they mean, and said word for word:
-     {read, said, of}; share i of n of them */
-  struct Score { int read = 0, said = 0, of = 0; };
+     {read, said, of}; share i of n of them. Apart from those, readToo and saidToo are as good an answer as the file's:
+       les loups nagent    wolves, or the wolves: both are said so
+       who is the boy?     who and the boy either way round
+       they ran            ils or elles, where English doesn't say */
+  struct Score { int read = 0, said = 0, of = 0, readToo = 0, saidToo = 0; };
+  static uint32_t Loose(uint32_t t) {  //t without the of what's many or a mass, and who first in who is X
+    Term x = terms.Get(t);
+    if (x.k != TK::App) { return t; }
+    std::vector<uint32_t> a;
+    for (uint32_t k : x.args) { a.push_back(Loose(k)); }
+    if (a.size() == 2 && Speaker::NodeOf(a[0]) == CORE(the)) { std::string g = Learned::Tag(terms.Get(a[1]).k == TK::App ? terms.Get(a[1]).args[0] : 0); uint32_t n = Speaker::NodeOf(a[1]); if (g == "PLURAL" || (n && tree.PropOf(n, "mass"))) { return a[1]; } }
+    if (a.size() == 3 && Speaker::NodeOf(a[0]) == CORE(being) && Learned::Asks(a[2]) && !Learned::Asks(a[1])) { std::swap(a[1], a[2]); }
+    return MkApp(a[0], std::vector<uint32_t>(a.begin() + 1, a.end()));
+  }
+  //s, said for what f says: the same but for a pronoun there are several of (ils, elles) and what agrees with it?
+  bool AsGood(const std::string& lang, const std::string& s, const std::string& f, uint32_t m) {
+    Learned& l = learned[lang];
+    std::vector<std::string> a = l.Plainly(Learned::Tokens(Lower(s))), b = l.Plainly(Learned::Tokens(Lower(f)));
+    if (a.size() != b.size()) { return false; }
+    bool pro = false;
+    for (size_t i = 0; i < a.size(); i++) {
+      if (a[i] == b[i]) { continue; }
+      auto x = l.sayable.find(a[i]), y = l.sayable.find(b[i]);
+      auto of = [&](const std::string& w, auto it) { std::set<uint32_t> ms = it == l.sayable.end() ? std::set<uint32_t>() : it->second; if (auto k = l.words.find(w); k != l.words.end()) { for (auto& [t, n] : k->second) { ms.insert(t); } } return ms; };
+      std::set<uint32_t> ms = of(a[i], x), ns = of(b[i], y), both;
+      std::ranges::set_intersection(ms, ns, std::inserter(both, both.end()));
+      if (both.empty()) { return false; }
+      pro |= std::ranges::any_of(both, [](uint32_t t) { return Learned::Pronoun(t); });
+    }
+    return pro && ReadLearned(lang, s) == m;
+  }
   Score ScoreLessons(const std::string& lang, const std::string& path, int i = 0, int n = 1) {
     Score s;
     int k = 0;
@@ -699,8 +731,12 @@ struct Tai {
       if (!m) { return true; }
       auto bare = [](const std::string& x) { std::string o; for (char c : Lower(x)) { if (!std::string_view(".?!,").contains(c)) { o += c; } } while (!o.empty() && o.back() == ' ') { o.pop_back(); } return o; };
       s.of++;
-      s.read += ReadLearned(lang, f) == m;
-      s.said += bare(SayLearned(lang, m)) == bare(f);
+      uint32_t g = ReadLearned(lang, f);
+      std::string say = bare(SayLearned(lang, m));
+      s.read += g == m;
+      s.said += say == bare(f);
+      s.readToo += g && g != m && Loose(g) == Loose(m) && bare(SayLearned(lang, g)) == say;
+      s.saidToo += say != bare(f) && AsGood(lang, say, bare(f), m);
       return true;
     });
     return s;
@@ -786,13 +822,86 @@ struct Tai {
     l.fitted = false;
     return true;
   }
+  /* When a word is used (Learn.h USES), read from what's said of it by the concepts in it, however it's put:
+       laquelle is feminine; laquelle is used for feminine nouns    gen feminine
+       lesquels is the plural of lequel; the feminine plural of lequel is lesquelles
+       beau becomes bel before a vowel sound; bel is used before a vowel sound
+       qui is used for people after a preposition; que is used for the object
+       qui does not change
+     PROBLEM: only of words by name: not "adjectives agree with the noun", "nouns that end in a are feminine" */
+  static uint32_t Named(uint32_t t) {  //the concept a word in a rule is, one guessed as another kind of word too (the feminine)
+    uint32_t n = Learned::Leaf(t) ? Speaker::NodeOf(t) : 0;
+    return n || !Learned::Leaf(t) || !Learned::Name(t) ? n : Speaker::NodeOf(Meaning1(Lower(Learned::Plain(t))));
+  }
+  static bool Conditions(uint32_t t, Learned::Use& u) {  //feminine nouns, people after a preposition; false if there's more in it than that
+    Term x = terms.Get(t);
+    if (x.k == TK::App) { return std::ranges::all_of(x.args, [&](uint32_t a) { return Conditions(a, u); }); }
+    if (Learned::Tag(t) == "PLURAL" || Learned::Tag(t) == "POSSESSIVE" || Learned::ClassOf(t) == "determiner") { return true; }
+    uint32_t n = Named(t);
+    if (!n) { return false; }
+    const std::vector<std::tuple<uint32_t, const char*, const char*>> of = {{CORE(feminineword), "gen", "feminine"}, {CORE(feminine), "gen", "feminine"}, {CORE(masculineword), "gen", "masculine"}, {CORE(masculine), "gen", "masculine"},
+      {CORE(pluralword), "num", "many"}, {CORE(plural), "num", "many"}, {CORE(singularword), "num", "one"}, {CORE(vowel), "next", "vowel"}, {CORE(consonant), "next", "other"}};
+    for (auto& [c, k, v] : of) { if (n == c) { u.when[k] = v; return true; } }
+    const std::vector<std::pair<uint32_t, const char*>> parts = {{CORE(prepositionword), "P"}, {CORE(subject), "S"}, {CORE(object), "O"}};
+    for (auto& [c, p] : parts) { if (n == c) { u.part = p; return true; } }
+    if (n == CORE(nounword) || n == CORE(for_) || n == CORE(after) || n == CORE(before) || n == CORE(and_)) { return true; }
+    if (tree.Is(n, CORE(person))) { u.when["is"] = "person"; return true; }
+    if (tree.BranchNode(n) == CORE(noun)) { u.when["is"] = "thing"; return true; }  //things, animals
+    return false;
+  }
+  static bool ToldUse(Learned& l, uint32_t t, const std::string& sentence) {
+    auto arg = [](uint32_t x, size_t i) { Term y = terms.Get(x); return y.k == TK::App && i < y.args.size() ? y.args[i] : 0; };
+    auto node = [](uint32_t x) { return x ? Speaker::NodeOf(x) : 0; };
+    auto word = [&](uint32_t x, std::string& w) {  //as it was said: lesquels, heard as many of a lesquel
+      bool many = Learned::Tag(arg(x, 0)) == "PLURAL";
+      w.clear();
+      if (!x || !Quoted(many ? arg(x, 1) : x, w)) { return false; }
+      w = Lower(w);
+      if (many) { for (const std::string& s : Learned::Tokens(sentence)) { if (Lower(s).starts_with(w) && s.size() > w.size() && s.size() <= w.size() + 2) { w = Lower(s); break; } } }
+      return true;
+    };
+    auto keep = [&](const Learned::Use& u) {
+      if (u.when.empty() && u.part.empty()) { return false; }
+      l.uses.push_back(u);
+      return true;
+    };
+    uint32_t c = arg(t, 1), h = node(arg(c, 0));
+    Learned::Use u;
+    if (h == CORE(not_) || h == CORE(never_)) {  //qui does not change
+      std::string w;
+      if (node(arg(arg(c, 1), 0)) != CORE(changing) || terms.Get(arg(c, 1)).args.size() != 2 || !word(arg(arg(c, 1), 1), w)) { return false; }
+      l.fixed.insert(w);
+      return true;
+    }
+    if (h == CORE(becoming) || h == CORE(being)) {
+      uint32_t a = arg(c, 1), b = arg(c, 2);
+      if (node(arg(b, 0)) == CORE(before) && word(a, u.base) && word(arg(b, 1), u.word)) { return Conditions(arg(b, 2), u) && keep(u); }  //beau becomes bel before a vowel
+      if (h == CORE(becoming)) { return false; }
+      for (auto [x, y] : {std::pair{a, b}, std::pair{b, a}}) {  //the plural of lequel is lesquels, and the other way round
+        u = {};
+        if (Learned::Tag(arg(x, 0)) == "POSSESSIVE" && word(arg(x, 1), u.base) && word(y, u.word)) { return Conditions(arg(x, 2), u) && keep(u); }
+      }
+      u = {};
+      return word(a, u.word) && Conditions(b, u) && keep(u);  //laquelle is feminine, is for feminine nouns
+    }
+    if (h == CORE(of) && node(arg(arg(c, 1), 0)) == CORE(being)) {  //lesquels is the plural of lequel
+      return word(arg(arg(c, 1), 1), u.word) && word(arg(c, 2), u.base) && Conditions(arg(arg(c, 1), 2), u) && keep(u);
+    }
+    uint32_t in = c;  //used for ..., before ..., after ...: round the using
+    while (node(arg(in, 0)) != CORE(using_)) {
+      uint32_t k = node(arg(in, 0));
+      if ((k != CORE(for_) && k != CORE(before) && k != CORE(after)) || !Conditions(arg(in, 2), u)) { return false; }
+      in = arg(in, 1);
+    }
+    return word(arg(in, 2), u.word) && keep(u);
+  }
   static bool Told(Learned& l, uint32_t t, const std::string& sentence) {
     auto arg = [](uint32_t x, size_t i) { Term y = terms.Get(x); return y.k == TK::App && i < y.args.size() ? y.args[i] : 0; };
     auto node = [](uint32_t x) { return x ? Speaker::NodeOf(x) : 0; };
     auto gender = [&](uint32_t x) {  //feminine: a feature's name, no word in a sentence, so heard as an unknown one
       uint32_t n = node(x);
       if (!n && x && Learned::Leaf(x) && Learned::Name(x)) { n = Core::Find(tree, Lower(Learned::Plain(x)), "P:gender"); }
-      return n && n == CORE(feminine) ? "feminine" : n && n == CORE(masculine) ? "masculine" : "";
+      return n && (n == CORE(feminine) || n == CORE(feminineword)) ? "feminine" : n && (n == CORE(masculine) || n == CORE(masculineword)) ? "masculine" : "";
     };
     if (Learned::Tag(arg(t, 0)) != "PRESENT") { return false; }
     uint32_t m, order = arg(t, 1), h = node(arg(order, 0));
@@ -842,21 +951,21 @@ struct Tai {
       return lesson(w, m);
     }
     uint32_t c = Doing(t, CORE(being));
-    if (!c) { return false; }
+    if (!c) { return ToldUse(l, t, sentence); }
     uint32_t s = arg(c, 1), o = arg(c, 2);
     if (node(arg(s, 0)) == CORE(for_) && node(Unmarked(arg(s, 1))) == CORE(word)) { return Quoted(o, w) && lesson(w, arg(s, 2)); }
     //A form: being(of(the(plural), omo), omini), being(POSSESSIVE(omo, plural), omini)
     bool of = node(arg(s, 0)) == CORE(of), pos = arg(s, 0) && Learned::Tag(arg(s, 0)) == "POSSESSIVE";
     if (of || pos) {
       uint32_t f = node(Unmarked(arg(s, of ? 1 : 2)));
-      if (!Quoted(arg(s, of ? 2 : 1), w) || !Quoted(o, v)) { return false; }
-      if (f == CORE(plural)) { l.toldForms.push_back({w, "num", "PLURAL", v}); }
+      if (!Quoted(arg(s, of ? 2 : 1), w) || !Quoted(o, v)) { return ToldUse(l, t, sentence); }
+      if (f == CORE(plural)) { ToldUse(l, t, sentence); l.toldForms.push_back({w, "num", "PLURAL", v}); }
       else if (f == CORE(past)) { l.toldForms.push_back({w, "tense", "PAST", v}); }
-      else { return false; }
+      else { return ToldUse(l, t, sentence); }
       return true;
     }
-    if (std::string g = gender(o); !g.empty() && Quoted(s, w)) { l.toldGender[Lower(w)] = g; return true; }
-    return false;
+    if (std::string g = gender(o); !g.empty() && Quoted(s, w)) { l.toldGender[Lower(w)] = g; ToldUse(l, t, sentence); return true; }  //gata is feminine: a noun, or a word for them (laquelle)
+    return ToldUse(l, t, sentence);
   }
   //What was said of a language named in the conversation, taken or answered; false: nothing was
   bool LanguageTalk(const std::string& text, std::vector<std::string>& out) {

@@ -171,7 +171,7 @@ void RunLearnTests(const std::string& dir, Tai& tai, Tally& t) {
     t.Check(tai.ShowLessons(lang, f, &tests), lang + ": every lesson's English reads");
     for (const Learned::Lesson& l : tai.learned[lang].lessons) { if (!l.told) { tests.push_back({l.form, l.means}); } }  //and what it was shown
     for (auto& [form, means] : tests) {
-      uint32_t want = tai.Meaning(means), got = tai.ReadLearned(lang, form);
+      uint32_t want = tai.GlossOf(form, means, tai.Meaning(means)), got = tai.ReadLearned(lang, form);
       t.Check(want && got == want, lang + " read: " + form + " = " + means, "want: " + TermStr(want) + "\n  got:  " + (got ? TermStr(got) : "nothing"));
       std::string said = tai.SayLearned(lang, want);
       t.Check(said == form, lang + " say: " + means, "want: " + form + "\n  got:  " + said);
@@ -841,6 +841,22 @@ void RunApiTests(Tally& t, const std::string& dir) {
       got += " " + r.Form(4, {"PRESENT"}) + " " + r.Form(5, {"PAST"}) + " " + std::to_string(r.Could(4, "yanzulu", {{"tense", "?"}})) + std::to_string(r.Could(4, "yanzulu", {{"tense", "PAST"}}));
       t.Check(got == "1 taxes houses children yanzulu sakana 10", "Forms: words changed at their ends and inside, by what matters", got);
     }
+    {  //When a word is used, told in words (Tai::Tell, Learn.h USES), however it's put; what's no rule isn't taken
+      tai.Forget();
+      auto& l = tai.learned["tak"];
+      std::string got;
+      for (const char* x : {"laquelle is used for feminine nouns", "lesquels is the plural of lequel", "the feminine plural of lequel is lesquelles", "beau becomes bel before a vowel sound", "bel is used before a vowel", "qui is used for people after a preposition",
+                            "que is used for the object", "lequel is used for things", "qui does not change", "the dog sleeps", "bel is used before a dog house"}) {
+        size_t n = l.uses.size(), m = l.fixed.size();
+        bool ok = tai.Tell("tak", x);
+        got += ok ? "" : "-";
+        if (l.uses.size() > n) { const Learned::Use& u = l.uses.back(); got += u.word + (u.base.empty() ? "" : "<" + u.base); for (auto& [k, v] : u.when) { got += " " + v; } got += u.part.empty() ? "" : " " + u.part; }
+        if (l.fixed.size() > m) { got += "fixed " + *l.fixed.begin(); }
+        got += "|";
+      }
+      t.Check(got == "laquelle feminine|lesquels<lequel many|lesquelles<lequel feminine many|bel<beau vowel|bel vowel|qui person P|que O|lequel thing|fixed qui|-|-|", "Tell: when a word is used", got);
+      tai.learned.erase("tak");
+    }
     {  //A small decision learned (Choice.h): by what it goes, never by a word where a kind of word does, and how sure it is
       Choice c;
       for (int i = 0; i < 6; i++) { c.seen.push_back({{{"bpro", "pro"}, {"wb", std::to_string(i % 3)}}, "<"}); c.seen.push_back({{{"bpro", "long"}, {"wb", std::to_string(10 + i)}}, ">"}); }
@@ -1259,7 +1275,7 @@ int main(int argc, char** argv) {
       int k = 1, n = 1;
       if (i + 3 < argc && std::sscanf(argv[i + 3], "%d/%d", &k, &n) == 2 && (n < 1 || k < 1 || k > n)) { std::cerr << "no share " << argv[i + 3] << "\n"; return 1; }
       Tai::Score s = tai.ScoreLessons(argv[i + 1], argv[i + 2], k - 1, n);
-      std::cout << "read " << s.read << " said " << s.said << " of " << s.of << "\n";
+      std::cout << "read " << s.read << " (" << s.readToo << " more as good) said " << s.said << " (" << s.saidToo << " more as good) of " << s.of << "\n";
       return 0;
     }
     else if (a == "-learnt" && i + 1 < argc) { for (const std::string& c : tai.Learnt(argv[i + 1])) { std::cout << c << "\n"; } return 0; }
