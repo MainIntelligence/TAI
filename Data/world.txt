@@ -156,6 +156,12 @@ reply: the boy is old. she is tired. is the boy tired? => I do not know.
 //Someone only known as he is he again; a preposition's object isn't the subject form (down he: a new sentence)
 reply: he cut the tree down. he cut down the bush. is the bush down? did he cut the bush down? => Yes, the bush is down. Yes, he cut the bush down.
 //A particle heard after a verb's object teaches the verb takes it (World::LearnParticle): moved down the box is then the box moved down
+//What's said first or stressed doesn't change what's known (Parser.h INFORMATION STRUCTURE)
+reply: it was the dog that hit the ball. what did the dog hit? who hit the ball? => The ball. The dog.
+reply: as for the dog, it ran. did the dog run? => Yes, the dog ran.
+reply: what the dog ate was the bone. what did the dog eat? => The bone.
+reply: that book I wrote. did I write that book? => Yes, you wrote the book.
+reply: John met Mary. to her John gave a book. did John give Mary a book? => Yes, John gave Mary a book.
 reply: he played down the zorp. is the zorp down? => I do not know.
 reply: he played the story down. he played down the zorp. is the zorp down? => Yes, the zorp is down.
 //A verb of moving with a place after its particle moves along it: moved down the road, after learning down too
