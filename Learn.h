@@ -867,7 +867,7 @@ struct Learned {
         auto k = known.find(Lower(w));
         if (k == known.end()) { continue; }
         for (auto& [m, n] : in) {  //white, said of a cat or of a man: English's two are one word here
-          if (Leaf(m) && !k->second.contains(m) && std::ranges::any_of(k->second, [&](uint32_t o) { return terms.Get(o).s && ClassOf(o) == ClassOf(m) && Speaker::NodeOf(o) != Speaker::NodeOf(m) && syms.Name(terms.Get(o).v) == syms.Name(terms.Get(m).v); })) { k->second.insert(m); }
+          if (Leaf(m) && !k->second.contains(m) && std::ranges::any_of(k->second, [&](uint32_t o) { return terms.Get(o).s && Speaker::NodeOf(o) != Speaker::NodeOf(m) && syms.Name(terms.Get(o).v) == syms.Name(terms.Get(m).v); })) { k->second.insert(m); }
         }
         if (std::ranges::all_of(k->second, [&](uint32_t m) { std::string c = ClassOf(m); return !in.contains(m) && (c == "adverb" || c == "kind" || c == "quality" || c == "verb"); })) { aside.insert(&l); left[i] = {}; break; }
       }
@@ -2040,7 +2040,7 @@ struct Learned {
         float top = 0;
         for (auto& [y0, c] : n) {
           std::string y = y0.substr(0, y0.find(' '));
-          float s = 2.0f * c / (left.size() + parts[y0]) * (Core_(y) && y != "nodet" && !y.contains('~') && !y.contains('=') ? 0.6f : 1);  //what's in every sentence says little
+          float s = 2.0f * c / (left.size() + parts[y0]) * (Core_(y) && y != "nodet" && !y.contains('~') && !y.contains('=') ? 0.3f : 1);  //what's in every sentence says little
           if (s > top + 1e-5f) { top = s; pick = y0; }
         }
         if (pick.empty()) { break; }
@@ -2056,7 +2056,7 @@ struct Learned {
       for (size_t i = 0; i < x.can.size(); i++) { if (auto c = x.can[i].find(""); c != x.can[i].end()) {
         std::string w = Lower(x.l->toks[i]);
         auto& bs = bits[c->second.first];
-        if (uint32_t m = x.ps[c->second.first].g.ms[c->second.second].type == "nodet" ? Article(w) : 0) { w = "\x08" + std::to_string(m); }  //les chiens, le lait: one thing
+        if (uint32_t m = x.ps[c->second.first].g.ms[c->second.second].type == "nodet" || x.ps[c->second.first].g.ms[c->second.second].type == "of" ? Article(w) : 0) { w = "\x08" + std::to_string(m); }  //les chiens, le lait: one thing
         while (std::ranges::any_of(bs, [&](const Bit& b) { return b.i == c->second.second && b.word == w; })) { w += "\x07"; }  //again (que ... que): a place of its own
         bs.push_back({c->second.second, w, (float)i});
       } }
@@ -2694,9 +2694,10 @@ struct Learned {
       if (!n) { continue; }  //nothing in common: PROBLEM: said whole, always the same (s'il vous plaît), it isn't learned
       auto same = [&](const Phrase& q) { return q.usual == p.usual && q.literal.size() == p.literal.size() && std::ranges::equal(q.literal, p.literal, [](const Mem& a, const Mem& b) { return a.type == b.type && a.t == b.t; }); };
       if (auto it = std::ranges::find_if(set, same); it != set.end()) { it->n++; it->with = std::max(it->with, p.with); } else { set.push_back(p); }
-      literals[l] = lit;
+      literals[l] = t;
     }
     std::ranges::stable_sort(set, {}, [](const Phrase& p) { return -(int)p.literal.size(); });  //the most particular first
+    for (auto& [l, t] : literals) { t = InWords(t); }
   }
   //What t, read by its words, is usually said for
   uint32_t Usual(uint32_t t) const {
