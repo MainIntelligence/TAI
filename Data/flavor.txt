@@ -41,3 +41,17 @@ the house in which I lived was big => PAST(be(which(the(house), in(PAST(live(I))
 the cover of which book did you read => QUESTION(PAST(read(you, of(the(cover), which(book))))) {piped 1.1.2}
 the man the dog of whom ran was happy => PAST(be(whom(the(man), PAST(run(of(the(dog), the(man))))), happy)) {piped 1.1.2.1.1}
 the book the cover of which is red => which(the(book), PRESENT(be(of(the(cover), the(book)), red))) {piped 2.1.1}
+//Dative shift: one meaning (Parser.h SETTLING: gave Mary a book is give(John, a(book), to(Mary))); the shorter wording unless kept with to; a pronoun's never shifted
+John gave Mary a book => PAST(give(John*, a(book), to(Mary*))) {}
+John gave a book to Mary => PAST(give(John*, a(book), to(Mary*))) {to-phrase 1.3}
+John gave it to Mary => PAST(give(John*, it, to(Mary*))) {}
+he told her a story => PAST(tell(he, a(story), to(her))) {}
+//A verb's particle before its object or after it: one meaning (the dictionary's particles)
+she took down the book => down(PAST(take(she, the(book)))) {early-particle}
+she took the book down => down(PAST(take(she, the(book)))) {}
+//Numbers one after another for either; not before a predicate
+I saw one thousand two thousand dogs => PAST(see(I, or(1000(PLURAL(dog)), 2000(PLURAL(dog))))) {number-run 1.2}
+the dog wasn't big => PAST(be(the(dog), not(big))) {contracted 1.2}
+//Past EXHAUSTIVE marks the search grows the nearest set a mark at a time
+afterwards she didn't give the book to him => afterwards(PAST(not(give(she, the(book), to(him))))) {own-word 0, contracted 1.1, to-phrase 1.1.1.3}
+I think that the cover of the book which she wrote down wasn't red => PRESENT(think(I, PAST(be(of(the(cover), which(the(book), down(PAST(write(she, the(book)))))), not(red))))) {own-word 1.2.1.1.2.0, that-said 1.2, contracted 1.2.1.2, of-phrase 1.2.1.1}

@@ -69,6 +69,9 @@ action.intrans    S|subj:NP                  \s.$(s)
 action.trans      (S|subj:NP)|obj:NP             \o.\s.$(s, o)
 action.ditrans    ((S|subj:NP)|obj:NP)|obj:NP        \i.\o.\s.$(s, i, o)
 action.dative     ((S|subj:NP)|obj:PP)|obj:NP        \o.\p.\s.$(s, o, p)
+//Dative shift: the recipient first (gave Mary a book) means what the to-phrase does (gave a book to Mary): DATIVE is
+//grammar.txt's dative word, the same preposition (Parser.h Settle). Not call or name (they called him John): ditrans
+action.shift      ((S|subj:NP)|obj:NP)|obj:NP        \i.\o.\s.$(s, o, DATIVE(i))
 action.sent       (S|subj:NP)|obj:S              \p.\s.$(s, p)
 action.control    (S|subj:NP)|obj:(Sto|subj:NP)       \v.\s.$(s, v(s))
 //Object control: the object does the second action. she made him eat => make(she, him, eat(him)),
@@ -111,6 +114,8 @@ adverb.seq        (S|subj:NP)|post:(S|subj:NP) @0.3    \v.\s.$(v(s))
 //Particles: adverbs that belong to their verb (blow down, run away), said after it or after its object (blew the
 //house down) at no cost for distance (Parser.h), never fronted (not: down the pig ran)
 adverb.particle   (S|subj:NP)|post:(S|subj:NP)         \v.\s.$(v(s))
+//...or between its verb and the object: took down the book = took the book down (down(take(she, the(book))))
+adverb.particle   ((S|subj:NP)|obj:NP)|post:((S|subj:NP)|obj:NP) @0.5  \v.\o.\s.$(v(o)(s))
 //Time adverbs that can take an amount before them: later, two hours later => later(PAST(fly(bat)), two(PLURAL(hour)))
 adverb.later      (S|subj:NP)|post:(S|subj:NP)         \v.\s.$(v(s))
 adverb.later  S|pre:S                   \x.$(x)
