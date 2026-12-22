@@ -661,6 +661,7 @@ struct Tai {
   bool ShowLessons(const std::string& lang, const std::string& path, std::vector<std::pair<std::string, std::string>>* tests = nullptr) {
     bool ok = true;
     return ForLines(path, [&](const std::string& line, int) {
+      if (line.starts_with(": ")) { if (!Tell(lang, line.substr(2))) { std::cerr << err << "\n"; ok = false; } return true; }  //said of it, in words
       size_t eq = line.find(" = ");
       if (eq == std::string::npos) { return false; }
       std::string f = line.substr(0, eq), e = line.substr(eq + 3);
@@ -687,12 +688,230 @@ struct Tai {
   //What text of a learned language means (0: its lessons don't say), and meaning t said in it ("": they don't say how)
   uint32_t ReadLearned(const std::string& lang, const std::string& text) { auto it = learned.find(lang); return it == learned.end() ? 0 : it->second.Read(text); }
   std::string SayLearned(const std::string& lang, uint32_t t) { auto it = learned.find(lang); return it == learned.end() ? "" : it->second.Say(CanonTerm(t)); }
+  /******************** TAUGHT IN WORDS ***********************/
+  /* What's said of a learned language in English, by its meaning: the verb comes after the object; adjectives come before
+     the noun; the plural of omo is omini; the past of cur is fui; gata is feminine; ma (at the end of a sentence) makes a
+     question; ni means not; kato dor means the dog sleeps; the word for dog is kato. Kept as said (a line : SENTENCE of a
+     lesson file). Lessons outweigh it (Learn.h TOLD). Said in conversation of a language named: In Zop, ...; asked there
+     too: how do you say the dog sleeps in Zop? what does kato dor mean in Zop?
+     PROBLEM: its words are known by being no words of English: "in Spanish no means not" isn't understood */
+  static bool Quoted(uint32_t t, std::string& out) {  //words of no language known here, as they were said
+    Term x = terms.Get(t);
+    if (x.k == TK::App) { return std::ranges::all_of(x.args, [&](uint32_t a) { return Quoted(a, out); }); }
+    if (x.k != TK::Sym || !Learned::Name(t)) { return false; }
+    out += (out.empty() ? "" : " ") + Learned::Plain(t);
+    return true;
+  }
+  static bool Calls(uint32_t t, const std::string& lang) { return Learned::Leaf(t) && Learned::Name(t) && Lower(Learned::Plain(t)) == lang; }
+  static uint32_t Within(uint32_t t, const std::string& lang) {  //t with "in Zop" taken off, wherever it was heard
+    Term x = terms.Get(t);
+    if (x.k != TK::App) { return t; }
+    if (x.args.size() == 3 && Speaker::NodeOf(x.args[0]) == CORE(in) && Calls(x.args[2], lang)) { return Within(x.args[1], lang); }
+    std::vector<uint32_t> a;
+    for (uint32_t k : x.args) { a.push_back(Within(k, lang)); }
+    return MkApp(a[0], std::vector<uint32_t>(a.begin() + 1, a.end()));
+  }
+  static uint32_t Unmarked(uint32_t t) {  //the verb, verbs, a verb: verb
+    for (Term x = terms.Get(t); x.k == TK::App && x.args.size() == 2 && (Learned::Tag(x.args[0]) == "PLURAL" || Learned::ClassOf(x.args[0]) == "determiner"); x = terms.Get(t)) { t = x.args[1]; }
+    return t;
+  }
+  static void PartsNamed(uint32_t t, std::vector<std::string>& out) {  //the subject and the object: the parts of a sentence (Learn.h PartsOf)
+    Term x = terms.Get(t);
+    if (x.k == TK::App && Speaker::NodeOf(x.args[0]) == CORE(and_)) { for (size_t i = 1; i < x.args.size(); i++) { PartsNamed(x.args[i], out); } return; }
+    uint32_t n = Speaker::NodeOf(Unmarked(t));
+    const std::vector<std::pair<uint32_t, const char*>> names = {{CORE(verb), "verb"}, {CORE(subject), "subject"}, {CORE(object), "object"}, {CORE(adjectiveword), "adjective"}, {CORE(nounword), "noun"},
+                                                                 {CORE(article), "article"}, {CORE(prepositionword), "preposition"}};
+    for (auto& [id, name] : names) { if (n && n == id) { out.push_back(name); return; } }
+    std::string w;
+    out.push_back(Quoted(t, w) ? "=" + Lower(w) : "");  //a word of its own: ni comes before the verb
+  }
+  static uint32_t Doing(uint32_t t, uint32_t verb) {  //PRESENT(verb(...)): the verb(...), 0 if it's not that
+    Term x = terms.Get(t);
+    if (x.k != TK::App || Learned::Tag(x.args[0]) != "PRESENT") { return 0; }
+    Term y = terms.Get(x.args[1]);
+    return y.k == TK::App && Speaker::NodeOf(y.args[0]) == verb ? x.args[1] : 0;
+  }
+  static int SideOf(uint32_t t) {  //the end (of a sentence): 1; the start: -1; 0 neither
+    Term x = terms.Get(Unmarked(t));
+    if (x.k == TK::App && x.args.size() == 3) { return SideOf(x.args[Learned::Tag(x.args[0]) == "POSSESSIVE" ? 2 : 1]); }  //the end of a sentence
+    uint32_t n = Speaker::NodeOf(Unmarked(t));
+    if (!n && Learned::Leaf(Unmarked(t))) { std::string w = Learned::Plain(Unmarked(t)); n = w.empty() ? 0 : Speaker::NodeOf(Meaning1(w)); }
+    return n == CORE(ending) ? 1 : n == CORE(starting) ? -1 : 0;
+  }
+  static uint32_t Meaning1(const std::string& w) { for (uint32_t s : tree.SensesOf(w)) { return MkWord(tree.senses[s].sym, s); } return MkSym(syms.Get(w + "*")); }
+  bool Tell(const std::string& lang, const std::string& sentence) {
+    if (std::ifstream(dir + "/lang/" + lang + "/grammar.txt")) { return Fail(false, lang + " has a grammar already"); }
+    uint32_t t = Meaning(sentence);
+    if (!t) { return Fail(false, "can't read \"" + sentence + "\" whole"); }
+    Shown(lang);
+    Learned& l = learned[lang];
+    if (std::ranges::find(l.told, sentence) != l.told.end()) { return true; }
+    if (!Told(l, Within(t, lang), sentence)) { return Fail(false, "\"" + sentence + "\" says nothing I can use of " + lang + ": " + TermStr(t)); }
+    l.told.push_back(sentence);
+    l.fitted = false;
+    return true;
+  }
+  static bool Told(Learned& l, uint32_t t, const std::string& sentence) {
+    auto arg = [](uint32_t x, size_t i) { Term y = terms.Get(x); return y.k == TK::App && i < y.args.size() ? y.args[i] : 0; };
+    auto node = [](uint32_t x) { return x ? Speaker::NodeOf(x) : 0; };
+    auto gender = [&](uint32_t x) {  //feminine: a feature's name, no word in a sentence, so heard as an unknown one
+      uint32_t n = node(x);
+      if (!n && x && Learned::Leaf(x) && Learned::Name(x)) { n = Core::Find(tree, Lower(Learned::Plain(x)), "P:gender"); }
+      return n && n == CORE(feminine) ? "feminine" : n && n == CORE(masculine) ? "masculine" : "";
+    };
+    if (Learned::Tag(arg(t, 0)) != "PRESENT") { return false; }
+    uint32_t m, order = arg(t, 1), h = node(arg(order, 0));
+    std::string w, v;
+    //Orders: PRESENT(after(coming(the(verb)), the(object))), PRESENT(last(coming(the(verb))))
+    if (uint32_t c = arg(order, 1); c && node(arg(c, 0)) == CORE(coming) && (h == CORE(after) || h == CORE(before) || h == CORE(first) || h == CORE(last) || h == CORE(at))) {
+      std::vector<std::string> as, bs;
+      PartsNamed(arg(c, 1), as);
+      int side = h == CORE(last) ? 1 : h == CORE(first) ? -1 : h == CORE(at) ? SideOf(arg(order, 2)) : 0;
+      if (h == CORE(after) || h == CORE(before)) { PartsNamed(arg(order, 2), bs); side = h == CORE(after) ? 1 : -1; }
+      else { for (const char* p : {"verb", "subject", "object"}) { if (std::ranges::find(as, p) == as.end()) { bs.push_back(p); } } }
+      if (!side) { return false; }
+      for (const std::string& a : as) {
+        for (std::string b : bs) {
+          if (a.empty() || b.empty() || a == b) { return false; }
+          std::string a1 = a == "noun" && b == "preposition" ? "place" : a;  //a preposition's noun is where
+          if (b == "noun" && a == "preposition") { b = "place"; }
+          auto first = side < 0 ? std::make_pair(a1, b) : std::make_pair(b, a1);
+          l.before.erase({first.second, first.first});  //told otherwise now
+          l.before.insert(first);
+        }
+      }
+      return true;
+    }
+    //Marks: making(ma, a(question)), making(at(ma, the end), a(question))
+    if (uint32_t c = Doing(t, CORE(making))) {
+      uint32_t who = arg(c, 1), what = node(Unmarked(arg(c, 2)));
+      int side = 0;
+      if (node(arg(who, 0)) == CORE(at)) { side = SideOf(arg(who, 2)); who = arg(who, 1); if (!side) { return false; } }
+      const char* tag = what == CORE(question) ? "QUESTION" : what == CORE(plural) ? "PLURAL" : what == CORE(past) ? "PAST" : what == CORE(present) ? "PRESENT" : nullptr;
+      if (!what || !tag || !Quoted(who, w)) { return false; }
+      l.marks.push_back({Lower(w), tag, side});
+      return true;
+    }
+    //Meanings: meaning(ni, not(_)), meaning(kato(dor), PRESENT(sleeping(the(dog)))), being(for(the(word), dog), kato)
+    auto lesson = [&](const std::string& form, uint32_t means) {
+      for (Term x = terms.Get(means); x.k == TK::App && std::ranges::all_of(x.args.begin() + 1, x.args.end(), [](uint32_t a) { return Learned::IsGap(a); }); x = terms.Get(means)) { means = x.args[0]; }  //the word for big: big(_)
+      if (Learned::Leaf(means) && Learned::Name(means)) { means = CanonTerm(Meaning1(Lower(Learned::Plain(means)))); }  //the word for big: big** as a thing, the word itself meant
+      if (Learned::Leaf(means) && Learned::Name(means)) { return false; }  //a word it doesn't know either
+      if (l.Add(form, sentence, means)) { l.lessons.back().told = true; }
+      return true;
+    };
+    if (uint32_t c = Doing(t, CORE(meaning))) {
+      m = arg(c, 2);
+      if (!m || !Quoted(arg(c, 1), w)) { return false; }
+      if (node(m) == CORE(not_) || node(arg(m, 0)) == CORE(not_)) { if (node(m) || Learned::IsGap(arg(m, 1))) { l.marks.push_back({Lower(w), "not", 0}); return true; } }
+      return lesson(w, m);
+    }
+    uint32_t c = Doing(t, CORE(being));
+    if (!c) { return false; }
+    uint32_t s = arg(c, 1), o = arg(c, 2);
+    if (node(arg(s, 0)) == CORE(for_) && node(Unmarked(arg(s, 1))) == CORE(word)) { return Quoted(o, w) && lesson(w, arg(s, 2)); }
+    //A form: being(of(the(plural), omo), omini), being(POSSESSIVE(omo, plural), omini)
+    bool of = node(arg(s, 0)) == CORE(of), pos = arg(s, 0) && Learned::Tag(arg(s, 0)) == "POSSESSIVE";
+    if (of || pos) {
+      uint32_t f = node(Unmarked(arg(s, of ? 1 : 2)));
+      if (!Quoted(arg(s, of ? 2 : 1), w) || !Quoted(o, v)) { return false; }
+      if (f == CORE(plural)) { l.toldForms.push_back({w, "num", "PLURAL", v}); }
+      else if (f == CORE(past)) { l.toldForms.push_back({w, "tense", "PAST", v}); }
+      else { return false; }
+      return true;
+    }
+    if (std::string g = gender(o); !g.empty() && Quoted(s, w)) { l.toldGender[Lower(w)] = g; return true; }
+    return false;
+  }
+  //What was said of a language named in the conversation, taken or answered; false: nothing was
+  bool LanguageTalk(const std::string& text, std::vector<std::string>& out) {
+    if (Language() != "en") { return false; }
+    if (!askedOf.empty()) {  //how do you say ... in Zop? answered: words mostly its own or no one's
+      std::string lang = askedOf;
+      int own = 0, n = 0;
+      Learned& l = learned[lang];
+      l.Fit();
+      for (const std::string& w : Learned::Tokens(text)) { n++; own += l.words.contains(Lower(w)) || l.sayable.contains(Lower(w)) || !lex.KnownForm(w); }
+      if (n && own * 2 > n) { std::string e = askedText; askedOf.clear(); return Teach(lang, text, e); }
+    }
+    std::string lang;
+    for (const std::string& w : Learned::Tokens(text)) { if (std::isupper((unsigned char)w[0]) && !lang.size() && Shown(Lower(w))) { lang = Lower(w); } }
+    bool named = !lang.empty();
+    if (named) { talkedOf = lang; }
+    if (!named && text.find(' ') == std::string::npos) { return false; }
+    if (!named) {  //Zop is a language
+      for (const std::string& w : Learned::Tokens(text)) { if (std::isupper((unsigned char)w[0]) && tree.SensesOf(Lower(w)).empty()) { lang = Lower(w); break; } }
+      if (lang.empty() || lang.find('/') != std::string::npos) { return false; }
+      std::string is = text;
+      bool said = false;
+      for (const std::string& w : Learned::Tokens(text)) { for (uint32_t s : tree.SensesOf(Lower(w))) { said |= tree.senses[s].node == CORE(language); } }
+      if (!said) { return false; }
+      uint32_t c = Doing(Meaning(text), CORE(being));
+      Term x = terms.Get(c);
+      if (!c || x.args.size() != 3 || !Calls(x.args[1], lang) || Speaker::NodeOf(Unmarked(x.args[2])) != CORE(language)) { return false; }
+      if (std::ifstream(dir + "/lang/" + lang + "/grammar.txt")) { return false; }
+      learned[lang];
+      talkedOf = lang;
+      return false;  //World's to know too
+    }
+    uint32_t t = Meaning(text);
+    if (!t) { return false; }
+    t = Within(t, lang);
+    std::set<std::string> names;
+    bool asks = false, means = false, how = false;
+    uint32_t say = 0;
+    std::function<void(uint32_t)> look = [&](uint32_t x) {
+      Term y = terms.Get(x);
+      if (y.k == TK::App) {
+        if (Speaker::NodeOf(y.args[0]) == CORE(saying) && y.args.size() == 3) { say = y.args[2]; }
+        for (uint32_t a : y.args) { look(a); }
+        return;
+      }
+      if (Learned::Tag(x) == "QUESTION") { asks = true; }
+      uint32_t n = Speaker::NodeOf(x);
+      means |= n && n == CORE(meaning);
+      how |= n && n == CORE(how);
+      if (Learned::Name(x) && !Calls(x, lang)) { names.insert(Lower(Learned::Plain(x))); }
+    };
+    look(t);
+    if (asks && how && say) { std::string s = SayLearned(lang, say); out.push_back(s.empty() || s.contains('*') ? "I do not know." : s); return true; }
+    if (asks && means) {
+      std::string f;
+      for (const std::string& w : Learned::Tokens(text)) { if (names.contains(Lower(w))) { f += (f.empty() ? "" : " ") + w; } }
+      uint32_t r = f.empty() ? 0 : ReadLearned(lang, f);
+      std::string s = !r || TermStr(r).contains('*') ? "" : SayTerm(r);
+      if (f.empty()) { return false; }
+      out.push_back(s.empty() ? "I do not know." : s);
+      return true;
+    }
+    return !asks && Tell(lang, text);
+  }
+  /* What it would learn most from (Learn.h ASKING), asked: "How do you say the dogs sleep in Zop?" The next thing said that
+     looks like that language is taken for its answer. "" when it's sure of all it can think to ask */
+  std::string askedOf, askedText;
+  std::string talkedOf;  //the language it was last taught or asked about in this conversation
+  std::string AskLesson(const std::string& lang) {
+    if (!Shown(lang)) { return ""; }
+    Learned& l = learned[lang];
+    for (uint32_t t : l.Wonder(20)) {
+      l.asked.insert(t);
+      std::string e = Unend(SayTerm(t));
+      if (e.empty() || Meaning(e) != t) { continue; }  //not one it can ask for in English
+      askedOf = lang;
+      askedText = e;
+      std::string name = lang;
+      name[0] = std::toupper((unsigned char)name[0]);
+      return "How do you say \"" + Lower1(e) + "\" in " + name + "?";
+    }
+    return "";
+  }
   bool SaveLessons() {
     std::error_code ec;
     if (!learned.empty()) { std::filesystem::create_directories(MindDir() + "/lang", ec); }
     for (auto& [n, l] : learned) {
       std::ofstream o(MindDir() + "/lang/" + n + ".txt");
-      for (const Learned::Lesson& x : l.lessons) { o << x.form << " = " << x.means << "\n"; }
+      for (const Learned::Lesson& x : l.lessons) { if (!x.told) { o << x.form << " = " << x.means << "\n"; } }
+      for (const std::string& x : l.told) { o << ": " << x << "\n"; }
       if (!o) { return Fail(false, "can't write " + MindDir() + "/lang/" + n + ".txt"); }
     }
     return true;
@@ -1211,6 +1430,7 @@ struct Tai {
      for hitting nails. what is a hammer for?" => "A hammer is for hitting nails." The text joins the model like
      Understand (statements in it teach first). Questions it can't answer from kinds yet are left out */
   std::vector<std::string> Reply(const std::string& text) {
+    if (std::vector<std::string> l; LanguageTalk(text, l)) { return l; }  //of a language it's learning (TAUGHT IN WORDS)
     size_t from = world.replies.size();
     world.BeginTurn();  //what praise in this text is for: what was said since (World.h SHARING)
     //Converse(text);
@@ -1814,7 +2034,7 @@ struct Tai {
     }
     Forget0();
   }
-  void Forget0() { Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  void Forget0() { askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:
@@ -1980,6 +2200,8 @@ struct Tai {
     return "";
   }
   //Learn: what it wonders (asked, if worth it) and what it concluded (told, if they'd want it); "" if nothing
+  static constexpr size_t ASK_FROM = 4;    //lessons before it asks for more: fewer say too little to have guesses
+  static constexpr float LANG_W = 0.6f;    //how much it wants to know a language someone is teaching it
   std::string Learn() {
     //for (uint32_t q : world.Wonder()) {  //knowledge: what it wonders, asked (a question it can't look up)
     //  std::string s = SayTerm(q);
@@ -1997,6 +2219,9 @@ struct Tai {
       //if (world.Worth("ask " + s, ws[i])) { asking.push_back(s); return Tells(s, qs[i], ROOTS[0]); }
       if (world.Worth("ask " + s, ws[i])) { asking.push_back(s); return Tells(SayAsked(qs[i]), qs[i], ROOTS[0]); }  //could you tell me ...? (SPEECH ACTS)
       return Thinks(s, qs[i]);  //wondered, not asked: not worth their while
+    }
+    if (!talkedOf.empty() && askedOf.empty() && learned.contains(talkedOf) && learned[talkedOf].lessons.size() >= ASK_FROM && world.Worth("ask how to say it in " + talkedOf, LANG_W)) {  //a language being learned (TAUGHT IN WORDS)
+      if (std::string s = AskLesson(talkedOf); !s.empty()) { return Tells(s, 0, ROOTS[0]); }
     }
     std::vector<bool> said1(world.ents.size(), true);
     for (const Fact& f : world.facts) {  //conclusions they'd want to hear, told (World.h SHARING)

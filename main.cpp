@@ -169,7 +169,7 @@ void RunLearnTests(const std::string& dir, Tai& tai, Tally& t) {
     std::string lang = std::filesystem::path(f).stem().string();
     std::vector<std::pair<std::string, std::string>> tests;
     t.Check(tai.ShowLessons(lang, f, &tests), lang + ": every lesson's English reads");
-    for (const Learned::Lesson& l : tai.learned[lang].lessons) { tests.push_back({l.form, l.means}); }  //and what it was shown
+    for (const Learned::Lesson& l : tai.learned[lang].lessons) { if (!l.told) { tests.push_back({l.form, l.means}); } }  //and what it was shown
     for (auto& [form, means] : tests) {
       uint32_t want = tai.Meaning(means), got = tai.ReadLearned(lang, form);
       t.Check(want && got == want, lang + " read: " + form + " = " + means, "want: " + TermStr(want) + "\n  got:  " + (got ? TermStr(got) : "nothing"));
@@ -177,6 +177,21 @@ void RunLearnTests(const std::string& dir, Tai& tai, Tally& t) {
       t.Check(said == form, lang + " say: " + means, "want: " + form + "\n  got:  " + said);
     }
   }
+  //Asking (Learn.h): one shown a few of ledo's lessons asks for the rest itself, answered by one shown them all
+  const std::vector<Learned::Lesson> ls = tai.learned["ledo"].lessons;
+  if (ls.size() < 40) { t.Check(false, "ledo has lessons to ask about"); return; }
+  auto knows = [&](const std::string& lang) { int n = 0; for (const Learned::Lesson& l : ls) { n += tai.ReadLearned(lang, l.form) == l.term; n += tai.SayLearned(lang, l.term) == l.form; } return n; };
+  for (int i = 0; i < 12; i++) { tai.learned["asker"].Add(ls[i].form, ls[i].means, ls[i].term); }
+  int before = knows("asker"), asked = 0;
+  for (int i = 0; i < 16 && !tai.AskLesson("asker").empty(); i++) {
+    std::string a = tai.SayLearned("ledo", tai.Meaning(tai.askedText));
+    std::vector<std::string> out;
+    if (a.empty() || a.contains('*')) { tai.askedOf.clear(); continue; }
+    asked += tai.LanguageTalk(a, out);
+  }
+  int after = knows("asker"), all = 2 * ls.size();
+  t.Check(asked >= 10 && after > before * 1.3, "asking what its guesses compete on teaches it", std::to_string(asked) + " asked, " + std::to_string(before) + " to " + std::to_string(after) + " of " + std::to_string(all));
+  if (std::getenv("TAI_SHOW")) { std::cout << asked << " asked, " << before << " to " << after << " of " << all << "\n"; }  //FOR TESTING
 }
 
 void RunTranslateTests(const std::string& dir, Tai& tai, Tally& t) {
@@ -811,7 +826,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
       auto seen = [&](uint32_t w, const char* form, const char* num, const char* det) { f.seen.push_back({w, form, {{"num", num}, {"det", det}}}); };
       const std::vector<std::pair<const char*, const char*>> ps = {{"dog", "dogs"}, {"cat", "cats"}, {"boy", "boys"}, {"girl", "girls"}, {"tree", "trees"}, {"box", "boxes"}, {"fox", "foxes"}, {"child", "children"}};
       uint32_t w = 1;
-      for (auto& [one, many] : ps) { seen(w, one, "", w % 2 ? "the" : "a"); seen(w++, many, "PLURAL", w % 2 ? "the" : "a"); }
+      for (auto& [one, many] : ps) { seen(w, one, "", w % 2 ? "the" : "a"); seen(w, many, "PLURAL", w % 2 ? "a" : "the"); w++; }
       seen(w, "tax", "", "the");
       seen(w + 1, "house", "", "the");
       f.Fit({"num", "det"});
@@ -841,6 +856,20 @@ void RunApiTests(Tally& t, const std::string& dir) {
       bool fr = !tai.Teach("fr", "le chien", "the dog") && !tai.Teach("tik", "bo", "dog the of the");
       t.Check(ok && doubt && sure && fr && two == "The man runs. The man sees the cat." && s1 == "mu zi bo" && s2 == "house* ri" && s3 == "The dog sees the zog." && s4 == "ri ri ri" && s5 == "John zi bo",
               "Teach / Learnt / TranslateTo: a language learned by being shown it", std::to_string(ok) + std::to_string(doubt) + std::to_string(sure) + std::to_string(fr) + " | " + two + " | " + s1 + " | " + s2 + " | " + s3 + " | " + s4 + " | " + s5);
+      tai.learned.clear();
+      tai.Forget();
+    }
+    {  //a language taught in conversation (TAI.h TAUGHT IN WORDS): told, asked about, and asking (Learn.h ASKING)
+      tai.Forget();
+      std::string got;
+      for (const char* x : {"Zop is a language.", "In Zop kato dor means the dog sleeps.", "In Zop kato rin means the dog runs.", "In Zop omo dor means the man sleeps.", "In Zop the plural of omo is omini.",
+                            "How do you say the men sleep in Zop?", "What does omo rin mean in Zop?", "How do you say the house sleeps in Zop?"}) { for (const std::string& r : tai.Reply(x)) { got += r + " | "; } }
+      std::string q = tai.AskLesson("zop");
+      bool asks = q.starts_with("How do you say \"") && q.ends_with("\" in Zop?");
+      size_t n = tai.learned["zop"].lessons.size();
+      tai.Reply("kato rina");  //the answer: a lesson
+      bool kept = tai.learned["zop"].lessons.size() == n + 1 && tai.askedOf.empty() && !tai.Tell("zop", "the dog sleeps") && !tai.Tell("fr", "the verb comes after the object");
+      t.Check(got == "omini dor | The man runs. | I do not know. | " && asks && kept, "Tell / Reply / AskLesson: a language taught in conversation", got + q + std::to_string(kept));
       tai.learned.clear();
       tai.Forget();
     }

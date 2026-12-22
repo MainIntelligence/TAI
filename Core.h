@@ -14,27 +14,33 @@
   X(about, "about", "") \
   X(action, "action", "") \
   X(adjective, "adjective", "") \
+  X(adjectiveword, "adjectiveword", "") \
   X(adverb, "adverb", "") \
   X(after, "after", "") \
   X(almost_all, "almost all", "") \
   X(and_, "and", "") \
   X(animal, "animal", "") \
+  X(article, "article", "") \
   X(asking, "asking", "") \
   X(aspect, "aspect", "") \
   X(at, "at", "") \
   X(away, "away", "") \
   X(bat_tool, "bat", "P:tool") \
   X(because, "because", "") \
+  X(before, "before", "") \
   X(behavior, "behavior", "") \
   X(being, "being", "") \
   X(but, "but", "") \
   X(by_near, "by", "P:near") \
   X(calling, "calling", "") \
   X(can, "can", "") \
+  X(coming, "coming", "") \
   X(concept_, "concept", "") \
   X(conjunction, "conjunction", "") \
   X(could, "could", "") \
   X(detail, "detail", "") \
+  X(ending, "ending", "") \
+  X(first, "first", "") \
   X(grammar_question, "?", "P:grammar") \
   X(determiner, "determiner", "") \
   X(difference, "difference", "") \
@@ -60,6 +66,15 @@
   X(it, "it", "") \
   X(kind_adjective, "kind", "P:adjective") \
   X(knowing, "knowing", "") \
+  X(language, "language", "") \
+  X(last, "last", "") \
+  X(nounword, "nounword", "") \
+  X(object, "object", "") \
+  X(past, "past", "") \
+  X(plural, "plural", "") \
+  X(prepositionword, "prepositionword", "") \
+  X(present, "present", "") \
+  X(question, "question", "") \
   X(seeing, "seeing", "P:action") \
   X(knowledge, "knowledge", "") \
   X(looking, "looking", "") \
@@ -98,11 +113,14 @@
   X(saying, "saying", "") \
   X(scaled, "scaled", "") \
   X(should, "should", "") \
+  X(singular, "singular", "") \
   X(some, "some", "") \
   X(someone, "someone", "") \
   X(something, "something", "") \
+  X(starting, "starting", "") \
   X(step, "step", "") \
   X(story, "story", "") \
+  X(subject, "subject", "") \
   X(sum, "sum", "") \
   X(telling, "telling", "") \
   X(than, "than", "") \
@@ -116,6 +134,7 @@
   X(times, "times", "") \
   X(to_preposition, "to", "P:preposition") \
   X(us, "us", "") \
+  X(verb, "verb", "") \
   X(very, "very", "") \
   X(wanting, "wanting", "") \
   X(what, "what", "") \
@@ -123,6 +142,7 @@
   X(who, "who", "") \
   X(why, "why", "") \
   X(while_, "while", "P:conjunction") \
+  X(word, "word", "") \
   X(work, "work", "") \
   X(would, "would", "") \
   X(must, "must", "") \
