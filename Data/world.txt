@@ -169,6 +169,17 @@ reply: the dog hit the ball. who hit the ball? => The dog.
 reply: even the dog ran. did the dog run? => Yes, the dog ran.
 //only is content: nothing else did (World.h ONLY)
 reply: only the dog ran. did the dog run? did the cat run? who ran? => Yes, the dog ran. No, the cat did not run. The dog.
+//only is the fact's: told of another after, it's taken back (the cat ran too); recounted as said
+reply: only the dog ran. the cat ran too. did the cat run? => Yes, the cat ran.
+story: only the dog ran. the dog barked => Only the dog ran. The dog barked.
+//only before a verb: nothing else it did
+reply: the dog only ran. did the dog bark? did the dog run? => No, the dog did not bark. Yes, the dog ran.
+//a title is how someone's called, and their sex (GENDER); replies are in the register they're spoken to in (REGISTER)
+reply: Mr Smith ran. is Smith male? did Smith run? => Yes, Mr Smith is male. Yes, Mr Smith ran.
+reply: the kid ran. did the child run? => Yeah, the kid ran.
+reply: the child ran. did the child run? => Yes, the child ran.
+//a name taken up by a pronoun says its sex
+reply: Zorbina, she ran. is Zorbina female? => Yes, Zorbina is female.
 reply: he played down the zorp. is the zorp down? => I do not know.
 reply: he played the story down. he played down the zorp. is the zorp down? => Yes, the zorp is down.
 //A verb of moving with a place after its particle moves along it: moved down the road, after learning down too

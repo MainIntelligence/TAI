@@ -144,7 +144,16 @@ struct Speaker {
     uint32_t a = x.args[1];
     if (!(Arity(a) == 1 && Sense(Head(a)) && NodeOf(Head(a)) == CORE(the) && !IsClause(x.args[2]) && IsNP(x.args[2]))) { return false; }
     uint32_t y = x.args[2];  //a bare noun isn't an owner: the house of bricks (what it's made of), not the bricks' house
+    if (Postmodified(y)) { return false; }  //the cover of the book she wrote, not the book she wrote's cover
     return !(T(y).k == TK::App && IsTag(Head(y), "PLURAL")) && !(T(y).k == TK::Sym && BranchNode(y) == CORE(noun));
+  }
+  //Does a noun phrase end in what's said after its noun: a relative (the book she wrote) or a phrase (the dog in the house)?
+  static bool Postmodified(uint32_t t) {
+    Term x = T(t);
+    if (x.k != TK::App) { return false; }
+    uint32_t h = x.args[0];
+    if (x.args.size() == 3 && (IsClass(h, "relative") || BranchNode(h) == CORE(preposition))) { return true; }
+    return false;
   }
 
   //A noun phrase: a pronoun, a name, a determiner phrase, a plural
@@ -199,9 +208,41 @@ struct Speaker {
     //return tree.BranchNode(n) == CORE(action) ? VerbLemma(n) : tree.Name(n);
     //return tree.BranchNode(n) == CORE(action) ? VerbLemma(n) : tree.Called(n, language);  //its word in the language spoken, not its key
     std::string w = tree.BranchNode(n) == CORE(action) ? VerbLemma(n) : tree.Called(n, language);  //its word in the language spoken, not its key
+    if (uint32_t r = Register(t, n)) { return Lower(tree.Spell(tree.WordIn(n, language, r))); }  //kid: child, casual (REGISTER)
     std::string own = Lower(tree.Spell(x.s));
-    if (own != w && tree.senses[x.s].lang == language && Marked(t, CORE(own_word))) { return own; }  //afterwards, as said (FLAVOR)
+    //if (own != w && tree.senses[x.s].lang == language && Marked(t, CORE(own_word))) { return own; }  //afterwards, as said (FLAVOR)
+    if (own != w && tree.senses[x.s].lang == language && !tree.senses[x.s].reg && Marked(t, CORE(own_word))) { return own; }  //afterwards, as said (FLAVOR)
     return w;
+  }
+  /******************** POLITENESS ***********************/
+  /* A command marked polite is said with the dictionary's please (adverb.polite: Parser.h Settle takes it off), the
+     register's word for it if one's marked on the clause (kindly: formal); before the command (grammar.txt polite-first:
+     please do not run), or after it with the form mark trailing (sit, please: polite-last). Offered only where please's
+     words were heard */
+  std::string Please(uint32_t t) {
+    uint32_t n = CORE(please);
+    std::vector<std::string> ws;
+    for (uint32_t s : tree.NodeSenses(n)) { if (tree.IsWord(s) && tree.senses[s].lang == language) { ws.push_back(Lower(tree.Spell(s))); } }
+    if (std::ranges::none_of(ws, [&](const std::string& w) { return HeardWord(w); }) || !Marked(t, CORE(polite))) { return ""; }
+    if (uint32_t r = Register(t, n)) { return Lower(tree.Spell(tree.WordIn(n, language, r))); }  //kindly sit
+    return tree.Called(n, language);
+  }
+  /******************** REGISTER ***********************/
+  /* A concept said in a register (Tree.h REGISTER: the dictionary's words with one, = kid: thing (casual)): the
+     register marked on its term, or on the whole utterance (a reply in the listener's register: World.h LISTENER),
+     where the concept has a word of it in the language spoken. A pragmatic mark, so carried into another language
+     (its word of that register there, else its neutral one) */
+  static bool MarkedWhole(uint32_t feat) { auto it = marked.find(0); return it != marked.end() && std::ranges::find(it->second, feat) != it->second.end(); }
+  //The register t (a word for concept n) is to be said in, 0 neutral
+  static uint32_t Register(uint32_t t, uint32_t n) {
+    std::vector<uint32_t> regs;
+    for (uint32_t s : tree.nodes[n].syns) {
+      uint32_t r = tree.senses[s].reg;
+      if (r && tree.senses[s].lang == language && tree.IsWord(s) && std::ranges::find(regs, r) == regs.end()) { regs.push_back(r); }
+    }
+    for (uint32_t r : regs) { if (Marked(t, r)) { return r; } }
+    for (uint32_t r : regs) { if (MarkedWhole(r)) { return r; } }
+    return 0;
   }
 
   //Pronouns: the name is the object form (me), the subject property the subject form (I)
@@ -411,9 +452,12 @@ struct Speaker {
   /* What a clause's argument is set against (FLAVOR pragmatic marks, carried into another language; Parser.h Settle):
        contrast on a noun phrase     its head word stressed: the *dog* hit the ball (written stress: grammar.txt stress,
                                      markdown's *; speech's is pitch and length)
+       contrast on an adjective's    the adjective stressed: the *big* dog ran (big(dog), not the(big(dog)))
+       phrase
        emphasis on a noun phrase     even the dog ran (order emphasized: the dictionary's even, adverb.focus)
        emphasis on a clause          the dog *did* hit the ball: its first verb word stressed, do for a lone verb;
-                                     form mark unstressed: the dog did hit the ball
+                                     form mark unstressed: the dog did hit the ball; form mark worded: even, where a
+                                     mid adverb goes (the dog even ran, the dog did not even run)
      only the dog ran isn't flavor: only says the others didn't (content, only(the(dog)): World.h ONLY)
      Offered on a clause's arguments only (Clause: arguing), so the search for how it was said stays small */
   std::set<uint32_t> stress;     //words said stressed (their terms)
@@ -550,6 +594,7 @@ struct Speaker {
         return Order("half", {{"article", Article(rest)}, {"noun", rest}});
       }
       if (Sense(h) && NodeOf(h) == CORE(a)) { mod = Article(rest); }
+      if (BranchNode(h) == CORE(adjective) && T(h).k == TK::Sym && HeardStress() && Marked(t, CORE(contrast_flavor))) { mod = Stressed(mod); }  //the *big* dog: big set against another
       return Order("modified", {{"modifier", mod}, {"head", rest}});
     }
     return TermStr(t, true);
@@ -672,7 +717,7 @@ struct Speaker {
   }
   static bool Mid(uint32_t m) {  //how often, how likely: before the verb (always, sometimes, probably)
     uint32_t h = Head(m);
-    return BranchNode(h) == CORE(adverb) && T(m).args.size() == 2 && (HasType(h, "adverb.freq") || Flag(h, "mid"));
+    return BranchNode(h) == CORE(adverb) && T(m).args.size() == 2 && (HasType(h, "adverb.freq") || HasType(h, "adverb.focus") || Flag(h, "mid"));  //the dog only ran
   }
   static bool Fronted(uint32_t m) {  //time adverbs go first: then, later, meanwhile
     uint32_t h = Head(m);
@@ -750,14 +795,25 @@ struct Speaker {
     if (structuring.contains(t)) { return false; }
     Parts p = Peel(t);
     Term c = T(p.core);
-    if (p.question && !AskedWh(t) && (p.past || p.present) && !p.neg && !p.modal && c.k == TK::App && IsClause(p.core)) {  //was it the dog that hit the ball?
+    //if (p.question && !AskedWh(t) && (p.past || p.present) && !p.neg && !p.modal && c.k == TK::App && IsClause(p.core)) {  //was it the dog that hit the ball?
+    if (p.question && !AskedWh(t) && (p.past || p.present) && !p.modal && c.k == TK::App && IsClause(p.core)) {  //was it the dog that hit the ball?
       for (int i = 1; i < c.args.size(); i++) {
         uint32_t x = c.args[i];
         if (x == gap || IsGap(x) || !IsNP(x) || IsClause(x) || Contains(x, gap) || !Marked(x, CORE(focus_flavor))) { continue; }
         uint32_t in = Untag(t, "QUESTION");
+        uint32_t pos = p.neg ? Parser::Swap(in, p.negt, Arg(p.negt, 0)) : in;  //wasn't it the dog that hit the ball?: the relative undenied
         structuring.insert(in);
-        out = Order("cleft-question", {{"be", Finite(G("copula"), p.past, THIRD)}, {"it", Word(WordOf(CORE(it)))}, {"focus", Relative(x, in)}});
+        structuring.insert(pos);
+        std::string be = Finite(G("copula"), p.past, THIRD);
+        const char* order = "cleft-question";
+        if (p.neg && Marked(p.negt, CORE(contracted))) { be = ContractNot(be); }
+        else if (p.neg) { order = "cleft-question-negated"; }  //was it not the dog that ...?
+        uint32_t oldAs = relAs;
+        relAs = in;
+        out = Order(order, {{"be", be}, {"it", Word(WordOf(CORE(it)))}, {"focus", Relative(x, pos)}});
+        relAs = oldAs;
         structuring.erase(in);
+        structuring.erase(pos);
         return true;
       }
       return false;
@@ -876,7 +932,10 @@ struct Speaker {
     bool inv = mode == QUEST;
     //do-support: a plain tensed verb (not be) asked or negated
     //if (finite && tensed && grp.size() == 1 && !be && (inv || p.neg)) { grp.insert(grp.begin(), {G("support"), "support"}); }
-    bool emph = mode == DECL && tensed && !p.neg && !p.question && (HeardStress() || HeardSupport()) && Marked(t, CORE(emphasis_flavor));  //the dog *did* hit the ball
+    std::string evenW = Word(WordOf(CORE(even_focus)));
+    bool byWord = mode == DECL && !p.question && HeardWord(evenW) && Marked(t, CORE(emphasis_flavor)) && Marked(t, CORE(worded));  //the dog even ran
+    //bool emph = mode == DECL && tensed && !p.neg && !p.question && (HeardStress() || HeardSupport()) && Marked(t, CORE(emphasis_flavor));  //the dog *did* hit the ball
+    bool emph = !byWord && mode == DECL && tensed && !p.neg && !p.question && (HeardStress() || HeardSupport()) && Marked(t, CORE(emphasis_flavor));  //the dog *did* hit the ball
     bool lone = grp.size() == 1 && !be;
     if (finite && tensed && lone && (inv || p.neg || emph)) { grp.insert(grp.begin(), {G("support"), "support"}); }
     Person per = subj ? PersonOf(subj) : THIRD;
@@ -913,6 +972,10 @@ struct Speaker {
       else if (word && Marked(p.mods[i], CORE(early_adverb))) { mid = Join({Mod(p.mods[i]), mid}); }  //she is happily zorping (FLAVOR)
       else { post = Join({post, Mod(p.mods[i])}); }
     }
+    if (byWord) { mid = Join({mid, evenW}); likely = false; }  //the dog even ran, the dog did not even run: as a mid adverb
+    std::string please = mode == COMMAND ? Please(t) : "";  //please sit (POLITENESS)
+    bool trailing = !please.empty() && Marked(t, CORE(trailing));
+    //if (!please.empty() && !trailing) { mid = Join({please, mid}); }
     //Where not and a mid adverb go (grammar.txt order group ...): after the first auxiliary, before a lone verb
     const char* gorder = "group";
     if (p.neg && mode == COMMAND) { gorder = "group-command-negated"; }
@@ -947,6 +1010,8 @@ struct Speaker {
     Slots parts = {{"pre", pre}, {"aux", aux}, {"subject", s}, {"group", group}, {"comps", comps}, {"post", post}};
     std::string out;
     if (mode == TO) { out = Order("to", parts); }
+    else if (mode == COMMAND && trailing) { out = Order("polite-last", {{"clause", Order("verb-phrase", parts)}, {"please", please}}); }  //sit, please
+    else if (mode == COMMAND && !please.empty()) { out = Order("polite-first", {{"please", please}, {"clause", Order("verb-phrase", parts)}}); }  //please do not run
     else if (mode == BARE || mode == GER || mode == COMMAND) { out = Order("verb-phrase", parts); }
     else if (there && inv) { out = Order("there-question", parts); }
     else if (there) { out = Order("there", parts); }
@@ -1400,15 +1465,30 @@ struct Speaker {
     cur = near;
     while (!found && nearD > 0 && cur.size() < pts.size()) {  //more marks: the one bringing the words nearest, while one does
       int bestD = nearD;
-      Choice add{0, 0};
-      for (const Choice& c : pts) {
-        if (std::ranges::find(cur, c) != cur.end()) { continue; }
-        cur.push_back(c);
-        if (int d = apart(gen(cur, false)); d < bestD) { bestD = d; add = c; }
-        cur.pop_back();
+      //Choice add{0, 0};
+      //for (const Choice& c : pts) {
+      //  if (std::ranges::find(cur, c) != cur.end()) { continue; }
+      //  cur.push_back(c);
+      //  if (int d = apart(gen(cur, false)); d < bestD) { bestD = d; add = c; }
+      //  cur.pop_back();
+      //}
+      //if (!add.second) { break; }
+      //cur.push_back(add);
+      std::vector<Choice> add;  //a choice, or one with a choice it opens (emphasis and worded: the dog didn't even run)
+      auto has = [&](const Choice& c) { return std::ranges::find(cur, c) != cur.end(); };
+      for (int i = 0; i < pts.size(); i++) {
+        if (has(pts[i])) { continue; }
+        for (int j = -1; j < (int)pts.size(); j++) {
+          if (j >= 0 && (opener[j] != i || has(pts[j]))) { continue; }
+          std::vector<Choice> more = {pts[i]};
+          if (j >= 0) { more.push_back(pts[j]); }
+          cur.insert(cur.end(), more.begin(), more.end());
+          if (int d = apart(gen(cur, false)); d < bestD) { bestD = d; add = more; }
+          cur.resize(cur.size() - more.size());
+        }
       }
-      if (!add.second) { break; }
-      cur.push_back(add);
+      if (add.empty()) { break; }
+      cur.insert(cur.end(), add.begin(), add.end());
       nearD = bestD;
       if (!nearD) { pick(0, 0); }  //as near as can be: said so by Say itself?
     }

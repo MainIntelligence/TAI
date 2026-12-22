@@ -948,7 +948,11 @@ struct Parser {
       }
     }
     if (uint32_t c = a.size() == 1 && hx.k == TK::Sym && !hx.s && ClauseTagName(syms.Name(hx.v)) ? Uncleft(a[0]) : 0) { return c; }  //it was the dog that hit the ball
-    if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(even_focus)) { return a[0]; }  //even the dog: the dog, emphasized (Speak.h CONTRAST AND EMPHASIS)
+    if (a.size() == 1 && hx.k == TK::Sym && !hx.s && syms.Name(hx.v) == "QUESTION") {  //isn't the dog big?, wasn't it the dog that ...?
+      if (uint32_t u = Undeny(a[0]); u != a[0]) { a[0] = Settle(u); }
+    }
+    if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(even_focus)) { return a[0]; }
+    if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(please)) { return a[0]; }  //please sit: sit, polite (Speak.h POLITENESS)  //even the dog: the dog, emphasized (Speak.h CONTRAST AND EMPHASIS)
     if (a.size() == 2 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(as_for) && IsClausal(a[0])) {  //as for the dog, it ran
       if (uint32_t r = Resume(a[0], a[1])) { return r; }
     }
@@ -1036,10 +1040,37 @@ struct Parser {
   //clause (when I said he was tall, I meant ...: he isn't the saying)
   static bool Dislocatable(uint32_t x) {
     if (uint32_t s = ArgSense(x)) { return tree.BranchNode(tree.senses[s].node) == CORE(noun); }
-    Term t = terms.Get(x);
-    if (t.k != TK::Sym) { return false; }
-    std::string w = syms.Name(t.v);
-    return w.size() > 1 && w.ends_with("*") && std::isupper((unsigned char)w[0]);  //John*: a name
+    return IsNameSym(x);
+    //Term t = terms.Get(x);
+    //if (t.k != TK::Sym) { return false; }
+    //std::string w = syms.Name(t.v);
+    //return w.size() > 1 && w.ends_with("*") && std::isupper((unsigned char)w[0]);  //John*: a name
+  }
+  /* An inverted question's not before its subject denies the clause (isn't the dog big?, doesn't the dog run?): the
+     subject not(X) under the tense, aspect and modal goes where the dog is not big / does not run puts it, be(X, not(Y))
+     or not(V(X, ...)). Only in a question: not the dog ran stays (the dog denied) */
+  //A noun phrase: a thing (the dog), a pronoun (it), a name (John). Not a clause or a phrase (into(run(I), the(road)))
+  static bool Nominal(uint32_t x) {
+    if (IsNameSym(x)) { return true; }
+    uint32_t s = ArgSense(x);
+    uint32_t b = s ? tree.BranchNode(tree.senses[s].node) : 0;
+    return b && (b == CORE(noun) || b == CORE(pronoun));
+  }
+  static uint32_t Undeny(uint32_t c) {
+    Term x = terms.Get(c);
+    if (x.k != TK::App) { return c; }
+    for (int i = 1; i < x.args.size() && i <= 2 && x.args.size() >= 2; i++) {  //the subject, or a passive's (wasn't the ball hit by the dog?)
+      Term nx = terms.Get(x.args[i]);
+      if (!terms.Get(x.args[0]).s) { break; }  //PAST(not(...)): a tag's clause, denied already
+      if (nx.k != TK::App || nx.args.size() != 2 || !SenseClass(nx.args[0], "negation") || !Nominal(nx.args[1])) { continue; }
+      if (i == 2 && NodeOfSym(x.args[0]) == CORE(being)) { continue; }  //is the dog not big?: be(the(dog), not(big)) already
+      std::vector<uint32_t> a(x.args.begin() + 1, x.args.end());
+      a[i - 1] = nx.args[1];
+      if (NodeOfSym(x.args[0]) == CORE(being) && a.size() == 2) { a[1] = MkApp(nx.args[0], {a[1]}); return MkApp(x.args[0], a); }
+      return MkApp(nx.args[0], {MkApp(x.args[0], a)});
+    }
+    if (x.args.size() == 2) { return MkApp(x.args[0], {Undeny(x.args[1])}); }  //through PRESENT, PROGRESSIVE, can
+    return c;
   }
   //Clause c denied by neg (not), inside its tense: PAST(hit(...)) => PAST(not(hit(...))), as the dog did not hit it reads
   static uint32_t Negate(uint32_t c, uint32_t neg) {
@@ -1051,8 +1082,25 @@ struct Parser {
   }
   /* The pronoun that stands for x (as for the dog, it ran): them for several, him / her for a male / female (the
      dictionary's sex links), it for a thing, 0 if it can't tell (John: he or she). Speak says as for with it too */
+  static inline std::function<char(uint32_t)> nameSex;  //a name's sex as known, 'm' 'f' or 0: World's (set by Tai), else WordNet's
+  static inline std::vector<std::pair<uint32_t, char>> resumed;  //names a pronoun took up and its sex (John, he ran: World learns he's male)
+  static bool IsNameSym(uint32_t x) {
+    Term t = terms.Get(x);
+    if (t.k != TK::Sym) { return false; }
+    std::string w = syms.Name(t.v);
+    return w.size() > 1 && w.ends_with("*") && std::isupper((unsigned char)w[0]);  //John*: a name
+  }
+  //What WordNet says of a name's sex (John: the King of England ...)
+  static char WordNetSex(uint32_t x) {
+    std::string n = syms.Name(terms.Get(x).v);
+    while (!n.empty() && n.back() == '*') { n.pop_back(); }
+    std::ranges::transform(n, n.begin(), [](unsigned char c) { return std::tolower(c); });
+    return wordnet.ok ? wordnet.Sex(n, true) : 0;
+  }
+  static char NameSex(uint32_t x) { return nameSex ? nameSex(x) : WordNetSex(x); }
   static uint32_t Resumptive(uint32_t x) {
     if (Number(x) == 'p') { return CORE(them); }
+    if (IsNameSym(x)) { char c = NameSex(x); return c == 'm' ? CORE(him) : c == 'f' ? CORE(her_pronoun) : 0; }  //John: he, if known
     uint32_t s = ArgSense(x);
     uint32_t n = s ? tree.senses[s].node : 0;
     if (!n || tree.BranchNode(n) != CORE(noun)) { return 0; }
@@ -1074,6 +1122,7 @@ struct Parser {
       if (y.k == TK::App) { for (int i = 1; i < y.args.size() && !found; i++) { find(y.args[i]); } }
     };
     find(c);
+    if (found && !want && IsNameSym(x)) { resumed.push_back({x, NodeOfSym(found) == CORE(him) ? 'm' : 'f'}); }  //Zorbina, she ran: female
     return found ? Swap(c, found, x) : 0;
   }
   //Clause c (under its tags) with to(x) as its third argument, when its verb shifts a dative (types.txt action.shift)

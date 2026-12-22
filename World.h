@@ -45,6 +45,7 @@ struct Entity {
   uint32_t head = 0;               //the bare noun: dog, PLURAL(dog)
   uint32_t det = 0;                //determiner of the first mention: a, the, 2 (0: none, a bare plural)
   uint32_t name = 0;               //a name: John*
+  uint32_t title = 0;              //the title it's called by, before its name (Mr: Mr Smith), a word term; 0 none
   uint32_t pron = 0;               //a pronoun it's only known by (he, with no one to be): its concept
   uint32_t owner = 0;              //referent: my girlfriend => SPEAKER
   std::vector<uint32_t> members;   //a group: my sister and I
@@ -129,13 +130,15 @@ struct Fact {
   float surprise = 0;      //how sure the mind was of otherwise before it was told (EMOTIONS): 0 expected .. 1
   float shift = 0;         //how much it moved its timeline's outcome space (OUTCOMES): how much it matters
   float expected = 0;      //how sure it was of it already (a habit kept, a conclusion told): what can be made again
+  uint32_t only = 0;       //only the dog ran: the referent (@3) nothing else in its place does; the dog only ran: its verb, the
+                           //only thing it did (World.h ONLY); 0 none
   bool Heard() const { return !just.empty(); }
   int seen() const { int n = 0; for (const Just& j : just) { n += j.times; } return n; }
   bool operator==(const Fact&) const = default;
 };
 
 //What World::Note watches whole (the rest of its state: its vectors are banks)
-#define WORLD_REST(X) X(speaker) X(clock) X(proved) X(wanted) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(onlys)
+#define WORLD_REST(X) X(speaker) X(clock) X(proved) X(wanted) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers)
 
 struct World {
   Bank<Entity> ents{Entity{}, Entity{SELF}, Entity{SPEAKER}};  //index = ID, 0 none
@@ -633,6 +636,12 @@ struct World {
   uint32_t Resolve(uint32_t t, bool pred = false, uint32_t verb = 0, int slot = 0) {
     if (auto it = bind.find(t); it != bind.end()) { return Ref(Mention(it->second)); }
     Term x = T(t);
+    if (uint32_t n = x.k == TK::App && Arity(t) == 1 ? NodeOf(Head(t)) : 0; n && tree.Is(n, CORE(titled)) && IsName(Arg(t, 1))) {  //Mr Smith: Smith, a man (GENDER)
+      uint32_t id = Named(Arg(t, 1));
+      if (!ents[id].sex) { ents[id].sex = tree.Is(n, CORE(male)) ? 'm' : tree.Is(n, CORE(female)) ? 'f' : 0; }  //over what WordNet says of the name
+      ents[id].title = Head(t);
+      return Ref(id);
+    }
     if (x.k == TK::Sym) {
       if (IsName(t)) { return Ref(Named(t)); }
       uint32_t n = NodeOf(t);
@@ -1505,6 +1514,7 @@ struct World {
     for (Fact& o : facts) { if (o.term == r) { f = &o; } }
     if (f && !generic && !neg && f->Heard() && !ents[speaker].reference && Happens(r) && lastTold && lastTold != r && !(retold >= 0 && f->line == retold)) { f = nullptr; }  //we dressed (again, after something else): it happened again (PAIRS); a story told again didn't
     if (!generic && !ents[speaker].reference) { lastTold = r; }
+    if (!generic && !neg && !onlying) { Unonly(r); }  //the cat ran too: no longer only the dog (ONLY)
     if (f) { Rehearse(*f); }  //said again: remembered better (FORGETTING)
     if (!f) {
       facts.push_back({r, generic});
@@ -4105,9 +4115,35 @@ struct World {
   /* only the dog ran: the dog ran, and nothing else did (Speak.h CONTRAST AND EMPHASIS: only is content, even isn't).
      Told, the clause is told without it and kept as a pattern with a hole where the dog was (onlys); asked of anything
      else in the hole (did the cat run?), the answer is no
-     PROBLEM: only as a pattern isn't kept in life.txt, nor forgotten, nor weighed against what's told after */
+     //PROBLEM: only as a pattern isn't kept in life.txt, nor forgotten, nor weighed against what's told after (done:
+     //it's the fact's, Fact.only: kept, faded and forgotten with it; told of another after (the cat ran too) it's
+     //taken back, Unonly; recounted as said: only the dog ran) */
   struct Only { uint32_t pattern = 0, ref = 0; bool operator==(const Only&) const = default; };
-  std::vector<Only> onlys;  //what only one thing does, as told
+  //std::vector<Only> onlys;  //what only one thing does, as told
+  //What only one thing does, as believed now: each fact's pattern with a hole where it was (@3 ran: _ ran)
+  std::vector<Only> Onlys() const {
+    std::vector<Only> out;
+    for (const Fact& f : facts) { if (f.only && f.sure.Believed()) { out.push_back({Swap(f.term, f.only, MkSym(SYM_GAP)), f.only}); } }
+    return out;
+  }
+  //A clause under its tags (PAST(run(@3)) => run(@3)), tags: what was taken off, outermost first
+  static uint32_t Bare(uint32_t t, std::vector<uint32_t>* tags = nullptr) {
+    while (T(t).k == TK::App && Arity(t) == 1 && T(Head(t)).k == TK::Sym && !NodeOf(Head(t)) && T(Arg(t, 1)).k == TK::App) {
+      if (tags) { tags->push_back(Head(t)); }
+      t = Arg(t, 1);
+    }
+    return t;
+  }
+  //Does resolved clause r say something else did what only f's one did (the cat ran: only the dog did), or the one did
+  //something else (the dog barked: the dog only ran)?
+  static bool OnlyBreaks(const Fact& f, uint32_t r) {
+    if (!f.only || f.term == r) { return false; }
+    uint32_t y = 0;
+    if (RefId(f.only)) { return FillsHole(Swap(f.term, f.only, MkSym(SYM_GAP)), r, y) && y && y != f.only; }
+    std::vector<uint32_t> ft, rt;
+    uint32_t fc = Bare(f.term, &ft), rc = Bare(r, &rt);
+    return ft == rt && Arity(fc) >= 1 && Arity(rc) >= 1 && Arg(fc, 1) == Arg(rc, 1) && Head(rc) != Head(fc);  //its doer, another verb
+  }
   bool onlying = false;     //absorbing a clause only was taken off: one moment, not two
   //The only(X) argument of a clause t, 0 if none
   static uint32_t OnlyIn(uint32_t t) {
@@ -4125,14 +4161,34 @@ struct World {
     asking = true;
     uint32_t rp = Resolve(t0), rx = Resolve(Arg(o, 1));
     asking = false;
-    if (RefId(rx) && rp != Swap(rp, rx, MkSym(SYM_GAP))) { onlys.push_back({Swap(rp, rx, MkSym(SYM_GAP)), rx}); }
+    //if (RefId(rx) && rp != Swap(rp, rx, MkSym(SYM_GAP))) { onlys.push_back({Swap(rp, rx, MkSym(SYM_GAP)), rx}); }
+    if (Bare(rx) == Bare(rp) && T(Bare(rp)).k == TK::App) { rx = Head(Bare(rp)); }  //the dog only ran: the verb (nothing else it did)
+    else if (!RefId(rx) || rp == Swap(rp, rx, MkSym(SYM_GAP))) { return; }
+    for (int i = facts.size() - 1; i >= 0; i--) { if (facts[i].term == rp) { facts[i].only = rx; break; } }
+  }
+  //A clause said with too / also (the cat ran too): the clause, told or asked (that something else did is what's known)
+  static uint32_t Additive(uint32_t t) {
+    Term x = T(t);
+    if (x.k != TK::App || Arity(t) != 1) { return t; }
+    uint32_t n = NodeOf(Head(t)), a = Arg(t, 1);
+    bool clause = T(a).k == TK::App && (IsTensed(a) || BranchNodeOf(Head(a)) == CORE(action));  //not too big
+    if ((n == CORE(too) || n == CORE(also)) && clause) { return Additive(a); }
+    if (!NodeOf(Head(t)) && T(Head(t)).k == TK::Sym) { return MkApp(Head(t), {Additive(a)}); }  //under QUESTION, PAST
+    return t;
+  }
+  static bool IsTensed(uint32_t c) { std::string h = Name(Head(c)); return T(c).k == TK::App && (h == "PAST" || h == "PRESENT" || h == "FUTURE"); }
+  //Fact r (resolved, positive) told of something an only fact said nothing else did: only taken back (only the dog
+  //ran. the cat ran too: the dog ran, and so did the cat)
+  void Unonly(uint32_t r) {
+    for (Fact& f : facts) { if (OnlyBreaks(f, r)) { f.only = 0; } }
   }
   //Does resolved clause pos ask of something other than an only's one (did the cat run? only the dog did)?
   bool OnlyOther(uint32_t pos) const {
-    for (const Only& on : onlys) {
-      uint32_t y = 0;
-      if (FillsHole(on.pattern, pos, y) && y && y != on.ref) { return true; }
-    }
+    //for (const Only& on : Onlys()) {
+    //  uint32_t y = 0;
+    //  if (FillsHole(on.pattern, pos, y) && y && y != on.ref) { return true; }
+    //}
+    for (const Fact& f : facts) { if (f.sure.Believed() && OnlyBreaks(f, pos)) { return true; } }
     return false;
   }
   //Is t pattern p with something in its hole (_)? y: what
@@ -4830,10 +4886,23 @@ struct World {
      "I ate and you slept": each clause of a top-level "and" is a fact */
   void Absorb(uint32_t term) {
     last = 0;
+    struct Resumed {  //John, he ran: the name's sex as its pronoun said (Parser::Resume), once it's a referent
+      World& w;
+      uint32_t term;
+      std::vector<std::pair<uint32_t, char>> got = std::exchange(Parser::resumed, {});
+      ~Resumed() {
+        for (auto [n, sex] : got) {
+          if (!Parser::Mentions(term, n)) { continue; }
+          uint32_t id = w.Latest([&](const Entity& e) { return e.name == n; });
+          if (id && !w.Sex(w.ents[id])) { w.ents[id].sex = sex; }
+        }
+      }
+    } resumedSex{*this, term};
     //if (!ents[speaker].reference) { Pass(); }  //a moment: memories fade (FORGETTING)
     if (!ents[speaker].reference && !onlying) { Pass(); }  //a moment: memories fade (FORGETTING)
+    if (!ents[speaker].reference) { NoteRegister(term); }  //the kid ran: they talk casually (REGISTER)
     term = Because(term);  //because he is kind: what it answers left open
-    uint32_t t = Resultative(CanonTerm(term));
+    uint32_t t = Resultative(CanonTerm(Additive(term)));
     std::string h = Name(Head(t));
     if (uint32_t o = h != "QUESTION" && !onlying ? OnlyIn(t) : 0) { TellOnly(t, o); return; }  //only the dog ran (ONLY)
     if (h != "QUESTION" && !ents[speaker].reference) { LearnParticle(t); }  //he played the story down: playing takes down
@@ -4986,6 +5055,29 @@ struct World {
       f.alleged = false;
     }
     Review();
+  }
+
+  /******************** REGISTER ***********************/
+  /* How each speaker talks (Tree.h REGISTER: the dictionary's words of a register): the register of the last such word
+     they used (kid: casual, purchase: formal), kept until they use another. Replies to them are said in it (ReplyFlavor:
+     Speak.h REGISTER takes its words where there's one: the kid ran, did the child run? Yes, the kid ran), as people
+     answer in the words they're spoken to in */
+  std::map<uint32_t, uint32_t> registers;  //speaker => register concept (casual, formal, rude)
+  void NoteRegister(uint32_t t) {
+    uint32_t r = 0;
+    std::function<void(uint32_t)> walk = [&](uint32_t x) {
+      Term y = T(x);
+      if (y.k == TK::Sym && y.s && tree.senses[y.s].reg) { r = tree.senses[y.s].reg; }
+      if (y.k == TK::App) { for (uint32_t a : y.args) { walk(a); } }
+    };
+    walk(t);
+    if (r) { registers[speaker] = r; }
+  }
+  //How to say a reply to the listener: in their register (a mark on the whole of it), else as it comes
+  Flavor ReplyFlavor() const {
+    Flavor fl;
+    if (auto it = registers.find(listener); it != registers.end()) { Mark m; m.feat = it->second; fl.Add(m); }
+    return fl;
   }
 
   /******************** LISTENER ***********************/
@@ -6905,7 +6997,7 @@ struct World {
       for (uint32_t m : e.members) { ms += (ms.empty() ? "" : " ") + std::to_string(m); }
       o << "ent\t" << NodeEnc(e.kind) << "\t" << Enc(e.noun) << "\t" << Enc(e.head) << "\t" << Enc(e.det) << "\t" << Enc(e.name) << "\t" << NodeEnc(e.pron) << "\t" << e.owner << "\t" << ms
         << "\t" << Terms(e.traits) << "\t" << e.ord << "\t" << e.count << "\t" << e.in << "\t" << e.plural << "\t" << (e.sex ? std::string(1, e.sex) : "-") << "\t" << e.hidden << "\t" << e.seen
-        << "\t" << e.last << "\t" << e.since << "\t" << sure(e.trust) << "\t" << e.reference << "\t" << e.alleged << "\t" << e.shifted << "\t" << Enc(e.taken) << "\t" << e.as << "\n";
+        << "\t" << e.last << "\t" << e.since << "\t" << sure(e.trust) << "\t" << e.reference << "\t" << e.alleged << "\t" << e.shifted << "\t" << Enc(e.taken) << "\t" << e.as << "\t" << Enc(e.title) << "\n";
       for (const auto& [k, m] : e.measured) {  //Rex is four years old (MEASURES)
         std::string ws;
         for (const std::string& w : m.words) { ws += (ws.empty() ? "" : " ") + w; }
@@ -6915,7 +7007,7 @@ struct World {
     for (const Fact& f : facts) {
       o << "fact\t" << Enc(f.term) << "\t" << f.generic << "\t" << sure(f.sure) << "\t" << Num(f.conflict) << "\t" << f.ask << "\t" << f.settled << "\t" << f.taught << "\t" << Num(f.known) << "\t" << Num(f.unknown)
         << "\t" << f.given << "\t" << Num(f.proof) << "\t" << f.alleged << "\t" << f.line << "\t" << f.implied << "\t" << Num(f.tlo) << "\t" << Num(f.thi) << "\t" << sure(f.told) << "\t" << Num(f.reasoned)
-        << "\t" << Num(f.hedge) << "\t" << f.when << "\t" << f.at << "\t" << Num(f.stability) << "\t" << Num(f.gist) << "\t" << Num(f.surprise) << "\t" << Num(f.shift) << "\t" << Num(f.expected) << "\n";
+        << "\t" << Num(f.hedge) << "\t" << f.when << "\t" << f.at << "\t" << Num(f.stability) << "\t" << Num(f.gist) << "\t" << Num(f.surprise) << "\t" << Num(f.shift) << "\t" << Num(f.expected) << "\t" << Enc(f.only) << "\n";
       for (const Just& j : f.just) { o << "just\t" << j.source << "\t" << j.against << "\t" << j.times << "\t" << Num(j.likely) << "\n"; }
       for (const Reason& r : f.why) { o << "why\t" << Enc(r.rule) << "\t" << Terms(r.premises) << "\t" << sure(r.sure) << "\t" << Num(r.share.lo) << "\t" << Num(r.share.hi) << "\t" << r.against << "\t" << r.support << "\t" << r.own << "\n"; }
       for (const Feeling& x : f.felt) { o << "felt\t" << x.who << "\t" << Num(x.val) << "\t" << x.kind << "\t" << Enc(x.about) << "\n"; }
@@ -6956,7 +7048,7 @@ struct World {
       try {
         if (k == "world" && f.size() >= 4) { clock = std::stoi(f[1]); tick = std::stoi(f[2]); now = std::stoi(f[3]); if (f.size() > 4) { away = std::max(0.0, Now() - std::stod(f[4])); } }
         else if (k == "line" && f.size() == 8) { lines.push_back({f[1], flag(f[2]), std::stoi(f[3]), std::stoi(f[4]), (uint32_t)std::stoul(f[5]), std::stoi(f[6]), flag(f[7])}); }
-        else if (k == "ent" && (f.size() == 25 || f.size() == 26)) {
+        else if (k == "ent" && f.size() >= 25 && f.size() <= 27) {
           Entity e;
           e.id = ents.size();
           e.kind = NodeDec(f[1]); e.noun = Dec(f[2]); e.head = Dec(f[3]); e.det = Dec(f[4]); e.name = Dec(f[5]); e.pron = NodeDec(f[6]); e.owner = std::stoul(f[7]);
@@ -6965,14 +7057,16 @@ struct World {
           e.hidden = flag(f[15]); e.seen = std::stoi(f[16]); e.last = std::stoi(f[17]); e.since = std::stoi(f[18]); e.trust = sure(f, 19); e.reference = flag(f[21]); e.alleged = flag(f[22]);
           e.shifted = flag(f[23]); e.taken = Dec(f[24]);
           if (f.size() > 25) { e.as = std::stoul(f[25]); }
+          if (f.size() > 26) { e.title = Dec(f[26]); }  //Mr Smith
           ents.push_back(e);
-        } else if (k == "fact" && f.size() == 29) {
+        } else if (k == "fact" && (f.size() == 29 || f.size() == 30)) {
           Fact x;
           x.term = Dec(f[1]);
           x.generic = flag(f[2]); x.sure = sure(f, 3); x.conflict = std::stof(f[5]); x.ask = flag(f[6]); x.settled = flag(f[7]); x.taught = flag(f[8]); x.known = std::stof(f[9]); x.unknown = std::stof(f[10]);
           x.given = flag(f[11]); x.proof = std::stof(f[12]); x.alleged = flag(f[13]); x.line = std::stoi(f[14]); x.implied = flag(f[15]); x.tlo = std::stod(f[16]); x.thi = std::stod(f[17]); x.told = sure(f, 18);
           x.reasoned = std::stof(f[20]); x.hedge = std::stof(f[21]); x.when = std::stoi(f[22]); x.at = std::stoi(f[23]); x.stability = std::stod(f[24]); x.gist = std::stod(f[25]); x.surprise = std::stof(f[26]);
           x.shift = std::stof(f[27]); x.expected = std::stof(f[28]);
+          if (f.size() > 29) { x.only = Dec(f[29]); }  //only the dog ran (ONLY)
           if (!x.term) { facts.push_back({}); facts.back().term = 0; continue; }  //a placeholder: its evidence lines follow
           facts.push_back(x);
         } else if (k == "just" && f.size() == 5 && !facts.empty()) { facts.back().just.push_back({(uint32_t)std::stoul(f[1]), flag(f[2]), std::stoi(f[3]), std::stof(f[4])}); }
@@ -8899,7 +8993,8 @@ struct World {
     //if (id == SPEAKER) { return W(CORE(you)); }
     if (id == SPEAKER || (id == listener && id != SELF)) { return W(CORE(you)); }  //whoever it's talking to ([Mary] ...)
     if (id == SELF) { return W(CORE(me)); }
-    if (e.name) { return e.name; }
+    //if (e.name) { return e.name; }
+    if (e.name) { return e.title ? MkApp(e.title, {e.name}) : e.name; }  //Mr Smith, as they're called
     if (e.pron && std::ranges::find(e.members, SELF) != e.members.end()) { return W(CORE(us)); }  //we, in thought
     if (e.pron && e.members.empty()) {
       uint32_t s = tree.nodes[e.pron].name;
@@ -8991,9 +9086,10 @@ struct World {
       bool ok;
       uint32_t now = f.hedge > 0 && !f.sure.Believed() && !f.sure.Doubted() ? Hedged(f.term, f.hedge) : AsNow(f);
       std::vector<bool> keep = said;
+      bool echo = now == (f.sure.Believed() ? f.term : Denied(f.term)) && TheirOwn(f.term);  //as they told it: an echo (LISTENER)
+      if (f.only && f.sure.Believed()) { now = RefId(f.only) ? Swap(now, f.only, MkApp(W(CORE(only)), {f.only})) : MkApp(W(CORE(only)), {now}); }  //only the dog ran, the dog only ran (ONLY)
       std::string sen = sp.Say(Speakable(now, said), ok);
       if (out.find(sen) != std::string::npos) { continue; }  //birds fly, almost all birds fly: said once
-      bool echo = now == (f.sure.Believed() ? f.term : Denied(f.term)) && TheirOwn(f.term);  //as they told it: an echo (LISTENER)
       if (!Worth("recounted " + sen, echo ? ECHO_WORTH : 1)) { said = keep; continue; }
       usedNow.push_back(f.term);
       Rehearse(f.term);

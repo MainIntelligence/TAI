@@ -54,7 +54,7 @@ I saw one thousand two thousand dogs => PAST(see(I, or(1000(PLURAL(dog)), 2000(P
 the dog wasn't big => PAST(be(the(dog), not(big))) {contracted 1.2}
 //Past EXHAUSTIVE marks the search grows the nearest set a mark at a time
 afterwards she didn't give the book to him => afterwards(PAST(not(give(she, the(book), to(him))))) {own-word 0, contracted 1.1, to-phrase 1.1.1.3}
-I think that the cover of the book which she wrote down wasn't red => PRESENT(think(I, PAST(be(of(the(cover), which(the(book), down(PAST(write(she, the(book)))))), not(red))))) {own-word 1.2.1.1.2.0, that-said 1.2, contracted 1.2.1.2, of-phrase 1.2.1.1}
+I think that the cover of the book which she wrote down wasn't red => PRESENT(think(I, PAST(be(of(the(cover), which(the(book), down(PAST(write(she, the(book)))))), not(red))))) {own-word 1.2.1.1.2.0, that-said 1.2, contracted 1.2.1.2}
 //Joined words: said only with a word before and after in the clause (not is he happy?, not I know who he is)
 he's gone => PRESENT(PERFECT(go(he))) {joined}
 I'd go => would(go(I)) {joined}
@@ -88,3 +88,24 @@ even the dog ran => PAST(run(the(dog))) {emphasis 1.1}
 the dog *did* hit the ball => PAST(hit(the(dog), the(ball))) {emphasis}
 the dog did hit the ball => PAST(hit(the(dog), the(ball))) {emphasis, unstressed}
 the dog *is* big => PRESENT(be(the(dog), big)) {emphasis}
+//Open problems after phase 2: negated questions, names taken up by a pronoun, only / even before a verb, stress on an adjective
+isn't the dog big? => QUESTION(PRESENT(be(the(dog), not(big)))) {contracted 1.1.2}
+doesn't the dog run? => QUESTION(PRESENT(not(run(the(dog))))) {contracted 1.1}
+wasn't the ball hit by the dog? => QUESTION(PAST(not(hit(the(dog), the(ball))))) {demoted 1.1.1.1, contracted 1.1}
+was it not the dog that hit the ball? => QUESTION(PAST(not(hit(the(dog), the(ball))))) {focus 1.1.1.1}
+wasn't it the dog that hit the ball? => QUESTION(PAST(not(hit(the(dog), the(ball))))) {focus 1.1.1.1, contracted 1.1}
+John, he ran => PAST(run(John*)) {topic 1.1, dislocated 1.1}
+Mary, she ran => PAST(run(Mary*)) {topic 1.1, dislocated 1.1}
+the dog even ran => PAST(run(the(dog))) {emphasis, worded}
+the dog didn't even run => PAST(not(run(the(dog)))) {emphasis, contracted 1, worded}
+the *big* dog ran => PAST(run(the(big(dog)))) {contrast 1.1.1}
+the cover of the book she wrote down is red => PRESENT(be(of(the(cover), that(the(book), down(PAST(write(she, the(book)))))), red)) {}
+//Phase 3, lexical register (Tree.h REGISTER, Speak.h REGISTER, POLITENESS): words of a register, please and kindly
+the kid ran => PAST(run(the(kid))) {casual 1.1.1}
+my dad purchased a car => PAST(purchase(my(dad), a(car))) {casual 1.1.1, formal 1.0}
+yeah => yeah() {casual 0}
+please sit => COMMAND(sit(you)) {polite}
+sit, please => COMMAND(sit(you)) {polite, trailing}
+kindly sit => COMMAND(sit(you)) {polite, formal}
+please don't run => COMMAND(not(run(you))) {polite, contracted 1}
+Mr Smith ran => PAST(run(Mr(Smith*))) {}

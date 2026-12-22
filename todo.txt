@@ -953,7 +953,9 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //  pronouns' case is weighed (Parser.h CASE_PEN) (done: look was intransitive; look up is phrasal, looking: particles
  //  up, action.trans@0.3. A particle is a state after be, types.txt adverb.particle ADJ: is the house down? reads
  //  whole, no gap, so it no longer loses to nonsense; seeing, knowing, thinking, saying leave no particle state)
- PROBLEM: isn't the dog big? reads be(not(the(dog)), big)
+ //PROBLEM: isn't the dog big? reads be(not(the(dog)), big) (done: Parser::Undeny: an inverted question's not before
+ //  its subject, or a passive's, denies the clause where the dog is not big puts it; a noun phrase only, not should I
+ //  not run into the road)
  //PROBLEM: she with no female referent known resolves to no one (the girl took the book. did she take the book?)
  //  (done: adjective > sex (single) > male, female, feature classes; person kinds link to one (girl: thing +female);
  //  World::Sex reads the links, Animate lets he / she take a name or a thing of a kind not known and makes it that
@@ -961,7 +963,8 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //PROBLEM: contractions other than not were a table in Token.h ('d always would) (done: grammar.txt joined FORM:
  //  WORDS, heard as every word, the parse picking: I'd gone had; said under the joined mark only between two words
  //  of a clause: Lexicon.h JOINED)
- PROBLEM: the of a relative is said as a possessive: the book she wrote down's cover
+ //PROBLEM: the of a relative is said as a possessive: the book she wrote down's cover (done: Speak::Postmodified: a
+ //  possessor ending in a relative or a phrase keeps of)
  //PROBLEM: FLAVOR phase 2: information structure (clefts: it was the dog that hit the ball; fronting; as for X) (done:
  //  Parser.h INFORMATION STRUCTURE settles it-clefts, pseudo-clefts, as for (Resumptive) and fronted datives to the
  //  plain clause; Speak.h INFORMATION STRUCTURE makes them under focus / topic, with the form marks pseudo-cleft and
@@ -979,16 +982,33 @@ PROBLEM: Parser's English cues that aren't words: a capital marks a name (names 
  //  run in the chart whole beside its parts, Hear no longer joins them)
  //PROBLEM: who hit the ball? reads present (hit: either tense; the question has no agreement to pick) (done: a
  //  question word as the subject is one, WH_AGREE_PEN)
- PROBLEM: John, he ran is read but not said back: Parser::Resumptive has no pronoun for a person of unknown sex
-   (the reading's pronoun is gone from the meaning; World knows the sex, Speak doesn't)
- PROBLEM: only is content (World.h ONLY) but kept apart from facts: not in life.txt, not forgotten, not weighed
-   against what's told after (the cat ran too); a recount says the dog ran, not only the dog ran
- PROBLEM: only and even on a clause (the dog only ran, the dog even ran) and on a verb aren't read; was it not the dog
-   that ...? (a denied cleft asked) isn't made
- PROBLEM: written stress inside a noun phrase on a word that isn't its head (the *big* dog) is heard but has no mark:
-   Extract comes nearest without it
+ //PROBLEM: John, he ran is read but not said back: Parser::Resumptive has no pronoun for a person of unknown sex
+ //  (done: Parser::nameSex, World's sex of the name else WordNet's; the pronoun read teaches it: Parser::resumed,
+ //  Zorbina, she ran: female)
+ //PROBLEM: only is content (World.h ONLY) but kept apart from facts: not in life.txt, not forgotten, not weighed
+ //  against what's told after (the cat ran too); a recount says the dog ran, not only the dog ran (done: Fact.only,
+ //  kept and faded with its fact, taken back by World::Unonly; too / also are the clause, World::Additive)
+ //PROBLEM: only and even on a clause (the dog only ran, the dog even ran) and on a verb aren't read; was it not the dog
+ //  that ...? (a denied cleft asked) isn't made (done: types.txt adverb.focus mid; only(clause): nothing else its doer
+ //  did, World::OnlyBreaks; even: emphasis, form mark worded; grammar.txt cleft-question-negated)
+ //PROBLEM: written stress inside a noun phrase on a word that isn't its head (the *big* dog) is heard but has no mark:
+ //  Extract comes nearest without it (done: contrast on an adjective's phrase stresses the adjective)
+ PROBLEM: only told twice of one fact (only the dog ran. the dog only ran) keeps the last; only on an object (the dog
+   hit only the ball) reads but World asks only of referents in the hole, not who did it to what else
+ PROBLEM: he / she said back of a name is what World or WordNet knows; a name neither knows (Zorbina, read alone by
+   -flavor) gets its sex only from the World of the same run
  PROBLEM: speech's stress is pitch and length; written stress (*dog*) stands in for it until the user adds speech
- PROBLEM: FLAVOR phase 3: lexical flavor (register on senses, please / kindly, an honorific slot)
+ //PROBLEM: FLAVOR phase 3: lexical flavor (register on senses, please / kindly, an honorific slot) (done: Sense.reg,
+ //  dict.bin v15, = kid: thing (casual); Speak.h REGISTER and POLITENESS; World.h REGISTER replies in the listener's;
+ //  titles Mr / Ms / Mrs / Miss before a name: Entity.title, their sex)
+ PROBLEM: register is a word's only: constructions (gonna, ain't, whom) and contractions as casual, and a listener's
+   register from more than their last such word (a mix: my dad purchased a car is casual, the later word walked)
+ PROBLEM: few register words (kid, dad, mom, guy, yeah; purchase, assist, dine); no rude ones; WordNet doesn't mark
+   register (its usage domains: colloquialism, slang, would)
+ PROBLEM: please only on a command; can you please ...? / would you kindly ...? wait for phase 4 (speech acts);
+   politeness isn't chosen by warmth or by who's listening yet
+ PROBLEM: a title without a name (yes, sir; thank you, madam: a vocative) isn't read; Dr / Professor are kinds, not
+   titles; Mrs / Miss say more than Ms (married) and are only its words
  PROBLEM: FLAVOR phase 4: speech acts (can you X: a request, indirect; World picks literal or meant; polite by warmth)
  PROBLEM: FLAVOR phase 5: attitude (sarcasm and irony as guesses, emphasis, stance; recounting as said)
  PROBLEM: facts don't keep the flavor they were said with (Flavor.h)

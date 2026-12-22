@@ -131,6 +131,14 @@ adverb.freq   S|pre:S                   \x.$(x)
 adverb.freq   NP|mod:NP       @0.5      \o.$(o)
 //Focus words on a noun phrase (only the dog, even the dog: the dictionary's adverb.focus): only is content, even emphasis
 adverb.focus      NP|mod:NP                 \o.$(o)
+//...or before a verb (the dog only ran: nothing else; the dog even ran: emphasis), as mid adverbs go
+adverb.focus      (S|subj:NP)|mid:(S|subj:NP) @0.5   \v.\s.$(v(s))
+//Politeness words (please, kindly): before or after a command (a bare verb phrase), its flavor polite (Parser.h Settle
+//takes them off: please sit => COMMAND(sit(you)) {polite})
+adverb.polite      (Sb|subj:NP)|mid:(Sb|subj:NP)         \v.\s.$(v(s))
+adverb.polite      (Sb|subj:NP)|post:(Sb|subj:NP) @0.5   \v.\s.$(v(s))
+//Titles before a name (Mr Smith => Mr(Smith*)): who they are, and their sex (World.h GENDER)
+thing.title       NP|mod:NP                 \o.$(o)
 adverb.freq   ADJ|mod:ADJ     @0.5      \a.$(a)
 adverb.degree ADJ|mod:ADJ               \a.$(a)
 adverb.degree     (N|mod:N)|mod:(N|mod:N)           \f.\n.$(f)(n)
