@@ -125,6 +125,8 @@
   X(while_, "while", "P:conjunction") \
   X(work, "work", "") \
   X(would, "would", "") \
+  X(must, "must", "") \
+  X(necessary, "necessary", "") \
   X(yes, "yes", "") \
   X(you, "you", "") \
   X(your, "your", "") \

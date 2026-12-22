@@ -515,7 +515,9 @@ struct Parser {
       const Cat &fc = o ? rc : lc, &bc = o ? lc : rc;
       if (fc.IsFunc() && fc.left == o && fc.arg == CAT_NP && SentLike(b.cat) && bc.IsFunc()) {
         Cat inner = cats.Get(fc.res);
-        if (inner.IsFunc() && inner.left == o && inner.arg == b.cat && SentLike(inner.res)) {
+        //if (inner.IsFunc() && inner.left == o && inner.arg == b.cat && SentLike(inner.res)) {
+        //Not an asked auxiliary's subject (do _ not give me + the book: a command, not a question)
+        if (inner.IsFunc() && inner.left == o && inner.arg == b.cat && SentLike(inner.res) && inner.res != CAT_SQ) {
           uint32_t z = FreshVar();
           uint32_t t = Norm(MkLam(z, MkApp(MkApp(f.term, {MkVar(z)}), {b.term})));
           Item m = Made(cats.Func(inner.res, o, CAT_NP), t, sc - SKIP_PEN, f.head, l.term, r.term);
@@ -997,6 +999,65 @@ struct Parser {
     std::string n = syms.Name(terms.Get(x.args[0]).v);
     return n == "PRESENT" || n == "PAST";
   }
+  /******************** OBLIGATION ***********************/
+  /* One meaning for the ways of saying something must be: must(X), with a tense only where it isn't now, and what isn't
+     said to be anyone's with its doer left out:
+       he has to eat, il a à manger (types.txt aux.need: OBLIGED)            must(eat(he))
+       he had to eat, il devait manger (grammar.txt modal must PAST)         PAST(must(eat(he)))
+       it is necessary to eat, il faut manger (NEEDED)                       must(eat(_))
+       it is necessary that you eat, il faut que tu manges                   must(eat(you))
+     He does not have to eat is not(must(eat(he))), he must not eat must(not(eat(he))). A language that says not around
+     its verb (grammar.txt negation-after) says both the second way for every modal (il ne doit pas manger, il ne faut pas
+     manger, il ne peut pas nager), and the first only by having to or being necessary. A verb's own conditional
+     (il mangerait) is would(X). 0: none of these */
+  static uint32_t TagArg(uint32_t t, const char* tag) {  //x of tag(x), else 0
+    Term x = terms.Get(t);
+    if (x.k != TK::App || x.args.size() != 2) { return 0; }
+    Term h = terms.Get(x.args[0]);
+    return h.k == TK::Sym && !h.s && syms.Name(h.v) == tag ? x.args[1] : 0;
+  }
+  static bool ModalHead(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k != TK::App || x.args.size() != 2) { return false; }
+    Term h = terms.Get(x.args[0]);
+    if (h.k != TK::Sym || !h.s) { return false; }
+    for (auto [ti, w] : tree.senses[h.s].types) { if (wtypes.types[ti].cls == "modal") { return true; } }
+    return false;
+  }
+  static bool NotNeeded(uint32_t t) {  //having to, being necessary: a not on it is on the need (as heard, before it's settled)
+    for (Term x = terms.Get(t); x.k == TK::App; x = terms.Get(t)) {
+      Term h = terms.Get(x.args[0]);
+      if ((h.k == TK::Sym && !h.s && syms.Name(h.v) == "OBLIGED") || NodeOfSym(x.args[0]) == CORE(necessary)) { return true; }
+      if (x.args.size() == 2) { t = x.args[1]; }
+      else if (x.args.size() == 3 && NodeOfSym(x.args[0]) == CORE(being)) { t = x.args[2]; }
+      else { return false; }
+    }
+    return false;
+  }
+  //Concept n's word in the language read, else its key (would has no French word)
+  static uint32_t ConceptOf(uint32_t n) { uint32_t w = WordOfNode(n), s = w || !n ? 0 : tree.nodes[n].name; return w || !s ? w : MkWord(tree.senses[s].sym, s); }
+  static uint32_t Oblige(const Term& x, uint32_t h, const std::string& tag, const std::vector<uint32_t>& a) {
+    auto plain = [](uint32_t u) { uint32_t in = TagArg(u, "PRESENT"); return in ? in : u; };
+    auto is = [](uint32_t u) { Term y = terms.Get(u); return y.k == TK::App && y.args.size() == 2 && NodeOfSym(y.args[0]) == CORE(must); };
+    auto denied = [&](uint32_t u) { Term y = terms.Get(u); return y.k == TK::App && y.args.size() == 2 && NodeOfSym(y.args[0]) == CORE(not_) && is(y.args[1]); };
+    if (a.size() == 1 && (tag == "OBLIGED" || tag == "NEEDED")) { return MkApp(ConceptOf(CORE(must)), {plain(a[0])}); }
+    if (a.size() == 1 && tag == "CONDITIONAL") { return MkApp(ConceptOf(CORE(would)), {a[0]}); }
+    if (a.size() == 1 && tag == "PRESENT" && (is(a[0]) || denied(a[0]))) { return a[0]; }
+    if (a.size() == 1 && tag == "PROGRESSIVE" && (is(a[0]) || denied(a[0]))) { return a[0]; }  //il fallait: PAST(PROGRESSIVE(...))
+    if (a.size() == 2 && NodeOfSym(h) == CORE(being) && (NodeOfSym(a[0]) == CORE(it) || NodeOfSym(a[0]) == CORE(him))) {  //it is (not) necessary to eat
+      Term y = terms.Get(a[1]);
+      if (y.k == TK::App && y.args.size() == 2 && NodeOfSym(y.args[0]) == CORE(necessary)) { return MkApp(ConceptOf(CORE(must)), {plain(y.args[1])}); }
+      Term n = y.k == TK::App && y.args.size() == 2 && NodeOfSym(y.args[0]) == CORE(not_) ? terms.Get(y.args[1]) : Term{};
+      if (n.k == TK::App && n.args.size() == 2 && NodeOfSym(n.args[0]) == CORE(necessary)) { return MkApp(y.args[0], {MkApp(ConceptOf(CORE(must)), {plain(n.args[1])})}); }
+    }
+    if (a.size() == 1 && NodeOfSym(h) == CORE(not_)) {
+      bool need = NotNeeded(x.args[1]);
+      Term c = terms.Get(a[0]);
+      if (need && IsTense(a[0]) && is(c.args[1])) { return MkApp(c.args[0], {MkApp(h, {c.args[1]})}); }  //he didn't have to: PAST(not(must(...)))
+      if (!need && !lex.Role("negation-after").empty() && ModalHead(a[0])) { return MkApp(c.args[0], {MkApp(h, {c.args[1]})}); }
+    }
+    return 0;
+  }
   /* What the imparfait says of c, a clause under PAST: PROGRESSIVE(x) as read is x where x is a state (grammar.txt
      imperfect-states: il voulait une pomme) or already perfect (il avait mangé); through not and adverbs */
   static uint32_t Unprogressed(uint32_t c) {
@@ -1037,6 +1098,7 @@ struct Parser {
       Term d = terms.Get(a[0]);
       return d.k == TK::App && d.args.size() == 2 && NodeOfSym(d.args[0]) == CORE(the) ? d.args[1] : a[0];
     }
+    if (uint32_t must = Oblige(x, h, tag, a)) { return must; }  //OBLIGATION
     if (tag == "POSSESSIVE" && a.size() == 2) {  //dont le chien: his dog
       Term d = terms.Get(a[1]);
       if (d.k == TK::App && d.args.size() == 2 && NodeOfSym(d.args[0]) == CORE(the)) { a[1] = d.args[1]; }
@@ -1060,7 +1122,10 @@ struct Parser {
       Term c = e.k == TK::App && e.args.size() == 2 && NodeOfSym(e.args[0]) == CORE(there) ? terms.Get(e.args[1]) : Term{};
       Term b = c.k == TK::App && c.args.size() == 2 ? terms.Get(c.args[1]) : Term{};
       if (b.k == TK::App && b.args.size() == 3 && NodeOfSym(b.args[0]) == CORE(being) && terms.Get(b.args[1]).v == SYM_GAP) {
-        return MkApp(e.args[0], {MkApp(c.args[0], {MkApp(b.args[0], {b.args[1], MkApp(h, {b.args[2]})})})});
+        Term u = terms.Get(b.args[2]);  //pas de pain, pas de chiens: no bread, no dogs
+        bool bare = u.k == TK::Sym || (u.k == TK::App && u.args.size() == 2 && terms.Get(u.args[0]).k == TK::Sym && !terms.Get(u.args[0]).s);
+        uint32_t no = bare && !lex.Role("negation-after").empty() ? WordOfNode(CORE(no_determiner)) : 0;
+        return MkApp(e.args[0], {MkApp(c.args[0], {MkApp(b.args[0], {b.args[1], MkApp(no ? no : h, {b.args[2]})})})});
       }
     }
     if (uint32_t c = a.size() == 1 && hx.k == TK::Sym && !hx.s && ClauseTagName(syms.Name(hx.v)) ? Uncleft(a[0]) : 0) { return c; }  //it was the dog that hit the ball

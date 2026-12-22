@@ -2,7 +2,7 @@
    one language and unknown is found here, its concept taken from WordNet by its English word, or, where WordNet hasn't
    it, put under PARENT. Read on demand: a line changes nothing until its word (in either language) is met.
      WORD: TYPES [(GENDER)] = KEY@PARENT[: ENGLISH]      types as types.txt's; KEY the concept's, ENGLISH its word if not the key
-   Base forms only. PROBLEM: only the words listed; no French WordNet */
+   Base forms only. PROBLEM: only the words listed (web search will replace WordNet and this; no French WordNet) */
 
 /******************** ANIMALS ***********************/
 loup: thing = wolf@animal

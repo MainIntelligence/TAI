@@ -69,6 +69,19 @@ FUTURE/2p              re     e    ez
 FUTURE/2p              r      -    ez
 FUTURE/3p              re     e    ont
 FUTURE/3p              r      -    ont
+//The conditional (il mangerait, il pourrait), from the future's nous form: mangerons => mangerait
+built CONDITIONAL      FUTURE/1p
+CONDITIONAL/1          ons    ons  ais
+CONDITIONAL/2          ons    ons  ais
+CONDITIONAL/3          ons    ons  ait
+CONDITIONAL/1p         ons    ons  ions
+CONDITIONAL/2p         ons    ons  iez
+CONDITIONAL/3p         ons    ons  aient
+//The subjunctive (il faut que tu viennes), from the ils form, where it isn't the present or the imparfait: read
+built SUBJUNCTIVE      PRESENT/3p
+SUBJUNCTIVE/1          ent    ent  e
+SUBJUNCTIVE/2          ent    ent  es
+SUBJUNCTIVE/3          ent    ent  e
 //The passé simple (il mangea), books' past: read, never said (grammar.txt past-said)
 PAST/1                 ger    er   eai
 PAST/1                 er     er   ai

@@ -237,7 +237,8 @@ struct Speaker {
     if ((!cmd && !q) || literals.contains(t)) { return t; }
     uint32_t me = WordOf(CORE(me)), you = WordOf(CORE(you));
     auto heard = [&](uint32_t n) { return HeardWord(Word(WordOf(n))); };
-    bool askCue = heard(CORE(can)) || heard(CORE(could)) || heard(CORE(would)) || HeardWord(G("future"));
+    //bool askCue = heard(CORE(can)) || heard(CORE(could)) || heard(CORE(would)) || HeardWord(G("future"));
+    bool askCue = heard(CORE(can)) || heard(CORE(could)) || heard(CORE(would)) || HeardWord(G("future")) || HeardModal();
     if (askCue && Marked(t, CORE(asked))) {
       bool polite = Marked(t, CORE(polite)), willing = Marked(t, CORE(willing));
       uint32_t c = cmd ? Arg(t, 0) : MkApp(WordOf(CORE(telling)), {you, t, MkApp(Dative(), {me})});  //tell(you, Q, to(me))
@@ -744,6 +745,14 @@ struct Speaker {
     return std::ranges::any_of(*hearing, [](const std::string& w) { return !stressMark.empty() && w.starts_with(stressMark); });
   }
   //static bool HeardWord(const std::string& w) { return !hearing || std::ranges::find(*hearing, w) != hearing->end(); }
+  //Was a form of a modal's verb heard, where another's form says it (grammar.txt modal: pourrais-tu, pouvez-vous)?
+  static bool HeardModal() {
+    if (!hearing || lex.modals.empty()) { return false; }
+    for (const std::string& h : *hearing) {
+      for (const Analysis& a : lex.Analyze(h)) { for (const Lexicon::ModalForm& m : lex.modals) { if (m.verb == a.lemma) { return true; } } }
+    }
+    return false;
+  }
   static bool HeardWord(const std::string& w) {
     if (!hearing || std::ranges::find(*hearing, w) != hearing->end()) { return true; }
     if (w.find(' ') == std::string::npos) {
@@ -915,12 +924,14 @@ struct Speaker {
      lists no such forms, so its words stay as they are */
   bool determined = false;  //saying what a determiner or number is on: no bare-plural word (les chiens, deux chiens)
   //Is noun phrase t's head feminine in the language spoken?
+  static inline std::function<char(bool)> sexOf;  //the sex of whoever is me (true) or you in what's said, 0 not known: World's (set by Tai)
   static bool Feminine(uint32_t t) {
     Term x = T(t);
     if (x.k == TK::Sym) {
       uint32_t n = NodeOf(t);
       if (!n) { return false; }
       if (n == CORE(her_pronoun)) { return true; }
+      if ((n == CORE(me) || n == CORE(you)) && sexOf) { return sexOf(n == CORE(me)) == 'f'; }  //je suis fatiguée, il t'a vue
       if (auto it = refers.find(n); it != refers.end() && it->second != t && Gendered()) { return Feminine(it->second); }  //it, of the apple (PRONOUN GENDER)
       uint32_t s = tree.WordFor(n, language);
       return s && tree.senses[s].gram == CORE(feminine);
@@ -935,7 +946,7 @@ struct Speaker {
   }
   //static std::string AgreeOf(uint32_t t) { return std::string(Feminine(t) ? "f" : "") + (Plural(t) ? "p" : ""); }
   static std::string AgreeOf(uint32_t t) {
-    bool pl = NodeOf(t) == CORE(you) ? false : Plural(t);  //you: one listener (tu es fatigué, vous êtes fatigué)
+    bool pl = NodeOf(t) == CORE(you) ? false : NodeOf(t) == CORE(us) || Plural(t);  //you: one listener (tu es fatigué, vous êtes fatigué)
     return std::string(Feminine(t) ? "f" : "") + (pl ? "p" : "");
   }
   //Has concept n's word in the language spoken word type type?
@@ -999,6 +1010,7 @@ struct Speaker {
   struct Parts {
     bool past = false, present = false, future = false, perfect = false, prog = false, question = false, command = false, neg = false;
     uint32_t modal = 0, whadv = 0, core = 0;
+    uint32_t would = 0;          //would on having to (would(must(x)): she would have to eat), modal the must
     uint32_t negt = 0;           //the negated part, not(...): where a contraction is marked (FLAVOR)
     std::vector<uint32_t> mods;  //modifier terms around the clause, outermost first
   };
@@ -1018,7 +1030,7 @@ struct Speaker {
         t = x.args[1];
         continue;
       }
-      if (n == 1 && IsClass(h, "modal") && IsClause(x.args[1])) { p.modal = h; t = x.args[1]; continue; }
+      if (n == 1 && IsClass(h, "modal") && IsClause(x.args[1])) { if (p.modal && NodeOf(p.modal) == CORE(would) && NodeOf(h) == CORE(must)) { p.would = p.modal; } p.modal = h; t = x.args[1]; continue; }
       if (n == 1 && IsClass(h, "negation") && IsClause(x.args[1])) { p.neg = true; p.negt = t; t = x.args[1]; continue; }
       if (n == 1 && HasType(h, "adverb.wh") && IsClause(x.args[1])) { p.whadv = h; t = x.args[1]; continue; }
       std::string b = Branch(h);
@@ -1256,13 +1268,48 @@ struct Speaker {
     }
     return false;
   }
+  /******************** OBLIGATION ***********************/
+  /* What must be, no one said to have to do it (Parser.h OBLIGATION): it is necessary to eat, il faut manger. false if t
+     isn't that, or what's done to something says it (the apple must be eaten) */
+  bool Needed(uint32_t t, Mode mode, std::string& out) {
+    Parts p = Peel(t);
+    if (!p.modal || NodeOf(p.modal) != CORE(must) || Arity(p.core) < 1 || !IsGap(Arg(p.core, 0)) || p.whadv || !lex.HasOrder("needed")) { return false; }
+    if (Arity(p.core) > 1 && IsNP(Arg(p.core, 1))) { return false; }
+    bool denied = NeedDenied(p), inside = lex.InRole("needed-verb", G("copula")) ? false : p.neg && !denied;  //il ne faut pas manger: the verb's not is what's done's
+    uint32_t act = p.core;
+    if (p.neg && !denied && !inside) { act = MkApp(Head(p.negt), {act}); }
+    for (int i = (int)p.mods.size() - 1; i >= 0; i--) {
+      std::vector<uint32_t> a = {act};
+      for (int k = 1; k < Arity(p.mods[i]); k++) { a.push_back(Arg(p.mods[i], k)); }
+      act = MkApp(Head(p.mods[i]), a);
+    }
+    std::string v = G(denied ? "needed-denied-verb" : "needed-verb");
+    std::string be = p.future ? (lex.ModalSaid(tree.Name(CORE(must)), "FUTURE", false) ? lex.FormOf(v, "FUTURE/3") : Join({G("future"), v})) : p.past && HasImperfect() ? Imperfect(v, "3") : Finite(v, p.past, "3");
+    bool no = denied || inside, ask = p.question || mode == QUEST;
+    std::string it = G("needed-it");
+    out = Order(ask ? "needed-question" : denied ? "needed-denied" : "needed",
+                {{"it", it}, {"be", be}, {"negation", no ? G("negation") : ""}, {"negation-after", no ? G("negation-after") : ""}, {"needed", G("needed")},
+                 {"to", G("needed-to")}, {"marker", ask ? Marker() : ""}, {"comps", Clause(act, TO)}});
+    return true;
+  }
+  //Is a modal's not on it (he doesn't have to), not on what's done (he must not)?
+  static bool NeedDenied(const Parts& p) { return p.neg && p.modal && p.negt && Peel(Arg(p.negt, 0)).modal; }
+
   std::string Clause(uint32_t t, Mode mode) {
     if (std::string s; (mode == DECL || mode == QUEST) && Structured(t, s)) { return s; }
+    if (std::string s; (mode == DECL || mode == QUEST) && Needed(t, mode, s)) { return s; }
     Parts p = Peel(t);
     if (p.command && mode == DECL) { mode = COMMAND; }
     bool there0 = NodeOf(Head(p.core)) == CORE(existing) && Arity(p.core) == 1;
     std::string lem0 = there0 && !G("existential-verb").empty() ? G("existential-verb") : Word(Head(p.core));
     bool imperf = p.past && !p.modal && !p.future && (mode == DECL || mode == QUEST) && HasImperfect() && (p.prog || p.perfect || there0 || lex.InRole("imperfect-states", lem0));  //il courait, il était heureux, il avait mangé
+    //Having to (OBLIGATION), where must has no form for it: he had to eat, he does not have to eat, il n'a pas à manger
+    const std::string mkey = p.modal && NodeOf(p.modal) ? tree.Name(NodeOf(p.modal)) : "", mwhen = p.past ? "PAST" : p.future ? "FUTURE" : "";
+    const Lexicon::ModalForm* msaid = p.modal ? lex.ModalSaid(mkey, mwhen, p.question || mode == QUEST) : nullptr;
+    bool obliged = p.modal && NodeOf(p.modal) == CORE(must) && !G("obliged").empty() && (NeedDenied(p) || p.would || (!mwhen.empty() && !msaid));
+    const Lexicon::ModalForm* wsaid = p.would ? lex.ModalSaid(tree.Name(CORE(would)), "", false) : nullptr;  //il aurait à manger
+    if (obliged && !p.past && !p.future && !p.would) { p.present = true; }
+    if (obliged && p.past) { imperf = HasImperfect(); }
     if (imperf) { p.prog = false; }
     bool general = p.present && !p.prog && !p.perfect;  //what's always so (ARTICLES)
     if (p.past && !imperf && !p.perfect && !p.modal && (mode == DECL || mode == QUEST) && G("past-said") == "perfect" && !G("perfect").empty()) {  //past-said names a slot of order verbs
@@ -1371,7 +1418,13 @@ struct Speaker {
     //Verb group: its words in the grammar's order (order verbs: modal perfect progressive passive verb)
     std::vector<std::pair<std::string, std::string>> grp;  //word, kind (a slot of order verbs, or support)
     for (const std::string& k : lex.Order("verbs")) {
-      if (k == "modal" && p.modal) { grp.push_back({Word(p.modal), k}); }
+      if (k == "modal" && p.modal && obliged) {
+        if (p.future) { grp.push_back({G("future"), k}); }
+        if (p.would && !wsaid) { grp.push_back({Word(p.would), k}); }
+        grp.push_back({G("obliged"), "obliged"});
+      }
+      else if (k == "modal" && msaid) { if (msaid->verb != "-") { grp.push_back({msaid->verb, k}); } }  //il pourrait nager, il mangerait (grammar.txt modal)
+      else if (k == "modal" && p.modal) { grp.push_back({Word(p.modal), k}); }
       else if (k == "modal" && p.future) { grp.push_back({G("future"), k}); }
       //else if (k == "perfect" && p.perfect) { grp.push_back({G("perfect"), k}); }
       else if (k == "perfect" && p.perfect) { grp.push_back({lex.InRole("perfect-be", lemma) ? G("copula") : G("perfect"), k}); }  //elle est allée (grammar.txt perfect-be)
@@ -1390,7 +1443,8 @@ struct Speaker {
     bool byWord = mode == DECL && !p.question && HeardWord(evenW) && Marked(t, CORE(emphasis_flavor)) && Marked(t, CORE(worded));  //the dog even ran
     //bool emph = mode == DECL && tensed && !p.neg && !p.question && (HeardStress() || HeardSupport()) && Marked(t, CORE(emphasis_flavor));  //the dog *did* hit the ball
     bool emph = !byWord && mode == DECL && tensed && !p.neg && !p.question && (HeardStress() || HeardSupport()) && Marked(t, CORE(emphasis_flavor));  //the dog *did* hit the ball
-    bool lone = grp.size() == 1 && !be;
+    //bool lone = grp.size() == 1 && !be;
+    bool lone = (grp.size() == 1 && !be) || (!grp.empty() && grp[0].second == "obliged");
     //if (finite && tensed && lone && (inv || p.neg || emph)) { grp.insert(grp.begin(), {G("support"), "support"}); }
     if (finite && tensed && lone && (inv || p.neg || emph) && !G("support").empty()) { grp.insert(grp.begin(), {G("support"), "support"}); }  //none in French
     //Person per = subj ? PersonOf(subj) : THIRD;
@@ -1406,6 +1460,8 @@ struct Speaker {
       if (i == 0) {
         if (k == "support") { f = Finite(v, p.past, per); }
         //else if (k == "modal") { f = v; }
+        else if (k == "obliged" && wsaid && finite) { f = lex.FormOf(v, wsaid->form + "/" + per); }
+        else if (msaid && !obliged && finite) { f = lex.FormOf(v, msaid->form + "/" + per); }
         else if (k == "modal") { f = lex.InRole("unmarked", v) || !finite ? v : Finite(v, p.past, per); }  //can; peut, va (French modals agree)
         else if (mode == COMMAND && !lex.BuiltOn("IMPERATIVE").empty()) { f = lex.FormOf(v, formalYou ? "IMPERATIVE/2p" : "IMPERATIVE"); }  //mange, mangez
         else if (mode == TO || mode == BARE || mode == COMMAND) { f = v; }
@@ -1451,7 +1507,8 @@ struct Speaker {
     else if (!finite && p.neg) { gorder = "group-nonfinite-negated"; }
     else if (!p.neg && !be && w.size() == 1) { gorder = "group-one"; }
     if (!cliticAfter.empty() && !w.empty()) { w[0] += "-" + cliticAfter; }  //donne-le-moi
-    if (!clitic.empty() && w.size() > 1 && grp[0].second == "modal") { w[1] = Join({clitic, w[1]}); clitic = ""; }  //il peut le manger
+    if (!clitic.empty() && w.size() > 1 && (grp[0].second == "obliged" || (grp[0].second == "modal" && !obliged))) { w[1] = Join({clitic, w[1]}); clitic = ""; }  //il peut le manger
+    for (int i = 0; obliged && i + 1 < w.size(); i++) { if (grp[i].second == "obliged") { w[i + 1] = Join({G("obliged-to"), w[i + 1]}); break; } }  //has to eat
     std::string rest;
     for (int i = 1; i < w.size(); i++) { rest = Join({rest, w[i]}); }
     //w = Ordered(gorder, {{"first", w.empty() ? "" : w[0]}, {"rest", rest}, {"negation", p.neg ? G("negation") : ""}, {"mid", mid}});
@@ -1751,6 +1808,11 @@ struct Speaker {
     if (uint32_t pp = PipeOf(clause, n); pp && Marked(pp, CORE(piped))) {  //the house in which I lived, the man the dog of whom ran (FLAVOR)
       gap = pp;
       std::string rw = relw && Sense(relw) ? Lower(tree.Spell(Sense(relw))) : G("relative");  //the relative word as read: in which, of whom
+      if (std::string pw = G("relative-piped"); !pw.empty()) {  //la maison dans laquelle, l'homme à qui (grammar.txt relative-piped)
+        uint32_t hs = ArgSense(n), k = hs ? tree.senses[hs].node : 0;
+        rw = k && CORE(person) && tree.Is(k, CORE(person)) ? G("relative-piped-person") : lex.Agreed(pw, "DET/" + AgreeOf(n));
+        if (AgreeOf(n).empty()) { rw = pw; }
+      }
       out = Order("relative", {{"head", head}, {"relative", PipeText(pp, rw)}, {"clause", Clause(clause, DECL)}});
     } else if (uint32_t ps = poss(clause)) {
       gap = ps;

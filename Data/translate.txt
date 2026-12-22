@@ -79,7 +79,7 @@ fr: il me l'a donné => en: He gave it to me.
 fr: donne-moi le livre => en: Give me the book.
 fr: donne-le-moi => en: Give it to me.
 fr: donnez-nous le pain => en: Give us the bread.
-fr: ne lui donne pas le livre => en: Do not give the book to him.
+fr: ne lui donne pas le livre => en: Do not give him the book.
 //A participle agrees with the object said before it (je l'ai vue, la pomme que j'ai mangée)
 en: I saw her => fr: Je l'ai vue.
 en: the apple that I ate is red => fr: La pomme que j'ai mangée est rouge.
@@ -139,3 +139,55 @@ fr: les fleurs blanches sont belles => en: The white flowers are beautiful.
 en: the zorpy dog ran => fr: Le chien zorpy a couru.
 fr: le garçon court. je le vois. il est heureux => en: The boy runs. I see him. He is happy.
 fr: il pleuvait => en: It was raining.
+//Modals by another's form (grammar.txt modal), the conditional
+en: he could not swim => fr: Il ne pouvait pas nager.
+en: could he swim? => fr: Est-ce qu'il pourrait nager?
+en: could you help me? => fr: Est-ce que tu pourrais m'aider?
+en: you should eat => fr: Tu devrais manger.
+en: he might come => fr: Il pourrait venir.
+en: he would not eat the apple => fr: Il ne mangerait pas la pomme.
+en: he would have eaten the apple => fr: Il aurait mangé la pomme.
+fr: elle pouvait nager => en: She could swim.
+fr: est-ce que tu pourrais m'aider ? => en: Could you help me?
+fr: nous devrions partir => en: We should leave.
+fr: il mangerait la pomme => en: He would eat the apple.
+fr: il aurait mangé la pomme => en: He would have eaten the apple.
+//Obligation (Parser.h OBLIGATION)
+en: he had to give me the book => fr: Il devait me donner le livre.
+en: Mary would have to eat => fr: Mary aurait à manger.
+en: he does not have to eat => fr: Il n'a pas à manger.
+en: he must not eat => fr: Il ne doit pas manger.
+en: it is necessary to eat => fr: Il faut manger.
+en: it is not necessary to eat => fr: Il n'est pas nécessaire de manger.
+en: is it necessary to eat? => fr: Est-ce qu'il faut manger?
+fr: il faut manger => en: It is necessary to eat.
+fr: il ne faut pas manger => en: It is necessary to not eat.
+fr: faut-il manger ? => en: Is it necessary to eat?
+fr: il fallait manger => en: It was necessary to eat.
+fr: il faut que tu viennes => en: You must come.
+fr: il faudra manger la pomme => en: The apple will have to be eaten.
+fr: il devait manger => en: He had to eat.
+fr: il n'a pas à manger => en: He does not have to eat.
+//Relatives after a preposition: lequel by the thing, qui for someone (grammar.txt relative-piped)
+en: the house in which I live is big => fr: La maison dans laquelle je vis est grande.
+en: the girl to whom I talked is tall => fr: La fille à qui j'ai parlé est grande.
+fr: la maison dans laquelle j'habite est grande => en: The house I live in is big.
+fr: les chiens avec lesquels il court sont grands => en: The dogs he runs with are big.
+fr: l'homme auquel j'ai parlé est vieux => en: The man I talked to is old.
+//Denied commands and there is
+en: do not give me the book => fr: Ne me donne pas le livre.
+en: there is no water => fr: Il n'y a pas d'eau.
+fr: il n'y a pas d'eau => en: There is no water.
+fr: il n'y a pas de chiens => en: There are no dogs.
+//Snow the thing; a kind in general: asked, a mass, what its kind is (Tai::InGeneral)
+en: the snow is white => fr: La neige est blanche.
+fr: la neige est blanche => en: Snow is white.
+fr: aimes-tu les pommes ? => en: Do you love apples?
+fr: j'aime l'eau => en: I love water.
+fr: l'eau est dans la maison => en: The water is in the house.
+fr: le chien est un animal => en: A dog is an animal.
+fr: le chien est mon ami => en: The dog is my friend.
+//Agreement with who's talking (Tai::SexOfTalk)
+en: I am a woman. I am tired. he saw me => fr: Je suis une femme. Je suis fatiguée. Il m'a vue.
+en: they saw us => fr: Ils nous ont vus.
+en: we are tired => fr: Nous sommes fatigués.

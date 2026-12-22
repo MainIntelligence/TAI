@@ -484,3 +484,17 @@ can you not run? => QUESTION(can(not(run(you))))
 Mr Smith and Mr Jones ran => PAST(run(and(Mr(Smith*), Mr(Jones*))))
 my car broke => PAST(break(my(car)))
 I closed the door => PAST(close(I, the(door)))
+
+//A command with its recipient first, denied: no question (an asked auxiliary's subject is never the gap)
+do not give me the book => COMMAND(not(give(you, the(book), to(me))))
+do not give the dog the book => COMMAND(not(give(you, the(book), to(the(dog)))))
+
+//Obligation (Parser.h OBLIGATION): having to, being necessary: one meaning, must
+he had to eat => PAST(must(eat(he)))
+he has to eat => must(eat(he))
+he does not have to eat => not(must(eat(he)))
+he must not eat => must(not(eat(he)))
+did he have to eat? => QUESTION(PAST(must(eat(he))))
+it is necessary to eat => must(eat(_))
+it is not necessary to eat => not(must(eat(_)))
+it is necessary that you eat => must(eat(you))

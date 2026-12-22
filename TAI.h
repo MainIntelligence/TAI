@@ -462,6 +462,7 @@ struct Tai {
       if (uint32_t id = world.Latest([&](const Entity& e) { return e.name == n; })) { return world.Sex(world.ents[id]); }
       return (char)0;  //else what the pronoun said, else WordNet's (Parser::NameSex)
     };
+    Speaker::sexOf = [this](bool me) { return SexOfTalk(me); };  //je suis fatiguée (AGREEMENT)
     World::math = [this](uint32_t t) { Math m(world); m.style = mathStyle; return m.Prove(t); };  //proofs (Math.h), said in mathStyle
     World::lookup = nullptr;  //reasoning looks words up only while reading (PREDICTION: hungry, a need to eat)
     if (curious) { World::lookup = [this](const std::string& w) { return LookUp(w); }; }
@@ -521,32 +522,78 @@ struct Tai {
       world.heard = rs.back().toks;
       world.Absorb(t);
       NoteLetters(t);
+      HearSex(t, rs.back().toks);
       if (world.absorbed.size() == a0 + 1 && told) { world.Worded(world.absorbed.back(), asSaid, t); }  //one fact from it: how it was put, for recounting it so (World::AsSaid)
       if (kept) { journal.back().became.assign(world.absorbed.begin() + std::min(a0, world.absorbed.size()), world.absorbed.end()); }
     }
     return rs;
   }
+  /* The sex of whoever is me or you in what's said ('m', 'f', 0 not known): this mind and whoever talks to it, the other
+     way round when it says someone's words for them (TranslateTo: me is who said them) */
+  bool relaying = false;
+  char SexOfTalk(bool me) { uint32_t id = me == relaying ? world.speaker : (uint32_t)SELF; 
+    if (id >= world.ents.size()) { return 0; }
+    if (char c = world.Sex(world.ents[id])) { return c; }
+    uint32_t k = world.KindOf(id);  //I am a woman
+    return k && tree.Is(k, CORE(female)) ? 'f' : k && tree.Is(k, CORE(male)) ? 'm' : 0;
+  }
+  /* What agreement tells of who's talking and who's talked to: je suis fatiguée, il m'a vue, tu es allée: a woman (Entity::
+     sex); je suis fatigué, a man (its written form differs). A participle that agrees with nothing written (il m'a vu)
+     tells nothing */
+  void HearSex(uint32_t t, const std::vector<std::string>& toks) {
+    if (!lex.HasForm("ADJ/f")) { return; }
+    Speaker::Parts p = Speaker::Peel(t);
+    Term c = terms.Get(p.core);
+    if (c.k != TK::App || c.args.size() < 2) { return; }
+    auto who = [&](uint32_t a) { uint32_t n = Speaker::NodeOf(a); return n == CORE(me) ? world.speaker : n == CORE(you) ? (uint32_t)SELF : 0u; };
+    auto heard = [&](const std::string& w) { return !w.empty() && std::ranges::any_of(toks, [&](const std::string& k) { return Lower(k) == w; }); };
+    bool be = Speaker::NodeOf(c.args[0]) == CORE(being);
+    uint32_t id = who(c.args[1]);
+    std::string base, fem;
+    if (be && c.args.size() == 3 && Speaker::IsAdjectival(c.args[2])) {
+      uint32_t s = tree.WordFor(Speaker::NodeOf(terms.Get(c.args[2]).k == TK::Sym ? c.args[2] : terms.Get(c.args[2]).args[1]), language);
+      base = s ? Lower(tree.Spell(s)) : "";
+      fem = base.empty() ? "" : lex.Agreed(base, "ADJ/f");
+    } else if (uint32_t s = tree.WordFor(Speaker::NodeOf(c.args[0]), language); !be && s && p.past) {
+      std::string v = Lower(tree.Spell(s));
+      base = lex.FormOf(v, "PARTICIPLE");
+      fem = lex.Agreed(base.empty() ? v : v, "PARTICIPLE/f");
+      if (!lex.InRole("perfect-be", v)) { id = c.args.size() > 2 ? who(c.args[2]) : 0; base = ""; }  //il m'a vue: the object before it
+    }
+    if (!id || id >= world.ents.size() || fem == base) { return; }
+    if (heard(fem)) { world.ents[id].sex = 'f'; } else if (heard(base) && !world.Sex(world.ents[id])) { world.ents[id].sex = 'm'; }
+  }
   /* A kind said with the article a language gives it (Speak.h ARTICLES, grammar.txt generic-article): les chiens aboient,
      j'aime les pommes are dogs bark, I love apples, where no such things have come up. The subject of a plain present
      with nothing else definite in it (be: only when what it is is a kind too: les chiens sont des animaux), or the
-     object of generic-verbs. PROBLEM: a kind's singular (le chien aboie) is read as the dog */
+     object of generic-verbs (asked too: aimes-tu les pommes?). A mass (the dictionary's mass) is said so in the singular:
+     l'eau est froide, j'aime le lait. A kind's own singular is told by what's said of it: what its kind is (le chien est
+     un animal: a dog is an animal), as no one says it of one dog; le chien aboie stays the dog barks, which English
+     leaves as open */
+  static bool Mass(uint32_t t) { uint32_t s = t ? ::ArgSense(t) : 0; return s && tree.PropOf(tree.senses[s].node, "mass"); }
   uint32_t InGeneral(uint32_t t) {
     if (lex.Role("generic-article").empty()) { return t; }
     Speaker::Parts p = Speaker::Peel(t);
     Term c = terms.Get(p.core);
-    if (!p.present || p.prog || p.perfect || p.question || p.modal || c.k != TK::App || c.args.size() < 2 || Parser::ObjectForm(c.args[0])) { return t; }
+    if (!p.present || p.prog || p.perfect || p.modal || c.k != TK::App || c.args.size() < 2 || Parser::ObjectForm(c.args[0])) { return t; }
     auto kinds = [&](uint32_t a) -> uint32_t {  //the(PLURAL(dog)) => PLURAL(dog), 0 if it's of some already spoken of
       Term d = terms.Get(a);
-      if (d.k != TK::App || d.args.size() != 2 || Speaker::NodeOf(d.args[0]) != CORE(the) || !Speaker::Plural(d.args[1])) { return 0; }
+      if (d.k != TK::App || d.args.size() != 2 || Speaker::NodeOf(d.args[0]) != CORE(the) || (!Speaker::Plural(d.args[1]) && !Mass(d.args[1]))) { return 0; }
       uint32_t s = ::ArgSense(a), n = s ? tree.senses[s].node : 0;
       return n && !world.Latest([&](const Entity& e) { return e.kind == n; }) ? d.args[1] : 0;
     };
     std::vector<uint32_t> a(c.args.begin() + 1, c.args.end());
     uint32_t vs = Speaker::Sense(c.args[0]);
     if (a.size() == 2 && vs && lex.InRole("generic-verbs", Lower(tree.Spell(vs)))) { if (uint32_t k = kinds(a[1])) { a[1] = k; } }
-    bool alone = p.mods.empty();  //nothing else definite, no place or time
+    if (a.size() == 2 && Speaker::NodeOf(c.args[0]) == CORE(being)) {  //le chien est un animal: a dog is
+      Term d = terms.Get(a[0]), k = terms.Get(a[1]);
+      uint32_t s = ::ArgSense(a[0]), o = ::ArgSense(a[1]), n = s ? tree.senses[s].node : 0, m = o ? tree.senses[o].node : 0;
+      if (d.k == TK::App && d.args.size() == 2 && k.k == TK::App && k.args.size() == 2 && Speaker::NodeOf(d.args[0]) == CORE(the) && Speaker::NodeOf(k.args[0]) == CORE(a) &&
+          n && m && n != m && !Speaker::Plural(d.args[1]) && tree.Is(n, m) && !world.Latest([&](const Entity& e) { return e.kind == n; })) { a[0] = MkApp(k.args[0], {d.args[1]}); }
+    }
+    bool alone = p.mods.empty() && !p.question;  //nothing else definite, no place or time
     for (int i = 1; i < a.size(); i++) { alone &= Speaker::NodeOf(Speaker::Head(a[i])) != CORE(the); }
-    if (Speaker::NodeOf(c.args[0]) == CORE(being)) { bool pl = false; alone &= a.size() == 2 && Speaker::BareNoun(a[1], pl) && pl; }
+    if (Speaker::NodeOf(c.args[0]) == CORE(being)) { bool pl = false; alone &= a.size() == 2 && ((Speaker::BareNoun(a[1], pl) && pl) || (Mass(terms.Get(a[0]).k == TK::App && terms.Get(a[0]).args.size() == 2 ? terms.Get(a[0]).args[1] : 0) && Speaker::IsAdjectival(a[1]))); }
     if (alone) { if (uint32_t k = kinds(a[0])) { a[0] = k; } }
     uint32_t said = MkApp(c.args[0], a);
     return said == p.core ? t : Parser::Swap(t, p.core, said);
@@ -596,6 +643,8 @@ struct Tai {
     }
     std::vector<std::string> out;
     if (!Language(to)) { return out; }
+    relaying = true;
+    struct Relayed { bool& r; ~Relayed() { r = false; } } relayed{relaying};
     //for (auto& [u, w] : us) { out.push_back(u.term ? Say(u) : w); }
     for (auto& [u, w] : us) {
       Speaker::refers = refs;

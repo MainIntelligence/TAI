@@ -185,3 +185,37 @@ order prepositional: head object
 order later: amount adverb
 order relative: head relative clause
 order relative-of: head relative-of owner clause
+
+/* Modals said by another's form (Lexicon.h ModalForm): modal MODAL WHEN: VERB FORM, read and said, the first listed for
+   a form read (il pourrait nager: he could swim). -: the clause's own verb takes it (il mangerait: he would eat) */
+modal could: pouvoir IMPERFECT
+modal could asked: pouvoir CONDITIONAL
+modal might: pouvoir CONDITIONAL
+modal may: pouvoir PRESENT
+modal should: devoir CONDITIONAL
+modal must PAST: devoir IMPERFECT
+modal must FUTURE: devoir FUTURE
+modal would: - CONDITIONAL
+/* Obligation, as English's (Data/lang/en/grammar.txt): il n'a pas à manger, il faut manger, il n'est pas nécessaire de
+   manger. The not of falloir and devoir is on what's done (il ne faut pas manger) */
+obliged: avoir
+obliged-to: à
+after obliged: BARE
+needed: nécessaire
+needed-it: il
+needed-verb: falloir
+needed-denied-verb: être
+needed-to: de
+order needed: it negation be negation-after comps
+order needed-denied: it negation be negation-after needed to comps
+order needed-question: marker it negation be negation-after comps
+/* The relative word after a preposition: lequel, agreeing with the thing (la maison dans laquelle j'habite), qui for
+   someone (l'homme à qui j'ai parlé) */
+relative-piped: lequel
+relative-piped-person: qui
+contracted auquel: à lequel
+contracted auxquels: à lesquels
+contracted auxquelles: à lesquelles
+contracted duquel: de lequel
+contracted desquels: de lesquels
+contracted desquelles: de lesquelles
