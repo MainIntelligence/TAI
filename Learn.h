@@ -489,6 +489,7 @@ struct Learned {
     if (std::string& v = f["verb"]; v.starts_with("v")) { auto a = apart.find(ClassOf(w) == "verb" ? "=PAST" : ClassOf(w)); v = a != apart.end() && a->second.contains(std::stoul(v.substr(1))) ? "1" : ""; }
     Object(f);
   }
+  static bool Number_(uint32_t t) { return Leaf(t) && Name(t) && std::isdigit((unsigned char)Plain(t)[0]); }
   static void Walk(uint32_t t, Feats f, std::map<int, Feats>& out) {
     const Term& x = terms.Get(t);
     auto noun = [](Feats& f, uint32_t of) {  //an adjective or determiner goes with a noun
@@ -510,7 +511,7 @@ struct Learned {
     }
     uint32_t h = x.args[0], a = x.args.size() > 1 ? x.args[1] : 0;
     std::string g = Tag(h), c = Leaf(h) ? ClassOf(h) : KindOf(h);
-    auto thing = [&](uint32_t s, const std::string& role) { Feats n = f; n["role"] = role; n["num"] = n["det"] = ""; Walk(s, n, out); };
+    auto thing = [&](uint32_t s, const std::string& role) { Feats n = f; n["role"] = role; n["num"] = n["det"] = n["count"] = ""; Walk(s, n, out); };
     if (!g.empty() && Leaf(h) && !ClassOf(h).empty()) {  //=PAST: ont, by its subject; est, by its verb
       Feats m = f;
       uint32_t s = SubjectOf(a);
@@ -577,6 +578,14 @@ struct Learned {
       Walk(a, f, out);
       return;
     }
+    if (x.args.size() == 2 && Number_(h)) {  //two dogs: kalban, in a form of its own; three goes with its noun as a quality does (thalath qitat)
+      Feats d = f;
+      noun(d, a);
+      Walk(h, d, out);
+      f["count"] = Plain(h) == "2" ? "2" : "more";
+      Walk(a, f, out);
+      return;
+    }
     if (x.args.size() == 3 && Clausal(x.args[2])) {  //that(the flower, I saw it)
       Feats r = f;
       r["of"] = std::to_string(BareAll(a));
@@ -591,7 +600,7 @@ struct Learned {
   static std::map<int, Feats> Around(uint32_t t, bool open) {
     std::map<int, Feats> out;
     Feats f;
-    for (const char* k : {"num", "det", "role", "tense", "neg", "mood", "person", "obj", "pro"}) { f[k] = open ? "?" : ""; }
+    for (const char* k : {"num", "det", "role", "tense", "neg", "mood", "person", "obj", "pro", "count"}) { f[k] = open ? "?" : ""; }
     f["verb"] = f["aux"] = "";
     Walk(t, f, out);
     return out;
@@ -736,7 +745,7 @@ struct Learned {
     return std::ranges::any_of(x.args, [&](uint32_t a) { return HasPlace(a, g); });
   }
   void Change(const Links& links) {
-    static const std::vector<std::string> order = {"num", "tense", "aux", "verb", "person", "gen", "who", "det", "role", "neg", "obj", "mood", "next", "pro"};
+    static const std::vector<std::string> order = {"num", "tense", "aux", "verb", "person", "gen", "who", "det", "role", "neg", "obj", "mood", "next", "pro", "count"};
     forms.clear();
     gender.clear();
     saidBy.clear();
@@ -768,7 +777,7 @@ struct Learned {
       if (w == words.end() || w->second.empty()) { continue; }
       uint32_t m = std::ranges::max_element(w->second, {}, [](const auto& p) { return p.second; })->first;
       Feats f;
-      for (const char* k : {"num", "det", "role", "tense", "neg", "mood", "person", "obj", "who", "ctrl", "verb", "aux", "pro"}) { f[k] = ""; }
+      for (const char* k : {"num", "det", "role", "tense", "neg", "mood", "person", "obj", "who", "ctrl", "verb", "aux", "pro", "count"}) { f[k] = ""; }
       if (ClassOf(m) == "verb") { f["tense"] = "PRESENT"; }
       forms[ClassOf(m)].seen.push_back({m, Lower(t.word), f});
       f[t.feat] = t.value;
@@ -3126,12 +3135,16 @@ struct Learned {
         bool det = have.contains("det") || have.contains("num");
         std::vector<uint32_t> ds = {0};
         if (!det && kindly) { for (uint32_t d : silent["det"]) { ds.push_back(d); } }
+        std::vector<std::pair<std::string, uint32_t>> also;  //the or a, or two, in the word itself
+        for (uint32_t d : ds) { also.push_back({"det", d}); }
+        if (!have.contains("num") && ClassOf(n) == "kind") { for (uint32_t d : silent["num"]) { also.push_back({"num", d}); } }
         const bool mass = Massy(n);
-        for (uint32_t d : ds) {
+        for (auto& [y, d] : also) {
           if (d && mass && Speaker::NodeOf(Bare(d)) == CORE(a)) { continue; }  //milk, never a milk
           for (int many = 0; many < (ClassOf(n) == "kind" && !have.contains("@PLURAL") ? 2 : 1); many++) {
             std::vector<Mem> all = ws;
-            if (d) { all.push_back({"det", d}); }
+            if (y == "num" && (mass || !(many || have.contains("@PLURAL")))) { continue; }
+            if (d) { all.push_back({y, d}); }
             if (many) { all.push_back({"@PLURAL", MkSym(syms.Get("PLURAL"))}); }
             judge(Built(kind, all, n, get("of")), cost);
           }
@@ -3428,6 +3441,13 @@ struct Learned {
     return n >= OWN;  //fewer may be chance: I do not open, and I open not heard yet
   }
   static bool Massy(uint32_t n) { const Term& x = terms.Get(Bare(n)); return x.s && tree.PropOf(tree.senses[x.s].node, "mass"); }
+  //Is what it means only its own words put together another way (X saw Y: Y saw X)? A sentence misread, not a phrase
+  static bool Shuffled(const auto& p) {
+    Bag a, b;
+    for (const Mem& m : p.literal) { if (m.t) { Atoms(m.t, a); } }
+    Atoms(p.usual, b);
+    return a == b;
+  }
   void Phrases() {
     set.clear();
     std::vector<const Lesson*> ls(aside.begin(), aside.end());
@@ -3469,6 +3489,7 @@ struct Learned {
       std::ranges::stable_sort(by, {}, [](const Mem* m) { return -(int)Size(m->t); });
       for (Mem* m : by) { uint32_t u = Put2(p.usual, m->t, SlotSym(n)); if (u != p.usual) { if (m->t == into) { p.with = n; } p.usual = u; m->t = SlotSym(n++); } }
       std::erase_if(p.literal, [](const Mem& m) { return m.type.empty(); });
+      if (Shuffled(p)) { continue; }
       if (!n) { continue; }  //nothing in common: PROBLEM: said whole, always the same (s'il vous plaît), it isn't learned
       auto same = [&](const Phrase& q) { return q.usual == p.usual && q.literal.size() == p.literal.size() && std::ranges::equal(q.literal, p.literal, [](const Mem& a, const Mem& b) { return a.type == b.type && a.t == b.t; }); };
       if (auto it = std::ranges::find_if(set, same); it != set.end()) { it->n++; it->with = std::max(it->with, p.with); } else { set.push_back(p); }
