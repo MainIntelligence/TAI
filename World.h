@@ -3497,6 +3497,27 @@ struct World {
     std::ranges::stable_sort(out, [](const Moral& a, const Moral& b) { return a.w > b.w; });
     return out;
   }
+  /* A story's lessons outlast its details: taken when it's been read (Tai::Reply), and kept while its facts fade
+     (FORGETTING). PROBLEM: not written with its life (LifeStr): worked out again from what's remembered */
+  std::map<int, std::vector<Moral>> taught;  //story line => its lessons as read
+  static constexpr int STORY_LEN = 4;        //events that make a story
+  void Teach() {
+    std::vector<const Fact*> ev = Events();
+    int l = 0, n = 0;
+    for (const Fact* f : ev) { l = std::max(l, f->line); }
+    for (const Fact* f : ev) { n += f->line == l; }
+    if (n < STORY_LEN) { return; }
+    std::vector<Moral> ms = Morals(l);
+    for (Moral& o : taught[l]) { if (std::ranges::none_of(ms, [&](const Moral& m) { return m.key == o.key; })) { ms.push_back(o); } }
+    std::ranges::stable_sort(ms, [](const Moral& a, const Moral& b) { return a.w > b.w; });
+    taught[l] = ms;
+  }
+  std::vector<Moral> Lessons() {  //of the last story
+    Teach();
+    int l = 0;
+    for (const Fact* f : Events()) { l = std::max(l, f->line); }
+    return taught.contains(l) ? taught[l] : Morals();
+  }
   //The subject of clause c as it's written: a(mouse) of can(helping(a(mouse), @4)), 0 if none
   static uint32_t Agent0(uint32_t c) {
     uint32_t v = VerbClause(c);
@@ -3550,7 +3571,7 @@ struct World {
     learns = about && (v.starts_with("teach") || v.starts_with("learn"));
     if (!(moral && NodeOf(Head(c)) == CORE(being)) && !learns) { return 0; }
     std::string out;
-    std::vector<Moral> ms = Morals();
+    std::vector<Moral> ms = Lessons();
     for (int i = 0; i < ms.size() && i < MORALS_SAID && moralSaid; i++) { out += (i ? " " : "") + moralSaid(ms[i]); }
     return out.empty() ? DontKnow() : Quoted(out);
   }
@@ -3571,23 +3592,46 @@ struct World {
     uint32_t c = Untensed(in, neg);
     std::vector<bool> said(ents.size(), true);
     if (Arity(c) == 2 && Holds(NodeOf(Head(c))) && Name(Head(in)) == "PAST" && !HasWh(in) && IsClause(Arg(c, 2))) {  //did the lion believe that the mouse could help him? he did not believe a mouse could
-      const uint32_t qc = VerbClause(Arg(c, 2));
+      const uint32_t qc = MainVerb(Arg(c, 2));
       int held = 0;
       for (const Fact& f : facts) {
         bool n = false;
         uint32_t fc = f.generic || !f.Heard() ? 0 : Untensed(f.term, n), rest = 0;
         if (!fc || T(fc).k != TK::App || Arity(fc) != 2 || !Holds(NodeOf(Head(fc))) || !ArgFits(Arg(c, 1), Arg(fc, 1), rest)) { continue; }
-        const uint32_t fv = VerbClause(Arg(fc, 2));
+        const uint32_t fv = MainVerb(Arg(fc, 2));
         if (!qc || !fv || Head(qc) != Head(fv) || Arity(qc) != Arity(fv)) { continue; }
         bool same = true;
         for (int i = 1; i <= Arity(qc); i++) {
           uint32_t k1 = KindOfArg(Arg(qc, i)), k2 = KindOfArg(Arg(fv, i));
-          same &= k1 && k2 ? k1 == k2 : ArgFits(Arg(qc, i), Arg(fv, i), rest);
+          same &= k1 && k2 ? k1 == k2 : (T(Arg(qc, i)).k == TK::Sym && BranchNodeOf(Arg(qc, i)) == CORE(pronoun)) || ArgFits(Arg(qc, i), Arg(fv, i), rest);
         }
         if (same) { held = f.sure.Doubted() != n ? -1 : f.sure.Believed() ? 1 : 0; }
       }
       if (!held) { return 0; }
       return (held > 0) != neg ? MkApp(W(CORE(yes)), {neg ? Negated(in) : in}) : MkApp(W(CORE(no_interjection)), {neg ? in : Negated(in)});
+    }
+    if (Arity(c) == 2 && NodeOf(Head(c)) == CORE(knowing) && Name(Head(in)) == "PAST" && !IsWhWord(Arg(c, 1)) && Embeds(Arg(c, 2))) {  //did the river know where he was? they did not know where he was
+      int held = 0;
+      for (const Fact& f : facts) {
+        bool n = false;
+        uint32_t fc = f.generic || !f.Heard() ? 0 : Untensed(f.term, n), rest = 0;
+        if (!fc || T(fc).k != TK::App || Arity(fc) != 2 || NodeOf(Head(fc)) != CORE(knowing) || !Embeds(Arg(fc, 2)) || Head(Arg(fc, 2)) != Head(Arg(c, 2))) { continue; }
+        uint32_t who = RefId(Arg(fc, 1));
+        if (!ArgFits(Arg(c, 1), Arg(fc, 1), rest) && !(who && std::ranges::any_of(ents[who].members, [&](uint32_t m) { uint32_t r2 = 0; return ArgFits(Arg(c, 1), Ref(m), r2); }))) { continue; }
+        held = f.sure.Doubted() != n ? -1 : f.sure.Believed() ? 1 : 0;
+      }
+      if (held) { return (held > 0) != neg ? MkApp(W(CORE(yes)), {neg ? Negated(in) : in}) : MkApp(W(CORE(no_interjection)), {neg ? in : Negated(in)}); }
+      return 0;
+    }
+    if (Arity(c) == 2 && NodeOf(Head(c)) == CORE(finding) && Name(Head(in)) == "PAST" && !HasWh(in)) {  //did Gerda find Kay? she went looking for him, and then they were together
+      std::vector<bool> said2(ents.size(), true);
+      for (const Moral& m : Lessons()) {
+        if (m.key != "devotion" || m.why.size() < 3) { continue; }
+        bool n = false;
+        uint32_t mc = Untensed(m.why[0], n), rest = 0;
+        if (ArgFits(Arg(c, 1), Arg(mc, 1), rest) && ArgFits(Arg(c, 2), Arg(mc, 2), rest)) { return neg ? MkApp(W(CORE(no_interjection)), {Probably(in)}) : MkApp(W(CORE(yes)), {Probably(in)}); }
+      }
+      return 0;
     }
     if (Arity(c) != 2 || NodeOf(Head(c)) != CORE(being)) { return 0; }
     uint32_t subj = Arg(c, 1), pred = Arg(c, 2);
@@ -3664,6 +3708,8 @@ struct World {
     uint32_t s = MkApp(Head(in), {MkApp(Head(c), {subj, pred})});
     return (is > 0) != neg ? MkApp(W(CORE(yes)), {neg ? Negated(s) : s}) : MkApp(W(CORE(no_interjection)), {neg ? s : Negated(s)});
   }
+  //where(QUESTION(...)), QUESTION(...): what a question asks, as a thing known
+  static bool Embeds(uint32_t t) { return T(t).k == TK::App && Arity(t) == 1 && (Name(Head(t)) == "QUESTION" || (T(Arg(t, 1)).k == TK::App && Name(Head(Arg(t, 1))) == "QUESTION")); }
   //The kind of a referent or a noun phrase; a pronoun's is what it would mean now, 0 if unknown
   uint32_t KindOfArg(uint32_t t) const {
     if (uint32_t id = RefId(t)) { return ents[id].kind; }
@@ -4509,6 +4555,12 @@ struct World {
   //What happened to who: the last told event done to them (not by them), else by them
   uint32_t HappenedTo(uint32_t who) {
     const Fact* best = nullptr;
+    for (const Fact* f : Events()) {  //what became of it (it broke) before what only had to do with it
+      bool neg = false;
+      uint32_t c = Untensed(f->term, neg), vc = VerbClause(c);
+      if (vc && !neg && Arity(vc) == 1 && RefId(Arg(vc, 1)) == who && Flagged(Head(vc), "harm")) { best = f; }
+    }
+    if (best) { std::vector<bool> said(ents.size(), true); return Speakable(best->term, said); }
     for (const Fact* f : Events()) {
       bool neg = false;
       uint32_t c = Untensed(f->term, neg);
@@ -4940,6 +4992,7 @@ struct World {
     for (const Fact& f : facts) { if (f.term == pos && !neg && f.hedge > 0 && !f.sure.Doubted()) { return Hedged(t, f.hedge); } }  //told: the wolf was probably hungry
     for (const Fact& f : facts) { if (f.term == pos && !neg && f.alleged && Alleged(f)) { return Possibly(t); } }  //the alleged thief: possibly a thief
     if (uint32_t b = Backward(pos, neg)) { return b; }  //worked back: Tweety has wings, so it flies
+    if (int d = Ability(inner)) { return (d > 0) != neg ? MkApp(W(CORE(yes)), {neg ? Negated(t) : t}) : MkApp(W(CORE(no_interjection)), {neg ? inner : Negated(inner)}); }  //could he lay eggs? he said he can't
     if (int d = Degreed(pos)) { return (d > 0) != neg ? MkApp(W(CORE(yes)), {neg ? Negated(t) : t}) : MkApp(W(CORE(no_interjection)), {neg ? t : Negated(t)}); }  //very small: small
     if (Unmet(pos)) { return neg ? Probably(Negated(t)) : MkApp(W(CORE(no_interjection)), {Probably(Negated(t))}); }  //it wanted to and went on without
     if (int d = Shaped(inner)) { return (d > 0) != neg ? MkApp(W(CORE(yes)), {neg ? Negated(t) : t}) : MkApp(W(CORE(no_interjection)), {neg ? t : Negated(t)}); }  //never came back: no
@@ -4985,6 +5038,27 @@ struct World {
       bool never = false, more = false;
       for (uint32_t m : fs.mods) { if (m == CORE(never_)) { never = true; } else { more |= std::ranges::find(s.mods, m) == s.mods.end(); } }
       if (!more) { out = never ? -1 : 1; }
+    }
+    return out;
+  }
+  //Can / could someone do inner (could(laying(x, eggs)))? by what they said or was told of them: 1 yes, -1 no, 0 nothing said
+  int Ability(uint32_t inner) const {
+    auto able = [&](uint32_t t) { return Named(t, "can") || Named(t, "could"); };
+    if (!able(inner)) { return 0; }
+    Shape s;
+    Flatten(inner, s);
+    std::erase_if(s.mods, [&](uint32_t m) { return m && (tree.Name(m) == "can" || tree.Name(m) == "could"); });
+    int out = 0;
+    for (const Fact* f : Events()) {
+      bool n = false;
+      uint32_t c = Untensed(f->term, n), v = VerbClause(c), said = v && NodeOf(Head(v)) == CORE(saying) && Arity(v) >= 2 && RefId(Arg(v, 1)) ? Arg(v, Arity(v)) : f->term;
+      if (!able(said) || Name(Head(said)) == "QUESTION") { continue; }
+      Shape fs;
+      Flatten(said, fs);
+      const bool no = std::exchange(fs.neg, s.neg) != s.neg;
+      std::erase_if(fs.mods, [&](uint32_t m) { return m && (tree.Name(m) == "can" || tree.Name(m) == "could"); });
+      uint32_t wh = 0;
+      if (Fits(s, fs, wh)) { out = no != n ? -1 : 1; }
     }
     return out;
   }

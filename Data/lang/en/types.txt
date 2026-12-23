@@ -117,6 +117,8 @@ ordinal           N           @0.3      $
 adverb            (S|subj:NP)|post:(S|subj:NP)         \v.\s.$(v(s))
 adverb            (S|subj:NP)|mid:(S|subj:NP)         \v.\s.$(v(s))
 adverb        S|pre:S         @0.5      \x.$(x)
+//After a question whose object is asked: what did Mary eat yesterday?
+adverb        Sq|post:Sq      @0.3      \q.$(q)
 //After the copula, before its adjective (the wolf was probably hungry): about the whole statement
 adverb            ((S|subj:NP)|obj:ADJ)|amid:((S|subj:NP)|obj:ADJ) @0.5 \c.\a.\s.$(c(a)(s))
 //Sequence adverbs (then, meanwhile): told events in order, mostly first in their sentence (then I ate); last, they

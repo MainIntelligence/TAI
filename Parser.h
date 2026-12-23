@@ -471,7 +471,7 @@ struct Parser {
       if (fc.IsFunc() && fc.left == o && gc.IsFunc() && gc.left == o && SentLike(fc.res) && !Identity(f.term) && gc.res == fc.arg && !Focusing(g.term)) {
         uint32_t z = FreshVar();  //a modifier (if X: S/S) composed pays for distance as when applied: no way around it
         uint32_t t = Norm(MkLam(z, MkApp(f.term, {MkApp(g.term, {MkVar(z)})})));
-        Put(out, fc.IsMod(), Made(cats.Func(fc.res, o, gc.arg), t, sc - COMPOSE_PEN - (fc.IsMod() ? dist : 0), f.head, l.term, r.term));
+        Put(out, fc.IsMod(), Made(cats.Func(fc.res, o, gc.arg), t, sc - COMPOSE_PEN - (fc.IsMod() ? dist : 0), fc.res == CAT_SQ && !fc.IsMod() ? g.head : f.head, l.term, r.term));  //did the dog see _: its verb is what a phrase after it is near (what did the dog see in the house?)
       }
       //X/S S\NP => X/NP: a clause missing its subject inside a verb that takes a sentence (crossed composition).
       //who did you say ate the apple => QUESTION(PAST(say(you, PAST(eat(who, the(apple))))))
@@ -686,7 +686,7 @@ struct Parser {
     if (fc.IsMod() && a.cat == CAT_NP && res == CAT_NP && OwnWith(t)) { pen += OWN_WITH_PEN; }
     if (fc.IsMod() && a.cat == CAT_NP && res == CAT_NP && PlaceOf(t) && (ObjectForm(a.term) || IsNameSym(a.term))) { pen += ObjectForm(a.term) ? PRON_MOD_PEN : NAME_MOD_PEN; }  //took him to her palace: where they went, not which him
     bool near = fc.IsMod() && !Particle(f.term);  //a particle belongs to its verb: blew the house down pays no distance
-    Put(out, near, Made(res, t, sc - (near ? dist : 0) - pen, fc.IsMod() ? a.head : f.head, l.term, r.term));
+    Put(out, near, Made(res, t, sc - (near ? dist : 0) - pen, fc.IsMod() || (res == CAT_SQ && cats.Get(fc.arg).IsFunc() && cats.Get(fc.arg).res == CAT_SQ) ? a.head : f.head, l.term, r.term));
   }
   //to(him, her(palace)): a preposition on a noun phrase
   static bool PlaceOf(uint32_t t) {

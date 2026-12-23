@@ -1851,6 +1851,7 @@ struct Tai {
       //return {NOT_UNDERSTOOD};
       return {NotUnderstood()};
     }
+    world.Teach();  //what the story comes to (World.h MORALS)
     Wondered();  //why the story's acts were done, thought while reading (World.h OUTCOMES)
     for (size_t i = from; i < world.replies.size(); i++) {
       Speaker sp;
@@ -2211,7 +2212,7 @@ struct Tai {
   }
   std::vector<std::string> Morals(std::vector<std::string>* whys = nullptr) {
     std::vector<std::string> out;
-    for (const World::Moral& m : world.Morals()) {
+    for (const World::Moral& m : world.Lessons()) {
       out.push_back(MoralSaid(m));
       std::string w;
       for (uint32_t f : m.why) { std::vector<bool> said(world.ents.size(), true); w += (w.empty() ? "" : " ") + Say(world.Speakable(f, said)); }
