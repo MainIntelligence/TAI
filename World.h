@@ -143,7 +143,7 @@ struct Fact {
 };
 
 //What World::Note watches whole (the rest of its state: its vectors are banks)
-#define WORLD_REST(X) X(quoter) X(quoted) X(living) X(inside) X(anyone) X(speaker) X(clock) X(proved) X(wanted) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers) X(heardFrom) X(politeFrom) X(hints)
+#define WORLD_REST(X) X(quoter) X(quoted) X(living) X(timing) X(inside) X(anyone) X(speaker) X(clock) X(proved) X(wanted) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers) X(heardFrom) X(politeFrom) X(hints)
 
 struct World {
   Bank<Entity> ents{Entity{}, Entity{SELF}, Entity{SPEAKER}};  //index = ID, 0 none
@@ -432,6 +432,7 @@ struct World {
     }
     return {};
   }
+  bool timing = false;  //it is said to be a time (it was summer)
   bool living = false;  //they are said to be someone (friends): only the living will do
   /* A pronoun's referent: I, you, we, it, he, she, they. 0 for others (someone, this, who): they stay as said.
      verb, slot: where it stands. The latest referent that suits the verb's expectation wins (I gave the dog a bone.
@@ -460,7 +461,7 @@ struct World {
         return g.id;
       }
     } else if (w == "it") {
-      if (Unfilled(verb, slot)) { return 0; }  //it rains: nothing said can (the ground isn't up there): the weather, unnamed
+      if (Unfilled(verb, slot) || timing) { return 0; }  //it was summer: no thing was. it rains: nothing said can (the ground isn't up there): the weather, unnamed
       id = Latest([&](const Entity& e) { return !e.plural && e.members.empty() && !IsPerson(e) && !e.pron; }, verb, slot);
     } else if (w == "him" || w == "her") {  //he/him, she/her: of the sex they say (GENDER)
       //id = Latest([&](const Entity& e) { return !e.plural && e.members.empty() && IsPerson(e); }, verb, slot);
@@ -475,7 +476,7 @@ struct World {
         bool us = std::ranges::find(e.members, SPEAKER) != e.members.end() || std::ranges::find(e.members, SELF) != e.members.end();
         return (e.plural || !e.members.empty()) && e.pron != n && !us;
       }, verb, slot);
-      if (!id && !asking) { if (std::vector<uint32_t> two = LastTogether(); two.size() > 1) { return Group(two); } }  //a lion met a mouse. they were friends
+      if (std::vector<uint32_t> two = asking ? std::vector<uint32_t>{} : LastTogether(); two.size() > 1 && (!id || std::ranges::all_of(two, [&](uint32_t i) { return ents[i].last > ents[id].last; }))) { return Group(two); }  //a lion met a mouse. they were friends
     } else {
       return 0;
     }
@@ -666,9 +667,19 @@ struct World {
     return e.id;
   }
 
+  /* A list that says who a group met just before is: there were three bears, a big bear, a middle bear and a little bear.
+     As many, all of its kind: the group, each now one of it. 0: no such group */
+  uint32_t Listed(const std::vector<uint32_t>& ids) {
+    uint32_t k = ids.size() > 1 && !asking ? ents[ids[0]].kind : 0;
+    if (!k || std::ranges::any_of(ids, [&](uint32_t i) { return ents[i].kind != k || ents[i].plural || ents[i].name || (ents[i].in && ents[i].in != ents[ids[0]].in); })) { return 0; }
+    uint32_t g = Latest([&](const Entity& e) { return e.plural && e.members.empty() && e.kind == k && e.count == (int)ids.size(); });
+    if (!g) { return 0; }
+    for (uint32_t i : ids) { ents[i].in = g; }
+    return Mention(g);
+  }
   //A group: my sister and I. The same members are the same group
   uint32_t Group(const std::vector<uint32_t>& ids) {
-    uint32_t id = Latest([&](const Entity& e) { return e.members == ids && !e.pron; });
+    uint32_t id = Latest([&](const Entity& e) { return e.members.size() == ids.size() && !e.pron && std::ranges::is_permutation(e.members, ids); });
     if (id) { return Mention(id); }
     Entity& e = New();
     e.members = ids;
@@ -705,6 +716,7 @@ struct World {
     }
     if (x.k != TK::App) { return t; }
     uint32_t h = x.args[0];
+    if (pred && T(h).k == TK::App) { return t; }  //best friends: SUPERLATIVE(good)(PLURAL(friend)), what they are
     std::string hn = Name(h);
     Amount q;
     if (Context::Quantity(t, q)) { return t; }  //two hours: an amount
@@ -764,17 +776,20 @@ struct World {
     if (BranchNodeOf(h) == CORE(conjunction) && !IsClause(t)) {  //my sister and I
       std::vector<uint32_t> ids;
       for (int i = 1; i < x.args.size(); i++) { ids.push_back(RefId(Resolve(x.args[i], pred))); }
-      if (std::ranges::find(ids, 0u) == ids.end()) { return Ref(Group(ids)); }
+      if (std::ranges::find(ids, 0u) == ids.end()) {
+        if (uint32_t g = Listed(ids)) { return Ref(g); }
+        return Ref(Group(ids));
+      }
     }
     bool cop = (NodeOf(h)) == CORE(being);
-    const bool any0 = anyone, live0 = living;
+    const bool any0 = anyone, live0 = living, time0 = timing;
     if (inside && (NodeOf(h) == CORE(can) || NodeOf(h) == CORE(could)) && Arity(t) == 1) {  //he thought that a mouse could help a lion: any mouse, any lion
       Term c = T(T(x.args[1]).k == TK::App && NodeOf(Head(x.args[1])) == CORE(not_) ? Arg(x.args[1], 1) : x.args[1]);
       uint32_t s = c.k == TK::App && c.args.size() > 1 ? c.args[1] : 0;
       if (s && T(s).k == TK::App && Arity(s) == 1 && NodeOf(Head(s)) == CORE(a)) { anyone = true; }
     }
-    if (cop && Arity(t) == 2) { uint32_t k = NodeOf(KindWord(x.args[2])); living = k && (tree.Is(k, CORE(person)) || tree.Is(k, CORE(animal))); }
-    struct Back { bool &a, &b; bool a0, b0; ~Back() { a = a0; b = b0; } } back{anyone, living, any0, live0};
+    if (cop && Arity(t) == 2) { uint32_t k = NodeOf(KindWord(x.args[2])); living = k && (tree.Is(k, CORE(person)) || tree.Is(k, CORE(animal))); timing = k && CORE(time_thing) && tree.IsAnc(k, CORE(time_thing)); }
+    struct Back { bool &a, &b, &c; bool a0, b0, c0; ~Back() { a = a0; b = b0; c = c0; } } back{anyone, living, timing, any0, live0, time0};
     bool verbal = BranchNodeOf(h) == CORE(action) || (T(h).k == TK::Sym && !T(h).s && Name(h).ends_with("*"));  //bark*: a guessed verb
     uint32_t v = BranchNodeOf(h) == CORE(action) ? NodeOf(h) : 0;
     std::vector<uint32_t> saved = coargs, a;
@@ -5258,15 +5273,15 @@ struct World {
       AddRule(MkApp(i, {Arg(t, 2), Arg(t, 1)}));
       return;
     }
-    if (BranchNodeOf(Head(t)) == CORE(conjunction) && Arity(t) == 1 && IsClause(Arg(t, 1))) { Absorb(Arg(t, 1)); return; }  //But he was kind: said on from before
-    if (BranchNodeOf(Head(t)) == CORE(conjunction) && tree.Name(NodeOf(Head(t))) == "so" && Arity(t) == 2 && Name(Arg(t, 1)) == "_" && IsClause(Arg(t, 2))) {  //the porridge was hot. So they went for a walk: because of it
+    if (BranchNodeOf(Head(t)) == CORE(conjunction) && tree.Name(NodeOf(Head(t))) == "so" && ((Arity(t) == 2 && Name(Arg(t, 1)) == "_") || Arity(t) == 1) && IsClause(Arg(t, Arity(t)))) {  //the porridge was hot. So they went for a walk: because of it
       const std::vector<const Fact*> before = Events();
       const uint32_t why1 = before.empty() || before.back()->line != line ? 0 : before.back()->term;
       size_t n0 = absorbed.size();
-      Absorb(Arg(t, 2));
+      Absorb(Arg(t, Arity(t)));
       if (why1) { for (size_t i = n0; i < absorbed.size(); i++) { causes.push_back({absorbed[i], {why1}}); Learn(absorbed[i], why1); } Review(); }
       return;
     }
+    if (BranchNodeOf(Head(t)) == CORE(conjunction) && Arity(t) == 1 && IsClause(Arg(t, 1))) { Absorb(Arg(t, 1)); return; }  //But he was kind: said on from before
     if ((NodeOf(Head(t))) == CORE(because) && Arity(t) == 2 && Name(Arg(t, 1)) == "_" && IsClause(Arg(t, 2))) { Absorb(Arg(t, 2)); return; }  //because he is kind: an answer to why (MOTIVES: Resolve)
     if (std::string cj = tree.Name(NodeOf(Head(t))); BranchNodeOf(Head(t)) == CORE(conjunction) && (cj == "because" || cj == "so") && Arity(t) == 2 && IsClause(Arg(t, 1)) && IsClause(Arg(t, 2))) {
       size_t n0 = absorbed.size();
@@ -5335,7 +5350,9 @@ struct World {
     if (Lying(who, Arg(c, 2), said->line, said->when)) { return; }  //they knew otherwise: a lie, not their word (WORLDS)
     uint32_t was = speaker;
     speaker = who;
+    inside++;
     uint32_t claim = Add(Arg(c, 2), false);
+    inside--;
     speaker = was;
     for (Fact& f : facts) {
       if (f.term != claim || !f.alleged) { continue; }

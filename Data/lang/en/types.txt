@@ -64,7 +64,7 @@ category SINGVP:    Sing|subj:NP                    //an -ing verb phrase: eatin
 thing             N                     $
 //A thing before a thing says what kind it is: the snow queen, the apple tree, a mother duck => snow(queen). Rarer than
 //either alone, so the dog cats chase is still a dog that cats chase
-thing             N|mod:N       @0.05   \n.$(n)
+thing             N|mod:N       @0.2    \n.$(n)
 name              NP                    $
 //A name after a noun phrase says who it is (my kitten Jimmy, the pig Babe): the same referent, named
 name        NP|appos:NP       @0.3      \n.APPOS(n, $)
@@ -203,8 +203,10 @@ preposition.agent AGT|by:NP                \o.o
 
 //Conjunctions (concept, concept)
 conjunction       CONJ                  $
-//Opening a sentence, said on from what came before: But he was kind. And they ran. (World::Absorb: the clause)
-conjunction       S|pre:S       @0.2    \x.$(x)
+//Opening a sentence, said on from what came before (But he was kind. And they ran.): Parser::Close, whole utterances only
+//conjunction       S|pre:S       @0.2    \x.$(x)     (everywhere in the chart: 8 times slower)
+//So opens one too, and never comes before both its clauses (so X, Y isn't said, as because X, Y is)
+conjunction.open  OPEN                  $
 conjunction.sub   (S|conjl:S)|conjr:S               \b.\a.$(a, b)
 conjunction.sub   (S|pre:S)|conjr:S               \b.\a.$(a, b)
 //A question with a condition: how much wood could a woodchuck chuck if a woodchuck could chuck wood
@@ -278,6 +280,9 @@ wh.degree         (Sq|wh:(Sq|obj:ADJ))|mod:ADJ     \a.\f.f($(a))
 //How someone is or felt fills the adjective slot (how did the pig feel? => how(QUESTION(PAST(feel(pig, _))))): whole, so
 //two in a row are two questions, not one taking the other (feel how ...)
 wh.manner  Sq|wh:(Sq|obj:ADJ)           \f.$(f(_))
+//Where something is fills its place (where was the dog?, I know where he is)
+wh.where   Sq|wh:(Sq|obj:PP)            \f.$(f(_))
+wh.where   NP|wh:(S|obj:PP)   @0.5      \f.$(QUESTION(f(_)))
 //Embedded questions are things a verb takes: I know what you ate => know(I, QUESTION(PAST(eat(you, what))))
 wh         NP|wh:(S|obj:NP)   @0.5      \f.QUESTION(f($))
 wh        NP|wh:(S|subj:NP)   @0.5      \v.QUESTION(v($))

@@ -107,6 +107,7 @@ inline uint32_t CAT_SQ = cats.Atom("Sq");
 inline uint32_t CAT_NP = cats.Atom("NP");
 inline uint32_t CAT_N = cats.Atom("N");
 inline uint32_t CAT_CONJ = cats.Atom("CONJ");
+inline uint32_t CAT_OPEN = cats.Atom("OPEN");  //so, opening a sentence: So they went home (Parser::Close)
 inline uint32_t CAT_SB = cats.Atom("Sb");
 inline uint32_t CAT_STO = cats.Atom("Sto");
 inline uint32_t CAT_SING = cats.Atom("Sing");
