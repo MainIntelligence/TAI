@@ -1,5 +1,10 @@
 # TAI
 
+TAI is an experimental AI Engine in development. It looks to recreate intelligence by modelling the mind instead of the brain.
+- Constrained / Memory-efficient: We're modelling a healthy humans thought patterns; more data only means more knowledge. This should require less data to do the same thing as a neural network because there are more configurations of a neural network that can be undesirable than there are that get it right. This model aims to constrain out the undesirable configurations.
+- Not a black box: You can see the process, inspect the thoughts, look at the goals/subgoals that the program has created, and see how these goals are influencing its choices of action and thought.
+
+
 TAI turns English into meaning and reasons with it. A sentence becomes a functional form:
 
 ```
