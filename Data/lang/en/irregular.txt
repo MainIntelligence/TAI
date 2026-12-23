@@ -109,3 +109,186 @@ cut: cut PRESENT; cut BARE; cut PAST; cut PARTICIPLE
 //grew: grow PAST
 //grown: grow PARTICIPLE
 //sent: send PAST; send PARTICIPLE
+
+/******************** THE REST OF ENGLISH'S IRREGULARS ***********************/
+//Verbs: past, participle (woke, woken); lay is lie's past and a verb of its own (the hen lays eggs)
+arose: arise PAST
+arisen: arise PARTICIPLE
+awoke: awake PAST
+awoken: awake PARTICIPLE
+bore: bear PAST
+borne: bear PARTICIPLE
+beat: beat PRESENT; beat BARE; beat PAST
+beaten: beat PARTICIPLE
+become: become PRESENT; become BARE; become PARTICIPLE
+became: become PAST
+began: begin PAST
+begun: begin PARTICIPLE
+bent: bend PAST; bend PARTICIPLE
+bet: bet PRESENT; bet BARE; bet PAST; bet PARTICIPLE
+bound: bind PAST; bind PARTICIPLE
+bled: bleed PAST; bleed PARTICIPLE
+blew: blow PAST
+blown: blow PARTICIPLE
+bred: breed PAST; breed PARTICIPLE
+brought: bring PAST; bring PARTICIPLE
+built: build PAST; build PARTICIPLE
+burst: burst PRESENT; burst BARE; burst PAST; burst PARTICIPLE
+cast: cast PRESENT; cast BARE; cast PAST; cast PARTICIPLE
+chose: choose PAST
+chosen: choose PARTICIPLE
+clung: cling PAST; cling PARTICIPLE
+cost: cost PRESENT; cost BARE; cost PAST; cost PARTICIPLE
+crept: creep PAST; creep PARTICIPLE
+dealt: deal PAST; deal PARTICIPLE
+dug: dig PAST; dig PARTICIPLE
+drew: draw PAST
+drawn: draw PARTICIPLE
+drove: drive PAST
+driven: drive PARTICIPLE
+fed: feed PAST; feed PARTICIPLE
+fought: fight PAST; fight PARTICIPLE
+fled: flee PAST; flee PARTICIPLE
+flung: fling PAST; fling PARTICIPLE
+forbade: forbid PAST
+forbidden: forbid PARTICIPLE
+forgot: forget PAST
+forgotten: forget PARTICIPLE
+forgave: forgive PAST
+forgiven: forgive PARTICIPLE
+froze: freeze PAST
+frozen: freeze PARTICIPLE
+got: get PAST; get PARTICIPLE
+gotten: get PARTICIPLE
+ground: grind PAST; grind PARTICIPLE; ground BARE
+grew: grow PAST
+grown: grow PARTICIPLE
+hung: hang PAST; hang PARTICIPLE
+hid: hide PAST
+hidden: hide PARTICIPLE
+knelt: kneel PAST; kneel PARTICIPLE
+laid: lay PAST; lay PARTICIPLE
+led: lead PAST; lead PARTICIPLE
+leapt: leap PAST; leap PARTICIPLE
+lent: lend PAST; lend PARTICIPLE
+lay: lie PAST; lay PRESENT; lay BARE
+lain: lie PARTICIPLE
+lit: light PAST; light PARTICIPLE
+lost: lose PAST; lose PARTICIPLE
+overcome: overcome PRESENT; overcome BARE; overcome PARTICIPLE
+overcame: overcome PAST
+overheard: overhear PAST; overhear PARTICIPLE
+overtook: overtake PAST
+overtaken: overtake PARTICIPLE
+paid: pay PAST; pay PARTICIPLE
+rode: ride PAST
+ridden: ride PARTICIPLE
+rang: ring PAST
+rung: ring PARTICIPLE
+rose: rise PAST
+risen: rise PARTICIPLE
+sought: seek PAST; seek PARTICIPLE
+sold: sell PAST; sell PARTICIPLE
+sent: send PAST; send PARTICIPLE
+set: set PRESENT; set BARE; set PAST; set PARTICIPLE
+shook: shake PAST
+shaken: shake PARTICIPLE
+shone: shine PAST; shine PARTICIPLE
+shot: shoot PAST; shoot PARTICIPLE
+shrank: shrink PAST
+shrunk: shrink PARTICIPLE
+shut: shut PRESENT; shut BARE; shut PAST; shut PARTICIPLE
+sank: sink PAST
+sunk: sink PARTICIPLE
+slid: slide PAST; slide PARTICIPLE
+slung: sling PAST; sling PARTICIPLE
+spoke: speak PAST
+spoken: speak PARTICIPLE
+spent: spend PAST; spend PARTICIPLE
+spun: spin PAST; spin PARTICIPLE
+split: split PRESENT; split BARE; split PAST; split PARTICIPLE
+spread: spread PRESENT; spread BARE; spread PAST; spread PARTICIPLE
+sprang: spring PAST
+sprung: spring PARTICIPLE
+stole: steal PAST
+stolen: steal PARTICIPLE
+stuck: stick PAST; stick PARTICIPLE
+stung: sting PAST; sting PARTICIPLE
+stank: stink PAST
+stunk: stink PARTICIPLE
+strode: stride PAST
+stridden: stride PARTICIPLE
+struck: strike PAST; strike PARTICIPLE
+swore: swear PAST
+sworn: swear PARTICIPLE
+swept: sweep PAST; sweep PARTICIPLE
+swelled: swell PAST
+swollen: swell PARTICIPLE
+swung: swing PAST; swing PARTICIPLE
+taught: teach PAST; teach PARTICIPLE
+tore: tear PAST
+torn: tear PARTICIPLE
+threw: throw PAST
+thrown: throw PARTICIPLE
+trod: tread PAST
+trodden: tread PARTICIPLE
+understood: understand PAST; understand PARTICIPLE
+undid: undo PAST
+undone: undo PARTICIPLE
+woke: wake PAST
+woken: wake PARTICIPLE
+wore: wear PAST
+worn: wear PARTICIPLE
+wove: weave PAST
+woven: weave PARTICIPLE
+wept: weep PAST; weep PARTICIPLE
+won: win PAST; win PARTICIPLE
+wound: wind PAST; wind PARTICIPLE; wound PRESENT; wound BARE
+withdrew: withdraw PAST
+withdrawn: withdraw PARTICIPLE
+wrung: wring PAST; wring PARTICIPLE
+foresaw: foresee PAST
+foreseen: foresee PARTICIPLE
+mistook: mistake PAST
+mistaken: mistake PARTICIPLE
+quit: quit PRESENT; quit BARE; quit PAST; quit PARTICIPLE
+rid: rid PRESENT; rid BARE; rid PAST; rid PARTICIPLE
+thrust: thrust PRESENT; thrust BARE; thrust PAST; thrust PARTICIPLE
+upset: upset PRESENT; upset BARE; upset PAST; upset PARTICIPLE
+forsook: forsake PAST
+forsaken: forsake PARTICIPLE
+slew: slay PAST
+slain: slay PARTICIPLE
+spat: spit PAST; spit PARTICIPLE
+bid: bid PRESENT; bid BARE; bid PAST; bid PARTICIPLE
+shed: shed PRESENT; shed BARE; shed PAST; shed PARTICIPLE
+slit: slit PRESENT; slit BARE; slit PAST; slit PARTICIPLE
+withstood: withstand PAST; withstand PARTICIPLE
+misled: mislead PAST; mislead PARTICIPLE
+rebuilt: rebuild PAST; rebuild PARTICIPLE
+rewrote: rewrite PAST
+rewritten: rewrite PARTICIPLE
+outgrew: outgrow PAST
+outgrown: outgrow PARTICIPLE
+//Nouns
+mice: mouse PLURAL
+teeth: tooth PLURAL
+feet: foot PLURAL
+geese: goose PLURAL
+oxen: ox PLURAL
+lice: louse PLURAL
+dice: die PLURAL
+wolves: wolf PLURAL
+knives: knife PLURAL
+wives: wife PLURAL
+lives: life PLURAL; live PRESENT
+leaves: leaf PLURAL; leave PRESENT
+thieves: thief PLURAL
+shelves: shelf PLURAL
+halves: half PLURAL
+loaves: loaf PLURAL
+calves: calf PLURAL
+elves: elf PLURAL
+scarves: scarf PLURAL
+hooves: hoof PLURAL
+grandchildren: grandchild PLURAL

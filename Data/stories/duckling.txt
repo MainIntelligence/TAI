@@ -1,0 +1,32 @@
+//The ugly duckling (Andersen), retold in plain words. ? QUESTION => what a reader would answer
+Once upon a time a mother duck sat on her eggs. One egg was very big.
+The eggs broke and little yellow ducklings came out. The last duckling was big and grey.
+The other ducks said that he was ugly. They bit him and laughed at him.
+Even his brothers and sisters were mean to him. The duckling was very sad, so he ran away.
+He came to a house where an old woman lived with a cat and a hen. The hen asked, "Can you lay eggs?" The duckling said no.
+"Then you are useless," said the hen. The duckling left the house.
+In autumn he saw some beautiful white birds. They were swans. He wanted to be like them.
+The winter was very cold. The duckling was alone and hungry, and he almost froze in the ice.
+A farmer found him and took him home. But the children frightened him, and he flew away.
+At last spring came. The duckling saw three swans on a lake.
+He thought that the swans would hurt him because he was ugly. But he swam to them.
+He looked at the water and saw himself. He was not a duckling. He was a beautiful swan.
+The swans welcomed him. Some children said that the new swan was the most beautiful of all.
+He was very happy, but he was not proud.
+
+? which egg was very big? => One egg was very big.
+? what color was the last duckling? => grey
+? who said that the duckling was ugly? => The other ducks said that he was ugly.
+? why was the duckling sad? => because the others were mean to him
+? why did the duckling run away? => because he was sad
+? who lived in the house? => An old woman, a cat and a hen lived in the house.
+? could the duckling lay eggs? => No.
+? what did the duckling see in autumn? => some beautiful white birds
+? who found the duckling? => A farmer found the duckling.
+? why did the duckling fly away? => because the children frightened him
+? why did the duckling think that the swans would hurt him? => because he was ugly
+? did the swans hurt him? => No.
+? was the duckling a duck? => No, he was a swan.
+? is the swan ugly? => No.
+? how did the duckling feel at the end? => happy
+? what is the moral of the story? => You should not judge someone by how they look. Someone called ugly may become beautiful.

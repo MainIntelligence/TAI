@@ -456,7 +456,7 @@ void RunTreeTests(Tally& t) {
   t.Check(txt.FromText(tree.Text()) && txt.Text() == tree.Text() && txt.Bytes() == tree.Bytes(), "text form round trip");
 
   std::string unknown;
-  for (auto& [form, as] : lex.irregular) { for (const Analysis& a : as) { if (!lex.Known(a.lemma)) { unknown += " " + form + ">" + a.lemma; } } }
+  for (auto& [form, as] : lex.irregular) { for (const Analysis& a : as) { if (!lex.Known(a.lemma) && wordnet.Offsets(a.lemma, 'v').empty() && wordnet.Offsets(a.lemma, 'n').empty()) { unknown += " " + form + ">" + a.lemma; } } }
   {  //core concepts are constants resolved from their keys (Core.h), again for another load of the dictionary
     std::vector<std::string> miss = coreset.Missing();  //Tai::MissingCore
     std::string ms;

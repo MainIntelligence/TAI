@@ -2305,12 +2305,15 @@ inline uint32_t CanonTerm(uint32_t t) {
   }
   //Tags (and modals, not) on a modified clause move out past the modifier: in(PAST(x), y) => PAST(in(x, y))
   std::string b = Speaker::Branch(x.args[0]);
+  //A place that's a thing's name too (home(PAST(run(John))): ran home), as an adverb
+  if (a.size() == 1 && b == "noun" && Speaker::IsClause(a[0])) { b = "adverb"; }
   if (!a.empty() && (b == "preposition" || b == "adverb") && !Speaker::IsClass(x.args[0], "negation") && !Speaker::HasType(x.args[0], "adverb.wh")) {
     Term in = terms.Get(a[0]);
     if (in.k == TK::App && in.args.size() == 2) {
       uint32_t ih = in.args[0];
       bool lift = Speaker::ClauseTag(ih) && !Speaker::IsTag(ih, "COMMAND");  //QUESTION too: for(QUESTION(x), what)
       lift = lift || Speaker::IsClass(ih, "modal") || (Speaker::IsClass(ih, "negation") && Speaker::IsClause(in.args[1]));
+      lift = lift || (a.size() == 2 && Speaker::HasType(ih, "adverb.wh"));  //at(how(QUESTION(x)), the(end)): how did ... at the end?
       if (lift && Speaker::IsClause(in.args[1])) {
         a[0] = in.args[1];
         return MkApp(ih, {CanonTerm(MkApp(h, a))});

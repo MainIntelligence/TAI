@@ -1,0 +1,30 @@
+//The lion and the mouse (Aesop), retold in plain words. ? QUESTION => what a reader would answer
+Once upon a time a lion was sleeping in the forest.
+A little mouse ran over his nose and woke him.
+The lion was angry. He caught the mouse with his big paw and wanted to eat her.
+"Please let me go," said the mouse. "Some day I will help you."
+The lion laughed because the mouse was very small. He did not believe that a mouse could help a lion.
+But he was kind, and he let her go.
+A few days later the lion was walking in the forest. He walked into a net that some hunters had made.
+He pulled and pulled, but he could not escape. He roared loudly.
+The mouse heard the lion and ran to him. She chewed the ropes with her sharp teeth.
+Soon the net broke and the lion was free.
+"You laughed at me," said the mouse, "but a little mouse can help a big lion."
+The lion thanked the mouse, and they were friends.
+
+? who was sleeping in the forest? => The lion was sleeping in the forest.
+? who woke the lion? => The mouse woke the lion.
+? why was the lion angry? => because the mouse woke him
+? what did the lion want to eat? => the mouse
+? did the lion eat the mouse? => No.
+? why did the lion laugh? => because the mouse was very small
+? did the lion believe that the mouse could help him? => No.
+? who made the net? => The hunters made the net.
+? why did the lion roar? => because he could not escape
+? who heard the lion? => The mouse heard the lion.
+? what did the mouse chew? => the ropes
+? why did the mouse help the lion? => because the lion let her go
+? how did the lion feel when he was free? => happy / relieved
+? was the mouse small? => Yes.
+? are the lion and the mouse friends? => Yes.
+? what is the moral of the story? => Even someone small can help someone big. Kindness is repaid.

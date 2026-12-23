@@ -7,3 +7,5 @@ unlink thirsty a ! hungry
 link hungry a ! full
 //a change verb's state: what dies is dead after
 result die v dead
+first net n 2
+first net n 2

@@ -113,6 +113,7 @@ inline uint32_t CAT_SING = cats.Atom("Sing");
 inline uint32_t CAT_SEN = cats.Atom("Sen");
 inline uint32_t CAT_SPSS = cats.Atom("Spss");  //a passive participle phrase: baked _ by the sun (Parser.h: after a noun)
 inline uint32_t CAT_VP = ParseCat("S\\NP");   //finite verb phrase
+inline uint32_t CAT_ADJ = ParseCat("ADJ");  //predicate adjective
 inline uint32_t CAT_SGAP = ParseCat("S/NP");  //a statement missing its object: you ate _
 inline uint32_t CAT_NPMOD = ParseCat("NP\\NP");  //a noun phrase modifier: of the dog, that ran
 inline uint32_t CAT_VPMOD = ParseCat("(S\\NP)\\(S\\NP)");  //a verb phrase modifier: to him, quickly

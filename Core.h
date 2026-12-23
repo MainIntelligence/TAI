@@ -104,6 +104,10 @@
   X(plus, "plus", "") \
   X(possibly, "possibly", "") \
   X(preposition, "preposition", "") \
+  X(mood, "mood", "") \
+  X(time_thing, "time", "P:thing") \
+  X(in_place, "in", "P:preposition") \
+  X(on_place, "on", "P:preposition") \
   X(probably, "probably", "") \
   X(pronoun, "pronoun", "") \
   X(property, "property", "") \

@@ -62,6 +62,9 @@ category SINGVP:    Sing|subj:NP                    //an -ing verb phrase: eatin
 
 /******************** CONTENT WORDS ***********************/
 thing             N                     $
+//A thing before a thing says what kind it is: the snow queen, the apple tree, a mother duck => snow(queen). Rarer than
+//either alone, so the dog cats chase is still a dog that cats chase
+thing             N|mod:N       @0.05   \n.$(n)
 name              NP                    $
 //A name after a noun phrase says who it is (my kitten Jimmy, the pig Babe): the same referent, named
 name        NP|appos:NP       @0.3      \n.APPOS(n, $)
@@ -103,6 +106,8 @@ adjective.pp ADJ|pobj:PP                \p.#($)(p)
 adjective.measure ADJ|amount:NP                \n.#($)(n)
 //Comparison: bigger than a cat => than(COMPARATIVE(big), a(cat))
 preposition.than  (ADJ|left:ADJ)|right:NP          \o.\a.$(a, o)
+//The as before the adjective (as cold as ice => as(cold, ice)): the one after it says it all
+adverb.equal      ADJ|mod:ADJ   @0.3    \a.a
 
 //Ordinals (the 19th dog, the first): derived from number words by rule (Lexicon.h NUMBERS), printed as 19th
 ordinal       N|mod:N                   \n.$(n)
@@ -198,6 +203,8 @@ preposition.agent AGT|by:NP                \o.o
 
 //Conjunctions (concept, concept)
 conjunction       CONJ                  $
+//Opening a sentence, said on from what came before: But he was kind. And they ran. (World::Absorb: the clause)
+conjunction       S|pre:S       @0.2    \x.$(x)
 conjunction.sub   (S|conjl:S)|conjr:S               \b.\a.$(a, b)
 conjunction.sub   (S|pre:S)|conjr:S               \b.\a.$(a, b)
 //A question with a condition: how much wood could a woodchuck chuck if a woodchuck could chuck wood
@@ -231,6 +238,9 @@ relative.poss     ((NP|whead:NP)|wclause:(S|obj:NP))|whose:N    \n.\v.\m.$(m, v(
 //...with the thing said whole, its article kept (French l'homme dont le chien a couru: the is dropped, Parser.h Settle)
 relative.poss     ((NP|whead:NP)|wclause:(S|subj:NP))|whose:NP    \n.\v.\m.$(m, v(POSSESSIVE(m, n)))
 relative.poss     ((NP|whead:NP)|wclause:(S|obj:NP))|whose:NP    \n.\v.\m.$(m, v(POSSESSIVE(m, n)))
+//Where: a house where an old woman lived => where(a(house), PLACE(PAST(live(...)), a(house))), a house that she lived in
+//(Parser.h Settle)
+relative.place    (NP|rhead:NP)|rclause:S  @0.7     \v.\n.$(n, PLACE(v, n))
 complementizer    S|that:S                   \x.x
 //A clause said with that (Sc): what telling takes most (Anne told Mary that ...), so a story called the three little
 //pigs stays a story, not a clause told

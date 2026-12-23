@@ -60,6 +60,12 @@ constexpr float DISLOC_PEN = 2.5f;  //a noun phrase before a whole sentence that
 constexpr float COMMA_W = 2.0f;     //a comma (a short pause) where a dislocated noun phrase ends: the dog, it ran
 constexpr float WH_AGREE_PEN = 0.5f;  //a question word as subject with a plural present (who run?): only picks the tense (who hit: past)
 constexpr float UNLIKE_PEN = 3.0f;  //and joining a gerund with a thing (needs preparing and the steak): unlike things rarely join
+constexpr float LIST_PEN = 4.0f;    //a list with no pause between its things (a dog a cat and a man): said so rarely
+constexpr float LIST_COMMA_W = 2.0f;  //a pause in one: John, Mary and Anne ran, not Mary and Anne ran said to John
+constexpr float CONTROL_SKIP_PEN = 0.7f;  //on top of SKIP_PEN, before a to-verb: what did the lion want to eat asks what's eaten, not what eats
+constexpr float OWN_WITH_PEN = 1.5f;  //with and a thing of someone's own, on a noun: caught the mouse with his paw says how, not which mouse
+constexpr float TIME_PEN = 0.3f;    //a time said before its statement, with no preposition (one morning they ran)
+constexpr float NAMED_PEN = 0.1f;   //a girl called Mary: a name given with the noun
 constexpr float NAME_REL_PEN = 1.0f;  //a relative clause with that on a name (told Mary that ...: the clause is told): Parser::NameRel
 constexpr float RPASS_PEN = 1.5f;  //it after a noun, the relative and be left out (a block baked by the sun): rarer than is a tool used
 constexpr float SENT_PEN = 1.0f;   //per sentence, finding where sentences end (Parser::FirstSentence)
@@ -541,7 +547,7 @@ struct Parser {
         if (inner.IsFunc() && inner.left == o && inner.arg == b.cat && SentLike(inner.res) && inner.res != CAT_SQ) {
           uint32_t z = FreshVar();
           uint32_t t = Norm(MkLam(z, MkApp(MkApp(f.term, {MkVar(z)}), {b.term})));
-          Item m = Made(cats.Func(inner.res, o, CAT_NP), t, sc - SKIP_PEN, f.head, l.term, r.term);
+          Item m = Made(cats.Func(inner.res, o, CAT_NP), t, sc - SKIP_PEN - (bc.res == CAT_STO ? CONTROL_SKIP_PEN : 0), f.head, l.term, r.term);
           m.gap = true;
           Put(out, false, m);
         }
@@ -564,6 +570,13 @@ struct Parser {
           uint32_t t = Norm(MkLam(x, MkLam(v, MkApp(w.term, {inner}))));
           Put(out, false, Made(cats.Func(w.cat, dirs.rhead, CAT_NP), t, sc - PIED_PEN, w.head, l.term, r.term));
         }
+      }
+    }
+    //A time before its statement: one morning they ran, some day I will help you => on(PAST(run(they)), one(morning))
+    {
+      const Item &n = dirs.pre ? r : l, &g = dirs.pre ? l : r;
+      if (n.cat == CAT_NP && g.cat == CAT_S && TimePhrase(n.term)) {
+        if (uint32_t on = WordOfNode(CORE(on_place))) { Put(out, false, Made(CAT_S, MkApp(on, {g.term, n.term}), sc - TIME_PEN, g.head, l.term, r.term)); }
       }
     }
     //NP S/NP => S: a noun phrase moved to the front of its statement. that book I read => PAST(read(I, that(book)))
@@ -598,7 +611,8 @@ struct Parser {
          a(block)), the(sun))) (a noun said with what's done to it, as in definitions) */
       if (n.cat == CAT_NP && c.cat == CAT_PASSVP && !Pronoun(n.term)) {
         uint32_t t = MkApp(RelThat(), {n.term, Norm(MkApp(c.term, {n.term}))});
-        Put(out, true, Made(CAT_NP, t, sc - RPASS_PEN, n.head, l.term, r.term));
+        bool named = terms.Get(Settle(t)).k == TK::App && Settle(t) != t && syms.Name(terms.Get(terms.Get(Settle(t)).args[0]).v) == "APPOS";  //a boy called Kay: he's named, usual
+        Put(out, true, Made(CAT_NP, t, sc - (named ? NAMED_PEN : RPASS_PEN), n.head, l.term, r.term));
       }
       //NP S/NP => NP: a reduced relative, the relative word left out. the apple you ate => that(the(apple), ...),
       //with the implicit that (like the implicit you of commands)
@@ -623,6 +637,24 @@ struct Parser {
         Put(out, true, Made(x.cat, Norm(Coord(x.cat, ct.args[0], x.term, ct.args[1])), sc - pen, x.head, l.term, r.term));
       }
     }
+    //X, (X and X) => X: a list, its and before the last only: a dog, a cat and a man => and(a(dog), a(cat), a(man)).
+    //The pause is the cue; without one it's rare (LIST_PEN)
+    if (l.cat == r.cat && !(terms.Get(l.term).k == TK::Sym && NodeOfSym(l.term) && tree.BranchNode(NodeOfSym(l.term)) == CORE(interjection)) && (l.cat == CAT_NP || l.cat == CAT_VP || l.cat == CAT_ADJ)) {
+      uint32_t b = r.term;
+      while (terms.Get(b).k == TK::Lam) { b = terms.Get(b).args[0]; }
+      Term c = terms.Get(b);
+      uint32_t h = c.k == TK::App && c.args.size() >= 3 ? NodeOfSym(c.args[0]) : 0;
+      if (h && (h == CORE(and_) || h == CORE(or_))) {
+        float pen = (pause ? -LIST_COMMA_W : LIST_PEN) + (Gerund(l.term) != Gerund(c.args[1]) ? UNLIKE_PEN : 0);
+        uint32_t all = Norm(Coord(l.cat, c.args[0], l.term, r.term));
+        if (l.cat == CAT_NP) {  //A, B and C: one group, and(A, B, C)
+          std::vector<uint32_t> a = {l.term};
+          a.insert(a.end(), c.args.begin() + 1, c.args.end());
+          all = MkApp(c.args[0], a);
+        }
+        Put(out, true, Made(l.cat, all, sc - pen, l.head, l.term, r.term));
+      }
+    }
   }
   /* F A or A F => F(A) (fl: F is on the left). Bare and to-forms (read, to read) never take a subject: their subject
      comes from the verb above them (she wanted to read) or is the listener (commands). A gap left by skipping an object
@@ -644,8 +676,34 @@ struct Parser {
       if (!RelAgrees(a.term, t, f.head)) { pen = AGREE_PEN; }  //Eurasia that hunt: on the mammals
       if (NameRel(a, t)) { pen += NAME_REL_PEN; }  //told Mary that ...: a clause told, not which Mary
     }
+    if (fc.IsMod() && a.cat == CAT_NP && res == CAT_NP && OwnWith(t)) { pen += OWN_WITH_PEN; }
     bool near = fc.IsMod() && !Particle(f.term);  //a particle belongs to its verb: blew the house down pays no distance
     Put(out, near, Made(res, t, sc - (near ? dist : 0) - pen, fc.IsMod() ? a.head : f.head, l.term, r.term));
+  }
+  //Is t a time with a determiner that picks one, not the or a: one morning, some day, that night, every spring?
+  static bool TimePhrase(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k != TK::App || x.args.size() != 2) { return false; }
+    uint32_t d = NodeOfSym(x.args[0]);
+    if (!d || tree.BranchNode(d) != CORE(determiner) || d == CORE(the) || d == CORE(a)) { return false; }
+    Term n = terms.Get(x.args[1]);
+    while (n.k == TK::App && n.args.size() == 2) { n = terms.Get(n.args[1]); }
+    return n.k == TK::Sym && n.s && CORE(time_thing) && tree.IsAnc(tree.senses[n.s].node, CORE(time_thing));
+  }
+  //Is t a word of type class cls (wh: who, what)?
+  static bool Speaking(uint32_t t, const std::string& cls) {
+    Term x = terms.Get(t);
+    if (x.k != TK::Sym || !x.s) { return false; }
+    for (auto [ti, w] : tree.senses[x.s].types) { if (wtypes.types[ti].cls == cls) { return true; } }
+    return false;
+  }
+  //with(the(mouse), his(paw)): with a thing whose owner is a pronoun
+  static bool OwnWith(uint32_t t) {
+    Term x = terms.Get(t);
+    if (x.k != TK::App || x.args.size() != 3 || NodeOfSym(x.args[0]) != CORE(with)) { return false; }
+    Term o = terms.Get(x.args[2]);
+    uint32_t d = o.k == TK::App && o.args.size() == 2 ? NodeOfSym(o.args[0]) : 0;
+    return d && tree.PropOf(d, "owner");
   }
   /* t with each ONLY(x, =word, body) whose x is known settled (Construct.h: a construction's fixed word): body if x is that
      word, else 0: no reading */
@@ -1324,6 +1382,32 @@ struct Parser {
         return MkApp(c.args[0], ca);
       }
     }
+    if (tag == "PLACE" && a.size() == 2) {  //a house where they lived: they lived in it
+      if (uint32_t in = WordOfNode(CORE(in_place))) { return MkApp(in, a); }
+    }
+    if (a.size() == 1 && NodeOfSym(h) == CORE(there)) {  //there were three bears who ran, read as who ran was three bears: three bears that ran
+      Term c = terms.Get(a[0]);
+      Term b = c.k == TK::App && c.args.size() == 2 ? terms.Get(c.args[1]) : Term{};
+      Term q = b.k == TK::App && b.args.size() == 3 && NodeOfSym(b.args[0]) == CORE(being) ? terms.Get(b.args[1]) : Term{};
+      if (q.k == TK::App && q.args.size() == 2 && terms.Get(q.args[0]).k == TK::Sym && !terms.Get(q.args[0]).s && syms.Name(terms.Get(q.args[0]).v) == "QUESTION") {
+        std::function<uint32_t(uint32_t)> fill = [&](uint32_t u) -> uint32_t {
+          Term y = terms.Get(u);
+          if (y.k == TK::Sym) { return Speaking(u, "wh") ? b.args[2] : u; }
+          if (y.k != TK::App) { return u; }
+          std::vector<uint32_t> ya;
+          for (int i = 1; i < y.args.size(); i++) { ya.push_back(fill(y.args[i])); }
+          return MkApp(fill(y.args[0]), ya);
+        };
+        return MkApp(h, {MkApp(c.args[0], {MkApp(b.args[0], {MkSym(SYM_GAP), MkApp(RelThat(), {b.args[2], fill(q.args[1])})})})});
+      }
+    }
+    if (a.size() == 2 && NodeOfSym(h) == NodeOfSym(RelThat())) {  //a girl called Mary: that(a(girl), call(_, Mary, a(girl))) is the girl, named: APPOS(a(girl), Mary)
+      Term c = terms.Get(a[1]);
+      if (c.k == TK::App && c.args.size() == 4 && terms.Get(c.args[1]).v == SYM_GAP && c.args[3] == a[0] && IsNameSym(c.args[2])) {
+        uint32_t cn = NodeOfSym(c.args[0]);
+        if (cn && cn == CORE(calling)) { return MkApp(MkSym(syms.Get("APPOS")), {a[0], c.args[2]}); }
+      }
+    }
     if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(what) && IsIndefinite(a[0])) {  //what a lovely day: it is a lovely day, exclaimed (Speak.h ATTITUDE)
       uint32_t be = WordOfNode(CORE(being)), it = WordOfNode(CORE(it));
       if (be && it) { return MkApp(MkSym(syms.Get("PRESENT")), {MkApp(be, {it, a[0]})}); }
@@ -1728,6 +1812,7 @@ struct Parser {
      PROBLEM: capitals are the cue, which speech hasn't */
   bool NameRun(const std::vector<std::vector<LexItem>>& look, int i, int j) const {
     for (int k = i; k < j; k++) {
+      if (k > i && k < pauses.size() && pauses[k]) { return false; }  //Mary, John and Anne: three names
       if (toks[k].empty() || !std::isupper((unsigned char)toks[k][0])) { return false; }
       for (const LexItem& li : look[k]) { if (TermStr(li.term).find('*') == std::string::npos) { return false; } }
     }
