@@ -1054,3 +1054,6 @@ reply: dogs bark. foxes bark. seals bark. cats do not bark. do cats bark? do sea
 reply: dogs bark. most foxes bark. seals bark. things that bark are barkers. is a seal a barker? is a fox a barker? a cat is a barker. does a cat bark? => Yes, a seal is a barker. Most foxes are barkers. Yes, a cat barks.
 //Looking a word up leaves it where it was (no particle state from seeing, knowing, thinking or saying)
 reply: Mary looked the word up. Mary looked up the name. did Mary look the name up? is the name up? => Yes, Mary looked the name up. I do not know.
+
+//Someone in a relative clause called as its head is isn't the head
+the small girl that the girl loves is beautiful => The girl loves the small girl. The small beautiful girl is beautiful.

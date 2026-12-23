@@ -1,4 +1,7 @@
 #pragma once
+#include <iterator>
+#include <unordered_map>
+#include <algorithm>
 #include <deque>
 #include <unordered_set>
 #include <cctype>
@@ -70,6 +73,44 @@ inline uint32_t MkLam(uint32_t v, uint32_t body) { return terms.Make(TK::Lam, v,
 inline uint32_t MkApp(uint32_t f, std::vector<uint32_t> a) { a.insert(a.begin(), f); return terms.Make(TK::App, 0, std::move(a)); }
 inline uint32_t FreshVar() { return terms.nextvar++; }
 
+/******************** SECOND REFERENTS ***********************/
+/* The girl that the girl loves: two girls, and the clause has to say which one is whose. The one the clause is about keeps
+   the word as it is; any other called the same is girl₂ (then girl₃): another term with the same sense, so what goes by
+   concepts sees a girl, and what compares terms sees someone else. Made where a relative clause is put on its noun
+   (relate, Parser.h), only when both are called the same */
+inline std::unordered_map<uint32_t, uint32_t> firstOf;  //girl₂: girl, girl₃: girl
+inline std::unordered_map<uint32_t, uint32_t> nextOf;   //girl: girl₂, girl₂: girl₃
+inline uint32_t First(uint32_t leaf) { if (firstOf.empty()) { return leaf; } auto it = firstOf.find(leaf); return it == firstOf.end() ? leaf : it->second; }
+inline uint32_t Another(uint32_t leaf) {
+  if (auto it = nextOf.find(leaf); it != nextOf.end()) { return it->second; }
+  static const char* const NTH[] = {"₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉"};
+  const uint32_t first = First(leaf), v = terms.Get(first).v, s = terms.Get(first).s;
+  size_t n = 0;
+  for (uint32_t k = first; k != leaf; k = nextOf[k]) { n++; }
+  if (n >= std::size(NTH)) { return leaf; }
+  const uint32_t t = MkWord(syms.Get(syms.Name(v) + NTH[n]), s);
+  firstOf[t] = first;
+  return nextOf[leaf] = t;
+}
+inline uint32_t AsMany(uint32_t leaf, uint32_t like) { std::vector<uint32_t> k; for (uint32_t f = First(like); f != like; f = nextOf[f]) { leaf = Another(leaf); } return leaf; }  //leaf, as far on as like is
+inline bool HasOther(uint32_t t) {
+  if (firstOf.empty()) { return false; }
+  const Term& x = terms.Get(t);
+  if (x.k == TK::Sym) { return firstOf.contains(t); }
+  return std::ranges::any_of(x.args, HasOther);
+}
+template<class F> uint32_t EachLeaf(uint32_t t, const F& f) {
+  const Term& x = terms.Get(t);
+  if (x.k == TK::Sym) { return f(t); }
+  if (x.k == TK::Var) { return t; }
+  if (x.k == TK::Lam) { return MkLam(x.v, EachLeaf(x.args[0], f)); }
+  std::vector<uint32_t> a;
+  for (uint32_t k : x.args) { a.push_back(EachLeaf(k, f)); }
+  return MkApp(a[0], std::vector<uint32_t>(a.begin() + 1, a.end()));
+}
+inline uint32_t Firsts(uint32_t t) { return HasOther(t) ? EachLeaf(t, First) : t; }  //who's who no longer told: once each is a referent
+inline uint32_t (*relate)(uint32_t lam, uint32_t arg) = nullptr;  //a relative and its clause, about to be put on arg
+
 /******************** REDUCTION ***********************/
 inline bool FreeIn(uint32_t v, uint32_t t) {
   Term x = terms.Get(t);
@@ -123,7 +164,7 @@ inline uint32_t NormOnce(uint32_t t) {
   int used = 0;
   while (used < rest.size() && terms.Get(f).k == TK::Lam) {
     Term ft = terms.Get(f);
-    f = Norm(Subst(ft.args[0], ft.v, rest[used]));
+    f = Norm(Subst(relate ? relate(f, rest[used]) : ft.args[0], ft.v, rest[used]));
     used++;
   }
   if (used > 0 && used == rest.size()) { return f; }

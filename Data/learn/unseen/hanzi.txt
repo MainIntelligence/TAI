@@ -608,3 +608,6 @@
 ? 女人睡觉过 = the woman has slept
 ? 这个男孩打开过那扇门 = this boy has opened that door
 ? 女人喝过水 = the woman has drunk water
+
+? 女孩爱的女孩很漂亮 = the girl that the girl loves is beautiful
+? 爱女孩的女孩很漂亮 = the girl that loves the girl is beautiful

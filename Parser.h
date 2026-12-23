@@ -219,6 +219,18 @@ struct Parser {
         //an embedded question is said of a verb that takes a clause (I know when he came), not any (it breaks when ...: a conjunction)
         for (int i = 2; i < x.args.size(); i++) { if (EmbeddedQ(x.args[i]) && !TakesClause(h.s)) { f -= MISFIT_PEN; } }
       }
+      if (h.k == TK::Sym && h.s && CORE(where) && tree.senses[h.s].node == CORE(where) && x.args.size() == 2) {  //where is this dog?: not whether this is dog; where asks what's unsaid
+        uint32_t c = x.args[1];
+        while (terms.Get(c).k == TK::App && terms.Get(c).args.size() == 2 && terms.Get(c).args[0] != MkSym(SYM_GAP)) { c = terms.Get(c).args[1]; }
+        if (terms.Get(c).k == TK::App && terms.Get(c).args[0] == MkSym(SYM_GAP)) { f -= MISFIT_PEN; }  //is, left waiting for a doing
+        const Term b = terms.Get(c);
+        if (b.k == TK::App && b.args.size() == 3 && NodeOfSym(b.args[0]) == CORE(being)) {
+          uint32_t o = b.args[2];  //dog, white(book), PLURAL(book): a kind of thing with no a or the
+          while (terms.Get(o).k == TK::App && terms.Get(o).args.size() == 2 && (terms.Get(terms.Get(o).args[0]).v == syms.Get("PLURAL") || tree.BranchNode(NodeOfSym(terms.Get(o).args[0])) == CORE(adjective))) { o = terms.Get(o).args[1]; }
+          const Term n = terms.Get(o);
+          if (n.k == TK::Sym && n.s && n.v != SYM_GAP && tree.BranchNode(tree.senses[n.s].node) == CORE(noun)) { f -= MISFIT_PEN; }
+        }
+      }
       //the boy with whom they sing: not a boy with who it is they sing; only what's about something, or of it, has a question in it
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.BranchNode(tree.senses[h.s].node) == CORE(preposition) && tree.senses[h.s].node != CORE(about) && tree.senses[h.s].node != CORE(of) && (EmbeddedQ(x.args[2]) || WhSubject(x.args[2]) || WhWhich(x.args[2]))) {
         uint32_t n = ArgSense(x.args[1]);
@@ -1431,6 +1443,26 @@ struct Parser {
     return false;
   }
   static uint32_t NodeOfSym(uint32_t t) { Term x = terms.Get(t); return x.k == TK::Sym && x.s ? tree.senses[x.s].node : 0; }
+  //The noun a noun phrase is of: the(small(girl)), that(the(girl), ...)
+  static uint32_t NounOf(uint32_t t) {
+    while (terms.Get(t).k == TK::App) {
+      const Term& x = terms.Get(t);
+      if (x.args.size() < 2) { return 0; }
+      t = x.args[terms.Get(x.args[0]).k == TK::Sym && !terms.Get(x.args[0]).s && x.args.size() == 3 ? 2 : 1];  //POSSESSIVE(my mother, dog)
+    }
+    return terms.Get(t).k == TK::Sym && terms.Get(t).s ? t : 0;
+  }
+  /* The girl that the girl loves: the relative's \\n.that(n, love(the(girl), n)) about to be put on the(girl), which is in
+     the clause already: that's another girl (Term.h SECOND REFERENTS). A name is one person each time */
+  static uint32_t Relate(uint32_t lam, uint32_t arg) {
+    const Term& l = terms.Get(lam);
+    const Term& b = terms.Get(l.args[0]);
+    if (b.k != TK::App || b.args.size() != 3 || terms.Get(b.args[1]).k != TK::Var || terms.Get(b.args[1]).v != l.v || terms.Get(arg).k != TK::App) { return l.args[0]; }
+    if (!SenseClass(b.args[0], "relative") || !Mentions(b.args[2], arg)) { return l.args[0]; }
+    const uint32_t noun = NounOf(arg);
+    if (!noun || tree.BranchNode(NodeOfSym(noun)) == CORE(pronoun)) { return l.args[0]; }
+    return MkApp(b.args[0], {b.args[1], EachLeaf(b.args[2], [&](uint32_t s) { return First(s) == First(noun) ? Another(s) : s; })});
+  }
   static bool Mentions(uint32_t t, uint32_t part) {
     if (t == part) { return true; }
     Term x = terms.Get(t);
@@ -1978,6 +2010,7 @@ struct Parser {
     }
   }
 };
+inline const bool RELATING = (relate = &Parser::Relate, true);  //Term.h SECOND REFERENTS
 
 //What one sentence was understood as
 struct Reading {

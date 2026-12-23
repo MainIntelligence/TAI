@@ -502,3 +502,11 @@ did he have to eat? => QUESTION(PAST(must(eat(he))))
 it is necessary to eat => must(eat(_))
 it is not necessary to eat => not(must(eat(_)))
 it is necessary that you eat => must(eat(you))
+
+//Two called the same: the one the clause is about, and another (Term.h SECOND REFERENTS)
+the girl that the girl loves is beautiful => PRESENT(be(that(the(girl), PRESENT(love(the(girl₂), the(girl)))), beautiful))
+the girl that loves the girl is beautiful => PRESENT(be(that(the(girl), PRESENT(love(the(girl), the(girl₂)))), beautiful))
+//Where asks what's unsaid, not whether this is a dog
+where is this dog? => where(QUESTION(PRESENT(be(this(dog), _))))
+where are these books? => where(QUESTION(PRESENT(be(these(PLURAL(book)), _))))
+where is it cold? => where(QUESTION(PRESENT(be(it, cold))))
