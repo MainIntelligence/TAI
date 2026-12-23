@@ -742,10 +742,23 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 5 built, and learning 
      PROBLEM: a noun phrase after where: gde belaya kniga? is read as is the book white (done: a question's word knows its clauses' shapes, Asking), said still belyu for belaya
      PROBLEM: not in the course: verbs of motion, reflexives, -sya, genitive after not and for some, short adjectives, names
      PROBLEM: no speaker has checked the course)
-   9 Next, not yet agreed: Portuguese, if wanted: French
-     has most of what it would test. Suggested instead: Turkish (verb last, endings stacked with vowels that
-     match, in and to after the noun) and Swahili (many noun classes, marked at the front of every word that agrees; who does
-     it, when and to whom all in the verb)
+   9 Turkish (2026-12-23: by 1236 lessons made from tables by hand (Data/learn/scored/turkish.txt), no code of Turkish's own. Of
+     182 sentences never shown: 181 read, 181 said. With half the lessons, of 140: 132 read, 135 said. What it needed of the
+     learner (all general; Data/learn/unseen/turkce.txt tests it):
+       letters that go by those before (Forms.h LETTERS THAT MATCH, Matching): found from the endings, a form kept with
+         them as marks, so -ler and -lar are one ending; mi, mu by the word before (feature after). None is found in the
+         other languages, as should be: a group must foretell its letters wherever they are in endings
+       a not in the verb itself (unsaidNot); two features that tell only together (Forms::Pick, PAIRED: buyuktu)
+       what's missing in a relative clause (inrel: uyuyan, gordugu), what's said of someone (said: evdeydi)
+       a word twice over in a lesson (Learn.h DOUBTFUL): which token is which is settled by the forms the others taught
+       rules for words ending in a vowel or in none (kediyle, kopekle); commands whose subject is never said (selfless)
+     PROBLEM: ye, yiyor: a verb one of a kind is said as the others are (yeiyor) till that form is heard
+     PROBLEM: y is counted a vowel by its letter (Matching::Vowel), so in Turkish what comes after koy- goes by the y: which letters are vowels could be found out too
+     PROBLEM: with few lessons, endings one after another heard apart aren't always put together (kopekmi for kopegim)
+     PROBLEM: not in the course: var and yok, -mis, can (-ebil), must (-meli), if (-se), from (-den), passive, buffer cases of names
+     PROBLEM: no speaker has checked the course)
+   10 Next: Swahili (many noun classes, marked at the front of every word that agrees; who does it, when and to whom all in
+     the verb), then maybe Basque, Inuktitut and Tagalog (the user, 2026-12-22). Portuguese dropped: French has most of it
  PROBLEM: French is a generous test: the C++ has its clitics, elision and agreement (off without the files' roles)
  PROBLEM: many guesses at once make the chart, and speaking (already slow with flavor), slower: keep the few best each
  PROBLEM: English comes first and is given: a language is learned through it, not from nothing as a child does

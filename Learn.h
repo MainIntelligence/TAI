@@ -870,6 +870,7 @@ struct Learned {
     saidBy.clear();
     for (const Lesson& l : lessons) {
       if (aside.contains(&l)) { continue; }
+      if (auto c = chosen.find(&l); c != chosen.end() && c->second.empty()) { continue; }  //DOUBTFUL
       Tree tr;
       Grow(l.term, tr);
       Align(l, links, tr);
@@ -1389,8 +1390,62 @@ struct Learned {
     for (size_t i = 0; i < tr.n.size(); i++) { if (!tr.n[i].kids.empty() && tr.n[i].span && !Together(tr, i)) { b++; } }
     return b;
   }
-  //Which token says which leaf: as many as can be, their parts broken up the least
-  static void Align(const Lesson& l, const Links& links, Tree& tr) {
+  /* DOUBTFUL: a word twice over (oğlan oğlanla koşar, the boy runs with the boy) may be said by either token, and which breaks
+     up the fewest parts isn't surely right (the boy .. runs, with the boy between). Forms are learned from the other lessons first, then each such lesson is taken the way whose
+     words are most as they'd be where they stand, and forms learned again from all */
+  std::map<const Lesson*, std::vector<int>> chosen;  //each leaf's token; none: doubtful still
+  static constexpr float BREAK = 0.2f;               //a part broken up, beside a form that's wrong there
+  static constexpr size_t EACH_WAY = 24;                 //of one lesson, looked at
+  bool Doubtful(const Links& links) {
+    chosen.clear();
+    for (const Lesson& l : lessons) {
+      if (aside.contains(&l)) { continue; }
+      Tree tr;
+      Grow(l.term, tr);
+      std::map<uint32_t, int> times;
+      for (int i : tr.leaves) { times[tr.n[i].t]++; }
+      if (std::ranges::none_of(times, [&](const auto& t) { return t.second > 1 && links.contains(t.first); })) { continue; }
+      std::vector<std::vector<int>> ways;
+      Align(l, links, tr, &ways);
+      if (ways.size() > 1) { chosen[&l]; }
+    }
+    return !chosen.empty();
+  }
+  void Choose(const Links& links) {
+    for (auto& [l, way] : chosen) {
+      Tree tr;
+      Grow(l->term, tr);
+      std::vector<std::vector<int>> ways;
+      Align(*l, links, tr, &ways);
+      std::vector<uint32_t> at;
+      uint32_t t = Placed(l->term, at);
+      Placing p(at);
+      const std::map<int, Feats> fs = Around(t, false);
+      float least = 1e9f;
+      std::vector<int> pick;
+      for (const std::vector<int>& w : ways) {
+        for (size_t k = 0; k < w.size(); k++) { tr.n[tr.leaves[k]].tok = w[k]; }
+        Span(tr, 0);
+        float off = BREAK * Broken(tr);
+        for (auto& [i, f0] : fs) {
+          if (i >= (int)w.size() || w[i] < 0 || Name(at[i])) { continue; }
+          auto fm = forms.find(FormsAs(at[i]));
+          if (fm == forms.end() || fm->second.feats.empty() || !fm->second.had.contains(at[i])) { continue; }
+          Feats f = f0;
+          f.insert({"ctrl", ""});
+          Settle(f, at[i]);
+          f["next"] = Next(l->heard, w[i]);
+          f["after"] = After(l->heard, w[i]);
+          const std::string form = Lower(l->toks[w[i]]);
+          off += fm->second.Form(at[i], fm->second.CellOf(f)) == form ? 0 : CouldBe(fm->second, at[i], form, f) ? 0.5f : 1;
+        }
+        if (off < least) { least = off; pick = w; }
+      }
+      way = pick;
+    }
+  }
+  //Which token says which leaf: as many as can be, their parts broken up the least. ways: all that say as many and differ in words
+  void Align(const Lesson& l, const Links& links, Tree& tr, std::vector<std::vector<int>>* ways = nullptr) const {
     std::vector<uint32_t> at;
     std::set<int> again;  //what's said once and meant twice (the flower that he saw _): only where it's said
     if (!Leaf(l.term)) {
@@ -1400,8 +1455,13 @@ struct Learned {
       Pieces(t, {}, std::vector<int>(at.size(), -1), ps, 0);
       for (const Piece2& p : ps) { for (const Mem& m : p.g.ms) { if (m.type.ends_with("~") || m.type.ends_with("=")) { if (m.type[0] == 'P') { continue; } Again(m.t, again); } } }
     }
+    if (auto c = chosen.find(&l); !ways && c != chosen.end() && c->second.size() == tr.leaves.size()) {
+      for (size_t k = 0; k < tr.leaves.size(); k++) { tr.n[tr.leaves[k]].tok = c->second[k]; }
+      Span(tr, 0);
+      return;
+    }
     std::vector<int> cur(tr.leaves.size(), -1), got;
-    int bestn = -1, bestb = 0, steps = 0;
+    int bestn = -1, bestb = 0, steps = 0, most = -1;
     unsigned long long used = 0;
     std::function<void(size_t, int)> go = [&](size_t i, int n) {
       if (++steps > 20000 || n + (int)(tr.leaves.size() - i) < bestn) { return; }
@@ -1410,6 +1470,11 @@ struct Learned {
         Span(tr, 0);
         int b = Broken(tr);
         if (n > bestn || (n == bestn && b < bestb)) { bestn = n; bestb = b; got = cur; }
+        if (ways && n > most) { most = n; ways->clear(); }
+        if (ways && n == most && ways->size() < EACH_WAY) {
+          auto same = [&](const std::vector<int>& w) { for (size_t k = 0; k < w.size(); k++) { if ((w[k] < 0) != (cur[k] < 0) || (w[k] >= 0 && Lower(l.toks[w[k]]) != Lower(l.toks[cur[k]]))) { return false; } } return true; };
+          if (std::ranges::none_of(*ways, same)) { ways->push_back(cur); }
+        }
         return;
       }
       uint32_t t = tr.n[tr.leaves[i]].t;
@@ -1643,6 +1708,7 @@ struct Learned {
     rows.clear();
     unsure.clear();
     goals.clear();
+    chosen.clear();
     if (lessons.empty()) { return; }
     Sounds();
     std::vector<Left> left;
@@ -1680,7 +1746,9 @@ struct Learned {
     best.clear();
     formedTags = FormedOf(links);
     Forming here(formedTags);
+    const bool doubt = Doubtful(links);
     Change(links);
+    if (doubt) { Choose(links); Change(links); }
     //Supply();
     literals.clear();
     Compose(links);
@@ -1743,6 +1811,7 @@ struct Learned {
     std::map<int, std::string> gs;
     for (auto& [n, g] : gender) { gs[g] += " " + Lower(TermStr(n)); }
     for (auto& [g, s] : gs) { out.push_back("gen " + std::to_string(g) + ":" + s); }
+    for (const std::string& x : matching.Lines()) { out.push_back(x); }
     for (auto& [cls, fm] : forms) { for (const std::string& x : fm.Lines(cls)) { out.push_back(x); } }
     for (const std::string& x : told) { out.push_back("told: " + x); }
     return out;
@@ -2530,6 +2599,8 @@ struct Learned {
     return std::ranges::contains(g.ms, "nodet", &Mem::type) ? std::ranges::contains(g.ms, "@PLURAL", &Mem::type) ? "none, many" : "none" : "some";
   }
   static std::string Kindly(const Feats& f) { return " \x06" + Choice::Of(f, "gap") + " " + Choice::Of(f, "Vsort"); }
+  bool selfless = false;  //commands' subjects are never said: şu kapıyı aç is open that door, not that, open the door
+  static constexpr int COMMANDS = 5;  //heard, to know
   float unsaidNot = 0;  //of all clauses, those denied by no word of its own (görmedi)
   static std::string Tags(const Group& g) {
     std::string s;
@@ -2989,7 +3060,7 @@ struct Learned {
     silent.clear();
     unsaidIn.clear();
     unsaidNot = 0;
-    int clauses = 0, nots = 0;
+    int clauses = 0, nots = 0, orders = 0, whose = 0;  //whose: commands with who's told said
     verbless.clear();
     std::map<std::string, std::map<uint32_t, int>> un;
     for (Told2& x : all) {
@@ -2998,6 +3069,7 @@ struct Learned {
         for (size_t m = 0; m < p.g.ms.size(); m++) {
           const Mem& k = p.g.ms[m];
           clauses += k.type == "V";
+          if (k.type == "S" && std::ranges::any_of(p.g.ms, [](const Mem& c) { return c.type == "@COMMAND"; })) { orders++; whose += p.on[m]; }
           nots += k.type == "not" && !p.on[m];
           if (k.type == "V" && !p.on[m]) { verbless.insert(p.o.role + " " + Shape2(p.g)); }
           if (k.t && Leaf(k.t) && !IsGap(k.t) && !p.on[m]) {
@@ -3008,6 +3080,7 @@ struct Learned {
       }
     }
     for (auto& [y, ms] : un) { for (auto& [m, n] : ms) { if (n > 1 || y == "S") { silent[y].push_back(m); } } }
+    selfless = orders >= COMMANDS && !whose;
     unsaidNot = clauses && nots > 1 ? (float)nots / clauses : 0;
     Heeded();
     Using();
@@ -3550,6 +3623,7 @@ struct Learned {
               if (bound - std::log(odds) > most()) { continue; }
               std::vector<Mem> all = ws;
               std::vector<std::string> want = SplitTrim(tags, ' ');
+              if (s0 && selfless && std::ranges::contains(want, "@COMMAND")) { continue; }
               if (asks && !std::ranges::contains(want, "@QUESTION")) { continue; }  //where is it: asked, though no word but where says so
               bool ok = true;
               for (const Mem& m : ws) { if (m.type[0] == '@' || m.type == "modal") { auto it = std::ranges::find(want, m.type); if (it == want.end()) { ok = false; break; } want.erase(it); } }

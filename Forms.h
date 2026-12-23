@@ -52,6 +52,17 @@ struct Matching {
     return out;
   }
   const std::string& Next(int g, const std::string& vowel, const std::string& last) const { static const std::string none; auto it = as.find({g, g >= NEAR ? last : vowel}); return it == as.end() ? none : it->second; }
+  std::vector<std::string> Lines() const {  //a after a ı o u, e after e i ö ü
+    std::map<int, std::map<std::string, std::string>> by;
+    for (auto& [k, l] : as) { by[k.first][l] += " " + k.second; }
+    std::vector<std::string> out;
+    for (auto& [g, ls] : by) {
+      std::string s = "letters that match:";
+      for (auto& [l, after] : ls) { s += (s.ends_with(":") ? " " : ", ") + l + " after" + after; }
+      out.push_back(s);
+    }
+    return out;
+  }
   std::string Deep(const std::string& s) const;
   std::string Surface(const std::string& s) const;
   void Learn(const std::map<std::pair<std::string, uint32_t>, std::set<std::string>>& forms);  //by what kind of word, and the word
@@ -721,7 +732,15 @@ inline void Matching::Learn(const std::map<std::pair<std::string, uint32_t>, std
   }
   int id = 0;
   auto keep = [&](const Tell& t) { id++; for (auto& [l, n] : kinds(t)) { group[l] = id; } for (auto& [p, vs] : t) { as[{id, p}] = std::ranges::max_element(vs, {}, [](const auto& v) { return v.second; })->first; } };
-  for (const Tell& t : gs) { if (pure(t).first >= ENOUGH && t.size() >= 3) { keep(t); } }
+  for (const Tell& t : gs) {
+    if (pure(t).first < ENOUGH || t.size() < 3) { continue; }
+    const auto ks = kinds(t);
+    Tell all;  //its letters wherever they are in an ending: foretold there too, else it's chance (French: aima, aimé)
+    for (auto& [b, u] : places) { for (auto& [p, vs] : u) { for (auto& [v, n] : vs) { if (ks.contains(v)) { all[p][v] += n; } } } }
+    int n = 0, right = 0;
+    for (auto& [p, vs] : all) { auto said = t.find(p); for (auto& [v, c] : vs) { n += c; if (said != t.end()) { right += v == std::ranges::max_element(said->second, {}, [](const auto& x) { return x.second; })->first ? c : 0; } else { n -= c; } } }
+    if (right >= n * PURE) { keep(t); }
+  }
   if (group.empty()) { return; }
   std::map<std::pair<int, std::string>, std::map<std::string, int>> any;  //after a vowel no such place told of, by any there is: kapı-yı
   for (auto& [b, t] : places) { for (auto& [p, vs] : t) { for (auto& [v, n] : vs) { if (auto g = group.find(v); g != group.end()) { any[{g->second, p}][v] += n; } } } }
