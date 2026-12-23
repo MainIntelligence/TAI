@@ -22,8 +22,44 @@
    Letters are characters (UTF-8), not sounds */
 using Feats = std::map<std::string, std::string>;  //feature: value; "?" isn't known yet (Learn.h READING)
 
+/******************** LETTERS THAT MATCH ***********************/
+/* An ending's letter may go by one before it: Turkish ev-ler, at-lar; gör-dü, aç-tı. Then ler and lar are one ending, and
+   what's learned of one is known of the other. Which letters do is found out (Learn), never given: of the forms of words
+   that go on from another form, a place where the endings alike but for one vowel have the vowel told by the one before
+   it. A form is kept (Deep) with each letter the one before foretells as its group's mark, and said (Surface) with the
+   letter that comes there. A language where nothing's foretold so has no groups, and its forms are kept as they are */
+struct Matching {
+  using Word = std::vector<std::string>;
+  std::map<std::string, int> group;                         //a letter: its group, 1 ..; vowels go by the vowel before, others by the letter before
+  std::map<std::pair<int, std::string>, std::string> as;    //a group, the one before: which of it
+  static constexpr int NEAR = 32;                           //groups from this on go by the letter before
+  static constexpr int FEW = 5, ENOUGH = 12;                //times a place is seen to tell; a group, in all
+  static constexpr float PURE = 0.93f;                      //of the times, as the one before foretells
+  bool On() const { return !group.empty(); }
+  static bool Vowel(const std::string& l) {
+    static const std::string vowels = " a e i o u y ı à â ä á ã å ā æ è é ê ë ē ì í î ï ī ò ó ô ö õ ō œ ù ú û ü ū а е ё и о у ы э ю я ";
+    return vowels.contains(" " + l + " ");
+  }
+  static std::string Mark(int g) { return {(char)0xEE, (char)0x80, (char)(0x80 + g)}; }  //U+E000 + g: no language's letter
+  static int GroupOf(const std::string& l) { return l.size() == 3 && l[0] == (char)0xEE && l[1] == (char)0x80 ? (unsigned char)l[2] - 0x80 : 0; }
+  template<class F> std::string Each(const Word& w, const F& f) const {
+    std::string out, vowel, last;
+    for (const std::string& c : w) {
+      const std::string real = f(out, c, vowel, last);
+      if (Vowel(real)) { vowel = real; }
+      last = real;
+    }
+    return out;
+  }
+  const std::string& Next(int g, const std::string& vowel, const std::string& last) const { static const std::string none; auto it = as.find({g, g >= NEAR ? last : vowel}); return it == as.end() ? none : it->second; }
+  std::string Deep(const std::string& s) const;
+  std::string Surface(const std::string& s) const;
+  void Learn(const std::map<std::pair<std::string, uint32_t>, std::set<std::string>>& forms);  //by what kind of word, and the word
+};
+
 struct Forms {
   using Word = std::vector<std::string>;  //letters
+  Matching match;
   static Word Letters(const std::string& s) {
     Word out;
     for (size_t i = 0; i < s.size();) {
@@ -231,6 +267,7 @@ struct Forms {
      nearly all there is to tell (one word's two forms may be two words; a lesson may be wrong), or for a good part of it time
      and again (the, the only article heard to change); then any the others made needless goes. order: which to prefer when
      two do as well */
+  static constexpr int PAIRED = 4;  //forms not told apart yet, to look for two features at once
   std::set<std::string> must;  //told to matter (Learn.h USES)
   void Pick(const std::vector<std::string>& order) {
     feats.assign(must.begin(), must.end());
@@ -246,6 +283,22 @@ struct Forms {
         int n = Mixed(fs, &then).first, helped = 0;
         for (auto& [w, k] : was) { helped += then[w] < k; }
         if (n < best && (helped > 1 || n * 4 <= now || (now - n >= 3 && (now - n) * 4 >= now))) { best = n; pick = f; }
+      }
+      if (pick.empty() && now >= PAIRED) {  //büyüktü: past, and what's said of it; past alone (büyük kız uyudu) or said of it alone tells nothing
+        std::string two;
+        for (size_t i = 0; i < order.size(); i++) {
+          for (size_t j = i + 1; j < order.size(); j++) {
+            if (std::ranges::contains(feats, order[i]) || std::ranges::contains(feats, order[j])) { continue; }
+            std::vector<std::string> fs = feats;
+            fs.push_back(order[i]);
+            fs.push_back(order[j]);
+            std::map<uint32_t, int> then;
+            int n = Mixed(fs, &then).first, helped = 0;
+            for (auto& [w, k] : was) { helped += then[w] < k; }
+            if (n < best && helped > 1 && n * 2 <= now) { best = n; pick = order[i]; two = order[j]; }
+          }
+        }
+        if (!pick.empty()) { feats.push_back(two); }
       }
       if (pick.empty()) { break; }
       feats.push_back(pick);
@@ -268,7 +321,7 @@ struct Forms {
     values.assign(feats.size(), {});
     for (const Seen& s : seen) {
       Cell c = CellOf(s.at);
-      had[s.word][c][s.form]++;
+      had[s.word][c][match.Deep(s.form)]++;
       for (size_t i = 0; i < c.size(); i++) { if (c[i] != ANY) { values[i].insert(c[i]); } }
     }
     for (const End& e : ends) { for (size_t i = 0; i < feats.size(); i++) { if (feats[i] == e.feat) { values[i].insert(e.value); } } }
@@ -286,7 +339,9 @@ struct Forms {
   std::map<std::pair<Cell, Cell>, std::vector<Rule>> rules;               //the first is the most words', then those for some words only
   static std::string Last(const std::string& w, size_t n) { Word x = Letters(w); return x.size() < n ? "" : Join({x.end() - n, x.end()}); }
   static std::string First(const std::string& w) { Word x = Letters(w); return x.empty() ? "" : x[0]; }
-  static bool For(const Rule& r, const std::string& w) { return w.size() > r.end.size() && w.ends_with(r.end) && w.starts_with(r.begin); }
+  inline static const std::string VOWEL = "\x1e", OTHER = "\x1f";  //for words ending in any vowel, or in none (kedi-yle, köpek-le)
+  static bool EndsVowel(const std::string& w) { const std::string l = Last(w, 1); const int g = Matching::GroupOf(l); return g ? g < Matching::NEAR : Matching::Vowel(l); }
+  static bool For(const Rule& r, const std::string& w) { if (r.end == VOWEL || r.end == OTHER) { return EndsVowel(w) == (r.end == VOWEL); } return w.size() > r.end.size() && w.ends_with(r.end) && w.starts_with(r.begin); }
   static size_t Bulk(const Change& c) { return c.from.size() + c.to.size() + HOLES * std::ranges::count_if(c.from, Hole); }  //holes and letters of its own
   static constexpr size_t HOLES = 4;  //a change in one place is likelier than one here and there: chasserions, not chssoraiens
   static constexpr size_t ENDING = 5;  //letters of a word's end a rule may be for: voient voyons, nettoient nettoyons (-oient)
@@ -324,6 +379,7 @@ struct Forms {
       if (Put(top, p.first) == p.second) { continue; }
       for (const Change& c : Changes(p.first, p.second)) {
         std::vector<Rule> tried = {Rule{c, "", First(p.first)}};
+        tried.push_back({c, EndsVowel(p.first) ? VOWEL : OTHER, ""});
         for (size_t k = 1; k <= ENDING; k++) { tried.push_back({c, Last(p.first, k), ""}); }
         for (Rule r : tried) {
           if (r.end.empty() && r.begin.empty()) { continue; }
@@ -430,7 +486,7 @@ struct Forms {
   std::map<std::pair<uint32_t, Cell>, std::string> guessed;
   std::map<std::pair<uint32_t, Cell>, std::set<std::string>> maybe;  //what else it might be there, understood though not said: dormira, though dortra seemed likelier
   static constexpr float MAYBE = 0.2f;                               //of the likeliest's votes
-  bool Maybe(uint32_t w, const Cell& c, const std::string& f) { if (Form(w, c) == f) { return true; } auto it = maybe.find({w, c}); return it != maybe.end() && it->second.contains(f); }
+  bool Maybe(uint32_t w, const Cell& c, const std::string& f) { if (Form0(w, c) == f) { return true; } auto it = maybe.find({w, c}); return it != maybe.end() && it->second.contains(f); }
   static constexpr float STEPPED = 0.25f, SAME_FORM = 2;  //what a change by steps counts beside one straight there; how fast one form's further cells count less
   static int Differ(const Cell& a, const Cell& b) { int n = 0; for (size_t i = 0; i < a.size(); i++) { n += Unlike(a[i], b[i]); } return n; }
   //How far apart two cells are: a feature that tells many forms apart (past or present) counts more than one that tells few
@@ -473,7 +529,8 @@ struct Forms {
   /* Word w's form in cell c: heard, else worked out from its others, each having its say, the nearer and the surer its
      rule the more: straight, by what most words do; else a
      feature at a time (a plural's object from its plural and what an object does), what nothing is known of left be */
-  std::string Form(uint32_t w, const Cell& c) {
+  std::string Form(uint32_t w, const Cell& c) { return match.Surface(Form0(w, c)); }
+  std::string Form0(uint32_t w, const Cell& c) {  //as kept (LETTERS THAT MATCH)
     auto it = had.find(w);
     if (it == had.end()) { return ""; }
     if (auto x = it->second.find(c); x != it->second.end()) { return Most(x->second); }
@@ -517,7 +574,7 @@ struct Forms {
     auto it = had.find(w);
     if (it == had.end()) { return 0; }
     if (it->second.contains(c)) { return 1; }
-    std::string f = Form(w, c);
+    std::string f = Form0(w, c);
     float yes = 0, all = 0, best = 0;
     for (auto& [a, forms] : it->second) {
       float sure = 0;
@@ -530,7 +587,8 @@ struct Forms {
   }
   //Could form f be word w's where c holds ("?" anything)? A form heard there, or worked out for it
   static constexpr int RARE = 10;
-  bool Could(uint32_t w, const std::string& f, const Feats& at) {
+  bool Could(uint32_t w, const std::string& f0, const Feats& at) {
+    const std::string f = match.Deep(f0);
     auto it = had.find(w);
     if (it == had.end()) { return true; }
     Cell c = CellOf(at);
@@ -555,16 +613,18 @@ struct Forms {
   std::map<std::string, std::set<uint32_t>> All() {
     std::map<std::string, std::set<uint32_t>> out;
     std::set<Cell> cells;
+    size_t most = 400;
     Cell c(feats.size());
     std::function<void(size_t)> go = [&](size_t i) {
-      if (cells.size() > 400) { return; }  //PROBLEM: a language with more cells has forms not known when met
+      if (cells.size() > most) { return; }  //PROBLEM: a language with more cells has forms not known when met
       if (i == feats.size()) { cells.insert(Idled(c)); return; }
       for (const std::string& v : values[i]) { c[i] = v; go(i + 1); }
     };
+    for (auto& [w, cs] : had) { for (auto& [a, forms] : cs) { cells.insert(a); } }  //those heard, of any word, first: what others are said in
     go(0);
     for (auto& [w, cs] : had) {
-      for (auto& [a, forms] : cs) { for (auto& [f, n] : forms) { out[f].insert(w); } }
-      if (!feats.empty()) { for (const Cell& x : cells) { out[Form(w, x)].insert(w); if (auto m = maybe.find({w, x}); m != maybe.end()) { for (const std::string& f : m->second) { out[f].insert(w); } } } }
+      for (auto& [a, forms] : cs) { for (auto& [f, n] : forms) { out[match.Surface(f)].insert(w); } }
+      if (!feats.empty()) { for (const Cell& x : cells) { out[Form(w, x)].insert(w); if (auto m = maybe.find({w, x}); m != maybe.end()) { for (const std::string& f : m->second) { out[match.Surface(f)].insert(w); } } } }
     }
     out.erase("");
     return out;
@@ -585,8 +645,13 @@ struct Forms {
         for (const Rule& r : RulesFor(a, b)) {
           std::string s = "  ";
           for (size_t i = 0; i < a.size(); i++) { if (Unlike(a[i], b[i])) { s += feats[i] + " " + (a[i].empty() ? "none" : a[i]) + " to " + (b[i].empty() ? "none" : b[i]) + ": " + r.c.Str(); } }
-          if (!r.end.empty()) { s += " after " + r.end; }
+          if (!r.end.empty()) { s += " after " + (r.end == VOWEL ? "a vowel" : r.end == OTHER ? "no vowel" : r.end); }
           if (!r.begin.empty()) { s += " before " + r.begin; }
+          for (int g = 1; g <= Matching::NEAR && match.On(); g++) {  //l{a e}r
+            std::string of;
+            for (auto& [l, k] : match.group) { if (k == g) { of += (of.empty() ? "" : " ") + l; } }
+            for (size_t p; (p = s.find(Matching::Mark(g))) != std::string::npos;) { s.replace(p, 3, "{" + of + "}"); }
+          }
           if (said.insert(s).second) { out.push_back(s + "   (" + std::to_string(r.hits) + " of " + std::to_string(r.n) + (r.ok ? "" : ", not a rule yet") + ")"); }
         }
       }
@@ -594,3 +659,97 @@ struct Forms {
     return out;
   }
 };
+
+inline std::string Matching::Deep(const std::string& s) const {
+  if (!On()) { return s; }
+  return Each(Forms::Letters(s), [&](std::string& out, const std::string& c, const std::string& vowel, const std::string& last) {
+    auto g = group.find(c);
+    out += g != group.end() && Next(g->second, vowel, last) == c ? Mark(g->second) : c;
+    return c;
+  });
+}
+inline std::string Matching::Surface(const std::string& s) const {
+  if (!On()) { return s; }
+  return Each(Forms::Letters(s), [&](std::string& out, const std::string& c, const std::string& vowel, const std::string& last) {
+    const int g = GroupOf(c);
+    std::string is = g ? Next(g, vowel, last) : c;
+    if (g && is.empty()) { for (auto& [l, k] : group) { if (k == g) { is = l; break; } } }  //none heard after that
+    out += is;
+    return is;
+  });
+}
+inline void Matching::Learn(const std::map<std::pair<std::string, uint32_t>, std::set<std::string>>& forms) {
+  group.clear();
+  as.clear();
+  struct Ending { Word stem, end; std::string kind; };
+  std::vector<Ending> es;
+  for (auto& [w, fs] : forms) {
+    for (const std::string& a : fs) {
+      for (const std::string& b : fs) {
+        if (a.size() >= b.size() || !b.starts_with(a)) { continue; }
+        Word x = Forms::Letters(a), y = Forms::Letters(b);
+        if (x.size() < 2 || std::ranges::none_of(x, Vowel)) { continue; }
+        es.push_back({x, {y.begin() + x.size(), y.end()}, w.first});
+      }
+    }
+  }
+  using Tell = std::map<std::string, std::map<std::string, int>>;  //the one before: which letter, times
+  auto pure = [](const Tell& t) { int all = 0, most = 0; for (auto& [p, vs] : t) { int m = 0; for (auto& [v, n] : vs) { all += n; m = std::max(m, n); } most += m; } return std::pair{all, most}; };
+  auto kinds = [](const Tell& t) { std::map<std::string, int> out; for (auto& [p, vs] : t) { for (auto& [v, n] : vs) { out[v] += n; } } return out; };
+  //Vowels: endings alike but for their vowels, a place at a time
+  std::map<std::string, Tell> places;
+  for (const Ending& e : es) {
+    std::string bones, before;
+    for (const std::string& l : e.stem) { if (Vowel(l)) { before = l; } }
+    for (const std::string& l : e.end) { bones += Vowel(l) ? "_" : l; }
+    int k = 0;
+    for (const std::string& l : e.end) { if (Vowel(l)) { places[bones + std::to_string(k++)][before][l]++; before = l; } }
+  }
+  std::vector<std::pair<int, Tell>> good;
+  for (auto& [b, t] : places) { auto [all, most] = pure(t); if (all >= FEW && most >= all * PURE && kinds(t).size() > 1) { good.push_back({all, t}); } }
+  std::ranges::stable_sort(good, [](const auto& a, const auto& b) { return a.first > b.first; });
+  std::vector<Tell> gs;
+  for (auto& [n, t] : good) {
+    auto ks = kinds(t);
+    std::vector<size_t> meets;
+    for (size_t g = 0; g < gs.size(); g++) { auto gk = kinds(gs[g]); if (std::ranges::any_of(ks, [&](const auto& k) { return gk.contains(k.first); })) { meets.push_back(g); } }
+    Tell sum = t;
+    for (size_t g : meets) { for (auto& [p, vs] : gs[g]) { for (auto& [v, c] : vs) { sum[p][v] += c; } } }
+    if (auto [all, most] = pure(sum); most < all * PURE) { continue; }
+    for (size_t i = meets.size(); i-- > 0;) { gs.erase(gs.begin() + meets[i]); }
+    gs.push_back(sum);
+  }
+  int id = 0;
+  auto keep = [&](const Tell& t) { id++; for (auto& [l, n] : kinds(t)) { group[l] = id; } for (auto& [p, vs] : t) { as[{id, p}] = std::ranges::max_element(vs, {}, [](const auto& v) { return v.second; })->first; } };
+  for (const Tell& t : gs) { if (pure(t).first >= ENOUGH && t.size() >= 3) { keep(t); } }
+  if (group.empty()) { return; }
+  std::map<std::pair<int, std::string>, std::map<std::string, int>> any;  //after a vowel no such place told of, by any there is: kapı-yı
+  for (auto& [b, t] : places) { for (auto& [p, vs] : t) { for (auto& [v, n] : vs) { if (auto g = group.find(v); g != group.end()) { any[{g->second, p}][v] += n; } } } }
+  for (auto& [k, vs] : any) { if (!as.contains(k)) { as[k] = std::ranges::max_element(vs, {}, [](const auto& v) { return v.second; })->first; } }
+  //Others: an ending's first letter, one of two by the letter before (gör-dü, aç-tı), where one or the other always is
+  std::map<std::string, Tell> firsts;  //what's after it: the letter before: it
+  for (const Ending& e : es) {
+    if (e.end.size() < 2 || Vowel(e.end[0])) { continue; }
+    Word rest(e.end.begin() + 1, e.end.end());
+    std::string d = e.kind + " ";  //of one kind of word: ev-ler and gel-me are no one ending
+    for (const std::string& l : rest) { d += group.contains(l) ? Mark(group.at(l)) : l; }
+    firsts[d][e.stem.back()][e.end[0]]++;
+  }
+  std::map<std::pair<std::string, std::string>, Tell> pairs;
+  std::map<std::string, int> total;
+  for (auto& [d, t] : firsts) {
+    auto ks = kinds(t);
+    for (auto& [x, n] : ks) { total[x] += n; for (auto& [y, m] : ks) { if (x < y) { for (auto& [p, vs] : t) { for (auto& [v, c] : vs) { if (v == x || v == y) { pairs[{x, y}][p][v] += c; } } } } } }
+  }
+  int most = 0;
+  const Tell* top = nullptr;
+  for (auto& [xy, t] : pairs) {
+    auto [all, right] = pure(t);
+    std::map<std::string, std::set<std::string>> after;
+    for (auto& [p, vs] : t) { for (auto& [v, n] : vs) { after[v].insert(p); } }
+    if (all < ENOUGH || right < all * PURE || after.size() < 2 || std::ranges::any_of(after, [](const auto& a) { return a.second.size() < 3; })) { continue; }
+    const int wide = t.size() * 1000 + all;  //told after the most letters
+    if (wide > most) { most = wide; top = &t; }
+  }
+  if (top) { id = NEAR - 1; keep(*top); }
+}
