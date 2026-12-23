@@ -652,6 +652,19 @@ struct Lexicon {
     }
     return true;
   }
+  //Too long for -er and -est: three syllables, or two not ending in a weak one (y, er, ow, le): beautiful, careful; not happy, clever
+  bool LongAdjective(const std::string& w) const {
+    if (w.find(' ') != std::string::npos) { return true; }
+    int n = 0;
+    bool was = false;
+    for (int i = 0; i < w.size(); i++) {
+      bool v = std::string("aeiouy").find(tolower(w[i])) != std::string::npos && !(i + 1 == w.size() && w[i] == 'e');
+      n += v && !was;
+      was = v;
+    }
+    bool weak = w.ends_with("y") || w.ends_with("er") || w.ends_with("ow") || w.ends_with("le") || w.ends_with("id") || w.ends_with("et");
+    return n > 2 || (n == 2 && !weak);
+  }
   //w in form (a tag: PAST, PARTICIPLE, ING, PRESENT, PLURAL, COMPARATIVE, SUPERLATIVE) by the endings; w if none fits
   std::string Inflect(const std::string& w, const std::string& form) const { return Inflect(w, form, endings); }
   std::string Inflect(const std::string& w, const std::string& form, const std::vector<Ending>& endings) const {

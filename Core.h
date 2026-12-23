@@ -28,6 +28,19 @@
   X(at, "at", "") \
   X(away, "away", "") \
   X(bat_tool, "bat", "P:tool") \
+  X(when, "when", "") \
+  X(living, "living", "") \
+  X(nobody, "nobody", "") \
+  X(moral, "moral", "") \
+  X(creature, "creature", "") \
+  X(believing, "believing", "") \
+  X(laughing, "laughing", "") \
+  X(letting, "letting", "") \
+  X(missing, "missing", "") \
+  X(loving, "loving", "") \
+  X(finding, "finding", "") \
+  X(beauty, "beauty", "") \
+  X(in_order_to, "in order to", "") \
   X(because, "because", "") \
   X(before, "before", "") \
   X(behavior, "behavior", "") \

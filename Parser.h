@@ -932,6 +932,9 @@ struct Parser {
         for (int i = vh + 1; i < toks.size() && i <= vh + 3; i++) {
           if (std::ranges::find(forms, Lower(toks[i])) != forms.end()) { return Agree(n, Lower(toks[i])); }
         }
+        for (int i = vh - 1; i > 0 && i >= vh - 3; i--) {  //the head what comes after it: the dogs runs in the house
+          if (std::ranges::find(forms, Lower(toks[i])) != forms.end()) { return Agree(n, Lower(toks[i])); }
+        }
       }
     }
     return Agree(n, Lower(toks[vh]));
@@ -1071,6 +1074,7 @@ struct Parser {
     //if (h == "PLURAL" || h == "and") { return 'p'; }
     //if (h == "plus" || h == "minus" || h == "times") { return 's'; }  //n plus one is one number (n plus one proves: not "prove")
     uint32_t hs = terms.Get(x.args[0]).s, hn = hs ? tree.senses[hs].node : 0;  //by concept (Core.h), not word
+    if (h == "QUESTION") { return 's'; }  //what the dog did is bad: an embedded question is one thing (what did the dog see: no "what did the dog" that see)
     if (h == "PLURAL" || (hn && hn == CORE(and_))) { return 'p'; }
     if (hn && (hn == CORE(plus) || hn == CORE(minus_operator) || hn == CORE(times))) { return 's'; }  //n plus one is one number (n plus one proves: not "prove")
     if (notation.IsHead(h)) { return 's'; }  //n² + n (written: Notation.h) too
@@ -1343,6 +1347,10 @@ struct Parser {
       }
     }
     std::string tag = hx.k == TK::Sym && !hx.s ? syms.Name(hx.v) : "";
+    if (tag == "COMPARATIVE" && a.size() == 1) {  //more beautiful than Mary: than(COMPARATIVE(beautiful), Mary), as bigger than Mary is
+      Term th = terms.Get(a[0]);
+      if (th.k == TK::App && th.args.size() == 3 && NodeOfSym(th.args[0]) == CORE(than)) { return MkApp(th.args[0], {MkApp(h, {th.args[1]}), th.args[2]}); }
+    }
     if (tag == "DATIVE" && a.size() == 2) {  //il me l'a donné, je lui parle: the recipient said before the verb, its verb's own argument or a phrase
       uint32_t to = Settle(MkApp(h, {a[1]}));
       if (uint32_t j = JoinDative(a[0], to)) { return j; }

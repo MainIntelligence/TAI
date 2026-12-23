@@ -580,6 +580,8 @@ struct Speaker {
 
   //big => bigger, biggest; happy => happier; large => larger
   static std::string Degree(const std::string& w, const std::string& suf) {
+    const char* role = suf == "er" ? "more" : "most";
+    if (!G(role).empty() && lex.LongAdjective(w)) { return Join({std::string(G(role)), w}); }  //the most beautiful (grammar.txt)
     return lex.Inflect(w, suf == "er" ? "COMPARATIVE" : "SUPERLATIVE");  //morphology.txt
     //int n = w.size();
     //if (w.ends_with("e")) { return w + suf.substr(1); }
@@ -863,6 +865,7 @@ struct Speaker {
         return Join({lex.Spell(syms.Name(T(Head(a)).v)), lex.Spell(syms.Name(T(Head(b)).v)), NP(Arg(a, 0))});
       }
     }
+    if (NodeOf(h) == CORE(in_order_to) && n == 2) { return Order("conjoined", {{"left", Clause(x.args[1], DECL)}, {"right", Clause(x.args[2], TO)}}); }  //came to eat the pig
     if (Sense(h) && BranchNode(h) == CORE(conjunction) && n == 2) {
       if (IsClause(x.args[1])) { return Order("conjoined", {{"left", Clause(x.args[1], DECL)}, {"conjunction", Word(h)}, {"right", Clause(x.args[2], DECL)}}); }
       return Order("conjoined", {{"left", NP(x.args[1], subject)}, {"conjunction", Word(h)}, {"right", NP(x.args[2], subject)}});
@@ -913,6 +916,7 @@ struct Speaker {
       //if (Sense(h) && NodeOf(h) == CORE(a)) { mod = Article(rest); }
       if (Sense(h) && NodeOf(h) == CORE(a) && !lex.articles.empty()) { mod = Article(rest); }  //a / an (morphology.txt article; French: un, une by agreement)
       if (BranchNode(h) == CORE(adjective) && T(h).k == TK::Sym && HeardStress() && Marked(t, CORE(contrast_flavor))) { mod = Stressed(mod); }  //the *big* dog: big set against another
+      if (adj && T(x.args[1]).k == TK::Sym && HasType(x.args[1], "pronoun.open")) { return Join({rest, mod}); }  //someone small
       if (adj && !PreAdjective(h)) { return Order("described", {{"adjective", mod}, {"head", rest}}); }  //le chien noir (grammar.txt described)
       return Order("modified", {{"modifier", mod}, {"head", rest}});
     }
@@ -1885,6 +1889,7 @@ struct Speaker {
     if (x.k == TK::App) {
       uint32_t h = x.args[0];
       int n = x.args.size() - 1;
+      if (NodeOf(h) == CORE(in_order_to) && n == 2) { return Join({Sentence(x.args[1]), Clause(x.args[2], TO)}); }  //came to eat the pig
       if (BranchNode(h) == CORE(conjunction) && n == 2 && IsClause(x.args[1]) && IsClause(x.args[2])) {
         return Join({Sentence(x.args[1]), Word(h), IsClass(h, "conjunction") ? Sentence(x.args[2]) : Clause(x.args[2], DECL)});
       }

@@ -555,7 +555,11 @@ struct Tai {
       Parser::politeOf = false;
       if (r.full && who) {
         world.heard = r.toks;
-        world.Quote(who, [&](uint32_t id, uint32_t q) { return SaidSo(by, who = id, q); }, r.terms[0]);
+        uint32_t q0 = r.terms[0];
+        if (uint32_t vc = World::VerbClause(by); vc && World::NodeOf(World::Head(vc)) == CORE(asking)) {  //the hen asked, "Can you lay eggs?": a question, not that he lay some
+          if (auto it = Parser::literal.find(q0); it != Parser::literal.end()) { q0 = it->second; }
+        }
+        world.Quote(who, [&](uint32_t id, uint32_t q) { return SaidSo(by, who = id, q); }, q0);
       }
       if (r.full) { rs.push_back(r); }
     }
@@ -593,6 +597,7 @@ struct Tai {
     } stretch(*this);
     std::shared_ptr<Ops>& pending = stretch.pending;
     Heard h = ::Hear(text);  //no sentence marks: the parse finds where each ends (Parser.h SEGMENTING)
+    World::moralSaid = [this](const World::Moral& m) { return MoralSaid(m); };  //what is the moral of the story? (MORALS)
     World::musing = [this]() { return Musing(); };  //what are you thinking about? (THINKING)
     Parser::nameSex = [this](uint32_t n) -> char {  //John, he ran: said back with he (World GENDER, else WordNet's)
       if (uint32_t id = world.Latest([&](const Entity& e) { return e.name == n; })) { return world.Sex(world.ents[id]); }
@@ -2180,6 +2185,40 @@ struct Tai {
   /* How much whoever it talks to wants said (World.h LISTENER): 1 as told nothing, less after "you are pedantic",
      more after "you are vague"; what's optional (a proof's citations) is said by it */
   float Detail() const { return world.Detail(); }
+
+  /******************** MORALS ***********************/
+  /* What the last story told teaches (World.h MORALS), the surest first, said by Data/morals.txt; whys: the facts
+     that show each */
+  std::map<std::string, std::string> morals;  //lesson => its sentence
+  bool LoadMorals() {
+    std::ifstream in(dir + "/morals.txt");
+    if (!Fail((bool)in, "can't open " + dir + "/morals.txt")) { return false; }
+    std::string line;
+    while (std::getline(in, line)) {
+      size_t c = line.find(": ");
+      if (line.starts_with("//") || c == std::string::npos) { continue; }
+      morals[line.substr(0, c)] = line.substr(c + 2);
+    }
+    return true;
+  }
+  std::string MoralSaid(const World::Moral& m) {
+    if (morals.empty()) { LoadMorals(); }
+    std::string s = morals[m.key];
+    for (auto& [k, w] : {std::pair{std::string("{low}"), m.low}, {std::string("{high}"), m.high}}) {
+      for (size_t p; (p = s.find(k)) != std::string::npos;) { s.replace(p, k.size(), w); }
+    }
+    return s;
+  }
+  std::vector<std::string> Morals(std::vector<std::string>* whys = nullptr) {
+    std::vector<std::string> out;
+    for (const World::Moral& m : world.Morals()) {
+      out.push_back(MoralSaid(m));
+      std::string w;
+      for (uint32_t f : m.why) { std::vector<bool> said(world.ents.size(), true); w += (w.empty() ? "" : " ") + Say(world.Speakable(f, said)); }
+      if (whys) { whys->push_back(w); }
+    }
+    return out;
+  }
 
   /* This mind's own opinions (World.h OPINIONS: what it predicted or chose while thinking), each said as sure as it
      is, with its confidence range: "The wolf was probably hungry. (0.42..1)" */

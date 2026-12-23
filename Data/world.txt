@@ -1056,4 +1056,4 @@ reply: dogs bark. most foxes bark. seals bark. things that bark are barkers. is 
 reply: Mary looked the word up. Mary looked up the name. did Mary look the name up? is the name up? => Yes, Mary looked the name up. I do not know.
 
 //Someone in a relative clause called as its head is isn't the head
-the small girl that the girl loves is beautiful => The girl loves the small girl. The small beautiful girl is beautiful.
+the small girl that the girl loves is beautiful => The girl loves the small girl. The small girl is beautiful.

@@ -161,6 +161,13 @@ thing.address     NP                        $
 adverb.freq   ADJ|mod:ADJ     @0.5      \a.$(a)
 adverb.degree ADJ|mod:ADJ               \a.$(a)
 //adverb.degree     (N|mod:N)|mod:(N|mod:N)           \f.\n.$(f)(n)
+//-est and -er of long adjectives: the most beautiful dog, more beautiful than a cat (Speak.h Degree)
+adverb.most       ADJ|mod:ADJ               \a.SUPERLATIVE(a)
+//...with no noun: the most beautiful of all
+adverb.most       N|mod:ADJ     @0.1      \a.SUPERLATIVE(a)
+adverb.most       (N|attr:N)|mod:(N|attr:N)         \f.\n.SUPERLATIVE(f)(n)
+adverb.more       ADJ|mod:ADJ               \a.COMPARATIVE(a)
+adverb.more       (N|attr:N)|mod:(N|attr:N)         \f.\n.COMPARATIVE(f)(n)
 adverb.degree     (N|attr:N)|mod:(N|attr:N)         \f.\n.$(f)(n)
 adverb.degree     (N|mod:N)|mod:(N|mod:N)           \f.\n.$(f)(n)
 
@@ -183,6 +190,8 @@ pronoun.dative    (S|subj:NP)|clitic:(S|subj:NP)     @0.3     \v.\s.DATIVE(v(s),
 adverb.clitic     (S|subj:NP)|clitic:(S|subj:NP)     \v.\s.$(v(s))
 determiner    NP|mod:N                  \n.$(n)
 //Quantifiers on a whole noun phrase: before it (all the dogs) or floated after it (I ate it all, the dogs all ran)
+//After another determiner: the other dogs, his other dog
+determiner.inner  N|mod:N       @0.5      \n.$(n)
 determiner.pre    NP|mod:NP                 \n.$(n)
 determiner.float  NP|float:NP                 \n.$(n)
 //Numbers count a thing (two dogs), follow a determiner (the two dogs, the first two dogs) or stand alone (I saw two)
@@ -248,6 +257,8 @@ complementizer    S|that:S                   \x.x
 //pigs stays a story, not a clause told
 complementizer    Sc|that:S                  \x.x
 infinitive        (Sto|subj:NP)|to:(Sb|subj:NP)      \v.v
+//What it's done for: the wolf came to eat the pig => in order to(PAST(come(the(wolf))), eat(the(wolf), the(pig)))
+conjunction.purpose ((S|subj:NP)|post:(S|subj:NP))|to:(Sb|subj:NP) @0.2 \p.\v.\s.$(v(s), p(s))
 negation          (S|subj:NP)|neg:(S|subj:NP)         \v.\s.$(v(s))
 negation      ADJ|neg:ADJ               \a.$(a)
 //Not where it was: the marble was not in the basket => be(the(marble), not(in(the(basket))))
@@ -283,6 +294,8 @@ wh.manner  Sq|wh:(Sq|obj:ADJ)           \f.$(f(_))
 //Where something is fills its place (where was the dog?, I know where he is)
 wh.where   Sq|wh:(Sq|obj:PP)            \f.$(f(_))
 wh.where   NP|wh:(S|obj:PP)   @0.5      \f.$(QUESTION(f(_)))
+//Its quality said after it: someone small => small(someone)
+pronoun.open      NP|obj:ADJ              \a.a($)
 //Embedded questions are things a verb takes: I know what you ate => know(I, QUESTION(PAST(eat(you, what))))
 wh         NP|wh:(S|obj:NP)   @0.5      \f.QUESTION(f($))
 wh        NP|wh:(S|subj:NP)   @0.5      \v.QUESTION(v($))
