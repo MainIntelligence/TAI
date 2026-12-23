@@ -61,10 +61,16 @@ struct Learned {
   int tries = OFF;  //doubtful pairs tried the other way (Link)
 
   /******************** MEANINGS ***********************/
+  inline static const std::vector<const char*> MARKS = {"؟", "،", "؛", "。", "？", "！", "，", "、", "…", "»"};  //other scripts' stops
   static std::vector<std::string> Tokens(const std::string& text) {
     std::vector<std::string> out;
     for (std::string w : SplitTrim(text, ' ')) {
-      while (!w.empty() && std::string(".?!,").contains(w.back())) { w.pop_back(); }  //PROBLEM: marks that are part of its writing (¿) stay on
+      while (true) {
+        if (!w.empty() && std::string(".?!,").contains(w.back())) { w.pop_back(); continue; }
+        auto m = std::ranges::find_if(MARKS, [&](const char* k) { return w.ends_with(k); });
+        if (m == MARKS.end()) { break; }
+        w.resize(w.size() - std::string(*m).size());
+      }  //PROBLEM: marks that are part of its writing (¿) stay on
       //if (!w.empty()) { out.push_back(w); }
       std::string p;  //words written together: l'homme: l' homme; es-tu: es -tu (JOINED WORDS)
       for (size_t i = 0; i < w.size(); i++) {
@@ -86,8 +92,63 @@ struct Learned {
   std::set<std::pair<std::string, std::string>> glued;        //est, -ce
   std::vector<std::string> Glue(const std::vector<std::string>& ts) const {
     std::vector<std::string> out;
-    for (const std::string& w : ts) { if (!out.empty() && glued.contains({Lower(out.back()), Lower(w)})) { out.back() += w; } else { out.push_back(w); } }
+    for (const std::string& w : ts) {
+      if (!out.empty() && glued.contains({Lower(out.back()), Lower(w)})) { out.back() += w; continue; }
+      if (std::string p = Hung(Lower(w)); !p.empty()) { out.push_back(w.substr(0, p.size())); out.push_back(w.substr(p.size())); continue; }
+      out.push_back(w);
+    }
     return out;
+  }
+  /* A small word written onto the next with nothing to show it (Arabic's wa, and: walbint): the first letters of words
+     whose rest is heard by itself, in lessons that all have what it means, which few others do; a joining word or a
+     preposition only, as what else is put on a word is a form of it (Forms.h). onto: it, and what it means */
+  std::map<std::string, uint32_t> onto;
+  std::set<std::string> uncut, alone;  //words that only begin like one (walad, boy); words heard
+  static constexpr int ONTO_SEEN = 3;  //words it's heard on, at least
+  std::string Hung(const std::string& w) const {
+    if (onto.empty() || uncut.contains(w)) { return ""; }
+    for (auto& [p, m] : onto) { if (w.size() > p.size() && w.starts_with(p) && (alone.contains(w.substr(p.size())) || sayable.contains(w.substr(p.size())))) { return p; } }
+    return "";
+  }
+  void Onto() {
+    onto.clear();
+    uncut.clear();
+    alone.clear();
+    std::map<std::string, std::vector<int>> in;
+    std::vector<Bag> means(lessons.size());
+    std::map<uint32_t, int> n;
+    for (size_t i = 0; i < lessons.size(); i++) {
+      for (const std::string& t : Tokens(lessons[i].form)) { in[Lower(t)].push_back(i); }
+      Atoms(lessons[i].term, means[i]);
+      for (auto& [m, k] : means[i]) { n[m]++; }
+    }
+    std::map<std::string, std::vector<std::string>> with;  //first letters: the words
+    for (auto& [w, at] : in) {
+      alone.insert(w);
+      std::string p;
+      for (int k = 0; k < 3; k++) {
+        p += Initial(w.substr(p.size()));
+        if (p.size() >= w.size()) { break; }
+        if (in.contains(w.substr(p.size()))) { with[p].push_back(w); }
+      }
+    }
+    for (auto& [p, ws] : with) {
+      if (!std::isalpha((unsigned char)p[0]) && (unsigned char)p[0] < 0x80) { continue; }
+      std::map<uint32_t, int> by;
+      for (const std::string& w : ws) { std::set<uint32_t> all; for (auto& [m, k] : means[in[w][0]]) { all.insert(m); } for (int i : in[w]) { std::erase_if(all, [&](uint32_t m) { return !means[i].contains(m); }); } for (uint32_t m : all) { by[m]++; } }
+      for (auto& [m, k] : by) {
+        std::string c = ClassOf(m);
+        if ((c != "conjunction" && c != "preposition") || k < ONTO_SEEN || n[m] * 4 > (int)lessons.size()) { continue; }
+        int own = 0;  //of the lessons with m, those with a word so begun
+        std::set<int> there;
+        for (const std::string& w : ws) { for (int i : in[w]) { if (means[i].contains(m)) { there.insert(i); } } }
+        own = there.size();
+        if (own * 2 < n[m]) { continue; }
+        onto[p] = m;
+        break;
+      }
+    }
+    for (auto& [p, m] : onto) { for (auto& [w, at] : in) { if (w.starts_with(p) && w != p && std::ranges::any_of(at, [&, m = m](int i) { return !means[i].contains(m); })) { uncut.insert(w); } } }
   }
   std::set<std::pair<std::string, std::string>> dashed;       //est, elle: joined by a hyphen
   std::set<std::string> whole;                                //words that stand by themselves
@@ -100,6 +161,7 @@ struct Learned {
   }
   static std::string Initial(const std::string& w) { size_t n = 1; while (n < w.size() && ((unsigned char)w[n] & 0xC0) == 0x80) { n++; } return w.substr(0, n); }
   void Sounds() {
+    Onto();
     shorts.clear();
     cutBefore.clear();
     dashed.clear();
@@ -233,7 +295,7 @@ struct Learned {
       if (i + 1 < ts.size()) {
         for (auto& [x, ys] : shorts) { if (std::ranges::find(ys, Lower(w)) != ys.end() && cutBefore.at(x).contains(Initial(Lower(ts[i + 1])))) { w = x; break; } }
       }
-      bool on = out.empty() || out.back() == '\'' || w[0] == '-';
+      bool on = out.empty() || out.back() == '\'' || w[0] == '-' || (i && onto.contains(Lower(ts[i - 1])));
       if (i && !on && dashed.contains({Lower(ts[i - 1]), Lower(ts[i])})) { out += "-"; on = true; }
       out += (on ? "" : " ") + w;
     }
@@ -279,7 +341,7 @@ struct Learned {
     t = Bare(t);
     if (t == ABOUT || t == WHO) { return false; }
     const Term& x = terms.Get(t);
-    if (x.k == TK::Sym) { return x.s && Speaker::IsClass(t, "wh"); }
+    if (x.k == TK::Sym) { return x.s && (Speaker::IsClass(t, "wh") || Speaker::HasType(t, "adverb.wh")); }
     return std::ranges::any_of(x.args, [](uint32_t a) { return Asks(a); });
   }
   static bool AsksHere(uint32_t t) {  //not in a clause within it (the wolf that sang)
@@ -367,7 +429,7 @@ struct Learned {
     std::string g = Tag(h), c = Leaf(h) ? ClassOf(h) : KindOf(h);
     if (g == "PLURAL") { return {HeadNoun(x.args[1]).word, "PLURAL"}; }
     if (g == "POSSESSIVE" && x.args.size() == 3) { return HeadNoun(x.args[2]); }
-    if (c == "conjunction") { return {0, "PLURAL"}; }
+    if (c == "conjunction") { return {x.args.size() > 1 ? HeadNoun(x.args[1]).word : 0, "PLURAL"}; }  //PROBLEM: by the first of them (nama alwalad walbint); French has masculine if any is
     return x.args.size() > 1 ? HeadNoun(x.args[1]) : Noun{};
   }
   //A pronoun's person (1, 2, "" the third or none) and number
@@ -427,6 +489,7 @@ struct Learned {
     if (std::string& v = f["verb"]; v.starts_with("v")) { auto a = apart.find(ClassOf(w) == "verb" ? "=PAST" : ClassOf(w)); v = a != apart.end() && a->second.contains(std::stoul(v.substr(1))) ? "1" : ""; }
     Object(f);
   }
+  static bool Number_(uint32_t t) { return Leaf(t) && Name(t) && std::isdigit((unsigned char)Plain(t)[0]); }
   static void Walk(uint32_t t, Feats f, std::map<int, Feats>& out) {
     const Term& x = terms.Get(t);
     auto noun = [](Feats& f, uint32_t of) {  //an adjective or determiner goes with a noun
@@ -439,6 +502,8 @@ struct Learned {
       if (!s) { return; }
       f["num"] = noun(f, s).num;
       f["person"] = Leaf(s) ? Person(s).first : "";
+      if (const Term& y = terms.Get(s); y.k == TK::App && Leaf(y.args[0]) && ClassOf(y.args[0]) == "conjunction") { f["who"] = "pair"; }  //the dog and the cat: more than one, but not as the dogs are
+      f["pro"] = (Leaf(s) && Pronoun(s)) || s == ABOUT || std::to_string(BareAll(s)) == f["of"] ? "pro" : "";  //they ran, the men that ran: some verbs agree more with those than with the men
     };
     if (x.k != TK::App) {
       if (int i = PlaceOf(t); i >= 0) { out[i] = f; }
@@ -446,7 +511,7 @@ struct Learned {
     }
     uint32_t h = x.args[0], a = x.args.size() > 1 ? x.args[1] : 0;
     std::string g = Tag(h), c = Leaf(h) ? ClassOf(h) : KindOf(h);
-    auto thing = [&](uint32_t s, const std::string& role) { Feats n = f; n["role"] = role; n["num"] = n["det"] = ""; Walk(s, n, out); };
+    auto thing = [&](uint32_t s, const std::string& role) { Feats n = f; n["role"] = role; n["num"] = n["det"] = n["count"] = ""; Walk(s, n, out); };
     if (!g.empty() && Leaf(h) && !ClassOf(h).empty()) {  //=PAST: ont, by its subject; est, by its verb
       Feats m = f;
       uint32_t s = SubjectOf(a);
@@ -478,6 +543,8 @@ struct Learned {
       v["obj"] = x.args.size() > 2 && Pronoun(x.args[2]) ? TermStr(Bare(x.args[2])) : "";
       if (f["aux"] == "aux") {  //est allée, que j'ai vue: what goes with a tense's own word agrees too, as its verb has it
         if (f["tense"] == "PAST") { v["verb"] = "v" + std::to_string(Bare(h)); }
+      }
+      {  //the house that he saw (it): as gender has it, whatever says the tense
         if (uint32_t o = x.args.size() > 2 ? BareAll(x.args[2]) : 0; o && (o == ABOUT || std::to_string(o) == f["of"])) { Noun n = HeadNoun(o); v["octrl"] = o == ABOUT ? "?" : n.word ? std::to_string(n.word) + (n.num == "PLURAL" ? "+" : "") : ""; }
       }
       Walk(h, v, out);
@@ -511,6 +578,14 @@ struct Learned {
       Walk(a, f, out);
       return;
     }
+    if (x.args.size() == 2 && Number_(h)) {  //two dogs: kalban, in a form of its own; three goes with its noun as a quality does (thalath qitat)
+      Feats d = f;
+      noun(d, a);
+      Walk(h, d, out);
+      f["count"] = Plain(h) == "2" ? "2" : "more";
+      Walk(a, f, out);
+      return;
+    }
     if (x.args.size() == 3 && Clausal(x.args[2])) {  //that(the flower, I saw it)
       Feats r = f;
       r["of"] = std::to_string(BareAll(a));
@@ -525,7 +600,7 @@ struct Learned {
   static std::map<int, Feats> Around(uint32_t t, bool open) {
     std::map<int, Feats> out;
     Feats f;
-    for (const char* k : {"num", "det", "role", "tense", "neg", "mood", "person", "obj"}) { f[k] = open ? "?" : ""; }
+    for (const char* k : {"num", "det", "role", "tense", "neg", "mood", "person", "obj", "pro", "count"}) { f[k] = open ? "?" : ""; }
     f["verb"] = f["aux"] = "";
     Walk(t, f, out);
     return out;
@@ -670,7 +745,7 @@ struct Learned {
     return std::ranges::any_of(x.args, [&](uint32_t a) { return HasPlace(a, g); });
   }
   void Change(const Links& links) {
-    static const std::vector<std::string> order = {"num", "tense", "aux", "verb", "person", "gen", "who", "det", "role", "neg", "obj", "mood", "next"};
+    static const std::vector<std::string> order = {"num", "tense", "aux", "verb", "person", "gen", "who", "det", "role", "neg", "obj", "mood", "next", "pro", "count"};
     forms.clear();
     gender.clear();
     saidBy.clear();
@@ -689,7 +764,7 @@ struct Learned {
       for (auto& [i, f] : Around(t, false)) {
         if (Leaf(l.term) && ClassOf(l.term) == "verb") { f["tense"] = "modal"; }  //manger, to eat: as after a modal
         int tok = tr.n[tr.leaves[i]].tok;
-        if (tok < 0 || Name(at[i])) { continue; }
+        if (tok < 0 || (Name(at[i]) && !Number_(at[i]))) { continue; }
         if (ClassOf(at[i])[0] == '=' && bare) { continue; }  //j'avais deux chats: no word for having but avais, so it isn't only the past
         if (auto s = shorts.find(Lower(l.heard[tok])); s != shorts.end() && s->second.size() > 1) { continue; }  //l': le or la, not known which
         f.insert({"ctrl", ""});
@@ -702,7 +777,7 @@ struct Learned {
       if (w == words.end() || w->second.empty()) { continue; }
       uint32_t m = std::ranges::max_element(w->second, {}, [](const auto& p) { return p.second; })->first;
       Feats f;
-      for (const char* k : {"num", "det", "role", "tense", "neg", "mood", "person", "obj", "who", "ctrl", "verb", "aux"}) { f[k] = ""; }
+      for (const char* k : {"num", "det", "role", "tense", "neg", "mood", "person", "obj", "who", "ctrl", "verb", "aux", "pro", "count"}) { f[k] = ""; }
       if (ClassOf(m) == "verb") { f["tense"] = "PRESENT"; }
       forms[ClassOf(m)].seen.push_back({m, Lower(t.word), f});
       f[t.feat] = t.value;
@@ -852,6 +927,8 @@ struct Learned {
       for (auto& [w, n] : with) { if (n > 2 && n >= nw[w] * KIN && std::ranges::any_of(known, [&](const std::string& y) { return y != ONE && Alike(w, y); })) { ws.insert(w); } }
     }
   }
+  static constexpr float TELLS = 2;
+  std::map<uint32_t, int> had;  //a meaning: the lessons with it
   void Link(std::vector<Left> left, Links links, int off, bool loose = false) {  //loose: words not alike may be one's forms (what's left)
   //off: choices to make against the likeliest, exactly
     if (tried >= WAYS) { return; }
@@ -917,6 +994,15 @@ struct Learned {
         top = std::max(top, s);
       }
     }
+    /* Said only with this, a word means this, and not what most sentences have anyway (hal: a question, not the): how much
+       oftener a meaning's there when the word is. For a word by itself; le, la, les are the's together */
+    auto more = [&](const std::string& w, uint32_t m) { auto c = both.find({w, m}); return c == both.end() || !nw[w] ? 0 : (float)c->second / nw[w] * lessons.size() / std::max(1, had[m]); };
+    for (Pair& p : pairs) {
+      if (p.ws.size() != 1 || (ClassOf(p.m) != "determiner" && Tag(p.m).empty())) { continue; }
+      const std::string& w = *p.ws.begin();
+      const float own = more(w, p.m);
+      for (const Pair& q : pairs) { if (q.m != p.m && q.ws.contains(w) && good(w, q.m, both[{w, q.m}]) && more(w, q.m) > own * TELLS) { p.s = 0; break; } }
+    }
     top = 0;
     for (Pair& p : pairs) {  //les goes with many, and is a form of the: a word's form before a tag's own word
       if (!Tag(p.m).empty()) { for (const Pair& q : pairs) { if (q.ws.size() > 1 && q.s >= FORM_MIN && q.s < p.s && Tag(q.m).empty() && std::ranges::any_of(p.ws, [&](const std::string& w) { return q.ws.contains(w); })) { p.s = std::min(p.s, q.s - 0.01f); } } }
@@ -967,7 +1053,7 @@ struct Learned {
      with several. Then, a sentence at a time, what's left when all else in it is known: one word, one thing nothing says,
      so it says that (je suis heureux: suis is being). Said so ELIM times, and mostly, it's known too, and may leave
      one over in others */
-  static constexpr int ELIM = 2;
+  static constexpr int ELIM = 2, OWN = 5;  //OWN: a word heard so often has a meaning of its own, if one goes with it much more
   static bool Content(uint32_t m) { std::string c = ClassOf(m); return (!c.empty() && c[0] != '=') || Tag(m) == "POSSESSIVE"; }
   void Eliminate(std::vector<Left>& left, Links& links) {
     std::map<std::string, std::set<uint32_t>> known;
@@ -1023,7 +1109,13 @@ struct Learned {
       for (auto& [w, ms] : known) { for (uint32_t m : ms) { if (std::string c = ClassOf(m); c == "verb" || c == "kind" || c == "quality" || c == "modal") { of[m].insert(w); } } }
       bool any = false;
       std::map<std::string, int> times;
-      for (const Left& x : left) { for (auto& [w, n] : x.w) { times[w]++; } }
+      std::map<std::string, std::map<uint32_t, int>> by;
+      for (const Left& x : left) { for (auto& [w, n] : x.w) { times[w]++; if (!known.contains(w)) { for (auto& [m, k] : x.m) { by[w][m]++; } } } }
+      auto own = [&](const std::string& w, uint32_t m) {  //alladhi, that: always with that, and a little like laysa, is not; it's no form of being
+        if (times[w] < OWN) { return false; }
+        const float is = (float)by[w][m] / std::max(1, had[m]);
+        return std::ranges::any_of(by[w], [&](const auto& p) { return p.first != m && p.second * 10 >= times[w] * 9 && (float)p.second / std::max(1, had[p.first]) > is * TELLS; });
+      };
       std::map<std::string, std::map<uint32_t, int>> fits;
       std::map<std::string, std::map<uint32_t, float>> like;  //the one it's most like, by how many sentences it would explain
       for (const Left& x : left) {
@@ -1038,7 +1130,7 @@ struct Learned {
           }
         }
       }
-      for (auto& [w, ms] : like) { std::erase_if(ms, [&](const auto& p) { return fits[w][p.first] * 2 <= times[w]; }); }  //laquelle, belle: only sometimes there with beautiful
+      for (auto& [w, ms] : like) { std::erase_if(ms, [&](const auto& p) { return fits[w][p.first] * 2 <= times[w] || (p.second < 0.9f * fits[w][p.first] && own(w, p.first)); }); }  //kitabi, my book: all of kitab is in it, whatever else goes with it  //laquelle, belle: only sometimes there with beautiful
       std::erase_if(like, [](const auto& p) { return p.second.empty(); });
       for (auto& [w, ms] : like) { known[w].insert(std::ranges::max_element(ms, {}, [](const auto& p) { return p.second; })->first); any = true; }
       if (any) { all(); }
@@ -1047,15 +1139,34 @@ struct Learned {
     all();
     for (int i = 0; i < 4 && alike(); i++) {}
     for (int round = 0; round < 20; round++) {
-      std::map<std::string, std::map<uint32_t, int>> votes;
+      std::map<std::string, std::map<uint32_t, int>> votes, near;
+      std::map<std::string, int> times;
+      for (const Left& x : left) { for (auto& [w, n] : x.w) { times[w]++; for (auto& [m, k] : x.m) { near[w][m]++; } } }
+      auto oftener = [&](const std::string& w, uint32_t m) { return (float)near[w][m] / times[w] * lessons.size() / std::max(1, had[m]); };  //as Link's: how much oftener m is there with w
+      auto other = [&](const std::string& w, uint32_t m, bool beside) {  //the, left over with la (not): that says not, the is unsaid; beside: other things are left over (hal, a question, not being)
+        if (Pronoun(m) && near[w][m] * 2 < times[w]) {  //la tanam, do not sleep: you's unsaid, and la is mostly there without it, never without not
+          if (std::ranges::any_of(near[w], [&](const auto& p) { return p.second * 10 >= times[w] * 9 && !Content(p.first) && oftener(w, p.first) > oftener(w, m); })) { return true; }
+        }
+        if (!beside && ClassOf(m) != "determiner") { return false; }
+        return std::ranges::any_of(near[w], [&](const auto& p) { return p.first != m && p.second * 10 >= times[w] * 9 && (beside || !Content(p.first)) && oftener(w, p.first) > oftener(w, m) * TELLS; });
+      };
+      std::map<uint32_t, int> over;  //a determiner: sentences it's left over in
+      for (const Left& x : left) { for (auto& [m, n] : x.m) { if (ClassOf(m) == "determiner") { over[m]++; } } }
+      std::erase_if(over, [&](const auto& o) { return std::ranges::any_of(near, [&](const auto& p) { auto n = p.second.find(o.first); return times[p.first] >= ELIM && n != p.second.end() && n->second * 10 >= times[p.first] * 9 && oftener(p.first, o.first) > TELLS; }); });  //hatha, this: a word not known yet may well say it
       for (const Left& x : left) {
         std::vector<uint32_t> ms;
         for (auto& [m, n] : x.m) { if (Content(m) && !settled(m)) { for (int i = 0; i < n; i++) { ms.push_back(m); } } }
+        bool beside = false;
+        if (ms.size() > 1) {  //kanat, was: the, never said here, isn't what it leaves over; being is
+          std::vector<uint32_t> rest = ms;
+          std::erase_if(rest, [&](uint32_t m) { return over.contains(m) && over[m] * 10 >= had[m] * 9; });
+          if (rest.size() && rest.size() < ms.size()) { ms = rest; beside = true; }
+        }
         if (ms.size() != 1) { continue; }
         std::vector<std::string> ws;  //not said by what's known, which may be there for something else (les)
         for (auto& [w, n] : x.w) { ws.push_back(w); }
         if (ws.size() > 1) { std::erase_if(ws, [&](const std::string& w) { return known.contains(w); }); }
-        if (ws.size() == 1) { votes[ws[0]][ms[0]]++; }
+        if (ws.size() == 1 && !other(ws[0], ms[0], beside)) { votes[ws[0]][ms[0]]++; }
       }
       bool more = false;
       for (auto& [w, ms] : votes) {
@@ -1372,6 +1483,8 @@ struct Learned {
       left.push_back(x);
       goals[KindOf(l.term)]++;
     }
+    had.clear();
+    for (const Left& x : left) { for (auto& [m, n] : x.m) { had[m]++; } }
     Links base;
     aside.clear();
     Eliminate(left, base);
@@ -2019,6 +2132,12 @@ struct Learned {
       f[p + "person"] = Leaf(x) && !Person(x).first.empty() ? Person(x).first : "3";
     };
     if (m.type.ends_with("~")) { if (o.about) { of("about", o.about); } }
+    if (m.type == "rel") {  //the clause's own word (alladhi, allati) goes by the noun it's said of
+      uint32_t n = 0;
+      for (const Mem& x : g.ms) { if (x.type == "N") { n = x.t; } }
+      if (n && std::ranges::contains(g.ms, "@PLURAL", &Mem::type)) { n = MkApp(MkSym(syms.Get("PLURAL")), {n}); }
+      if (n) { of("about", n); }
+    }
     //else if (m.type == "modal" || m.type[0] == '@' || m.type == "not") { for (const Mem& s : g.ms) { if (s.type[0] == 'S' && s.t && !IsGap(s.t)) { of("S", s.t); } } }  //its form agrees: AuxOf
   }
   static Feats Two(const Feats& of, const Mem& a, const Mem& b) { Feats f = of; About(f, a, "a"); About(f, b, "b"); return f; }
@@ -2139,7 +2258,7 @@ struct Learned {
   static void Again(uint32_t t, std::set<int>& out) { const Term& x = terms.Get(t); if (x.k != TK::App) { out.insert(PlaceOf(t)); return; } for (uint32_t a : x.args) { Again(a, out); } }  //the places in t
   struct Piece2 { Group g; Outside o; std::vector<unsigned long long> on; int depth = 0; };  //of a lesson: on: which words each part is said by
   static void Pieces(uint32_t t, const Outside& o, const std::vector<int>& tok, std::vector<Piece2>& out, int depth) {
-    if (Leaf(t)) { return; }
+    if (Leaf(t) && ClassOf(t) != "kind") { return; }  //bread, alone, is a thing with no the or a
     Piece2 p{Parted(t, o), o, {}, depth};
     std::function<unsigned long long(uint32_t)> by = [&](uint32_t x) -> unsigned long long {
       const Term& y = terms.Get(x);
@@ -2150,7 +2269,7 @@ struct Learned {
     };
     for (const Mem& m : p.g.ms) { p.on.push_back(m.t ? by(m.t) : 0); }
     out.push_back(p);
-    for (const Mem& m : p.g.ms) { if (m.t && !Leaf(m.t) && !Taken(m)) { Pieces(m.t, Within(t, p.g, m, o), tok, out, depth + 1); } }
+    for (const Mem& m : p.g.ms) { if (m.t && (!Leaf(m.t) || (m.type != "N" && ClassOf(m.t) == "kind")) && !Taken(m)) { Pieces(m.t, Within(t, p.g, m, o), tok, out, depth + 1); } }
   }
   std::vector<const Lesson*> phrases;  //lessons whose words don't mean, put together, what they say (SET PHRASES)
   static uint32_t PlacedAll(uint32_t t, std::vector<uint32_t>& at) {  //as Placed, tags and not too
@@ -2431,6 +2550,7 @@ struct Learned {
     std::vector<Told2> all;
     phrases.clear();
     std::map<std::string, int> parts;  //a part: times there
+    std::set<uint32_t> worded;  //what some word means
     for (const Lesson& l : lessons) {
       if (Leaf(l.term) || l.toks.size() > 60 || (aside.contains(&l) && !literals.contains(&l))) { continue; }
       auto lit = literals.find(&l);
@@ -2473,12 +2593,13 @@ struct Learned {
       for (size_t i = 0; i < x.at.size(); i++) { std::string c = ClassOf(x.at[i]); if (tok[i] < 0 && !again.contains(i) && (c == "kind" || c == "quality")) { whole = false; } }
       for (const Piece2& p : x.ps) { whole = whole && p.g.ok; }
       bool verb = true;
-      for (size_t i = 0; i < x.at.size(); i++) { if (ClassOf(x.at[i]) == "verb" && tok[i] < 0 && !again.contains(i)) { verb = false; } }
+      if (worded.empty()) { for (auto& [w, ms] : words) { for (auto& [m, n] : ms) { worded.insert(m); } } }
+      for (size_t i = 0; i < x.at.size(); i++) { if (ClassOf(x.at[i]) == "verb" && tok[i] < 0 && !again.contains(i) && worded.contains(Bare(x.at[i]))) { verb = false; } }  //is, in a language with no word for it, is always so
       int other = 0;  //words there that have a meaning, and not here (il y a: he, there, has)
       for (size_t i = 0; i < x.used.size(); i++) {
         auto w = words.find(Lower(l.toks[i]));
         if (x.used[i] || w == words.end()) { continue; }
-        for (auto& [m, n] : w->second) { std::string c = ClassOf(m); if (c == "adverb" || c == "kind" || c == "quality" || c == "verb") { whole = false; } other += Content(m) && c != "determiner"; }
+        for (auto& [m, n] : w->second) { std::string c = ClassOf(m); if (c == "adverb" || c == "kind" || c == "quality" || c == "verb") { whole = false; } other += Content(m) && c != "determiner" && !std::ranges::contains(x.at, Bare(m), [](uint32_t a) { return Bare(a); }); }  //that, in alladhi's clause, is meant
       }
       if (!verb && other) { whole = false; }
       if (!whole) { phrases.push_back(&l); all.pop_back(); continue; }
@@ -2559,6 +2680,7 @@ struct Learned {
         for (size_t a = 0; a < g.ms.size(); a++) { for (size_t b = a + 1; b < g.ms.size(); b++) { nests[g.ms[a].type + ">" + g.ms[b].type]++; } }
         if (g.kind == "thing") { shapes["thing"][Round(g)]++; }
         for (const Mem& m : g.ms) { if (m.type == "N") { shapes["N" + std::to_string(Bare(m.t))][f.contains("num") && f.at("num") == "many" ? "many" : "one"]++; } }
+        if (g.kind == "clause") { for (const Mem& m : g.ms) { if ((m.type == "S" || m.type == "O") && Leaf(m.t) && Asks(m.t)) { shapes["?" + std::to_string(Bare(m.t))][m.type]++; } } }
         for (const Mem& m : g.ms) { if (m.type == "V") { shapes[std::to_string(Bare(m.t))][Shape2(g)]++; shapes[""][Shape2(g)]++; } }
       }
     }
@@ -2770,6 +2892,7 @@ struct Learned {
     }
     return it->second;
   }
+  static constexpr float JOIN = 1;  //two things joined, beside one
   static constexpr float ROUND = 4, GROW = 2;  //the first round's most, and how much more each next one's is
   static constexpr int STEPS = 1000000;  //pieces tried for a sentence
   uint32_t PlaceAt(Heard2& c, int tok, uint32_t m) const {
@@ -2890,9 +3013,11 @@ struct Learned {
       if (!fresh) { return p; }
       p.bad = true;
       Group g = Parted(t, o);
-      if (!g.ok || (g.kind != kind && !(kind == "clause" && g.kind == "clause"))) { return p; }
+      const bool join = g.kind == "join" && (kind == "thing" || kind == "clause");
+      if (!g.ok || (g.kind != kind && !join)) { return p; }
       p = PartsOf2(g, o);
       p.bad = true;
+      if (join) { p.rest = JOIN; p.bad = false; return p; }
       const bool wh = p.f.contains("wh");
       if (kind == "clause" && (role == "rel" || role == "inner") && wh) { return p; }  //a question's word is of the question
       float cost = 0;
@@ -2928,6 +3053,14 @@ struct Learned {
         if (own != shapes.end()) { for (auto& [x, m] : own->second) { n += m; } }
         n /= n + 2;
         cost -= std::log(std::max(n * share(v) + (1 - n) * share(""), 0.001f));
+        for (const Mem& m : g.ms) {  //who does it, or is it done to? as that word mostly is
+          if ((m.type != "S" && m.type != "O") || !Leaf(m.t) || !Asks(m.t)) { continue; }
+          auto it = shapes.find("?" + std::to_string(Bare(m.t)));
+          if (it == shapes.end()) { continue; }
+          float a = 0, b = 0;
+          for (auto& [x, k] : it->second) { a += k; b += x == m.type ? k : 0; }
+          cost -= std::log((b + 0.2f) / (a + 0.4f));
+        }
       }
       p.rest = cost;
       p.bad = false;
@@ -2987,7 +3120,9 @@ struct Learned {
         if (kind == "clause" && (k.type == "not" || k.type == "modal" || k.type == "adv" || k.type[0] == 'P' || k.type[0] == '@')) { ws.push_back({k.type, k.t}); }
       }
       if (kind == "clause" && !have.contains("not")) {  //mei: did not, in a word
-        for (const Take& k : ts) { if (k.word.empty() && k.type[0] == '@' && fused.contains(Lower(c.toks[k.at]))) { ws.push_back({"not", Parser::WordOfNode(CORE(not_))}); break; } }
+        if (std::ranges::any_of(ts, [](const Take& k) { return k.type == "not" && !k.word.empty(); })) { ws.push_back({"not", Parser::WordOfNode(CORE(not_))}); }  //la, laysat: words that go with a not, none of them its own
+        else for (const Take& k : ts) { if (k.word.empty() && k.type[0] == '@' && fused.contains(Lower(c.toks[k.at]))) { ws.push_back({"not", Parser::WordOfNode(CORE(not_))}); break; } }
+        if (!std::ranges::contains(ws, "not", &Mem::type)) { for (const Take& k : ts) { if (k.word.empty() && k.type == "V" && Denies(k.t, Lower(c.toks[k.at]))) { ws.push_back({"not", Parser::WordOfNode(CORE(not_))}); break; } } }
       }
       if (kind == "phrase") {
         uint32_t t = get("T"), p = get("prep");
@@ -3012,10 +3147,16 @@ struct Learned {
         bool det = have.contains("det") || have.contains("num");
         std::vector<uint32_t> ds = {0};
         if (!det && kindly) { for (uint32_t d : silent["det"]) { ds.push_back(d); } }
-        for (uint32_t d : ds) {
+        std::vector<std::pair<std::string, uint32_t>> also;  //the or a, or two, in the word itself
+        for (uint32_t d : ds) { also.push_back({"det", d}); }
+        if (!have.contains("num") && ClassOf(n) == "kind") { for (uint32_t d : silent["num"]) { also.push_back({"num", d}); } }
+        const bool mass = Massy(n);
+        for (auto& [y, d] : also) {
+          if (d && mass && Speaker::NodeOf(Bare(d)) == CORE(a)) { continue; }  //milk, never a milk
           for (int many = 0; many < (ClassOf(n) == "kind" && !have.contains("@PLURAL") ? 2 : 1); many++) {
             std::vector<Mem> all = ws;
-            if (d) { all.push_back({"det", d}); }
+            if (y == "num" && (mass || !(many || have.contains("@PLURAL")))) { continue; }
+            if (d) { all.push_back({y, d}); }
             if (many) { all.push_back({"@PLURAL", MkSym(syms.Get("PLURAL"))}); }
             judge(Built(kind, all, n, get("of")), cost);
           }
@@ -3034,6 +3175,8 @@ struct Learned {
         ss.push_back(Gap());
       }
       auto allOf = [](const auto& w) { int all = 0; for (auto& [k, m] : w->second) { all += m; } return all; };
+      const auto vf = forms.find("verb");  //do its verbs' forms tell who it's done to?
+      const bool objForms = vf != forms.end() && std::ranges::contains(vf->second.feats, "obj") && std::ranges::any_of(silent["O"], [](uint32_t x) { return Pronoun(x) && !Asks(x); });
       for (uint32_t v : vs) {
         for (uint32_t s : ss) {
           std::vector<std::vector<uint32_t>> rest = {{}};
@@ -3042,6 +3185,7 @@ struct Learned {
           if (role == "rel" && s != ABOUT && !have.contains("P~") && !HasAbout(s) && rest[0].empty()) { rest = {{ABOUT}}; }
           else if (rest[0].empty()) {
             rest.push_back({Gap()});
+            if (objForms && s != ABOUT) { for (uint32_t x : silent["O"]) { if (Pronoun(x) && !Asks(x)) { rest.push_back({x}); } } }  //yarāhā, he sees her: said in the verb
             if (role == "asked") { for (uint32_t x : silent["O"]) { if (Asks(x)) { rest.push_back({x}); } } }  //what he wants, where no word says what
           }
           for (auto& r : rest) {
@@ -3052,12 +3196,14 @@ struct Learned {
             auto w = wraps.find(kind + " " + role0);
             if (w == wraps.end()) { continue; }
             auto wh = wraps.find(kind + " " + role0 + " wh");
+            const bool asks = role == "main" && std::ranges::any_of(ts, [](const Take& k) { return k.word.empty() && Asks(k.t); });
             for (auto& [tags, n] : w->second) {  //tenses and moods it may be in, those said among them
               float odds = (n + 0.05f) / (allOf(w) + 1.0f);  //the likelier it may turn out, a question or not
               if (wh != wraps.end()) { auto q = wh->second.find(tags); odds = std::max(odds, ((q == wh->second.end() ? 0 : q->second) + 0.05f) / (allOf(wh) + 1.0f)); }
               if (bound - std::log(odds) > most()) { continue; }
               std::vector<Mem> all = ws;
               std::vector<std::string> want = SplitTrim(tags, ' ');
+              if (asks && !std::ranges::contains(want, "@QUESTION")) { continue; }  //where is it: asked, though no word but where says so
               bool ok = true;
               for (const Mem& m : ws) { if (m.type[0] == '@' || m.type == "modal") { auto it = std::ranges::find(want, m.type); if (it == want.end()) { ok = false; break; } want.erase(it); } }
               if (!ok) { continue; }
@@ -3183,6 +3329,21 @@ struct Learned {
         }
       }
     };
+    if (kind == "thing" || (kind == "clause" && role == "main")) {  //two, and a word that joins them
+      for (int k = i + 1; k + 1 < j; k++) {
+        for (const Take& y : c.one[k]) {
+          if (y.type != "J" || !y.word.empty() || (kind == "clause" && j - i < 5)) { continue; }
+          const Gots &ls = Compound(c, kind, role, i, k), &rs = Compound(c, kind, role, k + 1, j);
+          for (size_t a = 0; a < ls.size() && a < PARTS; a++) {
+            for (size_t b = 0; b < rs.size() && b < PARTS; b++) {
+              ts = {{"L", ls[a].term, "", ls[a].cost, i}, y, {"R", rs[b].term, "", rs[b].cost, k + 1}};
+              judge(MkApp(y.t, {ls[a].term, rs[b].term}), ls[a].cost + y.cost + rs[b].cost);
+            }
+          }
+        }
+      }
+      ts.clear();
+    }
     if (kind == "thing" || kind == "quality") {  //one word
       if (j == i + 1) { for (const Take& k : c.one[i]) { if (k.word.empty() && (kind == "thing" ? k.type == "N" && ClassOf(k.t) == "thing" : k.type == "adj")) { Keep(out, {k.cost, k.t}); } } }
     }
@@ -3270,12 +3431,42 @@ struct Learned {
   static size_t Size(uint32_t t) { size_t n = 1; for (uint32_t a : terms.Get(t).args) { n += Size(a); } return n; }
   Links said_;  //each meaning's words, as the lessons were last read
   static bool Whole(uint32_t t) { const Term& x = terms.Get(t); return x.k == TK::Sym ? x.s || !syms.Name(x.v).ends_with("*") : std::ranges::all_of(x.args, Whole); }  //no word in it not known
+  //Does lit, what the words say, have something of its own (il y a: having) that t, what's meant, hasn't?
+  static bool Says(uint32_t lit, uint32_t t) {
+    if (!lit) { return false; }
+    Bag a, b;
+    Atoms(lit, a);
+    Atoms(t, b);
+    return std::ranges::any_of(a, [&](const auto& x) { std::string c = ClassOf(x.first); return (c == "verb" || c == "kind" || c == "quality" || c == "adverb") && !b.contains(x.first); });
+  }
+  //Is form w of verb v said only with a not (laysa: is not)?
+  bool Denies(uint32_t v, const std::string& w) const {
+    auto fm = forms.find(ClassOf(v));
+    if (fm == forms.end()) { return false; }
+    int n = 0;
+    for (const Forms::Seen& s : fm->second.seen) {
+      if (s.word != Bare(v) || s.form != w) { continue; }
+      auto neg = s.at.find("neg");
+      if (neg == s.at.end() || neg->second.empty()) { return false; }
+      n++;
+    }
+    return n >= OWN;  //fewer may be chance: I do not open, and I open not heard yet
+  }
+  static bool Massy(uint32_t n) { const Term& x = terms.Get(Bare(n)); return x.s && tree.PropOf(tree.senses[x.s].node, "mass"); }
+  //Is what it means only its own words put together another way (X saw Y: Y saw X)? A sentence misread, not a phrase
+  static bool Shuffled(const auto& p) {
+    Bag a, b;
+    for (const Mem& m : p.literal) { if (m.t) { Atoms(m.t, a); } }
+    Atoms(p.usual, b);
+    return a == b;
+  }
   void Phrases() {
     set.clear();
     std::vector<const Lesson*> ls(aside.begin(), aside.end());
     ls.insert(ls.end(), phrases.begin(), phrases.end());
     for (const Lesson* l : ls) {
       uint32_t lit = Literal(l->form), t = BareAll(l->term);
+      if (!aside.contains(l) && !Says(lit, t)) { continue; }  //its words mean what's said: misread, or read by rules not learned yet, and no phrase
       if (!lit || lit == t || !Clausal(lit) || !Clausal(t) || !Whole(lit)) { continue; }  //PROBLEM: phrases that aren't clauses (tout à fait: all at made) aren't learned
       Group g = Parted(lit, {});
       if (!g.ok || g.kind != "clause") { continue; }
@@ -3310,6 +3501,7 @@ struct Learned {
       std::ranges::stable_sort(by, {}, [](const Mem* m) { return -(int)Size(m->t); });
       for (Mem* m : by) { uint32_t u = Put2(p.usual, m->t, SlotSym(n)); if (u != p.usual) { if (m->t == into) { p.with = n; } p.usual = u; m->t = SlotSym(n++); } }
       std::erase_if(p.literal, [](const Mem& m) { return m.type.empty(); });
+      if (Shuffled(p)) { continue; }
       if (!n) { continue; }  //nothing in common: PROBLEM: said whole, always the same (s'il vous plaît), it isn't learned
       auto same = [&](const Phrase& q) { return q.usual == p.usual && q.literal.size() == p.literal.size() && std::ranges::equal(q.literal, p.literal, [](const Mem& a, const Mem& b) { return a.type == b.type && a.t == b.t; }); };
       if (auto it = std::ranges::find_if(set, same); it != set.end()) { it->n++; it->with = std::max(it->with, p.with); } else { set.push_back(p); }

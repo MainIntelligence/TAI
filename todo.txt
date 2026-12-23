@@ -695,6 +695,20 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 5 built, and learning 
        two genders and a dual, agreeing on verbs and adjectives; a plural of things agreeing as feminine singular
        words joined on (al- the, wa- and, bi- with, -hu his): pieces of a written word found by the parse
        its script, right to left (only the order of display) with vowels unwritten: one spelling, several words
+     (2026-12-22: Modern Standard, as it's written, by 1,170 lessons made from tables by hand (Data/learn/scored/arabic.txt),
+     no code of Arabic's own. Of 180 sentences never shown: 170 read, 171 said word for word. What it needed of the learner
+     (all general; Data/learn/unseen/fusha.txt tests it, only its ? lines required):
+       a word written onto the next with no mark (walbint: Onto, Glue); two things joined, read (Compound JOIN)
+       a verb unsaid now and said in the past or with a not (kana, laysa are being: Eliminate over, Denies)
+       a meaning always there beside a word, much oftener than usual, is that word's (TELLS, own): hal, la, alladhi, ayna
+       a relative's word by its noun (alladhi, allati); who a verb is done to, and what of, in its form (octrl, obj)
+       pro: a verb agreeing more with a pronoun than a noun (kataba al-awlad, katabu); count: two by an ending (kalban)
+       a noun alone (bread) counted as a thing; a question word mostly does it or has it done (shapes ?); no "phrase" that
+       is only its own words the other way round (Shuffled); other scripts' stops (MARKS)
+     PROBLEM: verbs of plurals of things (tarkud al-kilab) sometimes said as of one masculine thing
+     PROBLEM: la taktub is do not write and you do not write alike, unvowelled: whichever it's heard more as
+     PROBLEM: two people joined agree with the first only; French has the masculine if any is
+     PROBLEM: no speaker has checked the course)
      Chinese after it, for text with no spaces and measure words, if wanted
  PROBLEM: French is a generous test: the C++ has its clitics, elision and agreement (off without the files' roles)
  PROBLEM: many guesses at once make the chart, and speaking (already slow with flavor), slower: keep the few best each

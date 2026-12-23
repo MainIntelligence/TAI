@@ -165,11 +165,14 @@ void RunLearnTests(const std::string& dir, Tai& tai, Tally& t) {
   std::error_code ec;
   for (const auto& f : std::filesystem::directory_iterator(dir + "/learn", ec)) { if (f.is_regular_file()) { files.insert(f.path().string()); } }  //scored/: how far lessons alone get, not to be right
   t.Check(!files.empty(), "Data/learn has languages to learn");
+  std::set<std::string> large;  //unseen/: courses too big and thin for each lesson to be got back: only what was never shown (?) is to be right
+  for (const auto& f : std::filesystem::directory_iterator(dir + "/learn/unseen", ec)) { if (f.is_regular_file()) { large.insert(f.path().string()); } }
+  files.insert(large.begin(), large.end());
   for (const std::string& f : files) {
     std::string lang = std::filesystem::path(f).stem().string();
     std::vector<std::pair<std::string, std::string>> tests;
     t.Check(tai.ShowLessons(lang, f, &tests), lang + ": every lesson's English reads");
-    for (const Learned::Lesson& l : tai.learned[lang].lessons) { if (!l.told) { tests.push_back({l.form, l.means}); } }  //and what it was shown
+    if (!large.contains(f)) for (const Learned::Lesson& l : tai.learned[lang].lessons) { if (!l.told) { tests.push_back({l.form, l.means}); } }  //and what it was shown
     for (auto& [form, means] : tests) {
       uint32_t want = tai.GlossOf(form, means, tai.Meaning(means)), got = tai.ReadLearned(lang, form);
       t.Check(want && got == want, lang + " read: " + form + " = " + means, "want: " + TermStr(want) + "\n  got:  " + (got ? TermStr(got) : "nothing"));

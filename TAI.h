@@ -733,7 +733,7 @@ struct Tai {
       std::string f = line.substr(line.find_first_not_of("? "), eq - line.find_first_not_of("? "));
       uint32_t m = Meaning(line.substr(eq + 3));
       if (!m) { return true; }
-      auto bare = [](const std::string& x) { std::string o; for (char c : Lower(x)) { if (!std::string_view(".?!,").contains(c)) { o += c; } } while (!o.empty() && o.back() == ' ') { o.pop_back(); } return o; };
+      auto bare = [](const std::string& x) { std::string j, o; for (const std::string& w : Learned::Tokens(x)) { j += w + " "; } for (char c : Lower(j)) { if (!std::string_view(".?!,").contains(c)) { o += c; } } while (!o.empty() && o.back() == ' ') { o.pop_back(); } return o; };  //Tokens: other scripts' stops too
       s.of++;
       uint32_t g = ReadLearned(lang, f);
       std::string say = bare(SayLearned(lang, m));
