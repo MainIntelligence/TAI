@@ -431,6 +431,12 @@ I'd go => would(go(I))
 the man is reading the woman's book => PRESENT(PROGRESSIVE(read(the(man), POSSESSIVE(the(woman), book))))
 the man is eating the woman's apple => PRESENT(PROGRESSIVE(eat(the(man), POSSESSIVE(the(woman), apple))))
 the book is John's => PRESENT(be(the(book), POSSESSIVE(John*, _)))
+//'s before a quality is whose, not is: the quality goes with what's owned
+the man's small cat is beautiful => PRESENT(be(POSSESSIVE(the(man), small(cat)), beautiful))
+the dog's very big => PRESENT(be(the(dog), very(big)))
+//That by itself is one thing, so a guessed verb after it takes -s: that zorp is a zorp
+that zorp => that(zorp*)
+that zorps => PRESENT(zorp*(that))
 //A verb the dictionary doesn't know takes the particles most verbs do (grammar.txt particles-guessed)
 he zorped down the house => down(PAST(zorp*(he, the(house))))
 she took down the book => down(PAST(take(she, the(book))))

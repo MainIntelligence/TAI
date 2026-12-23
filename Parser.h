@@ -244,6 +244,7 @@ struct Parser {
       //A preposition's object in the subject form (down he: the dictionary's subject he of him) is a sentence's start:
       //he cut the tree down. he cut down the bush
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.BranchNode(tree.senses[h.s].node) == CORE(preposition) && SubjectForm(x.args[2])) { f -= CASE_PEN; }
+      if (h.k == TK::Sym && x.args.size() == 3 && syms.Name(h.v) == "POSSESSIVE" && Pronoun(x.args[1])) { f -= CASE_PEN; }  //it's cold in here: whose is its, never it's
       if (h.k == TK::Sym && h.s && CORE(nominative) && tree.BranchNode(tree.senses[h.s].node) == CORE(action)) {  //que veux-tu: tu isn't what's wanted
         for (int i = 2; i < x.args.size(); i++) { Term o = terms.Get(x.args[i]); if (o.k == TK::Sym && o.s && tree.senses[o.s].gram == CORE(nominative)) { f -= CASE_PEN; } }
         //que mange le chien?: que isn't who eats, having a word for that (qu'est-ce qui)
@@ -834,7 +835,15 @@ struct Parser {
      the dogs run, I am, you are. A penalty (AGREE_PEN), not a rule: people say "I loves" and are understood, but
      without punctuation it tells where sentences end (x is two times some number plus one | prove that ...).
      Only a known number is checked: a singular noun, a plural (PLURAL, and), a pronoun */
-  bool Agrees(uint32_t np, uint32_t t, int vh) const { return AgreesAs(Number(np), t, vh); }
+  //bool Agrees(uint32_t np, uint32_t t, int vh) const { return AgreesAs(Number(np), t, vh); }
+  bool Agrees(uint32_t np, uint32_t t, int vh) const { const char n = Number(np); return AgreesAs(n || !Pointing(np) ? n : 's', t, vh); }
+  static bool HasClass(uint32_t s, const std::string& c) { return std::ranges::any_of(tree.senses[s].types, [&](const auto& t) { return ClassFits(c, wtypes.types[t.first].cls); }); }
+  //That by itself, as who does it, is one thing, whatever a relative that is: that zorp is a zorp, not that it zorps
+  static bool Pointing(uint32_t np) {
+    const Term& x = terms.Get(np);
+    if (x.k != TK::Sym || !x.s || HasClass(x.s, "wh")) { return false; }
+    return std::ranges::any_of(tree.WordSenses(syms.Name(x.v), language), [](uint32_t s) { return tree.BranchNode(tree.senses[s].node) == CORE(determiner); });
+  }
   //The same for a subject of person and number n (Number): who as a question's subject is one (who hits, who hit: past)
   bool AgreesAs(char n, uint32_t t, int vh) const {
     if (vh < 0 || vh >= toks.size() || !Present(t)) { return true; }

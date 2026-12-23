@@ -400,6 +400,7 @@ struct Forms {
     guessed.clear();
     maybe.clear();
     stills.clear();
+    against.clear();
     values.assign(feats.size(), {});
     for (const Seen& s : seen) {
       Cell c = CellOf(s.at);
@@ -551,12 +552,36 @@ struct Forms {
     return it->second = n < 3 ? 0 : (same + 0.5f) / (n + 1);
   }
   //Form f of cell a changed to cell b's, "" if nothing says how
-  std::string Changed(const std::string& f, const Cell& a, const Cell& b, float* sure = nullptr) {
+  /* What most words do that this one doesn't, known by its own forms: mutil is mutila with the, but neska is neska, so no
+     -a is put on it elsewhere. A change that, from the same form, makes one of its cells other than was heard */
+  std::map<uint32_t, std::set<std::pair<Change, std::string>>> against;
+  const std::set<std::pair<Change, std::string>>& Against(uint32_t w) {
+    auto [it, fresh] = against.insert({w, {}});
+    if (!fresh) { return it->second; }
+    const auto& cells = had.at(w);
+    if (cells.size() > AGAINST) { return it->second; }
+    std::map<std::pair<Change, std::string>, std::pair<int, int>> n;  //right, wrong
+    for (auto& [a, fa] : cells) {
+      const std::string f = Most(fa);
+      for (auto& [b, fb] : cells) {
+        if (a == b) { continue; }
+        for (const Rule& r : RulesFor(a, b)) {
+          if (r.hits < 2 || !For(r, f)) { continue; }
+          if (std::string s = Put(r.c, f); !s.empty()) { auto& k = n[{r.c, f}]; (s == Most(fb) ? k.first : k.second)++; break; }
+        }
+      }
+    }
+    for (auto& [k, x] : n) { if (x.second > x.first) { it->second.insert(k); } }
+    return it->second;
+  }
+  static constexpr size_t AGAINST = 60;  //cells
+  std::string Changed(const std::string& f, const Cell& a, const Cell& b, float* sure = nullptr, const std::set<std::pair<Change, std::string>>* no = nullptr) {
     const std::string told = Ended(f, a, b);
     const float still = Still(a, b);
     for (const Rule& r : RulesFor(a, b)) {
       if (r.hits <= 1 && told.empty() && still > 0.5f) { if (sure) { *sure = still; } return f; }  //one word changed so, where most don't
       if (!r.hits || !For(r, f) || (!told.empty() && !r.ok)) { continue; }
+      if (no && no->contains({r.c, f})) { continue; }
       if (std::string s = Put(r.c, f); !s.empty()) { if (sure) { *sure = (r.hits + (r.c.from == r.c.to ? 0.5f : 0)) / (r.n + 1); } return Spelled(s, f); }  //no change, of two seen as little, is the likelier
     }
     if (sure && !told.empty()) { *sure = 0.5f; }
@@ -594,7 +619,7 @@ struct Forms {
     return by;
   }
   //Cell a's form f as c's, a feature at a time, as sure as all the steps are; "" if one isn't known
-  std::string Stepped(std::string f, Cell a, const Cell& c, float& sure) {
+  std::string Stepped(std::string f, Cell a, const Cell& c, float& sure, const std::set<std::pair<Change, std::string>>* no = nullptr) {
     const std::vector<size_t> by = Steps();
     sure = 1;
     for (bool any = true; any && Differ(a, c);) {
@@ -603,7 +628,7 @@ struct Forms {
         if (!Unlike(a[i], c[i])) { continue; }
         Cell b = Step(a, i, c);
         float one = 0;
-        if (std::string s = Changed(f, a, b, &one); !s.empty()) { f = s; a = b; sure *= one; any = true; }
+        if (std::string s = Changed(f, a, b, &one, no); !s.empty()) { f = s; a = b; sure *= one; any = true; }
       }
     }
     return !Differ(a, c) ? f : "";
@@ -618,14 +643,15 @@ struct Forms {
     if (auto x = it->second.find(c); x != it->second.end()) { return Most(x->second); }
     if (auto g = guessed.find({w, c}); g != guessed.end()) { return g->second; }
     if (parts.on && !parts.odd.contains(w)) { Feats f; for (size_t i = 0; i < feats.size(); i++) { f[feats[i]] = c[i]; } return guessed[{w, c}] = Parts::From(parts.Form(w, f)); }
+    const auto* no = &Against(w);
     std::string best;
     std::map<std::string, float> say;
     std::map<std::string, std::map<std::string, std::vector<float>>> by;  //what it might be: by which of its forms, each time
     for (auto& [a, forms] : it->second) {
       float sure = 0;
-      std::string s = Changed(Most(forms), a, c, &sure);
+      std::string s = Changed(Most(forms), a, c, &sure, no);
       float worth = 1;
-      if (s.empty() && Differ(a, c) > 1) { s = Stepped(Most(forms), a, c, sure); worth = STEPPED; }
+      if (s.empty() && Differ(a, c) > 1) { s = Stepped(Most(forms), a, c, sure, no); worth = STEPPED; }
       //if (!s.empty()) { say[s] += sure / Apart(a, c); }
       if (!s.empty()) { by[s][Most(forms)].push_back(worth * std::pow(sure, 4.0f) / Apart(a, c)); }  //one sure rule over many doubtful ones: vouloir, not voulr
     }
