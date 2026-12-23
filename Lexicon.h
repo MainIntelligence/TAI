@@ -251,6 +251,7 @@ struct Lexicon {
   struct Fused { std::string form, reg; std::vector<std::string> words; };
   std::vector<Fused> fused;  //fused gonna casual: going to (words said as one in a register: FUSED)
   std::map<std::string, std::string> registered;  //register formal: whom (grammar words of a register: FUSED)
+  bool helping = false;  //only as a helper: he's eaten, not he's a book
   bool joining = false;  //looking up a joined form's own senses
   std::map<std::string, std::string> elideOf;  //elided l': le la => le: l' (SOUNDS)
   std::map<std::string, std::string> elidedWord;  //l': le (the first word listed: what's heard)
@@ -1524,6 +1525,7 @@ struct Lexicon {
   //Every (category, meaning) a token can have: each sense of each reading (homographs give several)
   //PROBLEM: the parser keeps one item per category per span, so two same-category homographs (bat the animal,
   //bat the club) are decided by order here. Needs context: what the verb expects of its arguments
+  static constexpr float JOINED_IS = 0.1f;  //is, joined, with a thing after it: the woman's book is hers, though the woman's a teacher is one
   static constexpr float JOINED_W = 0.9f;  //each later word a joined form can be is this much less likely (a tie goes to the first)
   std::vector<LexItem> Lookup(const std::string& tok) {
     std::vector<LexItem> items;
@@ -1533,7 +1535,11 @@ struct Lexicon {
       items = Lookup(tok);  //its own senses ('s the possessive)
       float w = 1;
       for (const std::string& f : ws) {
-        for (LexItem li : Lookup(f)) { li.weight *= w; items.push_back(li); }
+        helping = true;
+        std::vector<LexItem> is = Lookup(f);
+        helping = false;
+        if (is.empty()) { is = Lookup(f); }  //never a helper
+        for (LexItem li : is) { li.weight *= w * (li.type == "aux.be" && CatStr(li.cat).ends_with("NP") ? JOINED_IS : 1); items.push_back(li); }
         w *= JOINED_W;
       }
       joining = false;
@@ -1547,6 +1553,7 @@ struct Lexicon {
       for (uint32_t s : tree.WordSenses(a.lemma, language)) {  //words of the language read (Tree.h LANGUAGES)
         const Sense& x = tree.senses[s];
         for (auto [ti, w] : x.types) {
+          if (helping && IsVerbClass(wtypes.types[ti].cls) && wtypes.types[ti].cls != "aux" && wtypes.types[ti].cls != "copula") { continue; }  //the woman's book: her book, not that she has one
           if (ClassFits(a.need, wtypes.types[ti].cls)) { AddSenses(items, wtypes.types[ti], x.sym, s, a, w); }
           else if (wtypes.types[ti].cls == "modal" && a.need == "verb" && !a.swap && a.tags.size() == 1 && InRole("modal-forms", syms.Name(a.tags[0]))) {
             AddSenses(items, wtypes.types[ti], x.sym, s, Analysis{a.lemma}, w);  //va, peut: a modal agreeing with its subject, its tense the modal's own (grammar.txt modal-forms)

@@ -757,8 +757,26 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 5 built, and learning 
      PROBLEM: with few lessons, endings one after another heard apart aren't always put together (kopekmi for kopegim)
      PROBLEM: not in the course: var and yok, -mis, can (-ebil), must (-meli), if (-se), from (-den), passive, buffer cases of names
      PROBLEM: no speaker has checked the course)
-   10 Next: Swahili (many noun classes, marked at the front of every word that agrees; who does it, when and to whom all in
-     the verb), then maybe Basque, Inuktitut and Tagalog (the user, 2026-12-22). Portuguese dropped: French has most of it
+   10 Swahili (2026-12-23: by 1509 lessons made from tables by hand (Data/learn/scored/swahili.txt), no code of Swahili's own. Of
+     180 sentences never shown: 173 read, 174 said. With half the lessons, of 150: 143 read, 139 said. What it needed of the
+     learner (all general; Data/learn/unseen/kiswahili.txt tests it):
+       a verb made of parts (Parts.h): its stem is what all its forms have, what's before and after is cut in parts, each
+         said by a Choice (who, whom, to whom, when, not, the letter beside it); used only where it says forms held back
+         better than whole forms do (Forms::PartsBetter), so not in Turkish or Russian
+       verbs not made so are their own class (own_: ni, yuko), but take the parts' forms where theirs are the same (Regular: alikuwa)
+       the known object's class in the verb (onto, unto: alikisoma kitabu); noun classes found from verbs done to no one, but
+         only where a verb changes by its object (Genders, ALONE)
+       of agreeing with what's owned (cha, vya); a tag with MANY_ONE words is one word in many forms
+       prepositions left unsaid only by the verbs heard so (quietAs: gives the girl a book)
+       a thing's readings shared between places go by no one place (role any), and ways to compose count their words' forms
+         before all but the best few are dropped (low)
+     English mended on the way: the man's book after a verb was read as the man is (Lexicon.h JOINED_IS)
+     PROBLEM: hu- (what's usual, whoever does it) with we or they is said as the present of who does it (tuula)
+     PROBLEM: am, are, is not in a place (haiko, haviko) is said by the commoner si where its class was seldom heard
+     PROBLEM: Your girls (wasichana wako) is read as the girls are there: wako is both
+     PROBLEM: not in the course: names, -me-, -ki-, -ka-, passive and causative endings, there is (kuna), locatives by class
+     PROBLEM: no speaker has checked the course)
+   11 Next: maybe Basque, Inuktitut and Tagalog (the user, 2026-12-22). Portuguese dropped: French has most of it
  PROBLEM: French is a generous test: the C++ has its clitics, elision and agreement (off without the files' roles)
  PROBLEM: many guesses at once make the chart, and speaking (already slow with flavor), slower: keep the few best each
  PROBLEM: English comes first and is given: a language is learned through it, not from nothing as a child does
