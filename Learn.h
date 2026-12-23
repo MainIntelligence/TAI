@@ -82,6 +82,96 @@ struct Learned {
     }
     return out;
   }
+  /******************** WORDS WITHOUT SPACES ***********************/
+  /* A language written with nothing between its words (nanren chi le pingguo, as one: Chinese, Thai): known by its lessons,
+     most of which say several things in one piece (unspaced). A piece is cut into words by those taught alone, each
+     letter none of them has left over by itself; two of those are a word where one is always followed by the other
+     (shen me, na li). Of ways to cut it, the one of fewest words, the more heard first (Cuts); the few best are all
+     read, and the one that makes most sense is taken (Literal), so the parse decides what the letters alone don't.
+     PROBLEM: taught no words alone, nothing tells where they are; a new word is only known if it's by itself in a cut */
+  bool unspaced = false;
+  std::map<std::string, float> cuts;  //the words it's cut by: what each costs
+  size_t longest = 0;                 //letters in the longest
+  static constexpr float LETTER_W = 14, MORE_W = 10, WORD_W = 1;  //a letter of no known word, one more after it (dearer than most words known), any word
+  static constexpr size_t CUTS = 4;       //ways to cut a sentence read, at most
+  static constexpr float CUT_W = 8;       //and how much dearer than the best
+  static constexpr int BIND = 3;          //times two letters are heard together, to be a word
+  static std::vector<std::string> Letters(const std::string& w) { std::vector<std::string> out; for (size_t i = 0; i < w.size();) { out.push_back(Initial(w.substr(i, 4))); i += out.back().size(); } return out; }
+  std::vector<std::pair<float, std::vector<std::string>>> Cuts(const std::string& piece, size_t most) const {
+    if (cuts.contains(Lower(piece))) { return {{0, {piece}}}; }
+    const std::vector<std::string> ls = Letters(piece);
+    struct Way2 { float cost = 0; std::vector<std::string> ws; bool open = false; };  //open: ends in letters of no word
+    std::vector<std::vector<Way2>> at(ls.size() + 1);
+    at[0] = {{}};
+    auto put = [&](size_t i, Way2 w) {
+      if (std::ranges::any_of(at[i], [&](const Way2& x) { return x.ws == w.ws; })) { return; }
+      at[i].insert(std::ranges::upper_bound(at[i], w.cost, {}, &Way2::cost), w);
+      if (at[i].size() > most) { at[i].pop_back(); }
+    };
+    for (size_t i = 0; i < ls.size(); i++) {
+      for (const Way2& x : std::vector<Way2>(at[i])) {
+        std::string w;
+        for (size_t k = i; k < ls.size() && k - i < longest; k++) {
+          w += ls[k];
+          if (auto c = cuts.find(Lower(w)); c != cuts.end()) { Way2 y = x; y.open = false; y.cost += c->second; y.ws.push_back(w); put(k + 1, y); }
+        }
+        Way2 y = x;  //a letter of no word: with those before it, one new word
+        if (x.open) { y.ws.back() += ls[i]; y.cost += MORE_W; } else { y.ws.push_back(ls[i]); y.cost += LETTER_W; }
+        y.open = true;
+        put(i + 1, y);
+      }
+    }
+    std::vector<std::pair<float, std::vector<std::string>>> out;
+    for (Way2& w : at.back()) { if (w.cost <= at.back()[0].cost + CUT_W) { out.push_back({w.cost - at.back()[0].cost, w.ws}); } }
+    return out;
+  }
+  std::vector<std::pair<float, std::vector<std::string>>> Cut(const std::string& text, size_t most = 1) const {  //its words, the likeliest way first, and what others cost beside it
+    std::vector<std::pair<float, std::vector<std::string>>> out = {{0, {}}};
+    for (const std::string& t : Tokens(text)) {
+      if (!unspaced) { out[0].second.push_back(t); continue; }
+      std::vector<std::pair<float, std::vector<std::string>>> next;
+      for (auto& [c, ws] : out) { for (auto& [c2, more] : Cuts(t, most)) { std::vector<std::string> all = ws; all.insert(all.end(), more.begin(), more.end()); next.push_back({c + c2, all}); } }
+      std::ranges::stable_sort(next, {}, [](const auto& p) { return p.first; });
+      if (next.size() > most) { next.resize(most); }
+      out = next;
+    }
+    return out;
+  }
+  std::vector<std::string> Pieced(const std::string& text) const { return unspaced ? Cut(text)[0].second : Tokens(text); }
+  void Spaces() {  //is it written so, and by which words is it cut?
+    int one = 0, all = 0;
+    std::map<std::string, int> n;
+    unspaced = false;
+    cuts.clear();
+    longest = 0;
+    for (const Lesson& l : lessons) {
+      const std::vector<std::string> ts = Tokens(l.form);
+      if (Leaf(l.term)) { if (ts.size() == 1) { n[Lower(ts[0])] = 1; } continue; }
+      all++;
+      one += ts.size() == 1;
+    }
+    if (n.empty() || one * 2 <= all) { return; }
+    unspaced = true;
+    for (int round = 0; round < 3; round++) {  //by how often each is cut out, which the cutting then goes by
+      int sum = 0;
+      for (auto& [w, k] : n) { sum += k; longest = std::max(longest, Letters(w).size()); }
+      cuts.clear();
+      for (auto& [w, k] : n) { cuts[w] = WORD_W + std::log((float)sum / k); }
+      std::map<std::string, int> times, loose;                      //loose: letters of no word taught
+      std::map<std::string, std::map<std::string, int>> next, last;
+      for (const Lesson& l : lessons) {
+        if (Leaf(l.term)) { continue; }
+        std::vector<std::string> ws;
+        for (const std::string& w : Cut(l.form)[0].second) { if (cuts.contains(Lower(w))) { ws.push_back(Lower(w)); } else { for (const std::string& c : Letters(Lower(w))) { ws.push_back(c); loose[c]++; } } }
+        for (size_t i = 0; i < ws.size(); i++) { times[ws[i]]++; next[ws[i]][i + 1 < ws.size() ? ws[i + 1] : ""]++; }
+      }
+      for (auto& [w, k] : times) { if (n.contains(w)) { n[w] = k + 1; } }
+      for (auto& [a, k] : loose) {
+        auto b = std::ranges::max_element(next[a], {}, [](const auto& p) { return p.second; });
+        if (k >= BIND && b != next[a].end() && b->second * 20 >= k * 19 && loose.contains(b->first)) { n[a + b->first] = b->second; } else { n[a] = k; }
+      }
+    }
+  }
   /******************** JOINED WORDS ***********************/
   /* How words are written together, learned from the lessons: a word cut short before another (l' for le or la, n' for ne:
      those it begins, a letter longer, that never stand before the letters it does: shorts), and one hung on by a hyphen
@@ -118,7 +208,7 @@ struct Learned {
     std::vector<Bag> means(lessons.size());
     std::map<uint32_t, int> n;
     for (size_t i = 0; i < lessons.size(); i++) {
-      for (const std::string& t : Tokens(lessons[i].form)) { in[Lower(t)].push_back(i); }
+      for (const std::string& t : Pieced(lessons[i].form)) { in[Lower(t)].push_back(i); }
       Atoms(lessons[i].term, means[i]);
       for (auto& [m, k] : means[i]) { n[m]++; }
     }
@@ -161,6 +251,7 @@ struct Learned {
   }
   static std::string Initial(const std::string& w) { size_t n = 1; while (n < w.size() && ((unsigned char)w[n] & 0xC0) == 0x80) { n++; } return w.substr(0, n); }
   void Sounds() {
+    Spaces();
     Onto();
     shorts.clear();
     cutBefore.clear();
@@ -171,7 +262,7 @@ struct Learned {
     //A hyphened word only ever after one word and before one (est-ce que): no word of its own there, the two are one
     std::map<std::string, std::pair<std::map<std::string, int>, std::map<std::string, int>>> round;
     for (Lesson& l : lessons) {
-      std::vector<std::string> ts = Tokens(l.form);
+      std::vector<std::string> ts = Pieced(l.form);
       for (size_t i = 1; i < ts.size(); i++) { if (ts[i].size() > 1 && ts[i][0] == '-') { auto& r = round[Lower(ts[i])]; r.first[Lower(ts[i - 1])]++; if (i + 1 < ts.size()) { r.second[Lower(ts[i + 1])]++; } } }
     }
     glued.clear();
@@ -182,7 +273,7 @@ struct Learned {
       if (n > 2 && r.first.size() == 1 && after * 10 >= n * 9) { glued.insert({r.first.begin()->first, w}); }
     }
     for (Lesson& l : lessons) {
-      l.heard = Apart(Glue(Tokens(l.form)));
+      l.heard = Apart(Glue(Pieced(l.form)));
       for (size_t i = 0; i < l.heard.size(); i++) {
         std::string w = Lower(l.heard[i]);
         times[w]++;
@@ -297,6 +388,7 @@ struct Learned {
       }
       bool on = out.empty() || out.back() == '\'' || w[0] == '-' || (i && onto.contains(Lower(ts[i - 1])));
       if (i && !on && dashed.contains({Lower(ts[i - 1]), Lower(ts[i])})) { out += "-"; on = true; }
+      if (unspaced && !out.empty() && !(std::isalnum((unsigned char)out.back()) && std::isalnum((unsigned char)w[0]))) { on = true; }
       out += (on ? "" : " ") + w;
     }
     return out;
@@ -1913,7 +2005,7 @@ struct Learned {
     Fit();
     Forming with(formedTags);
     Chart c;
-    c.heard = Apart(Glue(Tokens(text)));
+    c.heard = Apart(Glue(Pieced(text)));
     c.toks = Plainly(c.heard);
     for (size_t i = 0; i < c.heard.size(); i++) { if (c.heard[i].starts_with("-")) { c.heard[i] = c.toks[i]; } }
     c.guess = guess;
@@ -3515,8 +3607,19 @@ struct Learned {
     Keeping words_;
     for (const Lesson& l : lessons) { if (Leaf(l.term) && Lower(l.form) == Lower(text)) { if (cost) { *cost = 0; } return BareAll(l.term); } }  //a word alone: as told
     Forming with(formedTags);
+    //Heard2 c;
+    //c.heard = Apart(Glue(Tokens(text)));
+    Got best2;
+    for (auto& [w, ws] : Cut(text, unspaced ? CUTS : 1)) {  //cut each way it may be, where nothing shows its words
+      Got g = Literal(ws);
+      if (g.term && g.cost + w < best2.cost) { best2 = {g.cost + w, g.term}; }
+    }
+    if (cost) { *cost = best2.cost; }
+    return best2.term;
+  }
+  Got Literal(const std::vector<std::string>& ws) {
     Heard2 c;
-    c.heard = Apart(Glue(Tokens(text)));
+    c.heard = Apart(Glue(ws));
     c.toks = Plainly(c.heard);
     for (size_t i = 0; i < c.heard.size(); i++) { if (c.heard[i].starts_with("-")) { c.heard[i] = c.toks[i]; } }
     c.left = STEPS;
@@ -3533,8 +3636,9 @@ struct Learned {
         if (w < top.cost) { top = {w, g.term}; }
       }
     }
-    if (cost) { *cost = top.cost; }
-    return top.term ? BareAll(top.term) : 0;
+    //if (cost) { *cost = top.cost; }
+    //return top.term ? BareAll(top.term) : 0;
+    return {top.cost, top.term ? BareAll(top.term) : 0};
   }
 
   /******************** SET PHRASES ***********************/
