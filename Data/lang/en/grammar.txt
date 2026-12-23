@@ -149,6 +149,7 @@ after passive: PARTICIPLE
 order group: first negation mid rest
 order group-one: mid first
 order group-likely: mid first negation rest
+order group-likely-be: first mid negation rest
 order group-nonfinite-negated: negation mid first rest
 order group-command-negated: support negation mid first rest
 

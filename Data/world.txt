@@ -1057,3 +1057,24 @@ reply: Mary looked the word up. Mary looked up the name. did Mary look the name 
 
 //Someone in a relative clause called as its head is isn't the head
 the small girl that the girl loves is beautiful => The girl loves the small girl. The small girl is beautiful.
+
+//What an act is for (in order to): the want it came of; prevented by a rescue
+read:a pig was in a house. a wolf came to the house to eat the pig. why did the wolf come to the house? => The wolf came to the house because the wolf wanted to eat the pig.
+read:a wolf wanted to eat a pig. a dog saved the pig. did the wolf eat the pig? => No, the wolf probably did not eat the pig.
+//Facts put together (WHAT WAS TOLD)
+read:the big dog was brown. what color was the dog? => The dog was brown.
+read:Mary and Anne were best friends. who was Mary's best friend? => Anne.
+read:three bears lived in a house. nobody was home. Mary came to the house. were the bears home when Mary came? => No, the bears were not home.
+read:a bear lived in a house. Mary came to the house. was the house Mary's house? => No, the house was probably not Mary's house.
+read:the lion did not believe that a mouse could help a lion. did the lion believe that the mouse could help him? => No, the lion did not believe the mouse could help him.
+read:the dog did not know where the cat was. did the dog know where the cat was? => No, the dog did not know where the cat was.
+read:Mary was in the garden. Mary sat in a small chair. Mary fell asleep. where did Mary fall asleep? => Probably in the chair.
+//his and her go with who does it, when known to be a he or a she
+read:Anne saw a queen. the queen took John to her palace. where did the queen take John? => To the queen's palace.
+//What becomes of it after something done to it or not managed
+read:a lion could not escape. the lion roared. why did the lion roar? => The lion probably roared because the lion could not escape.
+//A story's moral (MORALS): too little told, none
+read:the dog ran. what is the moral of the story? => I do not know.
+
+//Saving someone prevents what was wanted of them; whose is the doer's when a he or she is known
+read:Once upon a time an ant fell into a river. a hunter came to the river. who fell into the river? => The ant.

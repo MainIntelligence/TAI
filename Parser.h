@@ -256,6 +256,7 @@ struct Parser {
       //A preposition's object in the subject form (down he: the dictionary's subject he of him) is a sentence's start:
       //he cut the tree down. he cut down the bush
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.BranchNode(tree.senses[h.s].node) == CORE(preposition) && SubjectForm(x.args[2])) { f -= CASE_PEN; }
+      if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.BranchNode(tree.senses[h.s].node) == CORE(action) && tree.senses[h.s].node != CORE(being) && SubjectForm(x.args[2])) { f -= CASE_PEN; }  //the cat ran I: another sentence starts there
       if (h.k == TK::Sym && x.args.size() == 3 && syms.Name(h.v) == "POSSESSIVE" && Pronoun(x.args[1])) { f -= CASE_PEN; }  //it's cold in here: whose is its, never it's
       if (h.k == TK::Sym && h.s && CORE(nominative) && tree.BranchNode(tree.senses[h.s].node) == CORE(action)) {  //que veux-tu: tu isn't what's wanted
         for (int i = 2; i < x.args.size(); i++) { Term o = terms.Get(x.args[i]); if (o.k == TK::Sym && o.s && tree.senses[o.s].gram == CORE(nominative)) { f -= CASE_PEN; } }
@@ -583,6 +584,9 @@ struct Parser {
       const Item &n = dirs.pre ? r : l, &g = dirs.pre ? l : r;
       if (n.cat == CAT_NP && g.cat == CAT_S && TimePhrase(n.term)) {
         if (uint32_t on = WordOfNode(CORE(on_place))) { Put(out, false, Made(CAT_S, MkApp(on, {g.term, n.term}), sc - TIME_PEN, g.head, l.term, r.term)); }
+      }
+      if (g.cat == CAT_NP && n.cat == CAT_S && TimePhrase(g.term)) {  //they ran one morning
+        if (uint32_t on = WordOfNode(CORE(on_place))) { Put(out, false, Made(CAT_S, MkApp(on, {n.term, g.term}), sc - TIME_PEN, n.head, l.term, r.term)); }
       }
     }
     //NP S/NP => S: a noun phrase moved to the front of its statement. that book I read => PAST(read(I, that(book)))

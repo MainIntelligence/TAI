@@ -1,3 +1,4 @@
+//? QUESTION => what a reader would answer (written before it was read); = what it answers, required (test section stories)
 //The snow queen (Andersen), retold in plain words. ? QUESTION => what a reader would answer
 Once upon a time a wicked troll made a magic mirror. In the mirror good things looked ugly and bad things looked beautiful.
 One day the mirror broke into many small pieces. The pieces flew around the world.
@@ -15,18 +16,32 @@ Gerda cried. Her warm tears fell on his heart and melted the ice. Then Kay cried
 Kay knew Gerda again, and he was happy. They went home together. It was summer, and the roses were beautiful.
 
 ? who made the mirror? => The troll made the mirror.
+= The troll.
 ? what happened to the mirror? => The mirror broke into many small pieces.
+= The mirror broke into the small pieces on one day.
 ? who was Kay's best friend? => Gerda
+= Gerda.
 ? why was Kay mean to Gerda? => because a piece of the mirror was in his heart
 ? who took Kay? => The snow queen took Kay.
+= The queen.
 ? where did the snow queen take Kay? => to her palace
+= To the queen's palace in the north.
 ? why did Gerda look for Kay? => because she missed him
+= Gerda looked for Kay because Gerda missed Kay.
 ? did the river know where Kay was? => No.
+= No, the river did not know where Kay was.
 ? who helped Gerda? => a crow, a prince and a princess, the robber girl
+= The crow.
 ? what did the robber girl give Gerda? => a reindeer
+= The reindeer.
 ? who carried Gerda to the palace? => The reindeer carried Gerda to the palace.
+= The reindeer.
 ? why did Gerda cry? => because Kay did not know her
 ? what melted the ice? => Gerda's tears melted the ice.
+= Gerda's tears.
 ? how did Kay feel at the end? => happy
+= Kay was happy.
 ? did Gerda find Kay? => Yes.
+= Yeah, Gerda probably found Kay.
 ? what is the moral of the story? => Love can melt a cold heart. Love and friendship are stronger than evil.
+= If you love someone, you should not give up.

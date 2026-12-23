@@ -518,3 +518,25 @@ the girl that loves the girl is beautiful => PRESENT(be(that(the(girl), PRESENT(
 where is this dog? => where(QUESTION(PRESENT(be(this(dog), _))))
 where are these books? => where(QUESTION(PRESENT(be(these(PLURAL(book)), _))))
 where is it cold? => where(QUESTION(PRESENT(be(it, cold))))
+
+//What it's done for: said with to after any act (types.txt conjunction.purpose)
+the wolf came to eat the pig => to(PAST(come(the(wolf*))), eat(the(wolf*), the(pig*)))
+//-er and -est of long adjectives
+John is the most beautiful dog => PRESENT(be(John*, the(SUPERLATIVE(beautiful)(dog))))
+she was more beautiful than Mary => PAST(be(she, than(COMPARATIVE(beautiful), Mary*)))
+the swan was the most beautiful of all => PAST(be(the(swan*), of(the(SUPERLATIVE(beautiful)), all)))
+//A quality after someone; a determiner after another
+someone small can help someone big => can(help(small(someone), big(someone)))
+the other dogs ran => PAST(run(the(other(PLURAL(dog)))))
+//Said on from what came before (Parser::Close)
+but he was kind => but(PAST(be(he, kind)))
+so they went for a walk => so(for(PAST(go(they)), a(walk)))
+//A phrase after a question whose object is asked goes with its verb
+what did the dog see in the house? => in(QUESTION(PAST(see(the(dog), what))), the(house))
+what did Mary eat yesterday? => yesterday(QUESTION(PAST(eat(Mary*, what))))
+//Lists, names given, places, times
+John, Mary and Anne ran => PAST(run(and(John*, Mary*, Anne*)))
+a girl called Mary ran => PAST(run(APPOS(a(girl), Mary*)))
+the snow was as cold as ice => PAST(be(the(snow), as(cold, ice*)))
+one morning they ran => on(PAST(run(they)), one(morning))
+they ran a race => PAST(run(they, a(race)))
