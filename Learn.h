@@ -900,11 +900,13 @@ struct Learned {
       for (Forms::Seen& s : fm->second.seen) { std::string& v = s.at["verb"]; v = v.size() > 1 && those.contains(std::stoul(v.substr(1))) ? "1" : ""; }
       if (!those.empty()) { fm->second.must.insert("verb"); }
     }
+    std::vector<std::string> first = order;  //the genders are looked for before animals are told from things, else that takes the blame: la maison, le chien
+    std::erase(first, "live");
     for (int pass = 0; pass < 3; pass++) {  //what's left untold by the rest tells the genders, which then tell what the rest seemed to
       for (auto& [cls, fm] : forms) {
         for (Forms::Seen& s : fm.seen) { s.at["gen"] = GenderOf(s.at["ctrl"]); Object(s.at); }
         KindTold(cls, fm);
-        fm.Fit(still.contains(cls) ? std::vector<std::string>() : order);
+        fm.Fit(still.contains(cls) ? std::vector<std::string>() : pass ? order : first);
         if (auto g = std::ranges::find(fm.feats, "gen"); g != fm.feats.end() && pass < 2) { fm.feats.erase(g); fm.idle.clear(); }
       }
       if (pass < 2) { Genders(); }

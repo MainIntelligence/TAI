@@ -31,6 +31,7 @@ struct Choice {
     for (int i : of) { nodes[me].n[seen[i].as]++; }
     nodes[me].all = of.size();
     if (nodes[me].n.size() < 2) { return me; }
+    kinds = nodes[me].n.size();  //what's not said here at all isn't paid for by each rule made here (kotoryy or kotorogo: not the other five)
     std::map<std::pair<std::string, std::string>, std::map<std::string, float>> by;
     for (int i : of) { for (auto& [f, v] : seen[i].at) { if (!v.empty()) { by[{f, v}][seen[i].as]++; } } }
     float whole = Bits(nodes[me].n, of.size(), kinds), best = 0;
