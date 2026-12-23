@@ -822,3 +822,8 @@
 ? женщины дают письмо мужчинам = the women give the letter to the men
 ? мужчина дал яблоки женщине = the man gave the apples to the woman
 ? мужчина дал цветок девочке = the man gave the flower to the girl
+
+? девочка которую любит девочка красивая = the girl that the girl loves is beautiful
+? девочка которая любит девочку красивая = the girl that loves the girl is beautiful
+? где белая книга = where is the white book?
+? где маленькая собака = where is the small dog?

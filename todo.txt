@@ -722,8 +722,9 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 5 built, and learning 
        is by what follows it: hen da, shi hei de, zai (Walk with, Sort); a thing said to be (role pred), or not (beneg)
        a known thing or a new one (Definite): ba men dakai le, dakai le yi shan men
        ta is his as well as him where his is meant (OwnerOf); a noun that never has a the (Bared)
-     PROBLEM: the girl that the girl loves: both are the same in the meaning, so which is left out of the clause isn't known
-     PROBLEM: where is this dog? is read by English as this is dog (where(being(this, dog))): Parser.h
+     PROBLEM: the girl that the girl loves: both are the same in the meaning, so which is left out of the clause isn't known (done 2026-12-22: two referents, the(girl) and the(girl₂): Term.h SECOND REFERENTS, for every language)
+     PROBLEM: World keeps the two apart but recounts both as the girl (the girl loves the girl): another girl loves the girl
+     PROBLEM: where is this dog? is read by English as this is dog (where(being(this, dog))): Parser.h (done: Fit)
      PROBLEM: not in the course: A-not-A questions, bei, results (kan de jian), dou, le at the end for a change, tones
      PROBLEM: no speaker has checked the course)
    8 Russian (2026-12-22: in Cyrillic, by 1,226 lessons made from tables by hand (Data/learn/scored/russian.txt), no code of
@@ -736,9 +737,9 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 5 built, and learning 
        a person or an animal is a feature (Live), looked at after the genders are found, else it takes the blame for them
        done or being done (asp), few and many (few: dve koshki, pyat' koshek), numbers by gender (FormsAs)
        a verb with no word of its own at all: byl is the past's (Change, bare)
-     PROBLEM: a form it never heard is guessed, sometimes wrongly (nashe, s"yedyat, dash'), so nashe pis'mo isn't read either
+     PROBLEM: a form it never heard is guessed, sometimes wrongly (nashe, s"yedyat, dash'), and said wrongly (nasha pis'mo); a determiner not heard before is read by its likeness now
      PROBLEM: who's put first isn't kept as topic or focus: both orders mean the same to it (flavor, for learned languages)
-     PROBLEM: a noun phrase after where: gde belaya kniga? is read as is the book white
+     PROBLEM: a noun phrase after where: gde belaya kniga? is read as is the book white (done: a question's word knows its clauses' shapes, Asking), said still belyu for belaya
      PROBLEM: not in the course: verbs of motion, reflexives, -sya, genitive after not and for some, short adjectives, names
      PROBLEM: no speaker has checked the course)
    9 Next, not yet agreed: Portuguese, if wanted: French

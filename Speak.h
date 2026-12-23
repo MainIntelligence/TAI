@@ -2277,7 +2277,7 @@ inline uint32_t CanonTerm(uint32_t t) {
       if (v && v->range) { return MkSym(syms.Get(Lexicon::AmountStr({v->lo, v->typ, v->hi}))); }
     }
     uint32_t c = tree.nodes[n].name;  //synonyms => the concept's name sense
-    return MkWord(tree.senses[c].sym, c);
+    return AsMany(MkWord(tree.senses[c].sym, c), t);  //another girl stays another
   }
   if (x.k != TK::App) { return t; }
   std::vector<uint32_t> a;

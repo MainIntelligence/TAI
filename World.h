@@ -585,6 +585,7 @@ struct World {
       int best = 0, bestn = -1000;
       for (int i = FIRST_THING; i < ents.size(); i++) {
         if (!Fits(ents[i], d, owner)) { continue; }
+        if (std::ranges::any_of(bind, [&](const auto& b) { return b.second == (uint32_t)i; })) { continue; }  //the small girl that the girl loves: not herself
         int n = -Steps(ents[i].kind, d.kind);
         for (uint32_t tr : d.traits) { n += 100 * (std::ranges::find(ents[i].traits, tr) != ents[i].traits.end()); }
         if (n > bestn || (n == bestn && ents[i].last > ents[best].last)) { best = i; bestn = n; }
@@ -642,6 +643,7 @@ struct World {
      a description, not a new thing */
   uint32_t Resolve(uint32_t t, bool pred = false, uint32_t verb = 0, int slot = 0) {
     if (auto it = bind.find(t); it != bind.end()) { return Ref(Mention(it->second)); }
+    t = Firsts(t);  //girl₂: someone else than the clause is about (Noun)
     Term x = T(t);
     if (uint32_t n = x.k == TK::App && Arity(t) == 1 ? NodeOf(Head(t)) : 0; n && tree.Is(n, CORE(titled)) && IsName(Arg(t, 1))) {  //Mr Smith: Smith, a man (GENDER)
       uint32_t id = Named(Arg(t, 1));
