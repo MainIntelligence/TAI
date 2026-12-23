@@ -5,7 +5,8 @@
 #include <set>
 #include <string>
 #include <vector>
-#include "Forms.h"
+
+using Feats = std::map<std::string, std::string>;  //feature: value; "?" isn't known yet (Learn.h READING)
 
 /******************** SMALL RULES ***********************/
 /* One choice a language makes (does the object come before the verb? is the subject said?), learned from times it was

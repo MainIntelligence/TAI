@@ -6,6 +6,7 @@
 #include <set>
 #include <string>
 #include <vector>
+#include "Parts.h"
 
 /******************** FORMS OF WORDS ***********************/
 /* How a language's words change (todo.txt GRAMMAR LEARNING DESIGN, stage 2), learned from forms seen (Learn.h): each is a
@@ -20,7 +21,6 @@
                  (or beginning) as it does take their own (box: boxes). A change is a rule while what doesn't follow it is
                  at most N / ln N of N words (Yang's tolerance principle), else a list: Rule.ok
    Letters are characters (UTF-8), not sounds */
-using Feats = std::map<std::string, std::string>;  //feature: value; "?" isn't known yet (Learn.h READING)
 
 /******************** LETTERS THAT MATCH ***********************/
 /* An ending's letter may go by one before it: Turkish ev-ler, at-lar; gör-dü, aç-tı. Then ler and lar are one ending, and
@@ -186,8 +186,26 @@ struct Forms {
   std::vector<std::set<std::string>> values;                            //of each of feats
   Cell Whole(const Feats& at) const {
     Cell c;
-    for (const std::string& f : feats) { auto it = at.find(f); c.push_back(it == at.end() ? "" : it->second); }
+    for (const std::string& f : feats) { if (f[0] == '@') { c.push_back(Whole1(at, f)); continue; } auto it = at.find(f); c.push_back(it == at.end() ? "" : it->second); }
     return c;
+  }
+  //Who does it, whom it's done to, when: each one thing, whatever tells it (Parts.h)
+  static std::string Whole1(const Feats& at, const std::string& f) {
+    auto of = [&](const char* k) -> const std::string& { return Choice::Of(at, k); };
+    auto any = [&](std::initializer_list<const char*> ks) { return std::ranges::any_of(ks, [&](const char* k) { return of(k) == "?"; }); };
+    switch (f[1]) {
+      case 'S':
+        if (any({"person", "gen", "num", "who"})) { return "?"; }
+        if (!of("person").empty()) { return of("person") + (of("num").empty() ? "" : "+"); }
+        if (of("who") == "pair") { return "pair"; }
+        return of("gen").empty() && of("num").empty() ? "" : "~" + of("gen") + (of("num").empty() ? "" : "+");
+      case 'O': return of("onto").empty() ? of("obj") : of("onto");
+      case 'I': return of("unto");
+      case 'T': return any({"tense", "asp"}) ? "?" : of("tense") + (of("asp").empty() ? "" : " " + of("asp"));
+      case 'N': return of("neg");
+      case 'R': return of("inrel");
+    }
+    return "";
   }
   Cell CellOf(const Feats& at) const { return Idled(Whole(at)); }
   Cell Idled(const Cell& c) const {
@@ -280,6 +298,8 @@ struct Forms {
      two do as well */
   static constexpr int PAIRED = 4;  //forms not told apart yet, to look for two features at once
   std::set<std::string> must;  //told to matter (Learn.h USES)
+  bool alone = false;                //one word, all of whose ways are its own (to be)
+  static constexpr int ALONE = 12;   //then of what's left untold, a feature is to tell one in so many
   void Pick(const std::vector<std::string>& order) {
     feats.assign(must.begin(), must.end());
     while (true) {
@@ -293,7 +313,7 @@ struct Forms {
         std::map<uint32_t, int> then;
         int n = Mixed(fs, &then).first, helped = 0;
         for (auto& [w, k] : was) { helped += then[w] < k; }
-        if (n < best && (helped > 1 || n * 4 <= now || (now - n >= 3 && (now - n) * 4 >= now))) { best = n; pick = f; }
+        if (n < best && (helped > 1 || (alone && now - n >= 3 && (now - n) * ALONE >= now) || n * 4 <= now || (now - n >= 3 && (now - n) * 4 >= now))) { best = n; pick = f; }
       }
       if (pick.empty() && now >= PAIRED) {  //büyüktü: past, and what's said of it; past alone (büyük kız uyudu) or said of it alone tells nothing
         std::string two;
@@ -320,9 +340,60 @@ struct Forms {
       if (!must.contains(feats[i]) && Mixed(fs).first <= Mixed(feats).first) { feats = fs; } else { i++; }
     }
   }
-  void Fit(const std::vector<std::string>& order) {
-    Pick(order);
-    Idles();
+  Parts parts;
+  static constexpr size_t MANY = 120;  //cells heard of one kind of word: more than can be known one by one
+  bool Parted() {  //is it a word made of parts?
+    static const std::vector<std::string> by = {"@S", "@O", "@I", "@T", "@N", "@R"};
+    parts = {};
+    const std::vector<std::string> was = feats;
+    feats = by;
+    idle.clear();
+    std::map<std::pair<uint32_t, Cell>, std::map<std::string, int>> g;
+    std::set<Cell> cells;
+    for (const Seen& s : seen) { Cell c = Whole(s.at); cells.insert(c); g[{s.word, c}][match.Deep(s.form)]++; }
+    if (cells.size() >= MANY) {
+      std::vector<Parts::Item> items;
+      for (auto& [k, fs] : g) {
+        Feats f;
+        for (size_t i = 0; i < by.size(); i++) { f[by[i]] = k.second[i]; }
+        for (auto& [s, n] : fs) { items.push_back({k.first, Parts::To(s), f, n}); }
+      }
+      parts.Learn(items);
+    }
+    if (!parts.on) { feats = was; }
+    return parts.on;
+  }
+  /* Parts or tables of changes: whichever says better the forms of cells kept from it (one in KEPT of those heard), the
+     tables if as well: Turkish and Russian verbs, too, are nearly all right by parts, but what's odd in them isn't lost */
+  static constexpr size_t KEPT = 5;
+  bool PartsBetter(const std::vector<std::string>& order) {
+    if (!Parted()) { return false; }
+    std::map<std::pair<uint32_t, Cell>, size_t> which;
+    Forms a, b;
+    a.match = b.match = match;
+    a.must = b.must = must;
+    std::vector<const Seen*> kept;
+    for (const Seen& s : seen) {
+      if (parts.odd.contains(s.word)) { continue; }
+      const size_t k = which.insert({{s.word, Whole(s.at)}, which.size()}).first->second;
+      if (k % KEPT == KEPT - 1) { kept.push_back(&s); } else { a.seen.push_back(s); }
+    }
+    b.seen = a.seen;
+    b.Fit(order);
+    int pa = 0, pb = 0;
+    if (a.Parted()) { a.Fit0(); } else { return false; }
+    for (const Seen* s : kept) { pa += a.Form(s->word, a.CellOf(s->at)) == s->form; pb += b.Form(s->word, b.CellOf(s->at)) == s->form; }
+    return pa > pb;
+  }
+  void Fit(const std::vector<std::string>& order, bool last = false) {
+    if (!last || !PartsBetter(order)) {
+      parts.on = false;
+      Pick(order);
+      Idles();
+    }
+    Fit0();
+  }
+  void Fit0() {  //what it goes by known
     Weigh();
     had.clear();
     rules.clear();
@@ -546,6 +617,7 @@ struct Forms {
     if (it == had.end()) { return ""; }
     if (auto x = it->second.find(c); x != it->second.end()) { return Most(x->second); }
     if (auto g = guessed.find({w, c}); g != guessed.end()) { return g->second; }
+    if (parts.on && !parts.odd.contains(w)) { Feats f; for (size_t i = 0; i < feats.size(); i++) { f[feats[i]] = c[i]; } return guessed[{w, c}] = Parts::From(parts.Form(w, f)); }
     std::string best;
     std::map<std::string, float> say;
     std::map<std::string, std::map<std::string, std::vector<float>>> by;  //what it might be: by which of its forms, each time
@@ -585,6 +657,7 @@ struct Forms {
     auto it = had.find(w);
     if (it == had.end()) { return 0; }
     if (it->second.contains(c)) { return 1; }
+    if (parts.on && !parts.odd.contains(w)) { return parts.right; }
     std::string f = Form0(w, c);
     float yes = 0, all = 0, best = 0;
     for (auto& [a, forms] : it->second) {
@@ -624,7 +697,7 @@ struct Forms {
   std::map<std::string, std::set<uint32_t>> All() {
     std::map<std::string, std::set<uint32_t>> out;
     std::set<Cell> cells;
-    size_t most = 400;
+    size_t most = parts.on ? 20000 : 400;  //made of parts, each is quickly said
     Cell c(feats.size());
     std::function<void(size_t)> go = [&](size_t i) {
       if (cells.size() > most) { return; }  //PROBLEM: a language with more cells has forms not known when met
@@ -632,10 +705,11 @@ struct Forms {
       for (const std::string& v : values[i]) { c[i] = v; go(i + 1); }
     };
     for (auto& [w, cs] : had) { for (auto& [a, forms] : cs) { cells.insert(a); } }  //those heard, of any word, first: what others are said in
+    const std::set<Cell> heard = cells;
     go(0);
     for (auto& [w, cs] : had) {
       for (auto& [a, forms] : cs) { for (auto& [f, n] : forms) { out[match.Surface(f)].insert(w); } }
-      if (!feats.empty()) { for (const Cell& x : cells) { out[Form(w, x)].insert(w); if (auto m = maybe.find({w, x}); m != maybe.end()) { for (const std::string& f : m->second) { out[match.Surface(f)].insert(w); } } } }
+      if (!feats.empty()) { for (const Cell& x : parts.on && parts.odd.contains(w) ? heard : cells) { out[Form(w, x)].insert(w); if (auto m = maybe.find({w, x}); m != maybe.end()) { for (const std::string& f : m->second) { out[match.Surface(f)].insert(w); } } } }
     }
     out.erase("");
     return out;
@@ -647,6 +721,7 @@ struct Forms {
     std::string by;
     for (const std::string& f : feats) { by += " " + f; }
     out.push_back(cls + " changes by" + by);
+    if (parts.on) { parts.Lines(out); return out; }
     std::set<std::string> said;
     std::set<Cell> cells;
     for (auto& [w, cs] : had) { for (auto& [c, f] : cs) { cells.insert(c); } }
