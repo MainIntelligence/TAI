@@ -9,6 +9,10 @@ plural: we us they them these those people police cattle
 either: sheep fish deer
 //Relative words (that, which, who): a relative clause takes its number from what it's on; the first is said for one left out
 relative: that which who whom what
+//What those are for (a language told of by them: qui means whom after a preposition, TAI.h Relatives)
+means-person: who whom
+means-thing: which
+means-object: whom
 //What a voice gives, written (Parser.h SEGMENTING Hear, ParseToks; Speak.h Finish): a rise (a question), a pause (an end)
 rise: ?
 pause: .

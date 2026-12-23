@@ -1,0 +1,45 @@
+/* A little Spanish, how its kinds of words change told in words and never shown (Learn.h KINDS OF WORDS): no lesson has a
+   feminine adjective, a plural noun or adjective but by las and los alone, or says casa is of a gender */
+perro = dog
+gato = cat
+hombre = man
+casa = house
+puerta = door
+manzana = apple
+libro = book
+rojo = red
+negro = black
+pequeño = small
+duerme = sleeps
+el perro duerme = the dog sleeps
+el gato duerme = the cat sleeps
+el hombre duerme = the man sleeps
+la casa es grande = the house is big
+el perro es grande = the dog is big
+el gato es grande = the cat is big
+el libro es grande = the book is big
+el perro rojo duerme = the red dog sleeps
+el gato negro duerme = the black cat sleeps
+el perro pequeño duerme = the small dog sleeps
+el gato es pequeño = the cat is small
+el perro es negro = the dog is black
+el libro es rojo = the book is red
+el hombre ve el perro = the man sees the dog
+el hombre ve el gato = the man sees the cat
+el gato ve el libro = the cat sees the book
+el hombre no duerme = the man does not sleep
+el perro no duerme = the dog does not sleep
+el gato no ve el perro = the cat does not see the dog
+: nouns that end in a are feminine
+: adjectives agree with the noun
+: the feminine of adjectives ends in a
+: the masculine of adjectives ends in o
+
+? la puerta es grande = the door is big
+? la casa es pequeña = the house is small
+? la puerta es roja = the door is red
+? la manzana roja es pequeña = the red apple is small
+? el hombre ve la casa negra = the man sees the black house
+? la puerta negra es pequeña = the black door is small
+? el libro negro es pequeño = the black book is small
+? el hombre no ve la manzana = the man does not see the apple

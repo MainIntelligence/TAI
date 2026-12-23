@@ -1,5 +1,5 @@
 /* A little French, some of its rules told in words and never shown (TAI.h TAUGHT IN WORDS, Learn.h USES): a line : SENTENCE.
-   No lesson has laquelle, lesquels, lesquelles, bel, vieil, or qui after a preposition */
+   No lesson has laquelle, lesquels, lesquelles, bel, vieil, qui after a preposition, or nageons */
 chien = dog
 chat = cat
 homme = man
@@ -53,13 +53,20 @@ le jardin dans lequel le chien dort est petit = the garden in which the dog slee
 le jardin dans lequel le garçon dort est petit = the garden in which the boy sleeps is small
 le chien avec lequel la fille dort est petit = the dog with which the girl sleeps is small
 le chat avec lequel le garçon dort est petit = the cat with which the boy sleeps is small
+nous chantons = we sing
+nous dansons = we dance
+le garçon chante = the boy sings
+le garçon danse = the boy dances
+le garçon nage = the boy swims
+la fille nage = the girl swims
 : arbre is masculine
 : the feminine of lequel is laquelle
 : the plural of lequel is lesquels
 : the feminine plural of lequel is lesquelles
 : beau becomes bel before a vowel sound
 : vieux becomes vieil before a vowel sound
-: qui is used for people after a preposition
+: qui means whom after a preposition
+: g becomes ge before o
 
 ? la maison dans laquelle le chien dort est petite = the house in which the dog sleeps is small
 ? la maison dans laquelle la fille dort est petite = the house in which the girl sleeps is small
@@ -71,3 +78,4 @@ le chat avec lequel le garçon dort est petit = the cat with which the boy sleep
 ? le bel arbre est petit = the beautiful tree is small
 ? le vieil arbre est petit = the old tree is small
 ? le beau jardin est petit = the beautiful garden is small
+? nous nageons = we swim
