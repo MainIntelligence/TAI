@@ -1051,8 +1051,20 @@ struct Learned {
       for (auto& [w, a] : l.w) { for (auto& [m, b] : l.m) { both[{w, m}] += std::min(a, b); } }
     }
     float top = 0;
+    std::map<std::string, float> own1;  //a word always there with a relative clause, a question's who ...: how much oftener that is with it (not a not: laysa, is not, has being in it)
+    if (!mute.empty()) {
+      for (auto& [p, c] : both) {
+        auto& [w, m] = p;
+        const std::string cls = ClassOf(m);
+        if (c < nw[w] || !Tag(m).empty() || cls == "kind" || cls == "verb" || cls == "quality" || cls == "modal" || Speaker::NodeOf(m) == CORE(not_)) { continue; }
+        own1[w] = std::max(own1[w], (float)lessons.size() / std::max(1, had[m]));
+      }
+    }
     auto unsaid = [&](const std::string& w, uint32_t m, int c) {  //the, mostly unsaid (Eliminate): a word (zai) that's only there with it as often as any is not it
-      return mute.contains(m) && (float)c / nw[w] * lessons.size() / std::max(1, had[m]) < TELLS * 2;
+      if (!mute.contains(m)) { return false; }
+      const float is = (float)c / nw[w] * lessons.size() / std::max(1, had[m]);
+      auto o = own1.find(w);
+      return is < TELLS * 2 || (o != own1.end() && o->second > is);  //kotoryy: that's its own, though being, unsaid, is always there too
     };
     auto good = [&](const std::string& w, uint32_t m, int c) { return unsaid(w, m, c) ? false : loose ? c > 1 && c >= nw[w] * (Tag(m).empty() ? 0.9f : 1 - WRONG) : c >= nw[w] * (1 - WRONG) || (c == nm[m] && c > 1); };  //the second: of the meanings w has, every time m is meant
     struct Pair { std::set<std::string> ws; uint32_t m = 0; float s = 0; };
