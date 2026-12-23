@@ -2238,6 +2238,7 @@ struct Learned {
       //else if (g.kind == "clause" && (m.type == "O" || m.type == "A" || m.type == "E")) { f["has"] = m.type; }
       if (g.kind == "clause" && (m.type == "O" || m.type == "A" || m.type == "E")) { f["has"] = m.type; }
       if (m.t && m.type != "E" && m.type != "rel" && AsksHere(m.t)) { f["wh"] = m.type; }
+      if (m.type == "O" && m.t) { f["Odef"] = Definite(m.t); }  //ba men dakai le, the door; dakai le yi shan men, a door
       if (m.type == "S" && Pronoun(m.t)) { f["Spro"] = "pro"; }
       if (m.type == "S~" || m.type == "O~") { f["gap"] = m.type.substr(0, 1); }  //shuijiao le de lang, mai de pingguo: who does it, or what it's done to
       if (m.type == "S_") { f["Spro"] = "none"; }  //il faut: no one does it
@@ -2265,6 +2266,14 @@ struct Learned {
     }
     return known[w] = s;
   }
+  static std::string Definite(uint32_t t) {  //which one a thing is, said or not: def (the, this, my), a, num (two dogs), none (bread)
+    if (Leaf(t)) { return Pronoun(t) || Name(t) ? "def" : "none"; }
+    const Term& x = terms.Get(t);
+    if (Tag(x.args[0]) == "POSSESSIVE") { return "def"; }
+    if (Leaf(x.args[0]) && ClassOf(x.args[0]) == "determiner") { return Speaker::NodeOf(Bare(x.args[0])) == CORE(a) ? "a" : "def"; }
+    if (Leaf(x.args[0]) && Number_(x.args[0])) { return "num"; }
+    return x.args.size() > 1 ? Definite(x.args[1]) : "none";
+  }
   static void About(Feats& f, const Mem& m, const std::string& p) {
     if (!m.t) { return; }
     uint32_t x = m.t;
@@ -2275,7 +2284,7 @@ struct Learned {
       if (Pronoun(x)) { f[p + "pro"] = Asks(x) ? "wh" : "pro"; auto [who, num] = Person(x); f[p + "person"] = who.empty() ? "3" : who; }
       else if (Name(x)) { f[p + "pro"] = "name"; }
       if (Asks(x)) { f[p + "pro"] = "wh"; }
-    } else { f[p + "pro"] = Asks(x) ? "wh" : "long"; }
+    } else { f[p + "pro"] = Asks(x) ? "wh" : "long"; if (m.type[0] == 'S' || m.type[0] == 'O') { f[p + "def"] = Definite(x); } }
   }
   //static Feats Alone(const Feats& of, const Mem& m) { Feats f = of; About(f, m, "me"); return f; }
   Feats Alone(const Feats& of, const Mem& m, const Group& g, const Outside& o) const { Feats f = of; About(f, m, "me"); Agreeing(f, m, g, o); return f; }
@@ -2443,6 +2452,7 @@ struct Learned {
     return it == counter.end() ? most(counters) : most(it->second);
   }
   static uint32_t NounIn(const Group& g) { for (const Mem& m : g.ms) { if (m.type == "N") { return Bare(m.t); } } return 0; }
+  static constexpr size_t ALWAYS = 8;     //times a word's heard, to go with what's there each time
   static constexpr int COUNTERS = 3;      //so many at least, else it's one word that goes with nouns
   static constexpr float COUNTS = 0.8f;  //of a word's times, those with nouns it's the most said with
 
@@ -2823,6 +2833,16 @@ struct Learned {
         for (auto [k, i] : at) { Placing here(all[k].at); auto p = place(k, i); if (p.second.first < 0) { continue; } if (uint32_t n = NounIn(all[k].ps[p.second.first].g)) { ns[n]++; in++; } }
         if (in * 10 >= (int)at.size() * 9 && in > 1) { by[w] = ns; }
       }
+      while (by.size() >= COUNTERS) {  //a thing has one of them: ba na shan men, ba there beside shan, isn't one
+        std::map<std::pair<int, int>, std::set<std::string>> has;
+        for (auto& [w, ns] : by) { for (auto [k, i] : idle[w]) { if (auto p = place(k, i); p.second.first >= 0) { has[{k, p.second.first}].insert(w); } } }
+        std::string out;
+        int most = 0;
+        bool any = false;  //the one most often beside another goes, till that's rare
+        for (auto& [w, ns] : by) { int with = 0, sum = 0; for (auto& [t, ws] : has) { if (ws.contains(w)) { sum++; with += ws.size() > 1; } } any = any || with * 5 > sum; if (with > most) { most = with; out = w; } }
+        if (!any) { break; }
+        by.erase(out);
+      }
       while (by.size() >= COUNTERS) {
         std::map<uint32_t, std::pair<int, std::string>> top;
         for (auto& [w, ns] : by) { for (auto& [n, c] : ns) { top[n] = std::max(top[n], {c, w}); } }
@@ -2853,6 +2873,11 @@ struct Learned {
           std::string y = y0.substr(0, y0.find(' '));
           float s = 2.0f * c / (left.size() + parts[y0]) * (Core_(y) && y != "nodet" && !y.contains('~') && !y.contains('=') ? 0.3f : 1);  //what's in every sentence says little
           if (s > top + 1e-5f) { top = s; pick = y0; }
+        }
+        /* A few of its times are one thing's (na, those), and something else is there every time (ba, the past): it's that's */
+        if (!pick.empty() && left.size() == at.size() && at.size() >= ALWAYS && n[pick] * 2 < (int)at.size()) {
+          float best = 0;
+          for (auto& [y, c] : n) { float s = 2.0f * c / (left.size() + parts[y]); if (!Core_(y.substr(0, y.find(' '))) && c * 20 >= (int)at.size() * 19 && s > best) { best = s; pick = y; } }
         }
         if (pick.empty()) { break; }
         const std::string y = pick.substr(0, pick.find(' '));

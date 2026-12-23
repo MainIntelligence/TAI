@@ -709,7 +709,27 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 5 built, and learning 
      PROBLEM: la taktub is do not write and you do not write alike, unvowelled: whichever it's heard more as
      PROBLEM: two people joined agree with the first only; French has the masculine if any is
      PROBLEM: no speaker has checked the course)
-     Chinese after it, for text with no spaces and measure words, if wanted
+     Chinese after it, for text with no spaces and measure words, if wanted (done: stage 7)
+   7 Chinese (2026-12-22: Mandarin in simplified characters, no spaces, by 1,100 lessons made from tables by hand
+     (Data/learn/scored/chinese.txt), no code of Chinese's own. Of 180 sentences never shown: 180 read, 179 said word for
+     word; with half the lessons, about as good. What it needed of the learner (all general; Data/learn/unseen/hanzi.txt
+     tests it, only its ? lines required):
+       words with no spaces: cut by the words taught, what's left over by letters, the few best cuts all read and the one
+         that makes most sense taken (Spaces, Cut, Literal)
+       measure words: one word to the rules, its form by the noun (COUNTER, CounterOf); never two with one noun (ba isn't one)
+       meanings mostly unsaid (the; you in a command): no evidence for a word that's left over with them (mute)
+       a relative clause before its noun (relFirst); what's missing in it, and the sort of verb, tell its tense (gap, Vsort)
+       is by what follows it: hen da, shi hei de, zai (Walk with, Sort); a thing said to be (role pred), or not (beneg)
+       a known thing or a new one (Definite): ba men dakai le, dakai le yi shan men
+       ta is his as well as him where his is meant (OwnerOf); a noun that never has a the (Bared)
+     PROBLEM: the girl that the girl loves: both are the same in the meaning, so which is left out of the clause isn't known
+     PROBLEM: where is this dog? is read by English as this is dog (where(being(this, dog))): Parser.h
+     PROBLEM: not in the course: A-not-A questions, bei, results (kan de jian), dou, le at the end for a change, tones
+     PROBLEM: no speaker has checked the course)
+   8 Russian next (asked for 2026-12-22): cases, free word order, aspect; no the or a. Then Portuguese, if wanted: French
+     has most of what it would test. Suggested instead, not yet agreed: Turkish (verb last, endings stacked with vowels that
+     match, in and to after the noun) and Swahili (many noun classes, marked at the front of every word that agrees; who does
+     it, when and to whom all in the verb)
  PROBLEM: French is a generous test: the C++ has its clitics, elision and agreement (off without the files' roles)
  PROBLEM: many guesses at once make the chart, and speaking (already slow with flavor), slower: keep the few best each
  PROBLEM: English comes first and is given: a language is learned through it, not from nothing as a child does
