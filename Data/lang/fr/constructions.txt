@@ -3,6 +3,8 @@
 statement: il *falloir [v: action] = must(v(_))
 statement: il *falloir [c: clause] = must(c)   (read)
 statement: [s: thing] *avoir à [v: action] = must(v(s))   (whole, read, 0.5)
+//What's about to be (Parser.h PROSPECT): il va manger, il allait manger; il mangera is the future
+statement: [s: thing] *aller [v: action] = PROSPECTIVE(v(s))   (read, as PRESENT IMPERFECT)
 quality: *nécessaire de [v: action] = necessary(v(_))   (whole)
 quality: *nécessaire [c: clause] = necessary(c)   (whole)
 idiom statement: il *être nécessaire de [v: action] = must(v(_))   (whole)

@@ -244,6 +244,18 @@ struct Forms {
           }
         }
         for (auto& [v, ws] : same) { if (!tells.contains(v) && (int)ws.size() >= IDLE_SEEN) { idle.push_back({i, j, v, (int)ws.size()}); } }
+        /* Known to matter with some of j's values and not with others, it isn't thought to where it was hardly ever
+           heard both ways: alive or not tells a Russian adjective's object forms apart and not what it's said to be, so not its
+           subject's either (belaya kniga, though only belaya koshka was heard) */
+        std::set<uint32_t> most, few;  //the words it's nothing to, and those it's something to
+        for (auto& [v, ws] : same) { if (!tells.contains(v) && (int)ws.size() >= IDLE_SEEN) { most.insert(ws.begin(), ws.end()); } }
+        for (auto& [v, ws] : tells) { few.insert(ws.begin(), ws.end()); }
+        //By j indeed, and not one word's own way: half those it's something to are ones it's nothing to elsewhere (not nyumba, nyumbani: in it, whenever)
+        if (few.size() >= 2 && most.size() > few.size() && 2 * std::ranges::count_if(few, [&](uint32_t w) { return most.contains(w); }) >= (long)few.size() && !idle.empty() && idle.back().feat == i && idle.back().when == j) {
+          std::set<std::string> rest;
+          for (auto& [w, cs] : by) { for (auto& [c, fs] : cs) { if (!tells.contains(c[j]) && (!same.contains(c[j]) || (int)same.at(c[j]).size() < IDLE_SEEN)) { rest.insert(c[j]); } } }
+          for (const std::string& v : rest) { idle.push_back({i, j, v, 0}); }
+        }
       }
     }
     /* Each alone may seem so where they aren't together: je voulais, il voulait differ in person and in gender (je has
@@ -603,6 +615,7 @@ struct Forms {
   static constexpr float MAYBE = 0.2f;                               //of the likeliest's votes
   bool Maybe(uint32_t w, const Cell& c, const std::string& f) { if (Form0(w, c) == f) { return true; } auto it = maybe.find({w, c}); return it != maybe.end() && it->second.contains(f); }
   static constexpr float STEPPED = 0.25f, SAME_FORM = 2;  //what a change by steps counts beside one straight there; how fast one form's further cells count less
+  static constexpr float HEARD = 1.5f;  //after a tense's own word, a form of its own heard elsewhere, over one never heard: va aller, not va ir (ira less what a future ends in)
   static int Differ(const Cell& a, const Cell& b) { int n = 0; for (size_t i = 0; i < a.size(); i++) { n += Unlike(a[i], b[i]); } return n; }
   //How far apart two cells are: a feature that tells many forms apart (past or present) counts more than one that tells few
   std::vector<float> weigh;  //of each of feats, 1 .. 5
@@ -665,6 +678,10 @@ struct Forms {
     }
     for (auto& [s, fs] : by) {  //a form heard in many cells is still one: venir isn't ten reasons for venira, each counting less than the last
       for (auto& [f, vs] : fs) { std::ranges::sort(vs, std::greater<>()); for (size_t i = 0; i < vs.size(); i++) { say[s] += vs[i] / std::pow((float)(i + 1), SAME_FORM); } }
+    }
+    const auto helped = std::ranges::find(feats, "aux");
+    if (helped != feats.end() && c[helped - feats.begin()] == "aux") {
+      for (auto& [s, k] : say) { if (std::ranges::any_of(it->second, [&](const auto& x) { return x.second.contains(s); })) { k *= HEARD; } }
     }
     float top = 0;
     for (auto& [s, k] : say) { if (k > top) { top = k; best = s; } }

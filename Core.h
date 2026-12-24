@@ -19,6 +19,7 @@
   X(adverb, "adverb", "") \
   X(after, "after", "") \
   X(agreeing, "agreeing", "") \
+  X(taking, "taking", "") \
   X(almost_all, "almost all", "") \
   X(and_, "and", "") \
   X(animal, "animal", "") \
@@ -91,6 +92,13 @@
   X(object, "object", "") \
   X(past, "past", "") \
   X(plural, "plural", "") \
+  X(future_adjective, "future", "P:shifted") \
+  X(gender, "gender", "P:grammatical") \
+  X(futureword, "futureword", "") \
+  X(infinitive, "infinitive", "P:word") \
+  X(caseword, "caseword", "") \
+  X(nominativeword, "nominativeword", "") \
+  X(accusativeword, "accusativeword", "") \
   X(prepositionword, "prepositionword", "") \
   X(present, "present", "") \
   X(question, "question", "") \

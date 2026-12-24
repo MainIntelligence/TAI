@@ -121,7 +121,7 @@ struct Speaker {
   }
 
   static bool ClauseTag(uint32_t t) {
-    for (const char* g : {"PAST", "PRESENT", "FUTURE", "PERFECT", "PROGRESSIVE", "QUESTION", "COMMAND"}) { if (IsTag(t, g)) { return true; } }
+    for (const char* g : {"PAST", "PRESENT", "FUTURE", "PERFECT", "PROGRESSIVE", "PROSPECTIVE", "QUESTION", "COMMAND"}) { if (IsTag(t, g)) { return true; } }
     return false;
   }
 
@@ -1021,7 +1021,7 @@ struct Speaker {
   enum Mode { DECL, QUEST, TO, BARE, GER, COMMAND };  //GER: the -ing verb phrase
 
   struct Parts {
-    bool past = false, present = false, future = false, perfect = false, prog = false, question = false, command = false, neg = false;
+    bool past = false, present = false, future = false, perfect = false, prog = false, prosp = false, question = false, command = false, neg = false;
     uint32_t modal = 0, whadv = 0, core = 0;
     uint32_t would = 0;          //would on having to (would(must(x)): she would have to eat), modal the must
     uint32_t negt = 0;           //the negated part, not(...): where a contraction is marked (FLAVOR)
@@ -1039,7 +1039,7 @@ struct Speaker {
         std::string g = syms.Name(T(h).v);
         if (g == "PAST") { p.past = true; } else if (g == "PRESENT") { p.present = true; } else if (g == "FUTURE") { p.future = true; }
         else if (g == "PERFECT") { p.perfect = true; } else if (g == "PROGRESSIVE") { p.prog = true; } else if (g == "QUESTION") { p.question = true; }
-        else if (g == "COMMAND") { p.command = true; }
+        else if (g == "COMMAND") { p.command = true; } else if (g == "PROSPECTIVE") { p.prosp = true; }
         t = x.args[1];
         continue;
       }
@@ -1354,11 +1354,12 @@ struct Speaker {
     if (p.command && mode == DECL) { mode = COMMAND; }
     bool there0 = NodeOf(Head(p.core)) == CORE(existing) && Arity(p.core) == 1;
     std::string lem0 = there0 && !G("existential-verb").empty() ? G("existential-verb") : Word(Head(p.core));
-    bool imperf = p.past && !p.modal && !p.future && (mode == DECL || mode == QUEST) && HasImperfect() && (p.prog || p.perfect || there0 || lex.InRole("imperfect-states", lem0));  //il courait, il était heureux, il avait mangé
+    bool imperf = p.past && !p.modal && !p.future && (mode == DECL || mode == QUEST) && HasImperfect() && (p.prog || p.perfect || p.prosp || there0 || lex.InRole("imperfect-states", lem0));  //il courait, il était heureux, il avait mangé
     //Having to (OBLIGATION), where must has no form for it: he had to eat, he does not have to eat, il n'a pas à manger
     const std::string mkey = p.modal && NodeOf(p.modal) ? tree.Name(NodeOf(p.modal)) : "", mwhen = p.past ? "PAST" : p.future ? "FUTURE" : "";
     const Lexicon::ModalForm* msaid = p.modal ? lex.ModalSaid(mkey, mwhen, p.question || mode == QUEST) : nullptr;
-    bool obliged = p.modal && NodeOf(p.modal) == CORE(must) && !G("obliged").empty() && (NeedDenied(p) || p.would || (!mwhen.empty() && !msaid));
+    bool obliged = p.modal && NodeOf(p.modal) == CORE(must) && !G("obliged").empty() && (NeedDenied(p) || p.would || (!mwhen.empty() && !msaid) || (p.prosp && lex.InRole("unmarked", Word(p.modal))));  //is going to have to
+    if (p.prosp) { msaid = nullptr; }  //il va devoir manger
     const Lexicon::ModalForm* wsaid = p.would ? lex.ModalSaid(tree.Name(CORE(would)), "", false) : nullptr;  //il aurait à manger
     if (obliged && !p.past && !p.future && !p.would) { p.present = true; }
     if (obliged && p.past) { imperf = HasImperfect(); }
@@ -1469,6 +1470,11 @@ struct Speaker {
     bool be = lemma == G("copula");
     //Verb group: its words in the grammar's order (order verbs: modal perfect progressive passive verb)
     std::vector<std::pair<std::string, std::string>> grp;  //word, kind (a slot of order verbs, or support)
+    bool finite = mode == DECL || mode == QUEST;
+    if (p.prosp && !G("prospective").empty()) {  //is going to eat, va manger (Parser.h PROSPECT)
+      if (finite && !G("prospective-be").empty()) { grp.push_back({G("prospective-be"), "progressive"}); }
+      grp.push_back({G("prospective"), "prospective"});
+    }
     for (const std::string& k : lex.Order("verbs")) {
       if (k == "modal" && p.modal && obliged) {
         if (p.future) { grp.push_back({G("future"), k}); }
@@ -1477,14 +1483,13 @@ struct Speaker {
       }
       else if (k == "modal" && msaid) { if (msaid->verb != "-") { grp.push_back({msaid->verb, k}); } }  //il pourrait nager, il mangerait (grammar.txt modal)
       else if (k == "modal" && p.modal) { grp.push_back({Word(p.modal), k}); }
-      else if (k == "modal" && p.future) { grp.push_back({G("future"), k}); }
+      else if (k == "modal" && p.future && !G("future").empty()) { grp.push_back({G("future"), k}); }
       //else if (k == "perfect" && p.perfect) { grp.push_back({G("perfect"), k}); }
       else if (k == "perfect" && p.perfect) { grp.push_back({lex.InRole("perfect-be", lemma) ? G("copula") : G("perfect"), k}); }  //elle est allée (grammar.txt perfect-be)
       else if (k == "progressive" && p.prog) { grp.push_back({G("progressive"), k}); }
       else if (k == "passive" && passive) { grp.push_back({G("passive"), k}); }
       else if (k == "verb") { grp.push_back({lemma, k}); }
     }
-    bool finite = mode == DECL || mode == QUEST;
     bool tensed = p.past || p.present;
     //bool inv = mode == QUEST;
     const auto& qo = lex.Order("question");
@@ -1519,6 +1524,7 @@ struct Speaker {
         else if (mode == TO || mode == BARE || mode == COMMAND) { f = v; }
         else if (mode == GER) { f = Inflect(v, ING); }
         else if (imperf) { f = Imperfect(v, per); }  //il courait
+        else if (p.future) { f = lex.FormOf(v, "FUTURE/" + per); }  //il mangera: a language with no word for will
         else if (tensed) { f = Finite(v, p.past, per); }
         else { f = v; }
       } else {
@@ -1562,6 +1568,7 @@ struct Speaker {
     if (!cliticAfter.empty() && !w.empty()) { w[0] += "-" + cliticAfter; }  //donne-le-moi
     if (!clitic.empty() && w.size() > 1 && (grp[0].second == "obliged" || (grp[0].second == "modal" && !obliged))) { w[1] = Join({clitic, w[1]}); clitic = ""; }  //il peut le manger
     for (int i = 0; obliged && i + 1 < w.size(); i++) { if (grp[i].second == "obliged") { w[i + 1] = Join({G("obliged-to"), w[i + 1]}); break; } }  //has to eat
+    for (int i = 0; p.prosp && i + 1 < w.size(); i++) { if (grp[i].second == "prospective") { w[i + 1] = Join({G("prospective-to"), i ? "" : clitic, w[i + 1]}); if (!i) { clitic = ""; } break; } }  //is going to eat, va le manger
     std::string rest;
     for (int i = 1; i < w.size(); i++) { rest = Join({rest, w[i]}); }
     //w = Ordered(gorder, {{"first", w.empty() ? "" : w[0]}, {"rest", rest}, {"negation", p.neg ? G("negation") : ""}, {"mid", mid}});

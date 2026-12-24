@@ -453,6 +453,8 @@ struct Learned {
      own, =PAST. Which are, is each language's (Formed) */
   inline static const std::set<std::string>* formed = nullptr;
   struct Forming { const std::set<std::string>* was = formed; Forming(const std::set<std::string>& f) { formed = &f; } ~Forming() { formed = was; } };
+  struct Form1 { std::string word; Feats at; std::string form; };  //the third person future of aller is ira: aller, {tense FUTURE}, ira
+  //struct Form1 { std::string word, feat, value, form; };
   std::set<std::string> formedTags;
   inline static const std::string HELPS = "\x06";  //among a tense's words: they're its clause's helper (HELPERS)
   static bool When(const std::string& g) { return g == "PAST" || g == "PRESENT" || g == "FUTURE"; }
@@ -713,6 +715,7 @@ struct Learned {
     if (g == "QUESTION") { f["mood"] = g; }
     else if (g == "COMMAND" || g == "PRESENT" || g == "PAST" || g == "FUTURE") { f["tense"] = g; f["aux"] = PlaceOf(h) >= 0 ? "aux" : ""; }  //a couru, courait: is a word of its own saying the past?
     else if (g == "PLURAL") { f["num"] = g; }
+    else if (g == "PROSPECTIVE") { if (PlaceOf(h) >= 0) { f["tense"] = "modal"; f["aux"] = ""; } else { f["asp"] = g; } }  //va manger, is going to eat: eat as after a modal
     else if (g == "PROGRESSIVE") { f["asp"] = g; }  //yel, was eating; syel, ate
     else if (g == "PERFECT" && f["tense"] == "modal") { f["tense"] = "PAST"; f["aux"] = "aux"; }  //would have eaten: eaten as in has eaten
     else if (g == "POSSESSIVE" && x.args.size() == 3) {
@@ -1048,17 +1051,23 @@ struct Learned {
         forms[FormsAs(at[i])].seen.push_back({FormWord(at[i]), Lower(l.toks[tok]), f});
       }
     }
+    std::map<uint32_t, Feats> byOwn;  //what a noun's own forms go by besides: which it is, living or not
+    for (auto& [cls, fm] : forms) { if (cls == "kind") { for (const Forms::Seen& s : fm.seen) { byOwn.insert({s.word, s.at}); } } }
     for (const Form1& t : toldForms) {  //the plural of omo is omini
       auto w = words.find(Lower(t.word));
       if (w == words.end() || w->second.empty()) { continue; }
-      uint32_t m = std::ranges::max_element(w->second, {}, [](const auto& p) { return p.second; })->first;
+      const uint32_t m = ToldOf(t);
       Feats f;
       for (const char* k : {"num", "det", "role", "tense", "neg", "mood", "person", "obj", "who", "ctrl", "verb", "aux", "pro", "count", "with", "asp", "few", "live", "inrel", "said", "acts", "after"}) { f[k] = ""; }
       if (ClassOf(m) == "verb") { f["tense"] = "PRESENT"; }
-      forms[FormsAs(m)].seen.push_back({m, Lower(t.word), f});
-      f[t.feat] = t.value;
-      forms[FormsAs(m)].seen.push_back({m, Lower(t.form), f});
+      std::vector<Forms::Seen>& seen = forms[FormsAs(m)].seen;
+      if (!std::ranges::any_of(seen, [&](const Forms::Seen& s) { return s.word == m && s.form == Lower(t.word); })) { seen.push_back({m, Lower(t.word), f}); }  //aller = to go: what form it is, it knows
+      //f[t.feat] = t.value;
+      for (auto& [k, v] : t.at) { f[k] = v; }
+      if (auto it = byOwn.find(m); it != byOwn.end()) { for (const char* k : {"ctrl", "live"}) { f[k] = it->second[k]; } }
+      seen.push_back({m, Lower(t.form), f});
     }
+    Paradigms();
     FormsTold();
     for (auto& [cls, fm] : forms) {
       if (!cls.starts_with("=")) { continue; }
@@ -1172,6 +1181,76 @@ struct Learned {
       tells += g.Mixed(a).first - g.Mixed(b).first;
     }
     return tells >= GENDERED && tells * GENDERED_OF >= all;
+  }
+  uint32_t ToldOf(const Form1& t) const {  //what a word told to have a form means: what both are known to, a verb before a tense's own word (va: going)
+    auto w = words.find(Lower(t.word)), f = words.find(Lower(t.form));
+    uint32_t m = 0;
+    int best = -1;
+    if (w == words.end()) { return 0; }
+    for (auto& [x, n] : w->second) {
+      const int s = n + (Tag(x).empty() ? 100000 : 0) + (f != words.end() && f->second.contains(x) ? 1000000 : 0);
+      if (s > best) { best = s; m = x; }
+    }
+    return m;
+  }
+  //A verb with forms told of, one of them a tense's own word (va): its others in the present are that tense's words too (vais)
+  void ToldHelps(Links& links) {
+    std::map<uint32_t, std::set<std::string>> now;
+    for (const Form1& t : toldForms) {
+      auto k = t.at.find("tense");
+      const uint32_t m = ToldOf(t);
+      if (m && k != t.at.end() && k->second == "PRESENT" && ClassOf(m) == "verb") { now[m].insert(Lower(t.form)); }
+    }
+    for (auto& [m, fs] : now) {
+      if (fs.size() < SHARED) { continue; }
+      for (auto& [g, ws] : links) {
+        if (Tag(g).empty() || Tag(g) == "PRESENT" || ws.contains(ONE) || std::ranges::none_of(fs, [&](const std::string& f) { return ws.contains(f); })) { continue; }
+        for (const std::string& f : fs) { ws.insert(f); words[f].insert({g, 1}); }
+        ws.insert(ONE);
+      }
+    }
+  }
+  /* A tense's own word that is a verb's too (va: going, and what's about to be; ont: having, and the past) has that verb's
+     forms: one said, or told of, as the verb's (vas is the second person singular of aller) is the helper's there as well.
+     It's the verb where they share SHARED forms or more (all, if fewer were heard) and never differ, by person and number */
+  static constexpr size_t SHARED = 2;
+  void Paradigms() {
+    auto verbs = forms.find("verb");
+    if (verbs == forms.end()) { return; }
+    using Who = std::pair<std::string, std::string>;
+    auto who = [](const Forms::Seen& s) { return Who{Choice::Of(s.at, "person"), Choice::Of(s.at, "num")}; };
+    std::map<uint32_t, std::map<Who, std::set<std::string>>> of;  //in the present, of a verb alone
+    for (const Forms::Seen& s : verbs->second.seen) { if (Choice::Of(s.at, "tense") == "PRESENT" && Choice::Of(s.at, "aux").empty()) { of[s.word][who(s)].insert(s.form); } }
+    for (auto& [cls, fm] : forms) {
+      if (cls[0] != '=' || cls == "=TENSE" || fm.seen.empty()) { continue; }
+      std::map<uint32_t, std::map<Who, std::set<std::string>>> mine;
+      std::map<uint32_t, Forms::Seen> like;
+      for (const Forms::Seen& s : fm.seen) { mine[s.word][who(s)].insert(s.form); like.insert({s.word, s}); }
+      for (auto& [w, cs] : mine) {
+        for (auto& [v, vs] : of) {
+          std::set<std::string> shared;
+          bool differ = false;
+          for (auto& [c, fs] : cs) {
+            auto it = vs.find(c);
+            if (it == vs.end()) { continue; }
+            bool any = false;
+            for (const std::string& f : fs) { if (it->second.contains(f)) { shared.insert(f); any = true; } }
+            differ = differ || !any;
+          }
+          if (differ || shared.size() < std::min(SHARED, cs.size())) { continue; }
+          for (auto& [c, fs] : vs) {
+            if (cs.contains(c)) { continue; }
+            Forms::Seen s = like.at(w);
+            s.form = *fs.begin();
+            s.at["person"] = c.first;
+            s.at["num"] = c.second;
+            for (const char* k : {"ctrl", "gen", "live"}) { s.at[k] = ""; }
+            fm.seen.push_back(s);
+          }
+          break;
+        }
+      }
+    }
   }
   //What's told of a kind of word (KINDS OF WORDS), for its forms to go by
   void KindTold(const std::string& cls, Forms& fm) {
@@ -1574,6 +1653,9 @@ struct Learned {
     }
     std::set<std::string> taught;  //these mean something else only if it's clear
     for (auto& [w, ms] : known) { taught.insert(w); }
+    for (const Form1& f : toldForms) {  //vas is the second person singular of aller: a word for going, as aller is
+      if (auto k = known.find(Lower(f.word)); k != known.end()) { known[Lower(f.form)].insert(k->second.begin(), k->second.end()); }
+    }
     mute.clear();
     {  //ta, him, there whenever his is meant and he's not: it's his too (ta de gou)
       std::map<std::pair<std::string, uint32_t>, std::pair<int, int>> by;  //a word, whose: lessons with both; with the word, not him
@@ -2159,6 +2241,7 @@ struct Learned {
       for (const std::string& w : helpers) { if (auto it = words.find(w); it != words.end()) { const std::map<uint32_t, int> had1 = it->second; for (auto& [p, n] : share) { if (n >= IDLE_SHARE && had1.contains(p.first)) { it->second.insert({p.second, 1}); } } } }
     }
     Rooted(left, links);
+    ToldHelps(links);
     for (auto& [w, ms] : words) { for (auto& [m, n] : ms) { saidAs[m][w] += n; } }
     best.clear();
     formedTags = FormedOf(links);
@@ -2240,7 +2323,6 @@ struct Learned {
      And what neither says is worked out (Supply): the orders of parts heard in some constructions hold in those not heard
      (a verb with no object, a place with an object there), so each lesson says something of all; no word for the, or for
      now, and it's left unsaid */
-  struct Form1 { std::string word, feat, value, form; };
   struct Mark { std::string word, what; int side = 0; };  //what: a tag, or not; side: -1 first, 1 last, 0 not told
   std::set<std::pair<std::string, std::string>> before;    //parts: verb subject object adjective noun article preposition place not
   std::vector<Form1> toldForms;
@@ -3076,9 +3158,18 @@ struct Learned {
         if (!order.contains(y < o ? y + "|" + o : std::string(o) + "|" + y)) { if (n > 0) { first(o, y); } else { first(y, o); } }
       }
     }
-    static const std::vector<std::string> outer = {"@QUESTION", "@PAST", "@PRESENT", "@FUTURE", "not", "modal", "@PERFECT", "@PROGRESSIVE"};  //what no lesson shows of which is round which
+    static const std::vector<std::string> outer = {"@QUESTION", "@PAST", "@PRESENT", "@FUTURE", "not", "modal", "@PROSPECTIVE", "@PERFECT", "@PROGRESSIVE"};  //what no lesson shows of which is round which
     for (size_t i = 0; i < outer.size(); i++) { for (size_t j = i + 1; j < outer.size(); j++) { if (!nests.contains(outer[i] + ">" + outer[j]) && !nests.contains(outer[j] + ">" + outer[i])) { nests[outer[i] + ">" + outer[j]] = 1; } } }
-    for (const Form1& f : toldForms) { if (f.feat == "tense" || (f.feat == "num" && f.value == "PLURAL")) { tags.insert("@" + f.value); } }
+    for (auto& [k, n] : std::map<std::string, int>(nests)) {  //she's going to go to the garden: what a phrase is inside of for one tense's word it is for any not heard with one
+      const size_t at = k.find('>');
+      if (k[at + 1] != 'P' || (!k.starts_with("@PRESENT>") && !k.starts_with("@PAST>"))) { continue; }
+      const std::string y = k.substr(at + 1);
+      for (const std::string& o : outer) { if (o[0] == '@' && !nests.contains(o + ">" + y) && !nests.contains(y + ">" + o)) { nests[o + ">" + y] = 1; } }
+    }
+    for (const Form1& f : toldForms) {
+      if (auto t = f.at.find("tense"); t != f.at.end()) { if (When(t->second)) { tags.insert("@" + t->second); } }
+      else if (auto n = f.at.find("num"); n != f.at.end() && n->second == "PLURAL" && !f.at.contains("person")) { tags.insert("@PLURAL"); }
+    }
     for (const End1& e : toldEnds) { if (e.feat == "tense" || (e.feat == "num" && e.cls == "kind")) { tags.insert("@" + e.value); } }
     for (const std::string& y : tags) {
       if (!said.contains(y)) { said[y].seen.push_back({{}, ""}); }  //by a form alone
@@ -3658,6 +3749,7 @@ struct Learned {
   }
   std::string Composed(uint32_t t) {
     Fit();
+    if (Leaf(t)) { for (const Lesson& l : lessons) { if (l.term == t && l.toks.size() == 1) { return l.toks[0]; } } }  //to go: aller, the word it was taught by
     Forming with(formedTags);
     t = InWords(t);
     Bag lacks;

@@ -56,7 +56,7 @@ IMPERATIVE             es     s    -
 IMPERATIVE             as     s    -
 IMPERATIVE             *      -    -
 IMPERATIVE/2p          *      -    -
-//The simple future (il mangera), read; aller's is said (il va manger). Irregular stems: irregular.txt
+//The simple future (il mangera). Irregular stems: irregular.txt
 FUTURE/1               re     e    ai
 FUTURE/1               r      -    ai
 FUTURE/2               re     e    as

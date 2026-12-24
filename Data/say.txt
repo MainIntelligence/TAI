@@ -111,3 +111,8 @@ it was necessary to eat => It was necessary to eat.
 is it necessary to eat? => Is it necessary to eat?
 Mary would have to eat => Mary would have to eat.
 do not give me the book => Do not give me the book.
+
+he is going to eat the apple => He is going to eat the apple.
+is she going to sleep? => Is she going to sleep?
+he was not going to eat => He was not going to eat.
+I am going to have to go => I am going to have to go.

@@ -540,3 +540,15 @@ a girl called Mary ran => PAST(run(APPOS(a(girl), Mary*)))
 the snow was as cold as ice => PAST(be(the(snow), as(cold, ice*)))
 one morning they ran => on(PAST(run(they)), one(morning))
 they ran a race => PAST(run(they, a(race)))
+
+//What's about to be, or was (Parser.h PROSPECT): not a going somewhere, and nearer than will
+he is going to sleep => PRESENT(PROSPECTIVE(sleep(he)))
+he is not going to eat the apple => PRESENT(not(PROSPECTIVE(eat(he, the(apple)))))
+what are you going to eat? => QUESTION(PRESENT(PROSPECTIVE(eat(you, what))))
+he was going to eat the apple => PAST(PROSPECTIVE(eat(he, the(apple))))
+he goes to eat the apple => to(PRESENT(go(he)), eat(he, the(apple)))
+he is going to have to go => PRESENT(PROSPECTIVE(must(go(he))))
+he is going to be eaten by the wolf => PRESENT(PROSPECTIVE(eat(the(wolf*), he)))
+//A passive's subject is said in the subject form
+he was eaten => PAST(eat(_, he))
+will he be eaten by the wolf? => QUESTION(FUTURE(eat(the(wolf*), he)))

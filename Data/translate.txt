@@ -25,7 +25,11 @@ en: the very big dog ran => fr: Le très grand chien a couru.
 fr: la très petite fille est heureuse => en: The very small girl is happy.
 //Persons: the verb's form by its subject (irregular.txt PRESENT/1p, morphology.txt)
 fr: nous sommes heureux => en: We are happy.
-en: we will eat => fr: Nous allons manger.
+en: we will eat => fr: Nous mangerons.
+en: we are going to eat => fr: Nous allons manger.
+en: she will go to the garden => fr: Elle ira au jardin.
+en: he was going to eat the apple => fr: Il allait manger la pomme.
+fr: elle va aller au jardin => en: She is going to go to the garden.
 en: he can swim => fr: Il peut nager.
 en: the dogs eat the apples => fr: Les chiens mangent les pommes.
 //Sounds: elision and contraction, written and heard (grammar.txt elided, contracted)
