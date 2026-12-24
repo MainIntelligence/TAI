@@ -1,0 +1,27 @@
+//The boy who cried wolf, in plain words (World.h TRUST, MORALS): what he said that wasn't so, what they made of it, and
+//what came of that. Each step is known by the one before it
+Once upon a time there was a boy. The boy watched the sheep of the village. The boy was bored.
+He shouted that a wolf was chasing the sheep. The villagers ran to the hill to help him. There was no wolf.
+The boy laughed at the villagers.
+The next day the boy shouted that a wolf was chasing the sheep. The villagers ran to the hill again. There was no wolf.
+The villagers were angry.
+Then a wolf came to the hill. The boy shouted that a wolf was chasing the sheep.
+The villagers did not believe him. The villagers did not help him. The wolf ate the sheep. The boy cried.
+
+? did the boy lie? => Yes, there was no wolf.
+= Yes, the boy knew there was no wolf.
+? why did the villagers not believe the boy? => because he had said there was a wolf when there was none
+= The villagers did not believe the boy because the boy shouted the wolf was chasing the village's sheep the next day and there was no wolf.
+? why did the villagers not help the boy? => because they did not believe him
+= The villagers did not help the boy because the villagers did not believe the boy.
+? why did the boy cry? => because the wolf ate the sheep
+= The boy cried because the wolf ate the village's sheep.
+? why were the villagers angry? => because the boy laughed at them, and lied
+= The villagers were probably angry because the boy laughed at the villagers.
+? who ate the sheep? => The wolf.
+= The wolf.
+? was there a wolf? => Not at first; in the end there was.
+? why did the boy shout? => because he was bored
+? what is the moral of the story? => Nobody believes a liar, even when he tells the truth.
+= You should not lie because people may not believe you.
+? should I lie? => No.

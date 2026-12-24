@@ -726,14 +726,20 @@ struct Parser {
     Term n = c.k == TK::App && c.args.size() == 4 && NodeOfSym(c.args[0]) == CORE(calling) ? terms.Get(c.args[2]) : Term{};
     return n.k == TK::App && NodeOfSym(n.args[0]) == CORE(and_) && IsNameSym(n.args[1]) && !IsNameSym(n.args.back());
   }
-  //Is t a time with a determiner that picks one, not the or a: one morning, some day, that night, every spring?
+  //Is t a time with a determiner that picks one, not the or a: one morning, some day, that night, every spring? Or the, and which: the next day, the third night
   static bool TimePhrase(uint32_t t) {
     Term x = terms.Get(t);
     if (x.k != TK::App || x.args.size() != 2) { return false; }
     uint32_t d = NodeOfSym(x.args[0]);
-    if (!d || tree.BranchNode(d) != CORE(determiner) || d == CORE(the) || d == CORE(a)) { return false; }
+    if (!d || tree.BranchNode(d) != CORE(determiner) || d == CORE(a)) { return false; }
     Term n = terms.Get(x.args[1]);
-    while (n.k == TK::App && n.args.size() == 2) { n = terms.Get(n.args[1]); }
+    bool which = d != CORE(the);
+    while (n.k == TK::App && n.args.size() == 2) {
+      const uint32_t q = NodeOfSym(n.args[0]);
+      which = which || (q && tree.Flag(q, "picks")) || (terms.Get(n.args[0]).k == TK::Sym && lex.OrdinalOf(syms.Name(terms.Get(n.args[0]).v)) >= 0);
+      n = terms.Get(n.args[1]);
+    }
+    if (!which) { return false; }
     return n.k == TK::Sym && n.s && CORE(time_thing) && tree.IsAnc(tree.senses[n.s].node, CORE(time_thing));
   }
   //Is t a word of type class cls (wh: who, what)?
