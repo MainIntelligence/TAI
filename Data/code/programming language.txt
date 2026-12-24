@@ -1,0 +1,62 @@
+/* What programming languages have in common, each its own way where its own file says so (Data/code/<language>.txt; Code.h
+   ROWS): every language under one in the tree starts from its rows. One a line, read both ways:
+       CATEGORY LEVEL: PARTS = MEANING
+     PARTS    words and marks as written, spaces as they're written ("[" and "]" in quotes); <end>, what ends a statement in
+              this language; <S: action> and <S: statement*>, a block of it, marked as this language marks blocks;
+              [X: value 13] a slot: a category, at least that level; [X: value*,] any number with commas between, + one at least
+     LEVEL    how tightly it binds: higher is tighter. A slot at its start is of its level, one at its end the next up
+              (a - b - c is (a - b) - c), one in the middle any
+     MEANING  concepts under computing, by key, over the slots; X... all of them
+   Of the rows that fit a text, the one that goes furthest is read (the first of those that go as far). Of the rows that say a meaning, the first is how it's written when nothing says otherwise.
+   A row with the same category and parts as one above in the tree is instead of it; remove CATEGORY: PARTS takes it away */
+comments: //
+comments: /* */
+text: "
+character: '
+
+program: [S: item*] = whole-program(S...)
+item: [S: statement] = S
+statement: [A: action] = A
+
+//Doing things
+action: [S: step]<end> = S
+action: print([X: value])<end> = show(X)
+action: if ([Q: value]) [A: statement] else [B: statement] = if-then(Q, A, B)
+action: if ([Q: value]) [A: statement] = if-then(Q, A)
+action: while ([Q: value]) [A: statement] = while-loop(Q, A)
+action: break<end> = stop-loop
+action: continue<end> = next-round
+action: return [V: value]<end> = give-back(V)
+action: return<end> = give-back
+//a block of one action is the action, { x; }; of a declaration too it isn't: what's declared ends with it
+action: <S: action> = S
+action: <S: statement*> = block-of(S...)
+action: <end> = do-nothing
+
+//Changing a variable
+step: [X: value 13] = [V: value 2] = set-to(X, V)
+step: [X: value 13] += [V: value 2] = change-by(sum-of, X, V)
+step: [X: value 13] -= [V: value 2] = change-by(difference-of, X, V)
+step: [X: value 13] *= [V: value 2] = change-by(product-of, X, V)
+step: [V: value] = V
+
+//Values, tightest last
+value 2: [A: value] || [B: value] = either-true(A, B)
+value 3: [A: value] && [B: value] = both-true(A, B)
+value 7: [A: value] == [B: value] = equal-to(A, B)
+value 7: [A: value] != [B: value] = unequal-to(A, B)
+value 8: [A: value] < [B: value] = less-than(A, B)
+value 8: [A: value] > [B: value] = more-than(A, B)
+value 8: [A: value] <= [B: value] = at-most(A, B)
+value 8: [A: value] >= [B: value] = at-least(A, B)
+value 10: [A: value] + [B: value] = sum-of(A, B)
+value 10: [A: value] - [B: value] = difference-of(A, B)
+value 11: [A: value] * [B: value] = product-of(A, B)
+value 13: -[A: value] = negative-of(A)
+value 13: ![A: value] = not-true(A)
+value 15: [F: name]([A: value 1*,]) = call(F, A...)
+value 99: [N: number] = N
+value 99: [S: text] = S
+value 99: [C: character] = C
+value 99: [X: name] = X
+value 99: ([V: value]) = V

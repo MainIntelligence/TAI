@@ -1,0 +1,940 @@
+#pragma once
+#include <algorithm>
+#include <cctype>
+#include <fstream>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+#include "Tree.h"
+
+/******************** COMPUTER LANGUAGES ***********************/
+/* Reads a program's text into its meaning, and writes a meaning as text (docs/superpowers/specs, computer languages design).
+   One reader and one writer for every language. What a language's are is in two places:
+     ROWS   Data/code/<language>.txt: its forms, each beside what it means, had from those above it in the tree
+            (Data/code/programming language.txt tells how a row is written)
+     FACTS  the tree's (statement ending, block marking): what <end> and <S: statement*> are in this language, a mark
+            (Data/code/marks.txt), a newline, or indentation
+   So a language only told of (Zed uses periods. Zed uses indentation) is read by what it shares with those above it.
+   What a program means is a term of concepts under computing; how it was written, where that isn't the first way in the
+   rows, is kept beside it (CodeMark: which form, comments), as Flavor.h does for sentences. Reading ends by writing it
+   back: the same marks and words, or it isn't read. Types aren't checked here, nor names looked for */
+
+//How one place of a program was written. where: the slots down to it (S0.A.V, ^ through one that is all its row means)
+struct CodeMark {
+  std::string where, what, val;  //what: form (val: its row), or a comment: after (on the line of the word before), before (on that of the word after), above (its own line)
+  bool operator==(const CodeMark&) const = default;
+};
+struct Program {
+  std::string lang;
+  uint32_t term = 0;            //0: not read, err says why
+  std::vector<CodeMark> marks;
+  std::string err;
+};
+
+struct CodeLang {
+  struct Part {
+    enum K { FIXED, END, SLOT, BLOCK } k = FIXED;
+    std::string s;       //the mark or word; a slot's name (N T for a declared one: the name, and its type)
+    int cat = -1, lvl = -1;
+    bool list = false, some = false, comma = false, shared = false;  //*, +, commas between, the type said once for all
+    bool sp = false;     //a space before it
+  };
+  struct Row {
+    int cat = 0, lvl = 99;
+    std::vector<Part> parts;
+    uint32_t mean = 0;   //slots as symbols (SlotSym), concepts as words
+    bool left = false;   //starts with its own category: a - b, a[i]
+    std::string pass;    //the slot that's all it means: (x) is x
+    std::string key;     //category and parts, slots' names aside: what's replaced by a row below in the tree
+    std::string text;    //its parts, as a mark names it
+  };
+  std::string name, dir, err;
+  std::vector<std::string> cats;               //category names by number
+  std::vector<Row> rows;                       //its own first, then those had from above
+  std::vector<std::vector<int>> of;            //category => its rows, in order
+  std::set<std::string> marks, words;          //every fixed mark and word
+  std::vector<std::pair<std::string, std::string>> comments;  //what starts and what ends one ("": the line's end)
+  char text = 0, character = 0;                //what's round a text, a character
+  struct Around { std::string s; bool before = false; uint32_t concept_ = 0; Part slot; };
+  std::vector<Around> around;                  //what goes round a declared name: * before, [L] after
+  std::string end, open, close, endname;       //FACTS: marks; endname: how the ending is called, for errors
+  bool newline = false, indent = false;        //statements end with the line; blocks are indented
+
+  /******************** LOADING ***********************/
+  bool Fail(const std::string& e) { if (err.empty()) { err = e; } return false; }
+  int Cat(const std::string& n) {
+    for (int i = 0; i < cats.size(); i++) { if (cats[i] == n) { return i; } }
+    cats.push_back(n);
+    return cats.size() - 1;
+  }
+  static bool IsWordy(const std::string& w) { return !w.empty() && (std::isalnum((unsigned char)w[0]) || w[0] == '_' || (unsigned char)w[0] >= 0x80); }
+  static bool Letter(char c) { return std::isalnum((unsigned char)c) || c == '_' || (unsigned char)c >= 0x80; }
+  static uint32_t SlotSym(const std::string& n) { return MkSym(syms.Get("\x01" + n)); }
+  static std::string SlotName(uint32_t t) {  //the slot t stands for ("..." after it: all of them), "" if none
+    const Term x = terms.Get(t);
+    if (x.k != TK::Sym || x.s) { return ""; }
+    const std::string n = syms.Name(x.v);
+    return n.starts_with("\x01") ? n.substr(1) : "";
+  }
+  static uint32_t Concept(const std::string& key) {  //the word of a concept under computing, 0 if none
+    for (uint32_t s : tree.SensesOf(key)) { if (CORE(computing) && tree.nodes[tree.senses[s].node].live && tree.IsAnc(tree.senses[s].node, CORE(computing))) { return MkWord(tree.senses[s].sym, s); } }
+    return 0;
+  }
+  static std::string Trim(std::string s) {
+    while (!s.empty() && std::isspace((unsigned char)s.back())) { s.pop_back(); }
+    size_t i = 0;
+    while (i < s.size() && std::isspace((unsigned char)s[i])) { i++; }
+    return s.substr(i);
+  }
+
+  //A slot's inside: X: value 13*, or D: declaring+, shared
+  bool ReadSlot(const std::string& in, Part& p) {
+    const size_t c = in.find(':');
+    p.s = Trim(in.substr(0, c));
+    std::string r = Trim(in.substr(c + 1));
+    if (r.ends_with(", shared")) { p.shared = true; r.resize(r.size() - 7); }
+    if (r.ends_with(",")) { p.comma = true; r.pop_back(); }
+    if (r.ends_with("*") || r.ends_with("+")) { p.list = true; p.some = r.back() == '+'; r.pop_back(); }
+    r = Trim(r);
+    if (const size_t sp = r.rfind(' '); sp != std::string::npos && std::isdigit((unsigned char)r[sp + 1])) { p.lvl = std::stoi(r.substr(sp + 1)); r = r.substr(0, sp); }
+    if (r.empty()) { return false; }
+    p.cat = Cat(r);
+    return true;
+  }
+  bool ReadParts(const std::string& s, std::vector<Part>& out) {
+    bool sp = false;
+    for (size_t i = 0; i < s.size();) {
+      if (s[i] == ' ') { sp = true; i++; continue; }
+      Part p;
+      p.sp = sp && !out.empty();
+      sp = false;
+      const bool slot = s[i] == '[' && i + 1 < s.size() && std::isupper((unsigned char)s[i + 1]);
+      const bool block = s[i] == '<' && i + 2 < s.size() && std::isupper((unsigned char)s[i + 1]) && s[i + 2] == ':';
+      if (s.compare(i, 5, "<end>") == 0) { p.k = Part::END; i += 5; }
+      else if (slot || block) {
+        const size_t e = s.find(slot ? ']' : '>', i);
+        p.k = slot ? Part::SLOT : Part::BLOCK;
+        if (e == std::string::npos || s.find(':', i) > e || !ReadSlot(s.substr(i + 1, e - i - 1), p)) { return false; }
+        i = e + 1;
+      }
+      else if (s[i] == '"') {
+        const size_t e = s.find('"', i + 1);
+        if (e == std::string::npos || e == i + 1) { return false; }
+        p.s = s.substr(i + 1, e - i - 1);
+        i = e + 1;
+      }
+      else {
+        size_t e = i + 1;
+        if (Letter(s[i])) { while (e < s.size() && Letter(s[e])) { e++; } }
+        else if (!std::strchr("(){};,", s[i])) {  //these always stand alone
+          while (e < s.size() && !Letter(s[e]) && !std::strchr(" \"(){};,", s[e]) && !(s[e] == '[' && e + 1 < s.size() && std::isupper((unsigned char)s[e + 1])) && s.compare(e, 5, "<end>") != 0) { e++; }
+        }
+        p.s = s.substr(i, e - i);
+        i = e;
+      }
+      out.push_back(p);
+    }
+    return true;
+  }
+  //A meaning: key(a, b...), a slot, a number; slots: those the row has
+  uint32_t ReadMeaning(const std::string& s, size_t& i, const std::set<std::string>& slots, std::string& bad) {
+    while (i < s.size() && s[i] == ' ') { i++; }
+    size_t e = i;
+    while (e < s.size() && !std::strchr("(), ", s[e])) { e++; }
+    const std::string w = s.substr(i, e - i);
+    i = e;
+    uint32_t h = 0;
+    if (std::string n = w.ends_with("...") ? w.substr(0, w.size() - 3) : w; slots.contains(n)) { h = SlotSym(w); }
+    else if (!w.empty() && std::isdigit((unsigned char)w[0])) { h = MkSym(syms.Get(w)); }
+    else { h = Concept(w); }
+    if (!h) { bad = "no concept " + w + " under computing"; return 0; }
+    if (i >= s.size() || s[i] != '(') { return h; }
+    std::vector<uint32_t> a;
+    for (i++; i < s.size() && s[i] != ')';) {
+      const uint32_t x = ReadMeaning(s, i, slots, bad);
+      if (!x) { return 0; }
+      a.push_back(x);
+      while (i < s.size() && (s[i] == ' ' || s[i] == ',')) { i++; }
+    }
+    if (i >= s.size()) { bad = "no )"; return 0; }
+    i++;
+    return MkApp(h, a);
+  }
+  static void SlotsIn(uint32_t t, std::set<std::string>& out) {
+    if (std::string n = SlotName(t); !n.empty()) { out.insert(n.ends_with("...") ? n.substr(0, n.size() - 3) : n); }
+    const Term x = terms.Get(t);
+    if (x.k == TK::App) { for (uint32_t a : x.args) { SlotsIn(a, out); } }
+  }
+
+  //One line of a file; own: rows of the languages below it read so far, by key (those above are replaced)
+  bool ReadLine(const std::string& line, std::set<std::string>& below, std::set<std::string>& here) {
+    if (line == "not yet") { return Fail("I can't read or write " + name + " yet"); }
+    const bool gone = line.starts_with("remove ");
+    const std::string s = gone ? line.substr(7) : line;
+    const size_t c = s.find(':');
+    if (c == std::string::npos) { return Fail("needs CATEGORY: PARTS = MEANING"); }
+    std::string cat = Trim(s.substr(0, c));
+    const size_t eq = s.rfind(" = ");
+    if (!gone && eq == std::string::npos) {  //what isn't a form: comments, texts
+      const std::string v = Trim(s.substr(c + 1));
+      if (cat == "comments") { const size_t sp = v.find(' '); comments.push_back({v.substr(0, sp), sp == std::string::npos ? "" : Trim(v.substr(sp))}); return true; }
+      if (cat == "text" && v.size() == 1) { if (!text) { text = v[0]; } return true; }
+      if (cat == "character" && v.size() == 1) { if (!character) { character = v[0]; } return true; }
+      return Fail("no meaning, or not known: " + cat);
+    }
+    Row r;
+    if (const size_t sp = cat.rfind(' '); sp != std::string::npos && std::isdigit((unsigned char)cat[sp + 1])) { r.lvl = std::stoi(cat.substr(sp + 1)); cat = cat.substr(0, sp); }
+    r.cat = Cat(cat);
+    r.text = Trim(eq == std::string::npos || eq < c ? s.substr(c + 1) : s.substr(c + 1, eq - c));
+    if (!ReadParts(r.text, r.parts)) { return Fail("can't read " + r.text); }
+    r.key = cat;
+    for (const Part& p : r.parts) { r.key += p.k == Part::FIXED ? "\n" + p.s : p.k == Part::END ? "\nend" : std::string(p.k == Part::SLOT ? "\n[" : "\n<") + cats[p.cat] + (p.list ? "*" : "") + (p.comma ? "," : ""); }
+    if (below.contains(r.key)) { return true; }  //its own way
+    here.insert(r.key);
+    if (gone) { return true; }
+    std::string bad;
+    size_t at = eq + 3;
+    if (cat == "declared") {  //what goes round a name: * = pointer-to
+      Around a;
+      a.concept_ = ReadMeaning(s, at, {}, bad);
+      a.before = r.parts.size() == 1;
+      if (!a.concept_) { return Fail(bad); }
+      if (r.parts.empty() || r.parts[0].k != Part::FIXED || (!a.before && (r.parts.size() != 3 || r.parts[1].k != Part::SLOT || r.parts[2].k != Part::FIXED))) { return Fail("a mark before the name, or a slot between two after it"); }
+      a.s = r.parts[0].s;
+      if (!a.before) { a.slot = r.parts[1]; a.slot.s = r.parts[2].s; }
+      for (const Part& p : r.parts) { if (p.k == Part::FIXED) { marks.insert(p.s); } }
+      around.push_back(a);
+      return true;
+    }
+    std::set<std::string> slots, used;
+    for (int i = 0; i < r.parts.size(); i++) {
+      Part& p = r.parts[i];
+      if (p.k == Part::FIXED) { (IsWordy(p.s) ? words : marks).insert(p.s); }
+      if (p.k != Part::SLOT && p.k != Part::BLOCK) { continue; }
+      std::stringstream ns(p.s);
+      for (std::string n; ns >> n;) { if (!slots.insert(n).second) { return Fail("two slots " + n); } }
+      if (p.lvl < 0) { p.lvl = p.cat != r.cat || p.k == Part::BLOCK ? 0 : i == 0 ? r.lvl : i + 1 < r.parts.size() ? 0 : r.parts[0].k == Part::SLOT && r.parts[0].cat == r.cat ? r.lvl + 1 : r.lvl; }
+    }
+    r.left = !r.parts.empty() && r.parts[0].k == Part::SLOT && !r.parts[0].list && r.parts[0].cat == r.cat;
+    r.mean = ReadMeaning(s, at, slots, bad);
+    if (!r.mean) { return Fail(bad); }
+    SlotsIn(r.mean, used);
+    if (used != slots) { return Fail("a slot isn't in both its form and its meaning"); }
+    if (std::string n = SlotName(r.mean); !n.ends_with("...")) { r.pass = n; }
+    if (r.left && !r.pass.empty()) { return Fail("means only what it starts with"); }
+    rows.push_back(r);
+    return true;
+  }
+  bool ReadFile(const std::string& path, std::set<std::string>& below) {
+    std::ifstream in(path);
+    if (!in) { return true; }  //nothing of its own
+    std::set<std::string> here;
+    std::string line;
+    bool note = false;
+    for (int n = 1; std::getline(in, line); n++) {
+      line = Trim(line);
+      if (note || line.starts_with("/*")) { note = line.find("*/") == std::string::npos; continue; }
+      if (line.empty() || line.starts_with("//")) { continue; }
+      if (!ReadLine(line, below, here)) { if (line != "not yet") { err = path + ":" + std::to_string(n) + ": " + err; } return false; }
+    }
+    below.insert(here.begin(), here.end());
+    return true;
+  }
+
+  /******************** FACTS ***********************/
+  //The mechanism a language has for one of its slots (statement ending => semicolon), its own or the nearest above's
+  static uint32_t Fact(uint32_t lang, uint32_t key) {
+    if (!key) { return 0; }
+    for (const SlotEntry& sl : tree.SlotEntries(lang, key)) {
+      if (!sl.val || !sl.sure.Believed() || sl.share.None()) { continue; }
+      uint32_t t = sl.val;
+      while (terms.Get(t).k == TK::App && terms.Get(t).args.size() == 2) { t = terms.Get(t).args[1]; }  //PLURAL(semicolon), a(period)
+      if (const Term x = terms.Get(t); x.k == TK::Sym && x.s) { return tree.senses[x.s].node; }
+    }
+    return 0;
+  }
+  bool ReadFacts(uint32_t lang) {
+    const uint32_t e = Fact(lang, CORE(statement_ending)), b = Fact(lang, CORE(block_marking));
+    newline = e && e == CORE(newline);
+    indent = b && b == CORE(indentation);
+    endname = e ? tree.Name(e) : "";
+    std::ifstream in(dir + "/code/marks.txt");
+    for (std::string line; std::getline(in, line);) {
+      const size_t c = line.find(':');
+      if (c == std::string::npos || line.starts_with("/") || line.starts_with(" ")) { continue; }
+      std::string bad;
+      const uint32_t n = tree.Find(line.substr(0, c), bad);
+      std::stringstream v(line.substr(c + 1));
+      if (n && n == e) { v >> end; }
+      if (n && n == b) { v >> open >> close; }
+    }
+    if (end.empty() && !newline) { return Fail("I don't know what ends a statement in " + name); }
+    if (close.empty() && !indent) { return Fail("I don't know what marks a block in " + name); }
+    for (const std::string& m : {end, open, close}) { if (!m.empty()) { marks.insert(m); } }
+    return true;
+  }
+
+  //lang: its node in the tree. Rows are read from it up, so its own come first
+  bool Load(const std::string& data, uint32_t lang) {
+    dir = data;
+    name = tree.Name(lang);
+    for (const char* c : {"name", "new type", "type name", "number", "text", "character", "declared"}) { Cat(c); }
+    std::set<std::string> below;
+    for (uint32_t n = lang; n; n = tree.nodes[n].parent) { if (!ReadFile(dir + "/code/" + tree.Name(n) + ".txt", below)) { return false; } }
+    if (rows.empty()) { return Fail("I don't know how anything is written in " + name); }
+    of.assign(cats.size(), {});
+    for (int i = 0; i < rows.size(); i++) { of[rows[i].cat].push_back(i); }
+    for (const auto& [a, b] : comments) { if (a.empty()) { return Fail("a comment needs a mark"); } }
+    return ReadFacts(lang);
+  }
+  enum Leaf { NAME, NEWTYPE, TYPENAME, NUMBER, TEXT, CHARACTER, DECLARED, LEAVES };
+
+  /******************** WORDS OF A TEXT ***********************/
+  struct Tok {
+    enum K { WORD, NUM, QUOTED, MARK, NEWLINE, IN, OUT, EOT } k = WORD;
+    std::string s;
+    int line = 1;
+  };
+  struct Note { std::string s; int before = 0; bool after = false, own = false; };  //a comment; before: the word it's before; after: on the line of the one before; own: nothing after it on its line
+  std::string Longest(const std::string& t, size_t i) const {  //the longest mark at i
+    for (size_t n = std::min<size_t>(4, t.size() - i); n > 0; n--) { if (marks.contains(t.substr(i, n))) { return t.substr(i, n); } }
+    return "";
+  }
+  //Does the text so far end with a block's mark? The line's end after it ends no statement (PROBLEM: struct P { } does)
+  bool Edge(const std::vector<Tok>& out) const { return !out.empty() && out.back().k == Tok::MARK && !close.empty() && (out.back().s == open || out.back().s == close); }
+  bool Tokenize(const std::string& t, std::vector<Tok>& out, std::vector<Note>& notes) {
+    int line = 1, depth = 0;
+    size_t start = 0;                 //of the line
+    std::vector<int> ins = {0};       //columns of the blocks open
+    bool fresh = true;                //no word on this line yet
+    std::vector<int> owing;           //comments whose line's rest isn't known
+    auto at = [&]() { return "line " + std::to_string(line) + ": "; };
+    auto word = [&](Tok k) {
+      if (fresh && indent && depth == 0) {
+        int col = 0;
+        for (size_t j = start; j < t.size() && (t[j] == ' ' || t[j] == '\t'); j++) { col += t[j] == '\t' ? 8 - col % 8 : 1; }
+        if (col > ins.back()) { ins.push_back(col); out.push_back({Tok::IN, "", line}); }
+        while (col < ins.back()) { ins.pop_back(); out.push_back({Tok::OUT, "", line}); }
+        if (col != ins.back()) { return false; }
+      }
+      for (int n : owing) { notes[n].own = false; }
+      owing.clear();
+      for (Note& n : notes) { if (n.before < 0) { n.before = out.size(); } }
+      fresh = false;
+      out.push_back(std::move(k));
+      return true;
+    };
+    for (size_t i = 0; i < t.size();) {
+      const char c = t[i];
+      if (c == '\n') {
+        if (newline && !fresh && depth == 0 && !Edge(out)) { out.push_back({Tok::NEWLINE, "", line}); }
+        line++;
+        start = ++i;
+        fresh = true;
+        owing.clear();
+        continue;
+      }
+      if (std::isspace((unsigned char)c)) { i++; continue; }
+      bool note = false;
+      for (const auto& [a, b] : comments) {
+        if (t.compare(i, a.size(), a) != 0) { continue; }
+        size_t e = b.empty() ? t.find('\n', i) : t.find(b, i + a.size());
+        if (e == std::string::npos) { if (!b.empty()) { return Fail(at() + "a comment that isn't closed: needs " + b); } e = t.size(); }
+        e += b.size();
+        notes.push_back({Trim(t.substr(i, e - i)), -1, !fresh, true});
+        owing.push_back(notes.size() - 1);
+        for (; i < e; i++) { if (t[i] == '\n') { line++; } }
+        note = true;
+        break;
+      }
+      if (note) { continue; }
+      Tok k{Tok::MARK, "", line};
+      size_t e = i + 1;
+      if (std::isdigit((unsigned char)c)) { while (e < t.size() && Letter(t[e])) { e++; } k.k = Tok::NUM; k.s = t.substr(i, e - i); }  //FIX: decimals (stage 5)
+      else if (Letter(c)) { while (e < t.size() && Letter(t[e])) { e++; } k.k = Tok::WORD; k.s = t.substr(i, e - i); }
+      else if (c == text || c == character) {
+        while (e < t.size() && t[e] != c && t[e] != '\n') { e += t[e] == '\\' && e + 1 < t.size() && t[e + 1] != '\n' ? 2 : 1; }
+        if (e >= t.size() || t[e] != c) { return Fail(at() + "a quote that isn't closed: needs " + c); }
+        k.k = Tok::QUOTED;
+        k.s = t.substr(i, ++e - i);
+      }
+      else {
+        k.s = Longest(t, i);
+        if (k.s.empty()) { return Fail(at() + name + " has no mark " + c); }
+        e = i + k.s.size();
+      }
+      if (k.k == Tok::NUM && !std::ranges::all_of(k.s, [](char x) { return std::isdigit((unsigned char)x); })) { return Fail(at() + k.s + " is neither a number nor a name"); }
+      const std::string m = k.k == Tok::MARK ? k.s : "";
+      if (!word(k)) { return Fail(at() + "it's indented like no line above it"); }
+      if ((m == "(" || m == "[" || m == "{") && m != open) { depth++; }
+      if ((m == ")" || m == "]" || m == "}") && m != close && depth > 0) { depth--; }
+      i = e;
+    }
+    if (newline && !fresh && !Edge(out)) { out.push_back({Tok::NEWLINE, "", line}); }
+    while (ins.size() > 1) { ins.pop_back(); out.push_back({Tok::OUT, "", line}); }
+    for (Note& n : notes) { if (n.before < 0) { n.before = out.size(); } }
+    out.push_back({Tok::EOT, "", line});
+    return true;
+  }
+
+  /******************** READING ***********************/
+  /* Rows tried in order, the one that goes furthest taken, what's found at each place remembered. A row that starts with its own category (a - b) goes on
+     from what's been read, while its level allows. A piece keeps its row and what filled each slot, so how it was
+     written can be told from what it means */
+  struct Piece {
+    int row = -1, end = 0;               //row -1: a leaf, or a declared name
+    int tall = 1;                        //pieces within pieces
+    uint32_t term = 0;                   //declared: the name
+    uint32_t type = 0;                   //declared: its type
+    uint32_t base = 0;                   //...and what's said before the name
+    std::vector<std::vector<int>> in;    //by part (declared: the base, then each slot after the name)
+  };
+  std::vector<Piece> ps;
+  std::vector<Tok> toks;
+  std::map<std::tuple<int, int, int, uint32_t>, int> seen;  //category, level, place, type already said
+  std::map<std::string, int> types;                          //types named so far: where
+  int far = 0, deep = 0;                                     //how far any row got, and what would have gone on from there
+  std::vector<std::string> hoped;
+  static constexpr int TALLEST = 4000;
+  static constexpr int DEEPEST = 6000;                       //pieces within pieces, before it gives up (the stack)
+
+  void Hope(int at, const std::string& s) {
+    if (at < far) { return; }
+    if (at > far) { far = at; hoped.clear(); }
+    if (std::ranges::find(hoped, s) == hoped.end()) { hoped.push_back(s); }
+  }
+  bool IsName(const Tok& t) const { return t.k == Tok::WORD && !words.contains(t.s); }
+  bool IsType(const std::string& s, int at) const { auto it = types.find(s); return it != types.end() && it->second < at; }
+  int Add(Piece p) { ps.push_back(std::move(p)); return ps.size() - 1; }
+
+  int ReadLeaf(int cat, int at) {
+    const Tok& t = toks[at];
+    const bool ok = cat == NAME ? IsName(t) && !IsType(t.s, at) : cat == TYPENAME ? IsName(t) && IsType(t.s, at) : cat == NEWTYPE ? IsName(t) : cat == NUMBER ? t.k == Tok::NUM : t.k == Tok::QUOTED && t.s[0] == (cat == TEXT ? text : character);
+    if (!ok) { Hope(at, "a " + cats[cat]); return -1; }
+    if (cat == NEWTYPE) { types.try_emplace(t.s, at); }
+    Piece p;
+    p.end = at + 1;
+    p.term = MkSym(syms.Get(t.s));
+    return Add(p);
+  }
+  //Is the mark s at place at?
+  bool At(int at, const std::string& s) const { return (toks[at].k == Tok::MARK || toks[at].k == Tok::WORD) && toks[at].s == s; }
+
+  /* DECLARED: a type, and a name with marks round it, read from the name out: int *a[3] is an array of three pointers
+     said: the type said once for several (int a, *b) */
+  int ReadDeclared(int at, uint32_t said) {
+    Piece p;
+    p.in.resize(1);
+    p.base = said;
+    if (!said) {
+      const int b = Read(Cat("type"), 0, at, 0);
+      if (b < 0) { return -1; }
+      p.in[0] = {b};
+      p.base = ps[b].term;
+      at = ps[b].end;
+    }
+    p.type = p.base;
+    for (bool more = true; more;) {
+      more = false;
+      for (const Around& a : around) { if (a.before && At(at, a.s)) { p.type = MkApp(a.concept_, {p.type}); at++; more = true; break; } }
+    }
+    const int n = ReadLeaf(NAME, at);
+    if (n < 0) { return -1; }
+    p.term = ps[n].term;
+    at++;
+    std::vector<std::pair<uint32_t, uint32_t>> after;
+    for (bool more = true; more;) {
+      more = false;
+      for (const Around& a : around) {
+        if (a.before || !At(at, a.s)) { continue; }
+        const int v = Read(a.slot.cat, a.slot.lvl < 0 ? 0 : a.slot.lvl, at + 1, 0);
+        if (v < 0) { break; }
+        if (!At(ps[v].end, a.slot.s)) { Hope(ps[v].end, a.slot.s); break; }
+        after.push_back({a.concept_, ps[v].term});
+        p.in.push_back({v});
+        at = ps[v].end + 1;
+        more = true;
+        break;
+      }
+    }
+    for (int i = after.size() - 1; i >= 0; i--) { p.type = MkApp(after[i].first, {p.type, after[i].second}); }
+    p.end = at;
+    return Add(p);
+  }
+
+  static uint32_t Fill(uint32_t t, const std::map<std::string, std::vector<uint32_t>>& b) {
+    if (std::string n = SlotName(t); !n.empty()) { return b.at(n)[0]; }
+    const Term x = terms.Get(t);
+    if (x.k != TK::App) { return t; }
+    std::vector<uint32_t> a;
+    for (int i = 1; i < x.args.size(); i++) {
+      if (std::string n = SlotName(x.args[i]); n.ends_with("...")) { const auto& v = b.at(n.substr(0, n.size() - 3)); a.insert(a.end(), v.begin(), v.end()); }
+      else { a.push_back(Fill(x.args[i], b)); }
+    }
+    return MkApp(x.args[0], a);
+  }
+  //Row r from place at; left: what's read already, when it starts with its own category
+  int ReadRow(int r, int at, int left) {
+    const Row& w = rows[r];
+    Piece p;
+    p.row = r;
+    p.in.resize(w.parts.size());
+    std::map<std::string, std::vector<uint32_t>> b;
+    auto keep = [&](const Part& x, int k, int i) {
+      p.in[i].push_back(k);
+      if (x.cat == DECLARED) { const size_t sp = x.s.find(' '); b[x.s.substr(0, sp)].push_back(ps[k].term); b[x.s.substr(sp + 1)].push_back(ps[k].type); }
+      else { b[x.s].push_back(ps[k].term); }
+    };
+    for (int i = 0; i < w.parts.size(); i++) {
+      const Part& x = w.parts[i];
+      if (x.k == Part::FIXED) {
+        if (!At(at, x.s)) { if (left < 0 || i > 1) { Hope(at, x.s); } return -1; }
+        at++;
+        continue;
+      }
+      if (x.k == Part::END) {
+        if (newline ? toks[at].k != Tok::NEWLINE : !At(at, end)) { Hope(at, "<end>"); return -1; }
+        at++;
+        continue;
+      }
+      if (x.k == Part::BLOCK) {
+        if (indent ? toks[at].k != Tok::IN : !At(at, open)) { Hope(at, "<block>"); return -1; }
+        at++;
+      }
+      if (x.cat != DECLARED) { b[x.s]; }
+      if (i == 0 && left >= 0) { keep(x, left, i); continue; }
+      if (!x.list) {
+        const int k = Read(x.cat, x.lvl, at, sharing && x.cat == DECLARED ? sharing : 0);
+        if (k < 0) { return -1; }
+        keep(x, k, i);
+        at = ps[k].end;
+      } else {
+        uint32_t said = 0;
+        for (;;) {
+          int from = at;
+          if (x.comma && !p.in[i].empty()) { if (!At(at, ",")) { Hope(at, ","); break; } from++; }
+          const uint32_t was = sharing;
+          sharing = said;
+          const int k = Read(x.cat, x.lvl, from, said);
+          sharing = was;
+          if (k < 0) { break; }
+          if (ps[k].end == from) { break; }  //nothing read: no end to it
+          keep(x, k, i);
+          at = ps[k].end;
+          if (x.shared && !said) { said = SaidType(k); }
+        }
+        if (x.some && p.in[i].empty()) { return -1; }
+      }
+      if (x.k == Part::BLOCK) {
+        if (indent ? toks[at].k != Tok::OUT : !At(at, close)) { Hope(at, indent ? "the end of the block" : close); return -1; }
+        at++;
+      }
+    }
+    for (const auto& v : p.in) { for (int k : v) { p.tall = std::max(p.tall, ps[k].tall + 1); } }
+    if (p.tall > TALLEST) { Hope(1 << 30, "too deep"); return -1; }  //1 + 1 + 1 ...: as deep as it's long
+    p.end = at;
+    p.term = Fill(w.mean, b);
+    return Add(p);
+  }
+  uint32_t sharing = 0;  //the type said before, for the declared names of the row being read
+  uint32_t SaidType(int k) const {  //the type said in piece k
+    if (ps[k].base) { return ps[k].base; }
+    for (const auto& v : ps[k].in) { for (int x : v) { if (uint32_t t = SaidType(x)) { return t; } } }
+    return 0;
+  }
+
+  //The piece of category cat, at least level lvl, at a place: -1 if there's none
+  int Read(int cat, int lvl, int at, uint32_t said) {
+    if (cat < LEAVES && cat != DECLARED) { return ReadLeaf(cat, at); }
+    const auto key = std::tuple{cat, lvl, at, said};
+    if (auto it = seen.find(key); it != seen.end()) { return it->second; }
+    if (++deep > DEEPEST) { deep--; Hope(1 << 30, "too deep"); return -1; }
+    const size_t had = far == at ? hoped.size() : 0;
+    int got = -1;
+    if (cat == DECLARED) { got = ReadDeclared(at, said); }
+    else {
+      for (int r : of[cat]) {
+        if (rows[r].left || rows[r].lvl < lvl) { continue; }
+        if (const int k = ReadRow(r, at, -1); k >= 0 && (got < 0 || ps[k].end > ps[got].end)) { got = k; }  //the one that goes furthest: int a[], not int a
+      }
+      for (bool more = got >= 0; more;) {
+        more = false;
+        for (int r : of[cat]) {
+          const Row& w = rows[r];
+          if (!w.left || w.lvl < lvl || rows[ps[got].row].lvl < w.parts[0].lvl) { continue; }
+          if (int k = ReadRow(r, ps[got].end, got); k >= 0) { got = k; more = true; break; }
+        }
+      }
+    }
+    deep--;
+    if (got < 0 && far == at) { hoped.resize(std::min(had, hoped.size())); Hope(at, cats[cat] == "item" ? "a statement" : "a " + cats[cat]); }  //nothing of it: said by its name
+    return seen[key] = got;
+  }
+  std::string Why() const {
+    if (far >= toks.size()) { return "it's nested too deep to read"; }
+    const Tok& t = toks[far];
+    const Tok* b = far > 0 ? &toks[far - 1] : nullptr;
+    while (b && b != &toks[0] && b->s.empty()) { b--; }
+    auto line = [](const Tok& x) { return "line " + std::to_string(x.line) + ": "; };
+    auto has = [&](const char* s) { return std::ranges::find(hoped, s) != hoped.end(); };
+    if (has("<end>") && b) {
+      std::string s = line(*b) + "after " + b->s + ", a statement in " + name + " ends with a " + endname + (end.empty() ? "" : " (" + end + ")");
+      if (IsName(*b) && IsName(t)) { s += ", or " + b->s + " isn't a type it knows"; }
+      return s;
+    }
+    std::string s;
+    for (const std::string& h : hoped) { s += (s.empty() ? "" : " or ") + (h == "<block>" ? indent ? "an indented block" : open : h); }
+    return line(t) + (t.k == Tok::EOT ? "at the end" : t.k == Tok::IN ? "at the indented line" : t.s.empty() ? "at the end of the line" : "at " + t.s) + ", it needs " + s;
+  }
+
+  Program ReadText(const std::string& t) {
+    Program p;
+    p.lang = name;
+    err.clear();
+    toks.clear(); ps.clear(); seen.clear(); types.clear(); hoped.clear();
+    far = deep = 0;
+    sharing = 0;
+    std::vector<Note> notes;
+    if (!Tokenize(t, toks, notes)) { p.err = err; return p; }
+    const int k = Read(Cat("program"), 0, 0, 0);
+    if (k < 0 || toks[ps[k].end].k != Tok::EOT) { p.err = Why(); return p; }
+    p.term = ps[k].term;
+    Compare(k, Cat("program"), 0, 0, "", p.marks);
+    std::vector<Out> out;
+    if (!WriteAll(p, out)) { p.term = 0; p.err = "it can't be written back: " + err; return p; }  //what it means, and how it was written, say it all
+    for (int i = 0; i < std::max(out.size(), toks.size() - 1); i++) {
+      if (i < out.size() && i + 1 < toks.size() && out[i].k == toks[i].k && out[i].s == toks[i].s) { continue; }
+      p.term = 0;
+      p.err = "line " + std::to_string(toks[std::min<int>(i, toks.size() - 1)].line) + ": it's written back as something else";
+      return p;
+    }
+    for (const Note& n : notes) {
+      if (n.after && n.before > 0) { p.marks.push_back({out[n.before - 1].key, n.own ? "after" : "after inline", n.s}); }
+      else { p.marks.push_back({n.before < out.size() ? out[n.before].key : "$", n.own ? "above" : "before", n.s}); }
+    }
+    return p;
+  }
+
+  /******************** WRITING ***********************/
+  /* The first row that says a meaning, unless a mark says which it was. Brackets go round a value too loose for its place,
+     and a block round what would take an else that isn't its own (closed) */
+  struct Out {
+    Tok::K k = Tok::WORD;
+    std::string s, key;          //key: its place, for comments: the piece's and its number there
+    bool sp = false;             //a space before it
+    int brk = 0;                 //1: a line ends after it
+    int in = 0;                  //1 opens a block, -1 closes one
+  };
+  using Bind = std::map<std::string, std::vector<uint32_t>>;
+  std::map<std::tuple<uint32_t, int, int, uint32_t, bool>, int> can;  //the row a meaning is said by, -1 none
+  std::set<std::tuple<uint32_t, int, int, uint32_t, bool>> trying;
+  int circles = 0;
+  std::map<std::string, std::string> forms;                             //place => its row, from the marks
+
+  static bool Match(uint32_t pat, uint32_t t, Bind& b) {
+    if (std::string n = SlotName(pat); !n.empty()) { b[n] = {t}; return true; }
+    if (pat == t) { return true; }
+    const Term p = terms.Get(pat), x = terms.Get(t);
+    if (p.k != TK::App || x.k != TK::App || p.args[0] != x.args[0]) { return false; }
+    int all = -1;
+    for (int i = 1; i < p.args.size(); i++) { if (SlotName(p.args[i]).ends_with("...")) { all = i; } }
+    if (all < 0 ? p.args.size() != x.args.size() : x.args.size() + 1 < p.args.size()) { return false; }
+    const int extra = int(x.args.size()) - int(p.args.size());  //-1: none of them
+    for (int i = 1; i < p.args.size(); i++) {
+      if (i == all) {
+        std::string n = SlotName(p.args[i]);
+        b[n.substr(0, n.size() - 3)] = std::vector<uint32_t>(x.args.begin() + i, x.args.begin() + i + extra + 1);
+      }
+      else if (!Match(p.args[i], x.args[all >= 0 && i > all ? i + extra : i], b)) { return false; }
+    }
+    return true;
+  }
+  static std::string Raw(uint32_t t) { const Term x = terms.Get(t); return x.k == TK::Sym && !x.s ? syms.Name(x.v) : ""; }
+  bool LeafOf(int cat, uint32_t t) const {
+    const std::string s = Raw(t);
+    if (s.empty()) { return false; }
+    if (cat == NUMBER) { return std::isdigit((unsigned char)s[0]); }
+    if (cat == TEXT || cat == CHARACTER) { return s[0] == (cat == TEXT ? text : character); }
+    return Letter(s[0]) && !std::isdigit((unsigned char)s[0]) && !words.contains(s);
+  }
+  //A type taken apart: what's said first, the marks before the name, those after it. false if it can't be written so
+  bool Unwrap(uint32_t type, uint32_t& base, std::vector<const Around*>& pre, std::vector<std::pair<const Around*, uint32_t>>& post) const {
+    auto layer = [&](bool before) {
+      const Term x = terms.Get(type);
+      if (x.k != TK::App) { return false; }
+      for (const Around& a : around) {
+        if (a.before != before || a.concept_ != x.args[0] || x.args.size() != (before ? 2 : 3)) { continue; }
+        if (before) { pre.insert(pre.begin(), &a); } else { post.push_back({&a, x.args[2]}); }
+        type = x.args[1];
+        return true;
+      }
+      return false;
+    };
+    while (layer(false)) {}
+    while (layer(true)) {}
+    base = type;
+    return true;
+  }
+  bool CanDeclare(uint32_t n, uint32_t type, uint32_t said) {
+    uint32_t base;
+    std::vector<const Around*> pre;
+    std::vector<std::pair<const Around*, uint32_t>> post;
+    if (!LeafOf(NAME, n) || !Unwrap(type, base, pre, post)) { return false; }
+    for (auto& [a, v] : post) { if (Choose(v, a->slot.cat, std::max(0, a->slot.lvl), 0, false) < 0) { return false; } }
+    return said ? base == said : Choose(base, Cat("type"), 0, 0, false) >= 0;
+  }
+  uint32_t BaseOf(int row, const Bind& b) {  //the type said first in what this row declares, 0 if it declares nothing
+    for (const Part& p : rows[row].parts) {
+      if (p.cat != DECLARED || p.k != Part::SLOT) { continue; }
+      uint32_t base;
+      std::vector<const Around*> pre;
+      std::vector<std::pair<const Around*, uint32_t>> post;
+      Unwrap(b.at(p.s.substr(p.s.find(' ') + 1))[0], base, pre, post);
+      return base;
+    }
+    return 0;
+  }
+  uint32_t BaseOf(uint32_t t, int cat) {
+    const int r = Choose(t, cat, 0, 0, false);
+    Bind b;
+    return r >= 0 && Match(rows[r].mean, t, b) ? BaseOf(r, b) : 0;
+  }
+  bool Fits(int r, uint32_t t, int lvl, uint32_t said, bool closed, Bind& b) {
+    const Row& w = rows[r];
+    if (w.lvl < lvl || !Match(w.mean, t, b)) { return false; }
+    if (closed && (w.parts.empty() || w.parts.back().k == Part::SLOT) && (w.parts.empty() || w.pass.empty())) { if (Dangles(r)) { return false; } }
+    for (int i = 0; i < w.parts.size(); i++) {
+      const Part& p = w.parts[i];
+      if (p.k != Part::SLOT && p.k != Part::BLOCK) { continue; }
+      if (p.cat == DECLARED) {
+        const size_t sp = p.s.find(' ');
+        if (!CanDeclare(b[p.s.substr(0, sp)][0], b[p.s.substr(sp + 1)][0], said)) { return false; }
+        continue;
+      }
+      const std::vector<uint32_t>& v = b[p.s];
+      if (p.some && v.empty()) { return false; }
+      uint32_t s = 0;
+      for (uint32_t x : v) {
+        if (p.cat < LEAVES ? !LeafOf(p.cat, x) : Choose(x, p.cat, p.lvl, s, closed && i + 1 == w.parts.size() && p.k == Part::SLOT) < 0) { return false; }
+        if (p.shared && !s) { s = BaseOf(x, p.cat); if (!s) { return false; } }
+      }
+    }
+    return true;
+  }
+  //Would row r go on, if the word after it were its own (an if with no else, before an else)?
+  bool Dangles(int r) const {
+    for (int k : of[rows[r].cat]) {
+      const auto &a = rows[r].parts, &b = rows[k].parts;
+      if (b.size() <= a.size() || b[a.size()].k != Part::FIXED) { continue; }
+      bool same = true;
+      for (int i = 0; i < a.size() && same; i++) { same = a[i].k == b[i].k && a[i].cat == b[i].cat && (a[i].k != Part::FIXED || a[i].s == b[i].s); }
+      if (same) { return true; }
+    }
+    return false;
+  }
+  //The row t is said by as a cat of at least level lvl, -1 if none. closed: something follows that it mustn't take
+  int Choose(uint32_t t, int cat, int lvl, uint32_t said, bool closed) {
+    const auto key = std::tuple{t, cat, lvl, said, closed};
+    if (auto it = can.find(key); it != can.end()) { return it->second; }
+    if (!trying.insert(key).second) { circles++; return -1; }
+    const int was = circles;
+    int got = -1;
+    for (int r : of[cat]) { Bind b; if (Fits(r, t, lvl, said, closed, b)) { got = r; break; } }
+    trying.erase(key);
+    if (got >= 0 || circles == was) { can[key] = got; }
+    if (trying.empty()) { circles = 0; }
+    return got;
+  }
+  static std::string Down(const std::string& where, const Row& w, const std::string& slot, int i, bool list) {
+    return !w.pass.empty() ? where + "^" : where + (where.empty() ? "" : ".") + slot.substr(0, slot.find(' ')) + (list ? std::to_string(i) : "");
+  }
+  //Does something follow part i of row w that a piece there could take for its own (else)?
+  bool Followed(const Row& w, int i, bool closed) const {
+    if (i + 1 == w.parts.size()) { return closed; }
+    return w.parts[i + 1].k == Part::FIXED && IsWordy(w.parts[i + 1].s);
+  }
+
+  //How piece k was written, where it isn't how its meaning would be
+  void Compare(int k, int cat, int lvl, uint32_t said, const std::string& where, std::vector<CodeMark>& out, bool closed = false) {
+    const Piece p = ps[k];
+    if (cat == DECLARED) {
+      if (!p.in[0].empty()) { Compare(p.in[0][0], Cat("type"), 0, 0, where + ".T", out); }
+      int n = 0;
+      for (int i = 1; i < p.in.size(); i++) { Compare(p.in[i][0], SlotAfter(i - 1, p), 0, 0, where + ".L" + std::to_string(n++), out); }
+      return;
+    }
+    if (p.row < 0) { return; }
+    const Row& w = rows[p.row];
+    if (Choose(p.term, cat, lvl, said, closed) != p.row) { out.push_back({where, "form", w.text}); }
+    for (int i = 0; i < w.parts.size(); i++) {
+      uint32_t s = w.parts[i].cat == DECLARED ? said : 0;
+      for (int j = 0; j < p.in[i].size(); j++) {
+        const Part& x = w.parts[i];
+        Compare(p.in[i][j], x.cat, x.lvl, s, Down(where, w, x.s, j, x.list), out, x.k == Part::SLOT && Followed(w, i, closed));
+        if (x.shared && !s) { s = SaidType(p.in[i][j]); }
+      }
+    }
+  }
+  int SlotAfter(int, const Piece&) const { for (const Around& a : around) { if (!a.before) { return a.slot.cat; } } return NAME; }  //PROBLEM: only one mark goes after a name (C's functions, stage 5)
+
+  struct Writing {
+    std::vector<Out> out;
+    bool sp = false;
+  };
+  void Put(Writing& w, Tok::K k, const std::string& s, const std::string& where, int& n) {
+    w.out.push_back({k, s, where + "#" + std::to_string(n++), w.sp});
+    w.sp = false;
+  }
+  bool WriteDeclared(Writing& w, uint32_t name_, uint32_t type, uint32_t said, const std::string& where) {
+    uint32_t base;
+    std::vector<const Around*> pre;
+    std::vector<std::pair<const Around*, uint32_t>> post;
+    Unwrap(type, base, pre, post);
+    if (!said) { if (!Write(w, base, Cat("type"), 0, 0, where + ".T", false)) { return false; } w.sp = true; }
+    int n = 0, l = 0;
+    for (const Around* a : pre) { Put(w, IsWordy(a->s) ? Tok::WORD : Tok::MARK, a->s, where, n); }
+    Put(w, Tok::WORD, Raw(name_), where, n);
+    for (auto& [a, v] : post) {
+      Put(w, Tok::MARK, a->s, where, n);
+      if (!Write(w, v, a->slot.cat, std::max(0, a->slot.lvl), 0, where + ".L" + std::to_string(l++), false)) { return false; }
+      Put(w, Tok::MARK, a->slot.s, where, n);
+    }
+    return true;
+  }
+  bool Write(Writing& w, uint32_t t, int cat, int lvl, uint32_t said, const std::string& where, bool closed) {
+    int n = 0;
+    if (cat < LEAVES) {
+      const std::string s = Raw(t);
+      Put(w, cat == NUMBER ? Tok::NUM : cat == TEXT || cat == CHARACTER ? Tok::QUOTED : Tok::WORD, s, where, n);
+      return true;
+    }
+    int r = -1;
+    Bind b;
+    if (auto it = forms.find(where); it != forms.end()) {
+      for (int k : of[cat]) { b.clear(); if (rows[k].text == it->second && Fits(k, t, lvl, said, false, b)) { r = k; break; } }
+    }
+    if (r < 0) {
+      r = Choose(t, cat, lvl, said, closed);
+      b.clear();
+      if (r < 0 || !Match(rows[r].mean, t, b)) { return Fail(Unsaid(t, cat, lvl)); }
+    }
+    const Row& x = rows[r];
+    for (int i = 0; i < x.parts.size(); i++) {
+      const Part& p = x.parts[i];
+      w.sp |= p.sp;
+      if (p.k == Part::FIXED || p.k == Part::END) {
+        if (i > 0 && !w.out.empty() && w.out.back().in < 0) { w.out.back().brk = 0; }  //} else, };
+        if (p.k == Part::END && newline) { Put(w, Tok::NEWLINE, "", where, n); }
+        else { const std::string& s = p.k == Part::END ? end : p.s; Put(w, IsWordy(s) ? Tok::WORD : Tok::MARK, s, where, n); }
+        if (p.k == Part::END) { w.out.back().brk = 1; }
+        continue;
+      }
+      if (p.k == Part::BLOCK) { Put(w, indent ? Tok::IN : Tok::MARK, open, where, n); w.out.back().in = w.out.back().brk = 1; }
+      if (p.cat == DECLARED) {
+        const size_t sp = p.s.find(' ');
+        if (!WriteDeclared(w, b[p.s.substr(0, sp)][0], b[p.s.substr(sp + 1)][0], said, Down(where, x, p.s, 0, false))) { return false; }
+        continue;
+      }
+      uint32_t s = 0;
+      for (int j = 0; j < b[p.s].size(); j++) {
+        if (p.comma && j) { Put(w, Tok::MARK, ",", where, n); w.sp = true; }
+        else if (j) { w.sp = true; }
+        if (!Write(w, b[p.s][j], p.cat, p.lvl, s, Down(where, x, p.s, j, p.list), p.k == Part::SLOT && Followed(x, i, closed))) { return false; }
+        if (p.shared && !s) { s = BaseOf(b[p.s][j], p.cat); }
+      }
+      if (p.k == Part::BLOCK) {
+        if (w.out.back().in > 0) { w.out.back().brk = 0; }  //{}
+        w.sp = false;
+        Put(w, indent ? Tok::OUT : Tok::MARK, close, where, n);
+        w.out.back().in = -1;
+        w.out.back().brk = 1;
+      }
+    }
+    return true;
+  }
+  //The smallest part of t there's no way to say
+  std::string Unsaid(uint32_t t, int cat, int lvl) {
+    for (int r : of[cat]) {
+      Bind b;
+      if (rows[r].lvl < lvl || !rows[r].pass.empty() || !Match(rows[r].mean, t, b)) { continue; }
+      for (const Part& p : rows[r].parts) {
+        if ((p.k != Part::SLOT && p.k != Part::BLOCK) || p.cat < LEAVES) { continue; }
+        for (uint32_t x : b[p.s]) { if (Choose(x, p.cat, p.lvl, 0, false) < 0) { return Unsaid(x, p.cat, p.lvl); } }
+      }
+    }
+    for (int r : of[cat]) {
+      if (rows[r].pass.empty()) { continue; }
+      for (const Part& p : rows[r].parts) {
+        if ((p.k != Part::SLOT) || p.cat < LEAVES || p.cat == cat || p.list) { continue; }
+        if (std::string s = Unsaid(t, p.cat, p.lvl); !s.empty() && s != Cannot(t)) { return s; }
+      }
+    }
+    return Cannot(t);
+  }
+  std::string Cannot(uint32_t t) const { const Term x = terms.Get(t); return name + " has no way to say " + TermStr(x.k == TK::App ? x.args[0] : t); }
+
+  bool WriteAll(const Program& p, std::vector<Out>& out) {
+    forms.clear();
+    can.clear();
+    trying.clear();
+    circles = 0;
+    err.clear();
+    for (const CodeMark& m : p.marks) { if (m.what == "form") { forms[m.where] = m.val; } }
+    Writing w;
+    const bool ok = Write(w, p.term, Cat("program"), 0, 0, "", false);
+    out = std::move(w.out);
+    return ok;
+  }
+  std::string WriteText(const Program& p) {
+    std::vector<Out> out;
+    if (!WriteAll(p, out)) { return ""; }
+    std::multimap<std::string, const CodeMark*> notes;
+    for (const CodeMark& m : p.marks) { if (m.what != "form") { notes.insert({m.where, &m}); } }
+    std::string s;
+    int in = 0;
+    bool fresh = true;  //at the start of a line
+    auto line = [&]() { if (!fresh) { s += "\n"; fresh = true; } };
+    auto put = [&](const std::string& x, bool sp) {
+      if (x.empty()) { return; }
+      if (fresh) { s += std::string(2 * in, ' '); } else if (sp) { s += " "; }
+      s += x;
+      fresh = false;
+    };
+    auto say = [&](const std::string& key, bool after) {
+      auto [a, b] = notes.equal_range(key);
+      bool any = false;
+      for (; a != b; ++a) {
+        const CodeMark& m = *a->second;
+        if (m.what.starts_with("after") != after) { continue; }
+        if (m.what == "above") { line(); }
+        put(m.val, true);
+        const bool rest = std::ranges::any_of(comments, [&](const auto& c) { return c.second.empty() && m.val.starts_with(c.first); });  //takes the rest of the line
+        if (rest || m.what == "above" || m.what == "after") { line(); }
+        any = true;
+      }
+      return any;
+    };
+    for (int i = 0; i < out.size(); i++) {
+      const Out& o = out[i];
+      if (o.in < 0) { in--; if (i > 0 && out[i - 1].in <= 0) { line(); } }
+      const bool said = say(o.key, false);
+      const Out* b = nullptr;  //the word before it, on this line
+      for (int j = i - 1; j >= 0 && !b; j--) { if (!out[j].s.empty()) { b = &out[j]; } }
+      put(o.s, o.sp || said || (b && !o.s.empty() && Runs(b->s, o.s)));
+      if (o.in > 0) { in++; }
+      const bool noted = say(o.key, true);
+      if (o.brk && !(noted && fresh)) { line(); }
+    }
+    say("$", false);
+    line();
+    return s;
+  }
+  //Would a and b, side by side, be read as something else (- and -, int and x)?
+  bool Runs(const std::string& a, const std::string& b) const {
+    if (Letter(a.back()) && Letter(b[0])) { return true; }
+    if (Letter(a[0]) || a[0] == text || a[0] == character) { return false; }
+    for (const auto& c : comments) { if ((a + b).find(c.first) != std::string::npos) { return true; } }
+    return Longest(a + b, 0) != a;
+  }
+};

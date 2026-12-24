@@ -27,7 +27,7 @@ tree's facts (stage 1). The source text is read here; the compiled form belongs 
 
 | Choice | Why |
 |---|---|
-| `x++`, `++x`, `x += 1` as statements are one meaning, `increase-by(x, 1)` | they do the same; which was written is a mark |
+| `x++`, `++x`, `x += 1` as statements are one meaning, `change-by(wrapping-sum-of, x, 1)` | they do the same; which was written is a mark |
 | `p->x` and `(*p).x` are one meaning | same |
 | `{ x; }` around one action is that action | same; around a declaration it isn't (scope) |
 | `int x = 1, y = 2;` is `declare-all(...)` | one statement, whose parts are each declared |

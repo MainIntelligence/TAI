@@ -1,0 +1,5 @@
+/* How the tree's mechanisms are written (Code.h FACTS): what ends a statement, what goes round a block. A newline and
+   indentation have no mark: they are the layout itself */
+semicolon: ;
+period: .
+bracket: { }

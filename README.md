@@ -47,6 +47,7 @@ WordNet stays as published; TAI's corrections to it live in `Data/wordnet.fix`.
 ./tai -prove -tex "..."                      # the proof in TeX; also -text, -ascii, -words
 ./tai -notate -words "f(n) + 1"              # one plus f of n
 ./tai -html "..." > proof.html               # a proof as a MathJax page
+./tai -code MILang MILang/Bench/fib.mi       # a program's meaning, and the program written back from it
 ./tai -language C++                          # how a computer language is built, and what it's for
 ./tai -language-for "describing web pages"    # HTML
 ./tai -simplify "(a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n). (1 2) + (3 4)"   # (4 6)
@@ -73,6 +74,7 @@ in `TAI.h`, which is the C++ API.
 | `Algebra.h` | algebras taught by equations: definitions over structures, laws (commutative, identity, ...) as rewriting |
 | `Rewrite.h` | the rewriting engine: rules as data, properties found by shape, ordered rewriting with cited steps, learning an algebra from definitions; number proofs' normal forms too |
 | `WordNet.h` | reading WordNet on demand: looking words up, reading their definitions |
+| `Code.h`, `Data/code/` | programs: reading text into a meaning and writing it back; each language's forms are rows of data |
 | `MILang/` | a copy of MILang, a small compiled language, to build the machine TAI thinks about programs with; not used by `tai` yet |
 | `Data/lang/<language>/` | a language's grammar: `types.txt` (word types; slashes named, their directions from grammar.txt's word order), `irregular.txt`, `morphology.txt` (word endings, read and written from one table; a / an; guessing unknown words; ordinals), `grammar.txt` (grammar words by role, verbs' finite forms, word order: read and said from the same tables) |
 | `Data/` | `dict.bin` (the dictionary tree), `notation.txt` (math symbols), `algebra.txt` (the number algebra's rules, as data), test files |
@@ -202,8 +204,13 @@ omini dor
   to be one (`let p be a function`), or one defined by its values (`p(0) = 1`). Otherwise it's times: `x(y + 1)`.
 - **Computer languages are kinds, with facts.** The tree sorts them (binary or textual; programming, markup, style) and
   says what each is for and how it's built: how statements end, what marks blocks, typing, reuse. So `does C use
-  indentation?` is answered `No, C uses brackets.`, `which languages use brackets?` lists them, and C++ has what C has. No
-  program is read yet: the design and its stages are in `docs/superpowers/specs/`.
+  indentation?` is answered `No, C uses brackets.`, `which languages use brackets?` lists them, and C++ has what C has. The
+  design and its stages are in `docs/superpowers/specs/`.
+- **Programs have meanings too.** `./tai -code MILang FILE` reads a MILang program's text into a term (`x++` is
+  `change-by(wrapping-sum-of, x, 1)`) and writes it back the same but for spacing, comments included. One reader serves
+  every language: its forms are rows in `Data/code/`, and what ends a statement or marks a block comes from the tree. Tell
+  it `Zed is a programming language. Zed uses periods. Zed uses indentation.` through the API (`Tai::Reply`, then `ReadCode`) and it reads Zed. Only MILang has rows of its
+  own so far; programs aren't run or checked yet.
 
 ## Code style
 

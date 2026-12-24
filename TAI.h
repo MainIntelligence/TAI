@@ -11,6 +11,7 @@
 #include "Speak.h"
 #include "Learn.h"
 #include "World.h"
+#include "Code.h"
 #include "Math.h"
 
 /******************** C++ API ***********************/
@@ -1978,6 +1979,36 @@ struct Tai {
     return n == "QUESTION" || n == "COMMAND" || Speaker::Branch(h) == "interjection" || Speaker::Branch(h) == "conjunction";
   }
 
+  static uint32_t LanguageNode(const std::string& lang) {  //the sense that's a computer language: Python, not a python
+    for (uint32_t s : tree.SensesOf(lang)) { if (CORE(computer_language) && tree.IsAnc(tree.senses[s].node, CORE(computer_language))) { return tree.senses[s].node; } }
+    return 0;
+  }
+
+  /* A program's text read into its meaning, with how it was written beside it (Code.h); err says where and why when it can't be */
+  Program ReadCode(const std::string& lang, const std::string& text) {
+    Program p;
+    p.lang = lang;
+    const uint32_t n = LanguageNode(lang);
+    CodeLang c;
+    if (!n) { p.err = lang + " isn't a computer language it knows"; }
+    else if (!c.Load(dir, n)) { p.err = c.err; }
+    else { p = c.ReadText(text); }
+    if (!p.err.empty()) { Fail(false, p.err); }
+    return p;
+  }
+  //A program's meaning as text in a language: as it was written, in its own; as that language would first say it, in another ("" and err if it can't)
+  std::string WriteCode(const std::string& lang, Program p) {
+    const uint32_t n = LanguageNode(lang);
+    CodeLang c;
+    if (!n || !p.term) { Fail(false, n ? "no program to write" : lang + " isn't a computer language it knows"); return ""; }
+    if (!c.Load(dir, n)) { Fail(false, c.err); return ""; }
+    if (p.lang != c.name) { p.marks.clear(); }  //PROBLEM: comments are lost, their places being the first language's
+    std::string s = c.WriteText(p);
+    if (!c.err.empty()) { Fail(false, c.err); return ""; }
+    if (const Program back = c.ReadText(s); back.term != p.term) { Fail(false, "it would be read as something else" + (back.err.empty() ? "" : ": " + back.err)); return ""; }
+    return s;
+  }
+
   //The computer languages for a purpose, said as doing it: describing web pages => {HTML} (World.h WHICH KINDS)
   std::vector<std::string> LanguageFor(const std::string& purpose) {
     std::vector<std::string> out;
@@ -1991,8 +2022,7 @@ struct Tai {
      the one it's a kind of (C++ from C): {block marking, indentation}. What it can't be used for: {not purpose, ...} */
   std::vector<std::pair<std::string, std::string>> LanguageFacts(const std::string& lang) {
     std::vector<std::pair<std::string, std::string>> out;
-    uint32_t n = 0;  //the sense that's a language: Python, not a python
-    for (uint32_t s : tree.SensesOf(lang)) { if (CORE(computer_language) && tree.IsAnc(tree.senses[s].node, CORE(computer_language))) { n = tree.senses[s].node; break; } }
+    const uint32_t n = LanguageNode(lang);
     if (!n) { Fail(false, lang + " isn't a computer language it knows"); return out; }
     std::vector<uint32_t> keys;
     for (uint32_t a : tree.Lineage(n)) { for (const Slot& sl : tree.nodes[a].slots) { if (sl.val && std::ranges::find(keys, sl.key) == keys.end()) { keys.push_back(sl.key); } } }

@@ -1,0 +1,98 @@
+/* MILang's own rows (MILang/: the language and its machine), over programming language.txt's */
+
+//Numbers are 64 bits: sums go round past the end, division goes toward zero
+value 10: [A: value] + [B: value] = wrapping-sum-of(A, B)
+value 10: [A: value] - [B: value] = wrapping-difference-of(A, B)
+value 11: [A: value] * [B: value] = wrapping-product-of(A, B)
+value 11: [A: value] / [B: value] = quotient-toward-zero(A, B)
+value 11: [A: value] % [B: value] = remainder-toward-zero(A, B)
+value 13: -[A: value] = wrapping-negative-of(A)
+value 0: [A: value], [B: value] = in-turn(A, B)
+value 4: [A: value] | [B: value] = bits-in-either(A, B)
+value 5: [A: value] ^ [B: value] = bits-in-one(A, B)
+value 6: [A: value] & [B: value] = bits-in-both(A, B)
+value 9: [A: value] << [B: value] = bits-moved-up(A, B)
+value 9: [A: value] >> [B: value] = bits-moved-down(A, B)
+value 13: ~[A: value] = bits-flipped(A)
+//a variable's value and changing it, in one: the value it had, or has after
+value 14: [X: value 15]++ = value-before(change-by(wrapping-sum-of, X, 1))
+value 14: [X: value 15]-- = value-before(change-by(wrapping-difference-of, X, 1))
+value 13: ++[X: value 13] = value-after(change-by(wrapping-sum-of, X, 1))
+value 13: --[X: value 13] = value-after(change-by(wrapping-difference-of, X, 1))
+//Memory
+value 13: *[P: value] = value-at(P)
+value 13: &[X: value] = address-of(X)
+value 15: [A: value]"["[I: value]"]" = element-of(A, I)
+value 15: [P: value]->[M: name] = member-of(value-at(P), M)
+value 15: [S: value].[M: name] = member-of(S, M)
+
+step: [X: value 15]++ = change-by(wrapping-sum-of, X, 1)
+step: ++[X: value 13] = change-by(wrapping-sum-of, X, 1)
+step: [X: value 15]-- = change-by(wrapping-difference-of, X, 1)
+step: --[X: value 13] = change-by(wrapping-difference-of, X, 1)
+step: [X: value 13] += [V: value 2] = change-by(wrapping-sum-of, X, V)
+step: [X: value 13] -= [V: value 2] = change-by(wrapping-difference-of, X, V)
+step: [X: value 13] *= [V: value 2] = change-by(wrapping-product-of, X, V)
+step: [X: value 13] /= [V: value 2] = change-by(quotient-toward-zero, X, V)
+step: [X: value 13] %= [V: value 2] = change-by(remainder-toward-zero, X, V)
+step: [X: value 13] |= [V: value 2] = change-by(bits-in-either, X, V)
+step: [X: value 13] ^= [V: value 2] = change-by(bits-in-one, X, V)
+step: [X: value 13] &= [V: value 2] = change-by(bits-in-both, X, V)
+step: [X: value 13] <<= [V: value 2] = change-by(bits-moved-up, X, V)
+step: [X: value 13] >>= [V: value 2] = change-by(bits-moved-down, X, V)
+
+//Types
+type: int = signed-64
+type: int64 = signed-64
+type: uint = unsigned-64
+type: uint64 = unsigned-64
+type: int32 = signed-32
+type: uint32 = unsigned-32
+type: int16 = signed-16
+type: uint16 = unsigned-16
+type: char = signed-8
+type: uchar = unsigned-8
+type: void = no-value
+type: const [T: type] = constant(T)
+type: [N: type name] = N
+type: struct [N: type name] = N
+type: variant [N: type name] = N
+//Round a name, read from the name out (Code.h DECLARED): int *a[3] is three pointers
+declared: * = pointer-to
+declared: "["[L: value]"]" = array-of
+
+//Declaring
+statement: [D: declaration] = D
+declaration: [D: declaring]<end> = D
+declaration: [D: declaring+, shared]<end> = declare-all(D...)
+declaring: [N T: declared] = [V: initial] = declare(N, T, V)
+declaring: [N T: declared]"[""]" = [V: initial] = declare(N, array-of(T), V)
+declaring: [N T: declared] = declare(N, T)
+initial: {[E: initial*,]} = list-of(E...)
+initial: {[E: initial+,],} = list-of(E...)
+initial: [V: value 1] = V
+
+item: [N T: declared]([P: parameter*,]) <S: statement*> = define-function(N, T, takes(P...), block-of(S...))
+parameter: [N T: declared] = parameter(N, T)
+parameter: [N T: declared]"[""]" = parameter(N, pointer-to(T))
+item: struct [N: new type] <M: member*><end> = define-struct(N, M...)
+item: variant [N: new type] <M: member*><end> = define-variant(N, M...)
+member: [M: membering]<end> = M
+member: [M: membering+, shared]<end> = declare-all(M...)
+membering: [N T: declared] = member(N, T)
+
+//Loops, and choosing by what a variant holds
+action: until ([Q: value]) [A: statement] = until-loop(Q, A)
+action: for ([I: opening] [Q: test] [S: ending]) [A: statement] = for-loop(I, Q, S, A)
+opening: [D: declaring]; = D
+opening: [D: declaring+, shared]; = declare-all(D...)
+opening: [S: step]; = S
+opening: ; = do-nothing
+test: [Q: value]; = Q
+test: ; = always-true
+ending: [S: step] = S
+ending: = do-nothing
+action: match ([X: value]) <A: arm*> = match-on(X, A...)
+arm: case [N: name]: [S: statement] = when-is(N, S)
+arm: case [N: name] [B: name]: [S: statement] = when-is(N, B, S)
+arm: default: [S: statement] = otherwise(S)

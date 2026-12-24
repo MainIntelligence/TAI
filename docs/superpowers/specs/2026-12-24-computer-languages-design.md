@@ -1,6 +1,6 @@
 # Computer languages: design
 
-Status: approved by the user 2026-12-24. Nothing here is built except the copy of MILang in `MILang/`.
+Status: approved by the user 2026-12-24. Built: stages 1 and 2 (todo.txt COMPUTER LANGUAGES).
 Lines marked **(my call)** are choices the user hasn't made; change any of them.
 
 ## What it's for
