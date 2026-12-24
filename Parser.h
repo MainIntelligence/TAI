@@ -82,6 +82,7 @@ constexpr float PAUSE_W = 1.5f;    //a sentence ending at a pause (a written . o
 constexpr float RISE_W = 1.0f;     //a sentence ending where the voice rose (a written ?): a hint, never needed   //how much of the distance paid finding sentence ends leaves out (Item::dist)     //tokens read ahead to place the first sentence's end
 constexpr float MISFIT_PEN = 1.0f;
 constexpr float PIED_Q_PEN = 6.0f;  //a thing with a question for its preposition (the boy with [whom they sing]): more than the relative clause it is costs
+constexpr float POINT_PEN = 0.5f;   //this by itself, before a word that may be its noun (helped this bear: not helped it to bear)
 constexpr float CASE_PEN = 2.0f;    //a preposition's object in the subject form (to he): the object form is said there
 constexpr float ADJ_FIT_W = 0.5f;   //an adjective whose expectations name what it describes (great@magnitude: [number], n is greater than m): its sense, over one that says nothing  //per noun argument outside its head's expectations (TypeTree::Fits)
 
@@ -257,6 +258,7 @@ struct Parser {
       //he cut the tree down. he cut down the bush
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.BranchNode(tree.senses[h.s].node) == CORE(preposition) && SubjectForm(x.args[2])) { f -= CASE_PEN; }
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && tree.BranchNode(tree.senses[h.s].node) == CORE(action) && tree.senses[h.s].node != CORE(being) && SubjectForm(x.args[2])) { f -= CASE_PEN; }  //the cat ran I: another sentence starts there
+      if (h.k == TK::Sym && h.s && x.args.size() == 4 && Pointing(x.args[2])) { const Term& v = terms.Get(x.args[3]); if (v.k == TK::App && v.args.size() == 2 && v.args[1] == x.args[2]) { f -= POINT_PEN; } }
       if (h.k == TK::Sym && x.args.size() == 3 && syms.Name(h.v) == "POSSESSIVE" && Pronoun(x.args[1])) { f -= CASE_PEN; }  //it's cold in here: whose is its, never it's
       if (h.k == TK::Sym && h.s && CORE(nominative) && tree.BranchNode(tree.senses[h.s].node) == CORE(action)) {  //que veux-tu: tu isn't what's wanted
         for (int i = 2; i < x.args.size(); i++) { Term o = terms.Get(x.args[i]); if (o.k == TK::Sym && o.s && tree.senses[o.s].gram == CORE(nominative)) { f -= CASE_PEN; } }

@@ -796,7 +796,24 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 5 built, and learning 
      PROBLEM: a noun's own a is sometimes doubled or dropped where few lessons show it (neskaei for neskei)
      PROBLEM: not in the course: allocutive forms, -ko and -tik, the subjunctive and conditional, synthetic verbs but dago
      PROBLEM: no speaker has checked the course)
-   12 Next: maybe Inuktitut and Tagalog (the user, 2026-12-22). Portuguese dropped: French has most of it
+   12 Inuktitut (2026-12-23: by 1543 lessons made from tables by hand (Data/learn/scored/inuktitut.txt), no code of
+     Inuktitut's own. Of 192 sentences never shown: 188 read, 188 said. Other courses made the same way: with half the
+     lessons 181 and 181, with a quarter 164 and 165. What it needed of the learner (all general;
+     Data/learn/unseen/inuktitut.txt tests it):
+       who and whom in one part of the verb, wanting and not in parts of their own, a link said by the letter before it (Parts.h)
+       being, having and drinking with no word of their own, said on the quality, place or thing they're of (Learn.h FormsOf)
+       a verb unsaid is only what the form that was heard can say (SaysOf, Forms.h Spread): who, whom, when and whether wanted
+       a rare word is found by the piece its forms share (Rooted)
+       what looked like genders and told nothing isn't one (Gendered), unless told of
+       a thing often heard has its own way with the and a (OWN_WAY: meat, never a meat)
+     English mended on the way: the boy helped this bear was read as this bearing (Parser.h POINT_PEN)
+     PROBLEM: who with whom never heard together isn't read (they to me: -aanga) or is said as the nearest that was
+     PROBLEM: iqaluk nirinngittait (you are not eating the fish) is read as the fish isn't eating them, in one of the courses made
+     PROBLEM: some links (j or t) are learned by verb, not by letter, so a verb seldom heard may be said with the wrong one
+     PROBLEM: not in the course: syllabics, two of a thing (the dual), the other moods, most of the endings that build words
+       on words, names, dialects but Nunavut's
+     PROBLEM: no speaker has checked the course)
+   13 Next: maybe Tagalog (the user, 2026-12-22). Portuguese dropped: French has most of it
  PROBLEM: French is a generous test: the C++ has its clitics, elision and agreement (off without the files' roles)
  PROBLEM: many guesses at once make the chart, and speaking (already slow with flavor), slower: keep the few best each
  PROBLEM: English comes first and is given: a language is learned through it, not from nothing as a child does
@@ -1433,6 +1450,14 @@ DONE 2026-12-23 STORIES (Data/stories, test section stories; World.h MORALS, WHA
   statement, an object in the subject form costs CASE_PEN for verbs too (the cat ran | I meant ...), most / more, purposes
  -Speak.h: lists of three and more, openers, was probably not, what did the dog see in the house?
  PROBLEM: morals are found among eight patterns written by hand (Data/morals.txt); a lesson none of them fits isn't found
+ NEXT (after Inuktitut): MORALS REASONED OUT, no patterns and no table of sentences. A moral is a belief about how to behave:
+   1. whose outcome matters: goals met or failed, by how much; those alike who ended otherwise (pigs 1, 2 and 3); what surprised
+   2. what brought it about: the causes known (Supports), each tried by imagining it away (IMAGINING)
+   3. what one of them chose to do that led there, when they could have done otherwise
+   4. the general rule: the reason generalized, not the act (brick: more work, holds), up the tree only as far as the cause
+      still makes the outcome and nothing in the story or believed is against it
+   Several may be drawn, each a belief with its reasons and how sure, strengthened or weakened by other stories; said from
+   its meaning. The pigs: doing things well beats doing them cheap; the wolf: know when you've been beat. Test on unseen fables
  PROBLEM: duckling: which egg was very big? The egg.; who lived in the house? only the woman (a list's others left out);
   who said the duckling was ugly? the ducklings, not the other ducks; is the swan ugly? not known after other questions
  PROBLEM: snow queen: why did Gerda cry? says her goal, not that Kay didn't know her
