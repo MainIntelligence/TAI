@@ -1,0 +1,19 @@
+//For want of a nail, as a story: a long chain, each thing because of the last, from what someone left undone (World.h Left)
+Once upon a time there was a rider. The rider had a horse. The horse's shoe was loose. The rider was lazy. He did not fix the shoe.
+The rider went to the king with a letter. On the way the horse lost the shoe. The horse fell because it had lost the shoe.
+The rider did not reach the king because the horse fell. The king did not get the letter. The king lost the battle because he did not get the letter.
+The king was angry. The rider was sad.
+
+? why did the horse fall? => because it had lost the shoe
+= The horse fell because the horse had lost their shoe.
+? why did the rider not reach the king? => because the horse fell
+= The rider did not reach the king because the horse fell.
+? why did the king lose the battle? => because he did not get the letter
+= The king lost the battle because the king did not get the letter.
+? why was the rider sad? => because he did not reach the king
+= The rider was sad because the rider did not reach the king.
+? why did the king not get the letter? => because the rider did not reach him
+? what is the moral of the story? => Take care of small things.
+= You should fix your things.
+? should I fix my shoe? => Yes.
+= Yes, you should fix your things.

@@ -1468,7 +1468,15 @@ MORALS, STILL OPEN
  PROBLEM: the snow queen's moral is thinner than a reader's (love can melt a cold heart): what her tears did isn't followed
  PROBLEM: acts climb only by the dictionary's flags (help, harm) and to using for someone's things. The pigs' work hard comes
    of its being told: a house of bricks isn't known to be more work (doing things well beats doing them cheap)
- PROBLEM: greed, lies and haste need links it doesn't have (cried wolf: not believed later because he had lied)
+ //PROBLEM: lies need links it doesn't have (done 2026-12-24: World.h TRUST; Data/stories/wolfboy.txt, bear.txt)
+ -What people make of one another's word: there was no K makes what was said of a K false, and whoever could see it a liar;
+  not believed because of what they said before; not helped because not believed; harmed because no help came; crying because of
+  the harm. Each answers why, and is followed by MORALS as far as it leads (Lied, Left: Data/stories/nail.txt, eight events long)
+ -English on the way: the next day X, she said to her friends that X, verbs of saying from WordNet's frames, how did he feel when X?
+ PROBLEM: greed and haste need links it doesn't have
+ PROBLEM: what isn't so is learned only by being told there's none, or the opposite; trust is all or nothing in a story
+ PROBLEM: why did the boy shout? because he was bored isn't found; why did the king not get the letter? the rider not reaching
+  him isn't seen to be why (a thing carried comes only with who carries it)
  PROBLEM: a choice about no one else, with no one alike to compare, isn't drawn on (slept in a race)
  PROBLEM: a moral isn't tried against what's already believed, or what another story showed against it
  PROBLEM: morals aren't kept with its life (LifeStr); proverbs aren't known as ways to say them

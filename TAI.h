@@ -1505,10 +1505,11 @@ struct Tai {
     return out;
   }
   //A verb's types from its frames: transitive (8-11, 14-21: ----s something / somebody), intransitive (1-7), a clause (26)
+  static constexpr int COMMUNICATION = 32;  //WordNet's verb.communication: may be said of a clause though no frame lists it (screamed that a bear was coming)
   static std::string VerbTypes(const Synset& s) {
     bool trans = s.Frame(8, 11) || s.Frame(14, 21), intrans = s.Frame(1, 7) || s.frames.empty();
     //return trans && intrans ? "action.trans, action.intrans" : trans ? "action.trans" : "action.intrans";
-    const std::string sent = s.Frame(26, 26) ? ", action.sent" : "";  //somebody ----s that CLAUSE: shouted that a wolf was coming
+    const std::string sent = s.Frame(26, 26) ? ", action.sent" : s.lex == COMMUNICATION ? ", action.sent@0.3" : "";  //somebody ----s that CLAUSE: shouted that a wolf was coming
     return (trans && intrans ? "action.trans, action.intrans" : trans ? "action.trans" : "action.intrans") + sent;
   }
   //Learns s (base: the word) under the nearest hypernym the tree knows in branch, with the one-word ones between
@@ -1670,7 +1671,8 @@ struct Tai {
     std::string branch = pick.pos == 'n' ? "noun" : pick.pos == 'v' ? "action" : pick.pos == 'r' ? "adverb" : "adjective";
     if (SameSense(best, pick, branch)) { return 0; }  //known as that
     if (pick.pos == 'v') {  //its frames from all its senses: blow (exhale) and blow (a house down)
-      for (long o : wordnet.Offsets(best, 'v')) { for (int f : wordnet.Read(o, 'v').frames) { if (f != 26) { pick.frames.push_back(f); } } }  //a clause (26) only as the sense picked takes one: to blow is to boast that ... too
+      const std::vector<long> of = wordnet.Offsets(best, 'v');
+      for (long o : of) { for (int f : wordnet.Read(o, 'v').frames) { if (f != 26 || o == of[0]) { pick.frames.push_back(f); } } }  //a clause (26) only as the sense picked or the commonest takes one: to scream is to shout, to blow is to boast that ... too
     }
     //if (pick.pos == 'n' || pick.pos == 'v') { return LearnSynset(best, pick, branch, w); }
     //return Define(best, branch, Weighted(branch, w));
@@ -1712,7 +1714,12 @@ struct Tai {
     char buf[16];
     std::snprintf(buf, sizeof buf, "@%.2g", w);
     std::string out;
-    for (const std::string& t : SplitTrim(types, ',')) { out += (out.empty() ? "" : ", ") + t + buf; }
+    for (const std::string& t : SplitTrim(types, ',')) {
+      const size_t at = t.find('@');  //one with a weight of its own (action.sent@0.3): both
+      char both[16];
+      if (at != std::string::npos) { std::snprintf(both, sizeof both, "@%.2g", w * std::strtof(t.c_str() + at + 1, nullptr)); }
+      out += (out.empty() ? "" : ", ") + (at == std::string::npos ? t + buf : t.substr(0, at) + both);
+    }
     return out;
   }
   //What WordNet says word means (its most used sense's gloss), "" if it isn't there

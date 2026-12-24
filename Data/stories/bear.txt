@@ -1,0 +1,17 @@
+//Another liar, written after the boy who cried wolf worked and before this was read: a girl, her friends told by name, and
+//harm to her rather than to what she minds (World.h TRUST)
+Once upon a time there was a girl. She played near the river with her friends. The girl was bored.
+She said to her friends that a bear was coming. Her friends ran to the village. There was no bear. The girl laughed.
+Then a bear came to the river. The girl screamed that a bear was coming. Her friends did not believe her. They did not help her.
+The bear bit the girl. The girl cried.
+
+? did the girl lie? => Yes, there was no bear.
+= Yes, the girl knew there was no bear.
+? why did her friends not believe the girl? => because she had said a bear was coming and there was none
+= The girl's friends did not believe the girl because the girl said to her friends that the bear was coming and there was no bear.
+? why did the girl cry? => because the bear bit her
+= The girl cried because the bear bit the girl.
+? what is the moral of the story? => Nobody believes a liar, even when they tell the truth.
+= You should not lie because people may not believe you.
+? should I lie to my friends? => No.
+= No, you should not lie because people may not believe you.
