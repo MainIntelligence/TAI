@@ -333,7 +333,8 @@ struct Forms {
             std::map<uint32_t, int> then;
             int n = Mixed(fs, &then).first, helped = 0;
             for (auto& [w, k] : was) { helped += then[w] < k; }
-            if (n < best && helped > 1 && n * 2 <= now) { best = n; pick = order[i]; two = order[j]; }
+            //One word's alone, but nearly all of it: ang or ng, the, by who does it and whether to a known thing
+            if (n < best && ((helped > 1 && n * 2 <= now) || n * 4 <= now)) { best = n; pick = order[i]; two = order[j]; }
           }
         }
         if (!pick.empty()) { feats.push_back(two); }

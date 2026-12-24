@@ -791,6 +791,7 @@ struct Tai {
     Learned::Bag m;  //a word by itself: not = not(_(_)), in = in(_, _), who = _(who)
     Learned::Atoms(t, m);
     if (m.size() == 1) { t = m.begin()->first; }
+    if (m.size() == 1 && TermStr(t) == "PERFECT") { if (uint32_t v = Learned::VerbIn(Meaning("I want to have a dog"))) { return v; } }  //to have, by itself: the verb, nothing being had done
     if (english.starts_with("to ")) { if (uint32_t v = Learned::VerbIn(Meaning("I want " + english))) { t = v; } }  //to love: the doing, not the feeling
     return t;
   }
