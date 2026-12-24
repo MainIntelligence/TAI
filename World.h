@@ -882,6 +882,7 @@ struct World {
     return std::ranges::any_of(tree.senses[s].types, [](const auto& x) { return wtypes.types[x.first].name == "name"; });
   }
 
+  //PROBLEM: a name WordNet has as a word is that word when words are looked up: Zed the letter, Rust the oxide
   //Are the kinds under y called by names (programming language: Python)? What's said to be one is a kind too, not someone
   static bool HoldsNames(uint32_t y) {
     if (!y || !CORE(computer_language) || !tree.IsAnc(y, CORE(computer_language))) { return false; }  //(a people's language is talked in: TAI.h TAUGHT IN WORDS)
@@ -5705,8 +5706,8 @@ struct World {
       return false;
     };
     if (!under || !key || !val || has(under)) { return out; }
-    auto one = [&](uint32_t n) {  //one of them, or most of it is
-      return tree.Is(n, under) || std::ranges::any_of(tree.nodes[n].also, [&](const Link& l) { return l.sure.Believed() && l.share.lo >= TypeTree::DEFAULT_LO && tree.Is(l.parent, under); });
+    auto one = [&](uint32_t n) {  //one of them, or some of it is (which pets bark? dogs)
+      return tree.Is(n, under) || std::ranges::any_of(tree.nodes[n].also, [&](const Link& l) { return l.sure.Believed() && !l.share.None() && tree.Is(l.parent, under); });
     };
     for (uint32_t n = 1; n < tree.nodes.size(); n++) {  //by a link too: a hammer is a striker, and a tool
       if (n == under || !tree.nodes[n].live || Unnamed(n) || UnnamedProperty(n) || !one(n) || !has(n)) { continue; }

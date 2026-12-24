@@ -1486,3 +1486,17 @@ MORALS, STILL OPEN
  PROBLEM: snow queen: why did Gerda cry? says her goal, not that Kay didn't know her
  PROBLEM: the snow queen is said as the queen; its palace is Gerda's when who does it isn't known to be a she
  PROBLEM: the stories are retold in plain words: the originals' long sentences aren't tried
+COMPUTER LANGUAGES (docs/superpowers/specs/2026-12-24-computer-languages-design.md)
+ DONE 2026-12-24: stage 1: languages as kinds in the tree with their facts (Data/dict.bin computer language; World.h Mechanism, KindName,
+  WHICH KINDS, VALID AS; Tai::LanguageFacts, LanguageFor; -language, -language-for)
+ -Stage 2: MILang read to a meaning and written back
+ -Stage 3: a safe machine from MILang's: bounds, a step limit, checked before it runs
+ -Stage 4: programs explained in English, and written from it
+ -Stage 5: C, then C++ as C and what's its own
+ -Stage 6: HTML and CSS
+ -Stage 7: JavaScript and Python
+ -Stage 8: lessons sent as programs between minds that trust one another
+ PROBLEM: is C valid C++? is about the languages (almost always), not about one program; that takes reading it (stage 5)
+ PROBLEM: a language told of whose name WordNet has as a word is that word when words are looked up: Zed the letter, Rust the oxide
+ PROBLEM: can a dog swim? of a kind is unknown when nothing's told, not reasoned from what's like it
+ PROBLEM: almost always / not always are said in English only

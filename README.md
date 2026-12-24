@@ -47,6 +47,8 @@ WordNet stays as published; TAI's corrections to it live in `Data/wordnet.fix`.
 ./tai -prove -tex "..."                      # the proof in TeX; also -text, -ascii, -words
 ./tai -notate -words "f(n) + 1"              # one plus f of n
 ./tai -html "..." > proof.html               # a proof as a MathJax page
+./tai -language C++                          # how a computer language is built, and what it's for
+./tai -language-for "describing web pages"    # HTML
 ./tai -simplify "(a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n). (1 2) + (3 4)"   # (4 6)
 ```
 
@@ -71,6 +73,7 @@ in `TAI.h`, which is the C++ API.
 | `Algebra.h` | algebras taught by equations: definitions over structures, laws (commutative, identity, ...) as rewriting |
 | `Rewrite.h` | the rewriting engine: rules as data, properties found by shape, ordered rewriting with cited steps, learning an algebra from definitions; number proofs' normal forms too |
 | `WordNet.h` | reading WordNet on demand: looking words up, reading their definitions |
+| `MILang/` | a copy of MILang, a small compiled language, to build the machine TAI thinks about programs with; not used by `tai` yet |
 | `Data/lang/<language>/` | a language's grammar: `types.txt` (word types; slashes named, their directions from grammar.txt's word order), `irregular.txt`, `morphology.txt` (word endings, read and written from one table; a / an; guessing unknown words; ordinals), `grammar.txt` (grammar words by role, verbs' finite forms, word order: read and said from the same tables) |
 | `Data/` | `dict.bin` (the dictionary tree), `notation.txt` (math symbols), `algebra.txt` (the number algebra's rules, as data), test files |
 
@@ -197,6 +200,10 @@ omini dor
   parts: `(x y z)` is a vector and `[x₀ x₁ | y₀ y₁]` is a matrix.
 - **A letter before a bracket is a function only when it names one.** That means f, g, h by default, a letter told
   to be one (`let p be a function`), or one defined by its values (`p(0) = 1`). Otherwise it's times: `x(y + 1)`.
+- **Computer languages are kinds, with facts.** The tree sorts them (binary or textual; programming, markup, style) and
+  says what each is for and how it's built: how statements end, what marks blocks, typing, reuse. So `does C use
+  indentation?` is answered `No, C uses brackets.`, `which languages use brackets?` lists them, and C++ has what C has. No
+  program is read yet: the design and its stages are in `docs/superpowers/specs/`.
 
 ## Code style
 

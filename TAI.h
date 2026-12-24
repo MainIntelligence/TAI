@@ -1990,9 +1990,9 @@ struct Tai {
      the one it's a kind of (C++ from C): {block marking, indentation}. What it can't be used for: {not purpose, ...} */
   std::vector<std::pair<std::string, std::string>> LanguageFacts(const std::string& lang) {
     std::vector<std::pair<std::string, std::string>> out;
-    std::string bad;
-    const uint32_t n = tree.Find(lang, bad);
-    if (!n || !CORE(computer_language) || !tree.IsAnc(n, CORE(computer_language))) { Fail(false, lang + " isn't a computer language it knows"); return out; }
+    uint32_t n = 0;  //the sense that's a language: Python, not a python
+    for (uint32_t s : tree.SensesOf(lang)) { if (CORE(computer_language) && tree.IsAnc(tree.senses[s].node, CORE(computer_language))) { n = tree.senses[s].node; break; } }
+    if (!n) { Fail(false, lang + " isn't a computer language it knows"); return out; }
     std::vector<uint32_t> keys;
     for (uint32_t a : tree.Lineage(n)) { for (const Slot& sl : tree.nodes[a].slots) { if (sl.val && std::ranges::find(keys, sl.key) == keys.end()) { keys.push_back(sl.key); } } }
     for (uint32_t k : keys) {

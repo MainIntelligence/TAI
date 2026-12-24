@@ -11,6 +11,8 @@
    tai -prove [-tex|-text|-ascii|-words] text    a proof, step by step (told sentences first, the last proved)
    tai -notate [-tex|-text|-ascii|-words] text   math written in a style (f of n plus one => f(n + 1))
    tai -html text               a proof as a web page (TeX, typeset by MathJax)
+   tai -language NAME                              a computer language: what it's for and how it's built
+   tai -language-for "describing web pages"        the computer languages for a purpose
    tai -simplify [-tex|-text|-ascii|-words] text   the last expression in normal form, told definitions and laws first
                                 (Algebra.h): (a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n). (1 2) + (3 4) => (4 6)
    tai -v ...                   also show each word's senses and the result's category, score and term ID
@@ -972,6 +974,15 @@ void RunApiTests(Tally& t, const std::string& dir) {
               "Teach / Learnt / TranslateTo: a language learned by being shown it", std::to_string(ok) + std::to_string(doubt) + std::to_string(sure) + std::to_string(fr) + " | " + two + " | " + s1 + " | " + s2 + " | " + s3 + " | " + s4 + " | " + s5);
       tai.learned.clear();
       tai.Forget();
+    }
+    {  //computer languages (TAI.h LanguageFacts, LanguageFor)
+      std::string got;
+      for (auto& [k, v] : tai.LanguageFacts("Python")) { got += k + ": " + v + "; "; }
+      const auto cpp = tai.LanguageFacts("C++");  //had from C
+      bool had = std::ranges::find(cpp, std::pair<std::string, std::string>{"block marking", "brackets"}) != cpp.end();
+      for (const std::string& l : tai.LanguageFor("describing web pages")) { got += l; }
+      t.Check(had && got.find("block marking: indentation; ") != std::string::npos && got.ends_with("; HTML") && tai.LanguageFacts("dog").empty() && tai.LanguageFor("eating fish").empty(),
+              "LanguageFacts / LanguageFor: how a computer language is built, and which is for what", got);
     }
     {  //a language taught in conversation (TAI.h TAUGHT IN WORDS): told, asked about, and asking (Learn.h ASKING)
       tai.Forget();

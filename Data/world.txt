@@ -1130,3 +1130,6 @@ reply: is C valid C++? => Almost always.
 reply: is C++ valid C? => Not always.
 reply: is Python valid C? => No.
 reply: is C valid C? => Yes.
+reply: some dogs are pets. dogs bark. which pets bark? => A dog.
+//C is still a letter in a formula
+notate: C = A + B => C = A + B
