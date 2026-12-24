@@ -1078,3 +1078,12 @@ read:the dog ran. what is the moral of the story? => I do not know.
 
 //Saving someone prevents what was wanted of them; whose is the doer's when a he or she is known
 read:Once upon a time an ant fell into a river. a hunter came to the river. who fell into the river? => The ant.
+
+//Failed at, then so all the same: glad (the dictionary's brings: escaping free); an adverb over two clauses is two facts
+read:a lion walked into a net. he could not escape. soon the net broke and the lion was free. how did the lion feel? did the net break? => The lion was happy because the lion was free. Yes, the net broke.
+//A change in what's someone's, just before what they were like
+read:Kay was a boy. his heart became cold. he was mean to Mary. why was Kay mean to Mary? => Kay was probably mean to Mary because Kay's heart became cold.
+//More said of it says it (SaidMore)
+read:the dog ran quickly to the house. did the dog run? did the dog run quickly? did the dog run to the house? => Yes, the dog ran. Yes, the dog ran quickly. Yes, the dog ran to the house.
+read:the cat almost ran. did the cat run? => No, the cat did not run.
+read:the dog did not run quickly. did the dog run? => I do not know.

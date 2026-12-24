@@ -24,7 +24,6 @@ He was very happy, but he was not proud.
 ? why did the duckling run away? => because he was sad
 = The last duckling ran away because the last duckling was very sad.
 ? who lived in the house? => An old woman, a cat and a hen lived in the house.
-= The woman.
 ? could the duckling lay eggs? => No.
 = No, the duckling could not lay eggs.
 ? what did the duckling see in autumn? => some beautiful white birds

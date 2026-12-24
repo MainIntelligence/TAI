@@ -38,6 +38,7 @@ The lion thanked the mouse, and they were friends.
 ? why did the mouse help the lion? => because the lion let her go
 = The mouse probably helped the lion because the lion let the mouse go.
 ? how did the lion feel when he was free? => happy / relieved
+= The lion was happy because the lion was free.
 ? was the mouse small? => Yes.
 = Yes, the mouse was small.
 ? are the lion and the mouse friends? => Yes.

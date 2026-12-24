@@ -1633,6 +1633,7 @@ struct Tai {
         }
       }
     }
+    if (!s.words.empty() && wordnet.fix.drop.contains(s.words[0] + " " + s.pos + ";u")) { return 0; }  //eye: no colloquialism (Data/wordnet.fix)
     if (auto it = usageMembers.find({s.off, s.pos}); it != usageMembers.end()) { return it->second; }
     for (const Synset::Ptr& p : s.ptrs) {
       if (p.sym != ";u") { continue; }

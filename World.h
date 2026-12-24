@@ -3993,6 +3993,13 @@ struct World {
     for (int i = 1; i < gx.args.size(); i++) { if (!Covers(gx.args[i], ax.args[i]) && !Serves(gx.args[i], ax.args[i])) { return false; } }
     return true;
   }
+  //Is state c what doing g brings its doer (the dictionary's brings: escaping(@5): being(@5, free))?
+  bool Attains(uint32_t g, uint32_t c) const {
+    if (T(g).k != TK::App || T(c).k != TK::App || Arity(g) < 1 || Arity(c) != 2 || NodeOf(Head(c)) != CORE(being) || Arg(g, 1) != Arg(c, 1)) { return false; }
+    const Prop* p = tree.PropOf(NodeOf(Head(g)), "brings");
+    uint32_t s = NodeOf(Arg(c, 2));
+    return p && s && std::ranges::find(p->words, tree.Name(s)) != p->words.end();
+  }
   //Goals held, in told order (of owner who, 0: everyone's), each with how it turned out so far
   std::vector<Goal> Goals(uint32_t who = 0) const {
     std::vector<Goal> out;
@@ -4122,6 +4129,7 @@ struct World {
       }
       if (meant && back == 1 && !n && !is && Leaves(c) && doer != owner && doer && Animate(doer) && HasRef(vc, owner) && !Benefits(fc)) { return f.term; }  //the children frightened him, and he flew away
       if (n && doer == owner && back == 1 && !is && std::ranges::any_of(std::vector<uint32_t>{fc, f.term}, [&](uint32_t u) { return Named(u, "could"); })) { return f.term; }  //he could not escape. he roared
+      if (uint32_t o = !n && vc && NodeOf(Head(vc)) == CORE(becoming) ? RefId(Arg(vc, 1)) : 0; o && ents[o].owner == owner && !(T(c).k == TK::App && Head(c) == Head(fc))) { return f.term; }  //his heart became cold: he was mean
       if (meant || is) { continue; }
       if (doer != owner ? doer && Animate(doer) && HasRef(fc, owner) : n) { return n ? Negated(f.term) : f.term; }
     }
@@ -5003,6 +5011,8 @@ struct World {
     if (sr.Believed()) { return MkApp(W(CORE(yes)), {neg ? Negated(t) : t}); }  //does Tweety not fly? Yes, Tweety does not fly
     if (sr.Doubted()) { return MkApp(W(CORE(no_interjection)), {neg ? t : Negated(t)}); }  //No, Tweety flies
     //if (!neg && !Told(pos)) { if (uint32_t d = ByDefault(pos, t)) { return d; } }  //replaced by concluded facts (REASONS)
+    if (const Fact* f = SaidMore(pos)) { return f->hedge > 0 ? (neg ? Probably(t) : Hedged(t, f->hedge)) : MkApp(neg ? W(CORE(no_interjection)) : W(CORE(yes)), {t}); }  //the dog ran quickly: it ran
+    if (SaidMore(pos, true)) { return MkApp(neg ? W(CORE(yes)) : W(CORE(no_interjection)), {Negated(t)}); }  //the cat almost ran: it didn't
     for (const Fact& f : facts) { if (f.term == pos && !neg && f.reasoned > 0) { return Probably(t); } }  //almost all birds fly: Tweety probably does
     for (const Fact& f : facts) { if (f.term == pos && !neg && f.hedge > 0 && !f.sure.Doubted()) { return Hedged(t, f.hedge); } }  //told: the wolf was probably hungry
     for (const Fact& f : facts) { if (f.term == pos && !neg && f.alleged && Alleged(f)) { return Possibly(t); } }  //the alleged thief: possibly a thief
@@ -5130,6 +5140,34 @@ struct World {
       if (LowSaidOf(f->term, x) == q) { was = f->when; } else if (was && f->when > was && HasHigh(f->term, x, tree.nodes[q].parent)) { return true; }
     }
     return false;
+  }
+  /* The fact that says pos (PAST(breaking(@10))) and more of it: how, when or where (soon(breaking(@10)),
+     to(running(@4), @5)); null if none. Only what leaves it so: not almost, probably or not */
+  const Fact* SaidMore(uint32_t pos, bool almost = false) const {
+    bool n1 = false;
+    std::set<std::pair<uint32_t, uint32_t>> want, has;
+    const uint32_t c = Bare(Untensed(pos, n1), want);
+    if (n1 || T(c).k != TK::App) { return nullptr; }
+    for (const Fact& f : facts) {
+      bool n = false, near = false;
+      if (f.generic || f.term == pos || !f.sure.Believed() || Name(Head(f.term)) != Name(Head(pos))) { continue; }
+      uint32_t fc = Told(f, n, near);
+      if (n || near != almost) { continue; }
+      has.clear();
+      if (Bare(fc, has) == c && std::ranges::includes(has, want)) { return &f; }
+    }
+    return nullptr;
+  }
+  //A clause without what's said of it from outside (quickly(to(running(@4), @5)) => running(@4)), those put in mods
+  static uint32_t Bare(uint32_t c, std::set<std::pair<uint32_t, uint32_t>>& mods) {
+    while (T(c).k == TK::App) {
+      const uint32_t h = Head(c), b = BranchNodeOf(h), n = NodeOf(h);
+      const bool how = b == CORE(adverb) && Arity(c) == 1 && !tree.PropOf(n, "share") && !tree.Flag(n, "mid"), where = b == CORE(preposition) && Arity(c) == 2 && Agent(Arg(c, 1));  //(never came, probably came: not that it did)
+      if (!how && !where) { break; }
+      mods.insert({h, where ? Arg(c, 2) : 0});
+      c = Arg(c, 1);
+    }
+    return c;
   }
   /* Something more general believed of the same one (pos: PRESENT(eating(@4, PLURAL(pig))), t: as said): the wolf
      eats animals and a pig is an animal => the wolf probably eats pigs (some animals, maybe not these). 0 if none */
@@ -5882,6 +5920,12 @@ struct World {
       size_t n0 = absorbed.size();
       Absorb(Arg(t, Arity(t)));
       if (why1) { for (size_t i = n0; i < absorbed.size(); i++) { causes.push_back({absorbed[i], {why1}}); Learn(absorbed[i], why1); } Review(); }
+      return;
+    }
+    if (Term j = T(t).k == TK::App && Arity(t) == 1 && BranchNodeOf(Head(t)) == CORE(adverb) ? T(Arg(t, 1)) : Term(); j.k == TK::App && NodeOf(j.args[0]) == CORE(and_) && IsClause(Arg(t, 1))) {  //soon the net broke and the lion was free: two facts
+      std::vector<uint32_t> cs(j.args.begin() + 1, j.args.end());
+      cs[0] = MkApp(Head(t), {cs[0]});
+      Absorb(MkApp(j.args[0], cs));
       return;
     }
     if (BranchNodeOf(Head(t)) == CORE(conjunction) && Arity(t) == 1 && IsClause(Arg(t, 1))) { Absorb(Arg(t, 1)); return; }  //But he was kind: said on from before
@@ -7006,13 +7050,21 @@ struct World {
       feel(x, 0.8f, "relieved", 0);
       for (const Goal& g : Goals()) { if (uint32_t gv = Victim(g.aim); gv && g.line == e.line && Among(x, gv)) { feel(gv, 0.8f, "relieved", g.fact); } }
     }
+    if (uint32_t x = !neg && T(c).k == TK::App && Arity(c) == 2 && NodeOf(Head(c)) == CORE(being) ? RefId(Arg(c, 1)) : 0; x && Animate(ents[x])) {  //he could not escape, and now he's free: what he had failed at came about
+      for (const Fact& f : facts) {
+        bool fn = false;
+        uint32_t fc = f.generic || f.line != e.line || f.when >= e.when ? 0 : Untensed(f.term, fn);
+        if (T(fc).k == TK::App && Arity(fc) == 1 && tree.Name(NodeOf(Head(fc))) == "could") { fc = Untensed(Arg(fc, 1), fn); }
+        if (fc && fn && Attains(fc, c)) { feel(x, 1, "happy", f.term); break; }
+      }
+    }
     for (const Goal& g : Goals()) {
       if (g.line != e.line || g.when > e.when) { continue; }
       uint32_t gv = Victim(g.aim);  //whom the goal would harm
       if (g.guessed && g.act == e.term) { if (gv) { feel(gv, -0.7f * std::min(1.0f, Chance(hyps[g.hyp], e.when) / GUESS_P), "afraid", g.fact); } continue; }  //a wolf came to the first house: probably to eat the first pig
       if (g.fact == e.term) { if (gv) { feel(gv, -0.7f, "afraid", g.fact); } continue; }  //he wanted to eat the first pig
       if (g.when == e.when || MetBefore(g, e.when)) { continue; }
-      if (Serves(g.aim, c)) {
+      if (Serves(g.aim, c) || Attains(g.aim, c)) {
         if (near) { feel(g.owner, -0.5f, "disappointed", g.fact); if (gv) { feel(gv, -0.8f, "afraid", g.fact); } }
         else if (!neg) { feel(g.owner, 1, "happy", g.fact); if (gv) { feel(gv, -1, "sad", g.fact); } }
         else { feel(g.owner, -0.8f, "disappointed", g.fact); if (gv) { feel(gv, 0.8f, "relieved", g.fact); } }
