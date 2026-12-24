@@ -1,0 +1,6 @@
+//? QUESTION => what a reader would answer (written before it was read); = what it answers, required (test section stories)
+//Those alike who ended otherwise, as the pigs did (World.h MORALS)
+Once upon a time two frogs built nests. The first frog built a nest of leaves. The second frog worked carefully and built a nest of mud. A storm came. A fox came to the first nest. The fox blew the first nest down. The fox could not blow the second nest down.
+
+? what is the moral of the story? => Careful work lasts.
+= You should work carefully.

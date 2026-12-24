@@ -597,7 +597,7 @@ struct Tai {
     } stretch(*this);
     std::shared_ptr<Ops>& pending = stretch.pending;
     Heard h = ::Hear(text);  //no sentence marks: the parse finds where each ends (Parser.h SEGMENTING)
-    World::moralSaid = [this](const World::Moral& m) { return MoralSaid(m); };  //what is the moral of the story? (MORALS)
+    World::moralSaid = [this](uint32_t m) { return Say(m); };  //what is the moral of the story? (MORALS)
     World::musing = [this]() { return Musing(); };  //what are you thinking about? (THINKING)
     Parser::nameSex = [this](uint32_t n) -> char {  //John, he ran: said back with he (World GENDER, else WordNet's)
       if (uint32_t id = world.Latest([&](const Entity& e) { return e.name == n; })) { return world.Sex(world.ents[id]); }
@@ -2189,34 +2189,14 @@ struct Tai {
   float Detail() const { return world.Detail(); }
 
   /******************** MORALS ***********************/
-  /* What the last story told teaches (World.h MORALS), the surest first, said by Data/morals.txt; whys: the facts
-     that show each */
-  std::map<std::string, std::string> morals;  //lesson => its sentence
-  bool LoadMorals() {
-    std::ifstream in(dir + "/morals.txt");
-    if (!Fail((bool)in, "can't open " + dir + "/morals.txt")) { return false; }
-    std::string line;
-    while (std::getline(in, line)) {
-      size_t c = line.find(": ");
-      if (line.starts_with("//") || c == std::string::npos) { continue; }
-      morals[line.substr(0, c)] = line.substr(c + 2);
-    }
-    return true;
-  }
-  std::string MoralSaid(const World::Moral& m) {
-    if (morals.empty()) { LoadMorals(); }
-    std::string s = morals[m.key];
-    for (auto& [k, w] : {std::pair{std::string("{low}"), m.low}, {std::string("{high}"), m.high}}) {
-      for (size_t p; (p = s.find(k)) != std::string::npos;) { s.replace(p, k.size(), w); }
-    }
-    return s;
-  }
+  /* What the last story told teaches (World.h MORALS: reasoned out from how it turned out), the surest first; whys: the
+     facts each came from */
   std::vector<std::string> Morals(std::vector<std::string>* whys = nullptr) {
     std::vector<std::string> out;
     for (const World::Moral& m : world.Lessons()) {
-      out.push_back(MoralSaid(m));
+      out.push_back(Say(m.term));
       std::string w;
-      for (uint32_t f : m.why) { std::vector<bool> said(world.ents.size(), true); w += (w.empty() ? "" : " ") + Say(world.Speakable(f, said)); }
+      for (uint32_t f : m.why) { std::vector<bool> said(world.ents.size(), true); auto it = std::ranges::find(world.facts, f, &Fact::term); w += (w.empty() ? "" : " ") + Say(world.Speakable(it != world.facts.end() && it->sure.Doubted() ? World::Negated(f) : f, said)); }
       if (whys) { whys->push_back(w); }
     }
     return out;

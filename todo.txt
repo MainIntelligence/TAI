@@ -1449,15 +1449,19 @@ DONE 2026-12-23 STORIES (Data/stories, test section stories; World.h MORALS, WHA
  -Parser.h: sentence openers in Close (But he was kind), unpaused lists only when nothing else reads, a time before or after its
   statement, an object in the subject form costs CASE_PEN for verbs too (the cat ran | I meant ...), most / more, purposes
  -Speak.h: lists of three and more, openers, was probably not, what did the dog see in the house?
- PROBLEM: morals are found among eight patterns written by hand (Data/morals.txt); a lesson none of them fits isn't found
- NEXT (after Inuktitut): MORALS REASONED OUT, no patterns and no table of sentences. A moral is a belief about how to behave:
-   1. whose outcome matters: goals met or failed, by how much; those alike who ended otherwise (pigs 1, 2 and 3); what surprised
-   2. what brought it about: the causes known (Supports), each tried by imagining it away (IMAGINING)
-   3. what one of them chose to do that led there, when they could have done otherwise
-   4. the general rule: the reason generalized, not the act (brick: more work, holds), up the tree only as far as the cause
-      still makes the outcome and nothing in the story or believed is against it
-   Several may be drawn, each a belief with its reasons and how sure, strengthened or weakened by other stories; said from
-   its meaning. The pigs: doing things well beats doing them cheap; the wolf: know when you've been beat. Test on unseen fables
+ DONE 2026-12-24 MORALS REASONED OUT (World.h MORALS; the user's four steps), no table of shapes or sentences
+   1 whose outcome wasn't as expected; 2 what brought it about (imagined away, it takes the outcome along); 3 what someone
+   chose there; 4 the reason generalized, said from its meaning. Eleven stories and fables, six of them new ones
+   Used as beliefs: should I hit a dog? No, ... (MoralSays); other stories that come to one make it surer
+   English mended on the way: an -ed word is hardly ever a thing (fell into the water and died), worked (not wrought)
+ PROBLEM: the snow queen's moral is thinner than a reader's (love can melt a cold heart): what her tears did isn't followed
+ PROBLEM: acts climb only by the dictionary's flags (help, harm) and to using for someone's things. The pigs' work hard comes
+   of its being told: a house of bricks isn't known to be more work (doing things well beats doing them cheap)
+ PROBLEM: greed, lies and haste need links it doesn't have (cried wolf: not believed later because he had lied)
+ PROBLEM: a choice about no one else, with no one alike to compare, isn't drawn on (slept in a race)
+ PROBLEM: a moral isn't tried against what's already believed, or what another story showed against it
+ PROBLEM: morals aren't kept with its life (LifeStr); proverbs aren't known as ways to say them
+ PROBLEM: once upon a time a spider wanted to climb: the time is read inside what's wanted, so it's recounted badly
  PROBLEM: duckling: which egg was very big? The egg.; who lived in the house? only the woman (a list's others left out);
   who said the duckling was ugly? the ducklings, not the other ducks; is the swan ugly? not known after other questions
  PROBLEM: snow queen: why did Gerda cry? says her goal, not that Kay didn't know her

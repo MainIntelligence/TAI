@@ -1,0 +1,8 @@
+//? QUESTION => what a reader would answer (written before it was read); = what it answers, required (test section stories)
+//Harm done, and done back (World.h MORALS)
+Once upon a time a boy had a dog. The boy hit the dog. The dog was sad and it bit the boy. The boy was sad.
+
+? what is the moral of the story? => If you hurt someone, they may hurt you.
+= You should not hurt someone because they may hurt you.
+? should I hit a cat? => No.
+= No, you should not hurt someone because they may hurt you.

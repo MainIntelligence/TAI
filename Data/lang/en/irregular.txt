@@ -292,3 +292,5 @@ elves: elf PLURAL
 scarves: scarf PLURAL
 hooves: hoof PLURAL
 grandchildren: grandchild PLURAL
+//work: WordNet lists only wrought
+worked: work PAST; work PARTICIPLE

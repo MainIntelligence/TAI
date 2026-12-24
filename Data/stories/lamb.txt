@@ -1,0 +1,8 @@
+//? QUESTION => what a reader would answer (written before it was read); = what it answers, required (test section stories)
+//Good done by one who could have done harm (World.h MORALS)
+Once upon a time a wolf found a lamb in the snow. The wolf was hungry, but he took the lamb home and gave the lamb food. In summer the wolf fell into a river. The lamb pulled the wolf out and saved him. The wolf was happy.
+
+? what is the moral of the story? => Kindness is repaid.
+= You should help someone because they may help you.
+? should I help a dog? => Yes.
+= Yes, you should help someone because they may help you.

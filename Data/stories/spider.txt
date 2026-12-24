@@ -1,0 +1,6 @@
+//? QUESTION => what a reader would answer (written before it was read); = what it answers, required (test section stories)
+//What failed, tried until it was done (World.h MORALS)
+Once upon a time a spider wanted to climb a wall. The spider could not climb the wall. The spider worked hard. The spider climbed the wall. The spider was happy.
+
+? what is the moral of the story? => If you keep trying, you can do it.
+= You should not give up.

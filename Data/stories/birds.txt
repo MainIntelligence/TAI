@@ -1,0 +1,6 @@
+//? QUESTION => what a reader would answer (written before it was read); = what it answers, required (test section stories)
+//A view proved wrong (World.h MORALS)
+Once upon a time a big bird said that a little bird was stupid. The little bird was sad and flew away. She worked hard. The little bird made a boat. A flood came. The little bird saved the big bird. The big bird said that the little bird was clever.
+
+? what is the moral of the story? => Do not call someone stupid: they may turn out clever.
+= Someone stupid can become clever.
