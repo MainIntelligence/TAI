@@ -776,7 +776,27 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 5 built, and learning 
      PROBLEM: Your girls (wasichana wako) is read as the girls are there: wako is both
      PROBLEM: not in the course: names, -me-, -ki-, -ka-, passive and causative endings, there is (kuna), locatives by class
      PROBLEM: no speaker has checked the course)
-   11 Next: maybe Basque, Inuktitut and Tagalog (the user, 2026-12-22). Portuguese dropped: French has most of it
+   11 Basque (2026-12-23: by 1599 lessons made from tables by hand (Data/learn/scored/basque.txt), no code of Basque's own.
+     Of 180 sentences never shown: 178 read, 179 said. With half the lessons, of 150: 147 read, 143 said. What it needed
+     of the learner (all general; Data/learn/unseen/euskara.txt tests it):
+       a helper in every clause (Learn.h HELPERS): one word, of many forms nothing like each other (du, naiz, dizkidate),
+         that says when, and who does what to whom. Found first, by that alone: a clause has one and never two. Its forms
+         are one word's whatever the tense (=TENSE), by who, whom and to whom (Whom); what one tense shares with
+         another, all its forms do
+       who does it marked by what sort of helper the verb takes, and by whether it's going on (Doing, apart: mutilak
+         irakurri du, mutila etorri da, mutila irakurtzen ari da); an ending only on a phrase's last word (feature adj)
+       who, whom and to whom left unsaid are had from the helper (HelpIn), and a said one must fit it
+       a change most words make isn't made by a word whose own forms say otherwise (Forms.h Against: neska, not neskaa)
+       what's not done to a thing may be said otherwise (sagarrik: beneg on an object too)
+       a form of a taught word isn't taken for a preposition beside it (honekin: this, not with)
+     English mended on the way: the man's small cat was read as the man is small (JOINED_IS); that zorp as that zorps (Pointing)
+     PROBLEM: a helper's form never heard isn't read, or worked out rightly (nizkion, ninduzun): its parts (n-, -zki-, -o-, -n)
+       aren't found, as Parts.h does for a verb with a stem
+     PROBLEM: neska is girl and the girl both, so alone it's read as girl
+     PROBLEM: a noun's own a is sometimes doubled or dropped where few lessons show it (neskaei for neskei)
+     PROBLEM: not in the course: allocutive forms, -ko and -tik, the subjunctive and conditional, synthetic verbs but dago
+     PROBLEM: no speaker has checked the course)
+   12 Next: maybe Inuktitut and Tagalog (the user, 2026-12-22). Portuguese dropped: French has most of it
  PROBLEM: French is a generous test: the C++ has its clitics, elision and agreement (off without the files' roles)
  PROBLEM: many guesses at once make the chart, and speaking (already slow with flavor), slower: keep the few best each
  PROBLEM: English comes first and is given: a language is learned through it, not from nothing as a child does

@@ -1525,7 +1525,7 @@ struct Lexicon {
   //Every (category, meaning) a token can have: each sense of each reading (homographs give several)
   //PROBLEM: the parser keeps one item per category per span, so two same-category homographs (bat the animal,
   //bat the club) are decided by order here. Needs context: what the verb expects of its arguments
-  static constexpr float JOINED_IS = 0.1f;  //is, joined, with a thing after it: the woman's book is hers, though the woman's a teacher is one
+  static constexpr float JOINED_IS = 0.1f;  //is, joined, with a thing or a quality after it: the woman's book is hers, though the woman's a teacher is one; the man's small cat is beautiful
   static constexpr float JOINED_W = 0.9f;  //each later word a joined form can be is this much less likely (a tie goes to the first)
   std::vector<LexItem> Lookup(const std::string& tok) {
     std::vector<LexItem> items;
@@ -1539,7 +1539,7 @@ struct Lexicon {
         std::vector<LexItem> is = Lookup(f);
         helping = false;
         if (is.empty()) { is = Lookup(f); }  //never a helper
-        for (LexItem li : is) { li.weight *= w * (li.type == "aux.be" && CatStr(li.cat).ends_with("NP") ? JOINED_IS : 1); items.push_back(li); }
+        for (LexItem li : is) { li.weight *= w * (li.type == "aux.be" && (CatStr(li.cat).ends_with("NP") || CatStr(li.cat).ends_with("ADJ")) ? JOINED_IS : 1); items.push_back(li); }
         w *= JOINED_W;
       }
       joining = false;
