@@ -248,6 +248,7 @@ struct Learned {
   struct Tail { std::string end; std::set<std::string> after; };  //ng: a e i o
   std::map<std::string, std::vector<Tail>> tails;                 //na: ng, g
   static constexpr int TAIL_STEMS = 3;                            //words an ending is heard on, at least
+  static constexpr int TAIL_RARE = 30;                            //one lesson in so many has the small word, at least: umearekin is no such word
   static constexpr float TAIL_LIKE = 0.5f;                        //of its times, those before words the small word is said before
   static bool Vowel(const std::string& l) { static const std::string vowels = " a e i o u y à â ä á ã å ā æ è é ê ë ē ì í î ï ī ò ó ô ö õ ō œ ù ú û ü ū "; return vowels.contains(" " + l + " "); }
   static std::string Last(const std::string& w) { auto ls = Letters(w); return ls.empty() ? "" : ls.back(); }
@@ -301,7 +302,7 @@ struct Learned {
       }
     }
     for (auto& [w, a] : at) {
-      if (a.n < 2 * TAIL_STEMS || a.last || a.first || a.before.size() < 2) { continue; }
+      if (a.n < 2 * TAIL_STEMS || a.n * TAIL_RARE < (int)lessons.size() || a.last || a.first || a.before.size() < 2) { continue; }
       if (std::ranges::any_of(ends, [&](const auto& e) { return (int)e.second.stems.size() >= TAIL_STEMS && e.second.stems.contains(w.substr(0, w.size() - std::min(w.size(), e.first.size()))) && w.ends_with(e.first); })) { continue; }  //batang: has one on it itself
       std::vector<Tail> ts = {{"", {}}};  //by itself, first
       for (auto& [l, k] : a.before) { ts[0].after.insert(l); }
@@ -1889,8 +1890,10 @@ struct Learned {
       std::map<uint32_t, int> over;  //a determiner: sentences it's left over in
       for (const Left& x : left) { for (auto& [m, n] : x.m) { if (ClassOf(m) == "determiner") { over[m]++; } } }
       std::erase_if(over, [&](const auto& o) { return std::ranges::any_of(near, [&](const auto& p) { auto n = p.second.find(o.first); return times[p.first] >= ELIM && n != p.second.end() && n->second * 10 >= times[p.first] * 9 && oftener(p.first, o.first) > TELLS; }); });  //hatha, this: a word not known yet may well say it
+      std::map<std::string, int> nothing;  //a word: sentences where all else is known and nothing's left for it to mean (na, in ang itim na aso)
       for (const Left& x : left) {
         std::vector<uint32_t> ms;
+        if (x.w.size() == 1 && std::ranges::none_of(x.m, [&](const auto& p) { return Content(p.first); })) { nothing[x.w.begin()->first]++; }
         for (auto& [m, n] : x.m) { if (Content(m) && !settled(m)) { for (int i = 0; i < n; i++) { ms.push_back(m); } } }
         bool beside = false;
         if (ms.size() > 1) {  //kanat, was: the, never said here, isn't what it leaves over; being is
@@ -1910,7 +1913,10 @@ struct Learned {
       for (auto& [w, ms] : votes) {
         int sum = 0;
         for (auto& [m, n] : ms) { sum += n; }
-        for (auto& [m, n] : ms) { if (taught.contains(w) && std::ranges::none_of(known[w], [&](uint32_t k) { return ClassOf(k) == ClassOf(m); })) { continue; } if (n >= (taught.contains(w) ? 5 : ELIM) && (n * 2 > sum || (Pronoun(m) && n * 4 >= sum)) && known[w].insert(m).second) { more = true; } }
+        for (auto& [m, n] : ms) {
+          if (ClassOf(m) == "determiner" && nothing[w] > n) { continue; }  //the, unsaid now and then (sa hardin), beside a word that mostly says nothing: not its
+          if (taught.contains(w) && std::ranges::none_of(known[w], [&](uint32_t k) { return ClassOf(k) == ClassOf(m); })) { continue; } if (n >= (taught.contains(w) ? 5 : ELIM) && (n * 2 > sum || (Pronoun(m) && n * 4 >= sum)) && known[w].insert(m).second) { more = true; }
+        }
       }
       if (!more) { break; }
       all();
@@ -3643,12 +3649,12 @@ struct Learned {
           const Dets* best = &d;
           for (const Dets& k : ds) {
             if (d.on >> k.noun & 1 && k.noun != d.noun) { continue; }  //within it: na nanren mai de pingguo
-            if (k.leaf >= 0 && &k != &d && (x.tok[k.leaf] >= 0 || Bare(x.at[k.leaf]) != Bare(x.at[d.leaf]))) { continue; }
+            if (k.leaf >= 0 && &k != &d && x.tok[k.leaf] >= 0 && Bare(x.at[k.leaf]) == Bare(x.at[d.leaf])) { continue; }
             if (far(k.noun) < far(best->noun)) { best = &k; }
           }
           if (best == &d) { continue; }
           x.tok[d.leaf] = -1;
-          if (best->leaf >= 0) { x.tok[best->leaf] = at; } else { x.used[at] = false; }
+          if (best->leaf >= 0 && Bare(x.at[best->leaf]) == Bare(x.at[d.leaf])) { x.tok[best->leaf] = at; } else { x.used[at] = false; }  //another determiner's (ang puno nila: nila's the): it goes with that
           moved = any = true;
         }
         if (!any) { break; }
@@ -3798,7 +3804,7 @@ struct Learned {
         std::string w = Lower(x.l->toks[i]);
         auto& bs = bits[c->second.first];
         if (counters.contains(w)) { w = COUNTER; }
-        if (uint32_t m = x.ps[c->second.first].g.ms[c->second.second].type == "nodet" || x.ps[c->second.first].g.ms[c->second.second].type == "of" ? Article(w) : 0) { w = "\x08" + std::to_string(m); }  //les chiens, le lait: one thing
+        if (uint32_t m = x.ps[c->second.first].g.ms[c->second.second].type == "nodet" || x.ps[c->second.first].g.ms[c->second.second].type == "of" ? Article(w) : 0; m && AsThe(x.ps[c->second.first].g, x.t, m, w)) { w = "\x08" + std::to_string(m); }  //les chiens, le lait: one thing
         if (const Group& g = x.ps[c->second.first].g; g.ms[c->second.second].type == "modal") {  //n'avons pas à: the past's word, agreeing as it does
           auto v = std::ranges::find_if(g.ms, [](const Mem& y) { return y.type == "V"; });
           if (uint32_t m = AuxOf(w); m && v != g.ms.end()) { std::map<int, Feats> around = Around(x.t, false); if (AuxForm(m, PlaceOf(v->t), around) == w) { w = "\x08" + std::to_string(m); } }
@@ -3826,10 +3832,11 @@ struct Learned {
         for (const Mem& m : g.ms) { if (m.type == "N") { shapes["N" + std::to_string(Bare(m.t))][f.contains("num") && f.at("num") == "many" ? "many" : "one"]++; shapes["D" + std::to_string(Bare(m.t))][Bared(g)]++; } }
         if (g.kind == "clause") { for (const Mem& m : g.ms) { if ((m.type == "S" || m.type == "O") && Leaf(m.t) && Asks(m.t)) { shapes["?" + std::to_string(Bare(m.t))][m.type]++; } } }
         for (const Mem& m : g.ms) { if (Asking(m)) { shapes["?" + std::to_string(Bare(m.t))][g.kind == "clause" ? Shape2(g) : "in " + g.kind]++; } }  //where: with who's somewhere, and no more
- if (g.kind == "clause") {
+        for (const Mem& m : g.ms) { if (m.type[0] == 'P' && m.t && !Leaf(m.t) && !m.arg) { shapes["round"][std::to_string(Bare(Head(m.t)))]++; } }
+        if (g.kind == "clause") {
           for (const Mem& v : g.ms) {
             if (v.type != "V") { continue; }
-            for (const Mem& m : g.ms) { if (m.type[0] == 'P' && m.t && !Leaf(m.t)) { shapes["P" + std::to_string(Bare(v.t))][std::to_string(Bare(Head(m.t)))]++; } }
+            for (const Mem& m : g.ms) { if (m.type[0] == 'P' && m.t && !Leaf(m.t) && m.arg) { shapes["P" + std::to_string(Bare(v.t))][std::to_string(Bare(Head(m.t)))]++; } }
             shapes["T" + std::to_string(Bare(v.t))][Tensed(g)]++;
           }
         }
@@ -3888,6 +3895,28 @@ struct Learned {
   }
 
   /******************** COMPOSING WHAT'S SAID ***********************/
+  //What a phrase t costs by how often its preposition is the one there (shapes, key): 0 where nothing's known
+  float Usually(const std::string& key, uint32_t t) const {
+    auto on = shapes.find(key);
+    if (on == shapes.end()) { return 0; }
+    const std::string is = std::to_string(Bare(Head(t)));
+    float a = 0, b = 0;
+    for (auto& [x, n] : on->second) { a += n; b += x == is ? n : 0; }
+    return -std::log((b + 0.2f) / (a + 0.4f));
+  }
+  //Is w the form the determiner m would have there? ng tubig, water, isn't the water, ang tubig
+  bool AsThe(const Group& g, uint32_t t, uint32_t m, const std::string& w) {
+    auto fm = forms.find("determiner");
+    auto n = std::ranges::find_if(g.ms, [](const Mem& x) { return x.type == "N"; });
+    if (fm == forms.end() || fm->second.feats.empty() || !fm->second.had.contains(m) || n == g.ms.end() || PlaceOf(n->t) < 0) { return true; }
+    std::map<int, Feats> around = Around(t, false);
+    Feats at = around[PlaceOf(n->t)];
+    at["det"] = TermStr(m);
+    at["ctrl"] = std::to_string(Bare(n->t));
+    Settle(at, m);
+    const std::string s = fm->second.Form(m, fm->second.CellOf(at));
+    return s.empty() || s == w;
+  }
   uint32_t Article(const std::string& w) const {  //the determiner w is a form of, 0 if none
     auto it = words.find(w);
     if (it != words.end() && std::ranges::count_if(it->second, [](const auto& p) { return ClassOf(p.first) == "determiner"; }) > 1) { return 0; }  //ng, a and the: neither's own
@@ -4315,6 +4344,7 @@ struct Learned {
           }
         }
       }
+      for (const Mem& m : g.ms) { if (m.type[0] == 'P' && m.t && !Leaf(m.t) && !m.arg) { cost += Usually("round", m.t); } }  //and round a verb or a thing, not what it takes, in where to is never so
       if (kind != "clause") {
         for (const Mem& m : g.ms) {  //nor where the white is
           if (!Asking(m)) { continue; }
@@ -4331,15 +4361,8 @@ struct Learned {
           for (auto& [x, m] : on->second) { a += m; b += x == is ? m : 0; }
           cost -= std::log((b + 0.2f) / (a + 0.4f));
         }
-        for (const Mem& m : g.ms) {  //sa, to or in: given to, as that verb goes
-          if (m.type[0] != 'P' || !m.t || Leaf(m.t)) { continue; }
-          auto on = shapes.find("P" + v);
-          if (on == shapes.end()) { continue; }
-          float a = 0, b = 0;
-          for (auto& [x, n1] : on->second) { a += n1; b += x == std::to_string(Bare(Head(m.t))) ? n1 : 0; }
-          cost -= std::log((b + 0.2f) / (a + 0.4f));
-        }
-        if (auto on = shapes.find("T" + v); on != shapes.end() && !on->second.contains(Tensed(g))) {  //gusto: wants, a verb never heard of the past
+        for (const Mem& m : g.ms) { if (m.type[0] == 'P' && m.t && !Leaf(m.t) && m.arg) { cost += Usually("P" + v, m.t); } }  //sa, to or in: given to, as that verb goes
+        if (auto on = shapes.find("T" + v); on != shapes.end() && on->second.size() == 1 && !on->second.contains(Tensed(g))) {  //gusto: wants, a verb only ever heard of the present
           float a = 0;
           for (auto& [x, n1] : on->second) { a += n1; }
           if (a >= OWN_WAY) { cost -= std::log(0.2f / (a + 0.4f)); }

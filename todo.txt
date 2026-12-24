@@ -813,7 +813,23 @@ GRAMMAR LEARNING DESIGN (proposed 2026-12-21; stages 0 to 5 built, and learning 
      PROBLEM: not in the course: syllabics, two of a thing (the dual), the other moods, most of the endings that build words
        on words, names, dialects but Nunavut's
      PROBLEM: no speaker has checked the course)
-   13 Next: maybe Tagalog (the user, 2026-12-22). Portuguese dropped: French has most of it
+   13 Tagalog (2026-12-24: by 1593 lessons made from tables by hand (Data/learn/scored/tagalog.txt), no code of Tagalog's
+     own. Of 176 sentences never shown, from a course made once the learner was done: 170 read, 170 said. What it needed of
+     the learner (all general; Data/learn/unseen/wikang.txt tests it):
+       a small word written onto the word before it, by the sound that ends in (Learn.h TAILS: na, -ng, -g)
+       a word or a verb's form that goes by the clause's other part, known or not (Beside; Forms.h Pick: two features at once)
+       a the or a plural is its nearest noun's, on the side it's mostly said on
+       a preposition by whether the verb takes it or it's only round it (Usually: sa, to and in)
+       one word for that and those where many is said apart (Several); the that of a clause not taken for that (Pointed)
+       a word left over with nothing to mean more than with a the isn't the (Eliminate)
+     PROBLEM: there is no X (walang puno sa hardin) isn't said, nor always read; may and wala are taken as verbs
+     PROBLEM: meat in a relative clause is read as a meat
+     PROBLEM: ayaw (do not want) is said as gusto (want) where lessons with it are few
+     PROBLEM: with half the lessons over all these kinds of sentence, much is wrong (36 read, 24 said of 48)
+     PROBLEM: not in the course: the other focuses (place, for whom, with what), most aspects' irregulars, ay, si and ni,
+       politeness (po), Taglish
+     PROBLEM: no speaker has checked the course)
+   Portuguese dropped: French has most of it. Language work is finished for now; computer languages are next (the user)
  PROBLEM: French is a generous test: the C++ has its clitics, elision and agreement (off without the files' roles)
  PROBLEM: many guesses at once make the chart, and speaking (already slow with flavor), slower: keep the few best each
  PROBLEM: English comes first and is given: a language is learned through it, not from nothing as a child does
