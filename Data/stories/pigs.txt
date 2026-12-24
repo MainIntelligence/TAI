@@ -1,0 +1,12 @@
+//? QUESTION => what a reader would answer (written before it was read); = what it answers, required (test section stories)
+//Morals reasoned out (World.h MORALS): what only the third pig did, and what the wolf went on doing
+Once upon a time there were three little pigs. The first pig built a house of straw because straw was easy. The second pig built a house of sticks. The third pig worked hard and built a strong house of bricks.
+A wolf came to the first house. He wanted to eat the first pig. He blew the house down. The first pig ran to the second house. The wolf blew the second house down. The two pigs ran to the third house. The wolf could not blow the third house down because it was strong.
+The wolf climbed down the chimney to eat the pigs. He fell into a pot of hot water and died.
+
+? which house was strong? => the third house
+? why did the wolf climb down the chimney? => to eat the pigs
+? what is the moral of the story? => Doing things well beats doing them cheap. Know when you've been beat.
+= You should stop if you can not win. You should work hard.
+? should I work hard? => Yes.
+= Yes, you should work hard.

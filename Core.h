@@ -73,6 +73,10 @@
   X(happening, "happening", "") \
   X(having, "having", "") \
   X(how, "how", "") \
+  X(winning, "winning", "") \
+  X(stopping, "stopping", "") \
+  X(giving, "giving", "") \
+  X(helping, "helping", "") \
   X(hurting, "hurting", "") \
   X(if_, "if", "") \
   X(if_and_only_if, "if and only if", "") \

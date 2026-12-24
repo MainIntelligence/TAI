@@ -44,4 +44,4 @@ The lion thanked the mouse, and they were friends.
 ? are the lion and the mouse friends? => Yes.
 = The lion and the mouse are probably friends.
 ? what is the moral of the story? => Even someone small can help someone big. Kindness is repaid.
-= Someone little can help someone big. If you are kind to someone, they may be kind to you.
+= Someone little can help someone big. You should help someone because they may help you.

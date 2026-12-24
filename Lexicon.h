@@ -47,6 +47,7 @@ constexpr float UNKNOWN_W = 0.1f;  //weight of the guessed sense for a word not 
 constexpr float GUESS_VERB_W = 0.5f;
 constexpr float ROLE_W = 0.5f;         //a known word in a role the tree doesn't give it (fly as a thing), relative to an unknown word
 constexpr float GUESS_WHOLE_W = 0.3f;  //an unknown -s word kept whole (news), relative to as a plural
+constexpr float GUESS_PAST_W = 0.03f;  //a past form as a thing (the accused): hardly ever (fell into the water and jumped: not two things)
 constexpr float GUESS_MOD_W = 0.3f;   //a bare unknown word describing a thing (net profit), relative to as a thing  //a bare unknown word as a verb, relative to as a thing
 
 inline bool IsVerbClass(const std::string& cls) { return cls == "action" || cls == "aux"; }
@@ -1682,7 +1683,8 @@ struct Lexicon {
     }
     //bool verbish = (low.size() > 5 && low.ends_with("ing")) || (low.size() > 4 && low.ends_with("ed"));
     bool verbish = VerbEnding(low, true);
-    AddType(items, "thing", sym(low), {low}, UNKNOWN_W * (verbish ? GUESS_WHOLE_W : 1) * w, ActOf(low));
+    const bool past = GuessOf(low, "ING").empty() && (!GuessOf(low, "PAST").empty() || std::ranges::any_of(Unending(low), [&](const auto& u) { return u.second == "PAST" && HasClass(u.first, "action"); }));
+    AddType(items, "thing", sym(low), {low}, UNKNOWN_W * (past ? GUESS_PAST_W : verbish ? GUESS_WHOLE_W : 1) * w, ActOf(low));
   }
 
   //The sense of a verb spelled lemma (run => the run of running), 0 if the tree has no verb by that spelling

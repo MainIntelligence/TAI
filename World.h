@@ -143,7 +143,7 @@ struct Fact {
 };
 
 //What World::Note watches whole (the rest of its state: its vectors are banks)
-#define WORLD_REST(X) X(quoter) X(quoted) X(living) X(timing) X(doerNow) X(inside) X(anyone) X(speaker) X(clock) X(proved) X(wanted) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers) X(heardFrom) X(politeFrom) X(hints)
+#define WORLD_REST(X) X(taught) X(taughtAt) X(quoter) X(quoted) X(living) X(timing) X(doerNow) X(inside) X(anyone) X(speaker) X(clock) X(proved) X(wanted) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers) X(heardFrom) X(politeFrom) X(hints)
 
 struct World {
   Bank<Entity> ents{Entity{}, Entity{SELF}, Entity{SPEAKER}};  //index = ID, 0 none
@@ -3328,25 +3328,35 @@ struct World {
   }
 
   /******************** MORALS ***********************/
-  /* What a story teaches: not said in it, but shown by how its events turned out. Each kind of lesson is a shape over
-     the story's told facts, by roles and by the dictionary's scales and flags, never by a story's own words:
-       repaid        A did B good (the flag benefits: give, help, let go; kind to; what B thanked A for), later B did A good
-       underrated    A doubted X could, or laughed at X for a low quality (small), later X did A good
-       mocked        ... or X managed what was at stake (won)
-       looks         X was called or thought low on beauty, and turned out high on it (judged: another such scale)
-       things        something of Y's was eaten, broken, sat or slept in by someone else, and Y was sad or they were afraid
-       devotion      A missed (or loved) B and went looking for B, and B's all right with A in the end
-       persistence   a goal failed, tried again and met
-     Each is said by its sentence in Data/morals.txt, the facts that show it kept as its reasons, the surest first
-     (more facts showing it, and shown near the end: what a story comes to is what it's told for).
-     PROBLEM: greed, lies and haste have no shape yet (the boy who cried wolf) */
+  /* What a story teaches: beliefs about how to behave, reasoned out from how it turned out. No list of lessons: each is
+     a meaning made of the story's own facts and said like any other. Asked for one, it thinks:
+       1 whose outcome wasn't as expected?   a view someone held and it went otherwise (he did not believe a mouse could
+                                             help; laughed at the tortoise because it was slow: then it won); what went
+                                             well or badly for someone (EMOTIONS, moods told, good done to them); those
+                                             alike who ended otherwise (two houses blown down, the third not)
+       2 what brought it about?              the ways each event rests on others (Ways: IMAGINING's Supports, and what
+                                             people do back), a cause being what, imagined away, takes it along (Without)
+       3 what did someone choose there?      an act of theirs, on purpose, that did something to someone; or what only
+                                             the one who ended well did
+       4 what's the rule?                    its reason generalized, not the act (General): whoever did it is you, whoever
+                                             it was done to someone, with only the quality it rested on (slow); the act
+                                             climbs to what it had in common with what came back (let go, gave: helping;
+                                             ate, sat in, slept in, all of someone's things: using)
+     Each keeps the facts it came from, and how sure: surer the later its outcome (what a story comes to is what it's told
+     for) and the more ways lead to it, stories told before included.
+     PROBLEM: a choice about no one else (slept in a race, walked into a net) is left out unless those alike chose otherwise
+     PROBLEM: acts climb by the dictionary's flags (benefits, harm), and to using for someone's things, not yet by whatever
+     class still explains the outcome; a house of bricks isn't seen as more work unless it's told
+     PROBLEM: greed, lies and haste need links it doesn't have (cried wolf: not believed later because he lied) */
   struct Moral {
-    std::string key, low, high;     //the lesson; the qualities it names
-    std::vector<uint32_t> why;      //the facts that show it
+    uint32_t term = 0;              //the belief: should(not(at(laughing(you), someone)))
+    std::vector<uint32_t> why;      //the facts it came from: the choice or view, then the outcome
     float w = 0;
+    bool operator==(const Moral&) const = default;
+    //std::string key, low, high;     //the lesson; the qualities it names (Data/morals.txt, until 2026-12-24)
   };
   struct Deed { uint32_t doer = 0, to = 0; const Fact* fact = nullptr; };  //good done to someone
-  static inline std::function<std::string(const Moral&)> moralSaid;  //a moral's sentence (TAI.h: Data/morals.txt)
+  static inline std::function<std::string(uint32_t)> moralSaid;  //a moral said (TAI.h: Speak.h)
   //Its low (or high) quality on scale-like classes: a trait of x flagged so, 0 if none
   uint32_t TraitAt(uint32_t x, const char* end, uint32_t scale = 0) const {
     for (uint32_t tr : ents[x].traits) {
@@ -3396,6 +3406,344 @@ struct World {
     in(t);
     return out;
   }
+  //A thing or person of the story as anyone's: those in as by their role, other people someone, things by their kind
+  uint32_t General(uint32_t t, const std::map<uint32_t, uint32_t>& as) const {
+    if (uint32_t id = RefId(t)) {
+      if (auto it = as.find(id); it != as.end()) { return it->second; }
+      if (Animate(id)) { return W(CORE(someone)); }
+      uint32_t k = ents[id].kind ? W(ents[id].kind) : ents[id].head ? ents[id].head : W(CORE(thing));
+      if (ents[id].plural) { k = MkApp(MkSym(syms.Get("PLURAL")), {k}); }
+      if (uint32_t o = ents[id].owner; o && Animate(o)) { auto it = as.find(o); return MkApp(MkSym(syms.Get("POSSESSIVE")), {it != as.end() ? it->second : W(CORE(someone)), k}); }
+      return ents[id].plural ? k : MkApp(Word("a", "determiner"), {k});
+    }
+    Term x = T(t);
+    if (x.k != TK::App) { return t; }
+    if (x.args.size() == 2 && TimePhrase(x.args[0])) { return General(x.args[1], as); }  //once upon a time
+    std::vector<uint32_t> a;
+    for (int i = 1; i < x.args.size(); i++) { a.push_back(General(x.args[i], as)); }
+    return MkApp(General(x.args[0], as), a);
+  }
+  static bool TimePhrase(uint32_t h) { return T(h).k == TK::Sym && Name(h).find("upon a time") != std::string::npos; }
+  static uint32_t Should(uint32_t c, bool n) { return MkApp(W(CORE(should)), {n ? Negated(c) : c}); }
+  static uint32_t Someone(uint32_t q) { return q ? MkApp(W(q), {W(CORE(someone))}) : W(CORE(someone)); }
+  static uint32_t Is(uint32_t who, uint32_t q) { return MkApp(MkSym(syms.Get("PRESENT")), {MkApp(W(CORE(being)), {who, W(q)})}); }
+  static uint32_t They() { return Word("they", "pronoun"); }
+  //The other end of low quality q's scale: what x is told to be there, else the scale's high word
+  uint32_t HighOf(uint32_t x, uint32_t q) const {
+    if (uint32_t h = TraitAt(x, "high", tree.nodes[q].parent)) { return h; }
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) { if (tree.nodes[n].parent == tree.nodes[q].parent && tree.Flag(n, "high")) { return n; } }
+    return 0;
+  }
+  //Is clause c done by whoever it was: someone has eaten my porridge
+  static bool Nobody(uint32_t c) { uint32_t vc = VerbClause(c); return vc && Arity(vc) && NodeName(Arg(vc, 1)) == "someone"; }
+  //Whom event c is done to, or whose thing it's done with (eating(@13, @19), the bear's; at(laughing(@5), @6)), 0 if no one; th: the thing
+  uint32_t Touches(uint32_t t, uint32_t doer, uint32_t* th = nullptr) const {
+    for (uint32_t id : RefsIn(t)) {
+      if (id == doer) { continue; }
+      if (Animate(id)) { return id; }
+      if (uint32_t o = ents[id].owner; o && o != doer && Animate(o)) { if (th) { *th = id; } return o; }
+    }
+    return 0;
+  }
+  /* What event f rests on, each way apart (2): as far as IMAGINING knows, and what people do back: good to who did them
+     good, harm to who meant harm; someone sad of what was done with their things, and whoever did it afraid of them */
+  std::vector<std::vector<uint32_t>> Ways(const Fact& f, const std::vector<const Fact*>& ev, const std::vector<Deed>& deeds) const {
+    std::vector<std::vector<uint32_t>> out = Supports(f);
+    bool neg = false, near = false;
+    uint32_t c = Told(f, neg, near), a = Agent(c), v = Victim(c);
+    for (const Deed& d : deeds) {
+      for (const Deed& e : deeds) { if (d.fact == &f && e.fact->when < f.when && e.doer == d.to && e.to == d.doer) { out.push_back({e.fact->term}); } }
+    }
+    if (a && v && !neg) {  //harm done back
+      for (const Fact* e : ev) { bool en = false; uint32_t ec = Untensed(e->term, en); if (!en && e->when < f.when && !AimOf(ec) && Agent(ec) == v && Victim(ec) == a) { out.push_back({e->term}); } }
+    }
+    if (a && v && !neg) { for (const Goal& g : Goals(v)) { if (g.line == f.line && g.when < f.when && Victim(g.aim)) { out.push_back({g.fact}); } } }
+    if (v && !neg && (!a || a == v)) {  //died, and no one did it: what they had just done
+      const Fact* last = nullptr;
+      for (const Fact* e : ev) { bool en = false; if (e->when < f.when && Agent(Untensed(e->term, en)) == v && !en) { last = e; } }
+      if (last) { out.push_back({last->term}); }
+    }
+    if (uint32_t x = MoodOf(f); x && Unhappy(f.term)) {
+      for (const Fact* e : ev) {
+        bool en = false;
+        uint32_t ec = Untensed(e->term, en), d = Agent(ec), th = 0;
+        if (en || e->when >= f.when || (!d && !Nobody(ec)) || !Uses(ec)) { continue; }
+        uint32_t y = Touches(ec, d, &th);
+        if (th && (y == x || Among(y, x) || d == x)) { out.push_back({e->term}); }
+        else if (!th && y == x && d != x && !Deed1(e, deeds)) { out.push_back({e->term}); }  //laughed at him
+      }
+    }
+    return out;
+  }
+  static bool Deed1(const Fact* e, const std::vector<Deed>& deeds) { return std::ranges::any_of(deeds, [&](const Deed& d) { return d.fact == e; }); }
+  //Is clause c something done, not said, thought or done for someone
+  static bool Uses(uint32_t c) {
+    uint32_t vc = VerbClause(c), v = vc ? NodeOf(Head(vc)) : 0;
+    return v && !Holds(v) && v != CORE(saying) && !Benefits(vc) && v != CORE(seeing) && !tree.Flag(v, "state");
+  }
+  uint32_t MoodOf(const Fact& f) const {
+    bool n = false;
+    uint32_t c = f.generic || !f.sure.Believed() ? 0 : Untensed(f.term, n), x = c && !n && T(c).k == TK::App && Arity(c) == 2 ? RefId(Arg(c, 1)) : 0;
+    if (!x || !Animate(x) || (NodeOf(Head(c)) != CORE(being) && NodeOf(Head(c)) != CORE(becoming))) { return 0; }
+    uint32_t a = Arg(c, 2);
+    while (T(a).k == TK::App && Arity(a) == 1) { a = Arg(a, 1); }
+    return NodeOf(a) && tree.Is(NodeOf(a), CORE(mood)) ? x : 0;
+  }
+  //What goes when c is imagined away: all that rests on it every way it's known to (a cause: 2)
+  static std::set<uint32_t> Without(std::set<uint32_t> gone, const std::vector<std::pair<const Fact*, std::vector<std::vector<uint32_t>>>>& ways) {
+    for (bool more = true; more;) {
+      more = false;
+      for (auto& [f, ws] : ways) {
+        if (ws.empty() || gone.contains(f->term)) { continue; }
+        if (std::ranges::all_of(ws, [&](const std::vector<uint32_t>& w) { return std::ranges::any_of(w, [&](uint32_t t) { return gone.contains(t); }); })) { gone.insert(f->term); more = true; }
+      }
+    }
+    return gone;
+  }
+  std::vector<Moral> Morals(int l = -1) const {
+    std::vector<const Fact*> ev = Events();
+    if (l < 0) { for (const Fact* f : ev) { l = std::max(l, f->line); } }  //the last story told
+    std::erase_if(ev, [&](const Fact* f) { return f->line != l; });
+    std::vector<Moral> out;
+    if (ev.empty()) { return out; }
+    const float span = std::max(1, ev.back()->when - ev[0]->when);
+    auto late = [&](const Fact* f) { return (f->when - ev[0]->when) / span; };  //0 the start .. 1 the end
+    auto add = [&](uint32_t t, std::vector<uint32_t> why, float w) {
+      for (Moral& o : out) { if (o.term == t) { if (w > o.w) { o.why = why; } o.w = std::max(o.w, w) + 0.05f; return; } }  //shown again
+      out.push_back({t, why, w});
+    };
+    const uint32_t you = W(CORE(you)), some = W(CORE(someone));
+    const std::vector<Deed> deeds = Deeds(ev);
+    ViewsWrong(l, ev, deeds, late, add);
+    std::vector<std::pair<const Fact*, std::vector<std::vector<uint32_t>>>> ways;
+    for (const Fact* f : ev) { ways.push_back({f, Ways(*f, ev, deeds)}); }
+    //What someone chose to do to someone, and what came of it
+    std::map<std::pair<uint32_t, uint32_t>, std::vector<const Fact*>> used;  //(who, whose): what was done with their things, that went badly
+    for (const Fact* f : ev) {
+      bool neg = false;
+      uint32_t c = Untensed(f->term, neg), d = Agent(c), aim = AimOf(c), th = 0;
+      const bool nobody = Nobody(c);
+      if (neg || (!nobody && (!d || !Animate(ents[d])))) { continue; }
+      auto deed = std::ranges::find(deeds, f, &Deed::fact);
+      uint32_t to = deed != deeds.end() ? deed->to : aim && Victim(aim) ? Victim(aim) : Touches(c, d, &th);
+      if (!to || (deed == deeds.end() && !aim && !Uses(c))) { continue; }
+      if (th) { used[{nobody ? 0 : d, to}].push_back(f); continue; }  //all they did with someone's things imagined away together: each alone leaves the rest
+      std::set<uint32_t> gone = Without({f->term}, ways);
+      for (const Fact* o : ev) {
+        if (o->when <= f->when || !gone.contains(o->term)) { continue; }
+        auto back = std::ranges::find(deeds, o, &Deed::fact);
+        if (deed != deeds.end() && back != deeds.end() && back->to == deed->doer && back->doer == to) {  //good done, and done back
+          add(MkApp(W(CORE(because)), {Should(MkApp(W(CORE(helping)), {you, some}), false), MkApp(Word("may", ""), {MkApp(W(CORE(helping)), {They(), you})})}), {f->term, o->term}, 0.6f + 0.4f * late(o));
+        }
+        const bool hurt = std::ranges::any_of(o->felt, [&](const Feeling& x) { return x.who == d && x.val <= -0.8f; });
+        if (!aim && Victim(c) && hurt && Agent(Untensed(o->term, neg)) == to) {  //harmed them, and was harmed back
+          add(MkApp(W(CORE(because)), {Should(MkApp(W(CORE(hurting)), {you, some}), true), MkApp(Word("may", ""), {MkApp(W(CORE(hurting)), {They(), you})})}), {f->term, o->term}, 0.5f + 0.4f * late(o));
+        }
+        if (aim && Victim(aim) && hurt) { add(Should(MkApp(W(CORE(hurting)), {you, some}), true), {f->term, o->term}, 0.4f + 0.3f * late(o)); }  //meant harm, and came to it
+      }
+    }
+    for (auto& [k, fs] : used) {  //one act with their things is that act; several are using them
+      std::set<uint32_t> acts;
+      for (const Fact* f : fs) { acts.insert(f->term); }
+      acts = Without(acts, ways);
+      const Fact* end = nullptr;
+      for (const Fact* o : ev) { if (o->when > fs[0]->when && acts.contains(o->term) && MoodOf(*o)) { end = o; } }
+      if (!end) { continue; }
+      std::set<uint32_t> verbs;
+      for (const Fact* f : fs) { bool n = false; verbs.insert(Head(VerbClause(Untensed(f->term, n)))); }
+      bool n = false;
+      uint32_t act = verbs.size() == 1 ? General(Untensed(fs[0]->term, n), {{k.first, you}, {k.second, some}})
+        : MkApp(W(CORE(using_)), {you, MkApp(MkSym(syms.Get("POSSESSIVE")), {some, MkApp(MkSym(syms.Get("PLURAL")), {W(CORE(thing))})})});
+      if (verbs.size() == 1 && k.first == 0) { std::map<uint32_t, uint32_t> m{{k.second, some}}; uint32_t vc = VerbClause(Untensed(fs[0]->term, n)); act = Arity(vc) == 2 ? MkApp(Head(vc), {you, General(Arg(vc, 2), m)}) : act; }
+      std::vector<uint32_t> why;
+      for (const Fact* f : fs) { why.push_back(f->term); }
+      why.push_back(end->term);
+      add(Should(act, true), why, 0.6f + 0.1f * std::min<int>(4, fs.size()));
+    }
+    Sought(l, ev, late, add);
+    Alike(ev, late, add);
+    Beaten(ev, late, add);
+    for (Moral& m : out) {  //other stories came to it too
+      for (auto& [k, ms] : taught) { if (k != l && std::ranges::contains(ms, m.term, &Moral::term)) { m.w += 0.1f; } }
+    }
+    std::ranges::stable_sort(out, [](const Moral& a, const Moral& b) { return a.w > b.w; });
+    return out;
+  }
+  /* A view someone held of someone, for a quality of theirs, and it went otherwise: what was thought impossible is
+     possible, and what they did to them for it wasn't right */
+  void ViewsWrong(int l, const std::vector<const Fact*>& ev, const std::vector<Deed>& deeds, auto late, auto add) const {
+    const uint32_t can = W(CORE(can)), you = W(CORE(you)), some = W(CORE(someone));
+    for (const Fact& f : facts) {
+      if (f.line != l || f.generic || !f.Heard()) { continue; }
+      bool neg = false;
+      Untensed(f.term, neg);
+      uint32_t vc = VerbClause(f.term), a = vc ? Agent(vc) : 0, v = vc ? NodeOf(Head(vc)) : 0;
+      if (!a || !Animate(ents[a])) { continue; }
+      const bool holds = (Holds(v) || v == CORE(saying)) && Arity(vc) >= 2, doubt = holds && (f.sure.Doubted() || neg), says = holds && f.sure.Believed() && !neg;
+      const bool laughs = v == CORE(laughing) && f.sure.Believed();
+      for (uint32_t x = FIRST_THING; x < ents.size(); x++) {
+        if (x == a || !Animate(ents[x]) || ents[x].plural || !ents[x].members.empty()) { continue; }
+        bool of = HasRef(f.term, x);
+        if (doubt && !of) { uint32_t d = Agent0(MainVerb(Unmodal(Arg(vc, 2)))), k = d ? NodeOf(KindWord(d)) : 0; of = k && k == ents[x].kind; }  //a mouse could help him: one of its kind
+        uint32_t q = 0;  //the quality the view rests on: the reason told, else what's low of them
+        for (auto& [e, why] : causes) {
+          if (!laughs || e != f.term) { continue; }
+          for (uint32_t w : why) { if (HasRef(w, x)) { of = true; q = LowIn(w, x); } }
+        }
+        if (says) { q = LowSaidOf(Arg(vc, 2), x); } else if (!q) { q = TraitAt(x, "low"); }
+        if (!of || !q || (!says && !doubt && !laughs)) { continue; }
+        const Fact* wrong = nullptr;  //what shows it wrong
+        uint32_t rule = 0;
+        if (doubt) {
+          uint32_t dc = MainVerb(Unmodal(Arg(vc, 2)));
+          for (const Deed& d : deeds) {
+            if (!dc || d.doer != x || d.to != a || d.fact->when <= f.when || !Benefits(dc)) { continue; }
+            wrong = d.fact;
+            rule = MkApp(can, {MkApp(Head(dc), {Someone(q), Someone(HighOf(a, q))})});
+          }
+        }
+        for (const Fact* e : ev) {
+          bool n = false;
+          uint32_t ec = VerbClause(e->term);
+          Untensed(e->term, n);
+          if (e->when <= f.when || n) { continue; }
+          if (!says && ec && Agent(ec) == x && tree.Flag(NodeOf(Head(ec)), "triumph")) { wrong = e; rule = MkApp(can, {General(ec, {{x, Someone(q)}})}); }
+          if (says && HasHigh(e->term, x, tree.nodes[q].parent)) { wrong = e; rule = MkApp(can, {MkApp(W(CORE(becoming)), {Someone(q), W(HighOf(x, q))})}); }
+        }
+        if (!wrong) { continue; }
+        add(rule, {f.term, wrong->term}, 0.7f + 0.4f * late(wrong));
+        for (const Fact* e : ev) {  //what who held it did to them: laughed at them, bit them
+          bool n = false;
+          uint32_t ec = Untensed(e->term, n);
+          if (n || e->when >= wrong->when || Agent(ec) != a || (!HasRef(ec, x) && !(laughs && e->term == f.term)) || !Uses(ec) || AimOf(ec) || Deed1(e, deeds)) { continue; }
+          if (BranchNodeOf(Head(ec)) == CORE(conjunction)) { continue; }  //you laughed at me, but a mouse can help: what's said, not one act
+          const bool at = NodeOf(Head(VerbClause(ec))) == CORE(laughing);
+          if (!at && !Victim(ec)) { continue; }
+          add(MkApp(W(CORE(because)), {Should(at ? MkApp(Word("at", "preposition"), {MkApp(W(CORE(laughing)), {you}), some}) : MkApp(W(CORE(hurting)), {you, some}), true), Is(They(), q)}), {f.term, e->term, wrong->term}, (at ? 0.75f : 0.6f) + 0.3f * late(wrong));
+        }
+      }
+    }
+  }
+  //The low quality clause t says x has: PAST(being(@6, very(slow)))
+  static uint32_t LowIn(uint32_t t, uint32_t x) {
+    bool n = false;
+    uint32_t c = Untensed(t, n);
+    if (n || T(c).k != TK::App || Arity(c) != 2 || NodeOf(Head(c)) != CORE(being) || RefId(Arg(c, 1)) != x) { return 0; }
+    uint32_t q = Arg(c, 2);
+    while (T(q).k == TK::App && Arity(q) == 1) { q = Arg(q, 1); }
+    return NodeOf(q) && tree.Flag(NodeOf(q), "low") ? NodeOf(q) : 0;
+  }
+  /* What was looked for because of what someone felt, and came of it: whoever feels so should do so. And what failed,
+     tried until it was done: don't give up */
+  void Sought(int l, const std::vector<const Fact*>& ev, auto late, auto add) const {
+    const uint32_t you = W(CORE(you)), some = W(CORE(someone));
+    for (const Fact* f : ev) {
+      const Fact *sought = nullptr, *end = Reunited(*f, l, ev, &sought);
+      if (!end || !sought) { continue; }
+      bool n = false;
+      uint32_t c = Untensed(f->term, n), aim = AimOf(Untensed(sought->term, n)), a = Agent(c), b = RefId(Arg(c, 2));
+      if (!aim) { continue; }
+      add(MkApp(W(CORE(if_)), {Should(General(aim, {{a, you}, {b, Word("them", "pronoun")}}), false), MkApp(MkSym(syms.Get("PRESENT")), {General(c, {{a, you}, {b, some}})})}), {f->term, sought->term, end->term}, 0.8f + 0.3f * late(end));
+    }
+    for (const Goal& g : Goals()) {
+      if (g.line != l || g.status != 'm' || !g.told) { continue; }
+      for (const Fact* e : ev) {
+        bool n = false;
+        uint32_t ec = Untensed(e->term, n);
+        if (n && e->when > g.when && (Serves(ec, g.aim) || Serves(g.aim, ec))) { add(Should(MkApp(Word("up", "particle"), {MkApp(W(CORE(giving)), {you, MkSym(syms.Get("_"))})}), true), {g.fact, e->term}, 0.5f); }
+      }
+    }
+  }
+  /* Failed against someone, went on after them all the same, and came to harm: know when you're beaten */
+  void Beaten(const std::vector<const Fact*>& ev, auto late, auto add) const {
+    for (const Fact* f : ev) {
+      bool n = false;
+      uint32_t c = Untensed(f->term, n), a = Agent(c);
+      if (!n || !a || std::ranges::none_of(f->felt, [&](const Feeling& x) { return x.who == a && x.val < 0; })) { continue; }  //could not blow it down
+      const Fact *on = nullptr, *end = nullptr;
+      for (const Fact* e : ev) {
+        bool en = false;
+        uint32_t ec = Untensed(e->term, en);
+        if (en || e->when <= f->when) { continue; }
+        if (!end && Agent(ec) == a && !Victim(ec) && Deliberate(ec) && !on) { on = e; }
+        if (on && e->when > on->when && std::ranges::any_of(e->felt, [&](const Feeling& x) { return x.who == a && x.val <= -0.8f && !x.about; })) { end = e; }
+      }
+      const bool after = std::ranges::any_of(Goals(a), [&](const Goal& g) { return g.line == f->line && Victim(g.aim) && g.status != 'm'; });
+      if (!end || !after) { continue; }
+      add(MkApp(W(CORE(if_)), {Should(MkApp(W(CORE(stopping)), {W(CORE(you))}), false), MkApp(W(CORE(can)), {Negated(MkApp(W(CORE(winning)), {W(CORE(you))}))})}), {f->term, on->term, end->term}, 0.7f + 0.3f * late(end));
+    }
+  }
+  //f: someone missed or loved. They were looked for (sought) and it came out well: the fact that says so, else null
+  const Fact* Reunited(const Fact& f, int l, const std::vector<const Fact*>& ev, const Fact** by = nullptr) const {
+    bool neg = false;
+    uint32_t c = Untensed(f.term, neg), a = Agent(c), v = T(c).k == TK::App ? NodeOf(Head(c)) : 0, b = Arity(c) == 2 ? RefId(Arg(c, 2)) : 0;
+    if (neg || !a || !b || (v != CORE(missing) && v != CORE(loving)) || !Animate(ents[b])) { return nullptr; }
+    const Fact *sought = nullptr, *end = nullptr;
+    for (const Goal& g : Goals(a)) { if (g.line == l && g.when >= f.when && HasRef(g.aim, b)) { for (const Fact& o : facts) { if (o.term == g.fact) { sought = &o; } } } }
+    for (const Fact* e : ev) {
+      if (!sought || e->when <= sought->when) { continue; }
+      bool n = false;
+      uint32_t ec = Untensed(e->term, n), who = Agent(ec);
+      bool both = who && std::ranges::count_if(ents[who].members, [&](uint32_t m) { return m == a || m == b; }) == 2;
+      bool glad = who == b && e == ToldMood(b) && !Unhappy(e->term);
+      if (!n && (both || glad || (who == a && T(ec).k == TK::App && NodeOf(Head(ec)) == CORE(finding) && HasRef(ec, b)))) { end = e; }
+    }
+    if (by) { *by = sought; }
+    return end;
+  }
+  /* Those alike who ended otherwise: the same was done to what each made, and only one's held. What only that one did,
+     or how only theirs was, is what to do */
+  void Alike(const std::vector<const Fact*>& ev, auto late, auto add) const {
+    struct Made { uint32_t who = 0, thing = 0; const Fact* act = nullptr; const Fact* end = nullptr; bool held = false; };
+    std::vector<Made> ms;
+    for (const Fact* f : ev) {
+      bool n = false;
+      uint32_t c = Untensed(f->term, n), vc = VerbClause(c), d = Agent(c), th = vc && Arity(vc) >= 2 ? RefId(Arg(vc, 2)) : 0;
+      if (n || !d || !th || !Animate(ents[d]) || Animate(ents[th]) || !Deliberate(c)) { continue; }
+      Made m{d, th, f};
+      for (const Fact* e : ev) {
+        bool en = false;
+        uint32_t ec = Untensed(e->term, en);
+        if (e->when > f->when && Agent(ec) && Agent(ec) != d && HasRef(ec, th) && down(ec)) { m.end = e; m.held = en; }
+      }
+      if (m.end) { ms.push_back(m); }
+    }
+    for (const Made& g : ms) {
+      if (!g.held) { continue; }
+      std::vector<const Made*> bad;
+      for (const Made& b : ms) {
+        bool n = false;
+        if (!b.held && b.who != g.who && ents[b.who].kind == ents[g.who].kind && ents[b.thing].kind == ents[g.thing].kind
+          && Head(VerbClause(Untensed(b.act->term, n))) == Head(VerbClause(Untensed(g.act->term, n)))) { bad.push_back(&b); }
+      }
+      if (bad.empty()) { continue; }
+      auto did = [&](uint32_t who, uint32_t verb) { return std::ranges::any_of(ev, [&](const Fact* e) { bool n = false; uint32_t c = Untensed(e->term, n); return !n && Agent(c) == who && Head(VerbClause(c)) == verb; }); };
+      bool any = false;
+      for (const Fact* e : ev) {  //only they worked hard
+        bool n = false;
+        uint32_t c = Untensed(e->term, n);
+        if (n || e == g.act || e->when >= g.end->when || Agent(c) != g.who || RefsIn(c).size() != 1 || !tree.Is(NodeOf(Head(VerbClause(c))), CORE(doing))) { continue; }
+        if (std::ranges::any_of(bad, [&](const Made* b) { return did(b->who, Head(VerbClause(c))); })) { continue; }
+        add(Should(General(c, {{g.who, W(CORE(you))}}), false), {e->term, bad[0]->end->term, g.end->term}, 0.9f + 0.1f * late(g.end));
+        any = true;
+      }
+      if (any) { continue; }
+      for (uint32_t tr : ents[g.thing].traits) {  //only theirs was strong
+        if (std::ranges::any_of(bad, [&](const Made* b) { return std::ranges::contains(ents[b->thing].traits, tr); })) { continue; }
+        uint32_t k = W(ents[g.thing].kind), th = T(tr).k == TK::App && Arity(tr) == 1 ? MkApp(Head(tr), {k, Arg(tr, 1)}) : MkApp(tr, {k});
+        bool n = false;
+        uint32_t vc = VerbClause(Untensed(g.act->term, n));
+        add(Should(MkApp(Head(vc), {W(CORE(you)), MkApp(Word("a", "determiner"), {th})}), false), {g.act->term, bad[0]->end->term, g.end->term}, 0.7f + 0.1f * late(g.end));
+      }
+    }
+  }
+  //Does clause c do something to a thing that ends it (blew the house down: a particle's result; harm)
+  static bool down(uint32_t c) {
+    uint32_t vc = VerbClause(c), v = vc ? NodeOf(Head(vc)) : 0;
+    return vc && (vc != c || (v && tree.Flag(v, "harm")));
+  }
+  //Morals until 2026-12-24: shapes written by hand, each with its sentence (Data/morals.txt), now reasoned out above
+  /*
   std::vector<Moral> Morals(int l = -1) const {
     std::vector<const Fact*> ev = Events();
     if (l < 0) { for (const Fact* f : ev) { l = std::max(l, f->line); } }  //the last story told
@@ -3504,18 +3852,21 @@ struct World {
     std::ranges::stable_sort(out, [](const Moral& a, const Moral& b) { return a.w > b.w; });
     return out;
   }
+  */
   /* A story's lessons outlast its details: taken when it's been read (Tai::Reply), and kept while its facts fade
-     (FORGETTING). PROBLEM: not written with its life (LifeStr): worked out again from what's remembered */
+     (FORGETTING), but taken back with a sentence misheard (CORRECTIONS). PROBLEM: not written with its life (LifeStr): worked out again from what's remembered */
   std::map<int, std::vector<Moral>> taught;  //story line => its lessons as read
+  std::pair<int, size_t> taughtAt{-1, 0};    //the timeline and facts then: thought again only once more is told
   static constexpr int STORY_LEN = 4;        //events that make a story
   void Teach() {
     std::vector<const Fact*> ev = Events();
     int l = 0, n = 0;
     for (const Fact* f : ev) { l = std::max(l, f->line); }
     for (const Fact* f : ev) { n += f->line == l; }
-    if (n < STORY_LEN) { return; }
+    if (n < STORY_LEN || (taughtAt == std::pair{clock, facts.size()} && taught.contains(l))) { return; }
+    taughtAt = {clock, facts.size()};
     std::vector<Moral> ms = Morals(l);
-    for (Moral& o : taught[l]) { if (std::ranges::none_of(ms, [&](const Moral& m) { return m.key == o.key; })) { ms.push_back(o); } }
+    for (Moral& o : taught[l]) { if (std::ranges::none_of(ms, [&](const Moral& m) { return m.term == o.term; })) { ms.push_back(o); } }
     std::ranges::stable_sort(ms, [](const Moral& a, const Moral& b) { return a.w > b.w; });
     taught[l] = ms;
   }
@@ -3579,8 +3930,41 @@ struct World {
     if (!(moral && NodeOf(Head(c)) == CORE(being)) && !learns) { return 0; }
     std::string out;
     std::vector<Moral> ms = Lessons();
-    for (int i = 0; i < ms.size() && i < MORALS_SAID && moralSaid; i++) { out += (i ? " " : "") + moralSaid(ms[i]); }
+    for (int i = 0; i < ms.size() && i < MORALS_SAID && moralSaid; i++) { out += (i ? " " : "") + moralSaid(ms[i].term); }
     return out.empty() ? DontKnow() : Quoted(out);
+  }
+
+  /* should I laugh at someone? should I help a dog?: by the morals stories taught, the surest that's of such an act
+     (Yes / No and the moral), 0 if none is */
+  uint32_t MoralSays(uint32_t t) {
+    if (Name(Head(t)) != "QUESTION" || Arity(t) != 1 || HasWh(t)) { return 0; }
+    bool neg = false;
+    uint32_t c = Untensed(Arg(t, 1), neg);
+    if (T(c).k != TK::App || Arity(c) != 1 || NodeOf(Head(c)) != CORE(should)) { return 0; }
+    uint32_t q = Untensed(Arg(c, 1), neg);
+    std::function<bool(uint32_t, uint32_t)> of = [&](uint32_t m, uint32_t a) {  //act a is one moral act m is of
+      if (m == a) { return true; }
+      if (NodeOf(m) == CORE(you)) { return NodeOf(a) == CORE(me) || NodeOf(a) == CORE(you); }
+      if (NodeOf(m) == CORE(someone)) { uint32_t id = RefId(a), k = id ? 0 : KindIn(a); return id ? Animate(id) : (k && tree.Is(k, CORE(animal))) || NodeOf(a) == CORE(someone) || T(a).k == TK::Sym && BranchNodeOf(a) == CORE(pronoun); }
+      Term x = T(m), y = T(a);
+      if (x.k != TK::App || y.k != TK::App) { return NodeOf(m) && NodeOf(a) && (tree.Is(NodeOf(a), NodeOf(m)) || (NodeOf(m) == CORE(helping) && tree.Flag(NodeOf(a), "benefits")) || (NodeOf(m) == CORE(hurting) && tree.Flag(NodeOf(a), "harm"))); }
+      if (x.args.size() > y.args.size()) { return false; }
+      for (int i = 0; i < x.args.size(); i++) { if (!of(x.args[i], y.args[i])) { return false; } }
+      return true;
+    };
+    const Moral* best = nullptr;
+    bool no = false;
+    for (const auto& [l, ms] : taught) {
+      for (const Moral& m : ms) {
+        uint32_t s = NodeOf(Head(m.term)) == CORE(because) || NodeOf(Head(m.term)) == CORE(if_) ? Arg(m.term, 1) : m.term;
+        bool n = false;
+        if (NodeOf(Head(s)) != CORE(should) || !of(Untensed(Arg(s, 1), n), q) || (best && best->w >= m.w)) { continue; }
+        best = &m;
+        no = n;
+      }
+    }
+    if (!best) { return 0; }
+    return MkApp(W(no != neg ? CORE(no_interjection) : CORE(yes)), {best->term});
   }
 
   /******************** WHAT WAS TOLD ***********************/
@@ -3632,10 +4016,11 @@ struct World {
     }
     if (Arity(c) == 2 && NodeOf(Head(c)) == CORE(finding) && Name(Head(in)) == "PAST" && !HasWh(in)) {  //did Gerda find Kay? she went looking for him, and then they were together
       std::vector<bool> said2(ents.size(), true);
-      for (const Moral& m : Lessons()) {
-        if (m.key != "devotion" || m.why.size() < 3) { continue; }
+      std::vector<const Fact*> all = Events();
+      for (const Fact* m : all) {
+        if (!Reunited(*m, m->line, all)) { continue; }
         bool n = false;
-        uint32_t mc = Untensed(m.why[0], n), rest = 0;
+        uint32_t mc = Untensed(m->term, n), rest = 0;
         if (ArgFits(Arg(c, 1), Arg(mc, 1), rest) && ArgFits(Arg(c, 2), Arg(mc, 2), rest)) { return neg ? MkApp(W(CORE(no_interjection)), {Probably(in)}) : MkApp(W(CORE(yes)), {Probably(in)}); }
       }
       return 0;
@@ -3960,6 +4345,7 @@ struct World {
   static uint32_t AimOf(uint32_t c, uint32_t* owner = nullptr) {
     if (T(c).k != TK::App || Arity(c) != 2 || !GoalVerb(Head(c)) || !IsClause(Arg(c, 2))) { return 0; }
     if (owner) { *owner = RefId(Arg(c, 1)); }
+    if (uint32_t in = Arg(c, 2); Arity(in) == 1 && TimePhrase(Head(in))) { return Arg(in, 1); }  //wanted, once upon a time, to climb a wall
     return Arg(c, 2);
   }
   //Who does clause c: its verb's subject, under particles and places (down(blowing(@4), @5) => @4), 0 if not a referent
@@ -5847,6 +6233,7 @@ struct World {
     }
     if (HappenQ(t)) { uint32_t r = WhatNext(); replies.push_back({t, r ? r : DontKnow()}); return; }  //what will happen? (OUTCOMES)
     if (uint32_t r = StoryQ(t)) { replies.push_back({t, r}); return; }  //do you remember the story about the wolf? (LIFE)
+    if (uint32_t r = MoralSays(t)) { replies.push_back({t, r}); return; }  //should I laugh at someone? (MORALS)
     if (uint32_t r = MoralQ(t)) { replies.push_back({t, r}); return; }  //what is the moral of the story? (MORALS)
     if (uint32_t r = Story(t)) { replies.push_back({t, r}); return; }  //which pig saved his brothers? what happened first?
     if (!ents[speaker].reference && TellPair(t)) { return; }  //when china is dropped it breaks (PAIRS)

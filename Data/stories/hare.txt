@@ -11,4 +11,4 @@ The tortoise walked slowly to the end. The tortoise won the race.
 ? who won the race? => The tortoise won the race.
 = The tortoise.
 ? what is the moral of the story? => You should not laugh at someone because they are slow.
-= You should not laugh at someone because they are slow.
+= Someone slow can win a race. You should not laugh at someone because they are slow.
