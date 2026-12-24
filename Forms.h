@@ -3,8 +3,10 @@
 #include <cmath>
 #include <functional>
 #include <map>
+#include <memory>
 #include <set>
 #include <string>
+#include <unordered_map>
 #include <vector>
 #include "Parts.h"
 
@@ -141,29 +143,20 @@ struct Forms {
   }
   //Word w put through a change, "" if it isn't such a word. Holes take as little as they can, the last what's left
   static std::string Put(const Change& c, const std::string& w) {  //late: where a hole could end sooner or later, later: aimeraient aimerions is of the last a, so chasserions
-    Word x = Letters(w);
-    std::map<char, std::string> hole;
-    std::function<bool(size_t, size_t)> fit = [&](size_t p, size_t i) {
-      if (p == c.from.size()) { return i == x.size(); }
-      if (!Hole(c.from[p])) { return i < x.size() && x[i] == c.from[p] && fit(p + 1, i + 1); }
-      std::string s;
-      if (c.late) {
-        for (size_t e = x.size(); e > i; e--) {
-          if (hole[c.from[p][0]] = Join({x.begin() + i, x.begin() + e}); fit(p + 1, e)) { hole[c.from[p][0]] = Join({x.begin() + i, x.begin() + e}); return true; }
-        }
-        return false;
-      }
-      for (size_t e = i; e < x.size(); e++) {
-        s += x[e];
-        if (hole[c.from[p][0]] = s; fit(p + 1, e + 1)) { return true; }
-        hole[c.from[p][0]] = s;
-      }
-      return false;
-    };
-    if (!fit(0, 0)) { return ""; }
+    std::pair<uint32_t, uint32_t> hole[32] = {};
+    if (!Fits(c, w, 0, 0, hole)) { return ""; }
     std::string out;
-    for (const std::string& l : c.to) { out += Hole(l) ? hole[l[0]] : l; }
+    for (const std::string& l : c.to) { if (Hole(l)) { auto [b, e] = hole[(int)l[0]]; out.append(w, b, e - b); } else { out += l; } }
     return out;
+  }
+  static bool Fits(const Change& c, const std::string& w, size_t p, uint32_t i, std::pair<uint32_t, uint32_t>* hole) {  //the rest of c, from letter p, the rest of w, from byte i
+    if (p == c.from.size()) { return i == w.size(); }
+    const std::string& l = c.from[p];
+    if (!Hole(l)) { return i < w.size() && w.compare(i, l.size(), l) == 0 && Fits(c, w, p + 1, i + l.size(), hole); }
+    auto letter = [&](uint32_t e) { return e == w.size() || ((unsigned char)w[e] & 0xC0) != 0x80; };
+    if (c.late) { for (uint32_t e = w.size(); e > i; e--) { if (letter(e) && Fits(c, w, p + 1, e, hole)) { hole[(int)l[0]] = {i, e}; return true; } } return false; }
+    for (uint32_t e = i + 1; e <= w.size(); e++) { if (letter(e) && Fits(c, w, p + 1, e, hole)) { hole[(int)l[0]] = {i, e}; return true; } }
+    return false;
   }
   /* How alike two words are: the letters they share of the shorter's; of the longer's for a short word (le is in belle
      and allé, and is neither), where half is as good (le, la: ALIKE is 0.6) */
@@ -204,6 +197,8 @@ struct Forms {
       case 'T': return any({"tense", "asp"}) ? "?" : of("tense") + (of("asp").empty() ? "" : " " + of("asp"));
       case 'N': return of("neg");
       case 'R': return of("inrel");
+      case 'M': return of("mood");
+      case 'V': return of("inside");
     }
     return "";
   }
@@ -343,7 +338,7 @@ struct Forms {
   Parts parts;
   static constexpr size_t MANY = 120;  //cells heard of one kind of word: more than can be known one by one
   bool Parted() {  //is it a word made of parts?
-    static const std::vector<std::string> by = {"@S", "@O", "@I", "@T", "@N", "@R"};
+    static const std::vector<std::string> by = {"@S", "@O", "@I", "@T", "@N", "@R", "@M", "@V"};
     parts = {};
     const std::vector<std::string> was = feats;
     feats = by;
@@ -401,6 +396,9 @@ struct Forms {
     maybe.clear();
     stills.clear();
     against.clear();
+    spread.clear();
+    places.clear();
+    spreads.clear();
     values.assign(feats.size(), {});
     for (const Seen& s : seen) {
       Cell c = CellOf(s.at);
@@ -419,7 +417,12 @@ struct Forms {
     bool ok = false;         //few enough exceptions
   };
   using Pairs = std::map<uint32_t, std::pair<std::string, std::string>>;  //word: its two forms
-  std::map<std::pair<Cell, Cell>, std::vector<Rule>> rules;               //the first is the most words', then those for some words only
+  using Ruled = std::shared_ptr<const std::vector<Rule>>;                 //the first is the most words', then those for some words only
+  std::map<std::pair<Cell, Cell>, Ruled> rules;
+  /* The same words' same forms make the same rules whichever cells they're of, and most cells share them: worked out and
+     kept once (300 cells are 90,000 pairs), forgotten all together when they're many */
+  inline static std::map<Pairs, Ruled> ruled;
+  static constexpr size_t RULED = 20000;
   static std::string Last(const std::string& w, size_t n) { Word x = Letters(w); return x.size() < n ? "" : Join({x.end() - n, x.end()}); }
   static std::string First(const std::string& w) { Word x = Letters(w); return x.empty() ? "" : x[0]; }
   inline static const std::string VOWEL = "\x1e", OTHER = "\x1f";  //for words ending in any vowel, or in none (kedi-yle, köpek-le)
@@ -503,7 +506,12 @@ struct Forms {
   }
   const std::vector<Rule>& RulesFor(const Cell& a, const Cell& b) {
     auto it = rules.find({a, b});
-    return it != rules.end() ? it->second : rules[{a, b}] = RulesOf(Both(a, b));
+    if (it != rules.end()) { return *it->second; }
+    Pairs ps = Both(a, b);
+    if (ruled.size() > RULED) { ruled.clear(); }
+    auto r = ruled.find(ps);
+    if (r == ruled.end()) { Ruled made = std::make_shared<const std::vector<Rule>>(RulesOf(ps)); r = ruled.insert({std::move(ps), made}).first; }
+    return *(rules[{a, b}] = r->second);
   }
   /* Told in words (Learn.h KINDS OF WORDS), for what lessons don't make a rule of: what a cell's words end in (the plural
      ends in s: none put on what ends so already, taken off going back; rojo, roja: one for the other), and how letters are written before others (g
@@ -709,6 +717,23 @@ struct Forms {
       for (size_t i = 0; i < c.size(); i++) { fits = fits && (c[i] == "?" || c[i] == a[i]); }
       if (fits) { return true; }
     }
+    if (parts.on && !parts.odd.contains(w) && std::ranges::contains(c, "?")) {  //made of parts: by the form, which cells it's of
+      const auto& of = Spread(w);
+      auto x = of.find(f);
+      return x != of.end() && std::ranges::any_of(x->second, [&](uint32_t k) { for (size_t i = 0; i < c.size(); i++) { if (c[i] != "?" && c[i] != spread[k][i]) { return false; } } return true; });
+    }
+    if (std::ranges::contains(c, "?")) {  //of the places words like it are heard in, if c is one of those: not one nothing's said in (surusirnik: never the boy, whatever is done)
+      if (places.empty()) { for (auto& [v, cs] : had) { for (auto& [a, forms] : cs) { places.insert(a); } } }
+      bool any = false;
+      for (const Cell& a : places) {
+        bool fits = true;
+        for (size_t i = 0; i < c.size() && fits; i++) { fits = c[i] == "?" || !Unlike(c[i], a[i]); }
+        if (!fits) { continue; }
+        any = true;
+        if (Maybe(w, a, f)) { return true; }
+      }
+      if (any) { return false; }
+    }
     //its forms in every cell c allows
     std::function<bool(size_t)> go = [&](size_t i) {
       if (i == c.size()) { return Maybe(w, c, f); }
@@ -719,11 +744,58 @@ struct Forms {
     };
     return go(0);
   }
+  //Every cell a word made of parts may be in, and each word's forms: which of those they're of
+  std::vector<Cell> spread;
+  std::set<std::pair<std::string, std::string>> met;  //who and whom heard together, where one part says both
+  std::set<Cell> places;  //every cell some word is heard in
+  std::map<uint32_t, std::unordered_map<std::string, std::vector<uint32_t>>> spreads;
+  static constexpr size_t SPREAD = 20000;  //PROBLEM: a language with more cells has forms not known when met
+  const std::unordered_map<std::string, std::vector<uint32_t>>& Spread(uint32_t w) {
+    if (spread.empty()) {
+      std::set<Cell> all;
+      //Who and whom go with anything; when, a not, asking, wanting and being about someone only as heard together
+      std::set<std::tuple<size_t, std::string, size_t, std::string>> pairs;
+      const bool fused = parts.on && parts.who.contains('A');  //who with whom one part: known only of those heard together
+      for (auto& [v, cs] : had) { for (auto& [a, forms] : cs) { all.insert(a); if (fused) { pairs.insert({1, a[1], 0, a[0]}); } for (size_t i = 2; i < a.size(); i++) { for (size_t j = 2; j < i; j++) { pairs.insert({i, a[i], j, a[j]}); } } } }
+      Cell c(feats.size());
+      std::function<void(size_t)> go = [&](size_t i) {
+        if (all.size() > SPREAD) { return; }
+        if (i == feats.size()) { all.insert(c); return; }
+        for (const std::string& v : values[i]) {
+          c[i] = v;
+          bool with = i != 1 || !fused || pairs.contains({1, v, 0, c[0]});
+          for (size_t j = 2; j < i && with; j++) { with = pairs.contains({i, v, j, c[j]}); }
+          if (with) { go(i + 1); }
+        }
+      };
+      go(0);
+      met.clear();
+      if (fused) { for (auto& [i, v, j, o] : pairs) { if (i == 1) { met.insert({o, v}); } } }
+      spread.assign(all.begin(), all.end());
+    }
+    auto [it, fresh] = spreads.insert({w, {}});
+    if (fresh) {
+      Feats f;
+      for (size_t k = 0; k < spread.size(); k++) {
+        for (size_t i = 0; i < feats.size(); i++) { f[feats[i]] = spread[k][i]; }
+        it->second[Parts::From(parts.Form(w, f))].push_back(k);
+      }
+    }
+    return it->second;
+  }
   //Every form each word could have: form => words
   std::map<std::string, std::set<uint32_t>> All() {
     std::map<std::string, std::set<uint32_t>> out;
+    if (parts.on) {  //each quickly said
+      for (auto& [w, cs] : had) {
+        for (auto& [a, forms] : cs) { for (auto& [f, n] : forms) { out[match.Surface(f)].insert(w); } }
+        if (!parts.odd.contains(w)) { for (auto& [f, ks] : Spread(w)) { out[match.Surface(f)].insert(w); } }
+      }
+      out.erase("");
+      return out;
+    }
     std::set<Cell> cells;
-    size_t most = parts.on ? 20000 : 400;  //made of parts, each is quickly said
+    size_t most = 400;
     Cell c(feats.size());
     std::function<void(size_t)> go = [&](size_t i) {
       if (cells.size() > most) { return; }  //PROBLEM: a language with more cells has forms not known when met

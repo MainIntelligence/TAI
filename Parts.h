@@ -8,7 +8,10 @@
    they come in is found by trying: the likeliest to say most forms heard with the fewest different parts. Then how each is
    said is a Choice (na, but li if PAST), so what it's not to hold for all is said by its conditions: hu- whoever does it,
    ku- of one verb. Used only where nearly all that was heard comes out right so (Forms.h, a kind of word with too many
-   forms to know each) */
+   forms to know each).
+   In Inuktitut the whole clause is in it: taku-lauq-nngit-t-ara, see did not I it. There who and whom are one part (A),
+   what's wanted (V: -juma-) and not (N) have parts of their own, and a part may be said by the letter before it: a link (L),
+   j after a vowel and t after another (taku-j-uq, sini-k-t-uq), q or p or v when asked */
 struct Parts {
   using Str = std::u32string;
   struct Item { uint32_t word = 0; Str s; Feats at; int n = 1; Str left, right; bool cut = false; };
@@ -16,6 +19,7 @@ struct Parts {
   std::vector<Choice> before, after;
   std::set<uint32_t> odd;  //words not made so: each of their forms is its own
   bool on = false;
+  std::string who;  //the orders chosen, before and after the stem: A in one, who and whom are one part
   float right = 0;  //of the forms heard, how many come out right
   static constexpr float RIGHT = 0.93f, MISS = 8, ENTRY = 6, SLOT = 40, MOST_OF = 0.6f;  //bits a form wrong costs, and each part known
   static constexpr int WORDS = 4, ROUNDS = 4;
@@ -70,7 +74,13 @@ struct Parts {
 
   /******************** THE PARTS ***********************/
   using Key = std::pair<std::string, std::string>;
-  static Key KeyOf(const Feats& f, char what) {  //who and when may each be otherwise in a not
+  static const std::u32string& Vowels() { static const std::u32string v = U"aeiouyàâäáãåæèéêëìíîïòóôöõœùúûüıāēīōū"; return v; }
+  static std::string Letter(char32_t c) { return !c ? "" : Vowels().contains(c) ? "vowel" : From(Str(1, c)); }  //what a part after it goes by
+  static Key KeyOf(const Feats& f, char what, char32_t by = 0) {  //who and when may each be otherwise in a not
+    if (what == 'A') { return {Of(f, "@S") + "/" + Of(f, "@O"), Of(f, "@M")}; }  //takujara: I and it, one part
+    if (what == 'V') { return {Of(f, "@V"), ""}; }
+    if (what == 'N') { return {Of(f, "@N"), ""}; }
+    if (what == 'L') { return {Letter(by), Of(f, "@M")}; }
     return what == 'S' ? Key{Of(f, "@S"), Of(f, "@N")} : what == 'T' ? Key{Of(f, "@T"), Of(f, "@N")} : Key{Of(f, "@O"), Of(f, "@I")};
   }
   using Table = std::vector<std::map<Key, Str>>;
@@ -83,31 +93,37 @@ struct Parts {
     out = s.substr(a, b - a);
     return true;
   }
-  static Str Edge(const std::map<Str, int>& of, bool front) {  //the longest that most begin (end) with
+  static Str Edge(const std::map<Str, int>& of, bool front, float most = MOST_OF) {  //the longest that most begin (end) with
     std::map<Str, int> n;
     int all = 0;
     for (auto& [s, k] : of) { all += k; for (size_t z = 0; z <= s.size(); z++) { n[front ? s.substr(0, z) : s.substr(s.size() - z)] += k; } }
     Str best;
-    for (auto& [s, k] : n) { if (k > all * MOST_OF && s.size() > best.size()) { best = s; } }
+    for (auto& [s, k] : n) { if (k > all * most && s.size() > best.size()) { best = s; } }
     return best;
   }
   static float Try(const std::vector<Item>& items, bool side, const std::string& order, Table& t) {  //side: after the stem
     const size_t K = order.size();
     t.assign(K, {});
     auto str = [&](const Item& i) -> const Str& { return side ? i.right : i.left; };
+    const bool link = order.contains('L');
+    auto last = [&](const Item& i, const Str& s, size_t a) -> char32_t { return a ? s[a - 1] : !side || i.s.size() == i.right.size() + i.left.size() ? 0 : i.s[i.s.size() - i.right.size() - 1]; };  //the letter before
     for (size_t k : {size_t(0), K - 1}) {
       if (k >= K || (k == 0 && K == 1)) { continue; }
       std::map<Key, std::map<Str, int>> by;
       for (const Item& i : items) { if (i.cut) { by[KeyOf(i.at, order[k])][str(i)] += i.n; } }
-      for (auto& [key, of] : by) { t[k][key] = Edge(of, k == 0); }
+      for (auto& [key, of] : by) { t[k][key] = Edge(of, k == 0, link ? 0.95f : MOST_OF); }
     }
     std::vector<Str> parts(K);
-    auto fill = [&](const Item& i) { for (size_t k = 0; k < K; k++) { auto it = t[k].find(KeyOf(i.at, order[k])); parts[k] = it == t[k].end() ? Str() : it->second; } };
+    auto fill = [&](const Item& i) {
+      char32_t by = last(i, {}, 0);
+      for (size_t k = 0; k < K; k++) { auto it = t[k].find(KeyOf(i.at, order[k], by)); parts[k] = it == t[k].end() ? Str() : it->second; if (!parts[k].empty()) { by = parts[k].back(); } }
+    };
+    auto before = [&](const Item& i, size_t k) { for (size_t j = k; j-- > 0;) { if (!parts[j].empty()) { return parts[j].back(); } } return last(i, {}, 0); };
     for (int r = 0; r < ROUNDS; r++) {
       for (size_t j = 0; j < K; j++) {
         const size_t k = K > 2 ? (j + 1) % K : j;  //the middle first: nothing's known of it yet
         std::map<Key, std::map<Str, int>> by;
-        for (const Item& i : items) { Str x; if (i.cut) { fill(i); if (Left(str(i), parts, k, x)) { by[KeyOf(i.at, order[k])][x] += i.n; } } }
+        for (const Item& i : items) { Str x; if (i.cut) { fill(i); if (Left(str(i), parts, k, x)) { by[KeyOf(i.at, order[k], before(i, k))][x] += i.n; } } }
         for (auto& [key, of] : by) { t[k][key] = std::ranges::max_element(of, {}, [](const auto& p) { return p.second; })->first; }
       }
     }
@@ -118,15 +134,22 @@ struct Parts {
   }
   //What a part goes by: who, whom, when, not; the letter by it (m-soma, mw-ona) and, of a word like no other, the word
   static Feats Ways(const Feats& f, uint32_t w, const Str& st, bool side) {
-    static const std::u32string vowels = U"aeiouyàâäáãåæèéêëìíîïòóôöõœùúûüıāēīōū";
     Feats o;
-    for (const char* k : {"@S", "@O", "@I", "@T", "@N", "@R"}) { if (const std::string& v = Of(f, k); !v.empty()) { o[k] = v; } }
+    for (const char* k : {"@S", "@O", "@I", "@T", "@N", "@R", "@M", "@V"}) { if (const std::string& v = Of(f, k); !v.empty()) { o[k] = v; } }
     for (const char* k : {"@O", "@I"}) { if (!Of(f, k).empty()) { o[std::string(k) + " any"] = "is there"; } }  //whoever that is: kisome, inunue
-    if (!st.empty()) { o["by"] = vowels.contains(side ? st.back() : st.front()) ? "vowel" : "other"; }
+    if (!st.empty()) { Beside(o, side ? st.back() : st.front(), side); }
     if (w) { o["w"] = std::to_string(w); }
     return o;
   }
-  std::vector<Str> Said(const std::vector<Choice>& cs, const Feats& f) const { std::vector<Str> out; for (const Choice& c : cs) { out.push_back(To(c.Most(f))); } return out; }
+  static void Beside(Feats& f, char32_t c, bool side) {  //what's by it: a vowel or not; before it, which letter
+    f["by"] = Vowels().contains(c) ? "vowel" : "other";
+    if (side) { f["lt"] = Vowels().contains(c) ? "" : From(Str(1, c)); }
+  }
+  std::vector<Str> Said(const std::vector<Choice>& cs, Feats f, bool side) const {  //after the stem each may go by the last letter said
+    std::vector<Str> out;
+    for (const Choice& c : cs) { out.push_back(To(c.Most(f))); if (side && !out.back().empty()) { Beside(f, out.back().back(), side); } }
+    return out;
+  }
   /* A form cut anew in as many parts, all at once: each as it's thought to be there, or one heard elsewhere in its place
      (the oftener the likelier), or a new one, the shorter the likelier. So hu- (reads, whoever does) can take the place
      of who and leave when empty, though either change alone makes nothing right */
@@ -157,7 +180,7 @@ struct Parts {
     for (const Item& i : items) {
       if (!i.cut) { continue; }
       Str x;
-      for (const Str& p : Said(side ? after : before, Ways(i.at, i.word, stem.at(i.word), side))) { x += p; }
+      for (const Str& p : Said(side ? after : before, Ways(i.at, i.word, stem.at(i.word), side), side)) { x += p; }
       ok += x == (side ? i.right : i.left) ? i.n : 0;
     }
     return ok;
@@ -174,16 +197,16 @@ struct Parts {
       std::vector<std::vector<Str>> think;
       for (const Item& i : items) {
         const bool use = i.cut && (!clear || stem[i.word].size() >= CLEAR);
-        think.push_back(use ? Said(cs, clear ? Ways(i.at, 0, {}, side) : Ways(i.at, i.word, stem[i.word], side)) : std::vector<Str>());
+        think.push_back(use ? Said(cs, clear ? Ways(i.at, 0, {}, side) : Ways(i.at, i.word, stem[i.word], side), side) : std::vector<Str>());
         if (use) { all++; for (size_t k = 0; k < cs.size(); k++) { heard[k][think.back()[k]]++; } }
       }
       std::vector<Choice> next(cs.size());
       for (size_t n = 0; n < items.size(); n++) {
         const Item& i = items[n];
         if (think[n].empty()) { continue; }
-        const Feats f = clear ? Ways(i.at, 0, {}, side) : Ways(i.at, i.word, stem[i.word], side);
+        Feats f = clear ? Ways(i.at, 0, {}, side) : Ways(i.at, i.word, stem[i.word], side);
         const std::vector<Str> is = Recut(side ? i.right : i.left, think[n], heard, all);
-        for (size_t k = 0; k < cs.size(); k++) { for (int m = 0; m < std::min(i.n, 3); m++) { next[k].seen.push_back({f, From(is[k])}); } }
+        for (size_t k = 0; k < cs.size(); k++) { for (int m = 0; m < std::min(i.n, 3); m++) { next[k].seen.push_back({f, From(is[k])}); } if (side && !is[k].empty()) { Beside(f, is[k].back(), side); } }
       }
       for (Choice& c : next) { c.Fit(); }
       cs = next;
@@ -200,7 +223,7 @@ struct Parts {
       if (!x.cut) { continue; }
       int off = 0;
       for (bool side : {false, true}) {
-        const std::vector<Str> ps = Said(side ? after : before, Ways(i->at, i->word, st, side));
+        const std::vector<Str> ps = Said(side ? after : before, Ways(i->at, i->word, st, side), side);
         const Str& s = side ? x.right : x.left;
         Str all, y;
         for (const Str& p : ps) { all += p; }
@@ -215,6 +238,7 @@ struct Parts {
   }
   void Learn(std::vector<Item> items) {
     on = false;
+    who.clear();
     odd.clear();
     right = 0;
     stem.clear();
@@ -231,21 +255,29 @@ struct Parts {
       float least = 1e9f;
       Table top;
       std::string best;
-      for (const char* o : {"", "S", "T", "O", "ST", "TS", "SO", "OS", "TO", "OT", "STO", "SOT", "TSO", "TOS", "OST", "OTS"}) {
+      for (const char* o : {"", "S", "T", "O", "ST", "TS", "SO", "OS", "TO", "OT", "STO", "SOT", "TSO", "TOS", "OST", "OTS", "LA", "TLA", "TNLA", "VTLA", "VTNLA"}) {
+        if (!side && std::string(o).contains('L')) { continue; }  //PROBLEM: a link before the stem would go by the letter after it
         Table t;
         std::vector<Item> known;  //short stems may be cut wrong
         for (const Item& i : items) { if (stem[i.word].size() > 1) { known.push_back(i); } }
         if (float c = Try(known, side, o, t); c < least) { least = c; top = t; best = o; }
       }
       std::vector<Choice>& cs = side ? after : before;
+      who += best + "|";
       cs.assign(best.size(), {});
       for (size_t k = 0; k < best.size(); k++) {
         for (const Item& i : items) {
           if (!i.cut || stem[i.word].size() < CLEAR) { continue; }
           std::vector<Str> parts;
-          for (size_t j = 0; j < best.size(); j++) { auto it = top[j].find(KeyOf(i.at, best[j])); parts.push_back(it == top[j].end() ? Str() : it->second); }
+          char32_t by = side ? stem[i.word].back() : 0;
+          Feats f = Ways(i.at, 0, {}, side);
+          for (size_t j = 0; j < best.size(); j++) {
+            auto it = top[j].find(KeyOf(i.at, best[j], by));
+            parts.push_back(it == top[j].end() ? Str() : it->second);
+            if (!parts[j].empty()) { by = parts[j].back(); if (side && j < k) { Beside(f, by, side); } }
+          }
           Str x;
-          if (Left(side ? i.right : i.left, parts, k, x)) { cs[k].seen.push_back({Ways(i.at, 0, {}, side), From(x)}); }
+          if (Left(side ? i.right : i.left, parts, k, x)) { cs[k].seen.push_back({f, From(x)}); }
         }
         cs[k].Fit();
       }
@@ -283,13 +315,13 @@ struct Parts {
     auto st = stem.find(w);
     if (st == stem.end()) { return {}; }
     Str s;
-    for (const Str& p : Said(before, Ways(f, w, st->second, false))) { s += p; }
+    for (const Str& p : Said(before, Ways(f, w, st->second, false), false)) { s += p; }
     s += st->second;
-    for (const Str& p : Said(after, Ways(f, w, st->second, true))) { s += p; }
+    for (const Str& p : Said(after, Ways(f, w, st->second, true), true)) { s += p; }
     return s;
   }
   void Lines(std::vector<std::string>& out) const {  //in words: part 1: a; wa if ...
-    static const std::map<std::string, std::string> names = {{"@S", "who"}, {"@O", "whom"}, {"@I", "to whom"}, {"@T", "when"}, {"@N", "neg"}, {"@R", "inrel"}, {"by", "beside a"}};
+    static const std::map<std::string, std::string> names = {{"@S", "who"}, {"@O", "whom"}, {"@I", "to whom"}, {"@T", "when"}, {"@N", "neg"}, {"@R", "inrel"}, {"@M", "asked"}, {"@V", "inside"}, {"lt", "after"}, {"by", "beside a"}};
     std::string s;
     for (auto& [w, x] : stem) { s += " " + From(x); }
     out.push_back("  made of parts, " + std::to_string(before.size()) + " before the stem and " + std::to_string(after.size()) + " after (" + std::to_string((int)(right * 100)) + "% of those heard come out right); stems:" + s);

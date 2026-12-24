@@ -1024,6 +1024,14 @@ void RunApiTests(Tally& t, const std::string& dir) {
       t.Check(got == "mangeait courions était va vues " && dogs == "PRESENT(aboyer(le(PLURAL(chien))))" , "French forms built on other forms", got + "/ " + dogs);
       tree = t3;
     }
+    {  //this before a word that may be its noun goes with it (Parser.h POINT_PEN): bear is an animal and a verb
+      TypeTree t3 = tree;
+      tai.Forget();
+      const bool bear = tai.LookUp("bear");
+      const std::string a = tai.Translate("the boy helped this bear"), b = tai.Translate("the boy helped him bear it");
+      t.Check(bear && a == "PAST(help(the(boy), this(bear)))" && b == "PAST(help(the(boy), him, bear(him, it)))", "helped this bear: a thing, not what this did", a + " | " + b);
+      tree = t3;
+    }
     tai.Forget();
     tai.Forget();  //goals every animal has (World.h KIND GOALS)
     std::vector<std::string> wd = tai.Wants("dog");
