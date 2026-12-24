@@ -2060,6 +2060,11 @@ struct World {
       if (!tree.nodes[n].live) { continue; }
       for (const Slot& sl : tree.nodes[n].slots) { if (sl.val && NodeOf(KindWord(sl.val)) == m) { return {sl.key, sl.val}; } }
     }
+    if (auto it = tree.nodes[m].props.find("fills"); it != tree.nodes[m].props.end()) {  //a period: no language has it yet, but it's for ending statements
+      std::string key, bad;
+      for (const std::string& w : it->second.words) { key += (key.empty() ? "" : " ") + w; }
+      if (uint32_t k = tree.Find(key, bad)) { return {k, obj}; }
+    }
     return {0, 0};
   }
   static bool IsVerb(uint32_t h) { return BranchNodeOf(h) == CORE(action) || (T(h).k == TK::Sym && !T(h).s && Name(h).ends_with("*")); }

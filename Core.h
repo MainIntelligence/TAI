@@ -14,6 +14,11 @@
   X(mechanism, "language mechanism", "") \
   X(purpose, "purpose", "") \
   X(exception, "exception", "") \
+  X(computing, "computing", "") \
+  X(statement_ending, "statement ending", "") \
+  X(block_marking, "block marking", "") \
+  X(newline, "newline", "") \
+  X(indentation, "indentation", "") \
   X(valid, "valid", "") \
   X(a, "a", "") \
   X(about, "about", "") \

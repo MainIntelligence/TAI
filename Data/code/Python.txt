@@ -1,0 +1,2 @@
+//What it has of its own isn't written yet (computer languages design, stages 5 to 7): until it is, it isn't read by what programming languages share
+not yet

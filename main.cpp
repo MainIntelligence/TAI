@@ -1,3 +1,4 @@
+#include <chrono>
 #include <filesystem>
 #include <functional>
 #include <fstream>
@@ -11,6 +12,7 @@
    tai -prove [-tex|-text|-ascii|-words] text    a proof, step by step (told sentences first, the last proved)
    tai -notate [-tex|-text|-ascii|-words] text   math written in a style (f of n plus one => f(n + 1))
    tai -html text               a proof as a web page (TeX, typeset by MathJax)
+   tai -code LANG FILE [LANG2]                     a program's meaning, and the program written from it (in LANG2)
    tai -language NAME                              a computer language: what it's for and how it's built
    tai -language-for "describing web pages"        the computer languages for a purpose
    tai -simplify [-tex|-text|-ascii|-words] text   the last expression in normal form, told definitions and laws first
@@ -72,6 +74,65 @@ void RunParseTests(const std::string& path, bool verbose, Tally& t) {
     for (size_t p = got.find('\n'); p != std::string::npos; p = got.find('\n')) { got.replace(p, 1, " ; "); }  //sentences: a ; b
     t.Check(got == want, input, "want: " + want + "\n  got:  " + got);
   }
+}
+
+/* Data/code.txt: programs read into their meaning and written back (Code.h), and MILang's own benchmarks */
+void RunCodeTests(const std::string& dir, Tai& tai, Tally& t) {
+  std::ifstream in(dir + "/code.txt");
+  if (!in) { t.Check(false, "can't open " + dir + "/code.txt"); return; }
+  auto lines = [](std::string s) { for (size_t p; (p = s.find("¶")) != std::string::npos;) { s.replace(p, 2, "\n"); } return s; };
+  auto marked = [](std::string s) { while (s.ends_with("\n")) { s.pop_back(); } for (size_t p; (p = s.find('\n')) != std::string::npos;) { s.replace(p, 1, "¶"); } return s; };
+  auto bare = [](std::string s) { std::erase_if(s, [](char c) { return std::isspace((unsigned char)c); }); return s; };  //but for spacing
+  auto trim = [](const std::string& s) { return CodeLang::Trim(s); };
+  std::string line;
+  bool note = false;
+  while (std::getline(in, line)) {
+    if (note || line.starts_with("/*")) { note = line.find("*/") == std::string::npos || line.find("*/") + 2 < line.size(); continue; }
+    const size_t c = line.find(':'), arrow = line.rfind(" => ");
+    if (line.empty() || line.starts_with("//") || c == std::string::npos) { continue; }
+    const std::string mode = line.substr(0, c), want = arrow == std::string::npos ? "" : trim(line.substr(arrow + 4));
+    std::string src = trim(line.substr(c + 1, arrow == std::string::npos ? std::string::npos : arrow - c - 1)), lang = "MILang", to, got;
+    TypeTree saved = tree;
+    if (mode == "told" || mode == "across") {
+      const size_t a = src.find(" | "), b = src.find(" | ", a + 3);
+      tai.Forget();
+      if (a != std::string::npos && a > 0) { tai.Reply(src.substr(0, a)); }
+      lang = src.substr(a + 3, b - a - 3);
+      src = src.substr(b + 3);
+      if (mode == "across") { const size_t e = src.rfind(" | "); to = src.substr(e + 3); src = src.substr(0, e); }
+    }
+    src = lines(src);
+    Program p = tai.ReadCode(lang, src);
+    if (mode == "error") { got = p.err; }
+    else if (!p.term) { got = p.err; }
+    else if (mode == "plain") { p.marks.clear(); got = marked(tai.WriteCode(lang, p)); }
+    else if (mode == "across") { got = marked(tai.WriteCode(to, p)); if (got.empty()) { got = "! " + tai.err; } }
+    else {
+      got = TermStr(p.term);
+      got = got.substr(14, got.size() - 15);  //inside whole-program( )
+      const std::string back = tai.WriteCode(lang, p);
+      if (bare(back) != bare(src)) { got += " but written back: " + marked(back) + " " + tai.err; }
+      else if (mode == "same") { got = ""; }
+    }
+    t.Check(got == want, "code: " + line.substr(0, 100), "want: " + want + "\n  got:  " + got);
+    if (mode == "told" || mode == "across") { tree = saved; tai.Forget(); }
+  }
+  for (const auto& f : std::filesystem::directory_iterator("MILang/Bench")) {
+    if (f.path().extension() != ".mi") { continue; }
+    std::ifstream b(f.path());
+    std::stringstream ss;
+    ss << b.rdbuf();
+    Program p = tai.ReadCode("MILang", ss.str());
+    const std::string back = tai.WriteCode("MILang", p);
+    p.marks.clear();
+    const std::string plain = tai.WriteCode("MILang", p);
+    t.Check(p.term && bare(back) == bare(ss.str()) && !plain.empty(), "code: " + f.path().string() + " comes back the same but for spacing", p.err + tai.err + "\n" + back);
+  }
+  auto nest = [&](const std::string& a, const std::string& m, const std::string& b, int n) { std::string s = m; for (int i = 0; i < n; i++) { s = a + s + b; } return s; };
+  const auto t0 = std::chrono::steady_clock::now();
+  const Program d1 = tai.ReadCode("MILang", "x = " + nest("(", "1", ")", 200) + ";"), d2 = tai.ReadCode("MILang", nest("if (a) { ", "x = 1;", " } else y = 2;", 60)), d3 = tai.ReadCode("MILang", "x = " + nest("(", "1", ")", 100000) + ";"), d4 = tai.ReadCode("MILang", "x = " + nest("", "1", " + 1", 100000) + ";");
+  const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  t.Check(d1.term && d2.term && !d3.term && d3.err == "it's nested too deep to read" && !d4.term && secs < 2, "code: deep nesting", d1.err + " | " + d2.err + " | " + d3.err + " | " + std::to_string(secs) + " s");
 }
 
 /* Data/mirror.txt: sentence => meaning, read as said, then said back to front with every order in grammar.txt
@@ -1499,6 +1560,21 @@ int main(int argc, char** argv) {
     else if (a == "-correct" && i + 1 < argc) {  //tai -correct "first beef n 2": a WordNet correction, kept in Data/wordnet.fix
       return tai.Correct(argv[i + 1]) ? 0 : 1;
     }
+    else if (a == "-code" && i + 2 < argc) {  //tai -code MILang file.mi [LANG2]: a program's meaning, and written back (in LANG2)
+      const std::string lang = argv[i + 1], to = i + 3 < argc ? argv[i + 3] : lang;
+      std::ifstream in(argv[i + 2]);
+      if (!in) { std::cerr << "can't open " << argv[i + 2] << "\n"; return 1; }
+      std::stringstream ss;
+      ss << in.rdbuf();
+      Program p = tai.ReadCode(lang, ss.str());
+      if (i + 3 < argc) { p.marks.clear(); }  //the first way LANG2 says it
+      if (!p.term) { std::cerr << argv[i + 2] << ": " << p.err << "\n"; return 1; }
+      std::cout << TermStr(p.term) << "\n";
+      const std::string out = tai.WriteCode(to, p);
+      std::cout << "\n" << out;
+      if (out.empty()) { std::cerr << tai.err << "\n"; }
+      return out.empty() ? 1 : 0;
+    }
     else if (a == "-language" && i + 1 < argc) {  //tai -language Python: what it's for and how it's built
       const auto fs = tai.LanguageFacts(argv[++i]);
       if (fs.empty()) { std::cerr << tai.err << "\n"; return 1; }
@@ -1548,6 +1624,7 @@ int main(int argc, char** argv) {
       {"parse", [&]() { RunParseTests(dir + "/tests.txt", verbose, t); }},
       {"mirror", [&]() { RunMirrorTests(dir, tai, t); }},
       {"tree", [&]() { RunTreeTests(t); }},
+      {"code", [&]() { RunCodeTests(dir, tai, t); }},
       {"api", [&]() { RunApiTests(t, dir); }},
       {"say", [&]() { RunSayTests(dir, tai, t); }},
       {"flavor", [&]() { RunFlavorTests(dir, tai, t); }},
