@@ -1507,7 +1507,9 @@ COMPUTER LANGUAGES (docs/superpowers/specs/2026-12-24-computer-languages-design.
   WHICH KINDS, VALID AS; Tai::LanguageFacts, LanguageFor; -language, -language-for)
  DONE 2026-12-24: stage 2: MILang's source text read to a meaning and written back (Code.h, Data/code, Data/code.txt; Tai::ReadCode, WriteCode;
   -code). Checked against the original compiler: the benchmarks and 1500 random expressions, written back, compile to the same bytes
- -Stage 3: a safe machine from MILang's: bounds, a step limit, checked before it runs
+ DONE 2026-12-24: stage 3: the safe machine (Machine.h) and meaning made into its instructions (Program.h; Tai::RunCode, -run, Data/run.txt).
+  Checked against the original: 764 made-up programs print the same (136 more divide by zero: it crashed, we stop); 150000 random programs of
+  instructions under the address and undefined-behavior checkers, no error
  -Stage 4: programs explained in English, and written from it
  -Stage 5: C, then C++ as C and what's its own
  -Stage 6: HTML and CSS
@@ -1516,6 +1518,10 @@ COMPUTER LANGUAGES (docs/superpowers/specs/2026-12-24-computer-languages-design.
  PROBLEM: is C valid C++? is about the languages (almost always), not about one program; that takes reading it (stage 5)
  PROBLEM: a language told of whose name WordNet has as a word is that word when words are looked up: Zed the letter, Rust the oxide
  PROBLEM: can a dog swim? of a kind is unknown when nothing's told, not reasoned from what's like it
+ PROBLEM: the machine has decimals, but no language read so far has them (stage 5); no memory asked for while running (malloc: stage 5)
+ PROBLEM: a pointer to a variable of a block that has ended, in a call that hasn't, still works; so does one kept past the end of a
+  struct's own array into the struct's next member (indexing the array by name is checked)
+ PROBLEM: a language with sum-of (no end to its numbers) can be read but not run past what's known to be exact: Python's numbers (stage 7)
  PROBLEM: written in another language, a program's comments are lost (their places are the first language's)
  PROBLEM: wrapping-sum-of can't be said where only sum-of is known, though it's a kind of it: how much that matters depends on the numbers (stage 7)
  PROBLEM: blank lines aren't kept, nor a statement on several lines where indentation marks blocks

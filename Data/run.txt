@@ -1,0 +1,101 @@
+/* Running programs (Program.h, Machine.h). Run with: ./tai -test run. ¶ is a new line, in what's printed too; [N steps] before a program: it may take so many
+     run: TEXT => what it prints
+     stops: TEXT => why it stopped while running (what it printed before is dropped)
+     error: TEXT => why it can't be run
+     told: SENTENCES | LANGUAGE | TEXT => what it prints, or why not */
+
+//Numbers
+run: print(1 + 2 * 3); => 7
+run: int x = -7; print(x / 2); print(x % 2); print(x >> 1); => -3¶-1¶-4
+run: int x = 9223372036854775807; x++; print(x); => -9223372036854775808
+run: int x = 1; x <<= 63; print(x / -1); print(x % -1); int m = -1; print(x / m); print(x % m); => -9223372036854775808¶0¶-9223372036854775808¶0
+run: int x = 4; x += 2; x *= 5; x -= 3; x /= 2; x %= 8; x |= 16; x ^= 1; x &= 28; x >>= 1; print(x); => 10
+run: char c = 200; uchar u = 200; int16 s = 40000; uint16 v = 40000; int32 i = 3000000000; uint32 w = 3000000000; print(u); int k = c; print(k); print(s); print(v); print(i); print(w); => È-56¶-25536¶40000¶-1294967296¶3000000000
+run: int x = 5; print(x++ + 10); print(x); print(--x); print(-x); print(~x); print(!x); => 15¶6¶5¶-5¶-6¶0
+run: int x = 0; int y = 0; print(x && y++); print(1 || y++); print(y); print(3 < 4 && 4 >= 4 || x); => 0¶1¶0¶1
+run: int i = 0, j = 5; for (; i < j; i++, j--) ; print(i); print(j); => 3¶2
+
+//Going round, choosing
+run: int s = 0; for (int i = 0; i < 10; i++) { if (i == 3) continue; if (i == 6) break; s += i; } print(s); => 12
+run: int i = 5; until (i == 0) i--; print(i); while (1) { i++; if (i > 4) break; } print(i); => 0¶5
+run: for (int i = 0; i < 2; i++) { int x; print(x); x = 7; int a[2] = {i}; print(a[0] + a[1]); a[1] = 9; } => 0¶0¶0¶1
+run: int x = 1; { int x = x + 1; print(x); } print(x); => 2¶1
+run: if (0) print(1); else if (2) print(2); else print(3); => 2
+
+//Functions
+run: int f(int n) { if (n < 2) return n; return f(n - 1) + f(n - 2); } print(f(20)); => 6765
+run: int g = 3; void f(int a, char b) { g = a - g; print(b); } f(10, 'x'); print(g); => x7
+run: int f() { } print(f()); => 0
+run: int even(int n) { if (n == 0) return 1; return odd(n - 1); } int odd(int n) { if (n == 0) return 0; return even(n - 1); } print(even(1001)); => 0
+run: void f() { return; } => 
+run:  => 
+run: print(1); return; print(2); => 1
+
+//Arrays, pointers, texts
+run: int a[3] = {1, 2}; a[2] = a[0] + a[1]; print(a[2]); int *p = a; p++; print(*p); print(p[1]); print(p - a); *p++ = 8; print(a[1]); print(*p); => 3¶2¶3¶1¶8¶3
+run: void add(int *p, int n) { *p += n; } int x = 1; add(&x, 4); print(x); int a[2]; add(&a[1], 7); print(a[1]); => 5¶7
+run: char s[] = "abc\n"; s[0] = 'x'; print(s); print("d\"e"); print(s[1]); => xbc¶d"eb
+run: int n(const char *s) { int k = 0; while (s[k]) k++; return k; } print(n("hello")); => 5
+run: int x = 3; int *p = &x; int **q = &p; **q = 4; print(x); print(p == &x); print(!p); p = 0; print(!p); => 4¶1¶0¶1
+run: int f(int n) { int x = n; int *p = &x; if (n) f(n - 1); return *p; } print(f(5)); => 5
+run: int32 a[4]; for (int i = 0; i < 4; i++) a[i] = i * i; int32 *p = &a[3]; print(*p--); print(*p); print(2 + a == p); => 9¶4¶1
+run: int a[3]; int i = 2; int f() { int j = 1; a[j] = 5; a[j]++; a[j] += a[j]; return a[j]; } print(f()); a[i]--; print(a[i]); => 12¶-1
+
+//Structs, and variants
+run: struct P { char c; int x; int16 a[3]; }; P p = {'q', 5, {1, 2}}; P q = p; q.x++; q.a[2] = 9; print(p.x + q.x); print(q.a[1] + q.a[2]); print(q.c); => 11¶11¶q
+run: struct P { int x; int y; }; P mk(int a) { P p = {a, a + 1}; return p; } P two(int a) { return mk(a * 2); } int sum(P p) { p.x += p.y; return p.x; } P r = two(4); print(sum(r)); print(r.x); r = mk(1); print(r.y); print(mk(7).y); => 17¶8¶2¶8
+run: struct N { int v; N *next; }; N a, b; a.v = 1; b.v = 2; a.next = &b; N *p = &a; while (p) { print(p->v); p = p->next; } => 1¶2
+run: struct P { int x; }; P ps[3]; for (int i = 0; i < 3; i++) ps[i].x = i; P *p = &ps[1]; p->x += 5; p++; print(p->x); print(ps[1].x); => 2¶6
+run: variant V { int n; char c; }; void say(V v) { match (v) { case n k: print(k); case c: print("c"); } } V v; say(v); v.c = 'z'; say(v); v.n = 4; say(v); => 0¶c4
+run: struct P { int x; int y; }; variant V { P p; int n; }; V v; P q = {3, 4}; v.p = q; match (v) { case p a: { v.n = 1; print(a.y); } default: print(0); } match (v) { case p: print(8); default: print(9); } => 4¶9
+
+//What it's stopped for, and where
+stops: int x = 1;¶int *p = 5;¶*p = x; => line 3, in the program: it used a pointer to nowhere
+stops: int f(int *p) {¶  return *p;¶}¶print(f(0)); => line 2, in f: it used a pointer to nowhere
+stops: int a[3];¶int b = 9;¶for (int i = 0; i < 4; i++)¶  a[i] = 1; => line 4, in the program: place 3 is outside a, which has 3 (0 to 2)
+stops: int a[3]; print(a[-1]); => line 1, in the program: place -1 is outside a, which has 3 (0 to 2)
+stops: int a[3];¶int *p = a;¶print(p[3]); => line 3, in the program: it used a pointer outside a: at byte 24 of its 24
+stops: int a[3]; int *p = a; p--; print(*p); => line 1, in the program: it used a pointer outside a: 8 bytes before its start
+stops: struct P { int a[2]; int b; }; P p; int i = 2; p.a[i] = 1; => line 1, in the program: place 2 is outside an array, which has 2 (0 to 1)
+stops: struct P { int a[2]; int b; }; P p; print(p.a[2]); => line 1, in the program: place 2 is outside an array, which has 2 (0 to 1)
+stops: int *f() { int x = 3; return &x; } int g() { int y = 4; int *q = &y; return *p; } int *p = f(); print(g()); => line 1, in g: it used a pointer to something that's gone
+stops: int *f() { int x = 3; return &x; }¶print(*f()); => line 2, in the program: it used a pointer to something that's gone
+stops: char s[3] = "abc"; print(s); => line 1, in the program: it used a pointer outside s: at byte 3 of its 3
+error: char *p = "abc"; => line 1: this points to what can't change, so it needs a pointer that says so
+stops: char *f(int a) { return a; } int x = "abc"; char *p = f(x); *p = 1; => line 1, in the program: it tried to change a text that can't change
+stops: int a = 3, b;¶print(a / b); => line 2, in the program: it divided by zero
+stops: print(3 % 0); => line 1, in the program: it divided by zero
+stops: int a[2]; int *p = a; int n = 1; n <<= 40; p += n; => line 1, in the program: it moved a pointer by 1099511627776, farther than anything is
+stops: [1000 steps] int x;¶while (1) ; => line 2, in the program: it was still going after 1000 steps
+stops: [1000 steps] int x;¶for (int i = 0; i < 9; i++) {¶  x--;¶  until (x > 5) x--;¶} => line 4, in the program: it was still going after 1000 steps
+stops: int f(int n) { return f(n + 1); } print(f(0)); => line 1, in f: its calls went 1048576 deep
+stops: void f() { char a[100000]; f(); } f(); => line 1, in f: it used up the 16777216 bytes it may have
+stops: void f(int n) { int x; int *p = &x; f(n + 1); } f(0); => line 1, in f: it used up the 16777216 bytes it may have
+stops: while (1) print("again and again"); => line 1, in the program: it printed more than the 1048576 bytes it may
+
+//What can't be run at all
+error: int x = 1;¶y = 2; => line 2: there's no y
+error: f(1); => line 1: there's no function f
+error: int f(int a) { return a; } f(1, 2); => line 1: f takes 1, not 2
+error: int f() {¶  int x;¶  x = 1;¶  break;¶} => line 4: there's no loop to stop here
+error: const int x = 1; x++; => line 1: it can't be changed: it's constant
+error: const int a[2] = {1}; int *p = a; => line 1: this points to what can't change, so it needs a pointer that says so
+error: struct P { int x; }; P p; print(p.y); => line 1: P has no y
+error: struct P { int x; }; P p; int y = p + 1; => line 1: a whole struct can't be used as a number
+error: struct P { int x; }; P p; print(p->x); => line 1: only a pointer has something at it
+error: struct P { P p; }; => line 1: P can't have itself in it, only a pointer to one
+error: int x; x[1] = 2; => line 1: only an array or a pointer has elements
+error: int a[2]; a = 0; => line 1: a is a whole array: only its elements can be changed
+error: int a[2] = {1, 2, 3}; => line 1: there's more in the list than the 2 the array holds
+error: int n = 3; int a[n]; => line 1: an array's length has to be a number known beforehand, above 0
+error: int x; int x; => line 1: x is already declared here
+error: void f() { } int x = f(); => line 1: f gives nothing back
+error: int f() { return; } => line 1: f has to give something back
+error: variant V { int n; char c; }; V v; match (v) { case n: ; } => line 1: nothing says what to do when it holds a c
+error: int x = 99999999999999999999; => line 1: 99999999999999999999 is more than 64 bits hold
+error: print("a\q"); => line 1: I don't know what \q means in a text
+error: 1 = 2; => line 1: only a variable, an element, a member or what a pointer is to can be changed
+
+//Sums with no end aren't sums that go round: it can't be done exactly, so it isn't
+told: Zed is a programming language. Zed uses periods. Zed uses indentation. | Zed | while (3 < 2)¶  print(1).¶print(5). => 5
+told: Zed is a programming language. Zed uses periods. Zed uses indentation. | Zed | print(1).¶print(1 + f(2)). => line 2: I have no way to do sum-of exactly as it's meant

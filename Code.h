@@ -29,6 +29,7 @@ struct Program {
   std::string lang;
   uint32_t term = 0;            //0: not read, err says why
   std::vector<CodeMark> marks;
+  std::map<std::pair<int, uint32_t>, std::vector<int>> lines;  //what's done, in which part of the whole: the lines it's on, in order
   std::string err;
 };
 
@@ -383,7 +384,7 @@ struct CodeLang {
      from what's been read, while its level allows. A piece keeps its row and what filled each slot, so how it was
      written can be told from what it means */
   struct Piece {
-    int row = -1, end = 0;               //row -1: a leaf, or a declared name
+    int row = -1, end = 0, from = 0;     //row -1: a leaf, or a declared name
     int tall = 1;                        //pieces within pieces
     uint32_t term = 0;                   //declared: the name
     uint32_t type = 0;                   //declared: its type
@@ -414,6 +415,7 @@ struct CodeLang {
     if (!ok) { Hope(at, "a " + cats[cat]); return -1; }
     if (cat == NEWTYPE) { types.try_emplace(t.s, at); }
     Piece p;
+    p.from = at;
     p.end = at + 1;
     p.term = MkSym(syms.Get(t.s));
     return Add(p);
@@ -479,6 +481,7 @@ struct CodeLang {
     const Row& w = rows[r];
     Piece p;
     p.row = r;
+    p.from = left >= 0 ? ps[left].from : at;
     p.in.resize(w.parts.size());
     std::map<std::string, std::vector<uint32_t>> b;
     auto keep = [&](const Part& x, int k, int i) {
@@ -588,6 +591,15 @@ struct CodeLang {
     return line(t) + (t.k == Tok::EOT ? "at the end" : t.k == Tok::IN ? "at the indented line" : t.s.empty() ? "at the end of the line" : "at " + t.s) + ", it needs " + s;
   }
 
+  //LINES: each thing done (not the values in it) by its term, topmost where one row only passes it on
+  void Lines(int k, int item, uint32_t above, Program& out) const {
+    static const std::set<std::string> DONE = {"item", "statement", "action", "step", "declaration", "declaring", "opening", "ending"};
+    const Piece& p = ps[k];
+    if (p.row < 0 || cats[rows[p.row].cat] == "value" || cats[rows[p.row].cat] == "initial") { return; }
+    if (p.term != above && DONE.contains(cats[rows[p.row].cat])) { out.lines[{item, p.term}].push_back(toks[p.from].line); above = p.term; }
+    for (const auto& v : p.in) { for (int i : v) { Lines(i, item, above, out); } }
+  }
+
   Program ReadText(const std::string& t) {
     Program p;
     p.lang = name;
@@ -600,6 +612,7 @@ struct CodeLang {
     const int k = Read(Cat("program"), 0, 0, 0);
     if (k < 0 || toks[ps[k].end].k != Tok::EOT) { p.err = Why(); return p; }
     p.term = ps[k].term;
+    if (!ps[k].in.empty()) { for (int i = 0; i < ps[k].in[0].size(); i++) { Lines(ps[k].in[0][i], i, 0, p); } }
     Compare(k, Cat("program"), 0, 0, "", p.marks);
     std::vector<Out> out;
     if (!WriteAll(p, out)) { p.term = 0; p.err = "it can't be written back: " + err; return p; }  //what it means, and how it was written, say it all
