@@ -49,7 +49,7 @@ struct Tally {
 };
 
 /* Tests in parts, run at once (test.sh): ./tai -test SECTION runs one section (parse mirror tree api say flavor
-   translate world), ./tai -test world 2/8 every 8th line of its file from the 2nd: each line starts afresh */
+   translate learn stories world), ./tai -test world 2/8 every 8th line of its file from the 2nd: each line starts afresh */
 static int shardAt = 0, shards = 1;
 bool Mine(int k) { return k % shards == shardAt; }
 
