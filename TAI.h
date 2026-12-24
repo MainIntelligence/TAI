@@ -1978,6 +1978,36 @@ struct Tai {
     return n == "QUESTION" || n == "COMMAND" || Speaker::Branch(h) == "interjection" || Speaker::Branch(h) == "conjunction";
   }
 
+  //The computer languages for a purpose, said as doing it: describing web pages => {HTML} (World.h WHICH KINDS)
+  std::vector<std::string> LanguageFor(const std::string& purpose) {
+    std::vector<std::string> out;
+    uint32_t under = 0;
+    const World::Statement st = World::WhichQ(CanonTerm(Meaning("which language is for " + purpose + "?")), under);
+    for (uint32_t n : under ? World::KindsWith(CORE(computer_language), st.key, st.val) : std::vector<uint32_t>()) { out.push_back(tree.Name(n)); }
+    return out;
+  }
+
+  /* How a computer language is built and what it's for (the dictionary's slots: World.h Mechanism), its own or had from
+     the one it's a kind of (C++ from C): {block marking, indentation}. What it can't be used for: {not purpose, ...} */
+  std::vector<std::pair<std::string, std::string>> LanguageFacts(const std::string& lang) {
+    std::vector<std::pair<std::string, std::string>> out;
+    uint32_t n = 0;  //the sense that's a language: Python, not a python
+    for (uint32_t s : tree.SensesOf(lang)) { if (CORE(computer_language) && tree.IsAnc(tree.senses[s].node, CORE(computer_language))) { n = tree.senses[s].node; break; } }
+    if (!n) { Fail(false, lang + " isn't a computer language it knows"); return out; }
+    std::vector<uint32_t> keys;
+    for (uint32_t a : tree.Lineage(n)) { for (const Slot& sl : tree.nodes[a].slots) { if (sl.val && std::ranges::find(keys, sl.key) == keys.end()) { keys.push_back(sl.key); } } }
+    for (uint32_t k : keys) {
+      for (const SlotEntry& sl : tree.SlotEntries(n, k)) {
+        std::string v = Say(sl.val);
+        if (v.empty()) { v = tree.MeaningStr(sl.val); }
+        if (v.ends_with('.')) { v.pop_back(); }
+        if (!v.empty() && !World::KindName(sl.val)) { v[0] = std::tolower((unsigned char)v[0]); }  //a value, not a sentence
+        out.push_back({(sl.share.None() ? "not " : "") + tree.Name(k), v});
+      }
+    }
+    return out;
+  }
+
   /* Its personality now (World.h PERSONALITY): each trait as "humor -0.7 (serious..funny)", in the situation it's in
      (math, story, help, talk) with what the listener asked */
   std::vector<std::string> Personality() const {

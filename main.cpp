@@ -11,6 +11,8 @@
    tai -prove [-tex|-text|-ascii|-words] text    a proof, step by step (told sentences first, the last proved)
    tai -notate [-tex|-text|-ascii|-words] text   math written in a style (f of n plus one => f(n + 1))
    tai -html text               a proof as a web page (TeX, typeset by MathJax)
+   tai -language NAME                              a computer language: what it's for and how it's built
+   tai -language-for "describing web pages"        the computer languages for a purpose
    tai -simplify [-tex|-text|-ascii|-words] text   the last expression in normal form, told definitions and laws first
                                 (Algebra.h): (a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n). (1 2) + (3 4) => (4 6)
    tai -v ...                   also show each word's senses and the result's category, score and term ID
@@ -973,6 +975,15 @@ void RunApiTests(Tally& t, const std::string& dir) {
       tai.learned.clear();
       tai.Forget();
     }
+    {  //computer languages (TAI.h LanguageFacts, LanguageFor)
+      std::string got;
+      for (auto& [k, v] : tai.LanguageFacts("Python")) { got += k + ": " + v + "; "; }
+      const auto cpp = tai.LanguageFacts("C++");  //had from C
+      bool had = std::ranges::find(cpp, std::pair<std::string, std::string>{"block marking", "brackets"}) != cpp.end();
+      for (const std::string& l : tai.LanguageFor("describing web pages")) { got += l; }
+      t.Check(had && got.find("block marking: indentation; ") != std::string::npos && got.ends_with("; HTML") && tai.LanguageFacts("dog").empty() && tai.LanguageFor("eating fish").empty(),
+              "LanguageFacts / LanguageFor: how a computer language is built, and which is for what", got);
+    }
     {  //a language taught in conversation (TAI.h TAUGHT IN WORDS): told, asked about, and asking (Learn.h ASKING)
       tai.Forget();
       std::string got;
@@ -1487,6 +1498,16 @@ int main(int argc, char** argv) {
     }
     else if (a == "-correct" && i + 1 < argc) {  //tai -correct "first beef n 2": a WordNet correction, kept in Data/wordnet.fix
       return tai.Correct(argv[i + 1]) ? 0 : 1;
+    }
+    else if (a == "-language" && i + 1 < argc) {  //tai -language Python: what it's for and how it's built
+      const auto fs = tai.LanguageFacts(argv[++i]);
+      if (fs.empty()) { std::cerr << tai.err << "\n"; return 1; }
+      for (auto& [k, v] : fs) { std::cout << k << ": " << v << "\n"; }
+      return 0;
+    }
+    else if (a == "-language-for" && i + 1 < argc) {  //tai -language-for "describing web pages": the computer languages for it
+      for (const std::string& l : tai.LanguageFor(argv[++i])) { std::cout << l << "\n"; }
+      return 0;
     }
     else if (a == "-definition" && i + 1 < argc) {  //tai -definition wolf: the sentence its gloss is read as
       std::cout << tai.Definition(argv[i + 1]) << "\n";

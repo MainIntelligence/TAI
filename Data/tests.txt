@@ -552,3 +552,11 @@ he is going to be eaten by the wolf => PRESENT(PROSPECTIVE(eat(the(wolf*), he)))
 //A passive's subject is said in the subject form
 he was eaten => PAST(eat(_, he))
 will he be eaten by the wolf? => QUESTION(FUTURE(eat(the(wolf*), he)))
+
+//A computer language's name is a kind's; C is still a letter in a formula, and C++ no sum
+C is a programming language => PRESENT(be(C, a(programming language)))
+is C++ a programming language? => QUESTION(PRESENT(be(C++, a(programming language))))
+//A name of several words has a plural
+web pages are old => PRESENT(be(PLURAL(web page), old))
+//Valid as something
+is C valid C++? => QUESTION(PRESENT(be(C, valid(C++))))

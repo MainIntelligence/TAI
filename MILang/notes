@@ -1,0 +1,53 @@
+addons (options):
+
+1. Make it compile code from a note (begin working on compiler to parse scripts)
+  -pass the notes name as the program argument, use file reading operations to parse
+2. Write a more generic stack (arbitrary sized stack frames)
+  -need type codes for internal dissection of stack frames
+
+*2 and 1 are very interrelated and need to be implemented with each other
+
+3. Implement function code (ordered opcodes/data in a stack frame)
+  -need 2 and 1 first
+
+****************************************************************
+
+There are a few parts that are related but that we want to be as independent as possible from each other:
+  1. EXECUTION
+  2. COMPILATION / PARSING
+Things that are shared will be defined separately from either part of the engine
+
+****************************************************************
+
+There are fully dynamic data structures, used in compilation (forming pre-embedding)
+  -Every developing array is a separate vector (indices, objects, code, etc.)
+
+There are embedded data structures, its form in the compiled binary file
+  -Every sequence is an array stored next to the next sequence
+  -New Data is added to know where one sequence ends and another begins
+  -Most inter-related data is stored closest together (as a general maxim)
+
+there is a main frame, sub frames cannot normally access their super-frames data (its stored separate)
+  -Local data is stored after sub frame data (next to main frames code)
+
+Objects aren't stored in embedding, only their info, while they get realized in the internal program
+  -they are initialized to zero by default
+  -Frames have code to initialize local variables
+
+FRAME_DESCRIPTOR = TOTAL_SUBFRAMES | SUBFRAME_INDICES | ... SUBFRAMES | LOCAL_F_DESCRIPTOR | LOCAL_O_DESCRIPTOR | FUNCTION (INITIALIZATION)
+LOCAL_O_DESCRIPTOR = TOTAL_LOCAL_OBJECTS | OBJECT_INDICES | OBJECT_TYPES            // **** | ... OBJECTS
+LOCAL_F_DESCRIPTOR = TOTAL_FUNCTIONS | FUNCTION_INDICES | ...FUNCTIONS
+FUNCTION = LOCAL_O_DESCRIPTOR | FUNCTION CODE
+ -every function belongs to its frame, and can call into functions of its frame (or sub-frames)
+ -SM will be able to access any subframe object/function in O(1) time
+ -The initializer shall come just after the local functions
+   - otherwise we dont know where initializer ends in main function
+
+Compiler cues to turn dynamic structures into their embedded counterpart
+
+****************************************************************
+When a file is compiled, it creates a binary with a format I'll describe.
+ *Any linked (header) files are expanded in place and become part of the binary
+ *Expanded headers are tracked by parser to avoid being redefined
+ *Must keep track of what's in scope of current code so references are not ambiguous
+ *

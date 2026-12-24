@@ -902,7 +902,12 @@ struct TypeTree {
      gap: GERUND(hitting(_, PLURAL(nail*))). Reading it back gives each word its concept's canonical sense */
   std::string MeaningStr(uint32_t t) const {
     Term x = terms.Get(t);
-    if (x.k == TK::Sym) { return x.s && x.s < senses.size() && senses[x.s].live ? Ref(senses[x.s].node) : syms.Name(x.v); }
+    if (x.k == TK::Sym && x.s && x.s < senses.size() && senses[x.s].live) {
+      const std::string w = Ref(senses[x.s].node);
+      const uint32_t up = nodes[senses[x.s].node].parent;
+      return std::isupper((unsigned char)w[0]) && !w.contains('@') && up ? w + "@" + Name(up) : w;  //HTML@markup language: not a tag (PAST) or a letter
+    }
+    if (x.k == TK::Sym) { return syms.Name(x.v); }
     if (x.k == TK::Var) { return "_"; }
     if (x.k == TK::Lam) { return MeaningStr(x.args[0]); }
     std::string out = MeaningStr(x.args[0]) + "(";
@@ -915,11 +920,12 @@ struct TypeTree {
     auto skip = [&] { while (p < text.size() && text[p] == ' ') { p++; } };
     skip();
     size_t a = p;
-    while (p < text.size() && text[p] != '(' && text[p] != ')' && text[p] != ',' && text[p] != ' ') { p++; }
-    if (p == a) { return 0; }
+    while (p < text.size() && text[p] != '(' && text[p] != ')' && text[p] != ',') { p++; }  //a word may be several: static typing
     std::string w = text.substr(a, p - a), err;
+    while (w.ends_with(' ')) { w.pop_back(); }
+    if (w.empty()) { return 0; }
     uint32_t head;
-    bool raw = std::isupper((unsigned char)w[0]) || w == "_" || w.ends_with("*") || std::isdigit((unsigned char)w[0]) || w[0] == '-' || w[0] == '?' || w[0] == '%';  //?1: a rule's variable; %a1, %164.1: a pattern's roles (World.h MOTIVES, PAIRS)
+    bool raw = (std::isupper((unsigned char)w[0]) && !w.contains('@')) || w == "_" || w.ends_with("*") || std::isdigit((unsigned char)w[0]) || w[0] == '-' || w[0] == '?' || w[0] == '%';  //?1: a rule's variable; %a1, %164.1: a pattern's roles (World.h MOTIVES, PAIRS)
     uint32_t n = raw ? 0 : Find(w, err);
     if (n) {
       uint32_t s = nodes[n].name;

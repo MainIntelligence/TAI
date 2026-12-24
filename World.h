@@ -875,10 +875,30 @@ struct World {
     return x.args.size() > 1 ? x.args[1] : 0;  //the verb, known or guessed
   }
 
+  //Is t a kind called by a name of its own (Python, HTML): said without a, as names are
+  static bool KindName(uint32_t t) {
+    const uint32_t s = T(t).k == TK::Sym ? T(t).s : 0;
+    if (!s || tree.BranchNode(tree.senses[s].node) != CORE(noun)) { return false; }
+    return std::ranges::any_of(tree.senses[s].types, [](const auto& x) { return wtypes.types[x.first].name == "name"; });
+  }
+
+  //PROBLEM: a name WordNet has as a word is that word when words are looked up: Zed the letter, Rust the oxide
+  //Are the kinds under y called by names (programming language: Python)? What's said to be one is a kind too, not someone
+  static bool HoldsNames(uint32_t y) {
+    if (!y || !CORE(computer_language) || !tree.IsAnc(y, CORE(computer_language))) { return false; }  //(a people's language is talked in: TAI.h TAUGHT IN WORDS)
+    for (uint32_t k : tree.nodes[y].kids) {
+      const uint32_t s = tree.nodes[k].name;
+      if (tree.nodes[k].live && s && (KindName(MkWord(tree.senses[s].sym, s)) || HoldsNames(k))) { return true; }
+    }
+    return false;
+  }
+
   //About kinds: present tense, and the subject is "a hammer" or "dogs"
   static bool Generic(uint32_t t) {
     if (Name(Head(t)) != "PRESENT") { return false; }
     uint32_t s = Subject(t);
+    if (KindName(s)) { return true; }  //Python uses indentation
+    if (T(s).k == TK::Sym && !T(s).s && Name(s).ends_with("*") && NodeOf(Head(Arg(t, 1))) == CORE(being) && Arity(Arg(t, 1)) == 2 && HoldsNames(NodeOf(KindWord(Arg(Arg(t, 1), 2))))) { return true; }  //Zed is a programming language: a new kind
     if (!s || T(s).k != TK::App) { return false; }
     std::string h = Name(Head(s));
     Share sh;
@@ -1734,6 +1754,13 @@ struct World {
     for (int i = 0; i < 4 && T(x).k == TK::App && Arity(x) == 1; i++) {  //PRESENT(sometimes(...)), can(...)
       Share w;
       if (Name(Head(x)) == "PRESENT") { x = Arg(x, 1); }
+      else if (NodeOf(Head(x)) == CORE(can) && NodeOf(Head(Arg(x, 1))) == CORE(not_) && Arity(Arg(x, 1)) == 1) {  //a dog can not fly: none do
+        x = Arg(Arg(x, 1), 1);
+        uint32_t sub = T(x).k == TK::App && Arity(x) >= 1 ? Arg(x, 1) : 0;
+        if (sub && T(sub).k == TK::App && Arity(sub) == 1 && ShareOf(Head(sub), w)) { return 0; }  //most dogs can not: not that none can
+        sh = {0, 0};
+        said = true;
+      }
       else if (ShareOf(Head(x), w)) { sh = w; said = true; x = Arg(x, 1); }
       else { break; }
     }
@@ -1839,7 +1866,9 @@ struct World {
     while (name.ends_with("*")) { name.pop_back(); }
     for (uint32_t s : tree.SensesOf(name)) { if (tree.BranchNode(tree.senses[s].node) == CORE(noun)) { return tree.senses[s].node; } }
     std::string err;
-    uint32_t n = tree.Define(name, parent ? parent : CORE(thing), "thing", err);
+    const bool called = HoldsNames(parent);  //Zed, a language: a name of its own (heard first in a sentence, its capital says nothing)
+    if (called) { name[0] = std::toupper((unsigned char)name[0]); }
+    uint32_t n = tree.Define(name, parent ? parent : CORE(thing), called ? "name" : "thing", err);
     if (!n) { std::cerr << "can't learn " << name << ": " << err << "\n"; return 0; }
     tree.nodes[n].sure = sure;  //learned: as sure as what taught it
     return n;
@@ -1979,7 +2008,7 @@ struct World {
     uint32_t h = Head(c);
     if (!h || Arity(c) < 1) { return st; }
     std::string hn = tree.Name(NodeOf(h));
-    if (Arity(c) == 1 || (!SlotFor("", hn) && hn != "being" && BranchNodeOf(h) != CORE(preposition))) { return Does(c); }  //a dog barks
+    if (Arity(c) == 1 || (!SlotFor("", hn) && !(NodeOf(h) == CORE(using_) && Arity(c) == 2 && Mechanism(Arg(c, 2)).first) && hn != "being" && BranchNodeOf(h) != CORE(preposition))) { return Does(c); }  //a dog barks
     if (Arity(c) != 2) { return st; }
     if (hn == "being") {  //a hammer is (a tool) (for hitting nails)
       uint32_t p = Arg(c, 2), sub = Arg(c, 1);
@@ -2009,8 +2038,9 @@ struct World {
       uint32_t sub = Arg(c, 1);
       if (T(sub).k == TK::App && Arity(sub) == 1 && ShareOf(Head(sub), st.share)) { sub = Arg(sub, 1); }  //some cars
       st.key = SlotFor("", hn);
-      st.kind = st.key ? KindWord(sub) : 0;
       st.val = Arg(c, 2);
+      if (auto [key, val] = NodeOf(h) == CORE(using_) ? Mechanism(Arg(c, 2)) : std::pair<uint32_t, uint32_t>(); key) { st.key = key; st.val = val; }  //Python uses indentation
+      st.kind = st.key ? KindWord(sub) : 0;
     }
     if (!st.key) { st.val = 0; }
     return st;
@@ -2020,6 +2050,18 @@ struct World {
        a dog barks           kind dog, key behavior, val barking(_)
        some dogs bite people kind dog, key behavior, val biting(_, people), share some
        what does a dog do    kind dog, key behavior, val what */
+  /* How a computer language is built (the dictionary's mechanism: indentation, brackets) is said with use: Python uses
+     indentation fills the slot some kind has that mechanism in (block marking). Told of a new one, it's the same fact.
+     The slot and the value as it's kept there (a bracket, brackets: PLURAL(bracket)); none if no kind has it */
+  static std::pair<uint32_t, uint32_t> Mechanism(uint32_t obj) {
+    const uint32_t m = NodeOf(KindWord(obj));
+    if (!m || !CORE(mechanism) || !tree.IsAnc(m, CORE(mechanism))) { return {0, 0}; }
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+      if (!tree.nodes[n].live) { continue; }
+      for (const Slot& sl : tree.nodes[n].slots) { if (sl.val && NodeOf(KindWord(sl.val)) == m) { return {sl.key, sl.val}; } }
+    }
+    return {0, 0};
+  }
   static bool IsVerb(uint32_t h) { return BranchNodeOf(h) == CORE(action) || (T(h).k == TK::Sym && !T(h).s && Name(h).ends_with("*")); }
   static Statement Does(uint32_t c) {
     Statement st;
@@ -2220,7 +2262,7 @@ struct World {
       return;
     }
     if (st.cls && !st.key && st.share.All()) {  //a sparrow is a songbird: the unnamed kind it's under is called that (ABSTRACTION)
-      uint32_t k0 = Kind(st.kind, 0, sure);
+      uint32_t k0 = Kind(st.kind, HoldsNames(NodeOf(st.cls)) ? NodeOf(st.cls) : 0, sure);  //(Zed, a language: made there, as a name)
       if (NameKind(k0, st.cls)) { Saw(k0); return; }
     }
     uint32_t y = st.cls ? Kind(st.cls, 0, sure) : 0;
@@ -5648,7 +5690,100 @@ struct World {
   //a(X) for a kind: a hammer
   static uint32_t AKind(uint32_t n) {
     uint32_t s = tree.nodes[n].name;
+    if (KindName(MkWord(tree.senses[s].sym, s))) { return MkWord(tree.senses[s].sym, s); }  //Python
     return MkApp(W(CORE(a)), {MkWord(tree.senses[s].sym, s)});
+  }
+
+  /******************** WHICH KINDS ***********************/
+  /* Which kinds under a kind have a value in a slot: which languages use indentation? which tool is for hitting nails?
+     which animals fly? The most general that have it (C, and not C++, which has it from C), named ones, by their words.
+     Not asked where the kind asked about has it itself: every dog barks, so which dog barks? is about dogs met */
+  static std::vector<uint32_t> KindsWith(uint32_t under, uint32_t key, uint32_t val) {
+    std::vector<uint32_t> out;
+    val = Learned(val);  //nails, looked up since a hammer was said to be for hitting them, are the same nails
+    auto has = [&](uint32_t n) {
+      for (const SlotEntry& sl : tree.SlotEntries(n, key)) { if (Learned(sl.val) == val && sl.sure.Believed() && sl.share.lo >= TypeTree::DEFAULT_LO) { return true; } }
+      return false;
+    };
+    if (!under || !key || !val || has(under)) { return out; }
+    auto one = [&](uint32_t n) {  //one of them, or some of it is (which pets bark? dogs)
+      return tree.Is(n, under) || std::ranges::any_of(tree.nodes[n].also, [&](const Link& l) { return l.sure.Believed() && !l.share.None() && tree.Is(l.parent, under); });
+    };
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {  //by a link too: a hammer is a striker, and a tool
+      if (n == under || !tree.nodes[n].live || Unnamed(n) || UnnamedProperty(n) || !one(n) || !has(n)) { continue; }
+      bool above = false;  //had from a kind over it that's said instead
+      for (uint32_t a = tree.nodes[n].parent; a && a != under && !above; a = tree.nodes[a].parent) { above = one(a) && has(a) && !Unnamed(a) && !UnnamedProperty(a); }
+      if (!above) { out.push_back(n); }
+    }
+    std::ranges::sort(out, {}, [](uint32_t n) { return Lower(tree.Name(n)); });
+    return out;
+  }
+  //What t asks, as a statement of one of the kind asked about, and the kind: uses(which(PLURAL(language)), M) => key, M, language
+  static Statement WhichQ(uint32_t t, uint32_t& under) {
+    under = 0;
+    if (Name(Head(t)) != "QUESTION" || Arity(t) != 1 || Name(Head(Arg(t, 1))) != "PRESENT" || Arity(Arg(t, 1)) != 1) { return {}; }
+    const Term x = T(Arg(Arg(t, 1), 1));
+    if (x.k != TK::App || x.args.size() < 2) { return {}; }
+    const uint32_t who = x.args[1];
+    const bool which = T(who).k == TK::App && Arity(who) == 1 && (Name(Head(who)) == "which" || IsWhat(Head(who)));
+    under = which ? NodeOf(KindWord(Arg(who, 1))) : IsWhat(who) ? CORE(thing) : 0;
+    if (!under || tree.BranchNode(under) != CORE(noun)) { under = 0; return {}; }
+    std::vector<uint32_t> a(x.args.begin() + 1, x.args.end());
+    a[0] = AKind(under);
+    Statement st = Parts(MkApp(x.args[0], a));
+    if (!st.key || !st.val || IsWhat(st.val) || (!which && !Mechanism(st.val).first && st.key != SlotFor("for", ""))) { under = 0; }  //what barks? may be someone met
+    return st;
+  }
+  uint32_t WhichKinds(uint32_t t) const {
+    uint32_t under;
+    const Statement st = WhichQ(t, under);
+    std::vector<uint32_t> ks;
+    for (uint32_t n : under ? KindsWith(under, st.key, st.val) : std::vector<uint32_t>()) { ks.push_back(AKind(n)); }
+    return ks.empty() ? 0 : ks.size() == 1 ? ks[0] : MkApp(W(CORE(and_)), ks);
+  }
+
+  /* Can a kind do what it's told it's not for? can HTML change how web pages look? No, CSS is for changing how web pages
+     look: the nearest kind to it (under the nearest kind above it) that is for that. Yes where it's what it's for */
+  uint32_t PurposeCan(uint32_t t) const {
+    const uint32_t c = Name(Head(t)) == "QUESTION" && Arity(t) == 1 && NodeOf(Head(Arg(t, 1))) == CORE(can) && Arity(Arg(t, 1)) == 1 ? Arg(Arg(t, 1), 1) : 0;
+    if (!c || !IsVerb(Head(c)) || Arity(c) < 1) { return 0; }
+    const uint32_t kw = KindWord(Arg(c, 1)), k = NodeOf(kw);
+    if (!k || tree.BranchNode(k) != CORE(noun) || HasWh(Arg(c, 1))) { return 0; }
+    const uint32_t val = MkApp(MkSym(syms.Get("GERUND")), {DoneBy(c, MkSym(syms.Get("_")))});
+    auto isfor = [&](uint32_t n) { return MkApp(W(CORE(being)), {AKind(n), MkApp(Word("for", "preposition"), {val})}); };
+    for (const SlotEntry& sl : tree.SlotEntries(k, CORE(purpose))) {
+      if (Learned(sl.val) != Learned(val) || !sl.sure.Believed()) { continue; }
+      if (!sl.share.None()) { return Yes(isfor(k)); }
+      for (uint32_t a = tree.nodes[k].parent; a && a != CORE(thing); a = tree.nodes[a].parent) {
+        if (auto ks = KindsWith(a, CORE(purpose), val); !ks.empty()) { return No(isfor(ks[0])); }
+      }
+      return No(Negated(isfor(k)));
+    }
+    return 0;
+  }
+
+  /******************** VALID AS ***********************/
+  /* Is what's written in one language written in another too: is C valid C++? By what's a kind of what, and what that kind
+     does otherwise (its exceptions): 1 all of it (the same, or a kind of it with none), 0.95 all but its exceptions
+     (C as C++), -1 what the other has too, and it may have more (C++ as C), 0 none (Python as C).
+     PROBLEM: of the languages, not of a program: that takes reading it by the other's facts (design, stage 5) */
+  static float ValidAs(uint32_t a, uint32_t b) {
+    if (a == b) { return 1; }
+    if (tree.IsAnc(b, a)) { return SlotOf(b, a, CORE(exception)) ? 0.95f : 1; }
+    return tree.IsAnc(a, b) ? -1 : 0;
+  }
+  //Has n, or a kind between it and up, a value of its own in slot key?
+  static bool SlotOf(uint32_t n, uint32_t up, uint32_t key) {
+    for (; n && n != up; n = tree.nodes[n].parent) { if (std::ranges::any_of(tree.nodes[n].slots, [&](const Slot& sl) { return sl.key == key && sl.val; })) { return true; } }
+    return false;
+  }
+  uint32_t ValidQ(uint32_t t) const {
+    const uint32_t p = Name(Head(t)) == "QUESTION" && Arity(t) == 1 ? Arg(t, 1) : 0, c = p && Name(Head(p)) == "PRESENT" ? Arg(p, 1) : 0;
+    if (!c || NodeOf(Head(c)) != CORE(being) || Arity(c) != 2 || T(Arg(c, 2)).k != TK::App || NodeOf(Head(Arg(c, 2))) != CORE(valid)) { return 0; }
+    const uint32_t a = NodeOf(KindWord(Arg(c, 1))), b = NodeOf(KindWord(Arg(Arg(c, 2), 1)));
+    if (!a || !b || !tree.IsAnc(a, CORE(computer_language)) || !tree.IsAnc(b, CORE(computer_language))) { return DontKnow(); }
+    const float v = ValidAs(a, b);
+    return v == 1 ? W(CORE(yes)) : v == 0 ? W(CORE(no_interjection)) : Quoted(v > 0 ? "Almost always." : "Not always.");  //PROBLEM: said in English only
   }
 
   //Does t ask something (what, who, where...)?
@@ -5775,6 +5910,7 @@ struct World {
       bool n = false;
       uint32_t c = Untensed(f->term, n), v = VerbClause(c), said = v && NodeOf(Head(v)) == CORE(saying) && Arity(v) >= 2 && RefId(Arg(v, 1)) ? Arg(v, Arity(v)) : f->term;
       if (!able(said) || Name(Head(said)) == "QUESTION") { continue; }
+      if (said == f->term) { n = false; }  //its not is in fs already; n is of who said it (he did not say he can)
       Shape fs;
       Flatten(Unmodal(said), fs);
       const bool no = std::exchange(fs.neg, s.neg) != s.neg;
@@ -6107,6 +6243,10 @@ struct World {
         if (!key.empty() && Measure(k, key, r) && Measure(tree.nodes[k].parent, key, base)) {
           if (int m = Judge(r, base, a); m >= 0) { return m ? Yes(c) : No(Negated(c)); }
         }
+      }
+      if ((!sl || !sl->sure.Believed()) && Mechanism(st.val).first) {  //does C use indentation? No, C uses brackets
+        for (uint32_t v : Believed(k, st.key)) { return No(MkApp(Head(c), {Arg(c, 1), v})); }
+        return DontKnow();
       }
       if (!sl || !sl->sure.Believed()) {  //a finch is probably a songbird, and songbirds fly: probably (ABSTRACTION)
         for (auto [u, r] : LikelyKinds(k)) {
@@ -6545,6 +6685,9 @@ struct World {
     if (uint32_t r = StoryQ(t)) { replies.push_back({t, r}); return; }  //do you remember the story about the wolf? (LIFE)
     if (uint32_t r = MoralSays(t)) { replies.push_back({t, r}); return; }  //should I laugh at someone? (MORALS)
     if (uint32_t r = MoralQ(t)) { replies.push_back({t, r}); return; }  //what is the moral of the story? (MORALS)
+    if (uint32_t r = PurposeCan(t)) { replies.push_back({t, r}); return; }  //can HTML change how web pages look?
+    if (uint32_t r = ValidQ(t)) { replies.push_back({t, r}); return; }  //is C valid C++? (VALID AS)
+    if (uint32_t r = WhichKinds(t)) { replies.push_back({t, r}); return; }  //which languages use indentation? (WHICH KINDS)
     if (uint32_t r = Story(t)) { replies.push_back({t, r}); return; }  //which pig saved his brothers? what happened first?
     if (!ents[speaker].reference && TellPair(t)) { return; }  //when china is dropped it breaks (PAIRS)
     if ((h == "QUESTION" || h == "COMMAND") && math) {  //prove that the sum of two even numbers is even (Math.h)
@@ -6558,6 +6701,7 @@ struct World {
       uint32_t r = Answer(t);
       if (!r || r == DontKnow()) { if (uint32_t e = WillQ(t)) { r = e; } }  //will the wolf eat? what's expected (OUTCOMES)
       if (!r && HasWh(t) && !ents[speaker].reference && HeardAny()) { r = DontKnow(); }  //who made the mirror? nothing told says: said so
+      if (uint32_t under = 0; !r) { WhichQ(t, under); if (under) { r = DontKnow(); } }  //which languages use wings? none it knows of
       if (r) { replies.push_back({t, r}); }
       return;
     }

@@ -1334,8 +1334,9 @@ struct Lexicon {
       for (auto& mw : multi) {
         if (i + mw.size() > toks.size()) { continue; }
         bool same = true;
-        for (int k = 0; k < mw.size() && same; k++) { same = Lower(toks[i + k]) == mw[k]; }
-        if (!same) { continue; }
+        for (int k = 0; k + 1 < mw.size() && same; k++) { same = Lower(toks[i + k]) == mw[k]; }
+        const std::string last = Lower(toks[i + mw.size() - 1]);
+        if (!same || (last != mw.back() && last != Lower(Inflect(mw.back(), "PLURAL")))) { continue; }  //web pages, as web page
         std::string j;
         for (int k = 0; k < mw.size(); k++) { j += (k ? " " : "") + toks[i + k]; }
         out.push_back(j);
