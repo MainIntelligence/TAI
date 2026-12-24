@@ -1734,6 +1734,13 @@ struct World {
     for (int i = 0; i < 4 && T(x).k == TK::App && Arity(x) == 1; i++) {  //PRESENT(sometimes(...)), can(...)
       Share w;
       if (Name(Head(x)) == "PRESENT") { x = Arg(x, 1); }
+      else if (NodeOf(Head(x)) == CORE(can) && NodeOf(Head(Arg(x, 1))) == CORE(not_) && Arity(Arg(x, 1)) == 1) {  //a dog can not fly: none do
+        x = Arg(Arg(x, 1), 1);
+        uint32_t sub = T(x).k == TK::App && Arity(x) >= 1 ? Arg(x, 1) : 0;
+        if (sub && T(sub).k == TK::App && Arity(sub) == 1 && ShareOf(Head(sub), w)) { return 0; }  //most dogs can not: not that none can
+        sh = {0, 0};
+        said = true;
+      }
       else if (ShareOf(Head(x), w)) { sh = w; said = true; x = Arg(x, 1); }
       else { break; }
     }
@@ -5775,6 +5782,7 @@ struct World {
       bool n = false;
       uint32_t c = Untensed(f->term, n), v = VerbClause(c), said = v && NodeOf(Head(v)) == CORE(saying) && Arity(v) >= 2 && RefId(Arg(v, 1)) ? Arg(v, Arity(v)) : f->term;
       if (!able(said) || Name(Head(said)) == "QUESTION") { continue; }
+      if (said == f->term) { n = false; }  //its not is in fs already; n is of who said it (he did not say he can)
       Shape fs;
       Flatten(Unmodal(said), fs);
       const bool no = std::exchange(fs.neg, s.neg) != s.neg;

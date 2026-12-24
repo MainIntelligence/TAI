@@ -395,6 +395,13 @@ reply: birds have wings. if a bird has wings, it can fly. a sparrow is a bird. d
 reply: if a bird has wings, it can fly. a sparrow is a bird. a sparrow has wings. why does a sparrow fly? => A sparrow flies because a sparrow has wings and a bird flies if it has wings.
 //Chains, negation, several premises, two variables
 reply: if an animal has wings, it can fly. if an animal can fly, it is fast. Tweety is an animal. Tweety has wings. why is Tweety fast? => Tweety is fast because Tweety flies and an animal is fast if it flies.
+//Told it can not, it can't: the one not counted once (World.h Ability)
+reply: John can not swim. can John swim? => No, John can not swim.
+reply: John could not swim. could John swim? => No, John could not swim.
+reply: John can swim. can John swim? => Yes, John swims.
+reply: dogs can not fly. can a dog fly? => No dogs fly.
+reply: dogs can not fly. Rex is a dog. can Rex fly? => No, Rex does not fly.
+reply: most dogs can not fly. can a dog fly? => I do not know.
 reply: if a bird does not have wings, it can not fly. Pingu is a bird. Pingu does not have wings. does Pingu fly? => No, Pingu does not fly.
 reply: if a bird has wings and feathers, it can fly. Tweety is a bird. Tweety has wings. Tweety has feathers. does Tweety fly? => Yes, Tweety flies.
 reply: if a bird has wings and feathers, it can fly. Tweety is a bird. Tweety has wings. does Tweety fly? => I do not know.
