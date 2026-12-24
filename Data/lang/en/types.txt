@@ -104,6 +104,8 @@ adjective.pp ADJ|pobj:PP                \p.#($)(p)
 //adjective.act     ADJ|obj:Sc                 \c.#($)(c)
 //Measures: an amount before a scale adjective is the value on it: four years old => old(4(PLURAL(year)))
 adjective.measure ADJ|amount:NP                \n.#($)(n)
+//valid as something: C is valid C++
+adjective.as ADJ|obj:NP                 \n.#($)(n)
 //Comparison: bigger than a cat => than(COMPARATIVE(big), a(cat))
 preposition.than  (ADJ|left:ADJ)|right:NP          \o.\a.$(a, o)
 //The as before the adjective (as cold as ice => as(cold, ice)): the one after it says it all

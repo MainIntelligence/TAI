@@ -10,6 +10,11 @@
    spelled in one place: this table. 0 if the dictionary has no such concept (Missing lists them).
    PROBLEM: tags (PAST, PLURAL), pronoun and grammar-word checks by spelling (they, us, that) are still strings */
 #define CORE_CONCEPTS(X) \
+  X(computer_language, "computer language", "") \
+  X(mechanism, "language mechanism", "") \
+  X(purpose, "purpose", "") \
+  X(exception, "exception", "") \
+  X(valid, "valid", "") \
   X(a, "a", "") \
   X(about, "about", "") \
   X(acting, "acting", "") \

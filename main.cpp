@@ -1488,6 +1488,16 @@ int main(int argc, char** argv) {
     else if (a == "-correct" && i + 1 < argc) {  //tai -correct "first beef n 2": a WordNet correction, kept in Data/wordnet.fix
       return tai.Correct(argv[i + 1]) ? 0 : 1;
     }
+    else if (a == "-language" && i + 1 < argc) {  //tai -language Python: what it's for and how it's built
+      const auto fs = tai.LanguageFacts(argv[++i]);
+      if (fs.empty()) { std::cerr << tai.err << "\n"; return 1; }
+      for (auto& [k, v] : fs) { std::cout << k << ": " << v << "\n"; }
+      return 0;
+    }
+    else if (a == "-language-for" && i + 1 < argc) {  //tai -language-for "describing web pages": the computer languages for it
+      for (const std::string& l : tai.LanguageFor(argv[++i])) { std::cout << l << "\n"; }
+      return 0;
+    }
     else if (a == "-definition" && i + 1 < argc) {  //tai -definition wolf: the sentence its gloss is read as
       std::cout << tai.Definition(argv[i + 1]) << "\n";
       return 0;

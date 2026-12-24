@@ -1097,3 +1097,36 @@ read:the dog did not run quickly. did the dog run? => I do not know.
 
 //What will be, or is going to be, hasn't been (Ahead); going to and will answer one another
 read:Mary is going to eat the apple. will Mary eat the apple? did Mary eat the apple? what is Mary going to eat? => Yes, Mary will eat the apple. I do not know. The apple.
+
+//Computer languages (World.h Mechanism, KindName): kinds with names of their own, what each is for, how it's built
+reply: what is Python? => Python is a programming language.
+reply: what is HTML for? => HTML is for describing web pages.
+reply: what is C++ for? => C++ is for writing programs.
+reply: is C++ a programming language? => Yes, C++ is a programming language.
+reply: does Python use indentation? => Yes, Python uses indentation.
+reply: does C use indentation? => No, C uses brackets.
+//Had from C, which it's a kind of
+reply: does C++ use brackets? => Yes, C++ uses brackets.
+//Told of a new one
+reply: zed is a programming language. zed uses indentation. does zed use indentation? => Yes, Zed uses indentation.
+//The snake is another python
+reply: a python bit the man. what bit the man? => The python.
+//Which kinds (World.h WHICH KINDS), told of in the dictionary or just now, by the alphabet; C++ has C's brackets
+reply: which languages use indentation? => Python.
+reply: which languages use brackets? => C, CSS, JavaScript and MILang.
+reply: which language is for describing web pages? => HTML.
+reply: which language is for changing how web pages look? => CSS.
+reply: Zed is a programming language. Zed uses indentation. which languages use indentation? => Python and Zed.
+reply: a hammer is a tool for hitting nails. a saw is a tool for cutting wood. which tool is for hitting nails? => A hammer.
+//None it knows of
+reply: which languages use wings? => I do not know.
+//Someone met, not a kind
+reply: John has a dog. the dog barks. which dog barks? => The dog.
+//What it's told it's not for: what is
+reply: can HTML change how web pages look? => No, CSS is for changing how web pages look.
+reply: can CSS change how web pages look? => Yes, CSS is for changing how web pages look.
+//One language's writing in another (World.h VALID AS)
+reply: is C valid C++? => Almost always.
+reply: is C++ valid C? => Not always.
+reply: is Python valid C? => No.
+reply: is C valid C? => Yes.

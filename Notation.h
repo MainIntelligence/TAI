@@ -799,7 +799,9 @@ inline bool ReadIndices(const std::string& txt, std::vector<Ex>& out) {
    longest start that does ends (f(0) = 0 f(n+1) = ...: two). A word of two letters or more is never in one (is,
    even), nor is 2nd, unless it isn't a word (ku, AB: letters side by side, up to four). $...$ marks a formula outright. Punctuation after one (. , ; : ? !) isn't part of it */
 struct Piece { std::string s; bool math = false; };
+inline std::function<bool(const std::string&)> wordKnown;  //is w a word (is, an, even)? Lexicon.h sets it
 inline bool Strong(const std::string& w) {  //a word with a math symbol in it
+  if (w.size() > 1 && w.size() < 32 && std::isalpha((unsigned char)w[0]) && !std::isalnum((unsigned char)w.back()) && wordKnown && wordKnown(w)) { return false; }  //C++: a language's name
   bool letters2 = false;
   for (size_t i = 0; i < w.size();) {
     int n;
@@ -825,7 +827,6 @@ inline bool Strong(const std::string& w) {  //a word with a math symbol in it
   }
   return w.find("...") != std::string::npos;
 }
-inline std::function<bool(const std::string&)> wordKnown;  //is w a word (is, an, even)? Lexicon.h sets it
 inline bool Weak(const std::string& w) {  //a letter or number alone: x, x₀, α, 3; letters that aren't a word: ku, AB
   if (w.empty()) { return false; }
   bool letters = w.size() > 1 && w.size() <= 4;
