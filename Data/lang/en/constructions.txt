@@ -1,6 +1,8 @@
 /* English's constructions (Construct.h: a form and its meaning) */
 //Obligation (Parser.h OBLIGATION): must has no past and denies what's done; these say the rest. he had to eat
 statement: [s: thing] *have to [v: action] = must(v(s))   (whole, read)
+//What's about to be (Parser.h PROSPECT): he is going to eat
+statement: [s: thing] *go to [v: action] = PROSPECTIVE(v(s))   (read, as ING)
 quality: *necessary to [v: action] = necessary(v(_))   (whole)
 quality: *necessary [c: clause] = necessary(c)   (whole)
 //it is necessary to eat, it was not necessary that you eat

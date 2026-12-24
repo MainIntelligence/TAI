@@ -18,13 +18,15 @@ stress: *
 //A verb's dictionary word is its infinitive (manger), only bare; its present forms are its endings (Lexicon.h Analyze)
 base-forms: BARE
 //Modals agree with their subject (il peut, il va courir): read in these forms, the tense the modal's own
-modal-forms: PRESENT
+modal-forms: PRESENT BARE
 //Words heard that the meaning has no part for: pas (ne ... pas: ne is the negation), des (the bare plural: des chiens)
 unsaid: pas des
 
 //Saying a clause (Speak.h CLAUSES). No do-support, no progressive
 copula: être
-future: aller
+//The future is the verb's own form (il mangera); aller before a verb is what's about to be (il va manger: Parser.h PROSPECT)
+//future: aller
+prospective: aller
 perfect: avoir
 passive: être
 negation: ne
@@ -158,11 +160,12 @@ order that-clause: complementizer clause
 order asked: sentence rise
 order told: sentence pause
 
-//The verb group: the modal or aller (future), avoir or être (perfect), être (passive), the verb
+//The verb group: aller (about to), the modal, avoir or être (perfect), être (passive), the verb
 order verbs: modal perfect passive verb
 after modal: BARE
 after perfect: PARTICIPLE
 after passive: PARTICIPLE
+after prospective: BARE
 /* ne before the group and its object pronouns (clitic: je ne t'aime pas), pas after its first word (n'a pas couru);
    before the verb when it isn't finite (ne pas courir) */
 order group: negation clitic first negation-after mid rest

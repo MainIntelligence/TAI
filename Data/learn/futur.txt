@@ -1,0 +1,47 @@
+/* French's two futures, and forms told by name (TAI.h FORMS TOLD): elle va aller, she is going to go, is nearer than
+   elle ira, she will go. Few forms are shown, and which they are is told */
+aller = to go
+dormir = to sleep
+manger = to eat
+chanter = to sing
+demain = tomorrow
+chien = dog
+fille = girl
+pain = bread
+maison = house
+à = to
+je = I
+le chien dort = the dog sleeps
+la fille dort = the girl sleeps
+le chien mange le pain = the dog eats the bread
+la fille mange = the girl eats
+la fille chante = the girl sings
+le chien va à la maison = the dog goes to the house
+la fille va à la maison = the girl goes to the house
+je vais à la maison = I go to the house
+je mange = I eat
+je dors = I sleep
+le chien va dormir = the dog is going to sleep
+la fille va manger le pain = the girl is going to eat the bread
+je vais dormir = I am going to sleep
+la fille va chanter = the girl is going to sing
+la fille chantera = the girl will sing
+le chien chantera demain = the dog will sing tomorrow
+la fille mangera le pain = the girl will eat the bread
+le chien chante à la fille = the dog sings to the girl
+je mangerai le pain demain = I will eat the bread tomorrow
+: va is the third person singular present of aller
+: vais is the first person singular present of aller
+: ira is the third person singular future of aller
+: the third person singular future of dormir is dormira
+: aller is the infinitive of va
+
+? la fille va aller à la maison = the girl is going to go to the house
+? la fille ira à la maison = the girl will go to the house
+? le chien ira à la maison demain = the dog will go to the house tomorrow
+? le chien dormira = the dog will sleep
+? la fille va dormir = the girl is going to sleep
+? le chien va manger le pain = the dog is going to eat the bread
+? le chien mangera le pain demain = the dog will eat the bread tomorrow
+? je vais chanter = I am going to sing
+? je vais manger le pain = I am going to eat the bread

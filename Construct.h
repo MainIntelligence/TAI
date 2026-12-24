@@ -20,6 +20,7 @@
      FLAGS    whole    a not on it denies all of it (he does not have to eat), not what's inside
               read     understood, never said (Speak has its own way)
               a number how likely, as a word type's weight
+              as FORM  its * word in this form only (as ING: he is going to eat, but not he goes to eat), or any of several
      An action or clause in a meaning loses its present tense under a modal (must(eat(you)): Parser.h OBLIGATION).
    Read one of two ways:
      a word's sense   the * word takes the other parts on their sides (its category), its template the meaning. A fixed
@@ -34,6 +35,7 @@ struct Construction {
   std::vector<Part> parts;
   uint32_t meaning = 0;  //slots as SlotSym, concepts as @key
   bool idiom = false, whole = false, read = false;
+  std::set<std::string> forms;  //its * word's, any if none (as ING)
   float w = 1;
   WordType type;         //what its * word gets, when it isn't an idiom
   const Part& Head() const { for (const Part& p : parts) { if (p.head) { return p; } } return parts[0]; }
@@ -130,6 +132,7 @@ struct Constructions {
       for (const std::string& x : SplitTrim(m.substr(f + 2, m.size() - f - 3), ',')) {
         if (x == "whole") { c.whole = true; }
         else if (x == "read") { c.read = true; }
+        else if (x.starts_with("as ")) { for (const std::string& f : SplitTrim(x.substr(3), ' ')) { c.forms.insert(f); } }
         else if (float w = std::atof(x.c_str()); w > 0) { c.w = w; }
         else { return Fail(err, "no flag " + x); }
       }

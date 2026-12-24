@@ -1454,6 +1454,17 @@ DONE 2026-12-23 STORIES (Data/stories, test section stories; World.h MORALS, WHA
    chose there; 4 the reason generalized, said from its meaning. Eleven stories and fables, six of them new ones
    Used as beliefs: should I hit a dog? No, ... (MoralSays); other stories that come to one make it surer
    English mended on the way: an -ed word is hardly ever a thing (fell into the water and died), worked (not wrought)
+DONE 2026-12-24 FORMS TOLD (Data/learn/futur.txt, padezhi.txt; TAI.h FORMS TOLD, Parser.h PROSPECT)
+ -Told which form a word is, by grammar's names; what the nominative and accusative are for; adjectives take their noun's case
+ -Going to is its own meaning (PROSPECTIVE), apart from will; the French lessons say which is which
+ -A known word's form heard elsewhere is said before one never heard (va aller); va, vais: a helper has its verb's forms
+ -Forms.h Idles: a feature nothing to most words in one place isn't thought to matter where it was never heard both ways
+ -English: he was eaten (a passive's subject form); did she eat it? isn't answered from she will
+ PROBLEM: the infinitive comes after va isn't taken in when told (aller is the infinitive of va is)
+ PROBLEM: only the nominative and accusative are known by name; other cases have no role of their own to be told for
+ PROBLEM: has been going to eat, going to eat and sleep have no wording that reads back
+ PROBLEM: a when clause is never said first: when I said the cat ran I meant the cat slept is said the other way round, ambiguous
+MORALS, STILL OPEN
  PROBLEM: the snow queen's moral is thinner than a reader's (love can melt a cold heart): what her tears did isn't followed
  PROBLEM: acts climb only by the dictionary's flags (help, harm) and to using for someone's things. The pigs' work hard comes
    of its being told: a house of bricks isn't known to be more work (doing things well beats doing them cheap)

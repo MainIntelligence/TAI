@@ -775,6 +775,11 @@ struct Tai {
     Reading r;
     uint32_t had = std::exchange(Parser::stanceOf, 0);
     if (ss.size() == 1) { r = ::Read(ss[0]); }
+    else if (ss.size() == 2) {  //one sentence is given, so one it is, if it can be: ira is the third person | future of aller
+      std::vector<std::string> all;
+      for (const std::vector<std::string>& s : ss) { for (const std::string& w : s) { if (!lex.InRole("pause", w) || &s == &ss.back()) { all.push_back(w); } } }
+      if (std::ranges::none_of(ss[0], [](const std::string& w) { return lex.InRole("pause", w) || lex.InRole("rise", w); })) { r = ::Read(all); }
+    }
     uint32_t stance = std::exchange(Parser::stanceOf, had);
     context = ctx;
     Language(was);
@@ -1026,6 +1031,32 @@ struct Tai {
     for (auto& [c, k, v] : fs) { if (n && n == c) { when[k] = v; return true; } }
     return n && (n == CORE(of) || n == CORE(in) || n == CORE(for_));
   }
+  static bool AgreeIn(uint32_t t, Feats& in) {  //the noun in gender, number and case
+    Term x = terms.Get(t);
+    if (x.k == TK::App) { return std::ranges::all_of(x.args, [&](uint32_t a) { return AgreeIn(a, in); }); }
+    uint32_t n = Named(t);
+    if (n && n == CORE(caseword)) { in["role"] = "case"; }
+    return Learned::ClassOf(t) == "determiner" || (n && (n == CORE(caseword) || n == CORE(nounword) || n == CORE(in) || n == CORE(and_) || n == CORE(gender) || tree.Name(n) == "number"));
+  }
+  /* FORMS TOLD: which form of a word one is, by the names grammar has for them, any that go together:
+       the future of aller is ira; ira is the third person singular future of aller; aller is the infinitive of va
+       the plural of omo is omini; the accusative of kniga is knigu; the accusative is used for the object
+     Each is where the word stands (Learn.h FEATURES), so a form told is one heard there, and other words change as it does.
+     A case is a role: the nominative who does it or what's spoken of, the accusative what it's done to */
+  static bool FormNamed(uint32_t t, Feats& at) {  //the third person singular future: false if there's more in it
+    Term x = terms.Get(t);
+    if (x.k == TK::App) { return std::ranges::all_of(x.args, [&](uint32_t a) { return FormNamed(a, at); }); }
+    if (Learned::Tag(t) == "POSSESSIVE" || Learned::ClassOf(t) == "determiner") { return true; }
+    if (Learned::Leaf(t)) { for (int k = 1; k <= 3; k++) { if (Learned::Plain(t) == Lexicon::OrdStr(k)) { at["person"] = k == 3 ? "" : std::to_string(k); return true; } } }
+    uint32_t n = Named(t);
+    if (!n) { return false; }
+    if (n == CORE(person) || n == CORE(of)) { return true; }
+    const std::vector<std::tuple<uint32_t, const char*, const char*>> of = {{CORE(plural), "num", "PLURAL"}, {CORE(pluralword), "num", "PLURAL"}, {CORE(singularword), "num", ""}, {CORE(singular), "num", ""},
+      {CORE(past), "tense", "PAST"}, {CORE(present), "tense", "PRESENT"}, {CORE(futureword), "tense", "FUTURE"}, {CORE(future_adjective), "tense", "FUTURE"}, {CORE(infinitive), "tense", "modal"},
+      {CORE(nominativeword), "role", "subj"}, {CORE(nominative), "role", "subj"}, {CORE(accusativeword), "role", "obj"}};
+    for (auto& [c, k, v] : of) { if (n == c) { at[k] = v; return true; } }
+    return false;
+  }
   static bool KindRule(Learned& l, uint32_t t) {
     auto arg = [](uint32_t x, size_t i) { Term y = terms.Get(x); return y.k == TK::App && i < y.args.size() ? y.args[i] : 0; };
     auto node = [](uint32_t x) { return x ? Speaker::NodeOf(x) : 0; };
@@ -1041,9 +1072,25 @@ struct Tai {
     if (h == CORE(with) && node(arg(arg(c, 1), 0)) == CORE(agreeing)) {  //adjectives agree with the noun
       uint32_t with = node(Unmarked(arg(c, 2)));
       if (!KindIn(arg(arg(c, 1), 1), cls, f) || cls.empty() || !f.empty()) { return false; }
-      if (with == CORE(nounword)) { l.agree[cls].insert({"gen", "num"}); }
+      if (Feats fs; with == CORE(nounword) || AgreeIn(arg(c, 2), fs)) { l.agree[cls].insert({"gen", "num"}); if (fs.contains("role")) { l.agree[cls].insert("role"); } }
       else if (with == CORE(subject)) { l.agree[cls].insert({"num", "person"}); }
       else { return false; }
+      return true;
+    }
+    if (h == CORE(taking) && KindIn(arg(c, 1), cls, f) && !cls.empty() && f.empty()) {  //adjectives take the case of their noun
+      uint32_t o = arg(c, 2);
+      Feats in;
+      const bool own = arg(o, 0) && Learned::Tag(arg(o, 0)) == "POSSESSIVE";  //the case of their noun: POSSESSIVE(their(noun), case)
+      uint32_t whose = arg(o, own ? 1 : 2);
+      if ((!own && node(arg(o, 0)) != CORE(of)) || !AgreeIn(arg(o, own ? 2 : 1), in) || !in.contains("role") || node(arg(whose, 1) ? arg(whose, 1) : whose) != CORE(nounword)) { return false; }
+      l.agree[cls].insert("role");
+      return true;
+    }
+    if (h == CORE(for_) && node(arg(arg(c, 1), 0)) == CORE(using_)) {  //the accusative is used for the object: nouns change by what they do
+      Feats is;
+      uint32_t part = node(Unmarked(arg(c, 2)));
+      if (!FormNamed(arg(arg(c, 1), 2), is) || is.size() != 1 || !is.contains("role") || part != (is["role"] == "subj" ? CORE(subject) : CORE(object))) { return false; }
+      l.agree["kind"].insert("role");
       return true;
     }
     auto ends = [&](uint32_t x, uint32_t& of) {  //ending(of) in -s
@@ -1211,6 +1258,19 @@ struct Tai {
     if (node(arg(order, 0)) == CORE(like_preposition) && node(arg(arg(order, 1), 0)) == CORE(acting)) {  //qui acts like whom
       return Quoted(arg(arg(order, 1), 1), w) && Relatives(l, Lower(w), arg(order, 2));
     }
+    auto Form = [&](uint32_t name, uint32_t of, uint32_t is) {  //FORMS TOLD
+      Feats at;
+      if (Learned::Tag(arg(is, 0)) == "PLURAL") {  //irons: heard as many of an iron
+        std::string w1;
+        if (!Quoted(arg(is, 1), w1)) { return ToldUse(l, t, sentence); }
+        for (const std::string& s : Learned::Tokens(sentence)) { if (s.size() > w1.size() && s.size() <= w1.size() + 2 && Lower(s).starts_with(Lower(w1))) { is = MkSym(syms.Get(Lower(s) + "*")); break; } }
+      }
+      if (!Quoted(of, w) || !Quoted(is, v) || !FormNamed(name, at) || at.empty()) { return ToldUse(l, t, sentence); }
+      if (at.size() == 1 && at.contains("num")) { ToldUse(l, t, sentence); }  //lesquels: a word used of many
+      l.toldForms.push_back({Lower(w), at, Lower(v)});
+      return true;
+    };
+    if (h == CORE(of) && node(arg(arg(order, 1), 0)) == CORE(being) && arg(arg(order, 1), 2)) { return Form(arg(arg(order, 1), 2), arg(order, 2), arg(arg(order, 1), 1)); }  //irons is the first person plural future | of aller
     uint32_t c = Doing(t, CORE(being));
     if (c && node(arg(arg(c, 2), 0)) == CORE(like_preposition)) { return Quoted(arg(c, 1), w) && Relatives(l, Lower(w), arg(arg(c, 2), 1)); }  //qui is like whom
     if (!c) { return ToldUse(l, t, sentence); }
@@ -1219,13 +1279,12 @@ struct Tai {
     //A form: being(of(the(plural), omo), omini), being(POSSESSIVE(omo, plural), omini)
     bool of = node(arg(s, 0)) == CORE(of), pos = arg(s, 0) && Learned::Tag(arg(s, 0)) == "POSSESSIVE";
     if (of || pos) {
-      uint32_t f = node(Unmarked(arg(s, of ? 1 : 2)));
-      if (!Quoted(arg(s, of ? 2 : 1), w) || !Quoted(o, v)) { return ToldUse(l, t, sentence); }
-      if (f == CORE(plural)) { ToldUse(l, t, sentence); l.toldForms.push_back({w, "num", "PLURAL", v}); }
-      else if (f == CORE(past)) { l.toldForms.push_back({w, "tense", "PAST", v}); }
-      else { return ToldUse(l, t, sentence); }
-      return true;
+      //if (f == CORE(plural)) { ToldUse(l, t, sentence); l.toldForms.push_back({w, "num", "PLURAL", v}); }
+      //else if (f == CORE(past)) { l.toldForms.push_back({w, "tense", "PAST", v}); }
+      return Form(arg(s, of ? 1 : 2), arg(s, of ? 2 : 1), o);
     }
+    if (node(arg(o, 0)) == CORE(of) && arg(o, 2)) { return Form(arg(o, 1), arg(o, 2), s); }  //ira is the future of aller
+    if (arg(o, 0) && Learned::Tag(arg(o, 0)) == "POSSESSIVE" && arg(o, 2)) { return Form(arg(o, 2), arg(o, 1), s); }
     if (std::string g = gender(o); !g.empty() && Quoted(s, w)) { l.toldGender[Lower(w)] = g; ToldUse(l, t, sentence); return true; }  //gata is feminine: a noun, or a word for them (laquelle)
     return ToldUse(l, t, sentence);
   }

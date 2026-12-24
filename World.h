@@ -1669,6 +1669,7 @@ struct World {
   }
   const Fact* Like(uint32_t pat) const {
     for (const Fact& f : facts) { if (f.term == pat) { return &f; } }
+    if (Ahead(pat) == 1) { for (const Fact& f : facts) { if (Ahead(f.term) == 1 && Will(f.term) == Will(pat)) { return &f; } } }  //going to: will
     for (const Fact& f : facts) {
       std::map<uint32_t, uint32_t> b;
       if (!f.generic && f.Heard() && Unify(pat, f.term, b)) { return &f; }
@@ -3279,10 +3280,28 @@ struct World {
     return out;
   }
   //The told events with q's shape, in order, with what the wh word stood for in each
+  /* What hasn't happened, by how it's said (Parser.h PROSPECT): 1 it will, or is going to; 2 it was going to, whether or not
+     it did; 0 neither. Mary will eat the apple: did she eat it? isn't answered by that */
+  static int Ahead(uint32_t t) {
+    std::string h = Name(Head(t));
+    if (h == "QUESTION" && Arity(t) == 1) { return Ahead(Arg(t, 1)); }
+    if (h == "FUTURE") { return 1; }
+    uint32_t c = t;
+    while (T(c).k == TK::App && Arity(c) == 1 && Name(Head(c)) != "PROSPECTIVE" && (c == t || BranchNodeOf(Head(c)) == CORE(adverb) || NodeOf(Head(c)) == CORE(not_))) { c = Arg(c, 1); }
+    return T(c).k == TK::App && Name(Head(c)) == "PROSPECTIVE" ? h == "PAST" ? 2 : 1 : 0;
+  }
+  //PRESENT(not(PROSPECTIVE(x))) as FUTURE(not(x)): he is going to eat, for what's asked of what he will do; any other as it is
+  static uint32_t Will(uint32_t t) {
+    if (Name(Head(t)) != "PRESENT" || Ahead(t) != 1) { return t; }
+    std::function<uint32_t(uint32_t)> off = [&](uint32_t c) { return Name(Head(c)) == "PROSPECTIVE" ? Arg(c, 1) : MkApp(Head(c), {off(Arg(c, 1))}); };
+    return MkApp(MkSym(syms.Get("FUTURE")), {off(Arg(t, 1))});
+  }
   std::vector<std::pair<const Fact*, uint32_t>> Matching(uint32_t q, Shape& s) const {
     Flatten(q, s);
     std::vector<std::pair<const Fact*, uint32_t>> out;
+    const int ahead = Ahead(q);
     for (const Fact* f : Events()) {
+      if (Ahead(f->term) != ahead) { continue; }  //will do is not did
       Shape fs;
       Flatten(f->term, fs);
       uint32_t wh = 0;
@@ -5536,7 +5555,7 @@ struct World {
     if (n1 || T(c).k != TK::App) { return nullptr; }
     for (const Fact& f : facts) {
       bool n = false, near = false;
-      if (f.generic || f.term == pos || !f.sure.Believed() || Name(Head(f.term)) != Name(Head(pos))) { continue; }
+      if (f.generic || f.term == pos || !f.sure.Believed() || Name(Head(f.term)) != Name(Head(pos)) || Ahead(f.term) != Ahead(pos)) { continue; }
       uint32_t fc = Told(f, n, near);
       if (n || near != almost) { continue; }
       has.clear();
@@ -5562,7 +5581,7 @@ struct World {
     uint32_t c = Untensed(pos, n1);
     for (const Fact& f : facts) {
       bool n2 = false;
-      if (f.generic || f.term == pos || Name(Head(f.term)) != Name(Head(pos)) || (!f.sure.Believed() && f.reasoned <= 0)) { continue; }
+      if (f.generic || f.term == pos || Name(Head(f.term)) != Name(Head(pos)) || Ahead(f.term) != Ahead(pos) || (!f.sure.Believed() && f.reasoned <= 0)) { continue; }
       if (uint32_t fc = Untensed(f.term, n2); n1 == n2 && Serves(fc, c)) { return Probably(t); }
     }
     return 0;
@@ -10047,7 +10066,7 @@ struct World {
   //will the wolf eat? (a yes / no about the future) nothing told answers it: what's expected (Expect), 0 if nothing is
   uint32_t WillQ(uint32_t t) {
     if (Name(Head(t)) != "QUESTION" || Arity(t) != 1) { return 0; }
-    uint32_t in = Arg(t, 1);
+    uint32_t in = Will(Arg(t, 1));  //is the wolf going to eat? too
     if (Name(Head(in)) != "FUTURE" || Arity(in) != 1 || HasWh(in)) { return 0; }
     asking = true;
     uint32_t pos = Resolve(in);
@@ -10092,7 +10111,7 @@ struct World {
   //what will happen? (what's expected on the current timeline: WhatNext)
   static bool HappenQ(uint32_t t) {
     if (Name(Head(t)) != "QUESTION" || Arity(t) != 1) { return false; }
-    uint32_t in = Arg(t, 1);
+    uint32_t in = Will(Arg(t, 1));
     if (Name(Head(in)) != "FUTURE" || Arity(in) != 1) { return false; }
     uint32_t c = Arg(in, 1);
     return HeadNode(c) == CORE(happening) && Arity(c) == 1 && IsWhat(Arg(c, 1));
@@ -10100,7 +10119,7 @@ struct World {
   //A question what someone will do (what will the dog do?): who, else 0
   uint32_t DoQ(uint32_t t) {
     if (Name(Head(t)) != "QUESTION" || Arity(t) != 1) { return 0; }
-    uint32_t in = Arg(t, 1);
+    uint32_t in = Will(Arg(t, 1));
     if (Name(Head(in)) != "FUTURE" || Arity(in) != 1) { return 0; }
     uint32_t c = Arg(in, 1);
     if (HeadNode(c) != CORE(doing) || Arity(c) != 2 || !IsWhat(Arg(c, 2))) { return 0; }

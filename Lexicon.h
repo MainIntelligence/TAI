@@ -220,6 +220,7 @@ struct Lexicon {
   //The form a finite analysis' tags stand for: CONDITIONAL, IMPERFECT ... "" if none
   static std::string TagForm(const Analysis& a) {
     if (a.tags.size() == 2 && syms.Name(a.tags[0]) == "PROGRESSIVE" && syms.Name(a.tags[1]) == "PAST") { return "IMPERFECT"; }
+    if (a.swap) { return a.swap == CAT_SING ? "ING" : a.swap == CAT_SEN ? "PARTICIPLE" : "BARE"; }
     return a.tags.size() == 1 ? syms.Name(a.tags[0]) : "";
   }
   //The modals lemma's form says (pouvait: could), the first listed
@@ -1510,7 +1511,7 @@ struct Lexicon {
       if (auto it = cons.heads.find(a.lemma); it != cons.heads.end()) {
         for (int i : it->second) {
           const Construction& c = cons.all[i];
-          if (!ClassFits(a.need, c.type.cls)) { continue; }
+          if (!ClassFits(a.need, c.type.cls) || (!c.forms.empty() && !c.forms.contains(TagForm(a)))) { continue; }
           size_t from = items.size();
           AddSenses(items, c.type, syms.Get(a.lemma), 0, a, 1);
           for (size_t k = from; k < items.size(); k++) { items[k].term = Constructions::Words(items[k].term); }
@@ -1572,6 +1573,7 @@ struct Lexicon {
           else if (wtypes.types[ti].cls == "modal" && a.need == "verb" && !a.swap && a.tags.size() == 1 && InRole("modal-forms", syms.Name(a.tags[0]))) {
             AddSenses(items, wtypes.types[ti], x.sym, s, Analysis{a.lemma}, w);  //va, peut: a modal agreeing with its subject, its tense the modal's own (grammar.txt modal-forms)
           }
+          else if (wtypes.types[ti].cls == "modal" && a.need == "verb" && a.swap && InRole("modal-forms", TagForm(a))) { AddSenses(items, wtypes.types[ti], x.sym, s, a, w); }  //il va devoir manger
           else if (wtypes.types[ti].cls == "modal" && a.need == "verb" && !a.swap) { ModalItems(items, wtypes.types[ti], a, w); }  //pouvait, devrait
         }
       }

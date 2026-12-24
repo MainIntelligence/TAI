@@ -40,6 +40,10 @@ copula: be
 future: will
 perfect: have
 progressive: be
+//What's about to be: is going to eat (Parser.h PROSPECT): these before the verb, the be only where there's a tense
+prospective: go
+prospective-be: be
+prospective-to: to
 passive: be
 support: do
 negation: not
@@ -142,6 +146,7 @@ after support: BARE
 after perfect: PARTICIPLE
 after progressive: ING
 after passive: PARTICIPLE
+after prospective: BARE
 /* Where not and a mid adverb (always, probably) go in the group: first is its first word, rest the others.
    group: after the first auxiliary (is not always, did not eat, can always eat); group-one: a lone verb (always eats);
    group-likely: how likely, with a negated verb (probably did not eat); group-nonfinite-negated: not always to have;

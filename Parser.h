@@ -278,6 +278,24 @@ struct Parser {
     return f;
   }
 
+  //The subject form a helper asked first has taken, its verb still to come (will he: \v.QUESTION(FUTURE(v(he)))), 0 if none
+  static uint32_t Awaiting(uint32_t t) {
+    const Term& x = terms.Get(t);
+    if (x.k == TK::Lam) { return Awaiting(x.args[0]); }
+    if (x.k != TK::App) { return 0; }
+    if (terms.Get(x.args[0]).k == TK::Var && x.args.size() == 2 && SubjectForm(x.args[1])) { return x.args[1]; }
+    for (uint32_t a : x.args) { if (uint32_t s = Awaiting(a)) { return s; } }
+    return 0;
+  }
+  //How often subj stands as an action's object in t: a passive's subject (he was eaten: eat(_, he)) is said in the subject form all the same
+  static int AsObject(uint32_t subj, uint32_t t) {
+    const Term& x = terms.Get(t);
+    if (x.k == TK::Lam) { return AsObject(subj, x.args[0]); }
+    if (x.k != TK::App) { return 0; }
+    int n = x.args.size() == 3 && x.args[2] == subj && NodeOfSym(x.args[0]) && NodeOfSym(x.args[0]) != CORE(being) && tree.BranchNode(NodeOfSym(x.args[0])) == CORE(action);
+    for (uint32_t a : x.args) { n += AsObject(subj, a); }
+    return n;
+  }
   //QUESTION(...) or a wh adverb on one (when(QUESTION(...))): an embedded question as an argument
   static bool EmbeddedQ(uint32_t t) {
     Term x = terms.Get(t);
@@ -685,6 +703,8 @@ struct Parser {
       if (subj && WhSubject(subj) && !AgreesAs('s', t, a.head)) { pen = WH_AGREE_PEN; }  //who hit the ball?: past (who hits)
     }
     if (!fc.IsMod() && fc.left == dirs.subj && a.cat == CAT_NP && SentLike(res) && !Agrees(a.term, t, f.head)) { pen = AGREE_PEN; }  //some number prove that: no sentence, mostly
+    if (!fc.IsMod() && fc.arg == CAT_NP && (fc.left == dirs.subj || res == CAT_SQ || cats.Get(res).IsFunc()) && fc.left != dirs.obj && SubjectForm(a.term)) { pen -= CASE_PEN * std::max(0, AsObject(a.term, t) - AsObject(a.term, f.term)); }  //he was eaten; not I said the cat ran I: that one was there already
+    if (res == CAT_SQ && fc.arg != CAT_NP) { if (uint32_t s = Awaiting(f.term)) { pen -= CASE_PEN * std::max(0, AsObject(s, t) - AsObject(s, a.term)); } }  //will he be eaten?
     if (fc.IsMod() && fc.left == dirs.rhead && a.cat == CAT_NP && res == CAT_NP) {
       if (!RelAgrees(a.term, t, f.head)) { pen = AGREE_PEN; }  //Eurasia that hunt: on the mammals
       if (NameRel(a, t)) { pen += NAME_REL_PEN; }  //told Mary that ...: a clause told, not which Mary
@@ -1339,6 +1359,18 @@ struct Parser {
     if (x.args.size() == 2 && NodeOfSym(x.args[0]) && tree.BranchNode(NodeOfSym(x.args[0])) == CORE(adverb)) { return MkApp(x.args[0], {Unprogressed(x.args[1])}); }
     return c;
   }
+  /******************** PROSPECT ***********************/
+  /* What's about to be, or meant to be: he is going to eat, il va manger => PRESENT(PROSPECTIVE(eat(he))), nearer than he
+     will eat (FUTURE); he was going to eat, il allait manger => PAST(PROSPECTIVE(eat(he))): was about to, whether or not
+     he did. The going is no going, and nothing's going on yet, so the be ... -ing it's said with is not kept
+     (constructions.txt, Speak's grammar.txt prospective). A not is on all of it: he is not going to eat */
+  static bool Prospective(uint32_t t) {  //through not and adverbs
+    Term x = terms.Get(t);
+    if (x.k != TK::App || x.args.size() != 2 || terms.Get(x.args[0]).k != TK::Sym) { return false; }
+    uint32_t n = NodeOfSym(x.args[0]);
+    if (!n) { return syms.Name(terms.Get(x.args[0]).v) == "PROSPECTIVE"; }
+    return (n == CORE(not_) || tree.BranchNode(n) == CORE(adverb)) && Prospective(x.args[1]);
+  }
   static uint32_t Settle(uint32_t t) {
     Term x = terms.Get(t);
     if (x.k != TK::App) { return t; }
@@ -1364,6 +1396,11 @@ struct Parser {
     }
     if (tag == "ONLY" && a.size() == 3) { return a[2]; }  //faut manger: its fixed word left unsaid
     if (uint32_t must = Oblige(x, h, tag, a)) { return must; }  //OBLIGATION
+    if (tag == "PROGRESSIVE" && a.size() == 1 && Prospective(a[0])) { return a[0]; }  //PROSPECT
+    if (tag == "PROSPECTIVE" && a.size() == 1) {  //he is going to not eat
+      Term n = terms.Get(a[0]);
+      if (n.k == TK::App && n.args.size() == 2 && NodeOfSym(n.args[0]) == CORE(not_)) { return MkApp(n.args[0], {MkApp(h, {n.args[1]})}); }
+    }
     if (tag == "POSSESSIVE" && a.size() == 2) {  //dont le chien: his dog
       Term d = terms.Get(a[1]);
       if (d.k == TK::App && d.args.size() == 2 && NodeOfSym(d.args[0]) == CORE(the)) { a[1] = d.args[1]; }

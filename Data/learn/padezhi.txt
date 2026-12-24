@@ -1,0 +1,39 @@
+/* A little Russian: what cases are for, and that adjectives take their noun's, told in words (TAI.h FORMS TOLD). White is
+   only ever shown of a thing done to (beluyu knigu), or of an animal: said of a book spoken of it's belaya all the same */
+книга = book
+дверь = door
+кошка = cat
+собака = dog
+женщина = woman
+белая = white
+большая = big
+где = where
+кошка спит = the cat sleeps
+собака спит = the dog sleeps
+женщина спит = the woman sleeps
+женщина видит кошку = the woman sees the cat
+женщина видит книгу = the woman sees the book
+кошка видит собаку = the cat sees the dog
+собака видит женщину = the dog sees the woman
+большая кошка спит = the big cat sleeps
+белая собака спит = the white dog sleeps
+женщина видит большую собаку = the woman sees the big dog
+женщина видит белую книгу = the woman sees the white book
+кошка большая = the cat is big
+книга большая = the book is big
+книга белая = the book is white
+где кошка = where is the cat?
+где собака = where is the dog?
+где большая собака = where is the big dog?
+: the nominative is used for the subject
+: the accusative is used for the object
+: книгу is the accusative of книга
+: adjectives take the case of their noun
+
+? где книга = where is the book?
+? где белая книга = where is the white book?
+? где большая книга = where is the big book?
+? белая книга большая = the white book is big
+? белая кошка видит большую книгу = the white cat sees the big book
+? собака видит белую кошку = the dog sees the white cat
+? кошка видит белую женщину = the cat sees the white woman
