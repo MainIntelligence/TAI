@@ -184,7 +184,7 @@ reply: [Mary] can you help me? [John] yes, madam. [Sue] is Mary female? => I do 
 reply: Mrs Smith ran. is Smith married? => Yes, Mrs Smith is married.
 reply: Miss Jones ran. is Jones married? => No, Miss Jones is not married.
 //register: grammar words (whom) count with their own sentence; rude isn't answered in kind
-reply: my father bought a car. to whom did you talk? did my father buy a car? => Yes, your father purchased a car.
+reply: my father bought a car. to whom did you talk? did my father buy a car? => I do not know. Yes, your father purchased a car.
 reply: the mutt bit my kid. did the dog bite the child? => Yes, the dog bit your child.
 //attitude (ATTITUDE): a stance is the speaker's feeling and recounted; praise of what went badly is sarcasm, met with sympathy
 fortunately the dog ran. the cat ran. => Fortunately, the dog ran. The cat ran.
@@ -196,8 +196,8 @@ attitudes: my car broke. that is great. sadly the dog ran. => That is bad. {sarc
 turns: can you please tell me what a dog is? a zorp is a tool. => A dog is an animal. Could you tell me what a zorp is used for?
 turns: I am a student. a zorp is a tool. => What is a zorp used for?
 turns: the dog ran. the cat sat. the bird flew. the fish swam. the pig ate. a zorp is a tool. => What is a zorp used for?
-turns: I am a student. whom do you like? a zorp is a tool. => Could you tell me what a zorp is used for?
-turns: I am a student. whom don't you like? a zorp is a tool. => What is a zorp used for?
+turns: I am a student. whom do you like? a zorp is a tool. => I do not know. Could you tell me what a zorp is used for?
+turns: I am a student. whom don't you like? a zorp is a tool. => I do not know. What is a zorp used for?
 //hints (HINTS): a negative state of the speaker or where they are hints at what would change it: done if this mind can, else suggested
 reply: it's cold in here. => You could close a window.
 reply: the window is open. it's cold in here. => You could close the window.
@@ -701,7 +701,7 @@ laws: (a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n) k(a_1 ... a_n) =
 laws: [a_{ij}] + [b_{ij}] = [a_{ij} + b_{ij}] k[a_{ij}] = [ka_{ij}] [a_{ij}]·[b_{jk}] = [\sum_j a_{ij}b_{jk}] => On matrices (647 terms tried): |   u + v = v + u   (the commutativity of + on matrices) |   0u = 𝟎   (the matrix 𝟎 that 0u is for every u) |   1u = u   (the identity 1 of · on matrices) |   u + 𝟎 = u   (the identity 𝟎 of + on matrices) |   u𝟎 = 𝟎   (the absorbing 𝟎 of · on matrices) |   k𝟎 = 𝟎   (the absorbing 𝟎 of · on matrices) |   𝟎u = 𝟎   (the absorbing 𝟎 of · on matrices) |   (k + 1)·u = ku + u |   (1 + 1)·u = u + u |   u + (v + w) = u + v + w   (the associativity of + on matrices) |   u(vw) = uvw   (the associativity of · on matrices) |   u(kv) = kuv |   k(uv) = kuv   (the associativity of · on matrices)
 //letters of a structure kind: its laws learned, then used (Math::UseLearned)
 simplify: (a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n) k(a_1 ... a_n) = (ka_1 ... ka_n) let u and v be vectors v + 0u + 1u => u + v
-simplify: [a_{ij}] + [b_{ij}] = [a_{ij} + b_{ij}] k[a_{ij}] = [ka_{ij}] [a_{ij}]·[b_{jk}] = [\sum_j a_{ij}b_{jk}] let A, B and C be matrices (AB)C + 0A + A(BC) => 2ABC
+simplify: [a_{ij}] + [b_{ij}] = [a_{ij} + b_{ij}] k[a_{ij}] = [ka_{ij}] [a_{ij}]·[b_{jk}] = [\sum_j a_{ij}b_{jk}] let A, B and C be matrices (AB)C + 0A + A(BC) => 2(ABC)
 reply: [a_{ij}] + [b_{ij}] = [a_{ij} + b_{ij}] [a_{ij}]·[b_{jk}] = [\sum_j a_{ij}b_{jk}] let A and B be matrices let C be a matrix prove that (AB)C = A(BC) => Let A = [Aᵢⱼ] and B = [Bᵢⱼ] and C = [Cᵢⱼ]. ABC = [∑_{k=1}^{n} ∑_{l=1}^{p} AᵢₖBₖₗCₗⱼ], by the definition of · on matrices. A(BC) = [∑_{k=1}^{n} ∑_{l=1}^{p} AᵢₖBₖₗCₗⱼ], by the definition of · on matrices. So ABC = A(BC).
 reply: [a_{ij}] + [b_{ij}] = [a_{ij} + b_{ij}] [a_{ij}]·[b_{jk}] = [\sum_j a_{ij}b_{jk}] let A and B be matrices prove that AB = BA => Let A = [Aᵢⱼ] and B = [Bᵢⱼ]. AB = [∑_{k=1}^{n} AᵢₖBₖⱼ], by the definition of · on matrices. BA = [∑_{k=1}^{m} AₖⱼBᵢₖ], by the definition of · on matrices. I could not show that AB = BA: [∑_{k=1}^{n} AᵢₖBₖⱼ] ≠ [∑_{k=1}^{m} AₖⱼBᵢₖ] as far as I can rewrite them.
 proof: [a_{ij}] + [b_{ij}] = [a_{ij} + b_{ij}] [a_{ij}]·[b_{jk}] = [\sum_j a_{ij}b_{jk}] let A and B be matrices prove that A + B = B + A => Let \(A = \left[A_{ij}\right]\) and \(B = \left[B_{ij}\right]\). \(A + B = \left[A_{ij} + B_{ij}\right]\), by the definition of + on matrices. \(B + A = \left[A_{ij} + B_{ij}\right]\), by the definition of + on matrices. So \(A + B = B + A\).
@@ -812,7 +812,7 @@ proof: prove that 2^n > n => By induction on \(n\). When \(n = 0\), \(2^{n} = 1\
 feels: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => The wolf came to the first house: the first pig afraid | The wolf wanted to eat the first pig: the first pig afraid | The wolf blew the first house down: the first pig afraid, the wolf hopeful | The wolf blew the second house down: the first pig afraid, the wolf hopeful | The wolf could not blow the third house down: the wolf disappointed, the first pig relieved, surprised 0.67 | The third pig saved his brothers: the third pig's brothers relieved, the first pig relieved, surprised 0.4
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. how did the first pig feel? how did the wolf feel? how did the third pig feel? => The first pig was relieved because the third pig saved his brothers. The wolf was disappointed because the wolf could not blow the third house down. I do not know.
 forget: 130 once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => There were three little pigs once upon a time. The first pig built a house of straw. The second pig built a house of sticks. The third pig built a house of bricks. A wolf came to the first house. The wolf blew the first house down. The wolf could not blow the third house down. The third pig saved his brothers.
-forget: 80 once upon a time there were three little pigs. the first pig built a house of straw. a wolf came to the house. he wanted to eat the pig. the wolf said little pig let me come in. the pig said no. the wolf blew the house down. the wolf climbed down the chimney into a pot of boiling water. => There were three little pigs once upon a time. The first pig built a house of straw. A wolf came to the house of straw. The wolf wanted to eat the pig. The wolf blew the house of straw down.
+forget: 80 once upon a time there were three little pigs. the first pig built a house of straw. a wolf came to the house. he wanted to eat the pig. the wolf said little pig let me come in. the pig said no. the wolf blew the house down. the wolf climbed down the chimney into a pot of boiling water. => There were three little pigs once upon a time. The first pig built a house of straw. A wolf came to the house. The wolf wanted to eat the pig. The wolf blew the house down.
 feels: I ran into the road. a car almost hit me. => The car nearly hit you: you afraid
 opinions: I ran into the road. a car almost hit me. => You probably should not run into the road. (0.42..1)
 read: I ran into the road. a car almost hit me. why should I not run into the road? => You probably should not run into the road because you ran into the road and the car nearly hit you.
@@ -1056,4 +1056,34 @@ reply: dogs bark. most foxes bark. seals bark. things that bark are barkers. is 
 reply: Mary looked the word up. Mary looked up the name. did Mary look the name up? is the name up? => Yes, Mary looked the name up. I do not know.
 
 //Someone in a relative clause called as its head is isn't the head
-the small girl that the girl loves is beautiful => The girl loves the small girl. The small beautiful girl is beautiful.
+the small girl that the girl loves is beautiful => The girl loves the small girl. The small girl is beautiful.
+
+//What an act is for (in order to): the want it came of; prevented by a rescue
+read:a pig was in a house. a wolf came to the house to eat the pig. why did the wolf come to the house? => The wolf came to the house because the wolf wanted to eat the pig.
+read:a wolf wanted to eat a pig. a dog saved the pig. did the wolf eat the pig? => No, the wolf probably did not eat the pig.
+//Facts put together (WHAT WAS TOLD)
+read:the big dog was brown. what color was the dog? => The dog was brown.
+read:Mary and Anne were best friends. who was Mary's best friend? => Anne.
+read:three bears lived in a house. nobody was home. Mary came to the house. were the bears home when Mary came? => No, the bears were not home.
+read:a bear lived in a house. Mary came to the house. was the house Mary's house? => No, the house was probably not Mary's house.
+read:the lion did not believe that a mouse could help a lion. did the lion believe that the mouse could help him? => No, the lion did not believe the mouse could help him.
+read:the dog did not know where the cat was. did the dog know where the cat was? => No, the dog did not know where the cat was.
+read:Mary was in the garden. Mary sat in a small chair. Mary fell asleep. where did Mary fall asleep? => Probably in the chair.
+//his and her go with who does it, when known to be a he or a she
+read:Anne saw a queen. the queen took John to her palace. where did the queen take John? => To the queen's palace.
+//What becomes of it after something done to it or not managed
+read:a lion could not escape. the lion roared. why did the lion roar? => The lion probably roared because the lion could not escape.
+//A story's moral (MORALS): too little told, none
+read:the dog ran. what is the moral of the story? => I do not know.
+
+//Saving someone prevents what was wanted of them; whose is the doer's when a he or she is known
+read:Once upon a time an ant fell into a river. a hunter came to the river. who fell into the river? => The ant.
+
+//Failed at, then so all the same: glad (the dictionary's brings: escaping free); an adverb over two clauses is two facts
+read:a lion walked into a net. he could not escape. soon the net broke and the lion was free. how did the lion feel? did the net break? => The lion was happy because the lion was free. Yes, the net broke.
+//A change in what's someone's, just before what they were like
+read:Kay was a boy. his heart became cold. he was mean to Mary. why was Kay mean to Mary? => Kay was probably mean to Mary because Kay's heart became cold.
+//More said of it says it (SaidMore)
+read:the dog ran quickly to the house. did the dog run? did the dog run quickly? did the dog run to the house? => Yes, the dog ran. Yes, the dog ran quickly. Yes, the dog ran to the house.
+read:the cat almost ran. did the cat run? => No, the cat did not run.
+read:the dog did not run quickly. did the dog run? => I do not know.

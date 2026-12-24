@@ -1427,3 +1427,14 @@ FEATURES (World.h): qualities and properties as one feature model
  PROBLEM: a property isn't asked its name (NameQ only asks made kinds: what do you call things that bark?); it's named by a noun (barker) and nothing says a language's word for it is an adjective
  PROBLEM: kinds known to have a class's feature keep a link each (links have no knowledge bits, Tree.h KNOWLEDGE); Link.told isn't saved, so a property link loaded is estimated again from its estimate
  PROBLEM: abstraction's Feature is {0, class} for a link and {key, val} for a value: a kind with the value and one linked to its property only meet once the property exists
+DONE 2026-12-23 STORIES (Data/stories, test section stories; World.h MORALS, WHAT WAS TOLD; Data/morals.txt)
+ -Four stories and two unseen fables read, asked about (68 of 73 as a reader would), each one's moral found
+ -Parser.h: sentence openers in Close (But he was kind), unpaused lists only when nothing else reads, a time before or after its
+  statement, an object in the subject form costs CASE_PEN for verbs too (the cat ran | I meant ...), most / more, purposes
+ -Speak.h: lists of three and more, openers, was probably not, what did the dog see in the house?
+ PROBLEM: morals are found among eight patterns written by hand (Data/morals.txt); a lesson none of them fits isn't found
+ PROBLEM: duckling: which egg was very big? The egg.; who lived in the house? only the woman (a list's others left out);
+  who said the duckling was ugly? the ducklings, not the other ducks; is the swan ugly? not known after other questions
+ PROBLEM: snow queen: why did Gerda cry? says her goal, not that Kay didn't know her
+ PROBLEM: the snow queen is said as the queen; its palace is Gerda's when who does it isn't known to be a she
+ PROBLEM: the stories are retold in plain words: the originals' long sentences aren't tried

@@ -1,0 +1,15 @@
+//? QUESTION => what a reader would answer (written before it was read); = what it answers, required (test section stories)
+//A fable nothing was written for (World.h MORALS): good done, and done back
+Once upon a time an ant fell into a river. A dove gave the ant a leaf.
+A hunter came to the river to kill the dove. The ant bit the hunter and saved the dove.
+
+? who fell into the river? => The ant fell into the river.
+= The ant.
+? why did the hunter come to the river? => because he wanted to kill the dove
+= The hunter came to the river because the hunter wanted to kill the dove.
+? did the hunter kill the dove? => No.
+= No, the hunter probably did not kill the dove.
+? why did the ant save the dove? => because the dove gave the ant a leaf
+= The ant probably saved the dove because the dove gave the ant the leaf.
+? what is the moral of the story? => If you are kind to someone, they may be kind to you.
+= If you are kind to someone, they may be kind to you.

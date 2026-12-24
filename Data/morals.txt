@@ -1,0 +1,17 @@
+//What a story teaches, by what its events show (World.h MORALS): KEY: sentence. A key's facts are found in the story;
+//{low} and {high} are filled in from it: the quality looked down on (small), and the other one's (big)
+//Someone thought little of helped the one who did
+underrated: Someone {low} can help someone {high}.
+//Someone laughed at or thought little of did well
+mocked: You should not laugh at someone because they are {low}.
+//Good done to someone who later did good back
+repaid: If you are kind to someone, they may be kind to you.
+//Someone called or treated as ugly turned out otherwise; the same for another low quality
+looks: You should not judge someone by how they look.
+judged: You should not judge someone too soon.
+//Someone's things eaten, broken or slept in, and they were sad or whoever did it had to run
+things: You should not use someone's things without asking.
+//Someone missed was looked for, through what stood in the way, and found
+devotion: If you love someone, you should not give up.
+//What was tried and failed was done in the end
+persistence: If you keep trying, you can do it.

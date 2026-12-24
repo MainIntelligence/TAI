@@ -431,8 +431,147 @@ struct Tai {
   //Each sentence (found by the parse, not by . ! ?: Parser.h SEGMENTING) in order; they and later calls share the working context.
   //learn: count word uses and learn said durations (for two hours) into the tree
   //What a full parse says joins the situation model (World.h): its referents and facts
+  /******************** QUOTES ***********************/
+  /* Someone's words given as they said them, in quotation marks: "Let me go," said the mouse. The hen asked, "Can you lay
+     eggs?" A voice changes there, which the marks stand for (as . does for a pause). Each sentence said is a fact, that
+     they said it, with I and you theirs (World::Quote). Who says it is in the words after it (said the mouse), else
+     before it (The hen asked,), else whoever spoke before. Quoted with no . , ! ? at its end it's no speech but a name
+     for something, and read as its words */
+  struct Piece2 { bool quote = false; std::string text, who; };  //who: the clause that says who says it (the mouse said)
+  static std::vector<std::string> Spaced(const std::string& s) { std::istringstream in(s); std::vector<std::string> ws; for (std::string w; in >> w;) { ws.push_back(w); } return ws; }
+  //The clause that says who says it, its verb put after who does it: said the mouse to the lion => the mouse said, "" if s is none
+  std::string Attribution(const std::string& s, bool after) {
+    std::vector<std::string> ws = Spaced(s);
+    if (ws.size() < 2 || ws.size() > 14) { return ""; }
+    auto past = [&](const std::string& w) {
+      std::string low = Lower(w);
+      for (const Analysis& a : lex.Analyze(low)) { if (std::ranges::contains(a.tags, syms.Get("PAST"))) { return true; } }
+      return !lex.Known(low) && lex.VerbEnding(low, true);
+    };
+    auto who = [&](const std::vector<std::string>& w) {
+      std::string all;
+      for (const std::string& x : w) { all += (all.empty() ? "" : " ") + x; }
+      uint32_t t = Meaning(all);
+      return Speaker::IsClause(t) && Sayer(t) ? all : std::string();
+    };
+    if (after && past(ws[0])) {  //said the mouse (to the lion)
+      for (size_t n = ws.size(); n >= 2; n--) {
+        std::vector<std::string> x(ws.begin() + 1, ws.begin() + n);
+        x.push_back(ws[0]);
+        if (std::string a = who(x); !a.empty()) { return a; }
+      }
+      return "";
+    }
+    if (past(ws.back())) { return who(ws); }  //the hen asked
+    return "";
+  }
+  //In a clause that someone says something not said yet: who (the(mouse)), 0 if it's none
+  static uint32_t Sayer(uint32_t t) {
+    for (Term x = terms.Get(t); x.k == TK::App; x = terms.Get(t)) {
+      if (x.args.size() == 2 && IsVerb(x.args[0])) { return x.args[1]; }
+      if (x.args.size() == 3 && IsVerb(x.args[0]) && TermStr(x.args[2]) == "_") { return x.args[1]; }
+      if (x.args.size() > 3 || IsVerb(x.args[0])) { return 0; }
+      t = x.args[1];
+    }
+    return 0;
+  }
+  static bool IsVerb(uint32_t h) { const Term& x = terms.Get(h); return x.k == TK::Sym && ((x.s && tree.BranchNode(tree.senses[x.s].node) == CORE(action)) || (!x.s && syms.Name(x.v).ends_with("*"))); }
+  //The same with who and what filled in: PAST(saying(the(mouse))) => PAST(saying(@7, q))
+  static uint32_t SaidSo(uint32_t t, uint32_t who, uint32_t q) {
+    Term x = terms.Get(t);
+    if (x.k != TK::App) { return t; }
+    if (IsVerb(x.args[0])) { return MkApp(x.args[0], {who, q}); }
+    std::vector<uint32_t> as(x.args.begin() + 1, x.args.end());
+    as[0] = SaidSo(as[0], who, q);
+    return MkApp(x.args[0], as);
+  }
+  std::vector<Piece2> Quotes(std::string text) {
+    for (const char* q : {"\xE2\x80\x9C", "\xE2\x80\x9D"}) { for (size_t p; (p = text.find(q)) != std::string::npos;) { text.replace(p, 3, "\""); } }
+    std::vector<Piece2> out;
+    if (std::ranges::count(text, '"') < 2) { return out; }
+    std::vector<Piece2> ps;
+    for (size_t p = 0; p < text.size();) {
+      size_t a = text.find('"', p), b = a == std::string::npos ? a : text.find('"', a + 1);
+      if (b == std::string::npos) { ps.push_back({false, text.substr(p), ""}); break; }
+      std::string q = text.substr(a + 1, b - a - 1);
+      const bool speech = !q.empty() && std::string(".,!?").find(q.back()) != std::string::npos;
+      if (a > p) { ps.push_back({false, text.substr(p, a - p), ""}); }
+      if (speech) { ps.push_back({true, q, ""}); } else { ps.push_back({false, q, ""}); }
+      p = b + 1;
+    }
+    if (std::ranges::none_of(ps, &Piece2::quote)) { return out; }
+    std::string last;
+    for (size_t i = 0; i < ps.size(); i++) {
+      if (!ps[i].quote) { if (ps[i].text.find_first_not_of(" \t\n") != std::string::npos) { out.push_back(ps[i]); } continue; }
+      std::string who;
+      bool on = false;  //said the mouse, "...: the same goes on after who says it
+      if (i + 1 < ps.size() && !ps[i + 1].quote) {  //after it, up to where its sentence ends
+        std::string& s = ps[i + 1].text;
+        size_t e = s.find_first_of(".!?,");
+        who = Attribution(s.substr(0, e), true);
+        if (!who.empty()) { on = e != std::string::npos && s[e] == ','; s = e == std::string::npos ? "" : s.substr(e + 1); }
+      }
+      if (who.empty() && !out.empty() && !out.back().quote) {  //before it: the last words to a , or :
+        std::string& s = out.back().text;
+        size_t z = s.find_last_not_of(" \t\n");
+        if (z != std::string::npos && (s[z] == ',' || s[z] == ':')) {
+          size_t b = s.find_last_of(".!?", z);
+          b = b == std::string::npos ? 0 : b + 1;
+          who = Attribution(s.substr(b, z - b), false);
+          if (!who.empty()) { s = s.substr(0, b); if (s.find_first_not_of(" \t\n") == std::string::npos) { out.pop_back(); } }
+        }
+      }
+      if (who.empty()) { who = last; }
+      last = who;
+      std::string q = ps[i].text;
+      if (on && i + 2 < ps.size() && ps[i + 2].quote && ps[i + 1].text.find_first_not_of(" \t\n") == std::string::npos) { q += " " + ps[i + 2].text; ps.erase(ps.begin() + i + 1, ps.begin() + i + 3); }
+      out.push_back({!who.empty(), q, who});
+    }
+    return out;
+  }
+  //Looks up what's heard and not known, and reads what the things among it are, before what's told goes on
+  void LookUpAll(Heard& h) {
+    std::vector<std::string> nouns;
+    for (int i = 0; i < h.toks.size(); i++) {
+      if ((KnownWord(h.toks[i]) && !Unlooked(h.toks[i])) || (i > 0 && std::isupper((unsigned char)h.toks[i][0]))) { continue; }
+      if (Bare(h.toks, i) && wordnet.Proper(Lower(h.toks[i]))) {  //john: someone (the john: a kind), read as a name
+        h.toks[i][0] = std::toupper((unsigned char)h.toks[i][0]);
+        continue;
+      }
+      if (i == 0 && std::isupper((unsigned char)h.toks[i][0]) && std::ranges::any_of(world.ents, [&](const Entity& e) { return e.name && syms.Name(terms.Get(e.name).v) == h.toks[i] + "*"; })) { continue; }  //Goldilocks woke up: whoever is called that, not the plant
+      uint32_t n = LookUp(h.toks[i]);
+      if (n && !defining && tree.BranchNode(n) == CORE(noun)) { nouns.push_back(h.toks[i]); }
+    }
+    for (const std::string& w : nouns) { ReadDefinition(w); }  //what a pig is, before the story goes on
+  }
+  std::vector<Reading> Quoted(const Piece2& p, bool learn) {
+    std::vector<Reading> rs;
+    if (curious) { Heard w = ::Hear(p.who + ". " + p.text); LookUpAll(w); }
+    const uint32_t by = Meaning(p.who);
+    uint32_t who = Sayer(by);
+    for (Heard h = ::Hear(p.text); !h.Done();) {
+      Reading r = ::Read(h.Next(), false, learn);
+      Parser::stanceOf = 0;
+      Parser::politeOf = false;
+      if (r.full && who) {
+        world.heard = r.toks;
+        uint32_t q0 = r.terms[0];
+        if (uint32_t vc = World::VerbClause(by); vc && World::NodeOf(World::Head(vc)) == CORE(asking)) {  //the hen asked, "Can you lay eggs?": a question, not that he lay some
+          if (auto it = Parser::literal.find(q0); it != Parser::literal.end()) { q0 = it->second; }
+        }
+        world.Quote(who, [&](uint32_t id, uint32_t q) { return SaidSo(by, who = id, q); }, q0);
+      }
+      if (r.full) { rs.push_back(r); }
+    }
+    return rs;
+  }
+
   std::vector<Reading> Understand(const std::string& text, bool learn = false, bool verbose = false) {
     std::vector<Reading> rs;
+    if (std::vector<Piece2> ps = Quotes(text); !ps.empty()) {  //"Let me go," said the mouse (QUOTES)
+      for (const Piece2& p : ps) { for (Reading& r : p.quote ? Quoted(p, learn) : Understand(p.text, learn, verbose)) { rs.push_back(r); } }
+      return rs;
+    }
     /*for (const std::vector<std::string>& toks : Sentences(text)) {  //split at . ! ?
       if (curious) { for (int i = 0; i < toks.size(); i++) { if (!KnownWord(toks[i]) && (i == 0 || !std::isupper((unsigned char)toks[i][0]))) { LookUp(toks[i]); } } }
       rs.push_back(::Read(toks, verbose, learn));
@@ -458,6 +597,7 @@ struct Tai {
     } stretch(*this);
     std::shared_ptr<Ops>& pending = stretch.pending;
     Heard h = ::Hear(text);  //no sentence marks: the parse finds where each ends (Parser.h SEGMENTING)
+    World::moralSaid = [this](const World::Moral& m) { return MoralSaid(m); };  //what is the moral of the story? (MORALS)
     World::musing = [this]() { return Musing(); };  //what are you thinking about? (THINKING)
     Parser::nameSex = [this](uint32_t n) -> char {  //John, he ran: said back with he (World GENDER, else WordNet's)
       if (uint32_t id = world.Latest([&](const Entity& e) { return e.name == n; })) { return world.Sex(world.ents[id]); }
@@ -467,19 +607,7 @@ struct Tai {
     World::math = [this](uint32_t t) { Math m(world); m.style = mathStyle; return m.Prove(t); };  //proofs (Math.h), said in mathStyle
     World::lookup = nullptr;  //reasoning looks words up only while reading (PREDICTION: hungry, a need to eat)
     if (curious) { World::lookup = [this](const std::string& w) { return LookUp(w); }; }
-    if (curious) {  //look up first: unknown words would be read as guesses when finding the sentences
-      std::vector<std::string> nouns;
-      for (int i = 0; i < h.toks.size(); i++) {
-        if ((KnownWord(h.toks[i]) && !Unlooked(h.toks[i])) || (i > 0 && std::isupper((unsigned char)h.toks[i][0]))) { continue; }
-        if (Bare(h.toks, i) && wordnet.Proper(Lower(h.toks[i]))) {  //john: someone (the john: a kind), read as a name
-          h.toks[i][0] = std::toupper((unsigned char)h.toks[i][0]);
-          continue;
-        }
-        uint32_t n = LookUp(h.toks[i]);
-        if (n && !defining && tree.BranchNode(n) == CORE(noun)) { nouns.push_back(h.toks[i]); }
-      }
-      for (const std::string& w : nouns) { ReadDefinition(w); }  //what a pig is, before the story goes on
-    }
+    if (curious) { LookUpAll(h); }  //look up first: unknown words would be read as guesses when finding the sentences
     if (defining && !h.Done()) {  //a gloss is one written definition: read whole if it parses so, else found as speech
       Reading r = ::Read(h.toks, verbose, learn);
       if (r.full) {
@@ -863,7 +991,11 @@ struct Tai {
   }
   static bool Conditions(uint32_t t, Learned::Use& u) {  //feminine nouns, people after a preposition; false if there's more in it than that
     Term x = terms.Get(t);
-    if (x.k == TK::App) { return std::ranges::all_of(x.args, [&](uint32_t a) { return Conditions(a, u); }); }
+    if (x.k == TK::App) {
+      const bool had = u.when.contains("is");
+      bool ok = std::ranges::all_of(x.args, [&](uint32_t a) { return Conditions(a, u); });
+      return ok && !(Learned::ClassOf(x.args[0]) == "determiner" && !had && u.when.contains("is") && u.when["is"] == "thing");  //before a house: one thing, no kind of word
+    }
     if (Learned::Tag(t) == "PLURAL" || Learned::Tag(t) == "POSSESSIVE" || Learned::ClassOf(t) == "determiner") { return true; }
     uint32_t n = Named(t);
     if (!n) { return false; }
@@ -1501,6 +1633,7 @@ struct Tai {
         }
       }
     }
+    if (!s.words.empty() && wordnet.fix.drop.contains(s.words[0] + " " + s.pos + ";u")) { return 0; }  //eye: no colloquialism (Data/wordnet.fix)
     if (auto it = usageMembers.find({s.off, s.pos}); it != usageMembers.end()) { return it->second; }
     for (const Synset::Ptr& p : s.ptrs) {
       if (p.sym != ";u") { continue; }
@@ -1719,6 +1852,7 @@ struct Tai {
       //return {NOT_UNDERSTOOD};
       return {NotUnderstood()};
     }
+    world.Teach();  //what the story comes to (World.h MORALS)
     Wondered();  //why the story's acts were done, thought while reading (World.h OUTCOMES)
     for (size_t i = from; i < world.replies.size(); i++) {
       Speaker sp;
@@ -2053,6 +2187,40 @@ struct Tai {
   /* How much whoever it talks to wants said (World.h LISTENER): 1 as told nothing, less after "you are pedantic",
      more after "you are vague"; what's optional (a proof's citations) is said by it */
   float Detail() const { return world.Detail(); }
+
+  /******************** MORALS ***********************/
+  /* What the last story told teaches (World.h MORALS), the surest first, said by Data/morals.txt; whys: the facts
+     that show each */
+  std::map<std::string, std::string> morals;  //lesson => its sentence
+  bool LoadMorals() {
+    std::ifstream in(dir + "/morals.txt");
+    if (!Fail((bool)in, "can't open " + dir + "/morals.txt")) { return false; }
+    std::string line;
+    while (std::getline(in, line)) {
+      size_t c = line.find(": ");
+      if (line.starts_with("//") || c == std::string::npos) { continue; }
+      morals[line.substr(0, c)] = line.substr(c + 2);
+    }
+    return true;
+  }
+  std::string MoralSaid(const World::Moral& m) {
+    if (morals.empty()) { LoadMorals(); }
+    std::string s = morals[m.key];
+    for (auto& [k, w] : {std::pair{std::string("{low}"), m.low}, {std::string("{high}"), m.high}}) {
+      for (size_t p; (p = s.find(k)) != std::string::npos;) { s.replace(p, k.size(), w); }
+    }
+    return s;
+  }
+  std::vector<std::string> Morals(std::vector<std::string>* whys = nullptr) {
+    std::vector<std::string> out;
+    for (const World::Moral& m : world.Lessons()) {
+      out.push_back(MoralSaid(m));
+      std::string w;
+      for (uint32_t f : m.why) { std::vector<bool> said(world.ents.size(), true); w += (w.empty() ? "" : " ") + Say(world.Speakable(f, said)); }
+      if (whys) { whys->push_back(w); }
+    }
+    return out;
+  }
 
   /* This mind's own opinions (World.h OPINIONS: what it predicted or chose while thinking), each said as sure as it
      is, with its confidence range: "The wolf was probably hungry. (0.42..1)" */

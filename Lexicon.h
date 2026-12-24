@@ -652,6 +652,19 @@ struct Lexicon {
     }
     return true;
   }
+  //Too long for -er and -est: three syllables, or two not ending in a weak one (y, er, ow, le): beautiful, careful; not happy, clever
+  bool LongAdjective(const std::string& w) const {
+    if (w.find(' ') != std::string::npos) { return true; }
+    int n = 0;
+    bool was = false;
+    for (int i = 0; i < w.size(); i++) {
+      bool v = std::string("aeiouy").find(tolower(w[i])) != std::string::npos && !(i + 1 == w.size() && w[i] == 'e');
+      n += v && !was;
+      was = v;
+    }
+    bool weak = w.ends_with("y") || w.ends_with("er") || w.ends_with("ow") || w.ends_with("le") || w.ends_with("id") || w.ends_with("et");
+    return n > 2 || (n == 2 && !weak);
+  }
   //w in form (a tag: PAST, PARTICIPLE, ING, PRESENT, PLURAL, COMPARATIVE, SUPERLATIVE) by the endings; w if none fits
   std::string Inflect(const std::string& w, const std::string& form) const { return Inflect(w, form, endings); }
   std::string Inflect(const std::string& w, const std::string& form, const std::vector<Ending>& endings) const {
@@ -1603,6 +1616,16 @@ struct Lexicon {
     return w.substr(0, n - 1);
   }
 
+  //woke, grew: a listed form of a word not known is that word's (wake*, grow*), not a new one; lay is lie's, and lay*'s own
+  void GuessIrregular(const std::string& low, std::vector<LexItem>& items) {
+    auto it = irregular.find(low);
+    if (it == irregular.end()) { return; }
+    for (const Analysis& x : it->second) {
+      if (Known(x.lemma)) { continue; }
+      if (std::ranges::contains(x.tags, syms.Get("PLURAL"))) { AddType(items, "thing", syms.Get(x.lemma + "*"), x, UNKNOWN_W); continue; }
+      for (const char* t : {"action.trans", "action.intrans"}) { AddType(items, t, syms.Get(x.lemma + "*"), x, UNKNOWN_W); }
+    }
+  }
   /* Default rules for words not in the lexicon, from their spelling. A guessed word prints with a * (chuck*): its type
      is a guess, not something the tree knows. Number tokens are read by rule, not guessed, so they get no star */
   void Guess(const std::string& tok, std::vector<LexItem>& items) {
@@ -1611,6 +1634,8 @@ struct Lexicon {
       AddType(items, "numeral", syms.Get(low), {low}, 1);  //2 hours => 2(PLURAL(hour)), the 2 dogs, I counted 419
       return;
     }
+    GuessIrregular(low, items);
+    if (!items.empty()) { return; }
     //if (low.size() > 4 && low.ends_with("ly")) {  //quickly
     for (const GuessRule& g : guesses) {  //a word type guessed whole by its ending (guess adverb 5 ly: quickly)
       if (g.forms.size() != 1 || wtypes.Find(g.forms[0]) < 0 || (int)low.size() < g.min || !low.ends_with(g.ending)) { continue; }
@@ -1721,6 +1746,7 @@ struct Lexicon {
       else if (cls != "adjective" && cls != "adverb") { return; }  //the, of, could, two: closed classes keep their roles
     }
     std::string low = Lower(tok);
+    GuessIrregular(low, items);
     if (irregular.count(low) && !Known(low)) { return; }  //ran, geese: an irregular form keeps the role it inflects
     if (!noun) { GuessNouns(low, items, "**", ROLE_W); }
     if (!verb) { GuessVerbs(low, items, "**", ROLE_W); }

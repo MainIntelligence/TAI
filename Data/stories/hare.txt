@@ -1,0 +1,14 @@
+//? QUESTION => what a reader would answer (written before it was read); = what it answers, required (test section stories)
+//A fable nothing was written for (World.h MORALS): whoever's laughed at comes out on top
+Once upon a time a hare laughed at a tortoise because the tortoise was slow.
+They ran a race. The hare was tired, so he slept under a tree.
+The tortoise walked slowly to the end. The tortoise won the race.
+
+? why did the hare laugh? => because the tortoise was slow
+= The hare laughed at the tortoise once upon a time because the tortoise was slow.
+? why did the hare sleep? => because he was tired
+= The hare slept under the tree because the hare was tired.
+? who won the race? => The tortoise won the race.
+= The tortoise.
+? what is the moral of the story? => You should not laugh at someone because they are slow.
+= You should not laugh at someone because they are slow.

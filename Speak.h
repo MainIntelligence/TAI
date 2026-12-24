@@ -175,6 +175,7 @@ struct Speaker {
     std::string b = Branch(h);
     if (b == "action") { return true; }
     if ((b == "adverb" || b == "preposition" || b == "conjunction" || b == "interjection") && x.args.size() >= 2) { return IsClause(x.args[1]); }
+    if (b == "noun" && x.args.size() == 2 && HasType(x.args[0], "adverb")) { return IsClause(x.args[1]); }  //the bears came home
     if (!Sense(h) && T(h).k == TK::Sym && syms.Name(T(h).v).starts_with("=") && syms.Name(T(h).v).size() > 1) { return true; }  //il faut (CONSTRUCTIONS)
     if (!Sense(h) && T(h).k == TK::Sym && !IsTag(h, "PLURAL") && !IsTag(h, "POSSESSIVE") && !IsTag(h, "GERUND") && !IsNumber(h)) {
       if (x.args.size() == 2 && IsClause(x.args[1])) { return true; }  //a guessed adverb on a clause: happily*(zorp*(she))
@@ -580,6 +581,8 @@ struct Speaker {
 
   //big => bigger, biggest; happy => happier; large => larger
   static std::string Degree(const std::string& w, const std::string& suf) {
+    const char* role = suf == "er" ? "more" : "most";
+    if (!G(role).empty() && lex.LongAdjective(w)) { return Join({std::string(G(role)), w}); }  //the most beautiful (grammar.txt)
     return lex.Inflect(w, suf == "er" ? "COMPARATIVE" : "SUPERLATIVE");  //morphology.txt
     //int n = w.size();
     //if (w.ends_with("e")) { return w + suf.substr(1); }
@@ -863,6 +866,13 @@ struct Speaker {
         return Join({lex.Spell(syms.Name(T(Head(a)).v)), lex.Spell(syms.Name(T(Head(b)).v)), NP(Arg(a, 0))});
       }
     }
+    if (NodeOf(h) == CORE(in_order_to) && n == 2) { return Order("conjoined", {{"left", Clause(x.args[1], DECL)}, {"right", Clause(x.args[2], TO)}}); }  //came to eat the pig
+    if (Sense(h) && BranchNode(h) == CORE(conjunction) && n > 2) {  //John, Mary and Anne: the last two joined by the word, the rest by pauses
+      auto each = [&](uint32_t a) { return IsClause(a) ? Clause(a, DECL) : NP(a, subject); };
+      std::string left = each(x.args[1]);
+      for (int i = 2; i < n; i++) { left += G("comma") + " " + each(x.args[i]); }
+      return Order("conjoined", {{"left", left}, {"conjunction", Word(h)}, {"right", each(x.args[n])}});
+    }
     if (Sense(h) && BranchNode(h) == CORE(conjunction) && n == 2) {
       if (IsClause(x.args[1])) { return Order("conjoined", {{"left", Clause(x.args[1], DECL)}, {"conjunction", Word(h)}, {"right", Clause(x.args[2], DECL)}}); }
       return Order("conjoined", {{"left", NP(x.args[1], subject)}, {"conjunction", Word(h)}, {"right", NP(x.args[2], subject)}});
@@ -913,6 +923,7 @@ struct Speaker {
       //if (Sense(h) && NodeOf(h) == CORE(a)) { mod = Article(rest); }
       if (Sense(h) && NodeOf(h) == CORE(a) && !lex.articles.empty()) { mod = Article(rest); }  //a / an (morphology.txt article; French: un, une by agreement)
       if (BranchNode(h) == CORE(adjective) && T(h).k == TK::Sym && HeardStress() && Marked(t, CORE(contrast_flavor))) { mod = Stressed(mod); }  //the *big* dog: big set against another
+      if (adj && T(x.args[1]).k == TK::Sym && HasType(x.args[1], "pronoun.open")) { return Join({rest, mod}); }  //someone small
       if (adj && !PreAdjective(h)) { return Order("described", {{"adjective", mod}, {"head", rest}}); }  //le chien noir (grammar.txt described)
       return Order("modified", {{"modifier", mod}, {"head", rest}});
     }
@@ -1075,6 +1086,7 @@ struct Speaker {
     uint32_t h = x.args[0];
     if (BranchNode(h) == CORE(preposition) || IsClass(h, "preposition")) {
       std::string o = x.args.size() > 2 ? NP(x.args[2]) : "";
+      if (x.args.size() > 2 && NodeOf(h) == CORE(on_place) && Parser::TimePhrase(x.args[2])) { return o; }  //it broke one day
       return Order("prepositional", {{"head", Word(h)}, {"object", o}});
     }
     if (x.args.size() > 2) { return Order("later", {{"amount", NP(x.args[2])}, {"adverb", Word(h)}}); }  //two hours later
@@ -1542,7 +1554,8 @@ struct Speaker {
     //if (!please.empty() && !trailing) { mid = Join({please, mid}); }
     //Where not and a mid adverb go (grammar.txt order group ...): after the first auxiliary, before a lone verb
     const char* gorder = "group";
-    if (p.neg && mode == COMMAND) { gorder = "group-command-negated"; }
+    if (finite && likely && p.neg && be && lex.HasOrder("group-likely-be")) { gorder = "group-likely-be"; }  //was probably not
+    else if (p.neg && mode == COMMAND) { gorder = "group-command-negated"; }
     else if (finite && likely && p.neg && !be) { gorder = "group-likely"; }
     else if (!finite && p.neg) { gorder = "group-nonfinite-negated"; }
     else if (!p.neg && !be && w.size() == 1) { gorder = "group-one"; }
@@ -1792,7 +1805,9 @@ struct Speaker {
     Term x = T(t);
     if (x.k == TK::App && IsTag(x.args[0], "QUESTION")) { return FindWhOut(x.args[1]); }
     if (x.k == TK::App && (ClauseTag(x.args[0]) || IsClass(x.args[0], "modal"))) { return AskedWh(x.args[1]); }
-    return FindWhOut(t);
+    if (uint32_t w = FindWhOut(t)) { return w; }
+    if (x.k == TK::App && x.args.size() >= 2 && (BranchNode(x.args[0]) == CORE(preposition) || BranchNode(x.args[0]) == CORE(adverb))) { return AskedWh(x.args[1]); }  //what did the dog see in the house?
+    return 0;
   }
 
   //t without its tag g: QUESTION(PAST(x)) => PAST(x)
@@ -1885,9 +1900,11 @@ struct Speaker {
     if (x.k == TK::App) {
       uint32_t h = x.args[0];
       int n = x.args.size() - 1;
+      if (NodeOf(h) == CORE(in_order_to) && n == 2) { return Join({Sentence(x.args[1]), Clause(x.args[2], TO)}); }  //came to eat the pig
       if (BranchNode(h) == CORE(conjunction) && n == 2 && IsClause(x.args[1]) && IsClause(x.args[2])) {
         return Join({Sentence(x.args[1]), Word(h), IsClass(h, "conjunction") ? Sentence(x.args[2]) : Clause(x.args[2], DECL)});
       }
+      if (BranchNode(h) == CORE(conjunction) && n == 1 && IsClause(x.args[1])) { return Join({Word(h), Sentence(x.args[1])}); }  //but he was kind: said on from the last
       if (BranchNode(h) == CORE(interjection)) { return n ? Word(h) + ", " + Sentence(x.args[1]) : Word(h); }  //yes, a hammer is a tool
       if (n == 2 && Sense(h) && IsTag(Head(x.args[1]), "QUESTION") && IsClause(x.args[2])) {  //what happened after the cat ran?
         return Join({Sentence(x.args[1]), Word(h), Clause(x.args[2], DECL)});
@@ -2305,12 +2322,15 @@ inline uint32_t CanonTerm(uint32_t t) {
   }
   //Tags (and modals, not) on a modified clause move out past the modifier: in(PAST(x), y) => PAST(in(x, y))
   std::string b = Speaker::Branch(x.args[0]);
+  //A place that's a thing's name too (home(PAST(run(John))): ran home), as an adverb
+  if (a.size() == 1 && b == "noun" && Speaker::IsClause(a[0])) { b = "adverb"; }
   if (!a.empty() && (b == "preposition" || b == "adverb") && !Speaker::IsClass(x.args[0], "negation") && !Speaker::HasType(x.args[0], "adverb.wh")) {
     Term in = terms.Get(a[0]);
     if (in.k == TK::App && in.args.size() == 2) {
       uint32_t ih = in.args[0];
       bool lift = Speaker::ClauseTag(ih) && !Speaker::IsTag(ih, "COMMAND");  //QUESTION too: for(QUESTION(x), what)
       lift = lift || Speaker::IsClass(ih, "modal") || (Speaker::IsClass(ih, "negation") && Speaker::IsClause(in.args[1]));
+      lift = lift || (a.size() == 2 && Speaker::HasType(ih, "adverb.wh"));  //at(how(QUESTION(x)), the(end)): how did ... at the end?
       if (lift && Speaker::IsClause(in.args[1])) {
         a[0] = in.args[1];
         return MkApp(ih, {CanonTerm(MkApp(h, a))});

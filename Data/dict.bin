@@ -1,4 +1,4 @@
-TAIDÒ!/* Type tree: the dictionary as one IS-A tree of concepts. Stored as Data/dict.bin; this is its text form
+TAID¦!/* Type tree: the dictionary as one IS-A tree of concepts. Stored as Data/dict.bin; this is its text form
    (./tai -export prints it, ./tai -import file loads it back). Comments are kept.
      word: type, type@weight      (types from types.txt; weight = how expected that use is, default 1)
      = word: types                a synonym: another word for the concept above it, with its own types
@@ -51,32 +51,36 @@ TAIDÒ!/* Type tree: the dictionary as one IS-A tree of concepts. Stored as Da
 barkingaboyerbarkhavingavoiraux.havehave6      //Keeping something going: she kept him waiting
 keepinggarderkeepaction.objingholdingtenirholdlivingvivrehabiterliveresides    //harm: what it does to who it's done to stops their goals (World.h EMOTIONS: fear); harm subject: to the doer
 dyingmourirdieharmsubjectmeeting
-rencontrermeetfallingtomberfall	happeningarriverhappendoingfairedoaux.dousingutiliserusemakingmakeaction.objbarebuilding
+rencontrermeet	happeningarriverhappendoingfairedoaux.dousingutiliserusemakingmakeaction.objbarebuilding
 construirebuildwritingÃ©crirewrite	particlesdown*      //get warm, get emotional: becoming
-gettingobtenirgetaction.predobtainbecomingbecomechangingchange]      //of words (TAI.h TAUGHT IN WORDS): adjectives agree with the noun; qui acts like whom
+gettingobtenirgetaction.predobtainbecomingbecomefallchangingchange]      //of words (TAI.h TAUGHT IN WORDS): adjectives agree with the noun; qui acts like whom
 agreeingagreeactingacttakingprendretakeawayups        //Words of a register (Tree.h REGISTER): the same concept said a certain way, (casual) / (formal) / (rude)
 buyingacheterbuypurchaseb      //benefits: done for who it's done to (World.h EXPLAINING: kind, or wanting something back)
 givingdonneraction.dativegiveaction.shiftbenefitsbackshowingmontrershowhittingfrapperhitbitingmordrebitekillingtuerkillhurtingblesserhurtinjure\      //Breaking a thing, or a thing breaking (my car broke: harm to it, so to whose it is)
 breakingcasserbreakn      //prevents harm: what it's done to is kept from harm (World.h OUTCOMES: the harm it would have come to)
 savingsauversaverescueprevents
-protecting	protÃ©gerprotectcuttingcoupercuteatingmangereatdinedrinkingboiredrinkplayingjouerplayhelpingaiderhelpaction.objcontrolassistworking
+protecting	protÃ©gerprotectcuttingcoupercuteatingmangereatdinedrinkingboiredrinkescapingescape	Ã©chapperbringsfreeK      //triumph: coming out on top (World.h MORALS: the slow tortoise won)
+winningwingagnertriumph      //A hen lays eggs
+layinglayplayingjouerplayhelpingaiderhelpaction.objcontrolassistworking
 travaillerworktryingessayertryaction.controlgoalendingfinirendfinishendsstoppingarrÃªterstopstarting	commencerstartfindingtrouverfindcryingpleurercrylaughingrirelaughmovingbougermoveplaces4      //Opening and closing a door, a window, a box
 openingouvriropen      //Cleaning a house
 cleaningcleanclosingfermercloseshutw      //Putting something somewhere: Mary put the marble in the basket => the marble is in the basket (World.h WORLDS)
 puttingmettreputhidingcacherhidegoingallergocomingvenircomeM          //Coming back (World.h WORLDS: present again, seeing what happens)
 	returningrevenirreturnleavingpartirquitterleavedepartrunningcourirrunwalkingmarcherwalkflyingvolerflyswimmingnagerswimÓ        //Falling from above: what rains has to be up there first (clouds, the sky: weather), so the ground can't
         //rain, and in "it rains" it is the weather, not something said before (World.h Pronoun)
-rainingpleuvoirrainbringswetsnowingneigersnowcolddancingdanserdancesayingdireaction.sentsay?      //Saying what one knows is not so (World.h WORLDS: lies)
+fallingtomberrainingpleuvoirrainwetsnowingneigersnowcolddancingdanserdancesayingdireaction.sentsay?      //Saying what one knows is not so (World.h WORLDS: lies)
 lyingmentirlief      //Claims: said to be so, by the one who claims it (World.h REPORTS: the claimant is its source)
 allegingallegeclaimingclaimtellingracontertellaction.dsentaskingdemanderaskaction.ditransinquiretalkingparlertalkO      //Naming: a story called the three little pigs (World.h LIFE: its title)
 callingappelercallnamingnommernameY      //Admitting a mistake (TAI.h CORRECTIONS): what was said is taken back or replaced
 meaningmeanmisspeakingmisspeakerrorx      //Saying more of what one means (World.h LISTENER: requests: explain more, cite less, stop citing distributivity)
 
 explaining	expliquerexplaincitingciteG      //PRAISE (World.h LISTENER): what reinforces the last thing done
-thanking	remercierthankpraisesingingchantersingfeelingsentirfeelf      //opposite: the verb said for it in irony (World.h ATTITUDE: I love waiting, meaning I hate it)
-lovingaimerloveoppositehatinglikinglike	dÃ©testerhaÃ¯rhateY      //Objecting to: would you mind closing the door? (a request: Parser.h SPEECH ACTS)
+thanking	remercierthankpraisesingingchantersingfeelingsentirfeel       //opposite: the verb said for it in irony (World.h ATTITUDE: I love waiting, meaning I hate it)
+      //Wanting someone who isn't there: Gerda missed Kay
+missingmisslovingaimerloveoppositehatinglikinglike	dÃ©testerhaÃ¯rhateY      //Objecting to: would you mind closing the door? (a request: Parser.h SPEECH ACTS)
 mindingwantingvouloirwantB      //Letting someone do something: let him go, allow him to go
-letting	permettreletallow	expectingexpectneedingneedknowingsavoirknowZ      //What it was told before (World.h LIFE): do you remember the story about the wolf?
+letting	permettreletallow	expectingexpectneedingneedknowingsavoirknowL      //Making someone know: what does the story teach us? (World.h MORALS)
+teachingteach	enseignerlearninglearn	apprendreZ      //What it was told before (World.h LIFE): do you remember the story about the wolf?
 rememberingrememberi      //remedy on a verb: what helps when it isn't so (World.h HINTS): I do not understand => explaining
 understanding
 understand
@@ -99,15 +103,16 @@ modal.willX    //can: some of the time (a dog can be a tool = some dogs are tool
 differencefood
 nourritureapplepommesizebreadpainmassmilklaitwatereauflowerfleurwoodboisgroundsolweathertempsneigecloudnuageskycielmoneyargentdollarcentbooklivreU      //A story told: its own timeline, branched off this mind's life (World.h LIFE)
 storyhistoirecontetalemistakeerreur
-correctionpictureimagecoverballballetoyjouetgamejeubaseballcarvoitureagespeedtreearbreworldmondekindtooloutilbatbattesawscieplacelieuendroithomeadverbhousemaison	residencestoremagasinschoolÃ©cole	bÃ¢timentcavegrotteroompiÃ¨cekitchencuisinebedroomchambregardenjardinfieldchampp        //Where WordNet files roads (way), regions (location) and hills (elevation): places one goes down or up
+correctionpictureimagecoverballballetoyjouetgamejeuracecoursebaseballcarvoitureagespeedtreearbreworldmondekindtooloutilbatbattesawscieplacelieuendroithomeadverbhousemaison	residencestoremagasinschoolÃ©cole	bÃ¢timentcavegrotteroompiÃ¨cekitchencuisinebedroomchambregardenjardinfieldchampp        //Where WordNet files roads (way), regions (location) and hills (elevation): places one goes down or up
 waylocation	elevationhillcollineroadroutestreetruepathcheminriverriviÃ¨res      //What stands between places (World.h PRESENCE): passes what gets through it, sight or sound (none: nothing)
 barrierpassesnonewallmursounddoorportewindowfenÃªtresightfenceclÃ´tureZ      //Time phrases (for two hours, at night) modify events, not things: attaches action
-timeattachessecondsecondespanminutehourheureweeksemainemonthmoisyearannÃ©eandayjournightnuitmomentd      //Units of measure (span: how much one is, as a time unit's): 30 centimeters long, 37 degrees
+timeattachessecondsecondespanminutehourheureweeksemainemonthmoisyearannÃ©eandayjournightnuitmorning	afternooneveningspringsummerautumnwintermomentd      //Units of measure (span: how much one is, as a time unit's): 30 centimeters long, 37 degrees
 unit
 millimeter
 centimetermetermÃ¨tre	kilometer
-kilomÃ¨tregramkilogramdegree„      //wants / avoids: what everything of a kind wants, never told (World.h KIND GOALS): to live; not hungry, thirsty, tired, cold
-animalavoidshungrythirstytiredwantsdogchienmuttchauve-souriscatchatbirdoiseaupersonpersonnepeoplegensfolksmanhommeguywomanfemmechildenfantkidbratgaminmothermÃ¨remomfatherpÃ¨redad~          //Titles said before a name (Mr Smith: Mr(Smith*)): what someone's called, politely, and their sex (World.h GENDER)
+kilomÃ¨tregramkilogramdegreeÖ      //wants / avoids: what everything of a kind wants, never told (World.h KIND GOALS): to live; not hungry, thirsty, tired, cold
+      //Beings of stories: they act, want and feel as people do (World.h Animate)
+creaturemonsterspiritual beinganimalavoidshungrythirstytiredwantsdogchienmuttchauve-souriscatchatbirdoiseaupersonpersonnepeoplegensfolksmanhommeguywomanfemmechildenfantkidbratgaminmothermÃ¨remomfatherpÃ¨redad~          //Titles said before a name (Mr Smith: Mr(Smith*)): what someone's called, politely, and their sex (World.h GENDER)
 titledmisterMrthing.titlemissusMsM              //a married woman's title, and an unmarried one's: they say so
 married titleMrsunmarried titleMiss<            //Titles of a degree or post: no sex (Dr Smith)
 doctor titleDrprofessor title	Professor\            //Said to someone as who they are (yes, sir: VOCATIVE), politely, and their sex
@@ -123,7 +128,9 @@ girlfriend	boyfriendsonfils^          //knows: a field of knowledge everyone o
       //known only by those told of, or whose kind knows it (mathematician: knows math)
 	knowledgecoversmathematicslawspecialT      //What's done for someone: a job, an answer, a step of it (praised: good job)
 jobemploianswerrÃ©ponsestep<      //How much (World.h LISTENER: say more, explain less)
-amountmorelessloicommutativityassociativitydistributivityidempotenceidentity
+amountmorelesse      //Nouns for a class of qualities: what color was it? (names: the class; World.h WHAT WAS TOLD)
+huecolorcolourcouleurnames.      //What a story teaches (World.h MORALS)
+morallessonmoraleloicommutativityassociativitydistributivityidempotenceidentity
 absorption
 definitionvectormatrixfunctioné
   /******************** PRONOUNS ***********************/
@@ -135,15 +142,18 @@ everythingmineyoursÙ      //Question words (types.txt wh): a fronted object f
       //or they ask for the subject (who ate it). wh.det counts or picks a thing: which dog, how much wood
 whatwhwh.detinterjection.exclaimqueque est-ce quiquoice quece quie      //A kind of thing: what kind of dog did you see => QUESTION(PAST(see(you, what kind of(dog))))
 what kind ofwhat sort ofwhat type ofwhich kind of]      //A possessor: whose dog ran => QUESTION(PAST(run(whose(dog)))), the man whose dog ran
-whoserelative.possdontwhichrelativequellequelhow much	adverb.whhow manythatsomeone	quelqu'unrefersc        //subject: the form before a verb (I love her), the name is the object form (she loves me)
-mejemoiIyoutetutoivoushimhehersheusnousweincludesthemlesilseuxleurellestheyeveryonetout le mondewhoquiwhomnothing•
+whoserelative.possdontwhichrelativequellequelhow much	adverb.whhow manythatsomeonepronoun.open	quelqu'unrefersc        //subject: the form before a verb (I love her), the name is the object form (she loves me)
+mejemoiIyoutetutoivoushimhehersheN        //The one the clause is about, again (he saw himself: World::Pronoun)
+himself	reflexiveherselfitself
+themselvesmyselfyourselfusnousweincludesthemlesilseuxleurellestheyeveryonetout le mondewhoquiwhomnobodyno onenothing•
   /******************** ADJECTIVES ***********************/
   //FIX: flat for now. IS-A between properties needs care (happy is not a kind of good)
 F    //of words: feminine nouns, a plural noun (TAI.h TAUGHT IN WORDS)
 femininewordfemininemasculineword	masculine
 pluralwordsingularwordA    //what must be: it is necessary to eat (Parser.h OBLIGATION)
 	necessarynÃ©cessairei    //seeks: a need: a living thing in it acts to get back above baseline (World.h NEEDS): hungry => eat
-affamÃ©seeks	assoiffÃ©fatiguÃ©	beautifulbeauadjective.prelatetruevraiwrongfaux	incorrectmistakensamemÃªmefarœ    //Qualities: an adjective's parent is what it's a value of. Situation model (World.h): a dog said to be small
+affamÃ©seeks	assoiffÃ©fatiguÃ©asleepawakeU    //which one, by its place at the end: the last duckling (first is a number: 1st)
+lastlatetruevraiwrongfaux	incorrectmistakensamemÃªmeadjective.prefarœ    //Qualities: an adjective's parent is what it's a value of. Situation model (World.h): a dog said to be small
     //is no longer big, and "the big dog" can't be one said to be small
     //RELATIVE (World.h ADJECTIVES): said against a kind (a big mouse is a small animal): high or low on the scale
     //against what's typical of the kind it's compared with. A scale that's also a property (size) is measured
@@ -155,7 +165,7 @@ pluralwordsingularwordA    //what must be: it is necessary to eat (Parser.h OBL
 greatgÃ©nial	wonderfulmerveilleuxf        //their own concepts, so irony says back the word heard (what a lovely day: sarcastic:lovely)
 lovelycharmant	fantasticfantastiqueterribleawfulÀ        //Evaluative scales under goodness: a low word said of someone present offends; softened, it's its scale's
         //high word, denied (World.h PERSONALITY: stupid => not very clever)
-intelligencecleverintelligentstupidstupidebeautyprettyjoliuglylaidmannerspolitepolirudekindnessgentilcruelä      //PERSONALITY (World.h PERSONALITY, Data/personality.txt): this mind's traits, each a scale between two poles;
+intelligencecleverintelligentstupidstupidebeauty	beautifulbeauprettyjoliuglylaidmannerspolitepolirudekindnessgentilcruelä      //PERSONALITY (World.h PERSONALITY, Data/personality.txt): this mind's traits, each a scale between two poles;
       //how much of each it has shifts with the situation (math, story, help) and what it's asked (be serious)
 personalityhumorserioussÃ©rieuxfunnydrÃ´le	verbositystraightforward	talkativesociabilityreservedoutgoing
 perception	observant	intuitivewarmthbluntlogical
@@ -170,11 +180,13 @@ resemblingkeepsÊ        //not one, but like one: a fake gun looks like a gun. 
 formerwhenfuturep        //said by someone to be one, not known to be: an alleged thief. Who says so (the claimant) is asked for
 allegedsupposedputativeparityevenodd	divisibleadjective.ppmouillÃ©drysech    //Emotions (World.h EMOTIONS): what events do to someone's goals, said of them (the pig was afraid)
 moodhappyheureuxgladsadtristeafraideffrayÃ©scaredrelieveddisappointeddÃ©Ã§u	surprisedsurprishopefuld      //remedy: what changes it, done by whoever can (World.h HINTS): I am bored => telling a story
-boredconfusedcolorredrougebluebleugreenvertblacknoirwhiteblancyellowjaunej    //A living thing's sex (World.h GENDER): what he and she say; kinds link to one (girl: thing +female)
+boredconfusedredrougebluebleugreenvertblacknoirwhiteblancgreybrownpinkyellowjaunej    //A living thing's sex (World.h GENDER): what he and she say; kinds link to one (girl: thing +female)
 sexmalefemalef    //Whether someone is married (Mrs Smith is; Miss Smith isn't: titles that say it, World::Resolve)
-maritalmarriedmariÃ©	unmarried:
+maritalmarriedmariÃ©	unmarriedt    //Whether someone can go where they like: what getting away brings (World.h EMOTIONS: free at last, glad of it)
+libertylibretrapped:
   /******************** ADVERBS ***********************/
-{    //Stance adverbs: the speaker's attitude to what they say, flavor (stance:fortunately), not content (Speak.h ATTITUDE)
+{    //-er and -est of long adjectives: SUPERLATIVE(beautiful), COMPARATIVE(beautiful) (types.txt), no concept in a meaning
+most_mostadverb.mostmore_adverb.more{    //Stance adverbs: the speaker's attitude to what they say, flavor (stance:fortunately), not content (Speak.h ATTITUDE)
 stance adverb      //glad of it
 fortunatelyadverb.stanceheureusementfeelsluckily      //sorry for it
 unfortunatelymalheureusementsadly'      //saying plainly what they think
@@ -183,11 +195,11 @@ resemblingkeepsÊ        //not one, but like one: a fake gun looks like a gun. 
 	hopefullyk    //Time adverbs place events on the timeline (Context.h): then (after), later (gap), meanwhile (during)
 then
 adverb.seqpuisensuite
-afterwardsafterlateradverb.latergap	meanwhileduringquicklyviteslowly	lentementnow
+afterwardsaftersoonat lastlateradverb.latergap	meanwhileduringquicklyviteslowly	lentementnow
 maintenanthereicionce upon a timefictionU    //Order in time (Context.h, World.h TIMELINE): which house was blown down first?
-firstlastœ    //As prepositions, down and up go along a place (down the road, up the hill), not a pig: so "he blew the house
+firstœ    //As prepositions, down and up go along a place (down the road, up the hill), not a pig: so "he blew the house
     //down the pig ran" is two sentences
-adverb.particleouttherelÃ yadverb.clitic	yesterdayhiertodayaujourd'huitomorrowdemainalsoaussiL    //Correcting what was said (TAI.h CORRECTIONS): actually, the dog slept
+adverb.particleagainencoretogetherensembleouttherelÃ yadverb.clitic	yesterdayhiertodayaujourd'huitomorrowdemainalsoaussiL    //Correcting what was said (TAI.h CORRECTIONS): actually, the dog slept
 actually
 correctingtooadverb.degreemaybe
 peut-Ãªtrelikelye    //probably: what a default says of one of a kind (a sparrow probably flies: almost all birds do)
@@ -197,7 +209,7 @@ peut-Ãªtrelikelye    //probably: what a default says of one of a kind (a sparro
     //(the flavor emphasis on what it's on, settled away: Parser.h Settle)
 onlyadverb.focus	seulementk    //just: an intensifier said for emphasis (I just love it): even's flavor, its own word kept (own-word)
 justi    //Question words asking about the whole question: where did you go => where(QUESTION(PAST(go(you))))
-whereoÃ¹whypourquoihow	wh.degree	wh.mannercomment±    //Approximations: before a number they turn it into a range by a factor (Lexicon.h NUMBERS):
+wherewh.whererelative.placeoÃ¹whypourquoihow	wh.degree	wh.mannercomment±    //Approximations: before a number they turn it into a range by a factor (Lexicon.h NUMBERS):
     //about fifty => 45..55, at least five => 5..7.5..15, up to ten => 0..7..10
 approximatelyapproxpossiblyroughlyaroundnearlyalmostat least	more thanat mostup to	less thanunder
 fewer thanp    //How often (share: the fraction of cases, Belief.h SHARE): a dog is sometimes a tool = some dogs are tools
@@ -207,10 +219,10 @@ fewer thanp    //How often (share: the fraction of cases, Belief.h SHARE): a dog
 determineraunvaluethethisthesethosemymonowneryourtonhisitsournotretheirl    //Quantifiers say how many of a kind (share, Belief.h SHARE): some dogs are tools, all dogs are animals
 somequelquesß    //Quantifiers: before a noun (all dogs), before a noun phrase (all the dogs), after one (I ate it all, the dogs
     //all ran: determiner.float) or alone (I ate all). all(it) is said "it all": after a pronoun (Speak.h)
-alldeterminer.predeterminer.floattouteverychaqueeachbothmanybeaucoup demostb    //almost all: what a rule becomes once it has an exception (birds fly, but a penguin doesn't)
+alldeterminer.predeterminer.floattouteverychaqueeachbothmanybeaucoup deb    //almost all: what a rule becomes once it has an exception (birds fly, but a penguin doesn't)
 
 almost all
-nearly allfewanyotheranotheraucun­    //Numbers (Lexicon.h NUMBERS): each has a value. A multiplier multiplies the number before it (four hundred),
+nearly allfewanyotherdeterminer.inneranotheraucun­    //Numbers (Lexicon.h NUMBERS): each has a value. A multiplier multiplies the number before it (four hundred),
     //a scale also closes a group (four hundred and nineteen thousand = 419 * 1000). More scales are just data.
     //Ordinals and fractions come by rule (four => fourth, fourths); irregular spellings are properties:
     //ordinal first (one => first), fraction half halves (singular, plural pairs; replaces the rule's thirds)
@@ -224,12 +236,14 @@ multiplierthousandmillescalemillionbilliontrilliondozenÒ      //A ratio 
 a couplea fewseveral	a handfula lot?
   /******************** PREPOSITIONS ***********************/
 thanpreposition.thanindansinsideintoonsuraboveau-dessus deoverbelowsousnearprÃ¨s debybesidebehind	derriÃ¨reacrossatbeforeconjunction.subavantaprÃ¨swithavecwithoutsansfromdepourdurationa    //as: in the role of. People use dogs as tools: some dogs are tools (World.h TEACHING, role)
-asroleaboutT    //Per: a rate between two amounts with units (2 cents per cent, 60 km per hour)
+asrole7    //as cold as ice: equalling(cold, ice), as much so
+	equallingadverb.equalaboutT    //Per: a rate between two amounts with units (2 cents per cent, 60 km per hour)
 perbetweenentrecommepreposition.agentpartoÃ s    //A topic said first (as for the dog, it ran: the dog the topic, Parser.h Settle puts it back for the pronoun)
 as for?
   /******************** CONJUNCTIONS ***********************/
 conjunctionandetoroubutmaisbecause	parce queifsiR      //Both ways (World.h RULES): x is even if and only if x is divisible by two
-if and only ifconjunction.postiffalthoughquandwhilecomplementizer@
+if and only ifconjunction.postiffalthoughg    //What an act is for: the wolf came to eat the pig (World::Absorb: the act, and the want it's for)
+in order toconjunction.purposequandwhileconjunction.opencomplementizer@
   /******************** INTERJECTIONS ***********************/
 interjectionhellobonjourhiheywowohyesouiyeahouchM    //yeah right: disbelief, said as agreement (World.h ATTITUDE: sarcastic)
 non
@@ -289,13 +303,13 @@ unstressedv      //emphasis on a clause said by a word (the dog even ran: the di
 willingA      //please said inside a request asked (can you please sit?)
 pleasingG      //a stance said before the verb (the dog luckily ran), not first
 
-mid-stanceenfrµ        èè        èè    dd 	d   
+mid-stanceenfrà        èè        èè    dd 	d   
 t€€€€€€€ø?€€€€€€ˆÖ@€€€€à†¿A    èè   d d      èè  	  
  d   
 t€€€€€€€§@€€€€€€°É@€€€€€€ˆæ@    èè    d   
 t€€€€€€€’@€€€€€€°¹@€€€€€€ˆŞ@    èè   dd d   
 t€€€€€€€§@€€€€€€°Á@€€€€€€ˆŞ@     èè     d !d"   
-t€€€€€€°É@€€€€€€§ì@€€€€€€Æò@   #$% èè 	&'  (d )d İ 
+t€€€€€€°É@€€€€€€§ì@€€€€€€Æò@   #$% èè 	&'  (d )d í 
 t€€€€€€€ø?€€€€€€€Š@€€€€€€°Á@  $ èè 
  *  +,dd -,dd   
 t€€€€€€€ø?€€€€€€Æú@€€€€ìé³ÙA    èè 
@@ -304,218 +318,314 @@ mid-stanceenfrµ        èè        èè    dd 	d   
 t€€€€€€€Š@€€€€€€€§@€€€€€€ˆÖ@   # èè   6  !7d "82 #9d $:d   
 t€€€€€€Æú@€€€ÀÎ¬ğA€€€€âŞöA    èè ;%<  &=d '>d   ? @
 t€€€€€€€ø?€€€€€€€§@€€€€à†¿A  èè  (A  )Bd *Cd2   
-t€€€€€€€§@€€€€€€ˆÎ@€€€€€€Æâ@  èè  +D  ,Ed -Fd"   
-tš³æÌ™³æÜ?€€€€€€€ø?€€€€€€€§@  èè  .G  /H2 0Id     èè  1J  2Kd 3LMd     èè  4N  5Od 6Pd  ¯   èè  7Q  8RdS2   
-t€€€€€€€§@€€€€€€ˆÖ@€€€€à†¿A  # èè  9T  :Ud ;Vd     èè  <W  =Xd >Yd2  ¡{ 
-t€€€€€€€§@€€€€€€°É@€€€€€€ˆæ@ Z [ #% èè \?]  @^d A_`dd Bad     èè  Cb  Dc`dd     èè  Ed  Fedd     èè fGg  Hhd     èè  Ii  Jjd     èè  Kk  Lld Mmd   Z n[o èè pNq  Ord Psd Qtd     èè uRv  Swxdd Tyzdxdd   {  
-t€€€€€€€ø?€€€€€€€’@€€€€€€€§@ Z n|o # èè  U}  V~xdd Wzdxdd     èè   X€  Yd Z‚d   ?  
-tš³æÌ™³æÜ?€€€€€€€ø?€€€€€€€’@  # èè !  [ƒ  \„d2 ]…d2 İ 
-tš³æÌ™³æÜ?€€€€€€€ø?€€€€€€€’@  $ èè " ^†  _‡d `ˆd   ?   èè # a‰  bŠd c‹d2 dŒd   ?   èè $e  fdd gdd   ?   èè %‘h’  i“d j”d k•d   – ? èè & l—  m˜d n™d   – ? èè ' oš  p›d qœd   
-t€€€€€€€ø?€€€€€€€’@€€€€€€°Á@  # èè ( r  sdd tŸdd u d İ’ ?  
-t€€€€€€€¯@€€€€€€°É@€€€€€€ˆÖ@  $# èè ) v¡  w¢dd x£dd" İ– 
-t€€€€€€€Š@€€€€€€€¯@€€€€€€ˆÎ@  $ èè * y¤  z¥d {¦dd   
-t€€€€€€°¹@€€€€€€ˆÖ@€€€€€€ˆæ@   èè + |§  }¨d2 ~©d2"S2ª2 «d2   {   èè , €¬  ­d ‚®d"   
-t€€€€€€°Á@€€€€€€ˆæ@€€€€€€Æò@  % èè - ƒ¯  „°2 …±²d2   ³   èè . †´  ‡µdd ˆ¶dd ‰·dd   ¸  
-t€€€€€€€ø?€€€€€€€§@€€€€€€°Á@  èè / Š¹  ‹ºdd Œ»dd   ¸  
-t€€€€€€€ø?€€€€€€€Š@€€€€€€€§@  èè 0 ¼  ½d2 ¾²d22     èè 1 ¿  ‘Àd ’Ád22     èè 2 “Â  ”Ãd •Äd     èè 3 –Å  —Æd ˜Çd     èè 4 ™È  šÉd2 ›Êd2x2   
-t€€€€€€€ø?€€€€€€°Á@€€€€€€Æú@ Ë    èè 54ÌœÍ  Îd Ïd     èè 64ĞŸÑ   Òd     èè 74 ¡Ó  ¢Ôd £Õd ¤Öd     èè 84×¥Ø  ¦Ùxd §Úxd   Z n[oË   èè 98 ¨Û  ©Üdx2 ªİxdd2     èè :4 «Ş  ¬ßd ­àd   
-t€€€€€€€ø?€€€€€€ˆÆ@€€€€€€Æú@  èè ;: ®á  ¯âd °ãd     èè <;ä±å  ²æd ³çd2     èè =: ´è  µéd ¶êd ·ëdd ¸ìd     èè >: ¹í  ºîd »ïd   
-t€€€€€€€§@€€€€€€°Á@€€€€€€ˆŞ@  èè ?: ¼ğ  ½ñd ¾òd"   
-t€€€€€€€§@€€€€€€ˆÆ@€€€€€€Æâ@  èè @: ¿ó  Àôd Áõd İ 
-t€€€€€€€ø?€€€€€€€§@€€€€€€ˆÖ@  èè A: Âö  Ã÷d Äød   
-t€€€€€€°¹@€€€€€€ˆÎ@€€€€€€ˆŞ@  èè B:ùÅD  ÆEd ÇFd   
-t€€€€€€€ø?€€€€€€€Š@€€€€€€Æú@  èè CB Èú  Éûd Êüd š ı ş
-t€€€€€€°¹@€€€€€€ˆÖ@€€€€€€Æú@  èè DB Ëÿ  Ì€d Íd š ı ‚
-t€€€€€€°Á@€€€€€€ˆŞ@€€€€€€Æú@  èè E4 Îƒ  Ï„d Ğ…d"   
-t€€€€€€€¯@€€€€€€°É@€€€€€€Æâ@  èè F Ñ†  Ò‡dˆdx2 Ó‰dˆd   
-t€€€€€€€ø?€€€€€€€§@€€€€€€ˆæ@  $ èè GFŠÔ‹  ÕŒd Öd     èè HF×  Øˆdd     èè IF Ù‘  Ú’ˆdd"     èè JF Û“  Ü”xd2 İ•zdxd2ªd–d     èè KF Ş—  ß˜dx2 à™dš2ªd á›d     èè LF âœ  ãd äd   
-t€€€€€€€§@€€€€€€°Á@€€€€€€ˆŞ@  èè MFŸå   æ¡dš2 ç¢šd2 İ   èè NF è£  é¤šd2 ê¥šd2 İ   èè OF¦ë§  ì¨dˆd     èè PF í©  îªd   «   èè QF¬ï­  ğ®dx2ˆ2 ñ¯ddˆ2     èè RF ò°  ó±d2     èè SF²ô³  õ´d öµd   ¶   èè TF ÷·  ø¸dd ù¹d2   
-t€€€€€€€§@€€€€€€°¹@€€€€€€ˆÖ@  èè U úº  û»dˆ2 ü¼`ddˆ2   
-t€€€€€€€§@€€€€€€ˆÖ@€€€€à†¿A    èè VU½ı¾  ş¿d²2 ÿÀd²2"   Á Â èè WU €Ã  ¿2 ‚Äd²2   Á Â èè XU ƒÂ  „Åd …Æd †Çd²2     èè YUÈ‡É  ˆ%d     èè Z ‰Ê  ŠËd²d ‹Ìd²dªd   ³  
-t€€€€€€€§@€€€€€€ˆÖ@€€€€à†¿A    èè [ZÍŒÎ  Ï2 ĞSd Ñdªd     èè \Z Ò  ‘Ód²2ªd     èè ]Z ’Ô  “Õd²d     èè ^ ”Ö  •×dˆd –Ødˆd   
-t€€€€€€ˆÖ@€€€€à†¿A€€€€§äàóA    èè _^Ù—Ú  ˜Ûdˆd     èè `^Ü™İ  šŞdˆd2 ›ßdˆd2   à ­ èè a œá  âdˆd ãˆd2   
-t€€€€€€€ø?€€€€€€€§@€€€€€€ˆÖ@  % èè baäŸå   ædˆd2     èè caç¡è  ¢éˆdd £êˆdd     èè daë¤ì  ¥íˆd ¦îˆd2 §ïˆd ¨ğˆd2   ñ   èè ea ©ò  ªóˆdd «ôˆdd     èè f ¬õ  ­öd ®÷dˆS22d   
-t€€€€€€€ø?€€€€€€€’@€€€€€€ˆæ@  èè gf ¯ø  °ùd2 ±úd2S2d   
-t€€€€€€€§@€€€€€€ˆÎ@€€€€€€ˆæ@  èè hfû²ü  ³ı`dd   Z o èè if ´ş  µÿd2 ¶€d2  ¡{ 
-t€€€€€€€§@€€€€€€ˆÎ@€€€€€€ˆæ@  % èè j ·  ¸‚d ¹ƒdˆS22d   
-t€€€€€€€ø?€€€€€€€Š@€€€€€€€§@  èè kj„º…  »†d ¼‡d2d   ˆ ‰ èè l ½Š  ¾‹d ¿Œd   
-t€€€€€€€ø?€€€€€€€€@€€€€€€€§@  èè m À  Ád Âd   
-t€€€€€€€ø?€€€€€€€€@€€€€€€€§@  èè n Ã‘d Äß‘d     èè o’Å“”d Æ•”d   – û¨¸½”ÜÂ?€€€€€€€ğ?€€€€€€€ø?  èè p Ç—”d      èè q È˜”d      èè r É™”d Êš”d     èè s Ë›”d      èè t Ìœ”d      èè u Í”d      èè vÎŸ       èè wv Ï""d    ¡c€€€€€€€¢À€€€€€€€š@€€€€€€À¬@ y  èèèèèè …  èèèèèè èè xw Ğ"d Ñ¢"d     èè yw Ò£"d Ó¤"d   ¥ * èè zy Ô¦"d Õ§"d     èè {w Ö¨"d ×©"d     èè |{ªØ«"d Ù¬"d     èè }{ Ú­"d      èè ~{ Û®"d      èè { Ü¯"d      èè €{ İ°"d ŞŸ"d     èè { ß±"d à²"d     èè ‚{ á³"d â´"d     èè ƒ{ ãµ"d      èè „{ ä@"d      èè …{ å¶"d      èè †{ æ·"d      èè ‡{ ç¸"d      èè ˆ{¹èº"d é»"d     èè ‰{ ê¼"d ë½"d     èè Š{ ì¾"d      èè ‹{ í¿"d      èè Œ{ î¥"d ïÀ"d     èè { ğÁ"d ñÂ"d     èè wÃòÄ"d óÅ"d     èè  ôÆ"d õÇ"d     èè  öÈ"d      èè ‘ ÷É"d      èè ’w øÊ"d ùË"d     èè “’ úÌ"d ûÍ"d   Îlû¨¸½”ÜÒ?û¨¸½”ÜÚ?¸½”ÜŠ®ß?  èè ”’ üÏ"d ıĞ"d   Ñ   èè •w şÒ"d ÿÓ"d   Ñ   èè –w €Ô"d Õ"d   Ñ   èè —w ‚Ö"d ƒ×"d     èè ˜w „Ø"d …Ù"d   Ñ   èè ™w †Ú"d ‡Û"d     èè šw ˆÜ"d ‰İ"     èè ›š Š"d ‹Ş"d   Ñ   èè œš Œß"d à"d     èè š á"d â"d     èè w ã"d ‘ä"d     èè Ÿ ’å"d      èè   “æ"d      èè ¡w ”ç"d •è"d     èè ¢wé–ê"d —ë"d ˜ì"d ™í"d     èè £w šî"d ›ï"d œ«"d   «   èè ¤w ğ"d    «   èè ¥w ñ"d Ÿò"d     èè ¦w  ó"d      èè §w ¡ô"d ¢õ"d  ªÎlû¨¸½”ÜÊ?ì£áõÑğúØ?³æÌ™³æÌé?  èè ¨w £ö"d ¤÷"d   Îlû¨¸½”ÜÂ?š³æÌ™³æä?€€€€€€€ø?  èè ©w ¥ø"d ¦ù"d   
-t€€€€€€°Á@€€€€€€ˆÖ@€€€€€€ˆæ@  èè ª© §ú"d    
-t€€€€€€ˆÖ@€€€€€€åà@€€€€€€§ä@  èè «w ¨û"d ©ü"d   ıt €€€€à†×A€€€€âŞîA Îl€€€€€€€‚@€€€€€€€‰@€€€€€€€Œ@ şv €€€€€€€—@€€€€€€ «@  èè ¬w ªÿ"d «€"d     èè ­w ¬"d ­‚"d     èè ®w ®ƒ"d      èè ¯w ¯„"d °…"d    „ èèèèèè èè °¯ ±†"d ²‡"d  ªÎl³æÌ™³æÌñ?³æÌ™³æÌõ?š³æÌ™³æø?  èè ±¯ ³ˆ"d ´‰"d     èè ²w µŠ"d ¶‹"d ·Œ"d     èè ³² ¸"d2      èè ´² ¹"d º"d »‘"d   ıt €€€€ìé³éA€€€à°ıØ†B Îl€€€€€€€Š@€€€€€€€”@€€€€€€€Ÿ@  èè·èèèèµ² ¼’"d ½“"d     èè ¶² ¾”"d ¿•"d     èè ·² ÀT"d Á–"d     èè ¸² Â—"d Ã˜"d     èè ¹² Ä™"d Åš"d     èè º¹ Æ›"d Çœ"d     èè »¹ È"d É"d     èè ¼² ÊŸ"d Ë "d     èè ½² Ì¡"d Í¢"d     èè ¾²£Î¤"d      èè ¿² Ï¥"d      èè À² Ğ¦"d      èè Á² Ñ§"d Ò¨"d     èè Â² Ó©"d Ôª"d     èè Ã² Õ«"d Ö¬"d     èè Ä² ×­"d Ø®"d     èè Å² Ù¯"d Ú°"d     èè Æw±Û²"d    ³ ´ èè ÇÆ Üµ"d İ¶"d   ³ · èè ÈÆ Ş¸"d ß¹"d   ³ · èè ÉÆ àº"d á»"d   ³ ¼ èè ÊÆ â½"d ã¾"d   ³ ¼· èè Ëw¿äÀ"d åİ"d   Á  èè ÌË æÂ"d çÃ"d   Ät€€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè ÍË èÅ"d éÅ"d   Ät€€€€€€€§@€€€€€€€§@€€€€€€€§@  èè ÎË êÆ"d ëÇ"d   Ät€€€€€€ˆÖ@€€€€€€ˆÖ@€€€€€€ˆÖ@  èè ÏË ìÈ"d íÉ"d   Ät€€€€€ ‘A€€€€€ ‘A€€€€€ ‘A  èè ĞË îÊ"d ïË"d   Ät€€€€€Ğñ¡A€€€€€Ğñ¡A€€€€€Ğñ¡A  èè ÑË ğÌ"d ñÍ"d òÎ"d   Ät€€€€à†¿A€€€€à†¿A€€€€à†¿A  èè ÒË óÏ"d ôĞ"d   Ät€€€€€€Æú@€€€€€€Æú@€€€€€€Æú@  èè ÓË õÑ"d öÒ"d   Ät€€€€€€ˆî@€€€€€€åğ@€€€€€€§ô@  èè ÔË ÷Ó"d øÓ"d   Ät€€€€€€€ø?€€€€€€€’@€€€€€€€§@  èè ÕwÔùÕ"d      èè ÖÕ úÖ"d    ÄlüÓÆ—İÉ˜¨?üÓÆ—İÉ˜¨?üÓÆ—İÉ˜¨?  èè ×Õ û×"d    Älû¨¸½”ÜÂ?û¨¸½”ÜÂ?û¨¸½”ÜÂ?  èè ØÕ üØ"d ıÙ"d   Äl€€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè ÙÕ şÚ"d ÿÛ"d   Äl€€€€€€ĞÇ@€€€€€€ĞÇ@€€€€€€ĞÇ@  èè ÚÕ €Ü"d    ÄwüÓÆ—İÉ˜¨?üÓÆ—İÉ˜¨?üÓÆ—İÉ˜¨?  èè ÛÕ İ"d    Äw€€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè ÜÕ ‚Ş"d    Äc€€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè İwßƒà"d „à"d   ıt €€€€èË¤ËA€€€€§äàûA á âãä‚şÎlüÓÆ—İÉ˜¨?š³æÌ™³æì?€€€€€€€Ÿ@ şv €€€€€€€ø?€€€€€€€Ÿ@ ¡c €€€€€€ ¡@€€€€€€ £@ å 6 èè Şİ …æ"d †ç"d ‡è"d   ıt €€€€èË¤ÓA€€€€ìé³áA Îlš³æÌ™³æä?³æÌ™³æÌñ?³æÌ™³æÌù? şv €€€€€€€€@€€€€€€€š@  èè ßİ ˆ†"d ‰é"d  ¸ÓÎl¸½”ÜŠ®Ï?³æÌ™³æÌá?š³æÌ™³æì?  èè àİ Šê"d ‹ë"d   ıt €€€€ä­•ÕA€€€€§äàãA Îl€€€€€€€è?Í™³æÌ™³î?€€€€€€€ô? şv €€€€€€€ø?€€€€€€€•@  èè áİ Œì"d í"d   ıt €€€€èË¤ËA€€€€ìé³ñA Îlš³æÌ™³æÔ?š³æÌ™³æä?€€€€€€€ü? şv €€€€€€€Š@€€€€€€€Ÿ@  èè âİ î"d ï"d   ıt €€€ÀÎ¬èA€€€€âŞöA Îl€€€€€€€ğ?³æÌ™³æÌı?Í™³æÌ™³€@ şv æÌ™³æÌ™û?€€€€€€€”@  èè ãâ ğ"d ‘ñ" ’ò"d     èè äâ “ó"d ”ô"d •õ"d     èè¹èèèèåâ –ö"d —÷"d     èèºèèèèæâ ˜ø"d ™ù"d šú"d ›û"d œü"d     èè çâ ı"d ş"d Ÿÿ"d     èèºèèèèèâ  €"d ¡"d ¢‚"d     èè¹èèèèéâƒ£„"d      èè êé ¤…  ¥†‡d     èè¹èèèèëé ¦ˆ  §‰‡d     èèºèèèèìëŠ¨‹  ©Œ‡d     èè¼èèèèíë ª  «‡d     èè½èèèèîé¬  ­‘‡d     èè ïé ®’  ¯“‡d     èè ğé”°•–d      èè¹èèèèñé ±—–d      èèºèèèèòâ ²˜"d ³™"d ´š"d     èè óò µ›"d      èèºèèèèôò ¶œ"d      èè¹èèèèõâ ·"d ¸"d     èè¹èèèèöâŸ¹ "d º¡"d   ¢ £ èè ÷â »¤"d ¼¥"d   ¢ ¦ èè øâ ½§"d    ¢ ¨ èè ùâ ¾©"d ¿ª"d   ¢ « èè úâ À¬"d      èèºèèèèûâ Á­"d Â®"d     èèºèèèèüâ Ã¯"d Ä°"d     èè¹èèèèıâ Å±"d Æ²"d     èèºèèèèşâ Ç³"d È´"d     èè¹èèèèÿâ Éµ"d Ê¶"d     èèºèèèè€â Ë·"d Ì¸"d     èè¹èèèèâ Í¹"d Îº"d     èè¹èèèè‚â Ï»"d Ğ¼"d     èèºèèèèƒw Ñ½"d      èè „ƒ Ò¾"d    ¿ À¥ N èè …ƒ ÓÁ"d    ¿ Â¥ Q èè †ƒ ÔÃ"d      èè ‡ƒ ÕÄ"d ÖÅ"d     èè ˆƒÆ×Ç"d      èè ‰ƒÈØÉ"d      èè ŠwÊÙË"d      èè ‹Š Ú¦"d Û¦"d     èè Œ‹ Ü¨"d    Ì à èè Š İ£"d ŞÍ"d   Ì ÄÎÏ   èè Š ß«"d    Ï   èè wĞà®"d      èè  áÑ"d âÒ"d     èè ‘ ãÓ"d äÔ"d     èè ’ åÕ"d      èè “wÖæ×"d      èè ”“ çØ"d      èè •“ èÙ"d      èè –w éÎ"d êÚ"d     èè —– ëÛ"d      èè ˜– ìÜ"d      èè ™– íİ"d      èè š– îŞ"d      èè ›– ïß"d      èè œ– ğà"d      èè – ñá"d      èè w òâ"d      èè Ÿw óã"d      èè  w ôä"d      èè ¡åõæ       èè ¢¡ öçæd ÷èæd     èè £¢éøêæd ùëìd úíæF ûîæ2 üïì2 ığæ2 şñò   ó " èè ¤¢ ÿôæd      èè ¥¢ €õæd      èè ¦¢ öæd      èè §¢÷‚øùdú2û ƒüùd „ıù2 …şùdæ †ÿù ‡€ù     èè ¨¢ˆ‚úd ‰ƒúd Š„úd     èè ©¢ ‹…úd      èè ª¢†Œ‡údˆd ‰ˆd     èè «¢ Š‹dúdù2 Œúd ‹d     èè ¬¢ ‘údùd2      èè ­¢ ’údù2      èè ®¢ “‘‹dæ ”ü‹d     èè ¯¢ •’æd –“æd   ” î èè °¯•—–æd ˜–ìdòd ™—æd š˜æd ›™æd   @ ™ èè ±¯ œšæd ›ìdòd œæd Ÿæd  ædìdòd     èè ²¯ ¡Ÿæd ¢ëì( £íæd ¤ñædòd ¥ æd   ” à@   èè ³¯ ¦¡æd §ïìd ¨îæd ©ñòF ª¢æd   ” à@ ¢ èè ´¯ «£æd ¬¤ædìdòd ­¥æd   ¦ –@ ¥ èè µ¯ ®§æd ¯¨ìd °©æd ±ªæd ²«òd ³¬æF ´­æd   ¦ Ÿ¡ê@ ­ èè ¶¯ µ®æd ¶¯æd     èè ·¯ ·°‹dùd ¸±‹dùd ¹²ùd‹d     èè ¸¡ º³æd      èè ¹´»²       èè º¹µ¼¶²d ½·²d     èè »¹ ¾¸²d ¿¹²d     èè ¼¹ Àº²d Á·²d     èè ½¹ Â»²d Ã¸²d     èè ¾¹¼Ä½²d Å¾²d     èè ¿¹¿Æâ²d ÇÀ²d   Á  èè À¹ Èã²d ÉÂ²d   Á ¡ èè Á¹ Êä²d ËÃ²d   Á  èè Â¹ ÌÄ²d ÍÅÆd     èè Ã¹ ÎÇ²d2      èè Ä¹ ÏÈ²d ĞÉ²d     èè Å¹ ÑÊ²d ÒË²d ÓÌ²d ÔÍ²d   «   èè Æ¹ ÕÎ²d ÖÏÆd     èè Ç¹ ×ƒ²2      èè È¹ ØĞ²d2      èè É¹ÑÙ‹       èè ÊÉÒÚÓ       èè ËÊÔÛÎ     Õ   èè ÌË ÜÖ²d İ×Æd ŞØÆ2 ßÙ²d   Ú   èè ÍË àÛ²d áÜÆd   İ   èè ÎË âŞ²d    İ   èè ÏË ãß²dàd ä×Æ2 åÚ²dàd   Ú   èè ĞÊ æı     Õ   èè ÑĞ çá²d èâÆd   İ   èè ÒĞ éã²dàd êäÆd   Ú   èè ÓĞ ëå²d ìæÆd   İ   èè ÔÊ íş     Õ   èè ÕÔ îç²dd ïè²d   Ú   èè ÖÔ ğé²d ñê²d   İ   èè ×Ê òë     ì ÎÕ   èè Ø× óí²dàd ôíÆd   Ú   èè Ù× õî²d öï²d   İ   èè ÚÊ ÷¡     Õ   èè ÛÚ ø‚²d ùğ²d   İ  à ÓºÁ ]ñ èè ÜÚ úñ²d ûò²d     èè İÚ üó²d ıô²d   Ú   èè ŞÉ şõ     Õ   èè ßŞ ÿö²d €÷Æd   Ú   èè àŞ ø²d ‚ùÆd   İ   èè áŞúƒû²d „ü²d   Ú   èè âŞ …ı²d    Ú   èè ãŞş†ÿ²d ‡€²d   Ú   èè äŞ ˆ²d ‰‚²d   Ú   èè åŞƒŠ„²d ‹…²d   Ú   èè æŞ Œ†²d ‡²d   Ú   èè çŞ ˆ²d ˆ²d ‰²d   İ   èè èŞŠ‘‹     Õ   èè éè ’Œ²d “²d   Ú   èè êè ”²d •²d   İ   èè ëŞ –     Õ   èè ìë —‘²d ˜’Æd   Ú   èè íë ™“²d š”²d   İ   èè îŞ ›•     Õ   èè ïî œ–²d —²d   Ú   èè ğî ˜²d    İ   èè ñŞ Ÿ™     Õ   èè òñ  ƒ²d ¡š²d   Ú   èè óñ ¢›²d £›²d   İ   èè ôÉœ¤   İ   èè õô ¥     Õ   èè öõ ¦Ÿ²d § ²d   İ   èè ÷õ ¨¡²d ©¢²d   Ú   èè øô ª£     Õ   èè ùø «¤²d    İ   èè úø ¬¥²d    Ú   èè ûô ­¦     Õ   èè üû ®§²d    İ   èè ıû ¯¨²d    Ú   èè şô °©     Õ   èè ÿş ±ª²d    İ   èè €ş ²«²d    Ú   èè ô ³¬     Õ   èè ‚ ´­²d µ®²d ¶‚²d   İ   èè ƒ ·¯²d ¸ñ²d ¹°²d   Ú   èè „ô º±     Õ   èè …„ »²²d    İ   èè †„ ¼³²d    Ú   èè ‡ô ½´     Õ   èè ˆ‡ ¾µ²d ¿¶²d   İ   èè ‰‡ À·²d    Ú   èè ŠÉ¸Á¹     Õ   èè ‹Š Âÿ²d   Ú   èè ŒÉºÃ»     Õ   èè Œ Ä¼²d    Ú   èè Œ Å½²d Æ¾²d   Ú   èè Œ Ç¿²d    Ú   èè Œ ÈÀ²d ÉÁ²d   İ   èè ‘Œ ÊÂ²d ËÃ²d   Ú   èè ’Œ ÌÄ²d ÍÅ²d   İ   èè “Œ ÎÆ²d    İ   èè ”Œ ÏÇ²d    İ   èè •¹ÈĞÉ       èè –• ÑÊ     Ë £ÎÇ èè —–ÌÒÍ²d      èè ˜– ÓÎ²d      èè ™– ÔÏ²d    Ë £ÎÇÁ èè š– Õö²d    Ë £Ç èè ›• ÖĞ       èè œ›Ñ×Ò²d    Ó ¾ èè › ØÔ²d    Ó Ô èè • Ù’       èè ŸÕÚÖ²d Û×²d     èè   ÜØ²d      èè ¡¹ İÙ     Õ   èè ¢¡ ŞÚ²d      èè £¡ ßÛ²d      èè ¤¹ àÜ²dİd      èè ¥¹ áş²d âŞ²d     èè ¦¹ ãß²d äà²d     èè §¹áåâ     Õ   èè ¨§ æã²d çä²d èå²d     èè ©§ éæ²d êç²d     èè ª§ ëè²d ìé²d íê²d     èè «§ îë²d      èè ¬§ ïì²d ğí²d     èè ­§ ñî²d òï²d     èè ®§ óğ²d      èè ¯§ñôò²d    à “ê èè °§ õó²d    à ­ èè ±¹ öô       èè ²± ÷õ²d øö²d     èè ³± ù÷²d úø²d     èè ´± ûù²d üú²d     èè µ± ıû²d şü²d     èè ¶± ÿı²d €ş²d     èè ·± ÿ²d ‚€²d     èè ¸¹ƒ‚     Õ   èè ¹¸ „ƒ²d"2      èè º¸ …„²d"2      èè »¹…††     Õ   èè ¼» ‡‡²d ˆˆ²d     èè ½» ‰‰²d      èè ¾ŠŠ       èè ¿¾‹‹Œ       èè À¿Œd d   ‘ ã èè Á¿ ’d    ‘ ã èè Â¿“”d •d   ‘ æ èè Ã¿ ‘–d    ‘ æ èè Ä¿—’˜d      èè Å¿ “™d      èè Æ¿š”›d    ‘ î èè Ç¿œ•d    ‘ ğ èè È¾–Ÿ d —¡ d ˜¢ 2 ™£ d   ¤   èè É¾ š¥¦d    §t€€€€€€€§@€€€€€€ˆÖ@€€€€€€Æú@  èè Ê¾ ›¨ d    ©   èè Ë¾ œªd «d     èè Ì¾ ¬d Ÿ­d     èè Í¾  ®d ¡¯d     èè Î¾ ¢°d £±d     èè Ï¾ ¤²d    ³   èè Ğ¾´¥µd      èè Ñ¾ ¦¶d      èè Ò¾·§[¸d´d   ²   èè Ó¾ ¨o¸d´d   ²   èè Ô¾ ©n¸d      èè Õ¾ ª|¸d      èè Ö¾ «¹¸d      èè ×¾ ¬ºd ­»d ®¼½2     èè Ø¾ ¯¾d °¿d     èè Ù¾ ±Àd ²Ád     èè Ú¾ ³Âd ´Ãd     èè Û¾ µÄd ¶Åd     èè Ü¾Æ·Çd    È   èè İ¾ ¸ÉdÊ2      èè Ş¾ ¹Ëd ºÌd   Í š³æÌ™³æì?š³æÌ™³æì?š³æÌ™³æì?  èè ß¾Î»Ïd ¼Ğd   Í €€€€€€€ô?€€€€€€€ô?€€€€€€€ô? Ñ   èè à¾ ½Òd ¾Ód   ¶   èè á¾ ¿ÔÊd ÀÕÊd     èè âá ÁÖdÊd      èè ã¾ Â×Êd      èè ä¾ ÃØÙd ÄÚÙd     èè å¾ÛÅÜİd ÆŞİd Çßİd Èàİd     èè æ¾áÉâãd Êäãd     èè ç¾åËÚãd ÌÏãd Íæãd     èè è¾çÎèd Ïéd     èè é¾ Ğêd Ñëd     èè ê¾ Òìdídîd Óïd     èè ë¾ğÔñd    ò Í™³æÌ™³ö?€€€€€€€ø?š³æÌ™³æø?  èè ì¾ Õód Öôd   Í š³æÌ™³æì?š³æÌ™³æì?š³æÌ™³æì? Ñ   èè í¾ ×õd´d    ò Í™³æÌ™³ö?€€€€€€€ø?š³æÌ™³æø?  èè î¾ Øöd Ù÷d   ò ³æÌ™³æÌõ?æÌ™³æÌ™÷?€€€€€€€ø? Ñ   èè ï¾ Úød    ò €€€€€€€ø?€€€€€€€ü?€€€€€€€„@  èè ğ¾ Ûùd    ò €€€€€€€ø?š³æÌ™³æü?€€€€€€€„@  èè ñ¾ Üúd İûd   ò  š³æÌ™³æô?€€€€€€€ø?  èè ò¾ Şüd ßıd àşd   ò  æÌ™³æÌ™ó?€€€€€€€ø?  èè ó¾ÿá€	       èè ôó â	‚	d ãƒ	‚	d   – €€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè õó ä„	‚	d å…	‚	d   – š³æÌ™³æä?€€€€€€€ğ?€€€€€€€ø?  èè öó æ†	‚	d    –      èè ÷ó ç‡	‚	d èˆ	‚	d   – û¨¸½”ÜÂ?³æÌ™³æÌé?®…×ÇÂë÷?  èè øó é‰	‚	d    – €€€€€€€ğ?š³æÌ™³æô?€€€€€€€ø?  èè ùó êŠ	‚	d ë‹	‚	d ìŒ	‚	d   – üÓÆ—İÉ˜¨?š³æÌ™³æÔ?³æÌ™³æÌé?  èè ú	í	       èè ûú î		d ï		d ğÎ	d   ‘	 €€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè üú ñ’		d òë	d     èè ıú ó“		dæ2 ôğ	d     èè şú õ‘	d öğ	d     èè ÿú ÷”		dæ2      èè €ú ø•		dæ2      èè ú ù–		d ú—		d   ˜	 – èè ‚ú û™		d üš		d   ˜	 š èè ƒú ı›		dæ ş	d   ˜	 Ÿ èè „ú ÿ¡	d €	2   ˜	 ¢ èè …ú œ		d ‚	   ˜	 ê èè †ú ƒ		d „		d   ˜	 ¥ èè ‡ú …Ÿ		d †«	d   ˜	 ­ èè ˆú 	‡¡		d ˆ¢		d   – û¨¸½”ÜÂ?³æÌ™³æÌé?®…×ÇÂë÷?  èè ‰ú£	‰¤		d¥	d¦	dæ2 Š§		d   – €€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè Š‰ ‹¨		d Œ©		d     èè ‹‰ ª		d¦	2æ      èè Œú «		d¥	d¦	dæ2      èè ú ¬		d ­		d   – š³æÌ™³æä?€€€€€€€ğ?€€€€€€€ø?  èè ú ‘®		d    – €€€€€€€ğ?€€€€€€€ô?€€€€€€€ø?  èè ú¯	’°		d “±		d   – š³æÌ™³æô?æÌ™³æÌ™÷?®…×ÇÂë÷?  èè ú ”²		d    – üÓÆ—İÉ˜¨?š³æÌ™³æÜ?³æÌ™³æÌé?  èè ‘ú •³		d      èè ’ú –´		d      èè “’ —µ		d      èè ”ú ˜	d ™¶		d   –      èè •ú·	šÄ	d    · €€€€€€€€@€€€€€€€ˆ@€€€€€€€‘@  èè –• ›¸	¹	d    ‘	      èè —• œº	¹	d 	¹	d   »	 µ‘	 €€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè ˜• ¼	¹	d Ÿ½	¹	d   ¾	 ¿	À	»	 Â‘	 €€€€€€€€@€€€€€€€€@€€€€€€€€@  èè ™•  Á	¹	d ¡Â	¹	d   »	 Ã	‘	 €€€€€€€„@€€€€€€€„@€€€€€€€„@  èè š• ¢Ä	¹	d £Å	¹	d   ¾	 Æ	Ç	È	É	‘	 €€€€€€€ˆ@€€€€€€€ˆ@€€€€€€€ˆ@  èè ›• ¤Ê	¹	d ¥Ë	¹	d   »	 Ì	‘	 €€€€€€€Š@€€€€€€€Š@€€€€€€€Š@  èè œ• ¦Í	¹	d §Í	¹	d   ‘	 €€€€€€€Œ@€€€€€€€Œ@€€€€€€€Œ@  èè • ¨Î	¹	d ©Ï	¹	d   ‘	 €€€€€€€@€€€€€€€@€€€€€€€@  èè • ªĞ	¹	d «Ñ	¹	d   »	 Ò	‘	 €€€€€€€@€€€€€€€@€€€€€€€@  èè Ÿ• ¬Ó	¹	d ­Ô	¹	d   »	 Õ	‘	 €€€€€€€‘@€€€€€€€‘@€€€€€€€‘@  èè  • ®Ö	¹	d ¯×	¹	d   ‘	 €€€€€€€’@€€€€€€€’@€€€€€€€’@  èè ¡• °Ø	¹	d ±Ù	¹	d   ‘	 €€€€€€€“@€€€€€€€“@€€€€€€€“@  èè ¢• ²Ú	¹	d ³Û	¹	d   »	 Ü	‘	 €€€€€€€”@€€€€€€€”@€€€€€€€”@  èè £• ´İ	¹	d µŞ	¹	d   ‘	 €€€€€€€•@€€€€€€€•@€€€€€€€•@  èè ¤• ¶ß	¹	d ·à	¹	d   ‘	 €€€€€€€–@€€€€€€€–@€€€€€€€–@  èè ¥• ¸á	¹	d ¹â	¹	d   ‘	 €€€€€€€—@€€€€€€€—@€€€€€€€—@  èè ¦• ºã	¹	d »ä	¹	d   ‘	 €€€€€€€˜@€€€€€€€˜@€€€€€€€˜@  èè §• ¼å	¹	d    ‘	 €€€€€€À˜@€€€€€€À˜@€€€€€€À˜@  èè ¨• ½æ	¹	d    ‘	 €€€€€€€™@€€€€€€€™@€€€€€€€™@  èè ©• ¾ç	¹	d    ‘	 €€€€€€À™@€€€€€€À™@€€€€€€À™@  èè ª• ¿è	¹	d Àé	¹	d   ‘	 €€€€€€€š@€€€€€€€š@€€€€€€€š@  èè «• Áê	¹	d Âë	¹	d   ‘	 €€€€€€€Ÿ@€€€€€€€Ÿ@€€€€€€€Ÿ@  èè ¬• Ãì	¹	d    ‘	 €€€€€€€¢@€€€€€€€¢@€€€€€€€¢@  èè ­• Äí	¹	d    ‘	 €€€€€€À¤@€€€€€€À¤@€€€€€€À¤@  èè ®• Åî	¹	d    ‘	 €€€€€€€§@€€€€€€€§@€€€€€€€§@  èè ¯• Æï	¹	d    ‘	 €€€€€€à¨@€€€€€€à¨@€€€€€€à¨@  èè °• Çğ	¹	d    ‘	 €€€€€€€ª@€€€€€€€ª@€€€€€€€ª@  èè ±• Èñ	¹	d    ‘	 €€€€€€ «@€€€€€€ «@€€€€€€ «@  èè ²• Éò	¹	d Êæ¹	d   ó	  ‘	 €€€€€€À¬@€€€€€€À¬@€€€€€€À¬@  èè ³• Ëô	¹	d Ìõ	¹	d   ó	  ö	  ‘	 €€€€€€ĞÇ@€€€€€€ĞÇ@€€€€€€ĞÇ@  èè ´• Í÷	¹	d    ó	  ö	  ‘	 €€€€€¡—A€€€€€¡—A€€€€€¡—A  èè µ• Îø	¹	d    ó	  ö	  ‘	 €€€€Ğ¬óæA€€€€Ğ¬óæA€€€€Ğ¬óæA  èè ¶• Ïù	¹	d    ó	  ö	  ‘	 €€€ÊÒÆ¶B€€€ÊÒÆ¶B€€€ÊÒÆ¶B  èè ·• Ğú	¹	d    ó	  ‘	 €€€€€€€”@€€€€€€€”@€€€€€€€”@  èè ¸•û	Ñü		d Òı		d   ó	  ş	  ÿ	 €
-‘	 û¨¸½”ÜÂ?û¨¸½”ÜÂ?û¨¸½”ÜÂ?  èè ¹•
-Ó‚
-	d Ôƒ
-	d   „
-   èè º•…
-Õ†
-¹	d    Â  ‘	 €€€€€€€€@€€€€€€€€@€€€€€€€„@  èè »• Ö‡
-¹	d    ‘	 €€€€€€€€@€€€€€€€„@€€€€€€€Š@  èè ¼• ×ˆ
-¹	d    ‘	 €€€€€€€„@€€€€€€€Š@€€€€€€€‘@  èè ½• Ø‰
-¹	d    ‘	 €€€€€€€„@€€€€€€€Š@€€€€€€€@  èè ¾• ÙŠ
-¹	d    Â  ‘	 €€€€€€€’@€€€€€€€Ÿ@€€€€€€ĞÇ@  èè ¿‹
-Ú´       èè À¿ ÛŒ
-
-d      èè Á¿ Ü
-´d İ
-´d     èè ÂÁ Ş
-´d      èè ÃÁ ß‘
-´d      èè Ä¿ à’
-´d á“
-´d     èè Å¿ â”
-´d ã•
-´d     èè ÆÅ ä–
-´d      èè Ç¿ å—
-´d      èè ÈÇ æı´d ç˜
-´d     èè É¿ è™
-´d²2 éš
-´d     èè ÊÉ ê›
-´d      èè ËÉ ëœ
-´d      èè Ì¿ ì
-´d í
-´d     èè Í¿ îŸ
-´d      èè Î¿ ï 
-´d      èè Ï¿ ğ¡
-´d¢
-d ñ£
-´d     èè Ğ¿ ò¤´d¢
-d ó¤
-´d     èè Ñ¿ ô¥
-´d õ¦
-´d     èè Ò¿ ö§
-´d ÷¨
-´d     èè Ó¿ ø©
-´d ùª
-´2     èè Ô¿ úÀ´d û«
-´d   ¬
-   èè Õ¿ üÂ´d ıª
-´d     èè Ö¿­
-ş®
-´d    ¯
-   èè ×¿ ÿ°
-´d    ò Í™³æÌ™³ö?€€€€€€€ø?š³æÌ™³æø?  èè Ø¿±
-€	²
-´d      èè Ù¿ 	³
-´d ‚	´
-´d     èè Ú¿ ƒ	Ä´2 „	µ
-´2     èè Û¿ …	›
-¶
-d †	·
-¶
-d     èè Ü¿ ‡	¸
-´d ˆ	¹
-´d     èè İ¿º
-‰	»
-´d      èè Ş¼
-Š	½
-       èè ßŞ ‹	¾
-½
-d Œ	¿
-½
-d     èè àŞ 	À
-½
-d 	Á
-½
-d     èè áŞ 	Â
-½
-d 	Ã
-½
-d     èè âŞ ‘	Ä
-¢
-d ’	Å
-¢
-d     èè ãŞ “	Æ
-¢
-d ”	Ç
-¢
-d     èè äãÈ
-•	É
-Ê
-d –	Ë
-¢
-d     èè åŞ —	Ì
-¢
-d      èè æŞ ˜	Ó¢
-dd ™	Í
-¢
-dd     èè çŞ š	Î
-¢
-d      èè èŞ ›	×¢
-2      èè éŞ œ	‘Ï
-2 	üÏ
-2     èè êĞ
-	Ñ
-       èè ëê Ÿ	Ò
-Ñ
-d  	Ó
-Ñ
-d     èè ìë ¡	Ô
-Ñ
-d      èè íë ¢	Õ
-Ñ
-d      èè îê £	Ö
-Ñ
-d      èè ïê ¤	×
-Ñ
-d ¥	×
-Ñ
-d     èè ğê ¦	Ø
-Ñ
-d §	Ù
-Ñ
-d ¨	Ú
-Ñ
-d     èè ñê ©	Û
-Ñ
-d      èè òêÜ
-ª	Ñ
-2 «	İ
-Ñ
-d ¬	Ş
-Ñ
-d     èè óêß
-­	à
-Ñ
-d ®	á
-Ñ
-d   «   èè ôê ¯	â
-Ñ
-d²2 °	ã
-Ñ
-d²2   «   èè õêä
-±	å
-Ñ
-d    ¶   èè öê ²	æ
-Ñ
-d    ¶   èè ÷ç
-³	è
-       èè ø÷é
-´	ê
-       èè ùø µ	ë
-       èè úù ¶	¹       èè ûù ·	·       èè üø ¸	ì
-       èè ıü ¹	í
-       èè şü º	î
-       èè ÿü »	ï
-       èè €÷ ¼	ğ
-ñ
-d      èè ÷ ½	ò
-®d ¾	ó
-ô
-d     èè ‚÷ ¿	¸
-õ
-d      èè ƒ À	ö
-       èè „ƒ Á	÷
-ö
-d      èè …ƒ Â	‚
-ö
-d      èè †ƒ Ã	ø
-ö
-d      èè ‡ù
-Ä	ú
-       èè ˆ‡û
-Å	ü
-       èè ‰ˆ Æ	ı
-       èè Šˆ Ç	ş
-       èè ‹ˆ È	ÿ
-       èè Œˆ É	€       èè ˆ Ê	       èè ˆ Ë	–       èè ˆ‚Ì	ƒ       èè ˆ„Í	…     † ‡ˆ èè ‘ˆ Î	‰       èè ’ˆ Ï	˜     † Š‹Œ èè “ˆĞ	       èè ”“Ñ	‘       èè •“’Ò	“       èè –“”Ó	•       èè —“–Ô	—       èè ˜ˆ Õ	˜       èè ™ˆ™Ö	š       èè š‡›×	œ       èè ›šØ	       èè œšŸÙ	        èè š¡Ú	¢       èè š£Û	¤       èè Ÿš¥Ü	¦       èè  š İ	§       èè ¡š Ş	¨       èè ¢š©ß	ª       èè £š«à	¬       èè ¤š­á	®       èè ¥š¯â	°       èè ¦š±ã	²       èè §š³ä	´       èè ¨šµå	¶       èè ©š·æ	¸       èè ªš¹ç	º       èè «š»è	¼       èè ¬š½é	¾       èè ­š¿ê	À       èè ®šÁë	Â       èè ¯šÃì	Ä       èè °šÅí	Æ       èè ±šÇî	È       èè ²šÉï	Ê       èè ³šËğ	Ì       èè ´šÍñ	Î       èè µšÏò	Ğ       èè  ÑÒ
-!"&),/25:=@LOSVY\_bfimpswz}„‡‹‘”—š¢¦©¬¯²µ¶º½ÀÃÆÉÌÏÒÕÜßãæéğõøûş„…Š•›¢¥¦ª­°µ¸»¾ÁÄÆÊÑÓÕ×Ùïñóõùûıÿƒ…‡‰‹‘•—˜›Ÿ¢¤¦©«­°²´¶·º½¿ÁÃÅÇÉËÍÒÔÖØÚİßáãåçéëíïñòôöøıÿ„†‰‹‘”—™œ¡³¸º¼¿ÂÄÆÈÊÌÎĞÖÛâäê÷ùúûüışƒ„…†‡”–˜™šŸ ¢£¤§¨©¬¯°±²³¶¸ÅÇÉËÍĞÒÖİŞáäèêìïñôöùûı€‚„‡‰‹“•˜š¡£§©¿âäçêìğòøúüş€‚ˆ—˜Ÿ¡£­®°²´¶º¼¾ÀÄÆÇÊÌÏÑÓãåèëïòôöúüş€‚„†ˆŠŒ™Ÿ¡£¥§©«­¯±³µ·¹»ÀÂÊÌİáãçéíñóõ÷ùûı‚	„	†	ˆ	Œ			’	”	™		 	¥	§	«	°	¾	$‘B‘Q‘u‘‘¸‘á‘»‘‡’’•š›’œŸ¢´ ‘Ç‘È‘¨	¬	˜BÓûÙûõûùûûûûƒû‹û—û›ûŸû¢û©û²û´ûºû¿ûÃûÅûÇûÉûÒûÔûÖûÚûßûáûãûçûéûëûíûñûöû‰ûû—ûûÂûÆûÊûĞûÖûÛûäûêûúıûûüûıışÿ„ı…ş‡ı™ıšşıŸş£ı¤ş¨ı©ÿ°ı±ş²ÿ³û
+t€€€€€€€§@€€€€€€ˆÎ@€€€€€€Æâ@  èè  +D  ,E2 -Fd     èè  .G  /Hd 0IJd     èè  1K  2Ld 3Md  µ   èè  4N  5OdP2   
+t€€€€€€€§@€€€€€€ˆÖ@€€€€à†¿A  # èè  6Q  7Rd 8Sd     èè  9T  :Ud ;Vd2  ¦€ 
+t€€€€€€€§@€€€€€€°É@€€€€€€ˆæ@ W X #% èè Y<Z  =[d >\]dd ?^d     èè  @_  A`]dd Ba]d     èè  Cb  Dcdd     èè dEe  Ffd     èè  Gg  Hhd     èè  Ii  Jjd Kkd   W lXm èè nLo  Mpd Nqd Ord     èè sPt  Quvdd Rwxdvdd   y  
+t€€€€€€€ø?€€€€€€€’@€€€€€€€§@ W lzm # èè  S{  T|vdd U}xdvdd     èè  V~  Wd X€d   ?  
+tš³æÌ™³æÜ?€€€€€€€ø?€€€€€€€’@  # èè   Y  Z‚d2 [ƒd2 í 
+tš³æÌ™³æÜ?€€€€€€€ø?€€€€€€€’@  $ èè ! \„  ]…d ^†d   ?   èè " _‡  `ˆd a‰d2 bŠd   ?   èè #‹cŒ  ddd edd   ?   èè $f  g‘d h’d i“d   ” ? èè % j•  k–d l—d   ” ? èè & m˜  n™d ošd   
+t€€€€€€€ø?€€€€€€€’@€€€€€€°Á@  # èè ' p›  qœdd rdd sd í— ?  
+t€€€€€€€¯@€€€€€€°É@€€€€€€ˆÖ@  $# èè ( tŸ  u dd v¡dd" í› 
+t€€€€€€€Š@€€€€€€€¯@€€€€€€ˆÎ@  $ èè ) w¢  x£d2 y¤d   ¥ ¦ èè *§z¨  {©dd |ªdd   «   èè +¬}­  ~®d     èè , ¯  €°d ±dd   
+t€€€€€€°¹@€€€€€€ˆÖ@€€€€€€ˆæ@   èè - ‚²  ƒ³d2 „´d2"P2µ2 …¶d2   y   èè . †·  ‡¸d ˆ¹d"   
+t€€€€€€°Á@€€€€€€ˆæ@€€€€€€Æò@  % èè / ‰º  Š»2 ‹¼½d2   ¾   èè 0 Œ¿  Àdd Ádd Âdd   Ã  
+t€€€€€€€ø?€€€€€€€§@€€€€€€°Á@  èè 1 Ä  ‘Ådd ’Ædd   Ã  
+t€€€€€€€ø?€€€€€€€Š@€€€€€€€§@  èè 2 “Ç  ”Èd2 •É½d22     èè 3 –Ê  —Ëd ˜Ìd22     èè 4 ™Í  šÎd ›Ïd     èè 5 œĞ  Ñd Òd     èè 6 ŸÓ   Ôd2 ¡Õd2v2   
+t€€€€€€€ø?€€€€€€°Á@€€€€€€Æú@ Ö    èè 76×¢Ø  £Ùd ¤Úd     èè 86Û¥Ü  ¦İd     èè 96 §Ş  ¨ßd ©àd ªád     èè :6â«ã  ¬ävd ­åvd   W lXmÖ   èè ;: ®æ  ¯çdv2 °èvdd2     èè <6 ±é  ²êd ³ëd   
+t€€€€€€€ø?€€€€€€ˆÆ@€€€€€€Æú@  èè =< ´ì  µíd ¶îd     èè >=ï·ğ  ¸ñd ¹òd2     èè ?< ºó  »ôd ¼õd ½ödd ¾÷d     èè @< ¿ø  Àùd Áúd   
+t€€€€€€€§@€€€€€€°Á@€€€€€€ˆŞ@  èè A< Âû  Ãüd Äıd"   
+t€€€€€€€§@€€€€€€ˆÆ@€€€€€€Æâ@  èè B< Åş  Æÿd Ç€d í 
+t€€€€€€€ø?€€€€€€€§@€€€€€€ˆÖ@  èè C< È  É‚d Êƒd   
+t€€€€€€°¹@€€€€€€ˆÎ@€€€€€€ˆŞ@  èè D<„Ë…  Ì†d Íad"   
+t€€€€€€€ø?€€€€€€€Š@€€€€€€Æú@  èè ED Î‡  Ïˆd Ğ‰d Ÿ ¥ Š
+t€€€€€€°¹@€€€€€€ˆÖ@€€€€€€Æú@  èè FD Ñ‹  ÒŒd Ód Ÿ ¥ 
+t€€€€€€°Á@€€€€€€ˆŞ@€€€€€€Æú@  èè G6 Ô  Õd Ö‘d"   
+t€€€€€€€¯@€€€€€€°É@€€€€€€Æâ@  èè H ×’  Ø“d”dv2 Ù•d”d   
+t€€€€€€€ø?€€€€€€€§@€€€€€€ˆæ@  $ èè IH–Ú—  Û˜d Ü™d     èè JHšİ›  Şœ”dd     èè KH ß  à”dd"     èè LH áŸ  â vd2 ã¡xdvd2µd¢d     èè MH ä£  å¤dv2 æ¥d¦2µd ç§d     èè NH è¨  é©d êªd   
+t€€€€€€€§@€€€€€€°Á@€€€€€€ˆŞ@  èè OH«ë¬  ì­d¦2 í®¦d2 í   èè PH î¯  ï°¦d2 ğ±¦d2 í   èè QH²ñ³  ò´d”d     èè RH óµ  ô¶d   ·   èè SH¸õ¹  öºdv2”2 ÷»dd”2     èè TH ø¼  ù½d2     èè UH¾ú¿  ûÀd üÁd   Â   èè VH ıÃ  şÄdd ÿÅd2   
+t€€€€€€€§@€€€€€€°¹@€€€€€€ˆÖ@  èè W €Æ  Çd”2 ‚È]dd”2   
+t€€€€€€€§@€€€€€€ˆÖ@€€€€à†¿A    èè XWÉƒÊ  „Ëd      èè YW …Ì  †Íd½2 ‡Îd½2"   Ï Ğ èè ZW ˆÑ  ‰Í2 ŠÒd½2   Ï Ğ èè [W ‹Ğ  ŒÓd Ôd Õd½2     èè \WÖ×  %d     èè ] ‘Ø  ’Ùd½d “Úd½dµd   ¾  
+t€€€€€€€§@€€€€€€ˆÖ@€€€€à†¿A    èè ^]Û”Ü  •İ2 –ŞPd —ßdµd   y   èè _] ˜à  ™ád½2µd     èè `] šâ  ›ãd½d     èè a œä  åd”d æd”d   
+t€€€€€€ˆÖ@€€€€à†¿A€€€€§äàóA    èè baçŸè   éd2xd ¡êd   y   èè ca ¢ë  £ìd”d2 ¤íd     èè daî¥ï  ¦ğd”d     èè eañ§ò  ¨ód”d2 ©ôd”d2   õ ¹ èè f ªö  «÷d”d ¬ø”d2   
+t€€€€€€€ø?€€€€€€€§@€€€€€€ˆÖ@  % èè gfù­ú  ®ûd”d2     èè hfü¯ı  °ş”dd ±ÿ”dd     èè if€²  ³‚”d ´ƒ”d2 µ„”d ¶…”d2   †   èè jf ·‡  ¸ˆ”dd ¹‰”dd     èè k ºŠ  »‹d ¼Œd”P22d   
+t€€€€€€€ø?€€€€€€€’@€€€€€€ˆæ@  èè lk ½  ¾d2 ¿d2P2d   
+t€€€€€€€§@€€€€€€ˆÎ@€€€€€€ˆæ@  èè mkÀ‘  Á’]dd   W m èè nk Â“  Ã”d2 Ä•d2  ¦€ 
+t€€€€€€€§@€€€€€€ˆÎ@€€€€€€ˆæ@  % èè o Å–  Æ—d Ç˜d”P22d   
+t€€€€€€€ø?€€€€€€€Š@€€€€€€€§@  èè po™Èš  É›d Êœd2d     èè q ËŸ  Ì d Í¡d   
+t€€€€€€€ø?€€€€€€€€@€€€€€€€§@  èè r Î¢  Ï£d Ğ¤d   
+t€€€€€€€ø?€€€€€€€€@€€€€€€€§@  èè s Ñ¥¦d Òê¦d     èè t§Ó¨©d Ôª©d   « û¨¸½”ÜÂ?€€€€€€€ğ?€€€€€€€ø?  èè u Õ¬©d      èè v Ö­©d      èè w ×®©d Ø¯©d     èè x Ù°©d      èè y Ú±©d      èè z Û²©d      èè {³Ü´       èè |{µİ""d    ¶c€€€€€€€¢À€€€€€€€š@€€€€€€À¬@ ~  èèèèèè •  èèèèèè èè }| Ş"d ß·"d     èè ~| à¸"d á¹"d   º * èè ~ â»"d ã¼"d     èè €| ä½"d å¾"d     èè €¿æÀ"d çÁ"d     èè ‚€ èÂ"d      èè ƒ€ éÃ"d      èè „€ êÄ"d      èè …€ ëÅ"d ì´"d     èè †€ íÆ"d îÇ"d     èè ‡€ ïÈ"d ğÉ"d     èè ˆ€ ñÊ"d      èè ‰€ ò@"d      èè Š€ óË"d      èè ‹€ ôÌ"d      èè Œ€ õÍ"d      èè €ÎöÏ"d ÷Ğ"d     èè € øÑ"d ùÒ"d     èè € úÓ"d      èè € ûÔ"d      èè ‘€ ü±"d ıÕ"d     èè ’€ şÖ"d ÿ×"d     èè “|Ø€Ù"d Ú"d     èè ”“ ‚Û"d ƒÜ"d     èè •“ „İ"d      èè –“ …Ş"d      èè —| †ß"d ‡à"d     èè ˜— ˆá"d ‰â"d   ãlû¨¸½”ÜÒ?û¨¸½”ÜÚ?¸½”ÜŠ®ß?  èè ™— Šä"d ‹å"d   æ   èè š| Œç"d è"d   æ   èè ›| é"d ê"d   æ   èè œ| ë"d ‘ì"d     èè | ’í"d “î"d   æ   èè | ”ï"d •ğ"d     èè Ÿ| –ñ"d —ò"     èè  Ÿ ˜"d ™ó"d   æ   èè ¡Ÿ šô"d ›õ"d     èè ¢Ÿ œö"d ÷"d     èè £| ø"d Ÿù"d     èè ¤£  ú"d      èè ¥£ ¡û"d      èè ¦| ¢ü"d £ı"d     èè §|ş¤ÿ"d ¥€"d ¦"d §‚"d     èè ¨| ¨ƒ"d ©„"d ª·"d   ·   èè ©| «…"d    ·   èè ª| ¬†"d ­‡"d     èè «| ®ˆ"d      èè ¬| ¯‰"d °Š"d  °ãlû¨¸½”ÜÊ?ì£áõÑğúØ?³æÌ™³æÌé?  èè ­| ±‹"d ²Œ"d   ãlû¨¸½”ÜÂ?š³æÌ™³æä?€€€€€€€ø?  èè ®| ³"d ´"d   
+t€€€€€€°Á@€€€€€€ˆÖ@€€€€€€ˆæ@  èè ¯® µ"d ¶"d     èè °® ·‘"d    
+t€€€€€€ˆÖ@€€€€€€åà@€€€€€€§ä@  èè ±| ¸’"d ¹“"d   ”t €€€€à†×A€€€€âŞîA ãl€€€€€€€‚@€€€€€€€‰@€€€€€€€Œ@ •v €€€€€€€—@€€€€€€ «@  èè ²| º–"d »—"d     èè ³| ¼˜"d ½™"d     èè ´| ¾š"d      èè µ| ¿›"d Àœ"d    ” èèèèèè èè ¶µ Á"d Â"d  °ãl³æÌ™³æÌñ?³æÌ™³æÌõ?š³æÌ™³æø?  èè ·µ ÃŸ"d Ä "d     èè ¸| Å¡"d Æ¢"d Ç£"d     èè ¹¸ È¤"d¥2      èè º¸ É¦"d Ê§"d Ë¨"d   ”t €€€€ìé³éA€€€à°ıØ†B ãl€€€€€€€Š@€€€€€€€”@€€€€€€€Ÿ@  èè½èèèè»¸ Ì©"d Íª"d     èè ¼¸ Î«"d Ï¬"d     èè ½¸ ĞQ"d Ñ­"d     èè ¾¸ Ò®"d Ó¯"d     èè ¿¸ Ô°"d Õ±"d     èè À¿ Ö²"d ×³"d     èè Á¿ Ø´"d Ùµ"d     èè Â¸ Ú¶"d Û·"d     èè Ã¸ Ü¸"d İ¹"d     èè Ä¸ºŞ»"d      èè Å¸ ß¼"d      èè Æ¸ à½"d      èè Ç¸ á¾"d â¿"d     èè È¸ ãÀ"d äÁ"d     èè É¸ åÂ"d æÃ"d     èè Ê¸ çÄ"d èÅ"d     èè Ë¸ éÆ"d êÇ"d     èè Ì|ÈëÉ"d    Ê Ë èè ÍÌ ìÌ"d íÍ"d   Ê Î èè ÎÌ îÏ"d ïĞ"d   Ê Î èè ÏÌ ğÑ"d ñÒ"d   Ê Ó èè ĞÌ òÔ"d óÕ"d   Ê ÓÎ èè Ñ|Öô×"d õò"d   Ø  èè ÒÑ öÙ"d ÷Ú"d   Ût€€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè ÓÑ øÜ"d ùÜ"d   Ût€€€€€€€§@€€€€€€€§@€€€€€€€§@  èè ÔÑ úİ"d ûŞ"d   Ût€€€€€€ˆÖ@€€€€€€ˆÖ@€€€€€€ˆÖ@  èè ÕÑ üß"d ıà"d   Ût€€€€€ ‘A€€€€€ ‘A€€€€€ ‘A  èè ÖÑ şá"d ÿâ"d   Ût€€€€€Ğñ¡A€€€€€Ğñ¡A€€€€€Ğñ¡A  èè ×Ñ €ã"d ä"d ‚å"d   Ût€€€€à†¿A€€€€à†¿A€€€€à†¿A  èè ØÑ ƒæ"d „ç"d   Ût€€€€€€Æú@€€€€€€Æú@€€€€€€Æú@  èè ÙÑ …è"d †é"d   Ût€€€€€€ˆî@€€€€€€åğ@€€€€€€§ô@  èè ÚÑ ‡ê"d    Ût€€€€€€ˆæ@€€€€€€ˆæ@€€€€€€ˆæ@  èè ÛÑ ˆë"d    Ût€€€€€€åè@€€€€€€åè@€€€€€€åè@  èè ÜÑ ‰ì"d    Ût€€€€€€ˆæ@€€€€€€ˆæ@€€€€€€ˆæ@  èè İÑ Ší"d    Ût€€€€€¸ê®A€€€€€¸ê®A€€€€€¸ê®A  èè ŞÑ ‹î"d    Ût€€€€€¸ê®A€€€€€¸ê®A€€€€€¸ê®A  èè ßÑ Œï"d    Ût€€€€€¸ê®A€€€€€¸ê®A€€€€€¸ê®A  èè àÑ ğ"d    Ût€€€€€¸ê®A€€€€€¸ê®A€€€€€¸ê®A  èè áÑ ñ"d ñ"d   Ût€€€€€€€ø?€€€€€€€’@€€€€€€€§@  èè â|òó"d      èè ãâ ‘ô"d    ÛlüÓÆ—İÉ˜¨?üÓÆ—İÉ˜¨?üÓÆ—İÉ˜¨?  èè äâ ’õ"d    Ûlû¨¸½”ÜÂ?û¨¸½”ÜÂ?û¨¸½”ÜÂ?  èè åâ “ö"d ”÷"d   Ûl€€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè æâ •ø"d –ù"d   Ûl€€€€€€ĞÇ@€€€€€€ĞÇ@€€€€€€ĞÇ@  èè çâ —ú"d    ÛwüÓÆ—İÉ˜¨?üÓÆ—İÉ˜¨?üÓÆ—İÉ˜¨?  èè èâ ˜û"d    Ûw€€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè éâ ™ü"d    Ûc€€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè ê|ıšş"d      èè ëê ›ÿ"d      èè ìê œ€"d      èè í| "d "d   ”t €€€€èË¤ËA€€€€§äàûA ‚ ƒ„…ŠãlüÓÆ—İÉ˜¨?š³æÌ™³æì?€€€€€€€Ÿ@ •v €€€€€€€ø?€€€€€€€Ÿ@ ¶c €€€€€€ ¡@€€€€€€ £@ † 6 èè îí Ÿ‡"d  ˆ"d ¡‰"d   ”t €€€€èË¤ÓA€€€€ìé³áA ãlš³æÌ™³æä?³æÌ™³æÌñ?³æÌ™³æÌù? •v €€€€€€€€@€€€€€€€š@  èè ïí ¢"d £Š"d  ¾Ùãl¸½”ÜŠ®Ï?³æÌ™³æÌá?š³æÌ™³æì?  èè ğí ¤‹"d ¥Œ"d   ”t €€€€ä­•ÕA€€€€§äàãA ãl€€€€€€€è?Í™³æÌ™³î?€€€€€€€ô? •v €€€€€€€ø?€€€€€€€•@  èè ñí ¦"d §"d   ”t €€€€èË¤ËA€€€€ìé³ñA ãlš³æÌ™³æÔ?š³æÌ™³æä?€€€€€€€ü? •v €€€€€€€Š@€€€€€€€Ÿ@  èè òí ¨"d ©"d   ”t €€€ÀÎ¬èA€€€€âŞöA ãl€€€€€€€ğ?³æÌ™³æÌı?Í™³æÌ™³€@ •v æÌ™³æÌ™û?€€€€€€€”@  èè óò ª‘"d «’" ¬“"d     èè ôò ­”"d ®•"d ¯–"d     èèÙèèèèõò °—"d ±˜"d     èèÚèèèèöò ²™"d ³š"d ´›"d µœ"d ¶"d     èè ÷ò ·"d ¸Ÿ"d ¹ "d     èèÚèèèèøò º¡"d »¢"d ¼£"d     èèÙèèèèùò¤½¥"d      èè úù ¾¦  ¿§¨d     èèÙèèèèûù À©  Áª¨d     èèÚèèèèüû«Â¬  Ã­¨d     èèÜèèèèıû Ä®  Å¯¨d     èèİèèèèşù°Æ±  Ç²¨d     èè ÿù È³  É´¨d     èè €ùµÊ¶·d      èèÙèèèèù Ë¸·d      èèÚèèèè‚ò Ì¹"d Íº"d Î»"d     èè ƒ‚ Ï¼"d      èèÚèèèè„‚ Ğ½"d      èèÙèèèè…ò Ñ¾"d Ò¿"d     èèÙèèèè†òÀÓÁ"d ÔÂ"d   Ã Ä èè ‡ò ÕÅ"d ÖÆ"d   Ã Ç èè ˆò ×È"d    Ã É èè ‰ò ØÊ"d ÙË"d   Ã Ì èè Šò ÚÍ"d      èèÚèèèè‹ò ÛÎ"d ÜÏ"d     èèÚèèèèŒò İĞ"d ŞÑ"d     èèÙèèèèò ßÒ"d àÓ"d     èèÚèèèèò áÔ"d âÕ"d     èèÙèèèèò ãÖ"d ä×"d     èèÚèèèèò åØ"d æÙ"d     èèÙèèèè‘ò çÚ"d èÛ"d     èèÙèèèè’ò éÜ"d êİ"d     èèÚèèèè“| ëŞ"d      èè ”“ ìß"d    à áº K èè •“ íâ"d    à ãº N èè –“ îä"d      èè —“ ïå"d ğæ"d     èè ˜“çñè"d      èè ™“éòê"d      èè š|ëóì"d      èè ›š ôÇ"d õÇ"d     èè œ› öÉ"d    í  èè š ÷Ä"d øî"d   í Ùïğ   èè š ùÌ"d    ğ   èè Ÿ|ñú¹"d      èè  Ÿ ûò"d üó"d     èè ¡Ÿ ıô"d şõ"d     èè ¢Ÿ ÿö"d      èè £|÷€ø"d      èè ¤£ ù"d      èè ¥£ ‚ú"d      èè ¦|ûƒü"d „ı"d …ş"d †ÿ"d   € ı èè §|‡‚"d ˆƒ"d ‰„"d     èè ¨| Šï"d ‹…"d     èè ©¨ Œ†"d      èè ª¨ ‡"d      èè «¨ ˆ"d      èè ¬¨ ‰"d      èè ­¨ Š"d      èè ®¨ ‘‹"d      èè ¯¨ ’Œ"d      èè °| “"d      èè ±| ”"d      èè ²| •"d      èè ³–‘       èè ´³ —’‘d ˜“‘d     èè µ´”™•‘d š–—d ›˜‘F œ™‘2 š—2 ›‘2 Ÿœ    " èè ¶´  Ÿ‘d      èè ·´ ¡ ‘d      èè ¸´ ¢¡‘d      èè ¹´¢££¤d¥2¦ ¤§¤d ¥¨¤2 ¦©¤d‘ §ª¤ ¨«¤     èè º´¬©­¥d ª®¥d «¯¥d     èè »´ ¬°¥d      èè ¼´±­²¥d³d ®´³d     èè ½´ ¯µ¶d¥d¤2 °·¥d ±¸¶d     èè ¾´ ²¹¥d¤dº2      èè ¿´ ³»¥d¤2      èè À´ ´¼¶d‘ µ§¶d     èè Á´ ¶½‘d¾d ·¿‘d   À  èè ÂÁÁ¸Â‘d ¹Â—dd ºÃ‘d »Ä‘d ¼Å‘d   @ Å èè ÃÁ ½Æ‘d ¾Ç—dd ¿È‘d ÀÉ‘d ÁÊ‘d—dd     èè ÄÁ ÂË‘d Ã–—( Ä˜‘d Åœ‘dd ÆÌ‘d   À @ Ì èè ÅÁ ÇÍ‘d Èš—d É™‘d ÊœF ËÎ‘d   À @ Î èè ÆÁÏÌĞ‘d    Ñ   èè ÇÁ ÍÒ‘d    Ñ   èè ÈÁ ÎÓ‘d    Ñ   èè ÉÁ ÏÔ‘d    Ñ   èè ÊÁ ĞÕ‘d    Ñ   èè ËÁ ÑÖ‘d    Ñ   èè ÌÁ Ò×‘d ÓØ‘d—dd ÔÙ‘d   Ú Â@ Ù èè ÍÁ ÕÛ‘d ÖÜ—d ×İ‘d ØŞ‘d Ùßd Úà‘F Ûá‘d   Ú ËÍ•@ á èè ÎÁ Üâ‘d İã‘d     èè ÏÁ Şä¶d¤d ßå¶d¤d àæ¤d¶d     èè Ğ´ áç‘d âè‘d   À  èè Ñ³ ãé‘d      èè ÒêäÇ       èè ÓÒëåìÇd æíÇd     èè ÔÒ çîÇd èïÇd     èè ÕÒ éğÇd êÌÇd     èè ÖÒ ëñÇd ìÍÇd     èè ×ÒòíóÇd îôÇd     èè ØÒõïƒÇd ğöÇd   ÷ › èè ÙÒ ñ„Çd òøÇd   ÷ Ÿ èè ÚÒ ó…Çd ôùÇd   ÷  èè ÛÒ õúÇd      èè ÜÒ öûÇd      èè İÒü÷ıÇd      èè ŞÒ øşÇd¥2      èè ßÒ ùÿÇd ú€Çd     èè àÒ ûÇd ü‚Çd ıƒÇd ş„Çd   ·   èè áÒ ÿ…Çd €†‡d     èè âÒ šÇ2      èè ãÒ ‚ˆÇd¥2      èè äÒ‰ƒ¶       èè åäŠ„‹       èè æåŒ…ã        èè çæ †Çd ‡‡d ˆ‡2 ‰‘Çd   ’   èè èæ Š“Çd ‹”‡d   •   èè éæ Œ–Çd    •   èè êæ —Çd˜d ‡2 ’Çd˜d   ’   èè ëå ”        èè ìë ‘™Çd ’š‡d   •   èè íë “›Çd˜d ”œ‡d   ’   èè îë •Çd –‡d   •   èè ïå —•        èè ğï ˜ŸÇd¥d ™ Çd   ’   èè ñï š¡Çd ›¢Çd   •   èè òå œ£     ¤ ã   èè óò ¥Çd˜d ¥‡d   ’   èè ôò Ÿ¦Çd  §Çd   •   èè õå ¡¶        èè öõ ¢Çd £¨Çd   •  õ ŞÑ÷ Z© èè ÷õ ¤©Çd ¥ªÇd     èè øõ ¦«Çd §¬Çd   ’   èè ùä ¨­        èè úù ©®Çd ª¯‡d   ’   èè ûù «°Çd ¬±‡d   •   èè üù²­³Çd ®´Çd   ’   èè ıù ¯µÇd    ’   èè şù¶°·Çd ±¸Çd   ’   èè ÿù ²¹Çd ³ºÇd   ’   èè €ù»´¼Çd µ½Çd   ’   èè ù ¶¾Çd ·¿Çd   ’   èè ‚ù ¸ÀÇd ¹ÀÇd ºÁÇd   •   èè ƒùÂ»Ã        èè „ƒ ¼ÄÇd ½ÅÇd   ’   èè …ƒ ¾ÆÇd ¿ÇÇd   •   èè †ù ÀÈ        èè ‡† ÁÉÇd ÂÊ‡d   ’   èè ˆ† ÃËÇd ÄÌ‡d   ’   èè ‰† ÅÍÇd ÆÎÇd   •   èè Šù ÇÏ        èè ‹Š ÈĞÇd ÉÑÇd   ’   èè ŒŠ ÊÒÇd    •   èè ù ËÓ        èè  ÌšÇd ÍÔÇd   ’   èè  Î´Çd    •   èè  ÏÕÇd ĞÕÇd   •   èè ‘äÖÑ×   í   èè ’‘ ÒØ        èè “’ ÓÙÇd ÔÚÇd   •   èè ”’ ÕÛÇd ÖÜÇd   ’   èè •‘ ×İ        èè –• ØŞÇd    •   èè —• ÙßÇd    ’   èè ˜‘ Úà        èè ™˜ ÛáÇd    •   èè š˜ ÜâÇd    ’   èè ›‘ İã        èè œ› ŞäÇd    •   èè › ßåÇd    ’   èè ‘ àæ        èè Ÿ áçÇd âèÇd ãÇd   •   èè   äéÇd å©Çd æêÇd   ’   èè ¡‘ çë        èè ¢¡ èìÇd    •   èè £¡ éíÇd    ’   èè ¤‘ êî        èè ¥¤ ëïÇd ìğÇd   •   èè ¦¤ íñÇd    ’   èè §äòîó        èè ¨§ ï·Çd  “ ’   èè ©äôğõ        èè ª© ñöÇd    ’   èè «© ò÷Çd óøÇd   ’   èè ¬© ôùÇd    ’   èè ­© õúÇd öûÇd   •   èè ®© ÷üÇd øıÇd   ’   èè ¯© ùşÇd úÿÇd   •   èè °© û€Çd    •   èè ±© üÇd    •   èè ²Ò‚ıƒ       èè ³² ş„     … ¸ãè èè ´³†ÿ‡Çd      èè µ³ €ˆÇd      èè ¶³ ‰Çd    … ¸ãèâ èè ·³ ‚‹Çd    … ¸è èè ¸² ƒŠ       èè ¹¸‹„ŒÇd     Ó èè º¸ …Çd      èè »² †       èè ¼»‡Çd ˆ‘Çd     èè ½» ‰’Çd      èè ¾Ò Š“        èè ¿¾ ‹”Çd      èè À¾ Œ•Çd      èè ÁÒ –Çd—d      èè ÂÒ ŠÇd ˜Çd     èè ÃÒ ™Çd ‘šÇd     èè ÄÒ›’œ        èè ÅÄ “Çd ”Çd •ŸÇd     èè ÆÄ – Çd —¡Çd     èè ÇÄ ˜¢Çd ™£Çd š¤Çd     èè ÈÄ ›¥Çd      èè ÉÄ œ¦Çd §Çd     èè ÊÄ ¨Çd Ÿ©Çd     èè ËÄ  ªÇd      èè ÌÄ«¡¬Çd    õ Ÿÿ èè ÍÄ ¢­Çd    õ ¹ èè ÎÒ £ı       èè ÏÎ ¤®Çd ¥¯Çd     èè ĞÎ ¦°Çd §±Çd     èè ÑÎ ¨²Çd ©³Çd     èè ÒÎ ª´Çd «µÇd     èè ÓÎ ¬¶Çd ­·Çd     èè ÔÎ ®¸Çd      èè ÕÎ ¯¹Çd      èè ÖÎ °ºÇd      èè ×Î ±»Çd ²¼Çd     èè ØÒ½³¾        èè ÙØ ´¿Çd"2      èè ÚØ µÀÇd"2      èè ÛÒÁ¶Â        èè ÜÛ ·ÃÇd ¸ÄÇd     èè İÛ ¹ÅÇd      èè ŞÒÆºÇ        èè ßŞ »¦Çd ¼ÈÇd     èè àŞ ½ÉÇd      èè áÊ¾¥       èè âáË¿Ì  ÀÍÎd     èè ãá ÁÏ  ÂùĞd     èè äáÑÃÒ       èè åäÓÄÔÕd ÅÖÕd   ×  èè æä ÆØÕd    ×  èè çäÙÇÚÕd ÈÛÕd   ×   èè èä ÉÜÕd    ×   èè éäİÊŞÕd      èè êä ËßÕd      èè ëäàÌáÕd    × ¨ èè ìäâÍãÕd    × ª èè íáäÎåæd Ïçæd Ğèæ2 Ñéæd   ê   èè îá Òëæd    ê   èè ïá Óìæd    ê   èè ğá Ôíîd    ït€€€€€€€§@€€€€€€ˆÖ@€€€€€€Æú@  èè ñá Õğæd    ñ   èè òá Öò¥d ×ó¥d     èè óá Øô¥d Ùõ¥d     èè ôá Úö¥d Û÷¥d     èè õá Üø¥d İù¥d     èè öá Şú¥d    û   èè ÷áüßı¥d      èè øá àı¥d      èè ùáşáXÿdÉd   ¸   èè úá âmÿdÉd   ¸   èè ûá ã€	¥d ä	¥d     èè üá å‚	¥d æƒ	¥d     èè ıá çlÿd      èè şá èzÿd      èè ÿá é„	ÿd      èè €á ê…	¥d ë†	¥d ì‡	ˆ	2     èè á í‰	¥d îŠ	¥d     èè ‚á ï‹	¥d ğŒ	¥d     èè ƒá ñ	¥d ò	¥d     èè „á ó	¥d ô	¥d     èè …á‘	õ’	¥d    “	   èè †á ö”	¥d•	2      èè ‡á ÷–	¥d ø—	¥d   ˜	 š³æÌ™³æì?š³æÌ™³æì?š³æÌ™³æì?  èè ˆá™	ùš	¥d ú›	¥d   ˜	 €€€€€€€ô?€€€€€€€ô?€€€€€€€ô? œ	   èè ‰á û	¥d ü	¥d   Â   èè Šá ıŸ	•	d ş 	•	d     èè ‹Š ÿ¡	¥d•	d      èè Œá €¢	•	d      èè á £	¤	d ‚¥	¤	d     èè á¦	ƒ§	¨	d „©	¨	d …ª	¨	d †«	¨	d     èè á¬	‡­	®	d ˆ¯	®	d     èè á°	‰”®	d Š†®	d ‹±	®	d     èè ‘á²	Œ³	ºd´	dµ	d ¶	ºd     èè ’á ·	ºd ¸	ºd     èè “á ¹	ºdº	d»	d ‘¼	ºd     èè ”á½	’¾	¥d    ¿	 Í™³æÌ™³ö?€€€€€€€ø?š³æÌ™³æø?  èè •á “À	¥d ”Á	¥d   ˜	 š³æÌ™³æì?š³æÌ™³æì?š³æÌ™³æì? œ	   èè –á •Â	¥dÉd    ¿	 Í™³æÌ™³ö?€€€€€€€ø?š³æÌ™³æø?  èè —á –Ã	¥d —Ä	¥d   ¿	 ³æÌ™³æÌõ?æÌ™³æÌ™÷?€€€€€€€ø? œ	   èè ˜á ˜Å	¥d    ¿	 €€€€€€€ø?€€€€€€€ü?€€€€€€€„@  èè ™á ™Æ	¥d    ¿	 €€€€€€€ø?š³æÌ™³æü?€€€€€€€„@  èè šá šÇ	¥d ›È	¥d   ¿	  š³æÌ™³æô?€€€€€€€ø?  èè ›á œÉ	¥d Ê	¥d Ë	¥d   ¿	  æÌ™³æÌ™ó?€€€€€€€ø?  èè œáÌ	ŸÍ	       èè œ  Î	Ï	d ¡Ğ	Ï	d   « €€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè œ ¢Ñ	Ï	d £Ò	Ï	d   « š³æÌ™³æä?€€€€€€€ğ?€€€€€€€ø?  èè Ÿœ ¤Ó	Ï	d    «      èè  œ ¥Ô	Ï	d ¦Õ	Ï	d   « û¨¸½”ÜÂ?³æÌ™³æÌé?®…×ÇÂë÷?  èè ¡œ §Ö	Ï	d    « €€€€€€€ğ?š³æÌ™³æô?€€€€€€€ø?  èè ¢œ ¨×	Ï	d ©Ø	Ï	d ªÙ	Ï	d   « üÓÆ—İÉ˜¨?š³æÌ™³æÔ?³æÌ™³æÌé?  èè £Ú	«Û	       èè ¤£ ¬Ü	Û	d ­İ	Û	d ®åÛ	d   Ş	 €€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè ¥£ ¯ß	Û	d °–Û	d     èè ¦£ ±à	Û	d‘2 ²›Û	d     èè §£ ³¼Û	d ´›Û	d     èè ¨£ µá	Û	d‘2      èè ©£ ¶â	Û	d‘2      èè ª£ ·ã	Û	d ¸ä	Û	d   å	 Â èè «£ ¹æ	Û	d ºç	Û	d   å	 Æ èè ¬£ »è	Û	d‘ ¼¾Û	d   å	 Ë èè ­£ ½ÍÛ	d ¾¾Û	2   å	 Î èè ®£ ¿é	Û	d À¾Û	   å	 • èè ¯£ Áê	Û	d Âë	Û	d   å	 Ù èè °£ Ãì	Û	d ÄßÛ	d   å	 á èè ±£í	Åî	Û	d Æï	Û	d   « û¨¸½”ÜÂ?³æÌ™³æÌé?®…×ÇÂë÷?  èè ²£ğ	Çñ	Û	dò	dó	d‘2 Èô	Û	d   « €€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè ³² Éõ	Û	d Êö	Û	d     èè ´² Ë÷	Û	dó	2‘      èè µ£ Ìø	Û	dò	dó	d‘2      èè ¶£ Íù	Û	d Îú	Û	d   « š³æÌ™³æä?€€€€€€€ğ?€€€€€€€ø?  èè ·£ ÏÍÛ	d    « €€€€€€€ğ?€€€€€€€ô?€€€€€€€ø?  èè ¸£û	Ğü	Û	d Ñı	Û	d   « š³æÌ™³æô?æÌ™³æÌ™÷?®…×ÇÂë÷?  èè ¹£ Òş	Û	d    « üÓÆ—İÉ˜¨?š³æÌ™³æÜ?³æÌ™³æÌé?  èè º£ Óÿ	Û	d      èè »£ Ô€
+Û	d
+d      èè ¼» Õ‚
+Û	d      èè ½£ ÖÛ	d ×ƒ
+Û	d   «      èè ¾£„
+ØÙÛ	d    Ì €€€€€€€€@€€€€€€€ˆ@€€€€€€€‘@  èè ¿¾ Ù…
+†
+d    Ş	      èè À¾ Ú‡
+†
+d Ûİ	†
+d   ˆ
+ ıŞ	 €€€€€€€ø?€€€€€€€ø?€€€€€€€ø?  èè Á¾ Ü‰
+†
+d İŠ
+†
+d   ‹
+ Œ
+
+ˆ
+ ÙŞ	 €€€€€€€€@€€€€€€€€@€€€€€€€€@  èè Â¾ Ş
+†
+d ß
+†
+d   ˆ
+ 
+Ş	 €€€€€€€„@€€€€€€€„@€€€€€€€„@  èè Ã¾ à‘
+†
+d á’
+†
+d   ‹
+ “
+”
+•
+–
+Ş	 €€€€€€€ˆ@€€€€€€€ˆ@€€€€€€€ˆ@  èè Ä¾ â—
+†
+d ã˜
+†
+d   ˆ
+ ™
+Ş	 €€€€€€€Š@€€€€€€€Š@€€€€€€€Š@  èè Å¾ äš
+†
+d åš
+†
+d   Ş	 €€€€€€€Œ@€€€€€€€Œ@€€€€€€€Œ@  èè Æ¾ æ›
+†
+d çœ
+†
+d   Ş	 €€€€€€€@€€€€€€€@€€€€€€€@  èè Ç¾ è
+†
+d é
+†
+d   ˆ
+ Ÿ
+Ş	 €€€€€€€@€€€€€€€@€€€€€€€@  èè È¾ ê 
+†
+d ë¡
+†
+d   ˆ
+ ¢
+Ş	 €€€€€€€‘@€€€€€€€‘@€€€€€€€‘@  èè É¾ ì£
+†
+d í¤
+†
+d   Ş	 €€€€€€€’@€€€€€€€’@€€€€€€€’@  èè Ê¾ î¥
+†
+d ï¦
+†
+d   Ş	 €€€€€€€“@€€€€€€€“@€€€€€€€“@  èè Ë¾ ğ§
+†
+d ñ¨
+†
+d   ˆ
+ ©
+Ş	 €€€€€€€”@€€€€€€€”@€€€€€€€”@  èè Ì¾ òª
+†
+d ó«
+†
+d   Ş	 €€€€€€€•@€€€€€€€•@€€€€€€€•@  èè Í¾ ô¬
+†
+d õ­
+†
+d   Ş	 €€€€€€€–@€€€€€€€–@€€€€€€€–@  èè Î¾ ö®
+†
+d ÷¯
+†
+d   Ş	 €€€€€€€—@€€€€€€€—@€€€€€€€—@  èè Ï¾ ø°
+†
+d ù±
+†
+d   Ş	 €€€€€€€˜@€€€€€€€˜@€€€€€€€˜@  èè Ğ¾ ú²
+†
+d    Ş	 €€€€€€À˜@€€€€€€À˜@€€€€€€À˜@  èè Ñ¾ û³
+†
+d    Ş	 €€€€€€€™@€€€€€€€™@€€€€€€€™@  èè Ò¾ ü´
+†
+d    Ş	 €€€€€€À™@€€€€€€À™@€€€€€€À™@  èè Ó¾ ıµ
+†
+d ş¶
+†
+d   Ş	 €€€€€€€š@€€€€€€€š@€€€€€€€š@  èè Ô¾ ÿ·
+†
+d €	¸
+†
+d   Ş	 €€€€€€€Ÿ@€€€€€€€Ÿ@€€€€€€€Ÿ@  èè Õ¾ 	¹
+†
+d    Ş	 €€€€€€€¢@€€€€€€€¢@€€€€€€€¢@  èè Ö¾ ‚	º
+†
+d    Ş	 €€€€€€À¤@€€€€€€À¤@€€€€€€À¤@  èè ×¾ ƒ	»
+†
+d    Ş	 €€€€€€€§@€€€€€€€§@€€€€€€€§@  èè Ø¾ „	¼
+†
+d    Ş	 €€€€€€à¨@€€€€€€à¨@€€€€€€à¨@  èè Ù¾ …	½
+†
+d    Ş	 €€€€€€€ª@€€€€€€€ª@€€€€€€€ª@  èè Ú¾ †	¾
+†
+d    Ş	 €€€€€€ «@€€€€€€ «@€€€€€€ «@  èè Û¾ ‡	¿
+†
+d ˆ	û†
+d   À
+  Ş	 €€€€€€À¬@€€€€€€À¬@€€€€€€À¬@  èè Ü¾ ‰	Á
+†
+d Š	Â
+†
+d   À
+  Ã
+  Ş	 €€€€€€ĞÇ@€€€€€€ĞÇ@€€€€€€ĞÇ@  èè İ¾ ‹	Ä
+†
+d    À
+  Ã
+  Ş	 €€€€€¡—A€€€€€¡—A€€€€€¡—A  èè Ş¾ Œ	Å
+†
+d    À
+  Ã
+  Ş	 €€€€Ğ¬óæA€€€€Ğ¬óæA€€€€Ğ¬óæA  èè ß¾ 	Æ
+†
+d    À
+  Ã
+  Ş	 €€€ÊÒÆ¶B€€€ÊÒÆ¶B€€€ÊÒÆ¶B  èè à¾ 	Ç
+†
+d    À
+  Ş	 €€€€€€€”@€€€€€€€”@€€€€€€€”@  èè á¾È
+	É
+Û	d 	Ê
+Û	d   À
+  Ë
+  Ì
+ Í
+Ş	 û¨¸½”ÜÂ?û¨¸½”ÜÂ?û¨¸½”ÜÂ?  èè â¾Î
+‘	Ï
+Û	d ’	Ğ
+Û	d   Ñ
+   èè ã¾Ò
+“	Ó
+†
+d    ã  Ş	 €€€€€€€€@€€€€€€€€@€€€€€€€„@  èè ä¾ ”	Ô
+†
+d    Ş	 €€€€€€€€@€€€€€€€„@€€€€€€€Š@  èè å¾ •	Õ
+†
+d    Ş	 €€€€€€€„@€€€€€€€Š@€€€€€€€‘@  èè æ¾ –	Ö
+†
+d    Ş	 €€€€€€€„@€€€€€€€Š@€€€€€€€@  èè ç¾ —	×
+†
+d    ã  Ş	 €€€€€€€’@€€€€€€€Ÿ@€€€€€€ĞÇ@  èè èØ
+˜	É       èè éè ™	Ù
+Ú
+d      èè êè š	Û
+Éd ›	Ü
+Éd     èè ëê œ	İ
+Éd¥      èè ìê 	Ş
+Éd      èè íè 	ß
+Éd Ÿ	à
+Éd     èè îè  	á
+Éd ¡	â
+Éd     èè ïî ¢	ã
+Éd      èè ğè £	ä
+Éd      èè ñğ ¤	Ê	Éd ¥	å
+Éd     èè òè ¦	æ
+ÉdÇ2 §	ç
+Éd     èè óò ¨	è
+Éd      èè ôò ©	é
+Éd      èè õè ª	ê
+Éd «	ë
+Éd     èè öè ¬	ì
+Éd      èè ÷è ­	í
+Éd      èè øè ®	î
+Édï
+d ¯	ğ
+Éd     èè ùè °	êÉdï
+d ±	ñ
+Éd     èè úè ²	ò
+Éd ³	ó
+Éd     èè ûè ´	ô
+Éd µ	õ
+Éd     èè üè ¶	ö
+Éd ·	÷
+É2     èè ıè ¸	áÉd ¹	ø
+Éd   ù
+   èè şè º	ãÉd »	÷
+Éd     èè ÿèú
+¼	û
+Éd    ü
+   èè €èı
+½	ş
+  ¾	û
+Ú
+dÿ
+d     èè è ¿	€Éd    ¿	 Í™³æÌ™³ö?€€€€€€€ø?š³æÌ™³æø?  èè ‚èÀ	‚Éd      èè ƒè Á	ƒÉd Â	„Éd     èè „è Ã	ÒÉ2 Ä	…É2     èè …è Å	è
+†d Æ	‡†d     èè †è Ç	ˆÉd È	‰Éd     èè ‡èŠÉ	‹Éd      èè ˆŒÊ	       èè ‰ˆ Ë	d Ì	d     èè Šˆ Í	d Î	‘d     èè ‹ˆ Ï	’d Ğ	“d     èè Œˆ Ñ	”ï
+d Ò	•ï
+d     èè ˆ Ó	–ï
+d Ô	—ï
+d     èè ˜Õ	™šd Ö	›ï
+d     èè ˆ ×	œï
+d      èè ˆØ	Ÿd Ù	ˆŸd     èè ‘ˆ Ú	ï
+dºd Û	 ï
+dºd     èè ’ˆ Ü	¡ï
+d      èè “ˆ İ	¢	šd¢2      èè ”ˆ Ş	¼£2 ß	§£2     èè •¤à	¥       èè –• á	¦¥d â	§¥d     èè —– ã	¨¥d      èè ˜– ä	©¥d      èè ™• å	ª¥d      èè š• æ	«¥d ç	«¥d     èè ›• è	¬¥d é	­¥d ê	®¥d     èè œ• ë	¯¥d      èè •°ì	¥2 í	±¥d î	²¥d     èè •³ï	´¥d ğ	µ¥d   ·   èè Ÿ• ñ	¶¥dÇ2 ò	·¥dÇ2   ·   èè  •¸ó	¹¥d    Â   èè ¡• ô	º¥d    Â   èè ¢»õ	¼       èè £¢½ö	¾       èè ¤£ ÷	¿       èè ¥¤ ø	ï       èè ¦¤ ù	í       èè §£ ú	À       èè ¨§ û	Á       èè ©§ ü	Â       èè ª§ ı	Ã       èè «¢ ş	ÄÅd      èè ¬¢ ÿ	ÆÃd €
+ÇÈd     èè ­¢ 
+ˆÉd      èè ® ‚
+Ê       èè ¯® ƒ
+ËÊd      èè °® „
+Ï
+Êd      èè ±® …
+ÌÊd      èè ²Í†
+Î       èè ³²Ï‡
+Ğ       èè ´³ ˆ
+Ñ       èè µ³ ‰
+Ò       èè ¶³ Š
+Ó       èè ·³ ‹
+Ô       èè ¸³ Œ
+Õ       èè ¹³ 
+Ğ       èè º³Ö
+×       èè »³Ø
+Ù     Ú ÛÜ èè ¼³ 
+İ       èè ½³ ‘
+Ò     Ú Şßàá èè ¾³â’
+ã       èè ¿¾ä“
+å       èè À¾æ”
+ç       èè Á¾è•
+é       èè Â¾ê–
+ë       èè Ã³ —
+ì       èè Ä³í˜
+î       èè Å²ï™
+ğ       èè ÆÅñš
+ò       èè ÇÅó›
+ô       èè ÈÅõœ
+ö       èè ÉÅ÷
+ø       èè ÊÅù
+ú       èè ËÅ Ÿ
+û       èè ÌÅ  
+ü       èè ÍÅı¡
+ş       èè ÎÅÿ¢
+€       èè ÏÅ£
+‚       èè ĞÅƒ¤
+„       èè ÑÅ…¥
+†       èè ÒÅ‡¦
+ˆ       èè ÓÅ‰§
+Š       èè ÔÅ‹¨
+Œ       èè ÕÅ©
+       èè ÖÅª
+       èè ×Å‘«
+’       èè ØÅ“¬
+”       èè ÙÅ•­
+–       èè ÚÅ—®
+˜       èè ÛÅ™¯
+š       èè ÜÅ›°
+œ       èè İÅ±
+       èè ŞÅŸ²
+        èè ßÅ¡³
+¢       èè àÅ£´
+¤       èè  ¥¦Š
+!"&),/27:=JMQTWZ]`dgknquy|€ƒ‡Š‘”—š £¨¬¯²µ¸»¼ÀÃÆÉÌÏÒÕØÛâåéìïöûş†‰Œ’•¡¤©«°³´¸»¾ÃÆÉÌÏÒÔØßáãåçıÿƒ‡‰‹‘“•—™›Ÿ£¥¦©­°²´¶¹»½ÀÂÄÆÇÊÍÏÑÓÕ×ÙÛİâäæèêíïñóõ÷ùûıÿ‚„†”– £¥§©«®±³¶¸»ÍÒÔÖÙÜŞàâäæèêğõüş†‰‹˜š›œŸ¤¥¦§¨®°±µ·¹º»¾¿ÀÁÃÄÅÈÉÊÓÖ×ØÙÚİßîğòôúü€‡ˆ‹’”–™› £¥§ª¬®±³µ·¹½¿ÂÄÆÉÍĞÔÖì‘”—™Ÿ¥§©«­²¸¼ÅÈÏĞ×ÙÛİäæëìîğòôøúüş‚„…ˆŠ‘¡£¦©­°²´¸º¼¾ÀÂÄÆÈÊÎ×Ûİßáãåçéëíïñóõ÷ùş€	ˆ	Š	›	Ÿ	¡	¥	§	«	¯	±	³	µ	·	¹	»	Â	Ä	Æ	È	Ì	Î	Ğ	Ò	Ô	Û	ß	â	ç	é	í	ò	€
+$¼?¼O¼s¼…¼¾¼ç¼Ë¼¡½¬»¯»´»µ½¶»¹»¼»Î»Á¼…¼†¼ê	»î	ÃEá¦ç¦ƒ¦‡¦‰¦¦‘¦™¦¥¦©¦­¦°¦¶¦¹¦Â¦Ä¦Ê¦Ï¦Ó¦Õ¦×¦Ù¦â¦ä¦æ¦ê¦ï¦ñ¦ó¦÷¦ù¦û¦ı¦¦†¦£¦©¦±¦¸¦Ü¦à¦ä¦ê¦ğ¦õ¦ş¦†¦‰¦‹¦›¨œ¦¦¨Ÿª¥¨¦©¨¨º¨»©¿¨À©Ä¨Å©É¨Êª×¨Ø©ÙªÚ¦

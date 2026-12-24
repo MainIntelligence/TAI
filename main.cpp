@@ -49,7 +49,7 @@ struct Tally {
 };
 
 /* Tests in parts, run at once (test.sh): ./tai -test SECTION runs one section (parse mirror tree api say flavor
-   translate world), ./tai -test world 2/8 every 8th line of its file from the 2nd: each line starts afresh */
+   translate learn stories world), ./tai -test world 2/8 every 8th line of its file from the 2nd: each line starts afresh */
 static int shardAt = 0, shards = 1;
 bool Mine(int k) { return k % shards == shardAt; }
 
@@ -158,6 +158,45 @@ void RunSayTests(const std::string& dir, Tai& tai, Tally& t) {
    what FLAVOR's phases bring up to all of them) */
 /* Translating (TAI.h TRANSLATING, Data/translate.txt): from: text => to: text, read in the first language and said in
    the second; the context cleared before each */
+/* Stories read whole, then asked about (Data/stories): ? QUESTION => what a reader would answer, = ANSWER the answer it
+   gives, required (a ? with no = is one it doesn't get yet: not required, counted). One share a story */
+void RunStoryTests(const std::string& dir, Tally& t) {
+  std::set<std::string> files;
+  std::error_code ec;
+  for (const auto& f : std::filesystem::directory_iterator(dir + "/stories", ec)) { if (f.is_regular_file()) { files.insert(f.path().string()); } }
+  t.Check(!files.empty(), "Data/stories has stories");
+  int k = 0;
+  for (const std::string& f : files) {
+    if (!Mine(k++)) { continue; }
+    std::string name = std::filesystem::path(f).stem().string(), all, l;
+    std::vector<std::pair<std::string, std::string>> qs;  //question, the answer required ("" none)
+    std::ifstream in(f);
+    while (std::getline(in, l)) {
+      if (l.empty() || l.starts_with("//")) { continue; }
+      if (l.starts_with("? ")) { qs.push_back({l.substr(2, l.find(" => ") - 2), ""}); }
+      else if (l.starts_with("= ") && !qs.empty()) { qs.back().second = l.substr(2); }
+      else { all += (all.empty() ? "" : " ") + l; }
+    }
+    TypeTree dict = tree;
+    Tai tai;
+    if (!tai.Load(dir)) { t.Check(false, "can't load"); return; }
+    tai.curious = true;  //as a reader looks words up
+    std::string said;
+    for (const std::string& r : tai.Reply(all)) { said += (said.empty() ? "" : " ") + r; }
+    t.Check(said.empty(), "story " + name + ": read with nothing to say", said);
+    int right = 0;
+    for (auto& [q, want] : qs) {
+      std::string got;
+      for (const std::string& r : tai.Reply(q)) { got += (got.empty() ? "" : " ") + r; }
+      if (want.empty()) { continue; }
+      right += got == want;
+      t.Check(got == want, "story " + name + ": " + q, "want: " + want + "\n  got:  " + got);
+    }
+    std::cout << "story " << name << ": " << right << " of " << qs.size() << " questions answered as a reader would\n";
+    tai.Forget();
+    tree = dict;
+  }
+}
 //Languages learned by being shown them (Learn.h), each Data/learn/<name>.txt: its lessons, then sentences never shown,
 //read to what their English means and said back from it
 void RunLearnTests(const std::string& dir, Tai& tai, Tally& t) {
@@ -456,7 +495,7 @@ void RunTreeTests(Tally& t) {
   t.Check(txt.FromText(tree.Text()) && txt.Text() == tree.Text() && txt.Bytes() == tree.Bytes(), "text form round trip");
 
   std::string unknown;
-  for (auto& [form, as] : lex.irregular) { for (const Analysis& a : as) { if (!lex.Known(a.lemma)) { unknown += " " + form + ">" + a.lemma; } } }
+  for (auto& [form, as] : lex.irregular) { for (const Analysis& a : as) { if (!lex.Known(a.lemma) && wordnet.Offsets(a.lemma, 'v').empty() && wordnet.Offsets(a.lemma, 'n').empty()) { unknown += " " + form + ">" + a.lemma; } } }
   {  //core concepts are constants resolved from their keys (Core.h), again for another load of the dictionary
     std::vector<std::string> miss = coreset.Missing();  //Tai::MissingCore
     std::string ms;
@@ -1484,6 +1523,7 @@ int main(int argc, char** argv) {
       {"say", [&]() { RunSayTests(dir, tai, t); }},
       {"flavor", [&]() { RunFlavorTests(dir, tai, t); }},
       {"translate", [&]() { RunTranslateTests(dir, tai, t); }},
+      {"stories", [&]() { RunStoryTests(dir, t); }},
       {"learn", [&]() { RunLearnTests(dir, tai, t); }},
       {"world", [&]() { RunWorldTests(dir, tai, t); }}};
     bool any = false;

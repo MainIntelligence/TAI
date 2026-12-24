@@ -57,6 +57,9 @@ dative: to
 
 //Not joined to the word before it (Token.h PushWord reads, Speak writes: FLAVOR contracted): the ending, and words
 //joined otherwise, each then its joined form
+//Said before an adjective too long for -er and -est (Lexicon.h LongAdjective): more beautiful, the most beautiful
+more: more
+most: most
 not-joined: n't
 not-joined-word: can can't will won't
 //Words joined to the word before them (Lexicon.h JOINED): heard as each word they can be, the parse picking (he's gone:
@@ -146,6 +149,7 @@ after passive: PARTICIPLE
 order group: first negation mid rest
 order group-one: mid first
 order group-likely: mid first negation rest
+order group-likely-be: first mid negation rest
 order group-nonfinite-negated: negation mid first rest
 order group-command-negated: support negation mid first rest
 
