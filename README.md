@@ -61,6 +61,9 @@ WordNet stays as published; TAI's corrections to it live in `Data/wordnet.fix`.
 ./tai -nosave -lessons zop Data/learn/zop.txt -pack zop > /tmp/zop.lesson   # a language it was taught, as a program for another mind
 ./tai -mind /tmp/mary -learn-from /tmp/zop.lesson John   # another mind (its folder) takes it, from John: all of it or nothing (-look-over: only what it would do)
 ./tai -mind /tmp/mary -take-back zop            # ...and undoes it
+./tai -ipa hedgehog                          # how a word is said (looked up in Wiktionary once, then kept)
+./tai -entry yeet                            # all an entry says of it, as understood
+./tai -sent                                  # everything it ever asked the network for
 ./tai -language C++                          # how a computer language is built, and what it's for
 ./tai -language-for "describing web pages"    # HTML
 ./tai -simplify "(a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n). (1 2) + (3 4)"   # (4 6)
@@ -91,12 +94,26 @@ in `TAI.h`, which is the C++ API.
 | `Program.h`, `Machine.h` | programs made into instructions from their meaning, and the machine that checks and runs them |
 | `Explain.h`, `Data/lang/<language>/programs.txt` | what a program comes to, checked; how its steps are said in English and French |
 | `Page.h`, `Markup.h`, `Sheets.h`, `Data/web/` | web pages: the tree a browser would make of one, style sheets, what a page gives a reader; a sample page |
+| `Crypt.h`, `Cert.h`, `Net.h` | our own networking: encryption (TLS 1.3), certificates, HTTP; no library |
+| `Source.h`, `Data/sources/` | places on the network that say things, told of as data: Wiktionary |
 | `MILang/` | a copy of MILang, a small compiled language, to build the machine TAI thinks about programs with; its benchmarks are test programs |
 | `Data/lang/<language>/` | a language's grammar: `types.txt` (word types; slashes named, their directions from grammar.txt's word order), `irregular.txt`, `morphology.txt` (word endings, read and written from one table; a / an; guessing unknown words; ordinals), `grammar.txt` (grammar words by role, verbs' finite forms, word order: read and said from the same tables) |
 | `Data/` | `dict.bin` (the dictionary tree), `notation.txt` (math symbols), `algebra.txt` (the number algebra's rules, as data), test files |
 
 `CLAUDE.md` is a short reference for every subsystem. `todo.txt` is the running task list, with open problems
 marked `PROBLEM:` and finished work marked `DONE:`.
+
+## The network
+
+TAI looks up words it doesn't know in Wiktionary, and keeps what it's told in `Data/mind/looked`. It's on from the start; tell it to
+*stay offline* or *go online*, or ask *are you online?*. Only the unknown word is sent, never a sentence, and not a word that may be a name
+because it starts with a capital (a name written small is sent like any other word). `./tai -sent` lists every request ever made. Wiktionary asks programs for an address
+where whoever runs them can be reached: TAI asks you for one, and *no* is an answer. The tests never use the network.
+
+The encryption is our own and hasn't been reviewed by an expert: it's meant for reading public pages, not for passwords or private mail.
+
+Where this is going: TAI running from startup, on a desktop, a phone or a small machine of its own, talked to through windows, by voice or
+over the network. The command line is for trying things out.
 
 ## Important notes
 

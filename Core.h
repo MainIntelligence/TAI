@@ -24,6 +24,7 @@
   X(dynamic_typing, "dynamic typing", "") \
   X(needing, "needing", "") \
   X(style_language, "style language", "") \
+  X(online, "online", "adjective") X(offline, "offline", "adjective") X(pronouncing, "pronouncing", "action") \
   X(changing_a_mind, "changing-a-mind", "") \
   X(valid, "valid", "") \
   X(a, "a", "") \

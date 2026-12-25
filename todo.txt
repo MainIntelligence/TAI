@@ -1502,6 +1502,20 @@ MORALS, STILL OPEN
  PROBLEM: snow queen: why did Gerda cry? says her goal, not that Kay didn't know her
  PROBLEM: the snow queen is said as the queen; its palace is Gerda's when who does it isn't known to be a she
  PROBLEM: the stories are retold in plain words: the originals' long sentences aren't tried
+LEARNING FROM THE INTERNET (docs/superpowers/specs/2026-12-25-learning-from-the-internet-design.md)
+ DONE 2026-12-25: stage 1: connections of our own (Crypt.h, Cert.h, Net.h: TLS 1.3, no library), sources as data (Data/sources/Wiktionary.txt,
+  Source.h), entries kept in Data/mind/looked, words that are a form of one it knows, how words are said, asking for what a source needs (TAI.h THE NETWORK; -entry, -ipa,
+  -sent; Data/net.txt, Data/net). Checked: 30520 cases against Python's cryptography; 33 good and bad certificates and servers of openssl; about
+  19000 talks with a server made to cheat; 200 common words: all 200 with a sound and a meaning, 4850 of 4862 meanings read whole; about 12000
+  damaged entries, and 5 MB ones made to be slow, under the address and undefined-behavior checkers, no error
+ NEXT: stage 2: definitions read, words placed in the tree
+ PROBLEM: no one who knows encryption has gone through Crypt.h: fine for public pages, not for passwords or mail
+ PROBLEM: a certificate taken back by who gave it is still taken (no revocation); TLS 1.3 with X25519 and ChaCha20 only
+ PROBLEM: a name written small (mary) is a word like any other, and is asked for
+ PROBLEM: each unknown word is asked for alone, a second apart; those of a text could go together. It waits (up to 20 s) while it asks
+ PROBLEM: what's said of the network (are you online? the address it needs) is written in English in TAI.h, not said by Speak, and only heard in English
+ PROBLEM: French entries' sounds are often worked out by the site ({{fr-IPA}}), and French verb forms' tags aren't read (stage 4)
+
 COMPUTER LANGUAGES (docs/superpowers/specs/2026-12-24-computer-languages-design.md)
  DONE 2026-12-24: stage 1: languages as kinds in the tree with their facts (Data/dict.bin computer language; World.h Mechanism, KindName,
   WHICH KINDS, VALID AS; Tai::LanguageFacts, LanguageFor; -language, -language-for)

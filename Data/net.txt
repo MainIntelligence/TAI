@@ -1,0 +1,62 @@
+/* Looking things up (TAI.h THE NETWORK, Source.h) with no network: what a source sends is Data/net/entries.json, made up. Each
+   line a new mind, "|" between what's done one after another. The last thing answered is what's wanted
+     entry WORD => what's understood of it, ¶ between lines        sound WORD => how it's said
+     say TEXT => its reply        think => a step of thought       read TEXT => its meaning, unknown words looked up
+     fail STATUS N: the next N requests get that                   later S: S seconds go by
+     sent => how many requests went out                            named => how it named itself in the last */
+entry wug => en /wʌɡ/, GA¶en /wʊɡ/, North¶en /wɐɡ/, North¶en /wuːɡ/, Wugland¶en /wɔɡ/, old Wug¶en 1 noun (now) (informal): A small bird of the order Wugiformes, with no wings at all.¶en 1 noun the same as zorp¶en 1 noun: A thing unread. (not all of it was understood)¶en 1 verb (transitive): To carry like a wug.¶en 2 noun (obsolete): A kind of hat.¶fr noun: wug
+entry blick => en verb (archaic) PLURAL cat¶en verb PARTICIPLE PAST see¶en adjective COMPARATIVE big
+entry florp => there's no entry for florp
+entry glorb => there's no entry for glorb
+sound wug => /wʌɡ/
+
+//Asked once, then kept; one it hasn't is asked for again after a month
+entry wug | entry wug | sent => 1
+entry florp | entry florp | later 86400 | entry florp | sent => 1
+entry florp | later 2700000 | entry florp | sent => 2
+
+//Told no, it's quiet for a while: longer each time
+fail 429 1 | entry wug | entry wug | sent => 1
+fail 429 1 | entry wug => Wiktionary: it was asked too much
+fail 500 1 | entry wug | later 61 | entry wug | sent => 2
+fail 503 9 | entry wug | later 61 | entry wug | later 61 | entry wug | sent => 2
+fail 503 9 | entry wug | later 61 | entry wug | later 121 | entry wug | later 1000 | entry wug | sent => 3
+fail 0 1 | entry wug => Wiktionary: can't find it
+fail 200 1 | entry wug => Wiktionary: its answer isn't what I expected
+
+//Nothing of anyone's goes out: only words
+entry someone@example.org | entry 555-1234 | entry a|b | entry ../x | sent => 0
+read the dog saw florp@example.org. | sent => 0
+read the dog saw a florp. | sent => 1
+read Florp ran. | sent => 0
+read the dog ran. | sent => 0
+
+//Told, in words
+say stay offline. => I will stay offline.
+say stay offline. | say are you online? => No, I am offline.
+say stay offline. | say are you offline? => Yes, I am offline.
+say stay offline. | entry wug | sent => 0
+say stay offline. | say go online. => I will look things up.
+say do not go online. | say are you online? => No, I am offline.
+say do not stay offline. | say are you online? => Yes, I am online.
+say how do you pronounce wug? => /wʌɡ/
+say how is wug pronounced? => /wʌɡ/
+say how do you pronounce florp? => I do not know.
+say stay offline. | say how do you pronounce wug? => I do not know.
+
+//What it needs is asked for, once it's used, and given only if the user says so
+think | sent => 0
+entry wug | think => Wiktionary asks programs to give an address where whoever runs them can be reached. May I give it one, and which? It would be sent each time I look something up there.
+fail 429 1 | entry wug | think => 
+entry wug | named => dictionary-reader/0.1
+entry wug | think | say no. => I will not give one.
+entry wug | think | say no. | think | entry florp | named => dictionary-reader/0.1
+entry wug | think | say you can use a.b@example.org. => Thank you. I will give it to Wiktionary.
+entry wug | think | say a.b@example.org | entry florp | named => dictionary-reader/0.1 (a.b@example.org)
+entry wug | think | say the dog ran. | say mary is at mary@example.org. | entry florp | named => dictionary-reader/0.1
+say give Wiktionary the address a@example.org. | entry florp | named => dictionary-reader/0.1 (a@example.org)
+say give Wiktionary the address a@example.org. | say do not give Wiktionary my address. | entry florp | named => dictionary-reader/0.1
+
+//A form of a word it knows is read as that
+read the wugs ran. => PAST(run(the(PLURAL(dog))))
+read the cat blick the dog. => PAST(see(the(cat), the(dog)))

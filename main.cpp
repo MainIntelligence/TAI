@@ -538,6 +538,148 @@ void RunStoryTests(const std::string& dir, Tally& t) {
     tree = dict;
   }
 }
+std::vector<std::string> EntryLines(const Entry& e) {
+  std::vector<std::string> out = {e.word + ", from " + e.source + " (" + e.address + ")"};
+  for (const Sounded& s : e.sounds) { std::string l = s.lang + (s.origin ? " " + std::to_string(s.origin) : "") + " " + s.ipa; for (const std::string& w : s.who) { l += ", " + w; } out.push_back(l); }
+  for (const Meant& m : e.means) {
+    std::string l = m.lang + (m.origin ? " " + std::to_string(m.origin) : "") + " " + m.part;
+    for (const std::string& x : m.labels) { l += " (" + x + ")"; }
+    if (!m.of.empty()) { l += m.forms.empty() ? " the same as" : ""; for (const std::string& f : m.forms) { l += " " + f; } l += " " + m.of; }
+    if (!m.text.empty()) { l += ": " + m.text; }
+    out.push_back(l + (m.whole ? "" : " (not all of it was understood)"));
+  }
+  return out;
+}
+/* The network (Crypt.h, Cert.h, Net.h) without one: the standards' own examples, certificates made to be good or bad, and one
+   connection to a server of ours as it was heard, whole and damaged. Then looking things up, Data/net.txt */
+constexpr int64_t NOON = 1800014400;  //2027-01-15, when the tests' certificates are good
+void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
+  const auto hex = [](std::string_view s) { std::string o; for (unsigned char c : s) { o += "0123456789abcdef"[c >> 4]; o += "0123456789abcdef"[c & 15]; } return o; };
+  const auto raw = [](const std::string& s) { return seal::Big::Hex(s).Out(s.size() / 2); };
+  const auto all = [](const std::string& f) { std::ifstream in(f, std::ios::binary); std::stringstream ss; ss << in.rdbuf(); return ss.str(); };
+  t.Check(hex(seal::Sha256("abc")) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "net: SHA-256");
+  t.Check(hex(seal::Digest(seal::Hash::S384, "abc")).starts_with("cb00753f45a35e8bb5a03d699ac65007272c32ab0eded163"), "net: SHA-384");
+  t.Check(hex(seal::X25519(raw("77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a"), raw("de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f"))) == "4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742", "net: X25519");
+  const std::string k = raw("808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"), n = raw("070000004041424344454647"), a = raw("50515253c0c1c2c3c4c5c6c7");
+  const std::string s = seal::Seal(k, n, a, "Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it.");
+  std::string o;
+  t.Check(hex(s).starts_with("d31a8d34648e60db7b86afbc53ef7ec2") && hex(s).ends_with("1ae10b594f09e26a7e902ecbd0600691") && seal::Open(k, n, a, s, o) && !seal::Open(k, n, "", s, o), "net: ChaCha20-Poly1305");
+
+  net::Authorities trusted;
+  {
+    std::stringstream in(all(dir + "/net/certificates.txt"));
+    std::string l, pem, name, host, want;
+    bool note = false;
+    auto done = [&]() {
+      if (name == "ROOTS") { trusted.Add(pem); }
+      else if (!name.empty()) {
+        net::Chain c;
+        constexpr std::string_view A = "-----BEGIN CERTIFICATE-----", Z = "-----END CERTIFICATE-----";
+        for (size_t i = 0, z; (i = pem.find(A, i)) != std::string::npos && (z = pem.find(Z, i)) != std::string::npos; i = z) { c.Add(net::Authorities::Base64(pem.substr(i + A.size(), z - i - A.size()))); }
+        const std::string got = c.Ok(host, trusted, NOON);
+        t.Check(got == want, "net: certificate " + name + ": " + got);
+      }
+      pem.clear();
+    };
+    int cases = 0;
+    while (std::getline(in, l)) {
+      if (note || l.starts_with("/*")) { note = l.find("*/") == std::string::npos; continue; }
+      if (l == "ROOTS") { name = l; continue; }
+      const size_t x = l.find(" | "), y = l.find(" | ", x + 3);
+      if (y == std::string::npos) { pem += l + "\n"; continue; }
+      done();
+      name = l.substr(0, x); host = l.substr(x + 3, y - x - 3); want = l.substr(y + 3);
+      cases++;
+    }
+    done();
+    t.Check(cases > 20, "net: certificates to try");
+  }
+  const std::string heard = all(dir + "/net/heard.bin");
+  auto replay = [&](const std::string& b, const std::string& host = "site.test", int64_t now = NOON, int first = 1) {
+    size_t at = 0;
+    net::Wire w;
+    w.send = [](std::string_view) { return true; };
+    w.take = [&](char* p, size_t n) { const size_t k = std::min({n, b.size() - at, size_t(100)}); std::memcpy(p, b.data() + at, k); at += k; return long(k); };
+    return net::Ask(w, host, "/hello.txt", "test/1", trusted, now, {}, [&](uint8_t* p, size_t n) { for (size_t i = 0; i < n; i++) { p[i] = uint8_t(i * 7 + first); } return true; });
+  };
+  const net::Answer good = replay(heard);
+  t.Check(good.Ok() && good.body == "the wug ran.\n" && good.Head("content-type") == "text/plain", "net: a page heard: " + good.err);
+  t.Check(!replay(heard, "other.test").Ok() && !replay(heard, "site.test", NOON + 400 * 86400).Ok() && !replay(heard, "site.test", NOON, 2).Ok(), "net: not for another host, another time or another key");
+  int slipped = 0, tried = 0;
+  for (size_t i = 0; i < heard.size(); i += 5) {
+    std::string b = heard;
+    b[i] ^= char(1 << (i % 8));
+    slipped += replay(b).Ok() && i < heard.size() - 30;  //its goodbye comes after all's been read
+    slipped += replay(heard.substr(0, i)).Ok() && i < heard.size() - 30;
+    tried += 2;
+  }
+  t.Check(tried > 600 && !slipped, "net: damaged or cut off, never taken: " + std::to_string(slipped));
+
+  const TypeTree dict = tree;
+  const auto irregular = lex.irregular;
+  const std::string answer = all(dir + "/net/entries.json");
+  const auto wasFetch = m.fetch;
+  const auto wasClock = m.clock;
+  const bool wasKept = m.kept, wasCurious = m.curious;
+  int64_t now = NOON;
+  int fails = 0, status = 0;
+  std::string as;
+  m.kept = false;
+  m.clock = [&]() { return now; };
+  m.fetch = [&](const std::string&, const std::string& by) {
+    as = by;
+    net::Answer x;
+    x.status = fails > 0 ? status : 200;
+    if (fails > 0 && !status) { x.err = "can't find it"; }
+    x.body = fails-- > 0 ? "<html>" : answer;
+    return x;
+  };
+  std::ifstream in(dir + "/net.txt");
+  t.Check(bool(in), "net: Data/net.txt");
+  bool note = false;
+  for (std::string line; std::getline(in, line);) {
+    if (note || line.starts_with("/*")) { note = line.find("*/") == std::string::npos; continue; }
+    const size_t arrow = line.rfind(" => ");
+    if (line.empty() || line.starts_with("//")) { continue; }
+    if (arrow == std::string::npos) { t.Check(false, "net: what's this? " + line); continue; }
+    m.Forget();
+    tree = dict;
+    lex.irregular = irregular;
+    m.curious = true;
+    m.online = true;
+    m.looked1.clear(); m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.quiet.clear(); m.refused.clear(); m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
+    now = NOON;
+    fails = 0;
+    std::string got;
+    std::string rest = line.substr(0, arrow);
+    for (size_t p = 0, e; p != std::string::npos; p = e == std::string::npos ? e : e + 3) {
+      e = rest.find(" | ", p);
+      const std::string d = rest.substr(p, e == std::string::npos ? e : e - p), what = d.substr(0, d.find(' ')), with = d.size() > what.size() ? d.substr(what.size() + 1) : "";
+      got.clear();
+      if (what == "entry") { if (const Entry* x = m.EntryOf(with)) { const std::vector<std::string> ls = EntryLines(*x); for (size_t i = 1; i < ls.size(); i++) { got += (i > 1 ? "¶" : "") + ls[i]; } } else { got = m.err; } }
+      else if (what == "sound") { const std::vector<Sounded> x = m.Pronounced(with); got = x.empty() ? "" : x[0].ipa; }
+      else if (what == "say") { for (const std::string& r : m.Reply(with)) { got += (got.empty() ? "" : " ") + r; } }
+      else if (what == "think") { const size_t had = m.Said().size(); m.Run(1); const std::vector<std::string> x = m.Said(); got = x.size() > had ? x.back() : ""; }
+      else if (what == "read") { for (const Reading& r : m.Hear("", with)) { for (uint32_t x : r.terms) { got += (got.empty() ? "" : " ") + TermStr(x); } } }
+      else if (what == "fail") { status = std::atoi(with.c_str()); fails = std::atoi(with.substr(with.find(' ') + 1).c_str()); }
+      else if (what == "later") { now += std::atoll(with.c_str()); }
+      else if (what == "sent") { got = std::to_string(m.sent.size()); }
+      else if (what == "named") { got = as; }
+      else { got = "what's " + what + "?"; }
+    }
+    t.Check(got == line.substr(arrow + 4), "net: " + line + "\n  got: " + got);
+  }
+  m.Forget();
+  m.looked1.clear(); m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
+  m.online = true;
+  m.fetch = wasFetch;
+  m.clock = wasClock;
+  m.kept = wasKept;
+  m.curious = wasCurious;
+  tree = dict;
+  lex.irregular = irregular;
+}
+
 /* Lesson programs (Lesson.h, TAI.h LESSON PROGRAMS), Data/lesson.txt, and languages passed from one mind to another: the one
    taught by program knows just what the one taught by lessons does */
 std::string MindStr(const Tai& tai) {  //all a mind holds but the time
@@ -1828,8 +1970,9 @@ int main(int argc, char** argv) {
     std::string a = argv[i];
     if (a == "-nosave") { nosave = true; }
     if (a == "-mind" && i + 1 < argc) { tai.mindAt = argv[++i]; recall = true; continue; }  //-mind DIR: another mind than Data/mind, with the same dictionary to start from
-    if (a == "-learn-from" || a == "-take-back") { mind = true; break; }
-    if (a == "-pack" || a == "-pack-about" || a == "-look-over") { mind = nosave = true; break; }  //only what it has: nothing to keep
+    if (a == "-test") { Tai::noNetwork = true; }
+    if (a == "-learn-from" || a == "-take-back" || a == "-entry" || a == "-ipa") { mind = true; break; }
+    if (a == "-pack" || a == "-pack-about" || a == "-look-over" || a == "-sent") { mind = nosave = true; break; }  //only what it has: nothing to keep
     if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
@@ -1890,6 +2033,19 @@ int main(int argc, char** argv) {
       if (t.ok && a == "-learn-from") { std::cout << "Kept as " << name << " (-take-back " << name << " undoes it)\n"; }
       return t.ok ? 0 : 1;
     }
+    else if (a == "-entry" && i + 1 < argc) {  //what a source of words (Data/sources) says of one, as it's understood
+      const Entry* e = tai.EntryOf(argv[i + 1]);
+      if (!e) { std::cerr << tai.err << "\n"; return 1; }
+      for (const std::string& l : EntryLines(*e)) { std::cout << l << "\n"; }
+      return 0;
+    }
+    else if (a == "-ipa" && i + 1 < argc) {  //how a word is said
+      const std::vector<Sounded> ss = tai.Pronounced(argv[i + 1]);
+      if (ss.empty()) { std::cerr << (tai.err.empty() ? "it doesn't say" : tai.err) << "\n"; return 1; }
+      for (const Sounded& s : ss) { std::cout << s.ipa; for (const std::string& w : s.who) { std::cout << "  " << w; } std::cout << "\n"; }
+      return 0;
+    }
+    else if (a == "-sent") { for (const std::string& s : tai.Sent()) { std::cout << s << "\n"; } return 0; }  //all it ever asked the network for
     else if (a == "-take-back" && i + 1 < argc) {
       std::vector<std::string> notes;
       if (!tai.TakeBack(argv[i + 1], &notes)) { std::cerr << tai.err << "\n"; keep.on = false; return 1; }
@@ -2181,7 +2337,8 @@ int main(int argc, char** argv) {
       {"stories", [&]() { RunStoryTests(dir, t); }},
       {"learn", [&]() { RunLearnTests(dir, tai, t); }},
       {"world", [&]() { RunWorldTests(dir, tai, t); }},
-      {"lesson", [&]() { RunLessonTests(dir, tai, t); }}};
+      {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
+      {"net", [&]() { RunNetTests(dir, tai, t); }}};
     bool any = false;
     for (auto& [name, run] : parts) {
       if (!section.empty() && section != name) { continue; }

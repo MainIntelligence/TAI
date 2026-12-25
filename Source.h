@@ -1,0 +1,418 @@
+#pragma once
+#include <algorithm>
+#include <cctype>
+#include <cstdint>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <set>
+#include <sstream>
+#include <string>
+#include <vector>
+
+/******************** WHAT'S SENT BACK (JSON) ***********************/
+//Read only, by where things are in it: query.pages.0.title
+struct JsonIn {
+  enum Kind : uint8_t { NONE, NOTHING, YES, NO, NUMBER, TEXT, LIST, THING };
+  Kind k = NONE;
+  std::string s;                                    //a text, or a number as written
+  std::vector<std::pair<std::string, JsonIn>> in;   //a list's or thing's parts (a list's with no names)
+  static constexpr int DEEP = 64;
+  static void Put(std::string& o, uint32_t c) {  //as UTF-8
+    if (c < 0x80) { o += char(c); }
+    else if (c < 0x800) { o += char(0xc0 | c >> 6); o += char(0x80 | (c & 63)); }
+    else if (c < 0x10000) { o += char(0xe0 | c >> 12); o += char(0x80 | (c >> 6 & 63)); o += char(0x80 | (c & 63)); }
+    else { o += char(0xf0 | c >> 18); o += char(0x80 | (c >> 12 & 63)); o += char(0x80 | (c >> 6 & 63)); o += char(0x80 | (c & 63)); }
+  }
+  static bool Read(const std::string& t, JsonIn& j) { size_t p = 0; if (!Read(t, p, j, 0)) { return false; } Skip(t, p); return p == t.size(); }
+  static void Skip(const std::string& t, size_t& p) { while (p < t.size() && std::strchr(" \t\r\n", t[p]) && t[p]) { p++; } }
+  static bool Hex(const std::string& t, size_t& p, uint32_t& v) {
+    if (p + 4 > t.size()) { return false; }
+    v = 0;
+    for (int i = 0; i < 4; i++, p++) { if (!std::isxdigit((unsigned char)t[p])) { return false; } v = v * 16 + (t[p] <= '9' ? t[p] - '0' : (t[p] | 32) - 'a' + 10); }
+    return true;
+  }
+  static bool Text(const std::string& t, size_t& p, std::string& o) {
+    for (p++; p < t.size() && t[p] != '"';) {
+      if ((unsigned char)t[p] < 32) { return false; }
+      if (t[p] != '\\') { o += t[p++]; continue; }
+      if (++p >= t.size()) { return false; }
+      const char c = t[p++];
+      if (const char* at = std::strchr("\"\\/bfnrt", c); at && c) { o += "\"\\/\b\f\n\r\t"[at - "\"\\/bfnrt" + 0]; continue; }
+      uint32_t a, b;
+      if (c != 'u' || !Hex(t, p, a)) { return false; }
+      if (a >= 0xd800 && a < 0xdc00) {  //two halves of one letter
+        if (t.compare(p, 2, "\\u")) { return false; }
+        p += 2;
+        if (!Hex(t, p, b) || b < 0xdc00 || b > 0xdfff) { return false; }
+        a = 0x10000 + ((a - 0xd800) << 10) + b - 0xdc00;
+      } else if (a >= 0xdc00 && a < 0xe000) { return false; }
+      Put(o, a);
+    }
+    return p < t.size() && t[p++] == '"';
+  }
+  static bool Read(const std::string& t, size_t& p, JsonIn& j, int deep) {
+    Skip(t, p);
+    if (p >= t.size() || deep > DEEP) { return false; }
+    const char c = t[p];
+    if (c == '"') { j.k = TEXT; return Text(t, p, j.s); }
+    if (c == '[' || c == '{') {
+      j.k = c == '[' ? LIST : THING;
+      const char end = c == '[' ? ']' : '}';
+      p++;
+      Skip(t, p);
+      if (p < t.size() && t[p] == end) { p++; return true; }
+      for (;;) {
+        j.in.emplace_back();
+        if (c == '{') { Skip(t, p); if (p >= t.size() || t[p] != '"' || !Text(t, p, j.in.back().first)) { return false; } Skip(t, p); if (p >= t.size() || t[p++] != ':') { return false; } }
+        if (!Read(t, p, j.in.back().second, deep + 1)) { return false; }
+        Skip(t, p);
+        if (p >= t.size() || (t[p] != ',' && t[p] != end)) { return false; }
+        if (t[p++] == end) { return true; }
+      }
+    }
+    for (const auto& [w, kind] : {std::pair<std::string, Kind>{"true", YES}, {"false", NO}, {"null", NOTHING}}) { if (!t.compare(p, w.size(), w)) { p += w.size(); j.k = kind; return true; } }
+    while (p < t.size() && (std::isdigit((unsigned char)t[p]) || std::strchr("+-.eE", t[p])) && t[p]) { j.s += t[p++]; }
+    j.k = NUMBER;
+    return !j.s.empty();
+  }
+  const JsonIn& At(const std::string& where) const {
+    static const JsonIn none;
+    const JsonIn* j = this;
+    std::stringstream ss(where);
+    for (std::string w; std::getline(ss, w, '.');) {
+      const JsonIn* n = nullptr;
+      if (j->k == LIST) { size_t i = 0; for (char c : w) { i = std::isdigit((unsigned char)c) && i < 100000 ? i * 10 + c - '0' : 100000; } if (i < j->in.size()) { n = &j->in[i].second; } }
+      else { for (const auto& [k, v] : j->in) { if (k == w) { n = &v; } } }
+      if (!n) { return none; }
+      j = n;
+    }
+    return *j;
+  }
+};
+
+/******************** ENTRIES ***********************/
+//One thing a source says a word is, and how it's said
+struct Meant {
+  std::string lang, part, text;      //our code for the language (en); its class there (noun); what it means, as said
+  int origin = 0;                    //words spelled alike that aren't one word are told apart: 1, 2, .. 0 if there's one
+  std::vector<std::string> labels;   //transitive, rude, obsolete
+  std::vector<std::string> links;    //the words in it that have entries of their own: those that matter
+  std::string of;                    //a form of this word, or another way to write it
+  std::vector<std::string> forms;    //which form (PAST PLURAL), none for another way to write it
+  bool whole = true;                 //nothing in it was left unread
+};
+struct Sounded { std::string lang, ipa; int origin = 0; std::vector<std::string> who; };
+struct Entry {
+  std::string word, source, address, when, version;
+  bool there = false;                //the source has it; no: it was asked, and it hasn't
+  std::string raw;                   //as sent, only the parts in our languages
+  std::vector<Meant> means;
+  std::vector<Sounded> sounds;
+};
+
+/******************** SOURCES ***********************/
+/* A place on the network that says things, told of in Data/sources/<name>.txt (Wiktionary.txt says how one's written): what's
+   asked, how, and what the marks in its text come to. Nothing here knows a source by name. What it sends is text from
+   outside: only read, never done, and what isn't understood is counted, not guessed */
+struct Source1 {
+  std::string name, use, site, ask, err;
+  std::string each, title, missing, text, version;
+  int most = 1, again = 30;
+  double apart = 1, lo = 0.6, hi = 0.9;
+  struct Mark1 { std::string doing; std::vector<std::string> with; };
+  std::map<std::string, std::string> langs, sections, tags, needs;  //English: en; Noun: word noun; past part: PARTICIPLE; address: why
+  std::map<std::string, Mark1> marks;
+  std::vector<std::string> by;        //who the sounds on the line being read are said by
+  std::map<std::string, int> unread;  //marks with no line, how often
+  static constexpr int DEEP = 20;     //marks in marks
+  static constexpr size_t WORK = 16 << 20, LINKS = 200;  //bytes gone through for one entry, however marks are put in marks; links kept of a meaning
+  size_t work = 0;
+
+  static std::vector<std::string> Words(const std::string& s) { std::vector<std::string> o; std::stringstream ss(s); for (std::string w; ss >> w;) { o.push_back(w); } return o; }
+  static std::string Trim(const std::string& s) { const size_t a = s.find_first_not_of(" \t\r\n"); return a == std::string::npos ? "" : s.substr(a, s.find_last_not_of(" \t\r\n") - a + 1); }
+  bool Load(const std::string& path) {
+    std::ifstream in(path);
+    if (!in) { err = "can't open " + path; return false; }
+    name = std::filesystem::path(path).stem().string();
+    bool note = false;
+    int n = 0;
+    for (std::string l; std::getline(in, l);) {
+      n++;
+      if (note || l.starts_with("/*")) { note = l.find("*/") == std::string::npos; continue; }
+      if (l.empty() || l.starts_with("//")) { continue; }
+      const size_t c = l.find(": ");
+      const auto bad = [&](const std::string& why) { err = path + ":" + std::to_string(n) + ": " + why; return false; };
+      if (c == std::string::npos) { return bad("it needs a : in \"" + l + "\""); }
+      const std::string k = l.substr(0, c), v = Trim(l.substr(c + 2));
+      const size_t sp = k.find(' ');
+      const std::string what = k.substr(0, sp), of = sp == std::string::npos ? "" : k.substr(sp + 1);
+      if (what == "language") { langs[of] = v; }
+      else if (what == "section") { sections[of] = v; }
+      else if (what == "tag") { tags[of] = v; }
+      else if (what == "needs") { needs[of] = v; }
+      else if (what == "mark") {
+        Mark1 m;
+        m.with = Words(v);
+        m.doing = m.with[0];
+        m.with.erase(m.with.begin());
+        if (!std::set<std::string>{"say", "label", "form", "same", "sound", "by", "nothing"}.contains(m.doing)) { return bad("a mark can't " + m.doing); }
+        if (of == ",") { marks[of] = m; continue; }  //a comma that's there if you like
+        std::stringstream ss(of);
+        for (std::string w; std::getline(ss, w, ',');) { marks[Trim(w)] = m; }
+      }
+      else if (what == "for") { use = v; }
+      else if (what == "site") { site = v; }
+      else if (what == "ask") { ask = v; }
+      else if (what == "most") { most = std::max(1, std::atoi(v.c_str())); }
+      else if (what == "again") { again = std::atoi(v.c_str()); }
+      else if (what == "apart") { apart = std::max(1.0, std::atof(v.c_str())); }  //never quicker than one a second
+      else if (what == "trust") { if (std::sscanf(v.c_str(), "%lf..%lf", &lo, &hi) != 2 || lo < 0 || lo > hi || hi > 1) { return bad("a bad range"); } }
+      else if (what == "each") { each = v; }
+      else if (what == "title") { title = v; }
+      else if (what == "missing") { missing = v; }
+      else if (what == "text") { text = v; }
+      else if (what == "version") { version = v; }
+      else { return bad("I don't know what " + what + " is"); }
+    }
+    if (site.empty() || ask.find("<WORDS>") == std::string::npos || text.empty()) { err = path + ": it doesn't say what's asked, or where"; return false; }
+    return true;
+  }
+
+  /******************** ASKING ***********************/
+  //Can s be asked for: only a word or a few, of letters: nothing that means something in an address or a title, and nothing of
+  //anyone's (a number, a mail address)
+  static bool Askable(const std::string& s) {
+    return !s.empty() && s.size() <= 80 && s.front() != ' ' && s.back() != ' ' && s.front() != ':' && std::ranges::all_of(s, [](unsigned char c) { return std::isalpha(c) || c >= 0x80 || c == ' ' || c == '-' || c == '\''; }) &&
+           std::ranges::any_of(s, [](unsigned char c) { return std::isalpha(c) || c >= 0x80; });
+  }
+  static std::string Percent(const std::string& s) {
+    std::string o;
+    for (unsigned char c : s) { if (std::isalnum(c) || c == '-' || c == '.') { o += c; } else { o += '%'; o += "0123456789ABCDEF"[c >> 4]; o += "0123456789ABCDEF"[c & 15]; } }
+    return o;
+  }
+  std::string Address(const std::vector<std::string>& words) const {
+    std::string w, a = ask;
+    for (const std::string& x : words) { w += (w.empty() ? "" : "%7C") + Percent(x); }
+    a.replace(a.find("<WORDS>"), 7, w);
+    return "https://" + site + a;
+  }
+  //Its answer about words: an entry for each it says anything of; false if it's no answer
+  bool Answered(const std::string& body, const std::vector<std::string>& words, std::vector<Entry>& out) const {
+    JsonIn j;
+    if (!JsonIn::Read(body, j) || j.At(each).k != JsonIn::LIST) { return false; }
+    for (const auto& [_, p] : j.At(each).in) {
+      Entry e;
+      e.word = p.At(title).s;
+      if (std::ranges::find(words, e.word) == words.end()) { continue; }  //not one asked for
+      e.source = name;
+      const JsonIn& t = p.At(text);
+      e.there = t.k == JsonIn::TEXT;
+      if (!e.there && p.At(missing).k != JsonIn::YES) { continue; }  //neither there nor not: it hasn't said yet
+      e.raw = Ours(t.s);
+      e.version = p.At(version).s;
+      out.push_back(e);
+    }
+    return true;
+  }
+
+  /******************** READING ***********************/
+  //A line that's a heading: how deep, and its words; 0 if it isn't
+  static int Heading(const std::string& l, std::string& w) {
+    const std::string s = Trim(l);
+    size_t n = 0;
+    while (n < s.size() && s[n] == '=') { n++; }
+    if (n < 2 || n > 6 || s.size() <= 2 * n || s.substr(s.size() - n) != std::string(n, '=') || s[s.size() - n - 1] == '=') { return 0; }
+    w = Trim(s.substr(n, s.size() - 2 * n));
+    return int(n);
+  }
+  std::string Ours(const std::string& raw) const {  //the parts in our languages
+    std::string o, w;
+    bool in = false;
+    std::stringstream ss(raw);
+    for (std::string l; std::getline(ss, l);) { if (Heading(l, w) == 2) { in = langs.contains(w); } if (in) { o += l + "\n"; } }
+    return o;
+  }
+  //Comments, references and other things that are no part of the text, out
+  static std::string Clean(const std::string& s) {
+    std::string o;
+    for (size_t i = 0; i < s.size();) {
+      if (!s.compare(i, 4, "<!--")) { const size_t e = s.find("-->", i); if (e == std::string::npos) { break; } i = e + 3; continue; }
+      if (s[i] == '<' && !s.compare(i, 4, "<ref") && i + 4 < s.size() && std::strchr(" >/", s[i + 4])) {
+        const size_t g = s.find('>', i);
+        if (g == std::string::npos) { break; }
+        if (s[g - 1] == '/') { i = g + 1; continue; }
+        const size_t e = s.find("</ref>", g);
+        if (e == std::string::npos) { break; }
+        i = e + 6;
+        continue;
+      }
+      o += s[i++];
+    }
+    return o;
+  }
+  //Splits what's in a mark or a link at |, not at those in marks or links inside it
+  static std::vector<std::string> Parts(const std::string& s) {
+    std::vector<std::string> o(1);
+    int deep = 0;
+    for (size_t i = 0; i < s.size(); i++) {
+      const bool two = i + 1 < s.size() && s[i] == s[i + 1];
+      if (two && (s[i] == '{' || s[i] == '[')) { deep++; o.back().append(s, i, 2); i++; }
+      else if (two && (s[i] == '}' || s[i] == ']')) { deep--; o.back().append(s, i, 2); i++; }
+      else if (s[i] == '|' && deep <= 0) { o.emplace_back(); }
+      else { o.back() += s[i]; }
+    }
+    return o;
+  }
+  static size_t End(const std::string& s, size_t i, const std::string& a, const std::string& z) {  //where what opens at i closes, npos if it doesn't
+    int deep = 0;
+    for (; i + 1 < s.size(); i++) { if (!s.compare(i, 2, a)) { deep++; i++; } else if (!s.compare(i, 2, z)) { if (!--deep) { return i; } i++; } }
+    return std::string::npos;
+  }
+  static size_t Near(const std::string& t, char c, size_t i, size_t far) { for (size_t e = std::min(t.size(), i + far); i < e; i++) { if (t[i] == c) { return i; } } return std::string::npos; }
+  //What a mark's parts are by number (1, 2, .. from the first) or name
+  struct Given {
+    std::vector<std::string> at;
+    std::map<std::string, std::string> by;
+    explicit Given(const std::vector<std::string>& ps) {
+      for (size_t i = 1; i < ps.size(); i++) {
+        const size_t e = ps[i].find('=');
+        std::string k = e == std::string::npos ? "" : Trim(ps[i].substr(0, e));
+        if (e == std::string::npos || k.empty() || k.find_first_of("[{<\"") != std::string::npos) { at.push_back(ps[i]); continue; }
+        if (std::ranges::all_of(k, [](unsigned char c) { return std::isdigit(c); })) { const size_t n = k.size() < 3 ? std::stoi(k) : 0; if (n) { if (at.size() < n) { at.resize(n); } at[n - 1] = ps[i].substr(e + 1); } continue; }
+        by[k] = ps[i].substr(e + 1);
+      }
+    }
+    std::string At(const std::string& w) const { if (std::isdigit((unsigned char)w[0])) { const size_t n = std::stoi(w); return n <= at.size() ? Trim(at[n - 1]) : ""; } const auto i = by.find(w); return i == by.end() ? "" : Trim(i->second); }
+    std::vector<std::string> From(const std::string& w) const { std::vector<std::string> o; for (size_t i = std::stoi(w); i <= at.size(); i++) { if (const std::string s = Trim(at[i - 1]); !s.empty()) { o.push_back(s); } } return o; }  //2..
+  };
+  //Text with its marks read: what's left is words. m, s: where what they say goes
+  std::string Plain(const std::string& t, Meant* m, std::vector<Sounded>* s, int deep = 0) {
+    work += t.size();
+    if (deep > DEEP || work > WORK) { if (m) { m->whole = false; } return ""; }
+    std::string o;
+    const auto lost = [&]() { if (m) { m->whole = false; } };
+    for (size_t i = 0; i < t.size();) {
+      if (!t.compare(i, 2, "{{")) {
+        const size_t e = End(t, i, "{{", "}}");
+        if (e == std::string::npos) { lost(); break; }
+        o += Said(Parts(t.substr(i + 2, e - i - 2)), m, s, deep);
+        i = e + 2;
+      }
+      else if (!t.compare(i, 2, "[[")) {
+        const size_t e = End(t, i, "[[", "]]");
+        if (e == std::string::npos) { lost(); break; }
+        const std::vector<std::string> p = Parts(t.substr(i + 2, e - i - 2));
+        std::string to = Trim(p[0]);
+        i = e + 2;
+        if (const size_t c = to.find(':'); c != std::string::npos && c > 0) { const std::string k = to.substr(0, c); if (k == "File" || k == "Image" || k == "Category") { continue; } }
+        o += Plain(p.back(), m, s, deep + 1);
+        if (const size_t h = to.find('#'); h != std::string::npos) { to = to.substr(0, h); }
+        if (m && m->links.size() < LINKS && Askable(to) && std::ranges::find(m->links, to) == m->links.end()) { m->links.push_back(to); }
+      }
+      else if (!t.compare(i, 2, "''")) { while (i < t.size() && t[i] == '\'') { i++; } }
+      else if (t[i] == '<') {  //a tag: what's round it stays
+        const size_t e = Near(t, '>', i, 500);
+        if (e == std::string::npos || i + 1 >= t.size() || !(std::isalpha((unsigned char)t[i + 1]) || t[i + 1] == '/')) { o += t[i++]; continue; }
+        i = e + 1;
+      }
+      else if (t[i] == '&') {
+        static const std::map<std::string, std::string> known = {{"&nbsp;", " "}, {"&amp;", "&"}, {"&lt;", "<"}, {"&gt;", ">"}, {"&quot;", "\""}, {"&ndash;", "–"}, {"&mdash;", "—"}, {"&#39;", "'"}, {"&thinsp;", " "}};
+        const size_t e = Near(t, ';', i, 10);
+        const auto k = e == std::string::npos ? known.end() : known.find(t.substr(i, e - i + 1));
+        if (k == known.end()) { o += t[i++]; } else { o += k->second; i = e + 1; }
+      }
+      else { o += t[i++]; }
+    }
+    return o;
+  }
+  std::string Said(const std::vector<std::string>& ps, Meant* m, std::vector<Sounded>* s, int deep) {
+    const std::string n = Trim(ps[0]);
+    const auto it = marks.find(n);
+    if (it == marks.end()) { if (unread.size() < 10000) { unread[n.substr(0, 60)]++; } if (m) { m->whole = false; } return ""; }
+    const Mark1& k = it->second;
+    const Given g(ps);
+    auto one = [&](const std::string& x) { return Trim(Plain(x, m, nullptr, deep + 1)); };
+    if (k.doing == "say") { for (const std::string& w : k.with) { if (const std::string x = g.At(w); !x.empty()) { return Plain(x, m, nullptr, deep + 1); } } if (m) { m->whole = false; } }
+    else if (k.doing == "label" && m) {
+      for (const std::string& x : g.From(k.with[0])) { if (const std::string l = one(x); !l.empty() && l != "_" && l != "and" && l != "or" && l != ";" && l != ",") { m->labels.push_back(l); } }
+    }
+    else if ((k.doing == "form" || k.doing == "same") && m) {
+      std::string w = one(g.At(k.with[0]));
+      if (const size_t h = w.find('#'); h != std::string::npos) { w = w.substr(0, h); }
+      m->of = Askable(w) ? w : "";
+      if (m->of.empty()) { m->whole = false; }
+      if (k.doing == "same") { return ""; }
+      if (k.with.size() > 1 && k.with[1] != "tags") { m->forms.assign(k.with.begin() + 1, k.with.end()); return ""; }
+      std::string t;  //2..: past part, or several with ; between
+      std::vector<std::string> ts = g.From(k.with.back());
+      ts.push_back(";");
+      for (const std::string& x : ts) {
+        if (x != ";") { t += (t.empty() ? "" : " ") + x; continue; }
+        const auto f = tags.find(t);
+        if (f == tags.end()) { if (!t.empty()) { unread["tag " + t.substr(0, 50)]++; m->whole = false; } }
+        else { for (const std::string& y : Words(f->second)) { if (std::ranges::find(m->forms, y) == m->forms.end()) { m->forms.push_back(y); } } }
+        t.clear();
+      }
+      if (m->forms.empty()) { m->whole = false; }
+    }
+    else if (k.doing == "by" && s) { for (const std::string& w : g.From(k.with[0])) { by.push_back(w); } }
+    else if (k.doing == "sound" && s) {
+      Sounded x;
+      x.who = by;
+      for (size_t i = 1; i < k.with.size(); i++) { std::stringstream ss(g.At(k.with[i])); for (std::string w; std::getline(ss, w, ',');) { std::erase_if(w, [](char c) { return c == '<' || c == '>'; }); if (!(w = Trim(w)).empty()) { x.who.push_back(w); } } }
+      for (const std::string& i : g.From(k.with[0])) {
+        std::string p = i.substr(0, i.find('<'));
+        const bool fine = p.size() > 2 && p.size() < 200 && ((p[0] == '/' && p.back() == '/') || (p[0] == '[' && p.back() == ']')) && std::ranges::none_of(p, [](unsigned char c) { return c < 32 || c == '{' || c == '|'; });
+        if (fine) { x.ipa = p; s->push_back(x); }  //[...]: closely; /.../: only what tells words apart
+      }
+    }
+    return "";
+  }
+  static std::string Spaced(const std::string& s) {  //one space between words, none before a comma
+    std::string o;
+    for (char c : s) { if (std::strchr(" \t\r\n", c) && c) { if (!o.empty() && o.back() != ' ') { o += ' '; } continue; } if (std::strchr(",.;:)", c) && !o.empty() && o.back() == ' ') { o.pop_back(); } o += c; }
+    return Trim(o);
+  }
+  //What an entry says: its meanings and sounds
+  void Read(Entry& e) {
+    e.means.clear();
+    e.sounds.clear();
+    work = 0;
+    std::string lang, part, w, kind;
+    int origin = 0, under = 0;  //under: how deep the heading of the origin is that what follows belongs to
+    std::stringstream ss(Clean(e.raw));
+    for (std::string l; std::getline(ss, l);) {
+      if (const int d = Heading(l, w)) {
+        if (d == 2) { const auto i = langs.find(w); lang = i == langs.end() ? "" : i->second; origin = under = 0; kind.clear(); continue; }
+        std::string base = w, num;
+        while (!base.empty() && std::isdigit((unsigned char)base.back())) { num.insert(0, 1, base.back()); base.pop_back(); }
+        const auto i = sections.find(Trim(base));
+        const std::vector<std::string> v = Words(i == sections.end() ? "" : i->second);
+        kind = v.empty() ? "" : v[0];
+        part = v.size() > 1 ? v[1] : "";
+        if (kind == "origin") { origin = num.empty() || num.size() > 3 ? 0 : std::stoi(num); under = d; }
+        else if (d <= under && origin) { origin = 0; }  //said of all of them
+        continue;
+      }
+      if (lang.empty()) { continue; }
+      if (kind == "sound" && !l.empty() && std::strchr("*:", l[0])) {
+        std::vector<Sounded> s;
+        by.clear();
+        Plain(l, nullptr, &s);
+        for (Sounded& x : s) { x.lang = lang; x.origin = origin; e.sounds.push_back(x); }
+      }
+      if (kind == "word" && l.starts_with("#") && l.find_first_not_of('#') != std::string::npos && !std::strchr("*:", l[l.find_first_not_of('#')])) {  //#* #: are examples and quotes
+        Meant m;
+        m.lang = lang;
+        m.part = part;
+        m.origin = origin;
+        m.text = Spaced(Plain(l.substr(l.find_first_not_of('#')), &m, nullptr));
+        if (m.text.find_first_not_of(" .,;:()") == std::string::npos) { m.text.clear(); }
+        if (m.text.empty() && m.of.empty()) { continue; }
+        e.means.push_back(m);
+      }
+    }
+  }
+};

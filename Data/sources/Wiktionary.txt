@@ -1,0 +1,107 @@
+/* Wiktionary: words, what they mean and how they're said, in many languages, explained in English. How a source's file is
+   written (Source.h):
+     for: words | topics        what can be asked of it
+     site: ask:                 where, and what for: <WORDS> is where the words go, with | between
+     most: apart:               words in one request; seconds from one request to the next
+     again: days                how long before a word it didn't have is asked for again
+     trust: lo..hi              how far what it says is believed (Belief.h)
+     needs KEY: WHY             what it asks of who runs a program: asked of the user (TAI.h WHAT IT NEEDS)
+     each: title: missing: text: version:   where in its answer (JSON) each word's part is, and what's where in that
+     language NAME: CODE        a section in it for one of our languages
+     section NAME: KIND         word (with its class), sound, origin (words spelled alike that aren't one word), else left out
+     mark NAMES: DOING          {{lb|en|rude}}, a mark in its text, by its parts (2, 3.. the rest, NAME=):
+       say 3 2                  the first of those parts there is, as text      label 2..   what's said of the meaning
+       form 2 PAST              a form of the word in part 2 (tags 4..: which, by the tag lines below)
+       same 2                   another way to write or say the word in part 2
+       sound 2.. a aa           how it's said, and by whom                      by 2..      by whom the rest of its line is
+       nothing                  nothing in it for us
+     tag WORDS: FORM            what a form's tags come to
+   A mark with no line is counted, and a meaning it's in isn't whole: something was said there that wasn't read */
+for: words
+site: en.wiktionary.org
+ask: /w/api.php?action=query&prop=revisions&rvprop=ids%7Ctimestamp%7Ccontent&rvslots=main&format=json&formatversion=2&titles=<WORDS>
+most: 50
+apart: 1
+again: 30
+trust: 0.75..0.95
+needs address: programs to give an address where whoever runs them can be reached
+each: query.pages
+title: title
+missing: missing
+text: revisions.0.slots.main.content
+version: revisions.0.revid
+
+language English: en
+language French: fr
+section Noun: word noun
+section Proper noun: word name
+section Verb: word verb
+section Adjective: word adjective
+section Adverb: word adverb
+section Pronoun: word pronoun
+section Preposition: word preposition
+section Conjunction: word conjunction
+section Interjection: word interjection
+section Determiner: word determiner
+section Article: word determiner
+section Numeral: word number
+section Pronunciation: sound
+section Etymology: origin
+
+//Said of a meaning
+mark lb, lbl, label, term-label, tlb, term-context: label 2..
+mark q, qual, qualifier, i, qf: label 1..
+//A word, or a name, or words about words: as written
+mark l, link, m, mention, m-self, l-self, ll, m+, l-lite, m-lite: say 3 2
+mark w, W, pedia, pedlink, slim-wikipedia: say 2 1
+mark taxfmt, taxlink, vern, taxlinknew, sc, smallcaps, small, nowrap, lang-lite: say 1
+mark lang: say 2
+mark gloss, gl, non-gloss definition, non-gloss, ngd, n-g, ng, gloss-lite, 1, cap, chemf: say 1
+mark glossary, sno: say 2 1
+mark synonym of, syn of: same 2
+mark ellipsis of, clipping of, short for, abbreviation of, abbr of, initialism of, init of, acronym of, contraction of, clip of, ellipse of: same 2
+mark alternative form of, alt form, alt form of, altform, alternative spelling of, alt sp, alt spelling, alternative case form of, alt case, standard spelling of, standard form of: same 2
+mark obsolete form of, obsolete spelling of, obs form, obs sp, archaic form of, archaic spelling of, dated form of, dated spelling of, misspelling of, deliberate misspelling of, rare spelling of, rare form of, pronunciation spelling of, eye dialect of, informal form of, informal spelling of, nonstandard form of, nonstandard spelling of, superseded spelling of: same 2
+//Forms
+mark plural of: form 2 PLURAL
+mark past participle of: form 2 PARTICIPLE
+mark present participle of, gerund of: form 2 ING
+mark past tense of, simple past of: form 2 PAST
+mark comparative of: form 2 COMPARATIVE
+mark superlative of: form 2 SUPERLATIVE
+//These are English's own: the word comes first
+mark en-past of, en-simple past of: form 1 PAST
+mark en-third-person singular of, en-third person singular of: form 1 PRESENT
+mark en-comparative of: form 1 COMPARATIVE
+mark en-superlative of: form 1 SUPERLATIVE
+mark infl of, inflection of: form 2 tags 4..
+tag spast: PAST
+tag past: PAST
+tag ed-form: PAST PARTICIPLE
+tag past part: PARTICIPLE
+tag past ptcp: PARTICIPLE
+tag part past: PARTICIPLE
+tag ptcp past: PARTICIPLE
+tag ing-form: ING
+tag pres part: ING
+tag pres ptcp: ING
+tag s-verb-form: PRESENT
+tag 3 s pres: PRESENT
+tag 3 s pres ind: PRESENT
+tag 3 s pres indc: PRESENT
+tag 3 s spres ind: PRESENT
+tag p: PLURAL
+tag comd: COMPARATIVE
+tag comparative: COMPARATIVE
+tag supd: SUPERLATIVE
+tag superlative: SUPERLATIVE
+//How it's said
+mark IPA: sound 2.. a aa
+mark IPAchar: sound 1.. a aa
+mark a, accent: by 2..
+//What a word takes (big, of someone): nothing yet, but it will say what to expect of it (the design's stage 3)
+mark +obj, see: nothing
+mark ,: nothing
+//Nothing in these for us
+mark datedef, rfex, rfquote-sense, rfusex, rfv-pron: nothing
+mark senseid, sid, sense-id, defdate, rfv-sense, rfd-sense, rfdef, rfc-sense, rfclarify, attention, attn, C, c, cln, topics, top, catlangname, catlangcode, cat, categorize, anchor, U, ref, refn, cite, nbsp, tcl, etymid, syn, synonyms, ant, antonyms, hyper, hypernyms, hypo, hyponyms, cot, coordinate terms, ux, uxi, usex, audio, rhymes, rhyme, enPR, homophones, homophone, hyph, hyphenation, hmp, wp, wikipedia, slim-wikipedia, also, dercat, senseno, defn, jump, only used in, qualifier-lite, nobr, zwj, tea room sense, tea room: nothing
