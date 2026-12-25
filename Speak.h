@@ -1953,11 +1953,14 @@ struct Speaker {
     std::vector<std::string> toks = Tokenize(text, true);  //commas kept: a pause the reading weighs (sit down, John)
     std::erase_if(toks, [](const std::string& w) { return w == "." || w == "!"; });
     toks = lex.Phrases(lex.Numbers(toks));
+    Scratch tried;  //(Term.h LETTING TERMS GO)
     Parser pr;
     pr.base = ctx;
     Result r = pr.Parse(toks);
     full = r.Full();
     //if (fl) { *fl = full ? Extract(toks, r.pieces[0]) : Flavor{}; }  //how it reads (FLAVOR phase 0)
+    tried.Keep(r.pieces);
+    tried.End();
     return r.pieces.empty() ? 0 : r.pieces[0];
   }
 

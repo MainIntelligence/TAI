@@ -843,8 +843,10 @@ struct Parser {
   }
   /* t with each ONLY(x, =word, body) whose x is known settled (Construct.h: a construction's fixed word): body if x is that
      word, else 0: no reading */
+  static inline std::map<uint32_t, uint32_t> guardedAs;
   static uint32_t Guarded(uint32_t t) {
-    static std::map<uint32_t, uint32_t> memo;  //terms are kept: what one comes to stays so
+    //static std::map<uint32_t, uint32_t> memo;  //terms are kept: what one comes to stays so
+    std::map<uint32_t, uint32_t>& memo = guardedAs;  //what one comes to stays so, while it's kept
     Term x = terms.Get(t);
     if (x.k != TK::App && x.k != TK::Lam) { return t; }
     if (auto it = memo.find(t); it != memo.end()) { return it->second; }
@@ -1270,8 +1272,10 @@ struct Parser {
      what the construction means. A tense inside it stands for any tense, not or adverb there (il n'y avait pas), which go
      where the meaning has its #; those around it stay around */
   struct IdiomRule { uint32_t from = 0, to = 0; };
+  static inline std::vector<IdiomRule> idiomRules;
   static const std::vector<IdiomRule>& Idioms() {
-    static std::vector<IdiomRule> rules;
+    //static std::vector<IdiomRule> rules;
+    std::vector<IdiomRule>& rules = idiomRules;
     static int gen = -1;
     static uint64_t dict = 0;
     static bool busy = false;
@@ -1963,10 +1967,21 @@ struct Parser {
     return Close(0, n, res) ? res : Fragments();
   }
 
+  /* One sentence can be strange enough to have no end of readings. Past CHART_TERMS terms made for it, each span longer than a word
+     keeps only its CHART_FEW best: slower to be right about, never out of memory */
+  static constexpr size_t CHART_TERMS = 1500000;  //about 200 MB
+  static constexpr int CHART_FEW = 8;
+  static void Fewer(std::vector<Item>& cell) {
+    if (cell.size() <= CHART_FEW) { return; }
+    std::ranges::stable_sort(cell, [](const Item& a, const Item& b) { return a.score > b.score; });
+    cell.resize(CHART_FEW);
+  }
   //The chart for tokens t: every reading of every span
   void Fill(const std::vector<std::string>& t) {
     toks = t;
     int n = toks.size();
+    const size_t had = terms.terms.size();
+    fits.clear();
     chart.assign(n, std::vector<std::vector<Item>>(n + 1));
     std::vector<std::vector<LexItem>> look(n);
     for (int i = 0; i < n; i++) { look[i] = lex.Lookup(toks[i]); }
@@ -2003,6 +2018,7 @@ struct Parser {
           }
         }
         Unary(chart[i][j], j == n);
+        if (terms.terms.size() > had + CHART_TERMS) { Fewer(chart[i][j]); }
       }
     }
   }
@@ -2159,10 +2175,12 @@ struct Parser {
     if (dirs.rise) { return end > 0 && end - 1 < rise.size() && rise[end - 1]; }
     return end < rise.size() && rise[end];
   }
+  static constexpr int SEG_MOST = 72;  //words heard at once looking for where a sentence ends: then the best cut so far is taken
   int FirstSentence(const std::vector<std::string>& all, int from, const std::vector<bool>* rise = nullptr, const std::vector<bool>* pause = nullptr, const std::vector<bool>* comma = nullptr) {
     int total = all.size() - from;
     //for (int w = SEG_WINDOW; ; w *= 2) {
     for (int w = SEG_WINDOW; ; w += SEG_WINDOW / 2) {  //hear more: half a window at a time (the chart costs the cube of its length)
+      Scratch tried;  //only where to cut is wanted (Term.h LETTING TERMS GO)
       int n = std::min(total, w);
       pauses.clear();
       for (int k = 0; comma && k < n; k++) { pauses.push_back(k > 0 && (*comma)[from + k]); }  //the dog, it ran
@@ -2229,7 +2247,7 @@ struct Parser {
          may have been cut short there (x is odd if and only if x is two times | some number plus one prove that if
          ... then x: the rest, plus y is even, unheard), so hear more first */
       int next = c + 1 < cuts.size() ? cuts[c + 1] : n;
-      if (n == total || (first < e && next <= n - SEG_MARGIN)) { return first; }
+      if (n == total || w >= SEG_MOST || (first < e && next <= n - SEG_MARGIN)) { return first; }
     }
   }
 
@@ -2319,6 +2337,14 @@ struct Parser {
     }
   }
 };
+//What Parser remembers terms by (Term.h LETTING TERMS GO)
+inline const bool HOLD_PARSER = (terms.holders.push_back([](const TermMap::Visit& f) {
+  Parser::guardedAs.clear();  //worked out again
+  HoldKeys(Parser::literal, f, true);
+  HoldKeys(Parser::heardSex, f, false);
+  for (auto& [t, c] : Parser::resumed) { t = f(t); }
+  for (auto& r : Parser::idiomRules) { r.from = f(r.from); r.to = f(r.to); }
+}), true);
 inline const bool RELATING = (relate = &Parser::Relate, true);  //Term.h SECOND REFERENTS
 
 //What one sentence was understood as
@@ -2348,6 +2374,7 @@ inline Reading Read(const std::vector<std::string>& words, bool verbose = false,
   //rd.toks = toks;
   for (const std::string& w : toks) { if (!lex.InRole("comma", w)) { rd.toks.push_back(w); } }  //its words: commas are pauses (Parser::Parse)
   if (rd.toks.empty()) { return rd; }
+  Scratch tried;  //all but what it's read as (Term.h LETTING TERMS GO)
   Parser p;
   Result r = p.Parse(toks);
   Context pre = context.Before(r.pieces);  //its time words may change what's live: read it again in that context
@@ -2372,6 +2399,8 @@ inline Reading Read(const std::vector<std::string>& words, bool verbose = false,
     rd.text += (i ? " | " : "") + TermStr(r.pieces[i], true);
     SensesIn(r.pieces[i], rd.senses);
   }
+  tried.Keep(rd.terms);
+  tried.End();
   return rd;
 }
 

@@ -579,6 +579,7 @@ struct Tai {
   //Looks up what's heard and not known, and reads what the things among it are, before what's told goes on
   void LookUpAll(Heard& h) {
     std::vector<std::string> nouns;
+    int from = 0;  //UsedAs
     for (int i = 0; i < h.toks.size(); i++) {
       if ((KnownWord(h.toks[i]) && !Unlooked(h.toks[i])) || (i > 0 && std::isupper((unsigned char)h.toks[i][0]))) { continue; }
       if (Bare(h.toks, i) && wordnet.Proper(Lower(h.toks[i]))) {  //john: someone (the john: a kind), read as a name
@@ -587,7 +588,7 @@ struct Tai {
       }
       if (i == 0 && std::isupper((unsigned char)h.toks[i][0]) && std::ranges::any_of(world.ents, [&](const Entity& e) { return e.name && syms.Name(terms.Get(e.name).v) == h.toks[i] + "*"; })) { continue; }  //Goldilocks woke up: whoever is called that, not the plant
       hush = i == 0 && std::isupper((unsigned char)h.toks[i][0]);  //maybe someone's name: not sent anywhere
-      if (!defining && (!wordnetToo || sourcesFirst || !InWordNet(h.toks[i]))) { UsedAs(h, i); }
+      if (!defining && (!wordnetToo || sourcesFirst || !InWordNet(h.toks[i]))) { UsedAs(h, i, from); }
       uint32_t n = LookUp(h.toks[i]);
       hush = false;
       if (n && !defining && tree.BranchNode(n) == CORE(noun)) { nouns.push_back(h.toks[i]); }
@@ -764,10 +765,17 @@ struct Tai {
   }
   bool InWordNet(const std::string& tok) { for (char pos : {'n', 'v', 'a', 'r'}) { if (wordnet.First(Lower(tok), pos).off) { return true; } } return false; }
   //How the i-th word of h, one it doesn't know, is used: its sentence read with a guess in its place
-  void UsedAs(const Heard& h, int i) {
+  //void UsedAs(const Heard& h, int i) {
+  //  Heard g = h;
+  //  std::vector<std::string> sen;
+  //  while (!g.Done() && g.at <= i) { sen = g.Next(); }
+  //from: where the sentence being gone through starts, moved up to word i's: a text's words are asked of in order, so it's gone
+  //through once (from its start for each of them, a story of unknown words was read hundreds of times over)
+  void UsedAs(const Heard& h, int i, int& from) {
     Heard g = h;
+    g.at = from;
     std::vector<std::string> sen;
-    while (!g.Done() && g.at <= i) { sen = g.Next(); }
+    while (!g.Done() && g.at <= i) { from = g.at; sen = g.Next(); }
     const std::string low = Lower(h.toks[i]);
     std::set<std::string> names{low};
     for (const auto& [stem, f] : lex.Unending(low)) { names.insert(stem); }
