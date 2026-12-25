@@ -1,6 +1,6 @@
 # Learning from the internet: design
 
-Status: approved by the user 2026-12-25, with changes, all taken in below: on from the start, no `curl`, etymology order as evidence and
+Status: stage 1 built 2026-12-25 (todo.txt says how it was checked). Approved by the user 2026-12-25, with changes, all taken in below: on from the start, no `curl`, etymology order as evidence and
 expectations learned (section 6), and TAI asks for what it needs (section 5). Sources chosen by the user: Wiktionary and Simple English Wikipedia.
 
 **Where it's going (the user):** TAI runs from startup, talked to through a program with windows, or on a small machine of its own by voice or over

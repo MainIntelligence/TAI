@@ -1,0 +1,63 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "pages": [
+   {
+    "pageid": 3,
+    "ns": 0,
+    "title": "wug",
+    "revisions": [
+     {
+      "revid": 103,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "{{also|Wug}}\n==English==\n{{wp|wug}}\n\n===Pronunciation===\n* {{IPA|en|/wʌɡ/|a=GA}}, {{IPA|en|/wʊɡ/|/wɐɡ/|aa=North}}\n* {{a|en|Wugland}} {{IPA|en|/wuːɡ/}}<ref>{{cite|a wug}}</ref>\n:* {{IPA|en|/wɔɡ/|a=old <<Wug>>}}\n\n===Etymology 1===\nFrom nothing.\n\n====Noun====\n{{en-noun}}\n\n# {{lb|en|now|;|informal}} A small [[bird#English|bird]] of the order {{taxfmt|Wugiformes|order}}, with ''no'' wings&nbsp;at all.<!-- not so -->\n#: {{ux|en|There are two '''wugs'''.}}\n#* {{quote-book|en|a wug}}\n# {{synonym of|en|zorp}}\n# A thing {{mystery|x}} unread.\n\n====Verb====\n# {{lb|en|transitive}} To [[carry]] like a wug.\n\n===Etymology 2===\n====Noun====\n# {{lb|en|obsolete}} A kind of [[hat]].\n\n==Klingon==\n===Noun===\n# a [[ship]]\n\n==French==\n===Noun===\n{{head|fr|noun}}\n# [[wug]]\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 4,
+    "ns": 0,
+    "title": "wugs",
+    "revisions": [
+     {
+      "revid": 104,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# {{plural of|en|dog}}\n===Verb===\n# {{infl of|en|wug||s-verb-form}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 5,
+    "ns": 0,
+    "title": "blick",
+    "revisions": [
+     {
+      "revid": 105,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Verb===\n# {{lb|en|archaic}} {{infl of|en|cat||p}}\n# {{infl of|en|see||past|part|;|spast}}\n===Adjective===\n# {{en-comparative of|big}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "ns": 0,
+    "title": "florp",
+    "missing": true
+   }
+  ]
+ }
+}

@@ -18,6 +18,9 @@
 #include "Explain.h"
 #include "Page.h"
 #include "Lesson.h"
+#include <thread>
+#include "Net.h"
+#include "Source.h"
 #include "Math.h"
 
 /******************** C++ API ***********************/
@@ -78,7 +81,7 @@ struct Tai {
     std::ofstream l(MindDir() + "/life.txt");  //its life: the main timeline and the stories branched off it (World.h LIFE)
     //l << world.LifeStr();
     l << LifeStr();
-    return Fail(o && l, "can't write " + MindDir()) && SaveLessons();
+    return Fail(o && l, "can't write " + MindDir()) && SaveLessons() && SaveLooked();
   }
   //Its life (World::LifeStr) and its thoughts: all but the working context (what it was just reading)
   std::string LifeStr() const {
@@ -88,6 +91,8 @@ struct Tai {
     for (const std::string& x : said) { l << "said\t" << x << "\n"; }
     for (const std::string& x : thought) { l << "worked\t" << x << "\n"; }
     for (const std::string& x : asking) { l << "asking\t" << x << "\n"; }
+    if (!online) { l << "offline\n"; }
+    for (const auto& [k, v] : given) { l << "given\t" << k << "\t" << v << "\n"; }
     for (const Taken& x : taken) { l << "taken\t" << x.name << "\t" << x.who << "\t" << x.did << "\t" << Escaped(x.text) << "\n"; }
     return l.str();
   }
@@ -102,6 +107,8 @@ struct Tai {
       else if (f[0] == "said" && f.size() == 2) { said.push_back(f[1]); }
       else if (f[0] == "worked" && f.size() == 2) { thought.insert(f[1]); }
       else if (f[0] == "asking" && f.size() == 2) { asking.push_back(f[1]); }
+      else if (f[0] == "offline") { online = false; }
+      else if (f[0] == "given" && f.size() == 3) { given[f[1]] = f[2]; }
       else if (f[0] == "taken" && f.size() == 5) { taken.push_back({f[1], (uint32_t)std::strtoul(f[2].c_str(), nullptr, 10), f[3], Unescaped(f[4])}); }
     }
     whysThought = world.whys.size();
@@ -551,9 +558,12 @@ struct Tai {
         continue;
       }
       if (i == 0 && std::isupper((unsigned char)h.toks[i][0]) && std::ranges::any_of(world.ents, [&](const Entity& e) { return e.name && syms.Name(terms.Get(e.name).v) == h.toks[i] + "*"; })) { continue; }  //Goldilocks woke up: whoever is called that, not the plant
+      hush = i == 0 && std::isupper((unsigned char)h.toks[i][0]);  //maybe someone's name: not sent anywhere
       uint32_t n = LookUp(h.toks[i]);
+      hush = false;
       if (n && !defining && tree.BranchNode(n) == CORE(noun)) { nouns.push_back(h.toks[i]); }
     }
+    //PROBLEM: each word it lacks is asked for alone; those of a text could go together (Fetch takes several)
     for (const std::string& w : nouns) { ReadDefinition(w); }  //what a pig is, before the story goes on
   }
   std::vector<Reading> Quoted(const Piece2& p, bool learn) {
@@ -619,6 +629,7 @@ struct Tai {
     World::math = [this](uint32_t t) { Math m(world); m.style = mathStyle; return m.Prove(t); };  //proofs (Math.h), said in mathStyle
     World::lookup = nullptr;  //reasoning looks words up only while reading (PREDICTION: hungry, a need to eat)
     if (curious) { World::lookup = [this](const std::string& w) { return LookUp(w); }; }
+    if (curious) { Hush(text); }
     if (curious) { LookUpAll(h); }  //look up first: unknown words would be read as guesses when finding the sentences
     if (defining && !h.Done()) {  //a gloss is one written definition: read whole if it parses so, else found as speech
       Reading r = ::Read(h.toks, verbose, learn);
@@ -1803,6 +1814,271 @@ struct Tai {
     return out;
   }
 
+  /******************** THE NETWORK (Net.h, Source.h) ***********************/
+  /* Words asked of the sources in Data/sources (Wiktionary), and what they send kept with the mind (looked/SOURCE/WORD.txt), so
+     nothing is asked for twice. Only the word goes out, and never one that may be someone's name (hush: a capital at the
+     start of a sentence; elsewhere they aren't looked up at all). One request at a time, no quicker than the source likes;
+     told it's too many, or with no way there, it's quiet for a while and goes on without.
+       told      stay offline / do not go online / go online / are you online?      how do you pronounce hedgehog?
+     WHAT IT NEEDS: what a source asks of who runs a program (an address to reach them at) is asked of the user when there's
+     a quiet moment, saying what it's for; no is an answer too. Until then nothing's said of them (AS)
+     So far: how a word is said, and which word it's a form of (FormFrom). What it means waits for stage 2.
+     PROBLEM: a name written small is a word like any other, and is asked for
+     PROBLEM: what's said here is written in English, not said by Speak */
+  static constexpr const char* AS = "dictionary-reader/0.1";  //how it names itself
+  static constexpr int QUIET = 60, LONG_QUIET = 3600, REFUSALS = 3;  //seconds without asking; after so many refusals, the long one
+  static inline bool noNetwork = false;  //the tests: nothing goes out, whatever a mind thinks
+  bool online = true;                    //told it may (go online), or not (stay offline)
+  std::function<net::Answer(const std::string& url, const std::string& as)> fetch = [](const std::string& url, const std::string& as) { return noNetwork ? net::Answer{0, "there's no network here", "", {}} : net::Get(url, as); };
+  std::function<int64_t()> clock = []() { return (int64_t)std::time(nullptr); };
+  std::map<std::string, Source1> sources;
+  bool sourced = false, hush = false;
+  std::set<std::string> secret;          //pieces of addresses heard (someone, example, org): no words to ask anyone about
+  //Addresses in text, their pieces noted as secret
+  void Hush(const std::string& text) {
+    for (const std::string& w : Source1::Words(text)) {
+      const size_t dot = w.find_first_of(".:");
+      if (w.find_first_of("@/\\0123456789_=&") == std::string::npos && (dot == std::string::npos || dot + 1 >= w.size() || !std::isalnum((unsigned char)w[dot + 1]))) { continue; }
+      std::string p;
+      for (char c : w + " ") { if (std::isalpha((unsigned char)c) || (unsigned char)c >= 0x80) { p += c; } else if (!p.empty()) { secret.insert(Lower(p)); p.clear(); } }
+    }
+  }
+  std::map<std::string, Entry> looked1;  //SOURCE/WORD: its entry
+  std::set<std::string> unkept;          //those not written yet
+  std::vector<std::string> sent;         //every request: when, and the address
+  size_t sentKept = 0;
+  std::map<std::string, int64_t> quiet;  //source: not before then
+  std::map<std::string, int> refused;    //...times in a row it said no
+  std::map<std::string, net::Clock::time_point> last;
+  std::set<std::string> served;          //those that have been of use: what they need is worth asking for
+  std::map<std::string, std::string> given;  //SOURCE KEY: what the user gave for what it needs, "" no
+  std::string needAsked;                     //which it just asked for
+
+  std::map<std::string, Source1>& Sources() {
+    if (sourced) { return sources; }
+    sourced = true;
+    std::error_code ec;
+    for (const auto& f : std::filesystem::directory_iterator(dir + "/sources", ec)) {
+      Source1 s;
+      if (f.path().extension() != ".txt") { continue; }
+      if (!s.Load(f.path().string())) { std::cerr << s.err << "\n"; continue; }
+      sources[s.name] = s;
+    }
+    return sources;
+  }
+  static std::string Day(int64_t t) { std::time_t x = t; std::tm d{}; gmtime_r(&x, &d); char b[32]; std::strftime(b, sizeof b, "%Y-%m-%d %H:%M:%S", &d); return b; }
+  std::string LookedFile(const std::string& key) const { const size_t s = key.find('/'); return MindDir() + "/looked/" + key.substr(0, s) + "/" + Source1::Percent(key.substr(s + 1)) + ".txt"; }
+  //What's kept of word from s, nullptr if it was never asked, or so long ago it should be asked again
+  Entry* Kept(Source1& s, const std::string& word) {
+    const std::string key = s.name + "/" + word;
+    if (!looked1.contains(key)) {
+      std::ifstream in(kept ? LookedFile(key) : "");
+      if (!kept || !in) { return nullptr; }
+      Entry e;
+      e.source = s.name;
+      for (std::string l; std::getline(in, l) && !l.empty();) {
+        const size_t c = l.find(": ");
+        if (c == std::string::npos) { return nullptr; }
+        const std::string k = l.substr(0, c), v = l.substr(c + 2);
+        (k == "word" ? e.word : k == "address" ? e.address : k == "when" ? e.when : k == "version" ? e.version : e.raw) = v;
+      }
+      e.there = e.raw == "yes";
+      std::stringstream ss;
+      ss << in.rdbuf();
+      e.raw = ss.str();
+      if (e.word != word) { return nullptr; }
+      s.Read(e);
+      looked1[key] = e;
+    }
+    Entry& e = looked1[key];
+    if (!e.there && clock() - std::strtoll(e.when.c_str(), nullptr, 10) > int64_t(s.again) * 86400) { return nullptr; }
+    return &e;
+  }
+  bool SaveLooked() {
+    std::error_code ec;
+    for (const std::string& k : unkept) {
+      const Entry& e = looked1[k];
+      const std::string f = LookedFile(k);
+      std::filesystem::create_directories(std::filesystem::path(f).parent_path(), ec);
+      std::ofstream o(f);
+      o << "word: " << e.word << "\naddress: " << e.address << "\nwhen: " << e.when << "\nversion: " << e.version << "\nthere: " << (e.there ? "yes" : "no") << "\n\n" << e.raw;
+      if (!o) { return Fail(false, "can't write " + f); }
+    }
+    unkept.clear();
+    if (sentKept < sent.size()) {
+      std::ofstream o(MindDir() + "/sent.txt", std::ios::app);
+      for (; sentKept < sent.size(); sentKept++) { o << sent[sentKept] << "\n"; }
+    }
+    return true;
+  }
+  //Asks s for the words it has nothing kept of. false: it couldn't be asked, err says why
+  bool Fetch(Source1& s, const std::vector<std::string>& words) {
+    std::vector<std::string> want;
+    for (const std::string& w : words) { if (Source1::Askable(w) && !secret.contains(Lower(w)) && !Kept(s, w) && std::ranges::find(want, w) == want.end()) { want.push_back(w); } }
+    for (size_t i = 0; i < want.size(); i += s.most) {
+      if (!online) { return Fail(false, "I was told to stay offline"); }
+      if (hush) { return Fail(false, "it may be someone's name"); }
+      if (quiet[s.name] > clock()) { return Fail(false, s.name + " can't be asked just now"); }
+      if (const auto it = last.find(s.name); it != last.end()) {
+        const auto next = it->second + std::chrono::milliseconds(int(s.apart * 1000));
+        if (!noNetwork && next > net::Clock::now()) { std::this_thread::sleep_until(next); }
+      }
+      const std::vector<std::string> some(want.begin() + i, want.begin() + std::min(want.size(), i + s.most));
+      const std::string url = s.Address(some);
+      std::string as = AS;
+      for (const auto& [k, why] : s.needs) { if (const auto g = given.find(s.name + " " + k); g != given.end() && !g->second.empty()) { as += " (" + g->second + ")"; } }
+      sent.push_back(Day(clock()) + " " + url);
+      const net::Answer a = fetch(url, as);
+      last[s.name] = net::Clock::now();
+      std::vector<Entry> es;
+      if (!a.Ok() || !s.Answered(a.body, some, es)) {
+        int64_t wait = std::strtoll(a.Head("retry-after").c_str(), nullptr, 10);
+        const int n = ++refused[s.name];
+        wait = std::clamp<int64_t>(wait, n >= REFUSALS ? LONG_QUIET : QUIET << (n - 1), 86400);
+        quiet[s.name] = clock() + wait;
+        return Fail(false, s.name + ": " + (!a.err.empty() ? a.err : a.status == 429 ? "it was asked too much" : a.status != 200 ? "it answered " + std::to_string(a.status) : "its answer isn't what I expected"));
+      }
+      refused[s.name] = 0;
+      served.insert(s.name);
+      for (Entry& e : es) {
+        e.address = url;
+        e.when = std::to_string(clock());
+        s.Read(e);
+        looked1[s.name + "/" + e.word] = e;
+        unkept.insert(s.name + "/" + e.word);
+      }
+    }
+    return true;
+  }
+  //What the sources of words say of word: only what's kept if they can't be asked. nullptr if there's nothing
+  const Entry* EntryOf(const std::string& word) {
+    err.clear();
+    for (auto& [n, s] : Sources()) {
+      if (s.use != "words") { continue; }
+      Fetch(s, {word});
+      if (const Entry* e = Kept(s, word); e && e->there) { err.clear(); return e; }
+    }
+    if (err.empty()) { Fail(false, "there's no entry for " + word); }
+    return nullptr;
+  }
+  //How word is said, in the language spoken: IPA, and by whom, the commonest first
+  std::vector<Sounded> Pronounced(const std::string& word) {
+    std::vector<Sounded> out;
+    if (const Entry* e = EntryOf(word)) { std::ranges::copy_if(e->sounds, std::back_inserter(out), [&](const Sounded& s) { return s.lang == Language(); }); }
+    return out;
+  }
+  //A word nothing knows that's a form of one that is: taught as that, and the word it's of returned (0 if it's none)
+  uint32_t FormFrom(const std::string& word) {
+    const Entry* e = EntryOf(word);
+    if (!e) { return 0; }
+    uint32_t n = 0;
+    const Entry got = *e;  //another may be looked up
+    for (const Meant& m : got.means) {
+      if (m.lang != Language() || m.of.empty() || m.forms.empty() || m.of == word || !std::ranges::none_of(m.labels, [](const std::string& l) { return l == "obsolete" || l == "archaic"; })) { continue; }
+      if (!lex.Known(m.of) && (hush = true, LookUp(m.of), hush = false, !lex.Known(m.of))) { continue; }  //hush: not from word to word over the network
+      for (const std::string& f : m.forms) {
+        Analysis a;
+        a.lemma = Lower(m.of);
+        if (!AddTag(a, f)) { continue; }
+        std::vector<Analysis>& as = lex.irregular[word];
+        if (std::ranges::none_of(as, [&](const Analysis& b) { return !(a < b) && !(b < a); })) { as.push_back(a); }
+        if (!n) { for (uint32_t s : tree.WordSenses(a.lemma, language)) { n = tree.senses[s].node; break; } }
+      }
+    }
+    return n;
+  }
+  std::vector<std::string> Sent() const { std::vector<std::string> out; std::ifstream in(kept ? MindDir() + "/sent.txt" : ""); for (std::string l; std::getline(in, l);) { out.push_back(l); } out.insert(out.end(), sent.begin() + sentKept, sent.end()); return out; }
+  void Online(bool on) { online = on; quiet.clear(); refused.clear(); }
+  //What the sources it uses ask for that the user hasn't answered: SOURCE KEY, and why
+  std::vector<std::pair<std::string, std::string>> Needs() {
+    std::vector<std::pair<std::string, std::string>> out;
+    for (const auto& [n, s] : Sources()) { if (served.contains(n)) { for (const auto& [k, why] : s.needs) { if (!given.contains(n + " " + k)) { out.push_back({n + " " + k, why}); } } } }
+    return out;
+  }
+  static constexpr float NEED_W = 0.6f;  //how much it wants what it needs
+  std::string AskNeed() {
+    if (!online || !needAsked.empty()) { return ""; }
+    for (const auto& [k, why] : Needs()) {
+      const std::string s = k.substr(0, k.rfind(' ')), what = k.substr(k.rfind(' ') + 1);  //Simple English Wikipedia address
+      if (!thought.insert("need " + k).second || !world.Worth("ask for " + what, NEED_W)) { continue; }
+      needAsked = k;
+      return s + " asks " + why + ". May I give it one, and which? It would be sent each time I look something up there.";
+    }
+    return "";
+  }
+  //An address in text: mail or a page's, "" if there's none
+  static std::string AddressIn(const std::string& text) {
+    for (std::string w : Source1::Words(text)) {
+      while (!w.empty() && std::strchr(".,;:!?<>()\"'", w.back())) { w.pop_back(); }
+      while (!w.empty() && std::strchr("<(\"'", w[0])) { w.erase(0, 1); }
+      const size_t at = w.find('@');
+      const bool mail = at != std::string::npos && at > 0 && w.find('.', at) != std::string::npos && w.find('@', at + 1) == std::string::npos, page = w.starts_with("https://") || w.starts_with("http://");
+      if ((mail || page) && w.size() <= 120 && std::ranges::all_of(w, [](unsigned char c) { return std::isalnum(c) || std::strchr("@.-_+:/~%", c); })) { return w; }
+    }
+    return "";
+  }
+  //What was said of looking things up, taken or answered; false: nothing was
+  bool NetTalk(const std::string& text, std::vector<std::string>& out) {
+    Hush(text);
+    if (!needAsked.empty()) {
+      const std::string k = std::exchange(needAsked, "");
+      if (const std::string a = AddressIn(text); !a.empty()) { given[k] = a; out.push_back("Thank you. I will give it to " + k.substr(0, k.rfind(' ')) + "."); return true; }
+      if (const std::vector<std::string> ws = Learned::Tokens(text); !ws.empty() && std::ranges::any_of(tree.SensesOf(Lower(ws[0])), [](uint32_t s) { return tree.senses[s].node == CORE(no_interjection) || tree.senses[s].node == CORE(no_determiner); })) { given[k] = ""; out.push_back("I will not give one."); return true; }
+    }
+    if (Language() != "en") { return false; }
+    bool of = false;
+    const std::vector<std::string> ws = Learned::Tokens(text);
+    //Later, and to one it was given to: give Wiktionary the address a@b.org; do not give Wiktionary my address. Only with the source
+    //named: an address in what's said of something else is no one's to give
+    for (const auto& [n, s] : Sources()) {
+      if (std::ranges::none_of(ws, [&](const std::string& w) { return Lower(w) == Lower(n); })) { continue; }
+      for (const auto& [k, why] : s.needs) {
+        const std::string key = n + " " + k, a = AddressIn(text);
+        if (!a.empty() && !text.contains('?')) { given[key] = a; out.push_back("Thank you. I will give it to " + n + "."); return true; }
+        if (!given.contains(key) || std::ranges::none_of(ws, [&](const std::string& w) { return Lower(w) == k; })) { continue; }
+        const std::string t = TermStr(Meaning(text));
+        if (t.starts_with("COMMAND(not(")) { given[key] = ""; out.push_back("I will not give one."); return true; }
+      }
+    }
+    for (const std::string& w : ws) { for (const Analysis& a : lex.Analyze(Lower(w))) { for (uint32_t s : tree.SensesOf(a.lemma)) { const uint32_t n = tree.senses[s].node; of |= n && (n == CORE(online) || n == CORE(offline) || n == CORE(pronouncing)); } } }
+    if (!of) { return false; }
+    const uint32_t t = Meaning(text);
+    if (!t) { return false; }
+    bool asks = false, order = false, no = false, me = false, how = false, on = false, off = false;
+    uint32_t say = 0;
+    std::function<void(uint32_t)> look = [&](uint32_t x) {
+      const Term y = terms.Get(x);
+      if (y.k == TK::App) { if (Speaker::NodeOf(y.args[0]) == CORE(pronouncing)) { say = x; } for (uint32_t a : y.args) { look(a); } return; }
+      const uint32_t n = Speaker::NodeOf(x);
+      asks |= Learned::Tag(x) == "QUESTION";
+      order |= Learned::Tag(x) == "COMMAND";
+      if (!n) { return; }
+      no ^= n == CORE(not_);
+      me |= n == CORE(you);
+      how |= n == CORE(how);
+      on |= n == CORE(online);
+      off |= n == CORE(offline);
+    };
+    look(t);
+    if (order && on != off) { Online(on != no); out.push_back(online ? "I will look things up." : "I will stay offline."); return true; }
+    if (asks && me && on != off) { const bool yes = (online == on) != no; out.push_back(std::string(yes ? "Yes" : "No") + ", I am " + (online ? "online." : "offline.")); return true; }
+    if (!asks || !how || !say) { return false; }
+    std::string word;  //what's pronounced: the last word in it that's no one who does it
+    std::function<void(uint32_t)> last1 = [&](uint32_t x) {
+      const Term y = terms.Get(x);
+      if (y.k == TK::App) { for (size_t i = 0; i < y.args.size(); i++) { last1(y.args[i]); } return; }
+      const uint32_t n = Speaker::NodeOf(x);
+      const std::string w = n ? tree.Spell(terms.Get(x).s) : Lower(Learned::Plain(x));
+      if (n != CORE(pronouncing) && n != CORE(you) && n != CORE(how) && World::BranchNodeOf(x) != CORE(determiner) && !World::IsTagSym(x)) { word = w; }
+    };
+    last1(say);
+    for (const std::string& w : ws) { if (Lower(w) != Lower(word) && std::ranges::any_of(lex.Analyze(Lower(w)), [&](const Analysis& a) { return a.lemma == word; })) { word = Lower(w); } }  //wolves, not wolf
+    if (word.empty()) { return false; }
+    const std::vector<Sounded> s = Pronounced(word);
+    out.push_back(s.empty() ? "I do not know." : s[0].ipa);
+    return true;
+  }
+
   /******************** LOOKING UP (WordNet.h) ***********************/
   /* A reader that meets a word it doesn't know can look it up. curious: Understand looks up each unknown word in
      WordNet first (a capital mid-sentence is a name: not looked up. PROBLEM: speech has no capitals).
@@ -2016,7 +2292,7 @@ struct Tai {
       uint32_t n = LearnPart(parts[i].base, parts[i].s, std::max(w, 0.2f));
       if (!first && i == 0) { first = n; }
     }
-    return first;
+    return first || !curious ? first : FormFrom(low);
   }
   //Learns one part of speech of a word (base form) from its first synset, at weight w among its others
   uint32_t LearnPart(const std::string& best, Synset pick, float w) {
@@ -2257,6 +2533,7 @@ struct Tai {
      for hitting nails. what is a hammer for?" => "A hammer is for hitting nails." The text joins the model like
      Understand (statements in it teach first). Questions it can't answer from kinds yet are left out */
   std::vector<std::string> Reply(const std::string& text) {
+    if (std::vector<std::string> l; NetTalk(text, l)) { return l; }  //of looking things up (THE NETWORK)
     if (std::vector<std::string> l; LanguageTalk(text, l)) { return l; }  //of a language it's learning (TAUGHT IN WORDS)
     size_t from = world.replies.size();
     world.BeginTurn();  //what praise in this text is for: what was said since (World.h SHARING)
@@ -3394,6 +3671,7 @@ struct Tai {
       float sure = f.sure.Believed() || f.sure.Doubted() ? 1.0f : 0.7f;
       if (world.Worth("tell " + s, world.Interest(f) * sure)) { return Tells(s, f.term, ROOTS[0]); }
     }
+    if (std::string s = AskNeed(); !s.empty()) { return Tells(s, 0, ROOTS[0]); }  //its own needs last
     return "";
   }
   //Explore: how stories turned out, definitions of kinds met on the way up; "" if nothing
