@@ -31,6 +31,7 @@
    PROBLEM: "after the game", "during the game", "until", "at noon" aren't read yet */
 constexpr float CTX_MIN = 0.05f;        //events below this liveness leave the context (kept in past)
 constexpr float CTX_W = 3.0f;           //score for a fully supported sense. > MISFIT_PEN (1), so context beats expectations
+constexpr float CTX_DOING_W = 0.5f;     //...for a doing's: < MISFIT_PEN, what it's done to tells which better than what was done before (batted the ball. she didn't bat an eye)
 constexpr float LIVE_AT_HI = 0.2f;      //liveness at an event's longest duration
 constexpr float CONFLICT_LIVE = 0.1f;   //an event that something incompatible followed: almost surely over
 constexpr double DEFAULT_LO = 60, DEFAULT_TYP = 300, DEFAULT_HI = 3600;  //1min..5min..1h for an action with no lasts in its tree

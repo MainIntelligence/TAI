@@ -201,6 +201,7 @@ struct Tai {
     std::vector<std::string> lacks = {};  //words in it being looked up: heard again once they're known (PLACING WORDS)
   };
   std::deque<Heard1> journal;
+  std::shared_ptr<Ops>* stretch = nullptr;  //what the hearing under way has done, not in the journal yet (Understand)
   int hearing = 0;         //Understand calls under way (a definition read while hearing a sentence)
   std::string corrected;   //what it says having been corrected
   size_t replyFrom = 0;    //replies from here on are to what was said after the correction
@@ -337,9 +338,14 @@ struct Tai {
     //context = e.context;
     Unhear(journal.size() - i);
     replaying = true;
+    anew.clear();
+    std::shared_ptr<Ops>* const was = std::exchange(stretch, nullptr);  //each heard again is a hearing of its own, journaled as it was
+    const int in = std::exchange(hearing, 0);
     if (text) { Rehear(e.speaker, *text, e.learn); }
     //for (const Heard1& h : after) { Rehear(h.speaker, h.text, h.learn); }
     for (const Heard1& h : after) { if (h.lesson.empty()) { Rehear(h.speaker, h.text, h.learn); } else { TakeAgain(h); } }
+    stretch = was;
+    hearing = in;
     replaying = false;
     world.speaker = now;
     world.listener = lis;
@@ -348,11 +354,16 @@ struct Tai {
     corrected = "I see.";
     replyFrom = world.replies.size();
   }
+  static bool Gone(uint32_t t) {  //does t name what's been undone?
+    const Term x = terms.Get(t);
+    return x.k == TK::Sym ? x.s >= tree.senses.size() || !tree.senses[x.s].live : std::ranges::any_of(x.args, [](uint32_t a) { return Gone(a); });
+  }
   //Undoes what the last n sentences heard did (and the thinking after them), newest first: as if never heard.
   //Sentences undone (only this session's last JOURNAL_MAX can be)
   int Unhear(int n = 1) {
     Close();
     Join();
+    if (stretch && *stretch) { (*stretch)->Undo(); stretch->reset(); }  //what's being heard now came after them all (words looked up in I meant he was kind): undone first
     int k = 0;
     for (; k < n && !journal.empty(); k++) { journal.back().ops->Undo(); journal.pop_back(); }
     return k;
@@ -585,6 +596,157 @@ struct Tai {
     for (const auto& [w, d] : std::exchange(toTell, {})) { if (std::ranges::find(nouns, w) != nouns.end()) { ReadDefinition(w, SaidOf(w, d.second), d.first); } }  //...as a source said (PLACING WORDS)
     if (!defining && hearing <= 1) { SendOut(); }  //all of a text's words together
   }
+  /******************** ANOTHER MEANING ***********************/
+  /* A word it knows may mean something else: it's heard as a part of speech it isn't known as (to bat the ball, knowing only the
+     thing: bat**), or as a thing it's never been heard as, by what has nothing to do with it (a period of time: Doubted). It's looked
+     up as an unknown one is, each time it's said so: of its meanings, the one that says most of what it's said with there (to bat an
+     eye: a wink, briefly shutting the eye). What the source's own examples say it goes with counts from then on (Exemplify)
+       PROBLEM: only the parts of speech the parse guessed are doubted: a sentence it reads otherwise, wrongly, isn't */
+  std::set<std::string> anew;  //word, part and what it was said with: looked up already
+  struct Doubt { std::string tok, word; Use use; std::vector<std::string> with; uint32_t known = 0; };  //known: a doing it has from a source, that another of the word's may say better
+  //The words of t that may mean something else here
+  std::vector<Doubt> Doubts(const Reading& r, const std::vector<std::string>& sen) {
+    std::vector<Doubt> out;
+    const auto token = [&](const std::string& w) { for (const std::string& k : sen) { if (Lower(k) == w || std::ranges::any_of(lex.Analyze(Lower(k)), [&](const Analysis& a) { return a.lemma == w; })) { return Lower(k); } } return w; };
+    const auto words = [&](auto&& me, uint32_t t, std::vector<std::string>& to) -> void {  //the things and doings in t
+      const Term x = terms.Get(t);
+      for (uint32_t a : x.args) { me(me, a, to); }
+      if (x.k != TK::Sym) { return; }
+      std::string w = x.s ? tree.Spell(x.s) : syms.Name(x.v);
+      const bool guess = w.ends_with("*");
+      while (w.ends_with("*")) { w.pop_back(); }
+      const uint32_t b = x.s ? tree.BranchNode(tree.senses[x.s].node) : 0;
+      if (guess || b == CORE(noun) || (b == CORE(action) && tree.senses[x.s].node != CORE(being))) { to.push_back(Lower(w)); }
+    };
+    std::function<void(uint32_t)> look = [&](uint32_t t) {
+      const Term x = terms.Get(t);
+      if (x.k == TK::Lam) { look(x.args[0]); return; }
+      if (x.k != TK::App) { return; }
+      for (uint32_t a : x.args) { look(a); }
+      const Term h = terms.Get(x.args[0]);
+      std::string w = h.k == TK::Sym ? syms.Name(h.v) : "";
+      if (w.ends_with("**") && x.args.size() > 2) {  //a doing: its objects tell which
+        w.resize(w.size() - 2);
+        Doubt d{token(w), w, {}, {}};
+        d.use.part = "action";
+        d.use.objects = (int)x.args.size() - 2;
+        for (size_t i = 2; i < x.args.size(); i++) { words(words, x.args[i], d.with); }
+        out.push_back(d);
+      } else if (const uint32_t v = h.k == TK::Sym && h.s ? tree.senses[h.s].node : 0; v && x.args.size() > 2 && tree.BranchNode(v) == CORE(action) && (tree.nodes[v].props.contains("wordnet") || tree.nodes[v].props.contains("from"))) {
+        const std::string sp = Lower(tree.Spell(h.s));
+        Doubt d{token(sp), sp, {}, {}, v};
+        d.use.part = "action";
+        d.use.objects = (int)x.args.size() - 2;
+        for (size_t i = 2; i < x.args.size(); i++) { words(words, x.args[i], d.with); }
+        std::erase(d.with, d.word);
+        if (!d.with.empty()) { out.push_back(d); }
+      }
+      for (size_t i = 1; i < x.args.size(); i++) {
+        const uint32_t s = ArgSense(x.args[i]), n = s ? tree.senses[s].node : 0;
+        if (!n || !SaidAs(n, "thing")) { continue; }
+        Doubt d{token(Lower(tree.Spell(s))), Lower(tree.Spell(s)), {}, {}};
+        words(words, t, d.with);
+        std::erase(d.with, d.word);
+        std::vector<uint32_t> with = Named(d.with);
+        if (!Doubted(n, with)) { continue; }
+        d.use.part = "noun";
+        d.use.with = with;
+        out.push_back(d);
+      }
+    };
+    for (uint32_t t : r.terms) { look(t); }
+    return out;
+  }
+  void MeantElse(const std::vector<std::string>& sen) {
+    for (int tries = 0; tries < 3; tries++) {  //one known, the rest reads otherwise
+      const Reading r = ReadAside(sen);
+      if (!r.full) { return; }
+      bool learned = false;
+      for (Doubt& d : Doubts(r, sen)) {
+        std::string key = d.word + " " + d.use.part;
+        for (const std::string& w : d.with) { key += " " + w; }
+        if (anew.contains(key)) { continue; }
+        d.use.words = {d.with.begin(), d.with.end()};
+        d.use.again = true;
+        uses[d.tok] = uses[d.word] = d.use;
+        if (Another(d)) { learned = true; }
+        if (!lackNow.contains(d.tok)) { anew.insert(key); }
+      }
+      if (!learned) { return; }
+    }
+  }
+  //How many of words text says
+  int Saying(const std::string& text, const std::set<std::string>& words) {
+    std::set<std::string> in;
+    std::string all = Lower(text);
+    for (char& c : all) { if (std::ispunct((unsigned char)c) && c != '-') { c = ' '; } }
+    for (const std::string& w : Source1::Words(all)) { in.insert(w); for (const Analysis& a : lex.Analyze(w)) { in.insert(a.lemma); } }
+    return (int)std::ranges::count_if(words, [&](const std::string& w) { return in.contains(w); });
+  }
+  int Says(const Synset& s, const std::set<std::string>& words) { return Saying(s.gloss + (s.hypers.empty() ? "" : " " + wordnet.Read(s.hypers[0], s.pos).gloss), words); }  //to wink: to shut the eye
+  int SaidOf1(const Meant& m, const std::set<std::string>& words) { std::string s = m.text; for (const std::string& x : m.examples) { s += " " + x; } return Saying(s, words); }
+  //Learns the meaning of d's word that says most of what it was said with; 0: none is new, or it's sent for (lackNow)
+  uint32_t Another(const Doubt& d) {
+    Hold whole;
+    const bool verb = d.use.part == "action";
+    if (wordnetToo) {
+      const char pos = verb ? 'v' : 'n';
+      const std::vector<Synset> ss = wordnet.Senses(d.word, pos);
+      const Synset* best = nullptr;
+      const Prop* is = d.known && tree.nodes[d.known].props.contains("wordnet") ? tree.PropOf(d.known, "wordnet") : nullptr;
+      int most = d.known ? 0 : -1;
+      if (is) { for (const Synset& s : ss) { if (is->Has(SynsetId(s))) { most = std::max(most, Says(s, d.use.words)); } } }
+      for (const Synset& s : ss) {
+        const int n = Says(s, d.use.words);
+        if (n > most) { most = n; best = &s; }
+      }
+      if (best) {
+        const uint32_t n = LearnPart(d.word, *best, 1);
+        if (n) { for (size_t a = best->gloss.find('"'); a != std::string::npos;) { const size_t b = best->gloss.find('"', a + 1); if (b == std::string::npos) { break; } Exemplify(n, best->gloss.substr(a + 1, b - a - 1)); a = best->gloss.find('"', b + 1); } }
+        return n;
+      }
+    }
+    if (d.known) {  //another of its entry's must say more of it
+      const Prop* from = tree.nodes[d.known].props.contains("from") ? tree.PropOf(d.known, "from") : nullptr;
+      const Entry* e = nullptr;
+      for (Source1* s : WordSources()) { if (const Entry* k = Kept(*s, d.word); k && k->there) { e = k; break; } }
+      if (!from || !e) { return 0; }
+      const size_t at = from->words.empty() ? 0 : (size_t)std::atoi(from->words.back().c_str());
+      const int now = at && at <= e->means.size() ? SaidOf1(e->means[at - 1], d.use.words) : 0;
+      if (std::ranges::none_of(e->means, [&](const Meant& m) { return m.lang == Language() && PartNode(m.part) == CORE(action) && SaidOf1(m, d.use.words) > now; })) { return 0; }
+      return FromEntries(d.word);
+    }
+    return FromEntries(d.tok);
+  }
+  static constexpr float EXAMPLE_W = 3;  //an example given of a meaning counts as many heard: whoever wrote it chose it to show how it's said
+  //What text, an example of the word of n meaning n, says goes with n
+  void Exemplify(uint32_t n, const std::string& text) {
+    Heard h = ::Hear(text);
+    const std::vector<std::string> s = h.Next();
+    if (!h.Done() || s.empty() || s.size() > 16) { return; }
+    const Reading r = ReadAside(s);
+    if (!r.full || Asked(r.terms[0])) { return; }
+    Heardof u = Uses();
+    u.as = n;
+    u.Look(r.terms[0]);
+    u.Beside(r.terms[0]);
+    std::erase_if(u.got, [&](const Heard2& x) { return x.head != n; });
+    u.Count(EXAMPLE_W);
+  }
+  //Which meaning each word of text was taken in, as a kind of what: bat: batting > hitting (read as a reader does, looking words up)
+  std::vector<std::string> Meanings(const std::string& text) {
+    std::vector<std::string> out;
+    std::function<void(uint32_t)> walk = [&](uint32_t t) {
+      const Term x = terms.Get(t);
+      for (uint32_t a : x.args) { walk(a); }
+      const uint32_t n = x.k == TK::Sym && x.s ? tree.senses[x.s].node : 0, b = n ? tree.BranchNode(n) : 0;
+      if (b != CORE(noun) && b != CORE(action) && b != CORE(adjective)) { return; }
+      const uint32_t up = tree.nodes[n].parent;
+      out.push_back(tree.Spell(x.s) + ": " + tree.Name(n) + (up ? " > " + tree.Name(up) : ""));
+    };
+    for (const Reading& r : Understand(text)) { for (uint32_t t : r.terms) { walk(t); } }
+    return out;
+  }
   bool InWordNet(const std::string& tok) { for (char pos : {'n', 'v', 'a', 'r'}) { if (wordnet.First(Lower(tok), pos).off) { return true; } } return false; }
   //How the i-th word of h, one it doesn't know, is used: its sentence read with a guess in its place
   void UsedAs(const Heard& h, int i) {
@@ -637,11 +799,12 @@ struct Tai {
       explicit Stretch(Tai& x) : t(x) {
         if (t.hearing++) { return; }
         pending = std::make_shared<Ops>();
+        t.stretch = &pending;
         Close();
         Open(*pending);
       }
       ~Stretch() {
-        t.hearing--;
+        if (!--t.hearing) { t.stretch = nullptr; }
         if (!pending) { return; }
         Close();
         if (!t.journal.empty()) { Append(*t.journal.back().ops, *pending); Open(*t.journal.back().ops); }
@@ -676,6 +839,7 @@ struct Tai {
     while (!h.Done()) {  //one at a time: what one teaches, the next can use
       //rs.push_back(::Read(h.Next(), verbose, learn));
       std::vector<std::string> sen = h.Next();
+      if (curious && !defining && !language) { MeantElse(sen); }
       Parser::stanceOf = 0;
       Parser::politeOf = false;
       rs.push_back(::Read(sen, verbose, learn));
@@ -690,7 +854,7 @@ struct Tai {
       Speaker::Refer(rs.back().terms[0]);
       uint32_t t = rs.back().terms[0];
       bool told = !defining && world.speaker != SELF && !world.ents[world.speaker].reference;
-      if (told && !replaying && Admits(t)) { continue; }  //I meant ..., I was wrong, oops, ... (CORRECTIONS)
+      if (told && !replaying && Admits(t)) { if (Gone(t)) { rs.pop_back(); } continue; }  //I meant ..., I was wrong, oops, ... (CORRECTIONS)
       bool kept = !defining && !world.ents[world.speaker].reference && hearing == 1;
       if (kept) {  //what it was like before: to go back to if misunderstood
         std::string sen;
@@ -2051,7 +2215,7 @@ struct Tai {
   /* What came since it last looked, taken up: sentences with words now known heard again (Redo), and what's to be said of it said
      (a question asked with such a word answered). Then what's still wanted is sent for. Returns what it said */
   //Was anything heard lately not wholly understood, for a word still being looked up?
-  bool Lacking() const { return std::ranges::any_of(journal, [&](const Heard1& h) { return std::ranges::any_of(h.lacks, [&](const std::string& w) { return !wanted.empty() && !tree.SensesOf(w).size(); }); }); }
+  bool Lacking() { return std::ranges::any_of(journal, [&](const Heard1& h) { return std::ranges::any_of(h.lacks, [&](const std::string& w) { return !wanted.empty() && (!tree.SensesOf(w).size() || uses[w].again); }); }); }
   bool promised = false;  //it said it would look something up
   std::vector<std::string> Arrive() {
     std::vector<std::string> out;
@@ -2260,7 +2424,7 @@ struct Tai {
       const Meant& m = got.means[i];
       const uint32_t b = PartNode(m.part);
       if (m.lang != Language() || !b || !m.whole || (part && b != part) || !m.forms.empty() || (!use.of.empty() && old(m))) { continue; }  //no definition means what a word no longer does
-      order.push_back({old(m) ? 3 : Names(m, use) ? 0 : Shares(*src, m, use) ? 1 : 2, i});
+      order.push_back({old(m) ? 3 : Names(m, use) || (use.again && SaidOf1(m, use.words)) ? 0 : Shares(*src, m, use) ? 1 : 2, i});
     }
     std::ranges::stable_sort(order, [](const auto& a, const auto& b) { return a.first < b.first; });
     if (order.size() > TRIED) { order.resize(TRIED); }
@@ -2289,6 +2453,15 @@ struct Tai {
         std::set<std::string> nots;
         for (int tries = 0; tries < 4; tries++) {
           h = Gist::Of(ways[k], b, nots);
+          if (h.node && b == CORE(noun) && h.word != word && !in.contains(h.word) && in.size() < DEPTH + formed && Doubted(h.node, Named(m.links))) {  //a period of time: not the mark
+            Use v;
+            v.part = PartName(b);
+            v.words = {m.links.begin(), m.links.end()};
+            v.of = word;
+            const uint32_t x = Place(h.word, v, dry, in, waits);
+            if (waits) { return 0; }
+            if (x) { h.node = x; }
+          }
           if (h.lacks.empty() || h.lacks == word) { break; }
           if (h.light) { h.node = b; h.lacks.clear(); break; }  //to cause pain
           if ((in.contains(h.lacks) || in.size() >= DEPTH + formed) && b != CORE(adjective) && b != CORE(adverb)) {  //state: a condition, condition: a state: as basic as words get
@@ -2345,6 +2518,13 @@ struct Tai {
       if (x == "casual" || x == "formal" || x == "rude") { tree.nodes[n].props["register"].words = {x}; }
     }
     if (branch == CORE(noun)) { toTell.push_back({e.word, {s.name, m.text}}); }
+    if (branch == CORE(action)) {  //to flutter (one's eyelashes or eyes): what it's done to, in brackets
+      const size_t a = m.text.find('('), b = m.text.find(')', a == std::string::npos ? a : a + 1);
+      std::vector<uint32_t> ks;
+      if (b != std::string::npos) { for (const std::string& w : Gist::Words(m.text.substr(a + 1, b - a - 1), true)) { for (uint32_t k : KindsOf(w)) { if (tree.nodes[k].parent != CORE(noun)) { ks.push_back(k); } } } }
+      for (uint32_t k : ks) { tree.Hear(n, 1, k, EXAMPLE_W / ks.size()); }
+    }
+    for (const std::string& x : m.examples) { Exemplify(n, x); }
     return n;
   }
   //A word WordNet hasn't: placed by what a source says of it, or sent for
@@ -2581,6 +2761,30 @@ struct Tai {
     }
     return madeAs[n] = found;
   }
+  //Is n its word only among its own kind (period: a language mechanism), and the word commonly something else?
+  bool Special(uint32_t n) {
+    if (!wordnetToo || tree.BranchNode(n) != CORE(noun) || !SaidAs(n, "thing") || tree.nodes[n].props.contains("wordnet") || tree.nodes[n].props.contains("from") || SenseOfMade(n)) { return false; }
+    std::string w = tree.Name(n);
+    std::ranges::replace(w, ' ', '_');
+    return !wordnet.Offsets(w, 'n').empty();
+  }
+  static bool SaidAs(uint32_t n, const std::string& type) { return std::ranges::any_of(tree.senses[tree.nodes[n].name].types, [&](const auto& t) { return wtypes.types[t.first].name == type; }); }
+  /* May the word of n mean something else here? It's never been heard as n, and what's said with it (with) has nothing to do with n: a
+     period of time, to one who only knows the mark */
+  bool Doubted(uint32_t n, const std::vector<uint32_t>& with) const {
+    if (tree.BranchNode(n) != CORE(noun) || !SaidAs(n, "thing") || !tree.nodes[n].heard.empty() || tree.nodes[n].props.contains("wordnet") || tree.nodes[n].props.contains("from") || (CORE(aspect) && tree.IsAnc(n, CORE(aspect)))) { return false; }
+    const uint32_t up = tree.nodes[n].parent;
+    if (!up || up == CORE(thing) || with.empty()) { return false; }
+    const auto about = [&](uint32_t c) { return c != n && (tree.Is(c, up) || tree.Sim(n, c) > 0 || tree.Linked(up, c)); };
+    if (std::ranges::any_of(with, about)) { return false; }
+    return std::ranges::none_of(context.act, [&](const auto& c) { return c.second > 0 && tree.nodes[c.first].live && about(c.first); });
+  }
+  //The things and doings words name
+  static std::vector<uint32_t> Named(const std::vector<std::string>& words) {
+    std::vector<uint32_t> out;
+    for (const std::string& w : words) { std::string b; for (uint32_t br : {CORE(noun), CORE(action)}) { for (uint32_t n : Gist::Nodes(w, br, b)) { out.push_back(n); } } }
+    return out;
+  }
   //Is a concept made by hand synset s, or near it (WordNet tells finer senses apart: right above or below, under the same, or of its broad sort: food the nutrient, solid food)?
   bool MadeAs(uint32_t n, const Synset& s) {
     if (s.pos != 'n') { return true; }
@@ -2597,7 +2801,7 @@ struct Tai {
     for (uint32_t n : InBranch(word, branch)) {
       auto it = tree.nodes[n].props.find("wordnet");
       //if (it == tree.nodes[n].props.end() || it->second.Has(SynsetId(s))) { return n; }
-      if (it == tree.nodes[n].props.end() ? !strictly || MadeAs(n, s) : it->second.Has(SynsetId(s))) { return n; }
+      if (it == tree.nodes[n].props.end() ? !Special(n) && (!strictly || MadeAs(n, s)) : it->second.Has(SynsetId(s))) { return n; }
     }
     return 0;
   }
@@ -2899,7 +3103,7 @@ struct Tai {
   std::vector<uint32_t> KindsOf(const std::string& word) {
     std::vector<uint32_t> out;
     std::string b;
-    for (uint32_t n : Gist::Nodes(word, CORE(noun), b)) { out.push_back(n); }
+    for (uint32_t n : Gist::Nodes(word, CORE(noun), b)) { if (!Special(n)) { out.push_back(n); } }
     if (!out.empty() || !wordnetToo) { return out; }
     const std::string low = Lower(word);
     if (std::isupper((unsigned char)word[0]) && wordnet.Proper(low)) { return {CORE(person)}; }
@@ -2914,7 +3118,7 @@ struct Tai {
     if (out.empty() && !ss.empty()) { out.push_back(CORE(thing)); }  //a thing of some kind the tree lacks
     return out;
   }
-  Heardof Uses() { Heardof u; u.kinds = [this](const std::string& w) { return KindsOf(w); }; return u; }
+  Heardof Uses() { Heardof u; u.kinds = [this](const std::string& w) { return KindsOf(w); }; u.special = [this](uint32_t n) { return Special(n); }; return u; }
   static bool Asked(uint32_t t) { const Term x = terms.Get(t); return x.k == TK::App && (Heardof::Tag(x.args[0]) == "QUESTION" || std::ranges::any_of(x.args, [](uint32_t a) { return Asked(a); })); }
   void Heed(uint32_t t) {
     if (!heeding || language || Asked(t)) { return; }  //what's asked may not be so
@@ -2947,7 +3151,7 @@ struct Tai {
   uint32_t SenseFor(const std::string& word, const std::string& text) {
     std::string b;
     const std::vector<uint32_t> ns = Gist::Nodes(word, CORE(noun), b);
-    if (ns.size() < 2) { return ns.empty() ? 0 : ns[0]; }
+    if (ns.size() < 2) { return ns.empty() || Special(ns[0]) ? 0 : ns[0]; }  //period: not every period told of is the mark
     std::string d = text.substr(0, text.find('.'));
     const std::vector<std::string> ws = Gist::Words(d, false);
     for (size_t i = 0; i < ws.size() && i < 12; i++) {  //what comes after its is or are
@@ -4065,7 +4269,7 @@ struct Tai {
     }
     Forget0();
   }
-  void Forget0() { askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); taken.clear(); sumLook.clear(); letterKinds.clear(); uses.clear(); lackNow.clear(); puzzles.clear(); later.clear(); toTell.clear(); promised = false; }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  void Forget0() { anew.clear(); askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); taken.clear(); sumLook.clear(); letterKinds.clear(); uses.clear(); lackNow.clear(); puzzles.clear(); later.clear(); toTell.clear(); promised = false; }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:
@@ -4206,7 +4410,7 @@ struct Tai {
   auto Rest() {
     World& w = world;
     return std::tie(corrected, replyFrom, replaying, hearing, admitted, admitAt, relaying, mentioned, askedOf, askedText, talkedOf, became, hush, secret, needAsked,
-                    wanted, unanswered, later, promised, formed, uses, lackNow, puzzles, toTell, curious, looked, defining, near, whysThought, branches, thoughts,
+                    wanted, unanswered, later, promised, formed, uses, lackNow, anew, puzzles, toTell, curious, looked, defining, near, whysThought, branches, thoughts,
                     thoughtTerms, thoughtAt, thoughtWhy, said, asking, thought, language, letterKinds, userForms, sizeEq, sumLook, sayStyle, unfold, told, ::learned,
                     Math::learnedFor, laws, regsHeard, markFused, Parser::literal, Parser::stanceOf, Parser::politeOf, Parser::resumed, Parser::heardSex, Speaker::marked,
                     Speaker::probe, Speaker::hearing, Speaker::literals, Speaker::chosen, Speaker::stancing, Speaker::refers, Speaker::spoken, w.vague, w.onlying,

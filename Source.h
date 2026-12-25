@@ -101,6 +101,7 @@ struct Meant {
   std::vector<std::string> links;    //the words in it that have entries of their own: those that matter
   std::string of;                    //a form of this word, or another way to write it
   std::vector<std::string> forms;    //which form (PAST PLURAL), none for another way to write it
+  std::vector<std::string> examples; //sentences it's said in
   bool whole = true;                 //nothing in it was left unread
 };
 struct Sounded { std::string lang, ipa; int origin = 0; std::vector<std::string> who; };
@@ -128,7 +129,7 @@ struct Source1 {
   std::vector<std::string> by;        //who the sounds on the line being read are said by
   std::map<std::string, int> unread;  //marks with no line, how often
   static constexpr int DEEP = 20;     //marks in marks
-  static constexpr size_t WORK = 16 << 20, LINKS = 200;  //bytes gone through for one entry, however marks are put in marks; links kept of a meaning
+  static constexpr size_t WORK = 16 << 20, LINKS = 200, EXAMPLES = 8;  //bytes gone through for one entry, however marks are put in marks; links and examples kept of a meaning
   size_t work = 0;
 
   static std::vector<std::string> Words(const std::string& s) { std::vector<std::string> o; std::stringstream ss(s); for (std::string w; ss >> w;) { o.push_back(w); } return o; }
@@ -163,7 +164,7 @@ struct Source1 {
         m.with = Words(v);
         m.doing = m.with[0];
         m.with.erase(m.with.begin());
-        if (!std::set<std::string>{"say", "label", "form", "same", "sound", "by", "nothing"}.contains(m.doing)) { return bad("a mark can't " + m.doing); }
+        if (!std::set<std::string>{"say", "label", "form", "same", "sound", "by", "example", "nothing"}.contains(m.doing)) { return bad("a mark can't " + m.doing); }
         if (of == ",") { marks[of] = m; continue; }  //a comma that's there if you like
         std::stringstream ss(of);
         for (std::string w; std::getline(ss, w, ',');) { marks[Trim(w)] = m; }
@@ -341,6 +342,7 @@ struct Source1 {
     const Given g(ps);
     auto one = [&](const std::string& x) { return Trim(Plain(x, m, nullptr, deep + 1)); };
     if (k.doing == "say") { for (const std::string& w : k.with) { if (const std::string x = g.At(w); !x.empty()) { return Plain(x, m, nullptr, deep + 1); } } if (m) { m->whole = false; } }
+    else if (k.doing == "example" && m) { if (const std::string x = Spaced(one(g.At(k.with[0]))); !x.empty()) { m->examples.push_back(x); } }
     else if (k.doing == "label" && m) {
       for (const std::string& x : g.From(k.with[0])) { if (const std::string l = one(x); !l.empty() && l != "_" && l != "and" && l != "or" && l != ";" && l != ",") { m->labels.push_back(l); } }
     }
@@ -389,6 +391,7 @@ struct Source1 {
     e.sounds.clear();
     work = 0;
     std::string lang, part, w, kind;
+    bool shown = false;  //the last meaning is one it keeps: what's under it is its
     int origin = 0, under = 0;  //under: how deep the heading of the origin is that what follows belongs to
     std::stringstream ss(Clean(e.raw));
     for (std::string l; std::getline(ss, l);) {
@@ -413,6 +416,7 @@ struct Source1 {
       }
       if (kind == "word" && l.starts_with("#") && l.find_first_not_of('#') != std::string::npos && !std::strchr("*:", l[l.find_first_not_of('#')])) {  //#* #: are examples and quotes
         Meant m;
+        shown = false;
         m.lang = lang;
         m.part = part;
         m.origin = origin;
@@ -420,6 +424,12 @@ struct Source1 {
         if (m.text.find_first_not_of(" .,;:()") == std::string::npos) { m.text.clear(); }
         if (m.text.empty() && m.of.empty()) { continue; }
         e.means.push_back(m);
+        shown = true;
+      }
+      else if (kind == "word" && l.starts_with("#") && shown && !e.means.empty() && l.find_first_not_of('#') != std::string::npos && l[l.find_first_not_of('#')] == ':' && e.means.back().examples.size() < EXAMPLES) {  //#: an example of the meaning before it
+        Meant m;
+        Plain(l.substr(l.find_first_not_of('#') + 1), &m, nullptr);
+        for (const std::string& x : m.examples) { e.means.back().examples.push_back(x); }
       }
     }
   }

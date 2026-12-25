@@ -693,13 +693,28 @@ struct TypeTree {
   }
   /* How badly sense arg fits where sense head has it, argument i: 1 against what head's told to expect; against what it's learned to,
      LEARNT_PEN; and of a word of several meanings, one that goes less well than another with what was heard there, by how much less */
+  //Of two doings of one word (to bat a ball, to bat an eye), how much less this one goes with arg there than another does
+  float LessThanRivals(uint32_t head, uint32_t at, uint32_t arg) const {
+    const auto s = spell.find(Lower(Spell(head)));
+    if (!arg || s == spell.end() || s->second.size() < 2) { return 0; }
+    const uint32_t n = senses[head].node, k = senses[arg].node, b = BranchNode(n);
+    float best = 0;
+    for (uint32_t o : s->second) { if (o != head && senses[o].live && senses[o].lang == senses[head].lang && senses[o].node != n && BranchNode(senses[o].node) == b && nodes[senses[o].node].parent != nodes[n].parent && !senses[o].types.empty()) { best = std::max(best, GoesAt(senses[o].node, at, k).first); } }  //not of two ways of one doing (aimer: loving, liking)
+    if (best < 0.5f) { return 0; }
+    const auto [mine, t] = GoesAt(n, at, k);
+    return mine < best ? (best - mine) / best * t / (t + 2) : 0;
+  }
   bool Told(uint32_t n) const { for (uint32_t a = n; a; a = nodes[a].parent) { if (!nodes[a].expect.empty()) { return true; } } return false; }  //expectations told, not learned
   float Misfit(uint32_t head, int i, uint32_t arg) const {
     if (!head || !arg) { return 0; }
     const uint32_t n = senses[head].node, k = senses[arg].node;
     const bool fits = Fits(head, i, arg);
     if (Told(n)) { return fits ? 0 : 1; }
-    float f = fits ? 0 : LEARNT_PEN;
+    return std::max(Name(BranchNode(n)) == "action" && Name(BranchNode(k)) == "noun" ? LessThanRivals(head, i, arg) : 0, Between(n, i, arg, fits ? 0 : LEARNT_PEN));
+  }
+  //Of a word of several meanings, how much less arg goes at a place of n than another does; f if it has but one, or none goes there
+  float Between(uint32_t n, uint32_t i, uint32_t arg, float f) const {
+    const uint32_t k = senses[arg].node;
     const uint32_t b = BranchNode(k);
     const auto s = spell.find(Lower(Spell(arg)));
     if (Name(b) != "noun" || s == spell.end() || s->second.size() < 2) { return f; }

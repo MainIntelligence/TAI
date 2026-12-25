@@ -725,6 +725,7 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
     lex.irregular = irregular;
     m.curious = true;
     m.online = true;
+    m.wordnetToo = true;
     m.looked1.clear(); m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.quiet.clear(); m.wanted.clear(); m.unanswered.clear(); m.unwanted.clear(); m.asked.clear(); m.uses.clear(); m.puzzles.clear(); m.toTell.clear(); m.later.clear(); m.netErr.clear(); m.came = m.promised = false; m.refused.clear(); m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
     now = NOON;
     fails = 0;
@@ -747,6 +748,9 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
       else if (what == "arrive") { for (const std::string& r : m.Settle()) { got += (got.empty() ? "" : " ") + r; } }
       else if (what == "isa") { std::string why; const std::vector<uint32_t> ns = m.Senses(with); for (uint32_t x : ns) { got += got.empty() ? "" : "; "; for (uint32_t q = tree.senses[x].node, k = 0; q && k < 3; q = tree.nodes[q].parent, k++) { got += (k ? " > " : "") + tree.Name(q); } } if (got.empty()) { got = "nothing"; } }
       else if (what == "world") { got = m.Recount(); }
+      else if (what == "heard") { got = m.HeardWith(with); std::ranges::replace(got, '\n', ' '); }
+      else if (what == "alone") { m.wordnetToo = false; }  //without WordNet: what the sources say by themselves
+      else if (what == "means") { m.Settle(); for (const std::string& x : m.Meanings(with)) { got += (got.empty() ? "" : "; ") + x; } }
       else if (what == "back") { std::vector<std::string> notes; got = m.TakeBack(with, &notes) ? "taken back" : m.err; for (const std::string& n : notes) { got += "; " + n; } }
       else if (what == "fail") { status = std::atoi(with.c_str()); fails = std::atoi(with.substr(with.find(' ') + 1).c_str()); }
       else if (what == "later") { now += std::atoll(with.c_str()); }
@@ -756,6 +760,7 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
     }
     t.Check(got == line.substr(arrow + 4), "net: " + line + "\n  got: " + got);
   }
+  m.wordnetToo = true;
   m.Forget();
   m.looked1.clear(); m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
   m.online = true;
@@ -1490,6 +1495,36 @@ void RunApiTests(Tally& t, const std::string& dir) {
     t.Check(noted > 0 && noted < (world.facts.size() + tree.nodes.size()) / 2, "what's kept to undo is what changed, not the whole mind", std::to_string(noted) + " kept, " + std::to_string(world.facts.size() + tree.nodes.size()) + " in the mind");
     tai.Forget();
   }
+  {  //the meanings of one word told apart by what's said with it, and what was spoken of before (TAI.h ANOTHER MEANING)
+    const auto all = [&](const std::string& x) { std::string o; for (const std::string& m : tai.Meanings(x)) { o += (o.empty() ? "" : "; ") + m; } return o; };
+    const TypeTree dict = tree;
+    const auto irregular = lex.irregular;
+    const auto again = [&]() { tai.Forget(); tree = dict; lex.irregular = irregular; tai.looked.clear(); tai.curious = true; };
+    const std::string bats = "bat: batting > hitting; bat: bat > animal; bat: bat > tool; bat: batting > blinking; eye: eye > receptor", said = "I bat the bat with the bat, without batting an eye.";
+    const auto has = [&](const std::string& before) { again(); const std::string x = all(before + said); t.Check(x.ends_with(bats), "four bats: " + before + x); };
+    has("");
+    has("We were at a baseball game. ");
+    has("There was a bat flying around my house. ");
+    const auto count = std::ranges::count_if(world.ents, [&](const Entity& e) { return e.kind && !e.hidden && tree.Name(e.kind) == "bat"; });
+    t.Check(count == 2, "the bat is the one spoken of, and the one it's done with another", std::to_string(count));
+    again();
+    t.Check(all("There was a bat flying around my house. The bat was old.").find("bat: bat > animal; old") != std::string::npos, "the bat: the one flying");
+    again();
+    t.Check(all("We were at a baseball game. The bat was old.").find("bat: bat > tool; old") != std::string::npos, "the bat: a game's");
+    again();
+    t.Check(all("A year is a period of time.").find("period: period > language mechanism") == std::string::npos, "a period of time isn't the mark");
+    again();
+    t.Check(all("She ended the sentence with a period.").find("period: period > language mechanism") != std::string::npos, "a sentence's period is the mark");
+    again();
+    tai.curious = false;
+    tai.Define("blicking", "doing", "action.trans");  //a verb taught only by sentences expects what they showed
+    tai.Synonym("blick", "blicking", "action.trans");
+    tai.Understand("the cat blicked the apple. Mary blicked the bread. the dog blicked the food. John blicked the apple.");
+    const std::string ex = tai.HeardWith("blicking");
+    t.Check(ex.find("expects [animal, food]") != std::string::npos, "blicking expects what it was heard with", ex);
+    again();
+    tai.curious = false;
+  }
   {  //worlds inside the world (World.h WORLDS): what each believes, nested; where things are; imagining leaves the mind as it was
     tai.Forget();
     tai.curious = true;
@@ -2128,6 +2163,11 @@ int main(int argc, char** argv) {
     }
     else if (a == "-mind" && i + 1 < argc) { i++; }  //read above: which mind
     else if (a == "-heard" && i + 1 < argc) { std::cout << tai.HeardWith(argv[++i]) << "\n"; if (i + 1 == argc) { return 0; } }  //-heard eating: what it's been heard with, and what it expects (Uses.h)
+    else if (a == "-meanings" && i + 1 < argc) {  //-meanings TEXT: which meaning each word is taken in
+      tai.curious = true;
+      for (const std::string& l : tai.Meanings(argv[++i])) { std::cout << l << "\n"; }
+      if (i + 1 == argc) { return 0; }
+    }
     else if (a == "-read-uses" && i + 1 < argc) {  //-read-uses FILE [i/n]: what stands with what in its sentences, for -learn-uses FILE: the dictionary's counts made afresh
       int k = 1, n = 1;
       if (i + 2 < argc && (std::sscanf(argv[i + 2], "%d/%d", &k, &n) != 2 || n < 1 || k < 1 || k > n)) { std::cerr << "no share " << argv[i + 2] << "\n"; return 1; }

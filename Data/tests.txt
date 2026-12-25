@@ -8,6 +8,10 @@ John loves Mary => PRESENT(love(John*, Mary*))
 Wow => wow()
 Hello, I am John => hello(PRESENT(be(I, John*)))
 
+//There said first brings something in: a statement, whatever it was doing
+There was a dog barking => PAST(PROGRESSIVE(bark(a(dog))))
+There was a bat flying around my house => PAST(PROGRESSIVE(around(fly(a(bat)), my(house))))
+
 //Inflections
 I loved my girlfriend => PAST(love(I, my(girlfriend)))
 She loves dogs => PRESENT(love(she, PLURAL(dog)))

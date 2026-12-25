@@ -213,6 +213,7 @@ struct Use {
   std::set<std::string> words;               //the other words said with it, those that matter
   std::string of;                            //the word it's looked up for: it's in that one's definition
   int objects = -1;                          //a verb's: 0 none, 1 one
+  bool again = false;                        //known, but not so (TAI.h ANOTHER MEANING)
 
   static Use Of(const Reading& r, const std::set<std::string>& names) {
     Use u;

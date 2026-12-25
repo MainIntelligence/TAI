@@ -227,6 +227,40 @@
       }
      }
     ]
+   },
+   {
+    "pageid": 30,
+    "ns": 0,
+    "title": "dog",
+    "revisions": [
+     {
+      "revid": 130,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# An [[animal]].\n===Verb===\n# {{lb|en|transitive}} To [[hit]] with great care.\n#: {{ux|en|She '''dogged''' the ball.}}\n#* {{quote-book|en|He dogged the moon.}}\n# {{lb|en|transitive}} To [[eat]] ([[food]] or bread) at once.\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 31,
+    "ns": 0,
+    "title": "dogged",
+    "revisions": [
+     {
+      "revid": 131,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Verb===\n# {{infl of|en|dog||ed-form}}\n"
+       }
+      }
+     }
+    ]
    }
   ]
  }

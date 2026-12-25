@@ -18,6 +18,7 @@ struct Heard2 {
 struct Heardof {
   std::function<std::vector<uint32_t>(const std::string&)> kinds;  //a word the tree doesn't know: the nearest concepts it does
   std::vector<Heard2> got;
+  std::function<bool(uint32_t)> special;  //a concept that's its word only among its own kind (the period that's a mark in programs): not what's usually meant by it
   uint32_t as = 0;                       //its word means this here: an example of one meaning (great@magnitude: five is greater than three)
   bool Same(uint32_t n) const { return as && n != as && tree.BranchNode(n) == tree.BranchNode(as) && std::ranges::any_of(tree.senses, [&](const Sense& s) { return s.live && s.node == n && std::ranges::any_of(tree.senses, [&](const Sense& o) { return o.live && o.node == as && o.sym == s.sym && o.lang == s.lang; }); }); }
   bool unsaid = false;  //in a command, till its verb
@@ -37,6 +38,7 @@ struct Heardof {
           std::vector<uint32_t> ks;
           for (uint32_t s : tree.WordSenses(tree.Spell(x.s), language)) { const uint32_t k = tree.senses[s].node; if (tree.BranchNode(k) == b && std::ranges::find(ks, k) == ks.end()) { ks.push_back(k); } }
           if (ks.empty()) { ks.push_back(n); }
+          if (special && kinds && std::ranges::any_of(ks, [&](uint32_t k) { return k != as && special(k); })) { ks = kinds(tree.Spell(x.s)); if (ks.empty()) { return; } }
           out.push_back(ks);
         } else if (b == CORE(pronoun)) {
           std::string err;
@@ -66,6 +68,7 @@ struct Heardof {
     std::vector<std::vector<uint32_t>> ts;
     Things(t, ts);
     if (Same(head)) { head = as; }
+    if (special && head != as && special(head)) { return; }
     for (std::vector<uint32_t>& k : ts) { if (std::ranges::find(k, as) != k.end()) { k = {as}; } got.push_back({head, at, k}); }
   }
   //The verb of a clause, under its tense and what's said of it: PAST(with(hit(he, it), ...)): hitting
@@ -93,6 +96,14 @@ struct Heardof {
       if (h == CORE(being)) { return; }  //what's what: anything
       const bool you = told && Concept(x.args[1]) == CORE(you);  //a command's you wasn't said
       for (size_t i = you ? 2 : 1; i < x.args.size() && i <= 3; i++) { Add(h, (uint32_t)i - 1, x.args[i]); }
+      //hit the ball with a bat, read as a ball with a bat: as likely how it was hit, so counted of the hitting too (what a verb is really done with adds up)
+      if (x.args.size() > 2) {
+        for (Term o = terms.Get(x.args.back()); o.k == TK::App && o.args.size() == 3; o = terms.Get(o.args[1])) {
+          const uint32_t p = Concept(o.args[0]);
+          if (!p || !Prep(tree.BranchNode(p)) || p == CORE(of)) { break; }
+          Add(h, Company::BY + p, o.args[2]);
+        }
+      }
       return;
     }
     if (const uint32_t adj = x.args.size() == 2 ? Parser::AdjSense(x.args[0]) : 0) { Add(Context::NodeOf(adj), 0, x.args[1]); return; }
@@ -121,7 +132,7 @@ struct Heardof {
     std::ranges::sort(all);
     all.erase(std::unique(all.begin(), all.end()), all.end());
     for (const auto& h : all) {
-      if (h.size() != 1 || tree.BranchNode(h[0]) != CORE(noun)) { continue; }
+      if (h.size() != 1 || (special && h[0] != as && special(h[0])) || tree.BranchNode(h[0]) != CORE(noun)) { continue; }
       for (const auto& k : all) { if (std::ranges::find(k, h[0]) == k.end()) { got.push_back({h[0], Company::WITH, k}); } }
     }
   }
@@ -140,10 +151,10 @@ struct Heardof {
     for (auto& [k, w] : out) { w /= all; }
   }
   //What's been collected, counted: what each concept in it expects now
-  void Count() {
+  void Count(float times = 1) {
     std::set<uint32_t> heads;
     std::vector<std::pair<uint32_t, float>> ws;
-    for (const Heard2& h : got) { Share(h, ws); for (auto& [k, w] : ws) { if (w > 0.02f) { tree.Hear(h.head, h.at, k, w); } } heads.insert(h.head); }
+    for (const Heard2& h : got) { Share(h, ws); for (auto& [k, w] : ws) { if (w > 0.02f) { tree.Hear(h.head, h.at, k, w * times); } } heads.insert(h.head); }
     for (uint32_t h : heads) {
       tree.Relearn(h);
       for (uint32_t a = tree.nodes[h].parent; a && tree.senses[tree.nodes[a].name].types.empty() && !tree.IsVerbConcept(a) && tree.nodes[a].parent; a = tree.nodes[a].parent) { tree.Relearn(a); }  //its class
