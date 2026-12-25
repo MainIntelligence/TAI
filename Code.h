@@ -1,5 +1,6 @@
 #pragma once
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <fstream>
 #include <map>
@@ -18,7 +19,9 @@
    So a language only told of (Zed uses periods. Zed uses indentation) is read by what it shares with those above it.
    What a program means is a term of concepts under computing; how it was written, where that isn't the first way in the
    rows, is kept beside it (CodeMark: which form, comments), as Flavor.h does for sentences. Reading ends by writing it
-   back: the same marks and words, or it isn't read. Types aren't checked here, nor names looked for */
+   back: the same marks and words, or it isn't read. Types aren't checked here, nor names looked for
+   TONGUES: a spoken language says a program's steps the same way, by rows of its own (Data/lang/<language>/programs.txt):
+   a step a line, what's inside one indented (Explain.h) */
 
 //How one place of a program was written. where: the slots down to it (S0.A.V, ^ through one that is all its row means)
 struct CodeMark {
@@ -39,6 +42,7 @@ struct CodeLang {
     std::string s;       //the mark or word; a slot's name (N T for a declared one: the name, and its type)
     int cat = -1, lvl = -1;
     bool list = false, some = false, comma = false, shared = false;  //*, +, commas between, the type said once for all
+    bool other = false;  //only what no form of the row's own category means (x is not zero: x, not a comparison)
     bool sp = false;     //a space before it
   };
   struct Row {
@@ -61,6 +65,9 @@ struct CodeLang {
   std::vector<Around> around;                  //what goes round a declared name: * before, [L] after
   std::string end, open, close, endname;       //FACTS: marks; endname: how the ending is called, for errors
   bool newline = false, indent = false;        //statements end with the line; blocks are indented
+  bool tongue = false;                         //a spoken language: capitals, `a` for a name that's a word of it too, it's one word
+  std::vector<std::array<std::string, 3>> joins;  //two of its words written as one: de le = du
+  std::set<uint32_t> said;                     //the concepts its rows name
 
   /******************** LOADING ***********************/
   bool Fail(const std::string& e) { if (err.empty()) { err = e; } return false; }
@@ -71,6 +78,7 @@ struct CodeLang {
   }
   static bool IsWordy(const std::string& w) { return !w.empty() && (std::isalnum((unsigned char)w[0]) || w[0] == '_' || (unsigned char)w[0] >= 0x80); }
   static bool Letter(char c) { return std::isalnum((unsigned char)c) || c == '_' || (unsigned char)c >= 0x80; }
+  bool InWord(const std::string& t, size_t i) const { return Letter(t[i]) || (tongue && t[i] == '\'' && i > 0 && i + 1 < t.size() && Letter(t[i - 1]) && Letter(t[i + 1])); }  //it's
   static uint32_t SlotSym(const std::string& n) { return MkSym(syms.Get("\x01" + n)); }
   static std::string SlotName(uint32_t t) {  //the slot t stands for ("..." after it: all of them), "" if none
     const Term x = terms.Get(t);
@@ -94,6 +102,7 @@ struct CodeLang {
     const size_t c = in.find(':');
     p.s = Trim(in.substr(0, c));
     std::string r = Trim(in.substr(c + 1));
+    if (r.ends_with(", else")) { p.other = true; r.resize(r.size() - 6); }
     if (r.ends_with(", shared")) { p.shared = true; r.resize(r.size() - 7); }
     if (r.ends_with(",")) { p.comma = true; r.pop_back(); }
     if (r.ends_with("*") || r.ends_with("+")) { p.list = true; p.some = r.back() == '+'; r.pop_back(); }
@@ -127,12 +136,13 @@ struct CodeLang {
       }
       else {
         size_t e = i + 1;
-        if (Letter(s[i])) { while (e < s.size() && Letter(s[e])) { e++; } }
+        if (Letter(s[i])) { while (e < s.size() && InWord(s, e)) { e++; } }
         else if (!std::strchr("(){};,", s[i])) {  //these always stand alone
           while (e < s.size() && !Letter(s[e]) && !std::strchr(" \"(){};,", s[e]) && !(s[e] == '[' && e + 1 < s.size() && std::isupper((unsigned char)s[e + 1])) && s.compare(e, 5, "<end>") != 0) { e++; }
         }
         p.s = s.substr(i, e - i);
         i = e;
+        for (const auto& j : joins) { if (j[2] == p.s) { p.s = j[0]; out.push_back(p); p.s = j[1]; p.sp = true; break; } }
       }
       out.push_back(p);
     }
@@ -162,6 +172,11 @@ struct CodeLang {
     i++;
     return MkApp(h, a);
   }
+  static void Heads(uint32_t t, std::set<uint32_t>& out) {  //the concepts in it
+    const Term x = terms.Get(t);
+    if (x.k == TK::Sym && x.s) { out.insert(t); }
+    if (x.k == TK::App) { for (uint32_t a : x.args) { Heads(a, out); } }
+  }
   static void SlotsIn(uint32_t t, std::set<std::string>& out) {
     if (std::string n = SlotName(t); !n.empty()) { out.insert(n.ends_with("...") ? n.substr(0, n.size() - 3) : n); }
     const Term x = terms.Get(t);
@@ -183,6 +198,15 @@ struct CodeLang {
       if (cat == "text" && v.size() == 1) { if (!text) { text = v[0]; } return true; }
       if (cat == "character" && v.size() == 1) { if (!character) { character = v[0]; } return true; }
       return Fail("no meaning, or not known: " + cat);
+    }
+    if (cat == "one word") {
+      std::stringstream v(s.substr(c + 1));
+      std::array<std::string, 3> j;
+      std::string is;
+      if (!(v >> j[0] >> j[1] >> is >> j[2]) || is != "=") { return Fail("needs one word: A B = C"); }
+      joins.push_back(j);
+      words.insert(j[2]);
+      return true;
     }
     Row r;
     if (const size_t sp = cat.rfind(' '); sp != std::string::npos && std::isdigit((unsigned char)cat[sp + 1])) { r.lvl = std::stoi(cat.substr(sp + 1)); cat = cat.substr(0, sp); }
@@ -224,6 +248,7 @@ struct CodeLang {
     if (used != slots) { return Fail("a slot isn't in both its form and its meaning"); }
     if (std::string n = SlotName(r.mean); !n.ends_with("...")) { r.pass = n; }
     if (r.left && !r.pass.empty()) { return Fail("means only what it starts with"); }
+    Heads(r.mean, said);
     rows.push_back(r);
     return true;
   }
@@ -289,6 +314,48 @@ struct CodeLang {
     for (const auto& [a, b] : comments) { if (a.empty()) { return Fail("a comment needs a mark"); } }
     return ReadFacts(lang);
   }
+  //A spoken language's rows (TONGUES). path: its programs.txt
+  bool LoadTongue(const std::string& data, const std::string& path, const std::string& lang) {
+    dir = data;
+    name = lang;
+    tongue = newline = indent = true;
+    endname = "new line";
+    for (const char* c : {"name", "new type", "type name", "number", "text", "character", "declared"}) { Cat(c); }
+    std::set<std::string> below;
+    if (!ReadFile(path, below)) { return false; }
+    if (rows.empty()) { return Fail("I can't say what programs do in " + name + " yet: no " + path); }
+    of.assign(cats.size(), {});
+    for (int i = 0; i < rows.size(); i++) { of[rows[i].cat].push_back(i); }
+    return true;
+  }
+  /* A meaning as this language's rows can name it. Up: a concept they don't name as the nearest above it they do
+     (wrapping-sum-of: sum-of). Else down: as the one below it they do (what was said as plus, in MILang goes round);
+     left as it is where there's none, or more than one */
+  uint32_t Named(uint32_t t, bool up) const {
+    const Term x = terms.Get(t);
+    if (x.k == TK::App) {
+      std::vector<uint32_t> a;
+      for (uint32_t y : x.args) { a.push_back(Named(y, up)); }
+      return MkApp(a[0], {a.begin() + 1, a.end()});
+    }
+    if (x.k != TK::Sym || !x.s || said.contains(t)) { return t; }
+    const uint32_t n = tree.senses[x.s].node;
+    if (up) {
+      for (uint32_t p = tree.nodes[n].parent; p && p != CORE(computing); p = tree.nodes[p].parent) { if (uint32_t w = Concept(tree.Name(p)); said.contains(w)) { return w; } }
+      return t;
+    }
+    uint32_t got = 0;
+    for (uint32_t w : said) {
+      if (!tree.IsAnc(tree.senses[terms.Get(w).s].node, n)) { continue; }
+      if (got) { return t; }
+      got = w;
+    }
+    return got ? got : t;
+  }
+  //A name in a spoken language: `a` where a is a word of it. Plain: without them
+  static std::string Lower(std::string s) { if (!s.empty()) { s[0] = std::tolower((unsigned char)s[0]); } return s; }
+  std::string Quoted(const std::string& s) const { return tongue && (words.contains(s) || words.contains(Lower(s))) ? "`" + s + "`" : s; }
+  static std::string Plain(const std::string& s) { return s.size() > 2 && s[0] == '`' ? s.substr(1, s.size() - 2) : s; }
   enum Leaf { NAME, NEWTYPE, TYPENAME, NUMBER, TEXT, CHARACTER, DECLARED, LEAVES };
 
   /******************** WORDS OF A TEXT ***********************/
@@ -315,7 +382,11 @@ struct CodeLang {
       if (fresh && indent && depth == 0) {
         int col = 0;
         for (size_t j = start; j < t.size() && (t[j] == ' ' || t[j] == '\t'); j++) { col += t[j] == '\t' ? 8 - col % 8 : 1; }
-        if (col > ins.back()) { ins.push_back(col); out.push_back({Tok::IN, "", line}); }
+        if (col > ins.back()) {
+          if (tongue && !out.empty() && out.back().k == Tok::NEWLINE) { out.pop_back(); }  //the line a block is under ends with it
+          ins.push_back(col);
+          out.push_back({Tok::IN, "", line});
+        }
         while (col < ins.back()) { ins.pop_back(); out.push_back({Tok::OUT, "", line}); }
         if (col != ins.back()) { return false; }
       }
@@ -353,7 +424,19 @@ struct CodeLang {
       Tok k{Tok::MARK, "", line};
       size_t e = i + 1;
       if (std::isdigit((unsigned char)c)) { while (e < t.size() && Letter(t[e])) { e++; } k.k = Tok::NUM; k.s = t.substr(i, e - i); }  //FIX: decimals (stage 5)
-      else if (Letter(c)) { while (e < t.size() && Letter(t[e])) { e++; } k.k = Tok::WORD; k.s = t.substr(i, e - i); }
+      else if (Letter(c)) {
+        while (e < t.size() && InWord(t, e)) { e++; }
+        k.k = Tok::WORD;
+        k.s = t.substr(i, e - i);
+        if (tongue && fresh && words.contains(Lower(k.s))) { k.s = Lower(k.s); }  //a line's capital
+      }
+      else if (tongue && c == '`') {
+        while (e < t.size() && Letter(t[e])) { e++; }
+        if (e == i + 1 || e >= t.size() || t[e] != '`') { return Fail(at() + "a name between ` and ` isn't closed"); }
+        k.k = Tok::WORD;
+        k.s = Quoted(t.substr(i + 1, e - i - 1));
+        e++;
+      }
       else if (c == text || c == character) {
         while (e < t.size() && t[e] != c && t[e] != '\n') { e += t[e] == '\\' && e + 1 < t.size() && t[e + 1] != '\n' ? 2 : 1; }
         if (e >= t.size() || t[e] != c) { return Fail(at() + "a quote that isn't closed: needs " + c); }
@@ -367,6 +450,9 @@ struct CodeLang {
       }
       if (k.k == Tok::NUM && !std::ranges::all_of(k.s, [](char x) { return std::isdigit((unsigned char)x); })) { return Fail(at() + k.s + " is neither a number nor a name"); }
       const std::string m = k.k == Tok::MARK ? k.s : "";
+      if (k.k == Tok::WORD && e - i == k.s.size()) {  //du: de le
+        for (const auto& j : joins) { if (j[2] == k.s) { Tok a = k; a.s = j[0]; if (!word(a)) { return Fail(at() + "it's indented like no line above it"); } k.s = j[1]; break; } }
+      }
       if (!word(k)) { return Fail(at() + "it's indented like no line above it"); }
       if ((m == "(" || m == "[" || m == "{") && m != open) { depth++; }
       if ((m == ")" || m == "]" || m == "}") && m != close && depth > 0) { depth--; }
@@ -417,11 +503,11 @@ struct CodeLang {
     Piece p;
     p.from = at;
     p.end = at + 1;
-    p.term = MkSym(syms.Get(t.s));
+    p.term = MkSym(syms.Get(Plain(t.s)));
     return Add(p);
   }
   //Is the mark s at place at?
-  bool At(int at, const std::string& s) const { return (toks[at].k == Tok::MARK || toks[at].k == Tok::WORD) && toks[at].s == s; }
+  bool At(int at, const std::string& s) const { return (toks[at].k == Tok::MARK || toks[at].k == Tok::WORD || toks[at].k == Tok::NUM) && toks[at].s == s; }
 
   /* DECLARED: a type, and a name with marks round it, read from the name out: int *a[3] is an array of three pointers
      said: the type said once for several (int a, *b) */
@@ -646,7 +732,10 @@ struct CodeLang {
   std::map<std::string, std::string> forms;                             //place => its row, from the marks
 
   static bool Match(uint32_t pat, uint32_t t, Bind& b) {
-    if (std::string n = SlotName(pat); !n.empty()) { b[n] = {t}; return true; }
+    if (std::string n = SlotName(pat); !n.empty()) {  //a slot twice in a meaning: the same thing
+      const auto [at, fresh] = b.try_emplace(n, std::vector<uint32_t>{t});
+      return fresh || at->second[0] == t;
+    }
     if (pat == t) { return true; }
     const Term p = terms.Get(pat), x = terms.Get(t);
     if (p.k != TK::App || x.k != TK::App || p.args[0] != x.args[0]) { return false; }
@@ -669,7 +758,7 @@ struct CodeLang {
     if (s.empty()) { return false; }
     if (cat == NUMBER) { return std::isdigit((unsigned char)s[0]); }
     if (cat == TEXT || cat == CHARACTER) { return s[0] == (cat == TEXT ? text : character); }
-    return Letter(s[0]) && !std::isdigit((unsigned char)s[0]) && !words.contains(s);
+    return Letter(s[0]) && !std::isdigit((unsigned char)s[0]) && (tongue || !words.contains(s));
   }
   //A type taken apart: what's said first, the marks before the name, those after it. false if it can't be written so
   bool Unwrap(uint32_t type, uint32_t& base, std::vector<const Around*>& pre, std::vector<std::pair<const Around*, uint32_t>>& post) const {
@@ -729,6 +818,7 @@ struct CodeLang {
       if (p.some && v.empty()) { return false; }
       uint32_t s = 0;
       for (uint32_t x : v) {
+        if (p.other && std::ranges::any_of(of[w.cat], [&](int k) { Bind o; return rows[k].pass.empty() && Match(rows[k].mean, x, o); })) { return false; }
         if (p.cat < LEAVES ? !LeafOf(p.cat, x) : Choose(x, p.cat, p.lvl, s, closed && i + 1 == w.parts.size() && p.k == Part::SLOT) < 0) { return false; }
         if (p.shared && !s) { s = BaseOf(x, p.cat); if (!s) { return false; } }
       }
@@ -818,7 +908,7 @@ struct CodeLang {
   bool Write(Writing& w, uint32_t t, int cat, int lvl, uint32_t said, const std::string& where, bool closed) {
     int n = 0;
     if (cat < LEAVES) {
-      const std::string s = Raw(t);
+      const std::string s = cat == NAME || cat == NEWTYPE || cat == TYPENAME ? Quoted(Raw(t)) : Raw(t);
       Put(w, cat == NUMBER ? Tok::NUM : cat == TEXT || cat == CHARACTER ? Tok::QUOTED : Tok::WORD, s, where, n);
       return true;
     }
@@ -839,7 +929,7 @@ struct CodeLang {
       if (p.k == Part::FIXED || p.k == Part::END) {
         if (i > 0 && !w.out.empty() && w.out.back().in < 0) { w.out.back().brk = 0; }  //} else, };
         if (p.k == Part::END && newline) { Put(w, Tok::NEWLINE, "", where, n); }
-        else { const std::string& s = p.k == Part::END ? end : p.s; Put(w, IsWordy(s) ? Tok::WORD : Tok::MARK, s, where, n); }
+        else { const std::string& s = p.k == Part::END ? end : p.s; Put(w, !IsWordy(s) ? Tok::MARK : std::isdigit((unsigned char)s[0]) ? Tok::NUM : Tok::WORD, s, where, n); }  //64 bits
         if (p.k == Part::END) { w.out.back().brk = 1; }
         continue;
       }
@@ -912,6 +1002,7 @@ struct CodeLang {
       if (x.empty()) { return; }
       if (fresh) { s += std::string(2 * in, ' '); } else if (sp) { s += " "; }
       s += x;
+      if (tongue && fresh && words.contains(x)) { char& c = s[s.size() - x.size()]; c = std::toupper((unsigned char)c); }
       fresh = false;
     };
     auto say = [&](const std::string& key, bool after) {
@@ -929,7 +1020,10 @@ struct CodeLang {
       return any;
     };
     for (int i = 0; i < out.size(); i++) {
-      const Out& o = out[i];
+      Out o = out[i];
+      if (i + 1 < out.size() && o.k == Tok::WORD && out[i + 1].k == Tok::WORD) {
+        for (const auto& j : joins) { if (j[0] == o.s && j[1] == out[i + 1].s) { o.s = j[2]; o.brk = out[++i].brk; break; } }
+      }
       if (o.in < 0) { in--; if (i > 0 && out[i - 1].in <= 0) { line(); } }
       const bool said = say(o.key, false);
       const Out* b = nullptr;  //the word before it, on this line
@@ -946,7 +1040,7 @@ struct CodeLang {
   //Would a and b, side by side, be read as something else (- and -, int and x)?
   bool Runs(const std::string& a, const std::string& b) const {
     if (Letter(a.back()) && Letter(b[0])) { return true; }
-    if (Letter(a[0]) || a[0] == text || a[0] == character) { return false; }
+    if (Letter(a[0]) || a[0] == '`' || a[0] == text || a[0] == character) { return false; }
     for (const auto& c : comments) { if ((a + b).find(c.first) != std::string::npos) { return true; } }
     return Longest(a + b, 0) != a;
   }

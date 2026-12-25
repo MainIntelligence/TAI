@@ -1510,7 +1510,10 @@ COMPUTER LANGUAGES (docs/superpowers/specs/2026-12-24-computer-languages-design.
  DONE 2026-12-24: stage 3: the safe machine (Machine.h) and meaning made into its instructions (Program.h; Tai::RunCode, -run, Data/run.txt).
   Checked against the original: 764 made-up programs print the same (136 more divide by zero: it crashed, we stop); 150000 random programs of
   instructions under the address and undefined-behavior checkers, no error
- -Stage 4: programs explained in English, and written from it
+ DONE 2026-12-24: stage 4: programs explained in English and French, and written from steps said that way (Explain.h, Data/lang/<lang>/programs.txt,
+  Code.h TONGUES; Tai::ExplainCode, SayCode, ReadSteps; -explain, -from-steps; Data/explain.txt). Checked: 300 made-up programs said in
+  both languages read back the same; what 1659 of 3000 made-up functions were said to give back, before any trial, was right on up to 140 inputs each;
+  20000 made-up outputs, their summaries expanded again
  -Stage 5: C, then C++ as C and what's its own
  -Stage 6: HTML and CSS
  -Stage 7: JavaScript and Python
@@ -1521,6 +1524,11 @@ COMPUTER LANGUAGES (docs/superpowers/specs/2026-12-24-computer-languages-design.
  PROBLEM: the machine has decimals, but no language read so far has them (stage 5); no memory asked for while running (malloc: stage 5)
  PROBLEM: a pointer to a variable of a block that has ended, in a call that hasn't, still works; so does one kept past the end of a
   struct's own array into the struct's next member (indexing the array by name is checked)
+ PROBLEM: explaining: a function that uses arrays, pointers, texts, other widths of number, break or more than one call of itself has only its steps
+  said (greatest common divisor, Fibonacci); nor is what it's for (sorting, primes) seen from what it does
+ PROBLEM: explaining: steps are written only in their own set forms (Code.h TONGUES), not as any English that means the same; a program can't
+  be asked about in conversation yet (what does this program do?)
+ PROBLEM: explaining: an arm of a match that's only a declaration can't be said; why a program stopped is in English in French too
  PROBLEM: a language with sum-of (no end to its numbers) can be read but not run past what's known to be exact: Python's numbers (stage 7)
  PROBLEM: written in another language, a program's comments are lost (their places are the first language's)
  PROBLEM: wrapping-sum-of can't be said where only sum-of is known, though it's a kind of it: how much that matters depends on the numbers (stage 7)

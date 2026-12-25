@@ -13,6 +13,7 @@
 #include "World.h"
 #include "Code.h"
 #include "Program.h"
+#include "Explain.h"
 #include "Math.h"
 
 /******************** C++ API ***********************/
@@ -2003,6 +2004,7 @@ struct Tai {
     CodeLang c;
     if (!n || !p.term) { Fail(false, n ? "no program to write" : lang + " isn't a computer language it knows"); return ""; }
     if (!c.Load(dir, n)) { Fail(false, c.err); return ""; }
+    if (p.lang.empty()) { p.term = c.Named(p.term, false); }  //from steps said (ReadSteps): plus is this language's own
     if (p.lang != c.name) { p.marks.clear(); }  //PROBLEM: comments are lost, their places being the first language's
     std::string s = c.WriteText(p);
     if (!c.err.empty()) { Fail(false, c.err); return ""; }
@@ -2035,6 +2037,98 @@ struct Tai {
     code = std::move(m.code);
     lines = std::move(m.lines);
     return "";
+  }
+
+  /* What a program does, in the language spoken (Explain.h). steps: its meaning a line a step, by that language's rows (Code.h
+     TONGUES), only if they read back to the same; comes: what it comes to, a sentence each, only what was checked: what it
+     prints by running it, what a function of whole numbers gives back by induction and by trying it. err: why not */
+  struct Explained { std::string steps, err; std::vector<std::string> comes; };
+  Explained ExplainCode(const Program& p) {
+    Explained x;
+    CodeLang t;
+    x.steps = SayCode(p, x.err);
+    if (!x.err.empty()) { Fail(false, x.err); return x; }
+    Tongue(t);
+    const uint32_t whole = t.Named(p.term, true);
+    std::vector<uint32_t> outs, defs;
+    bool does = false;
+    for (uint32_t i : Explain::Args(p.term)) { const std::string k = Explain::Key(i); if (k.starts_with("define-")) { defs.push_back(i); } else { does = true; } }
+    if (does) {
+      const mach::Limits lim;
+      mach::Code code;
+      std::vector<int> lines;
+      if (const std::string why = MakeCode(p, code, lines); !why.empty()) { outs.push_back(MkApp(Explain::C("cannot-run"), {Explain::Sym(Explain::Quote(why))})); }
+      else {
+        const mach::Ran r = mach::Run(code, lim);
+        const int line = r.at >= 0 && r.at < lines.size() ? lines[r.at] : 0;
+        outs.push_back(Explain::Printed(r.out));
+        if (!r.ok && r.steps >= lim.steps) { outs.push_back(MkApp(Explain::C("still-going"), {Explain::Sym(std::to_string(lim.steps))})); }
+        else if (!r.ok) {
+          std::vector<uint32_t> a = {Explain::Sym(Explain::Quote(r.err))};
+          if (line) { a.push_back(Explain::Num(line)); }
+          outs.push_back(MkApp(Explain::C("stopped-by"), a));
+        }
+      }
+    }
+    Explain e(whole);
+    CodeLang had;  //the program's own language, for trying its functions
+    if (!had.Load(dir, LanguageNode(p.lang))) { return x; }
+    bool grows = false;
+    for (uint32_t d : defs) {
+      if (Explain::Key(d) != "define-function") { continue; }
+      const uint32_t f = Explain::Args(d)[0];
+      const uint32_t claim = e.Gives(CodeLang::Raw(f), [&](const std::vector<long long>& v) -> std::optional<long long> {
+        std::vector<uint32_t> is = defs, a = {f};
+        for (long long n : v) { a.push_back(n < 0 ? MkApp(CodeLang::Concept("wrapping-negative-of"), {Explain::Num(-n)}) : Explain::Num(n)); }
+        is.push_back(MkApp(Explain::C("show"), {MkApp(Explain::C("call"), a)}));
+        Program one;
+        one.lang = p.lang;
+        one.term = MkApp(Explain::C("whole-program"), is);
+        mach::Code code;
+        mach::Limits lim;
+        lim.steps = 1000000;
+        ToMachine m(one, had.text, had.character);
+        if (!m.Make()) { return std::nullopt; }
+        code = std::move(m.code);
+        const mach::Ran r = mach::Run(code, lim);
+        const auto ls = Explain::LinesOf(r.out);
+        if (!r.ok || ls.size() != 1 || !ls[0].num) { return std::nullopt; }
+        return ls[0].v;
+      });
+      if (claim) { outs.push_back(claim); grows |= Explain::Grows(claim); }
+    }
+    if (grows) { outs.push_back(Explain::C("while-it-fits")); }
+    if (outs.empty()) { return x; }
+    std::stringstream ls(SaidIn(t, MkApp(Explain::C("outcomes"), outs), x.err));
+    for (std::string l; std::getline(ls, l);) { x.comes.push_back(l); }
+    if (!x.err.empty()) { Fail(false, x.err); }  //the steps still stand
+    return x;
+  }
+  //Only its steps, without running it
+  std::string SayCode(const Program& p, std::string& err) {
+    CodeLang t;
+    if (!p.term) { err = p.err.empty() ? "no program to explain" : p.err; return ""; }
+    if (!Tongue(t)) { err = t.err; return ""; }
+    return SaidIn(t, t.Named(p.term, true), err);
+  }
+  //Steps as ExplainCode says them, read as a program: write it with WriteCode in a language that can say it
+  Program ReadSteps(const std::string& text) {
+    Program p;
+    CodeLang t;
+    if (!Tongue(t)) { p.err = t.err; }
+    else { p = t.ReadText(text); }
+    p.lang = "";
+    if (!p.err.empty()) { Fail(false, p.err); }
+    return p;
+  }
+  bool Tongue(CodeLang& t) { return t.LoadTongue(dir, lex.LangDir(dir) + "/programs.txt", lex.grammar); }
+  std::string SaidIn(CodeLang& t, uint32_t term, std::string& err) {
+    Program p;
+    p.term = term;
+    const std::string s = t.WriteText(p);
+    if (!t.err.empty()) { err = t.err; return ""; }
+    if (const Program back = t.ReadText(s); back.term != term) { err = "it would be read as something else" + (back.err.empty() ? "" : ": " + back.err); return ""; }
+    return s;
   }
 
   //The computer languages for a purpose, said as doing it: describing web pages => {HTML} (World.h WHICH KINDS)
