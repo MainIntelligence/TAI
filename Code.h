@@ -363,7 +363,7 @@ struct CodeLang {
       if (n && n == b) { v >> open >> close; }
     }
     if (end.empty() && !newline) { return Fail("I don't know what ends a statement in " + name); }
-    if (close.empty() && !indent) { return Fail("I don't know what marks a block in " + name); }
+    if (close.empty() && !indent && std::ranges::any_of(rows, [](const Row& r) { return std::ranges::any_of(r.parts, [](const Part& p) { return p.k == Part::BLOCK; }); })) { return Fail("I don't know what marks a block in " + name); }
     for (const std::string& m : {end, open, close}) { if (!m.empty()) { marks.insert(m); } }
     return true;
   }

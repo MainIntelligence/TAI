@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -16,7 +17,8 @@
      POINTERS       not addresses: a block (one variable), how often its place was used before, and a position in it. Each
                     use is checked: outside the block, or a block that's gone, and it stops
      LIMITS         steps, memory, calls within calls, bytes printed: counted, not timed, so it always stops at the same place
-     EFFECTS        none but printing, which is given back as text
+     EFFECTS        none but printing, which is given back as text, and what it asks of whoever runs it (GIVE a text, ASK for
+                    something to be done with those given): they decide, and may be nobody (Asking)
      ASKED FOR      memory asked for while running (ALLOC) is a block too, counted, until it's given back
      UNDEFINED      arithmetic by type (ADDT ...) stops where a number with a sign doesn't fit, as C leaves that undefined
    Numbers are 64 bits and go round past the end. Knows nothing of TAI: it's only given instructions */
@@ -59,7 +61,8 @@ inline int SizeOf(int t) { static constexpr int S[] = {8, 8, 4, 4, 2, 2, 1, 1, 8
   X(SHLT, "i", 2, 1) X(SHRT, "i", 2, 1) X(NEGT, "i", 1, 1)                          /*checked, as wide as the type*/ \
   X(LTU, "", 2, 1) X(GEU, "", 2, 1) X(GTU, "", 2, 1) X(LEU, "", 2, 1) X(CONV, "tt", 1, 1)  /*without a sign; from, to*/ \
   X(ALLOC, "", 1, 1) X(FREE, "", 1, 0) X(RESIZE, "", 2, 1) X(MATH, "m", 1, 1) X(MATH2, "M", 2, 1) \
-  X(OUTV, "", 1, 0) X(OUTC, "", 1, 0) X(OUTS, "", 1, 0) X(OUTF, "", 1, 0) X(OUTBY, "F", 1, 0)
+  X(OUTV, "", 1, 0) X(OUTC, "", 1, 0) X(OUTS, "", 1, 0) X(OUTF, "", 1, 0) X(OUTBY, "F", 1, 0) \
+  X(GIVE, "", 1, 0) X(ASK, "s", 0, 0)
 
 enum Op : Word {
 #define X(id, args, in, out) id,
@@ -120,6 +123,8 @@ struct Limits {
   int calls = 1 << 20;           //calls within calls
   size_t printed = 1 << 20;      //bytes
 };
+//Does what a program asks for (what, with the texts it gave), or says why not: "" if done. A program gets nothing back
+using Asking = std::function<std::string(const std::string& what, const std::vector<std::string>& with)>;
 //How it went. at: what it was doing when it stopped (Function.at), -1 not known
 struct Ran {
   bool ok = false;
@@ -273,7 +278,7 @@ struct Block {
 };
 inline int64_t PointerTo(uint32_t block, uint32_t use) { return int64_t(use) << (POS_BITS + BLOCK_BITS) | int64_t(block) << POS_BITS | BIAS; }
 
-enum Fault : uint8_t { NONE, INDEX, POINTER, FIXED, ZERO, FAR, STEPS, MEMORY, CALLS, BLOCKS, PRINTED, NODIGITS, OVER, SHIFT, NOTASKED, TWICE };
+enum Fault : uint8_t { NONE, INDEX, POINTER, FIXED, ZERO, FAR, STEPS, MEMORY, CALLS, BLOCKS, PRINTED, NODIGITS, OVER, SHIFT, NOTASKED, TWICE, NOBODY, REFUSED };
 
 [[gnu::always_inline]] inline int64_t Fetch(int t, const uint8_t* p) {
   switch (t) {
@@ -373,6 +378,10 @@ struct Machine {
   std::vector<int64_t> gptr, sptr;        //the pointers to globals and texts
   std::vector<Block> blocks;              //1 on: 0 is nowhere
   std::vector<Object> named;              //the texts, for errors
+  Asking ask;                             //who does what it asks for
+  std::vector<std::string> given;         //for the next thing asked
+  static constexpr size_t MOST_GIVEN = 64;
+  std::string refused;                    //what was asked with nobody to ask, or why it wasn't done
   std::vector<Frame> calls;
   std::vector<Block> heap;                //memory asked for: numbered down from the last block there can be
   std::vector<int> spare;                 //those given back, to use again
@@ -686,6 +695,25 @@ struct Machine {
           if (out.size() > lim.printed) [[unlikely]] { STOP_AT(PRINTED, 0, 0, nullptr) }
           if (n == room) [[unlikely]] { STOP_AT(POINTER, *sp, n, nullptr) }
         } break;
+        case GIVE: {  //as OUTS
+          --sp;
+          PLACE(p, *sp, 0, 1, false)
+          const Block& b = *BlockOf(uint32_t(*sp >> POS_BITS) & (MOST_BLOCKS - 1), nb);
+          const int64_t room = b.base + b.size - p;
+          const int64_t n = strnlen((const char*)p, room);
+          SPEND(n)
+          if (n == room) [[unlikely]] { STOP_AT(POINTER, *sp, n, nullptr) }
+          if (given.size() >= MOST_GIVEN) [[unlikely]] { STOP_AT(BLOCKS, 0, 0, nullptr) }
+          given.emplace_back((const char*)p, n);
+        } break;
+        case ASK: {
+          const std::string& what = c.texts[*ip++];
+          refused = what;
+          if (!ask) { STOP_AT(NOBODY, 0, 0, nullptr) }
+          refused = ask(what, given);
+          given.clear();
+          if (!refused.empty()) { STOP_AT(REFUSED, 0, 0, nullptr) }
+        } break;
         default: __builtin_unreachable();  //Check let none through
       }
     }
@@ -732,6 +760,8 @@ struct Machine {
       case NODIGITS: return "a decimal is too big to be a whole number";
       case OVER: return "a number came to more than its " + n(SizeOf(a) * 8) + " bits hold, and what's then isn't defined";
       case SHIFT: return "it moved the bits of a " + n(SizeOf(a) * 8) + "-bit number by " + n(b) + ", and what's then isn't defined";
+      case NOBODY: return "it asks for something to be done (" + refused + "), and nothing here does that";
+      case REFUSED: return refused;
       case NOTASKED: return "it gave back memory it never asked for";
       case TWICE: return "it gave back the same memory twice";
       default: return "";
@@ -739,11 +769,13 @@ struct Machine {
   }
 };
 
-inline Ran Run(Code& c, const Limits& lim = {}) {
+inline Ran Run(Code& c, const Limits& lim = {}, const Asking& ask = {}) {
   Ran r;
   r.err = Check(c);
   if (!r.err.empty()) { r.err = "its instructions aren't sound: " + r.err; return r; }
-  return Machine(c, lim).Run();
+  Machine m(c, lim);
+  m.ask = ask;
+  return m.Run();
 }
 
 }

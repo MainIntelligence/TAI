@@ -538,6 +538,151 @@ void RunStoryTests(const std::string& dir, Tally& t) {
     tree = dict;
   }
 }
+/* Lesson programs (Lesson.h, TAI.h LESSON PROGRAMS), Data/lesson.txt, and languages passed from one mind to another: the one
+   taught by program knows just what the one taught by lessons does */
+std::string MindStr(const Tai& tai) {  //all a mind holds but the time
+  std::string l = tai.LifeStr();
+  l = l.substr(l.find('\n'));
+  for (const auto& [n, k] : tai.learned) { l += "language " + n + "\n"; for (const auto& x : k.lessons) { l += x.form + " = " + x.means + " " + TermStr(x.term) + " " + x.by + "\n"; } for (const std::string& s : k.told) { l += s + "\n"; } for (const auto& [w, ab] : k.toldTwo) { l += w + "=" + ab.first + "+" + ab.second + "\n"; } }
+  return l + tree.Text();
+}
+void RunLessonTests(const std::string& dir, Tai& m, Tally& t) {
+  std::ifstream in(dir + "/lesson.txt");
+  if (!in) { t.Check(false, "can't open " + dir + "/lesson.txt"); return; }
+  const TypeTree dict = tree;
+  std::map<std::string, std::string> lets;
+  m.kept = false;
+  auto fresh = [&]() { m.Forget(); m.learned.clear(); tree = dict; };  //one Tai: what's noted belongs to it
+  bool note = false;
+  for (std::string line; std::getline(in, line);) {
+    if (note || line.starts_with("/*")) { note = line.find("*/") == std::string::npos; continue; }
+    if (line.empty() || line.starts_with("//")) { continue; }
+    if (line.starts_with("let ")) { const size_t e = line.find(" = "); lets[line.substr(4, e - 4)] = line.substr(e + 3); continue; }
+    const size_t c = line.find(':'), arrow = line.rfind(" => ");
+    if (c == std::string::npos || arrow == std::string::npos) { t.Check(false, "lesson: what's this? " + line); continue; }
+    const std::string mode = line.substr(0, c), want = line.substr(arrow + 4);
+    std::string src = line.substr(c + 1, arrow - c - 1);
+    for (const auto& [k, v] : lets) { for (size_t p; (p = src.find("{" + k + "}")) != std::string::npos;) { src.replace(p, k.size() + 2, v); } }
+    for (size_t p; (p = src.find("¶")) != std::string::npos;) { src.replace(p, 2, "\n"); }
+    const size_t b1 = src.find('|'), b2 = src.find('|', b1 + 1);
+    std::string pre = CodeLang::Trim(src.substr(0, b1)), prog = CodeLang::Trim(src.substr(b1 + 1, b2 == std::string::npos ? b2 : b2 - b1 - 1)), post = b2 == std::string::npos ? "" : CodeLang::Trim(src.substr(b2 + 1)), got;
+    auto start = [&]() {
+      fresh();
+      std::string p = pre;
+      if (p.starts_with("trust ")) { const float lo = std::stof(p.substr(6)); m.SetTrust("John", {lo, 0.9f}); p = p.substr(p.find(". ") + 2); }
+      if (!p.empty()) { m.Reply(p); }
+    };
+    start();
+    const std::string before = MindStr(m);
+    const Tai::Taught r = m.LearnFrom(prog, "John", "test");
+    if (mode == "refused") {
+      got = r.ok ? "taken" : r.err;
+      t.Check(MindStr(m) == before, "lesson: refused, and nothing left of it: " + line);
+      t.Check(m.LookOver(prog, "John").ok == r.ok && MindStr(m) == before, "lesson: looked over the same, nothing kept: " + line);
+    }
+    else if (!r.ok) { got = "refused: " + r.err; }
+    else if (mode == "against") { for (const std::string& s : r.against) { got += (got.empty() ? "" : " ") + s; } }
+    else {
+      const std::vector<std::string> rs = post.empty() ? std::vector<std::string>() : m.Reply(post);
+      if (mode == "later") { Close(); m.journal.clear(); }
+      if (mode != "taken") {
+        t.Check(m.TakeBack("test") && m.Lessons().empty(), "lesson: taken back: " + line);
+        if (mode == "back") {
+          const std::string now = MindStr(m);
+          start();
+          if (!post.empty()) { m.Reply(post); }
+          t.Check(MindStr(m) == now, "lesson: as if it had never been: " + line);
+        }
+        const size_t q = post.rfind(". ");
+        const std::vector<std::string> a = m.Reply(post.substr(q == std::string::npos ? 0 : q + 2));
+        got = a.empty() ? "" : a.back();
+      } else { got = rs.empty() ? "" : rs.back(); }
+    }
+    t.Check(got == want, "lesson: " + line + "\n  got: " + got);
+  }
+  //A language from one mind to another
+  for (const std::string lang : {"zop", "kital", "regles", "padezhi"}) {
+    const std::string f = dir + "/learn/" + lang + ".txt";
+    fresh();
+    m.ShowLessons(lang, f);
+    const std::vector<std::string> knows = m.Learnt(lang);
+    const Tai::Score s = m.ScoreLessons(lang, f);
+    const std::string prog = m.PackLanguage(lang);
+    t.Check(!prog.empty(), "lesson: " + lang + " packed: " + m.err);
+    fresh();
+    m.Reply("[Mary] a dax is a bird. the cat ran.");
+    const std::string before = MindStr(m);
+    const Tai::Taught r = m.LearnFrom(prog, "Mary", lang);
+    t.Check(r.ok, "lesson: " + lang + " taken: " + r.err);
+    t.Check(m.Learnt(lang) == knows, "lesson: " + lang + ": what it worked out is the same");
+    const Tai::Score z = m.ScoreLessons(lang, f);
+    t.Check(s.of && z.read == s.read && z.said == s.said && z.of == s.of, "lesson: " + lang + " scores the same: " + std::to_string(z.read) + " " + std::to_string(z.said) + " of " + std::to_string(z.of));
+    t.Check(!m.LearnFrom(prog, "Mary", lang).ok, "lesson: one of that name already");
+    m.Reply("the dog ran.");
+    t.Check(m.TakeBack(lang) && !m.learned.contains(lang), "lesson: " + lang + " taken back");
+    const std::string now = MindStr(m);
+    m.Unhear(1);
+    t.Check(MindStr(m) == before, "lesson: " + lang + ": nothing left of it");
+    t.Check(now != before, "lesson: " + lang + ": what was heard after it still was");
+    m.TakeBack(lang);
+  }
+  {  //taken back in another session, step by step: the dictionary's as it was
+    fresh();
+    m.Teach("zop", "kato", "dog");
+    m.Teach("zop", "wolfo", "wolf");
+    m.Teach("zop", "du", "de + le");
+    t.Check(!lex.KnownForm("le"), "lesson: two words in one aren't looked up as English");
+    const std::string prog = m.PackLanguage("zop");
+    fresh();
+    const std::string was = tree.Text();
+    t.Check(m.LearnFrom(prog, "Mary", "zop").ok && lex.KnownForm("wolf"), "lesson: wolf brought along: " + m.err);
+    Close();
+    m.journal.clear();
+    m.Reply("the wolf ran.");
+    std::vector<std::string> notes;
+    t.Check(m.TakeBack("zop", &notes) && lex.KnownForm("wolf") && !notes.empty(), "lesson: wolf stays, being told of since");
+    fresh();
+    m.LearnFrom(prog, "Mary", "zop");
+    Close();
+    m.journal.clear();
+    t.Check(m.TakeBack("zop") && tree.Text() == was && !m.learned.contains("zop"), "lesson: nothing left of it, step by step");
+  }
+  {  //beside lessons of its own: those stay when the program goes
+    fresh();
+    m.ShowLessons("zop", dir + "/learn/zop.txt");
+    const std::string prog = m.PackLanguage("zop");
+    m.learned.clear();
+    m.Teach("zop", "kato", "dog");
+    m.Teach("zop", "mimi zork", "the cat zorps");
+    const std::string before = MindStr(m);
+    const Tai::Taught r = m.LearnFrom(prog, "Mary", "zop");
+    t.Check(r.ok && m.learned["zop"].lessons.size() > 10, "lesson: beside its own: " + r.err);
+    t.Check(m.TakeBack("zop") && MindStr(m) == before, "lesson: its own lessons stay");
+  }
+  {  //what was told of a kind, passed on
+    fresh();
+    m.Reply("a wug is a bird. most wugs sing. wugs do not fly. the wug ran. I like wugs.");
+    const std::string prog = m.PackAbout("bird");
+    fresh();
+    const Tai::Taught r = m.LearnFrom(prog, "Mary", "wugs");
+    std::string told;
+    for (const std::string& s : r.told) { told += (told.empty() ? "" : " ") + s; }
+    t.Check(r.ok && told == "A wug is a bird. Most wugs sing. Wugs do not fly.", "lesson: about birds: " + r.err + told);
+    t.Check(m.Lessons() == std::vector<std::string>{"wugs, from Mary"}, "lesson: who from");
+    const mach::Ran run = m.RunCode(m.ReadCode(Tai::LESSONS, prog));
+    t.Check(!run.ok && run.err.contains("nothing here does that"), "lesson: run with no mind to change: " + run.err);
+    for (const std::string lang : {"en", "fr"}) {
+      m.Language(lang);
+      const Program p = m.ReadCode(Tai::LESSONS, prog);
+      const Tai::Explained x = m.ExplainCode(p);
+      t.Check(x.err.empty() && m.WriteCode(Tai::LESSONS, m.ReadSteps(x.steps)) == prog, "lesson: explained and back, " + lang + ": " + x.err);
+    }
+    m.Language("en");
+  }
+  fresh();
+  m.kept = true;
+}
+
 //Languages learned by being shown them (Learn.h), each Data/learn/<name>.txt: its lessons, then sentences never shown,
 //read to what their English means and said back from it
 void RunLearnTests(const std::string& dir, Tai& tai, Tally& t) {
@@ -1678,14 +1823,17 @@ int main(int argc, char** argv) {
   }
   if (!tai.Load(dir)) { return 1; }
   //What it learns is kept (TAI.h MEMORY): the modes that hear and think recall Data/mind first and remember at the end
-  bool mind = false, nosave = false;
+  bool mind = false, nosave = false, recall = false;  //recall: only read
   for (int i = 1; i < argc; i++) {
     std::string a = argv[i];
     if (a == "-nosave") { nosave = true; }
+    if (a == "-mind" && i + 1 < argc) { tai.mindAt = argv[++i]; recall = true; continue; }  //-mind DIR: another mind than Data/mind, with the same dictionary to start from
+    if (a == "-learn-from" || a == "-take-back") { mind = true; break; }
+    if (a == "-pack" || a == "-pack-about" || a == "-look-over") { mind = nosave = true; break; }  //only what it has: nothing to keep
     if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
-  if (mind && !tai.Recall()) { std::cerr << tai.err << "\n"; }
+  if ((mind || recall) && !tai.Recall()) { std::cerr << tai.err << "\n"; }
   struct Keep { Tai& t; bool on; ~Keep() { if (on && !t.Remember()) { std::cerr << t.err << "\n"; } } } keep{tai, mind && !nosave};
 
   bool verbose = false, test = false, learn = false;
@@ -1711,8 +1859,42 @@ int main(int argc, char** argv) {
     else if (a == "-score" && i + 2 < argc) {  //-score french file [i/n]: how many of its sentences never shown are read and said (after -lessons)
       int k = 1, n = 1;
       if (i + 3 < argc && std::sscanf(argv[i + 3], "%d/%d", &k, &n) == 2 && (n < 1 || k < 1 || k > n)) { std::cerr << "no share " << argv[i + 3] << "\n"; return 1; }
+      tai.Shown(argv[i + 1]);
       Tai::Score s = tai.ScoreLessons(argv[i + 1], argv[i + 2], k - 1, n);
       std::cout << "read " << s.read << " (" << s.readToo << " more as good) said " << s.said << " (" << s.saidToo << " more as good) of " << s.of << "\n";
+      return 0;
+    }
+    else if (a == "-mind" && i + 1 < argc) { i++; }  //read above: which mind
+    //-pack french: a language it was taught, as a program for another mind (Lesson.h); -pack-about bird: what it was told of a kind
+    else if ((a == "-pack" || a == "-pack-about") && i + 1 < argc) {
+      const std::string s = a == "-pack" ? tai.PackLanguage(argv[i + 1]) : tai.PackAbout(argv[i + 1]);
+      if (s.empty()) { std::cerr << tai.err << "\n"; return 1; }
+      std::cout << s;
+      return 0;
+    }
+    //-learn-from FILE [WHO]: takes a lesson program, all of it or nothing; -look-over FILE [WHO]: only what it would do; -take-back NAME
+    else if ((a == "-learn-from" || a == "-look-over") && i + 1 < argc) {
+      std::ifstream in(argv[i + 1]);
+      if (!in) { std::cerr << "can't open " << argv[i + 1] << "\n"; return 1; }
+      std::stringstream ss;
+      ss << in.rdbuf();
+      const std::string who = i + 2 < argc ? argv[i + 2] : "", name = std::filesystem::path(argv[i + 1]).stem().string();
+      const Tai::Taught t = a == "-learn-from" ? tai.LearnFrom(ss.str(), who, name) : tai.LookOver(ss.str(), who);
+      if (!t.ok) { std::cout << "Not taken: " << t.err << "\n"; keep.on = false; }
+      auto list = [](const std::string& what, const std::vector<std::string>& v) { if (v.empty()) { return; } std::cout << what << "\n"; for (size_t k = 0; k < v.size() && k < 20; k++) { std::cout << "  " << v[k] << "\n"; } if (v.size() > 20) { std::cout << "  and " << v.size() - 20 << " more\n"; } };
+      for (const auto& [l, n] : t.lessons) { std::cout << n << " sentences in " << l << "\n"; }
+      list("New concepts:", t.made);
+      list("Told:", t.told);
+      list("Against what I hold:", t.against);
+      list("Worth knowing:", t.notes);
+      if (t.ok && a == "-learn-from") { std::cout << "Kept as " << name << " (-take-back " << name << " undoes it)\n"; }
+      return t.ok ? 0 : 1;
+    }
+    else if (a == "-take-back" && i + 1 < argc) {
+      std::vector<std::string> notes;
+      if (!tai.TakeBack(argv[i + 1], &notes)) { std::cerr << tai.err << "\n"; keep.on = false; return 1; }
+      std::cout << "Taken back: " << argv[i + 1] << "\n";
+      for (const std::string& s : notes) { std::cout << s << "\n"; }
       return 0;
     }
     else if (a == "-learnt" && i + 1 < argc) { for (const std::string& c : tai.Learnt(argv[i + 1])) { std::cout << c << "\n"; } return 0; }
@@ -1998,7 +2180,8 @@ int main(int argc, char** argv) {
       {"translate", [&]() { RunTranslateTests(dir, tai, t); }},
       {"stories", [&]() { RunStoryTests(dir, t); }},
       {"learn", [&]() { RunLearnTests(dir, tai, t); }},
-      {"world", [&]() { RunWorldTests(dir, tai, t); }}};
+      {"world", [&]() { RunWorldTests(dir, tai, t); }},
+      {"lesson", [&]() { RunLessonTests(dir, tai, t); }}};
     bool any = false;
     for (auto& [name, run] : parts) {
       if (!section.empty() && section != name) { continue; }

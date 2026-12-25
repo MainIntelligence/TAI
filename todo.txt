@@ -1528,7 +1528,15 @@ COMPUTER LANGUAGES (docs/superpowers/specs/2026-12-24-computer-languages-design.
   values that know their kind), one program said in another language (Translate.h, Data/code/ways.txt; Tai::TranslateCode; -translate-code;
   Data/into.txt, Data/same) and explained in English and French (lang/<lang>/programs.txt VALUES OF ANY KIND). Checked against node, python3,
   gcc and g++: the samples print the same, and so do all 59 translations of them that are given, run by the real ones
- -Stage 8: lessons sent as programs between minds that trust one another
+ DONE 2026-12-25: stage 8: lesson programs (Lesson.h; TAI.h LESSON PROGRAMS: PackLanguage, PackAbout, LearnFrom, LookOver, TakeBack;
+  Data/code/lesson language.txt; Machine.h GIVE and ASK; -pack, -pack-about, -learn-from, -look-over, -take-back, -mind DIR; Data/lesson.txt).
+  All 9 scored languages passed on so score just the same (1617 read, 1604 said of 1645), starting without the words they're about; about
+  1100 damaged programs, 360 of them under the address and undefined-behavior checkers: refused or taken back, the mind the same as before
+ PROBLEM: lesson programs: nothing shows one is from who it's said to be: a signature before any come over a network
+ PROBLEM: lesson programs: a concept the two minds have different keys for (hound, dog) is made a second time
+ PROBLEM: lesson programs: taken back in a later session, step by step, who it came from is still someone known, and what was concluded
+  from it by then goes only as World::Review has it; in the same session it's exact
+ PROBLEM: lesson programs: constructions (Construct.h) and rules of grammar aren't sent, only the lessons they're learned from
  PROBLEM: is C valid C++? is about the languages (almost always); one program is asked about by Tai::ValidCode, not yet in conversation
  PROBLEM: a language told of whose name WordNet has as a word is that word when words are looked up: Zed the letter, Rust the oxide
  PROBLEM: can a dog swim? of a kind is unknown when nothing's told, not reasoned from what's like it

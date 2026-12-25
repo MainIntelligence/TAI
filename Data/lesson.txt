@@ -1,0 +1,57 @@
+/* Lesson programs (Lesson.h, TAI.h LESSON PROGRAMS), each line a new mind. ¶ is a line's end; {NAME} is what a let line says.
+     taken: BEFORE | PROGRAM | AFTER => REPLY     what's said to it before, a program from John, what's said after, and its last reply
+     refused: BEFORE | PROGRAM => WHY             ...and the mind is byte for byte as it was
+     back: BEFORE | PROGRAM | AFTER => REPLY      taken, AFTER said, then taken back: as if it had only heard BEFORE and AFTER
+     later: BEFORE | PROGRAM | AFTER => REPLY     as back, but step by step, the journal gone
+     against: BEFORE | PROGRAM => LIST            taken, and what it says against what's held already
+     trust: LO is said before BEFORE to trust John so far (0 to 1) */
+let bird = concept "concept" under "", "".¶concept "noun" under "concept", "".¶concept "thing" under "noun", "thing".¶concept "animal" under "thing", "thing".¶concept "bird" under "animal", "thing".¶
+let fly = concept "action" under "concept", "".¶concept "moving" under "action", "".¶concept "flying" under "moving", "".¶
+let not = concept "adverb" under "concept", "".¶concept "not" under "adverb", "adverb.neg".¶
+let wug = concept "wug" under "bird", "thing".¶
+
+//Kinds it didn't know, and what's told of them
+taken: | {bird}{wug} | what is a wug? => A wug is a bird.
+taken: | {bird}{wug}word "wuggle" in "en" for "wug", "thing". | what is a wuggle? => A wug is a bird.
+taken: a dax is a bird. | {bird}{wug} | what is a dax? => A dax is a bird.
+taken: | {bird}concept "bat" under "animal", "thing".¶concept "wug" under "bat", "thing". | is a wug a tool? => No, a wug is a bat.
+taken: | {bird}{wug}of "wug", "property size 10cm..20cm..30cm". | is a wug bigger than a dog? => No, a wug is not bigger than a dog.
+taken: | {bird}{fly}tell "$PRESENT(flying($PLURAL(bird)))". | do birds fly? => Yes, birds fly.
+taken: | {bird}{fly}{wug}{not}tell "$PRESENT(not(flying($PLURAL(wug))))". | does a wug fly? => No, a wug does not fly.
+//a name of the program's own, for one of two that have the same key
+taken: | {bird}concept "bird@2" under "thing", "thing".¶concept "wug" under "bird@2", "thing". | is a wug an animal? => No, a wug is a bird.
+
+//What isn't right is refused whole, wherever it is in it
+refused: | {bird}{wug}tell "$PRESENT(". => line 7: it isn't whole
+refused: | {bird}{wug}tell "$PRESENT(flying(wug))". => line 7: it doesn't say what flying is
+refused: | {bird}{wug}concept "zorp" under "wugs", "thing". => line 7: it doesn't say what wugs is, before saying zorp is one
+refused: | {bird}{wug}concept "wug" under "bird", "thing". => line 7: wug is told of twice
+refused: | {bird}{wug}concept "zorp" under "wug", "action.pred". => line 7: zorp: action.pred is action, but it's under noun
+refused: | {bird}{wug}concept "zorp" under "wug", "nonsense". => line 7: unknown type 'nonsense'
+refused: | {bird}{wug}concept "a: b" under "wug", "thing". => line 7: "a: b" can't be a concept's key
+refused: | {bird}{wug}concept "nowhere" under "", "". => line 7: there's no nowhere at the root here
+refused: | {bird}{wug}tell "$QUESTION($PRESENT(being(wug, bird)))". => line 7: it doesn't say what being is
+refused: | {bird}{fly}tell "$QUESTION($PRESENT(flying($PLURAL(bird))))". => line 9: only what's so can be told, not asked or ordered
+refused: | {bird}{fly}tell "$PRESENT(flying($@1))". => line 9: @1 is one of this mind's own: nothing from outside can mean it
+refused: | print("hello"). => line 1: lesson language has no mark (
+refused: | {bird}{wug}in "../../zop", "kato" means "wug" like "wug". => line 7: "../../zop" isn't a name for a language
+refused: | {bird}{wug}in "fr", "wug" means "wug" like "wug". => line 7: fr has a grammar already
+refused: | {bird}{wug}in "zop", "kato" means "wug" like "wug¶: the verb comes first". => line 7: a quote that isn't closed: needs "
+refused: | {bird}{wug}in "zop", "kato" means "wug" like "wug\n: the verb comes first". => line 7: it has a text that isn't one line, or is too long
+refused: | {bird}{wug}in "zop", ": kato" means "wug" like "wug". => line 7: that's no sentence and what it means
+refused: | {bird}concept "bat" under "thing", "thing". => line 6: bat could be two concepts here: bat@tool or bat@animal
+refused: | {bird}{wug}word "a wug, or two" in "en" for "wug", "thing". => line 7: "a wug, or two" can't be a word
+refused: | {bird}{wug}of "wug", "link wug %1..1". => line 7: wug can't be told of by itself
+refused: | {bird}{wug}of "wug", "property size 1kg". => line 7: wug: size 1kg isn't within what it inherits (size 5cm..20cm..1.5m)
+refused: | => there's nothing in it
+
+//Against what's held: by who's surer
+refused: | {bird}{not}concept "action" under "concept", "".¶concept "being" under "action", "".¶concept "determiner" under "concept", "".¶concept "a" under "determiner", "determiner".¶tell "$PRESENT(not(being(a(bird), a(animal))))". => it says what I hold more surely isn't so: A bird is not an animal.
+against: birds do not fly. | {bird}{fly}tell "$PRESENT(flying($PLURAL(bird)))". => Birds fly.
+refused: trust 0.3. birds do not fly. | {bird}{fly}tell "$PRESENT(flying($PLURAL(bird)))". => it says what I hold more surely isn't so: Birds fly.
+
+//Taken back: as if it had never been
+back: a dax is a bird. | {bird}{fly}{wug}tell "$PRESENT(flying($PLURAL(bird)))". | the cat ran. do birds fly? => I do not know.
+back: | {bird}{wug} | the wug ran. what is a wug? => I do not know.
+later: a dax is a bird. | {bird}{fly}{wug}tell "$PRESENT(flying($PLURAL(bird)))". | the cat ran. do birds fly? => I do not know.
+later: birds fly. | {bird}{fly}{wug}tell "$PRESENT(flying($PLURAL(bird)))". | do birds fly? => Yes, birds fly.
