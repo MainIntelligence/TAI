@@ -1,6 +1,6 @@
 /* Programs explained (Explain.h, Data/lang/<language>/programs.txt). Run with: ./tai -test explain. ¶ is a new line
      steps: TEXT => what it does, step by step          comes: TEXT => what it comes to, a sentence a line
-     from: STEPS => the program they say                 steps fr, comes fr, from fr: in French */
+     from: STEPS => the program they say                 steps fr, comes fr, from fr: in French; steps HTML, from CSS fr: of another language */
 
 //The steps
 steps: int i = 0; while (i < 10) { print(i); i++; } => Let i be a whole number, starting at 0.¶While i is less than 10, print i, then increase i by 1.
@@ -81,3 +81,10 @@ comes C: int sum(int n) { int s = 0; for (int i = 1; i <= n; i++) s += i; return
 comes C: long fact(long n) { return n <= 1 ? 1 : n * fact(n - 1); } int count(int n) { int k = 0; do { k += 2; n--; } while (n > 0); return k; } => fact(n) gives back the product of the whole numbers from 1 to n when n is at least 1, otherwise 1.¶count(n) gives back 2 times n when n is at least 1, otherwise 2.¶That's as long as no number goes past 32 bits.
 comes C: unsigned f(unsigned n) { unsigned k = 0; while (n--) k++; return k; } => 
 comes C: #include <stdio.h>¶int main(void) { printf("%d\n", 7); int a[2]; int i = 2; a[i] = 1; } => It prints 7.¶Then it stops on line 2: "place 2 is outside a, which has 2 (0 to 1)".
+
+//Pages and style sheets (Page.h): what's on them, how it looks
+steps HTML: <title>Hi</title><h1>One</h1><p>a <b>b</b><br><a href=x>c</a><ul><li>d<li>e</ul> => A web page:¶  Its title is "Hi".¶  A heading of level 1: "One".¶  A paragraph: "a ", in bold ("b"), a new line, a link to "x" ("c").¶  A list:¶    An item: "d".¶    An item: "e".
+steps HTML fr: <title>Hi</title><p>a <b>b</b> => Une page :¶  Son titre est "Hi".¶  Un paragraphe : "a ", en gras ("b").
+steps CSS: nav > a.b, p { color: red } => A style sheet:¶  Make any of (what's all of (every "a", what's of the kind "b") right in every "nav", every "p") look so:¶    "color": "red".
+from HTML: A web page:¶  A heading of level 2: "One".¶  A paragraph: "a & b", in bold ("c"). => <!doctype html>¶<h2>One</h2>¶<p>a &amp; b<b>c</b></p>
+from CSS fr: Une feuille de style :¶  Donner à chaque "p" cette apparence :¶    "color" : "red". => p {¶  color: red;¶}

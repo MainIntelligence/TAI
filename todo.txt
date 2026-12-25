@@ -1519,7 +1519,11 @@ COMPUTER LANGUAGES (docs/superpowers/specs/2026-12-24-computer-languages-design.
   with its undefined-behaviour checker: 2090 print the same, 910 stop at the same place, 0 wrong (13 of those: gcc had folded the overflow
   and missed it); 1200 of them said in both languages read back the same; 2712 claims about 4800 made-up functions right; 150000 corrupted
   programs of instructions run under the address and undefined-behavior checkers, no error; 23 small programs valid or not as gcc and g++ have it
- -Stage 6: HTML and CSS
+ DONE 2026-12-25: stage 6: HTML and CSS (Markup.h the tree, Sheets.h styles, Page.h meanings and what a page gives; Data/code/HTML.txt,
+  HTML characters.txt; Tai::ReadPage; -page; Data/web.txt, Data/web; pages said in lang/<lang>/programs.txt), and which language a thing needs
+  (World.h WHAT SERVES). Checked against Chromium: about 38000 made-up broken pages make the same tree but for framesets and a page cut off inside <? ;
+  22 real pages give the same title, text, headings and links but for the PROBLEMs below, and read back the same from HTML and from
+  English; 6000 addresses and 5000 selectors; pages made to break it, under the address and undefined-behavior checkers, no error
  -Stage 7: JavaScript and Python
  -Stage 8: lessons sent as programs between minds that trust one another
  PROBLEM: is C valid C++? is about the languages (almost always); one program is asked about by Tai::ValidCode, not yet in conversation
@@ -1544,3 +1548,13 @@ COMPUTER LANGUAGES (docs/superpowers/specs/2026-12-24-computer-languages-design.
  PROBLEM: wrapping-sum-of can't be said where only sum-of is known, though it's a kind of it: how much that matters depends on the numbers (stage 7)
  PROBLEM: blank lines aren't kept, nor a statement on several lines where indentation marks blocks
  PROBLEM: almost always / not always are said in English only
+ PROBLEM: pages: scripts aren't run, so a page they fill in gives little; <noscript> and folded <details> are given, though a browser shows neither
+ PROBLEM: pages: framesets aren't read; text is taken as UTF-8, whatever the page says it is; addresses with letters of other alphabets in the
+  host aren't made xn--
+ PROBLEM: pages: -valid says yes to any text, as browsers do: what the standard calls an error isn't told
+ PROBLEM: pages: some pages can't be written back, as a browser would move what's in them (a script in a drawing, plaintext): refused, not written wrong
+ PROBLEM: pages: a letter in a formula that a browser shows as a math letter is given plain; a heading that is only a picture is given by the picture's words
+ PROBLEM: styles: only whether text is shown, and on lines of its own, is worked out, for a 1280 by 720 screen; @layer goes by place, @container
+  and @scope are taken as always so
+ PROBLEM: what serves: which languages and tools are for something is by one purpose at a time: a page with red text and a button needs two; asked in
+  English only

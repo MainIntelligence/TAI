@@ -1342,7 +1342,9 @@ struct TypeTree {
       }
       std::vector<std::string> links;  //+weapon, +tool%0.01..0.99~0.6..1
       for (size_t pl = line.find(" +", b); pl != std::string::npos; pl = line.find(" +", b)) {
-        size_t pe = line.find(' ', pl + 2);
+        //size_t pe = line.find(' ', pl + 2);
+        size_t pe = std::string::npos;  //to the next mark: a kind's name may be several words (+page part)
+        for (const char* m : {" +", " #", " (", " [", " {", " <", " ~", " //"}) { pe = std::min(pe, line.find(m, pl + 2)); }
         links.push_back(line.substr(pl + 2, pe == std::string::npos ? std::string::npos : pe - pl - 2));
         line = line.substr(0, pl) + (pe == std::string::npos ? "" : line.substr(pe));
       }

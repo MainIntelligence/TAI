@@ -19,6 +19,9 @@
   X(block_marking, "block marking", "") \
   X(newline, "newline", "") \
   X(indentation, "indentation", "") \
+  X(tag, "tag", "") \
+  X(needing, "needing", "") \
+  X(style_language, "style language", "") \
   X(valid, "valid", "") \
   X(a, "a", "") \
   X(about, "about", "") \

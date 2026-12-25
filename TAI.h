@@ -14,6 +14,7 @@
 #include "Code.h"
 #include "Program.h"
 #include "Explain.h"
+#include "Page.h"
 #include "Math.h"
 
 /******************** C++ API ***********************/
@@ -1986,12 +1987,26 @@ struct Tai {
     return 0;
   }
 
+  static bool IsPages(uint32_t n) { return n && (CodeLang::Fact(n, CORE(block_marking)) == CORE(tag) || tree.IsAnc(n, CORE(style_language))); }  //what's on a page, or how it looks: nothing that runs (Page.h)
+  /* What a page gives a reader (Page.h): its title, headings, links and text as shown. address: where it's from, for its
+     links; from: the folder it's in, for style sheets saved beside it. Nothing is fetched or run */
+  PageLang::Page ReadPage(const std::string& text, const std::string& address = "", const std::string& from = "", const std::string& lang = "HTML") {
+    PageLang g;
+    PageLang::Page p;
+    const uint32_t n = LanguageNode(lang);
+    if (!n || CodeLang::Fact(n, CORE(block_marking)) != CORE(tag)) { p.err = lang + " isn't a language of pages"; }
+    else if (!g.Load(dir, n)) { p.err = g.err; }
+    else { p = g.Gives(text, address, from); }
+    if (!p.err.empty()) { Fail(false, p.err); }
+    return p;
+  }
   /* A program's text read into its meaning, with how it was written beside it (Code.h); err says where and why when it can't be */
   //from: the folder it's in, for files it includes
   Program ReadCode(const std::string& lang, const std::string& text, const std::string& from = "") {
     Program p;
     p.lang = lang;
     const uint32_t n = LanguageNode(lang);
+    if (IsPages(n)) { PageLang g; if (g.Load(dir, n)) { return g.Read(text); } p.err = g.err; Fail(false, p.err); return p; }
     CodeLang c;
     if (!n) { p.err = lang + " isn't a computer language it knows"; }
     else if (!c.Load(dir, n)) { p.err = c.err; }
@@ -2004,6 +2019,14 @@ struct Tai {
     const uint32_t n = LanguageNode(lang);
     CodeLang c;
     if (!n || !p.term) { Fail(false, n ? "no program to write" : lang + " isn't a computer language it knows"); return ""; }
+    if (IsPages(n)) {
+      PageLang g, b;
+      if (!g.Load(dir, n) || !b.Load(dir, n)) { Fail(false, g.err); return ""; }
+      const std::string s = g.Write(p);
+      if (s.empty()) { Fail(false, g.err); return ""; }
+      if (b.Read(s).term != p.term) { Fail(false, "it would be read as something else: a browser moves some of what's in it"); return ""; }
+      return s;
+    }
     if (!c.Load(dir, n)) { Fail(false, c.err); return ""; }
     if (p.lang.empty()) { p.term = c.Named(p.term, false); }  //from steps said (ReadSteps): plus is this language's own
     if (p.lang != c.name) { p.marks.clear(); }  //PROBLEM: comments are lost, their places being the first language's
@@ -2033,6 +2056,7 @@ struct Tai {
     const uint32_t n = LanguageNode(p.lang);
     CodeLang c;
     if (!p.term) { return p.err.empty() ? "no program to run" : p.err; }
+    if (IsPages(n)) { return "there's nothing in " + p.lang + " to run: it only says " + (tree.IsAnc(n, CORE(style_language)) ? "how a page looks" : "what's on a page"); }
     if (!n || !c.Load(dir, n)) { return n ? c.err : p.lang + " isn't a computer language it knows"; }
     ToMachine m(p, c);
     m.alone = alone;
@@ -2047,6 +2071,7 @@ struct Tai {
   std::string ValidCode(const std::string& lang, const std::string& text, const std::string& from = "") {
     const Program p = ReadCode(lang, text, from);
     if (!p.term) { return p.err; }
+    if (IsPages(LanguageNode(lang))) { return ""; }  //PROBLEM: any text is a page, as browsers have it; what the standard calls an error isn't told
     mach::Code code;
     std::vector<int> lines;
     return MakeCode(p, code, lines, false);
@@ -2060,6 +2085,11 @@ struct Tai {
       if (c.why.empty()) { const mach::Ran r = RunCode(ReadCode(lang, text, from)); c.out = r.out + (r.ok ? "" : "! " + r.err); }
       return c;
     };
+    if (IsPages(LanguageNode(a)) || IsPages(LanguageNode(b))) {  //nothing to run: only whether it's one
+      Differs d{{a, ValidCode(a, text, from)}, {b, ValidCode(b, text, from)}};
+      d.same = d.a.why.empty() && d.b.why.empty() && a == b;
+      return d;
+    }
     Differs d{in(a), in(b)};
     d.same = d.a.why.empty() == d.b.why.empty() && d.a.out == d.b.out;
     return d;
@@ -2074,6 +2104,7 @@ struct Tai {
     CodeLang t;
     x.steps = SayCode(p, x.err);
     if (!x.err.empty()) { Fail(false, x.err); return x; }
+    if (IsPages(LanguageNode(p.lang))) { return x; }  //a page does nothing: its steps are what's on it
     Tongue(t);
     CodeLang had;  //the program's own language, for what its definitions stand for and for trying its functions
     std::vector<CodeLang::Item> items;
