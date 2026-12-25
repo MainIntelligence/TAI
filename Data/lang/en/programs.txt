@@ -3,6 +3,7 @@
    same program, and a program can be written from one. A line starts with a capital; a name that's a word here too is
    written `a`. What a row doesn't name is said by the concept above it (wrapping-sum-of by sum-of) */
 text: "
+letters: $ #
 character: '
 numbers: decimals suffixes
 
@@ -103,6 +104,7 @@ doing: go no further = give-back
 doing: do nothing = do-nothing
 doing: do nothing here = block-of()
 doing: [S: step] = S
+doing: [D: declaring] = D
 step: set [X: value] to [V: value] = set-to(X, V)
 step: increase [X: value] by [V: value] = change-by(sum-of, X, V)
 step: decrease [X: value] by [V: value] = change-by(difference-of, X, V)

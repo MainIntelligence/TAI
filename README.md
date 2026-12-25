@@ -52,6 +52,9 @@ WordNet stays as published; TAI's corrections to it live in `Data/wordnet.fix`.
 ./tai -explain MILang MILang/Bench/fib.mi    # what it does, step by step, and what it comes to (-lang fr first: in French)
 ./tai -run C Data/c/words.c                   # a C program, printing what it does built with gcc
 ./tai -valid C++ Data/c/list.c               # is it valid C++? If not, why (-differs C C++ FILE: what tells them apart in it)
+./tai -run Python Data/py/shapes.py            # a Python program (or JavaScript: -run JavaScript Data/js/lists.js)
+./tai -translate-code Python Data/same/fizz.py C   # the same program in C, tried to print the same
+./tai -explain JavaScript Data/js/account.js   # what it does, in words
 ./tai -from-steps steps.txt MILang           # steps said like that, as a program
 ./tai -page Data/web/garden.html http://garden.example/club/   # a saved web page's title, headings, text and links (the address: where it's from)
 ./tai -explain CSS Data/web/garden.css       # how a style sheet makes a page look, in words
@@ -219,8 +222,8 @@ omini dor
 - **Programs have meanings too.** `./tai -code MILang FILE` reads a MILang program's text into a term (`x++` is
   `change-by(wrapping-sum-of, x, 1)`) and writes it back the same but for spacing, comments included. One reader serves
   every language: its forms are rows in `Data/code/`, and what ends a statement or marks a block comes from the tree. Tell
-  it `Zed is a programming language. Zed uses periods. Zed uses indentation.` through the API (`Tai::Reply`, then `ReadCode`) and it reads Zed. MILang, C and
-  C++ have rows of their own so far; C++'s are C's, but for what it does otherwise.
+  it `Zed is a programming language. Zed uses periods. Zed uses indentation.` through the API (`Tai::Reply`, then `ReadCode`) and it reads Zed. MILang, C,
+  C++, JavaScript and Python have rows of their own; C++'s are C's, but for what it does otherwise.
 - **Programs run on TAI's own machine.** `./tai -run MILang FILE` makes instructions from the meaning, checks them, and runs
   them. A program can only print, and can't crash TAI, run forever or touch memory outside its own: it stops, and the error
   says where (`line 4, in the program: place 3 is outside a, which has 3 (0 to 2)`). An operation the machine can't do exactly
@@ -229,6 +232,14 @@ omini dor
   `int`, a wrong `printf` form, memory used after `free`), the program stops and says so rather than going on. Headers are data too
   (`Data/code/C library.txt`). Not there yet: `goto`, pointers to functions, `#if`, input. C++ is so far only what it shares with
   C: no classes, templates or `cout`.
+- **JavaScript and Python run as node and python3 run them.** Names there hold anything, so a second set of instructions works on
+  values that know their kind: Python's whole numbers have no end, JavaScript's `[] + []` is an empty text. Classes, generators,
+  errors caught, comprehensions, destructuring, and the common built-in functions and methods are there. Refused rather than
+  guessed: regular expressions, `async`, `with`, `match`, imports of files, and modules not in `Data/code/Python library.txt`.
+- **A program can be said in another language.** `./tai -translate-code Python Data/same/fizz.py C` rewrites what it means into what
+  C can say: `//` rounds down in Python and toward zero in C, so it's said another way. Both programs are then run, and the new one
+  is only given if it prints the same. That's checked for the one run a program has, not for every input. Where there's no way (a
+  class in C), it says why. Comments aren't carried over.
 - **Programs are explained in English and French.** `./tai -explain MILang FILE` says the steps (`While i is less than 10,
   print i, then increase i by 1.`), then what they come to (`It prints 0 to 9.`). Steps are only given if they read back as the
   same program, so `-from-steps` can write a program from them. What it prints is had by running it. What a function of whole

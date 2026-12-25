@@ -112,3 +112,5 @@ comes Python: print(*[i * i for i in range(1, 4)], sep="\n") => It prints 1, 4, 
 comes Python: for i in range(1, 11): print(i * i) => It prints n times n for each n from 1 to 10.
 comes JavaScript: console.log(1); nope(); => It prints 1.¶Then it stops on line 1: "ReferenceError: nope is not defined".
 comes Python: def f(n): return n + 1 => 
+steps JavaScript: const f = () => { }; class A { #p = 1; $f() { return this.#p } } => Let f be fixed at the function of () that does:¶  Do nothing here.¶.¶A kind, `A`:¶  Its #p starts at 1.¶  Its $f does:¶    Give back the #p of this one.
+steps Python: if a:¶    x: int = 1 => If `a` is taken as true, let x, said to be int, start at 1.

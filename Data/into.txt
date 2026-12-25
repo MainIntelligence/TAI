@@ -32,7 +32,7 @@ Python to C: print(round(2.5), 0.1 + 0.2) => ! C has no way to say rounded of a 
 C to C++: #include <stdio.h>¶#include <stdlib.h>¶int main(void) { int *p = malloc(4); *p = 5; printf("%d\n", *p); free(p); return 0; } => #include <stdio.h>¶#include <stdlib.h>¶int main(void) {¶  int *p = (int*)(malloc(4));¶  *p = 5;¶  printf("%d\n", *p);¶  free(p);¶  return 0;¶}
 Python to HTML: print(1) => ! what's on a page, or how it looks, isn't something to run
 Python to Zork: print(1) => ! I don't know a computer language called Zork
-Python to C: while True:¶    pass => ! it stops before its end, and how it does isn't said another way: still going after 1000000000 steps
+Python to C: while True:¶    pass => ! it stops before its end, and how it does isn't said another way: still going after 100000000 steps
 Python to C: print(1 / 0) => ! it stops before its end, and how it does isn't said another way: ZeroDivisionError: division by zero
 Python to C: print(1 => ! line 1: at the end of the line, it needs a comparing or a going or , or )
 Python to Python: print( 1 ) => print(1)

@@ -1874,6 +1874,7 @@ inline V VM::Run(size_t base) {
     Vec& st = f.stack;
     if (++ran.steps > lim.steps) { Tick(); continue; }
     const Ins& in = f.f->p->code[f.pc++];
+    auto Held = [](V& s) { if (s.k != CELL) { Cell* c = new Cell; c->v = std::move(s); s = V(CELL, c); } return static_cast<Cell*>(s.o); };  //what a caught name is kept in, made if the way here went round where it starts
     auto pop = [&]() { V v = std::move(st.back()); st.pop_back(); return v; };
     //What a call came to, or its frame is next. dn: what to take off the stack first
     auto called = [&](bool ok) { if (ok && &*frames.back() == &f) { st.push_back(std::move(gave)); gave = V(); } };
@@ -1883,12 +1884,12 @@ inline V VM::Run(size_t base) {
       case LOAD: { const V& v = f.slots[in.a]; if (v.k == UNSET) { const V g = Missing(code.names[in.b], f.f->p == &code.fns[0]); if (Bad()) { break; } st.push_back(g); break; } st.push_back(v); break; }
       case STORE: f.slots[in.a] = pop(); break;
       case NEWC: { Cell* c = new Cell; if (in.b && f.slots[in.a].k == CELL) { c->v = static_cast<Cell*>(f.slots[in.a].o)->v; } f.slots[in.a] = V(CELL, c); break; }
-      case LOADC: { const V& v = static_cast<Cell*>(f.slots[in.a].o)->v; if (v.k == UNSET) { const V g = Missing(code.names[in.b], f.f->p == &code.fns[0]); if (Bad()) { break; } st.push_back(g); break; } st.push_back(v); break; }
-      case STOREC: static_cast<Cell*>(f.slots[in.a].o)->v = pop(); break;
+      case LOADC: { const V& v = Held(f.slots[in.a])->v; if (v.k == UNSET) { const V g = Missing(code.names[in.b], f.f->p == &code.fns[0]); if (Bad()) { break; } st.push_back(g); break; } st.push_back(v); break; }
+      case STOREC: Held(f.slots[in.a])->v = pop(); break;
       case UP: { const V& v = f.f->caught[in.a]->v; if (v.k == UNSET) { const V g = Missing(code.names[in.b], true); if (Bad()) { break; } st.push_back(g); break; } st.push_back(v); break; }
       case SETUP: f.f->caught[in.a]->v = pop(); break;
       case BLANK: st.push_back(V::Make(names.lenient ? UNDEFINED : NOTHING)); break;
-      case CLEAR: f.slots[in.a] = V(); break;
+      case CLEAR: if (in.b && f.slots[in.a].k == CELL) { Held(f.slots[in.a])->v = V(); } else { f.slots[in.a] = V(); } break;  //b: taken away, also for what caught it
       case WRONG: Wrong(code.names[in.a], {code.names[in.b]}); break;
       case POP: st.pop_back(); break;
       case DUP: st.push_back(V(st.back())); break;
@@ -2020,7 +2021,7 @@ inline V VM::Run(size_t base) {
         g->p = &code.fns[in.a];
         for (int i = 0; i < in.b; i++) { g->defaults.push_back(st[st.size() - in.b + i]); }
         st.resize(st.size() - in.b);
-        for (const auto& [mine, i] : g->p->caught) { Cell* c = mine ? static_cast<Cell*>(f.slots[i].o) : f.f->caught[i]; c->refs++; g->caught.push_back(c); }
+        for (const auto& [mine, i] : g->p->caught) { Cell* c = mine ? Held(f.slots[i]) : f.f->caught[i]; c->refs++; g->caught.push_back(c); }
         if (!g->p->own) { g->self = f.self; }
         g->home = f.f->home;
         st.push_back(v);

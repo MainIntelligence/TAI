@@ -2,6 +2,7 @@
    afficher i, augmenter i de 1. A name is said as it is, with no article, so nothing has to agree with it.
    one word: two of its words written as one */
 text: "
+letters: $ #
 character: '
 numbers: decimals suffixes
 one word: de le = du
@@ -105,6 +106,7 @@ doing: s'arrêter là = give-back
 doing: ne rien faire = do-nothing
 doing: ne rien faire ici = block-of()
 doing: [S: step] = S
+doing: [D: declaring] = D
 step: mettre [V: value] dans [X: value] = set-to(X, V)
 step: augmenter [X: value] de [V: value] = change-by(sum-of, X, V)
 step: diminuer [X: value] de [V: value] = change-by(difference-of, X, V)

@@ -89,6 +89,7 @@ named part: [N: any word]: [X: pattern] = [V: value 1] = named-pair(N, or-else(X
 named part: [N: any word]: [X: pattern] = named-pair(N, X)
 named part: "["[K: value 1]"]": [X: pattern] = [V: value 1] = pair-of(K, or-else(X, V))
 named part: "["[K: value 1]"]": [X: pattern] = pair-of(K, X)
+named part: [K: text]: [X: pattern] = [V: value 1] = pair-of(K, or-else(X, V))
 named part: [K: text]: [X: pattern] = pair-of(K, X)
 
 //Functions and classes

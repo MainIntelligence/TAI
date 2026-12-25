@@ -101,6 +101,7 @@ struct Ways {
   }
 };
 
+inline const mach::Limits TRIED = [] { mach::Limits l; l.steps = 100000000; return l; }();  //how long a program may go on to be tried in both
 struct Translator {
   using Seen = dyn::Seen;
   using Vec = std::vector<uint32_t>;
@@ -2320,7 +2321,7 @@ struct Translator {
     ToValues m(q, s);
     m.watch = true;
     if (!m.Make()) { return Fail(m.err); }
-    dyn::VM vm(m.code, m.names, dyn::Doings(), {});
+    dyn::VM vm(m.code, m.names, dyn::Doings(), TRIED);
     vm.watched.resize(m.watched.size());
     const mach::Ran r = vm.Go();
     if (!r.ok) { return Fail("it stops before its end, and how it does isn't said another way: " + r.err); }
@@ -2507,21 +2508,25 @@ struct CodeInAnother {
   }
   static mach::Ran Run(const Program& p, CodeLang& c, bool loose) {
     mach::Ran r;
-    if (loose) { ToValues m(p, c); if (!m.Make()) { r.err = m.err; return r; } dyn::VM vm(m.code, m.names, dyn::Doings(), {}); return vm.Go(); }
+    if (loose) { ToValues m(p, c); if (!m.Make()) { r.err = m.err; return r; } dyn::VM vm(m.code, m.names, dyn::Doings(), TRIED); return vm.Go(); }
     ToMachine m(p, c);
     if (!m.Make()) { r.err = m.err; return r; }
-    return mach::Run(m.code, {});
+    return mach::Run(m.code, TRIED);
   }
   static CodeInAnother From(const std::string& dir, const Ways& ways, const Program& p, uint32_t from, uint32_t to) {
     CodeInAnother o;
+    CodeLang own;
+    if (!own.Load(dir, from)) { o.why = own.err; return o; }
+    const mach::Ran was = Run(p, own, ToValues::Loose(from));
+    if (!was.ok) { o.why = "it stops before its end, and how it does isn't said another way: " + was.err; return o; }
     for (const bool careful : {false, true}) {  //first as anyone would write it; then, if a sum went past its size, taking care of that
       o = {};
       Translator tr(ways);
       if (!tr.Load(dir, from, to)) { o.why = tr.err; return o; }
       tr.careful = careful;
       if (!careful) {  //the very same meaning, if the other can say it as it is
-        CodeLang w, r, a;
-        if (!w.Load(dir, to) || !r.Load(dir, to) || !a.Load(dir, from)) { o.why = w.err + r.err + a.err; return o; }
+        CodeLang w, r;
+        if (!w.Load(dir, to) || !r.Load(dir, to)) { o.why = w.err + r.err; return o; }
         Program q = p;
         q.lang = w.name;
         q.marks.clear();
@@ -2531,8 +2536,8 @@ struct CodeInAnother {
           Program back = r.ReadText(text, p.from);
           back.lang = w.name;
           if (back.term && back.term == q.term) {
-            const mach::Ran was = Run(p, a, ToValues::Loose(from)), is = Run(back, r, ToValues::Loose(to));
-            if (was.ok && is.ok && was.out == is.out) { o.text = text; return o; }
+            const mach::Ran is = Run(back, r, ToValues::Loose(to));
+            if (is.ok && was.out == is.out) { o.text = text; return o; }
           }
         }
       }
@@ -2553,12 +2558,10 @@ struct CodeInAnother {
       Program back = r.ReadText(text);
       if (Bare(back.term) != Bare(q.term)) { o.why = "it would be read as something else" + (back.err.empty() ? "" : ": " + back.err); return o; }
       back.lang = w.name;
-      CodeLang a;
-      if (!a.Load(dir, from)) { o.why = a.err; return o; }
-      const mach::Ran was = Run(p, a, ToValues::Loose(from)), is = Run(back, r, ToValues::Loose(to));
-      if (was.ok && is.ok && was.out == is.out) { o.text = text; return o; }
+      const mach::Ran is = Run(back, r, ToValues::Loose(to));
+      if (is.ok && was.out == is.out) { o.text = text; return o; }
       //if (std::getenv("SHOW")) { std::cerr << text << "\n--- was\n" << was.out << was.err << "\n--- is\n" << is.out << is.err << "\n"; }
-      o.why = !was.ok ? "it stops before its end: " + was.err : !is.ok ? "what I'd write stops: " + is.err : "what I'd write prints something else";
+      o.why = !is.ok ? "what I'd write stops: " + is.err : "what I'd write prints something else";
       if (!was.ok || tr.ttyped) { return o; }
     }
     return o;

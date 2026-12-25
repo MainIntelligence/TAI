@@ -729,7 +729,7 @@ struct ToValues {
           if (!Target(b[0], true)) { return false; }
         }
         if (!Doit(b.back())) { return false; }
-        if (kinded && !blocks && Is(b[1], Do::Name)) { if (Var* v = In(*f, Raw(b[1]))) { v->fresh.push_back(Put(dyn::CLEAR, v->slot)); } }  //its name is gone after
+        if (kinded && !blocks && Is(b[1], Do::Name)) { if (Var* v = In(*f, Raw(b[1]))) { Put(dyn::CLEAR, v->slot, 1); } }  //its name is gone after
         Close();
         done.push_back(Put(dyn::JMP));
         if (skip >= 0) { To(skip); } else { every = true; }
@@ -858,7 +858,7 @@ struct ToValues {
       Put(dyn::DELITEM);
       return true;
     }
-    if (Is(x, Do::Name)) { Var* v = In(*f, Raw(x)); if (!v) { return Fail("only a name set here can be taken away"); } v->uses.push_back(Put(dyn::LOAD, v->slot, Named(Raw(x)))); Put(dyn::POP); v->fresh.push_back(Put(dyn::CLEAR, v->slot)); return true; }
+    if (Is(x, Do::Name)) { Var* v = In(*f, Raw(x)); if (!v) { return Fail("only a name set here can be taken away"); } v->uses.push_back(Put(dyn::LOAD, v->slot, Named(Raw(x)))); Put(dyn::POP); Put(dyn::CLEAR, v->slot, 1); return true; }
     if (Is(x, Do::FixedOf) || Is(x, Do::ListOf)) { for (uint32_t y : a) { if (!TakeAway(y)) { return false; } } return true; }
     return Fail("that's nothing that can be taken away");
   }

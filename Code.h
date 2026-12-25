@@ -1451,7 +1451,7 @@ struct CodeLang {
   bool Fits(int r, uint32_t t, int lvl, uint32_t said, bool closed, Bind& b) {
     const Row& w = rows[r];
     if (w.lvl < lvl || !Match(w.mean, t, b)) { return false; }
-    if (w.parts.size() == 1 && w.parts[0].k == Part::BLOCK && !w.parts[0].list && !SlotName(w.mean).empty() && HeadOf(t) == Concept("block-of")) { return false; }  //a block in a block, for one thing that's a block already
+    if (w.parts.size() == 1 && w.parts[0].k == Part::BLOCK && !w.parts[0].list && !SlotName(w.mean).empty() && HeadOf(t) == Concept("block-of") && terms.Get(t).args.size() > 1) { return false; }  //a block in a block, for one thing that's a block already
     if (closed && (w.parts.empty() || w.parts.back().k == Part::SLOT) && (w.parts.empty() || w.pass.empty())) { if (Dangles(r)) { return false; } }
     for (int i = 0; i < w.parts.size(); i++) {
       const Part& p = w.parts[i];

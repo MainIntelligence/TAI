@@ -23,12 +23,12 @@ JavaScript and Python.
 
 ## Tasks
 
-- [ ] **Values:** the machine: numbers without end, decimals, texts, lists, maps, sets, functions, classes, errors, generators
-- [ ] **Reading and writing** both languages; written back the same
-- [ ] **Running:** meanings to instructions; checked against node and python3 on written and made-up programs
-- [ ] **Translating** between all four, checked by running both
-- [ ] **Saying** in English and French
-- [ ] **Checks:** corrupted and endless programs, tests, documents
+- [x] **Values:** the machine: numbers without end, decimals, texts, lists, maps, sets, functions, classes, errors, generators
+- [x] **Reading and writing** both languages; written back the same
+- [x] **Running:** meanings to instructions; checked against node and python3 on written and made-up programs
+- [x] **Translating** between all four, checked by running both
+- [x] **Saying** in English and French
+- [x] **Checks:** corrupted and endless programs, tests, documents
 
 ## Review focus
 
