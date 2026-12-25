@@ -13,6 +13,7 @@
    tai -notate [-tex|-text|-ascii|-words] text   math written in a style (f of n plus one => f(n + 1))
    tai -html text               a proof as a web page (TeX, typeset by MathJax)
    tai -code LANG FILE [LANG2]                     a program's meaning, and the program written from it (in LANG2)
+   tai -run LANG FILE [-list]                      runs a program, on a machine it can't get out of (-list: its instructions first)
    tai -language NAME                              a computer language: what it's for and how it's built
    tai -language-for "describing web pages"        the computer languages for a purpose
    tai -simplify [-tex|-text|-ascii|-words] text   the last expression in normal form, told definitions and laws first
@@ -133,6 +134,68 @@ void RunCodeTests(const std::string& dir, Tai& tai, Tally& t) {
   const Program d1 = tai.ReadCode("MILang", "x = " + nest("(", "1", ")", 200) + ";"), d2 = tai.ReadCode("MILang", nest("if (a) { ", "x = 1;", " } else y = 2;", 60)), d3 = tai.ReadCode("MILang", "x = " + nest("(", "1", ")", 100000) + ";"), d4 = tai.ReadCode("MILang", "x = " + nest("", "1", " + 1", 100000) + ";");
   const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
   t.Check(d1.term && d2.term && !d3.term && d3.err == "it's nested too deep to read" && !d4.term && secs < 2, "code: deep nesting", d1.err + " | " + d2.err + " | " + d3.err + " | " + std::to_string(secs) + " s");
+}
+
+/* Data/run.txt: programs run on the machine (Program.h, Machine.h); MILang's benchmarks, their answers from the original
+   compiler; and instructions given to the machine as they are */
+void RunRunTests(const std::string& dir, Tai& tai, Tally& t) {
+  std::ifstream in(dir + "/run.txt");
+  if (!in) { t.Check(false, "can't open " + dir + "/run.txt"); return; }
+  auto lines = [](std::string s) { for (size_t p; (p = s.find("¶")) != std::string::npos;) { s.replace(p, 2, "\n"); } return s; };
+  auto marked = [](std::string s) { while (s.ends_with("\n")) { s.pop_back(); } for (size_t p; (p = s.find('\n')) != std::string::npos;) { s.replace(p, 1, "¶"); } for (size_t p; (p = s.find('\xC8')) != std::string::npos;) { s.replace(p, 1, "È"); } return s; };
+  bool note = false;
+  for (std::string line; std::getline(in, line);) {
+    if (note || line.starts_with("/*")) { note = line.find("*/") == std::string::npos; continue; }
+    const size_t c = line.find(':'), arrow = line.rfind(" => ");
+    if (line.empty() || line.starts_with("//") || c == std::string::npos || arrow == std::string::npos) { continue; }
+    const std::string mode = line.substr(0, c), want = CodeLang::Trim(line.substr(arrow + 4));
+    std::string src = arrow > c + 1 ? CodeLang::Trim(line.substr(c + 1, arrow - c - 1)) : "", lang = "MILang";
+    mach::Limits lim;
+    if (src.starts_with("[")) { lim.steps = std::stoull(src.substr(1)); src = CodeLang::Trim(src.substr(src.find(']') + 1)); }
+    TypeTree saved = tree;
+    if (mode == "told") {
+      const size_t a = src.find(" | "), b = src.find(" | ", a + 3);
+      tai.Forget();
+      tai.Reply(src.substr(0, a));
+      lang = src.substr(a + 3, b - a - 3);
+      src = src.substr(b + 3);
+    }
+    const mach::Ran r = tai.RunCode(tai.ReadCode(lang, lines(src)), lim);
+    const std::string got = r.ok ? marked(r.out) : (mode == "stops") == (r.steps > 0) ? r.err : (r.steps ? "stopped: " : "not run: ") + r.err;
+    t.Check(got == want && (mode == "told" || r.ok == (mode == "run")), "run: " + line.substr(0, 100), "want: " + want + "\n  got:  " + got);
+    if (mode == "told") { tree = saved; tai.Forget(); }
+  }
+  const std::map<std::string, std::string> answers = {{"collatz", "230631\n442\n"}, {"fib", "2178309\n"}, {"loop", "5490\n"}, {"particles", "9010928\n"}, {"sieve", "6057\n"}, {"sort", "16\n50150\n99992\n"}};
+  for (const auto& [name, want] : answers) {
+    std::ifstream b("MILang/Bench/" + name + ".mi");
+    std::stringstream ss;
+    ss << b.rdbuf();
+    const mach::Ran r = tai.RunCode(tai.ReadCode("MILang", ss.str()));
+    t.Check(r.ok && r.out == want, "run: MILang/Bench/" + name + ".mi", r.err + r.out);
+  }
+  using namespace mach;
+  auto dec = [](double d) { Word w[2]; std::memcpy(w, &d, 8); return std::pair(w[0], w[1]); };
+  auto given = [&](const std::string& what, std::vector<Word> w, const std::string& want) {
+    mach::Code c;
+    c.funcs = {{.name = "f", .params = 1, .gives = true, .code = {RET}}, {.name = "start", .objs = {{.name = "x"}}, .code = std::move(w)}};
+    const Ran r = mach::Run(c);
+    t.Check((r.ok ? r.out : r.err) == want, "run: instructions: " + what, r.out + r.err);
+  };
+  const auto [a, b] = dec(1.5);
+  const auto [c, d] = dec(1e300);
+  const std::string bad = "its instructions aren't sound: start, word ";
+  given("decimals", {PUSHL, a, b, PUSH, 2, TOF, FMUL, DUP, OUTF, TOI, OUTV, QUIT}, "3\n3\n");
+  given("a decimal too big", {PUSHL, c, d, TOI, OUTV, QUIT}, "a decimal is too big to be a whole number");
+  given("a call", {PUSH, 7, CALL, 0, OUTV, QUIT}, "7\n");
+  given("an empty stack", {ADD, QUIT}, bad + "0: ADD takes more than there is");
+  given("no end", {PUSH, 1}, bad + "2: it goes on past its end");
+  given("into an instruction", {JMP, 3, PUSH, 5, QUIT}, bad + "3: a jump into the middle of an instruction");
+  given("two stacks", {PUSH, 1, JT, 6, PUSH, 1, QUIT, JMP, 6}, bad + "6: reached with different stacks");
+  given("a stack that grows", {PUSH, 1, JMP, 0}, bad + "0: reached with different stacks");
+  given("no such variable", {LOADL, 1, OUTV, QUIT}, bad + "0: an operand LOADL can't have");
+  given("no such instruction", {9999}, bad + "0: no such instruction");
+  given("a missing operand", {PUSH}, bad + "0: its operands are missing");
+  given("a call with nothing", {CALL, 0, OUTV, QUIT}, bad + "0: CALL takes more than there is");
 }
 
 /* Data/mirror.txt: sentence => meaning, read as said, then said back to front with every order in grammar.txt
@@ -1575,6 +1638,18 @@ int main(int argc, char** argv) {
       if (out.empty()) { std::cerr << tai.err << "\n"; }
       return out.empty() ? 1 : 0;
     }
+    else if (a == "-run" && i + 2 < argc) {  //tai -run MILang file.mi [-list]: what it prints; -list: its instructions first
+      std::ifstream in(argv[i + 2]);
+      if (!in) { std::cerr << "can't open " << argv[i + 2] << "\n"; return 1; }
+      std::stringstream ss;
+      ss << in.rdbuf();
+      const Program p = tai.ReadCode(argv[i + 1], ss.str());
+      if (i + 3 < argc && std::string(argv[i + 3]) == "-list") { mach::Code c; std::vector<int> l; if (tai.MakeCode(p, c, l).empty()) { std::cout << mach::List(c) << "\n"; } }
+      const mach::Ran r = tai.RunCode(p);
+      std::cout << r.out << std::flush;
+      if (!r.ok) { std::cerr << argv[i + 2] << ": " << r.err << "\n"; }
+      return r.ok ? 0 : 1;
+    }
     else if (a == "-language" && i + 1 < argc) {  //tai -language Python: what it's for and how it's built
       const auto fs = tai.LanguageFacts(argv[++i]);
       if (fs.empty()) { std::cerr << tai.err << "\n"; return 1; }
@@ -1625,6 +1700,7 @@ int main(int argc, char** argv) {
       {"mirror", [&]() { RunMirrorTests(dir, tai, t); }},
       {"tree", [&]() { RunTreeTests(t); }},
       {"code", [&]() { RunCodeTests(dir, tai, t); }},
+      {"run", [&]() { RunRunTests(dir, tai, t); }},
       {"api", [&]() { RunApiTests(t, dir); }},
       {"say", [&]() { RunSayTests(dir, tai, t); }},
       {"flavor", [&]() { RunFlavorTests(dir, tai, t); }},

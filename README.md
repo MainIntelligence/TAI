@@ -48,6 +48,7 @@ WordNet stays as published; TAI's corrections to it live in `Data/wordnet.fix`.
 ./tai -notate -words "f(n) + 1"              # one plus f of n
 ./tai -html "..." > proof.html               # a proof as a MathJax page
 ./tai -code MILang MILang/Bench/fib.mi       # a program's meaning, and the program written back from it
+./tai -run MILang MILang/Bench/fib.mi        # runs it, on a machine it can't get out of (-list: its instructions first)
 ./tai -language C++                          # how a computer language is built, and what it's for
 ./tai -language-for "describing web pages"    # HTML
 ./tai -simplify "(a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n). (1 2) + (3 4)"   # (4 6)
@@ -75,6 +76,7 @@ in `TAI.h`, which is the C++ API.
 | `Rewrite.h` | the rewriting engine: rules as data, properties found by shape, ordered rewriting with cited steps, learning an algebra from definitions; number proofs' normal forms too |
 | `WordNet.h` | reading WordNet on demand: looking words up, reading their definitions |
 | `Code.h`, `Data/code/` | programs: reading text into a meaning and writing it back; each language's forms are rows of data |
+| `Program.h`, `Machine.h` | programs made into instructions from their meaning, and the machine that checks and runs them |
 | `MILang/` | a copy of MILang, a small compiled language, to build the machine TAI thinks about programs with; not used by `tai` yet |
 | `Data/lang/<language>/` | a language's grammar: `types.txt` (word types; slashes named, their directions from grammar.txt's word order), `irregular.txt`, `morphology.txt` (word endings, read and written from one table; a / an; guessing unknown words; ordinals), `grammar.txt` (grammar words by role, verbs' finite forms, word order: read and said from the same tables) |
 | `Data/` | `dict.bin` (the dictionary tree), `notation.txt` (math symbols), `algebra.txt` (the number algebra's rules, as data), test files |
@@ -210,7 +212,11 @@ omini dor
   `change-by(wrapping-sum-of, x, 1)`) and writes it back the same but for spacing, comments included. One reader serves
   every language: its forms are rows in `Data/code/`, and what ends a statement or marks a block comes from the tree. Tell
   it `Zed is a programming language. Zed uses periods. Zed uses indentation.` through the API (`Tai::Reply`, then `ReadCode`) and it reads Zed. Only MILang has rows of its
-  own so far; programs aren't run or checked yet.
+  own so far.
+- **Programs run on TAI's own machine.** `./tai -run MILang FILE` makes instructions from the meaning, checks them, and runs
+  them. A program can only print, and can't crash TAI, run forever or touch memory outside its own: it stops, and the error
+  says where (`line 4, in the program: place 3 is outside a, which has 3 (0 to 2)`). An operation the machine can't do exactly
+  as it's meant is refused.
 
 ## Code style
 

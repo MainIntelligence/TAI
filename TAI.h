@@ -12,6 +12,7 @@
 #include "Learn.h"
 #include "World.h"
 #include "Code.h"
+#include "Program.h"
 #include "Math.h"
 
 /******************** C++ API ***********************/
@@ -2007,6 +2008,33 @@ struct Tai {
     if (!c.err.empty()) { Fail(false, c.err); return ""; }
     if (const Program back = c.ReadText(s); back.term != p.term) { Fail(false, "it would be read as something else" + (back.err.empty() ? "" : ": " + back.err)); return ""; }
     return s;
+  }
+
+  /* Runs a program's meaning on its own machine (Program.h, Machine.h): what it printed, or why it stopped and where. It can
+     do nothing but print, and only so much of anything (Limits) */
+  mach::Ran RunCode(const Program& p, const mach::Limits& lim = {}) {
+    mach::Ran r;
+    mach::Code code;
+    std::vector<int> lines;
+    r.err = MakeCode(p, code, lines);
+    if (r.err.empty()) {
+      r = mach::Run(code, lim);
+      const int line = r.at >= 0 && r.at < lines.size() ? lines[r.at] : 0;
+      if (!r.ok && !r.in.empty()) { r.err = (line ? "line " + std::to_string(line) + ", " : "") + "in " + r.in + ": " + r.err; }
+    }
+    if (!r.err.empty()) { Fail(false, r.err); }
+    return r;
+  }
+  std::string MakeCode(const Program& p, mach::Code& code, std::vector<int>& lines) {  //"", or why it can't be
+    const uint32_t n = LanguageNode(p.lang);
+    CodeLang c;
+    if (!p.term) { return p.err.empty() ? "no program to run" : p.err; }
+    if (!n || !c.Load(dir, n)) { return n ? c.err : p.lang + " isn't a computer language it knows"; }
+    ToMachine m(p, c.text, c.character);
+    if (!m.Make()) { return m.err; }
+    code = std::move(m.code);
+    lines = std::move(m.lines);
+    return "";
   }
 
   //The computer languages for a purpose, said as doing it: describing web pages => {HTML} (World.h WHICH KINDS)
