@@ -1359,7 +1359,10 @@ struct Lexicon {
       double v = std::strtod(low.c_str(), nullptr);
       if (OrdStr(v) == low) { return v; }
     }
-    NumForms nf = Forms();
+    //NumForms nf = Forms();
+    static NumForms nf;  //asked of every noun phrase that may be a time: made again only when there's another word or language
+    static std::tuple<uint64_t, size_t, size_t, uint32_t, int> of;
+    if (const std::tuple<uint64_t, size_t, size_t, uint32_t, int> now{tree.gen.v, tree.nodes.size(), tree.senses.size(), language, cons.gen}; nf.f.empty() || of != now) { nf = Forms(); of = now; }
     const NumForm* x = nf.Get(low);
     return x && x->ord.is ? x->ord.v.typ : -1;
   }

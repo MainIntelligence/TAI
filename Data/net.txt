@@ -115,3 +115,4 @@ back Wiktionary:glorp => I took nothing Wiktionary says of glorp
 //Heard again once for all that came, and a text is gone through once however many of its words it doesn't know (Tai::Work)
 alone | hear John saw a florp. John saw a glorb. John saw a blorf. John saw a drelm. | windows => 11
 hear John saw a florp. John saw a dog. John saw a glorp. | arrive | again => 3
+hear John saw a vork. John will vork the ball. | arrive | again => 4

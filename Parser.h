@@ -410,16 +410,25 @@ struct Parser {
     for (uint32_t a : x.args) { if (HasPresent(a)) { return true; } }
     return false;
   }
+  //What tells t apart in a cell (Add), worked out once a parse
+  struct Apart { uint64_t adj = 0; bool present = false; bool operator==(const Apart&) const = default; };
+  std::unordered_map<uint32_t, Apart> aparts;
+  Apart ApartOf(uint32_t t) {
+    if (auto it = aparts.find(t); it != aparts.end()) { return it->second; }
+    return aparts[t] = {AdjKey(t), HasPresent(t)};
+  }
   void Add(std::vector<Item>& cell, Item it) {
     if (lex.cons.guarded && !(it.term = Guarded(it.term))) { return; }  //il faut: no one but il
     Cat c = cats.Get(it.cat);
     if (curgap && c.IsFunc() && c.arg == CAT_NP) { it.gap = true; }  //still waiting for its gap's filler
     uint32_t hs = ArgSense(it.term);
+    const Apart mine = ApartOf(it.term);
     for (int i = 0; i < cell.size(); i++) {
       //if (cell[i].cat == it.cat && ArgSense(cell[i].term) == hs && cell[i].gap == it.gap) {
       //if (cell[i].cat == it.cat && ArgSense(cell[i].term) == hs && cell[i].gap == it.gap && Present(cell[i].term) == Present(it.term)) {  //hit: past and present both kept (she hit him: agreement picks)
       if (cell[i].cat == it.cat && ArgSense(cell[i].term) == hs && cell[i].gap == it.gap && Present(cell[i].term) == Present(it.term) &&
-          AdjKey(cell[i].term) == AdjKey(it.term) && HasPresent(cell[i].term) == HasPresent(it.term)) {  //and is greater than: both greats kept until the subject picks (ADJECTIVE SENSES); the dog that hit: both tenses kept till it agrees
+          //AdjKey(cell[i].term) == AdjKey(it.term) && HasPresent(cell[i].term) == HasPresent(it.term)) {
+          ApartOf(cell[i].term) == mine) {  //and is greater than: both greats kept until the subject picks (ADJECTIVE SENSES); the dog that hit: both tenses kept till it agrees
         if (it.score > cell[i].score) { cell[i] = it; }
         return;
       }
@@ -1983,6 +1992,7 @@ struct Parser {
     int n = toks.size();
     const size_t had = terms.terms.size();
     fits.clear();
+    aparts.clear();
     chart.assign(n, std::vector<std::vector<Item>>(n + 1));
     std::vector<std::vector<LexItem>> look(n);
     for (int i = 0; i < n; i++) { look[i] = lex.Lookup(toks[i]); }
