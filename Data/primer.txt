@@ -1,0 +1,136 @@
+//What a new mind is read first, as a child is: plain sentences, from which it counts what goes with what (Uses.h, Tree.h LEARNED
+//EXPECTATIONS), with the examples and articles it reads after. No list says what a verb expects: change what's learned by adding sentences.
+//REF: sentence is an example of that one meaning of its word (as a dictionary gives examples under a meaning)
+
+//Barking, biting, flying, eating, drinking
+The dog barked at the man.
+A big dog barks at night.
+My dog barked.
+The dogs were barking.
+Our dog barks at cats.
+The fox barked in the forest.
+The dog bit the man.
+The snake bit the dog.
+The cat bit my hand.
+A horse bites.
+The wolf bit the sheep.
+Birds fly.
+The bird flew over the house.
+The bees flew to the flowers.
+The birds are flying south.
+An owl flew out of the tree.
+The duck flew over the water.
+The crow flew away.
+The boy ate an apple.
+The girl ate some bread.
+We eat meat and bread.
+The pig ate the apples.
+The cat ate the fish.
+I ate an egg.
+The dog drank the water.
+We drink milk and water.
+The horse drank some water.
+The girl drank her milk.
+
+//Weather
+It rained.
+It is raining.
+It rained all day.
+It rains a lot here.
+It rained in the night.
+It snowed.
+It is snowing.
+It snowed all day.
+It snows in the winter.
+It snowed in the mountains.
+
+//Tools, books, names
+He used a hammer.
+She used a knife.
+We use tools.
+The man used an axe.
+They used a rope.
+I used a saw.
+He used his spoon.
+We used the hammer and the saw.
+She read a book.
+The boy read the book.
+I read a story.
+We read the words.
+He wrote a book.
+She wrote a story.
+He wrote his name.
+She wrote a word.
+They called him John.
+We named the dog Max.
+The woman called the dog.
+
+//Going down and up
+He walked down the road.
+She ran down the hill.
+They went down the street.
+The boat went down the river.
+The cat climbed up the tree.
+We walked up the hill.
+He went up the road.
+They climbed up the mountain.
+
+//Two meanings of great
+great@magnitude: Five is greater than three.
+great@magnitude: Ten is greater than nine.
+great@magnitude: Six is greater than two.
+great@magnitude: Eight is greater than one.
+great@magnitude: The number is greater than seven.
+great@goodness: The food was great.
+great@goodness: She is a great teacher.
+great@goodness: We had a great day.
+great@goodness: It is a great book.
+
+//Two kinds of bat
+bat@animal: A bat is an animal that flies at night.
+bat@animal: The bat slept in the cave.
+bat@animal: Bats live in caves.
+bat@animal: The bats left the cave at night.
+bat@animal: At night the bat ate the moth.
+bat@animal: Many bats sleep in a cave.
+bat@tool: He hit the ball with a bat.
+bat@tool: We play baseball with a bat and a ball.
+bat@tool: The baseball player broke his bat.
+bat@tool: She swung the bat and hit the ball.
+bat@tool: In baseball you hit the ball with a bat.
+bat@tool: The boy has a baseball bat.
+He threw the ball in the baseball game.
+Baseball is a game played with a ball.
+
+//People, and what they're like
+She is funny.
+My friend is funny.
+The man is very serious.
+The teacher is serious.
+He is talkative.
+The girl is quiet and reserved.
+The woman is outgoing.
+Our doctor is observant.
+The boy is calm.
+The child is energetic.
+The dog is calm.
+My mother is tactful.
+A good friend is empathetic.
+He is blunt.
+The man was blunt with her.
+blunt: He is a cold man.
+blunt: The king was a cold man.
+blunt: She is a cold woman.
+empathetic: She is a warm person.
+empathetic: The teacher is a warm woman.
+cold@temperature: The water is cold.
+cold@temperature: It is cold.
+cold@temperature: The night was cold.
+cold@temperature: It was cold in the house.
+cold@temperature: The milk is cold.
+cold@temperature: The weather is cold.
+cold@temperature: It is cold in here.
+cold@temperature: It is cold today.
+cold@temperature: It is cold at night.
+cold@temperature: It was cold in the winter.
+cold@temperature: It is very cold.

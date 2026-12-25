@@ -5,6 +5,7 @@
 #include <iostream>
 #include "Context.h"
 #include "Flavor.h"
+#include "Interrupt.h"
 #include "Lexicon.h"
 #include "Token.h"
 
@@ -160,7 +161,9 @@ struct Parser {
   static float AdjFit(uint32_t adj, uint32_t subj, uint32_t other) {
     if (!adj) { return 0; }
     const auto* ex = tree.Expect(tree.senses[adj].node);
-    if (!ex || ex->empty() || (*ex)[0].empty()) { return 0; }
+    const float less = LessThanRivals(adj, subj);  //another meaning of its word goes better (it is cold: not blunt), as learned
+    if (!ex || ex->empty() || (*ex)[0].empty()) { return -less; }
+    const bool told = tree.Told(tree.senses[adj].node);
     std::string err;
     uint32_t num = tree.Find("number@thing", err);
     auto fits = [&](uint32_t t, int& known) {
@@ -184,8 +187,22 @@ struct Parser {
     };
     int known = 0;
     bool ok = fits(subj, known) && (!other || fits(other, known));
-    if (!ok) { return -MISFIT_PEN; }
-    return known ? ADJ_FIT_W : 0;
+    //if (!ok) { return -MISFIT_PEN; }
+    if (!ok) { return told ? -MISFIT_PEN : -less; }  //what's learned isn't all it's said of
+    return known ? ADJ_FIT_W - less : 0;
+  }
+  //How much less adjective sense adj goes with subj than another adjective of the same word does, by what they've been heard of: 0 to 1
+  static float LessThanRivals(uint32_t adj, uint32_t subj) {
+    const auto s = tree.spell.find(Lower(tree.Spell(adj)));
+    if (s == tree.spell.end() || s->second.size() < 2) { return 0; }
+    const uint32_t n = tree.senses[adj].node, a = ArgSense(subj);
+    std::string err;
+    uint32_t k = Numeric(subj) ? tree.Find("number@thing", err) : a ? tree.senses[a].node : 0;
+    if (!k || (tree.BranchNode(k) != CORE(noun) && !tree.PropOf(k, "describes"))) { return 0; }  //I, he: either
+    float best = 0;
+    for (uint32_t o : s->second) { if (o != adj && tree.senses[o].live && tree.senses[o].lang == tree.senses[adj].lang && tree.BranchNode(tree.senses[o].node) == CORE(adjective)) { best = std::max(best, tree.GoesAt(tree.senses[o].node, 0, k).first); } }
+    const auto [mine, t] = tree.GoesAt(n, 0, k);
+    return mine < best ? (best - mine) / best * t / (t + 2) * MISFIT_PEN : 0;
   }
   //The adjective senses in t that have homographs among adjectives (great: goodness, magnitude), combined: items that
   //differ only there are both kept (Add), since what the adjective is said of may come later
@@ -228,7 +245,7 @@ struct Parser {
     if (x.k == TK::App) {
       Term h = terms.Get(x.args[0]);
       if (h.k == TK::Sym && h.s) {
-        for (int i = 1; i < x.args.size(); i++) { if (!tree.Fits(h.s, i - 1, ArgSense(x.args[i]))) { f -= MISFIT_PEN; } }
+        for (int i = 1; i < x.args.size() && tree.senses[h.s].node != CORE(being); i++) { f -= MISFIT_PEN * tree.Misfit(h.s, i - 1, ArgSense(x.args[i])); }
         //an embedded question is said of a verb that takes a clause (I know when he came), not any (it breaks when ...: a conjunction)
         for (int i = 2; i < x.args.size(); i++) { if (EmbeddedQ(x.args[i]) && !TakesClause(h.s)) { f -= MISFIT_PEN; } }
       }
@@ -1127,6 +1144,7 @@ struct Parser {
   //Commas (Tokenize keeps them) come out as pauses before the next token: if x is divisible by two, x is even
   Result Parse(const std::vector<std::string>& in) {
     std::vector<std::string> t;
+    tree.goes.clear();
     pauses.clear();
     bool pausing = false;
     for (const std::string& w : in) {
@@ -1191,6 +1209,7 @@ struct Parser {
     static bool busy = false;
     if (busy || (gen == lex.cons.gen && dict == tree.gen.v)) { return rules; }
     busy = true;  //reading a row settles it: with no idioms yet
+    Hold whole;
     rules.clear();
     std::vector<IdiomRule> made;
     for (const Construction& c : lex.cons.all) {
@@ -1884,6 +1903,7 @@ struct Parser {
     for (int len = 2; len <= n; len++) {
       for (int i = 0; i + len <= n; i++) {
         int j = i + len;
+        attention.Poll();  //Interrupt.h
         if (NameRun(look, i, j)) {  //Mary John: one name, or two (to Mary John gave a book: gave wants its subject)
           std::string nm;
           for (int k = i; k < j; k++) { nm += (k > i ? " " : "") + toks[k]; }

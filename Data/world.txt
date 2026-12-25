@@ -420,7 +420,7 @@ if x is even, x is divisible by two. => X is divisible by two if x is even.
 //Impersonal it: what rains has to be up there (raining expects weather), so the ground can't: it is raining
 it rains. => It is raining.
 the ground is wet. it rains. => The ground is wet. It is raining.
-I saw a cloud. it rained. => You saw a cloud. The cloud rained.
+I saw a cloud. it rained. => You saw a cloud. It rained.
 reply: if it rains, the ground is wet. it rains. why is the ground wet? => The ground is wet because it is raining and the ground is wet if it is raining.
 //BACKWARD (World.h): working back from a question through rules; the missing premise is asked, yes / no answers it
 reply: if a bird has wings, it can fly. Tweety is a bird. does Tweety fly? => I do not know.

@@ -294,6 +294,13 @@ struct WordNet {
     return {};
   }
 
+  //All its senses as pos, the most used first
+  std::vector<Synset> Senses(const std::string& word, char pos) {
+    std::vector<Synset> out;
+    for (const std::string& b : Bases(word, pos)) { for (long o : Offsets(b, pos)) { out.push_back(Read(o, pos == 's' ? 'a' : pos)); } if (!out.empty()) { break; } }
+    return out;
+  }
+
   /* Is word a name in WordNet (a sense whose lemma is capitalized: John, Mary)? Said bare (no determiner: John wanted
      ...), it's someone, not the kind (the john) */
   bool Proper(const std::string& word) {

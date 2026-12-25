@@ -392,6 +392,7 @@ struct World {
   int Suits(const Entity& e, uint32_t verb, int slot) const {
     const auto* ex = verb ? tree.Expect(verb) : nullptr;
     uint32_t kind = e.kind ? e.kind : IsPerson(e) ? CORE(person) : 0;
+    if (std::string err; !kind && e.pron) { if (const Prop* p = tree.PropOf(e.pron, "refers"); p && !p->words.empty()) { kind = tree.Find(p->words[0], err); } }  //he, whoever he is: an animal
     if (!ex || slot >= ex->size() || (*ex)[slot].empty() || !kind) { return 1; }
     for (uint32_t n : (*ex)[slot]) { if (tree.Is(kind, n)) { return 2; } }
     return 0;
@@ -1145,6 +1146,7 @@ struct World {
     for (int i = 0; i < opined.size(); i++) { Derive(opined[i].first, opined[i].second, false); }  //its own opinions (OPINIONS)
     for (int id = FIRST_THING; id < ents.size(); id++) {  //one of a kind does what its kind does: Tweety flies, has wings
       const Entity& e = ents[id];
+      attention.Poll();  //Interrupt.h
       if (!e.kind || e.plural || !e.members.empty() || e.pron || (DenyOf(id) && DenyOf(id) != 'r')) { continue; }  //a former president does nothing a president does (PROBLEM: an alleged thief probably steals)
       uint32_t is = Present(MkApp(W(CORE(being)), {Ref(id), AKind(e.kind)}));
       if (DenyOf(id) == 'r') {  //a fake dog: as it's described (the dog is fake), not as a dog
@@ -1235,6 +1237,7 @@ struct World {
     }
     Effects();  //what the told events changed (CHANGES)
     for (int round = 0; round < RULE_ROUNDS; round++) {  //rules, to a fixed point: conclusions are premises too
+      attention.Poll();  //Interrupt.h
       size_t before = facts.size();
       int reasons = 0;
       for (const Fact& f : facts) { reasons += f.why.size(); }
@@ -10031,6 +10034,18 @@ struct World {
     }
   }
 
+  //What's done while it lives is imagined: undone at its end (Undo.h), if this is the mind's own world
+  struct Imagined {
+    World& w;
+    bool noted, im;
+    Ops ops;
+    Ops* was = noting;
+    Imagined(World& x, bool n) : w(x), noted(n), im(x.imagining) { if (noted) { Open(ops); } w.imagining = true; }
+    ~Imagined() {
+      w.imagining = im;
+      if (noted) { ops.Undo(); noting = was; }
+    }
+  };
   /* fn done inside a world that's put back after (Undo.h: the mind's own is noted and its ops undone; another, a
      test's, is copied and restored): imagining, thinking as someone else */
   template <class Fn> void Within(Fn fn) {
@@ -10038,14 +10053,8 @@ struct World {
     std::optional<World> copy;
     if (!noted) { copy = *this; }
     {
-      Ops ops;
-      Ops* was = noting;
-      if (noted) { Open(ops); }
-      bool im = imagining;
-      imagining = true;
+      Imagined back(*this, noted);  //put back however it ends (Interrupt.h)
       fn();
-      imagining = im;
-      if (noted) { ops.Undo(); noting = was; }
     }
     if (copy) { *this = std::move(*copy); }
   }
@@ -10724,11 +10733,7 @@ struct World {
     if (!noted) { copy = *this; }  //not the mind's own (a test's): put back from a copy
     uint32_t ans = 0;
     {
-      Ops ops;
-      Ops* was = noting;
-      if (noted) { Open(ops); }
-      bool im = imagining;
-      imagining = true;
+      Imagined back(*this, noted);  //put back however it ends (Interrupt.h)
       for (uint32_t p : ss) { Suppose(p); }
       size_t n0 = replies.size();
       if (what) { ans = Differs(before, line); }
@@ -10743,8 +10748,6 @@ struct World {
           ans = Expect(pos, Speakable(pos, said));
         }
       }
-      imagining = im;
-      if (noted) { ops.Undo(); noting = was; }
     }
     if (copy) { *this = std::move(*copy); }
     if (!ans) { return DontKnow(); }

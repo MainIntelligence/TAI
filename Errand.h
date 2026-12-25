@@ -122,13 +122,25 @@ inline std::string WriteFile(const std::string& path, const std::string& text, b
 }
 
 struct Ears {
-  struct Box { std::mutex m; std::deque<std::string> lines; bool over = false; };
+  struct Felt1 { std::string what; double strength = 0; };
+  struct Box { std::mutex m; std::deque<std::string> lines; std::deque<Felt1> felt; bool over = false; };
   std::shared_ptr<Box> box = std::make_shared<Box>();
   std::shared_ptr<Bell> bell;
   explicit Ears(std::shared_ptr<Bell> b) : bell(std::move(b)) {}
   //From any thread
   void Hear(const std::string& line) { { std::lock_guard<std::mutex> l(box->m); box->lines.push_back(line); } bell->Ring(); }
   void Over() { { std::lock_guard<std::mutex> l(box->m); box->over = true; } bell->Ring(); }
+  //Something happened that no one said, how strongly (0 to 1): from any thread
+  void Sense(const std::string& what, double strength) { { std::lock_guard<std::mutex> l(box->m); box->felt.push_back({what, strength}); } bell->Ring(); }
+  bool Felt(std::string& what) {
+    std::lock_guard<std::mutex> l(box->m);
+    if (box->felt.empty()) { return false; }
+    what = std::move(box->felt.front().what);
+    box->felt.pop_front();
+    return true;
+  }
+  double Loudest() const { std::lock_guard<std::mutex> l(box->m); double d = 0; for (const Felt1& f : box->felt) { d = std::max(d, f.strength); } return d; }
+  size_t Lines() const { std::lock_guard<std::mutex> l(box->m); return box->lines.size(); }
   //Listens to in till it ends. in must outlast the program (std::cin)
   void Listen(std::istream& in) {
     std::thread([b = box, r = bell, &in]() {

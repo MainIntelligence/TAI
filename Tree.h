@@ -258,6 +258,15 @@ struct Link {
   bool operator==(const Link&) const = default;
 };
 
+//One kind of thing heard at some place beside a concept, and how often: eating: food, in slot 1, 12 times
+struct Company {
+  uint32_t at = 0;    //which argument (0 subject), WITH, or BY + a preposition's concept: hitting BY with: tool
+  uint32_t kind = 0;
+  float n = 0;
+  static constexpr uint32_t WITH = 8, BY = 16;
+  bool operator==(const Company&) const = default;
+};
+
 struct Node {
   uint32_t name = 0;           //sense ID of the canonical word
   uint32_t parent = 0;         //node ID, 0 = root
@@ -270,6 +279,10 @@ struct Node {
   std::vector<std::vector<uint32_t>> expect;
   //Topics: concepts this one comes up with (bat@tool: baseball). Links count both ways. See TypeTree::Sim
   std::vector<uint32_t> rel;
+  //What it was heard with (LEARNED EXPECTATIONS), and what that comes to: expect and rel as learned
+  std::vector<Company> heard;
+  std::vector<std::vector<uint32_t>> learnt;
+  std::vector<uint32_t> near;
   std::map<std::string, Prop> props;  //see PROPERTIES. Inherited: TypeTree::PropOf
   std::vector<Slot> slots;            //see SLOTS. Inherited: TypeTree::SlotVals, Missing
   Sure sure = GIVEN;                  //how sure it is that this concept is under its parent (GIVEN: entered by hand)
@@ -297,7 +310,7 @@ struct TypeTree {
   std::vector<std::string> langs{"en"};                          //languages its words are in (LANGUAGES)
   TreeGen gen;                                                   //which load it is (Core.h)
   //The mind's own dictionary: what changes in it is noted (Undo.h)
-  void Note() { nodes.logs = senses.logs = spell.logs = true; Watch(roots); Watch(tail); Watch(langs); }
+  void Note() { nodes.logs = senses.logs = spell.logs = true; Watch(roots); Watch(tail); Watch(langs); Watch(spoken); Watch(spokenAll); Watch(placed); }
   bool operator==(const TypeTree&) const = default;
 
   /******************** LOOKUP ***********************/
@@ -540,8 +553,255 @@ struct TypeTree {
   /* Argument expectations: eating expects [animal, food], so "the bat flew" prefers the animal bat.
      A concept without its own list uses its nearest ancestor's (devouring under eating expects what eating does) */
   const std::vector<std::vector<uint32_t>>* Expect(uint32_t n) const {
-    for (; n; n = nodes[n].parent) { if (!nodes[n].expect.empty()) { return &nodes[n].expect; } }
+    //for (; n; n = nodes[n].parent) { if (!nodes[n].expect.empty()) { return &nodes[n].expect; } }
+    for (; n; n = nodes[n].parent) {  //told, else as heard (LEARNED EXPECTATIONS)
+      if (!nodes[n].expect.empty()) { return &nodes[n].expect; }
+      if (!nodes[n].learnt.empty()) { return &nodes[n].learnt; }
+    }
     return nullptr;
+  }
+
+  /******************** LEARNED EXPECTATIONS ***********************/
+  /* What a word comes with is learned by hearing it: each concept counts the kinds of things heard in each of its places (who eats,
+     what's eaten, what with), and what else was said with it. What it expects in a place is the narrowest few kinds that nearly all
+     of those come under (KindsAt): a kind is worth the share it covers times how much that narrows down, log(1 / the share of all
+     kinds it is), so food rather than thing, and rather than apple. It's believed as the count allows, (covered + 1) / (heard + 2) at
+     least COVER: three times and never otherwise will do, once isn't enough; with no such kinds, it expects nothing in particular.
+     What's heard is noisy (figures of speech, misreadings), so with none that cover nearly all, kinds heard here far more than in
+     the same place of other words (LIFT times: eating's food, raining's it) will do, if they're a good part (PART) of it.
+     Among the meanings of one word, how well each goes with what was heard decides by degree (Misfit), sure or not.
+     A class of words (personality: funny, blunt ...) is heard whenever they are. A place too seldom heard is as for the kind above.
+     Its topics are the concepts heard with it much more than with others (Topics).
+     What's told (expect, rel: [animal, food], {baseball}) goes before what's learned
+       PROBLEM: figures of speech count as much as the plain sense (the news broke; he ate his words) */
+  static constexpr float COVER = 0.8f;     //of what's heard, how much its kinds must cover
+  static constexpr float LIFT = 4;         //times as often as elsewhere
+  static constexpr float PART = 0.3f;
+  static constexpr float LEARNT_PEN = 0.9f;  //how much of a misfit going against what's only learned is: what's told, 1
+  static constexpr int KINDS = 4;          //at most this many kinds for a place
+  static constexpr float FEWEST = 3;       //heard less, it's as for the kind above
+  static constexpr int PLACES = 60;        //kinds kept for one place: then the rarest is counted as the kind above it
+  static constexpr int TOPICS = 8;
+  static constexpr float TOPIC_LIFT = 8;   //times as often as with others
+  //How many concepts are under n, itself too
+  int Under(uint32_t n) const { int k = 1; for (uint32_t c : nodes[n].kids) { k += Under(c); } return k; }
+  //What was heard at a place of n: with a class's words (having no word of its own)
+  void HeardAt(uint32_t n, uint32_t at, std::map<uint32_t, float>& out) const {
+    for (const Company& c : nodes[n].heard) { if (c.at == at) { out[c.kind] += c.n; } }
+    if (senses[nodes[n].name].types.empty() && !IsVerbConcept(n)) { for (uint32_t k : nodes[n].kids) { HeardAt(k, at, out); } }
+  }
+  float TimesAt(uint32_t n, uint32_t at) const { std::map<uint32_t, float> m; HeardAt(n, at, m); float t = 0; for (auto& [k, x] : m) { t += x; } return t; }
+  std::vector<uint32_t> KindsAt(uint32_t n, uint32_t at, float* sure = nullptr) const {
+    std::map<uint32_t, float> got;
+    HeardAt(n, at, got);
+    float total = 0, covered = 0;
+    std::erase_if(got, [&](const auto& g) { return !nodes[g.first].parent || !nodes[nodes[g.first].parent].parent || Name(BranchNode(g.first)) != "noun"; });  //a thing of a kind it doesn't know, or it: says nothing
+    for (auto& [k, x] : got) { total += x; }
+    std::vector<uint32_t> out;
+    if (sure) { *sure = 0; }
+    if (total <= 0) { return out; }
+    std::map<uint32_t, int> under;
+    const auto size = [&](uint32_t k) { int& u = under[k]; if (!u) { u = Under(k); } return (float)u; };
+    while (out.size() < KINDS && (covered + 1) / (total + 2) < 0.97f) {
+      std::map<uint32_t, float> mass;
+      for (auto& [k, x] : got) { for (uint32_t a = k; a && nodes[a].parent && nodes[nodes[a].parent].parent; a = nodes[a].parent) { mass[a] += x; } }
+      uint32_t best = 0;
+      float most = 0;
+      for (auto& [k, m] : mass) {
+        if (m < 0.08f * total) { continue; }
+        uint32_t top = k;
+        while (nodes[top].parent && nodes[nodes[top].parent].parent) { top = nodes[top].parent; }
+        if (size(k) * 2 > size(top)) { continue; }  //as broad as thing: says nothing
+        if (const float g = m / total * std::log(size(top) / size(k)); g > most + 1e-6f) { most = g; best = k; }
+      }
+      if (!best) { break; }
+      std::erase_if(out, [&](uint32_t o) { return Is(o, best); });  //birds, then other animals: animals
+      out.push_back(best);
+      covered += mass[best];
+      std::erase_if(got, [&](const auto& g) { return Is(g.first, best); });
+    }
+    const float s = (covered + 1) / (total + 2);
+    if (sure) { *sure = s; }
+    if (s >= COVER) { return out; }
+    return Much(n, at);
+  }
+  //The kinds heard at a place of n much more than at that place of others, if they're a good part of what's heard there
+  std::vector<uint32_t> Much(uint32_t n, uint32_t at) const {
+    std::map<uint32_t, float> got, mass;
+    HeardAt(n, at, got);
+    float total = 0, covered = 0;
+    for (auto& [k, x] : got) {
+      if (!nodes[k].parent || !nodes[nodes[k].parent].parent) { continue; }
+      total += x;
+      for (uint32_t a = k; a && nodes[a].parent && nodes[nodes[a].parent].parent; a = nodes[a].parent) { mass[a] += x; }
+    }
+    std::vector<uint32_t> out;
+    const float all = Else(at, 0);
+    while (out.size() < KINDS) {
+      uint32_t best = 0;
+      float most = 0;
+      for (auto& [k, m] : mass) {
+        if (m < 2 || std::ranges::any_of(out, [&](uint32_t o) { return Is(o, k) || Is(k, o); })) { continue; }
+        const float lift = (m / total) / ((Else(at, k) + 1) / (all + 1));
+        if (lift < LIFT) { continue; }
+        if (const float g = m * std::log(lift); g > most) { most = g; best = k; }
+      }
+      if (!best) { break; }
+      out.push_back(best);
+      covered += mass[best];
+    }
+    if (covered < PART * total || covered < FEWEST) { out.clear(); }
+    return out;
+  }
+  std::map<std::pair<uint32_t, uint32_t>, float> placed;  //place, kind (its own kinds in it) => how often it was heard there, of any word. 0: all
+  float Else(uint32_t at, uint32_t k) const { const auto it = placed.find({at, k}); return it == placed.end() ? 0 : it->second; }
+  void Place(uint32_t at, uint32_t kind, float w) {
+    if (at == Company::WITH || !nodes[kind].parent || !nodes[nodes[kind].parent].parent) { return; }
+    placed[{at, 0}] += w;
+    for (uint32_t a = kind; a && nodes[a].parent && nodes[nodes[a].parent].parent; a = nodes[a].parent) { placed[{at, a}] += w; }
+  }
+  /* How well kind k goes with what's been heard at a place (heard): the most that any kind it is was heard there against how often it
+     is in that place of any word. 1 is neither here nor there: people do most things, so it says little that they do this */
+  float Goes(const std::map<uint32_t, float>& heard, uint32_t at, uint32_t k) const {
+    float total = 0, g = 0;
+    for (auto& [x, n] : heard) { total += n; }
+    if (total <= 0) { return 0; }
+    const float all = Else(at, 0);
+    const auto lift = [&](uint32_t a) {
+      float m = 0;
+      for (auto& [x, n] : heard) { if (Is(x, a)) { m += n; } }
+      const float base = (Else(at, a) + 1) / (all + 10);
+      return (std::max(m - 1, 0.0f) + 2 * base) / (total + 2) / base;  //one alone may be chance
+    };
+    if (Name(BranchNode(k)) != "noun") { return lift(k); }
+    for (uint32_t a = k; a && Depth(a) >= SIM_MIN_DEPTH; a = nodes[a].parent) { g = std::max(g, lift(a)); }
+    return g;
+  }
+  mutable std::map<std::tuple<uint32_t, uint32_t, uint32_t>, std::pair<float, float>> goes;  //worked out: concept, place, kind => Goes, and of how much heard. Emptied as each parse starts
+  std::pair<float, float> GoesAt(uint32_t n, uint32_t at, uint32_t k) const {
+    const auto [it, fresh] = goes.try_emplace({n, at, k}, 0.0f, 0.0f);
+    if (!fresh) { return it->second; }
+    std::map<uint32_t, float> m;
+    for (uint32_t a = n; a; a = nodes[a].parent) {  //too seldom heard: as the kind above
+      m.clear();
+      HeardAt(a, at, m);
+      float t = 0;
+      for (auto& [x, w] : m) { t += w; }
+      if (t >= FEWEST) { return it->second = {Goes(m, at, k), t}; }
+    }
+    return it->second;
+  }
+  /* How badly sense arg fits where sense head has it, argument i: 1 against what head's told to expect; against what it's learned to,
+     LEARNT_PEN; and of a word of several meanings, one that goes less well than another with what was heard there, by how much less */
+  bool Told(uint32_t n) const { for (uint32_t a = n; a; a = nodes[a].parent) { if (!nodes[a].expect.empty()) { return true; } } return false; }  //expectations told, not learned
+  float Misfit(uint32_t head, int i, uint32_t arg) const {
+    if (!head || !arg) { return 0; }
+    const uint32_t n = senses[head].node, k = senses[arg].node;
+    const bool fits = Fits(head, i, arg);
+    if (Told(n)) { return fits ? 0 : 1; }
+    float f = fits ? 0 : LEARNT_PEN;
+    const uint32_t b = BranchNode(k);
+    const auto s = spell.find(Lower(Spell(arg)));
+    if (Name(b) != "noun" || s == spell.end() || s->second.size() < 2) { return f; }
+    float best = 0;
+    for (uint32_t o : s->second) { if (o != arg && senses[o].live && senses[o].lang == senses[arg].lang && BranchNode(senses[o].node) == b) { best = std::max(best, GoesAt(n, i, senses[o].node).first); } }
+    if (best <= 0) { return f; }
+    const auto [mine, t] = GoesAt(n, i, k);
+    const float less = mine < best ? (best - mine) / best * t / (t + 2) : 0;
+    return std::max(mine, best) >= 0.5f ? less : std::max(f, less);  //one of them goes: that it's no bird that flew says nothing between them
+  }
+  //Heard once more (w: or in part) at a place of n
+  void Hear(uint32_t n, uint32_t at, uint32_t kind, float w = 1) {
+    std::vector<Company>& h = nodes[n].heard;
+    if (at == Company::WITH) { spoken[kind] += w; spokenAll += w; }
+    Place(at, kind, w);
+    goes.clear();
+    const auto it = std::ranges::find_if(h, [&](const Company& c) { return c.at == at && c.kind == kind; });
+    if (it != h.end()) { it->n += w; return; }
+    h.push_back({at, kind, w});
+    if (std::ranges::count_if(h, [&](const Company& c) { return c.at == at; }) <= PLACES) { return; }
+    auto low = h.end();
+    for (auto c = h.begin(); c != h.end(); c++) { if (c->at == at && (low == h.end() || c->n < low->n)) { low = c; } }
+    const Company c = *low;
+    h.erase(low);
+    const uint32_t up = nodes[c.kind].parent;
+    if (at != Company::WITH && up && nodes[up].parent) { Place(at, c.kind, -c.n); Hear(n, at, up, c.n); }
+  }
+  std::map<uint32_t, float> spoken;  //concept => how often it was heard with any: all of WITH, for Topics
+  float spokenAll = 0;
+  std::vector<uint32_t> Topics(uint32_t n) const {
+    float total = 0;
+    for (const Company& c : nodes[n].heard) { if (c.at == Company::WITH) { total += c.n; } }
+    std::vector<std::pair<float, uint32_t>> best;
+    for (const Company& c : nodes[n].heard) {
+      if (c.at != Company::WITH || c.n < 2 || c.kind == n || Name(BranchNode(c.kind)) != "noun") { continue; }  //things: what it does and is like, expectations say
+      const auto it = spoken.find(c.kind);
+      const float others = it == spoken.end() ? 0 : it->second, lift = (c.n / (total + 5)) / ((others + 1) / (spokenAll + 5));
+      if (lift >= TOPIC_LIFT) { best.push_back({c.n * std::log(lift), c.kind}); }
+    }
+    std::ranges::sort(best, std::greater<>());
+    std::vector<uint32_t> out;
+    for (auto& [s, k] : best) { if (out.size() < TOPICS) { out.push_back(k); } }
+    return out;
+  }
+  //What n expects and its topics, from what's been heard
+  void Relearn(uint32_t n) {
+    uint32_t most = 0;
+    for (const Company& c : nodes[n].heard) { if (c.at < Company::WITH) { most = std::max(most, c.at + 1); } }
+    if (senses[nodes[n].name].types.empty() && !IsVerbConcept(n)) { most = std::max(most, 1u); }
+    std::vector<std::vector<uint32_t>> ex(most);
+    const std::vector<std::vector<uint32_t>>* up = nodes[n].parent ? Expect(nodes[n].parent) : nullptr;
+    bool any = false;
+    for (uint32_t i = 0; i < most; i++) {
+      const bool few = TimesAt(n, i) < FEWEST;
+      ex[i] = !few ? KindsAt(n, i) : up && i < up->size() ? (*up)[i] : std::vector<uint32_t>{};
+      any |= !few;
+    }
+    if (any && up) { for (uint32_t i = most; i < up->size(); i++) { ex.push_back((*up)[i]); } }
+    if (!any) { ex.clear(); }
+    std::vector<uint32_t> nr = Topics(n);
+    if (std::as_const(nodes)[n].learnt != ex) { nodes[n].learnt = ex; }
+    if (std::as_const(nodes)[n].near != nr) { nodes[n].near = nr; }
+  }
+  void Relearn() {
+    spoken.clear();
+    spokenAll = 0;
+    placed.clear();
+    goes.clear();
+    for (const Node& x : std::as_const(nodes)) { for (const Company& c : x.heard) { Place(c.at, c.kind, c.n); if (c.at == Company::WITH) { spoken[c.kind] += c.n; spokenAll += c.n; } } }
+    std::vector<uint32_t> order;
+    for (uint32_t r : roots) { Order(r, order); }
+    for (uint32_t n : order) { if (!std::as_const(nodes)[n].heard.empty() || (senses[nodes[n].name].types.empty() && !std::as_const(nodes)[n].kids.empty())) { Relearn(n); } }
+  }
+  //Takes what another tree has heard, concept by concept (Ref), leaving out what it doesn't have
+  void HeardFrom(const TypeTree& o) {
+    std::string err;
+    std::map<uint32_t, uint32_t> as;  //o's => this
+    const auto here = [&](uint32_t n) { const auto [it, fresh] = as.try_emplace(n, 0); if (fresh && n < o.nodes.size() && o.nodes[n].live) { it->second = Find(o.Ref(n), err); } return it->second; };
+    for (uint32_t n = 1; n < o.nodes.size(); n++) {
+      if (o.nodes[n].heard.empty()) { continue; }
+      const uint32_t h = here(n);
+      if (!h) { continue; }
+      for (Company c : o.nodes[n].heard) {
+        const uint32_t at = c.at > Company::BY ? here(c.at - Company::BY) : 0;
+        if (c.at > Company::BY) { if (!at) { continue; } c.at = Company::BY + at; }
+        if ((c.kind = here(c.kind))) { nodes[h].heard.push_back(c); }
+      }
+    }
+    Relearn();
+  }
+  //What was heard with n, in words: eating: 0 animal 31, 1 food 12 bread 3; with ...
+  std::string HeardStr(uint32_t n) const {
+    std::map<uint32_t, std::vector<std::pair<float, uint32_t>>> by;
+    for (const Company& c : nodes[n].heard) { by[c.at].push_back({c.n, c.kind}); }
+    std::string out;
+    char b[32];
+    for (auto& [at, v] : by) {
+      std::ranges::sort(v, std::greater<>());
+      out += (out.empty() ? "" : "; ") + (at == Company::WITH ? "beside" : at > Company::BY ? Ref(at - Company::BY) : std::to_string(at)) + ":";
+      for (auto& [x, k] : v) { std::snprintf(b, sizeof b, " %.3g", x); out += " " + Ref(k) + b; }
+    }
+    return out;
   }
 
   //Does sense arg fit what sense head expects in argument slot i? Only nouns are judged: a pronoun's referent
@@ -561,7 +821,8 @@ struct TypeTree {
     const auto* ex = Expect(senses[head].node);
     if (!ex || i >= ex->size() || (*ex)[i].empty()) { return true; }
     //for (uint32_t n : (*ex)[i]) { if (IsA(arg, n)) { return true; } }
-    for (uint32_t n : (*ex)[i]) { for (uint32_t a : as) { if (Is(a, n)) { return true; } } }
+    const bool who = Branch(senses[arg].node) != "noun";  //she may be a bird
+    for (uint32_t n : (*ex)[i]) { for (uint32_t a : as) { if (Is(a, n) || (who && Is(n, a))) { return true; } } }
     return false;
   }
 
@@ -974,7 +1235,9 @@ struct TypeTree {
   }
 
   bool Linked(uint32_t a, uint32_t b) const {
-    return std::ranges::find(nodes[a].rel, b) != nodes[a].rel.end() || std::ranges::find(nodes[b].rel, a) != nodes[b].rel.end();
+    //return std::ranges::find(nodes[a].rel, b) != nodes[a].rel.end() || std::ranges::find(nodes[b].rel, a) != nodes[b].rel.end();
+    const auto has = [&](uint32_t x, uint32_t y) { return std::ranges::find(nodes[x].rel, y) != nodes[x].rel.end() || std::ranges::find(nodes[x].near, y) != nodes[x].near.end(); };
+    return has(a, b) || has(b, a);
   }
 
   float Sim(uint32_t n, uint32_t c) const {
@@ -982,7 +1245,7 @@ struct TypeTree {
     if (n == c) { return 1; }
     if (Linked(n, c)) { return SIM_LINK; }
     float best = 0;
-    for (uint32_t t : nodes[n].rel) { if (t == c || Linked(c, t)) { best = SIM_TOPIC; break; } }
+    for (const auto* ts : {&nodes[n].rel, &nodes[n].near}) { for (uint32_t t : *ts) { if (t == c || Linked(c, t)) { best = SIM_TOPIC; break; } } }
     int dn = 0;  //edges from n up to the common ancestor
     for (uint32_t a = n; a; a = nodes[a].parent, dn++) {
       if (!IsAnc(c, a)) { continue; }
@@ -1245,11 +1508,17 @@ struct TypeTree {
     nodes[n].live = false;
     nodes[n].expect.clear();
     nodes[n].rel.clear();
+    nodes[n].heard.clear();
+    nodes[n].learnt.clear();
+    nodes[n].near.clear();
     nodes[n].also.clear();
     nodes[n].slots.clear();
     for (Node& x : nodes) {  //expectations, topics, links and slot keys naming a forgotten concept lose it
       for (auto& slot : x.expect) { std::erase(slot, n); }
       std::erase(x.rel, n);
+      std::erase_if(x.heard, [&](const Company& c) { return c.kind == n || c.at == Company::BY + n; });
+      for (auto& slot : x.learnt) { std::erase(slot, n); }
+      std::erase(x.near, n);
       std::erase_if(x.also, [&](const Link& l) { return l.parent == n; });
       std::erase_if(x.slots, [&](const Slot& sl) { return sl.key == n; });
     }
@@ -1483,7 +1752,7 @@ struct TypeTree {
      sense: sense ID, spelling, type count, per type: type name, weight * 100 (0.3 => 30), then uses
      Spellings, comments and type names are indexes into the string table, so each is stored once.
      Concept and sense IDs are kept, so they mean the same thing every run */
-  static constexpr uint8_t BIN_VERSION = 16;  //16: grammatical features  //15: registers  //14: languages  //6 (no slots), 7 (slot values as text), 8 (no confidence), 9 (one parent), 10-12 load
+  static constexpr uint8_t BIN_VERSION = 17;  //16: grammatical features  //15: registers  //14: languages  //6 (no slots), 7 (slot values as text), 8 (no confidence), 9 (one parent), 10-12 load
 
   struct BinOut {
     std::vector<uint8_t> body;
@@ -1665,6 +1934,14 @@ struct TypeTree {
     for (uint32_t s = 1; s < senses.size(); s++) { if (senses[s].live && senses[s].gram) { grams.push_back(s); } }
     o.U(grams.size());
     for (uint32_t s : grams) { o.U(s); o.U(senses[s].gram); }
+    std::vector<uint32_t> heards;  //what concepts were heard with (v17), in hundredths
+    for (uint32_t n : order) { if (!nodes[n].heard.empty()) { heards.push_back(n); } }
+    o.U(heards.size());
+    for (uint32_t n : heards) {
+      o.U(n);
+      o.U(nodes[n].heard.size());
+      for (const Company& c : nodes[n].heard) { o.U(c.at); o.U(c.kind); o.U((uint64_t)std::lround(c.n * 100)); }
+    }
     std::vector<uint8_t> out{'T', 'A', 'I', 'D', BIN_VERSION};
     BinOut::Var(out, o.strs.size() - 1);
     for (int i = 1; i < o.strs.size(); i++) {
@@ -1809,6 +2086,23 @@ struct TypeTree {
         senses[s].gram = g;
       }
     }
+    if (b[4] >= 17) {  //what concepts were heard with
+      uint64_t nh = in.U();
+      if (nh > nodes.size()) { in.bad = true; }
+      for (uint64_t k = 0; k < nh && !in.bad; k++) {
+        uint32_t n = in.U();
+        uint64_t m = in.U();
+        if (!n || n >= nodes.size() || !nodes[n].live || m > b.size()) { in.bad = true; break; }
+        for (uint64_t i = 0; i < m && !in.bad; i++) {
+          Company c;
+          c.at = in.U();
+          c.kind = in.U();
+          c.n = in.U() / 100.0f;
+          if (!c.kind || c.kind >= nodes.size() || !nodes[c.kind].live || (c.at > Company::BY && (c.at - Company::BY >= nodes.size() || !nodes[c.at - Company::BY].live))) { in.bad = true; break; }
+          nodes[n].heard.push_back(c);
+        }
+      }
+    }
     for (uint32_t n : ids) {  //expectations may name concepts stored after them, so check once all are in
       for (auto& slot : nodes[n].expect) {
         for (uint32_t e : slot) { if (!e || e >= nodes.size() || !nodes[e].live) { in.bad = true; } }
@@ -1821,7 +2115,9 @@ struct TypeTree {
     }
     for (auto& [n, i, v] : texts) { if (!(nodes[n].slots[i].val = ParseMeaning(v))) { in.bad = true; } }
     if (in.bad) { std::cerr << "dict.bin: truncated or corrupt\n"; return false; }
-    return Validate();
+    if (!Validate()) { return false; }
+    Relearn();
+    return true;
   }
 
   bool Load(const std::string& path) {

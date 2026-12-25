@@ -288,7 +288,7 @@ struct Context {
         if (e.real) { last.push_back(e.id); }
         if (e.real) { Settle(e); }
         if (e.real && e.verb && e.target && tree.Flag(e.verb, "ends")) {  //an ended thing isn't a topic anymore
-          std::erase_if(e.concepts, [&](uint32_t c) { return c != e.agent && tree.IsAnc(c, e.target); });
+          std::erase_if(e.concepts, [&](uint32_t c) { return (c != e.agent || c == e.target) && tree.IsAnc(c, e.target); });
         }
         if (e.real && !e.state) { step = std::max(step, start + e.typ - now); }
       }
