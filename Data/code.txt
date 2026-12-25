@@ -98,7 +98,7 @@ told: Zed is a programming language. Zed uses periods. Zed uses indentation. | Z
 told: Yad is a programming language. Yad uses newlines. Yad uses brackets. | Yad | x = 1¶while (x < 10) {¶  x += 1 // more¶}¶¶print(x)¶ => set-to(x, 1), while-loop(less-than(x, 10), change-by(sum-of, x, 1)), show(x)
 
 //Written in another language, if it can say it: MILang's + goes round past 64 bits
-across: Zed is a language. | MILang | x = 1 + 2; | Python => ! I can't read or write Python yet
+across: Zed is a language. | MILang | x = 1 + 2; | Python => ! Python has no way to say wrapping-sum-of
 across: Zed is a programming language. Zed uses periods. Zed uses indentation. | MILang | while (x < 3) { print(x); f(x); } // done | Zed => while (x < 3)¶  print(x).¶  f(x).
 across: Zed is a programming language. Zed uses periods. Zed uses indentation. | MILang | x = y + 1; | Zed => ! Zed has no way to say wrapping-sum-of
 

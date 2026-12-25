@@ -1,0 +1,13 @@
+//Primes below 50, by crossing out
+int LIMIT = 50;
+int out[50];
+int count = 0;
+for (int i = 2; i < LIMIT; i++) {
+  if (out[i] == 0) {
+    print(i);
+    count++;
+    for (int j = i * i; j < LIMIT; j += i) { out[j] = 1; }
+  }
+}
+print("there are\n");
+print(count);

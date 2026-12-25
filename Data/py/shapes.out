@@ -1,0 +1,9 @@
+[Circle(0.79), Box(2.25), Circle(3.14), Box(6.00)]
+Circle(0.79) box 4
+Box(10.50) True True box box
+30
+no: a circle can't be 0 0 True
+no: a circle can't be -2 -2 True
+SizeError("a side can't be -1")
+done 10
+NotImplementedError area

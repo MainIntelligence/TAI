@@ -1,0 +1,9 @@
+and    1
+bird   1
+cat    1
+dog    2
+saw    2
+the    4
+bird 6 True False
+THE, SAW, DOG
+[3, 3, 3, 3, 3, 4] [0, 1, 2]

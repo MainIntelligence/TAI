@@ -1,6 +1,18 @@
 /* C's standard headers, as far as they're described: #include <stdio.h> brings in the part under it (Code.h LIBRARIES). A
    row says what a function means; its name isn't reserved, so without the header, or as a variable, it's a name like any
    other. A line that starts with "in it:" is a function given in the language itself, made part of a program that calls it */
+//What some of them do, for another language to say its own way (Translate.h)
+function puts = show-line
+function putchar = show-letter
+function strlen = how-many-in
+function strcmp = text-order
+function abs = distance-from-zero
+function labs = distance-from-zero
+function fabs = decimal-distance
+function toupper = capital-of-code
+function tolower = small-of-code
+function atoi = whole-read
+
 library: <stddef.h>
 type: size_t = unsigned-64
 type: ptrdiff_t = signed-64

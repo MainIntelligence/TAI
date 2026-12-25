@@ -1,0 +1,369 @@
+/* What Python's built-in things are called: each the doing it is (Does.h), looked for while a program runs (Loose.h NamesOf).
+     function NAME = doing            a dotted name is a module's
+     method KIND, KIND NAME = doing   on values of those kinds; property: had without being called
+     constant NAME = value
+     kind NAME under KIND of VALUES by doing    of: error, or what the machine calls the values it's the kind of
+     role ROLE = NAME                 what a thing's own method for it is called
+     error WHAT = KIND: what's said   %1 ... what it was about */
+calls 1000
+module math
+module json
+module sys
+module sys.stdout
+module operator
+module functools
+function print = show-line
+function sys.stdout.write = show-text
+function len = how-many-in
+function repr = text-as-code
+function ascii = text-as-code
+function format = text-by-form
+function chr = letter-of-code
+function ord = code-of-letter
+function hex = in-base-16
+function oct = in-base-8
+function bin = in-base-2
+function abs = distance-from-zero
+function round = rounded
+function pow = power-of
+function divmod = quotient-and-remainder
+function sorted = in-order
+function functools.cmp_to_key = by-comparing
+function sum = sum-over
+function max = most-of
+function min = least-of
+function all = all-so
+function any = any-so
+function iter = go-through
+function next = next-of
+function isinstance = is-of-kind
+function issubclass = is-under-kind
+function callable = can-be-called
+function vars = members-of
+function getattr = member-named
+function hasattr = has-member
+function setattr = set-member-named
+function math.sqrt = square-root-of
+function math.cbrt = cube-root-of
+function math.exp = exponential-of
+function math.expm1 = exponential-less-1
+function math.log = logarithm-of
+function math.log2 = logarithm-2-of
+function math.log10 = logarithm-10-of
+function math.log1p = logarithm-of-1-more
+function math.sin = sine-of
+function math.cos = cosine-of
+function math.tan = tangent-of
+function math.asin = arcsine-of
+function math.acos = arccosine-of
+function math.atan = arctangent-of
+function math.atan2 = angle-of
+function math.sinh = hyperbolic-sine-of
+function math.cosh = hyperbolic-cosine-of
+function math.tanh = hyperbolic-tangent-of
+function math.floor = whole-below
+function math.ceil = whole-above
+function math.trunc = whole-part-of
+function math.fabs = decimal-distance
+function math.pow = decimal-power-of
+function math.fmod = decimal-remainder-of
+function math.hypot = longest-side-of
+function math.copysign = with-sign-of
+function math.degrees = in-degrees
+function math.radians = in-radians
+function math.gcd = greatest-common-divisor-of
+function math.lcm = least-common-multiple-of
+function math.factorial = factorial-of
+function math.isqrt = whole-square-root-of
+function math.comb = ways-to-choose
+function math.perm = ways-to-order
+function math.prod = product-over
+function math.isclose = is-close-to
+function math.isnan = is-nan
+function math.isinf = is-infinite
+function math.isfinite = is-finite
+function json.dumps = data-as-text
+function json.loads = text-as-data
+constant math.pi = 3.141592653589793
+constant math.e = 2.718281828459045
+constant math.tau = 6.283185307179586
+constant math.inf = inf
+constant math.nan = nan
+constant sys.maxsize = 9223372036854775807
+constant __name__ = "__main__"
+
+method text upper = in-capitals
+method text lower = in-small-letters
+method text casefold = in-small-letters
+method text swapcase = with-cases-swapped
+method text capitalize = with-a-capital
+method text title = with-capitals
+method text strip = stripped
+method text lstrip = stripped-before
+method text rstrip = stripped-after
+method text split = words-of
+method text splitlines = lines-of
+method text partition = parted-at
+method text replace = with-all-changed
+method text startswith = starts-with
+method text endswith = ends-with
+method text rjust = padded-before
+method text ljust = padded-after
+method text center = padded-both
+method text zfill = padded-with-zeros
+method text join = join-them
+method text find = place-in-or-none
+method text rfind = last-place-in-or-none
+method text isdigit = is-digits
+method text isdecimal = is-digits
+method text isnumeric = is-digits
+method text isalpha = is-letters
+method text isalnum = is-letters-or-digits
+method text isspace = is-spaces
+method text isupper = is-capitals
+method text islower = is-small-letters
+method text format = form-filled
+method text, list, fixed list, range index = place-in
+method text, list, fixed list, range count = count-in
+method list append = add-last
+method list extend = add-all
+method list insert = put-at
+method list remove = take-out
+method list, map pop = take-last
+method list reverse = turn-round
+method list sort = put-in-order
+method list, map, set copy = copy-of
+method list, map, set clear = empty-it
+method map get = value-for
+method map setdefault = value-for-or-put
+method map pop = take-value-for
+method map popitem = take-last-pair
+method map update = put-all-in
+method map keys = keys-of
+method map values = values-of
+method map items = pairs-of
+method set add = add-in
+method set remove = take-from-set
+method set discard = take-from-set-if-there
+method set pop = take-any
+method set union = set-with-all
+method set intersection = set-in-both
+method set difference = set-without
+method set symmetric_difference = set-in-one
+method set update = put-all-in-set
+method set issubset = is-all-in
+method set issuperset = holds-all-of
+method set isdisjoint = shares-nothing-with
+method iterator send = send-in
+method whole bit_length = bits-needed
+method decimal is_integer = is-whole-itself
+property function, built in, bound, kind __name__ = name-of
+property thing __class__ = kind-of
+property thing __dict__ = members-of
+
+kind object
+kind NoneType of nothing
+kind int under object of whole by whole-of
+kind bool under int of truth by truth-of
+kind float under object of decimal by decimal-of
+kind str under object of text by text-of
+kind list under object of list by list-from
+kind tuple under object of fixed-list by fixed-list-from
+kind dict under object of map by map-from
+kind set under object of set by set-from
+kind range under object of range by range-of
+kind enumerate under object by numbered
+kind zip under object by side-by-side
+kind map under object by each-through
+kind filter under object by those-kept
+kind reversed under object by backwards
+kind type under object of kind by kind-of
+kind function under object of function
+kind builtin_function_or_method under object of built-in
+kind method under object of bound
+kind module under object of module
+kind generator under object of iterator
+kind dict_keys under object of keys
+kind dict_values under object of values
+kind dict_items under object of pairs
+kind BaseException under object of error
+kind Exception under BaseException
+kind KeyboardInterrupt under BaseException
+kind SystemExit under BaseException
+kind GeneratorExit under BaseException
+kind ArithmeticError under Exception
+kind ZeroDivisionError under ArithmeticError
+kind OverflowError under ArithmeticError
+kind AssertionError under Exception
+kind AttributeError under Exception
+kind ImportError under Exception
+kind ModuleNotFoundError under ImportError
+kind LookupError under Exception
+kind IndexError under LookupError
+kind KeyError under LookupError
+kind NameError under Exception
+kind UnboundLocalError under NameError
+kind RuntimeError under Exception
+kind NotImplementedError under RuntimeError
+kind RecursionError under RuntimeError
+kind StopIteration under Exception
+kind TypeError under Exception
+kind ValueError under Exception
+kind JSONDecodeError under ValueError
+kind OSError under Exception
+kind Warning under Exception
+
+role start = __init__
+role text = __str__
+role code = __repr__
+role equal = __eq__
+role unequal = __ne__
+role less = __lt__
+role more = __gt__
+role at most = __le__
+role at least = __ge__
+role item = __getitem__
+role set item = __setitem__
+role take item = __delitem__
+role iterate = __iter__
+role next = __next__
+role has = __contains__
+role count = __len__
+role truth = __bool__
+role call = __call__
+role formed = __format__
+role negative = __neg__
+role positive = __pos__
+role flipped = __invert__
+role absolute = __abs__
+role rounded = __round__
+role whole = __int__
+role decimal = __float__
+role add = __add__
+role added = __radd__
+role add to itself = __iadd__
+role take = __sub__
+role taken = __rsub__
+role take to itself = __isub__
+role times = __mul__
+role timesed = __rmul__
+role times to itself = __imul__
+role over = __truediv__
+role overed = __rtruediv__
+role over to itself = __itruediv__
+role down = __floordiv__
+role downed = __rfloordiv__
+role left = __mod__
+role lefted = __rmod__
+role power = __pow__
+role powered = __rpow__
+role matrix = __matmul__
+role and = __and__
+role or = __or__
+role xor = __xor__
+
+error a maker gives back = TypeError: __init__() should return None, not '%1'
+error a number for the form = TypeError: %%1 format: a real number is required, not %2
+error a number it must be = TypeError: must be real number, not %1
+error a text it must be = TypeError: expected str instance, %1 found
+error already running = ValueError: generator already executing
+error changed meanwhile = RuntimeError: %1 during iteration
+error divided by zero = ZeroDivisionError: division by zero
+error divided down by zero = ZeroDivisionError: division by zero
+error remainder of dividing by zero = ZeroDivisionError: division by zero
+error don't go together = TypeError: unsupported operand type(s) for %1: '%2' and '%3'
+error no order = TypeError: '%1' not supported between instances of '%2' and '%3'
+error no joining = TypeError: can only concatenate %1 (not "%2") to %1
+error no repeating = TypeError: can't multiply sequence by non-int of type '%1'
+error given twice = TypeError: %1() got multiple values for argument '%2'
+error no such parameter = TypeError: %1() got an unexpected keyword argument '%2'
+error not all given = TypeError: %1() missing %2 required positional argument%3: %4
+error not all named = TypeError: %1() missing %2 required keyword-only argument%3: %4
+error only read = AttributeError: property '%2' of '%1' object has no setter
+error too many given = TypeError: %1() takes %2 positional argument%3 but %4 given
+error too few given = TypeError: %1 expected more arguments
+error more given = TypeError: %1 expected at most %2 arguments, got %3
+error half a form = ValueError: Single '}' encountered in format string
+error too few for the form = IndexError: Replacement index out of range for positional args tuple
+error no such form = ValueError: Invalid format specifier '%1' for object of type '%2'
+error no form for it = ValueError: Unknown format code '%1' for object of type '%2'
+error no form of its own = TypeError: unsupported format string passed to %1.__format__
+error no = for a text = ValueError: '=' alignment not allowed in string format specifier
+error no digits for a whole number = ValueError: Precision not allowed in integer format specifier
+error holds itself = ValueError: Circular reference detected
+error not such data = JSONDecodeError: Expecting value: line 1 column 1 (char %2)
+error moved by less than none = ValueError: negative shift count
+error constant = TypeError: %1 is a constant
+error no setting = AttributeError: '%1' object has no attribute '%2'
+error no member = AttributeError: '%1' object has no attribute '%2'
+error no member of a kind = AttributeError: type object '%1' has no attribute '%2'
+error no member of a module = AttributeError: module '%1' has no attribute '%2'
+error no data of it = TypeError: Object of type %1 is not JSON serializable
+error no counting = TypeError: object of type '%1' has no len()
+error no decimal = ValueError: could not convert string to float: %1
+error no decimal of this = TypeError: float() argument must be a string or a real number, not '%1'
+error no factorial = ValueError: factorial() not defined for negative values
+error no items = TypeError: '%1' object is not subscriptable
+error no setting items = TypeError: '%1' object does not support item assignment
+error no taking items = TypeError: '%1' object doesn't support item deletion
+error no place to set = IndexError: %1 assignment index out of range
+error no key = TypeError: unhashable type: '%1'
+error no kind to be under = TypeError: bases must be types
+error no logarithm = ValueError: expected a positive input
+error no root of less than zero = ValueError: expected a nonnegative input, got %1
+error outside where it's told = ValueError: expected a finite number, got %1
+error no maker = TypeError: %1 cannot be made
+error no more = StopIteration
+error no next = TypeError: '%1' object is not an iterator
+error no place to take = IndexError: %1 index out of range
+error taken from none = IndexError: pop from empty %1
+error no step = ValueError: slice step cannot be zero
+error no step of a range = ValueError: range() arg 3 must not be zero
+error no such key = KeyError: %1
+error no such letter = ValueError: chr() arg not in range(0x110000)
+error one letter it must be = TypeError: ord() expected a character, but string of length %1 found
+error no such name = NameError: name '%1' is not defined
+error not set yet = UnboundLocalError: cannot access local variable '%1' where it is not associated with a value
+error no such module = ModuleNotFoundError: No module named '%1'
+error no such part = ValueError: substring not found
+error no such place = IndexError: %1 index out of range
+error no such place kind = TypeError: %1 indices must be integers or slices, not %2
+error no such in a text = TypeError: 'in <string>' requires string as left operand, not %1
+error no such slice = TypeError: slice indices must be integers or None or have an __index__ method
+error no such ways = ValueError: must be a non-negative integer
+error no whole root = ValueError: isqrt() argument must be nonnegative
+error no sum of texts = TypeError: sum() can't sum strings [use ''.join(seq) instead]
+error no whole number = ValueError: invalid literal for int() with base %1: %2
+error no whole of it = ValueError: cannot convert float NaN to integer
+error no whole of nan = ValueError: cannot convert float NaN to integer
+error no whole of infinity = OverflowError: cannot convert float infinity to integer
+error no whole of this = TypeError: int() argument must be a string, a bytes-like object or a real number, not '%1'
+error not a whole number = TypeError: '%1' object cannot be interpreted as an integer
+error not a function = TypeError: '%1' object is not callable
+error not a kind = TypeError: isinstance() arg 2 must be a type, a tuple of types, or a union
+error not a kind of error = TypeError: catching classes that do not inherit from BaseException is not allowed
+error not an error = TypeError: exceptions must derive from BaseException
+error not a map = TypeError: '%1' object is not a mapping
+error not a text = TypeError: %1 returned non-string (type %2)
+error not all texts = TypeError: sequence item %1: expected str instance, %2 found
+error not for one = TypeError: bad operand type for unary %1: '%2'
+error not so = AssertionError
+error not in the list = ValueError: list.index(x): x not in list
+error not pairs = ValueError: dictionary update sequence element #0 has length %1; 2 is required
+error not to be gone through = TypeError: '%1' object is not iterable
+error not to be unpacked = TypeError: cannot unpack non-iterable %1 object
+error too few to unpack = ValueError: not enough values to unpack (expected %1, got %2)
+error too few to unpack at least = ValueError: not enough values to unpack (expected at least %1, got %2)
+error too many to unpack = ValueError: too many values to unpack (expected %1%2)
+error nothing above it = AttributeError: 'super' object has no attribute
+error nothing to give it = TypeError: %1() takes no arguments
+error nothing to split by = ValueError: empty separator
+error nothing to take out = ValueError: list.remove(x): x not in list
+error nothing to throw again = RuntimeError: No active exception to reraise
+error slice of another size = ValueError: attempt to assign sequence of size %1 to extended slice of size %2
+error the most of none = ValueError: %1() iterable argument is empty
+error too deep = RecursionError: maximum recursion depth exceeded%1
+error too large = OverflowError: Numerical result out of range
+error too large a quotient = OverflowError: integer division result too large for a float
+error too large for a decimal = OverflowError: int too large to convert to float
+error zero to a power below = ZeroDivisionError: zero to a negative power

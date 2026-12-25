@@ -6,6 +6,7 @@
 #include <vector>
 #include "Code.h"
 #include "Machine.h"
+#include "Values.h"
 
 /******************** PROGRAMS TO INSTRUCTIONS ***********************/
 /* A program's meaning (Code.h: a term of concepts under computing) made into instructions (Machine.h), whatever language it
@@ -702,6 +703,7 @@ struct ToMachine {
   }
   Var New(const std::string& n, const Kind& k, int count = 0, bool kept = false) {
     Var v{0, k, count, kept || (!cur && scopes.size() == 1)};
+    if (seen) { (*seen)[{within, MkSym(syms.Get(n))}].Join(SeenOf(k, count)); }
     Changed();
     if (k.nothing && !k.depth) { Fail(n + " can't be nothing"); }
     if (k.Struct() && !shapes[k.st].known) { Fail("what's in a " + shapes[k.st].name + " isn't known"); }
@@ -833,6 +835,39 @@ struct ToMachine {
       default: return {};
     }
   }
+  /* What each value is, for translating (Values.h Seen; Translate.h): by the body of the function it's in, 0 outside, and its term */
+  std::map<std::pair<uint32_t, uint32_t>, dyn::Seen>* seen = nullptr;
+  uint32_t within = 0;
+  dyn::Seen SeenOf(const Kind& k, int count) const {
+    dyn::Seen s;
+    if (count) { s.Add('l'); s.count = s.least = count; s.of = std::make_shared<dyn::Seen>(SeenOf(k, 0)); return s; }
+    if (IsRow(k)) { const Field& f = shapes[k.st].fields[0]; return SeenOf(f.kind, f.count); }
+    if (k.Pointer()) {
+      if (k.depth == 1 && k.st < 0 && !k.nothing && (k.prim == mach::I8 || k.prim == mach::U8)) { s.Add('s'); }  //PROBLEM: a pointer to one letter is taken for a text
+      else if (k.nothing) { s.Add('n'); }
+      else { s.Add('p'); s.of = std::make_shared<dyn::Seen>(SeenOf(k.At(), 0)); s.name = s.of->name; }
+      return s;
+    }
+    if (k.Struct()) { s.Add('o'); s.name = shapes[k.st].name; return s; }
+    if (k.nothing) { s.Add('u'); return s; }
+    s.Add(k.truth ? 't' : k.Decimal() ? 'd' : k.Char() ? 'c' : 'w');
+    s.bits = mach::SizeOf(k.prim) * 8;
+    s.nosign = k.prim == mach::U64 || k.prim == mach::U32 || k.prim == mach::U16 || k.prim == mach::U8;
+    return s;
+  }
+  void Look(uint32_t t) {
+    if (!seen || !err.empty() || seen->contains({within, t})) { return; }
+    const auto a = Args(t);
+    const Do d = What(t);
+    if (d == Do::ListOf || d == Do::Member || d == Do::MemberStarts || d == Do::None) { return; }
+    const Var* v = d == Do::Name ? Find(Raw(t)) : nullptr;
+    if (d == Do::Name && !v) { return; }
+    const Kind k = v ? v->kind : TypeOf(t);
+    if (!err.empty()) { return; }
+    (*seen)[{within, t}] = SeenOf(k, v ? v->count : 0);
+    if (d == Do::Before || d == Do::After) { for (uint32_t x : Args(a[0])) { if (terms.Get(x).k == TK::App || What(x) == Do::Name || What(x) == Do::Number) { Look(x); } } return; }
+    for (int i = d == Do::CallOf || d == Do::Converted ? 1 : 0; i < int(a.size()) && !(d == Do::MemberOf && i) && d != Do::SizeOfKind; i++) { Look(a[i]); }
+  }
   //A pointer to what can't change can't be put where it could be changed
   bool KeepsConst(const Kind& to, const Kind& from) { return !(to.Pointer() && from.Pointer() && from.cnst && !to.cnst) || Fail("this points to what can't change, so it needs a pointer that says so"); }
 
@@ -852,6 +887,7 @@ struct ToMachine {
     return true;
   }
   bool PointAt(uint32_t t) {  //a pointer to t onto the stack
+    Look(t);
     const auto a = Args(t);
     switch (What(t)) {
       case Do::Name: { const Var* v = Find(Raw(t)); if (!v) { return NoName(Raw(t)); } PointTo(*v); return true; }
@@ -883,6 +919,7 @@ struct ToMachine {
   }
 
   bool PlaceOf(uint32_t t, Place& p, bool indexed = true) {
+    Look(t);
     const auto a = Args(t);
     switch (What(t)) {
       case Do::Name: {
@@ -1108,6 +1145,7 @@ struct ToMachine {
 
   //t's value onto the stack
   bool Value(uint32_t t) {
+    Look(t);
     if (const auto n = Known(t)) { Literal(*n); return true; }
     if (!err.empty()) { return false; }
     const auto a = Args(t);
@@ -1255,6 +1293,7 @@ struct ToMachine {
   }
   //To l if t is true (when), or if it isn't
   bool Branch(uint32_t t, bool when, Label& l) {
+    Look(t);
     if (const auto n = Known(t)) { if ((*n != 0) == when) { Jump(mach::JMP, l); } return true; }
     if (!err.empty()) { return false; }
     const auto a = Args(t);
@@ -1732,6 +1771,7 @@ struct ToMachine {
   bool Function(uint32_t t) {
     const auto a = Args(t), ps = Args(a[2]);
     cur = &funcs.at(Raw(a[0]));
+    within = a[3];
     fn = {};
     last = prev = ret = -1;
     fn.name = Raw(a[0]);
@@ -1753,6 +1793,7 @@ struct ToMachine {
     if (ret >= 0) { Put(mach::STOL, ret); }
     if (fn.name == "main" && frommain && !cur->gives) { return Fail("main gives back an int"); }
     if (!Within(a[3])) { return false; }
+    within = 0;
     if (ret >= 0) { Put(mach::LOADL, ret); } else if (fn.gives) { Put(mach::PUSH, 0); }  //off its end: 0
     Put(mach::RET);
     Leave();
