@@ -293,12 +293,13 @@ struct Explain {
     for (int i = env.size() - 1; i >= 0; i--) { if (auto it = env[i].find(n); it != env[i].end()) { return &it->second; } }
     return nullptr;
   }
-  static bool IsTruth(uint32_t t) { static const std::set<std::string> T = {"equal-to", "unequal-to", "less-than", "more-than", "at-most", "at-least", "both-true", "either-true", "not-true", "always-true"}; return T.contains(Key(t)); }
+  static bool IsTruth(uint32_t t) { static const std::set<std::string> T = {"equal-to", "unequal-to", "less-than", "more-than", "at-most", "at-least", "both-true", "either-true", "not-true", "always-true", "never-true"}; return T.contains(Key(t)); }
   //A comparison as something at least 0, or 0; so: or not. false: it isn't one
   bool Compared(uint32_t t, bool& zero, Ex& e, bool& so) {
     const std::string k = Key(t);
     const std::vector<uint32_t> a = Args(t);
     so = true;
+    if (k == "never-true") { zero = true; so = false; e = Ex::Num(0); return true; }
     if (k == "always-true") { zero = true; e = Ex::Num(0); return true; }
     if (k == "both-true" || k == "either-true") { return false; }
     if (k == "not-true") { if (!Compared(a[0], zero, e, so)) { return false; } so = !so; return true; }
@@ -326,12 +327,13 @@ struct Explain {
     const std::string raw = CodeLang::Raw(t), k = Key(t);
     const std::vector<uint32_t> a = Args(t);
     if (!raw.empty()) {
-      if (std::isdigit((unsigned char)raw[0])) { return raw.size() < 19 ? Ex::Num(std::stoll(raw)) : Bad(); }
+      if (std::isdigit((unsigned char)raw[0])) { return raw.size() < 19 && std::ranges::all_of(raw, [](unsigned char c) { return std::isdigit(c); }) ? Ex::Num(std::stoll(raw)) : Bad(); }
       const auto* v = Find(raw);
       return v && *v ? **v : Bad();
     }
     if (IsTruth(t)) { return Ex::Num(Truth(t)); }
     if (k == "negative-of") { return Math::Scale(Value(a[0]), -1); }
+    if (k == "one-or-other") { return Value(a[Truth(a[0]) ? 1 : 2]); }
     if (k == "in-turn") { Value(a[0]); return Value(a[1]); }
     if (k == "value-before" || k == "value-after") {
       if (Key(a[0]) != "change-by") { return Bad(); }
@@ -344,7 +346,10 @@ struct Explain {
     const Ex x = Value(a[0]), y = Value(a[1]);
     return bad ? Ex::Num(0) : Op(k, x, y);
   }
-  static bool Plain64(uint32_t type) { return Key(type) == "signed-64"; }
+  //A whole number of the one size this function's numbers all have
+  std::string size = "signed-64";
+  bool Plain64(uint32_t type) const { return Key(type) == size; }
+  static int BitsOf(const std::string& k) { return k == "signed-64" ? 64 : k == "signed-32" ? 32 : 0; }
   Ex Call(const std::vector<uint32_t>& a) {
     const std::string f = CodeLang::Raw(a[0]);
     std::vector<Ex> v;
@@ -396,6 +401,12 @@ struct Explain {
     else if (k == "change-by") { const Ex v = Value(a[2]), x = Value(a[1]); if (!bad) { Set(a[1], Op(Key(a[0]), x, v)); } }
     else if (k == "if-then") { if (const bool so = Truth(a[0]); !bad && (so || a.size() > 2)) { Within(a[so ? 1 : 2]); } }
     else if (k == "while-loop" || k == "until-loop") { Loop(a[0], k == "until-loop", a[1], 0); }
+    else if (k == "do-then-while") {
+      std::map<std::string, int> ch;
+      if (!Changed(a[0], ch)) { bad = true; return; }
+      Within(a[0]);
+      Loop(a[1], false, a[0], 0);
+    }
     else if (k == "for-loop") { env.push_back({}); Do(a[0]); Loop(a[1], false, a[3], a[2]); env.pop_back(); }
     else if (k == "give-back") { ret = a.empty() ? Bad() : Value(a[0]); back = true; }
     else if (k == "do-nothing") {}
@@ -703,6 +714,8 @@ struct Explain {
     std::map<std::string, int> none;
     opq.clear(); names.clear(); least0.clear();
     self = f;
+    size = Key(d[1]);
+    if (!BitsOf(size)) { return 0; }
     last = 0;
     deep = work = 0;
     std::vector<Ex> ps;

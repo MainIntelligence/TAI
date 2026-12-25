@@ -1,3 +1,4 @@
+#include <array>
 #include <ctime>
 #include <chrono>
 #include <filesystem>
@@ -78,6 +79,17 @@ void RunParseTests(const std::string& path, bool verbose, Tally& t) {
   }
 }
 
+static std::string Folder(const std::string& file) { const size_t e = file.rfind('/'); return e == std::string::npos ? "." : file.substr(0, e); }
+//A test's language, after its mode: run C: ... ("" if it says none)
+static std::string TestLang(std::string& mode) { const size_t s = mode.find(' '); if (s == std::string::npos) { return ""; } const std::string l = mode.substr(s + 1); mode.resize(s); return l; }
+//C's sample programs: name, text, what gcc's own prints
+static std::vector<std::array<std::string, 3>> CSamples(const std::string& dir) {
+  std::vector<std::array<std::string, 3>> out;
+  auto all = [](const std::filesystem::path& p) { std::ifstream f(p); std::stringstream ss; ss << f.rdbuf(); return ss.str(); };
+  for (const auto& f : std::filesystem::directory_iterator(dir + "/c")) { if (f.path().extension() == ".c") { auto o = f.path(); out.push_back({f.path().string(), all(f.path()), all(o.replace_extension(".out"))}); } }
+  std::ranges::sort(out);
+  return out;
+}
 /* Data/code.txt: programs read into their meaning and written back (Code.h), and MILang's own benchmarks */
 void RunCodeTests(const std::string& dir, Tai& tai, Tally& t) {
   std::ifstream in(dir + "/code.txt");
@@ -92,7 +104,8 @@ void RunCodeTests(const std::string& dir, Tai& tai, Tally& t) {
     if (note || line.starts_with("/*")) { note = line.find("*/") == std::string::npos || line.find("*/") + 2 < line.size(); continue; }
     const size_t c = line.find(':'), arrow = line.rfind(" => ");
     if (line.empty() || line.starts_with("//") || c == std::string::npos) { continue; }
-    const std::string mode = line.substr(0, c), want = arrow == std::string::npos ? "" : trim(line.substr(arrow + 4));
+    std::string mode = line.substr(0, c);
+    const std::string want = arrow == std::string::npos ? "" : trim(line.substr(arrow + 4)), in_ = TestLang(mode);
     std::string src = trim(line.substr(c + 1, arrow == std::string::npos ? std::string::npos : arrow - c - 1)), lang = "MILang", to, got;
     TypeTree saved = tree;
     if (mode == "told" || mode == "across") {
@@ -104,6 +117,15 @@ void RunCodeTests(const std::string& dir, Tai& tai, Tally& t) {
       if (mode == "across") { const size_t e = src.rfind(" | "); to = src.substr(e + 3); src = src.substr(0, e); }
     }
     src = lines(src);
+    if (!in_.empty()) { lang = in_; }
+    if (mode == "valid") { got = tai.ValidCode(lang, src); t.Check(got == want, "code: " + line.substr(0, 100), "want: " + want + "\n  got:  " + got); continue; }
+    if (mode == "differs") {  //C against C++
+      const Tai::Differs d = tai.CodeDiffers("C", "C++", src);
+      for (const auto& x : {d.a, d.b}) { got += (got.empty() ? "" : " | ") + x.lang + (x.why.empty() ? " prints " + marked(x.out) : ": " + x.why); }
+      if (d.same) { got = "the same"; }
+      t.Check(got == want, "code: " + line.substr(0, 100), "want: " + want + "\n  got:  " + got);
+      continue;
+    }
     Program p = tai.ReadCode(lang, src);
     if (mode == "error") { got = p.err; }
     else if (!p.term) { got = p.err; }
@@ -130,6 +152,13 @@ void RunCodeTests(const std::string& dir, Tai& tai, Tally& t) {
     const std::string plain = tai.WriteCode("MILang", p);
     t.Check(p.term && bare(back) == bare(ss.str()) && !plain.empty(), "code: " + f.path().string() + " comes back the same but for spacing", p.err + tai.err + "\n" + back);
   }
+  for (const auto& [name, src, out] : CSamples(dir)) {
+    Program p = tai.ReadCode("C", src, dir + "/c");
+    const std::string back = tai.WriteCode("C", p);
+    p.marks.clear();
+    const std::string plain = tai.WriteCode("C", p);
+    t.Check(p.term && bare(back) == bare(src) && !plain.empty(), "code: " + name + " comes back the same but for spacing", p.err + tai.err + "\n" + back);
+  }
   auto nest = [&](const std::string& a, const std::string& m, const std::string& b, int n) { std::string s = m; for (int i = 0; i < n; i++) { s = a + s + b; } return s; };
   const std::clock_t t0 = std::clock();  //its own time: other tests run beside it
   const Program d1 = tai.ReadCode("MILang", "x = " + nest("(", "1", ")", 200) + ";"), d2 = tai.ReadCode("MILang", nest("if (a) { ", "x = 1;", " } else y = 2;", 60)), d3 = tai.ReadCode("MILang", "x = " + nest("(", "1", ")", 100000) + ";"), d4 = tai.ReadCode("MILang", "x = " + nest("", "1", " + 1", 100000) + ";");
@@ -154,9 +183,10 @@ void RunExplainTests(const std::string& dir, Tai& tai, Tally& t) {
     const std::string src = lines(CodeLang::Trim(line.substr(c + 1, arrow - c - 1))), want = CodeLang::Trim(line.substr(arrow + 4));
     const bool fr = mode.ends_with(" fr");
     if (fr) { mode.resize(mode.size() - 3); tai.Language("fr"); }
-    if (mode == "from") { const Program p = tai.ReadSteps(src); got = p.term ? tai.WriteCode("MILang", p) : "! " + p.err; if (got.empty()) { got = "! " + tai.err; } }
+    const std::string in_ = TestLang(mode), lang = in_.empty() ? "MILang" : in_;
+    if (mode == "from") { const Program p = tai.ReadSteps(src); got = p.term ? tai.WriteCode(lang, p) : "! " + p.err; if (got.empty()) { got = "! " + tai.err; } }
     else {
-      const Tai::Explained x = tai.ExplainCode(tai.ReadCode("MILang", src));
+      const Tai::Explained x = tai.ExplainCode(tai.ReadCode(lang, src));
       got = x.steps;
       if (mode == "comes") { got = ""; for (const std::string& s : x.comes) { got += s + "\n"; } }
       if (!x.err.empty()) { got = "! " + x.err; }
@@ -183,6 +213,17 @@ void RunExplainTests(const std::string& dir, Tai& tai, Tally& t) {
       t.Check(p.term && err.empty() && (p.term == tai.ReadCode("MILang", back).term), "explain: back from " + std::string(l) + ": " + marked(s).substr(0, 80), err + marked(said) + "\n  as: " + marked(back));
     }
   }
+  for (const char* l : {"en", "fr"}) {
+    tai.Language(l);
+    for (const auto& [name, src, out] : CSamples(dir)) {
+      const Program p = tai.ReadCode("C", src, dir + "/c");
+      std::string err;
+      Program q = tai.ReadSteps(tai.SayCode(p, err));
+      q.from = dir + "/c";
+      const std::string back = tai.WriteCode("C", q);
+      t.Check(p.term && err.empty() && p.term == tai.ReadCode("C", back, dir + "/c").term, "explain: back from " + std::string(l) + ": " + name, err + tai.err + "\n" + back);
+    }
+  }
   tai.Language("en");
 }
 void RunRunTests(const std::string& dir, Tai& tai, Tally& t) {
@@ -195,7 +236,8 @@ void RunRunTests(const std::string& dir, Tai& tai, Tally& t) {
     if (note || line.starts_with("/*")) { note = line.find("*/") == std::string::npos; continue; }
     const size_t c = line.find(':'), arrow = line.rfind(" => ");
     if (line.empty() || line.starts_with("//") || c == std::string::npos || arrow == std::string::npos) { continue; }
-    const std::string mode = line.substr(0, c), want = CodeLang::Trim(line.substr(arrow + 4));
+    std::string mode = line.substr(0, c);
+    const std::string want = CodeLang::Trim(line.substr(arrow + 4)), in_ = TestLang(mode);
     std::string src = arrow > c + 1 ? CodeLang::Trim(line.substr(c + 1, arrow - c - 1)) : "", lang = "MILang";
     mach::Limits lim;
     if (src.starts_with("[")) { lim.steps = std::stoull(src.substr(1)); src = CodeLang::Trim(src.substr(src.find(']') + 1)); }
@@ -207,6 +249,7 @@ void RunRunTests(const std::string& dir, Tai& tai, Tally& t) {
       lang = src.substr(a + 3, b - a - 3);
       src = src.substr(b + 3);
     }
+    if (!in_.empty()) { lang = in_; }
     const mach::Ran r = tai.RunCode(tai.ReadCode(lang, lines(src)), lim);
     const std::string got = r.ok ? marked(r.out) : (mode == "stops") == (r.steps > 0) ? r.err : (r.steps ? "stopped: " : "not run: ") + r.err;
     t.Check(got == want && (mode == "told" || r.ok == (mode == "run")), "run: " + line.substr(0, 100), "want: " + want + "\n  got:  " + got);
@@ -219,6 +262,10 @@ void RunRunTests(const std::string& dir, Tai& tai, Tally& t) {
     ss << b.rdbuf();
     const mach::Ran r = tai.RunCode(tai.ReadCode("MILang", ss.str()));
     t.Check(r.ok && r.out == want, "run: MILang/Bench/" + name + ".mi", r.err + r.out);
+  }
+  for (const auto& [name, src, out] : CSamples(dir)) {
+    const mach::Ran r = tai.RunCode(tai.ReadCode("C", src, dir + "/c"));
+    t.Check(r.ok && r.out == out, "run: " + name + " prints what it does built with gcc", r.err + r.out);
   }
   using namespace mach;
   auto dec = [](double d) { Word w[2]; std::memcpy(w, &d, 8); return std::pair(w[0], w[1]); };
@@ -1676,7 +1723,7 @@ int main(int argc, char** argv) {
       if (!in) { std::cerr << "can't open " << argv[i + 2] << "\n"; return 1; }
       std::stringstream ss;
       ss << in.rdbuf();
-      Program p = tai.ReadCode(lang, ss.str());
+      Program p = tai.ReadCode(lang, ss.str(), Folder(argv[i + 2]));
       if (i + 3 < argc) { p.marks.clear(); }  //the first way LANG2 says it
       if (!p.term) { std::cerr << argv[i + 2] << ": " << p.err << "\n"; return 1; }
       std::cout << TermStr(p.term) << "\n";
@@ -1685,12 +1732,29 @@ int main(int argc, char** argv) {
       if (out.empty()) { std::cerr << tai.err << "\n"; }
       return out.empty() ? 1 : 0;
     }
+    else if ((a == "-valid" && i + 2 < argc) || (a == "-differs" && i + 3 < argc)) {  //tai -valid C++ file: is it a program of that language? -differs C C++ file: what tells them apart in it
+      const bool two = a == "-differs";
+      const std::string file = argv[i + (two ? 3 : 2)];
+      std::ifstream in(file);
+      if (!in) { std::cerr << "can't open " << file << "\n"; return 1; }
+      std::stringstream ss;
+      ss << in.rdbuf();
+      if (!two) {
+        const std::string why = tai.ValidCode(argv[i + 1], ss.str(), Folder(file));
+        std::cout << (why.empty() ? "It's valid " + std::string(argv[i + 1]) + "." : "It isn't valid " + std::string(argv[i + 1]) + ": " + why) << "\n";
+        return !why.empty();
+      }
+      const Tai::Differs d = tai.CodeDiffers(argv[i + 1], argv[i + 2], ss.str(), Folder(file));
+      if (d.same) { std::cout << "Nothing in it tells them apart.\n"; return 0; }
+      for (const auto& c : {d.a, d.b}) { std::cout << c.lang << ": " << (c.why.empty() ? "it prints\n" + c.out : c.why + "\n"); }
+      return 0;
+    }
     else if (a == "-run" && i + 2 < argc) {  //tai -run MILang file.mi [-list]: what it prints; -list: its instructions first
       std::ifstream in(argv[i + 2]);
       if (!in) { std::cerr << "can't open " << argv[i + 2] << "\n"; return 1; }
       std::stringstream ss;
       ss << in.rdbuf();
-      const Program p = tai.ReadCode(argv[i + 1], ss.str());
+      const Program p = tai.ReadCode(argv[i + 1], ss.str(), Folder(argv[i + 2]));
       if (i + 3 < argc && std::string(argv[i + 3]) == "-list") { mach::Code c; std::vector<int> l; if (tai.MakeCode(p, c, l).empty()) { std::cout << mach::List(c) << "\n"; } }
       const mach::Ran r = tai.RunCode(p);
       std::cout << r.out << std::flush;
@@ -1711,7 +1775,7 @@ int main(int argc, char** argv) {
         if (s.empty()) { std::cerr << file << ": " << (p.err.empty() ? tai.err : p.err) << "\n"; }
         return s.empty();
       }
-      const Tai::Explained x = tai.ExplainCode(tai.ReadCode(lang, ss.str()));
+      const Tai::Explained x = tai.ExplainCode(tai.ReadCode(lang, ss.str(), Folder(file)));
       if (!x.err.empty()) { std::cerr << file << ": " << x.err << "\n"; }
       if (x.steps.empty() && !x.err.empty()) { return 1; }
       std::cout << x.steps << (x.comes.empty() ? "" : "\n");

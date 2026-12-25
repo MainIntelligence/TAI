@@ -1,0 +1,127 @@
+/* C's standard headers, as far as they're described: #include <stdio.h> brings in the part under it (Code.h LIBRARIES). A
+   row says what a function means; its name isn't reserved, so without the header, or as a variable, it's a name like any
+   other. A line that starts with "in it:" is a function given in the language itself, made part of a program that calls it */
+library: <stddef.h>
+type: size_t = unsigned-64
+type: ptrdiff_t = signed-64
+value 99: NULL = nowhere
+
+library: <stdbool.h>
+
+library: <stdint.h>
+type: int8_t = signed-8
+type: int16_t = signed-16
+type: int32_t = signed-32
+type: int64_t = signed-64
+type: uint8_t = unsigned-8
+type: uint16_t = unsigned-16
+type: uint32_t = unsigned-32
+type: uint64_t = unsigned-64
+type: intptr_t = signed-64
+type: uintptr_t = unsigned-64
+value 99: INT32_MAX = 2147483647
+value 99: UINT32_MAX = 4294967295u
+value 99: INT64_MAX = 9223372036854775807l
+value 99: UINT64_MAX = 18446744073709551615ul
+
+library: <limits.h>
+value 99: CHAR_BIT = 8
+value 99: CHAR_MAX = 127
+value 99: SCHAR_MAX = 127
+value 99: UCHAR_MAX = 255
+value 99: SHRT_MAX = 32767
+value 99: USHRT_MAX = 65535
+value 99: INT_MAX = 2147483647
+value 99: INT_MIN = kinded-difference-of(kinded-negative-of(2147483647), 1)
+value 99: UINT_MAX = 4294967295u
+value 99: LONG_MAX = 9223372036854775807l
+value 99: LONG_MIN = kinded-difference-of(kinded-negative-of(9223372036854775807l), 1l)
+value 99: ULONG_MAX = 18446744073709551615ul
+value 99: LLONG_MAX = 9223372036854775807l
+value 99: LLONG_MIN = kinded-difference-of(kinded-negative-of(9223372036854775807l), 1l)
+value 99: ULLONG_MAX = 18446744073709551615ul
+
+library: <float.h>
+value 99: DBL_MAX = 1.7976931348623157e+308
+value 99: DBL_EPSILON = 2.220446049250313e-16
+value 99: DBL_MIN = 2.2250738585072014e-308
+
+library: <stdio.h>
+type: size_t = unsigned-64
+value 99: NULL = nowhere
+value 99: EOF = kinded-negative-of(1)
+value 15: printf([F: value 1+,]) = print-by-form(F...)
+in it: int putchar(int c) { printf("%c", c); return (unsigned char)c; }
+in it: int puts(const char *s) { printf("%s\n", s); return 1; }
+
+library: <stdlib.h>
+type: size_t = unsigned-64
+value 99: NULL = nowhere
+value 99: EXIT_SUCCESS = 0
+value 99: EXIT_FAILURE = 1
+value 15: malloc([N: value 1]) = memory-asked-for(N)
+value 15: realloc([P: value 1], [N: value 1]) = memory-resized(P, N)
+step: free([P: value 1]) = memory-given-back(P)
+step: exit([V: value 1]) = stop-program(V)
+in it: void *calloc(size_t n, size_t each) { return n && each > 18446744073709551615ul / n ? NULL : malloc(n * each); }
+in it: int abs(int n) { return n < 0 ? -n : n; }
+in it: long labs(long n) { return n < 0 ? -n : n; }
+in it: int atoi(const char *s) { long n = 0; int less = 0; while (*s == ' ' || (*s >= 9 && *s <= 13)) s++; if (*s == '-' || *s == '+') less = *s++ == '-'; while (*s >= '0' && *s <= '9') n = n * 10 + (*s++ - '0'); return less ? -n : n; }
+
+library: <string.h>
+type: size_t = unsigned-64
+value 99: NULL = nowhere
+in it: size_t strlen(const char *s) { size_t n = 0; while (s[n]) n++; return n; }
+in it: int strcmp(const char *a, const char *b) { while (*a && *a == *b) { a++; b++; } return ((unsigned char)*a > (unsigned char)*b) - ((unsigned char)*a < (unsigned char)*b); }
+in it: int strncmp(const char *a, const char *b, size_t n) { for (; n; n--, a++, b++) { if (*a != *b) return (unsigned char)*a < (unsigned char)*b ? -1 : 1; if (!*a) return 0; } return 0; }
+in it: char *strcpy(char *to, const char *from) { char *p = to; while ((*p++ = *from++)) ; return to; }
+in it: char *strncpy(char *to, const char *from, size_t n) { size_t i = 0; for (; i < n && from[i]; i++) to[i] = from[i]; for (; i < n; i++) to[i] = 0; return to; }
+in it: char *strcat(char *to, const char *from) { strcpy(to + strlen(to), from); return to; }
+in it: char *strncat(char *to, const char *from, size_t n) { char *p = to + strlen(to); while (n-- && *from) *p++ = *from++; *p = 0; return to; }
+in it: char *strchr(const char *s, int c) { for (;; s++) { if (*s == (char)c) return (char *)s; if (!*s) return NULL; } }
+in it: char *strrchr(const char *s, int c) { const char *at = NULL; for (;; s++) { if (*s == (char)c) at = s; if (!*s) return (char *)at; } }
+in it: char *strstr(const char *s, const char *in) { size_t n = strlen(in); for (;; s++) { if (strncmp(s, in, n) == 0) return (char *)s; if (!*s) return NULL; } }
+in it: void *memset(void *p, int c, size_t n) { unsigned char *b = (unsigned char *)p; while (n--) *b++ = c; return p; }
+in it: void *memcpy(void *to, const void *from, size_t n) { unsigned char *a = (unsigned char *)to; const unsigned char *b = (const unsigned char *)from; while (n--) *a++ = *b++; return to; }
+in it: void *memmove(void *to, const void *from, size_t n) { unsigned char *a = (unsigned char *)to; const unsigned char *b = (const unsigned char *)from; if (a < b) { while (n--) *a++ = *b++; } else { while (n--) a[n] = b[n]; } return to; }
+in it: int memcmp(const void *x, const void *y, size_t n) { const unsigned char *a = (const unsigned char *)x; const unsigned char *b = (const unsigned char *)y; for (; n; n--, a++, b++) if (*a != *b) return *a < *b ? -1 : 1; return 0; }
+
+library: <ctype.h>
+in it: int isdigit(int c) { return c >= '0' && c <= '9'; }
+in it: int isupper(int c) { return c >= 'A' && c <= 'Z'; }
+in it: int islower(int c) { return c >= 'a' && c <= 'z'; }
+in it: int isalpha(int c) { return isupper(c) || islower(c); }
+in it: int isalnum(int c) { return isalpha(c) || isdigit(c); }
+in it: int isspace(int c) { return c == ' ' || (c >= 9 && c <= 13); }
+in it: int isprint(int c) { return c >= 32 && c < 127; }
+in it: int ispunct(int c) { return c > 32 && c < 127 && !isalnum(c); }
+in it: int isxdigit(int c) { return isdigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'); }
+in it: int toupper(int c) { return islower(c) ? c - 32 : c; }
+in it: int tolower(int c) { return isupper(c) ? c + 32 : c; }
+
+library: <math.h>
+value 99: M_PI = 3.141592653589793
+value 99: M_E = 2.718281828459045
+value 15: sqrt([X: value 1]) = square-root-of(X)
+value 15: cbrt([X: value 1]) = cube-root-of(X)
+value 15: floor([X: value 1]) = whole-below(X)
+value 15: ceil([X: value 1]) = whole-above(X)
+value 15: round([X: value 1]) = nearest-whole(X)
+value 15: trunc([X: value 1]) = whole-part-of(X)
+value 15: sin([X: value 1]) = sine-of(X)
+value 15: cos([X: value 1]) = cosine-of(X)
+value 15: tan([X: value 1]) = tangent-of(X)
+value 15: asin([X: value 1]) = arcsine-of(X)
+value 15: acos([X: value 1]) = arccosine-of(X)
+value 15: atan([X: value 1]) = arctangent-of(X)
+value 15: exp([X: value 1]) = exponential-of(X)
+value 15: log([X: value 1]) = logarithm-of(X)
+value 15: log2([X: value 1]) = logarithm-2-of(X)
+value 15: log10([X: value 1]) = logarithm-10-of(X)
+value 15: pow([X: value 1], [Y: value 1]) = decimal-power-of(X, Y)
+value 15: fmod([X: value 1], [Y: value 1]) = decimal-remainder-of(X, Y)
+value 15: atan2([Y: value 1], [X: value 1]) = angle-of(Y, X)
+value 15: hypot([X: value 1], [Y: value 1]) = longest-side-of(X, Y)
+in it: double fabs(double x) { return x <= 0 ? 0 - x : x; }
+in it: double fmax(double a, double b) { return a != a || a < b ? b : a; }
+in it: double fmin(double a, double b) { return a != a || b < a ? b : a; }

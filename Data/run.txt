@@ -99,3 +99,48 @@ error: 1 = 2; => line 1: only a variable, an element, a member or what a pointer
 //Sums with no end aren't sums that go round: it can't be done exactly, so it isn't
 told: Zed is a programming language. Zed uses periods. Zed uses indentation. | Zed | while (3 < 2)¶  print(1).¶print(5). => 5
 told: Zed is a programming language. Zed uses periods. Zed uses indentation. | Zed | print(1).¶print(1 + f(2)). => line 2: I have no way to do sum-of exactly as it's meant
+
+//C: numbers of their sizes, memory asked for, texts printed by a form. The programs in Data/c print what gcc's do
+stops C: int main() { int x = 2147483647; x++; } => line 1, in main: a number came to more than its 32 bits hold, and what's then isn't defined
+stops C: int main() { int x = 1, y = 0; return x / y; } => line 1, in main: it divided by zero
+stops C: int main() { int x = 1, n = 40; return x << n; } => line 1, in main: it moved the bits of a 32-bit number by 40, and what's then isn't defined
+stops C: int main() { int a[3] = {1}; int i = 3; return a[i]; } => line 1, in main: place 3 is outside a, which has 3 (0 to 2)
+stops C: int main() { int a[2][3]; int j = 3; a[0][j] = 1; } => line 1, in main: place 3 is outside an array, which has 3 (0 to 2)
+error C: int main() { int *p = NULL; return 0; } => line 1: there's no NULL: it's in <stddef.h>
+stops C: #include <stdlib.h>¶int main() { int *p = NULL; return *p; } => line 2, in main: it used a pointer to nowhere
+stops C: #include <stdlib.h>¶int main() { int *p = malloc(8); free(p); return *p; } => line 2, in main: it used a pointer to something that's gone
+stops C: #include <stdlib.h>¶int main() { int *p = malloc(8); free(p); free(p); } => line 2, in main: it gave back the same memory twice
+stops C: #include <stdlib.h>¶int main() { int x, *p = &x; free(p); } => line 2, in main: it gave back memory it never asked for
+stops C: #include <stdlib.h>¶int main() { int *p = malloc(8); free(p + 1); } => line 2, in main: it gave back memory it never asked for
+stops C: #include <stdlib.h>¶int main() { int *p = malloc(8); p[2] = 1; } => line 2, in main: it used a pointer outside the memory it asked for: at byte 8 of its 8
+stops C: #include <stdlib.h>¶int main() { for (;;) malloc(1000000); } => line 2, in main: it used up the 16777216 bytes it may have
+stops C: #include <stdlib.h>¶int main() { int *p = malloc(99999999999); } => line 2, in main: it used up the 16777216 bytes it may have
+stops C: int *f() { int x = 1; return &x; } int main() { return *f(); } => line 1, in main: it used a pointer to something that's gone
+stops C: int f(int n) { return f(n + 1); } int main() { return f(0); } => line 1, in f: its calls went 1048576 deep
+stops C: int main() { double d = 1e30; int x = d; } => line 1, in main: a decimal is too big to be a whole number
+stops C: int main() { char *s = "a"; s[0] = 'b'; } => line 1, in main: it tried to change a text that can't change
+run C: #include <stdio.h>¶int main() { unsigned x = 0; x--; printf("%u\n", x); } => 4294967295
+run C: #include <stdio.h>¶#include <stdlib.h>¶int main() { puts("a"); exit(3); puts("b"); } => a
+run C: #include <stdio.h>¶int x; int x = 4; int main() { printf("%d", x); } => 4 
+error C: #include <stdio.h>¶int main() { printf("%d\n", 1.5); } => line 2: %d prints a 32-bit number, and what it's given is a decimal: what's then isn't defined
+error C: #include <stdio.h>¶int main() { printf("%s\n", 3); } => line 2: %s prints a text, and what it's given is a 32-bit number: what's then isn't defined
+error C: #include <stdio.h>¶int main() { printf("%d\n"); } => line 2: %d has nothing to print
+error C: #include <stdio.h>¶int main() { printf("%n", 3); } => line 2: I don't know how to print by %n
+error C: #include <stdio.h>¶int main() { char s[3] = "%d"; printf(s, 3); } => line 2: how to print has to be told by a text that's there, not one worked out
+error C: int main() { printf("a"); } => line 1: there's no function printf: it's in <stdio.h>
+error C: int f(int); int main() { return f(1); } => f is told of, but never what it does
+error C: int f() { return 1; } => there's no main, where it would start
+error C: int main() { int x = "a"; } => line 1: a pointer isn't a number
+error C: int main() { double d = 1; int *p = &d; } => line 1: it needs a pointer to 32-bit number, and a pointer to decimal isn't one unless it's told to be: (... *)
+error C: struct P { int x; }; int main() { struct Q q; } => line 1: there's no type Q
+error C: int main() { int n = 3; int a[n]; } => line 1: an array's length has to be a number known beforehand, above 0
+error C: int main() { switch (1) { case 1: ; case 1: ; } } => line 1: there are two for 1
+error C: void f() { } int main() { int x = f(); } => line 1: there's no value there
+error C: int main() { double d = 1; return d % 2; } => line 1: that's only done to whole numbers, not decimals
+error C: int main() { int x = 1; return *x; } => line 1: only a pointer has something at it
+error C: int f(void); double f(void); int main() { return 0; } => line 1: f was told of as something else
+
+//A library's name used for something else; without its header, printf is only a name
+run C: #include <stdio.h>¶#include <math.h>¶int main() { int log = 3; printf("%d %.1f\n", log, pow(2, log)); } => 3 8.0
+run C: #include <stdio.h>¶int sqrt(int n) { return n * 2; } int main() { printf("%d\n", sqrt(4)); } => 8
+run C: #include <stdio.h>¶int main() { for (int i = 0; ; i++) { switch (i) { case 0: continue; case 3: break; default: printf("%d.", i); } if (i > 2) break; } } => 1.2.

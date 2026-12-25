@@ -1,5 +1,6 @@
 #pragma once
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -16,6 +17,8 @@
                     use is checked: outside the block, or a block that's gone, and it stops
      LIMITS         steps, memory, calls within calls, bytes printed: counted, not timed, so it always stops at the same place
      EFFECTS        none but printing, which is given back as text
+     ASKED FOR      memory asked for while running (ALLOC) is a block too, counted, until it's given back
+     UNDEFINED      arithmetic by type (ADDT ...) stops where a number with a sign doesn't fit, as C leaves that undefined
    Numbers are 64 bits and go round past the end. Knows nothing of TAI: it's only given instructions */
 namespace mach {
 
@@ -27,7 +30,8 @@ inline int SizeOf(int t) { static constexpr int S[] = {8, 8, 4, 4, 2, 2, 1, 1, 8
 /* INSTRUCTIONS: name, operands, how many values it takes from the stack and leaves there
      operands   n a number, N one of 64 bits (two words), + one above 0, j where to go in this function's code,
                 g a global l a local of one value, G L any, A B a global, local array of values, P Q a global, local pointer,
-                t a type, f a function, s a text, k a place on the stack (1 is the top)
+                t a type, i one of whole numbers, f a function, s a text, F a text that says how to print one value (%5.2f),
+                m, M which of MATHS, MATHS2, k a place on the stack (1 is the top)
    Compare and jump, in an order where k ^ 1 is the opposite; V: with a number; LV: a local with a number */
 #define MACHINE_OPS(X) \
   X(NOP, "", 0, 0) X(QUIT, "", 0, 0) X(RET, "", 0, 0) X(CALL, "f", 0, 0) \
@@ -51,7 +55,11 @@ inline int SizeOf(int t) { static constexpr int S[] = {8, 8, 4, 4, 2, 2, 1, 1, 8
   X(NEG, "", 1, 1) X(NOT, "", 1, 1) X(FLIP, "", 1, 1) \
   X(FADD, "", 2, 1) X(FSUB, "", 2, 1) X(FMUL, "", 2, 1) X(FDIV, "", 2, 1) X(FNEG, "", 1, 1) \
   X(FEQ, "", 2, 1) X(FLT, "", 2, 1) X(FLE, "", 2, 1) X(TOF, "", 1, 1) X(TOI, "", 1, 1)  /*decimals, 64 bits of one*/ \
-  X(OUTV, "", 1, 0) X(OUTC, "", 1, 0) X(OUTS, "", 1, 0) X(OUTF, "", 1, 0)
+  X(ADDT, "i", 2, 1) X(SUBT, "i", 2, 1) X(MULT, "i", 2, 1) X(DIVT, "i", 2, 1) X(REMT, "i", 2, 1) \
+  X(SHLT, "i", 2, 1) X(SHRT, "i", 2, 1) X(NEGT, "i", 1, 1)                          /*checked, as wide as the type*/ \
+  X(LTU, "", 2, 1) X(GEU, "", 2, 1) X(GTU, "", 2, 1) X(LEU, "", 2, 1) X(CONV, "tt", 1, 1)  /*without a sign; from, to*/ \
+  X(ALLOC, "", 1, 1) X(FREE, "", 1, 0) X(RESIZE, "", 2, 1) X(MATH, "m", 1, 1) X(MATH2, "M", 2, 1) \
+  X(OUTV, "", 1, 0) X(OUTC, "", 1, 0) X(OUTS, "", 1, 0) X(OUTF, "", 1, 0) X(OUTBY, "F", 1, 0)
 
 enum Op : Word {
 #define X(id, args, in, out) id,
@@ -65,6 +73,20 @@ inline constexpr OpInfo INFO[] = {
   MACHINE_OPS(X)
 #undef X
 };
+
+enum Maths { SQRT, CBRT, FLOOR, CEIL, ROUND, TRUNC, SIN, COS, TAN, ASIN, ACOS, ATAN, EXP, LOG, LOG2, LOG10, MATHS };
+enum Maths2 { POW, FMOD, ATAN2, HYPOT, MATHS2 };
+
+//%-05.2f: flags, how wide, how exact, and what: one value's, nothing else in it
+inline bool IsForm(const std::string& f) {
+  size_t i = 1;
+  auto digits = [&]() { const size_t b = i; while (i < f.size() && f[i] >= '0' && f[i] <= '9') { i++; } return i - b <= 3; };
+  if (f.empty() || f[0] != '%') { return false; }
+  while (i < f.size() && i < 6 && std::strchr("-+ #0", f[i])) { i++; }
+  if (!digits()) { return false; }
+  if (i < f.size() && f[i] == '.') { i++; if (!digits()) { return false; } }
+  return i + 1 == f.size() && std::strchr("duxXocsfFeEgG", f[i]);
+}
 
 //A variable, in its call's memory (or the globals')
 struct Object {
@@ -166,6 +188,10 @@ inline std::string Check(Code& c) {
           case 'P': ok = pointer(c.globals, v); break;
           case 'Q': ok = pointer(f.objs, v); break;
           case 't': ok = v >= 0 && v < TYPES; break;
+          case 'i': ok = v >= 0 && v < F64; break;
+          case 'm': ok = v >= 0 && v < MATHS; break;
+          case 'M': ok = v >= 0 && v < MATHS2; break;
+          case 'F': ok = v >= 0 && v < c.texts.size() && IsForm(c.texts[v]); break;
           case 'f': ok = v >= 0 && v < int(c.funcs.size()) - 1; break;  //never the start
           case 's': ok = v >= 0 && v < c.texts.size(); break;
           case 'k': ok = v > 0; break;
@@ -223,7 +249,8 @@ inline std::string List(const Code& c) {
         else if (std::strchr("lLBQ", *a)) { s += " " + f.objs[v].name; }
         else if (*a == 'f') { s += " " + c.funcs[v].name; }
         else if (*a == 'j') { s += " @" + std::to_string(v); }
-        else if (*a == 't') { static const char* const T[] = {"i64", "u64", "i32", "u32", "i16", "u16", "i8", "u8", "f64", "f32"}; s += std::string(" ") + T[v]; }
+        else if (*a == 'F') { s += " " + c.texts[v]; }
+        else if (*a == 't' || *a == 'i') { static const char* const T[] = {"i64", "u64", "i32", "u32", "i16", "u16", "i8", "u8", "f64", "f32"}; s += std::string(" ") + T[v]; }
         else { s += " " + std::to_string(v); }
       }
       s += "\n";
@@ -246,7 +273,7 @@ struct Block {
 };
 inline int64_t PointerTo(uint32_t block, uint32_t use) { return int64_t(use) << (POS_BITS + BLOCK_BITS) | int64_t(block) << POS_BITS | BIAS; }
 
-enum Fault : uint8_t { NONE, INDEX, POINTER, FIXED, ZERO, FAR, STEPS, MEMORY, CALLS, BLOCKS, PRINTED, NODIGITS };
+enum Fault : uint8_t { NONE, INDEX, POINTER, FIXED, ZERO, FAR, STEPS, MEMORY, CALLS, BLOCKS, PRINTED, NODIGITS, OVER, SHIFT, NOTASKED, TWICE };
 
 [[gnu::always_inline]] inline int64_t Fetch(int t, const uint8_t* p) {
   switch (t) {
@@ -276,6 +303,54 @@ inline int64_t Mul(int64_t a, int64_t b) { return int64_t(uint64_t(a) * uint64_t
 inline double Dec(int64_t v) { double d; std::memcpy(&d, &v, 8); return d; }
 inline int64_t Bits(double d) { int64_t v; std::memcpy(&v, &d, 8); return v; }
 
+//v, one of a type, as another. bad: it can't be
+inline int64_t Convert(int from, int to, int64_t v, bool& bad) {
+  if (from == to) { return v; }
+  if (from >= F64) {
+    const double d = Dec(v);
+    if (to == F64) { return v; }
+    if (to == F32) { return Bits(double(float(d))); }
+    const double t = std::trunc(d);
+    static constexpr double LO[] = {-0x1p63, 0, -0x1p31, 0, -0x1p15, 0, -0x1p7, 0}, HI[] = {0x1p63, 0x1p64, 0x1p31, 0x1p32, 0x1p15, 0x1p16, 0x1p7, 0x1p8};
+    if (!(t >= LO[to] && t < HI[to])) { bad = true; return 0; }
+    return to == U64 ? int64_t(uint64_t(t)) : int64_t(t);
+  }
+  if (to >= F64) { return from == U64 ? to == F64 ? Bits(double(uint64_t(v))) : Bits(double(float(uint64_t(v)))) : to == F64 ? Bits(double(v)) : Bits(double(float(v))); }
+  uint8_t b[8];
+  Put(to, b, v);
+  return Fetch(to, b);
+}
+//a and b, both of type t, put together as wide as t is. Without a sign it goes round; with one, bad if it doesn't fit
+template<Op O> [[gnu::always_inline]] inline int64_t Typed(int t, int64_t a, int64_t b, Fault& bad) {
+  if constexpr (O == SHLT || O == SHRT) {
+    const int wide = SizeOf(t) * 8;
+    if (uint64_t(b) >= uint64_t(wide)) [[unlikely]] { bad = SHIFT; return 0; }
+    if (O == SHRT) { return t == U64 ? int64_t(uint64_t(a) >> b) : a >> b; }
+    const int64_t v = int64_t(uint64_t(a) << b);
+    return t == I32 ? int64_t(int32_t(v)) : t == U32 ? int64_t(uint32_t(v)) : v;
+  }
+  if constexpr (O == DIVT || O == REMT) {
+    if (!b) [[unlikely]] { bad = ZERO; return 0; }
+    if (t == U64) { return int64_t(O == DIVT ? uint64_t(a) / uint64_t(b) : uint64_t(a) % uint64_t(b)); }
+    if (b == -1) { if (a == (t == I32 ? INT32_MIN : INT64_MIN)) { bad = OVER; return 0; } return O == DIVT ? -a : 0; }
+    return O == DIVT ? a / b : a % b;
+  }
+  int64_t v;
+  const bool past = O == ADDT ? __builtin_add_overflow(a, b, &v) : O == SUBT ? __builtin_sub_overflow(a, b, &v) : __builtin_mul_overflow(a, b, &v);
+  if (t == I32) { if (past || v != int32_t(v)) [[unlikely]] { bad = OVER; } return v; }
+  if (t == I64) { if (past) [[unlikely]] { bad = OVER; } return v; }
+  return t == U32 ? int64_t(uint32_t(v)) : v;
+}
+inline double Maths1(int f, double x) {
+  switch (f) {
+    case SQRT: return std::sqrt(x); case CBRT: return std::cbrt(x); case FLOOR: return std::floor(x); case CEIL: return std::ceil(x);
+    case ROUND: return std::round(x); case TRUNC: return std::trunc(x); case SIN: return std::sin(x); case COS: return std::cos(x);
+    case TAN: return std::tan(x); case ASIN: return std::asin(x); case ACOS: return std::acos(x); case ATAN: return std::atan(x);
+    case EXP: return std::exp(x); case LOG: return std::log(x); case LOG2: return std::log2(x); default: return std::log10(x);
+  }
+}
+inline double MathsOf2(int f, double x, double y) { return f == POW ? std::pow(x, y) : f == FMOD ? std::fmod(x, y) : f == ATAN2 ? std::atan2(x, y) : std::hypot(x, y); }
+
 struct Slot { int off, type, count, size; };
 struct Frame {  //a call to go back to
   const Word* ip;
@@ -299,6 +374,11 @@ struct Machine {
   std::vector<Block> blocks;              //1 on: 0 is nowhere
   std::vector<Object> named;              //the texts, for errors
   std::vector<Frame> calls;
+  std::vector<Block> heap;                //memory asked for: numbered down from the last block there can be
+  std::vector<int> spare;                 //those given back, to use again
+  std::vector<std::unique_ptr<uint8_t, decltype(&std::free)>> own;  //what's in them
+  int64_t asked = 0;                      //bytes
+  Object some{.name = "the memory it asked for"};
 
   Machine(const Code& code, const Limits& l) : c(code), lim(l) {}
 
@@ -308,6 +388,33 @@ struct Machine {
     return s;
   }
   int64_t Fixed(uint8_t* base, int size, bool fixed, const Object* o) { blocks.push_back({base, size, 0, fixed, o}); return PointerTo(blocks.size() - 1, 0); }
+
+  //n bytes of its own, all 0: a pointer to them, 0 if it can't have them
+  int64_t Ask(int64_t n, uint32_t nb) {
+    if (n < 0 || n > MOST_BYTES || asked + n + 16 > lim.memory) { return 0; }
+    if (spare.empty()) {
+      if (nb + heap.size() + 1 >= MOST_BLOCKS) { return 0; }
+      spare.push_back(heap.size());
+      heap.emplace_back();
+      own.emplace_back(nullptr, &std::free);
+    }
+    const int k = spare.back();
+    uint8_t* p = (uint8_t*)std::calloc(n + 1, 1);
+    if (!p) { return 0; }
+    spare.pop_back();
+    own[k].reset(p);
+    asked += n + 16;  //so that many of nothing are something
+    heap[k] = {p, int(n), heap[k].use % USES + 1, false, &some};
+    return PointerTo(MOST_BLOCKS - 1 - k, heap[k].use);
+  }
+  //Which of the memory asked for p is the start of: -1 none, -2 what's been given back
+  int Asked(int64_t p) const {
+    const int64_t k = MOST_BLOCKS - 1 - (int64_t(uint64_t(p) >> POS_BITS) & (MOST_BLOCKS - 1));
+    if (k >= heap.size() || (p & (BIAS * 2 - 1)) != BIAS) { return -1; }
+    return heap[k].base && uint64_t(p) >> (POS_BITS + BLOCK_BITS) == heap[k].use ? k : -2;
+  }
+  void Give(int k) { asked -= heap[k].size + 16; own[k].reset(); heap[k].base = nullptr; heap[k].size = -1; spare.push_back(k); }
+  const Block* BlockOf(uint32_t b, uint32_t nb) const { return b < nb ? &blocks[b] : b > MOST_BLOCKS - 1 - heap.size() ? &heap[MOST_BLOCKS - 1 - b] : &blocks[0]; }
 
   Ran Run() {
     if (c.gsize + c.funcs.back().size > lim.memory) { ran.err = "its variables need more than the " + std::to_string(lim.memory) + " bytes it may have"; return ran; }
@@ -339,6 +446,8 @@ struct Machine {
     const Slot* ls = slots[fn].data();
     Block* bk = blocks.data();
     uint32_t nb = blocks.size();            //blocks there are now (those after it have been, and are gone)
+    const Block* hk = heap.data();          //memory asked for: from hb on, backwards
+    uint32_t hb = MOST_BLOCKS;
     uint64_t left = lim.steps;
     Fault fault = NONE;
     int64_t fa = 0, fb = 0;                 //what it was about
@@ -353,7 +462,7 @@ struct Machine {
         const int64_t p_ = ptr; \
         const uint32_t b_ = uint32_t(p_ >> POS_BITS) & (MOST_BLOCKS - 1); \
         const int64_t o_ = (p_ & (BIAS * 2 - 1)) - BIAS + (more); \
-        const Block* k_ = bk + (b_ < nb ? b_ : 0); \
+        const Block* k_ = b_ < nb ? bk + b_ : b_ >= hb ? hk + (MOST_BLOCKS - 1 - b_) : bk; \
         if (o_ < 0 || o_ + (n) > k_->size || uint64_t(p_) >> (POS_BITS + BLOCK_BITS) != k_->use) [[unlikely]] { STOP_AT(POINTER, p_, more, nullptr) } \
         if ((write) && k_->fixed) [[unlikely]] { STOP_AT(FIXED, 0, 0, nullptr) } \
         var = k_->base + o_; }
@@ -433,7 +542,7 @@ struct Machine {
           int64_t p;
           std::memcpy(&p, lb + s.off - 8, 8);
           if (!p) {
-            if (nb >= MOST_BLOCKS) [[unlikely]] { STOP_AT(BLOCKS, 0, 0, nullptr) }
+            if (nb >= hb - 1) [[unlikely]] { STOP_AT(BLOCKS, 0, 0, nullptr) }
             if (nb == blocks.size()) { blocks.emplace_back(); bk = blocks.data(); }
             Block& b = bk[nb];
             b = {lb + s.off, s.size, b.use % USES + 1, false, &funcs[fn].objs[k]};
@@ -497,13 +606,79 @@ struct Machine {
         case TOF: sp[-1] = Bits(double(sp[-1])); break;
         case TOI: { const double d = Dec(sp[-1]); if (!(d >= -0x1p63 && d < 0x1p63)) [[unlikely]] { STOP_AT(NODIGITS, 0, 0, nullptr) } sp[-1] = int64_t(d); } break;
 
+        #define TYPED(O) case O: { const int t = *ip++; const int64_t b = *--sp; Fault f = NONE; sp[-1] = Typed<O>(t, sp[-1], b, f); if (f != NONE) [[unlikely]] { STOP_AT(f, t, b, nullptr) } } break;
+        TYPED(ADDT) TYPED(SUBT) TYPED(MULT) TYPED(DIVT) TYPED(REMT) TYPED(SHLT) TYPED(SHRT)
+        #undef TYPED
+        case NEGT: { const int t = *ip++; Fault f = NONE; sp[-1] = Typed<SUBT>(t, 0, sp[-1], f); if (f != NONE) [[unlikely]] { STOP_AT(f, t, 0, nullptr) } } break;
+        case LTU: BIN(uint64_t(a) < uint64_t(b))
+        case GEU: BIN(uint64_t(a) >= uint64_t(b))
+        case GTU: BIN(uint64_t(a) > uint64_t(b))
+        case LEU: BIN(uint64_t(a) <= uint64_t(b))
+        case CONV: { const int f = *ip++, t = *ip++; bool bad = false; sp[-1] = Convert(f, t, sp[-1], bad); if (bad) [[unlikely]] { STOP_AT(NODIGITS, 0, 0, nullptr) } } break;
+        case MATH: { const int f = *ip++; sp[-1] = Bits(Maths1(f, Dec(sp[-1]))); } break;
+        case MATH2: { const int f = *ip++; --sp; sp[-1] = Bits(MathsOf2(f, Dec(sp[-1]), Dec(*sp))); } break;
+        case ALLOC: {
+          SPEND(uint64_t(sp[-1]) < MOST_BYTES ? sp[-1] : 0)
+          const int64_t p = Ask(sp[-1], nb);
+          if (!p) [[unlikely]] { STOP_AT(MEMORY, 0, 0, nullptr) }
+          sp[-1] = p;
+          hk = heap.data();
+          hb = MOST_BLOCKS - heap.size();
+        } break;
+        case FREE: {
+          const int64_t p = *--sp;
+          if (!p) { break; }
+          const int k = Asked(p);
+          if (k < 0) [[unlikely]] { STOP_AT(k == -2 ? TWICE : NOTASKED, 0, 0, nullptr) }
+          Give(k);
+        } break;
+        case RESIZE: {
+          const int64_t n = *--sp, p = sp[-1];
+          const int k = p ? Asked(p) : 0;
+          if (k < 0) [[unlikely]] { STOP_AT(k == -2 ? TWICE : NOTASKED, 0, 0, nullptr) }
+          SPEND(uint64_t(n) < MOST_BYTES ? n : 0)
+          const int64_t q = Ask(n, nb);
+          if (!q) [[unlikely]] { STOP_AT(MEMORY, 0, 0, nullptr) }
+          if (p) { std::memcpy(heap[Asked(q)].base, heap[k].base, std::min<int64_t>(n, heap[k].size)); Give(k); }
+          sp[-1] = q;
+          hk = heap.data();
+          hb = MOST_BLOCKS - heap.size();
+        } break;
+        case OUTBY: {  //one value, as a form says
+          const std::string& f = c.texts[*ip++];
+          const char what = f.back();
+          char b[1500];  //the longest decimal, 999 wide
+          if (what == 's') {
+            const int64_t p = *--sp;
+            PLACE(from, p, 0, 1, false)
+            const Block* k = BlockOf(uint32_t(p >> POS_BITS) & (MOST_BLOCKS - 1), nb);
+            const size_t dot = f.find('.');
+            const int64_t room = k->base + k->size - from, most = dot == std::string::npos ? room : std::min<int64_t>(room, std::atoi(f.c_str() + dot + 1));
+            const int64_t n = strnlen((const char*)from, most);
+            SPEND(n)
+            if (n == room) [[unlikely]] { STOP_AT(POINTER, p, n, nullptr) }
+            const bool left = f.find('-') != std::string::npos;
+            size_t i = 1;
+            while (std::strchr("-+ #0", f[i])) { i++; }
+            const int64_t wide = std::atoi(f.c_str() + i) - n;
+            if (wide > 0 && !left) { out.append(wide, ' '); }
+            out.append((const char*)from, std::min<int64_t>(n, lim.printed + 1));
+            if (wide > 0 && left) { out.append(wide, ' '); }
+          }
+          else {
+            const std::string h = f.substr(0, f.size() - 1) + (std::strchr("duxXo", what) ? "ll" : "") + what;
+            const int n = what == 'c' ? std::snprintf(b, sizeof(b), h.c_str(), int(*--sp)) : std::strchr("duxXo", what) ? std::snprintf(b, sizeof(b), h.c_str(), (long long)*--sp) : std::snprintf(b, sizeof(b), h.c_str(), Dec(*--sp));
+            out.append(b, std::clamp<int>(n, 0, sizeof(b) - 1));
+          }
+          if (out.size() > lim.printed) [[unlikely]] { STOP_AT(PRINTED, 0, 0, nullptr) }
+        } break;
         case OUTV: { out += std::to_string(*--sp); out += '\n'; if (out.size() > lim.printed) [[unlikely]] { STOP_AT(PRINTED, 0, 0, nullptr) } } break;
         case OUTC: { out += char(*--sp); if (out.size() > lim.printed) [[unlikely]] { STOP_AT(PRINTED, 0, 0, nullptr) } } break;
         case OUTF: { char b[40]; std::snprintf(b, sizeof(b), "%.17g\n", Dec(*--sp)); out += b; if (out.size() > lim.printed) [[unlikely]] { STOP_AT(PRINTED, 0, 0, nullptr) } } break;
         case OUTS: {  //up to its 0, which has to be in the block
           --sp;
           PLACE(p, *sp, 0, 1, false)
-          const Block& b = bk[uint32_t(*sp >> POS_BITS) & (MOST_BLOCKS - 1)];
+          const Block& b = *BlockOf(uint32_t(*sp >> POS_BITS) & (MOST_BLOCKS - 1), nb);
           const int64_t room = b.base + b.size - p;
           const int64_t n = strnlen((const char*)p, room);
           SPEND(n)
@@ -542,8 +717,9 @@ struct Machine {
         const uint32_t k = uint32_t(a >> POS_BITS) & (MOST_BLOCKS - 1);
         const int64_t off = (a & (BIAS * 2 - 1)) - BIAS + b;
         if (k == 0) { return "it used a pointer to nowhere"; }
-        if (k >= nb || uint64_t(a) >> (POS_BITS + BLOCK_BITS) != blocks[k].use) { return "it used a pointer to something that's gone"; }
-        return "it used a pointer outside " + blocks[k].obj->name + ": " + (off < 0 ? n(-off) + " bytes before its start" : "at byte " + n(off) + " of its " + n(blocks[k].size));
+        const Block* at = BlockOf(k, nb);
+        if (at == &blocks[0] || uint64_t(a) >> (POS_BITS + BLOCK_BITS) != at->use || !at->base) { return "it used a pointer to something that's gone"; }
+        return "it used a pointer outside " + at->obj->name + ": " + (off < 0 ? n(-off) + " bytes before its start" : "at byte " + n(off) + " of its " + n(at->size));
       }
       case FIXED: return "it tried to change a text that can't change";
       case ZERO: return "it divided by zero";
@@ -554,6 +730,10 @@ struct Machine {
       case BLOCKS: return "it pointed to too many things at once";
       case PRINTED: return "it printed more than the " + n(lim.printed) + " bytes it may";
       case NODIGITS: return "a decimal is too big to be a whole number";
+      case OVER: return "a number came to more than its " + n(SizeOf(a) * 8) + " bits hold, and what's then isn't defined";
+      case SHIFT: return "it moved the bits of a " + n(SizeOf(a) * 8) + "-bit number by " + n(b) + ", and what's then isn't defined";
+      case NOTASKED: return "it gave back memory it never asked for";
+      case TWICE: return "it gave back the same memory twice";
       default: return "";
     }
   }

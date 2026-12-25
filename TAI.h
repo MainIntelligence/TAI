@@ -1987,14 +1987,15 @@ struct Tai {
   }
 
   /* A program's text read into its meaning, with how it was written beside it (Code.h); err says where and why when it can't be */
-  Program ReadCode(const std::string& lang, const std::string& text) {
+  //from: the folder it's in, for files it includes
+  Program ReadCode(const std::string& lang, const std::string& text, const std::string& from = "") {
     Program p;
     p.lang = lang;
     const uint32_t n = LanguageNode(lang);
     CodeLang c;
     if (!n) { p.err = lang + " isn't a computer language it knows"; }
     else if (!c.Load(dir, n)) { p.err = c.err; }
-    else { p = c.ReadText(text); }
+    else { p = c.ReadText(text, from); }
     if (!p.err.empty()) { Fail(false, p.err); }
     return p;
   }
@@ -2006,9 +2007,10 @@ struct Tai {
     if (!c.Load(dir, n)) { Fail(false, c.err); return ""; }
     if (p.lang.empty()) { p.term = c.Named(p.term, false); }  //from steps said (ReadSteps): plus is this language's own
     if (p.lang != c.name) { p.marks.clear(); }  //PROBLEM: comments are lost, their places being the first language's
+    c.careful = p.lang != c.name;
     std::string s = c.WriteText(p);
     if (!c.err.empty()) { Fail(false, c.err); return ""; }
-    if (const Program back = c.ReadText(s); back.term != p.term) { Fail(false, "it would be read as something else" + (back.err.empty() ? "" : ": " + back.err)); return ""; }
+    if (const Program back = c.ReadText(s, p.from); back.term != p.term) { Fail(false, "it would be read as something else" + (back.err.empty() ? "" : ": " + back.err)); return ""; }
     return s;
   }
 
@@ -2027,16 +2029,40 @@ struct Tai {
     if (!r.err.empty()) { Fail(false, r.err); }
     return r;
   }
-  std::string MakeCode(const Program& p, mach::Code& code, std::vector<int>& lines) {  //"", or why it can't be
+  std::string MakeCode(const Program& p, mach::Code& code, std::vector<int>& lines, bool alone = true) {  //"", or why it can't be. alone: there's nothing more of it (C's main is here)
     const uint32_t n = LanguageNode(p.lang);
     CodeLang c;
     if (!p.term) { return p.err.empty() ? "no program to run" : p.err; }
     if (!n || !c.Load(dir, n)) { return n ? c.err : p.lang + " isn't a computer language it knows"; }
-    ToMachine m(p, c.text, c.character);
+    ToMachine m(p, c);
+    m.alone = alone;
     if (!m.Make()) { return m.err; }
     code = std::move(m.code);
     lines = std::move(m.lines);
     return "";
+  }
+
+  /* Is it a program of that language: read, and its names and kinds of value checked, without running it? "", or why not.
+     A part of one is (C without main) */
+  std::string ValidCode(const std::string& lang, const std::string& text, const std::string& from = "") {
+    const Program p = ReadCode(lang, text, from);
+    if (!p.term) { return p.err; }
+    mach::Code code;
+    std::vector<int> lines;
+    return MakeCode(p, code, lines, false);
+  }
+  /* The same text in two languages: why it isn't one's, or what it prints there. same: nothing tells them apart */
+  struct CodeIn { std::string lang, why, out; };
+  struct Differs { CodeIn a, b; bool same = false; };
+  Differs CodeDiffers(const std::string& a, const std::string& b, const std::string& text, const std::string& from = "") {
+    auto in = [&](const std::string& lang) {
+      CodeIn c{lang, ValidCode(lang, text, from)};
+      if (c.why.empty()) { const mach::Ran r = RunCode(ReadCode(lang, text, from)); c.out = r.out + (r.ok ? "" : "! " + r.err); }
+      return c;
+    };
+    Differs d{in(a), in(b)};
+    d.same = d.a.why.empty() == d.b.why.empty() && d.a.out == d.b.out;
+    return d;
   }
 
   /* What a program does, in the language spoken (Explain.h). steps: its meaning a line a step, by that language's rows (Code.h
@@ -2049,10 +2075,28 @@ struct Tai {
     x.steps = SayCode(p, x.err);
     if (!x.err.empty()) { Fail(false, x.err); return x; }
     Tongue(t);
-    const uint32_t whole = t.Named(p.term, true);
-    std::vector<uint32_t> outs, defs;
+    CodeLang had;  //the program's own language, for what its definitions stand for and for trying its functions
+    std::vector<CodeLang::Item> items;
+    CodeLang::Defs macros;
+    if (!had.Load(dir, LanguageNode(p.lang)) || !had.Whole(p, items, macros)) { return x; }
+    const bool main = had.rules.contains("starts at main");
+    std::vector<uint32_t> outs, defs, others, all;
     bool does = false;
-    for (uint32_t i : Explain::Args(p.term)) { const std::string k = Explain::Key(i); if (k.starts_with("define-")) { defs.push_back(i); } else { does = true; } }
+    for (const auto& i : items) {
+      uint32_t d = i.term;
+      while (Explain::Key(d) == "kept") { d = Explain::Args(d)[0]; }
+      all.push_back(d);
+    }
+    for (uint32_t i : all) {
+      const std::string k = Explain::Key(i);
+      if (main ? k == "define-function" && CodeLang::Raw(Explain::Args(i)[0]) == "main" : !k.starts_with("define-")) { does = true; }
+      else if (k.starts_with("define-")) { defs.push_back(i); }
+    }
+    if (main) {  //all but main, as it was written
+      for (uint32_t i : Explain::Args(p.term)) { if (Explain::Key(i) != "define-function" || CodeLang::Raw(Explain::Args(i)[0]) != "main") { others.push_back(i); } }
+    }
+    else { others = defs; }
+    const uint32_t whole = t.Named(MkApp(Explain::C("whole-program"), all), true);
     if (does) {
       const mach::Limits lim;
       mach::Code code;
@@ -2071,23 +2115,27 @@ struct Tai {
       }
     }
     Explain e(whole);
-    CodeLang had;  //the program's own language, for trying its functions
-    if (!had.Load(dir, LanguageNode(p.lang))) { return x; }
-    bool grows = false;
+    int fits = 0;  //the fewest bits its numbers have, where one could go past them
     for (uint32_t d : defs) {
       if (Explain::Key(d) != "define-function") { continue; }
       const uint32_t f = Explain::Args(d)[0];
       const uint32_t claim = e.Gives(CodeLang::Raw(f), [&](const std::vector<long long>& v) -> std::optional<long long> {
-        std::vector<uint32_t> is = defs, a = {f};
-        for (long long n : v) { a.push_back(n < 0 ? MkApp(CodeLang::Concept("wrapping-negative-of"), {Explain::Num(-n)}) : Explain::Num(n)); }
-        is.push_back(MkApp(Explain::C("show"), {MkApp(Explain::C("call"), a)}));
+        std::vector<uint32_t> is = others, a = {f};
+        for (long long n : v) { a.push_back(n < 0 ? MkApp(CodeLang::Concept(main ? "kinded-negative-of" : "wrapping-negative-of"), {Explain::Num(-n)}) : Explain::Num(n)); }
+        const uint32_t call = MkApp(Explain::C("call"), a);
+        if (main) {
+          const uint32_t show = MkApp(Explain::C("print-by-form"), {Explain::Sym("\"%ld\""), MkApp(Explain::C("converted-to"), {Explain::C("signed-64"), call})});
+          is.push_back(MkApp(Explain::C("define-function"), {Explain::Sym("main"), Explain::C("signed-32"), MkApp(Explain::C("takes"), {}), MkApp(Explain::C("block-of"), {show})}));
+        }
+        else { is.push_back(MkApp(Explain::C("show"), {call})); }
         Program one;
         one.lang = p.lang;
+        one.files = p.files;
         one.term = MkApp(Explain::C("whole-program"), is);
         mach::Code code;
         mach::Limits lim;
         lim.steps = 1000000;
-        ToMachine m(one, had.text, had.character);
+        ToMachine m(one, had);
         if (!m.Make()) { return std::nullopt; }
         code = std::move(m.code);
         const mach::Ran r = mach::Run(code, lim);
@@ -2095,9 +2143,9 @@ struct Tai {
         if (!r.ok || ls.size() != 1 || !ls[0].num) { return std::nullopt; }
         return ls[0].v;
       });
-      if (claim) { outs.push_back(claim); grows |= Explain::Grows(claim); }
+      if (claim) { outs.push_back(claim); if (Explain::Grows(claim)) { const int b = Explain::BitsOf(e.size); fits = fits ? std::min(fits, b) : b; } }
     }
-    if (grows) { outs.push_back(Explain::C("while-it-fits")); }
+    if (fits) { outs.push_back(MkApp(Explain::C("while-it-fits"), {Explain::Num(fits)})); }
     if (outs.empty()) { return x; }
     std::stringstream ls(SaidIn(t, MkApp(Explain::C("outcomes"), outs), x.err));
     for (std::string l; std::getline(ls, l);) { x.comes.push_back(l); }
