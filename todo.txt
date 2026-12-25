@@ -1502,6 +1502,8 @@ MORALS, STILL OPEN
  PROBLEM: snow queen: why did Gerda cry? says her goal, not that Kay didn't know her
  PROBLEM: the snow queen is said as the queen; its palace is Gerda's when who does it isn't known to be a she
  PROBLEM: the stories are retold in plain words: the originals' long sentences aren't tried
+LEARNING FROM THE INTERNET (docs/superpowers/specs/2026-12-25-learning-from-the-internet-design.md): designed, waiting for approval
+
 COMPUTER LANGUAGES (docs/superpowers/specs/2026-12-24-computer-languages-design.md)
  DONE 2026-12-24: stage 1: languages as kinds in the tree with their facts (Data/dict.bin computer language; World.h Mechanism, KindName,
   WHICH KINDS, VALID AS; Tai::LanguageFacts, LanguageFor; -language, -language-for)
