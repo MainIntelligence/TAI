@@ -587,7 +587,7 @@ struct Tai {
       }
       if (i == 0 && std::isupper((unsigned char)h.toks[i][0]) && std::ranges::any_of(world.ents, [&](const Entity& e) { return e.name && syms.Name(terms.Get(e.name).v) == h.toks[i] + "*"; })) { continue; }  //Goldilocks woke up: whoever is called that, not the plant
       hush = i == 0 && std::isupper((unsigned char)h.toks[i][0]);  //maybe someone's name: not sent anywhere
-      if (!defining && (!wordnetToo || !InWordNet(h.toks[i]))) { UsedAs(h, i); }
+      if (!defining && (!wordnetToo || sourcesFirst || !InWordNet(h.toks[i]))) { UsedAs(h, i); }
       uint32_t n = LookUp(h.toks[i]);
       hush = false;
       if (n && !defining && tree.BranchNode(n) == CORE(noun)) { nouns.push_back(h.toks[i]); }
@@ -683,13 +683,19 @@ struct Tai {
     for (const std::string& w : Source1::Words(all)) { in.insert(w); for (const Analysis& a : lex.Analyze(w)) { in.insert(a.lemma); } }
     return (int)std::ranges::count_if(words, [&](const std::string& w) { return in.contains(w); });
   }
-  int Says(const Synset& s, const std::set<std::string>& words) { return Saying(s.gloss + (s.hypers.empty() ? "" : " " + wordnet.Read(s.hypers[0], s.pos).gloss), words); }  //to wink: to shut the eye
+  //What s is said to be: its gloss, and its kind's without the examples (to wink: to shut the eye; but to shape: "she molded the rice balls")
+  std::string Told(const Synset& s) {
+    if (s.hypers.empty()) { return s.gloss; }
+    const std::string up = wordnet.Read(s.hypers[0], s.pos).gloss;
+    return s.gloss + " " + up.substr(0, up.find('"'));
+  }
+  int Says(const Synset& s, const std::set<std::string>& words) { return Saying(Told(s), words); }
   int SaidOf1(const Meant& m, const std::set<std::string>& words) { std::string s = m.text; for (const std::string& x : m.examples) { s += " " + x; } return Saying(s, words); }
   //Learns the meaning of d's word that says most of what it was said with; 0: none is new, or it's sent for (lackNow)
   uint32_t Another(const Doubt& d) {
     Hold whole;
     const bool verb = d.use.part == "action";
-    if (wordnetToo) {
+    if (wordnetToo && !sourcesFirst) {
       const char pos = verb ? 'v' : 'n';
       const std::vector<Synset> ss = wordnet.Senses(d.word, pos);
       const Synset* best = nullptr;
@@ -703,6 +709,7 @@ struct Tai {
       if (best) {
         const uint32_t n = LearnPart(d.word, *best, 1);
         if (n) { for (size_t a = best->gloss.find('"'); a != std::string::npos;) { const size_t b = best->gloss.find('"', a + 1); if (b == std::string::npos) { break; } Exemplify(n, best->gloss.substr(a + 1, b - a - 1)); a = best->gloss.find('"', b + 1); } }
+        if (n) { SaidThere(n, d, Told(*best)); }
         return n;
       }
     }
@@ -719,6 +726,14 @@ struct Tai {
     return FromEntries(d.tok);
   }
   static constexpr float EXAMPLE_W = 3;  //an example given of a meaning counts as many heard: whoever wrote it chose it to show how it's said
+  //What d was said with that text, what a source says of n, names too: n goes with that (bat an eye: a wink, briefly shutting the eyes)
+  void SaidThere(uint32_t n, const Doubt& d, const std::string& text) {
+    if (d.use.part != "action") { return; }
+    std::vector<uint32_t> ks;
+    for (const std::string& w : d.with) { if (Saying(text, {w})) { for (uint32_t k : KindsOf(w)) { ks.push_back(k); } } }
+    for (uint32_t k : ks) { tree.Hear(n, 1, k, EXAMPLE_W / ks.size()); }
+    if (!ks.empty()) { tree.Relearn(n); }
+  }
   //What text, an example of the word of n meaning n, says goes with n
   void Exemplify(uint32_t n, const std::string& text) {
     Heard h = ::Hear(text);
@@ -839,6 +854,7 @@ struct Tai {
     while (!h.Done()) {  //one at a time: what one teaches, the next can use
       //rs.push_back(::Read(h.Next(), verbose, learn));
       std::vector<std::string> sen = h.Next();
+      if (!defining && !language) { Narrows(sen); }  //BECOMING MORE SPECIFIC
       if (curious && !defining && !language) { MeantElse(sen); }
       Parser::stanceOf = 0;
       Parser::politeOf = false;
@@ -2126,6 +2142,11 @@ struct Tai {
       for (; sentKept < sent.size(); sentKept++) { more += sent[sentKept] + "\n"; }
       Keep(MindDir() + "/sent.txt", more, true);
     }
+    if (std::ranges::any_of(quiet, [&](const auto& q) { return q.second > clock(); })) {  //a source that said no is left alone by the next to wake with this mind too
+      std::string all;
+      for (const auto& [n, till] : quiet) { all += std::to_string(till) + " " + std::to_string(refused[n]) + " " + n + "\n"; }
+      Keep(MindDir() + "/quiet.txt", all);
+    }
     return true;
   }
   static constexpr size_t TRIED = 60;    //meanings of a word tried: put has as many
@@ -2155,9 +2176,19 @@ struct Tai {
     return true;
   }
   //Sends what's wanted, all a source takes at once, if it has nothing out and may be asked. How many requests went
+  std::string quietOf;  //the mind whose quiet times were read
+  void ReadQuiet() {
+    if (!kept || quietOf == MindDir()) { return; }
+    quietOf = MindDir();
+    std::ifstream in(quietOf + "/quiet.txt");
+    int64_t till = 0;
+    int no = 0;
+    for (std::string n; in >> till >> no && std::getline(in >> std::ws, n);) { if (till > clock()) { quiet[n] = std::max(quiet[n], till); refused[n] = std::max(refused[n], no); } }
+  }
   int SendOut() {
     int n = 0;
     if (!online || noNetwork || wanted.empty()) { return 0; }
+    ReadQuiet();
     for (Source1* s : WordSources()) {
       if (asked.contains(s->name) || quiet[s->name] > clock()) { continue; }
       std::vector<std::string> some;
@@ -2307,6 +2338,7 @@ struct Tai {
      PROBLEM: only the part of speech it was heard as is learned; heard as another later, it's guessed (fly**)
      PROBLEM: a word the tree knows in a sense that doesn't fit isn't looked up (stage 3) */
   bool wordnetToo = true;
+  bool sourcesFirst = false;             //what's looked up is asked for first, WordNet only of what they haven't (stories compared: ./tai -stories)
   size_t formed = 0;                     //forms among the words on the way (Place)
   std::map<std::string, Use> uses;       //how a word was last used
   std::set<std::string> lackNow;         //words of what's being heard that are being looked up
@@ -2366,11 +2398,200 @@ struct Tai {
     for (const std::string& l : m.labels) { if (const std::string x = s.LabelOf(l); x.starts_with("types ")) { t += (t.empty() ? "" : ", ") + x.substr(6); } }
     return t;
   }
+  /******************** BECOMING MORE SPECIFIC ***********************/
+  /* A word placed broadly is placed rightly, but may belong somewhere narrower: only an adjective (glorp), then one that's more or less so,
+     then a size. Whatever shows which moves it there, down the branch it's on, never across (Narrow), and what was known of it stays:
+       told        glorp is a color; the color of the car is glorp (a word not known); glorp means very big (Narrows)
+       compared    glorper than the dog: more or less, so relative
+       defined     its definition had words not known when it was placed (Where), and now they are (Renarrow, the next moment of thought)
+       WordNet     what its adjective is a value of (=: huge: size), or what it's like is (&), if all its meanings say the same (ScaleOf)
+     A correction takes it back (it's noted: Undo.h)
+       PROBLEM: what was said with the word before it was known isn't heard again (the car is glorp. glorp is a color: what color is the car?)
+       PROBLEM: use alone narrows nothing: what's glorp is always an animal, or never small */
+  struct Narrowed1 { uint32_t n = 0, from = 0, to = 0; std::string why; };
+  std::vector<Narrowed1> narrowed;
+  bool learntOf = false;  //a word's been placed or moved since the definitions were last looked at again
+  //Moves n down under to; false if that's not below where it is
+  bool Narrow(uint32_t n, uint32_t to, const std::string& why) {
+    const uint32_t from = tree.nodes[n].parent;
+    if (!from || from == to || to == n || !tree.IsAnc(to, from) || tree.IsAnc(to, n)) { return false; }
+    std::string no;
+    if (!tree.Move(n, to, no)) { return false; }
+    narrowed.push_back({n, from, to, why});
+    learntOf = true;
+    return true;
+  }
+  //What's become more specific, and by what: glorp: adjective > color (told)
+  std::vector<std::string> Narrowings() const {
+    std::vector<std::string> out;
+    for (const Narrowed1& x : narrowed) { if (x.n < tree.nodes.size() && tree.nodes[x.n].live && tree.nodes[x.n].parent == x.to) { out.push_back(tree.Name(x.n) + ": " + tree.Name(x.from) + " > " + tree.Name(x.to) + " (" + x.why + ")"); } }
+    return out;
+  }
+  //The word an unknown or a broadly known adjective is: glorp*, Crimson* => crimson
+  static std::string BareWord(uint32_t t) {
+    const Term x = terms.Get(t);
+    if (x.k != TK::Sym) { return ""; }
+    std::string w = x.s ? tree.Spell(x.s) : syms.Name(x.v);
+    while (w.ends_with("*")) { w.pop_back(); }
+    return Lower(w);
+  }
+  //word is an adjective under to: moved there if it's known more broadly, made if it isn't known; known: only then
+  bool ToldUnder(const std::string& word, uint32_t to, const std::string& why, bool known = true, const char* pole = "") {
+    if (word.empty() || !to) { return false; }
+    bool any = false;
+    for (uint32_t n : InBranch(word, "adjective")) {
+      any = true;
+      if (known && Narrow(n, to, why)) { if (*pole) { tree.nodes[n].props[pole]; } return true; }
+    }
+    if (any || (!known && (KnownWord(word) || (wordnetToo && wordnet.First(word, 'a').off)))) { return false; }  //the color of the car is strange: strange is no color
+    std::string no;
+    const uint32_t n = tree.Define(word, to, "adjective", no);
+    if (n && *pole) { tree.nodes[n].props[pole]; }
+    if (n) { narrowed.push_back({n, tree.nodes[to].parent, to, why}); learntOf = true; }
+    return n;
+  }
+  //What the sentence sen, about to be heard, shows of what an adjective is a value of
+  void Narrows(const std::vector<std::string>& sen) {
+    bool may = false;
+    size_t means = 0;
+    for (size_t i = 0; i < sen.size(); i++) {
+      std::string b;
+      const std::string w = Lower(sen[i]);
+      for (uint32_t n : Gist::Nodes(w, CORE(noun), b)) { may |= Gist::Named(n) != 0; }
+      for (uint32_t s : tree.WordSenses(w, language)) { may |= tree.senses[s].node == CORE(than); }
+      if (i == 1) { for (uint32_t n : Gist::Nodes(w, CORE(action), b)) { if (n == CORE(meaning)) { means = i; } } }
+    }
+    if (means && sen.size() > means + 1 && sen.back() != "?") {  //glorp means very big
+      const std::string word = Lower(sen[0]);
+      std::string text;
+      for (size_t i = means + 1; i < sen.size(); i++) { text += (text.empty() ? "" : " ") + sen[i]; }
+      const Gist h = Gist::Of(text, CORE(adjective));
+      const bool lo = h.node && tree.Flag(h.node, "low") != h.other, hi = h.node && tree.Flag(h.node, "high") != h.other;
+      if (h.node && !h.scale) { ToldUnder(word, tree.nodes[h.node].parent, "told", true, hi && !lo ? "high" : lo && !hi ? "low" : ""); }
+      return;
+    }
+    if (!may) { return; }
+    const Reading r = ReadAside(sen);
+    if (!r.full || Asked(r.terms[0])) { return; }
+    std::function<void(uint32_t)> look = [&](uint32_t t) {
+      const Term x = terms.Get(t);
+      if (x.k != TK::App) { return; }
+      const uint32_t h = Heardof::Concept(x.args[0]);
+      if (h == CORE(not_)) { return; }
+      const auto naming = [&](uint32_t a) { const uint32_t s = ArgSense(Parser::Unphrased(a)); return s ? Gist::Named(tree.senses[s].node) : 0; };
+      if (h == CORE(being) && x.args.size() == 3) {
+        const Term d = terms.Get(x.args[2]);
+        if (const uint32_t c = d.k == TK::App ? naming(x.args[2]) : 0; c && d.args.size() == 2 && terms.Get(d.args[1]).k == TK::Sym) { if (ToldUnder(BareWord(x.args[1]), c, "told")) { return; } }  //glorp is a color
+        if (const uint32_t c = d.k == TK::Sym ? naming(x.args[1]) : 0) { ToldUnder(BareWord(x.args[2]), c, "told", false); }  //the color of the car is glorp: only a word not known (it may be strange)
+      }
+      if (h == CORE(than) && x.args.size() == 3) {
+        const Term c = terms.Get(x.args[1]);
+        if (c.k == TK::App && c.args.size() == 2 && syms.Name(terms.Get(c.args[0]).v) == "COMPARATIVE") { ToldUnder(BareWord(c.args[1]), CORE(relative), "compared"); }
+        else if (c.k == TK::Sym && !c.s) {  //glorper: more glorp
+          std::string best;  //the shortest it could be from: glorp, not glorpe
+          for (const auto& [stem, f] : lex.Unending(BareWord(x.args[1]))) { if (f == "COMPARATIVE" && stem.size() > 2 && (best.empty() || stem.size() < best.size())) { best = stem; } }
+          if (!best.empty() && !KnownWord(best)) { ToldUnder(best, CORE(relative), "compared"); }
+        }
+      }
+      for (uint32_t a : x.args) { look(a); }
+    };
+    look(r.terms[0]);
+  }
+  /* What a definition says now that more words are known, of the words placed broadly by one: the first that's narrower for it.
+     Its word, "" if none is */
+  std::string Renarrow() {
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+      const Node& d = tree.nodes[n];
+      const uint32_t b = d.live ? tree.BranchNode(n) : 0;
+      if (!d.live || !d.props.contains("from") || (d.parent != b && d.parent != CORE(thing))) { continue; }
+      const std::vector<std::string> from = d.props.at("from").words;
+      if (from.size() < 3) { continue; }
+      for (Source1* s : WordSources()) {
+        std::string name = s->name;
+        std::ranges::replace(name, ' ', '_');
+        const Entry* e = name == from[0] ? Kept(*s, from[1]) : nullptr;
+        const size_t i = std::strtoul(from[2].c_str(), nullptr, 10);
+        if (!e || !i || i > e->means.size()) { continue; }
+        const Meant m = e->means[i - 1];
+        if (!m.of.empty()) { continue; }
+        bool waits = false;
+        std::set<std::string> in = {from[1]};
+        Gist h;
+        const uint32_t to = Where(*s, m, from[1], b, h, true, in, waits);
+        if (!waits && to && Narrow(n, to, "defined")) { return tree.Name(n); }
+      }
+    }
+    return "";
+  }
+  //What WordNet says the adjective s is a value of, as a class of the tree's; 0 if it doesn't. like: the word on it that it's like
+  uint32_t ScaleOf(const Synset& s, uint32_t& like) {
+    const auto value = [&](const Synset& a) -> uint32_t {
+      for (const Synset::Ptr& p : a.ptrs) { if (p.sym == "=" && p.pos == 'n') { for (const std::string& w : wordnet.Read(p.off, 'n').words) { if (const uint32_t c = Gist::Scale(w)) { return c; } } } }
+      return 0;
+    };
+    if (const uint32_t c = value(s)) { return c; }
+    for (const Synset::Ptr& p : s.ptrs) {
+      if (p.sym != "&") { continue; }
+      const Synset head = wordnet.Read(p.off, 'a');
+      for (const std::string& w : head.words) { for (uint32_t n : InBranch(w, "adjective")) { if (CORE(relative) && tree.IsAnc(n, CORE(relative)) && tree.senses[tree.nodes[tree.nodes[n].parent].name].types.empty()) { like = n; return tree.nodes[n].parent; } } }
+      if (const uint32_t c = value(head)) { return c; }
+    }
+    return 0;
+  }
+
+  //What meaning m of word, a b, goes under, as far as its definition's words are known. h: what it turns on
+  uint32_t Where(const Source1& src, const Meant& m, const std::string& word, uint32_t b, Gist& h, bool dry, std::set<std::string>& in, bool& waits) {
+    bool light = false;
+    const std::vector<std::string> ways = Gist::Ways(m.text);
+    for (size_t k = 0; k < ways.size() && !h.node; k++) {  //a small river; a body of moving water: the first that leads somewhere
+      std::set<std::string> nots;
+      for (int tries = 0; tries < 4; tries++) {
+        h = Gist::Of(ways[k], b, nots);
+        if (h.node && b == CORE(noun) && h.word != word && !in.contains(h.word) && in.size() < DEPTH + formed && Doubted(h.node, Named(m.links))) {  //a period of time: not the mark
+          Use v;
+          v.part = PartName(b);
+          v.words = {m.links.begin(), m.links.end()};
+          v.of = word;
+          const uint32_t x = Place(h.word, v, dry, in, waits);
+          if (waits) { return 0; }
+          if (x) { h.node = x; }
+        }
+        if (h.lacks.empty() || h.lacks == word) { break; }
+        if (h.light) { h.node = b; h.lacks.clear(); break; }  //to cause pain
+        if ((in.contains(h.lacks) || in.size() >= DEPTH + formed) && b != CORE(adjective) && b != CORE(adverb)) {  //state: a condition, condition: a state: as basic as words get
+          h.node = b == CORE(noun) ? CORE(thing) : b;
+          h.lacks.clear();
+          break;
+        }
+        if (h.weak && k > 0) { break; }
+        Use v;  //a word of a definition: used as this part of speech, among the definition's other words
+        v.part = PartName(b);
+        v.words = {m.links.begin(), m.links.end()};
+        v.words.insert(word);
+        for (const std::string& l : m.labels) { if (src.LabelOf(l).empty()) { v.words.insert(l); } }  //its subject: computing
+        v.of = word;
+        const std::string w = h.lacks;
+        if (const Entry* x = Have(w); x && x->there && !Is1st(*x, b, h.weak)) { nots.insert(w); continue; }  //no noun: what's before it
+        h.node = Place(w, v, dry, in, waits);
+        if (waits) { return 0; }
+        if (h.node) { h.lacks.clear(); }
+        break;
+      }
+      if (b != CORE(adjective) && h.node && Lower(h.word) == word) { h.node = 0; }  //a hop is a hop
+      if (h.light && h.node) { h.node = 0; light = true; }  //to put to death; to extinguish the life of: the second
+      if (light && !h.node && k + 1 == ways.size()) { h.node = b; h.lacks.clear(); }  //killing is no way of putting: just something done
+      if (!h.lacks.empty()) { h.node = 0; }
+      if (b == CORE(adjective) && k + 1 == ways.size() && !h.node) { h = Gist(); }
+    }
+    if (b == CORE(adjective) || b == CORE(adverb)) { return !h.node ? b : h.scale ? h.node : tree.nodes[h.node].parent; }  //beside it, on its scale
+    return h.node;
+  }
   //Where word goes (dry), or put there: its concept, 0 if nowhere. in: words on the way here. waits: something it needs is being looked up
   uint32_t Place(const std::string& word, const Use& use, bool dry, std::set<std::string>& in, bool& waits) {
     if (in.size() >= DEPTH + formed || formed > DEPTH || in.contains(word) || unwanted.contains(word)) { return 0; }
     const uint32_t part = PartNode(use.part);
-    if (wordnetToo) {
+    const auto byWordNet = [&]() -> uint32_t {
+      if (!wordnetToo) { return 0; }
       for (char pos : {'n', 'v', 'a', 'r'}) {
         const uint32_t b = pos == 'n' ? CORE(noun) : pos == 'v' ? CORE(action) : pos == 'a' ? CORE(adjective) : CORE(adverb);
         std::string base;
@@ -2381,16 +2602,22 @@ struct Tai {
         const uint32_t a = pos == 'n' || pos == 'v' ? AnchorOf(x, tree.Name(b)) : 0;
         return a ? a : b == CORE(noun) ? CORE(thing) : b;
       }
-    }
+      return 0;
+    };
+    if (!sourcesFirst) { if (const uint32_t n = byWordNet()) { return n; } }
     Source1* src = nullptr;
     const Entry* e = nullptr;
     for (Source1* s : WordSources()) { if (const Entry* k = Kept(*s, word); k && (!e || !e->there)) { e = k; src = s; } }
-    if (!e) { waits |= wanted.contains(word) || Want(word); return 0; }
+    if (!e) {
+      const bool comes = wanted.contains(word) || Want(word);
+      waits |= comes;
+      return comes || !sourcesFirst ? 0 : byWordNet();
+    }
     in.insert(word);
     struct Out { std::set<std::string>& in; const std::string& w; ~Out() { in.erase(w); } } out{in, word};
     if (!e->there) {
       if (in.size() == 1) { for (const auto& [stem, f] : lex.Unending(word)) { if (stem != word && stem.size() > 2) { if (uint32_t n = Place(stem, use, dry, in, waits); n || waits) { return n; } } } }  //cwtched: cwtch
-      return 0;
+      return sourcesFirst ? byWordNet() : 0;
     }
     const Entry got = *e;  //others are looked up meanwhile
     const auto old = [&](const Meant& m) { return std::ranges::any_of(m.labels, [&](const std::string& l) { return src->LabelOf(l) == "old"; }); };
@@ -2447,50 +2674,8 @@ struct Tai {
       }
       if (b == CORE(interjection)) { return dry ? b : Put(*src, got, m, i, b, b, types); }
       Gist h;
-      bool light = false;
-      const std::vector<std::string> ways = Gist::Ways(m.text);
-      for (size_t k = 0; k < ways.size() && !h.node; k++) {  //a small river; a body of moving water: the first that leads somewhere
-        std::set<std::string> nots;
-        for (int tries = 0; tries < 4; tries++) {
-          h = Gist::Of(ways[k], b, nots);
-          if (h.node && b == CORE(noun) && h.word != word && !in.contains(h.word) && in.size() < DEPTH + formed && Doubted(h.node, Named(m.links))) {  //a period of time: not the mark
-            Use v;
-            v.part = PartName(b);
-            v.words = {m.links.begin(), m.links.end()};
-            v.of = word;
-            const uint32_t x = Place(h.word, v, dry, in, waits);
-            if (waits) { return 0; }
-            if (x) { h.node = x; }
-          }
-          if (h.lacks.empty() || h.lacks == word) { break; }
-          if (h.light) { h.node = b; h.lacks.clear(); break; }  //to cause pain
-          if ((in.contains(h.lacks) || in.size() >= DEPTH + formed) && b != CORE(adjective) && b != CORE(adverb)) {  //state: a condition, condition: a state: as basic as words get
-            h.node = b == CORE(noun) ? CORE(thing) : b;
-            h.lacks.clear();
-            break;
-          }
-          if (h.weak && k > 0) { break; }
-          Use v;  //a word of a definition: used as this part of speech, among the definition's other words
-          v.part = PartName(b);
-          v.words = {m.links.begin(), m.links.end()};
-          v.words.insert(word);
-          for (const std::string& l : m.labels) { if (src->LabelOf(l).empty()) { v.words.insert(l); } }  //its subject: computing
-          v.of = word;
-          const std::string w = h.lacks;
-          if (const Entry* x = Have(w); x && x->there && !Is1st(*x, b, h.weak)) { nots.insert(w); continue; }  //no noun: what's before it
-          h.node = Place(w, v, dry, in, waits);
-          if (waits) { return 0; }
-          if (h.node) { h.lacks.clear(); }
-          break;
-        }
-        if (b != CORE(adjective) && h.node && Lower(h.word) == word) { h.node = 0; }  //a hop is a hop
-        if (h.light && h.node) { h.node = 0; light = true; }  //to put to death; to extinguish the life of: the second
-        if (light && !h.node && k + 1 == ways.size()) { h.node = b; h.lacks.clear(); }  //killing is no way of putting: just something done
-        if (!h.lacks.empty()) { h.node = 0; }
-        if (b == CORE(adjective) && k + 1 == ways.size() && !h.node) { h = Gist(); }
-      }
-      uint32_t to = h.node;
-      if (b == CORE(adjective) || b == CORE(adverb)) { to = !h.node ? b : h.scale ? h.node : tree.nodes[h.node].parent; }  //beside it, on its scale
+      const uint32_t to = Where(*src, m, word, b, h, dry, in, waits);
+      if (waits) { return 0; }
       if (!to || !FitsUse(to, b, use, types)) { continue; }
       if (dry) { return to; }
       const uint32_t at = Put(*src, got, m, i, to, b, types);
@@ -2501,7 +2686,7 @@ struct Tai {
       }
       return at;
     }
-    return 0;
+    return sourcesFirst ? byWordNet() : 0;
   }
   //Word e.word's meaning m, the i-th, put under to
   uint32_t Put(const Source1& s, const Entry& e, const Meant& m, size_t i, uint32_t to, uint32_t branch, const std::string& types) {
@@ -2512,6 +2697,7 @@ struct Tai {
     std::string from = s.name;
     std::ranges::replace(from, ' ', '_');
     d.props["from"].words = {from, e.word, std::to_string(i + 1)};
+    learntOf = true;
     for (const std::string& l : m.labels) {
       const std::string x = s.LabelOf(l);
       if (x == "mass" && branch == CORE(noun)) { tree.nodes[n].props["mass"]; }
@@ -2900,6 +3086,7 @@ struct Tai {
     if (language) { return FromGlossary(word, Language()); }  //WordNet's words are English
     std::string low = Lower(word);
     looked.insert(low);
+    if (sourcesFirst && curious) { if (const uint32_t n = FromEntries(low); n || lackNow.contains(low)) { return n; } }
     struct Part { Synset s; std::string base; int tagged = 0; };
     std::vector<Part> parts;
     int most = 0;
@@ -2921,7 +3108,16 @@ struct Tai {
       if (!first && i == 0) { first = n; }
     }
     //return first || !curious ? first : FormFrom(low);
-    return first || !curious ? first : FromEntries(low);  //PLACING WORDS
+    return first || !curious || sourcesFirst ? first : FromEntries(low);  //PLACING WORDS
+  }
+  uint32_t LearnQuality(const std::string& best, const Synset& s, float w) {
+    uint32_t like = 0, to = ScaleOf(s, like);
+    for (long o : wordnet.Offsets(best, 'a')) { uint32_t l = 0; if (to && ScaleOf(wordnet.Read(o, 'a'), l) != to) { to = 0; } }  //a lazy river is slow, a lazy boy isn't: which comes first says nothing, only that it's an adjective is sure
+    if (!to || to == CORE(adjective)) { return Define(best, "adjective", Weighted("adjective", w)); }
+    std::string no;
+    const uint32_t n = tree.Define(best, to, Weighted("adjective", w), no);
+    if (n && like) { for (const char* p : {"high", "low"}) { if (tree.Flag(like, p)) { tree.nodes[n].props[p]; } } }
+    return n ? n : Define(best, "adjective", Weighted("adjective", w));
   }
   //Learns one part of speech of a word (base form) from its first synset, at weight w among its others
   uint32_t LearnPart(const std::string& best, Synset pick, float w) {
@@ -2933,7 +3129,7 @@ struct Tai {
     }
     //if (pick.pos == 'n' || pick.pos == 'v') { return LearnSynset(best, pick, branch, w); }
     //return Define(best, branch, Weighted(branch, w));
-    uint32_t n = pick.pos == 'n' || pick.pos == 'v' ? LearnSynset(best, pick, branch, w) : Define(best, branch, Weighted(branch, w));
+    uint32_t n = pick.pos == 'n' || pick.pos == 'v' ? LearnSynset(best, pick, branch, w) : pick.pos == 'r' ? Define(best, branch, Weighted(branch, w)) : LearnQuality(best, pick, w);
     if (uint32_t r = n ? UsageRegister(pick) : 0) { tree.nodes[n].props["register"].words = {tree.Name(r)}; }  //hoosegow: slang, casual (Tree.h REGISTER)
     return n;
   }
@@ -4269,7 +4465,7 @@ struct Tai {
     }
     Forget0();
   }
-  void Forget0() { anew.clear(); askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); taken.clear(); sumLook.clear(); letterKinds.clear(); uses.clear(); lackNow.clear(); puzzles.clear(); later.clear(); toTell.clear(); promised = false; }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  void Forget0() { anew.clear(); narrowed.clear(); askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); taken.clear(); sumLook.clear(); letterKinds.clear(); uses.clear(); lackNow.clear(); puzzles.clear(); later.clear(); toTell.clear(); promised = false; }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:
@@ -4492,6 +4688,7 @@ struct Tai {
     world.Pass();  //a moment of thought: memories fade (World.h FORGETTING)
     FadeThoughts();
     if (const std::vector<std::string> a = Arrive(); !a.empty()) { return a[0]; }  //what came (THE NETWORK)
+    if (learntOf) { learntOf = false; while (!Renarrow().empty()) {} }  //nothing said of it: what it knows is only put better
     if (!branches.empty()) {  //a question: answered
       Branch b = branches.back();
       branches.pop_back();

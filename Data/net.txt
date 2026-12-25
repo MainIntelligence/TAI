@@ -79,6 +79,12 @@ hear John saw a flarn. | arrive | isa flarn => flarn > gloop > thing
 hear John is snib. | arrive | isa snib => snib > size > scaled
 hear John saw a pabbit. | arrive | hear did John see a cat? => Yes, John saw a cat.
 
+//Adjectives on the scales their definitions name, by the noun for it or by one like it. One placed broadly goes further once its definition's words are known
+hear the ball is rubent. | arrive | isa rubent => rubent > color > adjective
+hear the song was brevy. | arrive | isa brevy => brevy > length > scaled
+hear the dog is murly. | arrive | isa murly => murly > adjective > concept
+hear the dog is murly. | arrive | hear quorly means very big. | think | isa murly => murly > size > scaled
+
 //A word known, said as something else, or of something another meaning goes better with (TAI.h ANOTHER MEANING)
 alone | hear John dogged the ball. | arrive | isa dog => dog > animal > thing; dogging > hitting > doing
 alone | hear John dogged the food. | arrive | isa dog => dog > animal > thing; dogging > eating > doing

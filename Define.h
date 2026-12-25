@@ -177,7 +177,15 @@ struct Gist {
     }
   }
   //The class of adjectives a noun names: size, color, temperature
+  static uint32_t Named(uint32_t n) {  //the class the noun n names (hue: color), 0 if it names none
+    const Prop* p = n && tree.BranchNode(n) == CORE(noun) ? tree.PropOf(n, "names") : nullptr;
+    if (!p || p->words.empty()) { return 0; }
+    for (uint32_t s : tree.SensesOf(p->words[0])) { const uint32_t c = tree.senses[s].node; if (tree.senses[s].live && tree.BranchNode(c) == CORE(adjective) && tree.senses[s].types.empty()) { return c; } }
+    return 0;
+  }
   static uint32_t Scale(const std::string& w) {
+    std::string b;
+    for (uint32_t n : Nodes(w, CORE(noun), b)) { if (const uint32_t c = Named(n)) { return c; } }  //of a red hue
     for (uint32_t s : tree.SensesOf(Low(w))) { const uint32_t n = tree.senses[s].node; if (tree.senses[s].live && tree.BranchNode(n) == CORE(adjective) && tree.senses[s].types.empty()) { return n; } }
     return 0;
   }
@@ -190,6 +198,12 @@ struct Gist {
         for (size_t k = i + 1; branch == CORE(adjective) && k < ws.size() && k < i + 8 && (!Ends(ws[k]) || In(ws[k], CORE(conjunction))); k++) {
           for (uint32_t n : Nodes(ws[k], CORE(adjective), b)) { hi |= tree.Flag(n, "high"); lo |= tree.Flag(n, "low"); }
           if (uint32_t n = Scale(ws[k])) { word = Low(ws[k]); node = n; scale = true; if (lo && !hi) { other = !other; } weak = hi == lo; return; }
+        }
+        //of short duration, having a thick coat: like what's said of it, when that's on a scale and it says no more
+        size_t k = i + 1;
+        while (k < ws.size() && (In(ws[k], CORE(determiner)) || (In(ws[k], CORE(adverb)) && Nodes(ws[k], CORE(adjective), b).empty()))) { k++; }
+        if (branch == CORE(adjective) && Ends(ws[i]) && k + 1 < ws.size() && (k + 2 == ws.size() || ws[k + 2] == ",")) {
+          for (uint32_t n : Nodes(ws[k], CORE(adjective), b)) { if (CORE(scaled) && tree.IsAnc(n, CORE(scaled))) { word = b; node = n; return; } }
         }
         return;
       }

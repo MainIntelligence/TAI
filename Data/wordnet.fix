@@ -11,3 +11,5 @@ result die v dead
 first net n 2
 //eye: the plain word (WordNet marks all of eye, oculus, optic as a colloquialism)
 unlink eye n ;u colloquialism
+//eyes: more than one eye, before opinions (in her eyes)
+form eyes n eye

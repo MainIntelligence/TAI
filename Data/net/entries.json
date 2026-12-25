@@ -261,6 +261,74 @@
       }
      }
     ]
+   },
+   {
+    "pageid": 32,
+    "ns": 0,
+    "title": "murly",
+    "revisions": [
+     {
+      "revid": 132,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Adjective===\n# Very [[quorly]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 33,
+    "ns": 0,
+    "title": "rubent",
+    "revisions": [
+     {
+      "revid": 133,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Adjective===\n# Of a red [[hue]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 34,
+    "ns": 0,
+    "title": "brevy",
+    "revisions": [
+     {
+      "revid": 134,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Adjective===\n# Of [[short]] duration.\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 35,
+    "ns": 0,
+    "title": "quorly",
+    "revisions": [
+     {
+      "revid": 135,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Adjective===\n# [[blorple|Blorple]].\n"
+       }
+      }
+     }
+    ]
    }
   ]
  }
