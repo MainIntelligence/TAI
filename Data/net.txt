@@ -70,6 +70,7 @@ hear the glorp ate the food. | arrive | isa glorp => glorp > animal > thing
 hear the dog barked at the animal. John saw a glorp. | arrive | isa glorp => glorp > animal > thing
 hear John snorved the ball. | arrive | isa snorv => snorving > throwing > propeling
 hear the snorv was silly. | arrive | isa snorv => snorv > dance > art
+hear John snorved that a dog was coming. | arrive | read Mary snorved that the cat ran. => PAST(snorv(Mary*, PAST(run(the(cat)))))
 hear the frobe ate the food. | arrive | isa frobe => nothing
 hear the frobe ate the food. | arrive | think => What is a frobe?
 hear John saw a florp. | arrive | think => What is a florp?
@@ -78,6 +79,23 @@ hear John saw a drell. | arrive | sent => 2
 hear John saw a flarn. | arrive | isa flarn => flarn > gloop > thing
 hear John is snib. | arrive | isa snib => snib > size > scaled
 hear John saw a pabbit. | arrive | hear did John see a cat? => Yes, John saw a cat.
+
+//One of a group is what the group's of, or else just some thing: no family. A name in Latin is no word. What a verb means says to; a sort of an old meaning is old
+hear John saw a chorp. | arrive | isa chorp => chorp > thing > noun
+hear John saw a snarb. | arrive | isa snarb => snarb > bird > animal
+hear John will trolb the ball. | arrive | isa trolb => trolbing > throwing > propeling
+hear the dog is gront. | arrive | isa gront => gront > size > scaled
+
+//Adjectives on the scales their definitions name, by the noun for it or by one like it. One placed broadly goes further once its definition's words are known
+hear the ball is rubent. | arrive | isa rubent => rubent > color > adjective
+hear the song was brevy. | arrive | isa brevy => brevy > length > scaled
+hear the dog is murly. | arrive | isa murly => murly > adjective > concept
+hear the dog is murly. | arrive | hear quorly means very big. | think | isa murly => murly > size > scaled
+
+//A word known, said as something else, or of something another meaning goes better with (TAI.h ANOTHER MEANING)
+alone | hear John dogged the ball. | arrive | isa dog => dog > animal > thing; dogging > hitting > doing
+alone | hear John dogged the food. | arrive | isa dog => dog > animal > thing; dogging > eating > doing
+alone | hear John dogged the ball. | arrive | hear John dogged the bread. | arrive | means Mary dogged the ball. Mary dogged the bread. => dog: dogging > hitting; ball: ball > thing; dog: dogging > eating; bread: bread > food
 
 //The sentence is heard again once it knows, and what was asked answered
 hear the dog saw a drell. | hear did the dog see an animal? => I do not know yet. I will look it up.

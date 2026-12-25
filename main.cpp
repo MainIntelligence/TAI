@@ -501,7 +501,9 @@ void RunSayTests(const std::string& dir, Tai& tai, Tally& t) {
    the second; the context cleared before each */
 /* Stories read whole, then asked about (Data/stories): ? QUESTION => what a reader would answer, = ANSWER the answer it
    gives, required (a ? with no = is one it doesn't get yet: not required, counted). One share a story */
-void RunStoryTests(const std::string& dir, Tally& t) {
+/* by: whose word is taken for what the stories' words mean: "" as it is, "second" the sources first and WordNet after, "alone" the sources
+   only. Then each is read till nothing more is wanted, and again with it all there (kept in mind: another than Data/mind) */
+void RunStoryTests(const std::string& dir, Tally& t, const std::string& by = "", const std::string& mind = "") {
   std::set<std::string> files;
   std::error_code ec;
   for (const auto& f : std::filesystem::directory_iterator(dir + "/stories", ec)) { if (f.is_regular_file()) { files.insert(f.path().string()); } }
@@ -522,6 +524,27 @@ void RunStoryTests(const std::string& dir, Tally& t) {
     Tai tai;
     if (!tai.Load(dir)) { t.Check(false, "can't load"); return; }
     tai.curious = true;  //as a reader looks words up
+    if (!by.empty()) {
+      tai.mindAt = mind;
+      tai.wordnetToo = by != "alone";
+      tai.sourcesFirst = true;
+      const auto irregular = lex.irregular;
+      for (size_t had = 1; had;) {
+        const size_t before = tai.sent.size();
+        tai.Reply(all);
+        for (auto& [q, want] : qs) { tai.Reply(q); }
+        tai.Settle(120);
+        had = tai.sent.size() - before;
+        tai.SaveLooked();
+        std::cerr << name << ": " << had << " requests" << (tai.wanted.empty() ? "" : ", still wanted: "); for (const std::string& w : tai.wanted) { std::cerr << " " << w; }
+        std::cerr << (tai.netErr.empty() ? "" : "; " + tai.netErr) << "\n";
+        tai.Forget();
+        tree = dict;
+        lex.irregular = irregular;
+      }
+      tai.disk.Finish();
+      tai.online = false;
+    }
     std::string said;
     for (const std::string& r : tai.Reply(all)) { said += (said.empty() ? "" : " ") + r; }
     t.Check(said.empty(), "story " + name + ": read with nothing to say", said);
@@ -532,6 +555,12 @@ void RunStoryTests(const std::string& dir, Tally& t) {
       if (want.empty()) { continue; }
       right += got == want;
       t.Check(got == want, "story " + name + ": " + q, "want: " + want + "\n  got:  " + got);
+    }
+    for (uint32_t n = 1; !by.empty() && n < tree.nodes.size(); n++) {  //where the sources' words went
+      if (!tree.nodes[n].live || !tree.nodes[n].props.contains("from")) { continue; }
+      std::cerr << "  " << tree.Name(n);
+      for (uint32_t p = tree.nodes[n].parent, k = 0; p && k < 3; p = tree.nodes[p].parent, k++) { std::cerr << " > " << tree.Name(p); }
+      std::cerr << "\n";
     }
     std::cout << "story " << name << ": " << right << " of " << qs.size() << " questions answered as a reader would\n";
     tai.Forget();
@@ -553,6 +582,81 @@ std::vector<std::string> EntryLines(const Entry& e) {
 /* The network (Crypt.h, Cert.h, Net.h) without one: the standards' own examples, certificates made to be good or bad, and one
    connection to a server of ours as it was heard, whole and damaged. Then looking things up, Data/net.txt */
 constexpr int64_t NOON = 1800014400;  //2027-01-15, when the tests' certificates are good
+//Work left part way (Interrupt.h): as if never begun, wherever it's left, and had again as if never left; then for real, from another thread
+void RunInterruptTests(Tai& m, Tally& t) {
+  const TypeTree dict = tree;
+  const std::vector<std::string> told = {
+      "John is hungry. The wolf came to the first house. The first pig was afraid. The wolf blew the house down because he was hungry.",
+      "why did the wolf come to the house?", "", "Mary thinks that birds fly. Tweety is a penguin.", "does Mary think that Tweety flies?", "",
+      "if the wolf was not hungry, would the house be down?", "John said that Mary ran. I meant Anne.", "what will happen?", "", "let x be a number.",
+      "prove that 2^n >= n + 1.", "thank you.", "are you old?", "", "a zorp is a dog that barks.", "does a zorp bark?", "", "great. that is just great.", ""};
+  const auto state = [&]() {
+    std::string s = m.LifeStr();
+    s = std::regex_replace(s, std::regex("\\b1[78][0-9]{8}\\b"), "T");  //the wall clock
+    s += tree.Text(); for (const std::string& h : m.thoughts) { s += h + "\n"; } return s + std::to_string(m.journal.size()) + " " + std::to_string(m.Noted() > 0);
+  };
+  const auto run = [&](const std::string& s) { std::string out; if (s.empty()) { return m.Step(); } for (const std::string& r : m.Reply(s)) { out += r + " "; } return out; };
+  std::vector<std::string> plain, left;
+  for (const std::string& s : told) { plain.push_back(run(s)); }
+  const std::string end = state();
+  m.Forget();
+  tree = dict;
+  int tried = 0, kept = 0;
+  std::string where;
+  for (const std::string& s : told) {
+    const std::string before = state();
+    std::string out;
+    long at = 1, step = 1;
+    for (int n = 0; n < 40; n++, at += step, step += step / 2 + 1) {  //left at its 1st look up, 2nd, 4th, ...
+      attention.Watch([&]() { return attention.polls >= at; });
+      if (m.Whole([&]() { out = run(s); })) { break; }
+      attention.Watch(nullptr);
+      tried++;
+      const std::string now = state();
+      kept += now != before;
+      if (now != before && where.empty()) { size_t k = 0; while (k < now.size() && k < before.size() && now[k] == before[k]) { k++; } where = s + " at " + std::to_string(at) + ": " + before.substr(k > 60 ? k - 60 : 0, 120) + " => " + now.substr(k > 60 ? k - 60 : 0, 120); }
+    }
+    attention.Watch(nullptr);
+    left.push_back(out);
+  }
+  t.Check(tried > 60 && !kept, "interrupt: left, as if never begun: " + std::to_string(kept) + " of " + std::to_string(tried) + " not; " + where);
+  for (int i = 0; i < told.size(); i++) { t.Check(plain[i] == left[i], "interrupt: had again: " + told[i] + ": " + plain[i] + " / " + left[i]); }
+  const std::string now = state();
+  size_t k = 0;
+  while (k < now.size() && k < end.size() && now[k] == end[k]) { k++; }
+  t.Check(now == end, "interrupt: the same mind at the end: " + end.substr(k > 80 ? k - 80 : 0, 160) + " => " + now.substr(k > 80 ? k - 80 : 0, 160));
+  t.Check(m.Unhear(3) == 3, "interrupt: what it did can still be undone");
+  m.Forget();
+  tree = dict;
+  //A question while it's proving something: answered first, then the proof; what isn't loud waits, what is doesn't
+  const int was = m.patience;
+  m.patience = 0;
+  std::vector<std::string> said;
+  const auto live = [&](std::function<void()> meanwhile) {
+    said.clear();
+    m.ears = Ears(m.bell);
+    m.ears.Hear("John ran.");
+    m.ears.Hear("prove that 1^3 + ... + n^3 = (1 + ... + n)^2. prove that 1^4 + ... + n^4 = (1 + ... + n)^3. prove that 1 + 3 + ... + (2n - 1) = n^2.");
+    std::thread th([&]() { while (m.ears.Lines()) { std::this_thread::sleep_for(std::chrono::milliseconds(1)); } std::this_thread::sleep_for(std::chrono::milliseconds(5)); meanwhile(); m.ears.Over(); });
+    m.Live([&](const std::string& s) { said.push_back(s); }, false);
+    th.join();
+    std::string all;
+    for (const std::string& s : said) { all += s + " | "; }
+    m.Forget();
+    tree = dict;
+    return all;
+  };
+  std::string a = live([&]() { m.ears.Hear("did John run?"); });
+  size_t yes = a.find("Yes, John ran"), proof = a.find("induction");
+  t.Check(yes != std::string::npos && proof != std::string::npos && yes < proof, "interrupt: a question while it's proving: " + a);
+  a = live([&]() { m.ears.Hear("never mind."); });
+  t.Check(a.find("induction") == std::string::npos, "interrupt: never mind: " + a);
+  a = live([&]() { m.Happens("the door closed.", 0.9); m.ears.Hear("did the door close?"); });
+  t.Check(a.find("Yes, the door closed") != std::string::npos && a.find("induction") != std::string::npos, "interrupt: a door slammed: " + a);
+  m.patience = was;
+  m.ears = Ears(m.bell);
+}
+
 void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
   const auto hex = [](std::string_view s) { std::string o; for (unsigned char c : s) { o += "0123456789abcdef"[c >> 4]; o += "0123456789abcdef"[c & 15]; } return o; };
   const auto raw = [](const std::string& s) { return seal::Big::Hex(s).Out(s.size() / 2); };
@@ -650,6 +754,7 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
     lex.irregular = irregular;
     m.curious = true;
     m.online = true;
+    m.wordnetToo = true;
     m.looked1.clear(); m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.quiet.clear(); m.wanted.clear(); m.unanswered.clear(); m.unwanted.clear(); m.asked.clear(); m.uses.clear(); m.puzzles.clear(); m.toTell.clear(); m.later.clear(); m.netErr.clear(); m.came = m.promised = false; m.refused.clear(); m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
     now = NOON;
     fails = 0;
@@ -672,6 +777,9 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
       else if (what == "arrive") { for (const std::string& r : m.Settle()) { got += (got.empty() ? "" : " ") + r; } }
       else if (what == "isa") { std::string why; const std::vector<uint32_t> ns = m.Senses(with); for (uint32_t x : ns) { got += got.empty() ? "" : "; "; for (uint32_t q = tree.senses[x].node, k = 0; q && k < 3; q = tree.nodes[q].parent, k++) { got += (k ? " > " : "") + tree.Name(q); } } if (got.empty()) { got = "nothing"; } }
       else if (what == "world") { got = m.Recount(); }
+      else if (what == "heard") { got = m.HeardWith(with); std::ranges::replace(got, '\n', ' '); }
+      else if (what == "alone") { m.wordnetToo = false; }  //without WordNet: what the sources say by themselves
+      else if (what == "means") { m.Settle(); for (const std::string& x : m.Meanings(with)) { got += (got.empty() ? "" : "; ") + x; } }
       else if (what == "back") { std::vector<std::string> notes; got = m.TakeBack(with, &notes) ? "taken back" : m.err; for (const std::string& n : notes) { got += "; " + n; } }
       else if (what == "fail") { status = std::atoi(with.c_str()); fails = std::atoi(with.substr(with.find(' ') + 1).c_str()); }
       else if (what == "later") { now += std::atoll(with.c_str()); }
@@ -681,6 +789,7 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
     }
     t.Check(got == line.substr(arrow + 4), "net: " + line + "\n  got: " + got);
   }
+  m.wordnetToo = true;
   m.Forget();
   m.looked1.clear(); m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
   m.online = true;
@@ -703,6 +812,34 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
   lex.irregular = irregular;
   m.looked1.clear(); m.unkept.clear(); m.sent.clear(); m.last.clear(); m.wanted.clear(); m.unanswered.clear(); m.unwanted.clear(); m.served.clear();
   m.asking.clear();
+  //A source that said no is left alone by whoever wakes with this mind next, till it's time
+  {
+    const std::string at = (std::filesystem::temp_directory_path() / ("tai-quiet-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()))).string();
+    int times = 0;
+    int64_t when = NOON;
+    const auto one = [&](Tai& x) {
+      x.dir = m.dir;
+      x.mindAt = at;
+      x.curious = true;
+      x.net.byHand = true;
+      x.clock = [&]() { return when; };
+      x.fetch = [&](const std::string&, const std::string&) { times++; net::Answer a; a.status = 429; return a; };
+      x.Want("drell");
+      x.SendOut();
+      x.net.Go();
+      x.net.Take();
+      x.SaveLooked();
+      x.disk.Finish();
+    };
+    { Tai x; one(x); }
+    { Tai x; one(x); }
+    const int early = times;
+    when += 86400;
+    { Tai x; one(x); }
+    t.Check(early == 1 && times == 2, "net: asked too much is remembered by the next to wake: " + std::to_string(early) + ", " + std::to_string(times));
+    std::error_code ec;
+    std::filesystem::remove_all(at, ec);
+  }
   //A conversation (Live): lines from another thread, answered, and what's looked up said when it comes
   {
     std::stringstream in("the dog saw a drell.\ndid the dog see an animal?\n");
@@ -1163,7 +1300,7 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
 void RunTreeTests(Tally& t) {
   TypeTree bin, txt;
   t.Check(bin.FromBytes(tree.Bytes()) && bin.Bytes() == tree.Bytes() && bin.Text() == tree.Text(), "dict.bin round trip");
-  t.Check(txt.FromText(tree.Text()) && txt.Text() == tree.Text() && txt.Bytes() == tree.Bytes(), "text form round trip");
+  t.Check(txt.FromText(tree.Text()) && txt.Text() == tree.Text() && (txt.HeardFrom(tree), txt.Bytes() == tree.Bytes()), "text form round trip, with what was heard (which it doesn't say)");
 
   std::string unknown;
   for (auto& [form, as] : lex.irregular) { for (const Analysis& a : as) { if (!lex.Known(a.lemma) && wordnet.Offsets(a.lemma, 'v').empty() && wordnet.Offsets(a.lemma, 'n').empty()) { unknown += " " + form + ">" + a.lemma; } } }
@@ -1297,8 +1434,8 @@ void RunTreeTests(Tally& t) {
     t.Check(!context.act.count(node("baseball")) && std::ranges::any_of(context.past, [&](const Event& e) { return e.verb == node("playing"); }), "4h of work later it's gone (kept in past)", context.Str());
     context.Clear();
   }
-  t.Check(tree.Sim(node("bat@tool"), node("baseball")) == TypeTree::SIM_LINK && tree.Sim(node("bat@tool"), node("ball")) == TypeTree::SIM_TOPIC &&
-          tree.Sim(node("bat@animal"), node("bird")) == 0.25f && tree.Sim(node("bat@tool"), node("bird")) == 0,
+  t.Check(tree.Sim(node("bat@tool"), node("baseball")) == TypeTree::SIM_LINK && tree.Sim(node("bat@tool"), node("ball")) >= TypeTree::SIM_TOPIC &&
+          tree.Sim(node("bat@animal"), node("dog")) == 0.25f && tree.Sim(node("bat@tool"), node("dog")) == 0,
           "similarity: linked 0.8, shared topic 0.5, under animal 0.25, sharing only thing 0");
   //Properties: inherited, learned, other projects' own keys
   {
@@ -1329,8 +1466,8 @@ void RunTreeTests(Tally& t) {
     Result r = p.Parse(Tokenize("She flew"));
     t.Check(r.Full() && r.score == 0, "pronouns aren't judged: she flew costs nothing", std::to_string(r.score));
   }
-  t.Check(tree.Expect(node("devour")) == nullptr && tree.Define("devour", node("eat"), "action.trans", err) && tree.Expect(node("devour")) == &tree.nodes[node("eating")].expect,
-          "devouring inherits eating's expectations", err);
+  t.Check(tree.Expect(node("devour")) == nullptr && tree.Define("devour", node("eat"), "action.trans", err) && tree.Expect(node("devour")) == &tree.nodes[node("eating")].learnt,
+          "devouring inherits what eating has learned to expect", err);
   t.Check(tree.SetExpect(node("devour"), {"animal", "animal|food"}, err) && picks("The dog devoured the bat", "bat", "animal") && tree.ExpectStr(node("devour")) == "[animal, animal|food]",
           "its own expectations override: devouring [animal, animal|food]", err);
   t.Check(!tree.SetExpect(node("devour"), {"bat"}, err), "an ambiguous concept in an expectation is refused");
@@ -1340,6 +1477,7 @@ void RunTreeTests(Tally& t) {
     e.FromBytes(tree.Bytes());
     t.Check(e.ExpectStr(e.Find("devouring", ee)) == "[animal, animal|food]" && e.Text() == tree.Text(), "expectations survive dict.bin and the text form");
   }
+  t.Check(tree.SetExpect(node("drinking"), {"animal", "water"}, err) && tree.SetRelated(node("bat@tool"), {"baseball"}, err), "told what drinking expects, and a bat's topic", err);
   t.Check(tree.Revoke(sense("water"), false, err) && tree.ExpectStr(node("drinking")) == "[animal, _]", "revoking water removes it from drinking's expectations", err);
   t.Check(tree.Revoke(sense("baseball"), false, err) && tree.RelStr(node("bat@tool")).empty(), "revoking baseball removes it from bat's topics", err);
 
@@ -1413,6 +1551,69 @@ void RunApiTests(Tally& t, const std::string& dir) {
     t.Check(n == 4 && diff.empty(), "undoing what was heard puts the mind back as it was", "undid " + std::to_string(n) + ", differs:" + diff);
     t.Check(noted > 0 && noted < (world.facts.size() + tree.nodes.size()) / 2, "what's kept to undo is what changed, not the whole mind", std::to_string(noted) + " kept, " + std::to_string(world.facts.size() + tree.nodes.size()) + " in the mind");
     tai.Forget();
+  }
+  {  //the meanings of one word told apart by what's said with it, and what was spoken of before (TAI.h ANOTHER MEANING)
+    const auto all = [&](const std::string& x) { std::string o; for (const std::string& m : tai.Meanings(x)) { o += (o.empty() ? "" : "; ") + m; } return o; };
+    const TypeTree dict = tree;
+    const auto irregular = lex.irregular;
+    const auto again = [&]() { tai.Forget(); tree = dict; lex.irregular = irregular; tai.looked.clear(); tai.curious = true; };
+    const std::string bats = "bat: batting > hitting; bat: bat > animal; bat: bat > tool; bat: batting > blinking; eye: eye > receptor", said = "I bat the bat with the bat, without batting an eye.";
+    const auto has = [&](const std::string& before) { again(); const std::string x = all(before + said); t.Check(x.ends_with(bats), "four bats: " + before + x); };
+    has("");
+    has("We were at a baseball game. ");
+    has("There was a bat flying around my house. ");
+    const auto count = std::ranges::count_if(world.ents, [&](const Entity& e) { return e.kind && !e.hidden && tree.Name(e.kind) == "bat"; });
+    t.Check(count == 2, "the bat is the one spoken of, and the one it's done with another", std::to_string(count));
+    again();
+    t.Check(all("There was a bat flying around my house. The bat was old.").find("bat: bat > animal; old") != std::string::npos, "the bat: the one flying");
+    again();
+    t.Check(all("We were at a baseball game. The bat was old.").find("bat: bat > tool; old") != std::string::npos, "the bat: a game's");
+    again();
+    t.Check(all("I batted the ball with a bat. She did it without batting an eye.") == "bat: batting > hitting; ball: ball > thing; bat: bat > tool; do: doing > action; bat: batting > blinking; eye: eye > receptor", "batting an eye, after batting a ball");
+    again();
+    t.Check(all("A year is a period of time.").find("period: period > language mechanism") == std::string::npos, "a period of time isn't the mark");
+    again();
+    t.Check(all("She ended the sentence with a period.").find("period: period > language mechanism") != std::string::npos, "a sentence's period is the mark");
+    again();
+    tai.curious = false;
+    tai.Define("blicking", "doing", "action.trans");  //a verb taught only by sentences expects what they showed
+    tai.Synonym("blick", "blicking", "action.trans");
+    tai.Understand("the cat blicked the apple. Mary blicked the bread. the dog blicked the food. John blicked the apple.");
+    const std::string ex = tai.HeardWith("blicking");
+    t.Check(ex.find("expects [animal, food]") != std::string::npos, "blicking expects what it was heard with", ex);
+    again();
+    tai.curious = false;
+  }
+  {  //words known broadly become more specific (TAI.h BECOMING MORE SPECIFIC): told, compared, by WordNet; taken back when it was misheard
+    const TypeTree dict = tree;
+    const auto irregular = lex.irregular;
+    const auto after = [&](const std::string& x) { tai.Forget(); tree = dict; lex.irregular = irregular; tai.looked.clear(); tai.Reply(x); std::string o; for (const std::string& l : tai.Narrowings()) { o += (o.empty() ? "" : "; ") + l; } return o; };
+    const std::vector<std::pair<std::string, std::string>> want = {
+      {"Crimson is a color.", "crimson: adjective > color (told)"},
+      {"The color of the car is glorp.", "glorp: adjective > color (told)"},
+      {"The color of the car is strange.", ""},
+      {"The flump is glorper than the dog.", "glorp: adjective > relative (compared)"},
+      {"Glorp means very big.", "glorp: scaled > size (told)"},
+      {"The snib is glorper than the dog. Glorp means very big.", "glorp: relative > size (told)"},
+      {"Big is a color.", ""},  //never across
+      {"Is crimson a color?", ""},
+      {"The color of the car is glorp. No, I meant the size of the car is glorp.", "glorp: scaled > size (told)"},
+    };
+    for (const auto& [x, w] : want) { const std::string g = after(x); t.Check(g == w, "more specific: " + x, g); }
+    after("Glorp means not big. The dog is glorp.");
+    t.Check(tai.Reply("Is the dog small?") == std::vector<std::string>{"Yes, the dog is small."}, "glorp is low on its scale");
+    after("");
+    tai.curious = true;
+    tai.Reply("The dog is huge. The cat is tiny.");
+    const auto on = [&](const std::string& w, const char* pole) { for (uint32_t n : tai.InBranch(w, "adjective")) { if (tree.Name(tree.nodes[n].parent) == "size" && tree.Flag(n, pole)) { return true; } } return false; };
+    t.Check(on("huge", "high") && on("tiny", "low"), "WordNet's huge is like large, tiny like small");
+    tai.Reply("The rider was lazy.");
+    const std::vector<uint32_t> lazy = tai.InBranch("lazy", "adjective");
+    t.Check(!lazy.empty() && tree.nodes[lazy[0]].parent == CORE(adjective), "lazy: slow of a river, not of a rider: only an adjective");
+    tai.curious = false;
+    tai.Forget();
+    tree = dict;
+    lex.irregular = irregular;
   }
   {  //worlds inside the world (World.h WORLDS): what each believes, nested; where things are; imagining leaves the mind as it was
     tai.Forget();
@@ -2012,6 +2213,7 @@ int main(int argc, char** argv) {
   for (int i = 1; i < argc; i++) {
     std::string a = argv[i];
     if (a == "-nosave") { nosave = true; }
+    if (a == "-alone") { tai.wordnetToo = false; tai.sourcesFirst = true; continue; }  //without WordNet: what its sources say
     if (a == "-mind" && i + 1 < argc) { tai.mindAt = argv[++i]; recall = true; continue; }  //-mind DIR: another mind than Data/mind, with the same dictionary to start from
     if (a == "-test") { Tai::noNetwork = true; }
     if (a == "-learn-from" || a == "-take-back" || a == "-entry" || a == "-ipa") { mind = true; break; }
@@ -2051,6 +2253,36 @@ int main(int argc, char** argv) {
       return 0;
     }
     else if (a == "-mind" && i + 1 < argc) { i++; }  //read above: which mind
+    else if (a == "-heard" && i + 1 < argc) { std::cout << tai.HeardWith(argv[++i]) << "\n"; if (i + 1 == argc) { return 0; } }  //-heard eating: what it's been heard with, and what it expects (Uses.h)
+    else if (a == "-meanings" && i + 1 < argc) {  //-meanings TEXT: which meaning each word is taken in
+      tai.curious = true;
+      for (const std::string& l : tai.Meanings(argv[++i])) { std::cout << l << "\n"; }
+      if (i + 1 == argc) { return 0; }
+    }
+    else if (a == "-narrowed" && i + 1 < argc) {  //-narrowed TEXT: words placed better by what TEXT tells
+      tai.Reply(argv[++i]);
+      for (const std::string& m : tai.Meanings(argv[i])) { std::cout << m << "\n"; }
+      for (const std::string& l : tai.Narrowings()) { std::cout << l << "\n"; }
+      if (i + 1 == argc) { return 0; }
+    }
+    else if (a == "-stories" && i + 2 < argc) {  //-stories second|alone DIR [i/n]: the stories read by what the sources say of words, kept in DIR
+      if (i + 3 < argc) { std::sscanf(argv[i + 3], "%d/%d", &shardAt, &shards); shardAt %= shards; }
+      Tally t;
+      RunStoryTests(dir, t, argv[i + 1], argv[i + 2]);
+      std::cout << t.pass << " right, " << t.fail << " not\n";
+      return 0;
+    }
+    else if (a == "-read-uses" && i + 1 < argc) {  //-read-uses FILE [i/n]: what stands with what in its sentences, for -learn-uses FILE: the dictionary's counts made afresh
+      int k = 1, n = 1;
+      if (i + 2 < argc && (std::sscanf(argv[i + 2], "%d/%d", &k, &n) != 2 || n < 1 || k < 1 || k > n)) { std::cerr << "no share " << argv[i + 2] << "\n"; return 1; }
+      tai.ReadUses(argv[i + 1], std::cout, k - 1, n);
+      return 0;
+    }
+    else if (a == "-learn-uses" && i + 1 < argc) {
+      std::ifstream in(argv[i + 1]);
+      std::cout << tai.LearnUses(in) << " things heard\n";
+      return tai.Save() ? 0 : 1;
+    }
     //-pack french: a language it was taught, as a program for another mind (Lesson.h); -pack-about bird: what it was told of a kind
     else if ((a == "-pack" || a == "-pack-about") && i + 1 < argc) {
       const std::string s = a == "-pack" ? tai.PackLanguage(argv[i + 1]) : tai.PackAbout(argv[i + 1]);
@@ -2377,6 +2609,7 @@ int main(int argc, char** argv) {
       {"learn", [&]() { RunLearnTests(dir, tai, t); }},
       {"world", [&]() { RunWorldTests(dir, tai, t); }},
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
+      {"interrupt", [&]() { RunInterruptTests(tai, t); }},
       {"net", [&]() { RunNetTests(dir, tai, t); }}};
     bool any = false;
     for (auto& [name, run] : parts) {

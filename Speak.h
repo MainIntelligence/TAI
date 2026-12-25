@@ -2014,6 +2014,7 @@ struct Speaker {
   //}
   //Every wording tried for t, with the marks wanted (marked): shortest first, active before a passive with by
   std::vector<std::string> Cands(uint32_t t) {
+    attention.Poll();  //Interrupt.h
     t = Existential(t);  //there was a dog: said with there (Clause)
     std::vector<std::string> cands;
     for (int o = 0; o < OPTS; o++) {

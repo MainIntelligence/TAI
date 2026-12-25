@@ -67,6 +67,7 @@ struct WordNet {
        gloss beef n 2 text          sense 2's definition is text
        link hungry a ! full         add a link from word's first sense (! opposes, > causes, * entails)
        unlink hungry a ! thirsty    take one out
+       form eyes n eye              a form of that word, not one of its own (the opinion in her eyes)
        result die v dead            doing it leaves one in that state (die => dead: WordNet doesn't link them)
      //comments. Tai::Correct adds a line */
   struct Fix {
@@ -74,6 +75,7 @@ struct WordNet {
     std::map<long, std::string> glosses;                 //offset => definition (gloss beef n 2 ...)
     std::map<std::string, std::vector<std::string>> add, drop;  //"hungry a!" => words
     std::map<std::string, std::vector<std::string>> results;    //verb => adjectives: die => dead
+    std::map<std::string, std::string> of;               //"eyes n" => eye
   } fix;
   std::string fixfile;
   bool Fixes(const std::string& path) {
@@ -97,6 +99,7 @@ struct WordNet {
       fix.glosses[offs[n - 1]] = b;
     }
     else if ((op == "link" || op == "unlink") && (ss >> b)) { (op == "link" ? fix.add : fix.drop)[w + " " + pos + a].push_back(b); }
+    else if (op == "form") { fix.of[w + " " + pos] = a; }
     else if (op == "result") { fix.results[w].push_back(a); }
     else { std::cerr << "wordnet.fix: can't read " << line << "\n"; return false; }
     links.clear();
@@ -268,6 +271,7 @@ struct WordNet {
      listed, buses => bus), only those it has */
   std::vector<std::string> Bases(const std::string& word, char pos) {
     std::vector<std::string> cands;
+    if (const auto it = fix.of.find(word + " " + pos); it != fix.of.end()) { return {it->second}; }  //eyes: more than one eye
     if (std::string l = Irregular(word, pos); !l.empty()) { cands.push_back(l); }
     cands.push_back(word);
     static const std::map<char, std::vector<std::pair<std::string, std::string>>> rules = {
@@ -292,6 +296,13 @@ struct WordNet {
       return Read(offs[0], pos == 's' ? 'a' : pos);
     }
     return {};
+  }
+
+  //All its senses as pos, the most used first
+  std::vector<Synset> Senses(const std::string& word, char pos) {
+    std::vector<Synset> out;
+    for (const std::string& b : Bases(word, pos)) { for (long o : Offsets(b, pos)) { out.push_back(Read(o, pos == 's' ? 'a' : pos)); } if (!out.empty()) { break; } }
+    return out;
   }
 
   /* Is word a name in WordNet (a sense whose lemma is capitalized: John, Mary)? Said bare (no determiner: John wanted

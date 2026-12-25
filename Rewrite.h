@@ -9,6 +9,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include "Interrupt.h"
 #include "Notation.h"
 
 /******************** THE ENGINE ***********************/
@@ -774,6 +775,7 @@ struct Reducer {
     for (int n = 0; n < budget; n++) {
       std::vector<int> at;
       Ex before = e;
+      attention.Poll();
       if (!StepDown(e, e, at)) { return e; }
       steps.back().after = e;
     }

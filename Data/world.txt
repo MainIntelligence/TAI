@@ -420,7 +420,7 @@ if x is even, x is divisible by two. => X is divisible by two if x is even.
 //Impersonal it: what rains has to be up there (raining expects weather), so the ground can't: it is raining
 it rains. => It is raining.
 the ground is wet. it rains. => The ground is wet. It is raining.
-I saw a cloud. it rained. => You saw a cloud. The cloud rained.
+I saw a cloud. it rained. => You saw a cloud. It rained.
 reply: if it rains, the ground is wet. it rains. why is the ground wet? => The ground is wet because it is raining and the ground is wet if it is raining.
 //BACKWARD (World.h): working back from a question through rules; the missing premise is asked, yes / no answers it
 reply: if a bird has wings, it can fly. Tweety is a bird. does Tweety fly? => I do not know.
@@ -904,6 +904,9 @@ read: once upon a time there were three little pigs. the first pig built a house
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. do you remember the story about the dragon? => No, I do not remember the story about the dragon.
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. tell me the story about the pigs. => There were three little pigs once upon a time. The first pig built a house of straw. The second pig built a house of sticks.
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. what happened in the story of the three little pigs? => There were three little pigs once upon a time. The first pig built a house of straw. The second pig built a house of sticks.
+reply: there was a dog barking. did a dog bark? => Yes, a dog barked.
+reply: there was a dog barking. what was barking? => The dog.
+reply: was there a dog barking? => I do not know.
 read: once upon a time there was a dragon. the dragon guarded the gold. once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. tell me the story about the dragon. => There was a dragon once upon a time. The dragon guarded the gold.
 read: [Mary] once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. [John] do you remember the story about the pigs? => Yes, Mary told me the story.
 //LIFE: titles (a story called ...), a story told again kept once (what it adds filled in), recognized by its title or its opening

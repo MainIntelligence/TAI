@@ -14,6 +14,8 @@
        form 2 PAST              a form of the word in part 2 (tags 4..: which, by the tag lines below)
        same 2                   another way to write or say the word in part 2
        sound 2.. a aa           how it's said, and by whom                      by 2..      by whom the rest of its line is
+       name 1                   text, but a name in no language of ours (Canis lupus): not a word its meaning turns on
+       example 2                how a meaning's said: what it's said with counts (TAI.h Exemplify)
        nothing                  nothing in it for us
      tag WORDS: FORM            what a form's tags come to
      label NAMES: DOING         what a label says of a meaning (one with no line is what it's about: baseball)
@@ -53,6 +55,7 @@ section Pronunciation: sound
 section Etymology: origin
 
 //Said of a meaning
+mark ux, uxi, usex, eg: example 2
 mark lb, lbl, label, term-label, tlb, term-context: label 2..
 mark q, qual, qualifier, i, qf: label 1..
 label transitive: types action.trans
@@ -67,7 +70,8 @@ label countable, by extension, figurative, figuratively, literally, especially, 
 //A word, or a name, or words about words: as written
 mark l, link, m, mention, m-self, l-self, ll, m+, l-lite, m-lite: say 3 2
 mark w, W, pedia, pedlink, slim-wikipedia: say 2 1
-mark taxfmt, taxlink, vern, taxlinknew, sc, smallcaps, small, nowrap, lang-lite: say 1
+mark taxfmt, taxlink, taxlinknew: name 1
+mark vern, sc, smallcaps, small, nowrap, lang-lite: say 1
 mark lang: say 2
 mark gloss, gl, non-gloss definition, non-gloss, ngd, n-g, ng, gloss-lite, 1, cap, chemf: say 1
 mark glossary, sno: say 2 1
@@ -117,4 +121,4 @@ mark +obj, see: nothing
 mark ,: nothing
 //Nothing in these for us
 mark datedef, rfex, rfquote-sense, rfusex, rfv-pron: nothing
-mark senseid, sid, sense-id, defdate, rfv-sense, rfd-sense, rfdef, rfc-sense, rfclarify, attention, attn, C, c, cln, topics, top, catlangname, catlangcode, cat, categorize, anchor, U, ref, refn, cite, nbsp, tcl, etymid, syn, synonyms, ant, antonyms, hyper, hypernyms, hypo, hyponyms, cot, coordinate terms, ux, uxi, usex, audio, rhymes, rhyme, enPR, homophones, homophone, hyph, hyphenation, hmp, wp, wikipedia, slim-wikipedia, also, dercat, senseno, defn, jump, only used in, qualifier-lite, nobr, zwj, tea room sense, tea room: nothing
+mark senseid, sid, sense-id, defdate, rfv-sense, rfd-sense, rfdef, rfc-sense, rfclarify, attention, attn, C, c, cln, topics, top, catlangname, catlangcode, cat, categorize, anchor, U, ref, refn, cite, nbsp, tcl, etymid, syn, synonyms, ant, antonyms, hyper, hypernyms, hypo, hyponyms, cot, coordinate terms, audio, rhymes, rhyme, enPR, homophones, homophone, hyph, hyphenation, hmp, wp, wikipedia, slim-wikipedia, also, dercat, senseno, defn, jump, only used in, qualifier-lite, nobr, zwj, tea room sense, tea room: nothing
