@@ -1522,7 +1522,8 @@ LEARNING FROM THE INTERNET (docs/superpowers/specs/2026-12-25-learning-from-the-
    every term any reading tried was kept (150,000 for one window of 36 words, its answer a few dozen)
   Now: gone through once; heard again once for all that came; what's tried is let go once the answer's known (Scratch), with what's worked out by term
   (Norm, Learn.h) forgetting it too. One parse past CHART_TERMS keeps the CHART_FEW best of each span; a window is SEG_MOST words at most
-  Peaks: wolfboy 1,237 MB => 30; the snow queen over 4,500 => 65; 100 sentences of talk 122 => 25, ten terms a sentence; the 14 stories' answers the same.
+  Peaks: wolfboy 1,237 MB => 30; the snow queen over 4,500 => 65; 100 sentences of talk 122 => 25, ten terms a sentence; the 14 stories' answers the same;
+   the snow queen, which never finished, 14 of 16 in 27 seconds (Wiktionary alone).
   Built with -DTERM_CHECKED, using a term let go aborts: the whole suite passes so. What it can't see: a memo keyed by an id used again (they must be in
   forgets: found by the plain build going wrong)
   PROBLEM: what's kept grows with what's told: terms reasoning makes (ten or so a sentence) and forgotten facts' are never freed; slow now, not bounded
