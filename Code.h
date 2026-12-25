@@ -590,6 +590,7 @@ struct CodeLang {
   /* A meaning as this language's rows can name it. Up: a concept they don't name as the nearest above it they do
      (wrapping-sum-of: sum-of). Else down: as the one below it they do (what was said as plus, in MILang goes round);
      left as it is where there's none, or more than one */
+  bool HasRow(uint32_t t, bool value = false) const { return std::ranges::any_of(rows, [&](const Row& r) { Bind b; return (!value || cats[r.cat] == "value") && HeadOf(r.mean) == HeadOf(t) && Match(r.mean, t, b); }); }  //whether some row is of its shape
   uint32_t Named(uint32_t t, bool up) const {
     const Term x = terms.Get(t);
     if (x.k == TK::App) {
@@ -603,13 +604,19 @@ struct CodeLang {
       for (uint32_t p = tree.nodes[n].parent; p && p != CORE(computing); p = tree.nodes[p].parent) { if (uint32_t w = Concept(tree.Name(p)); said.contains(w)) { return w; } }
       return t;
     }
-    uint32_t got = 0;
+    uint32_t got = 0, own = 0;
+    int below = 0, owns = 0;
     for (uint32_t w : said) {
-      if (!tree.IsAnc(tree.senses[terms.Get(w).s].node, n)) { continue; }
-      if (got) { return t; }
+      const uint32_t m = tree.senses[terms.Get(w).s].node;
+      if (!tree.IsAnc(m, n)) { continue; }
       got = w;
+      below++;
+      if (tree.Name(m).ends_with("-" + tree.Name(n))) {  //sum-of: loose-sum-of, before loose-count-up; the one its rows tell first (=== before ==)
+        const int at = std::ranges::find_if(rows, [&](const Row& r) { return HeadOf(r.mean) == w; }) - rows.begin();
+        if (!own || at < owns) { own = w; owns = at; }
+      }
     }
-    return got ? got : t;
+    return below == 1 ? got : own ? own : t;
   }
   //A name in a spoken language: `a` where a is a word of it. Plain: without them
   static std::string Lower(std::string s) { if (!s.empty()) { s[0] = std::tolower((unsigned char)s[0]); } return s; }
@@ -629,6 +636,7 @@ struct CodeLang {
     for (size_t n = std::min<size_t>(t[i] == '#' ? 8 : 4, t.size() - i); n > 0; n--) { if (marks.contains(t.substr(i, n))) { return t.substr(i, n); } }
     return "";
   }
+  static std::string A(const std::string& s) { return (std::string("aeiou").find(s[0]) != std::string::npos ? "an " : "a ") + s; }  //how a slot is asked for: a value, an argument
   //Does the text so far end with a block's mark? The line's end after it ends no statement (PROBLEM: struct P { } does)
   bool Edge(const std::vector<Tok>& out) const { return !out.empty() && out.back().k == Tok::MARK && !close.empty() && (out.back().s == open || out.back().s == close); }
   bool Tokenize(const std::string& t, std::vector<Tok>& out, std::vector<Note>& notes) {
@@ -641,7 +649,9 @@ struct CodeLang {
     struct Weave { std::string close; bool raw = false, form = false, value = false; int depth = 0; };
     std::vector<Weave> weaves;        //WOVEN: those we're in
     auto at = [&]() { return "line " + std::to_string(line) + ": "; };
+    std::vector<std::pair<int, size_t>> inside;  //a block in brackets, in a tongue (... that does:, and lines under it): the brackets round it, the blocks open there
     auto word = [&](Tok k) {
+      if (fresh && indent && tongue && depth > 0 && !out.empty() && out.back().k == Tok::MARK && out.back().s == ":") { inside.push_back({std::exchange(depth, 0), ins.size()}); }
       if (fresh && indent && depth == 0) {
         int col = 0;
         for (size_t j = start; j < t.size() && (t[j] == ' ' || t[j] == '\t'); j++) { col += t[j] == '\t' ? 8 - col % 8 : 1; }
@@ -650,7 +660,11 @@ struct CodeLang {
           ins.push_back(col);
           out.push_back({Tok::IN, "", line});
         }
-        while (col < ins.back()) { ins.pop_back(); out.push_back({Tok::OUT, "", line}); }
+        while (col < ins.back()) {
+          ins.pop_back();
+          out.push_back({Tok::OUT, "", line});
+          if (!inside.empty() && ins.size() == inside.back().second) { depth = inside.back().first; inside.pop_back(); }
+        }
         if (col != ins.back()) { return false; }
       }
       for (int n : owing) { notes[n].own = false; }
@@ -861,8 +875,8 @@ struct CodeLang {
   int ReadLeaf(int cat, int at) {
     const Tok& t = toks[at];
     static const auto before = [](const std::map<std::string, int>& m, const std::string& s, int at) { auto it = m.find(s); return it != m.end() && it->second < at; };
-    const bool ok = cat == ANYWORD ? t.k == Tok::WORD : cat == PIECE ? t.k == Tok::PIECE_ : cat == HEADER ? t.k == Tok::QUOTED && t.s[0] == '<' : cat == KNOWNTAG ? IsName(t) && before(tags, t.s, at) : cat == KNOWNENUM ? IsName(t) && before(enums, t.s, at) : cat > HEADER ? IsName(t) : cat == NAME ? IsName(t) && !IsType(t.s, at) : cat == TYPENAME ? IsName(t) && IsType(t.s, at) : cat == NEWTYPE ? IsName(t) : cat == NUMBER ? t.k == Tok::NUM : t.k == Tok::QUOTED && t.s[0] == (cat == TEXT ? text : character);
-    if (!ok) { Hope(at, "a " + cats[cat]); return -1; }
+    const bool ok = cat == ANYWORD ? tongue ? IsName(t) : t.k == Tok::WORD : cat == PIECE ? t.k == Tok::PIECE_ : cat == HEADER ? t.k == Tok::QUOTED && t.s[0] == '<' : cat == KNOWNTAG ? IsName(t) && before(tags, t.s, at) : cat == KNOWNENUM ? IsName(t) && before(enums, t.s, at) : cat > HEADER ? IsName(t) : cat == NAME ? IsName(t) && !IsType(t.s, at) : cat == TYPENAME ? IsName(t) && IsType(t.s, at) : cat == NEWTYPE ? IsName(t) : cat == NUMBER ? t.k == Tok::NUM : t.k == Tok::QUOTED && t.s[0] == (cat == TEXT ? text : character);
+    if (!ok) { Hope(at, A(cats[cat])); return -1; }
     if (cat == NEWTYPE) { types.try_emplace(t.s, at); }
     if (cat == NEWTAG) { tags.try_emplace(t.s, at); }
     if (cat == NEWENUM) { enums.try_emplace(t.s, at); }
@@ -1041,7 +1055,7 @@ struct CodeLang {
       }
     }
     deep--;
-    if (got < 0 && far == at) { hoped.resize(std::min(had, hoped.size())); Hope(at, cats[cat] == "item" ? "a statement" : "a " + cats[cat]); }  //nothing of it: said by its name
+    if (got < 0 && far == at) { hoped.resize(std::min(had, hoped.size())); Hope(at, cats[cat] == "item" ? "a statement" : A(cats[cat])); }  //nothing of it: said by its name
     return seen[key] = got;
   }
   std::string Why() const {
@@ -1463,7 +1477,7 @@ struct CodeLang {
   bool Dangles(int r) const {
     for (int k : of[rows[r].cat]) {
       const auto &a = rows[r].parts, &b = rows[k].parts;
-      if (b.size() <= a.size() || b[a.size()].k != Part::FIXED) { continue; }
+      if (b.size() <= a.size() || b[a.size()].k != Part::FIXED || !IsWordy(b[a.size()].s)) { continue; }
       bool same = true;
       for (int i = 0; i < a.size() && same; i++) { same = a[i].k == b[i].k && a[i].cat == b[i].cat && (a[i].k != Part::FIXED || a[i].s == b[i].s); }
       if (same) { return true; }

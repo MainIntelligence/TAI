@@ -158,6 +158,107 @@ struct ToValues {
     return n;
   }
 
+  /* A library's doings by their concept: len(xs) => how-many-in(xs), xs.append(v) => add-last(xs, v), where can has a way to
+     say it and the word can mean nothing else: no name of the program's own, and of whatever kind xs is, the same. Dressed: back */
+  static std::string Key(uint32_t t) { const Term x = terms.Get(CodeLang::HeadOf(t)); return x.k == TK::Sym && x.s ? tree.Name(tree.senses[x.s].node) : ""; }  //the concept at its head, "" for a name or a number
+  static uint32_t Plain(uint32_t t, const dyn::Names& n, const std::function<bool(uint32_t, bool)>& can) {
+    std::set<std::string> own;
+    std::function<void(uint32_t)> told = [&](uint32_t x) {  //every name something is called in it
+      const std::vector<uint32_t> a = Args(x);
+      static const std::set<std::string> naming = {"define-function", "define-generator", "define-class", "declare", "declare-for-function", "parameter", "rest-parameter", "set-to", "method-of", "generating-method", "kinds-method", "kinds-member", "kind-given-method", "read-by", "set-by", "member-starts", "named-pair", "known-as", "for-each", "going-through", "when-kind-caught", "when-caught"};
+      if (!a.empty() && naming.contains(Key(x))) { std::function<void(uint32_t)> all = [&](uint32_t y) { if (const std::string r = Raw(y); !r.empty()) { own.insert(r); } if (!Args(y).empty() && Key(y) != "member-of" && Key(y) != "call") { for (uint32_t z : Args(y)) { all(z); } } else if (Key(y) == "member-of") { own.insert(Raw(Args(y)[1])); } }; all(Key(x) == "when-kind-caught" ? a[1] : a[0]); }
+      if (Key(x) == "use-from-module") { for (size_t i = 1; i < a.size(); i++) { own.insert(Raw(a[i])); } }
+      for (uint32_t y : a) { told(y); }
+    };
+    told(t);
+    bool value = false;  //whether what it gives is used
+    //What gives yes or no by itself; anything else asked about only counts as it
+    std::function<bool(uint32_t)> truth = [&](uint32_t x) -> bool {
+      const std::string k = Key(x);
+      const std::vector<uint32_t> a = Args(x);
+      if (k == "either-true" || k == "both-true") { return truth(a[0]) && truth(a[1]); }
+      for (const char* e : {"equal-to", "less-than", "more-than", "at-most", "at-least"}) { if (k.ends_with(e)) { return true; } }
+      static const std::set<std::string> all = {"always-true", "never-true", "not-true", "is-so", "is-one-of", "is-none-of", "is-the-same-as", "is-not-the-same-as", "has-name-in", "is-made-by", "compared-in-turn"};
+      return all.contains(k);
+    };
+    auto told1 = [](const std::string& k) { return k.starts_with("declare") || k.starts_with("define-") || k.starts_with("use-") || k == "read-by" || k == "set-by" || k == "kinds-method" || k == "kind-given-method"; };  //no doing: never alone under an if
+    const uint32_t so = CodeLang::Concept("is-so"), first = CodeLang::Concept("first-that-is-so"), second = CodeLang::Concept("second-if-first-is-so");
+    std::function<uint32_t(uint32_t)> asked = [&](uint32_t x) -> uint32_t {  //where a yes or no is wanted
+      const std::string k = Key(x);
+      std::vector<uint32_t> a = Args(x);
+      if (x == first || x == second || a.empty()) { return truth(x) ? x : MkApp(so, {x}); }
+      if (k == "either-true" || k == "both-true" || k == "first-that-is-so" || k == "second-if-first-is-so") { return MkApp(CodeLang::Concept(k == "either-true" || k == "first-that-is-so" ? "either-true" : "both-true"), {asked(a[0]), asked(a[1])}); }
+      return truth(x) ? x : MkApp(so, {x});
+    };
+    auto known = [&](const std::string& d, const std::vector<uint32_t>& a) { const uint32_t c = CodeLang::Concept(d), y = c ? MkApp(c, a) : 0; return y && can(y, value) ? y : 0; };
+    std::function<uint32_t(uint32_t)> go = [&](uint32_t x) -> uint32_t {
+      std::vector<uint32_t> a = Args(x);
+      if (a.empty()) { return x; }
+      const std::string h = Key(x);
+      const bool was = value, group = h == "block-of" || h == "whole-program" || h == "choose-by-value" || h == "loop-named" || Bodied(x);
+      const int used = h == "for-loop" ? 1 : h == "for-each" || h == "for-each-name" ? 1 : h == "if-then" || h == "while-loop" || h == "until-loop" || h == "choose-by-value" ? 0 : -1;  //which of a group's parts is a value
+      for (int i = 0; i < a.size(); i++) { value = !group || i == used; a[i] = go(a[i]); }
+      value = was;
+      if (Bodied(x)) { for (uint32_t& y : a) { if (Key(y) == "block-of" && Args(y).size() == 1 && !told1(Key(Args(y)[0]))) { y = Args(y)[0]; } } }  //a block of one thing is that thing
+      if (h == "if-then" || h == "while-loop" || h == "until-loop" || h == "one-or-other" || h == "not-true" || h == "where-so" || h == "has-to-be-so") { a[0] = asked(a[0]); }
+      if ((h == "for-loop" || h == "do-then-while") && a.size() > 1) { a[1] = asked(a[1]); }
+      if ((h == "either-true" || h == "both-true") && a.size() == 2 && !(truth(a[0]) && truth(a[1]))) { return MkApp(h == "either-true" ? first : second, a); }
+      const uint32_t same = MkApp(terms.Get(x).args[0], a);
+      if (Key(x) != "call" || std::ranges::any_of(a, [](uint32_t y) { return Key(y) == "given-as" || Key(y) == "all-of" || Key(y) == "all-named-of"; })) { return same; }
+      std::string f = Raw(a[0]);
+      if (Key(a[0]) == "member-of") {
+        const std::vector<uint32_t> m = Args(a[0]);
+        const std::string w = Raw(m[1]);
+        f = Raw(m[0]).empty() ? "" : Raw(m[0]) + "." + w;
+        if (!n.functions.contains(f) || own.contains(Raw(m[0]))) {  //xs.append(v)
+          std::set<std::string> does;
+          for (const auto& [k, by] : n.methods) { if (const auto it = by.find(w); it != by.end()) { does.insert(it->second); } }
+          a[0] = m[0];
+          const uint32_t c = does.size() == 1 && !own.contains(w) ? known(*does.begin(), a) : 0;
+          return c ? c : same;
+        }
+      }
+      const auto it = n.functions.find(f);
+      std::string d = it == n.functions.end() ? "" : it->second;
+      if (d.empty()) { for (const auto& k : n.kinds) { if (k.name == f) { d = k.made; } } }
+      const uint32_t c = d.empty() || own.contains(f) ? 0 : known(d, {a.begin() + 1, a.end()});
+      return c ? c : same;
+    };
+    return go(t);
+  }
+  //What has something done in it
+  static bool Bodied(uint32_t t) {
+    static const std::set<std::string> all = {"define-function", "define-generator", "method-of", "generating-method", "kinds-method", "kind-given-method", "read-by", "set-by", "function-of", "own-function-of", "own-generator-of", "define-class", "if-then", "while-loop", "until-loop", "for-loop", "for-each", "for-each-name", "do-then-while", "try-and-catch", "when-caught", "when-kind-caught", "when-all-went", "finally-do", "unless-stopped"};
+    return all.contains(Key(t));
+  }
+  static uint32_t Dressed(uint32_t t, const dyn::Names& n, const std::set<uint32_t>& can, const std::function<bool(uint32_t)>& said) {
+    std::vector<uint32_t> a = Args(t);
+    const std::string d = Key(t);
+    for (uint32_t& y : a) { y = Dressed(y, n, can, said); }
+    const uint32_t h = terms.Get(t).k == TK::App ? terms.Get(t).args[0] : t;
+    if (!a.empty() && Bodied(t) && !said(MkApp(h, a))) {  //its one thing in a block, where there has to be one
+      std::vector<uint32_t> b = a;
+      for (uint32_t& y : b) { if (y == b.back() && Key(y) != "block-of") { y = MkApp(CodeLang::Concept("block-of"), {y}); } }
+      if (said(MkApp(h, b))) { a = b; }
+    }
+    if (d == "is-so" && a.size() == 1 && !can.contains(h)) { return a[0]; }
+    if (d == "first-that-is-so") { return MkApp(CodeLang::Concept("either-true"), a); }
+    if (d == "second-if-first-is-so") { return MkApp(CodeLang::Concept("both-true"), a); }
+    if (terms.Get(t).k != TK::App || can.contains(h) || !CodeLang::Raw(h).empty()) { return a.empty() ? t : MkApp(h, a); }
+    auto name = [](const std::string& s) { return MkSym(syms.Get(s)); };
+    auto dotted = [&](const std::string& s) { const size_t p = s.find('.'); return p == std::string::npos ? name(s) : MkApp(CodeLang::Concept("member-of"), {name(s.substr(0, p)), name(s.substr(p + 1))}); };
+    const uint32_t call = CodeLang::Concept("call");
+    auto of = [&](uint32_t f, size_t from) { std::vector<uint32_t> b{f}; b.insert(b.end(), a.begin() + from, a.end()); return MkApp(call, b); };
+    std::string best;
+    for (const auto& [w, does] : n.functions) { if (does == d && (best.empty() || w.size() < best.size())) { best = w; } }
+    if (best.empty()) { for (const auto& k : n.kinds) { if (k.made == d) { best = k.name; } } }
+    if (const Term x = terms.Get(h); best.empty() && x.s) {  //show: its narrower one, show-line
+      for (const auto& [w, does] : n.functions) { const uint32_t c = CodeLang::Concept(does); if (c && tree.IsAnc(tree.senses[terms.Get(c).s].node, tree.senses[x.s].node) && (best.empty() || w.size() < best.size())) { best = w; } }
+    }
+    if (!best.empty()) { return of(dotted(best), 0); }
+    for (const auto& [k, by] : n.methods) { for (const auto& [w, does] : by) { if (does == d && (best.empty() || w.size() < best.size())) { best = w; } } }
+    return !best.empty() && !a.empty() ? of(MkApp(CodeLang::Concept("member-of"), {a[0], name(best)}), 1) : MkApp(h, a);
+  }
   /******************** THE MEANING ***********************/
   static std::vector<uint32_t> Args(uint32_t t) { const Term x = terms.Get(t); return x.k == TK::App ? std::vector<uint32_t>(x.args.begin() + 1, x.args.end()) : std::vector<uint32_t>(); }
   static std::string Raw(uint32_t t) { return CodeLang::Raw(t); }

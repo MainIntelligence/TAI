@@ -251,6 +251,26 @@ struct Proto {
   std::vector<int> at;                      //what's being done at each (a number of the compiler's)
 };
 struct Code { std::vector<Proto> fns; std::vector<Const> consts; std::vector<std::string> names; };  //fns[0] is where it starts
+//Its instructions, a line each: what they're of by name, where they jump to
+inline std::string List(const Code& c) {
+  std::string s;
+  auto of = [&](int k) { const Const& x = c.consts[k]; return x.k == TEXT ? "\"" + x.s + "\"" : !x.s.empty() ? x.s : x.k == DECIMAL ? std::to_string(x.d) : std::to_string(k); };
+  for (const Proto& f : c.fns) {
+    s += (f.name.empty() ? "start" : f.name) + "(";
+    for (int i = 0; i < f.params.size(); i++) { s += (i ? ", " : "") + f.params[i]; }
+    s += "):\n";
+    for (int i = 0; i < f.code.size(); i++) {
+      const Ins& n = f.code[i];
+      s += "  " + std::to_string(i) + " " + OPNAMES[n.op];
+      if (n.op == BIN) { s += std::string(" ") + BINNAMES[n.a]; }
+      else if (n.op == CONST && n.a >= 0 && n.a < c.consts.size()) { s += " " + of(n.a); }
+      else if (n.op == JMP || n.op == JF || n.op == JT || n.op == JFK || n.op == JTK || n.op == JNK || n.op == JSET) { s += " @" + std::to_string(n.a); }
+      else if (n.a || n.b) { s += " " + std::to_string(n.a); if (n.b) { s += " " + std::to_string(n.b); } }
+      s += "\n";
+    }
+  }
+  return s;
+}
 
 //What a language's own things are called and which of the machine's they are (its library file)
 struct Names {

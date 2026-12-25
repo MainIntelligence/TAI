@@ -2027,7 +2027,7 @@ struct Tai {
       return s;
     }
     if (!c.Load(dir, n)) { Fail(false, c.err); return ""; }
-    if (p.lang.empty()) { p.term = c.Named(p.term, false); }  //from steps said (ReadSteps): plus is this language's own
+    if (p.lang.empty()) { p.term = c.Named(p.term, false); if (ToValues::Loose(n)) { p.term = ToValues::Dressed(p.term, ToValues::NamesOf(c), c.said, [&](uint32_t x) { return c.HasRow(x); }); } }  //from steps said (ReadSteps): plus is this language's own, and so is what its library calls a list's length
     if (p.lang != c.name) { p.marks.clear(); }  //PROBLEM: comments are lost, their places being the first language's
     c.careful = p.lang != c.name;
     std::string s = c.WriteText(p);
@@ -2054,6 +2054,16 @@ struct Tai {
     }
     if (!r.err.empty()) { Fail(false, r.err); }
     return r;
+  }
+  //The instructions a program is made into, a line each (./tai -run LANG FILE -list), "" if it can't be run
+  std::string ListCode(const Program& p) {
+    std::vector<int> lines;
+    mach::Code code;
+    dyn::Code loose;
+    dyn::Names names;
+    const bool holds = ToValues::Loose(LanguageNode(p.lang));
+    if (const std::string why = holds ? MakeLoose(p, loose, names, lines) : MakeCode(p, code, lines); !why.empty()) { Fail(false, why); return ""; }
+    return holds ? dyn::List(loose) : mach::List(code);
   }
   std::string MakeLoose(const Program& p, dyn::Code& code, dyn::Names& names, std::vector<int>& lines) {  //Loose.h
     const uint32_t n = LanguageNode(p.lang);
@@ -2146,7 +2156,7 @@ struct Tai {
     std::vector<CodeLang::Item> items;
     CodeLang::Defs macros;
     if (!had.Load(dir, LanguageNode(p.lang)) || !had.Whole(p, items, macros)) { return x; }
-    const bool main = had.rules.contains("starts at main");
+    const bool main = had.rules.contains("starts at main"), loose = ToValues::Loose(LanguageNode(p.lang));
     std::vector<uint32_t> outs, defs, others, all;
     bool does = false;
     for (const auto& i : items) {
@@ -2167,10 +2177,12 @@ struct Tai {
     if (does) {
       const mach::Limits lim;
       mach::Code code;
+      dyn::Code any;
+      dyn::Names names;
       std::vector<int> lines;
-      if (const std::string why = MakeCode(p, code, lines); !why.empty()) { outs.push_back(MkApp(Explain::C("cannot-run"), {Explain::Sym(Explain::Quote(why))})); }
+      if (const std::string why = loose ? MakeLoose(p, any, names, lines) : MakeCode(p, code, lines); !why.empty()) { outs.push_back(MkApp(Explain::C("cannot-run"), {Explain::Sym(Explain::Quote(why))})); }
       else {
-        const mach::Ran r = mach::Run(code, lim);
+        const mach::Ran r = loose ? dyn::VM(any, names, dyn::Doings(), lim).Go() : mach::Run(code, lim);
         const int line = r.at >= 0 && r.at < lines.size() ? lines[r.at] : 0;
         outs.push_back(Explain::Printed(r.out));
         if (!r.ok && r.steps >= lim.steps) { outs.push_back(MkApp(Explain::C("still-going"), {Explain::Sym(std::to_string(lim.steps))})); }
@@ -2184,7 +2196,7 @@ struct Tai {
     Explain e(whole);
     int fits = 0;  //the fewest bits its numbers have, where one could go past them
     for (uint32_t d : defs) {
-      if (Explain::Key(d) != "define-function") { continue; }
+      if (loose || Explain::Key(d) != "define-function") { continue; }  //PROBLEM: what a function of values of any kind gives back isn't worked out
       const uint32_t f = Explain::Args(d)[0];
       const uint32_t claim = e.Gives(CodeLang::Raw(f), [&](const std::vector<long long>& v) -> std::optional<long long> {
         std::vector<uint32_t> is = others, a = {f};
@@ -2224,7 +2236,14 @@ struct Tai {
     CodeLang t;
     if (!p.term) { err = p.err.empty() ? "no program to explain" : p.err; return ""; }
     if (!Tongue(t)) { err = t.err; return ""; }
-    return SaidIn(t, t.Named(p.term, true), err);
+    uint32_t term = p.term;
+    const uint32_t n = LanguageNode(p.lang);
+    if (n && ToValues::Loose(n)) {  //its library's doings by what they do
+      CodeLang c;
+      if (!c.Load(dir, n)) { err = c.err; return ""; }
+      term = ToValues::Plain(term, ToValues::NamesOf(c), [&](uint32_t x, bool value) { return t.HasRow(t.Named(x, true), value); });
+    }
+    return SaidIn(t, t.Named(term, true), err);
   }
   //Steps as ExplainCode says them, read as a program: write it with WriteCode in a language that can say it
   Program ReadSteps(const std::string& text) {

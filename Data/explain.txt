@@ -14,7 +14,7 @@ steps: variant V { int n; char c; }; V v; match (v) { case n k: print(k); defaul
 steps: void hi(const char *s) { print(s); } hi("a\nb"); for (int i = 9; i > 0; i -= 2) { if (i == 5) break; continue; } while (1) return; => Define hi, which takes s (a pointer to a fixed character) and gives back nothing:¶  Print s.¶Work out hi("a\nb").¶To start, let i be a whole number, starting at 9; then, while i is more than 0, do this, and after each round decrease i by 2:¶  If i is 5, leave the loop.¶  Go on to the next round.¶Repeat for ever:¶  Go no further.
 steps fr: int i = 0; while (i < 10) { print(i); i++; } => Soit i un nombre entier, au départ 0.¶Tant que i est plus petit que 10, afficher i, puis augmenter i de 1.
 steps fr: struct P { int a; }; int f(P *p, int n) { p->a = n; return n / 2 + p->a; } => Chaque P a :¶  `a`, un nombre entier.¶Soit la fonction f, qui prend p (un pointeur vers un P), n (un nombre entier) et rend un nombre entier :¶  Mettre n dans le `a` de ce que vise p.¶  Rendre n divisé par 2 plus le `a` de ce que vise p.
-steps: int x = ; => ! line 1: at ;, it needs a initial
+steps: int x = ; => ! line 1: at ;, it needs an initial
 
 //What it prints
 comes: int i = 0; while (i < 10) { print(i); i++; } => It prints 0 to 9.
@@ -65,7 +65,7 @@ comes fr: int f(int n) { int s = 0; for (int i = 1; i <= n; i++) s += i; return 
 from: Let n be a whole number, starting at 3.¶While n is more than 0:¶  Print n times n.¶  Decrease n by 1. => int n = 3;¶while (n > 0) {¶  print(n * n);¶  n--;¶}
 from: for each whole number k from 1 to 3, print k. => for (int k = 1; k <= 3; k++) print(k);
 from: Print `a`. => print(a);
-from: Print a. => ! line 1: at a, it needs a value or just or by
+from: Print a. => ! line 1: at a, it needs a value or just or by or an argument or an
 from fr: Soit n un nombre entier, au départ 2.¶Afficher le reste de n divisé par 2. => int n = 2;¶print(n % 2);
 
 //C
@@ -88,3 +88,27 @@ steps HTML fr: <title>Hi</title><p>a <b>b</b> => Une page :¶  Son titre est "Hi
 steps CSS: nav > a.b, p { color: red } => A style sheet:¶  Make any of (what's all of (every "a", what's of the kind "b") right in every "nav", every "p") look so:¶    "color": "red".
 from HTML: A web page:¶  A heading of level 2: "One".¶  A paragraph: "a & b", in bold ("c"). => <!doctype html>¶<h2>One</h2>¶<p>a &amp; b<b>c</b></p>
 from CSS fr: Une feuille de style :¶  Donner à chaque "p" cette apparence :¶    "color" : "red". => p {¶  color: red;¶}
+
+//JavaScript and Python: names that hold anything, functions as values, kinds with doings of their own; a library's doings by what they do
+steps Python: xs = [3, 1]¶xs.append(len(xs))¶for x in sorted(xs): print(x, end="") => Set xs to the list (3, 1).¶Add how many there are in xs to the end of xs.¶For each x in xs put in order, work out `print`(x, `end` being "").
+steps Python: def f(a, b=2, *c):¶    return a if a in c or not b else b // 2¶print(f(1)) => Define f, which takes `a`, b (or 2), the rest as c:¶  Give back `a` if `a` is in c or b is taken as false, else b divided down by 2.¶Print f(1).
+steps Python: class Dog(Animal):¶    def bark(self): self.n += 1 => A kind, Dog, under Animal:¶  Define bark, which takes self:¶    Increase the n of self by 1.
+steps Python: try:¶    x = d["a"]¶except KeyError as e:¶    print(e)¶finally:¶    print("done") => Try this:¶  Set x to item "a" of d.¶If it goes wrong with KeyError, called `e`:¶  Print `e`.¶Whatever happens:¶  Print "done".
+steps Python: def len(x): return 1¶print(len([])) => Define len, which takes x:¶  Give back 1.¶Print len(the list ()).
+steps Python: print([x * x for x in range(5) if x % 2], {k: v for k, v in d.items()}, f"{x:.2f}", xs[1:-1]) => Print the list of (x times x for each x in the whole numbers from 0 up to but not including 5 where the remainder of x divided down by 2 is taken as true), the map of (k to v for each the fixed list (k, v) in the `items` of d given nothing), the text (x in the form the text (".2f")), items 1 to -1 of xs.
+steps Python fr: xs = [3, 1]¶xs.append(len(xs))¶for x in sorted(xs): print(x) => Mettre la liste (3, 1) dans xs.¶Ajouter combien il y en a dans xs à la fin de xs.¶Pour chaque x dans xs mis en ordre, afficher x.
+steps Python fr: class Dog(Animal):¶    def bark(self, n):¶        if n > 3: raise ValueError("too many") => Soit la sorte Dog, sous Animal :¶  Soit la fonction bark, qui prend self, n :¶    Si n est plus grand que 3, s'arrêter sur l'erreur ValueError("too many").
+steps JavaScript: const f = (x) => x * 2, [a, , ...r] = [1, 2, 3];¶console.log(1 == '1', 1 === 1, r.map(f)); => Together:¶  Let f be fixed at the function of (x) that gives back x times 2.¶  Let the parts (`a`, one left out, the rest as r) be fixed at the list (1, 2, 3).¶Print whether 1 is loosely equal to "1", whether 1 is 1, r with each changed by f.
+steps JavaScript: const c = { up: () => { n++; return n }, get v() { return n } }; => Let c be fixed at the thing with (`up` being the function of () that does:¶  Step n up.¶  Give back n.¶, v, when asked for:¶  Give back n.¶).
+steps JavaScript: class A extends B { constructor(x) { super(x); this.x = x } static of(x) { return new A(x) } } => A kind, `A`, under B:¶  Its constructor, given x, does:¶    Work out what the kind above does to start, given (x).¶    Set the x of this one to x.¶  The kind's own `of`, given x, does:¶    Give back new `A` given (x).
+steps JavaScript: let s = 0; for (const [k, v] of m) { if (!v) continue; s += v ?? 1 } => Let s start at 0.¶For each fixed the parts (k, v) in m:¶  If v is taken as false, go on to the next round.¶  Increase s by v or, if that's nothing, 1.
+steps JavaScript fr: const f = (x) => x * 2; console.log(f(3), typeof f); => Soit fixé f à la fonction de (x) qui rend x fois 2.¶Afficher f(3), la sorte de valeur qu'est f.
+steps Python: ¶ 1 => ! line 2: at the indented line, it needs a statement
+steps JavaScript: if (a || b.length) x = a || 5; => If `a` is taken as true or the length of b is taken as true, set x to `a` or, if that's false, 5.
+from Python: Set xs to the list (3, 1, 2).¶Put xs in order.¶For each x in xs, print x.¶Print how many there are in xs. => xs = [3, 1, 2]¶xs.sort()¶for x in xs:¶    print(x)¶print(len(xs))
+from JavaScript: Let xs be fixed at the list (3, 1, 2).¶Add 4 to the end of xs.¶Print the length of xs. => const xs = [3, 1, 2];¶xs.push(4);¶console.log(xs.length);
+from Python fr: Mettre la liste (3, 1) dans xs.¶Ajouter 4 à la fin de xs.¶Afficher combien il y en a dans xs. => xs = [3, 1]¶xs.append(4)¶print(len(xs))
+comes Python: print(*[i * i for i in range(1, 4)], sep="\n") => It prints 1, 4, 9.
+comes Python: for i in range(1, 11): print(i * i) => It prints n times n for each n from 1 to 10.
+comes JavaScript: console.log(1); nope(); => It prints 1.¶Then it stops on line 1: "ReferenceError: nope is not defined".
+comes Python: def f(n): return n + 1 => 

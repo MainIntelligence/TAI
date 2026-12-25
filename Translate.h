@@ -2545,19 +2545,19 @@ struct CodeInAnother {
       q.lang = w.name;
       w.careful = true;
       q.term = Unblocked(q.term);
-      if (std::getenv("SHOW")) { std::cerr << TermStr(q.term) << "\n"; }  //FOR TESTING
+      //if (std::getenv("SHOW")) { std::cerr << TermStr(q.term) << "\n"; }  //FOR TESTING
       const std::string text = w.WriteText(q);
       if (!w.err.empty()) { o.why = w.err; return o; }
       CodeLang r;
       if (!r.Load(dir, to)) { o.why = r.err; return o; }
       Program back = r.ReadText(text);
-      if (Bare(back.term) != Bare(q.term)) { o.why = "it would be read as something else" + (back.err.empty() ? "" : ": " + back.err); if (std::getenv("SHOW")) { std::cerr << text << "\n" << TermStr(q.term) << "\n" << (back.term ? TermStr(back.term) : "") << "\n"; } return o; }  //FOR TESTING: SHOW
+      if (Bare(back.term) != Bare(q.term)) { o.why = "it would be read as something else" + (back.err.empty() ? "" : ": " + back.err); return o; }
       back.lang = w.name;
       CodeLang a;
       if (!a.Load(dir, from)) { o.why = a.err; return o; }
       const mach::Ran was = Run(p, a, ToValues::Loose(from)), is = Run(back, r, ToValues::Loose(to));
       if (was.ok && is.ok && was.out == is.out) { o.text = text; return o; }
-      if (std::getenv("SHOW")) { std::cerr << text << "\n--- was\n" << was.out << was.err << "\n--- is\n" << is.out << is.err << "\n"; }
+      //if (std::getenv("SHOW")) { std::cerr << text << "\n--- was\n" << was.out << was.err << "\n--- is\n" << is.out << is.err << "\n"; }
       o.why = !was.ok ? "it stops before its end: " + was.err : !is.ok ? "what I'd write stops: " + is.err : "what I'd write prints something else";
       if (!was.ok || tr.ttyped) { return o; }
     }

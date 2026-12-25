@@ -16,6 +16,7 @@
    tai -html text               a proof as a web page (TeX, typeset by MathJax)
    tai -code LANG FILE [LANG2]                     a program's meaning, and the program written from it (in LANG2)
    tai -run LANG FILE [-list]                      runs a program, on a machine it can't get out of (-list: its instructions first)
+   tai -translate-code LANG FILE LANG2             the program said in another language, tried to print the same (Translate.h)
    tai -language NAME                              a computer language: what it's for and how it's built
    tai -language-for "describing web pages"        the computer languages for a purpose
    tai -simplify [-tex|-text|-ascii|-words] text   the last expression in normal form, told definitions and laws first
@@ -55,8 +56,8 @@ struct Tally {
   }
 };
 
-/* Tests in parts, run at once (test.sh): ./tai -test SECTION runs one section (parse mirror tree api say flavor
-   translate learn stories world), ./tai -test world 2/8 every 8th line of its file from the 2nd: each line starts afresh */
+/* Tests in parts, run at once (test.sh): ./tai -test SECTION runs one section (parse mirror tree code run into
+   explain web api learn say flavor translate stories world), ./tai -test world 2/8 every 8th line of its file from the 2nd: each line starts afresh */
 static int shardAt = 0, shards = 1;
 bool Mine(int k) { return k % shards == shardAt; }
 
@@ -266,13 +267,13 @@ void RunExplainTests(const std::string& dir, Tai& tai, Tally& t) {
   }
   for (const char* l : {"en", "fr"}) {
     tai.Language(l);
-    for (const auto& [name, lang, src, out, from] : Samples(dir, {"c"})) {
-      const Program p = tai.ReadCode("C", src, dir + "/c");
+    for (const auto& [name, lang, src, out, from] : Samples(dir, SAMPLES)) {
+      const Program p = tai.ReadCode(lang, src, from);
       std::string err;
       Program q = tai.ReadSteps(tai.SayCode(p, err));
-      q.from = dir + "/c";
-      const std::string back = tai.WriteCode("C", q);
-      t.Check(p.term && err.empty() && p.term == tai.ReadCode("C", back, dir + "/c").term, "explain: back from " + std::string(l) + ": " + name, err + tai.err + "\n" + back);
+      q.from = from;
+      const std::string back = tai.WriteCode(lang, q);
+      t.Check(p.term && err.empty() && p.term == tai.ReadCode(lang, back, from).term, "explain: back from " + std::string(l) + ": " + name, err + tai.err + "\n" + back);
     }
   }
   tai.Language("en");
@@ -1313,7 +1314,13 @@ void RunApiTests(Tally& t, const std::string& dir) {
       tai.learned.clear();
       tai.Forget();
     }
-    {  //computer languages (TAI.h LanguageFacts, LanguageFor)
+  {  //a program in another language, what its instructions are (TAI.h TranslateCode, ListCode)
+    const Program p = tai.ReadCode("Python", "def half(n): return n // 2\nprint(half(-7))\n");
+    const CodeInAnother c = tai.TranslateCode(p, "C"), none = tai.TranslateCode(p, "HTML"), no = tai.TranslateCode(tai.ReadCode("JavaScript", "class A { }\nconsole.log(new A())"), "C");
+    t.Check(tai.RunCode(tai.ReadCode("C", c.text)).out == "-4\n" && none.text.empty() && !none.why.empty() && no.text.empty() && !no.why.empty(), "TranslateCode: a program said in another language, or why not", c.text + c.why);
+    t.Check(tai.ListCode(p).find("half(n):") != std::string::npos && !tai.ListCode(tai.ReadCode("C", "int main(void) { return 0; }")).empty() && tai.ListCode(tai.ReadCode("Python", "x =")).empty(), "ListCode", tai.ListCode(p));
+  }
+  {  //computer languages (TAI.h LanguageFacts, LanguageFor)
       std::string got;
       for (auto& [k, v] : tai.LanguageFacts("Python")) { got += k + ": " + v + "; "; }
       const auto cpp = tai.LanguageFacts("C++");  //had from C
@@ -1904,7 +1911,7 @@ int main(int argc, char** argv) {
       std::stringstream ss;
       ss << in.rdbuf();
       const Program p = tai.ReadCode(argv[i + 1], ss.str(), Folder(argv[i + 2]));
-      if (i + 3 < argc && std::string(argv[i + 3]) == "-list") { mach::Code c; std::vector<int> l; if (tai.MakeCode(p, c, l).empty()) { std::cout << mach::List(c) << "\n"; } }
+      if (i + 3 < argc && std::string(argv[i + 3]) == "-list") { if (const std::string l = tai.ListCode(p); !l.empty()) { std::cout << l << "\n"; } }
       const mach::Ran r = tai.RunCode(p);
       std::cout << r.out << std::flush;
       if (!r.ok) { std::cerr << argv[i + 2] << ": " << r.err << "\n"; }
