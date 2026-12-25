@@ -2084,6 +2084,7 @@ struct Speaker {
      (Flavor.h: how it's to be said), its choices made where it marks them (FLAVOR); if no wording with them reads
      back, the canonical one */
   std::string Say(uint32_t t, bool& exact, const Flavor& want_fl = {}) {
+    Scratch tried;  //every wording's terms: only the words are wanted (Term.h LETTING TERMS GO)
     auto was = marked;
     marked = Resolve(t, want_fl);
     std::string s = SayMarked(t, exact);
@@ -2126,6 +2127,7 @@ struct Speaker {
     return SpokenWords(s);
   }
   Flavor Extract(const std::string& text, uint32_t t) {
+    Scratch tried;  //(Term.h LETTING TERMS GO)
     auto was = marked;
     std::vector<std::string> heard = WordsOf(text);
     hearing = &heard;  //choices only where their cue was heard (CONTRAST AND EMPHASIS)
@@ -2357,3 +2359,11 @@ inline uint32_t CanonTerm(uint32_t t) {
 inline bool Same(const Utterance& a, const Utterance& b, bool withFlavor) {
   return CanonTerm(a.term) == CanonTerm(b.term) && (!withFlavor || a.flavor == b.flavor);
 }
+//What Speaker remembers terms by (Term.h LETTING TERMS GO)
+inline const bool HOLD_SPEAKER = (terms.holders.push_back([](const TermMap::Visit& f) {
+  for (auto& [p, t] : Speaker::refers) { t = f(t); }
+  for (uint32_t& t : Speaker::spoken) { t = f(t); }
+  if (Speaker::probe) { for (auto& [t, x] : *Speaker::probe) { t = f(t); } }
+}), terms.forgets.push_back([](uint32_t at) {
+  for (auto* s : {&Speaker::literals, &Speaker::chosen, &Speaker::stancing}) { s->erase(s->lower_bound(at), s->end()); }
+}), true);

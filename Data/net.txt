@@ -6,6 +6,7 @@
      hear TEXT => its reply, before anything's come               arrive => what it says of what came
      isa WORD => where it's placed                                world => what it understood, recounted
      back SOURCE:WORD => a word taken back
+     again => how many sentences were heard again for what came; windows => how many were read to find where sentences end
      sent => how many requests went out                            named => how it named itself in the last */
 entry wug => en /wʌɡ/, GA¶en /wʊɡ/, North¶en /wɐɡ/, North¶en /wuːɡ/, Wugland¶en /wɔɡ/, old Wug¶en 1 noun (now) (informal): A small bird of the order Wugiformes, with no wings at all.¶en 1 noun the same as zorp¶en 1 noun: A thing unread. (not all of it was understood)¶en 1 verb (transitive): To carry like a wug.¶en 2 noun (obsolete): A kind of hat.¶fr noun: wug
 entry blick => en verb (archaic) PLURAL cat¶en verb PARTICIPLE PAST see¶en adjective COMPARATIVE big
@@ -110,3 +111,7 @@ hear how do you pronounce wug? | arrive => /wʌɡ/
 hear John saw a glorp. | arrive | back Wiktionary:glorp | isa glorp => nothing
 hear John saw a glorp. | arrive | back Wiktionary:glorp | hear John saw a glorp. | arrive | isa glorp => nothing
 back Wiktionary:glorp => I took nothing Wiktionary says of glorp
+
+//Heard again once for all that came, and a text is gone through once however many of its words it doesn't know (Tai::Work)
+alone | hear John saw a florp. John saw a glorb. John saw a blorf. John saw a drelm. | windows => 11
+hear John saw a florp. John saw a dog. John saw a glorp. | arrive | again => 3

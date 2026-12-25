@@ -368,9 +368,14 @@ struct Tai {
     for (; k < n && !journal.empty(); k++) { journal.back().ops->Undo(); journal.pop_back(); }
     return k;
   }
+  //What reading has taken since it began: terms kept, windows read to find where sentences end, sentences heard again for a word that came
+  struct Work1 { size_t terms = 0; long windows = 0, again = 0; };
+  long again = 0;
+  Work1 Work() const { return {terms.terms.size(), Parser::windows, again}; }
   //How many values the journal keeps to undo with (Undo.h): what the sentences changed, not the whole mind
   size_t Noted() { if (noting) { noting->Compact(true); } size_t n = 0; for (const Heard1& h : journal) { n += h.ops->Count(); } return n; }
   void Rehear(uint32_t who, const std::string& text, bool learn) {
+    again++;
     world.speaker = who;
     if (!world.ents[who].reference && who != SELF) { world.listener = who; }
     Understand(text, learn);
@@ -2265,16 +2270,21 @@ struct Tai {
     if (std::exchange(came, false)) {
       const std::vector<std::pair<uint32_t, uint32_t>> had(world.replies.begin(), world.replies.end());
       bool again = false, still = false;
+      std::set<std::string> gone;  //words heard again for: one that still can't be placed isn't tried again until more comes (it was, JOURNAL_MAX times over)
       for (int tries = 0; tries < JOURNAL_MAX; tries++) {
         int at = -1;
         still = false;
         for (int i = 0; i < journal.size() && at < 0; i++) {
           if (journal[i].lacks.empty()) { continue; }
           bool waits = false;
+          //for (const std::string& w : journal[i].lacks) { std::set<std::string> in; Place(w, uses[w], true, in, waits); }
+          //if (waits) { still = true; } else { at = i; }
           for (const std::string& w : journal[i].lacks) { std::set<std::string> in; Place(w, uses[w], true, in, waits); }
-          if (waits) { still = true; } else { at = i; }
+          if (waits) { still = true; }
+          else if (std::ranges::any_of(journal[i].lacks, [&](const std::string& w) { return !gone.contains(w); })) { at = i; }
         }
         if (at < 0) { break; }
+        for (int i = at; i < journal.size(); i++) { gone.insert(journal[i].lacks.begin(), journal[i].lacks.end()); }  //heard again with all that came
         const std::string text = journal[at].text;
         journal[at].lacks.clear();
         Redo(at, &text);
@@ -2884,6 +2894,7 @@ struct Tai {
     std::string base = Lower(tok);
     if (looked.contains(base)) { return false; }
     bool any = false;
+    Scratch tried;  //(Term.h LETTING TERMS GO)
     for (const LexItem& li : lex.Lookup(tok)) {
       uint32_t s = Parser::HeadSense(li.term);
       if (!s) { continue; }
@@ -2895,6 +2906,7 @@ struct Tai {
   //Does the parser know tok (some reading that isn't a guess)?
   bool KnownWord(const std::string& tok) {
     if (std::isdigit((unsigned char)tok[0]) || tok == "?") { return true; }
+    Scratch tried;  //(Term.h LETTING TERMS GO)
     for (const LexItem& li : lex.Lookup(tok)) { if (TermStr(li.term).find('*') == std::string::npos) { return true; } }
     return false;
   }

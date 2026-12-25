@@ -1969,7 +1969,8 @@ struct Parser {
 
   /* One sentence can be strange enough to have no end of readings. Past CHART_TERMS terms made for it, each span longer than a word
      keeps only its CHART_FEW best: slower to be right about, never out of memory */
-  static constexpr size_t CHART_TERMS = 1500000;  //about 200 MB
+  static inline size_t CHART_TERMS = 1500000;  //about 200 MB (the tests set it low)
+  static inline long windows = 0;  //windows read to find where sentences end, since it began (Tai::Work)
   static constexpr int CHART_FEW = 8;
   static void Fewer(std::vector<Item>& cell) {
     if (cell.size() <= CHART_FEW) { return; }
@@ -2180,6 +2181,7 @@ struct Parser {
     int total = all.size() - from;
     //for (int w = SEG_WINDOW; ; w *= 2) {
     for (int w = SEG_WINDOW; ; w += SEG_WINDOW / 2) {  //hear more: half a window at a time (the chart costs the cube of its length)
+      windows++;
       Scratch tried;  //only where to cut is wanted (Term.h LETTING TERMS GO)
       int n = std::min(total, w);
       pauses.clear();
@@ -2452,6 +2454,7 @@ struct Heard {
 };
 //A word the lexicon only guesses at (zorp*, North*)
 inline bool Unknown(const std::string& tok) {
+  Scratch tried;  //(Term.h LETTING TERMS GO)
   for (const LexItem& li : lex.Lookup(tok)) { if (TermStr(li.term).find('*') == std::string::npos) { return false; } }
   return true;
 }
