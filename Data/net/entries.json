@@ -329,6 +329,74 @@
       }
      }
     ]
+   },
+   {
+    "pageid": 36,
+    "ns": 0,
+    "title": "chorp",
+    "revisions": [
+     {
+      "revid": 136,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# {{taxfmt|Chorpus minor|species}}; any member of the [[family]] {{taxfmt|Chorpidae|family}}.\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 37,
+    "ns": 0,
+    "title": "snarb",
+    "revisions": [
+     {
+      "revid": 137,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# Any of the [[order]] {{taxfmt|Snarla|order}} of small, slow [[bird]]s.\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 38,
+    "ns": 0,
+    "title": "trolb",
+    "revisions": [
+     {
+      "revid": 138,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Verb===\n# {{lb|en|transitive|obsolete}} To [[eat]].\n## (Of a [[throw]]ing arm) to [[eat]] at someone.\n# {{lb|en|transitive}} Sometimes with out: to [[throw]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 39,
+    "ns": 0,
+    "title": "gront",
+    "revisions": [
+     {
+      "revid": 139,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Adjective===\n# Of an uncertain kind.\n## Of great [[size]].\n## Having a large [[size]].\n"
+       }
+      }
+     }
+    ]
    }
   ]
  }

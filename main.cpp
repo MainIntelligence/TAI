@@ -556,6 +556,12 @@ void RunStoryTests(const std::string& dir, Tally& t, const std::string& by = "",
       right += got == want;
       t.Check(got == want, "story " + name + ": " + q, "want: " + want + "\n  got:  " + got);
     }
+    for (uint32_t n = 1; !by.empty() && n < tree.nodes.size(); n++) {  //where the sources' words went
+      if (!tree.nodes[n].live || !tree.nodes[n].props.contains("from")) { continue; }
+      std::cerr << "  " << tree.Name(n);
+      for (uint32_t p = tree.nodes[n].parent, k = 0; p && k < 3; p = tree.nodes[p].parent, k++) { std::cerr << " > " << tree.Name(p); }
+      std::cerr << "\n";
+    }
     std::cout << "story " << name << ": " << right << " of " << qs.size() << " questions answered as a reader would\n";
     tai.Forget();
     tree = dict;
@@ -2207,6 +2213,7 @@ int main(int argc, char** argv) {
   for (int i = 1; i < argc; i++) {
     std::string a = argv[i];
     if (a == "-nosave") { nosave = true; }
+    if (a == "-alone") { tai.wordnetToo = false; tai.sourcesFirst = true; continue; }  //without WordNet: what its sources say
     if (a == "-mind" && i + 1 < argc) { tai.mindAt = argv[++i]; recall = true; continue; }  //-mind DIR: another mind than Data/mind, with the same dictionary to start from
     if (a == "-test") { Tai::noNetwork = true; }
     if (a == "-learn-from" || a == "-take-back" || a == "-entry" || a == "-ipa") { mind = true; break; }

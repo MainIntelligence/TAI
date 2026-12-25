@@ -14,6 +14,7 @@
        form 2 PAST              a form of the word in part 2 (tags 4..: which, by the tag lines below)
        same 2                   another way to write or say the word in part 2
        sound 2.. a aa           how it's said, and by whom                      by 2..      by whom the rest of its line is
+       name 1                   text, but a name in no language of ours (Canis lupus): not a word its meaning turns on
        example 2                how a meaning's said: what it's said with counts (TAI.h Exemplify)
        nothing                  nothing in it for us
      tag WORDS: FORM            what a form's tags come to
@@ -69,7 +70,8 @@ label countable, by extension, figurative, figuratively, literally, especially, 
 //A word, or a name, or words about words: as written
 mark l, link, m, mention, m-self, l-self, ll, m+, l-lite, m-lite: say 3 2
 mark w, W, pedia, pedlink, slim-wikipedia: say 2 1
-mark taxfmt, taxlink, vern, taxlinknew, sc, smallcaps, small, nowrap, lang-lite: say 1
+mark taxfmt, taxlink, taxlinknew: name 1
+mark vern, sc, smallcaps, small, nowrap, lang-lite: say 1
 mark lang: say 2
 mark gloss, gl, non-gloss definition, non-gloss, ngd, n-g, ng, gloss-lite, 1, cap, chemf: say 1
 mark glossary, sno: say 2 1

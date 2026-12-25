@@ -101,8 +101,10 @@ struct Meant {
   std::vector<std::string> links;    //the words in it that have entries of their own: those that matter
   std::string of;                    //a form of this word, or another way to write it
   std::vector<std::string> forms;    //which form (PAST PLURAL), none for another way to write it
+  std::vector<std::string> names;    //names in it that aren't words: Canis lupus
   std::vector<std::string> examples; //sentences it's said in
   bool whole = true;                 //nothing in it was left unread
+  int deep = 1;                      //2: a sort of what the one of 1 before it means (##)
 };
 struct Sounded { std::string lang, ipa; int origin = 0; std::vector<std::string> who; };
 struct Entry {
@@ -164,7 +166,7 @@ struct Source1 {
         m.with = Words(v);
         m.doing = m.with[0];
         m.with.erase(m.with.begin());
-        if (!std::set<std::string>{"say", "label", "form", "same", "sound", "by", "example", "nothing"}.contains(m.doing)) { return bad("a mark can't " + m.doing); }
+        if (!std::set<std::string>{"say", "name", "label", "form", "same", "sound", "by", "example", "nothing"}.contains(m.doing)) { return bad("a mark can't " + m.doing); }
         if (of == ",") { marks[of] = m; continue; }  //a comma that's there if you like
         std::stringstream ss(of);
         for (std::string w; std::getline(ss, w, ',');) { marks[Trim(w)] = m; }
@@ -341,6 +343,12 @@ struct Source1 {
     const Mark1& k = it->second;
     const Given g(ps);
     auto one = [&](const std::string& x) { return Trim(Plain(x, m, nullptr, deep + 1)); };
+    if (k.doing == "name") {
+      std::string x;
+      for (const std::string& w : k.with) { if (x.empty()) { x = g.At(w); } }
+      if (m && !x.empty()) { m->names.push_back(x); }
+      return x;
+    }
     if (k.doing == "say") { for (const std::string& w : k.with) { if (const std::string x = g.At(w); !x.empty()) { return Plain(x, m, nullptr, deep + 1); } } if (m) { m->whole = false; } }
     else if (k.doing == "example" && m) { if (const std::string x = Spaced(one(g.At(k.with[0]))); !x.empty()) { m->examples.push_back(x); } }
     else if (k.doing == "label" && m) {
@@ -420,9 +428,14 @@ struct Source1 {
         m.lang = lang;
         m.part = part;
         m.origin = origin;
+        m.deep = (int)l.find_first_not_of('#');
         m.text = Spaced(Plain(l.substr(l.find_first_not_of('#')), &m, nullptr));
         if (m.text.find_first_not_of(" .,;:()") == std::string::npos) { m.text.clear(); }
         if (m.text.empty() && m.of.empty()) { continue; }
+        if (m.deep > 1) {  //a sort of what no one says any more: neither is it
+          const auto up = std::ranges::find_if(e.means.rbegin(), e.means.rend(), [&](const Meant& x) { return x.deep < m.deep; });
+          if (up != e.means.rend()) { for (const std::string& l : up->labels) { if (std::ranges::find(m.labels, l) == m.labels.end()) { m.labels.push_back(l); } } }
+        }
         e.means.push_back(m);
         shown = true;
       }

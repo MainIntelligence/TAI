@@ -45,6 +45,7 @@ inline bool IsFormula(const std::string& tok) { return tok.size() > 2 && tok.fro
 inline std::function<void(const std::string&, std::vector<LexItem>&)> formulaItems;
 constexpr float UNKNOWN_W = 0.1f;  //weight of the guessed sense for a word not in the lexicon
 constexpr float GUESS_VERB_W = 0.5f;
+  static constexpr float GUESS_SENT_W = 0.5f;  //fewer verbs take a clause
 constexpr float ROLE_W = 0.5f;         //a known word in a role the tree doesn't give it (fly as a thing), relative to an unknown word
 constexpr float GUESS_WHOLE_W = 0.3f;  //an unknown -s word kept whole (news), relative to as a plural
 constexpr float GUESS_PAST_W = 0.03f;  //a past form as a thing (the accused): hardly ever (fell into the water and jumped: not two things)
@@ -1705,6 +1706,7 @@ struct Lexicon {
     auto both = [&](const std::string& stem, const char* tag, float wt) {
       AddType(items, "action.trans", sym(stem), Tagged(stem, tag), wt * w);
       AddType(items, "action.intrans", sym(stem), Tagged(stem, tag), wt * w);
+      if (!Known(stem) && stem != low) { AddType(items, "action.sent", sym(stem), Tagged(stem, tag), wt * w * GUESS_SENT_W); }  //the girl zorped that a bear was coming; only one with a verb's ending: ira is the future of aller
     };
     if (std::string g = GuessOf(low, "ING"); !g.empty()) {  //zorping => "is zorping", or GERUND(zorp*(_)) by the parser
       both(Stem(low, g), "ING", UNKNOWN_W);

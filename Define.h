@@ -53,7 +53,7 @@ struct Gist {
       const unsigned char c = text[i];
       if (c == '(') { end(); deep++; continue; }
       if (c == ')') { end(); deep = std::max(0, deep - 1); continue; }
-      if (deep && !asides) { continue; }
+      if (deep && (!asides || out.empty())) { continue; }  //(of a look) to direct: what it's said of, not what it means
       if (std::isalnum(c) || c >= 0x80 || ((c == '\'' || c == '-') && !w.empty())) { w += char(c); continue; }
       end();
       if (c == ',') { out.push_back(","); }
@@ -114,7 +114,12 @@ struct Gist {
     return h;
   }
   //nots: words looked up that turned out to be no word of this kind
+  static bool Many(const std::string& w) {  //dogs, canines; not class
+    const std::string l = Low(w);
+    return !lex.GuessOf(l, "PLURAL").empty() || std::ranges::any_of(lex.Unending(l), [](const auto& x) { return x.second.starts_with("PLURAL") && Known(x.first); });
+  }
   void Noun(const std::vector<std::string>& ws, const std::set<std::string>& nots) {
+    bool of = false;  //of a group
     for (size_t from = 0, at = 0; from < ws.size(); at = 0) {
       at = from;
       while (at < ws.size() && !Ends(ws[at]) && !Going(ws, from, at)) { at++; }
@@ -133,7 +138,13 @@ struct Gist {
       if (e == from && !gone.empty() && at < ws.size() && (!Joins(ws[at]) || !In(gone, CORE(adjective)))) { lacks = gone; weak = Joins(ws[at]); return; }  //a quality of ..., an opening: a noun it doesn't know
       const bool only = e == from || Numeral(ws[e - 1]) || lex.InRole("definition-through", Low(ws[e - 1])) || (!ns.empty() && lex.InRole("definition-through", b)) || (name && through);
       const bool joins = at < ws.size() && Joins(ws[at]);
-      if (only && (through || (e == from && joins))) { from = at + 1; continue; }  //any of, small or large ...: what comes after
+      if (only && (through || (e == from && joins))) { of |= through && at > from && lex.InRole("definition-member", Low(ws[at - 1])); from = at + 1; continue; }  //any of, small or large ...: what comes after
+      if (of && In(ws[from], CORE(determiner)) && !Many(ws[e - 1])) {  //the order of ..., a group of ...
+        if (through) { from = at + 1; continue; }
+        word = Low(ws[e - 1]);
+        node = CORE(thing);
+        return;
+      }
       if (e == from) { return; }
       if (ns.empty()) { lacks = Low(ws[e - 1]); weak = joins; return; }
       word = b;
@@ -193,7 +204,8 @@ struct Gist {
     std::string b;
     for (size_t i = 0; i < ws.size(); i++) {
       if (lex.InRole("negation", Low(ws[i]))) { other = !other; continue; }
-      if (Ends(ws[i]) || Verbal(ws[i])) {  //of great size, having a brown color
+      const bool going = i == 0 && branch == CORE(adjective) && !Known(ws[i]) && std::ranges::any_of(lex.Unending(Low(ws[i])), [](const auto& x) { return x.second.find("ING") != std::string::npos; });  //proceeding at a low speed: a verb's, though it isn't known
+      if (Ends(ws[i]) || going || Verbal(ws[i])) {  //of great size, having a brown color
         bool hi = false, lo = false;
         for (size_t k = i + 1; branch == CORE(adjective) && k < ws.size() && k < i + 8 && (!Ends(ws[k]) || In(ws[k], CORE(conjunction))); k++) {
           for (uint32_t n : Nodes(ws[k], CORE(adjective), b)) { hi |= tree.Flag(n, "high"); lo |= tree.Flag(n, "low"); }
@@ -227,6 +239,7 @@ struct Use {
   std::set<std::string> words;               //the other words said with it, those that matter
   std::string of;                            //the word it's looked up for: it's in that one's definition
   int objects = -1;                          //a verb's: 0 none, 1 one
+  bool clause = false;                       //a verb's: said with a clause (she screamed that a bear was coming)
   bool again = false;                        //known, but not so (TAI.h ANOTHER MEANING)
 
   static Use Of(const Reading& r, const std::set<std::string>& names) {
@@ -258,7 +271,9 @@ struct Use {
     const std::string tag = terms.Get(x.args[0]).k == TK::Sym ? syms.Name(terms.Get(x.args[0]).v) : "";
     const bool tense = !n && tag.size() > 1 && std::ranges::all_of(tag, [](unsigned char c) { return std::isupper(c) || c == '_'; }) && tag != "PLURAL";
     if (is(x.args[0])) {
-      if (clause || x.args.size() > 2) { if (part.empty()) { part = "action"; objects = (int)x.args.size() - 2; } }
+      const auto told = [&](uint32_t a) { const Term y = terms.Get(a); if (y.k != TK::App || y.args.size() != 2 || terms.Get(y.args[0]).k != TK::Sym) { return false; } const std::string g = syms.Name(terms.Get(y.args[0]).v); return g == "PAST" || g == "PRESENT" || g == "FUTURE"; };
+      if (x.args.size() > 2 && told(x.args.back())) { this->clause = true; }
+      if (clause || x.args.size() > 2) { if (part.empty()) { part = "action"; objects = this->clause ? -1 : (int)x.args.size() - 2; } }
       else if (part.empty()) { part = "adjective"; }
     }
     if (br == CORE(action) || (clause && !tense)) { for (size_t i = 1; i < x.args.size(); i++) { Look(x.args[i], x.args[0], (int)i - 1, false, names); } return; }

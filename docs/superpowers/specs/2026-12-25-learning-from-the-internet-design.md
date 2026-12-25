@@ -110,6 +110,20 @@ the count allows (as shares of kinds are now, World::Estimate). The examples in 
 teaches it what goes with what. **All of it is learned** (the user): once the learned ones tell homographs apart as well, the dictionary's lists of
 expectations and topics are taken out. A new mind starts from counts made by reading, kept as data, not from lists written by hand.
 
+*Built (stage 3).* Each concept keeps what it was heard with and where (Tree.h LEARNED EXPECTATIONS; Uses.h); the written lists are gone. The
+counts were made from `Data/primer.txt` (plain sentences, as a child is read first), Wiktionary's examples, WordNet's definitions and Simple Wikipedia's
+openings. To make them again: gather sentences a line each into a file, `./tai -read-uses FILE i/n > part` for each share, then `./tai -learn-uses ALL`.
+
+**Another meaning of a known word** (the user's bats). A word the tree has in one meaning may be said in another: *I bat the bat with the bat, without
+batting an eye*. When what it's said with doesn't fit what's known of it, it's looked up as an unknown word is, and the meaning whose text says those
+words is learned beside the first. *The bat* is the one spoken of before, if there was one.
+
+**Becoming more specific** (the user: *lack of specificity is still correct, just not ideal*). A word may be placed broadly and moved down later, never
+across: told (*glorp is a color*, *glorp means very big*), compared (*glorper than the dog*: relative), or its own definition read again once
+the words in it are known. Where a word's meanings would go to different scales it stays broad: which is listed first says nothing.
+
+**Interrupted.** Thinking stops where it is when someone speaks, and nothing is left half done (`attention`, `Hold`).
+
 **Pronunciation** is kept on the sense (`Sense.ipa`), by accent, since *lead* the metal and *lead* the leash differ. Nothing uses it until speech.
 
 **Other languages.** Wiktionary's English edition explains *chien* as "dog". A French word is then a word for the concept TAI has,

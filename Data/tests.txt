@@ -78,6 +78,7 @@ The planning was good => PAST(be(the(GERUND(plan*(_))), good))
 
 //Unknown words (guessed from suffix)
 The dog zorped => PAST(zorp*(the(dog)))
+The girl zorped that a dog was coming => PAST(zorp*(the(girl), PAST(PROGRESSIVE(come(a(dog))))))
 She is happily zorping => PRESENT(PROGRESSIVE(happily*(zorp*(she))))
 Zorping is fun => PRESENT(be(GERUND(zorp*(_)), fun*))
 

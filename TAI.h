@@ -2542,7 +2542,13 @@ struct Tai {
   //What meaning m of word, a b, goes under, as far as its definition's words are known. h: what it turns on
   uint32_t Where(const Source1& src, const Meant& m, const std::string& word, uint32_t b, Gist& h, bool dry, std::set<std::string>& in, bool& waits) {
     bool light = false;
-    const std::vector<std::string> ways = Gist::Ways(m.text);
+    std::string text = m.text;
+    for (const std::string& x : m.names) { if (const size_t at = text.find(x); at != std::string::npos) { text.erase(at, x.size()); } }
+    std::vector<std::string> ways = Gist::Ways(text);
+    if (b == CORE(action)) {  //sometimes preceded by forth: to produce ...: what it means says to
+      const auto to = [&](const std::string& w) { const std::vector<std::string> ws = Gist::Words(w, true); return !ws.empty() && lex.InRole("infinitive", Lower(ws[0])); };
+      if (std::ranges::any_of(ways, to)) { std::erase_if(ways, [&](const std::string& w) { return !to(w); }); }
+    }
     for (size_t k = 0; k < ways.size() && !h.node; k++) {  //a small river; a body of moving water: the first that leads somewhere
       std::set<std::string> nots;
       for (int tries = 0; tries < 4; tries++) {
@@ -2631,6 +2637,7 @@ struct Tai {
       if (PartNode(u.part) == part) { u = use; }
       std::string b;
       const std::vector<uint32_t> known = Gist::Nodes(m.of, PartNode(u.part), b);
+      if (known.empty() && !m.labels.empty() && Own(got, PartNode(u.part))) { continue; }  //sheep: humorously the plural of shoop, but a word of its own
       formed++;  //divisions: no farther from the word than division
       const uint32_t of = !known.empty() ? known[0] : Place(m.of, u, dry, in, waits);
       formed--;
@@ -2658,7 +2665,8 @@ struct Tai {
     for (const auto& [_, i] : order) {
       const Meant& m = got.means[i];
       const uint32_t b = PartNode(m.part);
-      const std::string types = TypesOf(*src, m, b);
+      std::string types = TypesOf(*src, m, b);
+      if (b == CORE(action) && b == part && use.clause) { types += (types.empty() ? "action.trans, action.intrans" : "") + std::string(", action.sent"); }  //entries don't say it takes a clause: it was heard to
       Use u;
       u.part = PartName(b);
       if (b == part) { u.wants = use.wants; }
@@ -2674,8 +2682,23 @@ struct Tai {
       }
       if (b == CORE(interjection)) { return dry ? b : Put(*src, got, m, i, b, b, types); }
       Gist h;
-      const uint32_t to = Where(*src, m, word, b, h, dry, in, waits);
+      uint32_t to = Where(*src, m, word, b, h, dry, in, waits);
       if (waits) { return 0; }
+      if (to == b && b == CORE(adjective) && in.size() == 1) {  //tall: having a top that's far up: its sorts say what it's a value of, two of them at least and none another (sad, of colors: dark)
+        uint32_t of = 0;
+        int say = 0;
+        Gist g1;
+        for (size_t j = i + 1; j < got.means.size() && got.means[j].deep > m.deep; j++) {
+          Gist g;
+          const uint32_t x = !got.means[j].whole || !got.means[j].of.empty() || old(got.means[j]) ? b : Where(*src, got.means[j], word, b, g, dry, in, waits);
+          if (waits) { return 0; }
+          if (x == b || !x) { continue; }
+          if (of && of != x) { of = 0; break; }
+          if (!of) { of = x; g1 = g; }
+          say++;
+        }
+        if (of && say > 1) { to = of; h = g1; }
+      }
       if (!to || !FitsUse(to, b, use, types)) { continue; }
       if (dry) { return to; }
       const uint32_t at = Put(*src, got, m, i, to, b, types);

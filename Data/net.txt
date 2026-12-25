@@ -70,6 +70,7 @@ hear the glorp ate the food. | arrive | isa glorp => glorp > animal > thing
 hear the dog barked at the animal. John saw a glorp. | arrive | isa glorp => glorp > animal > thing
 hear John snorved the ball. | arrive | isa snorv => snorving > throwing > propeling
 hear the snorv was silly. | arrive | isa snorv => snorv > dance > art
+hear John snorved that a dog was coming. | arrive | read Mary snorved that the cat ran. => PAST(snorv(Mary*, PAST(run(the(cat)))))
 hear the frobe ate the food. | arrive | isa frobe => nothing
 hear the frobe ate the food. | arrive | think => What is a frobe?
 hear John saw a florp. | arrive | think => What is a florp?
@@ -78,6 +79,12 @@ hear John saw a drell. | arrive | sent => 2
 hear John saw a flarn. | arrive | isa flarn => flarn > gloop > thing
 hear John is snib. | arrive | isa snib => snib > size > scaled
 hear John saw a pabbit. | arrive | hear did John see a cat? => Yes, John saw a cat.
+
+//One of a group is what the group's of, or else just some thing: no family. A name in Latin is no word. What a verb means says to; a sort of an old meaning is old
+hear John saw a chorp. | arrive | isa chorp => chorp > thing > noun
+hear John saw a snarb. | arrive | isa snarb => snarb > bird > animal
+hear John will trolb the ball. | arrive | isa trolb => trolbing > throwing > propeling
+hear the dog is gront. | arrive | isa gront => gront > size > scaled
 
 //Adjectives on the scales their definitions name, by the noun for it or by one like it. One placed broadly goes further once its definition's words are known
 hear the ball is rubent. | arrive | isa rubent => rubent > color > adjective
