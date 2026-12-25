@@ -1,6 +1,10 @@
 # Learning from the internet: design
 
-Status: draft 2026-12-25, waiting for the user's approval. Sources chosen by the user: Wiktionary and Simple English Wikipedia.
+Status: approved by the user 2026-12-25, with changes, all taken in below: on from the start, no `curl`, etymology order as evidence and
+expectations learned (section 6), and TAI asks for what it needs (section 5). Sources chosen by the user: Wiktionary and Simple English Wikipedia.
+
+**Where it's going (the user):** TAI runs from startup, talked to through a program with windows, or on a small machine of its own by voice or over
+the network. So nothing here depends on command line options: those are for trying things out. What's set is set by telling it.
 
 ## 1. What it's for
 
@@ -44,17 +48,20 @@ the past of *run*; the IPA by accent; and links on the words that matter in a de
 
 ## 4. Fetching (Fetch.h)
 
-- **The `curl` program does it**, started directly with a list of arguments, never through a shell. The library isn't installed here,
-  and encryption isn't something to write ourselves. No `curl` means offline.
-- **Off until turned on:** `./tai -online on`, kept with the mind. Tests never use the network.
-- **Only the sites of its sources**, https only, no redirects to elsewhere, no cookies, no settings read from the user's own curl
-  file. At most 5 MB and 20 seconds a request.
+- **Our own code does it**, from the socket up: Crypt.h (hashes, keys, sealing), Cert.h (is this site who it says it is?), Net.h (sockets, TLS 1.3,
+  HTTP). Nothing to install; from the system only sockets, names to addresses, and its list of trusted certificate authorities. The parts are
+  kept apart so that being connected to, mail and talking to other minds can use them later.
+- **What our own encryption is good for.** It's checked against the standards' own examples and against OpenSSL, but no expert has reviewed it. For fetching public
+  pages the worst that can go wrong is someone on the way seeing or changing an entry. Passwords or private mail shouldn't go through it before it's been reviewed.
+- **On from the start**; told not to look things up (*stay offline*), it doesn't. Tests never use the network.
+- **Only the sites of its sources**, https only, no redirects to elsewhere, no cookies. At most 5 MB and 20 seconds a request.
 - **Paced:** one request at a time, at least a second apart, unknown words of a text gathered into one request (the site takes up
   to 50). Told "too many", it waits as long as it's told to, or a minute, doubling; after three it counts as offline for the hour.
 - **What's sent** is the word or the topic, nothing else. Not the sentence, not names of people, not anything it was told about
-  whoever it's talking to. `./tai -sent` lists every request ever made.
-- **How it names itself:** a general program name with no personal details. The sites ask programs for a contact address and may
-  allow fewer requests without one. Adding one is the user's choice, off by default.
+  whoever it's talking to. Every request ever made is listed (`Tai::Sent`).
+- **What a source asks for** (its file says: Wikimedia's sites ask programs for an address to reach whoever runs them) is noted as something TAI needs, and it
+  asks for it when there's a quiet moment, saying why and that it'd be sent with each request. No is an answer, kept too. Until then it
+  names itself by a general program name and nothing personal. An address of TAI's own, that it reads mail at, may come later.
 - The fetcher is a function given to `Tai`, as a lesson program's doings are (`mach::Asking`), so tests hand it saved replies.
 
 ## 5. Sources are data (Data/sources/<name>.txt)
@@ -80,7 +87,9 @@ Every step is done by what's there already where it can be.
 
 1. **Forms first.** *ran* and *wolves* lead to *run* and *wolf*, and teach the irregular form.
 2. **Which meanings.** Obsolete, archaic and dialect ones go last. The rest are judged by how the word was used: its part of speech,
-   what a verb expects (*the ___ flew*), and the working context, by the same scoring that picks homographs now. If two still
+   what a verb expects (*the ___ flew*), and the working context, by the same scoring that picks homographs now. Etymologies come roughly
+   commonest first (*bat*: the animal, the club, hitting, fluttering, then five hardly anyone uses), so an earlier one is likelier before
+   anything else is known. If two still
    fit about as well, it keeps both as separate concepts, unsure, and may ask which was meant.
 3. **Reading.** The definition is read as a sentence (`ReadDefinition`): *a hedgehog is a small mammal...* A sentence that takes
    over 5 seconds is given up on.
@@ -90,6 +99,12 @@ Every step is done by what's there already where it can be.
 5. **The rest of it** is told as facts of the kind, by the source.
 6. **Not understood** isn't guessed: the word gets its part of speech, form and pronunciation, stays under its broadest class, and
    becomes a question for TAI to ask.
+
+**Learning what to expect.** How context and expectations are weighed is built, and works. What's weighed is mostly written in: which kinds a verb
+expects and which topics go with a concept are the dictionary's, or guessed from WordNet. They should be learned: each verb counts the kinds heard doing it and
+having it done to them, each concept the ones heard in its company, and an expectation is the narrowest kinds that cover most of them, held as surely as
+the count allows (as shares of kinds are now, World::Estimate). What's written in is only where the counting starts. The examples in entries and the sentences of
+articles count too, so reading teaches it what goes with what.
 
 **Pronunciation** is kept on the sense (`Sense.ipa`), by accent, since *lead* the metal and *lead* the leash differ. Nothing uses it until speech.
 
@@ -128,7 +143,7 @@ It stays, used after Wiktionary, until Wiktionary does each of its jobs:
 | WordNet gives | To come from |
 |---|---|
 | the kind above | the definition (section 6) |
-| how common each meaning is | order, labels, and what TAI has heard: the weakest replacement |
+| how common each meaning is | the order of etymologies, labels, and what TAI has heard |
 | verb patterns | transitive, intransitive, and the examples |
 | irregular forms | entries that are forms |
 | casual, rude | labels |
@@ -139,8 +154,8 @@ It's removed only by the user's decision, when the comparison in stage 3 is as g
 
 ## 11. API and commands
 
-`Tai::Online(on)`, `Tai::Sent()`, `Tai::Entry(word)` (what a source says, understood or not), `Tai::LookUp` (as now),
-`Tai::Pronounced(word)`, `Tai::ReadAbout(kind)`; `./tai -online on|off`, `-sent`, `-entry hedgehog`, `-ipa hedgehog`, `-about hedgehog`.
+`Tai::Online(on)`, `Tai::Needs()`, `Tai::Sent()`, `Tai::Entry(word)` (what a source says, understood or not), `Tai::LookUp` (as now),
+`Tai::Pronounced(word)`, `Tai::ReadAbout(kind)`; for trying things out, `./tai -sent`, `-entry hedgehog`, `-ipa hedgehog`, `-about hedgehog`.
 `LookUp` asks in order: what's kept, Wiktionary, WordNet, then a person.
 
 ## 12. Stages
@@ -149,23 +164,24 @@ It's removed only by the user's decision, when the comparison in stage 3 is as g
 |---|---|---|
 | 1 | Fetching, sources as data, entries kept, IPA, forms | `-entry` and `-ipa` on 200 common words; every mark read or counted; refused, cut off, oversized and hostile replies leave the mind as it was; no request in the test suite |
 | 2 | Definitions read and words placed | on 200 words TAI's own dictionary has, taken out first, the parent found is right or a broader one, checked by hand; wrong ones listed |
-| 3 | Choosing the meaning; compared with WordNet | the stories' unknown words: questions answered at least as well with Wiktionary as with WordNet |
+| 3 | Choosing the meaning; expectations and topics learned; compared with WordNet | a verb taught only by sentences expects what they showed; homographs still told apart with the written-in expectations taken out and learned back; the stories' unknown words: questions answered at least as well with Wiktionary as with WordNet |
 | 4 | French words | the glossary's words found with their gender; French tests pass without the glossary |
 | 5 | Facts from articles | facts from 50 articles checked by hand, how many are right reported; one can be taken back |
 | 6 | The loop looks things up, or asks when offline | an open question about a kind is answered with its source, or asked of the person |
 
 Stages 1 to 3 go in order. 4, 5 and 6 can come in any order after them, though 6 is better after 5.
 
-## 13. My calls, to check
+## 13. Decided with the user
 
-- Off until you turn it on, rather than on from the start.
-- `curl` rather than a new library.
-- Entries kept as sent, so TAI can read them again as its reading improves.
-- WordNet as the fallback, not removed at the start.
-- No contact address sent.
+- On from the start. Command line options aren't how it will be used.
+- As few dependencies as possible, so networking of our own.
+- WordNet kept for now, as the fallback.
+- TAI notes what it needs from the user, such as an address to give, and asks.
+- Entries kept as sent, so TAI can read them again as its reading improves (my call).
 
 ## 14. Risks
 
-- **Choosing among meanings** is the hard part: 30 for *bat*, in no reliable order of how common they are.
+- **Choosing among meanings** is the hard part: 30 for *bat*. Order helps among etymologies, less within one.
+- **Our own encryption** can have mistakes tests don't show. Section 4 says what not to use it for.
 - **Half of article sentences aren't read yet**, and some that are will be read wrong. Stage 5 reports how many before the loop relies on it.
 - The marks in entries change over time. Counting the ones with no row shows it.
