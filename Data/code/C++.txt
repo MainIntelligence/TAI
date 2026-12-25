@@ -1,0 +1,18 @@
+/* C++ as C with exceptions: what it does otherwise. PROBLEM: what it adds (classes, templates, references, cout) isn't
+   described yet; (a ? b : c) = 1 is C++ too, and b++ of a bool isn't, but b += 1 means the same here */
+remove rule: a pointer to anything is any pointer
+remove rule: texts can be pointed to as if they could change
+remove rule: globals start as constants
+remove rule: any number is an enum's
+remove rule: so or not is a number
+remove rule: globals can be told twice
+remove rule: a constant can start as nothing
+remove rule: a choice can pass over what's declared
+reserved: and and_eq asm bitand bitor catch char16_t char32_t char8_t class compl concept consteval constinit const_cast co_await co_return co_yield decltype delete dynamic_cast explicit export friend mutable namespace new noexcept not not_eq operator or or_eq private protected public reinterpret_cast requires static_cast template this throw try typeid typename using virtual wchar_t xor xor_eq
+remove type: _Bool
+
+//A struct's name is a type by itself
+type: [N: known tag] = N
+type: [N: known enum] = numbers-of(N)
+//'a' is a char
+value 99: [C: character] = C

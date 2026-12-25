@@ -14,6 +14,11 @@
    sum-of has no end, which the machine can't do. How values are kept on the stack: a number as it is, a struct as a
    pointer to it, an array as a pointer to its first element */
 
+/* C: a language whose numbers have sizes (a rule: of its rows file, Code.h) does its sums by them. What both sides become
+   (Common) is told here, and its instructions stop where a sum doesn't fit. Values on the stack are kept as their kind
+   holds them: a 32-bit number widened to 64 with its sign, or with 0s if it has none; a decimal as the bits of a 64-bit one,
+   a 32-bit one rounded to it */
+
 //The concepts it knows how to do: name here, key
 #define DOINGS(X) \
   X(Whole, "whole-program") X(Block, "block-of") X(Declare, "declare") X(DeclareAll, "declare-all") X(Define, "define-function") \
@@ -27,7 +32,24 @@
   X(Eq, "equal-to") X(Ne, "unequal-to") X(Lt, "less-than") X(Ge, "at-least") X(Gt, "more-than") X(Le, "at-most") \
   X(NoValue, "no-value") X(Const, "constant") X(Pointer, "pointer-to") X(Array, "array-of") \
   X(S64, "signed-64") X(N64, "unsigned-64") X(S32, "signed-32") X(N32, "unsigned-32") X(S16, "signed-16") X(N16, "unsigned-16") X(S8, "signed-8") X(N8, "unsigned-8") \
-  X(Element, "element-of") X(MemberOf, "member-of") X(ValueAt, "value-at") X(Address, "address-of") X(ListOf, "list-of")
+  X(Element, "element-of") X(MemberOf, "member-of") X(ValueAt, "value-at") X(Address, "address-of") X(ListOf, "list-of") \
+  /*sums by the size of what's in them: in the order of PLAIN*/ \
+  X(KSum, "kinded-sum-of") X(KDiff, "kinded-difference-of") X(KProd, "kinded-product-of") X(KQuot, "kinded-quotient-of") X(KRest, "kinded-remainder-of") \
+  X(KEither, "kinded-bits-in-either") X(KOne, "kinded-bits-in-one") X(KBoth, "kinded-bits-in-both") X(KUp, "kinded-bits-moved-up") X(KDown, "kinded-bits-moved-down") \
+  X(KEq, "kinded-equal-to") X(KNe, "kinded-unequal-to") X(KLt, "kinded-less-than") X(KGe, "kinded-at-least") X(KGt, "kinded-more-than") X(KLe, "kinded-at-most") \
+  X(KNeg, "kinded-negative-of") X(KFlip, "kinded-bits-flipped") \
+  X(Union, "define-union") X(Numbers, "define-numbers") X(NumberName, "number-name") X(NumbersOf, "numbers-of") X(NameKind, "name-kind") X(Nameless, "nameless") \
+  X(Prototype, "declare-function") X(Kept, "kept") X(MemberStarts, "member-starts") \
+  X(DoWhile, "do-then-while") X(Choose, "choose-by-number") X(FromHere, "from-here") X(FromOther, "from-here-otherwise") X(StopChoosing, "stop-choosing") \
+  X(Quit, "stop-program") X(PrintBy, "print-by-form") X(OneOr, "one-or-other") X(Never, "never-true") \
+  X(Truth, "yes-or-no") X(D64, "decimal-64") X(D32, "decimal-32") \
+  X(Asked, "memory-asked-for") X(GivenBack, "memory-given-back") X(Resized, "memory-resized") X(Nowhere, "nowhere") \
+  X(Converted, "converted-to") X(SizeOf, "size-of") X(SizeOfKind, "size-of-kind") X(CharNumber, "number-of-character") X(Joined, "joined-texts") \
+  /*in the order of mach::Maths, Maths2*/ \
+  X(Sqrt, "square-root-of") X(Cbrt, "cube-root-of") X(Floor, "whole-below") X(Ceil, "whole-above") X(Round, "nearest-whole") X(Trunc, "whole-part-of") \
+  X(Sin, "sine-of") X(Cos, "cosine-of") X(Tan, "tangent-of") X(Asin, "arcsine-of") X(Acos, "arccosine-of") X(Atan, "arctangent-of") \
+  X(Exp, "exponential-of") X(Log, "logarithm-of") X(Log2, "logarithm-2-of") X(Log10, "logarithm-10-of") \
+  X(Pow, "decimal-power-of") X(Fmod, "decimal-remainder-of") X(Angle, "angle-of") X(Hypot, "longest-side-of")
 
 struct ToMachine {
   enum struct Do : uint8_t {
@@ -41,26 +63,34 @@ struct ToMachine {
   struct Kind {
     int prim = mach::I64, depth = 0, st = -1;
     bool cnst = false;    //can't be changed (a pointer: what it points to can't)
+    bool nothing = false; //nothing at all; a pointer to it is one to anything
+    bool truth = false;   //only 0 or 1
+    int en = -1;          //one of an enum's numbers
     bool Struct() const { return st >= 0 && !depth; }
     bool Pointer() const { return depth > 0; }
     bool Char() const { return !depth && st < 0 && (prim == mach::I8 || prim == mach::U8); }
-    bool Same(const Kind& o) const { return prim == o.prim && depth == o.depth && st == o.st; }
+    bool Same(const Kind& o) const { return prim == o.prim && depth == o.depth && st == o.st && nothing == o.nothing; }
+    bool Decimal() const { return !depth && st < 0 && prim >= mach::F64; }
+    bool Number() const { return !depth && st < 0 && !nothing; }
     Kind At() const { Kind k = *this; k.depth--; return k; }
     Kind To() const { Kind k = *this; k.depth++; return k; }
     int Held() const { return depth ? mach::I64 : prim; }
   };
-  struct Var { int i = 0; Kind kind; int count = 0; bool global = false; };  //count: an array's length, 0 if it's none
+  struct Var { int i = 0; Kind kind; int count = 0; bool global = false; std::optional<int64_t> known = std::nullopt; };  //count: an array's length, 0 if it's none
   struct Field { std::string name; Kind kind; int count = 0, off = 0; };
   struct Shape {  //a struct's fields, each at a multiple of its own size; a variant holds one at a time, which is said in its first 2 bytes
     std::string name;
     std::vector<Field> fields;
     int size = 0, align = 1;
     bool variant = false;
+    bool row = false;     //an array in an array: its one field is what's in it
+    bool overlaid = false;  //a union: all in the same place
+    bool known = true;    //false: only named so far
     int Find(const std::string& n) const { for (int i = 0; i < fields.size(); i++) { if (fields[i].name == n) { return i; } } return -1; }
   };
-  struct Func { int i = 0; bool gives = false; Kind ret; std::vector<Kind> params; };
+  struct Func { int i = 0; bool gives = false; Kind ret; std::vector<Kind> params; int from = -1; bool made = false; };  //from: the part it's first told in
   struct Label { int at = -1; std::vector<int> uses; };  //a place jumped to, maybe not yet known
-  struct Loop { Label* out; Label* next; };
+  struct Loop { Label* out; Label* next; bool pick = false; };  //pick: a switch, next being the loop's it's in
   struct Place {                  //what can be changed: a variable, an array's element (its index on the stack, or in local xi), or what a pointer on the stack is to
     enum { VAR, INDEXED, MEMORY } k = VAR;
     Var var;
@@ -70,7 +100,11 @@ struct ToMachine {
   };
 
   const Program& prog;
+  CodeLang& lang;
   char text, character;           //what's round one in the language
+  bool kinded, anyptr, texted, fixedglobals, anynumber, sonumber, first, frommain, twice, bareconst, passover;  //the language's rules
+  std::vector<CodeLang::Item> items;
+  std::map<std::pair<int, uint32_t>, std::vector<int>> places;  //Program.lines, definitions put in
   mach::Code code;
   std::string err;
   std::vector<int> lines;         //by what's being done (Function.at): its line, 0 not known
@@ -83,6 +117,13 @@ struct ToMachine {
   std::map<std::string, int> textOf;
   std::map<std::pair<int, uint32_t>, int> met;     //how many of a term have been met in an item (Line)
   std::unordered_map<uint32_t, std::optional<int64_t>> consts;
+  std::map<std::string, std::pair<Kind, int>> kinds;     //names of kinds (typedef), and an array's length
+  std::map<std::string, int> enumOf;
+  std::vector<Kind> enums;
+  std::map<std::string, std::pair<int64_t, int>> numbers;  //an enum's numbers by name, and which enum's
+  std::map<uint32_t, int> shaped;                        //a struct already made, by its term
+  struct Later { Var v; uint32_t init; int item; };
+  std::vector<Later> later;                              //what globals start as: done first of all when it runs
   std::vector<Loop> loops;
   mach::Function fn;
   const Func* cur = nullptr;      //the function being made, none at the start
@@ -90,7 +131,19 @@ struct ToMachine {
   int item = 0, line = 0, hidden = 0;
   int last = -1, prev = -1;       //where the last instruction starts, and the one before: -1 if something jumps past it
 
-  ToMachine(const Program& p, char text_, char character_) : prog(p), text(text_), character(character_) {
+  ToMachine(const Program& p, CodeLang& l) : prog(p), lang(l), text(l.text), character(l.character) {
+    auto rule = [&](const char* s) { return l.rules.contains(s); };
+    kinded = rule("numbers have sizes");
+    anyptr = rule("a pointer to anything is any pointer");
+    texted = rule("texts can be pointed to as if they could change");
+    fixedglobals = rule("globals start as constants");
+    anynumber = rule("any number is an enum's");
+    sonumber = rule("so or not is a number");
+    first = rule("declared first");
+    frommain = rule("starts at main");
+    twice = rule("globals can be told twice");
+    bareconst = rule("a constant can start as nothing");
+    passover = rule("a choice can pass over what's declared");
     #define X(id, key) if (const uint32_t c = CodeLang::Concept(key)) { does[c] = Do::id; }
     DOINGS(X)
     #undef X
@@ -113,14 +166,15 @@ struct ToMachine {
   bool Cannot(uint32_t t) { return Fail("I have no way to do " + TermStr(Head(t)) + " exactly as it's meant"); }
   //What's being done, from here on: its line, for errors
   void Doing(uint32_t t) {
-    const auto it = prog.lines.find({item, t});
-    if (it != prog.lines.end()) { int& n = met[{item, t}]; if (n < it->second.size()) { line = it->second[n++]; } }
+    const auto it = places.find({item, t});
+    if (it != places.end()) { int& n = met[{item, t}]; if (n < it->second.size()) { line = it->second[n++]; } }
     Mark(line);
   }
   void Mark(int l) { line = l; lines.push_back(l); fn.at.push_back({fn.code.size(), lines.size() - 1}); }
 
   /******************** NUMBERS KNOWN BEFOREHAND ***********************/
   bool Chars(uint32_t t, std::string& out) {  //what's between the quotes. PROBLEM: escapes are C's in every language (stage 7)
+    if (What(t) == Do::Joined) { for (uint32_t a : Args(t)) { if (!Chars(a, out)) { return false; } } return true; }
     const std::string s = Raw(t);
     for (size_t i = 1; i + 1 < s.size(); i++) {
       if (s[i] != '\\') { out += s[i]; continue; }
@@ -128,7 +182,28 @@ struct ToMachine {
         case 'n': out += '\n'; break;
         case 't': out += '\t'; break;
         case 'r': out += '\r'; break;
-        case '0': out += '\0'; break;
+        case 'a': out += '\a'; break;
+        case 'b': out += '\b'; break;
+        case 'f': out += '\f'; break;
+        case 'v': out += '\v'; break;
+        case '?': out += '?'; break;
+        case '0': case '1': case '2': case '3': case '4': case '5': case '6': case '7': {
+          int v = 0;
+          const size_t b = i;
+          for (; i < b + 3 && s[i] >= '0' && s[i] <= '7'; i++) { v = v * 8 + s[i] - '0'; }
+          i--;
+          out += char(v);
+          break;
+        }
+        case 'x': {
+          int v = 0;
+          const size_t b = ++i;
+          for (; std::isxdigit((unsigned char)s[i]); i++) { v = (v * 16 + (std::isdigit((unsigned char)s[i]) ? s[i] - '0' : std::tolower(s[i]) - 'a' + 10)) & 0xFFF; }
+          if (b == i || v > 255) { return Fail("\\x needs a number up to ff after it"); }
+          i--;
+          out += char(v);
+          break;
+        }
         case '\\': case '\'': case '"': out += s[i]; break;
         default: return Fail(std::string("I don't know what \\") + s[i] + " means in a text");
       }
@@ -137,6 +212,7 @@ struct ToMachine {
   }
   //The number t always is, if that's known without running it
   std::optional<int64_t> Known(uint32_t t) {
+    if (kinded) { return KnownKind(t); }
     if (auto it = consts.find(t); it != consts.end()) { return it->second; }
     std::optional<int64_t> v;
     const auto a = Args(t);
@@ -198,6 +274,224 @@ struct ToMachine {
   static bool Comparing(mach::Op o) { return o >= mach::EQ && o <= mach::LE; }
   static bool Small(int64_t v) { return v >= INT32_MIN && v <= INT32_MAX; }
 
+  /******************** SIZES ***********************/
+  static bool Kinded(Do d) { return d >= Do::KSum && d <= Do::KFlip; }
+  static Do Base(Do d) {  //the operation, its size aside
+    static constexpr Do PLAIN[] = {Do::Sum, Do::Diff, Do::Prod, Do::Quot, Do::Rest, Do::Either, Do::One, Do::Both, Do::Up, Do::Down, Do::Eq, Do::Ne, Do::Lt, Do::Ge, Do::Gt, Do::Le, Do::Neg, Do::Flip};
+    return Kinded(d) ? PLAIN[int(d) - int(Do::KSum)] : d;
+  }
+  static bool Compares(Do b) { return Comparing(Binary(b)); }
+  static bool Shifts(Do b) { return b == Do::Up || b == Do::Down; }
+  static bool Maths(Do d) { return d >= Do::Sqrt && d <= Do::Hypot; }
+  static Kind Prim(int p) { return {.prim = p}; }
+  static Kind Promote(const Kind& k) { return !k.Number() ? k : k.Decimal() || mach::SizeOf(k.prim) >= 4 ? Prim(k.prim) : Prim(mach::I32); }  //an int at least
+  //What both sides of a sum become
+  static Kind Common(const Kind& a, const Kind& b) {
+    for (int p : {mach::F64, mach::F32}) { if (a.prim == p || b.prim == p) { return Prim(p); } }
+    const int x = Promote(a).prim, y = Promote(b).prim;
+    for (int p : {mach::U64, mach::I64, mach::U32}) { if (x == p || y == p) { return Prim(p); } }
+    return Prim(mach::I32);
+  }
+  static int64_t DigitsOf(const std::string& s) { uint64_t v = 0; std::from_chars(s.data(), s.data() + s.size(), v); return int64_t(v); }
+  static Kind NumberKind(const std::string& s) {  //what follows it says (Code.h Canon)
+    if (s.find_first_of(".e") != std::string::npos) { return Prim(s.back() == 'f' ? mach::F32 : mach::F64); }
+    return Prim(s.ends_with("ul") ? mach::U64 : s.back() == 'l' ? mach::I64 : s.back() == 'u' ? mach::U32 : mach::I32);
+  }
+  static int64_t Do2(Do b, int p, int64_t l, int64_t r, bool& no) {
+    using namespace mach;
+    Fault f = NONE;
+    int64_t v = 0;
+    const bool u = p == U64;
+    switch (b) {
+      case Do::Sum: v = Typed<ADDT>(p, l, r, f); break;
+      case Do::Diff: v = Typed<SUBT>(p, l, r, f); break;
+      case Do::Prod: v = Typed<MULT>(p, l, r, f); break;
+      case Do::Quot: v = Typed<DIVT>(p, l, r, f); break;
+      case Do::Rest: v = Typed<REMT>(p, l, r, f); break;
+      case Do::Up: v = Typed<SHLT>(p, l, r, f); break;
+      case Do::Down: v = Typed<SHRT>(p, l, r, f); break;
+      case Do::Either: v = l | r; break;
+      case Do::One: v = l ^ r; break;
+      case Do::Both: v = l & r; break;
+      case Do::Eq: v = l == r; break;
+      case Do::Ne: v = l != r; break;
+      case Do::Lt: v = u ? uint64_t(l) < uint64_t(r) : l < r; break;
+      case Do::Ge: v = u ? uint64_t(l) >= uint64_t(r) : l >= r; break;
+      case Do::Gt: v = u ? uint64_t(l) > uint64_t(r) : l > r; break;
+      case Do::Le: v = u ? uint64_t(l) <= uint64_t(r) : l <= r; break;
+      default: no = true;
+    }
+    no = no || f != NONE;
+    return v;
+  }
+  //What's worked out of a term, till a name comes to mean something else (Changed)
+  std::unordered_map<uint32_t, std::optional<int64_t>> knownNow;
+  std::unordered_map<uint32_t, Kind> kindNow;
+  void Changed() { knownNow.clear(); kindNow.clear(); }
+  std::optional<int64_t> KnownKind(uint32_t t) {
+    if (auto it = knownNow.find(t); it != knownNow.end()) { return it->second; }
+    const auto v = KnownKind0(t);
+    knownNow[t] = v;
+    return v;
+  }
+  std::optional<int64_t> KnownKind0(uint32_t t) {
+    const auto a = Args(t);
+    const Do d = What(t);
+    bool no = false;
+    auto as = [&](uint32_t x, const Kind& to) -> std::optional<int64_t> {  //x, as to
+      const Kind k = TypeOf(x);
+      const auto v = Known(x);
+      if (!v || !k.Number() || k.Decimal() || to.Decimal()) { return std::nullopt; }
+      return to.truth ? *v != 0 : mach::Convert(k.prim, to.prim, *v, no);
+    };
+    switch (d) {
+      case Do::Number: { const std::string s = Raw(t); if (NumberKind(s).Decimal()) { return std::nullopt; } return DigitsOf(s); }
+      case Do::Character: { std::string s; if (!Chars(t, s)) { return std::nullopt; } if (s.size() != 1) { Fail(Raw(t) + " should be one character"); return std::nullopt; } return (signed char)s[0]; }
+      case Do::CharNumber: return Known(a[0]);
+      case Do::Always: return 1;
+      case Do::Never: case Do::Nowhere: return 0;
+      case Do::Name: {
+        if (const Var* v = Find(Raw(t))) { return cur || !fixedglobals ? v->known : std::nullopt; }
+        if (auto it = numbers.find(Raw(t)); it != numbers.end()) { return it->second.first; }
+        return std::nullopt;
+      }
+      case Do::SizeOfKind: { Kind k; int c = 0; if (!KindOf(a[0], k, &c) || c < 0) { return std::nullopt; } return int64_t(SizeOf(k)) * std::max(c, 1); }
+      case Do::SizeOf: return What(a[0]) == Do::Text || What(a[0]) == Do::Joined ? TextSize(a[0]) : int64_t(SizeOf(Whole(a[0])));
+      case Do::Converted: { Kind k; if (!KindOf(a[0], k)) { return std::nullopt; } if (k.Pointer()) { const auto v = Known(a[1]); return v && !*v ? v : std::nullopt; } return k.Number() ? as(a[1], k) : std::nullopt; }
+      case Do::OneOr: { const auto q = Known(a[0]); if (!q) { return std::nullopt; } const Kind k = TypeOf(t); return k.Number() ? as(a[*q ? 1 : 2], k) : std::nullopt; }
+      case Do::Not: { const auto v = Known(a[0]); return v ? std::optional<int64_t>(!*v) : std::nullopt; }
+      case Do::And: case Do::Or: {
+        const auto x = Known(a[0]);
+        if (x && (*x != 0) == (d == Do::Or)) { return d == Do::Or; }
+        const auto y = Known(a[1]);
+        return x && y ? std::optional<int64_t>(*y != 0) : std::nullopt;
+      }
+      default: break;
+    }
+    if (!Kinded(d)) { return std::nullopt; }
+    const Do b = Base(d);
+    const Kind l = TypeOf(a[0]);
+    if (b == Do::Neg || b == Do::Flip) {
+      const Kind k = Promote(l);
+      const auto v = as(a[0], k);
+      if (!v || no) { return std::nullopt; }
+      const int64_t x = b == Do::Neg ? Do2(Do::Diff, k.prim, 0, *v, no) : mach::Convert(mach::I64, k.prim, ~*v, no);
+      return no ? std::nullopt : std::optional<int64_t>(x);
+    }
+    const Kind r = TypeOf(a[1]);
+    if (!l.Number() || !r.Number()) { return std::nullopt; }
+    const Kind k = Shifts(b) ? Promote(l) : Common(l, r);
+    const auto x = as(a[0], k), y = as(a[1], Shifts(b) ? Promote(r) : k);
+    if (!x || !y || k.Decimal() || no) { return std::nullopt; }
+    const int64_t v = Do2(b, k.prim, *x, *y, no);
+    return no ? std::nullopt : std::optional<int64_t>(v);
+  }
+  int64_t TextSize(uint32_t t) { std::string s; return Chars(t, s) ? s.size() + 1 : 0; }
+
+  //What's on the stack, of one kind, made another
+  void Become(const Kind& from, const Kind& to) {
+    if (!to.Number()) { return; }
+    if (to.truth) {
+      if (from.truth) { return; }
+      if (from.Decimal()) { Literal(0); Put(mach::FEQ); Put(mach::NOT); return; }  //0 is the decimal 0 too
+      Put(mach::NOT);
+      Put(mach::NOT);
+      return;
+    }
+    const int f = from.Held(), t = to.prim;
+    if (f == t || from.Pointer()) { return; }
+    if (f < mach::F64 && t < mach::F64) {
+      const bool wider = mach::SizeOf(t) > mach::SizeOf(f);
+      if (mach::SizeOf(t) == 8 || (wider && (t % 2 == 0 || f % 2 == 1))) { return; }  //it's held as wide already
+    }
+    if (f == mach::F32 && t == mach::F64) { return; }
+    Put(mach::CONV, f, t);
+  }
+  //Could a value of kind from (t's) be put where one of kind to is wanted? Says why not
+  bool Suits(const Kind& to, const Kind& from, uint32_t t) {
+    if (to.Struct() || from.Struct()) { return to.Same(from) || Fail("it needs a " + Called(to) + ", not a " + Called(from)); }
+    if (from.nothing && !from.depth) { return Fail("there's no value there"); }
+    const auto n = Known(t);
+    const bool zero = n && !*n && !from.Pointer();
+    if (to.Pointer() && from.Pointer()) {
+      if (n && !*n) { return true; }
+      if (!to.Same(from) && !(to.depth == 1 && to.nothing) && !(from.depth == 1 && from.nothing && anyptr)) { return Fail("it needs a " + Called(to) + ", and a " + Called(from) + " isn't one unless it's told to be: (" + (to.nothing ? "void" : "...") + " *)"); }
+      return KeepsConst(to, from);
+    }
+    if (to.Pointer()) { return zero || Fail("it needs a " + Called(to) + ", not a number"); }
+    if (from.Pointer()) { return to.truth || Fail("a pointer isn't a number"); }
+    if (to.en >= 0 && from.en != to.en && !anynumber) { return Fail("a number isn't one of an enum's unless it's told to be"); }
+    return true;
+  }
+  //t's value onto the stack, as kind to
+  bool Into(const Kind& to, uint32_t t) {
+    if (!kinded) { return KeepsConst(to, TypeOf(t)) && Plain(t); }
+    const Kind from = TypeOf(t);
+    if (!err.empty() || !Suits(to, from, t)) { return false; }
+    if (const auto n = Known(t); n && to.Number() && !to.Decimal() && from.Number() && !from.Decimal()) {
+      bool no = false;
+      Literal(to.truth ? *n != 0 : mach::Convert(from.prim, to.prim, *n, no));
+      return true;
+    }
+    if (!Value(t)) { return false; }
+    Become(from, to);
+    return true;
+  }
+  //Two values of kind k on the stack, put together
+  bool Together(Do b, const Kind& k) {
+    using namespace mach;
+    const bool u = k.prim == U64;
+    if (k.Decimal()) {
+      switch (b) {
+        case Do::Sum: Put(FADD); break;
+        case Do::Diff: Put(FSUB); break;
+        case Do::Prod: Put(FMUL); break;
+        case Do::Quot: Put(FDIV); break;
+        case Do::Eq: Put(FEQ); return true;
+        case Do::Ne: Put(FEQ); Put(NOT); return true;
+        case Do::Lt: Put(FLT); return true;
+        case Do::Le: Put(FLE); return true;
+        case Do::Gt: Put(SWAP, 1, 2); Put(FLT); return true;
+        case Do::Ge: Put(SWAP, 1, 2); Put(FLE); return true;
+        default: return Fail("that's only done to whole numbers, not decimals");
+      }
+      if (k.prim == F32) { Put(CONV, F64, F32); }
+      return true;
+    }
+    switch (b) {
+      case Do::Sum: Put(ADDT, k.prim); break;
+      case Do::Diff: Put(SUBT, k.prim); break;
+      case Do::Prod: Put(MULT, k.prim); break;
+      case Do::Quot: Put(DIVT, k.prim); break;
+      case Do::Rest: Put(REMT, k.prim); break;
+      case Do::Up: Put(SHLT, k.prim); break;
+      case Do::Down: Put(SHRT, k.prim); break;
+      case Do::Lt: Put(u ? LTU : LT); break;
+      case Do::Ge: Put(u ? GEU : GE); break;
+      case Do::Gt: Put(u ? GTU : GT); break;
+      case Do::Le: Put(u ? LEU : LE); break;
+      default: Put(Binary(b));
+    }
+    return true;
+  }
+  //l and r as what both become: that kind, their values on the stack
+  bool Both(Do b, uint32_t l, uint32_t r, Kind& k) {
+    const Kind lk = TypeOf(l), rk = TypeOf(r);
+    if (!err.empty()) { return false; }
+    if (lk.Struct() || rk.Struct()) { return Fail("a whole struct can't be used as a number"); }
+    if (!lk.Number() || !rk.Number()) { return Fail(lk.nothing || rk.nothing ? "there's no value there" : "a pointer isn't a number"); }
+    k = Shifts(b) ? Promote(lk) : Common(lk, rk);
+    return Into(k, l) && Into(Shifts(b) ? Promote(rk) : k, r);
+  }
+  bool WithPointers(uint32_t t, Do b) {  //do they need what's done with pointers?
+    const auto a = Args(t);
+    const Kind l = TypeOf(a[0]), r = TypeOf(a[1]);
+    if (!l.Pointer() && !r.Pointer()) { return false; }
+    if (Compares(b) && l.Pointer() != r.Pointer()) { const auto n = Known(a[l.Pointer() ? 1 : 0]); if (!n || *n) { Fail("a pointer is only compared with another, or with nowhere"); } }
+    for (const Kind* k : {&l, &r}) { if (k->Decimal()) { Fail("a pointer is only moved by a whole number"); } if (k->nothing && k->depth == 1 && !Compares(b)) { Fail("a pointer to anything can't be moved: how big what's there is isn't known"); } }
+    return true;
+  }
+
   /******************** INSTRUCTIONS ***********************/
   template<class... A> void Put(mach::Op op, A... a) {
     prev = last;
@@ -251,11 +545,19 @@ struct ToMachine {
   bool KindOf(uint32_t t, Kind& k, int* count = nullptr) {
     const auto a = Args(t);
     switch (const Do d = What(t)) {
-      case Do::Pointer: if (!KindOf(a[0], k)) { return false; } k.depth++; return true;
+      case Do::Pointer:
+        if (kinded && What(a[0]) == Do::Name && !kinds.contains(Raw(a[0])) && !shapeOf.contains(Raw(a[0]))) { Named(Raw(a[0])); }  //one told of later
+        if (!KindOf(a[0], k)) { return false; }
+        k.depth++;
+        return true;
       case Do::Const: if (!KindOf(a[0], k)) { return false; } k.cnst = true; return true;
       case Do::Array: {
         if (!count) { return Fail("an array can't be there"); }
-        if (!KindOf(a[0], k)) { return false; }
+        int in = 0;
+        if (!KindOf(a[0], k, kinded ? &in : nullptr)) { return false; }
+        if (in < 0) { return Fail("only the first length of an array of arrays can be left out"); }
+        if (in) { k = Row(k, in); }
+        if (k.nothing && !k.depth) { return Fail("an array of nothing can't be"); }
         *count = -1;
         if (a.size() < 2) { return true; }
         const auto n = Known(a[1]);
@@ -264,6 +566,12 @@ struct ToMachine {
         return true;
       }
       case Do::Name: {
+        if (auto n = kinds.find(Raw(t)); n != kinds.end()) {
+          k = n->second.first;
+          if (n->second.second && !count) { return Fail("an array can't be there"); }
+          if (n->second.second) { *count = n->second.second; }
+          return true;
+        }
         const auto it = shapeOf.find(Raw(t));
         if (it == shapeOf.end()) { return Fail("there's no type " + Raw(t)); }
         k.st = it->second;
@@ -272,19 +580,87 @@ struct ToMachine {
       case Do::S64: case Do::N64: case Do::S32: case Do::N32: case Do::S16: case Do::N16: case Do::S8: case Do::N8:
         k.prim = mach::I64 + (int(d) - int(Do::S64));
         return true;
+      case Do::NoValue: if (!kinded) { return Fail("nothing can be of type " + TermStr(t) + " here"); } k.nothing = true; k.prim = mach::I8; return true;
+      case Do::Truth: k.prim = mach::U8; k.truth = true; return true;
+      case Do::D64: k.prim = mach::F64; return true;
+      case Do::D32: k.prim = mach::F32; return true;
+      case Do::Struct: case Do::Union: case Do::Variant:
+        if (!kinded) { return Fail("nothing can be of type " + TermStr(t) + " here"); }
+        if (!shaped.contains(t) && !Shaped(t)) { return false; }
+        k.st = shaped.at(t);
+        return true;
+      case Do::Numbers: return Numbered(t, k);
+      case Do::NumbersOf: {
+        const auto it = enumOf.find(Raw(a[0]));
+        if (it == enumOf.end()) { return Fail("there's no enum " + Raw(a[0])); }
+        k = enums[it->second];
+        return true;
+      }
       default: return Fail("nothing can be of type " + TermStr(t) + " here");
     }
   }
   int SizeOf(const Kind& k) const { return k.Struct() ? shapes[k.st].size : mach::SizeOf(k.Held()); }
   int AlignOf(const Kind& k) const { return k.Struct() ? shapes[k.st].align : mach::SizeOf(k.Held()); }
+  //enum E { A, B = 5 };: names for numbers; one of its kind is as wide as an int, with a sign if any needs one
+  bool Numbered(uint32_t t, Kind& k) {
+    static_assert(mach::U32 % 2 == 1);
+    if (auto it = shaped.find(t); it != shaped.end()) { k = enums[it->second]; return true; }
+    const auto a = Args(t);
+    const int me = enums.size();
+    int64_t v = -1;
+    bool less = false;
+    for (int i = 1; i < a.size(); i++) {
+      const auto b = Args(a[i]);
+      if (b.size() > 1) { const auto n = Known(b[1]); if (!n || TypeOf(b[1]).Decimal()) { return Fail(Raw(b[0]) + " needs a whole number known beforehand"); } v = *n; } else { v++; }
+      if (v < INT32_MIN || v > INT32_MAX) { return Fail(Raw(b[0]) + " is more than an enum's numbers hold"); }
+      less |= v < 0;
+      if (!numbers.try_emplace(Raw(b[0]), std::pair{v, me}).second) { return Fail(Raw(b[0]) + " is already a number's name"); }
+      Changed();
+    }
+    k = Prim(less ? mach::I32 : mach::U32);
+    k.en = me;
+    enums.push_back(k);
+    shaped[t] = me;
+    if (What(a[0]) != Do::Nameless && !enumOf.try_emplace(Raw(a[0]), me).second) { return Fail("there's already an enum " + Raw(a[0])); }
+    return true;
+  }
+  int Named(const std::string& n) {  //a struct only named so far
+    Shape s;
+    s.name = n;
+    s.known = false;
+    shapes.push_back(s);
+    return shapeOf[n] = shapes.size() - 1;
+  }
+  Kind Row(const Kind& k, int count) {  //an array as what's in another
+    for (int i = 0; i < shapes.size(); i++) { if (shapes[i].row && shapes[i].fields[0].kind.Same(k) && shapes[i].fields[0].count == count) { return {.st = i, .cnst = k.cnst}; } }
+    Shape s;
+    s.name = "array of " + std::to_string(count);
+    s.row = true;
+    s.fields = {{"", k, count, 0}};
+    s.align = AlignOf(k);
+    const int64_t size = int64_t(SizeOf(k)) * count;
+    if (size > mach::MOST_BYTES) { Fail("an array is too big"); }
+    s.size = std::min<int64_t>(size, mach::MOST_BYTES);
+    shapes.push_back(s);
+    return {.st = int(shapes.size()) - 1, .cnst = k.cnst};
+  }
+  bool IsRow(const Kind& k) const { return k.Struct() && shapes[k.st].row; }
+  Kind Decay(const Kind& k) const { if (!IsRow(k)) { return k; } Kind e = shapes[k.st].fields[0].kind.To(); e.cnst |= k.cnst; return e; }  //an array is a pointer to its first
   bool Shaped(uint32_t t) {  //struct P { int x, y; P *next; };
     const auto a = Args(t);
-    const int me = shapes.size();
+    int me = shapes.size();
     Shape s;
-    s.name = Raw(a[0]);
+    const bool noname = What(a[0]) == Do::Nameless;
+    s.name = noname ? "a struct with no name" : Raw(a[0]);
     s.variant = What(t) == Do::Variant;
-    if (!shapeOf.try_emplace(s.name, me).second) { return Fail(s.name + " is already a type"); }
-    shapes.push_back(s);
+    s.overlaid = What(t) == Do::Union;
+    s.known = false;
+    if (auto it = shapeOf.find(s.name); it != shapeOf.end() && !shapes[it->second].known && !shapes[it->second].size) { me = it->second; shapes[me] = s; }
+    else {
+      if (!noname && !shapeOf.try_emplace(s.name, me).second) { return Fail(s.name + " is already a type"); }
+      shapes.push_back(s);
+    }
+    shaped[t] = me;
     std::vector<uint32_t> ms;
     for (int i = 1; i < a.size(); i++) { if (What(a[i]) == Do::DeclareAll) { for (uint32_t m : Args(a[i])) { ms.push_back(m); } } else { ms.push_back(a[i]); } }
     if (ms.empty()) { return Fail(s.name + " needs something in it"); }
@@ -294,13 +670,16 @@ struct ToMachine {
       Field f;
       f.name = Raw(b[0]);
       if (!KindOf(b[1], f.kind, &f.count)) { return false; }
+      if (f.kind.nothing && !f.kind.depth) { return Fail(f.name + " can't be nothing"); }
+      if (f.kind.st != me && f.kind.Struct() && !shapes[f.kind.st].known) { return Fail("what's in a " + shapes[f.kind.st].name + " isn't known yet"); }
       if (f.kind.st == me && f.kind.Struct()) { return Fail(s.name + " can't have itself in it, only a pointer to one"); }
       if (f.count < 0) { return Fail(f.name + " needs a length"); }
       if (s.Find(f.name) >= 0) { return Fail(s.name + " already has " + f.name); }
       if (s.variant && (f.count || f.kind.cnst)) { return Fail(std::string("a variant can't hold ") + (f.count ? "an array, only a struct with one" : "what can't change")); }
       const int al = AlignOf(f.kind);
       s.align = std::max(s.align, al);
-      if (!s.variant) { f.off = at = (at + al - 1) / al * al; at += int64_t(SizeOf(f.kind)) * std::max(f.count, 1); }
+      if (s.overlaid) { at = std::max(at, int64_t(SizeOf(f.kind)) * std::max(f.count, 1)); }
+      else if (!s.variant) { f.off = at = (at + al - 1) / al * al; at += int64_t(SizeOf(f.kind)) * std::max(f.count, 1); }
       else { at = std::max<int64_t>(at, SizeOf(f.kind)); }
       if (at > mach::MOST_BYTES) { return Fail(s.name + " is too big"); }
       s.fields.push_back(f);
@@ -311,6 +690,8 @@ struct ToMachine {
       at += s.align;
     }
     s.size = (at + s.align - 1) / s.align * s.align;
+    s.known = true;
+    Changed();
     shapes[me] = s;
     return true;
   }
@@ -319,8 +700,11 @@ struct ToMachine {
     for (int i = scopes.size() - 1; i >= 0; i--) { if (auto it = scopes[i].find(n); it != scopes[i].end()) { return &it->second; } }
     return nullptr;
   }
-  Var New(const std::string& n, const Kind& k, int count = 0) {
-    Var v{0, k, count, !cur && scopes.size() == 1};
+  Var New(const std::string& n, const Kind& k, int count = 0, bool kept = false) {
+    Var v{0, k, count, kept || (!cur && scopes.size() == 1)};
+    Changed();
+    if (k.nothing && !k.depth) { Fail(n + " can't be nothing"); }
+    if (k.Struct() && !shapes[k.st].known) { Fail("what's in a " + shapes[k.st].name + " isn't known"); }
     auto& objs = v.global ? code.globals : fn.objs;
     v.i = objs.size();
     const int64_t size = int64_t(SizeOf(k)) * std::max(count, 1);
@@ -330,7 +714,8 @@ struct ToMachine {
     return v;
   }
   std::string Called(const Kind& k) const {
-    std::string s = k.st >= 0 ? shapes[k.st].name : "number";
+    std::string s = k.st >= 0 ? shapes[k.st].name : k.nothing ? "anything" : "number";
+    if (kinded && k.st < 0 && !k.nothing) { static const char* const N[] = {"64-bit number", "64-bit number with no sign", "32-bit number", "32-bit number with no sign", "16-bit number", "16-bit number with no sign", "character", "byte", "decimal", "32-bit decimal"}; s = k.truth ? "yes or no" : N[k.prim]; }
     for (int i = 0; i < k.depth; i++) { s = "pointer to " + s; }
     return s;
   }
@@ -344,6 +729,7 @@ struct ToMachine {
     if (!b.Struct() && What(a[0]) == Do::ValueAt && !TypeOf(Args(a[0])[0]).Pointer()) { return no("only a pointer has something at it"); }
     if (!b.Struct()) { return no(b.Pointer() ? "." + n + " needs a struct, and this is a pointer" : "." + n + " needs a struct"); }
     const Shape& s = shapes[b.st];
+    if (!s.known) { return no("what's in a " + s.name + " isn't known"); }
     if (s.variant) { return no("what a variant holds is only read by matching on it"); }
     const int i = s.Find(n);
     if (i < 0) { return no(s.name + " has no " + n); }
@@ -353,13 +739,75 @@ struct ToMachine {
   bool IsArray(uint32_t t) {
     if (What(t) == Do::Name) { const Var* v = Find(Raw(t)); return v && v->count; }
     bool c;
+    if (kinded && (What(t) == Do::Element || What(t) == Do::ValueAt)) { return IsRow(Whole(t)); }
     if (What(t) == Do::MemberOf) { const Field* f = FieldOf(t, c, true); return f && f->count; }
     return false;
   }
   //What kind of value t is, an array being a pointer to its first; no instructions made
   Kind TypeOf(uint32_t t) {
+    if (!kinded) { return Whole(t); }
+    if (auto it = kindNow.find(t); it != kindNow.end()) { return it->second; }
+    const Kind k = Decay(Whole(t));
+    return kindNow[t] = k;
+  }
+  bool NoName(const std::string& n) { const std::string h = kinded ? lang.HeaderOf(n) : ""; return Fail("there's no " + n + (h.empty() ? "" : ": it's in " + h)); }
+  Kind OfKinds(uint32_t t, Do d, const std::vector<uint32_t>& a) {  //where numbers have sizes: before an array is a pointer
+    const Kind so = sonumber ? Prim(mach::I32) : Kind{.prim = mach::U8, .truth = true}, any{.prim = mach::I8, .depth = 1, .nothing = true};
+    switch (d) {
+      case Do::Number: return NumberKind(Raw(t));
+      case Do::Text: case Do::Joined: return {.prim = mach::I8, .depth = 1, .cnst = !texted};
+      case Do::CharNumber: return Prim(mach::I32);
+      case Do::Name: {
+        if (const Var* v = Find(Raw(t))) { return v->count ? Row(v->kind, v->count) : v->kind; }
+        if (auto it = numbers.find(Raw(t)); it != numbers.end()) { if (anynumber) { return Prim(mach::I32); } return enums[it->second.second]; }
+        NoName(Raw(t));
+        return Prim(mach::I32);
+      }
+      case Do::MemberOf: {
+        bool c = false;
+        const Field* f = FieldOf(t, c, true);
+        if (!f) { return Prim(mach::I32); }
+        Kind k = f->kind;
+        const int n = f->count;
+        k.cnst = k.cnst || (c && !k.Pointer());
+        return n ? Row(k, n) : k;
+      }
+      case Do::Address: return Whole(a[0]).To();
+      case Do::Before: case Do::After: { const auto b = Args(a[0]); return Whole(b[What(a[0]) == Do::Set ? 0 : 1]); }
+      case Do::Always: case Do::Never: return {.prim = mach::U8, .truth = true};
+      case Do::Nowhere: case Do::Asked: case Do::Resized: return any;
+      case Do::SizeOf: case Do::SizeOfKind: return Prim(mach::U64);
+      case Do::Converted: { Kind k; KindOf(a[0], k); return k; }
+      case Do::Not: case Do::And: case Do::Or: return so;
+      case Do::OneOr: {
+        const Kind x = TypeOf(a[1]), y = TypeOf(a[2]);
+        if (x.Number() && y.Number()) { return x.truth && y.truth && !sonumber ? x : x.en >= 0 && x.en == y.en ? x : Common(x, y); }
+        if (x.Pointer() && (!y.Pointer() || Known(a[2]).value_or(1) == 0)) { return x; }
+        if (y.Pointer() && (!x.Pointer() || Known(a[1]).value_or(1) == 0)) { return y; }
+        if (x.Pointer() && x.depth == 1 && x.nothing) { return x; }
+        Kind k = y.Pointer() && y.depth == 1 && y.nothing ? y : x;
+        k.cnst = x.cnst || y.cnst;
+        return k;
+      }
+      case Do::CallOf: { auto it = funcs.find(Raw(a[0])); return it == funcs.end() ? Prim(mach::I32) : it->second.gives ? it->second.ret : Kind{.prim = mach::I8, .nothing = true}; }
+      case Do::PrintBy: return Prim(mach::I32);
+      case Do::GivenBack: case Do::Quit: return {.prim = mach::I8, .nothing = true};
+      default: break;
+    }
+    if (Maths(d)) { return Prim(mach::F64); }
+    if (!Kinded(d)) { return Prim(mach::I32); }
+    const Do b = Base(d);
+    if (Compares(b)) { return so; }
+    const Kind l = TypeOf(a[0]);
+    if (b == Do::Neg || b == Do::Flip || Shifts(b)) { return Promote(l); }
+    const Kind r = TypeOf(a[1]);
+    if (l.Pointer() || r.Pointer()) { return l.Pointer() && r.Pointer() ? Prim(mach::I64) : l.Pointer() ? l : r; }
+    return l.Number() && r.Number() ? Common(l, r) : Prim(mach::I32);
+  }
+  Kind Whole(uint32_t t) {
     const auto a = Args(t);
     const Do d = What(t);
+    if (kinded && d != Do::Element && d != Do::ValueAt && d != Do::InTurn && d != Do::Character) { return OfKinds(t, d, a); }
     auto at = [](const Kind& k) { return k.Pointer() ? k.At() : Kind(); };
     switch (d) {
       case Do::Character: return {.prim = mach::I8};
@@ -390,12 +838,13 @@ struct ToMachine {
 
   /******************** VALUES ***********************/
   //A value that's no struct
-  bool Plain(uint32_t t) { return !TypeOf(t).Struct() ? Value(t) : Fail("a whole struct can't be used as a number"); }
+  bool Plain(uint32_t t) { return TypeOf(t).Decimal() && kinded ? Fail("it needs a whole number, not a decimal") : !TypeOf(t).Struct() ? Value(t) : Fail("a whole struct can't be used as a number"); }
   bool Index(uint32_t t, uint32_t base, int size) {  //a pointer on the stack, moved by t elements of size
     const auto n = Known(t);
     bool c;
     const Field* f = What(base) == Do::MemberOf ? FieldOf(base, c, true) : nullptr;
-    const int most = f ? f->count : 0;  //one of a struct's own arrays: inside its block, so its length is looked at here
+    int most = f ? f->count : 0;  //one of a struct's own arrays: inside its block, so its length is looked at here
+    if (kinded && !most && What(base) != Do::Name) { if (const Kind k = Whole(base); IsRow(k)) { most = shapes[k.st].fields[0].count; } }  //one array of several
     if (n && std::abs(*n) < (1 << 24) && (!most || (*n >= 0 && *n < most))) { AddConst(*n * size); return true; }
     if (!Plain(t)) { return false; }
     if (most) { Put(mach::WITHIN, most); }
@@ -405,10 +854,11 @@ struct ToMachine {
   bool PointAt(uint32_t t) {  //a pointer to t onto the stack
     const auto a = Args(t);
     switch (What(t)) {
-      case Do::Name: { const Var* v = Find(Raw(t)); if (!v) { return Fail("there's no " + Raw(t)); } PointTo(*v); return true; }
+      case Do::Name: { const Var* v = Find(Raw(t)); if (!v) { return NoName(Raw(t)); } PointTo(*v); return true; }
       case Do::Element: {
         const Kind b = TypeOf(a[0]);
         if (!b.Pointer()) { return Fail("only an array or a pointer has elements"); }
+        if (b.nothing && b.depth == 1) { return Fail("what a pointer to anything points at has no kind"); }
         return Value(a[0]) && Index(a[1], a[0], SizeOf(b.At()));
       }
       case Do::MemberOf: {
@@ -418,7 +868,11 @@ struct ToMachine {
         AddConst(f->off);
         return true;
       }
-      case Do::ValueAt: return TypeOf(a[0]).Pointer() ? Value(a[0]) : Fail("only a pointer has something at it");
+      case Do::ValueAt: {
+        const Kind b = TypeOf(a[0]);
+        if (b.nothing && b.depth == 1) { return Fail("what a pointer to anything points at has no kind"); }
+        return b.Pointer() ? Value(a[0]) : Fail("only a pointer has something at it");
+      }
       default: return Fail("only a variable, an element or a member has an address");
     }
   }
@@ -433,7 +887,7 @@ struct ToMachine {
     switch (What(t)) {
       case Do::Name: {
         const Var* v = Find(Raw(t));
-        if (!v) { return Fail("there's no " + Raw(t)); }
+        if (!v) { return NoName(Raw(t)); }
         if (v->count) { return Fail(Raw(t) + " is a whole array: only its elements can be changed"); }
         p.var = *v;
         p.kind = v->kind;
@@ -459,6 +913,7 @@ struct ToMachine {
       case Do::ValueAt: break;
       default: return Fail("only a variable, an element, a member or what a pointer is to can be changed");
     }
+    if (kinded && IsArray(t)) { return Fail("a whole array can't be changed, only its elements"); }
     p.k = Place::MEMORY;
     if (!PointAt(t)) { return false; }
     p.kind = TypeOf(t);
@@ -483,7 +938,7 @@ struct ToMachine {
 
   //With l (of kind lk) on the stack: r, and the operation on both
   bool Operate(uint32_t op, const Kind& lk, uint32_t r) {
-    const Do d = does.contains(op) ? does.at(op) : Do::None;
+    const Do d = Base(does.contains(op) ? does.at(op) : Do::None);
     const mach::Op o = Binary(d);
     if (o == mach::NOP) { return Cannot(op); }
     const Kind rk = TypeOf(r);
@@ -517,11 +972,13 @@ struct ToMachine {
   enum struct Want { No, Before, After };
   bool ChangeBy(uint32_t t, Want want) {
     const auto a = Args(t);
-    const Do d = does.contains(a[0]) ? does.at(a[0]) : Do::None;
+    const Do d0 = does.contains(a[0]) ? does.at(a[0]) : Do::None, d = Base(d0);
     Place p;
     if (!PlaceOf(a[1], p, want == Want::No)) { return false; }
     if (!Changes(p.kind)) { return false; }
     if (p.kind.Struct()) { return Fail("only a whole struct can be put in one"); }
+    if (Kinded(d0) && p.kind.Number()) { return KindedChange(d, p, a[2], want); }
+    if (kinded && (TypeOf(a[2]).Decimal() || (p.kind.nothing && p.kind.depth == 1))) { return Fail("a pointer is only moved by a whole number, and one to anything can't be"); }
     const auto n = Known(a[2]);
     const bool moves = d == Do::Sum || d == Do::Diff, rp = TypeOf(a[2]).Pointer();
     const int64_t step = n && moves && std::abs(*n) < (1 << 24) ? (d == Do::Sum ? *n : -*n) * (p.kind.Pointer() ? SizeOf(p.kind.At()) : 1) : 0;
@@ -549,19 +1006,100 @@ struct ToMachine {
     return true;
   }
 
+  //x += v where numbers have sizes: added as what both become, then put back as x is
+  bool KindedChange(Do b, const Place& p, uint32_t v, Want want) {
+    const Kind vk = TypeOf(v);
+    if (!vk.Number()) { return Fail("a pointer or a struct isn't a number"); }
+    const Kind k = Shifts(b) ? Promote(p.kind) : Common(p.kind, vk);
+    auto keep = [&]() { Put(mach::DUP); if (p.OnStack()) { Put(mach::SWAP, 2, 3); } };
+    if (p.OnStack()) { Put(mach::DUP); }
+    LoadPlace(p);
+    if (want == Want::Before) { keep(); }
+    Become(p.kind, k);
+    if (!Into(Shifts(b) ? Promote(vk) : k, v) || !Together(b, k)) { return false; }
+    Become(k, p.kind);
+    if (want == Want::After) { keep(); }
+    StorePlace(p);
+    return true;
+  }
+  bool SetValue(uint32_t t) {  //x = v, and its value
+    const auto a = Args(t);
+    Place p;
+    if (!PlaceOf(a[0], p) || !Changes(p.kind)) { return false; }
+    if (p.kind.Struct()) { return Fail("a whole struct set inside something else isn't done yet"); }
+    if (!Into(p.kind, a[1])) { return false; }
+    Put(mach::DUP);
+    if (p.OnStack()) { Put(mach::SWAP, 2, 3); }
+    StorePlace(p);
+    return true;
+  }
+
+  /* printf: a text that says how each value after it is printed. All are worked out before any is printed */
+  bool PrintBy(uint32_t t) {
+    const auto a = Args(t);
+    std::string f;
+    if (What(a[0]) != Do::Text && What(a[0]) != Do::Joined) { return Fail("how to print has to be told by a text that's there, not one worked out"); }
+    if (!Chars(a[0], f)) { return false; }
+    struct Bit { std::string s; int arg = -1; Kind as; };
+    std::vector<Bit> bits(1);
+    int n = 1;
+    for (size_t i = 0; i < f.size(); i++) {
+      if (f[i] != '%') { bits.back().s += f[i]; continue; }
+      if (i + 1 < f.size() && f[i + 1] == '%') { bits.back().s += '%'; i++; continue; }
+      std::string form = "%", size;
+      const size_t from = i;
+      for (i++; i < f.size() && std::strchr("-+ #0123456789.", f[i]); i++) { form += f[i]; }
+      for (; i < f.size() && std::strchr("hlzjt", f[i]); i++) { size += f[i]; }
+      const std::string said = f.substr(from, i - from + 1);
+      const char c = i < f.size() ? f[i] : 0;
+      if (!c || !std::strchr("diuxXocsfFeEgG", c)) { return Fail("I don't know how to print by " + said); }
+      if (n >= a.size()) { return Fail(said + " has nothing to print"); }
+      const Kind k = TypeOf(a[n]), p = Promote(k);
+      const bool dec = std::strchr("fFeEgG", c), wide = size == "l" || size == "ll" || size == "z" || size == "j" || size == "t";
+      Kind as = c == 's' ? k : dec ? Prim(mach::F64) : size == "hh" ? Prim(c == 'd' || c == 'i' ? mach::I8 : mach::U8) : size == "h" ? Prim(c == 'd' || c == 'i' ? mach::I16 : mach::U16) : c == 'd' || c == 'i' || c == 'c' ? Prim(wide ? mach::I64 : mach::I32) : Prim(wide ? mach::U64 : mach::U32);
+      const bool fits = c == 's' ? k.depth == 1 && k.At().Char() : dec ? k.Decimal() : p.Number() && !p.Decimal() && mach::SizeOf(p.prim) == (wide ? 8 : 4);
+      if (!fits) { return Fail(said + " prints " + (c == 's' ? "a text" : dec ? "a decimal" : wide ? "a 64-bit number" : "a 32-bit number") + ", and what it's given is a " + Called(k) + ": what's then isn't defined"); }
+      form += c == 'i' ? 'd' : c;
+      if (!mach::IsForm(form)) { return Fail("I don't know how to print by " + said); }
+      bits.push_back({form, n++, as});
+      bits.push_back({});
+    }
+    std::vector<Var> held(a.size());
+    std::function<bool(uint32_t)> quiet = [&](uint32_t x) { const Do d = What(x); if (d == Do::CallOf || d == Do::Before || d == Do::After || d == Do::Asked || d == Do::PrintBy) { return false; } for (uint32_t y : Args(x)) { if (!quiet(y)) { return false; } } return true; };
+    std::vector<char> done(a.size(), 0);
+    for (int i = 1; i < a.size(); i++) {
+      if (quiet(a[i])) { continue; }
+      const Kind k = TypeOf(a[i]);
+      if (!Value(a[i])) { return false; }
+      done[i] = 1;
+      Store(held[i] = New("what's printed " + std::to_string(hidden++), k));
+    }
+    for (const Bit& b : bits) {
+      if (b.arg < 0) { if (!b.s.empty()) { PushText(b.s); Put(mach::OUTS); } continue; }
+      const Kind k = TypeOf(a[b.arg]);
+      if (done[b.arg]) { Load(held[b.arg]); } else if (!Value(a[b.arg])) { return false; }
+      if (b.s.back() != 's') { Become(k, b.as); }
+      const auto [it, fresh] = textOf.try_emplace(b.s, code.texts.size());
+      if (fresh) { code.texts.push_back(b.s); }
+      Put(mach::OUTBY, it->second);
+    }
+    return true;
+  }
+
   bool Call(uint32_t t, bool want, bool placed = false) {  //placed: where to put the struct it gives back is on the stack already
     const auto a = Args(t);
     const std::string n = Raw(a[0]);
     const auto it = funcs.find(n);
-    if (it == funcs.end()) { return Fail("there's no function " + n); }
-    const Func& f = it->second;
+    if (it == funcs.end()) { const std::string h = lang.HeaderOf(n); return Fail("there's no function " + n + (h.empty() ? "" : ": it's in " + h)); }
+    const Func f = it->second;
+    if (first && item >= 0 && f.from > now) { return Fail(n + " is used before it's told of"); }
     if (a.size() - 1 != f.params.size()) { return Fail(n + " takes " + std::to_string(f.params.size()) + ", not " + std::to_string(a.size() - 1)); }
     if (want && !f.gives) { return Fail(n + " gives nothing back"); }
     if (f.ret.Struct() && !placed) { PointTo(New("what " + n + " gave back " + std::to_string(hidden++), f.ret)); }
     for (int i = 0; i < f.params.size(); i++) {
       const Kind k = TypeOf(a[i + 1]);
       if (f.params[i].Struct() ? !k.Same(f.params[i]) : k.Struct()) { return Fail(n + " needs a " + Called(f.params[i]) + ", not a " + Called(k)); }
-      if (!KeepsConst(f.params[i], k) || !Value(a[i + 1])) { return false; }
+      if (!(kinded && !k.Struct() ? Into(f.params[i], a[i + 1]) : KeepsConst(f.params[i], k) && Value(a[i + 1]))) { return false; }
     }
     Put(mach::CALL, f.i);
     if (!want && f.gives) { Put(mach::POP); }
@@ -574,11 +1112,12 @@ struct ToMachine {
     if (!err.empty()) { return false; }
     const auto a = Args(t);
     const Do d = What(t);
+    if (kinded) { bool ok = false; if (KindedValue(t, d, a, ok)) { return ok; } }
     switch (d) {
-      case Do::Text: { std::string s; if (!Chars(t, s)) { return false; } PushText(s); return true; }
+      case Do::Joined: case Do::Text: { std::string s; if (!Chars(t, s)) { return false; } PushText(s); return true; }
       case Do::Name: {
         const Var* v = Find(Raw(t));
-        if (!v) { return Fail("there's no " + Raw(t)); }
+        if (!v) { return NoName(Raw(t)); }
         if (v->count || v->kind.Struct()) { PointTo(*v); } else { Load(*v); }
         return true;
       }
@@ -620,10 +1159,94 @@ struct ToMachine {
     if ((d == Do::Sum || d == Do::Prod) && Known(a[0]) && !TypeOf(a[1]).Pointer()) { return Plain(a[1]) && Operate(Head(t), TypeOf(a[1]), a[0]); }
     return Value(a[0]) && Operate(Head(t), TypeOf(a[0]), a[1]);
   }
+  //What only a language whose numbers have sizes does, or does by them. False: it's done as any language does it
+  bool KindedValue(uint32_t t, Do d, const std::vector<uint32_t>& a, bool& ok) {
+    auto is = [&](bool b) { ok = b; return true; };
+    switch (d) {
+      case Do::Number: {
+        const std::string s = Raw(t);
+        double v = 0;
+        std::from_chars(s.data(), s.data() + s.size(), v);
+        Literal(mach::Bits(s.back() == 'f' ? double(std::strtof(s.c_str(), nullptr)) : v));
+        return is(true);
+      }
+      case Do::After: if (What(a[0]) == Do::Set) { return is(SetValue(a[0])); } return false;
+      case Do::Nowhere: Literal(0); return is(true);
+      case Do::Converted: {
+        Kind k;
+        if (!KindOf(a[0], k)) { return is(false); }
+        const Kind from = TypeOf(a[1]);
+        if (k.nothing && !k.depth) { return is(Fail("there's no value there")); }
+        if (k.Struct() || from.Struct()) { return is(Fail("a struct can't be made something else")); }
+        if (k.Pointer() != from.Pointer() && !k.truth) { return is(Fail(k.Pointer() ? "a number can't be made a pointer" : "a pointer can't be made a number")); }  //PROBLEM: C lets them: where things are isn't told here
+        if (!Value(a[1])) { return is(false); }
+        Become(from, k);
+        return is(true);
+      }
+      case Do::OneOr: {
+        const Kind k = TypeOf(t);
+        Label no, end;
+        if (k.nothing && !k.depth) { return is(Fail("there's no value there")); }
+        if (!Branch(a[0], false, no) || !Into(k, a[1])) { return is(false); }
+        Jump(mach::JMP, end);
+        Here(no);
+        if (!Into(k, a[2])) { return is(false); }
+        Here(end);
+        return is(true);
+      }
+      case Do::Asked: if (!Into(Prim(mach::U64), a[0])) { return is(false); } Put(mach::ALLOC); return is(true);
+      case Do::Resized: if (!Into({.prim = mach::I8, .depth = 1, .nothing = true}, a[0]) || !Into(Prim(mach::U64), a[1])) { return is(false); } Put(mach::RESIZE); return is(true);
+      case Do::PrintBy: return is(Fail("how many characters were printed isn't kept"));
+      case Do::GivenBack: case Do::Quit: return is(Fail("there's no value there"));
+      case Do::Not: {
+        const Kind k = TypeOf(a[0]);
+        if (!k.Decimal()) { return false; }
+        if (!Value(a[0])) { return is(false); }
+        Literal(0);
+        Put(mach::FEQ);
+        return is(true);
+      }
+      default: break;
+    }
+    if (Maths(d)) {
+      const bool two = d >= Do::Pow;
+      for (int i = 0; i <= two; i++) { if (!Into(Prim(mach::F64), a[i])) { return is(false); } }
+      Put(two ? mach::MATH2 : mach::MATH, int(d) - int(two ? Do::Pow : Do::Sqrt));
+      return is(true);
+    }
+    if (!Kinded(d)) { return false; }
+    const Do b = Base(d);
+    if (b == Do::Neg || b == Do::Flip) {
+      const Kind k = Promote(TypeOf(a[0]));
+      if (!k.Number() || (b == Do::Flip && k.Decimal())) { return is(Fail(k.Decimal() ? "a decimal's bits can't be flipped" : "a pointer or a struct isn't a number")); }
+      if (!Into(k, a[0])) { return is(false); }
+      if (k.Decimal()) { Put(mach::FNEG); }
+      else if (b == Do::Neg) { Put(mach::NEGT, k.prim); }
+      else { Put(mach::FLIP); Become(Prim(mach::I64), k); }
+      return is(true);
+    }
+    if (WithPointers(t, b)) { return is(err.empty() && Value(a[0]) && Operate(Head(t), TypeOf(a[0]), a[1])); }
+    Kind k;
+    return is(err.empty() && Both(b, a[0], a[1], k) && Together(b, k));
+  }
   bool Dropped(uint32_t t) {  //done for what it does, its value not wanted
     const auto a = Args(t);
     switch (What(t)) {
-      case Do::Before: case Do::After: return ChangeBy(a[0], Want::No);
+      case Do::PrintBy: return PrintBy(t);
+      case Do::GivenBack: if (!Into({.prim = mach::I8, .depth = 1, .nothing = true}, a[0])) { return false; } Put(mach::FREE); return true;
+      case Do::Quit: if (!Into(Prim(mach::I32), a[0])) { return false; } Put(mach::POP); Put(mach::QUIT); return true;
+      case Do::Converted: { Kind k; if (!KindOf(a[0], k)) { return false; } if (k.nothing && !k.depth) { return Dropped(a[1]); } if (!Value(t)) { return false; } Put(mach::POP); return true; }
+      case Do::OneOr: {
+        Label no, end;
+        if (!Branch(a[0], false, no) || !Dropped(a[1])) { return false; }
+        Jump(mach::JMP, end);
+        Here(no);
+        if (!Dropped(a[2])) { return false; }
+        Here(end);
+        return true;
+      }
+      case Do::After: if (What(a[0]) == Do::Set) { return SetTo(Args(a[0])[0], Args(a[0])[1]); } return ChangeBy(a[0], Want::No);
+      case Do::Before: return ChangeBy(a[0], Want::No);
       case Do::Change: return ChangeBy(t, Want::No);
       case Do::CallOf: return Call(t, false);
       case Do::InTurn: return Dropped(a[0]) && Dropped(a[1]);
@@ -644,7 +1267,29 @@ struct ToMachine {
       Here(past);
       return true;
     }
-    if (const mach::Op o = Binary(d); Comparing(o)) {
+    const bool sized = Kinded(d) && Compares(Base(d)) && !WithPointers(t, Base(d));
+    if (!err.empty()) { return false; }
+    if (sized) {
+      const Do b = Base(d);
+      const Kind lk = TypeOf(a[0]), rk = TypeOf(a[1]), k = lk.Number() && rk.Number() ? Common(lk, rk) : Kind();
+      if (k.Decimal() || (k.prim == mach::U64 && b != Do::Eq && b != Do::Ne)) { if (!Value(t)) { return false; } Jump(when ? mach::JT : mach::JF, l); return true; }
+      const int j = (Binary(b) - mach::EQ) ^ (when ? 0 : 1);
+      const auto n = Known(a[1]);
+      if (n && rk.Number()) {
+        bool no = false;
+        const int64_t v = mach::Convert(rk.prim, k.prim, *n, no);
+        if (Small(v)) {
+          if (!Into(k, a[0])) { return false; }
+          if (Last(mach::LOADL)) { const int i = Drop(); Jump(mach::Op(mach::JEQLV + j), l, i, v); } else { Jump(mach::Op(mach::JEQV + j), l, v); }
+          return true;
+        }
+      }
+      Kind got;
+      if (!Both(b, a[0], a[1], got)) { return false; }
+      Jump(mach::Op(mach::JEQ + j), l);
+      return true;
+    }
+    if (const mach::Op o = Binary(Base(d)); Comparing(o)) {
       const int k = (o - mach::EQ) ^ (when ? 0 : 1);  //EQ and NE, LT and GE, GT and LE: opposites
       const Kind lk = TypeOf(a[0]);
       if (const auto n = Known(a[1]); n && Small(*n) && !lk.Struct()) {
@@ -658,6 +1303,8 @@ struct ToMachine {
       Jump(mach::Op(mach::JEQ + k), l);
       return true;
     }
+    if (kinded && TypeOf(t).Decimal()) { if (!Value(t)) { return false; } Literal(0); Put(mach::FEQ); Jump(when ? mach::JF : mach::JT, l); return true; }
+    if (kinded && TypeOf(t).nothing && !TypeOf(t).depth) { return Fail("there's no value there"); }
     if (!Plain(t)) { return false; }
     Jump(when ? mach::JT : mach::JF, l);
     return true;
@@ -676,7 +1323,7 @@ struct ToMachine {
         for (int i = 0; i < a.size(); i++) { if (!Start(v, off + i * SizeOf(k), k, 0, a[i])) { return false; } }
         return true;
       }
-      if (d != Do::Text) { return Fail("an array starts as a list or a text"); }
+      if (d != Do::Text && d != Do::Joined) { return Fail("an array starts as a list or a text"); }
       std::string s;
       if (!k.Char()) { return Fail("only an array of characters can start as a text"); }
       if (!Chars(init, s)) { return false; }
@@ -687,10 +1334,24 @@ struct ToMachine {
       return true;
     }
     if (k.Struct()) {
-      const Shape& s = shapes[k.st];
+      const Shape s = shapes[k.st];
+      if (s.row) { return Start(v, off, s.fields[0].kind, s.fields[0].count, init); }
       if (d == Do::ListOf) {
         if (s.variant) { return Fail("a variant is set by what it holds, not by a list"); }
-        if (a.size() > s.fields.size()) { return Fail("there's more in the list than " + s.name + " has"); }
+        if (s.overlaid && a.size() > 1) { return Fail(s.name + " holds one thing at a time"); }
+        int at = 0;
+        for (int i = 0; i < a.size(); i++) {
+          uint32_t x = a[i];
+          if (What(x) == Do::MemberStarts) {
+            at = s.Find(Raw(Args(x)[0]));
+            if (at < 0) { return Fail(s.name + " has no " + Raw(Args(x)[0])); }
+            x = Args(x)[1];
+          }
+          if (at >= s.fields.size()) { return Fail("there's more in the list than " + s.name + " has"); }
+          const Field f = s.fields[at++];
+          if (!Start(v, off + f.off, f.kind, f.count, x)) { return false; }
+        }
+        if (kinded) { return true; }
         for (int i = 0; i < a.size(); i++) { const Field f = shapes[k.st].fields[i]; if (!Start(v, off + f.off, f.kind, f.count, a[i])) { return false; } }
         return true;
       }
@@ -702,12 +1363,60 @@ struct ToMachine {
       return true;
     }
     if (d == Do::ListOf) { return Fail("only an array or a struct starts as a list"); }
-    if (!KeepsConst(k, TypeOf(init))) { return false; }
     here();
     const int o = TakeConst();
-    if (!Plain(init)) { return false; }
+    if (!Into(k, init)) { return false; }
     Put(mach::STOP, k.Held(), o);
     return true;
+  }
+  //How long an array with no length said is, from what it starts as
+  int LongAs(const std::string& n, uint32_t init) {
+    const Do d = init ? What(init) : Do::None;
+    std::string s;
+    if (d == Do::Text || d == Do::Joined) { return Chars(init, s) ? s.size() + 1 : 0; }
+    if (d == Do::ListOf && !Args(init).empty()) { return Args(init).size(); }
+    Fail(n + " needs a length");
+    return 0;
+  }
+  //Is t the same whenever it's worked out: what a global can start as in C?
+  bool Fixed(uint32_t t) {
+    const auto a = Args(t);
+    const Do d = What(t);
+    if (Known(t) || d == Do::Number || d == Do::Text || d == Do::Joined || d == Do::Nowhere || d == Do::Never || d == Do::Always || d == Do::SizeOf) { return true; }
+    if (d == Do::Name) { const Var* v = Find(Raw(t)); return v && v->count && v->global; }
+    if (d == Do::Address) { uint32_t x = a[0]; while (What(x) == Do::MemberOf || What(x) == Do::Element) { if (What(x) == Do::Element && !Known(Args(x)[1])) { return false; } x = Args(x)[0]; } const Var* v = What(x) == Do::Name ? Find(Raw(x)) : nullptr; return v && v->global; }
+    if (d == Do::MemberStarts || d == Do::Converted) { return Fixed(a[1]); }
+    if (d != Do::ListOf && d != Do::OneOr && d != Do::And && d != Do::Or && d != Do::Not && !Kinded(d)) { return false; }
+    return std::ranges::all_of(a, [&](uint32_t x) { return Fixed(x); });
+  }
+  //A global, or one kept between calls: made now, what it starts as put there before anything runs
+  bool Global(uint32_t t, bool kept) {
+    if (What(t) == Do::DeclareAll) { for (uint32_t x : Args(t)) { if (!Global(x, kept)) { return false; } } return true; }
+    if (What(t) == Do::Kept) { return Global(Args(t)[0], kept); }
+    if (What(t) != Do::Declare) { return Fail("only a variable is declared like that"); }
+    const auto a = Args(t);
+    const std::string n = Raw(a[0]);
+    const uint32_t init = a.size() > 2 ? a[2] : 0;
+    Kind k;
+    int count = 0;
+    if (!KindOf(a[1], k, &count)) { return false; }
+    if (const auto it = scopes.back().find(n); it != scopes.back().end()) {
+      const Var& v = it->second;
+      const bool had = std::ranges::any_of(later, [&](const Later& l) { return l.v.i == v.i; });
+      if (kept || !twice || !v.kind.Same(k) || (count >= 0 && v.count != count) || (init && had)) { return Fail(n + " is already declared here"); }
+      if (init) { if (fixedglobals && !Fixed(init)) { return Fail("a global starts as something known beforehand, and what " + n + " starts as isn't"); } later.push_back({v, init, item}); }
+      return err.empty();
+    }
+    if (kinded && k.cnst && !k.Pointer() && !init && !bareconst) { return Fail(n + " is constant, so it needs a value to start with"); }
+    if (count < 0) { count = LongAs(n, init); }
+    if (!err.empty()) { return false; }
+    const Var v = New(n, k, count, kept);
+    if (init) {
+      if ((fixedglobals || kept) && !Fixed(init)) { return Fail(std::string(kept ? "what's kept between calls" : "a global") + " starts as something known beforehand, and what " + n + " starts as isn't"); }
+      if (k.cnst && k.Number() && !k.Decimal() && !count) { if (const auto x = Known(init); x && TypeOf(init).Number()) { bool no = false; scopes.back()[n].known = k.truth ? *x != 0 : mach::Convert(TypeOf(init).prim, k.prim, *x, no); } }
+      later.push_back({v, init, item});
+    }
+    return err.empty();
   }
   bool Declaring(uint32_t t) {
     const auto a = Args(t);
@@ -720,33 +1429,38 @@ struct ToMachine {
     const Do d = init ? What(init) : Do::None;
     if (!count && !k.Struct()) {
       if (init && d != Do::ListOf) {  //its value first: in int x = x, the second is an outer one
-        if (!KeepsConst(k, TypeOf(init)) || !Plain(init)) { return false; }
-        Store(New(n, k));
+        if (k.nothing && !k.depth) { return Fail(n + " can't be nothing"); }
+        std::optional<int64_t> x = kinded && k.cnst && k.Number() && !k.Decimal() && TypeOf(init).Number() ? Known(init) : std::nullopt;
+        if (bool no = false; x) { x = k.truth ? *x != 0 : mach::Convert(TypeOf(init).prim, k.prim, *x, no); }
+        if (kinded) { New(n, k); }  //in C a name is known in what it starts as: Node *n = malloc(sizeof *n)
+        if (!Into(k, init)) { return false; }
+        Store(kinded ? scopes.back()[n] : New(n, k));
+        scopes.back()[n].known = x;
+        Changed();
         return true;
       }
       if (d == Do::ListOf) { return Fail("only an array or a struct starts as a list"); }
-      if (k.cnst && !k.Pointer()) { return Fail(n + " can't be changed, so it needs a value"); }
+      if (k.cnst && !k.Pointer() && !(kinded && bareconst)) { return Fail(n + " can't be changed, so it needs a value"); }
       const Var v = New(n, k);
       if (!loops.empty()) { Zero(v); }  //everything starts at 0; again, when it's done again
       return true;
     }
     if (count < 0) {  //as long as what it starts as
-      std::string s;
-      if (d == Do::Text) { if (!Chars(init, s)) { return false; } count = s.size() + 1; }
-      else if (d == Do::ListOf && !Args(init).empty()) { count = Args(init).size(); }
-      else { return Fail(n + " needs a length"); }
+      count = LongAs(n, init);
+      if (!err.empty()) { return false; }
     }
     const Var v = New(n, k, count);
     if (!err.empty()) { return false; }
-    if (!loops.empty() && (!init || d == Do::ListOf || d == Do::Text)) { Zero(v); }
+    if (!loops.empty() && (!init || d == Do::ListOf || d == Do::Text || d == Do::Joined)) { Zero(v); }
     return !init || Start(v, 0, k, count, init);
   }
 
   /******************** DOING THINGS ***********************/
+  void Leave() { scopes.pop_back(); Changed(); }
   bool Within(uint32_t t) {  //with names of its own
     scopes.emplace_back();
     const bool ok = Action(t);
-    scopes.pop_back();
+    Leave();
     return ok;
   }
   //Round and round while q is true (when): looked at last, one jump a round
@@ -758,7 +1472,7 @@ struct ToMachine {
     const bool always = n && (*n != 0) == when;
     const bool steps = step && What(step) != Do::Nothing;
     int stepped = at;
-    if (steps) { const auto it = prog.lines.find({item, step}); if (it != prog.lines.end()) { int& m = met[{item, step}]; if (m < it->second.size()) { stepped = it->second[m++]; } } }  //said before the body, done after
+    if (steps) { const auto it = places.find({item, step}); if (it != places.end()) { int& m = met[{item, step}]; if (m < it->second.size()) { stepped = it->second[m++]; } } }  //said before the body, done after
     if (!always) { Jump(mach::JMP, test); }
     loops.push_back({&out, &next});
     Here(top);
@@ -787,7 +1501,7 @@ struct ToMachine {
       Put(mach::COPY, shapes[p.kind.st].size);
       return true;
     }
-    if (!KeepsConst(p.kind, k) || !Plain(v)) { return false; }
+    if (!Into(p.kind, v)) { return false; }
     StorePlace(p);
     return true;
   }
@@ -855,12 +1569,51 @@ struct ToMachine {
         else { Load(at); AddConst(f.off); LoadFrom(f.kind); Store(v); }
       }
       if (!Action(b.back())) { return false; }
-      scopes.pop_back();
+      Leave();
       if (i + 1 < arms.size()) { Jump(mach::JMP, end); }
       Here(next);
     }
     Here(end);
-    scopes.pop_back();
+    Leave();
+    return true;
+  }
+  //By a number: to where it says, then on through whatever follows, till it's left
+  bool Choosing(uint32_t t) {
+    const auto a = Args(t);
+    const Kind k = Promote(TypeOf(a[0]));
+    if (!k.Number() || k.Decimal()) { return Fail("only a whole number can be chosen by"); }
+    if (!Into(k, a[0])) { return false; }
+    scopes.emplace_back();
+    const Var h = New("what it chose by " + std::to_string(hidden++), k);
+    Store(h);
+    std::vector<Label> at(a.size());
+    std::set<int64_t> had;
+    for (int i = 1, d = 0; i < a.size() && !passover; i++) {
+      if ((What(a[i]) == Do::Declare && Args(a[i]).size() > 2) || What(a[i]) == Do::DeclareAll) { d = i; }
+      if (d && (What(a[i]) == Do::FromHere || What(a[i]) == Do::FromOther)) { Doing(a[d]); return Fail("what's declared here would be passed over from a line further on: it needs { } round it"); }
+    }
+    Label out;
+    int other = 0;
+    for (int i = 1; i < a.size(); i++) {
+      if (What(a[i]) == Do::FromOther) { if (other) { return Fail("there are two for anything else"); } other = i; }
+      if (What(a[i]) != Do::FromHere) { continue; }
+      const uint32_t x = Args(a[i])[0];
+      const auto n = Known(x);
+      if (!n || TypeOf(x).Decimal()) { return Fail("what's chosen has to be a whole number known beforehand"); }
+      bool no = false;
+      const int64_t v = mach::Convert(TypeOf(x).prim, k.prim, *n, no);
+      if (!had.insert(v).second) { return Fail("there are two for " + std::to_string(v)); }
+      if (Small(v)) { Jump(mach::JEQLV, at[i], h.i, v); } else { Load(h); Literal(v); Jump(mach::JEQ, at[i]); }
+    }
+    Jump(mach::JMP, other ? at[other] : out);
+    loops.push_back({&out, loops.empty() ? nullptr : loops.back().next, true});
+    for (int i = 1; i < a.size(); i++) {
+      if (What(a[i]) == Do::FromOther || What(a[i]) == Do::FromHere) { Here(at[i]); }
+      else if (!Action(a[i])) { return false; }
+    }
+    loops.pop_back();
+    Here(out);
+    Leave();
     return true;
   }
   bool GivingBack(uint32_t t) {
@@ -875,7 +1628,7 @@ struct ToMachine {
       if (What(a[0]) == Do::CallOf) { if (!Call(a[0], true, true)) { return false; } }
       else { if (!Value(a[0])) { return false; } Put(mach::COPY, SizeOf(k)); Put(mach::LOADL, ret); }
     }
-    else if (!KeepsConst(cur->ret, k) || !Plain(a[0])) { return false; }
+    else if (!Into(cur->ret, a[0])) { return false; }
     Put(mach::RET);
     return true;
   }
@@ -888,7 +1641,7 @@ struct ToMachine {
       case Do::Block: {
         scopes.emplace_back();
         for (uint32_t s : a) { if (!Action(s)) { return false; } }
-        scopes.pop_back();
+        Leave();
         return true;
       }
       case Do::DeclareAll: for (uint32_t s : a) { if (!Action(s)) { return false; } } return true;
@@ -908,20 +1661,41 @@ struct ToMachine {
         if (!Action(a[0])) { return false; }
         Mark(at);
         if (!Round(a[1], true, a[3], a[2])) { return false; }
-        scopes.pop_back();
+        Leave();
         return true;
       }
       case Do::Break: case Do::Continue:
-        if (loops.empty()) { return Fail(std::string(d == Do::Break ? "there's no loop to stop" : "there's no loop to go round") + " here"); }
-        Jump(mach::JMP, d == Do::Break ? *loops.back().out : *loops.back().next);
+      {
+        int i = loops.size() - 1;
+        while (i >= 0 && loops[i].pick) { i--; }
+        if (i < 0) { return Fail(std::string(d == Do::Break ? "there's no loop to stop" : "there's no loop to go round") + " here"); }
+        Jump(mach::JMP, d == Do::Break ? *loops[i].out : *loops[i].next);
         return true;
+      }
+      case Do::StopChoosing:
+        if (loops.empty() || !loops.back().pick) { return Fail("there's no choice to leave here"); }
+        Jump(mach::JMP, *loops.back().out);
+        return true;
+      case Do::Choose: return Choosing(t);
+      case Do::DoWhile: {
+        Label top, next, out;
+        loops.push_back({&out, &next});
+        Here(top);
+        if (!Within(a[0])) { return false; }
+        loops.pop_back();
+        Here(next);
+        if (!Branch(a[1], true, top)) { return false; }
+        Here(out);
+        return true;
+      }
+      case Do::Kept: return Global(a[0], true);
       case Do::Return: return GivingBack(t);
       case Do::Match: return Matching(t);
       case Do::Show: {
         const Kind k = TypeOf(a[0]);
         if (k.Struct()) { return Fail("a whole struct can't be printed"); }
         if (!Value(a[0])) { return false; }
-        Put(k.Char() ? mach::OUTC : k.depth == 1 && k.At().Char() ? mach::OUTS : mach::OUTV);
+        Put(k.Decimal() ? mach::OUTF : k.Char() ? mach::OUTC : k.depth == 1 && k.At().Char() ? mach::OUTS : mach::OUTV);
         return true;
       }
       case Do::Set: return SetTo(a[0], a[1]);
@@ -930,13 +1704,29 @@ struct ToMachine {
     }
   }
 
+  bool ParamKind(uint32_t t, Kind& k) {  //an array given is a pointer to its first
+    if (!kinded) { return KindOf(t, k); }
+    int n = 0;
+    if (!KindOf(t, k, &n)) { return false; }
+    if (n) { k = k.To(); }  //however many
+    return true;
+  }
   bool Registered(uint32_t t) {  //a function's kind, known before anything is made
     const auto a = Args(t);
     Func f;
     f.i = funcs.size();
     f.gives = What(a[1]) != Do::NoValue;
     if (f.gives && !KindOf(a[1], f.ret)) { return false; }
-    for (uint32_t p : Args(a[2])) { Kind k; if (!KindOf(Args(p)[1], k)) { return false; } f.params.push_back(k); }
+    for (uint32_t p : Args(a[2])) { Kind k; if (!ParamKind(Args(p).back(), k)) { return false; } if (k.nothing && !k.depth) { return Fail("what a function takes can't be nothing"); } f.params.push_back(k); }
+    f.from = now;
+    f.made = What(t) == Do::Define;
+    if (auto it = funcs.find(Raw(a[0])); kinded && it != funcs.end() && !(it->second.made && f.made)) {  //told of before
+      Func& o = it->second;
+      bool same = o.gives == f.gives && o.params.size() == f.params.size() && (!f.gives || o.ret.Same(f.ret));
+      for (int i = 0; same && i < f.params.size(); i++) { same = o.params[i].Same(f.params[i]); }
+      o.made |= f.made;
+      return same || Fail(Raw(a[0]) + " was told of as something else");
+    }
     return funcs.try_emplace(Raw(a[0]), f).second || Fail("there's already a function " + Raw(a[0]));
   }
   bool Function(uint32_t t) {
@@ -961,10 +1751,11 @@ struct ToMachine {
       else { Store(vs[i]); }
     }
     if (ret >= 0) { Put(mach::STOL, ret); }
+    if (fn.name == "main" && frommain && !cur->gives) { return Fail("main gives back an int"); }
     if (!Within(a[3])) { return false; }
     if (ret >= 0) { Put(mach::LOADL, ret); } else if (fn.gives) { Put(mach::PUSH, 0); }  //off its end: 0
     Put(mach::RET);
-    scopes.pop_back();
+    Leave();
     code.funcs[cur->i] = fn;
     cur = nullptr;
     ret = -1;
@@ -973,6 +1764,10 @@ struct ToMachine {
 
   bool Make() {
     if (What(prog.term) != Do::Whole) { return Fail("it isn't a whole program"); }
+    CodeLang::Defs defs;
+    if (!lang.Whole(prog, items, defs)) { return Fail(lang.err); }
+    for (const auto& [k, v] : prog.lines) { auto& to = places[{k.first, CodeLang::Unfold(k.second, defs)}]; to.insert(to.end(), v.begin(), v.end()); }
+    if (frommain) { return MakeFromMain(); }
     const auto items = Args(prog.term);
     auto each = [&](auto&& f) { for (int i = 0; i < items.size(); i++) { item = i; if (!f(items[i], What(items[i]))) { return false; } } return true; };
     fn.name = "the program";
@@ -987,5 +1782,92 @@ struct ToMachine {
     Put(mach::QUIT);
     code.funcs.back() = fn;
     return each([&](uint32_t t, Do d) { return d != Do::Define || Function(t); });
+  }
+
+  /******************** A PROGRAM THAT STARTS AT MAIN ***********************/
+  int now = 0;  //the part being made, in order
+  bool alone = true;  //false: a part of a program, the rest somewhere else
+  //The library's functions it calls, given in the language itself, in front of it
+  bool Library() {
+    std::set<std::string> defined, want;
+    std::vector<CodeLang::Item> front;
+    std::function<void(uint32_t)> calls = [&](uint32_t t) {
+      const Term x = terms.Get(t);
+      if (x.k != TK::App) { return; }
+      if (What(t) == Do::CallOf) { want.insert(Raw(x.args[1])); }
+      for (uint32_t a : x.args) { calls(a); }
+    };
+    for (const auto& i : items) { if (What(i.term) == Do::Define) { defined.insert(Raw(Args(i.term)[0])); } calls(i.term); }
+    for (bool more = true; more;) {
+      more = false;
+      for (const std::string& f : std::set<std::string>(want)) {
+        if (defined.contains(f) || !lang.given.contains(f)) { continue; }
+        CodeLang c = lang;
+        c.types0.clear(); c.tags0.clear(); c.enums0.clear(); c.macros0.clear();
+        const Program p = c.ReadText(lang.given.at(f));
+        if (!p.term) { return Fail(f + " in " + lang.HeaderOf(f) + ": " + p.err); }
+        defined.insert(f);
+        for (uint32_t t : Args(p.term)) { front.push_back({t, -1}); calls(t); }
+        more = true;
+      }
+    }
+    items.insert(items.begin(), front.begin(), front.end());
+    return true;
+  }
+  bool MakeFromMain() {
+    if (!Library()) { return false; }
+    auto each = [&](auto&& f) { met.clear(); for (int i = 0; i < items.size(); i++) { item = items[i].at; line = 0; now = i; if (!f(items[i].term, What(items[i].term)) || !err.empty()) { return false; } } return true; };
+    auto inner = [&](uint32_t t) { while (What(t) == Do::Kept) { t = Args(t)[0]; } return t; };
+    scopes.emplace_back();
+    //kinds, functions and globals, in the order they're told
+    if (!each([&](uint32_t t0, Do) {
+      const uint32_t t = inner(t0);
+      const auto a = Args(t);
+      Doing(t0);
+      Kind k;
+      switch (What(t)) {
+        case Do::Struct: case Do::Union: case Do::Numbers: case Do::Variant: return KindOf(t, k);
+        case Do::Name: return true;  //struct P; again
+        case Do::NameKind: {
+          if (a.size() == 1) { if (!shapeOf.contains(Raw(a[0]))) { Named(Raw(a[0])); } return true; }
+          int n = 0;
+          if (!KindOf(a[1], k, &n)) { return false; }
+          if (n < 0) { return Fail(Raw(a[0]) + " needs a length"); }
+          if (What(a[1]) == Do::Struct || What(a[1]) == Do::Union) { if (What(Args(a[1])[0]) == Do::Nameless) { shapes[k.st].name = Raw(a[0]); } }
+          kinds[Raw(a[0])] = {k, n};
+          return true;
+        }
+        case Do::Define: case Do::Prototype: return Registered(t);
+        case Do::Declare: case Do::DeclareAll: return Global(t, false);
+        default: return Fail("only what's declared can be outside a function");
+      }
+    })) { return false; }
+    for (const auto& [n, f] : funcs) { if (alone && !f.made && std::ranges::any_of(items, [&](const auto& i) { return Calls(i.term, n); })) { line = 0; return Fail(n + " is told of, but never what it does"); } }
+    const auto m = funcs.find("main");
+    const bool main = m != funcs.end() && m->second.made;
+    if (alone && !main) { line = 0; return Fail("there's no main, where it would start"); }
+    code.funcs.resize(funcs.size() + 1);
+    if (!each([&](uint32_t t, Do) { return What(inner(t)) != Do::Define || Function(inner(t)); })) { return false; }
+    //the start: what globals start as, then main
+    fn = {};
+    fn.name = "the program";
+    last = prev = ret = -1;
+    cur = nullptr;
+    met.clear();
+    for (const Later& l : later) { item = l.item; now = items.size(); Mark(0); if (!Start(l.v, 0, l.v.kind, l.v.count, l.init)) { return false; } }
+    if (!main) { return err.empty(); }
+    const Func f = m->second;
+    if (f.params.size() == 2) { Literal(1); Literal(0); }  //PROBLEM: argv is nowhere
+    else if (!f.params.empty()) { return Fail("main takes nothing, or how many words it's given and which"); }
+    Put(mach::CALL, f.i);
+    if (f.gives) { Put(mach::POP); }
+    Put(mach::QUIT);
+    code.funcs.back() = fn;
+    return err.empty();
+  }
+  bool Calls(uint32_t t, const std::string& n) const {
+    if (What(t) == Do::CallOf && Raw(Args(t)[0]) == n) { return true; }
+    const auto a = Args(t);
+    return std::ranges::any_of(a, [&](uint32_t x) { return Calls(x, n); });
   }
 };

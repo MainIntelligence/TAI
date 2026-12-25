@@ -4,6 +4,7 @@
    written `a`. What a row doesn't name is said by the concept above it (wrapping-sum-of by sum-of) */
 text: "
 character: '
+numbers: decimals suffixes
 
 program: [S: item*] = whole-program(S...)
 program: [O: outcome+] = outcomes(O...)
@@ -11,6 +12,7 @@ item: [S: statement] = S
 statement: [A: action] = A
 statement: [D: declaration] = D
 statement: as a group: <S: statement+> = block-of(S...)
+statement: kept from one call to the next: <D: declaration> = kept(D)
 
 //Naming things
 item: define [N: name], which gives back [T: type]: <S: statement+> = define-function(N, T, takes(), block-of(S...))
@@ -22,6 +24,31 @@ item: define [N: name], which never says what it gives back ([T: type]). <end> =
 parameter: [N: name] ([T: type]) = parameter(N, T)
 item: every [N: new type] has: <M: member+> = define-struct(N, M...)
 item: every [N: new type] holds one of: <M: member+> = define-variant(N, M...)
+item: every [N: new type] holds, all in the same place: <M: member+> = define-union(N, M...)
+item: every [N: new type], with no other name, has: <M: member+> = name-kind(N, define-struct(nameless, M...))
+item: every [K: new type], called [N: new type] too, has: <M: member+> = name-kind(N, define-struct(K, M...))
+item: every [N: new type] holds, all in the same place, with no other name: <M: member+> = name-kind(N, define-union(nameless, M...))
+item: every [K: new type], called [N: new type] too, holds, all in the same place: <M: member+> = name-kind(N, define-union(K, M...))
+item: the numbers of a [N: new enum] are [E: numbered+,].<end> = define-numbers(N, E...)
+item: name the numbers [E: numbered+,].<end> = define-numbers(nameless, E...)
+item: the named numbers of a [N: new type] are [E: numbered+,].<end> = name-kind(N, define-numbers(nameless, E...))
+item: the numbers of a [K: new enum], called [N: new type] too, are [E: numbered+,].<end> = name-kind(N, define-numbers(K, E...))
+item: the type [N: new type] means [T: type].<end> = name-kind(N, T)
+item: there will be a [N: new type].<end> = name-kind(N)
+numbered: [N: name] (which is [V: value 2]) = number-name(N, V)
+numbered: [N: name] = number-name(N)
+item: there's [N: name], which gives back [T: type].<end> = declare-function(N, T, takes())
+item: there's [N: name], which takes [P: unnamed+,] and gives back [T: type].<end> = declare-function(N, T, takes(P...))
+unnamed: [P: parameter] = P
+unnamed: [T: type] = parameter(T)
+//What a file says before the rest, or of itself
+item: use the library [H: header].<end> = use-library(H)
+item: use the file [F: text].<end> = use-file(F)
+item: let [N: name] stand for [V: value].<end> = stands-for(N, V)
+item: let [N: name] stand for nothing.<end> = stands-for(N)
+item: let [N: name]([P: name+,]) stand for [V: value].<end> = stands-for-with(N, takes(P...), V)
+item: only once, marked by [N: name]: <S: item+> = read-once(N, N, S...)
+item: for this file alone: <I: item> = kept(I)
 member: [N: name], [T: type].<end> = member(N, T)
 member: together: <M: member+> = declare-all(M...)
 declaration: [D: declaring].<end> = D
@@ -32,10 +59,13 @@ declaring: let [N: name] be [T: type] = declare(N, T)
 starting: [S: text] = S
 starting: the list ([E: listed*,]) = list-of(E...)
 listed: [S: starting] = S
+listed: [M: name] being [V: starting] = member-starts(M, V)
+listed: [M: name] being [V: value] = member-starts(M, V)
 listed: [V: value] = V
 
 //Kinds of value
 type: nothing = no-value
+type: yes or no = yes-or-no
 type: an [K: an kind] = K
 type: a [K: kind] = K
 kind: [K: an kind] = K
@@ -47,8 +77,14 @@ kind: 16-bit whole number = signed-16
 kind: 16-bit whole number with no sign = unsigned-16
 kind: character = signed-8
 kind: byte = unsigned-8
+kind: decimal number = decimal-64
+kind: 32-bit decimal number = decimal-32
+kind: [N: known enum] = numbers-of(N)
+kind: pointer to anything = pointer-to(no-value)
+kind: pointer to anything fixed = pointer-to(constant(no-value))
 kind: pointer to [T: type] = pointer-to(T)
 kind: fixed [K: kind] = constant(K)
+kind: fixed yes or no = constant(yes-or-no)
 kind: [N: type name] = N
 an kind: array of [L: value], each [T: type] = array-of(T, L)
 an kind: array, each [T: type] = array-of(T)
@@ -56,6 +92,10 @@ an kind: array, each [T: type] = array-of(T)
 //Doing things. doing: what fits in the middle of a line
 action: [D: doing].<end> = D
 doing: print [X: value] = show(X)
+doing: print just [F: value 13] = print-by-form(F)
+doing: print by the form [F: value 13]: [A: value 1+,] = print-by-form(F, A...)
+doing: end the program with [V: value] = stop-program(V)
+doing: leave the choice = stop-choosing
 doing: leave the loop = stop-loop
 doing: go on to the next round = next-round
 doing: give back [V: value] = give-back(V)
@@ -75,6 +115,7 @@ step: keep in [X: value] only the bits of [V: value] = change-by(bits-in-both, X
 step: move the bits of [X: value] up by [V: value] = change-by(bits-moved-up, X, V)
 step: move the bits of [X: value] down by [V: value] = change-by(bits-moved-down, X, V)
 step: work out [V: value] = V
+step: give back the memory at [P: value] = memory-given-back(P)
 
 //What's inside another: one action, or a block of them (as a group only where nothing else says so)
 body: <A: action> = A
@@ -95,13 +136,18 @@ action: while [Q: truth]: [A: body] = while-loop(Q, A)
 action: until [Q: truth], [A: doing].<end> = until-loop(Q, A)
 action: until [Q: truth], [A: doing], then [B: doing].<end> = until-loop(Q, block-of(A, B))
 action: until [Q: truth]: [A: body] = until-loop(Q, A)
+action: do this, and again as long as [Q: truth]: [A: body] = do-then-while(A, Q)
+action: go by the number [X: value], from the line that fits: <A: labelled+> = choose-by-number(X, A...)
+labelled: from here if it's [V: value].<end> = from-here(V)
+labelled: from here if it's anything else.<end> = from-here-otherwise
+labelled: [S: statement] = S
 //the ways of going round that have a short name; the same name in all three places
-action: for each whole number [N: name] from [A: value] to [B: value], [D: doing].<end> = for-loop(declare(N, signed-64, A), at-most(N, B), change-by(sum-of, N, 1), D)
-action: for each whole number [N: name] from [A: value] to [B: value]: [D: body] = for-loop(declare(N, signed-64, A), at-most(N, B), change-by(sum-of, N, 1), D)
-action: for each whole number [N: name] from [A: value] up to but not including [B: value], [D: doing].<end> = for-loop(declare(N, signed-64, A), less-than(N, B), change-by(sum-of, N, 1), D)
-action: for each whole number [N: name] from [A: value] up to but not including [B: value]: [D: body] = for-loop(declare(N, signed-64, A), less-than(N, B), change-by(sum-of, N, 1), D)
-action: for each whole number [N: name] from [A: value] down to [B: value], [D: doing].<end> = for-loop(declare(N, signed-64, A), at-least(N, B), change-by(difference-of, N, 1), D)
-action: for each whole number [N: name] from [A: value] down to [B: value]: [D: body] = for-loop(declare(N, signed-64, A), at-least(N, B), change-by(difference-of, N, 1), D)
+action: for each [K: kind] [N: name] from [A: value] to [B: value], [D: doing].<end> = for-loop(declare(N, K, A), at-most(N, B), change-by(sum-of, N, 1), D)
+action: for each [K: kind] [N: name] from [A: value] to [B: value]: [D: body] = for-loop(declare(N, K, A), at-most(N, B), change-by(sum-of, N, 1), D)
+action: for each [K: kind] [N: name] from [A: value] up to but not including [B: value], [D: doing].<end> = for-loop(declare(N, K, A), less-than(N, B), change-by(sum-of, N, 1), D)
+action: for each [K: kind] [N: name] from [A: value] up to but not including [B: value]: [D: body] = for-loop(declare(N, K, A), less-than(N, B), change-by(sum-of, N, 1), D)
+action: for each [K: kind] [N: name] from [A: value] down to [B: value], [D: doing].<end> = for-loop(declare(N, K, A), at-least(N, B), change-by(difference-of, N, 1), D)
+action: for each [K: kind] [N: name] from [A: value] down to [B: value]: [D: body] = for-loop(declare(N, K, A), at-least(N, B), change-by(difference-of, N, 1), D)
 action: to start, [I: opening]; then, while [Q: truth], do this, and after each round [S: doing]: [A: body] = for-loop(I, Q, S, A)
 opening: [D: doing] = D
 opening: [D: declaring] = D
@@ -115,6 +161,7 @@ arm: if it's anything else: [S: body] = otherwise(S)
 //What's so or not. A value where one is asked for: whether it's zero
 //else: only what isn't itself so or not
 truth 99: always = always-true
+truth 99: never = never-true
 truth 2: [A: truth] or [B: truth] = either-true(A, B)
 truth 3: [A: truth] and [B: truth] = both-true(A, B)
 truth 7: [A: value 7] is [B: value 7] = equal-to(A, B)
@@ -131,6 +178,8 @@ truth 99: ([Q: truth]) = Q
 //Values, tightest last
 value 0: work out [A: value 1], then [B: value 1] = in-turn(A, B)
 value 1: [X: value 15], after setting it to [V: value 1] = value-after(set-to(X, V))
+value 1: [A: value 2] if [Q: truth], else [B: value 1] = one-or-other(Q, A, B)
+value 2: [V: value 3] as [T: type] = converted-to(T, V)
 value 9: [A: value] with its bits moved up by [B: value 10] = bits-moved-up(A, B)
 value 9: [A: value] with its bits moved down by [B: value 10] = bits-moved-down(A, B)
 value 10: [A: value] plus [B: value] = sum-of(A, B)
@@ -142,6 +191,31 @@ value 12: the bits in [A: value 12] or [B: value 12] = bits-in-either(A, B)
 value 12: the bits in [A: value 12] and [B: value 12] = bits-in-both(A, B)
 value 12: the bits in just one of [A: value 12] and [B: value 12] = bits-in-one(A, B)
 value 12: [A: value 13] to the power [B: value 13] = power-of(A, B)
+value 12: the square root of [A: value 13] = square-root-of(A)
+value 12: the cube root of [A: value 13] = cube-root-of(A)
+value 12: [A: value 13] rounded down = whole-below(A)
+value 12: [A: value 13] rounded up = whole-above(A)
+value 12: [A: value 13] rounded = nearest-whole(A)
+value 12: the whole part of [A: value 13] = whole-part-of(A)
+value 12: the sine of [A: value 13] = sine-of(A)
+value 12: the cosine of [A: value 13] = cosine-of(A)
+value 12: the tangent of [A: value 13] = tangent-of(A)
+value 12: the arcsine of [A: value 13] = arcsine-of(A)
+value 12: the arccosine of [A: value 13] = arccosine-of(A)
+value 12: the arctangent of [A: value 13] = arctangent-of(A)
+value 12: e to the power [A: value 13] = exponential-of(A)
+value 12: the natural logarithm of [A: value 13] = logarithm-of(A)
+value 12: the base 2 logarithm of [A: value 13] = logarithm-2-of(A)
+value 12: the base 10 logarithm of [A: value 13] = logarithm-10-of(A)
+value 12: [A: value 13] to the decimal power [B: value 13] = decimal-power-of(A, B)
+value 12: what [A: value 13] leaves when divided by [B: value 13] = decimal-remainder-of(A, B)
+value 12: the angle that goes up [Y: value 13] and across [X: value 13] = angle-of(Y, X)
+value 12: the longest side over [X: value 13] and [Y: value 13] = longest-side-of(X, Y)
+value 12: memory for [N: value 13] bytes = memory-asked-for(N)
+value 12: the memory at [P: value 13] made [N: value 13] bytes = memory-resized(P, N)
+value 13: the size of [T: type] = size-of-kind(T)
+value 13: the size of [X: value 13] = size-of(X)
+value 13: the number of [C: character] = number-of-character(C)
 value 13: the bits of [A: value 13] flipped = bits-flipped(A)
 value 13: -[N: number] = negative-of(N)
 value 13: minus [A: value 13] = negative-of(A)
@@ -152,14 +226,19 @@ value 14: [X: value 15] (then raise it by [N: value]) = value-before(change-by(s
 value 14: [X: value 15] (then lower it by [N: value]) = value-before(change-by(difference-of, X, N))
 value 14: [X: value 15] (first raise it by [N: value]) = value-after(change-by(sum-of, X, N))
 value 14: [X: value 15] (first lower it by [N: value]) = value-after(change-by(difference-of, X, N))
+value 14: the outcome of ([S: step]) = value-after(S)
 value 15: what [P: value] points at = value-at(P)
 value 15: [F: name]([A: value 1*,]) = call(F, A...)
 value 12: the product of the whole numbers from [A: value] to [B: value 12] = product-from(A, B)
 value 99: [N: number] = N
 value 99: [S: text] = S
+value 99: [S: text] [T: text+] = joined-texts(S, T...)
+value 99: yes = always-true
+value 99: no = never-true
+value 99: nowhere = nowhere
 value 99: [C: character] = C
 value 99: [X: name] = X
-value 1: whether [Q: truth] = Q
+value 1: whether [Q: truth, own] = Q
 value 99: ([V: value]) = V
 
 //What it comes to
@@ -183,7 +262,7 @@ piece: [V: value 1] for each [N: name] from [A: value 13] to [B: value 13] = val
 piece: [V: value 13] ([N: number] times) = repeated(V, N)
 piece: [V: value 13] = V
 outcome: [F: value 15] gives back [C: case+,].<end> = gives(F, C...)
-outcome: that's as long as no number goes past 64 bits.<end> = while-it-fits
+outcome: that's as long as no number goes past [N: number] bits.<end> = while-it-fits(N)
 case: [V: value 1] when [Q: truth] = gives-when(V, Q)
 case: otherwise [V: value 1] = gives-otherwise(V)
 case: [V: value 1] = V

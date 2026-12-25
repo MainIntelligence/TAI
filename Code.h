@@ -2,6 +2,9 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <charconv>
+#include <cmath>
+#include <functional>
 #include <fstream>
 #include <map>
 #include <set>
@@ -20,12 +23,15 @@
    What a program means is a term of concepts under computing; how it was written, where that isn't the first way in the
    rows, is kept beside it (CodeMark: which form, comments), as Flavor.h does for sentences. Reading ends by writing it
    back: the same marks and words, or it isn't read. Types aren't checked here, nor names looked for
+   LIBRARIES (Data/code/<language> library.txt): #include <stdio.h> isn't read as text, it brings in the rows under that name,
+   and functions given in the language itself. A file of the program's own is read (Program.files). DEFINED: #define is read as
+   a name for a value, and checked: put in as text, as the language does it, the program has to come to the same meaning
    TONGUES: a spoken language says a program's steps the same way, by rows of its own (Data/lang/<language>/programs.txt):
    a step a line, what's inside one indented (Explain.h) */
 
 //How one place of a program was written. where: the slots down to it (S0.A.V, ^ through one that is all its row means)
 struct CodeMark {
-  std::string where, what, val;  //what: form (val: its row), or a comment: after (on the line of the word before), before (on that of the word after), above (its own line)
+  std::string where, what, val;  //what: form (val: its row), spelled (val: a number as it was: 0x1F), or a comment: after (on the line of the word before), before (on that of the word after), above (its own line)
   bool operator==(const CodeMark&) const = default;
 };
 struct Program {
@@ -33,16 +39,20 @@ struct Program {
   uint32_t term = 0;            //0: not read, err says why
   std::vector<CodeMark> marks;
   std::map<std::pair<int, uint32_t>, std::vector<int>> lines;  //what's done, in which part of the whole: the lines it's on, in order
+  std::string from;             //the folder it's in, for files it includes ("": none)
+  std::map<std::string, uint32_t> files;  //what each of those means
   std::string err;
 };
 
 struct CodeLang {
   struct Part {
-    enum K { FIXED, END, SLOT, BLOCK } k = FIXED;
+    enum K { FIXED, END, LINE, SLOT, BLOCK } k = FIXED;  //LINE: the line's end (#define)
     std::string s;       //the mark or word; a slot's name (N T for a declared one: the name, and its type)
     int cat = -1, lvl = -1;
     bool list = false, some = false, comma = false, shared = false;  //*, +, commas between, the type said once for all
+    bool own = false;    //only what a form of the slot's category means, not what one passes on (whether: x < 3, not x)
     bool other = false;  //only what no form of the row's own category means (x is not zero: x, not a comparison)
+    bool kind = false;   //what's declared is a name for a kind (typedef)
     bool sp = false;     //a space before it
   };
   struct Row {
@@ -68,6 +78,13 @@ struct CodeLang {
   bool tongue = false;                         //a spoken language: capitals, `a` for a name that's a word of it too, it's one word
   std::vector<std::array<std::string, 3>> joins;  //two of its words written as one: de le = du
   std::set<uint32_t> said;                     //the concepts its rows name
+  std::set<std::string> rules, numbers;        //what it does its own way that's no form (Program.h asks), and how numbers can be spelled
+  std::string headmark;                        //what comes before a library's name in < >
+  std::map<std::string, std::vector<std::string>> libs;  //LIBRARIES: header => its lines
+  std::set<std::string> had, libkeys;          //those brought in, and their rows' keys
+  std::map<std::string, std::string> given;    //functions they give in the language itself
+  std::vector<std::vector<int>> first;         //category => rows in the order they're read: a library's names before any name
+  bool soft = false;                           //reading a library's rows: their words aren't reserved
 
   /******************** LOADING ***********************/
   bool Fail(const std::string& e) { if (err.empty()) { err = e; } return false; }
@@ -102,7 +119,9 @@ struct CodeLang {
     const size_t c = in.find(':');
     p.s = Trim(in.substr(0, c));
     std::string r = Trim(in.substr(c + 1));
+    if (r.ends_with(", own")) { p.own = true; r.resize(r.size() - 5); }
     if (r.ends_with(", else")) { p.other = true; r.resize(r.size() - 6); }
+    if (r.ends_with(", kind")) { p.kind = true; r.resize(r.size() - 6); }
     if (r.ends_with(", shared")) { p.shared = true; r.resize(r.size() - 7); }
     if (r.ends_with(",")) { p.comma = true; r.pop_back(); }
     if (r.ends_with("*") || r.ends_with("+")) { p.list = true; p.some = r.back() == '+'; r.pop_back(); }
@@ -122,6 +141,7 @@ struct CodeLang {
       const bool slot = s[i] == '[' && i + 1 < s.size() && std::isupper((unsigned char)s[i + 1]);
       const bool block = s[i] == '<' && i + 2 < s.size() && std::isupper((unsigned char)s[i + 1]) && s[i + 2] == ':';
       if (s.compare(i, 5, "<end>") == 0) { p.k = Part::END; i += 5; }
+      else if (s.compare(i, 6, "<line>") == 0) { p.k = Part::LINE; i += 6; }
       else if (slot || block) {
         const size_t e = s.find(slot ? ']' : '>', i);
         p.k = slot ? Part::SLOT : Part::BLOCK;
@@ -192,9 +212,17 @@ struct CodeLang {
     if (c == std::string::npos) { return Fail("needs CATEGORY: PARTS = MEANING"); }
     std::string cat = Trim(s.substr(0, c));
     const size_t eq = s.rfind(" = ");
+    if (cat == "rule") {
+      const std::string v = Trim(s.substr(c + 1)), k = "rule\n" + v;
+      if (!gone && !below.contains(k)) { rules.insert(v); }
+      here.insert(k);
+      return true;
+    }
     if (!gone && eq == std::string::npos) {  //what isn't a form: comments, texts
       const std::string v = Trim(s.substr(c + 1));
       if (cat == "comments") { const size_t sp = v.find(' '); comments.push_back({v.substr(0, sp), sp == std::string::npos ? "" : Trim(v.substr(sp))}); return true; }
+      if (cat == "header after") { headmark = v; return true; }
+      if (cat == "reserved" || cat == "numbers") { std::stringstream w(v); for (std::string x; w >> x;) { (cat == "numbers" ? numbers : words).insert(x); } return true; }
       if (cat == "text" && v.size() == 1) { if (!text) { text = v[0]; } return true; }
       if (cat == "character" && v.size() == 1) { if (!character) { character = v[0]; } return true; }
       return Fail("no meaning, or not known: " + cat);
@@ -214,7 +242,7 @@ struct CodeLang {
     r.text = Trim(eq == std::string::npos || eq < c ? s.substr(c + 1) : s.substr(c + 1, eq - c));
     if (!ReadParts(r.text, r.parts)) { return Fail("can't read " + r.text); }
     r.key = cat;
-    for (const Part& p : r.parts) { r.key += p.k == Part::FIXED ? "\n" + p.s : p.k == Part::END ? "\nend" : std::string(p.k == Part::SLOT ? "\n[" : "\n<") + cats[p.cat] + (p.list ? "*" : "") + (p.comma ? "," : ""); }
+    for (const Part& p : r.parts) { r.key += p.k == Part::FIXED ? "\n" + p.s : p.k == Part::END ? "\nend" : p.k == Part::LINE ? "\nline" : std::string(p.k == Part::SLOT ? "\n[" : "\n<") + cats[p.cat] + (p.list ? "*" : "") + (p.comma ? "," : ""); }
     if (below.contains(r.key)) { return true; }  //its own way
     here.insert(r.key);
     if (gone) { return true; }
@@ -224,10 +252,11 @@ struct CodeLang {
       Around a;
       a.concept_ = ReadMeaning(s, at, {}, bad);
       a.before = r.parts.size() == 1;
+      const bool bare = r.parts.size() == 2 && r.parts[0].k == Part::FIXED && r.parts[1].k == Part::FIXED;  //[ ] with nothing in it
       if (!a.concept_) { return Fail(bad); }
-      if (r.parts.empty() || r.parts[0].k != Part::FIXED || (!a.before && (r.parts.size() != 3 || r.parts[1].k != Part::SLOT || r.parts[2].k != Part::FIXED))) { return Fail("a mark before the name, or a slot between two after it"); }
+      if (r.parts.empty() || r.parts[0].k != Part::FIXED || (!a.before && !bare && (r.parts.size() != 3 || r.parts[1].k != Part::SLOT || r.parts[2].k != Part::FIXED))) { return Fail("a mark before the name, or a slot between two after it"); }
       a.s = r.parts[0].s;
-      if (!a.before) { a.slot = r.parts[1]; a.slot.s = r.parts[2].s; }
+      if (!a.before) { a.slot = r.parts[1]; a.slot.s = r.parts.back().s; }
       for (const Part& p : r.parts) { if (p.k == Part::FIXED) { marks.insert(p.s); } }
       around.push_back(a);
       return true;
@@ -235,7 +264,8 @@ struct CodeLang {
     std::set<std::string> slots, used;
     for (int i = 0; i < r.parts.size(); i++) {
       Part& p = r.parts[i];
-      if (p.k == Part::FIXED) { (IsWordy(p.s) ? words : marks).insert(p.s); }
+      if (p.k == Part::FIXED && !IsWordy(p.s)) { marks.insert(p.s); }
+      else if (p.k == Part::FIXED && !soft && !r.parts[0].s.starts_with("#")) { words.insert(p.s); }
       if (p.k != Part::SLOT && p.k != Part::BLOCK) { continue; }
       std::stringstream ns(p.s);
       for (std::string n; ns >> n;) { if (!slots.insert(n).second) { return Fail("two slots " + n); } }
@@ -305,12 +335,12 @@ struct CodeLang {
   bool Load(const std::string& data, uint32_t lang) {
     dir = data;
     name = tree.Name(lang);
-    for (const char* c : {"name", "new type", "type name", "number", "text", "character", "declared"}) { Cat(c); }
+    Leaves();
     std::set<std::string> below;
     for (uint32_t n = lang; n; n = tree.nodes[n].parent) { if (!ReadFile(dir + "/code/" + tree.Name(n) + ".txt", below)) { return false; } }
     if (rows.empty()) { return Fail("I don't know how anything is written in " + name); }
-    of.assign(cats.size(), {});
-    for (int i = 0; i < rows.size(); i++) { of[rows[i].cat].push_back(i); }
+    Order(0);
+    ReadLibraries(lang);
     for (const auto& [a, b] : comments) { if (a.empty()) { return Fail("a comment needs a mark"); } }
     return ReadFacts(lang);
   }
@@ -320,13 +350,116 @@ struct CodeLang {
     name = lang;
     tongue = newline = indent = true;
     endname = "new line";
-    for (const char* c : {"name", "new type", "type name", "number", "text", "character", "declared"}) { Cat(c); }
+    Leaves();
     std::set<std::string> below;
     if (!ReadFile(path, below)) { return false; }
     if (rows.empty()) { return Fail("I can't say what programs do in " + name + " yet: no " + path); }
+    Order(0);
+    return true;
+  }
+  void Leaves() { for (const char* c : {"name", "new type", "type name", "number", "text", "character", "declared", "header", "new tag", "tag", "union name", "known tag", "new enum", "enum name", "known enum"}) { Cat(c); } }
+  //Rows by category. own: how many aren't a library's
+  void Order(int own) {
     of.assign(cats.size(), {});
     for (int i = 0; i < rows.size(); i++) { of[rows[i].cat].push_back(i); }
+    first = of;
+    if (own) { for (auto& v : first) { std::ranges::stable_partition(v, [&](int i) { return i >= own; }); } }
+  }
+
+  /******************** LIBRARIES ***********************/
+  int owned = 0;  //rows that aren't a library's
+  void ReadLibraries(uint32_t lang) {
+    owned = rows.size();
+    for (uint32_t n = lang; n; n = tree.nodes[n].parent) {
+      std::ifstream in(dir + "/code/" + tree.Name(n) + " library.txt");
+      std::map<std::string, std::vector<std::string>> its;
+      std::string at;
+      bool note = false;
+      for (std::string line; std::getline(in, line);) {
+        line = Trim(line);
+        if (note || line.starts_with("/*")) { note = line.find("*/") == std::string::npos; continue; }
+        if (line.empty() || line.starts_with("//")) { continue; }
+        if (line.starts_with("library:")) { at = Trim(line.substr(8)); its[at]; } else { its[at].push_back(line); }
+      }
+      libs.insert(its.begin(), its.end());
+    }
+  }
+  //Brings in what a whole program says it uses
+  bool Uses(uint32_t t) {
+    const Term x = terms.Get(t);
+    if (x.k != TK::App || headmark.empty()) { return true; }
+    if (Is(x.args[0], "use-library")) { return Include(Raw(x.args[1])); }
+    if (Is(x.args[0], "whole-program") || Is(x.args[0], "read-once")) { for (uint32_t a : x.args) { if (!Uses(a)) { return false; } } }
     return true;
+  }
+  //Brings in what's under a header's name. False if it isn't described
+  bool Include(const std::string& header) {
+    if (had.contains(header)) { return true; }
+    const auto it = libs.find(header);
+    if (it == libs.end()) { return Fail("I don't know what's in " + header); }
+    had.insert(header);
+    std::set<std::string> here;
+    soft = true;
+    for (const std::string& line : it->second) {
+      if (line.starts_with("in it:")) { const std::string s = Trim(line.substr(6)); given[Function(s)] = s; }
+      else if (!ReadLine(line, libkeys, here)) { soft = false; return Fail(header + ": " + line); }
+    }
+    soft = false;
+    libkeys.insert(here.begin(), here.end());
+    Order(owned);
+    return true;
+  }
+  static std::string Function(const std::string& s) {  //the name before the first (
+    size_t e = s.find('(');
+    size_t i = e == std::string::npos ? 0 : e;
+    while (i > 0 && Letter(s[i - 1])) { i--; }
+    return e == std::string::npos ? "" : s.substr(i, e - i);
+  }
+  //The header a function is in, "" if none
+  std::string HeaderOf(const std::string& f) const {
+    for (const auto& [h, lines] : libs) {
+      for (const std::string& l : lines) {
+        if (Function(l) == f) { return h; }
+        if (const size_t c = l.find(": "); l.starts_with("value") && c != std::string::npos && l.substr(c + 2).starts_with(f) && l.size() > c + 2 + f.size() && !Letter(l[c + 2 + f.size()])) { return h; }  //a row of its own: printf, NULL
+      }
+    }
+    return "";
+  }
+
+  /******************** NUMBERS ***********************/
+  /* A number as its meaning keeps it: 0x1F is 31, 10L is 10l, 1.50 is 1.5; what follows it says its kind (u, l, ul, f), as
+     the language would take it. "" if it isn't one here */
+  std::string Canon(const std::string& s) const {
+    const bool digits = !s.empty() && std::ranges::all_of(s, [](char c) { return std::isdigit((unsigned char)c); });
+    if (numbers.empty() || (tongue && digits)) { return digits ? s : ""; }  //steps say a number as its language keeps it
+    const bool hex = s.size() > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X');
+    if (!hex && s.find_first_of(".eE") != std::string::npos) {
+      if (!numbers.contains("decimals")) { return ""; }
+      const bool f = s.back() == 'f' || s.back() == 'F';
+      const std::string b = s.substr(0, s.size() - f);
+      double d = 0;
+      const auto [e, ec] = std::from_chars(b.data(), b.data() + b.size(), d);
+      if (ec != std::errc() || e != b.data() + b.size() || (f && std::isinf(float(d)))) { return ""; }
+      char out[40];
+      std::string v(out, std::to_chars(out, out + 40, d).ptr);
+      if (v.find_first_of(".e") == std::string::npos) { v += ".0"; }
+      return v + (f ? "f" : "");
+    }
+    size_t e = s.size();
+    int u = 0, l = 0;
+    while (e > 0 && std::strchr("uUlL", s[e - 1])) { e--; (s[e] == 'u' || s[e] == 'U' ? u : l)++; }
+    if (e < s.size() && (!numbers.contains("suffixes") || u > 1 || l > 2 || (l == 2 && s.find("ll") == std::string::npos && s.find("LL") == std::string::npos))) { return ""; }
+    const bool oct = !hex && e > 1 && s[0] == '0' && numbers.contains("octal");
+    if (hex && !numbers.contains("hexadecimal")) { return ""; }
+    uint64_t v = 0;
+    const char *b = s.data() + (hex ? 2 : 0), *z = s.data() + e;
+    const auto [end_, ec] = std::from_chars(b, z, v, hex ? 16 : oct ? 8 : 10);
+    if (ec != std::errc() || end_ != z || b == z) { return ""; }
+    const bool any = hex || oct || u;  //can be a kind without a sign unasked
+    if (!l && !u && v <= INT32_MAX) { return std::to_string(v); }
+    if (!l && any && v <= UINT32_MAX) { return std::to_string(v) + "u"; }
+    if (!u && v <= INT64_MAX) { return std::to_string(v) + "l"; }
+    return any ? std::to_string(v) + "ul" : "";
   }
   /* A meaning as this language's rows can name it. Up: a concept they don't name as the nearest above it they do
      (wrapping-sum-of: sum-of). Else down: as the one below it they do (what was said as plus, in MILang goes round);
@@ -356,7 +489,7 @@ struct CodeLang {
   static std::string Lower(std::string s) { if (!s.empty()) { s[0] = std::tolower((unsigned char)s[0]); } return s; }
   std::string Quoted(const std::string& s) const { return tongue && (words.contains(s) || words.contains(Lower(s))) ? "`" + s + "`" : s; }
   static std::string Plain(const std::string& s) { return s.size() > 2 && s[0] == '`' ? s.substr(1, s.size() - 2) : s; }
-  enum Leaf { NAME, NEWTYPE, TYPENAME, NUMBER, TEXT, CHARACTER, DECLARED, LEAVES };
+  enum Leaf { NAME, NEWTYPE, TYPENAME, NUMBER, TEXT, CHARACTER, DECLARED, HEADER, NEWTAG, TAG, UNIONNAME, KNOWNTAG, NEWENUM, ENUMNAME, KNOWNENUM, LEAVES };  //tags: a struct's name, one only after struct
 
   /******************** WORDS OF A TEXT ***********************/
   struct Tok {
@@ -366,7 +499,7 @@ struct CodeLang {
   };
   struct Note { std::string s; int before = 0; bool after = false, own = false; };  //a comment; before: the word it's before; after: on the line of the one before; own: nothing after it on its line
   std::string Longest(const std::string& t, size_t i) const {  //the longest mark at i
-    for (size_t n = std::min<size_t>(4, t.size() - i); n > 0; n--) { if (marks.contains(t.substr(i, n))) { return t.substr(i, n); } }
+    for (size_t n = std::min<size_t>(t[i] == '#' ? 8 : 4, t.size() - i); n > 0; n--) { if (marks.contains(t.substr(i, n))) { return t.substr(i, n); } }
     return "";
   }
   //Does the text so far end with a block's mark? The line's end after it ends no statement (PROBLEM: struct P { } does)
@@ -377,6 +510,7 @@ struct CodeLang {
     std::vector<int> ins = {0};       //columns of the blocks open
     bool fresh = true;                //no word on this line yet
     std::vector<int> owing;           //comments whose line's rest isn't known
+    bool directive = false;           //#define: ends with its line
     auto at = [&]() { return "line " + std::to_string(line) + ": "; };
     auto word = [&](Tok k) {
       if (fresh && indent && depth == 0) {
@@ -400,7 +534,8 @@ struct CodeLang {
     for (size_t i = 0; i < t.size();) {
       const char c = t[i];
       if (c == '\n') {
-        if (newline && !fresh && depth == 0 && !Edge(out)) { out.push_back({Tok::NEWLINE, "", line}); }
+        if (directive || (newline && !fresh && depth == 0 && !Edge(out))) { out.push_back({Tok::NEWLINE, "", line}); }
+        directive = false;
         line++;
         start = ++i;
         fresh = true;
@@ -408,6 +543,7 @@ struct CodeLang {
         continue;
       }
       if (std::isspace((unsigned char)c)) { i++; continue; }
+      if (directive && c == '\\' && i + 1 < t.size() && t[i + 1] == '\n') { i += 2; line++; continue; }  //goes on on the next line
       bool note = false;
       for (const auto& [a, b] : comments) {
         if (t.compare(i, a.size(), a) != 0) { continue; }
@@ -423,7 +559,19 @@ struct CodeLang {
       if (note) { continue; }
       Tok k{Tok::MARK, "", line};
       size_t e = i + 1;
-      if (std::isdigit((unsigned char)c)) { while (e < t.size() && Letter(t[e])) { e++; } k.k = Tok::NUM; k.s = t.substr(i, e - i); }  //FIX: decimals (stage 5)
+      const bool dec = numbers.contains("decimals");
+      if (std::isdigit((unsigned char)c) || (dec && c == '.' && e < t.size() && std::isdigit((unsigned char)t[e]))) {
+        const bool hex = c == '0' && e < t.size() && (t[e] == 'x' || t[e] == 'X');
+        while (e < t.size() && (Letter(t[e]) || (dec && !hex && ((t[e] == '.' && (!tongue || (e + 1 < t.size() && std::isdigit((unsigned char)t[e + 1])))) || ((t[e] == '+' || t[e] == '-') && (t[e - 1] == 'e' || t[e - 1] == 'E')))))) { e++; }
+        k.k = Tok::NUM;
+        k.s = t.substr(i, e - i);
+      }
+      else if (c == '<' && (tongue || (!headmark.empty() && !out.empty() && out.back().k == Tok::MARK && out.back().s == headmark))) {
+        while (e < t.size() && t[e] != '>' && t[e] != '\n') { e++; }
+        if (e >= t.size() || t[e] != '>') { return Fail(at() + "a header's name that isn't closed: needs >"); }
+        k.k = Tok::QUOTED;
+        k.s = t.substr(i, ++e - i);
+      }
       else if (Letter(c)) {
         while (e < t.size() && InWord(t, e)) { e++; }
         k.k = Tok::WORD;
@@ -447,8 +595,9 @@ struct CodeLang {
         k.s = Longest(t, i);
         if (k.s.empty()) { return Fail(at() + name + " has no mark " + c); }
         e = i + k.s.size();
+        directive |= c == '#';
       }
-      if (k.k == Tok::NUM && !std::ranges::all_of(k.s, [](char x) { return std::isdigit((unsigned char)x); })) { return Fail(at() + k.s + " is neither a number nor a name"); }
+      if (k.k == Tok::NUM && Canon(k.s).empty()) { return Fail(at() + k.s + " is neither a number nor a name"); }
       const std::string m = k.k == Tok::MARK ? k.s : "";
       if (k.k == Tok::WORD && e - i == k.s.size()) {  //du: de le
         for (const auto& j : joins) { if (j[2] == k.s) { Tok a = k; a.s = j[0]; if (!word(a)) { return Fail(at() + "it's indented like no line above it"); } k.s = j[1]; break; } }
@@ -459,6 +608,7 @@ struct CodeLang {
       i = e;
     }
     if (newline && !fresh && !Edge(out)) { out.push_back({Tok::NEWLINE, "", line}); }
+    if (directive) { out.push_back({Tok::NEWLINE, "", line}); }
     while (ins.size() > 1) { ins.pop_back(); out.push_back({Tok::OUT, "", line}); }
     for (Note& n : notes) { if (n.before < 0) { n.before = out.size(); } }
     out.push_back({Tok::EOT, "", line});
@@ -480,7 +630,8 @@ struct CodeLang {
   std::vector<Piece> ps;
   std::vector<Tok> toks;
   std::map<std::tuple<int, int, int, uint32_t>, int> seen;  //category, level, place, type already said
-  std::map<std::string, int> types;                          //types named so far: where
+  std::map<std::string, int> types, tags, enums;             //types named so far: where (tags: only after struct)
+  std::map<std::string, int> types0, tags0, enums0;          //...by files included: before the start
   int far = 0, deep = 0;                                     //how far any row got, and what would have gone on from there
   std::vector<std::string> hoped;
   static constexpr int TALLEST = 4000;
@@ -497,13 +648,16 @@ struct CodeLang {
 
   int ReadLeaf(int cat, int at) {
     const Tok& t = toks[at];
-    const bool ok = cat == NAME ? IsName(t) && !IsType(t.s, at) : cat == TYPENAME ? IsName(t) && IsType(t.s, at) : cat == NEWTYPE ? IsName(t) : cat == NUMBER ? t.k == Tok::NUM : t.k == Tok::QUOTED && t.s[0] == (cat == TEXT ? text : character);
+    static const auto before = [](const std::map<std::string, int>& m, const std::string& s, int at) { auto it = m.find(s); return it != m.end() && it->second < at; };
+    const bool ok = cat == HEADER ? t.k == Tok::QUOTED && t.s[0] == '<' : cat == KNOWNTAG ? IsName(t) && before(tags, t.s, at) : cat == KNOWNENUM ? IsName(t) && before(enums, t.s, at) : cat > HEADER ? IsName(t) : cat == NAME ? IsName(t) && !IsType(t.s, at) : cat == TYPENAME ? IsName(t) && IsType(t.s, at) : cat == NEWTYPE ? IsName(t) : cat == NUMBER ? t.k == Tok::NUM : t.k == Tok::QUOTED && t.s[0] == (cat == TEXT ? text : character);
     if (!ok) { Hope(at, "a " + cats[cat]); return -1; }
     if (cat == NEWTYPE) { types.try_emplace(t.s, at); }
+    if (cat == NEWTAG) { tags.try_emplace(t.s, at); }
+    if (cat == NEWENUM) { enums.try_emplace(t.s, at); }
     Piece p;
     p.from = at;
     p.end = at + 1;
-    p.term = MkSym(syms.Get(Plain(t.s)));
+    p.term = MkSym(syms.Get(cat == NUMBER ? Canon(t.s) : Plain(t.s)));
     return Add(p);
   }
   //Is the mark s at place at?
@@ -513,6 +667,7 @@ struct CodeLang {
      said: the type said once for several (int a, *b) */
   int ReadDeclared(int at, uint32_t said) {
     Piece p;
+    p.from = at;
     p.in.resize(1);
     p.base = said;
     if (!said) {
@@ -536,9 +691,16 @@ struct CodeLang {
       more = false;
       for (const Around& a : around) {
         if (a.before || !At(at, a.s)) { continue; }
+        if (a.slot.cat < 0) {
+          if (!At(at + 1, a.slot.s)) { continue; }
+          after.push_back({a.concept_, 0});
+          at += 2;
+          more = true;
+          break;
+        }
         const int v = Read(a.slot.cat, a.slot.lvl < 0 ? 0 : a.slot.lvl, at + 1, 0);
-        if (v < 0) { break; }
-        if (!At(ps[v].end, a.slot.s)) { Hope(ps[v].end, a.slot.s); break; }
+        if (v < 0) { continue; }
+        if (!At(ps[v].end, a.slot.s)) { Hope(ps[v].end, a.slot.s); continue; }
         after.push_back({a.concept_, ps[v].term});
         p.in.push_back({v});
         at = ps[v].end + 1;
@@ -546,7 +708,7 @@ struct CodeLang {
         break;
       }
     }
-    for (int i = after.size() - 1; i >= 0; i--) { p.type = MkApp(after[i].first, {p.type, after[i].second}); }
+    for (int i = after.size() - 1; i >= 0; i--) { p.type = after[i].second ? MkApp(after[i].first, {p.type, after[i].second}) : MkApp(after[i].first, {p.type}); }
     p.end = at;
     return Add(p);
   }
@@ -572,6 +734,7 @@ struct CodeLang {
     std::map<std::string, std::vector<uint32_t>> b;
     auto keep = [&](const Part& x, int k, int i) {
       p.in[i].push_back(k);
+      if (x.kind) { types.try_emplace(Raw(ps[k].term), ps[k].from); }
       if (x.cat == DECLARED) { const size_t sp = x.s.find(' '); b[x.s.substr(0, sp)].push_back(ps[k].term); b[x.s.substr(sp + 1)].push_back(ps[k].type); }
       else { b[x.s].push_back(ps[k].term); }
     };
@@ -579,6 +742,11 @@ struct CodeLang {
       const Part& x = w.parts[i];
       if (x.k == Part::FIXED) {
         if (!At(at, x.s)) { if (left < 0 || i > 1) { Hope(at, x.s); } return -1; }
+        at++;
+        continue;
+      }
+      if (x.k == Part::LINE) {
+        if (toks[at].k != Tok::NEWLINE) { Hope(at, "the end of the line"); return -1; }
         at++;
         continue;
       }
@@ -643,7 +811,7 @@ struct CodeLang {
     int got = -1;
     if (cat == DECLARED) { got = ReadDeclared(at, said); }
     else {
-      for (int r : of[cat]) {
+      for (int r : first[cat]) {
         if (rows[r].left || rows[r].lvl < lvl) { continue; }
         if (const int k = ReadRow(r, at, -1); k >= 0 && (got < 0 || ps[k].end > ps[got].end)) { got = k; }  //the one that goes furthest: int a[], not int a
       }
@@ -678,26 +846,234 @@ struct CodeLang {
   }
 
   //LINES: each thing done (not the values in it) by its term, topmost where one row only passes it on
-  void Lines(int k, int item, uint32_t above, Program& out) const {
-    static const std::set<std::string> DONE = {"item", "statement", "action", "step", "declaration", "declaring", "opening", "ending"};
-    const Piece& p = ps[k];
+  void Lines(int k, int item, uint32_t above, Program& out, bool in = false) {
+    static const std::set<std::string> DONE = {"item", "statement", "action", "step", "declaration", "declaring", "opening", "ending", "labelled"};
+    Piece p = ps[k];
+    const uint32_t meant = p.term;
+    p.term = Settle(p.term, in);
+    in = Inside(meant, in);
     if (p.row < 0 || cats[rows[p.row].cat] == "value" || cats[rows[p.row].cat] == "initial") { return; }
     if (p.term != above && DONE.contains(cats[rows[p.row].cat])) { out.lines[{item, p.term}].push_back(toks[p.from].line); above = p.term; }
-    for (const auto& v : p.in) { for (int i : v) { Lines(i, item, above, out); } }
+    for (const auto& v : p.in) { for (int i : v) { Lines(i, item, above, out, in); } }
   }
 
-  Program ReadText(const std::string& t) {
-    Program p;
-    p.lang = name;
-    err.clear();
-    toks.clear(); ps.clear(); seen.clear(); types.clear(); hoped.clear();
+  /* SETTLED: break in a switch, and in no loop inside it, leaves the switch: what the row alone can't tell */
+  static bool Is(uint32_t t, const char* key) { const Term x = terms.Get(t); return x.k == TK::Sym && x.s && tree.Name(tree.senses[x.s].node) == key; }
+  static uint32_t HeadOf(uint32_t t) { const Term x = terms.Get(t); return x.k == TK::App ? x.args[0] : t; }
+  static bool Inside(uint32_t t, bool in) {
+    const uint32_t h = HeadOf(t);
+    if (Is(h, "choose-by-number")) { return true; }
+    return in && !(Is(h, "while-loop") || Is(h, "for-loop") || Is(h, "do-then-while") || Is(h, "until-loop"));
+  }
+  std::map<std::pair<uint32_t, bool>, uint32_t> settled;
+  bool Chooses() const { return std::ranges::any_of(said, [](uint32_t w) { return Is(w, "choose-by-number"); }) && !tongue; }
+  bool chooses = false;
+  uint32_t Settle(uint32_t t, bool in) {
+    if (!chooses) { return t; }
+    const Term x = terms.Get(t);
+    if (x.k != TK::App) { return in && Is(t, "stop-loop") ? Concept("stop-choosing") : t; }
+    if (auto it = settled.find({t, in}); it != settled.end()) { return it->second; }
+    const bool i = Inside(t, in);
+    std::vector<uint32_t> a;
+    for (int k = 1; k < x.args.size(); k++) { a.push_back(Settle(x.args[k], i)); }
+    return settled[{t, in}] = MkApp(x.args[0], a);
+  }
+
+  /******************** DEFINED ***********************/
+  struct Macro { bool with = false; std::vector<std::string> params; std::vector<Tok> body; uint32_t term = 0; };
+  std::map<std::string, Macro> macros, macros0;  //macros0: from files included
+  //The parts of a whole program with files' and read-once ones put in place, definitions taken out and what they stand for put in
+  struct Item { uint32_t term = 0; int at = -1; };  //at: which part of this program it was, -1 a file's
+  static void Collect(uint32_t t, std::map<std::string, std::pair<std::vector<uint32_t>, uint32_t>>& defs) {
+    const Term x = terms.Get(t);
+    if (x.k != TK::App) { return; }
+    if (Is(x.args[0], "stands-for") && x.args.size() > 2) { defs[Raw(x.args[1])] = {{}, x.args[2]}; }
+    if (Is(x.args[0], "stands-for-with")) { const Term p = terms.Get(x.args[2]); defs[Raw(x.args[1])] = {p.k == TK::App ? p.args : std::vector<uint32_t>{0}, x.args[3]}; }
+    if (Is(x.args[0], "read-once") || Is(x.args[0], "whole-program")) { for (int i = 1; i < x.args.size(); i++) { Collect(x.args[i], defs); } }
+  }
+  using Defs = std::map<std::string, std::pair<std::vector<uint32_t>, uint32_t>>;  //name => parameters (the first is no parameter), what it stands for
+  static uint32_t Unfold(uint32_t t, const Defs& defs, int deep_ = 0) {
+    if (defs.empty() || deep_ > 200) { return t; }
+    const Term x = terms.Get(t);
+    if (x.k != TK::App) { auto it = defs.find(Raw(t)); return it != defs.end() && it->second.first.empty() ? Unfold(it->second.second, defs, deep_ + 1) : t; }
+    if (Is(x.args[0], "call") && x.args.size() > 1) {
+      if (auto it = defs.find(Raw(x.args[1])); it != defs.end() && it->second.first.size() == x.args.size() - 1 && !it->second.first.empty()) {
+        std::map<uint32_t, uint32_t> in;
+        for (int i = 1; i < it->second.first.size(); i++) { in[it->second.first[i]] = Unfold(x.args[i + 1], defs, deep_ + 1); }
+        std::function<uint32_t(uint32_t)> put = [&](uint32_t y) -> uint32_t {
+          if (auto p = in.find(y); p != in.end()) { return p->second; }
+          const Term z = terms.Get(y);
+          if (z.k != TK::App) { return y; }
+          std::vector<uint32_t> a;
+          for (int i = 1; i < z.args.size(); i++) { a.push_back(put(z.args[i])); }
+          return MkApp(z.args[0], a);
+        };
+        Defs rest = defs;
+        rest.erase(it->first);
+        return Unfold(put(it->second.second), rest, deep_ + 1);
+      }
+    }
+    std::vector<uint32_t> a;
+    for (int i = 1; i < x.args.size(); i++) { a.push_back(Unfold(x.args[i], defs, deep_ + 1)); }
+    return MkApp(x.args[0], a);
+  }
+  static void Flat(uint32_t t, int at, const std::map<std::string, uint32_t>& files, std::set<std::string>& read, std::vector<Item>& out, bool& ok) {
+    const Term x = terms.Get(t);
+    const uint32_t h = HeadOf(t);
+    if (Is(h, "use-file")) {
+      const std::string f = Raw(x.args[1]);
+      if (!read.insert(f).second) { return; }  //PROBLEM: without #pragma once a second would be read again, and refused
+      if (auto it = files.find(f); it != files.end()) { const Term w = terms.Get(it->second); if (w.k == TK::App) { for (int i = 1; i < w.args.size(); i++) { Flat(w.args[i], -1, files, read, out, ok); } } }
+    }
+    else if (Is(h, "read-once")) { ok = ok && x.args[1] == x.args[2]; for (int i = 3; i < x.args.size(); i++) { Flat(x.args[i], at, files, read, out, ok); } }
+    else if (!Is(h, "use-library") && !Is(h, "stands-for") && !Is(h, "stands-for-with") && !Is(h, "do-nothing")) { out.push_back({t, at}); }
+  }
+  //p as it is once everything's put in: what's run, or worked out. False (err): it can't be told
+  bool Whole(const Program& p, std::vector<Item>& out, Defs& defs) {
+    const Term x = terms.Get(p.term);
+    bool ok = true;
+    std::set<std::string> read;
+    for (const auto& [f, t] : p.files) { Collect(t, defs); if (!Uses(t)) { return false; } }
+    if (!Uses(p.term)) { return false; }
+    Collect(p.term, defs);
+    if (x.k == TK::App) { for (int i = 1; i < x.args.size(); i++) { Flat(x.args[i], i - 1, p.files, read, out, ok); } }
+    for (Item& i : out) { i.term = Unfold(i.term, defs); }
+    return ok || Fail("what's between #ifndef and #endif is only told as reading a file once: both names have to be the same");
+  }
+  //Words with definitions put in as text
+  bool Expand(const std::vector<Tok>& in, std::vector<Tok>& out, std::set<std::string> busy) const {
+    for (int i = 0; i < in.size(); i++) {
+      if (out.size() > 1000000) { return false; }
+      const auto it = in[i].k == Tok::WORD && !busy.contains(in[i].s) ? macros.find(in[i].s) : macros.end();
+      if (it == macros.end() || (it->second.with && (i + 1 >= in.size() || in[i + 1].s != "("))) { out.push_back(in[i]); continue; }
+      const Macro& m = it->second;
+      std::map<std::string, std::vector<Tok>> args;
+      const int line = in[i].line;
+      if (m.with) {
+        std::vector<std::vector<Tok>> as(1);
+        int d = 1, j = i + 2;
+        for (; j < in.size() && d; j++) {
+          if (in[j].k == Tok::MARK && (in[j].s == "(" || in[j].s == "[" || in[j].s == "{")) { d++; }
+          if (in[j].k == Tok::MARK && (in[j].s == ")" || in[j].s == "]" || in[j].s == "}")) { d--; }
+          if (!d) { break; }
+          if (d == 1 && in[j].k == Tok::MARK && in[j].s == ",") { as.emplace_back(); } else { as.back().push_back(in[j]); }
+        }
+        if (d || as.size() != m.params.size()) { return false; }
+        for (int k = 0; k < as.size(); k++) { if (!Expand(as[k], args[m.params[k]], busy)) { return false; } }
+        i = j;
+      }
+      std::vector<Tok> body;
+      for (Tok t : m.body) {
+        t.line = line;
+        if (auto a = args.find(t.s); t.k == Tok::WORD && a != args.end()) { body.insert(body.end(), a->second.begin(), a->second.end()); } else { body.push_back(t); }
+      }
+      std::set<std::string> b = busy;
+      b.insert(it->first);
+      if (!Expand(body, out, b)) { return false; }
+    }
+    return true;
+  }
+  //Does p mean the same with its definitions put in as text? #define SQ(x) x * x: SQ(1 + 2) isn't a square
+  bool SameAsText(const Program& p) {
+    const std::vector<Tok> was = toks;
+    std::vector<Tok> lines, text_;
+    for (int i = 0; i < was.size(); i++) {  //without the lines that define
+      if (was[i].k != Tok::MARK || was[i].s[0] != '#') { lines.push_back(was[i]); continue; }
+      const bool keep = was[i].s == headmark;
+      for (; i < was.size() && was[i].k != Tok::NEWLINE; i++) { if (keep) { lines.push_back(was[i]); } }
+      if (keep) { lines.push_back(was[i]); }
+    }
+    bool ok = Expand(lines, text_, {});
+    if (!ok) { toks = was; return Fail("what #define puts in comes to too much"); }
+    std::vector<uint32_t> want, got;
+    std::vector<int> ats;
+    if (ok) {
+      const std::vector<Piece> ps0 = std::move(ps);
+      const auto seen0 = std::move(seen);
+      Begin();
+      toks = text_;
+      const int k = Read(Cat("program"), 0, 0, 0);
+      ok = k >= 0 && toks[ps[k].end].k == Tok::EOT;
+      std::vector<Item> a, b;
+      Defs defs, none;
+      Program q;
+      if (ok) { q.term = Settle(ps[k].term, false); q.files = p.files; }
+      ps = std::move(ps0);
+      seen = std::move(seen0);
+      if (ok && (!Whole(p, a, defs) || !Whole(q, b, none))) { toks = was; return false; }
+      for (const Item& i : a) { want.push_back(i.term); ats.push_back(i.at); }
+      for (const Item& i : b) { got.push_back(Unfold(i.term, defs)); }  //a file's own names
+    }
+    toks = was;
+    if (ok && want == got) { return true; }
+    int line = 0;
+    for (int i = 0; i < want.size() && ok; i++) {
+      if (i < got.size() && want[i] == got[i]) { continue; }
+      for (const auto& [k, v] : p.lines) { if (k.first == ats[i] && (!line || v[0] < line)) { line = v[0]; } }
+      break;
+    }
+    return Fail((line ? "line " + std::to_string(line) + ": " : "") + "a name from #define is put in as text, and there it doesn't mean what it stands for: it needs ( ) round it, and round what it's given");
+  }
+
+  void Begin() {
+    toks.clear(); ps.clear(); seen.clear(); hoped.clear();
+    types = types0; tags = tags0; enums = enums0;
     far = deep = 0;
     sharing = 0;
+  }
+  //What the program includes: libraries' rows, and its own files read (each once), before the rest
+  bool Bring(const std::string& t, Program& p) {
+    if (headmark.empty()) { return true; }
+    std::stringstream in(t);
+    int n = 1;
+    for (std::string l; std::getline(in, l); n++) {
+      l = Trim(l);
+      if (!l.starts_with(headmark)) { continue; }
+      l = Trim(l.substr(headmark.size()));
+      const std::string at = "line " + std::to_string(n) + ": ";
+      const size_t e = l.empty() ? 0 : l.find(l[0] == '<' ? '>' : '"', 1);
+      if (e == 0 || e == std::string::npos) { continue; }  //said when it's read
+      const std::string f = l.substr(0, e + 1), path = f.substr(1, f.size() - 2);
+      if (l[0] == '<') { if (!Include(f)) { err = at + err; return false; } continue; }
+      if (p.files.contains(f)) { continue; }
+      if (path.starts_with("/") || path.find("..") != std::string::npos) { return Fail(at + "only files beside the program are read, not " + path); }
+      std::ifstream file(p.from + "/" + path);
+      if (p.from.empty() || !file) { return Fail(at + "there's no file " + path); }
+      if (busy.contains(f)) { return Fail(at + path + " includes itself"); }
+      std::stringstream ss;
+      ss << file.rdbuf();
+      CodeLang c = *this;
+      c.busy.insert(f);
+      const Program q = c.ReadText(ss.str(), p.from, p.files);
+      if (!q.term) { return Fail(path + ", " + q.err); }
+      for (const std::string& h : c.had) { Include(h); }
+      for (const auto& [k, v] : c.types) { types0[k] = -1; }
+      for (const auto& [k, v] : c.tags) { tags0[k] = -1; }
+      for (const auto& [k, v] : c.enums) { enums0[k] = -1; }
+      macros0 = c.macros;
+      p.files.insert(q.files.begin(), q.files.end());
+      p.files[f] = q.term;
+    }
+    return true;
+  }
+  std::set<std::string> busy;  //files being read
+
+  Program ReadText(const std::string& t, const std::string& from = "", const std::map<std::string, uint32_t>& files = {}) {
+    Program p;
+    p.lang = name;
+    p.from = from;
+    p.files = files;
+    err.clear();
+    chooses = Chooses();
+    if (!Bring(t, p)) { p.err = err; return p; }
+    Begin();
+    macros = macros0;
     std::vector<Note> notes;
     if (!Tokenize(t, toks, notes)) { p.err = err; return p; }
     const int k = Read(Cat("program"), 0, 0, 0);
     if (k < 0 || toks[ps[k].end].k != Tok::EOT) { p.err = Why(); return p; }
-    p.term = ps[k].term;
+    p.term = Settle(ps[k].term, false);
+    Name(p.term, p.files);
     if (!ps[k].in.empty()) { for (int i = 0; i < ps[k].in[0].size(); i++) { Lines(ps[k].in[0][i], i, 0, p); } }
     Compare(k, Cat("program"), 0, 0, "", p.marks);
     std::vector<Out> out;
@@ -712,6 +1088,21 @@ struct CodeLang {
       if (n.after && n.before > 0) { p.marks.push_back({out[n.before - 1].key, n.own ? "after" : "after inline", n.s}); }
       else { p.marks.push_back({n.before < out.size() ? out[n.before].key : "$", n.own ? "above" : "before", n.s}); }
     }
+    Defs defs;
+    Collect(p.term, defs);
+    for (const auto& [n, d] : defs) {  //what each stands for, as text
+      Macro& m = macros[n];
+      m = {.with = !d.first.empty(), .term = d.second};
+      for (int i = 1; i < d.first.size(); i++) { m.params.push_back(Raw(d.first[i])); }
+      for (int i = 0; i + 1 < toks.size(); i++) {
+        if (toks[i].k != Tok::MARK || toks[i].s[0] != '#' || toks[i + 1].s != n) { continue; }
+        int b = i + 2;
+        if (m.with) { while (toks[b].s != ")") { b++; } b++; }
+        m.body.clear();
+        for (; toks[b].k != Tok::NEWLINE; b++) { m.body.push_back(toks[b]); }
+      }
+    }
+    if (!macros.empty() && !tongue && !SameAsText(p)) { p.term = 0; p.err = err; }
     return p;
   }
 
@@ -729,7 +1120,21 @@ struct CodeLang {
   std::map<std::tuple<uint32_t, int, int, uint32_t, bool>, int> can;  //the row a meaning is said by, -1 none
   std::set<std::tuple<uint32_t, int, int, uint32_t, bool>> trying;
   int circles = 0;
-  std::map<std::string, std::string> forms;                             //place => its row, from the marks
+  std::map<std::string, std::string> forms, spelled;                    //place => its row, or its number as it was, from the marks
+  std::set<std::string> kinds, unions;                                  //names of kinds (typedef), of unions
+  bool lenient = false;                                                 //a mark says how it was: what a name is of isn't asked
+  void Name(uint32_t t, const std::map<std::string, uint32_t>& files) {
+    kinds.clear();
+    unions.clear();
+    std::function<void(uint32_t)> in = [&](uint32_t y) {
+      const Term x = terms.Get(y);
+      if (x.k != TK::App) { return; }
+      if (Is(x.args[0], "name-kind") && x.args.size() > 2) { kinds.insert(Raw(x.args[1])); }
+      if (Is(x.args[0], "define-union")) { unions.insert(Raw(x.args[1])); }
+      for (uint32_t a : x.args) { in(a); }
+    };
+    if (!headmark.empty()) { in(t); for (const auto& [f, y] : files) { in(y); } }
+  }
 
   static bool Match(uint32_t pat, uint32_t t, Bind& b) {
     if (std::string n = SlotName(pat); !n.empty()) {  //a slot twice in a meaning: the same thing
@@ -756,7 +1161,10 @@ struct CodeLang {
   bool LeafOf(int cat, uint32_t t) const {
     const std::string s = Raw(t);
     if (s.empty()) { return false; }
-    if (cat == NUMBER) { return std::isdigit((unsigned char)s[0]); }
+    if (cat == NUMBER) { return std::isdigit((unsigned char)s[0]) && Canon(s) == s; }
+    if (cat == HEADER) { return s[0] == '<'; }
+    if (!lenient && (cat == TAG || cat == KNOWNTAG) && (kinds.contains(s) || unions.contains(s))) { return false; }
+    if (!lenient && cat == UNIONNAME && !unions.contains(s)) { return false; }
     if (cat == TEXT || cat == CHARACTER) { return s[0] == (cat == TEXT ? text : character); }
     return Letter(s[0]) && !std::isdigit((unsigned char)s[0]) && (tongue || !words.contains(s));
   }
@@ -766,8 +1174,8 @@ struct CodeLang {
       const Term x = terms.Get(type);
       if (x.k != TK::App) { return false; }
       for (const Around& a : around) {
-        if (a.before != before || a.concept_ != x.args[0] || x.args.size() != (before ? 2 : 3)) { continue; }
-        if (before) { pre.insert(pre.begin(), &a); } else { post.push_back({&a, x.args[2]}); }
+        if (a.before != before || a.concept_ != x.args[0] || x.args.size() != (before || a.slot.cat < 0 ? 2 : 3)) { continue; }
+        if (before) { pre.insert(pre.begin(), &a); } else { post.push_back({&a, x.args.size() > 2 ? x.args[2] : 0}); }
         type = x.args[1];
         return true;
       }
@@ -783,7 +1191,7 @@ struct CodeLang {
     std::vector<const Around*> pre;
     std::vector<std::pair<const Around*, uint32_t>> post;
     if (!LeafOf(NAME, n) || !Unwrap(type, base, pre, post)) { return false; }
-    for (auto& [a, v] : post) { if (Choose(v, a->slot.cat, std::max(0, a->slot.lvl), 0, false) < 0) { return false; } }
+    for (auto& [a, v] : post) { if (v && Choose(v, a->slot.cat, std::max(0, a->slot.lvl), 0, false) < 0) { return false; } }
     return said ? base == said : Choose(base, Cat("type"), 0, 0, false) >= 0;
   }
   uint32_t BaseOf(int row, const Bind& b) {  //the type said first in what this row declares, 0 if it declares nothing
@@ -818,6 +1226,7 @@ struct CodeLang {
       if (p.some && v.empty()) { return false; }
       uint32_t s = 0;
       for (uint32_t x : v) {
+        if (p.own && !std::ranges::any_of(of[p.cat], [&](int k) { Bind o; return rows[k].pass.empty() && Match(rows[k].mean, x, o); })) { return false; }
         if (p.other && std::ranges::any_of(of[w.cat], [&](int k) { Bind o; return rows[k].pass.empty() && Match(rows[k].mean, x, o); })) { return false; }
         if (p.cat < LEAVES ? !LeafOf(p.cat, x) : Choose(x, p.cat, p.lvl, s, closed && i + 1 == w.parts.size() && p.k == Part::SLOT) < 0) { return false; }
         if (p.shared && !s) { s = BaseOf(x, p.cat); if (!s) { return false; } }
@@ -842,9 +1251,11 @@ struct CodeLang {
     if (auto it = can.find(key); it != can.end()) { return it->second; }
     if (!trying.insert(key).second) { circles++; return -1; }
     const int was = circles;
+    const bool len = std::exchange(lenient, false);
     int got = -1;
     for (int r : of[cat]) { Bind b; if (Fits(r, t, lvl, said, closed, b)) { got = r; break; } }
     trying.erase(key);
+    lenient = len;
     if (got >= 0 || circles == was) { can[key] = got; }
     if (trying.empty()) { circles = 0; }
     return got;
@@ -867,7 +1278,7 @@ struct CodeLang {
       for (int i = 1; i < p.in.size(); i++) { Compare(p.in[i][0], SlotAfter(i - 1, p), 0, 0, where + ".L" + std::to_string(n++), out); }
       return;
     }
-    if (p.row < 0) { return; }
+    if (p.row < 0) { if (cat == NUMBER && toks[p.from].s != Raw(p.term)) { out.push_back({where, "spelled", toks[p.from].s}); } return; }
     const Row& w = rows[p.row];
     if (Choose(p.term, cat, lvl, said, closed) != p.row) { out.push_back({where, "form", w.text}); }
     for (int i = 0; i < w.parts.size(); i++) {
@@ -879,7 +1290,7 @@ struct CodeLang {
       }
     }
   }
-  int SlotAfter(int, const Piece&) const { for (const Around& a : around) { if (!a.before) { return a.slot.cat; } } return NAME; }  //PROBLEM: only one mark goes after a name (C's functions, stage 5)
+  int SlotAfter(int, const Piece&) const { for (const Around& a : around) { if (!a.before && a.slot.cat >= 0) { return a.slot.cat; } } return NAME; }  //PROBLEM: only one mark goes after a name (C's functions, stage 5)
 
   struct Writing {
     std::vector<Out> out;
@@ -894,28 +1305,45 @@ struct CodeLang {
     std::vector<const Around*> pre;
     std::vector<std::pair<const Around*, uint32_t>> post;
     Unwrap(type, base, pre, post);
-    if (!said) { if (!Write(w, base, Cat("type"), 0, 0, where + ".T", false)) { return false; } w.sp = true; }
+    if (!said) { if (!Write(w, base, Cat("type"), 0, 0, where + ".T", false)) { return false; } w.sp = true; if (w.out.back().in < 0) { w.out.back().brk = 0; } }
     int n = 0, l = 0;
     for (const Around* a : pre) { Put(w, IsWordy(a->s) ? Tok::WORD : Tok::MARK, a->s, where, n); }
     Put(w, Tok::WORD, Raw(name_), where, n);
     for (auto& [a, v] : post) {
       Put(w, Tok::MARK, a->s, where, n);
-      if (!Write(w, v, a->slot.cat, std::max(0, a->slot.lvl), 0, where + ".L" + std::to_string(l++), false)) { return false; }
+      if (v && !Write(w, v, a->slot.cat, std::max(0, a->slot.lvl), 0, where + ".L" + std::to_string(l++), false)) { return false; }
       Put(w, Tok::MARK, a->slot.s, where, n);
     }
     return true;
   }
+  bool careful = false;       //brackets round what #define puts in as text, and round what it's given, where nothing says how it was written
+  std::set<uint32_t> given_;  //...what it's given, while its text is written
+  bool Bracketed(Writing& w, uint32_t t, int cat, const std::string& where, bool closed) {
+    int n = 0;
+    Put(w, Tok::MARK, "(", where, n);
+    auto was = std::exchange(given_, {});
+    was.erase(t);
+    given_ = was;
+    const bool ok = Write(w, t, cat, 0, 0, where, closed);
+    given_ = was;
+    if (terms.Get(t).k != TK::App) { given_.insert(t); }
+    Put(w, Tok::MARK, ")", where, n);
+    return ok;
+  }
   bool Write(Writing& w, uint32_t t, int cat, int lvl, uint32_t said, const std::string& where, bool closed) {
     int n = 0;
+    if (cat >= LEAVES && cats[cat] == "value" && given_.contains(t)) { return Bracketed(w, t, cat, where, closed); }
     if (cat < LEAVES) {
-      const std::string s = cat == NAME || cat == NEWTYPE || cat == TYPENAME ? Quoted(Raw(t)) : Raw(t);
-      Put(w, cat == NUMBER ? Tok::NUM : cat == TEXT || cat == CHARACTER ? Tok::QUOTED : Tok::WORD, s, where, n);
+      const std::string s = cat != NUMBER && cat != TEXT && cat != CHARACTER && cat != HEADER ? Quoted(Raw(t)) : cat == NUMBER && spelled.contains(where) && Canon(spelled.at(where)) == Raw(t) ? spelled.at(where) : Raw(t);
+      Put(w, cat == NUMBER ? Tok::NUM : cat == TEXT || cat == CHARACTER || cat == HEADER ? Tok::QUOTED : Tok::WORD, s, where, n);
       return true;
     }
     int r = -1;
     Bind b;
     if (auto it = forms.find(where); it != forms.end()) {
+      lenient = true;
       for (int k : of[cat]) { b.clear(); if (rows[k].text == it->second && Fits(k, t, lvl, said, false, b)) { r = k; break; } }
+      lenient = false;
     }
     if (r < 0) {
       r = Choose(t, cat, lvl, said, closed);
@@ -926,6 +1354,7 @@ struct CodeLang {
     for (int i = 0; i < x.parts.size(); i++) {
       const Part& p = x.parts[i];
       w.sp |= p.sp;
+      if (p.k == Part::LINE) { Put(w, Tok::NEWLINE, "", where, n); w.out.back().brk = 1; continue; }
       if (p.k == Part::FIXED || p.k == Part::END) {
         if (i > 0 && !w.out.empty() && w.out.back().in < 0) { w.out.back().brk = 0; }  //} else, };
         if (p.k == Part::END && newline) { Put(w, Tok::NEWLINE, "", where, n); }
@@ -943,6 +1372,16 @@ struct CodeLang {
       for (int j = 0; j < b[p.s].size(); j++) {
         if (p.comma && j) { Put(w, Tok::MARK, ",", where, n); w.sp = true; }
         else if (j) { w.sp = true; }
+        if (careful && p.cat >= LEAVES && x.parts[0].k == Part::FIXED && x.parts[0].s == "#define") {
+          const uint32_t v = b[p.s][j];
+          given_.clear();
+          if (const auto g = b.find("P..."); g != b.end()) { given_.insert(g->second.begin(), g->second.end()); }
+          if (const auto g = b.find("P"); g != b.end()) { given_.insert(g->second.begin(), g->second.end()); }
+          const bool ok = terms.Get(v).k == TK::App ? Bracketed(w, v, p.cat, where, false) : Write(w, v, p.cat, p.lvl, 0, where, false);
+          given_.clear();
+          if (!ok) { return false; }
+          continue;
+        }
         if (!Write(w, b[p.s][j], p.cat, p.lvl, s, Down(where, x, p.s, j, p.list), p.k == Part::SLOT && Followed(x, i, closed))) { return false; }
         if (p.shared && !s) { s = BaseOf(b[p.s][j], p.cat); }
       }
@@ -957,13 +1396,20 @@ struct CodeLang {
     return true;
   }
   //The smallest part of t there's no way to say
+  std::set<std::tuple<uint32_t, int, int>> asked;
   std::string Unsaid(uint32_t t, int cat, int lvl) {
+    if (!asked.insert({t, cat, lvl}).second) { return ""; }  //rows that pass to one another: a value, whether it's so
+    const std::string s = Unsaid1(t, cat, lvl);
+    asked.erase({t, cat, lvl});
+    return s;
+  }
+  std::string Unsaid1(uint32_t t, int cat, int lvl) {
     for (int r : of[cat]) {
       Bind b;
       if (rows[r].lvl < lvl || !rows[r].pass.empty() || !Match(rows[r].mean, t, b)) { continue; }
       for (const Part& p : rows[r].parts) {
         if ((p.k != Part::SLOT && p.k != Part::BLOCK) || p.cat < LEAVES) { continue; }
-        for (uint32_t x : b[p.s]) { if (Choose(x, p.cat, p.lvl, 0, false) < 0) { return Unsaid(x, p.cat, p.lvl); } }
+        for (uint32_t x : b[p.s]) { if (Choose(x, p.cat, p.lvl, 0, false) < 0) { if (std::string s = Unsaid(x, p.cat, p.lvl); !s.empty()) { return s; } } }
       }
     }
     for (int r : of[cat]) {
@@ -975,7 +1421,11 @@ struct CodeLang {
     }
     return Cannot(t);
   }
-  std::string Cannot(uint32_t t) const { const Term x = terms.Get(t); return name + " has no way to say " + TermStr(x.k == TK::App ? x.args[0] : t); }
+  std::string Cannot(uint32_t t) const {
+    const Term x = terms.Get(t);
+    if (x.k == TK::App && x.args.size() > 1 && said.contains(x.args[0]) && terms.Get(x.args[1]).k == TK::Sym && terms.Get(x.args[1]).s && !said.contains(x.args[1])) { return Cannot(x.args[1]); }  //what it's changed by
+    return name + " has no way to say " + TermStr(x.k == TK::App ? x.args[0] : t);
+  }
 
   bool WriteAll(const Program& p, std::vector<Out>& out) {
     forms.clear();
@@ -983,7 +1433,10 @@ struct CodeLang {
     trying.clear();
     circles = 0;
     err.clear();
-    for (const CodeMark& m : p.marks) { if (m.what == "form") { forms[m.where] = m.val; } }
+    spelled.clear();
+    for (const CodeMark& m : p.marks) { if (m.what == "form") { forms[m.where] = m.val; } if (m.what == "spelled") { spelled[m.where] = m.val; } }
+    Name(p.term, p.files);
+    if (!Uses(p.term)) { return false; }
     Writing w;
     const bool ok = Write(w, p.term, Cat("program"), 0, 0, "", false);
     out = std::move(w.out);
@@ -993,7 +1446,7 @@ struct CodeLang {
     std::vector<Out> out;
     if (!WriteAll(p, out)) { return ""; }
     std::multimap<std::string, const CodeMark*> notes;
-    for (const CodeMark& m : p.marks) { if (m.what != "form") { notes.insert({m.where, &m}); } }
+    for (const CodeMark& m : p.marks) { if (m.what != "form" && m.what != "spelled") { notes.insert({m.where, &m}); } }
     std::string s;
     int in = 0;
     bool fresh = true;  //at the start of a line
@@ -1040,7 +1493,7 @@ struct CodeLang {
   //Would a and b, side by side, be read as something else (- and -, int and x)?
   bool Runs(const std::string& a, const std::string& b) const {
     if (Letter(a.back()) && Letter(b[0])) { return true; }
-    if (Letter(a[0]) || a[0] == '`' || a[0] == text || a[0] == character) { return false; }
+    if (Letter(a[0]) || a[0] == '`' || a[0] == text || a[0] == character || (a[0] == '<' && a.back() == '>' && a.size() > 2)) { return false; }
     for (const auto& c : comments) { if ((a + b).find(c.first) != std::string::npos) { return true; } }
     return Longest(a + b, 0) != a;
   }

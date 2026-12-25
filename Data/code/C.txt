@@ -1,2 +1,193 @@
-//What it has of its own isn't written yet (computer languages design, stages 5 to 7): until it is, it isn't read by what programming languages share
-not yet
+/* C's own rows, over programming language.txt's. Its numbers have sizes, so its sums aren't MILang's: kinded-sum-of works
+   on what both sides become (the wider of the two, an int at least), goes round if that has no sign, and is undefined if it
+   has one and the sum doesn't fit. Library functions are in C library.txt, a part for each header. Not here: goto, pointers
+   to functions, fields of bits, arrays whose length isn't known beforehand, #if */
+numbers: hexadecimal octal decimals suffixes
+rule: numbers have sizes
+rule: starts at main
+rule: declared first
+rule: a pointer to anything is any pointer
+rule: texts can be pointed to as if they could change
+rule: globals start as constants
+rule: any number is an enum's
+rule: so or not is a number
+rule: globals can be told twice
+rule: a constant can start as nothing
+rule: a choice can pass over what's declared
+reserved: auto extern goto inline register restrict volatile typeof alignas alignof constexpr static_assert thread_local typeof_unqual
+
+//Before it's read
+header after: #include
+item: "#include" [H: header]<line> = use-library(H)
+item: "#include" [F: text]<line> = use-file(F)
+item: "#define" [N: name]([P: name+,]) [V: value]<line> = stands-for-with(N, takes(P...), V)
+item: "#define" [N: name] [V: value]<line> = stands-for(N, V)
+item: "#define" [N: name]<line> = stands-for(N)
+item: "#ifndef" [N: name]<line> "#define" [M: name]<line> [S: item*] "#endif"<line> = read-once(N, M, S...)
+item: "#pragma" once<line> = do-nothing
+
+//A program is what it declares: it starts at main
+remove item: [S: statement]
+item: [D: declaration] = D
+item: struct [N: new tag]<end> = name-kind(N)
+item: [T: type]<end> = T
+item: static inline [I: item] = kept(I)
+item: static [I: item] = kept(I)
+item: typedef [N T: declared, kind]<end> = name-kind(N, T)
+item: [N T: declared](void) <S: statement*> = define-function(N, T, takes(), block-of(S...))
+item: [N T: declared]([P: parameter*,]) <S: statement*> = define-function(N, T, takes(P...), block-of(S...))
+item: [N T: declared](void)<end> = declare-function(N, T, takes())
+item: [N T: declared]([P: unnamed*,])<end> = declare-function(N, T, takes(P...))
+parameter: [N T: declared] = parameter(N, T)
+unnamed: [P: parameter] = P
+unnamed: [T: whole type] = parameter(T)
+unnamed: [T: whole type]"[""]" = parameter(pointer-to(T))
+
+//Types. A struct's name is one only after struct
+type: void = no-value
+type: char = signed-8
+type: signed char = signed-8
+type: unsigned char = unsigned-8
+type: short = signed-16
+type: short int = signed-16
+type: unsigned short = unsigned-16
+type: unsigned short int = unsigned-16
+type: int = signed-32
+type: signed = signed-32
+type: signed int = signed-32
+type: unsigned int = unsigned-32
+type: unsigned = unsigned-32
+type: long = signed-64
+type: long int = signed-64
+type: long long = signed-64
+type: long long int = signed-64
+type: unsigned long = unsigned-64
+type: unsigned long int = unsigned-64
+type: unsigned long long = unsigned-64
+type: unsigned long long int = unsigned-64
+type: float = decimal-32
+type: double = decimal-64
+type: bool = yes-or-no
+type: _Bool = yes-or-no
+type: const [T: type] = constant(T)
+type: struct [N: new tag] <M: member*> = define-struct(N, M...)
+type: struct <M: member*> = define-struct(nameless, M...)
+type: union [N: new tag] <M: member*> = define-union(N, M...)
+type: union <M: member*> = define-union(nameless, M...)
+type: enum [N: new enum] "{"[E: number name+,]"}" = define-numbers(N, E...)
+type: enum [N: new enum] "{"[E: number name+,],"}" = define-numbers(N, E...)
+type: enum "{"[E: number name+,]"}" = define-numbers(nameless, E...)
+type: enum "{"[E: number name+,],"}" = define-numbers(nameless, E...)
+type: enum [N: enum name] = numbers-of(N)
+type: union [N: union name] = N
+type: struct [N: tag] = N
+type: [N: type name] = N
+whole type: [T: type] = T
+whole type: [T: whole type]* = pointer-to(T)
+number name: [N: name] = [V: value 2] = number-name(N, V)
+number name: [N: name] = number-name(N)
+member: [M: membering]<end> = M
+member: [M: membering+, shared]<end> = declare-all(M...)
+membering: [N T: declared] = member(N, T)
+//Round a name, read from the name out (Code.h DECLARED): int *a[3] is three pointers
+declared: * = pointer-to
+declared: "["[L: value]"]" = array-of
+declared: "[""]" = array-of
+
+//Declaring
+statement: [D: declaration] = D
+statement: static [D: declaration] = kept(D)
+declaration: [D: declaring]<end> = D
+declaration: [D: declaring+, shared]<end> = declare-all(D...)
+declaring: [N T: declared] = [V: initial] = declare(N, T, V)
+declaring: [N T: declared] = declare(N, T)
+initial: {[E: initial*,]} = list-of(E...)
+initial: {[E: initial+,],} = list-of(E...)
+initial: .[M: name] = [V: initial] = member-starts(M, V)
+initial: [V: value 1] = V
+
+//Doing things. break leaves whichever is nearest, a loop or a switch (Code.h Settle)
+action: break<end> = stop-loop
+action: break<end> = stop-choosing
+action: do [A: statement] while ([Q: value])<end> = do-then-while(A, Q)
+action: for ([I: opening] [Q: test] [S: ending]) [A: statement] = for-loop(I, Q, S, A)
+opening: [D: declaring]; = D
+opening: [D: declaring+, shared]; = declare-all(D...)
+opening: [S: step]; = S
+opening: ; = do-nothing
+test: [Q: value]; = Q
+test: ; = always-true
+ending: [S: step] = S
+ending: = do-nothing
+action: switch ([X: value]) <A: labelled*> = choose-by-number(X, A...)
+labelled: case [V: value 2]: = from-here(V)
+labelled: default: = from-here-otherwise
+labelled: [S: statement] = S
+
+step: [X: value 13] = [V: value 1] = set-to(X, V)
+step: [X: value 15]++ = change-by(kinded-sum-of, X, 1)
+step: ++[X: value 13] = change-by(kinded-sum-of, X, 1)
+step: [X: value 15]-- = change-by(kinded-difference-of, X, 1)
+step: --[X: value 13] = change-by(kinded-difference-of, X, 1)
+step: [X: value 13] += [V: value 1] = change-by(kinded-sum-of, X, V)
+step: [X: value 13] -= [V: value 1] = change-by(kinded-difference-of, X, V)
+step: [X: value 13] *= [V: value 1] = change-by(kinded-product-of, X, V)
+step: [X: value 13] /= [V: value 1] = change-by(kinded-quotient-of, X, V)
+step: [X: value 13] %= [V: value 1] = change-by(kinded-remainder-of, X, V)
+step: [X: value 13] |= [V: value 1] = change-by(kinded-bits-in-either, X, V)
+step: [X: value 13] ^= [V: value 1] = change-by(kinded-bits-in-one, X, V)
+step: [X: value 13] &= [V: value 1] = change-by(kinded-bits-in-both, X, V)
+step: [X: value 13] <<= [V: value 1] = change-by(kinded-bits-moved-up, X, V)
+step: [X: value 13] >>= [V: value 1] = change-by(kinded-bits-moved-down, X, V)
+
+//Values, tightest last
+value 0: [A: value], [B: value] = in-turn(A, B)
+value 1: [Q: value 2] ? [A: value] : [B: value 1] = one-or-other(Q, A, B)
+value 1: [X: value 13] = [V: value 1] = value-after(set-to(X, V))
+value 1: [X: value 13] += [V: value 1] = value-after(change-by(kinded-sum-of, X, V))
+value 1: [X: value 13] -= [V: value 1] = value-after(change-by(kinded-difference-of, X, V))
+value 1: [X: value 13] *= [V: value 1] = value-after(change-by(kinded-product-of, X, V))
+value 1: [X: value 13] /= [V: value 1] = value-after(change-by(kinded-quotient-of, X, V))
+value 1: [X: value 13] %= [V: value 1] = value-after(change-by(kinded-remainder-of, X, V))
+value 1: [X: value 13] |= [V: value 1] = value-after(change-by(kinded-bits-in-either, X, V))
+value 1: [X: value 13] ^= [V: value 1] = value-after(change-by(kinded-bits-in-one, X, V))
+value 1: [X: value 13] &= [V: value 1] = value-after(change-by(kinded-bits-in-both, X, V))
+value 1: [X: value 13] <<= [V: value 1] = value-after(change-by(kinded-bits-moved-up, X, V))
+value 1: [X: value 13] >>= [V: value 1] = value-after(change-by(kinded-bits-moved-down, X, V))
+value 4: [A: value] | [B: value] = kinded-bits-in-either(A, B)
+value 5: [A: value] ^ [B: value] = kinded-bits-in-one(A, B)
+value 6: [A: value] & [B: value] = kinded-bits-in-both(A, B)
+value 7: [A: value] == [B: value] = kinded-equal-to(A, B)
+value 7: [A: value] != [B: value] = kinded-unequal-to(A, B)
+value 8: [A: value] < [B: value] = kinded-less-than(A, B)
+value 8: [A: value] > [B: value] = kinded-more-than(A, B)
+value 8: [A: value] <= [B: value] = kinded-at-most(A, B)
+value 8: [A: value] >= [B: value] = kinded-at-least(A, B)
+value 9: [A: value] << [B: value] = kinded-bits-moved-up(A, B)
+value 9: [A: value] >> [B: value] = kinded-bits-moved-down(A, B)
+value 10: [A: value] + [B: value] = kinded-sum-of(A, B)
+value 10: [A: value] - [B: value] = kinded-difference-of(A, B)
+value 11: [A: value] * [B: value] = kinded-product-of(A, B)
+value 11: [A: value] / [B: value] = kinded-quotient-of(A, B)
+value 11: [A: value] % [B: value] = kinded-remainder-of(A, B)
+value 13: -[A: value] = kinded-negative-of(A)
+value 13: ~[A: value] = kinded-bits-flipped(A)
+value 13: ++[X: value 13] = value-after(change-by(kinded-sum-of, X, 1))
+value 13: --[X: value 13] = value-after(change-by(kinded-difference-of, X, 1))
+value 13: *[P: value] = value-at(P)
+value 13: &[X: value] = address-of(X)
+value 13: ([T: whole type])[V: value 13] = converted-to(T, V)
+value 13: sizeof([T: whole type]) = size-of-kind(T)
+value 13: sizeof [X: value 13] = size-of(X)
+value 14: [X: value 15]++ = value-before(change-by(kinded-sum-of, X, 1))
+value 14: [X: value 15]-- = value-before(change-by(kinded-difference-of, X, 1))
+value 15: [A: value]"["[I: value]"]" = element-of(A, I)
+value 15: [P: value]->[M: name] = member-of(value-at(P), M)
+value 15: [S: value].[M: name] = member-of(S, M)
+value 99: true = always-true
+value 99: false = never-true
+value 99: nullptr = nowhere
+//two texts side by side are one
+value 99: [S: text] [T: text+] = joined-texts(S, T...)
+//'a' is an int: its number
+value 99: [C: character] = number-of-character(C)
