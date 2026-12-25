@@ -9,6 +9,10 @@ link hungry a ! full
 result die v dead
 //net: for catching things, before the computer network
 first net n 2
+//the everyday thing before the gun's part, columns of numbers, a block of soap
+first hammer n 2
+first table n 2
+first cake n 3
 //eye: the plain word (WordNet marks all of eye, oculus, optic as a colloquialism)
 unlink eye n ;u colloquialism
 //eyes: more than one eye, before opinions (in her eyes)

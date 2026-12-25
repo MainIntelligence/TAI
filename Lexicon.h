@@ -155,6 +155,7 @@ struct Lexicon {
     if (t.types.size() != wtypes.types.size()) { std::cerr << "language " << lang << ": types.txt lists other types\n"; return false; }
     wtypes = std::move(t);
     stressMark = RoleWord("stress");
+    for (const Told1& x : told[lang]) { AddForm(x.form, x.reading, x.say); }
     return cons.Load(LangDir(dir) + "/constructions.txt");
   }
 
@@ -175,26 +176,44 @@ struct Lexicon {
       if (colon == std::string::npos) { return false; }
       std::string form = Lower(line.substr(0, colon));
       for (const std::string& reading : SplitTrim(line.substr(colon + 1), ';')) {
-        std::stringstream ss(reading);
-        Analysis a;
-        ss >> a.lemma;
-        a.lemma = Lower(a.lemma);
-        std::string tag;
-        //while (ss >> tag) { if (!AddTag(a, tag)) { return false; } }
-        while (ss >> tag) {
-          if (!AddTag(a, tag)) { return false; }
-          if (tag.find('/') == std::string::npos) { formsOf.insert({{a.lemma, tag}, form}); }  //vu: voir PARTICIPLE, what others are built on (BUILT FORMS)
-          if (size_t sl = tag.find('/'); sl != std::string::npos) {  //suis: être PRESENT/1: a finite form by person; la: le DET/f
-            formsOf[{a.lemma, tag}] = form;
-            if (FormBase(tag) == "PRESENT" || FormBase(tag) == "PAST" || FormBase(tag) == "FUTURE" || FormBase(tag) == "IMPERFECT") { finites.push_back({a.lemma, FormBase(tag), tag.substr(sl + 1), form}); }
-          }
-        }
-        //A lemma the tree doesn't know (revoked, or not learned yet) is kept but finds nothing. Typos: see RunTreeTests
-        irregular[form].push_back(a);
-        if (form != a.lemma) { irregularOf.insert({a.lemma, a.tags, a.swap}); }  //run: run PRESENT is the word itself, runs still regular
+        if (!AddForm(form, reading)) { return false; }
       }
       return true;
     });
+  }
+  /* Forms told while it runs (TAI.h FOREIGN WORDS: yeux: œil PLURAL), by language: a language's grammar read again (LoadLanguage)
+     has them still. A noun's plural is kept with its concept (Tai::Retold); another form is known again when it's met, as what a
+     source said of it is kept */
+  struct Told1 { std::string form, reading; bool say; auto operator<=>(const Told1&) const = default; };
+  std::map<std::string, std::vector<Told1>> told;
+  //say: it's what's said for it too, else only read
+  void TellForm(const std::string& form, const std::string& reading, bool say) {
+    std::vector<Told1>& t = told[grammar];
+    if (std::ranges::find(t, Told1{form, reading, say}) != t.end() && irregular.contains(form)) { return; }
+    if (AddForm(form, reading, say) && std::ranges::find(t, Told1{form, reading, say}) == t.end()) { t.push_back({form, reading, say}); }
+  }
+  //form as LEMMA TAG TAG says
+  bool AddForm(const std::string& form, const std::string& reading, bool say = true) {
+    std::stringstream ss(reading);
+    Analysis a;
+    ss >> a.lemma;
+    a.lemma = Lower(a.lemma);
+    std::string tag;
+    //while (ss >> tag) { if (!AddTag(a, tag)) { return false; } }
+    while (ss >> tag) {
+      if (!AddTag(a, tag)) { return false; }
+      if (!say) { continue; }
+      if (tag.find('/') == std::string::npos) { formsOf.insert({{a.lemma, tag}, form}); }  //vu: voir PARTICIPLE, what others are built on (BUILT FORMS)
+      if (size_t sl = tag.find('/'); sl != std::string::npos) {  //suis: être PRESENT/1: a finite form by person; la: le DET/f
+        formsOf[{a.lemma, tag}] = form;
+        if (FormBase(tag) == "PRESENT" || FormBase(tag) == "PAST" || FormBase(tag) == "FUTURE" || FormBase(tag) == "IMPERFECT") { finites.push_back({a.lemma, FormBase(tag), tag.substr(sl + 1), form}); }
+      }
+    }
+    //A lemma the tree doesn't know (revoked, or not learned yet) is kept but finds nothing. Typos: see RunTreeTests
+    std::vector<Analysis>& as = irregular[form];
+    if (say || std::ranges::none_of(as, [&](const Analysis& x) { return !(a < x) && !(x < a); })) { as.push_back(a); }
+    if (say && form != a.lemma) { irregularOf.insert({a.lemma, a.tags, a.swap}); }  //run: run PRESENT is the word itself, runs still regular
+    return true;
   }
 
   /******************** GRAMMAR WORDS ***********************/
@@ -373,8 +392,10 @@ struct Lexicon {
   /* Words said otherwise beside others (grammar.txt): elided FORM: WORDS, each word said as FORM before a word starting
      with an elide-before letter (le homme => l'homme, ce arbre => cet arbre); contracted FORM: WORDS, the words said as
      one always (à le => au, de le => du). Written by Speak (Finish), heard back as the words (Token.h PushWord) */
+  std::map<std::string, std::set<std::string>> full;  //by language, words nothing's shortened before, as told (TAI.h FOREIGN WORDS): le hérisson, les hérissons
   bool ElidesBefore(const std::string& w) const {
     std::string low = Lower(w);
+    if (const auto it = full.find(grammar); it != full.end() && !it->second.empty() && (it->second.contains(low) || std::ranges::any_of(Unending(low), [&](const auto& a) { return it->second.contains(a.first); }))) { return false; }
     for (const std::string& b : Role("elide-before")) { if (low.starts_with(b)) { return true; } }
     //return false;
     return InRole("elide-before-word", low);  //y: n'y (not le yaourt)

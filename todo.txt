@@ -1531,7 +1531,16 @@ LEARNING FROM THE INTERNET (docs/superpowers/specs/2026-12-25-learning-from-the-
   are already whole and read back), leaving their cues (who, what kind, which story); a question or a mention of a cue brings its page back, a little
   slower, as remembering is. Recall's strength (FORGETTING) says what goes first. It would also give reminding, which is missing: a cue reviving a faded
   memory. Needs first: a referent's or fact's id that stays good while it's away; a budget (MB) it's told or works out, checked between sentences
- NEXT: stage 4 (French words), 5 (facts from articles), 6 (the loop looks things up)
+ DONE 2026-12-25: stage 4: FRENCH WORDS from the sources (TAI.h FOREIGN WORDS), either way, with gender, plurals and forms by person
+  Measured with the glossary taken out, real entries: all 167 lines of translate.txt; the glossary's 147 words into English: all found, each a right word (13 by
+   another than the glossary's: bike, town, ship); its nouns into French with their gender: see README. Three of English's first senses corrected (wordnet.fix: hammer, table, cake)
+  PROBLEM: fly, rain: known to English only as verbs, so a fly is said as the verb (un voler): English's own words, not looked up while translating
+  PROBLEM: la fille a mis une chemise: put a folder, not a shirt: what's put on isn't among the expectations learned (more sentences for Data/primer.txt)
+  PROBLEM: which adjectives go before their noun is known only where an entry labels it (before a noun: ma propre maison)
+  PROBLEM: a word of French known in one meaning isn't looked up again when what's said with it doesn't fit (ANOTHER MEANING is English's only)
+  PROBLEM: nothing's read of what a French word's concept is while French is spoken; what it asks of the user about a source is in English
+  PROBLEM: glossary.txt could go (nothing in the tests of a source needs it), but then French is lost with no network and nothing kept: the user's decision
+ NEXT: stage 5 (facts from articles), 6 (the loop looks things up)
  DONE 2026-12-25: stage 2: words placed by what their definitions turn on (Define.h Gist, Use; TAI.h PLACING WORDS), and nothing waits (Errand.h;
   TAI.h THE NETWORK Want, SendOut, Arrive; Live, -talk). A sentence with an unknown word is understood with a guess, and heard again when the word's come
   (Heard1.lacks, Redo); a question answered then. Which meaning: the first that fits how it was used; the entry's order is only the order they're

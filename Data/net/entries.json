@@ -414,6 +414,244 @@
       }
      }
     ]
+   },
+   {
+    "pageid": 41,
+    "ns": 0,
+    "title": "grolu",
+    "revisions": [
+     {
+      "revid": 141,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==French==\n===Etymology 1===\n====Noun====\n{{fr-noun|f|groluse}}\n\n# {{lb|fr|archaic}} a [[bird]]\n# {{lb|fr|nautical}} a [[boat]]\n# [[cat]] {{gloss|animal}}\n# a part of a tail\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 42,
+    "ns": 0,
+    "title": "groluse",
+    "revisions": [
+     {
+      "revid": 142,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==French==\n===Noun===\n{{head|fr|noun form|g=f-p}}\n\n# {{plural of|fr|grolu}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 43,
+    "ns": 0,
+    "title": "cat",
+    "revisions": [
+     {
+      "revid": 143,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n{{en-noun}}\n\n# An [[animal]].\n\n====Derived terms====\n* catlike\n\n====Translations====\n{{trans-top|animal}}\n* French: {{t+|fr|grolu|f}}, {{t|fr|chat|m}}, {{t|fr|tovar|m}}\n* German: {{t+|de|Katze|f}}\n{{checktrans-top}}\n* French: {{t+check|fr|faux}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 44,
+    "ns": 0,
+    "title": "mivoir",
+    "revisions": [
+     {
+      "revid": 144,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==French==\n===Verb===\n{{fr-verb}}\n\n# {{lb|fr|reflexive}} to [[sleep]]\n# {{lb|fr|transitive}} to [[eat]] (food)\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 45,
+    "ns": 0,
+    "title": "mivut",
+    "revisions": [
+     {
+      "revid": 145,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==French==\n===Verb===\n{{head|fr|verb form}}\n\n# {{inflection of|fr|mivoir||1//3|s|pres|ind//sub|;|2|s|impr}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 46,
+    "ns": 0,
+    "title": "drin",
+    "revisions": [
+     {
+      "revid": 146,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==French==\n===Noun===\n{{fr-noun|m}}\n\n# a small [[boat]] used for fishing on lakes\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 47,
+    "ns": 0,
+    "title": "zark",
+    "revisions": [
+     {
+      "revid": 147,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n{{en-noun}}\n\n# A small [[cat]].\n\n====Translations====\n{{see translation subpage|Noun}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 48,
+    "ns": 0,
+    "title": "zark/translations",
+    "revisions": [
+     {
+      "revid": 148,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n====Translations====\n{{trans-top|part of a boat}}\n* French: {{t+|fr|quille|f}}\n{{trans-top|small cat}}\n* French: {{t+|fr|zarque|f}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 49,
+    "ns": 0,
+    "title": "zarque",
+    "revisions": [
+     {
+      "revid": 149,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==French==\n===Noun===\n{{fr-noun|f}}\n\n# [[zark]] {{gloss|small cat}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 50,
+    "ns": 0,
+    "title": "quille",
+    "revisions": [
+     {
+      "revid": 150,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==French==\n===Noun===\n{{fr-noun|f}}\n\n# [[keel]]\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 51,
+    "ns": 0,
+    "title": "tovar",
+    "revisions": [
+     {
+      "revid": 151,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==French==\n===Noun===\n{{fr-noun|m}}\n\n# [[cat]]\n# [[bread]]\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 52,
+    "ns": 0,
+    "title": "bread",
+    "revisions": [
+     {
+      "revid": 152,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n{{en-noun}}\n\n# A [[food]].\n\n====Translations====\n{{trans-top|food}}\n* French: {{t+|fr|pain|m}}, {{t+|fr|tovar|m}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 53,
+    "ns": 0,
+    "title": "hulp",
+    "revisions": [
+     {
+      "revid": 153,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n{{en-noun}}\n\n# A small [[cat]].\n\n====Translations====\n{{trans-top|small cat}}\n* French: {{t+|fr|hulpe|m}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 54,
+    "ns": 0,
+    "title": "hulpe",
+    "revisions": [
+     {
+      "revid": 154,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==French==\n===Pronunciation===\n* {{fr-asph}} {{fr-IPA}}\n\n===Noun===\n{{fr-noun|m}}\n\n# [[hulp]]\n"
+       }
+      }
+     }
+    ]
    }
   ]
  }
