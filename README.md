@@ -62,6 +62,7 @@ WordNet stays as published; TAI's corrections to it live in `Data/wordnet.fix`.
 ./tai -mind /tmp/mary -learn-from /tmp/zop.lesson John   # another mind (its folder) takes it, from John: all of it or nothing (-look-over: only what it would do)
 ./tai -mind /tmp/mary -take-back zop            # ...and undoes it
 ./tai -ipa hedgehog                          # how a word is said (looked up in Wiktionary once, then kept)
+./tai -mind /tmp/mary -talk                  # a conversation; it goes on answering and thinking while words are looked up
 ./tai -entry yeet                            # all an entry says of it, as understood
 ./tai -sent                                  # everything it ever asked the network for
 ./tai -language C++                          # how a computer language is built, and what it's for
@@ -95,6 +96,8 @@ in `TAI.h`, which is the C++ API.
 | `Explain.h`, `Data/lang/<language>/programs.txt` | what a program comes to, checked; how its steps are said in English and French |
 | `Page.h`, `Markup.h`, `Sheets.h`, `Data/web/` | web pages: the tree a browser would make of one, style sheets, what a page gives a reader; a sample page |
 | `Crypt.h`, `Cert.h`, `Net.h` | our own networking: encryption (TLS 1.3), certificates, HTTP; no library |
+| `Define.h` | what a dictionary's definition turns on (a small mammal: a mammal), and how an unknown word was used |
+| `Errand.h` | what waits (the network, the disk) done on other threads, so the mind never does |
 | `Source.h`, `Data/sources/` | places on the network that say things, told of as data: Wiktionary |
 | `MILang/` | a copy of MILang, a small compiled language, to build the machine TAI thinks about programs with; its benchmarks are test programs |
 | `Data/lang/<language>/` | a language's grammar: `types.txt` (word types; slashes named, their directions from grammar.txt's word order), `irregular.txt`, `morphology.txt` (word endings, read and written from one table; a / an; guessing unknown words; ordinals), `grammar.txt` (grammar words by role, verbs' finite forms, word order: read and said from the same tables) |
@@ -108,7 +111,11 @@ marked `PROBLEM:` and finished work marked `DONE:`.
 TAI looks up words it doesn't know in Wiktionary, and keeps what it's told in `Data/mind/looked`. It's on from the start; tell it to
 *stay offline* or *go online*, or ask *are you online?*. Only the unknown word is sent, never a sentence, and not a word that may be a name
 because it starts with a capital (a name written small is sent like any other word). `./tai -sent` lists every request ever made. Wiktionary asks programs for an address
-where whoever runs them can be reached: TAI asks you for one, and *no* is an answer. The tests never use the network.
+where whoever runs them can be reached: TAI asks you for one, and *no* is an answer.
+
+It never waits for an answer: it understands a sentence as far as it can, says it will look the word up, and goes on. When the word comes it
+hears the sentence again, and answers what was asked. A word goes under what its definition turns on (to throw with great force: under throwing),
+by the first meaning that fits how it was used; if none does, it asks you. `./tai -take-back Wiktionary:yeet` undoes one. WordNet still goes first for words it has. The tests never use the network.
 
 The encryption is our own and hasn't been reviewed by an expert: it's meant for reading public pages, not for passwords or private mail.
 

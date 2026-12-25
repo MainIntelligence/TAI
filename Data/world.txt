@@ -1094,6 +1094,9 @@ read:Kay was a boy. his heart became cold. he was mean to Mary. why was Kay mean
 read:the dog ran quickly to the house. did the dog run? did the dog run quickly? did the dog run to the house? => Yes, the dog ran. Yes, the dog ran quickly. Yes, the dog ran to the house.
 read:the cat almost ran. did the cat run? => No, the cat did not run.
 read:the dog did not run quickly. did the dog run? => I do not know.
+read:John bit the ball. did John hit the ball? => Yes, John hit the ball.
+read:John hit the ball. did John bite the ball? => I do not know.
+read:John did not bite the ball. did John hit the ball? => I do not know.
 
 //What will be, or is going to be, hasn't been (Ahead); going to and will answer one another
 read:Mary is going to eat the apple. will Mary eat the apple? did Mary eat the apple? what is Mary going to eat? => Yes, Mary will eat the apple. I do not know. The apple.

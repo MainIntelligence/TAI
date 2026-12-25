@@ -1,6 +1,6 @@
 # Learning from the internet: design
 
-Status: stage 1 built 2026-12-25 (todo.txt says how it was checked). Approved by the user 2026-12-25, with changes, all taken in below: on from the start, no `curl`, etymology order as evidence and
+Status: stages 1 and 2 built 2026-12-25 (todo.txt says how they were checked). Approved by the user 2026-12-25, with changes, all taken in below: on from the start, no `curl`, etymology order as evidence and
 expectations learned (section 6), and TAI asks for what it needs (section 5). Sources chosen by the user: Wiktionary and Simple English Wikipedia.
 
 **Where it's going (the user):** TAI runs from startup, talked to through a program with windows, or on a small machine of its own by voice or over
@@ -62,6 +62,10 @@ the past of *run*; the IPA by accent; and links on the words that matter in a de
 - **What a source asks for** (its file says: Wikimedia's sites ask programs for an address to reach whoever runs them) is noted as something TAI needs, and it
   asks for it when there's a quiet moment, saying why and that it'd be sent with each request. No is an answer, kept too. Until then it
   names itself by a general program name and nothing personal. An address of TAI's own, that it reads mail at, may come later.
+- **Nothing waits** (the user). The mind is one thread, and that thread never waits for the network, the disk or a person. What does wait is an
+  errand (Errand.h) done on another thread, which knows nothing of the mind and hands back what came; the mind takes it up between one thought or
+  sentence and the next. A sentence with a word that's being looked up is understood as far as it can be, and heard again once the word is known, the way
+  corrections are (TAI.h CORRECTIONS), so a question asked with it gets its answer then.
 - The fetcher is a function given to `Tai`, as a lesson program's doings are (`mach::Asking`), so tests hand it saved replies.
 
 ## 5. Sources are data (Data/sources/<name>.txt)
@@ -86,11 +90,10 @@ named, so the address stays with it. Real entries aren't committed: tests use ma
 Every step is done by what's there already where it can be.
 
 1. **Forms first.** *ran* and *wolves* lead to *run* and *wolf*, and teach the irregular form.
-2. **Which meanings.** Obsolete, archaic and dialect ones go last. The rest are judged by how the word was used: its part of speech,
-   what a verb expects (*the ___ flew*), and the working context, by the same scoring that picks homographs now. Etymologies come roughly
-   commonest first (*bat*: the animal, the club, hitting, fluttering, then five hardly anyone uses), so an earlier one is likelier before
-   anything else is known. If two still
-   fit about as well, it keeps both as separate concepts, unsure, and may ask which was meant.
+2. **Which meaning.** The first one that matches the context and what's expected there: its part of speech, what the verb expects
+   (*the ___ flew*), what's being talked about. The entry's order (*bat*: the animal, the club, hitting, fluttering, then five hardly anyone
+   uses) never decides by itself (the user): it's only the order they're tried in, those that share something with what's being talked about
+   first, obsolete and dialect ones last. If none matches, none is taken: the word stays unknown, and is asked about.
 3. **Reading.** The definition is read as a sentence (`ReadDefinition`): *a hedgehog is a small mammal...* A sentence that takes
    over 5 seconds is given up on.
 4. **Placing.** The noun a definition turns on is the parent: *mammal*. *Any of several*, *a kind of* and *one who* are looked through to what
@@ -103,8 +106,9 @@ Every step is done by what's there already where it can be.
 **Learning what to expect.** How context and expectations are weighed is built, and works. What's weighed is mostly written in: which kinds a verb
 expects and which topics go with a concept are the dictionary's, or guessed from WordNet. They should be learned: each verb counts the kinds heard doing it and
 having it done to them, each concept the ones heard in its company, and an expectation is the narrowest kinds that cover most of them, held as surely as
-the count allows (as shares of kinds are now, World::Estimate). What's written in is only where the counting starts. The examples in entries and the sentences of
-articles count too, so reading teaches it what goes with what.
+the count allows (as shares of kinds are now, World::Estimate). The examples in entries and the sentences of articles count too, so reading
+teaches it what goes with what. **All of it is learned** (the user): once the learned ones tell homographs apart as well, the dictionary's lists of
+expectations and topics are taken out. A new mind starts from counts made by reading, kept as data, not from lists written by hand.
 
 **Pronunciation** is kept on the sense (`Sense.ipa`), by accent, since *lead* the metal and *lead* the leash differ. Nothing uses it until speech.
 
@@ -143,7 +147,7 @@ It stays, used after Wiktionary, until Wiktionary does each of its jobs:
 | WordNet gives | To come from |
 |---|---|
 | the kind above | the definition (section 6) |
-| how common each meaning is | the order of etymologies, labels, and what TAI has heard |
+| how common each meaning is | what TAI has heard |
 | verb patterns | transitive, intransitive, and the examples |
 | irregular forms | entries that are forms |
 | casual, rude | labels |
@@ -164,7 +168,7 @@ It's removed only by the user's decision, when the comparison in stage 3 is as g
 |---|---|---|
 | 1 | Fetching, sources as data, entries kept, IPA, forms | `-entry` and `-ipa` on 200 common words; every mark read or counted; refused, cut off, oversized and hostile replies leave the mind as it was; no request in the test suite |
 | 2 | Definitions read and words placed | on 200 words TAI's own dictionary has, taken out first, the parent found is right or a broader one, checked by hand; wrong ones listed |
-| 3 | Choosing the meaning; expectations and topics learned; compared with WordNet | a verb taught only by sentences expects what they showed; homographs still told apart with the written-in expectations taken out and learned back; the stories' unknown words: questions answered at least as well with Wiktionary as with WordNet |
+| 3 | Expectations and topics all learned, and choosing by them; compared with WordNet, which goes second if Wiktionary does as well | a verb taught only by sentences expects what they showed; homographs still told apart with the written-in expectations and topics taken out of the dictionary and learned; "I bat the bat with the bat, without batting an eye" (the user's test) read with each bat its own: striking, the animal, the club, the blink; the stories' unknown words: questions answered at least as well with Wiktionary as with WordNet |
 | 4 | French words | the glossary's words found with their gender; French tests pass without the glossary |
 | 5 | Facts from articles | facts from 50 articles checked by hand, how many are right reported; one can be taken back |
 | 6 | The loop looks things up, or asks when offline | an open question about a kind is answered with its source, or asked of the person |
@@ -177,11 +181,14 @@ Stages 1 to 3 go in order. 4, 5 and 6 can come in any order after them, though 6
 - As few dependencies as possible, so networking of our own.
 - WordNet kept for now, as the fallback.
 - TAI notes what it needs from the user, such as an address to give, and asks.
+- An entry's order only says which meaning to try first; context and expectations choose.
+- Expectations and topics are all learned in the end, none written in.
+- The mind's thread never waits for anything.
 - Entries kept as sent, so TAI can read them again as its reading improves (my call).
 
 ## 14. Risks
 
-- **Choosing among meanings** is the hard part: 30 for *bat*. Order helps among etymologies, less within one.
+- **Choosing among meanings** is the hard part: 30 for *bat*. What fits depends on expectations, which are only as good as what they were learned from.
 - **Our own encryption** can have mistakes tests don't show. Section 4 says what not to use it for.
 - **Half of article sentences aren't read yet**, and some that are will be read wrong. Stage 5 reports how many before the loop relies on it.
 - The marks in entries change over time. Counting the ones with no row shows it.

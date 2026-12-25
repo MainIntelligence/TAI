@@ -6065,7 +6065,14 @@ struct World {
     }
     return false;
   }
-  /* The fact that says pos (PAST(breaking(@10))) and more of it: how, when or where (soon(breaking(@10)),
+  //Is doing a one way of doing b: biting(@4, @5), hitting(@4, @5)?
+  static bool Narrower(uint32_t a, uint32_t b) {
+    const Term x = T(a), y = T(b);
+    if (x.k != TK::App || y.k != TK::App || x.args.size() != y.args.size() || !std::equal(x.args.begin() + 1, x.args.end(), y.args.begin() + 1)) { return false; }
+    const uint32_t m = NodeOf(x.args[0]), n = NodeOf(y.args[0]);
+    return m && n && m != n && tree.BranchNode(n) == CORE(action) && n != CORE(action) && tree.IsAnc(m, n);
+  }
+  /* The fact that says pos (PAST(breaking(@10))) and more of it: how, when or where (soon(breaking(@10)), in what way (biting: hitting),
      to(running(@4), @5)); null if none. Only what leaves it so: not almost, probably or not */
   const Fact* SaidMore(uint32_t pos, bool almost = false) const {
     bool n1 = false;
@@ -6078,7 +6085,7 @@ struct World {
       uint32_t fc = Told(f, n, near);
       if (n || near != almost) { continue; }
       has.clear();
-      if (Bare(fc, has) == c && std::ranges::includes(has, want)) { return &f; }
+      if (const uint32_t b = Bare(fc, has); (b == c || Narrower(b, c)) && std::ranges::includes(has, want)) { return &f; }
     }
     return nullptr;
   }
@@ -6101,7 +6108,7 @@ struct World {
     for (const Fact& f : facts) {
       bool n2 = false;
       if (f.generic || f.term == pos || Name(Head(f.term)) != Name(Head(pos)) || Ahead(f.term) != Ahead(pos) || (!f.sure.Believed() && f.reasoned <= 0)) { continue; }
-      if (uint32_t fc = Untensed(f.term, n2); n1 == n2 && Serves(fc, c)) { return Probably(t); }
+      if (uint32_t fc = Untensed(f.term, n2); n1 == n2 && NodeOf(Head(fc)) == NodeOf(Head(c)) && Serves(fc, c)) { return Probably(t); }  //the same act: John moved, but nothing says he ran
     }
     return 0;
   }

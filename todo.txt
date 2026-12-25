@@ -1503,6 +1503,23 @@ MORALS, STILL OPEN
  PROBLEM: the snow queen is said as the queen; its palace is Gerda's when who does it isn't known to be a she
  PROBLEM: the stories are retold in plain words: the originals' long sentences aren't tried
 LEARNING FROM THE INTERNET (docs/superpowers/specs/2026-12-25-learning-from-the-internet-design.md)
+ DONE 2026-12-25: stage 2: words placed by what their definitions turn on (Define.h Gist, Use; TAI.h PLACING WORDS), and nothing waits (Errand.h;
+  TAI.h THE NETWORK Want, SendOut, Arrive; Live, -talk). A sentence with an unknown word is understood with a guess, and heard again when the word's come
+  (Heard1.lacks, Redo); a question answered then. Which meaning: the first that fits how it was used; the entry's order is only the order they're
+  tried in, after what names the word looked up for and what shares something with the talk. -take-back Wiktionary:yeet.
+  A narrower act answers for a broader one (World.h Narrower: he bit it: he hit it), never the reverse (Matched did: he moved: he probably ran)
+  Checked by hand, WordNet off, the word taken out first (parent right / only broad: thing, action, adjective / wrong / nowhere):
+   187 words the reading was tuned on: 136 / 38 / 12 / 1. 59 others, tried once: 43 / 8 / 7 / 1
+   wrong, of the 187: window (shutter), past and year (period, the mark), degree (curriculum), knowledge (fact), function (professional), creature (human),
+    wood (part), world (experience), lay (saying: lie), close (removing), touch (sensing)
+   wrong, of the 59: mathematics (number), week (period, the mark), moral (significance), mom (owner), product (anything) and scientist (be) (reading bugs, both
+    fixed after), feel (using)
+  12,796 entries damaged at random: none broke it, at most 44 ms each (unoptimized)
+  PROBLEM: a head word the tree has in one sense is taken in that one (a period of time is the punctuation mark): stage 3
+  PROBLEM: adjectives mostly go right under adjective: only a definition that names a scale (of great size) or a word on one places them on it
+  PROBLEM: only the part of speech a word was heard as is learned
+  PROBLEM: the mind's own thinking still takes its time: a long parse or proof isn't interrupted by what's said meanwhile
+ NEXT: stage 3: expectations and topics all learned; the user's test: I bat the bat with the bat, without batting an eye (four bats)
  DONE 2026-12-25: stage 1: connections of our own (Crypt.h, Cert.h, Net.h: TLS 1.3, no library), sources as data (Data/sources/Wiktionary.txt,
   Source.h), entries kept in Data/mind/looked, words that are a form of one it knows, how words are said, asking for what a source needs (TAI.h THE NETWORK; -entry, -ipa,
   -sent; Data/net.txt, Data/net). Checked: 30520 cases against Python's cryptography; 33 good and bad certificates and servers of openssl; about
