@@ -3,6 +3,9 @@
      entry WORD => what's understood of it, ¶ between lines        sound WORD => how it's said
      say TEXT => its reply        think => a step of thought       read TEXT => its meaning, unknown words looked up
      fail STATUS N: the next N requests get that                   later S: S seconds go by
+     hear TEXT => its reply, before anything's come               arrive => what it says of what came
+     isa WORD => where it's placed                                world => what it understood, recounted
+     back SOURCE:WORD => a word taken back
      sent => how many requests went out                            named => how it named itself in the last */
 entry wug => en /wʌɡ/, GA¶en /wʊɡ/, North¶en /wɐɡ/, North¶en /wuːɡ/, Wugland¶en /wɔɡ/, old Wug¶en 1 noun (now) (informal): A small bird of the order Wugiformes, with no wings at all.¶en 1 noun the same as zorp¶en 1 noun: A thing unread. (not all of it was understood)¶en 1 verb (transitive): To carry like a wug.¶en 2 noun (obsolete): A kind of hat.¶fr noun: wug
 entry blick => en verb (archaic) PLURAL cat¶en verb PARTICIPLE PAST see¶en adjective COMPARATIVE big
@@ -39,9 +42,9 @@ say stay offline. | entry wug | sent => 0
 say stay offline. | say go online. => I will look things up.
 say do not go online. | say are you online? => No, I am offline.
 say do not stay offline. | say are you online? => Yes, I am online.
-say how do you pronounce wug? => /wʌɡ/
-say how is wug pronounced? => /wʌɡ/
-say how do you pronounce florp? => I do not know.
+say how do you pronounce wug? | arrive => /wʌɡ/
+say how is wug pronounced? | arrive => /wʌɡ/
+say how do you pronounce florp? | arrive => I do not know.
 say stay offline. | say how do you pronounce wug? => I do not know.
 
 //What it needs is asked for, once it's used, and given only if the user says so
@@ -60,3 +63,32 @@ say give Wiktionary the address a@example.org. | say do not give Wiktionary my a
 //A form of a word it knows is read as that
 read the wugs ran. => PAST(run(the(PLURAL(dog))))
 read the cat blick the dog. => PAST(see(the(cat), the(dog)))
+
+//Words placed (Define.h, TAI.h PLACING WORDS). The entry's order is only the order they're tried in: the first that fits how it was used
+hear John saw a glorp. | arrive | isa glorp => glorp > tool > thing
+hear the glorp ate the food. | arrive | isa glorp => glorp > animal > thing
+hear the dog barked at the animal. John saw a glorp. | arrive | isa glorp => glorp > animal > thing
+hear John snorved the ball. | arrive | isa snorv => snorving > throwing > propeling
+hear the snorv was silly. | arrive | isa snorv => snorv > dance > art
+hear the frobe ate the food. | arrive | isa frobe => nothing
+hear the frobe ate the food. | arrive | think => What is a frobe?
+hear John saw a florp. | arrive | think => What is a florp?
+hear John saw a drell. | arrive | isa drell => drell > trind > animal
+hear John saw a drell. | arrive | sent => 2
+hear John saw a flarn. | arrive | isa flarn => flarn > gloop > thing
+hear John is snib. | arrive | isa snib => snib > size > scaled
+hear John saw a pabbit. | arrive | hear did John see a cat? => Yes, John saw a cat.
+
+//The sentence is heard again once it knows, and what was asked answered
+hear the dog saw a drell. | hear did the dog see an animal? => I do not know yet. I will look it up.
+hear the dog saw a drell. | hear did the dog see an animal? | arrive => Yes, the dog saw an animal.
+hear John snorved the ball. | hear did John throw the ball? | arrive => Yes, John threw the ball.
+hear John saw a glorp. | arrive | world => John saw a glorp.
+hear stay offline. | hear John saw a glorp. | hear did John see a tool? => I do not know.
+hear how do you pronounce wug? => I will look it up.
+hear how do you pronounce wug? | arrive => /wʌɡ/
+
+//Taken back: as if never known, and not used again
+hear John saw a glorp. | arrive | back Wiktionary:glorp | isa glorp => nothing
+hear John saw a glorp. | arrive | back Wiktionary:glorp | hear John saw a glorp. | arrive | isa glorp => nothing
+back Wiktionary:glorp => I took nothing Wiktionary says of glorp

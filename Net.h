@@ -405,7 +405,7 @@ inline Answer Get(const std::string& url, const std::string& as, const Limits& l
   const size_t sl = url.find('/', 8);
   const std::string host = url.substr(8, sl == std::string::npos ? sl : sl - 8), path = sl == std::string::npos ? "/" : url.substr(sl);
   if (host.empty() || host.size() > 253 || std::ranges::any_of(host, [](unsigned char c) { return !std::isalnum(c) && c != '-' && c != '.'; })) { a.err = "that isn't an address"; return a; }
-  static Authorities system;
+  static Authorities& system = *new Authorities;  //never gone: an errand may still be out when the program ends (Errand.h)
   if (!trust) { if (system.by.empty() && !system.Load()) { a.err = "this system has no list of who to trust"; return a; } trust = &system; }
   Wire w;
   if (!Dial(at.empty() ? host : at, port, lim.seconds, w, a.err)) { return a; }

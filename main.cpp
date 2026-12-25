@@ -624,6 +624,9 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
   int64_t now = NOON;
   int fails = 0, status = 0;
   std::string as;
+  const bool wasNo = Tai::noNetwork;
+  Tai::noNetwork = false;  //the fetch below is made up
+  m.net.byHand = true;
   m.kept = false;
   m.clock = [&]() { return now; };
   m.fetch = [&](const std::string&, const std::string& by) {
@@ -647,7 +650,7 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
     lex.irregular = irregular;
     m.curious = true;
     m.online = true;
-    m.looked1.clear(); m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.quiet.clear(); m.refused.clear(); m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
+    m.looked1.clear(); m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.quiet.clear(); m.wanted.clear(); m.unanswered.clear(); m.unwanted.clear(); m.asked.clear(); m.uses.clear(); m.puzzles.clear(); m.toTell.clear(); m.later.clear(); m.netErr.clear(); m.came = m.promised = false; m.refused.clear(); m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
     now = NOON;
     fails = 0;
     std::string got;
@@ -656,11 +659,20 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
       e = rest.find(" | ", p);
       const std::string d = rest.substr(p, e == std::string::npos ? e : e - p), what = d.substr(0, d.find(' ')), with = d.size() > what.size() ? d.substr(what.size() + 1) : "";
       got.clear();
-      if (what == "entry") { if (const Entry* x = m.EntryOf(with)) { const std::vector<std::string> ls = EntryLines(*x); for (size_t i = 1; i < ls.size(); i++) { got += (i > 1 ? "¶" : "") + ls[i]; } } else { got = m.err; } }
-      else if (what == "sound") { const std::vector<Sounded> x = m.Pronounced(with); got = x.empty() ? "" : x[0].ipa; }
+      if (what == "entry") { if (const Entry* x = m.Await(with)) { const std::vector<std::string> ls = EntryLines(*x); for (size_t i = 1; i < ls.size(); i++) { got += (i > 1 ? "¶" : "") + ls[i]; } } else { got = m.err; } }
+      else if (what == "sound") { m.Await(with); const std::vector<Sounded> x = m.Pronounced(with); got = x.empty() ? "" : x[0].ipa; }
       else if (what == "say") { for (const std::string& r : m.Reply(with)) { got += (got.empty() ? "" : " ") + r; } }
       else if (what == "think") { const size_t had = m.Said().size(); m.Run(1); const std::vector<std::string> x = m.Said(); got = x.size() > had ? x.back() : ""; }
-      else if (what == "read") { for (const Reading& r : m.Hear("", with)) { for (uint32_t x : r.terms) { got += (got.empty() ? "" : " ") + TermStr(x); } } }
+      else if (what == "read") {  //read, what it lacks looked up, and read as it is then
+        m.Hear("", with);
+        m.Settle();
+        for (const Reading& r : m.Hear("", with)) { for (uint32_t x : r.terms) { got += (got.empty() ? "" : " ") + TermStr(x); } }
+      }
+      else if (what == "hear") { for (const std::string& r : m.Reply(with)) { got += (got.empty() ? "" : " ") + r; } }
+      else if (what == "arrive") { for (const std::string& r : m.Settle()) { got += (got.empty() ? "" : " ") + r; } }
+      else if (what == "isa") { std::string why; const std::vector<uint32_t> ns = m.Senses(with); for (uint32_t x : ns) { got += got.empty() ? "" : "; "; for (uint32_t q = tree.senses[x].node, k = 0; q && k < 3; q = tree.nodes[q].parent, k++) { got += (k ? " > " : "") + tree.Name(q); } } if (got.empty()) { got = "nothing"; } }
+      else if (what == "world") { got = m.Recount(); }
+      else if (what == "back") { std::vector<std::string> notes; got = m.TakeBack(with, &notes) ? "taken back" : m.err; for (const std::string& n : notes) { got += "; " + n; } }
       else if (what == "fail") { status = std::atoi(with.c_str()); fails = std::atoi(with.substr(with.find(' ') + 1).c_str()); }
       else if (what == "later") { now += std::atoll(with.c_str()); }
       else if (what == "sent") { got = std::to_string(m.sent.size()); }
@@ -672,6 +684,37 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
   m.Forget();
   m.looked1.clear(); m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
   m.online = true;
+  //Nothing waits: with a source that takes half a second, it goes on answering
+  m.net.byHand = false;
+  std::atomic<bool> asked = false;
+  m.fetch = [&](const std::string&, const std::string&) { asked = true; std::this_thread::sleep_for(std::chrono::milliseconds(500)); net::Answer x; x.status = 200; x.body = answer; return x; };
+  m.clock = wasClock;
+  const auto began = net::Clock::now();
+  m.Reply("the dog saw a drell.");
+  std::vector<std::string> r1 = m.Reply("what did the dog see?"), r2 = m.Reply("John hit the ball. did John hit the ball?");
+  m.Step();
+  const auto took = std::chrono::duration_cast<std::chrono::milliseconds>(net::Clock::now() - began).count();
+  t.Check(r2 == std::vector<std::string>{"Yes, John hit the ball."} && took < 400 && m.net.Busy(), "net: it answers while a source is slow: " + std::to_string(took) + " ms");
+  m.Settle(10);
+  std::string why;
+  t.Check(asked && !m.Senses("drell").empty() && !m.net.Busy(), "net: then takes what came");
+  m.Forget();
+  tree = dict;
+  lex.irregular = irregular;
+  m.looked1.clear(); m.unkept.clear(); m.sent.clear(); m.last.clear(); m.wanted.clear(); m.unanswered.clear(); m.unwanted.clear(); m.served.clear();
+  m.asking.clear();
+  //A conversation (Live): lines from another thread, answered, and what's looked up said when it comes
+  {
+    std::stringstream in("the dog saw a drell.\ndid the dog see an animal?\n");
+    std::vector<std::string> said;
+    m.ears.Listen(in);
+    m.Live([&](const std::string& s) { said.push_back(s); }, false);
+    std::string all1;
+    for (const std::string& s : said) { all1 += (all1.empty() ? "" : " | ") + s; }
+    t.Check(all1.find("I will look it up.") != std::string::npos && all1.find("Yes, the dog saw an animal.") != std::string::npos, "net: a conversation: " + all1);
+  }
+  Tai::noNetwork = wasNo;
+  m.wanted.clear(); m.unanswered.clear(); m.looked1.clear(); m.sent.clear(); m.last.clear(); m.served.clear(); m.unkept.clear();
   m.fetch = wasFetch;
   m.clock = wasClock;
   m.kept = wasKept;
@@ -2034,12 +2077,13 @@ int main(int argc, char** argv) {
       return t.ok ? 0 : 1;
     }
     else if (a == "-entry" && i + 1 < argc) {  //what a source of words (Data/sources) says of one, as it's understood
-      const Entry* e = tai.EntryOf(argv[i + 1]);
+      const Entry* e = tai.Await(argv[i + 1]);
       if (!e) { std::cerr << tai.err << "\n"; return 1; }
       for (const std::string& l : EntryLines(*e)) { std::cout << l << "\n"; }
       return 0;
     }
     else if (a == "-ipa" && i + 1 < argc) {  //how a word is said
+      tai.Await(argv[i + 1]);
       const std::vector<Sounded> ss = tai.Pronounced(argv[i + 1]);
       if (ss.empty()) { std::cerr << (tai.err.empty() ? "it doesn't say" : tai.err) << "\n"; return 1; }
       for (const Sounded& s : ss) { std::cout << s.ipa; for (const std::string& w : s.who) { std::cout << "  " << w; } std::cout << "\n"; }
@@ -2057,16 +2101,10 @@ int main(int argc, char** argv) {
     else if (a == "-constructions") { for (const std::string& c : tai.Constructions()) { std::cout << c << "\n"; } return 0; }
     else if (a == "-talk") {  //a conversation: each line replied to, then a step of thought (what it says of its own), remembered as it goes
       tai.curious = true;
-      std::string line;
-      while (std::cout << "> " << std::flush && std::getline(std::cin, line)) {
-        if (line == "quit" || line == "exit") { break; }
-        size_t before = tai.Said().size();
-        for (const std::string& r : tai.Reply(line)) { std::cout << r << "\n"; }
-        tai.Run(1);
-        std::vector<std::string> sd = tai.Said();
-        for (size_t k = before; k < sd.size(); k++) { std::cout << sd[k] << "\n"; }
-        if (!nosave) { tai.Remember(); }
-      }
+      tai.ears.Listen(std::cin);
+      std::cout << "> " << std::flush;
+      tai.Live([](const std::string& s) { std::cout << "\r" << s << "\n> " << std::flush; }, !nosave);  //\r: over the > it was waiting at
+      std::cout << "\n";
       return 0;
     }
     //else if (a == "-test") { test = true; }
@@ -2101,6 +2139,7 @@ int main(int argc, char** argv) {
       for (int k = i + 1; k < argc; k++) { text += std::string(argv[k]) + " "; }
       std::vector<std::string> answers;
       if (a == "-think") { tai.Think(text); } else { answers = tai.Reply(text); }
+      if (tai.curious) { for (const std::string& s : tai.Settle()) { answers.push_back(s); } }  //nothing else to do till it's back
       if (verbose) { std::cout << tai.WorldStr(); }
       bool exact;
       std::cout << tai.Recount(&exact) << (exact ? "" : "   (inexact: " + tai.err + ")") << "\n";

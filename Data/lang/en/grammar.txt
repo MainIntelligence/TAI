@@ -13,6 +13,11 @@ relative: that which who whom what
 means-person: who whom
 means-thing: which
 means-object: whom
+//Words a definition looks through to what they're of (Define.h: any of several birds, a kind of fish, one of the dogs)
+definition-through: kind type sort variety form species breed member example instance any one each either several various
+definition-thing: something anything
+definition-after: where when who whose
+definition-light: be have make do put bring take give get come go cause become try
 //What a voice gives, written (Parser.h SEGMENTING Hear, ParseToks; Speak.h Finish): a rise (a question), a pause (an end)
 rise: ?
 pause: .

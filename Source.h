@@ -124,6 +124,7 @@ struct Source1 {
   struct Mark1 { std::string doing; std::vector<std::string> with; };
   std::map<std::string, std::string> langs, sections, tags, needs;  //English: en; Noun: word noun; past part: PARTICIPLE; address: why
   std::map<std::string, Mark1> marks;
+  std::map<std::string, std::string> labels;  //uncountable: mass
   std::vector<std::string> by;        //who the sounds on the line being read are said by
   std::map<std::string, int> unread;  //marks with no line, how often
   static constexpr int DEEP = 20;     //marks in marks
@@ -151,6 +152,11 @@ struct Source1 {
       if (what == "language") { langs[of] = v; }
       else if (what == "section") { sections[of] = v; }
       else if (what == "tag") { tags[of] = v; }
+      else if (what == "label") {
+        if (!std::set<std::string>{"types", "mass", "casual", "formal", "rude", "old", "plain"}.contains(Words(v).empty() ? "" : Words(v)[0])) { return bad("a label can't " + v); }
+        std::stringstream ss(of);
+        for (std::string w; std::getline(ss, w, ',');) { labels[Trim(w)] = v; }
+      }
       else if (what == "needs") { needs[of] = v; }
       else if (what == "mark") {
         Mark1 m;
@@ -375,6 +381,8 @@ struct Source1 {
     for (char c : s) { if (std::strchr(" \t\r\n", c) && c) { if (!o.empty() && o.back() != ' ') { o += ' '; } continue; } if (std::strchr(",.;:)", c) && !o.empty() && o.back() == ' ') { o.pop_back(); } o += c; }
     return Trim(o);
   }
+  //What a meaning's labels come to: "types action.trans", "old", ..., "" for what it's about
+  std::string LabelOf(const std::string& l) const { const auto i = labels.find(l); return i == labels.end() ? "" : i->second; }
   //What an entry says: its meanings and sounds
   void Read(Entry& e) {
     e.means.clear();

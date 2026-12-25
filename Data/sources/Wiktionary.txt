@@ -16,6 +16,10 @@
        sound 2.. a aa           how it's said, and by whom                      by 2..      by whom the rest of its line is
        nothing                  nothing in it for us
      tag WORDS: FORM            what a form's tags come to
+     label NAMES: DOING         what a label says of a meaning (one with no line is what it's about: baseball)
+       types T                  a verb's word types                             mass        a stuff, not things
+       casual, formal, rude     the register it's said in                       old         hardly anyone says it: tried last
+       plain                    nothing that matters here
    A mark with no line is counted, and a meaning it's in isn't whole: something was said there that wasn't read */
 for: words
 site: en.wiktionary.org
@@ -51,6 +55,15 @@ section Etymology: origin
 //Said of a meaning
 mark lb, lbl, label, term-label, tlb, term-context: label 2..
 mark q, qual, qualifier, i, qf: label 1..
+label transitive: types action.trans
+label intransitive: types action.intrans
+label ambitransitive, transitive or intransitive: types action.trans, action.intrans
+label uncountable: mass
+label slang, informal, colloquial, internet slang, US slang, UK slang, childish, humorous, jocular: casual
+label formal, literary, poetic, legal: formal
+label vulgar, derogatory, offensive, ethnic slur, pejorative, disparaging, taboo: rude
+label obsolete, archaic, dated, historical, dialect, dialectal, dialectical, rare, nonstandard, proscribed, uncommon, now rare, regional, nonce word, Scotland, Northern England, Geordie, Early Modern: old
+label countable, by extension, figurative, figuratively, literally, especially, usually, often, chiefly, also, sometimes, now, broadly, generally, loosely, specifically, strictly, attributive, predicative, comparable, not comparable, in the plural, US, UK, Canada, Australia, New Zealand, Ireland, British, North America, American, reflexive, idiomatic, ergative, copulative, auxiliary: plain
 //A word, or a name, or words about words: as written
 mark l, link, m, mention, m-self, l-self, ll, m+, l-lite, m-lite: say 3 2
 mark w, W, pedia, pedlink, slim-wikipedia: say 2 1
