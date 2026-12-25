@@ -1,0 +1,9 @@
+Ann: 50.00 Ben: 210.50 2
+[ [ 'paid', 30 ], [ 'paid', 20 ] ] 2 [ 'Ann', 'Ben' ]
+RangeError | too little: -950 true true
+Error | too much at once false true
+TypeError | Cannot read properties of undefined (reading 'at') false true
+ReferenceError | nowhere is not defined false true
+TypeError | a.fly is not a function false true
+true false object function Account
+Account { log: [], owner: 'Ann', _balance: 50 } { p: { q: { r: [Object] } } } [ undefined, null, 'x' ]

@@ -1,2 +1,247 @@
-//What it has of its own isn't written yet (computer languages design, stages 5 to 7): until it is, it isn't read by what programming languages share
-not yet
+/* JavaScript's own rows, over programming language.txt's. Every number is a 64-bit decimal, and what isn't one is made one
+   when it's worked with (or a text, by +): its loose sums. Its built-in functions and methods are in JavaScript library.txt.
+   Not here: regular expressions, async and await, import and export, BigInt, labels on blocks, tagged templates */
+numbers: decimals hexadecimal binary octals underscores all-decimal
+quotes: " '
+woven: ` ` ${ }
+letters: $ #
+rule: a line's end can end a statement
+rule: functions are values
+rule: every number is a decimal
+rule: letters are counted in 16 bits
+rule: what isn't there is undefined
+rule: values are shown laid out
+rule: whole-numbered names come first
+rule: names are a block's
+soft: of get set static async
+reserved: class const debugger delete export import in instanceof new super typeof void with yield enum await let
+
+remove character: '
+remove value 99: [C: character]
+remove value 15: [F: name]([A: value 1*,])
+remove action: print([X: value])<end>
+remove action: [S: step]<end>
+remove action: return [V: value]<end>
+remove step: [V: value]
+action: <not { function class let>[S: step]<end> = S
+action: return <here>[V: value]<end> = give-back(V)
+action: throw <here>[V: value]<end> = throw-error(V)
+action: do [A: statement] while ([Q: value])<end> = do-then-while(A, Q)
+action: for ([I: opening] [Q: test] [S: ending]) [A: statement] = for-loop(I, Q, S, A)
+action: for ([X: each] of [V: value 1]) [A: statement] = for-each(X, V, A)
+action: for ([X: each] in [V: value]) [A: statement] = for-each-name(X, V, A)
+action: switch ([X: value]) <A: labelled*> = choose-by-value(X, A...)
+action: break<end> = stop-loop
+action: break<end> = stop-choosing
+action: break <here>[N: name]<end> = stop-loop-named(N)
+action: continue <here>[N: name]<end> = next-round-of(N)
+action: [N: name]: [A: action] = loop-named(N, A)
+action: try [A: guarded] catch ([E: pattern]) [B: guarded] finally [C: guarded] = try-and-catch(A, when-caught(E, B), finally-do(C))
+action: try [A: guarded] catch ([E: pattern]) [B: guarded] = try-and-catch(A, when-caught(E, B))
+action: try [A: guarded] catch [B: guarded] finally [C: guarded] = try-and-catch(A, when-caught(any-kind, B), finally-do(C))
+action: try [A: guarded] catch [B: guarded] = try-and-catch(A, when-caught(any-kind, B))
+action: try [A: guarded] finally [C: guarded] = try-and-catch(A, finally-do(C))
+guarded: <S: action> = S
+guarded: <S: statement*> = block-of(S...)
+opening: [D: declarations]; = D
+opening: [S: step]; = S
+opening: ; = do-nothing
+test: [Q: value]; = Q
+test: ; = always-true
+ending: [S: step] = S
+ending: = do-nothing
+labelled: case [V: value]: = from-here(V)
+labelled: default: = from-here-otherwise
+labelled: [S: statement] = S
+each: const [X: pattern] = declare(X, constant(any-kind))
+each: let [X: pattern] = declare(X, any-kind)
+each: var [X: pattern] = declare-for-function(X, any-kind)
+each: [X: value 13] = X
+
+//Declaring
+statement: [D: declarations]<end> = D
+declarations: const [D: fixing] = D
+declarations: const [D: fixing+,] = declare-all(D...)
+declarations: let [D: declaring] = D
+declarations: let [D: declaring+,] = declare-all(D...)
+declarations: var [D: hoisting] = D
+declarations: var [D: hoisting+,] = declare-all(D...)
+fixing: [X: pattern] = [V: value 1] = declare(X, constant(any-kind), V)
+declaring: [X: pattern] = [V: value 1] = declare(X, any-kind, V)
+declaring: [X: name] = declare(X, any-kind)
+hoisting: [X: pattern] = [V: value 1] = declare-for-function(X, any-kind, V)
+hoisting: [X: name] = declare-for-function(X, any-kind)
+pattern: [X: name] = X
+pattern: "["[X: part*,]"]" = list-of(X...)
+pattern: "["[X: part+,],"]" = list-of(X...)
+pattern: "[",[X: part+,]"]" = list-of(left-out, X...)
+pattern: "[",,[X: part+,]"]" = list-of(left-out, left-out, X...)
+pattern: "["[A: part],,[X: part+,]"]" = list-of(A, left-out, X...)
+pattern: {[X: named part*,]} = object-of(X...)
+pattern: {[X: named part+,],} = object-of(X...)
+part: ...[X: pattern] = all-of(X)
+part: [X: pattern] = [V: value 1] = or-else(X, V)
+part: [X: pattern] = X
+named part: ...[X: name] = all-of(X)
+named part: [N: name] = [V: value 1] = named-pair(N, or-else(N, V))
+named part: [N: name] = named-pair(N, N)
+named part: [N: any word]: [X: pattern] = [V: value 1] = named-pair(N, or-else(X, V))
+named part: [N: any word]: [X: pattern] = named-pair(N, X)
+named part: "["[K: value 1]"]": [X: pattern] = [V: value 1] = pair-of(K, or-else(X, V))
+named part: "["[K: value 1]"]": [X: pattern] = pair-of(K, X)
+named part: [K: text]: [X: pattern] = [V: value 1] = pair-of(K, or-else(X, V))
+named part: [K: text]: [X: pattern] = pair-of(K, X)
+
+//Functions and classes
+statement: function [N: name]([P: parameter*,]) <S: statement*> = define-function(N, any-kind, takes(P...), block-of(S...))
+statement: function [N: name]([P: parameter+,],) <S: statement*> = define-function(N, any-kind, takes(P...), block-of(S...))
+statement: function* [N: name]([P: parameter*,]) <S: statement*> = define-generator(N, any-kind, takes(P...), block-of(S...))
+parameter: ...[X: pattern] = rest-parameter(X)
+parameter: [X: pattern] = [V: value 1] = parameter(X, any-kind, V)
+parameter: [X: pattern] = parameter(X, any-kind)
+statement: class [N: name] <M: classed*> = define-class(N, M...)
+statement: class [N: name] extends [B: value 15] <M: classed*> = define-class(N, under-kinds(B), M...)
+classed: ; = do-nothing
+classed: static [N: any word]([P: parameter*,]) <S: statement*> = kinds-method(N, takes(P...), block-of(S...))
+classed: static [N: any word] = [V: value 1]<end> = kinds-member(N, V)
+classed: get [N: any word]() <S: statement*> = read-by(N, block-of(S...))
+classed: set [N: any word]([P: parameter]) <S: statement*> = set-by(N, takes(P), block-of(S...))
+classed: *[N: any word]([P: parameter*,]) <S: statement*> = generating-method(N, takes(P...), block-of(S...))
+classed: [N: any word]([P: parameter*,]) <S: statement*> = method-of(N, takes(P...), block-of(S...))
+classed: [N: any word] = [V: value 1]<end> = member-starts(N, V)
+classed: [N: any word]<end> = member-starts(N)
+
+//Changing a variable
+step: [X: value 13] = [V: value 1] = set-to(X, V)
+step: [X: value 13] += [V: value 1] = change-by(loose-sum-of, X, V)
+step: [X: value 13] -= [V: value 1] = change-by(loose-difference-of, X, V)
+step: [X: value 13] *= [V: value 1] = change-by(loose-product-of, X, V)
+step: [X: value 13] /= [V: value 1] = change-by(loose-quotient-of, X, V)
+step: [X: value 13] %= [V: value 1] = change-by(loose-remainder-of, X, V)
+step: [X: value 13] **= [V: value 1] = change-by(loose-power-of, X, V)
+step: [X: value 13] |= [V: value 1] = change-by(loose-bits-in-either, X, V)
+step: [X: value 13] ^= [V: value 1] = change-by(loose-bits-in-one, X, V)
+step: [X: value 13] &= [V: value 1] = change-by(loose-bits-in-both, X, V)
+step: [X: value 13] <<= [V: value 1] = change-by(loose-bits-moved-up, X, V)
+step: [X: value 13] >>= [V: value 1] = change-by(loose-bits-moved-down, X, V)
+step: [X: value 13] >>>= [V: value 1] = change-by(loose-bits-moved-down-unsigned, X, V)
+step: [X: value 13] ||= [V: value 1] = change-by(either-true, X, V)
+step: [X: value 13] &&= [V: value 1] = change-by(both-true, X, V)
+step: [X: value 13] ??= [V: value 1] = change-by(or-if-nothing, X, V)
+step: [X: value 15]<here>++ = change-by(loose-count-up, X, 1)
+step: ++[X: value 13] = change-by(loose-count-up, X, 1)
+step: [X: value 15]<here>-- = change-by(loose-difference-of, X, 1)
+step: --[X: value 13] = change-by(loose-difference-of, X, 1)
+step: [V: value] = V
+
+//Values, tightest last
+value 0: [A: value], [B: value 1] = in-turn(A, B)
+value 1: [X: value 13] = [V: value 1] = value-after(set-to(X, V))
+value 1: [X: value 13] += [V: value 1] = value-after(change-by(loose-sum-of, X, V))
+value 1: [X: value 13] -= [V: value 1] = value-after(change-by(loose-difference-of, X, V))
+value 1: [X: value 13] *= [V: value 1] = value-after(change-by(loose-product-of, X, V))
+value 1: [X: value 13] /= [V: value 1] = value-after(change-by(loose-quotient-of, X, V))
+value 1: [X: value 13] %= [V: value 1] = value-after(change-by(loose-remainder-of, X, V))
+value 1: [X: value 13] **= [V: value 1] = value-after(change-by(loose-power-of, X, V))
+value 1: [X: value 13] |= [V: value 1] = value-after(change-by(loose-bits-in-either, X, V))
+value 1: [X: value 13] ^= [V: value 1] = value-after(change-by(loose-bits-in-one, X, V))
+value 1: [X: value 13] &= [V: value 1] = value-after(change-by(loose-bits-in-both, X, V))
+value 1: [X: value 13] <<= [V: value 1] = value-after(change-by(loose-bits-moved-up, X, V))
+value 1: [X: value 13] >>= [V: value 1] = value-after(change-by(loose-bits-moved-down, X, V))
+value 1: [X: value 13] >>>= [V: value 1] = value-after(change-by(loose-bits-moved-down-unsigned, X, V))
+value 1: [X: value 13] ||= [V: value 1] = value-after(change-by(either-true, X, V))
+value 1: [X: value 13] &&= [V: value 1] = value-after(change-by(both-true, X, V))
+value 1: [X: value 13] ??= [V: value 1] = value-after(change-by(or-if-nothing, X, V))
+value 1: [P: pattern list] = [V: value 1] = value-after(set-to(P, V))
+//x => x + 1: gives back what's after it, or does a block
+value 1: ([P: parameter*,]) => <S: statement*> = function-of(takes(P...), block-of(S...))
+value 1: ([P: parameter+,],) => <S: statement*> = function-of(takes(P...), block-of(S...))
+value 1: ([P: parameter*,]) => <not {>[V: value 1] = function-of(takes(P...), give-back(V))
+value 1: [P: bare parameter] => <S: statement*> = function-of(takes(P), block-of(S...))
+value 1: [P: bare parameter] => <not {>[V: value 1] = function-of(takes(P), give-back(V))
+bare parameter: [X: name] = parameter(X, any-kind)
+value 1: yield* [V: value 1] = give-out-all(V)
+value 1: yield <here>[V: value 1] = give-out(V)
+value 1: yield = give-out
+value 1: [Q: value 2] ? [A: value 1] : [B: value 1] = one-or-other(Q, A, B)
+value 2: [A: value] ?? [B: value] = or-if-nothing(A, B)
+value 4: [A: value] | [B: value] = loose-bits-in-either(A, B)
+value 5: [A: value] ^ [B: value] = loose-bits-in-one(A, B)
+value 6: [A: value] & [B: value] = loose-bits-in-both(A, B)
+value 7: [A: value] === [B: value] = strictly-equal-to(A, B)
+value 7: [A: value] !== [B: value] = strictly-unequal-to(A, B)
+value 7: [A: value] == [B: value] = loosely-equal-to(A, B)
+value 7: [A: value] != [B: value] = loosely-unequal-to(A, B)
+value 8: [A: value] < [B: value] = loose-less-than(A, B)
+value 8: [A: value] > [B: value] = loose-more-than(A, B)
+value 8: [A: value] <= [B: value] = loose-at-most(A, B)
+value 8: [A: value] >= [B: value] = loose-at-least(A, B)
+value 8: [A: value] in [B: value] = has-name-in(A, B)
+value 8: [A: value] instanceof [B: value] = is-made-by(A, B)
+value 9: [A: value] << [B: value] = loose-bits-moved-up(A, B)
+value 9: [A: value] >> [B: value] = loose-bits-moved-down(A, B)
+value 9: [A: value] >>> [B: value] = loose-bits-moved-down-unsigned(A, B)
+value 10: [A: value] + [B: value] = loose-sum-of(A, B)
+value 10: [A: value] - [B: value] = loose-difference-of(A, B)
+value 11: [A: value] * [B: value] = loose-product-of(A, B)
+value 11: [A: value] / [B: value] = loose-quotient-of(A, B)
+value 11: [A: value] % [B: value] = loose-remainder-of(A, B)
+value 12: [A: value 14] ** [B: value 12] = loose-power-of(A, B)
+value 13: -[A: value 13] = loose-negative-of(A)
+value 13: +[A: value 13] = loose-number-of(A)
+value 13: ~[A: value 13] = loose-bits-flipped(A)
+value 13: typeof [A: value 13] = name-of-sort(A)
+value 13: void [A: value 13] = nothing-from(A)
+value 13: delete [X: value 13] = value-after(take-away(X))
+value 13: ++[X: value 13] = value-after(change-by(loose-count-up, X, 1))
+value 13: --[X: value 13] = value-after(change-by(loose-difference-of, X, 1))
+value 14: [X: value 15]<here>++ = value-before(change-by(loose-count-up, X, 1))
+value 14: [X: value 15]<here>-- = value-before(change-by(loose-difference-of, X, 1))
+value 15: [F: value]([A: argument*,]) = call(F, A...)
+value 15: [F: value]([A: argument+,],) = call(F, A...)
+value 15: [F: value]?.([A: argument*,]) = call-if-there(F, A...)
+value 15: [A: value]"["[I: value]"]" = element-of(A, I)
+value 15: [A: value]?."["[I: value]"]" = element-if-there(A, I)
+value 15: [S: value]?.[M: any word] = member-if-there(S, M)
+value 15: ([S: number]).[M: any word] = member-of(S, M)
+value 15: [S: value].[M: any word] = member-of(S, M)
+value 15: super([A: argument*,]) = start-above(A...)
+value 15: super.[M: any word]([A: argument*,]) = call-above(M, A...)
+value 15: new [F: maker]([A: argument*,]) = make-new(F, A...)
+value 15: new [F: maker] = make-new(F)
+maker: [X: name] = X
+maker: ([X: value 0]) = X
+maker: [X: name].[M: any word] = member-of(X, M)
+argument: ...[V: value 1] = all-of(V)
+argument: [V: value 1] = V
+value 99: function ([P: parameter*,]) <S: statement*> = own-function-of(takes(P...), block-of(S...))
+value 99: function [N: name]([P: parameter*,]) <S: statement*> = own-function-of(takes(P...), block-of(S...), N)
+value 99: function* ([P: parameter*,]) <S: statement*> = own-generator-of(takes(P...), block-of(S...))
+value 99: class <M: classed*> = class-of(M...)
+value 99: class [N: name] <M: classed*> = named-class-of(N, M...)
+value 99: class [N: name] extends [B: value 15] <M: classed*> = named-class-of(N, under-kinds(B), M...)
+value 99: class extends [B: value 15] <M: classed*> = class-of(under-kinds(B), M...)
+value 99: this = this-thing
+value 99: true = always-true
+value 99: false = never-true
+value 99: null = nowhere
+value 99: "["[E: element*,]"]" = list-of(E...)
+value 99: "["[E: element+,],"]" = list-of(E...)
+element: ...[V: value 1] = all-of(V)
+element: [V: value 1] = V
+value 99: {[P: pair*,]} = object-of(P...)
+value 99: {[P: pair+,],} = object-of(P...)
+pair: ...[V: value 1] = all-of(V)
+pair: [N: name] = named-pair(N, N)
+pair: [N: any word]([P: parameter*,]) <S: statement*> = method-of(N, takes(P...), block-of(S...))
+pair: *[N: any word]([P: parameter*,]) <S: statement*> = generating-method(N, takes(P...), block-of(S...))
+pair: get [N: any word]() <S: statement*> = read-by(N, block-of(S...))
+pair: [N: any word]: [V: value 1] = named-pair(N, V)
+pair: [N: text]: [V: value 1] = pair-of(N, V)
+pair: [N: number]: [V: value 1] = pair-of(N, V)
+pair: "["[K: value 1]"]": [V: value 1] = pair-of(K, V)
+pattern list: "["[X: part*,]"]" = list-of(X...)
+pattern list: {[X: named part*,]} = object-of(X...)
+value 99: "`"[P: weaving*]"`" = woven-text(P...)
+weaving: [T: woven piece] = T
+weaving: "${"[V: value]"}" = V

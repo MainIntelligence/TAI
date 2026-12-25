@@ -1,0 +1,72 @@
+/* One language's programs said in another (Translate.h, Data/code/ways.txt), each run in both. ./tai -test into. ¶ is a new line
+     Python to C: TEXT => TEXT         what it's said as, or ! why it can't be
+     file: same/fizz.py => C Python    which languages a sample is said in; the others each say why not */
+
+//Where they do things differently, each says it its own way
+C to Python: #include <stdio.h>¶int main(void) { printf("%d %d\n", -7 / 2, -7 % 2); return 0; } => import math¶def main():¶    print(f"{math.trunc(-7 / 2)} {math.trunc(math.fmod(-7, 2))}")¶    return 0¶main()
+C to JavaScript: #include <stdio.h>¶int main(void) { printf("%d %d\n", -7 / 2, -7 % 2); return 0; } => function main() {¶  console.log(`${Math.trunc(-7 / 2)} ${-7 % 2}`);¶  return 0;¶}¶main();
+Python to C: print(-7 // 2, -7 % 3) => #include <stdio.h>¶#include <stdlib.h>¶int quotient_down(int a, int b) {¶  int q = a / b;¶  if (a % b != 0 && a < 0 != b < 0) q = q - 1;¶  return q;¶}¶int remainder_down(int a, int b) {¶  int r = a % b;¶  if (r != 0 && r < 0 != b < 0) r = r + b;¶  return r;¶}¶int main(void) {¶  printf("%d %d\n", quotient_down(-7, 2), remainder_down(-7, 3));¶  return 0;¶}
+Python to JavaScript: print(-7 // 2, -7 % 3) => console.log(Math.floor(-7 / 2), (-7 % 3 + 3) % 3);
+Python to MILang: x = 9¶print(x // 2) => int x = 9;¶print(x / 2);
+JavaScript to Python: console.log(7 / 2, -7 % 3); => import math¶print(7 / 2, math.trunc(math.fmod(-7, 3)))
+Python to JavaScript: xs = [3, 5]¶print(xs[-1]) => let xs = [3, 5];¶console.log(xs.at(-1));
+Python to C: xs = [3, 5]¶print(xs[-1], len(xs)) => #include <stdio.h>¶int main(void) {¶  int xs[2] = {3, 5};¶  printf("%d %d\n", xs[2 - 1], 2);¶  return 0;¶}
+Python to C: x = 2147483647¶x = x + 1¶print(x) => #include <stdio.h>¶int main(void) {¶  long x = 2147483647;¶  x = x + 1;¶  printf("%ld\n", x);¶  return 0;¶}
+Python to C: print(2 ** 100) => ! its whole numbers go past what C can hold
+Python to JavaScript: print(2 ** 100) => ! what I'd write prints something else
+C to Python: #include <stdio.h>¶int main(void) { unsigned x = 4294967295u; x++; printf("%u\n", x); return 0; } => def main():¶    x = 4294967295¶    x = x + 1 & 4294967295¶    print(x)¶    return 0¶main()
+C to JavaScript: #include <stdio.h>¶int main(void) { unsigned x = 3000000000u; x *= 2; printf("%u\n", x); return 0; } => function main() {¶  let x = 3000000000;¶  x = Math.imul(x, 2) >>> 0;¶  console.log(x);¶  return 0;¶}¶main();
+C to Python: #include <stdio.h>¶int main(void) { for (int i = 0; i < 3; i++) { if (i == 1) continue; printf("%d\n", i); } return 0; } => def main():¶    for i in range(3):¶        if i == 1:¶            continue¶        print(i)¶    return 0¶main()
+JavaScript to Python: console.log("5" * 2); => ! Python has no way to say loose-product-of of a text
+JavaScript to Python: console.log("5" + 2); => print(f"5{2}")
+JavaScript to Python: const xs = [10, 9, 1]; xs.sort(); console.log(xs.join(" ")); => xs = [10, 9, 1]¶xs.sort(key=lambda a: str(a))¶print(" ".join(str(x) for x in xs))
+Python to JavaScript: xs = [10, 9, 1]¶xs.sort()¶print(xs[0], xs[2]) => let xs = [10, 9, 1];¶xs.sort((a, b) => a - b);¶console.log(xs[0], xs[2]);
+Python to JavaScript: xs = []¶if not xs:¶    print("none") => let xs = [];¶if (!(xs.length > 0)) console.log("none");
+Python to JavaScript: n = {"a": 1}¶n["a"] = n.get("a", 0) + n.get("b", 5)¶print(n["a"]) => let n = new Map([["a", 1]]);¶n.set("a", (n.get("a") ?? 0) + (n.get("b") ?? 5));¶console.log(n.get("a"));
+Python to JavaScript: a, b = 1, 2¶a, b = b, a + b¶print(a, b) => let [a, b] = [1, 2];¶[a, b] = [b, a + b];¶console.log(a, b);
+Python to C: a, b = 1, 2¶a, b = b, a + b¶print(a, b) => #include <stdio.h>¶int main(void) {¶  int a = 1;¶  int b = 2;¶  int next_b = a + b;¶  a = b;¶  b = next_b;¶  printf("%d %d\n", a, b);¶  return 0;¶}
+Python to C: def f(n):¶    return 1 if n < 2 else n * f(n - 1)¶print(f(5)) => #include <stdio.h>¶int f(int n) {¶  return n < 2 ? 1 : n * f(n - 1);¶}¶int main(void) {¶  printf("%d\n", f(5));¶  return 0;¶}
+Python to JavaScript: class A:¶    def __init__(self, n):¶        self.n = n¶    def more(self):¶        return self.n + 1¶print(A(3).more()) => class A {¶  constructor(n) {¶    this.n = n;¶  }¶  more() {¶    return this.n + 1;¶  }¶}¶console.log(new A(3).more());
+Python to C: class A:¶    def __init__(self, n):¶        self.n = n¶    def more(self):¶        return self.n + 1¶print(A(3).more()) => ! a kind with doings of its own has nothing like it in C
+Python to C: print(round(2.5), 0.1 + 0.2) => ! C has no way to say rounded of a decimal
+C to C++: #include <stdio.h>¶#include <stdlib.h>¶int main(void) { int *p = malloc(4); *p = 5; printf("%d\n", *p); free(p); return 0; } => #include <stdio.h>¶#include <stdlib.h>¶int main(void) {¶  int *p = (int*)(malloc(4));¶  *p = 5;¶  printf("%d\n", *p);¶  free(p);¶  return 0;¶}
+Python to HTML: print(1) => ! what's on a page, or how it looks, isn't something to run
+Python to Zork: print(1) => ! I don't know a computer language called Zork
+Python to C: while True:¶    pass => ! it stops before its end, and how it does isn't said another way: still going after 100000000 steps
+Python to C: print(1 / 0) => ! it stops before its end, and how it does isn't said another way: ZeroDivisionError: division by zero
+Python to C: print(1 => ! line 1: at the end of the line, it needs a comparing or a going or , or )
+Python to Python: print( 1 ) => print(1)
+
+//The samples
+file: same/bank.py => JavaScript
+file: same/bubble.c => C++ JavaScript Python
+file: same/collatz.c => C++ JavaScript MILang Python
+file: same/days.c => C++ JavaScript MILang Python
+file: same/digits.js => C C++ MILang Python
+file: same/fizz.py => C C++ JavaScript MILang
+file: same/floor.py => C C++ JavaScript
+file: same/gcd.mi => C C++ JavaScript Python
+file: same/grades.js => Python
+file: same/guess.js => C C++ MILang Python
+file: same/hash.c => C++ JavaScript Python
+file: same/points.c => C++ JavaScript Python
+file: same/primes.mi => C C++ JavaScript Python
+file: same/shapes.js => Python
+file: same/stack.py => C C++ JavaScript MILang
+file: same/temps.c => C++ JavaScript Python
+file: same/words.py => JavaScript
+file: c/choices.c => C++
+file: c/decimals.c => C++
+file: c/list.c => C++ JavaScript Python
+file: c/matrix.c => C++
+file: c/numbers.c => 
+file: c/rarer.c => 
+file: c/sieve.c => C++
+file: c/words.c => C++
+file: py/numbers.py => 
+file: py/queue.py => 
+file: py/shapes.py => 
+file: py/words.py => 
+file: js/account.js => 
+file: js/lists.js => 
+file: js/loose.js => 

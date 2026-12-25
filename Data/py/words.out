@@ -1,0 +1,15 @@
+the   |  4|36.4%
+dog   |  2|18.2%
+fox   |  2|18.2%
+brown |  1|9.1%
+{3: ['the', 'fox', 'dog', 'not'], 5: ['quick', 'brown', 'jumps'], 4: ['over', 'lazy', 'does'], 6: ['sleeps']}
+{5: ['brown', 'jumps', 'quick'], 4: ['does', 'lazy', 'over'], 6: ['sleeps']}
+['b', 'd', 'f', 'j', 'l', 'n', 'o', 'q', 's', 't'] 9
+Not All Who Wander
+cba ell ['a', 'b', '', 'c'] x|
+True True 2 2
+[(1, 'a'), (2, 'b'), (3, 'c')] [('a', 1), ('b', 2)]
+"it's" 'say "hi"' 'tab\there' été 3
+1 [2, 3, 4] 5
+2 3 (1,) () [[], []] {1: (2, 3)} {1, 2, 3} {2} set()
+pi is  3.14 and 'x' a

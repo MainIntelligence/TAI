@@ -1,0 +1,222 @@
+/* What JavaScript's built-in things are called: how a line is written is told in Python library.txt. Not here: Date, regular
+   expressions, promises and timers, Symbol, typed arrays; and Math.random, as a program comes to the same each time it's run */
+calls 10000
+module console
+module Math
+module JSON
+module globalThis
+module process
+module process.stdout
+function console.log = show-line
+function console.info = show-line
+function console.debug = show-line
+function process.stdout.write = show-text
+function parseInt = whole-read
+function parseFloat = decimal-read
+function isNaN = is-nan
+function isFinite = is-finite
+function structuredClone = itself
+function Math.abs = distance-from-zero
+function Math.round = nearest-whole
+function Math.floor = whole-below
+function Math.ceil = whole-above
+function Math.trunc = whole-part-of
+function Math.sign = sign-of
+function Math.sqrt = square-root-of
+function Math.cbrt = cube-root-of
+function Math.exp = exponential-of
+function Math.expm1 = exponential-less-1
+function Math.log = logarithm-of
+function Math.log2 = logarithm-2-of
+function Math.log10 = logarithm-10-of
+function Math.log1p = logarithm-of-1-more
+function Math.sin = sine-of
+function Math.cos = cosine-of
+function Math.tan = tangent-of
+function Math.asin = arcsine-of
+function Math.acos = arccosine-of
+function Math.atan = arctangent-of
+function Math.atan2 = angle-of
+function Math.sinh = hyperbolic-sine-of
+function Math.cosh = hyperbolic-cosine-of
+function Math.tanh = hyperbolic-tangent-of
+function Math.pow = decimal-power-of
+function Math.hypot = longest-side-of
+function Math.max = most-of-numbers
+function Math.min = least-of-numbers
+function Math.imul = product-in-32-bits
+function Math.clz32 = empty-bits-before
+function JSON.stringify = data-as-text
+function JSON.parse = text-as-data
+function Number.isNaN = is-nan-itself
+function Number.isFinite = is-finite-itself
+function Number.isInteger = is-whole
+function Number.isSafeInteger = is-safely-whole
+function Number.parseFloat = decimal-read
+function Number.parseInt = whole-read
+function String.fromCharCode = letter-of-code
+function String.fromCodePoint = letter-of-code
+function Array.isArray = is-list
+function Array.from = list-made-from
+function Array.of = list-of
+function Object.keys = names-in
+function Object.values = values-in
+function Object.entries = entries-in
+function Object.fromEntries = object-from-entries
+function Object.assign = put-members-in
+function Object.freeze = itself
+function Object.is = same-value
+function Object.hasOwn = has-own-member-of
+constant undefined = undefined
+constant NaN = nan
+constant Infinity = inf
+constant Math.PI = 3.141592653589793
+constant Math.E = 2.718281828459045
+constant Math.LN2 = 0.6931471805599453
+constant Math.LN10 = 2.302585092994046
+constant Math.LOG2E = 1.4426950408889634
+constant Math.LOG10E = 0.4342944819032518
+constant Math.SQRT2 = 1.4142135623730951
+constant Math.SQRT1_2 = 0.7071067811865476
+constant Number.MAX_SAFE_INTEGER = 9007199254740991
+constant Number.MIN_SAFE_INTEGER = -9007199254740991
+constant Number.MAX_VALUE = 1.7976931348623157e308
+constant Number.MIN_VALUE = 5e-324
+constant Number.EPSILON = 2.220446049250313e-16
+constant Number.POSITIVE_INFINITY = inf
+constant Number.NEGATIVE_INFINITY = -inf
+constant Number.NaN = nan
+
+property text, list length = how-many-in
+property map, set size = how-many-in
+property function, built in, bound, kind name = name-of
+property function length = parameters-of
+property error name = kind-name-of
+method text toUpperCase = in-capitals
+method text toLowerCase = in-small-letters
+method text toLocaleUpperCase = in-capitals
+method text toLocaleLowerCase = in-small-letters
+method text trim = stripped
+method text trimStart = stripped-before
+method text trimEnd = stripped-after
+method text split = split-by
+method text replace = with-first-changed
+method text replaceAll = with-all-changed
+method text startsWith = starts-with
+method text endsWith = ends-with
+method text padStart = padded-before
+method text padEnd = padded-after
+method text repeat = repeated
+method text concat = joined-texts
+method text charAt = letter-at
+method text charCodeAt = code-at
+method text codePointAt = full-code-at
+method text substring = part-between
+method text substr = part-so-long
+method text localeCompare = which-comes-first
+method text, list slice = part-from-to
+method text, list indexOf = place-in-or-none
+method text, list lastIndexOf = last-place-in-or-none
+method text, list includes = has-in
+method text, list at = at-place
+method list push = add-last
+method list pop = take-last
+method list shift = take-first
+method list unshift = add-first
+method list splice = cut-and-put
+method list concat = joined-lists
+method list join = joined-by
+method list reverse = turn-round
+method list sort = put-in-order-by
+method list forEach = do-for-each
+method list map = each-changed
+method list filter = those-where
+method list every = all-where
+method list some = any-where
+method list find = first-where
+method list findIndex = first-place-where
+method list findLast = last-where
+method list findLastIndex = last-place-where
+method list reduce = all-into-one
+method list reduceRight = all-into-one-backwards
+method list flat = flattened
+method list flatMap = each-changed-flattened
+method list fill = fill-with
+method list, map, set keys = through-keys
+method list, map, set values = through-values
+method list, map, set entries = through-pairs
+method map get = value-for
+method map set = put-for
+method set add = add-in
+method map, set has = has-key
+method map, set delete = take-key
+method map, set clear = empty-it
+method map, set forEach = do-for-each
+method iterator next = step-on
+method decimal toFixed = with-digits
+method decimal toPrecision = with-precision
+method decimal toString = text-in-base
+method any toString = text-of-itself
+method any valueOf = itself
+method any hasOwnProperty = has-own-member
+method function, built in, bound call = called-with
+method function, built in, bound apply = called-with-list
+method function, built in, bound bind = bound-to
+
+heeds value-for 1
+heeds stripped 0
+heeds stripped-before 0
+heeds stripped-after 0
+heeds take-last 0
+heeds with-all-changed 2
+heeds place-in-or-none 2
+heeds has-key 1
+heeds add-in 1
+heeds joined-by 1
+
+kind Object of object by object-made
+kind Number under Object of decimal by number-of
+kind String under Object of text by text-of
+kind Boolean under Object of truth by truth-of
+kind Array under Object of list by list-so-long
+kind Map under Object of map by keyed-map-from
+kind Set under Object of set by set-from
+kind Function under Object of function
+kind Error under Object of error
+kind TypeError under Error
+kind RangeError under Error
+kind ReferenceError under Error
+kind SyntaxError under Error
+kind EvalError under Error
+kind URIError under Error
+
+role start = constructor
+role text = toString
+role value = valueOf
+
+error already running = TypeError: Generator is already running
+error constant = TypeError: Assignment to constant variable.
+error digits out of range = RangeError: %1 must be between 0 and 100
+error holds itself = TypeError: Converting circular structure to JSON
+error made without new = TypeError: Class constructor %1 cannot be invoked without 'new'
+error no kind to be under = TypeError: Class extends value %1 is not a constructor or null
+error no maker = TypeError: %1 is not a constructor
+error no member of nothing = TypeError: Cannot read properties of %1 (reading '%2')
+error no setting on nothing = TypeError: Cannot set properties of %1 (setting '%2')
+error no names in it = TypeError: Cannot use 'in' operator to search for '%1' in %2
+error no parts of nothing = TypeError: Cannot destructure '%1' as it is %1.
+error no part of nothing = TypeError: Cannot destructure property '%2' of '%1' as it is %1.
+error no such count = RangeError: Invalid count value: %1
+error no such length = RangeError: Invalid array length
+error no such letter = RangeError: Invalid code point
+error no such name = ReferenceError: %1 is not defined
+error no such ways = RangeError: not a whole number
+error not a function = TypeError: %1 is not a function
+error not a kind = TypeError: Right-hand side of 'instanceof' is not callable
+error not set yet = ReferenceError: Cannot access '%1' before initialization
+error not such data = SyntaxError: Unexpected token '%1' in JSON at position %2
+error not to be gone through = TypeError: %1 is not iterable
+error not to be unpacked = TypeError: %1 is not iterable
+error the most of none = TypeError: Reduce of empty array with no initial value
+error too deep = RangeError: Maximum call stack size exceeded
+error too large = RangeError: Invalid string length

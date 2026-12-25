@@ -1,2 +1,230 @@
-//What it has of its own isn't written yet (computer languages design, stages 5 to 7): until it is, it isn't read by what programming languages share
-not yet
+/* Python's own rows, over programming language.txt's. Whole numbers have no end, division goes down, and only kinds that go
+   together are worked with: its open sums. Its built-in functions, methods and modules are in Python library.txt.
+   Not here: with, match, async, decorators but property, staticmethod and classmethod, slices with commas, complex numbers */
+numbers: decimals hexadecimal binary octals underscores unlimited
+quotes: " ' """ '''
+raw texts: r R
+woven: f" " { }
+block indent: 4
+joins lines: ;
+comments: #
+remove comments: //
+remove comments: /* */
+rule: functions are values
+rule: names are a function's
+rule: letters after \ are kept
+rule: what's empty isn't so
+rule: a method is given its object
+soft: match case type __init__ setter property staticmethod classmethod
+
+remove character: '
+remove value 99: [C: character]
+remove value 15: [F: name]([A: value 1*,])
+remove action: print([X: value])<end>
+remove action: if ([Q: value]) [A: statement] else [B: statement]
+remove action: if ([Q: value]) [A: statement]
+remove action: while ([Q: value]) [A: statement]
+remove action: <S: action>
+remove action: <S: statement*>
+remove action: <end>
+remove step: [X: value 13] = [V: value 2]
+remove step: [X: value 13] += [V: value 2]
+remove step: [X: value 13] -= [V: value 2]
+remove step: [X: value 13] *= [V: value 2]
+remove step: [V: value]
+remove value 2: [A: value] || [B: value]
+remove value 3: [A: value] && [B: value]
+remove value 7: [A: value] == [B: value]
+remove value 7: [A: value] != [B: value]
+remove value 8: [A: value] < [B: value]
+remove value 8: [A: value] > [B: value]
+remove value 8: [A: value] <= [B: value]
+remove value 8: [A: value] >= [B: value]
+remove value 13: -[A: value]
+remove value 13: ![A: value]
+
+action: pass<end> = do-nothing
+action: if [Q: value 0][A: suite][B: otherwise] = if-then(Q, A, B)
+action: if [Q: value 0][A: suite] = if-then(Q, A)
+otherwise: elif [Q: value 0][A: suite][B: otherwise] = if-then(Q, A, B)
+otherwise: elif [Q: value 0][A: suite] = if-then(Q, A)
+otherwise: else[A: suite] = A
+action: while [Q: value 0][A: suite] else[B: suite] = unless-stopped(while-loop(Q, A), B)
+action: while [Q: value 0][A: suite] = while-loop(Q, A)
+action: for [X: target] in [V: value 0][A: suite] else[B: suite] = unless-stopped(for-each(X, V, A), B)
+action: for [X: target] in [V: value 0][A: suite] = for-each(X, V, A)
+action: try[A: suite][C: catching+] else[B: suite] finally[D: suite] = try-and-catch(A, C..., when-all-went(B), finally-do(D))
+action: try[A: suite][C: catching+] else[B: suite] = try-and-catch(A, C..., when-all-went(B))
+action: try[A: suite][C: catching+] finally[D: suite] = try-and-catch(A, C..., finally-do(D))
+action: try[A: suite][C: catching+] = try-and-catch(A, C...)
+action: try[A: suite] finally[D: suite] = try-and-catch(A, finally-do(D))
+catching: except [K: value 1] as [N: name][A: suite] = when-kind-caught(K, N, A)
+catching: except [K: value 1][A: suite] = when-kind-caught(K, nameless, A)
+catching: except[A: suite] = when-caught(any-kind, A)
+//what's inside: a block, or one thing on the same line
+suite: : <S: action> = S
+suite: : <S: statement+> = block-of(S...)
+suite: : [A: beside][B: beside+] = block-of(A, B...)
+suite: : <here>[A: action] = A
+beside: <here>[A: action] = A
+action: return [V: value 0]<end> = give-back(V)
+action: raise [V: value 1] from [W: value 1]<end> = throw-error(V, W)
+action: raise [V: value 1]<end> = throw-error(V)
+action: raise<end> = throw-again
+action: assert [Q: value 1], [V: value 1]<end> = has-to-be-so(Q, V)
+action: assert [Q: value 1]<end> = has-to-be-so(Q)
+action: del [X: value 15+,]<end> = take-away(X...)
+action: global [N: name+,]<end> = names-of-all(N...)
+action: nonlocal [N: name+,]<end> = names-from-round(N...)
+statement: import [M: module+,]<end> = use-modules(M...)
+statement: from [M: name] import [N: module+,]<end> = use-from-module(M, N...)
+statement: from [M: name] import ([N: module+,])<end> = use-from-module(M, N...)
+module: [N: name] as [M: name] = known-as(N, M)
+module: [N: name] = N
+
+//Functions and classes
+statement: def [N: name]([P: parameter*,]) -> [T: value 1][S: suite] = define-function(N, said-to-be(T), takes(P...), S)
+statement: def [N: name]([P: parameter*,])[S: suite] = define-function(N, any-kind, takes(P...), S)
+statement: def [N: name]([P: parameter+,],)[S: suite] = define-function(N, any-kind, takes(P...), S)
+statement: "@"property<end>def [N: name]([P: parameter])[S: suite] = read-by(N, takes(P), S)
+statement: "@"property<end>def [N: name]([P: parameter]) -> [T: value 1][S: suite] = read-by(N, takes(P), S, said-to-be(T))
+statement: "@"[M: name].setter<end>def [N: name]([P: parameter*,])[S: suite] = set-by(M, N, takes(P...), S)
+statement: "@"staticmethod<end>def [N: name]([P: parameter*,])[S: suite] = kinds-method(N, takes(P...), S)
+statement: "@"classmethod<end>def [N: name]([P: parameter*,])[S: suite] = kind-given-method(N, takes(P...), S)
+parameter: *[N: name] = rest-parameter(N)
+parameter: * = named-from-here
+parameter: **[N: name] = named-rest-parameter(N)
+parameter: [N: name]: [T: value 1] = [V: value 1] = parameter(N, said-to-be(T), V)
+parameter: [N: name]: [T: value 1] = parameter(N, said-to-be(T))
+parameter: [N: name]=[V: value 1] = parameter(N, any-kind, V)
+parameter: [N: name] = parameter(N, any-kind)
+statement: class [N: name]([B: value 1+,])[S: suite] = define-class(N, under-kinds(B...), S)
+statement: class [N: name]()[S: suite] = define-class(N, under-kinds(), S)
+statement: class [N: name][S: suite] = define-class(N, S)
+
+//Changing a variable
+step: [X: value 0] = [V: value 0] = set-to(X, V)
+step: [X: assigned][Y: assigned+][V: value 0] = set-each-to(V, X, Y...)
+assigned: [X: value 0] = = X
+step: [N: value 15]: [T: value 1] = [V: value 0] = declare(N, said-to-be(T), V)
+step: [N: value 15]: [T: value 1] = declare(N, said-to-be(T))
+step: [X: value 15] += [V: value 0] = change-by(open-sum-of, X, V)
+step: [X: value 15] -= [V: value 0] = change-by(open-difference-of, X, V)
+step: [X: value 15] *= [V: value 0] = change-by(open-product-of, X, V)
+step: [X: value 15] /= [V: value 0] = change-by(true-quotient-of, X, V)
+step: [X: value 15] //= [V: value 0] = change-by(quotient-down, X, V)
+step: [X: value 15] %= [V: value 0] = change-by(remainder-down, X, V)
+step: [X: value 15] **= [V: value 0] = change-by(open-power-of, X, V)
+step: [X: value 15] |= [V: value 0] = change-by(open-bits-in-either, X, V)
+step: [X: value 15] ^= [V: value 0] = change-by(open-bits-in-one, X, V)
+step: [X: value 15] &= [V: value 0] = change-by(open-bits-in-both, X, V)
+step: [X: value 15] <<= [V: value 0] = change-by(open-bits-moved-up, X, V)
+step: [X: value 15] >>= [V: value 0] = change-by(open-bits-moved-down, X, V)
+step: [V: value 0] = V
+target: [X: taking], [Y: taking+,] = fixed-list-of(X, Y...)
+target: [X: value 6] = X
+taking: *[X: value 6] = all-of(X)
+taking: [X: value 6] = X
+
+//Values, tightest last. A comma makes a fixed list
+value 0: [A: element], [B: element+,] = fixed-list-of(A, B...)
+value 0: [A: element], [B: element+,], = fixed-list-of(A, B...)
+value 0: [A: element], = fixed-list-of(A)
+value 0: yield from [V: value 1] = give-out-all(V)
+value 0: yield [V: value 0] = give-out(V)
+value 0: yield = give-out
+value 1: [N: name] := [V: value 1] = value-after(set-to(N, V))
+value 1: lambda [P: plain parameter+,]: [V: value 1] = function-of(takes(P...), give-back(V))
+value 1: lambda: [V: value 1] = function-of(takes(), give-back(V))
+plain parameter: *[N: name] = rest-parameter(N)
+plain parameter: **[N: name] = named-rest-parameter(N)
+plain parameter: [N: name]=[V: value 1] = parameter(N, any-kind, V)
+plain parameter: [N: name] = parameter(N, any-kind)
+value 1: [A: value 2] if [Q: value 2] else [B: value 1] = one-or-other(Q, A, B)
+value 2: [A: value] or [B: value] = either-true(A, B)
+value 3: [A: value] and [B: value] = both-true(A, B)
+value 4: not [A: value 4] = not-true(A)
+//a < b < c: each beside the next, b worked out once
+value 5: [A: value 6][B: comparing][C: comparing+] = compared-in-turn(A, B, C...)
+value 5: [A: value 6] == [B: value 6] = open-equal-to(A, B)
+value 5: [A: value 6] != [B: value 6] = open-unequal-to(A, B)
+value 5: [A: value 6] < [B: value 6] = open-less-than(A, B)
+value 5: [A: value 6] > [B: value 6] = open-more-than(A, B)
+value 5: [A: value 6] <= [B: value 6] = open-at-most(A, B)
+value 5: [A: value 6] >= [B: value 6] = open-at-least(A, B)
+value 5: [A: value 6] in [B: value 6] = is-one-of(A, B)
+value 5: [A: value 6] not in [B: value 6] = is-none-of(A, B)
+value 5: [A: value 6] is not [B: value 6] = is-not-the-same-as(A, B)
+value 5: [A: value 6] is [B: value 6] = is-the-same-as(A, B)
+comparing: == [B: value 6] = open-equal-to(B)
+comparing: != [B: value 6] = open-unequal-to(B)
+comparing: < [B: value 6] = open-less-than(B)
+comparing: > [B: value 6] = open-more-than(B)
+comparing: <= [B: value 6] = open-at-most(B)
+comparing: >= [B: value 6] = open-at-least(B)
+comparing: in [B: value 6] = is-one-of(B)
+comparing: not in [B: value 6] = is-none-of(B)
+comparing: is not [B: value 6] = is-not-the-same-as(B)
+comparing: is [B: value 6] = is-the-same-as(B)
+value 6: [A: value] | [B: value] = open-bits-in-either(A, B)
+value 7: [A: value] ^ [B: value] = open-bits-in-one(A, B)
+value 8: [A: value] & [B: value] = open-bits-in-both(A, B)
+value 9: [A: value] << [B: value] = open-bits-moved-up(A, B)
+value 9: [A: value] >> [B: value] = open-bits-moved-down(A, B)
+value 10: [A: value] + [B: value] = open-sum-of(A, B)
+value 10: [A: value] - [B: value] = open-difference-of(A, B)
+value 11: [A: value] * [B: value] = open-product-of(A, B)
+value 11: [A: value] / [B: value] = true-quotient-of(A, B)
+value 11: [A: value] // [B: value] = quotient-down(A, B)
+value 11: [A: value] % [B: value] = remainder-down(A, B)
+value 11: [A: value] @ [B: value] = matrix-product-of(A, B)
+value 13: -[A: value 13] = open-negative-of(A)
+value 13: +[A: value 13] = open-positive-of(A)
+value 13: ~[A: value 13] = open-bits-flipped(A)
+value 14: [A: value 15] ** [B: value 13] = open-power-of(A, B)
+value 15: super().__init__([A: argument*,]) = start-above(A...)
+value 15: super().[M: any word]([A: argument*,]) = call-above(M, A...)
+value 15: [F: value]([V: value 1] [G: going+]) = call(F, generator-through(V, G...))
+value 15: [F: value]([A: argument*,]) = call(F, A...)
+value 15: [F: value]([A: argument+,],) = call(F, A...)
+value 15: [A: value]"["[I: slicing]"]" = element-of(A, I)
+value 15: [S: value].[M: any word] = member-of(S, M)
+slicing: [A: bound]:[B: bound]:[C: bound] = slice-of(A, B, C)
+slicing: [A: bound]:[B: bound] = slice-of(A, B, nowhere)
+slicing: [I: value 0] = I
+bound: [V: value 1] = V
+bound: = nowhere
+argument: **[V: value 1] = all-named-of(V)
+argument: *[V: value 1] = all-of(V)
+argument: [N: name]=[V: value 1] = given-as(N, V)
+argument: [V: value 1] = V
+element: *[V: value 6] = all-of(V)
+element: [V: value 1] = V
+//[x * x for x in xs if x]
+value 99: "["[V: value 1] [G: going+]"]" = list-through(V, G...)
+value 99: {[K: value 1]: [V: value 1] [G: going+]} = map-through(K, V, G...)
+value 99: {[V: value 1] [G: going+]} = set-through(V, G...)
+value 99: ([V: value 1] [G: going+]) = generator-through(V, G...)
+going: for [X: target] in [S: value 2] = going-through(X, S)
+going: if [Q: value 2] = where-so(Q)
+value 99: True = always-true
+value 99: False = never-true
+value 99: None = nowhere
+value 99: () = fixed-list-of()
+value 99: "["[E: element*,]"]" = list-of(E...)
+value 99: "["[E: element+,],"]" = list-of(E...)
+value 99: {[P: pair*,]} = map-of(P...)
+value 99: {[P: pair+,],} = map-of(P...)
+value 99: {[E: element+,]} = set-of(E...)
+value 99: {[E: element+,],} = set-of(E...)
+pair: **[V: value 6] = all-of(V)
+pair: [K: value 1]: [V: value 1] = pair-of(K, V)
+value 99: [S: texted] [T: texted+] = texts-together(S, T...)
+texted: [S: text] = S
+texted: "f\""[P: weaving*]"\"" = woven-text(P...)
+value 99: "f\""[P: weaving*]"\"" = woven-text(P...)
+weaving: [T: woven piece] = T
+weaving: "{"[V: value 0]"}" = V
+weaving: "{"[V: value 0]"!r""}" = shown-as-code(V)
+weaving: "{"[V: value 0]"!s""}" = text-made-of(V)
+weaving: "{"[V: value 0]:[F: weaving*]"}" = by-form(V, woven-text(F...))

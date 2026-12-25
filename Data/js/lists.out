@@ -1,0 +1,30 @@
+Ann..  31 [ 'fr' ]
+Ben..  25 []
+Cy...  40 [ 'de', 'en' ]
+{ en: [ 'Ann', 'Ben' ], fr: [ 'Cy' ] } [ 'en', 'fr' ] 2
+Ann & Cy 96
+{ age: 26, langs: [ 'en' ], 'home town': 'Lyon' } 26 { name: 'Ben', langs: [ 'en' ], 'home town': 'Lyon' } true true undefined
+Map(2) { 'b' => 2, 'c' => 3 } Set(4) { 'm', 'i', 's', 'p' } 2 false 4 misp [ 'b', 'c' ]
+b 2
+c 3
+1
+2
+x
+[ 1, 4, 7 ] { value: 0, done: false } { value: 1, done: false } { value: 2, done: false } { value: undefined, done: true }
+0 6 15 9
+[ 1, 2, [ 3, [ 4 ] ] ] [ 3, 4 ] true -1 [ 0, 1, 4 ]
+[ 2, 3 ] [ 5, 4, 'c', 'b', 'a', 1 ] 4 [ 5, 4, 'c', 'b', 'a', 1 ]
+{"a":[1,"x",null],"b":{"c":true}} w [
+  1,
+  {
+    "a": 2
+  }
+]
+[ 'a', 'b', 'c' ] E c xxx t a_bX 2
+[
+  { name: 'Ann', age: 31, langs: [ 'en', 'fr' ] },
+  { name: 'Ben', age: 25, langs: [ 'en' ] },
+  { name: 'Cy', age: 40, langs: [ 'fr', 'de', 'en' ] }
+]
+7 1
+2 { up: [Function: up], value: [Getter] }

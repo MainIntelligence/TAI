@@ -1524,7 +1524,10 @@ COMPUTER LANGUAGES (docs/superpowers/specs/2026-12-24-computer-languages-design.
   (World.h WHAT SERVES). Checked against Chromium: about 38000 made-up broken pages make the same tree but for framesets and a page cut off inside <? ;
   22 real pages give the same title, text, headings and links but for the PROBLEMs below, and read back the same from HTML and from
   English; 6000 addresses and 5000 selectors; pages made to break it, under the address and undefined-behavior checkers, no error
- -Stage 7: JavaScript and Python
+ DONE 2026-12-25: stage 7: JavaScript and Python (Data/code/JavaScript.txt, Python.txt, their library files; Loose.h, Values.h, Does.h, Big.h:
+  values that know their kind), one program said in another language (Translate.h, Data/code/ways.txt; Tai::TranslateCode; -translate-code;
+  Data/into.txt, Data/same) and explained in English and French (lang/<lang>/programs.txt VALUES OF ANY KIND). Checked against node, python3,
+  gcc and g++: the samples print the same, and so do all 59 translations of them that are given, run by the real ones
  -Stage 8: lessons sent as programs between minds that trust one another
  PROBLEM: is C valid C++? is about the languages (almost always); one program is asked about by Tai::ValidCode, not yet in conversation
  PROBLEM: a language told of whose name WordNet has as a word is that word when words are looked up: Zed the letter, Rust the oxide
@@ -1543,7 +1546,6 @@ COMPUTER LANGUAGES (docs/superpowers/specs/2026-12-24-computer-languages-design.
  PROBLEM: explaining: steps are written only in their own set forms (Code.h TONGUES), not as any English that means the same; a program can't
   be asked about in conversation yet (what does this program do?)
  PROBLEM: explaining: an arm of a match that's only a declaration can't be said; why a program stopped is in English in French too
- PROBLEM: a language with sum-of (no end to its numbers) can be read but not run past what's known to be exact: Python's numbers (stage 7)
  PROBLEM: written in another language, a program's comments are lost (their places are the first language's)
  PROBLEM: wrapping-sum-of can't be said where only sum-of is known, though it's a kind of it: how much that matters depends on the numbers (stage 7)
  PROBLEM: blank lines aren't kept, nor a statement on several lines where indentation marks blocks
@@ -1558,3 +1560,11 @@ COMPUTER LANGUAGES (docs/superpowers/specs/2026-12-24-computer-languages-design.
   and @scope are taken as always so
  PROBLEM: what serves: which languages and tools are for something is by one purpose at a time: a page with red text and a button needs two; asked in
   English only
+ PROBLEM: Python: not here: with, match, async, decorators but property, staticmethod and classmethod, slices with commas, complex numbers,
+  f"{x=}", several parents of a class, files; split() goes by spaces only; an error's wording is sometimes not python3's (a key that can't be
+  one, json); a set made by ^ may be shown in another order
+ PROBLEM: JavaScript: not here: regular expressions, async, import, BigInt, Symbol, Date, Math.random, tagged texts, static { }; members put on a
+  list, holes in a list, {...'hi'}, this in a plain function, and a function told in a block used outside it aren't as node has them
+ PROBLEM: translating: shown to print the same for the one run a program has, not for every way it could go; comments and #define's names are
+  lost; classes and maps have no way into C and MILang, unions none into C++
+ PROBLEM: explaining: what a JavaScript or Python function gives back isn't worked out with letters, only its steps and what's printed; 1e999 has no words

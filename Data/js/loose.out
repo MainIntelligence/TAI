@@ -1,0 +1,17 @@
+12 12 3 2 1 NaN  1,2 [object Object]
+true false true false false true true
+3.5 -3.5 -1 1 Infinity -Infinity NaN 9007199254740992 0.30000000000000004
+5 -7 -2147483648 4294967295 -2147483648 1e+21 1e-7 123456789012345680000 -0 [ -0 ]
+object undefined undefined number string function object
+true true false false true false
+or 0  undefined yes true false
+3
+1 undefined 3
+[ 0, 1, 2 ]
+[ 3, 3, 3 ] 8 5
+three
+four
+1 1
+2 1
+15 2 [ 1, 10, 2, 3 ] [ 1, 2, 3, 10 ]
+6 undefined 42 NaN 0 3.14 ff 3.14

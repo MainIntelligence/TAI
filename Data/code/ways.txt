@@ -1,0 +1,422 @@
+/* How what one language says is said in another that has no such thing (Translate.h). Meanings, not text, and no language is
+   named: which one's being written shows in what it can say, and in the rules it goes by.
+     MEANING = MEANING where ...      tried in order, a way marked first: even if the language could say the meaning as it is
+     capital letters: what's in it (X... all that's left); it: the whole. $i: a name nobody uses yet; "x", 1: as they are
+     where: X is KIND, X isn't KIND, X is never below 0 (shown so), X goes below 0 (it did), X is simple (a name or a number,
+     no matter how often it's worked out), to RULE, to no RULE, from RULE, from no RULE; and between
+     alike: concepts that are the same for the kinds told, each language having its own
+     helper: a function written in MILang, had in any language as this one says it, for a doing it has no way to do */
+
+/******************** NUMBERS ***********************/
+//What has a size and no sign goes round at its end
+//...a product before it's too big to be exact
+first: goes-round-32(product-of(A, B)) = loose-bits-moved-down-unsigned(product-in-32-bits(A, B), 0)
+first: back-to-32(product-of(A, B)) = product-in-32-bits(A, B)
+first: bits-moved-down(X, N) = loose-bits-moved-down-unsigned(X, N) where X is with no sign
+first: goes-round-32(X) = loose-bits-moved-down-unsigned(X, 0)
+goes-round-32(X) = open-bits-in-both(X, 4294967295)
+goes-round-16(X) = bits-in-both(X, 65535)
+goes-round-8(X) = bits-in-both(X, 255)
+goes-round-64(X) = open-bits-in-both(X, 18446744073709551615) where to no every number is a decimal
+goes-round-64(X) = X
+back-to-32(X) = loose-bits-in-either(X, 0)
+back-to-32(X) = open-difference-of(open-bits-in-one(open-bits-in-both(X, 4294967295), 2147483648), 2147483648)
+back-to-8(X) = difference-of(bits-in-one(bits-in-both(X, 255), 128), 128)
+back-to-16(X) = difference-of(bits-in-one(bits-in-both(X, 65535), 32768), 32768)
+back-to-64(X) = X
+
+alike: sum-of open-sum-of loose-sum-of kinded-sum-of wrapping-sum-of loose-count-up where numbers
+alike: difference-of open-difference-of loose-difference-of kinded-difference-of wrapping-difference-of where numbers
+alike: product-of open-product-of loose-product-of kinded-product-of wrapping-product-of where numbers
+alike: negative-of open-negative-of loose-negative-of kinded-negative-of wrapping-negative-of where numbers
+alike: power-of open-power-of loose-power-of where numbers
+alike: less-than open-less-than loose-less-than kinded-less-than where numbers
+alike: more-than open-more-than loose-more-than kinded-more-than where numbers
+alike: at-most open-at-most loose-at-most kinded-at-most where numbers
+alike: at-least open-at-least loose-at-least kinded-at-least where numbers
+alike: open-less-than loose-less-than where texts
+alike: open-more-than loose-more-than where texts
+alike: open-at-most loose-at-most where texts
+alike: open-at-least loose-at-least where texts
+alike: open-equal-to strictly-equal-to where plain values
+alike: open-unequal-to strictly-unequal-to where plain values
+alike: equal-to open-equal-to strictly-equal-to loosely-equal-to kinded-equal-to where numbers
+alike: unequal-to open-unequal-to strictly-unequal-to loosely-unequal-to kinded-unequal-to where numbers
+alike: loosely-equal-to open-equal-to strictly-equal-to where texts
+alike: loosely-unequal-to open-unequal-to strictly-unequal-to where texts
+alike: bits-in-either open-bits-in-either loose-bits-in-either kinded-bits-in-either where whole numbers
+alike: bits-in-one open-bits-in-one loose-bits-in-one kinded-bits-in-one where whole numbers
+alike: bits-in-both open-bits-in-both loose-bits-in-both kinded-bits-in-both where whole numbers
+alike: bits-moved-up open-bits-moved-up loose-bits-moved-up kinded-bits-moved-up where whole numbers
+alike: bits-moved-down open-bits-moved-down loose-bits-moved-down kinded-bits-moved-down where whole numbers
+alike: bits-flipped open-bits-flipped loose-bits-flipped kinded-bits-flipped where whole numbers
+//What isn't so of kinds that hold others: these are only ever the very same one
+is-the-same-as(X, Y) = strictly-equal-to(X, Y)
+is-not-the-same-as(X, Y) = strictly-unequal-to(X, Y)
+strictly-equal-to(X, nowhere) = is-the-same-as(X, nowhere)
+strictly-unequal-to(X, nowhere) = is-not-the-same-as(X, nowhere)
+loosely-equal-to(X, nowhere) = is-the-same-as(X, nowhere)
+loosely-unequal-to(X, nowhere) = is-not-the-same-as(X, nowhere)
+kinded-equal-to(X, nowhere) = is-the-same-as(X, nowhere)
+kinded-unequal-to(X, nowhere) = is-not-the-same-as(X, nowhere)
+kinded-equal-to(X, nowhere) = strictly-equal-to(X, nowhere)
+kinded-unequal-to(X, nowhere) = strictly-unequal-to(X, nowhere)
+strictly-equal-to(X, Y) = is-the-same-as(X, Y)
+strictly-unequal-to(X, Y) = is-not-the-same-as(X, Y)
+equal-to(X, nowhere) = is-the-same-as(X, nowhere)
+kinded-equal-to(X, Y) = is-the-same-as(X, Y) where X isn't number
+kinded-unequal-to(X, Y) = is-not-the-same-as(X, Y) where X isn't number
+kinded-equal-to(X, Y) = strictly-equal-to(X, Y) where X isn't number
+kinded-unequal-to(X, Y) = strictly-unequal-to(X, Y) where X isn't number
+
+//Dividing: toward zero, down, or exactly
+kinded-quotient-of(A, B) = true-quotient-of(A, B) where it is decimal
+kinded-quotient-of(A, B) = quotient-toward-zero(A, B) where it is whole
+quotient-toward-zero(A, B) = kinded-quotient-of(A, B) where A is whole and B is whole
+quotient-toward-zero(A, B) = quotient-down(A, B) where A is never below 0 and B is never below 0
+//a decimal keeps 53 bits of a number: past that, only whole ones will do
+quotient-toward-zero(A, B) = one-or-other(less-than(product-of(A, B), 0), negative-of(quotient-down(negative-of(A), B)), quotient-down(A, B)) where A is past 53 bits and A is simple and B is simple and to no every number is a decimal
+quotient-toward-zero(A, B) = whole-part-of(true-quotient-of(A, B))
+true-quotient-of(A, B) = loose-quotient-of(A, B) where A is number and B is number
+true-quotient-of(A, B) = kinded-quotient-of(A, B) where A is decimal
+true-quotient-of(A, B) = kinded-quotient-of(A, B) where B is decimal
+true-quotient-of(A, B) = kinded-quotient-of(converted-to(decimal-64, A), B)
+loose-quotient-of(A, B) = quotient-down(A, B) where it is whole and A is whole and B is whole and to no numbers have sizes
+loose-quotient-of(A, B) = quotient-toward-zero(A, B) where it is whole and A is whole and B is whole
+loose-quotient-of(A, B) = true-quotient-of(A, B)
+first: whole-below(loose-quotient-of(A, B)) = quotient-down(A, B) where A is whole and B is whole
+first: whole-below(true-quotient-of(A, B)) = quotient-down(A, B) where A is whole and B is whole
+first: whole-part-of(loose-quotient-of(A, B)) = quotient-toward-zero(A, B) where A is whole and B is whole
+first: whole-of(true-quotient-of(A, B)) = quotient-toward-zero(A, B) where A is whole and B is whole
+quotient-down(A, B) = quotient-toward-zero(A, B) where A is never below 0 and B is never below 0
+quotient-down(A, B) = whole-below(loose-quotient-of(A, B)) where to no numbers have sizes
+quotient-down(A, B) = whole-below(kinded-quotient-of(A, B)) where it is decimal
+helpers in: MILang
+helper quotient-down: int quotient_down(int a, int b) { int q = a / b; if (a % b != 0 && (a < 0) != (b < 0)) { q = q - 1; } return q; }
+//What's left over: with the first's sign, or the second's
+kinded-remainder-of(A, B) = remainder-toward-zero(A, B)
+remainder-toward-zero(A, B) = kinded-remainder-of(A, B) where A is whole and B is whole
+remainder-toward-zero(A, B) = loose-remainder-of(A, B)
+remainder-toward-zero(A, B) = remainder-down(A, B) where A is never below 0 and B is never below 0
+remainder-toward-zero(A, B) = one-or-other(less-than(A, 0), negative-of(remainder-down(negative-of(A), distance-from-zero(B))), remainder-down(A, distance-from-zero(B))) where A is past 53 bits and A is simple and to no every number is a decimal
+remainder-toward-zero(A, B) = whole-part-of(decimal-remainder-of(A, B)) where A is whole and B is whole
+remainder-toward-zero(A, B) = decimal-remainder-of(A, B)
+loose-remainder-of(A, B) = remainder-toward-zero(A, B)
+decimal-remainder-of(A, B) = loose-remainder-of(A, B)
+remainder-down(A, B) = remainder-toward-zero(A, B) where A is never below 0 and B is never below 0
+remainder-down(A, B) = loose-remainder-of(loose-sum-of(loose-remainder-of(A, B), B), B) where B is simple
+helper remainder-down: int remainder_down(int a, int b) { int r = a % b; if (r != 0 && (r < 0) != (b < 0)) { r = r + b; } return r; }
+open-power-of(A, B) = whole-part-of(decimal-power-of(A, B)) where it is whole
+open-power-of(A, B) = decimal-power-of(A, B)
+decimal-power-of(A, B) = loose-power-of(A, B)
+decimal-power-of(A, B) = open-power-of(A, B)
+loose-power-of(A, B) = open-power-of(A, B)
+//Made whole
+converted-to-whole(X) = X where X is whole
+converted-to-whole(X) = whole-part-of(X)
+whole-part-of(X) = X where X is whole
+whole-part-of(X) = whole-of(X) where X is decimal
+whole-part-of(X) = converted-to(whole-kind, X)
+whole-of(X) = X where X is whole
+whole-of(X) = whole-read(X, 10) where X is text
+whole-of(X) = one-or-other(X, 1, 0) where X is truth
+whole-of(X) = whole-part-of(X)
+whole-read(X) = whole-of(X) where X is text
+whole-read(X, 10) = whole-of(X)
+number-of(X) = X where X is number
+number-of(X) = decimal-of(X)
+decimal-of(X) = X where X is number
+decimal-of(X) = number-of(X)
+decimal-read(X) = decimal-of(X)
+truth-of(X) = not-true(not-true(X))
+first: whole-below(X) = X where X is whole
+first: whole-above(X) = X where X is whole
+first: whole-below(X) = converted-to(whole-kind, as-it-is(whole-below(X))) where to numbers have sizes and X is decimal and it is whole
+first: whole-above(X) = converted-to(whole-kind, as-it-is(whole-above(X))) where to numbers have sizes and X is decimal and it is whole
+decimal-below(X) = whole-below(X)
+decimal-above(X) = whole-above(X)
+nearest-whole(X) = whole-below(sum-of(X, 0.5)) where X is never below 0
+loose-number-of(X) = X where X is number
+loose-number-of(X) = decimal-of(X) where X is text
+open-positive-of(X) = X where X is number
+distance-from-zero(X) = one-or-other(less-than(X, 0), negative-of(X), X) where X is simple
+decimal-distance(X) = distance-from-zero(X)
+first: distance-from-zero(X) = decimal-distance(X) where X is decimal and to numbers have sizes
+sign-of(X) = one-or-other(more-than(X, 0), 1, one-or-other(less-than(X, 0), negative-of(1), 0)) where X is simple
+most-of(X, given-as(key, function-of(takes(parameter(P, any-kind)), give-back(E)))) = all-into-one(as-list(X), function-of(takes(parameter($a, any-kind), parameter($b, any-kind)), give-back(one-or-other(more-than(E:P=$b, E:P=$a), $b, $a)))) where E is number
+least-of(X, given-as(key, function-of(takes(parameter(P, any-kind)), give-back(E)))) = all-into-one(as-list(X), function-of(takes(parameter($a, any-kind), parameter($b, any-kind)), give-back(one-or-other(less-than(E:P=$b, E:P=$a), $b, $a)))) where E is number
+most-of(X, Y) = most-of-numbers(X, Y)
+most-of(X, Y, Z) = most-of-numbers(X, Y, Z)
+least-of(X, Y) = least-of-numbers(X, Y)
+least-of(X, Y, Z) = least-of-numbers(X, Y, Z)
+most-of(X) = most-of-numbers(all-of(X)) where X is list
+least-of(X) = least-of-numbers(all-of(X)) where X is list
+most-of-numbers(X, Y) = most-of(X, Y)
+most-of-numbers(X, Y, Z) = most-of(X, Y, Z)
+least-of-numbers(X, Y) = least-of(X, Y)
+least-of-numbers(X, Y, Z) = least-of(X, Y, Z)
+most-of-numbers(all-of(X)) = most-of(X)
+least-of-numbers(all-of(X)) = least-of(X)
+most-of(X, Y) = one-or-other(more-than(Y, X), Y, X) where X is simple and Y is simple
+least-of(X, Y) = one-or-other(less-than(Y, X), Y, X) where X is simple and Y is simple
+whole-square-root-of(X) = whole-below(square-root-of(X))
+rounded(X, N) = decimal-of(with-digits(X, N))
+helper greatest-common-divisor-of: int greatest_common_divisor(int a, int b) { while (b != 0) { int r = a % b; a = b; b = r; } if (a < 0) { a = 0 - a; } return a; }
+helper least-common-multiple-of: int least_common_multiple(int a, int b) { int x = a; int y = b; while (y != 0) { int r = x % y; x = y; y = r; } int m = a / x * b; if (m < 0) { m = 0 - m; } return m; }
+helper factorial-of: int factorial_of(int n) { int f = 1; for (int i = 2; i <= n; i++) { f *= i; } return f; }
+
+/******************** SO OR NOT ***********************/
+always-true = 1
+never-true = 0
+is-so(X) = more-than(how-many-in(X), 0) where to no what's empty isn't so and X is list
+is-so(X) = more-than(how-many-in(X), 0) where to no what's empty isn't so and X is map
+is-so(X) = more-than(how-many-in(X), 0) where to no what's empty isn't so and X is set
+is-so(X) = is-not-the-same-as(X, nowhere) where to what's empty isn't so and X is list
+is-so(X) = X
+or-if-nothing(X, Y) = one-or-other(is-the-same-as(X, nowhere), Y, X) where X is simple
+one-or-other(Q, 1, 0) = Q where X is nothing
+is-nan(X) = unequal-to(X, X) where X is simple
+
+/******************** TEXTS ***********************/
+number-of-character(X) = code-of-letter(X)
+code-of-letter(X) = code-at(X, 0)
+letter-of-code(code-of-letter(X)) = X
+letter-of-code(code-at(X, I)) = letter-at(X, I)
+code-at(S, I) = code-of-letter(element-of(S, I))
+code-at-or-0(S, I) = or-if-nan(code-at(S, I), 0)
+or-if-nan(X, Y) = either-true(X, Y)
+first: code-at-or-0(S, I) = one-or-other(less-than(I, how-many-in(S)), code-of-letter(element-of(S, I)), 0) where to no what isn't there is undefined and I is simple
+letter-at(S, I) = element-of(S, I)
+text-of(X) = X where X is text
+helper text-length: int text_length(const char *s) { int n = 0; while (s[n] != 0) { n++; } return n; }
+helper text-order: int text_order(const char *a, const char *b) { int i = 0; while (a[i] != 0 && a[i] == b[i]) { i++; } return a[i] - b[i]; }
+how-many-in(X) = text-length(X) where X is text and to kinds are told
+//Before, the same as or after another, as a number
+text-order(A, B) = difference-of(converted-to-whole(open-more-than(A, B)), converted-to-whole(open-less-than(A, B))) where to no what isn't there is undefined and A is simple and B is simple
+text-order(A, B) = one-or-other(open-less-than(A, B), negative-of(1), one-or-other(open-more-than(A, B), 1, 0)) where A is simple and B is simple
+first: equal-to(text-order(A, B), 0) = open-equal-to(A, B)
+first: unequal-to(text-order(A, B), 0) = open-unequal-to(A, B)
+first: less-than(text-order(A, B), 0) = open-less-than(A, B)
+first: more-than(text-order(A, B), 0) = open-more-than(A, B)
+open-equal-to(A, B) = equal-to(text-order(A, B), 0) where A is text and B is text
+open-unequal-to(A, B) = unequal-to(text-order(A, B), 0) where A is text and B is text
+open-less-than(A, B) = less-than(text-order(A, B), 0) where A is text and B is text
+open-more-than(A, B) = more-than(text-order(A, B), 0) where A is text and B is text
+strictly-equal-to(A, B) = open-equal-to(A, B) where A is text and B is text
+strictly-unequal-to(A, B) = open-unequal-to(A, B) where A is text and B is text
+capital-of-code(X) = code-of-letter(in-capitals(letter-of-code(X)))
+small-of-code(X) = code-of-letter(in-small-letters(letter-of-code(X)))
+text-of(X) = text-of-itself(X)
+text-of-itself(X) = text-of(X)
+texts-together(X...) = woven-text(X...)
+first: open-sum-of(A, B) = loose-sum-of(A, B) where A is text and B is text
+loose-sum-of(A, B) = open-sum-of(A, B) where A is text and B is text
+joined-texts(A, B) = open-sum-of(A, B)
+open-product-of(X, N) = repeated(X, N) where X is text
+open-product-of(N, X) = repeated(X, N) where X is text
+repeated(X, N) = open-product-of(X, N)
+is-one-of(X, S) = has-in(S, X) where S is text
+is-one-of(X, S) = has-in(S, X) where S is list
+is-one-of(X, S) = has-key(S, X) where S is map
+is-one-of(X, S) = has-key(S, X) where S is set
+is-none-of(X, S) = not-true(is-one-of(X, S))
+has-in(S, X) = is-one-of(X, S)
+has-key(S, X) = is-one-of(X, S)
+has-name-in(X, S) = is-one-of(X, S)
+has-own-member(S, X) = is-one-of(X, S)
+split-by(X, "") = list-from(X)
+split-by(X, S) = words-of(X, S)
+words-of(X, S) = split-by(X, S)
+words-of(X) = those-where(split-by(X, " "), function-of(takes(parameter($w:text, any-kind)), give-back(open-unequal-to($w, ""))))
+lines-of(X) = split-by(X, "\n")
+join-them(S, X) = joined-by(X, S)
+joined-by(X, S) = join-them(S, X) where X is a list of texts
+joined-by(X, S) = join-them(S, generator-through(text-of($x), going-through($x, X)))
+with-a-capital(X) = open-sum-of(in-capitals(letter-at(X, 0)), in-small-letters(part-from-to(X, 1))) where X is simple
+padded-with-zeros(X, N) = padded-before(X, N, "0")
+padded-before(X, N, " ") = padded-before(X, N)
+with-digits(X, N) = by-form(X, woven-text(".", N, "f"))
+text-as-code(X) = data-as-text(X) where X is number
+
+/******************** LISTS ***********************/
+//Of a known length, all of it the same
+filled-list(X, N) = open-product-of(list-of(X), N) where X is plain
+filled-list(X, N) = list-through(X, going-through($i, range-of(N))) where to no what isn't there is undefined
+filled-list(X, N) = fill-with(list-so-long(N), X) where X is plain
+filled-list(X, N) = list-made-from(object-of(named-pair(length, N)), function-of(takes(), give-back(X)))
+first: open-product-of(list-of(X), N) = filled-list(X, N) where to what isn't there is undefined
+open-product-of(X, N) = joined-by-flattening(filled-list(X, N)) where X is list
+fill-with(list-so-long(N), X) = filled-list(X, N)
+fill-with(make-new(Array, N), X) = filled-list(X, N)
+first: open-sum-of(A, B) = list-of(all-of(A), all-of(B)) where to what isn't there is undefined and A is list and B is list
+joined-lists(A, B) = open-sum-of(A, B) where B is list
+joined-lists(A, B) = open-sum-of(A, list-of(B))
+fixed-list-of(X...) = list-of(X...)
+list-from(X) = list-of(all-of(X))
+fixed-list-from(X) = list-of(all-of(X))
+list-made-from(X) = list-from(X)
+copy-of(X) = part-from-to(X) where X is list
+copy-of(X) = object-of(all-of(X)) where X is object
+copy-of(X) = keyed-map-from(X) where X is map
+copy-of(X) = set-from(X) where X is set
+itself(X) = X
+element-of(X, slice-of(nowhere, nowhere, nowhere)) = part-from-to(X)
+element-of(X, slice-of(A, nowhere, nowhere)) = part-from-to(X, A)
+element-of(X, slice-of(nowhere, B, nowhere)) = part-from-to(X, 0, B)
+element-of(X, slice-of(A, B, nowhere)) = part-from-to(X, A, B)
+element-of(X, slice-of(nowhere, nowhere, negative-of(1))) = turn-round(part-from-to(X)) where X is list
+element-of(X, slice-of(nowhere, nowhere, negative-of(1))) = joined-by(turn-round(list-of(all-of(X))), "") where X is text
+first: element-of(X, negative-of(N)) = element-of(X, difference-of(how-many-in(X), N)) where X is list and to kinds are told
+first: element-of(X, I) = at-place(X, I) where X is list and I goes below 0 and to what isn't there is undefined
+first: element-of(X, I) = at-place(X, I) where X is text and I goes below 0 and to what isn't there is undefined
+at-place(X, I) = element-of(X, I)
+part-from-to(X) = element-of(X, slice-of(nowhere, nowhere, nowhere))
+part-from-to(X, A) = element-of(X, slice-of(A, nowhere, nowhere))
+part-from-to(X, 0, B) = element-of(X, slice-of(nowhere, B, nowhere))
+part-from-to(X, A, B) = element-of(X, slice-of(A, B, nowhere))
+part-between(X, A) = element-of(X, slice-of(A, nowhere, nowhere))
+part-between(X, A, B) = element-of(X, slice-of(A, B, nowhere))
+take-last(X, 0) = take-first(X)
+take-first(X) = take-last(X, 0)
+add-first(X, V) = put-at(X, 0, V)
+put-at(X, 0, V) = add-first(X, V)
+put-at(X, I, V) = cut-and-put(X, I, 0, V)
+add-all(X, Y) = add-last(X, all-of(Y))
+sum-over(X) = all-into-one(X, function-of(takes(parameter($a:number, any-kind), parameter($b:number, any-kind)), give-back(sum-of($a, $b))), 0)
+all-into-one(X, function-of(takes(parameter(A, any-kind), parameter(B, any-kind)), give-back(sum-of(A, B))), 0) = sum-over(X)
+all-into-one(X, function-of(takes(parameter(A, any-kind), parameter(B, any-kind)), give-back(sum-of(A, B))), S) = sum-over(X, S)
+all-into-one(X, function-of(takes(parameter(A, any-kind), parameter(B, any-kind)), give-back(product-of(A, B))), 1) = product-over(X)
+each-changed(X, function-of(takes(parameter(P, any-kind)), give-back(E))) = list-through(E, going-through(P, X))
+each-changed(X, function-of(takes(parameter(P, any-kind), parameter(I, any-kind)), give-back(E))) = list-through(E, going-through(fixed-list-of(I, P), numbered(X)))
+each-changed(X, F) = list-through(call(F, $x), going-through($x, X))
+those-where(X, function-of(takes(parameter(P, any-kind)), give-back(Q))) = list-through(P, going-through(P, X), where-so(Q))
+those-where(X, F) = list-through($x, going-through($x, X), where-so(call(F, $x)))
+all-where(X, function-of(takes(parameter(P, any-kind)), give-back(Q))) = all-so(generator-through(Q, going-through(P, X)))
+any-where(X, function-of(takes(parameter(P, any-kind)), give-back(Q))) = any-so(generator-through(Q, going-through(P, X)))
+first-where(X, function-of(takes(parameter(P, any-kind)), give-back(Q))) = next-of(generator-through(P, going-through(P, X), where-so(Q)), nowhere)
+list-through(P, going-through(P, X)) = as-list(X) where X is map
+list-through(P, going-through(P, X)) = list-of(all-of(X))
+list-through(P, going-through(P, X), where-so(Q)) = those-where(as-list(X), function-of(takes(parameter(P, any-kind)), give-back(Q)))
+list-through(E, going-through(P, range-of(N))) = list-made-from(object-of(named-pair(length, N)), function-of(takes(parameter($_, any-kind), parameter(P, any-kind)), give-back(E)))
+list-through(E, going-through(P, range-of(A, B))) = list-made-from(object-of(named-pair(length, difference-of(B, A))), function-of(takes(parameter($_, any-kind), parameter(P, any-kind, A)), give-back(E))) where P is nothing
+list-through(E, going-through(P, X)) = each-changed(as-list(X), function-of(takes(parameter(P, any-kind)), give-back(E)))
+list-through(E, going-through(P, X), where-so(Q)) = each-changed(those-where(as-list(X), function-of(takes(parameter(P, any-kind)), give-back(Q))), function-of(takes(parameter(P, any-kind)), give-back(E)))
+as-list(X) = X where X is list
+as-list(X) = list-of(all-of(through-keys(X))) where X is map and from no what isn't there is undefined and to what isn't there is undefined
+as-list(range-of(N)) = list-of(all-of(through-keys(list-so-long(N))))
+as-list(range-of(A, B)) = list-made-from(object-of(named-pair(length, difference-of(B, A))), function-of(takes(parameter($_, any-kind), parameter($i, any-kind)), give-back(sum-of(A, $i))))
+as-list(X) = list-of(all-of(X))
+list-of(all-of(range-of(X...))) = as-list(range-of(X...))
+first: list-from(range-of(X...)) = as-list(range-of(X...))
+generator-through(E, G...) = list-through(E, G...) where to what isn't there is undefined
+set-through(E, G...) = set-from(list-through(E, G...))
+map-through(K, V, G...) = keyed-map-from(list-through(list-of(K, V), G...))
+sum-over(generator-through(E, G...)) = sum-over(list-through(E, G...))
+all-so(generator-through(E, going-through(P, X))) = all-where(as-list(X), function-of(takes(parameter(P, any-kind)), give-back(E)))
+any-so(generator-through(E, going-through(P, X))) = any-where(as-list(X), function-of(takes(parameter(P, any-kind)), give-back(E)))
+most-of(generator-through(E, G...)) = most-of-numbers(all-of(list-through(E, G...)))
+least-of(generator-through(E, G...)) = least-of-numbers(all-of(list-through(E, G...)))
+join-them(S, generator-through(E, G...)) = joined-by(list-through(E, G...), S)
+//In order: numbers by how great they are, texts by their letters
+first: in-order(X) = in-order(through-keys(X)) where X is map and to what isn't there is undefined
+in-order(X) = put-in-order-by(list-of(all-of(X)), function-of(takes(parameter($a:number, any-kind), parameter($b:number, any-kind)), give-back(difference-of($a, $b)))) where X is a list of numbers
+in-order(X) = put-in-order-by(list-of(all-of(X))) where X is a list of texts
+in-order(X, given-as(reverse, always-true)) = put-in-order-by(list-of(all-of(X)), function-of(takes(parameter($a:number, any-kind), parameter($b:number, any-kind)), give-back(difference-of($b, $a)))) where X is a list of numbers
+in-order(X, given-as(key, function-of(takes(parameter(P, any-kind)), give-back(E)))) = put-in-order-by(list-of(all-of(X)), function-of(takes(parameter($a:number, any-kind), parameter($b:number, any-kind)), give-back(difference-of(E:P=$a, E:P=$b)))) where E is number
+in-order(X, given-as(key, function-of(takes(parameter(P, any-kind)), give-back(negative-of(E))))) = put-in-order-by(list-of(all-of(X)), function-of(takes(parameter($a:number, any-kind), parameter($b:number, any-kind)), give-back(difference-of(E:P=$b, E:P=$a)))) where E is number
+put-in-order(X) = put-in-order-by(X, function-of(takes(parameter($a:number, any-kind), parameter($b:number, any-kind)), give-back(difference-of($a, $b)))) where X is a list of numbers
+put-in-order(X) = put-in-order-by(X) where X is a list of texts
+put-in-order(X, given-as(reverse, always-true)) = put-in-order-by(X, function-of(takes(parameter($a:number, any-kind), parameter($b:number, any-kind)), give-back(difference-of($b, $a)))) where X is a list of numbers
+put-in-order-by(X) = put-in-order(X) where X is a list of texts
+put-in-order-by(list-of(all-of(X)), function-of(takes(parameter(A, any-kind), parameter(B, any-kind)), give-back(difference-of(A, B)))) = in-order(X)
+put-in-order-by(X, function-of(takes(parameter(A, any-kind), parameter(B, any-kind)), give-back(difference-of(A, B)))) = put-in-order(X)
+put-in-order-by(X, function-of(takes(parameter(A, any-kind), parameter(B, any-kind)), give-back(difference-of(B, A)))) = put-in-order(X, given-as(reverse, always-true))
+put-in-order-by(X, function-of(takes(parameter(A, any-kind), parameter(B, any-kind)), give-back(difference-of(E, F)))) = put-in-order(X, given-as(key, function-of(takes(parameter(A, any-kind)), give-back(E)))) where F is E with A as B
+put-in-order-by(X, function-of(takes(parameter(A, any-kind), parameter(B, any-kind)), give-back(difference-of(F, E)))) = put-in-order(X, given-as(key, function-of(takes(parameter(A, any-kind)), give-back(negative-of(E))))) where F is E with A as B
+put-in-order-by(X) = put-in-order(X, given-as(key, function-of(takes(parameter($a, any-kind)), give-back(text-of($a))))) where from what isn't there is undefined
+put-in-order-by(X, F) = put-in-order(X, given-as(key, by-comparing(F)))
+numbered(X) = through-pairs(X) where X is list
+numbered(X) = through-pairs(list-of(all-of(X)))
+through-pairs(X) = numbered(X) where X is list
+through-pairs(X) = pairs-of(X)
+pairs-of(X) = through-pairs(X)
+through-keys(X) = keys-of(X) where X is map
+keys-of(X) = through-keys(X)
+through-values(X) = values-of(X) where X is map
+values-of(X) = through-values(X)
+names-in(X) = list-from(X)
+values-in(X) = list-from(values-of(X))
+entries-in(X) = list-from(pairs-of(X))
+backwards(X) = turn-round(list-of(all-of(X)))
+is-list(X) = is-of-kind(X, list)
+
+/******************** MAPS AND SETS ***********************/
+map-of() = keyed-map-from()
+map-of(P...) = keyed-map-from(list-of(P...))
+object-of(P...) = map-of(P...)
+keyed-map-from() = map-of()
+keyed-map-from(X) = map-from(X)
+map-from(X) = keyed-map-from(X)
+map-from() = keyed-map-from()
+set-of(X...) = set-from(list-of(X...))
+named-pair(N, V) = pair-of(N, V)
+pair-of(K, V) = list-of(K, V)
+first: element-of(X, K) = value-for(X, K) where X is map and to what isn't there is undefined
+value-for(X, K, D) = or-if-nothing(value-for(X, K), D)
+or-if-nothing(value-for(X, K), D) = value-for(X, K, D)
+either-true(value-for(X, K), D) = value-for(X, K, D) where D is number
+put-for(X, K, V) = set-to(element-of(X, K), V)
+take-from-set(X, V) = take-key(X, V)
+take-from-set-if-there(X, V) = take-key(X, V)
+take-key(X, V) = take-from-set-if-there(X, V) where X is set
+take-key(X, V) = take-value-for(X, V, nowhere) where X is map
+set-with-all(X, Y) = set-from(list-of(all-of(X), all-of(Y)))
+open-bits-in-either(X, Y) = set-from(list-of(all-of(X), all-of(Y))) where X is set
+open-bits-in-both(X, Y) = set-from(those-where(list-of(all-of(X)), function-of(takes(parameter($v, any-kind)), give-back(has-key(Y, $v))))) where X is set
+open-difference-of(X, Y) = set-from(those-where(list-of(all-of(X)), function-of(takes(parameter($v, any-kind)), give-back(not-true(has-key(Y, $v)))))) where X is set
+
+/******************** THINGS OF THE PROGRAM'S OWN ***********************/
+make-new(K, X...) = call(K, X...) where K is a kind
+call(K, X...) = make-new(K, X...) where K is a kind
+//What a thing's own method does, where a language has no name for it
+open-sum-of(A, B) = call(member-of(A, add), B) where A is thing
+open-difference-of(A, B) = call(member-of(A, take), B) where A is thing
+open-product-of(A, B) = call(member-of(A, times), B) where A is thing
+open-equal-to(A, B) = call(member-of(A, equal), B) where A is thing
+open-less-than(A, B) = call(member-of(A, less), B) where A is thing
+how-many-in(X) = call(member-of(X, count)) where X is thing
+is-of-kind(X, K) = is-made-by(X, K) where K is a kind
+is-made-by(X, K) = is-of-kind(X, K)
+//What went wrong
+first: member-of(E, message) = text-of(E) where E is an error and to no what isn't there is undefined
+member-of(E, message) = text-of(E) where E is an error
+first: text-of(E) = member-of(E, message) where E is an error and to what isn't there is undefined
+first: member-of(kind-of(E), __name__) = member-of(member-of(E, constructor), name) where to what isn't there is undefined
+kind-name-of(E) = member-of(kind-of(E), __name__)
+member-of(kind-of(E), __name__) = kind-name-of(E)
+name-of(kind-of(E)) = kind-name-of(E)
+errors: Error = Exception
+errors: NotImplementedError = Error
+errors: RangeError = ValueError
+errors: ReferenceError = NameError
+
+/******************** AS IT'S SHOWN ***********************/
+//Told of what isn't shown the same by both: so or not, decimals that come out whole, what holds others
+shown(X) = one-or-other(X, "True", "False") where X is truth and from what's empty isn't so
+shown(X) = one-or-other(X, "true", "false") where X is truth and from what isn't there is undefined
+shown(X) = one-or-other(X, 1, 0) where X is truth
+shown(X) = with-digits(X, 1) where X is a whole decimal
+shown(X) = one-or-other(is-whole(X), with-digits(X, 1), X) where X is decimal and X is sometimes whole and to what isn't there is undefined and X is simple
+shown(X) = one-or-other(open-equal-to(X, whole-of(X)), whole-of(X), X) where X is decimal and X is sometimes whole and from what isn't there is undefined and X is simple
+shown(X) = X where X is decimal
+shown(X) = one-or-other(X, X, "None") where X is nothing and to no what's empty isn't so
+shown(nowhere) = "None" where from what's empty isn't so
+shown(nowhere) = "null" where from what isn't there is undefined
+shown(X) = "[]" where X is an empty list
+shown(X) = woven-text("[", joined-by(X, ", "), "]") where X is list and X is a list of whole numbers and from what's empty isn't so and to no numbers have sizes
+shown(X) = woven-text("[", joined-by(each-changed(X, function-of(takes(parameter($t, any-kind)), give-back(woven-text("'", $t, "'")))), ", "), "]") where X is list and X is a list of texts and from what's empty isn't so and to no numbers have sizes
+shown(X) = woven-text("(", joined-by(X, ", "), ")") where X is fixed list and X is a list of whole numbers and X is more than one and from what's empty isn't so and to no numbers have sizes
+shown(X) = woven-text("{", joined-by(X, ", "), "}") where X is set and X is a list of whole numbers and from what's empty isn't so and to no numbers have sizes
+shown(X) = woven-text("[ ", joined-by(X, ", "), " ]") where X is list and X is a list of whole numbers and X is a short list and from what isn't there is undefined and to no numbers have sizes
+shown(X) = woven-text("[ ", joined-by(each-changed(X, function-of(takes(parameter($t, any-kind)), give-back(woven-text("'", $t, "'")))), ", "), " ]") where X is list and X is a list of texts and X is a short list and from what isn't there is undefined and to no numbers have sizes
+helper print-whole: void print_whole(int n) { if (n < 0) { print("-"); n = 0 - n; } if (n > 9) { print_whole(n / 10); } char c = 48 + n % 10; print(c); }

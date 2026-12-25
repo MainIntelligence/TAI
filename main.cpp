@@ -16,6 +16,7 @@
    tai -html text               a proof as a web page (TeX, typeset by MathJax)
    tai -code LANG FILE [LANG2]                     a program's meaning, and the program written from it (in LANG2)
    tai -run LANG FILE [-list]                      runs a program, on a machine it can't get out of (-list: its instructions first)
+   tai -translate-code LANG FILE LANG2             the program said in another language, tried to print the same (Translate.h)
    tai -language NAME                              a computer language: what it's for and how it's built
    tai -language-for "describing web pages"        the computer languages for a purpose
    tai -simplify [-tex|-text|-ascii|-words] text   the last expression in normal form, told definitions and laws first
@@ -55,8 +56,8 @@ struct Tally {
   }
 };
 
-/* Tests in parts, run at once (test.sh): ./tai -test SECTION runs one section (parse mirror tree api say flavor
-   translate learn stories world), ./tai -test world 2/8 every 8th line of its file from the 2nd: each line starts afresh */
+/* Tests in parts, run at once (test.sh): ./tai -test SECTION runs one section (parse mirror tree code run into
+   explain web api learn say flavor translate stories world), ./tai -test world 2/8 every 8th line of its file from the 2nd: each line starts afresh */
 static int shardAt = 0, shards = 1;
 bool Mine(int k) { return k % shards == shardAt; }
 
@@ -82,14 +83,23 @@ void RunParseTests(const std::string& path, bool verbose, Tally& t) {
 static std::string Folder(const std::string& file) { const size_t e = file.rfind('/'); return e == std::string::npos ? "." : file.substr(0, e); }
 //A test's language, after its mode: run C: ... ("" if it says none)
 static std::string TestLang(std::string& mode) { const size_t s = mode.find(' '); if (s == std::string::npos) { return ""; } const std::string l = mode.substr(s + 1); mode.resize(s); return l; }
-//C's sample programs: name, text, what gcc's own prints
-static std::vector<std::array<std::string, 3>> CSamples(const std::string& dir) {
-  std::vector<std::array<std::string, 3>> out;
+//The sample programs of a folder: what language each is in goes by its ending; out: what gcc, python3 or node prints of it
+struct Sample { std::string name, lang, src, out, from; };
+static std::vector<Sample> Samples(const std::string& dir, const std::vector<std::string>& folders) {
+  static const std::map<std::string, std::string> langs = {{".c", "C"}, {".mi", "MILang"}, {".py", "Python"}, {".js", "JavaScript"}};
+  std::vector<Sample> out;
   auto all = [](const std::filesystem::path& p) { std::ifstream f(p); std::stringstream ss; ss << f.rdbuf(); return ss.str(); };
-  for (const auto& f : std::filesystem::directory_iterator(dir + "/c")) { if (f.path().extension() == ".c") { auto o = f.path(); out.push_back({f.path().string(), all(f.path()), all(o.replace_extension(".out"))}); } }
-  std::ranges::sort(out);
+  for (const std::string& d : folders) {
+    for (const auto& f : std::filesystem::directory_iterator(dir + "/" + d)) {
+      const auto l = langs.find(f.path().extension().string());
+      auto o = f.path();
+      if (l != langs.end()) { out.push_back({f.path().string(), l->second, all(f.path()), all(o.replace_extension(".out")), dir + "/" + d}); }
+    }
+  }
+  std::ranges::sort(out, {}, &Sample::name);
   return out;
 }
+static const std::vector<std::string> SAMPLES = {"c", "py", "js", "same"};
 /* Data/code.txt: programs read into their meaning and written back (Code.h), and MILang's own benchmarks */
 void RunCodeTests(const std::string& dir, Tai& tai, Tally& t) {
   std::ifstream in(dir + "/code.txt");
@@ -152,11 +162,11 @@ void RunCodeTests(const std::string& dir, Tai& tai, Tally& t) {
     const std::string plain = tai.WriteCode("MILang", p);
     t.Check(p.term && bare(back) == bare(ss.str()) && !plain.empty(), "code: " + f.path().string() + " comes back the same but for spacing", p.err + tai.err + "\n" + back);
   }
-  for (const auto& [name, src, out] : CSamples(dir)) {
-    Program p = tai.ReadCode("C", src, dir + "/c");
-    const std::string back = tai.WriteCode("C", p);
+  for (const auto& [name, lang, src, out, from] : Samples(dir, SAMPLES)) {
+    Program p = tai.ReadCode(lang, src, from);
+    const std::string back = tai.WriteCode(lang, p);
     p.marks.clear();
-    const std::string plain = tai.WriteCode("C", p);
+    const std::string plain = tai.WriteCode(lang, p);
     t.Check(p.term && bare(back) == bare(src) && !plain.empty(), "code: " + name + " comes back the same but for spacing", p.err + tai.err + "\n" + back);
   }
   auto nest = [&](const std::string& a, const std::string& m, const std::string& b, int n) { std::string s = m; for (int i = 0; i < n; i++) { s = a + s + b; } return s; };
@@ -164,6 +174,48 @@ void RunCodeTests(const std::string& dir, Tai& tai, Tally& t) {
   const Program d1 = tai.ReadCode("MILang", "x = " + nest("(", "1", ")", 200) + ";"), d2 = tai.ReadCode("MILang", nest("if (a) { ", "x = 1;", " } else y = 2;", 60)), d3 = tai.ReadCode("MILang", "x = " + nest("(", "1", ")", 100000) + ";"), d4 = tai.ReadCode("MILang", "x = " + nest("", "1", " + 1", 100000) + ";");
   const double secs = double(std::clock() - t0) / CLOCKS_PER_SEC;
   t.Check(d1.term && d2.term && !d3.term && d3.err == "it's nested too deep to read" && !d4.term && secs < 2, "code: deep nesting", d1.err + " | " + d2.err + " | " + d3.err + " | " + std::to_string(secs) + " s");
+}
+
+/* Data/into.txt: programs said again in another language (Translate.h), and tried
+     Python to C: TEXT => TEXT         what it's said as, or ! why it can't be
+     file: same/fizz.py => C Python    which languages a sample is said in; the others each say why not. What each prints is as the sample's .out */
+void RunIntoTests(const std::string& dir, Tai& tai, Tally& t) {
+  std::ifstream in(dir + "/into.txt");
+  if (!in) { t.Check(false, "can't open " + dir + "/into.txt"); return; }
+  auto lines = [](std::string s) { for (size_t p; (p = s.find("¶")) != std::string::npos;) { s.replace(p, 2, "\n"); } return s; };
+  auto marked = [](std::string s) { while (s.ends_with("\n")) { s.pop_back(); } for (size_t p; (p = s.find('\n')) != std::string::npos;) { s.replace(p, 1, "¶"); } return s; };
+  const std::vector<Sample> all = Samples(dir, SAMPLES);
+  std::set<std::string> had;
+  bool note = false;
+  int k = 0;
+  for (std::string line; std::getline(in, line);) {
+    if (note || line.starts_with("/*")) { note = line.find("*/") == std::string::npos; continue; }
+    const size_t c = line.find(':'), arrow = line.substr(0, c).ends_with("to JavaScript") ? line.find(" => ") : line.rfind(" => ");  //(a, b) => a - b
+    if (line.empty() || line.starts_with("//") || c == std::string::npos || (arrow == std::string::npos && !line.ends_with(" =>"))) { continue; }
+    const std::string mode = line.substr(0, c), src = CodeLang::Trim(line.substr(c + 1, (arrow == std::string::npos ? line.size() - 3 : arrow) - c - 1)), want = arrow == std::string::npos ? "" : CodeLang::Trim(line.substr(arrow + 4));
+    if (mode == "file") { had.insert(dir + "/" + src); }
+    if (!Mine(k++)) { continue; }
+    std::string got;
+    if (mode == "file") {
+      const auto s = std::ranges::find(all, dir + "/" + src, &Sample::name);
+      if (s == all.end()) { t.Check(false, "no sample " + src); continue; }
+      const Program p = tai.ReadCode(s->lang, s->src, s->from);
+      for (const std::string l : {"C", "C++", "JavaScript", "MILang", "Python"}) {
+        if (l == s->lang) { continue; }
+        const CodeInAnother o = tai.TranslateCode(p, l);
+        if (o.text.empty()) { if (o.why.empty()) { got += " " + l + "?"; } continue; }
+        const mach::Ran r = tai.RunCode(tai.ReadCode(l, o.text, s->from));
+        got += (got.empty() ? "" : " ") + l + (r.ok && r.out == s->out ? "" : "(prints something else)");
+      }
+    }
+    else {
+      const size_t to = mode.find(" to ");
+      const CodeInAnother o = tai.TranslateCode(tai.ReadCode(mode.substr(0, to), lines(src)), mode.substr(to + 4));
+      got = o.text.empty() ? "! " + o.why : marked(o.text);
+    }
+    t.Check(got == want, "into: " + line.substr(0, 100), "want: " + want + "\n  got:  " + got);
+  }
+  for (const Sample& s : all) { if (!had.contains(s.name)) { t.Check(false, "into.txt says nothing of " + s.name); } }
 }
 
 /* Data/run.txt: programs run on the machine (Program.h, Machine.h); MILang's benchmarks, their answers from the original
@@ -215,13 +267,13 @@ void RunExplainTests(const std::string& dir, Tai& tai, Tally& t) {
   }
   for (const char* l : {"en", "fr"}) {
     tai.Language(l);
-    for (const auto& [name, src, out] : CSamples(dir)) {
-      const Program p = tai.ReadCode("C", src, dir + "/c");
+    for (const auto& [name, lang, src, out, from] : Samples(dir, SAMPLES)) {
+      const Program p = tai.ReadCode(lang, src, from);
       std::string err;
       Program q = tai.ReadSteps(tai.SayCode(p, err));
-      q.from = dir + "/c";
-      const std::string back = tai.WriteCode("C", q);
-      t.Check(p.term && err.empty() && p.term == tai.ReadCode("C", back, dir + "/c").term, "explain: back from " + std::string(l) + ": " + name, err + tai.err + "\n" + back);
+      q.from = from;
+      const std::string back = tai.WriteCode(lang, q);
+      t.Check(p.term && err.empty() && p.term == tai.ReadCode(lang, back, from).term, "explain: back from " + std::string(l) + ": " + name, err + tai.err + "\n" + back);
     }
   }
   tai.Language("en");
@@ -332,9 +384,9 @@ void RunRunTests(const std::string& dir, Tai& tai, Tally& t) {
     const mach::Ran r = tai.RunCode(tai.ReadCode("MILang", ss.str()));
     t.Check(r.ok && r.out == want, "run: MILang/Bench/" + name + ".mi", r.err + r.out);
   }
-  for (const auto& [name, src, out] : CSamples(dir)) {
-    const mach::Ran r = tai.RunCode(tai.ReadCode("C", src, dir + "/c"));
-    t.Check(r.ok && r.out == out, "run: " + name + " prints what it does built with gcc", r.err + r.out);
+  for (const auto& [name, lang, src, out, from] : Samples(dir, SAMPLES)) {
+    const mach::Ran r = tai.RunCode(tai.ReadCode(lang, src, from));
+    t.Check(r.ok && r.out == out, "run: " + name + " prints what it does by gcc, python3 or node", r.err + r.out);
   }
   using namespace mach;
   auto dec = [](double d) { Word w[2]; std::memcpy(w, &d, 8); return std::pair(w[0], w[1]); };
@@ -1262,7 +1314,13 @@ void RunApiTests(Tally& t, const std::string& dir) {
       tai.learned.clear();
       tai.Forget();
     }
-    {  //computer languages (TAI.h LanguageFacts, LanguageFor)
+  {  //a program in another language, what its instructions are (TAI.h TranslateCode, ListCode)
+    const Program p = tai.ReadCode("Python", "def half(n): return n // 2\nprint(half(-7))\n");
+    const CodeInAnother c = tai.TranslateCode(p, "C"), none = tai.TranslateCode(p, "HTML"), no = tai.TranslateCode(tai.ReadCode("JavaScript", "class A { }\nconsole.log(new A())"), "C");
+    t.Check(tai.RunCode(tai.ReadCode("C", c.text)).out == "-4\n" && none.text.empty() && !none.why.empty() && no.text.empty() && !no.why.empty(), "TranslateCode: a program said in another language, or why not", c.text + c.why);
+    t.Check(tai.ListCode(p).find("half(n):") != std::string::npos && !tai.ListCode(tai.ReadCode("C", "int main(void) { return 0; }")).empty() && tai.ListCode(tai.ReadCode("Python", "x =")).empty(), "ListCode", tai.ListCode(p));
+  }
+  {  //computer languages (TAI.h LanguageFacts, LanguageFor)
       std::string got;
       for (auto& [k, v] : tai.LanguageFacts("Python")) { got += k + ": " + v + "; "; }
       const auto cpp = tai.LanguageFacts("C++");  //had from C
@@ -1836,13 +1894,24 @@ int main(int argc, char** argv) {
       for (const std::string& u : p.unread) { std::cout << "(not here to read: " << u << ", so what it hides is given too)\n"; }
       return 0;
     }
+    else if (a == "-translate-code" && i + 3 < argc) {  //tai -translate-code Python file.py C: the same program in another language, if it can be; what's worth knowing of it apart
+      std::ifstream in(argv[i + 2]);
+      if (!in) { std::cerr << "can't open " << argv[i + 2] << "\n"; return 1; }
+      std::stringstream ss;
+      ss << in.rdbuf();
+      const CodeInAnother o = tai.TranslateCode(tai.ReadCode(argv[i + 1], ss.str(), Folder(argv[i + 2])), argv[i + 3]);
+      std::cout << o.text << std::flush;
+      if (o.text.empty()) { std::cerr << argv[i + 2] << ": " << o.why << "\n"; return 1; }
+      for (const std::string& n : o.notes) { std::cerr << n << "\n"; }
+      return 0;
+    }
     else if (a == "-run" && i + 2 < argc) {  //tai -run MILang file.mi [-list]: what it prints; -list: its instructions first
       std::ifstream in(argv[i + 2]);
       if (!in) { std::cerr << "can't open " << argv[i + 2] << "\n"; return 1; }
       std::stringstream ss;
       ss << in.rdbuf();
       const Program p = tai.ReadCode(argv[i + 1], ss.str(), Folder(argv[i + 2]));
-      if (i + 3 < argc && std::string(argv[i + 3]) == "-list") { mach::Code c; std::vector<int> l; if (tai.MakeCode(p, c, l).empty()) { std::cout << mach::List(c) << "\n"; } }
+      if (i + 3 < argc && std::string(argv[i + 3]) == "-list") { if (const std::string l = tai.ListCode(p); !l.empty()) { std::cout << l << "\n"; } }
       const mach::Ran r = tai.RunCode(p);
       std::cout << r.out << std::flush;
       if (!r.ok) { std::cerr << argv[i + 2] << ": " << r.err << "\n"; }
@@ -1920,6 +1989,7 @@ int main(int argc, char** argv) {
       {"tree", [&]() { RunTreeTests(t); }},
       {"code", [&]() { RunCodeTests(dir, tai, t); }},
       {"run", [&]() { RunRunTests(dir, tai, t); }},
+      {"into", [&]() { RunIntoTests(dir, tai, t); }},
       {"explain", [&]() { RunExplainTests(dir, tai, t); }},
       {"web", [&]() { RunWebTests(dir, tai, t); }},
       {"api", [&]() { RunApiTests(t, dir); }},

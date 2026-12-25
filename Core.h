@@ -20,6 +20,8 @@
   X(newline, "newline", "") \
   X(indentation, "indentation", "") \
   X(tag, "tag", "") \
+  X(typing, "typing", "") \
+  X(dynamic_typing, "dynamic typing", "") \
   X(needing, "needing", "") \
   X(style_language, "style language", "") \
   X(valid, "valid", "") \

@@ -1,0 +1,21 @@
+1 2 5 8 4
+1-2-3{} a{'x': 1} 1-2{'y': 2}
+[1, 2, 3, 4, 5]
+break [0, 'fine', 'out', 'out']
+continue [0, 'fine', 'out', 'out', 2, 'fine', 'out', 'all']
+raise [0, 'fine', 'out', "caught 'raise'", 'out', 2, 'fine', 'out', 'all']
+return [0, 'fine', 'out', 'returned']
+none [0, 'fine', 'out', 1, 'fine', 'out', 2, 'fine', 'out', 'all']
+10
+[[(0, 0), 'x'], [(1, 0), (1, 1)]] [(0, 0), (1, 0), (1, 1)]
+[2, 2, 2]
+{} False 0
+True [3, 2, 1, 0] 0 [2, 1]
+[7, 8, 9, 1, 0]
+IndexError: list index out of range
+KeyError: 'k'
+ZeroDivisionError: division by zero
+TypeError: can only concatenate str (not "int") to str
+ValueError: invalid literal for int() with base 10: 'x'
+AttributeError: 'NoneType' object has no attribute 'x'
+NameError: name 'nope' is not defined

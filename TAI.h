@@ -13,6 +13,8 @@
 #include "World.h"
 #include "Code.h"
 #include "Program.h"
+#include "Loose.h"
+#include "Translate.h"
 #include "Explain.h"
 #include "Page.h"
 #include "Math.h"
@@ -1982,10 +1984,7 @@ struct Tai {
     return n == "QUESTION" || n == "COMMAND" || Speaker::Branch(h) == "interjection" || Speaker::Branch(h) == "conjunction";
   }
 
-  static uint32_t LanguageNode(const std::string& lang) {  //the sense that's a computer language: Python, not a python
-    for (uint32_t s : tree.SensesOf(lang)) { if (CORE(computer_language) && tree.IsAnc(tree.senses[s].node, CORE(computer_language))) { return tree.senses[s].node; } }
-    return 0;
-  }
+  static uint32_t LanguageNode(const std::string& lang) { return CodeLang::Language(lang); }
 
   static bool IsPages(uint32_t n) { return n && (CodeLang::Fact(n, CORE(block_marking)) == CORE(tag) || tree.IsAnc(n, CORE(style_language))); }  //what's on a page, or how it looks: nothing that runs (Page.h)
   /* What a page gives a reader (Page.h): its title, headings, links and text as shown. address: where it's from, for its
@@ -2028,7 +2027,7 @@ struct Tai {
       return s;
     }
     if (!c.Load(dir, n)) { Fail(false, c.err); return ""; }
-    if (p.lang.empty()) { p.term = c.Named(p.term, false); }  //from steps said (ReadSteps): plus is this language's own
+    if (p.lang.empty()) { p.term = c.Named(p.term, false); if (ToValues::Loose(n)) { p.term = ToValues::Dressed(p.term, ToValues::NamesOf(c), c.said, [&](uint32_t x) { return c.HasRow(x); }); } }  //from steps said (ReadSteps): plus is this language's own, and so is what its library calls a list's length
     if (p.lang != c.name) { p.marks.clear(); }  //PROBLEM: comments are lost, their places being the first language's
     c.careful = p.lang != c.name;
     std::string s = c.WriteText(p);
@@ -2042,18 +2041,45 @@ struct Tai {
   mach::Ran RunCode(const Program& p, const mach::Limits& lim = {}) {
     mach::Ran r;
     mach::Code code;
+    dyn::Code loose;
+    dyn::Names names;
     std::vector<int> lines;
-    r.err = MakeCode(p, code, lines);
+    const bool holds = ToValues::Loose(LanguageNode(p.lang));  //which machine: whether its names can hold anything
+    r.err = holds ? MakeLoose(p, loose, names, lines) : MakeCode(p, code, lines);
     if (r.err.empty()) {
-      r = mach::Run(code, lim);
+      if (holds) { dyn::VM vm(loose, names, dyn::Doings(), lim); r = vm.Go(); }
+      else { r = mach::Run(code, lim); }
       const int line = r.at >= 0 && r.at < lines.size() ? lines[r.at] : 0;
       if (!r.ok && !r.in.empty()) { r.err = (line ? "line " + std::to_string(line) + ", " : "") + "in " + r.in + ": " + r.err; }
     }
     if (!r.err.empty()) { Fail(false, r.err); }
     return r;
   }
+  //The instructions a program is made into, a line each (./tai -run LANG FILE -list), "" if it can't be run
+  std::string ListCode(const Program& p) {
+    std::vector<int> lines;
+    mach::Code code;
+    dyn::Code loose;
+    dyn::Names names;
+    const bool holds = ToValues::Loose(LanguageNode(p.lang));
+    if (const std::string why = holds ? MakeLoose(p, loose, names, lines) : MakeCode(p, code, lines); !why.empty()) { Fail(false, why); return ""; }
+    return holds ? dyn::List(loose) : mach::List(code);
+  }
+  std::string MakeLoose(const Program& p, dyn::Code& code, dyn::Names& names, std::vector<int>& lines) {  //Loose.h
+    const uint32_t n = LanguageNode(p.lang);
+    CodeLang c;
+    if (!p.term) { return p.err.empty() ? "no program to run" : p.err; }
+    if (!c.Load(dir, n)) { return c.err; }
+    ToValues m(p, c);
+    if (!m.Make()) { return m.err; }
+    code = std::move(m.code);
+    names = std::move(m.names);
+    lines = std::move(m.lines);
+    return "";
+  }
   std::string MakeCode(const Program& p, mach::Code& code, std::vector<int>& lines, bool alone = true) {  //"", or why it can't be. alone: there's nothing more of it (C's main is here)
     const uint32_t n = LanguageNode(p.lang);
+    if (ToValues::Loose(n)) { dyn::Code l; dyn::Names names; return MakeLoose(p, l, names, lines); }
     CodeLang c;
     if (!p.term) { return p.err.empty() ? "no program to run" : p.err; }
     if (IsPages(n)) { return "there's nothing in " + p.lang + " to run: it only says " + (tree.IsAnc(n, CORE(style_language)) ? "how a page looks" : "what's on a page"); }
@@ -2095,6 +2121,26 @@ struct Tai {
     return d;
   }
 
+  /* A program said again in another language (Translate.h): what it does kept where the two do things differently, by the ways of
+     Data/code/ways.txt, and tried: both are run, and it's only given if they print the same. text: the program; why: why
+     there's none (a kind with doings of its own in C); notes: what's worth knowing of it.
+     It's shown to do the same for the one run it has, with nothing asked of whoever runs it, not for every way it could go */
+  CodeInAnother TranslateCode(const Program& p, const std::string& to) {
+    CodeInAnother o;
+    const uint32_t a = LanguageNode(p.lang), b = LanguageNode(to);
+    if (!p.term) { o.why = p.err.empty() ? "no program to translate" : p.err; }
+    else if (!b) { o.why = "I don't know a computer language called " + to; }
+    else if (IsPages(a) || IsPages(b)) { o.why = "what's on a page, or how it looks, isn't something to run"; }
+    else {
+      Ways ways;  //read afresh: what it names are the tree's concepts, and that may be another by now
+      if (!ways.Load(dir + "/code/ways.txt")) { o.why = ways.err; Fail(false, o.why); return o; }
+      o = CodeInAnother::From(dir, ways, p, a, b);
+      if (!o.text.empty() && std::ranges::any_of(p.marks, [](const CodeMark& m) { return m.what == "after" || m.what == "before" || m.what == "above"; })) { o.notes.push_back("its comments are left out"); }
+    }
+    if (!o.why.empty()) { Fail(false, o.why); }
+    return o;
+  }
+
   /* What a program does, in the language spoken (Explain.h). steps: its meaning a line a step, by that language's rows (Code.h
      TONGUES), only if they read back to the same; comes: what it comes to, a sentence each, only what was checked: what it
      prints by running it, what a function of whole numbers gives back by induction and by trying it. err: why not */
@@ -2110,7 +2156,7 @@ struct Tai {
     std::vector<CodeLang::Item> items;
     CodeLang::Defs macros;
     if (!had.Load(dir, LanguageNode(p.lang)) || !had.Whole(p, items, macros)) { return x; }
-    const bool main = had.rules.contains("starts at main");
+    const bool main = had.rules.contains("starts at main"), loose = ToValues::Loose(LanguageNode(p.lang));
     std::vector<uint32_t> outs, defs, others, all;
     bool does = false;
     for (const auto& i : items) {
@@ -2131,10 +2177,12 @@ struct Tai {
     if (does) {
       const mach::Limits lim;
       mach::Code code;
+      dyn::Code any;
+      dyn::Names names;
       std::vector<int> lines;
-      if (const std::string why = MakeCode(p, code, lines); !why.empty()) { outs.push_back(MkApp(Explain::C("cannot-run"), {Explain::Sym(Explain::Quote(why))})); }
+      if (const std::string why = loose ? MakeLoose(p, any, names, lines) : MakeCode(p, code, lines); !why.empty()) { outs.push_back(MkApp(Explain::C("cannot-run"), {Explain::Sym(Explain::Quote(why))})); }
       else {
-        const mach::Ran r = mach::Run(code, lim);
+        const mach::Ran r = loose ? dyn::VM(any, names, dyn::Doings(), lim).Go() : mach::Run(code, lim);
         const int line = r.at >= 0 && r.at < lines.size() ? lines[r.at] : 0;
         outs.push_back(Explain::Printed(r.out));
         if (!r.ok && r.steps >= lim.steps) { outs.push_back(MkApp(Explain::C("still-going"), {Explain::Sym(std::to_string(lim.steps))})); }
@@ -2148,7 +2196,7 @@ struct Tai {
     Explain e(whole);
     int fits = 0;  //the fewest bits its numbers have, where one could go past them
     for (uint32_t d : defs) {
-      if (Explain::Key(d) != "define-function") { continue; }
+      if (loose || Explain::Key(d) != "define-function") { continue; }  //PROBLEM: what a function of values of any kind gives back isn't worked out
       const uint32_t f = Explain::Args(d)[0];
       const uint32_t claim = e.Gives(CodeLang::Raw(f), [&](const std::vector<long long>& v) -> std::optional<long long> {
         std::vector<uint32_t> is = others, a = {f};
@@ -2188,7 +2236,14 @@ struct Tai {
     CodeLang t;
     if (!p.term) { err = p.err.empty() ? "no program to explain" : p.err; return ""; }
     if (!Tongue(t)) { err = t.err; return ""; }
-    return SaidIn(t, t.Named(p.term, true), err);
+    uint32_t term = p.term;
+    const uint32_t n = LanguageNode(p.lang);
+    if (n && ToValues::Loose(n)) {  //its library's doings by what they do
+      CodeLang c;
+      if (!c.Load(dir, n)) { err = c.err; return ""; }
+      term = ToValues::Plain(term, ToValues::NamesOf(c), [&](uint32_t x, bool value) { return t.HasRow(t.Named(x, true), value); });
+    }
+    return SaidIn(t, t.Named(term, true), err);
   }
   //Steps as ExplainCode says them, read as a program: write it with WriteCode in a language that can say it
   Program ReadSteps(const std::string& text) {
