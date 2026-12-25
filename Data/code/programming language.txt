@@ -4,6 +4,7 @@
      PARTS    words and marks as written, spaces as they're written ("[" and "]" in quotes); <end>, what ends a statement in
               this language; <S: action> and <S: statement*>, a block of it, marked as this language marks blocks;
               [X: value 13] a slot: a category, at least that level; [X: value*,] any number with commas between, + one at least
+              [X: value, else] only what no form of the row's own category means
      LEVEL    how tightly it binds: higher is tighter. A slot at its start is of its level, one at its end the next up
               (a - b - c is (a - b) - c), one in the middle any
      MEANING  concepts under computing, by key, over the slots; X... all of them

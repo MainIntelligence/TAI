@@ -49,6 +49,8 @@ WordNet stays as published; TAI's corrections to it live in `Data/wordnet.fix`.
 ./tai -html "..." > proof.html               # a proof as a MathJax page
 ./tai -code MILang MILang/Bench/fib.mi       # a program's meaning, and the program written back from it
 ./tai -run MILang MILang/Bench/fib.mi        # runs it, on a machine it can't get out of (-list: its instructions first)
+./tai -explain MILang MILang/Bench/fib.mi    # what it does, step by step, and what it comes to (-lang fr first: in French)
+./tai -from-steps steps.txt MILang           # steps said like that, as a program
 ./tai -language C++                          # how a computer language is built, and what it's for
 ./tai -language-for "describing web pages"    # HTML
 ./tai -simplify "(a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n). (1 2) + (3 4)"   # (4 6)
@@ -77,6 +79,7 @@ in `TAI.h`, which is the C++ API.
 | `WordNet.h` | reading WordNet on demand: looking words up, reading their definitions |
 | `Code.h`, `Data/code/` | programs: reading text into a meaning and writing it back; each language's forms are rows of data |
 | `Program.h`, `Machine.h` | programs made into instructions from their meaning, and the machine that checks and runs them |
+| `Explain.h`, `Data/lang/<language>/programs.txt` | what a program comes to, checked; how its steps are said in English and French |
 | `MILang/` | a copy of MILang, a small compiled language, to build the machine TAI thinks about programs with; not used by `tai` yet |
 | `Data/lang/<language>/` | a language's grammar: `types.txt` (word types; slashes named, their directions from grammar.txt's word order), `irregular.txt`, `morphology.txt` (word endings, read and written from one table; a / an; guessing unknown words; ordinals), `grammar.txt` (grammar words by role, verbs' finite forms, word order: read and said from the same tables) |
 | `Data/` | `dict.bin` (the dictionary tree), `notation.txt` (math symbols), `algebra.txt` (the number algebra's rules, as data), test files |
@@ -217,6 +220,11 @@ omini dor
   them. A program can only print, and can't crash TAI, run forever or touch memory outside its own: it stops, and the error
   says where (`line 4, in the program: place 3 is outside a, which has 3 (0 to 2)`). An operation the machine can't do exactly
   as it's meant is refused.
+- **Programs are explained in English and French.** `./tai -explain MILang FILE` says the steps (`While i is less than 10,
+  print i, then increase i by 1.`), then what they come to (`It prints 0 to 9.`). Steps are only given if they read back as the
+  same program, so `-from-steps` can write a program from them. What it prints is had by running it. What a function of whole
+  numbers gives back (`f(n) gives back n times (n plus 1) divided by 2 when n is at least 0, otherwise 0`) is shown by
+  induction, then tried on small numbers; what can't be shown isn't said.
 
 ## Code style
 

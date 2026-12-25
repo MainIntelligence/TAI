@@ -1,3 +1,4 @@
+#include <ctime>
 #include <chrono>
 #include <filesystem>
 #include <functional>
@@ -130,14 +131,60 @@ void RunCodeTests(const std::string& dir, Tai& tai, Tally& t) {
     t.Check(p.term && bare(back) == bare(ss.str()) && !plain.empty(), "code: " + f.path().string() + " comes back the same but for spacing", p.err + tai.err + "\n" + back);
   }
   auto nest = [&](const std::string& a, const std::string& m, const std::string& b, int n) { std::string s = m; for (int i = 0; i < n; i++) { s = a + s + b; } return s; };
-  const auto t0 = std::chrono::steady_clock::now();
+  const std::clock_t t0 = std::clock();  //its own time: other tests run beside it
   const Program d1 = tai.ReadCode("MILang", "x = " + nest("(", "1", ")", 200) + ";"), d2 = tai.ReadCode("MILang", nest("if (a) { ", "x = 1;", " } else y = 2;", 60)), d3 = tai.ReadCode("MILang", "x = " + nest("(", "1", ")", 100000) + ";"), d4 = tai.ReadCode("MILang", "x = " + nest("", "1", " + 1", 100000) + ";");
-  const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  const double secs = double(std::clock() - t0) / CLOCKS_PER_SEC;
   t.Check(d1.term && d2.term && !d3.term && d3.err == "it's nested too deep to read" && !d4.term && secs < 2, "code: deep nesting", d1.err + " | " + d2.err + " | " + d3.err + " | " + std::to_string(secs) + " s");
 }
 
 /* Data/run.txt: programs run on the machine (Program.h, Machine.h); MILang's benchmarks, their answers from the original
    compiler; and instructions given to the machine as they are */
+//Data/explain.txt: what programs do, in words (Explain.h); every program of run.txt and the benchmarks, said in each language, reads back as itself
+void RunExplainTests(const std::string& dir, Tai& tai, Tally& t) {
+  auto lines = [](std::string s) { for (size_t p; (p = s.find("¶")) != std::string::npos;) { s.replace(p, 2, "\n"); } return s; };
+  auto marked = [](std::string s) { while (s.ends_with("\n")) { s.pop_back(); } for (size_t p; (p = s.find('\n')) != std::string::npos;) { s.replace(p, 1, "¶"); } return s; };
+  std::ifstream in(dir + "/explain.txt");
+  if (!in) { t.Check(false, "can't open " + dir + "/explain.txt"); return; }
+  bool note = false;
+  for (std::string line; std::getline(in, line);) {
+    if (note || line.starts_with("/*")) { note = line.find("*/") == std::string::npos; continue; }
+    const size_t c = line.find(':'), arrow = line.rfind(" => ");
+    if (line.empty() || line.starts_with("//") || c == std::string::npos || arrow == std::string::npos) { continue; }
+    std::string mode = line.substr(0, c), got;
+    const std::string src = lines(CodeLang::Trim(line.substr(c + 1, arrow - c - 1))), want = CodeLang::Trim(line.substr(arrow + 4));
+    const bool fr = mode.ends_with(" fr");
+    if (fr) { mode.resize(mode.size() - 3); tai.Language("fr"); }
+    if (mode == "from") { const Program p = tai.ReadSteps(src); got = p.term ? tai.WriteCode("MILang", p) : "! " + p.err; if (got.empty()) { got = "! " + tai.err; } }
+    else {
+      const Tai::Explained x = tai.ExplainCode(tai.ReadCode("MILang", src));
+      got = x.steps;
+      if (mode == "comes") { got = ""; for (const std::string& s : x.comes) { got += s + "\n"; } }
+      if (!x.err.empty()) { got = "! " + x.err; }
+    }
+    if (fr) { tai.Language("en"); }
+    t.Check(marked(got) == want, "explain: " + line.substr(0, 100), "want: " + want + "\n  got:  " + marked(got));
+  }
+  std::vector<std::string> all;
+  std::ifstream runs(dir + "/run.txt");
+  for (std::string line; std::getline(runs, line);) {
+    const size_t arrow = line.rfind(" => ");
+    if (!(line.starts_with("run:") || line.starts_with("stops:")) || arrow == std::string::npos) { continue; }
+    std::string s = CodeLang::Trim(line.substr(line.find(':') + 1, arrow - line.find(':')));
+    if (s.starts_with("[")) { s = s.substr(s.find(']') + 1); }
+    all.push_back(lines(s));
+  }
+  for (const char* b : {"collatz", "fib", "loop", "particles", "sieve", "sort"}) { std::ifstream f("MILang/Bench/" + std::string(b) + ".mi"); std::stringstream ss; ss << f.rdbuf(); all.push_back(ss.str()); }
+  for (const char* l : {"en", "fr"}) {
+    tai.Language(l);
+    for (const std::string& s : all) {
+      const Program p = tai.ReadCode("MILang", s);
+      std::string err;
+      const std::string said = tai.SayCode(p, err), back = tai.WriteCode("MILang", tai.ReadSteps(said));
+      t.Check(p.term && err.empty() && (p.term == tai.ReadCode("MILang", back).term), "explain: back from " + std::string(l) + ": " + marked(s).substr(0, 80), err + marked(said) + "\n  as: " + marked(back));
+    }
+  }
+  tai.Language("en");
+}
 void RunRunTests(const std::string& dir, Tai& tai, Tally& t) {
   std::ifstream in(dir + "/run.txt");
   if (!in) { t.Check(false, "can't open " + dir + "/run.txt"); return; }
@@ -1650,6 +1697,27 @@ int main(int argc, char** argv) {
       if (!r.ok) { std::cerr << argv[i + 2] << ": " << r.err << "\n"; }
       return r.ok ? 0 : 1;
     }
+    else if ((a == "-explain" || a == "-from-steps") && i + 2 < argc) {  //tai -explain MILang file.mi: what it does, step by step, and what it comes to; -from-steps file MILang: steps said, as a program
+      const bool to = a == "-from-steps";
+      const std::string file = argv[i + (to ? 1 : 2)], lang = argv[i + (to ? 2 : 1)];
+      std::ifstream in(file);
+      if (!in) { std::cerr << "can't open " << file << "\n"; return 1; }
+      std::stringstream ss;
+      ss << in.rdbuf();
+      if (to) {
+        const Program p = tai.ReadSteps(ss.str());
+        const std::string s = p.term ? tai.WriteCode(lang, p) : "";
+        std::cout << s;
+        if (s.empty()) { std::cerr << file << ": " << (p.err.empty() ? tai.err : p.err) << "\n"; }
+        return s.empty();
+      }
+      const Tai::Explained x = tai.ExplainCode(tai.ReadCode(lang, ss.str()));
+      if (!x.err.empty()) { std::cerr << file << ": " << x.err << "\n"; }
+      if (x.steps.empty() && !x.err.empty()) { return 1; }
+      std::cout << x.steps << (x.comes.empty() ? "" : "\n");
+      for (const std::string& c : x.comes) { std::cout << c << "\n"; }
+      return 0;
+    }
     else if (a == "-language" && i + 1 < argc) {  //tai -language Python: what it's for and how it's built
       const auto fs = tai.LanguageFacts(argv[++i]);
       if (fs.empty()) { std::cerr << tai.err << "\n"; return 1; }
@@ -1701,6 +1769,7 @@ int main(int argc, char** argv) {
       {"tree", [&]() { RunTreeTests(t); }},
       {"code", [&]() { RunCodeTests(dir, tai, t); }},
       {"run", [&]() { RunRunTests(dir, tai, t); }},
+      {"explain", [&]() { RunExplainTests(dir, tai, t); }},
       {"api", [&]() { RunApiTests(t, dir); }},
       {"say", [&]() { RunSayTests(dir, tai, t); }},
       {"flavor", [&]() { RunFlavorTests(dir, tai, t); }},
