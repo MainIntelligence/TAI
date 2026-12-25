@@ -1503,6 +1503,22 @@ MORALS, STILL OPEN
  PROBLEM: the snow queen is said as the queen; its palace is Gerda's when who does it isn't known to be a she
  PROBLEM: the stories are retold in plain words: the originals' long sentences aren't tried
 LEARNING FROM THE INTERNET (docs/superpowers/specs/2026-12-25-learning-from-the-internet-design.md)
+ DONE 2026-12-25: stage 3: what to expect and what goes with what is learned by reading (Tree.h LEARNED EXPECTATIONS, Uses.h), the written lists gone; thinking
+  is interrupted by what's said (TAI.h BEING INTERRUPTED); a known word meant otherwise is looked up (TAI.h ANOTHER MEANING: the user's four bats, alone and
+  after a baseball game or a bat flying around the house); words known broadly become more specific (TAI.h BECOMING MORE SPECIFIC, -narrowed); stories
+  read by a source's word alone (-stories alone|second DIR)
+  Checked by hand, WordNet off (right / broad / wrong / nowhere): 40 more words, tried once: 24 / 9 / 5 / 2; no adjective on a wrong scale
+   wrong: more (a carrot), flower (a landform), madam (an address of a house), water (a compound of buildings), way (do, the party)
+  The stories' required questions, words from: WordNet 81 of 81; Wiktionary first, WordNet second 65; Wiktionary alone 64 (14 stories; The Snow Queen's run
+   was stopped at 4.5 GB while its words were arriving, so it isn't counted). So WordNet stays first. Wiktionary's readings were improved on these stories
+   as well, so a new story would likely do worse. Short: nests, pigs (moral), nail (moral), wolfboy (lying), lion, duckling
+  PROBLEM: a chain of words in definitions is asked for a few at a time, so a long text reaches the source's limit and waits
+  PROBLEM: shout, utter: produce a sound: isn't found to be a kind of saying, so who shouts what's not so isn't seen to lie
+  PROBLEM: use alone narrows no adjective; what was said with a word before it was narrowed isn't heard again
+  PROBLEM: terms are never freed, not even by Forget, and most are readings that lost: 2,700 to 23,000 a sentence, for one or two facts (measured: 0.5 to 3
+   MB a sentence). When words arrive the sentences that lacked them are heard again, making them all anew: the comparison's gigabytes. Free, between
+   sentences, what nothing kept points to (facts, journal, thoughts, context; the parser's memo tables emptied)
+ NEXT: stage 4 (French words), 5 (facts from articles), 6 (the loop looks things up)
  DONE 2026-12-25: stage 2: words placed by what their definitions turn on (Define.h Gist, Use; TAI.h PLACING WORDS), and nothing waits (Errand.h;
   TAI.h THE NETWORK Want, SendOut, Arrive; Live, -talk). A sentence with an unknown word is understood with a guess, and heard again when the word's come
   (Heard1.lacks, Redo); a question answered then. Which meaning: the first that fits how it was used; the entry's order is only the order they're
@@ -1515,11 +1531,8 @@ LEARNING FROM THE INTERNET (docs/superpowers/specs/2026-12-25-learning-from-the-
    wrong, of the 59: mathematics (number), week (period, the mark), moral (significance), mom (owner), product (anything) and scientist (be) (reading bugs, both
     fixed after), feel (using)
   12,796 entries damaged at random: none broke it, at most 44 ms each (unoptimized)
-  PROBLEM: a head word the tree has in one sense is taken in that one (a period of time is the punctuation mark): stage 3
-  PROBLEM: adjectives mostly go right under adjective: only a definition that names a scale (of great size) or a word on one places them on it
   PROBLEM: only the part of speech a word was heard as is learned
-  PROBLEM: the mind's own thinking still takes its time: a long parse or proof isn't interrupted by what's said meanwhile
- NEXT: stage 3: expectations and topics all learned; the user's test: I bat the bat with the bat, without batting an eye (four bats)
+  PROBLEM: a past form with no entry of its own isn't traced to its verb (John trolbed the ball: trolb isn't asked for)
  DONE 2026-12-25: stage 1: connections of our own (Crypt.h, Cert.h, Net.h: TLS 1.3, no library), sources as data (Data/sources/Wiktionary.txt,
   Source.h), entries kept in Data/mind/looked, words that are a form of one it knows, how words are said, asking for what a source needs (TAI.h THE NETWORK; -entry, -ipa,
   -sent; Data/net.txt, Data/net). Checked: 30520 cases against Python's cryptography; 33 good and bad certificates and servers of openssl; about
