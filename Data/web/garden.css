@@ -1,0 +1,6 @@
+/* The Garden Club's look */
+body { color: #222; font-family: Georgia, serif }
+h1, h2 { color: green }
+.notice { display: none !important }
+nav > ul { margin: 0 }
+a:hover { text-decoration: underline }

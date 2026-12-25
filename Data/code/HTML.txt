@@ -1,0 +1,177 @@
+/* HTML, read as a browser reads it (Markup.h). Two parts:
+     GROUP: NAMES    which elements do what; Markup.h asks by the group's name, never by an element's
+     element: PARTS = MEANING    what an element means, read both ways: its tag, the attributes that matter ([U: text] what one
+              says; a word alone, an attribute only there) and [S: part*], what's in it. The first row whose attributes are there
+              is read. An element with no row is other-part(NAME, ...); attributes no row has are kept beside the meaning */
+
+//The page itself
+whole: html
+head: head
+body: body
+in head: base basefont bgsound link meta title noscript noframes script style template
+//Nothing in them, never closed
+alone: area base basefont bgsound br col embed frame hr img input keygen link meta param source track wbr
+alone, nothing carried: param source track
+//What's in them is text: as it is, or with characters by name
+as it is: script style xmp iframe noembed noframes
+as it is, by itself: xmp
+words only: title textarea
+to the end: plaintext
+//...taken as they're found by a reader that runs no scripts
+unscripted: noscript
+//What starting one does: an open paragraph ends
+ends paragraph: address article aside blockquote center details dialog dir div dl fieldset figcaption figure footer header hgroup main menu nav ol p search section summary ul
+paragraph: p
+heading: h1 h2 h3 h4 h5 h6
+first newline dropped: pre listing
+newline dropped too: textarea
+form: form
+item: li
+items: ol ul
+entry: dd dt
+items go past: address div p
+button: button
+division: hr
+break: br
+taken as: image=img
+//Carried on: closed in the wrong place, they go on after what closed them
+carried: a b big code em font i nobr s small strike strong tt u
+carried once: a
+carried once in scope: nobr
+fenced: applet marquee object
+//Left open, these end by themselves
+may stay open: dd dt li optgroup option p rb rp rt rtc
+may stay open at the end: caption colgroup tbody td tfoot th thead tr
+//An end tag isn't looked for past these
+walls: applet caption html table td th marquee object select template
+walls math: mi mo mn ms mtext annotation-xml
+walls svg: foreignObject desc title
+special: address applet area article aside base basefont bgsound blockquote body br button caption center col colgroup dd details dir div dl dt embed fieldset figcaption figure footer form frame frameset h1 h2 h3 h4 h5 h6 head header hgroup hr html iframe img input keygen li link listing main marquee menu meta nav noembed noframes noscript object ol p param plaintext pre script search section select source style summary table tbody td template textarea tfoot th thead title tr track ul wbr xmp
+//Tables: what's in a table is in a row, in a part
+table: table
+caption: caption
+columns: colgroup
+column: col
+rows: tbody tfoot thead
+row: tr
+cell: td th
+in table too: script style template
+template: template
+script: script
+//Choosing
+select: select
+option: option
+option group: optgroup
+input: input
+ruby: ruby
+ruby base: rb rtc
+ruby text group: rtc
+ruby text: rp rt
+no place in body: frame frameset
+//Drawings and formulas: names of another kind, where /> closes
+drawing: svg
+formula: math
+formula notes: annotation-xml
+formula signs: mglyph malignmark
+leaves drawing: b big blockquote body br center code dd div dl dt em embed h1 h2 h3 h4 h5 h6 head hr i img li listing menu meta nobr ol p pre ruby s small span strong strike sub sup table tt u ul var
+leaves drawing with: font=color font=face font=size
+drawing names: altGlyph altGlyphDef altGlyphItem animateColor animateMotion animateTransform clipPath feBlend feColorMatrix feComponentTransfer feComposite feConvolveMatrix feDiffuseLighting feDisplacementMap feDistantLight feDropShadow feFlood feFuncA feFuncB feFuncG feFuncR feGaussianBlur feImage feMerge feMergeNode feMorphology feOffset fePointLight feSpecularLighting feSpotLight feTile feTurbulence foreignObject glyphRef linearGradient radialGradient textPath
+drawing attributes: attributeName attributeType baseFrequency baseProfile calcMode clipPathUnits diffuseConstant edgeMode filterUnits glyphRef gradientTransform gradientUnits kernelMatrix kernelUnitLength keyPoints keySplines keyTimes lengthAdjust limitingConeAngle markerHeight markerUnits markerWidth maskContentUnits maskUnits numOctaves pathLength patternContentUnits patternTransform patternUnits pointsAtX pointsAtY pointsAtZ preserveAlpha preserveAspectRatio primitiveUnits refX refY repeatCount repeatDur requiredExtensions requiredFeatures specularConstant specularExponent spreadMethod startOffset stdDeviation stitchTiles surfaceScale systemLanguage tableValues targetX targetY textLength viewBox viewTarget xChannelSelector yChannelSelector zoomAndPan
+formula attributes: definitionURL
+
+/* How it's shown: what isn't, what's on lines of its own, what's in a line as one thing. Styles can say otherwise */
+not shown: area base basefont datalist head link meta noembed noframes param rp script style template title
+own line: html body address article aside blockquote center details dialog dd dir div dl dt fieldset figcaption figure footer form header hgroup h1 h2 h3 h4 h5 h6 hr legend li listing main menu nav ol optgroup option p plaintext pre search section summary table caption tbody thead tfoot tr ul xmp frameset frame colgroup col
+one thing: audio button canvas embed iframe img input meter object progress select textarea video svg math
+drawing not shown: clipPath defs desc linearGradient marker mask metadata pattern radialGradient symbol title
+drawing named by: title
+spaces kept: pre listing plaintext textarea xmp
+//Where what a thing is called is told, when it has no words of its own
+named by: aria-label title
+told in language: lang
+
+//The page as a whole
+element: title = page-title
+element: meta name="description" content=D = page-description(D)
+element: meta charset=C = characters-as(C)
+element: base href=U = addresses-from(U)
+element: link rel="stylesheet" href=U = looks-from(U)
+element: link rel=R href=U = goes-with(R, U)
+element: style = looks-given
+element: script src=U = runs-file(U)
+element: script = runs-code
+element: noscript = without-running
+element: template = kept-for-later
+//Its parts
+element: header = opening-part
+element: footer = closing-part
+element: main = main-part
+element: nav = ways-around
+element: aside = side-part
+element: section = page-section
+element: article = page-article
+element: address = how-to-reach
+element: div = part-group
+//Text
+element: h1 = page-heading(1)
+element: h2 = page-heading(2)
+element: h3 = page-heading(3)
+element: h4 = page-heading(4)
+element: h5 = page-heading(5)
+element: h6 = page-heading(6)
+element: p = text-paragraph
+element: br = line-break
+element: hr = dividing-line
+element: pre = text-as-typed
+element: blockquote = quoted-part
+element: a href=U = link-to(U)
+element: b = bold-text
+element: strong = strong-text
+element: i = slanted-text
+element: em = stressed-text
+element: u = underlined-text
+element: s = struck-text
+element: small = small-text
+element: mark = marked-text
+element: sub = lowered-text
+element: sup = raised-text
+element: code = code-text
+element: q = quoted-text
+element: span = text-group
+//Lists and tables
+element: ul = bullet-list
+element: ol = numbered-list
+element: li = list-item
+element: dl = meaning-list
+element: dt = term-told
+element: dd = what-it-means
+element: table = table-of
+element: caption = table-caption
+element: thead = heading-rows
+element: tbody = rows-together
+element: tfoot = closing-rows
+element: tr = table-row
+element: th = heading-cell
+element: td = table-cell
+//Pictures and the like
+element: img src=U alt=A = picture-of(U, A)
+element: img src=U = picture-of(U)
+element: figure = figure-part
+element: figcaption = figure-caption
+element: video src=U = film-of(U)
+element: audio src=U = sound-of(U)
+element: iframe src=U = page-inside(U)
+element: svg = drawing-part
+element: math = formula-part
+//What's asked of who reads it
+element: form action=U = form-sent-to(U)
+element: form = form-part
+element: label = what-is-asked
+element: input type="submit" value=V = sending-button(V)
+element: input type=T name=N = asks-for(T, N)
+element: input name=N = asks-for(N)
+element: textarea name=N = asks-for-text(N)
+element: select name=N = asks-to-choose(N)
+element: option value=V = choice-given-as(V)
+element: option = choice-offered
+element: button = button-part

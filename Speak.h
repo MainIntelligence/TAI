@@ -1130,6 +1130,8 @@ struct Speaker {
         } else {
           s = Complement(a);
         }
+      } else if (i > 0 && T(a).k == TK::App && Arity(a) == 1 && Arg(a, 0) == args[i - 1] && BranchNode(Head(a)) == CORE(adjective) && HasType(verb, "action.objadj")) {  //made the text red
+        s = NP(Head(a));
       } else if (subj && args.size() == 1 && NodeOf(verb) == CORE(being) && IsAdjectival(a)) {  //elle est heureuse: a predicate agrees with its subject (AGREEMENT)
         s = NP(a);
         std::string agr = AgreeOf(subj), last = NP(T(a).k == TK::App ? Arg(a, 0) : a);

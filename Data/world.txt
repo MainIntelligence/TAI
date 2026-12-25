@@ -1100,7 +1100,7 @@ read:Mary is going to eat the apple. will Mary eat the apple? did Mary eat the a
 
 //Computer languages (World.h Mechanism, KindName): kinds with names of their own, what each is for, how it's built
 reply: what is Python? => Python is a programming language.
-reply: what is HTML for? => HTML is for describing web pages.
+reply: what is HTML for? => HTML is for describing web pages and making page parts.
 reply: what is C++ for? => C++ is for writing programs.
 reply: is C++ a programming language? => Yes, C++ is a programming language.
 reply: does Python use indentation? => Yes, Python uses indentation.

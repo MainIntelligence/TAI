@@ -5767,6 +5767,100 @@ struct World {
     return 0;
   }
 
+  /******************** WHAT SERVES ***********************/
+  /* What do I need to make the text red? CSS: what's for an act, though it was told of in other words. The act and a purpose
+     each come to what's done and to what (Job): making the text red is changing its color (red is a color: the dictionary's
+     names on the noun), a color is a kind of appearance, and CSS is for changing appearance. Adding a heading is making one,
+     which is a page part: HTML. A nail is hit with what's for hitting nails */
+  struct Job { uint32_t does = 0, to = 0, word = 0; };  //word: to's, when it isn't one it knows (a zorp)
+  static uint32_t ClassNoun(uint32_t adj) {  //red => color, the noun that names what red is one of; looking => appearance
+    for (uint32_t n = 1; adj && n < tree.nodes.size(); n++) {
+      const Prop* p = tree.nodes[n].live ? tree.PropOf(n, "names") : nullptr;
+      std::string bad;
+      if (p && !p->words.empty()) { if (const uint32_t c = tree.Find(p->words[0], bad); c && tree.Is(adj, c)) { return n; } }
+    }
+    return 0;
+  }
+  static Job JobOf(uint32_t act) {
+    if (T(act).k != TK::App || !IsVerb(Head(act)) || Arity(act) < 2) { return {}; }
+    Job d{NodeOf(Head(act)), 0};
+    if (Arity(act) == 3 && T(Arg(act, 3)).k == TK::App && Arity(Arg(act, 3)) == 1 && Arg(Arg(act, 3), 1) == Arg(act, 2)) {  //made so
+      uint32_t q = Head(Arg(act, 3));
+      while (T(q).k == TK::App) { q = Arg(q, 1); }  //COMPARATIVE(big)
+      return {CORE(changing), ClassNoun(NodeOf(q))};
+    }
+    if (Arity(act) != 2) { return {}; }
+    uint32_t o = Arg(act, 2);
+    if (T(o).k == TK::App && Arity(o) == 2) { o = Arg(o, Name(Head(o)) == "POSSESSIVE" ? 2 : 1); }  //the color of the text
+    if (NodeOf(Head(o)) == CORE(how)) {  //how web pages look: their appearance
+      uint32_t v = o;
+      while (T(v).k == TK::App && Arity(v) == 1 && !IsVerb(Head(v))) { v = Arg(v, 1); }
+      d.to = ClassNoun(NodeOf(Head(v)));
+      return d;
+    }
+    while (T(o).k == TK::App && Arity(o) == 1) { o = Arg(o, 1); }  //the red color
+    d.to = T(o).k == TK::Sym ? NodeOf(o) : 0;
+    d.word = T(o).k == TK::Sym ? o : 0;
+    if (d.to && tree.BranchNode(d.to) == CORE(adjective)) { d.to = ClassNoun(d.to); }  //color, the class of qualities: the noun for it
+    return d;
+  }
+  static bool IsOrMayBe(uint32_t n, uint32_t k) {  //k, or one of those that some are: pictures can be page parts
+    if (tree.Is(n, k)) { return true; }
+    for (uint32_t a : tree.Lineage(n)) { for (const Link& l : tree.nodes[a].also) { if (!l.share.None() && l.sure.Believed() && tree.Is(l.parent, k)) { return true; } } }
+    return false;
+  }
+  static bool Serves(uint32_t n, const Job& d) {
+    if (!d.does || (!d.to && !d.word)) { return false; }
+    for (const SlotEntry& sl : tree.SlotEntries(n, CORE(purpose))) {
+      if (!sl.val || !sl.sure.Believed() || sl.share.None() || T(sl.val).k != TK::App) { continue; }
+      const Job p = JobOf(Name(Head(sl.val)) == "GERUND" ? Arg(sl.val, 1) : sl.val);
+      if (p.does && tree.Is(d.does, p.does) && (d.to && p.to ? IsOrMayBe(d.to, p.to) : d.word && d.word == p.word)) { return true; }
+    }
+    return false;
+  }
+  static std::vector<uint32_t> Serving(uint32_t under, const Job& d) {  //the most general that do
+    std::vector<uint32_t> out;
+    for (uint32_t n = 1; n < tree.nodes.size() && (d.to || d.word); n++) {
+      if (!tree.nodes[n].live || n == under || !tree.Is(n, under) || Unnamed(n) || !Serves(n, d)) { continue; }
+      bool above = false;
+      for (uint32_t a = tree.nodes[n].parent; a && a != under && !above; a = tree.nodes[a].parent) { above = Serves(a, d); }
+      if (!above) { out.push_back(n); }
+    }
+    std::ranges::sort(out, {}, [](uint32_t n) { return Lower(tree.Name(n)); });
+    return out;
+  }
+  //what do I need / should I use to V?, which language do I need to V?, do I need CSS to V?, can HTML V?
+  uint32_t NeedQ(uint32_t t, bool none = false) const {  //none: asked last, when nothing else answered
+    uint32_t q = t, act = 0;
+    if (T(t).k == TK::App && Arity(t) == 2 && Name(Head(Arg(t, 1))) == "QUESTION") { q = Arg(t, 1); act = Arg(t, 2); }
+    if (Name(Head(q)) != "QUESTION" || Arity(q) != 1) { return 0; }
+    uint32_t c = Arg(q, 1);
+    const uint32_t how = NodeOf(Head(c));
+    if ((Name(Head(c)) == "PRESENT" || how == CORE(should) || how == CORE(can)) && Arity(c) == 1) { c = Arg(c, 1); } else { return 0; }
+    if (!act && T(c).k == TK::App && Arity(c) == 2 && T(Arg(c, 1)).k == TK::App && NodeOf(Head(Arg(c, 1))) == CORE(needing)) { act = Arg(c, 2); c = Arg(c, 1); }  //do I need CSS to ...?
+    if (T(c).k != TK::App || Arity(c) < 2) { return 0; }
+    uint32_t x = 0;
+    bool yesno = false;
+    if (act && (NodeOf(Head(c)) == CORE(needing) || NodeOf(Head(c)) == CORE(using_)) && Arity(c) == 2) { x = Arg(c, 2); yesno = !HasWh(x); }
+    else if (!act && how == CORE(can) && BranchNodeOf(KindWord(Arg(c, 1))) == CORE(noun)) { x = Arg(c, 1); act = c; yesno = true; }
+    if (!x) { return 0; }
+    const Job d = JobOf(act);
+    if (!d.does || (!d.to && !d.word)) { return 0; }
+    if (!yesno) {
+      const bool which = T(x).k == TK::App && Arity(x) == 1;
+      const uint32_t under = which ? NodeOf(KindWord(Arg(x, 1))) : CORE(thing);
+      std::vector<uint32_t> ks;
+      for (uint32_t n : under ? Serving(under, d) : std::vector<uint32_t>()) { ks.push_back(AKind(n)); }
+      return ks.empty() ? (none ? DontKnow() : 0) : ks.size() == 1 ? ks[0] : MkApp(W(CORE(or_)), ks);
+    }
+    const uint32_t k = NodeOf(KindWord(x));
+    if (!k || tree.SlotEntries(k, CORE(purpose)).empty()) { return 0; }
+    auto isfor = [&](uint32_t n) { return MkApp(W(CORE(being)), {AKind(n), MkApp(Word("for", "preposition"), {MkApp(MkSym(syms.Get("GERUND")), {DoneBy(act, MkSym(syms.Get("_")))})})}); };
+    if (Serves(k, d)) { return Yes(isfor(k)); }
+    for (uint32_t a = tree.nodes[k].parent; a && a != CORE(thing); a = tree.nodes[a].parent) { if (const auto ks = Serving(a, d); !ks.empty()) { return No(isfor(ks[0])); } }  //something like it does
+    return 0;
+  }
+
   /******************** VALID AS ***********************/
   /* Is what's written in one language written in another too: is C valid C++? By what's a kind of what, and what that kind
      does otherwise (its exceptions): 1 all of it (the same, or a kind of it with none), 0.95 all but its exceptions
@@ -6691,9 +6785,11 @@ struct World {
     if (uint32_t r = MoralSays(t)) { replies.push_back({t, r}); return; }  //should I laugh at someone? (MORALS)
     if (uint32_t r = MoralQ(t)) { replies.push_back({t, r}); return; }  //what is the moral of the story? (MORALS)
     if (uint32_t r = PurposeCan(t)) { replies.push_back({t, r}); return; }  //can HTML change how web pages look?
+    if (uint32_t r = NeedQ(t)) { replies.push_back({t, r}); return; }  //what do I need to make the text red? (WHAT SERVES)
     if (uint32_t r = ValidQ(t)) { replies.push_back({t, r}); return; }  //is C valid C++? (VALID AS)
     if (uint32_t r = WhichKinds(t)) { replies.push_back({t, r}); return; }  //which languages use indentation? (WHICH KINDS)
     if (uint32_t r = Story(t)) { replies.push_back({t, r}); return; }  //which pig saved his brothers? what happened first?
+    if (uint32_t r = NeedQ(t, true)) { replies.push_back({t, r}); return; }  //for nothing it knows of
     if (!ents[speaker].reference && TellPair(t)) { return; }  //when china is dropped it breaks (PAIRS)
     if ((h == "QUESTION" || h == "COMMAND") && math) {  //prove that the sum of two even numbers is even (Math.h)
       std::vector<std::string> steps = math(t);

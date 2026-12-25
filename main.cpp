@@ -226,6 +226,75 @@ void RunExplainTests(const std::string& dir, Tai& tai, Tally& t) {
   }
   tai.Language("en");
 }
+/* Data/web.txt: web pages and style sheets (Page.h) */
+void RunWebTests(const std::string& dir, Tai& tai, Tally& t) {
+  std::ifstream in(dir + "/web.txt");
+  if (!in) { t.Check(false, "can't open " + dir + "/web.txt"); return; }
+  auto lines = [](std::string s) { for (size_t p; (p = s.find("¶")) != std::string::npos;) { s.replace(p, 2, "\n"); } return s; };
+  auto marked = [](std::string s) { while (s.ends_with("\n")) { s.pop_back(); } for (size_t p; (p = s.find('\n')) != std::string::npos;) { s.replace(p, 1, "¶"); } return s; };
+  bool note = false;
+  for (std::string line; std::getline(in, line);) {
+    if (note || line.starts_with("/*")) { note = line.find("*/") == std::string::npos; continue; }
+    const size_t c = line.find(':'), arrow = line.rfind(" => ");
+    if (line.empty() || line.starts_with("//") || c == std::string::npos || arrow == std::string::npos) { continue; }
+    const std::string mode = line.substr(0, c), want = CodeLang::Trim(line.substr(arrow + 4));
+    std::string src = arrow > c + 2 ? line.substr(c + 2, arrow - c - 2) : "", got, lang = mode == "look" ? "CSS" : "HTML";
+    TypeTree saved = tree;
+    if (mode == "told") {
+      const size_t a = src.find(" | "), b = src.find(" | ", a + 3);
+      tai.Forget();
+      tai.Reply(src.substr(0, a));
+      lang = src.substr(a + 3, b - a - 3);
+      src = src.substr(b + 3);
+    }
+    src = lines(src);
+    if (mode == "tree" || mode == "look" || mode == "told") {
+      const Program p = tai.ReadCode(lang, src);
+      got = p.term ? marked(TermStr(p.term)) : "! " + p.err;
+      const std::string back = tai.WriteCode(lang, p);
+      if (p.term && tai.ReadCode(lang, back).term != p.term) { got += " but written back: " + marked(back) + " " + tai.err; }
+    } else if (mode == "page") {
+      const PageLang::Page p = tai.ReadPage(src, "http://a.org/b/c.html");
+      got = p.title;
+      for (const auto& h : p.headings) { got += " " + std::string(h.level, '#') + " " + h.text; }
+      got += " | " + marked(p.text);
+      for (const auto& l : p.links) { got += " [" + l.text + " -> " + l.url + "]"; }
+      got = CodeLang::Trim(got + p.err);
+    } else if (mode == "join") {
+      const size_t a = src.find(" | ");
+      got = Address::Join(src.substr(0, a), src.substr(a + 3));
+    } else if (mode == "needs") {
+      tai.Forget();
+      for (const std::string& r : tai.Reply(src)) { got += (got.empty() ? "" : " ") + r; }
+    } else { got = "! no such test"; }
+    t.Check(got == want, "web: " + line.substr(0, 100), "want: " + want + "\n  got:  " + got);
+    if (mode == "told" || mode == "needs") { tree = saved; tai.Forget(); }
+  }
+  //The sample: what it gives with the style sheet beside it, and what it says in both languages read back to it
+  auto all = [](const std::string& f) { std::ifstream i(f); std::stringstream ss; ss << i.rdbuf(); return ss.str(); };
+  const std::string web = dir + "/web", src = all(web + "/garden.html");
+  const PageLang::Page p = tai.ReadPage(src, "http://garden.example/club/", web), q = tai.ReadPage(src);
+  t.Check(p.title == "The Garden Club" && p.headings.size() == 3 && p.links.size() == 4 && p.links[2].url == "http://garden.example/about#us" && p.links[3].text == "A bed of tulips" && p.unread.empty() &&
+          p.text.find("Sign up") == std::string::npos && p.text.find("Tulip\tOctober") != std::string::npos, "web: garden.html: its title, headings, links and text", p.text);
+  t.Check(q.unread.size() == 1 && q.text.find("Sign up now!") != std::string::npos, "web: garden.html without its style sheet: that's told, and what it'd hide is given", q.text);
+  for (const char* l : {"en", "fr"}) {
+    tai.Language(l);
+    for (const std::string f : {"garden.html", "garden.css"}) {
+      const std::string lang = f.ends_with(".css") ? "CSS" : "HTML";
+      const Program had = tai.ReadCode(lang, all(web + "/" + f));
+      const Tai::Explained x = tai.ExplainCode(had);
+      t.Check(had.term && x.err.empty() && tai.ReadSteps(x.steps).term == had.term, "web: " + f + " said in " + l + " and read back", x.err + x.steps);
+    }
+  }
+  tai.Language("en");
+  //Pages with no end to them: read, and soon
+  for (const auto& [what, one] : std::vector<std::pair<std::string, std::string>>{{"deep", "<div>"}, {"bold in bold", "<b>"}, {"links and tables", "<a href=x><table>"}, {"half a mark", "<"}, {"names", "&am"}, {"comments", "<!--"}, {"forms", "<p><b><i>"}}) {
+    std::string s;
+    for (int i = 0; i < 20000; i++) { s += one; }
+    t.Check(tai.ReadPage(s + "x").err.empty(), "web: " + what + ", 20000 times", tai.err);
+  }
+  t.Check(!tai.RunCode(tai.ReadCode("HTML", src)).ok && tai.ValidCode("CSS", all(web + "/garden.css")).empty() && !tai.CodeDiffers("HTML", "CSS", src).same, "web: nothing in a page to run", tai.err);
+}
 void RunRunTests(const std::string& dir, Tai& tai, Tally& t) {
   std::ifstream in(dir + "/run.txt");
   if (!in) { t.Check(false, "can't open " + dir + "/run.txt"); return; }
@@ -1746,7 +1815,25 @@ int main(int argc, char** argv) {
       }
       const Tai::Differs d = tai.CodeDiffers(argv[i + 1], argv[i + 2], ss.str(), Folder(file));
       if (d.same) { std::cout << "Nothing in it tells them apart.\n"; return 0; }
-      for (const auto& c : {d.a, d.b}) { std::cout << c.lang << ": " << (c.why.empty() ? "it prints\n" + c.out : c.why + "\n"); }
+      for (const auto& c : {d.a, d.b}) { std::cout << c.lang << ": " << (c.why.empty() ? c.out.empty() ? "nothing to run\n" : "it prints\n" + c.out : c.why + "\n"); }
+      return 0;
+    }
+    else if (a == "-page" && i + 1 < argc) {  //tai -page file.html [ADDRESS]: what a saved web page gives a reader; ADDRESS: where it's from, for its links
+      std::ifstream in(argv[i + 1]);
+      if (!in) { std::cerr << "can't open " << argv[i + 1] << "\n"; return 1; }
+      std::stringstream ss;
+      ss << in.rdbuf();
+      const PageLang::Page p = tai.ReadPage(ss.str(), i + 2 < argc ? argv[i + 2] : "", Folder(argv[i + 1]));
+      if (!p.err.empty()) { std::cerr << p.err << "\n"; return 1; }
+      std::cout << "Title: " << p.title << "\n";
+      if (!p.language.empty()) { std::cout << "Language: " << p.language << "\n"; }
+      if (!p.about.empty()) { std::cout << "About: " << p.about << "\n"; }
+      if (!p.headings.empty()) { std::cout << "\nHeadings:\n"; }
+      for (const auto& h : p.headings) { std::cout << std::string(h.level * 2, ' ') << h.text << "\n"; }
+      std::cout << "\nText:\n" << p.text;
+      if (!p.links.empty()) { std::cout << "\nLinks:\n"; }
+      for (const auto& l : p.links) { std::cout << "  " << (l.text.empty() ? "(nothing said)" : l.text) << " -> " << l.url << "\n"; }
+      for (const std::string& u : p.unread) { std::cout << "(not here to read: " << u << ", so what it hides is given too)\n"; }
       return 0;
     }
     else if (a == "-run" && i + 2 < argc) {  //tai -run MILang file.mi [-list]: what it prints; -list: its instructions first
@@ -1834,6 +1921,7 @@ int main(int argc, char** argv) {
       {"code", [&]() { RunCodeTests(dir, tai, t); }},
       {"run", [&]() { RunRunTests(dir, tai, t); }},
       {"explain", [&]() { RunExplainTests(dir, tai, t); }},
+      {"web", [&]() { RunWebTests(dir, tai, t); }},
       {"api", [&]() { RunApiTests(t, dir); }},
       {"say", [&]() { RunSayTests(dir, tai, t); }},
       {"flavor", [&]() { RunFlavorTests(dir, tai, t); }},

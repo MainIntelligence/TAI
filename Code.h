@@ -4,6 +4,7 @@
 #include <cctype>
 #include <charconv>
 #include <cmath>
+#include <cstring>
 #include <functional>
 #include <fstream>
 #include <map>
@@ -722,7 +723,7 @@ struct CodeLang {
       if (std::string n = SlotName(x.args[i]); n.ends_with("...")) { const auto& v = b.at(n.substr(0, n.size() - 3)); a.insert(a.end(), v.begin(), v.end()); }
       else { a.push_back(Fill(x.args[i], b)); }
     }
-    return MkApp(x.args[0], a);
+    return MkApp(SlotName(x.args[0]).empty() ? x.args[0] : Fill(x.args[0], b), a);
   }
   //Row r from place at; left: what's read already, when it starts with its own category
   int ReadRow(int r, int at, int left) {
@@ -1143,7 +1144,7 @@ struct CodeLang {
     }
     if (pat == t) { return true; }
     const Term p = terms.Get(pat), x = terms.Get(t);
-    if (p.k != TK::App || x.k != TK::App || p.args[0] != x.args[0]) { return false; }
+    if (p.k != TK::App || x.k != TK::App || (p.args[0] != x.args[0] && (SlotName(p.args[0]).empty() || !Match(p.args[0], x.args[0], b)))) { return false; }  //K(X...): whatever kind K can be
     int all = -1;
     for (int i = 1; i < p.args.size(); i++) { if (SlotName(p.args[i]).ends_with("...")) { all = i; } }
     if (all < 0 ? p.args.size() != x.args.size() : x.args.size() + 1 < p.args.size()) { return false; }

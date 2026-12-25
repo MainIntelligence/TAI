@@ -53,6 +53,8 @@ WordNet stays as published; TAI's corrections to it live in `Data/wordnet.fix`.
 ./tai -run C Data/c/words.c                   # a C program, printing what it does built with gcc
 ./tai -valid C++ Data/c/list.c               # is it valid C++? If not, why (-differs C C++ FILE: what tells them apart in it)
 ./tai -from-steps steps.txt MILang           # steps said like that, as a program
+./tai -page Data/web/garden.html http://garden.example/club/   # a saved web page's title, headings, text and links (the address: where it's from)
+./tai -explain CSS Data/web/garden.css       # how a style sheet makes a page look, in words
 ./tai -language C++                          # how a computer language is built, and what it's for
 ./tai -language-for "describing web pages"    # HTML
 ./tai -simplify "(a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n). (1 2) + (3 4)"   # (4 6)
@@ -82,6 +84,7 @@ in `TAI.h`, which is the C++ API.
 | `Code.h`, `Data/code/` | programs: reading text into a meaning and writing it back; each language's forms are rows of data |
 | `Program.h`, `Machine.h` | programs made into instructions from their meaning, and the machine that checks and runs them |
 | `Explain.h`, `Data/lang/<language>/programs.txt` | what a program comes to, checked; how its steps are said in English and French |
+| `Page.h`, `Markup.h`, `Sheets.h`, `Data/web/` | web pages: the tree a browser would make of one, style sheets, what a page gives a reader; a sample page |
 | `MILang/` | a copy of MILang, a small compiled language, to build the machine TAI thinks about programs with; its benchmarks are test programs |
 | `Data/lang/<language>/` | a language's grammar: `types.txt` (word types; slashes named, their directions from grammar.txt's word order), `irregular.txt`, `morphology.txt` (word endings, read and written from one table; a / an; guessing unknown words; ordinals), `grammar.txt` (grammar words by role, verbs' finite forms, word order: read and said from the same tables) |
 | `Data/` | `dict.bin` (the dictionary tree), `notation.txt` (math symbols), `algebra.txt` (the number algebra's rules, as data), test files |
@@ -231,6 +234,13 @@ omini dor
   same program, so `-from-steps` can write a program from them. What it prints is had by running it. What a function of whole
   numbers gives back (`f(n) gives back n times (n plus 1) divided by 2 when n is at least 0, otherwise 0`) is shown by
   induction, then tried on small numbers; what can't be shown isn't said.
+- **Web pages are read as a browser reads them.** `./tai -page FILE` gives a saved page's title, headings, text and links,
+  however badly it's written: tags left open, crossed or out of place make the tree Chromium makes. Text a style hides isn't
+  given, by the page's own styles and sheets saved beside it. Nothing is fetched and no script is run, so a page that scripts
+  fill in gives little. HTML and CSS have meanings too, so `-code` and `-explain` work on them. Which elements do what is data
+  (`Data/code/HTML.txt`).
+- **Choosing a language is reasoning.** `what do I need to make the text red?` is `CSS.`: red is a color, color is appearance,
+  and CSS is for changing how pages look. The same reasoning picks a hammer to hit a nail, once told what hammers are for.
 
 ## Code style
 
