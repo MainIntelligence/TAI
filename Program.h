@@ -1739,8 +1739,22 @@ struct ToMachine {
       }
       case Do::Set: return SetTo(a[0], a[1]);
       case Do::Define: case Do::Struct: case Do::Variant: return Fail("functions and types are only made outside everything else");
-      default: return Dropped(t);
+      default:
+        if (const uint32_t w = terms.Get(Head(t)).s, n = w ? tree.senses[w].node : 0; n && tree.IsAnc(n, CORE(changing_a_mind)) && n != CORE(changing_a_mind)) { return Asks(tree.Name(n), a); }
+        return Dropped(t);
     }
+  }
+  //Something only whoever runs it can do (a lesson program's doings, Lesson.h): its texts given, then asked for
+  bool Asks(const std::string& what, const std::vector<uint32_t>& with) {
+    for (uint32_t x : with) {
+      if (What(x) != Do::Text) { return Fail(what + " takes texts"); }
+      if (!Value(x)) { return false; }
+      Put(mach::GIVE);
+    }
+    const auto [it, fresh] = textOf.try_emplace(what, code.texts.size());
+    if (fresh) { code.texts.push_back(what); }
+    Put(mach::ASK, it->second);
+    return true;
   }
 
   bool ParamKind(uint32_t t, Kind& k) {  //an array given is a pointer to its first

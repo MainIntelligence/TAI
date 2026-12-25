@@ -11330,6 +11330,31 @@ struct World {
     if (k && BranchNodeOf(v) != CORE(adjective) && ents[id].kind == k) { ents[id].kind = 0; return; }  //Tweety is a bird
     std::erase_if(ents[id].traits, [&](uint32_t tr) { return CanonTerm(tr) == CanonTerm(v); });  //the dog is big
   }
+  //What who said of kinds (t, as told) taken back: their word goes, and with nothing left for it the dictionary has it as not known
+  void Unsay(uint32_t t, uint32_t who) {
+    bool neg = false;
+    const uint32_t pos = Positive(t, neg);
+    for (size_t i = 0; i < facts.size(); i++) {
+      if (facts[i].term != pos) { continue; }
+      std::erase_if(facts[i].just, [&](Just& j) { return j.source == who && j.against == neg && --j.times <= 0; });
+      if (facts[i].just.empty()) {
+        if (facts[i].taught && !facts[i].known && !facts[i].given && !IsRule(pos)) { Untold(pos); }
+        facts.erase(facts.begin() + i);
+      }
+      break;
+    }
+    Review();
+  }
+  //The value or link a statement of kinds put in the dictionary, out of it
+  void Untold(uint32_t pos) {
+    if (Name(Head(pos)) != "PRESENT" || Arity(pos) != 1) { return; }
+    const Statement st = Parts(Arg(pos, 1));
+    const uint32_t k = NodeOf(st.kind);
+    if (!k) { return; }
+    if (st.key && st.val) { std::erase_if(tree.nodes[k].slots, [&](const Slot& s) { return s.key == st.key && s.val == st.val; }); }
+    const uint32_t y = StatedClass(st) ? StatedClass(st) : st.cls && !st.key ? NodeOf(st.cls) : 0;
+    if (y) { std::erase_if(tree.nodes[k].also, [&](const Link& l) { return l.parent == y; }); }
+  }
   void Fade() {
     Weigh();  //what each is worth keeping, as the timeline stands (FADING)
     bool gone = false;

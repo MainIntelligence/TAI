@@ -58,6 +58,9 @@ WordNet stays as published; TAI's corrections to it live in `Data/wordnet.fix`.
 ./tai -from-steps steps.txt MILang           # steps said like that, as a program
 ./tai -page Data/web/garden.html http://garden.example/club/   # a saved web page's title, headings, text and links (the address: where it's from)
 ./tai -explain CSS Data/web/garden.css       # how a style sheet makes a page look, in words
+./tai -nosave -lessons zop Data/learn/zop.txt -pack zop > /tmp/zop.lesson   # a language it was taught, as a program for another mind
+./tai -mind /tmp/mary -learn-from /tmp/zop.lesson John   # another mind (its folder) takes it, from John: all of it or nothing (-look-over: only what it would do)
+./tai -mind /tmp/mary -take-back zop            # ...and undoes it
 ./tai -language C++                          # how a computer language is built, and what it's for
 ./tai -language-for "describing web pages"    # HTML
 ./tai -simplify "(a_1 ... a_n) + (b_1 ... b_n) = (a_1 + b_1 ... a_n + b_n). (1 2) + (3 4)"   # (4 6)
@@ -250,6 +253,12 @@ omini dor
   given, by the page's own styles and sheets saved beside it. Nothing is fetched and no script is run, so a page that scripts
   fill in gives little. HTML and CSS have meanings too, so `-code` and `-explain` work on them. Which elements do what is data
   (`Data/code/HTML.txt`).
+- **One mind can teach another.** `-pack` writes a language it was taught as a program: the concepts it's in, the lessons with
+  what they mean, and what was told of the language. (`-pack-about bird` does the same for what it was told of birds.) The other
+  mind runs it, works the grammar out for itself, and scores the same as if it had had the lessons. A program can only add
+  concepts, words, lessons and statements of kinds. If anything in it is wrong, or it goes against what's held more surely than
+  its sender is trusted, none of it is kept and the reason is given. What's kept can be taken back. Nothing yet proves who a
+  program is from, so only take ones you got yourself.
 - **Choosing a language is reasoning.** `what do I need to make the text red?` is `CSS.`: red is a color, color is appearance,
   and CSS is for changing how pages look. The same reasoning picks a hammer to hit a nail, once told what hammers are for.
 

@@ -10,6 +10,14 @@ numbers: decimals suffixes
 program: [S: item*] = whole-program(S...)
 program: [O: outcome+] = outcomes(O...)
 item: [S: statement] = S
+//What a lesson program asks of a mind (Lesson.h)
+item: know [K: text] as one kind of [P: text], of type [T: text].<end> = know-concept(K, P, T)
+item: call [K: text] [W: text] in [L: text], of type [T: text].<end> = give-word(K, L, W, T)
+item: remember of [K: text]: [D: text].<end> = say-of-concept(K, D)
+item: learn that in [L: text] [F: text] means [M: text], which is [G: text].<end> = show-sentence(L, F, M, G)
+item: learn that in [L: text] [F: text] is [A: text] and [B: text] in one.<end> = show-two-in-one(L, F, A, B)
+item: learn of [L: text] that [S: text].<end> = say-of-language(L, S)
+item: believe the one teaching that [M: text].<end> = tell-that(M)
 statement: [A: action] = A
 statement: [D: declaration] = D
 statement: as a group: <S: statement+> = block-of(S...)

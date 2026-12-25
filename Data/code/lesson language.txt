@@ -1,0 +1,18 @@
+/* What one mind teaches another in (Lesson.h; docs: computer languages design, section 5). Its doings change the mind it's
+   run in and nothing else: there's no row here for a loop, a value worked out, printing or a file, and nothing above it in
+   the tree has any. All it's given is texts:
+       K, P     a concept: its key, and the one it's under, told of before it ("" for the root). bat@tool: what tells it
+                from another of the same key, only in this program
+       T        types (types.txt), as in the dictionary's text form
+       M        a meaning, by the concepts told of: PRESENT(sleeping(the(dog))) */
+comments: //
+text: "
+
+program: [S: item*] = whole-program(S...)
+item: concept [K: text] under [P: text], [T: text]<end> = know-concept(K, P, T)
+item: word [W: text] in [L: text] for [K: text], [T: text]<end> = give-word(K, L, W, T)
+item: of [K: text], [D: text]<end> = say-of-concept(K, D)
+item: in [L: text], [F: text] means [M: text] like [G: text]<end> = show-sentence(L, F, M, G)
+item: in [L: text], [F: text] is [A: text] and [B: text]<end> = show-two-in-one(L, F, A, B)
+item: about [L: text], [S: text]<end> = say-of-language(L, S)
+item: tell [M: text]<end> = tell-that(M)

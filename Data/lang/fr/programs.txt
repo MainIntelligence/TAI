@@ -13,6 +13,14 @@ one word: à les = aux
 program: [S: item*] = whole-program(S...)
 program: [O: outcome+] = outcomes(O...)
 item: [S: statement] = S
+//Ce qu'un programme de leçons demande à un esprit (Lesson.h)
+item: reconnaître en [K: text] une sorte de [P: text], de type [T: text].<end> = know-concept(K, P, T)
+item: appeler [K: text] [W: text] en [L: text], de type [T: text].<end> = give-word(K, L, W, T)
+item: retenir de [K: text] : [D: text].<end> = say-of-concept(K, D)
+item: apprendre qu'en [L: text] [F: text] veut dire [M: text], soit [G: text].<end> = show-sentence(L, F, M, G)
+item: apprendre qu'en [L: text] [F: text] est [A: text] et [B: text] en un.<end> = show-two-in-one(L, F, A, B)
+item: apprendre de [L: text] que [S: text].<end> = say-of-language(L, S)
+item: croire celui qui enseigne : [M: text].<end> = tell-that(M)
 statement: [A: action] = A
 statement: [D: declaration] = D
 statement: en un groupe : <S: statement+> = block-of(S...)

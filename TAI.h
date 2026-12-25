@@ -17,6 +17,7 @@
 #include "Translate.h"
 #include "Explain.h"
 #include "Page.h"
+#include "Lesson.h"
 #include "Math.h"
 
 /******************** C++ API ***********************/
@@ -66,7 +67,8 @@ struct Tai {
      than the curated one is set aside (the curated one was edited: words are looked up again), its experience kept
      //PROBLEM: what it was told (episodes) isn't kept between sessions, only what it learned from them (done: its life,
      //life.txt: World.h LIFE, and its thoughts; a new conversation in a mind with memory wakes it as it was) */
-  std::string MindDir() const { return dir + "/mind"; }
+  std::string mindAt;  //another mind than dir/mind ("": that one): several can share a dictionary (LESSON PROGRAMS)
+  std::string MindDir() const { return mindAt.empty() ? dir + "/mind" : mindAt; }
   bool Remember() {
     std::error_code ec;
     std::filesystem::create_directories(MindDir(), ec);
@@ -86,6 +88,7 @@ struct Tai {
     for (const std::string& x : said) { l << "said\t" << x << "\n"; }
     for (const std::string& x : thought) { l << "worked\t" << x << "\n"; }
     for (const std::string& x : asking) { l << "asking\t" << x << "\n"; }
+    for (const Taken& x : taken) { l << "taken\t" << x.name << "\t" << x.who << "\t" << x.did << "\t" << Escaped(x.text) << "\n"; }
     return l.str();
   }
   //Reads LifeStr's form back (into an empty mind); it knows how long it's been (World::away: a thought)
@@ -99,6 +102,7 @@ struct Tai {
       else if (f[0] == "said" && f.size() == 2) { said.push_back(f[1]); }
       else if (f[0] == "worked" && f.size() == 2) { thought.insert(f[1]); }
       else if (f[0] == "asking" && f.size() == 2) { asking.push_back(f[1]); }
+      else if (f[0] == "taken" && f.size() == 5) { taken.push_back({f[1], (uint32_t)std::strtoul(f[2].c_str(), nullptr, 10), f[3], Unescaped(f[4])}); }
     }
     whysThought = world.whys.size();
     if (world.away >= 60) { Thinks("It has been " + Duration(world.away) + " since I last talked with anyone."); }  //time has passed
@@ -173,6 +177,7 @@ struct Tai {
     std::shared_ptr<Ops> ops;       //what it and the thinking after it did, as their inverses (Undo.h)
     std::vector<uint32_t> became;   //the facts it became
     int at = 0;                     //the moment it was heard
+    std::string lesson = {};        //a lesson program (LESSON PROGRAMS), its name; text is the program
   };
   std::deque<Heard1> journal;
   int hearing = 0;         //Understand calls under way (a definition read while hearing a sentence)
@@ -188,12 +193,12 @@ struct Tai {
   static bool IsStatement(uint32_t t) { std::string h = World::T(t).k == TK::App ? World::Name(World::Head(t)) : ""; return h != "QUESTION" && h != "COMMAND" && Speaker::IsClause(t); }
   //The latest statement who made (a journal index), -1 if none
   int LastSaid(uint32_t who) const {
-    for (int i = (int)journal.size() - 1; i >= 0; i--) { if (journal[i].speaker == who && IsStatement(journal[i].raw)) { return i; } }
+    for (int i = (int)journal.size() - 1; i >= 0; i--) { if (journal[i].speaker == who && journal[i].raw && IsStatement(journal[i].raw)) { return i; } }
     return -1;
   }
   //The latest statement who made that reads as x, -1 if none
   int Said(uint32_t who, uint32_t x) const {
-    for (int i = (int)journal.size() - 1; i >= 0; i--) { if (journal[i].speaker == who && TermStr(journal[i].raw) == TermStr(x)) { return i; } }
+    for (int i = (int)journal.size() - 1; i >= 0; i--) { if (journal[i].speaker == who && journal[i].raw && TermStr(journal[i].raw) == TermStr(x)) { return i; } }
     return -1;
   }
   //Clause c with x in it (a subterm, under any tense or not) for the first fitting place: x itself
@@ -311,7 +316,8 @@ struct Tai {
     Unhear(journal.size() - i);
     replaying = true;
     if (text) { Rehear(e.speaker, *text, e.learn); }
-    for (const Heard1& h : after) { Rehear(h.speaker, h.text, h.learn); }
+    //for (const Heard1& h : after) { Rehear(h.speaker, h.text, h.learn); }
+    for (const Heard1& h : after) { if (h.lesson.empty()) { Rehear(h.speaker, h.text, h.learn); } else { TakeAgain(h); } }
     replaying = false;
     world.speaker = now;
     world.listener = lis;
@@ -804,12 +810,12 @@ struct Tai {
   bool Teach(const std::string& lang, const std::string& form, const std::string& english) {
     if (std::ifstream(dir + "/lang/" + lang + "/grammar.txt")) { return Fail(false, lang + " has a grammar already"); }
     Shown(lang);  //more of it
-    for (const std::string& w : Learned::Tokens(english)) { if (!std::isupper((unsigned char)w[0]) && std::isalpha((unsigned char)w[0]) && !lex.KnownForm(w)) { LookUp(w); } }  //wolves, looked up before they're taken for a name
-    if (size_t plus = english.find(" + "); plus != std::string::npos) {  //du = de + le: two of its own words in one
+    if (size_t plus = english.find(" + "); plus != std::string::npos) {  //du = de + le: two of its own words in one (looked at first: they're no English to look up)
       learned[lang].toldTwo[Lower(form)] = {Lower(english.substr(0, plus)), Lower(english.substr(plus + 3))};
       learned[lang].fitted = false;
       return true;
     }
+    for (const std::string& w : Learned::Tokens(english)) { if (w.size() > 1 && !std::isupper((unsigned char)w[0]) && std::isalpha((unsigned char)w[0]) && !lex.KnownForm(w)) { LookUp(w); } }  //wolves, looked up before they're taken for a name; not the s of woman's
     uint32_t t = Meaning(english);
     if (!t) { return Fail(false, "can't read \"" + english + "\" whole"); }
     t = GlossOf(form, english, t);
@@ -823,6 +829,16 @@ struct Tai {
       size_t eq = line.find(" = ");
       if (eq == std::string::npos) { return false; }
       std::string f = line.substr(0, eq), e = line.substr(eq + 3);
+      if (const size_t a = e.find('\t'), b = e.find('\t', a + 1); b != std::string::npos) {  //came in a lesson program: which, and what it means if that isn't what its English says here
+        const std::string by = e.substr(a + 1, b - a - 1), m = e.substr(b + 1);
+        e = e.substr(0, a);
+        std::string bad;
+        const uint32_t t = m.empty() ? 0 : Lesson::Read(m, [&](const std::string& w) { return tree.Find(w, bad); }, bad);
+        if (!t && !Teach(lang, f, e)) { std::cerr << err << "\n"; ok = false; return true; }
+        if (t) { learned[lang].Add(f, e, t); }
+        for (Learned::Lesson& x : learned[lang].lessons) { if (x.form == f && x.means == e && x.by.empty()) { x.by = by; x.given = t != 0; } }
+        return true;
+      }
       if (f.starts_with("?")) { if (tests) { tests->push_back({f.substr(f.find_first_not_of("? ")), e}); } return true; }
       if (!Teach(lang, f, e)) { std::cerr << err << "\n"; ok = false; }
       return true;
@@ -1382,7 +1398,8 @@ struct Tai {
     if (!learned.empty()) { std::filesystem::create_directories(MindDir() + "/lang", ec); }
     for (auto& [n, l] : learned) {
       std::ofstream o(MindDir() + "/lang/" + n + ".txt");
-      for (const Learned::Lesson& x : l.lessons) { if (!x.told) { o << x.form << " = " << x.means << "\n"; } }
+      for (const Learned::Lesson& x : l.lessons) { if (!x.told) { o << x.form << " = " << x.means << (x.by.empty() ? "" : "\t" + x.by + "\t" + (x.given ? Lesson::Write(x.term, [](uint32_t n) { return tree.Ref(n); }) : "")) << "\n"; } }
+      for (const auto& [w, ab] : l.toldTwo) { o << w << " = " << ab.first << " + " << ab.second << "\n"; }
       for (const std::string& x : l.told) { o << ": " << x << "\n"; }
       if (!o) { return Fail(false, "can't write " + MindDir() + "/lang/" + n + ".txt"); }
     }
@@ -1415,6 +1432,334 @@ struct Tai {
       out.push_back(s.empty() ? w : s);
     }
     Language(was);
+    return out;
+  }
+
+  /******************** LESSON PROGRAMS ***********************/
+  /* What one mind teaches another, whole (Lesson.h): PackLanguage gives a language it was taught as a program, PackAbout
+     what it was told of a kind; LearnFrom takes one, as whoever sent it telling it all at once. The one taught is given the
+     lessons, with what they mean by concept, not the grammar worked out from them: it works that out itself (Learn.h Fit),
+     beside any lessons it had.
+     A program is text from outside, so nothing in it is taken on trust:
+       ABLE      it runs on the machine (Machine.h) with its limits, and can only ask for the doings below: concepts, words,
+                 lessons, statements of kinds
+       ALL       everything it does is noted (Undo.h; languages are changed last, once all the rest went well): anything
+                 wrong, anywhere, and the mind is as it was
+       SOUND     the dictionary has to pass its own checks after it (TypeTree::Validate)
+       BELIEVED  what it tells is its sender's word, weighed by the trust in them (Belief.h). Told otherwise than what's held
+                 more surely than their word can make anything, it's refused, and what contradicts it is listed; held less
+                 surely, it's kept as word against word, and listed too. A sentence of a language meaning something else in
+                 a lesson from someone trusted more is such a contradiction
+     TakeBack undoes one kept: exactly, by the journal, with all heard since heard again; or, once that's gone (another
+     session, JOURNAL_MAX sentences ago), step by step: its lessons, what was told by it alone, the concepts it made that
+     nothing else uses by then.
+     PROBLEM: nothing shows a program is from who it's said to be: fine for files copied by hand, a signature is needed
+     before any come over a network
+     PROBLEM: a contradiction inside one program is only word against its own word, asked about like anyone's */
+  struct Taken { std::string name; uint32_t who = 0; std::string did, text; };  //did: a letter for each doing, 1 if it changed anything
+  std::vector<Taken> taken;  //programs kept, in order
+  static constexpr const char* LESSONS = "lesson language";
+  struct Taught {
+    bool ok = false;
+    std::string err;                  //why it was refused
+    std::vector<std::string> made;    //concepts new to it
+    std::vector<std::string> told;    //what it was told, said
+    std::vector<std::string> against; //what contradicts what it holds
+    std::vector<std::string> notes;
+    std::map<std::string, int> lessons;  //language: sentences new to it
+  };
+  static std::string Escaped(const std::string& s) { std::string o; for (char c : s) { o += c == '\n' ? "\\n" : c == '\t' ? "\\t" : c == '\\' ? "\\\\" : std::string(1, c); } return o; }
+  static std::string Unescaped(const std::string& s) { std::string o; for (size_t i = 0; i < s.size(); i++) { if (s[i] == '\\' && i + 1 < s.size()) { i++; o += s[i] == 'n' ? '\n' : s[i] == 't' ? '\t' : s[i]; } else { o += s[i]; } } return o; }
+
+  std::string Packed(Lesson& l) {
+    Program p;
+    p.lang = LESSONS;
+    p.term = l.Whole();
+    return WriteCode(LESSONS, p);
+  }
+  //A language it was taught, as a program: "" and err if it has none of it
+  std::string PackLanguage(const std::string& lang) {
+    if (!Shown(lang)) { Fail(false, "I wasn't taught any " + lang); return ""; }
+    if (!Lesson::Language(lang)) { Fail(false, lang + " isn't a name a program can have for a language"); return ""; }
+    Lesson l;
+    const Learned& k = learned[lang];
+    for (const auto& [w, ab] : k.toldTwo) { l.Step("show-two-in-one", {lang, w, ab.first, ab.second}); }
+    for (const Learned::Lesson& x : k.lessons) { if (!x.told) { l.Step("show-sentence", {lang, x.form, l.Said(x.term), x.means}); } }
+    for (const std::string& s : k.told) { l.Step("say-of-language", {lang, s}); }
+    return Packed(l);
+  }
+  //What it was told of a kind and those under it, and believes (or believes isn't so): statements of kinds, never of anyone
+  std::string PackAbout(const std::string& kind) {
+    const uint32_t n = tree.Find(kind, err);
+    if (!n) { return ""; }
+    Lesson l;
+    int k = 0;
+    for (const Fact& f : world.facts) {
+      if (!f.generic || !f.Heard() || std::ranges::all_of(f.just, [](const Just& j) { return world.ents[j.source].reference; })) { continue; }
+      if (!f.sure.Believed() && !f.sure.Doubted()) { continue; }
+      std::vector<uint32_t> ns;
+      Lesson::Concepts(f.term, ns);
+      if (std::ranges::none_of(ns, [&](uint32_t x) { return tree.Is(x, n); }) || TermStr(f.term).contains('@')) { continue; }
+      uint32_t t = f.sure.Doubted() ? World::Negated(f.term) : f.hedge > 0 ? World::Probably(f.term) : f.term;
+      if (!Lesson::Tellable(t).empty()) { continue; }
+      l.Step("tell-that", {l.Said(t)});
+      k++;
+    }
+    if (!k) { Fail(false, "I wasn't told anything of " + kind + " to teach"); return ""; }
+    return Packed(l);
+  }
+
+  static float TrustIn(const World& w, uint32_t who) { return Support(w.TrustOf(who), 1); }
+  /* Takes a lesson program from who ("" whoever's talking), called name. keep false: only what it would do (LookOver).
+     PROBLEM: its questions about what's told word against word wait for the loop, as any do */
+  Taught LearnFrom(const std::string& text, const std::string& who = "", const std::string& name = "a lesson", bool keep = true) {
+    Taught r;
+    for (const Taken& x : taken) { if (x.name == name && keep) { r.err = "I have a lesson called " + name + " already"; } }
+    if (!Lesson::Line(name) || name.empty() || !Lesson::Line(who)) { r.err = "that isn't a name"; }
+    if (!r.err.empty()) { Fail(false, r.err); return r; }
+    Close();
+    const std::shared_ptr<Ops> ops = std::make_shared<Ops>();
+    Open(*ops);
+    Taken t{name, Source(who), "", text};
+    TakeIn(t, r, true);
+    if (r.ok && keep) {
+      Close();
+      journal.push_back({t.who, text, 0, false, ops, became, world.now, name});
+      if (journal.size() > JOURNAL_MAX) { journal.pop_front(); }
+      taken.push_back(t);
+    } else {
+      Close();
+      ops->Undo();
+    }
+    if (!journal.empty()) { Open(*journal.back().ops); }  //what's done next is noted with it, as always
+    if (!r.ok) { Fail(false, r.err); }
+    return r;
+  }
+  //What a program would do, and whether it would be taken: nothing's kept
+  Taught LookOver(const std::string& text, const std::string& who = "") { return LearnFrom(text, who, "a lesson looked over", false); }
+  std::vector<uint32_t> became;  //TakeIn: the facts told
+  //Does all of it, noted where it's being noted. anew: its lessons too, when all else went well; not when it's only heard again
+  void TakeIn(Taken& t, Taught& r, bool anew) {
+    struct Shown1 { std::string lang, form, a, b; uint32_t term = 0; char kind = 's'; size_t i = 0; };  //s a sentence, 2 two in one, t told of it
+    std::vector<Shown1> shown;
+    std::vector<std::string> worse;  //held more surely
+    Lesson l;
+    l.trust = world.TrustOf(t.who);
+    became.clear();
+    t.did.clear();
+    const size_t doubts = world.doubts.size(), replies = world.replies.size();
+    const float word = TrustIn(world, t.who);
+    const uint32_t was = world.speaker;
+    const std::map<std::string, size_t> takes = {{"know-concept", 3}, {"give-word", 4}, {"say-of-concept", 2}, {"show-sentence", 4}, {"show-two-in-one", 4}, {"say-of-language", 2}, {"tell-that", 1}};
+    auto tongue = [&](const std::string& lang) {
+      if (!Lesson::Language(lang)) { l.err = "\"" + lang + "\" isn't a name for a language"; }
+      else if (std::ifstream(dir + "/lang/" + lang + "/grammar.txt")) { l.err = lang + " has a grammar already"; }
+      return l.err.empty();
+    };
+    const mach::Asking ask = [&](const std::string& what, const std::vector<std::string>& with) -> std::string {
+      l.err.clear();
+      const auto it = takes.find(what);
+      if (it == takes.end() || with.size() != it->second) { return "I have no way to do " + what + " with " + std::to_string(with.size()); }
+      if (!std::ranges::all_of(with, Lesson::Line)) { return "it has a text that isn't one line, or is too long"; }
+      t.did += '0';
+      const size_t i = t.did.size() - 1;
+      if (what == "know-concept") {
+        const size_t n = l.making.size();
+        if (!l.Concept(with[0], with[1], with[2])) { return l.err; }
+        if (l.making.size() > n) { t.did[i] = '1'; }
+      }
+      else if (what == "give-word") { l.Word(with[0], with[1], with[2], with[3]); }
+      else if (what == "say-of-concept") { l.Say(with[0], with[1]); }
+      else if (what == "show-sentence") {
+        const uint32_t m = tongue(with[0]) ? l.Means(with[2]) : 0;
+        if (!m) { return l.err.empty() ? "that's no meaning" : l.err; }
+        if (Learned::Tokens(with[1]).empty() || with[1].contains(" = ") || with[3].contains(" = ") || std::string("?:/").contains(with[1][0]) || with[3].empty()) { return "that's no sentence and what it means"; }  //kept a line each: FORM = ENGLISH
+        shown.push_back({with[0], with[1], with[3], "", m, 's', i});
+      }
+      else if (what == "show-two-in-one") {
+        if (!tongue(with[0])) { return l.err; }
+        for (size_t k = 1; k < 4; k++) { if (Learned::Tokens(with[k]).size() != 1 || with[k].find_first_of(" =+?:/") != std::string::npos) { return "\"" + with[k] + "\" isn't a word"; } }
+        shown.push_back({with[0], with[1], with[2], with[3], 0, '2', i});
+      }
+      else if (what == "say-of-language") {
+        if (!tongue(with[0])) { return l.err; }
+        shown.push_back({with[0], with[1], "", "", 0, 't', i});
+      }
+      else if (what == "tell-that") {
+        const uint32_t m = l.Means(with[0]);
+        if (!m) { return l.err; }
+        if (const std::string no = Lesson::Tellable(m); !no.empty()) { return no; }
+        const std::string s = SayTerm(m);
+        bool clash = false;
+        const float opp = Lesson::Against(m, clash);
+        if (opp > word + 0.001f) { worse.push_back(s); }
+        else if (opp > 0 || clash) { r.against.push_back(s); }
+        world.speaker = t.who;
+        world.heard.clear();
+        const size_t a0 = world.absorbed.size();
+        world.Absorb(m);
+        world.speaker = was;
+        became.insert(became.end(), world.absorbed.begin() + std::min(a0, world.absorbed.size()), world.absorbed.end());
+        r.told.push_back(s);
+        t.did[i] = '1';
+      }
+      return l.err;
+    };
+    const Program p = ReadCode(LESSONS, t.text);
+    mach::Code code;
+    std::vector<int> lines;
+    r.err = MakeCode(p, code, lines);
+    if (!r.err.empty()) { return; }
+    const mach::Ran ran = mach::Run(code, {}, ask);
+    world.speaker = was;
+    world.replies.resize(std::min(replies, world.replies.size()));  //told, not asked: it doesn't answer back
+    if (!ran.ok) { r.err = (ran.at >= 0 && ran.at < lines.size() && lines[ran.at] ? "line " + std::to_string(lines[ran.at]) + ": " : "") + ran.err; return; }
+    if (t.did.empty()) { r.err = "there's nothing in it"; return; }
+    std::stringstream cap;
+    auto* old = std::cerr.rdbuf(cap.rdbuf());
+    const bool sound = tree.Validate();
+    std::cerr.rdbuf(old);
+    if (!sound) { r.err = "the dictionary wouldn't be sound after it: " + cap.str(); return; }
+    for (size_t k = doubts; k < world.doubts.size(); k++) { r.notes.push_back("can a " + tree.Name(world.doubts[k].first) + " be a " + tree.Name(world.doubts[k].second) + "?"); }
+    for (uint32_t n : l.making) { r.made.push_back(tree.Ref(n)); }
+    //Languages: what a sentence means against what lessons it had say
+    for (const Shown1& s : shown) {
+      if (s.kind != 's' || !anew || !Shown(s.lang)) { continue; }
+      const std::vector<std::string> ts = Learned::Tokens(s.form);
+      if (ts.size() < 2) { continue; }  //a word can mean several things
+      for (const Learned::Lesson& x : learned[s.lang].lessons) {
+        if (x.told || x.term == s.term || Learned::Tokens(x.form) != ts) { continue; }
+        const auto by = std::ranges::find_if(taken, [&](const Taken& y) { return y.name == x.by; });
+        const float had = by == taken.end() ? Support(TRUST_PERSON, 1) : TrustIn(world, by->who);
+        (had > word + 0.001f ? worse : r.against).push_back(s.form + ": " + s.a + ", not " + x.means);
+      }
+    }
+    if (!worse.empty()) {
+      r.against = worse;
+      r.err = "it says what I hold more surely isn't so: " + worse[0] + (worse.size() > 1 ? " (and " + std::to_string(worse.size() - 1) + " more)" : "");
+      return;
+    }
+    r.ok = true;
+    for (const Shown1& s : shown) {  //nothing can stop it now
+      if (!anew) { break; }
+      const bool had = Shown(s.lang);
+      Learned& k = learned[s.lang];
+      if (s.kind == 's') {
+        if (!k.Add(s.form, s.a, s.term)) { continue; }
+        k.lessons.back().by = t.name;
+        k.lessons.back().given = GlossOf(s.form, s.a, Meaning(s.a)) != s.term;
+        r.lessons[s.lang]++;
+      } else if (s.kind == '2') {
+        if (k.toldTwo.contains(Lower(s.form))) { continue; }
+        k.toldTwo[Lower(s.form)] = {Lower(s.a), Lower(s.b)};
+        k.fitted = false;
+      } else {
+        const size_t n = k.told.size();
+        if (!Tell(s.lang, s.form)) { r.notes.push_back(err); if (!had && k.lessons.empty() && k.told.empty()) { learned.erase(s.lang); } continue; }
+        if (k.told.size() == n) { continue; }
+      }
+      t.did[s.i] = '1';
+    }
+    if (int n = 0; std::ranges::for_each(learned, [&](const auto& x) { for (const auto& y : x.second.lessons) { n += y.by == t.name && y.given; } }), n && anew) { r.notes.push_back(std::to_string(n) + " of its sentences say in English something I'd read otherwise: I go by the meanings given"); }
+  }
+  //One heard since something now undone (Redo): done again, but for its lessons, which are still there
+  void TakeAgain(const Heard1& h) {
+    const auto it = std::ranges::find_if(taken, [&](const Taken& x) { return x.name == h.lesson; });
+    if (it == taken.end()) { return; }
+    Close();
+    const std::shared_ptr<Ops> ops = std::make_shared<Ops>();
+    Open(*ops);
+    Taken t = *it;
+    Taught r;
+    TakeIn(t, r, false);
+    Close();
+    if (!r.ok) {  //it rested on what was taken back
+      ops->Undo();
+      Unteach(*it);
+      taken.erase(it);
+    } else { journal.push_back({h.speaker, h.text, 0, false, ops, became, world.now, h.lesson}); }
+    if (!journal.empty()) { Open(*journal.back().ops); }
+  }
+  //A program's doings again, with what each was given
+  std::vector<std::pair<std::string, std::vector<std::string>>> Doings(const std::string& text) {
+    std::vector<std::pair<std::string, std::vector<std::string>>> out;
+    mach::Code code;
+    std::vector<int> lines;
+    if (MakeCode(ReadCode(LESSONS, text), code, lines).empty()) { mach::Run(code, {}, [&](const std::string& what, const std::vector<std::string>& with) { out.push_back({what, with}); return std::string(); }); }
+    return out;
+  }
+  //Its lessons out of the languages they were in: each worked out again from what's left
+  void Unteach(const Taken& t) {
+    const auto all = Doings(t.text);
+    std::map<std::string, std::pair<std::set<std::string>, std::set<std::string>>> gone;  //language: what was told of it, two in one
+    for (size_t i = 0; i < all.size() && i < t.did.size(); i++) {
+      const auto& [what, with] = all[i];
+      if (t.did[i] != '1') { continue; }
+      if (what == "show-sentence") { gone[with[0]]; }
+      if (what == "say-of-language") { gone[with[0]].first.insert(with[1]); }
+      if (what == "show-two-in-one") { gone[with[0]].second.insert(Lower(with[1])); }
+    }
+    for (const auto& [lang, g] : gone) {
+      if (!Shown(lang)) { continue; }
+      const Learned was = std::move(learned[lang]);
+      Learned& k = learned[lang] = Learned();
+      for (const auto& [w, ab] : was.toldTwo) { if (!g.second.contains(w)) { k.toldTwo[w] = ab; } }
+      for (const Learned::Lesson& x : was.lessons) { if (!x.told && x.by != t.name && k.Add(x.form, x.means, x.term)) { k.lessons.back().by = x.by; k.lessons.back().given = x.given; } }
+      for (const std::string& s : was.told) { if (!g.first.contains(s)) { Tell(lang, s); } }
+      if (k.lessons.empty() && k.told.empty() && k.toldTwo.empty()) {
+        learned.erase(lang);
+        std::error_code ec;
+        if (kept) { std::filesystem::remove(MindDir() + "/lang/" + lang + ".txt", ec); }  //the mind's own file of it, nothing left to keep in it
+      }
+    }
+  }
+  //Undoes a program kept. notes: what stays, and why
+  bool TakeBack(const std::string& name, std::vector<std::string>* notes = nullptr) {
+    const auto it = std::ranges::find_if(taken, [&](const Taken& x) { return x.name == name; });
+    if (it == taken.end()) { return Fail(false, "I have no lesson called " + name); }
+    const Taken t = *it;
+    Unteach(t);
+    taken.erase(it);
+    for (int i = (int)journal.size() - 1; i >= 0; i--) {
+      if (journal[i].lesson != name) { continue; }
+      Redo(i, nullptr);
+      corrected.clear();  //nobody was misheard
+      return true;
+    }
+    //step by step, last first
+    const auto all = Doings(t.text);
+    Lesson l;
+    l.looking = true;
+    std::vector<uint32_t> made;
+    for (size_t i = 0; i < all.size() && i < t.did.size(); i++) {
+      if (all[i].first == "know-concept" && l.Concept(all[i].second[0], all[i].second[1], all[i].second[2]) && t.did[i] == '1') { made.push_back(l.at[all[i].second[0]]); }
+    }
+    for (size_t i = std::min(all.size(), t.did.size()); i-- > 0;) {
+      if (all[i].first != "tell-that" || t.did[i] != '1') { continue; }
+      if (const uint32_t m = l.Means(all[i].second[0])) { world.Unsay(CanonTerm(Lesson::Plain(m)), t.who); }
+    }
+    std::string bad;
+    for (size_t i = made.size(); i-- > 0;) {
+      const uint32_t n = made[i];
+      if (!tree.nodes[n].kids.empty() || Used(n)) { if (notes) { notes->push_back(tree.Name(n) + " stays: something else rests on it by now"); } continue; }
+      tree.Erase(n, false);
+    }
+    return true;
+  }
+  //Does anything but the dictionary mention concept n: a fact, someone, a lesson?
+  bool Used(uint32_t n) {
+    auto in = [&](uint32_t t) { std::vector<uint32_t> ns; Lesson::Concepts(t, ns); return std::ranges::find(ns, n) != ns.end(); };
+    for (const Fact& f : world.facts) { if (in(f.term)) { return true; } }
+    for (const Entity& e : world.ents) { if (e.kind == n) { return true; } }
+    for (const auto& [_, l] : learned) { for (const Learned::Lesson& x : l.lessons) { if (in(x.term)) { return true; } } }
+    return false;
+  }
+  //The programs it kept: name, and who from
+  std::vector<std::string> Lessons() const {
+    std::vector<std::string> out;
+    std::vector<bool> said(world.ents.size(), true);
+    for (const Taken& t : taken) { out.push_back(t.name + (t.who < world.ents.size() && world.ents[t.who].name ? ", from " + World::Name(world.ents[t.who].name) : "")); }
+    for (std::string& s : out) { if (s.ends_with("*")) { s.pop_back(); } }
     return out;
   }
 
@@ -2151,6 +2496,7 @@ struct Tai {
     x.steps = SayCode(p, x.err);
     if (!x.err.empty()) { Fail(false, x.err); return x; }
     if (IsPages(LanguageNode(p.lang))) { return x; }  //a page does nothing: its steps are what's on it
+    if (Asks(p.term)) { return x; }  //nor does a lesson program, but to the mind it's given to: LookOver says what
     Tongue(t);
     CodeLang had;  //the program's own language, for what its definitions stand for and for trying its functions
     std::vector<CodeLang::Item> items;
@@ -2230,6 +2576,11 @@ struct Tai {
     for (std::string l; std::getline(ls, l);) { x.comes.push_back(l); }
     if (!x.err.empty()) { Fail(false, x.err); }  //the steps still stand
     return x;
+  }
+  static bool Asks(uint32_t t) {  //does a program ask for changes to a mind (LESSON PROGRAMS)?
+    const Term x = terms.Get(t);
+    if (x.k == TK::App) { return std::ranges::any_of(x.args, Asks); }
+    return x.s && x.s < tree.senses.size() && tree.IsAnc(tree.senses[x.s].node, CORE(changing_a_mind));
   }
   //Only its steps, without running it
   std::string SayCode(const Program& p, std::string& err) {
@@ -2834,14 +3185,14 @@ struct Tai {
     if (recalled) {
       Close();
       std::string l = LifeStr(), x = world.ExperienceStr();
-      context.Clear(); world.Clear(); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); said.clear(); asking.clear(); thought.clear();
+      context.Clear(); world.Clear(); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); said.clear(); asking.clear(); thought.clear(); taken.clear();
       LoadLife(l);
       world.LoadExperience(x);
       return;
     }
     Forget0();
   }
-  void Forget0() { askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  void Forget0() { askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); taken.clear(); sumLook.clear(); letterKinds.clear(); }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:

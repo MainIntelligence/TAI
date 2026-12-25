@@ -35,7 +35,8 @@
    PROBLEM: a form is a whole word: an ending or a change inside it is another word (stage 2) (done: Forms.h)
    PROBLEM: what a tense or not breaks apart (the dog did not eat) is learned per number of things said of the verb */
 struct Learned {
-  struct Lesson { std::string form, means; std::vector<std::string> toks; uint32_t term = 0; bool told = false; std::vector<std::string> heard; };  //told: in words (TOLD), kept as the sentence that said it
+  //told: in words (TOLD), kept as the sentence that said it. by: the lesson program it came in (Lesson.h), given: its meaning is that program's, English's words for it being read otherwise here
+  struct Lesson { std::string form, means; std::vector<std::string> toks; uint32_t term = 0; bool told = false; std::vector<std::string> heard; std::string by; bool given = false; };
   struct Part { std::string word, slot, kind; };  //a word as it is, or a slot and what fills it
   struct Row {
     std::string result;
