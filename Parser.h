@@ -84,7 +84,7 @@ constexpr float RISE_W = 1.0f;     //a sentence ending where the voice rose (a w
 constexpr float MISFIT_PEN = 1.0f;
 constexpr float GERUND_MOD_PEN = 4.0f;  //without batting an eye, on a thing (the bat without batting): it says how something's done, however far back (DIST_W)
 constexpr float SAME_PEN = 4.5f;  //one word said twice for one thing in a clause, when it has another meaning to be. > Context.h CTX_W: what's being talked about is one of the two
-constexpr float WITH_LIFT = 3.0f, WITH_W = 0.4f;  //a phrase with what a verb is often done with, in, to, on that verb: hit him with a stick, by how many times as often as others are
+constexpr float WITH_LIFT = TypeTree::TELLING, WITH_W = 0.4f;  //a phrase with what a verb is often done with, in, to, on that verb: hit him with a stick, by how many times as often as others are
 constexpr float PIED_Q_PEN = 6.0f;  //a thing with a question for its preposition (the boy with [whom they sing]): more than the relative clause it is costs
 constexpr float POINT_PEN = 0.5f;   //this by itself, before a word that may be its noun (helped this bear: not helped it to bear)
 constexpr float CASE_PEN = 2.0f;    //a preposition's object in the subject form (to he): the object form is said there

@@ -1534,11 +1534,11 @@ LEARNING FROM THE INTERNET (docs/superpowers/specs/2026-12-25-learning-from-the-
  DONE 2026-12-25: stage 4: FRENCH WORDS from the sources (TAI.h FOREIGN WORDS), either way, with gender, plurals and forms by person
   Measured with the glossary taken out, real entries: all 167 lines of translate.txt; the glossary's 147 words into English: all found, each a right word (13 by
    another than the glossary's: bike, town, ship); its nouns into French with their gender: see README. Three of English's first senses corrected (wordnet.fix: hammer, table, cake)
-  PROBLEM: fly, rain: known to English only as verbs, so a fly is said as the verb (un voler): English's own words, not looked up while translating
-  PROBLEM: la fille a mis une chemise: put a folder, not a shirt: what's put on isn't among the expectations learned (more sentences for Data/primer.txt)
+  //PROBLEM: fly, rain: known to English only as verbs, so a fly is said as the verb (un voler): English's own words, not looked up while translating (done: NOUN OR VERB)
+  //PROBLEM: la fille a mis une chemise: put a folder, not a shirt: what's put on isn't among the expectations learned (more sentences for Data/primer.txt) (done: NOUN OR VERB)
   PROBLEM: which adjectives go before their noun is known only where an entry labels it (before a noun: ma propre maison)
-  PROBLEM: a word of French known in one meaning isn't looked up again when what's said with it doesn't fit (ANOTHER MEANING is English's only)
-  PROBLEM: nothing's read of what a French word's concept is while French is spoken; what it asks of the user about a source is in English
+  //PROBLEM: a word of French known in one meaning isn't looked up again when what's said with it doesn't fit (ANOTHER MEANING is English's only) (done: NOUN OR VERB)
+  //PROBLEM: nothing's read of what a French word's concept is while French is spoken; what it asks of the user about a source is in English (done: NOUN OR VERB)
   PROBLEM: glossary.txt could go (nothing in the tests of a source needs it), but then French is lost with no network and nothing kept: the user's decision
  NEXT: stage 5 (facts from articles), 6 (the loop looks things up)
  DONE 2026-12-25: stage 2: words placed by what their definitions turn on (Define.h Gist, Use; TAI.h PLACING WORDS), and nothing waits (Errand.h;
@@ -1642,3 +1642,17 @@ COMPUTER LANGUAGES (docs/superpowers/specs/2026-12-24-computer-languages-design.
  PROBLEM: translating: shown to print the same for the one run a program has, not for every way it could go; comments and #define's names are
   lost; classes and maps have no way into C and MILang, unions none into C++
  PROBLEM: explaining: what a JavaScript or Python function gives back isn't worked out with letters, only its steps and what's printed; 1e999 has no words
+
+NOUN OR VERB (branch noun-or-verb, 2026-12-26): done
+ [x] two-word verbs: put on, take off (Lexicon.h, TAI.h TWO-WORD VERBS); what they're done to tells the pair from the plain words
+ [x] another meaning of a foreign verb by what it's done to (ForeignElse): mettre une chemise is put on a shirt, not put a folder
+ [x] a word known only as a verb, heard as a noun, is looked up as one, else a thing of a kind not known yet (AsThing)
+ [x] definitions are read whatever language is spoken
+ [ ] ABSTRACTING WHAT A PROPERTY IS SAID OF: cold was heard of water, milk, night, snow ..., and stays a list of kinds (KindsAt refuses any
+     as broad as thing, and the dictionary has no class of physical things: water, night, unit, weather are all right under thing). Suspect
+     the common class from a few cases, then settle it by asking (Can any physical thing be cold?) or by imagining (they all have a
+     temperature, and it could be low). The snow, rain and wind lines in Data/primer.txt stand in for it till then
+ PROBLEM: which two words may be one verb is WordNet's to say; Wiktionary's entries for pairs aren't asked for
+ PROBLEM: shoes is learned from WordNet as a situation (in someone's shoes), the plural's own entry going before its singular's
+ PROBLEM: a possessor known only as she is said wrongly (What does she want to put on? Her's shoes.)
+ PROBLEM: that something is being looked up is said in English in French too; le tigre is taken for a fierce person

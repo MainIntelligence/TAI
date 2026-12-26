@@ -37,6 +37,7 @@
 
 //Gerund spelling: run => running, make => making, die => dying, see => seeing, be => being
 inline std::string Gerund(const std::string& v) {
+  if (const size_t sp = v.find(' '); sp != std::string::npos) { return Gerund(v.substr(0, sp)) + v.substr(sp); }  //put on: putting on (Lexicon.h TWO-WORD VERBS)
   auto vowel = [](char c) { return std::string("aeiou").contains(c); };
   int n = v.size();
   if (n > 2 && v.ends_with("ie")) { return v.substr(0, n - 2) + "ying"; }
@@ -580,6 +581,7 @@ struct TypeTree {
   static constexpr float LEARNT_PEN = 0.9f;  //how much of a misfit going against what's only learned is: what's told, 1
   static constexpr int KINDS = 4;          //at most this many kinds for a place
   static constexpr float FEWEST = 3;       //heard less, it's as for the kind above
+  static constexpr float TELLING = 3;      //so many times as often as others: what goes there says something of which doing is meant
   static constexpr int PLACES = 60;        //kinds kept for one place: then the rarest is counted as the kind above it
   static constexpr int TOPICS = 8;
   static constexpr float TOPIC_LIFT = 8;   //times as often as with others
@@ -693,15 +695,23 @@ struct TypeTree {
   }
   /* How badly sense arg fits where sense head has it, argument i: 1 against what head's told to expect; against what it's learned to,
      LEARNT_PEN; and of a word of several meanings, one that goes less well than another with what was heard there, by how much less */
+  //As GoesAt, of a doing; one never heard with anything there, nor its own kind (to bat, as hitting is), goes with k as anything does (1):
+  //what doings at large are heard with says nothing against it (a girl putting on: only what's put on is known yet)
+  std::pair<float, float> DoneAt(uint32_t n, uint32_t at, uint32_t k) const {
+    if (TimesAt(n, at) > 0 || TimesAt(nodes[n].parent, at) > 0) { return GoesAt(n, at, k); }
+    return {1.0f, 0.0f};
+  }
   //Of two doings of one word (to bat a ball, to bat an eye), how much less this one goes with arg there than another does
   float LessThanRivals(uint32_t head, uint32_t at, uint32_t arg) const {
     const auto s = spell.find(Lower(Spell(head)));
     if (!arg || s == spell.end() || s->second.size() < 2) { return 0; }
     const uint32_t n = senses[head].node, k = senses[arg].node, b = BranchNode(n);
-    float best = 0;
-    for (uint32_t o : s->second) { if (o != head && senses[o].live && senses[o].lang == senses[head].lang && senses[o].node != n && BranchNode(senses[o].node) == b && nodes[senses[o].node].parent != nodes[n].parent && !senses[o].types.empty()) { best = std::max(best, GoesAt(senses[o].node, at, k).first); } }  //not of two ways of one doing (aimer: loving, liking)
+    float best = 0, times = 0;  //how well the best goes, and of how many heard
+    for (uint32_t o : s->second) { if (o != head && senses[o].live && senses[o].lang == senses[head].lang && senses[o].node != n && BranchNode(senses[o].node) == b && nodes[senses[o].node].parent != nodes[n].parent && !senses[o].types.empty()) { if (const auto g = DoneAt(senses[o].node, at, k); g.first > best) { best = g.first; times = g.second; } } }  //not of two ways of one doing (aimer: loving, liking)
     if (best < 0.5f) { return 0; }
-    const auto [mine, t] = GoesAt(n, at, k);
+    auto [mine, t] = DoneAt(n, at, k);
+    if (!t && best < TELLING) { return 0; }  //people do most things: that girls put is little against their putting on
+    if (!t) { t = times; }
     return mine < best ? (best - mine) / best * t / (t + 2) : 0;
   }
   bool Told(uint32_t n) const { for (uint32_t a = n; a; a = nodes[a].parent) { if (!nodes[a].expect.empty()) { return true; } } return false; }  //expectations told, not learned

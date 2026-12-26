@@ -117,7 +117,7 @@ where whoever runs them can be reached: TAI asks you for one, and *no* is an ans
 
 It never waits for an answer: it understands a sentence as far as it can, says it will look the word up, and goes on. When the word comes it
 hears the sentence again, and answers what was asked. A word goes under what its definition turns on (to throw with great force: under throwing),
-by the first meaning that fits how it was used; if none does, it asks you. `./tai -take-back Wiktionary:yeet` undoes one. WordNet still goes first for words it has. The tests never use the network.
+by the first meaning that fits how it was used; if none does, it asks you. A word it knows only as a verb but hears as a noun ("I saw a fly") is looked up as a noun, and verbs of two words ("put on", "take off") are learned by what they're done to: a hat, not a table. `./tai -take-back Wiktionary:yeet` undoes one. WordNet still goes first for words it has. The tests never use the network.
 
 The encryption is our own and hasn't been reviewed by an expert: it's meant for reading public pages, not for passwords or private mail.
 

@@ -1469,6 +1469,8 @@ struct Speaker {
     bool there = NodeOf(verb) && (NodeOf(verb)) == CORE(existing) && args.size() == 1;  //there were three pigs
     if (there) { lemma = G("copula"); }
     if (there && !G("existential-verb").empty()) { lemma = lem0; }  //il y a
+    std::string little;  //put on: said put, its little word after it or its object (Lexicon.h TWO-WORD VERBS)
+    if (const size_t sp = lemma.find(' '); sp != std::string::npos && lex.Twos().after.contains(lemma.substr(sp + 1))) { little = lemma.substr(sp + 1); lemma = lemma.substr(0, sp); }
     bool be = lemma == G("copula");
     //Verb group: its words in the grammar's order (order verbs: modal perfect progressive passive verb)
     std::vector<std::pair<std::string, std::string>> grp;  //word, kind (a slot of order verbs, or support)
@@ -1542,6 +1544,8 @@ struct Speaker {
       w.push_back(f);
     }
     if (emph && !w.empty() && !(lone && Marked(t, CORE(unstressed)))) { w[0] = Stressed(w[0]); }  //(the dog did hit the ball: unstressed)
+    const bool itFirst = !little.empty() && !passive && !rest_.empty() && rest_[0] != gap && T(rest_[0]).k == TK::Sym && BranchNode(rest_[0]) == CORE(pronoun);  //put it on
+    if (!little.empty() && !itFirst && !w.empty()) { w.back() += " " + little; }
     std::string pre, post, mid;
     bool likely = false;  //how likely (probably, possibly: flag mid), not how often
     std::string early;  //a particle before the object (took down the book: FLAVOR early-particle)
@@ -1588,6 +1592,7 @@ struct Speaker {
     }
     ArtScope arts(*this, general, p.neg, lemma);
     std::string comps = Complements(verb, rest_, subj, passive);
+    if (itFirst) { const std::string it = NP(rest_[0]); comps = comps.starts_with(it) ? Join({it, little, comps.substr(it.size())}) : Join({comps, little}); }
     if (!early.empty()) { comps = Join({early, comps}); }
     if (doer) { comps = Order("by", {{"comps", comps}, {"doer", NP(doer)}}); }
     //std::string s = subj && mode != COMMAND ? NP(subj, true) : "";

@@ -652,6 +652,91 @@
       }
      }
     ]
+   },
+   {
+    "pageid": 55,
+    "ns": 0,
+    "title": "tolir",
+    "revisions": [
+     {
+      "revid": 155,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==French==\n===Verb===\n{{fr-verb}}\n\n# {{lb|fr|transitive}} to [[put]]\n# {{lb|fr|transitive|of clothing}} to [[put on]]\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 56,
+    "ns": 0,
+    "title": "tolit",
+    "revisions": [
+     {
+      "revid": 156,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==French==\n===Verb===\n{{head|fr|verb form}}\n\n# {{inflection of|fr|tolir||3|s|pres|ind}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 57,
+    "ns": 0,
+    "title": "chavise",
+    "revisions": [
+     {
+      "revid": 157,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==French==\n===Noun===\n{{fr-noun|f}}\n\n# [[shirt]]\n# [[folder]]\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 58,
+    "ns": 0,
+    "title": "folder",
+    "revisions": [
+     {
+      "revid": 158,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n{{en-noun}}\n\n# A thing.\n\n====Translations====\n{{trans-top|thing}}\n* French: {{t+|fr|chavise|f}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 59,
+    "ns": 0,
+    "title": "shirt",
+    "revisions": [
+     {
+      "revid": 159,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n{{en-noun}}\n\n# A thing.\n\n====Translations====\n{{trans-top|thing}}\n* French: {{t+|fr|chavise|f}}\n"
+       }
+      }
+     }
+    ]
    }
   ]
  }
