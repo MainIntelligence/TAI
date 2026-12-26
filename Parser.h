@@ -203,9 +203,19 @@ struct Parser {
     uint32_t k = Numeric(subj) ? tree.Find("number@thing", err) : a ? tree.senses[a].node : 0;
     if (!k || (tree.BranchNode(k) != CORE(noun) && !tree.PropOf(k, "describes"))) { return 0; }  //I, he: either
     float best = 0;
-    for (uint32_t o : s->second) { if (o != adj && tree.senses[o].live && tree.senses[o].lang == tree.senses[adj].lang && tree.BranchNode(tree.senses[o].node) == CORE(adjective)) { best = std::max(best, tree.GoesAt(tree.senses[o].node, 0, k).first); } }
-    const auto [mine, t] = tree.GoesAt(n, 0, k);
+    for (uint32_t o : s->second) { if (o != adj && tree.senses[o].live && tree.senses[o].lang == tree.senses[adj].lang && tree.BranchNode(tree.senses[o].node) == CORE(adjective)) { best = std::max(best, AdjGoes(o, k).first); } }
+    const auto [mine, t] = AdjGoes(adj, k);
     return mine < best ? (best - mine) / best * t / (t + 2) * MISFIT_PEN : 0;
+  }
+  //As GoesAt, of an adjective: one whose base is known (Tree.h SaidOf) goes with all that's of it, heard so or not (cold rain); one said
+  //of something else doesn't go at all (blunt rain: people are blunt)
+  static std::pair<float, float> AdjGoes(uint32_t adj, uint32_t k) {
+    const uint32_t n = tree.senses[adj].node;
+    auto g = tree.GoesAt(n, 0, k);
+    const int can = tree.Applies(n, k);
+    if (can == 1) { g.first = std::max(g.first, 1.0f); }
+    if (can == 0) { g.first = 0; }
+    return g;
   }
   //The adjective senses in t that have homographs among adjectives (great: goodness, magnitude), combined: items that
   //differ only there are both kept (Add), since what the adjective is said of may come later

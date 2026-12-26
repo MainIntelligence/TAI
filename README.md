@@ -65,6 +65,9 @@ WordNet stays as published; TAI's corrections to it live in `Data/wordnet.fix`.
 ./tai -mind /tmp/mary -talk                  # a conversation; it goes on answering and thinking while words are looked up
 ./tai -nosave -meanings "I bat the bat with the bat, without batting an eye"   # which meaning each word is taken in
 ./tai -nosave -narrowed "Glorp means very big."   # a word it placed better by what it was told
+./tai -bases                                      # what it worked out its adjectives can be said of
+./tai -nosave -literal "The night was cold."      # what's meant: The air was cold during the night.
+./tai -nosave -indirect "The air was cold during the night."
 ./tai -entry yeet                            # all an entry says of it, as understood
 ./tai -sent                                  # everything it ever asked the network for
 ./tai -language C++                          # how a computer language is built, and what it's for

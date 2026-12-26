@@ -495,6 +495,29 @@ struct TypeTree {
   bool IsProperty(uint32_t n) const { return n && nodes[n].parent && Name(nodes[n].parent) == "property"; }
 
   //n's own link to y (primary or another), nullptr if none. The primary one is all, as sure as n's place
+  /* What a quality can be said of (TAI.h WHAT A PROPERTY IS SAID OF): its scale's saidof, a kind (temperature: physical thing); 0 not
+     settled. Applies: can adjective concept a be said of kind k (1), or only of something else (0: a cold night); -1 not known */
+  uint32_t SaidOf(uint32_t a) const {
+    std::string err, name;
+    for (; a; a = nodes[a].parent) {
+      const auto it = nodes[a].props.find("saidof");
+      if (it == nodes[a].props.end() || it->second.words.empty()) { continue; }
+      for (const std::string& w : it->second.words) { name += (name.empty() ? "" : " ") + w; }  //physical thing
+      return Find(name, err);
+    }
+    return 0;
+  }
+  int Applies(uint32_t a, uint32_t k) const {
+    const uint32_t y = k ? SaidOf(a) : 0;
+    if (!y) { return -1; }
+    if (Is(k, y)) { return 1; }
+    if (!IsBase(y)) { return 0; }
+    for (; k; k = nodes[k].parent) { if (const Link* l = LinkTo(k, y); l && l->share.None()) { return 0; } }  //judged not to be one (TAI.h LinkBase)
+    return -1;  //a word heard, and not known yet what it is
+  }
+  //A class made as the common base of what a quality is said of: what's one is linked to it, and it's no kind's own feature
+  bool IsBase(uint32_t n) const { return nodes[n].props.contains("base"); }
+
   const Link* LinkTo(uint32_t n, uint32_t y) const {
     for (const Link& l : nodes[n].also) { if (l.parent == y) { return &l; } }
     return nullptr;
