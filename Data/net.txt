@@ -135,6 +135,24 @@ lang fr | to en la grolu dort. | back Wiktionary:grolu | to en la grolu dort. =>
 lang fr | to en le tovar dort. => The cat sleeps.
 lang fr | to en j'ai mangé le tovar. => I ate the bread.
 lang fr | to en le tovar a mangé le tovar. => The cat ate the bread.
+//What it's done to tells which of a verb's meanings, and the verb which of the thing's: a shirt's put on, no folder (TAI.h ForeignElse)
+lang fr | to en la fille tolit une chavise. => The girl puts on a shirt.
+lang fr | to en la fille tolit le livre sur la table. => The girl puts the book on the table.
+//What a word means is read whatever language is spoken: a pig is a domestic swine (WordNet's definition)
+lang fr | hear le cochon dort. | lang en | hear is a pig domestic? => Yes, a pig is domestic.
+//Two words that are one verb (TAI.h TWO-WORD VERBS): learned by what it's done to, in either order; not where they mean what they say
+hear the girl put on a hat. | hear what did the girl put on? => The hat.
+hear the girl put her hat on. | hear did the girl put on a hat? => Yes, the girl put on a hat.
+to en she put it on. he took off his hat. the girl did not put on a coat. => She put it on. He took off his hat. The girl did not put on a coat.
+to en John ran up the hill. the boy put the book on the table. => John ran up the hill. The boy put the book on the table.
+to en she wants to put on her shoes. => She wants to put on her shoes.
+hear the girl put on a hat. | isa put on => putting on > dressing > changing
+//A word known only as a doing, heard as a thing: looked up as one (TAI.h Doubts)
+hear I saw a fly. | hear did I see an animal? => Yes, you saw an animal.
+to fr the rain is cold. => La pluie est froide.
+//...and with nothing that says what it is, a thing of a kind not known yet, till it's told (AsThing)
+hear John saw a listen. | arrive | isa listen => listening > perceiving > action; listen > thing > noun
+hear John saw a listen. | arrive | hear a listen is an animal. | hear did John see an animal? => Yes, John saw an animal.
 //The other way: words for the English word's meaning, on a page of their own; the one for the meaning like the concept's
 to fr the boy saw a zark. => Le garçon a vu une zarque.
 

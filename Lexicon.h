@@ -1343,7 +1343,7 @@ struct Lexicon {
     for (uint32_t s = 1; s < tree.senses.size(); s++) {
       if (!tree.nodes[tree.senses[s].node].live) { continue; }
       std::string sp = Lower(tree.Spell(s));
-      if (sp.find(' ') == std::string::npos || nf.Get(sp)) { continue; }
+      if (sp.find(' ') == std::string::npos || nf.Get(sp) || Doing(s)) { continue; }  //put on: apart (TWO-WORD VERBS)
       std::stringstream ss(sp);
       std::vector<std::string> mw;
       for (std::string x; ss >> x;) { mw.push_back(x); }
@@ -1492,6 +1492,58 @@ struct Lexicon {
     return SpellInt(std::llround(v), nf);
   }
 
+  /******************** TWO-WORD VERBS ***********************/
+  /* A verb and a little word that mean something together (put on: not putting, wearing). It's a concept whose word has a space in it,
+     a verb's word otherwise: any form of its first word (puts, putting, was put) has its categories too, each wanting the little word
+     as well, right after it (put on a hat) or after its object (put a hat on, APART_W). So the parse has both, the words' own meanings
+     and theirs together, and what's said with them tells. Learned from a source when met: TAI.h TWO-WORD VERBS */
+  static constexpr float APART_W = 0.8f;
+  struct TwoWords {
+    std::map<std::string, std::vector<std::pair<std::string, uint32_t>>> of;  //put => on, its sense
+    std::set<std::string> after;                                              //on
+  };
+  static bool Doing(uint32_t s) { return std::ranges::any_of(tree.senses[s].types, [](const auto& t) { return IsVerbClass(wtypes.types[t.first].cls); }); }
+  const TwoWords& Twos() const {
+    static TwoWords two;
+    static std::tuple<uint64_t, size_t, uint32_t> of{~0ull, 0, 0};
+    if (const std::tuple<uint64_t, size_t, uint32_t> now{tree.gen.v, tree.senses.size(), language}; of != now) {
+      two = {};
+      of = now;
+      for (uint32_t s = 1; s < tree.senses.size(); s++) {
+        if (tree.senses[s].lang != language || tree.senses[s].types.empty()) { continue; }
+        const std::string w = Lower(tree.Spell(s));
+        const size_t sp = w.find(' ');
+        if (sp == std::string::npos || w.find(' ', sp + 1) != std::string::npos || !Doing(s)) { continue; }
+        two.of[w.substr(0, sp)].push_back({w.substr(sp + 1), s});
+        two.after.insert(w.substr(sp + 1));
+      }
+    }
+    return two;
+  }
+  void TwoItems(std::vector<LexItem>& items, const Analysis& a) {
+    const auto it = Twos().of.find(a.lemma);
+    if (it == Twos().of.end()) { return; }
+    const std::vector<std::pair<std::string, uint32_t>> ps = it->second;
+    for (const auto& [p, s] : ps) {
+      if (!tree.senses[s].live || !tree.nodes[tree.senses[s].node].live) { continue; }
+      const uint32_t pc = Constructions::WordCat(p);
+      for (auto [ti, w] : tree.senses[s].types) {
+        if (!IsVerbClass(wtypes.types[ti].cls) || !ClassFits(a.need, wtypes.types[ti].cls)) { continue; }
+        const size_t from = items.size();
+        AddSenses(items, wtypes.types[ti], tree.senses[s].sym, s, a, w);
+        for (size_t k = from, n = items.size(); k < n; k++) {
+          const LexItem x = items[k];
+          const uint32_t v = FreshVar();
+          items[k] = {cats.Func(x.cat, dirs.obj, pc), MkLam(v, x.term), x.weight, x.type};
+          const Cat c = cats.Get(x.cat);
+          if (!c.IsFunc() || c.left != dirs.obj || c.arg != CAT_NP) { continue; }
+          const uint32_t o = FreshVar(), v2 = FreshVar();
+          items.push_back({cats.Func(cats.Func(c.res, dirs.obj, pc), dirs.obj, CAT_NP), MkLam(o, MkLam(v2, Norm(MkApp(x.term, {MkVar(o)})))), x.weight * APART_W, x.type});
+        }
+      }
+    }
+  }
+
   /******************** LOOKUP ***********************/
   //Items for every category + template of type wt, with the analysis' inflection applied.
   //sense: the word's sense ID in the tree (0 for guessed words), carried into the term
@@ -1531,7 +1583,7 @@ struct Lexicon {
 
   //What constructions make of a word (Construct.h): the senses hanging on it, and the category only it fills
   void ConsItems(const std::string& tok, std::vector<LexItem>& items) {
-    if (cons.heads.empty() && cons.fixed.empty()) { return; }
+    if (cons.heads.empty() && cons.fixed.empty() && Twos().after.empty()) { return; }
     std::set<std::string> filled;
     for (const Analysis& a : Analyze(Lower(tok))) {
       if (auto it = cons.heads.find(a.lemma); it != cons.heads.end()) {
@@ -1543,7 +1595,7 @@ struct Lexicon {
           for (size_t k = from; k < items.size(); k++) { items[k].term = Constructions::Words(items[k].term); }
         }
       }
-      if (cons.fixed.contains(a.lemma) && filled.insert(a.lemma).second) { items.push_back({Constructions::WordCat(a.lemma), MkSym(syms.Get(a.lemma)), 1, "fixed"}); }
+      if ((cons.fixed.contains(a.lemma) || Twos().after.contains(a.lemma)) && filled.insert(a.lemma).second) { items.push_back({Constructions::WordCat(a.lemma), MkSym(syms.Get(a.lemma)), 1, "fixed"}); }
     }
   }
   //A row read as a sentence of the language, to see what it means word by word (Parser.h IDIOMS): its slots, its verb in the present
@@ -1591,6 +1643,7 @@ struct Lexicon {
       return items;
     }
     for (const Analysis& a : Analyze(Lower(tok))) {
+      TwoItems(items, a);  //put on (TWO-WORD VERBS)
       for (uint32_t s : tree.WordSenses(a.lemma, language)) {  //words of the language read (Tree.h LANGUAGES)
         const Sense& x = tree.senses[s];
         for (auto [ti, w] : x.types) {
