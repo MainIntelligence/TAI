@@ -3,6 +3,8 @@
 #include <unordered_map>
 #include <algorithm>
 #include <deque>
+#include <functional>
+#include <iostream>
 #include <unordered_set>
 #include <cctype>
 #include <map>
@@ -20,6 +22,11 @@
    Every term is stored once (hash-consed), so equal meanings share one ID. ID 0 = none */
 enum struct TK : uint8_t { Sym, Var, Lam, App };
 
+#ifdef TERM_CHECKED
+constexpr bool TERM_CHECK = true;
+#else
+constexpr bool TERM_CHECK = false;
+#endif
 struct Term {
   TK k = TK::Sym;
   uint32_t v = 0;              //Sym: symbol ID, Var/Lam: variable number
@@ -58,10 +65,75 @@ struct TermMap {
     ids.insert(terms.size() - 1);
     return terms.size() - 1;
   }
-  const Term& Get(uint32_t id) const { return terms[id]; }  //stays good: terms are never moved
+  //const Term& Get(uint32_t id) const { return terms[id]; }  //stays good: terms are never moved
+  const Term& Get(uint32_t id) const {  //stays good until what it's from is let go (Scratch)
+    if constexpr (TERM_CHECK) { if (id >= terms.size() || dead.contains(id)) { std::cerr << "term " << id << " was let go, and is used\n"; std::abort(); } }
+    return terms[id];
+  }
+
+  /******************** LETTING TERMS GO ***********************/
+  /* Reading tries far more than it keeps: a window of 36 words makes 150,000 terms, its answer is a few dozen. Kept, they were
+     nearly all the memory a mind took. So what's tried is scratch: terms made since a mark (at) are let go once the answer is
+     known (Scratch), all but what the answer (kept) and what remembers terms by itself (holders) still say. Those move down
+     to fill the gap, in the order they were made: a term's parts are always older than it, so one pass does it.
+     A holder calls what it's given on each term it remembers and puts back what that returns: once to say it's wanted, once
+     to learn where it went.
+     What's only worked out by term (Norm) forgets what it knew of them (forgets).
+     TERM_CHECK (make a copy with -DTERM_CHECKED): nothing moves; what would have gone is marked, and using it aborts */
+  using Visit = std::function<uint32_t(uint32_t)>;
+  std::vector<std::function<void(const Visit&)>> holders;
+  std::vector<std::function<void(uint32_t)>> forgets;  //what's worked out by term, for speed: forgets all of terms at and after (their ids are used again)
+  std::unordered_set<uint32_t> dead;  //TERM_CHECK
+  void LetGo(uint32_t at, const std::vector<std::vector<uint32_t>*>& kept = {}) {
+    const uint32_t n = terms.size();
+    if (at >= n) { return; }
+    for (const auto& f : forgets) { f(at); }
+    std::vector<uint32_t> to(n - at, 0);  //where each goes, 0 nowhere
+    const auto all = [&](const Visit& f) {
+      for (std::vector<uint32_t>* v : kept) { for (uint32_t& t : *v) { t = f(t); } }
+      for (const auto& h : holders) { h(f); }
+    };
+    all([&](uint32_t t) { if (t >= at) { to[t - at] = 1; } return t; });
+    for (uint32_t i = n; i-- > at;) { if (to[i - at]) { for (uint32_t a : terms[i].args) { if (a >= at) { to[a - at] = 1; } } } }
+    if constexpr (TERM_CHECK) {
+      for (uint32_t i = at; i < n; i++) { if (!to[i - at] && dead.insert(i).second) { ids.erase(i); } }
+      return;
+    }
+    for (uint32_t i = at; i < n; i++) { ids.erase(i); }  //by what it says: before anything moves
+    uint32_t next = at;
+    for (uint32_t i = at; i < n; i++) {
+      if (!to[i - at]) { continue; }
+      Term x = std::move(terms[i]);
+      for (uint32_t& a : x.args) { if (a >= at) { a = to[a - at]; } }
+      terms[next] = std::move(x);
+      to[i - at] = next++;
+    }
+    while (terms.size() > next) { terms.pop_back(); }
+    for (uint32_t i = at; i < next; i++) { ids.insert(i); }
+    all([&](uint32_t t) { return t < at ? t : to[t - at]; });
+  }
 };
 
 inline TermMap terms;
+/* What's made while it lives is let go when it ends (or is left: Interrupt.h), all but what Keep names. Only round what
+   gives back terms by Keep alone: nothing else made inside may be remembered outside, but by a holder */
+struct Scratch {
+  uint32_t at = terms.terms.size();
+  std::vector<std::vector<uint32_t>*> kept;
+  Scratch() = default;
+  Scratch(const Scratch&) = delete;
+  void Keep(std::vector<uint32_t>& v) { kept.push_back(&v); }
+  void End() { if (at != UINT32_MAX) { terms.LetGo(at, kept); } at = UINT32_MAX; }
+  ~Scratch() { End(); }
+};
+//A map from terms kept for speed (forgets): its value a term too (both)
+template <class M> void ForgetFrom(M& m, uint32_t at, bool both = false) { std::erase_if(m, [&](const auto& kv) { if constexpr (std::is_same_v<typename M::mapped_type, uint32_t>) { if (both && kv.second >= at) { return true; } } return kv.first >= at; }); }
+//A map from terms, as a holder: its keys and (both) its values
+template <class M> void HoldKeys(M& m, const TermMap::Visit& f, bool both) {
+  M to;
+  for (const auto& [k, v] : m) { const uint32_t a = f(k); to[a] = both ? (typename M::mapped_type)f((uint32_t)v) : v; }
+  m = std::move(to);
+}
 inline std::string stressMark;  //written stress around a word (grammar.txt stress: *dog*), set when the grammar loads: Token.h, Flavor.h SpokenWords
 inline uint32_t DOLLAR = syms.Get("$");  //template placeholder for the word itself
 inline uint32_t HASH = syms.Get("#");    //template placeholder for where inflection tags go
@@ -80,6 +152,7 @@ inline uint32_t FreshVar() { return terms.nextvar++; }
    (relate, Parser.h), only when both are called the same */
 inline std::unordered_map<uint32_t, uint32_t> firstOf;  //girl₂: girl, girl₃: girl
 inline std::unordered_map<uint32_t, uint32_t> nextOf;   //girl: girl₂, girl₂: girl₃
+inline const bool HOLD_SECONDS = (terms.holders.push_back([](const TermMap::Visit& f) { HoldKeys(firstOf, f, true); HoldKeys(nextOf, f, true); }), true);  //LETTING TERMS GO
 inline uint32_t First(uint32_t leaf) { if (firstOf.empty()) { return leaf; } auto it = firstOf.find(leaf); return it == firstOf.end() ? leaf : it->second; }
 inline uint32_t Another(uint32_t leaf) {
   if (auto it = nextOf.find(leaf); it != nextOf.end()) { return it->second; }
@@ -141,12 +214,18 @@ inline uint32_t Subst(uint32_t t, uint32_t v, uint32_t r) {
 /* Terms are made once and never change (TermMap: the same term is the same id), so a term's normal form is too:
    kept by id (normOf, 0 not yet), the parser asks for the same ones over and over */
 inline std::vector<uint32_t> normOf;
+inline std::vector<uint32_t> normLater;  //those whose normal form was made after them: forgotten with it (LETTING TERMS GO)
+inline const bool FORGET_NORM = (terms.forgets.push_back([](uint32_t at) {
+  if (normOf.size() > at) { normOf.resize(at); }
+  std::erase_if(normLater, [&](uint32_t t) { if (t < at && normOf[t] >= at) { normOf[t] = 0; } return t >= at || !normOf[t]; });
+}), true);
 inline uint32_t NormOnce(uint32_t t);
 inline uint32_t Norm(uint32_t t) {
   if (t < normOf.size() && normOf[t]) { return normOf[t]; }
   uint32_t r = NormOnce(t);
   if (t >= normOf.size()) { normOf.resize(t + t / 2 + 1024, 0); }
   normOf[t] = r;
+  if (r > t) { normLater.push_back(t); }
   return r;
 }
 inline uint32_t NormOnce(uint32_t t) {

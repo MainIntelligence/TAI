@@ -485,10 +485,19 @@ struct Learned {
   inline static const std::vector<uint32_t>* places = nullptr;
   struct Placing { const std::vector<uint32_t>* was = places; Placing(const std::vector<uint32_t>& p) { places = &p; } ~Placing() { places = was; } };
   static uint32_t PlaceSym(int i) { return MkSym(syms.Get("\x04" + std::to_string(i))); }
+  static inline std::vector<int> placeOf;  //by term: 0 not looked at, 1 no place, else its number + 2
+  static inline std::map<uint32_t, uint32_t> ownerOf;
+  static inline std::map<uint32_t, std::string> sortOf;
+  static inline const bool FORGETS = (terms.forgets.push_back([](uint32_t at) {  //Term.h LETTING TERMS GO
+    if (placeOf.size() > at) { placeOf.resize(at); }
+    ForgetFrom(ownerOf, at, true);
+    ForgetFrom(sortOf, at);
+  }), true);
   static int PlaceOf(uint32_t t) {
     t = First(t);
     if (!places) { return -1; }
-    static std::vector<int> known;  //by term, which never changes: 0 not looked at, 1 no place, else its number + 2
+    //static std::vector<int> known;  //by term, which never changes: 0 not looked at, 1 no place, else its number + 2
+    std::vector<int>& known = placeOf;
     if (t < known.size() && known[t]) { return known[t] - 2; }
     const Term& x = terms.Get(t);
     const std::string& n = syms.Name(x.v);
@@ -554,6 +563,7 @@ struct Learned {
   /* The class of a word is asked for over and over while fitting and reading, when the dictionary stays as it is: kept
      for as long as one of these is there */
   struct Keeping { static inline int deep = 0; static inline const std::set<std::string>* of = nullptr; static inline std::unordered_map<uint32_t, std::string> had; Keeping() { if (!deep++) { had.clear(); } } ~Keeping() { deep--; } };
+  static inline const bool FORGET_HAD = (terms.forgets.push_back([](uint32_t at) { ForgetFrom(Keeping::had, at); }), true);
   static std::string ClassOf(uint32_t t) {
     t = Bare(t);
     if (!Keeping::deep) { return ClassOnce(t); }
@@ -630,7 +640,7 @@ struct Learned {
     return {"", ""};
   }
   static uint32_t OwnerOf(uint32_t t) {  //his: him, 0 if it's no such word
-    static std::map<uint32_t, uint32_t> of;
+    std::map<uint32_t, uint32_t>& of = ownerOf;
     uint32_t w = Bare(t);
     if (auto it = of.find(w); it != of.end()) { return it->second; }
     uint32_t n = Leaf(w) && ClassOf(w) == "determiner" ? Speaker::NodeOf(w) : 0, is = 0;
@@ -3018,7 +3028,7 @@ struct Learned {
   /* What sort a determiner or a quality is, by the tree: whose it says (my, your), or the kind of quality (color, relative:
      big, old): words of a sort often go alike (wo de shu; shi hei de) */
   static std::string Sort(uint32_t t) {
-    static std::map<uint32_t, std::string> known;
+    std::map<uint32_t, std::string>& known = sortOf;
     uint32_t w = Bare(t);
     if (auto it = known.find(w); it != known.end()) { return it->second; }
     uint32_t n = Leaf(w) ? Speaker::NodeOf(w) : 0;

@@ -397,6 +397,23 @@
       }
      }
     ]
+   },
+   {
+    "pageid": 40,
+    "ns": 0,
+    "title": "vork",
+    "revisions": [
+     {
+      "revid": 140,
+      "timestamp": "2026-12-25T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# A [[glorp]].\n===Verb===\n# {{lb|en|transitive}} To [[throw]].\n"
+       }
+      }
+     }
+    ]
    }
   ]
  }

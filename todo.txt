@@ -1510,14 +1510,27 @@ LEARNING FROM THE INTERNET (docs/superpowers/specs/2026-12-25-learning-from-the-
   Checked by hand, WordNet off (right / broad / wrong / nowhere): 40 more words, tried once: 24 / 9 / 5 / 2; no adjective on a wrong scale
    wrong: more (a carrot), flower (a landform), madam (an address of a house), water (a compound of buildings), way (do, the party)
   The stories' required questions, words from: WordNet 81 of 81; Wiktionary first, WordNet second 65; Wiktionary alone 64 (14 stories; The Snow Queen's run
-   was stopped at 4.5 GB while its words were arriving, so it isn't counted). So WordNet stays first. Wiktionary's readings were improved on these stories
+   was stopped at 4.5 GB while its words were arriving, so it isn't counted: see MEMORY IT TAKES). So WordNet stays first. Wiktionary's readings were improved on these stories
    as well, so a new story would likely do worse. Short: nests, pigs (moral), nail (moral), wolfboy (lying), lion, duckling
   PROBLEM: a chain of words in definitions is asked for a few at a time, so a long text reaches the source's limit and waits
   PROBLEM: shout, utter: produce a sound: isn't found to be a kind of saying, so who shouts what's not so isn't seen to lie
   PROBLEM: use alone narrows no adjective; what was said with a word before it was narrowed isn't heard again
-  PROBLEM: terms are never freed, not even by Forget, and most are readings that lost: 2,700 to 23,000 a sentence, for one or two facts (measured: 0.5 to 3
-   MB a sentence). When words arrive the sentences that lacked them are heard again, making them all anew: the comparison's gigabytes. Free, between
-   sentences, what nothing kept points to (facts, journal, thoughts, context; the parser's memo tables emptied)
+  //PROBLEM: terms are never freed, and most are readings that lost (done: below, MEMORY IT TAKES)
+ DONE 2026-12-25: MEMORY IT TAKES (Term.h LETTING TERMS GO, Tai::Work). A comparison run reached 4.5 GB and was killed. Three faults, multiplied:
+   a text was cut into sentences again from its start for every word it didn't know (UsedAs): words times sentences windows read
+   a word that came and still couldn't be placed had its sentence, and all after, heard again JOURNAL_MAX times over (Arrive): 32 times 27 sentences
+   every term any reading tried was kept (150,000 for one window of 36 words, its answer a few dozen)
+  Now: gone through once; heard again once for all that came; what's tried is let go once the answer's known (Scratch), with what's worked out by term
+  (Norm, Learn.h) forgetting it too. One parse past CHART_TERMS keeps the CHART_FEW best of each span; a window is SEG_MOST words at most
+  Peaks: wolfboy 1,237 MB => 30; the snow queen over 4,500 => 65; 100 sentences of talk 122 => 25, ten terms a sentence; the 14 stories' answers the same;
+   the snow queen, which never finished, 14 of 16 in 27 seconds (Wiktionary alone).
+  Built with -DTERM_CHECKED, using a term let go aborts: the whole suite passes so. What it can't see: a memo keyed by an id used again (they must be in
+  forgets: found by the plain build going wrong)
+  PROBLEM: what's kept grows with what's told: terms reasoning makes (ten or so a sentence) and forgotten facts' are never freed; slow now, not bounded
+ IDEA (the user's): MEMORY LIKE VIRTUAL MEMORY: what it knows may be more than fits. Facts, referents and stories long unused go to disk (life.txt's lines
+  are already whole and read back), leaving their cues (who, what kind, which story); a question or a mention of a cue brings its page back, a little
+  slower, as remembering is. Recall's strength (FORGETTING) says what goes first. It would also give reminding, which is missing: a cue reviving a faded
+  memory. Needs first: a referent's or fact's id that stays good while it's away; a budget (MB) it's told or works out, checked between sentences
  NEXT: stage 4 (French words), 5 (facts from articles), 6 (the loop looks things up)
  DONE 2026-12-25: stage 2: words placed by what their definitions turn on (Define.h Gist, Use; TAI.h PLACING WORDS), and nothing waits (Errand.h;
   TAI.h THE NETWORK Want, SendOut, Arrive; Live, -talk). A sentence with an unknown word is understood with a guess, and heard again when the word's come

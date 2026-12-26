@@ -758,6 +758,7 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
     m.looked1.clear(); m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.quiet.clear(); m.wanted.clear(); m.unanswered.clear(); m.unwanted.clear(); m.asked.clear(); m.uses.clear(); m.puzzles.clear(); m.toTell.clear(); m.later.clear(); m.netErr.clear(); m.came = m.promised = false; m.refused.clear(); m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
     now = NOON;
     fails = 0;
+    const long again = m.Work().again, windows = m.Work().windows;
     std::string got;
     std::string rest = line.substr(0, arrow);
     for (size_t p = 0, e; p != std::string::npos; p = e == std::string::npos ? e : e + 3) {
@@ -783,6 +784,8 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
       else if (what == "back") { std::vector<std::string> notes; got = m.TakeBack(with, &notes) ? "taken back" : m.err; for (const std::string& n : notes) { got += "; " + n; } }
       else if (what == "fail") { status = std::atoi(with.c_str()); fails = std::atoi(with.substr(with.find(' ') + 1).c_str()); }
       else if (what == "later") { now += std::atoll(with.c_str()); }
+      else if (what == "again") { got = std::to_string(m.Work().again - again); }
+      else if (what == "windows") { got = std::to_string(m.Work().windows - windows); }
       else if (what == "sent") { got = std::to_string(m.sent.size()); }
       else if (what == "named") { got = as; }
       else { got = "what's " + what + "?"; }
@@ -1530,6 +1533,25 @@ void RunApiTests(Tally& t, const std::string& dir) {
     world.Clear();
     int n = world.LoadExperience(e);
     t.Check(n > 3 && world.ExperienceStr() == e && e.find("motive\tgiving") != std::string::npos, "experience is kept and read back", e);
+    tai.Forget();
+  }
+  {  //what reading tries isn't kept (Term.h LETTING TERMS GO): a talk grows by what it says, not by how many ways it could be read
+    tai.Forget();
+    const char* who[] = {"the dog", "a cat", "my brother", "the old man", "Mary"};
+    const char* did[] = {"chased", "saw", "found"};
+    for (int i = 0; i < 10; i++) { tai.Reply(std::string(who[i % 5]) + " " + did[i % 3] + " the red ball."); }
+    const size_t had = tai.Work().terms;
+    std::string s;
+    for (int i = 0; i < 20; i++) { s += std::string(who[(i * 2) % 5]) + " " + did[i % 3] + " the big house in the garden. "; }
+    tai.Reply(s);
+    const size_t made = tai.Work().terms - had;
+    t.Check((made < 1500 || TERM_CHECK) && world.facts.size() > 10, "reading keeps only what it read: " + std::to_string(made) + " terms for 20 sentences");
+    //One parse past its limit keeps the best readings of each span, and still reads
+    const size_t was = std::exchange(Parser::CHART_TERMS, 0);
+    tai.Forget();
+    const std::vector<Reading> rs = tai.Understand("the old man saw the dog that chased the cat in the garden.");
+    Parser::CHART_TERMS = was;
+    t.Check(rs.size() == 1 && rs[0].full && rs[0].text.find("seeing") == std::string::npos && rs[0].text.find("PAST(see") == 0, "a parse at its limit still reads: " + (rs.empty() ? "" : rs[0].text));
     tai.Forget();
   }
   {  //undoing what sentences did (Undo.h): the mind exactly as it was, and only what changed kept to do it

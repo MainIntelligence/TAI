@@ -368,9 +368,14 @@ struct Tai {
     for (; k < n && !journal.empty(); k++) { journal.back().ops->Undo(); journal.pop_back(); }
     return k;
   }
+  //What reading has taken since it began: terms kept, windows read to find where sentences end, sentences heard again for a word that came
+  struct Work1 { size_t terms = 0; long windows = 0, again = 0; };
+  long again = 0;
+  Work1 Work() const { return {terms.terms.size(), Parser::windows, again}; }
   //How many values the journal keeps to undo with (Undo.h): what the sentences changed, not the whole mind
   size_t Noted() { if (noting) { noting->Compact(true); } size_t n = 0; for (const Heard1& h : journal) { n += h.ops->Count(); } return n; }
   void Rehear(uint32_t who, const std::string& text, bool learn) {
+    again++;
     world.speaker = who;
     if (!world.ents[who].reference && who != SELF) { world.listener = who; }
     Understand(text, learn);
@@ -579,6 +584,7 @@ struct Tai {
   //Looks up what's heard and not known, and reads what the things among it are, before what's told goes on
   void LookUpAll(Heard& h) {
     std::vector<std::string> nouns;
+    int from = 0;  //UsedAs
     for (int i = 0; i < h.toks.size(); i++) {
       if ((KnownWord(h.toks[i]) && !Unlooked(h.toks[i])) || (i > 0 && std::isupper((unsigned char)h.toks[i][0]))) { continue; }
       if (Bare(h.toks, i) && wordnet.Proper(Lower(h.toks[i]))) {  //john: someone (the john: a kind), read as a name
@@ -587,7 +593,7 @@ struct Tai {
       }
       if (i == 0 && std::isupper((unsigned char)h.toks[i][0]) && std::ranges::any_of(world.ents, [&](const Entity& e) { return e.name && syms.Name(terms.Get(e.name).v) == h.toks[i] + "*"; })) { continue; }  //Goldilocks woke up: whoever is called that, not the plant
       hush = i == 0 && std::isupper((unsigned char)h.toks[i][0]);  //maybe someone's name: not sent anywhere
-      if (!defining && (!wordnetToo || sourcesFirst || !InWordNet(h.toks[i]))) { UsedAs(h, i); }
+      if (!defining && (!wordnetToo || sourcesFirst || !InWordNet(h.toks[i]))) { UsedAs(h, i, from); }
       uint32_t n = LookUp(h.toks[i]);
       hush = false;
       if (n && !defining && tree.BranchNode(n) == CORE(noun)) { nouns.push_back(h.toks[i]); }
@@ -764,10 +770,17 @@ struct Tai {
   }
   bool InWordNet(const std::string& tok) { for (char pos : {'n', 'v', 'a', 'r'}) { if (wordnet.First(Lower(tok), pos).off) { return true; } } return false; }
   //How the i-th word of h, one it doesn't know, is used: its sentence read with a guess in its place
-  void UsedAs(const Heard& h, int i) {
+  //void UsedAs(const Heard& h, int i) {
+  //  Heard g = h;
+  //  std::vector<std::string> sen;
+  //  while (!g.Done() && g.at <= i) { sen = g.Next(); }
+  //from: where the sentence being gone through starts, moved up to word i's: a text's words are asked of in order, so it's gone
+  //through once (from its start for each of them, a story of unknown words was read hundreds of times over)
+  void UsedAs(const Heard& h, int i, int& from) {
     Heard g = h;
+    g.at = from;
     std::vector<std::string> sen;
-    while (!g.Done() && g.at <= i) { sen = g.Next(); }
+    while (!g.Done() && g.at <= i) { from = g.at; sen = g.Next(); }
     const std::string low = Lower(h.toks[i]);
     std::set<std::string> names{low};
     for (const auto& [stem, f] : lex.Unending(low)) { names.insert(stem); }
@@ -2257,16 +2270,21 @@ struct Tai {
     if (std::exchange(came, false)) {
       const std::vector<std::pair<uint32_t, uint32_t>> had(world.replies.begin(), world.replies.end());
       bool again = false, still = false;
+      std::set<std::string> gone;  //words heard again for: one that still can't be placed isn't tried again until more comes (it was, JOURNAL_MAX times over)
       for (int tries = 0; tries < JOURNAL_MAX; tries++) {
         int at = -1;
         still = false;
         for (int i = 0; i < journal.size() && at < 0; i++) {
           if (journal[i].lacks.empty()) { continue; }
           bool waits = false;
+          //for (const std::string& w : journal[i].lacks) { std::set<std::string> in; Place(w, uses[w], true, in, waits); }
+          //if (waits) { still = true; } else { at = i; }
           for (const std::string& w : journal[i].lacks) { std::set<std::string> in; Place(w, uses[w], true, in, waits); }
-          if (waits) { still = true; } else { at = i; }
+          if (waits) { still = true; }
+          else if (std::ranges::any_of(journal[i].lacks, [&](const std::string& w) { return !gone.contains(w); })) { at = i; }
         }
         if (at < 0) { break; }
+        for (int i = at; i < journal.size(); i++) { gone.insert(journal[i].lacks.begin(), journal[i].lacks.end()); }  //heard again with all that came
         const std::string text = journal[at].text;
         journal[at].lacks.clear();
         Redo(at, &text);
@@ -2876,6 +2894,7 @@ struct Tai {
     std::string base = Lower(tok);
     if (looked.contains(base)) { return false; }
     bool any = false;
+    Scratch tried;  //(Term.h LETTING TERMS GO)
     for (const LexItem& li : lex.Lookup(tok)) {
       uint32_t s = Parser::HeadSense(li.term);
       if (!s) { continue; }
@@ -2887,6 +2906,7 @@ struct Tai {
   //Does the parser know tok (some reading that isn't a guess)?
   bool KnownWord(const std::string& tok) {
     if (std::isdigit((unsigned char)tok[0]) || tok == "?") { return true; }
+    Scratch tried;  //(Term.h LETTING TERMS GO)
     for (const LexItem& li : lex.Lookup(tok)) { if (TermStr(li.term).find('*') == std::string::npos) { return true; } }
     return false;
   }
