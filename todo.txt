@@ -1648,11 +1648,15 @@ NOUN OR VERB (branch noun-or-verb, 2026-12-26): done
  [x] another meaning of a foreign verb by what it's done to (ForeignElse): mettre une chemise is put on a shirt, not put a folder
  [x] a word known only as a verb, heard as a noun, is looked up as one, else a thing of a kind not known yet (AsThing)
  [x] definitions are read whatever language is spoken
- [ ] ABSTRACTING WHAT A PROPERTY IS SAID OF: cold was heard of water, milk, night, snow ..., and stays a list of kinds (KindsAt refuses any
-     as broad as thing, and the dictionary has no class of physical things: water, night, unit, weather are all right under thing). Suspect
-     the common class from a few cases, then settle it by asking (Can any physical thing be cold?) or by imagining (they all have a
-     temperature, and it could be low). The snow, rain and wind lines in Data/primer.txt stand in for it till then
- PROBLEM: which two words may be one verb is WordNet's to say; Wiktionary's entries for pairs aren't asked for
+ [x] ABSTRACTING WHAT A PROPERTY IS SAID OF (TAI.h, World.h; branch properties-abstracted): a few cases suspect the kind they have in
+     common (CommonBase, by WordNet's kinds above them), settled by imagining (Imagines: temperature is of a body), asking (Can any physical
+     thing be beautiful?) or being told; a base the tree lacks is made (physical thing) and what is or isn't one linked to it; read by
+     (cold rain is the temperature), answered by (can an idea be cold? No). Data/primer.txt's snow, rain and wind lines are gone
+ [x] INDIRECTION: a cold night is cold air during the night, recognised and formed (Literally, Indirectly), both known when either is told
+ [ ] What goes with a kind asked for or found, not only told (time's through): a cold welcome, a loud street, a warm color
+ [ ] The night was not cold: the air wasn't, during it
+ [ ] The same of doings: what can be eaten, thrown, heard (LEARNED EXPECTATIONS keep a list of kinds)
+PROBLEM: which two words may be one verb is WordNet's to say; Wiktionary's entries for pairs aren't asked for
  PROBLEM: shoes is learned from WordNet as a situation (in someone's shoes), the plural's own entry going before its singular's
  PROBLEM: a possessor known only as she is said wrongly (What does she want to put on? Her's shoes.)
  PROBLEM: that something is being looked up is said in English in French too; le tigre is taken for a fierce person

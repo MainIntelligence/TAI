@@ -157,3 +157,36 @@ hear John saw a listen. | arrive | hear a listen is an animal. | hear did John s
 to fr the boy saw a zark. => Le garçon a vu une zarque.
 
 hear John saw a vork. John will vork the ball. | arrive | again => 4
+
+//What a property may be said of (World.h, TAI.h WHAT A PROPERTY IS SAID OF): from a few cases, imagined, asked or told
+hear can a book be cold? => Yes, a book can be cold.
+hear can an idea be cold? => No, an idea can not be cold.
+hear any animal can be hungry. | hear can a dog be hungry? => Yes, a dog can be hungry.
+hear any animal can be hungry. | hear can a book be hungry? => No, a book can not be hungry.
+//A word it knows nothing of: it may be
+hear can a zorp be cold? => I do not know yet. I will look it up.
+//Never heard so, but a physical thing: the temperature, not the manner; someone: the manner
+hear the rain is cold. | hear is the rain cold? => Yes, the rain is cold.
+//Said of what it can't be of, it's of something that goes with it: a cold night
+literal the night was cold. => The air was cold during the night.
+literal the winter was cold. => The air was cold during the winter.
+literal the water was cold. => The water was cold.
+indirect the air was cold during the night. => The night was cold.
+indirect the air was cold during the war. => The air was cold during the war.
+hear can a night be cold? => Yes, the air can be cold during a night.
+hear the night was cold. | hear was the air cold? => Yes, the air was cold.
+hear it was a cold night. | hear was the air cold? => Yes, the air was cold.
+hear it was a cold night. | hear was the night cold? => Yes, the night was cold.
+hear the boy slept in the cold night. | hear was the air cold? => Yes, the air was cold.
+hear the air was cold during the night. | hear was the night cold? => Yes, the night was cold.
+hear the air was cold during the night. | hear when was the air cold? => The air was cold during the night.
+hear the boy slept in the morning. | hear when did the boy sleep? => The boy slept in the morning.
+hear the night was cold. | hear why was the air cold? => The air was cold during the night because the night was cold and the air is cold during a cold night.
+//Asked when it can't be imagined; yes and no settle it
+bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious.
+hear the girl is beautiful. | bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious. Can any physical thing be beautiful?
+hear the girl is beautiful. | think => Can any physical thing be beautiful?
+hear the girl is beautiful. | think | think | think | hear yes. | hear can an idea be beautiful? => No, an idea can not be beautiful.
+hear the girl is beautiful. | think | think | think | hear no. | bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious.
+//A yes to nothing asked settles nothing
+hear the girl is beautiful. | hear yes. | bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious. Can any physical thing be beautiful?

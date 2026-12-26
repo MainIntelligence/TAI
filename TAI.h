@@ -1090,6 +1090,7 @@ struct Tai {
       NoteLetters(t);
       HearSex(t, rs.back().toks);
       if (told || defining) { Heed(t); }
+      if (told && curious && !defining && !language) { for (uint32_t a : QualitiesIn(t)) { Abstract(a, true); } }  //what may it be said of? (WHAT A PROPERTY IS SAID OF)
       if (world.absorbed.size() == a0 + 1 && told) { world.Worded(world.absorbed.back(), asSaid, t); }  //one fact from it: how it was put, for recounting it so (World::AsSaid)
       if (kept) { journal.back().became.assign(world.absorbed.begin() + std::min(a0, world.absorbed.size()), world.absorbed.end()); }
     }
@@ -3577,7 +3578,11 @@ struct Tai {
   /* Which WordNet sense a concept learned from it is: its own property wordnet n2083346 (part of speech, offset).
      Homographs stay apart: wolf goes under canine the animal (canid), not canine the tooth */
   static std::string SynsetId(const Synset& s) { return std::string(1, s.pos == 's' ? 'a' : s.pos) + std::to_string(s.off); }
-  void Mark(uint32_t n, const Synset& s) { tree.nodes[n].props["wordnet"].words = {SynsetId(s)}; }
+  //void Mark(uint32_t n, const Synset& s) { tree.nodes[n].props["wordnet"].words = {SynsetId(s)}; }
+  void Mark(uint32_t n, const Synset& s) {
+    tree.nodes[n].props["wordnet"].words = {SynsetId(s)};
+    if (tree.nodes[n].parent == CORE(thing)) { for (uint32_t b : std::vector<uint32_t>(tree.nodes[CORE(thing)].kids.begin(), tree.nodes[CORE(thing)].kids.end())) { if (b != n && tree.IsBase(b)) { LinkBase(n, b); } } }
+  }
   /* Which noun sense of WordNet's a concept made by hand is (0: none of them): of its word's, the one whose kinds share the
      narrowest with what its own parent is (the bat that's a tool: a club, by implement), the most used if none does or it's right
      under thing (unit: of measure, not a whole). One under what WordNet hasn't got isn't in it either: the period that's a language
@@ -3986,6 +3991,13 @@ struct Tai {
   }
   Heardof Uses() { Heardof u; u.kinds = [this](const std::string& w) { return KindsOf(w); }; u.special = [this](uint32_t n) { return Special(n); }; return u; }
   static bool Asked(uint32_t t) { const Term x = terms.Get(t); return x.k == TK::App && (Heardof::Tag(x.args[0]) == "QUESTION" || std::ranges::any_of(x.args, [](uint32_t a) { return Asked(a); })); }
+  static std::vector<uint32_t> QualitiesIn(uint32_t t) {
+    std::vector<uint32_t> out;
+    const Term x = terms.Get(t);
+    if (const uint32_t a = x.k == TK::Sym ? World::QualityIn(t) : 0) { out.push_back(a); }
+    for (uint32_t a : x.args) { for (uint32_t q : QualitiesIn(a)) { if (std::ranges::find(out, q) == out.end()) { out.push_back(q); } } }
+    return out;
+  }
   void Heed(uint32_t t) {
     if (!heeding || language || Asked(t)) { return; }  //what's asked may not be so
     Heardof u = Uses();
@@ -4094,7 +4106,153 @@ struct Tai {
       for (auto& [x, k] : most) { tree.Hear(p.first, p.second, k, x); }
     }
     tree.Relearn();
+    AbstractAll();
     return count;
+  }
+
+  /******************** WHAT A PROPERTY IS SAID OF ***********************/
+  /* What cold can be said of is found from what it has been said of, a few cases being enough to suspect the kind they have in common:
+     water, food, people, milk, the weather are all physical things. All the words of a scale count together (cold, warm, hot), and so do
+     the kinds the tree doesn't have yet, by WordNet's kinds above them (AboveAll): the narrowest that nearly as many of the cases come
+     under as under any (NEARLY), if it's a good part of them (SUSPECT_AT; the rest may be figures of speech, misreadings, or indirect: a
+     cold night) and of BASE_KINDS kinds or more. That's only suspected; it's settled
+       by imagining   what the scale is, as defined, is of something of that kind (temperature: the degree of hotness or coldness of a
+                      body), or things of that kind and no other are known to have a measure on it (Imagines)
+       by asking      Can any physical thing be cold? (World::bases, asked like anything it wonders); yes and no both settle it
+       by being told  any physical thing can be cold
+     A base the tree has no concept for is made, and what's one is linked to it (LinkBase), new kinds as they're learned.
+       PROBLEM: only qualities; what doings are done to and by goes by LEARNED EXPECTATIONS
+       PROBLEM: with no WordNet nothing's above the kinds the tree has, so no base is found that it lacks */
+  static constexpr float SUSPECT_AT = 0.6f, NEARLY = 0.9f;
+  static constexpr int BASE_KINDS = 3;
+  static constexpr int MEASURED = 3;  //so many kinds with a measure on a scale, all of one kind
+  std::map<uint32_t, std::vector<long>> above;  //kind => WordNet's kinds it's of, itself first, the topmost last
+  uint64_t aboveGen = 0;
+  const std::vector<long>& AboveAll(uint32_t k) {
+    if (aboveGen != tree.gen.v) { above.clear(); aboveGen = tree.gen.v; }
+    const auto [it, fresh] = above.try_emplace(k);
+    if (!fresh) { return it->second; }
+    long off = 0;
+    for (uint32_t a = k; a && a != CORE(thing) && !off; a = tree.nodes[a].parent) { off = SenseOfMade(a); }
+    return it->second = Upward(off);
+  }
+  std::vector<long> Upward(long off) const {
+    std::vector<long> out;
+    for (int d = 0; off && d < 24; d++) { out.push_back(off); const Synset x = wordnet.Read(off, 'n'); off = x.hypers.empty() ? 0 : x.hypers[0]; }
+    return out;
+  }
+  bool Below(uint32_t k, long base) { const std::vector<long>& v = AboveAll(k); return std::ranges::find(v, base) != v.end(); }
+  //The kind nearly all of what a scale's words were said of has in common (a synset), 0 if none can be suspected
+  long CommonBase(uint32_t scale) {
+    std::map<uint32_t, float> got;
+    tree.HeardAt(scale, 0, got);
+    std::map<long, std::pair<float, int>> of;  //of the cases, how many; and of how many kinds
+    std::map<long, size_t> depth;
+    float total = 0;
+    for (const auto& [k, x] : got) {
+      if (k == CORE(thing) || tree.BranchNode(k) != CORE(noun)) { continue; }  //it, a thing: say nothing of what kind
+      const std::vector<long>& up = AboveAll(k);
+      if (up.empty()) { continue; }
+      total += x;
+      for (size_t i = 0; i + 1 < up.size(); i++) { of[up[i]].first += x; of[up[i]].second++; depth[up[i]] = up.size() - i; }  //but the topmost: anything
+    }
+    float most = 0;
+    for (const auto& [o, c] : of) { if (c.second >= BASE_KINDS) { most = std::max(most, c.first); } }
+    if (total <= 0 || most < SUSPECT_AT * total) { return 0; }
+    long best = 0;
+    for (const auto& [o, c] : of) { if (c.second >= BASE_KINDS && c.first >= NEARLY * most && (!best || depth[o] > depth[best])) { best = o; } }
+    return best;
+  }
+  //Does what the scale is, or what's known to have it, say it's of things of that kind?
+  bool Imagines(uint32_t scale, long base) {
+    std::vector<uint32_t> has;
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) { if (tree.nodes[n].live && tree.nodes[n].props.contains(tree.Name(scale)) && tree.BranchNode(n) == CORE(noun)) { has.push_back(n); } }
+    if (has.size() >= MEASURED && std::ranges::all_of(has, [&](uint32_t n) { return Below(n, base); })) { return true; }
+    std::string word = tree.Name(scale);
+    std::ranges::replace(word, ' ', '_');
+    const std::vector<Synset> ss = wordnet.Senses(word, 'n');
+    if (ss.empty()) { return false; }
+    const std::vector<std::string> ws = Source1::Words(Plainly(ss[0].gloss.substr(0, ss[0].gloss.find('"'))));
+    for (size_t i = 0; i + 1 < ws.size(); i++) {  //of a body
+      if (std::ranges::none_of(tree.WordSenses(Lower(ws[i]), language), [](uint32_t x) { return tree.senses[x].node == CORE(of); })) { continue; }
+      size_t k = i + 1;
+      while (k < ws.size() && Gist::In(ws[k], CORE(determiner))) { k++; }
+      if (k >= ws.size()) { break; }
+      const std::vector<Synset> os = wordnet.Senses(Lower(ws[k]), 'n');
+      if (!os.empty()) { const std::vector<long> up = Upward(os[0].off); if (std::ranges::find(up, base) != up.end()) { return true; } }
+    }
+    return false;
+  }
+  static std::string Plainly(std::string s) { for (char& c : s) { if (std::ispunct((unsigned char)c) && c != '-') { c = ' '; } } return s; }
+  //n is one of base, made as the base of a quality, or isn't, if WordNet knows what n is: a link for all, or for none; no link, not known
+  void LinkBase(uint32_t n, uint32_t base) {
+    const Prop* p = tree.PropOf(base, "wordnet");
+    if (!p || p->words.empty() || tree.LinkTo(n, base) || (tree.IsBase(n) && !Below(n, std::stol(p->words[0].substr(1)))) || AboveAll(n).empty()) { return; }
+    tree.SetLink(n, base, Below(n, std::stol(p->words[0].substr(1))) ? ALL : Share{0, 0}, GIVEN);
+  }
+  //The tree's concept for a synset, made under thing (what's of it linked) if it has none
+  uint32_t BaseOf(long off) {
+    const Synset s = wordnet.Read(off, 'n');
+    struct Strictly { bool& b; ~Strictly() { b = false; } } back{strictly = true};
+    for (const std::string& w : s.words) { if (const uint32_t n = SameSense(w, s, "noun")) { return n; } }
+    if (s.words.empty()) { return 0; }
+    std::string w, why;
+    for (std::string x : s.words) { std::ranges::replace(x, '_', ' '); if (w.empty() || (!tree.SensesOf(w).empty() && tree.SensesOf(x).empty())) { w = x; } }  //one that's no other concept's word (physical object, not object)
+    if (s.hypers.size() == 1) {  //physical entity: the topmost is the tree's thing
+      const Synset top = wordnet.Read(s.hypers[0], 'n');
+      if (top.hypers.empty() && !top.words.empty() && w.ends_with(" " + top.words[0])) { w = w.substr(0, w.size() - top.words[0].size()) + tree.Name(CORE(thing)); }
+    }
+    if (const uint32_t had = tree.Find(w, why)) { if (tree.IsBase(had)) { return had; } }
+    why.clear();
+    const uint32_t n = tree.Define(w, CORE(thing), "thing", why);
+    if (!n) { return 0; }
+    tree.nodes[n].props["wordnet"].words = {SynsetId(s)};
+    tree.nodes[n].props["base"].words = {};
+    for (uint32_t k : std::vector<uint32_t>(tree.nodes[CORE(thing)].kids.begin(), tree.nodes[CORE(thing)].kids.end())) { if (k != n) { LinkBase(k, n); } }  //(those made later: Mark)
+    return n;
+  }
+  //Suspects what adj's scale is said of, from what's been heard; settles it if it can imagine it, else (ask) it's something to ask. The kind
+  uint32_t Abstract(uint32_t adj, bool ask) {
+    const uint32_t scale = World::ScaleIn(adj);
+    if (!wordnetToo || tree.SaidOf(scale) || tree.PropOf(scale, "notof")) { return 0; }
+    if (World::Denying(adj)) { return 0; }  //fake, alleged, former: of anything
+    const long off = CommonBase(scale);
+    if (!off) { return 0; }
+    const bool sure = Imagines(scale, off);
+    if (!sure && !ask) { return 0; }
+    Hold whole;
+    const uint32_t base = BaseOf(off);
+    if (!base) { return 0; }
+    if (sure) { world.SettleBase(adj, base, true); }
+    else if (std::ranges::none_of(world.bases, [&](const auto& b) { return World::ScaleIn(b.first) == scale; })) { world.bases.push_back({adj, base}); }
+    return base;
+  }
+  //Every scale there is, by imagining alone
+  void AbstractAll() {
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) { if (tree.nodes[n].live && tree.BranchNode(n) == CORE(adjective) && tree.nodes[n].kids.empty() && World::ScaleIn(n) != n) { Abstract(n, false); } }
+  }
+  //What qualities it knows, or suspects, may be said of all of a kind: Any physical thing can be cold. / Can any object be old?
+  std::vector<std::string> Bases() {
+    std::vector<std::string> out;
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+      if (!tree.nodes[n].live || !tree.nodes[n].props.contains("saidof") || tree.nodes[n].kids.empty()) { continue; }
+      uint32_t q = n;
+      while (!tree.nodes[q].kids.empty()) { q = tree.nodes[q].kids[0]; }  //a quality on the scale
+      if (const uint32_t k = tree.SaidOf(n)) { out.push_back(Say(World::AnyCanBe(q, k))); }
+    }
+    for (const auto& [a, k] : world.bases) { out.push_back(Say(MkApp(MkSym(syms.Get("QUESTION")), {World::AnyCanBe(a, k)}))); }
+    return out;
+  }
+  //What text means where a quality's said of what goes with the thing it means: the night was cold => The air was cold during the night.
+  std::string Literally(const std::string& text) { return Indirectly(text, true); }
+  //...and the short way of saying it back: the air was cold during the night => The night was cold. As it was if there's none
+  std::string Indirectly(const std::string& text, bool plain = false) {
+    std::string out;
+    for (const Reading& r : Understand(text)) {
+      const uint32_t t = r.full ? r.terms[0] : 0, o = t ? plain ? world.Literal(t) : world.Indirect(t) : 0;
+      out += (out.empty() ? "" : " ") + (t ? Say(o ? o : t) : r.text);
+    }
+    return out;
   }
   //What ref has been heard with, and what it expects of it: how many times each
   std::string HeardWith(const std::string& ref) {
@@ -5406,7 +5564,7 @@ struct Tai {
       //if (std::string a = SelfAnswer(s); !a.empty()) { return Thinks(a, 0); }  //easy: no one need be asked
       if (!world.hard.contains(qs[i])) { if (std::string a = SelfAnswer(s); !a.empty()) { return Thinks(a, 0); } }  //easy: no one need be asked (a guess isn't easy)
       //if (world.Worth("ask " + s, ws[i])) { asking.push_back(s); return Tells(s, qs[i], ROOTS[0]); }
-      if (world.Worth("ask " + s, ws[i])) { asking.push_back(s); return Tells(SayAsked(qs[i]), qs[i], ROOTS[0]); }  //could you tell me ...? (SPEECH ACTS)
+      if (world.Worth("ask " + s, ws[i])) { asking.push_back(s); world.AskedBase(qs[i]); return Tells(SayAsked(qs[i]), qs[i], ROOTS[0]); }  //could you tell me ...? (SPEECH ACTS)
       return Thinks(s, qs[i]);  //wondered, not asked: not worth their while
     }
     if (!talkedOf.empty() && askedOf.empty() && learned.contains(talkedOf) && learned[talkedOf].lessons.size() >= ASK_FROM && world.Worth("ask how to say it in " + talkedOf, LANG_W)) {  //a language being learned (TAUGHT IN WORDS)
@@ -5444,7 +5602,7 @@ struct Tai {
     for (uint32_t n : near) {
       const Node& nd = tree.nodes[n];
       auto mark = nd.props.find("wordnet");
-      if (!nd.live || tree.BranchNode(n) != CORE(noun) || mark == nd.props.end() || mark->second.words.empty()) { continue; }
+      if (!nd.live || tree.IsBase(n) || tree.BranchNode(n) != CORE(noun) || mark == nd.props.end() || mark->second.words.empty()) { continue; }
       std::string w = tree.Name(n);
       if (looked.contains(w) || !thought.insert("define " + w).second) { continue; }
       looked.insert(w);

@@ -134,8 +134,3 @@ cold@temperature: It is cold today.
 cold@temperature: It is cold at night.
 cold@temperature: It was cold in the winter.
 cold@temperature: It is very cold.
-cold@temperature: The snow is cold.
-cold@temperature: The rain is cold.
-cold@temperature: The rain was cold.
-cold@temperature: The wind is cold.
-cold@temperature: The snow was cold and white.

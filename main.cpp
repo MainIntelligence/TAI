@@ -789,6 +789,9 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
         for (int k = 0; k < 8 && m.Pending(); k++) { m.Settle(); m.Forget(); x = m.TranslateTo(text, to); }
         for (const std::string& y : x) { got += (got.empty() ? "" : " ") + y; }
       }
+      else if (what == "bases") { for (const std::string& b : m.Bases()) { got += (got.empty() ? "" : " ") + b; } }
+      else if (what == "literal") { got = m.Literally(with); }
+      else if (what == "indirect") { got = m.Indirectly(with); }
       else if (what == "heard") { got = m.HeardWith(with); std::ranges::replace(got, '\n', ' '); }
       else if (what == "alone") { m.wordnetToo = false; }  //without WordNet: what the sources say by themselves
       else if (what == "means") { m.Settle(); for (const std::string& x : m.Meanings(with)) { got += (got.empty() ? "" : "; ") + x; } }
@@ -2237,7 +2240,8 @@ int main(int argc, char** argv) {
   if (!std::filesystem::exists(dir)) { dir = (std::filesystem::path(argv[0]).parent_path() / "Data").string(); }
   //-import builds the tree from text, so it can run before dict.bin exists
   if (argc == 3 && std::string(argv[1]) == "-import") {
-    if (!tai.LoadTypes(dir)) { std::cerr << tai.err << "\n"; return 1; }
+    //if (!tai.LoadTypes(dir)) { std::cerr << tai.err << "\n"; return 1; }
+    if (!tai.Load(dir) && !tai.LoadTypes(dir)) { std::cerr << tai.err << "\n"; return 1; }  //the dictionary there is, if it can be read: what it has heard stays
     int r = TreeCommand(tai, "-import", {argv[2]});
     return r ? r : (tai.LoadIrregular() ? 0 : 1);
   }
@@ -2292,6 +2296,12 @@ int main(int argc, char** argv) {
     }
     else if (a == "-mind" && i + 1 < argc) { i++; }  //read above: which mind
     else if (a == "-heard" && i + 1 < argc) { std::cout << tai.HeardWith(argv[++i]) << "\n"; if (i + 1 == argc) { return 0; } }  //-heard eating: what it's been heard with, and what it expects (Uses.h)
+    else if (a == "-bases") { for (const std::string& l : tai.Bases()) { std::cout << l << "\n"; } if (i + 1 == argc) { return 0; } }  //what its qualities can be said of (TAI.h WHAT A PROPERTY IS SAID OF)
+    else if ((a == "-literal" || a == "-indirect") && i + 1 < argc) {  //-literal "The night was cold.": what's meant; -indirect: the short way of saying it
+      const std::string x = argv[++i];
+      std::cout << (a == "-literal" ? tai.Literally(x) : tai.Indirectly(x)) << "\n";
+      if (i + 1 == argc) { return 0; }
+    }
     else if (a == "-meanings" && i + 1 < argc) {  //-meanings TEXT: which meaning each word is taken in
       tai.curious = true;
       for (const std::string& l : tai.Meanings(argv[++i])) { std::cout << l << "\n"; }
