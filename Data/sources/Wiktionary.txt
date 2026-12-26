@@ -14,13 +14,23 @@
        form 2 PAST              a form of the word in part 2 (tags 4..: which, by the tag lines below)
        same 2                   another way to write or say the word in part 2
        sound 2.. a aa           how it's said, and by whom                      by 2..      by whom the rest of its line is
+       aside 1                  text, in brackets: what's meant, not what's said
        name 1                   text, but a name in no language of ours (Canis lupus): not a word its meaning turns on
        example 2                how a meaning's said: what it's said with counts (TAI.h Exemplify)
        nothing                  nothing in it for us
-     tag WORDS: FORM            what a form's tags come to
+       head 1 2                 on a line of its own under a class: the word's gender, and its plural if it's no regular one
+       sense 1                  what the words in other languages after it are for; none said: they aren't to be used
+       render 1 2 3             a word in another language: which, the word, its gender
+       full                     the word before it isn't shortened (le hérisson)
+       more NAME                they're on a page of their own: WORD/NAME
+     tag WORDS, WORDS: FORM     what a form's tags come to; - none of ours. fr WORDS: only in that language. fr 3 s *: /3 and fr * pres ind:
+                                PRESENT: who does it and the rest, together PRESENT/3
+     gender LETTERS: GENDER
      label NAMES: DOING         what a label says of a meaning (one with no line is what it's about: baseball)
        types T                  a verb's word types                             mass        a stuff, not things
        casual, formal, rude     the register it's said in                       old         hardly anyone says it: tried last
+       apart                    only with a word that isn't in it (se jeter): not what it means by itself. fr WORDS: in that language only
+       apart       only with a word it hasn't by itself (se jeter): left out
        plain                    nothing that matters here
    A mark with no line is counted, and a meaning it's in isn't whole: something was said there that wasn't read */
 for: words
@@ -42,6 +52,7 @@ language French: fr
 section Noun: word noun
 section Proper noun: word name
 section Verb: word verb
+section Participle: word verb
 section Adjective: word adjective
 section Adverb: word adverb
 section Pronoun: word pronoun
@@ -51,6 +62,7 @@ section Interjection: word interjection
 section Determiner: word determiner
 section Article: word determiner
 section Numeral: word number
+section Translations: render
 section Pronunciation: sound
 section Etymology: origin
 
@@ -65,6 +77,8 @@ label uncountable: mass
 label slang, informal, colloquial, internet slang, US slang, UK slang, childish, humorous, jocular: casual
 label formal, literary, poetic, legal: formal
 label vulgar, derogatory, offensive, ethnic slur, pejorative, disparaging, taboo: rude
+label fr reflexive, fr pronominal, fr takes a reflexive pronoun: apart
+label fr before a noun, fr before the noun: types adjective.pre
 label obsolete, archaic, dated, historical, dialect, dialectal, dialectical, rare, nonstandard, proscribed, uncommon, now rare, regional, nonce word, Scotland, Northern England, Geordie, Early Modern: old
 label countable, by extension, figurative, figuratively, literally, especially, usually, often, chiefly, also, sometimes, now, broadly, generally, loosely, specifically, strictly, attributive, predicative, comparable, not comparable, in the plural, US, UK, Canada, Australia, New Zealand, Ireland, British, North America, American, reflexive, idiomatic, ergative, copulative, auxiliary: plain
 //A word, or a name, or words about words: as written
@@ -73,7 +87,8 @@ mark w, W, pedia, pedlink, slim-wikipedia: say 2 1
 mark taxfmt, taxlink, taxlinknew: name 1
 mark vern, sc, smallcaps, small, nowrap, lang-lite: say 1
 mark lang: say 2
-mark gloss, gl, non-gloss definition, non-gloss, ngd, n-g, ng, gloss-lite, 1, cap, chemf: say 1
+mark gloss, gl, gloss-lite: aside 1
+mark non-gloss definition, non-gloss, ngd, n-g, ng, 1, cap, chemf: say 1
 mark glossary, sno: say 2 1
 mark synonym of, syn of: same 2
 mark ellipsis of, clipping of, short for, abbreviation of, abbr of, initialism of, init of, acronym of, contraction of, clip of, ellipse of: same 2
@@ -86,6 +101,9 @@ mark present participle of, gerund of: form 2 ING
 mark past tense of, simple past of: form 2 PAST
 mark comparative of: form 2 COMPARATIVE
 mark superlative of: form 2 SUPERLATIVE
+mark feminine singular of, feminine of: form 2 ADJ/f
+mark masculine plural of: form 2 ADJ/p
+mark feminine plural of: form 2 ADJ/fp
 //These are English's own: the word comes first
 mark en-past of, en-simple past of: form 1 PAST
 mark en-third-person singular of, en-third person singular of: form 1 PRESENT
@@ -112,6 +130,30 @@ tag comd: COMPARATIVE
 tag comparative: COMPARATIVE
 tag supd: SUPERLATIVE
 tag superlative: SUPERLATIVE
+//French's, by who does it
+tag fr 1 s *: /1
+tag fr 2 s *: /2
+tag fr 3 s *: /3
+tag fr 1 p *: /1p
+tag fr 2 p *: /2p
+tag fr 3 p *: /3p
+tag fr * pres ind, fr * pres indc, fr * pres indic: PRESENT
+tag fr * pres sub, fr * pres subj: SUBJUNCTIVE
+tag fr * impf ind, fr * impf indc, fr * impf indic, fr * impf: IMPERFECT
+tag fr * fut ind, fr * futr ind, fr * futr indc, fr * futr, fr * fut: FUTURE
+tag fr * phis, fr * past historic: PAST
+tag fr * cond, fr * pres cond, fr * cond pres: CONDITIONAL
+tag fr * impf sub, fr * impf subj: -
+tag fr 2 s impr, fr 1 p impr, fr 2 p impr: -
+//A word's heading, and words in other languages
+gender m, m-p, m-s: masculine
+gender f, f-p, f-s: feminine
+mark fr-noun: head 1 2
+mark trans-top, trans-top-also, trans-top-see: sense 1
+mark checktrans-top: sense
+mark t, t+, tt, tt+: render 1 2 3
+mark see translation subpage: more translations
+mark fr-asph, aspirated h: full
 //How it's said
 mark IPA: sound 2.. a aa
 mark IPAchar: sound 1.. a aa

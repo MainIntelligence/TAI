@@ -129,6 +129,10 @@ the words in it are known. Where a word's meanings would go to different scales 
 **Other languages.** Wiktionary's English edition explains *chien* as "dog". A French word is then a word for the concept TAI has,
 which fills the gaps left by not using a French WordNet, with its gender, and takes over from the glossary.
 
+*Built (stage 4).* Which meaning is told by asking both ways: *assiette* is a seat, a dish, a plate, and only the English entry of *plate* gives
+*assiette* back. All meanings sure both ways are learned, and what's said with the word tells which (*l'avocat parle*, *j'ai mangé un avocat*). English
+to French goes by the English entry's translations. The glossary is used only when no source can be reached.
+
 ## 7. Facts from articles
 
 - An article is fetched for a kind of thing TAI wonders about, never for each word it meets. Only the introduction is read.

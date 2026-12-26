@@ -6,6 +6,7 @@
      hear TEXT => its reply, before anything's come               arrive => what it says of what came
      isa WORD => where it's placed                                world => what it understood, recounted
      back SOURCE:WORD => a word taken back
+     lang fr: that language read and spoken from here on              to fr TEXT => said in it, what it lacks looked up
      again => how many sentences were heard again for what came; windows => how many were read to find where sentences end
      sent => how many requests went out                            named => how it named itself in the last */
 entry wug => en /wʌɡ/, GA¶en /wʊɡ/, North¶en /wɐɡ/, North¶en /wuːɡ/, Wugland¶en /wɔɡ/, old Wug¶en 1 noun (now) (informal): A small bird of the order Wugiformes, with no wings at all.¶en 1 noun the same as zorp¶en 1 noun: A thing unread. (not all of it was understood)¶en 1 verb (transitive): To carry like a wug.¶en 2 noun (obsolete): A kind of hat.¶fr noun: wug
@@ -115,4 +116,26 @@ back Wiktionary:glorp => I took nothing Wiktionary says of glorp
 //Heard again once for all that came, and a text is gone through once however many of its words it doesn't know (Tai::Work)
 alone | hear John saw a florp. John saw a glorb. John saw a blorf. John saw a drelm. | windows => 11
 hear John saw a florp. John saw a dog. John saw a glorp. | arrive | again => 3
+//Words of another language (TAI.h FOREIGN WORDS): what its entry says in English; the noun's gender and its plural; forms by person
+entry grolu => fr 1 noun (archaic) [feminine, groluse]: a bird¶fr 1 noun (nautical) [feminine, groluse]: a boat¶fr 1 noun [feminine, groluse]: cat (animal)¶fr 1 noun [feminine, groluse]: a part of a tail
+entry mivut => fr verb PRESENT/1 SUBJUNCTIVE/1 PRESENT/3 SUBJUNCTIVE/3 mivoir
+entry cat => en noun: An animal.¶in fr noun grolu [feminine]: animal¶in fr noun chat [masculine]: animal¶in fr noun tovar [masculine]: animal
+//Which meaning: the one whose English word's entry says so too (cat, not boat, listed before it); its other word is known already
+lang fr | to en la grolu dort. => The cat sleeps.
+lang fr | to en les groluse dorment. => Cats sleep.
+lang fr | to en le garçon mivut la pomme. => The boy eats the apple.
+lang fr | to en le drin est rouge. => The drin is red.
+lang fr | hear la grolu a mangé la pomme. | arrive | hear est-ce que le chat a mangé la pomme? => Oui, le chat a mangé la pomme.
+//Nothing's shortened before some (le hérisson); a word taken back
+to fr the cat saw a hulp. => Le chat a vu un hulpe.
+to fr the hulp slept. => Le hulpe a dormi.
+lang fr | to en la grolu dort. | back Wiktionary:grolu => taken back
+lang fr | to en la grolu dort. | back Wiktionary:grolu | to en la grolu dort. => The grolu sleeps.
+//Two meanings, sure of both: what's said with it tells
+lang fr | to en le tovar dort. => The cat sleeps.
+lang fr | to en j'ai mangé le tovar. => I ate the bread.
+lang fr | to en le tovar a mangé le tovar. => The cat ate the bread.
+//The other way: words for the English word's meaning, on a page of their own; the one for the meaning like the concept's
+to fr the boy saw a zark. => Le garçon a vu une zarque.
+
 hear John saw a vork. John will vork the ball. | arrive | again => 4

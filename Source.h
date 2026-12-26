@@ -105,7 +105,11 @@ struct Meant {
   std::vector<std::string> examples; //sentences it's said in
   bool whole = true;                 //nothing in it was left unread
   int deep = 1;                      //2: a sort of what the one of 1 before it means (##)
+  bool full = false;                 //no word before it is shortened for it: le hérisson, not l'hérisson
+  std::string gender, plural;        //as its class's heading says: feminine, masculine; its plural when it's no regular one (œil: yeux)
 };
+//A word of another of our languages for one of the word's meanings (sense, as the source says it: animal)
+struct Rendered { std::string lang, word, part, gender, sense; };
 struct Sounded { std::string lang, ipa; int origin = 0; std::vector<std::string> who; };
 struct Entry {
   std::string word, source, address, when, version;
@@ -113,6 +117,8 @@ struct Entry {
   std::string raw;                   //as sent, only the parts in our languages
   std::vector<Meant> means;
   std::vector<Sounded> sounds;
+  std::vector<Rendered> renders;     //the word in our other languages
+  std::string more;                  //the page with more of those: black/translations
 };
 
 /******************** SOURCES ***********************/
@@ -128,6 +134,8 @@ struct Source1 {
   std::map<std::string, std::string> langs, sections, tags, needs;  //English: en; Noun: word noun; past part: PARTICIPLE; address: why
   std::map<std::string, Mark1> marks;
   std::map<std::string, std::string> labels;  //uncountable: mass
+  std::map<std::string, std::string> genders; //f: feminine
+  bool isFull = false;                //the line being read says no word is shortened before it
   std::vector<std::string> by;        //who the sounds on the line being read are said by
   std::map<std::string, int> unread;  //marks with no line, how often
   static constexpr int DEEP = 20;     //marks in marks
@@ -154,9 +162,11 @@ struct Source1 {
       const std::string what = k.substr(0, sp), of = sp == std::string::npos ? "" : k.substr(sp + 1);
       if (what == "language") { langs[of] = v; }
       else if (what == "section") { sections[of] = v; }
-      else if (what == "tag") { tags[of] = v; }
+      //else if (what == "tag") { tags[of] = v; }
+      else if (what == "tag") { std::stringstream ss(of); for (std::string w; std::getline(ss, w, ',');) { tags[Trim(w)] = v; } }
+      else if (what == "gender") { std::stringstream ss(of); for (std::string w; std::getline(ss, w, ',');) { genders[Trim(w)] = v; } }
       else if (what == "label") {
-        if (!std::set<std::string>{"types", "mass", "casual", "formal", "rude", "old", "plain"}.contains(Words(v).empty() ? "" : Words(v)[0])) { return bad("a label can't " + v); }
+        if (!std::set<std::string>{"types", "mass", "casual", "formal", "rude", "old", "plain", "apart"}.contains(Words(v).empty() ? "" : Words(v)[0])) { return bad("a label can't " + v); }
         std::stringstream ss(of);
         for (std::string w; std::getline(ss, w, ',');) { labels[Trim(w)] = v; }
       }
@@ -166,7 +176,7 @@ struct Source1 {
         m.with = Words(v);
         m.doing = m.with[0];
         m.with.erase(m.with.begin());
-        if (!std::set<std::string>{"say", "name", "label", "form", "same", "sound", "by", "example", "nothing"}.contains(m.doing)) { return bad("a mark can't " + m.doing); }
+        if (!std::set<std::string>{"say", "name", "label", "form", "same", "sound", "by", "example", "nothing", "head", "sense", "render", "more", "aside", "full"}.contains(m.doing)) { return bad("a mark can't " + m.doing); }
         if (of == ",") { marks[of] = m; continue; }  //a comma that's there if you like
         std::stringstream ss(of);
         for (std::string w; std::getline(ss, w, ',');) { marks[Trim(w)] = m; }
@@ -349,6 +359,8 @@ struct Source1 {
       if (m && !x.empty()) { m->names.push_back(x); }
       return x;
     }
+    if (k.doing == "full") { isFull = true; return ""; }
+    if (k.doing == "aside") { const std::string x = one(g.At(k.with[0])); return x.empty() ? "" : "(" + x + ")"; }
     if (k.doing == "say") { for (const std::string& w : k.with) { if (const std::string x = g.At(w); !x.empty()) { return Plain(x, m, nullptr, deep + 1); } } if (m) { m->whole = false; } }
     else if (k.doing == "example" && m) { if (const std::string x = Spaced(one(g.At(k.with[0]))); !x.empty()) { m->examples.push_back(x); } }
     else if (k.doing == "label" && m) {
@@ -366,9 +378,14 @@ struct Source1 {
       ts.push_back(";");
       for (const std::string& x : ts) {
         if (x != ";") { t += (t.empty() ? "" : " ") + x; continue; }
-        const auto f = tags.find(t);
+        /*const auto f = tags.find(t);
         if (f == tags.end()) { if (!t.empty()) { unread["tag " + t.substr(0, 50)]++; m->whole = false; } }
-        else { for (const std::string& y : Words(f->second)) { if (std::ranges::find(m->forms, y) == m->forms.end()) { m->forms.push_back(y); } } }
+        else { for (const std::string& y : Words(f->second)) { if (std::ranges::find(m->forms, y) == m->forms.end()) { m->forms.push_back(y); } } }*/
+        for (const std::string& u : t.empty() ? std::vector<std::string>{} : Each(t)) {
+          const std::string f = TagOf(Trim(g.At("1")), u);
+          if (f.empty()) { unread["tag " + u.substr(0, 50)]++; m->whole = false; }
+          else if (f != "-") { for (const std::string& y : Words(f)) { if (std::ranges::find(m->forms, y) == m->forms.end()) { m->forms.push_back(y); } } }
+        }
         t.clear();
       }
       if (m->forms.empty()) { m->whole = false; }
@@ -386,6 +403,62 @@ struct Source1 {
     }
     return "";
   }
+  //1//3 s pres ind//sub, 13 s ...: each of the forms it is
+  static std::vector<std::string> Each(const std::string& t) {
+    std::vector<std::string> out{""};
+    for (const std::string& w : Words(t)) {
+      std::vector<std::string> ways, next;
+      if (w.size() > 1 && std::ranges::all_of(w, [](unsigned char c) { return std::isdigit(c); })) { for (char c : w) { ways.push_back(std::string(1, c)); } }
+      else { for (size_t a = 0, b; a != std::string::npos; a = b == std::string::npos ? b : b + 2) { b = w.find("//", a); ways.push_back(w.substr(a, b == std::string::npos ? b : b - a)); } }
+      if (out.size() * ways.size() > 64) { return {t}; }
+      for (const std::string& o : out) { for (const std::string& x : ways) { next.push_back(o + (o.empty() ? "" : " ") + x); } }
+      out = next;
+    }
+    return out;
+  }
+  //What a form's tags come to in a language: its own line (fr p past ptcp), else who does it and the rest apart (fr 3 s *: /3; fr * pres ind: PRESENT),
+  //else any language's. "": no line says
+  std::string TagOf(const std::string& lang, const std::string& t) const {
+    const auto at = [&](const std::string& k) { const auto i = tags.find(k); return i == tags.end() ? "" : i->second; };
+    if (const std::string f = at(lang + " " + t); !f.empty()) { return f; }
+    if (const size_t a = t.find(' '), b = a == std::string::npos ? a : t.find(' ', a + 1); b != std::string::npos) {
+      const std::string who = at(lang + " " + t.substr(0, b) + " *"), what = at(lang + " * " + t.substr(b + 1));
+      if (!who.empty() && !what.empty()) { return what == "-" ? what : what + who; }
+    }
+    return at(t);
+  }
+  //A mark on a line of its own: a word's heading ({{fr-noun|f}}: its gender, its plural), what its words in other languages are for
+  void Alone(const std::string& l, Meant& head, std::string& sense, std::string& more) {
+    const size_t a = l.find("{{"), e = a == std::string::npos ? a : End(l, a, "{{", "}}");
+    if (e == std::string::npos || Trim(l.substr(0, a)).size()) { return; }
+    const std::vector<std::string> ps = Parts(l.substr(a + 2, e - a - 2));
+    const auto it = marks.find(Trim(ps[0]));
+    if (it == marks.end()) { return; }
+    const Given g(ps);
+    const std::vector<std::string>& w = it->second.with;
+    if (it->second.doing == "sense") { sense = w.empty() ? "-" : Spaced(Plain(g.At(w[0]), nullptr, nullptr, 1)); }
+    else if (it->second.doing == "more" && !w.empty()) { more = w[0]; }
+    else if (it->second.doing == "head" && !w.empty()) {
+      if (const auto i = genders.find(g.At(w[0])); i != genders.end()) { head.gender = i->second; }
+      if (w.size() > 1) { if (const std::string p = Trim(g.At(w[1]).substr(0, g.At(w[1]).find(','))); p.size() > 1 && Askable(p)) { head.plural = p; } }
+    }
+  }
+  //* French: {{t+|fr|loup|m}}, {{t|fr|...}}: words of our languages for sense
+  void Renders(const std::string& l, const std::string& part, const std::string& sense, std::vector<Rendered>& out) {
+    for (size_t i = l.find("{{"); i != std::string::npos && out.size() < LINKS;) {
+      const size_t e = End(l, i, "{{", "}}");
+      if (e == std::string::npos) { return; }
+      const std::vector<std::string> ps = Parts(l.substr(i + 2, e - i - 2));
+      i = l.find("{{", e);
+      const auto it = marks.find(Trim(ps[0]));
+      if (it == marks.end() || it->second.doing != "render" || it->second.with.size() < 3) { continue; }
+      const Given g(ps);
+      const std::vector<std::string>& w = it->second.with;
+      Rendered r{g.At(w[0]), Spaced(Plain(g.At(w[1]), nullptr, nullptr, 1)), part, "", sense};
+      if (const auto k = genders.find(g.At(w[2])); k != genders.end()) { r.gender = k->second; }
+      if (std::ranges::any_of(langs, [&](const auto& x) { return x.second == r.lang; }) && Askable(r.word)) { out.push_back(r); }
+    }
+  }
   static std::string Spaced(const std::string& s) {  //one space between words, none before a comma
     std::string o;
     for (char c : s) { if (std::strchr(" \t\r\n", c) && c) { if (!o.empty() && o.back() != ' ') { o += ' '; } continue; } if (std::strchr(",.;:)", c) && !o.empty() && o.back() == ' ') { o.pop_back(); } o += c; }
@@ -393,13 +466,19 @@ struct Source1 {
   }
   //What a meaning's labels come to: "types action.trans", "old", ..., "" for what it's about
   std::string LabelOf(const std::string& l) const { const auto i = labels.find(l); return i == labels.end() ? "" : i->second; }
+  std::string LabelOf(const std::string& l, const std::string& lang) const { const std::string x = LabelOf(lang + " " + l); return x.empty() ? LabelOf(l) : x; }
   //What an entry says: its meanings and sounds
   void Read(Entry& e) {
     e.means.clear();
     e.sounds.clear();
+    e.renders.clear();
+    e.more.clear();
     work = 0;
-    std::string lang, part, w, kind;
+    std::string lang, part, w, kind, sense, more;
+    Meant head;  //what the heading of its class says of the meanings under it
     bool shown = false;  //the last meaning is one it keeps: what's under it is its
+    std::set<std::pair<std::string, int>> full;  //the words (language, origin) nothing's shortened before
+    int deepest = 0;            //how deep the class's heading is
     int origin = 0, under = 0;  //under: how deep the heading of the origin is that what follows belongs to
     std::stringstream ss(Clean(e.raw));
     for (std::string l; std::getline(ss, l);) {
@@ -410,16 +489,23 @@ struct Source1 {
         const auto i = sections.find(Trim(base));
         const std::vector<std::string> v = Words(i == sections.end() ? "" : i->second);
         kind = v.empty() ? "" : v[0];
-        part = v.size() > 1 ? v[1] : "";
+        //part = v.size() > 1 ? v[1] : "";
+        if (kind == "word") { part = v.size() > 1 ? v[1] : ""; head = Meant(); deepest = d; }
+        else if (d <= deepest) { part.clear(); }  //its words in other languages are of the class they're under
+        sense.clear();
         if (kind == "origin") { origin = num.empty() || num.size() > 3 ? 0 : std::stoi(num); under = d; }
         else if (d <= under && origin) { origin = 0; }  //said of all of them
         continue;
       }
       if (lang.empty()) { continue; }
+      if ((kind == "word" || kind == "render") && l.starts_with("{{")) { Alone(l, head, sense, more); if (!more.empty()) { e.more = e.word + "/" + more; more.clear(); } }
+      if (kind == "render" && !l.empty() && l[0] == '*' && sense != "-") { Renders(l, part, sense, e.renders); }
       if (kind == "sound" && !l.empty() && std::strchr("*:", l[0])) {
         std::vector<Sounded> s;
         by.clear();
+        isFull = false;
         Plain(l, nullptr, &s);
+        if (isFull) { full.insert({lang, origin}); }
         for (Sounded& x : s) { x.lang = lang; x.origin = origin; e.sounds.push_back(x); }
       }
       if (kind == "word" && l.starts_with("#") && l.find_first_not_of('#') != std::string::npos && !std::strchr("*:", l[l.find_first_not_of('#')])) {  //#* #: are examples and quotes
@@ -428,6 +514,9 @@ struct Source1 {
         m.lang = lang;
         m.part = part;
         m.origin = origin;
+        m.gender = head.gender;
+        m.full = full.contains({lang, 0}) || full.contains({lang, origin});
+        m.plural = head.plural;
         m.deep = (int)l.find_first_not_of('#');
         m.text = Spaced(Plain(l.substr(l.find_first_not_of('#')), &m, nullptr));
         if (m.text.find_first_not_of(" .,;:()") == std::string::npos) { m.text.clear(); }

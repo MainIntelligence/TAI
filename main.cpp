@@ -574,9 +574,11 @@ std::vector<std::string> EntryLines(const Entry& e) {
     std::string l = m.lang + (m.origin ? " " + std::to_string(m.origin) : "") + " " + m.part;
     for (const std::string& x : m.labels) { l += " (" + x + ")"; }
     if (!m.of.empty()) { l += m.forms.empty() ? " the same as" : ""; for (const std::string& f : m.forms) { l += " " + f; } l += " " + m.of; }
+    if (!m.gender.empty() || !m.plural.empty()) { l += " [" + m.gender + (m.plural.empty() ? "" : (m.gender.empty() ? "" : ", ") + m.plural) + "]"; }
     if (!m.text.empty()) { l += ": " + m.text; }
     out.push_back(l + (m.whole ? "" : " (not all of it was understood)"));
   }
+  for (const Rendered& r : e.renders) { out.push_back("in " + r.lang + " " + r.part + " " + r.word + (r.gender.empty() ? "" : " [" + r.gender + "]") + ": " + r.sense); }
   return out;
 }
 /* The network (Crypt.h, Cert.h, Net.h) without one: the standards' own examples, certificates made to be good or bad, and one
@@ -750,8 +752,10 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
     if (line.empty() || line.starts_with("//")) { continue; }
     if (arrow == std::string::npos) { t.Check(false, "net: what's this? " + line); continue; }
     m.Forget();
+    m.Language("en");
     tree = dict;
     lex.irregular = irregular;
+    lex.told.clear();
     m.curious = true;
     m.online = true;
     m.wordnetToo = true;
@@ -778,6 +782,13 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
       else if (what == "arrive") { for (const std::string& r : m.Settle()) { got += (got.empty() ? "" : " ") + r; } }
       else if (what == "isa") { std::string why; const std::vector<uint32_t> ns = m.Senses(with); for (uint32_t x : ns) { got += got.empty() ? "" : "; "; for (uint32_t q = tree.senses[x].node, k = 0; q && k < 3; q = tree.nodes[q].parent, k++) { got += (k ? " > " : "") + tree.Name(q); } } if (got.empty()) { got = "nothing"; } }
       else if (what == "world") { got = m.Recount(); }
+      else if (what == "lang") { m.Language(with); }  //FOREIGN WORDS
+      else if (what == "to") {  //to fr TEXT: said in it, what it lacks looked up
+        const std::string to = with.substr(0, with.find(' ')), text = with.substr(with.find(' ') + 1);
+        std::vector<std::string> x = m.TranslateTo(text, to);
+        for (int k = 0; k < 8 && m.Pending(); k++) { m.Settle(); m.Forget(); x = m.TranslateTo(text, to); }
+        for (const std::string& y : x) { got += (got.empty() ? "" : " ") + y; }
+      }
       else if (what == "heard") { got = m.HeardWith(with); std::ranges::replace(got, '\n', ' '); }
       else if (what == "alone") { m.wordnetToo = false; }  //without WordNet: what the sources say by themselves
       else if (what == "means") { m.Settle(); for (const std::string& x : m.Meanings(with)) { got += (got.empty() ? "" : "; ") + x; } }
@@ -1995,6 +2006,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     world.Clear();
     world.LoadLife(l);
     std::string l2 = world.LifeStr();
+    if (l2 != l) { l = l2; world.Clear(); world.LoadLife(l); l2 = world.LifeStr(); }  //the time's in it: a second may have passed between
     std::vector<std::string> a = tai.Reply("did the dog build a house?");
     std::vector<std::string> b = tai.Reply("do you remember the story about the cat?");
     t.Check(l2 == l, "life is kept and read back", l + "\n---\n" + l2);
@@ -2238,6 +2250,7 @@ int main(int argc, char** argv) {
     if (a == "-alone") { tai.wordnetToo = false; tai.sourcesFirst = true; continue; }  //without WordNet: what its sources say
     if (a == "-mind" && i + 1 < argc) { tai.mindAt = argv[++i]; recall = true; continue; }  //-mind DIR: another mind than Data/mind, with the same dictionary to start from
     if (a == "-test") { Tai::noNetwork = true; }
+    if (a == "-offline") { tai.online = false; continue; }  //nothing asked of the network: only what it was told before
     if (a == "-learn-from" || a == "-take-back" || a == "-entry" || a == "-ipa") { mind = true; break; }
     if (a == "-pack" || a == "-pack-about" || a == "-look-over" || a == "-sent") { mind = nosave = true; break; }  //only what it has: nothing to keep
     if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk") { mind = true; break; }
@@ -2252,11 +2265,14 @@ int main(int argc, char** argv) {
     std::string a = argv[i];
     if (a == "-v") { verbose = true; }
     else if (a == "-learn") { learn = true; }
-    else if (a == "-nosave") {}  //read above: what it learns isn't kept
+    else if (a == "-nosave" || a == "-offline") {}  //read above: what it learns isn't kept
     else if (a == "-translate" && i + 2 < argc) {  //-translate fr text: said in French (TAI.h TRANSLATING); -lang first for the language read
       std::string text;
       for (int k = i + 2; k < argc; k++) { text += (text.empty() ? "" : " ") + std::string(argv[k]); }
-      for (const std::string& x : tai.TranslateTo(text, argv[i + 1])) { std::cout << x << "\n"; }
+      std::vector<std::string> said = tai.TranslateTo(text, argv[i + 1]);
+      for (int k = 0; k < 8 && tai.Pending(); k++) { tai.Settle(); tai.Forget(); said = tai.TranslateTo(text, argv[i + 1]); }  //words that had to be looked up
+      if (!nosave && !tai.SaveLooked()) { std::cerr << tai.err << "\n"; }  //never asked for twice
+      for (const std::string& x : said) { std::cout << x << "\n"; }
       return 0;
     }
     else if (a == "-lang" && i + 1 < argc) { if (!tai.Language(argv[++i])) { std::cerr << tai.err << "\n"; return 1; } }  //-lang fr: read and speak French from here on
