@@ -9369,6 +9369,7 @@ struct World {
         aim = IsClause(w) ? w : MkApp(W(CORE(getting)), {Ref(a), w});  //wanting money: to get money
         ForRefs(w, [&](uint32_t id) { if (!tgt && id != a) { tgt = id; } });
       }
+      if (const uint32_t ac = aim ? VerbClause(aim) : 0; ac && Arity(ac) > 1 && Arg(ac, 1) == Arg(ac, 2) && Flagged(Head(ac), "harm")) { continue; }  //the wolf wanted to eat a pig: no pig wants to be eaten by itself
       add(aim, MkApp(tense, {core}), tgt, prior, "learned");
       if (hyps.size() > from) { hyps.back().key = m->key; }
     }
@@ -9683,7 +9684,7 @@ struct World {
     for (int d = 0; d < 2; d++) {
       p = tree.nodes[p].parent;
       w *= 0.5f;
-      if (!p || p == CORE(animal) || p == CORE(thing) || p == CORE(noun) || p == CORE(concept_)) { return 0; }
+      if (!p || p == CORE(animal) || p == CORE(thing) || p == CORE(noun) || p == CORE(concept_) || (tree.nodes[p].parent == CORE(animal) && p != CORE(person))) { return 0; }  //a wolf and a pig are mammals: not alike for that
       if (tree.Is(j, p)) { return w; }
     }
     return 0;

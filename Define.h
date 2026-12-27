@@ -146,6 +146,7 @@ struct Gist {
       if (e == at && e > from + 1 && at < ws.size() && !through && In(ws[at], CORE(preposition)) && In(ws[e - 1], CORE(adjective)) && !In(ws[e - 2], CORE(adjective)) && !Nodes(ws[e - 2], CORE(noun), b).empty()) { e--; }  //a hard structure present in the mouth: the structure
       std::vector<uint32_t> ns = e > from ? Nodes(ws[e - 1], CORE(noun), b) : std::vector<uint32_t>{};
       if (!ns.empty() && e > from + 1) { std::string b2; if (const std::vector<uint32_t> two = Nodes(ws[e - 2] + " " + b, CORE(noun), b2); !two.empty()) { ns = two; b = b2; } }  //a physical object, not any object
+      if (e == from && at == from + 1 && !gone.empty() && nots.contains(Low(gone)) && at + 1 < ws.size() && Joins(ws[at]) && !In(ws[at + 1], CORE(determiner))) { from = at + 1; continue; }  //a common, round fruit
       if (e == from && !gone.empty() && at < ws.size() && (!Joins(ws[at]) || !In(gone, CORE(adjective)))) { lacks = gone; weak = Joins(ws[at]); return; }  //a quality of ..., an opening: a noun it doesn't know
       const bool only = e == from || Numeral(ws[e - 1]) || Passes(ws[e - 1]) || (!ns.empty() && lex.InRole("definition-through", b)) || (name && through);
       const bool joins = at < ws.size() && Joins(ws[at]);
@@ -172,7 +173,7 @@ struct Gist {
       size_t e = i;
       while (e < ws.size() && !Ends(ws[e])) { e++; }
       if (e == i) { return 0; }
-      if (e > i + 1) { return n > 0 && !In(ws[i], CORE(determiner)) && !Nodes(ws[e - 1], CORE(noun), b).empty() ? i : 0; }
+      if (e > i + 1) { return !In(ws[i], CORE(determiner)) && !In(ws[i], CORE(adverb)) && !Low(ws[i]).ends_with("ly") && !Nodes(ws[e - 1], CORE(noun), b).empty() ? i : 0; }
       if (!Nodes(ws[i], CORE(noun), b).empty() || e >= ws.size() || !Joins(ws[e])) { return 0; }
       i = e;
     }
@@ -321,7 +322,9 @@ struct Use {
     if (x.k == TK::Sym) {
       if (!is(t)) { return; }
       const uint32_t v = over && terms.Get(over).k == TK::Sym ? Context::NodeOf(terms.Get(over).s) : 0;
-      if (part.empty()) { part = v && v == CORE(being) && slot == 1 ? "adjective" : "noun"; if (part == "noun" && count < 0) { count = 0; } }
+      const uint32_t vs = v ? terms.Get(over).s : 0;
+      const bool either = vs && v != CORE(being) && slot == 1 && count < 0 && tree.IsVerbConcept(v) && std::ranges::any_of(tree.senses[vs].types, [](const auto& y) { return wtypes.types[y.first].name == "action.pred"; });  //he got emotional: what he got, or how
+      if (part.empty() && !either) { part = v && v == CORE(being) && slot == 1 ? "adjective" : "noun"; if (part == "noun" && count < 0) { count = 0; } }
       if (const auto* ex = v && part == "noun" ? tree.Expect(v) : nullptr; ex && slot < (int)ex->size() && !(*ex)[slot].empty()) { wants.push_back((*ex)[slot]); firm |= tree.IsVerbConcept(v) && slot < 2 && tree.OnlyOrMost(v, slot); told |= tree.Told(v); }
       return;
     }

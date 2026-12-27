@@ -27,7 +27,7 @@ sound en 0 /kɛjk/ | SSB
 sound en 0 /kæɪk/ | AU, NZ
 sound en 0 /kek/ | Scotland
 sound en 0 /keːk/ | Wales, non-pane-pain
-noun en 0 1: rich , | words: baked, covered, dessert, eggs, flour, food, icing, made, often, oven, sugar, sweet, typically | same: gateau
+noun en 0 1: sweet food | words: baked, covered, dessert, eggs, flour, icing, made, often, oven, rich, sugar, typically | same: gateau
 noun en 0 1: small mass | words: baked, dough, especially, loaf, thin, unleavened
 noun en 0 1: mass; griddlecake or | words: batter, fried, pancake, thin, wafer, wafer-shaped
 noun en 0 1: block | words: dense, materials, various | same: block
@@ -160,6 +160,17 @@ noun en 0 1: king | words: due, em, hand, hold, nine, phonetic, similarity, star
 topics Dogs, Teeth, Body parts
 = canines
 noun en 0 1:  | of: canine | form: PLURAL
+= capability
+sound en 0 /ˌkeɪ.pəˈbɪl.ɪ.ti/ | RP
+sound en 0 /ˌkeɪ.pəˈbɪl.ə.ti/ | UK
+sound en 0 /ˌkeɪ.pəˈbɪl.ə.ti/ | GA, CA
+sound en 0 [ˌkeɪ.pəˈbɪl.ə.ɾi] | GA, CA
+sound en 0 /ˌkæɪ.pəˈbɪl.ə.ti/ | AU
+sound en 0 [ˌkæɪ.pəˈbɪl.ə.ɾi] | AU
+sound en 0 /ˌkæɪ.pəˈbəl.ə.ti/ | NZ
+sound en 0 [ˌkæɪ.pəˈbəl.ə.ɾi] | NZ
+noun en 0 1: power or | words: ability, generate, outcome
+noun en 0 1: token | words: access, allowing, control, digital, interact, is, object, process, specified, subject, user, way | labels: computing
 = capacity
 sound en 0 /kəˈpæsɪti/ | RP
 sound en 0 /kəˈpasɪtɪj/ | SSB
@@ -223,6 +234,13 @@ sound en 0 /ˈkɛɹ.f(ə.)li/ | GA
 sound en 0 /ˈkeː.f(ə.)li/ | AU
 adverb en 0 1: with care; attentively circumspectly
 adverb en 0 1: painstakingly fastidiously meticulously
+= caring
+sound en 0 /ˈkɛə.ɹɪŋ/ | RP
+sound en 0 /ˈkɛɹ.ɪŋ/ | GA
+adjective en 0 1: kind sensitive or empathetic | labels: of a person
+verb en 0 1:  | of: care | form: ING
+noun en 0 1: act | words: care, cares
+topics Personality
 = carnivore
 sound en 0 /ˈkɑː.nɪ.vɔː/ | RP
 sound en 0 /ˈkɑɹ.nɪ.voɹ/ | GA, CA
@@ -431,6 +449,25 @@ sound en 0 [qʰoːʔ] | MLE
 sound en 0 [kʰoːʔ] | MLE
 adjective en 0 1: of method of being out in which striker | words: ball, catches, fielder, hits | labels: cricket
 verb en 0 1:  | of: catch | form: PAST, PARTICIPLE
+= cause
+sound en 1 /kɔːz/ | RP
+sound en 1 [kʰo̞ːz̥] | RP
+sound en 1 /koːz/ | SSB, AU, NZ
+sound en 1 [kʰoːz̥] | SSB, AU, NZ
+sound en 1 /kɔz/ | non-cot-caught
+sound en 1 /kɑz/ | cot-caught
+sound en 1 /kɒz/ | CA
+sound en 1 /kɔz/ | Scotland
+sound en 1 [kʰɔːz̥] | Scotland
+noun en 1 1: source; that which produces or effects a result | words: action, event, reason | labels: countable, often with of, typically of adverse results | opposite: result | same: basis, genesis
+noun en 1 1: reason | words: sufficient | labels: uncountable, especially with for and a bare noun | same: grounds, justification, occasion
+noun en 1 1: goal , | words: aim, ends, especially, principle, purely, selfish, transcend, transcends | labels: countable | same: objective, purpose
+noun en 1 1: suit or; process; case; ground | words: action, claim, court, endeavors, legal, obtain, party, regards, right | labels: countable, law | same: litigation
+noun en 1 1: movement , | words: achieve, armed, army, british, end, especially, ira, ireland, irish, irish republican army, northern, northern ireland, republican, rule, struggle, the, united | labels: Ireland, Northern Ireland, chiefly with the
+verb en 1 1: set; to bring about; produce | words: action, event, off, set off | labels: transitive
+verb en 1 1: actively | words: authority, force, means, produce, result | labels: ditransitive
+conjunction en 2 1:  | words: because | of: 'cause
+topics Philanthropy
 = cave
 sound en 1 /keɪv/ | RP, GA
 sound en 1 /kæɪv/ | AU, NZ
@@ -455,6 +492,13 @@ verb en 1 1: engage | words: caves, exploration, recreational | same: spelunk
 verb en 1 1: room-and-pillar | words: been, breaking, deposit, down, extract, had, holding, mining, pillar, place, rock, room | labels: mining
 interjection en 2 1: look out; beware | words: look out | labels: British, public school slang
 topics Landforms
+= cavity
+sound en 0 /ˈkæv.ɪt.i/ | 
+sound en 0 [ˈkʰæv.ɨɾ.i] | GA
+noun en 0 1: hole or | words: depression, hollow, object, solid
+noun en 0 2: body | words: area, hollow, within | labels: anatomy
+noun en 0 2: female part; itself | words: contains, depression, half, metonymically, mold | labels: engineering, manufacturing
+noun en 0 1: large hole; adjacent to | words: affected, also, area, caries, caused, often, small, soft, tooth | labels: dentistry | same: caries
 = cease
 sound en 0 /sis/ | GA
 sound en 0 /siːs/ | RP
@@ -467,7 +511,7 @@ noun en 0 1: subunit; symbol | words: countries, currency, equal, main, one-hund
 noun en 0 1: small sum | words: money | labels: informal
 noun en 0 1: subunit | words: currency, equal, euro, one-hundredth | labels: money
 noun en 0 1: value | words: coin, either, face, face value, having, senses | labels: money
-noun en 0 1: semitone or | words: half, half step, hundredth, step | labels: music
+noun en 0 1: half step | words: half step, hundredth, semitone | labels: music
 noun en 0 1: unit | words: dollar, equal, hundredth, reactivity | labels: nuclear physics
 noun en 0 1:  | of: century
 noun en 0 1:  | of: centigrade
@@ -492,6 +536,22 @@ adjective en 0 2: of element of algebraic structure; which commutes with element
 adjective en 0 2: of unital algebra over field; whose center is exactly equal to image of | words: base | labels: algebra
 noun en 0 1: center | labels: especially, US
 noun en 0 1: incisors , | words: incisor, lower, upper
+= centre
+sound en 0 /ˈsɛntəː/ | RP
+sound en 0 [ˈsɛntʰəː] | RP
+sound en 0 /ˈsɛntɚ/ | non-nt-flapping
+sound en 0 [ˈsɛntʰɚ] | non-nt-flapping
+sound en 0 [ˈsɛntʰɹ̩] | non-nt-flapping
+sound en 0 /ˈsɛɾ̃ɚ/ | nt-flapping
+sound en 0 [ˈsɛɾ̃ɚ] | nt-flapping
+sound en 0 [ˈsɛɾ̃ɹ̩] | nt-flapping
+sound en 0 /ˈsɪntɚ/ | non-nt-flapping
+sound en 0 [ˈsɪ̟ntʰɚ] | non-nt-flapping
+sound en 0 [ˈsɪ̟ntʰɹ̩] | non-nt-flapping
+sound en 0 /ˈsɪɾ̃ɚ/ | nt-flapping
+sound en 0 [ˈsɪ̟ɾ̃ɚ] | nt-flapping
+sound en 0 [ˈsɪ̟ɾ̃ɹ̩] | nt-flapping
+verb en 0 1:  | labels: Australian spelling, British spelling, Canadian spelling, Ireland, New Zealand, South Africa | of: center
 = ceramic
 sound en 0 /sɪˈɹæmɪk/ | RP
 sound en 0 /səˈɹæmɪk/ | UK
@@ -825,6 +885,13 @@ verb en 0 1: bargain; chaffer; ask; offer | words: price | labels: transitive | 
 verb en 0 1: buy; purchase | labels: transitive
 verb en 0 1: sell | labels: transitive
 adverb en 0 1: cheaply
+= chemical
+sound en 0 /ˈkɛm.ɪ.kəl/ | 
+adjective en 0 1: of or relating to chemistry
+adjective en 0 1: of or relating to material or processes not | words: commonly, found, nature, particular, product
+noun en 0 1: element or | words: alloy, chemical compound, chemical element, compound, specific | labels: chemistry, sciences
+noun en 0 1: compound | words: artificial | labels: colloquial
+noun en 0 1: drug | words: addictive | labels: slang
 = chew
 sound en 0 /tʃuː/ | Received Pronunciation
 sound en 0 /tʃʉw/ | Standard Southern British
@@ -858,7 +925,7 @@ noun en 1 1: subspecies | words: domesticated, junglefowl, red, red junglefowl |
 noun en 1 1: meat | words: bird, eaten, food | labels: uncountable
 noun en 1 1: coward | labels: countable, slang, sometimes, derogatory | same: pullet
 noun en 1 1: person | words: inexperienced, young | labels: countable, slang, sometimes, derogatory
-noun en 1 1: attractive ,; chickenhawk | words: body, body hair, compare, hair, having, little, man, slim, usually, young | labels: countable, Polari | same: twink
+noun en 1 1: slim man; chickenhawk | words: attractive, body, body hair, compare, hair, having, little, usually, young | labels: countable, Polari | same: twink
 noun en 1 1: game | words: dare | labels: uncountable | same: game of chicken
 noun en 1 2: game; player | words: automobile, automobiles, avoid, collide, colliding, confrontational, first, high, is, loser, move, participant, participants, speed, toward, turns, usually | labels: uncountable
 noun en 1 1: dance | words: are, imitated, movements, simple | labels: preceded by definite article
@@ -916,6 +983,10 @@ noun en 0 1:  | words: sense, senses, various | labels: countable | of: China ro
 noun en 0 1:  | labels: countable, Cockney rhyming slang, Australia, South Africa, rhyme of china-plate | of: mate
 noun en 0 1: cymbal | words: approximating, chinese, drum, influence, influences, kind, style, turkish, usually | labels: countable, music
 topics Ceramics, Kitchenware, Roses, Liliales order plants
+= chinaware
+sound en 0 /ˈt͡ʃaɪ.nə.wɛɹ/ | US
+noun en 0 1:  | words: porcelain | of: china
+topics Ceramics, Kitchenware
 = circular
 sound en 0 /ˈsɜː.kjə.lə/ | RP, AU
 sound en 0 /ˈsɜɹ.kjə.ləɹ/ | GA
@@ -976,6 +1047,9 @@ verb en 0 1: demand | words: compensation, courts, damages, through | labels: le
 verb en 0 1: to be entitled to anything; deduce; to have claim | words: right, title | labels: intransitive
 verb en 0 1: to cause loss of
 verb en 0 1: win | words: competition, prize, sport
+= classification
+sound en 0 /ˌklæsɪfɪˈkeɪʃən/ | US
+noun en 0 1: act; distribution; according to | words: attribute, attributes, class, classes, common, etc, families, forming, group, groups, orders, relation, relations
 = claw
 sound en 0 /klɔ/ | non-cot-caught
 sound en 0 /klɑ/ | cot-caught
@@ -1176,6 +1250,14 @@ adjective en 0 1: showing inventiveness or originality; witty | labels: of objec
 adjective en 0 1: fit and healthy; free from fatigue or illness | labels: UK, colloquial, chiefly in the negative
 adjective en 0 1: possessing magical abilities | labels: anthropology, of an Aboriginal Australian | opposite: natural
 topics Personality
+= client
+sound en 0 /ˈklaɪ.ənt/ | 
+noun en 0 1: customer , | words: buyer, goods, receiver, service, services | same: buyer, customer, patron, purchaser
+noun en 0 1: role | words: application, computer, consumes, having, provided, requests, server, services, system | labels: computing | opposite: server
+noun en 0 1: person | words: accountant, help, lawyer, professional, receives, services, such
+noun en 0 1: person | words: assistance, attorney, confidential, divulges, employs, legal, matter, matters, merely, professional, pursuing, represent, retaining, retains, subsequently | labels: legal
+noun en 0 1:  | labels: international relations | of: client state
+topics Business, People
 = climb
 sound en 0 /ˈklaɪ̯m/ | 
 sound en 0 [ˈkʰl̥aɪ̯m] | 
@@ -1700,6 +1782,42 @@ adjective en 0 1: in state of comfort and content
 adjective en 0 1: confident; relaxed; not worried about someone or something
 adjective en 0 1: amply sufficient satisfactory
 noun en 0 1: stuffed or; comforter | words: bed, coverlet, quilted | labels: US
+= common
+sound en 0 /ˈkɒmən/ | RP, Northern England, Wales
+sound en 0 /ˈkɔmən/ | SSB, Scotland, AU
+sound en 0 /ˈkɒmən/ | NZ
+sound en 0 [ˈkɔ̟mən] | NZ
+sound en 0 [ˈkɞ̠mən] | NZ
+sound en 0 /ˈkɑmən/ | 
+sound en 0 /ˈkɑmɪn/ | 
+sound en 0 /ˈkɒmʌn/ | 
+adjective en 0 1: mutual; shared by more than | words: one, share | opposite: personal, individual, peculiar | same: mutual, shared
+adjective en 0 1: existing among virtually people; universal | words: exist, quality | opposite: individual, particular | same: catholic, general
+adjective en 0 1: occurring or happening regularly or frequently; usual | words: happen, occur | opposite: special, exceptional, rare, uncommon | same: normal, ordinary, standard, usual
+adjective en 0 1: found in large numbers or in large quantity; usual | words: number | opposite: rare, uncommon, few and far between | same: extensive, prevalent, ubiquitous
+adjective en 0 1: simple ordinary or vulgar | opposite: exceptional, extraordinary, noteworthy, special | same: common-or-garden, everyday
+adjective en 0 1: as part of vernacular name of species usually | words: abundant, denoting, is, known, vernacular name, widely | labels: taxonomy
+adjective en 0 1: vernacular referring to name of kind of plant | words: animal | labels: taxonomy | opposite: technical term | kinds: nonsystematic
+adjective en 0 1: arising from use or tradition as opposed to | words: being, body, created, legislative | labels: law
+adjective en 0 1: of pertaining or belonging to common gender | words: common gender | labels: grammar | same: epicene
+adjective en 0 1: of or pertaining to common nouns as opposed | words: common noun, proper, proper noun | labels: grammar | same: appellative
+noun en 0 1: mutual , | words: good, more, shared
+noun en 0 1: tract; land | words: common land, ownership | same: commons
+noun en 0 1: people; community
+noun en 0 1: right; called from | words: arises, claimant, claimants, commoners, community, either, entitled, interest, land, owner, persons, profit, same, soil, taking | labels: legal
+topics Time, Prostitution
+= communicate
+sound en 1 /kəˈmjuːnɪkeɪt/ | 
+verb en 1 1: impart
+verb en 1 2: impart (knowledge); to make known , to | words: information, tell, transmit | labels: transitive
+verb en 1 2: impart (substance); to give share of | words: intangible, quantity, transmit | labels: transitive
+verb en 1 2: pass | words: animal, disease, etc, person | labels: transitive
+verb en 1 1: share
+verb en 1 2: receive; to take part in Holy | words: bread, celebration, communion, eucharist, holy communion, wine | labels: intransitive, Christianity
+verb en 1 2: administer | words: communion, holy, holy communion | labels: transitive, Christianity
+verb en 1 2: express; to have intercourse , to | words: convey, either, exchange, ideas, information, means, nonverbal, through, verbal | labels: intransitive
+verb en 1 2: to be connected by means | words: channel, opening | labels: intransitive
+topics Communication
 = communication
 sound en 0 /kəˌmjuː.nɪˈkeɪ.ʃən/ | RP
 sound en 0 /kəˌmju.nɪˈkeɪ.ʃən/ | GA, CA
@@ -1815,6 +1933,74 @@ noun en 0 1: smaller ,; refers to | words: device, entity, is, larger, manufactu
 noun en 0 1: subgraph | words: connected, is, larger, not, part | labels: graph theory
 adjective en 0 1: making up larger whole
 adjective en 0 1: made up of smaller complete units in combination
+= composition
+sound en 0 /ˌkɒmpəˈzɪʃən/ | RP
+sound en 0 /ˌkɑm.pəˈzɪʃ.ən/ | GA, Atlantic Canada
+sound en 0 /ˌkɒmpəˈzɪʃən/ | CA, dialects of the US
+sound en 0 /ˌkɔmpəˈzɪʃən/ | AU
+noun en 0 1: act; assembly | words: putting, together
+noun en 0 1: mixture or; result | words: composing, compound
+noun en 0 1: proportion | words: different, part, whole
+noun en 0 1: makeup | words: general, person, thing
+noun en 0 1: created | words: chess, chessboard, composer, particular, pieces, presents, puzzle, solver, task, using | labels: chess
+noun en 0 1: agreement or | words: accepts, compromise, creditor, creditors, debtor, group, partial, payment | labels: legal
+noun en 0 1: essay
+noun en 0 1: formation | words: compound, compound word, separate, words | labels: linguistics
+noun en 0 1: work | words: art, literature, music
+noun en 0 1: typesetting | labels: printing
+noun en 0 1: function | words: apply, applying, result | labels: mathematics
+noun en 0 1: compounding | words: equivalent, force, forces, single, velocities, velocity | labels: physics
+noun en 0 1: synthesis | words: analysis, opposed
+noun en 0 1: arrangement and | words: elements, flow, picture | labels: painting, photography
+noun en 0 1: way | words: combine, complex, data, more, objects, ones, simple, types | labels: object-oriented programming
+noun en 0 1: characters ,; used by | words: being, etc, roles, team, weapons | labels: video games
+= compound
+sound en 1 /ˈkɒmpaʊnd/ | RP
+sound en 1 /ˈkɑmpaʊnd/ | 
+sound en 1 /ˈkɒmpaʊnd/ | CA, Boston, Maine
+sound en 1 /ˈkɔmpæɔnd/ | AU
+sound en 1 /ˈkɒmpæʊnd/ | NZ
+sound en 1 [ˈkɔ̟mpæʊnd] | NZ
+sound en 1 /kəmˈpaʊnd/ | Philippines
+sound en 1 /komˈpaʊnd/ | Philippines
+sound en 2 /ˈkɒmpaʊnd/ | UK
+sound en 2 /ˈkɑmpaʊnd/ | GA, Atlantic Canadian
+sound en 2 /ˈkɒmpaʊnd/ | CA, Boston, Maine
+sound en 2 /ˈkɔmpæɔnd/ | AU
+sound en 2 /ˈkɒmpæʊnd/ | NZ
+sound en 2 [ˈkɔ̟mpæʊnd] | NZ
+sound en 2 /kəmˈpaʊnd/ | Philippines
+sound en 2 /komˈpaʊnd/ | Philippines
+sound en 2 /kəmˈpaʊnd/ | UK, US, CA, Philippines
+noun en 1 1: within | words: are, confine, confined, enclosure, prisoner, prisoners, soldier, soldiers, worker, workers | same: gaol, jail, pen, pound, prison
+noun en 1 1: enclosure | words: secure, storage
+noun en 1 1: group; g; for a school or block of offices | words: buildings, close, e, office, situated, together
+adjective en 2 1: composed of elements; not simple | opposite: simple | same: composite
+adjective en 2 1: dealing with numbers of various denominations of quantity | words: complex, denomination, more, process, processes, simple | labels: math
+adjective en 2 1: octave higher than originally | words: e, equivalent, is, major, ninth, second | labels: music
+noun en 2 1: anything | words: combining, made, things | same: amalgam, blend, combination, composite, mix, mixture
+noun en 2 1: formed | words: bonding, chemical, definite, element, elements, more, proportions, substance, weight | labels: chemistry
+noun en 2 1: criminal or | words: authorities, avoids, court, delinquent, exchange, financial, fine, legal, payment, penalty, procedure, prosecution, whereby | labels: law
+noun en 2 1: lexeme | words: consists, more, stem | labels: linguistics | same: compound word
+noun en 2 1: lexeme; g; bookshop , | words: affix, consists, e, high school, more, non-standard, stem | labels: linguistics
+noun en 2 1: locomotive , | words: cylinder, cylinders, high-pressure, low-pressure, steam, steam locomotive | labels: rail
+noun en 2 1:  | of: compound exercise
+verb en 2 1: form; mingle | words: combining, different, elements, else, ingredients, mixture, parts, resulting | labels: transitive
+verb en 2 1: settle | words: agreeing, claim, different, less, stipulated, terms | labels: transitive, legal | same: settle
+verb en 2 1: settle; adjust | words: agreement, amicably | labels: transitive | same: compromise
+verb en 2 1: to come to terms of; settle | words: agreement, compromise | labels: intransitive | same: agree
+verb en 2 1: increase | words: earned, interest, is, principal, prior, sum, value, where | labels: intransitive, finance
+verb en 2 1: worsen | words: situation | labels: transitive, see usage notes
+verb en 2 1: horse; fail | words: maintain, speed | labels: horse racing, intransitive
+= computation
+sound en 0 /ˌkɒmpjʊˈteɪʃn̩/ | RP
+sound en 0 /ˌkɑmpjʊˈteɪʃn̩/ | GA, dialects of Canada
+sound en 0 /ˌkɒmpjʊˈteɪʃən/ | CA, dialects of the US
+sound en 0 /ˌkɔmpjʊˈtæɪʃən/ | AU
+sound en 0 /ˌkɒmpjʊˈtæɪʃən/ | NZ
+sound en 0 [ˌkɔ̟mpjʊˈtæɪʃən] | NZ
+noun en 0 1: act or; calculation; reckoning | words: compute, computing, process
+noun en 0 1: result; computed | words: amount
 = computer language
 noun en 0 1: language | words: computers, etc, including, internally, is, machine, machine language, markup, markup language, programming, programming language, query, query language, used | labels: programming | kinds: formal language, language
 = concise
@@ -1852,6 +2038,38 @@ noun en 0 2: duct or; conduit | words: cable, cables, electrical, may, pulled, t
 noun en 0 2: pattern , | words: active, being, composed, destroyed, lifes, location, modified, oscillator, oscillators, permanently, process, region, still, still life, transfer, typically, used | labels: cellular automata
 noun en 0 2: means by | words: is, transmitted | labels: figurative
 noun en 0 2: vehicle | words: asset, assets, balance sheet, bank, commercial, commercial paper, finance, investment, issues, long-term, off–balance, paper, sheet, short-term | labels: finance
+= conflict
+sound en 0 /ˈkɒn.flɪkt/ | RP, Northern England, Wales
+sound en 0 /ˈkɔn.flɪkt/ | SSB, Scotland, AU
+sound en 0 /ˈkɑn.flɪkt/ | GA
+sound en 0 /ˈkɒn.fləkt/ | NZ
+sound en 0 [ˈkʰɔ̟n.fləkt] | NZ
+sound en 0 [ˈkʰɞ̠n-] | NZ
+sound en 0 /kənˈflɪkt/ | RP, SSB, Northern England, Scotland, Wales, AU
+sound en 0 /kənˈflɪkt/ | GA
+sound en 0 /ˈkɑn.flɪkt/ | GA
+sound en 0 /kənˈfləkt/ | NZ
+noun en 0 1: clash or | words: disagreement, group, groups, individual, individuals, more, often, oppose, opposing, violent
+noun en 0 1: incompatibility , | words: cannot, fulfil, fulfilled, simultaneous, simultaneously, things
+noun en 0 1: in fiction literature , opposing forces that create | words: achieve, character, goal, s, uncertainty, whether, will
+verb en 0 1: to be at odds; disagree | words: at odds, incompatible | labels: intransitive
+verb en 0 1: overlap | words: schedule | labels: intransitive
+= conformity
+sound en 0 /kənˈfɔːmɪti/ | RP
+sound en 0 /kənˈfoɹmɪti/ | GenAm, CA
+sound en 0 [kənˈfoɹmɪɾi] | GenAm, CA
+sound en 0 /kənˈfoɹməti/ | GenAm, CA
+sound en 0 [kənˈfoɹməɾi] | GenAm, CA
+sound en 0 /kənˈfoːmɪti/ | AU
+sound en 0 [kənˈfoːmɪɾi] | AU
+sound en 0 /kənˈfoːməti/ | AU
+sound en 0 [kənˈfoːməɾi] | AU
+sound en 0 /kənˈfoːməti/ | NZ
+sound en 0 [kənˈfoːməɾi] | NZ
+noun en 0 1: state | words: being, identical, similar, things | same: homogeneity, uniformity
+noun en 0 1: point; similarity | words: resemblance
+noun en 0 1: state | words: being, complying, conforming, norm, rules, set, standard | same: compliance, conformance
+noun en 0 1: ideology | words: adhering, social, standard, uniformity
 = confuse
 sound en 0 /kənˈfjuːz/ | RP
 sound en 0 /kənˈfjuz/ | GA, CA
@@ -1870,6 +2088,27 @@ adjective en 0 1: disoriented | labels: of a person or animal
 adjective en 0 1: chaotic jumbled or muddled | same: wooly
 adjective en 0 1: making sense; illogical
 adjective en 0 1: embarrassed
+= connection
+sound en 0 /kəˈnɛkʃən/ | 
+sound en 0 [kʰəˈnɛkʃən] | 
+sound en 0 [kʰəˈnɛkʃn̩] | 
+noun en 0 1: act | words: connect, connecting | labels: uncountable
+noun en 0 2: coherence; lack | words: disjointedness | labels: uncountable
+noun en 0 2: intercourse | words: sexual, sexual intercourse | labels: euphemistic, uncountable
+noun en 0 1: point | words: are, connected, more, things
+noun en 0 2: transfer | words: scheduled, service, transportation, vehicle | labels: transport
+noun en 0 1: link | words: physical, places, things
+noun en 0 2: communications or | words: established, link, transportation
+noun en 0 1: relationship or | words: association
+noun en 0 2: relationship; cause and | words: causal, cause and effect, effect, phenomena
+noun en 0 2: relationship | words: groups, people | same: communion
+noun en 0 2: feeling of | words: communication, ease, more, mutual, people, understanding
+noun en 0 2: relationship; commonality | words: contextual, more, things
+noun en 0 1: person | words: business, either, family, oneself, related, through
+noun en 0 2: acquaintance | words: corrupt, criminal, especially, is, particular, scenario, useful, way | labels: usually, in the plural
+noun en 0 2: dealer | words: drug, drug dealer | labels: slang
+noun en 0 1: set | words: are, contains, element, elements, empty, empty set, group, included, intersections, is, non-empty, one-element, sets, union, where | labels: mathematics
+noun en 0 1:  | words: church, churches, circuit, circuits, conference, conferences, constituent, district, districts, methodist, opposed, whole | labels: religion | of: connexion
 = conscious
 sound en 0 /ˈkɑn.ʃəs/ | 
 sound en 0 /ˈkɒn.ʃəs/ | RP
@@ -1937,6 +2176,20 @@ adjective en 0 1: consistent harmonious compatible or in agreement | words: in a
 adjective en 0 1: having same sound
 adjective en 0 1: harmonizing together; accordant | words: harmonize | labels: music
 adjective en 0 1: of or relating to consonants; made up of or containing consonants
+= consume
+sound en 0 /kənˈsjuːm/ | RP, UK
+sound en 0 /kənˈʃuːm/ | UK
+sound en 0 /kənˈsum/ | 
+sound en 0 /kənˈsjʉːm/ | AU
+sound en 0 /kənˈs(j)uːm/ | CA
+sound en 0 [kənˈs(j)ʉːm] | CA
+sound en 0 /kənˈsɪʊm/ | Ottawa Valley
+verb en 0 1: use | words: up, use up | labels: transitive
+verb en 0 1: eat | labels: transitive
+verb en 0 1: completely | words: attention, occupy, thoughts | labels: transitive
+verb en 0 1: destroy | words: completely | labels: transitive
+verb en 0 1: obtain | words: goods, individual, service, services, use | labels: economics, transitive, intransitive
+verb en 0 1: absorb | words: especially, information, mass, mass media, media, through | labels: transitive
 = contain
 sound en 0 /kənˈteɪn/ | 
 verb en 0 1: hold | words: inside | labels: transitive
@@ -1961,6 +2214,17 @@ topics Containers
 sound en 0 /kənˈteɪnɪŋ/ | 
 verb en 0 1:  | of: contain | form: ING
 noun en 0 1: contents | labels: in the plural
+= contents
+sound en 0 /ˈkɑn.tɛnts/ | GA
+sound en 0 /ˈkɑn.tɛns/ | GA
+sound en 0 /ˈkɒn.tɛnts/ | RP
+sound en 0 /kənˈtɛnts/ | GA
+sound en 0 /kənˈtɛns/ | GA
+sound en 0 /kənˈtɛnts/ | RP
+noun en 0 1:  | of: content | form: PLURAL
+noun en 0 1: that which is contained | labels: usually, in the plural
+noun en 0 1:  | labels: pluralonly | of: table of contents
+verb en 0 1:  | of: content | form: PRESENT
 = contest
 sound en 0 /ˈkɒn.tɛst/ | UK
 sound en 0 /ˈkɔntɛst/ | SSB
@@ -1974,6 +2238,18 @@ verb en 0 1: contend | labels: intransitive | same: compete, contend, go in for,
 verb en 0 1: call; oppose | words: question | labels: transitive | opposite: support | same: call into question, oppose
 verb en 0 1: strive; struggle | words: defend, earnestly, hold, maintain | labels: transitive
 verb en 0 1: to make subject of; defend; dispute | words: claim, course, law, litigation, resist, suit | labels: law | same: controvert
+= continue
+sound en 0 /kənˈtɪn.juː/ | RP
+sound en 0 /kənˈtɪn.jʉu/ | IE
+sound en 0 /kənˈtɪn juː/ | Dublin
+sound en 0 /kənˈtɪn.ju/ | GA, CA
+verb en 0 1: proceed; prolong | labels: transitive | opposite: terminate, stop, discontinue | same: extend, run
+verb en 0 1: to make last; prolong | labels: transitive
+verb en 0 1: retain | words: etc, given, position, state | labels: transitive
+verb en 0 1: resume | labels: intransitive
+verb en 0 1: adjourn | words: off, prorogue, put off | labels: transitive, law
+verb en 0 1: to make continuation bet | words: continuation bet | labels: poker slang
+noun en 0 1: option | words: allowing, been, game, lives, lost, play, player, progress, resume, retaining | labels: video games
 = convey
 sound en 0 /kənˈveɪ/ | 
 verb en 0 1: move | words: place
@@ -2012,7 +2288,7 @@ verb en 2 1: play | words: 1930s, exciting, improvise, inspired, jive, rhythmica
 verb en 2 1: play | words: music, vigorously | labels: intransitive, music, slang
 verb en 2 1: proceed | words: action, advantageous, comical, conclusion, course, course of action, develop, dig oneself in a hole, digging, hole, is, plan, thought, towards, train, train of thought, whether | labels: intransitive, slang, humorous
 verb en 2 2: proceed; to be successful | words: action, advantageous, course, course of action | labels: intransitive, slang, humorous
-verb en 2 2: develop | words: fringe, idea, ideas, insane | labels: intransitive, slang, pejorative, Australia, humorous
+verb en 2 2: develop | words: fringe, idea, insane | labels: intransitive, slang, pejorative, Australia, humorous
 verb en 2 1: defeat | words: humiliate | labels: transitive, slang
 verb en 2 1: to cause to be cooked; e; to put in hopeless | words: situation | labels: transitive, slang
 topics Food and drink, Occupations, People
@@ -2083,6 +2359,32 @@ noun en 0 1: one who; a counterfeiter | words: counterfeits
 verb en 0 1: falsely; produce | words: appears, copy, forged, official, valid | labels: transitive
 verb en 0 1: turn | words: better, board, card, hand, invalidate, making, player, river, s | labels: transitive, poker, usually "be counterfeited"
 topics Copyright, Crime
+= country
+sound en 0 /ˈkʌntɹi/ | RP, US, CA
+sound en 0 [ˈkʰʌnt̠ɹ̠̊˔ʷi] | RP, US, CA
+sound en 0 /ˈkʌntɹɪj/ | SSB
+sound en 0 /ˈkʊntɹi/ | Northern England, Midlands
+sound en 0 /ˈkʌntɾe/ | Scotland
+sound en 0 /-tɾɪ/ | Scotland
+sound en 0 /-tɾi/ | Scotland
+sound en 0 /ˈkʌntɾi/ | Wales
+sound en 0 /ˈkɐntɹi/ | AuE, NZ
+sound en 0 /ˈkən.ʈɾi/ | Indic
+sound en 0 [ˈkɜn.t̺riˑ] | Indic
+sound en 0 /ˈkaʊntɹi/ | 
+noun en 0 1: territory; state or | words: distinct, etc, independent, institutions, language, nation, once, region, sovereign, sovereign state, still
+noun en 0 1: large regarded; g; inhabited | words: area, areas, distinct, e, group, is, people, specific
+noun en 0 1: area; region , | words: district, extent, land, undefined | labels: especially, Britain, uncountable, countable
+noun en 0 2: area | words: activity, characterized, connected, culture, definite, dialect, especially, etc, extent, features, human, indefinite, land, less, more, occupation, particular, person, physical, population, race, relation, suitability, works, writer | labels: uncountable, countable, especially, Britain
+noun en 0 1: area ,; countryside | words: city, opposed, rural, town | labels: uncountable, usually preceded by “the”
+noun en 0 1: inhabitants or; populace , | words: district, nation, people, public, region
+noun en 0 1: lands | words: attributes, cosmological, cultural, ecological, embed, embedded, indigenous, people, physical, spiritual, traditional, values | labels: Australia, usually capitalised
+noun en 0 1:  | of: country music
+noun en 0 1: spirit; spirit; folkways | words: folkway, places, rural | labels: informal
+noun en 0 1: through | words: coal, ore, rock, runs, vein | labels: mining
+adjective en 0 1: from or in countryside connected with it or | words: typical
+adjective en 0 1: of or connected to country music | words: country music
+topics Geography
 = course
 sound en 0 /kɔːs/ | 
 sound en 0 /kɔɹs/ | 
@@ -2184,6 +2486,24 @@ noun en 2 1: that which covers or conceals; cover; something | words: conceal, l
 noun en 2 1: action | words: cover, verb | labels: uncountable
 noun en 2 1: collection; collection; collection | words: additional, contained, contains, is, open, open set, property, sets, such, u, union | labels: topology, of a given open set U
 noun en 2 1: map; formally ,; rightarrow; homeomorphism | words: -1, action, bigsqcup, continuous, copies, d, discrete, displaystyle, e, establishes, exists, is, kind, local, locally, looks, neighborhood, open, pi, point, relationship, second, see, sense, space, spaces, special, such, there, topological, topological space, u, v, x | labels: topology
+= cow
+sound en 0 /ˈkaʊ̯/ | RP, GA
+sound en 0 [ˈkʰaʊ̯] | RP, GA
+sound en 0 /ˈkæʊ̯/ | Southern US, Midland US, Mid-Atlantic US, NYC, AU, NZ, [[w:Fronting /aʊ̯/-fronting]]
+sound en 0 [ˈkʰæʊ̯] | Southern US, Midland US, Mid-Atlantic US, NYC, AU, NZ, [[w:Fronting /aʊ̯/-fronting]]
+sound en 0 /ˈkɑ̈ʊ̯/ | ZA
+sound en 0 /ˈkɑ̈ː/ | ZA
+sound en 0 /kuː/ | Northumbrian
+noun en 1 1: adult | words: calved, especially, female, has, species | labels: strictly
+noun en 1 1: species | words: age, breed, bucking, calf, fighting, including, is, member, not, regardless, sex, steer, steers | labels: loosely, informal | same: cattle beast
+noun en 1 1: mammal , | words: bovines, elephant, elephants, female, hippo, hippos, including, large, manatee, manatees, member, moose, rhino, rhinos, seal, seals, species, whale, whales | labels: biology | opposite: bull, heifer
+noun en 1 1: unpleasant | words: considered, difficult, fat, lazy, nasty, particularly, stupid, way, woman | labels: derogatory, UK, Irish, informal
+noun en 1 1: chock; wedge or | words: brake, car, machine, stop, used | labels: mining
+noun en 1 1: cadet | words: point, third-year, west, west point | labels: US, military, slang
+noun en 1 1: fish | words: bass, bluefin, bluefin tuna, is, large, species, striped, striped bass, such, tuna, very | labels: fishing, slang
+verb en 2 1: intimidate; daunt | words: courage, spirit, spirits | labels: transitive, mostly, in the passive voice
+noun en 4 1:  | labels: astronomy | of: LFBOT
+topics Cattle, Female animals
 = crack
 sound en 0 /kɹæk/ | RP, GA
 verb en 1 1: form | words: cracks | labels: intransitive
@@ -2274,7 +2594,7 @@ verb en 0 1: combine | words: armour, form, item, items, medicine, multiple, new
 sound en 0 /kɹiːˈeɪt/ | 
 verb en 0 1: to bring into existence | labels: transitive | opposite: annihilate, extinguish | same: generate, make
 verb en 0 2: to bring into existence out | words: element, elements, material, nothing, prior, used | labels: especially, of a, god, transitive
-verb en 0 2: to make Verb or produce; design | words: combinable, e, element, elements, etc, form, function, g, idea, ideas, invest, material, new, raw, scattered, shape, unrefined | labels: transitive | opposite: imitate | same: invent
+verb en 0 2: to make Verb or produce; design | words: combinable, e, element, elements, etc, form, function, g, idea, invest, material, new, raw, scattered, shape, unrefined | labels: transitive | opposite: imitate | same: invent
 verb en 0 1: to cause , to bring | words: action, behavior, event, non-object, occasion | labels: transitive
 verb en 0 1: confer | words: appoint, constitute, invest, nobility, ordain, rank, title | labels: transitive
 verb en 0 1: to be or do something | words: creative, imaginative, originative | labels: intransitive
@@ -2287,6 +2607,17 @@ sound en 0 [ˈkʰɹʷɪi̯ˈeɪ̯ʃn̩] |
 noun en 0 1: something | words: artwork, create, created, invention, such | labels: countable
 noun en 0 1: act | words: create, creating | labels: uncountable
 noun en 0 1: all which exists | labels: uncountable, biblical, philosophy
+= creative
+sound en 0 /kɹiˈeɪtɪv/ | 
+sound en 0 /kəˈɹeɪtɪv/ | nonstandard
+adjective en 0 1: tending to create things or having ability to; often excellently in novel fashion or or of | opposite: imitative | same: pregnant, originative
+adjective en 0 1: original expressive and imaginative | labels: of a created thing
+adjective en 0 1: type of set of natural numbers related to | words: logic, mathematical, mathematical logic, natural number | labels: set theory
+adjective en 0 1: designed or executed to deceive or mislead | labels: ironic
+adjective en 0 1: bad unartistic busy | labels: euphemism, of art
+noun en 0 1: involved; creator | words: content, directly, person, process | labels: countable
+noun en 0 1: artistic; g; photographs , | words: advertising, drawings, e, material, used, videos | labels: uncountable
+topics Personality
 = creature
 sound en 0 /ˈkɹiː.tʃə/ | RP
 sound en 0 [ˈkʰɹʷɪi̯.tʃə] | RP
@@ -2309,7 +2640,7 @@ noun en 1 1: bird; harsh , | words: beak, black, bristles, call, conical, corvus
 noun en 1 1: butterflies | words: dark-coloured, euploea, genus, nymphalid, various
 noun en 1 1: bar; bar; crowbar | words: beak, claw, crook, iron, lever, used | same: crowbar
 noun en 1 1: mesentery | words: animal | labels: among butchers
-noun en 1 1: ill-tempered and; harpy | words: bird, features, has, obstinate, otherwise, resembling, woman | labels: derogatory
+noun en 1 1: obstinate woman; harpy | words: bird, features, has, ill-tempered, otherwise, resembling | labels: derogatory
 noun en 1 1: black person | labels: ethnic slur, offensive, slang
 noun en 1 1: emblem | words: eagle, military, rank, sign | labels: military, slang
 verb en 1 1: use | words: attempt, connection, crowbar, end, force, implement, leveraging, off, open, opposite, pry, surface, surfaces, tool, wedge | same: pry
@@ -2389,6 +2720,13 @@ adjective en 0 1: of shape of cube
 noun en 0 1: bone | words: cuboid bone | labels: anatomy
 noun en 0 1: hexahedron | labels: geometry
 topics Skeleton
+= cuisine
+sound en 0 /kwɪˈziːn/ | 
+sound en 0 /kəˈziːn/ | 
+noun en 0 1: manner or | words: associated, characteristic, food, often, origin, place, preparing, style | labels: countable, uncountable
+noun en 0 1: style | words: food, prepared, such, using | labels: countable, uncountable
+noun en 0 1:  | words: food, general, preparing | labels: uncountable | of: culinary art
+topics Food and drink
 = cup
 sound en 0 /ˈkʌp/ | RP, GA, CA
 sound en 0 /ˈkɐp/ | AU, NZ

@@ -1,7 +1,7 @@
 = quadruped
 sound en 0 /ˈkwɒdɹəpɛd/ | RP
 sound en 0 /ˈkwɑdɹəˌpɛd/ | GA
-noun en 0 1: four-footed or | words: animal, four-legged | same: tetrapod
+noun en 0 1: four-legged animal | words: four-footed | same: tetrapod
 noun en 0 1: ambulating | words: fours, mammal, on all fours
 topics Four
 = quality
@@ -87,7 +87,7 @@ sound en 0 /ˈkʋɛʃ.ʈᵻn/ | Indic
 sound en 0 /ˈk(ʋ)ɵ-/ | Indic
 sound en 0 /ˈkwɛ.ʃən/ | HK
 sound en 0 /ˈkwɛʔ.ʃən/ | HK
-noun en 1 1: worded or; interrogative | words: asks, expressed, for, information, only, own, phrase, reply, response, sentence, which, word | same: inquiry, enquiry, query
+noun en 1 1: expressed sentence; interrogative | words: asks, for, information, only, own, phrase, reply, response, which, word, worded | same: inquiry, enquiry, query
 noun en 1 1: subject | words: consideration, investigation, topic | same: subject, topic, problem, consideration, proposition
 noun en 1 1: doubt or | words: accuracy, challenge, matter, truth, validity | same: issue, doubt
 noun en 1 1: proposal to | words: deliberation, meeting, topic | same: proposal

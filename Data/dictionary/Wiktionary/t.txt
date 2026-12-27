@@ -250,7 +250,7 @@ verb en 0 1: become; to be affected in | words: specified, way | labels: intrans
 noun en 0 1: act | words: taking
 noun en 0 1: something; haul | words: is, taken
 noun en 0 2: money; profits; takings | words: illegal, income, is, legal, proceeds, taken
-noun en 0 2: fish ,; catch | words: animals, been, etc, game, pelt, pelts, quantity, taken, time
+noun en 0 2: game animals; catch | words: been, etc, fish, pelt, pelts, quantity, taken, time
 noun en 0 1: interpretation or; perspective; position | words: assessment, expressing, opinion, statement, such, view | same: conclusion, mind, verdict
 noun en 0 1: approach , | words: distinct, treatment
 noun en 0 1: recorded; recording | words: break, film, filmed, interruption, record, scene, such, time | labels: film
@@ -324,6 +324,15 @@ noun en 1 1: presented | words: confidence, confidence man, fraudulent, man, mar
 noun en 1 1: account; rumour; report ,; gossip or | words: asserted, circumstance, especially, fact, idle, lie, malicious, piece, slander, story
 noun en 3 1:  | of: tael
 topics Fiction
+= talent
+sound en 0 /ˈtæl.ənt/ | RP, GA, CA
+sound en 0 /ˈtal.ənt/ | SSB, Midlands, Northern England
+sound en 0 /ˈtæl.ənt/ | California
+sound en 0 [ˈtäl.ənt] | California
+noun en 0 1: ability or | words: marked, natural, skill | same: endowment, gift
+noun en 0 1: people; person | words: collectively, talented, viewed | labels: business, media, sports
+noun en 0 1: woman | words: area, attractiveness, especially, judged, particular, place | labels: slang
+topics Collectives, Historical currencies, Ancient Greece, Roman Empire, Middle East
 = talk
 sound en 0 /tɔːk/ | 
 sound en 0 [tʰoːk] | SSBE, MLE
@@ -380,6 +389,22 @@ adjective en 0 1: old senses arose before height-related senses
 noun en 0 1: size | words: clothing, people, taller
 noun en 0 1: tall serving | words: 12, contains, drink, especially, ounces, starbucks
 topics Size
+= task
+sound en 1 /tɑːsk/ | 
+sound en 1 /task/ | Northern England, Scotland
+sound en 1 /tæsk/ | 
+noun en 1 1: work | words: done, duties, duty, one’s, part, piece | labels: countable | same: assignment, chore, job | kinds: roster
+noun en 1 2: state | words: diligence, work | labels: uncountable, countable
+noun en 1 2: work | words: done, piece | labels: countable
+noun en 1 2: undertaken | words: action, agent, given, single | labels: countable
+noun en 1 2: difficult or; project | words: substantial, tedious, undertaking | labels: countable
+noun en 1 2: objective or | words: duty | labels: countable | same: goal, objective
+noun en 1 2: process or | words: execution, program | labels: countable, computing | same: process
+noun en 1 1: state | words: being, reprimand, reprimands, subject | labels: uncountable
+verb en 1 1: assign; impose | labels: transitive
+verb en 1 1: oppress; tax | words: burden, burdens, excessive, severe | labels: transitive
+verb en 1 1: charge | words: fault | labels: transitive
+noun en 2 1:  | of: taisch
 = taste
 sound en 1 /teɪst/ | RP, GA, CA
 sound en 1 /tɛjst/ | SSB
@@ -411,7 +436,7 @@ sound en 0 /ˈtɑ-/ | GA
 adjective en 1 1: of light brown to brownish orange colour; orangey brown tinged with gold | same: fulvid, fulvous, olivaster, subfuscous, swart, swartish, swarty
 verb en 1 1: to cause to have; tan | words: brown, brownish, colour, light, orange, tawn | labels: transitive
 verb en 1 1: to become light brown; tan | words: brownish, colour, orange, tawn | labels: intransitive
-noun en 2 1: light to | words: brown, brownish, colour, orange
+noun en 2 1: brownish colour | words: brown, light, orange
 noun en 2 2:  | labels: specifically, tincture | of: tenné
 noun en 2 1: something | words: brown, brownish, colour, has, light, name, orange, particularly, word
 noun en 2 2: bullfinch or | words: common, common bullfinch, eurasian, eurasian bullfinch | labels: Somerset
@@ -539,6 +564,53 @@ noun en 1 1: giveaway; something | words: hints, reveals, secret, unintentionall
 noun en 1 1: message to; whisper | words: chat, chat room, individual, private, room | labels: internet
 noun en 2 1: hill | words: ancient, consisting, east, especially, middle, mound, originally, ruins, settlements | labels: archaeology
 topics Talking
+= tense
+sound en 0 /tɛns/ | 
+sound en 0 /tɛnts/ | 
+noun en 1 1: property of | words: action, being, exists, indicating, occurs, point, state, time | labels: linguistics, uncountable
+noun en 1 1: verb | words: form, indicates, inflected | labels: linguistics, grammar, countable
+verb en 1 1: apply | labels: grammar, transitive
+adjective en 2 1: showing signs of stress or strain; not relaxed | words: relax, show, sign | same: stressed, unrelaxed, taut
+adjective en 2 1: characterized by strain | words: emotions, etc, nerves
+adjective en 2 1: pulled taut without slack
+adjective en 2 1: produced with relative constriction of vocal tract | words: vocal tract | labels: phonetics, of a vowel
+verb en 2 1: to make tense | labels: transitive
+verb en 2 1: to become tense | labels: intransitive
+= term
+sound en 0 /tɜːm/ | RP, AU
+sound en 0 [tʰɜːm] | RP, AU
+sound en 0 [tʰɐ̝ːm] | RP, AU
+sound en 0 /tɜɹm/ | GA, CA
+sound en 0 [tʰɝm] | GA, CA
+sound en 0 [tʰɚ̞m] | GA, CA
+noun en 1 1: that which limits the extent of anything; terminus Noun | words: bound, boundary, extremity, limit | labels: original meaning, by derivation
+noun en 1 1: condition or | words: restriction
+noun en 1 2: conditions or | words: agreement, binding, condition, contract, promise, promises | labels: often in plural
+noun en 1 2: specifically , | words: also, condition, conditions, contract, how, legal, made, must, noun, payment, price, specify | labels: in plural
+noun en 1 1: limitation or | words: chronological, division
+noun en 1 2: limited or | words: defined, timespan
+noun en 1 2: duration; period | words: fixed, length, limit, office, officeholding
+noun en 1 2: time | words: are, court, courts, legal, open
+noun en 1 2: days | words: certain, is, paid, rent
+noun en 1 2: part | words: academic, academic year, divisions, especially, year
+noun en 1 2: with respect to a pregnancy , the usual; end; timepoint | words: 40, approximately, birth, conception, date, defining, due, due date, duration, example, gestation, given, happens, humans, months, species, usually, weeks
+noun en 1 2: period | words: can, force, maintain, maintained, maximum, patent | labels: of a patent
+noun en 1 1: people | words: among, on good terms, relation, relations | labels: in the plural, usually in phrases such as on good terms and similar
+noun en 1 1: unit | words: certain, component, meaning
+noun en 1 2: word; name | words: area, compound, concept, e, especially, g, knowledge, noun, noun phrase, open, open compound, phrase, specialise, specialised, verb, verb phrase
+noun en 1 2: language | words: kind, stated, terminology | labels: in plural
+noun en 1 2: value or | words: appropriate, character, constant, expression, overall, separated, space, table, variable | labels: mathematics
+noun en 1 2: subject; parts | words: component, is, predicate, proposition, syllogism, twice, used | labels: logic
+noun en 1 1: dignity | words: affect, astrological, chart, essential, essential dignity, integrity, internal, natal, natal chart, planet, power, rulerships, segments, sign, unequal | labels: astrology
+noun en 1 1: statue | words: arms, body, ending, pedestal, pillar, sometimes, upper | labels: arts
+noun en 1 1: placed | words: carved, end, piece, taffrail, work | labels: nautical
+verb en 1 1: phrase; name | words: call, certain, way | labels: transitive
+adjective en 1 1: born or delivered at term | words: deliver | labels: medicine, colloquial
+noun en 2 1: program | words: computer, emulate, emulates, physical, terminal | labels: computing, informal
+verb en 3 1: terminate | words: employment, s | labels: ambitransitive, informal
+verb en 3 1: delete | words: account, s | labels: transitive, informal, of an online moderator
+noun en 3 1: one whose | words: been, employment, has, terminate, terminated
+topics Insurance, Semantics, Time
 = terrain
 sound en 0 /təˈɹeɪn/ | RP, GA, CA
 sound en 0 /təˈɹæɪn/ | AU, NZ
@@ -606,6 +678,27 @@ sound en 0 /tøːs/ | NZ
 sound en 0 /teɾs/ | Philippines
 adjective en 0 1: of speech or style; brief concise to point | words: to the point | labels: by extension | opposite: prolix, verbose, wordy | same: concise, succinct
 adjective en 0 1: of manner or speech; abruptly or brusquely short; curt | labels: by extension | same: abrupt, brusque, mardy, short-spoken
+= test
+sound en 0 /tɛst/ | RP, GA
+sound en 0 [tʰɛst] | RP, GA
+sound en 0 [tʰe̞st] | AU, NZ, South Africa
+noun en 1 1: challenge , | words: trial | opposite: recess
+noun en 1 2: examination , | words: academic, given, often, term | labels: academia
+noun en 1 2: session | words: condition, conditions, durability, equipment, etc, evaluate, everyday, examine, examined, extreme, is, piece, product, system
+noun en 1 2: measure , | words: consisting, item, items, more, standardised | labels: psychology, psychometrics
+noun en 1 2: match | words: test match | labels: cricket, normally "Test"
+noun en 1 1: shell ,; g; dollars; testa | words: calciferous, e, echinoderm, endoskeleton, external, sand, sand dollar, sea, sea urchin, urchins | labels: marine biology
+noun en 1 1: cupel or | words: are, cupelling, hearth, melt, melted, metals, precious, precious metal, refinement, trial
+noun en 1 1: testa; coat | words: seed, seed coat | labels: botany
+verb en 1 1: challenge | words: strain
+verb en 1 1: refine; subject | words: cupel, cupellation, etc, gold, silver
+verb en 1 1: to put to proof; prove; try | words: experiment, genuineness, principle, quality, standard, truth
+verb en 1 1: administer | words: academic, assign, examination, given, often, somebody, term | labels: academics
+verb en 1 1: place | words: conditions, durability, equipment, etc, everyday, examine, extreme, piece, product
+verb en 1 1: to be shown to be | labels: copulative
+verb en 1 1: examine | words: reagent, use | labels: chemistry
+verb en 1 1: challenge | words: fight | labels: intransitive, transitive, slang
+noun en 3 1:  | labels: informal, slang, bodybuilding | of: testosterone
 = thank
 sound en 0 /ˈθæŋk/ | RP
 sound en 0 [ˈθæŋk] | RP
@@ -642,6 +735,18 @@ noun en 0 1: that time
 conjunction en 0 1:  | of: than
 conjunction en 0 1:  | of: than
 topics Time
+= theorize
+sound en 0 /ˈθɪə.ɹaɪz/ | Received Pronunciation
+sound en 0 /ˈθiː.ə.ɹaɪz/ | Received Pronunciation
+sound en 0 /ˈθɪɹ.aɪz/ | Received Pronunciation
+sound en 0 /ˈθɪɹ.aɪz/ | General American
+sound en 0 /ˈθi.ə.ɹaɪz/ | General American
+sound en 0 /ˈθɪə.ɹɑɪz/ | General Australian
+sound en 0 /ˈθiː.ə.ɹɑɪz/ | General Australian
+sound en 0 /ˈθɪɹ.ɑɪz/ | General Australian
+verb en 0 1: formulate | words: especially, specific, subject, theory | labels: intransitive
+verb en 0 1: speculate | labels: intransitive
+topics Thinking
 = there
 sound en 1 /ðə(ɹ)/ | weak form
 sound en 1 /ðɛə(ɹ)/ | strong form
@@ -817,7 +922,7 @@ noun en 0 1: midway | words: bank, banks, line, stream
 noun en 0 1: thread | words: screw, screw thread | labels: engineering
 noun en 0 1: course; thread | words: continuing, life, thread of life
 noun en 0 1: course , | words: connects, discourse, ordered, points, successive
-noun en 0 2: line | words: idea, ideas, reasoning, sequence, thought, train, train of thought
+noun en 0 2: line | words: idea, reasoning, sequence, thought, train, train of thought
 noun en 0 2: theme | words: continuing, discourse, modifies, whole | same: topic
 noun en 0 1: unit | words: concurrently, executing, execution, lighter, memory, process, resources, sharing, threads, usually, weight | labels: computing
 noun en 0 1: series | words: consisting, forum, generally, initial, internet, media, message, messages, newsgroup, platform, post, posts, relating, responses, same, social, social media, subject | labels: Internet
@@ -844,7 +949,7 @@ sound en 0 [ˈθɹet.n̩] | AU, NZ
 verb en 0 1: to make threat against; use | words: threats
 verb en 0 1: menace | words: dangerous
 verb en 0 1: portend | words: warning | opposite: promise
-verb en 0 1: call; challenge | words: belief, idea, question, validity, viewpoint
+verb en 0 1: call (idea); challenge | words: belief, question, validity, viewpoint
 verb en 0 1: to be close to equaling; challenge | words: etc, record, surpassing | labels: figuratively
 = threatening
 sound en 0 /ˈθɹɛtə.nɪŋ/ | 
@@ -1260,7 +1365,7 @@ noun en 0 1: software to | words: develop, hardware, low-level, operations, perf
 noun en 0 1: person | words: controlled, group, is, pawn, unwittingly, used, usually
 noun en 0 1: pertaining to | words: baseball, etc, hitting, particular, running, skill, such | labels: baseball
 noun en 0 1: penis , | words: connotation, erotic, notably, sexual | labels: vulgar, informal
-noun en 0 1: obnoxious or | words: person, uptight | labels: by extension, vulgar, slang, pejorative
+noun en 0 1: uptight person | words: obnoxious | labels: by extension, vulgar, slang, pejorative
 verb en 0 1: work; g; hand-tooled | words: e, leather, shape, tools | labels: transitive
 verb en 0 1: equip | words: tools | labels: transitive
 verb en 0 1: work | words: hard, very | labels: intransitive
@@ -1274,7 +1379,7 @@ sound en 0 /tʊθ/ |
 sound en 0 /tuθ/ | GA
 sound en 0 /tʊθ/ | South Wales (usually), Midlands (especially Birmingham)
 sound en 0 /tʉθ/ | Scotland, Northern Ireland, California
-noun en 0 1: hard , | words: animals, bite, calcareous, chew, chewing, food, generally, mouth, present, structure, used, vertebrate
+noun en 0 1: calcareous present | words: animals, bite, chew, chewing, food, generally, hard, mouth, structure, used, vertebrate
 noun en 0 1: projection | words: blade, file, implement, rasp, saw, sharp, similar, tool
 noun en 0 1: projection | words: adjacent, chain, circumference, cog, edge, engages, gear, gears, meshes, projections, similar
 noun en 0 1: property of | words: knotted, resisting, slippage | labels: cordage
@@ -1318,7 +1423,7 @@ noun en 0 1: stroke | words: ball | labels: golf, cue sports, racquet sports
 noun en 0 1: spin to; topspin | words: ball, forward, give, hit | labels: golf, cue sports, racquet sports
 noun en 0 1: group | words: eat, enough, has, is, number, people, restaurant, seat, seats, specified, specify, table, there | labels: in restaurants, preceded by a number | kinds: table
 noun en 0 1:  | of: topswarm
-noun en 0 1: or Master , | words: company, corps, enlisted, first, level, man, marine, s, senior, sergeant, u | labels: military
+noun en 0 1: senior man | words: company, corps, enlisted, first, level, marine, master, s, sergeant, u | labels: military
 verb en 0 1: cover
 verb en 0 1: exceed | words: height
 verb en 0 1: excel | words: beat, exceed, surpass | same: beat, better, best, exceed
@@ -1380,6 +1485,22 @@ sound en 0 /tɒst/ | RP
 sound en 0 /tɔst/ | GenAm
 sound en 0 /tɑst/ | cot-caught
 verb en 0 1:  | of: toss | form: PAST, PARTICIPLE
+= total
+sound en 0 /ˈtəʊ.tl̩/ | RP
+sound en 0 /ˈtoʊ.tl̩/ | 
+sound en 0 [tʰoʊ̯ɾɫ] | 
+sound en 0 [tʰɔɾɫ] | 
+noun en 0 1: amount | words: addition, obtain, small
+noun en 0 1: sum | labels: informal, mathematics
+adjective en 0 1: entire; relating to whole of something
+adjective en 0 1: complete; absolute | words: intensifier, used
+adjective en 0 1: defined on possible inputs | words: define, input | labels: mathematics, of a function
+adjective en 0 1: left total; such for x in X there is y | words: left total, r, relation | labels: mathematics, more generally, of a relation R on X × Y
+adjective en 0 1: such elements are comparable i; e; for and b either ≤ b or b | words: partial order | labels: mathematics, of a partial order ≤
+verb en 0 1: add; calculate | words: add up, sum, up | labels: transitive | same: sum
+verb en 0 1: equal; amount | words: amount to | same: make
+verb en 0 1: demolish; wreck | words: complete, completely, loss, total loss | labels: transitive, US, slang | same: demolish, trash, wreck
+verb en 0 1: amount; add | words: up | labels: intransitive
 = touch
 sound en 0 /tʌt͡ʃ/ | 
 sound en 0 /tɛt͡ʃ/ | 
@@ -1542,6 +1663,11 @@ noun en 0 1: activity | words: acquiring, imparting, skill, skills
 noun en 0 1: result | words: good, social, upbringing
 noun en 0 1: process; handshaking | words: determine, modem, modems, protocol, speed, use | labels: computing
 noun en 0 1: recording | words: aid, multiple, pattern, recognition, s, sample, samples, user, voice
+= trait
+sound en 0 /tɹeɪt/ | 
+sound en 0 /tɹeɪ/ | 
+noun en 0 1: characteristic , | words: feature, habit, identify, identifying, trend | labels: biology, psychology | same: characteristic
+noun en 0 1: collection | words: class, class’s, functionality, interface, method, methods, own, provides, uninstantiable, using | labels: object-oriented
 = transfer
 sound en 0 /tɹɑːnsˈfɜː/ | RP
 sound en 0 /tɹænsˈfɜː/ | RP
@@ -1636,7 +1762,7 @@ noun en 1 2: location | words: added, copyright, detect, feature, fictional, mak
 noun en 1 2: someone | words: anatomy, female, male, male-typical, pass, passes, typical | labels: slang, informal, usually, offensive, sometimes, derogatory
 noun en 1 2: character; otokonoko , | words: anime, associated, coded, fictional, gender, has, is, josou, media, ostensible, qualities, related, s, typically, 女装 | labels: slang, informal, sometimes considered, offensive
 noun en 1 1: generated | words: event, exception, external, processor | labels: computing
-noun en 1 1: device to hold and suddenly object | words: release, used
+noun en 1 1: device to | words: hold, object, release, suddenly, used
 noun en 1 2: covering; trapdoor | words: hole, opening
 noun en 1 1: bend , | words: arranged, contents, device, escape, flow, form, gases, liquid, noxious, permits, prevents, sag, seal, waste-pipe
 noun en 1 2: place; , where air accumulates for lack of an | words: etc, outlet, pipe, pump, water
@@ -1729,6 +1855,14 @@ verb en 0 1: use | words: counteraction, motions, opposition | labels: intransit
 adverb en 0 1: athwart; across; crosswise
 adjective en 0 1: lying across; being in direction across something else
 topics Gaits
+= treatment
+sound en 0 /ˈtɹiːtmənt/ | 
+noun en 0 1: process or | words: manner, treat, treating
+noun en 0 1: care | words: illness, injury, medical | same: course
+noun en 0 1: use | words: particular, preserve, process, properties, substance
+noun en 0 1: treatise; description or | words: characterization, formal, subject, written | labels: countable
+noun en 0 1: third-person , | words: brief, film, present-tense, proposed, summary | labels: countable, film
+noun en 0 1: punishment; retribution | words: harsh | labels: euphemistic
 = tree
 sound en 1 /tɹiː/ | 
 sound en 1 [t̠ʰɹʷiː] | 
@@ -1762,7 +1896,7 @@ sound en 0 [ˈtɹ̝̊ʷɪk] |
 noun en 0 1: something | words: designed, dupe, fool, mislead, outsmart, swindle
 noun en 0 1: element; trick | words: act, entertainer, magic, magic trick, magician, s, single, variety
 noun en 0 1: action | words: difficult, entertaining, physical
-noun en 0 1: , clever or quick way | words: doing, effective
+noun en 0 1: quick way | words: clever, doing, effective
 noun en 0 1: mischievous or; prank | words: annoying, behavior
 noun en 0 1: knot , | words: braid, hair, plait
 noun en 0 1: sequence | words: card, determined, is, play, player, winning | labels: card games
@@ -1781,6 +1915,34 @@ adjective en 0 1: able to perform tricks | labels: not comparable
 adjective en 0 1: defective or unreliable
 adjective en 0 1: stylish or cool | labels: chiefly, US, slang
 topics Deception, Prostitution
+= triumph
+sound en 0 /ˈtɹaɪ.ʌmf/ | RP
+sound en 0 [ˈt̠ʰɹʷaɪ̯.ʌɱf] | RP
+sound en 0 /ˈtɹɑjʌmf/ | SSB
+sound en 0 [ˈt̠ʰɹʷɑjʌɱf] | SSB
+sound en 0 /ˈt͡ʃɹɑj-/ | SSB
+sound en 0 /ˈtɹaɪ.ʊmf/ | Northern England
+sound en 0 /ˈt͡ʃɹaɪ-/ | Northern England
+sound en 0 /ˈtɾʌɪ.ʌmf/ | Scotland
+sound en 0 /ˈtɾaɪ.əmf/ | Wales
+sound en 0 /ˈtɹaɪ̯əmf/ | GA
+sound en 0 [ˈt̠ʰɹʷaɪ̯.əɱf] | GA
+sound en 0 /ˈt͡ʃɹaɪ-/ | GA
+sound en 0 /ˈtɹɑe.ɐmf/ | AU, NZ
+sound en 0 [ˈt̠ʰɹʷɑe̯.ɐ̞ɱf] | AU, NZ
+sound en 0 /ˈt͡ʃɹɑe-/ | AU, NZ
+noun en 1 1: success; victory; conquest | words: conclusive, conflict, confrontation, effort, following, obstacles
+noun en 1 1: magnificent and | words: ceremonial, honor, imposing, performed, victor
+noun en 1 1: state | words: exultation, joy, success
+noun en 1 1: game | words: also, called, card, trump
+noun en 1 1: work; of very high quality | words: art, cuisine, etc, work of art
+noun en 1 1: trick | words: are, card, card trick, cards, chosen, face-down, face-up, facing, half, is, laid, observer, only, out, s, shuffled, then, upward
+verb en 2 1: celebrate; rejoice; exult; exhibit | words: advantage, exultation, gained, pomp, success, victory
+verb en 2 1: prevail | words: challenges, difficulties, rivals
+verb en 2 1: succeed | words: ascendancy, attain, win
+verb en 2 1: to be prosperous; flourish
+verb en 2 1: play | words: card, card game, game, trump
+topics Card games
 = troll
 sound en 0 /tɹɒl/ | RP
 sound en 0 /tɹəʊl/ | RP

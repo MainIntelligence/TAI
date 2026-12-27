@@ -1,3 +1,19 @@
+= labour
+sound en 0 /ˈleɪ.bə/ | RP
+sound en 0 /ˈleɪ.bɚ/ | GA
+noun en 1 1: expended; toil , | words: effort, expend, particular, task, work
+noun en 1 1: that which requires hard work for its accomplishment; that which demands effort | words: demand, hard work, require
+noun en 1 1: workers; class; workforce; movement , | words: general, organise, organised, sometimes, specifically, worker, working, working class | labels: uncountable
+noun en 1 1: party or | words: 3, aim, aiming, claim, force, interest, interests, political, political party, represent, sense | labels: uncountable
+noun en 1 1: act or | words: birth, give birth, giving, person, process | labels: medicine, obstetrics
+noun en 1 1: period | words: birth, give birth, gives, person, time, time period
+noun en 1 1: pitching or | words: pitch, result, results, rigging, strain, straining, timber, timbers, toss, tossing, vessel | labels: nautical
+verb en 2 1: toil | words: work | labels: intransitive | same: grind
+verb en 2 1: belabour | words: debate, emphasise, etc, expand, point, upon | labels: transitive
+verb en 2 1: to be oppressed with difficulties; to do one's work under; move | words: against, burden, conditions, disease, especially, hard, opposition, s, slowly, wearisome
+verb en 2 1: suffer | words: childbirth, pangs
+verb en 2 1: pitch | words: heavily, roll, sea, ship, turbulent | labels: nautical
+topics Work
 = lake
 sound en 0 /leɪk/ | 
 sound en 0 /læɪk/ | AU, NZ
@@ -26,7 +42,7 @@ noun en 0 1: young sheep; especially , | words: months | same: sheepling | kinds
 noun en 0 1: flesh; flesh | words: age, food, sheep, used | labels: uncountable | kinds: mutton, sheepflesh, sheep meat, meat, food, substance, material, stuff
 noun en 0 1: person | words: docile, easily, is, led, meek | labels: figuratively
 noun en 0 1: lambskin
-noun en 0 1: simple , | words: person, unsophisticated
+noun en 0 1: unsophisticated person | words: simple
 noun en 0 1: one who | words: exchange, ignorantly, is, speculate, speculates, stock, stock exchange, victimize, victimized | labels: finance, slang
 noun en 0 1: fan | words: 1969, actress, american, born, carey, mariah, producer, record, singer, songwriter | labels: slang
 verb en 0 1: sheep | words: birth | labels: intransitive
@@ -73,6 +89,9 @@ verb en 1 1: to go down well with | words: audience | labels: intransitive, figu
 noun en 2 1: lant; urine
 interjection en 3 1:  | of: land sakes
 topics Landforms
+= landmass
+sound en 0 /ˈlænd.mæs/ | UK, US
+noun en 0 1: area | words: contiguous, continuous, land, large, sea, surrounded | labels: geography
 = language
 sound en 0 /ˈlæŋ.ɡwɪd͡ʒ/ | RP, AU
 sound en 0 /ˈlaŋ.ɡwɪd͡ʒ/ | SSB, Northern England, Scotland, Wales
@@ -98,7 +117,7 @@ sound en 0 /ˈlɛŋ.ɡwəd͡ʒ/ | NZ
 sound en 0 /ˈlæŋɡ.weːd͡ʒ/ | India
 noun en 1 1: system | words: animals, can, communicate, e, entities, g, machines, people, signalling, symbol, symbols | labels: most broadly | kinds: system, medium
 noun en 1 2: body | words: called, combining, communication, community, form, grammar, methods, set, understood, used, word | labels: countable, most broadly
-noun en 1 2: ability to | words: communicate, using, words | labels: uncountable, most broadly
+noun en 1 2: communicate words | words: ability, using | labels: uncountable, most broadly
 noun en 1 2: sublanguage; slang | words: community, field, jargon, particular, specialist | labels: uncountable, most broadly
 noun en 1 2: wording or | words: contract, law, specific, style, such, text | labels: uncountable, most broadly | same: wording
 noun en 1 2: expression; that which communicates something , as language does | words: communication, meaning, specified, thought, way | labels: countable, uncountable, figurative, most broadly
@@ -593,7 +612,7 @@ verb en 1 1: used; to have sexual relations with
 verb en 1 1: used; to be incumbent; to be responsibility of | words: person, upon
 verb en 1 1: to be still or quiet | words: down, lying, rest
 verb en 1 1: to be sustainable; to be capable of being | words: maintain, maintained | labels: legal
-noun en 1 1: terrain and | words: ball, condition, conditions, is, strike, surrounding | labels: golf
+noun en 1 1: conditions surrounding the ball | words: condition, is, strike, terrain | labels: golf
 noun en 1 1: terrain and | words: condition, conditions, disc, is, surrounding, throw | labels: disc golf
 noun en 1 1: position | words: fetus, womb | labels: medicine
 noun en 1 1: manner; position | words: lying, relative
@@ -817,7 +836,7 @@ verb en 1 1: supply | words: limbs | labels: transitive
 verb en 1 1: thoroughly | words: defeat, fisticuffs, opponent | labels: transitive
 noun en 2 1: edge | words: apparent, body, celestial, visual | labels: astronomy
 noun en 2 1: edge | words: arc, circle, graduated | labels: on a measuring instrument
-noun en 2 1: border or; blade | words: corolla, monopetalous, part, petal, sepal, spreading, upper | labels: botany
+noun en 2 1: upper part; blade | words: border, corolla, monopetalous, petal, sepal, spreading | labels: botany
 topics Limbs, Plant anatomy
 = limbs
 sound en 0 /lɪmz/ | 
@@ -868,7 +887,7 @@ noun en 1 1: trench or | words: demarcation, extent, forces, non-physical, occup
 noun en 1 1: limit; boundary ,; demarcation | words: contour, exterior, figure, outline, territory
 noun en 1 1: division or | words: conceptual, distinction
 noun en 1 1: long tape or; measure | words: marked, measuring, ribbon, tape measure, units
-noun en 1 1: that which was measured by a line ,; hence , | words: abode, allot, allotted, apart, field, land, piece, place, set, such
+noun en 1 1: that which was measured by a line ,; allotted place | words: abode, allot, apart, field, hence, land, piece, set, such
 noun en 1 1: crease or; hence , | words: body, characteristic, face, hand, mark, marking, threadlike, wrinkle
 noun en 1 1: lineament; feature; figure | words: body, s
 noun en 1 1: sequence; arranged | words: abreast, column, contrasted, deal with, dealt, either, etc, formation, military, more-or-less, objects, often, people, process, processed, queue, row, straight, waiting | same: lineup, queue, tail
@@ -927,7 +946,7 @@ sound en 0 /ˈleɪ̯ŋk/ | æ-tensing
 sound en 0 [ˈleɪ̯ŋk] | æ-tensing
 sound en 0 /ˈlɛ̃ŋk/ | æ-tensing
 sound en 0 [ˈlɛ̃ŋk] | æ-tensing
-noun en 1 1: connection | words: event, idea, ideas, people, place, thing
+noun en 1 1: connection | words: event, idea, people, place, thing
 noun en 1 1: element | words: chain, connected, series
 noun en 1 1:  | of: hyperlink
 noun en 1 1: connection | words: bus, buses, systems | labels: computing
@@ -1081,6 +1100,15 @@ adjective en 2 1: being in state of ignition; burning | words: burn
 adjective en 2 1: of syllable in languages such as Thai and; resonating not ending abruptly | words: burmese | labels: linguistics | opposite: dead
 adverb en 2 1: of event as it happens; in real time; direct | words: real time
 adverb en 2 1: of making performance or speech in person | words: in person
+= locate
+sound en 0 /lə(ʊ)ˈkeɪt/ | UK
+sound en 0 /ˈloʊˌkeɪt/ | US
+sound en 0 /loʊˈkeɪt/ | US
+sound en 0 /lɵˈkeʈ/ | Indic
+verb en 0 1: place; set | words: particular, position, spot | labels: transitive
+verb en 0 1: find | words: is, located, out, where | labels: transitive
+verb en 0 1: designate; define | words: descriptive, designation, limits, may, need, not, note, place, prescriptive, purely, site | labels: transitive | same: site
+verb en 0 1: place; to take up one's residence; settle | words: oneself, s | labels: intransitive, colloquial
 = location
 sound en 0 /ləʊˈkeɪʃən/ | RP
 sound en 0 /loʊˈkeɪʃən/ | GenAm
@@ -1339,6 +1367,34 @@ noun en 1 1: term | words: address, fond
 noun en 1 1: lovely object
 adverb en 2 1: in lovely fashion or manner; beautifully | labels: informal
 topics Love, Personality
+= lower
+sound en 1 /ˈləʊ.ə/ | RP
+sound en 1 /ˈloʊ.ɚ/ | GA
+sound en 1 /ˈloʊ(ə)ɹ/ | CA
+sound en 1 [ˈloː.(ə)ɹ] | CA
+sound en 2 /ˈlaʊə/ | RP
+sound en 2 /ˈlaʊ.ə/ | RP
+sound en 2 /ˈlaʊɚ/ | GA
+sound en 2 /ˈlaʊ.ɚ/ | GA
+adjective en 1 1:  | of: low | form: COMPARATIVE
+adjective en 1 1: bottom; more towards bottom than middle of object | opposite: higher, upper
+adjective en 1 1: situated on lower ground nearer coast or more | words: southerly
+adjective en 1 1: older | labels: geology, of strata or geological time periods
+adverb en 1 1:  | of: low | form: COMPARATIVE
+verb en 1 1: let; let | words: descend, down, own, suspended, weight | labels: transitive
+verb en 1 1: pull | words: down | labels: transitive
+verb en 1 1: reduce | words: height | labels: transitive
+verb en 1 1: depress | words: direction | labels: transitive
+verb en 1 1: to make less elevated | labels: transitive
+verb en 1 1: reduce; , of | words: degree, etc, intensity, strength | labels: transitive
+verb en 1 1: to bring down; humble | labels: transitive
+verb en 1 1: humble; to do something considers | words: beneath, dignity, oneself, s | labels: reflexive | same: descend
+verb en 1 1: reduce | words: amount, etc, value | labels: transitive
+verb en 1 1: fall; sink; grow; diminish | words: decrease, less | labels: intransitive
+verb en 1 1: decrease | words: amount, etc, value | labels: intransitive
+verb en 1 1: reduce | words: compilation, instructions, machine, machine instruction, operation, operations, part, program, single | labels: computing, transitive
+noun en 1 1: component | words: bicycle, fork, suspension
+verb en 2 1:  | of: lour
 = luckily
 sound en 0 /ˈlʌk.ɪ.li/ | UK, US
 sound en 0 /ˈlʌk.ə.li/ | UK, US
@@ -1350,7 +1406,7 @@ noun en 0 1: something; cluster or; mound or | words: blob, mass, out, particula
 noun en 0 1: swelling or | words: body, internal, nodule, part, skin, tissue
 noun en 0 1: group , | words: set, unit
 noun en 0 1: mass | words: shaped, small, sugar, teaspoonful, typically
-noun en 0 1: dull or | words: lazy, person
+noun en 0 1: lazy person | words: dull
 noun en 0 1: person | words: fat
 noun en 0 1: beating or | words: abuse, verbal | labels: informal, as plural
 noun en 0 1: end | words: barrel, beneath, breech, gun, projection

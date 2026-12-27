@@ -353,7 +353,7 @@ sound en 0 /ˈwiːp.ən/ |
 noun en 0 1: instrument; g; guns , | words: attack, combat, defense, e, gun, hunting, missile, missiles, sword, swords | kinds: tool, instrument
 noun en 0 1: instrument or | words: control, exerting, harm, harming, means
 noun en 0 1: tool | words: kind | labels: informal, humorous
-noun en 0 1: idiot ,; contemptible or | words: fool, incompetent, oaf, person, tool | labels: UK, Ireland, slang, pejorative | same: moron, arse
+noun en 0 1: idiot ,; incompetent person | words: contemptible, fool, oaf, tool | labels: UK, Ireland, slang, pejorative | same: moron, arse
 noun en 0 1: skilled , | words: awe, capable, competent, person, thing, very, worthy | labels: Australia, slang | same: legend, champion, unit
 verb en 0 1: equip; arm | labels: transitive
 topics Weapons
@@ -568,7 +568,7 @@ noun en 0 1: moderate; especially , | words: 1980s, british, conservative, hard-
 noun en 0 1: drink | words: alcoholic | labels: colloquial
 noun en 0 1: one who | words: alcohol, consumption, opposes, prohibition, supports, thus | labels: US, colloquial
 noun en 0 1: tyre | words: use, weather | labels: motor racing, in the plural
-noun en 0 1: weak or; wimp or | words: person, sentimental, softie | labels: colloquial, derogatory
+noun en 0 1: sentimental person; wimp or | words: softie, weak | labels: colloquial, derogatory
 noun en 0 1:  | of: wat
 verb en 0 1: cover | words: impregnate, liquid | labels: transitive | same: drench, get wet, soak, sog
 verb en 0 1: to make or become wet | labels: transitive, intransitive | same: dampen, dew, get wet, moisten
@@ -613,6 +613,13 @@ adverb en 0 1: in situation position case etc; in which
 conjunction en 0 1:  | words: although, contrary, whereas
 pronoun en 0 1:  | words: place | labels: interrogative
 noun en 0 1: place | words: happens, something
+= wherewithal
+sound en 0 /ˈwɛə.wɪ.ðɔːl/ | UK
+sound en 0 /ˈwɛɚ.wɪ.ðɔl/ | US
+sound en 0 /ˈwɛɚ.wɪ.θɔl/ | US
+sound en 0 /ˈwɛɚ.wɪ.ðɑl/ | cot-caught
+sound en 0 /ˈwɛɚ.wɪ.θɑl/ | cot-caught
+noun en 0 1: ability and | words: accomplish, means, required, task
 = white
 sound en 0 /ˈwaɪt/ | wine-whine
 sound en 0 [ˈwaɪ̯t] | wine-whine
@@ -860,7 +867,7 @@ noun en 0 1: area | words: allowing, computer, containing, displaying, input, in
 noun en 0 1: formed | words: cross, crossing, figure, line, lines
 noun en 0 1: time | words: detectability, first, infection | labels: medicine
 noun en 0 1: multiplied | words: fourier, function, leakage, performing, reduce, signal, spectral, transform | labels: signal processing
-noun en 0 1: fenster; geologic or | words: tectonic, tectonic window | labels: geology
+noun en 0 1: fenster; tectonic window | words: geologic, tectonic window | labels: geology
 verb en 0 1: furnish | words: windows | labels: transitive
 verb en 0 1: place | labels: transitive
 verb en 0 1: apply | words: function, signal, window function | labels: transitive, signal processing
@@ -990,6 +997,19 @@ verb en 0 1: install | words: eavesdropping, equipment | labels: slang
 verb en 0 1: snare | words: means, wires
 verb en 0 1: place (ball) | words: prevents, shot, successful, wicket | labels: transitive, croquet
 topics Telegraphy, Espionage, Technology
+= wish
+sound en 0 /wɪʃ/ | RP, GA, CA, AU
+sound en 0 /wəʃ/ | NZ
+noun en 0 1: desire , | words: happen, hope, longing
+noun en 0 1: expression | words: connected, desire, ideas, magic, often, power, such, supernatural
+noun en 0 1: desired or | words: longed, thing
+noun en 0 1: meadow | words: water, water meadow | labels: Sussex
+verb en 0 1: desire; want | labels: transitive
+verb en 0 1: hope | words: cannot, even, is, occur, outcome, particular, unlikely | labels: intransitive, followed by for
+verb en 0 1: bestow | words: gesture, thought, towards | labels: ditransitive
+verb en 0 1: request | words: activity, desire | labels: intransitive, followed by to and an infinitive
+verb en 0 1: recommend; seek | words: behalf, confidence, favour | labels: transitive
+topics Emotions, Thinking
 = within
 sound en 0 /wɪðˈɪn/ | GA
 sound en 0 /wɪˈθɪn/ | GA
@@ -1002,6 +1022,22 @@ preposition en 0 1:  | words: range, scope
 preposition en 0 1:  | words: duration, ends, specified
 adverb en 0 1: in or into interior; inside
 adjective en 0 1: in context of which present document or ruling | words: is, made | labels: legal
+= witness
+sound en 0 /ˈwɪt.nɪs/ | RP, GA, [[w:weak vowel merger without weak vowel merger]]
+sound en 0 /ˈwɪt.nəs/ | GA, AU, [[w:weak vowel merger weak vowel merger]]
+noun en 0 1: attestation; testimony | words: event, fact | labels: uncountable
+noun en 0 1: one who | words: has, knowledge, personal, sees | labels: countable
+noun en 0 1: someone | words: called, court, evidence | labels: countable, law
+noun en 0 1: one who | words: action, called, document, event, is, sign, signing, such, upon, wedding | labels: countable
+noun en 0 1: something; sign or | words: evidence, serves, token | labels: countable
+noun en 0 1: version | words: archetype, earlier, particular, providing, seen, testimony, text | labels: textual criticism
+noun en 0 1: instance | words: additional, database, decide, failover, mirror, scenario, scenarios, server, should, take over, used, whether | labels: countable, databases
+verb en 0 1: furnish | words: proof, show | labels: transitive
+verb en 0 1: to take as evidence | labels: transitive
+verb en 0 1: see | words: experience, gain, knowledge, through | labels: transitive
+verb en 0 1: present; preach | words: behalf, personal, religious, testimony | labels: intransitive, construed with to or for
+verb en 0 1: see | words: authenticity, establishing, execution, instrument, legal, purpose, subscribe
+topics Law, People
 = woke
 sound en 0 /wəʊk/ | RP
 sound en 0 /woʊk/ | GA, CA
@@ -1152,7 +1188,7 @@ sound en 0 /wʌɾd/ | Scotland
 noun en 1 1: unit; discrete , | words: can, expressed, has, language, meaning, meaningful, morpheme, particular, smallest | labels: semantics
 noun en 1 2: unit | words: composed, discrete, language, meaning, more, morpheme, morphemes, particular, phoneme, phonemes, smallest, spoken | labels: semantics
 noun en 1 2: unit | words: composed, discrete, language, letter, letters, meaning, more, morpheme, morphemes, particular, smallest, symbol, symbols, written | labels: semantics
-noun en 1 2: discrete , | words: approved, authority, compare, language, meaningful, native, native speaker, non-word, speaker, unit | labels: semantics
+noun en 1 2: meaningful unit | words: approved, authority, compare, discrete, language, native, native speaker, non-word, speaker | labels: semantics
 noun en 1 2: sign | words: language, sign language, used | labels: semantics
 noun en 1 1: something | words: language, such, unit | kinds: syntagma
 noun en 1 2: sequence | words: belong, characters, considered, discrete, does, entity, language, letters, meaning, necessarily, not, sound, sounds, though
@@ -1174,6 +1210,8 @@ verb en 1 1: say; phrase | words: particular, using, words, write | labels: tran
 verb en 1 1: ply | words: overpower, words | labels: transitive
 verb en 2 1:  | of: worth
 topics Communication
+= worded
+verb en 0 1:  | of: word | form: PAST, PARTICIPLE
 = wordy
 sound en 0 /ˈwɝdi/ | GA
 adjective en 0 1: using excessive of words | opposite: laconic | same: verbose, pleonastic, sesquipedalian

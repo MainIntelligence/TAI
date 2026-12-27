@@ -85,6 +85,10 @@ verb en 0 1: know; know | words: causes, character, intent, motives, reasons | l
 verb en 0 1: believe | words: despite, grasps, incomplete, infer, knowledge, potentially, sufficiently, think | labels: transitive
 verb en 0 1: regard | words: not, present | labels: transitive, grammar
 topics Thinking
+= unfasten
+sound en 0 /ʌnˈfɑːs(ə)n/ | US
+verb en 0 1: detach; disconnect | words: agency, connecting, link | labels: transitive
+verb en 0 1: to come unloosed or untied | labels: intransitive
 = unfortunately
 sound en 0 /ʌnˈfɔː.tjʊ.nət.li/ | RP
 sound en 0 /ʌnˈfɔː.t͡ʃə.nət.li/ | RP
@@ -124,7 +128,7 @@ noun en 0 1: milliliters | words: 1, 517, approximately, blood, milliliter, pint
 noun en 0 1: any whose; specifically , | words: authority, competent, element, equipment, is, military, organization, part, prescribed, structure, such, table | labels: US, military
 noun en 0 1: title | words: force, group, organization, subdivision, task, task force | labels: US, military
 noun en 0 1: standard or | words: basic, detailed, divided, is, issued, item, quantity, supply | labels: US, military | same: unit of issue
-noun en 0 1: with regard to Reserve Components of the Armed; headquarters and | words: active, active duty, are, augment, augmented, considered, denotes, duty, equipped, forces, functions, missions, mobilization, not, organized, selected, serve, support, trained, wartime | labels: US, military
+noun en 0 1: with regard to Reserve Components of the Armed; support functions | words: active, active duty, are, augment, augmented, considered, denotes, duty, equipped, forces, headquarters, missions, mobilization, not, organized, selected, serve, trained, wartime | labels: US, military
 noun en 0 1: element , | words: identity, neutral | labels: algebra | same: identity element, unity, unit element
 noun en 0 1: element; associate | words: having, inverse, invertible, unity | labels: algebra | kinds: regular element
 noun en 0 1: in an adjunction , a natural transformation from | words: adjoint, adjoint functor, composition, domain, functor, identity, identity functor, left, natural transformation, right | labels: category theory
@@ -150,6 +154,9 @@ sound en 0 /ʌnˈmæɹ.id/ | nMmmm
 sound en 0 /ʌnˈmɛɹ.id/ | Mmmm
 adjective en 0 1: having husband or wife | opposite: married | same: single, unhitched, unspoused, unwed
 noun en 0 1: unmarried person
+= unpleasant
+sound en 0 /ʌnˈplɛzn̩t/ | 
+adjective en 0 1: not pleasant | same: disagreeable, distasteful
 = untamed
 sound en 0 /ʌnˈteɪmd/ | 
 adjective en 0 1: wild uncontrolled especially of animals not domesticated or | words: contact, human, trained | same: feral, indomite, tameless
@@ -360,6 +367,12 @@ sound en 0 /ˈjʉːʒʊə.li/ | Aus
 sound en 0 /ˈjuʒ(ʊ)wəli/ | Indic
 adverb en 0 1: less than always but more than occasionally
 adverb en 0 1: under normal conditions | words: condition
+= utensil
+sound en 0 /juˈtɛn.səl/ | UK, US
+sound en 0 /ˈju.tɛn.sɪl/ | Philippines
+noun en 0 1: instrument or | words: device, domestic, especially, hand-held, kitchen, unpowered, use
+noun en 0 1: specifically ,; flatware or | words: cutlery, eating, fork, knife, piece, spoon, table | labels: often in plural
+noun en 0 1: small tool | words: implement, useful, vessel
 = utter
 sound en 0 /ˈʌtə/ | RP
 sound en 0 [ˈɐtə] | RP
@@ -368,7 +381,7 @@ sound en 0 [ˈʌɾɚ] | GA
 adjective en 1 1: to furthest or extreme extent; absolute complete total unconditional | words: far | same: utmost, uttermost, crass
 verb en 2 1: senses; disclosing | words: disclose, etc, express, expressing, relating, sound, sounds
 verb en 2 3: preceded; produce | words: cry, etc, forth, out, sometimes, sounds, speech, voice | same: let out, say, speak
-verb en 2 3: verbally | words: desire, emotion, etc, express, idea, report, thought | same: declare, say, tell
+verb en 2 3: verbally (idea) | words: desire, emotion, etc, express, report, thought | same: declare, say, tell
 verb en 2 3: express | words: oneself, speech, writing | labels: reflexive
 verb en 2 3: thing; produce; emit | words: noise, sound | labels: figurative | same: let out
 verb en 2 3: speak

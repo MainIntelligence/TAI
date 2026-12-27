@@ -152,7 +152,7 @@ noun en 1 1: roundish , | words: body, part, portion, protuberant
 noun en 1 2: front | words: bottom, foot, just, toes | labels: anatomy
 noun en 1 1: globe; sphere | words: earthly
 noun en 1 1: object; spherical or; according to | words: bounced, bounciness, caught, chased, colour, differ, etc, focus, game, hit, instrument, is, kicked, may, ovoid, retrieved, rolled, roughly, size, sports, spun, thrown, usually, weight | labels: sports, countable
-noun en 1 2: sport or; play , | words: figuratively, game, involving, literally | labels: uncountable, sports, countable
+noun en 1 2: game involving ball; play , | words: figuratively, literally, sport | labels: uncountable, sports, countable
 noun en 1 2: pitch | words: falls, outside, strike, strike zone, zone | labels: baseball, countable, sports
 noun en 1 2: opportunity to | words: launch, pinball, play | labels: pinball, countable, sports
 noun en 1 2: delivery | words: bowler, over, single, up | labels: cricket, countable, sports
@@ -517,7 +517,7 @@ sound en 4 /bɛə(ɹ)/ |
 sound en 4 /bɪə(ɹ)/ | 
 noun en 1 1: mammal; fur , | words: are, carnivorous, family, feet, flat, generally, having, herbivorous, large, omnivorous, purely, shaggy, small, species, tail, ursidae, very
 noun en 1 2: meat | words: animal | labels: culinary, uncountable
-noun en 1 1: rough , unmannerly , uncouth person | labels: figuratively
+noun en 1 1: , uncouth person | words: rough, unmannerly | labels: figuratively
 noun en 1 1: investor | words: anticipation, commodities, commodity, fall, future, prices, securities, security, sells | labels: finance | opposite: bull
 noun en 1 1: policeman | words: smokey bear, state | labels: CB radio, slang, US
 noun en 1 1: man | words: especially, hairy, homosexual, is, large | labels: gay slang | opposite: twink
@@ -539,7 +539,7 @@ verb en 2 2: have (name title) | words: designation | labels: transitive, chiefl
 verb en 2 2: possess; have | words: enjoy, etc, particular, price, recognition, renown, reputation, value, worth | labels: transitive, chiefly
 verb en 2 2: to have stipulated in | words: interest, rate, specified, stipulate, term, terms | labels: transitive, of an investment, loan, etc., chiefly
 verb en 2 2: to have as part of; have | words: appendage, body, etc, organ | labels: transitive, of a person or animal, chiefly
-verb en 2 2: carry; experience | words: emotion, entertain, feeling, harbour, hold, idea, mind | labels: transitive, chiefly
+verb en 2 2: carry; experience (idea) | words: emotion, entertain, feeling, harbour, hold, mind | labels: transitive, chiefly
 verb en 2 2: possess; to have and display as | words: attribute, capacity, characteristic, essential, inherently, power, quality | labels: transitive, chiefly
 verb en 2 2: to have to something else | words: correspondence, etc, relation | labels: transitive, of a thing, chiefly
 verb en 2 2: give; provide | words: constitute, evidence, figurative, oral, proof, testimony, witness, written | labels: transitive, chiefly
@@ -680,6 +680,14 @@ adjective en 0 1: producing or known for raising lots of beef | words: produce, 
 adjective en 0 1: consisting of or containing beef as ingredient | words: consist, contain
 adjective en 0 1: beefy; powerful; robust | labels: slang
 topics Meats
+= beefsteak
+sound en 0 /ˈbiːfˌsteɪk/ | 
+noun en 0 1: cut | words: beast, cattle, cow, e, g, steak, steer | labels: countable, uncountable
+noun en 0 1:  | words: also, perilla, shiso | labels: countable | of: beefsteak plant
+noun en 0 2: prepared | words: herb, leaves, plant | labels: uncountable, countable
+noun en 0 1:  | labels: countable | of: beefsteak tomato
+noun en 0 1:  | labels: countable | of: beefsteak mushroom
+topics Mint family plants, Cuts of meat, Meats, Tomatoes, Spices and herbs
 = begin
 sound en 0 /bɪˈɡɪn/ | 
 sound en 0 /bəˈɡɪn/ | 
@@ -848,7 +856,7 @@ adverb en 1 1: in large amount or to large extent | same: greatly, hugely, large
 adverb en 1 1: on large scale expansively
 adverb en 1 1: hard; with great force | labels: colloquial
 noun en 1 1: someone | words: is, large, stature
-noun en 1 1: important or; celebrity; big name | words: big name, person, powerful | same: big shot
+noun en 1 1: powerful person; celebrity; big name | words: big name, important | same: big shot
 noun en 1 1: big leagues , | words: big league, big time, time | labels: in the plural | same: big leagues
 noun en 1 1: member of a sorority | words: acts, fraternity, initiated, little, mentor, new | labels: university slang
 noun en 1 1: participant | words: acts, age, older, out, role, roleplay | labels: ageplay | opposite: little
@@ -1043,7 +1051,7 @@ noun en 1 1: logical extent; grouping or | words: apportionment, region, things,
 noun en 1 2: logical unit | words: containing, data, more, physical, sector, sectors, storage | labels: computing
 noun en 1 2: region | words: acts, code, function, loop, program, single, such, unit | labels: programming
 noun en 1 2: group | words: bit, bits, fixed-length, making, message, part, up | labels: cryptography
-noun en 1 2: macromolecule , | words: adjacent, comprising, feature, has, least, not, portion, portions, present, unit | labels: chemistry
+noun en 1 2: comprising units | words: adjacent, feature, has, least, macromolecule, not, portion, portions, present | labels: chemistry
 noun en 1 2: section | words: block system, is, railroad, system, used, where | labels: rail
 noun en 1 2: range; be | words: 16, 536, 65, can, character, characters, code, code point, contiguous, divisible, encode, evenly, full, plane, points, size, specific, type, unicode, up, used | labels: computing
 noun en 1 2: yeargroup | words: college, eton | labels: education
@@ -1213,7 +1221,7 @@ noun en 1 2: person | words: colours, has, received, sporting, such | labels: un
 noun en 1 2: enforcement | words: law, law enforcement, member | labels: slang, uncountable
 noun en 1 1: sky | words: figuratively, literally
 noun en 1 1: ocean; waters | words: deep
-noun en 1 1: far distance; remote or | words: distant, place
+noun en 1 1: far distance; distant place | words: remote
 noun en 1 1: dog | words: cat, coat, gray, slaty
 noun en 1 1: balls | words: colour, points, snooker, used, value | labels: snooker
 noun en 1 1: butterflies | words: butterfly, family, lycaenidae, polyommatinae, subfamily, wings | labels: entomology
@@ -1664,7 +1672,7 @@ noun en 1 2: possessed | words: assertive, confident, qualities, woman | labels:
 noun en 1 2: child | words: active, age, diplomatic, diplomatic service, member, military, service | labels: slang, usually, negative connotation
 noun en 1 2: partner | words: disobedient, is, submissive, unruly | labels: BDSM, slang, usually, negative connotation
 noun en 1 2: partner | words: associated, dominant, domination, financial, financial domination, is, selfish, spoiled, usually | labels: BDSM, slang, usually, negative connotation
-noun en 1 1: immature , spoiled and selfish person | words: spoil | labels: by extension, pejorative
+noun en 1 1: selfish person | words: immature, spoil, spoiled | labels: by extension, pejorative
 noun en 1 1: turbot or | words: flatfish
 noun en 1 1: cloak or | words: garment, ragged, rough | labels: historic
 verb en 1 1: act | words: bratty, manner, submissive | labels: BDSM, intransitive
@@ -1962,8 +1970,8 @@ topics Buildings
 sound en 0 /ˈbʌldʒ/ | RP
 sound en 0 /ˈbʌldʒ/ | GA
 sound en 0 /ˈbʊldʒ/ | GA
-noun en 0 1: object; swelling ,; outward , | words: bending, caused, especially, is, out, part, pressure, protuberant, stick out, sticking, surface | same: swell
-noun en 0 1: bilge or | words: cask, part, protuberant
+noun en 0 1: object; protuberant part; outward , | words: bending, caused, especially, is, out, pressure, stick out, sticking, surface, swelling | same: swell
+noun en 0 1: protuberant part | words: bilge, cask
 noun en 0 1: mass , | words: camel, fleshy, rounded, such, zebu | labels: UK, Irish, Commonwealth | same: hump
 noun en 0 1: bilge | words: vessel | labels: nautical
 noun en 0 1: outline; crotchbulge | words: clothing, flaccid, penis, s, semierect, through, visible | labels: colloquial

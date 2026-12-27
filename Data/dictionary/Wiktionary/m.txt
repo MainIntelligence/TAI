@@ -1,3 +1,17 @@
+= machine
+sound en 0 /məˈʃiːn/ | RP
+sound en 0 /məˈʃin/ | GA, CA
+sound en 0 /məˈʃiːn/ | AU, NZ
+noun en 0 1: device | words: certain, controls, directs, effect, electricity, energy, form, movement, often, produce
+noun en 0 1: machine or | words: answering, answering machine, extension, mail, voice, voice mail | labels: telephony, abbreviation
+noun en 0 1: computer | labels: computing
+noun en 0 1: person | words: acts, being, efficient, organisation, particularly, seemingly, single-minded, unemotional | labels: figuratively
+noun en 0 1: especially ,; combination | words: acting, agencies, common, controls, group, organization, persons, political, purpose, similar, together, use
+noun en 0 1: agency | words: being, exploit, introduced, perform, poem, superhuman, supernatural | labels: poetry
+noun en 0 1: system | words: areas, especially, groups, interest, party, political, special, special interest group, supports, urban | labels: politics, chiefly, US
+verb en 0 1: to make by machinery
+verb en 0 1: shape; shape | words: finish, machine-controlled, machinery, metal-cutting, subtractively, toolpaths
+topics Genitalia
 = machine language
 noun en 0 1: set; generated | words: assembler, assembly, assembly language, compiler, computer, designed, execute, high-level, high-level language, instruction, instructions, interpreter, is, language, particular | labels: programming
 = madam
@@ -10,7 +24,7 @@ sound en 0 /ˈmeɪdəm/ | obsolete
 sound en 0 [ˈmeɪdəm] | obsolete
 noun en 0 1: address | words: form, lady, polite, woman | same: Mdm
 noun en 0 1: mistress | words: household | same: dame, woman, lady, matron, mistress
-noun en 0 1: conceited or | words: girl, quarrelsome | labels: colloquial
+noun en 0 1: quarrelsome girl | words: conceited | labels: colloquial
 noun en 0 1: woman | words: brothel, clients, finding, important, particularly, prostitutes, rich, runs, specializes | labels: slang | same: abbess, bawd, lady abbess, nookie-bookie, whoremistress, brothelkeeper
 verb en 0 1: address | labels: transitive
 topics Prostitution, Female people
@@ -62,6 +76,10 @@ noun en 2 1: high seas | words: high seas | labels: now, poetic
 noun en 2 1:  | labels: nautical | of: mainsail
 noun en 3 1: shovel | words: banker, coin, coins, s
 topics Foods
+= maintained
+sound en 0 /meɪnˈteɪnd/ | 
+adjective en 0 1: showing maintenance or attention
+verb en 0 1:  | of: maintain | form: PAST, PARTICIPLE
 = make
 sound en 0 /meɪk/ | 
 sound en 0 [meɪkʲ] | 
@@ -120,6 +138,11 @@ noun en 1 1: turn to | words: bridge, cards, declare, hand, shuffle, trump | lab
 noun en 1 1: basket | words: made | labels: basketball
 noun en 1 1: closing of | words: circuit, electrical | labels: physics | opposite: break | same: completion, actuation
 noun en 2 1: past | words: female, future, present, seduction, target, usually | labels: slang, usually in phrase "easy make"
+= makeshift
+sound en 1 /ˈmeɪkˌʃɪft/ | 
+noun en 1 1: substitution | words: insubstantial, temporary, usually
+adjective en 1 1: made to work or suffice; improvised; substituted | words: improvise | same: jury-rigged, extemporaneous
+topics People
 = male
 sound en 0 /meɪl/ | 
 sound en 0 /meːl/ | 
@@ -343,7 +366,7 @@ adjective en 0 1: relating to or concerned with what is purely; materialistic | 
 noun en 0 1: matter | words: building, etc, fabric, fiber, greater, is, machine, made, metal, part, physical, plastic, tool, whole, wood
 noun en 0 1: person | words: activity, are, certain, collectively, people, position, qualified, suited | labels: sometimes, collective, preceded by a qualifying word | same: appoint
 noun en 0 1: apparatus | words: doing, making | labels: usually, plural
-noun en 0 1: something | words: arriving, basis, conclusion, conclusions, data, elaborate, elaborated, finished, form, idea, ideas, incorporate, incorporated, interpretation, interpretations, judgment, judgments, may, new, observation, observations, otherwise, perception, perceptions, rework, reworked, serve
+noun en 0 1: something | words: arriving, basis, conclusion, conclusions, data, elaborate, elaborated, finished, form, idea, incorporate, incorporated, interpretation, interpretations, judgment, judgments, may, new, observation, observations, otherwise, perception, perceptions, rework, reworked, serve
 noun en 0 1: fabric ,; especially , | words: can, cloth, curtain, curtains, etc, garment, garments, made, woven
 noun en 0 1: elements , | words: can, composed, constituent, constituents, element, made, non-physical, nonphysical, physical, substance
 noun en 0 1: element | words: associated, certain, design, design language, display, language, rendering, style | labels: GUI
@@ -422,6 +445,12 @@ noun en 0 1: amount | words: approximate, extent
 noun en 0 1: provided | words: client, firm, issue, lawyer, legal, particular, relation, services | labels: countable, law
 noun en 0 1: importance | labels: uncountable
 verb en 0 1: to be important | labels: intransitive, stative
+= mattress
+sound en 0 /ˈmætɹɪs/ | 
+noun en 0 1: pad | words: can, cloth, coil, coiled, covered, cushion, cushioning, enclosed, fabric, foam, having, inner, material, person, recline, section, sleep, spring, then, usually
+noun en 0 1: wall | words: embankment, form, foundations, retaining, retaining wall, support, used
+noun en 0 1: lagging , | words: boilers, form, particular
+verb en 0 1: cover; blanket | words: layer, thick | labels: transitive
 = maybe
 sound en 0 /ˈmeɪ.bi/ | 
 sound en 0 [ˈmeɪ̯.bi] | 
@@ -471,7 +500,7 @@ verb en 1 2: to have as intentions of | words: given, kind | labels: intransitiv
 verb en 1 2: intend; predestine | words: fate, given, purpose | labels: transitive, usually in passive
 verb en 1 2: intend | words: comment, ensuing, explanation, statement | labels: transitive
 verb en 1 1: convey | words: meaning
-verb en 1 2: convey; signify (object) | words: given, idea, indicate, sense | labels: transitive | same: convey, indicate, signify
+verb en 1 2: convey; signify (object idea) | words: given, indicate, sense | labels: transitive | same: convey, indicate, signify
 verb en 1 2: word; to have reference to , | words: etc, signify, symbol | labels: transitive
 verb en 1 2: person (animal); intend | words: allude, etc, express, hint, imply | labels: transitive | same: hint, imply, get at
 verb en 1 1: to have conviction in; to be sincere in | words: expressed, said, says | labels: transitive
@@ -623,8 +652,8 @@ noun en 0 1: runoff | words: mountain, regions, snow, springtime
 noun en 0 1: sandwich | words: melt sandwich
 noun en 0 1: evidence | words: been, having, originally, remelted, rock, showing, solidified | labels: geology
 noun en 0 1: substance | words: alternative, burner, mixing, oil, oil burner, oils, use, water, wax, wax-based | same: tart
-noun en 0 1: soft , soppy , overly person | words: emotional | labels: UK, slang, derogatory
-noun en 0 1: centre-left or; critic | words: corbyn, jeremy, labour, leftist, liberal, opposition, party, person, within | labels: UK, politics, slang, derogatory
+noun en 0 1: soft , | words: emotional, overly, person, soppy | labels: UK, slang, derogatory
+noun en 0 1: liberal person; critic | words: centre-left, corbyn, jeremy, labour, leftist, opposition, party, within | labels: UK, politics, slang, derogatory
 topics Chemistry, Temperature, Liquids, Sandwiches
 = melted
 sound en 0 /ˈmɛltɪd/ | 
@@ -657,21 +686,54 @@ noun en 0 1:  | of: member | form: PLURAL
 = membrane
 sound en 0 /ˈmɛm.bɹeɪn/ | 
 noun en 0 1: enclosing or | words: enclose, environment, environments, film, flexible, forming, plane, separate, separating, tissue | labels: anatomy, zootomy
-noun en 0 2: mechanical , thin , flat part | words: can, deform, excite, excited, external, flexible, force, vibrate | labels: anatomy, zootomy
+noun en 0 2: flat part | words: can, deform, excite, excited, external, flexible, force, mechanical, thin, vibrate | labels: anatomy, zootomy
 noun en 0 2: flexible or | words: covering, exclude, function, is, primary, semiflexible, water, waterproof, waterproofing | labels: anatomy, zootomy
 noun en 0 2: layer | words: boundary, cell, cells, double, forming, lipid, lipids, microscopic, organelle, organelles, protein, proteins | labels: biology, anatomy, zootomy
 noun en 0 1: part | words: forming, parchment, piece, roll
+= memorize
+sound en 0 /ˈmɛm.əˌɹaɪ̯z/ | UK, US, CA
+sound en 0 /ˈmem.əˌɹɑɪ̯z/ | AU
+verb en 0 1: fully; learn; commit | words: available, by heart, commit to memory, entirely, heart, memory
+topics Thinking
 = menace
 sound en 0 /ˈmɛnɪs/ | 
 noun en 1 1: threat or | words: danger, perceived
 noun en 1 1: act | words: threatening
-noun en 1 1: annoying and | words: bothersome, person, thing | labels: informal
+noun en 1 1: bothersome person | words: annoying, thing | labels: informal
 verb en 2 1: to make threats against; intimidate | words: threat | labels: transitive
 verb en 2 1: threaten | words: evil, inflict, inflicted
 verb en 2 1: endanger; imperil | words: jeopardize
+= mental
+sound en 0 /ˈmɛn.təl/ | RP
+sound en 0 /ˈmɛn.təl/ | GA
+sound en 0 [ˈmɛɾ̃əl] | GA
+adjective en 1 1: of or relating to mind or specifically total | words: emotional, external, individual, intellectual, reality, response | labels: relational
+adjective en 1 2: occurring or experienced in mind | words: experience, occur | labels: relational | same: inner, psychological
+adjective en 1 2: relating to mind activity or products as object | words: product, study | labels: relational
+adjective en 1 2: of or relating to intellectual as contrasted with | words: activity, contrast, emotional | labels: relational
+adjective en 1 2: of relating to or being intellectual as contrasted | words: activity, contrast, overt, physical | labels: relational | same: ideological
+adjective en 1 2: relating to spirit or idea as opposed to | words: matter | labels: relational
+adjective en 1 1: of relating to or affected by psychiatric disorder
+adjective en 1 2: intended for care or treatment of persons affected | words: disorder, disorders, intend, psychiatric | labels: relational
+adjective en 1 2: mentally disordered; insane mad crazy | labels: colloquial, UK, Ireland, Australia, New Zealand, dated in the, US, Canada, comparable
+adjective en 1 1: enjoyable or fun especially in frenetic way | labels: colloquial, UK, Ireland, Australia, New Zealand, comparable
+adjective en 1 1: of or relating to telepathic or mind-reading powers
+noun en 1 1:  | words: state | labels: slang | of: mental state
+noun en 1 1: person; crackpot | words: crazy | labels: UK, slang
+adjective en 2 1: of or relating to chin or median part | words: genial, jaw, lower | labels: anatomy, relational | same: genial, genian
+adjective en 2 1: of or relating to chinlike or liplike structure | labels: biology, relational
+noun en 2 1: plate or | words: chin, covering, fish, mentum, reptile, scale | labels: zootomy
 = mentally
 sound en 0 /ˈmɛntəli/ | 
 adverb en 0 1: in mental manner; idea thought out in one's mind as opposed | words: orally, s, spoken
+= mention
+sound en 0 /ˈmɛnʃən/ | GA
+sound en 0 /ˈmɛnʃn̩/ | RP
+noun en 0 1: speaking or | words: anything, brief, cursory, manner, noticing, usually
+noun en 0 1: feed , | words: list, media, mentioning, person, post, posts, replies, reply, social, social media | labels: Internet, plural only
+verb en 0 1: to make mention of; speak; refer; name | words: make mention of, speak of, specify | labels: transitive
+verb en 0 1: utter | words: expression, in order to, opposed, order, refer, referent, usual, word | labels: philosophy, linguistics
+topics Talking
 = mesentery
 sound en 0 /ˈmɛs.ən.təɹ.i/ | RP
 sound en 0 /ˈmɛs.ən.tɹi/ | RP
@@ -690,6 +752,28 @@ noun en 0 1: topology; redundancy | words: central, connected, device, devices, 
 verb en 0 1: connect | words: gears, interlocking, together | labels: ambitransitive
 verb en 0 1: fit; to come together harmoniously | labels: intransitive, figurative, by extension
 verb en 0 1: catch | labels: transitive
+= mess
+sound en 0 /mɛs/ | 
+noun en 1 1: thing; bad situation | words: dirty, disagreeable, disorganised, group, hence, state | same: disorder
+noun en 1 1: large quantity or | words: number | labels: colloquial
+noun en 1 1: excrement | labels: euphemistic
+noun en 1 1: person; wreck | words: disarray, emotional, especially, state, turmoil | labels: figuratively
+verb en 1 1: to make untidy or dirty | labels: transitive, often with "up"
+verb en 1 2: to make soiled by defecating | words: defecate | labels: transitive, often with "up"
+verb en 1 2: to make soiled by ejaculating | words: ejaculate | labels: transitive, often with "up"
+verb en 1 1: throw | words: disorder, ruin | labels: transitive, often with "up"
+verb en 1 1: interfere | labels: intransitive
+noun en 2 1: number | words: common, eat, especially, food, is, military, personnel, persons, prepared, same, table, together | labels: collective
+noun en 2 1: building | words: eaten, is, room
+noun en 2 1: set | words: four
+noun en 2 1: milk | words: cow, given, milking | labels: US
+noun en 2 1: group | words: iguana, iguanas | labels: collective | same: slaughter
+noun en 2 1: dessert | words: cream, fool, fruit, similar | labels: cooking
+verb en 2 1: to take meals with | words: meal | labels: intransitive
+verb en 2 1: belong | labels: intransitive
+verb en 2 1: eat | words: others | labels: intransitive
+verb en 2 1: supply | labels: transitive
+topics Desserts, Feces, Food and drink, Four, Milk, Restaurants, Rooms
 = message
 sound en 0 /ˈmɛs.ɪdʒ/ | RP
 sound en 0 /ˈmɛs.ɪdʒ/ | GA
@@ -826,7 +910,7 @@ sound en 0 /mɑend/ | AU, NZ
 sound en 0 /mʌɪnd/ | Scotland
 noun en 0 1: capability | words: rational, thought | same: head, intellect, intelligence, nous, psyche, reason, wit
 noun en 0 1: ability to | words: aware, things | same: awareness, consciousness, sentience
-noun en 0 1: ability to | words: remember, things | same: memory, recollection
+noun en 0 1: remember things | words: ability | same: memory, recollection
 noun en 0 1: ability to | words: focus, thoughts | same: attention, concentration, focus
 noun en 0 1: somebody | words: certain, embodies, mental, qualities | same: genius, intellectual, thinker
 noun en 0 1: characteristic | words: group, particular, thinking
@@ -949,6 +1033,20 @@ noun en 0 1: pitch | words: easy-to-hit, ends, hard-to-hit, instead, intended, l
 sound en 0 /mɪˈsteɪkn̩/ | 
 verb en 0 1:  | of: mistake | form: PARTICIPLE
 adjective en 0 1: having incorrect belief | labels: with a copula verb, often, with about
+= mistress
+sound en 0 /ˈmɪs.tɹɪs/ | 
+sound en 0 /ˈmɪs.ʈrɪs/ | Indic
+sound en 0 /mɪsˈʈrɛs/ | Indic
+noun en 0 1: woman; female master | words: authority, control, great, ownership, specifically | same: boss, head, leader
+noun en 0 1: female head | words: head of household, household
+noun en 0 1: female teacher | same: schoolmarm
+noun en 0 1: woman | words: extramarital, generally, including, other woman, relations, relationship, sexual | same: bit on the side, fancy woman, comaré, goomah
+noun en 0 1: dominatrix
+noun en 0 1: skilled | words: anything, having, mastery, well, woman
+noun en 0 1: regarded; sweetheart | words: devotion, love, woman
+noun en 0 1: female companion to | words: authority, control, man, master, ownership
+verb en 0 1: act | words: role | labels: intransitive
+topics BDSM, Female people
 = mixture
 sound en 0 /ˈmɪkstʃə/ | RP
 sound en 0 /ˈmɪkst͡ʃɚ/ | 
@@ -1032,6 +1130,17 @@ noun en 0 1: change; increment or | words: decrement, infinitesimal, quantity, v
 noun en 0 1: measure | words: point, points, quantitative, set, shape | labels: math
 noun en 0 1: event | words: characteristic, embarrassing, group, person, situation, supposed | labels: Internet slang, frequently, derogatory, usually, preceded by a noun
 noun en 0 1: center; celebrity | words: attention, awe, current, important, prime, public | labels: colloquial, Internet slang, of a person
+= monarch
+sound en 0 /ˈmɒnək/ | UK
+sound en 0 /ˈmɑnɚk/ | US
+sound en 0 /ˈmɑnɑɹk/ | US
+noun en 0 1: ruler | words: absolute, absolute monarchy, constitutional, constitutional monarchy, head, head of state, monarchy, state | same: sovereign
+noun en 0 1: butterfly and | words: america, danaus, found, genus, monarch butterfly, north, others, primarily
+noun en 0 1: officer | words: police, police officer | labels: Aboriginal English
+noun en 0 1: stag | words: antler, antlers, has, more, point, points, tine, tines | labels: often capitalised
+noun en 0 1: chief or | words: best, kind, thing
+noun en 0 1: bird | words: family, monarchidae | same: monarch flycatcher
+topics Cervids, Corvoid birds, Danaine butterflies, Heads of state, Male animals, Monarchy, Occupations
 = money
 sound en 0 /ˈmʌn.i/ | RP
 sound en 0 /ˈmʌn.i/ | GA
@@ -1051,13 +1160,13 @@ topics Money
 = monster
 sound en 0 /ˈmɒnstə(ɹ)/ | RP
 sound en 0 /ˈmɑnstɚ/ | 
-noun en 0 1: terrifying and | words: creature, dangerous, especially, fiction, fictional, imaginary, kind | same: beast
-noun en 0 2: heartless , | words: antisocial, criminal, cruel, especially, person
+noun en 0 1: dangerous creature | words: especially, fiction, fictional, imaginary, kind, terrifying | same: beast
+noun en 0 2: antisocial person | words: criminal, cruel, especially, heartless
 noun en 0 2: person; brat | words: badly, behaved, child, especially | labels: figuratively, humorous
 noun en 0 2: prodigy; someone | words: domain, specific, talented, very | labels: informal
 noun en 0 1: creature | words: form, frightening, highly, impression, makes, shape, unnatural, unpleasant, unusual
 noun en 0 2: something | words: large, unusually, very | labels: informal
-noun en 0 1: bizarre or | words: creature, whimsical
+noun en 0 1: whimsical creature | words: bizarre
 noun en 0 1: character; mob | words: against, fight, games, non-player, non-player character, player, role-playing, s | labels: gaming
 adjective en 0 1: very large; worthy of monster | labels: informal | same: monstrous, gigantic
 adjective en 0 1: great; very good; excellent | labels: informal
@@ -1173,7 +1282,7 @@ noun en 1 1: source or | words: origin | labels: figuratively
 noun en 1 1: something | words: greatest, is, kind, significant
 noun en 1 1: woman | words: community, elderly, especially, particular, within | labels: figuratively
 noun en 1 1: person | words: entity, mothering, performs | labels: figuratively | kinds: parent
-noun en 1 1: dregs ,; stringy , mucilaginous or membrane-like substance | words: acetic, acetic acid, acetobacter, acetobacters, acid, air, alcohol, alcoholic, cider, consisting, culture, develops, fermenting, film, film-, help, lees, liquids, membrane, oxygen, such, turns, wine
+noun en 1 1: dregs ,; membrane-like substance | words: acetic, acetic acid, acetobacter, acetobacters, acid, air, alcohol, alcoholic, cider, consisting, culture, develops, fermenting, film, film-, help, lees, liquids, membrane, mucilaginous, oxygen, stringy, such, turns, wine
 noun en 1 1: locomotive | words: electrical, power, provides, slug | labels: railroading
 noun en 1 1: astrolabe , | words: are, fixed, others, piece, principal
 noun en 1 1: female superior or; abbess , | words: etc, head, house, religious
@@ -1264,7 +1373,7 @@ sound en 0 /mʌʊs/ | Canada
 sound en 0 /maʊz/ | Canada
 noun en 0 1: mammal | words: body, especially, families, long, muridae, rodent, small, tail | labels: broadly | kinds: muroid, myomorph, myodont, rodent, mammal, vertebrate, animal, organism
 noun en 0 2: rodent | words: genus, is, mus, such | labels: strictly, broadly | kinds: murine, murid, muroid, myomorph, myodont, rodent, mammal, vertebrate
-noun en 0 2: quiet or | words: person, shy | labels: figurative, broadly
+noun en 0 2: shy person | words: quiet | labels: figurative, broadly
 noun en 0 1: device | words: corresponding, display, flat, graphical, input, is, moved, movement, pad, pointer, produce, surface | labels: computing
 noun en 0 2: controlled | words: device, on-screen, pointer | labels: computing, by extension
 noun en 0 1: hematoma or | words: black, black eye, eye, facial | labels: boxing
@@ -1402,7 +1511,7 @@ topics Dogs
 sound en 0 /ˈmʌzəl/ | 
 noun en 0 1: part | words: animal, head, includes, jaws, mouth, nose, protruding, s | same: snout
 noun en 0 1: mouth | words: person, s | labels: slang, derogatory, by extension
-noun en 0 1: device to | words: animal, biting, eating, is, prevent, snout, used, worn
+noun en 0 1: prevent animal | words: biting, device, eating, is, snout, used, worn
 noun en 0 1: mouth or; , that the bullet emerges from | words: discharge, end, entrance, etc, gun, pistol | labels: firearms
 verb en 0 1: bind | words: animal, biting, confine, eating, mouth, prevent, putting, s | labels: transitive | same: bemuzzle
 verb en 0 1: restrain; gag; silence; censor | words: acting, expressing, opinion, speaking | labels: transitive, figuratively

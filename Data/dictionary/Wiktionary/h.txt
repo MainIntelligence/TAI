@@ -219,6 +219,20 @@ noun en 1 1: meat | words: animal | labels: uncountable
 noun en 1 1: player | words: followed, game, hare and hounds, hounds, leaves, paper, paperchase, trail | labels: countable
 verb en 1 1: move | words: swiftly | labels: intransitive
 topics Hares
+= harness
+sound en 0 /ˈhɑː.nəs/ | RP
+sound en 0 /ˈhɑɹ.nəs/ | GA
+sound en 0 /ˈhɐː.nəs/ | AU, NZ
+noun en 0 1: restraint or | words: animal, carriage, consisting, especially, farm, horse, implement, loop, network, pulling, rope, straps, such, support, working, working animal, worn | labels: countable
+noun en 0 1: collection; harness | words: according, bundle, bundled, cables, function, route, routed, wires, wiring, wiring harness | labels: countable
+noun en 0 1: part | words: alternately, are, comprising, depressed, heddle, heddles, loom, means, motion, passage, raised, shuttle, support, thread, threads, warp | labels: weaving | same: shaft
+noun en 0 1: equipment | words: kind, labour
+noun en 0 1: framework | words: software, software framework | labels: software engineering
+noun en 0 2: designed to | words: agent, agents, ai, development, manage, software, specifically, system, use | labels: agentic, AI, software engineering
+verb en 0 1: place; tie | words: restrain, up | labels: transitive | same: tackle
+verb en 0 1: capture | words: control, use | labels: transitive
+verb en 0 1: equip | words: armour | labels: transitive
+topics Armor
 = hat
 sound en 0 /hæt/ | US, AU
 sound en 0 /hat/ | Canada, California, RP
@@ -321,7 +335,7 @@ noun en 1 2: do | words: heads | labels: animals, countable
 noun en 1 3: animal; word | words: game, livestock, measure, single | labels: plural head, animals, countable
 noun en 1 3: population | words: game | labels: animals, countable
 noun en 1 3: antlers | words: antler, deer | labels: animals, countable
-noun en 1 1: topmost , foremost or leading part | labels: countable | opposite: base, bottom, underside, foot, tail
+noun en 1 1: leading part | words: foremost, topmost | labels: countable | opposite: base, bottom, underside, foot, tail
 noun en 1 2: end | words: table | labels: countable
 noun en 1 3: end; seat | words: considered, entrance, furthest, honor, rectangular, table, traditionally | labels: countable
 noun en 1 3: end | words: balls, been, opposite, pool, rack, racked, table, where | labels: billiards, countable
@@ -355,7 +369,7 @@ noun en 1 1: leader or | words: expert | labels: social, countable, metonymy | o
 noun en 1 2: place; important or; front | words: command, foremost, honor, position | labels: social, countable, metonymy
 noun en 1 2: headteacher | labels: UK, Ireland, metonymy, social, countable | same: headmaster, headmistress, principal
 noun en 1 2: person | words: extensive, hip, hip hop, hop, knowledge | labels: music, slang, figurative, metonymy, social, countable
-noun en 1 1: significant or | words: important, part
+noun en 1 1: important part | words: significant
 noun en 1 2: beginning or | words: end, protuberance
 noun en 1 3: source; end | words: flows, lake, river, where
 noun en 1 3: clump; capitulum | words: flower, leave, seed, seeds
@@ -527,7 +541,7 @@ adjective en 1 1: heavily-armed | words: armed, heavily | labels: nautical, mili
 adjective en 1 1: having relatively high takeoff weight and payload | labels: aviation, of an aircraft
 adjective en 1 2: having maximum takeoff weight exceeding 300 000 pounds | words: almost, generating, high, turbulence, wake, widebodies, widebody | labels: specifically, aviation, of an aircraft
 adverb en 1 1: in heavy manner; weightily; heavily; gravely
-noun en 1 1: villain or; responsible | words: acts, aggressive, bad, bad guy, evil, guy | labels: slang
+noun en 1 1: bad guy; responsible | words: acts, aggressive, bad guy, evil, villain | labels: slang
 noun en 1 1: doorman , | words: bodyguard, bouncer | labels: slang
 noun en 1 1: figure; player | words: prominent
 noun en 1 1: newspaper | words: press, quality | labels: journalism, slang, mostly, in the plural
@@ -880,7 +894,7 @@ sound en 0 [hoːm] | CA
 sound en 0 /hom/ | Scotland
 noun en 0 1: dwelling
 noun en 0 2: place; house; house; abode | words: dwell, dwelling, especially, family, habitual, live, one’s, own, s, structure
-noun en 0 2: place; childhood or; home | words: born, country, etc, guardian, one’s, parental, parents, person, raise, raised, residence, settlement, was, where
+noun en 0 2: place; parental home; home | words: born, childhood, country, etc, guardian, one’s, parents, person, raise, raised, residence, settlement, was, where
 noun en 0 2: place | words: abiding, affection, affections, domestic, especially
 noun en 0 2: house | words: been, comfort, has, homelike, live, made, suit, there
 noun en 0 2: place; asylum | words: care, refuge, rest
@@ -1000,7 +1014,7 @@ sound en 0 /hɒrs/ | Early Modern English
 sound en 0 /hɒːrs/ | Early Modern English
 noun en 1 1: mammal , | words: draft, history, hoof, hoofed, often, ride, riding, throughout, used, work
 noun en 1 2: species , | words: extinct, including, member, przewalski, przewalski's horse, s
-noun en 1 2: current or | words: animal, ass, asses, equidae, extinct, family, including, zebra, zebras | labels: zoology
+noun en 1 2: extinct animal | words: ass, asses, current, equidae, family, including, zebra, zebras | labels: zoology
 noun en 1 2: male horse , | words: mare, opposed
 noun en 1 2: soldiers | words: capitalized, category, cavalry, official, referring, sometimes | labels: military, sometimes, uncountable
 noun en 1 2: component | words: certain, game
@@ -1233,6 +1247,19 @@ sound en 0 /huːdʒ/ | Norfolk
 adjective en 0 1: very large | opposite: tiny, small, minuscule, midget, dwarf | same: great
 adjective en 0 1: very strong powerful or dedicated | labels: informal | same: great
 adjective en 0 1: very interesting significant or popular | labels: informal | same: great
+= human
+sound en 0 /ˈhjuː.mən/ | 
+sound en 0 [ˈçu̟mən] | 
+sound en 0 [ˈçu̟mn̩] | 
+sound en 0 /ˈju.mən/ | NYC, some other dialects
+adjective en 0 1: of or belonging to species or closest relatives | labels: notcomp | opposite: inhuman
+adjective en 0 1: having nature or attributes of human being | words: human being | labels: comparable
+adjective en 0 1: compassionate | same: humane
+noun en 0 1: ape; primate , | words: abundant, body, body hair, continent, fine, found, hair, highly, intelligent, members, short, species | labels: narrowly, biology | same: human being, man, woman, person
+noun en 0 2: human; member of the race | words: contrasted, creatures, human race, humanoid, more, powerful, similar, superficially, typically | labels: fantasy, scifi, mythology, narrowly, biology
+noun en 0 2: term | words: address, implying, is, listener, noteworthy, often, only, s, species, trait | labels: fantasy, scifi, narrowly, biology
+noun en 0 1: hominid | words: genus, homo | labels: broadly
+topics Hominids, Human
 = hungry
 sound en 0 /ˈhʌŋ.ɡɹi/ | RP, US
 sound en 0 /ˈhʊŋɡɹi/ | Northern England
@@ -1289,6 +1316,10 @@ noun en 0 1:  | of: hunter | form: PLURAL
 sound en 0 /hʌnts/ | 
 noun en 0 1:  | of: hunt | form: PLURAL
 verb en 0 1:  | of: hunt | form: PRESENT
+= hurdles
+noun en 0 1:  | of: hurdle | form: PLURAL
+noun en 0 1: sport | words: along, animals, athletes, hurdle, leapt, must, obstructed, over, placed, regularly, run, track, where
+verb en 0 1:  | of: hurdle | form: PRESENT
 = hurl
 sound en 0 /hɜːl/ | RP, AU
 sound en 0 /hɝl/ | US

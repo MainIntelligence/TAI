@@ -101,7 +101,7 @@ sound en 0 /ˈviˌ(h)ɪ.kəl/ | GA
 sound en 0 /ˈvɪː(ə).kəl/ | AU
 sound en 0 /ˈvɛ.hɪ.kəl/ | IE, South Asia, Appalachia
 noun en 0 1: conveyance; device | words: animal, carry, carrying, object, people, spacious, substance, transport, transporting
-noun en 0 1: guided or | words: aim, aimed, apparatus, especially, guide, intend, intended, mobile, object, use, weapon
+noun en 0 1: aimed object | words: aim, apparatus, especially, guide, guided, intend, intended, mobile, use, weapon
 noun en 0 1: medium | words: expression, talent, view, views
 noun en 0 1: content | words: acts, agent, binding, drying, e, g, liquid, oil, paint
 noun en 0 1: excipient | words: active, conveys, drug, gel, ingredient, main, oil, such | labels: pharmaceuticals

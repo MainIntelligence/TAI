@@ -282,7 +282,7 @@ noun en 1 1: closed curve | words: 1, abstraction, e, g, is, non-self-intersecti
 noun en 1 1: situation | words: difficult
 noun en 1 1: whorl | words: base, branch, growing, left, lumber, out, s, tree, trunk
 noun en 1 1: swelling | words: area, due, especially, injury, local, often, skin, tissue
-noun en 1 1: tightened and | words: contract, contracted, feels, hard, lump, muscle, part, skin, tighten
+noun en 1 1: contracted part | words: contract, feels, hard, lump, muscle, skin, tighten, tightened
 noun en 1 1: joint | words: plant, protuberant
 noun en 1 1: knob , | words: lump, protuberance, swelling
 noun en 1 1: swelling | words: bulbus, bulbus glandis, canidae, dog, family, glandis, members

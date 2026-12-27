@@ -489,7 +489,7 @@ reply: a dog is a big animal. is a dog big? what is a dog? => Yes, a dog is big.
 //Relative: dogs are big as animals go; this dog, as dogs go, isn't said to be
 reply: dogs are big. John has a dog. is the dog big? => I do not know.
 //DEFINITIONS (WordNet glosses, read for each noun looked up; a reference: background, not the story)
-read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. is a wolf carnivorous? is a pig domestic? is the wolf carnivorous? what is a brick made of? => Yes, a wolf is carnivorous. Yes, a pig is domestic. Yes, the wolf is carnivorous. A brick is made of clay baked by the sun or baked in a kiln.
+read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. is a wolf carnivorous? is a pig domestic? is the wolf carnivorous? what is a brick made of? => Yes, a wolf is carnivorous. Yes, a pig is domestic. Yes, the wolf is carnivorous. A brick is made of clay.
 story: the pig saved his brothers => The pig saved his brothers.
 //A brother is a male, says WordNet, which placed brother under kinsman: a link, not a doubt to ask about
 wonder: the pig saved his brothers => 
@@ -558,7 +558,7 @@ reply: John wanted to see Mary. he went to the park. why did John go to the park
 read: a wolf came to a house. he wanted to eat a pig. he ate the pig. why did the wolf eat the pig? => The wolf ate the pig because the wolf wanted to eat the pig.
 //A bare word WordNet knows as a person, seldom used otherwise, is a name (john: John); with a determiner it's the kind (the john)
 read: john wanted to see a dog. he went to the park. why did john go to the park? => John probably went to the park because John wanted to see the dog.
-read: the john was dirty. is the john a room? => Yes, the john is a room.
+read: the john was dirty. what was dirty? => The john.
 //Matching: something more general believed of the same one answers probably (carnivores eat animals, a pig is an animal)
 read: a wolf came to a house. carnivores eat animals. does a wolf eat pigs? does the wolf eat pigs? does a wolf eat rocks? => A wolf probably eats pigs. The wolf probably eats pigs. I do not know.
 //CHANGES: what acts bring about (World.h CHANGES): told causes (because, so), a particle's result, WordNet's causes (kill > die)

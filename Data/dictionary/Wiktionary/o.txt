@@ -19,6 +19,23 @@ noun en 0 2: cause | words: attention, concern | labels: chiefly in the negative
 noun en 0 1: instantiation | words: class, structure | labels: object-oriented programming
 noun en 0 1: entities | words: also, arrows, being, called, category, form, instance, kind, morphisms | labels: category theory
 verb en 0 1: disagree; raise | words: objection, oppose | labels: intransitive
+= objective
+sound en 0 /ɒbˈd͡ʒɛk.tɪv/ | RP
+sound en 0 /əbˈd͡ʒɛk.tɪv/ | RP
+sound en 0 /əbˈd͡ʒɛk.tɪv/ | GA, CA
+sound en 0 /əbˈd͡ʒek.tɪv/ | AU
+sound en 0 /əbˈd͡ʒek.təv/ | NZ
+adjective en 0 1: of or relating to material object actual existence | words: reality | opposite: subjective
+adjective en 0 1: not influenced by strong emotions or prejudices | words: emotion, influence, prejudice | same: disinterested, unbiased
+adjective en 0 1: based on observed facts; without purely subjective assessment | words: base, fact, observe | same: factual, just
+adjective en 0 1: mind-independent | labels: philosophy
+adjective en 0 1: of or relating to noun or pronoun used | words: object, verb | labels: grammar
+adjective en 0 1: of or relating to verbal conjugation indicates object | words: action, among, descriptions, linguistic, nenets, others, patient, tundra, tundra nenets | labels: linguistics, grammar
+noun en 0 1: object | words: exist, material, physically
+noun en 0 1: goal | words: is, striven
+noun en 0 1: case | labels: grammar | same: object case, objective case
+noun en 0 1: noun | words: case, pronoun | labels: grammar
+noun en 0 1: lens or | words: being, camera, closest, device, examined, lenses, microscope, object, optical | same: objective lens
 = observant
 sound en 0 /əbˈzɝvənt/ | GA
 sound en 0 /əbˈzɜːvənt/ | RP
@@ -64,6 +81,18 @@ verb en 0 2: place | words: point, station, theodolite, total, total station | l
 sound en 0 /ˈɑk.jə.paɪ.ɪŋ/ | GA
 sound en 0 /ˈɒk.jʊ.paɪ.ɪŋ/ | RP
 verb en 0 1:  | of: occupy | form: ING
+= occur
+sound en 0 /əˈkɜː/ | RP, AU
+sound en 0 /əˈkɝ/ | GA, CA
+sound en 0 /əˈkʌr/ | Scotland
+sound en 0 /əˈkøː/ | NZ
+sound en 0 /əˈkeː/ | Scouse, square-nurse
+sound en 0 /əˈkɛː/ | Humberside, Teesside, square-nurse
+sound en 0 /əˈkɜː(ɹ)/ | Lancashire, square-nurse
+verb en 0 1: happen | words: place, take place | labels: intransitive | same: belimp, betide, betime, come to pass, happen, take place
+verb en 0 1: present | words: offer | labels: intransitive | same: appear, arise, come up
+verb en 0 1: to come or be presented; suggest | words: mind, present | labels: impersonal | same: hit
+verb en 0 1: to be present or found | labels: intransitive, sciences
 = occurrence
 sound en 0 /əˈkʌɹ.əns/ | RP
 sound en 0 /əˈkɜː.ɹəns/ | RP
@@ -529,8 +558,10 @@ noun en 0 1:  | of: organization
 = organism
 sound en 0 /ˈɔː.ɡə.nɪ.zəm/ | RP
 sound en 0 /ˈɔɹ.ɡəˌnɪz.əm/ | GA
-noun en 0 1: discrete and | words: animal, bacterium, complete, etc, fungus, living, plant, such, thing | labels: biology
+noun en 0 1: complete thing | words: animal, bacterium, discrete, etc, fungus, living, plant, such | labels: biology
 noun en 0 1: something; system | words: being, interdependent, living, organic, parts, seen, separate, thing
+= organisms
+noun en 0 1:  | of: organism | form: PLURAL
 = organization
 sound en 0 /ˌɔː.ɡə.naɪˈzeɪ.ʃən/ | RP
 sound en 0 /ˌoɹ.ɡə.nɪˈzeɪ.ʃən/ | GA, CA
@@ -657,6 +688,12 @@ noun en 0 1: money; expenditure , | words: expense, leaves, outlay, possession, 
 noun en 0 1: limit; place | words: ending, extreme
 verb en 0 1:  | of: outgo | form: ING
 topics Personality
+= outsider
+sound en 0 /ˌaʊtˈsaɪdəɹ/ | 
+noun en 0 1: someone; person | words: coming, community, elsewhere, etc, having, is, knowledge, not, organization, part, particular, profession, special | same: outlier, stranger
+noun en 0 1: someone; misfit; iconoclast | words: conventional, does, fit, not, society
+noun en 0 1: competitor or; long shot | words: chance, contestant, has, little, long shot, winning | labels: originally, horse racing | same: dark horse, little guy, long shot, underdog
+topics People
 = oval
 sound en 0 /ˈəʊvəl/ | UK
 sound en 0 /ˈoʊvəl/ | US

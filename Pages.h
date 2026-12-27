@@ -18,20 +18,23 @@ struct Page {
 
   static bool Same(const Gist& a, const Gist& b) { return a.node == b.node && a.word == b.word && a.lacks == b.lacks && a.other == b.other && a.scale == b.scale && a.light == b.light && a.weak == b.weak; }
   //One way a definition says it, in as few of its words as read to the same
+  static inline std::function<bool(const std::string&)> thing;  //is word a thing's, by its page (set by Tai)? rich, round: no
   static std::string Shorter(const std::string& way, uint32_t b) {
     struct Quick { ~Quick() { Gist::quick = false; } } quick;
     Gist::quick = true;  //which sense a word is there is told when it's read back
     std::vector<std::string> ws = Gist::Words(way, false), out;
     std::string to;  //to flutter (one's eyelashes): what it's done to
     if (b == CORE(action)) { if (const size_t a = way.find('('), z = way.find(')', a == std::string::npos ? a : a + 1); z != std::string::npos) { std::string k; for (const std::string& w : Gist::Words(way.substr(a + 1, z - a - 1), true)) { if (!Gist::Nodes(w, CORE(noun), k).empty()) { to += " " + w; } } } }
-    const Gist is = Gist::Of(Joined(ws), b);
+    std::set<std::string> nots;
+    Gist is = Gist::Of(Joined(ws), b);
+    for (int i = 0; i < 4 && b == CORE(noun) && !is.lacks.empty() && thing && !nots.contains(is.lacks) && !thing(is.lacks); i++) { nots.insert(is.lacks); is = Gist::Of(Joined(ws), b, nots); }  //a common, round fruit
     if (b != CORE(noun) && b != CORE(action)) {  //of great size, not in a state of sleep: how it's put says it
       for (const std::string& w : ws) { if (w != "," && out.size() < SHORT && !Gist::In(w, CORE(determiner))) { out.push_back(w); } }
       if (Same(Gist::Of(Joined(out), b), is)) { return Joined(out); }
       return Joined({ws.begin(), ws.begin() + std::min(ws.size(), SHORT)});
     }
     if (!is.node && is.lacks.empty()) { ws.resize(std::min(ws.size(), SHORT)); return Joined(ws); }
-    for (size_t n = 1; n <= ws.size(); n++) { out.assign(ws.begin(), ws.begin() + n); if (Same(Gist::Of(Joined(out), b), is)) { break; } }
+    for (size_t n = 1; n <= ws.size(); n++) { out.assign(ws.begin(), ws.begin() + n); if (Same(Gist::Of(Joined(out), b, nots), is)) { break; } }
     if (is.light) { out.assign(ws.begin(), ws.begin() + std::min<size_t>(ws.size(), 5)); std::erase_if(out, [](const std::string& w) { return Gist::In(w, CORE(determiner)); }); return Joined(out) + (to.empty() ? "" : " (" + to.substr(1) + ")"); }  //put to death: the verb alone says nothing
     size_t head = 0, from = 0;
     for (size_t i = 0; i < out.size(); i++) { if (Gist::Low(out[i]) == is.word || Gist::Low(out[i]) == is.lacks) { head = i; } }
@@ -40,7 +43,7 @@ struct Page {
       if (b == CORE(noun) && i >= from && i < head && Gist::In(out[i], CORE(adjective))) { continue; }  //a small bird
       std::vector<std::string> less = out;
       less.erase(less.begin() + i);
-      if (!less.empty() && Same(Gist::Of(Joined(less), b), is)) { out = less; }
+      if (!less.empty() && Same(Gist::Of(Joined(less), b, nots), is)) { out = less; }
     }
     return Joined(out) + (to.empty() ? "" : " (" + to.substr(1) + ")");
   }

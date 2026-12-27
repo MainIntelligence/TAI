@@ -136,6 +136,30 @@ verb en 0 1: prevent; stop | words: disable, disabling | labels: transitive
 verb en 0 1: to make dead; deaden; deprive | words: force, life, vigour | labels: transitive
 verb en 0 1: kill | labels: transitive, UK, US, slang
 topics Cricket, Death
+= declaration
+sound en 0 /ˌdɛk.ləˈɹeɪ.ʃən/ | RP, GA, CA
+sound en 0 /ˌdek.ləˈɹæɪ.ʃən/ | AU, NZ
+noun en 0 1: emphatic or; assertion or | words: act, asserting, decisive, formal, proclamation, saying, speech, telling, writing
+noun en 0 1: list; g; declaration | words: customs, e, items, legal, purposes, various
+noun en 0 1: act or | words: declare, declaring, process
+noun en 0 1: act , | words: batting, captain, closed, declaring, innings, side | labels: cricket
+noun en 0 1: in common law , the formal document specifying | words: action, advise, being, cause of action, common law, defendant, facts, grounds, including, is, necessary, plaintiff, proper, s, sued, sustain, upon | labels: legal
+noun en 0 1: specification | words: contents, describing, establishing, existence, function, necessarily, not, object, such, variable | labels: programming
+topics Communication
+= declare
+sound en 0 /dɪˈklɛə/ | RP
+sound en 0 /dɪˈklɛɚ/ | GenAm
+sound en 0 /dəˈklɛɚ/ | GenAm
+sound en 0 /dəˈkleː/ | Australia
+verb en 0 1: assert | words: announce, emphatic, emphatically, explicit, explicitly, formal, formally, official, officially | labels: transitive, intransitive
+verb en 0 1: inform | words: affecting, circumstance, circumstances, customs, expense, expenses, goods, government, import, importing, income, is, official, officials, s, taxation, taxes | labels: transitive | same: disclose, make known, divulge
+verb en 0 1: show | words: cards, order, s, score | labels: card games
+verb en 0 1: constituency | words: announce, election, officially, result | labels: intransitive, politics
+verb en 0 1: decision | words: bat, being, bowling, captain, cricket, let, out, save, side, test, time | labels: cricket
+verb en 0 1: explicitly (function) | words: content, describing, establish, etc, existence, explicit, necessarily, variable | labels: transitive, programming
+verb en 0 1: declare | words: declare war, grand strategy game, war | labels: grand strategy games, slang
+verb en 0 1: state | words: affirm, condition, contrast, form, happen, hopes, prayer, request, seeing, shall, spiritually, takes, thing | labels: Christianity, particularly Evangelicalism
+topics Talking
 = decomposition
 sound en 0 /diːˌkɒmpəˈzɪʃən/ | UK
 noun en 0 1: through; g; compost | words: biological, e, is, material, organic, process, reduced
@@ -181,7 +205,7 @@ adverb en 0 1: back towards one's own goal baseline or similar | words: s | labe
 noun en 0 1: part | words: lake, ocean, sea | labels: literary, with "the"
 noun en 0 1: sea , | words: ocean | labels: with "the"
 noun en 0 1: hole or; abyss | words: pit, water, well
-noun en 0 1: deep or | words: general, innermost, part
+noun en 0 1: innermost part | words: general
 noun en 0 1: time; isolation | words: quiet, silent | labels: literary, with "the"
 noun en 0 1: position | words: boundary, fielding | labels: cricket
 noun en 0 1: pan | words: hotel, hotel pan | labels: cooking, slang | kinds: deep dish, hotel pan
@@ -228,6 +252,21 @@ noun en 0 1: stage; social | words: privilege, rank, standing
 noun en 0 1: ‘step’ | words: descent, genealogical | labels: genealogy
 noun en 0 1: amount; intensity , | words: certain, entity, extent, possesses, property, relative
 topics Angle, Circle, Polynomials, Semantics, Temperature, Units of measure
+= delay
+sound en 1 /dɪˈleɪ/ | RP
+sound en 1 /dɪˈleɪ/ | GA
+sound en 1 /di-/ | GA
+sound en 1 /də-/ | GA
+sound en 1 /dɪˈleɪ/ | CA
+sound en 1 /də-/ | CA
+sound en 1 /dəˈlæɪ/ | AU, NZ
+noun en 1 1: period; act; procrastination; inactivity | words: delaying, event, lingering, occurs, time
+noun en 1 1: unit | words: audio, controlled, effect, effects, introduces | labels: music
+noun en 1 1:  | words: clojure | labels: programming, Clojure | of: promise
+noun en 1 1: provided; control | words: amount, clock, common, increment, less, move, s, starts, tick, time, time control | labels: chess
+verb en 1 2: to put off until; defer | words: later, put off, time | labels: chess
+verb en 1 2: retard; temporarily | words: detain, hinder, stop | labels: chess
+verb en 1 1: wait | words: hesitate, tarry | labels: intransitive
 = delete
 sound en 0 /dɪˈliːt/ | 
 sound en 0 /diˈliːt/ | 
@@ -241,6 +280,31 @@ noun en 0 1: remainder | words: music, release, video | labels: recorded enterta
 noun en 0 1:  | labels: uncountable | of: Delete
 noun en 0 1: character | words: 007f, 7f, delete character, u | labels: computing
 topics Buttons
+= demand
+sound en 0 /dɪˈmɑːnd/ | RP
+sound en 0 /dɪˈmænd/ | non-weak vowel
+sound en 0 [dɪˈmænd] | non-weak vowel
+sound en 0 /dəˈmænd/ | weak vowel
+sound en 0 [dəˈmænd] | weak vowel
+noun en 0 1: desire to | words: goods, purchase, services
+noun en 0 1: force; itself | words: able, amount, buy, buyer, buyers, causes, currently, given, good, is, market, market force, measure, measured, point, price, price point, salable, service, willing | labels: economics | opposite: supply
+noun en 0 1: claim | words: forceful
+noun en 0 1: requirement | same: call
+noun en 0 1: request | words: urgent | same: call
+noun en 0 1: order
+noun en 0 1: demand or; integrated | words: customer, interval, load, maximum, measure, more, peak, period, power, precisely, s, short, specified, time, utility | labels: electricity supply
+verb en 0 1: request | words: forcefully
+verb en 0 1: claim | words: right
+verb en 0 1: ask | words: forcefully, information
+verb en 0 1: require
+verb en 0 1: issue | words: court, summons | labels: legal
+= demonstrate
+sound en 0 /ˈdɛm.ənˌstɹeɪt/ | RP, GA, CA
+sound en 0 /ˈdem.ənˌstɹæɪt/ | AU, NZ
+verb en 0 1: show | words: how, use | labels: transitive
+verb en 0 1: show | words: argument, create, equation, logical, steps, taken
+verb en 0 1: participate | words: demonstration, organize | labels: intransitive
+verb en 0 1: show; prove | words: display, evident, present | labels: transitive
 = densely
 sound en 0 /ˈdɛnsli/ | 
 adverb en 0 1: in dense manner
@@ -300,6 +364,17 @@ verb en 0 1: represent | words: word | labels: transitive
 verb en 0 1: represent; draw; delineate; trace | words: drawing, mark, mark out, out, plan | labels: transitive
 verb en 0 1: to give rise to | words: geometrical, give rise, structure | labels: transitive, mathematics
 verb en 0 1: introduce | words: characteristic, characteristics, differ, differs, explain, how, new, particularly, science, taxa, taxon | labels: transitive, taxonomy
+= description
+sound en 0 /dɪˈskɹɪpʃən/ | 
+sound en 0 /dəˈskɹɪpʃən/ | 
+noun en 0 1: sketch or; portraiture or; enumeration | words: account, anything, essential, language, qualities, representation, species, thing, words | same: portrait
+noun en 0 1: act; delineation | words: describe, marks, signs
+noun en 0 1: set | words: can, characteristic, characteristics, recognize, recognized
+noun en 0 1: sort , | words: kind
+noun en 0 1: documentation | words: introducing, purpose, science, scientific, taxon | labels: taxonomy
+noun en 0 1: act or; e; norms | words: actual, community, describing, down, given, language, laying, opposed, practice, prescription, recording, speech, speech community, usage | labels: linguistics
+noun en 0 1: survey | words: descriptive, linguistic | labels: linguistics
+topics Narratology
 = design
 sound en 0 /dɪˈzaɪn/ | RP, GA, CA
 sound en 0 /dɪˈzɑen/ | AU
@@ -318,6 +393,23 @@ topics Design
 sound en 0 /dɪˈzaɪnd/ | 
 verb en 0 1:  | of: design | form: PAST, PARTICIPLE
 adjective en 0 1: created according to design
+= desire
+sound en 0 /dɪˈzaɪə/ | 
+sound en 0 /dɪˈzaɪɹ/ | 
+sound en 0 /dɪˈzaɪɚ/ | 
+sound en 0 /di-/ | 
+sound en 0 /də-/ | 
+verb en 0 1: want; wish | words: earnestly
+verb en 0 1: to put request to; entreat
+verb en 0 1: want | words: emotionally, sexually
+verb en 0 1: express; entreat; request | words: wish
+verb en 0 1: require; demand; claim
+verb en 0 1: miss; regret
+noun en 0 1: feeling of; longing | words: desiring, eager | labels: uncountable
+noun en 0 2: attraction , | words: particularly, romantic, sexual, strong | labels: especially, uncountable
+noun en 0 1: someone | words: wished | labels: countable | same: pleasure, mind
+noun en 0 1: motivation | labels: uncountable
+topics Emotions
 = detail
 sound en 0 /ˈdiː.teɪl/ | UK
 sound en 0 /ˈdi.teɪl/ | US
@@ -357,6 +449,19 @@ verb en 0 1: to bring to conclusion; settle; decide | words: authoritative, cont
 verb en 0 1: resolve; establish; to cause to come to; lead | words: conclusion, decision, fixed, intention
 verb en 0 1: define | words: adding, differentia, limit | labels: logic
 topics Thinking
+= develop
+sound en 0 /dɪˈvɛl.əp/ | RP, GA
+sound en 0 /ˈɖeʋᵊ.ləp/ | India
+sound en 0 /ɖɪˈʋɛː.ləp/ | India
+verb en 0 1: change | words: direction, progress, specific | labels: intransitive
+verb en 0 1: progress | words: sequence, stages, through | labels: ambitransitive | same: shift, proceed
+verb en 0 1: advance; further; promote | words: growth | labels: transitive
+verb en 0 1: create | labels: transitive | same: contrive, generate
+verb en 0 1: to bring out images latent | words: film, image, photographic | labels: transitive
+verb en 0 1: acquire | words: period, time, usually | labels: transitive
+verb en 0 1: place | words: actively, piece, pieces, s | labels: chess, transitive
+verb en 0 1: to cause ball to; moving | words: available, away, cushion, later, more, open, pack, played, usually | labels: snooker, pool
+verb en 0 1: change | words: algebraic, certain, etc, executing, expression, form, indicated, operation, operations, value | labels: math
 = device
 sound en 0 /dɪˈvaɪs/ | RP, GA
 sound en 0 /dəˈvaɪ̯s/ | weak vowel
@@ -457,6 +562,25 @@ noun en 0 1: ranges | words: array, independent, index, multidimensional | label
 noun en 0 1: universe or | words: existence, plane | labels: science fiction, fantasy
 verb en 0 1: mark | words: cut, dimensions, shape, specified | labels: transitive
 verb en 0 1: specify; allocate | words: array, data, data structure, similar, size, structure | labels: transitive, programming
+= dimensions
+sound en 0 /daɪˈmɛn.ʃənz/ | RP
+sound en 0 [daɪˈmɛn.ʃn̩z] | RP
+sound en 0 /dɪˈmɛn.ʃənz/ | RP
+sound en 0 [dɪˈmɛn.ʃn̩z] | RP
+sound en 0 /dɪˈmɛn.ʃənz/ | GA, CA
+sound en 0 [dɪˈmɛn.ʃn̩z] | GA, CA
+sound en 0 /daɪˈmɛn.ʃənz/ | GA, CA
+sound en 0 [daɪˈmɛn.ʃn̩z] | GA, CA
+sound en 0 /dɪˈmen.ʃənz/ | AU
+sound en 0 [dɪˈmen.ʃn̩z] | AU
+sound en 0 /dɑeˈmen.ʃənz/ | AU
+sound en 0 [dɑe̯ˈmen.ʃn̩z] | AU
+sound en 0 /dəˈmen.ʃənz/ | NZ
+sound en 0 [dəˈmen.ʃn̩z] | NZ
+sound en 0 /daɪˈmen.ʃənz/ | NZ
+sound en 0 [dɑe̯ˈmen.ʃn̩z] | NZ
+noun en 0 1:  | of: dimension | form: PLURAL
+verb en 0 1:  | of: dimension | form: PRESENT
 = diminish
 sound en 0 /dɪˈmɪnɪʃ/ | 
 verb en 0 1: to make smaller | labels: transitive | opposite: improve, repair, renovate
@@ -479,6 +603,18 @@ noun en 0 1: smallest ,; itself | words: charge, heraldic, ordinary, thinnest, t
 sound en 0 /daɪn/ | 
 verb en 0 1: eat; eat | words: dinner, supper | labels: intransitive
 verb en 0 1: to give dinner to; furnish; feed | words: chief, meal | labels: transitive
+= direction
+sound en 0 /dɪˈɹɛk.ʃən/ | RP, GA, CA
+sound en 0 /daɪˈɹɛk.ʃən/ | RP, GA, CA
+sound en 0 /dɪˈɹek.ʃən/ | AU
+sound en 0 /dɑeˈɹek.ʃən/ | AU
+sound en 0 /dəˈɹek.ʃən/ | NZ
+sound en 0 /dɑe̯ˈɹek.ʃən/ | NZ
+noun en 0 1: followed; relative , | words: boston, clockwise, destination, dorsal, e, g, geographical, left, line, location, may, mentally, north, object, origin, outbound, physically, point, respect, rotational, theoretical, toward, towards, up
+noun en 0 1: trend | words: action, future, general
+noun en 0 1: guidance , | words: animals, instruction, persons
+noun en 0 1: aiming | words: cannon, cannons | same: fire control
+noun en 0 1: work; skill | words: cinema, directing, director, etc, film, play, theater | same: directing
 = dirty
 sound en 0 /ˈdɜːti/ | UK
 sound en 0 /ˈdɝti/ | GA
@@ -578,6 +714,36 @@ verb en 0 1: gossip; relay | words: information, personal, situation | labels: i
 verb en 0 1: insult | words: ill, speak | labels: slang
 verb en 0 1: to make concave , or | words: depress, middle | labels: transitive
 topics Kitchenware, Foods
+= display
+sound en 0 /dɪsˈpleɪ/ | 
+noun en 0 1: show or | words: spectacle
+noun en 0 1: work | words: piece, presented, visually
+noun en 0 1: device , | words: bulk, furniture, marketing-oriented, packaging, presentation, promotion, sales, visual | same: cardboard display
+noun en 0 1: screen | words: electronic, graphics, shows, text | labels: computing
+noun en 0 1: presentation | words: information, reception, tactile, visual | labels: computing
+verb en 0 1: show; exhibit; demonstrate; manifest | words: conspicuously | labels: transitive
+verb en 0 1: to make display; act | words: demonstration, making, show | labels: intransitive
+verb en 0 1: extend | words: bringing, column, deploy, front, line | labels: military
+topics Communication, Appearance
+= dissolve
+sound en 0 /dɪˈzɒlv/ | RP
+sound en 0 /dɪˈzɑlv/ | GA
+sound en 0 /dɪˈzɔlv/ | GA
+verb en 0 1: terminate | words: actively, disband, disbanding, members, multiple, union | labels: transitive | opposite: establish, found
+verb en 0 1: destroy | words: disappear | labels: transitive
+verb en 0 1: liquify | words: fluid, melt | labels: transitive | same: melt, formelt
+verb en 0 1: to be melted , changed | words: fluid, melt | labels: intransitive
+verb en 0 1: disintegrate | words: chemically, immersion, liquid, material, solution | labels: physical chemistry, transitive
+verb en 0 1: to be disintegrated by such | words: immersion | labels: physical chemistry, intransitive
+verb en 0 1: disperse | words: apart, drive, group, persons | labels: transitive
+verb en 0 1: break; disconnect; loosen; undo | words: continuity, separate | labels: transitive
+verb en 0 1: annul; rescind; discharge | words: release | labels: law, transitive
+verb en 0 1: shift | words: fade, fade out, fades, former, having, latter, out, shot | labels: cinematography, intransitive | same: fade out
+verb en 0 1: resolve | words: dissolution | labels: intransitive
+verb en 0 1: relax; to make powerless | words: pleasure
+verb en 0 1: separate | words: component, letter, letters, ligature | labels: typography
+noun en 0 1: punctuation | words: film, film punctuation, form, gradual, is, next, scene, there, transition | labels: cinematography | same: fade out
+topics Liquids, Solution
 = distance
 sound en 0 /ˈdɪst(ə)n(t)s/ | RP, GA
 sound en 0 /ˈdɪs.təns/ | Australia
@@ -618,6 +784,11 @@ verb en 0 2: keep; keep | words: apart, emotionally, keep one's distance, onesel
 topics Physical quantities
 = distributivity
 noun en 0 1: quality of | words: being, distributive | labels: mathematics | same: distributiveness
+= disunite
+sound en 0 /dɪsjuːˈnaɪt/ | UK
+verb en 0 1: to cause disagreement or alienation | words: among, within | labels: transitive
+verb en 0 1: separate | words: sever, split | labels: transitive
+verb en 0 1: disintegrate; to come apart | labels: intransitive
 = dive
 sound en 1 /daɪv/ | 
 sound en 2 /ˈdiːveɪ/ | 
@@ -744,7 +915,7 @@ verb en 1 1: exist | words: purpose, reason | labels: transitive, in the form be
 verb en 1 1: drive | words: certain, especially, limit, regard, speed, speed limit, vehicle | labels: informal, transitive
 verb en 1 1: perform | words: adjective, following, noun, suggested, verb | labels: DoggoLingo, used with nouns, verbs, and adjectives
 verb en 1 1: select | words: making, menu, options, purchase, such | labels: transitive, American, informal
-noun en 1 1: party , celebration , social function; usually of | words: formality, moderate, size | labels: UK, informal | same: get-together
+noun en 1 1: social function; usually of | words: celebration, formality, moderate, party, size | labels: UK, informal | same: get-together
 noun en 1 1:  | labels: informal | of: hairdo
 noun en 1 1: something | words: can, done, should | labels: chiefly, fossilized | opposite: don't
 noun en 1 1: homicide | words:  a | labels: UK, slang
@@ -814,6 +985,15 @@ noun en 2 1: animal | words: been, domesticated, has, plant
 = domesticated
 verb en 0 1:  | of: domesticate | form: PAST, PARTICIPLE
 adjective en 0 1: selectively bred to live with or around humans | opposite: undomesticated
+= don
+sound en 0 /dɒn/ | RP
+sound en 0 /dɑn/ | GA
+noun en 1 1: professor | words: cambridge, oxford, particularly, university | labels: UK
+noun en 1 1: employee | words: among, live, residence, resident, residents, student, university | labels: Canada
+noun en 1 1: boss , | words: especially, is, italian, italian-american, mafia
+noun en 1 1: title | words: especially, italian, lord, man, nobleman, respect, spanish, usually
+verb en 2 1: to put on clothing; dress | words: article, attire, oneself, personal, put on | labels: transitive | opposite: doff | same: put on, clothe, dight, enrobe
+verb en 3 1:  | of: don't
 = door
 sound en 0 /do(ː)ɹ/ | rhotic
 sound en 0 /doə/ | non-rhotic
@@ -833,6 +1013,28 @@ noun en 0 1: possibility | labels: figurative
 noun en 0 1: barrier | labels: figurative
 noun en 0 1: proceeds | words: bar, entertainers, entrance, especially, fees, nightclub, paid, portion, relation, sales, such, ticket, venue
 verb en 0 1: to cause collision by | words: cyclist, front, oncoming, opening, pedestrian, vehicle | labels: transitive, cycling
+= dose
+sound en 1 /ˈdəʊ̯s/ | RP
+sound en 1 /ˈdɵ̞ʊ̯s/ | RP
+sound en 1 /ˈdoʊ̯s/ | GA, CA
+sound en 1 /ˈdɔʊ̯s/ | GA, CA
+sound en 1 /ˈdoʊ̯s/ | California
+sound en 1 [ˈdeʊ̯s] | California
+sound en 1 /ˈdɔʊ̯s/ | California
+sound en 1 [ˈdɛʊ̯s] | California
+sound en 1 /ˈdəʉ̯s/ | AU
+sound en 1 /ˈdɐʉ̯s/ | AU
+sound en 1 /ˈdɐʉ̯s/ | NZ
+noun en 1 1: medicine | words: measured, portion, taken, time
+noun en 1 1: agent , | words: active, administered, always, experienced, not, quantity, radiation, substance, time
+noun en 1 1: good measure or | words: experience, lengthy | labels: figurative
+noun en 1 1: a cold; common , | words: fever, illness, nasal, passage, sometimes, viral | labels: Ireland, colloquial
+verb en 1 1: administer (medicine) | labels: transitive
+verb en 1 1: prescribe
+verb en 1 1: surreptitiously (subject); roofie | words: administer, drug, incapacitating, unwilling | labels: transitive
+noun en 2 1:  | of: doze
+verb en 2 1:  | of: doze
+topics Medicine, Radioactivity
 = dot
 sound en 0 /dɒt/ | 
 sound en 0 /dɑt/ | 
@@ -862,7 +1064,7 @@ sound en 2 /doʊv/ |
 noun en 1 1: pigeon ,; bird | words: arbitrarily, called, columbidae, either, especially, family, more, often, size, smaller, species, white-colored | labels: countable
 noun en 1 1: person | words: conciliation, conflict, favouring, negotiation, rather | labels: countable, politics | opposite: hawk | same: peace dove
 noun en 1 1: term | words: endearment, gentle, pure, regarded | labels: countable
-noun en 1 1: greyish , bluish , pinkish colour | words: bird
+noun en 1 1: pinkish colour | words: bird, bluish, greyish
 noun en 1 1:  | labels: slang, countable | of: love dove
 verb en 2 1:  | labels: non-standard | of: dive | form: PARTICIPLE
 topics Columbids
@@ -965,7 +1167,7 @@ noun en 1 2: lizards | words: agamid, draco, genera, lizard, physignathus, pogon
 noun en 1 2: dragon | words: komodo, komodo dragon
 noun en 1 2: dragon | words: sea, sea dragon
 noun en 1 1: constellation | words: draco | labels: astronomy, with definite article, often capitalized
-noun en 1 1: fierce and | words: unpleasant, woman | labels: pejorative | same: dragon lady, harridan
+noun en 1 1: unpleasant woman | words: fierce | labels: pejorative | same: dragon lady, harridan
 noun en 1 1: empire or | words: china, chinese, historical, people, people's republic of china, republic, s | labels: with definite article, often capitalized
 noun en 1 1: something | words: dangerous, formidable, very | labels: figurative
 noun en 1 1: class; white dragons , | words: consisting, green, playing, red, tiles, types | labels: mahjong
@@ -1471,5 +1673,10 @@ noun en 2 1: pair | words: twos | labels: poker slang
 noun en 4 1: worn | words: climates, hot, light, sailors, trousers | labels: nautical
 verb en 5 1:  | of: duck | form: PRESENT
 topics Clothing
+= dwelling
+sound en 0 /ˈdwɛl.ɪŋ/ | 
+noun en 1 1: house; habitation , | words: home, live, person, place
+verb en 2 1:  | of: dwell | form: ING
+topics Housing
 = dynamic typing
 noun en 0 1: system | words: compilation, is, not, opposed, performed, run, run time, static, static typing, time, typechecking, typing | labels: programming

@@ -116,7 +116,7 @@ noun en 0 1: gathering
 = gathering
 sound en 0 /ˈɡæð.ə.ɹɪŋ/ | UK
 sound en 0 /ˈɡæð.ɚ.ɪŋ/ | US
-noun en 1 1: meeting or; party or | words: function, get-together, social | same: assemblage, affair
+noun en 1 1: meeting or; social function | words: get-together, party | same: assemblage, affair
 noun en 1 1: group | words: people, thing | same: assemblage, concourse, congregation
 noun en 1 1: section , | words: folded, group, half, paper, sheets, stacked, together | labels: bookbinding | same: section, quire
 noun en 1 1: contribution; collection | words: charitable
@@ -139,7 +139,7 @@ noun en 0 1: great strategist or | words: tactician
 noun en 0 1: head | words: certain, dominican, dominicans, especially, jesuit, jesuits, orders, religious, religious order | labels: Christianity
 noun en 0 1: equivalent | words: chess, chinese, chinese chess, confine, confined, decide, decides, game, is, king, loss, move, orthogonally, palace, piece, point, time, xiangqi | labels: xiangqi
 noun en 0 1:  | words: country, most, office, offices, region, regular | labels: countable | of: general election
-noun en 0 1:  | words: body, feeling, most, numb, throughout, use | labels: countable | of: general anesthetic
+noun en 0 1:  | words: feeling, most, numb, substance, throughout, use | labels: countable | of: general anesthetic
 noun en 0 1:  | words: body, feeling, instance, most, numb, substance, such, throughout, use | labels: uncountable | of: general anesthesia
 noun en 0 1:  | words: dealing, general public, industry, insurance, policies, public | labels: uncountable, insurance | of: general insurance
 verb en 0 1: lead | words: soldiers
@@ -658,6 +658,18 @@ sound en 0 /ˈɡɹɛn.jə.lə(ɹ)/ | NZ
 adjective en 0 1: consisting of or resembling granules or grains
 adjective en 0 1: grainy
 adjective en 0 1: refined or precise | labels: transferred sense
+= grasp
+sound en 0 /ɡɹɑːsp/ | RP
+sound en 0 /ɡɹæsp/ | RP
+sound en 0 /ɡɹasp/ | Northern England, Scotland
+sound en 0 /ɡɹæsp/ | GA
+sound en 0 /ɡɹæps/ | AAVE
+verb en 0 1: grip; to take hold , particularly | words: hand
+verb en 0 1: understand
+verb en 0 1: to take advantage of something | words: chance, jump, seize, take advantage
+noun en 0 1: grip | labels: sometimes, figurative
+noun en 0 1: understanding
+noun en 0 1: that which is accessible; that which is within one's reach or ability | words: s
 = gratified
 sound en 0 /ˈɡrætɪfaɪd/ | 
 sound en 0 [ˈɡɹæːɾɨ.faɪːd̚] | 

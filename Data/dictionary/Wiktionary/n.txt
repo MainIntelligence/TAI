@@ -139,7 +139,7 @@ noun en 1 1: structures or | words: animal, similar, site, sites, structure, use
 noun en 1 2: structure , | words: built, colony, eggs, incubate, modified, rear, shelter, site, young | labels: zoology
 noun en 1 2: structure or | words: animal, created, element, elements, modified, protection, resting, site, sleeping, temporary | labels: zoology
 noun en 1 2: depression , | words: animal, aquatic, eggs, guarding, localized, mound, prepared, spawning, structure | labels: Ichthyology, zoology
-noun en 1 1: snug , comfortable , cosy residence | words: job, situation
+noun en 1 1: cosy residence | words: comfortable, job, situation, snug
 noun en 1 1: retreat , | words: habitual, place, resort
 noun en 1 1: hideout; den | words: bad, frequent, haunt, people
 noun en 1 1: home | words: adult, child, guardian, parent, shares, young
@@ -374,6 +374,49 @@ verb en 0 1: confront; be closely face to face | words: opposite | labels: trans
 verb en 0 1: dive; nosedive | words: angle, down, steep | labels: intransitive, aviation
 verb en 0 1: travel | words: aimed, direction, particular, plane, ship | labels: intransitive, aviation, nautical
 topics Face, Talking
+= notch
+sound en 0 /nɒtʃ/ | RP
+sound en 0 /nɑtʃ/ | GA
+sound en 0 /nɔtʃ/ | AU, SSB
+sound en 0 /nɔːtʃ/ | 
+sound en 0 /nɑːtʃ/ | father-bother
+noun en 0 1: cut | words: shape, v-shaped
+noun en 0 2: cut , | words: keep, record, such, used
+noun en 0 1: indentation
+noun en 0 1: pass; defile | words: mountain, mountain pass
+noun en 0 1: female organ , | words: primary, sex, sex organ, vulva | labels: slang
+noun en 0 1: woman | labels: US, slang
+noun en 0 1: change | words: discontinuous, schedule, taxation | labels: finance
+noun en 0 1: level or | words: degree | labels: informal
+noun en 0 1: phone; space | words: camera, edge, etc, house, maximizing, mobile, mobile phone, overlaps, portion, screen, sensor, sensors, used | labels: electronics
+verb en 0 1: cut | labels: transitive | same: indent
+verb en 0 1: record | words: making, notches, score, similar | labels: transitive
+verb en 0 1: join | words: means, notches | labels: transitive
+verb en 0 1: achieve; add | words: record, s, score, successes | labels: transitive, informal | same: notch up
+verb en 0 1:  | labels: transitive | of: nock
+verb en 0 1: change | words: graduations, small | labels: transitive
+topics Types of valleys
+= notice
+sound en 0 /ˈnəʊ.tɪs/ | RP
+sound en 0 /ˈnoʊ.tɪs/ | GenAm, CA
+sound en 0 [ˈnoʊ.ɾɪs] | GenAm, CA
+sound en 0 /ˈnəʉ.tɪs/ | AU
+sound en 0 [ˈnəʉ.ɾɪs] | AU
+sound en 0 [ˈnɐʉ.tɪs] | AU
+sound en 0 [ˈnɐʉ.ɾɪs] | AU
+sound en 0 /ˈnɐʉ.təs/ | NZ
+sound en 0 [ˈnɐʉ.ɾəs] | NZ
+sound en 0 /ˈno.ʈɪs/ | Indic
+noun en 0 1: act; perception | words: observing | labels: mostly, uncountable
+noun en 0 1: written or | words: announcement, printed | labels: countable
+noun en 0 1: notification or | words: formal, warning | labels: countable
+noun en 0 1: notification | words: advance, employee, employer, employment, given, termination, versa, vice | labels: chiefly, uncountable
+noun en 0 1: review | words: critical, play, publish, published | labels: countable
+noun en 0 1: notification | words: prior | labels: uncountable
+verb en 0 1: to become aware of; observe | labels: transitive
+verb en 0 1: to be noticeable; show | labels: intransitive
+verb en 0 1: perceive | words: influence, jewish, responsibility | labels: intransitive, internet slang, conspiracy theory, religious slur
+topics Communication
 = noun
 sound en 0 /naʊn/ | UK, US
 sound en 0 /nɒ(ʊ)n/ | MLE

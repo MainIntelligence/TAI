@@ -53,7 +53,7 @@ noun en 0 1: name | words: appearance, is, known, mask, persona, persona—a, pr
 noun en 0 1: equation | words: always, choice, holds, input, regardless, true, variable, variables | labels: mathematics
 noun en 0 1: function | words: domain, elements, map, maps | labels: algebra, computing | same: identity function
 noun en 0 1: element | words: algebraic, applied, operation, second, structure, yields | labels: algebra
-noun en 0 1: well-known or | words: famous, person | labels: Australia, NZ | same: celebrity, personality
+noun en 0 1: famous person | words: well-known | labels: Australia, NZ | same: celebrity, personality
 = image
 sound en 0 /ˈɪmɪd͡ʒ/ | RP, GA, CA
 sound en 0 /ˈɪməd͡ʒ/ | AU
@@ -118,12 +118,37 @@ sound en 0 /ˈɪmpləmənt/ |
 verb en 0 1: to bring about; to put into practice; carry | words: bring about, carry out, out, put into practice | labels: transitive | opposite: disrealize | same: execute
 verb en 0 2: realize; g; algorithm | words: e, interface, protocol, specification, technical | labels: programming, transitive
 noun en 0 1: tool | words: instrument, work
+= important
+sound en 0 /ɪmˈpɔː.tənt/ | RP
+sound en 0 [ɪmˈpʰɔːtənt̚] | RP
+sound en 0 [ɪmˈpʰɔːʔn̩ʔ] | RP
+sound en 0 /ɪmˈpɔɹ.tənt/ | GA, CA
+sound en 0 [ɪmˈpʰɔɹʔn̩t] | GA, CA
+sound en 0 [ɪmˈpʰɔɹʔn̩ʔ] | GA, CA
+sound en 0 [ɪmˈpʰɔɹɾənt̚] | GA, CA
+sound en 0 /ɪmˈpo(ː)ɹ.tənt/ | rhotic, non-horse-hoarse
+sound en 0 /ɪmˈpoə.tənt/ | non-rhotic, non-horse-hoarse
+adjective en 0 1: having relevant and crucial value; having import | opposite: negligible
 = importation
 noun en 0 1: act or | words: import, importing, instance
 noun en 0 1: act or | words: area, carry, carrying, convey, conveying, country, especially, instance, place, system
 noun en 0 1: that which is imported; commodities or | words: abroad, country, introduced, wares
 noun en 0 1: use | words: consists, element, elements, foreign, formal, formally, term | labels: linguistics | kinds: loan
 noun en 0 1: logical law | words: land, p, q, r, rightarrow | labels: logic
+= imposed
+sound en 0 /ɪmˈpoʊzd/ | GA
+sound en 0 /ɪmˈpəʊzd/ | RP
+verb en 0 1:  | of: impose | form: PAST, PARTICIPLE
+= inappropriate
+sound en 0 /ˌɪnəˈpɹəʊpɹi.ət/ | RP
+sound en 0 /ˌɪnəˈpɹoʊpɹi.ət/ | GenAm
+adjective en 0 1: not appropriate; not suitable for situation time or place | same: inept, untoward
+adjective en 0 1: improper; adult; sexual | labels: informal, in particular
+adjective en 0 1: vile or unpleasant; repulsive | words: action, thing | labels: informal, in particular
+adjective en 0 1: too vile | labels: informal, in particular
+= incise
+sound en 0 /ɪnˈsaɪz/ | 
+verb en 0 1: cut; carve; engrave | words: instrument, sharp | labels: transitive
 = inclusion
 sound en 0 /ɪnˈkluːʒən/ | 
 noun en 0 1: addition or | words: annex, group, set, total | labels: countable | opposite: exclusion
@@ -160,6 +185,28 @@ noun en 0 1: act | words: beginning, column, common, distance, first, flush, lin
 noun en 0 1: measure | words: distance, flush, flush line, line
 noun en 0 1: unit | words: dash, distinguish, distinguished, division, law, piece | labels: law | same: indent
 topics Textual division
+= indicate
+sound en 0 /ˈɪndɪˌkeɪt/ | 
+verb en 0 1: point; discover; direct; show | words: knowledge, known, out, point out | labels: transitive, sometimes with 'of' | same: betoken, index, speak of, bespeak
+verb en 0 1: show | words: manifest, symptoms | labels: transitive, medicine
+verb en 0 1: point | words: proper, remedies, remedy | labels: transitive, medicine
+verb en 0 1: signal | words: desire, left, right, turn, vehicle | labels: transitive
+verb en 0 1: investigate | words: by means of, condition, engine, indicator, means, power, steam, steam engine | labels: transitive
+= individual
+sound en 0 /ɪndɪˈvɪdjʊəl/ | RP, no yod-coalescence
+sound en 0 /ɪndɪˈvɪdjʊl/ | RP, no yod-coalescence
+sound en 0 /ɪndɪˈvɪd͡ʒʊəl/ | SSB, yod-coalescence
+sound en 0 /ɪndɪˈvɪd͡ʒʊl/ | SSB, yod-coalescence
+sound en 0 /ˌɪndɪˈvɪd͡ʒ(u)əl/ | GA, CA
+sound en 0 /ˌɪndə-/ | GA, CA
+noun en 0 1: alone , | words: belonging, considered, group, people, person, rather
+noun en 0 1: human | words: being, corporation, human being, legal, legal person, opposed, person, physical, single, subject, such | labels: legal
+noun en 0 1: object | words: agent, class, contrasted, thing
+noun en 0 1: belonging to | words: element, population | labels: statistics
+adjective en 0 1: relating to single person or thing as opposed | words: more
+adjective en 0 1: intended for single person as opposed to more
+adjective en 0 1: not divisible without losing identity
+topics People
 = inferior
 sound en 0 /ɪnˈfɪə.ɹi.ə/ | RP
 sound en 0 /ɪnˈfɪːɹɪjə/ | SSB
@@ -204,6 +251,12 @@ noun en 0 1: provided | words: listed, numbers, provides, service, subscriber, t
 noun en 0 1: data , | words: abstract, being, bit, possible, smallest, unambiguous, unit | labels: information theory
 noun en 0 1: resulting | words: collection, data, format, interpretable, manipulation, organization, output, raw, structured, systematic | labels: computing, data management
 noun en 0 1: sequence | words: contain, could, message, ordered, signals, symbols | labels: information technology
+= ingest
+sound en 0 /ɪnˈd͡ʒɛst/ | 
+verb en 0 1: to take into body (substance) | words: e, especially, food, g, gastrointestinal, mouth, organism, through, tract | labels: transitive
+verb en 0 1: to cause to enter (object) | words: engine, fluid, generally, intake, undesired, via | labels: aviation, transitive, by extension, of a jet engine
+verb en 0 1: to bring or import into | words: system | labels: transitive
+noun en 0 1: process | words: data, import, importing, material, system
 = injure
 sound en 0 /ˈɪn.d͡ʒɚ/ | GA
 sound en 0 /ˈɪn.dʒə/ | RP
@@ -228,7 +281,7 @@ verb en 0 1: to make inquiry or | words: investigation | labels: intransitive
 = insect
 sound en 0 /ˈɪn.sɛkt/ | 
 noun en 0 1: characterized | words: arthropod, chitin, chitinous, class, exoskeleton, insecta, leg, legs, up, wing, wings | same: bug | kinds: arthropod, bug, invertebrate, animal, creature, critter
-noun en 0 1: contemptible or | words: person, powerless | labels: derogatory
+noun en 0 1: powerless person | words: contemptible | labels: derogatory
 topics Insects
 = insects
 sound en 0 /ˈɪnsɛkts/ | 
@@ -246,6 +299,23 @@ noun en 0 1: person | words: achieving, goal, mere, tool, used | labels: figurat
 verb en 0 1: apply | words: devices, measuring | labels: transitive
 verb en 0 1: devise | words: conceive, cook, cook up, plan, up | labels: transitive
 verb en 0 1: perform; prepare | words: upon
+= intellect
+sound en 0 /ˈɪntəlɛkt/ | RP
+sound en 0 /ˈɪntəˌlɛkt/ | GA, CA
+sound en 0 /ˈɪntəlekt/ | AU
+noun en 0 1: faculty; faculty | words: abstract, cognitive, conceptual, judging, reason, reasoning, think, understand | labels: uncountable
+noun en 0 1: capacity | words: faculty, particular, person | labels: uncountable
+noun en 0 1: person | words: degree, faculty, great, has | same: intellectual
+topics People, Thinking
+= intend
+sound en 0 /ɪnˈtɛnd/ | 
+verb en 0 1: fix; be intent upon | words: accomplished, mind | labels: ambitransitive, usually followed by particle "to" + verb, or "on"/"upon" + noun | same: calculate, purport, design, plan, think, propose, purpose, have a mind to
+verb en 0 1: fix; attend; take care of; superintend | words: mind, regard, take care
+verb en 0 1: strain; make tense
+verb en 0 1: apply | words: energy
+verb en 0 1: bend; direct | words: course, journey, one’s, turn
+verb en 0 1: design; fashion; mold | words: artistically, mechanically
+verb en 0 1: pretend; counterfeit; simulate
 = interact
 sound en 0 /ɪn.təˈɹækt/ | RP, SSB, AU
 sound en 0 /ˌɪn.tɚˈækt/ | GA, CA
@@ -254,6 +324,28 @@ verb en 0 1: act | words: upon | labels: intransitive
 verb en 0 2: engage | words: activities, communication, shared | labels: of people, intransitive
 verb en 0 2: affect | labels: of two or more things, intransitive
 noun en 0 1: pair or | words: act, involving, more, person, series | labels: social sciences
+= interface
+sound en 0 /ˈɪntəfeɪs/ | UK
+sound en 0 /ˈɪn(t)ɚˌfeɪs/ | US
+noun en 0 1: point | words: contact, entities, interconnection
+noun en 0 1: layer or | words: boundary, different, phase, phases, single, substance, thin | labels: chemistry, physics
+noun en 0 1: point | words: interconnection, subsystems, systems | labels: computing
+noun en 0 1: connection | words: machine, user | labels: computing
+noun en 0 1: connection; public or | words: also, module, object, parts, publish, published, sections, software | labels: object-oriented
+noun en 0 1: in object-oriented programming , a piece of code | words: defining, implement, must, operation, operations, set | labels: object-oriented
+noun en 0 1: in some languages , a block of code | words: class, declaring, interacts, interconnection, point | labels: object-oriented programming
+noun en 0 1: surface | words: coiled, compare, exoface, internal, protein | labels: biochemistry
+verb en 0 1: construct | labels: transitive
+verb en 0 1: connect | words: through | labels: ambitransitive
+verb en 0 1: serve | labels: intransitive
+verb en 0 1: meet | words: discussion | labels: business, intransitive
+topics Systems theory
+= intransitive
+sound en 0 /ɪnˈtɹænsətɪv/ | 
+sound en 0 /ɪnˈtɹænzətɪv/ | 
+adjective en 0 1: not transitive; not having or not taking direct object | words: direct object | labels: grammar, of a verb | opposite: transitive
+adjective en 0 1: of set of dice; containing dice B and C with property rolls; see intransitive dice and intransitive game | words: half, higher, lacking, more, time | labels: probability
+noun en 0 1: verb | words: intransitive verb | labels: grammar
 = intuition
 sound en 0 /ˌɪn.tjuːˈɪʃ.ən/ | RP
 sound en 0 /-t͡ʃuː-/ | RP

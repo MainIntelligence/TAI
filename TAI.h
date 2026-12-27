@@ -748,6 +748,7 @@ struct Tai {
   //Kinds of what word may name, all the way up but the topmost: chemise: shirt, garment, clothing ..., folder, book
   std::set<std::string> KindNames(const std::string& word) {
     std::set<std::string> out;
+    if (const std::vector<uint32_t> ss = tree.WordSenses(Lower(word), language); !ss.empty() && std::ranges::none_of(ss, [](uint32_t s) { return tree.BranchNode(tree.senses[s].node) == CORE(noun); })) { return out; }  //first: when, no thing it's done to
     for (const Analysis& a : lex.Analyze(Lower(word))) {
       for (uint32_t s : tree.WordSenses(a.lemma, language)) {
         for (uint32_t n = tree.senses[s].node; n && tree.BranchNode(n) == CORE(noun) && n != CORE(thing) && n != CORE(noun); n = tree.nodes[n].parent) { out.insert(Lower(tree.Name(n))); }
@@ -805,8 +806,11 @@ struct Tai {
       for (Source1* s : WordSources()) { if (s->name == e.source) { src = s; } }
       for (size_t i = 0; i < e.means.size(); i++) { const Meant& m = e.means[i]; if (m.lang == "en" && PartNode(m.part) == CORE(action) && m.forms.empty() && m.of.empty() && std::ranges::none_of(m.labels, [&](const std::string& l) { return src && src->LabelOf(l) == "old"; })) { ss.push_back(i); } }
       if (ss.empty() || !src) { continue; }
-      std::set<std::string> kinds;  //of the thing it's done to: between them, or right after
-      for (int k = j == i + 1 ? j + 1 : i + 1; k < (j == i + 1 ? std::min((int)sen.size(), j + 1 + TWO_FAR) : j) && !Little(Lower(sen[k])); k++) { kinds.merge(KindNames(sen[k])); }
+      std::set<std::string> kinds;  //of the thing it's done to: between them, or right after; or what it was done to, said before (the hat was put on)
+      const auto being = [&](int k) { return k >= 0 && std::ranges::any_of(lex.Analyze(Lower(sen[k])), [](const Analysis& a) { return a.need == "verb" && std::ranges::any_of(tree.SensesOf(a.lemma), [](uint32_t s) { return tree.senses[s].node == CORE(being); }); }); };
+      const int was = being(i - 1) ? i - 1 : being(i - 2) ? i - 2 : -1;
+      if (was >= 0) { for (int k = std::max(0, was - TWO_FAR); k < was; k++) { kinds.merge(KindNames(sen[k])); } }
+      else for (int k = j == i + 1 ? j + 1 : i + 1; k < (j == i + 1 ? std::min((int)sen.size(), j + 1 + TWO_FAR) : j) && !Little(Lower(sen[k])); k++) { kinds.merge(KindNames(sen[k])); }
       std::string key = two;
       for (const std::string& k : kinds) { key += " " + k; }
       if (anew.contains(key)) { continue; }
@@ -1098,6 +1102,7 @@ struct Tai {
     World::meaning = [this](uint32_t n) { return MeaningOf(n); };
     World::against = [this](uint32_t n) { return AgainstOf(n); };
     World::judge = [this](uint32_t k) { Judge(k); };
+    Page::thing = [this](const std::string& w) { const Entry* e = Have(w); for (size_t i = 0; e && i < e->means.size(); i++) { if (e->means[i].lang == "en" && e->means[i].forms.empty()) { return PartNode(e->means[i].part) != CORE(adjective); } } return true; };
     World::imagined = [this](uint32_t v, uint32_t k, uint32_t at, uint32_t x) { return CouldDo(v, k, at, x); };
     World::happens = [this](uint32_t k) { return Happens(k); };  //the air during the hike (WHAT GOES WITH IT)
     Parser::nameSex = [this](uint32_t n) -> char {  //John, he ran: said back with he (World GENDER, else the language's names)
@@ -3085,6 +3090,8 @@ struct Tai {
     return Lower(w);
   }
   //word is an adjective under to: moved there if it's known more broadly, made if it isn't known; known: only then
+  //Does its entry have word as a b?
+  bool KnownAs(const std::string& word, uint32_t b) { const Entry* e = Have(Lower(word)); return e && e->there && std::ranges::any_of(e->means, [&](const Meant& m) { return m.lang == "en" && PartNode(m.part) == b && m.forms.empty(); }); }
   bool ToldUnder(const std::string& word, uint32_t to, const std::string& why, bool known = true, const char* pole = "") {
     if (word.empty() || !to) { return false; }
     bool any = false;
@@ -3092,7 +3099,7 @@ struct Tai {
       any = true;
       if (known && Narrow(n, to, why)) { if (*pole) { tree.nodes[n].props[pole]; } return true; }
     }
-    if (any || (!known && KnownWord(word))) { return false; }  //the color of the car is strange: strange is no color
+    if (any || (!known && (KnownWord(word) || KnownAs(word, CORE(adjective))))) { return false; }  //the color of the car is strange: strange is no color
     std::string no;
     const uint32_t n = tree.Define(word, to, "adjective", no);
     if (n && *pole) { tree.nodes[n].props[pole]; }
@@ -3237,6 +3244,11 @@ struct Tai {
           if (in.contains(w) || w == word) { continue; }
           Use v;
           v.part = PartName(b);
+          v.words = {m.links.begin(), m.links.end()};
+          for (const std::string& x : Turns(m.text)) { v.words.insert(x); }
+          v.words.erase(w);
+          v.count = 1;  //a steak is a cut: one
+          v.with = Named({v.words.begin(), v.words.end()});
           v.of = word;
           const uint32_t n = Place(w, v, dry, in, waits);
           if (waits) { return 0; }
