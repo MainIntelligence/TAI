@@ -1653,10 +1653,27 @@ NOUN OR VERB (branch noun-or-verb, 2026-12-26): done
      thing be beautiful?) or being told; a base the tree lacks is made (physical thing) and what is or isn't one linked to it; read by
      (cold rain is the temperature), answered by (can an idea be cold? No). Data/primer.txt's snow, rain and wind lines are gone
  [x] INDIRECTION: a cold night is cold air during the night, recognised and formed (Literally, Indirectly), both known when either is told
- [ ] What goes with a kind asked for or found, not only told (time's through): a cold welcome, a loud street, a warm color
- [ ] The night was not cold: the air wasn't, during it
- [ ] The same of doings: what can be eaten, thrown, heard (LEARNED EXPECTATIONS keep a list of kinds)
+ [x] What goes with a kind asked for or found, not only told (time's through): FINDING INDIRECTIONS below
+ [x] The night was not cold: the air wasn't, during it (Parser.h STANDING FOR)
+ [x] The same of doings: what can be eaten, drunk (TAI.h AbstractDoing)
 PROBLEM: which two words may be one verb is WordNet's to say; Wiktionary's entries for pairs aren't asked for
  PROBLEM: shoes is learned from WordNet as a situation (in someone's shoes), the plural's own entry going before its singular's
  PROBLEM: a possessor known only as she is said wrongly (What does she want to put on? Her's shoes.)
  PROBLEM: that something is being looked up is said in English in French too; le tigre is taken for a fierce person
+
+FINDING INDIRECTIONS (branch finding-indirections, 2026-12-26): done
+ [x] ONE PARSE (Parser.h STANDING FOR): the night was not cold, that night was not cold and the air that night was not cold are all
+     during(be(the(air), not(cold)), that(night)); form mark stand-in says it the short way
+ [x] WHAT GOES WITH IT (World.h; TAI.h Tied): what's said of a kind it can't be of, nothing known to go with it, is kept (ties) till it's
+     found: heard both ways, denied or not (three times settles it, once is asked about: Is the air cold when a night is cold?), named by
+     what the thing is (ForWhat), asked (What is cold when a game is cold? The people.) or told (the air is cold when a night is cold).
+     Three kinds the same: the kind over them (SettleTie). The thing itself, if they say so (alsoof)
+ [x] DOINGS (TAI.h AbstractDoing; props anyby anyto onlyby onlyto): done to what the definition says, if heard so (eating: food); done by
+     animals alone if WordNet says somebody does it and little else was heard; else asked (Can any liquid be drunk?), or told (only
+     animals can sing). What's heard all the same isn't denied (Tree.h Despite: a pig is eaten). Drank the glass: the liquid in it
+ [x] ./tai -abstract settles the dictionary's by imagining alone; ./tai -bases lists them, doings too
+ PROBLEM: WordNet has water as a compound, not a liquid, so it isn't known that water can be drunk
+ PROBLEM: a school or a company buying is outside "only animals can buy": groups of people aren't taken as people there
+ PROBLEM: the air that night was cold is said back as the air was cold during that night: no mark keeps that order
+ PROBLEM: did John drink a liquid? isn't answered from the liquid in the glass; a verb's first WordNet sense is taken for the tree's
+ PROBLEM: a noun known only as a doing (the walk was cold) isn't seen as a thing a walk can't be, so it isn't asked about

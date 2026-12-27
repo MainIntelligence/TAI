@@ -212,7 +212,8 @@ struct Parser {
   static std::pair<float, float> AdjGoes(uint32_t adj, uint32_t k) {
     const uint32_t n = tree.senses[adj].node;
     auto g = tree.GoesAt(n, 0, k);
-    const int can = tree.Applies(n, k);
+    int can = tree.Applies(n, k);
+    if (TypeTree::Tie t; can == 0 && tree.Through(k, n, 0, t)) { g = tree.GoesAt(n, 0, t.what); can = 1; }  //a cold night: its air
     if (can == 1) { g.first = std::max(g.first, 1.0f); }
     if (can == 0) { g.first = 0; }
     return g;
@@ -711,6 +712,9 @@ struct Parser {
       if (g.cat == CAT_NP && n.cat == CAT_S && TimePhrase(g.term)) {  //they ran one morning
         if (uint32_t on = WordOfNode(CORE(on_place))) { Put(out, false, Made(CAT_S, MkApp(on, {n.term, g.term}), sc - TIME_PEN, n.head, l.term, r.term)); }
       }
+      if (n.cat == CAT_NP && g.cat == CAT_NP && TimePhrase(g.term) && Dislocatable(n.term) && !AtTime(n.term) && terms.Get(n.term).k == TK::App) {  //the air that night was cold: when it was so (Settle, WhenOf); not judged as a thing on a night (Fit)
+        if (uint32_t on = WordOfNode(CORE(on_place))) { Put(out, false, {CAT_NP, MkApp(on, {n.term, g.term}), sc - 2 * TIME_PEN, n.head}); }
+      }
     }
     //NP S/NP => S: a noun phrase moved to the front of its statement. that book I read => PAST(read(I, that(book)))
     {
@@ -844,6 +848,13 @@ struct Parser {
     }
     if (!which) { return false; }
     return n.k == TK::Sym && n.s && CORE(time_thing) && tree.IsAnc(tree.senses[n.s].node, CORE(time_thing));
+  }
+  //Is t a noun phrase of a time (the night), or one at a time (the air that night)?
+  static bool AtTime(uint32_t t) {
+    const Term x = terms.Get(t);
+    if (x.k == TK::App && x.args.size() == 3 && PlaceOf(t) && AtTime(x.args[2])) { return true; }
+    const uint32_t s = ArgSense(t);
+    return s && CORE(time_thing) && tree.Is(tree.senses[s].node, CORE(time_thing));
   }
   //Is t a word of type class cls (wh: who, what)?
   static bool Speaking(uint32_t t, const std::string& cls) {
@@ -1646,11 +1657,101 @@ struct Parser {
     if (a.size() == 2 && hx.k == TK::Sym && hx.s && tree.Spell(hx.s) == lex.RoleWord("dative")) {  //to her John gave a book: the dative fronted
       if (uint32_t j = JoinDative(a[0], MkApp(h, {a[1]}))) { return j; }
     }
+    if (a.size() >= 2 && hx.k == TK::Sym && hx.s && tree.BranchNode(tree.senses[hx.s].node) == CORE(action)) {
+      if (const uint32_t w = WhenOf(h, a)) { return w; }  //the air that night was cold
+      if (const uint32_t p = tree.senses[hx.s].node == CORE(being) && a.size() == 2 ? StoodFor(h, a) : 0) { return p; }  //the night was cold
+    }
     if (a.size() == 2 && hx.k == TK::Sym && hx.s) {  //a particle before the object: took down the book
       std::string pn = tree.Name(tree.senses[hx.s].node);
       if (uint32_t joined = JoinObject(a[0], pn, a[1])) { return MkApp(h, {joined}); }
     }
     return MkApp(h, a);
+  }
+  /******************** STANDING FOR ***********************/
+  /* Something said of what it can't be of is said of what goes with it (World.h INDIRECTION; Tree.h Applies, Through), so it's read as
+     what it means, one term however it's put:
+       be(the(night), not(cold))     the night was not cold: during(be(the(air), not(cold)), the(night)), as the air was not cold during
+                                     the night is. Only of one that's meant in particular: nights are cold tells of nights
+       be(on(the(air), that(night)), cold)   a time beside the subject is when all of it was: on(be(the(air), cold), that(night))
+     Said the short way under the form mark stand-in (Speak.h Literalize), StandIn being the clause it's said by
+       PROBLEM: the night was cold and dark, and the night was colder than the day, aren't settled */
+  //The quality in cold, not cold, very cold: its concept, 0 if t is none
+  static uint32_t QualityOf(uint32_t t) {
+    for (Term x = terms.Get(t); x.k == TK::App && x.args.size() == 2 && NodeOfSym(x.args[0]) && (NodeOfSym(x.args[0]) == CORE(not_) || tree.BranchNode(NodeOfSym(x.args[0])) == CORE(adverb)); x = terms.Get(t)) { t = x.args[1]; }
+    const uint32_t n = NodeOfSym(t);
+    return n && tree.BranchNode(n) == CORE(adjective) ? n : 0;
+  }
+  //One meant in particular: the night, that night, last night, my night. Not a, any, every, which night
+  static bool Picked(uint32_t t) {
+    const Term x = terms.Get(t);
+    if (x.k != TK::App || x.args.size() < 2) { return false; }
+    const Term h = terms.Get(x.args[0]);
+    if (h.k == TK::Sym && !h.s) { return x.args.size() == 3 && syms.Name(h.v) == "POSSESSIVE"; }
+    const uint32_t d = NodeOfSym(x.args[0]);
+    if (!d || x.args.size() != 2) { return false; }
+    if (tree.BranchNode(d) == CORE(determiner)) { return d != CORE(a) && d != CORE(any_) && !tree.PropOf(d, "share") && !tree.PropOf(d, "value") && !SenseClass(x.args[0], "wh"); }
+    return tree.Flag(d, "picks");
+  }
+  static uint32_t StoodFor(uint32_t be, const std::vector<uint32_t>& a) {
+    const uint32_t q = QualityOf(a[1]), n = q && Picked(a[0]) ? NounOf(a[0]) : 0, k = n ? NodeOfSym(n) : 0;
+    TypeTree::Tie t;
+    if (!k || tree.BranchNode(k) != CORE(noun) || tree.Applies(q, k) != 0 || !tree.Through(k, q, 0, t)) { return 0; }
+    const uint32_t the = WordOfNode(CORE(the)), what = WordOfNode(t.what), how = WordOfNode(t.how);
+    return the && what && how ? MkApp(how, {MkApp(be, {MkApp(the, {what}), a[1]}), a[0]}) : 0;  //(a language with no word for them says it only the short way)
+  }
+  static uint32_t WhenOf(uint32_t v, std::vector<uint32_t> a) {
+    const Term x = terms.Get(a[0]);
+    if (x.k != TK::App || x.args.size() != 3 || !PlaceOf(a[0]) || AtTime(x.args[1])) { return 0; }
+    const uint32_t p = NodeOfSym(x.args[0]);
+    if (!AtTime(x.args[2]) && tree.Name(p) != "during") { return 0; }  //the people during the game were cold
+    static const char* const AT[] = {"in", "on", "at", "during"};  //by key
+    if (std::ranges::none_of(AT, [&](const char* w) { return tree.Name(p) == w; })) { return 0; }  //the day before the night
+    a[0] = x.args[1];
+    uint32_t how = x.args[0];
+    if (const uint32_t q = NodeOfSym(v) == CORE(being) && a.size() == 2 ? QualityOf(a[1]) : 0, n = q ? NounOf(x.args[2]) : 0, of = n ? NounOf(a[0]) : 0; of) {  //the air that night: during it, as the night was cold is
+      TypeTree::Tie t;
+      if (tree.Applies(q, NodeOfSym(n)) == 0 && tree.Through(NodeOfSym(n), q, 0, t) && tree.Is(NodeOfSym(of), t.what) && WordOfNode(t.how)) { how = WordOfNode(t.how); }
+    }
+    return MkApp(how, {MkApp(v, a), x.args[2]});
+  }
+  //during(be(the(air), not(cold)), the(night)) => be(the(night), not(cold)); 0 if t isn't such a clause
+  static uint32_t StandIn(uint32_t t, uint32_t* what = nullptr) {
+    const Term x = terms.Get(t);
+    if (x.k != TK::App || x.args.size() != 3 || !PlaceOf(t)) { return 0; }
+    std::vector<uint32_t> tags;  //a tense said inside: during(PAST(be(...)), the(night))
+    uint32_t c = x.args[1];
+    for (Term y = terms.Get(c); y.k == TK::App && y.args.size() == 2 && (!terms.Get(y.args[0]).s || NodeOfSym(y.args[0]) == CORE(not_)); y = terms.Get(c)) { tags.push_back(y.args[0]); c = y.args[1]; }
+    const Term b = terms.Get(c);
+    if (b.k != TK::App || b.args.size() != 3 || NodeOfSym(b.args[0]) != CORE(being)) { return 0; }
+    const uint32_t q = QualityOf(b.args[2]), n = q && Picked(x.args[2]) ? NounOf(x.args[2]) : 0, k = n ? NodeOfSym(n) : 0;
+    TypeTree::Tie g;
+    if (!k || tree.Applies(q, k) != 0 || !tree.Through(k, q, 0, g) || NodeOfSym(x.args[0]) != g.how) { return 0; }
+    const Term s = terms.Get(b.args[1]);
+    if (s.k != TK::App || s.args.size() != 2 || NodeOfSym(s.args[0]) != CORE(the) || NodeOfSym(s.args[1]) != g.what) { return 0; }
+    if (what) { *what = s.args[1]; }
+    uint32_t out = MkApp(b.args[0], {x.args[2], b.args[2]});
+    for (size_t i = tags.size(); i-- > 0;) { out = MkApp(tags[i], {out}); }
+    return out;
+  }
+  //The first such clause anywhere in t
+  static uint32_t Standing(uint32_t t, uint32_t* what = nullptr) {
+    const Term x = terms.Get(t);
+    if (x.k != TK::App) { return 0; }
+    if (StandIn(t, what)) { return t; }
+    for (size_t i = 1; i < x.args.size(); i++) { if (const uint32_t s = Standing(x.args[i], what)) { return s; } }
+    return 0;
+  }
+  //All of them said the short way
+  static uint32_t Shortly(uint32_t t) {
+    for (uint32_t s = Standing(t); s; s = Standing(t)) { t = Swap(t, s, StandIn(s)); }
+    return t;
+  }
+  //Was t said the short way: with none of the words it's said by in full?
+  static bool SaidShortly(uint32_t t, const std::vector<std::string>& toks) {
+    uint32_t what = 0;
+    if (!Standing(t, &what)) { return false; }
+    const std::string w = Lower(tree.Spell(terms.Get(what).s));
+    return std::ranges::none_of(toks, [&](const std::string& k) { return Lower(k) == w; });
   }
   /******************** SPEECH ACTS ***********************/
   /* An utterance's act is what's meant (Flavor.h: content), however it's put; how is the flavor indirect, its value

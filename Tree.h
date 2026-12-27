@@ -497,23 +497,86 @@ struct TypeTree {
   //n's own link to y (primary or another), nullptr if none. The primary one is all, as sure as n's place
   /* What a quality can be said of (TAI.h WHAT A PROPERTY IS SAID OF): its scale's saidof, a kind (temperature: physical thing); 0 not
      settled. Applies: can adjective concept a be said of kind k (1), or only of something else (0: a cold night); -1 not known */
-  uint32_t SaidOf(uint32_t a) const {
+  uint32_t SaidOf(uint32_t a) const { return Named(a, "saidof"); }
+  //...and of a doing: can k do it (at 0), can it be done to k (1)? What any of can (anyby animal, anyto food), and what only those can
+  //(onlyby, onlyto) are told apart: only animals sleep, and any can; only animals fly by themselves, and not any
+  int Applies(uint32_t a, uint32_t k, uint32_t at = 0) const {
+    if (!k || !a) { return -1; }
+    if (IsVerbConcept(a)) {
+      if (at > 1) { return -1; }
+      if (const uint32_t y = Named(a, at ? "anyto" : "anyby"); y && Is(k, y)) { return 1; }
+      const uint32_t y = Named(a, at ? "onlyto" : "onlyby");
+      return y && Outside(k, y) && !Despite(a, k, at) ? 0 : -1;
+    }
+    const uint32_t y = SaidOf(a);
+    if (!y) { return -1; }
+    if (Is(k, y)) { return 1; }
+    if (const uint32_t z = Named(a, "alsoof"); z && Is(k, z)) { return 1; }  //told of something that isn't one
+    return Outside(k, y) ? 0 : -1;
+  }
+  //Has doing a been heard with k's kind all the same, often enough not to be a slip (a wolf eats a pig, though only food is eaten)?
+  bool Despite(uint32_t a, uint32_t k, uint32_t at) const {
+    std::map<uint32_t, float> got;
+    HeardAt(a, at, got);
+    float n = 0;
+    for (const auto& [x, c] : got) { if (nodes[nodes[x].parent].parent && nodes[x].parent != BranchNode(x) && Is(k, x)) { n += c; } }  //(more than a thing)
+    return n >= FEWEST;
+  }
+  //Is k known not to be one of y? Of a base made (IsBase), only when judged so (TAI.h LinkBase); else it's a word heard, and not known yet what it is
+  bool Outside(uint32_t k, uint32_t y) const {
+    if (Is(k, y)) { return false; }
+    if (!IsBase(y)) {  //a word only heard as a thing (TAI.h AsThing) may be anything
+      const auto it = nodes[k].props.find("from");
+      return it == nodes[k].props.end() || it->second.words.empty() || it->second.words[0] != "use";
+    }
+    for (; k; k = nodes[k].parent) { if (const Link* l = LinkTo(k, y); l && l->share.None()) { return true; } }
+    return false;
+  }
+  //The concept a property of n, or of what it's under, names (saidof physical thing); 0 none
+  uint32_t Named(uint32_t n, const std::string& key) const {
     std::string err, name;
-    for (; a; a = nodes[a].parent) {
-      const auto it = nodes[a].props.find("saidof");
-      if (it == nodes[a].props.end() || it->second.words.empty()) { continue; }
-      for (const std::string& w : it->second.words) { name += (name.empty() ? "" : " ") + w; }  //physical thing
-      return Find(name, err);
+    for (; n; n = nodes[n].parent) {
+      const auto it = nodes[n].props.find(key);
+      if (it == nodes[n].props.end() || it->second.words.empty()) { continue; }
+      for (const std::string& w : it->second.words) { name += (name.empty() ? "" : " ") + w; }
+      return NounCalled(name);
     }
     return 0;
   }
-  int Applies(uint32_t a, uint32_t k) const {
-    const uint32_t y = k ? SaidOf(a) : 0;
-    if (!y) { return -1; }
-    if (Is(k, y)) { return 1; }
-    if (!IsBase(y)) { return 0; }
-    for (; k; k = nodes[k].parent) { if (const Link* l = LinkTo(k, y); l && l->share.None()) { return 0; } }  //judged not to be one (TAI.h LinkBase)
-    return -1;  //a word heard, and not known yet what it is
+  //The thing a reference names, though its word has since come to mean another (liquid: a quality too): the first of its things
+  uint32_t NounCalled(const std::string& ref) const {
+    std::string err;
+    const uint32_t noun = BranchNode(Find("thing", err));
+    if (const uint32_t n = Find(ref, err); n && BranchNode(n) == noun) { return n; }
+    uint32_t out = 0;
+    for (uint32_t s : SensesOf(ref)) { const uint32_t n = senses[s].node; if (nodes[n].live && BranchNode(n) == noun && (!out || n < out)) { out = n; } }
+    return out;
+  }
+  /* What goes with a kind, and how it's with it (World.h INDIRECTION): the property through, WHAT HOW, several with or between
+     (time: air during; glass: liquid in) */
+  struct Tie { uint32_t what = 0, how = 0; bool operator==(const Tie&) const = default; };
+  std::vector<Tie> Ties(uint32_t k) const {  //its own
+    std::vector<Tie> out;
+    std::string err;
+    const auto it = nodes[k].props.find("through");
+    if (it == nodes[k].props.end()) { return out; }
+    std::vector<std::string> ws;
+    const auto end = [&]() {
+      if (ws.size() > 1) {
+        std::string what;
+        for (size_t i = 0; i + 1 < ws.size(); i++) { what += (i ? " " : "") + ws[i]; }
+        if (const Tie t{NounCalled(what), Find(ws.back(), err)}; t.what && t.how) { out.push_back(t); }
+      }
+      ws.clear();
+    };
+    for (const std::string& w : it->second.words) { if (w == "or") { end(); } else { ws.push_back(w); } }
+    end();
+    return out;
+  }
+  //What's meant when a (a quality, or a doing: at its place at) is said of k, which it can't be of: what goes with k that it can
+  bool Through(uint32_t k, uint32_t a, uint32_t at, Tie& t) const {
+    for (; k; k = nodes[k].parent) { for (const Tie& x : Ties(k)) { if (Applies(a, x.what, at) == 1) { t = x; return true; } } }
+    return false;
   }
   //A class made as the common base of what a quality is said of: what's one is linked to it, and it's no kind's own feature
   bool IsBase(uint32_t n) const { return nodes[n].props.contains("base"); }
@@ -721,6 +784,12 @@ struct TypeTree {
   //As GoesAt, of a doing; one never heard with anything there, nor its own kind (to bat, as hitting is), goes with k as anything does (1):
   //what doings at large are heard with says nothing against it (a girl putting on: only what's put on is known yet)
   std::pair<float, float> DoneAt(uint32_t n, uint32_t at, uint32_t k) const {
+    if (const int can = Applies(n, k, at); can >= 0) {  //known what it's done to: with anything of that, heard so or not; with nothing else, but what goes with it (drank the glass)
+      Tie t;
+      auto g = GoesAt(n, at, k);
+      g.first = can ? std::max(g.first, 1.0f) : Through(k, n, at, t) ? 1.0f : 0.0f;
+      return g;
+    }
     if (TimesAt(n, at) > 0 || TimesAt(nodes[n].parent, at) > 0) { return GoesAt(n, at, k); }
     return {1.0f, 0.0f};
   }
@@ -868,6 +937,7 @@ struct TypeTree {
     if (as.empty()) { return true; }
     const auto* ex = Expect(senses[head].node);
     if (!ex || i >= ex->size() || (*ex)[i].empty()) { return true; }
+    if (as.size() == 1 && IsVerbConcept(senses[head].node) && Applies(senses[head].node, as[0], i) == 1) { return true; }  //any food can be eaten (WHAT A PROPERTY IS SAID OF)
     //for (uint32_t n : (*ex)[i]) { if (IsA(arg, n)) { return true; } }
     const bool who = Branch(senses[arg].node) != "noun";  //she may be a bird
     for (uint32_t n : (*ex)[i]) { for (uint32_t a : as) { if (Is(a, n) || (who && Is(n, a))) { return true; } } }
