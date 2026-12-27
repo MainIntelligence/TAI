@@ -9314,7 +9314,13 @@ struct World {
   static bool Deliberate(uint32_t c) {
     uint32_t vc = VerbClause(c), vn = vc ? NodeOf(Head(vc)) : 0;
     if (!vn || tree.Flag(vn, "state")) { return false; }  //being, having: nothing done
-    return tree.Is(vn, CORE(doing)) || tree.Is(vn, CORE(moving)) || tree.Flag(vn, "benefits") || tree.Flag(vn, "harm");
+    return tree.Is(vn, CORE(doing)) || tree.Is(vn, CORE(moving)) || tree.Flag(vn, "benefits") || tree.Flag(vn, "harm") || (Arity(vc) == 2 && RefId(Arg(vc, 2)) && OnlyDone(vn));
+  }
+  //A verb learned from a page that leads to nothing more than something done (fixing: fastening): no perceiving, thinking or saying, as far as
+  //is known, so doing it to something is an act
+  static bool OnlyDone(uint32_t v) {
+    while (v && tree.nodes[v].parent != CORE(action)) { v = tree.nodes[v].parent; }
+    return v && tree.nodes[v].props.contains("from");
   }
   //Told event e: if its doer's act isn't explained by a goal of theirs, why? A drive of their kind toward someone the act
   //is toward is guessed as the goal (see OUTCOMES)

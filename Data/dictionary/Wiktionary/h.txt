@@ -124,7 +124,7 @@ verb en 2 1: manage | words: hands, use, wield | labels: transitive
 verb en 2 1: manage | words: control, direct | labels: transitive
 verb en 2 1: treat (way) | words: deal, specified | labels: transitive
 verb en 2 1: deal (subject) | words: argument, art, speaking, theme, topic, writing | labels: transitive
-verb en 2 1: receive; to have pass through one's; hence | words: buy, hands, s, sell, transfer | labels: transitive
+verb en 2 1: receive; to have pass through one's | words: buy, hands, hence, s, sell, transfer | labels: transitive
 verb en 2 1: to put up with; endure (function) | words: continue, put up with | labels: transitive
 verb en 2 1: use | words: hands | labels: intransitive
 verb en 2 1: illegally; commit | words: arm, ball, hand, handball, touch | labels: soccer, intransitive
@@ -152,8 +152,8 @@ adjective en 0 1: content willing satisfied; having objection | opposite: disenc
 adjective en 0 1: bringing or being instance of favourable fortune; apt felicitous fortunate propitious | labels: of acts, events, speech, etc. | opposite: inapt, unfelicitous, unfortunate, unpropitious
 adjective en 0 1: favoring or inclined to use | labels: in combination
 adjective en 0 1: implying “May you have happy ⁓” or similar; used in phrases to wish someone happiness or | words: activity, celebration, event, festival, fortune, good, time
-verb en 0 1: followed; to become happy; brighten | words: brighten up, cheer, cheer up, often, up | labels: intransitive, informal | same: blithen, cheer up, chirk, liven up, perk up
-verb en 0 1: followed; to make happy; brighten | words: cheer, enliven, often, up | labels: transitive, informal | same: bright, cheer up, happify, perk up
+verb en 0 1: to become happy; brighten | words: brighten up, cheer, cheer up, often, up | labels: intransitive, informal | same: blithen, cheer up, chirk, liven up, perk up
+verb en 0 1: to make happy; brighten | words: cheer, enliven, often, up | labels: transitive, informal | same: bright, cheer up, happify, perk up
 topics Happiness, Personality
 = hard
 sound en 0 /hɑːd/ | 
@@ -303,7 +303,7 @@ verb en 1 1: feel | words: aware, especially, painfully | labels: transitive
 verb en 1 1: trick | words: deceive | labels: informal, often passive, transitive
 verb en 1 1: allow; tolerate | labels: transitive, in the negative, often in continuous tenses
 verb en 1 1: believe | words: buy, taken | labels: transitive, often used in the negative
-verb en 1 1: host; to take in as | words: guest | labels: transitive
+verb en 1 1: to take in as | words: guest | labels: transitive
 verb en 1 1: to get reading , | words: calculation, instrument, measurement, result | labels: transitive
 verb en 1 1: consider; begin | words: been, case, completed, court, deliberations, has, proceeding | labels: transitive, of a jury
 verb en 1 1: to make observation of (bird) | words: species | labels: transitive, birdwatching
@@ -398,7 +398,7 @@ verb en 1 1: to be in command of | words: also, see, up | labels: transitive
 verb en 1 1: to come at beginning; commence | words: front | labels: transitive | same: lead, front
 verb en 1 1: strike | labels: transitive
 verb en 1 1: move | words: direction, specified | labels: intransitive | same: seek, bear
-verb en 1 1: to cause to move in; direct | words: direction, specified | labels: transitive
+verb en 1 1: to cause to move in | words: direct, direction, specified | labels: transitive
 verb en 1 1: remove | words: fish | labels: fishing, transitive
 verb en 1 1: originate; spring; to have course , | words: river | labels: intransitive
 verb en 1 1: form | labels: intransitive
@@ -471,8 +471,8 @@ noun en 0 1: card | words: featuring, heart-shaped, hearts, more, playing, playi
 noun en 0 1: card | words: lenormand, twenty-fourth | labels: cartomancy
 noun en 0 1: centre , | words: core, essence | labels: figurative | same: crux, gist
 noun en 0 2: fraction or | words: distillation, main, product, run | labels: chemistry, figurative
-verb en 0 1: to be fond of; bracketed | words: abbreviated, often, symbol | labels: transitive, humorous, informal | same: love, less than three
-verb en 0 1: mark; heart | words: comment, etc, post, reply, symbol, ❤ | labels: transitive | same: love
+verb en 0 1: to be fond of | words: abbreviated, bracketed, often, symbol | labels: transitive, humorous, informal | same: love, less than three
+verb en 0 1: mark | words: comment, etc, post, reply, symbol, ❤ | labels: transitive | same: love
 verb en 0 1: fill | words: breakwater, interior, rubble, wall | labels: transitive, masonry
 verb en 0 1: form | words: cabbage, cluster, dense, especially, leaves, lettuce | labels: intransitive, agriculture, botany
 topics Organs, Cardiology, Love, Shapes, Plant anatomy
@@ -552,7 +552,7 @@ noun en 1 1: large aircraft | words: multi-engined, relatively | labels: aviatio
 noun en 1 1: large breasts | words: breast | labels: slang, in plural
 verb en 1 1: to make heavier | labels: often with "up"
 verb en 1 1: sadden
-verb en 1 1: use; g; governments; pressure | words: corporations, e, exert, influence, power, wealth | labels: Australia, New Zealand, informal
+verb en 1 1: use; pressure | words: corporations, e, exert, g, governments, influence, power, wealth | labels: Australia, New Zealand, informal
 adjective en 2 1: having heaves
 topics People
 = help
@@ -570,7 +570,7 @@ noun en 1 1: aid | words: study, study aid | labels: countable
 noun en 1 1: employed to | words: enterprise, farm, house, maintenance, more, operation, people | labels: usually, uncountable
 noun en 1 1: correction | words: counseling, deficits, medication, psychological, remedial, social, support, training | labels: uncountable
 verb en 2 1: provide | words: assistance | labels: transitive | same: see through
-verb en 2 1: assist (person); used | words: drink, especially, food, getting, table | labels: transitive
+verb en 2 1: assist (person) | words: drink, especially, food, getting, table, used | labels: transitive
 verb en 2 1: contribute | words: way | labels: transitive
 verb en 2 1: provide | words: assistance | labels: intransitive
 verb en 2 1: avoid; prevent; refrain; restrain | words: can, contexts, nonassertive, oneself, used, usually | labels: transitive
@@ -743,7 +743,7 @@ verb en 1 1: attack | labels: metaphorically
 verb en 1 1: to make play | labels: heading, games
 verb en 1 2: blackjack | words: card, deal | labels: transitive, cards, heading, games
 verb en 1 2: to come up to bat | labels: intransitive, baseball, heading, games
-verb en 1 2: to take up , or; said | words: belonging, opposing, piece, player, point, replace, single, unprotected | labels: backgammon, heading, games
+verb en 1 2: to take up , or | words: belonging, opposing, piece, player, point, replace, said, single, unprotected | labels: backgammon, heading, games
 verb en 1 1: use; connect | labels: transitive, computing, programming
 verb en 1 1: to have sex with | labels: transitive, US, slang
 verb en 1 1: inhale | words: amount, marijuana, narcotic, particularly, smoke, substance | labels: transitive, US, slang
@@ -791,8 +791,8 @@ verb en 1 2: to be or remain valid; apply (person) | words: third, usually | lab
 verb en 1 2: keep | words: oneself, particular, state | labels: intransitive, copulative, heading
 verb en 1 2: impose; limit; bind; confine | words: action, legally, morally, motion, restrain, restraint, upon | labels: transitive, heading
 verb en 1 2: bear | words: carry, manage | labels: transitive, heading
-verb en 1 2: move; halt; stop | words: not | labels: intransitive, mostly, imperative, heading
-verb en 1 2: not to give way; part; remain | words: separated, unbroken, unsubdued | labels: intransitive, heading
+verb en 1 2: halt; stop | words: not | labels: intransitive, mostly, imperative, heading
+verb en 1 2: remain | words: not, part, separated, unbroken, unsubdued, way | labels: intransitive, heading
 verb en 1 2: remain; control | words: bodily, continent, excretory, function | labels: heading
 verb en 1 1: maintain | words: actions, keep, opinions, particular, promises | labels: heading
 verb en 1 2: maintain | words: consider, opine | labels: transitive, heading
@@ -1039,11 +1039,11 @@ noun en 1 1: guard | words: contraband, out, prison, prisoner, prisoners, smuggl
 noun en 1 1: player; e; paid | words: been, buy-in, claims, has, percentage, stake, staked, winnings | labels: poker slang
 verb en 2 1:  | labels: intransitive | of: horse around | same: horse about, horse around
 verb en 2 1: play | words: mischievous, pranks | labels: transitive
-verb en 2 1: provide; supply | words: horses | labels: transitive
+verb en 2 1: provide | words: horses, supply | labels: transitive
 verb en 2 1: sit; bestride | words: astride
 verb en 2 1: copulate | words: mare | labels: of a male horse
 verb en 2 1: to take or carry on | words: back
-verb en 2 1: place; , to be flogged or | words: back, chair, etc, flog, person, punished, wooden
+verb en 2 1: place | words: back, chair, etc, flog, flogged, person, punished, wooden
 verb en 2 2: flog | labels: by extension
 verb en 2 1: pull | words: effort, great, haul, move, would | labels: transitive
 verb en 2 1: cram (food) | words: great, indiscriminately, quickly, volume | labels: informal
@@ -1194,7 +1194,7 @@ verb en 2 1: dwell | words: astrological, houses, within | labels: transitive, a
 verb en 2 1: contain | words: cover, mechanical, parts | labels: transitive
 verb en 2 1: contain | words: locating, object, part, purpose, whole | labels: transitive
 verb en 2 1: stow; to take down and make | words: place, safe | labels: nautical
-verb en 2 1: eat; especially | words: down, scarf, scarf down | labels: North America, slang, transitive
+verb en 2 1: eat | words: down, especially, scarf, scarf down | labels: North America, slang, transitive
 noun en 3 1: music | words: house music | labels: music genre
 topics Buildings, Games, History, Housing, Music, Collectives, Gambling
 = how
@@ -1277,13 +1277,13 @@ topics Nutrition
 sound en 0 /hʌnt/ | 
 sound en 0 /hʊnt/ | Northern England
 verb en 0 1: find | words: animal, intention, killing, meat, search, sport, wild | labels: ambitransitive
-verb en 0 1: to try to find something; search | labels: ambitransitive
-verb en 0 1: drive; chase; etc | words: away, down | labels: transitive
+verb en 0 1: to try to find something | words: search | labels: ambitransitive
+verb en 0 1: drive; chase | words: away, down, etc | labels: transitive
 verb en 0 1: use (dogs) | words: etc, horses, hunting, manage | labels: transitive
 verb en 0 1: use | words: game, pursuit, traverse | labels: transitive
 verb en 0 1: move | words: bell, change, course, order, regular, shift | labels: bell-ringing, transitive
 verb en 0 1: shift | words: down, order, regularly, up | labels: bell-ringing, intransitive
-verb en 0 1: to be in state; seesaw | words: also, alternator, alternators, arc-lamp, balls, change, clutch, current, down, etc, forced, governor, has, instability, large, load, mechanism, movement, moves, oscillation, pair, parallel, rapidly, small, up, variations, working | labels: engineering, intransitive
+verb en 0 1: to be in state | words: also, alternator, alternators, arc-lamp, balls, change, clutch, current, down, etc, forced, governor, has, instability, large, load, mechanism, movement, moves, oscillation, pair, parallel, rapidly, seesaw, small, up, variations, working | labels: engineering, intransitive
 noun en 0 1: act | words: hunting
 noun en 0 1: expedition | words: hunting
 noun en 0 1: devoted to | words: belonging, hunting, organization, people
@@ -1367,7 +1367,7 @@ noun en 0 1: manager; one who; steward; economist | words: belongings, care, has
 noun en 0 1: tiller; husbandman | words: ground
 noun en 0 1: male of | words: animal, pair
 noun en 0 1: large cushion | words: arm, arms, meant, person, position, sitting, support | same: husband pillow
-verb en 0 1: manage; use; economise | words: administer, advantage, best, carefully, frugally | labels: transitive
+verb en 0 1: manage | words: administer, advantage, best, carefully, economise, frugally, use | labels: transitive
 verb en 0 1: conserve | labels: transitive
-verb en 0 1: engage; assume; accept | words: act, care, own, responsibility, s | labels: transitive
+verb en 0 1: engage | words: accept, act, assume, care, own, responsibility, s | labels: transitive
 topics Male family members, Marriage

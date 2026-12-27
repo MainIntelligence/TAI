@@ -92,8 +92,8 @@ noun en 1 1: subject | words: consideration, investigation, topic | same: subjec
 noun en 1 1: doubt or | words: accuracy, challenge, matter, truth, validity | same: issue, doubt
 noun en 1 1: proposal to | words: deliberation, meeting, topic | same: proposal
 verb en 2 1: ask; interrogate; ask | words: information, questions | labels: transitive | same: query
-verb en 2 1: raise; have doubts about | labels: transitive | same: query, contest
-verb en 2 1: ask; inquire; examine | words: know, seek | labels: intransitive
+verb en 2 1: raise | words: doubts | labels: transitive | same: query, contest
+verb en 2 1: ask | words: examine, inquire, know, seek | labels: intransitive
 topics Communication
 = quick
 sound en 0 /kwɪk/ | 

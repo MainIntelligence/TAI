@@ -60,7 +60,7 @@ noun en 0 1: bet | words: certain, game, particular, points, scored, sporting, s
 sound en 0 /ˌʌndɚˈɡoʊ/ | GA
 sound en 0 /ˌʌndəˈɡəʊ/ | RP
 verb en 0 1: experience; pass | words: pass through, phase, through | labels: transitive | same: go through, take, undercome, run, see, stand
-verb en 0 1: suffer; bear | words: endure | labels: transitive | same: brook, put up with
+verb en 0 1: suffer | words: bear, endure | labels: transitive | same: brook, put up with
 = understand
 sound en 0 /ˌʌndəˈstænd/ | RP
 sound en 0 /ˌʌndəˈstand/ | SSB
@@ -254,7 +254,7 @@ noun en 0 1: room | words: house, story, upstairs
 verb en 0 1: physically | words: lift, raise | labels: transitive, poetic, or in certain phrases
 verb en 0 1: increase | words: amount, level | labels: transitive, colloquial
 verb en 0 1: promote | labels: transitive, colloquial
-verb en 0 1: rise; hence; see | words: act, also, extension, position, standing, suddenly, up and | labels: intransitive, often in combination with another verb
+verb en 0 1: rise | words: act, also, extension, hence, position, see, standing, suddenly, up and | labels: intransitive, often in combination with another verb
 verb en 0 1: upload | labels: computing, slang, transitive
 topics Directions
 = up to
@@ -387,14 +387,14 @@ sound en 0 /ˈʌtəɹ/ | GA
 sound en 0 [ˈʌɾɚ] | GA
 adjective en 1 1: to furthest or extreme extent; absolute complete total unconditional | words: far | same: utmost, uttermost, crass
 verb en 2 1: senses; disclosing | words: disclose, etc, express, expressing, relating, sound, sounds
-verb en 2 3: preceded; produce | words: cry, etc, forth, out, sometimes, sounds, speech, voice | same: let out, say, speak
+verb en 2 3: produce | words: cry, etc, forth, out, sometimes, sounds, speech, voice | same: let out, say, speak
 verb en 2 3: verbally (idea) | words: desire, emotion, etc, express, report, thought | same: declare, say, tell
 verb en 2 3: express | words: oneself, speech, writing | labels: reflexive
-verb en 2 3: thing; produce; emit | words: noise, sound | labels: figurative | same: let out
+verb en 2 3: produce; emit | words: noise, sound | labels: figurative | same: let out
 verb en 2 3: speak
-verb en 2 3: words; to be spoken | words: etc, word
+verb en 2 3: to be spoken | words: etc, word
 verb en 2 1: senses | words: issue, issuing, relating
-verb en 2 3: to put into circulation; specifically; use | words: cheque, counterfeit, currency, etc, forged, genuine, item, items, legal, legal tender, off, pass, pass off, tender, valuable | labels: law | same: circulate
+verb en 2 3: to put into circulation; use | words: cheque, counterfeit, currency, etc, forged, genuine, item, items, legal, legal tender, off, pass, pass off, specifically, tender, valuable | labels: law | same: circulate
 verb en 2 4: pass | words: fake, genuine, item, off | labels: figurative, law
 adverb en 3 1: further apart away or out; outside without | words: far
 adverb en 3 1: to extreme extent; altogether quite

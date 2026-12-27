@@ -139,7 +139,7 @@ noun en 0 1: great strategist or | words: tactician
 noun en 0 1: head | words: certain, dominican, dominicans, especially, jesuit, jesuits, orders, religious, religious order | labels: Christianity
 noun en 0 1: equivalent | words: chess, chinese, chinese chess, confine, confined, decide, decides, game, is, king, loss, move, orthogonally, palace, piece, point, time, xiangqi | labels: xiangqi
 noun en 0 1:  | words: country, most, office, offices, region, regular | labels: countable | of: general election
-noun en 0 1:  | words: feeling, most, numb, substance, throughout, use | labels: countable | of: general anesthetic
+noun en 0 1:  | words: body, feeling, most, numb, throughout, use | labels: countable | of: general anesthetic
 noun en 0 1:  | words: body, feeling, instance, most, numb, substance, such, throughout, use | labels: uncountable | of: general anesthesia
 noun en 0 1:  | words: dealing, general public, industry, insurance, policies, public | labels: uncountable, insurance | of: general insurance
 verb en 0 1: lead | words: soldiers
@@ -160,7 +160,7 @@ sound en 0 /ɡɪt/ |
 sound en 0 /ɡet/ | AU, NZ
 verb en 1 1: obtain; acquire | labels: transitive, ditransitive | opposite: lose | same: acquire, come by, have
 verb en 1 1: receive | labels: transitive | same: receive, be given
-verb en 1 1: have; see | words: notes, usage | labels: transitive, in a perfect construction, with present-tense meaning
+verb en 1 1: have | words: notes, see, usage | labels: transitive, in a perfect construction, with present-tense meaning
 verb en 1 1: fetch | words: bring, take | labels: transitive | same: bring, fetch, retrieve
 verb en 1 1: to become , or cause | words: oneself | labels: copulative, rather, informal, followed by an adjective
 verb en 1 1: to cause to become; to bring about | labels: transitive | same: cause to be, cause to become, make
@@ -173,7 +173,7 @@ verb en 1 1: to take or catch | words: scheduled, service, transportation | labe
 verb en 1 1: respond | words: call, doorbell, etc, telephone | labels: transitive | same: answer
 verb en 1 1: to be able , be (infinitive) | words: desirable, full, full infinitive, implied, ironically, opportunity, permitted | labels: intransitive, catenative | same: be able to
 verb en 1 1: understand | labels: transitive, informal | same: dig, follow, make sense of, understand
-verb en 1 1: to be told; be recipient of (question) | words: comparison, etc, opinion, tell | labels: transitive, informal
+verb en 1 1: to be told | words: comparison, etc, opinion, question, recipient, tell | labels: transitive, informal
 verb en 1 1: used; compared | words: action, be, commencement, dynamic, dynamic verb, emphasizes, entry, form, participle, passive, passive voice, past, past participle, state, static, verb, voice | labels: auxiliary, informal | same: to be
 verb en 1 1: used | words: can, exists, indicate, is, object, occur, otherwise, pronoun, sometimes, subject, typical, usually, verb | labels: impersonal, informal
 verb en 1 1: to become ill with or | words: catch, disease | labels: transitive | same: catch, come down with
@@ -181,7 +181,7 @@ verb en 1 1: catch | words: catch out, out, successfully, trick | labels: transi
 verb en 1 1: perplex | words: stump | labels: transitive, informal | same: confuse, perplex, stump
 verb en 1 1: find | words: answer | labels: transitive | same: obtain
 verb en 1 1: to bring to reckoning; catch; effect | words: criminal, retribution, usually | labels: transitive, informal | same: catch, nab, nobble
-verb en 1 1: hear; catch | words: completely | labels: transitive | same: catch, hear
+verb en 1 1: hear | words: catch, completely | labels: transitive | same: catch, hear
 verb en 1 1: getter | labels: transitive | same: getter
 verb en 1 1: used | words: being, grandiose, indicate, is, personal, pretentious, pronoun | labels: imperative, informal
 verb en 1 1: to go , to leave; scram | labels: intransitive, informal, mostly, imperative | same: get out, go, leave, scram
@@ -298,8 +298,8 @@ verb en 1 1: estimate | words: duration, predict, probability | labels: ditransi
 verb en 1 1: yield | words: collapse, force, pressure | labels: intransitive | opposite: resist | same: give way, bend, cede, flex, move, yield
 verb en 1 1: lead | words: onto | labels: intransitive
 verb en 1 1: exhibit; produce; yield | words: product, result
-verb en 1 1: cause; make; used | words: infinitive
-verb en 1 1: to cause to have; produce; effectuate
+verb en 1 1: cause; make | words: infinitive, used
+verb en 1 1: to cause to have | words: effectuate, produce
 verb en 1 1: allow; concede | words: admit, supposition, way | same: allow, concede, grant
 verb en 1 1: attribute; assign; adjudge
 verb en 1 1: communicate; pronounce | words: advice, announce, etc, judgment, opinion, shout, tidings, utter
@@ -418,7 +418,7 @@ verb en 1 1: to be given , especially | words: allot, allotted, assigned, give |
 verb en 1 1: survive; persist | words: get by, last, length, stated, time | labels: ambitransitive
 verb en 1 1: to have certain record | labels: transitive, sports
 verb en 1 1: to be authoritative , accepted | words: valid
-verb en 1 2: opinion; to be authoritative | words: authority, final, instruction | labels: intransitive
+verb en 1 2: to be authoritative | words: authority, final, instruction | labels: intransitive
 verb en 1 2: to be accepted | words: accept | labels: intransitive
 verb en 1 2: to be valid or applicable | labels: intransitive
 verb en 1 1: say | words: sound
@@ -475,7 +475,7 @@ verb en 0 2: to go on strike | labels: idiomatic
 verb en 0 1: to be removed , discarded | words: eliminated
 verb en 0 2: to be eliminated from | words: competition, eliminate
 verb en 0 2: to be drained from; disappear | words: somebody
-verb en 0 2: pass; be on wane | words: fashion, on the wane, out, out of fashion | labels: fashion | opposite: come in
+verb en 0 2: pass | words: fashion, on the wane, out, out of fashion, wane | labels: fashion | opposite: come in
 verb en 0 2: to be removed from | words: card, game, goal, reaching | labels: card games
 verb en 0 3: discard | words: cards, hand, meld, s | labels: card games
 verb en 0 3: reach | words: card, finish, game, hand, points, set | labels: card games
@@ -590,13 +590,13 @@ noun en 3 1: result | words: is, positive, speaker, view | labels: countable | o
 noun en 3 1: instantiation; that which possesses desirable qualities , promotes success | words: abstract, benevolent, etc, excellent, fit, goodness, happiness, is, kind, serviceable, welfare | labels: uncountable
 noun en 3 1: merchandise | words: item | labels: countable, usually, in the plural
 noun en 3 1: article | words: opposed, personal, personal property, property, real, real property | labels: countable, usually, in the plural
-verb en 4 1: thrive; fatten; prosper; improve | labels: intransitive
-verb en 4 1: to make good; turn; improve | labels: transitive
+verb en 4 1: thrive | words: fatten, improve, prosper | labels: intransitive
+verb en 4 1: to make good | words: improve, turn | labels: transitive
 verb en 4 1: to make improvements or repairs | words: improvement, repair | labels: intransitive
-verb en 4 1: benefit; gain | labels: intransitive
-verb en 4 1: to do good to; benefit; cause to improve or gain | labels: transitive
-verb en 4 1: satisfy; indulge; gratify | labels: transitive
-verb en 4 1: flatter; congratulate; anticipate | words: oneself | labels: reflexive
+verb en 4 1: benefit | words: gain | labels: intransitive
+verb en 4 1: to do good to | words: benefit, gain, improve | labels: transitive
+verb en 4 1: satisfy | words: gratify, indulge | labels: transitive
+verb en 4 1: flatter | words: anticipate, congratulate, oneself | labels: reflexive
 adjective en 6 1: of black person dead or killed | words: kill | labels: Internet slang, offensive, ethnic slur
 topics Ethics
 = goods
@@ -664,7 +664,7 @@ sound en 0 /ɡɹæsp/ | RP
 sound en 0 /ɡɹasp/ | Northern England, Scotland
 sound en 0 /ɡɹæsp/ | GA
 sound en 0 /ɡɹæps/ | AAVE
-verb en 0 1: grip; to take hold , particularly | words: hand
+verb en 0 1: to take hold , particularly | words: hand
 verb en 0 1: understand
 verb en 0 1: to take advantage of something | words: chance, jump, seize, take advantage
 noun en 0 1: grip | labels: sometimes, figurative
@@ -678,7 +678,7 @@ verb en 0 1:  | of: gratify | form: PAST, PARTICIPLE
 = gratify
 sound en 0 /ˈɡrætɪfaɪ/ | 
 verb en 0 1: to please | labels: transitive | opposite: anger, disquiet, fluster | same: happify, gladden
-verb en 0 1: to make content; satisfy | labels: transitive | opposite: discontent, dissatisfy | same: conciliate, placate
+verb en 0 1: to make content | words: satisfy | labels: transitive | opposite: discontent, dissatisfy | same: conciliate, placate
 = great
 sound en 0 /ˈɡɹeɪt/ | RP, GenAm
 sound en 0 /ˈɡɹɛjt/ | SSB
@@ -848,7 +848,7 @@ verb en 1 1: punish | words: certain, child, especially, force, forcing, home, p
 verb en 1 1: forbid | words: aircraft, fly, pilot | labels: transitive
 verb en 1 1: to give basic education; instruct | words: element, elements, first, first principles, particular, principles, subject | labels: transitive
 verb en 1 1: place | words: avoid, bat, being, body, out, part, run, run out | labels: cricket
-verb en 1 1: hit; compare (verb) | words: ball, fly, line, regular | labels: baseball
+verb en 1 1: hit | words: ball, compare, fly, line, regular, verb | labels: baseball
 verb en 1 1: place | labels: transitive
 verb en 1 1: run; strike | words: aground, bottom, fixed, remain, run aground | labels: intransitive
 verb en 1 1: found; fix; furnish; fix | words: firmly, foundation, principle, reason, set
@@ -943,7 +943,7 @@ noun en 1 1: expression | words: boolean, branch, continue, evaluate, execution,
 noun en 1 1: frequency ,; 5MHz | words: 121, aircraft, civilian, communication, communications, emergency, radio, radio frequency, reserve, reserved, typically, use | labels: aviation
 verb en 2 1: protect; secure; keep; defend | words: against, attack, danger, injury, safety, surprise | labels: transitive
 verb en 2 1: keep | words: acts, escape, order, prevent, restrain, violence, watch | labels: transitive
-verb en 2 1: watch; to be cautious; to be in state | words: by way of, caution, defense, position, safety, way | labels: ambitransitive
+verb en 2 1: to be cautious; to be in state | words: by way of, caution, defense, position, safety, way | labels: ambitransitive
 verb en 2 1: protect; hence | words: border, edge, especially, etc, face, laces, lists, ornament, ornamental | labels: transitive
 verb en 2 1: fasten; gird | words: bind, binding | labels: transitive
 = guarded

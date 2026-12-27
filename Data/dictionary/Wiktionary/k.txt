@@ -42,7 +42,7 @@ verb en 1 1: recoil; push | words: recoiling | labels: of a firearm
 verb en 1 1: attack | words: force, move, order, piece | labels: chess, transitive
 verb en 1 1: accelerate | words: away, break, effort, pedal, quickly, riders, stroke, strokes | labels: intransitive, cycling
 verb en 1 1: show | words: opposition, resistance | labels: intransitive | same: balk, object
-verb en 1 1: engine; start | words: engage
+verb en 1 1: start | words: engage
 verb en 1 1: reset | words: timer, watchdog, watchdog timer | labels: computing, transitive
 verb en 1 1: reproach | words: making, missing, mistake, oneself, opportunity | labels: reflexive, informal | same: beat oneself up, live to regret
 noun en 1 1: hit or | words: foot, knee, leg, strike | same: calcation
@@ -83,7 +83,7 @@ verb en 1 2: deceive | words: dupe, joke | labels: transitive, colloquial, usual
 verb en 1 2: deceive | words: expectations, having, oneself, unrealistic | labels: reflexive, usually present participle, transitive, colloquial
 verb en 1 1: mock | words: fool, playful, way | labels: transitive, colloquial, usually present participle
 verb en 1 1: joke | labels: intransitive, colloquial, usually present participle | same: fun
-verb en 1 1: goat; to give birth | words: give birth | labels: intransitive
+verb en 1 1: to give birth | words: give birth | labels: intransitive
 topics Antelopes, Baby animals, Children, Comedy, Family members, Goats, Hides, Meats, People, Deception, Human behaviour
 = kill
 sound en 0 /ˈkɪl/ | RP, US, CA
@@ -174,7 +174,7 @@ sound en 0 /ˈkɛ̃ŋ/ | æ-tensing
 sound en 0 [ˈkʰɛ̃ŋ] | æ-tensing
 noun en 1 1: male monarch; man; in an absolute monarchy , the supreme ruler | words: absolute monarchy, head, heads, nation | labels: countable
 noun en 1 2: monarch | words: authority, monarchy, power, regardless, sex | labels: countable
-noun en 1 2: powerful or; someone | words: holds, influential, majorly, person, position, preeminent | labels: countable, figurative
+noun en 1 2: influential person; someone | words: holds, majorly, position, powerful, preeminent | labels: countable, figurative
 noun en 1 2: something; something | words: has, position, preeminent | labels: countable, uncountable, figurative | partly: yes
 noun en 1 2: worthy | words: man, respect | labels: countable, slang
 noun en 1 1: component | words: certain, game
@@ -247,7 +247,7 @@ verb en 0 1: cut | labels: transitive
 verb en 0 1: use | words: edge, injure, kill, otherwise, sharp, slash, slashing, stab, stabbing, weapon | labels: transitive
 verb en 0 1: cut | words: through | labels: intransitive
 verb en 0 1: betray | words: context, especially, political, slate | labels: transitive | same: burn, quisle, stab in the back
-verb en 0 1: positively; compare | words: cut, denigrate, especially, ignore, order | labels: transitive
+verb en 0 1: positively | words: compare, cut, denigrate, especially, ignore, order | labels: transitive
 topics Cutlery, Knives, Violence, Weapons
 = knock
 sound en 0 /nɒk/ | RP

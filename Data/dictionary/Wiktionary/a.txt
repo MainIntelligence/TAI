@@ -88,8 +88,8 @@ verb en 2 1: provide | words: explanation
 verb en 2 2: estimate | words: consider, described | labels: transitive
 verb en 2 2: consider | labels: intransitive
 verb en 2 2: to give satisfactory evaluation | words: etc, financial, money, received, transactions | labels: intransitive
-verb en 2 2: to give satisfactory evaluation; answer | words: actions, behaviour, etc, s | labels: intransitive
-verb en 2 2: to give satisfactory reason; explain | labels: intransitive
+verb en 2 2: to give satisfactory evaluation | words: actions, answer, behaviour, etc, s | labels: intransitive
+verb en 2 2: to give satisfactory reason | words: explain | labels: intransitive
 verb en 2 2: establish | words: location | labels: intransitive
 verb en 2 2: to cause death , | words: capture, destruction | labels: intransitive
 verb en 2 1: count
@@ -111,12 +111,12 @@ sound en 0 /əˈt͡ʃiːv/ | RP
 sound en 0 /əˈt͡ʃiv/ | GA
 verb en 0 2: carry; accomplish | words: carry out, conclude, out, successfully, task | same: compass, fulfil, realize, walk away with
 verb en 0 2: gain; succeed; win | words: attain, attaining, desired, effort, etc, objective, obtain, result, skill, through | same: attain, compass, get one's hands on, register
-verb en 0 2: attain; succeed; to make effort; strive | words: academic, especially, goal, make an effort, now, performance
+verb en 0 2: to make effort | words: academic, especially, goal, make an effort, now, performance, strive, succeed
 = acquire
 sound en 0 /əˈkwaɪɚ/ | GA
 sound en 0 /əˈkwaɪə/ | RP
 verb en 0 1: get | labels: transitive | opposite: abandon, lose
-verb en 0 1: gain; to get as one's own | words: exertion, exertions, s, usually | labels: transitive
+verb en 0 1: to get as one's own | words: exertion, exertions, s, usually | labels: transitive
 verb en 0 1: to become affected by | words: illness | labels: medicine | same: contract, catch, get
 verb en 0 1: sample | words: convert, digital, signals, values | labels: computing
 verb en 0 1: begin | words: attack, becomes, detector, generally, implication, mobile, particular, possible, sight, target, thereby, tracking | labels: North America, military
@@ -147,7 +147,7 @@ noun en 1 1:  | labels: law | of: act of parliament
 noun en 1 1: regulation | words: notes, see, usage | labels: European Union law, semi-informal
 verb en 1 1: to do something | labels: intransitive
 verb en 1 1: perform | words: role, theatrical | labels: intransitive
-verb en 1 1: play; to be acted out | words: badly, well | labels: intransitive
+verb en 1 1: to be acted out | words: badly, well | labels: intransitive
 verb en 1 1: behave | words: certain, indefinite, length, manner, time | labels: intransitive
 verb en 1 1: convey | words: appearance, being | labels: copulative
 verb en 1 1: to do something causes | words: binding, change, doer | labels: intransitive
@@ -155,7 +155,7 @@ verb en 1 1: to have effect | words: on, upon | labels: intransitive, construed 
 verb en 1 1: play | words: role | labels: transitive
 verb en 1 1: feign | labels: transitive
 verb en 1 1: carry | words: legal, matter, out, particular, relation, representative, work | labels: intransitive, law
-verb en 1 1: possess; examples | words: action, algebra, algebraic structure, group, group action, include, module, multiplication, on, onto, representation, ring, scalar, scalar multiplication, set, space, structure, upon, vector, vector space, via | labels: intransitive, mathematics, construed with on or upon, of an algebraic structure
+verb en 1 1: possess | words: action, algebra, algebraic structure, examples, group, group action, include, module, multiplication, on, onto, representation, ring, scalar, scalar multiplication, set, space, structure, upon, vector, vector space, via | labels: intransitive, mathematics, construed with on or upon, of an algebraic structure
 adverb en 2 1:  | labels: text messaging | of: actually
 topics Collectives, People
 = action
@@ -276,7 +276,7 @@ noun en 0 1: preparation
 verb en 0 1: prepare; apply (object); betake | words: energies, oneself, s, skill | labels: transitive, reflexive
 verb en 0 1: direct | words: one’s, remark, remarks | labels: reflexive
 verb en 0 1: direct; to make , as | words: anyone, anything, audience, etc, petition, speech, words | labels: transitive
-verb en 0 1: direct; to make communication to; apply; speak | words: etc, petition, speak to, speech, whether, words, written | labels: transitive
+verb en 0 1: direct; to make communication to; apply | words: etc, petition, speak, speak to, speech, whether, words, written | labels: transitive
 verb en 0 1: direct; superscribe | words: letter, transmit, writing | labels: transitive
 verb en 0 1: to make suit to as; court; woo | words: lover | labels: transitive | same: romance, put the moves on
 verb en 0 1: consign | words: agent, care, entrust, factor | labels: transitive
@@ -365,7 +365,7 @@ verb en 0 2: move | words: especially, forcefully, forwards, push
 verb en 0 2: to make happen at; to bring forward , to | words: date, earlier, hasten, time | same: accelerate
 verb en 0 2: move; approach | words: forwards | labels: intransitive
 verb en 0 2: provide (money); lend | words: due, expectation, is, value, work
-verb en 0 2: to put forward (idea); propose | words: argument, etc, put forward | same: adduce, allege
+verb en 0 2: to put forward (idea) | words: argument, etc, propose, put forward | same: adduce, allege
 verb en 0 2: to make progress; to do well , to | words: succeed | labels: intransitive
 verb en 0 2: move; progress | words: completion, forward, time, towards | labels: intransitive
 verb en 0 1: raise | words: raised
@@ -394,8 +394,8 @@ sound en 0 /əˈfɜːm/ | RP
 verb en 0 1: agree; answer | words: concur, positively, verify | opposite: disaffirm
 verb en 0 1: assert; tell; aver; maintain | words: confidence, positively, true | same: protest
 verb en 0 1: support | words: encourage
-verb en 0 1: to make firm; confirm; especially | words: appellate, appellate court, assert, brought, court, decree, judgment, order, ratify, review
-verb en 0 1: state; solemnly | words: also, considered, equivalent, especially, is, legally, moral, oath, oaths, objections, promise, religious, solemn, swear, swearing, tell, truth | labels: law
+verb en 0 1: to make firm; confirm | words: appellate, appellate court, assert, brought, court, decree, especially, judgment, order, ratify, review
+verb en 0 1: state | words: also, considered, equivalent, especially, is, legally, moral, oath, oaths, objections, promise, religious, solemn, solemnly, swear, swearing, tell, truth | labels: law
 interjection en 0 1: yes; true; correct | labels: aviation
 = afraid
 sound en 0 /əˈfɹeɪd/ | 
@@ -531,7 +531,7 @@ verb en 0 1: present | words: possible, reasonable | labels: intransitive
 verb en 0 1: permit | words: permission | labels: transitive, catenative
 verb en 0 1: bar | words: not, obstruct
 verb en 0 1: acknowledge; concede; accede; say | words: accept, agrees, context, disagreement, larger, opinion, reluctance, truth | labels: transitive
-verb en 0 1: grant; especially | words: abate, addition, deduct, deduction | labels: transitive
+verb en 0 1: grant | words: abate, addition, deduct, deduction, especially | labels: transitive
 verb en 0 1: to make allowance , | words: account, making, plans | labels: transitive
 verb en 0 1: render | words: physically, possible | labels: transitive
 verb en 0 1: decide; grant | words: favour, party, raised, regarding, request, victory | labels: law, transitive
@@ -680,7 +680,7 @@ adjective en 0 1: dynamic energetic | opposite: quiescent, sedentary, static | s
 adjective en 0 1: having referent is considered alive | words: also, animal, deities, deity, etc, generally, human, humans, includes, plant, plants, sometimes, spirit, spirits | labels: grammar, of a noun or pronoun
 adjective en 0 1: inflected to agree with animate noun or pronoun | labels: grammar | opposite: inanimate
 verb en 0 1: impart | words: appearance, motion | labels: transitive | opposite: halt, stop, stay | same: get going, impel
-verb en 0 1: to give spirit or vigour; stimulate; inspirit | words: enliven | labels: transitive | same: enliven, vitalise
+verb en 0 1: to give spirit or vigour | words: enliven, inspirit, stimulate | labels: transitive | same: enliven, vitalise
 = answer
 sound en 0 /ˈɑːn.sə/ | RP
 sound en 0 /ˈæn.sə/ | Northern England
@@ -861,11 +861,11 @@ sound en 0 /əˈpɹəʊt͡ʃ/ | RP
 sound en 0 /əˈpɹoʊt͡ʃ/ | GA
 verb en 1 1: to come or go near; move; advance; draw | words: nigh, place, time, toward | labels: intransitive
 verb en 1 1: play | words: approach shot, shot | labels: intransitive, golf, tennis
-verb en 1 1: used; draw; to make advances; approximate | words: advance, almost, equal, followed, intransitively | labels: ambitransitive, figuratively
-verb en 1 1: immovable; to be positioned as to | words: appear, move, notionally, number, object, place, position, such, towards | labels: transitive, rarely, intransitive
+verb en 1 1: draw; to make advances; approximate | words: advance, almost, equal, followed, intransitively | labels: ambitransitive, figuratively
+verb en 1 1: to be positioned as to | words: appear, move, notionally, number, object, place, position, such, towards | labels: transitive, rarely, intransitive
 verb en 1 1: move; draw | words: character, nearer, place, time, toward, value | labels: transitive, also, figuratively
 verb en 1 1: to bring near something else; to cause to draw near | labels: transitive
-verb en 1 1: used; to become arbitrarily close to | words: as, defining, effect, infinity, limit, limits, number, preceded, value, vector | labels: transitive, analysis
+verb en 1 1: to become arbitrarily close to | words: as, defining, effect, infinity, limit, limits, number, preceded, value, vector | labels: transitive, analysis
 verb en 1 1: attempt | words: make, policy, problem, solve | labels: transitive
 verb en 1 1: to bring up or propose | words: bring up, etc, idea, question, request | labels: transitive
 verb en 1 1: to take approaches to (place); move (place) | words: covered, road, towards, trench, trenches, use, work | labels: transitive, military
@@ -893,7 +893,7 @@ sound en 2 /əˈpɹəʊ.pɹi.ɪt/ |
 sound en 2 /-ət/ | 
 sound en 2 /əˈpɹoʊ.pɹi.ɪt/ | 
 sound en 2 /-ət/ | 
-verb en 1 1: to take to oneself; claim | words: especially, exclusive, right, use | labels: transitive
+verb en 1 1: to take to oneself | words: claim, especially, exclusive, right, use | labels: transitive
 verb en 1 1: set; with to or for | words: apart, assign, especially, exclusion, others, particular, person, use | labels: transitive
 verb en 1 1: annex | words: benefice, corporation, example, property, spiritual | labels: transitive, British, ecclesiastical, legal
 adjective en 2 1: suitable or fit; proper; felicitous | opposite: inappropriate
@@ -1086,7 +1086,7 @@ verb en 1 1: to put forward to be (question) | words: answered
 verb en 1 1: require | words: claim, demand, expect, matter, necessity, remuneration, return, way, whether
 verb en 1 1: invite
 verb en 1 1: indirectly | words: encourage, likely, more, outcome, undesirable | labels: figurative, chiefly, continuous aspect
-verb en 1 1: publish; said | words: banns, church, marriage, persons
+verb en 1 1: publish | words: banns, church, marriage, persons, said
 verb en 1 1: to take as example | words: person, s, situation | labels: figuratively
 noun en 1 1: act or | words: asking, instance
 noun en 1 1: something | words: asked | same: request
@@ -1120,7 +1120,7 @@ verb en 0 1: channel | words: being, divine | labels: Wicca
 = assail
 sound en 0 /əˈseɪl/ | 
 verb en 0 1: attack | words: force, harsh, violent, words | labels: transitive, sometimes, figurative | same: barrage, stalk
-verb en 0 1: overcome; defeat | words: against, argue, successfully | labels: transitive, figurative
+verb en 0 1: overcome | words: against, argue, defeat, successfully | labels: transitive, figurative
 topics Violence
 = assault
 sound en 0 /əˈsɒlt/ | UK
@@ -1144,7 +1144,7 @@ sound en 0 /əˈsɝt/ | GenAm
 verb en 0 1: declare; state | words: assurance, plainly, positively, strongly | opposite: remit | same: affirm, asseverate, aver, avow
 verb en 0 1: use | words: exercise, existence, prove, thereby | same: exert
 verb en 0 1: maintain; vindicate | words: cause, claim, defend, measures, title, words
-verb en 0 1: insist; allow; ensure; to make oneself respected | words: assert oneself, assertive, consideration, dismiss, dismissed, etc, is, legitimacy, not, opinion, rights, s, see, taken | labels: reflexive
+verb en 0 1: to make oneself respected | words: allow, assert oneself, assertive, consideration, dismiss, dismissed, ensure, etc, is, legitimacy, not, opinion, rights, s, see, taken | labels: reflexive
 verb en 0 1: declare (cases program) | words: causing, certain, code, condition, expression, fail, is, must, not, point, safeguard, source, source code, true | labels: programming
 verb en 0 1: set | words: current, electric, line, signal, using, voltage | labels: electronics
 noun en 0 1:  | labels: programming | of: assertion
@@ -1252,7 +1252,7 @@ verb en 0 1: adhere; to be attached | labels: intransitive | same: cling, stick
 verb en 0 1: include | words: attachment, communication, electronic, email, especially
 verb en 0 1: to come into legal operation; vest | words: anything, connection
 verb en 0 1: win; connect; attract; fasten | words: bind, heart, influence, love, moral, self-interest, ties
-verb en 0 1: connect; ascribe; affix; with to | words: attribute, figurative, sense | same: chalk up to, draw, impute
+verb en 0 1: connect; ascribe; affix | words: attribute, figurative, sense | same: chalk up to, draw, impute
 = attached
 sound en 0 /əˈtæt͡ʃt/ | RP, GA
 adjective en 0 1: connected; joined | same: appendant
@@ -1282,7 +1282,7 @@ noun en 0 1: time | words: amount, audio, drum, e, fast, feature, g, hit, level,
 noun en 0 1: impact | words: initial, sensory, wine | labels: oenology
 noun en 0 1:  | labels: South India | of: heart attack
 verb en 0 1: apply | words: force, violent | labels: transitive | same: savage
-verb en 0 1: aggressively; words (less) | words: aggressive, challenge, etc, headlines, idea, newspaper, particularly, person, space, typesets | labels: transitive
+verb en 0 1: aggressively | words: aggressive, challenge, etc, headlines, idea, less, newspaper, particularly, person, space, typesets, words | labels: transitive
 verb en 0 1: begin; act; begin | words: affect, decompose, destructively, injuriously, upon, waste | labels: transitive
 verb en 0 1: deal; set | words: deal with, direct, upon, way, work | labels: transitive
 verb en 0 1: aim | words: balls, batsman, batsman’s, wicket | labels: transitive, cricket
@@ -1379,11 +1379,11 @@ noun en 0 1: guard | words: band, color, color guard, marching, marching band
 topics Military
 = avoid
 sound en 0 /əˈvɔɪd/ | 
-verb en 0 1: to try not to meet (person); shun | words: communicate | labels: transitive
+verb en 0 1: to try not to meet (person) | words: communicate, shun | labels: transitive
 verb en 0 1: stay | words: harmful, out, way | labels: transitive
 verb en 0 1: keep; keep; stay | words: away, clear | labels: transitive
 verb en 0 1: to try not to do | words: happen | labels: transitive
-verb en 0 1: to make void , to; refute | words: annul, contract, especially | labels: transitive, now, legal
+verb en 0 1: to make void , to | words: annul, contract, especially, refute | labels: transitive, now, legal
 verb en 0 1: defeat; invalidate | words: evade | labels: transitive, legal
 = avoidant
 sound en 0 /əˈvɔɪdənt/ | 

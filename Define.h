@@ -35,6 +35,13 @@ struct Gist {
 
   static std::string Low(std::string s) { for (char& c : s) { c = std::tolower((unsigned char)c); } return s; }
   //The ways a definition says it, one after another: a small river; a large creek; a body of moving water
+  //b: the part of speech. A verb's: sometimes preceded by forth: to produce ...: what it means says to
+  static std::vector<std::string> Ways(const std::string& text, uint32_t b) {
+    std::vector<std::string> out = Ways(text);
+    const auto to = [&](const std::string& w) { const std::vector<std::string> ws = Words(w, true); return !ws.empty() && lex.InRole("infinitive", Low(ws[0])); };
+    if (b == CORE(action) && std::ranges::any_of(out, to)) { std::erase_if(out, [&](const std::string& w) { return !to(w); }); }
+    return out;
+  }
   static std::vector<std::string> Ways(const std::string& text) {
     std::vector<std::string> out(1);
     int deep = 0;
@@ -158,21 +165,26 @@ struct Gist {
         return;
       }
       if (e == from) { return; }
-      if (joins && e == from + 1 + In(ws[from], CORE(determiner))) { if (const size_t to = Listed(ws, at + 1)) { from = to; continue; } }  //any land, aquatic, or semi-aquatic reptile: the reptile
+      size_t one = from + In(ws[from], CORE(determiner));
+      while (one + 1 < e && Degree(ws[one])) { one++; }  //a slightly curved but almost flat dish: the dish
+      if (joins && e == one + 1 && (one == from + In(ws[from], CORE(determiner)) || ns.empty() || In(ws[one], CORE(adjective)))) { if (const size_t to = Listed(ws, at + 1)) { from = to; continue; } }  //any land, aquatic, or semi-aquatic reptile: the reptile
       if (ns.empty()) { lacks = Low(ws[e - 1]); weak = joins; return; }
       word = b;
       node = Best(ns, {ws.begin() + from, ws.begin() + e});
       return;
     }
   }
+  //Slightly, almost: how much what's after it is so
+  static bool Degree(const std::string& w) { std::string b; return (In(w, CORE(adverb)) && !Ends(w) && !lex.InRole("negation", Low(w)) && !In(w, CORE(determiner))) || (w.ends_with("ly") && Nodes(w, CORE(noun), b).empty()); }
   //Where the last of a list of what describes one thing starts, the one with the thing in it (semi-aquatic reptile); 0 if from i on it's no such list
   static size_t Listed(const std::vector<std::string>& ws, size_t i) {
     std::string b;
     for (int n = 0; i < ws.size(); n++) {
-      while (i < ws.size() && Joins(ws[i])) { i++; }
+      while (i < ws.size() && (Joins(ws[i]) || Degree(ws[i]))) { i++; }
       size_t e = i;
       while (e < ws.size() && !Ends(ws[e])) { e++; }
       if (e == i) { return 0; }
+      if (std::any_of(ws.begin() + i, ws.begin() + e, [](const std::string& w) { return In(w, CORE(determiner)); }) || (!In(ws[i], CORE(adjective)) && !Nodes(ws[i], CORE(action), b).empty() && b == Low(ws[i]))) { return 0; }  //to hold or suddenly release an object
       if (e > i + 1) { return !In(ws[i], CORE(determiner)) && !In(ws[i], CORE(adverb)) && !Low(ws[i]).ends_with("ly") && !Nodes(ws[e - 1], CORE(noun), b).empty() ? i : 0; }
       if (!Nodes(ws[i], CORE(noun), b).empty() || e >= ws.size() || !Joins(ws[e])) { return 0; }
       i = e;

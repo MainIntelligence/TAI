@@ -1014,6 +1014,19 @@ struct Tai {
     for (const auto& [stem, f] : lex.Unending(low)) { names.insert(stem); }
     uses[low] = Use::Of(ReadAside(sen), names);
     uses[low].sen = sen;
+    //Read as what its entry says it never is (worked hard: hard, no doing): what it is, by the word before it
+    std::set<uint32_t> can;
+    for (const std::string& n : names) { if (const Entry* e = Have(n)) { for (const Meant& m : e->means) { if (m.lang == Language()) { can.insert(PartNode(m.part)); } } } }
+    const uint32_t as = PartNode(uses[low].part);
+    if (!as || can.empty() || can.contains(as) || (as == CORE(adjective) && can.contains(CORE(action)))) { return; }
+    const bool done = i > 0 && std::ranges::any_of(lex.Analyze(Lower(h.toks[i - 1])), [](const Analysis& a) { return lex.HasClass(a.lemma, "verb"); });
+    const uint32_t is = done && can.contains(CORE(adverb)) ? CORE(adverb) : can.contains(CORE(noun)) ? CORE(noun) : *can.rbegin();
+    Use u;
+    u.part = PartName(is);
+    u.words = uses[low].words;
+    u.names = names;
+    u.sen = sen;
+    uses[low] = u;
   }
   //Is word i of another language known only as a form (lit: he reads) where that makes no sense of its sentence (le lit est ici)?
   bool OnlyForm(const Heard& h, int i, int& from) {
@@ -1118,6 +1131,7 @@ struct Tai {
     if (curious) { Hush(text); }
     if (!defining) { lackNow.clear(); }
     if (curious && !defining && !language) { if (TwoWordNouns(h.toks)) { h = ::Hear(text); } ThingsDone(h.toks); }  //one word from now on, here too
+    if (curious && !defining && !language) { TwoWordVerbs(h.toks, true); }  //before its other words, which are looked up by how they're used: put on her shoes, no shoeing
     if (curious) { LookUpAll(h); }  //look up first: unknown words would be read as guesses when finding the sentences
     if (curious && !defining && !language) { TwoWordVerbs(h.toks, true); }
     if (defining && !h.Done()) {  //a gloss is one written definition: read whole if it parses so, else found as speech
@@ -2950,12 +2964,12 @@ struct Tai {
     float best = 0;
     for (const std::string& w : said) {
       const Entry* e = Matters(w) ? Have(w) : nullptr;
-      bool first = true;
+      std::set<uint32_t> had;  //what it mostly means, as each part of speech
       for (size_t i = 0; e && i < e->means.size(); i++) {
         const Meant& m = e->means[i];
         if (m.lang != Language() || !m.forms.empty()) { continue; }
-        if (std::ranges::any_of(m.labels, [&](const std::string& x) { return over.contains(x); })) { best = std::max(best, first ? 1 : ABOUT_ANY * Tells(w)); }
-        first = false;  //what it mostly means
+        const bool first = had.empty();
+        if (had.insert(PartNode(m.part)).second && std::ranges::any_of(m.labels, [&](const std::string& x) { return over.contains(x); })) { best = std::max(best, first ? 1 : ABOUT_ANY * Tells(w)); }
       }
     }
     return best;
@@ -3193,8 +3207,15 @@ struct Tai {
   }
 
   //What meaning m of word, a b, goes under, as far as its definition's words are known. h: what it turns on
+  bool claiming = false;  //the word being placed was said with a clause (Use.clause)
+  static bool Claims(uint32_t n) {
+    if (!n || n == CORE(action)) { return false; }
+    const auto on = [](uint32_t s) { return s && Speaker::HasType(MkWord(tree.senses[s].sym, s), "action.sent"); };
+    return on(tree.nodes[n].name) || std::ranges::any_of(tree.nodes[n].syns, on);
+  }
   uint32_t Where(const Source1& src, const Meant& m, const std::string& word, uint32_t b, Gist& h, bool dry, std::set<std::string>& in, bool& waits) {
     bool light = false;
+    const bool claims = claiming;  //it's done with something claimed: shouted that a wolf came
     std::string text = m.text;
     for (const std::string& x : m.names) { if (const size_t at = text.find(x); at != std::string::npos) { text.erase(at, x.size()); } }
     std::vector<std::string> ways = Gist::Ways(text);
@@ -3236,6 +3257,7 @@ struct Tai {
         for (const std::string& l : m.labels) { if (src.LabelOf(l).empty()) { v.words.insert(l); } }  //its subject: computing
         v.with = Named({v.words.begin(), v.words.end()});
         v.of = word;
+        v.clause = claims;
         const std::string w = h.lacks;
         if (const Entry* x = Have(w); x && x->there && !Is1st(*x, b, h.weak)) { nots.insert(w); continue; }  //no noun: what's before it
         h.node = Place(w, v, dry, in, waits);
@@ -3248,6 +3270,10 @@ struct Tai {
       if (light && !h.node && k + 1 == ways.size()) { h.node = b; h.lacks.clear(); }  //killing is no way of putting: just something done
       if (!h.lacks.empty()) { h.node = 0; }
       if (b == CORE(adjective) && k + 1 == ways.size() && !h.node) { h = Gist(); }
+    }
+    if (b == CORE(action) && claims && !Claims(h.node)) {  //uttering that a wolf came: saying it
+      std::string x;
+      for (const std::string& w : m.alike) { for (uint32_t n : Gist::Nodes(w, b, x)) { if (Claims(n)) { return n; } } }
     }
     if (b == CORE(noun) && (!h.node || h.node == CORE(thing)) && !m.over.empty()) {  //a species of some family: what it's said to be a sort of, the nearest known, else the nearest that leads somewhere
       if (const uint32_t n = KindOver(m)) { return n; }
@@ -3805,7 +3831,7 @@ struct Tai {
       if (waits) { return 0; }
       sort();
     }
-    if (getenv("DBG")) { std::cerr << "PLACE " << word << " part=" << use.part << " dry=" << dry << " no=" << noAsking << " wants=" << use.wants.size() << " said=" << use.said.size() << " of=" << use.of << "\n"; for (auto& [c, i] : order) { std::cerr << "   " << -c << " " << i + 1 << " " << got.means[i].text.substr(0, 40) << " [" << whys[i] << "]\n"; } }  //FOR TESTING
+    if (getenv("DBG")) { std::cerr << "PLACE " << word << " part=" << use.part << " dry=" << dry << " no=" << noAsking << " wants=" << use.wants.size() << " said=" << use.said.size() << " of=" << use.of << " clause=" << use.clause << "\n"; for (auto& [c, i] : order) { std::cerr << "   " << -c << " " << i + 1 << " " << got.means[i].text.substr(0, 40) << " [" << whys[i] << "]\n"; } }  //FOR TESTING
     if (order.size() > TRIED) { order.resize(TRIED); }
     float best = -1e9;  //of those that say nothing of where they go: far likelier than one that does, it's that, placed broadly
     size_t likely = 0;
@@ -3815,7 +3841,7 @@ struct Tai {
       if (-cost < best - CLEAR) { break; }
       const uint32_t b = PartNode(m.part);
       std::string types = TypesOf(*src, m, b);
-      if (b == CORE(action) && b == part && use.clause) { types += (types.empty() ? "action.trans, action.intrans" : "") + std::string(", action.sent"); }  //entries don't say it takes a clause: it was heard to
+      if (b == CORE(action) && b == part && use.clause && use.of.empty()) { types += (types.empty() ? "action.trans, action.intrans" : "") + std::string(", action.sent"); }  //entries don't say it takes a clause: it was heard to
       Use u;
       u.part = PartName(b);
       if (b == part) { u.wants = use.wants; }
@@ -3831,6 +3857,7 @@ struct Tai {
       }
       if (b == CORE(interjection)) { return dry ? b : Put(*src, got, m, i, b, b, types); }
       Gist h;
+      struct Was { bool& at; const bool was; ~Was() { at = was; } } was{claiming, std::exchange(claiming, use.clause)};
       uint32_t to = Where(*src, m, word, b, h, dry, in, waits);
       if (waits) { return 0; }
       if (to == b && b == CORE(adjective) && in.size() == 1) {  //tall: having a top that's far up: its sorts say what it's a value of, two of them at least and none another (sad, of colors: dark)

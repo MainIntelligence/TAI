@@ -31,8 +31,8 @@ noun en 1 1: forwards | words: constitute, league, opposing, rugby, rugby union,
 noun en 1 1: group | words: blocker, blockers, close, largest, proximity, skating, team, teams | labels: roller derby
 noun en 1 1: package | words: cigarettes | labels: slang
 verb en 2 1: to put or bring things | words: confined, especially, limited, space, storage, together, transport | labels: physical
-verb en 2 2: to make pack of; arrange; hence | words: closely, compactly, place, securely | labels: transitive, physical | opposite: unpack
-verb en 2 2: fill; hence; stow; to cause to be full | words: away, closely, compactly, crowd, is, manner, repletion, securely, transportation, within | labels: transitive, physical
+verb en 2 2: to make pack of; arrange | words: closely, compactly, hence, place, securely | labels: transitive, physical | opposite: unpack
+verb en 2 2: fill; stow; to cause to be full | words: away, closely, compactly, crowd, hence, is, manner, repletion, securely, transportation, within | labels: transitive, physical
 verb en 2 2: wrap | words: coverings, dry, numerous, sheet, wet, within | labels: transitive, physical
 verb en 2 2: to make impervious , such | words: adjust, air, allowing, filling, fit, material, move, steam, suitable, surrounding, water | labels: transitive, physical
 verb en 2 2: to make up packs ,; stow | words: articles, bales, bundles, securely, transportation | labels: intransitive, physical
@@ -47,9 +47,9 @@ verb en 2 2: to put together for morally; join | words: cahoots, purposes, wrong
 verb en 2 1: load | labels: transitive
 verb en 2 1: load; encumber | labels: transitive, figurative
 verb en 2 1: move | words: carry, send
-verb en 2 2: to cause to go; send; especially; – | words: away, baggage, belongings, off, pack off, peremptorily, see, sometimes, suddenly | labels: transitive
+verb en 2 2: to cause to go; send | words: away, baggage, belongings, especially, off, pack off, peremptorily, see, sometimes, suddenly, – | labels: transitive
 verb en 2 2: transport (men animals) | words: backs, manner | labels: transitive, US, chiefly, Western US
-verb en 2 2: depart; – | words: away, generally, haste, off | labels: intransitive
+verb en 2 2: depart | words: away, generally, haste, off, – | labels: intransitive
 verb en 2 2: carry | words: especially, firearms, person, s, weapons | labels: transitive, slang
 verb en 2 2: to have large penis | words: carrying, person, s, weapon | labels: ambitransitive, progressive aspect, slang
 verb en 2 2: wear | words: comedic, contour, drag king, effect, feign, macrophallia, masculine, one’s, penis, prosthetic, similar, trans man, trouser, trousers | labels: intransitive, macrophallia, LGBTQ, especially, of a trans man or drag king
@@ -358,7 +358,7 @@ verb en 1 2: die | labels: intransitive, euphemism | same: pass away, pass on, p
 verb en 1 2: achieve | words: outcome, successful | labels: intransitive, transitive
 verb en 1 2: advance; obtain (body) | words: effective, formal, legislative, necessary, sanction, stages, steps, through, valid | labels: intransitive, transitive | same: be accepted by
 verb en 1 2: to be conveyed or transferred | words: conveyance, deed, instrument, will | labels: intransitive, legal
-verb en 1 2: to cause to advance by; carry; specifically; ratify | words: action, approve, enact, examination, just, legal, official, ordeal, progress, sanction, stages, success, through, valid | labels: transitive | same: approve, enact, ratify
+verb en 1 2: to cause to advance by; carry; ratify | words: action, approve, enact, examination, just, legal, official, ordeal, progress, sanction, specifically, stages, success, through, valid | labels: transitive | same: approve, enact, ratify
 verb en 1 2: to make judgment on | words: case, person, upon | labels: intransitive, legal
 verb en 1 2: utter; pronounce; pledge | labels: transitive | same: pronounce, say, speak, utter
 verb en 1 2: change | words: implication, progression, state | labels: intransitive
@@ -372,7 +372,7 @@ verb en 1 2: live; to have experience of; undergo; suffer | words: through | lab
 verb en 1 2: happen | labels: intransitive | same: happen, occur
 verb en 1 1: to be accepted
 verb en 1 2: to be tolerated as | words: do, else, substitute, tolerate | labels: intransitive, stative
-verb en 1 2: to be accepted by others; especially | words: ancestry, appeared, assign, assigned, belong, birth, black, considered, does, group, has, male, member, not, originally, race, sex, versa, vice, vice versa, was, white, woman, would | labels: intransitive, stative, sociology
+verb en 1 2: to be accepted by others | words: ancestry, appeared, assign, assigned, belong, birth, black, considered, does, especially, group, has, male, member, not, originally, race, sex, versa, vice, vice versa, was, white, woman, would | labels: intransitive, stative, sociology
 verb en 1 1: refrain | words: doing
 verb en 1 2: decline | words: available, is, offered | labels: intransitive
 verb en 1 2: reject; pass | words: pass up, up | labels: transitive
@@ -479,7 +479,7 @@ noun en 0 2: configuration | words: automaton, cell, cells, cellular, universe |
 noun en 0 1: wont or; trouble | words: annoyance, bother, habit, stir, up | labels: Singaporean, informal
 noun en 0 1: devotions | words: day, feast, feast day, parish, patron, patron saint, place, saint, take place, within | labels: Ireland, Roman Catholicism
 verb en 0 1: apply
-verb en 0 1: to make or design by; copy; model; imitate | words: anything, serves
+verb en 0 1: to make or design by | words: anything, copy, imitate, model, serves
 verb en 0 1: follow | words: example
 verb en 0 1: fit
 verb en 0 1: serve | words: example | labels: transitive
@@ -495,7 +495,7 @@ noun en 1 1: foot; comparable to | words: animal, claw, claws, generally, hand, 
 noun en 1 1: hand | labels: humorous, also, furry fandom
 verb en 1 1: animal | words: touch | labels: transitive
 verb en 1 2: animal | words: can, dig, garbage, paws, such, through | labels: transitive
-verb en 1 2: animal; beat | words: along, draw, forefoot, ground, scrape | labels: transitive
+verb en 1 2: beat | words: along, draw, forefoot, ground, scrape | labels: transitive
 verb en 1 1: touch | words: sexual, way | labels: transitive, by extension | same: feel up, fiddle, fondle, grope, palpate, touch up
 verb en 1 1: clumsily | words: clumsy, dig, through | labels: transitive, by extension | same: fumble, go through, rummage
 topics Animal body parts, Hand, Male family members
@@ -541,7 +541,7 @@ topics Collectives
 = perceive
 sound en 0 /pəˈsiːv/ | RP
 sound en 0 /pɚˈsiv/ | GA
-verb en 0 1: to become aware of ,; understand | words: physical, see, sense, senses, through | labels: transitive
+verb en 0 1: to become aware of , | words: physical, see, sense, senses, through, understand | labels: transitive
 verb en 0 1: interpret | words: particular, way
 = perception
 sound en 0 /pəˈsɛpʃn̩/ | RP
@@ -691,7 +691,7 @@ verb en 0 1: reach (road) | words: along, continue
 verb en 0 1: learn; begin; realize | words: grasp, understand | labels: transitive | same: learn
 verb en 0 1: receive | words: radio, signal | labels: transitive
 verb en 0 1: notice; pick | words: detect, discern, pick up on, up | labels: transitive
-verb en 0 1: point (person); used | words: actions, behaviour, critical, habits, manner, out | labels: transitive
+verb en 0 1: point (person) | words: actions, behaviour, critical, habits, manner, out, used | labels: transitive
 verb en 0 1: meet | words: especially, purposes, romantic, seduce, situation, social, somebody | labels: transitive, intransitive, with on | same: blag, hit on, rizz up, take up
 verb en 0 1: answer | words: telephone | labels: transitive, intransitive | same: pick up the phone
 verb en 0 1: receive; function | words: calls, correctly | labels: intransitive, of a phone
@@ -754,7 +754,7 @@ noun en 0 1: row , | words: evaluation, often, performance, practice, structured
 noun en 0 1: work; unit | words: amount, done, piece work, time
 noun en 0 1: ounce | words: drug, recreational, recreational drug | labels: slang
 verb en 0 1: assemble | words: figurative, real | labels: transitive, usually, with together
-verb en 0 1: to make , enlarge ,; patch; often with out | words: addition, pieces, repair
+verb en 0 1: to make , enlarge ,; patch | words: addition, often, out, pieces, repair
 verb en 0 1: produce | words: complex, graffiti, more, tag, work | labels: slang
 = pieces
 sound en 0 /ˈpiː.sɪz/ | RP
@@ -900,8 +900,8 @@ noun en 0 1: telephone | labels: slang | same: blower
 verb en 0 1: play | words: bagpipe, flute, instrument, music, such | labels: ambitransitive
 verb en 0 1: shout | words: high, loudly, pitch | labels: intransitive
 verb en 0 1: emit; whistle | words: shrill, sound | labels: intransitive
-verb en 0 1: queen; to make high-pitched sound | words: bee, certain, development, queen bee, stages | labels: intransitive
-verb en 0 1: metal; to become hollow in | words: ingot, process, solidify, solidifying | labels: intransitive, metallurgy
+verb en 0 1: to make high-pitched sound | words: bee, certain, development, queen bee, stages | labels: intransitive
+verb en 0 1: to become hollow in | words: ingot, process, solidify, solidifying | labels: intransitive, metallurgy
 verb en 0 1: convey | words: means, pipes, transport | labels: transitive
 verb en 0 1: install | words: configure, pipes | labels: transitive
 verb en 0 1: dab | words: away, moisture | labels: transitive
@@ -940,7 +940,7 @@ noun en 1 1: position | words: close, competition, contestant
 noun en 1 1: position | words: especially, finish, first, second, third | labels: horse racing
 noun en 1 1: numerically , | words: certain, column, counting, quantity
 noun en 1 1: relation; position | words: order, ordinal, proceeding
-noun en 1 1: reception; implying room | words: effect, making
+noun en 1 1: reception; effect , | words: implying, making, room
 verb en 2 1: to put in specific | words: location | labels: transitive | same: lay, lay down, put down, set down, deposit, have, set
 verb en 2 1: earn; rank | words: certain, competition, given, position, spot | labels: ergative
 verb en 2 2: finish | words: dogs, especially, horses, second | labels: intransitive, racing, ergative
@@ -978,7 +978,7 @@ noun en 0 1: organism | words: algae, b, cells, chlorophyll, chlorophyll a, chlo
 noun en 0 1: specifically , | words: cell, cells, chloroplast, chloroplasts, eukaryote, includes, multicellular, now, wall | labels: ecology
 noun en 0 1: factory or | words: building, facility, industrial, institutional | labels: countable
 noun en 0 1: machinery and | words: construction, earthmoving, equipment, heavy, heavy industry, industry, kind, light, light industry, such, supplies, used | labels: uncountable | kinds: equipment, capital
-noun en 0 1: work animals | words: countryside, drover, equipment, rural, through, travelling, worker | labels: AU
+noun en 0 1: equipment and | words: animals, countryside, drover, rural, through, travelling, work, worker | labels: AU
 noun en 0 1: surreptitiously | words: fall, object, order, person, placed, suspicion, upon
 noun en 0 1: assigned to | words: anyone, behave, covert, investigation, member, operation, police, public
 noun en 0 1: person | words: amongst, audience, confusion, etc, is, laughter, placed, role
@@ -1095,7 +1095,7 @@ verb en 0 1: to be received or accepted (way); to go down | words: accept, given
 verb en 0 1: gamble
 verb en 0 1: keep | words: fish, hook, hooked, in play, land, order | labels: transitive
 verb en 0 1: manipulate | words: deceive, swindle | labels: transitive, colloquial | same: defraud
-verb en 0 1: to take part in amorous; to make love; see | words: activity, also, around, make love, play around | labels: intransitive | same: get it on, make out, have sex
+verb en 0 1: to take part in amorous; to make love | words: activity, also, around, make love, play around, see | labels: intransitive | same: get it on, make out, have sex
 verb en 0 1: additional | words: along, down, entries, etc, idiomatic, individual, off, out, phrases, play along, play at, play down, play off, play on, play out, play to, play up, see, senses, such, up, various
 noun en 0 1: activity | words: among, amusement, especially, only, young | labels: uncountable, formerly, countable
 noun en 0 1: activity | words: animals, environment, explore, learn, new, similar, skills, young | labels: uncountable
@@ -1297,7 +1297,7 @@ noun en 0 1: substance | words: used
 noun en 0 1: cleanliness; smoothness , | words: shininess
 noun en 0 1: refinement; cleanliness | words: performance, presentation
 verb en 0 1: shine; to make surface very | words: cleaning, grinding, rubbing, shiny, smooth | labels: transitive
-verb en 0 1: refine; remove | words: imperfections | labels: transitive
+verb en 0 1: refine | words: imperfections, remove | labels: transitive
 verb en 0 1: apply | words: shoe, shoe polish, shoes | labels: transitive
 verb en 0 1: to become smooth , as; receive; to take smooth and | words: friction, gloss, glossy, surface | labels: intransitive
 verb en 0 1: refine; wear; to make elegant and polite | words: coarseness, off, rudeness, rusticity | labels: transitive
@@ -1452,19 +1452,19 @@ sound en 0 /pəˈzɛs/ | RP, GA, CA
 sound en 0 /pəˈzes/ | AU, NZ
 verb en 0 2: to have as , or; to have , to own | words: owner | same: inhold
 verb en 0 2: idea; dominate; strongly | words: etc, influence, mind, s, thought
-verb en 0 2: supernatural; to take control of (animal body) | words: entity, especially, evil, mind, person, regard, regarded, s, take control
+verb en 0 2: to take control of (animal body) | words: entity, especially, evil, mind, person, regard, regarded, s, take control
 verb en 0 2: person; control | words: dominate, etc, heart, mind, oneself, own, s | labels: also, reflexive, chiefly, literary, poetic
-verb en 0 3: dominate (person); to have sexual intercourse with (person) | words: sexual intercourse, sexually | labels: also, reflexive, chiefly, literary, poetic
-verb en 0 3: to cause idea ,; strongly; inspire | words: affect, etc, influence, preoccupy, thought | labels: also, reflexive, chiefly, literary, poetic
+verb en 0 3: to have sexual intercourse with (person) | words: sexual intercourse, sexually | labels: also, reflexive, chiefly, literary, poetic
+verb en 0 3: to cause idea , | words: affect, etc, influence, inspire, preoccupy, strongly, thought | labels: also, reflexive, chiefly, literary, poetic
 verb en 0 3: occupy | words: attention, time | labels: also, reflexive, chiefly, literary, poetic
 verb en 0 3: obtain; gain | words: seize, win | labels: also, literary, reflexive, chiefly, poetic
 verb en 0 3: chiefly; vest; bestow | words: endow, followed, of, oneself, ownership, upon, with | labels: also, reflexive, chiefly, literary, poetic | opposite: dispossess, unpossess | same: seise
 verb en 0 2: to have control or possession | words: chattel, interest, land, not, own | labels: law
-verb en 0 3: to give information or knowledge; acquaint | words: inform | labels: law
+verb en 0 3: to give information or knowledge | words: acquaint, inform | labels: law
 verb en 0 3: to have ability to (language) | words: etc, knowledge, skill, use | labels: law
 verb en 0 3: inhabit (place) | words: occupy | labels: law
 verb en 0 3: chiefly; convince | words: followed, persuade, that | labels: law
-verb en 0 2: dominate; to have sexual intercourse with | words: sexually
+verb en 0 2: to have sexual intercourse with | words: sexually
 verb en 0 2: inhabit | words: occupy, place
 topics Paranormal
 = possessed
@@ -1504,7 +1504,7 @@ verb en 1 1: hang | words: conspicuous, general, manner, notice, review | labels
 verb en 1 1: announce; publish | words: publicly | labels: transitive, by extension
 verb en 1 1: hold; advertise; denounce | words: blame, opprobrious, opprobriously, proclamation, public, reproach, up
 verb en 1 1: carry | words: account, journal, ledger | labels: accounting
-verb en 1 1: inform; to give news to; to make acquainted with; often with up | words: details, subject
+verb en 1 1: to give news to; to make acquainted with | words: details, often, subject, up
 verb en 1 1: deposit | words: may, not, payment, returned | labels: transitive
 verb en 1 2: pay | words: blind, stake | labels: gambling, transitive
 verb en 1 2: pay | words: bail | labels: law, transitive
@@ -1560,7 +1560,7 @@ verb en 1 1: package | words: circuit, encasing, resin | labels: electronics
 verb en 1 1: to cause ball to | words: fall, pocket | labels: snooker, pool, billiards, transitive
 verb en 1 1: to be capable of being | words: potted | labels: snooker, pool, billiards, intransitive
 verb en 1 1: shoot | words: firearm | labels: transitive, slang
-verb en 1 1: secure; gain; win; bag | labels: transitive, colloquial
+verb en 1 1: secure | words: bag, gain, win | labels: transitive, colloquial
 verb en 1 1: send | words: expeditiously, jail | labels: British
 verb en 1 1: drain | words: cask, e, g, molasses, perforated, sugar | labels: transitive
 verb en 1 1: seat | words: child, person, potty, teaching, toilet, typically, usually, young | labels: transitive, British
@@ -1684,7 +1684,7 @@ adjective en 0 1: living by preying on living animals | words: animal | same: pr
 adjective en 0 1: exploiting or victimizing others for personal gain | labels: figuratively
 = predict
 sound en 0 /pɹɪˈdɪkt/ | 
-verb en 0 1: to make prediction; forecast; prophesy | words: basis, estimate, event, foretell, future, knowledge, mystical, power, reasoning | labels: transitive | opposite: retrodict
+verb en 0 1: to make prediction | words: basis, estimate, event, forecast, foretell, future, knowledge, mystical, power, prophesy, reasoning | labels: transitive | opposite: retrodict
 verb en 0 1: imply | labels: transitive, of theories, laws, etc.
 verb en 0 1: to make predictions | words: prediction | labels: intransitive
 = prefer
@@ -1699,7 +1699,7 @@ sound en 0 [pɹɪˈføː] | NZ
 sound en 0 [pɹɪˈfeː] | Scouse, square-nurse
 sound en 0 [pɹɪˈfɛː] | Humberside, Teesside, square-nurse
 sound en 0 [pɹɪˈfɜː(ɹ)] | Lancashire, square-nurse
-verb en 0 1: to be in habit; favor; like | words: better, choosing, else, rather | labels: transitive | opposite: disprefer | same: fain, favor, forechoose
+verb en 0 1: to be in habit | words: better, choosing, else, favor, rather | labels: transitive | opposite: disprefer | same: fain, favor, forechoose
 verb en 0 1: present | words: authority, now, submit, usually | labels: transitive
 = pregnant
 sound en 0 /ˈpɹɛɡnənt/ | 
@@ -1799,7 +1799,7 @@ verb en 2 1: act | words: etc, presenter, programme, radio, television | labels:
 verb en 2 1: to give gift or | words: presentation | labels: transitive | same: compliment, bestow
 verb en 2 1: deliver; offer | words: abstract, gift, though | labels: transitive
 verb en 2 1: hand | words: bill, etc, paid | labels: transitive
-verb en 2 1: display; referred | words: also, behaviour, copulation, female, genitalia, is, lordosis, others, ready, s, signal, signals, way | labels: intransitive, zoology
+verb en 2 1: display | words: also, behaviour, copulation, female, genitalia, is, lordosis, others, ready, referred, s, signal, signals, way | labels: intransitive, zoology
 verb en 2 1: omegaverse | words: alpha, apparent, beta, fiction, omega, puberty, s, secondary, sex, typically | labels: fandom slang
 verb en 3 1:  | of: presend | form: PAST, PARTICIPLE
 topics Omegaverse, Time
@@ -1988,8 +1988,8 @@ sound en 0 /ˈpɹoʊsid/ | GA
 verb en 0 1: move; advance; carry | words: carry on, forward, onward, pass | opposite: regress
 verb en 0 1: pass | words: point, stage, topic
 verb en 0 1: to come from; to have as source | words: origin
-verb en 0 1: to go on in; begin; act | words: carry, manner, measures, methodically, orderly, regulated, series
-verb en 0 1: to be transacted; to take place; occur
+verb en 0 1: to go on in | words: act, begin, carry, manner, measures, methodically, orderly, regulated, series
+verb en 0 1: to be transacted; to take place | words: occur
 verb en 0 1: to be applicable or effective; to be valid | labels: of a rule
 verb en 0 1: begin | words: carry, legal, process | labels: legal
 verb en 0 1: to take academic degree
@@ -2014,7 +2014,7 @@ noun en 1 1: outgrowth | words: arising, attachment, form, joint, might, muscle,
 noun en 1 1: task or | words: executable, program | labels: computing
 noun en 1 1: mark | words: aim, centre, game, players, squails
 verb en 1 1: perform | words: particular, thing | labels: transitive
-verb en 1 1: retrieve; especially | words: classify, computer, data, etc, manipulate, signals, store, techniques, transmit, using | labels: transitive
+verb en 1 1: retrieve | words: classify, computer, data, especially, etc, manipulate, signals, store, techniques, transmit, using | labels: transitive
 verb en 1 1: think | words: accept, assimilate, concept, information, modified, order, perhaps, piece, state | labels: transitive, figurative
 verb en 1 1: develop | words: film, photographic | labels: transitive, photography, film
 verb en 1 1: to take legal proceedings against | labels: transitive, legal
@@ -2159,7 +2159,7 @@ noun en 1 1: journey; journey , | words: circuit, high, made, monarch, official,
 noun en 1 1: onwards ,; advance | words: direction, forwards, movement, objective, specific, towards
 verb en 2 1: move; advance | words: forward, go, proceed | labels: intransitive | opposite: regress
 verb en 2 1: develop | labels: intransitive
-verb en 2 2: improve; to become better or more | words: complete | labels: by extension, intransitive
+verb en 2 2: to become better or more | words: complete | labels: by extension, intransitive
 verb en 2 1: expedite | labels: transitive
 = progression
 sound en 0 /pɹəˈɡɹɛʃn̩/ | RP
@@ -2196,8 +2196,8 @@ sound en 0 /pɹɐʉˈlɒŋ/ | NZ
 sound en 0 [pɹɐʉˈlɔ̟ŋ] | NZ
 verb en 0 1: extend | words: length, space | labels: transitive
 verb en 0 1: lengthen; extend | words: duration, time | labels: transitive | same: draw out
-verb en 0 1: to put off to; postpone | words: distant, put off, time | labels: transitive
-verb en 0 1: to become longer; lengthen | labels: intransitive
+verb en 0 1: to put off to | words: distant, postpone, put off, time | labels: transitive
+verb en 0 1: to become longer | words: lengthen | labels: intransitive
 topics Time
 = prolongation
 sound en 0 /ˌpɹəʊlɒŋˈɡeɪʃən/ | RP
@@ -2276,7 +2276,7 @@ noun en 1 1: façade | words: organ | labels: music
 noun en 1 1:  | of: prospekt
 verb en 1 1: search | words: gold | labels: intransitive
 verb en 1 1: determine | words: are, location, metals, minerals, present | labels: geology, mining
-verb en 2 1: to have or afford; face | words: look, look out, out, view | labels: intransitive
+verb en 2 1: to have or afford | words: face, look, look out, out, view | labels: intransitive
 verb en 2 1: look; view | words: face, towards | labels: transitive
 topics People
 = prospecting
@@ -2332,13 +2332,13 @@ noun en 1 1: process | words: dough, proof, proofing | labels: baking
 verb en 2 1:  | of: proove | form: PAST
 = provide
 sound en 0 /pɹəˈvaɪd/ | 
-verb en 0 1: to make living; earn | words: money, necessities
+verb en 0 1: to make living | words: earn, money, necessities
 verb en 0 1: act | words: prepare
 verb en 0 1: establish; stipulate | words: agreement, condition
 verb en 0 1: to give what is needed | words: basic, desired, especially, need
 verb en 0 1: furnish | words: present, supply | same: afford, treat
 verb en 0 1: to make possible or attainable
-verb en 0 1: appoint; see | words: benefice, ecclesiastical, is, provisor, vacant
+verb en 0 1: appoint | words: benefice, ecclesiastical, is, provisor, see, vacant
 = provides
 sound en 0 /pɹəˈvaɪdz/ | 
 verb en 0 1:  | of: provide | form: PRESENT
@@ -2394,7 +2394,7 @@ verb en 0 1: strike | words: ball, manner, noun, particular, see, sense | labels
 verb en 0 1: draw | words: beer, keg, pump, source | labels: UK
 verb en 0 1: to take swig or | words: drink, mouthful | labels: intransitive
 verb en 0 1: draw | words: lungs, smoke, smoking | labels: intransitive
-verb en 0 1: railroad; leave | words: car, out, pull out, station, yard | labels: rail transportation, US
+verb en 0 1: leave | words: car, out, pull out, station, yard | labels: rail transportation, US
 verb en 0 1: drive | words: direction, particular, place, vehicle | labels: transitive, intransitive, Followed by a preposition or adverb
 verb en 0 1: pull; detain | words: driver, pull over, stop, traffic, traffic stop, vehicle | labels: transitive, law enforcement
 verb en 0 1: repeatedly | words: achieve, desired, order, stretch, stretchy, taffy, texture | labels: cooking, transitive, intransitive
@@ -2493,7 +2493,7 @@ noun en 1 1: end | words: done, exist, is, made | same: end, point
 noun en 1 1: function | words: role
 noun en 1 1: meaning for | words: doing, existing, having, sense | same: meaning
 noun en 1 1: resolution; determination
-verb en 2 1: to have or set as; resolve; intend; plan | words: accomplish, aim, s | labels: transitive
+verb en 2 1: to have or set as | words: accomplish, aim, intend, plan, resolve, s | labels: transitive
 verb en 2 1: to have intention , purpose; intend; mean | words: design | labels: intransitive
 = pursue
 sound en 0 /pəˈsjuː/ | RP
@@ -2542,7 +2542,7 @@ verb en 0 1: discard | words: divest, oneself | labels: transitive, now, formal,
 verb en 0 1: to take large lead | words: competitive, enough, especially, game, guarantee, longer, victory | labels: sports
 verb en 0 1: strike | words: batter, out, strike out | labels: baseball
 verb en 0 1: catch | words: ball, baserunner, fly, fly ball, out, tag, tag out | labels: baseball
-verb en 0 1: hit; see | words: ball, cannot, opponent, passing, passing shot, pickleball, reach, shot, such, way | labels: tennis, pickleball
+verb en 0 1: hit | words: ball, cannot, opponent, passing, passing shot, pickleball, reach, see, shot, such, way | labels: tennis, pickleball
 = put down
 verb en 0 1: insult | words: belittle, demean | labels: idiomatic, transitive | opposite: compliment, talk up
 verb en 0 1: money | words: deposit, pay | labels: banking, commerce, transitive

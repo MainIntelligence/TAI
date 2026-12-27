@@ -38,7 +38,7 @@ verb en 1 1: to make somebody stop sleeping; rouse | words: followed, often, sle
 verb en 1 1: to put in motion or; arouse; excite | words: action | labels: transitive, figurative | same: awaken, rouse
 verb en 1 1: to be excited or roused; to be stirred up from; to be active | words: dormant, inactive, state, torpid | labels: intransitive, figurative | same: quicken, start, startle
 verb en 1 1: watch | words: body, dead, night, sit, up | same: bewake, watch
-verb en 1 1: to be or remain awake; sleep | words: not | same: stay up, watch
+verb en 1 1: to be or remain awake | words: not, sleep | same: stay up, watch
 noun en 2 1: period; in some cultures accompanied by a party or | words: body, buried, collectively, cremate, cremated, death, deceased, effects, etc, is, person, personal, personal effect, s, sorting, through
 noun en 2 1: state; vigil | words: especially, festive, forbearing, purposes, sleep, solemn
 noun en 2 1: group | words: buzzard, buzzards, vultures | labels: collective
@@ -63,10 +63,10 @@ sound en 0 /wɔk/ | Scotland
 sound en 0 /wɔk/ | 
 sound en 0 /wɑk/ | 
 sound en 0 /woːk/ | AU, NZ
-verb en 1 1: move; compare | words: alternately, animals, case, feet, foot, forward, ground, group, least, more, non-human, pair, run, setting, times | labels: intransitive | opposite: run
-verb en 1 1: walk; e; win | words: actually, guilty, walk free | labels: intransitive, colloquial, legal
+verb en 1 1: move | words: alternately, animals, case, compare, feet, foot, forward, ground, group, least, more, non-human, pair, run, setting, times | labels: intransitive | opposite: run
+verb en 1 1: walk; win | words: actually, guilty, walk free | labels: intransitive, colloquial, legal
 verb en 1 1: object | words: missing, stolen | labels: intransitive, colloquial, euphemistic
-verb en 1 1: walk; done | words: appeal, appeals, batsman, believes, field, fielding, given, has, is, matter, off, out, ruled, side, sportsmanship, umpire | labels: intransitive, cricket, of a batsman
+verb en 1 1: walk | words: appeal, appeals, batsman, believes, done, field, fielding, given, has, is, matter, off, out, ruled, side, sportsmanship, umpire | labels: intransitive, cricket, of a batsman
 verb en 1 1: travel | words: distance, walking | labels: transitive
 verb en 1 1: to take for walk | words: accompany | labels: transitive
 verb en 1 1: appear | words: parade | labels: intransitive, with in
@@ -80,9 +80,9 @@ verb en 1 1: operate | words: aircraft, alternation, left, right, throttle, thro
 verb en 1 1: leave | words: resign | labels: intransitive, colloquial
 verb en 1 1: push | words: alongside, oneself, vehicle, walks | labels: transitive
 verb en 1 1: behave; pursue; conduct | words: course, life, oneself | labels: intransitive
-verb en 1 1: to go restlessly about; said | words: dead, expected, person, quiet, remain, sleeping, spirit, such, things | labels: intransitive
+verb en 1 1: to go restlessly about | words: dead, expected, person, quiet, remain, said, sleeping, spirit, such, things | labels: intransitive
 verb en 1 1: move | words: available, check-in, confirmed, day, guest, hotel, is, not, reservation | labels: informal, transitive
-verb en 1 1: tend; walking | words: axially, concentricity, desirable, drill, drill bit, e, eccentricity, feeding, g, may, move, off-center, on-center, radially, reamer, tending, toward, twist, twist drill, undesirable, walks, whether | labels: machining, intransitive, of a tool, such as a drill bit or reamer
+verb en 1 1: tend | words: axially, concentricity, desirable, drill, drill bit, e, eccentricity, feeding, g, may, move, off-center, on-center, radially, reamer, tending, toward, twist, twist drill, undesirable, walking, walks, whether | labels: machining, intransitive, of a tool, such as a drill bit or reamer
 verb en 1 1: pull | words: alternating, fingers, rapid-fire, trigger | labels: paintball
 noun en 2 1: trip | words: made, walking
 noun en 2 1: distance | words: walked
@@ -131,7 +131,7 @@ verb en 1 1: enclose | labels: transitive
 verb en 1 1: use | words: wallhack | labels: video games, slang
 verb en 1 1: wallbang | labels: video games, slang, transitive
 verb en 2 1: boil
-verb en 2 1: water; spring | words: well
+verb en 2 1: water | words: spring, well
 noun en 4 1: knot; knot or | words: end, kind, often, rope, used, wale, wall knot | labels: nautical
 verb en 4 1: to make wall knot | words: end, rope | labels: transitive, nautical
 interjection en 5 1:  | labels: US | of: well
@@ -354,7 +354,7 @@ noun en 0 1: instrument; g; guns , | words: attack, combat, defense, e, gun, hun
 noun en 0 1: instrument or | words: control, exerting, harm, harming, means
 noun en 0 1: tool | words: kind | labels: informal, humorous
 noun en 0 1: idiot ,; incompetent person | words: contemptible, fool, oaf, tool | labels: UK, Ireland, slang, pejorative | same: moron, arse
-noun en 0 1: skilled , | words: awe, capable, competent, person, thing, very, worthy | labels: Australia, slang | same: legend, champion, unit
+noun en 0 1: capable person | words: awe, competent, skilled, thing, very, worthy | labels: Australia, slang | same: legend, champion, unit
 verb en 0 1: equip; arm | labels: transitive
 topics Weapons
 = wear
@@ -371,10 +371,10 @@ sound en 1 /wɜː(ɹ)/ |
 sound en 1 /wɪja(r)/ | 
 verb en 1 1: to have on | words: have on | labels: transitive
 verb en 1 2: carry | words: body, clothing, decoration, equipment, equipped, etc, item, perfume, s | labels: transitive
-verb en 1 2: to have or carry on; maintain | words: consistently, fashion, habitually, manner, particular, person, s | labels: transitive
+verb en 1 2: to have or carry on | words: consistently, fashion, habitually, maintain, manner, particular, person, s | labels: transitive
 verb en 1 2: bear | words: appearance, aspect, display, s | labels: transitive
 verb en 1 1: erode
-verb en 1 2: eat; to cause gradual deterioration; produce | words: attrition, away, change, constant, consume, diminish, eat away, erode, exposure, gradually, through, use
+verb en 1 2: to cause gradual deterioration | words: attrition, away, change, constant, consume, diminish, eat away, erode, exposure, gradually, produce, through, use
 verb en 1 2: undergo; become impaired; be reduced or consumed gradually | words: activity, continued, deterioration, due, gradual, process, use | labels: intransitive, copulative
 verb en 1 2: exhaust | words: expend, fatigue, weary
 verb en 1 2: to cause annoyance , irritation | words: fatigue, phrase, weariness | labels: intransitive, colloquial
@@ -992,7 +992,7 @@ verb en 0 2: add | words: connect, example, nerves, system, wires
 verb en 0 2: connect | words: deeply, else, embed, has, insinuate, insinuated, intimately, involve, is, organization, plugged, political, scene, such, thing
 verb en 0 1: set | words: behaviour, culture, organization, particular, personality, predetermine, s, way | labels: figuratively, usually passive
 verb en 0 1: send | words: formerly, funds, message, monetary, person, predominantly, system, telecommunications, telegraph, through | labels: ambitransitive
-verb en 0 1: to make someone tense or; see | words: adjective, also, psyched, up, wired | labels: slang
+verb en 0 1: to make someone tense or | words: adjective, also, psyched, see, up, wired | labels: slang
 verb en 0 1: install | words: eavesdropping, equipment | labels: slang
 verb en 0 1: snare | words: means, wires
 verb en 0 1: place (ball) | words: prevents, shot, successful, wicket | labels: transitive, croquet
@@ -1066,7 +1066,7 @@ noun en 0 1: member of the subfamily | words: caninae, canine, largest, wild | l
 noun en 0 2: canines | words: appearance, canis, especially, genus, related, resemble | labels: countable
 noun en 0 1: man | words: advance, advances, amorous, makes, women
 noun en 0 1: tone or | words: note, wolf note, wolf tone | labels: music
-noun en 0 1: ravenous ,; especially ,; starvation | words: destructive, person, rapacious, thing, very, want | labels: figurative
+noun en 0 1: destructive person; especially ,; starvation | words: rapacious, ravenous, thing, very, want | labels: figurative
 noun en 0 1: one of the destructive | words: beetles, grain, hairy, larvae, moths, species, usually
 noun en 0 1: white worm | words: granaries, infests, larva, moth, tineid
 noun en 0 1: spider | words: lycosidae, spp, wolf spider
@@ -1271,7 +1271,7 @@ verb en 2 2: behave | words: certain, handle, handled, way | labels: intransitiv
 verb en 2 2: function; act; achieve | words: correctly, design, designed, goal, intended | labels: intransitive
 verb en 2 2: to be appealing; to be approved of | labels: intransitive
 verb en 2 2: to cause to feel; to do unto somebody | words: bad, good, whether | labels: ditransitive, poetic, intransitive
-verb en 2 2: pull; wear; successfully | words: advantage, etc, off, perform, pull off | labels: slang, transitive, intransitive
+verb en 2 2: pull; wear | words: advantage, etc, off, perform, pull off, successfully | labels: slang, transitive, intransitive
 verb en 2 2: perform | words: attitude, confident, drag, drag queen, particularly, queen | labels: LGBT slang, intransitive
 verb en 2 1: to cause to operate , | words: behave, certain, happen, productive, way | labels: transitive
 verb en 2 2: set | words: action | labels: transitive
@@ -1318,7 +1318,7 @@ noun en 0 1: part | words: consisting, distributed, kernel, operating, operating
 noun en 0 1: subdivision | words: consisting, environment, game, levels, series, share, similar, stages, theme, usually | labels: video games
 noun en 0 1: trump or | words: arcana, card, major, major arcana, tarot, twenty-second | labels: tarot
 noun en 0 1: great amount | words: a lot, lot | labels: informal
-verb en 0 1: consider; consider; compare | words: cause, considered, distinction, distinctions, focus, focusing, global, globalize, making, national, perspective, rather, whole | labels: transitive
+verb en 0 1: consider; consider | words: cause, compare, considered, distinction, distinctions, focus, focusing, global, globalize, making, national, perspective, rather, whole | labels: transitive
 verb en 0 1: to make real; to make worldly | labels: transitive
 topics Collectives
 = worn
@@ -1389,7 +1389,7 @@ verb en 0 1: to be author | labels: intransitive
 verb en 0 1: record | words: data, electronically, mechanically | labels: computing, intransitive, with to
 verb en 0 1: fill | words: complete, fill in, using, words | labels: transitive, South Africa, Canada, of an exam, a document, etc.
 verb en 0 1: impress; imprint; engrave | words: durably
-verb en 0 1: to make known by writing; record; prove; used | words: often, own, reflexively, s, testimony, written
+verb en 0 1: to make known by writing; record; prove | words: often, own, reflexively, s, testimony, used, written
 verb en 0 1: sell | words: derivative, option | labels: finance
 verb en 0 1: paint | words: egg, icon, pysanka, religious | labels: chiefly, Eastern Orthodoxy
 noun en 0 1: act or | words: style, writing

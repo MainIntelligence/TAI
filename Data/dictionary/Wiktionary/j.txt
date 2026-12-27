@@ -49,7 +49,7 @@ adjective en 2 1: tired disillusioned; fed up | words: fed up | labels: AU
 noun en 3 1: jackfruit | words: syn
 noun en 4 1: white mango | words: fruit-bearing, plant, plants
 noun en 5 1: run | words: home, home run | labels: slang, baseball
-verb en 5 1: hit (ball); especially (ball) | words: field, hard, home, home run, out, producing, run | labels: transitive, slang, baseball
+verb en 5 1: hit (ball) | words: especially, field, hard, home, home run, out, producing, run | labels: transitive, slang, baseball
 noun en 6 1: pattern | words: appear, column, consecutively, more, note, notes, same, usually, vsrg, where | labels: VSRG | kinds: chordjack, longjack, minijack
 topics Buckwheat family plants, Flags, Jackfish, Male animals, Mulberry family plants, People, Rabbits, Sebastids, Sumac family plants, Tools, Armor, Alcohol production
 = jaw
@@ -118,8 +118,8 @@ noun en 0 1: male mule
 topics Equids, Hybrids, Male animals, Prostitution
 = join
 sound en 0 /ˈd͡ʒɔɪn/ | 
-verb en 0 1: connect; to put together | words: combine | labels: transitive
-verb en 0 1: to come together; meet | labels: intransitive
+verb en 0 1: to put together | words: combine | labels: transitive
+verb en 0 1: to come together | words: meet | labels: intransitive
 verb en 0 1: enter | words: alliance, association, common, purpose, unite | labels: intransitive
 verb en 0 1: start | words: participating, project, working | labels: transitive
 verb en 0 1: to come into company | labels: transitive

@@ -148,7 +148,7 @@ verb en 0 1: trim | words: edger, electric, gas-powered, grass, lawn, margin, me
 verb en 0 1: furnish; construct | words: edging | labels: transitive
 verb en 0 1: furnish; sharpen | words: tool, weapon | labels: transitive
 verb en 0 1: form; enclose | words: border | labels: transitive
-verb en 0 1: to make sharp or keen; incite; exasperate; goad | words: egg, egg on, urge | labels: figurative
+verb en 0 1: to make sharp or keen | words: egg, egg on, exasperate, goad, incite, urge | labels: figurative
 verb en 0 1: intentionally | words: close, extremely, keep, long, orgasm, period, point, stay, time | labels: intransitive, transitive, slang
 verb en 0 1: agitate | words: constant, delay, delays, due, exasperate | labels: transitive, slang, figuratively
 topics Shapes
@@ -281,7 +281,7 @@ sound en 0 /-ˈlɑŋ-/ | GA
 adjective en 0 1: elongated extended lengthened; having long and slender form
 verb en 0 2: to make long or longer; to make elongated; extend | words: example, lengthen, pull, pulling, stretch, stretching | same: draw out, prolong, stretch
 verb en 0 2: to become long or longer; to become elongated | words: being, example, pulled, stretched
-verb en 0 2: plant; grow; also , to have | words: form, long, part, slender, tapering | labels: botany
+verb en 0 2: grow | words: also, form, long, part, slender, tapering | labels: botany
 = elongated
 sound en 0 /i.ˈlɑŋ.ɡeɪ.dɪd/ | US
 adjective en 0 1: extensive in length | words: distance, physical, time
@@ -428,7 +428,7 @@ sound en 0 /eˈnərd͡ʒiː/ | India
 sound en 0 [e̞ˈnɐɾd͡ʒiˑ] | rhotic
 sound en 0 [e̞ˈnɜːd͡ʒiˑ] | non-rhotic
 noun en 0 1: impetus | words: activity, motion
-noun en 0 1: do work | words: capacity | same: pep, vigor, vim, vitality
+noun en 0 1: capacity to | words: work | same: pep, vigor, vim, vitality
 noun en 0 1: quantity | words: ability, denotes, dimensioned, distance, distance², equivalent, is, mass, measured, ml², time, time², t², unit, work, × | labels: physics
 noun en 0 1: intangible ,; mood or | words: age, believed, can, characterized, either, emanate, force, group, habit, human, interaction, interactions, is, modifiable, negative, new, new age, person, place, positive, preserve, preserved, religions, shared, thing, transfer, transferred, usually
 noun en 0 1: actions and; aspect of | words: action, affect, apprehend, apprehended, beings, can, entity, entity’s, external, influence, influences, internal, is, made, manifest, nature, opposed, ousia, resulting, wider, world | labels: Eastern Orthodoxy, theology, often, in the plural
@@ -501,12 +501,12 @@ verb en 0 1: type; input | words: computer | labels: transitive
 verb en 0 1: record | words: account, etc, ledger | labels: transitive
 verb en 0 1: to come on to | words: actor, come on, performance, stage | labels: intransitive, of an actor
 verb en 0 2: used | words: appears, character, direction, name, preceding, stage, stage direction, usually | labels: theatre, intransitive, of an actor
-verb en 0 2: used; enter | words: direction, enter the picture, manner, picture, relevant, stage, stage direction | labels: figurative, intransitive, of an actor
+verb en 0 2: enter | words: direction, enter the picture, manner, picture, relevant, stage, stage direction | labels: figurative, intransitive, of an actor
 verb en 0 1: to become party to | words: agreement, etc, treaty | labels: intransitive, law
 verb en 0 1: to become effective; to come into effect | labels: law, intransitive
 verb en 0 1: to go into or upon | words: actual, lands, possession | labels: legal
 verb en 0 1: place; to put upon record in | words: court, form, order, proper, regular, usually, writing | labels: transitive, legal
-verb en 0 1: to make report of at; submit; see | words: cargo, custom, custom house, customs, duties, entry, estimating, goods, house, imported, invoices, officer, original, proper, statement, vessel
+verb en 0 1: to make report of at; submit | words: cargo, custom, custom house, customs, duties, entry, estimating, goods, house, imported, invoices, officer, original, proper, see, statement, vessel
 verb en 0 1: deposit (book picture) | words: copyright, description, etc, map, title
 verb en 0 1: begin (job); undertake; to take up | words: activity, regular, take up | labels: intransitive, formal
 noun en 0 1: action; entering | words: instance
@@ -577,7 +577,7 @@ sound en 0 [əˈkʰwɪp] | weak vowel
 verb en 0 1: supply; provide | words: action, carry, e, g, munitions, necessary, order, out, provisions, rigging, specific, task, weapons | labels: transitive
 verb en 0 1: dress; array; clothe | words: dress up, up | labels: transitive
 verb en 0 1: prepare | words: skill | labels: transitive
-verb en 0 1: equip; to bring into active use | words: equipment, item, oneself | labels: transitive, gaming
+verb en 0 1: to bring into active use | words: equipment, item, oneself | labels: transitive, gaming
 noun en 0 1:  | words: carried, character, game | labels: gaming, slang
 = equipment
 sound en 0 /ɪˈkwɪpmənt/ | non-weak vowel
@@ -785,7 +785,7 @@ sound en 0 /ɪɡˈzɪst/ | non-weak vowel
 sound en 0 [ɪɡˈzɪst] | non-weak vowel
 sound en 0 /əɡˈzɪst/ | weak vowel
 sound en 0 [əɡˈzɪst] | weak vowel
-verb en 0 1: be; have existence; have being or reality | labels: intransitive, stative
+verb en 0 1: be | words: existence, reality | labels: intransitive, stative
 = expect
 sound en 0 /ɪkˈspɛkt/ | 
 sound en 0 /ɛkˈspɛkt/ | 
@@ -818,7 +818,7 @@ noun en 0 1: collection | words: activities, activity, event, gather, group, ind
 noun en 0 1: gathered | words: knowledge, thus | labels: uncountable
 noun en 0 1: offering | words: business, customer, focus, interact, interacts, is, major, only, opposed, outcome, product, service, throughout, transaction, way | labels: corporate
 noun en 0 1:  | labels: gaming, originally, RPG | of: experience points
-verb en 0 1: observe; undergo; perform | words: actions, alter, certain, contribute, events, feeling, knowledge, may, opinions, process, s, skills | labels: transitive
+verb en 0 1: observe | words: actions, alter, certain, contribute, events, feeling, knowledge, may, opinions, perform, process, s, skills, undergo | labels: transitive
 = expert
 sound en 0 /ˈɛk.spɜːt/ | RP
 sound en 0 /ɪkˈspɜːt/ | RP
@@ -864,7 +864,7 @@ noun en 1 1: sent; courier | words: errand, messenger, special
 noun en 1 1: office | words: express office
 noun en 1 1: that which is sent by an express messenger | words: message
 adverb en 1 1: moving or operating quickly as train not making | words: local, stops
-verb en 2 1: convey; to make known or explicit | words: communicate | labels: transitive | same: outspeak, utter
+verb en 2 1: to make known or explicit | words: communicate | labels: transitive | same: outspeak, utter
 verb en 2 1: press (milk) | words: especially, out, said, squeeze | labels: transitive
 verb en 2 1: translate | words: messenger, messenger rna, protein, rna | labels: biochemistry
 verb en 2 1: transcribe | words: acid, deoxyribonucleic, deoxyribonucleic acid, messenger, rna | labels: biochemistry
@@ -894,7 +894,7 @@ verb en 0 1: straighten | words: limb | labels: transitive
 verb en 0 1: bestow; offer; impart; apply | labels: transitive
 verb en 0 1: increase | words: additions, adulterating, quantity, weakening
 verb en 0 1: value; assign | words: debt, extent, lands, satisfaction, taken, writ | labels: UK, legal
-verb en 0 1: class; to be extension or | words: abstract, based, more, prototype, subtype | labels: object-oriented programming | same: inherit
+verb en 0 1: to be extension or | words: abstract, based, more, prototype, subtype | labels: object-oriented programming | same: inherit
 verb en 0 1: reenlist | words: further, period | labels: intransitive, US, military
 noun en 0 1:  | of: extent
 = extent

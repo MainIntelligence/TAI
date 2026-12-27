@@ -10,7 +10,7 @@ noun en 1 1: period | words: birth, give birth, gives, person, time, time period
 noun en 1 1: pitching or | words: pitch, result, results, rigging, strain, straining, timber, timbers, toss, tossing, vessel | labels: nautical
 verb en 2 1: toil | words: work | labels: intransitive | same: grind
 verb en 2 1: belabour | words: debate, emphasise, etc, expand, point, upon | labels: transitive
-verb en 2 1: to be oppressed with difficulties; to do one's work under; move | words: against, burden, conditions, disease, especially, hard, opposition, s, slowly, wearisome
+verb en 2 1: to be oppressed with difficulties; to do one's work under | words: against, burden, conditions, disease, especially, hard, move, opposition, s, slowly, wearisome
 verb en 2 1: suffer | words: childbirth, pangs
 verb en 2 1: pitch | words: heavily, roll, sea, ship, turbulent | labels: nautical
 topics Work
@@ -209,8 +209,8 @@ noun en 0 1: expression; sound; laughter | words: heard, human, laughing, mirth,
 noun en 0 1: something | words: mirth, provokes, scorn
 noun en 0 1: cackle | words: human, hyena, made, resembling
 noun en 0 1: person | words: fun | labels: Britain, NZ, colloquial
-verb en 0 1: show; peculiar; indulge | words: accompanied, chest, chuckling, closure, derision, disbelief, embarrassment, emission, etc, excitement, explosive, eye, eyes, face, glee, joy, laughter, lighting, mirth, movement, muscle, muscles, satisfaction, sound, sounds, throat, up, usually | labels: intransitive | opposite: cry, weep
-verb en 0 1: hyena; cackle | words: human, resembles, way | labels: intransitive
+verb en 0 1: show; indulge | words: accompanied, chest, chuckling, closure, derision, disbelief, embarrassment, emission, etc, excitement, explosive, eye, eyes, face, glee, joy, laughter, lighting, mirth, movement, muscle, muscles, peculiar, satisfaction, sound, sounds, throat, up, usually | labels: intransitive | opposite: cry, weep
+verb en 0 1: cackle | words: human, resembles, way | labels: intransitive
 verb en 0 1: to make object of; to make fun of; deride; mock | words: laughter, ridicule | labels: intransitive, followed by "at"
 verb en 0 1: affect | words: influence, laughter, means, ridicule | labels: transitive
 verb en 0 1: express | words: laughter, utter | labels: transitive
@@ -329,7 +329,7 @@ noun en 0 1: one of a pinion | words: especially, small, tooth
 noun en 0 1: cannabis | labels: slang, uncountable
 noun en 0 1: person | words: canadian | labels: 4chan, internet slang, humorous, sometimes pejorative, plural leafs
 noun en 0 1: value; category | words: cpuid, different, eax, information, instruction, particular, processor, program, register, represents, returned, runs | labels: programming, x86
-verb en 0 1: produce; put forth foliage | words: leaves | labels: intransitive
+verb en 0 1: produce | words: foliage, forth, leaves | labels: intransitive
 verb en 0 1: divide | words: leaves, separate, vegetable | labels: transitive
 topics Plant anatomy
 = leap
@@ -391,7 +391,7 @@ noun en 1 1: action | words: attempting, ball, batsman, not, play | labels: cric
 noun en 1 1: arrangement | words: balls, determines, either, good, has, is, made, may, next, ones, only, opponent, options, play, player, poor, remains, same, shooter, shot, whether, — | labels: billiards
 noun en 1 1: remaining | words: player, rack, s, tile, tiles, turn | labels: Scrabble
 noun en 2 1: permission to; time | words: absent, away, s, work | same: annual leave, holiday
-verb en 3 1: to give leave to; allow; permit; let | words: grant | labels: transitive
+verb en 3 1: to give leave to | words: allow, grant, let, permit | labels: transitive
 = leg
 sound en 1 /lɛɡ/ | RP, GA, CA
 sound en 1 /leɡ/ | AU, NZ
@@ -520,7 +520,7 @@ verb en 1 1: allow | words: not, prevent | labels: transitive
 verb en 1 1: allow; disturb; leave | words: alone, interference, leave alone, meddle, not | labels: transitive
 verb en 1 1: allow | words: fluid, release | labels: transitive
 verb en 1 1: allow | words: etc, exchange, possession, property, rent | labels: transitive, chiefly, British
-verb en 1 1: to give , grant ,; often with out | words: assign, contract, privilege, work | labels: transitive
+verb en 1 1: to give , grant , | words: assign, contract, often, out, privilege, work | labels: transitive
 verb en 1 1: used | words: construction, first, imperative, introduce, person, third, verb | labels: auxiliary, transitive
 noun en 1 1: allowing of; in exchange for rent | words: etc, possession, property
 noun en 2 1: caused | words: ball, falls, hindrance, legally, net, only, serve | labels: tennis
@@ -607,12 +607,12 @@ sound en 0 /laɪ/ |
 verb en 1 1: rest | words: horizontal, position, surface | labels: intransitive
 verb en 1 1: to be placed or situated | words: place, situate | labels: intransitive
 verb en 1 1: abide; remain; to be in certain | words: condition, longer, shorter, state, time | labels: intransitive, copulative
-verb en 1 1: used; to be or exist; belong; to have abiding place | words: abide, consist, pertain
-verb en 1 1: used; to have sexual relations with
-verb en 1 1: used; to be incumbent; to be responsibility of | words: person, upon
+verb en 1 1: to be or exist; belong; to have abiding place | words: abide, consist, pertain
+verb en 1 1: to have sexual relations with
+verb en 1 1: to be incumbent; to be responsibility of | words: person, upon
 verb en 1 1: to be still or quiet | words: down, lying, rest
 verb en 1 1: to be sustainable; to be capable of being | words: maintain, maintained | labels: legal
-noun en 1 1: conditions surrounding the ball | words: condition, is, strike, terrain | labels: golf
+noun en 1 1: terrain and | words: ball, condition, conditions, is, strike, surrounding | labels: golf
 noun en 1 1: terrain and | words: condition, conditions, disc, is, surrounding, throw | labels: disc golf
 noun en 1 1: position | words: fetus, womb | labels: medicine
 noun en 1 1: manner; position | words: lying, relative
@@ -682,9 +682,9 @@ verb en 1 1: remove | words: ban, etc, restriction | labels: transitive
 verb en 1 1: alleviate | words: etc, lighten, pressure, stress, tension | labels: transitive
 verb en 1 1: lift; weight-lift | words: weights | labels: informal, intransitive
 verb en 1 1: to try to raise something; exert | words: bearing, raising, strength
-verb en 1 1: elevate; often with up | words: condition, etc, improve, rank
+verb en 1 1: elevate | words: condition, etc, improve, often, rank, up
 verb en 1 1: collect; raise | words: due, moneys
-verb en 1 1: given; produce | words: cf, circ, e, f, factor through, factors, g, h, morphism, morphisms, n, same, such, target, through | labels: category theory, transitive
+verb en 1 1: produce | words: cf, circ, e, f, factor through, factors, g, h, morphism, morphisms, n, same, such, target, through | labels: category theory, transitive
 verb en 1 2: transform (function) | words: context, corresponding, different | labels: programming, category theory, transitive
 verb en 1 1: buy | words: asset, offered, previously, sale, security | labels: finance
 verb en 1 1: to take off existing | words: hound, hounds, move, scent, spot | labels: hunting, transitive
@@ -795,14 +795,14 @@ sound en 0 /lɔɪ̯k/ | Dublin
 sound en 0 /lʌɪk/ | CA, Scotland
 sound en 0 [ləi̯k] | CA, Scotland
 sound en 0 /lɑɪ̯k/ | Australia
-verb en 1 1: enjoy; favor; be in favor of | words: pleased | opposite: dislike, hate, mislike, disapprove
+verb en 1 1: enjoy | words: favor, pleased | opposite: dislike, hate, mislike, disapprove
 verb en 1 1: prefer | words: action, activity, habit, maintain, regular
 verb en 1 1: find; prefer; to have mild romantic feelings | words: attractive, company | opposite: dislike, hate, mislike | same: fancy, enjoy, love
-verb en 1 1: want; see | words: also, desire, would, would like | labels: with 'would' and in certain other phrases
+verb en 1 1: want | words: also, desire, see, would, would like | labels: with 'would' and in certain other phrases
 verb en 1 1: show | words: approval, internet, marking, posted, support, vote | labels: Internet, social media, transitive
 verb en 1 1: inanimate | words: objects
 verb en 1 2: to be prone to | labels: informal, personification
-verb en 1 2: computer; tolerate; accept | words: input, system | labels: informal, usually in the negative
+verb en 1 2: tolerate; accept | words: input, system | labels: informal, usually in the negative
 noun en 1 1: something | words: likes, person, prefers | labels: chiefly, in the plural | opposite: dislike, pet hate, pet peeve | same: favorite, preference
 noun en 1 1: support | words: approval, enjoyment, individual, internet, posted, showing, vote | labels: internet
 adjective en 2 1: similar
@@ -857,7 +857,7 @@ noun en 1 1: group | words: depart, first, handicap, race, riders | labels: cycl
 noun en 1 1: person | words: astounding, etc, exasperating, intolerable, is | labels: colloquial, as "the limit"
 noun en 1 1:  | labels: music | of: harmonic limit
 adjective en 1 1: being fixed limit game | words: fixed limit | labels: poker
-verb en 2 1: restrict; circumscribe; allow | words: beyond, bound, boundaries, certain, not, set | labels: transitive | opposite: expand, release | same: check, straiten
+verb en 2 1: restrict; circumscribe | words: allow, beyond, bound, boundaries, certain, not, set | labels: transitive | opposite: expand, release | same: check, straiten
 verb en 2 1: to have limit in | words: particular, set | labels: mathematics, intransitive
 topics Calculus
 = line
@@ -926,7 +926,7 @@ verb en 1 1: place; strengthen; fortify | words: adding, along, defense, persons
 verb en 1 1: form | words: along | labels: transitive
 verb en 1 1: mark; cover | words: lines | labels: transitive
 verb en 1 1: align (more) | words: direct, onto, particular, switch, switches, track, train | labels: railroading
-verb en 1 1: hit; hit; compare | words: caught, drive, fly, ground, is, line drive, out | labels: intransitive, baseball
+verb en 1 1: hit; hit | words: caught, compare, drive, fly, ground, is, line drive, out | labels: intransitive, baseball
 verb en 1 1: track | words: bees, flight, follow, following, nest, wild | labels: transitive
 verb en 1 1: measure | labels: transitive
 noun en 2 1: group | words: born, certain, liner, liners, people, year | labels: South Korean idol fandom
@@ -1122,7 +1122,7 @@ sound en 0 /lɵˈkeʈ/ | Indic
 verb en 0 1: place; set | words: particular, position, spot | labels: transitive
 verb en 0 1: find | words: is, located, out, where | labels: transitive
 verb en 0 1: designate; define | words: descriptive, designation, limits, may, need, not, note, place, prescriptive, purely, site | labels: transitive | same: site
-verb en 0 1: place; to take up one's residence; settle | words: oneself, s | labels: intransitive, colloquial
+verb en 0 1: to take up one's residence | words: oneself, s, settle | labels: intransitive, colloquial
 = location
 sound en 0 /ləʊˈkeɪʃən/ | RP
 sound en 0 /loʊˈkeɪʃən/ | GenAm
@@ -1362,7 +1362,7 @@ noun en 1 1:  | of: Love
 noun en 1 1: plant , | words: climb, climbing
 verb en 2 1: to have strong affection | labels: usually, transitive, sometimes, intransitive, stative | opposite: hate, despise, fear
 verb en 2 1: need | words: thrive | labels: transitive
-verb en 2 1: to be strongly inclined towards; emphatic | words: form, like | labels: transitive
+verb en 2 1: to be strongly inclined towards | words: emphatic, form, like | labels: transitive
 verb en 2 1: seek | words: care, dedicated, deeply, good, honor | labels: usually, transitive, sometimes, intransitive
 verb en 2 1: derive | words: delight, fact, situation | labels: transitive, sometimes, ironic
 verb en 2 1:  | labels: internet | of: heart
@@ -1401,8 +1401,8 @@ verb en 1 1: reduce | words: height | labels: transitive
 verb en 1 1: depress | words: direction | labels: transitive
 verb en 1 1: to make less elevated | labels: transitive
 verb en 1 1: reduce; , of | words: degree, etc, intensity, strength | labels: transitive
-verb en 1 1: to bring down; humble | labels: transitive
-verb en 1 1: humble; to do something considers | words: beneath, dignity, oneself, s | labels: reflexive | same: descend
+verb en 1 1: to bring down | words: humble | labels: transitive
+verb en 1 1: to do something considers | words: beneath, dignity, oneself, s | labels: reflexive | same: descend
 verb en 1 1: reduce | words: amount, etc, value | labels: transitive
 verb en 1 1: fall; sink; grow; diminish | words: decrease, less | labels: intransitive
 verb en 1 1: decrease | words: amount, etc, value | labels: intransitive

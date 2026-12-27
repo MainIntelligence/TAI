@@ -91,7 +91,7 @@ sound en 0 /əˈkɛː/ | Humberside, Teesside, square-nurse
 sound en 0 /əˈkɜː(ɹ)/ | Lancashire, square-nurse
 verb en 0 1: happen | words: place, take place | labels: intransitive | same: belimp, betide, betime, come to pass, happen, take place
 verb en 0 1: present | words: offer | labels: intransitive | same: appear, arise, come up
-verb en 0 1: to come or be presented; suggest | words: mind, present | labels: impersonal | same: hit
+verb en 0 1: to come or be presented | words: mind, present, suggest | labels: impersonal | same: hit
 verb en 0 1: to be present or found | labels: intransitive, sciences
 = occurrence
 sound en 0 /əˈkʌɹ.əns/ | RP
@@ -435,7 +435,7 @@ verb en 0 2: enter | words: begin, upon | labels: transitive
 verb en 0 2: start (program) | words: application, especially, interface, running, screen-based | labels: computing, transitive, intransitive
 verb en 0 2: begin | words: batsman, batsmen, first, innings, s, side | labels: intransitive, cricket
 verb en 0 2: bet | words: betting, game, has, particular, player, poker, round | labels: intransitive, poker
-verb en 0 1: to make open relationship; e; possible | words: additional, marriage, open marriage, open relationship, relationships | labels: transitive
+verb en 0 1: to make open relationship | words: additional, e, marriage, open marriage, open relationship, possible, relationships | labels: transitive
 noun en 0 1: open or; location | words: exposed, space, unobstructed | labels: in the definite
 noun en 0 1: knowledge; view | words: full, public, scrutiny | labels: in the definite
 noun en 0 1: defect | words: circuit, current, electrical, flowing, preventing | labels: electronics
@@ -469,7 +469,7 @@ sound en 0 /ˈɒpəɹeɪt/ | RP
 sound en 0 /ˈɑpəɹeɪt/ | GA
 verb en 0 1: perform; exert; act | words: labour, mechanical, physical, power, strength, work | labels: transitive, intransitive
 verb en 0 1: produce | words: effect | labels: intransitive
-verb en 0 2: produce; issue; especially | words: appropriate, designed, effect, human, nature, physical, result, system | labels: intransitive
+verb en 0 2: produce; issue | words: appropriate, designed, effect, especially, human, nature, physical, result, system | labels: intransitive
 verb en 0 2: act; exert | words: effect, influence, mind, moral, power, produce | labels: intransitive
 verb en 0 1: to bring about as; cause | words: bring about, effect | labels: transitive
 verb en 0 1: perform | words: act, amputation, body, etc, health, human, instruments, lithotomy, manner, manual, methodical, restore, soundness, upon, usually, view | labels: medicine, transitive, intransitive
