@@ -1687,5 +1687,20 @@ OPEN DOINGS (branch open-doings, 2026-12-26): done
  PROBLEM: stories read by Wiktionary first (kept entries): 110 of 116 right. Two are missed (what did the robber girl give Gerda? the nests' moral); the
   rest say it otherwise (kids, yeah: words an entry marks informal change how it talks; Gerda's empathetic tears)
  PROBLEM: some words are still placed oddly by their entries: an act under a product, a habitation under an act
- PROBLEM: opposites end a state only where effects are worked out; the dog is asleep, then awake: both are still answered yes
+ [x] opposites end a state: the dog is asleep, then awake (MEANINGS AND OPPOSITES)
  PROBLEM: a clothes is said for clothes (What is empathetic when a clothes is empathetic?)
+
+MEANINGS AND OPPOSITES (branch meanings-and-opposites, 2026-12-27): done
+ [x] MEANINGS WEIGHED (TAI.h PLACING WORDS: Weighed, Bears): an entry's order is the order looked at; which is meant goes by how usual it is, words
+     and kinds said near it, whether its subject is being talked about, and labels (old, slang). A clearly likelier meaning that leads nowhere known
+     goes under thing, not to an odd one further down (CLEAR). Tai::WhyMeant, ./tai -why-meant WORD TEXT says why
+ [x] why odd ones were chosen: any shared word counted the same, so a long story favored whatever meaning had the most words; meanings of a
+     subject no one was talking about weren't held back
+ [x] which of WordNet's meanings a definition is, is kept (prop sense), so what's under it is judged right (matter: physical)
+ [x] an adjective before its noun is judged by the noun, as after is (warm tears: not empathetic). Parser.h LessThanRivals
+ [x] OPPOSITES (World.h): one or the other (awake, asleep; open, closed) or with a middle (hot, cold): Tai::OneOrOther. Not asleep is awake, not
+     hot isn't cold, a stone is neither. A newer state ends the older one; closing leaves a thing closed
+ [x] ANY NOUN BEFORE A NOUN (World.h NounBefore, InferLike; types.txt thing N|mod:N): a robber girl is probably a robber, and does what robbers do;
+     a stone house is a house of stone
+ PROBLEM: 18 of the 199 graded words in the stories are still placed oddly (act: a statute; cold: the illness; tissue: a fabric)
+ PROBLEM: what's said not to be so right after it was said is asked about as a contradiction, not taken as a change

@@ -1143,3 +1143,28 @@ reply: is C valid C? => Yes.
 reply: some dogs are pets. dogs bark. which pets bark? => A dog.
 //C is still a letter in a formula
 notate: C = A + B => C = A + B
+
+//Opposites (World.h OPPOSITES): absolute ones are one or the other, of what can be either; scaled ones may be neither; told later, a state
+//replaces its opposite, and so does an act that leaves it
+read: the dog is asleep. is the dog awake? => No, the dog is not awake.
+read: the dog is not asleep. is the dog awake? why is the dog awake? => Yes, the dog is awake. The dog is awake because the dog is not asleep and a dog is asleep or awake.
+read: the dog is asleep. the dog is awake. is the dog asleep? was the dog asleep? => No, the dog is not asleep. Yes, the dog was asleep.
+read: the stone is not asleep. is the stone awake? => I do not know.
+read: the dog is alive. is the dog dead? => No, the dog is not dead.
+read: the dog is not alive. is the dog dead? => Yes, the dog is dead.
+read: the soup is hot. is the soup cold? => No, the soup is not cold.
+read: the soup is not hot. is the soup cold? => I do not know.
+read: the soup is hot. the soup is cold. is the soup hot? was the soup hot? => No, the soup is not hot. Yes, the soup was hot.
+read: the problem is not easy. is the problem difficult? => I do not know.
+read: John is not married. is John unmarried? => Yes, John is unmarried.
+read: the door is not open. is the door closed? => Yes, the door is closed.
+read: the door was open. John closed the door. is the door open? is the door closed? => No, the door is not open. Yes, the door is closed.
+read: John opened the door. is the door closed? is the door open? => No, the door is not closed. Yes, the door is open.
+read: if an animal is not awake, it is quiet. the dog is asleep. is the dog quiet? => Yes, the dog is quiet.
+
+//Any noun before a noun says what it's like (World.h NounBefore, InferLike)
+read: a robber girl laughed. a farmer girl cried. which girl laughed? who cried? did the farmer girl laugh? => The robber girl. The farmer girl. I do not know.
+read: a robber girl laughed. is the girl a robber? => The girl is probably a robber.
+read: robbers steal. a robber girl laughed. does the girl steal? why does the girl steal? => The girl probably steals. The girl probably steals because the girl is a robber girl and most robber girls steal.
+read: a stone house fell. is the house of stone? => Yes, the house is of stone.
+read: a boy saw a stone house and a straw house. the stone house fell. did the straw house fall? which house fell? => I do not know. The stone house.

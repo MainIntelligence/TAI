@@ -780,7 +780,8 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
         for (const Reading& r : m.Hear("", with)) { for (uint32_t x : r.terms) { got += (got.empty() ? "" : " ") + TermStr(x); } }
       }
       else if (what == "hear") { for (const std::string& r : m.Reply(with)) { got += (got.empty() ? "" : " ") + r; } }
-      else if (what == "opposite") { std::stringstream ss(with); std::string a, b; ss >> a >> b; got = m.Opposite(a, b) ? "yes" : "no"; }
+      else if (what == "whymeant") { m.Settle(); for (const std::string& x : m.WhyMeant(with)) { got += (got.empty() ? "" : "; ") + x; } }
+      else if (what == "opposite") { std::stringstream ss(with); std::string a, b; ss >> a >> b; got = m.OneOrOther(a, b) ? "yes, one or the other" : m.Opposite(a, b) ? "yes" : "no"; }
       else if (what == "arrive") { for (const std::string& r : m.Settle()) { got += (got.empty() ? "" : " ") + r; } }
       else if (what == "isa") { std::string why; const std::vector<uint32_t> ns = m.Senses(with); for (uint32_t x : ns) { got += got.empty() ? "" : "; "; for (uint32_t q = tree.senses[x].node, k = 0; q && k < 3; q = tree.nodes[q].parent, k++) { got += (k ? " > " : "") + tree.Name(q); } } if (got.empty()) { got = "nothing"; } }
       else if (what == "world") { got = m.Recount(); }
@@ -2310,6 +2311,14 @@ int main(int argc, char** argv) {
     else if (a == "-meanings" && i + 1 < argc) {  //-meanings TEXT: which meaning each word is taken in
       tai.curious = true;
       for (const std::string& l : tai.Meanings(argv[++i])) { std::cout << l << "\n"; }
+      if (i + 1 == argc) { return 0; }
+    }
+    else if (a == "-why-meant" && i + 2 < argc) {  //-why-meant WORD TEXT: TEXT heard, why WORD was taken as it was: each meaning weighed
+      tai.curious = true;
+      const std::string w = argv[++i];
+      tai.Reply(argv[++i]);
+      tai.Settle();
+      for (const std::string& l : tai.WhyMeant(w)) { std::cout << l << "\n"; }
       if (i + 1 == argc) { return 0; }
     }
     else if (a == "-narrowed" && i + 1 < argc) {  //-narrowed TEXT: words placed better by what TEXT tells
