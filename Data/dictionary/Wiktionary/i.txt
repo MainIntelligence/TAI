@@ -286,6 +286,10 @@ topics Insects
 = insects
 sound en 0 /ˈɪnsɛkts/ | 
 noun en 0 1:  | of: insect | form: PLURAL
+= instructor
+sound en 0 /ɪnˈstɹʌktɚ/ | GA
+noun en 0 1: one who; teacher | words: instruct, instructs
+topics Occupations, People
 = instrument
 sound en 0 /ˈɪnstɹəmənt/ | 
 sound en 0 /ˈɪnstɹʊmənt/ | 

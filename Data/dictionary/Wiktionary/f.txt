@@ -1294,6 +1294,11 @@ adjective en 5 1: well dressed smart in appearance; in style cool | words: dress
 adjective en 5 1: beautiful; displaying physical beauty | labels: slang
 noun en 7 1:  | of: vly
 topics Appearance, Carriages, Clothing, Dances, Dipterans, Flags
+= flytrap
+noun en 0 1: trap to | words: built, catch, fly
+noun en 0 1: flytrap , | words: insectivorous, plant, venus, venus flytrap
+noun en 0 1: contrivance | words: catches, insects, pitcher, pitchers, plant, such, tentacle, tentacles | labels: botany
+noun en 0 1: dogbane | words: spreading
 = focus
 sound en 0 /ˈfəʊ̯.kəs/ | RP
 sound en 0 /ˈfoʊ̯.kəs/ | GA, [[w:Standard Canadian English Standard Canadian]]
@@ -1452,6 +1457,10 @@ verb en 0 1: renew | words: etc, stocking
 verb en 0 1: sum; sometimes with up | words: column, numbers
 verb en 0 1: spread | words: allow, dry, out, sod, sods, spread out, stack, stack up, turf, up | labels: Ireland, transitive
 topics Animal body parts, Units of measure, Plant anatomy
+= footwear
+sound en 0 /ˈfʊtwɛə(ɹ)/ | 
+noun en 0 1: accesories or; shoe , | words: clothing, etc, foot, is, sandal, worn | same: feetwear, footgear | kinds: accessory, clothing
+topics Clothing, Footwear
 = force
 sound en 0 /fɔːs/ | RP
 sound en 0 /foːs/ | SSB, AU, NZ

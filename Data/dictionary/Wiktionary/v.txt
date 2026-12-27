@@ -1,3 +1,7 @@
+= Venus flytrap
+noun en 0 1: plant | words: alight, alights, bordered, carolina, close, hairs, hinge, hinged, insect, insectivorous, leaves, north, north carolina, savanna, savannas, south, south carolina, stiff | same: tipitiwitchet, dionaea
+noun en 0 1: trap | words: barbed, kind, used, vietnam, vietnam war, war
+topics Carnivorous plants, Caryophyllales order plants
 = vagina
 sound en 0 /vəˈdʒaɪ.nə/ | 
 noun en 0 1: organ | words: birth, cervix, consisting, copulation, female, found, mammal, mammals, passage, sex, sex organ, therian, uterus, vestibule, vulval, vulval vestibule | labels: anatomy | kinds: internal genitalia, Müllerian duct, paramesonephric duct, urogenital sinus

@@ -423,6 +423,9 @@ noun en 0 1: extension | words: line, ruffling, stitch | labels: sewing
 noun en 0 1: end | words: brick, is, outward, presented, stone | labels: masonry
 noun en 0 1: strip | words: attaching, end, flag, halyard, hoist, material, used | labels: flags
 topics Flags
+= headwear
+sound en 0 /ˈhɛdˌweə(ɹ)/ | 
+noun en 0 1: clothing or | words: head, items, worn | labels: headwear | same: headgear, headdress | kinds: clothing
 = hear
 sound en 0 /ˈhɪə/ | RP
 sound en 0 /ˈhɪɚ/ | GA, CA

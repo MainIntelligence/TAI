@@ -746,7 +746,7 @@ struct Tai {
        PROBLEM: only pairs its dictionary has: a source isn't asked for the pair yet */
   static constexpr int TWO_FAR = 5;  //words an object between them may have
   //Kinds of what word may name, all the way up but the topmost: chemise: shirt, garment, clothing ..., folder, book
-  std::set<std::string> KindNames(const std::string& word) {
+  std::set<std::string> KindNames(const std::string& word, int deep = 0) {  //deep: so many pages from the word: a shoe is footwear, that's clothing
     std::set<std::string> out;
     if (const std::vector<uint32_t> ss = tree.WordSenses(Lower(word), language); !ss.empty() && std::ranges::none_of(ss, [](uint32_t s) { return tree.BranchNode(tree.senses[s].node) == CORE(noun); })) { return out; }  //first: when, no thing it's done to
     for (const Analysis& a : lex.Analyze(Lower(word))) {
@@ -768,11 +768,13 @@ struct Tai {
         if (m.lang != "en" || PartNode(m.part) != CORE(noun) || !m.forms.empty()) { continue; }
         n++;
         for (const std::string& x : m.over) { out.insert(Lower(x)); }
+        for (const std::string& x : m.labels) { for (Source1* s : WordSources()) { if (s->name == e->source && s->LabelOf(x).empty()) { out.insert(Lower(x)); } } }  //its subject: clothing
         if (const std::vector<std::string> ways = Gist::Ways(m.text); !ways.empty()) { const Gist g = Gist::Of(ways[0], CORE(noun)); if (!g.word.empty()) { out.insert(g.word); } if (!g.lacks.empty()) { out.insert(g.lacks); } }
         for (uint32_t k = KindSaid(m, CORE(noun)); k && k != CORE(thing) && k != CORE(noun); k = tree.nodes[k].parent) { out.insert(Lower(tree.Name(k))); }
       }
       if (e) { for (const std::string& x : e->topics) { out.insert(Lower(x)); for (const auto& [stem, f] : lex.Unending(Lower(x))) { if (f == "PLURAL") { out.insert(stem); } } } }
     }
+    if (deep < 2) { for (const std::string& w : std::set<std::string>(out)) { if (!as.contains(w) && Matters(w) && tree.WordSenses(w, language).empty() && Have(w)) { out.merge(KindNames(w, deep + 1)); } } }
     return out;
   }
   //Those of names that text speaks of
@@ -809,7 +811,7 @@ struct Tai {
       std::set<std::string> kinds;  //of the thing it's done to: between them, or right after; or what it was done to, said before (the hat was put on)
       const auto being = [&](int k) { return k >= 0 && std::ranges::any_of(lex.Analyze(Lower(sen[k])), [](const Analysis& a) { return a.need == "verb" && std::ranges::any_of(tree.SensesOf(a.lemma), [](uint32_t s) { return tree.senses[s].node == CORE(being); }); }); };
       const int was = being(i - 1) ? i - 1 : being(i - 2) ? i - 2 : -1;
-      if (was >= 0) { for (int k = std::max(0, was - TWO_FAR); k < was; k++) { kinds.merge(KindNames(sen[k])); } }
+      if (was >= 0) { for (int k = was - 1; k >= std::max(0, was - TWO_FAR) && !Little(Lower(sen[k])); k--) { kinds.merge(KindNames(sen[k])); } }
       else for (int k = j == i + 1 ? j + 1 : i + 1; k < (j == i + 1 ? std::min((int)sen.size(), j + 1 + TWO_FAR) : j) && !Little(Lower(sen[k])); k++) { kinds.merge(KindNames(sen[k])); }
       std::string key = two;
       for (const std::string& k : kinds) { key += " " + k; }
@@ -2815,7 +2817,7 @@ struct Tai {
                     entry says, asked for once, and only of a word someone said
      What scores less is still tried, when what's better leads nowhere.
      (COMMON_W): it has the law first of all acts, but knows a team is seldom oxen */
-  static constexpr float FIT_W = 8, BARE_W = 2, SAID_W = 0.6f, HABIT_W = 1, KIN_W = 0.2f, CLUE_W = 1.5f, CLUE_MOST = 4, FIELD_W = 1.6f, PLACE_W = 0.25f, PLACE_MOST = 1.75f, TOPIC_W = 0.4f, TOPIC_LEAST = 0.4f, COMMON_W = 0.5f, AGAIN_W = 3, SLANG_W = 1.5f, OLD_W = 5, PART_W = 0.3f, CLOSE = 0.5f, SYN_W = 0.6f, CLEAR = 0.7f;
+  static constexpr float FIT_W = 8, BARE_W = 2, SAID_W = 0.6f, HABIT_W = 1, KIN_W = 0.2f, CLUE_W = 1.5f, ABOUT_ANY = 0.75f, CLUE_MOST = 4, FIELD_W = 1.6f, PLACE_W = 0.25f, PLACE_MOST = 1.75f, TOPIC_W = 0.4f, TOPIC_LEAST = 0.4f, COMMON_W = 0.5f, AGAIN_W = 3, SLANG_W = 1.5f, OLD_W = 5, PART_W = 0.3f, CLOSE = 0.5f, SYN_W = 0.6f, CLEAR = 0.7f;
   /* Why a word was taken as it was: each meaning weighed, as tried: its place in the entry, what spoke for or against it, where it led.
      Kept for words placed since it started (WEIGHED_MAX) */
   static constexpr size_t WEIGHED_MAX = 4000;
@@ -2825,8 +2827,9 @@ struct Tai {
     const auto is = [&](const char* what) { return std::ranges::any_of(m.labels, [&](const std::string& l) { return s.LabelOf(l) == what; }); };
     float x = 0;
     const auto add = [&](float w, const std::string& what) { x += w; if (why && w) { *why += (why->empty() ? "" : ", ") + what; } };
-    const bool sister = u.sisters.contains(m.origin);  //a pig is pork too: a thing and what's had of it
     const uint32_t b = PartNode(m.part), kind = is1 ? is1 : b == CORE(noun) ? KindSaid(m, b) : 0;
+    bool sister = false;  //a pig is pork too: a thing and what's had of it, which speaks of its kind (the meat of an animal)
+    if (const auto it = u.sisters.find(m.origin); it != u.sisters.end()) { for (uint32_t k = kind; k && k != CORE(thing) && k != CORE(noun); k = tree.nodes[k].parent) { sister |= it->second.contains(Lower(tree.Name(k))); } }
     //1 fit
     if (b == CORE(noun) && (u.count == 0 || u.count == 1) && is("mass") != is("count") && is("mass") == (u.count == 1)) { add(u.count ? -FIT_W : -BARE_W, u.count ? "can't be counted" : "always counted"); }
     if (kind && !FitsUse(kind, b, u, "")) { misfit = !sister; add(sister ? -KIN_W : u.firm || u.told ? -FIT_W : -HABIT_W, sister ? "another of its meanings can" : u.firm || u.told ? "it can't be here" : "unusual here"); }
@@ -2842,8 +2845,9 @@ struct Tai {
     add(std::min(CLUE_MOST, CLUE_W * Bears(Telling(m, u.itself), u, false)), "words said with it");
     std::vector<std::string> subjects;
     for (const std::string& l : m.labels) { if (s.LabelOf(l).empty()) { subjects.push_back(l); } }
-    const bool about = std::ranges::any_of(subjects, [&](const std::string& l) { return About(l, u); });
-    if (about) { add(FIELD_W, "its subject"); }
+    float about = 0;
+    for (const std::string& l : subjects) { about = std::max(about, About(l, u)); }
+    if (about > 0) { add(FIELD_W * about, "its subject"); }
     //4 prior
     x -= std::min(PLACE_MOST, PLACE_W * place);
     const bool topic = std::ranges::any_of(subjects, [&](const std::string& l) { return std::ranges::any_of(tree.WordSenses(Lower(l), language), [&](uint32_t x) { const uint32_t n = tree.senses[x].node; return tree.BranchNode(n) == CORE(noun) && tree.nodes[n].parent != CORE(noun) && Context::Topical(n) && std::ranges::any_of(context.act, [&](const auto& c) { return c.second >= TOPIC_LEAST && tree.nodes[c.first].live && tree.Is(c.first, n); }); }); });  //itself, or a sort of it: biology talked of isn't mathematics talked of
@@ -2933,20 +2937,28 @@ struct Tai {
   }
   //Is subject l about what the word was said with? A field covers it (biology: body; World.h KNOWLEDGE PROFILES), or a word there is said in it
   //or in one it's a sort of (baseball, a sport: coach), by what's kept of that word
-  bool About(const std::string& l, const Use& u) {
+  float About(const std::string& l, const Use& u) {  //1: it is; less: a word there has a meaning that is (coach: to coach is a sport's), the less the commoner it is
     for (uint32_t s : tree.SensesOf(l)) {
       const Prop* p = tree.PropOf(tree.senses[s].node, "covers");
       if (!p || tree.Flag(tree.senses[s].node, "special")) { continue; }  //laws and numbers don't make it mathematics
-      for (const std::string& k : p->words) { for (uint32_t s1 : tree.SensesOf(k)) { if (!tree.Is(u.kind, tree.senses[s1].node) && std::ranges::any_of(u.with, [&](uint32_t c) { return tree.Is(c, tree.senses[s1].node) && !tree.Is(c, CORE(person)); })) { return true; } } }  //...unless the word's usual meaning is one too: a reindeer is an animal, whichever
+      for (const std::string& k : p->words) { for (uint32_t s1 : tree.SensesOf(k)) { if (!tree.Is(u.kind, tree.senses[s1].node) && std::ranges::any_of(u.with, [&](uint32_t c) { return tree.Is(c, tree.senses[s1].node) && !tree.Is(c, CORE(person)); })) { return 1; } } }  //...unless the word's usual meaning is one too: a reindeer is an animal, whichever
     }
     std::set<std::string> over{l};
-    if (const Entry* e = Have(l)) { for (const Meant& m : e->means) { if (m.lang == "en" && PartNode(m.part) == CORE(noun) && m.forms.empty()) { over.insert(m.over.begin(), m.over.end()); break; } } }  //baseball: a sport
+    if (const Entry* e = Have(l)) { for (const Meant& m : e->means) { if (m.lang == "en" && PartNode(m.part) == CORE(noun) && m.forms.empty()) { over.insert(m.over.begin(), m.over.end()); break; } } for (const std::string& t : e->topics) { over.insert(Lower(t)); } }  //baseball: a sport, sports
     std::set<std::string> said(u.words.begin(), u.words.end());
     for (uint32_t c : u.with) { said.insert(tree.Name(c)); }
+    float best = 0;
     for (const std::string& w : said) {
-      if (const Entry* e = Have(w)) { for (const Meant& m : e->means) { if (m.lang == Language() && m.forms.empty()) { if (std::ranges::any_of(m.labels, [&](const std::string& x) { return over.contains(x); })) { return true; } break; } } }  //what it mostly means
+      const Entry* e = Matters(w) ? Have(w) : nullptr;
+      bool first = true;
+      for (size_t i = 0; e && i < e->means.size(); i++) {
+        const Meant& m = e->means[i];
+        if (m.lang != Language() || !m.forms.empty()) { continue; }
+        if (std::ranges::any_of(m.labels, [&](const std::string& x) { return over.contains(x); })) { best = std::max(best, first ? 1 : ABOUT_ANY * Tells(w)); }
+        first = false;  //what it mostly means
+      }
     }
-    return false;
+    return best;
   }
   //How far words ws bear on what a word was said with (u) and what's being talked about: each once, the broader (more kinds under it) the less
   float Bears(const std::vector<std::string>& ws, const Use& u, bool topic) {  //topic: on what's being talked about, else only on the sentence
@@ -3653,6 +3665,12 @@ struct Tai {
   uint32_t Place(const std::string& word, const Use& use, bool dry, std::set<std::string>& in, bool& waits) {
     if (language) { return Foreign(word, use, dry, in, waits); }
     if (in.size() >= DEPTH + formed || formed > DEPTH || in.contains(word) || unwanted.contains(word)) { return 0; }
+    if (!use.of.empty() && !use.topical) {  //a steak, a cut: its entry's about cuts of meat, so what's had of meat, not what's done
+      Use u = use;
+      u.topical = true;
+      if (const Entry* o = Have(use.of)) { for (const std::string& t : o->topics) { for (const std::string& x : Gist::Words(Lower(t), false)) { std::string l = x; for (const auto& [stem, f] : lex.Unending(x)) { if (f == "PLURAL" && KnownWord(stem)) { l = stem; } } if (l != word && Matters(l)) { u.words.insert(l); } } } }
+      return Place(word, u, dry, in, waits);
+    }
     const uint32_t part = use.before ? 0 : PartNode(use.part);
     Source1* src = nullptr;
     const Entry* e = nullptr;
@@ -3705,7 +3723,7 @@ struct Tai {
       for (const Meant& m : got.means) {
         if (m.lang != Language() || PartNode(m.part) != CORE(noun) || old(m) || slang(m)) { continue; }
         const uint32_t k = KindSaid(m, CORE(noun));
-        if (k && k != CORE(thing) && std::ranges::all_of(at.wants, [&](const std::vector<uint32_t>& w) { return std::ranges::any_of(w, [&](uint32_t n) { return tree.Is(k, n); }); })) { at.sisters.insert(m.origin); }
+        if (k && k != CORE(thing) && std::ranges::all_of(at.wants, [&](const std::vector<uint32_t>& w) { return std::ranges::any_of(w, [&](uint32_t n) { return tree.Is(k, n); }); })) { std::set<std::string>& s = at.sisters[m.origin]; s.merge(Turns(m.text)); s.insert(m.links.begin(), m.links.end()); }
       }
     }
     std::vector<std::pair<float, size_t>> order;  //the order they're tried in

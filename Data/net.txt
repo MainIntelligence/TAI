@@ -79,8 +79,8 @@ hear John ate a chull. | arrive | isa chull => chull > food > thing
 hear John saw a trosk. | arrive | isa trosk => trosk > house > place
 hear John saw a hungry trosk. | arrive | isa trosk => trosk > animal > thing
 hear John saw a squim. | arrive | isa squim => squim > tool > thing
-hear John saw squim. | arrive | isa squim => squim > liquid > fluid
-hear John saw a plonk. | arrive | isa plonk => plonk > vessel > tube
+hear John saw squim. | arrive | isa squim => squim > liquid > substance
+hear John saw a plonk. | arrive | isa plonk => plonk > vessel > craft
 hear the coach saw a plonk. | arrive | isa plonk => plonk > player > contestant
 hear John saw a vemp. | arrive | isa vemp => vemp > tool > thing
 hear Mary ate an apple. John saw a vemp. | arrive | whymeant vemp => 2 (+0.4: a synonym goes there) A sweet food. -> food
@@ -95,8 +95,8 @@ hear John ate a chull. | arrive | hear Mary saw the chull. | arrive | isa chull 
 //What someone was said to say is heard again too, when what's before it is
 hear John saw a chull. "The dog ate the food," said Mary. | arrive | hear what did Mary say? => Mary said the dog ate the food.
 hear John saw a chull. "The dog is big," said Mary. | hear John ate the chull. | arrive | hear what did Mary say? => Mary said the dog is big.
-hear John snorved the ball. | arrive | isa snorv => snorving > throwing > propeling
-hear the snorv was silly. | arrive | isa snorv => snorv > dance > art
+hear John snorved the ball. | arrive | isa snorv => snorving > throwing > hurling
+hear the snorv was silly. | arrive | isa snorv => snorv > dance > sequence
 hear John snorved that a dog was coming. | arrive | read Mary snorved that the cat ran. => PAST(snorv(Mary*, PAST(run(the(cat)))))
 hear the frobe ate the food. | arrive | isa frobe => nothing
 hear the frobe ate the food. | arrive | think => What is a frobe?
@@ -110,7 +110,7 @@ hear John saw a pabbit. | arrive | hear did John see a cat? => Yes, John saw a c
 //One of a group is what the group's of, or else just some thing: no family. A name in Latin is no word. What a verb means says to; a sort of an old meaning is old
 hear John saw a chorp. | arrive | isa chorp => chorp > thing > noun
 hear John saw a snarb. | arrive | isa snarb => snarb > bird > animal
-hear John will trolb the ball. | arrive | isa trolb => trolbing > throwing > propeling
+hear John will trolb the ball. | arrive | isa trolb => trolbing > throwing > hurling
 hear the dog is gront. | arrive | isa gront => gront > size > scaled
 
 //Adjectives on the scales their definitions name, by the noun for it or by one like it. One placed broadly goes further once its definition's words are known

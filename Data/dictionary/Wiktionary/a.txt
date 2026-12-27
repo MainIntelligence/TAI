@@ -668,6 +668,19 @@ topics Animals
 sound en 0 /ˈæn.ɪ.məlz/ | 
 sound en 0 /ˈæn.ə.məlz/ | weak vowel
 noun en 0 1:  | of: animal | form: PLURAL
+= animate
+sound en 0 /ˈæn.ɪ.mət/ | 
+sound en 0 /ˈæn.ə.mət/ | 
+sound en 0 /ˈæn.ɪ.meɪt/ | 
+sound en 0 /ˈæn.ə.meɪt/ | 
+adjective en 0 1: lives | words: live | opposite: inanimate, lifeless | same: alive, living, vital
+adjective en 0 1: has spirit and or amount of consciousness and | words: alive, anima, being, believed, either, is, seeming, sentience, supernatural, supernaturally | labels: of people, animals, ghosts, deities
+adjective en 0 1: possessing quality or ability of motion | opposite: inanimate, sessile, static | same: dynamic, kinetic, motile
+adjective en 0 1: dynamic energetic | opposite: quiescent, sedentary, static | same: lively, perky, vivacious, active, dynamic, energetic
+adjective en 0 1: having referent is considered alive | words: also, animal, deities, deity, etc, generally, human, humans, includes, plant, plants, sometimes, spirit, spirits | labels: grammar, of a noun or pronoun
+adjective en 0 1: inflected to agree with animate noun or pronoun | labels: grammar | opposite: inanimate
+verb en 0 1: impart | words: appearance, motion | labels: transitive | opposite: halt, stop, stay | same: get going, impel
+verb en 0 1: to give spirit or vigour; stimulate; inspirit | words: enliven | labels: transitive | same: enliven, vitalise
 = answer
 sound en 0 /ˈɑːn.sə/ | RP
 sound en 0 /ˈæn.sə/ | Northern England

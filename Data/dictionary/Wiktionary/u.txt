@@ -85,6 +85,13 @@ verb en 0 1: know; know | words: causes, character, intent, motives, reasons | l
 verb en 0 1: believe | words: despite, grasps, incomplete, infer, knowledge, potentially, sufficiently, think | labels: transitive
 verb en 0 1: regard | words: not, present | labels: transitive, grammar
 topics Thinking
+= underwear
+sound en 0 /ˈʌndəwɛə/ | RP
+sound en 0 /ˈʌndɚˌwɛɹ/ | GA
+sound en 0 /ˈʌndɚwɚ/ | GA
+noun en 0 1: worn to | words: clothes, clothing, next, outer, skin, underneath | opposite: outerwear, overwear | same: drawers, innerwear, netherwear, shreddies, underclothes, underdress, undergarment, undies | kinds: clothing
+noun en 0 1: underpants and | words: boxers, bra, bras, briefs, etc, often, panties | labels: colloquial
+topics Clothing
 = unfasten
 sound en 0 /ʌnˈfɑːs(ə)n/ | US
 verb en 0 1: detach; disconnect | words: agency, connecting, link | labels: transitive

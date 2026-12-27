@@ -2238,6 +2238,13 @@ verb en 0 1: contend | labels: intransitive | same: compete, contend, go in for,
 verb en 0 1: call; oppose | words: question | labels: transitive | opposite: support | same: call into question, oppose
 verb en 0 1: strive; struggle | words: defend, earnestly, hold, maintain | labels: transitive
 verb en 0 1: to make subject of; defend; dispute | words: claim, course, law, litigation, resist, suit | labels: law | same: controvert
+= contestant
+sound en 0 /kənˈtɛstənt/ | UK, US
+sound en 0 [kənˈtʰɛstənt] | UK, US
+sound en 0 /kənˈtɛst(ə)nt/ | SSB
+noun en 0 1: participant; specifically , | words: contest, game, game show, person, plays, show, tv | same: competitor
+noun en 0 1: one who | words: brings, challenge, decision, legal, such, verdict, will
+topics People
 = continue
 sound en 0 /kənˈtɪn.juː/ | RP
 sound en 0 /kənˈtɪn.jʉu/ | IE
@@ -2340,6 +2347,13 @@ sound en 0 /ˈkɔːdɪdʒ/ | UK
 noun en 0 1: cord when | words: commodity, mass, type, viewed | labels: uncountable
 noun en 0 1: set | words: cord, cords, especially, rigging, rope, ropes, s, ship, used | labels: nautical
 topics Ropes and cords
+= corporation
+sound en 0 /ˌkɔː.pəˈɹeɪ.ʃən/ | RP
+sound en 0 /ˌkɔɹ.pəˈɹeɪ.ʃən/ | GA, CA
+sound en 0 /ˌkɔɹ.pɚˈeɪ.ʃən/ | GA, CA
+noun en 0 1: corporate , | words: authority, body, body corporate, continuous, created, distinct, existence, existences, having, independent, law, liabilities, members, powers
+noun en 0 1: body | words: borough, city, governing, municipal
+topics Business, Collectives, Finance, Government, Organizations
 = correction
 sound en 0 /kəˈɹɛkʃən/ | 
 noun en 0 1: act | words: correcting

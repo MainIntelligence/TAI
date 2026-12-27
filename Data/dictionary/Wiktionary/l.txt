@@ -1100,6 +1100,20 @@ adjective en 2 1: being in state of ignition; burning | words: burn
 adjective en 2 1: of syllable in languages such as Thai and; resonating not ending abruptly | words: burmese | labels: linguistics | opposite: dead
 adverb en 2 1: of event as it happens; in real time; direct | words: real time
 adverb en 2 1: of making performance or speech in person | words: in person
+= living
+sound en 0 /ˈlɪvɪŋ/ | 
+verb en 1 1:  | of: live | form: ING
+adjective en 1 1: having life; alive | opposite: dead
+adjective en 1 1: in use or existing | words: exist
+adjective en 1 1: true to life | words: true to life
+adjective en 1 1: of rock or stone existing in original state | words: place
+adjective en 1 1: continually updated; not static
+adjective en 1 1: used as intensifier
+noun en 2 1: state | words: alive, being | labels: uncountable
+noun en 2 1: financial; means of; livelihood | words: life, maintaining
+noun en 2 1: style | words: life
+noun en 2 1: those who are alive; people | labels: with "the"
+noun en 2 1: position; benefice | words: attached, church, ecclesiastical, england, has, income, source, usually | labels: canon law
 = locate
 sound en 0 /lə(ʊ)ˈkeɪt/ | UK
 sound en 0 /ˈloʊˌkeɪt/ | US
