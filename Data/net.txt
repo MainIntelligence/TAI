@@ -70,6 +70,9 @@ read the cat blick the dog. => PAST(see(the(cat), the(dog)))
 hear John saw a glorp. | arrive | isa glorp => glorp > tool > thing
 hear the glorp ate the food. | arrive | isa glorp => glorp > animal > thing
 hear the dog barked at the animal. John saw a glorp. | arrive | isa glorp => glorp > animal > thing
+//why it was taken so: each meaning tried, weighed (TAI.h WhyMeant)
+hear John saw a glorp. | arrive | whymeant glorp => 1 (+0.0) A heavy tool for hitting things. -> tool
+hear the dog barked at the animal. John saw a glorp. | arrive | whymeant glorp => 2 (+0.2: of another subject, its kind is talked about, words said near it) A small animal that a dog may chase. -> animal
 hear John snorved the ball. | arrive | isa snorv => snorving > throwing > propeling
 hear the snorv was silly. | arrive | isa snorv => snorv > dance > art
 hear John snorved that a dog was coming. | arrive | read Mary snorved that the cat ran. => PAST(snorv(Mary*, PAST(run(the(cat)))))

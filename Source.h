@@ -317,7 +317,10 @@ struct Source1 {
       if (!t.compare(i, 2, "{{")) {
         const size_t e = End(t, i, "{{", "}}");
         if (e == std::string::npos) { lost(); break; }
+        const size_t labels = m ? m->labels.size() : 0;
+        const bool begun = std::ranges::any_of(o, [](unsigned char c) { return std::isalpha(c); });
         o += Said(Parts(t.substr(i + 2, e - i - 2)), m, s, deep);
+        if (m && begun && !deep) { m->labels.resize(std::min(labels, m->labels.size())); }  //of the order Testudines, or (dated) of a family: said of a part, not of the meaning
         i = e + 2;
       }
       else if (!t.compare(i, 2, "[[")) {

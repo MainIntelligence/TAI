@@ -256,6 +256,7 @@ struct Gist {
 struct Use {
   std::string part;                          //noun, action, adjective, adverb; "" can't tell
   std::vector<std::vector<uint32_t>> wants;  //one of each of these it should be
+  bool firm = false;                         //...and nothing else does it, or has it done to it, as far as is known (eating: animals), not only what's usual there
   std::vector<uint32_t> with;                //concepts said with it
   std::set<std::string> words;               //the other words said with it, those that matter
   std::string of;                            //the word it's looked up for: it's in that one's definition
@@ -283,7 +284,7 @@ struct Use {
       if (!is(t)) { return; }
       const uint32_t v = over && terms.Get(over).k == TK::Sym ? Context::NodeOf(terms.Get(over).s) : 0;
       if (part.empty()) { part = v && v == CORE(being) && slot == 1 ? "adjective" : "noun"; }
-      if (const auto* ex = v && part == "noun" ? tree.Expect(v) : nullptr; ex && slot < (int)ex->size() && !(*ex)[slot].empty()) { wants.push_back((*ex)[slot]); }
+      if (const auto* ex = v && part == "noun" ? tree.Expect(v) : nullptr; ex && slot < (int)ex->size() && !(*ex)[slot].empty()) { wants.push_back((*ex)[slot]); firm |= tree.IsVerbConcept(v) && slot < 2 && tree.OnlyOrMost(v, slot); }
       return;
     }
     if (x.k != TK::App) { return; }

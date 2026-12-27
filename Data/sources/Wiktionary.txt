@@ -81,8 +81,8 @@ label formal, literary, poetic, legal: formal
 label vulgar, derogatory, offensive, ethnic slur, pejorative, disparaging, taboo: rude
 label fr reflexive, fr pronominal, fr takes a reflexive pronoun: apart
 label fr before a noun, fr before the noun: types adjective.pre
-label obsolete, archaic, dated, historical, dialect, dialectal, dialectical, rare, nonstandard, proscribed, uncommon, now rare, regional, nonce word, Scotland, Northern England, Geordie, Early Modern: old
-label countable, by extension, figurative, figuratively, literally, especially, usually, often, chiefly, also, sometimes, now, broadly, generally, loosely, specifically, strictly, attributive, predicative, comparable, not comparable, in the plural, US, UK, Canada, Australia, New Zealand, Ireland, British, North America, American, reflexive, idiomatic, ergative, copulative, auxiliary: plain
+label obsolete, archaic, dated, historical, dialect, dialectal, dialectical, rare, nonstandard, proscribed, uncommon, now rare, regional, nonce word, Scotland, Northern England, Geordie, Early Modern, AAVE, MLE, Philippines, Singapore, India: old
+label countable, AU, NZ, Australian, England, Britain, originally, mostly, heading, physical, social, intellectual, collective, impersonal, ditransitive, in plural, plural, uncomparable, in combination, in general sense, in particular, most broadly, of a person, of, of a, manner, with the, with "the", passive voice, metonym, metonymically, euphemism, euphemistic, distance or position; also figurative, in the singular, singular, singulare tantum, plurale tantum, North America, now, by extension, figurative, figuratively, literally, especially, usually, often, chiefly, also, sometimes, now, broadly, generally, loosely, specifically, strictly, attributive, predicative, comparable, not comparable, in the plural, US, UK, Canada, Australia, New Zealand, Ireland, British, North America, American, reflexive, idiomatic, ergative, copulative, auxiliary: plain
 //A word, or a name, or words about words: as written
 mark l, link, m, mention, m-self, l-self, ll, m+, l-lite, m-lite: say 3 2
 mark w, W, pedia, pedlink, slim-wikipedia: say 2 1
