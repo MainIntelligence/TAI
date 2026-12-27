@@ -737,6 +737,91 @@
       }
      }
     ]
+   },
+   {
+    "pageid": 60,
+    "ns": 0,
+    "title": "plonk",
+    "revisions": [
+     {
+      "revid": 160,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# A wide [[vessel]] for pouring a [[drink]].\n# {{lb|en|baseball}} The [[player]] who throws the [[ball]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 61,
+    "ns": 0,
+    "title": "squim",
+    "revisions": [
+     {
+      "revid": 161,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# {{lb|en|countable}} A hard [[tool]].\n# {{lb|en|uncountable}} A clear [[liquid]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 62,
+    "ns": 0,
+    "title": "chull",
+    "revisions": [
+     {
+      "revid": 162,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# A hard [[tool]].\n# A sweet [[food]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 63,
+    "ns": 0,
+    "title": "trosk",
+    "revisions": [
+     {
+      "revid": 163,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# A small [[house]].\n# A small [[animal]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 64,
+    "ns": 0,
+    "title": "vemp",
+    "revisions": [
+     {
+      "revid": 164,
+      "timestamp": "2026-12-27T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# A small [[tool]].\n# A sweet [[food]].\n#: {{syn|en|apple}}\n"
+       }
+      }
+     }
+    ]
    }
   ]
  }

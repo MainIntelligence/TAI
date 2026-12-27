@@ -67,6 +67,7 @@ WordNet stays as published; TAI's corrections to it live in `Data/wordnet.fix`.
 ./tai -nosave -narrowed "Glorp means very big."   # a word it placed better by what it was told
 ./tai -bases                                      # what it worked out its adjectives can be said of, and who and what its verbs can be of
 ./tai -nosave -why-meant tear "her warm tears fell on his heart."  # why a word it looked up was taken the way it was
+./tai -nosave -world "John has a dog. John gave the dog to Mary. who has the dog?"
 ./tai -nosave -literal "The night was cold."      # what's meant: The air was cold during the night.
 ./tai -nosave -indirect "The air was cold during the night."
 ./tai -entry yeet                            # all an entry says of it, as understood
@@ -121,7 +122,7 @@ where whoever runs them can be reached: TAI asks you for one, and *no* is an ans
 
 It never waits for an answer: it understands a sentence as far as it can, says it will look the word up, and goes on. When the word comes it
 hears the sentence again, and answers what was asked. A word goes under what its definition turns on (to throw with great force: under throwing),
-by the first meaning that fits how it was used; if none does, it asks you. A word it knows only as a verb but hears as a noun ("I saw a fly") is looked up as a noun, and verbs of two words ("put on", "take off") are learned by what they're done to: a hat, not a table. `./tai -take-back Wiktionary:yeet` undoes one. WordNet is the backup when there's no network, and a second opinion on which meaning is meant. The tests never use the network.
+by the meaning that fits best how it was used: first what can't be is ruled out (what the verb or an adjective is never said of, a cold or just cold), then the other words of the sentence tell (a coach near by), then how common each is, and a synonym only when two are still close; if none fits, it asks you. A word it knows only as a verb but hears as a noun ("I saw a fly") is looked up as a noun, and verbs of two words ("put on", "take off") are learned by what they're done to: a hat, not a table. `./tai -take-back Wiktionary:yeet` undoes one. WordNet is the backup when there's no network, and a second opinion on which meaning is meant. The tests never use the network.
 
 What can do what is left open: it finds out for itself that animals eat, and when it meets something else that does ("a Venus flytrap eats
 flies", "the company bought a house") that's kept beside them. Of what it hasn't met it says what it can imagine (a company can probably buy,
