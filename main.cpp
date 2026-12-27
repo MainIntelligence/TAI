@@ -789,6 +789,8 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
         for (int k = 0; k < 8 && m.Pending(); k++) { m.Settle(); m.Forget(); x = m.TranslateTo(text, to); }
         for (const std::string& y : x) { got += (got.empty() ? "" : " ") + y; }
       }
+      else if (what == "without") { std::string e; std::istringstream in(with); std::string k, p; in >> k >> p; tree.RemoveProp(tree.Find(k, e), p, e); }  //without time through: as if it had never been told what goes with a time
+      else if (what == "doings") { for (const std::string& b : m.Bases(true)) { if (b.find(with) != std::string::npos) { got += (got.empty() ? "" : " ") + b; } } }
       else if (what == "bases") { for (const std::string& b : m.Bases()) { got += (got.empty() ? "" : " ") + b; } }
       else if (what == "literal") { got = m.Literally(with); }
       else if (what == "indirect") { got = m.Indirectly(with); }
@@ -2296,7 +2298,8 @@ int main(int argc, char** argv) {
     }
     else if (a == "-mind" && i + 1 < argc) { i++; }  //read above: which mind
     else if (a == "-heard" && i + 1 < argc) { std::cout << tai.HeardWith(argv[++i]) << "\n"; if (i + 1 == argc) { return 0; } }  //-heard eating: what it's been heard with, and what it expects (Uses.h)
-    else if (a == "-bases") { for (const std::string& l : tai.Bases()) { std::cout << l << "\n"; } if (i + 1 == argc) { return 0; } }  //what its qualities can be said of (TAI.h WHAT A PROPERTY IS SAID OF)
+    else if (a == "-bases") { for (const std::string& l : tai.Bases(true)) { std::cout << l << "\n"; } if (i + 1 == argc) { return 0; } }  //what its qualities can be said of, and who and what its doings can be of (TAI.h WHAT A PROPERTY IS SAID OF)
+    else if (a == "-abstract") { tai.AbstractAll(); if (!tai.Save()) { std::cerr << tai.err << "\n"; return 1; } if (i + 1 == argc) { return 0; } }  //settles what it can by imagining alone, for the dictionary
     else if ((a == "-literal" || a == "-indirect") && i + 1 < argc) {  //-literal "The night was cold.": what's meant; -indirect: the short way of saying it
       const std::string x = argv[++i];
       std::cout << (a == "-literal" ? tai.Literally(x) : tai.Indirectly(x)) << "\n";

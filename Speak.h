@@ -57,6 +57,7 @@ struct Speaker {
                      house in which I lived, the cover of which book did you read, the man the dog of whom ran)
        to-phrase     the recipient kept after, with to (gave a book to Mary), where SHIFT would put it first
        early-particle  a particle before the object (took down the book)
+       stand-in      what a thing's air, contents ... are like said of it (the night was cold; Parser.h STANDING FOR)
        number-run    numbers one after another for either (one thousand two thousand dogs: or(1000(...), 2000(...)))
      Speak makes only the form choices the language has (grammar.txt form-choices); pragmatic marks are any language's
      PROBLEM: marks are found by term, so a part said twice (the(dog) in the dog that ate) shares them */
@@ -236,6 +237,7 @@ struct Speaker {
   static inline std::set<uint32_t> chosen;    //words Speak picked in a register itself (would you kindly sit?): said as spelled
   uint32_t Literal(uint32_t t) { uint32_t l = Literalize(t); if (l != t) { literals.insert(l); } return l; }
   uint32_t Literalize(uint32_t t) {
+    if (uint32_t what = 0, s = Parser::Standing(t, &what); s && (MarkedWhole(CORE(stand_in)) || (!(hearing && HeardWord(Word(what))) && Marked(s, CORE(stand_in))))) { return Parser::Swap(t, s, Parser::StandIn(s)); }  //the night was cold: its air (Parser.h STANDING FOR)
     bool cmd = IsTag(Head(t), "COMMAND") && Arity(t) == 1, q = IsTag(Head(t), "QUESTION") && Arity(t) == 1;
     if ((!cmd && !q) || literals.contains(t)) { return t; }
     uint32_t me = WordOf(CORE(me)), you = WordOf(CORE(you));
@@ -1948,7 +1950,7 @@ struct Speaker {
   }
   static bool Asks(uint32_t t) {
     Parts p = Peel(t);
-    if (!p.question && !p.whadv && T(t).k == TK::App && T(t).args.size() == 3 && (NodeOf(T(t).args[0]) == CORE(if_) || NodeOf(T(t).args[0]) == CORE(because))) { return Asks(T(t).args[1]); }  //does a bird fly if it has wings? did he give it because ...?
+    if (!p.question && !p.whadv && T(t).k == TK::App && T(t).args.size() == 3 && (NodeOf(T(t).args[0]) == CORE(if_) || NodeOf(T(t).args[0]) == CORE(because) || NodeOf(T(t).args[0]) == CORE(when))) { return Asks(T(t).args[1]); }  //does a bird fly if it has wings? did he give it because ...?
     return p.question || p.whadv;
   }
 

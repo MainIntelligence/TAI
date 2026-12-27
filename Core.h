@@ -251,6 +251,7 @@
   X(titled, "titled", "P:person") \
   X(trailing, "trailing", "P:form") \
   X(early_address, "early-address", "P:form") \
+  X(stand_in, "stand-in", "P:form") \
   X(asked, "asked", "P:indirect") \
   X(wanted, "wanted", "P:indirect") \
   X(wondered, "wondered", "P:indirect") \

@@ -565,3 +565,12 @@ is C++ a programming language? => QUESTION(PRESENT(be(C++, a(programming languag
 web pages are old => PRESENT(be(PLURAL(web page), old))
 //Valid as something
 is C valid C++? => QUESTION(PRESENT(be(C, valid(C++))))
+
+//The night was cold: the air was, during it; the air that night was the same (Parser.h STANDING FOR)
+the night was not cold => PAST(during(be(the(air), not(cold)), the(night)))
+that night was not cold => PAST(during(be(the(air), not(cold)), that(night)))
+the air that night was not cold => PAST(during(be(the(air), not(cold)), that(night)))
+was the night cold? => QUESTION(PAST(during(be(the(air), cold), the(night))))
+the night was long => PAST(be(the(night), long))
+a night is cold => PRESENT(be(a(night), cold))
+the man that night ate the bread => PAST(on(eat(the(man), the(bread)), that(night)))
