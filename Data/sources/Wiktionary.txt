@@ -67,11 +67,15 @@ section Numeral: word number
 section Translations: render
 section Pronunciation: sound
 section Etymology: origin
+section Antonyms: against
 
 //Said of a meaning
 mark ux, uxi, usex, eg: example 2
 mark ant, antonyms: against 2..
 mark syn, synonyms: alike 2..
+mark hyper, hypernyms: over 2..
+mark antsense, sense: which 1
+mark C, c, topics, top: topic 2..
 mark lb, lbl, label, term-label, tlb, term-context: label 2..
 mark q, qual, qualifier, i, qf: label 1..
 label transitive: types action.trans
@@ -168,4 +172,4 @@ mark +obj, see: nothing
 mark ,: nothing
 //Nothing in these for us
 mark datedef, rfex, rfquote-sense, rfusex, rfv-pron: nothing
-mark senseid, sid, sense-id, defdate, rfv-sense, rfd-sense, rfdef, rfc-sense, rfclarify, attention, attn, C, c, cln, topics, top, catlangname, catlangcode, cat, categorize, anchor, U, ref, refn, cite, nbsp, tcl, etymid, hyper, hypernyms, hypo, hyponyms, cot, coordinate terms, audio, rhymes, rhyme, enPR, homophones, homophone, hyph, hyphenation, hmp, wp, wikipedia, slim-wikipedia, also, dercat, senseno, defn, jump, only used in, qualifier-lite, nobr, zwj, tea room sense, tea room: nothing
+mark senseid, sid, sense-id, defdate, rfv-sense, rfd-sense, rfdef, rfc-sense, rfclarify, attention, attn, cln, catlangname, catlangcode, cat, categorize, anchor, U, ref, refn, cite, nbsp, tcl, etymid, hypo, hyponyms, cot, coordinate terms, audio, rhymes, rhyme, enPR, homophones, homophone, hyph, hyphenation, hmp, wp, wikipedia, slim-wikipedia, also, dercat, senseno, defn, jump, only used in, qualifier-lite, nobr, zwj, tea room sense, tea room: nothing

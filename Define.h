@@ -89,8 +89,9 @@ struct Gist {
   }
   //The one of ns said in phrase
   static constexpr int MOST = 12;  //words read to tell a head's senses apart
+  static inline bool quick = false;  //any will do (Pages.h)
   static uint32_t Best(const std::vector<uint32_t>& ns, const std::vector<std::string>& phrase) {
-    if (ns.size() < 2) { return ns.empty() ? 0 : ns[0]; }
+    if (ns.size() < 2 || quick) { return ns.empty() ? 0 : ns[0]; }
     const Reading r = ReadAside(phrase.size() > MOST ? std::vector<std::string>(phrase.end() - MOST, phrase.end()) : phrase);  //PROBLEM: a definition's own words are read on the mind's time, a few ms
     for (size_t i = r.senses.size(); i-- > 0;) { if (std::ranges::find(ns, tree.senses[r.senses[i]].node) != ns.end()) { return tree.senses[r.senses[i]].node; } }
     return ns[0];
@@ -105,7 +106,8 @@ struct Gist {
   //An unknown word that ends as what's done to something: an institution created to ...
   static bool Made(const std::string& w) {
     if (Known(w)) { return false; }
-    return std::ranges::any_of(lex.Unending(Low(w)), [&](const auto& x) { return x.first.size() > 2 && (x.second.starts_with("PAST") || x.second.starts_with("PARTICIPLE")) && !wordnet.Offsets(x.first, 'v').empty(); });  //(a trind isn't)
+    std::string b;
+    return std::ranges::any_of(lex.Unending(Low(w)), [&](const auto& x) { return x.first.size() > 2 && (x.second.starts_with("PAST") || x.second.starts_with("PARTICIPLE")) && !Nodes(x.first, CORE(action), b).empty(); });  //(a trind isn't)
   }
   //Is it a verb as the dictionary has it? A dance: likely a noun it hasn't
   static bool Doing(const std::string& w) { std::string b; return !Nodes(w, CORE(action), b).empty() && b == Low(w); }
@@ -267,6 +269,7 @@ struct Use {
   bool clause = false;                       //a verb's: said with a clause (she screamed that a bear was coming)
   bool again = false;                        //known, but not so (TAI.h ANOTHER MEANING)
   std::string itself;                        //the word
+  std::set<int> sisters;                     //the origins of its entry with a meaning that's of a kind wanted here
   uint32_t kind = 0;                         //what kind of thing its first meaning is
   bool told = false;                         //...or it was told so, not only what's been heard there so far (few things have: a nest is built too)
   bool before = false;                       //said of a noun: an adjective, or a noun as one (animal tissue)

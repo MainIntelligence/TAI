@@ -444,10 +444,10 @@ struct TypeTree {
     }
     if (hits.size() == 1) { return hits[0]; }
     if (hits.empty()) { err = "no word '" + ref + "'"; return 0; }
-    //One made by hand beside ones learned from WordNet (action the branch, and action the noun met looking up blow):
+    //One made by hand beside ones looked up (action the branch, and action the noun met looking up blow):
     //the hand-made one is what code and the dictionary text mean by the bare name
     std::vector<uint32_t> made;
-    for (uint32_t n : hits) { if (!nodes[n].props.contains("wordnet")) { made.push_back(n); } }
+    for (uint32_t n : hits) { if (!nodes[n].props.contains("from")) { made.push_back(n); } }
     if (made.size() == 1 && par.empty()) { return made[0]; }
     err = "'" + ref + "' is ambiguous, use one of:";
     for (uint32_t n : hits) { err += " " + word + "@" + Name(nodes[n].parent) + " (#" + std::to_string(n) + ")"; }

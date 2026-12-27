@@ -294,3 +294,71 @@ hooves: hoof PLURAL
 grandchildren: grandchild PLURAL
 //work: WordNet lists only wrought
 worked: work PAST; work PARTICIPLE
+//wolf's kind: f, ves
+sheaves: sheaf PLURAL
+wharves: wharf PLURAL
+selves: self PLURAL
+halves: half PLURAL
+//Latin and Greek
+cacti: cactus PLURAL
+fungi: fungus PLURAL
+nuclei: nucleus PLURAL
+radii: radius PLURAL
+stimuli: stimulus PLURAL
+alumni: alumnus PLURAL
+foci: focus PLURAL
+bacteria: bacterium PLURAL
+strata: stratum PLURAL
+axes: axis PLURAL; axe PLURAL
+crises: crisis PLURAL
+analyses: analysis PLURAL
+theses: thesis PLURAL
+hypotheses: hypothesis PLURAL
+oases: oasis PLURAL
+diagnoses: diagnosis PLURAL
+criteria: criterion PLURAL
+phenomena: phenomenon PLURAL
+indices: index PLURAL
+matrices: matrix PLURAL
+vertices: vertex PLURAL
+appendices: appendix PLURAL
+larvae: larva PLURAL
+//More verbs
+beheld: behold PAST; behold PARTICIPLE
+befell: befall PAST
+befallen: befall PARTICIPLE
+besought: beseech PAST; beseech PARTICIPLE
+foretold: foretell PAST; foretell PARTICIPLE
+interwoven: interweave PARTICIPLE
+mown: mow PARTICIPLE
+sewn: sew PARTICIPLE
+shown: show PARTICIPLE
+sown: sow PARTICIPLE
+sawn: saw PARTICIPLE
+hewn: hew PARTICIPLE
+slunk: slink PAST; slink PARTICIPLE
+strung: string PAST; string PARTICIPLE
+strewn: strew PARTICIPLE
+strove: strive PAST
+striven: strive PARTICIPLE
+sped: speed PAST; speed PARTICIPLE
+withheld: withhold PAST; withhold PARTICIPLE
+upheld: uphold PAST; uphold PARTICIPLE
+undertook: undertake PAST
+undertaken: undertake PARTICIPLE
+underwent: undergo PAST
+undergone: undergo PARTICIPLE
+outran: outrun PAST
+overthrew: overthrow PAST
+overthrown: overthrow PARTICIPLE
+overslept: oversleep PAST; oversleep PARTICIPLE
+oversaw: oversee PAST
+overseen: oversee PARTICIPLE
+redid: redo PAST
+redone: redo PARTICIPLE
+remade: remake PAST; remake PARTICIPLE
+retold: retell PAST; retell PARTICIPLE
+retook: retake PAST
+retaken: retake PARTICIPLE
+partook: partake PAST
+unwound: unwind PAST; unwind PARTICIPLE

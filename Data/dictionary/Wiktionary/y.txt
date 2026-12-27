@@ -1,0 +1,100 @@
+= year
+sound en 0 /jɪə/ | RP
+sound en 0 /jɪː/ | SSB
+sound en 0 /jɪjə/ | SSB
+sound en 0 /jiə/ | NZ
+sound en 0 /jøː/ | Wales
+sound en 0 /jiː.ə/ | Wales
+sound en 0 /jɜː/ | Birmingham
+sound en 0 /jiː.ə/ | Birmingham
+sound en 0 /jɛː/ | East Anglia, cheer-chair
+sound en 0 /jøː/ | South Africa
+sound en 0 /ˈjɪɚ/ | 
+sound en 0 [ˈjɪɚ] | 
+sound en 0 [ˈjɪɹ̩] | 
+sound en 0 /jir/ | Scotland, Ireland
+sound en 0 [ˈjiːɾ] | Scotland, Ireland
+sound en 0 /ˈ(j)ɪjə(r)/ | Indic
+noun en 1 1: period | words: akin, cycle, earth, full, seasons, taken, time, undergo | same: annum
+noun en 1 2: time; year | words: along, completing, cycle, earth, ecliptic, full, position, return, same, season, seasons, solar, solar year, taken, tropical, tropical year
+noun en 1 2: time; year | words: earth, fixed, fixed stars, orbit, respect, sidereal, sidereal year, stars, sun, taken
+noun en 1 2: length; time; year | words: happen, lunar, lunar year, lunation, lunations, moon, phase, taken
+noun en 1 2: length; year | words: 365, 366, calendar, calendar year, days, gregorian, gregorian calendar, marked
+noun en 1 2: mean length; days; year | words: 25, 365, calendar, is, julian, julian calendar, julian year, solar, solar day
+noun en 1 1: period; period; time | words: around, astronomical, body, comet, direct, dwarf, dwarf planet, object, orbit, orbital, particular, planet, revolution, small, small solar system body, solar, star, such, sun, system, takes | labels: by extension
+noun en 1 1: period | words: 1, 29, 30, 31, al-hijjah, calendar, date, dates, december, dhu, elul, gregorian, gregorian calendar, islamic, islamic calendar, january, jewish, jewish calendar, mark, muharram, set, such, tishri
+noun en 1 1: part | words: activity, calendar, calendar year, scheduled, specific, spent
+noun en 1 2: level or | words: college, grade, school
+noun en 1 1: proportion | words: also, average, creature, dog, dog year, equivalent, human, lifespan, s, see
+noun en 2 1:  | of: here
+noun en 2 1:  | of: hear
+= yellow
+sound en 0 /ˈjɛləʊ/ | Southern England
+sound en 0 /ˈjɛlo/ | Scotland, Northumbria
+sound en 0 /ˈjɛlə/ | Scotland, Northumbria
+sound en 0 /ˈjɛlou/ | Wales, non-toe-tow
+sound en 0 /ˈjɛloʊ/ | GA
+sound en 0 /ˈjɛlə/ | Southern US, folk speech
+sound en 0 /ˈjɛl.ɚ/ | Southern US, folk speech
+sound en 0 /ˈjæl.ə/ | 
+sound en 0 /ˈjæl.ɚ/ | 
+sound en 0 /ˈjɑlə/ | dated, uncommon, folk speech
+sound en 0 /ˈjɪlə/ | dated, uncommon, folk speech
+sound en 0 /ˈjʌlə/ | dated, uncommon, folk speech
+sound en 0 /ˈjɛlo(w)/ | CA
+sound en 0 [ˈjɛlo(w)] | Ottawa Valley
+sound en 0 [ˈjɤlʊ] | Ottawa Valley
+sound en 0 [-ə(w)] | Ottawa Valley
+sound en 0 /ˈjɛləʊ/ | IE
+sound en 0 /ˈjɛlʌo̞/ | Dublin
+sound en 0 /ˈjeləʉ/ | AU, NZ
+sound en 0 /ˈjæləʉ/ | salary–celery merger
+sound en 0 /ˈjɛːloː/ | North India
+sound en 0 /ˈ(j)ɛlːoː/ | South India
+noun en 1 1: color; color; evoked; colors | words: 580, around, blue, green, lemons, light, mixing, nm, obtained, petals, primary, primary color, red, subtracting, subtractive, sunflower, systems, wavelength, white
+noun en 1 1: light | words: drivers, indicates, intersection, is, lighting, lights, middle, safe, set, short, should, stop, traffic, traffic lights | labels: US
+noun en 1 1: balls | words: 2, color, points, snooker, used, value | labels: snooker
+noun en 1 1: groups; stripes and | words: american, ball, british, contrast, group, makes, numbered, object, originally, pool, principally, red, s, solids, unnumbered, use, version | labels: pocket billiards
+noun en 1 1: yellow card | words: yellow card | labels: sports
+noun en 1 1: yellow dye or | words: pigment
+noun en 1 1: pen ,; made of | words: crayon, etc, pencil, pigment
+noun en 1 1: something | words: is, part, thing
+noun en 1 1: butterflies; sulphur | words: coliadinae, colored, compare, especially, pierid, species, subfamily, various
+adjective en 1 1: of yellow hue | opposite: nonyellow, unyellow
+adjective en 1 1: lacking courage | labels: informal | same: cowardly
+adjective en 1 1: characterized by sensationalism lurid content and doubtful accuracy | labels: publishing, journalism
+adjective en 1 1: related to Liberal Democrats | labels: UK politics
+adjective en 1 1: related to Free Democratic Party political party in | words: germany | labels: politics
+verb en 1 1: to become yellow or yellower | labels: intransitive
+verb en 1 1: to make yellow or yellower | labels: transitive
+interjection en 2 1: used to indicate speaker needs temporary break from | words: activity, current, sexual | labels: BDSM, procedure word
+topics Pierid butterflies, Colors of the rainbow, Yellows
+= yesterday
+sound en 0 /ˈjɛstədeɪ/ | RP
+sound en 0 /ˈjɛstədɪ/ | RP
+sound en 0 /ˈjɪstədə/ | Northumbria
+sound en 0 /ˈjɛstɚdeɪ/ | GA
+sound en 0 /ˈjɛstɚdi/ | GA
+sound en 0 /ˈjɛstədeɪ/ | non-rhotic, US
+sound en 0 /ˈjɪstɹdeɪ/ | dated, Southern US folk speech
+sound en 0 /ˈjɪstɹdi/ | dated, Southern US folk speech
+noun en 0 1: immediately; ago | words: day, today
+noun en 0 1: past | words: being, often, outdated, terms | labels: figuratively
+adverb en 0 1: on day before today | opposite: tomorrow | same: the last day
+adverb en 0 1: as soon as possible | labels: informal
+topics Past, Day
+= young
+sound en 0 /jʌŋ/ | 
+sound en 0 /jʊŋɡ/ | Northern England
+sound en 0 /jʊŋ/ | Northern England
+adjective en 0 1: in early part of growth or life; born not long ago | opposite: old, aged, senior, youthless, elderly
+adjective en 0 1: at early stage of existence or development; having recently come into existence
+adjective en 0 1: advanced in age; at specified stage of existence or age | words: far, not, towards
+adjective en 0 1: junior | words: name, people, related, same
+adjective en 0 1: early
+adjective en 0 1: youthful; having look or qualities of young person | words: quality | opposite: aged, old, youthless, mature, elderly
+adjective en 0 1: of or belonging to early part of life | opposite: senior, mature, elderly
+noun en 0 1: offspring , | words: animal, especially, immature | labels: often as if a plural noun
+verb en 0 1: to become or seem to | words: younger | labels: informal, demography
+verb en 0 1: to cause to appear younger | labels: informal, demography
+verb en 0 1: exhibit | words: younging | labels: geology

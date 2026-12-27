@@ -6,6 +6,7 @@
 #include "Context.h"
 #include "Speak.h"
 #include "Persona.h"
+#include "Source.h"
 
 /******************** SITUATION MODEL ***********************/
 /* What the mind holds about the world it has been told of: particular things (referents) and what is true of them
@@ -336,10 +337,10 @@ struct World {
       std::string n = Name(e.name);
       while (!n.empty() && n.back() == '*') { n.pop_back(); }
       std::ranges::transform(n, n.begin(), [](unsigned char c) { return std::tolower(c); });
-      if (char c = wordnet.ok ? wordnet.Sex(n, true) : 0) { return c; }
+      if (char c = lex.NameSex(n)) { return c; }
     }
-    for (uint32_t k = e.kind; k && wordnet.ok; k = tree.nodes[k].parent) {
-      if (char c = wordnet.Sex(tree.Name(k), false)) { return c; }
+    for (uint32_t k = e.kind; k; k = tree.nodes[k].parent) {
+      if (char c = KindSex(k)) { return c; }
       if ((k) == CORE(person) || (k) == CORE(animal) || (k) == CORE(concept_)) { break; }
     }
     return 0;
@@ -609,6 +610,34 @@ struct World {
     return tree.BranchNode(an) == CORE(adjective) && Opposed(an, bn);
   }
 
+  /******************** ITS OWN DICTIONARY'S ANSWERS ***********************/
+  /* What a word's meaning says that its place in the tree doesn't (Pages.h, TAI.h MeaningOf): what it's the opposite of, whose sex, the state
+     it's of. The words that tell are the language's (grammar.txt definition-state, -averse, -sound) */
+  static inline std::function<const Meant*(uint32_t)> meaning;  //of a concept, nullptr: nothing kept
+  static inline std::function<std::vector<std::string>(uint32_t)> against;  //the words its word's meanings are the opposite of, any of them
+  static std::vector<std::string> Meaning(uint32_t n) {  //its words, ; where one way of saying it ends
+    const Meant* m = meaning ? meaning(n) : nullptr;
+    std::vector<std::string> out;
+    std::string w;
+    for (char c : (m ? m->text : "") + " ") {
+      if (std::isalnum((unsigned char)c) || c == '-' || c == '\'' || (unsigned char)c >= 0x80) { w += std::tolower((unsigned char)c); continue; }
+      if (!w.empty()) { out.push_back(w); w.clear(); }
+      if (c == ';' || c == ',') { out.push_back(";"); }
+    }
+    return out;
+  }
+  static bool MeansBy(uint32_t n, const char* role) { return std::ranges::any_of(Meaning(n), [&](const std::string& w) { return lex.InRole(role, w); }); }
+  //'m' or 'f', if the word of kind k says it: a male monarch, someone's daughter. 0: either
+  static char KindSex(uint32_t k) {
+    const auto of = [](uint32_t n) { return tree.Is(n, CORE(male)) ? 'm' : tree.Is(n, CORE(female)) ? 'f' : 0; };
+    if (const char c = of(k)) { return c; }
+    for (const std::string& w : Meaning(k)) {
+      if (w == ";") { break; }
+      for (uint32_t s : tree.WordSenses(w, 0)) { const uint32_t n = tree.senses[s].node; if (const char c = n == k ? 0 : of(n)) { return c; } }
+    }
+    return 0;
+  }
+
   /******************** OPPOSITES ***********************/
   /* Two kinds of opposites. Neither lets both be so; absolute ones don't let neither be so either:
        scaled     hot, cold; big, small         the soup is hot: it's not cold. It's not hot: it may be warm
@@ -632,17 +661,12 @@ struct World {
     const auto from = [&](uint32_t n) {
       if (const Prop* p = tree.PropOf(n, "against")) { for (const std::string& w : p->words) { for (uint32_t s : tree.SensesOf(w)) { os.insert(tree.senses[s].node); } } }
       else {
-        const auto drop = [](const std::string& w, const std::string& x) { const auto it = wordnet.fix.drop.find(w + " a!"); return it != wordnet.fix.drop.end() && std::ranges::find(it->second, x) != it->second.end(); };  //Data/wordnet.fix
-        for (uint32_t o : LinkedTo(n, 'a', "!")) { os.insert(NodeOf(o)); }
-        for (const std::string& w : Spellings(n)) {  //any of its senses': open: shut, closed
-          for (const Synset& s : wordnet.Senses(w, 'a')) {
-            for (const Synset::Ptr& l : s.ptrs) { if (l.sym == "!") { for (const std::string& x : wordnet.Read(l.off, l.pos).words) { if (drop(w, x)) { continue; } for (uint32_t y : tree.SensesOf(x)) { os.insert(tree.senses[y].node); } } } }
-          }
-        }
+        if (against) { for (const std::string& w : against(n)) { for (uint32_t s : tree.WordSenses(w, 0)) { os.insert(tree.senses[s].node); } } }
       }
     };
     from(a);
     const uint32_t p = tree.nodes[a].parent;
+    if (tree.Flag(a, "high") != tree.Flag(a, "low")) { for (uint32_t s : tree.nodes[p].kids) { if (tree.nodes[s].live && tree.Flag(s, "high") == tree.Flag(a, "low") && tree.Flag(s, "low") == tree.Flag(a, "high")) { os.insert(s); } } }  //big, small: the two ends of size
     if (tree.Flag(p, "single") && !tree.Is(a, CORE(relative))) { for (uint32_t s : tree.nodes[p].kids) { if (tree.nodes[s].live) { os.insert(s); } } }
     std::vector<Opposite1> out;
     for (uint32_t o : os) { if (o && o != a && tree.nodes[o].live && tree.BranchNode(o) == CORE(adjective) && !SameWay(a, o)) { out.push_back({o, Absolute(a, o)}); } }
@@ -656,17 +680,11 @@ struct World {
     if (tree.Is(a, CORE(relative)) || tree.Is(b, CORE(relative))) { return false; }
     if (const uint32_t p = tree.nodes[a].parent; p == tree.nodes[b].parent && tree.Flag(p, "single")) { return std::ranges::count_if(tree.nodes[p].kids, [](uint32_t s) { return tree.nodes[s].live; }) == 2; }
     if (tree.Flag(a, "either") || tree.Flag(b, "either")) { return true; }  //found so when it was learned (TAI.h Put)
-    if (tree.PropOf(a, "against") || tree.PropOf(b, "against")) { return false; }
-    for (const std::string& w : Spellings(a)) {
-      for (const Synset& s : wordnet.Senses(w, 'a')) {
-        for (const Synset::Ptr& l : s.ptrs) {
-          if (l.sym != "!") { continue; }
-          const Synset o = wordnet.Read(l.off, l.pos);
-          if (std::ranges::none_of(Spellings(b), [&](const std::string& x) { return std::ranges::find(o.words, x) != o.words.end(); })) { continue; }
-          if (Denies(s.gloss, w, o.gloss, o.words[0])) { return true; }
-        }
-      }
-    }
+ //   if (tree.PropOf(a, "against") || tree.PropOf(b, "against")) { return false; }
+    const Meant* x = meaning ? meaning(a) : nullptr;
+    const std::string xs = x ? x->text : "";
+    const Meant* y = meaning ? meaning(b) : nullptr;
+    if ((x || y) && Denies(xs, tree.Name(a), y ? y->text : "", tree.Name(b))) { return true; }
     return false;
   }
   //Does one of two opposites' definitions deny the other (awake: not in a state of sleep), neither being a matter of degree?
@@ -702,14 +720,8 @@ struct World {
     if (!k) { return true; }
     for (uint32_t q : {a, b}) { if (const int s = tree.Applies(q, k); s >= 0) { return s; } }
     for (uint32_t q : {a, b}) {
-      for (const std::string& w : Spellings(q)) {
-        const std::vector<Synset> ss = wordnet.Senses(w, 'a');
-        if (ss.empty()) { continue; }
-        std::stringstream in(ss[0].gloss.substr(0, ss[0].gloss.find('"')));
-        for (std::string x; in >> x;) {
-          while (!x.empty() && !std::isalpha((unsigned char)x.back())) { x.pop_back(); }
-          for (uint32_t s : tree.WordSenses(x, 0)) { if (const uint32_t n = tree.senses[s].node; tree.IsVerbConcept(n) && n != CORE(being) && n != CORE(having) && !DoneToThings(n)) { if (const int c = tree.Applies(n, k); c >= 0) { return c; } } }  //sleep: who does it; not shut, which is done to it
-        }
+      for (const std::string& x : Meaning(q)) {
+        for (uint32_t s : tree.WordSenses(x, 0)) { if (const uint32_t n = tree.senses[s].node; tree.IsVerbConcept(n) && n != CORE(being) && n != CORE(having) && !DoneToThings(n)) { if (const int c = tree.Applies(n, k); c >= 0) { return c; } } }  //sleep: who does it; not shut, which is done to it
       }
     }
     return true;
@@ -825,20 +837,7 @@ struct World {
     for (uint32_t p = q; p; p = tree.nodes[p].parent) { if (tree.Flag(p, "passing")) { return out = true; } }
     if (tree.PropOf(q, "seeks") || Leaving(q)) { return out = true; }
     for (const Opposite1& o : Opposing(q)) { if (o.absolute && Passing(o.node)) { return had[me] = true; } }  //awake, as asleep is
-    for (const std::string& w : Spellings(q)) {
-      const std::vector<Synset> ss = wordnet.Senses(w, 'a');
-      if (ss.empty()) { continue; }
-      if (ss[0].gloss.substr(0, ss[0].gloss.find('"')).contains("a state of")) { return had[me] = true; }  //asleep: in a state of sleep
-      for (const Synset::Ptr& l : ss[0].ptrs) {  //its noun: hunger, sleepiness
-        if ((l.sym != "+" && l.sym != "=") || l.pos != 'n') { continue; }
-        long off = l.off;
-        for (int d = 0; off && d < 24; d++) {
-          const Synset x = wordnet.Read(off, 'n');
-          if (!x.words.empty() && (x.words[0] == "state" || x.words[0] == "feeling")) { return out = true; }
-          off = x.hypers.empty() ? 0 : x.hypers[0];
-        }
-      }
-    }
+    if (MeansBy(q, "definition-state")) { return had[me] = true; }  //asleep: in a state of sleep
     return false;
   }
   //is he asleep now? is he still asleep?: is he asleep? now(QUESTION(x)), QUESTION(still(x)) => QUESTION(x), x in the present
@@ -2017,7 +2016,7 @@ struct World {
         if (l && !l->share.None()) { p.sup = l->sure.lo; }
         if (l && l->share.None()) { p.opp = l->sure.lo; }
       }
-      else if (!tree.IsAnc(y, k) && !tree.IsAnc(y, tree.nodes[k].parent) && !(byref && tree.nodes[k].props.contains("wordnet"))) {  //not a refinement (a thing => a tool)
+      else if (!tree.IsAnc(y, k) && !tree.IsAnc(y, tree.nodes[k].parent) && !(byref && tree.nodes[k].props.contains("from"))) {  //not a refinement (a thing => a tool)
         p.opp = DISJOINT_W * tree.nodes[k].sure.lo;  //PROBLEM: some dogs are tools, told, still counts against all
         p.clash = true;
         p.kind = k;
@@ -2302,7 +2301,7 @@ struct World {
       if (tree.Move(x, y, err)) { tree.nodes[x].sure = sure; }
       return;
     }
-    if (byref && tree.nodes[x].props.contains("wordnet")) {  //WordNet says a brother (it placed) is a male: also one
+    if (byref && tree.nodes[x].props.contains("from")) {  //WordNet says a brother (it placed) is a male: also one
       tree.SetLink(x, y, ALL, sure);
       return;
     }
@@ -2626,7 +2625,7 @@ struct World {
       if (!lca) { lca = n; continue; }
       while (lca && !tree.IsAnc(n, lca)) { lca = tree.nodes[lca].parent; }  //up to one above n too
     }
-    while (lca && tree.nodes[lca].props.contains("wordnet")) { lca = tree.nodes[lca].parent; }
+    while (lca && tree.nodes[lca].props.contains("from")) { lca = tree.nodes[lca].parent; }
     if (!lca || (lca) == CORE(noun)) { return; }
     tree.nodes[y].expect = {{lca}};
   }
@@ -5426,8 +5425,6 @@ struct World {
      A resulting state lasts until something ends it: its denial or a WordNet opposite said of the same one later, or
      (a need) the goal it makes one want met (GOALS: a hungry wolf that eats isn't hungry after). Lasting to the end of
      its timeline it's said in the present (the house is down), else in the past (the house was down)
-     //PROBLEM: no state for a change verb itself (die => dead): WordNet doesn't link them (done: wordnet.fix result)
-     //PROBLEM: WordNet's antonyms aren't all opposites (hungry ! thirsty) (done: wordnet.fix unlink/link)
      PROBLEM: causes from stories (X then Y, over many) aren't counted yet; told ones stay with their story */
   //std::vector<std::pair<uint32_t, uint32_t>> causes;  //told: (effect, cause), as facts
   Bank<std::pair<uint32_t, std::vector<uint32_t>>> causes;  //told: (effect, its causes), as facts: A because B and C
@@ -5464,22 +5461,12 @@ struct World {
     for (uint32_t s : tree.nodes[n].syns) { out.push_back(syms.Name(tree.senses[s].sym)); }
     return out;
   }
-  //WordNet's links of concept n (pos v or a, sym > * !), as terms for concepts the tree knows (dying)
-  static std::vector<uint32_t> LinkedTo(uint32_t n, char pos, const std::string& sym) {
+  //The concepts property p of doing n names: killing causes dying; dying leaves dead
+  static std::vector<uint32_t> Named1(uint32_t n, const char* p) {
     std::vector<uint32_t> out;
-    std::string branch = pos == 'v' ? "action" : "adjective";
-    for (const std::string& sp : Spellings(n)) {
-      std::vector<std::string> ws = wordnet.Links(sp, pos, sym);
-      for (const std::string& w : ws) {
-        for (uint32_t s : tree.SensesOf(w)) {
-          uint32_t m = tree.senses[s].node;
-          if (tree.Branch(m) != branch) { continue; }
-          uint32_t c = MkWord(tree.senses[tree.nodes[m].name].sym, tree.nodes[m].name);
-          if (std::ranges::find(out, c) == out.end()) { out.push_back(c); }
-          break;
-        }
-      }
-      if (!ws.empty()) { break; }
+    std::string no;
+    for (uint32_t k = n; k && tree.IsVerbConcept(k) && out.empty(); k = tree.nodes[k].parent) {  //murdering, as killing does
+      if (const Prop* x = tree.PropOf(k, p)) { for (const std::string& w : x->words) { if (const uint32_t m = tree.Find(w, no)) { out.push_back(WordTerm(m)); } } }
     }
     return out;
   }
@@ -5498,15 +5485,11 @@ struct World {
     }
     uint32_t vn = NodeOf(x.args[0]);
     if (vn && tree.BranchNode(vn) == CORE(action) && x.args.size() >= 3 && RefId(x.args[2])) {
-      for (uint32_t e : LinkedTo(vn, 'v', ">")) { out.push_back(MkApp(e, {x.args[2]})); }  //kill > die: what was killed dies
+      for (uint32_t e : Named1(vn, "causes")) { out.push_back(MkApp(e, {x.args[2]})); }  //kill > die: what was killed dies
     }
-    if (vn && tree.BranchNode(vn) == CORE(action) && x.args.size() >= 2) {  //die => dead (wordnet.fix): the object, else the subject
+    if (vn && tree.BranchNode(vn) == CORE(action) && x.args.size() >= 2) {  //die => dead (leaves): the object, else the subject
       uint32_t who = x.args.size() >= 3 ? x.args[2] : x.args[1];
-      for (const std::string& sp : Spellings(vn)) {
-        std::vector<std::string> rs = wordnet.Results(sp);
-        for (const std::string& a : rs) { if (RefId(who)) { out.push_back(MkApp(W(CORE(being)), {who, Word(a, "adjective")})); } }
-        if (!rs.empty()) { break; }
-      }
+      for (uint32_t a : Named1(vn, "leaves")) { if (RefId(who)) { out.push_back(MkApp(W(CORE(being)), {who, a})); } }
       if (const uint32_t q = x.args.size() >= 3 && RefId(who) ? Left(vn) : 0) { if (const uint32_t so = MkApp(W(CORE(being)), {who, WordTerm(q)}); std::ranges::find(out, so) == out.end()) { out.push_back(so); } }  //closed the door: it's closed
     }
     return out;
@@ -5519,8 +5502,7 @@ struct World {
       return p && std::ranges::any_of(p->words, [&](const std::string& w) { return std::ranges::any_of(tree.SensesOf(w), [&](uint32_t s) { return tree.senses[s].node == y; }); });
     };
     if (says(a, b) || says(b, a)) { return true; }
-    if (tree.PropOf(a, "against")) { return false; }
-    return std::ranges::any_of(LinkedTo(a, 'a', "!"), [&](uint32_t o) { return NodeOf(o) == b; });
+    return false;
   }
   //Is state s (untensed: being(@4, hungry)) ended by fact term t, said or done later (its denial, its opposite, the
   //goal it makes one want met)?
@@ -5594,7 +5576,7 @@ struct World {
     std::string pn = tree.Name(WordNode(x.args[0]));
     Prop p;
     if (const Prop* had = tree.PropOf(v, "particles")) { p = *had; }
-    else if (tree.nodes[v].props.contains("wordnet")) { p.words = lex.Role("particles-guessed"); }
+    else if (tree.nodes[v].props.contains("from")) { p.words = lex.Role("particles-guessed"); }
     if (p.Has(pn)) { return; }
     p.words.push_back(pn);
     tree.nodes[v].props["particles"] = p;
@@ -5668,22 +5650,10 @@ struct World {
     }
     uint32_t v = NodeOf(Head(aim));
     if (!v) { return out; }
-    for (const std::string& sp : Spellings(v)) {
-      std::vector<std::string> adjs = wordnet.Wanting(sp);
-      for (const std::string& a : adjs) {
-        bool known = false;
-        for (uint32_t s : tree.SensesOf(a)) {
-          if (tree.BranchNode(tree.senses[s].node) != CORE(adjective)) { continue; }
-          uint32_t n = tree.senses[s].node;
-          add(MkWord(tree.senses[tree.nodes[n].name].sym, tree.nodes[n].name));
-          known = true;
-          break;
-        }
-        if (!known && lookup && lookup(a)) {  //not known yet: looked up, as a reader would
-          for (uint32_t s : tree.SensesOf(a)) { if (tree.BranchNode(tree.senses[s].node) == CORE(adjective)) { add(MkWord(tree.senses[s].sym, s)); break; } }
-        }
-      }
-      if (!adjs.empty()) { break; }
+    for (uint32_t q = 1; q < tree.nodes.size(); q++) {  //hungry seeks eating
+      const Prop* p = tree.nodes[q].live && tree.BranchNode(q) == CORE(adjective) ? tree.PropOf(q, "seeks") : nullptr;
+      std::string no;
+      if (p && p->words.size() == 1 && p->words[0] != "no" && tree.Find(p->words[0], no) == v) { add(WordTerm(q)); }
     }
     return out;
   }
@@ -5808,33 +5778,20 @@ struct World {
   //Verbs a state is a disinclination to (lazy: disinclined to work or exertion => work), by WordNet's senses
   static std::vector<std::string> Disinclined(uint32_t adj) {
     std::vector<std::string> out;
-    std::string w = Name(adj);
-    while (w.ends_with("*")) { w.pop_back(); }
-    if (uint32_t n = NodeOf(adj)) { w = tree.Name(n); }
-    for (const std::string& g : wordnet.Glosses(w, 'a')) {
-      for (const char* cue : {"disinclined to ", "unwilling to ", "averse to "}) {
-        size_t at = g.find(cue);
-        if (at == std::string::npos) { continue; }
-        std::stringstream vs(g.substr(at + std::strlen(cue)));
-        std::string v;
-        vs >> v;
-        out.push_back(v);
-      }
+    bool on = false;
+    for (const std::string& w : Meaning(NodeOf(adj))) {
+      if (w == ";") { on = false; continue; }
+      if (lex.InRole("definition-averse", w)) { on = true; continue; }
+      if (on && !lex.InRole("definition-light", w) && !lex.InRole("infinitive", w)) { out.push_back(w); }
     }
     return out;
   }
   //The aims a need state is for (hungry => eating), as verb words the tree knows
   static std::vector<uint32_t> AimsOf(uint32_t adj) {
     std::vector<uint32_t> out;
-    std::string a = NodeOf(adj) ? tree.Name(NodeOf(adj)) : Name(adj);
-    wordnet.Wanting("");  //scanned
-    for (auto& [v, adjs] : wordnet.wants) {
-      if (std::ranges::find(adjs, a) == adjs.end()) { continue; }
-      for (uint32_t s : tree.SensesOf(v)) {
-        uint32_t n = tree.senses[s].node;
-        if (tree.BranchNode(n) == CORE(action)) { out.push_back(MkWord(tree.senses[tree.nodes[n].name].sym, tree.nodes[n].name)); break; }
-      }
-    }
+    const Prop* p = NodeOf(adj) ? tree.PropOf(NodeOf(adj), "seeks") : nullptr;
+    std::string no;
+    if (p && p->words.size() == 1) { if (const uint32_t v = tree.Find(p->words[0], no); v && tree.BranchNode(v) == CORE(action)) { out.push_back(WordTerm(v)); } }
     return out;
   }
   //How much doing thing id needs first (seconds), and what: its needing facts (a steak needs cooking)
@@ -9017,15 +8974,6 @@ struct World {
     w.pop_back();
     static const std::set<std::string> harm = {"kill", "injure", "hurt", "harm", "wound", "attack", "murder", "die"};
     if (harm.contains(w)) { subj = w == "die"; return true; }
-    std::vector<std::string> causes = wordnet.Links(w, 'v', ">");
-    if (std::ranges::find(causes, "die") != causes.end()) { return true; }  //kill causes die
-    std::string up = w;
-    for (int i = 0; i < 4; i++) {  //under kill, injure, attack
-      std::vector<std::string> hs = wordnet.Links(up, 'v', "@");
-      if (hs.empty()) { break; }
-      up = hs[0];
-      if (harm.contains(up)) { return true; }
-    }
     return false;
   }
   //Who event clause c harms (an animate referent), 0 if none: the wolf bit the pig => the pig
@@ -9354,20 +9302,10 @@ struct World {
   }
   //The kind an adjective's WordNet gloss says it feeds on (carnivorous: feeding on animals => animal), 0 if none
   static uint32_t Feeds(const std::string& adj) {
-    for (const std::string& g : wordnet.Glosses(adj, 'a')) {
-      for (const char* cue : {"feeding on ", "preying on ", "feeds on ", "living on "}) {
-        size_t at = g.find(cue);
-        if (at == std::string::npos) { continue; }
-        std::stringstream ws(g.substr(at + std::strlen(cue)));
-        std::string w;
-        ws >> w;
-        if (w == "other" || w == "small" || w == "living") { ws >> w; }
-        while (!w.empty() && !std::isalpha((unsigned char)w.back())) { w.pop_back(); }
-        std::vector<std::string> bs = wordnet.Bases(w, 'n');
-        for (const std::string& b : bs.empty() ? std::vector<std::string>{w} : bs) {
-          for (uint32_t sn : tree.SensesOf(b)) { if (tree.BranchNode(tree.senses[sn].node) == CORE(noun)) { return tree.senses[sn].node; } }
-        }
-      }
+    for (uint32_t s : tree.SensesOf(adj)) {
+      const Prop* p = tree.BranchNode(tree.senses[s].node) == CORE(adjective) ? tree.PropOf(tree.senses[s].node, "feeds") : nullptr;
+      std::string no;
+      if (p && !p->words.empty()) { if (const uint32_t n = tree.Find(p->words[0], no)) { return n; } }
     }
     return 0;
   }
@@ -10966,8 +10904,7 @@ struct World {
     uint32_t vc = VerbClause(c), vn = vc ? NodeOf(Head(vc)) : 0;
     if (!vn) { return false; }
     for (const char* w : {"saying", "telling", "talking"}) { if (uint32_t k = Concept(w); k && tree.Is(vn, k)) { return true; } }
-    for (const std::string& sp : Spellings(vn)) { if (wordnet.ok && wordnet.First(sp, 'v').lex == 32) { return true; } }  //verb.communication: bark, shout
-    return false;
+    return MeansBy(vn, "definition-sound");  //bark, shout: a loud noise
   }
   //Does who take in held event h (on the timeline real holds): about them, or reaching them by the sense it needs
   bool Perceives(uint32_t who, const Held& h, const std::vector<Held>& real) const {
@@ -10985,10 +10922,8 @@ struct World {
     if (!vn || !obj || obj == Agent(vc) || tree.BranchNode(vn) != CORE(action)) { return false; }
     if (tree.Flag(vn, "places") || tree.Flag(vn, "harm")) { return true; }
     for (uint32_t e : EffectsOf(c)) { if (Mentions(e, obj)) { return true; } }  //blew the house down: the house is down
-    for (const std::string& sp : Spellings(vn)) {
-      int lex = wordnet.ok ? wordnet.First(sp, 'v').lex : 0;
-      if (lex == 34 || lex == 35) { return true; }  //verb.consumption, verb.contact
-    }
+    if (const Prop* p = tree.PropOf(vn, "uses"); p && p->Has("hands")) { return true; }
+    if (tree.Is(vn, CORE(eating))) { return true; }
     return false;
   }
   //What act f needed done first to be possible: what brought its doer within reach of what it was done to

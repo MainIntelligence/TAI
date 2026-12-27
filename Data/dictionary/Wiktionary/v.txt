@@ -1,0 +1,270 @@
+= vagina
+sound en 0 /vəˈdʒaɪ.nə/ | 
+noun en 0 1: organ | words: birth, cervix, consisting, copulation, female, found, mammal, mammals, passage, sex, sex organ, therian, uterus, vestibule, vulval, vulval vestibule | labels: anatomy | kinds: internal genitalia, Müllerian duct, paramesonephric duct, urogenital sinus
+noun en 0 2: organ | words: amniote, amniotes, invertebrate, invertebrates, non-mammalian, similar | labels: zootomy, anatomy
+noun en 0 1: structure , | words: grass, leaf, sheathlike, stem, such, surround, surrounds | labels: botany | same: sheath
+noun en 0 1: vulva , | words: collectively, passage, vaginal | labels: colloquial
+topics Genitalia, People
+= vague
+sound en 0 /veɪɡ/ | 
+sound en 0 /væɡ/ | Canada, Upper Midwestern US
+adjective en 0 1: not clearly expressed; stated in indefinite terms | same: inarticulate, unclear
+adjective en 0 1: not having precise meaning | same: ambiguous, equivocal
+adjective en 0 1: not clearly defined grasped or understood; indistinct; slight | same: ambiguous, equivocal, indistinct, obscure
+adjective en 0 1: not clearly felt or sensed; somewhat subconscious
+adjective en 0 1: not thinking or expressing one’s thoughts clearly or | words: precisely | same: dazed
+adjective en 0 1: lacking expression; vacant | same: vacant, vacuous
+adjective en 0 1: not sharply outlined; hazy | same: fuzzy, hazy, ill-defined
+adjective en 0 1: wandering; vagrant; vagabond | same: erratic, roaming, unsettled, vagrant, vagabond
+noun en 0 1: expanse | words: indefinite
+verb en 0 1: to become vague or act | words: manner
+verb en 0 1: to make vague comments; to make highly veiled complaints | words: insults, publicly | labels: internet slang, intransitive | same: vaguepost
+= valid
+sound en 0 /ˈvælɪd/ | 
+sound en 0 /ˈvæ.lɪd/ | HK
+sound en 0 /ˈveɪ.lɪd/ | HK
+adjective en 0 1: well-grounded or justifiable pertinent | opposite: invalid | same: arguable, groundly, proper, warrantable
+adjective en 0 1: acceptable proper or correct; in accordance with rules | same: legit, legitimate
+adjective en 0 1: related to current topic or presented within context | words: relevant | same: applicable, germane
+adjective en 0 1: genuine as distinguished from efficient or regular sacrament | words: - | labels: Christianity, theology
+adjective en 0 1: of formula or system; such it evaluates to true regardless of input | words: values | labels: logic
+adjective en 0 1: whose conclusion cannot be false if premises are | words: true | labels: logic, of a deductive argument
+= valley
+sound en 0 /ˈvæli/ | RP, GA, AU!Australia
+sound en 0 /ˈvalɪj/ | SSB
+sound en 0 /ˈvale/ | Scotland
+sound en 0 /-lɪ/ | Scotland
+sound en 0 /-li/ | Scotland
+sound en 0 /ˈvɛli/ | NZ
+noun en 0 1: cast | words: depression, elongated, flowing, hill, mountain, mountains, often, river, through | opposite: levée | same: dale, vale
+noun en 0 1: area | words: drains, river
+noun en 0 1: structure; g; formed | words: angle, e, interior, interior angle, intersection, plane, planes, resembling, roof, sloping
+topics Landforms, Types of valleys
+= various
+sound en 0 /ˈvɛəɹi.əs/ | RP
+sound en 0 /ˈvɛəɹi.əs/ | GA, non-Mary-marry-merry
+sound en 0 /ˈvæɹi.əs/ | GA, non-Mary-marry-merry
+sound en 0 /ˈvɛɹi.əs/ | GA, Mary-marry-merry
+determiner en 0 1:  | words: indeterminate, more, set, things
+adjective en 0 1: having broad range | words: different, elements | opposite: monotonous
+= vast
+sound en 0 /vɑːst/ | 
+sound en 0 /vast/ | Northern England, Scotland
+sound en 0 /væst/ | US
+adjective en 0 1: very large or wide | words: figuratively, literally | same: extensive
+adjective en 0 1: very great in size amount degree intensity or | words: especially, extent | same: extensive
+noun en 0 1: space | labels: poetic
+= vector
+sound en 0 /ˈvɛktə/ | UK
+sound en 0 /ˈvɛktɚ/ | 
+noun en 0 1: quantity ,; difference | words: directed, direction, magnitude, points, signed | labels: mathematics, physics | kinds: tensor
+noun en 0 2: any of a space | words: generalize, generalized, member, vector space | labels: mathematics, physics
+noun en 0 2: quantity | words: coordinate-independent, dependent, direction, magnitude, observer, orientation, physical, s, spatial | labels: physics, mathematics
+noun en 0 2: tuple , | words: directed, extension, matrix, one-dimensional, order, ordered, originally, quantity, representing | labels: mathematics, computing, physics | kinds: matrix
+noun en 0 2: course or | words: aircraft, chosen, direction, motion | labels: aviation, mathematics, physics
+noun en 0 1: array | words: dynamically, kind, resizable | labels: data structure
+noun en 0 2: address | words: code, containing, dereference, dereferenced, entry, entry point, execution, interrupt, is, jump, jumped, memory, often, part, point, table, usually | labels: computing, operating systems, data structure
+noun en 0 2: outlines; graphics | words: graphical, outline, representation, using, vector graphics | labels: computer graphics, attributive, data structure
+noun en 0 1: carrier | words: agent, disease, disease-causing | labels: epidemiology
+noun en 0 2: molecule to | words: carry, dna, genetic, information, organism, used | labels: molecular biology, epidemiology
+noun en 0 2: person | words: along, entity, legend, meme, passes, urban, urban legend | labels: sociology, epidemiology
+noun en 0 2: issue | words: development, growth, personality, psychosocial, recurring, stimulates | labels: psychology, epidemiology
+noun en 0 1: forces ,; which influence the trajectory of history | words: developments, e, etc, g, imperialism, phenomena, processes, systems | labels: history
+verb en 0 1: set | words: aircraft, course, particularly, point, selected, toward
+verb en 0 1: redirect | words: code, entry, point | labels: computing
+verb en 0 1: spread | words: disease
+topics Biology, People, Physics
+= vegetable
+sound en 0 /ˈvɛd͡ʒ.tə.bəl/ | RP, GA, CA
+sound en 0 [ˈvɛd͡ʒ.tə.bɫ̩] | RP, GA, CA
+sound en 0 /ˈvɛd͡ʒ.ə.tə.bəl/ | UK, dialectal
+sound en 0 [ˈvɛd͡ʒ.ə.tə.bɫ̩] | UK, dialectal
+sound en 0 /ˈvɛt͡ʃ.tə.bəl/ | US, CA, dialectal
+sound en 0 /ˈved͡ʒ.tə.bəl/ | AU, NZ
+sound en 0 [ˈved͡ʒ.tə.bɫ̩] | AU, NZ
+sound en 0 /ˌvɛdʒɪˈʈebəl/ | North India
+sound en 0 /ˈvɛdʒɪʈəbɪl/ | South India
+noun en 0 1: raised | words: category, considered, culinary, edible, excluding, flower, fruit, grain, herb, including, leaf, lumped, mushrooms, non-plants, part, plant, roots, same, seaweed, sense, spice, such, usually | same: veg, veggie
+noun en 0 1: part | words: edible, plant, such | same: veg, veggie
+noun en 0 1: person; person | words: been, body, brain, cannot, damaged, environment, has, infrequently, interact, persistent, persistent vegetative state, point, state, surrounding, vegetative | labels: figuratively, often, derogatory | same: cabbage
+adjective en 0 1: of or relating to plants | words: plant
+adjective en 0 1: of or relating to vegetables
+topics People, Vegetables
+= vehicle
+sound en 0 /ˈviː.ɪ.kəl/ | RP, Scotland
+sound en 0 /ˈvɪə̯.kəl/ | RP, Scotland
+sound en 0 /ˈvɪjɪk(ə)l/ | SSB
+sound en 0 /ˈvɪjək(ə)l/ | SSB
+sound en 0 /ˈvɪːk(ə)l/ | SSB
+sound en 0 /ˈvi.ə.kəl/ | GA
+sound en 0 /ˈviˌ(h)ɪ.kəl/ | GA
+sound en 0 /ˈvɪː(ə).kəl/ | AU
+sound en 0 /ˈvɛ.hɪ.kəl/ | IE, South Asia, Appalachia
+noun en 0 1: conveyance; device | words: animal, carry, carrying, object, people, spacious, substance, transport, transporting
+noun en 0 1: guided or | words: aim, aimed, apparatus, especially, guide, intend, intended, mobile, object, use, weapon
+noun en 0 1: medium | words: expression, talent, view, views
+noun en 0 1: content | words: acts, agent, binding, drying, e, g, liquid, oil, paint
+noun en 0 1: excipient | words: active, conveys, drug, gel, ingredient, main, oil, such | labels: pharmaceuticals
+noun en 0 1: entity to | words: achieve, end
+noun en 0 1: mode or; yana | words: method, practice, spiritual | labels: Buddhism
+noun en 0 1: animal | words: deity, hindu, plant, rarely, rides, sits | labels: Hinduism
+verb en 0 1: transport
+verb en 0 1: travel
+topics Automobiles, Pharmacology, Vehicles
+= verb
+sound en 1 /vɜːb/ | RP
+sound en 1 /vɝb/ | US
+sound en 1 /vəɹb/ | CA
+sound en 1 [vɚ(ɹ)b] | CA
+sound en 2 /vɜːb/ | RP
+sound en 2 /vɝb/ | US
+sound en 2 /vəɹb/ | CA
+sound en 2 [vɚ(ɹ)b] | CA
+noun en 1 1: word | words: action, being, event, indicates, state | labels: grammar
+noun en 1 1: action | words: opposed, thing, trait | labels: figurative
+noun en 1 1: command | words: named, object, operation, performs, specific | labels: programming
+verb en 1 1: used | words: placeholder | labels: linguistics, social sciences
+noun en 2 1: reverb | labels: music
+topics Verbs
+= verbose
+sound en 0 /vəˈbəʊs/ | RP
+sound en 0 /vɚˈboʊs/ | GA, CA
+sound en 0 /vəˈbəʉs/ | AU
+sound en 0 /vəˈbɐʉs/ | NZ
+adjective en 0 1: containing or using more words than necessary; long-winded wordy | words: word | partly: yes
+adjective en 0 1: producing detailed output for diagnostic purposes | labels: computing
+topics Talking, Writing
+= vertebrate
+sound en 0 /ˈvɜː.tɪ.bɹeɪt/ | RP
+sound en 0 /ˈvɜː.tɪ.bɹeɪt/ | SSB
+sound en 0 /ˈvɜː.tə.bɹeɪt/ | SSB
+sound en 0 /ˈvɝ.tɪ.bɹeɪt/ | GA, CA
+sound en 0 [ˈvɝ.ɾɪ.bɹeɪt] | GA, CA
+sound en 0 /ˈvɝ.tə.bɹeɪt/ | GA, CA
+sound en 0 [ˈvɝ.ɾə.bɹeɪt] | GA, CA
+sound en 0 /ˈvɜː.tɪ.bɹæɪt/ | AU
+sound en 0 /ˈvɜː.tə.bɹæɪt/ | AU
+sound en 0 /ˈvøː.tə.bɹæɪt/ | NZ
+adjective en 1 1: having backbone | opposite: spineless | same: backboned, vertebrated
+adjective en 1 1: of being or pertaining to Vertebrata animals with | words: backbones
+noun en 2 1: animal; belonging to | words: backbone, having, subphylum, vertebrata | opposite: invertebrate | kinds: animal, creature, critter
+= vertebrates
+noun en 0 1:  | of: vertebrate | form: PLURAL
+= vertical
+sound en 0 /ˈvɜː.tɪ.kəl/ | RP
+sound en 0 /ˈvɝ.tɪ.kəl/ | 
+sound en 0 /ˈvɝ.tə.kəl/ | 
+adjective en 0 1: standing pointing or moving straight up or down; parallel to local direction of gravity; along direction of plumb line; perpendicular to something horizontal | words: plumb line | opposite: horizontal | same: sheer, up-and-down, apeak
+adjective en 0 1: in two-dimensional Cartesian co-ordinate system describing axis y | words: angles, horizontal, normal, oriented, perpendicular, right, right angle, x
+adjective en 0 1: in three-dimensional co-ordinate system describing axis z oriented | words: basic, normal, orthogonal, perpendicular, plane, xy
+adjective en 0 1: of or pertaining to vertical markets | words: vertical market | labels: marketing
+adjective en 0 1: involving different vintages of same wine type from | words: vintage, winery | labels: wine tasting
+adjective en 0 1: of interval; having notes sound simultaneously | labels: music | opposite: horizontal | same: harmonic
+noun en 0 1: vertex or | words: zenith
+noun en 0 1: figure; perpendicular | words: geometrical
+noun en 0 1: slat | words: blinds, individual, set, vertical blinds
+noun en 0 1: component | words: structure
+noun en 0 1: market | words: vertical market | labels: marketing
+noun en 0 1: structure | words: command, exertion, political, power | labels: politics
+noun en 0 1: segment | words: contains, focused, in-depth, news, pieces, publication, specific, topic | labels: journalism
+noun en 0 1: drama | words: vertical drama
+= very
+sound en 0 /ˈvɛɹi/ | RP, GA
+sound en 0 /ˈvɛəɹi/ | US, Mary-merry
+sound en 0 /ˈveɹi/ | AU, NZ
+sound en 0 /ˈvɛɾe/ | Scotland
+sound en 0 /ˈvɛɾi/ | Wales
+adverb en 0 1: to great extent or degree
+adverb en 0 1: conforming to fact reality or rule; true | same: truly, actually, authentically
+adverb en 0 1: used to firmly establish nothing else surpasses in | words: respect | labels: with superlatives
+adjective en 0 1: true real actual | labels: literary
+adjective en 0 1: the same; identical | same: selfsame, ilk, wicked
+adjective en 0 1: with limiting effect; mere | same: bare, simple, only
+= vessel
+sound en 0 /ˈvɛsəl/ | RP, GA
+sound en 0 [ˈvɛsɫ̩] | RP, GA
+sound en 0 /ˈvesəl/ | AU, NZ
+noun en 0 1: craft | words: air, space, transportation, water
+noun en 0 2: designed | words: boat, craft, ship, submarine, such, transportation, water | labels: nautical | same: watercraft | kinds: vessel, vehicle
+noun en 0 2: designed | words: air, craft, space, through, transportation
+noun en 0 1: container | words: bottle, bowl, cup, glass, goblet, liquid, pitcher, substance, such
+noun en 0 1: person | words: container, feelings, qualities | labels: figurative
+noun en 0 1: tube or | words: animal, canal, carries, fluid, plant | labels: biology
+verb en 0 1: to put into vessel | labels: transitive
+topics Containers
+= village
+sound en 0 /ˈvɪlɪd͡ʒ/ | RP, GA
+noun en 0 1: habitation | words: hamlet, rural, size, town
+noun en 0 1: habitation | words: church, has, market, rural | labels: British
+noun en 0 1: such | words: community, district, planned, retirement, shopping | labels: Australia
+topics Places
+= villager
+sound en 0 /ˈvɪlɪd͡ʒə/ | RP
+sound en 0 /ˈvɪlɪd͡ʒɚ/ | GA
+noun en 0 1: person | words: comes, lives, village
+noun en 0 1: unit | words: strategy, worker | labels: strategy, games | same: peasant, peon, serf
+topics People
+= villagers
+noun en 0 1:  | of: villager | form: PLURAL
+= violate
+sound en 0 /ˈvaɪəˌleɪt/ | 
+verb en 1 1: break | words: convention, disregard, rule | labels: transitive | opposite: comply, obey
+verb en 1 1: rape | labels: transitive | same: ravish, viole, vitiate
+verb en 1 1: cite (person) | words: parole, violation | labels: transitive, prison slang
+adjective en 2 1: subject to violation
+adjective en 2 1:  | of: violated
+topics Violence
+= violence
+sound en 0 /ˈvaɪ(ə)lən(t)s/ | 
+sound en 0 /ˈvaɪ.(ə)ˌlɛns/ | obsolete or poetic
+noun en 0 1: force | words: extreme
+noun en 0 1: action | words: causes, destruction, harm, pain, physical, suffer, suffering | opposite: peace, nonviolence
+noun en 0 1: fighting | words: widespread
+noun en 0 1: injustice , | words: context, especially, justice, perceived, social | labels: figuratively
+topics Violence
+= violent
+sound en 0 /ˈvaɪ.ə.lənt/ | 
+sound en 0 /ˈvaɪ.lənt/ | 
+adjective en 0 1: involving extreme force or motion | opposite: peaceful | same: impetuous
+adjective en 0 1: involving physical conflict
+adjective en 0 1: likely to use physical force
+adjective en 0 1: intensely vivid
+adjective en 0 1: produced or effected by force; not spontaneous; unnatural
+adjective en 0 1: extreme sharp
+= visual
+sound en 0 /ˈvɪʒuːəl/ | UK
+sound en 0 /ˈvɪzjuːəl/ | UK
+sound en 0 /ˈvɪʒəl/ | UK
+sound en 0 /ˈvɪʒuəl/ | US
+sound en 0 /ˈvɪʒwəl/ | US
+adjective en 0 1: related to or affecting vision
+noun en 0 1: element | words: depends, sight
+noun en 0 1: image; picture; graphic
+noun en 0 1: elements | words: audio, contrast, entertainment, multimedia, normal, presentation, text, usually | labels: in the plural
+noun en 0 1: sketch | words: preliminary | labels: advertising
+noun en 0 1: element | words: band, besides, done, instruments, marching, playing, show | labels: music
+noun en 0 1: perceived | words: eyes, hallucination, psilocybin, seen, such | labels: usually, plural, slang
+topics Visualization
+= voluntary
+sound en 0 /ˈvɒl.ən.tɹi/ | RP
+sound en 0 /ˈvɑ.lənˌt(ɛ)ɹi/ | GA, dialects of Canada
+sound en 0 /ˈvɒl.ən.t(ɛ)ɹi/ | CA, dialects of the US
+sound en 0 /ˈvɔl.ən.tɹi/ | AU
+sound en 0 /ˈvɒl.ən.tɹi/ | NZ
+sound en 0 [ˈvɔ̟l.ən.tɹi] | NZ
+sound en 0 [voˈlɔn.t̠ɹ̠̊ɹ̩.ri] | Ghana
+sound en 0 /ˌvo.lɔnˈtɛ.ri/ | Ghana
+adjective en 0 1: done given or acting of one's own free | words: s, will | opposite: involuntary, compulsory, obligatory
+adjective en 0 1: done by design or intention; intentional | opposite: accidental
+adjective en 0 1: working or done without payment | opposite: paid, salaried
+adjective en 0 1: endowed with power of willing | words: will
+adjective en 0 1: of or relating to voluntarism
+noun en 0 1: music , | words: having, improvisation, instrument, often, piece, played, short, solo | labels: music
+noun en 0 1: volunteer
+noun en 0 1: supporter; voluntarist | words: voluntarism
+= vowel
+sound en 0 /ˈvaʊ.əl/ | 
+sound en 0 /vaʊl/ | 
+noun en 0 1: produced | words: cavity, cords, forming, little, oral, oral cavity, prominent, relatively, restriction, sound, syllable, vocal, vocal cords | labels: phonetics | opposite: consonant | kinds: sonorant, resonant
+noun en 0 1: letter or; in English , the vowels are a , | words: diacritic, e, o, rarely, representing, sometimes, sound, u, w, y | labels: orthography | opposite: consonant
+verb en 0 1: add | words: arabic, consonantal, e, g, harakat, hebrew, niqqud, points, script, vowel point | labels: linguistics | same: vowelize, vocalize

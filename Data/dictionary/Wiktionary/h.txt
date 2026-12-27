@@ -1,0 +1,1339 @@
+= habitation
+sound en 0 /ˌhæb.ɪˈteɪ.ʃən/ | UK, US
+sound en 0 /ˌhæb.ɪˈtæɪ.ʃən/ | AU
+noun en 1 1: act; state; occupancy | words: being, dwell, dwelling, inhabit, inhabited, inhabiting | labels: uncountable
+noun en 1 1: place; dwelling; residence; house | words: abode, settled | labels: countable
+noun en 1 1: group , | words: company, league, lodge, primrose
+noun en 2 1: farm , | words: plantation, ranch | labels: Louisiana
+= hairless
+sound en 0 /ˈhɛələs/ | RP
+sound en 0 /ˈhɛɹləs/ | GA
+sound en 0 /hɛɚləs/ | GA
+sound en 0 /ˈheːləs/ | AU
+sound en 0 /ˈhiələs/ | NZ, near-square
+sound en 0 /ˈheələs/ | NZ, non-near-square
+sound en 0 /ˈheɹləs/ | Scotland
+sound en 0 /ˈhɜː(ɹ)ləs/ | Lancashire, square-nurse
+adjective en 0 1: of hair
+noun en 0 1: animal | words: breed
+topics Hair
+= hammer
+sound en 0 /ˈhæmə/ | RP
+sound en 0 /ˈhamə/ | SSB
+sound en 0 /ˈhæmɚ/ | US
+sound en 0 /ˈhaməɾ/ | Scotland
+noun en 0 1: tool | words: handle, head, heavy, pounding, used
+noun en 0 1: act | words: hit, using
+noun en 0 1: malleus , | words: bone, ear, middle, middle ear, small | labels: anatomy
+noun en 0 1: in a piano or dulcimer , a piece | words: covered, felt, strikes, string, wood | labels: music
+noun en 0 1: device | words: attached, ball, heavy, length, made, steel, throw, throwing, used, wire | labels: sports
+noun en 0 1: last stone | words: end | labels: curling
+noun en 0 1: throw | words: disc, forehand, forwards, frisbee, grip, head, held, is, upside-down | labels: frisbee
+noun en 0 1: part | words: bell, clock, hour, indicate, strikes, upon
+noun en 0 1: one who | words: shatter, shatters, smite, smites
+noun en 0 1:  | labels: journalism | of: hammer headline
+noun en 0 1: pedal | words: accelerator | labels: motor racing
+noun en 0 1: part | words: discharge, firearm, firing, firing pin, gun, moving, pin, strikes | labels: firearms
+verb en 0 1: strike | words: etc, fist, implement, repeatedly
+verb en 0 1: form; shape | words: beat, beating, forge
+verb en 0 1: emphasize | words: point, repeatedly | labels: figuratively
+verb en 0 1: hit | words: hard, particularly | labels: sports, etc.
+verb en 0 1: ride | words: fast, very | labels: cycling, intransitive, slang
+verb en 0 1: strike | words: hit, internally | labels: intransitive
+verb en 0 1: defeat (person) | words: resoundingly, team | labels: transitive, slang, figuratively, sports
+verb en 0 1: to make high demands on | words: demand, service, system | labels: transitive, slang, computing
+verb en 0 1: declare (person) | words: defaulter, exchange, stock, stock exchange | labels: transitive, finance
+verb en 0 1: beat | words: beat down, depress, down, market, price, stock | labels: transitive, finance
+verb en 0 1: to have hard sex with | words: have sex | labels: sex, transitive, colloquial | same: pound, smash
+verb en 0 1: overcook | labels: cooking
+topics Firearms, Tools, Ultimate
+= hand
+sound en 0 /hænd/ | RP
+sound en 0 [hænd] | RP
+sound en 0 [hand] | RP
+sound en 0 /hand/ | SSB, Midlands, Wales
+sound en 0 [hand] | SSB, Midlands, Wales
+sound en 0 /hand/ | Northern England
+sound en 0 [hand] | Northern England
+sound en 0 [händ] | Northern England
+sound en 0 /hand/ | Scotland
+sound en 0 [händ] | Scotland
+sound en 0 /hænd/ | GA, CA
+sound en 0 [hænd] | non-æ-tensing
+sound en 0 [heə̯nd] | æ-tensing
+sound en 0 [hɛə̯nd] | æ-tensing
+sound en 0 /hæːnd/ | AU
+sound en 0 [hæːnd] | non-æ-tensing
+sound en 0 [heːnd] | æ-tensing
+sound en 0 [hɛːnd] | æ-tensing
+sound en 0 /hɛnd/ | NZ
+sound en 0 [ˈhɛnd] | NZ
+noun en 1 1: part | words: animal, corresponding, forearm, forelimb, humans, primate, primates, wrist
+noun en 1 1: that which resembles , or to some extent | words: human, office, performs
+noun en 1 2: limb | words: animals, certain, extremities, foot, hawk, monkey, such
+noun en 1 2: index or; such | words: analog, are, clock, day, dial, face, hands, hour, indicate, minute, pointer, time, used
+noun en 1 1: that which is , or may be , | words: held, once
+noun en 1 2: set | words: card, cards, held, player | labels: card games
+noun en 1 3: set | words: held, player, tile, tiles | labels: mahjong, card games
+noun en 1 3: round | words: card, game | labels: card games
+noun en 1 2: bundle | words: leaves, tied, tobacco, together | labels: tobacco manufacturing
+noun en 1 2: bunch | words: amount, are, bananas, finger, fingers, fruits, individual, retail, typical, where | labels: collective
+noun en 1 1: in linear measurement
+noun en 1 2: inches , | words: breadth, height, horse, inch, s | labels: chiefly, in measuring the height of horses
+noun en 1 1: side; part; direction , | words: camp, either, left, right
+noun en 1 1: power; means of; ability; skill | words: dexterity, execution, performance
+noun en 1 1: agent; servant ,; workman , | words: competent, duty, laborer, manual, service, special, trained | labels: especially in compounds
+noun en 1 1: more | words: less, performer, skilful
+noun en 1 1: an instance of helping | words: help
+noun en 1 1: style | words: penmanship
+noun en 1 1: autograph or | words: person, s, signature
+noun en 1 1: promise ,; especially | words: betrothal, word
+noun en 1 1: possession; ownership | words: personal
+noun en 1 1: management , | words: control, domain | labels: chiefly, in the plural
+noun en 1 1: hand; due to | words: assist, especially, free, full, fully, hands, having, is, otherwise, preoccupied, s | labels: colloquial, negative polarity plural
+noun en 1 1: applause
+noun en 1 1: small part | words: aim, grasped, gunstock, is, lock, taking | labels: firearms
+noun en 1 1: rhizome | words: ginger, whole
+noun en 1 1: feel; impression or | words: fabric, judged, qualitatively, quality, sense, touch
+noun en 1 1: strength or | words: ability, trouble, unexpected | labels: slang, in the plural, with "got"
+verb en 2 1: to give , pass or | words: figuratively, literally, transmit | labels: ditransitive
+verb en 2 1: lead; conduct | words: assist, guide | labels: transitive
+verb en 2 1: furl | words: sail | labels: transitive, nautical
+topics Anatomy, Hand, Tobacco, Units of measure, Horses
+= handle
+sound en 0 /ˈhæn.d(ə)l/ | 
+sound en 0 [ˈheə̯n.d(ə)ɫ] | æ-raising
+sound en 0 [ˈhɛə̯n.d(ə)ɫ] | æ-raising
+noun en 1 1: part | words: designed, hand, held, is, moved, object, used
+noun en 1 1: instrument; tool | words: effecting, either, figuratively, literally, opportunity, pretext, purpose
+noun en 1 1: period | words: amount, establishments, event, given, gross, more, time, wagering, within | labels: gambling
+noun en 1 1: tactile; g; softness , | words: e, elasticity, fabric, fineness, firmness, perceived, qualities, resilience, touch | labels: textiles
+noun en 1 1: name | words: especially, identifier, internet, nickname, radio | labels: slang
+noun en 1 1: attached to | words: colonel, doctor, name, s, such, title | labels: slang
+noun en 1 1: reference to | words: can, object, stored, structure, variable | labels: computing
+noun en 1 1:  | labels: computing | of: username
+noun en 1 1: glass | words: beer, dimpled, pint, serving, traditional | labels: UK, informal | same: jug
+noun en 1 1: glass | words: 10, 285, beer, fluid, ml, ounce | labels: Australia, chiefly, Northern Territory, New Zealand
+noun en 1 1: bottle | words: 1, 75-liter, alcohol, half-gallon | labels: US
+noun en 1 1: homeomorphic to | words: -dimensional, ball, lower-dimensional, product, space, topological, topological space, viewed | labels: topology
+noun en 1 1: smooth , | words: comb, component, components, connects, exactly, irreducible, point, subcurve | labels: algebraic geometry
+noun en 1 1: nose | words: person, s | labels: slang
+noun en 1 1: wagered | words: amount, event, pari-mutuel, particular, pool, pools, various | labels: horse racing, gambling
+verb en 2 1: touch; feel | words: hand, hold, s | labels: transitive
+verb en 2 1: manage | words: hands, use, wield | labels: transitive
+verb en 2 1: manage | words: control, direct | labels: transitive
+verb en 2 1: treat (way) | words: deal, specified | labels: transitive
+verb en 2 1: deal (subject) | words: argument, art, speaking, theme, topic, writing | labels: transitive
+verb en 2 1: receive; to have pass through one's; hence | words: buy, hands, s, sell, transfer | labels: transitive
+verb en 2 1: to put up with; endure (function) | words: continue, put up with | labels: transitive
+verb en 2 1: use | words: hands | labels: intransitive
+verb en 2 1: illegally; commit | words: arm, ball, hand, handball, touch | labels: soccer, intransitive
+verb en 2 1: behave | words: controlled, directed, handled, managed, particular, way | labels: intransitive | same: ride
+topics Landforms, Onomastics
+= handles
+noun en 0 1:  | of: handle | form: PLURAL
+verb en 0 1:  | of: handle | form: PRESENT
+= happen
+sound en 0 /ˈhæpən/ | 
+verb en 0 1: occur | words: place, take place | labels: intransitive | same: come to pass
+verb en 0 1: to do or occur by | words: chance, unexpectedly | labels: intransitive, impersonal, with infinitive
+verb en 0 1: encounter | words: by chance, chance | labels: followed by, on or upon
+verb en 0 1: to become popular or trendy | labels: informal
+= happy
+sound en 0 /ˈhæpi/ | RP, GA, AU
+sound en 0 /ˈhapɪj/ | SSB
+sound en 0 /ˈhape/ | Scotland
+sound en 0 /ˈhapɪ/ | Scotland
+sound en 0 /ˈhapi/ | Scotland
+sound en 0 /ˈhɛpi/ | NZ
+adjective en 0 1: having feeling arising from consciousness of well-being or; enjoying good of kind such as comfort peace; blissful contented joyous | words: arise, enjoy, enjoyment, tranquillity | opposite: blue, depressed, down, miserable, moody, morose, sad, unhappy | same: cheerful, content, delighted, elated, exultant, glad, joyful, jubilant
+adjective en 0 1: experiencing effect of favourable fortune; favored by fortune or luck; fortunate lucky | words: experience, favor | labels: of people | opposite: unfortunate, unlucky | same: fortunate, lucky
+adjective en 0 1: content willing satisfied; having objection | opposite: disenchanted, dissatisfied | same: pleased
+adjective en 0 1: bringing or being instance of favourable fortune; apt felicitous fortunate propitious | labels: of acts, events, speech, etc. | opposite: inapt, unfelicitous, unfortunate, unpropitious
+adjective en 0 1: favoring or inclined to use | labels: in combination
+adjective en 0 1: implying “May you have happy ⁓” or similar; used in phrases to wish someone happiness or | words: activity, celebration, event, festival, fortune, good, time
+verb en 0 1: followed; to become happy; brighten | words: brighten up, cheer, cheer up, often, up | labels: intransitive, informal | same: blithen, cheer up, chirk, liven up, perk up
+verb en 0 1: followed; to make happy; brighten | words: cheer, enliven, often, up | labels: transitive, informal | same: bright, cheer up, happify, perk up
+topics Happiness, Personality
+= hard
+sound en 0 /hɑːd/ | 
+sound en 0 /hɑɹd/ | 
+adjective en 1 1: of material or fluid solid and firm
+adjective en 1 2: resistant to pressure; difficult to break cut or penetrate | opposite: soft | same: resistant, solid, stony
+adjective en 1 2: of drink or drugs strong | words: drug | opposite: low-alcohol | same: strong
+adjective en 1 2: of normally nonalcoholic drink containing alcohol | opposite: alcohol-free, soft, non-alcoholic
+adjective en 1 2: very acidic or tannic | labels: oenology
+adjective en 1 2: of water high in dissolved chemical salts especially | words: calcium, dissolve, salt | labels: chemistry
+adjective en 1 2: of ferromagnetic material having capability of being permanent | words: coercivity, compare, high, magnet, magnetic, permanent magnet, soft | labels: physics
+adjective en 1 2: of electromagnetic radiation , having a high energy | words: frequency, short, wavelength | labels: physics
+adjective en 1 2: of light consisting of parallel rays producing clearly | words: consist, defined, ray, shadow, shadows | labels: photography
+adjective en 1 1: of personal or social setting having severe property; presenting difficulty
+adjective en 1 2: difficult or requiring lot of effort to do | words: deal, experience, understand | opposite: easy, simple, straightforward, trite | same: confusing, difficult, puzzling, tough, tricky
+adjective en 1 2: demanding lot of effort to endure | opposite: bearable, easy | same: difficult, intolerable, tough, unbearable
+adjective en 1 2: severe harsh unfriendly brutal | same: harsh, hostile, severe, strict, tough, unfriendly
+adjective en 1 2: hardened; having unusually strong defences | labels: military
+adjective en 1 2: tough muscular badass | labels: slang
+adjective en 1 2: excellent impressive | labels: slang
+adjective en 1 1: unquestionable; unequivocal | same: incontrovertible, indubitable, unambiguous, unequivocal, unquestionable
+adjective en 1 1: of intersection having comparatively larger or ninety-degree angle | labels: road transport
+adjective en 1 1: sexually aroused; having erect penis | labels: slang, vulgar | opposite: soft, flaccid
+adjective en 1 1: having muscles are tightened as result of intense | words: exercise, muscle, regular, tight | labels: bodybuilding
+adjective en 1 1: fortis | labels: phonetics, uncomparable | opposite: soft
+adjective en 1 2: plosive | labels: phonetics, uncomparable
+adjective en 1 2: unvoiced | labels: phonetics, uncomparable
+adjective en 1 1: of Slavic languages velarized or plain rather than | words: language, palatalized | labels: phonetics
+adjective en 1 1: having severe property; presenting barrier to enjoyment | labels: arts
+adjective en 1 2: rigid in drawing or distribution of figures; formal; lacking grace of composition | labels: arts
+adjective en 1 2: having disagreeable and abrupt contrasts in colour or | words: shading | labels: arts
+adjective en 1 2: in physical form not digital | labels: arts
+adjective en 1 2: using manual or physical process not by means | words: command, software | labels: arts
+adjective en 1 1: far extreme | labels: politics
+adjective en 1 1: of silk not having had natural gum boiled | words: boil off, off
+adjective en 1 1: of market; having more demand than supply; being seller's market | words: s, seller, seller's market | labels: finance | opposite: soft
+adjective en 1 1: hardcore | labels: pornography
+adverb en 1 1: with much force or effort | labels: manner
+adverb en 1 1: with difficulty | labels: manner
+adverb en 1 1: compactly | labels: manner
+noun en 1 1: firm or | words: beach, convenient, hauling, out, paved, slope, vessels, water | labels: countable, nautical
+noun en 1 1: tyre | words: compound, harder, is, medium, mediums, softer, superhard, superhards | labels: countable, motorsports
+noun en 1 1: cocaine | words: crack, crack cocaine | labels: uncountable, drugs, slang
+noun en 1 1: labor | words: hard labor | labels: uncountable, slang
+= hare
+sound en 0 /hɛə/ | RP
+sound en 0 /hɛː/ | RP
+sound en 0 /hɛː/ | SSB
+sound en 0 /hɛɚ/ | GA
+sound en 0 [hɛɚ] | GA
+sound en 0 [hɛɹ̩] | GA
+sound en 0 /heː/ | AU
+sound en 0 [heː] | AU
+sound en 0 /he̝ə̯/ | non-near-square
+sound en 0 [he̝ə̯] | non-near-square
+sound en 0 /hiə̯/ | near-square
+sound en 0 [hiə̯] | near-square
+sound en 0 /heɾ/ | Scotland
+sound en 0 [heːɾ] | Scotland
+sound en 0 /hɜː(ɹ)/ | Lancashire, square-nurse
+noun en 1 1: mammals | words: ears, genus, larger, lepus, longer, mammal, plant-eating, rabbit, similar | labels: countable
+noun en 1 1: meat | words: animal | labels: uncountable
+noun en 1 1: player | words: followed, game, hare and hounds, hounds, leaves, paper, paperchase, trail | labels: countable
+verb en 1 1: move | words: swiftly | labels: intransitive
+topics Hares
+= hat
+sound en 0 /hæt/ | US, AU
+sound en 0 /hat/ | Canada, California, RP
+sound en 0 /hæ̞ʔ/ | Pacific Northwest
+sound en 0 /hɛt/ | Northern US, NZ
+noun en 1 1: covering | words: approximate, brim, closed, cone, cylinder, decoration, dome, end, form, having, head, often, sometimes, top | labels: headwear | same: cap | kinds: headwear
+noun en 1 1: role or | words: capacity, fill, might, particular, person | labels: figuratively
+noun en 1 1: receptacle | words: are, lottery, name, number, out, pull out, pulled | labels: figuratively
+noun en 1 2: lottery or | words: draw | labels: figuratively, by extension
+noun en 1 1: switch | words: hat switch | labels: video games
+noun en 1 1: symbol | words: circumflex | labels: typography, mathematics
+noun en 1 1: symbol | words: caret | labels: programming, informal
+noun en 1 1: rights | words: cannot, edit, others, pages, right, such, user, website | labels: internet slang
+verb en 1 1: place | labels: transitive
+verb en 1 1: appoint | words: cardinal | labels: transitive
+verb en 1 1: shop | words: hats | labels: intransitive
+verb en 1 1: collapse | words: addressed, already, being, discussion, disruptive, due, long, overly, part, template | labels: Wikimedia jargon, transitive
+= hate
+sound en 0 /heɪt/ | 
+sound en 0 [hɛɪ̯(ʔ)t̚] | 
+sound en 0 [he̞ɪ̯(ʔ)t̚] | 
+sound en 0 [heː(ʔ)t̚] | 
+sound en 0 [heːt] | CA
+sound en 0 [heː(ʔ)t̚] | CA
+sound en 0 /hæɪ̯t/ | AU
+sound en 0 [hɛjt] | SSB
+noun en 1 1: object | words: hatred
+noun en 1 1: hatred
+noun en 1 2: feedback , | words: abusive, behaviour | labels: Internet slang
+noun en 1 2: bigotry
+verb en 2 1: dislike | words: greatly, intensely | labels: transitive
+verb en 2 1: experience | words: feeling, hatred | labels: intransitive
+topics Emotions, Hatred
+= hats
+sound en 0 /hæts/ | 
+noun en 0 1:  | of: hat | form: PLURAL
+verb en 0 1:  | of: hat | form: PRESENT
+= have
+sound en 0 /hæv/ | RP, GA, CA, AU
+sound en 0 /hav/ | SSB, Northern England, Scotland, Wales
+sound en 0 /hɛv/ | NZ
+sound en 0 /heɪ̯v/ | obsolete
+sound en 0 /(h)əv/ | unstressed
+sound en 0 /ə/ | unstressed
+verb en 1 1: possess | words: own | labels: transitive
+verb en 1 1: hold | words: disposal, s | labels: transitive
+verb en 1 1: include | words: feature, ingredient, part | labels: transitive
+verb en 1 1: used | words: existence, presence, relationship, specified, state, subject | labels: transitive
+verb en 1 1: consume (substance food) | words: drink, especially, particular, resource, up, use, use up | labels: transitive
+verb en 1 1: undertake | words: action, activity, perform | labels: transitive
+verb en 1 1: to be scheduled to attend | words: participate, schedule, undertake | labels: transitive
+verb en 1 1: experience | words: go through, through, undergo | labels: transitive
+verb en 1 1: to be afflicted with , | words: afflict, suffer | labels: transitive
+verb en 1 1: used | words: aspect, forming, past participle, perfect | labels: auxiliary, taking a past participle
+verb en 1 1: used | words: appendix, auxiliary, cases, certain, discussion, echoing, english, form, further, interrogative, main, previous, pronoun, question, see, tag, tag question, use, verb
+verb en 1 1: see | words: have to | labels: auxiliary verb, taking a to-infinitive
+verb en 1 1: to give birth to | words: give birth | labels: transitive
+verb en 1 1: obtain | labels: informal, usually passive
+verb en 1 1: engage | words: intercourse, sexual, sexual intercourse | labels: transitive
+verb en 1 1: accept | words: partner, romantic | labels: transitive
+verb en 1 1: to cause to , by | words: command, invitation, request | labels: transitive with bare infinitive
+verb en 1 1: to cause to be | labels: transitive with adjective or adjective-phrase complement
+verb en 1 1: to be affected by | words: clause, is, occurrence, small, supplying, topic, used | labels: transitive with bare infinitive
+verb en 1 1: depict | words: being | labels: transitive with adjective or adjective-phrase complement
+verb en 1 1: defeat; take | words: fight | labels: Britain, slang, transitive
+verb en 1 1: inflict | words: punishment, retribution | labels: Britain, slang, transitive
+verb en 1 1: feel | words: aware, especially, painfully | labels: transitive
+verb en 1 1: trick | words: deceive | labels: informal, often passive, transitive
+verb en 1 1: allow; tolerate | labels: transitive, in the negative, often in continuous tenses
+verb en 1 1: believe | words: buy, taken | labels: transitive, often used in the negative
+verb en 1 1: host; to take in as | words: guest | labels: transitive
+verb en 1 1: to get reading , | words: calculation, instrument, measurement, result | labels: transitive
+verb en 1 1: consider; begin | words: been, case, completed, court, deliberations, has, proceeding | labels: transitive, of a jury
+verb en 1 1: to make observation of (bird) | words: species | labels: transitive, birdwatching
+verb en 1 1: capture | words: actively, attention, hold, interest, s | labels: transitive
+verb en 1 1: grasp; comprehend | words: meaning | labels: transitive
+noun en 1 1: wealthy or | words: contrastive, person, privileged | labels: idiomatic, usually, contrastive | opposite: have-not
+noun en 2 1: fraud or; something | words: deception, misleading | labels: AU, NZ, informal
+= having
+sound en 0 /ˈhævɪŋ/ | 
+sound en 0 /ˈhævɪŋɡ/ | non-ng-coalescence
+sound en 0 [ˈhævɪŋɡ] | non-ng-coalescence
+verb en 0 1:  | of: have | form: ING
+noun en 0 1: act; ownership | words: possessing
+noun en 0 1: something; possession; goods; estate | words: own, owned
+= head
+sound en 0 /hɛd/ | 
+sound en 0 /hed/ | AU, NZ
+sound en 0 /hiːd/ | {{w Northumbrian dialect Northumbrian}}
+sound en 0 /hɛd/ | Early Modern
+sound en 0 /hɛːd/ | Early Modern
+noun en 1 1: part | words: animal, body, brain, contains, human, main, mouth, organs, sense | labels: countable | same: caput, pate, noggin, loaf, nut, noodle, bonce
+noun en 1 2: do | words: heads | labels: people, countable
+noun en 1 3: mental or | words: aptitude, emotional, skill | labels: people, countable | same: mind
+noun en 1 3: mind; thoughts | words: own, s, thought | labels: figurative, metonymy, people, countable
+noun en 1 3: headache; resulting | words: especially, intoxication | labels: people, countable
+noun en 1 3: headdress; covering | labels: people, countable
+noun en 1 3: person | words: individual | labels: figurative, metonymy, people, countable
+noun en 1 2: do | words: heads | labels: animals, countable
+noun en 1 3: animal; word | words: game, livestock, measure, single | labels: plural head, animals, countable
+noun en 1 3: population | words: game | labels: animals, countable
+noun en 1 3: antlers | words: antler, deer | labels: animals, countable
+noun en 1 1: topmost , foremost or leading part | labels: countable | opposite: base, bottom, underside, foot, tail
+noun en 1 2: end | words: table | labels: countable
+noun en 1 3: end; seat | words: considered, entrance, furthest, honor, rectangular, table, traditionally | labels: countable
+noun en 1 3: end | words: balls, been, opposite, pool, rack, racked, table, where | labels: billiards, countable
+noun en 1 2: part | words: fastener, machine, operative, principal, tool | labels: countable
+noun en 1 3: end | words: axe, club, golf, golf club, hammer, implement, objects, similar, striking, used | labels: countable
+noun en 1 3: end; wide | words: blunt, bolt, fastener, is, nail, opposite, point, relatively, screw, similar, usually | labels: countable | opposite: point, tip
+noun en 1 4: end | words: ambiguously, appropriate, blind, blind rivet, bucktail, called, doughnut-shaped, factory, factory head, fastened, field, field head, generally, is, items, larger-diameter, opposed, pancake-shaped, passed, properly, rivet, shape, shop, shop head, solid, then, through, unused, upset | labels: countable
+noun en 1 4: either , | words: ends, factory, field, plural, rivet, used | labels: countable
+noun en 1 3: end | words: arrow, pointer, sharp, spear | labels: countable
+noun en 1 3: part | words: ball, holds, lacrosse, lacrosse stick, stick, top | labels: lacrosse, countable
+noun en 1 3: head , | words: drum, drum head, hit, is, membrane, produce, sound | labels: music, countable
+noun en 1 3: element | words: electromagnetic, machine, medium, reads, signals, storage, writes | labels: countable
+noun en 1 3: part | words: data, disk, disk drive, drive, reading, responsible, writing | labels: computing, countable
+noun en 1 3: head , | words: combustion, containing, cylinder, cylinder head, cylinders, engine, internal, internal combustion engine, platform, plugs, spark, spark plug, valve, valves | labels: automotive, countable
+noun en 1 3: head , | words: houses, machine, milling, part, spindle | labels: machining, countable
+noun en 1 2: foam | words: beer, beverage, beverages, carbonated, forms, top | labels: uncountable, countable
+noun en 1 2: cap | words: cylindrically-shaped, end, pressure, pressure vessel, vessel | labels: engineering, countable
+noun en 1 2: cap | words: barrel, cask, end | labels: coopering, countable | same: barrelhead
+noun en 1 2: part | words: uppermost, valley | labels: geology, countable
+noun en 1 2: deposits | words: geological, succession, top | labels: British, geology, countable
+noun en 1 2:  | labels: countable | of: tidal bore
+noun en 1 2:  | labels: journalism, countable | of: headline
+noun en 1 2: end | words: abscess, collects, pus, where | labels: medicine, countable
+noun en 1 2: headstock | words: guitar | labels: music, countable
+noun en 1 2: component | words: leading | labels: nautical, countable
+noun en 1 3: edge | words: sail, top | labels: nautical, countable
+noun en 1 3: bow | words: vessel | labels: nautical, countable
+noun en 1 2: headland | labels: British, countable
+noun en 1 2: title | words: book, document, heading | labels: countable
+noun en 1 1: leader or | words: expert | labels: social, countable, metonymy | opposite: subordinate | same: boss, chief, leader
+noun en 1 2: place; important or; front | words: command, foremost, honor, position | labels: social, countable, metonymy
+noun en 1 2: headteacher | labels: UK, Ireland, metonymy, social, countable | same: headmaster, headmistress, principal
+noun en 1 2: person | words: extensive, hip, hip hop, hop, knowledge | labels: music, slang, figurative, metonymy, social, countable
+noun en 1 1: significant or | words: important, part
+noun en 1 2: beginning or | words: end, protuberance
+noun en 1 3: source; end | words: flows, lake, river, where
+noun en 1 3: clump; capitulum | words: flower, leave, seed, seeds
+noun en 1 4: ear | words: barley, cereal, small, wheat
+noun en 1 4: part | words: leafy, top, tree
+noun en 1 3: part | words: ball-and-socket, bone, depression, fitting, form, joint, rounded | labels: anatomy
+noun en 1 3: toilet | words: ship | labels: nautical
+noun en 1 3: toilet | labels: by extension, slang
+noun en 1 3: tiles | words: eaves, house, laid | labels: in the plural
+noun en 1 2: component
+noun en 1 3: melody or | words: piece, principal, theme | labels: jazz
+noun en 1 3: morpheme | words: category, compound, determines, is, member, phrase, syntactic, type, word | labels: linguistics
+noun en 1 3: fraction | words: boiling, boiling point, distillation, first, having, low, point, run | labels: chemistry | same: foreshot
+noun en 1 1: headway; progress
+noun en 1 1: topic; subject
+noun en 1 1: denouement; crisis | labels: only, in the singular
+noun en 1 1: pressure and | words: energy | labels: fluid dynamics
+noun en 1 2: buildup | words: fluid, often, pressure, pressure head, quantified | labels: uncountable, countable, fluid dynamics
+noun en 1 2: difference | words: column, elevation, fluid, lower, point, points, pressure, resulting | labels: fluid dynamics
+noun en 1 2: generally , | words: divided, energy, fluid, mass, more, weight | labels: fluid dynamics
+noun en 1 1: fellatio or; sex | words: cunnilingus, oral, oral sex | labels: slang, vulgar, uncountable | same: blowjob
+noun en 1 1: penis | words: glans, glans penis | labels: slang
+noun en 1 1: heavy or | words: drug, drugs, habitual, illicit, user | labels: slang, countable
+adjective en 1 1: of relating to or intended for head | same: cephalic, capital
+verb en 1 1: to be in command of | words: also, see, up | labels: transitive
+verb en 1 1: to come at beginning; commence | words: front | labels: transitive | same: lead, front
+verb en 1 1: strike | labels: transitive
+verb en 1 1: move | words: direction, specified | labels: intransitive | same: seek, bear
+verb en 1 1: to cause to move in; direct | words: direction, specified | labels: transitive
+verb en 1 1: remove | words: fish | labels: fishing, transitive
+verb en 1 1: originate; spring; to have course , | words: river | labels: intransitive
+verb en 1 1: form | labels: intransitive
+verb en 1 1: form; fit | words: furnish | labels: transitive, of hardware, etc.
+verb en 1 1: cut; lop | words: off, top | labels: transitive
+verb en 1 1: to go in front of
+verb en 1 1: to get in front; oppose | words: hinder, stop
+verb en 1 1: check | words: restrain | labels: by extension
+verb en 1 1: set
+adjective en 2 1: foremost in rank or importance | same: chief
+adjective en 2 1: placed at top or front | same: first, top
+adjective en 2 1: coming from in front | same: foot, tail
+topics Body parts, Animal body parts, Cuts of meat, Leaders
+= heading
+sound en 0 /ˈhɛdɪŋ/ | 
+verb en 0 1:  | of: head | form: ING
+noun en 0 1: title | words: article, chapter, document, section, thereof, topic
+noun en 0 1: direction | words: actually, aeronautical, airborne, apparent, bow, ground, is, moving, nautical, pointing, relative, s, seagoing, true, vessel | labels: nautical and aeronautical
+noun en 0 1: material for | words: barrels, casks, etc, heads
+noun en 0 1: gallery ,; also ,; vein | words: adit, body, coal, drift, driving, end, ore, particularly, solid, through | labels: mining | same: roadway
+noun en 0 1: extension | words: line, ruffling, stitch | labels: sewing
+noun en 0 1: end | words: brick, is, outward, presented, stone | labels: masonry
+noun en 0 1: strip | words: attaching, end, flag, halyard, hoist, material, used | labels: flags
+topics Flags
+= hear
+sound en 0 /ˈhɪə/ | RP
+sound en 0 /ˈhɪɚ/ | GA, CA
+sound en 0 [ˈhɪɚ] | GA, CA
+sound en 0 [ˈhɪɹ̩] | GA, CA
+sound en 0 /ˈhiː/ | AU
+sound en 0 /ˈhiːə/ | Western Australia, Queensland
+sound en 0 /hɪə/ | Western Australia, Queensland
+sound en 0 /-ɐ/ | Western Australia, Queensland
+sound en 0 /hjɜː/ | Wales
+sound en 0 /hiə/ | NZ
+sound en 0 /hiːɹ/ | Scotland
+sound en 0 /hɛː/ | East Anglia, cheer-chair
+sound en 0 /heː(ɹ)/ | Caribbean, cheer-chair
+verb en 0 1: perceive | words: ear, sounds, through | labels: intransitive, stative
+verb en 0 1: perceive | words: auditory, ear, producing, recognize, sound, way | labels: transitive, stative | same: catch
+verb en 0 1: exercise; listen | words: faculty, intentionally | labels: transitive
+verb en 0 1: listen; grant | words: etc, favourably, request | labels: transitive
+verb en 0 1: receive; to come to learn of | words: information | labels: transitive
+verb en 0 1: to be contacted by | words: contact
+verb en 0 1: listen (person case); try | words: court, law | labels: transitive, law | same: adjudge, rule on, try
+verb en 0 1: sympathize; understand | words: feelings, opinion | labels: transitive, informal
+verb en 0 1: study | labels: transitive, Greek, philosophy
+interjection en 0 1: you hear me | words: you hear me | labels: slang
+topics Hearing
+= heart
+sound en 0 /hɑːt/ | RP
+sound en 0 /hɑːt/ | SSBE
+sound en 0 [hɑːʔ] | SSBE
+sound en 0 /hɑɹt/ | 
+sound en 0 [häɹt̚] | 
+noun en 0 1: organ | words: blood, body, emotion, muscular, pumps, seat, thought, through, traditionally | labels: anatomy
+noun en 0 1: feelings and | words: character, considered, emotions, especially, part, s | labels: uncountable
+noun en 0 1: seat; rarely ,; usually in; personality | words: affections, collectively, courage, etc, good, grief, hate, joy, love, sense, sensibilities, separately, understanding, will
+noun en 0 1: compassion
+noun en 0 1: affection
+noun en 0 1: disposition
+noun en 0 1: strength; courage; spirit; will to | words: allows, compete, continue, difficult, emotional, situations | same: bravery, nerve, spirit
+noun en 0 1: vigorous and; power; condition | words: activity, bad, efficient, fertile, good, production, soil, whether
+noun en 0 1: wight or | words: being | labels: figurative
+noun en 0 1: shape or | words: conventional, emotion, love, represent, symbol, used, ❤
+noun en 0 1: card | words: featuring, heart-shaped, hearts, more, playing, playing card, suit, symbols, ♥ | labels: card games
+noun en 0 1: card | words: lenormand, twenty-fourth | labels: cartomancy
+noun en 0 1: centre , | words: core, essence | labels: figurative | same: crux, gist
+noun en 0 2: fraction or | words: distillation, main, product, run | labels: chemistry, figurative
+verb en 0 1: to be fond of; bracketed | words: abbreviated, often, symbol | labels: transitive, humorous, informal | same: love, less than three
+verb en 0 1: mark; heart | words: comment, etc, post, reply, symbol, ❤ | labels: transitive | same: love
+verb en 0 1: fill | words: breakwater, interior, rubble, wall | labels: transitive, masonry
+verb en 0 1: form | words: cabbage, cluster, dense, especially, leaves, lettuce | labels: intransitive, agriculture, botany
+topics Organs, Cardiology, Love, Shapes, Plant anatomy
+= heat
+sound en 1 /ˈhiːt/ | 
+sound en 1 [ˈhɪi̯t] | 
+sound en 2 /hiːt/ | 
+sound en 2 /hit/ | 
+sound en 3 /hiːt/ | RP
+sound en 3 /hit/ | GenAm
+sound en 3 /hɛt/ | 
+noun en 1 1: energy | words: thermal, thermal energy | labels: uncountable
+noun en 1 1: system; system | words: building, heating, raises, room, temperature | labels: uncountable
+noun en 1 1: output | words: heating, system | labels: uncountable
+noun en 1 1: condition or | words: being, hot, quality | labels: countable, uncountable
+noun en 1 1: hot spell | words: hot spell | labels: countable
+noun en 1 1: attribute | words: burning, causes, mouth, sensation, spice | labels: uncountable
+noun en 1 1: period | words: emotion, intensity, particularly | labels: uncountable | same: passion, vehemence
+noun en 1 1: attention | words: amount, undesirable | labels: uncountable
+noun en 1 1: fastball | labels: countable, baseball
+noun en 1 1: condition | words: aroused, eager, especially, fertile, is, mammal, mate, sexually, therefore, where | labels: uncountable | same: rut
+noun en 1 2: in omegaverse fiction , a cyclical period in | words: biological, experience, intense, irresistible, mate, omega, omegas, sometimes, urge | labels: countable, fandom, uncountable
+noun en 1 2: arousal | words: likened, mammal, person, sexual | labels: slang, endearing, uncountable
+noun en 1 2: art , | words: nsfw, posted, primarily, semi-softcore, softcore, video-sharing, website, websites | labels: fandom slang, uncountable
+noun en 1 1: race | words: determine, final, participants, preliminary, used | labels: countable
+noun en 1 1: stage; round | words: competition, necessarily, not, sporting | labels: countable, by extension
+noun en 1 1: cycle | words: bringing, cool, further, is, maximum, metal, temperature, too, until, work | labels: countable
+noun en 1 1: unintermitted; effort | words: action, single, violent | labels: countable
+noun en 1 1: police | labels: uncountable, slang
+noun en 1 1: firearms | words: firearm, more | labels: uncountable, slang
+noun en 1 1: stylish and | words: sneaker, sneakers, valuable | labels: uncountable, slang
+noun en 1 1: reaction | words: audience, bad, character, especially, general, heel | labels: professional wrestling, slang
+verb en 2 1: to cause increase in (object); to cause to become hot | words: space, temperature | labels: transitive
+verb en 2 1: to become hotter | labels: intransitive
+verb en 2 1: excite; to make feverish | words: action, emotion, hot | labels: transitive, figurative
+verb en 2 1: excite; rouse; excite; inflame | words: action, ardour, excess, passions | labels: transitive, figurative
+verb en 2 1: arouse | words: excite, sexually | labels: transitive, slang
+topics Energy, Omegaverse, Temperature
+= heavy
+sound en 1 /ˈhɛvi/ | RP, GA
+sound en 1 /ˈhɛvɪj/ | SSB
+sound en 1 /ˈheviː/ | AU, NZ
+sound en 1 /ˈhɛve/ | Scotland
+sound en 1 /-vɪ/ | Scotland
+sound en 1 /-vi/ | Scotland
+sound en 1 /ˈhɛviː/ | Wales
+sound en 2 /ˈhiːvi/ | 
+adjective en 1 1: having great weight | labels: of any physical thing | opposite: light
+adjective en 1 2: heavyset; overweight | labels: of a person, of any physical thing
+adjective en 1 1: , somber | labels: of a topic
+adjective en 1 1: not easy to bear; burdensome; oppressive
+adjective en 1 1: high great | labels: of a rate of flow
+adjective en 1 1: armed | labels: slang
+adjective en 1 1: loud distorted or intense | labels: of music
+adjective en 1 1: hot and humid | labels: of weather
+adjective en 1 1: doing specified activity more intensely than people
+adjective en 1 1: with eyelids difficult to keep open due to | words: eyelid, tiredness | labels: of the eyes
+adjective en 1 1: high in fat or protein; difficult to digest | labels: of food
+adjective en 1 1: of great force power or intensity; deep or intense
+adjective en 1 1: laden with which is weighty; encumbered; burdened; bowed down either with actual burden or with | words: bowed down, disappointment, etc, grief, pain
+adjective en 1 1: slow; sluggish; inactive; or lifeless dull inanimate stupid
+adjective en 1 1: impeding motion; cloggy; clayey
+adjective en 1 1: not raised or leavened
+adjective en 1 1: having much body or strength | words: spirit, wine | labels: of wines or spirits
+adjective en 1 1: containing or more isotopes are heavier than normal | words: isotope | labels: physics
+adjective en 1 1: of petroleum having high viscosity | labels: petroleum
+adjective en 1 1: of market; in which price of shares is declining | words: share | labels: finance
+adjective en 1 1: heavily-armed | words: armed, heavily | labels: nautical, military
+adjective en 1 1: having relatively high takeoff weight and payload | labels: aviation, of an aircraft
+adjective en 1 2: having maximum takeoff weight exceeding 300 000 pounds | words: almost, generating, high, turbulence, wake, widebodies, widebody | labels: specifically, aviation, of an aircraft
+adverb en 1 1: in heavy manner; weightily; heavily; gravely
+noun en 1 1: villain or; responsible | words: acts, aggressive, bad, bad guy, evil, guy | labels: slang
+noun en 1 1: doorman , | words: bodyguard, bouncer | labels: slang
+noun en 1 1: figure; player | words: prominent
+noun en 1 1: newspaper | words: press, quality | labels: journalism, slang, mostly, in the plural
+noun en 1 1: large aircraft | words: multi-engined, relatively | labels: aviation
+noun en 1 1: large breasts | words: breast | labels: slang, in plural
+verb en 1 1: to make heavier | labels: often with "up"
+verb en 1 1: sadden
+verb en 1 1: use; g; governments; pressure | words: corporations, e, exert, influence, power, wealth | labels: Australia, New Zealand, informal
+adjective en 2 1: having heaves
+topics People
+= help
+sound en 0 /hɛlp/ | RP, GA
+sound en 0 [hɛo̯p] | UK, l-vocalisation
+sound en 0 [hɛʊ̯p] | UK, l-vocalisation
+sound en 0 /help/ | AU, NZ
+sound en 0 [he̝o̯p] | NZ, l-vocalisation
+sound en 0 [he̝ʊ̯p] | NZ, l-vocalisation
+sound en 0 /hɛp/ | 
+noun en 1 1: action to; aid | words: assistance, given, provide | labels: uncountable
+noun en 1 1: something | words: assistance, provides, task
+noun en 1 1: provided | words: accessed, computer, could, documentation, software, using | labels: computing
+noun en 1 1: aid | words: study, study aid | labels: countable
+noun en 1 1: employed to | words: enterprise, farm, house, maintenance, more, operation, people | labels: usually, uncountable
+noun en 1 1: correction | words: counseling, deficits, medication, psychological, remedial, social, support, training | labels: uncountable
+verb en 2 1: provide | words: assistance | labels: transitive | same: see through
+verb en 2 1: assist (person); used | words: drink, especially, food, getting, table | labels: transitive
+verb en 2 1: contribute | words: way | labels: transitive
+verb en 2 1: provide | words: assistance | labels: intransitive
+verb en 2 1: avoid; prevent; refrain; restrain | words: can, contexts, nonassertive, oneself, used, usually | labels: transitive
+interjection en 2 1: cry of distress or urgent request for assistance
+interjection en 2 1: way to signal uncontrollable laughter; implying risk of dying of laughter and needing | words: assistance | labels: Internet slang, text messaging
+= helpful
+sound en 0 /ˈhɛlpfəl/ | RP, GA, CA
+sound en 0 [-fəl] | RP, GA, CA
+sound en 0 [-fl̩] | RP, GA, CA
+sound en 0 /ˈhelpfəl/ | AU, NZ
+sound en 0 [ˈhelpfəl] | AU
+sound en 0 [ˈhe̞lp] | AU
+sound en 0 [-fl̩] | AU
+sound en 0 [ˈhe̝lpfəl] | NZ
+sound en 0 [ˈhɪ̟lp] | NZ
+sound en 0 [-fl̩] | NZ
+adjective en 0 1: furnishing help; gives aid; useful | opposite: unhelpful
+topics Personality
+= hen
+sound en 0 /hɛn/ | RP, GA
+sound en 0 /hɪn/ | US, pin-pen
+sound en 0 /hen/ | AU, NZ
+noun en 1 1: female chicken , | words: egg, eggs, especially, kept, mature, sexually | kinds: chicken, poultry
+noun en 1 1: female of | words: bird, fowl, mature, particularly, sexually, species
+noun en 1 1: woman | labels: figuratively
+noun en 1 2: bride-to-be , | words: context, hen night, night, particularly | labels: UK, informal, figuratively
+noun en 1 1: night | words: hen night | labels: UK, informal
+noun en 1 1: penis | words: trans, trans woman, woman | labels: transgender slang
+noun en 1 1: clam , | words: bivalve, hard, hard clam, shellfish
+verb en 1 1:  | labels: transitive, intransitive | of: mother-hen
+topics Birds, Chickens, Female animals, Venerida order mollusks, Genitalia
+= herbivorous
+sound en 0 /(h)ɜːɹˈbɪvəɹəs/ | US
+adjective en 0 1: feeding chiefly on plants | words: plant
+topics Diets
+= here
+sound en 0 /hɪə̯/ | RP
+sound en 0 /hɪː/ | SSBE
+sound en 0 /ˈhɪjə/ | SSBE
+sound en 0 /hɪɚ/ | GA, CA
+sound en 0 /hɪɹ̩/ | GA, CA
+sound en 0 /hiɚ/ | GA, CA
+sound en 0 /hiɹ̩/ | GA, CA
+sound en 0 /hɪː/ | AU
+sound en 0 /hiːə/ | Western Australia, Queensland
+sound en 0 /hɪə/ | Western Australia, Queensland
+sound en 0 /hiːr/ | Scotland
+sound en 0 /hiːɹ/ | Scotland
+sound en 0 /hjɜː/ | Wales
+sound en 0 /hiɘ/ | NZ
+sound en 0 /hɛː/ | East Anglia, cheer-chair
+adverb en 0 1: in on or at place; compare there | words: close, perceived, speaker | labels: location | same: right here
+adverb en 0 2: at point or stage | words: argument, etc, narration, process | labels: abstract, location
+adverb en 0 2: in matter | labels: abstract, location
+adverb en 0 2: notionally at speaker's location by virtue of happening | words: now, s, speaker | labels: as complement of 'be', location
+adverb en 0 2: in context | labels: abstract, location
+adverb en 0 2: after name of person perceived as located close | words: familiarly, indicate, speaker, used | labels: informal, location
+adverb en 0 1: to place; used in place of literary or archaic hither | labels: location
+adjective en 0 1: alive
+noun en 0 1: place; location
+noun en 0 2: point or | words: conceptualised, location, stage, time | labels: figuratively
+noun en 0 1: time | words: present, situation | labels: abstract
+interjection en 0 1: used semi-assertively to offer something to listener | labels: informal
+interjection en 0 1: used for emphasis at beginning of sentence when | words: expressing, opinion, want | labels: Irish, British, slang
+interjection en 0 1: used to attract someone's attention often in hostile | words: s, way | labels: informal
+interjection en 0 1: said in response to one's name being called | words: call, indicating, is, present, roll, roll call, s
+interjection en 0 1: said to command person or higher animal to | words: speaker
+topics Military
+= hide
+sound en 0 /haɪd/ | 
+sound en 0 /hɛɪd/ | Northumbria
+verb en 1 1: to put in place | words: discover, hard, harder, out, out of sight, sight, where, will | labels: transitive | opposite: disclose, expose, reveal, show, uncover, visiblize, visualize | same: conceal, occult, hide away, secrete, veil, disguise, bury
+verb en 1 1: to put oneself in | words: find, hard, harder, out, out of sight, place, sight, where, will | labels: intransitive | opposite: reveal, show | same: go undercover, hide away, hide out, lie low, hole up
+noun en 2 1: skin | words: animal | labels: countable | same: pelt, skin
+noun en 2 1: life or | words: especially, own, peril, personal, s, safety | labels: metonymically, uncountable, informal, usually, US
+noun en 2 1: structure | words: animals, birdwatchers, can, covered, etc, hunters, observe, scare, scaring | labels: countable, mainly British
+noun en 2 1: room; hideaway | words: hiding, oneself, secret, valuables | labels: countable, architecture
+noun en 2 1: structure to | words: animal, can, covered, is, pet, recommended, retreat, snakes | labels: countable
+verb en 2 1: beat | words: made, whip
+topics Hides, Units of measure
+= high
+sound en 0 /haɪ/ | 
+sound en 0 [haɪ̯] | 
+adjective en 1 1: physically elevated extending above base or average level | opposite: low
+adjective en 1 2: very elevated; extending or being far above base; tall; lofty
+adjective en 1 2: relatively elevated; rising or raised above average or normal level | words: elevation, is, measured
+adjective en 1 2: of ball above batter's shoulders | words: batter, s | labels: baseball
+adjective en 1 2: pertaining to area which is at greater elevation | words: especially, example, language, more, mountainous, regions, spoken
+adjective en 1 1: having specified elevation or height; tall
+adjective en 1 1: elevated in status esteem or prestige or in; exalted in rank station or character | words: development, importance
+adjective en 1 2: exalted; foremost
+adjective en 1 2: of great importance and consequence; grave or solemn | words: positive
+adjective en 1 2: consummate; advanced to utmost extent or culmination or possessing | words: degree, development, e, g, quality, supreme, zenith
+adjective en 1 2: advanced in complexity | words: abstract, comprehend, difficult, hence, potentially
+adjective en 1 1: elevated in mood; marked by great merriment excitement etc
+adjective en 1 1: keen enthused | labels: with on or about
+adjective en 1 1: intoxicated; under influence of mood-altering drug formerly usually alcohol | words: alter, century, cocaine, etc, heroin, marijuana, mid-20th, mood, not, now, rather | labels: informal
+adjective en 1 1: luxurious; rich | labels: of a lifestyle
+adjective en 1 1: lofty often to point of arrogant haughty boastful | words: proud
+adjective en 1 1: with tall waves | words: wave | labels: of a, body of water
+adjective en 1 1: remote from equator; situated at latitude which is expressed by large | words: constituting, north, south
+adjective en 1 1: large great | words: amount, energy, etc, force, quantity, value
+adjective en 1 2: having large or comparatively larger concentration of | words: always, is, linked, not, often, substance
+adjective en 1 1: acute or shrill in pitch due to being; e; produced by more rapid vibrations | words: frequency, greater, oscillation, oscillations, wave | labels: acoustics
+adjective en 1 1: made with part of tongue positioned high in | words: close, mouth, palate, relatively | labels: phonetics
+adjective en 1 1: greater in value than cards denominations suits etc | words: denomination | labels: card games
+adjective en 1 2: having highest rank in straight flush or straight | words: straight flush | labels: poker, card games
+adjective en 1 2: winning; able to take trick win round etc | labels: of a card or hand, card games
+adjective en 1 1: strong-scented; slightly tainted spoiled; beginning to decompose | labels: of meat, especially venison
+adjective en 1 1: near in direction of travel to wind | labels: nautical, of a, sailing ship
+adjective en 1 1: positioned up field towards opposing team's goal | words: s, team | labels: sports such as, soccer
+adverb en 1 1: in or to elevated position
+adverb en 1 1: in or at great value
+adverb en 1 1: at pitch of great frequency
+noun en 1 1: high point or | words: achievement, are, best, elevated, etc, figuratively, greatest, heaven, height, literally, maximum, numerous, place, position, region, sky, success, superior, things, time | labels: countable
+noun en 1 2: recorded | words: 24-hour, atmospheric, especially, location, maximum, particular, period, temperature | labels: countable
+noun en 1 1: period | words: drugs, euphoria, excitement, intake | labels: countable
+noun en 1 1: drug | words: give, such | labels: countable
+noun en 1 1: large area; anticyclone | words: atmospheric, elevated, pressure | labels: countable, meteorology, informal
+noun en 1 1: dealt or | words: card, deal, draw, highest | labels: countable, card games
+noun en 1 1:  | labels: countable, uncountable, informal | of: high school
+topics Size
+= highest
+sound en 0 /ˈhaɪ.ɪst/ | 
+adjective en 0 1:  | of: high | form: SUPERLATIVE | same: maximum, ultimate, utmost
+adverb en 0 1:  | of: high | form: SUPERLATIVE
+= hill
+sound en 0 /hɪl/ | 
+sound en 0 [hɪɫ] | RP, US
+sound en 0 [hɪo̯] | [[w:L-vocalization l-vocalizing]]:, _, UK, AU, NZ
+sound en 0 [hɪʊ̯] | [[w:L-vocalization l-vocalizing]]:, _, UK, AU, NZ
+noun en 0 1: landmass | words: elevated, mountain, smaller
+noun en 0 1: part | words: especially, etc, landscape, road, sloping, trail
+noun en 0 1: heap | words: earth, plant, surrounding | labels: US
+noun en 0 1: cluster or | words: close, earth, group, growing, having, heaped, plants, single, together, up | labels: US
+noun en 0 1: mound | words: pitcher’s | labels: baseball
+noun en 0 1: surface | words: portion, raised, record, vinyl, vinyl record | opposite: dale
+verb en 0 1: form | words: heap, mound
+verb en 0 1: heap | words: around, draw, earth, plants
+topics Landforms
+= hind
+sound en 0 /haɪnd/ | 
+adjective en 1 1: located at rear | words: animals, body, often, parts, said
+adjective en 1 1: backward; to rear
+noun en 2 1: doe , | words: deer, especially, female, least, old, red, red deer, years
+noun en 2 1: fish | words: epinephelus, food, food fish, genus, spotted
+topics Cervids, Female animals, Serranids
+= hit
+sound en 0 /hɪt/ | UK, US, CA, AU
+sound en 0 /hət/ | NZ
+verb en 1 1: strike | labels: heading, physical
+verb en 1 2: administer | words: blow, directly, projectile, weapon | labels: transitive, heading, physical
+verb en 1 2: to come into contact with | words: forcefully, suddenly | labels: transitive, heading, physical
+verb en 1 2: strike | words: against | labels: intransitive, heading, physical
+verb en 1 2: activate | words: button, key, press, pressing, releasing | labels: transitive, heading, physical
+verb en 1 2: kill | words: instructions, party, person, third, usually | labels: transitive, slang, heading, physical
+verb en 1 2: attack | words: amphibiously, especially | labels: transitive, military, heading, physical
+verb en 1 2: affect | words: blow, dealing, person | labels: figurative, ambitransitive, heading, physical
+verb en 1 1: manage | words: place, right, target, touch | labels: transitive | opposite: miss
+verb en 1 1: switch | words: lights, off, switch off, switch on | labels: transitive, colloquial
+verb en 1 1: commence | words: playing | labels: transitive, music, informal
+verb en 1 1: briefly | words: visit | labels: transitive, colloquial
+verb en 1 1: encounter | words: difficulty, obstacle | labels: transitive, informal
+verb en 1 1: attain | words: achieve | labels: heading
+verb en 1 2: reach | words: achieve | labels: transitive, informal, heading
+verb en 1 2: meet; succeed | words: aimed, desired, luck, often, reach, was | labels: intransitive, heading
+verb en 1 2: guess; light | words: discover, light upon, upon | labels: heading
+verb en 1 1: affect | words: negatively | labels: transitive
+verb en 1 1: attack | labels: metaphorically
+verb en 1 1: to make play | labels: heading, games
+verb en 1 2: blackjack | words: card, deal | labels: transitive, cards, heading, games
+verb en 1 2: to come up to bat | labels: intransitive, baseball, heading, games
+verb en 1 2: to take up , or; said | words: belonging, opposing, piece, player, point, replace, single, unprotected | labels: backgammon, heading, games
+verb en 1 1: use; connect | labels: transitive, computing, programming
+verb en 1 1: to have sex with | labels: transitive, US, slang
+verb en 1 1: inhale | words: amount, marijuana, narcotic, particularly, smoke, substance | labels: transitive, US, slang
+verb en 1 1: affect | words: body, body part, exercise, part, work | labels: transitive, bodybuilding
+verb en 1 1: work | words: out, work out | labels: transitive, bodybuilding
+noun en 1 1: blow; punch; against; collision | words: anything, body, striking, stroke, touches | opposite: miss
+noun en 1 1: something | words: acclaim, film, game, receives, recognition, song, successful, such, very, video, video game, widespread
+noun en 1 1: blow; calamitous or | words: damaging, occurrence | labels: figuratively
+noun en 1 1: attack | words: location, people, person
+noun en 1 1: collision | words: projectile, target
+noun en 1 2: in the game of Battleship , a correct | words: guess, is, opponent, s, ship, where
+noun en 1 1: match | words: computer, engine, found, search, search engine, searching, system | labels: computing, Internet
+noun en 1 1: visit to | words: file, measured, request, server, single, site, web, web site | labels: Internet
+noun en 1 1: answer | words: approximately, correct, set, test, test set
+noun en 1 1: play , | words: base, batter, benefit, choice, complete, error, fielder’s, reaches, walk | labels: baseball
+noun en 1 1: dose | words: addictive, drug, illegal | labels: colloquial
+noun en 1 1: murder | words: criminal, done, political, premeditated, purposes
+noun en 1 1: move | words: back, entering, men, opponent, point, s, throws | labels: backgammon
+noun en 1 1: game; counts | words: adversary, gammon, has, less, men, removed, won | labels: backgammon
+adjective en 1 1: very successful
+topics Murder, Violence, Hit
+= hold
+sound en 0 /həʊld/ | 
+sound en 0 [hɒʊɫd] | 
+sound en 0 /hɔwld/ | SSB
+sound en 0 [hɔw(ɫ)d] | SSB
+sound en 0 /hɔld/ | SSB
+sound en 0 /hold/ | Scotland
+sound en 0 [hoɫd] | Scotland
+sound en 0 /hould/ | Wales, non-toe-tow
+sound en 0 [houɫd] | Wales, non-toe-tow
+sound en 0 /haːd/ | Northumbrian
+sound en 0 /haʊld/ | Northumbrian
+sound en 0 /hoʊld/ | 
+sound en 0 [hoɫd] | 
+verb en 1 1: grasp | words: grip | labels: transitive | opposite: release | same: clasp, grasp, grip
+verb en 1 1: contain | words: store | labels: transitive
+verb en 1 1: maintain | words: keep, position, state | labels: heading
+verb en 1 2: to have and keep possession | labels: transitive, heading | same: own
+verb en 1 2: reserve | labels: transitive, heading
+verb en 1 2: to cause to wait or | words: delay | labels: transitive, heading
+verb en 1 2: halt | words: delay, medication, temporarily | labels: transitive, heading | same: withhold
+verb en 1 2: detain | labels: transitive, heading
+verb en 1 2: to be or remain valid; apply (person) | words: third, usually | labels: intransitive, copulative, heading
+verb en 1 2: keep | words: oneself, particular, state | labels: intransitive, copulative, heading
+verb en 1 2: impose; limit; bind; confine | words: action, legally, morally, motion, restrain, restraint, upon | labels: transitive, heading
+verb en 1 2: bear | words: carry, manage | labels: transitive, heading
+verb en 1 2: move; halt; stop | words: not | labels: intransitive, mostly, imperative, heading
+verb en 1 2: not to give way; part; remain | words: separated, unbroken, unsubdued | labels: intransitive, heading
+verb en 1 2: remain; control | words: bodily, continent, excretory, function | labels: heading
+verb en 1 1: maintain | words: actions, keep, opinions, particular, promises | labels: heading
+verb en 1 2: maintain | words: consider, opine | labels: transitive, heading
+verb en 1 2: bind | words: actions, consequence | labels: transitive, heading
+verb en 1 2: maintain; carry; prosecute; continue | words: action, argument, being, carry on, conduct, course, sustain | labels: heading
+verb en 1 2: accept; to be adherent of; persist; maintain | words: openly, opinion, privately, purpose, sustain | labels: heading
+verb en 1 1: win | words: game, own, s, service, service game | labels: tennis, ambitransitive
+verb en 1 1: to take place , to | words: occur, take place
+verb en 1 1: organise | words: event, meeting, passive, usually, voice
+verb en 1 1: food; requesting | words: component, drink, etc, included, informal, normally, omitted, order, restaurant | labels: imperative
+verb en 1 1: to be in possession of | words: drugs, illicit, sale | labels: slang, intransitive
+noun en 1 1: grasp or | words: grip
+noun en 1 1: act or | words: holding, instance
+noun en 1 1: object | words: grasping, handle, holding, such, used
+noun en 1 1: place | words: animals, are, held, safety, where
+noun en 1 1: order | words: can, dealt, delayed, how, is, limiting, preventing, reserved
+noun en 1 1: something | words: kept, reserved
+noun en 1 1: power
+noun en 1 1: ability to | words: persist
+noun en 1 1: property of | words: hair, maintaining, shape, style, styled
+noun en 1 1: position or | words: control, grip, opponent, used | labels: wrestling, self-defense
+noun en 1 1: involving | words: exercise, holding, position, set, time | labels: exercise
+noun en 1 1: house | words: bookmaker, gamble, gambling, percentage, s, wins | labels: gambling
+noun en 1 1: amount | words: gambling, total, wager | labels: gambling
+noun en 1 1: game | words: being, break, instance, opposed, s, service | labels: tennis
+noun en 1 1: part | words: anything, can, feet, grasp, grasping, hands, intended, is, object, use
+noun en 1 1: feature | words: allowing, fixed, fruit, fruit machine, machine, more, others, reel, reels, remain, spin
+noun en 1 1: system | words: are, busy, communication, connection, lines, maintains, queueing, similar, systems, telephones
+noun en 1 1: awarded to | words: end, game, is, lead, least, maintains, not, out, pitcher, pitching, records, relief, relief pitcher, statistic, still, team | labels: baseball
+noun en 1 1: region | words: aircraft, airspace, being, holding, holding pattern, kept, pattern, reserved | labels: aviation
+noun en 2 1: area | words: aircraft, cargo, cargo hold, often, ship | labels: nautical, aviation
+topics Hair
+= hole
+sound en 0 /həʊl/ | RP
+sound en 0 [hɔʊ̯ɫ] | RP
+sound en 0 /hɒl/ | doll-dole
+sound en 0 /hoʊl/ | GenAm
+sound en 0 [hoɫ] | GenAm
+sound en 0 [hoːɫ] | CA
+sound en 0 /hɐʉl/ | AU, NZ
+sound en 0 [hɔʊ̯ɫ] | AU, NZ
+sound en 0 /hol/ | Scotland
+sound en 0 [hoɫ] | Scotland
+noun en 1 1: place; excavation; pit; dent | words: cavity, depression, fissure, hollow
+noun en 1 1: opening that; perforation; rent | words: body, etc, fabric, goes, solid, through, way
+noun en 1 1: in games | labels: heading
+noun en 1 2: hole ,; hole , | words: also, are, ball, called, course, cup, full, grass, green, hitting, is, located, object, particular, play, prepared, standard, standard-size, subsurface, surface, there, type, usually | labels: golf, heading
+noun en 1 2: part | words: attempts, ball, game, hit, holes, player | labels: golf, heading
+noun en 1 2: team | words: baseman, defensive, portion, rear, shortstop, third | labels: baseball, heading
+noun en 1 2: square | words: board, cannot, control, does, friendly, future, not, pawn, player, positional, significance | labels: chess, heading
+noun en 1 2: unknown to; status | words: also, called, card, dealt, down, face, holder, is, such, thus | labels: stud poker, heading
+noun en 1 2: in the game of fives , part of | words: court, floor, pepperbox, step | labels: heading
+noun en 1 1: pit or | words: excavation, trench | labels: archaeology, slang
+noun en 1 1: weakness; flaw or | words: ambiguity | labels: figuratively
+noun en 1 1: in semiconductors , a lack of an electron | words: band, behaving, charged, occupied, particle, positively, semiconductor | labels: physics
+noun en 1 1: vulnerability | words: advantage, can, exploit, security, software, taken | labels: computing
+noun en 1 1: orifice | words: bodily | labels: slang, vulgar
+noun en 1 2: mouth | words: person, s | labels: derogatory, slang, vulgar
+noun en 1 2: anus | labels: slang, vulgar
+noun en 1 2: vagina | labels: slang, vulgar
+noun en 1 1: woman | labels: derogatory, incel slang
+noun en 1 1: confinement , | words: cell, high-security, often, prison, prison cell, punishment, solitary, solitary confinement, used | labels: informal, with "the" | same: box
+noun en 1 1: place | words: live, undesirable, visit | labels: slang
+noun en 1 1: difficulty , | words: debt, particular | labels: figurative
+noun en 1 1: cycle | words: chordless, graph | labels: graph theory
+noun en 1 1: loop; provided | words: directions, line, opposite, pass, passing, passing loop, siding, single-track, trains, traveling | labels: slang, rail transport
+verb en 1 1: to make holes in (object) | words: surface | labels: transitive
+verb en 1 1: destroy | labels: transitive, by extension
+verb en 1 1: to go into hole | labels: intransitive
+verb en 1 1: drive | words: animal, ball, billiard, golf | labels: transitive
+verb en 1 1: cut | words: bore, dig, holes | labels: transitive
+adjective en 2 1:  | of: whole
+adjective en 2 1:  | of: whole
+topics Prison
+= hollow
+sound en 0 /ˈhɒləʊ/ | RP
+sound en 0 /ˈhɒlə/ | Northumbria
+sound en 0 /ˈhɔlo/ | Scotland
+sound en 0 /ˈhɒlou/ | Wales, non-toe-tow
+sound en 0 /ˈhɑloʊ/ | GA
+sound en 0 /ˈhɑlɚ/ | Southern US, Appalachia
+noun en 1 1: small valley | words: mountain, mountains | labels: geography
+noun en 1 1: area | words: sunken, surface | same: depression
+noun en 1 1: space; cavity , | words: artificial, natural, solid, unfilled | same: niche
+noun en 1 1: feeling of | words: emptiness | labels: figuratively
+verb en 1 1: to make hole in; excavate | labels: transitive
+adjective en 2 1: of something solid having empty space or cavity | words: empty space
+adjective en 2 1: of sound distant eerie; echoing reverberating as if in hollow space; dull muffled; often low-pitched | words: reverberate
+adjective en 2 1: without substance; having real or significant worth; meaningless | labels: figuratively
+adjective en 2 1: insincere devoid of validity; specious | labels: figuratively
+adjective en 2 1: concave; gaunt; sunken
+adjective en 2 1: pertaining to hollow body position | words: hollow body position | labels: gymnastics
+adjective en 2 1:  | labels: oenology | of: empty
+adverb en 2 1: completely as part of phrase beat hollow or | words: beat all hollow, beat hollow | labels: colloquial
+verb en 3 1: call; hollo | words: shout, shouting, urge
+interjection en 3 1:  | of: hollo
+topics Landforms, Types of valleys
+= home
+sound en 0 /həʊm/ | 
+sound en 0 /hoʊm/ | 
+sound en 0 [hoːm] | CA
+sound en 0 /hom/ | Scotland
+noun en 0 1: dwelling
+noun en 0 2: place; house; house; abode | words: dwell, dwelling, especially, family, habitual, live, one’s, own, s, structure
+noun en 0 2: place; childhood or; home | words: born, country, etc, guardian, one’s, parental, parents, person, raise, raised, residence, settlement, was, where
+noun en 0 2: place | words: abiding, affection, affections, domestic, especially
+noun en 0 2: house | words: been, comfort, has, homelike, live, made, suit, there
+noun en 0 2: place; asylum | words: care, refuge, rest
+noun en 0 2: grave; rest; also , | words: dwelling, eternal, final, native, place, soul | labels: by extension
+noun en 0 2: anything | words: belonging, comfort, etc, functions, safety, sense, serves | labels: by extension
+noun en 0 1: land; place; place | words: ancestors, country, dwell, dwells, dwelt, native, one’s, where
+noun en 0 1: locality; habitat; seat | words: abundant, first, found, is, naturally, thing, usually, was, where
+noun en 0 1: point | words: focus
+noun en 0 2: aimed; goal | words: point, progress, ultimate | labels: board games
+noun en 0 2: plate | words: home plate | labels: baseball
+noun en 0 2: place; also , | words: front, goal, opponent’s, player | labels: lacrosse
+noun en 0 2: page; homepage | words: landing, landing page, s, site, website | labels: Internet
+noun en 0 2: chord | words: can, melody, resolve, starts | labels: music, informal
+noun en 0 1:  | labels: computers | of: home directory
+verb en 0 1: return | words: owner | labels: of, animals, intransitive
+adjective en 0 1: of from or pertaining to one’s dwelling or; domestic; not foreign | words: country
+adjective en 0 1: relating to home team | words: game, home team, is, played, venue | labels: sports | opposite: away, road, visitor
+adverb en 0 1: to one's home | words: s
+adverb en 0 2: to one's place of residence or one's customary | words: location, official, s
+adverb en 0 2: to one's place of birth | words: place of birth, s
+adverb en 0 2: to place where it belongs; to end of course; to full length | words: belong
+adverb en 0 2: to home page | words: home page | labels: internet
+adverb en 0 1: at or in one's place of residence or; at home | words: at home, customary, location, official, s
+adverb en 0 1: to full and intimate degree; to heart of matter; fully directly
+adverb en 0 1: into goal | labels: UK, soccer
+adverb en 0 1: into right proper or stowed position | labels: nautical
+= honestly
+sound en 0 /ˈɒn.ɪst.li/ | RP
+sound en 0 /ˈɑ.nɪst.li/ | GA, dialects of Canada
+sound en 0 /ˈɑ.nəst.li/ | GA, dialects of Canada
+sound en 0 /ˈɒn.ɪst.li/ | CA, dialects of the US
+adverb en 0 1: in honest manner | labels: manner | opposite: dishonestly | same: candidly, sincerely, truthfully
+adverb en 0 1: to be honest | words: to be honest | labels: sentence adverb | same: as a matter of fact, in all honesty, in point of fact, in truth
+adverb en 0 1: expresses mild surprise or hesitation about one's own | words: conclusion, s | labels: sentence adverb, informal
+interjection en 0 1: used to express exasperation dismay etc
+= hoof
+sound en 0 /hʊf/ | 
+sound en 0 /huːf/ | 
+noun en 0 1: tip | words: covering, deer, horse, keratin, ox, strengthened, such, thick, toe, ungulate
+noun en 0 1: foot | words: human | labels: slang, disparaging
+noun en 0 1: heel | words: bread, loaf
+verb en 0 1: trample | words: hooves
+verb en 0 1: walk | labels: colloquial
+verb en 0 1: dance | words: especially, professional | labels: informal
+verb en 0 1: kick | words: accuracy, downfield, especially, football, little, long, way | labels: colloquial, football (soccer), transitive | same: boot
+topics Anatomy
+= hoove
+verb en 2 1:  | of: hoof
+= hooves
+sound en 0 /hʊvz/ | 
+sound en 0 /huvz/ | 
+noun en 0 1:  | of: hoof | form: PLURAL
+verb en 0 1:  | of: hoove | form: PRESENT
+= hopeful
+sound en 0 /ˈhəʊpfl̩/ | RP
+sound en 0 /ˈhoʊpfl̩/ | GA
+adjective en 0 1: feeling hope | opposite: hopeless
+adjective en 0 1: inspiring hope
+noun en 0 1: someone | words: candidate, election, especially, hope, hoping, is, political, success, victory
+topics People
+= hopefully
+sound en 0 /ˈhəʊp.fə.li/ | UK
+sound en 0 /ˈhoʊp.fə.li/ | US
+adverb en 0 1: in hopeful manner
+adverb en 0 1: it is hoped; I hope; we hope | labels: uncomparable
+= horn
+sound en 0 /hɔːn/ | RP
+sound en 0 /hɔɹn/ | GA
+sound en 0 /ˈhɑːɹˠn/ | non-horse-hoarse
+sound en 0 /ˈhoːɹˠn/ | horse-hoarse
+sound en 0 /ˈhoːɻn/ | horse-hoarse
+noun en 0 1: growth | words: animal, certain, hard, head, keratin, paired, protrudes, top, usually | labels: countable, zootomy
+noun en 0 1: real or | words: demon, elongated, eyestalk, growth, head, hornlike, imaginary, narwhal, nose, pointed, projection, rhinoceros, similar, snail, such, tusk
+noun en 0 1: antler
+noun en 0 1: substance | words: animals, are, hard, horns, made, making, man, material, objects, sometimes, used, various | labels: uncountable | same: keratin
+noun en 0 1: vessel | words: contain, drink, etc, gunpowder, ink, made
+noun en 0 1: object | words: anvil, cornucopia, point, resembles, shape, such
+noun en 0 2: corners | words: corner, crescent, moon, particularly
+noun en 0 2: high pommel; also , | words: either, lady, leg, projections, s, saddle, supporting
+noun en 0 2: volute | words: ionic | labels: architectural element
+noun en 0 2: end; also , | words: boom, crosstree, etc, forming, gaff, jaws, outer, projections | labels: nautical
+noun en 0 2: projection | words: curved, fore, part, plane | labels: carpentry
+noun en 0 2: projections | words: altar, burnt, corners, jewish, offering
+noun en 0 1: instruments | words: musical, wind, wind instrument | labels: countable, wind instrument
+noun en 0 1: instrument | words: musical, others, resembling, signal, used | labels: countable, wind instrument
+noun en 0 1: alarm , | words: especially, loud, motor, vehicle | labels: countable, automotive | same: hooter, klaxon
+noun en 0 1: sound | words: expiration, signaling, time | labels: chiefly, sports
+noun en 0 1: device to | words: conical, direct, used, wave, waves | labels: countable | same: funnel
+noun en 0 1: generally , | words: brass, instrument, wind | labels: informal, brass instrument, countable
+noun en 0 1: telephone | labels: slang, countable | same: blower, dog and bone, phone
+noun en 0 1: erection | words: penis | labels: vulgar, slang, with definite article | same: boner, hard-on, stiffy
+noun en 0 1: peninsula or | words: land, project, projecting, tract | labels: countable, geography | same: peninsula
+noun en 0 1: mark | words: attached, corner, diacritical, diacritical mark, forming, letters, may, o, right, thus, top, u, vietnamese, writing, ơ, ư | labels: countable
+noun en 0 1: incurved , | words: appendage, asclepias, flowers, found, milkweed, pointed, tapering | labels: botany
+noun en 0 1: in naval mine warfare , a projection from | words: bent, broken, causes, contact, fire, mines, shell | labels: military
+verb en 0 1: animal | words: assault, horns | labels: transitive
+verb en 0 1: furnish | words: horns | labels: transitive
+topics Automotive parts, Containers, Diacritical marks
+= horned
+sound en 0 /ˈhɔː(ɹ)nd/ | 
+sound en 0 /ˈhɔː(ɹ)nɪd/ | 
+adjective en 1 1: having horns | words: horn
+verb en 2 1:  | of: horn | form: PAST, PARTICIPLE
+= horse
+sound en 0 /hɔːs/ | RP
+sound en 0 /hoːs/ | SSB
+sound en 0 /hɔːs/ | Manchester
+sound en 0 /hɔɾs/ | Scotland
+sound en 0 /hoɹs/ | horse-hoarse
+sound en 0 [ho̞ɹs] | horse-hoarse
+sound en 0 /hɔɹs/ | non-horse-hoarse, dated
+sound en 0 [hɔɹs] | non-horse-hoarse, dated
+sound en 0 /hɒːs/ | Eastern New England, non-rhotic
+sound en 0 /hoːs/ | AU, NZ
+sound en 0 [ho̝ːs] | AU, NZ
+sound en 0 /hɒrs/ | Early Modern English
+sound en 0 /hɒːrs/ | Early Modern English
+noun en 1 1: mammal , | words: draft, history, hoof, hoofed, often, ride, riding, throughout, used, work
+noun en 1 2: species , | words: extinct, including, member, przewalski, przewalski's horse, s
+noun en 1 2: current or | words: animal, ass, asses, equidae, extinct, family, including, zebra, zebras | labels: zoology
+noun en 1 2: male horse , | words: mare, opposed
+noun en 1 2: soldiers | words: capitalized, category, cavalry, official, referring, sometimes | labels: military, sometimes, uncountable
+noun en 1 2: component | words: certain, game
+noun en 1 3: piece | words: chess, depicted, knight, representing | labels: chess, informal
+noun en 1 3: piece | words: capture, captures, diagonally, move, orthogonally, point, then, xiangqi | labels: xiangqi
+noun en 1 2: person | words: large, sturdy | labels: slang
+noun en 1 1: equipment | words: legs
+noun en 1 2: in gymnastics , a piece of equipment with | words: approximately, body, feet, handles, high, legs, pommel, sometimes, top
+noun en 1 2: frame | words: leg, legs, support, used
+noun en 1 1: equipment | words: type | labels: nautical
+noun en 1 2: yard ,; footrope | words: along, furling, men, reefing, rope, sails, stand, stretching, upon | labels: nautical
+noun en 1 2: breastband | words: leadsman | labels: nautical
+noun en 1 2: bar | words: iron, sheet, sheet traveller, slide, traveller, upon | labels: nautical
+noun en 1 2: jackstay | labels: nautical
+noun en 1 1: mass; hence , | words: branches, character, coal, course, distance, divide, earthy, is, matter, occurring, ore, rock, said, same, vein, wall | labels: mining
+noun en 1 1: variant; also ,; o; r | words: adding, basketball, h-o-r-s-e, informal, letter, made, match, miss, opponent, players, s, shots, word | labels: US
+noun en 1 1: flesh | words: cuisine, item | labels: uncountable
+noun en 1 1: guard | words: contraband, out, prison, prisoner, prisoners, smuggle, smuggles | labels: prison slang
+noun en 1 1: player; e; paid | words: been, buy-in, claims, has, percentage, stake, staked, winnings | labels: poker slang
+verb en 2 1:  | labels: intransitive | of: horse around | same: horse about, horse around
+verb en 2 1: play | words: mischievous, pranks | labels: transitive
+verb en 2 1: provide; supply | words: horses | labels: transitive
+verb en 2 1: sit; bestride | words: astride
+verb en 2 1: copulate | words: mare | labels: of a male horse
+verb en 2 1: to take or carry on | words: back
+verb en 2 1: place; , to be flogged or | words: back, chair, etc, flog, person, punished, wooden
+verb en 2 2: flog | labels: by extension
+verb en 2 1: pull | words: effort, great, haul, move, would | labels: transitive
+verb en 2 1: cram (food) | words: great, indiscriminately, quickly, volume | labels: informal
+noun en 3 1: heroin | words: drug | labels: slang | same: H, smack
+topics Equids, Heroin, Horse racing, Horses, People
+= horse around
+verb en 0 1: engage | words: horseplay | labels: intransitive, idiomatic
+= horses
+sound en 0 /ˈhoɹsɪz/ | GA
+sound en 0 /ˈhoɹsəz/ | GA
+sound en 0 /ˈhɔːɹsɪz/ | rhotic
+sound en 0 /ˈhɔːɹsəz/ | rhotic
+sound en 0 /ˈhɔːsɪz/ | non-rhotic
+sound en 0 /ˈhɔːsəz/ | non-rhotic
+noun en 0 1:  | of: horse | form: PLURAL
+noun en 0 1: horsepower | labels: slang
+verb en 0 1:  | of: horse | form: PRESENT
+= hostile
+sound en 0 /ˈhɒstaɪl/ | RP
+sound en 0 /ˈhɒstəl/ | RP
+sound en 0 /ˈhɑstəl/ | GA
+sound en 0 /ˈhɑstaɪl/ | GA
+adjective en 0 1: not friendly; appropriate to enemy; showing disposition of enemy; showing ill will and malevolence or desire to | words: ill will, injure, thwart | opposite: friendly | same: inimical, unfriendly
+adjective en 0 1: aggressive; antagonistic
+adjective en 0 1: unwilling
+adjective en 0 1: being or relating to hostile takeover | words: hostile takeover | labels: not comparable
+noun en 0 1: enemy | labels: chiefly, in the plural, military, video games
+topics People, Personality
+= hot
+sound en 0 /hɒt/ | 
+sound en 0 /hɔt/ | SSBE
+sound en 0 /hɑt/ | 
+sound en 0 /hɒt/ | CA
+sound en 0 /hɔt/ | AU
+sound en 0 /hɒt/ | NZ
+sound en 0 [hɔ̟t] | NZ
+sound en 0 [hɞ̠t] | NZ
+adjective en 0 1: relating to heat and conditions which produce it
+adjective en 0 2: having or giving off high temperature | labels: of an object | opposite: cold, chilled | same: heated
+adjective en 0 2: feeling sensation of heat especially to point of | words: animal, discomfort, person | labels: of a person or animal
+adjective en 0 2: feverish; feeling high fever
+adjective en 0 1: active in use or ready for use turned | words: bullet, camera, firing, microphone, range
+adjective en 0 2: electrically charged | labels: US, uncomparable | opposite: neutral, dead | same: live
+adjective en 0 2: radioactive | labels: informal
+adjective en 0 2: in active use at or near capacity | labels: figurative, of a factory or production line
+adjective en 0 2: having associated hyperlink | labels: computing | same: clickable
+adjective en 0 1: relating to excited emotions | labels: figurative
+adjective en 0 2: easily provoked to anger | words: temper | labels: of a temper, figurative
+adjective en 0 2: physically or sexually attractive | labels: colloquial, of a person, figurative
+adjective en 0 2: sexual or sexy; involving sexual intercourse or sexual excitement | words: sexual intercourse | labels: colloquial, figurative
+adjective en 0 2: sexually aroused; randy | words: sexual | labels: slang, figurative
+adjective en 0 2: extremely attracted to | labels: slang, figurative
+adjective en 0 1: relating to popularity quality or state of being | words: interesting
+adjective en 0 2: very good remarkable exciting | labels: informal
+adjective en 0 2: popular; in demand | words: in demand
+adjective en 0 2: of great current interest; provoking current debate or controversy
+adjective en 0 2: performing strongly; having repeated successes | words: e, hot streak, streak, winning
+adjective en 0 2: fresh; just released
+adjective en 0 2: executed | words: execute | labels: programming, of code
+adjective en 0 1: relating to danger or risk
+adjective en 0 2: uncomfortable difficult to deal with; awkward dangerous unpleasant
+adjective en 0 2: characterized by police presence or activity | labels: slang
+adjective en 0 2: stolen | words: steal | labels: slang
+adjective en 0 2: not covered by funds on account | words: check, cover, draft | labels: not comparable, slang, of a draft or check | same: rubber, bad
+adjective en 0 2: containing drugs | labels: slang, of bodily fluids
+adjective en 0 1: very close to finding or guessing something to | words: find, guess, guessed
+adjective en 0 1: spicy pungent piquant as chilis and spices are | words: chili | labels: of food | opposite: bland, mild
+adjective en 0 1: loud producing strong electric signal for amplifier or | words: equipment, sound | labels: acoustics
+adjective en 0 1: used to emphasize short duration or small quantity | labels: slang
+adjective en 0 1: extremely fast or with great speed | words: aircraft, vehicle | labels: slang, of a vehicle or aircraft
+adverb en 0 1: hotly; at high temperature
+adverb en 0 1: rapidly quickly
+adverb en 0 1: while shooting while firing one's weapon | words: fire, s, shoot
+verb en 0 1: heat; to make or become hot | same: heat up
+verb en 0 1: to become lively or exciting
+noun en 0 1: usually in | words: phrase | kinds: meal | partly: yes
+topics Appearance, Temperature
+= hour
+sound en 0 /aʊə/ | 
+sound en 0 /aː(ɹ)/ | triphthong smoothing
+sound en 0 /uːɐ/ | Northumbrian
+sound en 0 /aʊɚ/ | 
+sound en 0 /aː(r)/ | India
+sound en 0 /ɐʋə(r)/ | India
+sound en 0 /ɐwə(r)/ | India
+noun en 0 1: unit | words: day, minute, time, twenty-fourth | labels: time | same: stound
+noun en 0 1: season , | words: moment, time
+noun en 0 1: time | labels: poetic
+noun en 0 1: used after | words: indicate, minute, time, two-digit | labels: military, in the plural
+noun en 0 1: demanded | words: amount, employer, labor, terms, time | labels: chiefly, in the plural
+noun en 0 1: times | words: book, canonical, canonical hour, containing, hours, offices, prayer, prescribed, services, set | labels: Christianity, in the plural
+noun en 0 1: distance | words: can, traveled | labels: chiefly, US
+= house
+sound en 1 /haʊ̯s/ | RP, GA
+sound en 1 [haʊ̯s] | RP, GA
+sound en 1 /haws/ | SSBE
+sound en 1 /hæʊ̯s/ | Southern US, Midland US, Mid-Atlantic US, NYC, AU, NZ, [[w:Fronting (sound change) /aʊ̯/-fronting]]
+sound en 1 [hæʊ̯s] | Southern US, Midland US, Mid-Atlantic US, NYC, AU, NZ, [[w:Fronting (sound change) /aʊ̯/-fronting]]
+sound en 1 /hæɔ̯s/ | Southern US, Midland US, Mid-Atlantic US, NYC, AU, NZ, [[w:Fronting (sound change) /aʊ̯/-fronting]]
+sound en 1 [hæɔ̯s] | Southern US, Midland US, Mid-Atlantic US, NYC, AU, NZ, [[w:Fronting (sound change) /aʊ̯/-fronting]]
+sound en 1 /hɐʊ̯s/ | 
+sound en 1 [hɐʊ̯s] | 
+sound en 1 /hɜʊ̯s/ | 
+sound en 1 [hɜʊ̯s] | 
+sound en 1 /hʌʊ̯s/ | 
+sound en 1 [hʌʊ̯s] | 
+sound en 1 /həʊ̯s/ | 
+sound en 1 [həʊ̯s] | 
+sound en 1 /haːs/ | Pittsburgh, ZA, [[w:Monophthongization /aʊ̯/-monophthongization]]
+sound en 1 /hʌʉ̯s/ | Scotland
+sound en 1 [hʌʉ̯s] | Scotland
+sound en 1 /hɛʊ̯s/ | Standard Irish, Dublin
+sound en 1 [hɛʊ̯s] | Standard Irish, Dublin
+sound en 1 /hɐʏ̯s/ | Ulster
+sound en 1 [hɐʏ̯s] | Ulster
+sound en 1 /hɐʊ̯s/ | Munster, Cork
+sound en 1 [hɐʊ̯s] | Munster, Cork
+sound en 1 /huːs/ | Geordie
+sound en 1 [huːs] | Geordie
+sound en 2 /haʊz/ | 
+sound en 3 /haʊs/ | 
+noun en 1 1: structure or | words: abode, beings, built, human, serving
+noun en 1 2: estate | words: apartment, apartment building, building, housing, housing estate, public, within | labels: Hong Kong, only used in names
+noun en 1 1: container; thing | words: houses
+noun en 1 1: size; housing | words: accommodations, quality, residential | labels: uncountable
+noun en 1 1: intended to | words: apartment, building, condominium, contain, containing, household, opposed, single
+noun en 1 1: people; household | words: live
+noun en 1 1: building | words: residence, used
+noun en 1 2: place; company or | words: business, couturier, especially, organisation, press, printing, printing press, publishing
+noun en 1 2: place; thereof | words: accommodation, casino, entertainment, especially, inn, management, public, public house, restaurant, theatre
+noun en 1 1: audience | words: live, performance, similar, theatrical
+noun en 1 1: building; itself | words: assembly, component, deliberative, legislature, meets, particularly, whence, where | labels: politics
+noun en 1 1: dynasty; family | words: ancestor, ancestors, descendant, descendants, especially, noble, royal
+noun en 1 1: place | words: repose, rest | labels: metaphorical
+noun en 1 1: grouping | words: activities, competition, purposes, schoolchildren, sports
+noun en 1 1: shelter or | words: animal, den, protection, s, shell, snail, such, used
+noun en 1 1: divisions | words: astrological, chart | labels: astrology
+noun en 1 1: card | words: fourth, lenormand | labels: cartomancy
+noun en 1 1: circles | words: are, concentric, ice, points, scored, where | labels: curling
+noun en 1 1: lotto; bingo
+noun en 1 1: game | words: child, household, members, players, pretend, s | labels: uncountable
+noun en 1 1: set | words: 3×3, box, cells, column, contain, digit, exactly, must, once, puzzle, row, such, sudoku | labels: sudoku
+noun en 1 1: zone | words: end, end zone | labels: American football, slang, with “the”
+verb en 2 1: keep | words: container, structure, within | labels: transitive
+verb en 2 1: admit; harbor | words: residence | labels: transitive
+verb en 2 1: to take shelter or lodging; abide; lodge
+verb en 2 1: dwell | words: astrological, houses, within | labels: transitive, astrology
+verb en 2 1: contain | words: cover, mechanical, parts | labels: transitive
+verb en 2 1: contain | words: locating, object, part, purpose, whole | labels: transitive
+verb en 2 1: stow; to take down and make | words: place, safe | labels: nautical
+verb en 2 1: eat; especially | words: down, scarf, scarf down | labels: North America, slang, transitive
+noun en 3 1: music | words: house music | labels: music genre
+topics Buildings, Games, History, Housing, Music, Collectives, Gambling
+= how
+sound en 0 /haʊ/ | RP
+sound en 0 /huː/ | Northumbrian
+sound en 0 /haʊ/ | GA, CA
+sound en 0 /hʌʊ/ | Dialectal
+sound en 0 [həu̯] | Dialectal
+sound en 0 /hæɔ/ | AU
+sound en 0 /hæʊ/ | NZ
+sound en 0 /hæʊ/ | IE
+adverb en 1 1: to what degree or extent | labels: interrogative, degree
+adverb en 1 1: in what manner | labels: interrogative
+adverb en 1 2: by what means | labels: interrogative | same: wherewithal
+adverb en 1 2: with overtones of why for what reason | labels: interrogative
+adverb en 1 2: in what form shape measure quantity etc | labels: interrogative
+adverb en 1 2: with what meaning or effect | labels: interrogative
+adverb en 1 2: by what title or what name | labels: interrogative
+adverb en 1 2: at what price for what amount | words: money | labels: interrogative
+adverb en 1 1: in what state or condition | labels: interrogative
+adverb en 1 1: in manner in which | labels: fused relative
+adverb en 1 1: in manner in which; in whatever way; however | labels: fused relative
+adverb en 1 1: used as modifier to indicate surprise delight or | words: exclamation, exclamative marker, feeling, feelings, strong | labels: exclamative
+conjunction en 1 1:  | words: certain, is, state, used, way | labels: informal
+noun en 1 1: means by | words: accomplished, is
+interjection en 3 1: greeting used in representations of Native American speech | words: native american
+= hue
+sound en 0 /hjuː/ | RP
+sound en 0 [çu̟ː] | RP
+sound en 0 /hjʉw/ | SSB
+sound en 0 [çʉw] | SSB
+sound en 0 /hju/ | US, CA
+sound en 0 [çu̟] | US, CA
+sound en 0 /hjʉ/ | Scotland, NI
+sound en 0 [çʉː] | Scotland, NI
+sound en 0 /hɪʊ̯/ | Early Modern
+noun en 1 1: color; tint; dye | words: shade
+noun en 1 1: related to | words: appears, blue, characteristic, color, cyan, frequency, green, instance, light, magenta, red, yellow
+noun en 1 1: aspect | labels: figuratively
+verb en 1 1: tint | words: color
+= huge
+sound en 0 /hjuːd͡ʒ/ | RP
+sound en 0 [çu̟ːd͡ʒ] | RP
+sound en 0 /hjʉwd͡ʒ/ | SSB
+sound en 0 [çʉwd͡ʒ] | SSB
+sound en 0 /hjud͡ʒ/ | US
+sound en 0 [çu̟d͡ʒ] | US
+sound en 0 /juːdʒ/ | NYC, some other US dialects
+sound en 0 /hjʉdʒ/ | Scotland, NI
+sound en 0 [çʉd͡ʒ] | Scotland, NI
+sound en 0 /hɪʊ̯d͡ʒ/ | Wales, Early Modern
+sound en 0 /huːdʒ/ | Norfolk
+adjective en 0 1: very large | opposite: tiny, small, minuscule, midget, dwarf | same: great
+adjective en 0 1: very strong powerful or dedicated | labels: informal | same: great
+adjective en 0 1: very interesting significant or popular | labels: informal | same: great
+= hungry
+sound en 0 /ˈhʌŋ.ɡɹi/ | RP, US
+sound en 0 /ˈhʊŋɡɹi/ | Northern England
+sound en 0 /ˈhʌŋɡɾe/ | Scotland
+sound en 0 /ˈhʌŋɡɾi/ | Wales
+adjective en 0 1: affected by hunger; having physical need for food | same: famished, peckish, starving
+adjective en 0 1: causing hunger
+adjective en 0 1: eager; having avid desire or appetite for something | labels: figuratively
+adjective en 0 1: not rich or fertile; poor; barren; starved
+topics Nutrition
+= hunt
+sound en 0 /hʌnt/ | 
+sound en 0 /hʊnt/ | Northern England
+verb en 0 1: find | words: animal, intention, killing, meat, search, sport, wild | labels: ambitransitive
+verb en 0 1: to try to find something; search | labels: ambitransitive
+verb en 0 1: drive; chase; etc | words: away, down | labels: transitive
+verb en 0 1: use (dogs) | words: etc, horses, hunting, manage | labels: transitive
+verb en 0 1: use | words: game, pursuit, traverse | labels: transitive
+verb en 0 1: move | words: bell, change, course, order, regular, shift | labels: bell-ringing, transitive
+verb en 0 1: shift | words: down, order, regularly, up | labels: bell-ringing, intransitive
+verb en 0 1: to be in state; seesaw | words: also, alternator, alternators, arc-lamp, balls, change, clutch, current, down, etc, forced, governor, has, instability, large, load, mechanism, movement, moves, oscillation, pair, parallel, rapidly, small, up, variations, working | labels: engineering, intransitive
+noun en 0 1: act | words: hunting
+noun en 0 1: expedition | words: hunting
+noun en 0 1: devoted to | words: belonging, hunting, organization, people
+noun en 0 1: pack | words: dog, hunting | labels: collective
+topics Death
+= hunted
+sound en 0 /ˈhʌntɪd/ | 
+adjective en 0 1: being subject of hunt
+adjective en 0 1: nervous and agitated as if pursued | words: pursue | labels: figuratively
+verb en 0 1:  | of: hunt | form: PAST, PARTICIPLE
+= hunter
+sound en 0 /ˈhʌntə/ | RP, SSB
+sound en 0 /ˈhʊntə/ | Northern England
+sound en 0 /ˈhəntə/ | Wales
+sound en 0 /ˈhʌntəɾ/ | Scotland
+sound en 0 /ˈhʌn(t)ɚ/ | GA, CA
+sound en 0 [ˈhʌn(t)ɚ] | GA, CA
+sound en 0 [ˈhʌɾ̃ɚ] | GA, CA
+sound en 0 /ˈhɐntə/ | AU, NZ
+noun en 0 1: one who; huntsman or | words: food, game, hunt, hunts, huntswoman, sport
+noun en 0 1: dog; dog | words: hunting, hunting dog, used
+noun en 0 1: horse | words: bred, especially, hunting, thoroughbred, trained, used
+noun en 0 1: one who | words: anything, hunts, seeks
+noun en 0 1: person | words: aggression, bottle up, bottles, eventually, explosive, explosively, releases, up | labels: psychology
+noun en 0 1: spider , | words: hunting, hunting spider, huntsman, kind
+noun en 0 1: watch | words: circular, closes, cover, crystal, dial, dust, metal, pocket, pocket watch, protecting, scratches, spring-hinged
+topics People, Spiders
+= hunters
+sound en 0 /ˈhʌntɚz/ | GA
+sound en 0 /ˈhʌntəz/ | RP
+noun en 0 1:  | of: hunter | form: PLURAL
+= hunts
+sound en 0 /hʌnts/ | 
+noun en 0 1:  | of: hunt | form: PLURAL
+verb en 0 1:  | of: hunt | form: PRESENT
+= hurl
+sound en 0 /hɜːl/ | RP, AU
+sound en 0 /hɝl/ | US
+sound en 0 /høːl/ | NZ, Wales
+sound en 0 /hʌɾl/ | Scotland
+sound en 0 /heːl/ | Scouse, square-nurse
+sound en 0 /hɛːl/ | Humberside, Teesside, square-nurse
+verb en 0 1: throw | words: force | labels: transitive | same: chuck, fling
+verb en 0 1: utter | words: derogatory, especially, harsh, speech, target | labels: transitive
+verb en 0 1: participate | words: hurling, sport | labels: intransitive
+verb en 0 1: vomit | labels: intransitive, slang | same: throw up
+noun en 0 1: throw ,; fling | words: especially, violent | labels: countable
+noun en 0 1: act | words: vomit, vomiting | labels: slang
+noun en 0 1: vomit | labels: slang, uncountable
+noun en 0 1: act | words: hitting, hurley, sliotar | labels: hurling, countable
+= hurt
+sound en 0 /hɜːt/ | RP
+sound en 0 /həːt/ | SSB
+sound en 0 /heːt/ | Scouse, fair-fur
+sound en 0 /hɛːt/ | Humberside, Teesside, fair-fur
+sound en 0 /høːt/ | Wales
+sound en 0 /hʌɾt/ | Scotland
+sound en 0 /hɝt/ | 
+sound en 0 /hɜːt/ | AU
+sound en 0 /høːt/ | NZ
+verb en 1 1: to cause physical pain and (person animal) | words: injury | labels: transitive, intransitive | same: dere, injure, wound
+verb en 1 1: to cause emotional pain | words: somebody | labels: transitive, intransitive | same: affront, wound
+verb en 1 1: to be painful | labels: intransitive, stative | same: ache, smart
+verb en 1 1: damage | words: harm, impair, impede, undermine | labels: transitive, intransitive | same: mar, thwart
+adjective en 1 1: wounded physically injured | same: imbrued, injured, wounded
+adjective en 1 1: feeling physical or emotional pain | same: aching, sore, suffering, bruised
+noun en 1 1: emotional or | words: bad, experience, humiliation, psychological | same: embarrassment, ignominy
+noun en 1 1: band | words: bearing, hammer, helve, s, trip, trip hammer, trunnion, trunnions | labels: engineering
+noun en 1 1: husk
+noun en 2 1: azure | words: blue, circular, roundel, spot | labels: heraldiccharge
+topics Pain, Emotions
+= husband
+sound en 0 /ˈhʌzbənd/ | 
+sound en 0 /ˈhʊzbənd/ | Northern England
+noun en 0 1: man | words: especially, marital, marriage, relation, relationship, spouse | same: hubby, mister
+noun en 0 1: manager; one who; steward; economist | words: belongings, care, has, interests, owndom, property, s | labels: UK
+noun en 0 1: tiller; husbandman | words: ground
+noun en 0 1: male of | words: animal, pair
+noun en 0 1: large cushion | words: arm, arms, meant, person, position, sitting, support | same: husband pillow
+verb en 0 1: manage; use; economise | words: administer, advantage, best, carefully, frugally | labels: transitive
+verb en 0 1: conserve | labels: transitive
+verb en 0 1: engage; assume; accept | words: act, care, own, responsibility, s | labels: transitive
+topics Male family members, Marriage
