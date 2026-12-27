@@ -348,9 +348,10 @@ struct Use {
       if (clause || x.args.size() > 2) { if (part.empty()) { part = "action"; objects = this->clause ? -1 : (int)x.args.size() - 2; } }
       else if (part.empty()) { part = "adjective"; before = true; }
     }
-    if (br == CORE(action) || (clause && !tense)) { for (size_t i = 1; i < x.args.size(); i++) { Look(x.args[i], x.args[0], (int)i - 1, false, names); } return; }
+    const bool on = br == CORE(adverb) || (br == CORE(preposition) && x.args.size() == 2);  //on a clause: did John turn out?
+    if (br == CORE(action) || (clause && !tense && !on)) { for (size_t i = 1; i < x.args.size(); i++) { Look(x.args[i], x.args[0], (int)i - 1, false, names); } return; }
     if ((br == CORE(determiner) || tag == "PLURAL") && x.args.size() == 2 && over && terms.Get(over).k == TK::Sym && Context::NodeOf(terms.Get(over).s) == CORE(being) && slot == 1) { over = 0; }  //is a zorp, are zorps: a thing
-    for (size_t i = 1; i < x.args.size(); i++) { Look(x.args[i], x.args.size() == 2 ? over : 0, slot, tense || (clause && !br), names); }
+    for (size_t i = 1; i < x.args.size(); i++) { Look(x.args[i], x.args.size() == 2 ? over : 0, slot, tense || (clause && (!br || on)), names); }
     if (x.args.size() > 2 && br == CORE(preposition)) { Look(x.args[1], over, slot, clause, names); }
   }
 };

@@ -707,6 +707,7 @@ struct World {
     if (std::ranges::any_of(x, degree) || std::ranges::any_of(y, degree)) { return false; }
     const auto denies = [&](const std::vector<std::string>& d, const std::vector<std::string>& of, const std::string& name) {
       for (size_t i = 0; i < d.size(); i++) {
+        for (const std::string& u : lex.Role("not-prefix")) { if (d[i].size() > u.size() + 2 && d[i].starts_with(u) && std::ranges::find(of, d[i].substr(u.size())) != of.end()) { return true; } }  //unobstructed, obstructed
         if (!no(d[i])) { continue; }
         for (size_t j = i + 1; j < d.size() && d[j] != ";"; j++) { if (d[j] == name || (says(d[j]) && std::ranges::find(of, d[j]) != of.end())) { return true; } }
       }

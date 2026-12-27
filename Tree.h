@@ -543,6 +543,7 @@ struct TypeTree {
     for (const auto& [x, c] : got) { if (nodes[nodes[x].parent].parent && nodes[x].parent != BranchNode(x) && Is(k, x)) { n += c; } }  //(more than a thing)
     return n >= FEWEST;
   }
+  bool Denied(uint32_t k, uint32_t y) const { for (; k; k = nodes[k].parent) { if (const Link* l = LinkTo(k, y); l && l->share.None()) { return true; } } return false; }
   //Is k known not to be one of y? Of a base made (IsBase), only when judged so (TAI.h LinkBase); else it's a word heard, and not known yet what it is
   bool Outside(uint32_t k, uint32_t y) const {
     if (IsVerbConcept(k) && !IsVerbConcept(y)) { return true; }  //a walk: something done, no thing with a temperature
@@ -552,7 +553,9 @@ struct TypeTree {
       const auto it = nodes[k].props.find("from");
       return it == nodes[k].props.end() || it->second.words.empty() || it->second.words[0] != "use";
     }
-    for (; k; k = nodes[k].parent) { if (const Link* l = LinkTo(k, y); l && l->share.None()) { return true; } }
+    if (Denied(k, y)) { return true; }
+    for (uint32_t u = nodes[y].parent; u && nodes[u].parent; u = nodes[u].parent) { if (Denied(k, u)) { return true; } }  //of none of what y's a kind of
+    return std::ranges::any_of(nodes[y].also, [&](const Link& l) { return l.share.None() && Is(k, l.parent); }) || std::ranges::any_of(nodes[nodes[y].parent].also, [&](const Link& l) { return l.share.None() && Is(k, l.parent); });  //a liquid is no object: so no book is a liquid
     return false;
   }
   //The concept a property of n, or of what it's under, names (saidof physical thing); 0 none

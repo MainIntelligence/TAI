@@ -606,7 +606,7 @@ struct Tai {
       nouns = theirs;
     }
     if (!defining && hearing <= 1) { Reconsider(); }  //THINKING BETTER OF A MEANING
-    for (const auto& [w, d] : std::exchange(toTell, {})) { if (std::ranges::find(nouns, w) != nouns.end()) { ReadDefinition(w, d.second.starts_with("=") ? d.second.substr(1) : SaidOf(w, d.second), d.first); } }  //what a pig is, before the story goes on (PLACING WORDS)
+    for (const auto& [w, d] : std::exchange(toTell, {})) { if (std::ranges::any_of(nouns, [&](const std::string& x) { return x == w || std::ranges::any_of(lex.Analyze(Lower(x)), [&](const Analysis& a) { return a.lemma == w; }); })) { ReadDefinition(w, d.second.starts_with("=") ? d.second.substr(1) : SaidOf(w, d.second), d.first); } }  //what a pig is, before the story goes on (PLACING WORDS)
     if (!defining && hearing <= 1) { SendOut(); }  //all of a text's words together
   }
   /******************** ANOTHER MEANING ***********************/
@@ -825,7 +825,7 @@ struct Tai {
       if (!best) {
         Scratch tried;  //(Term.h LETTING TERMS GO)
         const Reading r = ReadAside(sen);
-        if (r.full && Speaker::IsClause(r.terms[0]) && !TermStr(r.terms[0]).contains(p + "*")) { continue; }
+        if (r.full && (Speaker::IsClause(r.terms[0]) || TermStr(r.terms[0]).contains("QUESTION(")) && !TermStr(r.terms[0]).contains(p + "*")) { continue; }
         best = &e.means[which = ss[0]];
       }
       Hold whole;
@@ -3201,7 +3201,7 @@ struct Tai {
           if (x) { h.node = x; }
         }
         if (h.lacks.empty() || h.lacks == word) { break; }
-        if (b == CORE(noun) && !h.light) { if (const uint32_t n = KindOver(m)) { h.node = n; h.lacks.clear(); break; } }  //meat: the flesh of an animal, a food: nearer than what flesh is
+        if (b == CORE(noun) && !h.light && std::ranges::find(m.over, h.lacks) == m.over.end()) { if (const uint32_t n = KindOver(m)) { h.node = n; h.lacks.clear(); break; } }  //meat: the flesh of an animal, a food: nearer than what flesh is
         if (h.light) { h.node = b; h.lacks.clear(); break; }  //to cause pain
         if ((in.contains(h.lacks) || in.size() >= DEPTH + formed) && b != CORE(adjective) && b != CORE(adverb)) {  //state: a condition, condition: a state: as basic as words get
           h.node = b == CORE(noun) ? CORE(thing) : b;
@@ -4583,11 +4583,16 @@ struct Tai {
   static constexpr float SUSPECT_AT = 0.6f, NEARLY = 0.9f;
   static constexpr int BASE_KINDS = World::BASE_KINDS;
   static constexpr int MEASURED = 3;  //so many kinds with a measure on a scale, all of one kind
-  std::map<ByWhat, std::vector<uint32_t>> above;  //kind => the kinds it's of, itself first, the broadest last
+  struct Over1 { std::vector<uint32_t> ns; std::vector<ByWhat> as; };  //as: what each was, for its number may be another's by now (a sentence unheard)
+  std::map<ByWhat, Over1> above;  //kind => the kinds it's of, itself first, the broadest last
   uint64_t aboveGen = 0;
   const std::vector<uint32_t>& AboveAll(uint32_t k) {
     if (aboveGen != tree.gen.v) { above.clear(); aboveGen = tree.gen.v; }
-    if (const auto it = above.find(KeptBy(k)); it != above.end()) { return it->second; }
+    if (const auto it = above.find(KeptBy(k)); it != above.end()) {
+      bool same = true;
+      for (size_t i = 0; i < it->second.ns.size() && same; i++) { const uint32_t n = it->second.ns[i]; same = n < tree.nodes.size() && tree.nodes[n].live && KeptBy(n) == it->second.as[i]; }
+      if (same) { return it->second.ns; }
+    }
     std::vector<uint32_t> out{k};
     const auto add = [&](uint32_t n) { if (n && n != CORE(thing) && n != CORE(noun) && tree.BranchNode(n) == CORE(noun) && std::ranges::find(out, n) == out.end()) { out.push_back(n); } };
     for (size_t i = 0; i < out.size() && i < 64; i++) {
@@ -4598,7 +4603,10 @@ struct Tai {
     }
     std::ranges::stable_sort(out, [&](uint32_t a, uint32_t b) { return tree.Is(a, b) && !tree.Is(b, a); });
     std::ranges::stable_partition(out, [&](uint32_t n) { return !tree.Flag(n, "broad"); });
-    return above[KeptBy(k)] = out;
+    Over1& o = above[KeptBy(k)];
+    o = {out, {}};
+    for (uint32_t n : out) { o.as.push_back(KeptBy(n)); }
+    return o.ns;
   }
   bool Below(uint32_t k, uint32_t base) { const std::vector<uint32_t>& v = AboveAll(k); return std::ranges::find(v, base) != v.end(); }
   //Does being of kind n say something (food, an animal), not only that it's there to be touched (a physical thing)? The dictionary's broad
@@ -4621,7 +4629,7 @@ struct Tai {
     for (const auto& [o, c] : of) { if (c.second >= BASE_KINDS) { most = std::max(most, c.first); } }
     if (total <= 0 || most < SUSPECT_AT * total) { return 0; }
     uint32_t best = 0;
-    for (const auto& [o, c] : of) { if (c.second >= BASE_KINDS && c.first >= NEARLY * most && (!best || depth(o) > depth(best))) { best = o; } }
+    for (const auto& [o, c] : of) { if (c.second >= BASE_KINDS && c.first >= NEARLY * most && (!best || (depth(o) != depth(best) ? depth(o) > depth(best) : tree.IsBase(o) && !tree.IsBase(best)))) { best = o; } }
     if (!Narrow1(best) && !broadly) {  //any object can be sad: too vague to be a guess. What most of them are, if that says more (animals)
       uint32_t near = 0;
       for (const auto& [o, c] : of) { if (c.second >= BASE_KINDS && Narrow1(o) && c.first >= SUSPECT_AT * total && (!near || c.first > of[near].first || (c.first == of[near].first && depth(o) > depth(near)))) { near = o; } }
