@@ -1703,4 +1703,16 @@ MEANINGS AND OPPOSITES (branch meanings-and-opposites, 2026-12-27): done
  [x] ANY NOUN BEFORE A NOUN (World.h NounBefore, InferLike; types.txt thing N|mod:N): a robber girl is probably a robber, and does what robbers do;
      a stone house is a house of stone
  PROBLEM: 18 of the 199 graded words in the stories are still placed oddly (act: a statute; cold: the illness; tissue: a fabric)
- PROBLEM: what's said not to be so right after it was said is asked about as a contradiction, not taken as a change
+ [x] what's said not to be so right after it was said is asked about; an update is told apart (STATES OVER TIME)
+
+STATES OVER TIME (branch states-over-time, 2026-12-27): done
+ [x] CHANGING (World.h): asleep, then awake (or not asleep): an update if a word says so (now, no longer, anymore, again: the dictionary's change),
+     whoever says it, or if something happened since and it's a passing state; said one right after the other, or of a lasting quality (tall), it's
+     a contradiction, asked about
+ [x] which states pass is worked out (Passing): needs, what a doing leaves (open, closed), a state or feeling by WordNet's noun for it; the dictionary's
+     passing on a scale (temperature). Where someone is and what they're doing pass too
+ [x] is he still asleep?, is he awake now?
+ PROBLEM: what someone has or likes counts as lasting: only a word like now changes it
+ PROBLEM: today, this morning don't mark a change
+ PROBLEM: the words of a definition are chosen by the word they define alone, so act, tissue, boundary go to the meaning WordNet has first or
+     the entry does (flesh: the soft tissue of the body, read as a fabric)

@@ -1148,13 +1148,13 @@ notate: C = A + B => C = A + B
 //replaces its opposite, and so does an act that leaves it
 read: the dog is asleep. is the dog awake? => No, the dog is not awake.
 read: the dog is not asleep. is the dog awake? why is the dog awake? => Yes, the dog is awake. The dog is awake because the dog is not asleep and a dog is asleep or awake.
-read: the dog is asleep. the dog is awake. is the dog asleep? was the dog asleep? => No, the dog is not asleep. Yes, the dog was asleep.
+read: the dog is asleep. the dog is awake now. is the dog asleep? was the dog asleep? => No, the dog is not asleep. Yes, the dog was asleep.
 read: the stone is not asleep. is the stone awake? => I do not know.
 read: the dog is alive. is the dog dead? => No, the dog is not dead.
 read: the dog is not alive. is the dog dead? => Yes, the dog is dead.
 read: the soup is hot. is the soup cold? => No, the soup is not cold.
 read: the soup is not hot. is the soup cold? => I do not know.
-read: the soup is hot. the soup is cold. is the soup hot? was the soup hot? => No, the soup is not hot. Yes, the soup was hot.
+read: the soup is hot. the soup is cold now. is the soup hot? was the soup hot? => No, the soup is not hot. Yes, the soup was hot.
 read: the problem is not easy. is the problem difficult? => I do not know.
 read: John is not married. is John unmarried? => Yes, John is unmarried.
 read: the door is not open. is the door closed? => Yes, the door is closed.
@@ -1168,3 +1168,24 @@ read: a robber girl laughed. is the girl a robber? => The girl is probably a rob
 read: robbers steal. a robber girl laughed. does the girl steal? why does the girl steal? => The girl probably steals. The girl probably steals because the girl is a robber girl and most robber girls steal.
 read: a stone house fell. is the house of stone? => Yes, the house is of stone.
 read: a boy saw a stone house and a straw house. the stone house fell. did the straw house fall? which house fell? => I do not know. The stone house.
+
+//Changed, or said two ways (World.h CHANGING): a word that says so, or something in between for what passes, is an update; else it's asked
+read: John is asleep. John is awake. is John asleep? is John awake? => I do not know. I do not know.
+ask: John is asleep. John is awake. => Is John asleep? Is John awake?
+read: John is asleep. John is awake now. is John asleep? was John asleep? => No, John is not asleep. Yes, John was asleep.
+read: John is asleep. John is not asleep. is John asleep? => I do not know.
+read: John is asleep. John is not asleep now. is John asleep? is John awake? => No, John is not asleep. Yes, John is awake.
+read: John is asleep. John is no longer asleep. is John asleep? was John asleep? => No, John is not asleep. Yes, John was asleep.
+read: John is asleep. John is not asleep anymore. is John asleep? => No, John is not asleep.
+read: John is asleep. Mary ate an apple. John is not asleep. is John asleep? => No, John is not asleep.
+read: John is asleep. Mary ate an apple. John is awake. is John asleep? => No, John is not asleep.
+read: John is hungry. John ate an apple. John is not hungry. is John hungry? => No, John is not hungry.
+read: John is in the kitchen. Mary left. John is not in the kitchen. is John in the kitchen? => No, John is not in the kitchen.
+read: John is sleeping. Mary left. John is not sleeping. is John sleeping? => No, John is not sleeping.
+read: John is tall. Mary ate an apple. John is not tall. is John tall? => I do not know.
+read: John is tall. John is short now. is John tall? => No, John is not tall.
+read: the door is open. Mary left. the door is closed. is the door open? => No, the door is not open.
+read: [John] the dog is asleep. [Mary] the dog is awake now. is the dog asleep? => No, the dog is not asleep.
+read: John is asleep. John is awake now. John is asleep again. is John still asleep? is John awake now? => Yes, John is asleep. No, John is not awake.
+read: John is asleep. John is awake. John is not asleep. is John asleep? is John awake? => No, John is not asleep. Yes, John is awake.
+read: John is asleep. John is awake. John is asleep. is John awake? => No, John is not awake.
