@@ -503,7 +503,7 @@ void RunSayTests(const std::string& dir, Tai& tai, Tally& t) {
    gives, required (a ? with no = is one it doesn't get yet: not required, counted). One share a story */
 /* by: whose word is taken for what the stories' words mean: "" as it is, "second" the sources first and WordNet after, "alone" the sources
    only. Then each is read till nothing more is wanted, and again with it all there (kept in mind: another than Data/mind) */
-void RunStoryTests(const std::string& dir, Tally& t, const std::string& by = "", const std::string& mind = "") {
+void RunStoryTests(const std::string& dir, Tally& t, const std::string& by = "", const std::string& mind = "", bool online = true) {
   std::set<std::string> files;
   std::error_code ec;
   for (const auto& f : std::filesystem::directory_iterator(dir + "/stories", ec)) { if (f.is_regular_file()) { files.insert(f.path().string()); } }
@@ -528,6 +528,7 @@ void RunStoryTests(const std::string& dir, Tally& t, const std::string& by = "",
       tai.mindAt = mind;
       tai.wordnetToo = by != "alone";
       tai.sourcesFirst = true;
+      tai.online = online;  //-offline -stories: only what's kept
       const auto irregular = lex.irregular;
       for (size_t had = 1; had;) {
         const size_t before = tai.sent.size();
@@ -2319,7 +2320,7 @@ int main(int argc, char** argv) {
     else if (a == "-stories" && i + 2 < argc) {  //-stories second|alone DIR [i/n]: the stories read by what the sources say of words, kept in DIR
       if (i + 3 < argc) { std::sscanf(argv[i + 3], "%d/%d", &shardAt, &shards); shardAt %= shards; }
       Tally t;
-      RunStoryTests(dir, t, argv[i + 1], argv[i + 2]);
+      RunStoryTests(dir, t, argv[i + 1], argv[i + 2], tai.online);
       std::cout << t.pass << " right, " << t.fail << " not\n";
       return 0;
     }

@@ -62,6 +62,7 @@ struct Entity {
   int since = 0;                   //the timeline when it came up (World::clock + 1: the fact it came up in)
   Sure trust = TRUST_PERSON;       //as a source: how far what it says is believed (Belief.h)
   bool reference = false;          //a reference work looked in (WordNet): what it says is background, not the story
+  bool aside = false;              //it came up only in a definition looked up (someone, in one's gloss): nothing said means it
   bool alleged = false;            //described as alleged one (World::Allege), the accusation taken
   bool shifted = false;            //described as a former / future one (World::Shift), its times told
   uint32_t taken = 0;              //the noun a denying adjective took back: teacher (John is a former teacher)
@@ -356,14 +357,18 @@ struct World {
     ents.push_back(Entity{(uint32_t)ents.size()});
     ents.back().last = ++tick;
     ents.back().since = clock + 1;
+    ents.back().aside = speaker < ents.size() && ents[speaker].reference;
     return ents.back();
   }
   uint32_t Mention(uint32_t id) {
     ents[id].seen++;
     ents[id].last = ++tick;
+    if (speaker < ents.size() && !ents[speaker].reference) { ents[id].aside = false; }
     return id;
   }
 
+  //Only in a definition, and it's no definition being read now: not what he, or the duck, is
+  bool Aside(const Entity& e) const { return e.aside && speaker < ents.size() && !ents[speaker].reference; }
   //The latest referent that passes ok, 0 if none (people other than the two talking, for he/she)
   /* For a pronoun in argument slot of verb: the best of the referents that pass ok and aren't the verb's other
      arguments. Best: suits the verb's expectation, then had the same role last sentence (John met Mary. He loved
@@ -374,7 +379,7 @@ struct World {
     std::tuple<int, int, int, int> bk{-1, 0, 0, 0};
     for (int i = FIRST_THING; i < ents.size(); i++) {
       const Entity& e = ents[i];
-      if (e.hidden || e.reference || !ok(e) || std::ranges::find(coargs, e.id) != coargs.end()) { continue; }
+      if (e.hidden || e.reference || Aside(e) || !ok(e) || std::ranges::find(coargs, e.id) != coargs.end()) { continue; }
       auto r = roles.find(e.id);
       std::tuple<int, int, int, int> k{Suits(e, verb, slot), r != roles.end() && r->second == slot, r != roles.end() && r->second == 0, e.last};
       if (k > bk) { bk = k; best = i; }
@@ -383,7 +388,7 @@ struct World {
   }
   template <class F> uint32_t Latest(F ok) const {
     uint32_t best = 0;
-    for (int i = FIRST_THING; i < ents.size(); i++) { if (!ents[i].hidden && ok(ents[i]) && (!best || ents[i].last > ents[best].last)) { best = i; } }
+    for (int i = FIRST_THING; i < ents.size(); i++) { if (!ents[i].hidden && !Aside(ents[i]) && ok(ents[i]) && (!best || ents[i].last > ents[best].last)) { best = i; } }
     return best;
   }
 
@@ -9832,7 +9837,7 @@ struct World {
       for (uint32_t m : e.members) { ms += (ms.empty() ? "" : " ") + std::to_string(m); }
       o << "ent\t" << NodeEnc(e.kind) << "\t" << Enc(e.noun) << "\t" << Enc(e.head) << "\t" << Enc(e.det) << "\t" << Enc(e.name) << "\t" << NodeEnc(e.pron) << "\t" << e.owner << "\t" << ms
         << "\t" << Terms(e.traits) << "\t" << e.ord << "\t" << e.count << "\t" << e.in << "\t" << e.plural << "\t" << (e.sex ? std::string(1, e.sex) : "-") << "\t" << e.hidden << "\t" << e.seen
-        << "\t" << e.last << "\t" << e.since << "\t" << sure(e.trust) << "\t" << e.reference << "\t" << e.alleged << "\t" << e.shifted << "\t" << Enc(e.taken) << "\t" << e.as << "\t" << Enc(e.title) << "\n";
+        << "\t" << e.last << "\t" << e.since << "\t" << sure(e.trust) << "\t" << e.reference << "\t" << e.alleged << "\t" << e.shifted << "\t" << Enc(e.taken) << "\t" << e.as << "\t" << Enc(e.title) << "\t" << e.aside << "\n";
       for (const auto& [k, m] : e.measured) {  //Rex is four years old (MEASURES)
         std::string ws;
         for (const std::string& w : m.words) { ws += (ws.empty() ? "" : " ") + w; }
@@ -9885,7 +9890,7 @@ struct World {
       try {
         if (k == "world" && f.size() >= 4) { clock = std::stoi(f[1]); tick = std::stoi(f[2]); now = std::stoi(f[3]); if (f.size() > 4) { away = std::max(0.0, Now() - std::stod(f[4])); } }
         else if (k == "line" && f.size() == 8) { lines.push_back({f[1], flag(f[2]), std::stoi(f[3]), std::stoi(f[4]), (uint32_t)std::stoul(f[5]), std::stoi(f[6]), flag(f[7])}); }
-        else if (k == "ent" && f.size() >= 25 && f.size() <= 27) {
+        else if (k == "ent" && f.size() >= 25 && f.size() <= 28) {
           Entity e;
           e.id = ents.size();
           e.kind = NodeDec(f[1]); e.noun = Dec(f[2]); e.head = Dec(f[3]); e.det = Dec(f[4]); e.name = Dec(f[5]); e.pron = NodeDec(f[6]); e.owner = std::stoul(f[7]);
@@ -9895,6 +9900,7 @@ struct World {
           e.shifted = flag(f[23]); e.taken = Dec(f[24]);
           if (f.size() > 25) { e.as = std::stoul(f[25]); }
           if (f.size() > 26) { e.title = Dec(f[26]); }  //Mr Smith
+          if (f.size() > 27) { e.aside = flag(f[27]); }
           ents.push_back(e);
         } else if (k == "fact" && (f.size() >= 29 && f.size() <= 31)) {
           Fact x;
