@@ -358,7 +358,7 @@ verb en 1 1: understand | labels: transitive, US, slang
 noun en 1 1: mainly or | words: experienced, perception, sense, solely, through, touch
 noun en 1 1: vague impression | words: mental
 noun en 1 1: act | words: fondle, fondling
-noun en 1 1: a vague understanding
+noun en 1 1: vague understanding
 noun en 1 1: intuitive ability
 noun en 1 1: a feeling; emotion | labels: chiefly, US, slang
 = feeling
@@ -622,7 +622,7 @@ noun en 0 1: coating to | words: given, metal, protective, surface, surfaces, wo
 noun en 0 1: result | words: changing, chemical, cloth, physical, process, properties
 noun en 0 1: touch; elaboration; polish | words: careful, finishing, finishing touch
 noun en 0 1: shot | words: ends, especially, goal | labels: soccer
-noun en 0 1: ending of | words: match, structure | labels: professional wrestling, slang
+noun en 0 1: the ending | words: match, structure | labels: professional wrestling, slang
 noun en 0 1: stoppage or | words: bout, combat sport, conclusion, expire, immediate, knockout, ko, resulting, rounds, scheduled, submission, technical, tko, via, victory | labels: combat sports
 noun en 0 1: aftertaste | labels: wine
 verb en 0 1: complete | labels: transitive | opposite: initiate, begin, start | same: see through

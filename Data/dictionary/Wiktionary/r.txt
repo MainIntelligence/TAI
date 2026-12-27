@@ -23,7 +23,7 @@ topics Rabbits
 = race
 sound en 0 /ɹeɪs/ | RP, GA
 noun en 1 1: contest; where the goal is to be the first | words: animal, between, etc, objective, people, reach, vehicle, vehicles
-noun en 1 1: progress; motion; of moving or | words: driving, high, instance, rapid, speed, swift | same: dash, running, rush
+noun en 1 1: progress; motion; moving or | words: driving, high, instance, rapid, speed, swift | same: dash, running, rush
 noun en 1 1: condition; bug or | words: attempt, component, components, more, occurs, problem, race condition, resource, same, time, use | labels: electronics, computing | same: race condition, race hazard
 noun en 1 1: sequence; goal | words: event, movement, progressive, toward | same: course, procedure, process, train
 noun en 1 1: current | words: fast-moving, water | same: rip
@@ -88,7 +88,7 @@ sound en 0 /ɹæɪn/ | AU, NZ
 sound en 0 /ɾen/ | Scotland
 sound en 0 /ɾei̯n/ | Wales, non-pane-pain
 noun en 1 1: water | words: cloud, condensed, falling | labels: meteorology
-noun en 1 1: through air | words: especially, falling, figuratively, identifiable, liquid, matter, moving, otherwise, raindrop, raindrops, usually | labels: figuratively
+noun en 1 1: moving or | words: air, especially, falling, figuratively, identifiable, liquid, matter, otherwise, raindrop, raindrops, through, usually | labels: figuratively
 noun en 1 1: particles or | words: air, fall, instance, larger, matter, moving, particle, pieces, through | labels: figuratively
 verb en 2 1: to have rain fall from | words: sky | labels: impersonal, meteorology
 verb en 2 1: fall | labels: intransitive, figuratively

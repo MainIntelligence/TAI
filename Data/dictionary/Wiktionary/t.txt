@@ -14,7 +14,7 @@ noun en 0 2: booth or | words: display, event, exposition, fair, such | labels: 
 noun en 0 2: service | words: communion, holy, holy communion | labels: Christianity, countable
 noun en 0 2: board or | words: billiards, draughts, furniture, game, is, played, snooker, such, table-like | labels: countable
 noun en 0 2: board , | words: backgammon, divided, half, inner, is, outer | labels: backgammon, countable
-noun en 0 1: group; meeting at | words: example, game, meal, people
+noun en 0 1: group; a meeting | words: example, game, meal, people
 noun en 0 2: act; gathering to | words: assembling, eat, especially, restaurant | labels: uncountable
 noun en 0 2: lineup | words: given, players | labels: poker, metonym
 noun en 0 2: group | words: campaign, meeting, play, players, regularly | labels: RPG, metonym
@@ -1092,7 +1092,7 @@ sound en 0 [tʰɑ̟em] | AU, NZ
 sound en 0 [tʰɒ̝em] | AU, NZ
 sound en 0 [tʰaːm] | Southern US, ZA, [[w:Monophthongization /aɪ̯/-ungliding]]
 noun en 0 1: progression | words: events, future, inevitable, passing, past, present | labels: uncountable
-noun en 0 2: feeling of | words: duration, events, experienced, individual, passage, relative | labels: uncountable
+noun en 0 2: the feeling | words: duration, events, experienced, individual, passage, relative | labels: uncountable
 noun en 0 2: dimension; dimension | words: dimensions, fourth, fourth dimension, metric, opposite, signature, space, spacetime | labels: physics, usually, uncountable
 noun en 0 2: associated; physical and | words: change, entropy, increasing, law, psychological, result, second, thermodynamics | labels: physics, uncountable
 noun en 0 2: property of | words: allows, configuration, distinct, more, system | labels: physics, uncountable, reductionist definition
@@ -1948,7 +1948,7 @@ sound en 0 /tɹɒl/ | RP
 sound en 0 /tɹəʊl/ | RP
 sound en 0 /tɹɑl/ | GA
 sound en 0 /tɹoʊl/ | GA
-noun en 1 1: supernatural , | words: being, bridge, bridges, cave, creature, especially, giant, grotesque, hill, humanoid, live | labels: originally, Scandinavian, mythology, now, also, European folklore, fantasy | same: trow
+noun en 1 1: being , | words: bridge, bridges, cave, creature, especially, giant, grotesque, hill, humanoid, live, supernatural | labels: originally, Scandinavian, mythology, now, also, European folklore, fantasy | same: trow
 noun en 1 2: person | words: ugly, unpleasant | labels: derogatory, slang, originally, Scandinavian, mythology, now, also, European folklore, fantasy
 noun en 1 2: ejection | words: active, cloudtop, cloudtops, color, colour, core, downward, electrically, extend, is, occur, optical, red, region, seem, seems, sprite, sprites, tendril, tendrils, thunderstorm, top, towards, vigorous | labels: astronomy, meteorology, originally, Scandinavian, mythology, now, also, European folklore, fantasy
 noun en 1 2: a Michigander who lives on the mainland ,; e; resident | words: bridge, due, living, mackinaw, named, not, peninsula, south, upper, upper peninsula | labels: informal, Michigan, originally, Scandinavian, mythology, now, also, European folklore, fantasy

@@ -781,7 +781,7 @@ noun en 0 1: thing; phenomenon; apparition | words: seen
 noun en 0 1: way; superficial | words: aspect, looks, person, thing | same: garb, face
 noun en 0 1: likeness; way | words: apparent, appear, appears, others
 noun en 0 1: that which is not substance , essence ,; reality | words: hypostasis, opposed, outward, underlying | labels: philosophy, theology
-noun en 0 1: act; coming before | words: appear, appearing, character, company, particular, place, proceedings, public, society
+noun en 0 1: act; a coming | words: appear, appearing, character, company, particular, place, proceedings, public, society
 noun en 0 1: someone; appearance | words: attorney, coming, court, court appearance, court of law, either, in person, instance, law, lawsuit, part, person, proceeding, represented, such, trial | labels: legal
 noun en 0 1: chiefly; act | words: defecation, nurse, nurses, patient, used | labels: medical
 topics Appearance

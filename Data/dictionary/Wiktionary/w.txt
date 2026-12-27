@@ -485,7 +485,7 @@ interjection en 0 1: greeting given upon someone's arrival | words: s
 noun en 0 1: act; reception | words: arrival, especially, greet, greeting, saying, someone’s
 noun en 0 1: utterance | words: greeting, such
 noun en 0 1: kind reception | words: guest, newcomer
-noun en 0 1: state; feeling of | words: being, comfort, desired, guest, presence, s
+noun en 0 1: state; a feeling | words: being, comfort, desired, guest, presence, s
 verb en 0 1: affirm | words: arrival, especially, greet, saying
 verb en 0 1: accept | words: gladly, willingly
 = welcomed
@@ -1097,7 +1097,7 @@ sound en 0 /ˈ(ʋ)ʊmən/ | India
 sound en 0 /(ʋ)ʊˈmæːn/ | India
 noun en 0 1: female human | words: adult
 noun en 0 1: female collectively; womankind | words: humans | labels: collective | same: femininity
-noun en 0 1: female person; female sentient , | words: adult, alien, being, elf, etc, generally, human, supernatural, usually, whether
+noun en 0 1: female person; female being , | words: adult, alien, elf, etc, generally, human, sentient, supernatural, usually, whether
 noun en 0 1: wife | words: fiancée, girlfriend, sometimes
 noun en 0 1: female person | words: devoted, extremely, fond, is, specified, thing, type
 noun en 0 1: female attendant or | words: servant

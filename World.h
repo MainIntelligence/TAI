@@ -3768,9 +3768,25 @@ struct World {
       Shape fs;
       Flatten(f->term, fs);
       uint32_t wh = 0;
-      if (Fits(s, fs, wh)) { out.push_back({f, wh}); }
+      if (Fits(s, fs, wh)) { out.push_back({f, wh && AsksWhich(q) ? InWhich(wh, *f) : wh}); }
     }
     return out;
+  }
+  static bool AsksWhich(uint32_t t) { return T(t).k == TK::App ? std::ranges::any_of(T(t).args, AsksWhich) : IsWhWord(t) && tree.Name(WordNode(t)) == "which"; }
+  //Which porridge was too cold: the porridge was in one bowl, then in another: when f was so, the one in the middle bowl. Else wh as it is
+  uint32_t InWhich(uint32_t wh, const Fact& f) const {
+    const uint32_t id = RefId(wh);
+    if (!id) { return wh; }
+    std::set<uint32_t> ins;
+    uint32_t last = 0;
+    std::function<void(uint32_t, bool)> look = [&](uint32_t t, bool before) {
+      const Term x = T(t);
+      if (x.k != TK::App) { return; }
+      if (x.args.size() == 3 && BranchNodeOf(x.args[0]) == CORE(preposition) && RefId(x.args[1]) == id && RefId(x.args[2])) { ins.insert(x.args[2]); if (before) { last = t; } }
+      for (size_t i = 1; i < x.args.size(); i++) { look(x.args[i], before); }
+    };
+    for (const Fact* e : Events()) { look(e->term, e->when <= f.when); }
+    return ins.size() > 1 && last ? last : wh;
   }
 
   /* Who did it, asked of a change only told as happening (who broke the chair? the chair broke): whoever did something

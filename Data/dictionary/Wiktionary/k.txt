@@ -340,9 +340,9 @@ sound en 0 /ˈnoʊ.lɪdʒ/ | obsolete
 sound en 0 /nɔː.leːdʒ/ | India
 sound en 0 /nɑː.leːdʒ/ | India
 sound en 0 /-le(ɖ)dʒ/ | India
-noun en 1 1: fact; general or | words: etc, familiarity, know, place, situation, subject, understanding | opposite: ignorance
+noun en 1 1: fact; understanding or | words: etc, familiarity, general, know, place, situation, subject | opposite: ignorance
 noun en 1 1: awareness; state | words: aware, been, fact, having, informed, made, particular, situation
-noun en 1 1: intellectual; state | words: appreciating, information, truth, understanding
+noun en 1 1: intellectual understanding; state | words: appreciating, information, truth
 noun en 1 1: familiarity or | words: branch, etc, learning, particular, skill, understanding
 noun en 1 1: true belief | words: justified | labels: philosophy
 noun en 1 1: total; information and | words: is, known, learning, products

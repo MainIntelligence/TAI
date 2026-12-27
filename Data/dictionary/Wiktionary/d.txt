@@ -248,7 +248,7 @@ noun en 0 1: curvature | words: angle, arc, chord, circular, expressed, fixed, l
 noun en 0 1: unit | words: earth, identify, latitude, location, longitude, measurement, s, surface, together | labels: geography
 noun en 0 1: stages | words: adjective, adverb, comparative, comparison, elative, positive, superlative | labels: grammar
 noun en 0 1: step | words: individual, process, scale, stage, values
-noun en 0 1: stage; social | words: privilege, rank, standing
+noun en 0 1: stage; social standing | words: privilege, rank
 noun en 0 1: ‘step’ | words: descent, genealogical | labels: genealogy
 noun en 0 1: amount; intensity , | words: certain, entity, extent, possesses, property, relative
 topics Angle, Circle, Polynomials, Semantics, Temperature, Units of measure

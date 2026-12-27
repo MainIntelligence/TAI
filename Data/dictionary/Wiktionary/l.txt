@@ -285,7 +285,7 @@ noun en 1 1: share | words: business, profits
 noun en 1 1: twisted | words: direction, is, rope, twist
 noun en 1 1: partner | words: casual, sexual, sexual partner | labels: colloquial
 noun en 1 1: act | words: intercourse, sexual, sexual intercourse | labels: colloquial
-noun en 1 1: laying of | words: eggs
+noun en 1 1: the laying | words: eggs
 noun en 2 1: lake
 adjective en 3 1: not belonging to clergy but associated with them | same: laical
 adjective en 3 1: non-professional; not being member of organized institution | labels: attributive
@@ -522,7 +522,7 @@ verb en 1 1: allow | words: fluid, release | labels: transitive
 verb en 1 1: allow | words: etc, exchange, possession, property, rent | labels: transitive, chiefly, British
 verb en 1 1: to give , grant , | words: assign, contract, often, out, privilege, work | labels: transitive
 verb en 1 1: used | words: construction, first, imperative, introduce, person, third, verb | labels: auxiliary, transitive
-noun en 1 1: allowing of; in exchange for rent | words: etc, possession, property
+noun en 1 1: the allowing; in exchange for rent | words: etc, possession, property
 noun en 2 1: caused | words: ball, falls, hindrance, legally, net, only, serve | labels: tennis
 = let go
 verb en 0 1: release; to go from state | words: grasp, hold on, holding, longer, of, s | labels: intransitive, with of, transitive, with object before go | same: release, unhand, leggo, relinquish
@@ -647,7 +647,7 @@ noun en 0 1: state; state | words: alive, be, biological, characterized, death, 
 noun en 0 2: possessed | words: animal, bacteria, entities, fungi, including, metabolism, plant, plants, properties, replication, sometimes, status, virus, viruses | labels: biology, uncountable
 noun en 0 1: principle or | words: alive, animate, animating, concept, dynamic, etc, force, inorganic, keeps, makes, metaphorically, relevant, thing
 noun en 0 1: lifeforms , | words: collectively, generally, lifeform
-noun en 0 1: a living being; fact | words: alive, individual, particular | labels: countable
+noun en 0 1: a being; fact | words: alive, individual, living, particular | labels: countable
 noun en 0 1: existence
 noun en 0 2: existence | words: worthwhile
 noun en 0 2: particular | words: aspect, existence
@@ -1349,7 +1349,7 @@ noun en 1 1: caring | words: care, deep, existence | labels: uncountable
 noun en 1 1: affection | words: strong | labels: uncountable | opposite: hate, hatred, angst, indifference
 noun en 1 2: profound and | words: affection, caring, towards | labels: uncountable
 noun en 1 2: affectionate , | words: being, beings, benevolent, care, concern, people, well-being | labels: uncountable
-noun en 1 2: feeling of | words: attraction, intense, towards | labels: uncountable
+noun en 1 2: a feeling | words: attraction, intense, towards | labels: uncountable
 noun en 1 2: deep or; enthusiasm | words: abiding, liking | labels: uncountable
 noun en 1 1: person; darling , | words: beloved, feelings, is, object, romantic, sweetheart | labels: countable | same: baby, darling, honey, lover, pet, sweetheart
 noun en 1 1: term | words: address, feelings, friendly, regardless | labels: colloquial, Commonwealth | same: mate, darling, lovey, sweetie, sweetheart

@@ -109,7 +109,7 @@ noun en 0 1: whistle or | words: boatswain, duty, mate, pipe, sailors, summon, u
 noun en 0 1: pipe or; call | words: animals, birds, cry, game, game call, imitating, instrument, note
 noun en 0 1: invitation to | words: charge, church, pastor, serve
 noun en 0 1: reference to; , on the land | words: calling, corresponding, course, description, distance, etc, grant, matter, object, requiring, statement, survey | labels: US, law
-noun en 0 1: meeting with; hookup; job | words: client, paid, sex | labels: informal, slang, prostitution
+noun en 0 1: a meeting; hookup; job | words: client, paid, sex | labels: informal, slang, prostitution
 noun en 0 1: lawyer | words: bar, became, call to the bar, called, licensed, specified, was, year | labels: law
 noun en 0 1: need; necessity | labels: in negative constructions
 = calm
@@ -1858,7 +1858,7 @@ noun en 0 1: residential or; commune | words: collective, religious | labels: co
 noun en 0 1: group | words: inhabit, inhabiting, interact, interacting, interdependent, organism, organisms, region, same | labels: countable, ecology
 noun en 0 1: group; community | words: educational, electronic, interacting, means, people, professional, purposes, social, virtual, virtual community | labels: countable, Internet
 noun en 0 1: condition | words: attitude, attitudes, certain, common, having, interest, interests | labels: uncountable
-noun en 0 1: feeling of | words: common, connectedness, group, identity, outlook, people, perspective, possessing, purpose, similar, togetherness | labels: uncountable
+noun en 0 1: a feeling | words: common, connectedness, group, identity, outlook, people, perspective, possessing, purpose, similar, togetherness | labels: uncountable
 noun en 0 1: county or | words: area, borough, civil, civil parish, council, county borough, england, equivalent, generally, government, is, local, lowest, parish, represented, tier, town, usually, within | labels: Wales, countable
 topics Collectives
 = commutativity
@@ -2640,7 +2640,7 @@ sound en 0 [ˈkʰɹʷi.tʃɚ] | GA, CA
 sound en 0 [ˈkʰɹʷɪi̯.tʃɹ̩] | GA, CA
 sound en 0 /kɹiːˈeɪ.tjʊə(ɹ)/ | archaic
 noun en 0 1: human | labels: sometimes, derogatory
-noun en 0 1: a living being; animal | words: alien, distinct, human, monster, often
+noun en 0 1: a being; animal | words: alien, distinct, human, living, monster, often
 noun en 0 1: subservient to | words: being, dependent, upon | same: puppet
 noun en 0 1: result or; creation | words: figurative, product | labels: figuratively
 = crow
@@ -2882,7 +2882,7 @@ noun en 0 1: act | words: cutting | labels: literal, figurative
 noun en 0 2: attack | words: blade, chopping, edge, landing, made, motion, point | labels: fencing, literal, figurative
 noun en 0 2: period | words: attempt, attempts, fat, lose, mass, muscle, retain, retaining, time, time period | labels: bodybuilding, literal, figurative
 noun en 0 1: result | words: cutting | labels: literal, figurative
-noun en 0 2: opening of; incision or | words: body, cutting, living, resulting, wound | labels: literal, figurative
+noun en 0 2: an opening; incision or | words: body, cutting, living, resulting, wound | labels: literal, figurative
 noun en 0 3: skin | words: human, such, through, wound | labels: literal, figurative
 noun en 0 2: notch ,; furrow; groove | words: channel, cutting, digging, made, passage | labels: literal, figurative
 noun en 0 3: dug | words: canal, etc, passage, paved, railroad, road, roadway, runway, such | labels: literal, figurative

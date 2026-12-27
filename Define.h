@@ -105,6 +105,12 @@ struct Gist {
   }
   //Does w end what's before it: of, that, with, and, a comma
   static bool Ends(const std::string& w) { return w == "," || In(w, CORE(preposition)) || In(w, CORE(conjunction)) || lex.InRole("relative", Low(w)) || lex.InRole("relative-of", Low(w)) || lex.InRole("definition-after", Low(w)); }
+  //A supernatural being: the last of what's described, with nothing after it to be doing (an animal living in ...)
+  static bool Naming(const std::vector<std::string>& ws, size_t from, size_t e, size_t at) {
+    std::string b;
+    if (e != at || e < from + 2 || (at < ws.size() && !Joins(ws[at])) || !Nodes(ws[e - 2], CORE(noun), b).empty()) { return false; }
+    return std::ranges::any_of(lex.Analyze(Low(ws[e - 1])), [](const Analysis& a) { return a.swap == CAT_SING; });
+  }
   static bool Verbal(const std::string& w) {  //related, used, having: a verb's form that's no noun
     std::string b;
     return !Nodes(w, CORE(action), b).empty() && b != Low(w) && Nodes(w, CORE(noun), b).empty();  //not dance: a noun it doesn't know
@@ -148,7 +154,7 @@ struct Gist {
       bool name = false;
       while (e > from + 1 && std::isupper((unsigned char)ws[e - 1][0])) { e--; name = true; }  //the family Canidae
       //one that's a verb's form or no noun at all isn't it: an animal related to
-      while (e > from && (nots.contains(Low(ws[e - 1])) || Verbal(ws[e - 1]) || (e > from + 1 && !In(ws[e - 2], CORE(determiner)) && Made(ws[e - 1])) || (Known(ws[e - 1]) && !Doing(ws[e - 1]) && Nodes(ws[e - 1], CORE(noun), b).empty()))) { e--; if (gone.empty() && !nots.contains(Low(ws[e])) && !Numeral(ws[e]) && !In(ws[e], CORE(determiner)) && !lex.InRole("definition-through", Low(ws[e]))) { gone = Low(ws[e]); } }
+      while (e > from && !(Naming(ws, from, e, at) && !nots.contains(Low(ws[e - 1]))) && (nots.contains(Low(ws[e - 1])) || Verbal(ws[e - 1]) || (e > from + 1 && !In(ws[e - 2], CORE(determiner)) && Made(ws[e - 1])) || (Known(ws[e - 1]) && !Doing(ws[e - 1]) && Nodes(ws[e - 1], CORE(noun), b).empty()))) { e--; if (gone.empty() && !nots.contains(Low(ws[e])) && !Numeral(ws[e]) && !In(ws[e], CORE(determiner)) && !lex.InRole("definition-through", Low(ws[e]))) { gone = Low(ws[e]); } }
       const bool through = at < ws.size() && ws[at] == lex.RoleWord("partitive");
       if (e == at && e > from + 1 && at < ws.size() && !through && In(ws[at], CORE(preposition)) && In(ws[e - 1], CORE(adjective)) && !In(ws[e - 2], CORE(adjective)) && !Nodes(ws[e - 2], CORE(noun), b).empty()) { e--; }  //a hard structure present in the mouth: the structure
       std::vector<uint32_t> ns = e > from ? Nodes(ws[e - 1], CORE(noun), b) : std::vector<uint32_t>{};

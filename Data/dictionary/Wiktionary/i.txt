@@ -245,7 +245,7 @@ noun en 0 1: something | words: attribute, attributes, characterization, definit
 noun en 0 1: things; knowledge | words: are, can, communicable, given, know, topic
 noun en 0 1: act; notification | words: imparting, informing, knowledge
 noun en 0 1: statement; in the UK , used to inform a; in the US , an accusation brought before | words: activity, criminal, grand, grand jury, indictment, judge, jury, magistrate, offence, request, warrant | labels: law, countable
-noun en 0 1: meaning that | words: assign, assigns, by means of, conventions, data, human, known, means, representation, used | labels: computing, formally
+noun en 0 1: the meaning | words: assign, assigns, by means of, conventions, data, human, known, means, representation, used | labels: computing, formally
 noun en 0 1: inspiration | words: divine | labels: Christianity
 noun en 0 1: provided | words: listed, numbers, provides, service, subscriber, telephone
 noun en 0 1: data , | words: abstract, being, bit, possible, smallest, unambiguous, unit | labels: information theory

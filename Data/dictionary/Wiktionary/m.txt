@@ -136,7 +136,7 @@ noun en 1 1: promotion | labels: slang, military
 noun en 1 1: project , | words: demonstrated, homemade, particularly, television
 noun en 1 1: turn to | words: bridge, cards, declare, hand, shuffle, trump | labels: cards
 noun en 1 1: basket | words: made | labels: basketball
-noun en 1 1: closing of | words: circuit, electrical | labels: physics | opposite: break | same: completion, actuation
+noun en 1 1: the closing | words: circuit, electrical | labels: physics | opposite: break | same: completion, actuation
 noun en 2 1: past | words: female, future, present, seduction, target, usually | labels: slang, usually in phrase "easy make"
 = makeshift
 sound en 1 /ˈmeɪkˌʃɪft/ | 
@@ -181,7 +181,7 @@ noun en 1 2: adult; employee , | words: belongs, etc, group, male, particular, r
 noun en 1 2: adult; mensch | words: considered, degree, devotion, eminent, family, has, integrity, male, masculine, qualities, strength, such
 noun en 1 2: adult or; anyone | words: adolescent, assistant, high-ranking, low-ranking, male, right-hand, right-hand man, servant
 noun en 1 1: member of the genus | words: especially, homo, homo sapiens, sapiens, species | labels: anthropology, archaeology, paleontology
-noun en 1 1: male person; sentient , | words: adult, alien, being, elf, etc, generally, human, supernatural, usually, whether
+noun en 1 1: male person; being , | words: adult, alien, elf, etc, generally, human, sentient, supernatural, usually, whether
 noun en 1 1: husband
 noun en 1 1: male lover; boyfriend
 noun en 1 1: used as | words: compound, element, last
@@ -635,7 +635,7 @@ verb en 1 1: perceive; to come to knowledge; to have personal acquaintance with;
 verb en 1 1: to be mixed with , | words: aspect, combine, combined, mix
 noun en 1 1: competition , | words: especially, field, sport, sports, swimming, track, track and field | labels: sports
 noun en 1 1: gathering; meet | words: field, field meet, foxhunting, horse, horses, hound, hounds, hunting, rider, riders | labels: hunting
-noun en 1 1: meeting of | words: cross, directions, is, let, opposite, siding, single, track, trains | labels: rail transport | opposite: pass
+noun en 1 1: a meeting | words: cross, directions, is, let, opposite, siding, single, track, trains | labels: rail transport | opposite: pass
 noun en 1 1: a meeting | labels: informal
 noun en 1 1: bound , | words: denoted, elements, greatest, lattice, lower, operation, pairs, symbol, ∧ | labels: algebra | opposite: join
 = melt

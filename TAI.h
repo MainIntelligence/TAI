@@ -2831,7 +2831,7 @@ struct Tai {
                     entry says, asked for once, and only of a word someone said
      What scores less is still tried, when what's better leads nowhere.
      (COMMON_W): it has the law first of all acts, but knows a team is seldom oxen */
-  static constexpr float FIT_W = 8, BARE_W = 2, SAID_W = 0.6f, HABIT_W = 1, KIN_W = 0.2f, CLUE_W = 1.5f, ABOUT_ANY = 0.75f, CLUE_MOST = 4, FIELD_W = 1.6f, PLACE_W = 0.25f, PLACE_MOST = 1.75f, TOPIC_W = 0.4f, TOPIC_LEAST = 0.4f, COMMON_W = 0.5f, AGAIN_W = 3, SLANG_W = 1.5f, OLD_W = 5, PART_W = 0.3f, CLOSE = 0.5f, SYN_W = 0.6f, CLEAR = 0.7f;
+  static constexpr float FIT_W = 8, BARE_W = 2, SAID_W = 0.6f, HABIT_W = 1, KIN_W = 0.2f, CLUE_W = 1.5f, CLUE_OF = 0.75f, ABOUT_ANY = 0.75f, CLUE_MOST = 4, FIELD_W = 1.6f, PLACE_W = 0.25f, PLACE_MOST = 1.75f, TOPIC_W = 0.4f, TOPIC_LEAST = 0.4f, COMMON_W = 0.5f, AGAIN_W = 3, SLANG_W = 1.5f, OLD_W = 5, PART_W = 0.3f, CLOSE = 0.5f, SYN_W = 0.6f, CLEAR = 0.7f;
   /* Why a word was taken as it was: each meaning weighed, as tried: its place in the entry, what spoke for or against it, where it led.
      Kept for words placed since it started (WEIGHED_MAX) */
   static constexpr size_t WEIGHED_MAX = 4000;
@@ -2856,7 +2856,7 @@ struct Tai {
     }
     //3 clues
     if (u.again && SaidOf1(m, u.words)) { add(AGAIN_W, "said of the same"); }
-    add(std::min(CLUE_MOST, CLUE_W * Bears(Telling(m, u.itself), u, false)), "words said with it");
+    add(std::min(CLUE_MOST, (u.of.empty() ? CLUE_W : CLUE_OF) * Bears(Telling(m, u.itself), u, false)), "words said with it");
     std::vector<std::string> subjects;
     for (const std::string& l : m.labels) { if (s.LabelOf(l).empty()) { subjects.push_back(l); } }
     float about = 0;
@@ -3274,6 +3274,9 @@ struct Tai {
     if (b == CORE(action) && claims && !Claims(h.node)) {  //uttering that a wolf came: saying it
       std::string x;
       for (const std::string& w : m.alike) { for (uint32_t n : Gist::Nodes(w, b, x)) { if (Claims(n)) { return n; } } }
+    }
+    if (b == CORE(noun) && h.node == CORE(person) && h.word != Lower(tree.Name(CORE(person)))) {  //someone who contains; something that contains: either
+      for (const std::string& w : ways) { if (Gist::Of(w, b).node == CORE(thing)) { h.node = CORE(thing); break; } }
     }
     if (b == CORE(noun) && (!h.node || h.node == CORE(thing)) && !m.over.empty()) {  //a species of some family: what it's said to be a sort of, the nearest known, else the nearest that leads somewhere
       if (const uint32_t n = KindOver(m)) { return n; }
@@ -3721,8 +3724,9 @@ struct Tai {
       if (m.lang != Language() || m.of.empty() || m.forms.empty() || m.of == word || old(m)) { continue; }
       Use u;
       u.part = m.forms[0] == "PLURAL" ? "noun" : m.forms[0] == "COMPARATIVE" || m.forms[0] == "SUPERLATIVE" ? "adjective" : "action";
-      if (!use.of.empty() && part == CORE(action) && Own(got, part)) { continue; }  //to wound: not what wind did
+      if (!use.of.empty() && part && part == PartNode(u.part) && Own(got, part)) { continue; }  //to wound: not what wind did; a means of transport: no mean
       if (part && PartNode(u.part) != part && !(part == CORE(adjective) && u.part == "action" && !Own(got, part))) { continue; }  //yeeted: a participle, but married: an adjective of its own
+      if (use.before && u.part == "action" && Own(got, CORE(adjective))) { continue; }  //a wicked troll: no one wicked it
       if (PartNode(u.part) == part) { u = use; }
       std::string b;
       const std::vector<uint32_t> known = Gist::Nodes(m.of, PartNode(u.part), b);

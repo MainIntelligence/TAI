@@ -837,7 +837,7 @@ sound en 0 [hɔʊ̯ɫ] | AU, NZ
 sound en 0 /hol/ | Scotland
 sound en 0 [hoɫ] | Scotland
 noun en 1 1: place; excavation; pit; dent | words: cavity, depression, fissure, hollow
-noun en 1 1: opening that; perforation; rent | words: body, etc, fabric, goes, solid, through, way
+noun en 1 1: an opening; perforation; rent | words: body, etc, fabric, goes, solid, through, way
 noun en 1 1: in games | labels: heading
 noun en 1 2: hole ,; hole , | words: also, are, ball, called, course, cup, full, grass, green, hitting, is, located, object, particular, play, prepared, standard, standard-size, subsurface, surface, there, type, usually | labels: golf, heading
 noun en 1 2: part | words: attempts, ball, game, hit, holes, player | labels: golf, heading
@@ -877,7 +877,7 @@ sound en 0 /ˈhɑlɚ/ | Southern US, Appalachia
 noun en 1 1: small valley | words: mountain, mountains | labels: geography
 noun en 1 1: area | words: sunken, surface | same: depression
 noun en 1 1: space; cavity , | words: artificial, natural, solid, unfilled | same: niche
-noun en 1 1: feeling of | words: emptiness | labels: figuratively
+noun en 1 1: a feeling | words: emptiness | labels: figuratively
 verb en 1 1: to make hole in; excavate | labels: transitive
 adjective en 2 1: of something solid having empty space or cavity | words: empty space
 adjective en 2 1: of sound distant eerie; echoing reverberating as if in hollow space; dull muffled; often low-pitched | words: reverberate

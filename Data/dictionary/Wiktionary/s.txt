@@ -549,7 +549,7 @@ noun en 0 1: callout or | words: aimed, diss, diss track, form, often, person, s
 noun en 0 1: ascent | words: climbing, route, sport, sport climbing, successful | labels: climbing
 = sensation
 sound en 0 /sɛnˈseɪʃən/ | 
-noun en 0 1: physical or; something | words: body, comes, contact, feeling, perception, sense, sensed
+noun en 0 1: feeling or; something | words: body, comes, contact, perception, physical, sense, sensed
 noun en 0 1: excitation | words: organs, sensory, sensory organs | labels: psychology, physiology
 noun en 0 1: reaction | words: excitement, interest, widespread
 = sense
@@ -561,7 +561,7 @@ noun en 0 1: manners; for humans sight , smell , hearing , | words: beings, livi
 noun en 0 1: intellect; apprehension; awareness | words: perception, through
 noun en 0 1: practical or | words: judgment, moral, sound
 noun en 0 1: meaning , | words: reason, value
-noun en 0 2: meaning of | words: among, expression, meanings, term, various, word
+noun en 0 2: a meaning | words: among, expression, meanings, term, various, word
 noun en 0 2: use; entries or | words: conventional, definition, dictionary, entry, single, word | labels: semantics, lexicography
 noun en 0 1: appreciation or | words: ability, natural
 noun en 0 1: way | words: is, presented, referent | labels: pragmatics
@@ -963,7 +963,7 @@ verb en 1 1: allow | words: fall, flow | labels: transitive
 verb en 1 1: radiate | words: cast, give off, light, off | labels: transitive
 verb en 1 1: sprinkle; intersperse; cover
 verb en 1 1: divide | words: form, passageway, shuttle, thread, threads, warp | labels: weaving
-noun en 2 1: opening between | words: is, lower, through, upper, warp, weft, woven, yarns | labels: weaving
+noun en 2 1: an opening | words: is, lower, through, upper, warp, weft, woven, yarns | labels: weaving
 noun en 2 1: area | words: around, distinguished, land | labels: obsolete outside of compounds
 noun en 3 1: slight or; open; outbuilding ,; hut | words: built, especially, front, shade, shelter, smallish, structure, temporary, usually
 noun en 3 1: large open structure | words: goods, reception, temporary
@@ -1009,7 +1009,7 @@ noun en 2 1: sunshine | same: see sunshine
 noun en 2 1: moonshine; drink | words: alcoholic, brew, brewed, illicitly | labels: slang | same: bathtub gin, bootleg, corn liquor, hooch, mountain dew, white lightning, coon-dick, coondick
 noun en 2 1: black person | labels: slang, derogatory, offensive, ethnic slur
 noun en 2 1: shininess | words: amount, ball, cricket, cricket ball, side | labels: cricket
-noun en 2 1: liking for; fancy | words: person | labels: slang | same: affinity, liking
+noun en 2 1: a liking; fancy | words: person | labels: slang | same: affinity, liking
 verb en 2 1: to cause to be smooth | words: polish, rubbing, shiny | labels: transitive | same: wax, buff, polish, furbish, burnish, smooth, smoothen
 verb en 2 1: polish | words: ball, clothing, cricket, cricket ball, one’s, saliva, using | labels: transitive, cricket
 = shoe
@@ -1756,7 +1756,7 @@ sound en 1 /snoʊ̯/ |
 sound en 1 /sno/ | Scotland
 sound en 1 /snou̯/ | Wales, non-toe-tow
 noun en 1 1: frozen ,; also ,; accumulation | words: atmosphere, crystalline, fall, flake, flakes, ground, layer, object, partly, precipitation, state, such, water, white | labels: uncountable
-noun en 1 2: of falling of; snowfall; also , | words: instance, snowstorm | labels: countable, uncountable
+noun en 1 2: the falling; snowfall; also , | words: instance, snowstorm | labels: countable, uncountable
 noun en 1 2: period; winter | words: falls, period of time, time | labels: countable, uncountable
 noun en 1 2: accumulation or | words: spread | labels: countable, uncountable
 noun en 1 1: something | words: appearance, color, resemble, resembling
@@ -2478,7 +2478,7 @@ noun en 0 2: condition | words: clock, cycle, particular, processor, stable | la
 noun en 0 2: set | words: computation, parameters, relevant | labels: computing
 noun en 0 2: values | words: computation, parameters, point, value | labels: computing
 noun en 0 2: physical | words: gas, liquid, matter, plasma, property, solid | labels: sciences
-noun en 0 1: high social or | words: circumstance, social standing, standing
+noun en 0 1: high standing or | words: circumstance, social, social standing
 noun en 0 2: pomp , | words: ceremony, dignity
 noun en 0 2: rank; condition; quality
 noun en 0 2: condition; wealthy or; importance | words: circumstances, grandeur, prosperity, prosperous, social
@@ -3119,7 +3119,7 @@ noun en 0 2: hours | words: compared, daylight, days, especially, evening, exten
 noun en 0 2: period | words: beginning, deadline, playoffs, season, trade | labels: sports
 noun en 0 2: jail or | words: prison, term | labels: slang | same: stint
 noun en 0 3: jail or | words: duration, prison, s, term, year | labels: slang
-noun en 0 2: uninterrupted; turn | words: single, sitting
+noun en 0 2: a sitting; turn | words: single, uninterrupted
 noun en 0 1:  | of: stretch limousine
 topics Time
 = strike
@@ -3248,12 +3248,12 @@ sound en 0 /stɾʌok/ | [[w:Dublin English#Local Dublin English Local Dublin]]
 noun en 1 1: act; blow , | words: hit | same: beat, dash
 noun en 1 2: act; blow | words: striking, weapon
 noun en 1 2: movement; also , | words: impact, object, single, tool
-noun en 1 2: hitting of; thereof; time | words: bell, clapper, clock, hammer, occurs, similar, sound
+noun en 1 2: the hitting; thereof; time | words: bell, clapper, clock, hammer, occurs, similar, sound
 noun en 1 2: act; also , | words: ball, done, hit, is, manner, try | labels: ball games
 noun en 1 3: action; shot | words: ball, bat, hitting | labels: cricket, ball games
 noun en 1 3: act; also , | words: ball, club, deduct, deducted, handicapping, hole, matchplay, player, result, s, score, shot, single, strike, striking, system | labels: golf, ball games
 noun en 1 3: awarded to | words: award, case, interference, obstruction, opponent, player, point | labels: squash, ball games
-noun en 1 3: hitting of; also , | words: arm, ball, impact, movement, produce, produces, racket | labels: tennis, ball games
+noun en 1 3: the hitting; also , | words: arm, ball, impact, movement, produce, produces, racket | labels: tennis, ball games
 noun en 1 1: similar to | words: hitting, movement
 noun en 1 2: series | words: accomplish, accomplished, against, beat, beats, is, means, medium, movement, movements, resisting, through, upon
 noun en 1 4: movement; cycle; manner; style | words: are, either, made, movements, oar, opposed, paddle, phase, propel, propelling, return, rowing, such, through, water, whole
@@ -3435,7 +3435,7 @@ noun en 2 1: citizen | words: monarchy
 noun en 2 1: ruled | words: authority, especially, monarch, person, state
 noun en 2 1: theme or | words: especially, fugue, main, melody | labels: music
 noun en 2 1: human ,; especially , | words: analyse, analysed, animal, being, clinical, clinical trial, etc, examine, examined, experiment, inanimate, is, object, scientific, studied, such, treat, treated, trial
-noun en 2 1: being that | words: consciousness, entity, experiences, has, relationship, subjective | labels: philosophy
+noun en 2 1: a being | words: consciousness, entity, experiences, has, relationship, subjective | labels: philosophy
 noun en 2 1: that of which something is stated | labels: logic
 noun en 2 1: isolated | words: equality, express, expressed, in terms of, isolate, side, terms, variable, variables | labels: math
 verb en 3 1: to cause to undergo | words: especially, experience, is, particular, unpleasant, unwanted | labels: transitive, construed with to
@@ -3567,7 +3567,7 @@ sound en 0 /-tʃɹəl/ | GA
 sound en 0 /ˌs(j)ʉː.pəˈnɛ.tʃɹəl/ | NZ
 adjective en 0 1: above nature; beyond or added to nature often so considered | words: are, born, deity, force, given, humans, is | opposite: ordinary, normal, typical | same: supranatural
 adjective en 0 1: not of usual; not natural; altered by forces are not understood fully if | opposite: ordinary, normal, typical | same: supranatural
-noun en 0 1: supernatural | words: being | labels: countable
+noun en 0 1: a being | labels: countable
 noun en 0 1: beings and | words: collectively, events | labels: uncountable
 topics Occult, Parapsychology
 = supply

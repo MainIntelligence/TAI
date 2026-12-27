@@ -764,7 +764,7 @@ preposition en 2 1:  | words: belonging, of, to | labels: Australian Aboriginal,
 sound en 0 /bɪˈlɒŋɪŋ/ | RP
 sound en 0 /bɪˈlɔŋɪŋ/ | GA
 sound en 0 /bɪˈlɑŋɪŋ/ | cot-caught
-noun en 1 1: feeling that | words: belongs | labels: uncountable
+noun en 1 1: the feeling | words: belongs | labels: uncountable
 noun en 1 1: something | words: is, owned, physical | labels: countable, mostly, in the plural | same: possession, thing
 verb en 2 1:  | of: belong | form: ING
 = berth
@@ -1299,7 +1299,7 @@ noun en 0 1: frame | words: physical
 noun en 0 2: structure | words: animal, human, organism, physical, seen, single | labels: countable
 noun en 0 2: fleshly or | words: corporeal, human, nature, opposed, soul, spirit
 noun en 0 2: corpse | labels: countable
-noun en 0 2: human , | words: being, human being, marginalized, oppressed, regarded | labels: sociology
+noun en 0 2: being , | words: human, human being, marginalized, oppressed, regarded | labels: sociology
 noun en 0 1: section | words: main
 noun en 0 2: torso , | words: animal, excluding, extremities, extremity, frame, head, human, limbs, main, structure, tail
 noun en 0 2: largest or; shell | words: accessories, accessory, anything, appendage, appendages, contrasted, distinct, frame, important, outer, part, powertrain
@@ -1776,7 +1776,7 @@ noun en 1 2: counter-attack | labels: soccer, British, weather
 noun en 1 2: imparted to | words: ball, curve, due, grass, green, motion, s, slope, texture | labels: golf, British, weather
 noun en 1 2: place | words: creating, forward, is, pitch, spill, water, wave, waves, where, white, white water | labels: surfing, British, weather
 noun en 1 2: start | words: horse, race | labels: horse racing, British, weather
-noun en 1 2: opening of | words: card, card game, cards, collectible, customers, distribution, further, game, often, packages, paying | labels: British, weather
+noun en 1 2: the opening | words: card, card game, cards, collectible, customers, distribution, further, game, often, packages, paying | labels: British, weather
 noun en 1 1:  | of: brake
 noun en 1 1: sharp or | words: bit, snaffle | labels: equitation
 noun en 1 1: short section | words: continue, music, often, others, performers, stop, verses | labels: music
@@ -1886,7 +1886,7 @@ sound en 0 /ˈbɹʌðəɹ/ | Scotland, Northern Ireland
 sound en 0 /ˈbɹʌvə(ɹ)/ | th-fronting
 sound en 0 /ˈbɹʌd̪və(ɹ)/ | th-stopping
 noun en 0 1: son | words: parents, person, same
-noun en 0 1: male having at | words: common, half-brother, least, parent, person, see, stepbrother
+noun en 0 1: male having | words: common, half-brother, least, parent, person, see, stepbrother
 noun en 0 1: member of a community | words: church, etc, fellow, male, religious, trades, union
 noun en 0 1: address to | words: form, man | labels: informal
 noun en 0 1: somebody , | words: affection, common, connected, male, situation, usually

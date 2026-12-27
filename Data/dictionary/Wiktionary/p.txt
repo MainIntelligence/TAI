@@ -612,7 +612,7 @@ sound en 0 /ˈpɑ.sən/ | New England, obsolete
 sound en 0 /ˈpər.sən/ | Indic
 sound en 0 /-zən/ | Indic
 sound en 0 [ˈpɜː-] | Indic
-noun en 0 1: individual; human | words: been, being, granted, has, human being, personhood, usually
+noun en 0 1: individual; usually being | words: been, granted, has, human, human being, personhood
 noun en 0 2: character or; kind; character | words: assumed, dramatic, individual, life, literary, manifestation, part, play, real, representation, specific, whether
 noun en 0 2: hypostases; , Son | words: father, holy, holy spirit, hypostasis, spirit, trinity | labels: Christianity
 noun en 0 2: sapient or | words: being, intelligent, socially
@@ -1112,7 +1112,7 @@ noun en 0 1: movement | words: etc, light, pattern | labels: uncountable
 noun en 0 1: freedom to | words: move | labels: uncountable
 noun en 0 2: extent | words: backlash, can, example, freely, lash, mechanism, move, part, slack | labels: uncountable
 noun en 0 1: activity or | words: role-playing, sexual | labels: uncountable, informal
-noun en 0 1: of watching or | words: instance, listening, media | labels: countable | same: view, listen
+noun en 0 1: watching or | words: instance, listening, media | labels: countable | same: view, listen
 noun en 0 1: instance or | words: broadcasting, causing, heard, instances, media, such, watched | labels: countable, uncountable
 noun en 0 1: button | words: causes, media, played, press, pressed | labels: countable
 noun en 0 1: wordplay | words: instance | labels: countable
