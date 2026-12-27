@@ -77,7 +77,7 @@ hear the frobe ate the food. | arrive | isa frobe => nothing
 hear the frobe ate the food. | arrive | think => What is a frobe?
 hear John saw a florp. | arrive | think => What is a florp?
 hear John saw a drell. | arrive | isa drell => drell > trind > animal
-hear John saw a drell. | arrive | sent => 2
+hear John saw a drell. | arrive | sent => 3
 hear John saw a flarn. | arrive | isa flarn => flarn > gloop > thing
 hear John is snib. | arrive | isa snib => snib > size > scaled
 hear John saw a pabbit. | arrive | hear did John see a cat? => Yes, John saw a cat.
@@ -93,6 +93,17 @@ hear the ball is rubent. | arrive | isa rubent => rubent > color > adjective
 hear the song was brevy. | arrive | isa brevy => brevy > length > scaled
 hear the dog is murly. | arrive | isa murly => murly > adjective > concept
 hear the dog is murly. | arrive | hear quorly means very big. | think | isa murly => murly > size > scaled
+//What a kind needs, one of it can do (animals avoid being tired); flying is no need
+hear can a cat sleep? => Yes, a cat can probably sleep.
+hear can a cat fly? => I do not know.
+//A doing said as a thing happens: what goes with it is so during it
+hear the walk was cold. | think => What is cold when a walk is cold?
+hear the walk was cold. | think | hear the air. | hear was the air cold? => Yes, the air was cold.
+//Opposites: what its entry says, before WordNet, and only that
+hear the dog is murly. | arrive | opposite little murly => yes
+hear the dog is murly. | arrive | opposite murly small => no
+hear the dog is murly. | arrive | opposite hungry thirsty => no
+hear the dog is murly. | arrive | opposite big small => yes
 
 //A word known, said as something else, or of something another meaning goes better with (TAI.h ANOTHER MEANING)
 alone | hear John dogged the ball. | arrive | isa dog => dog > animal > thing; dogging > hitting > doing
@@ -139,7 +150,7 @@ lang fr | to en le tovar a mangé le tovar. => The cat ate the bread.
 lang fr | to en la fille tolit une chavise. => The girl puts on a shirt.
 lang fr | to en la fille tolit le livre sur la table. => The girl puts the book on the table.
 //What a word means is read whatever language is spoken: a pig is a domestic swine (WordNet's definition)
-lang fr | hear le cochon dort. | lang en | hear is a pig domestic? => Yes, a pig is domestic.
+lang fr | hear le cochon dort. | lang en | hear is a pig domestic? | arrive => Yes, a pig is domestic.
 //Two words that are one verb (TAI.h TWO-WORD VERBS): learned by what it's done to, in either order; not where they mean what they say
 hear the girl put on a hat. | hear what did the girl put on? => The hat.
 hear the girl put her hat on. | hear did the girl put on a hat? => Yes, the girl put on a hat.
@@ -148,7 +159,7 @@ to en John ran up the hill. the boy put the book on the table. => John ran up th
 to en she wants to put on her shoes. => She wants to put on her shoes.
 hear the girl put on a hat. | isa put on => putting on > dressing > changing
 //A word known only as a doing, heard as a thing: looked up as one (TAI.h Doubts)
-hear I saw a fly. | hear did I see an animal? => Yes, you saw an animal.
+hear I saw a fly. | arrive | hear did I see an animal? => Yes, you saw an animal.
 to fr the rain is cold. => La pluie est froide.
 //...and with nothing that says what it is, a thing of a kind not known yet, till it's told (AsThing)
 hear John saw a listen. | arrive | isa listen => listening > perceiving > action; listen > thing > noun
@@ -160,7 +171,7 @@ hear John saw a vork. John will vork the ball. | arrive | again => 4
 
 //What a property may be said of (World.h, TAI.h WHAT A PROPERTY IS SAID OF): from a few cases, imagined, asked or told
 hear can a book be cold? => Yes, a book can be cold.
-hear can an idea be cold? => No, an idea can not be cold.
+hear can an idea be cold? | arrive => No, an idea can not be cold.
 hear any animal can be hungry. | hear can a dog be hungry? => Yes, a dog can be hungry.
 hear any animal can be hungry. | hear can a book be hungry? => No, a book can not be hungry.
 //A word it knows nothing of: it may be
@@ -186,7 +197,7 @@ hear the night was cold. | hear why was the air cold? => You told me.
 bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious.
 hear the girl is beautiful. | bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious. Can any physical thing be beautiful?
 hear the girl is beautiful. | think => Can any physical thing be beautiful?
-hear the girl is beautiful. | think | think | think | hear yes. | hear can an idea be beautiful? => No, an idea can not be beautiful.
+hear the girl is beautiful. | think | think | think | hear yes. | hear can an idea be beautiful? | arrive => No, an idea can not be beautiful.
 hear the girl is beautiful. | think | think | think | hear no. | bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious.
 //A yes to nothing asked settles nothing
 hear the girl is beautiful. | hear yes. | bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious. Can any physical thing be beautiful?
@@ -211,24 +222,39 @@ hear the people are cold when a game is cold. | hear the game was cold. | hear w
 hear the people during the game were not cold. | hear the game was not cold. | think => Are the people cold when a game is cold?
 hear the people during the game were not cold. | hear the game was not cold. | think | hear yes. | hear can a game be cold? => Yes, the people can be cold during a game.
 //Doings (TAI.h AbstractDoing): eating is of food by what it is, and only people and animals do it
-hear can a book be eaten? => No, a book can not be eaten.
+hear can a book be eaten? => No, a book probably can not be eaten.
 hear can bread be eaten? => Yes, bread can be eaten.
 hear what can be eaten? => Any food can be eaten.
-hear who can eat? => Only animals can eat.
-hear can a book sleep? => No, a book can not sleep.
-//Heard all the same: not denied (a wolf eats a pig)
-hear can an animal be eaten? => I do not know.
-hear any liquid can be drunk. | hear can milk be drunk? => Yes, milk can be drunk.
-hear any liquid can be drunk. | hear can a book be drunk? => I do not know.
-hear only liquids can be drunk. | hear can a book be drunk? => No, a book can not be drunk.
+hear who can eat? => Animals can eat.
+hear can a book sleep? => No, a book probably can not sleep.
+//Heard all the same (a wolf eats a pig)
+hear can an animal be eaten? => Yes, an animal can probably be eaten.
+hear any liquid can be drunk. | arrive | hear can milk be drunk? => Yes, milk can be drunk.
+hear any liquid can be drunk. | arrive | hear can a book be drunk? => I do not know.
+hear only liquids can be drunk. | arrive | hear can a book be drunk? => No, a book can not be drunk.
 hear only animals can sing. | hear can a book sing? => No, a book can not sing.
+//What else can: usual isn't only (World.h WHAT ELSE CAN). Met, told, imagined by what the doing takes, or still open
+hear can a stone buy a house? | arrive => No, a stone probably can not buy a house.
+hear can a company buy a house? | arrive => Yes, a company can probably buy a house because a company has people.
+hear can a company sleep? | arrive => No, a company probably can not sleep.
+hear the company bought a house. | arrive | hear can a company buy a car? => Yes, a company can buy a car.
+//(one word as soon as it's heard; flies: what's eaten, not what they do)
+read John ate a Venus flytrap. => PAST(eat(John*, a(Venus flytrap)))
+read a frog eats flies. => PRESENT(eat(a(frog), flies))
+hear a Venus flytrap eats flies. | hear can a Venus flytrap eat? => Yes, a Venus flytrap can eat.
+hear a Venus flytrap eats flies. | hear can a plant eat? => Yes, some plants can eat.
+hear a Venus flytrap eats flies. | hear who can eat? => Animals and Venus flytraps can eat.
+hear some plants eat flies. | hear can a plant eat? => Yes, some plants eat.
+hear the robot has a mouth. | arrive | hear can the robot eat? => Yes, the robot can probably eat because the robot has a mouth.
+hear a machine can not eat. | hear can a machine eat? => No machines eat.
+hear only animals can sing. | hear the robot can sing. | arrive | hear can a robot sing? => Yes, a robot can sing.
 //Drinking a glass is drinking what's in it
-hear John drank the glass. | think => Can any liquid be drunk?
-hear John drank the glass. | think | hear yes. | think | hear the liquid in it. | hear did John drink the liquid in the glass? => Yes, John drank the liquid in the glass.
-hear John ate the plate. | think | hear the food on it. | hear did John eat the food on the plate? => Yes, John ate the food on the plate.
+hear John drank the glass. | arrive | think => Can any liquid be drunk?
+hear John drank the glass. | arrive | think | hear yes. | think | hear the liquid in it. | hear did John drink the liquid in the glass? => Yes, John drank the liquid in the glass.
+hear John ate the plate. | arrive | think | hear the food on it. | hear did John eat the food on the plate? => Yes, John ate the food on the plate.
 //Never told what goes with a time, it finds out: asked of three, it's of all times (SettleTie); heard three times, it needn't ask
 without time through | hear the night was cold. | think => What is cold when a night is cold?
 without time through | hear the night was cold. | think | hear the air. | hear the day was cold. | think | hear the air. | hear the winter was cold. | think | hear the air. | hear the morning was cold. | hear was the air cold during the morning? => Yes, the air was cold during the morning.
 without time through | hear the air during the night was cold. | hear the night was cold. | hear the air during that night was not cold. | hear can a night be cold? => Yes, the air can be cold during a night.
 //What it can say of who and what its doings are of
-doings eat => Only animals can eat. Any food can be eaten.
+doings eat => Animals can eat. Any food can be eaten.

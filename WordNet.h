@@ -267,6 +267,7 @@ struct WordNet {
     return s;
   }
 
+  static constexpr int PLURAL_MORE = 20;  //so many times as often as a word's own meaning: it's rather the plural
   /* The base forms word could be of pos, by the irregular list, then WordNet's detachment rules (dogs => dog, built:
      listed, buses => bus), only those it has */
   std::vector<std::string> Bases(const std::string& word, char pos) {
@@ -284,6 +285,10 @@ struct WordNet {
     }
     std::vector<std::string> out;
     for (const std::string& c : cands) { if (std::ranges::find(out, c) == out.end() && !Offsets(c, pos).empty()) { out.push_back(c); } }
+    if (pos == 'n' && out.size() > 1 && out[0] == word) {  //shoes (someone's situation) once, a shoe 32 times: the plural first; glasses are their own
+      const auto often = [&](const std::string& w) { int n = 0; for (const auto& [i, c] : Uses(w, '1')) { n += c; } return n; };
+      if (often(out[1]) >= PLURAL_MORE * std::max(often(word), 1)) { std::swap(out[0], out[1]); }
+    }
     return out;
   }
 

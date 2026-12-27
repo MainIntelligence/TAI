@@ -102,6 +102,11 @@ struct Gist {
     return !Nodes(w, CORE(action), b).empty() && b != Low(w) && Nodes(w, CORE(noun), b).empty();  //not dance: a noun it doesn't know
   }
 
+  //An unknown word that ends as what's done to something: an institution created to ...
+  static bool Made(const std::string& w) {
+    if (Known(w)) { return false; }
+    return std::ranges::any_of(lex.Unending(Low(w)), [&](const auto& x) { return x.first.size() > 2 && (x.second.starts_with("PAST") || x.second.starts_with("PARTICIPLE")) && !wordnet.Offsets(x.first, 'v').empty(); });  //(a trind isn't)
+  }
   //Is it a verb as the dictionary has it? A dance: likely a noun it hasn't
   static bool Doing(const std::string& w) { std::string b; return !Nodes(w, CORE(action), b).empty() && b == Low(w); }
 
@@ -132,8 +137,9 @@ struct Gist {
       bool name = false;
       while (e > from + 1 && std::isupper((unsigned char)ws[e - 1][0])) { e--; name = true; }  //the family Canidae
       //one that's a verb's form or no noun at all isn't it: an animal related to
-      while (e > from && (nots.contains(Low(ws[e - 1])) || Verbal(ws[e - 1]) || (Known(ws[e - 1]) && !Doing(ws[e - 1]) && Nodes(ws[e - 1], CORE(noun), b).empty()))) { e--; if (gone.empty() && !nots.contains(Low(ws[e])) && !Numeral(ws[e]) && !In(ws[e], CORE(determiner)) && !lex.InRole("definition-through", Low(ws[e]))) { gone = Low(ws[e]); } }
+      while (e > from && (nots.contains(Low(ws[e - 1])) || Verbal(ws[e - 1]) || (e > from + 1 && !In(ws[e - 2], CORE(determiner)) && Made(ws[e - 1])) || (Known(ws[e - 1]) && !Doing(ws[e - 1]) && Nodes(ws[e - 1], CORE(noun), b).empty()))) { e--; if (gone.empty() && !nots.contains(Low(ws[e])) && !Numeral(ws[e]) && !In(ws[e], CORE(determiner)) && !lex.InRole("definition-through", Low(ws[e]))) { gone = Low(ws[e]); } }
       const bool through = at < ws.size() && ws[at] == lex.RoleWord("partitive");
+      if (e == at && e > from + 1 && at < ws.size() && !through && In(ws[at], CORE(preposition)) && In(ws[e - 1], CORE(adjective)) && !In(ws[e - 2], CORE(adjective)) && !Nodes(ws[e - 2], CORE(noun), b).empty()) { e--; }  //a hard structure present in the mouth: the structure
       const std::vector<uint32_t> ns = e > from ? Nodes(ws[e - 1], CORE(noun), b) : std::vector<uint32_t>{};
       if (e == from && !gone.empty() && at < ws.size() && (!Joins(ws[at]) || !In(gone, CORE(adjective)))) { lacks = gone; weak = Joins(ws[at]); return; }  //a quality of ..., an opening: a noun it doesn't know
       const bool only = e == from || Numeral(ws[e - 1]) || lex.InRole("definition-through", Low(ws[e - 1])) || (!ns.empty() && lex.InRole("definition-through", b)) || (name && through);
@@ -146,11 +152,26 @@ struct Gist {
         return;
       }
       if (e == from) { return; }
+      if (joins && e == from + 1 + In(ws[from], CORE(determiner))) { if (const size_t to = Listed(ws, at + 1)) { from = to; continue; } }  //any land, aquatic, or semi-aquatic reptile: the reptile
       if (ns.empty()) { lacks = Low(ws[e - 1]); weak = joins; return; }
       word = b;
       node = Best(ns, {ws.begin() + from, ws.begin() + e});
       return;
     }
+  }
+  //Where the last of a list of what describes one thing starts, the one with the thing in it (semi-aquatic reptile); 0 if from i on it's no such list
+  static size_t Listed(const std::vector<std::string>& ws, size_t i) {
+    std::string b;
+    for (int n = 0; i < ws.size(); n++) {
+      while (i < ws.size() && Joins(ws[i])) { i++; }
+      size_t e = i;
+      while (e < ws.size() && !Ends(ws[e])) { e++; }
+      if (e == i) { return 0; }
+      if (e > i + 1) { return n > 0 && !In(ws[i], CORE(determiner)) && !Nodes(ws[e - 1], CORE(noun), b).empty() ? i : 0; }
+      if (!Nodes(ws[i], CORE(noun), b).empty() || e >= ws.size() || !Joins(ws[e])) { return 0; }
+      i = e;
+    }
+    return 0;
   }
   //What a word that stands for any thing or person means: something, someone, one who
   static uint32_t Stands(const std::string& w, const std::string& next) {
@@ -277,7 +298,7 @@ struct Use {
       else if (part.empty()) { part = "adjective"; }
     }
     if (br == CORE(action) || (clause && !tense)) { for (size_t i = 1; i < x.args.size(); i++) { Look(x.args[i], x.args[0], (int)i - 1, false, names); } return; }
-    if (br == CORE(determiner) && x.args.size() == 2 && over && terms.Get(over).k == TK::Sym && Context::NodeOf(terms.Get(over).s) == CORE(being) && slot == 1) { over = 0; }  //is a zorp: a thing
+    if ((br == CORE(determiner) || tag == "PLURAL") && x.args.size() == 2 && over && terms.Get(over).k == TK::Sym && Context::NodeOf(terms.Get(over).s) == CORE(being) && slot == 1) { over = 0; }  //is a zorp, are zorps: a thing
     for (size_t i = 1; i < x.args.size(); i++) { Look(x.args[i], x.args.size() == 2 ? over : 0, slot, tense || (clause && !br), names); }
     if (x.args.size() > 2 && br == CORE(preposition)) { Look(x.args[1], over, slot, clause, names); }
   }

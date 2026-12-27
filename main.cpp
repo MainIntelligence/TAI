@@ -170,10 +170,10 @@ void RunCodeTests(const std::string& dir, Tai& tai, Tally& t) {
     t.Check(p.term && bare(back) == bare(src) && !plain.empty(), "code: " + name + " comes back the same but for spacing", p.err + tai.err + "\n" + back);
   }
   auto nest = [&](const std::string& a, const std::string& m, const std::string& b, int n) { std::string s = m; for (int i = 0; i < n; i++) { s = a + s + b; } return s; };
-  const std::clock_t t0 = std::clock();  //its own time: other tests run beside it
+  const std::clock_t t0 = std::clock();  //its own time: other tests run beside it (up to 2 s with eight at once; what it's to catch, time growing faster than the depth, takes minutes)
   const Program d1 = tai.ReadCode("MILang", "x = " + nest("(", "1", ")", 200) + ";"), d2 = tai.ReadCode("MILang", nest("if (a) { ", "x = 1;", " } else y = 2;", 60)), d3 = tai.ReadCode("MILang", "x = " + nest("(", "1", ")", 100000) + ";"), d4 = tai.ReadCode("MILang", "x = " + nest("", "1", " + 1", 100000) + ";");
   const double secs = double(std::clock() - t0) / CLOCKS_PER_SEC;
-  t.Check(d1.term && d2.term && !d3.term && d3.err == "it's nested too deep to read" && !d4.term && secs < 2, "code: deep nesting", d1.err + " | " + d2.err + " | " + d3.err + " | " + std::to_string(secs) + " s");
+  t.Check(d1.term && d2.term && !d3.term && d3.err == "it's nested too deep to read" && !d4.term && secs < 5, "code: deep nesting", d1.err + " | " + d2.err + " | " + d3.err + " | " + std::to_string(secs) + " s");
 }
 
 /* Data/into.txt: programs said again in another language (Translate.h), and tried
@@ -503,7 +503,7 @@ void RunSayTests(const std::string& dir, Tai& tai, Tally& t) {
    gives, required (a ? with no = is one it doesn't get yet: not required, counted). One share a story */
 /* by: whose word is taken for what the stories' words mean: "" as it is, "second" the sources first and WordNet after, "alone" the sources
    only. Then each is read till nothing more is wanted, and again with it all there (kept in mind: another than Data/mind) */
-void RunStoryTests(const std::string& dir, Tally& t, const std::string& by = "", const std::string& mind = "") {
+void RunStoryTests(const std::string& dir, Tally& t, const std::string& by = "", const std::string& mind = "", bool online = true) {
   std::set<std::string> files;
   std::error_code ec;
   for (const auto& f : std::filesystem::directory_iterator(dir + "/stories", ec)) { if (f.is_regular_file()) { files.insert(f.path().string()); } }
@@ -528,6 +528,7 @@ void RunStoryTests(const std::string& dir, Tally& t, const std::string& by = "",
       tai.mindAt = mind;
       tai.wordnetToo = by != "alone";
       tai.sourcesFirst = true;
+      tai.online = online;  //-offline -stories: only what's kept
       const auto irregular = lex.irregular;
       for (size_t had = 1; had;) {
         const size_t before = tai.sent.size();
@@ -779,6 +780,7 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
         for (const Reading& r : m.Hear("", with)) { for (uint32_t x : r.terms) { got += (got.empty() ? "" : " ") + TermStr(x); } }
       }
       else if (what == "hear") { for (const std::string& r : m.Reply(with)) { got += (got.empty() ? "" : " ") + r; } }
+      else if (what == "opposite") { std::stringstream ss(with); std::string a, b; ss >> a >> b; got = m.Opposite(a, b) ? "yes" : "no"; }
       else if (what == "arrive") { for (const std::string& r : m.Settle()) { got += (got.empty() ? "" : " ") + r; } }
       else if (what == "isa") { std::string why; const std::vector<uint32_t> ns = m.Senses(with); for (uint32_t x : ns) { got += got.empty() ? "" : "; "; for (uint32_t q = tree.senses[x].node, k = 0; q && k < 3; q = tree.nodes[q].parent, k++) { got += (k ? " > " : "") + tree.Name(q); } } if (got.empty()) { got = "nothing"; } }
       else if (what == "world") { got = m.Recount(); }
@@ -2319,7 +2321,7 @@ int main(int argc, char** argv) {
     else if (a == "-stories" && i + 2 < argc) {  //-stories second|alone DIR [i/n]: the stories read by what the sources say of words, kept in DIR
       if (i + 3 < argc) { std::sscanf(argv[i + 3], "%d/%d", &shardAt, &shards); shardAt %= shards; }
       Tally t;
-      RunStoryTests(dir, t, argv[i + 1], argv[i + 2]);
+      RunStoryTests(dir, t, argv[i + 1], argv[i + 2], tai.online);
       std::cout << t.pass << " right, " << t.fail << " not\n";
       return 0;
     }

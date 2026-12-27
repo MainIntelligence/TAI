@@ -857,6 +857,7 @@ struct Speaker {
         uint32_t the = MkApp(WordOf(CORE(the)), {x.args[2]});
         return Order("infix", {{"left", NP(the)}, {"head", G("partitive")}, {"right", NP(x.args[1])}});
       }
+      if (const uint32_t own = OwnWord(x.args[1])) { return NP(MkApp(own, {x.args[2]})); }  //her shoes, not her's
       return Order("possessive", {{"owner", Owner(x.args[1])}, {"possessed", NP(x.args[2])}});
     }
     if (IsTag(h, "QUESTION") && n == 1) { return Embedded(t); }
@@ -977,6 +978,17 @@ struct Speaker {
     return SaidAs(NodeOf(h), "adjective.pre");
   }
 
+  //The determiner for what a pronoun owns (she: her), 0 if t is no pronoun
+  static uint32_t OwnWord(uint32_t t) {
+    const Term x = terms.Get(t);
+    const uint32_t p = x.k == TK::Sym && x.s ? tree.senses[x.s].node : 0;
+    if (!p || tree.BranchNode(p) != CORE(pronoun)) { return 0; }
+    for (uint32_t d : tree.nodes[CORE(determiner)].kids) {
+      const Prop* o = tree.PropOf(d, "owner");
+      if (o && !o->words.empty() && Core::Find(tree, o->words[0], "") == p) { return Parser::WordOfNode(d); }
+    }
+    return 0;
+  }
   //An owner as said before what it has: the dog's, the dogs' (grammar.txt possessive, possessive-after-s)
   std::string Owner(uint32_t t) {
     std::string o = NP(t), mark = G("possessive"), after = G("possessive-after-s");

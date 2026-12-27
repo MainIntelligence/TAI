@@ -1657,8 +1657,6 @@ NOUN OR VERB (branch noun-or-verb, 2026-12-26): done
  [x] The night was not cold: the air wasn't, during it (Parser.h STANDING FOR)
  [x] The same of doings: what can be eaten, drunk (TAI.h AbstractDoing)
 PROBLEM: which two words may be one verb is WordNet's to say; Wiktionary's entries for pairs aren't asked for
- PROBLEM: shoes is learned from WordNet as a situation (in someone's shoes), the plural's own entry going before its singular's
- PROBLEM: a possessor known only as she is said wrongly (What does she want to put on? Her's shoes.)
  PROBLEM: that something is being looked up is said in English in French too; le tigre is taken for a fierce person
 
 FINDING INDIRECTIONS (branch finding-indirections, 2026-12-26): done
@@ -1672,8 +1670,22 @@ FINDING INDIRECTIONS (branch finding-indirections, 2026-12-26): done
      animals alone if WordNet says somebody does it and little else was heard; else asked (Can any liquid be drunk?), or told (only
      animals can sing). What's heard all the same isn't denied (Tree.h Despite: a pig is eaten). Drank the glass: the liquid in it
  [x] ./tai -abstract settles the dictionary's by imagining alone; ./tai -bases lists them, doings too
- PROBLEM: WordNet has water as a compound, not a liquid, so it isn't known that water can be drunk
- PROBLEM: a school or a company buying is outside "only animals can buy": groups of people aren't taken as people there
  PROBLEM: the air that night was cold is said back as the air was cold during that night: no mark keeps that order
- PROBLEM: did John drink a liquid? isn't answered from the liquid in the glass; a verb's first WordNet sense is taken for the tree's
- PROBLEM: a noun known only as a doing (the walk was cold) isn't seen as a thing a walk can't be, so it isn't asked about
+ PROBLEM: a verb's first WordNet sense is taken for the tree's
+
+OPEN DOINGS (branch open-doings, 2026-12-26): done
+ [x] Wiktionary first, WordNet the backup without a network and a second opinion (TAI.h Meaning, Anchored, Commonly)
+ [x] WHAT ELSE CAN (World.h, TAI.h): doings are left open. Who usually does it (mostby), who else was met or told of (alsoby: Venus flytrap or
+     company), what could be imagined to by what it takes (a mouth, money, people), and I do not know or probably not for the rest; a flat No only when told.
+     One of the usual kind can if it was heard to, or needs to (Needful: a tired animal sleeps)
+ [x] opposites from entries ({{ant}}), before WordNet's; definitions of doings, scales and things read from entries first too
+ [x] a guess at what a quality is said of is the narrower kind most are, else a physical or an abstract thing, never "any whole"
+ [x] a walk, a run: a doing said as a thing happens, and what goes with it is asked for (What is cold when a walk is cold?)
+ [x] a plural whose own meaning is rare is its singular's (shoes); her shoes, not her's
+ [x] what does a frog eat? (World.h, by its behaviors); a frog eats flies is one sentence without a network too; Venus flytrap is one word the
+     first time it's heard
+ PROBLEM: stories read by Wiktionary first (kept entries): 110 of 116 right. Two are missed (what did the robber girl give Gerda? the nests' moral); the
+  rest say it otherwise (kids, yeah: words an entry marks informal change how it talks; Gerda's empathetic tears)
+ PROBLEM: some words are still placed oddly by their entries: an act under a product, a habitation under an act
+ PROBLEM: opposites end a state only where effects are worked out; the dog is asleep, then awake: both are still answered yes
+ PROBLEM: a clothes is said for clothes (What is empathetic when a clothes is empathetic?)

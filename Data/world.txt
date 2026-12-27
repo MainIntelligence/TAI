@@ -300,6 +300,10 @@ reply: no dog flies. does a dog fly? => No, a dog does not fly.
 reply: some cars have wheels. does a car have wheels? => Some cars have wheels.
 reply: a dog barks. some dogs bite. what does a dog do? => A dog barks and some dogs bite.
 reply: what does a cat do? => I do not know.
+//What a kind does something to
+reply: a frog eats insects. what does a frog eat? => A frog eats insects.
+reply: a frog eats insects. a frog eats worms. what does a frog eat? => A frog eats insects and worms.
+reply: a frog eats insects. what does a cat chase? => I do not know.
 //Disputed: asked
 ask: [John] a dog barks. [Mary] a dog does not bark. => Does a dog bark?
 reply: [John] a dog barks. [Mary] a dog does not bark. does a dog bark? => I do not know.
