@@ -618,7 +618,7 @@ struct World {
      unless they're on a scale or told apart by degree (difficult: not easy, requiring great effort).
      So what's told of one is told of the other (InferOpposites, a reason like any), and a state told after its opposite ends it: what was
      told before was so (Supersede: the dog was asleep). Said by someone else it's word against word, as anything is
-       PROBLEM: the same state denied right after it was told (the dog is asleep. the dog is not asleep) is still a contradiction to ask about */
+     How the new is told from the contradictory: CHANGING */
   struct Opposite1 { uint32_t node = 0; bool absolute = false; };
   static const std::vector<Opposite1>& Opposing(uint32_t a) {
     static std::map<uint32_t, std::vector<Opposite1>> had;
@@ -792,24 +792,109 @@ struct World {
     }
   }
   static bool SameSource(const Fact& a, const Fact& b) { return std::ranges::any_of(a.just, [&](const Just& x) { return std::ranges::any_of(b.just, [&](const Just& y) { return x.source == y.source; }); }); }
-  //State r is told now: what the same source said before that can't be so with it was so
-  void Supersede(uint32_t r) {
+  /* CHANGING: a state told against one told before (asleep, then awake or not asleep) is one of two things:
+       an update       a word says it changed (he's awake now, no longer asleep: the dictionary's change), or something happened since and
+                       it's a passing state: what was told before was so (Supersede)
+       contradiction   said one after the other (he's asleep. he's awake), or a lasting one (tall): the same source said both, so it's asked
+     Which pass is worked out (Passing): a need, what a doing leaves (closed), or a state or feeling as WordNet has it (hunger; tallness is a
+     property); the dictionary's passing says so of a scale (temperature). Where someone is and what they're doing pass too */
+  bool changing = false;  //the clause being absorbed says it's so now
+  static bool ChangeWord(uint32_t h, const char* flag = "change") { const uint32_t n = NodeOf(h); return n && tree.BranchNode(n) == CORE(adverb) && tree.Flag(n, flag); }
+  //now(PRESENT(x)) => PRESENT(x), no longer(PRESENT(x)) => PRESENT(not(x)); how: it was said so
+  static uint32_t Unchange(uint32_t t, bool& how) {
+    t = TimeOut(t);
+    if (T(t).k != TK::App || Arity(t) != 1 || !ChangeWord(Head(t)) || T(Arg(t, 1)).k != TK::App || Name(Head(Arg(t, 1))) != "PRESENT") { return t; }
+    how = true;
+    return ChangeWord(Head(t), "ending") ? Negated(Arg(t, 1)) : Arg(t, 1);
+  }
+  //PRESENT(now(x)) => now(PRESENT(x))
+  static uint32_t TimeOut(uint32_t t) {
+    uint32_t in = T(t).k == TK::App && Arity(t) == 1 && Name(Head(t)) == "PRESENT" ? Arg(t, 1) : 0;
+    const uint32_t no = in && T(in).k == TK::App && Arity(in) == 1 && NodeOf(Head(in)) == CORE(not_) ? Head(in) : 0;  //PRESENT(not(now(x)))
+    if (no) { in = Arg(in, 1); }
+    if (!in || T(in).k != TK::App || Arity(in) != 1 || !(ChangeWord(Head(in)) || ChangeWord(Head(in), "lasting"))) { return t; }
+    return MkApp(Head(in), {MkApp(Head(t), {no ? MkApp(no, {Arg(in, 1)}) : Arg(in, 1)})});
+  }
+  static bool Passing(uint32_t q) {
+    static std::map<uint32_t, bool> had;
+    static uint64_t gen = 0;
+    if (gen != tree.gen.v) { had.clear(); gen = tree.gen.v; }
+    if (const auto it = had.find(q); it != had.end()) { return it->second; }
+    bool& out = had[q] = false;
+    for (uint32_t p = q; p; p = tree.nodes[p].parent) { if (tree.Flag(p, "passing")) { return out = true; } }
+    if (tree.PropOf(q, "seeks") || Leaving(q)) { return out = true; }
+    for (const Opposite1& o : Opposing(q)) { if (o.absolute && Passing(o.node)) { return had[q] = true; } }  //awake, as asleep is
+    for (const std::string& w : Spellings(q)) {
+      const std::vector<Synset> ss = wordnet.Senses(w, 'a');
+      if (ss.empty()) { continue; }
+      if (ss[0].gloss.substr(0, ss[0].gloss.find('"')).contains("a state of")) { return had[q] = true; }  //asleep: in a state of sleep
+      for (const Synset::Ptr& l : ss[0].ptrs) {  //its noun: hunger, sleepiness
+        if ((l.sym != "+" && l.sym != "=") || l.pos != 'n') { continue; }
+        long off = l.off;
+        for (int d = 0; off && d < 24; d++) {
+          const Synset x = wordnet.Read(off, 'n');
+          if (!x.words.empty() && (x.words[0] == "state" || x.words[0] == "feeling")) { return out = true; }
+          off = x.hypers.empty() ? 0 : x.hypers[0];
+        }
+      }
+    }
+    return false;
+  }
+  //is he asleep now? is he still asleep?: is he asleep? now(QUESTION(x)), QUESTION(still(x)) => QUESTION(x), x in the present
+  static uint32_t AsNow(uint32_t q) {
+    const auto off = [](uint32_t t) { return T(t).k == TK::App && Arity(t) == 1 && (ChangeWord(Head(t)) || ChangeWord(Head(t), "lasting")) && !ChangeWord(Head(t), "ending") ? Arg(t, 1) : t; };
+    const uint32_t in = off(q);
+    if (T(in).k != TK::App || Name(Head(in)) != "QUESTION" || Arity(in) != 1) { return q; }
+    uint32_t c = off(TimeOut(Arg(in, 1)));
+    if (T(c).k == TK::App && Name(Head(c)) == "PRESENT" && T(Arg(c, 1)).k == TK::App && Arity(Arg(c, 1)) == 2 && NodeOf(Head(Arg(c, 1))) == CORE(being)) {  //be(he, still(asleep))
+      const uint32_t b = Arg(c, 1);
+      if (const uint32_t y = off(Arg(b, 2)); y != Arg(b, 2)) { c = MkApp(Head(c), {MkApp(Head(b), {Arg(b, 1), y})}); }
+    }
+    return T(c).k == TK::App && Name(Head(c)) == "PRESENT" ? MkApp(Head(in), {c}) : q;
+  }
+  //Is what's told by t (PRESENT(...)) only so for a while?
+  static bool ForNow(uint32_t t) {
+    const uint32_t c = Arg(t, 1);
+    if (T(c).k != TK::App) { return false; }
+    if (Name(Head(c)) == "PROGRESSIVE") { return true; }
+    if (NodeOf(Head(c)) != CORE(being) || Arity(c) != 2) { return false; }
+    const uint32_t y = Arg(c, 2), h = T(y).k == TK::App ? Head(y) : y;
+    if (BranchNodeOf(h) == CORE(preposition)) { return true; }  //in the kitchen
+    return BranchNodeOf(y) == CORE(adjective) && Passing(NodeOf(y));
+  }
+  //Has something happened since f was told?
+  bool Since(const Fact& f) const {
+    return std::ranges::any_of(facts, [&](const Fact& e) { return !e.generic && e.Heard() && e.line == f.line && e.when > f.when && Happens(e.term); });
+  }
+  //State r (neg: denied) is told now: what can't be so with it was so, or it's a contradiction (CHANGING)
+  void Supersede(uint32_t r, bool neg = false) {
     uint32_t who = 0, w = 0;
     const uint32_t y = StateOf(r, who);
-    if (!y || Name(Head(r)) != "PRESENT" || tree.Is(y, CORE(sex))) { return; }
+    if (T(r).k != TK::App || Name(Head(r)) != "PRESENT" || Arity(r) != 1 || (y && tree.Is(y, CORE(sex)))) { return; }
+    const uint32_t was0 = MkSym(syms.Get("PAST"));
     for (size_t i = 0; i < facts.size(); i++) {
       const Fact& f = facts[i];
-      if (f.generic || f.line != line || !f.sure.Believed() || Name(Head(f.term)) != "PRESENT" || std::ranges::none_of(f.just, [&](const Just& j) { return j.source == speaker; })) { continue; }
-      const uint32_t o = StateOf(f.term, w);
-      if (!o || w != who || !Clashes(Arg(Arg(f.term, 1), 2), Arg(Arg(r, 1), 2))) { continue; }
-      const uint32_t was = MkApp(MkSym(syms.Get("PAST")), {Arg(f.term, 1)});
-      if (std::ranges::any_of(facts, [&](const Fact& g) { return g.term == was; })) { continue; }  //PROBLEM: asleep, awake, asleep, awake: the second time it's answered by what's told last (Degreed)
+      if (f.generic || !f.Heard() || f.line != line || Name(Head(f.term)) != "PRESENT") { continue; }
+      if (const uint32_t o = neg && y && f.ask && SaidBy(f, speaker) ? StateOf(f.term, w) : 0; o && w == who && Opposed(y, o, true)) { Evidence(facts[i], speaker, false); continue; }  //asked which, not asleep: awake
+      const bool same = f.term == r && (neg ? f.sure.Believed() : f.sure.Doubted());
+      const uint32_t o = !same && !neg && y ? StateOf(f.term, w) : 0;
+      const bool against = o && w == who && (f.sure.Believed() || f.ask) && Clashes(Arg(Arg(f.term, 1), 2), Arg(Arg(r, 1), 2));
+      if (!same && !against) { continue; }
+      if (!changing && !(ForNow(f.term) && Since(f))) {
+        if (against && SaidBy(f, speaker)) { Evidence(facts[i], speaker, true); clashing |= !f.ask; }  //said both: which? (f asked about: this answers it)
+        continue;
+      }
+      const uint32_t was = MkApp(was0, {Arg(f.term, 1)});
       Fact& g = facts[i];
       g.term = was;
       g.words.clear();
       g.heardAs = 0;
+      if (neg && y) { std::erase(ents[who].traits, Arg(Arg(r, 1), 2)); }  //no longer the asleep dog
+      if (g.sure.Believed()) { for (size_t j = 0; j < i; j++) { if (facts[j].term == was && facts[j].sure.Doubted()) { std::swap(facts[j].just, facts[i].just); } } }  //it wasn't, then was, now isn't: it was
     }
   }
+  static bool SaidBy(const Fact& f, uint32_t who) { return std::ranges::any_of(f.just, [&](const Just& j) { return j.source == who; }); }
+  bool clashing = false;  //what's being told goes against what they said just before
 
   //IS-A steps from concept n up to anc (0 if either is unknown)
   static int Steps(uint32_t n, uint32_t anc) {
@@ -1873,7 +1958,8 @@ struct World {
     uint32_t r = Positive(t, neg);
     r = generic ? Learned(r) : Resolve(r);
     if (!generic && retold >= 0 && line == retold && !ents[speaker].reference) { r = Retold(r); }  //a story told again: its referents the first telling's (LIFE)
-    if (!generic && !neg && !ents[speaker].reference && std::ranges::none_of(facts, [&](const Fact& o) { return o.term == r && o.Heard(); })) { Supersede(r); }  //awake now: it was asleep (OPPOSITES)
+    clashing = false;
+    if (!generic && !ents[speaker].reference) { Supersede(r, neg); }  //awake now: it was asleep (CHANGING)
     Fact* f = nullptr;
     for (Fact& o : facts) { if (o.term == r) { f = &o; } }
     if (f && !generic && !neg && f->Heard() && !ents[speaker].reference && Happens(r) && lastTold && lastTold != r && !(retold >= 0 && f->line == retold)) { f = nullptr; }  //we dressed (again, after something else): it happened again (PAIRS); a story told again didn't
@@ -1903,6 +1989,7 @@ struct World {
       else { surprise = 1 - f->sure.hi; expected = f->sure.lo; }
     }
     Evidence(*f, speaker, neg);
+    if (clashing) { Evidence(*f, speaker, !neg); }  //asleep, awake: neither is known, it's asked
     size_t i = f - facts.data();
     Review();
     //if (!generic && !ents[speaker].reference && facts[i].Heard()) { Feel(facts[i], surprise, expected); }
@@ -4688,10 +4775,18 @@ struct World {
         for (uint32_t e : EffectsOf(fc)) { if (Arity(e) == 2 && NodeOf(Head(e)) == CORE(being) && Clashes(Arg(e, 2), pred) && ArgFits(subj, Arg(e, 1), rest)) { is = -1; } }
         if (is < 0) { continue; }
       }
-      if (is > 0 && !n && Name(Head(in)) == "PRESENT" && said1 && Arity(fc) == 2 && NodeOf(Head(fc)) == CORE(being) && Clashes(Arg(fc, 2), pred) && ArgFits(subj, Arg(fc, 1), rest) && SameSource(*f, *said1)) { is = -1; continue; }  //awake since (OPPOSITES)
+      if (is > 0 && !n && Name(Head(in)) == "PRESENT" && said1 && Arity(fc) == 2 && NodeOf(Head(fc)) == CORE(being) && Clashes(Arg(fc, 2), pred) && ArgFits(subj, Arg(fc, 1), rest) && (SameSource(*f, *said1) || (Name(Head(f->term)) == "PRESENT" && Name(Head(said1->term)) == "PAST"))) { is = -1; continue; }  //awake since (OPPOSITES)
       if (Arity(fc) != 2 || NodeOf(Head(fc)) != CORE(being) || CanonTerm(Arg(fc, 2)) != CanonTerm(pred) || (by && f->when > by)) { continue; }
       said1 = f;
       if (NodeOf(Arg(fc, 1)) == CORE(nobody)) { is = n ? 0 : -1; } else if (ArgFits(subj, Arg(fc, 1), rest)) { is = n ? -1 : 1; }
+    }
+    if (is > 0 && said1 && Name(Head(in)) == "PRESENT" && Name(Head(said1->term)) == "PAST") {  //it was, and it's been told since that it isn't (events are only what's believed)
+      for (const Fact& f : facts) {
+        bool n = false;
+        const uint32_t fc = f.generic || !f.Heard() || !f.sure.Doubted() || f.line != said1->line || Name(Head(f.term)) != "PRESENT" ? 0 : Untensed(f.term, n);
+        uint32_t rest = 0;
+        if (fc && T(fc).k == TK::App && Arity(fc) == 2 && NodeOf(Head(fc)) == CORE(being) && CanonTerm(Arg(fc, 2)) == CanonTerm(pred) && ArgFits(subj, Arg(fc, 1), rest)) { is = -1; }
+      }
     }
     if (!is) { return 0; }
     uint32_t s = MkApp(Head(in), {MkApp(Head(c), {subj, pred})});
@@ -6780,6 +6875,7 @@ struct World {
     uint32_t t = Speakable(pos, said);
     if (!sr.Believed() && !sr.Doubted() && OnlyOther(pos)) { return neg ? MkApp(W(CORE(yes)), {Negated(t)}) : MkApp(W(CORE(no_interjection)), {Negated(t)}); }  //only the dog ran: did the cat run? (ONLY)
     //if (sr.Believed() != neg && (sr.Believed() || sr.Doubted())) { ... }  //flipped twice: sr is already of what was asked
+    if (Name(Head(pos)) == "PRESENT" && std::ranges::any_of(facts, [&](const Fact& f) { return f.term == pos && f.ask; })) { return DontKnow(); }  //he said he's hungry, and that he isn't (CHANGING)
     if (Outgrown(pos)) { return neg ? MkApp(W(CORE(yes)), {Negated(t)}) : MkApp(W(CORE(no_interjection)), {Negated(t)}); }  //the ducks said he was ugly; he was a beautiful swan
     if (Name(Head(pos)) == "PRESENT" && std::ranges::none_of(facts, [&](const Fact& f) { return f.term == pos && f.Heard(); }) && Degreed(pos) < 0) { return MkApp(neg ? W(CORE(yes)) : W(CORE(no_interjection)), {Negated(t)}); }  //told it's cold since: not hot now (OPPOSITES)
     if (sr.Believed()) { return MkApp(W(CORE(yes)), {neg ? Negated(t) : t}); }  //does Tweety not fly? Yes, Tweety does not fly
@@ -7170,6 +7266,7 @@ struct World {
 
   //The answer to a question (QUESTION(...) in normal form), 0 if it isn't one it can answer yet
   uint32_t Answer(uint32_t q) {
+    q = AsNow(q);
     Term x = T(q);
     if (Name(Head(q)) != "QUESTION" || x.args.size() != 2) { return 0; }
     if (const uint32_t same = SameTime(x.args[1]); same != x.args[1]) { x.args[1] = same; }  //the air was cold that night. was the night cold?
@@ -7799,6 +7896,8 @@ struct World {
     t = Impersonal(t);  //it rains: it is raining
     if (uint32_t q = Quantified(t)) { t = q; }  //a dog is sometimes a tool => some dogs are tools
     if (!IsClause(t)) { return; }  //a fragment: nothing said of anything
+    changing = false;
+    t = Unchange(t, changing);  //awake now (CHANGING)
     bool gen = Generic(t);
     if (gen) {  //a zorp is a tool for cutting wood: two beliefs, each with its own evidence
       for (uint32_t part : Atoms(t)) { Add(part, true); }
@@ -7809,6 +7908,7 @@ struct World {
     Implied(t);
     uint32_t r = Add(t, false);
     hedge = 1;
+    changing = false;
     last = r;
     if (r) { absorbed.push_back(r); }
     if (r && speaker == listener && speaker != SELF && !ents[speaker].reference && !imagining) { Hint(t, r); }  //it's cold in here: close the window (HINTS)
