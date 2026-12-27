@@ -84,6 +84,17 @@ hear John saw a plonk. | arrive | isa plonk => plonk > vessel > tube
 hear the coach saw a plonk. | arrive | isa plonk => plonk > player > contestant
 hear John saw a vemp. | arrive | isa vemp => vemp > tool > thing
 hear Mary ate an apple. John saw a vemp. | arrive | whymeant vemp => 2 (+0.4: a synonym goes there) A sweet food. -> food
+//...and thought better of, when what's said after speaks for another of its meanings (THINKING BETTER OF A MEANING): nothing more is looked up
+hear John saw a plonk. | arrive | hear the coach shouted at the plonk. | arrive | isa plonk => plonk > player > contestant
+hear John saw a chull. | arrive | hear John ate the chull. | arrive | isa chull => chull > food > thing
+hear John saw a chull. John ate the chull. | arrive | isa chull => chull > food > thing
+hear John saw a chull. | arrive | hear John ate the chull. | arrive | rethought => chull: tool > food
+hear John saw a chull. | arrive | hear John ate the chull. | arrive | hear did John eat food? => Yes, John ate food.
+hear John saw a chull. | arrive | hear Mary saw the chull. | arrive | isa chull => chull > tool > thing
+hear John ate a chull. | arrive | hear Mary saw the chull. | arrive | isa chull => chull > food > thing
+//What someone was said to say is heard again too, when what's before it is
+hear John saw a chull. "The dog ate the food," said Mary. | arrive | hear what did Mary say? => Mary said the dog ate the food.
+hear John saw a chull. "The dog is big," said Mary. | hear John ate the chull. | arrive | hear what did Mary say? => Mary said the dog is big.
 hear John snorved the ball. | arrive | isa snorv => snorving > throwing > propeling
 hear the snorv was silly. | arrive | isa snorv => snorv > dance > art
 hear John snorved that a dog was coming. | arrive | read Mary snorved that the cat ran. => PAST(snorv(Mary*, PAST(run(the(cat)))))

@@ -123,6 +123,8 @@ struct Gist {
     const std::string l = Low(w);
     return !lex.GuessOf(l, "PLURAL").empty() || std::ranges::any_of(lex.Unending(l), [](const auto& x) { return x.second.starts_with("PLURAL") && Known(x.first); });
   }
+  //Kind, item, or more than one: items of clothing are clothing
+  static bool Passes(const std::string& w) { return lex.InRole("definition-through", Low(w)) || std::ranges::any_of(lex.Unending(Low(w)), [](const auto& x) { return x.second.starts_with("PLURAL") && lex.InRole("definition-through", x.first); }); }
   void Noun(const std::vector<std::string>& ws, const std::set<std::string>& nots) {
     bool of = false;  //of a group
     for (size_t from = 0, at = 0; from < ws.size(); at = 0) {
@@ -140,9 +142,10 @@ struct Gist {
       while (e > from && (nots.contains(Low(ws[e - 1])) || Verbal(ws[e - 1]) || (e > from + 1 && !In(ws[e - 2], CORE(determiner)) && Made(ws[e - 1])) || (Known(ws[e - 1]) && !Doing(ws[e - 1]) && Nodes(ws[e - 1], CORE(noun), b).empty()))) { e--; if (gone.empty() && !nots.contains(Low(ws[e])) && !Numeral(ws[e]) && !In(ws[e], CORE(determiner)) && !lex.InRole("definition-through", Low(ws[e]))) { gone = Low(ws[e]); } }
       const bool through = at < ws.size() && ws[at] == lex.RoleWord("partitive");
       if (e == at && e > from + 1 && at < ws.size() && !through && In(ws[at], CORE(preposition)) && In(ws[e - 1], CORE(adjective)) && !In(ws[e - 2], CORE(adjective)) && !Nodes(ws[e - 2], CORE(noun), b).empty()) { e--; }  //a hard structure present in the mouth: the structure
-      const std::vector<uint32_t> ns = e > from ? Nodes(ws[e - 1], CORE(noun), b) : std::vector<uint32_t>{};
+      std::vector<uint32_t> ns = e > from ? Nodes(ws[e - 1], CORE(noun), b) : std::vector<uint32_t>{};
+      if (!ns.empty() && e > from + 1) { std::string b2; if (const std::vector<uint32_t> two = Nodes(ws[e - 2] + " " + b, CORE(noun), b2); !two.empty()) { ns = two; b = b2; } }  //a physical object, not any object
       if (e == from && !gone.empty() && at < ws.size() && (!Joins(ws[at]) || !In(gone, CORE(adjective)))) { lacks = gone; weak = Joins(ws[at]); return; }  //a quality of ..., an opening: a noun it doesn't know
-      const bool only = e == from || Numeral(ws[e - 1]) || lex.InRole("definition-through", Low(ws[e - 1])) || (!ns.empty() && lex.InRole("definition-through", b)) || (name && through);
+      const bool only = e == from || Numeral(ws[e - 1]) || Passes(ws[e - 1]) || (!ns.empty() && lex.InRole("definition-through", b)) || (name && through);
       const bool joins = at < ws.size() && Joins(ws[at]);
       if (only && (through || (e == from && joins))) { of |= through && at > from && lex.InRole("definition-member", Low(ws[at - 1])); from = at + 1; continue; }  //any of, small or large ...: what comes after
       if (of && In(ws[from], CORE(determiner)) && !Many(ws[e - 1])) {  //the order of ..., a group of ...
@@ -269,6 +272,9 @@ struct Use {
   bool before = false;                       //said of a noun: an adjective, or a noun as one (animal tissue)
   std::vector<uint32_t> said;                //adjectives said of it: soft
   int count = -1;                            //one or some counted (a cold, colds) 1, none said (blue with cold) 0, can't tell (the cold) -1
+  std::vector<std::string> sen;              //the sentence it was said in, to read again once more of its words are known (TAI.h THINKING BETTER OF A MEANING)
+  uint32_t taken = 0;                        //what it's been taken as (Of)
+  std::set<std::string> names;               //...and as what it's found there: tears, tear
 
   //How word is used in a definition it's what the definition turns on: the soft tissue of the body
   void Around(const std::string& text, const std::string& word) {
@@ -287,10 +293,14 @@ struct Use {
   //A determiner that counts one (a): 0, else (the, any, his) 1
   static int Definite(const std::string& w) { return std::ranges::any_of(tree.WordSenses(Gist::Low(w), language), [](uint32_t s) { return tree.senses[s].node == CORE(a); }) ? 0 : 1; }
 
-  static Use Of(const Reading& r, const std::set<std::string>& names) {
+  //node: what it was taken as, when it's no longer a guess
+  static Use Of(const Reading& r, const std::set<std::string>& names, uint32_t node = 0) {
     Use u;
+    u.taken = node;
+    u.names = names;
     for (uint32_t t : r.terms) { Context::Concepts(t, u.with); u.Look(t, 0, 0, false, names); }
     if (u.count == 2) { u.count = -1; }  //the: either
+    std::erase(u.with, node);  //itself isn't said with it
     return u;
   }
   void Look(uint32_t t, uint32_t over, int slot, bool clause, const std::set<std::string>& names) {
@@ -298,6 +308,7 @@ struct Use {
     const auto is = [&](uint32_t s) {
       const Term y = terms.Get(s);
       if (y.k != TK::Sym) { return false; }
+      if (taken && y.s && tree.senses[y.s].node == taken) { return true; }
       std::string n = Gist::Low(syms.Name(y.v));
       if (!n.ends_with("*")) { return false; }
       while (n.ends_with("*")) { n.pop_back(); }
