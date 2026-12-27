@@ -545,6 +545,8 @@ struct TypeTree {
   }
   //Is k known not to be one of y? Of a base made (IsBase), only when judged so (TAI.h LinkBase); else it's a word heard, and not known yet what it is
   bool Outside(uint32_t k, uint32_t y) const {
+    if (IsVerbConcept(k) && !IsVerbConcept(y)) { return true; }  //a walk: something done, no thing with a temperature
+   
     if (Is(k, y)) { return false; }
     if (!IsBase(y)) {  //a word only heard as a thing (TAI.h AsThing) may be anything
       const auto it = nodes[k].props.find("from");

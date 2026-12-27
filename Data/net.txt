@@ -93,6 +93,17 @@ hear the ball is rubent. | arrive | isa rubent => rubent > color > adjective
 hear the song was brevy. | arrive | isa brevy => brevy > length > scaled
 hear the dog is murly. | arrive | isa murly => murly > adjective > concept
 hear the dog is murly. | arrive | hear quorly means very big. | think | isa murly => murly > size > scaled
+//What a kind needs, one of it can do (animals avoid being tired); flying is no need
+hear can a cat sleep? => Yes, a cat can probably sleep.
+hear can a cat fly? => I do not know.
+//A doing said as a thing happens: what goes with it is so during it
+hear the walk was cold. | think => What is cold when a walk is cold?
+hear the walk was cold. | think | hear the air. | hear was the air cold? => Yes, the air was cold.
+//Opposites: what its entry says, before WordNet, and only that
+hear the dog is murly. | arrive | opposite little murly => yes
+hear the dog is murly. | arrive | opposite murly small => no
+hear the dog is murly. | arrive | opposite hungry thirsty => no
+hear the dog is murly. | arrive | opposite big small => yes
 
 //A word known, said as something else, or of something another meaning goes better with (TAI.h ANOTHER MEANING)
 alone | hear John dogged the ball. | arrive | isa dog => dog > animal > thing; dogging > hitting > doing
@@ -227,6 +238,9 @@ hear can a stone buy a house? | arrive => No, a stone probably can not buy a hou
 hear can a company buy a house? | arrive => Yes, a company can probably buy a house because a company has people.
 hear can a company sleep? | arrive => No, a company probably can not sleep.
 hear the company bought a house. | arrive | hear can a company buy a car? => Yes, a company can buy a car.
+//(one word as soon as it's heard; flies: what's eaten, not what they do)
+read John ate a Venus flytrap. => PAST(eat(John*, a(Venus flytrap)))
+read a frog eats flies. => PRESENT(eat(a(frog), flies))
 hear a Venus flytrap eats flies. | hear can a Venus flytrap eat? => Yes, a Venus flytrap can eat.
 hear a Venus flytrap eats flies. | hear can a plant eat? => Yes, some plants can eat.
 hear a Venus flytrap eats flies. | hear who can eat? => Animals and Venus flytraps can eat.

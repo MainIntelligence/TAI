@@ -713,7 +713,7 @@ struct Tai {
       if (lemma.empty() || other || lex.InRole("definition-light", lemma) || std::ranges::none_of(lex.Unending(low), [](const auto& x) { return x.second.starts_with("PLURAL"); }) || anew.contains(lemma + " noun")) { continue; }
       if (std::ranges::any_of(tree.WordSenses(lemma, language), [](uint32_t s) { return tree.BranchNode(tree.senses[s].node) == CORE(noun); })) { continue; }
       std::string v;
-      for (const Analysis& a : lex.Analyze(Lower(toks[i - 1]))) { if (a.need == "verb" && lex.HasClass(a.lemma, "action.trans")) { v = a.lemma; } }
+      for (const Analysis& a : lex.Analyze(Lower(toks[i - 1]))) { if (a.need == "verb" && std::ranges::any_of(tree.WordSenses(a.lemma, language), [](uint32_t s) { return std::ranges::any_of(tree.senses[s].types, [](const auto& x) { return wtypes.types[x.first].name == "action.trans"; }); })) { v = a.lemma; } }
       if (v.empty()) { continue; }
       Doubt d{low, lemma, {}, {v}};
       if (i > 1) { d.with.push_back(Lower(toks[i - 2])); }
@@ -822,7 +822,8 @@ struct Tai {
   /* A thing named after something, of two words, is one word more than its two: a Venus flytrap is no flytrap of someone called Venus.
      Learned before either of the two is looked up. PROBLEM: only WordNet's and what a source was asked before: not asked, for it may be
      someone's name (Hush) */
-  void TwoWordNouns(const std::vector<std::string>& sen) {
+  bool TwoWordNouns(const std::vector<std::string>& sen) {
+    bool any = false;
     for (size_t i = 0; i + 1 < sen.size(); i++) {
       const std::string &a = sen[i], b = Lower(sen[i + 1]);
       if (a.size() < 2 || !std::isupper((unsigned char)a[0]) || std::isupper((unsigned char)a[1]) || b != sen[i + 1] || !std::isalpha((unsigned char)b[0]) || !tree.SensesOf(Lower(a)).empty()) { continue; }
@@ -836,10 +837,11 @@ struct Tai {
         if (ss.empty() && wordnetToo) { ss = wordnet.Senses(Lower(a) + "'s " + e, 'n'); }
         if (ss.empty()) { continue; }
         Hold whole;
-        LearnSynset(two, ss[0], "noun");
+        any |= LearnSynset(two, ss[0], "noun") != 0;
         break;
       }
     }
+    return any;
   }
   /* The same, of a verb of another language: known as one thing (mettre: putting), what it's done to may be what another of its entry's
      meanings speaks of (to put on (clothing); une chemise: a shirt). Both are known from then on, and what's said tells */
@@ -1086,7 +1088,7 @@ struct Tai {
     if (curious) { World::lookup = [this](const std::string& w) { return LookUp(w); }; }
     if (curious) { Hush(text); }
     if (!defining) { lackNow.clear(); }
-    if (curious && !defining && !language) { TwoWordNouns(h.toks); ThingsDone(h.toks); }
+    if (curious && !defining && !language) { if (TwoWordNouns(h.toks)) { h = ::Hear(text); } ThingsDone(h.toks); }  //one word from now on, here too
     if (curious) { LookUpAll(h); }  //look up first: unknown words would be read as guesses when finding the sentences
     if (curious && !defining && !language) { TwoWordVerbs(h.toks, true); }
     if (defining && !h.Done()) {  //a gloss is one written definition: read whole if it parses so, else found as speech
@@ -3527,6 +3529,7 @@ struct Tai {
       for (uint32_t k : ks) { tree.Hear(n, 1, k, EXAMPLE_W / ks.size()); }
     }
     for (const std::string& x : m.examples) { Exemplify(n, x); }
+    if (!m.against.empty()) { tree.nodes[n].props["against"].words = m.against; }  //World::Opposites
     return n;
   }
   //A word WordNet hasn't: placed by what a source says of it, or sent for
@@ -4308,7 +4311,7 @@ struct Tai {
     return std::ranges::any_of(x.hypers, [&](long h) { return Of(h, base, deep + 1); });
   }
   //The kind nearly all of what a scale's words were said of has in common (a synset), 0 if none can be suspected
-  long CommonBase(uint32_t scale, uint32_t at = 0) {
+  long CommonBase(uint32_t scale, uint32_t at = 0, bool broadly = false) {  //broadly: all of them, however little that says
     std::map<uint32_t, float> got;
     tree.HeardAt(scale, at, got);
     std::map<long, std::pair<float, int>> of;  //of the cases, how many; and of how many kinds
@@ -4326,6 +4329,15 @@ struct Tai {
     if (total <= 0 || most < SUSPECT_AT * total) { return 0; }
     long best = 0;
     for (const auto& [o, c] : of) { if (c.second >= BASE_KINDS && c.first >= NEARLY * most && (!best || depth[o] > depth[best])) { best = o; } }
+    if (depth[best] < NARROW) {  //any whole can be sad: too vague to be a guess. What most of them are, if that says more (animals)
+      long near = 0;
+      for (const auto& [o, c] : of) { if (c.second >= BASE_KINDS && depth[o] >= NARROW && c.first >= SUSPECT_AT * total && (!near || c.first > of[near].first || (c.first == of[near].first && depth[o] > depth[near]))) { near = o; } }
+      if (near && !broadly) { return near; }
+      if (!broadly) {  //else said as people would: a physical thing, not a whole
+        const std::vector<long> up = Upward(best);
+        if (up.size() > 2) { best = up[up.size() - 2]; }
+      }
+    }
     return best;
   }
   //Does what the scale is, or what's known to have it, say it's of things of that kind?
@@ -4336,8 +4348,10 @@ struct Tai {
     std::string word = tree.Name(scale);
     std::ranges::replace(word, ' ', '_');
     const std::vector<Synset> ss = wordnet.Senses(word, 'n');
-    if (ss.empty()) { return false; }
-    const std::vector<std::string> ws = Source1::Words(Plainly(ss[0].gloss.substr(0, ss[0].gloss.find('"'))));
+    //if (ss.empty()) { return false; }
+    std::string all;
+    for (const std::string& s : Told2(tree.Name(scale), CORE(noun), ss.empty() ? Synset() : ss[0])) { all += s + " "; }
+    const std::vector<std::string> ws = Source1::Words(Plainly(all));
     for (size_t i = 0; i + 1 < ws.size(); i++) {  //of a body
       if (std::ranges::none_of(tree.WordSenses(Lower(ws[i]), language), [](uint32_t x) { return tree.senses[x].node == CORE(of); })) { continue; }
       size_t k = i + 1;
@@ -4396,9 +4410,10 @@ struct Tai {
     if (!wordnetToo || tree.SaidOf(scale) || tree.PropOf(scale, "notof")) { return 0; }
     if (tree.Flag(adj, "picks")) { return 0; }  //last, next: which one, of anything
     if (World::Denying(adj)) { return 0; }  //fake, alleged, former: of anything
-    const long off = CommonBase(scale);
+    long off = CommonBase(scale, 0, true);
     if (!off) { return 0; }
     const bool sure = Imagines(scale, off);
+    if (!sure && !(off = CommonBase(scale))) { return 0; }
     if (!sure && !ask) { return 0; }
     Hold whole;
     const uint32_t base = BaseOf(off);
@@ -4447,8 +4462,19 @@ struct Tai {
   }
   //What a doing's definition says it's done to: to take in solid food, to perceive (sound). The word's first sense, then the two words'
   //(solid food), if that's one the word has too; none if it doesn't say
-  std::vector<long> ObjectOf(const Synset& d) {
-    const std::vector<std::string> ws = Source1::Words(Plainly(d.gloss.substr(0, d.gloss.find_first_of(";\""))));
+  std::vector<long> ObjectOf(uint32_t v, const Synset& d) {
+    for (const std::string& s : Told2(WordTo(v), CORE(action), d)) { if (const std::vector<long> os = ObjectIn(s); !os.empty()) { return os; } }
+    return {};
+  }
+  //What a word's definitions say, a source's before WordNet's
+  std::vector<std::string> Told2(const std::string& word, uint32_t b, const Synset& s) {
+    std::vector<std::string> out;
+    if (Have(word)) { if (std::string x = Meant1st(word, b); !x.empty()) { if (x.starts_with("To ")) { x = x.substr(3); } out.push_back(x); } }
+    if (const std::string g = s.gloss.substr(0, s.gloss.find('"')); !g.empty() && std::ranges::find(out, g) == out.end()) { out.push_back(g); }
+    return out;
+  }
+  std::vector<long> ObjectIn(const std::string& text) {
+    const std::vector<std::string> ws = Source1::Words(Plainly(text.substr(0, text.find_first_of(";\""))));
     size_t i = 1;
     if (ws.size() > 1 && !wordnet.Offsets(Lower(ws[0]) + "_" + Lower(ws[1]), 'v').empty()) { i = 2; }  //take in
     std::vector<long> found;
@@ -4483,7 +4509,7 @@ struct Tai {
     }
     if (!open("onlyto", "anyto", "notto")) { return; }
     long named = 0;
-    if (const std::vector<long> os = ObjectOf(d); !os.empty() && Upward(os[0]).size() >= NARROW) {
+    if (const std::vector<long> os = ObjectOf(v, d); !os.empty() && Upward(os[0]).size() >= NARROW) {
       const auto [part, kinds] = PartOf(v, 1, os);
       if (part >= HEARD_PART && kinds >= 2) { Hold whole; if (const uint32_t b = BaseOf(os[0])) { Judge(b, os); world.SettleBase({v, 1, b}, true); return; } }
       if (kinds > 0) { named = os[0]; }  //drinking: liquids, by what it is, though little heard so: asked
@@ -4659,8 +4685,10 @@ struct Tai {
     const uint32_t base = tree.IsVerbConcept(y.of) ? tree.OnlyOrMost(y.of, y.at) : tree.SaidOf(y.of);
     const long b = base ? SenseOfMade(base) : 0, k = SenseOfMade(y.kind);
     if (!b || !k || Upward(b).size() < NARROW) { return 0; }
-    const std::string gloss = wordnet.Read(k, 'n').gloss;
-    for (const std::string& w : Source1::Words(Plainly(gloss.substr(0, gloss.find('"'))))) {
+    //const std::string gloss = wordnet.Read(k, 'n').gloss;
+    std::string all;
+    for (const std::string& s : Told2(WordTo(y.kind), CORE(noun), wordnet.Read(k, 'n'))) { all += s + " "; }
+    for (const std::string& w : Source1::Words(Plainly(all))) {
       const std::vector<Synset> ns = wordnet.Senses(Lower(w), 'n');
       if (ns.empty()) { continue; }
       if (!Of(ns[0].off, b)) { continue; }
@@ -6516,6 +6544,11 @@ struct Tai {
   bool Flag(uint32_t n, const std::string& key) const { return tree.Flag(n, key); }
 
   //"lasts 1h..2.5h..3.5h", "uses body mouth", "state". Ranges must fit inside the inherited one
+  //Do words a and b mean the opposite (big, little)? By what the entry either was learned from says, else by WordNet
+  bool Opposite(const std::string& a, const std::string& b) {
+    for (uint32_t x : tree.SensesOf(a)) { for (uint32_t y : tree.SensesOf(b)) { if (World::Opposites(tree.senses[x].node, tree.senses[y].node)) { return true; } } }
+    return false;
+  }
   bool SetProp(const std::string& ref, const std::string& text) {
     uint32_t n = Concept(ref);
     return n && tree.SetProp(n, text, err);

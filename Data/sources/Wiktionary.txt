@@ -17,6 +17,7 @@
        aside 1                  text, in brackets: what's meant, not what's said
        name 1                   text, but a name in no language of ours (Canis lupus): not a word its meaning turns on
        example 2                how a meaning's said: what it's said with counts (TAI.h Exemplify)
+       against 2..              words that mean the opposite of the meaning before it
        nothing                  nothing in it for us
        head 1 2                 on a line of its own under a class: the word's gender, and its plural if it's no regular one
        sense 1                  what the words in other languages after it are for; none said: they aren't to be used
@@ -68,6 +69,7 @@ section Etymology: origin
 
 //Said of a meaning
 mark ux, uxi, usex, eg: example 2
+mark ant, antonyms: against 2..
 mark lb, lbl, label, term-label, tlb, term-context: label 2..
 mark q, qual, qualifier, i, qf: label 1..
 label transitive: types action.trans
@@ -163,4 +165,4 @@ mark +obj, see: nothing
 mark ,: nothing
 //Nothing in these for us
 mark datedef, rfex, rfquote-sense, rfusex, rfv-pron: nothing
-mark senseid, sid, sense-id, defdate, rfv-sense, rfd-sense, rfdef, rfc-sense, rfclarify, attention, attn, C, c, cln, topics, top, catlangname, catlangcode, cat, categorize, anchor, U, ref, refn, cite, nbsp, tcl, etymid, syn, synonyms, ant, antonyms, hyper, hypernyms, hypo, hyponyms, cot, coordinate terms, audio, rhymes, rhyme, enPR, homophones, homophone, hyph, hyphenation, hmp, wp, wikipedia, slim-wikipedia, also, dercat, senseno, defn, jump, only used in, qualifier-lite, nobr, zwj, tea room sense, tea room: nothing
+mark senseid, sid, sense-id, defdate, rfv-sense, rfd-sense, rfdef, rfc-sense, rfclarify, attention, attn, C, c, cln, topics, top, catlangname, catlangcode, cat, categorize, anchor, U, ref, refn, cite, nbsp, tcl, etymid, syn, synonyms, hyper, hypernyms, hypo, hyponyms, cot, coordinate terms, audio, rhymes, rhyme, enPR, homophones, homophone, hyph, hyphenation, hmp, wp, wikipedia, slim-wikipedia, also, dercat, senseno, defn, jump, only used in, qualifier-lite, nobr, zwj, tea room sense, tea room: nothing

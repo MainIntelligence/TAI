@@ -5076,6 +5076,16 @@ struct World {
     }
     return out;
   }
+  //Do qualities a and b mean the opposite? By what the entry it learned either from says, else by WordNet
+  static bool Opposites(uint32_t a, uint32_t b) {
+    const auto says = [](uint32_t x, uint32_t y) {
+      const Prop* p = tree.PropOf(x, "against");
+      return p && std::ranges::any_of(p->words, [&](const std::string& w) { return std::ranges::any_of(tree.SensesOf(w), [&](uint32_t s) { return tree.senses[s].node == y; }); });
+    };
+    if (says(a, b) || says(b, a)) { return true; }
+    if (tree.PropOf(a, "against")) { return false; }
+    return std::ranges::any_of(LinkedTo(a, 'a', "!"), [&](uint32_t o) { return NodeOf(o) == b; });
+  }
   //Is state s (untensed: being(@4, hungry)) ended by fact term t, said or done later (its denial, its opposite, the
   //goal it makes one want met)?
   bool Ends(uint32_t s, uint32_t t) const {
@@ -5085,7 +5095,8 @@ struct World {
     if (neg || (NodeOf(Head(s))) != CORE(being) || Arity(s) != 2) { return false; }
     uint32_t who = Arg(s, 1);
     if (T(c).k == TK::App && Arity(c) == 2 && Head(c) == Head(s) && Arg(c, 1) == who && NodeOf(Arg(s, 2))) {  //alive, after dead
-      for (uint32_t o : LinkedTo(NodeOf(Arg(s, 2)), 'a', "!")) { if (o == Arg(c, 2)) { return true; } }
+      //for (uint32_t o : LinkedTo(NodeOf(Arg(s, 2)), 'a', "!")) { if (o == Arg(c, 2)) { return true; } }
+      if (NodeOf(Arg(c, 2)) && Opposites(NodeOf(Arg(s, 2)), NodeOf(Arg(c, 2)))) { return true; }
     }
     for (auto [rule, sure] : Rules()) {  //a need met: if an animal is hungry it wants to eat, and it ate
       bool n1 = false, n2 = false;
@@ -5747,8 +5758,10 @@ struct World {
     if (const uint32_t id = RefId(x)) { return id < ents.size() ? ents[id].kind : 0; }
     while (T(x).k == TK::App && Arity(x) == 1) { x = Arg(x, 1); }
     const uint32_t n = T(x).k == TK::Sym ? NodeOf(x) : 0;
-    return n && tree.BranchNode(n) == CORE(noun) ? n : 0;
+    return n && (tree.BranchNode(n) == CORE(noun) || Occasion(x)) ? n : 0;
   }
+  //A doing said as a thing: the walk, a swim
+  static bool Occasion(uint32_t x) { return T(x).k == TK::Sym && T(x).s && tree.IsVerbConcept(NodeOf(x)) && std::ranges::any_of(tree.senses[T(x).s].types, [](const auto& t) { return wtypes.types[t.first].name == "thing"; }); }
   static uint32_t The(uint32_t n) { return MkApp(W(CORE(the)), {WordTerm(n)}); }
   //be(the(night), cold) => during(be(the(air), cold), the(night)); drink(John, the(glass)) => drink(John, in(the(liquid), the(glass))); 0 if
   //it's said of what it is
@@ -5982,7 +5995,7 @@ struct World {
   static inline std::function<bool(uint32_t)> happens;  //is it something that happens (a hike), by WordNet (TAI.h Happens)?
   static uint32_t HowWith(uint32_t k) {
     std::string err;
-    if (tree.Is(k, CORE(time_thing)) || (happens && happens(k))) { return tree.Find("during", err); }
+    if (tree.IsVerbConcept(k) || tree.Is(k, CORE(time_thing)) || (happens && happens(k))) { return tree.Find("during", err); }
     uint32_t best = CORE(in_place);
     float most = 0;
     for (const uint32_t p : {CORE(in_place), CORE(on_place)}) {
@@ -6198,6 +6211,15 @@ struct World {
     for (const auto& [x, c] : got) { if (tree.Is(x, k)) { n += c; } }
     return n;
   }
+  //Is doing v what kind k wants, or what one like it does about a state it avoids: tired animals sleep, so any animal can
+  bool Needful(uint32_t k, uint32_t v) const {
+    const auto is = [&](const std::string& w) { return std::ranges::any_of(tree.SensesOf(w), [&](uint32_t s) { return tree.senses[s].node == v; }); };
+    if (std::ranges::any_of(KindList(k, "wants"), is)) { return true; }
+    for (const std::string& a : KindList(k, "avoids")) {
+      for (uint32_t s : tree.SensesOf(a)) { const Prop* p = tree.PropOf(tree.senses[s].node, "seeks"); if (p && !p->words.empty() && is(p->words[0])) { return true; } }
+    }
+    return false;
+  }
   bool byKind = false;  //the last such answer was only that its kind does: what's known of it itself comes first (a penguin does not fly)
   //Was anything told of whether the kind t asks of does it (most dogs can not fly)? Then that's all that's known
   bool SaidOfKind(uint32_t t) const {
@@ -6242,7 +6264,7 @@ struct World {
       }
       const uint32_t most = tree.OnlyOrMost(v, at);
       if (k && most && tree.Is(k, most)) {  //a dog: an animal, and heard to; not all of them fly
-        if (HeardOf(v, k, at) > 0) { any = true; is = std::min(is, (int)LIKELY); } else { is = std::min(is, (int)OPEN); }
+        if (HeardOf(v, k, at) > 0 || (!at && Needful(k, v))) { any = true; is = std::min(is, (int)LIKELY); } else { is = std::min(is, (int)OPEN); }
         continue;
       }
       if (k && (most || Arity(b) == 1) && HeardOf(v, k, at) >= TypeTree::FEWEST) { any = true; is = std::min(is, (int)LIKELY); continue; }  //often heard to be
@@ -6924,6 +6946,19 @@ struct World {
     uint32_t k = NodeOf(st.kind);
     if (!k || tree.BranchNode(k) != CORE(noun)) { return DontKnow(); }  //zorp*: a word it doesn't know
     if (st.key == CORE(behavior) && IsWhat(st.val)) { return Behaviors(k); }  //what does a dog do?
+    if (st.key == CORE(behavior) && T(st.val).k == TK::App && Arity(st.val) == 2 && (IsWhat(Arg(st.val, 2)) || NodeOf(Arg(st.val, 2)) == CORE(who))) {  //what does a frog eat? what it's said to: flies
+      std::vector<uint32_t> os;
+      bool own = true;
+      for (const SlotEntry& sl : tree.SlotEntries(k, CORE(behavior))) {
+        if (!sl.sure.Believed() || sl.share.None() || T(sl.val).k != TK::App || Arity(sl.val) != 2 || NodeOf(Head(sl.val)) != NodeOf(Head(st.val))) { continue; }
+        if (std::ranges::find(os, Arg(sl.val, 2)) == os.end()) { os.push_back(Arg(sl.val, 2)); }
+        own &= sl.from == k || sl.share.All();
+      }
+      if (os.empty()) { return DontKnow(); }
+      const uint32_t w = MkWord(tree.senses[tree.nodes[k].name].sym, tree.nodes[k].name);
+      const uint32_t r = SharedDoes(MkApp(Head(st.val), {Arg(st.val, 1), os.size() == 1 ? os[0] : MkApp(W(CORE(and_)), os)}), w, ALL);
+      return own ? r : Probably(r);
+    }
     if (st.key && IsWhat(st.val)) {  //what is a hammer for?
       std::vector<uint32_t> vals = Believed(k, st.key);
       if (vals.empty()) { return DontKnow(); }
