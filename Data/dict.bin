@@ -47,7 +47,7 @@ TAID��!/* Type tree: the dictionary as one IS-A tree of concepts. Stored as Da
   //Semantic primes (SemanticPrimes.txt) sit at the top
 actionbeingêtreaux.beaux.perfectbelastsstateJ      //There is / there were X: existing(X) (Speak.h says it with there)
 existingexisteraction.intransexistsittingasseoirsitnousesbodystandingstandj      //unwelcome: no one wants it done to them for long (World.h ATTITUDE: I just love waiting is irony)
-waitingattendreaction.transwaitonlybyanimal	unwelcomesleepingdormirsleepthinghandsmouthminda    //Animal sounds: no object (the dog barked | what happened first: no "barked what happened")
+waitingattendreaction.transwaitmostbyanimal	unwelcomesleepingdormirsleepthinghandsmouthminda    //Animal sounds: no object (the dog barked | what happened first: no "barked what happened")
 barkingaboyerbarkhavingavoiraux.havehave6      //Keeping something going: she kept him waiting
 keepinggarderkeepaction.objingholdingtenirholdlivingvivrehabiterliveresides    //harm: what it does to who it's done to stops their goals (World.h EMOTIONS: fear); harm subject: to the doer
 dyingmourirdieharmsubjectmeeting
@@ -61,7 +61,7 @@ describingdescribeagreeingagreeactingacttakingprendretakeawayups      
 givingdonneraction.dativegiveaction.shiftbenefitsbackshowingmontrershowhittingfrapperhitbitingmordrebitekillingtuerkillhurtingblesserhurtinjure\      //Breaking a thing, or a thing breaking (my car broke: harm to it, so to whose it is)
 breakingcasserbreakn      //prevents harm: what it's done to is kept from harm (World.h OUTCOMES: the harm it would have come to)
 savingsauversaverescueprevents
-protecting	protégerprotectcuttingcoupercuteatingmangereatdineanytofoodonlytodrinkingboiredrinkescapingescape	échapperbringsfreeK      //triumph: coming out on top (World.h MORALS: the slow tortoise won)
+protecting	protégerprotectcuttingcoupercuteatingmangereatdineanytofoodmosttodrinkingboiredrinkescapingescape	échapperbringsfreeK      //triumph: coming out on top (World.h MORALS: the slow tortoise won)
 winningwingagnertriumph      //A hen lays eggs
 layinglayplayingjouerplayhelpingaiderhelpaction.objcontrolassistworking
 travaillerworktryingessayertryaction.controlgoalendingfinirendfinishendsstoppingarrêterstopstarting	commencerstartfindingtrouverfindJ      //feels: how whoever does it feels (World.h TRUST: why did he cry?)

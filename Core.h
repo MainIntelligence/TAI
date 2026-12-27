@@ -140,6 +140,8 @@
   X(operator_, "operator", "") \
   X(or_, "or", "") \
   X(people, "people", "") \
+  X(mind, "mind", "") \
+  X(into, "into", "") \
   X(person, "person", "") \
   X(personality, "personality", "") \
   X(place, "place", "") \

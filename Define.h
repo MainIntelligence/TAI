@@ -102,6 +102,11 @@ struct Gist {
     return !Nodes(w, CORE(action), b).empty() && b != Low(w) && Nodes(w, CORE(noun), b).empty();  //not dance: a noun it doesn't know
   }
 
+  //An unknown word that ends as what's done to something: an institution created to ...
+  static bool Made(const std::string& w) {
+    if (Known(w)) { return false; }
+    return std::ranges::any_of(lex.Unending(Low(w)), [&](const auto& x) { return x.first.size() > 2 && (x.second.starts_with("PAST") || x.second.starts_with("PARTICIPLE")) && !wordnet.Offsets(x.first, 'v').empty(); });  //(a trind isn't)
+  }
   //Is it a verb as the dictionary has it? A dance: likely a noun it hasn't
   static bool Doing(const std::string& w) { std::string b; return !Nodes(w, CORE(action), b).empty() && b == Low(w); }
 
@@ -132,7 +137,7 @@ struct Gist {
       bool name = false;
       while (e > from + 1 && std::isupper((unsigned char)ws[e - 1][0])) { e--; name = true; }  //the family Canidae
       //one that's a verb's form or no noun at all isn't it: an animal related to
-      while (e > from && (nots.contains(Low(ws[e - 1])) || Verbal(ws[e - 1]) || (Known(ws[e - 1]) && !Doing(ws[e - 1]) && Nodes(ws[e - 1], CORE(noun), b).empty()))) { e--; if (gone.empty() && !nots.contains(Low(ws[e])) && !Numeral(ws[e]) && !In(ws[e], CORE(determiner)) && !lex.InRole("definition-through", Low(ws[e]))) { gone = Low(ws[e]); } }
+      while (e > from && (nots.contains(Low(ws[e - 1])) || Verbal(ws[e - 1]) || (e > from + 1 && !In(ws[e - 2], CORE(determiner)) && Made(ws[e - 1])) || (Known(ws[e - 1]) && !Doing(ws[e - 1]) && Nodes(ws[e - 1], CORE(noun), b).empty()))) { e--; if (gone.empty() && !nots.contains(Low(ws[e])) && !Numeral(ws[e]) && !In(ws[e], CORE(determiner)) && !lex.InRole("definition-through", Low(ws[e]))) { gone = Low(ws[e]); } }
       const bool through = at < ws.size() && ws[at] == lex.RoleWord("partitive");
       if (e == at && e > from + 1 && at < ws.size() && !through && In(ws[at], CORE(preposition)) && In(ws[e - 1], CORE(adjective)) && !In(ws[e - 2], CORE(adjective)) && !Nodes(ws[e - 2], CORE(noun), b).empty()) { e--; }  //a hard structure present in the mouth: the structure
       const std::vector<uint32_t> ns = e > from ? Nodes(ws[e - 1], CORE(noun), b) : std::vector<uint32_t>{};

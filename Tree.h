@@ -500,12 +500,18 @@ struct TypeTree {
   uint32_t SaidOf(uint32_t a) const { return Named(a, "saidof"); }
   //...and of a doing: can k do it (at 0), can it be done to k (1)? What any of can (anyby animal, anyto food), and what only those can
   //(onlyby, onlyto) are told apart: only animals sleep, and any can; only animals fly by themselves, and not any
+  /* Who does it, as far as it's found out for itself, isn't who alone can (mostby animal, mostto food): others may, with no example met yet.
+     Those met or told of are kept (alsoby Venus flytrap or company; alsoto), and so is who can't (neverby). 0 for what's outside
+     what's usual too, for what's said of it may mean what goes with it (ate the plate: the food on it): Told says if that's for sure */
   int Applies(uint32_t a, uint32_t k, uint32_t at = 0) const {
     if (!k || !a) { return -1; }
     if (IsVerbConcept(a)) {
       if (at > 1) { return -1; }
+      if (Among(a, at ? "neverto" : "neverby", k)) { return 0; }
       if (const uint32_t y = Named(a, at ? "anyto" : "anyby"); y && Is(k, y)) { return 1; }
-      const uint32_t y = Named(a, at ? "onlyto" : "onlyby");
+      if (Among(a, at ? "alsoto" : "alsoby", k)) { return 1; }
+      //const uint32_t y = Named(a, at ? "onlyto" : "onlyby");
+      const uint32_t y = OnlyOrMost(a, at);
       return y && Outside(k, y) && !Despite(a, k, at) ? 0 : -1;
     }
     const uint32_t y = SaidOf(a);
@@ -514,6 +520,21 @@ struct TypeTree {
     if (const uint32_t z = Named(a, "alsoof"); z && Is(k, z)) { return 1; }  //told of something that isn't one
     return Outside(k, y) ? 0 : -1;
   }
+  uint32_t OnlyOrMost(uint32_t a, uint32_t at) const { const uint32_t y = Named(a, at ? "onlyto" : "onlyby"); return y ? y : Named(a, at ? "mostto" : "mostby"); }
+  //Was it told that k can't, or that only others can?
+  bool Told(uint32_t a, uint32_t k, uint32_t at) const { const uint32_t y = Named(a, at ? "onlyto" : "onlyby"); return Among(a, at ? "neverto" : "neverby", k) || (y && Outside(k, y)); }
+  //The kinds a property of n's own lists: alsoby Venus flytrap or company
+  std::vector<uint32_t> Listed(uint32_t n, const std::string& key) const {
+    std::vector<uint32_t> out;
+    const auto it = nodes[n].props.find(key);
+    if (it == nodes[n].props.end()) { return out; }
+    std::string name;
+    const auto end = [&]() { if (const uint32_t k = name.empty() ? 0 : NounCalled(name)) { out.push_back(k); } name.clear(); };
+    for (const std::string& w : it->second.words) { if (w == "or") { end(); } else { name += (name.empty() ? "" : " ") + w; } }
+    end();
+    return out;
+  }
+  bool Among(uint32_t n, const std::string& key, uint32_t k) const { const std::vector<uint32_t> ks = Listed(n, key); return std::ranges::any_of(ks, [&](uint32_t x) { return Is(k, x); }); }
   //Has doing a been heard with k's kind all the same, often enough not to be a slip (a wolf eats a pig, though only food is eaten)?
   bool Despite(uint32_t a, uint32_t k, uint32_t at) const {
     std::map<uint32_t, float> got;

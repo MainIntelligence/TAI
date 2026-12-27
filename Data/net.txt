@@ -211,17 +211,29 @@ hear the people are cold when a game is cold. | hear the game was cold. | hear w
 hear the people during the game were not cold. | hear the game was not cold. | think => Are the people cold when a game is cold?
 hear the people during the game were not cold. | hear the game was not cold. | think | hear yes. | hear can a game be cold? => Yes, the people can be cold during a game.
 //Doings (TAI.h AbstractDoing): eating is of food by what it is, and only people and animals do it
-hear can a book be eaten? => No, a book can not be eaten.
+hear can a book be eaten? => No, a book probably can not be eaten.
 hear can bread be eaten? => Yes, bread can be eaten.
 hear what can be eaten? => Any food can be eaten.
-hear who can eat? => Only animals can eat.
-hear can a book sleep? => No, a book can not sleep.
-//Heard all the same: not denied (a wolf eats a pig)
-hear can an animal be eaten? => I do not know.
+hear who can eat? => Animals can eat.
+hear can a book sleep? => No, a book probably can not sleep.
+//Heard all the same (a wolf eats a pig)
+hear can an animal be eaten? => Yes, an animal can probably be eaten.
 hear any liquid can be drunk. | arrive | hear can milk be drunk? => Yes, milk can be drunk.
 hear any liquid can be drunk. | arrive | hear can a book be drunk? => I do not know.
 hear only liquids can be drunk. | arrive | hear can a book be drunk? => No, a book can not be drunk.
 hear only animals can sing. | hear can a book sing? => No, a book can not sing.
+//What else can: usual isn't only (World.h WHAT ELSE CAN). Met, told, imagined by what the doing takes, or still open
+hear can a stone buy a house? | arrive => No, a stone probably can not buy a house.
+hear can a company buy a house? | arrive => Yes, a company can probably buy a house because a company has people.
+hear can a company sleep? | arrive => No, a company probably can not sleep.
+hear the company bought a house. | arrive | hear can a company buy a car? => Yes, a company can buy a car.
+hear a Venus flytrap eats flies. | hear can a Venus flytrap eat? => Yes, a Venus flytrap can eat.
+hear a Venus flytrap eats flies. | hear can a plant eat? => Yes, some plants can eat.
+hear a Venus flytrap eats flies. | hear who can eat? => Animals and Venus flytraps can eat.
+hear some plants eat flies. | hear can a plant eat? => Yes, some plants eat.
+hear the robot has a mouth. | arrive | hear can the robot eat? => Yes, the robot can probably eat because the robot has a mouth.
+hear a machine can not eat. | hear can a machine eat? => No machines eat.
+hear only animals can sing. | hear the robot can sing. | arrive | hear can a robot sing? => Yes, a robot can sing.
 //Drinking a glass is drinking what's in it
 hear John drank the glass. | arrive | think => Can any liquid be drunk?
 hear John drank the glass. | arrive | think | hear yes. | think | hear the liquid in it. | hear did John drink the liquid in the glass? => Yes, John drank the liquid in the glass.
@@ -231,4 +243,4 @@ without time through | hear the night was cold. | think => What is cold when a n
 without time through | hear the night was cold. | think | hear the air. | hear the day was cold. | think | hear the air. | hear the winter was cold. | think | hear the air. | hear the morning was cold. | hear was the air cold during the morning? => Yes, the air was cold during the morning.
 without time through | hear the air during the night was cold. | hear the night was cold. | hear the air during that night was not cold. | hear can a night be cold? => Yes, the air can be cold during a night.
 //What it can say of who and what its doings are of
-doings eat => Only animals can eat. Any food can be eaten.
+doings eat => Animals can eat. Any food can be eaten.

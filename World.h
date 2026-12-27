@@ -5956,16 +5956,24 @@ struct World {
     p.words = RefWords(kind);
     if (!tree.SetProp(n, key, p, err)) { std::cerr << "can't settle " << key << " of " << tree.Name(n) << ": " << err << "\n"; }
   }
+  static void SetListed(uint32_t n, const std::string& key, const std::vector<uint32_t>& ks) {
+    Prop p;
+    for (uint32_t k : ks) { if (!p.words.empty()) { p.words.push_back("or"); } for (const std::string& w : RefWords(k)) { p.words.push_back(w); } }
+    std::string err;
+    if (ks.empty()) { tree.nodes[n].props.erase(key); } else { tree.SetProp(n, key, p, err); }
+  }
   //b is what it's said of (yes), or it isn't (kept, not to be suspected again). half: 'a' any of them can, nothing said of others; 'o' only
-  //they can, not that all do; else both
+  //they can, not that all do; 'm' they're who usually does, as it found for itself, others not ruled out; else any, and usually they
   void SettleBase(const Base& b, bool yes, char half = 0) {
     resettled = true;
     if (yes && judge && tree.IsVerbConcept(b.of)) { judge(b.kind); }
     if (!tree.IsVerbConcept(b.of)) { SetNamed(ScaleIn(b.of), yes ? "saidof" : "notof", b.kind); }
     else if (!yes) { SetNamed(b.of, b.at ? "notto" : "notby", b.kind); }
     else {
-      if (half != 'o') { SetNamed(b.of, b.at ? "anyto" : "anyby", b.kind); }
-      if (half != 'a') { SetNamed(b.of, b.at ? "onlyto" : "onlyby", b.kind); }
+      if (half != 'o' && half != 'm') { SetNamed(b.of, b.at ? "anyto" : "anyby", b.kind); }
+      //if (half != 'a') { SetNamed(b.of, b.at ? "onlyto" : "onlyby", b.kind); }
+      if (half == 'o') { SetNamed(b.of, b.at ? "onlyto" : "onlyby", b.kind); }
+      else if (half != 'a') { SetNamed(b.of, b.at ? "mostto" : "mostby", b.kind); }
     }
     std::erase_if(bases, [&](const Base& x) { return ScaleIn(x.of) == ScaleIn(b.of) && x.at == b.at; });
   }
@@ -6081,7 +6089,7 @@ struct World {
     y.what = NamedIn(x, y.how);
     if (!y.what || y.what == CORE(thing)) { return false; }
     if (y.what == y.kind) {  //the walk itself
-      if (!tree.IsVerbConcept(y.of)) { SetNamed(ScaleIn(y.of), "alsoof", y.kind); }
+      if (!tree.IsVerbConcept(y.of)) { SetNamed(ScaleIn(y.of), "alsoof", y.kind); } else { AlsoCan(y.of, y.kind, y.at); }
       std::erase_if(ties, [&](const Tying& z) { return z.kind == y.kind && ScaleIn(z.of) == ScaleIn(y.of) && z.at == y.at; });
       return true;
     }
@@ -6112,7 +6120,147 @@ struct World {
     const uint32_t c = T(t).k == TK::App && NodeOf(Head(t)) == CORE(can) && Arity(t) == 1 ? Arg(t, 1) : 0, v = c && T(c).k == TK::App ? NodeOf(Head(c)) : 0;
     return v && tree.IsVerbConcept(v) ? v : 0;
   }
-  uint32_t CanBeQ(uint32_t t) const {
+  /******************** WHAT ELSE CAN ***********************/
+  /* Who does a doing, or has it done to them, is learned from what's met, so it's never the last word: animals eat, Venus flytraps too.
+       usual      mostby, mostto: found by itself (TAI.h AbstractDoing). Another kind probably can't, unless
+       met        it's told of or seen to (a company bought a house; robots can sing): kept (AlsoCan), three alike being the kind over them
+       some       or some of its kind do (plants: Venus flytraps)
+       imagined   or it has what the doing takes (TAI.h CouldDo: a mouth, money; to be people, for what people do together)
+       told       only animals can sing; a robot can not eat: sure, till one's met that does
+     In a made-up story anyone can do anything, so nothing's learned from one */
+  struct Could { bool so = false; uint32_t why = 0; };  //could it be, and what says so (a meaning), 0 nothing to say
+  static inline std::function<Could(uint32_t, uint32_t, uint32_t, uint32_t)> imagined;  //could kind k, said as x, do v (at 0) or have it done to it (1)?
+  static void AlsoCan(uint32_t v, uint32_t k, uint32_t at) {
+    const char* key = at ? "alsoto" : "alsoby";
+    const uint32_t most = tree.OnlyOrMost(v, at);
+    if (!k || k == CORE(thing) || tree.Applies(v, k, at) == 1 || (most && (tree.Is(k, most) || tree.Is(most, k)))) { return; }
+    if (tree.Among(v, at ? "neverto" : "neverby", k)) { std::vector<uint32_t> no = tree.Listed(v, at ? "neverto" : "neverby"); std::erase_if(no, [&](uint32_t x) { return tree.Is(k, x); }); SetListed(v, at ? "neverto" : "neverby", no); }
+    std::vector<uint32_t> ks = tree.Listed(v, key);
+    std::erase_if(ks, [&](uint32_t x) { return tree.Is(x, k); });
+    ks.push_back(k);
+    for (uint32_t a = tree.nodes[k].parent; a && a != CORE(thing) && tree.BranchNode(a) == CORE(noun) && !(most && tree.Is(most, a)); a = tree.nodes[a].parent) {  //a company, a school, a bank: any organization
+      if (std::ranges::count_if(ks, [&](uint32_t x) { return tree.Is(x, a); }) < BASE_KINDS) { continue; }
+      std::erase_if(ks, [&](uint32_t x) { return tree.Is(x, a); });
+      ks.push_back(a);
+      break;
+    }
+    SetListed(v, key, ks);
+  }
+  //Some of kind k: Some plants eat flies says nothing of the rest
+  static bool OfSome(uint32_t x) {
+    while (T(x).k == TK::App && Arity(x) == 1) { const uint32_t h = NodeOf(Head(x)); if (h == CORE(some) || h == CORE(few)) { return true; } x = Arg(x, 1); }
+    return false;
+  }
+  //Learns from t, told and so, who else does what it says: the company bought a house, a Venus flytrap eats flies, a robot can sing
+  void Met(uint32_t t) {
+    bool can = false, no = false;
+    while (T(t).k == TK::App && Arity(t) == 1 && (IsTagSym(Head(t)) || NodeOf(Head(t)) == CORE(can) || NodeOf(Head(t)) == CORE(not_))) {
+      if (Name(Head(t)) == "QUESTION" || Name(Head(t)) == "COMMAND" || Name(Head(t)) == "FUTURE") { return; }
+      can |= NodeOf(Head(t)) == CORE(can);
+      no |= NodeOf(Head(t)) == CORE(not_);
+      t = Arg(t, 1);
+    }
+    while (T(t).k == TK::App && Arity(t) == 2 && BranchNodeOf(Head(t)) == CORE(preposition)) { t = Arg(t, 1); }  //in the town
+    const uint32_t v = T(t).k == TK::App ? NodeOf(Head(t)) : 0;
+    if (!v || (no && !can) || !tree.IsVerbConcept(v) || (!lines[line].real && !can)) { return; }
+    for (int i = 1; i <= std::min(Arity(t), 2); i++) {
+      const uint32_t x = Arg(t, i), k = SaidKind(x), at = i - 1;
+      if (!k || (at && !can) || tree.Applies(v, k, at) == 1) { continue; }  //what it was done to may mean what goes with it: asked (Tied)
+      if (OfSome(x)) {  //some plants eat flies
+        std::vector<uint32_t> ks = tree.Listed(v, at ? "someto" : "someby");
+        if (!no && std::ranges::find(ks, k) == ks.end()) { ks.push_back(k); SetListed(v, at ? "someto" : "someby", ks); }
+        continue;
+      }
+      if (!no) { if (tree.OnlyOrMost(v, at)) { AlsoCan(v, k, at); } continue; }
+      if (Arity(t) > 1 && Name(Arg(t, 3 - i)) != "_") { continue; }  //can't eat stones: that's no can't eat
+      std::vector<uint32_t> ks = tree.Listed(v, at ? "neverto" : "neverby");
+      if (std::ranges::find(ks, k) == ks.end()) { ks.push_back(k); SetListed(v, at ? "neverto" : "neverby", ks); }
+    }
+  }
+  //Who can eat? Animals and Venus flytraps can eat. What can be eaten? Any food can be eaten. 0 not known
+  static uint32_t WhoCan(uint32_t v, uint32_t at) {
+    const uint32_t any = tree.Named(v, at ? "anyto" : "anyby"), only = tree.Named(v, at ? "onlyto" : "onlyby"), most = any ? any : tree.Named(v, at ? "mostto" : "mostby");
+    std::vector<uint32_t> ks = tree.Listed(v, at ? "alsoto" : "alsoby");
+    if (ks.empty() && any) { return AnyCanBe({v, at, any}); }
+    if (ks.empty() && only) { return AnyCanBe({v, at, only}, true); }
+    if (most || only) { ks.insert(ks.begin(), most ? most : only); }
+    if (ks.empty()) { return 0; }
+    uint32_t all = Plural(ks.back());
+    for (size_t i = ks.size() - 1; i-- > 0;) { all = MkApp(W(CORE(and_)), {Plural(ks[i]), all}); }
+    return MkApp(W(CORE(can)), {at ? MkApp(WordTerm(v), {MkSym(syms.Get("_")), all}) : MkApp(WordTerm(v), {all})});
+  }
+  //Can c (can(eat(a(plant), ...))) be? Yes and no when told or met; else as it's imagined. 0 nothing known of it
+  //How often one of kind k itself, no broader (some animal), was heard at doing v's place
+  static float HeardOf(uint32_t v, uint32_t k, uint32_t at) {
+    std::map<uint32_t, float> got;
+    tree.HeardAt(v, at, got);
+    float n = 0;
+    for (const auto& [x, c] : got) { if (tree.Is(x, k)) { n += c; } }
+    return n;
+  }
+  bool byKind = false;  //the last such answer was only that its kind does: what's known of it itself comes first (a penguin does not fly)
+  //Was anything told of whether the kind t asks of does it (most dogs can not fly)? Then that's all that's known
+  bool SaidOfKind(uint32_t t) const {
+    while (T(t).k == TK::App && Arity(t) == 1 && (IsTagSym(Head(t)) || NodeOf(Head(t)) == CORE(can))) { t = Arg(t, 1); }
+    const uint32_t v = T(t).k == TK::App ? NodeOf(Head(t)) : 0, k = v && Arity(t) ? SaidKind(Arg(t, 1)) : 0;
+    const auto of = [&](auto&& me, uint32_t x) -> bool {
+      if (T(x).k != TK::App) { return false; }
+      if (NodeOf(Head(x)) == v && Arity(x) && SaidKind(Arg(x, 1)) == k) { return true; }
+      for (int i = 1; i <= Arity(x); i++) { if (me(me, Arg(x, i))) { return true; } }
+      return false;
+    };
+    if (!k) { return false; }
+    const auto does = [&](auto&& me, uint32_t x) -> bool { if (T(x).k == TK::Lam) { return me(me, T(x).args[0]); } if (NodeOf(x) == v) { return true; } if (T(x).k != TK::App) { return false; } for (int i = 0; i <= Arity(x); i++) { if (me(me, i ? Arg(x, i) : Head(x))) { return true; } } return false; };
+    for (const SlotEntry& sl : tree.SlotEntries(k, CORE(behavior))) { if (does(does, sl.val)) { return true; } }
+    return std::ranges::any_of(facts, [&](const Fact& f) { return f.generic && f.Heard() && of(of, f.term); });
+  }
+  uint32_t CanDo(uint32_t c) {
+    byKind = false;
+    const uint32_t b = Arg(c, 1), v = NodeOf(Head(b));
+    enum { NEVER, UNLIKELY, OPEN, LIKELY, SURE };
+    int is = SURE;
+    bool any = false, imagines = false;
+    uint32_t why = 0;
+    for (int i = 1; i <= Arity(b); i++) {
+      if (Name(Arg(b, i)) == "_") { continue; }
+      const uint32_t x = Arg(b, i), at = i - 1, k = i <= 2 ? SaidKind(x) : 0;
+      const int can = k ? tree.Applies(v, k, at) : -1;
+      TypeTree::Tie g;
+      if (can == 1) { any = true; continue; }
+      if (can == 0 && tree.Through(k, v, at, g)) { is = std::min(is, (int)OPEN); continue; }
+      if (can == 0 && tree.Told(v, k, at)) { return No(MkApp(Head(c), {Negated(b)})); }
+      const std::vector<uint32_t> also = tree.Listed(v, at ? "alsoto" : "alsoby"), part = tree.Listed(v, at ? "someto" : "someby");
+      const auto under = [&](uint32_t y, bool own) {  //in any of its word's senses: a plant that grows, not one that makes cars
+        for (uint32_t s : k ? tree.SensesOf(tree.Name(k)) : std::vector<uint32_t>{}) { if (const uint32_t n = tree.senses[s].node; tree.nodes[n].live && (own || y != n) && tree.Is(y, n)) { return true; } }
+        return false;
+      };
+      if (std::ranges::any_of(also, [&](uint32_t y) { return under(y, false); }) || std::ranges::any_of(part, [&](uint32_t y) { return under(y, true); })) {  //can a plant eat? some can
+        const Term all = T(b);
+        std::vector<uint32_t> as(all.args.begin() + 1, all.args.end());
+        as[at] = MkApp(W(CORE(some)), {Plural(k)});
+        return Yes(MkApp(Head(c), {MkApp(all.args[0], as)}));
+      }
+      const uint32_t most = tree.OnlyOrMost(v, at);
+      if (k && most && tree.Is(k, most)) {  //a dog: an animal, and heard to; not all of them fly
+        if (HeardOf(v, k, at) > 0) { any = true; is = std::min(is, (int)LIKELY); } else { is = std::min(is, (int)OPEN); }
+        continue;
+      }
+      if (k && (most || Arity(b) == 1) && HeardOf(v, k, at) >= TypeTree::FEWEST) { any = true; is = std::min(is, (int)LIKELY); continue; }  //often heard to be
+      if (!k || !most) { if (!k || Arity(b) == 1) { is = std::min(is, (int)OPEN); } continue; }  //nothing's known of what's there: nothing's against it
+      const Could may = imagined ? imagined(v, k, at, x) : Could();
+      if (may.so) { imagines = any = true; why = why ? why : may.why; is = std::min(is, (int)LIKELY); continue; }
+      is = std::min(is, can == 0 ? (int)UNLIKELY : (int)OPEN);
+    }
+    if (is == UNLIKELY) { return MkApp(W(CORE(no_interjection)), {Probably(Present(MkApp(Head(c), {Negated(b)})))}); }
+    if (!any || is == OPEN) { return 0; }
+    if (is == SURE) { return Yes(c); }
+    byKind = !imagines;
+    const uint32_t may = Probably(Present(c));
+    std::vector<bool> said(ents.size());
+    return MkApp(W(CORE(yes)), {why ? MkApp(W(CORE(because)), {may, Speakable(why, said)}) : may});
+  }
+  uint32_t CanBeQ(uint32_t t) {
+    byKind = false;
     if (Name(Head(t)) != "QUESTION" || Arity(t) != 1) { return 0; }
     uint32_t c = Arg(t, 1);
     if (Name(Head(c)) == "PRESENT" && Arity(c) == 1) { c = Arg(c, 1); }
@@ -6121,21 +6269,11 @@ struct World {
     if (T(b).k == TK::App && Arity(b) <= 2 && tree.IsVerbConcept(NodeOf(Head(b)))) {  //what can be eaten? Any food can be eaten
       for (int i = 1; i <= Arity(b); i++) {
         if (!IsWhat(Arg(b, i)) && NodeOf(Arg(b, i)) != CORE(who)) { continue; }
-        const uint32_t any = tree.Named(NodeOf(Head(b)), i == 1 ? "anyby" : "anyto"), only = tree.Named(NodeOf(Head(b)), i == 1 ? "onlyby" : "onlyto");
-        return any || only ? AnyCanBe({NodeOf(Head(b)), (uint32_t)i - 1, any ? any : only}, !any) : 0;
+        return WhoCan(NodeOf(Head(b)), i - 1);
       }
     }
     if (T(b).k == TK::App && HeadNode(b) != CORE(being) && BranchNodeOf(Head(b)) == CORE(action)) {  //can a stone be eaten? can a book sleep?
-      bool all = true;
-      for (int i = 1; i <= Arity(b); i++) {
-        if (Name(Arg(b, i)) == "_") { continue; }
-        const uint32_t k = i <= 2 ? SaidKind(Arg(b, i)) : 0;
-        const int can = k ? tree.Applies(NodeOf(Head(b)), k, i - 1) : -1;
-        TypeTree::Tie g;
-        if (can == 0 && !tree.Through(k, NodeOf(Head(b)), i - 1, g)) { return No(MkApp(Head(c), {Negated(b)})); }
-        all &= can == 1;
-      }
-      return all ? Yes(c) : 0;
+      return CanDo(c);
     }
     if (T(b).k != TK::App || HeadNode(b) != CORE(being) || Arity(b) != 2) { return 0; }
     const uint32_t a = QualityIn(Arg(b, 2)), k = SaidKind(Arg(b, 1));
@@ -7253,7 +7391,7 @@ struct World {
     if (uint32_t r = MoralQ(t)) { replies.push_back({t, r}); return; }  //what is the moral of the story? (MORALS)
     if (uint32_t r = PurposeCan(t)) { replies.push_back({t, r}); return; }  //can HTML change how web pages look?
     if (uint32_t r = WhenQ(t)) { replies.push_back({t, r}); return; }  //when was the air cold?
-    if (uint32_t r = CanBeQ(t)) { replies.push_back({t, r}); return; }  //can a stone be cold? (WHAT A PROPERTY IS SAID OF)
+    if (uint32_t r = CanBeQ(t); r && !byKind) { replies.push_back({t, r}); return; }  //can a stone be cold? (WHAT A PROPERTY IS SAID OF)
     if (const uint32_t v = CanWhat(t)) { canAsked.insert(v); }  //can a house be thrown? It may ask now
     if (AnswersTie(t) || (!ents[speaker].reference && TellTie(t))) { Review(); return; }  //the air (WHAT GOES WITH IT)
     if (uint32_t r = NeedQ(t)) { replies.push_back({t, r}); return; }  //what do I need to make the text red? (WHAT SERVES)
@@ -7272,6 +7410,7 @@ struct World {
       //if (uint32_t r = Answer(t)) { replies.push_back({t, r}); }
       uint32_t r = Answer(t);
       if (!r || r == DontKnow()) { if (uint32_t e = WillQ(t)) { r = e; } }  //will the wolf eat? what's expected (OUTCOMES)
+      if (!r || r == DontKnow()) { if (const uint32_t c = CanBeQ(t); c && !SaidOfKind(t)) { r = c; } }  //can a dog eat? animals do (WHAT ELSE CAN)
       if (!r && HasWh(t) && !ents[speaker].reference && HeardAny()) { r = DontKnow(); }  //who made the mirror? nothing told says: said so
       if (uint32_t under = 0; !r) { WhichQ(t, under); if (under) { r = DontKnow(); } }  //which languages use wings? none it knows of
       if (r) { replies.push_back({t, r}); }
