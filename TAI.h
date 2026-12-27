@@ -2944,6 +2944,16 @@ struct Tai {
     for (uint32_t n : InBranch(of, tree.Name(b))) { if (const auto it = tree.nodes[n].props.find("wordnet"); it != tree.nodes[n].props.end() && it->second.Has(SynsetId(as))) { return n; } }
     return 0;
   }
+  //Is a definition (its telling words ws) of word the meaning synset s has? They say something alike; loosely, what it says is what's under s
+  //(matter: material, a substance: the physical one, not a concern)
+  bool Alike(const Synset& s, const std::string& word, const std::set<std::string>& ws, bool loose) {
+    bool same = false;
+    for (const std::string& w : Turns(s.gloss, s.pos)) { same |= ws.contains(w); }
+    for (const std::string& w : s.words) { same |= Lower(w) != word && ws.contains(Lower(w)); }
+    for (long h : s.hypers) { for (const std::string& w : wordnet.Read(h, s.pos).words) { same |= ws.contains(Lower(w)); } }
+    if (!same && loose) { for (const std::string& w : ws) { for (const Synset& o : wordnet.Senses(w, s.pos)) { same |= std::ranges::find(o.hypers, s.off) != o.hypers.end(); } } }
+    return same;
+  }
   /* A definition may lead nowhere known: to shout is to utter, to utter to produce, to produce just something done. Then where WordNet
      has the word is worth more (shouting: saying), if that's a concept that says something. 0: it leads somewhere, or WordNet doesn't */
   uint32_t Anchored(const std::string& word, const std::string& text, uint32_t to, uint32_t b, bool first = false) {  //first: it's the first meaning the entry has
@@ -2953,17 +2963,16 @@ struct Tai {
     uint32_t had = to;
     for (; had && !broad(had) && tree.nodes[had].props.contains("from"); had = tree.nodes[had].parent) { far++; }
     if (far == 1 && !broad(to)) { return 0; }
+    for (uint32_t x = to; x && !broad(x); x = tree.nodes[x].parent) { for (const auto& l : tree.nodes[x].also) { if (l.share.All() && tree.IsBase(l.parent)) { return 0; } } }  //a drop, a liquid, a substance: a physical thing
     if (broad(had)) { had = 0; }
     const char pos = b == CORE(noun) ? 'n' : 'v';
     const std::set<std::string> ws = Turns(text, pos);
-    bool one = first && broad(to);  //both have it first, and the definition says nothing of where: the same, whatever words they use (a pig: several mammalian species, a domestic swine)
-    for (const Synset& s : wordnet.Senses(word, pos)) {
-      bool same = one;  //the meaning the definition is of: they say something alike
-      one = false;
-      for (const std::string& w : Turns(s.gloss, pos)) { same |= ws.contains(w); }
-      for (const std::string& w : s.words) { same |= Lower(w) != word && ws.contains(Lower(w)); }
-      for (long h : s.hypers) { for (const std::string& w : wordnet.Read(h, pos).words) { same |= ws.contains(Lower(w)); } }
-      if (!same) { continue; }
+    const bool one = first && broad(to);  //both have it first, and the definition says nothing of where: the same, whatever words they use (a pig: several mammalian species, a domestic swine)
+    const std::vector<Synset> all = wordnet.Senses(word, pos);
+    const auto alike = [&](const Synset& s) { return Alike(s, word, ws, broad(to)); };
+    const bool none = one && std::ranges::none_of(all, alike);
+    for (const Synset& s : all) {
+      if (!alike(s) && !(none && &s == &all[0])) { continue; }
       int steps = 0;
       const uint32_t a = AnchorOf(s, tree.Name(b), &steps);
       if (a && had && (steps >= far || tree.Is(a, had) || tree.Is(had, a))) { break; }  //the definitions got somewhere as near, or it's no other place
@@ -3608,6 +3617,11 @@ struct Tai {
       if (x == "mass" && branch == CORE(noun)) { tree.nodes[n].props["mass"]; }
       if (x == "casual" || x == "formal" || x == "rude") { tree.nodes[n].props["register"].words = {x}; }
     }
+    if (wordnetToo && branch == CORE(noun) && !language) {  //which of WordNet's it is, if it says: SenseOfMade goes by it, not by the word alone
+      const std::set<std::string> ws = Turns(m.text, 'n');
+      for (const Synset& x : wordnet.Senses(e.word, 'n')) { if (Alike(x, e.word, ws, true)) { tree.nodes[n].props["sense"].words = {std::to_string(x.off)}; break; } }
+    }
+    if (wordnetToo && to == CORE(thing) && branch == CORE(noun)) { for (uint32_t b = 1; b < tree.nodes.size(); b++) { if (b != n && tree.nodes[b].live && tree.IsBase(b)) { LinkBase(n, b); } } }  //a substance: a physical thing, no animal
     if (branch == CORE(noun)) { toTell.push_back({e.word, {s.name, m.text}}); }
     if (branch == CORE(action)) {  //to flutter (one's eyelashes or eyes): what it's done to, in brackets
       const size_t a = m.text.find('('), b = m.text.find(')', a == std::string::npos ? a : a + 1);
@@ -3847,6 +3861,7 @@ struct Tai {
     if (madeGen != tree.gen.v) { madeAs.clear(); madeGen = tree.gen.v; }
     if (const auto it = madeAs.find(n); it != madeAs.end()) { return it->second; }
     if (const Prop* p = tree.PropOf(n, "wordnet"); p && tree.nodes[n].props.contains("wordnet")) { for (const std::string& w : p->words) { if (w[0] == 'n') { return std::stol(w.substr(1)); } } }
+    if (const Prop* p = tree.PropOf(n, "sense"); p && tree.nodes[n].props.contains("sense") && !p->words.empty()) { return madeAs[n] = std::stol(p->words[0]); }  //as its definition has it (Put)
     std::string word = tree.Name(n);
     for (char& c : word) { if (c == ' ') { c = '_'; } }
     const std::vector<Synset> ss = wordnet.Senses(word, 'n');
@@ -6640,6 +6655,11 @@ struct Tai {
   //Do words a and b mean the opposite (big, little)? By what the entry either was learned from says, else by WordNet
   bool Opposite(const std::string& a, const std::string& b) {
     for (uint32_t x : tree.SensesOf(a)) { for (uint32_t y : tree.SensesOf(b)) { if (World::Opposites(tree.senses[x].node, tree.senses[y].node)) { return true; } } }
+    return false;
+  }
+  //Are they, and is anything that can be either one or the other (awake, asleep), not neither (hot, cold)? World.h OPPOSITES
+  bool OneOrOther(const std::string& a, const std::string& b) {
+    for (uint32_t x : tree.SensesOf(a)) { for (uint32_t y : tree.SensesOf(b)) { if (World::Opposed(tree.senses[x].node, tree.senses[y].node, true)) { return true; } } }
     return false;
   }
   bool SetProp(const std::string& ref, const std::string& text) {

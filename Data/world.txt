@@ -1161,3 +1161,10 @@ read: the door is not open. is the door closed? => Yes, the door is closed.
 read: the door was open. John closed the door. is the door open? is the door closed? => No, the door is not open. Yes, the door is closed.
 read: John opened the door. is the door closed? is the door open? => No, the door is not closed. Yes, the door is open.
 read: if an animal is not awake, it is quiet. the dog is asleep. is the dog quiet? => Yes, the dog is quiet.
+
+//Any noun before a noun says what it's like (World.h NounBefore, InferLike)
+read: a robber girl laughed. a farmer girl cried. which girl laughed? who cried? did the farmer girl laugh? => The robber girl. The farmer girl. I do not know.
+read: a robber girl laughed. is the girl a robber? => The girl is probably a robber.
+read: robbers steal. a robber girl laughed. does the girl steal? why does the girl steal? => The girl probably steals. The girl probably steals because the girl is a robber girl and most robber girls steal.
+read: a stone house fell. is the house of stone? => Yes, the house is of stone.
+read: a boy saw a stone house and a straw house. the stone house fell. did the straw house fall? which house fell? => I do not know. The stone house.

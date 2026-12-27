@@ -209,13 +209,14 @@ struct Parser {
   }
   //As GoesAt, of an adjective: one whose base is known (Tree.h SaidOf) goes with all that's of it, heard so or not (cold rain); one said
   //of something else doesn't go at all (blunt rain: people are blunt)
+  static constexpr float SETTLED_T = 30;  //as good as heard this often
   static std::pair<float, float> AdjGoes(uint32_t adj, uint32_t k) {
     const uint32_t n = tree.senses[adj].node;
     auto g = tree.GoesAt(n, 0, k);
     int can = tree.Applies(n, k);
     if (TypeTree::Tie t; can == 0 && tree.Through(k, n, 0, t)) { g = tree.GoesAt(n, 0, t.what); can = 1; }  //a cold night: its air
     if (can == 1) { g.first = std::max(g.first, 1.0f); }
-    if (can == 0) { g.first = 0; }
+    if (can == 0) { g.first = 0; g.second = std::max(g.second, SETTLED_T); }  //known, however little was heard of it (warm tears: not someone's warmth)
     return g;
   }
   //The adjective senses in t that have homographs among adjectives (great: goodness, magnitude), combined: items that
@@ -368,6 +369,7 @@ struct Parser {
         if (ax.k == TK::App && ax.args.size() == 3 && terms.Get(ax.args[0]).s && tree.senses[terms.Get(ax.args[0]).s].node == CORE(than)) { other = ax.args[2]; a = ax.args[1]; }
         f += AdjFit(AdjSense(a), x.args[1], other);
       }
+      if (h.k == TK::Sym && h.s && x.args.size() == 2 && tree.BranchNode(tree.senses[h.s].node) == CORE(adjective)) { f -= LessThanRivals(h.s, x.args[1]); }  //warm tears, as tears are warm
     }
     fits[t] = f;
     return f;

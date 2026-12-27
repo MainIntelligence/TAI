@@ -107,6 +107,11 @@ hear the dog is murly. | arrive | opposite little murly => yes
 hear the dog is murly. | arrive | opposite murly small => no
 hear the dog is murly. | arrive | opposite hungry thirsty => no
 hear the dog is murly. | arrive | opposite big small => yes
+hear the dog is murly. | arrive | opposite awake asleep => yes, one or the other
+hear the dog is murly. | arrive | opposite open closed => yes, one or the other
+hear the dog is murly. | arrive | opposite hot cold => yes
+hear the dog is murly. | arrive | opposite easy difficult => no
+hear the dog is murly. | arrive | means John drank the warm water. => drink: drinking > doing; warm: warm > temperature; water: water > thing
 
 //A word known, said as something else, or of something another meaning goes better with (TAI.h ANOTHER MEANING)
 alone | hear John dogged the ball. | arrive | isa dog => dog > animal > thing; dogging > hitting > doing

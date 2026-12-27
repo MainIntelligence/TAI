@@ -725,7 +725,7 @@ struct World {
         const uint32_t k = T(tr).k == TK::Sym && NounBefore(tr) ? NodeOf(tr) : 0;
         if (!k || !tree.Is(k, CORE(person)) || tree.Is(e.kind, k)) { continue; }
         DeriveFeature(id, Present(MkApp(W(CORE(being)), {Ref(id), AKind(e.kind)})), MkApp(W(CORE(being)), {MkSym(syms.Get("_")), AKind(k)}), MkApp(tr, {WordTerm(e.kind)}), {LIKE_LO, LIKE_HI}, {0.9f, 1});
-        const uint32_t is = Present(MkApp(W(CORE(being)), {Ref(id), AKind(e.kind)}));
+        const uint32_t is = Present(MkApp(W(CORE(being)), {Ref(id), MkApp(W(CORE(a)), {MkApp(tr, {WordTerm(e.kind)})})}));  //she is a robber girl
         for (uint32_t key : SlotKeys(k)) {  //what robbers do and have, unless girls don't
           for (const SlotEntry& sl : tree.SlotEntries(k, key)) {
             if (!sl.sure.Believed() || sl.share.lo < TypeTree::DEFAULT_LO || sl.share.None() || (key == CORE(quality) && Relative(NodeOf(sl.val)))) { continue; }
@@ -1315,6 +1315,10 @@ struct World {
     uint32_t c = Arg(t, 1);
     if ((NodeOf(Head(c))) != CORE(being) || Arity(c) != 2) { return false; }
     uint32_t id = RefId(Arg(c, 1)), k = NodeOf(KindWord(Arg(c, 2)));
+    if (id && id < ents.size() && T(Arg(c, 2)).k == TK::App && Arity(Arg(c, 2)) == 1 && Definiteness(Head(Arg(c, 2))) == 'i') {  //a robber girl: a girl, and what was said of her
+      const Desc d = Describe(Arg(Arg(c, 2), 1));
+      if (d.kind && !d.traits.empty() && std::ranges::all_of(d.traits, [&](uint32_t x) { return NounBefore(x) && HasTrait(ents[id].traits, x); }) && ents[id].kind && tree.Is(ents[id].kind, d.kind) && !DenyOf(id)) { return true; }
+    }
     //return id && id < ents.size() && k && ents[id].kind && tree.Is(ents[id].kind, k) && !DenyOf(id);  //a fake knife isn't one
     return id && id < ents.size() && k && !Relative(k) && ents[id].kind && tree.Is(ents[id].kind, k) && !DenyOf(id);  //a fake knife isn't one; dogs are big isn't this dog (MEASURES)
   }

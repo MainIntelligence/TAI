@@ -781,7 +781,7 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
       }
       else if (what == "hear") { for (const std::string& r : m.Reply(with)) { got += (got.empty() ? "" : " ") + r; } }
       else if (what == "whymeant") { m.Settle(); for (const std::string& x : m.WhyMeant(with)) { got += (got.empty() ? "" : "; ") + x; } }
-      else if (what == "opposite") { std::stringstream ss(with); std::string a, b; ss >> a >> b; got = m.Opposite(a, b) ? "yes" : "no"; }
+      else if (what == "opposite") { std::stringstream ss(with); std::string a, b; ss >> a >> b; got = m.OneOrOther(a, b) ? "yes, one or the other" : m.Opposite(a, b) ? "yes" : "no"; }
       else if (what == "arrive") { for (const std::string& r : m.Settle()) { got += (got.empty() ? "" : " ") + r; } }
       else if (what == "isa") { std::string why; const std::vector<uint32_t> ns = m.Senses(with); for (uint32_t x : ns) { got += got.empty() ? "" : "; "; for (uint32_t q = tree.senses[x].node, k = 0; q && k < 3; q = tree.nodes[q].parent, k++) { got += (k ? " > " : "") + tree.Name(q); } } if (got.empty()) { got = "nothing"; } }
       else if (what == "world") { got = m.Recount(); }

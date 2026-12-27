@@ -64,7 +64,7 @@ category SINGVP:    Sing|subj:NP                    //an -ing verb phrase: eatin
 thing             N                     $
 //A thing before a thing says what kind it is: the snow queen, the apple tree, a mother duck => snow(queen). Rarer than
 //either alone, so the dog cats chase is still a dog that cats chase
-thing             N|mod:N       @0.2    \n.$(n)
+thing             N|mod:N       @0.35   \n.$(n)
 name              NP                    $
 //A name after a noun phrase says who it is (my kitten Jimmy, the pig Babe): the same referent, named
 name        NP|appos:NP       @0.3      \n.APPOS(n, $)
