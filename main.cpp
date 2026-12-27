@@ -2319,6 +2319,7 @@ int main(int argc, char** argv) {
       tai.Reply(argv[++i]);
       tai.Settle();
       for (const std::string& l : tai.WhyMeant(w)) { std::cout << l << "\n"; }
+      if (tai.WhyMeant(w).empty()) { std::cout << "no entry of " << w << " was weighed" << (tai.err.empty() ? " (known already, unreachable, or not found)" : ": " + tai.err) << "\n"; }
       if (i + 1 == argc) { return 0; }
     }
     else if (a == "-narrowed" && i + 1 < argc) {  //-narrowed TEXT: words placed better by what TEXT tells

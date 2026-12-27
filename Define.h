@@ -263,10 +263,34 @@ struct Use {
   int objects = -1;                          //a verb's: 0 none, 1 one
   bool clause = false;                       //a verb's: said with a clause (she screamed that a bear was coming)
   bool again = false;                        //known, but not so (TAI.h ANOTHER MEANING)
+  std::string itself;                        //the word
+  uint32_t kind = 0;                         //what kind of thing its first meaning is
+  bool told = false;                         //...or it was told so, not only what's been heard there so far (few things have: a nest is built too)
+  bool before = false;                       //said of a noun: an adjective, or a noun as one (animal tissue)
+  std::vector<uint32_t> said;                //adjectives said of it: soft
+  int count = -1;                            //one or some counted (a cold, colds) 1, none said (blue with cold) 0, can't tell (the cold) -1
+
+  //How word is used in a definition it's what the definition turns on: the soft tissue of the body
+  void Around(const std::string& text, const std::string& word) {
+    const std::vector<std::string> ws = Gist::Words(text, false);
+    size_t at = 0;
+    std::string b;
+    while (at < ws.size() && Gist::Low(ws[at]) != word && std::ranges::none_of(lex.Analyze(Gist::Low(ws[at])), [&](const Analysis& a) { return a.lemma == word; })) { at++; }
+    if (at == ws.size()) { return; }
+    if (Gist::Low(ws[at]) != word) { count = 1; }  //waters
+    for (size_t i = at; i-- > 0 && ws[i] != ",";) {
+      if (Gist::In(ws[i], CORE(determiner))) { if (Definite(ws[i]) == 0) { count = 1; } return; }
+      if (Gist::In(ws[i], CORE(preposition)) || Gist::In(ws[i], CORE(conjunction))) { break; }
+      for (uint32_t n : Gist::Nodes(ws[i], CORE(adjective), b)) { said.push_back(n); }
+    }
+  }
+  //A determiner that counts one (a): 0, else (the, any, his) 1
+  static int Definite(const std::string& w) { return std::ranges::any_of(tree.WordSenses(Gist::Low(w), language), [](uint32_t s) { return tree.senses[s].node == CORE(a); }) ? 0 : 1; }
 
   static Use Of(const Reading& r, const std::set<std::string>& names) {
     Use u;
     for (uint32_t t : r.terms) { Context::Concepts(t, u.with); u.Look(t, 0, 0, false, names); }
+    if (u.count == 2) { u.count = -1; }  //the: either
     return u;
   }
   void Look(uint32_t t, uint32_t over, int slot, bool clause, const std::set<std::string>& names) {
@@ -283,8 +307,8 @@ struct Use {
     if (x.k == TK::Sym) {
       if (!is(t)) { return; }
       const uint32_t v = over && terms.Get(over).k == TK::Sym ? Context::NodeOf(terms.Get(over).s) : 0;
-      if (part.empty()) { part = v && v == CORE(being) && slot == 1 ? "adjective" : "noun"; }
-      if (const auto* ex = v && part == "noun" ? tree.Expect(v) : nullptr; ex && slot < (int)ex->size() && !(*ex)[slot].empty()) { wants.push_back((*ex)[slot]); firm |= tree.IsVerbConcept(v) && slot < 2 && tree.OnlyOrMost(v, slot); }
+      if (part.empty()) { part = v && v == CORE(being) && slot == 1 ? "adjective" : "noun"; if (part == "noun" && count < 0) { count = 0; } }
+      if (const auto* ex = v && part == "noun" ? tree.Expect(v) : nullptr; ex && slot < (int)ex->size() && !(*ex)[slot].empty()) { wants.push_back((*ex)[slot]); firm |= tree.IsVerbConcept(v) && slot < 2 && tree.OnlyOrMost(v, slot); told |= tree.Told(v); }
       return;
     }
     if (x.k != TK::App) { return; }
@@ -292,11 +316,23 @@ struct Use {
     const uint32_t br = n ? tree.BranchNode(n) : 0;
     const std::string tag = terms.Get(x.args[0]).k == TK::Sym ? syms.Name(terms.Get(x.args[0]).v) : "";
     const bool tense = !n && tag.size() > 1 && std::ranges::all_of(tag, [](unsigned char c) { return std::isupper(c) || c == '_'; }) && tag != "PLURAL";
+    const auto bare = [&](uint32_t in) {  //past the adjectives: a male zorp
+      while (terms.Get(in).k == TK::App && terms.Get(in).args.size() == 2) { const Term h = terms.Get(terms.Get(in).args[0]); if (h.k != TK::Sym || !h.s || tree.BranchNode(tree.senses[h.s].node) != CORE(adjective)) { break; } in = terms.Get(in).args[1]; }
+      return in;
+    };
+    if (x.args.size() == 2 && br != CORE(adjective) && is(bare(x.args[1]))) {
+      if (n == CORE(a) || tag == "PLURAL") { count = 1; } else if (br == CORE(determiner) && count < 0) { count = 2; }
+    }
+    if (br == CORE(adjective) && x.args.size() == 2) {  //a soft zorp, a soft old zorp
+      uint32_t in = x.args[1];  //soft old zorps
+      while (terms.Get(in).k == TK::App && terms.Get(in).args.size() == 2) { in = terms.Get(in).args[1]; }
+      if (is(in) && std::ranges::find(said, n) == said.end()) { said.push_back(n); }
+    }
     if (is(x.args[0])) {
       const auto told = [&](uint32_t a) { const Term y = terms.Get(a); if (y.k != TK::App || y.args.size() != 2 || terms.Get(y.args[0]).k != TK::Sym) { return false; } const std::string g = syms.Name(terms.Get(y.args[0]).v); return g == "PAST" || g == "PRESENT" || g == "FUTURE"; };
       if (x.args.size() > 2 && told(x.args.back())) { this->clause = true; }
       if (clause || x.args.size() > 2) { if (part.empty()) { part = "action"; objects = this->clause ? -1 : (int)x.args.size() - 2; } }
-      else if (part.empty()) { part = "adjective"; }
+      else if (part.empty()) { part = "adjective"; before = true; }
     }
     if (br == CORE(action) || (clause && !tense)) { for (size_t i = 1; i < x.args.size(); i++) { Look(x.args[i], x.args[0], (int)i - 1, false, names); } return; }
     if ((br == CORE(determiner) || tag == "PLURAL") && x.args.size() == 2 && over && terms.Get(over).k == TK::Sym && Context::NodeOf(terms.Get(over).s) == CORE(being) && slot == 1) { over = 0; }  //is a zorp, are zorps: a thing

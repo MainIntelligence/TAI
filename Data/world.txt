@@ -1187,5 +1187,19 @@ read: John is tall. John is short now. is John tall? => No, John is not tall.
 read: the door is open. Mary left. the door is closed. is the door open? => No, the door is not open.
 read: [John] the dog is asleep. [Mary] the dog is awake now. is the dog asleep? => No, the dog is not asleep.
 read: John is asleep. John is awake now. John is asleep again. is John still asleep? is John awake now? => Yes, John is asleep. No, John is not awake.
+//Today, currently: changed too. What's had, or felt about someone, lasts longer: till a word says so, or something happens to one of the two (HOLDING)
+reply: John is asleep. John is awake today. is John asleep? => No, John is not asleep.
+reply: John has a dog. John does not have a dog now. does John have a dog? => No, John does not have a dog.
+reply: John has a dog. Mary left. John has no dog. does John have a dog? => I do not know.
+reply: John likes Mary. Anne left. John does not like Mary. does John like Mary? => I do not know.
+reply: John likes Mary. Mary hit John. John does not like Mary. does John like Mary? did John like Mary? => No, John does not like Mary. Yes, John liked Mary.
+//Giving, selling, losing and stealing
+reply: John has a dog. John gave the dog to Mary. who has the dog? does John have the dog? => Mary. No, John does not have the dog.
+reply: John has a dog. John gave the dog to Mary. why does Mary have the dog? => Mary has the dog because John gave Mary the dog.
+reply: John has a dog. John gave the dog to Mary. Mary gave the dog to Anne. who has the dog? => Anne.
+reply: John has a dog. Mary stole the dog. does John have the dog? does Mary have the dog? => No, John does not have the dog. Yes, Mary has the dog.
+reply: John lost the key. John has the key now. does John have the key? => Yes, John has the key.
+reply: Mary gave John a book. does John have a book? => Yes, John has a book.
+goals: the house is hot. Mary left. the house is cold. => 
 read: John is asleep. John is awake. John is not asleep. is John asleep? is John awake? => No, John is not asleep. Yes, John is awake.
 read: John is asleep. John is awake. John is asleep. is John awake? => No, John is not awake.

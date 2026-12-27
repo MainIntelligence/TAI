@@ -816,18 +816,19 @@ struct World {
     return MkApp(Head(in), {MkApp(Head(t), {no ? MkApp(no, {Arg(in, 1)}) : Arg(in, 1)})});
   }
   static bool Passing(uint32_t q) {
-    static std::map<uint32_t, bool> had;
+    static std::map<std::pair<uint32_t, std::string>, bool> had;  //by name too: a number may come to be another's
     static uint64_t gen = 0;
     if (gen != tree.gen.v) { had.clear(); gen = tree.gen.v; }
-    if (const auto it = had.find(q); it != had.end()) { return it->second; }
-    bool& out = had[q] = false;
+    const std::pair<uint32_t, std::string> me{q, tree.Name(q)};
+    if (const auto it = had.find(me); it != had.end()) { return it->second; }
+    bool& out = had[me] = false;
     for (uint32_t p = q; p; p = tree.nodes[p].parent) { if (tree.Flag(p, "passing")) { return out = true; } }
     if (tree.PropOf(q, "seeks") || Leaving(q)) { return out = true; }
-    for (const Opposite1& o : Opposing(q)) { if (o.absolute && Passing(o.node)) { return had[q] = true; } }  //awake, as asleep is
+    for (const Opposite1& o : Opposing(q)) { if (o.absolute && Passing(o.node)) { return had[me] = true; } }  //awake, as asleep is
     for (const std::string& w : Spellings(q)) {
       const std::vector<Synset> ss = wordnet.Senses(w, 'a');
       if (ss.empty()) { continue; }
-      if (ss[0].gloss.substr(0, ss[0].gloss.find('"')).contains("a state of")) { return had[q] = true; }  //asleep: in a state of sleep
+      if (ss[0].gloss.substr(0, ss[0].gloss.find('"')).contains("a state of")) { return had[me] = true; }  //asleep: in a state of sleep
       for (const Synset::Ptr& l : ss[0].ptrs) {  //its noun: hunger, sleepiness
         if ((l.sym != "+" && l.sym != "=") || l.pos != 'n') { continue; }
         long off = l.off;
@@ -866,6 +867,87 @@ struct World {
   bool Since(const Fact& f) const {
     return std::ranges::any_of(facts, [&](const Fact& e) { return !e.generic && e.Heard() && e.line == f.line && e.when > f.when && Happens(e.term); });
   }
+  /* HOLDING: what someone has, or feels about someone (likes her), lasts longer than a passing state: it's changed by a word (now), or by
+     something that happened since to either of the two (Mary hit John. John doesn't like Mary), not by just anything */
+  static uint32_t Holding(uint32_t t) {  //PRESENT(have(@3, @4)): its clause, 0 if it's not one
+    const uint32_t c = Name(Head(t)) == "PRESENT" && Arity(t) == 1 ? Arg(t, 1) : 0, v = c && T(c).k == TK::App && Arity(c) == 2 && RefId(Arg(c, 1)) ? NodeOf(Head(c)) : 0;
+    return v && v != CORE(being) && tree.IsVerbConcept(v) && tree.Flag(v, "state") ? c : 0;
+  }
+  bool Touched(const Fact& f) const {
+    const uint32_t c = Holding(f.term), x = c ? RefId(Arg(c, 1)) : 0, y = c ? RefId(Arg(c, 2)) : 0;
+    return c && std::ranges::any_of(facts, [&](const Fact& e) { return !e.generic && e.Heard() && e.line == f.line && e.when > f.when && Happens(e.term) && (Speaks(e.term, x) || (y && Speaks(e.term, y))); });
+  }
+  static bool Speaks(uint32_t t, uint32_t id) {  //is id in t?
+    if (RefId(t) == id) { return true; }
+    if (T(t).k != TK::App) { return false; }
+    for (int i = 1; i <= Arity(t); i++) { if (Speaks(Arg(t, i), id)) { return true; } }
+    return false;
+  }
+  //Is denied clause r (have(@3, a(dog))) what's told in f (have(@3, @4), @4 a dog)?
+  bool Denies(uint32_t r, uint32_t f) const {
+    const uint32_t a = Holding(r), b = Holding(f), id = a && b ? RefId(Arg(b, 2)) : 0;
+    if (!id || Head(a) != Head(b) || Arg(a, 1) != Arg(b, 1)) { return false; }
+    const uint32_t y = RefId(Arg(a, 2));
+    if (y == id) { return true; }
+    if (y && (ents[y].name || ents[y].kind != ents[id].kind || std::ranges::any_of(facts, [&](const Fact& e) { return Speaks(e.term, y); }))) { return false; }  //another; but a dog, not told of yet, is any
+    const uint32_t k = y ? ents[y].kind : NodeOf(KindWord(Arg(a, 2)));
+    return k && ents[id].kind && tree.Is(ents[id].kind, k) && (y || Arity(Arg(a, 2)) < 2);
+  }
+  //What f says was so, and isn't now
+  void Was(Fact& f) {
+    f.term = MkApp(MkSym(syms.Get("PAST")), {Arg(f.term, 1)});
+    f.words.clear();
+    f.heardAs = 0;
+  }
+  /* Giving, selling and losing leave their doer without what they gave (the dictionary's parts), buying and stealing leave theirs with it
+     (gains), and whoever it's given or sold to: each thing's last such event says who has it now, unless they were told of after */
+  void Parted(uint32_t r) {
+    bool neg = false;
+    const uint32_t c = VerbClause(Event(r, neg, neg)), v = c && Arity(c) >= 2 ? NodeOf(Head(c)) : 0, x = v ? RefId(Arg(c, 1)) : 0, y = v ? RefId(Arg(c, 2)) : 0;
+    if (neg || !x || !y || !(tree.Flag(v, "parts") || tree.Flag(v, "gains"))) { return; }
+    for (Fact& f : facts) {
+      const uint32_t h = f.generic || !f.Heard() || f.line != line ? 0 : Holding(f.term);
+      if (h && NodeOf(Head(h)) == CORE(having) && RefId(Arg(h, 2)) == y && f.sure.Believed() && (tree.Flag(v, "gains") ? RefId(Arg(h, 1)) != x : RefId(Arg(h, 1)) == x)) { Was(f); }
+    }
+  }
+  void InferHolding() {
+    std::map<uint32_t, const Fact*> lastOf;  //thing => what last changed whose it is
+    std::map<uint32_t, int> toldAt;          //...and when it was last told someone has it
+    for (const Fact& f : facts) {
+      bool neg = false;
+      if (f.generic || !f.Heard() || f.hedge > 0 || Name(Head(f.term)) == "FUTURE") { continue; }
+      const uint32_t h = std::ranges::any_of(f.just, [](const Just& j) { return !j.against; }) ? Holding(f.term) : 0;  //not by how sure it is: that's weighed after this
+      if (h && NodeOf(Head(h)) == CORE(having)) { if (const uint32_t y = RefId(Arg(h, 2))) { toldAt[y] = std::max(toldAt[y], (int)f.when); } continue; }
+      if (!f.sure.Believed()) { continue; }
+      const uint32_t c = VerbClause(Event(f.term, neg, neg)), v = c && Arity(c) >= 2 ? NodeOf(Head(c)) : 0, y = v && RefId(Arg(c, 1)) ? RefId(Arg(c, 2)) : 0;
+      if (neg || !y || Name(Head(f.term)) != "PAST" || !(tree.Flag(v, "parts") || tree.Flag(v, "gains"))) { continue; }
+      const Fact*& l = lastOf[y];
+      if (!l || l->when < f.when) { l = &f; }
+    }
+    struct Now1 { uint32_t who, thing; bool has; uint32_t by; };
+    std::vector<Now1> now1;
+    for (const auto& [y, f] : lastOf) {
+      if (!f || toldAt[y] > (int)f->when) { continue; }
+      bool neg = false;
+      const uint32_t c = VerbClause(Event(f->term, neg, neg)), v = NodeOf(Head(c));
+      const bool parts = tree.Flag(v, "parts");
+      now1.push_back({RefId(Arg(c, 1)), y, !parts, f->term});
+      const uint32_t to = parts && Arity(c) >= 3 ? Arg(c, 3) : 0;
+      if (const uint32_t z = to && T(to).k == TK::App && Arity(to) == 1 ? RefId(Arg(to, 1)) : 0) { now1.push_back({z, y, true, f->term}); }
+      if (!parts) {  //stolen: whoever had it hasn't
+        for (const Fact& o : facts) {
+          const uint32_t h = o.generic || !o.Heard() || Name(Head(o.term)) != "PAST" ? 0 : Arg(o.term, 1);
+          if (h && T(h).k == TK::App && Arity(h) == 2 && NodeOf(Head(h)) == CORE(having) && RefId(Arg(h, 2)) == y && RefId(Arg(h, 1)) && RefId(Arg(h, 1)) != RefId(Arg(c, 1))) { now1.push_back({RefId(Arg(h, 1)), y, false, f->term}); }
+        }
+      }
+    }
+    for (const Now1& n : now1) {
+      Reason r;
+      r.premises = {n.by};
+      r.against = !n.has;
+      Derive(Present(MkApp(W(CORE(having)), {Ref(n.who), Ref(n.thing)})), r, false);
+    }
+  }
   //State r (neg: denied) is told now: what can't be so with it was so, or it's a contradiction (CHANGING)
   void Supersede(uint32_t r, bool neg = false) {
     uint32_t who = 0, w = 0;
@@ -876,11 +958,12 @@ struct World {
       const Fact& f = facts[i];
       if (f.generic || !f.Heard() || f.line != line || Name(Head(f.term)) != "PRESENT") { continue; }
       if (const uint32_t o = neg && y && f.ask && SaidBy(f, speaker) ? StateOf(f.term, w) : 0; o && w == who && Opposed(y, o, true)) { Evidence(facts[i], speaker, false); continue; }  //asked which, not asleep: awake
-      const bool same = f.term == r && (neg ? f.sure.Believed() : f.sure.Doubted());
+      const bool same = (f.term == r && (neg ? f.sure.Believed() : f.sure.Doubted())) || (neg && f.sure.Believed() && Denies(r, f.term));
       const uint32_t o = !same && !neg && y ? StateOf(f.term, w) : 0;
       const bool against = o && w == who && (f.sure.Believed() || f.ask) && Clashes(Arg(Arg(f.term, 1), 2), Arg(Arg(r, 1), 2));
       if (!same && !against) { continue; }
-      if (!changing && !(ForNow(f.term) && Since(f))) {
+      if (!changing && !(ForNow(f.term) && Since(f)) && !Touched(f)) {
+        if (same && f.term != r && SaidBy(f, speaker)) { Evidence(facts[i], speaker, true); }  //has a dog, has no dog: which?
         if (against && SaidBy(f, speaker)) { Evidence(facts[i], speaker, true); clashing |= !f.ask; }  //said both: which? (f asked about: this answers it)
         continue;
       }
@@ -1462,6 +1545,7 @@ struct World {
     for (int i = 0; i < opined.size(); i++) { Derive(opined[i].first, opined[i].second, false); }  //its own opinions (OPINIONS)
     InferLike();       //a robber girl: likely a robber
     InferOpposites();  //not asleep: awake (OPPOSITES)
+    InferHolding();    //gave it to her: she has it (HOLDING)
     InferIndirect();  //a cold night: the air was cold during it (WHAT A PROPERTY IS SAID OF)
     for (int id = FIRST_THING; id < ents.size(); id++) {  //one of a kind does what its kind does: Tweety flies, has wings
       const Entity& e = ents[id];
@@ -1959,6 +2043,7 @@ struct World {
     r = generic ? Learned(r) : Resolve(r);
     if (!generic && retold >= 0 && line == retold && !ents[speaker].reference) { r = Retold(r); }  //a story told again: its referents the first telling's (LIFE)
     clashing = false;
+    if (!generic && !ents[speaker].reference && !neg) { Parted(r); }  //gave it away: had it (HOLDING)
     if (!generic && !ents[speaker].reference) { Supersede(r, neg); }  //awake now: it was asleep (CHANGING)
     Fact* f = nullptr;
     for (Fact& o : facts) { if (o.term == r) { f = &o; } }
@@ -2020,6 +2105,10 @@ struct World {
     for (const Fact& f : facts) {
       std::map<uint32_t, uint32_t> b;
       if (!f.generic && f.Heard() && Unify(pat, f.term, b)) { return &f; }
+    }
+    for (const Fact& f : facts) {  //has John a book? Mary gave him one
+      std::map<uint32_t, uint32_t> b;
+      if (!f.generic && !f.Heard() && f.sure.Believed() && Holding(f.term) && Unify(pat, f.term, b)) { return &f; }
     }
     return nullptr;
   }
@@ -4689,6 +4778,18 @@ struct World {
       }
       if (held) { return (held > 0) != neg ? MkApp(W(CORE(yes)), {neg ? Negated(in) : in}) : MkApp(W(CORE(no_interjection)), {neg ? in : Negated(in)}); }
       return 0;
+    }
+    if (Arity(c) == 2 && NodeOf(Head(c)) == CORE(having) && NodeOf(Arg(c, 1)) == CORE(who) && Name(Head(in)) == "PRESENT" && !neg) {  //who has the dog? whoever it was given to (HOLDING)
+      std::vector<uint32_t> whos;
+      bool worked = false;
+      for (const Fact& f : facts) {
+        const uint32_t h = f.generic || !f.sure.Believed() ? 0 : Holding(f.term);
+        uint32_t rest = 0;
+        if (!h || NodeOf(Head(h)) != CORE(having) || !RefId(Arg(h, 2)) || !ArgFits(Arg(c, 2), Arg(h, 2), rest)) { continue; }
+        whos.push_back(Arg(h, 1));
+        worked |= !f.Heard();
+      }
+      if (worked) { return Speakable(whos.size() > 1 ? And(whos) : whos[0], said); }
     }
     if (Arity(c) == 2 && NodeOf(Head(c)) == CORE(finding) && Name(Head(in)) == "PAST" && !HasWh(in)) {  //did Gerda find Kay? she went looking for him, and then they were together
       std::vector<bool> said2(ents.size(), true);
@@ -11807,6 +11908,7 @@ struct World {
     if (!n) { return 0; }
     const Prop* p = tree.PropOf(n, "seeks");
     if (!p || p->words.empty() || p->words[0] == "no") { return 0; }
+    if (who < ents.size() && ents[who].kind && !ents[who].name && !Living(ents[who].kind)) { return 0; }  //a cold house wants nothing
     std::vector<uint32_t> as{Ref(who)};
     for (size_t i = 1; i < p->words.size(); i++) {  //warm: beside cold on its scale
       std::string err;

@@ -104,6 +104,7 @@ struct Meant {
   std::vector<std::string> names;    //names in it that aren't words: Canis lupus
   std::vector<std::string> examples; //sentences it's said in
   std::vector<std::string> against;  //words that mean the opposite
+  std::vector<std::string> alike;    //...and the same
   bool whole = true;                 //nothing in it was left unread
   int deep = 1;                      //2: a sort of what the one of 1 before it means (##)
   bool full = false;                 //no word before it is shortened for it: le hérisson, not l'hérisson
@@ -167,7 +168,7 @@ struct Source1 {
       else if (what == "tag") { std::stringstream ss(of); for (std::string w; std::getline(ss, w, ',');) { tags[Trim(w)] = v; } }
       else if (what == "gender") { std::stringstream ss(of); for (std::string w; std::getline(ss, w, ',');) { genders[Trim(w)] = v; } }
       else if (what == "label") {
-        if (!std::set<std::string>{"types", "mass", "casual", "formal", "rude", "old", "plain", "apart"}.contains(Words(v).empty() ? "" : Words(v)[0])) { return bad("a label can't " + v); }
+        if (!std::set<std::string>{"types", "mass", "count", "casual", "formal", "rude", "old", "plain", "apart"}.contains(Words(v).empty() ? "" : Words(v)[0])) { return bad("a label can't " + v); }
         std::stringstream ss(of);
         for (std::string w; std::getline(ss, w, ',');) { labels[Trim(w)] = v; }
       }
@@ -177,7 +178,7 @@ struct Source1 {
         m.with = Words(v);
         m.doing = m.with[0];
         m.with.erase(m.with.begin());
-        if (!std::set<std::string>{"say", "name", "label", "form", "same", "sound", "by", "example", "against", "nothing", "head", "sense", "render", "more", "aside", "full"}.contains(m.doing)) { return bad("a mark can't " + m.doing); }
+        if (!std::set<std::string>{"say", "name", "label", "form", "same", "sound", "by", "example", "against", "alike", "nothing", "head", "sense", "render", "more", "aside", "full"}.contains(m.doing)) { return bad("a mark can't " + m.doing); }
         if (of == ",") { marks[of] = m; continue; }  //a comma that's there if you like
         std::stringstream ss(of);
         for (std::string w; std::getline(ss, w, ',');) { marks[Trim(w)] = m; }
@@ -370,6 +371,9 @@ struct Source1 {
     else if (k.doing == "against" && m) {  //Thesaurus:big is a page, not a word
       for (const std::string& x : g.From(k.with[0])) { if (const std::string w = one(x.substr(0, x.find('<'))); Askable(w) && m->against.size() < EXAMPLES) { m->against.push_back(w); } }
     }
+    else if (k.doing == "alike" && m) {
+      for (const std::string& x : g.From(k.with[0])) { if (const std::string w = one(x.substr(0, x.find('<'))); Askable(w) && m->alike.size() < EXAMPLES) { m->alike.push_back(w); } }
+    }
     else if (k.doing == "label" && m) {
       for (const std::string& x : g.From(k.with[0])) { if (const std::string l = one(x); !l.empty() && l != "_" && l != "and" && l != "or" && l != ";" && l != ",") { m->labels.push_back(l); } }
     }
@@ -540,6 +544,7 @@ struct Source1 {
         Plain(l.substr(l.find_first_not_of('#') + 1), &m, nullptr);
         for (const std::string& x : m.examples) { e.means.back().examples.push_back(x); }
         for (const std::string& x : m.against) { e.means.back().against.push_back(x); }
+        for (const std::string& x : m.alike) { e.means.back().alike.push_back(x); }
       }
     }
   }
