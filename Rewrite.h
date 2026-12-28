@@ -1,4 +1,5 @@
 #pragma once
+#include "Common.h"
 #include <algorithm>
 #include <fstream>
 #include <functional>
@@ -564,7 +565,7 @@ struct Reducer {
   /* Every rule used, cited or not (the number algebra's rules aren't cited in steps, a merge isn't a step's rule):
      in the order first used, for whoever says why (Math.h proofs: ByRules) */
   std::vector<const Rule*> used;
-  void Use(const Rule* r) { if (r && std::ranges::find(used, r) == used.end()) { used.push_back(r); } }
+  void Use(const Rule* r) { if (r && !IsIn(r, used)) { used.push_back(r); } }
   //A bag's operands put in order, counted and merged; true if it changed
   std::vector<std::string> cites;  //what a bag step used
   //A rule cited for what it did at: of at's kind (the commutativity of + on matrices isn't why numbers were swapped)
@@ -579,7 +580,7 @@ struct Reducer {
       if (r->from == "background") { return; }
       if (!CitesFor(*r, at)) { continue; }
       std::string c = Cite(*r);
-      if (std::ranges::find(cites, c) == cites.end()) { cites.push_back(c); }
+      AddNew(cites, c);
       return;
     }
   }
@@ -590,7 +591,7 @@ struct Reducer {
       if (!PropertyOf(*r, &o, &x).starts_with(prop) || o != op || !(x == el) || !CitesFor(*r, at)) { continue; }
       if (r->from == "background") { return; }
       std::string c = Cite(*r);
-      if (std::ranges::find(cites, c) == cites.end()) { cites.push_back(c); }
+      AddNew(cites, c);
       return;
     }
   }
@@ -651,7 +652,7 @@ struct Reducer {
             if (!Lit(c)) { continue; }
           }
           //for (const Rule* r : AllRules()) { if (r->from != "background" && Merges().size() && PropertyOf(*r).empty() && r->lhs.op == m.f) { cites.push_back(Cite(*r)); break; } }
-          if (!m.why.empty() && std::ranges::find(cites, m.why) == cites.end()) { cites.push_back(m.why); }
+          if (!m.why.empty() && !IsIn(m.why, cites)) { cites.push_back(m.why); }
           Use(m.rule);
           ys[i] = Join(m, xi, c);
           ys.erase(ys.begin() + j);
@@ -729,8 +730,8 @@ struct Reducer {
       return true;
     }
     cites.clear();
-    if (Chain(e)) { std::string w; for (const std::string& c : cites) { w += (w.empty() ? "" : "; ") + c; } Note(whole, at, nullptr, false, w); return true; }
-    if (Bag(e)) { std::string w; for (const std::string& c : cites) { w += (w.empty() ? "" : "; ") + c; } Note(whole, at, nullptr, false, w); return true; }
+    if (Chain(e)) { std::string w; for (const std::string& c : cites) { w += Sep(w, "; ") + c; } Note(whole, at, nullptr, false, w); return true; }
+    if (Bag(e)) { std::string w; for (const std::string& c : cites) { w += Sep(w, "; ") + c; } Note(whole, at, nullptr, false, w); return true; }
     bool bag = e.a.size() == 2 && IsBag(e.op, e), chain = !bag && IsChain(e.op, e);
     for (const Rule* r : AllRules()) {
       std::string prop = PropertyOf(*r);
@@ -1120,8 +1121,8 @@ inline Discovery Explore(const std::string& kind, const std::vector<std::string>
     std::vector<std::string> seenK, seenN;
     std::function<void(const Ex&)> walk = [&](const Ex& x) {
       if (x.IsVar()) {
-        auto& s = std::ranges::find(kvars, x.name) != kvars.end() ? seenK : seenN;
-        if (std::ranges::find(s, x.name) == s.end()) { s.push_back(x.name); }
+        auto& s = IsIn(x.name, kvars) ? seenK : seenN;
+        AddNew(s, x.name);
       }
       for (const Ex& y : x.a) { walk(y); }
     };
@@ -1144,7 +1145,7 @@ inline Discovery Explore(const std::string& kind, const std::vector<std::string>
     if (it == classes.end() && same && !lets.empty() && !Lit(last[0])) {
       std::string c = ConstantName(last[0], out.constants.size() + 1);
       Ex t2 = t;  //the same with its letters others: u => w
-      for (const std::string& l : lets) { t2 = SubstVar(t2, l, Ex::Var(std::ranges::find(kvars, l) != kvars.end() ? "w" : "j")); }
+      for (const std::string& l : lets) { t2 = SubstVar(t2, l, Ex::Var(IsIn(l, kvars) ? "w" : "j")); }
       std::vector<std::string> steps;
       if (!(t2 == t) && prove(t, t2, steps)) {
         out.constants[c] = kind;
@@ -1153,7 +1154,7 @@ inline Discovery Explore(const std::string& kind, const std::vector<std::string>
           Ex m = t;
           int z = 0;
           for (const std::string& l : lets) {
-            bool k = std::ranges::find(kvars, l) != kvars.end();
+            bool k = IsIn(l, kvars);
             std::string fresh = (k ? "ζ" : "η") + Utf8(0x2080 + ++z);
             if (k) { letterKinds[fresh] = kind; }
             m = SubstVar(m, l, Ex::Var(fresh));
@@ -1166,7 +1167,7 @@ inline Discovery Explore(const std::string& kind, const std::vector<std::string>
         r.lhs = t;
         r.rhs = Ex::Var(c);
         r.metas = lets;
-        for (const std::string& m : lets) { r.kinds[m] = std::ranges::find(kvars, m) != kvars.end() ? kind : "number"; }
+        for (const std::string& m : lets) { r.kinds[m] = IsIn(m, kvars) ? kind : "number"; }
         r.from = "proved";
         //r.name = "the same for every " + std::string(std::ranges::find(kvars, *lets.begin()) != kvars.end() ? kind : "number") + ": call it " + c;
         r.name = "the " + kind + " " + c + " that " + WriteEx(t, Style::Text) + " is for every " + *lets.begin();
@@ -1189,10 +1190,10 @@ inline Discovery Explore(const std::string& kind, const std::vector<std::string>
     {  //the equation's letters renamed by first use (v + u = u + v => u + v = v + u)
       std::vector<std::string> seenK, seenN;
       std::function<void(const Ex&)> walk = [&](const Ex& x) {
-        bool letter = std::ranges::find(kvars, x.name) != kvars.end() || std::ranges::find(nvars, x.name) != nvars.end();  //not a constant (𝟎)
+        bool letter = IsIn(x.name, kvars) || IsIn(x.name, nvars);  //not a constant (𝟎)
         if (x.IsVar() && letter) {
-          auto& s2 = std::ranges::find(kvars, x.name) != kvars.end() ? seenK : seenN;
-          if (std::ranges::find(s2, x.name) == s2.end()) { s2.push_back(x.name); }
+          auto& s2 = IsIn(x.name, kvars) ? seenK : seenN;
+          AddNew(s2, x.name);
         }
         for (const Ex& y : x.a) { walk(y); }
       };
@@ -1217,7 +1218,7 @@ inline Discovery Explore(const std::string& kind, const std::vector<std::string>
     LettersOf(t2, r.metas);
     LettersOf(rep, r.metas);
     for (auto& [c, k] : out.constants) { r.metas.erase(c); }
-    for (const std::string& m : r.metas) { if (std::ranges::find(kvars, m) != kvars.end()) { r.kinds[m] = kind; } else { r.kinds[m] = "number"; } }
+    for (const std::string& m : r.metas) { if (IsIn(m, kvars)) { r.kinds[m] = kind; } else { r.kinds[m] = "number"; } }
     r.from = "proved";
     std::vector<std::string> steps;
     bool proved = prove(Defined(t2), Defined(rep), steps);

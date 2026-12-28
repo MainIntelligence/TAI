@@ -1,4 +1,5 @@
 #pragma once
+#include "Common.h"
 #include <ctime>
 #include <fstream>
 #include <map>
@@ -139,7 +140,7 @@ struct Cert {
       const string_view id = e.Next(OID).body;
       const bool must = e.Peek() == BOOL && e.Next(BOOL).body != string_view("\0", 1);
       DerIn d = e.In(OCTETS);
-      if (e.bad || e.More() || std::ranges::find(had, id) != had.end()) { return false; }
+      if (e.bad || e.More() || IsIn(id, had)) { return false; }
       had.push_back(id);
       const int n = id.size() == 3 && id.starts_with("\x55\x1d") ? uint8_t(id[2]) : -1;
       if (n == 19) {  //may it sign others?

@@ -139,6 +139,9 @@ inline uint32_t DOLLAR = syms.Get("$");  //template placeholder for the word its
 inline uint32_t HASH = syms.Get("#");    //template placeholder for where inflection tags go
 
 inline uint32_t MkSym(uint32_t s) { return terms.Make(TK::Sym, s, {}); }
+inline uint32_t MkTag(const std::string& name) { return MkSym(syms.Get(name)); }  //PAST, QUESTION
+inline bool IsApp(uint32_t t) { return terms.Get(t).k == TK::App; }  //f(x)
+inline bool IsApp(uint32_t t, int n) { const Term& x = terms.Get(t); return x.k == TK::App && (int)x.args.size() == n + 1; }  //...of so many
 inline uint32_t MkWord(uint32_t s, uint32_t sense) { return terms.Make(TK::Sym, s, {}, sense); }
 inline uint32_t MkVar(uint32_t v) { return terms.Make(TK::Var, v, {}); }
 inline uint32_t MkLam(uint32_t v, uint32_t body) { return terms.Make(TK::Lam, v, {body}); }

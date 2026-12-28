@@ -34,6 +34,10 @@ C++ conventions. Match this style when writing or editing code.
 - Group related methods under section banners: `/******************** SECTION ***********************/`.
 - Use plain indexed loops `for (int i = 0; i < v.size(); i++)` for vectors. Range-for is fine for read-only iteration.
 
+## Named helpers
+- Use these instead of writing them out: Common.h (`IsIn`, `AddNew`, `Sep`, `Unstar`, `AddLetter`, `MostFirst`), Term.h (`MkTag`, `IsApp(t)`, `IsApp(t, n)`), Core.h (`IsNoun`, `IsAction`, ... of a node; `NodeWord(n)`, `SenseWord(s)`), World.h (`HeadIs(t, "PAST")`, `SayYes`, `SayNo`, `YesOrNo(is, neg, t)`), Source.h (`Labelled`, `Slang`).
+- A big method reads as its steps: `Weighed` is LimitByFit, LimitByClues, LimitByPrior; `Place` WithTopics, PageOf, WeighMeanings, LimitByItself, LimitBySorts, LimitByWorkingOut, PreferBetter, LimitBySynonyms, PlaceLikeliest; `Absorb` AbsorbManners ... AbsorbClause; `Infer` InferLike ... InferRules. A new step is a function of its own, not more lines in the middle. The machines' interpreters (Machine.h Go, Values.h Run, Does.h Doings) stay one case an instruction.
+
 ## Patterns
 - Error handling: return `bool`, `-1` or `nullptr` and log the error (`std::cerr`). Avoid exceptions except for truly exceptional cases such as parse/buffer underflow.
 - Refer to objects by integer ID through a global map where that fits. ID `0` means "none/null".

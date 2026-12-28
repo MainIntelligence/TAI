@@ -1,4 +1,5 @@
 #pragma once
+#include "Common.h"
 #include <charconv>
 #include <cstring>
 #include <functional>
@@ -388,10 +389,7 @@ inline void PutLetter(std::string& s, uint32_t c) {  //half of a pair is kept as
     s.resize(s.size() - 3);
     c = 0x10000 + ((hi - 0xD800) << 10) + (c - 0xDC00);
   }
-  if (c < 0x80) { s += char(c); }
-  else if (c < 0x800) { s += char(0xC0 | c >> 6); s += char(0x80 | (c & 63)); }
-  else if (c < 0x10000) { s += char(0xE0 | c >> 12); s += char(0x80 | (c >> 6 & 63)); s += char(0x80 | (c & 63)); }
-  else { s += char(0xF0 | c >> 18); s += char(0x80 | (c >> 12 & 63)); s += char(0x80 | (c >> 6 & 63)); s += char(0x80 | (c & 63)); }
+  AddLetter(s, c);
 }
 inline uint32_t LetterAt(const std::string& s, size_t& i) {
   const unsigned char c = s[i++];
@@ -803,7 +801,7 @@ struct VM {
     if (showing.size() > 900) { Wrong("too deep", {" while getting the repr of an object"}); }
     if (map) {
       if (v.k == SET && !M(v).count) { showing.erase(v.o); return "set()"; }
-      for (int i : v.k == SET ? SetOrder(M(v)) : RowsOf(M(v))) { const V k = M(v).rows[i].key, x = M(v).rows[i].val; s += (s.empty() ? "" : ", ") + Coded(k) + (v.k == MAP ? ": " + Coded(x) : ""); if (Bad() || !Room(s.size() / 8)) { break; } }
+      for (int i : v.k == SET ? SetOrder(M(v)) : RowsOf(M(v))) { const V k = M(v).rows[i].key, x = M(v).rows[i].val; s += Sep(s, ", ") + Coded(k) + (v.k == MAP ? ": " + Coded(x) : ""); if (Bad() || !Room(s.size() / 8)) { break; } }
       s = "{" + s + "}";
     } else {
       for (size_t i = 0; i < L(v).size() && !Bad(); i++) { const V x = L(v)[i]; s += (i ? ", " : "") + Coded(x); if (!(i % 64) && !Room(s.size() / 8)) { break; } }
@@ -873,7 +871,7 @@ struct VM {
       size_t n = out.size() * 2 + tab + a.size() + base.size() + 10;
       bool lines = false;
       std::string all;
-      for (const std::string& x : out) { n += Wide16(x); lines |= x.find('\n') != std::string::npos; all += (all.empty() ? "" : ", ") + x; }
+      for (const std::string& x : out) { n += Wide16(x); lines |= x.find('\n') != std::string::npos; all += Sep(all, ", ") + x; }
       if (n <= 80 && !lines && base.find('\n') == std::string::npos) { return s + a + " " + all + " " + b; }
     }
     const std::string pad = "\n" + std::string(tab, ' ');

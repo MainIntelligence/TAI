@@ -1,4 +1,5 @@
 #pragma once
+#include "Common.h"
 #include "Define.h"
 
 /******************** WHAT WAS HEARD WITH WHAT ***********************/
@@ -36,7 +37,7 @@ struct Heardof {
         const uint32_t b = tree.BranchNode(n);
         if (b == CORE(noun)) {
           std::vector<uint32_t> ks;
-          for (uint32_t s : tree.WordSenses(tree.Spell(x.s), language)) { const uint32_t k = tree.senses[s].node; if (tree.BranchNode(k) == b && std::ranges::find(ks, k) == ks.end()) { ks.push_back(k); } }
+          for (uint32_t s : tree.WordSenses(tree.Spell(x.s), language)) { const uint32_t k = tree.senses[s].node; if (tree.BranchNode(k) == b && !IsIn(k, ks)) { ks.push_back(k); } }
           if (ks.empty()) { ks.push_back(n); }
           if (special && kinds && std::ranges::any_of(ks, [&](uint32_t k) { return k != as && special(k); })) { ks = kinds(tree.Spell(x.s)); if (ks.empty()) { return; } }
           out.push_back(ks);
@@ -50,7 +51,7 @@ struct Heardof {
       }
       std::string w = syms.Name(x.v);
       if (!w.ends_with("*") || !kinds) { return; }
-      while (w.ends_with("*")) { w.pop_back(); }
+      Unstar(w);
       if (const std::vector<uint32_t> ks = kinds(w); !ks.empty()) { out.push_back(ks); }
       return;
     }
@@ -69,7 +70,7 @@ struct Heardof {
     Things(t, ts);
     if (Same(head)) { head = as; }
     if (special && head != as && special(head)) { return; }
-    for (std::vector<uint32_t>& k : ts) { if (std::ranges::find(k, as) != k.end()) { k = {as}; } got.push_back({head, at, k}); }
+    for (std::vector<uint32_t>& k : ts) { if (IsIn(as, k)) { k = {as}; } got.push_back({head, at, k}); }
   }
   //The verb of a clause, under its tense and what's said of it: PAST(with(hit(he, it), ...)): hitting
   static uint32_t Doing(uint32_t t) {
@@ -128,16 +129,16 @@ struct Heardof {
       all.push_back({n});
     };
     walk(t);
-    for (std::vector<uint32_t>& k : all) { if (as && std::ranges::find(k, as) != k.end()) { k = {as}; } }
+    for (std::vector<uint32_t>& k : all) { if (as && IsIn(as, k)) { k = {as}; } }
     std::ranges::sort(all);
     all.erase(std::unique(all.begin(), all.end()), all.end());
     for (const auto& h : all) {
-      if (h.size() != 1 || (special && h[0] != as && special(h[0])) || tree.BranchNode(h[0]) != CORE(noun)) { continue; }
-      for (const auto& k : all) { if (std::ranges::find(k, h[0]) == k.end()) { got.push_back({h[0], Company::WITH, k}); } }
+      if (h.size() != 1 || (special && h[0] != as && special(h[0])) || !IsNoun(h[0])) { continue; }
+      for (const auto& k : all) { if (!IsIn(h[0], k)) { got.push_back({h[0], Company::WITH, k}); } }
     }
   }
   //Is what t is of a word the tree has, not only the kind of thing it is?
-  static bool Known(uint32_t t) { const uint32_t s = ArgSense(t); return s && tree.BranchNode(tree.senses[s].node) == CORE(noun); }
+  static bool Known(uint32_t t) { const uint32_t s = ArgSense(t); return s && IsNoun(tree.senses[s].node); }
 
   /******************** COUNTING ***********************/
   //One thing heard, shared out among what it may be

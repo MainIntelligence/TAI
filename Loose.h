@@ -235,7 +235,7 @@ struct ToValues {
     std::vector<uint32_t> a = Args(t);
     const std::string d = Key(t);
     for (uint32_t& y : a) { y = Dressed(y, n, can, said); }
-    const uint32_t h = terms.Get(t).k == TK::App ? terms.Get(t).args[0] : t;
+    const uint32_t h = IsApp(t) ? terms.Get(t).args[0] : t;
     if (!a.empty() && Bodied(t) && !said(MkApp(h, a))) {  //its one thing in a block, where there has to be one
       std::vector<uint32_t> b = a;
       for (uint32_t& y : b) { if (y == b.back() && Key(y) != "block-of") { y = MkApp(CodeLang::Concept("block-of"), {y}); } }
@@ -244,8 +244,8 @@ struct ToValues {
     if (d == "is-so" && a.size() == 1 && !can.contains(h)) { return a[0]; }
     if (d == "first-that-is-so") { return MkApp(CodeLang::Concept("either-true"), a); }
     if (d == "second-if-first-is-so") { return MkApp(CodeLang::Concept("both-true"), a); }
-    if (terms.Get(t).k != TK::App || can.contains(h) || !CodeLang::Raw(h).empty()) { return a.empty() ? t : MkApp(h, a); }
-    auto name = [](const std::string& s) { return MkSym(syms.Get(s)); };
+    if (!IsApp(t) || can.contains(h) || !CodeLang::Raw(h).empty()) { return a.empty() ? t : MkApp(h, a); }
+    auto name = [](const std::string& s) { return MkTag(s); };
     auto dotted = [&](const std::string& s) { const size_t p = s.find('.'); return p == std::string::npos ? name(s) : MkApp(CodeLang::Concept("member-of"), {name(s.substr(0, p)), name(s.substr(p + 1))}); };
     const uint32_t call = CodeLang::Concept("call");
     auto of = [&](uint32_t f, size_t from) { std::vector<uint32_t> b{f}; b.insert(b.end(), a.begin() + from, a.end()); return MkApp(call, b); };

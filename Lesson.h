@@ -94,11 +94,11 @@ struct Lesson {
     uint32_t head = 0;
     if (raw) {
       if (w[0] == '@') { bad = w + " is one of this mind's own: nothing from outside can mean it"; return 0; }
-      head = MkSym(syms.Get(w));
+      head = MkTag(w);
     } else {
       const uint32_t n = node(w);
       if (!n) { bad = "it doesn't say what " + w + " is"; return 0; }
-      head = MkWord(tree.senses[tree.nodes[n].name].sym, tree.nodes[n].name);
+      head = NodeWord(n);
       if (p < s.size() && s[p] == '#') {  //a second one called the same
         const int nth = p + 1 < s.size() ? s[p + 1] - '0' : 0;
         if (nth < 2 || nth > 9) { return 0; }
@@ -124,14 +124,14 @@ struct Lesson {
   std::vector<uint32_t> steps;  //what's taught, as the program's doings
   static uint32_t Do(const char* key, const std::vector<std::string>& with) {
     std::vector<uint32_t> a;
-    for (const std::string& s : with) { std::string q = "\""; for (char c : s) { if (c == '"' || c == '\\') { q += '\\'; } q += c; } a.push_back(MkSym(syms.Get(q + "\""))); }
+    for (const std::string& s : with) { std::string q = "\""; for (char c : s) { if (c == '"' || c == '\\') { q += '\\'; } q += c; } a.push_back(MkTag(q + "\"")); }
     return MkApp(CodeLang::Concept(key), a);
   }
   void Step(const char* key, const std::vector<std::string>& with) { steps.push_back(Do(key, with)); }
   static std::string Marks(uint32_t s) {  //a word's types, register and grammatical feature: thing (casual)
     const Sense& x = tree.senses[s];
     std::string m = x.reg ? tree.Name(x.reg) : "";
-    if (x.gram) { m += (m.empty() ? "" : " ") + tree.Name(x.gram); }
+    if (x.gram) { m += Sep(m) + tree.Name(x.gram); }
     return wtypes.Str(x.types) + (m.empty() ? "" : " (" + m + ")");
   }
   //What's taught, and before it the concepts it's in, each with what's said of it for a mind that has to make it
@@ -149,7 +149,7 @@ struct Lesson {
       auto say = [&](const std::string& s) { all.push_back(Do("say-of-concept", {own[n], s})); };
       if (!x.expect.empty() && std::ranges::all_of(x.expect, [&](const auto& v) { return std::ranges::all_of(v, known); })) {
         std::string s;
-        for (const auto& v : x.expect) { s += s.empty() ? "" : ", "; std::string o; for (uint32_t m : v) { o += (o.empty() ? "" : "|") + own[m]; } s += o.empty() ? "_" : o; }
+        for (const auto& v : x.expect) { s += s.empty() ? "" : ", "; std::string o; for (uint32_t m : v) { o += Sep(o, "|") + own[m]; } s += o.empty() ? "_" : o; }
         say("expects " + s);
       }
       for (uint32_t m : x.rel) { if (known(m)) { say("topic " + own[m]); } }
@@ -300,7 +300,7 @@ struct Lesson {
   }
   //Is it a statement of kinds: something one mind can tell another, meaning the same to both? "" or why not
   static std::string Tellable(uint32_t t) {
-    const std::string h = World::T(t).k == TK::App ? World::Name(World::Head(t)) : "";
+    const std::string h = IsApp(t) ? World::Name(World::Head(t)) : "";
     if (h == "QUESTION" || h == "COMMAND" || h == "VOCATIVE" || h.empty()) { return "only what's so can be told, not asked or ordered"; }
     std::vector<uint32_t> ns;
     Concepts(t, ns);

@@ -85,7 +85,7 @@ struct Prop {
   bool operator==(const Prop&) const = default;
 
   bool On() const { return !range && (words.empty() || words[0] != "no"); }
-  bool Has(const std::string& w) const { return std::ranges::find(words, w) != words.end(); }
+  bool Has(const std::string& w) const { return IsIn(w, words); }
 };
 
 //"2.5h" => 9000 seconds, dim 't'. false if not a number
@@ -438,7 +438,7 @@ struct TypeTree {
       for (uint32_t s : SensesOf(word)) {
         uint32_t n = senses[s].node;
         if (keys && !IsKey(s)) { continue; }
-        if (std::ranges::find(hits, n) != hits.end()) { continue; }
+        if (IsIn(n, hits)) { continue; }
         if (par.empty() || (nodes[n].parent && Lower(Name(nodes[n].parent)) == par)) { hits.push_back(n); }
       }
     }
@@ -484,7 +484,7 @@ struct TypeTree {
     std::vector<uint32_t> out{n};
     for (int i = 0; i < out.size() && out.size() < 256; i++) {
       uint32_t c = out[i];
-      auto add = [&](uint32_t p) { if (p && std::ranges::find(out, p) == out.end()) { out.push_back(p); } };
+      auto add = [&](uint32_t p) { if (p && !IsIn(p, out)) { out.push_back(p); } };
       add(nodes[c].parent);
       for (const Link& l : nodes[c].also) { if (l.share.All() && l.sure.Believed()) { add(l.parent); } }
     }
@@ -530,7 +530,7 @@ struct TypeTree {
     if (it == nodes[n].props.end()) { return out; }
     std::string name;
     const auto end = [&]() { if (const uint32_t k = name.empty() ? 0 : NounCalled(name)) { out.push_back(k); } name.clear(); };
-    for (const std::string& w : it->second.words) { if (w == "or") { end(); } else { name += (name.empty() ? "" : " ") + w; } }
+    for (const std::string& w : it->second.words) { if (w == "or") { end(); } else { name += Sep(name) + w; } }
     end();
     return out;
   }
@@ -564,7 +564,7 @@ struct TypeTree {
     for (; n; n = nodes[n].parent) {
       const auto it = nodes[n].props.find(key);
       if (it == nodes[n].props.end() || it->second.words.empty()) { continue; }
-      for (const std::string& w : it->second.words) { name += (name.empty() ? "" : " ") + w; }
+      for (const std::string& w : it->second.words) { name += Sep(name) + w; }
       return NounCalled(name);
     }
     return 0;
@@ -944,7 +944,7 @@ struct TypeTree {
     char b[32];
     for (auto& [at, v] : by) {
       std::ranges::sort(v, std::greater<>());
-      out += (out.empty() ? "" : "; ") + (at == Company::WITH ? "beside" : at > Company::BY ? Ref(at - Company::BY) : std::to_string(at)) + ":";
+      out += Sep(out, "; ") + (at == Company::WITH ? "beside" : at > Company::BY ? Ref(at - Company::BY) : std::to_string(at)) + ":";
       for (auto& [x, k] : v) { std::snprintf(b, sizeof b, " %.3g", x); out += " " + Ref(k) + b; }
     }
     return out;
@@ -1298,7 +1298,7 @@ struct TypeTree {
       if (IsAnc(n, a)) { for (uint32_t b = n; b != a; b = nodes[b].parent) { doubted |= nodes[b].sure.Doubted(); } }
       if (doubted) { continue; }
       for (const Slot& sl : nodes[a].slots) {
-        if (!sl.need || std::ranges::find(out, sl.key) != out.end()) { continue; }
+        if (!sl.need || IsIn(sl.key, out)) { continue; }
         if (SlotVals(n, sl.key).empty()) { out.push_back(sl.key); }
       }
     }
@@ -1339,7 +1339,7 @@ struct TypeTree {
       uint32_t s = nodes[n].name;
       head = MkWord(senses[s].sym, s);
     } else if (raw) {
-      head = MkSym(syms.Get(w));
+      head = MkTag(w);
     } else {
       return 0;  //a word the tree doesn't know (unknown words carry their *)
     }
@@ -1383,7 +1383,7 @@ struct TypeTree {
 
   bool Linked(uint32_t a, uint32_t b) const {
     //return std::ranges::find(nodes[a].rel, b) != nodes[a].rel.end() || std::ranges::find(nodes[b].rel, a) != nodes[b].rel.end();
-    const auto has = [&](uint32_t x, uint32_t y) { return std::ranges::find(nodes[x].rel, y) != nodes[x].rel.end() || std::ranges::find(nodes[x].near, y) != nodes[x].near.end(); };
+    const auto has = [&](uint32_t x, uint32_t y) { return IsIn(y, nodes[x].rel) || IsIn(y, nodes[x].near); };
     return has(a, b) || has(b, a);
   }
 
@@ -1970,8 +1970,8 @@ struct TypeTree {
         uint32_t s = U();
         return MkWord(syms.Get(Str()), s);
       }
-      if (k == 1) { return MkSym(syms.Get(Str())); }
-      if (k == 3) { return MkSym(syms.Get("_")); }
+      if (k == 1) { return MkTag(Str()); }
+      if (k == 3) { return MkTag("_"); }
       if (k != 2) { bad = true; return 0; }
       uint64_t n = U();
       if (n > 64) { bad = true; return 0; }

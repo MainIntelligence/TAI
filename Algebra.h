@@ -1,4 +1,5 @@
 #pragma once
+#include "Common.h"
 #include <algorithm>
 #include <functional>
 #include <map>
@@ -144,7 +145,7 @@ inline Ex Nest(const std::string& op, const std::vector<Ex>& xs) {
   for (size_t k = 1; k < xs.size(); k++) { e = Ex::Op(op, {e, xs[k]}); }
   return e;
 }
-inline void Why(const std::string& w) { if (std::ranges::find(normWhy, w) == normWhy.end()) { normWhy.push_back(w); } }
+inline void Why(const std::string& w) { AddNew(normWhy, w); }
 inline std::string OpName(const std::string& op) { const Form* f = notation.Head(op); return f ? f->text : op; }  //+, ⊕
 inline bool IsArith(const std::string& op) {
   return op == "+" || op == "−" || op == "·" || op == "/" || op == "^" || op == "neg" || op == "#" || op == "v" || op == "sub" || op == "of" || op == "Σ";

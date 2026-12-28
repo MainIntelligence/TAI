@@ -51,7 +51,7 @@ struct Constructions {
   /******************** SYMBOLS ***********************/
   static std::string SlotTok(const std::string& name, const std::string& kind) { return "\x01" + name + ":" + kind; }  //a token standing for a slot
   static std::string HeadTok(const std::string& lemma) { return "\x02" + lemma; }  //...for a verb in the present
-  static uint32_t SlotSym(const std::string& name) { return MkSym(syms.Get("\x01" + name)); }
+  static uint32_t SlotSym(const std::string& name) { return MkTag("\x01" + name); }
   static std::string SlotOf(uint32_t t) {  //the slot t stands for, "" if none
     Term x = terms.Get(t);
     if (x.k != TK::Sym || x.s) { return ""; }
@@ -78,7 +78,7 @@ struct Constructions {
     return Map(t, [](uint32_t s) -> uint32_t {
       uint32_t n = ConceptOf(s), w = n ? tree.WordFor(n, language) : 0;
       if (n && !w) { w = tree.nodes[n].name; }
-      return w ? MkWord(tree.senses[w].sym, w) : 0;
+      return w ? SenseWord(w) : 0;
     });
   }
 
@@ -147,7 +147,7 @@ struct Constructions {
       if (v == HASH || n == "_" || std::ranges::all_of(n, [](unsigned char h) { return std::isupper(h); })) { return 0; }
       if (slots.contains(n)) { return SlotSym(n); }
       if (!Core::Find(tree, n, "")) { ok = Fail(err, "no concept " + n); }
-      return MkSym(syms.Get("@" + n));
+      return MkTag("@" + n);
     });
     return ok;
   }
@@ -158,7 +158,7 @@ struct Constructions {
     std::map<int, uint32_t> var;
     uint32_t cat = CatOf(c.result), body = c.meaning;
     std::string ms = c.result == "quality" ? "adjective" : c.result == "thing" || c.result == "kind" ? "determiner" : c.result == "question" ? "question" : "aux";
-    auto call = [&](const char* tag, uint32_t x) { return MkApp(MkSym(syms.Get(tag)), {x}); };
+    auto call = [&](const char* tag, uint32_t x) { return MkApp(MkTag(tag), {x}); };
     if (c.whole) { body = call("WHOLE", body); }
     if (!HasHash(body)) { body = MkApp(MkSym(HASH), {body}); }
     std::map<std::string, uint32_t> slot;
@@ -170,7 +170,7 @@ struct Constructions {
       if (!ac && left && c.result == "statement" && Noun(p.word)) {
         ac = CAT_NP;
         guarded = true;
-        body = MkApp(MkSym(syms.Get("ONLY")), {MkVar(var[i]), MkSym(syms.Get("=" + p.word)), body});
+        body = MkApp(MkTag("ONLY"), {MkVar(var[i]), MkTag("=" + p.word), body});
       }
       if (!ac) { ac = WordCat(p.word); fixed.insert(p.word); }
       cat = cats.Func(cat, left, ac);

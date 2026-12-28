@@ -1,4 +1,5 @@
 #pragma once
+#include "Common.h"
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -111,7 +112,7 @@ struct Choice {
       out.push_back(name + ": " + (m->first.empty() ? "unsaid" : m->first) + (when.empty() ? "" : "   if " + when) + "   (" + std::to_string((int)m->second) + " of " + std::to_string((int)n.all) + ")");
       return;
     }
-    Lines(out, name, n.yes, when + (when.empty() ? "" : ", ") + n.f + " " + n.v);
+    Lines(out, name, n.yes, when + Sep(when, ", ") + n.f + " " + n.v);
     Lines(out, name, n.no, when.empty() ? when : when);
   }
 };

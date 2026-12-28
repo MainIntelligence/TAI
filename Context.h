@@ -168,7 +168,7 @@ struct Context {
     e.state = tree.Flag(verb, "state");
     const Prop* d = tree.PropOf(verb, "lasts");
     uint32_t obj = x.args.size() > 2 ? About(x.args[2]) : 0;
-    if (obj && tree.BranchNode(obj) == CORE(noun) && tree.PropOf(obj, "lasts")) { d = tree.PropOf(obj, "lasts"); e.source = obj; }  //play baseball: a game long
+    if (obj && IsNoun(obj) && tree.PropOf(obj, "lasts")) { d = tree.PropOf(obj, "lasts"); e.source = obj; }  //play baseball: a game long
     if (d && d->range) { e.lo = d->lo; e.typ = d->typ; e.hi = d->hi; }
     return e;
   }
@@ -186,7 +186,7 @@ struct Context {
     if (x.k != TK::App) { return loose; }
     Term h = terms.Get(x.args[0]);
     uint32_t hn = h.k == TK::Sym ? NodeOf(h.s) : 0;
-    if (hn && tree.BranchNode(hn) == CORE(action)) {
+    if (hn && IsAction(hn)) {
       out.push_back({FromVerb(x, hn, real), slot++});
       return loose;
     }
@@ -278,7 +278,7 @@ struct Context {
         start = now;
         if (d.during) { start = laststart; }
         if (d.after && d.e.real) {  //then: what came before is done
-          for (Event& o : events) { if (std::ranges::find(last, o.id) != last.end()) { o.cut = 0; } }
+          for (Event& o : events) { if (IsIn(o.id, last)) { o.cut = 0; } }
         }
       }
       if (real) { last.clear(); }
@@ -344,7 +344,7 @@ struct Context {
     if (ds.empty() || (!ds[0].gap && !ds[0].after)) { return c; }
     c.now += ds[0].gap;
     if (ds[0].after && ds[0].e.real) {
-      for (Event& o : c.events) { if (std::ranges::find(c.last, o.id) != c.last.end()) { o.cut = 0; } }
+      for (Event& o : c.events) { if (IsIn(o.id, c.last)) { o.cut = 0; } }
     }
     c.Refresh();
     return c;
@@ -359,7 +359,7 @@ struct Context {
     if (concepts.empty()) { return; }
     Draft d{Event{}, 0};
     d.e.concepts = concepts;
-    d.e.verb = tree.BranchNode(concepts[0]) == CORE(action) ? concepts[0] : 0;
+    d.e.verb = IsAction(concepts[0]) ? concepts[0] : 0;
     d.e.source = concepts[0];
     const Prop* l = tree.PropOf(concepts[0], "lasts");
     if (secs > 0) { d.e.lo = d.e.typ = d.e.hi = secs; d.e.fixed = true; }
@@ -389,7 +389,7 @@ struct Context {
   //One line per live event
   std::string Str() const {
     std::string out;
-    for (const Event& e : events) { out += (out.empty() ? "" : "\n           ") + e.Str(now); }
+    for (const Event& e : events) { out += Sep(out, "\n           ") + e.Str(now); }
     return out;
   }
 };

@@ -1781,3 +1781,7 @@ DONE 2026-12-28 WHO WOULD DO IT (TAI.h Would, Broader, FitsUse1; World.h CanDo, 
 - PROBLEM: prepositions the dictionary lacks (through, along, off, toward) are only known in definitions (grammar.txt definition-way)
 - PROBLEM: can a house buy a car? probably, because it has people
 - next: stage 5, facts from Simple Wikipedia's articles; then stage 6, the loop looks things up
+
+DONE 2026-12-28: CLEANUP, nothing it does changed: common patterns named (Common.h, IsApp(t, n), IsNoun(n), HeadIs, NodeWord, YesOrNo ...: CLAUDE.md
+Named helpers), and the biggest methods read as their steps (getting a word's meaning, taking a sentence in, answering, inferring, combining, settling)
+- still long: Learn.h Compound, Eliminate and Speak.h Clause, whose parts share much of what they know; Code.h Tokenize; Math.h Induct
