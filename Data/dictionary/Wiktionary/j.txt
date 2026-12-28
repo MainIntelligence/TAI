@@ -1,0 +1,220 @@
+= jack
+sound en 0 /ˈd͡ʒæk/ | 
+sound en 0 [ˈd͡ʒæk] | 
+noun en 1 1: coat | words: coarse, defence, especially, leather, made, medieval
+noun en 2 1: man
+noun en 2 2: name | words: applied, hypothetical, man, typical | labels: chiefly, capitalized
+noun en 2 2: man; man; men | words: fellow, general, typical | labels: countable, now, chiefly, US
+noun en 2 2: sailor | labels: colloquial | same: jacktar, tar
+noun en 2 2: policeman or; policeman | words: detective, military, military policeman | labels: slang | same: jake
+noun en 2 2: lumberjack | labels: North America, colloquial
+noun en 2 1: device or | words: lifting, mechanical, used, utensil
+noun en 2 2: device; smokejack or | words: roasting, roasting jack, spit, turning
+noun en 2 2: series; sometime , | words: action, also, block, blocks, communicating, earlier, harpsichord, hopper, key, modern, piano, quill, virginal
+noun en 2 2: tool | words: bottle, bottles, glass, glasses, manual, objects, production, used, wine, wine glass | labels: glassblowing
+noun en 2 2: device to | words: assist, boot, heel, hold, removing, used
+noun en 2 2: device to | words: changing, e, especially, g, heavy, lift, mechanical, motor, now, object, raise, side, support, temporarily, tyre, used, vehicle
+noun en 2 2: levers | words: down, frame, knitting, lever, loops, lowering, machine, needles, push, raising, sinker, sinkers, stocking, various
+noun en 2 2: switch; socket to | words: circuit, connect, device, etc, jack plug, jackknife, jackknife switch, network, plug, used | labels: electronics | opposite: plug
+noun en 2 1: object | words: non-tool, thing
+noun en 2 2: card | words: 10, cards, court, court card, deck, image, knave, lowest, pageboy, playing, playing card, queen, ranking, standard | labels: card games, originally, colloquial | same: knave | kinds: court card, face card, playing card, card
+noun en 2 2: typically ,; jack-ball | words: ball, bowls, small, target, used, white | labels: bowls | same: kitty
+noun en 2 2: small flag; small flag | words: bow, device, flown, identifying, s, ship, signal, used, vessel | labels: nautical
+noun en 2 2: piece | words: game, jacks, playing, six-pointed, small, used | labels: games
+noun en 2 2: torch or | words: attract, dazzle, game, hunting, light, night, used | labels: US
+noun en 2 2: money | words: cash | labels: slang, chiefly, US
+noun en 2 2: liquor , | words: alcoholic, especially, home-distilled, illicit, strong | labels: North America
+noun en 2 2: nothing , | words: anything, jack shit, not, shit | labels: slang, euphemistic
+noun en 2 2: batsman to | words: crease, eleventh, innings | labels: cricket, slang
+noun en 2 2: large gravel or | words: cobble, course, natural, often, ovoid, small, smooth, water | labels: slang, Appalachians
+noun en 2 1: plant or | words: animal
+noun en 2 2: pike , | words: especially, young
+noun en 2 2: male ass , | words: breeding, especially, kept | labels: chiefly, US | same: jackass, jack donkey
+noun en 2 2: any of the fish | words: carangidae, family, marine | same: jack mackerel
+noun en 2 2: jackrabbit | labels: US
+noun en 2 2: bocaccio , | words: california, large, rockfish
+noun en 2 2: white mango | words: 4, etymology, see
+noun en 2 2: capitalized | words: arisaema, jack-in-the-pulpit, often | labels: colloquial
+noun en 2 2: spadix | words: also, capitalized, plant | labels: colloquial
+noun en 2 2: any of the genus; jack and | words: also, australian, considered, containing, emex, english, lesser, little, member, not, prickly, rumex, species, syn, synonymous, then, three-corner | labels: apparently does not occur standalone for the genus per se
+verb en 2 1: physically | words: raise, using | labels: transitive | same: jack up
+verb en 2 1: raise | words: increase | labels: transitive
+verb en 2 1: increase | words: alcohol, alcoholic, beverage, chilling, crystals, distillation, form, freezing, ice, leaving, point, portion, potency, removing, similarly, still-liquid, water
+verb en 2 1: steal; rob | words: automobile, typically | with: jacked, car | labels: transitive, colloquial
+verb en 2 1: dance | words: backward, forward, motion, moving, ripple, rippling, torso | labels: intransitive
+verb en 2 1: jack | words: jack off, masturbate, off | labels: colloquial, vulgar
+verb en 2 1: fight | labels: Memphis, African-American English, slang
+verb en 2 1: jerk; remove | words: jerking, move | labels: intransitive, transitive, informal
+adjective en 2 1: tired disillusioned; fed up | words: fed up | labels: AU
+noun en 3 1: jackfruit | words: syn
+noun en 4 1: white mango | words: fruit-bearing, plant, plants
+noun en 5 1: run | words: home, home run | labels: slang, baseball
+verb en 5 1: hit (ball) | words: especially, field, hard, home, home run, out, producing, run | labels: transitive, slang, baseball
+noun en 6 1: pattern | words: appear, column, consecutively, more, note, notes, same, usually, vsrg, where | labels: VSRG | kinds: chordjack, longjack, minijack
+topics Buckwheat family plants, Flags, Jackfish, Male animals, Mulberry family plants, People, Rabbits, Sebastids, Sumac family plants, Tools, Armor, Alcohol production
+= jaw
+sound en 1 /d͡ʒɔː/ | RP, Northern England, Wales
+sound en 1 /d͡ʒoː/ | SSB, AU, NZ
+sound en 1 /d͡ʒɔ/ | non-cot-caught
+sound en 1 /d͡ʒɑ/ | cot-caught
+sound en 1 /d͡ʒɔ/ | Scotland
+noun en 1 1: , usually bearing teeth , | words: bear, bone, bones, form, framework, mouth, tooth
+noun en 1 1: part | words: below, face, mouth
+noun en 1 1: anything; mouth or | words: 1, action, animal, entrance, form, resemble, resembling, sense, way | labels: figuratively, especially in the plural
+noun en 1 1: notch or | words: opening
+noun en 1 1: forked part | words: adapt, adapted, hold, in place, notched, object, place
+noun en 1 1: parts | words: anything, are, crush, crushing, grasp, grasping, movable, opposing, pair, towards
+noun en 1 1: end | words: boom, circle, freely, gaff, half, hollow, hollowed, inner, mast, move | labels: nautical
+noun en 1 1: guard | words: axle, axle guard | labels: slang
+noun en 1 1: part | words: curved, cushion, entry, mark, marking, pocket | labels: snooker
+verb en 1 1: assail | words: abuse, scold, scolding | labels: transitive
+verb en 1 1: scold; clamor | labels: intransitive
+verb en 1 1: talk; converse | labels: intransitive, informal | same: chat, discourse, parley
+verb en 1 1: stick (ball) | words: jaws, pocket | labels: snooker, transitive, intransitive
+topics Anatomy, Talking
+= jaws
+sound en 0 /d͡ʒɔːz/ | 
+sound en 0 /d͡ʒɑz/ | cot-caught
+noun en 0 1:  | of: jaw | form: PLURAL
+noun en 0 1: mouth | labels: pluralonly
+noun en 0 1: borders | words: anything, aspect, has, mouthlike | labels: pluralonly
+noun en 0 1: contrarian | labels: colloquial, eastern Ohio
+verb en 0 1:  | of: jaw | form: PRESENT
+= job
+sound en 0 /d͡ʒɒb/ | RP, Northern England, Wales, CA, dialects of the US
+sound en 0 /d͡ʒɔb/ | SSB, Scotland, AU
+sound en 0 /d͡ʒɑb/ | GA, dialects of Canada
+sound en 0 /d͡ʒɒb/ | NZ
+sound en 0 [d͡ʒɔ̟b] | NZ
+sound en 0 [d͡ʒɞ̠b] | NZ
+noun en 1 1: task
+noun en 1 1: role | words: economic, is, pay, person | same: métier
+noun en 1 1: surgery | words: plastic, plastic surgery | labels: in noun compounds
+noun en 1 1: act | words: sex, sex act | labels: in noun compounds
+noun en 1 1: task , | words: batch, carried, computer, especially, mainframe, mode, out, series, tasks | labels: computing
+noun en 1 1: transaction; something; business | words: corrupt, done, duty, gain, official, ostensibly, part, performed, private, profit, public, really
+noun en 1 1: robbery or | words: heist | labels: informal
+noun en 1 1: affair or | words: affects, event, fortunately, unfortunately, whether
+noun en 1 1: thing | words: cannot, name, often, recall, refer, used, vague, way, whatsit | labels: colloquial
+noun en 1 1: police | words: act, individual, officer, policing, profession | labels: uncountable, UK, police, slang
+noun en 1 1:  | labels: vulgar, slang | of: penis
+verb en 1 1: to do odd jobs or | words: hire, occasional, work | labels: intransitive
+verb en 1 1: work | words: jobber | labels: intransitive
+verb en 1 1: to take loss , | words: demeaning, manner, submissive, usually | labels: intransitive, professional wrestling, slang
+verb en 1 1: buy; speculate | words: profit, securities, sell | labels: transitive, trading
+verb en 1 1: subcontract | words: contractors, delivery, portions, project, small | labels: transitive, often, with out
+verb en 1 1: seek; turn | words: advantage, gain, matters, pretence, private, public, service | labels: intransitive
+verb en 1 1: hire | words: let, periods, service | with: carriage
+verb en 2 1: pierce; stab | words: object, pointed, poke, sharp, typically | labels: transitive | same: jab, run through
+verb en 2 1: hit; jab | words: punch, quick, sharp | labels: transitive, now, AU
+topics Employment
+= john
+sound en 0 /ˈd͡ʒɑn/ | GenAm
+sound en 0 /ˈd͡ʒɒn/ | RP
+noun en 0 1: client | words: prostitute, s | labels: slang, US
+noun en 0 1: device or; toilet or | words: also, chamber, chamber pot, defecation, lavatory, now, outhouse, place, pot, urination, usually | labels: slang, US
+noun en 0 1: traveling | words: asia, east, east asia, man, travel, western | labels: slang
+noun en 0 1: male mule
+topics Equids, Hybrids, Male animals, Prostitution
+= join
+sound en 0 /ˈd͡ʒɔɪn/ | 
+verb en 0 1: to put together | words: combine | labels: transitive
+verb en 0 1: to come together | words: meet | labels: intransitive
+verb en 0 1: enter | words: alliance, association, common, purpose, unite | labels: intransitive
+verb en 0 1: start | words: participating, project, working | labels: transitive
+verb en 0 1: to come into company | labels: transitive
+verb en 0 1: to become member of | labels: transitive
+verb en 0 1: produce | words: data, database, intersection, more, table, tables | labels: computing, databases, transitive
+verb en 0 1: unite | words: marriage
+verb en 0 1: accept | words: contest, engage
+noun en 0 1: act; junction or | words: being, joined, joining, state
+noun en 0 1: intersection; interconnect | words: piping, wiring
+noun en 0 1: intersection | words: data, database, more, table, tables | labels: computing, databases
+noun en 0 1: act | words: joining, network, such | labels: computing
+noun en 0 1: bound , | words: denoted, elements, lattice, lowest, operation, pairs, symbol, upper, ∨ | labels: algebra | opposite: meet
+noun en 0 1: space | words: containing, given, linear, linear space, smallest, spaces | labels: algebraic geometry
+= judgment
+sound en 0 /ˈd͡ʒʌd͡ʒ.mənt/ | 
+sound en 0 /ˈd͡ʒʌd͡ʒ.mɪnt/ | US, CA
+noun en 0 1: act | words: judge, judging | same: adjudication
+noun en 0 1: power or; especially , | words: deciding, faculty, judging, justly, operations, performing, rightly, such, unqualified, wisely | same: discernment, sense
+noun en 0 1: conclusion or; opinion; decision | words: judging, result | same: estimate, thinking, verdict
+noun en 0 1: act; also , | words: conformable, court, courts, decision, determination, determining, is, judge, justice, law, sentence | labels: legal | same: attaintment, condemnation
+noun en 0 1: award; last sentence | words: final | labels: theology
+= jump
+sound en 0 /d͡ʒʌmp/ | 
+sound en 0 /d͡ʒʊmp/ | Northern England
+verb en 1 1: propel | words: airborne, body, causes, direction, downward, horizontal, momentum, oneself, rapidly, such, upward | with: boy, jumped | labels: intransitive
+verb en 1 1: to cause oneself to leave | words: downward, elevated, fall, location | labels: intransitive
+verb en 1 1: pass; overleap | words: leap, means, spring | with: stream | labels: transitive
+verb en 1 1: employ | words: aircraft, elevated, leave, location, parachute | labels: intransitive
+verb en 1 1: jerk | words: body, involuntarily, response, stimulus, sudden, unexpected | with: balloon, popping, made | labels: intransitive
+verb en 1 2: drop | words: bowstring, downward, fire, gun, release, sharply, sound | labels: transitive, intransitive, hunting, of a deer, etc.
+verb en 1 1: increase | words: rise, sharply, shoot, shoot up, up | labels: intransitive, figuratively
+verb en 1 1: employ | words: board, board games, certain, game, is, legal, move, pass, passing, piece, position, where | labels: intransitive
+verb en 1 1: move | words: forward, further, is, line, position, queue | labels: transitive
+verb en 1 1: pass | words: indicating, is, light, should, stop, traffic, traffic light | labels: transitive
+verb en 1 1: attack | words: suddenly, violently | labels: transitive
+verb en 1 1: engage (person) | words: intercourse, sexual, sexual intercourse | labels: transitive, slang
+verb en 1 1: to cause to jump | labels: transitive
+verb en 1 1: move | words: distance, opposing, subjects | labels: transitive
+verb en 1 1: increase | words: base, crane, height, inserting, jacking, section, tower, tower crane, up | labels: transitive
+verb en 1 1: increase | words: aggressively, speed, warning | labels: cycling, intransitive
+verb en 1 1: join | words: buttweld | labels: transitive, smithwork
+verb en 1 1: thicken; upset | words: blows, endwise, enlarge
+verb en 1 1: bore | words: jumper | labels: quarrying
+verb en 1 1: jump-start | words: battery, cables, car, dead, jumper, jumper cable, vehicle
+verb en 1 1: start | words: code, counter, different, execute, executing, following, location, program, program counter, rather | labels: intransitive, programming
+verb en 1 1: shift | words: attitude, especially, position, s, significantly, suddenly | labels: intransitive, figurative
+verb en 1 1: switch | words: chromosome, chromosomes, locations | labels: intransitive, biology, of DNA
+verb en 1 1: commit | words: commit suicide, suicide | labels: intransitive, slang
+noun en 1 1: act; leap; spring; bound | words: jumping
+noun en 1 1: effort; attempt; venture
+noun en 1 1: dislocation; fault | words: stratum | labels: mining
+noun en 1 1: interruption | words: abrupt, brickwork, level, masonry, piece | labels: architecture
+noun en 1 1: upwards | words: instance, oneself, propel, propelling
+noun en 1 1: object; ramp | words: causes
+noun en 1 1: oneself to | words: causing, elevated, fall, instance, location
+noun en 1 1: parachute to | words: aircraft, elevated, employ, employing, instance, leave, location
+noun en 1 1: instance of reacting to | words: body, jerk, jerking, react, stimulus, sudden
+noun en 1 1: move | words: board, board game, game, jumping
+noun en 1 1: button | words: character, device, game, joypad, joystick, propel, similar, upwards, used, video, video game
+noun en 1 1: obstacle | words: cleanly, course, forms, has, horse, over, part, showjumping | labels: sports, horses
+noun en 1 1: start or | words: advantage, early | labels: with on
+noun en 1 1: discontinuity | words: continuous, function, graph, interval, is, punctured, punctured interval, where | labels: mathematics
+noun en 1 1: increase | words: abrupt, flow, flowing, height, involving, liquid, location, reduction, speed, subcritical, supercritical, surface, transition, transitions, turbulence, where | labels: physics, hydrodynamics
+noun en 1 1: increase; rise; hike | words: abrupt, sudden | labels: slang
+noun en 1 1: travel , | words: faster-than-light, instance, not, observable, ordinary, space | labels: science fiction
+noun en 1 1: change | words: different, execution, location, path | labels: programming
+noun en 1 1:  | labels: US, informal, automotive | of: jump-start
+noun en 1 1:  | labels: film | of: jump cut
+noun en 1 1:  | labels: theatre | of: one-night stand
+noun en 2 1: jacket | words: kind, loose, men
+topics Human activity, Hypothetical means of transport, Buttons, Clothing, Gaits, Violence
+= jumped
+sound en 0 /d͡ʒʌmpt/ | 
+verb en 0 1:  | of: jump | form: PAST, PARTICIPLE
+= just
+sound en 1 /d͡ʒʌst/ | RP, GA
+sound en 1 /d͡ʒʊst/ | Northern England
+sound en 1 /d͡ʒəs(t)/ | 
+sound en 1 /d͡ʒɛst/ | dialectal, especially for the adverb; may be spelt {{l en jest}}, {{l en jist}}
+sound en 1 /d͡ʒɪst/ | dialectal, especially for the adverb; may be spelt {{l en jest}}, {{l en jist}}
+sound en 2 /d͡ʒʌst/ | RP, GA
+adjective en 1 1: factually right correct; factual | opposite: unjust
+adjective en 1 1: rationally right correct
+adjective en 1 1: morally right; upright righteous equitable; fair
+adjective en 1 1: proper adequate
+adverb en 1 1: only , simply , merely
+adverb en 1 2: introduces disappointing or surprising outcome renders futile something | words: mentioned, previously
+adverb en 1 1: used to reduce force of imperative; simply | labels: sentence adverb
+adverb en 1 1: used to increase force of imperative; simply without questioning | labels: sentence adverb
+adverb en 1 1: used to convey less serious or formal tone
+adverb en 1 1: absolutely positively | labels: degree
+adverb en 1 1: barely hardly scarcely
+adverb en 1 2: moments ago only very recently | words: recent
+adverb en 1 2: by narrow margin; closely; narrowly; almost not
+adverb en 1 1: exactly precisely perfectly
+interjection en 1 1: expressing dismay or discontent | labels: slang
+noun en 2 1: joust , | words: tournament
+verb en 2 1: joust | words: fight, tournament

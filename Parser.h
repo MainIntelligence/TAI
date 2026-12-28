@@ -1275,7 +1275,7 @@ struct Parser {
        down(PAST(take(she)), o)      a particle its verb takes (the dictionary's particles: taking: down) before the
                                      object: down(PAST(take(she, o))), as took the book down reads
      //PROBLEM: a guessed verb (blew*) has no particles known: blew down the house stays a place (down the house)
-     //(done: a guessed verb, or one learned from WordNet with none listed, takes grammar.txt's particles-guessed, the
+     //(done: a guessed verb, or one looked up with none listed, takes grammar.txt's particles-guessed, the
      //particles most verbs take: blew down the house)
      //PROBLEM: a known verb heard with a particle after its object (pushed the door open) doesn't learn it takes it
      //(done: World::LearnParticle)
@@ -1979,7 +1979,7 @@ struct Parser {
   }
   /* The pronoun that stands for x (as for the dog, it ran): them for several, him / her for a male / female (the
      dictionary's sex links), it for a thing, 0 if it can't tell (John: he or she). Speak says as for with it too */
-  static inline std::function<char(uint32_t)> nameSex;  //a name's sex as known, 'm' 'f' or 0: World's (set by Tai), else WordNet's
+  static inline std::function<char(uint32_t)> nameSex;  //a name's sex as known, 'm' 'f' or 0: World's (set by Tai), else the language's names
   static inline std::vector<std::pair<uint32_t, char>> resumed;  //names a pronoun took up and its sex (John, he ran: World learns he's male)
   static bool IsNameSym(uint32_t x) {
     Term t = terms.Get(x);
@@ -1987,19 +1987,19 @@ struct Parser {
     std::string w = syms.Name(t.v);
     return w.size() > 1 && w.ends_with("*") && std::isupper((unsigned char)w[0]);  //John*: a name
   }
-  //What WordNet says of a name's sex (John: the King of England ...)
-  static char WordNetSex(uint32_t x) {
+  //Who usually has a name (Lexicon.h NAMES)
+  static char ListedSex(uint32_t x) {
     std::string n = syms.Name(terms.Get(x).v);
     while (!n.empty() && n.back() == '*') { n.pop_back(); }
     std::ranges::transform(n, n.begin(), [](unsigned char c) { return std::tolower(c); });
-    return wordnet.ok ? wordnet.Sex(n, true) : 0;
+    return lex.NameSex(n);
   }
   static inline std::map<uint32_t, char> heardSex;  //names a pronoun took up, this run (Zorbina, she ran): said back so with no World
-  //static char NameSex(uint32_t x) { return nameSex ? nameSex(x) : WordNetSex(x); }
+  //static char NameSex(uint32_t x) { return nameSex ? nameSex(x) : ListedSex(x); }
   static char NameSex(uint32_t x) {
     if (char c = nameSex ? nameSex(x) : 0) { return c; }  //told the World
     if (auto it = heardSex.find(x); it != heardSex.end()) { return it->second; }
-    return WordNetSex(x);
+    return ListedSex(x);
   }
   static uint32_t Resumptive(uint32_t x) {
     if (Number(x) == 'p') { return CORE(them); }
@@ -2070,7 +2070,7 @@ struct Parser {
       uint32_t os = ArgSense(o);
       if (!os || tree.BranchNode(tree.senses[os].node) != CORE(noun) || tree.Is(tree.senses[os].node, CORE(place))) { return 0; }
     }
-    bool learned = tree.nodes[tree.senses[hx.s].node].props.contains("wordnet");  //blow, looked up: WordNet lists no particles
+    bool learned = tree.nodes[tree.senses[hx.s].node].props.contains("from");  //blow, looked up: its entry lists no particles
     if (ps ? !ps->Has(pn) : !(learned && lex.InRole("particles-guessed", pn))) { return 0; }
     return MkApp(h, {x.args[1], o});
   }

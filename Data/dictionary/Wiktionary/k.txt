@@ -1,0 +1,373 @@
+= keep
+sound en 0 /kiːp/ | 
+sound en 0 [kiːp] | RP
+sound en 0 [kʰɪjp] | RP
+sound en 0 [kʰɪjp] | SSB, Southern US
+sound en 0 [k̟çi(ː)p] | US
+sound en 0 [k(ʰ)i(ː)p] | CA, Scotland
+verb en 1 1: continue; intermit; uphold | words: action, course, fall, maintain, mode, not | with: possession | labels: transitive
+verb en 1 1: remain | words: faithful, given, promise, word | labels: transitive | same: fullfill, hold, honor
+verb en 1 1: hold | words: status | labels: transitive
+verb en 1 2: maintain | words: possession | labels: transitive
+verb en 1 2: maintain; preserve | words: certain, condition, state | labels: ditransitive, transitive
+verb en 1 2: record | words: account, accounts, event, transaction, transactions | with: used | labels: transitive
+verb en 1 2: enter | words: account, accounts, book, etc, record, records | labels: transitive
+verb en 1 2: restrain | labels: transitive
+verb en 1 2: watch | words: guard, look, look after, protect, watch over | labels: with from, transitive
+verb en 1 2: supply (person) | words: financially, necessities, necessity, support | labels: transitive
+verb en 1 2: raise; care | labels: of living things, transitive
+verb en 1 2: refrain | words: disclose, disclosing, freely, secret | labels: transitive
+verb en 1 2: maintain; conduct; manage | words: establishment, institution | labels: transitive
+verb en 1 2: to have habitually in stock | words: sale | labels: transitive
+verb en 1 1: hold | words: held, state | labels: intransitive
+verb en 1 2: continue | labels: intransitive
+verb en 1 2: remain | words: edible, otherwise, usable | with: latex, paint | labels: intransitive
+verb en 1 2: remain | words: state | labels: copulative, intransitive
+verb en 1 1: act | words: wicket-keeper | labels: intransitive, cricket
+verb en 1 1: observe; adhere; fulfill; swerve | words: not, violate | labels: transitive
+noun en 2 1: food; support , | words: alive, healthy, maintenance, money, required, s
+noun en 2 1: state; hence ,; case | words: being, condition, kept, resulting
+noun en 2 1: cap | words: box, holding, journal, place, such | labels: engineering
+= kick
+sound en 0 /kɪk/ | 
+sound en 0 [kʰɪk] | 
+verb en 1 1: strike | words: extremity, foot, hit, leg | with: did | labels: transitive
+verb en 1 1: to make sharp jerking | words: leg, movement, strike | labels: intransitive
+verb en 1 1: direct | words: blow, foot, leg, particular, place | with: ball | labels: transitive
+verb en 1 1: eject | words: summarily | labels: with "off" or "out"
+verb en 1 1: forcibly | words: activity, online, participant, remove | labels: transitive, Internet
+verb en 1 1: overcome; free | words: bothersome, difficult, issue, obstacle, oneself, problem | labels: transitive, slang
+verb en 1 1: move | words: push, suddenly, violently
+verb en 1 1: recoil; push | words: recoiling | labels: of a firearm
+verb en 1 1: attack | words: force, move, order, piece | labels: chess, transitive
+verb en 1 1: accelerate | words: away, break, effort, pedal, quickly, riders, stroke, strokes | labels: intransitive, cycling
+verb en 1 1: show | words: opposition, resistance | labels: intransitive | same: balk, object
+verb en 1 1: start | words: engage
+verb en 1 1: reset | words: timer, watchdog, watchdog timer | labels: computing, transitive
+verb en 1 1: reproach | words: making, missing, mistake, oneself, opportunity | labels: reflexive, informal | same: beat oneself up, live to regret
+noun en 1 1: hit or | words: foot, knee, leg, strike | same: calcation
+noun en 1 1: action | words: foot, leg, swing, swinging
+noun en 1 2: motion | words: kicking, stroke, swim, used | labels: swimming
+noun en 1 1: something; something; pleasure; thrill | words: amusing, fancy, fun, tickle, tickles | labels: colloquial
+noun en 1 1: removal | words: activity, online, person | labels: Internet
+noun en 1 1: act | words: reset, resetting, restart, restarting, timer, watchdog, watchdog timer | labels: computer hardware
+noun en 1 1: motion | words: bucking, feet, lacks, legs, object | labels: figuratively
+noun en 1 1: pungent or; piquancy | words: flavour, spicy | labels: uncountable, countable
+noun en 1 1: stimulation | words: intoxicating, provided, substance
+noun en 1 1: pass | words: foot, kicking, played | labels: soccer
+noun en 1 1: distance | words: ball, kicking, traveled | labels: soccer
+noun en 1 1: recoil | words: gun
+noun en 1 1: pocket | labels: informal
+noun en 1 1: increase | words: final, part, race, running, speed
+noun en 1 1:  | labels: film, television | of: kicker
+noun en 1 1: shoe | labels: colloquial
+noun en 1 1:  | words: 808 | labels: music | of: kickdrum
+verb en 2 1: die | labels: intransitive
+verb en 3 1: to be emphatically excellent | with: band | labels: slang, intransitive | same: bang, rock, rule, slap
+topics Buttons, Violence
+= kid
+sound en 0 /ˈkɪd/ | 
+sound en 0 [ˈkʰɪd] | 
+noun en 1 1: child | words: adolescent, adult, young, young adult | labels: informal
+noun en 1 2: person | words: area, childhood, particular, period, place, time, took | labels: informal
+noun en 1 2: son | words: age, daughter, regardless, s | labels: informal
+noun en 1 2: used as | words: address, adult, child, form, teenager, young | labels: in the vocative, informal
+noun en 1 2: person | words: inexperienced, junior, position | labels: colloquial, informal
+noun en 1 1: young goat
+noun en 1 2: kidskin | labels: uncountable | same: kid leather
+noun en 1 2: meat | words: goat, young | labels: uncountable | same: cabrito, capretto
+noun en 1 1: young antelope
+noun en 1 1: small tub | words: food, mess, received, sailor, sailors, wooden | labels: nautical
+verb en 1 1: dupe | words: deceive | labels: transitive, colloquial, usually present participle
+verb en 1 2: deceive | words: dupe, joke | with: stop, kidding | labels: transitive, colloquial, usually present participle
+verb en 1 2: deceive | words: expectations, having, oneself, unrealistic | labels: reflexive, usually present participle, transitive, colloquial
+verb en 1 1: mock | words: fool, playful, way | labels: transitive, colloquial, usually present participle
+verb en 1 1: joke | labels: intransitive, colloquial, usually present participle | same: fun
+verb en 1 1: to give birth | words: give birth | labels: intransitive
+topics Antelopes, Baby animals, Children, Comedy, Family members, Goats, Hides, Meats, People, Deception, Human behaviour
+= kill
+sound en 0 /ˈkɪl/ | RP, US, CA
+sound en 0 [ˈkʰɪɫ] | RP, US, CA
+sound en 0 [ˈkʰɪʊ̯] | l-vocalization
+sound en 0 [ˈkɪɤ̯] | l-vocalization
+verb en 1 1: to put to death; extinguish | words: life | labels: transitive
+verb en 1 1: render; shut | words: extinguish, inoperative, off, out, put out, shut off | labels: transitive
+verb en 1 1: stop; terminate | words: cease, render, void | labels: transitive, figuratively
+verb en 1 1: amaze | words: exceed, incapacitate, otherwise, stun | with: joke | labels: transitive, figuratively, hyperbole
+verb en 1 1: to cause great pain ,; hurt | words: discomfort, distress | labels: transitive, intransitive, figuratively, hyperbole
+verb en 1 1: produce | words: dissatisfaction, feeling, feelings, revulsion | labels: transitive, figuratively
+verb en 1 1: use | words: up, use up, waste | labels: transitive
+verb en 1 1: overpower | words: defeat, overwhelm | labels: transitive, figuratively, informal
+verb en 1 1: force | words: business, company, out | labels: transitive
+verb en 1 1: punish | words: severely | labels: figuratively, informal, hyperbole, transitive
+verb en 1 1: strike (ball) | words: against, defend, etc, force, impossible, is, placement, point, shot, such, usually, winning | labels: transitive, sports
+verb en 1 1: to cause to be out (ball) | words: etc, gameplay, out of play, play, resulting, stoppage | labels: transitive, sports
+verb en 1 1: succeed | words: audience, comedy, especially
+verb en 1 1: to cause to assume | words: value | labels: mathematics, transitive, informal
+verb en 1 1: disconnect | words: involuntarily, irc, network, user | labels: computing, Internet, IRC, transitive
+verb en 1 1: deadmelt | labels: metallurgy
+verb en 1 1: sexually | words: penetrate, skillful, way | labels: slang
+verb en 1 1: exert | words: degree, excessive, oneself | labels: reflexive, informal
+noun en 1 1: act | words: killing
+noun en 1 1: specifically , | words: blow, death
+noun en 1 1: result; that which has been killed | words: killing
+noun en 1 1: an instance of killing; score | words: destroyed, enemy, killed, personnel, tally, vehicles | labels: military, gaming, countable
+noun en 1 1: grounding | words: ball, court, ground, opponent, rally, s, winning | labels: volleyball
+topics Death, Landforms, Murder, Violence
+= kiln
+sound en 0 /kɪln/ | RP
+sound en 0 /kɪl/ | RP
+sound en 0 /kɪl(n)/ | GA
+noun en 0 1: oven or; for example , firing ceramics , curing or | words: anything, burning, calcining, ceramic, chamber, cure, drying, fire, furnace, grain, harden, hardening, heated, preserving, purpose, tobacco
+verb en 0 1: bake; fire | labels: transitive
+topics Combustion
+= kilogram
+sound en 0 /ˈkɪləɡɹæm/ | 
+noun en 0 1: in the International System of Units , the; conceived; 10-34 when; symbol | words: 070, 15, 6, 626, base, base unit, constant, defined, expressed, fixed, international system of units, kg, kg⋅m2⋅s−1, litre, mass, now, numerical, planck, taking, unit, value, water, × | partly: yes
+topics SI units
+= kilometer
+sound en 0 /kɪˈlɒm.ɪ.tə/ | RP
+sound en 0 /ˈkɪl.əˌmiː.tə/ | RP
+sound en 0 /kɪˈlɑ.mɪ.təɹ/ | GA
+sound en 0 /ˈkɪl.əˌmi.təɹ/ | GA
+sound en 0 [-ɾɚ] | GA
+sound en 0 /kɪˈlɔ.mɪ.təɹ/ | Scotland
+sound en 0 /ˈkɪl.əˌmi.təɹ/ | Scotland
+sound en 0 /ˌkɪ.loːˈmiː.ʈə(r)/ | North India
+sound en 0 /kɪˈloː.miː.ʈə(r)/ | South India
+noun en 0 1:  | of: kilometre
+topics Units of length
+= kind
+sound en 0 /kaɪnd/ | 
+noun en 1 1: type ,; group | words: category, characteristics, common, entities, grouped, may, race, such, together
+noun en 1 1: makeshift or | words: atypical, otherwise, specimen
+noun en 1 1: goods or | words: barter, payment, services, used
+noun en 1 1: equivalent | words: action, means, response, used
+noun en 1 1: elements | words: bread, communion, element, service, wine | labels: Christianity
+noun en 1 1: constructor or | words: higher-order, operator, type | labels: type theory
+noun en 1 1: food | words: category, particular | labels: Caribbean, in compounds
+adjective en 2 1: having benevolent courteous friendly generous gentle liberal sympathetic | words: consideration, disposition, marked, nature, others, service, warm-hearted, –
+adjective en 2 1: affectionate
+adjective en 2 1: favorable
+adjective en 2 1: mild gentle forgiving
+adjective en 2 1: gentle; tractable; easily governed
+topics Semantics, Personality
+= kindly
+sound en 0 /ˈkaɪn(d)li/ | RP, GA
+adjective en 1 1: having kind personality; kind warm-hearted sympathetic | same: openhearted
+adverb en 2 1: in kind manner out of kindness
+adverb en 2 1: in favourable way
+adverb en 2 1: used to make polite request; please
+adverb en 2 1: with kind acceptance; used with take | labels: US
+= king
+sound en 0 /ˈkɪŋ/ | 
+sound en 0 [ˈkʰɪŋ] | 
+sound en 0 /ˈkiŋ/ | Upper Midwestern US, Western US, CA
+sound en 0 [ˈkʰiŋ] | Upper Midwestern US, Western US, CA
+sound en 0 /ˈkɪŋɡ/ | UK
+sound en 0 [ˈkʰɪŋɡ] | UK
+sound en 0 /ˈkæŋ/ | non-æ-tensing
+sound en 0 [ˈkʰæŋ] | non-æ-tensing
+sound en 0 /ˈkeɪ̯ŋ/ | æ-tensing
+sound en 0 [ˈkʰeɪ̯ŋ] | æ-tensing
+sound en 0 /ˈkɛ̃ŋ/ | æ-tensing
+sound en 0 [ˈkʰɛ̃ŋ] | æ-tensing
+noun en 1 1: male monarch; man; in an absolute monarchy , the supreme ruler | words: absolute monarchy, head, heads, nation | labels: countable
+noun en 1 2: monarch | words: authority, monarchy, power, regardless, sex | labels: countable
+noun en 1 2: influential person; someone | words: holds, majorly, position, powerful, preeminent | labels: countable, figurative
+noun en 1 2: something; something | words: has, position, preeminent | labels: countable, uncountable, figurative | partly: yes
+noun en 1 2: worthy | words: man, respect | labels: countable, slang
+noun en 1 1: component | words: certain, game
+noun en 1 2: piece ,; piece , | words: capture, checkmate, chess, chess piece, cross, crown, is, often, players, principal, result, seek, symbolic, tallest, threaten, top, unavoidable, victory | labels: chess | kinds: chess piece, chessman
+noun en 1 2: card | words: letter, playing, playing card, suit, thirteenth | labels: card games | kinds: court card, face card, card, playing card, card
+noun en 1 2: checker | words: becoming, checkers, crowned, draughts, either, farthest, forward, freedom, gaining, more, movement, piece, reached, row, stack, stacking, thus, turning, upside-down
+noun en 1 2: pin or | words: bowling, central, games, skittle
+noun en 1 1: senses to | words: animals, related
+noun en 1 2: male dragonfly; drake
+noun en 1 2: caste | words: castes, colony, comprising, males, manage, mating, pheromone, pheromones, queen, releasing, remain, reproductive, termite, termites | labels: zoology
+noun en 1 2: salmon | words: chinook, chinook salmon, king salmon
+noun en 1 2: group | words: animals, entangled, tails
+noun en 1 1: large sizes | words: certain, items, related, senses
+noun en 1 2: bed | words: king-sized
+noun en 1 2: skin | words: king skin | labels: UK, slang
+noun en 1 1: vertex | words: 2, can, directed, directed graph, graph, length, path, reach, via | labels: graph theory
+verb en 1 1: crown (person)
+verb en 1 1: rule
+verb en 1 1: perform | words: duties
+verb en 1 1: assume; lord | words: lord it over, preeminence, pretend
+verb en 1 1: promote | words: backwards, being, board, checkers, draughts, forwards, has, move, opposite, permitted, piece, side, subsequently, traversed, well
+verb en 1 1: dress | words: drag, drag king, perform
+noun en 2 1:  | of: qing
+topics Bedding, Dragonflies and damselflies, Heads of state, Male animals, Male people, Monarchy, Occupations, People, Stock characters
+= kiss
+sound en 0 /kɪs/ | 
+sound en 0 [kʰɪs] | 
+verb en 1 1: touch | words: affection, against, greeting, lip, lips, love, part, passion, press, show, usually | with: saw, jerry, kissing | labels: transitive
+verb en 1 2: touch | words: affection, express, lip, lips, love, passion, s, together, usually | labels: reciprocal, of two or more people, transitive
+verb en 1 1: touch; to come into contact | words: lightly, slightly | labels: ambitransitive
+verb en 1 2: lightly | words: flavor, scent | labels: intransitive, ambitransitive
+noun en 2 1: touch | words: affection, express, greeting, lip, lips, love, usually
+noun en 2 2: mark | words: bestowal, end, letter, message, placed, receiver, sender, signifying, type, x
+noun en 2 1: gentle and; caress | words: light, touch
+noun en 2 1: alignment; conjunction | words: body, earth, longitude, same, see, solar, solar system, such, system | labels: astronomy
+noun en 2 1: collision | words: air, balloons, causing, damage, envelope, envelopes, generally, hot, hot air balloon, injury, low, low-speed, mid-air, speed | labels: aviation
+noun en 2 1: small confection , | words: conical, had, kissed, shaped, top
+topics Love, Sex
+= kissed
+sound en 0 /kɪst/ | 
+verb en 0 1:  | of: kiss | form: PAST, PARTICIPLE
+= kitchen
+sound en 0 /ˈkɪt͡ʃ(ɪ)n/ | RP
+sound en 0 /ˈkɪt͡ʃ(ə)n/ | GA
+sound en 0 /ˈkit͡ʃin/ | SG
+noun en 0 1: room | words: area, food, preparing
+noun en 0 1: cuisine; style | words: cooking | labels: by extension
+noun en 0 1: nape | words: hairline, often, person, referring, s, uncombed | labels: chiefly, African American Vernacular English
+noun en 0 1: section | words: orchestra, percussion | labels: music
+noun en 0 1: domesticated or | words: form, language, uneducated | labels: attributive
+noun en 0 1: room | words: casino, gaming, public | labels: slang
+noun en 0 1: region | words: billiard, billiard table, head, rail, string, table
+verb en 0 1: to do kitchen work; prepare | words: food
+verb en 0 1: embellish; season | words: add, basic, condiment, condiments, etc, food
+verb en 0 1: embellish; dress | words: dress up, up | labels: by extension
+topics Kitchen, Rooms, Cooking
+= knife
+sound en 0 /ˈnaɪ̯f/ | RP, GA
+sound en 0 /ˈnɐɪ̯f/ | CA, Canadian raising
+sound en 0 /ˈnɜɪ̯f/ | CA, Canadian raising
+sound en 0 /ˈnʌɪ̯f/ | CA, Canadian raising
+sound en 0 /ˈnəɪ̯f/ | CA, Canadian raising
+sound en 0 /ˈnɑɪ̯f/ | AU, NZ
+sound en 0 /ˈnɒ̈ɪ̯f/ | AU, NZ
+sound en 0 /ˈnaːf/ | [[w:Southern accent (United States) Inland Southern US]], ZA, [[w:Monophthongization /aɪ̯/-ungliding]]
+noun en 0 1: utensil or; pointed | words: attached, blade, consisting, cutting, designed, edge, flat, handle, hard, material, may, metal, piece, piercing, sharpen, sharpened, steel, tool, usually
+noun en 0 1: weapon; dagger | words: aforementioned, called, designed, intended, short, slash, slashing, specifications, stab, stabbing, sword, too
+noun en 0 1: part | words: blade-like, chipper, cutting, designed, machine, such, tool
+verb en 0 1: cut | labels: transitive
+verb en 0 1: use | words: edge, injure, kill, otherwise, sharp, slash, slashing, stab, stabbing, weapon | labels: transitive
+verb en 0 1: cut | words: through | with: boat, knifed, through | labels: intransitive
+verb en 0 1: betray | words: context, especially, political, slate | labels: transitive | same: burn, quisle, stab in the back
+verb en 0 1: positively | words: compare, cut, denigrate, especially, ignore, order | labels: transitive
+topics Cutlery, Knives, Violence, Weapons
+= knob
+sound en 0 /nɒb/ | 
+sound en 0 /nɑb/ | 
+noun en 0 1: protuberance ,; lump or | words: arising, caruncle, especially, flat, fleshy, rounded, surface
+noun en 0 1: switch | words: axis, can, control, designed, fingers, operated, rounded, turned
+noun en 0 1: part; designed to | words: ball-shaped, etc, grabbed, hand, handle, lever
+noun en 0 1: ornament; pommel | words: edge, edged, hilt, rounded, weapon
+noun en 0 1: prominent , | words: along, bump, mountain, ridge, rounded
+noun en 0 1: hill | words: prominent, rounded | labels: geography, mainly, Appalachia, Lancashire
+noun en 0 1: breast | words: s, woman | labels: slang, mostly, in the plural
+noun en 0 1: penis; dick | labels: slang
+noun en 0 2: head; glans | words: penis | labels: slang | same: knobhead
+noun en 0 2: person; dick | words: contemptible | labels: by extension, pejorative, slang | same: knobhead, knobber
+noun en 0 1: clitoris | labels: vulgar, slang
+noun en 0 1: dollop , | words: amount, butter, just, larger, referring, spoonful, usually | labels: cooking
+noun en 0 1: piece , | words: branch-like, chunky, especially, ginger, rhizome
+noun en 0 1: bulb | words: clove, cloves, consisting, garlic, multiple, plant
+noun en 0 1: freshman | words: carolina, citadel, college, military, south | labels: slang, US
+verb en 0 1: protrude | labels: intransitive
+verb en 0 1: furnish | words: knobble, produce | labels: transitive
+verb en 0 1: to have sex with | words: have sex | labels: British, slang, vulgar, transitive, of a man
+topics Genitalia, Landforms
+= knock
+sound en 0 /nɒk/ | RP
+sound en 0 /nɑk/ | GA
+noun en 0 1: sound , | words: abrupt, against, hard, impact, object, rapping, wood
+noun en 0 1: impact | words: sharp
+noun en 0 1: criticism | labels: figuratively, informal
+noun en 0 1: blow or | words: setback | labels: figuratively, informal
+noun en 0 1: preignition ,; also , | words: abnormal, associated, caused, characteristic, combustion, engine, engines, ignition, knocking, occur, occurring, self-ignition, sound, spark, type | labels: automotive, uncountable
+noun en 0 1: innings | words: batsman, s | labels: cricket, slang
+noun en 0 1: hit | words: ball, becomes, especially, play | labels: baseball
+noun en 0 1:  | labels: cycling, uncountable | of: hunger knock
+verb en 0 1: rap | words: against, especially, knuckle, knuckles, s, wood | labels: intransitive
+verb en 0 1: criticize; denigrate; undervalue | words: verbally | labels: transitive, colloquial, originally, US
+verb en 0 1: kick; pass | words: ball, player, towards | labels: transitive, soccer
+verb en 0 1: hit | words: ball, play | labels: transitive, baseball
+verb en 0 1: to have sex with | words: have sex | labels: transitive, slang | same: knock off
+verb en 0 1: prosecute; arrest | words: etc, imprison, law | labels: transitive, slang
+verb en 0 1: end | words: amount, certain, deadwood, declaring, hand, play, s | labels: intransitive, card games, rummy
+topics Sounds, Hit
+= knocked
+sound en 0 /nɒkt/ | RP
+sound en 0 /nɑkt/ | GA
+verb en 0 1:  | of: knock | form: PAST, PARTICIPLE
+= knot
+sound en 0 /nɒt/ | 
+sound en 0 /nɑt/ | 
+noun en 1 1: looping | words: cannot, ends, flexible, long, loop, loops, material, passing, piece, string, through, untangled
+noun en 1 1: clump | words: hair, similar, tangle, tangled
+noun en 1 1: pattern | words: maze, maze-like
+noun en 1 1: closed curve | words: 1, abstraction, e, g, is, non-self-intersecting, sense, space, three-dimensional | labels: mathematics
+noun en 1 1: situation | words: difficult
+noun en 1 1: whorl | words: base, branch, growing, left, lumber, out, s, tree, trunk
+noun en 1 1: swelling | words: area, due, especially, injury, local, often, skin, tissue
+noun en 1 1: contracted part | words: contract, feels, hard, lump, muscle, skin, tighten, tightened
+noun en 1 1: joint | words: plant, protuberant
+noun en 1 1: knob , | words: lump, protuberance, swelling
+noun en 1 1: swelling | words: bulbus, bulbus glandis, canidae, dog, family, glandis, members
+noun en 1 1: point; gist | words: action, depends, matter, story
+noun en 1 1: node | words: angular, different, directions, funicular, lines, machine, meet, point | labels: engineering
+noun en 1 1: kind of epaulet; knot | words: shoulder, shoulder knot
+noun en 1 1: group | words: people, things
+noun en 1 1: bond; connection; tie | words: union
+noun en 1 1: unit | words: equal, hour, mile, nautical, nautical mile, speed | labels: aviation, nautical | same: kn, kt
+noun en 1 1: unit | words: aircraft, airspeed, ambient, atmospheric, calibrated, calibrated airspeed, compensate, conditions, different, effects, equivalent, equivalent airspeed, indicated, indicated airspeed, performance, relation, speed, varies | labels: aviation
+noun en 1 1: mile | words: nautical, nautical mile | labels: nautical | same: nm
+noun en 1 1: glandis | words: bulbus, bulbus glandis | labels: slang
+noun en 1 1: group | words: intertwined, snake | labels: collective
+verb en 1 1: form; tie | words: knots | labels: transitive | opposite: loosen, unbind, unknot, untie
+verb en 1 1: form | words: concentration, concern, etc, forehead, sign, surprise, wrinkles | labels: transitive
+verb en 1 1: unite; knit | words: closely, together
+verb en 1 1: form | words: knots | labels: intransitive
+verb en 1 1: knit | words: fringe, knots | labels: intransitive
+noun en 2 1: birds; sandpiper | words: red-breasted, shore, variety, variously
+topics Animal body parts, Genitalia, Omegaverse, Sexuality, Scolopacids, Units of measure
+= knots
+sound en 0 /nɒts/ | RP
+sound en 0 /nɑts/ | GA
+noun en 0 1:  | of: knot | form: PLURAL
+verb en 0 1:  | of: knot | form: PRESENT
+= know
+sound en 0 /nəʊ/ | RP
+sound en 0 /no/ | Scotland
+sound en 0 /nou/ | Wales, non-toe-tow
+sound en 0 /naː/ | Northumbria
+sound en 0 /noʊ/ | GA
+sound en 0 /nəʉ/ | Australia
+sound en 3 /noʊ/ | SG
+sound en 3 [noː˨˦] | SG
+sound en 3 [ˈno(˧˨)] | SG
+verb en 1 1: perceive; to be certain of; to be certain | words: factuality, truth | labels: transitive
+verb en 1 1: to be or become aware | words: cognizant | labels: intransitive
+verb en 1 1: to be aware of; to be cognizant of | labels: transitive
+verb en 1 1: to be acquainted or familiar; to have encountered | words: encounter | labels: transitive
+verb en 1 1: experience | with: relationship, ups | labels: transitive
+verb en 1 1: understand | words: experience, grasp, study, through | with: enemy
+verb en 1 1: to be able to distinguish; recognize | words: comparison, contrast, discern, nature, particularly | with: right, wrong | labels: transitive
+verb en 1 1: recognize | words: absence, change, encountered, previously, same | labels: transitive
+verb en 1 1: to have knowledge; to have information , be | words: informed | with: century | labels: intransitive
+verb en 1 1: to be able to play | words: music, perform, piece, song | labels: transitive
+verb en 1 1: to have indexed and have | words: database, information, s, within | labels: transitive
+verb en 1 1: maintain; hold | words: belief, definition, given, justified, knowledge, philosophical, subject, true | labels: transitive, philosophy
+noun en 1 1: knowledge; state | words: confined, fixed, now, phrase
+noun en 2 1:  | of: knowe
+topics Epistemology, Sex, Thinking
+= knowledge
+sound en 0 /ˈnɒl.ɪdʒ/ | RP
+sound en 0 /ˈnɑ.lɪdʒ/ | GA
+sound en 0 /ˈnoʊ.lɪdʒ/ | obsolete
+sound en 0 /nɔː.leːdʒ/ | India
+sound en 0 /nɑː.leːdʒ/ | India
+sound en 0 /-le(ɖ)dʒ/ | India
+noun en 1 1: fact; understanding or | words: etc, familiarity, general, know, place, situation, subject | opposite: ignorance
+noun en 1 1: awareness; state | words: aware, been, fact, having, informed, made, particular, situation
+noun en 1 1: intellectual understanding; state | words: appreciating, information, truth
+noun en 1 1: familiarity or | words: branch, etc, learning, particular, skill, understanding
+noun en 1 1: true belief | words: justified | labels: philosophy
+noun en 1 1: total; information and | words: is, known, learning, products
+noun en 1 1: something; branch; piece of information; science | words: can, known, learning | labels: countable
+noun en 1 1: familiarity | words: certain, deep, driver, drivers, england, interest, london, places, required, route, routes, taxicab, working | labels: UK, informal
+topics Epistemology

@@ -501,9 +501,9 @@ void RunSayTests(const std::string& dir, Tai& tai, Tally& t) {
    the second; the context cleared before each */
 /* Stories read whole, then asked about (Data/stories): ? QUESTION => what a reader would answer, = ANSWER the answer it
    gives, required (a ? with no = is one it doesn't get yet: not required, counted). One share a story */
-/* by: whose word is taken for what the stories' words mean: "" as it is, "second" the sources first and WordNet after, "alone" the sources
-   only. Then each is read till nothing more is wanted, and again with it all there (kept in mind: another than Data/mind) */
-void RunStoryTests(const std::string& dir, Tally& t, const std::string& by = "", const std::string& mind = "", bool online = true) {
+/* mind: another mind's folder, to ask the sources of every word the stories lack and keep it there: each is read till nothing more is wanted,
+   and again with it all there */
+void RunStoryTests(const std::string& dir, Tally& t, const std::string& mind = "", bool online = true) {
   std::set<std::string> files;
   std::error_code ec;
   for (const auto& f : std::filesystem::directory_iterator(dir + "/stories", ec)) { if (f.is_regular_file()) { files.insert(f.path().string()); } }
@@ -524,10 +524,8 @@ void RunStoryTests(const std::string& dir, Tally& t, const std::string& by = "",
     Tai tai;
     if (!tai.Load(dir)) { t.Check(false, "can't load"); return; }
     tai.curious = true;  //as a reader looks words up
-    if (!by.empty()) {
+    if (!mind.empty()) {
       tai.mindAt = mind;
-      tai.wordnetToo = by != "alone";
-      tai.sourcesFirst = true;
       tai.online = online;  //-offline -stories: only what's kept
       const auto irregular = lex.irregular;
       for (size_t had = 1; had;) {
@@ -557,7 +555,7 @@ void RunStoryTests(const std::string& dir, Tally& t, const std::string& by = "",
       right += got == want;
       t.Check(got == want, "story " + name + ": " + q, "want: " + want + "\n  got:  " + got);
     }
-    for (uint32_t n = 1; !by.empty() && n < tree.nodes.size(); n++) {  //where the sources' words went
+    for (uint32_t n = 1; !mind.empty() && n < tree.nodes.size(); n++) {  //where the sources' words went
       if (!tree.nodes[n].live || !tree.nodes[n].props.contains("from")) { continue; }
       std::cerr << "  " << tree.Name(n);
       for (uint32_t p = tree.nodes[n].parent, k = 0; p && k < 3; p = tree.nodes[p].parent, k++) { std::cerr << " > " << tree.Name(p); }
@@ -759,8 +757,8 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
     lex.told.clear();
     m.curious = true;
     m.online = true;
-    m.wordnetToo = true;
-    m.looked1.clear(); m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.quiet.clear(); m.wanted.clear(); m.unanswered.clear(); m.unwanted.clear(); m.asked.clear(); m.uses.clear(); m.puzzles.clear(); m.toTell.clear(); m.later.clear(); m.netErr.clear(); m.came = m.promised = false; m.refused.clear(); m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
+    m.starter = true;
+    m.looked1.clear(); m.pages++; m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.quiet.clear(); m.wanted.clear(); m.unanswered.clear(); m.unwanted.clear(); m.asked.clear(); m.uses.clear(); m.puzzles.clear(); m.toTell.clear(); m.later.clear(); m.netErr.clear(); m.came = m.promised = false; m.refused.clear(); m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
     now = NOON;
     fails = 0;
     const long again = m.Work().again, windows = m.Work().windows;
@@ -799,12 +797,14 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
       else if (what == "literal") { got = m.Literally(with); }
       else if (what == "indirect") { got = m.Indirectly(with); }
       else if (what == "heard") { got = m.HeardWith(with); std::ranges::replace(got, '\n', ' '); }
-      else if (what == "alone") { m.wordnetToo = false; }  //without WordNet: what the sources say by themselves
+      else if (what == "alone") { m.starter = false; }  //without the dictionary it started with: what the made-up entries say by themselves
       else if (what == "means") { m.Settle(); for (const std::string& x : m.Meanings(with)) { got += (got.empty() ? "" : "; ") + x; } }
       else if (what == "back") { std::vector<std::string> notes; got = m.TakeBack(with, &notes) ? "taken back" : m.err; for (const std::string& n : notes) { got += "; " + n; } }
       else if (what == "fail") { status = std::atoi(with.c_str()); fails = std::atoi(with.substr(with.find(' ') + 1).c_str()); }
       else if (what == "later") { now += std::atoll(with.c_str()); }
       else if (what == "again") { got = std::to_string(m.Work().again - again); }
+      else if (what == "pass") { m.Pass(std::atoi(with.c_str())); }  //moments go by: what isn't heard fades (FORGETTING A WORD)
+      else if (what == "forgotten") { for (const std::string& w : m.WordsForgotten()) { got += (got.empty() ? "" : " ") + w; } }
       else if (what == "windows") { got = std::to_string(m.Work().windows - windows); }
       else if (what == "sent") { got = std::to_string(m.sent.size()); }
       else if (what == "named") { got = as; }
@@ -812,9 +812,9 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
     }
     t.Check(got == line.substr(arrow + 4), "net: " + line + "\n  got: " + got);
   }
-  m.wordnetToo = true;
+  m.starter = true;
   m.Forget();
-  m.looked1.clear(); m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
+  m.looked1.clear(); m.pages++; m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
   m.online = true;
   //Nothing waits: with a source that takes half a second, it goes on answering
   m.net.byHand = false;
@@ -833,7 +833,7 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
   m.Forget();
   tree = dict;
   lex.irregular = irregular;
-  m.looked1.clear(); m.unkept.clear(); m.sent.clear(); m.last.clear(); m.wanted.clear(); m.unanswered.clear(); m.unwanted.clear(); m.served.clear();
+  m.looked1.clear(); m.pages++; m.unkept.clear(); m.sent.clear(); m.last.clear(); m.wanted.clear(); m.unanswered.clear(); m.unwanted.clear(); m.served.clear();
   m.asking.clear();
   //A source that said no is left alone by whoever wakes with this mind next, till it's time
   {
@@ -874,7 +874,7 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
     t.Check(all1.find("I will look it up.") != std::string::npos && all1.find("Yes, the dog saw an animal.") != std::string::npos, "net: a conversation: " + all1);
   }
   Tai::noNetwork = wasNo;
-  m.wanted.clear(); m.unanswered.clear(); m.looked1.clear(); m.sent.clear(); m.last.clear(); m.served.clear(); m.unkept.clear();
+  m.wanted.clear(); m.unanswered.clear(); m.looked1.clear(); m.pages++; m.sent.clear(); m.last.clear(); m.served.clear(); m.unkept.clear();
   m.fetch = wasFetch;
   m.clock = wasClock;
   m.kept = wasKept;
@@ -1186,7 +1186,7 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     if (mode == "forget:" && input.find(" | ") != std::string::npos) { after = input.substr(input.find(" | ") + 3); input = input.substr(0, input.find(" | ")); }
     if (mode == "idle:" && !input.empty() && std::isdigit((unsigned char)input[0])) { steps = std::atoi(input.c_str()); input.erase(0, input.find(' ') + 1); }
     std::vector<std::string> replies;
-    tai.curious = mode == "read:" || mode == "story:" || mode == "wonder:" || mode == "idle:" || mode == "opinions:" || mode == "feels:" || mode == "forget:" || mode == "expects:" || mode == "whys:" || mode == "explains:";  //reading: unknown words looked up (WordNet), as a reader would
+    tai.curious = mode == "read:" || mode == "story:" || mode == "wonder:" || mode == "idle:" || mode == "opinions:" || mode == "feels:" || mode == "forget:" || mode == "expects:" || mode == "whys:" || mode == "explains:";  //reading: unknown words looked up, as a reader would
     bool math = mode == "notate:" || mode == "tex:" || mode == "speak:" || mode == "proof:" || mode == "simplify:" || mode == "laws:";  //written math (Notation.h): told, then the last written or proved
     std::string turnsGot;
     if (mode == "turns:" || mode == "thinking:") {  //turns: a | b | ...: each replied to, then a step of thought; what it said of its own (World.h SHARING)
@@ -1326,7 +1326,7 @@ void RunTreeTests(Tally& t) {
   t.Check(txt.FromText(tree.Text()) && txt.Text() == tree.Text() && (txt.HeardFrom(tree), txt.Bytes() == tree.Bytes()), "text form round trip, with what was heard (which it doesn't say)");
 
   std::string unknown;
-  for (auto& [form, as] : lex.irregular) { for (const Analysis& a : as) { if (!lex.Known(a.lemma) && wordnet.Offsets(a.lemma, 'v').empty() && wordnet.Offsets(a.lemma, 'n').empty()) { unknown += " " + form + ">" + a.lemma; } } }
+  for (auto& [form, as] : lex.irregular) { for (const Analysis& a : as) { if (a.lemma.empty()) { unknown += " " + form + ">" + a.lemma; } } }
   {  //core concepts are constants resolved from their keys (Core.h), again for another load of the dictionary
     std::vector<std::string> miss = coreset.Missing();  //Tai::MissingCore
     std::string ms;
@@ -1599,7 +1599,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     const TypeTree dict = tree;
     const auto irregular = lex.irregular;
     const auto again = [&]() { tai.Forget(); tree = dict; lex.irregular = irregular; tai.looked.clear(); tai.curious = true; };
-    const std::string bats = "bat: batting > hitting; bat: bat > animal; bat: bat > tool; bat: batting > blinking; eye: eye > receptor", said = "I bat the bat with the bat, without batting an eye.";
+    const std::string bats = "bat: batting > hitting; bat: bat > animal; bat: bat > tool; bat: batting > fluttering; eye: eye > sense", said = "I bat the bat with the bat, without batting an eye.";
     const auto has = [&](const std::string& before) { again(); const std::string x = all(before + said); t.Check(x.ends_with(bats), "four bats: " + before + x); };
     has("");
     has("We were at a baseball game. ");
@@ -1611,7 +1611,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     again();
     t.Check(all("We were at a baseball game. The bat was old.").find("bat: bat > tool; old") != std::string::npos, "the bat: a game's");
     again();
-    t.Check(all("I batted the ball with a bat. She did it without batting an eye.") == "bat: batting > hitting; ball: ball > thing; bat: bat > tool; do: doing > action; bat: batting > blinking; eye: eye > receptor", "batting an eye, after batting a ball");
+    t.Check(all("I batted the ball with a bat. She did it without batting an eye.") == "bat: batting > hitting; ball: ball > thing; bat: bat > tool; do: doing > action; bat: batting > fluttering; eye: eye > sense", "batting an eye, after batting a ball");
     again();
     t.Check(all("A year is a period of time.").find("period: period > language mechanism") == std::string::npos, "a period of time isn't the mark");
     again();
@@ -1626,7 +1626,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     again();
     tai.curious = false;
   }
-  {  //words known broadly become more specific (TAI.h BECOMING MORE SPECIFIC): told, compared, by WordNet; taken back when it was misheard
+  {  //words known broadly become more specific (TAI.h BECOMING MORE SPECIFIC): told, compared, by its page; taken back when it was misheard
     const TypeTree dict = tree;
     const auto irregular = lex.irregular;
     const auto after = [&](const std::string& x) { tai.Forget(); tree = dict; lex.irregular = irregular; tai.looked.clear(); tai.Reply(x); std::string o; for (const std::string& l : tai.Narrowings()) { o += (o.empty() ? "" : "; ") + l; } return o; };
@@ -1648,7 +1648,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     tai.curious = true;
     tai.Reply("The dog is huge. The cat is tiny.");
     const auto on = [&](const std::string& w, const char* pole) { for (uint32_t n : tai.InBranch(w, "adjective")) { if (tree.Name(tree.nodes[n].parent) == "size" && tree.Flag(n, pole)) { return true; } } return false; };
-    t.Check(on("huge", "high") && on("tiny", "low"), "WordNet's huge is like large, tiny like small");
+    t.Check(on("huge", "high") && on("tiny", "low"), "huge is like large, tiny like small");
     tai.Reply("The rider was lazy.");
     const std::vector<uint32_t> lazy = tai.InBranch("lazy", "adjective");
     t.Check(!lazy.empty() && tree.nodes[lazy[0]].parent == CORE(adjective), "lazy: slow of a river, not of a rider: only an adjective");
@@ -1698,7 +1698,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     TypeTree t1 = tree;
     tai.Reply("birds fly. penguins do not fly. Mary is here. Tweety is a bird. Mary left. Tweety is a penguin.");
     std::string th = tai.Thinks({"Mary"}, "Tweety flies");
-    t.Check(th == "Yes, Mary thinks Tweety flies.", "Thinks: a conclusion drawn from a false belief", th);
+    t.Check(th == "Mary thinks Tweety probably flies.", "Thinks: a conclusion drawn from a false belief", th);
     tree = t1;
     tai.Forget();  //expectations worked out from their view: Mary left before the wolf ate, Anne saw it
     tai.Reply("Mary and Anne are here. the wolf was hungry. Mary left. the wolf ate.");
@@ -1712,7 +1712,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     {
       TypeTree t2 = tree;
       bool cu = tai.curious;
-      tai.curious = false;  //as told, not as WordNet places them
+      tai.curious = false;  //as told, not as their pages place them
       tai.Reply("a sparrow is a bird. a robin is a bird. a crow is a bird. a penguin is a bird. sparrows fly. sparrows sing. robins fly. robins sing. crows fly. crows sing. penguins swim.");
       std::vector<std::string> un = tai.Unnamed();
       t.Check(un.size() == 1 && un[0] == "unnamed bird 1: sparrow, robin, crow; flying, singing", "Unnamed: a kind made of kinds sharing features", un.empty() ? "" : un[0]);
@@ -2160,10 +2160,12 @@ void RunApiTests(Tally& t, const std::string& dir) {
   }
   std::string text = tai.ExportText();
   t.Check(tai.ImportText(text) && tai.ExportText() == text && tai.Concept("bat@tool"), "ExportText / ImportText round trip");
-  t.Check(tai.SexOf("mary", true) == 'f' && tai.SexOf("king", false) == 'm' && tai.SexOf("teacher", false) == 0, "SexOf: WordNet's definitions say he or she");
+  t.Check(tai.SexOf("mary", true) == 'f' && tai.SexOf("king", false) == 'm' && tai.SexOf("teacher", false) == 0, "SexOf: the names it knows, and what a king is, say he or she");
   tai.Forget();
+  tai.curious = true;  //lazy isn't in the dictionary: its page says what it is
   tai.Reply("I am hungry. I am lazy. a salad is food. I have apples. I have a salad. a salad needs preparing. what should I eat?");
-  t.Check(tai.Opinions().size() == 1 && tai.Opinions()[0].starts_with("You should probably eat"), "Opinions: a choice is kept as its own belief");
+  t.Check(tai.Opinions().size() == 1 && tai.Opinions()[0].starts_with("You should probably eat"), "Opinions: a choice is kept as its own belief", tai.Opinions().empty() ? "none" : tai.Opinions()[0]);
+  tai.curious = false;
   tai.Forget();
   { //MATH NOTATION (Notation.h): a proof as a MathJax page, told notations given to MathJax as macros; math written in a style
     std::string page = tai.ProofHtml("\\dsum{x=a, N, f(x)} = f(a) + f(a+1) + ... + f(N) prove that 1 + 3 + ... + (2n+1) = (n+1)²");
@@ -2257,7 +2259,6 @@ int main(int argc, char** argv) {
   for (int i = 1; i < argc; i++) {
     std::string a = argv[i];
     if (a == "-nosave") { nosave = true; }
-    if (a == "-alone") { tai.wordnetToo = false; tai.sourcesFirst = true; continue; }  //without WordNet: what its sources say
     if (a == "-mind" && i + 1 < argc) { tai.mindAt = argv[++i]; recall = true; continue; }  //-mind DIR: another mind than Data/mind, with the same dictionary to start from
     if (a == "-test") { Tai::noNetwork = true; }
     if (a == "-offline") { tai.online = false; continue; }  //nothing asked of the network: only what it was told before
@@ -2329,10 +2330,10 @@ int main(int argc, char** argv) {
       for (const std::string& l : tai.Narrowings()) { std::cout << l << "\n"; }
       if (i + 1 == argc) { return 0; }
     }
-    else if (a == "-stories" && i + 2 < argc) {  //-stories second|alone DIR [i/n]: the stories read by what the sources say of words, kept in DIR
-      if (i + 3 < argc) { std::sscanf(argv[i + 3], "%d/%d", &shardAt, &shards); shardAt %= shards; }
+    else if (a == "-stories" && i + 1 < argc) {  //-stories DIR [i/n]: the stories read by what the sources say of words, kept in DIR
+      if (i + 2 < argc) { std::sscanf(argv[i + 2], "%d/%d", &shardAt, &shards); shardAt %= shards; }
       Tally t;
-      RunStoryTests(dir, t, argv[i + 1], argv[i + 2], tai.online);
+      RunStoryTests(dir, t, argv[i + 1], tai.online);
       std::cout << t.pass << " right, " << t.fail << " not\n";
       return 0;
     }
@@ -2455,13 +2456,6 @@ int main(int argc, char** argv) {
       for (const std::string& th : tai.Run(std::atoi(argv[i + 1]))) { std::cout << "~ " << th << "\n"; }
       return 0;
     }
-    else if (a == "-wordnet" && i + 1 < argc) {  //tai -wordnet pig wolf built: learn words from WordNet (saved)
-      for (int k = i + 1; k < argc; k++) {
-        uint32_t n = tai.LookUp(argv[k]);
-        std::cout << argv[k] << ": " << (n ? tai.Describe(tree.nodes[n].name) : "not learned " + tai.err) << "\n";
-      }
-      return tai.Save() ? 0 : 1;
-    }
     else if ((a == "-prove" || a == "-notate" || a == "-html" || a == "-simplify" || a == "-laws") && i + 1 < argc) {  //math (Math.h, Notation.h): a proof, math written, a proof as a page
       Style st = a == "-notate" || a == "-simplify" || a == "-laws" ? Style::Text : Style::Auto;
       int k = i + 1;
@@ -2505,6 +2499,7 @@ int main(int argc, char** argv) {
       tai.Pass(std::atoi(argv[i + 1]));
       for (const std::string& m : tai.Memories()) { std::cout << m << "\n"; }
       for (const std::string& f : tai.Forgotten()) { std::cout << "forgot " << f << "\n"; }
+      for (const std::string& w : tai.WordsForgotten()) { std::cout << "forgot the word " << w << "\n"; }
       std::cout << tai.Recount() << "\n";
       return 0;
     }
@@ -2513,9 +2508,6 @@ int main(int argc, char** argv) {
       for (int k = i + 1; k < argc; k++) { text += std::string(argv[k]) + " "; }
       for (const std::string& s : tai.Segment(text)) { std::cout << s << "\n"; }
       return 0;
-    }
-    else if (a == "-correct" && i + 1 < argc) {  //tai -correct "first beef n 2": a WordNet correction, kept in Data/wordnet.fix
-      return tai.Correct(argv[i + 1]) ? 0 : 1;
     }
     else if (a == "-code" && i + 2 < argc) {  //tai -code MILang file.mi [LANG2]: a program's meaning, and written back (in LANG2)
       const std::string lang = argv[i + 1], to = i + 3 < argc ? argv[i + 3] : lang;
@@ -2621,11 +2613,7 @@ int main(int argc, char** argv) {
       for (const std::string& l : tai.LanguageFor(argv[++i])) { std::cout << l << "\n"; }
       return 0;
     }
-    else if (a == "-definition" && i + 1 < argc) {  //tai -definition wolf: the sentence its gloss is read as
-      std::cout << tai.Definition(argv[i + 1]) << "\n";
-      return 0;
-    }
-    else if (a == "-gloss" && i + 1 < argc) {  //tai -gloss wolf: what WordNet says it means
+    else if (a == "-gloss" && i + 1 < argc) {  //tai -gloss wolf: what its entry says it means first
       std::cout << tai.Gloss(argv[i + 1]) << "\n";
       return 0;
     }

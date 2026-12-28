@@ -145,6 +145,8 @@
   X(person, "person", "") \
   X(personality, "personality", "") \
   X(place, "place", "") \
+  X(event, "event", "") \
+  X(physical_thing, "physical thing", "") \
   X(plus, "plus", "") \
   X(possibly, "possibly", "") \
   X(preposition, "preposition", "") \

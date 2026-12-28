@@ -6,6 +6,7 @@
 #include "Context.h"
 #include "Speak.h"
 #include "Persona.h"
+#include "Source.h"
 
 /******************** SITUATION MODEL ***********************/
 /* What the mind holds about the world it has been told of: particular things (referents) and what is true of them
@@ -31,7 +32,7 @@
    Questions and commands aren't facts: nothing is told.
    Recount: what was understood, said back from this mind's side (your I is its you), minimal: each fact once,
    each referent by its shortest description that tells it apart. First mentions keep their determiner (a dog).
-   he/she check sex (World::Sex: told by a pronoun, a kind, a trait or a name, as WordNet defines them).
+   he/she check sex (World::Sex: told by a pronoun, a kind, a trait or a name, as its definition has them).
    //PROBLEM: he/she don't check gender (the tree has none) (done 2026-12-14: Sex)
    PROBLEM: it/they take the latest fit, not the most salient one.
    //PROBLEM: one world per conversation; facts have no time yet beyond their tense (Context.h has the timeline)
@@ -61,7 +62,7 @@ struct Entity {
   int last = 0;                    //when last mentioned (World::tick), for pronouns and "the"
   int since = 0;                   //the timeline when it came up (World::clock + 1: the fact it came up in)
   Sure trust = TRUST_PERSON;       //as a source: how far what it says is believed (Belief.h)
-  bool reference = false;          //a reference work looked in (WordNet): what it says is background, not the story
+  bool reference = false;          //a reference work looked in (Wiktionary): what it says is background, not the story
   bool aside = false;              //it came up only in a definition looked up (someone, in one's gloss): nothing said means it
   bool alleged = false;            //described as alleged one (World::Allege), the accusation taken
   bool shifted = false;            //described as a former / future one (World::Shift), its times told
@@ -318,7 +319,7 @@ struct World {
   /******************** GENDER ***********************/
   /* A referent's sex: 'm', 'f', 0 not known (either fits). Told (he: World::Pronoun sets it, so Zorbina is old, she
      can barely walk makes Zorbina female), else a trait (a male dog), else its kind's link to the dictionary's sex
-     classes (girl: thing +female; adjective > sex > male, female: feature classes like carnivorous), else what WordNet
+     classes (girl: thing +female; adjective > sex > male, female: feature classes like carnivorous), else what the language
      says its name or kind is (Mary: the mother of Jesus; a princess: a female aristocrat), else its kind's parents'.
      The two talking are 0: I and you aren't he or she */
   char Sex(const Entity& e) const {
@@ -336,10 +337,10 @@ struct World {
       std::string n = Name(e.name);
       while (!n.empty() && n.back() == '*') { n.pop_back(); }
       std::ranges::transform(n, n.begin(), [](unsigned char c) { return std::tolower(c); });
-      if (char c = wordnet.ok ? wordnet.Sex(n, true) : 0) { return c; }
+      if (char c = lex.NameSex(n)) { return c; }
     }
-    for (uint32_t k = e.kind; k && wordnet.ok; k = tree.nodes[k].parent) {
-      if (char c = wordnet.Sex(tree.Name(k), false)) { return c; }
+    for (uint32_t k = e.kind; k; k = tree.nodes[k].parent) {
+      if (char c = KindSex(k)) { return c; }
       if ((k) == CORE(person) || (k) == CORE(animal) || (k) == CORE(concept_)) { break; }
     }
     return 0;
@@ -609,6 +610,34 @@ struct World {
     return tree.BranchNode(an) == CORE(adjective) && Opposed(an, bn);
   }
 
+  /******************** ITS OWN DICTIONARY'S ANSWERS ***********************/
+  /* What a word's meaning says that its place in the tree doesn't (Pages.h, TAI.h MeaningOf): what it's the opposite of, whose sex, the state
+     it's of. The words that tell are the language's (grammar.txt definition-state, -averse, -sound) */
+  static inline std::function<const Meant*(uint32_t)> meaning;  //of a concept, nullptr: nothing kept
+  static inline std::function<std::vector<std::string>(uint32_t)> against;  //the words its word's meanings are the opposite of, any of them
+  static std::vector<std::string> Meaning(uint32_t n) {  //its words, ; where one way of saying it ends
+    const Meant* m = meaning ? meaning(n) : nullptr;
+    std::vector<std::string> out;
+    std::string w;
+    for (char c : (m ? m->text : "") + " ") {
+      if (std::isalnum((unsigned char)c) || c == '-' || c == '\'' || (unsigned char)c >= 0x80) { w += std::tolower((unsigned char)c); continue; }
+      if (!w.empty()) { out.push_back(w); w.clear(); }
+      if (c == ';' || c == ',') { out.push_back(";"); }
+    }
+    return out;
+  }
+  static bool MeansBy(uint32_t n, const char* role) { return std::ranges::any_of(Meaning(n), [&](const std::string& w) { return lex.InRole(role, w); }); }
+  //'m' or 'f', if the word of kind k says it: a male monarch, someone's daughter. 0: either
+  static char KindSex(uint32_t k) {
+    const auto of = [](uint32_t n) { return tree.Is(n, CORE(male)) ? 'm' : tree.Is(n, CORE(female)) ? 'f' : 0; };
+    if (const char c = of(k)) { return c; }
+    for (const std::string& w : Meaning(k)) {
+      if (w == ";") { break; }
+      for (uint32_t s : tree.WordSenses(w, 0)) { const uint32_t n = tree.senses[s].node; if (const char c = n == k ? 0 : of(n)) { return c; } }
+    }
+    return 0;
+  }
+
   /******************** OPPOSITES ***********************/
   /* Two kinds of opposites. Neither lets both be so; absolute ones don't let neither be so either:
        scaled     hot, cold; big, small         the soup is hot: it's not cold. It's not hot: it may be warm
@@ -632,17 +661,12 @@ struct World {
     const auto from = [&](uint32_t n) {
       if (const Prop* p = tree.PropOf(n, "against")) { for (const std::string& w : p->words) { for (uint32_t s : tree.SensesOf(w)) { os.insert(tree.senses[s].node); } } }
       else {
-        const auto drop = [](const std::string& w, const std::string& x) { const auto it = wordnet.fix.drop.find(w + " a!"); return it != wordnet.fix.drop.end() && std::ranges::find(it->second, x) != it->second.end(); };  //Data/wordnet.fix
-        for (uint32_t o : LinkedTo(n, 'a', "!")) { os.insert(NodeOf(o)); }
-        for (const std::string& w : Spellings(n)) {  //any of its senses': open: shut, closed
-          for (const Synset& s : wordnet.Senses(w, 'a')) {
-            for (const Synset::Ptr& l : s.ptrs) { if (l.sym == "!") { for (const std::string& x : wordnet.Read(l.off, l.pos).words) { if (drop(w, x)) { continue; } for (uint32_t y : tree.SensesOf(x)) { os.insert(tree.senses[y].node); } } } }
-          }
-        }
+        if (against) { for (const std::string& w : against(n)) { for (uint32_t s : tree.WordSenses(w, 0)) { os.insert(tree.senses[s].node); } } }
       }
     };
     from(a);
     const uint32_t p = tree.nodes[a].parent;
+    if (tree.Flag(a, "high") != tree.Flag(a, "low")) { for (uint32_t s : tree.nodes[p].kids) { if (tree.nodes[s].live && tree.Flag(s, "high") == tree.Flag(a, "low") && tree.Flag(s, "low") == tree.Flag(a, "high")) { os.insert(s); } } }  //big, small: the two ends of size
     if (tree.Flag(p, "single") && !tree.Is(a, CORE(relative))) { for (uint32_t s : tree.nodes[p].kids) { if (tree.nodes[s].live) { os.insert(s); } } }
     std::vector<Opposite1> out;
     for (uint32_t o : os) { if (o && o != a && tree.nodes[o].live && tree.BranchNode(o) == CORE(adjective) && !SameWay(a, o)) { out.push_back({o, Absolute(a, o)}); } }
@@ -656,17 +680,11 @@ struct World {
     if (tree.Is(a, CORE(relative)) || tree.Is(b, CORE(relative))) { return false; }
     if (const uint32_t p = tree.nodes[a].parent; p == tree.nodes[b].parent && tree.Flag(p, "single")) { return std::ranges::count_if(tree.nodes[p].kids, [](uint32_t s) { return tree.nodes[s].live; }) == 2; }
     if (tree.Flag(a, "either") || tree.Flag(b, "either")) { return true; }  //found so when it was learned (TAI.h Put)
-    if (tree.PropOf(a, "against") || tree.PropOf(b, "against")) { return false; }
-    for (const std::string& w : Spellings(a)) {
-      for (const Synset& s : wordnet.Senses(w, 'a')) {
-        for (const Synset::Ptr& l : s.ptrs) {
-          if (l.sym != "!") { continue; }
-          const Synset o = wordnet.Read(l.off, l.pos);
-          if (std::ranges::none_of(Spellings(b), [&](const std::string& x) { return std::ranges::find(o.words, x) != o.words.end(); })) { continue; }
-          if (Denies(s.gloss, w, o.gloss, o.words[0])) { return true; }
-        }
-      }
-    }
+ //   if (tree.PropOf(a, "against") || tree.PropOf(b, "against")) { return false; }
+    const Meant* x = meaning ? meaning(a) : nullptr;
+    const std::string xs = x ? x->text : "";
+    const Meant* y = meaning ? meaning(b) : nullptr;
+    if ((x || y) && Denies(xs, tree.Name(a), y ? y->text : "", tree.Name(b))) { return true; }
     return false;
   }
   //Does one of two opposites' definitions deny the other (awake: not in a state of sleep), neither being a matter of degree?
@@ -689,6 +707,7 @@ struct World {
     if (std::ranges::any_of(x, degree) || std::ranges::any_of(y, degree)) { return false; }
     const auto denies = [&](const std::vector<std::string>& d, const std::vector<std::string>& of, const std::string& name) {
       for (size_t i = 0; i < d.size(); i++) {
+        for (const std::string& u : lex.Role("not-prefix")) { if (d[i].size() > u.size() + 2 && d[i].starts_with(u) && std::ranges::find(of, d[i].substr(u.size())) != of.end()) { return true; } }  //unobstructed, obstructed
         if (!no(d[i])) { continue; }
         for (size_t j = i + 1; j < d.size() && d[j] != ";"; j++) { if (d[j] == name || (says(d[j]) && std::ranges::find(of, d[j]) != of.end())) { return true; } }
       }
@@ -702,14 +721,8 @@ struct World {
     if (!k) { return true; }
     for (uint32_t q : {a, b}) { if (const int s = tree.Applies(q, k); s >= 0) { return s; } }
     for (uint32_t q : {a, b}) {
-      for (const std::string& w : Spellings(q)) {
-        const std::vector<Synset> ss = wordnet.Senses(w, 'a');
-        if (ss.empty()) { continue; }
-        std::stringstream in(ss[0].gloss.substr(0, ss[0].gloss.find('"')));
-        for (std::string x; in >> x;) {
-          while (!x.empty() && !std::isalpha((unsigned char)x.back())) { x.pop_back(); }
-          for (uint32_t s : tree.WordSenses(x, 0)) { if (const uint32_t n = tree.senses[s].node; tree.IsVerbConcept(n) && n != CORE(being) && n != CORE(having) && !DoneToThings(n)) { if (const int c = tree.Applies(n, k); c >= 0) { return c; } } }  //sleep: who does it; not shut, which is done to it
-        }
+      for (const std::string& x : Meaning(q)) {
+        for (uint32_t s : tree.WordSenses(x, 0)) { if (const uint32_t n = tree.senses[s].node; tree.IsVerbConcept(n) && n != CORE(being) && n != CORE(having) && !DoneToThings(n)) { if (const int c = tree.Applies(n, k); c >= 0) { return c; } } }  //sleep: who does it; not shut, which is done to it
       }
     }
     return true;
@@ -796,7 +809,7 @@ struct World {
        an update       a word says it changed (he's awake now, no longer asleep: the dictionary's change), or something happened since and
                        it's a passing state: what was told before was so (Supersede)
        contradiction   said one after the other (he's asleep. he's awake), or a lasting one (tall): the same source said both, so it's asked
-     Which pass is worked out (Passing): a need, what a doing leaves (closed), or a state or feeling as WordNet has it (hunger; tallness is a
+     Which pass is worked out (Passing): a need, what a doing leaves (closed), or a state or feeling as its definition has it (hunger; tallness is a
      property); the dictionary's passing says so of a scale (temperature). Where someone is and what they're doing pass too */
   bool changing = false;  //the clause being absorbed says it's so now
   static bool ChangeWord(uint32_t h, const char* flag = "change") { const uint32_t n = NodeOf(h); return n && tree.BranchNode(n) == CORE(adverb) && tree.Flag(n, flag); }
@@ -825,20 +838,7 @@ struct World {
     for (uint32_t p = q; p; p = tree.nodes[p].parent) { if (tree.Flag(p, "passing")) { return out = true; } }
     if (tree.PropOf(q, "seeks") || Leaving(q)) { return out = true; }
     for (const Opposite1& o : Opposing(q)) { if (o.absolute && Passing(o.node)) { return had[me] = true; } }  //awake, as asleep is
-    for (const std::string& w : Spellings(q)) {
-      const std::vector<Synset> ss = wordnet.Senses(w, 'a');
-      if (ss.empty()) { continue; }
-      if (ss[0].gloss.substr(0, ss[0].gloss.find('"')).contains("a state of")) { return had[me] = true; }  //asleep: in a state of sleep
-      for (const Synset::Ptr& l : ss[0].ptrs) {  //its noun: hunger, sleepiness
-        if ((l.sym != "+" && l.sym != "=") || l.pos != 'n') { continue; }
-        long off = l.off;
-        for (int d = 0; off && d < 24; d++) {
-          const Synset x = wordnet.Read(off, 'n');
-          if (!x.words.empty() && (x.words[0] == "state" || x.words[0] == "feeling")) { return out = true; }
-          off = x.hypers.empty() ? 0 : x.hypers[0];
-        }
-      }
-    }
+    if (MeansBy(q, "definition-state")) { return had[me] = true; }  //asleep: in a state of sleep
     return false;
   }
   //is he asleep now? is he still asleep?: is he asleep? now(QUESTION(x)), QUESTION(still(x)) => QUESTION(x), x in the present
@@ -1103,7 +1103,7 @@ struct World {
     Term x = T(t);
     if (uint32_t n = x.k == TK::App && Arity(t) == 1 ? NodeOf(Head(t)) : 0; n && tree.Is(n, CORE(titled)) && IsName(Arg(t, 1))) {  //Mr Smith: Smith, a man (GENDER)
       uint32_t id = Named(Arg(t, 1));
-      if (!ents[id].sex) { ents[id].sex = tree.Is(n, CORE(male)) ? 'm' : tree.Is(n, CORE(female)) ? 'f' : 0; }  //over what WordNet says of the name
+      if (!ents[id].sex) { ents[id].sex = tree.Is(n, CORE(male)) ? 'm' : tree.Is(n, CORE(female)) ? 'f' : 0; }  //over what the language says of the name
       ents[id].title = Head(t);
       for (uint32_t m : {CORE(married), CORE(unmarried)}) {  //Mrs Smith: married (a title that says so)
         if (m && tree.Is(n, m) && std::ranges::find(ents[id].traits, W(m)) == ents[id].traits.end()) { ents[id].traits.push_back(W(m)); }
@@ -1276,7 +1276,7 @@ struct World {
     return std::ranges::any_of(tree.senses[s].types, [](const auto& x) { return wtypes.types[x.first].name == "name"; });
   }
 
-  //PROBLEM: a name WordNet has as a word is that word when words are looked up: Zed the letter, Rust the oxide
+  //PROBLEM: a name an entry has as a word is that word when words are looked up: Zed the letter, Rust the oxide
   //Are the kinds under y called by names (programming language: Python)? What's said to be one is a kind too, not someone
   static bool HoldsNames(uint32_t y) {
     if (!y || !CORE(computer_language) || !tree.IsAnc(y, CORE(computer_language))) { return false; }  //(a people's language is talked in: TAI.h TAUGHT IN WORDS)
@@ -1992,7 +1992,8 @@ struct World {
        a hammer is for hitting nails   for: as sure as that slot value */
   static constexpr float DISJOINT_W = 0.7f;
   struct Prior { float sup = 0, opp = 0; bool clash = false; uint32_t kind = 0, cls = 0; };
-  //byref: said by a reference work (WordNet); a kind it placed itself isn't evidence against what it says of the kind
+  //A kind placed by its definition alone, told to be something else too, clashes only with what's known to be none of its kind (Outside)
+  //byref: said by a reference work; a kind it placed itself isn't evidence against what it says of the kind
   //(it put brother under kinsman and says a brother is a male: both, not a clash)
   static Prior Known(uint32_t t, bool byref = false) {
     Prior p;
@@ -2017,7 +2018,7 @@ struct World {
         if (l && !l->share.None()) { p.sup = l->sure.lo; }
         if (l && l->share.None()) { p.opp = l->sure.lo; }
       }
-      else if (!tree.IsAnc(y, k) && !tree.IsAnc(y, tree.nodes[k].parent) && !(byref && tree.nodes[k].props.contains("wordnet"))) {  //not a refinement (a thing => a tool)
+      else if (!tree.IsAnc(y, k) && !tree.IsAnc(y, tree.nodes[k].parent) && !(tree.nodes[k].props.contains("from") && (byref || !tree.Outside(k, y)))) {  //not a refinement (a thing => a tool)
         p.opp = DISJOINT_W * tree.nodes[k].sure.lo;  //PROBLEM: some dogs are tools, told, still counts against all
         p.clash = true;
         p.kind = k;
@@ -2302,7 +2303,7 @@ struct World {
       if (tree.Move(x, y, err)) { tree.nodes[x].sure = sure; }
       return;
     }
-    if (byref && tree.nodes[x].props.contains("wordnet")) {  //WordNet says a brother (it placed) is a male: also one
+    if (tree.nodes[x].props.contains("from") && (byref || !tree.Outside(x, y))) {  //a definition put it somewhere, and a steak is food: also that
       tree.SetLink(x, y, ALL, sure);
       return;
     }
@@ -2582,7 +2583,7 @@ struct World {
     return Swap(Core(t) == t ? Arg(t, Arity(t)) : Core(t), w);
   }
   /* A noun that also names an absolute adjective, said of a kind not under it, is the adjective's class: a brother is
-     a male => a brother is male (male: the things that are, not WordNet's male person). A kind under it keeps it (a
+     a male => a brother is male (male: the things that are, not some narrower male person). A kind under it keeps it (a
      wolf is a canine: canine the kind) */
   static uint32_t Nominal(uint32_t sub, uint32_t p) {
     uint32_t nw = KindWord(p), k = NodeOf(KindWord(Core(sub)));
@@ -2616,7 +2617,7 @@ struct World {
 
   /* An adjective class's domain: what it's said of, as its expectation (male: [person]), so reading prefers it there.
      The nearest hand-made kind above all the kinds linked to it (brother => person; a stallion too => animal): the
-     dictionary's broad kinds, not WordNet's narrow ones. PROBLEM: only an expectation; nothing male is inferred to be
+     dictionary's broad kinds, not an entry's narrow ones. PROBLEM: only an expectation; nothing male is inferred to be
      a living thing from it yet */
   static void Domain(uint32_t y) {
     uint32_t lca = 0;
@@ -2626,7 +2627,7 @@ struct World {
       if (!lca) { lca = n; continue; }
       while (lca && !tree.IsAnc(n, lca)) { lca = tree.nodes[lca].parent; }  //up to one above n too
     }
-    while (lca && tree.nodes[lca].props.contains("wordnet")) { lca = tree.nodes[lca].parent; }
+    while (lca && tree.nodes[lca].props.contains("from")) { lca = tree.nodes[lca].parent; }
     if (!lca || (lca) == CORE(noun)) { return; }
     tree.nodes[y].expect = {{lca}};
   }
@@ -3768,9 +3769,25 @@ struct World {
       Shape fs;
       Flatten(f->term, fs);
       uint32_t wh = 0;
-      if (Fits(s, fs, wh)) { out.push_back({f, wh}); }
+      if (Fits(s, fs, wh)) { out.push_back({f, wh && AsksWhich(q) ? InWhich(wh, *f) : wh}); }
     }
     return out;
+  }
+  static bool AsksWhich(uint32_t t) { return T(t).k == TK::App ? std::ranges::any_of(T(t).args, AsksWhich) : IsWhWord(t) && tree.Name(WordNode(t)) == "which"; }
+  //Which porridge was too cold: the porridge was in one bowl, then in another: when f was so, the one in the middle bowl. Else wh as it is
+  uint32_t InWhich(uint32_t wh, const Fact& f) const {
+    const uint32_t id = RefId(wh);
+    if (!id) { return wh; }
+    std::set<uint32_t> ins;
+    uint32_t last = 0;
+    std::function<void(uint32_t, bool)> look = [&](uint32_t t, bool before) {
+      const Term x = T(t);
+      if (x.k != TK::App) { return; }
+      if (x.args.size() == 3 && BranchNodeOf(x.args[0]) == CORE(preposition) && RefId(x.args[1]) == id && RefId(x.args[2])) { ins.insert(x.args[2]); if (before) { last = t; } }
+      for (size_t i = 1; i < x.args.size(); i++) { look(x.args[i], before); }
+    };
+    for (const Fact* e : Events()) { look(e->term, e->when <= f.when); }
+    return ins.size() > 1 && last ? last : wh;
   }
 
   /* Who did it, asked of a change only told as happening (who broke the chair? the chair broke): whoever did something
@@ -5422,12 +5439,10 @@ struct World {
                              (premise: the cause)
        a particle's result   the wolf blew the house down => the house is down (the particle said of the object, or of
                              the subject when there's none: the house fell down)
-       what the verb causes  WordNet's causes (kill > die, feed > eat, scare > fear): the effect done by what was acted on
-     A resulting state lasts until something ends it: its denial or a WordNet opposite said of the same one later, or
+       what the verb causes  causes (kill > die, feed > eat, scare > fear): the effect done by what was acted on
+     A resulting state lasts until something ends it: its denial or an opposite said of the same one later, or
      (a need) the goal it makes one want met (GOALS: a hungry wolf that eats isn't hungry after). Lasting to the end of
      its timeline it's said in the present (the house is down), else in the past (the house was down)
-     //PROBLEM: no state for a change verb itself (die => dead): WordNet doesn't link them (done: wordnet.fix result)
-     //PROBLEM: WordNet's antonyms aren't all opposites (hungry ! thirsty) (done: wordnet.fix unlink/link)
      PROBLEM: causes from stories (X then Y, over many) aren't counted yet; told ones stay with their story */
   //std::vector<std::pair<uint32_t, uint32_t>> causes;  //told: (effect, cause), as facts
   Bank<std::pair<uint32_t, std::vector<uint32_t>>> causes;  //told: (effect, its causes), as facts: A because B and C
@@ -5464,22 +5479,12 @@ struct World {
     for (uint32_t s : tree.nodes[n].syns) { out.push_back(syms.Name(tree.senses[s].sym)); }
     return out;
   }
-  //WordNet's links of concept n (pos v or a, sym > * !), as terms for concepts the tree knows (dying)
-  static std::vector<uint32_t> LinkedTo(uint32_t n, char pos, const std::string& sym) {
+  //The concepts property p of doing n names: killing causes dying; dying leaves dead
+  static std::vector<uint32_t> Named1(uint32_t n, const char* p) {
     std::vector<uint32_t> out;
-    std::string branch = pos == 'v' ? "action" : "adjective";
-    for (const std::string& sp : Spellings(n)) {
-      std::vector<std::string> ws = wordnet.Links(sp, pos, sym);
-      for (const std::string& w : ws) {
-        for (uint32_t s : tree.SensesOf(w)) {
-          uint32_t m = tree.senses[s].node;
-          if (tree.Branch(m) != branch) { continue; }
-          uint32_t c = MkWord(tree.senses[tree.nodes[m].name].sym, tree.nodes[m].name);
-          if (std::ranges::find(out, c) == out.end()) { out.push_back(c); }
-          break;
-        }
-      }
-      if (!ws.empty()) { break; }
+    std::string no;
+    for (uint32_t k = n; k && tree.IsVerbConcept(k) && out.empty(); k = tree.nodes[k].parent) {  //murdering, as killing does
+      if (const Prop* x = tree.PropOf(k, p)) { for (const std::string& w : x->words) { if (const uint32_t m = tree.Find(w, no)) { out.push_back(WordTerm(m)); } } }
     }
     return out;
   }
@@ -5498,20 +5503,16 @@ struct World {
     }
     uint32_t vn = NodeOf(x.args[0]);
     if (vn && tree.BranchNode(vn) == CORE(action) && x.args.size() >= 3 && RefId(x.args[2])) {
-      for (uint32_t e : LinkedTo(vn, 'v', ">")) { out.push_back(MkApp(e, {x.args[2]})); }  //kill > die: what was killed dies
+      for (uint32_t e : Named1(vn, "causes")) { out.push_back(MkApp(e, {x.args[2]})); }  //kill > die: what was killed dies
     }
-    if (vn && tree.BranchNode(vn) == CORE(action) && x.args.size() >= 2) {  //die => dead (wordnet.fix): the object, else the subject
+    if (vn && tree.BranchNode(vn) == CORE(action) && x.args.size() >= 2) {  //die => dead (leaves): the object, else the subject
       uint32_t who = x.args.size() >= 3 ? x.args[2] : x.args[1];
-      for (const std::string& sp : Spellings(vn)) {
-        std::vector<std::string> rs = wordnet.Results(sp);
-        for (const std::string& a : rs) { if (RefId(who)) { out.push_back(MkApp(W(CORE(being)), {who, Word(a, "adjective")})); } }
-        if (!rs.empty()) { break; }
-      }
+      for (uint32_t a : Named1(vn, "leaves")) { if (RefId(who)) { out.push_back(MkApp(W(CORE(being)), {who, a})); } }
       if (const uint32_t q = x.args.size() >= 3 && RefId(who) ? Left(vn) : 0) { if (const uint32_t so = MkApp(W(CORE(being)), {who, WordTerm(q)}); std::ranges::find(out, so) == out.end()) { out.push_back(so); } }  //closed the door: it's closed
     }
     return out;
   }
-  //Do qualities a and b mean the opposite? By what the entry it learned either from says, else by WordNet
+  //Do qualities a and b mean the opposite? By what the entry it learned either from says
   static bool Opposites(uint32_t a, uint32_t b) {
     if (Opposed(a, b)) { return true; }
     const auto says = [](uint32_t x, uint32_t y) {
@@ -5519,8 +5520,7 @@ struct World {
       return p && std::ranges::any_of(p->words, [&](const std::string& w) { return std::ranges::any_of(tree.SensesOf(w), [&](uint32_t s) { return tree.senses[s].node == y; }); });
     };
     if (says(a, b) || says(b, a)) { return true; }
-    if (tree.PropOf(a, "against")) { return false; }
-    return std::ranges::any_of(LinkedTo(a, 'a', "!"), [&](uint32_t o) { return NodeOf(o) == b; });
+    return false;
   }
   //Is state s (untensed: being(@4, hungry)) ended by fact term t, said or done later (its denial, its opposite, the
   //goal it makes one want met)?
@@ -5579,7 +5579,7 @@ struct World {
 
   /* A particle heard after a known verb's object (he played the story down: down(PAST(play(he, the(story))))) teaches that the
      verb takes it, so it's read before the object too (he cut down the bush: Parser.h Settle, the dictionary's
-     particles). A verb learned from WordNet with none listed starts from grammar.txt's particles-guessed, those it took
+     particles). A verb learned from an entry with none listed starts from grammar.txt's particles-guessed, those it took
      already; a guessed verb (zorp*) has no concept to keep it on, and takes those anyway. Noted like any change to the
      dictionary (Undo.h): a correction takes it back */
   void LearnParticle(uint32_t t) {
@@ -5594,7 +5594,7 @@ struct World {
     std::string pn = tree.Name(WordNode(x.args[0]));
     Prop p;
     if (const Prop* had = tree.PropOf(v, "particles")) { p = *had; }
-    else if (tree.nodes[v].props.contains("wordnet")) { p.words = lex.Role("particles-guessed"); }
+    else if (tree.nodes[v].props.contains("from")) { p.words = lex.Role("particles-guessed"); }
     if (p.Has(pn)) { return; }
     p.words.push_back(pn);
     tree.nodes[v].props["particles"] = p;
@@ -5629,7 +5629,7 @@ struct World {
   /******************** PREDICTION ***********************/
   /* How did someone turn out (THINKING stage 3)? Worked forward from how their story ended, as an opinion:
        an aim never met stays unmet (what isn't changed lasts: CHANGES)   the wolf probably did not eat the first pig
-       the need behind it stays too: told (he was hungry), or a state WordNet says is a need or desire to do the aim
+       the need behind it stays too: told (he was hungry), or a state whose definition says it's a need or desire to do the aim
        (hungry: feeling a need or desire to eat food), or one a rule says makes one want it
                                                                           the wolf was probably hungry because the
                                                                           wolf did not eat the first pig
@@ -5656,7 +5656,7 @@ struct World {
     for (int i = 1; i < x.args.size(); i++) { if (Mentions(x.args[i], id)) { return true; } }
     return false;
   }
-  //States that make one want to do aim's verb: WordNet's (hungry: a need or desire to eat) and the rules' (if an animal
+  //States that make one want to do aim's verb: by its definition (hungry: a need or desire to eat) and the rules' (if an animal
   //is hungry it wants to eat), as adjective words the tree knows
   std::vector<uint32_t> NeedsFor(uint32_t aim) {
     std::vector<uint32_t> out;
@@ -5668,22 +5668,10 @@ struct World {
     }
     uint32_t v = NodeOf(Head(aim));
     if (!v) { return out; }
-    for (const std::string& sp : Spellings(v)) {
-      std::vector<std::string> adjs = wordnet.Wanting(sp);
-      for (const std::string& a : adjs) {
-        bool known = false;
-        for (uint32_t s : tree.SensesOf(a)) {
-          if (tree.BranchNode(tree.senses[s].node) != CORE(adjective)) { continue; }
-          uint32_t n = tree.senses[s].node;
-          add(MkWord(tree.senses[tree.nodes[n].name].sym, tree.nodes[n].name));
-          known = true;
-          break;
-        }
-        if (!known && lookup && lookup(a)) {  //not known yet: looked up, as a reader would
-          for (uint32_t s : tree.SensesOf(a)) { if (tree.BranchNode(tree.senses[s].node) == CORE(adjective)) { add(MkWord(tree.senses[s].sym, s)); break; } }
-        }
-      }
-      if (!adjs.empty()) { break; }
+    for (uint32_t q = 1; q < tree.nodes.size(); q++) {  //hungry seeks eating
+      const Prop* p = tree.nodes[q].live && tree.BranchNode(q) == CORE(adjective) ? tree.PropOf(q, "seeks") : nullptr;
+      std::string no;
+      if (p && p->words.size() == 1 && p->words[0] != "no" && tree.Find(p->words[0], no) == v) { add(WordTerm(q)); }
     }
     return out;
   }
@@ -5789,12 +5777,12 @@ struct World {
   /* What should someone do (THINKING stage 4)? A goal with a slot to fill (what should I eat? eating(@2, what)):
        constraints   what the verb expects there (eating: [animal, food]): must hold
        candidates    the referents that meet them, those the chooser has first (I have apples, a salad, a steak)
-       preferences   from the chooser's states, as WordNet says them: lazy is "disinclined to work or exertion", so
+       preferences   from the chooser's states, as their definitions say them: lazy is "disinclined to work or exertion", so
                      less work is better; work is what a candidate needs done first (a steak needs cooking), as long
                      as the doing lasts (the dictionary's lasts, else CHOOSE_STEP)
        choice        the best scored, said with why: You should eat the apples because you are lazy and the steak
                      needs cooking
-     A need with no aim told (what should I do? while hungry) takes the aim it is a need for (WordNet: hungry, a need or
+     A need with no aim told (what should I do? while hungry) takes the aim it is a need for (hungry, a need or
      desire to eat).
      PROBLEM: one preference (effort); taste, health, cost, what was had last aren't known. With none, the least work
      still wins (said without a because)
@@ -5805,36 +5793,23 @@ struct World {
     return MkApp(W(CORE(and_)), {ps[0], And(std::vector<uint32_t>(ps.begin() + 1, ps.end()))});
   }
   static constexpr double CHOOSE_STEP = 60;  //seconds a needed doing counts with no duration known (one step)
-  //Verbs a state is a disinclination to (lazy: disinclined to work or exertion => work), by WordNet's senses
+  //Verbs a state is a disinclination to (lazy: disinclined to work or exertion => work), by its definitions
   static std::vector<std::string> Disinclined(uint32_t adj) {
     std::vector<std::string> out;
-    std::string w = Name(adj);
-    while (w.ends_with("*")) { w.pop_back(); }
-    if (uint32_t n = NodeOf(adj)) { w = tree.Name(n); }
-    for (const std::string& g : wordnet.Glosses(w, 'a')) {
-      for (const char* cue : {"disinclined to ", "unwilling to ", "averse to "}) {
-        size_t at = g.find(cue);
-        if (at == std::string::npos) { continue; }
-        std::stringstream vs(g.substr(at + std::strlen(cue)));
-        std::string v;
-        vs >> v;
-        out.push_back(v);
-      }
+    bool on = false;
+    for (const std::string& w : Meaning(NodeOf(adj))) {
+      if (w == ";") { on = false; continue; }
+      if (lex.InRole("definition-averse", w)) { on = true; continue; }
+      if (on && !lex.InRole("definition-light", w) && !lex.InRole("infinitive", w)) { out.push_back(w); }
     }
     return out;
   }
   //The aims a need state is for (hungry => eating), as verb words the tree knows
   static std::vector<uint32_t> AimsOf(uint32_t adj) {
     std::vector<uint32_t> out;
-    std::string a = NodeOf(adj) ? tree.Name(NodeOf(adj)) : Name(adj);
-    wordnet.Wanting("");  //scanned
-    for (auto& [v, adjs] : wordnet.wants) {
-      if (std::ranges::find(adjs, a) == adjs.end()) { continue; }
-      for (uint32_t s : tree.SensesOf(v)) {
-        uint32_t n = tree.senses[s].node;
-        if (tree.BranchNode(n) == CORE(action)) { out.push_back(MkWord(tree.senses[tree.nodes[n].name].sym, tree.nodes[n].name)); break; }
-      }
-    }
+    const Prop* p = NodeOf(adj) ? tree.PropOf(NodeOf(adj), "seeks") : nullptr;
+    std::string no;
+    if (p && p->words.size() == 1) { if (const uint32_t v = tree.Find(p->words[0], no); v && tree.BranchNode(v) == CORE(action)) { out.push_back(WordTerm(v)); } }
     return out;
   }
   //How much doing thing id needs first (seconds), and what: its needing facts (a steak needs cooking)
@@ -6173,7 +6148,7 @@ struct World {
   struct Base { uint32_t of = 0, at = 0, kind = 0; bool broad = false; bool operator==(const Base& b) const { return of == b.of && at == b.at && kind == b.kind; } };
   std::vector<Base> bases;
   std::set<uint32_t> canAsked;  //doings they asked who or what can be of, when it didn't know
-  static inline std::function<void(uint32_t)> judge;  //which of its kinds are a kind (milk: food) and which aren't (a stone), by WordNet (TAI.h Judge)
+  static inline std::function<void(uint32_t)> judge;  //which of its kinds are a kind (milk: food) and which aren't (a stone) (TAI.h Judge)
   bool resettled = false;  //one was settled: what was said before may be of what it can't be (TAI.h Tied)
   Base basesAsked;  //the one it asked them, so a yes is to that
   //What was said of a kind it can't be of, and nothing's known to go with it: what may (what, how; 0 not even a guess)
@@ -6206,13 +6181,13 @@ struct World {
     TypeTree::Tie g;
     if (HeadNode(c) == CORE(being)) {
       const uint32_t a = Arity(c) == 2 ? Parser::QualityOf(Arg(c, 2)) : 0, k = a ? SaidKind(Arg(c, 1)) : 0;
-      if (!a || !k || tree.Applies(a, k) != 0 || !tree.Through(k, a, 0, g)) { return 0; }
+      if (!a || !k || tree.Applies(a, k) == 1 || !tree.Through(k, a, 0, g)) { return 0; }
       uint32_t it = The(g.what);
       for (int i = (int)ents.size() - 1; here && i >= FIRST_THING; i--) { if (ents[i].kind == g.what && !ents[i].plural) { it = Ref(i); break; } }  //the air there was
       return MkApp(WordTerm(g.how), {MkApp(Head(c), {it, Arg(c, 2)}), Arg(c, 1)});
     }
     const uint32_t v = NodeOf(Head(c)), k = Arity(c) >= 2 ? SaidKind(Arg(c, 2)) : 0;
-    if (!k || tree.Applies(v, k, 1) != 0 || !tree.Through(k, v, 1, g)) { return 0; }
+    if (!k || tree.Applies(v, k, 1) == 1 || !tree.Through(k, v, 1, g)) { return 0; }
     const Term x = T(c);
     std::vector<uint32_t> as(x.args.begin() + 1, x.args.end());
     as[1] = MkApp(WordTerm(g.how), {The(g.what), as[1]});
@@ -6240,7 +6215,7 @@ struct World {
     if (!With(c, a, it, at, how) || HeadNode(Arg(c, 1)) != CORE(being)) { return 0; }
     const uint32_t k = SaidKind(at), in = Arg(c, 1);
     TypeTree::Tie g;
-    if (!k || tree.Applies(a, k) != 0 || !tree.Through(k, a, 0, g) || !AlsoHow(how, g.how, k) || !tree.Is(SaidKind(it), g.what)) { return 0; }
+    if (!k || tree.Applies(a, k) == 1 || !tree.Through(k, a, 0, g) || !AlsoHow(how, g.how, k) || !tree.Is(SaidKind(it), g.what)) { return 0; }
     return MkApp(Head(in), {at, Arg(in, 2)});
   }
   //The air was cold that night, on the night, in the night: how it's known to go with it (during), so it's one thing told
@@ -6250,7 +6225,7 @@ struct World {
     if (With(t, a, it, at, how)) {
       const uint32_t k = SaidKind(at);
       TypeTree::Tie g;
-      return k && tree.Applies(a, k) == 0 && tree.Through(k, a, 0, g) && how != g.how && AlsoHow(how, g.how, k) && tree.Is(SaidKind(it), g.what) ? MkApp(WordTerm(g.how), {Arg(t, 1), at}) : t;
+      return k && tree.Applies(a, k) != 1 && tree.Through(k, a, 0, g) && how != g.how && AlsoHow(how, g.how, k) && tree.Is(SaidKind(it), g.what) ? MkApp(WordTerm(g.how), {Arg(t, 1), at}) : t;
     }
     if (Arity(t) != 1) { return t; }
     const uint32_t in = Attuned(Arg(t, 1));
@@ -6428,7 +6403,7 @@ struct World {
   }
   /******************** WHAT GOES WITH IT ***********************/
   //How a thing is with what goes with kind k: during a time, else in, on or at it, as such things are most heard of (on a street)
-  static inline std::function<bool(uint32_t)> happens;  //is it something that happens (a hike), by WordNet (TAI.h Happens)?
+  static inline std::function<bool(uint32_t)> happens;  //is it something that happens (a hike) (TAI.h Happens)?
   static uint32_t HowWith(uint32_t k) {
     std::string err;
     if (tree.IsVerbConcept(k) || tree.Is(k, CORE(time_thing)) || (happens && happens(k))) { return tree.Find("during", err); }
@@ -6487,7 +6462,14 @@ struct World {
     else if (BranchNodeOf(Head(t)) == CORE(action) && Arity(t) >= 2) { y.of = NodeOf(Head(t)); y.at = 1; y.kind = SaidKind(Arg(t, 2)); }
     else if (Arity(t) == 1) { y.of = QualityIn(Head(t)); y.kind = y.of ? SaidKind(Arg(t, 1)) : 0; }
     TypeTree::Tie g;
-    if (y.of && y.kind && tree.Applies(y.of, y.kind, y.at) == 0 && !tree.Through(y.kind, y.of, y.at, g) && std::ranges::find(out, y) == out.end()) { out.push_back(y); }
+    const auto beyond = [&]() {  //a container: nothing read of it says it's a liquid, or not
+      if (tree.Applies(y.of, y.kind, y.at) == 0) { return true; }
+      const uint32_t base = tree.IsVerbConcept(y.of) && y.at ? (tree.Named(y.of, "anyto") ? tree.Named(y.of, "anyto") : tree.OnlyOrMost(y.of, y.at)) : 0;
+      if (!base || !imagined || tree.Is(y.kind, base) || tree.Is(base, y.kind) || tree.Applies(y.of, y.kind, y.at) == 1) { return false; }
+      const Could may = imagined(y.of, y.kind, y.at, 0);
+      return may.names && !may.so;
+    };
+    if (y.of && y.kind && beyond() && !tree.Through(y.kind, y.of, y.at, g) && std::ranges::find(out, y) == out.end()) { out.push_back(y); }
   }
   //What was heard to be so of something else at such a time or place: the air that night was cold. How often, both ways counted
   int Heard2Ways(const Tying& y, TypeTree::Tie& g) const {
@@ -6577,7 +6559,7 @@ struct World {
        imagined   or it has what the doing takes (TAI.h CouldDo: a mouth, money; to be people, for what people do together)
        told       only animals can sing; a robot can not eat: sure, till one's met that does
      In a made-up story anyone can do anything, so nothing's learned from one */
-  struct Could { bool so = false; uint32_t why = 0; };  //could it be, and what says so (a meaning), 0 nothing to say
+  struct Could { bool so = false; uint32_t why = 0; bool read = false, names = false; };  //could it be, and what says so (a meaning), 0 nothing to say; read: what it is was looked at, and nothing says it could; names: but it speaks of what can (a container for liquid)
   static inline std::function<Could(uint32_t, uint32_t, uint32_t, uint32_t)> imagined;  //could kind k, said as x, do v (at 0) or have it done to it (1)?
   static void AlsoCan(uint32_t v, uint32_t k, uint32_t at) {
     const char* key = at ? "alsoto" : "alsoby";
@@ -6685,7 +6667,7 @@ struct World {
       const int can = k ? tree.Applies(v, k, at) : -1;
       TypeTree::Tie g;
       if (can == 1) { any = true; continue; }
-      if (can == 0 && tree.Through(k, v, at, g)) { is = std::min(is, (int)OPEN); continue; }
+      if (tree.Through(k, v, at, g)) { is = std::min(is, (int)OPEN); continue; }
       if (can == 0 && tree.Told(v, k, at)) { return No(MkApp(Head(c), {Negated(b)})); }
       const std::vector<uint32_t> also = tree.Listed(v, at ? "alsoto" : "alsoby"), part = tree.Listed(v, at ? "someto" : "someby");
       const auto under = [&](uint32_t y, bool own) {  //in any of its word's senses: a plant that grows, not one that makes cars
@@ -6707,7 +6689,7 @@ struct World {
       if (!k || !most) { if (!k || Arity(b) == 1) { is = std::min(is, (int)OPEN); } continue; }  //nothing's known of what's there: nothing's against it
       const Could may = imagined ? imagined(v, k, at, x) : Could();
       if (may.so) { imagines = any = true; why = why ? why : may.why; is = std::min(is, (int)LIKELY); continue; }
-      is = std::min(is, can == 0 ? (int)UNLIKELY : (int)OPEN);
+      is = std::min(is, can == 0 || may.read ? (int)UNLIKELY : (int)OPEN);
     }
     if (is == UNLIKELY) { return MkApp(W(CORE(no_interjection)), {Probably(Present(MkApp(Head(c), {Negated(b)})))}); }
     if (!any || is == OPEN) { return 0; }
@@ -8809,7 +8791,7 @@ struct World {
     return hit;
   }
   /* How much they'd want to hear conclusion f: about their goals 1; drawn from what they told (a rule of theirs, its
-     premises theirs or conclusions from theirs) 0.6; resting on background they didn't give (a WordNet definition: the pig is
+     premises theirs or conclusions from theirs) 0.6; resting on background they didn't give (a definition: the pig is
      domestic) 0.2; and what it implies counts (IMPLIED_W of the most an implication of it is worth: Tweety flies, so
      Tweety is fast, to someone who wants a fast pet) */
   static constexpr float IMPLIED_W = 0.9f;
@@ -8954,7 +8936,7 @@ struct World {
        failed their goal               disappointed (-.8) the wolf could not eat the pig
        harmed them                     sad (-1)           harm stops every goal they have, stated or not (alive, they
                                                           have some): the verb's harm flag (hit, bite, eat, kill; die:
-                                                          harm subject), or WordNet's (causes die; under kill, injure)
+                                                          harm subject), or its definition's (causes die; under kill, injure)
        a goal to harm them             afraid (-.7)       the wolf wanted to eat the first pig: the first pig
        its means, toward them          afraid (-.6)       the wolf blew the house down (the house the pig built, ran
                                                           to): the threat closes in; the owner hopeful (.3)
@@ -9003,7 +8985,7 @@ struct World {
     if (IsVerb(x.args[0])) { return c; }
     return IsClause(x.args[1]) ? VerbClause(x.args[1]) : 0;
   }
-  //Is verb word v one that harms (the dictionary's harm flag, else WordNet: causes die, or under kill, injure, ...)?
+  //Is verb word v one that harms (the dictionary's harm flag, else its definition: causes die, or under kill, injure, ...)?
   //subj: it harms its doer (die)
   static bool Harms(uint32_t v, bool& subj) {
     if (uint32_t n = NodeOf(v)) {
@@ -9017,15 +8999,6 @@ struct World {
     w.pop_back();
     static const std::set<std::string> harm = {"kill", "injure", "hurt", "harm", "wound", "attack", "murder", "die"};
     if (harm.contains(w)) { subj = w == "die"; return true; }
-    std::vector<std::string> causes = wordnet.Links(w, 'v', ">");
-    if (std::ranges::find(causes, "die") != causes.end()) { return true; }  //kill causes die
-    std::string up = w;
-    for (int i = 0; i < 4; i++) {  //under kill, injure, attack
-      std::vector<std::string> hs = wordnet.Links(up, 'v', "@");
-      if (hs.empty()) { break; }
-      up = hs[0];
-      if (harm.contains(up)) { return true; }
-    }
     return false;
   }
   //Who event clause c harms (an animate referent), 0 if none: the wolf bit the pig => the pig
@@ -9298,7 +9271,7 @@ struct World {
      event is told: the mind is always predicting. Outcomes come from goals, told or guessed:
        why?        an act with no goal known to explain it (a wolf came to the first house) asks why (Anticipate):
                    what its doer's kind does (its drives: the behavior slot, carnivores eat animals; else the classes
-                   it's linked to, read in WordNet: carnivorous, feeding on animals) to someone the act is toward (the
+                   it's linked to, read in its definition: carnivorous, feeding on animals) to someone the act is toward (the
                    first pig built the first house) is guessed as its goal: probably to eat the first pig (GUESS_P).
                    Without contention (no one there) nothing is guessed. A goal told later that it is replaces it,
                    expected (it fades as what can be made again). No drive known: wondered, unanswered (whys)
@@ -9346,28 +9319,18 @@ struct World {
       if (!sl.sure.Believed() || sl.share.None() || v.k != TK::App || v.args.size() < 3) { continue; }
       if (uint32_t to = KindIn(v.args[2])) { out.push_back({v.args[0], to, sl.share.All() ? 1 : sl.share.Mid()}); }
     }
-    for (uint32_t a : tree.Lineage(k)) {  //carnivorous: feeding on animals (WordNet)
+    for (uint32_t a : tree.Lineage(k)) {  //carnivorous: feeding on animals (its definition)
       if (tree.BranchNode(a) != CORE(adjective)) { continue; }
       if (uint32_t to = Feeds(tree.Name(a))) { out.push_back({W(CORE(eating)), to, 1}); }
     }
     return out;
   }
-  //The kind an adjective's WordNet gloss says it feeds on (carnivorous: feeding on animals => animal), 0 if none
+  //The kind an adjective's definition says it feeds on (carnivorous: feeding on animals => animal), 0 if none
   static uint32_t Feeds(const std::string& adj) {
-    for (const std::string& g : wordnet.Glosses(adj, 'a')) {
-      for (const char* cue : {"feeding on ", "preying on ", "feeds on ", "living on "}) {
-        size_t at = g.find(cue);
-        if (at == std::string::npos) { continue; }
-        std::stringstream ws(g.substr(at + std::strlen(cue)));
-        std::string w;
-        ws >> w;
-        if (w == "other" || w == "small" || w == "living") { ws >> w; }
-        while (!w.empty() && !std::isalpha((unsigned char)w.back())) { w.pop_back(); }
-        std::vector<std::string> bs = wordnet.Bases(w, 'n');
-        for (const std::string& b : bs.empty() ? std::vector<std::string>{w} : bs) {
-          for (uint32_t sn : tree.SensesOf(b)) { if (tree.BranchNode(tree.senses[sn].node) == CORE(noun)) { return tree.senses[sn].node; } }
-        }
-      }
+    for (uint32_t s : tree.SensesOf(adj)) {
+      const Prop* p = tree.BranchNode(tree.senses[s].node) == CORE(adjective) ? tree.PropOf(tree.senses[s].node, "feeds") : nullptr;
+      std::string no;
+      if (p && !p->words.empty()) { if (const uint32_t n = tree.Find(p->words[0], no)) { return n; } }
     }
     return 0;
   }
@@ -9375,7 +9338,13 @@ struct World {
   static bool Deliberate(uint32_t c) {
     uint32_t vc = VerbClause(c), vn = vc ? NodeOf(Head(vc)) : 0;
     if (!vn || tree.Flag(vn, "state")) { return false; }  //being, having: nothing done
-    return tree.Is(vn, CORE(doing)) || tree.Is(vn, CORE(moving)) || tree.Flag(vn, "benefits") || tree.Flag(vn, "harm");
+    return tree.Is(vn, CORE(doing)) || tree.Is(vn, CORE(moving)) || tree.Flag(vn, "benefits") || tree.Flag(vn, "harm") || (Arity(vc) == 2 && RefId(Arg(vc, 2)) && OnlyDone(vn));
+  }
+  //A verb learned from a page that leads to nothing more than something done (fixing: fastening): no perceiving, thinking or saying, as far as
+  //is known, so doing it to something is an act
+  static bool OnlyDone(uint32_t v) {
+    while (v && tree.nodes[v].parent != CORE(action)) { v = tree.nodes[v].parent; }
+    return v && tree.nodes[v].props.contains("from");
   }
   //Told event e: if its doer's act isn't explained by a goal of theirs, why? A drive of their kind toward someone the act
   //is toward is guessed as the goal (see OUTCOMES)
@@ -9430,6 +9399,7 @@ struct World {
         aim = IsClause(w) ? w : MkApp(W(CORE(getting)), {Ref(a), w});  //wanting money: to get money
         ForRefs(w, [&](uint32_t id) { if (!tgt && id != a) { tgt = id; } });
       }
+      if (const uint32_t ac = aim ? VerbClause(aim) : 0; ac && Arity(ac) > 1 && Arg(ac, 1) == Arg(ac, 2) && Flagged(Head(ac), "harm")) { continue; }  //the wolf wanted to eat a pig: no pig wants to be eaten by itself
       add(aim, MkApp(tense, {core}), tgt, prior, "learned");
       if (hyps.size() > from) { hyps.back().key = m->key; }
     }
@@ -9744,7 +9714,7 @@ struct World {
     for (int d = 0; d < 2; d++) {
       p = tree.nodes[p].parent;
       w *= 0.5f;
-      if (!p || p == CORE(animal) || p == CORE(thing) || p == CORE(noun) || p == CORE(concept_)) { return 0; }
+      if (!p || p == CORE(animal) || p == CORE(thing) || p == CORE(noun) || p == CORE(concept_) || (tree.nodes[p].parent == CORE(animal) && p != CORE(person))) { return 0; }  //a wolf and a pig are mammals: not alike for that
       if (tree.Is(j, p)) { return w; }
     }
     return 0;
@@ -9832,7 +9802,7 @@ struct World {
     Learn(e->term, f.term);
   }
   /* A trait told right after an act is its reason only if traits like it are about what one wants: personality or
-     conduct (kind, funny: the dictionary's personality and goodness scales), a want WordNet gives it (greedy: wanting;
+     conduct (kind, funny: the dictionary's personality and goodness scales), a want its definition gives it (greedy: wanting;
      carnivorous: feeding on animals), or a reason already known for acts like it. Otherwise (the man gave me a gift.
      he was tall) it asks: Did the man give you the gift because the man was tall? (Confirm; yes learns it, no
      doesn't); with because it's taken as said */
@@ -10848,9 +10818,9 @@ struct World {
        behind a barrier                                what it passes (the dictionary's passes: window sight, wall sound)
        across something (across the field)             see (too far to hear)
        unplaced and placed: together, unless the placed one went there (Mary went to the kitchen); else nothing
-     What someone takes in of an event (Perceives): what's said or sounds (saying, WordNet communication: barked) by
+     What someone takes in of an event (Perceives): what's said or sounds (saying, making a sound: barked) by
      hearing, the rest by sight, of whoever does it or what it's of. Acts that change something by handling it need its
-     doer to reach it (NeedsReach: put, move, hit, eat; WordNet contact and consumption; an effect on it: blew the
+     doer to reach it (NeedsReach: put, move, hit, eat; an effect on it: blew the
      house down => it's down): what brought them there is what the act rests on (Requires, for counterfactuals)
      PROBLEM: distance is only these steps (no metres, no line of sight past things in the way, no light or dark)
      PROBLEM: an act told without its doer having been brought there (Mary picked up the marble in the garden, from the
@@ -10966,8 +10936,7 @@ struct World {
     uint32_t vc = VerbClause(c), vn = vc ? NodeOf(Head(vc)) : 0;
     if (!vn) { return false; }
     for (const char* w : {"saying", "telling", "talking"}) { if (uint32_t k = Concept(w); k && tree.Is(vn, k)) { return true; } }
-    for (const std::string& sp : Spellings(vn)) { if (wordnet.ok && wordnet.First(sp, 'v').lex == 32) { return true; } }  //verb.communication: bark, shout
-    return false;
+    return MeansBy(vn, "definition-sound");  //bark, shout: a loud noise
   }
   //Does who take in held event h (on the timeline real holds): about them, or reaching them by the sense it needs
   bool Perceives(uint32_t who, const Held& h, const std::vector<Held>& real) const {
@@ -10985,10 +10954,8 @@ struct World {
     if (!vn || !obj || obj == Agent(vc) || tree.BranchNode(vn) != CORE(action)) { return false; }
     if (tree.Flag(vn, "places") || tree.Flag(vn, "harm")) { return true; }
     for (uint32_t e : EffectsOf(c)) { if (Mentions(e, obj)) { return true; } }  //blew the house down: the house is down
-    for (const std::string& sp : Spellings(vn)) {
-      int lex = wordnet.ok ? wordnet.First(sp, 'v').lex : 0;
-      if (lex == 34 || lex == 35) { return true; }  //verb.consumption, verb.contact
-    }
+    if (const Prop* p = tree.PropOf(vn, "uses"); p && p->Has("hands")) { return true; }
+    if (tree.Is(vn, CORE(eating))) { return true; }
     return false;
   }
   //What act f needed done first to be possible: what brought its doer within reach of what it was done to
@@ -11897,7 +11864,7 @@ struct World {
 
   /******************** NEEDS ***********************/
   /* A living thing keeps its body above baseline: a need state (the dictionary's seeks: hungry seeks eating, thirsty
-     drinking, tired sleeping, cold getting warm; else WordNet's need or desire to) told of it is a goal of its own,
+     drinking, tired sleeping, cold getting warm; else its definition's need or desire to) told of it is a goal of its own,
      NEED_P likely: the wolf was hungry => the wolf will probably eat. It lasts until met or the state is denied, and
      it explains what they do (Bears: a need the aim answers)
      PROBLEM: things have rules too (cracked => fragile, shiny => slippery): told as rules (RULES) they work; they aren't
@@ -11925,7 +11892,7 @@ struct World {
     uint32_t who = RefId(Arg(c, 1));
     if (!Animate(who)) { return 0; }
     if (uint32_t aim = Seeks(Arg(c, 2), who)) { return aim; }
-    std::vector<uint32_t> vs = AimsOf(Arg(c, 2));  //WordNet: a need or desire to
+    std::vector<uint32_t> vs = AimsOf(Arg(c, 2));  //its definition: a need or desire to
     return vs.empty() ? 0 : MkApp(vs[0], {Ref(who)});
   }
   //A need told (f): a goal of its holder's own (NEEDS). Was it one?
@@ -12131,7 +12098,7 @@ struct World {
   struct Pair { uint32_t cause = 0, effect = 0; float told = 0; int followed = 0; bool operator==(const Pair&) const = default; };
   Bank<Pair> pairs;
   std::map<std::string, int> causesSeen;  //pattern key => times it happened
-  //Is fact f only from references (a WordNet definition read: background, not the story)?
+  //Is fact f only from references (a definition read: background, not the story)?
   bool Background(const Fact& f) const {
     return !f.just.empty() && std::ranges::all_of(f.just, [&](const Just& j) { return j.source < ents.size() && ents[j.source].reference; });
   }

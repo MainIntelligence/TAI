@@ -1,6 +1,5 @@
 #pragma once
 #include <algorithm>
-#include "WordNet.h"
 #include "Notation.h"
 #include "Rewrite.h"
 #include <cmath>
@@ -115,7 +114,7 @@ struct Lexicon {
       for (const Analysis& a : Analyze(Lower(w))) { if (!tree.SensesOf(a.lemma).empty()) { return true; } }
       return irregular.contains(Lower(w));
     };
-    wordnet.Load(dir + "/wordnet");  //optional: words to look up, irregular forms
+    LoadNames(LangDir(dir) + "/names.txt");
     //return wtypes.Load(dir + "/types.txt") && tree.Load(dir + "/dict.bin") && LoadIrregular(dir + "/irregular.txt") && notation.Load(dir + "/notation.txt") && LoadAlgebra(dir + "/algebra.txt");  //algebra.txt is written math: after notation
     std::string g = LangDir(dir);  //the grammar: per language
     //word order first: types.txt's slashes take their directions from grammar.txt's orders (Types.h DIRECTIONS)
@@ -170,6 +169,18 @@ struct Lexicon {
   //form: lemma TAG TAG; lemma TAG
   std::set<std::tuple<std::string, std::vector<uint32_t>, uint32_t>> irregularOf;  //lemma, tags, swap: the forms listed (a regular ending doesn't make them)
   std::map<std::pair<std::string, std::string>, std::string> formsOf;  //lemma, qualified form => the form listed (le, DET/f: la)
+  /******************** NAMES ***********************/
+  //First names and who usually has them (names.txt): 'm', 'f'
+  std::map<std::string, char> names;
+  bool LoadNames(const std::string& path) {
+    return ForLines(path, [&](const std::string& line, int) {
+      const size_t c = line.find(':');
+      if (c == std::string::npos) { return false; }
+      for (const std::string& w : SplitTrim(line.substr(c + 1), ' ')) { if (!w.empty()) { names[Lower(w)] = line[0]; } }
+      return true;
+    });
+  }
+  char NameSex(const std::string& name) const { const auto it = names.find(Lower(name)); return it == names.end() ? 0 : it->second; }
   bool LoadIrregular(const std::string& path) {
     return ForLines(path, [&](const std::string& line, int) {
       size_t colon = line.find(':', 1);
@@ -760,10 +771,6 @@ struct Lexicon {
         out.insert(a);
         if (a.lemma == low) { listed = true; }
       }
-    }
-    if (!irregular.count(low)) {  //not listed: WordNet's irregular forms of words the tree knows (built => build, blew => blow)
-      if (std::string l = wordnet.Irregular(low, 'v'); !l.empty() && l != low && Known(l)) { out.insert(Tagged(l, "PAST")); out.insert(Tagged(l, "PARTICIPLE")); }
-      if (std::string l = wordnet.Irregular(low, 'n'); !l.empty() && l != low && Known(l)) { out.insert(Tagged(l, "PLURAL")); }
     }
     if (Known(low)) {
       out.insert({low, {}, 0, "nonverb"});

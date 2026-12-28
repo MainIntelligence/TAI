@@ -45,7 +45,7 @@ struct Sure {
 
 inline constexpr Sure TRUST_SELF{0.9f, 1};      //this mind's own thoughts
 inline constexpr Sure TRUST_PERSON{0.6f, 0.9f};  //someone talking to it, until it learns how far to trust them
-inline constexpr Sure TRUST_REFERENCE{0.8f, 0.95f};  //a reference work looked in (WordNet): edited, mostly right
+inline constexpr Sure TRUST_REFERENCE{0.8f, 0.95f};  //a reference work looked in (Wiktionary): edited, mostly right
 inline constexpr Sure TRUST_ACCUSER{0.25f, 0.9f};    //whoever alleges it (an alleged thief): unknown, with a reason to say so
 inline constexpr Sure GIVEN{1, 1};              //the dictionary as entered by hand: well accepted, source forgotten
 constexpr float REPEAT_W = 0.25f;               //a source saying it again: counts as this much of another source

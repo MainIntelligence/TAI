@@ -1,0 +1,439 @@
+= ugly
+sound en 0 /ˈʌɡli/ | 
+sound en 0 /ˈɜɡli/ | Southern US, AAVE, [[w: Fronting fronting]]
+sound en 0 /ˈɘ̞ɡli/ | Southern US, AAVE, [[w: Fronting fronting]]
+adjective en 0 1: displeasing to eye; aesthetically unpleasing | words: aesthetic, displease | opposite: attractive, beautiful, gorgeous, handsome, pretty, sightly
+adjective en 0 1: displeasing to ear or sense | opposite: attractive, pleasing
+adjective en 0 1: to one's sensibilities or morality | words: s, sensibility | opposite: moral
+adjective en 0 1: ill-natured; crossgrained; quarrelsome | words: cross-grained | labels: Southern US
+adjective en 0 1: unpleasant; disagreeable; likely to cause trouble or loss | labels: figuratively, derogatory
+noun en 0 1: ugliness | labels: slang, uncountable
+noun en 0 1: ugly person | words: thing | labels: slang
+noun en 0 1: any whose | words: fitting, neatly, pallet, prevents, product, shape, size | labels: logistics, informal
+topics Appearance
+= unclear
+sound en 0 /ʌnˈklɪə(ɹ)/ | UK
+sound en 0 /ʌnˈklɪɚ/ | US
+adjective en 1 1: liable to more than interpretation
+adjective en 1 1: not clearly or explicitly defined
+adjective en 1 1: not easy to see or read; indecipherable or unreadable
+adjective en 1 1: not having clear idea; uncertain
+= uncover
+sound en 0 /ʌnˈkʌvɚ/ | GA
+sound en 0 /ʌnˈkʌvə(ɹ)/ | RP
+verb en 0 1: remove | words: cover | with: model, railway, was
+verb en 0 1: reveal | words: identity | with: murderer, has, finally, been
+verb en 0 1: show; disclose; reveal | words: openly
+verb en 0 1: remove | words: cap, hat, mark, respect, s | labels: reflexive, intransitive
+verb en 0 1: expose | words: genitalia | labels: reflexive, intransitive
+verb en 0 1: expose | words: formation, front, left, lines, right, successively, troops, wheeling | labels: military, transitive
+= under
+sound en 0 /ˈʌndə/ | RP
+sound en 0 /ˈʊndə/ | North England
+sound en 0 /ˈʊndɐ/ | Northumbria
+sound en 0 /ˈʌndəɾ/ | Scotland
+sound en 0 /ˈʌndɚ/ | 
+sound en 0 [ˈʌn(ɾ)ɚ] | 
+sound en 0 [ˈʌɾ̃ɚ] | 
+preposition en 0 1:  | words: area, below, bottom, cover, covered, surmount, surmounted | opposite: above
+preposition en 0 2:  | words: below, surface
+preposition en 0 1:  | words: beneath, passing, side
+preposition en 0 1:  | words: less
+preposition en 0 1:  | words: subject
+preposition en 0 2:  | words: accordance, compliance, control, subject, subordinate
+preposition en 0 1:  | words: category, classification, heading, within
+preposition en 0 1:  | words: attacking, face, force, response | labels: figuratively
+preposition en 0 1:  | words: adopting, etc, identity, name, using
+adverb en 0 1: in or to lower or subordinate position or | words: beneath, figuratively, physically | opposite: above
+adverb en 0 1: so as to pass beneath something
+adverb en 0 1: less than what is necessary to be adequate; insufficient | words: suitable | labels: usually in compounds
+adverb en 0 1: in or into unconscious state | labels: informal
+adverb en 0 1: down to defeat ruin or death
+adjective en 0 1: lower; beneath something
+adjective en 0 1: in state of subordination submission or defeat
+adjective en 0 1: under anesthesia especially general anesthesia; sedated | words: general anesthesia | labels: medicine, colloquial
+adjective en 0 1: having particular property is low especially so as | words: insufficient, lacking, respect | labels: informal
+noun en 0 1: amount | words: actual, expected, is, less, required, total
+noun en 0 1: something | words: having, is, low, particular, property, too | labels: informal
+noun en 0 1: bet | words: certain, game, particular, points, scored, sporting, stated, statistic, such, value, will | labels: gambling
+= undergo
+sound en 0 /ˌʌndɚˈɡoʊ/ | GA
+sound en 0 /ˌʌndəˈɡəʊ/ | RP
+verb en 0 1: experience; pass | words: pass through, phase, through | with: project, undergoing, great | labels: transitive | same: go through, take, undercome, run, see, stand
+verb en 0 1: suffer | words: bear, endure | with: victim, great | labels: transitive | same: brook, put up with
+= underground
+sound en 0 /ˌʌn.dəˈɡɹaʊnd/ | RP
+sound en 0 /ˈʌn.də.ɡɹaʊnd/ | RP
+sound en 0 /ˌʊn.dɐˈɡɹʊnd/ | Northumbria
+sound en 0 /ˌʌn.dəɹˈɡɹaʊnd/ | GA
+sound en 0 /ˈʌn.dəɹ.ɡɹaʊnd/ | GA
+adjective en 1 1: below ground; below surface of Earth | labels: not comparable | same: subterranean, hypogean, belowground
+adjective en 1 1: hidden furtive secretive | labels: figurative
+adjective en 1 1: of or relating to art forms or subculture | words: authorities, especially, hidden, is, mainstream, music, outside, such, unofficial | labels: figurative | opposite: mainstream | same: alternative, unconventional
+adverb en 1 1: below ground | same: belowground
+adverb en 1 1: secretly | same: clandestinely, in secret, on the quiet
+noun en 1 1: surface | words: beneath, caves, earth, eg, man-made, mines, natural, region, regions | labels: geography
+noun en 1 1:  | words: ground, is | labels: chiefly, British | of: subway | same: underground railway
+noun en 1 1: movement or | words: convention, organization, people, political, resist | labels: with, definite article | same: resistance
+noun en 1 1: movement or | words: artistic, convention, organization, people, resist | labels: with, definite article | same: avant-garde, counterculture
+verb en 1 1: route | words: cables, distribution, electricity
+verb en 2 1:  | of: undergrind | form: PAST, PARTICIPLE
+topics Rail transportation
+= understand
+sound en 0 /ˌʌndəˈstænd/ | RP
+sound en 0 /ˌʌndəˈstand/ | SSB
+sound en 0 /ˌʊndəˈstand/ | Northern England
+sound en 0 /ˌəndəˈstand/ | Wales
+sound en 0 /ˌʌndəɾˈstand/ | Scotland
+sound en 0 /ˌʌndɚˈstænd/ | US, CA
+sound en 0 [ˌʌndɚˈstænd] | non-æ-tensing
+sound en 0 [ˌʌndɚˈsteə̯nd] | æ-tensing
+sound en 0 [ˌʌndɚˈstɛə̯nd] | æ-tensing
+sound en 0 /ˌʊndəɹˈstand/ | Ireland, non-foot-strut split
+sound en 0 /ˌɐndəˈstæːnd/ | AU
+sound en 0 [ˌɐndəˈstæːnd] | non-æ-tensing
+sound en 0 [ˌɐndəˈstɛːnd] | æ-tensing
+sound en 0 [ˌɐndəˈsteːnd] | æ-tensing
+sound en 0 /ˌɐndəˈstɛnd/ | NZ
+verb en 0 1: know; parse; comprehend | words: communication, correctly, meaning, parsed | with: trap, assignment | labels: transitive, intransitive, of communication or means of communication: words, statements, signs, etc. | opposite: misunderstand
+verb en 0 2: know | words: meaning | with: trap, assignment | labels: transitive, generally, intransitive, of communication or means of communication: words, statements, signs, etc.
+verb en 0 1: to be thoroughly familiar with; to be able to undertake | words: properly | with: trap, assignment, students | labels: transitive, of a skill, task, profession, etc.
+verb en 0 1: comprehend; regard | words: belief, fact, principle, such | with: trap, assignment | labels: transitive, usually with clause as object
+verb en 0 1: know; know | words: causes, character, intent, motives, reasons | with: trap, assignment | labels: transitive, of people
+verb en 0 1: believe | words: despite, grasps, incomplete, infer, knowledge, potentially, sufficiently, think | with: trap, assignment | labels: transitive
+verb en 0 1: regard | words: not, present | with: trap, assignment | labels: transitive, grammar
+topics Thinking
+= underwear
+sound en 0 /ˈʌndəwɛə/ | RP
+sound en 0 /ˈʌndɚˌwɛɹ/ | GA
+sound en 0 /ˈʌndɚwɚ/ | GA
+noun en 0 1: worn to | words: clothes, clothing, next, outer, skin, underneath | opposite: outerwear, overwear | same: drawers, innerwear, netherwear, shreddies, underclothes, underdress, undergarment, undies | kinds: clothing
+noun en 0 1: underpants and | words: boxers, bra, bras, briefs, etc, often, panties | labels: colloquial
+topics Clothing
+= unfasten
+sound en 0 /ʌnˈfɑːs(ə)n/ | US
+verb en 0 1: detach; disconnect | words: agency, connecting, link | labels: transitive
+verb en 0 1: to come unloosed or untied | labels: intransitive
+= unfortunately
+sound en 0 /ʌnˈfɔː.tjʊ.nət.li/ | RP
+sound en 0 /ʌnˈfɔː.t͡ʃə.nət.li/ | RP
+sound en 0 /ʌnˈfɔɹ.t͡ʃə.nɪt.li/ | GA
+sound en 0 /ʌnˈfɔɹt͡ʃ.nɪt.li/ | GA
+sound en 0 [ʌnˈfɔɹt͡ʃ.nɪʔ.li] | GA
+sound en 0 /ʌnˈfɔɹ.t͡ʃə.nət.li/ | GA, weak vowel
+sound en 0 /ʌnˈfɔɹt͡ʃ.nət.li/ | GA, weak vowel
+sound en 0 [ʌnˈfɔɹt͡ʃ.nəʔ.li] | GA, weak vowel
+adverb en 0 1: happening through bad luck or because of unfortunate | words: bad luck, event | opposite: fortunately, luckily
+adverb en 0 1: used to express disappointment compassion sorrow regret or | words: adverb, grief, often, parenthesis, parenthetical, sentence, sentence adverb, word
+= ungulate
+sound en 0 /ˈʌŋɡjʊlɪt/ | 
+sound en 0 /ˈʌŋɡjʊleɪt/ | 
+adjective en 0 1: having hooves | words: hoof
+adjective en 0 1: shaped like hoof
+noun en 0 1: animal; mammal | words: clade, euungulata, hooved | kinds: mammal, vertebrate, animal, organism, creature
+noun en 0 1: member of the clade | words: now, obsolete, ungulata | labels: especially
+= ungulates
+noun en 0 1:  | of: ungulate | form: PLURAL
+= unit
+sound en 0 /ˈjuː.nɪt/ | 
+sound en 0 /ˈ(j)ɪu̯.nɪt/ | 
+noun en 0 1: oneness ,; magnitude | words: component, seen, singularity, whole, whole number | labels: mathematics
+noun en 0 1: measure | words: magnitude, quantity, standard | labels: sciences | same: unit of measure, unit of measurement
+noun en 0 1: basic , | words: component, computer, computer system, function, module, perform, performs, self-contained, specific, system | labels: computing
+noun en 0 1: number | words: one
+noun en 0 1:  | of: international unit
+noun en 0 1: people | words: comprising, equipment, group, organized
+noun en 0 1: course , | words: covering, curriculum, lesson, particular, section, skill, topic | labels: education
+noun en 0 1: member of a organization | words: military | labels: military, informal
+noun en 0 1: item | words: may, singly, sold | labels: commerce
+noun en 0 1: piece of equipment , | words: appliance, computer, machinery, power, stereo, such, system, tool, tractor | labels: US, UK, Australia, New Zealand
+noun en 0 1: structure to | words: containing, display, goods, hooks, pegs, sale, shelves, used, usually | labels: retail
+noun en 0 1: measure; apartment | words: apartments, around, arranged, buildings, contained, driveway, dwellings, equivalent, group, household, housing, is, living, more, multi-storied, quarters, single, storey, usually, where | labels: US, Australia, New Zealand
+noun en 0 1: milliliters | words: 1, 517, approximately, blood, milliliter, pints, quantity, s, u | labels: medicine
+noun en 0 1: any whose; specifically , | words: authority, competent, element, equipment, is, military, organization, part, prescribed, structure, such, table | labels: US, military
+noun en 0 1: title | words: force, group, organization, subdivision, task, task force | labels: US, military
+noun en 0 1: standard or | words: basic, detailed, divided, is, issued, item, quantity, supply | labels: US, military | same: unit of issue
+noun en 0 1: with regard to Reserve Components of the Armed; support functions | words: active, active duty, are, augment, augmented, considered, denotes, duty, equipped, forces, headquarters, missions, mobilization, not, organized, selected, serve, trained, wartime | labels: US, military
+noun en 0 1: element , | words: identity, neutral | labels: algebra | same: identity element, unity, unit element
+noun en 0 1: element; associate | words: having, inverse, invertible, unity | labels: algebra | kinds: regular element
+noun en 0 1: in an adjunction , a natural transformation from | words: adjoint, adjoint functor, composition, domain, functor, identity, identity functor, left, natural transformation, right | labels: category theory
+noun en 0 1: volume | words: age, characterize, defined, distinctive, dominant, easily, facies, features, ice, identifiable, is, lithologic, mapped, origin, paleontologic, petrographic, range, recognizable, rock | labels: geology
+noun en 0 1: unit | words: alcohol, unit of alcohol | labels: UK
+noun en 0 1: kilowatt-hour | words: electricity, electricity meter, meter, recorded | labels: UK, electricity
+noun en 0 1: unit | words: work, work unit
+noun en 0 1: large person | words: physically | labels: UK, Australia, slang
+noun en 0 1: penis , | words: especially, large | labels: US, slang, vulgar
+adjective en 0 1: for unit
+adjective en 0 1: having size or magnitude of | labels: mathematics
+topics Collectives, Housing
+= united
+sound en 0 /juːˈnaɪtɪd/ | RP
+sound en 0 /jʊˈnaɪtɪd/ | RP
+sound en 0 /juˈnaɪtɪd/ | 
+sound en 0 /jʊˈnaɪtɪd/ | 
+sound en 0 [juˈnaɪ̯ɾɪ̈d] | 
+sound en 0 [ju̟ˈnaɪ̯ɾɪ̈d] | 
+sound en 0 [jʊˈnaɪ̯ɾɪ̈d] | 
+sound en 0 [jəˈnaɪ̯ɾɪ̈d] | 
+verb en 0 1:  | of: unite | form: PAST, PARTICIPLE
+adjective en 0 1: joined into single entity | opposite: disunited, nonunited, ununited
+adjective en 0 1: involving joint activity of multiple agents | words: agent, involve | opposite: disunited, nonunited, ununited
+topics One
+= unlimit
+verb en 0 1: free | words: limitation, limitations | labels: transitive
+= unlimited
+sound en 0 /ʌnˈlɪm.ɪ.tɪd/ | 
+adjective en 1 1: limitless or without bounds; unrestricted | words: bound | opposite: limited
+verb en 2 1:  | of: unlimit | form: PAST, PARTICIPLE
+topics Infinity
+= unmarried
+sound en 0 /ʌnˈmæɹ.id/ | RP
+sound en 0 /ʌnˈmæɹ.id/ | nMmmm
+sound en 0 /ʌnˈmɛɹ.id/ | Mmmm
+adjective en 0 1: having husband or wife | opposite: married | same: single, unhitched, unspoused, unwed
+noun en 0 1: unmarried person
+= unpleasant
+sound en 0 /ʌnˈplɛzn̩t/ | 
+adjective en 0 1: not pleasant | same: disagreeable, distasteful
+= untamed
+sound en 0 /ʌnˈteɪmd/ | 
+adjective en 0 1: wild uncontrolled especially of animals not domesticated or | words: contact, human, trained | same: feral, indomite, tameless
+= until
+sound en 0 /ʌnˈtɪl/ | 
+sound en 0 /ənˈtɪl/ | 
+sound en 0 /ʊnˈtɪl/ | 
+sound en 0 /ʌnˈtɪl/ | 
+sound en 0 /ənˈtɪl/ | 
+sound en 0 /ɪnˈtɪl/ | nonstandard
+sound en 0 /ˈʌntəl/ | 
+preposition en 0 1:  | words: happening, pending, time, up | opposite: since
+preposition en 0 1:  | words: certain, place, up
+preposition en 0 1:  | words: time
+preposition en 0 1:  | words: available, completed, foods, need, out, run, run out, sell, tasks, things, time, up | labels: without an object
+conjunction en 0 1:  | words: becomes, condition, time, true, up
+conjunction en 0 1:  | words: becoming, before, condition, true
+topics Time
+= up
+sound en 0 /ʌp/ | 
+sound en 0 [ʌʔp] | 
+sound en 0 [ɐʔp] | 
+sound en 0 [ʊp] | Northern England
+sound en 0 /ʌp/ | 
+sound en 0 [ʌp̚] | 
+sound en 0 [ʌp] | Ottawa Valley
+sound en 0 [ʊp] | Ottawa Valley
+sound en 0 /ɐp/ | AusE, NZ
+adverb en 0 1: indicating movement towards or location at higher place | words: position | opposite: down
+adverb en 0 2: away from surface of Earth or planet; in opposite direction to downward pull of gravity | opposite: down
+adverb en 0 2: to or at physically higher or more elevated | words: position
+adverb en 0 2: to upright or erect position
+adverb en 0 2: to higher level of quantity or notional quantity | words: etc, happiness, pitch, price, such, volume | labels: figuratively
+adverb en 0 1: indicating movement in direction visualised as up
+adverb en 0 2: to or towards what is considered top of | words: higher, irrespective, physically, presently, whether
+adverb en 0 2: to north | words: is, maps, top, typical
+adverb en 0 2: towards or at central place or place is | words: arbitrarily, change, convention, direction, elevation, features, irrespective, local, virtue, visualised, ‘up’
+adverb en 0 2: towards principal terminus towards milepost | labels: rail transport | opposite: down
+adverb en 0 2: against wind or current | labels: sailing
+adverb en 0 2: towards source of river against direction of flow
+adverb en 0 2: in positive vertical direction | labels: Cartesian graph
+adverb en 0 1: to or in position of equal advance or; not short of back of less advanced than; usually followed by to or with | words: away, equality, etc
+adverb en 0 1: used as aspect marker to indicate completed action; thoroughly completely | words: state | labels: intensifier
+adverb en 0 1: to one's possession or consideration | words: s
+adverb en 0 1: from one's possession or consideration | words: s
+adverb en 0 1: aside or away so as longer to be | words: present, use
+adverb en 0 1: relatively close to batsman | labels: cricket
+adverb en 0 1: without additional ice | labels: US, bartending
+preposition en 0 1:  | words: top, toward
+preposition en 0 1:  | words: attached, center, end, is, main, point, reference, source, toward | opposite: down
+preposition en 0 1:  | words: north, south
+preposition en 0 1:  | words: along, direction, further
+preposition en 0 1:  | words: mouth, river, source, towards, waterway
+preposition en 0 1:  | words: having, having sex, person, sex | labels: vulgar, slang
+preposition en 0 1:  | words: at, central, distant, especially, given, higher, imagined, location, more, place | labels: colloquial
+adjective en 0 1: facing upwards | words: face | opposite: down
+adjective en 0 1: on or at physically higher level | opposite: down
+adjective en 0 1: headed or designated to go upward or toward | words: elevator, escalator, etc, run-up, stairway
+adjective en 0 1: fitted or fixed at high or relatively high | words: ceiling, especially, position, wall
+adjective en 0 1: available to view or use; made public; posted | labels: by extension
+adjective en 0 1: aloft
+adjective en 0 1: raised; lifted
+adjective en 0 1: of river in flood or at high level | labels: AU
+adjective en 0 1: built constructed
+adjective en 0 1: standing; upright | words: stand
+adjective en 0 1: awake and out of bed | same: upright
+adjective en 0 1: riding horse; mounted | labels: horse-racing
+adjective en 0 1: above horizon in sky | labels: of the sun or moon
+adjective en 0 1: larger; greater in quantity volume value etc
+adjective en 0 1: indicating larger or higher quantity
+adjective en 0 1: ahead; leading; winning
+adjective en 0 1: finished at end | labels: predicative, only
+adjective en 0 1: in good mood
+adjective en 0 1: willing; ready | words: up for | labels: usually in the phrase up for
+adjective en 0 1: next in sequence
+adjective en 0 1: happening; new; of concern; see also what's up what's up with | words: s, what's up, what's up with | labels: predicative, only
+adjective en 0 1: said of higher-ranking pair in pair | words: postnominal, two pair | labels: poker, postnominal
+adjective en 0 1: well-informed; current | words: informed
+adjective en 0 1: functional; working | labels: computing
+adjective en 0 1: traveling towards major terminus | labels: of a railway line or train | opposite: down
+adjective en 0 1: chilled and served without ice; shaken with ice and then strained into coupe | words: leaving, serving | labels: US, bartending
+adjective en 0 1: erect | labels: slang
+adjective en 0 1: well-known; renowned | labels: slang, graffiti
+noun en 0 1: direction to | words: gravity, opposed, pull | labels: uncountable | opposite: down
+noun en 0 1: thing | words: are, going, positive, situation, time, well | labels: countable
+noun en 0 1: quark | words: up quark | labels: particle physics | kinds: flavor
+noun en 0 1: room | words: house, story, upstairs
+verb en 0 1: physically | words: lift, raise | with: upped, anchor, sailed | labels: transitive, poetic, or in certain phrases
+verb en 0 1: increase | words: amount, level | labels: transitive, colloquial
+verb en 0 1: promote | labels: transitive, colloquial
+verb en 0 1: rise | words: act, also, extension, hence, position, see, standing, suddenly, up and | with: upped, punched | labels: intransitive, often in combination with another verb
+verb en 0 1: upload | labels: computing, slang, transitive
+topics Directions
+= up to
+sound en 0 /ˈʌp tuː/ | RP
+sound en 0 /ˈʌp tə/ | RP
+sound en 0 /ˈʌp tə/ | GA
+preposition en 0 1:  | words: capable, equipped, having, material, moment, particular, possibly, precondition, preconditions, ready, ready or, sufficient, sufficient material, willpower | same: equal
+preposition en 0 2:  | words: interested, willing
+preposition en 0 1:  | words: as much as, more, much, of
+preposition en 0 1:  | same: up until
+preposition en 0 1:  | words: attributed, authoritative, having, influence, responsibility, sphere, sphere of influence, within | same: down to
+preposition en 0 1:  | words: do, involved
+preposition en 0 2:  | words: devise, devising, inappropriate, mischievous, planning, scheme, scheming
+preposition en 0 1:  | words: class, considering, equivalence, equivalence class, member, members, same | labels: mathematics
+preposition en 0 1:  | words: class, taught | labels: Eton College
+= upper
+sound en 0 /ˈʌpə/ | 
+sound en 0 /ˈʌpɚ/ | GenAm
+sound en 0 /ˈʊpə/ | Northern England
+adjective en 0 1: at higher physical position level rank or order | opposite: lower, under
+adjective en 0 1: situated on higher ground further inland more upstream | words: northerly, situate | opposite: lower
+adjective en 0 1: younger more recent | labels: geology, of strata or geological time periods
+adjective en 0 1: of or pertaining to secondary school | words: secondary school | labels: education
+noun en 0 1: stimulant , | words: amphetamine, appetite, decreases, energy, increases, such | opposite: downer
+noun en 0 2: anything | words: cheers, up
+noun en 0 1: portion of something
+noun en 0 2: piece of of material that | words: boot, forms, part, shoe, sole, top | labels: shoemaking
+noun en 0 2: strap | words: flip-flops, y, y-shaped | labels: footwear
+noun en 0 1: someone | words: higher, social, standing
+noun en 0 2: student | words: senior
+noun en 0 1: that which is higher , contrasted with the | words: lower
+noun en 0 2: tooth | words: jaw
+noun en 0 2: denture or | words: jaw, retainer, teeth
+noun en 0 2: berth or | words: bunk
+noun en 0 1: through | words: can, consciousness, dimension, higher, passageway, reach, spiritual | labels: Taoism
+= upward
+sound en 0 /ˈʌpwɚd/ | GA
+sound en 0 /ˈʌpwəd/ | RP
+sound en 0 /ˈʊpwəd/ | Northern England
+sound en 0 /ˈʌpwəɾd/ | Scotland
+adverb en 0 1: in direction from lower to higher; toward higher place; in course toward source or origin | opposite: down, downwards
+adverb en 0 1: in upper parts; above
+adverb en 0 1: yet more; indefinitely more; above; over
+adjective en 0 1: directed toward higher place
+= urban
+sound en 0 /ˈɜːbən/ | RP
+sound en 0 /ˈəːbən/ | SSB
+sound en 0 /ˈeːbən/ | Scouse, fair-fur
+sound en 0 /ˈɛːbən/ | Humberside, Teesside, fair-fur
+sound en 0 /ˈʌɾbən/ | Scotland
+sound en 0 /ˈøːbən/ | Wales
+sound en 0 /ˈɝbən/ | GA
+sound en 0 /ˈɜːbən/ | AU
+sound en 0 /ˈøːbən/ | NZ
+adjective en 0 1: of pertaining to characteristic of or happening or; of pertaining to or characteristic of life in | words: city, contrast, contrasted, countryside, especially, happen, locate, located, place, such, town
+adjective en 0 1: living in city or town | words: live
+adjective en 0 1: having authority or jurisdiction over city or town | words: have
+adjective en 0 1: of inhabitant or resident; black; african-american | labels: US, UK, euphemism, offensive
+= use
+sound en 1 /juːs/ | 
+sound en 1 /jus/ | 
+sound en 1 [jɪu̯s] | 
+sound en 1 /(j)ɪu̯s/ | Ottawa Valley
+sound en 1 /jʉːs/ | 
+sound en 1 /jʉs/ | Scotland, Northern Ireland
+sound en 2 /juːz/ | 
+sound en 2 /juz/ | 
+sound en 2 [jɪu̯z] | 
+sound en 2 /(j)ɪu̯z/ | Ottawa Valley
+sound en 2 /jʉːz/ | 
+sound en 2 /jʉz/ | Scotland, Northern Ireland
+sound en 2 [jʉːz] | Scotland, Northern Ireland
+noun en 1 1: act | words: using | same: employment, usage, note, nait
+noun en 1 1: act | words: alcohol, consume, consuming, narcotic, narcotics | labels: uncountable
+noun en 1 1: usefulness ,; purpose , | words: benefit, point, utility | labels: uncountable, followed by of | opposite: no use, uselessness, pointlessness, purposelessness, meaninglessness
+noun en 1 1: function; purpose for | words: employed, may
+noun en 1 1: occasion or; necessity | words: employ, need
+noun en 1 1: rite | words: adopted, context, diocese, form, often, particular, special | labels: Christianity
+noun en 1 1: slab | words: afterward, down, drawn, end, forging, hammering, iron, lengthen, shaft, side, such, welded | labels: forging
+verb en 2 1: utilize | words: employ | with: anger, words, potty, lose, coconut, head
+verb en 2 2: employ; apply; utilize | with: anger, words, potty, lose, coconut, head | labels: transitive
+verb en 2 2: expend; consume | words: employing | with: anger, words, potty, lose, coconut, head | labels: transitive, often with up
+verb en 2 2: exploit | with: anger, words, potty, lose, coconut, head | labels: transitive
+verb en 2 2: consume | words: alcohol, drugs, especially, etc, regularly | with: anger, words, potty, lose, coconut, head, have | labels: transitive
+verb en 2 2: consume | words: addicted, drug, especially, is, previously, specified, substance | with: anger, words, potty, lose, coconut, head | labels: intransitive
+verb en 2 2: benefit; to be able to employ | words: stand | with: anger, words, potty, lose, coconut, head, could | labels: transitive, with auxiliary "could"
+verb en 2 2: suggest | words: employ, gender, people, pronoun, pronouns, referring, request, set, specific, subject | with: anger, words, potty, lose, coconut, head | labels: transitive, with gender pronouns as object | same: go by
+verb en 2 1: accustom; habituate | with: anger, words, potty, lose, coconut, head
+= used
+sound en 0 /juːzd/ | RP
+sound en 0 /juzd/ | US
+sound en 0 /juːst/ | RP
+sound en 0 /just/ | US
+verb en 0 1:  | of: use | form: PAST, PARTICIPLE
+verb en 0 1: used
+adjective en 0 1: is or has or have been used | words: use | opposite: unused
+adjective en 0 1: has or have previously been owned by someone | words: else | opposite: new | same: pre-owned, second-hand
+adjective en 0 1: in used to
+= useless
+sound en 0 /ˈjuːs.ləs/ | RP
+sound en 0 /ˈjʉws.ləs/ | SSB
+sound en 0 /ˈjus.ləs/ | GA, CA
+sound en 0 /ˈjʉːs.ləs/ | AU, NZ
+sound en 0 /ˈjʉs.ləs/ | Scotland, NI
+sound en 0 /ˈɪʊs.ləs/ | Wales
+adjective en 0 1: without use or possibility to be used | opposite: skillful, useful | same: unusable, unutilizable
+adjective en 0 1: unhelpful not useful; pointless | words: action | same: void
+adjective en 0 1: good-for-nothing; not dependable | labels: pejorative, of a person
+adjective en 0 1: of person Unable to do well at particular | words: endeavor, task | labels: colloquial, somewhat, derogatory
+= usually
+sound en 0 /ˈjuːʒʊəli/ | RP, US, CA
+sound en 0 /ˈjuːʒli/ | RP, US, CA
+sound en 0 /ˈjuːʒəli/ | RP, US, CA
+sound en 0 /ˈju.ʒu.(ə.)li/ | US
+sound en 0 /ˈju.ʒə.li/ | US
+sound en 0 /ˈjʉːʒʊə.li/ | Aus
+sound en 0 /ˈjuʒ(ʊ)wəli/ | Indic
+adverb en 0 1: less than always but more than occasionally
+adverb en 0 1: under normal conditions | words: condition
+= utensil
+sound en 0 /juˈtɛn.səl/ | UK, US
+sound en 0 /ˈju.tɛn.sɪl/ | Philippines
+noun en 0 1: instrument or | words: device, domestic, especially, hand-held, kitchen, unpowered, use
+noun en 0 1: specifically ,; flatware or | words: cutlery, eating, fork, knife, piece, spoon, table | labels: often in plural
+noun en 0 1: small tool | words: implement, useful, vessel
+= utter
+sound en 0 /ˈʌtə/ | RP
+sound en 0 [ˈɐtə] | RP
+sound en 0 /ˈʌtəɹ/ | GA
+sound en 0 [ˈʌɾɚ] | GA
+adjective en 1 1: to furthest or extreme extent; absolute complete total unconditional | words: far | same: utmost, uttermost, crass
+verb en 2 1: senses; disclosing | words: disclose, etc, express, expressing, relating, sound, sounds
+verb en 2 3: produce | words: cry, etc, forth, out, sometimes, sounds, speech, voice | with: don’t | same: let out, say, speak
+verb en 2 3: verbally (idea) | words: desire, emotion, etc, express, report, thought | same: declare, say, tell
+verb en 2 3: express | words: oneself, speech, writing | labels: reflexive
+verb en 2 3: produce; emit | words: noise, sound | labels: figurative | same: let out
+verb en 2 3: speak
+verb en 2 3: to be spoken | words: etc, word
+verb en 2 1: senses | words: issue, issuing, relating
+verb en 2 3: to put into circulation; use | words: cheque, counterfeit, currency, etc, forged, genuine, item, items, legal, legal tender, off, pass, pass off, specifically, tender, valuable | labels: law | same: circulate
+verb en 2 4: pass | words: fake, genuine, item, off | labels: figurative, law
+adverb en 3 1: further apart away or out; outside without | words: far
+adverb en 3 1: to extreme extent; altogether quite
+topics Talking
+= utterance
+sound en 0 /ˈʌtəɹəns/ | 
+noun en 1 1: act | words: process, utter, uttering
+noun en 1 1: an instance of that act or process; especially ,; spoken or | words: e, either, g, phrases, such, syllables, thing, words, written
+noun en 1 1: ability to | words: speak
+noun en 1 1: manner | words: speaking
+topics Talking

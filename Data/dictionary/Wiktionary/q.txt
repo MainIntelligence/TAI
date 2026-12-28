@@ -1,0 +1,157 @@
+= quadruped
+sound en 0 /ˈkwɒdɹəpɛd/ | RP
+sound en 0 /ˈkwɑdɹəˌpɛd/ | GA
+noun en 0 1: four-legged animal | words: four-footed | same: tetrapod
+noun en 0 1: ambulating | words: fours, mammal, on all fours
+topics Four
+= quality
+sound en 0 /ˈkwɒlɪti/ | RP
+sound en 0 /ˈkwɔlɪtɪj/ | SSB
+sound en 0 /ˈkwɑləti/ | GA
+sound en 0 [ˈkʰwɑləɾi] | GA
+sound en 0 /ˈkwɒləti/ | CA
+sound en 0 [ˈkʰwɒləti] | CA
+sound en 0 /ˈkwɔləti/ | AU
+sound en 0 [ˈkʰwɔɫəɾi] | AU
+sound en 0 /ˈkwɒləti/ | NZ
+sound en 0 [ˈkʰwɔ̟ɫəɾi] | NZ
+sound en 0 /ˈkwɔlɪte/ | Scotland
+sound en 0 /ˈkwælɪti/ | obsolete
+sound en 0 /ˈkwælɪtɪ/ | obsolete
+noun en 0 1: kind | words: characteristic, characteristics, condition, set | labels: countable
+noun en 0 1: trait | words: single | labels: countable
+noun en 0 1: characteristics; level; freedom | words: characteristic, excellence, fault, faults, favorable, flaw, flaws, particular | labels: uncountable | same: duty
+noun en 0 1: in a two-phase liquid–vapor mixture , the ratio | words: liquid, mass, phase, present, total, vapor | labels: thermodynamics
+noun en 0 1: step | words: feels, investigates, moi, noi, opqrst, responder, third, where | labels: emergency medicine, countable
+noun en 0 1: newspaper | words: content, high-quality, relatively, serious | labels: countable, UK, journalism
+= quantity
+sound en 0 /ˈkwɒn.tɪ.ti/ | RP
+sound en 0 /ˈkwɑn(t)ɪti/ | 
+sound en 0 [ˈkʰwɑn(ɾ)ɨɾi] | 
+sound en 0 [ˈkʰwɑn(tʰ)ɨtʰi] | 
+sound en 0 [ˈkwɑnɾəɾi] | Canada
+sound en 0 /ˈkwæn.tɪ.ti/ | obsolete
+sound en 0 /ˈkwæn.tɪ.tɪ/ | obsolete
+sound en 0 /ˈkwɔn.tɪ.tiː/ | Australia
+noun en 0 1: fundamental , | words: amount, collection, count, denominating, generic, group, items, measurement, referring, scalar, term, used, value, vector, way
+noun en 0 1: amount of something | words: indefinite
+noun en 0 1: amount | words: measured, specific
+noun en 0 1: measure or | words: amount, considerable
+noun en 0 1: property of | words: body, can, expressed, has, magnitude, phenomenon, reference, substance, where | labels: metrology
+noun en 0 1: indicates | words: considered, entire, expression, henceforth, is, object, preceding, single | labels: mathematics
+noun en 0 1: length of sounds | words: sound | labels: phonology
+= queen
+sound en 0 /kwiːn/ | 
+sound en 0 [kʰw̥iːn] | 
+noun en 0 1: wife | words: consort, king, widow | same: queen consort, Regina | kinds: royal
+noun en 0 1: female monarch | same: queen regnant, Regina | kinds: monarch, royal, sovereign
+noun en 0 1: woman | words: comparable, forcefulness, is, power, pre-eminence | same: goddess
+noun en 0 2: the Virgin Mary | words: especially, formulations, glory, heaven, such | labels: Christianity | same: advocatrix, Blessed Virgin, Blessed Virgin Mary, Christotokos, lady, Madonna, Mother of God, Mother of Mercy
+noun en 0 2: woman | words: excellent
+noun en 0 2: pre-eminent | words: field, group, particular, woman
+noun en 0 2: woman; female partner | words: attractive, relationship, romantic | labels: slang, originally, US | same: honey
+noun en 0 2: girl | words: ceremonial, chosen, festivity, homecoming, honorary, manner, may, occasion, pearly, preside, prom, specified, woman
+noun en 0 1: something | words: area, comparable, given, greatest, having, kind, power, pre-eminence, regarded
+noun en 0 1: referring to | words: games, items, tabletop, tabletop game, used
+noun en 0 2: piece | words: able, chess, chess piece, contemporary, diagonally, horizontally, is, move, powerful, rules, spaces, vertically | labels: chess | same: bitch, dame, lady, old lady, whore | kinds: chess piece, chessman
+noun en 0 2: card | words: depiction, generally, given, jack, king, next, playing, playing card, ranking, suit | labels: cards | same: bitch, cowgirl, girl, lady, mop squeezer | kinds: court card, face card, playing card, card
+noun en 0 2: red disk | words: asian, carom, game, is, piece, valuable
+noun en 0 1: female insect | words: ant, bee, hive, reproductive, such, termite, wasp | same: king | kinds: bug, insect
+noun en 0 1: scallop | words: queen scallop | labels: originally, UK
+noun en 0 1: man | words: effeminate, especially, flaming, homosexual, is | labels: LGBT slang, sometimes, derogatory | same: flamer, swish, nancy, nelly, pansy, poofter, faggot | kinds: gay
+noun en 0 1: female capable | words: adult, breeding, cat | kinds: cat
+noun en 0 1:  | of: queen olive
+noun en 0 1:  | labels: LGBT, slang | of: drag queen
+noun en 0 1: pertaining to | words: bed, bedding, queen-size | labels: attributive, originally, North American | same: queen-size, queen-sized
+noun en 0 2:  | words: mattress, queen-size | labels: attributive, originally, North American | of: queen-size
+noun en 0 1: butterfly | words: danaus, especially, monarch, monarch butterfly, spp
+verb en 0 1: to make queen or | words: figuratively, status | labels: transitive
+verb en 0 1: promote | words: pawn | labels: chess
+verb en 0 1: to be queen bee | words: colony | labels: beekeeping
+verb en 0 1: provide | words: bee, new | labels: beekeeping | opposite: dequeen
+verb en 0 1: sit | words: face, head, oral, oral sex, person’s, receive, sex, straddling, typically | labels: BDSM, slang, transitive, usually, of a woman | same: face-sit, king
+topics Bedding, Cats, Danaine butterflies, Female animals, Female people, Heads of state, Monarchy, Occupations, People, Sex positions, Stone fruits, Stock characters
+= question
+sound en 0 /ˈkwɛs.tʃən/ | UK
+sound en 0 /ˈkwɛʃ.tʃən/ | UK
+sound en 0 /ˈkwɛs.tjən/ | UK
+sound en 0 /ˈkwɛs.tʃən/ | US
+sound en 0 /ˈkwɛʃ.tʃən/ | US
+sound en 0 /ˈkwɛʃ.tən/ | US
+sound en 0 /ˈkwɛs.tɪə̯n/ | North Wales
+sound en 0 /ˈkʋɛs.tʃən/ | Indic
+sound en 0 /ˈkʋɛʃ.tʃən/ | Indic
+sound en 0 /ˈkʋɛʃ.ən/ | Indic
+sound en 0 /ˈkʋɛs.ʈᵻn/ | Indic
+sound en 0 /ˈkʋɛʃ.ʈᵻn/ | Indic
+sound en 0 /ˈk(ʋ)ɵ-/ | Indic
+sound en 0 /ˈkwɛ.ʃən/ | HK
+sound en 0 /ˈkwɛʔ.ʃən/ | HK
+noun en 1 1: expressed sentence; interrogative | words: asks, for, information, only, own, phrase, reply, response, which, word, worded | same: inquiry, enquiry, query
+noun en 1 1: subject | words: consideration, investigation, topic | same: subject, topic, problem, consideration, proposition
+noun en 1 1: doubt or | words: accuracy, challenge, matter, truth, validity | same: issue, doubt
+noun en 1 1: proposal to | words: deliberation, meeting, topic | same: proposal
+verb en 2 1: ask; interrogate; ask | words: information, questions | labels: transitive | same: query
+verb en 2 1: raise | words: doubts | labels: transitive | same: query, contest
+verb en 2 1: ask | words: examine, inquire, know, seek | labels: intransitive
+topics Communication
+= quick
+sound en 0 /kwɪk/ | 
+sound en 0 [kʰw̥ɪk] | 
+adjective en 0 1: moving with speed rapidity or swiftness or capable; rapid; fast | words: doing | opposite: slow
+adjective en 0 1: occurring in short time; happening or done rapidly | same: ready
+adjective en 0 1: fast-thinking witty intelligent
+adjective en 0 1: mentally agile alert perceptive
+adjective en 0 1: easily aroused to anger; quick-tempered | words: arouse | labels: of people or tempers
+adjective en 0 1: productive; not dead or barren | words: ore, vein | labels: mining, of a vein of ore
+adjective en 0 1: not cryptic | labels: crosswording
+adjective en 0 1: being distinctively sensitive kind of glaciomarine clay may | words: behave, fluid, stress, watery
+adverb en 0 1: quickly in quick manner
+adverb en 0 1: answer quickly
+noun en 0 1: raw or | words: especially, finger, flesh, nail, nails, sensitive, toe, underneath
+noun en 0 1: plants | words: hedge, making, plant, quickset, used
+noun en 0 1: life; point; part; susceptible to | words: feeling, injury, keen, mortal, serious, vital
+noun en 0 1: quitchgrass
+noun en 0 1: fast bowler | words: fast bowler | labels: cricket
+noun en 0 1:  | labels: crosswording | of: quick crossword
+verb en 0 1: amalgamate | words: acid, dipping, gild, gilding, mercury, nitric, nitric acid, prior, silver, silvering, solution, surface, surfaces | labels: transitive
+= quickly
+sound en 0 /ˈkwɪk.li/ | 
+adverb en 0 1: rapidly; with speed; fast; with expedition | same: at speed, apace, lickety-split
+adverb en 0 1: very soon
+topics Time
+= quiet
+sound en 0 /ˈkwaɪ̯.ət/ | 
+sound en 0 [ˈkʰw̥aɪ̯.ət] | 
+adjective en 0 1: with little or sound; free of disturbing noise | words: disturb | opposite: loud | same: hushed, muffled
+adjective en 0 1: having little motion or activity; calm | same: placid, serene
+adjective en 0 1: not busy of low quantity | same: slow, unbusy
+adjective en 0 1: not talking much or not talking loudly; reserved | opposite: garrulous, prolix | same: reticent
+adjective en 0 1: not showy; undemonstrative | same: modest, plain, simple
+adjective en 0 1: requiring little or interaction | labels: software | same: silent, unattended
+verb en 0 1: to cause to become quiet | labels: transitive | same: quiet down, quieten
+verb en 0 1: to become quiet or calm | labels: intransitive | same: quiet down, quieten
+noun en 0 1: absence; quietness | words: sound
+noun en 0 1: absence; stillness , | words: movement, tranquility
+noun en 0 1: absence; peace , | words: disturbance, security, trouble
+interjection en 0 1: be quiet
+topics Silence, Sound, Personality
+= quote
+sound en 0 /kwəʊt/ | UK
+sound en 0 /kwoʊt/ | US, CA
+sound en 0 /kwəʉt/ | AU
+sound en 0 /k(ʋ)oʈ/ | Indic
+noun en 0 1: statement to; quotation | words: attributed, person
+noun en 0 1: mark | words: quotation, quotation mark
+noun en 0 1: summary; quotation | words: done, price, set, work
+noun en 0 1: set and; quotation | words: commodity, financial, offered, potential, price, security, seller
+verb en 0 1: repeat (words person) | words: exact | with: writer, quoted | labels: transitive
+verb en 0 1: prepare; estimate | words: done, price, set, summary, work | labels: transitive
+verb en 0 1: name | words: current, financial, notably, price, security | labels: commerce, transitive
+verb en 0 1: indicate | words: equivalent, means, quotation, start, verbally | labels: intransitive
+verb en 0 1: mark | words: argument, interpreter, lisp, s-expression, self-evaluation | labels: computing, transitive
+topics Dictation
+= quotes
+noun en 0 1:  | of: quote | form: PLURAL
+verb en 0 1:  | of: quote | form: PRESENT
+topics Dictation

@@ -539,10 +539,6 @@ struct Speaker {
         if (ok && (best.empty() || form.size() < best.size())) { best = form; }
       }
     }
-    //if (best.empty() && (f == PAST || f == PART)) { best = wordnet.VerbForm(lemma, f == PART); }  //built, blew / blown
-    //if (best.empty() && f == PLURAL) { best = wordnet.NounPlural(lemma); }  //wolves
-    if (best.empty() && (f == PAST || f == PART) && language == 0) { best = wordnet.VerbForm(lemma, f == PART); }  //built, blew / blown (WordNet is English)
-    if (best.empty() && f == PLURAL && language == 0) { best = wordnet.NounPlural(lemma); }  //wolves
     return best;
   }
 

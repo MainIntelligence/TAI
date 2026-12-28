@@ -1,0 +1,5 @@
+//What everyone knows of a few things that no definition says, in plain sentences (TAI.h Plainly). WORD: SENTENCE. Written by hand, until articles are read
+wolf: A wolf is a predatory carnivorous mammal.
+wolf: A wolf is a carnivore.
+pig: A pig is a domestic mammal.
+brick: A brick is made of clay.

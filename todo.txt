@@ -1740,4 +1740,20 @@ THINKING BETTER OF A MEANING (branch meanings-reconsidered, 2026-12-27): done
      needing through), form, matter (an affair, once)
 - PROBLEM: a word meant two ways in one text (the bat hit the ball. the bat flew) is taken for one of them
 - PROBLEM: moved, a word keeps what it was heard with as the other meaning
-- next: WordNet goes; the program writes its own dictionary for when it's offline
+- [x] WordNet goes; the program writes its own dictionary for when it's offline (below)
+
+DONE 2026-12-27 WITHOUT WORDNET (docs/superpowers/specs/2026-12-27-without-wordnet-design.md; TAI.h, Pages.h, Data/dictionary, Data/lang/en/names.txt). What's
+ said of WordNet further up is history: how it was then
+- [x] English's facts are the language's data: irregular forms, first names and whose they are, a few props in the dictionary
+- [x] its own dictionary: a digest of each meaning, never the source's sentences, read back as an entry; the fetched page let go
+- [x] a starter in the repository, written by the program, for the words of the stories and tests; the tests use no network
+- [x] forgetting a word: not heard for long and nothing resting on it, it leaves the tree with what its definition taught; read back from its page
+- [x] what a verb is usually said with tells its meaning (batting an eye); what a clue tells is by how few pages say it
+- [x] WordNet.h, wordnet.fix, -wordnet, -correct, -definition, -alone removed
+- PROBLEM: what a definition teaches besides its kind isn't on its own page: read back, only kind, clues, opposites and synonyms are there
+- PROBLEM: still odd: idea (an archetype), craft (a power), land, boundary, shape, feature, form, matter, a steak (a thing; food only when told)
+- PROBLEM: what a word was heard with goes when it's forgotten, and is learned again only by hearing it
+- PROBLEM: a few things everyone knows (a wolf eats meat, a brick is of clay) are still written by hand (Data/dictionary/plain.txt), until articles are read
+- PROBLEM: does John have a dog? after he sold it; this morning isn't a word of change; the food on the plate is said in the plate
+- PROBLEM: the language learner is easily tipped: seven unseen sentences (Inuktitut 5, Swahili 2) went wrong when one-word lessons were read rightly, the whole courses scoring the same
+- next: stage 5, facts from Simple Wikipedia's articles; then stage 6, the loop looks things up

@@ -406,7 +406,7 @@ struct TypeTree {
     for (uint32_t s : nodes[n].syns) { if (IsWord(s) && senses[s].lang == lg && senses[s].reg == r) { return s; } }
     return 0;
   }
-  //A word's register: a synonym's own, or a concept's key's (its register property: a word WordNet marks as slang,
+  //A word's register: a synonym's own, or a concept's key's (its register property: a word its entry marks as slang,
   //learned as a concept of its own), 0 neutral
   uint32_t SenseReg(uint32_t s) const {
     if (!s || s >= senses.size()) { return 0; }
@@ -444,10 +444,10 @@ struct TypeTree {
     }
     if (hits.size() == 1) { return hits[0]; }
     if (hits.empty()) { err = "no word '" + ref + "'"; return 0; }
-    //One made by hand beside ones learned from WordNet (action the branch, and action the noun met looking up blow):
+    //One made by hand beside ones looked up (action the branch, and action the noun met looking up blow):
     //the hand-made one is what code and the dictionary text mean by the bare name
     std::vector<uint32_t> made;
-    for (uint32_t n : hits) { if (!nodes[n].props.contains("wordnet")) { made.push_back(n); } }
+    for (uint32_t n : hits) { if (!nodes[n].props.contains("from")) { made.push_back(n); } }
     if (made.size() == 1 && par.empty()) { return made[0]; }
     err = "'" + ref + "' is ambiguous, use one of:";
     for (uint32_t n : hits) { err += " " + word + "@" + Name(nodes[n].parent) + " (#" + std::to_string(n) + ")"; }
@@ -543,6 +543,7 @@ struct TypeTree {
     for (const auto& [x, c] : got) { if (nodes[nodes[x].parent].parent && nodes[x].parent != BranchNode(x) && Is(k, x)) { n += c; } }  //(more than a thing)
     return n >= FEWEST;
   }
+  bool Denied(uint32_t k, uint32_t y) const { for (; k; k = nodes[k].parent) { if (const Link* l = LinkTo(k, y); l && l->share.None()) { return true; } } return false; }
   //Is k known not to be one of y? Of a base made (IsBase), only when judged so (TAI.h LinkBase); else it's a word heard, and not known yet what it is
   bool Outside(uint32_t k, uint32_t y) const {
     if (IsVerbConcept(k) && !IsVerbConcept(y)) { return true; }  //a walk: something done, no thing with a temperature
@@ -552,7 +553,9 @@ struct TypeTree {
       const auto it = nodes[k].props.find("from");
       return it == nodes[k].props.end() || it->second.words.empty() || it->second.words[0] != "use";
     }
-    for (; k; k = nodes[k].parent) { if (const Link* l = LinkTo(k, y); l && l->share.None()) { return true; } }
+    if (Denied(k, y)) { return true; }
+    for (uint32_t u = nodes[y].parent; u && nodes[u].parent; u = nodes[u].parent) { if (Denied(k, u)) { return true; } }  //of none of what y's a kind of
+    return std::ranges::any_of(nodes[y].also, [&](const Link& l) { return l.share.None() && Is(k, l.parent); }) || std::ranges::any_of(nodes[nodes[y].parent].also, [&](const Link& l) { return l.share.None() && Is(k, l.parent); });  //a liquid is no object: so no book is a liquid
     return false;
   }
   //The concept a property of n, or of what it's under, names (saidof physical thing); 0 none

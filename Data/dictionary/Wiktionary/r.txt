@@ -1,0 +1,2409 @@
+= rabbit
+sound en 0 /ˈɹæbɪt/ | RP
+sound en 0 /ˈɹabɪt/ | SSB
+sound en 0 /ˈɹæbət/ | weak vowel
+sound en 0 /ˈɹæbɪt/ | non-weak vowel
+sound en 0 /ˈɹæbət/ | 
+sound en 0 /ˈɾabɪt/ | Scotland, Wales
+noun en 1 1: mammal | words: are, called, ears, family, fluffy, genera, genus, hare, hares, hind, hind leg, instead, kind, larger, legs, leporidae, long, short, tail
+noun en 1 1: meat | words: animal | labels: uncountable
+noun en 1 1: fur | words: animal, imitate, s, typically, used | labels: uncountable
+noun en 1 1: runner; pacesetter | words: break, can, distance, either, goal, help, is, mainly, pace, race, record, rival, set, specific, teammate, tire, win
+noun en 1 1: batsman , | words: bowler, poor, selected, very, wicket-keeper | labels: cricket | same: walking wicket
+noun en 1 1: batsman | words: bowler, dismiss, dismissed, frequently, is, player, s, said, same | labels: cricket | same: bunny
+noun en 1 1: large element; turtle | words: beginning, bubble, bubble sort, compare, correct, items, list, position, quickly, sorted, swapped, tending, thus | labels: comptheory
+noun en 1 1: rarebit; rabbit or; toast | words: atop, cheese, dish, melted, served, similar, welsh, welsh rarebit
+noun en 1 1: tool | words: core, insert, material, nuclear, nuclear reactor, pneumatically-controlled, reactor, sample, samples, small, used
+noun en 1 1: vibrator | words: clitoral, ears, s, shaft, shaped, stimulator, usually | labels: genericized trademark
+verb en 1 1: hunt | words: rabbits | labels: intransitive
+verb en 1 1: flee | labels: US, intransitive
+verb en 2 1: talk; babble | words: annoyingly, childish, incessantly, manner | labels: British, intransitive | same: rabbit on
+verb en 3 1: confound; damn; drat
+topics Rabbits
+= race
+sound en 0 /ɹeɪs/ | RP, GA
+noun en 1 1: contest; where the goal is to be the first | words: animal, between, etc, objective, people, reach, vehicle, vehicles
+noun en 1 1: progress; motion; instance of moving or | words: driving, high, rapid, speed, swift | same: dash, running, rush
+noun en 1 1: condition; bug or | words: attempt, component, components, more, occurs, problem, race condition, resource, same, time, use | labels: electronics, computing | same: race condition, race hazard
+noun en 1 1: sequence; goal | words: event, movement, progressive, toward | same: course, procedure, process, train
+noun en 1 1: current | words: fast-moving, water | same: rip
+noun en 1 1: channel , | words: built, especially, is, lead, millwheel, point, powers, such, utilised, water, where
+noun en 1 1: path | words: along, move | same: career, course, progress
+noun en 1 1: guide or | words: along, channel, component, machine, moves
+noun en 1 2: groove | words: along, loom, machine, moves, sewing, sewing machine, shuttle | labels: sewing, weaving | same: shuttle race
+noun en 1 2: ring | words: ball, ball bearing, bearing, elements, example, forming, groove, part, ride, rolling, rolling-element, such | labels: engineering | same: ballrace
+noun en 1 1: session | words: gambling, keno | labels: gambling
+verb en 1 1: to take part in | words: contest, sense, take part | labels: intransitive
+verb en 1 1: compete | words: against, contest | labels: transitive
+verb en 1 1: move; hurry | words: drive, high, speed | labels: intransitive | same: rush, shift, zip, zoom
+verb en 1 1: run | words: engaged, not, rapidly, transmission | labels: intransitive, of a motor
+noun en 2 1: group | words: ancestry, article, beings, characteristics, common, definitions, distinguished, heritage, historical, particularly, people, s, see, sentient, wikipedia | same: breed, strain, kind, lineage, people, variety
+noun en 2 2: large group | words: basis, common, distinguish, distinguished, heritage, others, people | same: clan, ethnicity, ethnic group, ethnie, nationality, tribe
+noun en 2 2: large group | words: basis, characteristic, characteristics, color, common, distinguished, hair, others, people, physical, skin, such, type
+noun en 2 2: large group | words: basis, characteristics, distinguished, example, others, people, qualities, shared, social
+noun en 2 2: large group | words: basis, common, distinguish, distinguished, heritage, nonhuman, nonhumans, others | labels: fantasy, scifi, mythology
+noun en 2 1: group; rank | words: characteristics, common, distinguished, informal, infraspecific, often, organism, organisms, species, taxonomy | same: kind, strain, variety
+noun en 2 2: separated; group | words: characteristics, develops, different, geographically, mating, others, population, significantly, species | labels: biology | same: ecospecies, ecotype, subspecies
+noun en 2 2: strain | words: causing, characteristics, differ, plant, plants, same, species | labels: botany
+noun en 2 2: breed or | words: animal, domesticate, domesticated, strain | labels: animal husbandry
+noun en 2 2: strain | words: etc, fungi, microorganism | labels: mycology, bacteriology | same: pathotype, pathovar
+noun en 2 1: category or | words: characteristics, common, distinguished, kind, thing | labels: by extension | same: class, type
+verb en 2 1: assign; perceive | words: having, specified, usually
+noun en 3 1: rhizome or | words: especially, ginger, root | labels: botany | same: rhizome, rootstalk
+verb en 4 1:  | of: raze
+verb en 4 2: cut; lacerate | words: knife, make, mark, marks, object, piece, race knife, scratch, sharp, slash, specifically, such, tear, use, wood | labels: West Country | same: carve, incise, snithe
+topics Collectives, Gaits, Racism
+= radiation
+sound en 0 /ˌɹeɪ.diˈeɪ.ʃən/ | UK, US, CA
+sound en 0 /ˌɹæɪ.diˈæɪ.ʃən/ | AU
+sound en 0 /ɹæ.diˈeɪ.ʃən/ | some Ghanaian speakers
+noun en 0 1: forth | words: anything, diverge, diverging, light, point, rays, shooting, surface
+noun en 0 2:  | labels: often | of: electromagnetic radiation | same: EMR
+noun en 0 1: process | words: particles, radiating, wave, waves
+noun en 0 1: transfer | words: energy, via
+noun en 0 1: energy | words: radioactive
+noun en 0 1: diversification | words: ancestral, forms, new, rapid, species | labels: evolutionary theory, countable
+topics Energy, Radioactivity
+= railroad
+sound en 0 /ˈɹeɪlɹoʊd/ | GA
+sound en 0 /ˈɹeɪɹoʊd/ | GA
+sound en 0 /ˈɹeɪlɹəʊd/ | RP
+noun en 0 1: tracks and | words: comprising, connected, fitted, rails, such, system, together, train, transportation, travel, usually, vehicle, vehicles | labels: chiefly, US
+noun en 0 1: single , | words: assets, associated, comprising, more, owned, privately, property, publicly, such, tracks, usually | labels: chiefly, US
+noun en 0 1: procedure | words: conducted, consideration, due, haste | labels: figuratively
+verb en 0 1: transport | words: via | labels: transitive
+verb en 0 1: operate | labels: intransitive
+verb en 0 1: work | labels: intransitive
+verb en 0 1: travel | labels: intransitive
+verb en 0 1: engage | words: hobby, pertaining, railroads | labels: intransitive
+verb en 0 1: manipulate | words: approval, formal, hasten, law, procedure, resolution | labels: transitive
+verb en 0 1: convict | words: circumventing, crime, due, due process, process | labels: transitive
+verb en 0 1: procedurally | words: agreement, bully, unfair | labels: transitive
+verb en 0 1: force | words: alternative, dungeon, dungeon master, follow, improvise, master, planned, players, plot, rather, s, story | labels: role-playing games
+verb en 0 1: run | words: fabric, horizontally, instead, usual, vertically | labels: upholstery
+topics Rail transportation
+= rain
+sound en 0 /ɹeɪn/ | RP, GA, CA
+sound en 0 /ɹæɪn/ | AU, NZ
+sound en 0 /ɾen/ | Scotland
+sound en 0 /ɾei̯n/ | Wales, non-pane-pain
+noun en 1 1: water | words: cloud, condensed, falling | labels: meteorology
+noun en 1 1: moving or | words: air, especially, falling, figuratively, identifiable, liquid, matter, otherwise, raindrop, raindrops, through, usually | labels: figuratively
+noun en 1 1: instance of particles or | words: air, fall, larger, matter, moving, particle, pieces, through | labels: figuratively
+verb en 2 1: to have rain fall from | words: sky | labels: impersonal, meteorology
+verb en 2 1: fall | with: tears, leaves, bombs | labels: intransitive, figuratively
+verb en 2 1: issue | words: large, quantities | labels: transitive, figuratively
+verb en 3 1:  | of: reign
+topics Rain, Atmospheric phenomena
+= raise
+sound en 0 /ɹeɪz/ | 
+verb en 1 1: to cause to rise; lift | words: elevate | with: flag, was, raised | labels: physical
+verb en 1 2: form; build; erect | words: accumulation, constituent, materials, parts, up | labels: physical
+verb en 1 2: to cause something to come | words: surface, water | labels: physical
+verb en 1 2: to cause to seem higher (object) | words: drawing, land, nearer | with: sandy, hook, light | labels: nautical, physical
+verb en 1 2: to make light , as (bread) | words: etc, leaven, yeast | labels: physical
+verb en 1 2: to cause to live again (person); resurrect | words: dead | labels: figurative, physical
+verb en 1 2: remove | words: away, blockade, break, dispersing, driving, either, employed, enforcing, forces, ships, up, withdrawing | labels: military, physical
+verb en 1 2: relinquish | words: done, siege | labels: military, transitive, physical
+verb en 1 2: emboss | words: articles, cup-shaped, form, hammering, hollow, metal, sheet, spinning, stamping | labels: metalworking, transitive, physical
+verb en 1 1: create | words: develop, increase | labels: transitive
+verb en 1 2: collect | words: amass | labels: transitive
+verb en 1 2: to bring up; grow | words: bring up | labels: transitive
+verb en 1 2: promote | with: somebody, office | labels: transitive | same: elevate, empower, uplift
+verb en 1 2: mention (question) | words: discussion, issue | labels: transitive
+verb en 1 2: create; constitute | words: beneficial, interest, property, use | labels: legal, transitive
+verb en 1 2: to bring into being; produce; to cause to arise , | words: appear, forth | labels: transitive
+verb en 1 1: establish | words: contact, e, g, radio, telephone
+verb en 1 1: respond | words: amount, bet, continue, hand, increasing, required | labels: poker, intransitive
+verb en 1 1: exponentiate | words: involute | labels: arithmetic
+verb en 1 1: extract (subject verb) | words: argument, clause, inner, out | labels: linguistics, transitive, of a verb
+verb en 1 1: produce | words: closer, mouth, positioned, roof, tongue, vowel | labels: linguistics, transitive, of a vowel
+verb en 1 1: increase (money) | words: changing, cheque, etc, fraudulently, is, nominal, order, payable, printing, specified, sum, value, writing
+verb en 1 1: instantiate (event) | words: exception, throw, throwing, transmit | labels: programming, transitive
+verb en 1 1:  | of: raze
+noun en 1 1:  | labels: US | of: pay raise
+noun en 1 1: shot | words: bumps, delivered, forward, stone | labels: curling
+noun en 1 1: bet | words: increase, increases, previous | labels: poker
+noun en 1 1: shaft or | words: dug, exploration, extraction, is, local, ore, purposes, such, ventilation, winze | labels: mining
+noun en 1 1: exercise | words: against, are, arms, elevate, elevated, resistance, shoulder, weightlifting | labels: weightlifting
+noun en 2 1: cairn or | words: pile, stones
+= raised
+sound en 0 /ɹeɪzd/ | 
+verb en 0 1:  | of: raise | form: PAST, PARTICIPLE
+adjective en 0 1: embossed in relief
+adjective en 0 1: leavened especially with yeast | labels: cooking
+= rampart
+sound en 0 /ˈɹæm.pɑː(ɹ)t/ | 
+noun en 0 1: mound; ridge; embankment | words: broad, debris, defensive, earth, parapet, purpose, stone, stones, top, usually, wall, wall-like
+noun en 0 1: structure; barrier; bulwark | words: defensive, protective
+noun en 0 1: that which defends against intrusion from outside; protection | words: defend
+noun en 0 1: bank | words: gorge, river, steep | labels: usually, in the plural
+verb en 0 1: defend; fortify | words: surround
+= range
+sound en 0 /ˈɹeɪnd͡ʒ/ | RP, GA, CA
+sound en 0 /ˈɹɛjnd͡ʒ/ | SSB
+sound en 0 /ˈɾend͡ʒ/ | Scottish
+sound en 0 /ˈɾeːnd͡ʒ/ | Wales, non-pane-pain
+sound en 0 /ˈɹeːnd͡ʒ/ | Northern England, IE, [[w:Monophthongization monophthongization]]
+sound en 0 /ˈɹæɪnd͡ʒ/ | AU, NZ
+noun en 0 1: line or | words: buildings, etc, mountains, series
+noun en 0 1: fireplace; fire or; specifically , | words: apparatus, burners, cooking, hotplates, large, now, stove
+noun en 0 1: selection , | words: array
+noun en 0 1: area | words: practice, practicing, shoot, shooting, target, targets
+noun en 0 1: area | words: equipment, military, testing, training | same: base, training area, training ground
+noun en 0 1: distance | words: emanation, event, object, person, sensor, target | same: distance, radius
+noun en 0 1: distance or | words: capability, detector, etc, maximum, radio, reach, weapon
+noun en 0 1: travel | words: aircraft, bicycle, can, car, distance, e, g, lorry, refuel, refueling, vehicle
+noun en 0 1: area | words: grazing, land, often, open, unfenced
+noun en 0 1: extent; compass or; reach; scope | words: anything, excursion, excursive, space, taken
+noun en 0 1: set | words: can, function, obtain, points, values | labels: mathematics | opposite: domain
+noun en 0 1: interval; difference | words: contains, data, largest, length, observations, sample, smallest | labels: statistics
+noun en 0 1: area | words: can, cover, defensive, player | labels: sports, baseball
+noun en 0 1: scale | words: can, instrument, produce, tones, voice | labels: music | same: compass
+noun en 0 1: area or | words: found, geographical, is, naturally, normally, species, where, zone | labels: ecology
+noun en 0 1: list | words: iterator, sequential, specified, values | labels: programming
+noun en 0 1: aggregate; order; class | words: degree, individuals, rank
+noun en 0 1: wandering or; going to; excursion; ramble | words: expedition, fro, roving
+noun en 0 1: roles | words: actor, can, play, satisfactory, variety, way
+verb en 0 1: travel; roam | words: area, etc, wander | labels: intransitive
+verb en 0 1: rove | words: through | with: fields | labels: transitive
+verb en 0 1: to bring into specified | words: else, especially, opposition, position, relationship | labels: transitive
+verb en 0 1: variable | words: able, specified, values | labels: intransitive | same: run
+verb en 0 1: classify | labels: transitive
+verb en 0 1: form | words: line, row | labels: intransitive
+verb en 0 1: to be placed in order; to be ranked | words: admit, arrangement, classification, rank | labels: intransitive
+verb en 0 1: set; place; dispose | words: line, lines, order, proper, ranks, regular, row, rows | labels: transitive
+verb en 0 1: place | words: among, army, espouse, etc, figuratively, join, line, order, others, party, ranks, reflexively, row, usually | labels: transitive
+verb en 0 1: to be native to , | words: certain, district, live, region | labels: biology
+verb en 0 1: determine | words: artillery, target | labels: military, of artillery
+verb en 0 1: sail | words: direction, parallel, pass | with: coast
+verb en 0 1: player | words: defensive, distance, play, significant, travel | labels: baseball
+topics Cooking
+= rap
+sound en 0 /ɹæp/ | 
+noun en 1 1: blow | words: hard, sharp | labels: countable
+noun en 1 1: blame | words: censure, legal, prison, reprimand, sentence, serve | labels: slang, with definite article | same: blame, fall
+noun en 1 1: scolding , | words: lecture | labels: informal
+noun en 1 1: talk | words: casual | labels: informal
+noun en 1 1: music | words: rap music | labels: music genre, uncountable
+noun en 1 1: song , | words: instance, music, rap music, singing, style, verse
+noun en 1 1: appraisal | labels: Australian, informal
+noun en 1 1: appraisal; recommendation | words: positive | labels: Australian, informal
+verb en 2 1: strike | words: knock, knuckle, s, sharply | with: rend, knuckles | labels: intransitive
+verb en 2 1: free | words: blows, facilitate, light, mould, pattern, removal | with: rend, knuckles | labels: metalworking
+verb en 2 1: utter | words: quickly, sharply | with: rend, knuckles
+verb en 2 1: speak | words: lyrics, music, rap music, style | with: rend, knuckles | labels: ambitransitive
+verb en 2 1: talk; engage | words: casually, conversation | with: rend, knuckles | labels: informal, intransitive
+noun en 3 1: lea or | words: 120, 80, cotton, forms, length, reel, silk, skein, standard, taken, worsted, yards, yarn
+noun en 4 1: whit; jot
+verb en 5 1: seize | words: carry, off | labels: transitive
+verb en 5 1: transport; affect | words: oneself, out, rapture | labels: transitive
+noun en 6 1:  | words: arrest, prosecution, record | labels: US, police | of: record of arrest and prosecution | same: RAP
+noun en 6 1: charge , | words: conviction, not, results, whether | labels: countable, slang
+verb en 7 1: rappel | with: jumping
+= rapid
+sound en 0 /ˈɹæp.ɪd/ | RP, US, Canada
+adjective en 0 1: very swift or quick
+adjective en 0 1: steep changing altitude quickly | words: slope
+adjective en 0 1: needing only brief exposure time | words: etc, film, lens, plate
+noun en 0 1: section | words: difficult, due, is, motion, navigate, river, rough, stream, swift, turbulent, water | labels: usually, in the plural | same: sault
+noun en 0 1:  | labels: chess | of: rapid chess
+= rarely
+sound en 0 /ˈɹɛəli/ | RP
+sound en 0 /ˈɹɛːlɪj/ | SSB
+sound en 0 /ˈɹɛːli/ | Midlands, Northern England
+sound en 0 /ˈɹɜː(ɹ)lɪ/ | Lancashire, fair-fur
+sound en 0 /ˈɾeːli/ | Scouse, fair-fur
+sound en 0 /ˈɾɛːli/ | Wales
+sound en 0 /ˈɾeɾle/ | Scotland
+sound en 0 /-lɪ/ | Scotland
+sound en 0 /-li/ | Scotland
+sound en 0 /ˈɹɛɹli/ | US
+sound en 0 /ˈɹeːli/ | AU
+sound en 0 /ɹeəli/ | non-near-square
+sound en 0 /ɹiəli/ | near-square
+sound en 0 /ɹiəɹ(ᵊ)liː/ | 
+adverb en 0 1: not occurring at regular interval; seldom; not often | words: occur | opposite: frequently, usually, often
+adverb en 0 1: unusually well; excellently
+adverb en 0 1: to rare degree; very
+= rat
+sound en 0 /ɹæt/ | RP, GA, AU
+sound en 0 /ɹat/ | SSB
+sound en 0 /ɾat/ | Scotland, Wales
+sound en 0 /ɹɛt/ | NZ
+noun en 1 1: families | words: 12, 5, body, cm, greater, hairless, inches, length, limbs, long, members, numerous, pointy, rodent, short, snout, tail, usually
+noun en 1 1: belonging to | words: genus, medium-sized, rattus, rodent | labels: zoology
+noun en 1 1: person | words: betrayal, is, known | labels: informal | same: fink, ratfink, betrayer | kinds: jerk, person
+noun en 1 1: informant or | words: snitch | labels: informal | same: fink, ratfink, stool pigeon
+noun en 1 1: scab; worker | words: acts, against, policies, trade, union | labels: informal | same: fink, ratfink, blackleg, knobstick, scalie
+noun en 1 1: person | words: location, particular, routinely, spends, time | labels: slang
+noun en 1 1: wad | words: hair, hairstyle, part, shed, used
+noun en 1 1: roll | words: hair, is, material, out, puff, turned, used
+noun en 1 1: vagina , | words: vulva | labels: UK, north-west, London, slang, vulgar | same: beaver, pussy
+noun en 1 1:  | labels: chiefly, informal | of: muskrat
+verb en 1 1: hunt | words: kill, rats | labels: of a dog, etc.
+verb en 1 1: betray; betray | words: desert, party, person, political, principle, thing | labels: intransitive
+verb en 1 1: work | words: against, going, policies, scab, trade, union | labels: informal, intransitive
+verb en 1 1: backcomb | words: hair | labels: chiefly, US
+verb en 1 1: inform; betray | words: authorities, on, out, police | with: ratted | labels: intransitive, with on or out
+verb en 2 1: damn; used | words: blast, drat, oaths
+noun en 3 1: ration | labels: military, slang
+verb en 4 1: hack | words: access, remote, remote-access, trojan | labels: transitive, computing
+topics Hair, Rodents
+= rating
+sound en 0 /ˈɹeɪtɪŋ/ | UK
+sound en 0 /ˈɹeɪtɪŋ/ | US
+sound en 0 [ˈɹeɪɾɪŋ] | US
+verb en 0 1:  | of: rate | form: ING
+noun en 0 1: position | words: scale
+noun en 0 1: evaluation | words: especially, financial, status
+noun en 0 1: number | words: ability, letter, mark, refers
+noun en 0 1: measure | words: audience, program, quantitative, television
+noun en 0 1: seaman | words: warship | labels: nautical
+noun en 0 1: officer or | words: commissioned, enlisted, not, seaman, warrant | labels: nautical, British
+= ratio
+sound en 0 /ˈɹeɪ.ʃi.əʊ/ | RP
+sound en 0 /ˈɹeɪ.ʃəʊ/ | RP
+sound en 0 /ˈɹeɪ.si.əʊ/ | old-fashioned
+sound en 0 /ˈɹeɪ.ʃoʊ/ | GA
+sound en 0 /ˈɹeɪ.ʃiˌoʊ/ | GA
+sound en 0 /ˈɾe.ʃe.o/ | Scotland
+sound en 0 /ˈɾe.ʃɪ.o/ | Scotland
+sound en 0 /ˈɾe.ʃi.o/ | Scotland
+sound en 0 /ˈɾeː.ʃi.o/ | Wales, non-pane-pain
+noun en 0 1: number | words: comparison, named, representing, things
+noun en 0 1: magnitudes | words: expressed, quantities, quotient, relative, usually | labels: arithmetic
+noun en 0 1:  | labels: legal | of: ratio decidendi
+noun en 0 1: number; high disagreement | words: comment, comments, contents, expression, like, media, original, post, relative, social, social media, suggests | labels: social media
+verb en 0 1: respond | words: author, condemn, engagement, especially, gets, like, media, message, mock, more, original, post, reply, s, social, social media | labels: transitive, Internet slang
+interjection en 0 1: indicates disagreement with post user disagrees with or | words: dislikes, twitter | labels: neologism, Twitter
+topics Social media, Twitter
+= rats
+sound en 0 /ɹæts/ | 
+noun en 0 1:  | of: rat | form: PLURAL
+interjection en 0 1: expression of annoyance or disgust; damn darn | same: nuggets
+interjection en 0 1: expression of disbelief
+verb en 0 1:  | of: rat | form: PRESENT
+= raucous
+sound en 0 /ˈɹɔːkəs/ | UK
+sound en 0 /ˈɹɔkəs/ | US
+sound en 0 /ˈɹɑkəs/ | cot-caught
+adjective en 0 1: harsh and rough-sounding | words: rough, sounding
+adjective en 0 1: disorderly and boisterous
+adjective en 0 1: loud and annoying
+topics Sound
+= reach
+sound en 0 /ɹiːt͡ʃ/ | 
+verb en 1 1: extend (object) | words: example, hand, held, limb, out, stretch, thrust | with: early, grave, sky, stars, rock, bottom, aisle | labels: intransitive
+verb en 1 1: to give to someone by; to give with hand; pass; hand | words: especially, hand over, limb, out, person, stretching | with: early, grave, sky, stars, rock, bottom, aisle, book | labels: transitive
+verb en 1 1: stretch | words: hand, out | with: early, grave, sky, stars, rock, bottom, aisle | labels: intransitive
+verb en 1 1: raise | words: hands, head, s, sign, surrender | with: early, grave, sky, stars, rock, bottom, aisle | labels: intransitive, colloquial
+verb en 1 1: attain; extend | words: body, etc, forth, grasp, hand, held, obtain, part, stretch, stretching, strike, touch | with: early, grave, sky, stars, rock, bottom, aisle | labels: transitive
+verb en 1 1: strike | words: missile, touch | with: early, grave, sky, stars, rock, bottom, aisle, bullet, intended | labels: transitive, of a missile
+verb en 1 1: extend; penetrate; pierce | words: action, cut, effort, influence | with: early, grave, sky, stars, rock, bottom, aisle | labels: transitive, by extension
+verb en 1 1: extend; stretch; touch | words: by virtue of, extent, far, out, virtue | with: early, grave, sky, stars, rock, bottom, aisle, hand, river | labels: transitive
+verb en 1 1: arrive (place) | words: effort, kind | with: early, grave, sky, stars, rock, bottom, aisle | labels: transitive
+verb en 1 1: to make contact with | with: early, grave, sky, stars, rock, bottom, aisle | labels: transitive, figurative | same: contact, get hold of, get in touch
+verb en 1 1: connect; to get through to | words: emotional, get through, level, making, receptive | with: early, grave, sky, stars, rock, bottom, aisle | labels: transitive, figurative
+verb en 1 1: continue | words: age, certain, living, until, up | with: early, grave, sky, stars, rock, bottom, aisle | labels: transitive
+verb en 1 1: strain; to make efforts | words: futile, pretentious, sometimes | with: early, grave, sky, stars, rock, bottom, aisle
+verb en 1 1: extend; stretch (past) | words: beyond, continuously, dimension, etc, out, time | with: early, grave, sky, stars, rock, bottom, aisle | labels: intransitive
+verb en 1 1: sail | words: abeam, nearly, point, tacking, wind | with: early, grave, sky, stars, rock, bottom, aisle | labels: nautical
+noun en 1 1: act; extension | words: extending, stretching
+noun en 1 1: ability to | words: held, limb, person, thrown, touch
+noun en 1 1: power; power; extent of force or | words: action, attainment, capacity, extending, influence, management, out, stretching
+noun en 1 1: extent; stretch; expanse; hence , | words: application, influence, result, scope
+noun en 1 1: exaggeration; evidence or; stretch | words: beyond, extension, normal | labels: informal
+noun en 1 1: extend to | words: arm, blow, boxer, can, distance, land, s | labels: boxing
+noun en 1 1: point | words: close-hauled, comes, excluding, point of sail, sail, side, vessel, wind | labels: nautical
+noun en 1 1: distance | words: tack, tacks, traverse, traversed | labels: nautical
+noun en 1 1: stretch; portion of water; stretch; stream , | words: adjacent, arm, can, extended, extending, extension, land, previous, river, sailed, sea, sense, straightish, turn, up, watercourse | labels: nautical
+noun en 1 1: stretch | words: canal, examples, level, locks, rapids, river, watercourse
+noun en 1 1: portion or | words: area, extended, land, water
+noun en 1 1: pole or | words: axle, bolster, connecting, forward, rear, rod, wagon
+verb en 2 1:  | labels: obsolete or dialect | of: retch
+noun en 2 1:  | labels: obsolete or dialect | of: retch
+noun en 3 1:  | labels: Japanese, mahjong, pachinko | of: riichi
+= read
+sound en 1 /ɹiːd/ | 
+sound en 1 /ɹid/ | GA, CA
+sound en 1 /rɛːd/ | Early Modern
+sound en 1 /riːd/ | Early Modern
+sound en 2 /ɹɛd/ | 
+sound en 2 /ɹed/ | AU, NZ
+verb en 1 1: look | words: information, interpret, is, letters, look at, written | with: have, doesn’t | labels: transitive, intransitive | same: interpret, make out, make sense of, understand, scan
+verb en 1 2: to be understood or physically | words: specific, way | with: arabic, right, sentence | labels: ergative, of text, transitive, intransitive
+verb en 1 2: read | words: author, named, work, written | with: moment | labels: transitive, metonymy, intransitive
+verb en 1 1: speak | words: aloud, information, is, words, written | labels: transitive, intransitive | same: read aloud, read out, read out loud, speak
+verb en 1 1: interpret | words: etc, infer, intention, meaning, significance, thought | labels: transitive
+verb en 1 1: consist | words: certain, text | same: say, run
+verb en 1 1: substitute | words: corrected, emendation, erroneous, introduce, piece, place, text, used | labels: ergative | same: sic pro
+verb en 1 2: used | words: actually, blunter, intended, introduce, meaning | labels: by extension, ironic, humorous, usually, imperative, ergative
+verb en 1 1: to be able to hear | words: connection, is, person, radio, saying | labels: transitive, telecommunications | same: copy, hear, receive
+verb en 1 1: observe | words: comprehend, displayed, signal | labels: transitive, rail
+verb en 1 1: study (subject) | words: especially, high, level, university | with: theology | labels: transitive, Commonwealth, except Scotland | same: learn, study
+verb en 1 1: fetch | words: data, etc, medium, storage | with: hard, disk, port, keyboard | labels: computing, transitive
+verb en 1 1: recognise | words: being, transgender | labels: transitive, LGBTQ | same: clock
+verb en 1 1: call | words: attention, flaw, flaws, insulting, playful, taunting, way | labels: at first especially in the black, LGBTQ, community
+verb en 1 1: imagine | words: actually, move, placing, potential, responses, sequence, sequences, stone, stones | labels: go
+verb en 1 1: predict | words: actions, apparent, are, perform, player, s | labels: video games
+noun en 1 1: reading or | words: act, actor, data, especially, part, piece, play, s, stored
+noun en 1 1: something; work | words: written | labels: in combination
+noun en 1 1: interpretation or | words: impression, person, s
+noun en 1 1: an instance of reading | labels: at first especially in the black, LGBTQ, community
+noun en 1 1: identification | words: acid, base, bases, gene, genes, genome, nucleic, nucleic acid, sequence, specific, string | labels: biochemistry
+verb en 2 1:  | of: read | form: PAST, PARTICIPLE
+topics Communication
+= real
+sound en 1 /ɹiːl/ | RP, AU
+sound en 1 /ˈɹiː.əl/ | RP, AU
+sound en 1 /ɹɪl/ | RP, AU
+sound en 1 [ɹɪɫ] | RP, AU
+sound en 1 /ɹɪj(ə)l/ | SSB
+sound en 1 [ɹɪj(ə)ɫ] | SSB
+sound en 1 /ˈɹi.əl/ | US, CA
+sound en 1 /ɹil/ | US, CA
+sound en 1 /ɹɪl/ | US, CA
+sound en 1 [ɹɪɫ] | US, CA
+sound en 1 /ɾil/ | Scotland
+sound en 1 /ɾi.əl/ | Scotland
+sound en 1 /ɾiːl/ | Wales
+sound en 1 /ɾiː.əl/ | Wales
+sound en 1 /rɪjəl/ | Indic
+sound en 2 /ɹeɪˈɑːl/ | 
+sound en 2 /ɹeɪˈɑl/ | 
+sound en 3 /ɹeɪˈɑːl/ | 
+sound en 3 /ɹeɪˈɑl/ | 
+adjective en 1 1: true genuine not merely nominal or apparent | opposite: imaginary, nonreal, unreal, artificial, counterfeit, fake, sham, feigned
+adjective en 1 1: genuine not artificial counterfeit or fake
+adjective en 1 1: genuine unfeigned sincere
+adjective en 1 1: actually being existing or occurring; not fictitious or imaginary | words: be, exist, occur
+adjective en 1 1: has objective physical existence | opposite: fictitious, imaginary, made-up, pretend
+adjective en 1 1: having been adjusted to remove effects of inflation; measured in purchasing power | words: nominal, purchasing power | labels: economics
+adjective en 1 1: relating to result of actions of rational agents; relating to neoclassical economic models as opposed to | words: keynesian | labels: economics
+adjective en 1 1: being either rational or limit of convergent infinite; being of set of numbers with one-to-one correspondence | words: line, points, sequence | labels: mathematics, of a number | opposite: imaginary
+adjective en 1 1: relating to immovable tangible property | labels: legal
+adjective en 1 1: absolute complete utter
+adjective en 1 1: signifying meritorious qualities or actions especially with regard | words: genuineness, groundedness, imitations, poser, rather, success, true | labels: slang
+adjective en 1 2: firm through directness readiness to confront | labels: slang
+adverb en 1 1: really; very | words: flat adverb | labels: flat adverb, colloquial
+noun en 1 1: commodity; realty | words: see
+noun en 1 1: genders | words: can, common, gender, languages, scandinavian, separate, separated, three | labels: grammar
+noun en 1 1: number | words: real number | labels: mathematics, computing
+noun en 2 1: former unit | words: colonies, currency, s, spain
+noun en 2 1: real | words: coin, worth
+noun en 3 1: unit | words: 1430, 1790, 1911, 1942, brazil, colonies, currency, portugal, until, used | same: rei
+noun en 3 1: real | words: coin, worth | labels: countable
+noun en 3 1: unit; symbol; r | words: 1994, brazil, currency, since, used
+noun en 3 1: real | words: coin, worth | labels: countable
+topics Brazil, Currencies, Historical currencies, Personality
+= realize
+sound en 0 /ˈɹɪə.laɪz/ | RP
+sound en 0 /ˈɹi(.ə)ˌlaɪz/ | GA
+sound en 0 /ˈɹɪə.laɪz/ | GA
+verb en 0 3: to become aware of , (time) | words: appreciate, been, especially, fact, for some time, has, situation, true, understand
+verb en 0 3: sense | words: real, strongly, vividly
+verb en 0 2: to cause to seem real; to make realistic | words: clearly, etc, mind, oneself, person, present, seems, specifically | opposite: derealize
+verb en 0 2: to bring into real existence | words: goal, idea, imaginary, make, planned, reality | labels: chiefly, passive voice, slightly, formal | opposite: disrealize
+verb en 0 2: achieve | words: potential, s | labels: reflexive
+verb en 0 3: convert | words: asset, bond, bonds, easily, especially, etc, form, investment, investments, money, more, property, sell, share, shares, such, usable | labels: reflexive
+verb en 0 3: acquire (money) | words: also, asset, etc, followed, investment, on, profit, property, selling, through, trade, venture | labels: reflexive
+verb en 0 3: generate (amount money) | words: interest, invest, invested, property, sold, specific | labels: reflexive
+verb en 0 2: turn (object) | words: abstract, actually, especially, language, linguistic, phoneme, sound, speech, use | labels: linguistics
+verb en 0 2: obtain | words: abstract, entity, group, structure | labels: mathematics
+verb en 0 3: arrange (work); orchestrate | words: musical, orchestra, perform, performed, performer, single, write | labels: mathematics
+verb en 0 3: complete (work) | words: fully, incomplete, is, musical, not, notate, notated | labels: mathematics
+verb en 0 3: play | words: accompaniment, baroque, base, based, bass, etc, figured, figured bass, harmonies, harmony, music | labels: mathematics
+verb en 0 2: to become aware of or | words: fact, situation, understand | same: tumble
+verb en 0 2: to cause to seem real; to make realistic
+verb en 0 3: convert | words: asset, easily, form, money, more, property, such, usable
+verb en 0 3: acquire | words: asset, money, profit, property, sale, upon
+= really
+sound en 1 /ˈɹɪə.li/ | RP
+sound en 1 [ˈɹʷɪə̯lɪ] | RP
+sound en 1 [-li] | RP
+sound en 1 [ˈɹʷɪː-] | RP
+sound en 1 /ˈɹɪl.i/ | US
+sound en 1 /ˈɹi.li/ | US
+sound en 1 /ˈɹi.ə.li/ | US
+sound en 1 /ˈɹiə.liː/ | NZ
+sound en 1 [ˈɹʷeə̯ɫiː] | NZ
+sound en 1 [ˈɹʷiə̯-] | NZ
+sound en 1 /ˈrɪ.jə.liː/ | India
+sound en 1 /rɪˈjɜː.liː/ | India
+sound en 1 /ˈɹeɪlɪ/ | obsolete
+adverb en 1 1: in way or manner is real not unreal | labels: literal
+adverb en 1 1: actually; in fact; in reality | labels: modal
+adverb en 1 1: very; very much | words: adjective, modifying, verb, very much | labels: informal, as an intensifier
+interjection en 1 1: indicating surprise at or requesting confirmation of new; to express skepticism | words: information | labels: informal
+interjection en 1 2: phatic confirmation by listener to signal active listening; mostly devoid of literal meaning with phatically contrived | words: active listening, being, formulaic, incredulity, merely | labels: informal, by extension
+interjection en 1 1: indicating what was just said was obvious and; contrived incredulity | words: unnecessary | labels: informal, sarcastic, typically exaggerated question
+interjection en 1 1: indicating affirmation agreement | labels: informal, chiefly, US
+interjection en 1 1: indicating displeasure at person's behaviour or statement | words: person, s | labels: informal
+verb en 2 1:  | of: re-ally
+= reason
+sound en 0 /ˈɹiːzən/ | 
+sound en 0 [ˈɹʷɪi̯zən] | 
+sound en 0 [ˈɹʷɪi̯zn̩] | 
+noun en 1 1: cause | same: occasion
+noun en 1 2: that which causes something; cause , | words: efficient, efficient cause, proximate, proximate cause
+noun en 1 2: motive | words: action, determination
+noun en 1 2: excuse; thought or; that which is offered or accepted as an | words: consideration, determination, explanation, opinion, support
+noun en 1 2: placed | words: conclusion, premise | labels: logic
+noun en 1 1: rational thinking; faculties , | words: capacity, cognitive, collectively, conception, deduction, faculty, intuition, judgment, think | labels: uncountable
+verb en 1 1: deduce | words: being, conclusion, rational | labels: intransitive
+verb en 1 1: perform; argue | words: confute, convince, deduction, induction, order, process | labels: intransitive
+verb en 1 1: arrange; examine; debate | words: against, arguments, discuss, present, reasons | labels: ambitransitive
+verb en 1 1: persuade | words: argument, reasoning | labels: transitive
+verb en 1 1: overcome | words: adduce, adducing, conquer, down, reasons | with: passion | labels: transitive, with down
+verb en 1 1: find; explain | words: argument, justify, logical, out, process | labels: transitive, usually with out
+noun en 2 1: plate | words: wall, wall plate
+topics Thinking, Logic
+= rebellion
+sound en 0 /ɹɪˈbɛl.i.ən/ | 
+noun en 0 1: resistance to | words: armed, established, government, ruler | labels: uncountable
+noun en 0 1: defiance; act | words: authority, control, rebel, rebelling | labels: countable | opposite: obedience, submission
+noun en 0 1: organized , | words: attempt, forceful, form, government, land, law, replace, subversion | labels: countable
+topics Collectives
+= recall
+sound en 0 /ɹɪˈkɔːl/ | RP
+sound en 0 /ɹɪˈkɔl/ | 
+sound en 0 /ɹiˈkɔl/ | 
+sound en 0 /ɹɪˈkɑl/ | cot-caught
+sound en 0 [ɹɪˈkʰɑɫ] | cot-caught
+sound en 0 /ɹiˈkɑl/ | cot-caught
+sound en 0 [ɹiˈkʰɑɫ] | cot-caught
+sound en 0 /ˈɹɪkɔl/ | sometimes in sense 8
+sound en 0 /ˈɹiːkɔːl/ | RP
+sound en 0 /ˈɹiˌkɔl/ | 
+sound en 0 /ɹiˈkɔl/ | 
+sound en 0 /ɹɪˈkɔl/ | 
+sound en 0 /ˈɹiˌkɑl/ | cot-caught
+sound en 0 /ɹiˈkɑl/ | cot-caught
+sound en 0 /ɹɪˈkɑl/ | cot-caught
+sound en 0 [ɹiˈkʰɑɫ] | cot-caught
+verb en 0 1: withdraw (words); revoke | words: etc, order, retract, s | labels: transitive | same: withcall
+verb en 0 1: call | words: back, bring back, call back, etc, place, specific, station, summon | labels: transitive
+verb en 0 1: remove | words: direct, elected, official, petition, through, vote | labels: transitive, US politics
+verb en 0 1: to bring back to or | words: activity, bring back, etc, mental, particular, physical, state | labels: transitive
+verb en 0 1: call (event); remember; recollect | words: back, call back, etc, mind, s, situation | labels: transitive, intransitive
+verb en 0 1: to be reminiscent of | words: back, evoke, hearken back | labels: transitive
+verb en 0 1: call; call | words: again, time | labels: transitive, intransitive
+verb en 0 1: request (product) | words: faulty, order, return | labels: transitive
+noun en 0 1: action or | words: back, calling, fact
+noun en 0 2: request | words: faulty, product, return
+noun en 0 2: right or | words: end, filing, may, office, official, people, percentage, petition, procedure, public, qualified, removed, required, signed, taken, term, vote, voters | labels: chiefly, US politics
+noun en 0 2: right or | words: 1912, advocated, annulled, cases, certain, court, decision, directly, involving, may, party, platform, police, popular, popular vote, power, procedure, progressive, reversed, state, vote, was | labels: US politics
+noun en 0 1: memory; ability to | words: remember
+noun en 0 1: fraction | words: is, material, relevant, returned, search | labels: information retrieval, machine learning | same: sensitivity
+= receive
+sound en 0 /ɹɪˈsiːv/ | RP
+sound en 0 /ɹɪˈsiv/ | GA, CA
+verb en 0 1: to be given , sent | words: give, pay, send | labels: transitive
+verb en 0 1: to take goods knowing them | words: steal | labels: law
+verb en 0 1: act; to give admittance to; permit | words: company, enter, etc, guest, guests, host, house, presence, s | labels: transitive | same: have
+verb en 0 1: incur | words: injury | labels: transitive
+verb en 0 1: allow; to give credence or acceptance | words: custom, etc, tradition
+verb en 0 1: detect | words: signal, transmitter | labels: telecommunications
+verb en 0 1: to be in position | words: back, ball, hit, possession | labels: sports
+verb en 0 2: to be in position | words: back, hit, service | labels: tennis, badminton, squash, sports
+verb en 0 2: to be in position | words: catch, forward, forward pass, pass | labels: American football, sports
+verb en 0 1: accept; understand | words: mind | labels: transitive, intransitive
+noun en 0 1: operation | words: data, is, received | labels: telecommunications
+= recite
+sound en 1 /ɹɪˈsaɪt/ | 
+sound en 2 /ˌɹiˈsaɪt/ | 
+verb en 1 1: repeat | words: aloud, audience, eyes, front, memorize, memorized, often, passage, poem, previously, s, text | labels: transitive
+verb en 1 1: list | words: enumerate | labels: transitive
+verb en 1 1: deliver | words: recitation | labels: intransitive
+verb en 2 1:  | words: homograph | labels: which is the preferred spelling, to avoid needless homography | of: re-cite
+topics Talking
+= recorded
+sound en 0 /ɹɪˈkɔːdɪd/ | RP
+sound en 0 /ɹə-/ | RP
+sound en 0 /ɹəˈkɔɹdɪd/ | GA
+sound en 0 /-əd/ | GA
+verb en 0 1:  | of: record | form: PAST, PARTICIPLE
+adjective en 0 1: has been fixed into physical medium | words: book, compact, compact disc, disc, example, fix, videotape
+= rectangular
+sound en 0 /ɹɛkˈtæŋɡjəlɚ/ | GA
+sound en 0 /ɹɛkˈtæŋɡjʊlə/ | RP
+adjective en 0 1: having shape like rectangle
+adjective en 0 1: having axes meet with right angles
+topics Geometry
+= red
+sound en 0 /ɹɛd/ | 
+sound en 0 [ɻʷɛˑd̥] | 
+sound en 0 /ɹed/ | AU, NZ
+sound en 0 /ɾɛd/ | Scotland, Wales
+noun en 1 1: colour; colour | words: 625–740, additive, blood, evoked, is, longest, nm, primary, setting, strawberries, sun, visible, wavelengths | labels: countable, uncountable
+noun en 1 1: socialist or; supporter | words: bolshevik, bolsheviks, civil, commonly, communist, revolutionary, russian, war | labels: countable
+noun en 1 1: balls | words: 15, colour, distinguished, snooker, used | labels: countable, snooker
+noun en 1 1: red wine | labels: countable, uncountable
+noun en 1 1: varieties of of ale | words: are, beer, brewed, colour, giving, kilned, malt | labels: countable
+noun en 1 1: animal | words: kangaroo, red kangaroo, red squirrel, squirrel, such, variety | labels: countable, informal
+noun en 1 1: redshank | labels: countable, informal, UK, birdwatching
+noun en 1 1: an American Indian | words: american indian | labels: derogatory, offensive | same: redskin
+noun en 1 1: secobarbital; capsule | words: drug | labels: slang | same: redbird, red devil
+noun en 1 1: red light | words: red light, signal, traffic | labels: informal
+noun en 1 1: red lemonade | labels: Ireland, UK, beverages, informal
+noun en 1 1: charges | words: color, color charge, quark, quarks | labels: particle physics
+noun en 1 1: carne | words: chili, con | labels: US, colloquial, uncountable
+noun en 1 1: redfish or | words: drum, fins, fish, red drum, reddish, scales | labels: informal
+noun en 1 1: ketchup | words: tomato | labels: slang, uncountable
+noun en 1 1: red dye or | words: pigment
+noun en 1 1: pen ,; made of | words: crayon, etc, pencil, pigment
+noun en 1 1: something | words: is, part, thing
+adjective en 1 1: of red hue | opposite: nonred, unred
+adjective en 1 1: having orange-brown or orange-blond colour; ginger | labels: of hair
+adjective en 1 1: having redder hue than usual due to embarrassment; flushed | words: anger, etc, sunburn | labels: of the skin
+adjective en 1 1: having brown color | labels: of a, dog, its coat
+adjective en 1 1: of hearts or diamonds suits; compare black | labels: card games, of a card
+adjective en 1 1: supportive of related to or dominated by political | words: color, movement, party, represented | labels: politics, often, capitalized
+adjective en 1 2: left-wing parties and movements chiefly socialist or communist; k; labour party and Social Democratic Party of Germany | words: including, u | labels: politics, often, capitalized
+adjective en 1 2: the U; s; republican Party | labels: US politics, politics, often, capitalized
+adjective en 1 1: native American or First Nations | words: first nations, native american | labels: chiefly, derogatory, offensive
+adjective en 1 1: of lower-frequency region of part of electromagnetic spectrum | words: is, observation, relevant, specific, typically, visible | labels: astronomy
+adjective en 1 1: of red color charge | words: color charge | labels: particle physics
+interjection en 1 1: used to indicate speaker wishes current sexual activity | words: immediately, stop | labels: BDSM, procedure word
+verb en 3 1:  | of: redd
+topics Australian politics, Colors of the rainbow, Communism, Croakers, Reds, Scolopacids, Recreational drugs, Macropods, UK politics
+= reduce
+sound en 0 /ɹɪˈd͡ʒuːs/ | yod-coalescence
+sound en 0 /ɹɪˈdjuːs/ | no yod-coalescence
+sound en 0 /ɹəˈd(j)us/ | GA, CA
+sound en 0 /ɹɪ-/ | GA, CA
+sound en 0 /ɹi-/ | GA, CA
+sound en 0 /ɹɪˈdjʉːs/ | AU
+sound en 0 /ɹɪˈd͡ʒʉːs/ | AU
+sound en 0 /ɹə-/ | AU
+sound en 0 /ɹəˈdjʉːs/ | NZ
+sound en 0 /ɹəˈd͡ʒʉːs/ | NZ
+verb en 0 1: to bring down size; diminish | words: intensity, lower, quality, quantity, value | labels: transitive | opposite: enlarge, increase | same: cut, decrease, lower
+verb en 0 1: lose | words: weight | labels: intransitive
+verb en 0 1: to bring to inferior; degrade | words: demote, rank | labels: transitive | same: disparage, humble, relegate, sink
+verb en 0 1: humble; conquer; subdue; capture | labels: transitive | same: overcome, surmount, vanquish
+verb en 0 1: to bring to inferior | words: condition, state | with: city, ashes | labels: transitive
+verb en 0 1: to be forced by circumstances | words: considers, force, unworthy | with: reduced, silence | labels: transitive
+verb en 0 1: decrease (food) | words: boiling, content, liquid, much, off, water | labels: transitive, cooking | same: inspissate
+verb en 0 1: add | words: electrons, hydrogen, oxygen, remove | labels: transitive, chemistry
+verb en 0 1: produce | words: elements, metal, nonmetallic, ore, removing, smelter | labels: transitive, metallurgy
+verb en 0 1: simplify | words: changing, equation, formula, value | labels: transitive, mathematics
+verb en 0 1: express | words: algorithm, known, problem, solution, terms | labels: transitive, computer science
+verb en 0 1: convert | words: clear, form, simple, simpler, syllogism | labels: transitive, logic
+verb en 0 1: convert | words: almost, always, appears, form, note, usage, verb, written | labels: transitive, legal
+verb en 0 1: perform; restore | words: alignment, correct, dislocation, fracture, reduction | labels: transitive, medicine
+verb en 0 1: reform | words: column, line, square | labels: transitive, military
+verb en 0 1: strike | words: off, payroll | labels: transitive, military
+verb en 0 1: annul | words: legal, means | labels: transitive, Scots law
+verb en 0 1: pronounce (word) | words: effort, less, sound | labels: transitive, phonetics, phonology
+= refill
+sound en 1 /ˈɹiː.fɪl/ | 
+sound en 1 [ˈɹʷɪi̯.fɪɫ] | 
+sound en 1 [-fɪo̯] | [[w:L-vocalization l-vocalizing]]:, _, UK, AU, NZ
+sound en 1 [-fɪʊ̯] | [[w:L-vocalization l-vocalizing]]:, _, UK, AU, NZ
+sound en 2 /ˌɹiːˈfɪl/ | 
+noun en 1 1: that which serves to refill or replace something
+noun en 1 2: additional | words: cost, drink, food, helping, reduced
+noun en 1 2: refuelling , | words: container, empty, fuel, fuel tank, tank
+noun en 1 2: intended to | words: container, content, contents, device, exhausted, product, replace, supply, used
+noun en 1 2: repeat | words: prescription | labels: medicine, pharmacy
+noun en 1 1: act or | words: process, refilling | same: refilling
+verb en 2 1: fill | words: again, fill up, once, up
+verb en 2 1: repeat | words: prescription | labels: medicine, pharmacy
+= reflect
+sound en 0 /ɹɪˈflɛkt/ | 
+verb en 0 1: bend | words: back, etc, light, surface | labels: transitive
+verb en 0 1: to be bent back from | words: etc, light, surface | labels: intransitive
+verb en 0 1: mirror | words: image, show | labels: transitive
+verb en 0 1: to be mirrored | words: mirror | labels: intransitive
+verb en 0 1: agree; closely | words: follow | labels: transitive
+verb en 0 1: to give evidence of someone's | words: character, etc, s | labels: transitive
+verb en 0 1: think; ponder | words: consider, seriously | labels: intransitive
+topics Thinking
+= reflecting
+sound en 0 /ɹɪˈflɛktɪŋ/ | 
+verb en 0 1:  | of: reflect | form: ING
+noun en 0 1: instance of reflection | words: reflect, sense
+adjective en 0 1: has been reflected; undergoing reflection | words: etc, light, reflect, sound
+adjective en 0 1: that reflects
+adjective en 0 1: having component reflects light | words: reflect
+adjective en 0 1: given to introspection; thoughtful reflective
+topics Optics, Thinking
+= reflection
+sound en 0 /ɹɪˈflɛkʃən/ | 
+noun en 0 1: act | words: being, reflected, reflecting, state
+noun en 0 1: property of | words: back, being, mirror, propagate, propagated, such, surface, thrown, wave
+noun en 0 1: something | words: image, is, reflected, such
+noun en 0 1: careful or | words: consideration, thought
+noun en 0 1: manifestation or | words: condition, outcome, representative, trait, trend
+noun en 0 2: used to | words: criticism, implied | labels: followed by on
+noun en 0 1: process or | words: capabilities, determining, mechanism, object, run-time | labels: computing
+noun en 0 1: folding; fold | words: part | labels: anatomy
+= regard
+sound en 0 /ɹɪˈɡɑːd/ | RP
+sound en 0 /ɹɪˈɡɑɹd/ | GenAm, CA
+sound en 0 /ɹɪˈɡɐːd/ | AU
+sound en 0 /ɹəˈɡɐːd/ | NZ
+noun en 1 1: look , | words: gaze, steady | labels: countable
+noun en 1 1: concern; esteem; relation , | words: reference, s | opposite: neglect
+noun en 1 1: particular or; respect , | words: aspect, detail, sense | labels: preceded by “in” or “with”
+noun en 1 1: worth or | words: estimation, held, is | labels: uncountable | same: esteem, repute
+verb en 2 1: look; observe | words: look at | with: regarded | labels: transitive
+verb en 2 1: consider | words: etc, given, look, look upon, upon, way | labels: transitive | same: esteem, hold
+verb en 2 1: face | words: toward | labels: transitive | same: face, respect
+verb en 2 1: to have to do with | words: concern | labels: transitive
+= regarded
+sound en 0 /ɹɪˈɡɑː.dəd/ | RP
+sound en 0 /ɹɪˈɡɑɹ.dəd/ | GA
+sound en 0 /-dɪd/ | GA
+verb en 1 1:  | of: regard | form: PAST, PARTICIPLE
+= region
+sound en 0 /ˈɹiːd͡ʒən/ | RP
+sound en 0 [ˈɹiːd͡ʒn̩] | RP
+sound en 0 /ˈɹi.d͡ʒən/ | GA, CA
+sound en 0 [ˈɹi.d͡ʒn̩] | GA, CA
+sound en 0 /ˈɹiːd͡ʒən/ | AU
+sound en 0 [ˈɹɪi.d͡ʒn̩] | AU
+sound en 0 /ˈɹiːd͡ʒən/ | NZ
+sound en 0 [ˈɹiː.d͡ʒn̩] | NZ
+sound en 0 /ˈɾidʒ(ɪ)ən/ | Indic
+noun en 0 1: connected part; specifically ,; country; district | words: broad, considerable, cultural, entity, extent, geographical, indefinite, land, location, place, reasons, reference, sea, sense, social, space, special, surface, tract, viewed
+noun en 0 1: subdivision | words: administrative, city, country, territory
+noun en 0 2: subdivision | words: administrative, european, european union, union
+noun en 0 2: region; equivalent to | words: chile, province, subnational
+noun en 0 2:  | words: municipality, regional | labels: Ontario | of: regional municipality
+noun en 0 2:  | of: administrative region
+noun en 0 3: region; subdivision; prefecture | words: level, primary, quebec, subprovincial
+noun en 0 1: inhabitants | words: country, district, inhabitant | labels: figuratively
+noun en 0 1: place | words: body, indicated, part, way | labels: anatomy
+noun en 0 1: range | words: approximate
+topics Administrative divisions
+= regions
+sound en 0 /ˈɹiː.d͡ʒənz/ | RP
+sound en 0 [ˈɹiːd͡ʒn̩z] | RP
+sound en 0 /ˈɹi.d͡ʒənz/ | GA, CA
+sound en 0 [ˈɹi.d͡ʒn̩z] | GA, CA
+sound en 0 /ˈɹiːd͡ʒənz/ | AU
+sound en 0 [ˈɹɪi.d͡ʒn̩z] | AU
+sound en 0 /ˈɹiːd͡ʒənz/ | NZ
+sound en 0 [ˈɹiː.d͡ʒn̩z] | NZ
+noun en 0 1:  | of: region | form: PLURAL
+noun en 0 1: rest | words: capital, city, country, excluding, metropolitan, region | labels: Ireland, British, definite: the regions
+= registry
+sound en 0 /ˈɹɛd͡ʒɪstɹi/ | RP, GA, CA
+sound en 0 /ˈɹed͡ʒɪstɹi/ | AU
+noun en 0 1: building | words: are, kept, register, registered, registers, things, where | labels: countable
+noun en 0 1: record; account; register | labels: countable
+noun en 0 1: act; registration | words: registering | labels: uncountable
+noun en 0 1: database; maintained | words: configuration, etc, microsoft, operating, operating system, settings, system, windows | labels: countable, computing
+topics Microsoft
+= regulation
+sound en 0 /ˌɹɛɡjʊˈleɪʃən/ | 
+noun en 0 1: act | words: being, condition, regulate, regulated, regulating | labels: uncountable
+noun en 0 1: law | words: administrative, conduct, guide, issued, members, organization, prescribe, rule, used | labels: countable
+noun en 0 1: law | words: authority, authorized, branch, executive, executive branch, giving, government, legislative, legislative branch, made, statute, type, usually | labels: law, often, in the plural
+noun en 0 2: legislation | words: kind, numbered, provision, such, within | labels: countable, in the singular, law, often, in the plural
+noun en 0 1: act | words: form, further, intervention, is, law, legislative, member, requires, self-effecting, states | labels: European Union law
+noun en 0 1: transcription | words: controlling, dna, mechanism | labels: genetics
+noun en 0 1: process | words: consists, homoeostasis, maintaining, physiological | labels: medicine
+adjective en 0 1: in conformity with applicable rules and regulations | words: rule
+= reindeer
+sound en 0 /ˈɹeɪndɪə/ | RP
+sound en 0 /ˈɹɛjndɪː/ | SSB
+sound en 0 /ˈɹɛjndɪjə/ | SSB
+sound en 0 /ˈɹeɪndɪɹ/ | GA
+sound en 0 /ˈɹæɪndɪə/ | AU!Australia
+sound en 0 /ˈɹæɪndiə/ | NZ
+sound en 0 /ˈɾendiɾ/ | Scotland
+sound en 0 /ˈɾeindiːə/ | Wales, non-pane-pain
+noun en 0 1: deer | words: arctic, dwell, species, subarctic, subarctic-dwelling, subspecies | labels: plural: reindeer | kinds: deer, ungulate, mammal, vertebrate, animal, organism, creature
+noun en 0 1: species , | words: animals, ecotype, grouping, scientific, subspecies, such | labels: plural: reindeers, biology
+verb en 0 1: herd | words: farm | labels: intransitive
+topics Christmas, Reindeers
+= relate
+sound en 0 /ɹɪˈleɪt/ | GenAm, RP
+sound en 0 /ɹiˈleɪt/ | GenAm, RP
+verb en 0 1: tell | words: descriptive, way | with: captain, related, old | labels: transitive
+verb en 0 1: to be relevant specifically to | labels: intransitive
+verb en 0 1: to bring into relation (thing) | words: association, connection | labels: transitive
+verb en 0 1: to have connection | labels: intransitive | same: ally, refer
+verb en 0 1: interact | labels: intransitive, jargon
+verb en 0 1: respond | words: reaction, through | labels: intransitive
+verb en 0 1: identify; understand | labels: intransitive
+= related
+sound en 0 /ɹɪˈleɪtɪd/ | 
+adjective en 0 1: standing in relation or connection | opposite: non-related | same: allied
+adjective en 0 1: being relative of | same: kin
+adjective en 0 1: narrated; told
+adjective en 0 1:  | labels: uncomparable, music | of: relative
+adjective en 0 1: fulfilling relation | labels: mathematics
+adjective en 0 1: having relationship with thing named | labels: uncomparable, in combination
+verb en 0 1:  | of: relate | form: PAST, PARTICIPLE
+= relating
+sound en 0 /ɹɪˈleɪtɪŋ/ | GA, Canada
+verb en 0 1:  | of: relate | form: ING
+noun en 0 1: act; relation | words: forming, identifying, relationship, relationships
+= relative
+sound en 0 /ˈɹɛl.ə.tɪv/ | 
+sound en 0 /rɪˈleː.ʈɪʋ/ | India
+adjective en 0 1: connected to or depending on something else; comparative
+adjective en 0 1: expressed in relation to item rather than in | words: complete, form | labels: computing, of a URL, URI, path, or similar
+adjective en 0 1: depending on antecedent; comparative | labels: grammar
+adjective en 0 1: having same key but differing in being major | words: minor | labels: music
+adjective en 0 1: capable to be changed by beings or circumstance; conditional
+adverb en 0 1:  | labels: US | of: relatively
+noun en 0 1: someone; someone | words: adoption, blood, connected, family, marriage, same
+noun en 0 1: something | words: else, kindred, related | labels: figurative | same: cousin
+noun en 0 1: adjective | words: bantu, certain, clause, inflect, inflects, language, rather, relative clause, true, type | labels: linguistics
+topics Family members
+= relief
+sound en 0 /ɹɪˈliːf/ | 
+noun en 1 1: removal | words: discomfort, stress | same: ease, alleviation, liss, respite
+noun en 1 1: associated | words: associate, discomfort, feeling, removal, stress | same: ease, alleviation, liss, mercy
+noun en 1 1: release | words: duty, post, replaced
+noun en 1 1: person | words: shift, takes | same: stand-in, substitute, backup, fill-in
+noun en 1 1: aid or | words: assistance, need, offered, time
+noun en 1 1: assistance to | words: break, encirclement, military, siege | labels: military
+noun en 1 1: compensation , | words: aid, court-ordered, protection, redress | labels: legal | same: amends, recompense, remuneration
+noun en 1 1: lowering; relief | words: provision, provisions, special, tax, tax relief, through
+noun en 1 1: fine or | words: ancestor, certain, composition, death, heir, paid, tenant, upon
+noun en 1 1: permission | words: ball, certain, circumstances, convenient, more, move, player, shot, spot, taking | labels: golf
+noun en 1 1:  | labels: Australia, New Zealand, colloquial | of: relief teacher
+noun en 2 1: method | words: artwork, background, figures, flat, protrude, sculpture, shapes | labels: uncountable
+noun en 2 1: sculpture or | words: artwork, made, method, such | labels: countable | same: embossing
+noun en 2 1: difference | words: apparent, color, drawing, elevation, light, made, noticeable, painting, surface, variation
+noun en 2 1: difference | words: elevation, surface | same: texture, topography
+noun en 2 1: distinctness , | words: contrast, difference, due, perceive, perceived, relative
+noun en 2 1: supposed projection | words: charge, field, indicated, lower, shading, sides, sinister, surface | labels: heraldry
+adjective en 2 1: characterized by surface inequalities | labels: of a surface
+adjective en 2 1: of or used in letterpress
+topics Artistic works, Sculpture, Taxation, Emotions
+= relieve
+sound en 0 /ɹɪˈliːv/ | 
+sound en 0 /ɹɪˈliv/ | US, CA
+sound en 0 /ɹɪˈliːv/ | AU
+sound en 0 /ɹəˈliːv/ | NZ
+verb en 0 1: ease (person); stop | words: alleviate, anxious, distress, etc, feeling, mental, s, thoughts, worried | labels: transitive
+verb en 0 1: ease (part body) | words: discomfort, etc, pain, physical, relief | labels: transitive | same: liss
+verb en 0 1: alleviate | words: discomfort, distress, etc, mental, pain | labels: transitive
+verb en 0 1: provide | words: assistance, comfort, especially, need, poverty | labels: transitive
+verb en 0 1: to give legal relief to | words: debt, obligations | labels: legal
+verb en 0 1: to bring military help to | words: besieged, lift, siege, town | labels: transitive
+verb en 0 1: release | words: difficulty, etc, responsibility, task, unwanted
+verb en 0 1: free; taking | words: etc, place, post, task | labels: originally, military
+verb en 0 1: urinate | words: defecate | labels: reflexive, euphemistic
+verb en 0 1: ease | words: desire, masturbation, often, orgasm, own, s, through | labels: reflexive, euphemistic
+topics Bodily functions, Sex
+= relieved
+sound en 0 /ɹɪˈliːvd/ | 
+adjective en 0 1: experiencing or exhibiting relief; freed from stress or discomfort
+verb en 0 1:  | of: relieve | form: PAST, PARTICIPLE
+= remain
+sound en 0 /ɹɪˈmeɪ̯n/ | 
+sound en 0 /ɹəˈmeɪ̯n/ | 
+sound en 0 /ɹɪˈmeɪ̯n/ | RP, GenAm, CanE
+sound en 0 /ɹɪˈmæɪ̯n/ | AuE
+sound en 0 /ɹəˈmæɪ̯n/ | NZE
+sound en 0 /ɹɪˈmen/ | ScE
+noun en 0 1: that which is left; relic; remainder | labels: chiefly, in the plural
+noun en 0 1: that which is left of a human being; relics; dead body | words: gone, human being, life | labels: in the plural
+noun en 0 1: works | words: especially, literary, productions
+verb en 0 1: stay | words: been, disappeared, others, otherwise, parts, removed
+verb en 0 1: to be left after; to be left as not | words: been, comprised, cut, has, included, off, quantity, subtracted | labels: mathematics
+verb en 0 1: continue; abide; stay; endure | words: condition, form, last, place, quantity, unchanged, undiminished
+verb en 0 1: to be left to
+verb en 0 1: continue | words: being, particular, state, state of being | labels: copulative | same: stay
+= remember
+sound en 1 /ɹɪˈmɛm.bə/ | RP
+sound en 1 /ɹɪˈmɛm.bɚ/ | GenAm, CA
+sound en 1 /ɹəˈmɛm.bɚ/ | GenAm, CA
+sound en 1 /ˈmɛm.bɚ/ | GenAm, uncommon or dialectal, in rapid speech
+sound en 1 /ˈɹɪm.bɚ/ | GenAm, uncommon or dialectal, in rapid speech
+sound en 1 /ˈɹɛm.bɚ/ | GenAm, uncommon or dialectal, in rapid speech
+sound en 1 /ɹɪˈmɪm.bɚ/ | US, pin-pen
+sound en 1 /ɹəˈmɪm.bɚ/ | US, pin-pen
+sound en 1 /ɹɪˈmem.bə/ | AU
+sound en 1 /ɹəˈmem.bə/ | NZ
+sound en 1 /ɹəˈmɛmbɐ/ | Dublin
+verb en 1 1: recall; to have image in | words: memory, s | with: was | same: think, place
+verb en 1 1: memorize; to put something into memory | with: was | same: retain
+verb en 1 1: keep; to be mindful of | words: keep in mind, mind | with: was | same: mind
+verb en 1 1: forget | words: not, required | with: was
+verb en 1 1: convey | words: greetings | with: was
+verb en 1 1: engage | words: memories, process, recalling | with: was | labels: intransitive
+verb en 1 1: to give money as (person) | words: appreciation, friendship, past, service, token | with: was | labels: transitive
+verb en 1 1: commemorate | words: ceremony, remembrance | with: was | labels: transitive
+topics Memory, Thinking
+= reminiscent
+sound en 0 /ˌɹɛməˈnɪsnt/ | 
+adjective en 0 1: of or relating to reminiscence
+adjective en 0 1: of earlier event or times | words: time
+adjective en 0 1: to bring memory etc; to mind
+adjective en 0 1: remembering; undergoing reminiscence
+noun en 0 1: one who | words: addicted, indulging, is, narrating, recording, reminiscences
+= remote
+sound en 0 [ɹɪˈməʊt] | UK
+sound en 0 [ˌɹiːˈməʊt] | UK
+sound en 0 [ɹəˈməʊt] | UK
+sound en 0 [ɹɪˈmoʊt] | US
+sound en 0 /ɹəˈməʊt̞/ | IE
+sound en 0 /ɹəˈmʌo̞/ | IE
+sound en 0 /ɹəˈmʌo̞ʔ/ | IE
+adjective en 0 1: at distance; disconnected | opposite: attached, connected, contiguous, direct, presential | same: disconnected, hands-free, wireless
+adjective en 0 1: distant or otherwise inaccessible | opposite: close, near, proximate | same: far, hidden
+adjective en 0 1: slight | words: likelihood | labels: especially with respect to likelihood | opposite: considerable, great, reasonable, sure | same: distant, faint, small
+adjective en 0 1: emotionally detached | words: detach, emotion | opposite: companionable, intimate, involved, passionate | same: aloof, dispassionate, distant, removed, withdrawn
+noun en 0 1:  | of: remote control
+noun en 0 1: element | words: away, broadcast, control, originating, programming, room, s, show, station | labels: broadcasting
+noun en 0 1: hosted | words: control, local, locally, machine, rather, repository, source, source control | labels: computing
+verb en 0 1: connect | words: computer, location | labels: computing
+verb en 0 1: remove
+= remove
+sound en 0 /ɹɪˈmuːv/ | RP
+sound en 0 /ɹɪˈmuv/ | GA, CA
+sound en 0 /ɹɪˈmʉːv/ | AU
+sound en 0 /ɹəˈmʉːv/ | NZ
+verb en 0 1: delete | labels: transitive
+verb en 0 1: move | words: away, especially, place, take away | labels: transitive | opposite: settle, place, add
+verb en 0 1: murder | labels: transitive
+verb en 0 1: dismiss | words: batsman | labels: cricket, transitive
+verb en 0 1: discard | words: abstract, aside, especially, etc, feeling, set, set aside, thought | labels: transitive
+verb en 0 1: dismiss | words: discharge, office, official, position | with: president, removed | labels: transitive
+noun en 0 1: act | words: removing
+noun en 0 1: division | words: especially, form, last, prior, school | labels: British, at some public schools
+noun en 0 1: step | words: gradation, phrase
+noun en 0 1: distance; interval | words: space, time
+noun en 0 1: distance or | words: emotional, indifference | labels: figurative, by extension
+noun en 0 1: state | words: allowing, certain, degree, evaluating, mind, objectivity, things | labels: figurative, by extension
+noun en 0 1: act | words: horse, resetting, s, shoe
+= rend
+sound en 0 /ɹɛnd/ | 
+verb en 0 1: separate; split; burst | words: force, parts, sudden, violence | with: powder, rends, rock, lightning | labels: transitive
+verb en 0 1: violently; throw | words: chaos, disturb, peace | with: scream, rent, air | labels: transitive, figurative
+verb en 0 1: to take away by force | words: amputate, forcibly, off, take away, tear | labels: transitive
+verb en 0 1: to be rent or torn; to become parted | words: separate, split | with: relationships, may, tempers | labels: intransitive | same: rive
+noun en 0 1: separation | words: parts, violent
+= render
+sound en 0 /ˈɹɛn.də/ | RP
+sound en 0 /ˈɹɛn.dɚ/ | GA
+verb en 1 1: to cause to become | with: shot, rendered | labels: ditransitive
+verb en 1 1: interpret | words: interpretation, rendition | labels: transitive
+verb en 1 1: translate | words: language | with: latin, english | labels: transitive
+verb en 1 1: pass | words: down, pass down | labels: transitive
+verb en 1 1: to make over as | words: make over, return | with: had | labels: transitive
+verb en 1 1: give; to give back; deliver | words: give back | with: money | labels: transitive
+verb en 1 1: transform | words: display, media, model, screen | with: rendering, images | labels: transitive, computer graphics
+verb en 1 1: apply | words: coloring, realistic, shading | labels: transitive, art, by extension
+verb en 1 1: capture | words: country, extrajudicially, secretly, turn, turn over | labels: transitive
+verb en 1 1: convert | words: animal, byproduct, tissue, usable, waste | with: rendering, fat, soap | labels: transitive
+verb en 1 1: to have fat melt off | words: cooking, meat | labels: intransitive, cooking
+verb en 1 1: cover | words: layer, plaster, wall | with: stucco | labels: construction
+verb en 1 1: pass; run | words: block, etc, eyelet, passage, rope, said, through | labels: nautical
+verb en 1 1: yield | words: way | labels: nautical
+noun en 1 1: stucco or | words: applied, exterior, plaster, walls | labels: countable, uncountable
+noun en 1 1: stucco or | words: applied, interior, plaster, walls | labels: countable, uncountable
+noun en 1 1: image | words: digital, model, produced, rendering | labels: computer graphics
+noun en 2 1: one who | words: rend, rends
+= repeat
+sound en 0 /ɹɪˈpiːt/ | RP
+sound en 0 /ɹəˈpit/ | 
+sound en 0 /ɹɪ-/ | 
+sound en 0 /ˈɹi.pit/ | 
+sound en 0 /ɹə-/ | 
+sound en 0 /ɹɪ-/ | 
+verb en 0 1: to do or say again | labels: transitive
+verb en 0 1: refill | words: prescription | labels: transitive, medicine, pharmacy
+verb en 0 1: happen | words: again, recur | labels: intransitive
+verb en 0 1: echo (person) | words: words | labels: transitive
+verb en 0 1: strike | words: does, hours, watch | labels: intransitive
+verb en 0 1: call | words: adjusted, ammunition, artillery, coordinates, destruction, either, fire, insufficient, method, missed, mission, previous, same, target, was | with: add, left | labels: procedure word, military
+verb en 0 1: commit | words: candidate, election, fraud, more, once, same, vote, voting
+noun en 0 1: iteration; repetition
+noun en 0 1: program; rerun | words: initial, presentation, shown, television
+noun en 0 1: refill | words: prescription | labels: medicine, pharmacy
+noun en 0 1: pattern | words: acids, amino, amino acid, copies, genome, multiple, nucleic, nucleic acid, occur, protein, throughout | labels: genetics, biochemistry
+noun en 0 1: mark | words: directing, music, notation, part, repeated | labels: music
+= repetition
+sound en 1 /ˌɹɛp.əˈtɪʃ.ən/ | 
+sound en 1 [ˌɹɛp.əˈtɪʃ.n̩] | 
+sound en 2 /ˌɹiːpəˈtɪʃən/ | 
+noun en 1 1: act or | words: being, instance, repeat, repeated, repeating
+noun en 1 1: act; group | words: controlled, exercise, is, motion, performing, repetitions, set, single | labels: weightlifting | same: rep
+verb en 2 1: petition | words: again
+= represent
+sound en 1 /ˌɹɛpɹɪˈzɛnt/ | RP, GA, CA
+sound en 1 /ˌɹepɹɪˈzent/ | AU
+sound en 1 /ˌɹepɹəˈzent/ | NZ
+sound en 1 /ˌɾɛpɾɪˈzɛnt/ | Scotland, Wales
+sound en 2 /ˌɹi(ː).pɹɪˈzɛnt/ | 
+sound en 2 /ˈɹiː.pɹɪˌzɛnt/ | 
+verb en 1 1: present; present; exhibit; typify | words: again, anew, counterpart, image, means, place, standing | labels: transitive
+verb en 1 1: portray; delineate | words: visually | labels: transitive
+verb en 1 1: portray; act | words: character, mimicry, part | labels: transitive | same: play
+verb en 1 1: stand; perform | words: act, behalf, duties, exercise, otherwise, place, rights | labels: transitive
+verb en 1 1: act | words: country, district, etc, representative, state | labels: politics, transitive
+verb en 1 1: portray; show; to give one's own impressions | words: judgement, language, s, using | labels: transitive
+verb en 1 1: to give account of; describe | labels: transitive
+verb en 1 1: serve | words: sign, symbol | labels: transitive
+verb en 1 1: to bring certain sensation; to cause to be known; present | words: apprehended, felt, mind | labels: transitive
+verb en 1 1: form | words: again, apprehended, apprehension, cognition, consciousness, direct, image, object, originally, presentation, presentative, was | labels: transitive
+verb en 1 1: constitute | words: example, up | labels: transitive
+verb en 1 1: participate | words: member, team | labels: sports, transitive
+verb en 1 1: play; play | words: cards, hand, having, holding, made, set | labels: poker, transitive
+verb en 2 1: present | words: again, attention, instance, medical | with: represented, emergency, department | labels: medicine
+verb en 2 1: present | words: again, altered, form, possibly | with: video, game, represented, television | labels: by extension
+= representation
+sound en 1 /ˌɹɛp.ɹə.zɛnˈteɪ.ʃən/ | 
+sound en 2 /ˌɹiː.pɹə.zɛnˈteɪ.ʃən/ | 
+noun en 1 1: that which represents something else | words: represent
+noun en 1 1: act | words: representing
+noun en 1 1: appearance | words: are, demographic, group, how, media, particular, particularly, piece, regards, s, such, treated | labels: by extension, uncountable
+noun en 1 1: lawyers and | words: argue, behalf, court, lawyer, staff | labels: legal
+noun en 1 1: ability to; role | words: behalf, elect, government, representative, s, speak | labels: politics
+noun en 1 1: action | words: acts, algebra, algebraic, algebraic structure, element, endomorphism, group, lie, lie algebra, linear, particularly, space, structure, such, typically, vector, vector space | labels: mathematics
+noun en 1 1: figure , | words: idea, image, reality, substitute, substitutes
+noun en 1 1: performance | words: theatrical
+noun en 1 1: statement; presentation | words: actions, influence, made, opinion, opinions, others, position, utterance
+noun en 2 1: act; e; presenting | words: again, present, represent, representing | labels: medicine
+topics Leftism, Social justice, Visualization
+= reproductive
+sound en 0 /ˌɹiːpɹəˈdʌktɪv/ | RP
+sound en 0 /ˌɹipɹəˈdʌktɪv/ | GA, CA
+sound en 0 /ˌɹiːpɹəˈdɐktəv/ | AU, NZ
+adjective en 0 1: of or relating to reproduction
+adjective en 0 1: that reproduces | words: reproduce
+noun en 0 1: organism | words: especially, insect, such | labels: biology
+= reptile
+sound en 0 /ˈɹɛp.taɪl/ | RP
+sound en 0 /ˈɹɛp.tɑj(ə)l/ | RP
+sound en 0 /ˈɹɛp.taɪl/ | GenAm
+sound en 0 /ˈɹɛp.taɪəl/ | GenAm
+sound en 0 /ˈɹep.tɑel/ | AU, NZ
+sound en 0 /ˈɹep.tɑe.əl/ | AU, NZ
+sound en 0 /ˈɾɛp.tʌɪl/ | Scotland
+sound en 0 /ˈɾɛp.taɪl/ | Wales
+noun en 0 1: animal | words: alligator, birds, class, cold-blooded, crocodile, egg, egg-laying, etc, excluding, laying, lizard, reptilia, scaly, snake, such, tetrapod, turtle, typically, vertebrate
+noun en 0 1: any of the class | words: birds, including, member, reptilia | labels: zoology
+adjective en 0 1: creeping; moving on belly or by means of small | words: legs, short
+adjective en 0 1: grovelling; low; vulgar
+topics Reptiles
+= reptiles
+noun en 0 1:  | of: reptile | form: PLURAL
+= reptilian
+sound en 0 /ɹɛpˈtɪliən/ | UK
+sound en 0 /ɹɛpˈtɪljən/ | US
+sound en 0 /ɹɛpˈtɪliən/ | US
+adjective en 0 1: of or relating to members of class Reptilia | words: member, relate, reptile, reptiles | labels: zoology | same: reptilious, reptitious
+adjective en 0 1: reptilelike | same: reptitious, saurian
+adjective en 0 1: unthinking low base contemptible | labels: figuratively | same: despicable, loathsome
+adjective en 0 1: cold-blooded treacherous unavoidably selfish and hostile | labels: figuratively | same: emotionless, reptitious, viperish, viperous
+noun en 0 1: animal; reptile
+noun en 0 1: person | words: especially, jew | labels: figuratively
+noun en 0 1: alien , | words: allege, control, especially, race, secretly, shapeshifting, world | labels: science fiction | same: reptoid
+topics Conspiracy theories, Reptiles
+= reputation
+sound en 0 /ˌɹɛpjʊˈteɪʃən/ | 
+noun en 0 1: what somebody or something is known for | same: name, character, charctersavour, face, standing, stock
+= request
+sound en 0 /ɹɪˈkwɛst/ | 
+verb en 0 1: ask | labels: transitive, with a subjunctive clause | same: bespeak, formal
+verb en 0 1: ask | words: somebody | labels: transitive | same: ask, bespeak, call for
+noun en 0 1: act | words: absence, adposition, possessive, possessives, presence, requesting | same: asking, beseech, prayer, wish
+noun en 0 1: something | words: formal, message, requesting | same: petition, postulation
+noun en 0 1: condition | words: being, sought | same: demand
+noun en 0 1: sent | words: message, network, server | labels: networking
+= requirement
+sound en 0 /ɹɪˈkwʌɪəm(ə)nt/ | UK
+sound en 0 /ɹɪˈkwaɪɹmənt/ | US
+sound en 0 /ɹɪˈkwɑɹmənt/ | US
+noun en 0 1: necessity or; something; generally | words: adposition, adpositions, are, for, given, has, is, obligatory, of, on, prerequisite, relation, required
+noun en 0 1: something | words: asked
+noun en 0 1: statement | words: b, c, constraint, deemed, domain, failure, implementation, meet, result, shall, specific, specifies, system, terms, unacceptable, undeniably, verifiable | labels: engineering, computing
+= rescue
+sound en 0 /ˈɹɛs.kjuː/ | RP
+sound en 0 /ˈɹɛs.kju/ | GA, CA
+sound en 0 /ˈrɛs.kju/ | Indic
+sound en 0 /rɪsˈkju/ | Indic
+verb en 0 1: save | words: danger, evil, violence | opposite: endanger, imperil | same: free, pull out of the fire
+verb en 0 1: free | words: confinement, liberate, physical, restraint | opposite: arrest, capture, kidnap | same: liberate, release
+verb en 0 1: recover | words: especially, forcibly, siege | opposite: besiege, capture | same: liberate, recapture, retake
+verb en 0 1: remove | words: evil, exposure, sin, state, withdraw | labels: figuratively | opposite: corrupt, deprave | same: redeem, save
+verb en 0 1: achieve | words: conditions, difficult, positive | labels: figuratively
+verb en 0 1: restore | words: altered, consequence, especially, experimental, loss, lost, manipulation, organism, particular, trait, was, where | labels: biology, genetics
+verb en 0 1: salvage | words: been, discarded, has, restore
+verb en 0 1: fix | words: cooking, especially, made, mistake, preparing
+verb en 0 1: adopt (animal)
+noun en 0 1: act or | words: episode, rescuing, saving
+noun en 0 1: liberation , | words: freeing
+noun en 0 1: forcible; liberation | words: ending, military, peril, siege, similar
+noun en 0 1: flight to | words: airliner, are, home, passengers, special, stranded
+noun en 0 1: rescuee
+= resemble
+sound en 0 /ɹɪˈzɛmbəl/ | RP, GA, CA
+sound en 0 [ɹɪˈzɛmbl̩] | RP, GA, CA
+sound en 0 /ɹɪˈzembəl/ | AU
+sound en 0 [ɹɪˈzembl̩] | AU
+sound en 0 /ɹəˈzembəl/ | NZ
+sound en 0 [ɹəˈzembl̩] | NZ
+verb en 0 1: to be like or similar; represent | with: twins | labels: transitive | same: recall, favor
+topics Appearance
+= resembling
+sound en 0 /ɹɪˈzɛmblɪŋ/ | 
+verb en 0 1:  | of: resemble | form: ING
+noun en 0 1: action | words: resemble, verb
+= reserve
+sound en 0 /ɹɪˈzɝv/ | GA
+sound en 0 /ɹɪˈzɜːv/ | RP
+noun en 0 1: restriction
+noun en 0 2: act; reservation; exception | words: back, keeping, reserving
+noun en 0 2: restraint; backwardness; caution | words: actions, behavior, freedom, personal, words
+noun en 0 1: that which is reserved or kept back , | words: future, use
+noun en 0 2: resource to | words: currently, exist, exploited, known, natural, not
+noun en 0 2: tract | words: apart, land, particular, purpose, reserved, set
+noun en 0 2: tract; reserve | words: aboriginal, apart, group, indian, land, set, use | labels: Canada | same: reservation
+noun en 0 2: body; force or | words: army, battle, drawn, exigency, kept, lines, may, occasion, rear, require, reserved, support, troops, up | labels: military
+noun en 0 2: funds | words: financial, hand, kept, meet, planned, requirements, unplanned | labels: finance, insurance
+noun en 0 2: price | words: auction, reserve price
+noun en 0 2: wine and | words: age, aged, back, being, held, sold
+noun en 0 2: absence; state | words: being, color, decoration, left, plain | labels: ceramics
+noun en 0 1: something | words: back, initially, kept, later, recreation, use
+noun en 0 2: member of a team | words: can, does, game, injured, not, participate, replace, start, team-mates, tired, used | labels: sports
+noun en 0 2: group or | words: beginning, cards, dealt, game, out, patience, pile, play, solitaire, used | labels: card games
+noun en 0 1: in exhibitions , a distinction indicating that the | words: being, disqualified, event, person, prize, recipient, will
+noun en 0 1: resist | labels: calico printing
+noun en 0 1: preparation | words: being, deposit, electroplate, electroplated, fix, limits, object, used
+verb en 0 1: keep; retain | words: back | labels: transitive | same: hold
+verb en 0 2: keep | words: future, special, store, use | labels: transitive
+verb en 0 2: to make reservation for | words: advance | labels: transitive | same: sign up for, register for, enroll in
+= reserved
+sound en 0 /ɹɪˈzɝvd/ | GA
+sound en 0 /ɹɪˈzɜːvd/ | RP
+verb en 0 1:  | of: reserve | form: PAST, PARTICIPLE
+adjective en 0 1: self-restrained in expression of emotions or opinions | words: comparable, emotion, opinion | labels: comparable | same: restrained, reticent
+adjective en 0 1: set aside for particular person or purpose; spoken for | words: spoken for | labels: not comparable | same: in reserve
+topics Personality
+= reside
+sound en 0 /ɹɪˈzaɪd/ | RP
+sound en 0 /ɹɪˈzaɪd/ | GA, CA
+sound en 0 /ɹəˈzaɪd/ | GA, CA
+sound en 0 /ɹɪˈzɑed/ | AU
+sound en 0 [ɹəˈzɑe̯d] | NZ
+verb en 0 1: dwell; to have settled abode; remain | words: considerable, long, permanently, time
+verb en 0 1: to have seat or; inhere; lie | words: attribute, element, fixed, position
+verb en 0 1: sink; settle | words: sediment
+= residence
+sound en 0 /ˈɹɛz.ɪ.dəns/ | 
+noun en 0 1: place; home | words: lives, resides, s, where
+noun en 0 1: building | words: apartment, home, house, noun, portion, such, therein, thereof, used
+noun en 0 1: place | words: corporation, established, is, where
+noun en 0 1: state | words: environment, living, particular, place
+noun en 0 1: accommodation | words: college, students, university
+noun en 0 1: place | words: anything, permanently, rests, where
+noun en 0 1: subsidence , | words: sediment
+noun en 0 1: that which falls to the bottom of liquors; sediment; also ,; residuum | words: liquor, refuse
+noun en 0 1:  | labels: espionage | of: rezidentura
+= residential
+sound en 0 /ˌrɛzɪˈdɛnʃəl/ | 
+adjective en 0 1: of or pertaining to place of personal residence | words: location, such
+adjective en 0 1: used as residence or by residents | words: resident
+adjective en 0 1: of or pertaining to residency
+noun en 0 1: trip | words: live, people, temporarily, together
+topics Housing
+= resolve
+sound en 1 /ɹɪˈzɒlv/ | UK
+sound en 1 /ɹiːˈzɒlv/ | UK
+sound en 1 /ɹɪˈzɑlv/ | US
+sound en 1 /ɹɪˈzɔlv/ | US
+verb en 1 1: find | words: problem, solution | labels: transitive | same: decipher, upsolve, work out
+verb en 1 1: to make clear or certain | words: explain, intelligible, notions, simple, unravel | labels: transitive
+verb en 1 1: to make firm decision; to become determined to reach | words: action, certain, goal | labels: intransitive
+verb en 1 1: to make ready in mind | words: decide, fix, purpose, settle | labels: transitive
+verb en 1 1: to come to agreement | words: agree, bury, differences, hatchet, patch, peace, relationship, settle, up
+verb en 1 1: break; decompose; disintegrate; return | words: constituent, constitution, down, parts, primeval, simpler, state | labels: transitive, intransitive, reflexive
+verb en 1 1: to cause to perceive or | words: acquaint, assure, certain, convince, inform, understand
+verb en 1 1: to cause chord to | words: consonance, dissonance | labels: music
+verb en 1 1: render | words: distinguishable, parts, visible | labels: optics
+verb en 1 1: find; look | words: address, code, entity, hostname, ip, ip address, look up, referred, source, source code, symbol, up | labels: computing
+verb en 1 1: separate | words: compound, compounds, enantiomer, enantiomers, racemic | labels: chemistry
+noun en 1 1: determination; power | words: will, will power | labels: uncountable
+noun en 1 1: determination to; decision | words: fixed | labels: countable
+noun en 1 1: act; resolution | words: resolving | labels: countable
+verb en 2 1:  | of: re-solve
+topics Emotions
+= resolved
+sound en 0 /ɹɪˈzɑlvd/ | GA
+sound en 0 /ɹɪˈzɒlvd/ | RP
+verb en 0 1:  | of: resolve | form: PAST, PARTICIPLE
+adjective en 0 1: determined; fixed in one's purpose | words: s
+= resources
+sound en 0 /ˈɹi.sɔɹsɪz/ | US
+sound en 0 /ɹɪˈzɔɹsɪz/ | US
+sound en 0 /ˌɹiˈzɔɹsɪz/ | CA
+noun en 0 1:  | of: resource | form: PLURAL
+verb en 0 1:  | of: resource | form: PRESENT
+= respiratory
+sound en 0 /ɹɪˈspɪ.ɹət.ə.ɹi/ | RP
+sound en 0 /ɹɪˈspɪ.ɹə.tɹi/ | RP
+sound en 0 /ˈɹɛs.pə.ɹət.ə.ɹi/ | RP
+sound en 0 /ˈɹɛs.pə.ɹə.tɹi/ | RP
+sound en 0 /ˈɹɛs.pɹə.tɹi/ | RP
+sound en 0 /ɹɪˈspʌɪ.ɹət.ə.ɹi/ | RP
+sound en 0 /ɹɪˈspʌɪ.ɹə.tɹi/ | RP
+sound en 0 /ˈɹɛs.pəɹ.əˌtɔɹ.i/ | GA
+sound en 0 /ˈɹɛs.pɹəˌtɔɹ.i/ | GA
+sound en 0 /ɹɪˈspaɪ.ɹəˌtɔɹ.i/ | GA
+sound en 0 /ˈɹɛs.pəˌtɔɹ.i/ | GA
+adjective en 0 1: relating to respiration or organs of respiration; breathing | words: organ | labels: medicine, relational
+topics Pulmonology
+= response
+sound en 0 /ɹɪˈspɒns/ | RP
+sound en 0 /ɹɪˈspɑns/ | GA
+noun en 0 1: answer | words: nature, reply | same: antiphon
+noun en 0 1: act; reply; as , to speak in response to a | words: question, replying, respond, responding
+noun en 0 1: answer | words: oracular
+noun en 0 1: verse , | words: choir, congregation, liturgics, officiant, phrase, priest, reply, said, sentence, sequence, sung, word | labels: liturgics
+noun en 0 1: versicle or; respond or | words: anthem, lection, liturgics, responsory, said, sung | labels: liturgics
+noun en 0 1: reply to | words: disputation, formal, objection
+noun en 0 1: online metric | words: ad, advertising, click-through, destination, performance, representing, url
+noun en 0 1: reaction to | words: provocation, stimulus
+= responsible
+sound en 0 /ɹɪˈspɒn.sə.bəl/ | RP
+sound en 0 [ɹɪˈspɒn.sə.bɫ̩] | RP
+sound en 0 /ɹɪˈspɑn.sə.bəl/ | GA, Atlantic Canada
+sound en 0 [ɹɪˈspɑn.sə.bɫ̩] | GA, Atlantic Canada
+sound en 0 /ɹɪˈspɒn.sə.bəl/ | CA, Boston, Maine
+sound en 0 [ɹɪˈspɒn.sə.bɫ̩] | CA, Boston, Maine
+sound en 0 /ɹɪˈspɔn.sə.bəl/ | AU
+sound en 0 [ɹɪˈspɔn.sə.bɫ̩] | AU
+sound en 0 /ɹəˈspɒn.sə.bəl/ | NZ
+sound en 0 [ɹəˈspɔ̟n.sə.bɫ̩] | NZ
+adjective en 0 1: having duty of taking care of something; answerable for act performed or for consequences; accountable; amenable especially legally or politically | words: consequence | labels: postpositive, followed by "for" | opposite: irresponsible
+adjective en 0 1: being primary cause of situation or action and | words: able, blamed, credited, thus | labels: postpositive, followed by "for"
+adjective en 0 1: answerable to | words: superior | labels: followed by "to"
+adjective en 0 1: involving important duties; involving degree of personal accountability on part of | words: concerned, person | labels: of a, job, position
+adjective en 0 1: having good judgment in decision-making
+adjective en 0 1: able to be trusted; reliable; trustworthy
+adjective en 0 1: capable of rational conduct and thus morally accountable | words: behavior, moral, s
+noun en 0 1: actor | words: lesser, repertory, roles, taking, theatre | labels: theatre
+topics Personality
+= rest
+sound en 0 /ɹɛst/ | RP, GA
+sound en 0 /ɹest/ | AU, NZ
+sound en 0 /ɾɛst/ | Scotland, Wales
+sound en 0 /ɻɛst/ | NI
+sound en 3 /ɹɛst/ | 
+noun en 1 1: relief; sleep | words: activity, animal, person, work | labels: uncountable, of a person or animal | opposite: activity | same: sleep, slumber
+noun en 1 1: relief; state | words: exertion, quiet, relaxation | labels: countable | same: break, repose, time off
+noun en 1 1: peace; freedom; tranquility | words: annoyance, annoyances, anxiety, worry | labels: uncountable | same: peace, quiet, roo, silence, stillness, tranquility
+noun en 1 1: state; state; state | words: completion, concept, inactivity, little, motion, object | labels: uncountable, of an object or concept
+noun en 1 1: position; also ,; alone ,; george | words: death, final | labels: euphemistic, uncountable | same: peace
+noun en 1 1: pause | words: length, music, piece, specified | labels: music, countable
+noun en 1 1: pause | words: indicating, music, musical, score, sheet, sheet music, such, symbol, written | labels: music, countable
+noun en 1 1: absence | words: motion | labels: physics, uncountable | opposite: motion
+noun en 1 1: stick | words: ball, cue, cue ball, head, is, otherwise, out, reach, support, tip, u-, used, v-, x-shaped | labels: snooker, countable | kinds: bridge
+noun en 1 1: designed to | words: design, else, object, support, used | labels: countable | same: cradle, support
+noun en 1 1: projection | words: armour, cuirass, lance, right, serving, side, support
+noun en 1 1: place | words: abode, either, inn, may, permanently, temporarily, where
+noun en 1 1: short pause; caesura | words: poetry, reading | labels: poetry
+noun en 1 1: striking; often , | words: account, added, balance, capital, compound, interest, intervals, is, regular, running, specifically
+verb en 2 1: cease; stop; desist; be without motion | words: action, kind, performance, work | labels: intransitive
+verb en 2 1: to come to pause | words: end | labels: intransitive
+verb en 2 1: to be free from | words: disturbs, harasses, quiet, still, undisturbed | labels: intransitive
+verb en 2 1: to put into state | labels: transitive, reflexive, copulative
+verb en 2 1: stay | words: belong, remain, situated | labels: intransitive
+verb en 2 1: rely | words: depend | labels: intransitive
+verb en 2 1: to be based on | words: based on, explanation, proof, rely | labels: intransitive
+verb en 2 1: lean | words: lay, lie | labels: transitive, intransitive, reflexive
+verb en 2 1: complete (answer questions) | words: active, advocacy, available, etc, generally, however, is, outcome, proceeding, s, still, thus, trial, wait | labels: US, law, ambitransitive
+verb en 2 1: sleep; slumber | labels: intransitive
+verb en 2 1: lie | words: dormant | labels: intransitive
+verb en 2 1: sleep; sleep; die; be dead | words: death, final | labels: intransitive
+verb en 2 1: to be satisfied | words: acquiesce
+noun en 3 1: that which remains | labels: uncountable | same: lave, remainder
+noun en 3 1: included; remainder; others | words: description, not, proposition
+noun en 3 1: surplus; in the Bank of England , the balance | words: asset, assets, dividend, dividends, equalize, etc, fund, held, liabilities, liability, reserved | labels: UK, finance
+verb en 4 1: continue | words: be, certain, left, remain, way | labels: no object, with complement
+= restraint
+sound en 0 /ɹɪˈstɹeɪnt/ | 
+noun en 0 1: something | words: fasten, fastens, restrain, restrains, secure, secures, tie, ties | labels: countable | same: fetter
+noun en 0 1: control or; reserve | words: caution | labels: uncountable | same: withstraint
+= restriction
+sound en 0 /ɹɪˈstɹɪkʃən/ | 
+noun en 0 1: act | words: being, restrict, restricted, restricting, state
+noun en 0 1: regulation or | words: limitation, restricts
+noun en 0 1: mechanism | words: cell, degrades, dna, foreign, material | labels: biology
+= result
+sound en 0 /ɹɪˈzʌlt/ | 
+verb en 0 1: proceed | words: arguments, circumstances, combination, consequence, consultation, endeavor, facts, premises, rise, spring, thought, up | labels: intransitive | same: attend, obtain, issue, follow, arise, ensue
+verb en 0 1: to have as consequence; lead; to bring about | words: bring about | labels: intransitive, followed by "in"
+verb en 0 1: return | words: heirs, proprietor, reversion | labels: intransitive, legal
+noun en 0 1: that which results; conclusion or; consequence or | words: condition, course, effect, end, is, leads, obtained, operation, process, things
+noun en 0 1: product | words: achieved, beneficial, effect, effort, final, s, tangible
+noun en 0 1: decision or; resolve; decree | words: assembly, council, deliberative, determination | same: conclusion, opinion, verdict, edict, resolution, ruling
+noun en 0 1: score | words: final, game | labels: sports
+noun en 0 1: positive or | words: favourable, outcome | labels: by extension
+interjection en 0 1: exclamation of joy following favorable outcome | labels: UK | same: get in
+= resultant
+sound en 0 /ɹɪˈzʌltənt/ | 
+adjective en 0 1: following as result or consequence of something; resulting
+noun en 0 1: anything; outcome | words: else, results
+noun en 0 1: vector | words: is, multiple, sum, vector sum | labels: mathematics
+= return
+sound en 0 /ɹɪˈtɜːn/ | 
+sound en 0 /ɹɪˈtɝn/ | 
+sound en 0 /ɹəˈtɚːn/ | 
+sound en 0 /ɹəˈtʊːɹn/ | Dublin
+verb en 0 1: to come or go back (place person) | labels: intransitive
+verb en 0 1: to go back in thought | words: argument, narration | with: story | labels: intransitive
+verb en 0 1: recur; to come again | with: winter | labels: intransitive
+verb en 0 1: place | words: back, been, had, put back, where | labels: transitive
+verb en 0 1: to give something back to | words: holder, original, owner | labels: transitive
+verb en 0 1: to give in requital or; requite | words: recompense
+verb en 0 1: reciprocate | words: call, electronic, etc, message, telephone, telephone call, visit | labels: transitive
+verb en 0 1: to take back something to | words: complete, partial, refund, take back, vendor | labels: transitive
+verb en 0 1: bat | words: back, ball, net, response, serve | labels: tennis
+verb en 0 1: play | words: card, lead, player’s, result | labels: card games
+verb en 0 1: throw | words: back, ball, field, fielder, position, somewhere, wicket-keeper | labels: cricket
+verb en 0 1: say; respond | words: reply | labels: transitive
+verb en 0 1: relinquish | words: call, control, procedure | labels: intransitive, computing
+verb en 0 1: pass | words: back, calling, data, procedure | labels: transitive, computing
+verb en 0 1: report | words: back, known | labels: transitive
+verb en 0 1: elect | words: certain, office | labels: Commonwealth, by extension, dated in the US
+verb en 0 1: to give thrust or | words: cut, parry, parrying, sword-thrust | labels: fencing
+noun en 0 1: act | words: returning
+noun en 0 1: ticket | words: return ticket
+noun en 0 1: item; g; due to | words: defect, e, is, returned | labels: business
+noun en 0 1: answer
+noun en 0 1: account ,; especially , | words: action, discharged, duty, etc, facts, formal, general, information, performed, plural, prepared, report, set, statistics, tabulated
+noun en 0 1: gain or | words: investment, loss
+noun en 0 1: report; return | words: amounts, exact, government, income, payment, purposes, specifying, submitted, tax, tax return | labels: taxation, finance
+noun en 0 1: character | words: carriage, carriage return | labels: computing
+noun en 0 1: act | words: calling, control, procedure, relinquishing | labels: computing
+noun en 0 1: value; passed | words: back, called, data, procedure, return value | labels: computing
+noun en 0 1: pipe , | words: away, boiler, carries, central, compare, flow, fluid, liquid, plant, return pipe
+noun en 0 1: along | words: air, face, foul, mine, out, roadway, travels, way | labels: mining
+noun en 0 1: act | words: back, ball, catching, opposing, punt, running, team, towards | labels: American football
+noun en 0 1: throw | words: fielder, wicket, wicket-keeper | labels: cricket
+noun en 0 1: short extension | words: desk, lower, perpendicular, slightly, usually
+noun en 0 1: continuation; applied to | words: angle, building, contradistinction, different, direction, face, longer, member, moulding, often, right, shorter, such | labels: architecture
+= reuse
+sound en 0 /ɹiːˈjuːs/ | 
+sound en 0 /ɹiːˈjuːz/ | 
+noun en 0 1: act | words: discarded, item, manner, restoring, salvaging, usable, yield
+noun en 0 1: act | words: again, place, using
+verb en 0 1: use | words: again, considered, else, is, past, usefulness, usually
+verb en 0 1: use | words: again, place
+= reveal
+sound en 0 /ɹɪˈviːl/ | RP
+sound en 0 /ɹɪˈvil/ | GA, CA
+sound en 0 /ɹɪˈviːl/ | AU
+sound en 0 [ɹɪˈvɪil] | AU
+sound en 0 /ɹəˈviːl/ | NZ
+noun en 0 1: side | words: door, frame, outer, window | same: jamb, revel
+noun en 0 1: revelation; uncovering | words: hidden, scene, story, was | labels: cinematography, narratology, comedy, usually, informal
+verb en 0 1: uncover; show | words: display, hidden, unknown, was | labels: transitive | same: uncover, unfold, unveil
+verb en 0 1: communicate | words: could, discovered, divine, instruction, known, not, supernatural | labels: transitive | same: disclose, divulge
+= review
+sound en 0 /ɹɪˈvjuː/ | RP
+sound en 0 /ɹɪˈvjʉw/ | SSB
+sound en 0 /ɹɪˈvjʉ/ | Scotland, NI
+sound en 0 /ɹɪˈvɪʊ/ | Wales
+sound en 0 /ɹɪˈvju/ | US, CA
+sound en 0 /ɹəˈvjʉː/ | AU, NZ
+sound en 0 /ˈrɪʋju/ | Indic
+noun en 0 1: second | words: artifact, attempt, gain, insights, new, reading, subsequent, text
+noun en 0 1: intended | words: account, critical, evaluation, piece, text, work
+noun en 0 1: reassessment | words: case, event, judicial | labels: legal
+noun en 0 1: show | words: etc, made, sketch, sketches, stage, topical, up | same: revue
+noun en 0 1: survey | words: available, items, material
+noun en 0 1: article | words: review article | labels: science
+noun en 0 1: periodical | words: arts, field, makes, survey
+noun en 0 1: inspection or | words: benefit, display, military, superiors, vips
+noun en 0 1: inspection to | words: assess, code, compliance, forensic, regulations
+verb en 0 1: survey; look | words: broadly
+verb en 0 1: write; write | words: art, critical, etc, evaluation, new, work
+verb en 0 1: look; revise | words: back, correct, edit, order
+= revolve
+sound en 0 /ɹɪˈvɒlv/ | RP
+sound en 0 /ɹɪˈvɑlv/ | GA
+sound en 0 /ɹɪˈvɔlv/ | GA
+verb en 0 2: to cause to turn around | words: central, point | labels: transitive
+verb en 0 2: orbit (body) | words: celestial, central, especially, point | with: earth, revolves | labels: intransitive
+verb en 0 2: rotate | words: around, axis | labels: intransitive
+verb en 0 2: move | words: order, sequence | labels: intransitive
+noun en 0 1: rotation | words: part, production, scenery, theatrical, within | labels: theater
+noun en 0 1: itself | words: rotating, section | labels: theater
+topics Rotation
+= rhythm
+sound en 0 /ˈɹɪð.əm/ | RP, GA, CA, AU
+sound en 0 [ˈɹɪð.m̩] | RP, GA, CA, AU
+noun en 0 1: variation; beat or | words: accent, duration, elements, meter, music, notably, sound, sounds, speech, strong, such, time, weak
+noun en 0 1: pattern | words: defined, specifically, such, variation
+noun en 0 1: flow , | words: regularity, repetition
+noun en 0 1: tempo or | words: beat, event, repetitive, song, speed
+noun en 0 1: instruments | words: ensemble, less, mainly, melody, musical, musical instrument, not, provide
+noun en 0 1: change | words: natural, notably, process, quantitative, regular, variable
+noun en 0 1: repetition; creates | words: arts, controlled, effect, element, figure, incident, literature, narrative, phrase, stylistic
+noun en 0 1: natural | words: feeling, person, s
+verb en 0 1: impart | words: particular | labels: transitive
+= rich
+sound en 0 /ɹɪt͡ʃ/ | RP, GA, CA, AU
+sound en 0 /ɾɪt͡ʃ/ | Scotland, Wales
+sound en 0 /ɹət͡ʃ/ | NZ
+adjective en 0 1: having lot of money and possessions | words: possession | opposite: poor
+adjective en 0 1: having intense fatty or sugary flavour
+adjective en 0 1: remunerative
+adjective en 0 1: plentiful abounding abundant fulfilling | opposite: low, scarce
+adjective en 0 1: yielding large returns; productive or fertile; fruitful
+adjective en 0 1: composed of valuable or costly materials or ingredients; procured at great outlay; highly valued; precious | words: sumptuous
+adjective en 0 1: not faint or delicate; vivid
+adjective en 0 1: very amusing | labels: informal
+adjective en 0 1: ridiculous absurd outrageous preposterous especially in galling hypocritical | words: brazen, way | labels: informal
+adjective en 0 1: elaborate having complex formatting multimedia or depth of | words: format, interaction | labels: computing | opposite: plain, unformatted, vanilla
+adjective en 0 1: of solute-solvent solution; not weak; of strong concentration | words: diluted
+adjective en 0 2: of fuel-air mixture; having more fuel than is necessary to burn; less air or oxygen rich than necessary for | words: air-, oxygen-, reaction, stoichiometric, thus
+adjective en 0 1: trading at price level which is high relative | words: asset, derivative, derivatives, historical, similar, theoretical, trade, trends, value | labels: finance | opposite: cheap
+noun en 0 1: people | words: class, collectively, society, world | labels: with the
+topics Automotive, Wealth, Tycoon
+= ride
+sound en 0 /ɹaɪd/ | RP, GA
+sound en 0 /ɹɛɪd/ | Northumbria
+verb en 0 1: transport | words: also, bicycle, directing, etc, horse, later, oneself, sitting | labels: ambitransitive
+verb en 0 1: to be transported in; travel | words: passenger, vehicle | labels: ambitransitive
+verb en 0 1: transport | words: us, vehicle | with: cab | labels: transitive, informal, chiefly US and South Africa
+verb en 0 1: sail | words: float, water | labels: intransitive
+verb en 0 1: to be carried or supported; travel | words: horseback, lightly, quickly, such, though, way | labels: transitive, intransitive
+verb en 0 1: traverse | words: riding | labels: transitive
+verb en 0 1: convey; to make or do by | words: riding | labels: transitive
+verb en 0 1: exploit | words: advantage, situation, take advantage | labels: transitive, figuratively
+verb en 0 1: support; move | words: horse, rider, saddle | labels: intransitive
+verb en 0 1: mount | words: have sex, sex | labels: ambitransitive, slang
+verb en 0 1: to have sex with | words: have sex | labels: ambitransitive, Ireland, slang
+verb en 0 1: nag; annoy | words: criticize | labels: transitive, colloquial
+verb en 0 1: gradually; ruckle | words: crease, move, up | labels: intransitive
+verb en 0 1: rely | words: depend | labels: intransitive
+verb en 0 1: rest (way part body) | words: given | labels: intransitive
+verb en 0 1: play | words: attackman, defense, defensemen, midfielders | labels: lacrosse
+verb en 0 1: manage; domineer | words: insolently, over, will
+verb en 0 1: overlap | words: bones, fractured, fragments, said | labels: surgery
+verb en 0 1: monitor | words: acceptable, audiovisual, bounds, component, keep, order, signal, within | labels: radio, television, transitive
+verb en 0 1: jazz | words: play, rhythmical, steady, style | labels: music
+noun en 0 1: instance of riding
+noun en 0 1: vehicle | labels: informal
+noun en 0 1: ridden | words: amusement, amusement park, fair, park
+noun en 0 1: lift to | words: given, person, s, vehicle
+noun en 0 1: road; bridleway or | words: avenue, country, cut, path, riding, wide, wood | labels: UK
+noun en 0 1: person | words: attractive, is, place, sometimes, thing, visually | labels: Ireland
+noun en 0 1: style | words: rhythmical, steady | labels: jazz
+noun en 0 1:  | of: ride cymbal
+noun en 0 1: wild , | words: bewildering, duration, experience | labels: figurative
+noun en 0 1: act | words: intercourse, sexual, sexual intercourse | labels: slang, vulgar | same: shag, fuck, cop, bang
+noun en 0 1: district | words: excise, inspect, inspected, officer
+topics Roads
+= rider
+sound en 0 /ˈɹaɪ̯.dəː/ | RP
+sound en 0 [ˈɹʷaɪ̯dəː] | RP
+sound en 0 /ˈɹɑɪ̯.dəː/ | non-t-flapping
+sound en 0 [ˈɹʷɑ̟ɪ̯.dəː] | non-t-flapping
+sound en 0 [ˈɹʷɑ̟ɪ̯.dɐ̝ː] | non-t-flapping
+sound en 0 /ˈɹɒɪ̯.dəː/ | non-t-flapping
+sound en 0 [ˈɹɒ̈ɪ̯.dəː] | non-t-flapping
+sound en 0 [ˈɹɒ̈ɪ̯.dɐ̝ː] | non-t-flapping
+sound en 0 /ˈɹɑɪ̯.ɾəː/ | t-flapping
+sound en 0 [ˈɹʷɑ̟ɪ̯.ɾəː] | t-flapping
+sound en 0 [ˈɹʷɑ̟ɪ̯.ɾɐ̝ː] | t-flapping
+sound en 0 /ˈɹɒɪ̯.ɾəː/ | t-flapping
+sound en 0 [ˈɹɒ̈ɪ̯.ɾəː] | t-flapping
+sound en 0 [ˈɹɒ̈ɪ̯.ɾɐ̝ː] | t-flapping
+sound en 0 /ˈɹaɪ̯.dɚ/ | non-t-flapping
+sound en 0 [ˈɹʷaɪ̯.dɚ] | non-t-flapping
+sound en 0 [ˈɹʷaɪ̯.dɹ̩] | non-t-flapping
+sound en 0 /ˈɹaɪ̯.ɾɚ/ | t-flapping
+sound en 0 [ˈɹʷaɪ̯.ɾɚ] | t-flapping
+sound en 0 [ˈɹʷaɪ̯.ɾɹ̩] | t-flapping
+sound en 0 /ˈɹʌɪ.dəɹ/ | Scotland
+sound en 0 [ˈɹʷʌɪ.dəɹ] | Scotland
+noun en 0 1: person | words: mounted
+noun en 0 2: old coin | words: dutch, figure, gold, horseback, man, stamped, upon
+noun en 0 2: someone | words: bicycle, etc, horse, later, motorcycle, ride, rides | labels: generally
+noun en 0 2: someone; passenger | words: public, public transport, riding, transport, vehicle | labels: now, chiefly, US
+noun en 0 2: boarder , | words: board, boardsports, person, rides | labels: sports
+noun en 0 3: skateboarder | labels: sports
+noun en 0 3: snowboarder | labels: sports
+noun en 0 1: addition , | words: supplement
+noun en 0 2: clause to | words: added, bill, consideration, document, drafting, especially, legislature, supplementary | labels: politics
+noun en 0 2: amendment or | words: addition, comfort, contract, covering, drinks, entertainer, equipment, food, general, often, performance, performer, requirements, s
+noun en 0 2: matter or; qualification | words: additional, arising, corollary, question
+noun en 0 2: question | words: especially, mathematics, now, supplementary
+noun en 0 2: add-on to | words: insurance, policy | labels: insurance
+noun en 0 1: senses | words: technical
+noun en 0 2: fixed | words: beams, deck, frame, hold, interior, keelson, lower, occasionally, reaching, rib, s, ship, strengthen | labels: shipbuilding
+noun en 0 2: tier | words: cask, casks, hold, s, second, vessel | labels: nautical, in plural
+noun en 0 2: metal | words: balance, determine, piece, sliding, small, thin, used, weights
+noun en 0 2: card , | words: also, cavalier, either, first, horseman, known, lenormand | labels: cartomancy
+noun en 0 2: piece , | words: bishop, direction, distance, is, long, moves, rook, such, way | labels: chess
+topics People
+= rides
+sound en 0 /ɹaɪdz/ | 
+verb en 0 1:  | of: ride | form: PRESENT
+noun en 0 1:  | of: ride | form: PLURAL
+= riding
+sound en 0 /ˈɹaɪ.dɪŋ/ | 
+verb en 1 1:  | of: ride | form: ING
+noun en 1 1: woodland | words: cut, path, through
+noun en 1 1: act; excursion | words: mounted, ride, rides
+noun en 1 1: behaviour | words: motion, oscillation, such, vehicle
+noun en 2 1: district or | words: constituency, electoral, electoral district | labels: Canada
+= right
+sound en 0 /ɹaɪt/ | RP
+sound en 0 [ɹaɪt] | RP
+sound en 0 /ɹɑjt/ | SSB
+sound en 0 [ɹɑjt] | SSB
+sound en 0 [ɹɑjʔ] | SSB
+sound en 0 [ɹɒɪʔ] | Estuary English
+sound en 0 /ɹiːt/ | Northumbria
+sound en 0 /ɹeɪt/ | {{w Yorkshire}}, dialectal
+sound en 0 /ɹiːt/ | {{w Yorkshire}}, dialectal
+sound en 0 /ɾʌɪt/ | Scotland
+sound en 0 [ɾʌɪt] | Scotland
+sound en 0 [ˈɾəɪt] | Scotland
+sound en 0 /ɾaɪt/ | Wales
+sound en 0 /ɹaɪt/ | 
+sound en 0 [ɹaɪt] | 
+sound en 0 /ɹʌɪt/ | Canadian raising
+sound en 0 /ɹeɪt/ | especially [[Nova Scotia]]
+sound en 0 [ɹəi̯t] | Ottawa Valley
+sound en 0 [ɹei̯t] | Ottawa Valley
+sound en 0 [-ʔ] | Ottawa Valley
+sound en 0 [-ɾ̥] | Ottawa Valley
+sound en 0 [ɹaɪθ̠] | {{w Hiberno-English}}
+sound en 0 [ɻɐʏt] | {{w Hiberno-English}}
+sound en 0 [-ʔ] | {{w Hiberno-English}}
+sound en 0 /ɹo̞ɪ/ | Dublin
+sound en 0 /ɹəɪ/ | Dublin
+sound en 0 /ɹo̞ɪʔ/ | Dublin
+sound en 0 /ɹəɪʔ/ | Dublin
+sound en 0 /ɹaɪt/ | AU, NZ
+sound en 0 [ɹɑe̯t] | AU, NZ
+sound en 0 /ɹaːt/ | ZA
+sound en 0 [ɹäːtʰ] | ZA
+adjective en 1 1: designating side of body which is positioned to; arrow points to reader's right | words: east, facing, heart, humans, located, north, not, reader, s, → | opposite: left, left-hand, sinister, sinistral | same: right-hand, dexter, dextral
+adjective en 1 1: clockwise particularly when describing change in direction or | words: orientation
+adjective en 1 1: complying with justice correctness or reason; correct just true; see also interjection senses below | opposite: wrong, incorrect, unjust | same: correct, just
+adjective en 1 1: appropriate perfectly suitable; fit for purpose | words: fit for purpose | opposite: wrong
+adjective en 1 1: healthy sane competent
+adjective en 1 1: real; veritable | words: emphatically, used
+adjective en 1 1: of angle measuring 90 degrees or quarter of; angle between perpendicular lines | words: complete, rotation | labels: geometry
+adjective en 1 1: of geometric figure incorporating right angle between edges | words: axes, etc, faces | labels: geometry
+adjective en 1 1: designating bank of river on one's right when; is south bank of river flows eastward; if arrow; ⥴ shows direction of current tilde is on | words: downstream, e, etc, facing, floating, forward, s, side | labels: geography | opposite: left
+adjective en 1 1: designed to be placed or worn outward | opposite: wrong
+adjective en 1 1: pertaining to political right; conservative | labels: politics | opposite: left, left-wing, liberal | same: right-wing, conservative
+adjective en 1 1: all right; not requiring assistance | words: all right | labels: Australia | same: all right, OK
+adjective en 1 1: of or relating to right whale | words: right whale
+adverb en 2 1: on right side
+adverb en 2 1: towards right side
+adverb en 2 1: exactly precisely
+adverb en 2 1: immediately directly
+adverb en 2 1: according to fact or truth; actually; truly; really
+adverb en 2 1: in correct or proper manner
+interjection en 2 1: yes is correct; I agree
+interjection en 2 1: I have listened to what you just said | words: acknowledge, agree, assertion, can, opinion, regardless, verify, whether
+interjection en 2 1: signpost word to change subject in discussion or | words: discourse
+interjection en 2 1: used to check listener engagement and agreement at | words: end, especially, segment, thereof, utterance
+interjection en 2 1: used to add seriousness or decisiveness before statement
+noun en 3 1: that which complies with justice , law or | words: reason
+noun en 3 1: legal , | words: entitlement, just, moral | opposite: duty, obligation
+noun en 3 1: side | words: direction
+noun en 3 1: hand or | words: fist
+noun en 3 1: authority to; copyright | words: etc, event, film, particular, perform, publish, televise, work
+noun en 3 1: ensemble; conservatives | words: group, parties, political, right-wing | labels: politics
+noun en 3 1: outward or | words: carpet, cloth, coin, etc, finished, piece, surface | same: right side
+noun en 3 1: wave | words: breaking, left, shore, viewed | labels: surfing | opposite: left
+verb en 4 1: correct | labels: transitive
+verb en 4 1: set | words: upright | labels: transitive
+verb en 4 1: return | words: normal, position, upright | labels: intransitive
+verb en 4 1: to do justice to; relieve; restore; assert | words: regain, rights, wrong | with: oppressed | labels: transitive
+topics Directions, Ninety
+= rigid
+sound en 0 /ˈɹɪd͡ʒ.ɪd/ | UK, US, CA, AU
+sound en 0 /ˈɹəd͡ʒ.əd/ | NZ
+adjective en 0 1: stiff rather than flexible | opposite: flexible | same: inflexible
+adjective en 0 1: having inflexible thoughts opinions or beliefs
+adjective en 0 1: fixed rather than moving | opposite: moving | same: static, stuck, unmovable
+adjective en 0 1: rigorous and unbending
+adjective en 0 1: uncompromising | opposite: compromising, transigent | same: staunch, unyielding
+noun en 0 1: airship; equipped | words: also, atmospheric, atmospheric pressure, external, framework, gas, gasbag, gasbags, internal, is, lifting, lifting gas, maintained, multiple, pressure, redundant, shape, solely, stiffen, structural, types, typically, unlike, using, vehicle | labels: aviation
+noun en 0 1: bicycle | words: suspension, system
+= rin
+sound en 0 /ɹɪn/ | 
+noun en 2 1: worth | words: circulation, coin, japanese, longer, yen | partly: yes
+= rise
+sound en 0 /ɹaɪz/ | 
+sound en 0 /ɹaɪs/ | 
+verb en 1 1: move | words: appear, ground, physically, relative, upwards | labels: intransitive
+verb en 1 2: move | words: upwards | with: watched, balloon | labels: intransitive
+verb en 1 2: grow; attain | words: certain, height, upward | labels: intransitive
+verb en 1 2: slope | words: upward | labels: intransitive
+verb en 1 2: appear | words: celestial body, horizon, move, planet, result, rotation, s, upwards | labels: of a celestial body, intransitive | opposite: descend, drop, fall, sink
+verb en 1 2: to become erect; assume | words: position, upright | labels: intransitive
+verb en 1 2: leave; to get up | words: bed, get up, s | labels: intransitive
+verb en 1 2: to be resurrected | words: resurrect | labels: figurative, intransitive
+verb en 1 2: terminate; adjourn | words: official, sitting | labels: figurative, intransitive
+verb en 1 1: increase | words: standing, value | labels: intransitive | opposite: decrease, drop, fall
+verb en 1 2: attain | words: higher, status | labels: intransitive
+verb en 1 2: quantity; increase | words: etc, price | labels: intransitive
+verb en 1 2: to become more and more; increase | words: dignified, discourse, forcible, interest, power, said, style, thought | labels: intransitive
+verb en 1 2: ascend; to take higher pitch | words: musical, musical scale, scale | with: tone, semitone | labels: music, intransitive
+verb en 1 1: begin; to be initiated | words: develop, initiate | labels: intransitive
+verb en 1 2: to become active , effective | words: especially, external, internal, operational, response, stimulus | with: occasion | labels: intransitive
+verb en 1 2: develop | words: come about, intensify | labels: intransitive
+verb en 1 2: swell; to become light | words: fermentation, process, puff, puff up, up | with: has, dough | labels: intransitive
+verb en 1 2: to have source (place) | words: particular | labels: of a river, intransitive
+verb en 1 2: to become perceptible to | words: senses, sight | labels: intransitive
+verb en 1 2: to become agitated , opposed; to go to war; to take up arms; rebel | words: go to war, hostile, take up arms | labels: intransitive
+verb en 1 2: to come to mind; to be suggested; occur | words: come to mind | labels: intransitive
+verb en 1 1: to go up; ascend; climb | words: go up | with: hill | labels: transitive
+verb en 1 1: to cause to go up | words: ascend | labels: transitive
+verb en 1 1: come; offer
+noun en 1 1: process | words: action, becoming, greater, instance, moving, upwards | opposite: fall
+noun en 1 1: process | words: action, coming, instance, prominence
+noun en 1 1: increase | words: etc, price, quantity | labels: chiefly, UK, also, Australia, Canada, New Zealand, South Africa
+noun en 1 1:  | labels: UK, Ireland, Australia, rest of Commonwealth, sometimes, Canada | of: pay rise
+noun en 1 1: extending | words: amount, crotch, material, pair, shorts, trousers, waist
+noun en 1 1: front | words: diaper
+noun en 1 1: small hill; chiefly | words: names, place, used | labels: Sussex
+noun en 1 1: area; slope | words: away, conceals, region, such, tends, terrain, upward, viewer
+noun en 1 1: visible or | words: audible, group, noticeable, person, reaction, very | labels: informal
+noun en 1 1: height | words: arch, step | labels: architecture
+noun en 2 1:  | of: rice
+topics Diapers
+= rising
+sound en 0 /ˈɹaɪzɪŋ/ | 
+verb en 0 1:  | of: rise | form: ING
+noun en 0 1: rebellion
+noun en 0 1: act | words: rises
+adjective en 0 1: going up physically or in quantity rate etc | opposite: falling
+adjective en 0 1: planned or destined to advance to academic grade; soon-to-be | words: completed, future, having, previous
+adjective en 0 1: having wings raised standing on tips of feet | words: addorsed, depicted, displayed, either, flight, in profile, profile, sometimes, typically | labels: heraldry, of a, bird | same: rousant, surgerant
+topics Baking
+= river
+sound en 1 /ˈɹɪvə/ | RP, SSB, AU
+sound en 1 /ˈɹɪvɚ/ | GA
+sound en 1 /ˈɾɪvəɾ/ | Scotland
+sound en 1 /ˈɾɪvə/ | Wales
+sound en 1 /ˈɹəvə/ | NZ
+sound en 2 /ˈɹaɪvə/ | RP
+sound en 2 /ˈɹaɪvɚ/ | GenAm
+noun en 1 1: stream | words: areas, body, carrying, down, drains, ending, higher, inland, land, large, lower, mass, ocean, often, oftentimes, point, sea, such, water, winding
+noun en 1 1: large flow | words: body, liquid, single
+noun en 1 1: last dealt | words: card, deal, hand | labels: poker
+noun en 1 1: effect | words: caused, coincide, consecutive, down, happening, lines, page, running, space, spaces, undesirable, visually, white, words | labels: typography
+verb en 1 1: improve | words: beat, card, final, game, hand, one’s, player, poker | labels: poker
+noun en 2 1: one who | words: rive, rives, split, splits
+topics Bodies of water, Landforms, Water
+= road
+sound en 0 /ɾoːɖ/ | Indic
+sound en 0 /rod/ | Scotland
+sound en 0 /ɹod/ | GA
+sound en 0 /ɹəʊd/ | UK, toe-tow
+sound en 0 /ɹoʊd/ | US, toe-tow
+noun en 0 1: way; in the UK both senses are heard; the same as | words: accommodate, allow, asphalt, concrete, country, designed, directions, enough, foot, horses, is, lane, now, originally, passengers, places, surface, surfaced, travel, travelling, used, usually, vehicle, vehicles, wide
+noun en 0 1: roads | words: especially, general, means, motor, motor vehicle, travel, vehicle | labels: uncountable
+noun en 0 1: chosen , | words: career, life, path | labels: figuratively
+noun en 0 1: tunnel | words: mine, underground
+noun en 0 1: track | words: railroad, railroad track, railway, railway track, single | labels: US, UK, railroads
+noun en 0 1: area; roadstead | words: anchor, may, partly, ride, sheltered, shore, vessel, vessels, water | labels: nautical, usually, in the plural
+noun en 0 1: hard , | words: batter, batters, favourable, flat, pitch, typically | labels: cricket
+adjective en 0 1: at venue of opposing team or competitor; on road | words: on the road | labels: US, Canada, sports, chiefly, attributive
+adjective en 0 1: of or pertaining to road bike | words: road bike | labels: cycling
+topics Horses, Roads
+= roar
+sound en 0 /ˈɹɔː/ | RP
+sound en 0 /ˈɹoɹ/ | GenAm
+sound en 0 /ˈɹɔɹ/ | GenAm
+sound en 0 /ˈɹo(ː)ɹ/ | rhotic
+sound en 0 /ˈɹoə/ | non-rhotic
+verb en 0 1: to make loud , | words: anger, cry, deep, emotion, especially, other, pain, strong | labels: intransitive
+verb en 0 1: laugh | words: loud, manner, particularly | with: audience, roared
+verb en 0 1: animals | words: deep, especially, lion, loud, noise, vocal
+verb en 0 1: to make loud noise | words: breathing, certain, disease, horse, horses, when
+verb en 0 1: generally; , to make loud | words: etc, inanimate, noise, objects, resounding
+verb en 0 1: proceed | words: vigorously | labels: figuratively
+verb en 0 1: cry; proclaim | words: aloud, loudly | labels: transitive
+verb en 0 1: to be boisterous; to be disorderly
+verb en 0 1: cry | labels: British, Yorkshire, North Midlands, informal
+noun en 0 1: loud , | words: deep, laughter, long, made, mouth, open, rage, shout, wide
+noun en 0 1: cry | words: lion
+noun en 0 1: cry | words: bull, deep
+noun en 0 1: noise | words: loud, resounding
+noun en 0 1: show | words: character, strength
+topics Animal sounds, Sounds
+= roared
+sound en 0 /ɹɔːd/ | 
+sound en 0 /ɹɔɹd/ | 
+sound en 0 /ɹo(ː)ɹd/ | 
+sound en 0 /ɹoəd/ | non-rhotic, non-horse-hoarse
+verb en 0 1:  | of: roar | form: PAST, PARTICIPLE
+= robber
+sound en 0 /ˈɹɒb.ə(ɹ)/ | RP
+sound en 0 /ˈɹɑ.bɚ/ | GA
+noun en 0 1: person | words: rob, robs | labels: crime
+noun en 0 1: animal | words: robs
+topics Criminals
+= robbers
+noun en 0 1:  | of: robber | form: PLURAL
+= robot
+sound en 0 /ˈɹəʊ.bɒt/ | RP
+sound en 0 /ˈɹəʊ.bət/ | RP
+sound en 0 /ˈɹoʊ.bɑt/ | GA
+sound en 0 /ˈɹəʉ̯.bɔt/ | AU
+sound en 0 /ˈɹɐʉ.bɔt/ | NZ
+sound en 0 [ˈɹɐ̞ʉ̯.bɔt] | NZ
+noun en 2 1: being designed to | words: creature, design, human, intelligent, look, made, mechanical, metal, usually | labels: chiefly, science fiction
+noun en 2 1: machine to | words: built, can, carry, complex, especially, group, move, out, physically, programmed, task, tasks | kinds: automaton
+noun en 2 1: bot , | words: designed, perform, software, task | labels: computing
+noun en 2 1: person | words: does, emotions, individuality, not, seem | labels: figuratively
+noun en 2 1: light | words: earlier, policeman, traffic, traffic light | labels: South Africa
+noun en 2 1: theodolite | words: can, crew, follows, movements, one-man, prism, used | labels: surveying
+noun en 2 1: style | words: android, dance, dancer, disco, imitate, imitates, movements, popular, stereotypical, stiff | labels: dance, preceded by definite article
+verb en 2 1: perform | words: dance, move, style
+noun en 3 1: poster; member of the community | words: 4chan, board, habitual, r9k | labels: Internet slang, 4chan
+topics Dances, Internet, Labour, People, Robotics, Stock characters
+= rock
+sound en 0 /ɹɒk/ | RP, Northern England, Canada
+sound en 0 /ɹɔk/ | SSB, AU
+sound en 0 /ɹɑk/ | 
+sound en 0 /ɹɒk/ | NZ
+sound en 0 [ɹɔ̟k] | NZ
+sound en 0 [ɹɞ̠k] | NZ
+sound en 0 /ɾɔk/ | Scotland
+sound en 0 /ɾɒk/ | Wales
+noun en 1 1: formation | words: mineral, minerals, specifically
+noun en 1 2: aggregate | words: constitutes, crust, earth, matter, mineral, naturally, occurring, part, s, significant, solid | labels: uncountable | same: stone
+noun en 1 2: mass | words: ground, out, projecting, stone, water
+noun en 1 2: boulder or; stone; pebble | words: large, smaller | labels: chiefly, UK, Irish
+noun en 1 2: natural | words: composition, distinctive, material, minerals | labels: geology
+noun en 1 2: stone or | words: diamond, especially, gem, precious | labels: colloquial
+noun en 1 1: large hill | words: having, island, vegetation
+noun en 1 1: something; person | words: dependable, is, provides, security, stable, strong, support | labels: figuratively
+noun en 1 1: lump or | words: cube, ice
+noun en 1 1: type of confectionery | words: having, length, made, running, shape, stick, sugar, text, through, traditionally | labels: British, uncountable
+noun en 1 1: cocaine | words: crack, crack cocaine, crystallize, crystallized, lump | labels: US, slang | same: crack rock, candy
+noun en 1 1: person | words: especially, mistakes, repeats, unintelligent | labels: US, slang
+noun en 1 1: an Afrikaner | labels: South Africa, slang, derogatory
+noun en 1 1: player | words: conservative, extremely, hands, is, only, play, strong, strongest, very, willing | labels: US, poker, slang
+noun en 1 1: any of several fish
+noun en 1 2: bass | words: striped, striped bass
+noun en 1 2: huss or | words: rock salmon, salmon
+noun en 1 1: basketball | labels: US, basketball, slang
+noun en 1 1: mistake | labels: US, baseball, slang
+noun en 1 1:  | labels: curling | of: stone
+noun en 1 1: closed hand ,; lizard and | words: beats, handshape, loses, paper, resembling, rock paper scissors, rock-paper-scissors-lizard-spock, scissors, spock | labels: rock paper scissors
+noun en 1 1: ball | words: been, cricket, cricket ball, especially, has, new, not, softened, use | labels: informal, cricket
+noun en 1 1: crystal to | words: cb radio, control, frequency, radio, used | labels: CB radio, slang
+noun en 1 1: ball | words: cheap, golf, golf ball | labels: golf
+verb en 1 1: pelt; stone | words: rocks | labels: transitive
+verb en 2 1: move | words: back, back and forth, forth, gently | with: baby | labels: transitive, intransitive
+verb en 2 2: sway | words: body, s, stim | labels: intransitive, transitive
+verb en 2 1: to cause to shake or | words: sway, violently | labels: transitive
+verb en 2 1: sway | words: back, forth, tilt, violently | with: boat, rocked | labels: intransitive
+verb en 2 1: to be washed and panned | words: cradle, ore, pan, rocker, wash | labels: transitive, intransitive, of ore etc.
+verb en 2 1: disturb; distress; greatly | words: emotional, equilibrium, impact | with: rocked | labels: transitive
+verb en 2 1: to do well or to | words: do well, efficiency, high, operating | labels: intransitive
+verb en 2 1: to be very favourable or | words: excel, fantastic, skilful | with: chocolate | labels: intransitive, slang | opposite: stink, suck | same: bang, rule
+verb en 2 1: to make love to or | words: have sex, make love, sex | with: wanna | labels: slang, ambitransitive, euphemistic
+noun en 2 1: act; motion; sway | words: rocking
+noun en 3 1: style | words: 4, based, basic, bass, bass guitar, characterized, drum-beat, drums, electric, generally, guitar, keyboards, music, often, riff, riffs, usually, vocals | labels: music genre
+verb en 3 1: play | words: energy, enjoy, especially, lot, music, perform, skill | labels: intransitive
+verb en 3 1: thrill | words: especially, excite, music | labels: transitive
+verb en 3 1: to have people dancing and | words: enjoying, music | labels: intransitive
+verb en 3 1: to do something with excitement | words: skillfully, yet | with: need | labels: transitive
+verb en 3 1: wear; carry | words: carry off, clothing, etc, look, off, outfit, particular, piece, style, successfully | labels: transitive | same: sport
+noun en 4 1: distaff | labels: countable
+noun en 4 1: flax or | words: distaff, wool | labels: uncountable
+noun en 5 1:  | of: roc
+topics Flax
+= rocks
+sound en 0 /ɹɒks/ | 
+sound en 0 [ɹʷɒks] | RP
+sound en 0 [ɹʷɑks] | Midwestern US
+sound en 0 /ɹɑks/ | 
+sound en 0 [ɹʷɔks] | Australian
+noun en 0 1:  | of: rock | form: PLURAL
+noun en 0 1: money | labels: slang
+noun en 0 1: testicles | labels: vulgar, slang
+noun en 0 1: cocaine | words: crack, crack cocaine | labels: slang
+verb en 0 1:  | with: cradle, gently, baseball | of: rock | form: PRESENT
+topics Genitalia, Cocaine
+= rodent
+sound en 0 /ˈɹəʊdənt/ | RP
+sound en 0 /ˈɹoʊdənt/ | GA, CA
+sound en 0 /ˈɹəʉdənt/ | AU
+sound en 0 /ˈɹɐʉdənt/ | NZ
+noun en 0 1: mammal | words: are, characterized, continuously, down, gnaw, gnawing, grow, incisor, incisors, long, order, rodentia, worn | kinds: mammal, vertebrate, animal, organism, gnawer, critter, creature
+adjective en 0 1: gnawing; biting; corroding; applied to destructive variety of cancer or ulcer
+topics Rodents
+= rodents
+noun en 0 1:  | of: rodent | form: PLURAL
+= role
+sound en 0 /ɹəʊl/ | RP
+sound en 0 [ɹəʊɫ] | RP
+sound en 0 /ɹoʊl/ | GA, CA
+sound en 0 [ɹoʊɫ] | GA, CA
+sound en 0 /ɹol/ | GA, CA
+sound en 0 /ɹəʉl/ | AU
+sound en 0 [ɹəʉɫ] | AU
+sound en 0 [ɹɐʉɫ] | AU
+sound en 0 /ɹɐʉl/ | NZ
+sound en 0 [ɹɐʉɫ] | NZ
+sound en 0 /ɾol/ | Scotland
+sound en 0 /ɾoːl/ | Wales, non-toe-tow
+sound en 0 /roːl/ | Indic
+noun en 1 1: character or | words: actor, part, performer, played
+noun en 1 1: behaviour | words: expect, individual, society
+noun en 1 1: function | words: position
+noun en 1 1: designation | words: associated, denotes, knowledge, privileges, responsibilities, set, skills | same: capacity
+noun en 1 1: function | words: phrase, word | labels: grammar
+noun en 1 1: in the Raku programming language , a code | words: adding, akin, chain, class, classes, composition, element, inheritance, interface, used | labels: object-oriented
+= roll
+sound en 0 /ɹəʊl/ | RP
+sound en 0 [ɹɒʊɫ] | RP
+sound en 0 /ɹɒl/ | RP
+sound en 0 /ɹoʊl/ | GA, CA
+sound en 0 [ɹoʊɫ] | GA, CA
+sound en 0 /ɹol/ | GA, CA
+sound en 0 /ɹəʉl/ | AU
+sound en 0 [ɹɔʉ̯ɫ] | AU
+sound en 0 /ɹɔl/ | AU
+sound en 0 [ɹɔʉ̯ɫ] | AU
+sound en 0 /ɹɐʉl/ | NZ
+sound en 0 [ɹoʉɫ] | NZ
+sound en 0 /ɾol/ | Scotland
+sound en 0 /ɾoul/ | Wales, non-toe-tow
+sound en 0 /rol/ | Indic
+sound en 0 /rɔ(w)l/ | Indic
+verb en 1 1: revolve; move; impel | words: axis, forward, horizontal, motion, over and over, revolving, support, supporting, surface, turn, turning | with: tongue, off, deep, aisles, own | labels: ergative
+verb en 1 2: eyeballs | words: angle, eyeball, move, side, strongly, upward, upwards | with: tongue, off, deep, aisles, own | labels: ergative
+verb en 1 1: wrap; form | words: body, causing, cylindrical, round, spherical, turn | with: tongue, off, deep, aisles, own | labels: ergative
+verb en 1 1: bind; enwrap | words: bandage, involve, often, up, wind, winding | with: tongue, off, deep, aisles, own | labels: transitive
+verb en 1 1: drive | words: flow, impel, motion, onward, steady, wave, wave-like | with: tongue, off, deep, aisles, own, years | labels: ergative, sometimes, figurative
+verb en 1 1: pour | words: trickle | with: tongue, off, deep, aisles, own | labels: intransitive, of drops of liquid
+verb en 1 1: utter; utter | words: copiously, especially, forth, often, sound, sounding, words, — | with: tongue, off, deep, aisles, own | labels: ergative
+verb en 1 1: press | words: form, level, roller, rollers, spread | with: tongue, off, deep, aisles, own, pastry, rolls | labels: ergative
+verb en 1 1: move | words: rollers, upon, wheels | with: tongue, off, deep, aisles, own | labels: ergative
+verb en 1 1: tumble; to do somersault | words: gymnastics | with: tongue, off, deep, aisles, own | labels: intransitive
+verb en 1 1: sway | words: dance, especially, gyrate, music, rock, rock and roll, spin | with: tongue, off, deep, aisles, own | labels: intransitive
+verb en 1 1: leave | words: begin, journey, sometimes | with: tongue, off, deep, aisles, own | labels: chiefly, US, Canada, colloquial, intransitive
+verb en 1 2: compete | words: especially, vigor | with: tongue, off, deep, aisles, own | labels: chiefly, US, Canada, colloquial, intransitive
+verb en 1 2: walk; stroll | words: especially, idly, leisurely | with: tongue, off, deep, aisles, own | labels: chiefly, North America, colloquial, intransitive, US, Canada
+verb en 1 1: beat; sound | words: continuous, drum, rapid, strokes, upon | with: tongue, off, deep, aisles, own | labels: transitive
+verb en 1 1: apply; to bring parts | words: are, been, contact, equal, instant, line, manner, slipping, successive, such, surface | with: tongue, off, deep, aisles, own | labels: geometry
+verb en 1 1: turn; to be considered thoroughly | words: mind, s, thought, thoughts | with: tongue, off, deep, aisles, own | labels: ergative
+verb en 1 1: behave; adopt | words: certain, disposition, general, situation, toward, way | with: tongue, off, deep, aisles, own | labels: US, slang, intransitive
+verb en 1 1: throw | words: dice | with: tongue, off, deep, aisles, own | labels: dice, intransitive
+verb en 1 2: roll | words: dice, form, given, pattern, such, total | with: tongue, off, deep, aisles, own | labels: dice, transitive, intransitive
+verb en 1 2: create | words: character, determine, dice, especially, game, new, properties, role-playing, role-playing game, using | with: tongue, off, deep, aisles, own | labels: RPG, dice, intransitive
+verb en 1 2: generate | words: random, random number | with: tongue, off, deep, aisles, own | labels: computing, dice, intransitive
+verb en 1 1: perform | words: bit, bit shift, operation, shift, similar | with: tongue, off, deep, aisles, own | labels: programming
+verb en 1 1: rotate | words: axis, causing, compare, down, fore-and-aft, pitch, sides, up, yaw | with: tongue, off, deep, aisles, own | labels: intransitive, aviation, nautical, of an aircraft or vessel
+verb en 1 2: travel | words: sailing | with: tongue, off, deep, aisles, own | labels: intransitive, in folk songs, aviation, nautical, of an aircraft or vessel
+verb en 1 1: beat; assault | words: beat up, up | with: tongue, off, deep, aisles, own | labels: transitive
+verb en 1 1: betray | words: prosecution, secrets, testify | with: tongue, off, deep, aisles, own | labels: ergative, slang
+verb en 1 1: to be under influence | words: also, ecstasy, known, mdma, psychedelic, stimulant | with: tongue, off, deep, aisles, own | labels: slang, intransitive
+verb en 1 1: film | with: tongue, off, deep, aisles, own, cameras, are, time | labels: ambitransitive, of a camera
+verb en 1 1: slip | words: ball, defender, past | with: tongue, off, deep, aisles, own | labels: transitive, soccer
+verb en 1 1: to have rolling aspect | with: tongue, off, deep, aisles, own, hills, rolled | labels: intransitive
+verb en 1 1: to make loud or | words: heavy, noise, rumbling | with: tongue, off, deep, aisles, own | labels: intransitive
+verb en 1 1: utter | words: alveolar, trill | with: tongue, off, deep, aisles, own, languages | labels: transitive
+verb en 1 1: enrobe | words: prank, spectacle, toilet-paper | with: tongue, off, deep, aisles, own | labels: transitive, US
+verb en 1 1: create | words: customized, followed, often, s, version | with: tongue, off, deep, aisles, own | labels: transitive, programming
+verb en 1 1: engage | words: context, disciplines, grappling, jujitsu, sparring | with: tongue, off, deep, aisles, own | labels: transitive, martial arts
+verb en 1 1: load | words: cargo, freight, meant, ocean, onto, sail, vessel, was | with: tongue, off, deep, aisles, own | labels: intransitive, shipping
+verb en 1 1: briskly | words: arpeggiate, chord, motion, typically, upward | with: tongue, off, deep, aisles, own | labels: transitive, music
+verb en 1 1: drum | words: button, controller, depressed, face, fingers, game, hand, is, opposite, pressed, pushing, rapid, rapidly, reverse, s, succession, such | with: tongue, off, deep, aisles, own | labels: intransitive, video games
+verb en 1 1: rob | words: mug, steal | with: tongue, off, deep, aisles, own | labels: transitive, Australia, slang
+noun en 1 1: act or | words: being, result, rolled, rolling, state
+noun en 1 1: something | words: being, compact, formed, rolled, shape, up
+noun en 1 1: forward or; head; tumble | words: backward, going, gymnastics, head over heels, heels
+noun en 1 1: something | words: rolls
+noun en 1 2: cylinder to | words: break, clod, clods, heavy, used
+noun en 1 2: cylinders , | words: cylinder, formed, is, metal, mill, pressed, revolving, rollers, rolling, set, smoothed
+noun en 1 1: swagger or | words: gait, rolling
+noun en 1 1: heavy , | words: reverberatory, sound
+noun en 1 1: beating | words: distinguished, drum, ear, rapid, scarcely, strokes, uniform
+noun en 1 1: movement; equivalent | words: aircraft, alternate, axis, bow, called, causing, distinguished, down, fall, fore-and-aft, nautical, oscillating, pitch, pitching, rise, rotates, side, stern, up, vessel | labels: nautical, aviation
+noun en 1 1: measure or | words: axis, extent, fore-and-aft, rotates, side, vessel | labels: nautical
+noun en 1 1: angle | words: axis, longitudinal, rotation
+noun en 1 1: act | words: aircraft, axis, complete, instance, longitudinal, more, rolling, rotations, through
+noun en 1 1: act | words: dice, more, resulting, rolling, total
+noun en 1 1: streak | words: continuing, especially, gambling, luck, on a roll, winning
+noun en 1 1: match | words: dog, fighting, training
+noun en 1 1: act | words: assisted, being, canoe, capsized, exiting, has, instance, kayak, righting, watercraft | labels: US, paddlesport
+noun en 1 1: skill | words: assisted, being, canoe, capsized, exiting, has, kayak, righting, watercraft | labels: paddlesport
+noun en 1 1: instruments or | words: different, expiries, expiry, financial, financial instrument, involve, opposite, positions, transaction, transactions, various | labels: finance
+noun en 1 1: similar to | words: bit, bit shift, operation, shift | labels: programming
+noun en 1 1: deployment | words: 14-day | labels: firefighting
+noun en 2 1: that which is rolled up | words: roll up
+noun en 2 1: document; scroll | words: material, may, paper, parchment, piece, roll up, rolled, up, written
+noun en 2 1: official or; register; record | words: document, public
+noun en 2 1: catalogue or | words: kept, list, official, purposes
+noun en 2 1: preparation; g; flatbread , | words: comprising, e, etc, food, ingredients, leaf, lettuce, more, wrapped | labels: cooking | same: pinwheel, rollup, swirl
+noun en 2 1: wound | words: cloth, cylindrical, form, quantity
+noun en 2 1: twist | words: cylindrical, tobacco
+noun en 2 1: biscuit or; roll | words: also, bread, double, doubled, kind, often, raised, rolled, see, shortened, upon
+noun en 2 1: measure | words: contain, containing, dozen, five, parchment, parchments
+topics Foods, Rotation, Dances
+= rolled
+sound en 0 /ɹəʊld/ | RP
+sound en 0 /ɹoʊld/ | GenAm
+verb en 0 1:  | of: roll | form: PAST, PARTICIPLE
+= room
+sound en 0 /ɹʊm/ | RP
+sound en 0 /ɹuːm/ | RP
+sound en 0 /ɹɵm/ | SSB
+sound en 0 /ɹʉwm/ | SSB
+sound en 0 /ɹum/ | GA
+sound en 0 /ɾʉm/ | Scotland
+sound en 0 /ɻʉm/ | NI
+sound en 0 /ɹʊm/ | New England, Tidewater, Ottawa Valley
+noun en 1 1: space | words: activity, carry, out | labels: uncountable
+noun en 1 1: opportunity or | words: scope | labels: uncountable, figuratively
+noun en 1 1: part | words: building, ceiling, enclosed, floor, separate, walls | labels: countable
+noun en 1 1: bedroom | words: s | labels: countable, with possessive
+noun en 1 1: set; lodgings | words: inhabited, rooms, s | labels: in the plural
+noun en 1 1: people | labels: usually, in the singular, metonymy
+noun en 1 1: sufficient to | words: furnish, furniture, quantity
+noun en 1 1: room | words: chat, chat room, irc | labels: Internet, countable
+noun en 1 1: space | words: frame, s, ship, timbers | labels: nautical
+noun en 1 1: area | words: coal, coal mine, working | labels: mining
+noun en 1 1: cave | words: is, passage, portion, wider | labels: caving
+noun en 1 1: place; office; rank; post , | words: former, occupant, position, society, sometimes, vacated
+verb en 1 1: reside | words: boarder, especially, tenant | labels: intransitive
+verb en 1 1: assign; allocate | labels: transitive
+adverb en 3 1: off from wind | labels: nautical
+noun en 4 1:  | of: roum
+topics Rooms
+= rope
+sound en 0 /ɹəʊp/ | RP
+sound en 0 /ɹoʊp/ | GA
+sound en 0 /ɹəʉp/ | AU
+sound en 0 /ɹɐʉp/ | NZ
+sound en 0 /ɾop/ | Scotland
+sound en 0 /ɾoːp/ | Wales, non-toe-tow
+noun en 1 1: strings , | words: are, cordage, form, line, metal, monofilaments, strand, strands, string, stronger, thick, together, twisted, wires, yarn | labels: uncountable | same: twine, line, cord
+noun en 1 1: length of such | words: individual, material | labels: countable
+noun en 1 1: strand | words: cohesive
+noun en 1 1: drive | words: hard, line, line drive | labels: baseball
+noun en 1 1: long segment | words: clay, either, extrude, extruded, formed, hand, soft, thin | labels: ceramics
+noun en 1 1: structure | words: character, concatenation, concatenation tree, data, data structure, leaf, represents, resembling, string, tree, using | labels: data structure | same: cord
+noun en 1 1: consisting | words: attached, chaff, chutes, dropped, foil, interfere, kind, material, paper, radar, strips | labels: military, uncountable
+noun en 1 1: unit | words: covered, distance, equivalent, flying, god, miles, months, second | labels: Jainism | same: rajju, infinitude
+noun en 1 1: necklace | words: least, length, meter | labels: jewelry
+noun en 1 1: cordage | words: diameter, inch, least, length, such | labels: nautical
+noun en 1 1: rohypnol | labels: slang
+noun en 1 1: ejaculated | words: being, ejaculate, semen | labels: slang, usually, in plural
+noun en 1 1: death | words: hanging | labels: with "the"
+noun en 1 1: apparatus , | words: contestant, contestants, currently, limited, not, senior, tournament, tournaments, use, world-wide | labels: rhythmic gymnastics, countable
+noun en 1 2: program | words: apparatus, apparatus program | labels: rhythmic gymnastics, metonymically, countable
+verb en 2 1: tie | with: robber, roped | labels: transitive
+verb en 2 1: throw | words: around, cable, e, etc, g, lasso, similar, wire | with: cowboy, roped | labels: transitive
+verb en 2 1: climb | words: means, ropes | labels: intransitive
+verb en 2 1: to be formed into rope; draw | words: extend, filament, out, thread | labels: intransitive
+verb en 2 1: pull | words: horse, is, prevent, race, restrain, riding, winning | labels: transitive
+verb en 2 1: commit | words: black pill, commit suicide, incident, manosphere, particularly, psl, ropefuel, suicide | labels: manosphere, PSL, black pill, originally, incel slang, intransitive
+noun en 3 1: small intestines | words: small intestine | labels: in the plural
+topics Fibers, Incel community, Suicide
+= ropes
+sound en 0 /ɹoʊps/ | GA
+sound en 0 /ɹəʊps/ | RP
+noun en 0 1:  | of: rope | form: PLURAL
+noun en 0 1: skills | words: basic, job | labels: in the plural, with the
+verb en 0 1:  | of: rope | form: PRESENT
+= rose
+sound en 1 /ɹəʊz/ | RP
+sound en 1 [ɹ̠ʷəʊz̥] | RP
+sound en 1 /ɹoʊz/ | US
+sound en 1 [ɻʷö̞ʊz̥] | US
+sound en 1 /ɾoz/ | Scotland
+sound en 1 [ɾoːz] | Scotland
+sound en 1 /ɾoːz/ | Wales, non-toe-tow
+noun en 1 1: shrub | words: flower, genus, pink, red, rosa, white, yellow
+noun en 1 1: flower | words: plant
+noun en 1 1: plant or | words: family, rosaceae, species
+noun en 1 1: something | words: compass, compass rose, flower, resembling, such
+noun en 1 1: bouquet | words: bouquet of circles, circles | labels: math
+noun en 1 1: flower | words: barbs, circular, depicted, petals, seed, usually | labels: heraldiccharge
+noun en 1 1: tincture | words: canadian, corresponding, heraldry, nontraditional, pink | labels: heraldry
+noun en 1 1: pink color | words: flowers, purple, purplish-red, red | labels: countable, uncountable
+noun en 1 1: nozzle | words: can, hose, round, sprinkling
+noun en 1 1: base | words: ceiling, chandelier, circular, fitting, is, light, socket, suspended, usually
+noun en 1 1: any of various , | words: butterflies, genus, large, pachliopta, papilionid, red-bodied
+noun en 1 1: graphs | words: flower-like, graph, polar, sinusoid, sinusoids, square, squares, various | labels: mathematics
+noun en 1 1: graph | words: only, vertex | labels: mathematics, graph theory
+noun en 1 1: piece | words: can, chess, circular, fairy, fairy chess, knight, moves, path | labels: chess
+noun en 1 1: toy | words: sex, sex toy, shaped, type
+verb en 1 1: to make rose-colored; redden | words: flush | labels: poetic, transitive
+verb en 1 1: perfume | words: roses | labels: poetic, transitive
+adjective en 1 1: having purplish-red or pink color; rosy
+verb en 2 1:  | of: rise | form: PAST
+noun en 3 1:  | of: rosé
+topics Pinks, Rosiculture, Roses, Swallowtails
+= roses
+sound en 0 /ˈɹəʊzɪz/ | RP
+sound en 0 /ˈɹoʊzɪz/ | GA
+noun en 0 1:  | of: rose | form: PLURAL
+verb en 0 1:  | of: rose | form: PRESENT
+= rotate
+sound en 0 /ɹəʊˈteɪt/ | RP
+sound en 0 /ɹəˈteɪt/ | RP
+sound en 0 /ˈɹoʊ.teɪt/ | GA
+sound en 0 /roˈʈeʈ/ | North India
+sound en 0 [ɾoː.ʈeːʈ] | North India
+sound en 0 /rɵˈʈeʈ/ | South India
+sound en 0 [ɾö.ʈeːʈ] | South India
+verb en 0 1: spin | words: revolve, turn | with: earth | labels: intransitive
+verb en 0 1: advance; to take turns | words: sequence, take turns, through | with: shifts | labels: intransitive
+verb en 0 1: lift | words: just, liftoff, nose, prior, takeoff | with: aircraft, rotates | labels: intransitive, of aircraft
+verb en 0 1: spin | words: revolve, turn | with: dial | labels: transitive
+verb en 0 1: advance; allocate | words: deploy, sequence, through, turns | labels: transitive
+verb en 0 1: replace | words: first, front, materials, newer, older, ones, place, used | labels: transitive
+verb en 0 1: grow | words: certain, crops, order, plant | labels: transitive
+verb en 0 1: perform | words: also, bit, bitwise, cycle, cycling, endmost, operation, shift, side | labels: programming
+adjective en 0 1: having parts spreading out like wheel; wheel-shaped
+noun en 0 1: operation | words: also, bit, bitwise, cycle, cycling, endmost, shift, side | labels: programming | same: rotation
+topics Rotation
+= roughly
+sound en 0 /ˈɹʌf.li/ | UK, US
+adverb en 0 1: in rough manner; without kindness softness or gentleness | same: harshly, rudely, severely, austerely
+adverb en 0 1: unevenly or irregularly
+adverb en 0 1: without precision or exactness; imprecisely but close to in quantity or amount; approximately
+= round
+sound en 0 /ˈɹaʊ̯nd/ | RP
+sound en 0 /ɹʊnd/ | Northumbria
+sound en 0 /ɹuːnd/ | Northumbria
+sound en 0 /ˈɹaʊ̯nd/ | GA, CA
+sound en 0 /ˈɹæʊ̯nd/ | Southern US, Midland US, Mid-Atlantic US, NYC, AU, NZ, [[w:Fronting (sound change) /aʊ̯/-fronting]]
+sound en 0 /ˈɹaːnd/ | Pittsburgh, ZA, [[w:monophthongization /aʊ̯/-monophthongization]]
+adjective en 1 1: of shape | labels: physical
+adjective en 1 2: circular or cylindrical; having circular cross-section in direction | labels: physical
+adjective en 1 2: spherical; shaped like ball; having circular cross-section in more than direction | labels: physical
+adjective en 1 2: loosely or approximately circular | labels: physical
+adjective en 1 1: whole not lacking
+adjective en 1 1: convenient for rounding numbers to; for example ending in | words: number, zero | labels: of a number
+adjective en 1 1: pronounced with lips drawn together; rounded | words: pronounce | labels: phonetics
+adjective en 1 1: outspoken; plain and direct; unreserved; not mincing words | words: mince words
+adjective en 1 1: finished; polished; not defective or abrupt; said of authors or writing style
+adjective en 1 1: large in magnitude
+adjective en 1 1: well-written and well-characterized; complex and reminiscent of real person | words: characterization | labels: authorship, of a fictional character | opposite: flat
+adjective en 1 1: vaulted | labels: architecture
+adjective en 1 1: returning to starting point
+noun en 1 1: spherical object | words: circular, part
+noun en 1 1: circular or | words: repetitious, route
+noun en 1 1: outburst | words: event, general, group, people
+noun en 1 1: song | words: different, groups, is, people, starting, subset, sung, time | labels: countable, music
+noun en 1 1: serving; portion of something | words: group, person
+noun en 1 1: portion or | words: dose, individual, medicine, single
+noun en 1 1: slice of bread | labels: UK
+noun en 1 1: sandwich | words: bread, filling, full, slices
+noun en 1 1: long-bristled , | words: acrylic, circular-headed, oil, paintbrush, painting, used | labels: art
+noun en 1 1: cartridge ,; referring to; shot and | words: ammunition, ball, bullet, compare, firearm, individual, originally, projectile, round shot, smoothbore, solid, solid shot, spherical
+noun en 1 1: segments | words: being, boxing, compete, contestants, event, match, pre-determined, signaled, specified, sport, stop, such, time, total, wrestling | labels: sports
+noun en 1 1: stage , | words: events, game, level, set
+noun en 1 2: stage | words: competition | labels: sports
+noun en 1 2: in some sports , e; g; golf or; course | words: around, complete, showjumping, way | labels: sports
+noun en 1 2: stage or | words: game, level | labels: video games
+noun en 1 2: play | words: deal | labels: cards
+noun en 1 1: relief or | words: added, appearance, cut, edge, edges, especially, finished, outside, rounded, sharp, soften | labels: engineering, drafting, CAD | opposite: fillet
+noun en 1 1: strip | words: circular, covers, crevice, decorative, edge, face, gap, material, purposes, sanitary, security
+noun en 1 1: hindquarters; round | words: beef, bovine, round of beef | labels: butchery
+noun en 1 1: crosspiece | words: braces, chair, joins, legs
+noun en 1 1: series; series; cycle; revolution | words: began, changes, continuance, ending, events, periodical, recurring, where
+noun en 1 1: course | words: action, circle, conduct, performed, persons, seated, turn
+noun en 1 1: series | words: duties, must, performed, repeated, tasks, then, turn | same: routine
+noun en 1 1: dance | words: circular
+noun en 1 1: rotation ,; succession | words: office
+noun en 1 1: discharge | words: body, firearms, fires, general, once, soldier, troops
+noun en 1 1: assembly; group; circle
+noun en 1 1: vessel | words: brewer, bunghole, concluded, escaping, fermentation, is, s, through, yeast
+noun en 1 1: round-top | labels: nautical
+preposition en 1 1:  | labels: used postpositively | of: around
+adverb en 1 1:  | of: around
+verb en 1 1: shape | words: curve | labels: transitive
+verb en 1 1: to become shaped into | words: curve | labels: intransitive
+verb en 1 1: finish; complete; fill | words: also, out, round out, see | labels: with "out"
+verb en 1 1: approximate (number number) | words: also, close, closest, decimal, down, especially, etc, hundreds, round down, round up, see, thousands, up, whole | labels: transitive, intransitive
+verb en 1 1: turn | words: boundary, past | labels: transitive
+verb en 1 1: turn | words: attack, used | labels: intransitive
+verb en 1 1: advance | words: home, home plate, plate | labels: transitive, baseball
+verb en 1 1: to go round , pass | words: go round, past | labels: transitive
+verb en 1 1: encircle; encompass | same: surround
+verb en 1 1: grow | words: attain, completeness, full, fullness, hence, perfection
+verb en 1 1: to do ward rounds | words: ward round | labels: medicine, colloquial
+topics Cuts of meat, Drinking, Geometry
+= route
+sound en 0 /ɹuːt/ | RP, Ireland
+sound en 0 /ɹʉwt/ | SSB
+sound en 0 /ɹʉːt/ | AuE
+sound en 0 /ɹut/ | GA, Canada
+sound en 0 /ɾuːt/ | Wales
+sound en 0 /ɾʉt/ | Scotland
+sound en 0 /ɻʉt/ | Northern Ireland
+sound en 0 /ɹaʊt/ | GA
+sound en 0 /ɹʌʊt/ | Canada
+noun en 1 1: course or | words: is, passed, traveled, way
+noun en 1 1: itinerary | words: delivery, followed, passenger, path, regular, stops, such, transportation
+noun en 1 1: road; highway | words: often, path, specifically
+noun en 1 1: methods or | words: approach, approaches, doing, method, multiple | labels: figuratively
+noun en 1 1: entry | words: data, how, receives, router, specific, tells, transmit | labels: computing
+noun en 1 1: race | words: longer, mile | labels: horse racing
+noun en 1 1: path | words: been, conflicting, has, locked, movements, passage, place, prevent, railway, secured, signalling, system, taking, train | labels: rail transport
+verb en 1 1: direct | words: along, course, divert, particular | labels: transitive
+verb en 1 1: connect | words: area, forming, internet, local, local area network, networks, thereby | labels: Internet
+verb en 1 1: send | words: information, router, through | labels: computing, transitive
+verb en 2 1:  | of: root
+topics Roads
+= routine
+sound en 0 /ɹuːˈtiːn/ | RP
+sound en 0 /ɹuˈtin/ | GA
+noun en 0 1: course; procedure | words: action, follow, followed, regular, regularly, standard | same: habit, wont, ritual
+noun en 0 1: set | words: mechanical, mechanically, normal, often, performed, procedures | same: rut
+noun en 0 1: act | words: entertainer, piece, s, set, set piece
+noun en 0 1: performance , | words: apparatus, execution, gymnastics | labels: gymnastics, rhythmic gymnastics | same: composition
+noun en 0 1: set; subroutine | words: design, designed, instruction, instructions, perform, specific, task | labels: programming | same: function, procedure, subroutine
+adjective en 0 1: according to established procedure | same: by the book, conventional, traditional
+adjective en 0 1: habitual | same: general, regular, usual
+adjective en 0 1: with nothing to distinguish it from others | same: customary, mundane, typical
+adjective en 0 1: boringly predictable monotonous and unchanging
+= row
+sound en 1 /ɹəʊ/ | 
+sound en 1 /ɹoʊ/ | 
+sound en 1 /ɾo/ | Scotland
+sound en 1 /ɾou/ | Wales, non-toe-tow
+sound en 1 /rɑː/ | Northumbrian
+sound en 3 /ɹaʊ/ | 
+noun en 1 1: line | words: etc, garden, objects, often, plants, regularly, seats, spaced, such, theatre, vegetable
+noun en 1 2: specifically ,; also , | words: building, line, street
+noun en 1 1: line; going from | words: bottom, column, entries, entry, etc, horizontal, left, opposed, right, table, top | opposite: column
+noun en 1 1:  | labels: slang, chiefly in the plural | of: cornrow
+verb en 2 1: propel | words: boat, craft, oar, oars, using, water | labels: transitive, intransitive, nautical | same: paddle
+verb en 2 1: transport | words: boat, oars, propelled | labels: transitive
+verb en 2 1: to be moved by oars | with: boat, rows | labels: intransitive
+noun en 2 1: act or | words: instance, rowing
+noun en 2 1: movements | words: arms, back, exercise, motion, performed, pull, pulling, similar, thematically, towards | labels: weightlifting
+noun en 3 1: argument | words: noisy | labels: UK | same: argument, disturbance, fight, fracas, quarrel, shouting match, slanging match
+noun en 3 1: noise | words: continual, loud | labels: UK | same: din, racket
+verb en 3 1: argue | words: noisily | labels: intransitive | same: argue, fight
+topics Conflict, Sounds
+= rows
+sound en 1 /ɹoʊz/ | GA
+sound en 1 /ɹəʊz/ | RP
+sound en 2 /ɹaʊz/ | 
+noun en 1 1:  | of: row | form: PLURAL
+verb en 2 1:  | of: row | form: PRESENT
+= royal
+sound en 0 /ˈɹɔɪ̯.əl/ | 
+sound en 0 [ˈɹʷɔɪ̯.əl] | 
+sound en 0 [ˈɹʷɔɪ̯.l̩] | 
+sound en 0 /ˈɹɔ.jəl/ | Southern US, Appalachian
+sound en 0 [ˈɹʷɔ.jəl] | Southern US, Appalachian
+sound en 0 [ˈɹʷɔ.jl̩] | Southern US, Appalachian
+adjective en 0 1: of or relating to monarch or family
+adjective en 0 1: having air or demeanour of monarch; illustrious; magnanimous; of more than common size or excellence
+adjective en 0 1: in large sailing ships of mast right above | words: sails, topgallant | labels: nautical
+adjective en 0 1: free-for-all especially involving multiple combatants | words: combatant | labels: boxing, military
+adjective en 0 1: used as intensifier | labels: informal
+adjective en 0 1: describing piece which if captured results in loss | words: game | labels: chess
+noun en 0 1: person; member of a family | words: royal family | labels: somewhat, informal, often capitalised
+noun en 0 1: size | words: 20, 25, inch, inches, measuring, paper, printing, standard | labels: paper, printing
+noun en 0 1: size | words: 19, 24, inch, inches, measuring, paper, standard, writing, writing paper | labels: paper
+noun en 0 1: butterflies | words: lycaenid, various
+noun en 0 1: tine | words: antler, beam, fourth, s
+noun en 0 1: stag | words: antler, points
+noun en 0 1: in large sailing ships , square sail over | words: topgallant | labels: nautical, sailing
+noun en 0 1: old coin , | words: english, gold, rial
+noun en 0 1: small mortar | labels: military
+noun en 0 1: in auction bridge , a royal spade | words: auction bridge, royal spade | labels: card games
+noun en 0 1: tuft | words: beard, lip, lower | same: imperial
+noun en 0 1: rung | words: bell, bells, changes | labels: campanology
+topics Gossamer-winged butterflies, Monarchy, Paper sizes, Beards
+= rub
+sound en 0 /ɹʌb/ | RP, US
+sound en 0 /ɹʊb/ | Northern England, Ireland
+noun en 0 1: act | words: rubbing
+noun en 0 1: difficulty or | words: problem
+noun en 0 1: in the game of crown green bowls , | words: bowl, course, crown green bowls, diverted, is, normal, obstacle
+noun en 0 1: substance | words: applied, designed, rubbing
+noun en 0 2: mixture | words: applied, barbecue, barbecued, is, meat, spice, spices
+noun en 0 1: loan | labels: UK, naval, slang
+verb en 0 1: move (object) | words: area, contact, friction, maintaining, pressure | labels: transitive
+verb en 0 1: to be rubbed against something | with: shoes, are, beginning | labels: intransitive
+verb en 0 1: spread; smear | words: substance, thinly | with: meat, rubbed, spices, barbecuing | labels: transitive
+verb en 0 1: scour; burnish; polish; brighten | words: cleanse, often, up | with: silver
+verb en 0 1: hinder; cross; thwart
+verb en 0 1: touch | words: bowl, jack | labels: transitive, bowls
+= rude
+sound en 0 /ɹuːd/ | RP
+sound en 0 /ɹʉwd/ | SSB
+sound en 0 /ɾɪʊd/ | Wales
+sound en 0 /ɾʉd/ | Scotland
+sound en 0 /ɻʉd/ | NI
+sound en 0 /ɹud/ | GA, CA
+sound en 0 /ɹʉːd/ | AU, NZ
+adjective en 0 1: lacking in refinement or civility; bad-mannered; discourteous
+adjective en 0 1: lacking refinement or skill; untaught; ignorant; raw
+adjective en 0 1: violent; abrupt; turbulent
+adjective en 0 1: somewhat obscene pornographic offensive
+adjective en 0 1: undeveloped unskilled inelegant
+adjective en 0 1: hearty vigorous; found particularly in phrase rude health | words: rude health
+adjective en 0 1: crudely made; primitive
+topics Personality
+= rule
+sound en 0 /ɹuːl/ | RP
+sound en 0 /ɹʉwl/ | SSB
+sound en 0 [ɹʊwl] | SSB
+sound en 0 /ɹoːl/ | fool-fall
+sound en 0 /ɹul/ | GA, CA
+sound en 0 /ɹʉːl/ | AU, NZ
+sound en 0 [ɹuːl] | AU, NZ
+sound en 0 /ɹɪu̯l/ | Welsh
+sound en 0 /ɾʉl/ | Scotland
+sound en 0 /ɻʉl/ | NI
+noun en 1 1: regulation , | words: guideline, law
+noun en 1 1: principle | words: regulating
+noun en 1 1: act; administration; government; empire | words: authority, control, law, ruling | labels: uncountable
+noun en 1 1: condition or | words: affairs, normal, state, state of affairs
+noun en 1 1: order | words: action, courts, made, parties, practice, regulating, suit | labels: legal
+noun en 1 1: method | words: certain, determinate, operation, performing, prescribed, producing, result | labels: math
+noun en 1 1: ruler; device | words: measure, measuring, straightedge
+noun en 1 1: line , | words: continuous, especially, guide, lying, made, mark, paper, pen, straight, write
+verb en 2 1: regulate | words: charge, decisions, reign | labels: transitive, stative
+verb en 2 1: excel | with: game | labels: slang, intransitive, stative | opposite: stink, suck | same: rock
+verb en 2 1: decide | words: judicially | labels: intransitive | same: hold
+verb en 2 1: establish; fix | words: common, consent, general, practice, settle, universal | labels: transitive
+verb en 2 1: mark | words: line, lines, paper, rules | labels: transitive
+= ruler
+sound en 0 /ˈɹuːlə/ | RP
+sound en 0 /ˈɹuː.lə/ | 
+sound en 0 [ɹʉwlə] | 
+sound en 0 /ˈɹuːl.ə/ | 
+sound en 0 [ɹʊwlə] | 
+sound en 0 /ˈɹulɚ/ | GenAm
+sound en 0 /ˈɾʉləɾ/ | Scotland
+sound en 0 /ˈɾɪulə/ | Wales
+sound en 0 /ˈɹʉləɹ/ | Northern Ireland
+noun en 0 1: flat ,; straightedge | words: device, drawing, graduation, graduations, marking, markings, measurement, measuring, rectangular, rigid, unit, usually | same: rule | kinds: straightedge
+noun en 0 1: person; someone | words: controlling, dominion, exercises, govern, governs, others, power, rule
+verb en 0 1: beat (school) | words: punishment, traditional | labels: transitive
+topics Government, People, Measuring instruments, Stationery
+= rumble
+sound en 0 /ˈɹʌmb(ə)l/ | Southern England, US
+sound en 0 /ˈɹɐmb(ə)l/ | AU, NZ
+sound en 0 /ˈɹʊmb(ə)l/ | Northern England
+sound en 0 /ˈɾʌmb(ə)l/ | Scotland, Wales
+noun en 0 1: low , | words: continuous, heavy, hungry, sound, stomach, such, thunder
+noun en 0 1: fight or | words: brawl, street | labels: slang
+noun en 0 1: cask or | words: against, are, articles, box, friction, polished, rotating, small, smoothed
+verb en 0 1: to make low , | words: continuous, heavy, sound | labels: intransitive | same: grumble
+verb en 0 1: discover | words: behaviour, deceitful, underhanded | labels: transitive
+verb en 0 1: move | words: making, noise, rumbling | labels: intransitive
+verb en 0 1: fight; brawl | labels: slang, intransitive
+verb en 0 1: provide | words: feedback, game controller, haptic, vibrate, vibrating | labels: video games, intransitive, of a game controller
+verb en 0 1: to cause to pass through | words: machine, polish, polishing | labels: transitive
+interjection en 0 1: onomatopoeia describing rumbling noise
+topics Sounds, Violence
+= rumbling
+adjective en 0 1: deep and slow-sounding | words: deep-
+noun en 0 1: sound | words: complaint, discontent, muted, often, plural, used
+noun en 0 1: noise | words: deep, low
+verb en 0 1:  | of: rumble | form: ING
+topics Sounds
+= ruminant
+sound en 0 /ˈɹuːmɪnənt/ | 
+adjective en 0 1: chewing cud
+adjective en 0 1: pondering; ruminative | words: ponder
+noun en 0 1: mammal | words: artiodactyl, cattle, chews, cud, deer, ruminantia, suborder, such, ungulate
+topics Even-toed ungulates
+= run
+sound en 0 /ɹʌn/ | GA, RP
+sound en 0 /ɹʊn/ | North England, Ireland
+sound en 0 /ɾʌn/ | Scotland, Wales
+verb en 0 1: move | words: swiftly
+verb en 0 2: move | words: alternately, either, feet, foot, forward, jump, making, off, quickly, short, two, upon | labels: intransitive
+verb en 0 2: to go at fast; move | words: pace, quickly | labels: intransitive
+verb en 0 2: cover | words: course, distance, running | labels: transitive
+verb en 0 2: complete (time) | words: course, event, given, running | labels: transitive
+verb en 0 2: move | words: briskly, etc, motion, rolling, sliding, smoothly, sweeping | labels: intransitive
+verb en 0 2: to cause to move quickly | words: lightly | with: fingers, through, flag | labels: transitive
+verb en 0 2: compete | words: race | labels: transitive, intransitive
+verb en 0 2: transport | words: brisk, notionally, pace | labels: transitive
+verb en 0 2: travel | words: route, transportation | labels: transitive, intransitive
+verb en 0 2: to cause to travel | words: route, vehicle | labels: transitive
+verb en 0 2: transit (river) | words: length, rafting, whitewater, whitewater rafting | labels: transitive
+verb en 0 2: fish | words: migrate, spawning | labels: intransitive
+verb en 0 2: carry | words: down, field, football, kicking, opposed, passing | labels: American football, transitive, intransitive
+verb en 0 2: flee | words: danger, help, towards | labels: intransitive
+verb en 0 2: pass | words: duty, right, right of way, sign, signal, stop, stop sign, typically, way, yield | labels: figurative, transitive
+verb en 0 2: juggle | words: continuously, opposed, pattern, quickly, starting, stopping | labels: transitive, juggling, colloquial
+verb en 0 1: flow
+verb en 0 2: liquid | words: current, electric, electric current, flow | with: blood, current | labels: intransitive
+verb en 0 2: move | words: quickly, spread | labels: intransitive, figuratively
+verb en 0 2: object | words: flow, flowing, liquid | with: nose, hose | labels: intransitive
+verb en 0 2: to make liquid or | words: current, electric, flow, object | labels: transitive
+verb en 0 2: to become liquid; melt | labels: intransitive
+verb en 0 2: leak; bleed | words: dye, especially, fashion, paint, spread, undesirable, used | labels: intransitive
+verb en 0 2: fuse; shape; mould; cast | with: bullets
+verb en 0 1: sail | words: close-hauled, distinction, reach, sailing, wind | labels: nautical, of a vessel
+verb en 0 1: control; to be in charge of | words: manage | labels: transitive
+verb en 0 1: to be candidate in | words: election | labels: intransitive
+verb en 0 1: to make participate in certain | words: competitions, kinds
+verb en 0 2: to make enter race | labels: transitive
+verb en 0 2: to make stand in | words: election | labels: transitive
+verb en 0 1: exert; proceed | words: activity, continuous
+verb en 0 1: to be presented in | words: media, present | labels: intransitive
+verb en 0 1: print | words: broadcast, media | labels: transitive
+verb en 0 1: smuggle | words: goods, illegal | labels: transitive
+verb en 0 1: sort | words: control, large, produce, quality, quality control, through, volume | labels: transitive, agriculture
+verb en 0 1: extend | words: dynamically, persist, space, statically, through, time
+verb en 0 2: extend | words: measure, often, phrase, range, space, through | with: border, leash, along | labels: intransitive
+verb en 0 2: extend | words: continue, last, measure, phrase, time, usually | with: contract, through, meeting, book, speech, … | labels: intransitive
+verb en 0 2: to make extend in space | labels: transitive
+verb en 0 2: machine | words: computer, including, normally, operate, operating, program, work | with: car, stopped, buses | labels: intransitive
+verb en 0 2: to make machine operate | with: engine | labels: transitive
+verb en 0 1: execute | words: carry, carry out, out, plan, procedure, program | with: will | labels: transitive
+verb en 0 1: pass | words: conversation, quickly, thought
+verb en 0 1: to become different in | words: mentioned, usually, way, worse | labels: copulative
+verb en 0 1: cost | words: amount, money | labels: transitive
+verb en 0 1: stitches | words: clothing, stitched, unravel | with: stocking | labels: intransitive
+verb en 0 1: to cause stitched clothing to | words: unravel | labels: transitive
+verb en 0 1: pursue; carry | words: contemplation, thought
+verb en 0 1: to cause to enter; thrust
+verb en 0 1: drive; to cause , or permit | words: force
+verb en 0 1: to cause to be drawn; mark; indicate; determine | words: out | with: line
+verb en 0 1: encounter | words: danger, incur, risk | labels: transitive
+verb en 0 1: sew | words: continuous, generally, line, material, needle, passing, same, seam, series, stitches, taking, through, time
+verb en 0 1: control | words: card, game, precedence
+verb en 0 1: to be in form thus | words: combination, words
+verb en 0 1: to have growth or development | with: boys, girls
+verb en 0 1: tend; incline | words: consequence, effect
+verb en 0 1: to have legal course; to be attached; continue; follow | words: company, effect, force, operation | with: certain, covenants
+verb en 0 1: encounter | words: bad, fate, misfortune, particular, suffer, usually
+verb en 0 1: strike (ball) | words: along, approaching, ground, hole, such, way | labels: golf
+verb en 0 1: eject | words: game, match | labels: sports, especially, baseball
+verb en 0 1: press | words: bank, demands, etc, immediate, payment
+verb en 0 1: play | words: basketball, pickup, usually | labels: basketball, slang
+noun en 0 1: act or | words: feet, instance, moving, rapidly, running, using
+noun en 0 1: act or; dash or | words: errand, hurry, hurrying, instance, place, trip
+noun en 0 1: trip | words: pleasure
+noun en 0 1: flight , | words: flee, fleeing, instance, period
+noun en 0 1: migration | words: fish
+noun en 0 1: group | words: ascend, fish, migrate, purpose, river, spawning | labels: collective
+noun en 0 1: figurative path | words: course, literal, movement, relating
+noun en 0 2: trip or | words: regular, route
+noun en 0 2: route while | words: running, skiing, taken
+noun en 0 2: hill | words: bobsledding, down, single, skiing, trip | labels: skiing, bobsledding
+noun en 0 2: distance | words: sailed, ship
+noun en 0 2: voyage
+noun en 0 2: trial
+noun en 0 2: execution | words: model, program | labels: maths, computing
+noun en 0 2: playthrough ,; session | words: attempted, play | labels: video games, speedrunning
+noun en 0 1: use | words: unrestricted
+noun en 0 1: enclosure; track or | words: along, animal, can, path, travel
+noun en 0 1: landholding | words: farm, farming, operate, operated, runholder, rural, sheep, usually | labels: Australia, New Zealand
+noun en 0 1: state; currency; popularity | words: being, current
+noun en 0 1: something | words: continuous, sequential
+noun en 0 2: period; period | words: continuing, continuous, marked, time, trend
+noun en 0 2: series | words: game, successful, tries, were
+noun en 0 2: quantity | words: factory, production, such
+noun en 0 2: period | words: etc, film, play, series, showing, tv
+noun en 0 2: period | words: daily, drug, extended, use, usually | labels: slang
+noun en 0 2: sequence | words: card, cards, game, suit | labels: card games
+noun en 0 2: passage | words: along, especially, music, rapid, scale | labels: music
+noun en 0 1: flow; leak | words: liquid
+noun en 0 1: small creek or | words: branch, brook, part, thereof | labels: chiefly, eastern, North Midland US, especially, Ohio, Pennsylvania, West Virginia | opposite: rise, riser
+noun en 0 1: pace , | words: faster, quick, walk
+noun en 0 2: fast gallop | labels: of horses
+noun en 0 1: series | words: bank, characterised, demands, especially, financial, great, institution, sudden, withdrawals | labels: banking
+noun en 0 1: large demand | words: sudden
+noun en 0 1: dimensions or | words: horizontal, surfaces, various
+noun en 0 2: top | words: also, called, opposed, rise, staircase, step, tread
+noun en 0 2: set | words: horizontal, length, stairs
+noun en 0 2: dimension | words: horizontal, slope | labels: construction
+noun en 0 1: standard or | words: category, group, unexceptional
+noun en 0 1: in sports
+noun en 0 2: stretch when | words: heavily, outscores, team | labels: basketball
+noun en 0 2: game | words: basketball, pickup, usually | labels: basketball, slang
+noun en 0 2: score when; act | words: base, bases, legally, runner, scoring, touches | labels: baseball
+noun en 0 2: act; point | words: passing, scored, wicket | labels: cricket
+noun en 0 2: play | words: running | labels: American football
+noun en 0 2: movement to | words: ball, communicated, golf, running | labels: golf
+noun en 0 2: travels | words: ball, distance, ground, stroke, touching | labels: golf
+noun en 0 1: distance | words: bit, drilled, drilling, oil
+noun en 0 1: line | words: knit, nylon, particularly, stitches, stocking, unravelled
+noun en 0 1: stern | words: begins, body, curve, inward, ship, underwater, upward, where | labels: nautical
+noun en 0 1: distance to; also , | words: carried, direction, drift, either, formation, horizontal, licence, may, mine, nature, ore, proprietor, substance, takes, vein | labels: mining | opposite: rise
+noun en 0 1: pair or | words: millstone, millstones, set
+noun en 0 1: gait while; way | words: one’s, running, runs
+adjective en 0 1: in liquid state; melted or molten
+adjective en 0 1: cast in mould
+adjective en 0 1: exhausted; depleted | words: deplete, exhaust
+adjective en 0 1: travelled migrated; having made migration or spawning run | labels: of a, fish
+adjective en 0 1: smuggled
+verb en 0 1:  | of: rin | form: PARTICIPLE
+topics Collectives, Fish, Ichthyology, Gaits, Water
+= run away
+verb en 0 1: flee | words: running
+verb en 0 1: leave | words: action, child, good, home, juvenile, performed, place, residence, such, threat, unannounced, usually
+verb en 0 1: to become runaway
+= runner
+sound en 0 /ˈɹʌnɚ/ | GenAm
+sound en 0 /ˈɹʌnə/ | RP
+sound en 0 /ˈɹʊnə/ | Northern England
+sound en 0 /ˈɹʊnɐ/ | Northumbria
+noun en 0 1: one who | words: runs | partly: yes
+noun en 0 2: person | words: athlete, especially, fast, foot, moves, pace
+noun en 0 2: entrant ,; candidate | words: animal, competition, election, especially, horse, person, race
+noun en 0 2: competitor | words: poker, tournament | labels: poker slang
+noun en 0 2: somebody | words: controls, e, g, manages, system
+noun en 0 2: person | words: blockades, engages, runs, smuggling, vessel | labels: mostly, in combination
+noun en 0 2: player; he | words: bat, batsman, carries, dressed, exactly, injure, is, run, too | labels: cricket
+noun en 0 2: baserunner | labels: baseball, softball
+noun en 0 2: person; interfere | words: clear, coach, field, game, identifying, instructions, may, mustn, onto, out, play, players, purpose, runs, shirt, t, team, verbal, wear | labels: Australian rules football
+noun en 0 2: sent | words: anyone, bank, carrying, communications, errand, especially, foot, foot soldier, historically, messages, responsible, soldier, war
+noun en 0 2: responsible | words: employee, food, kitchen, restaurant, table, tables, taking
+noun en 0 2: employee | words: agent, client, clients, player, possible, recruit, sports, tries | labels: sports slang
+noun en 0 2: person | words: customers, establishment, gambling, hired, locate, potential | same: lugger, picker-up, roper, steerer
+noun en 0 2: one who; deserter or | words: away, escapee, runs
+noun en 0 2: assistant | labels: film
+noun en 0 1: escape; person | words: away, do a runner, gets, quick, scene | labels: slang, usually in the phrase do a runner
+noun en 0 1: part | words: bottom, can, glued, is, shoe, sole, stitched, upper
+noun en 0 1: part | words: apparatus, moves, quickly
+noun en 0 1: part | words: aid, else, guide, intended, mechanical, move, sliding, using, wheels
+noun en 0 2: strip | words: runs, sledge, smooth
+noun en 0 2: blade | words: ice, skate
+noun en 0 2: channel or | words: closed, drawer, is, opened, strip
+noun en 0 2: part | words: allows, maintenance, mechanism, out, pulled
+noun en 0 2: base | words: chair, curved, rocking | same: rocker
+noun en 0 2: in saddlery , a loop of metal through | words: is, passed, rein
+noun en 0 2: in molding , a channel cut in a | words: mold
+noun en 0 2: rotating-stone | words: grinding-mill
+noun en 0 2: piece to | words: are, attached, movable, ribs, umbrella
+noun en 0 2: tool | words: are, fastened, lens, lenses, polishing
+noun en 0 1: automobile; working | words: driveable | labels: slang
+noun en 0 1: strip | words: decorate, dressing, fabric, protect, table, used
+noun en 0 1: carpet | words: area, hall, high-traffic, long, narrow, stairs, such
+noun en 0 1: part | words: burning, cigarette, is, unevenly | labels: slang
+noun en 0 1: long sent | words: new, order, out, plant, plantlets, propagates, root, runners, stolon, strawberry, such, using | labels: botany
+noun en 0 1: short sling | words: bolt, carabiner, climbing, either, end, friend, link, nut, protection, rope, such, used | labels: climbing
+noun en 0 1: fish; skipjack , | words: florida, food, indies, leap, leaping, shoemaker, west, yellowtail
+noun en 0 1: rope to | words: increase, power, tackle | labels: nautical, sailing
+noun en 0 1: speedrunner | labels: video games
+noun en 0 1: idea | words: adopted, has, operation, plan, potential
+noun en 0 1: gag | words: running, running gag
+noun en 0 1: streamlet
+noun en 0 1: boat | words: etc, fish, oyster, oysters, transporting
+topics Athletes, Comedy, Figure skating, Footwear, Jackfish, People, Prison, Smoking, Speedrunning, Textiles, Vehicles, Plant anatomy
+= runners
+noun en 0 1:  | of: runner | form: PLURAL
+noun en 0 1: shoes , | words: running, running shoe, sneakers, trainers | labels: Canadian Prairies, British Columbia, Australian, Irish
+topics Footwear

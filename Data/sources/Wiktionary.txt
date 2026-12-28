@@ -18,6 +18,7 @@
        name 1                   text, but a name in no language of ours (Canis lupus): not a word its meaning turns on
        example 2                how a meaning's said: what it's said with counts (TAI.h Exemplify)
        against 2..              words that mean the opposite of the meaning before it
+       phrases 2..              what's said with the word: under a verb, what it's done to counts (bat an eye)
        alike 2..                words that mean the same
        nothing                  nothing in it for us
        head 1 2                 on a line of its own under a class: the word's gender, and its plural if it's no regular one
@@ -34,6 +35,7 @@
        apart                    only with a word that isn't in it (se jeter): not what it means by itself. fr WORDS: in that language only
        apart       only with a word it hasn't by itself (se jeter): left out
        plain                    nothing that matters here
+     a label WORD *: any that starts so (often in the plural), when it has no line of its own
    A mark with no line is counted, and a meaning it's in isn't whole: something was said there that wasn't read */
 for: words
 site: en.wiktionary.org
@@ -67,11 +69,17 @@ section Numeral: word number
 section Translations: render
 section Pronunciation: sound
 section Etymology: origin
+section Antonyms: against
+section Derived terms: phrases
 
 //Said of a meaning
 mark ux, uxi, usex, eg: example 2
+mark col, col1, col2, col3, col4, col5, der2, der3, der4: phrases 2..
 mark ant, antonyms: against 2..
 mark syn, synonyms: alike 2..
+mark hyper, hypernyms: over 2..
+mark antsense, sense: which 1
+mark C, c, topics, top: topic 2..
 mark lb, lbl, label, term-label, tlb, term-context: label 2..
 mark q, qual, qualifier, i, qf: label 1..
 label transitive: types action.trans
@@ -85,7 +93,8 @@ label vulgar, derogatory, offensive, ethnic slur, pejorative, disparaging, taboo
 label fr reflexive, fr pronominal, fr takes a reflexive pronoun: apart
 label fr before a noun, fr before the noun: types adjective.pre
 label obsolete, archaic, dated, historical, dialect, dialectal, dialectical, rare, nonstandard, proscribed, uncommon, now rare, regional, nonce word, Scotland, Northern England, Geordie, Early Modern, AAVE, MLE, Philippines, Singapore, India: old
-label AU, NZ, Australian, England, Britain, originally, mostly, heading, physical, social, intellectual, collective, impersonal, ditransitive, in plural, plural, uncomparable, in combination, in general sense, in particular, most broadly, of a person, of, of a, manner, with the, with "the", passive voice, metonym, metonymically, euphemism, euphemistic, distance or position; also figurative, in the singular, singular, singulare tantum, plurale tantum, North America, now, by extension, figurative, figuratively, literally, especially, usually, often, chiefly, also, sometimes, now, broadly, generally, loosely, specifically, strictly, attributive, predicative, comparable, not comparable, in the plural, US, UK, Canada, Australia, New Zealand, Ireland, British, North America, American, reflexive, idiomatic, ergative, copulative, auxiliary: plain
+label with *, of *, in *, often *, usually *, now *, plural *, chiefly *, especially *, followed *, preceded *, as *, not *, always *, sometimes *, mostly *, also *, only *, by *, followed by *: plain
+label literal, etc., stative, interrogative, capitalized, AU, NZ, Australian, England, Britain, originally, mostly, heading, physical, social, intellectual, collective, impersonal, ditransitive, in plural, plural, uncomparable, in combination, in general sense, in particular, most broadly, of a person, of, of a, manner, with the, with "the", passive voice, metonym, metonymically, euphemism, euphemistic, distance or position; also figurative, in the singular, singular, singulare tantum, plurale tantum, North America, now, by extension, figurative, figuratively, literally, especially, usually, often, chiefly, also, sometimes, now, broadly, generally, loosely, specifically, strictly, attributive, predicative, comparable, not comparable, in the plural, US, UK, Canada, Australia, New Zealand, Ireland, British, North America, American, reflexive, idiomatic, ergative, copulative, auxiliary: plain
 //A word, or a name, or words about words: as written
 mark l, link, m, mention, m-self, l-self, ll, m+, l-lite, m-lite: say 3 2
 mark w, W, pedia, pedlink, slim-wikipedia: say 2 1
@@ -168,4 +177,4 @@ mark +obj, see: nothing
 mark ,: nothing
 //Nothing in these for us
 mark datedef, rfex, rfquote-sense, rfusex, rfv-pron: nothing
-mark senseid, sid, sense-id, defdate, rfv-sense, rfd-sense, rfdef, rfc-sense, rfclarify, attention, attn, C, c, cln, topics, top, catlangname, catlangcode, cat, categorize, anchor, U, ref, refn, cite, nbsp, tcl, etymid, hyper, hypernyms, hypo, hyponyms, cot, coordinate terms, audio, rhymes, rhyme, enPR, homophones, homophone, hyph, hyphenation, hmp, wp, wikipedia, slim-wikipedia, also, dercat, senseno, defn, jump, only used in, qualifier-lite, nobr, zwj, tea room sense, tea room: nothing
+mark senseid, sid, sense-id, defdate, rfv-sense, rfd-sense, rfdef, rfc-sense, rfclarify, attention, attn, cln, catlangname, catlangcode, cat, categorize, anchor, U, ref, refn, cite, nbsp, tcl, etymid, hypo, hyponyms, cot, coordinate terms, audio, rhymes, rhyme, enPR, homophones, homophone, hyph, hyphenation, hmp, wp, wikipedia, slim-wikipedia, also, dercat, senseno, defn, jump, only used in, qualifier-lite, nobr, zwj, tea room sense, tea room: nothing
