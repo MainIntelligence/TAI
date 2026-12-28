@@ -2163,6 +2163,15 @@ noun en 0 1: recompense or | words: reward, service | same: restitution, recompe
 noun en 0 1: equivalent; avoid , | words: contract, contracts, customary, description, errors, estate, etc, is, not, provide, real, real estate, sale, shall, stipulate, stipulated, subject | labels: real estate
 noun en 0 1: relationship; in building control systems , the compensation curve | words: air, calculated, compensator, contained, define, defined, efficient, heating, is, outside, provision, purpose, rooms, spaces, target, temperature, water
 noun en 0 1: ability | words: brain, damaged, e, following, function, g, order, overfunction, part, stroke | labels: neuroscience
+= compete
+sound en 0 /kəmˈpiːt/ | 
+sound en 0 /kəmˈpiʈ/ | Indic
+sound en 0 /ˈkɔmpiʈ/ | Indic
+verb en 0 1: to be in battle or | words: contend, position, reward, rivalry, same, thing | opposite: cooperate | last: 2000
+verb en 0 1: to be in position | words: is, possible, triumph, win | last: 2000
+verb en 0 1: to take part in | words: contest, event, game, similar, take part
+verb en 0 1: strive | words: achieve, also, knowingly, obtain, strives, unknowingly, whether
+topics Sports
 = competition
 sound en 0 /ˌkɒm.pəˈtɪʃ.ən/ | RP
 sound en 0 /ˌkɑm.pəˈtɪʃ.ən/ | GenAm, Atlantic Canada
@@ -2173,6 +2182,32 @@ noun en 0 1: action | words: compete, competing | labels: uncountable | opposite
 noun en 0 1: contest | words: award, prize | labels: countable
 noun en 0 1: competitors | words: competitor, contest, such | labels: uncountable, collectively | last: 2000
 topics Collectives, Sports, Business, Economics
+= complain
+sound en 0 /kəmˈpleɪn/ | 
+verb en 0 1: express | words: dissatisfaction, feelings, pain, resentment | with: king, queen | labels: intransitive
+verb en 0 1: state; indicate; report | words: e, g, is, presence, suffering, symptom | with: king, queen | labels: intransitive
+verb en 0 1: to make formal accusation | words: charge | with: king, queen | labels: intransitive
+verb en 0 1: creak | words: squeak, timber, wheel | with: king, queen, complaining
+topics Sounds
+= complete
+sound en 0 /kəmˈpliːt/ | RP
+sound en 0 /kɒmˈpliːt/ | RP
+sound en 0 /kəmˈpliːt/ | GA
+verb en 0 1: to make done | words: end, reach | with: square, completed, assignment | labels: ambitransitive | same: accomplish, finish | last: 2000
+verb en 0 1: to make whole or entire | with: square | labels: transitive | same: consummate, perfect, top off
+verb en 0 1: call | words: blind, pot, small, small blind, unraised | with: square | labels: poker
+verb en 0 1: accomplish | words: achievement, field, significant, within | with: square | labels: informal, mainly, sport | last: 2000
+adjective en 0 1: with parts included; with nothing missing; full | opposite: incomplete | same: entire, total, whole | last: 2000
+adjective en 0 1: finished; ended; concluded; completed | words: conclude, end | same: concluded, done
+adjective en 0 1: generic intensifier | labels: attributive | same: downright, utter
+adjective en 0 1: in which Cauchy sequence converges to point within | words: cauchy sequence, metric space, space, topological group | labels: analysis, of a metric space or topological group
+adjective en 0 1: complete as topological group with respect to m-adic | words: adic topology, idea, is, local ring, m, maximal, maximal idea, ring theory, topology, unique, where | labels: ring theory, of a local ring
+adjective en 0 1: in which set with lower bound has greatest | words: lattice | labels: algebra, of a lattice
+adjective en 0 1: in which small limits exist | words: category, limit | labels: math, of a category
+adjective en 0 1: in which semantically valid well-formed formula is provable | words: formal system, semantics, well-formed formula | labels: logic, of a proof system of a formal system with respect to a given semantics
+adjective en 0 1: is in given complexity class and is such | words: can, complexity class, logarithmic, polynomial, problem, reduce, reduced, space, time, usually | labels: computing theory, of a problem
+noun en 0 1: survey | words: completed
+topics Functional analysis
 = component
 sound en 0 /kəmˈpəʊ.nənt/ | RP
 sound en 0 /kəmˈpoʊ.nənt/ | GA, CA
@@ -2247,6 +2282,18 @@ verb en 2 1: to come to terms of | words: agreement, compromise, settle | labels
 verb en 2 1: increase | words: earned, interest, is, principal, prior, sum, value, where | labels: intransitive, finance
 verb en 2 1: worsen | words: situation | labels: transitive, see usage notes
 verb en 2 1: horse; fail | words: maintain, speed | labels: horse racing, intransitive
+= compress
+sound en 1 /kəmˈpɹɛs/ | 
+sound en 2 /ˈkɒmpɹɛs/ | RP
+sound en 2 /ˈkɑmpɹɛs/ | 
+verb en 1 1: to make smaller | words: occupy, press, space, squeeze, together, volume | labels: transitive | opposite: expand | same: compact, condense, pack, press, squash, squeeze | last: 1825
+verb en 1 1: to be pressed together or | words: compression, easier, economic, folded, format, more | labels: intransitive | opposite: decontract | same: contract
+verb en 1 1: condense | words: easier, economic, format, more | labels: transitive
+verb en 1 1: abridge | labels: transitive | opposite: expand, lengthen | same: abridge, condense, shorten, truncate
+verb en 1 1: to make digital information smaller | words: bit, bits, encode, encoding, fewer, using | labels: computing, transitive | opposite: uncompress, decompress, unzip | same: zip | last: 2000
+verb en 1 1: to make pulse or | words: applying, bunch, dispersion, particle, shorter | labels: physics, transitive | opposite: stretch | last: 2000
+noun en 2 1: piece of cloth ,; used to | words: aid, apply, bandage, cover, dressing, etc, folded, ice, injury, multiply, patient, placed, pouch, pressure, s, skin, wounds | labels: medicine
+noun en 2 1: machine | words: compressing
 = computation
 sound en 0 /ˌkɒmpjʊˈteɪʃn̩/ | RP
 sound en 0 /ˌkɑmpjʊˈteɪʃn̩/ | GA, dialects of Canada
@@ -2274,6 +2321,14 @@ topics Emotions
 = concise
 sound en 0 /kənˈsaɪs/ | 
 adjective en 0 1: brief yet including important information | opposite: verbose | same: succinct, terse
+= conclude
+sound en 0 /kənˈkluːd/ | 
+verb en 0 1: to come to end | words: come to an end | with: story, concluded | labels: intransitive | opposite: begin, initiate, start, commence
+verb en 0 1: to bring to end | words: close, finish | labels: transitive
+verb en 0 1: to bring about as | words: effect, result | with: bargain | labels: transitive
+verb en 0 1: to come to conclusion | words: decision, final | labels: transitive | last: 1694
+verb en 0 1: shut; restrain; limit; estop | words: bar, off | labels: often, passive
+verb en 0 1: deduce | words: causal, develop, infer, relation | labels: logic
 = condiment
 sound en 0 /ˈkɒn.dɪ.mənt/ | RP
 sound en 0 /ˈkɑn.də.mənt/ | GA, Atlantic Canada
@@ -2303,6 +2358,20 @@ verb en 0 1: contract; stipulate; agree | labels: transitive
 verb en 0 1: test | words: ascertain, assay, contains, moisture, proportion, silk | labels: transitive | last: 1868
 verb en 0 1: to put under conditions; require | words: class, college, examination, new, pass, remaining, s, specified, study, up | labels: US, colleges, transitive
 verb en 0 1: impose | words: alleged, are, conditions, impossible, knowledge, object, relations, thought, upon | last: 1882
+= conduct
+sound en 0 /ˈkɒndʌkt/ | RP
+sound en 0 /ˈkɑndʌkt/ | 
+sound en 0 /kənˈdʌkt/ | 
+noun en 0 1: act or | words: controlling, directing, method | same: control, guidance, management | last: 1843
+noun en 0 1: guidance or | words: management, skillful | same: leadership
+noun en 0 1: behaviour; manner | words: behave, behaving | same: bearing, behavior, deportment, demeanor
+noun en 0 1: plot | labels: of a literary work | same: action, plot, storyline | last: 1800
+verb en 0 1: to be in charge of (people) | words: direct, in charge of, tasks | with: commander, conducted, thousands | labels: transitive | same: direct, lead, manage, oversee, run, supervise, transact, belead
+verb en 0 1: behave | with: conducted | labels: transitive, reflexive | same: act, behave, carry on
+verb en 0 1: serve; transmit | words: conveying, electricity, etc, heat, light, medium | labels: transitive | same: carry, convey, transmit | last: 2000
+verb en 0 1: direct | words: composition, leader, musical, performance | labels: transitive, music | last: 2000
+verb en 0 1: act; carry | words: conductor, electricity, etc, heat | labels: intransitive
+verb en 0 1: carry | words: carry out, organized, out | labels: transitive | last: 2000
 = conduit
 sound en 0 /ˈkɒnd(j)ʊɪt/ | 
 sound en 0 /ˈkɒndʒʊɪt/ | 
@@ -2378,6 +2447,19 @@ adjective en 0 1: disoriented | labels: of a person or animal
 adjective en 0 1: chaotic jumbled or muddled | same: wooly
 adjective en 0 1: making sense; illogical
 adjective en 0 1: embarrassed
+= connect
+sound en 0 /kəˈnɛkt/ | 
+verb en 0 1: join (object); attach | words: attaching, capable, intended | labels: intransitive, of an object | opposite: disconnect | same: affix, join, put together, unite
+verb en 0 1: join; attach | words: attaching, capable, intended | labels: intransitive, of two objects
+verb en 0 1: arrive; land | words: intended, target | labels: intransitive, of a blow
+verb en 0 1: to be link between | words: attaching, object, thereby | labels: transitive, of an object
+verb en 0 1: to take object and | words: attach | labels: transitive, of a person
+verb en 0 1: join | words: circuit, electrical, line, network, telephone
+verb en 0 1: associate; establish | words: relation
+verb en 0 1: to make travel connection | words: means, part, same, switch, transport, trip
+noun en 0 1:  | labels: slang | of: connection
+noun en 0 2: dealer | words: drug, drug dealer | labels: slang | last: 2000
+noun en 0 2: friend | words: associate, useful | labels: slang | last: 2000
 = connection
 sound en 0 /kəˈnɛkʃən/ | 
 sound en 0 [kʰəˈnɛkʃən] | 
@@ -2410,6 +2492,13 @@ adjective en 0 1: deliberate intentional done with awareness of what is | words:
 adjective en 0 1: known or felt personally internally by person
 noun en 0 1: part; consciousness | words: aware, is, mind
 topics Mind
+= conserve
+sound en 0 /ˈkɒnsɜː(ɹ)v/ | 
+sound en 0 /kənˈsɜː(ɹ)v/ | 
+noun en 0 1: jam or | words: fruit, made, sugar, syrup, thick | same: jam, jelly, preserves, preserve, marmalade
+verb en 0 1: save | words: later, preservative, sometimes, use | with: fruits, sugar | labels: transitive | last: 1946
+verb en 0 1: protect | words: environment, etc, heritage | labels: transitive | last: 2000
+verb en 0 1: remain | words: process, unchanged | labels: physics, chemistry, intransitive
 = consider
 sound en 0 /kənˈsɪd.ə/ | RP, AuE
 sound en 0 /kənˈsɪd.əɹ/ | GA, CA
@@ -2479,6 +2568,22 @@ verb en 0 1: to make and empower | words: depute, elect, office | labels: transi
 sound en 0 /ˈkɑnstɪtutɪd/ | GA
 sound en 0 /ˈkɒnstɪtjuːtɪd/ | RP
 verb en 0 1:  | of: constitute | form: PAST, PARTICIPLE
+= constrain
+sound en 0 /kənˈstɹeɪn/ | 
+verb en 0 1: force; compel; oblige | words: persuasion, physical, physically, pressure, pressuring, strong | labels: transitive
+verb en 0 1: keep; confine | words: bound, bounds, close, within | labels: transitive | last: 2000
+verb en 0 1: reduce | words: limited, resources, response, result | labels: transitive
+= construct
+sound en 0 /ˈkɒn.stɹʌkt/ | 
+sound en 0 /ˈkɑn.stɹʌkt/ | 
+sound en 0 /kənˈstɹʌkt/ | 
+noun en 0 1: something | words: constructed, parts
+noun en 0 1: concept or | words: model
+noun en 0 1: segment | words: acid, artificially, cell, created, nucleic, target, tissue, transplantation | labels: genetics
+verb en 0 1: build | words: assemble, assembling, form, part | with: constructed, radio, wall, random | labels: transitive | opposite: disassemble, dismantle, ruin, wreck | last: 1958
+verb en 0 1: build (sentence) | words: argument, arranging, etc, idea, word | labels: transitive, grammar | last: 1997
+verb en 0 1: draw | words: figure, following, geometric, precise, specification, specifications, techniques, tools, using | labels: transitive, geometry
+topics Construction
 = consume
 sound en 0 /kənˈsjuːm/ | RP, UK
 sound en 0 /kənˈʃuːm/ | UK
@@ -2517,6 +2622,13 @@ topics Containers
 sound en 0 /kənˈteɪnɪŋ/ | 
 verb en 0 1:  | of: contain | form: ING | last: 2000
 noun en 0 1: contents | labels: in the plural
+= contend
+sound en 0 /kənˈtɛnd/ | 
+verb en 0 1: to be in opposition | words: contest, dispute, fight, quarrel, vie | labels: intransitive
+verb en 0 1: struggle | words: defend, exert, obtain, oneself, possession, retain | labels: intransitive | last: 2000
+verb en 0 1: to be in debate | words: argue, discussion, dispute, engage | labels: intransitive
+verb en 0 1: believe; advocate | words: argue, is, reasonable | labels: intransitive | last: 2000
+verb en 0 1: to try to cope with | words: difficulty, problem | last: 2000
 = contents
 sound en 0 /ˈkɑn.tɛnts/ | GA
 sound en 0 /ˈkɑn.tɛns/ | GA
@@ -2589,6 +2701,51 @@ sound en 0 /kənˈtɹɒv.ə.si/ |
 sound en 0 /ˈkɒn.tɹəˌvɜː.si/ | 
 sound en 0 /ˈkɑn.tɹəˌvɝ.si/ | US, Canada
 noun en 0 1: debate or; strife | words: discussion, opinion, opinions, opposing | opposite: consensus, agreement
+= converse
+sound en 1 /kənˈvɜːs/ | RP
+sound en 1 /kənˈvɝs/ | 
+sound en 2 /ˈkɒnvɜːs/ | RP
+sound en 2 /ˈkɑnvɝs/ | 
+verb en 1 1: talk; engage | words: conversation | labels: formal, intransitive | same: conversate, convo, discourse
+verb en 1 1: keep; hold; commune | words: company, intercourse, intimate, keep company | labels: followed by with | last: 1768
+noun en 1 1: free interchange; conversation; chat | words: thoughts, verbal, views | labels: now, literary
+adjective en 2 1: opposite; reversed in order or relation; reciprocal
+noun en 2 1: opposite or | words: reverse
+noun en 2 1: proposition or | words: consisting, form, statement, theorem | labels: logic
+noun en 2 1: terms; antonym; antonym | words: describe, name, opposite, pair, perspectives, relational, relationship | labels: semantics
+noun en 2 1:  | labels: graph theory | of: transpose
+topics Talking
+= convert
+sound en 0 /ˈkɒn.vət/ | RP
+sound en 0 [ˈkʰɒɱ.vət] | RP
+sound en 0 /ˈkɑn.vɚt/ | 
+sound en 0 [ˈkʰɑɱ.vɚt] | 
+sound en 0 /kənˈvɜːt/ | RP
+sound en 0 [kʰə̥ɱˈvɜːt] | RP
+sound en 0 /kənˈvɝt/ | 
+sound en 0 [kʰə̥ɱˈvɝt] | 
+verb en 0 1: transform | words: another, change, form, product, state, substance | with: kettle, converts, water | labels: transitive | opposite: deconvert | last: 2000
+verb en 0 1: change | words: function, purpose, use | labels: transitive | last: 1553
+verb en 0 1: induce | words: adopt, belief, faith, ideology, particular, religion | labels: transitive | last: 1944
+verb en 0 1: exchange | words: equal, value | with: converted, pounds | labels: transitive
+verb en 0 1: express | words: alternative, quantity, unit | labels: transitive
+verb en 0 1: express (unit); furnish | words: expressed, former, formula, given, latter, mathematical, may, measurement, quantity, terms, unit of measurement | labels: transitive
+verb en 0 1: appropriate; commit | words: common, common law, conversion, law, tort, unlawfully, wrongfully | labels: transitive, legal
+verb en 0 1: score | words: completing, conversion, extra, points, try | labels: ambitransitive, rugby football | last: 2000
+verb en 0 1: score | words: extra, following, points, touchdown | labels: American football | last: 2000
+verb en 0 1: score | words: especially, kick, penalty, penalty kick | labels: transitive, intransitive, soccer | last: 2000
+verb en 0 1: score | words: spare | labels: intransitive, ten-pin, bowling
+verb en 0 1: undergo | words: belief, conversion, faith, religion | with: converted | labels: intransitive | last: 2000
+verb en 0 1: to become converted | with: chair, converts | labels: intransitive
+verb en 0 1: change | words: becomes, first, predicate, proposition, second, subject, was | labels: transitive, logic
+verb en 0 1: increase | words: 100, 50, century, double, especially, fifty, individual, runs, s, score, triple | labels: transitive, cricket | last: 2000
+verb en 0 1: perform; reach | words: action, advertisement, conversion, induce, intended, is, online, point | labels: intransitive, marketing
+verb en 0 1: transform | words: advantage, material, positional, win | labels: ambitransitive, chess | last: 2000
+noun en 0 1: person | words: converted, has, religion | last: 2000
+noun en 0 1: person | words: disliked, favour, is, now, opposed, previously
+noun en 0 1: anyone | words: being, converted, has, thing | last: 1911
+noun en 0 1: equivalent | words: conversion, rugby | labels: Canadian football
+topics People
 = convey
 sound en 0 /kənˈveɪ/ | 
 verb en 0 1: move | words: place | last: 1960
@@ -2647,6 +2804,30 @@ adjective en 0 1: in progress happening | labels: informal
 adjective en 0 1: cheap; better suited for use in recipes than drinking | words: alcoholic, drink | last: 2000
 verb en 0 1:  | of: cook | form: ING
 topics Cooking
+= cool
+sound en 0 /kuːl/ | 
+sound en 0 /kul/ | US
+sound en 0 /kʉl/ | Scotland
+sound en 0 /kʲɪul/ | [[w:Local Dublin English Local Dublin]]
+sound en 0 /kʲuːl/ | [[w:Local Dublin English Local Dublin]]
+sound en 0 /kʲeul/ | working-class
+adjective en 1 1: of mildly low temperature | opposite: lukewarm, tepid, warm | same: chilly | last: 2000
+adjective en 1 1: allowing or suggesting heat relief
+adjective en 1 1: of color in range of violet to green | opposite: warm
+adjective en 1 1: not showing emotion; calm and in control of oneself | labels: of a person | opposite: passionate | same: distant, phlegmatic, standoffish, unemotional
+adjective en 1 1: unenthusiastic; lukewarm; skeptical | opposite: warm | same: chilly, lukewarm, tepid
+adjective en 1 1: applied facetiously to sum of money commonly as | words: amount, emphasis, largeness | last: 1944
+adjective en 1 1: knowing what to do and how to behave; behaving with effortless and enviable style and panache; considered popular by others | labels: informal, of a person | opposite: awkward, uncool | last: 2000
+adjective en 1 1: all right; acceptable; good | words: all right | labels: informal | opposite: not cricket, not on, unacceptable | same: acceptable, all right, OK | last: 1962
+adjective en 1 1: very interesting or exciting | labels: informal | same: awesome, neat
+noun en 1 1: moderate or; temperature; coolness | words: air, cold, hot, refreshing, state
+noun en 1 1: calm temperament | same: calmness, composure
+noun en 1 1: property of | words: being, fashion, popular
+verb en 2 1: lose | words: colder, heat | labels: intransitive, literally | opposite: warm up, heat up | same: cool down
+verb en 2 1: to make cooler , less | words: warm | labels: transitive, literally | opposite: warm up, heat up | same: cool down, refrigerate, deheat
+verb en 2 1: to become less intense , | words: amicable, e, g, passionate | labels: intransitive, figuratively
+verb en 2 1: to make less intense , | words: amicable, e, g, passionate | labels: transitive, figuratively
+topics Emotions, Temperature
 = copy
 sound en 0 /ˈkɒpi/ | RP
 sound en 0 /ˈkɑpi/ | GA
@@ -2723,6 +2904,19 @@ sound en 0 /ˌkɔɹ.pɚˈeɪ.ʃən/ | GA, CA
 noun en 0 1: corporate , | words: authority, body, body corporate, continuous, created, distinct, existence, existences, having, independent, law, liabilities, members, powers
 noun en 0 1: body | words: borough, city, governing, municipal
 topics Business, Collectives, Finance, Government, Organizations
+= correct
+sound en 0 /kəˈɹɛkt/ | RP, GA, CA
+sound en 0 /kəˈɹekt/ | AU, NZ
+sound en 0 /kəˈɾɛkt/ | Scotland, Wales
+adjective en 1 1: free from error; true; accurate | opposite: incorrect, inaccurate, wrong | same: faithful, right
+adjective en 1 1: with good manners; well behaved; conforming with accepted standards of behaviour | words: well behaved | opposite: rude, uncouth | same: well-behaved, well-mannered
+adverb en 1 1: correctly
+interjection en 1 1: used to indicate acknowledgement or acceptance | same: OK
+noun en 1 1: response | last: 2000
+verb en 2 1: to make something was | words: error, remove, right | with: wrong | labels: transitive | same: amend, rectify | last: 2000
+verb en 2 1: grade | words: examination, papers | with: wrong | labels: by extension, transitive
+verb en 2 1: inform | words: error | with: wrong, rude | labels: transitive
+verb en 2 1: discipline; punish | with: wrong | labels: transitive | same: chasten, gruel
 = correction
 sound en 0 /kəˈɹɛkʃən/ | 
 noun en 0 1: act | words: correcting
@@ -3017,6 +3211,10 @@ noun en 0 1: human | labels: sometimes, derogatory | last: 2000
 noun en 0 1: a being; animal | words: alien, distinct, human, living, monster, often | last: 2000
 noun en 0 1: subservient to | words: being, dependent, upon | same: puppet | last: 2000
 noun en 0 1: result or; creation | words: figurative, product | labels: figuratively | last: 2000
+= criticize
+sound en 0 /ˈkɹɪtɪsaɪz/ | 
+verb en 0 1: find | words: fault, find fault | labels: transitive | same: censure, pick at | last: 2000
+verb en 0 1: evaluate | words: assess, assessing, fault, faults, merit, merits | labels: transitive | same: censure, appraise, judge
 = crow
 sound en 0 /kɹəʊ/ | RP
 sound en 0 /kɹoʊ/ | GA
@@ -3038,6 +3236,65 @@ verb en 2 1: test | words: alone, blow, blowing, double, double reed, instrument
 noun en 2 1: cry or | words: call, cockerel, especially, heard, rooster, sunrise | same: cock-a-doodle-doo
 noun en 3 1:  | of: cro | last: 2000
 topics Animal sounds, Corvids, Danaine butterflies
+= crown
+sound en 1 /kɹaʊ̯n/ | RP, GA
+sound en 1 /kɹæʊ̯n/ | Southern US, Midland US, Mid-Atlantic US, NYC, AU, NZ
+sound en 1 /kɹaːn/ | Pittsburgh, ZA, [[w:monophthongization /aʊ̯/-monophthongization]]
+sound en 2 /kɹoʊn/ | 
+noun en 1 1: royal ,; diadem | words: headdress, imperial, princely | labels: headwear, monarchy | same: coronet, diadem | last: 1945
+noun en 1 1: wreath or | words: band, especially, given, head, honor, mark, reward, victory | same: garland, wreath
+noun en 1 1: reward | words: honor, mark, victory | labels: by extension | same: award, garland, honor, prize, wreath | last: 2000
+noun en 1 1: imperial or | words: power, regal, wield | same: monarchy, royalty
+noun en 1 1: sovereign , | words: head, monarchy, state | labels: metonym
+noun en 1 1: state , | words: government, headed, monarch | labels: by extension, especially in, law
+noun en 1 1: part | words: top
+noun en 1 2: part | words: head, topmost | same: apex, top | last: 1795
+noun en 1 3: during childbirth , the appearance of the baby's | words: baby, head, mother, s, vagina | labels: medical
+noun en 1 3: clean; tonsure | words: clerical, head, mark, round, shaved, spot, state, top | labels: religion
+noun en 1 2: part | words: highest, hill | opposite: base, bottom, foot | same: apex, crest, hillcrest, peak, summit, top | last: 1960
+noun en 1 2: section | words: brim, hat, top
+noun en 1 2: centre | words: raised, road | last: 1955
+noun en 1 2: part | words: arch, highest | last: 1941
+noun en 1 2: range | words: diamond, facet, facets, rose, rose diamond, upper
+noun en 1 2: dome | words: furnace
+noun en 1 2: part | words: certain, eating, fruit, fruits, is, pineapple, removed, strawberry, upper
+noun en 1 2: top | words: tree | labels: forestry
+noun en 1 1: kind of spire or | words: buttresses, converging, flying, flying buttress, formed, lantern | labels: architecture
+noun en 1 1: splendor; culmination; acme | same: completion, culmination, finish, splendor | last: 1873
+noun en 1 1: currency; currencies | words: bearing, headdress, issued, known, korona, koruna, krona, krone, króna, languages, names, native, often, originally, power, regal, similar, such, various
+noun en 1 1: part | words: meet, plant, root, stem, where | labels: botany
+noun en 1 1: part | words: gums, tooth | labels: anatomy, dentistry | same: corona
+noun en 1 1: covering | words: prosthetic, tooth | labels: dentistry | same: dental crown, dental cap
+noun en 1 2: knot | words: end, formed, prevent, rope, strands, tucking, unravelling | labels: dentistry
+noun en 1 2: part | words: anchor, arms, meet, shank, where | labels: dentistry
+noun en 1 2: part | words: deck, level, line, rounded, rounding | labels: dentistry
+noun en 1 2: size | words: 15, 20, inches, measuring, paper, printing, printing paper, standard, × | labels: UK, dentistry
+noun en 1 2: size | words: 15, 19, inches, measuring, paper, standard, writing, writing paper, × | labels: US, dentistry
+noun en 1 1: ligand | words: binding, capable, central, guest, having, holding, location, monocyclic, more, sites | labels: chemistry
+noun en 1 1: rounding or | words: barrel, opening, smoothing | labels: firearms
+noun en 1 1: area | words: concentric, enclosed, perimeter, perimeters | labels: geometry
+noun en 1 1: bird | words: joint, leg, legs, meat, produce, removed, white, white meat, whole, wing, wings | labels: gastronomy | last: 2000
+noun en 1 1: knob or | words: adjust, case, dial, hand, hands, horology, knurl, knurled, outside, used, watch, wind | labels: horology
+adjective en 1 1: of related to or pertaining to crown
+adjective en 1 1: of related to pertaining to top of tree
+verb en 1 1: place | words: head
+verb en 1 1: formally | words: declare, emperor, etc, king, queen
+verb en 1 1: bestow; adorn; dignify | words: dignity, honour, mark, recompense, upon
+verb en 1 1: form; complete; consummate; perfect | words: finishing, part, topmost | last: 1856
+verb en 1 1: declare | words: winner | last: 2000
+verb en 1 1: to have head's surface | words: appear, baby, birthing, head, opening, process, s, vaginal | labels: medicine, of a baby | last: 2000
+verb en 1 1: to cause to round upward; to make anything higher at | words: edges, face, machine, middle, pulley, such | labels: transitive
+verb en 1 1: hit | words: head
+verb en 1 1: shoot | words: back, first-person, game, head, opponent, shooter, shotgun, video | labels: video games
+verb en 1 1: checkers | words: has, indicate, king, piece, stack | labels: board games
+verb en 1 1: spread | words: bushfire, crowns, fire, firefighting, forest fire, independent, move, surface, thence, tree | labels: firefighting, of a forest- or bushfire
+verb en 1 1: widen | words: barrel, opening | labels: firearms
+verb en 1 1: effect | words: breach, crest, glacis, lodgment, summit, upon | labels: military
+verb en 1 1: lay | words: ends, knot, strands | labels: nautical
+verb en 1 2: to have topmost part | words: body, bowel, bowels, emerge, heighten, heightened, internal, partially, pressure, result | labels: of feces, by analogy with the childbirth sense, nautical
+verb en 1 2: struggle | words: back, bowel, bowel movement, crowning, hold, hold back, imminent, movement, verb | labels: of a person, nautical | last: 2000
+verb en 1 1: shoot | words: head | labels: transitive, slang
+topics Collectives, Currencies, Czech Republic, Denmark, Estonia, Iceland, Heraldic charges, Norway, Fire, Paper sizes, Slovakia, Sweden, Landforms, Plant anatomy
 = cruel
 sound en 0 /ˈkɹuːəl/ | 
 sound en 0 /kɹuːl/ | 
@@ -3050,6 +3307,13 @@ adjective en 1 1: cool; awesome; neat | labels: slang
 verb en 1 1: spoil | words: chance, ruin, s, success | labels: chiefly, Australia, New Zealand | last: 2000
 verb en 1 1: violently (child) | words: assertive, belief, more, provoke, will | labels: Australia, ambitransitive | last: 2000
 noun en 2 1:  | of: crewel
+= crumple
+sound en 0 /ˈkɹʌmpəl/ | 
+noun en 0 1: crease , | words: fold, irregular, wrinkle
+verb en 0 1: rumple; press | words: crush, crushing, together, wrinkle, wrinkles | labels: transitive
+verb en 0 1: to cause to collapse | labels: transitive
+verb en 0 1: to become wrinkled | labels: intransitive
+verb en 0 1: collapse; surrender | with: defensive, strategy | labels: intransitive, figurative | last: 2000
 = crush
 sound en 0 /kɹʌʃ/ | 
 noun en 0 1: collision or; crash; destruction; ruin | words: compression, violent | last: 1921

@@ -6560,6 +6560,7 @@ struct World {
        told       only animals can sing; a robot can not eat: sure, till one's met that does
      In a made-up story anyone can do anything, so nothing's learned from one */
   struct Could { bool so = false; uint32_t why = 0; bool read = false, names = false; };  //could it be, and what says so (a meaning), 0 nothing to say; read: what it is was looked at, and nothing says it could; names: but it speaks of what can (a container for liquid)
+  static inline std::function<uint32_t(uint32_t, uint32_t)> would;  //what would do v (at 0), or have it done to it (1), as far as can be guessed (TAI.h WHO WOULD DO IT); 0 can't
   static inline std::function<Could(uint32_t, uint32_t, uint32_t, uint32_t)> imagined;  //could kind k, said as x, do v (at 0) or have it done to it (1)?
   static void AlsoCan(uint32_t v, uint32_t k, uint32_t at) {
     const char* key = at ? "alsoto" : "alsoby";
@@ -6654,6 +6655,21 @@ struct World {
     for (const SlotEntry& sl : tree.SlotEntries(k, CORE(behavior))) { if (does(does, sl.val)) { return true; } }
     return std::ranges::any_of(facts, [&](const Fact& f) { return f.generic && f.Heard() && of(of, f.term); });
   }
+  //Has one of kind k been said to do v (at 0), or have it done to it (1), and not only in a story? What did can
+  bool Did(uint32_t v, uint32_t k, uint32_t at, uint32_t x) const {  //x: as it's said, when no one knows yet what a plane is
+    if (!k && (T(x).k != TK::App || (NodeOf(Head(x)) != CORE(a) && NodeOf(Head(x)) != CORE(any_)))) { return false; }
+    const uint32_t noun = k ? 0 : KindWord(Arg(x, 1));
+    return std::ranges::any_of(facts, [&](const Fact& f) {
+      if (!f.Heard() || f.generic || !f.sure.Believed() || !lines[f.line].real) { return false; }
+      uint32_t t = f.term;
+      while (T(t).k == TK::App && Arity(t) == 1 && (Name(Head(t)) == "PAST" || Name(Head(t)) == "PRESENT" || Name(Head(t)) == "PROGRESSIVE" || Name(Head(t)) == "PERFECT")) { t = Arg(t, 1); }
+      while (T(t).k == TK::App && Arity(t) == 2 && BranchNodeOf(Head(t)) == CORE(preposition)) { t = Arg(t, 1); }
+      if (T(t).k != TK::App || NodeOf(Head(t)) != v || Arity(t) <= (int)at) { return false; }
+      const uint32_t who = Arg(t, at + 1), is = SaidKind(who), id = RefId(who);
+      return k ? is && tree.Is(is, k) : id && id < ents.size() && ents[id].noun == noun;
+    });
+  }
+  static constexpr float NEW_DOING = 10;  //heard less than so often, what a doing's like it is the best there is to go by
   uint32_t CanDo(uint32_t c) {
     byKind = false;
     const uint32_t b = Arg(c, 1), v = NodeOf(Head(b));
@@ -6686,10 +6702,14 @@ struct World {
         continue;
       }
       if (k && (most || Arity(b) == 1) && HeardOf(v, k, at) >= TypeTree::FEWEST) { any = true; is = std::min(is, (int)LIKELY); continue; }  //often heard to be
-      if (!k || !most) { if (!k || Arity(b) == 1) { is = std::min(is, (int)OPEN); } continue; }  //nothing's known of what's there: nothing's against it
+      if (Did(v, k, at, x)) { any = true; continue; }  //the plane landed: one can
+      const uint32_t guess = k && !most && would ? would(v, at) : 0;
+      if (guess && tree.Is(k, guess) && tree.TimesAt(v, at) < NEW_DOING) { any = true; is = std::min(is, (int)LIKELY); continue; }  //a ball would land, as things that move do; of flying, often heard and never of cats, that says nothing
+      //if (!k || !most) { if (!k || Arity(b) == 1) { is = std::min(is, (int)OPEN); } continue; }  //nothing's known of what's there: nothing's against it
+      if (!k || (!most && !(guess && tree.Outside(k, guess)))) { if (!k || Arity(b) == 1) { is = std::min(is, (int)OPEN); } continue; }  //nothing's known of what's there: nothing's against it
       const Could may = imagined ? imagined(v, k, at, x) : Could();
       if (may.so) { imagines = any = true; why = why ? why : may.why; is = std::min(is, (int)LIKELY); continue; }
-      is = std::min(is, can == 0 || may.read ? (int)UNLIKELY : (int)OPEN);
+      is = std::min(is, can == 0 || may.read || guess ? (int)UNLIKELY : (int)OPEN);
     }
     if (is == UNLIKELY) { return MkApp(W(CORE(no_interjection)), {Probably(Present(MkApp(Head(c), {Negated(b)})))}); }
     if (!any || is == OPEN) { return 0; }
@@ -6709,7 +6729,11 @@ struct World {
     if (T(b).k == TK::App && Arity(b) <= 2 && tree.IsVerbConcept(NodeOf(Head(b)))) {  //what can be eaten? Any food can be eaten
       for (int i = 1; i <= Arity(b); i++) {
         if (!IsWhat(Arg(b, i)) && NodeOf(Arg(b, i)) != CORE(who)) { continue; }
-        return WhoCan(NodeOf(Head(b)), i - 1);
+        //return WhoCan(NodeOf(Head(b)), i - 1);
+        const uint32_t v = NodeOf(Head(b)), at = i - 1;
+        if (const uint32_t who = WhoCan(v, at)) { return who; }
+        const uint32_t k = would ? would(v, at) : 0;
+        return k ? Probably(Present(MkApp(W(CORE(can)), {at ? MkApp(WordTerm(v), {MkSym(syms.Get("_")), Plural(k)}) : MkApp(WordTerm(v), {Plural(k)})}))) : 0;  //what can land? Physical things probably can
       }
     }
     if (T(b).k == TK::App && HeadNode(b) != CORE(being) && BranchNodeOf(Head(b)) == CORE(action)) {  //can a stone be eaten? can a book sleep?

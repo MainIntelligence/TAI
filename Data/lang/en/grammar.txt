@@ -27,6 +27,7 @@ definition-state: state condition feeling
 definition-averse: unwilling disinclined averse reluctant
 definition-sound: sound noise cry voice
 definition-light: be have make do put bring take give get come go cause become try
+definition-way: along toward towards through upon onto beneath beyond throughout within off outside upward downward upwards downwards forward forwards backward backwards apart aside away down up out  //which way: to go down along is going
 //What a voice gives, written (Parser.h SEGMENTING Hear, ParseToks; Speak.h Finish): a rise (a question), a pause (an end)
 rise: ?
 pause: .

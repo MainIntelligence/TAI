@@ -296,6 +296,10 @@ verb en 0 1: to take into body (substance) | words: e, especially, food, g, gast
 verb en 0 1: to cause to enter (object) | words: engine, fluid, generally, intake, undesired, via | labels: aviation, transitive, by extension, of a jet engine
 verb en 0 1: to bring or import into | words: system | labels: transitive
 noun en 0 1: process | words: data, import, importing, material, system
+= inhabit
+sound en 0 /ɪnˈhæbɪt/ | 
+verb en 0 1: live | words: reside | with: inuit | labels: transitive | same: bedwell | last: 1813
+verb en 0 1: to be present in | with: strange, thoughts | labels: transitive | same: occupy
 = injure
 sound en 0 /ˈɪn.d͡ʒɚ/ | GA
 sound en 0 /ˈɪn.dʒə/ | RP
@@ -341,6 +345,11 @@ noun en 0 1: shot to | words: attention, close-up, draw, element, larger, partic
 noun en 0 1: insert | words: childcare, diaper, diaper insert | labels: childcare, informal
 noun en 0 1: plug-in | words: adds, audio, effect, track | labels: audio effects
 noun en 0 1: key to | words: mode, overwrite, text, toggle | labels: computing
+= inspect
+sound en 0 /ɪnˈspɛkt/ | 
+verb en 0 1: examine; scrutinize | words: carefully, condition, critically, determine, especially, out, problems, search | with: system
+verb en 0 1: observe; view | words: beyond, found, initial, is, nature, object, obvious, presentation, status, upon, within
+verb en 0 1: examine | words: officially
 = inspire
 sound en 0 /ɪnˈspaɪə/ | RP, SSB
 sound en 0 /ɪnˈspaɪɹ/ | GA, CA
@@ -352,6 +361,16 @@ verb en 0 1: infuse; affect; fill; communicate | words: animate, animates, enliv
 verb en 0 1: draw; inhale | words: breathing, draw in, operation | labels: ambitransitive
 verb en 0 1: infuse | words: breathing
 verb en 0 1: spread | words: indirectly, rumour | labels: transitive
+= instill
+sound en 0 /ɪnˈstɪl/ | RP, GA
+verb en 0 1: to cause quality to | words: become, nature, part, s | labels: transitive | same: impress, ingrain, din, implant, infix
+verb en 0 1: pour (medicine) | words: drop, example, pour in | labels: transitive
+= instruct
+sound en 0 /ɪnˈstɹʌkt/ | UK, US
+sound en 0 /ɪnˈstɹakt/ | AU
+verb en 0 1: teach | words: giving, instructions | labels: transitive | same: educate, guide | last: 1682
+verb en 0 1: tell | words: must, should | labels: transitive | same: command, direct, order | last: 1989
+verb en 0 1: to give legal instructions as | words: act, appointing, formally, how, instruction, issue, lawyer, own, particular, relation, representative, s, should, thereby | labels: transitive
 = instructor
 sound en 0 /ɪnˈstɹʌktɚ/ | GA
 noun en 0 1: one who; teacher | words: instruct, instructs
@@ -377,6 +396,15 @@ noun en 0 1: on a vehicle , dashboard gauges monitoring engine | words: along, e
 noun en 0 1: gauges | words: machine, monitoring, reactor, such
 noun en 0 1: analysis | words: behaviour, code, dynamic, injecting, performance, profiling, program, s, usually | labels: by extension, computing
 noun en 0 1: use | words: commission, crime, instrument, instruments, method, methods, technical, tool | labels: law, criminology
+= insult
+sound en 0 /ɪnˈsʌlt/ | 
+sound en 0 /ɪnˈsɒlt/ | hall-hull merger
+sound en 0 /ˈɪnsʌlt/ | 
+sound en 0 /ˈɪnsɒlt/ | hall-hull merger
+verb en 0 1: to be insensitive , insolent | words: affront, demean, rude, somebody | with: intelligence, insulting | labels: transitive | opposite: compliment | same: disrespect, affront, disgrace, slander, discourtesy, offense | last: 2000
+noun en 0 1: action or; act or | words: deliberately, effect, form, having, intend, intended, particular, rude, speech, statement | labels: uncountable | opposite: compliment | same: affront, diss, insultation, offence, offense, pejorative, slam, slight | last: 1988
+noun en 0 1: something | words: being, cause, causes, example, offence, quality, unacceptable | labels: countable | same: disgrace, outrage | last: 2000
+noun en 0 1: something; injury so | words: bodily, body, caused, causing, disease, process, processes | labels: countable, uncountable, medicine | last: 2000
 = intellect
 sound en 0 /ˈɪntəlɛkt/ | RP
 sound en 0 /ˈɪntəˌlɛkt/ | GA, CA
@@ -402,6 +430,20 @@ verb en 0 1: act | words: upon | labels: intransitive
 verb en 0 2: engage | words: activities, communication, shared | labels: of people, intransitive
 verb en 0 2: affect | labels: of two or more things, intransitive | last: 1962
 noun en 0 1: pair or | words: act, involving, more, person, series | labels: social sciences | last: 1991
+= intercept
+sound en 0 /ɪntəˈsɛpt/ | 
+sound en 0 /ɪntɚˈsɛpt/ | 
+sound en 0 /ˈɪntəsɛpt/ | 
+sound en 0 /ˈɪntɚsɛpt/ | 
+verb en 0 1: stop | words: deflect, divert, motion, progress | labels: transitive
+verb en 0 1: gain (ball) | words: ball game, game, possession | labels: transitive, sports
+verb en 0 2: steal | words: ball, gaining, opposing, pass, player, possession, team, thrown | labels: transitive, American football, sports
+verb en 0 1: to take or comprehend between | labels: transitive, math
+verb en 0 1: perform | words: action, aeronautical, aircraft, approaches, area, away, down, enemy, escort, fighter, prohibited, shoot, suspicious
+noun en 0 1: interception | words: broadcast, call, radio, telephone, telephone call
+noun en 0 1: interception | words: missile
+noun en 0 1: coordinate | words: axis, curve, intersect, intersects, point | labels: algebraic geometry | last: 2000
+noun en 0 1: research | words: are, consumer, consumers, form, intercepted, interviewed, mall, market, market research, retail, store, where | labels: marketing
 = interface
 sound en 0 /ˈɪntəfeɪs/ | UK
 sound en 0 /ˈɪn(t)ɚˌfeɪs/ | US
@@ -433,6 +475,16 @@ verb en 0 1: apprehend; show | words: art, illustrative, means, represent, repre
 verb en 0 1: convey | words: communicating, different, finished, has, is, language, person, real, saying, shortly, signing, time, user | labels: intransitive
 verb en 0 1: analyse (program) | words: advance, are, compile, compiling, encountered, execute, in advance, instructions, rather, reading | labels: computing, transitive
 topics Talking
+= intimidate
+sound en 0 /ɪnˈtɪmɪdeɪt/ | RP, GA
+sound en 0 [ɪnˈtʰɪmɪdeɪ̯t] | RP, GA
+sound en 0 /ɪnˈtɪmɪdɛjt/ | SSB
+sound en 0 /ənˈtɪmədæɪt/ | AU
+sound en 0 /ənˈtəmədæɪt/ | NZ
+sound en 0 /ɪnˈtɪmɪdet/ | Scotland
+sound en 0 /ɪnˈtɪmɪdeːt/ | Wales
+verb en 0 1: to make timid or afraid; to cause to feel fear | words: deter, especially, nervousness, threat, threats, violence | labels: transitive | same: abash | last: 2000
+topics Fear
 = intransitive
 sound en 0 /ɪnˈtɹænsətɪv/ | 
 sound en 0 /ɪnˈtɹænzətɪv/ | 
@@ -459,6 +511,14 @@ adjective en 0 1: easily understood or grasped by intuition
 adjective en 0 1: having marked degree of intuition | last: 2000
 noun en 0 1: one who | words: especially, has, intuition, parapsychological
 topics Personality
+= invite
+sound en 1 /ɪnˈvaɪt/ | 
+sound en 2 /ˈɪnvaɪt/ | 
+verb en 1 1: ask | words: ask for, participation, presence | labels: transitive | same: ask out, ask | last: 1630
+verb en 1 1: request | words: formally | labels: transitive | same: ask, beseech, entreat, request
+verb en 1 1: encourage | labels: transitive | same: ask for, encourage, provoke | last: 1902
+verb en 1 1: allure; draw; tempt; induce | words: attract, hope, pleasure | labels: transitive | last: 1782
+noun en 2 1: invitation | labels: informal | last: 2000
 = invoke
 sound en 0 /ɪnˈvoʊk/ | GA
 sound en 0 /ɪnˈvəʊk/ | RP
@@ -512,6 +572,50 @@ noun en 0 1: soldier | words: army, force, is, may, member, military, not, offic
 noun en 0 1: one who | words: attend, does, not, regularly, venue | last: 2000
 noun en 0 1: manufactured | words: control, especially, failed, good, has, is, quality, salable, still, usable | labels: usually plural
 topics People
+= issue
+sound en 0 /ˈɪʃuː/ | yod-coalescence
+sound en 0 /ˈɪsjuː/ | non-yod-coalescence
+sound en 0 /ˈɪʃjuː/ | 
+sound en 0 /ˈɪʃʉw/ | SSB
+sound en 0 /ˈɪsjʉw/ | SSB
+sound en 0 /ˈɪʃjʉw/ | SSB
+sound en 0 /ˈɪʃ(j)u/ | 
+sound en 0 /ˈɪʃʉː/ | Australia
+sound en 0 [ˈɪʃɪ̈ɯ] | Australia
+sound en 0 /ˈɪsjuː/ | 
+sound en 0 /ˈɪʃ(j)uː/ | 
+sound en 0 /ˈɪs(j)ɪʊ̯/ | 
+sound en 0 /ˈɪʃɪʊ̯/ | 
+noun en 0 1: action or | words: come, flow, flowing, instance, out, outflow, particularly
+noun en 0 2: outflow | words: abnormal, amount, bodily, bodily fluid, fluid, particularly | labels: medical
+noun en 0 1: someone | words: comes, flow, flows, out, particularly
+noun en 0 2: progeny; descendants | words: descendant, lineal, one's, s | labels: figuratively
+noun en 0 2: edition | words: newspaper, periodical, publication, single | labels: publishing
+noun en 0 2: set | words: certain, contrast, contrasted, disseminate, disseminated, edition, entire, item, particular, particularly, period, print, printed, printing, run, single, work
+noun en 0 2: set; something | words: entire | labels: figuratively, originally, WWI, military, slang, usually, with definite article
+noun en 0 2: instrument | words: company, financial, financial instrument, issued | labels: finance
+noun en 0 2: loan; from a library to a patron; loans | words: book, etc, given, period, such
+noun en 0 1: means or | words: come, flow, flows, opportunity, out, particularly
+noun en 0 1: place | words: come, flow, flows, out, outlet, particularly, where
+noun en 0 1: action or | words: instance, out, particularly, send, sending, something
+noun en 0 2: production or | words: distribution, general, something, use
+noun en 0 2: distribution | words: group, particularly, provisions, rations, something, standardize, standardized
+noun en 0 2: action or | words: bond, bonds, company, instance, securities, sell, stock | labels: finance
+noun en 0 1: question | words: particularly, resolve, resolved, situation
+noun en 0 2: point | words: action, court, dispute, fact, in question, law, legal, present, presented, question, resolution | labels: law
+noun en 0 2: anything | words: area, being, debate, debated, decide, decided, disagreement, dispute, is, resolution | labels: figuratively
+noun en 0 2: psychological or | words: difficulty, emotional | labels: US, originally, psychology, usually, in the plural
+noun en 0 3: problem or | words: concern, consider, considered, difficulty, intractable, vague | labels: now, informal, figurative, usually, euphemistic, US, originally, psychology, in the plural
+noun en 0 1: action or | words: concluding, instance, particularly, something
+noun en 0 1: result | words: end, end result, event, outcome, particularly | last: 1911
+verb en 0 1: flow | words: out, proceed | labels: intransitive
+verb en 0 1: rush | words: forth, out, sally | labels: intransitive
+verb en 0 1: extend | words: onto, open | with: road, issues | labels: intransitive
+verb en 0 1: turn | words: certain, out, result, turn out, way | labels: intransitive | last: 2000
+verb en 0 1: to come to point | words: fact, join, law, parties | labels: legal
+verb en 0 1: to put into circulation | words: out | with: federal, reserve, issues | labels: transitive
+verb en 0 1: deliver | words: use | labels: transitive | last: 2000
+verb en 0 1: deliver | words: authority | labels: transitive | last: 2000
 = item
 sound en 0 /ˈaɪ.təm/ | RP
 sound en 0 /ˈaɪ.təm/ | GA, CA

@@ -133,6 +133,16 @@ noun en 0 1: intersection | words: data, database, more, table, tables | labels:
 noun en 0 1: act | words: joining, network, such | labels: computing
 noun en 0 1: bound , | words: denoted, elements, lattice, lowest, operation, pairs, symbol, upper, ∨ | labels: algebra | opposite: meet
 noun en 0 1: space | words: containing, given, linear, linear space, smallest, spaces | labels: algebraic geometry
+= joust
+sound en 0 /d͡ʒaʊst/ | 
+sound en 0 /d͡ʒʌʊst/ | Canada
+sound en 0 /d͡ʒuːst/ | also
+sound en 0 /d͡ʒʌst/ | also
+noun en 0 1: match; combat | words: enclosed, field, knight, knights, lance, lances, lists, men-at-arms, mock, mounted, tilt, tilting, using
+verb en 0 1: engage; tilt | words: combat, horseback, knight, knights, lists, mock
+verb en 0 1: engage | words: equally, important, issue, less, more, participate, people, sparring, used, verbal
+verb en 0 1: touch | words: act, engaging, especially, oral, oral sex, penis, penises, sex | labels: slang
+topics Sex
 = judgment
 sound en 0 /ˈd͡ʒʌd͡ʒ.mənt/ | 
 sound en 0 /ˈd͡ʒʌd͡ʒ.mɪnt/ | US, CA

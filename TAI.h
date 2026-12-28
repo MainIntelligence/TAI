@@ -1135,6 +1135,7 @@ struct Tai {
     World::judge = [this](uint32_t k) { Judge(k); };
     Page::thing = [this](const std::string& w) { const Entry* e = Have(w); for (size_t i = 0; e && i < e->means.size(); i++) { if (e->means[i].lang == "en" && e->means[i].forms.empty()) { return PartNode(e->means[i].part) != CORE(adjective); } } return true; };
     World::imagined = [this](uint32_t v, uint32_t k, uint32_t at, uint32_t x) { return CouldDo(v, k, at, x); };
+    World::would = [this](uint32_t v, uint32_t at) { return Would(v, at); };
     World::happens = [this](uint32_t k) { return Happens(k); };  //the air during the hike (WHAT GOES WITH IT)
     Parser::nameSex = [this](uint32_t n) -> char {  //John, he ran: said back with he (World GENDER, else the language's names)
       if (uint32_t id = world.Latest([&](const Entity& e) { return e.name == n; })) { return world.Sex(world.ents[id]); }
@@ -2870,6 +2871,23 @@ struct Tai {
       return tree.BranchNode(c) == CORE(action) && c != CORE(being) && c != CORE(having) && std::ranges::any_of(ts, [&](const std::string& w) { return std::ranges::any_of(tree.SensesOf(w), [&](uint32_t s) { return tree.senses[s].node == c; }); });
     });
   }
+  //Does m's definition turn on a word that what's usual there is a sort of, by its own page: a vehicle, where cars are bought?
+  bool Broader(const Meant& m, const Use& u) {
+    const std::string w = HeadOf(m);
+    if (w.empty() || !Matters(w) || lex.InRole("definition-thing", w)) { return false; }
+    return std::ranges::all_of(u.wants, [&](const std::vector<uint32_t>& x) { return std::ranges::any_of(x, [&](uint32_t n) {
+      if (n == CORE(thing) || !tree.WordFor(n, 0)) { return false; }
+      const Entry* e = Have(WordTo(n));
+      int k = 0;
+      for (size_t i = 0; e && e->there && i < e->means.size() && k < 2; i++) {
+        const Meant& o = e->means[i];
+        if (o.lang != "en" || PartNode(o.part) != CORE(noun) || !o.forms.empty()) { continue; }
+        k++;
+        if (o.text != m.text && HeadOf(o) == w) { return true; }
+      }
+      return false;
+    }); });
+  }
   //Is m made of people, said to do what people do together? A company bought a house; none sleeps
   bool Peopled(const Meant& m, const Use& u) {
     if (PartNode(m.part) != CORE(noun) || std::ranges::none_of(u.wants, [](const std::vector<uint32_t>& w) { return std::ranges::any_of(w, [](uint32_t n) { return tree.Is(CORE(person), n); }); })) { return false; }
@@ -2893,9 +2911,12 @@ struct Tai {
     const bool speaks = Speaks(m, u), peopled = !speaks && Peopled(m, u);
     if (speaks) { add(SPEAKS_W, "speaks of what's done"); }
     if (b == CORE(noun) && u.single && is("mass") && !is("count")) { add(-MASS_W, "a stuff, not a thing"); }  //any craft: a vehicle, not a skill
-    if (kind && !speaks && !peopled && !FitsUse(kind, b, u, "")) { misfit = !sister; add(sister ? -KIN_W : u.firm || u.told ? -FIT_W : -HABIT_W, sister ? "another of its meanings can" : u.firm || u.told ? "it can't be here" : "unusual here"); }
+    const bool broader = b == CORE(noun) && !speaks && !peopled && !u.firm && !u.wants.empty() && Broader(m, u);
+    if (broader) { add(SPEAKS_W, "what's usual there is one"); }  //cars are bought, and a car is a vehicle
+    if (kind && !speaks && !peopled && !broader && !FitsUse1(kind, b, u, "")) { misfit = !sister; add(sister ? -KIN_W : u.firm || u.told ? -FIT_W : -HABIT_W, sister ? "another of its meanings can" : u.firm || u.told ? "it can't be here" : "unusual here"); }
     //if (kind) { for (uint32_t q : u.said) { if (Never(q, kind)) { add(-FIT_W, "never " + tree.Name(q)); break; } }
     //  for (uint32_t q : u.said) { if (tree.Applies(q, kind) == 1) { add(SAID_W, "can be " + tree.Name(q)); break; } } }
+    if (kind && !speaks && !peopled && !misfit) { for (const auto& [v, at1] : u.by) { if (const uint32_t w = Would(v, at1); w && tree.Outside(kind, w)) { add(-HABIT_W, "hardly " + tree.Name(v)); break; } } }  //an idea wouldn't land (WHO WOULD DO IT)
     if (kind) {  //...in any of an adjective's own meanings: which warm it is waits for what's warm
       const bool sure = !is1 && Gist::Of(Gist::Ways(m.text)[0], b).node;  //one worked out through other words' definitions may be in the wrong place
       for (uint32_t q : u.said) { if (std::ranges::all_of(Means(q), [&](uint32_t x) { return Never(x, kind); })) { add(sure ? -FIT_W : -HABIT_W, (sure ? "never " : "hardly ") + tree.Name(q)); break; } }
@@ -3129,6 +3150,11 @@ struct Tai {
     for (const std::vector<uint32_t>& w : u.wants) { if (std::ranges::none_of(w, [&](uint32_t n) { return tree.Is(parent, n) || tree.Is(n, parent); })) { return false; } }  //broader than that: it may be
     return true;
   }
+  //...or is it what's usual there, more broadly: cars are bought, and a car is a vehicle
+  bool FitsUse1(uint32_t parent, uint32_t branch, const Use& u, const std::string& types) {
+    if (FitsUse(parent, branch, u, types)) { return true; }
+    return branch == CORE(noun) && !u.firm && parent != CORE(thing) && std::ranges::all_of(u.wants, [&](const std::vector<uint32_t>& w) { return std::ranges::any_of(w, [&](uint32_t n) { return tree.Is(parent, n) || Below(n, parent); }); });
+  }
   static std::string TypesOf(const Source1& s, const Meant& m, uint32_t branch) {
     //if (branch != CORE(action)) { return branch == CORE(noun) ? "thing" : PartName(branch); }
     if (branch == CORE(noun)) { return "thing"; }
@@ -3298,6 +3324,7 @@ struct Tai {
   static bool Listed(const std::string& way) { const std::vector<std::string> ws = Source1::Words(way); return !ws.empty() && lex.InRole("number-and", Lower(ws.back())); }
   uint32_t Where(const Source1& src, const Meant& m, const std::string& word, uint32_t b, Gist& h, bool dry, std::set<std::string>& in, bool& waits) {
     bool light = false;
+    std::string spare1;
     const bool claims = claiming;  //it's done with something claimed: shouted that a wolf came
     std::string text = m.text;
     for (const std::string& x : m.names) { if (const size_t at = text.find(x); at != std::string::npos) { text.erase(at, x.size()); } }
@@ -3305,6 +3332,11 @@ struct Tai {
     if (b == CORE(action)) {  //sometimes preceded by forth: to produce ...: what it means says to
       const auto to = [&](const std::string& w) { const std::vector<std::string> ws = Gist::Words(w, true); return !ws.empty() && lex.InRole("infinitive", Lower(ws[0])); };
       if (std::ranges::any_of(ways, to)) { std::erase_if(ways, [&](const std::string& w) { return !to(w); }); }
+    }
+    if (b == CORE(action) && !ways.empty()) {  //senses relating to moving: things, no doing: what the meanings under it have in common
+      const std::vector<std::string> ws = Gist::Words(ways[0], false);
+      const std::string w = ws.empty() ? "" : Lower(ws[0]);
+      if (const Entry* e = Have(w); !w.empty() && (!e || !Own(*e, b)) && std::ranges::any_of(lex.Unending(w), [&](const auto& x) { return x.second.starts_with("PLURAL") && x.first != w && KnownWord(x.first) + (Have(x.first) != nullptr) && Gist::Nodes(w, b, spare1).empty(); })) { return 0; }
     }
     if (b == CORE(noun) && !ways.empty()) { const std::vector<std::string> ws = Gist::Words(ways[0], false); if (!ws.empty() && lex.InRole("infinitive", Lower(ws[0]))) { return 0; } }  //to do with shape: what the meanings under it have in common, no thing
     Gist spare;
@@ -3921,7 +3953,7 @@ struct Tai {
     sort();
     //Every meaning that may be the one is worked out, not only the first: what kind of thing each is tells which can be warm, or eaten (a
     //drop of salty liquid can; a hole can't). What the entry says is here already: at most the word a definition turns on is asked for
-    if (use.of.empty() && (!use.said.empty() || !use.wants.empty()) && order.size() > 1) {
+    if (use.of.empty() && (!use.said.empty() || !use.wants.empty() || std::ranges::any_of(use.by, [&](const auto& x) { return Would(x.first, x.second); })) && order.size() > 1) {
       const float top = order[0].first;
       int worked = 0;
       for (auto& [cost, i] : order) {
@@ -3997,12 +4029,12 @@ struct Tai {
         }
         if (of && say > 1) { to = of; h = g1; }
       }
-      note(i, cost, !to ? "nothing known" : tree.Name(to) + (FitsUse(to, b, use, types) || (b == CORE(noun) && (Speaks(m, use) || Peopled(m, use))) ? "" : misfits.contains(i) ? ", though unusual here" : use.firm || b != CORE(noun) ? ", which it can't be here" : ", unusual here"));
+      note(i, cost, !to ? "nothing known" : tree.Name(to) + (FitsUse1(to, b, use, types) || (b == CORE(noun) && (Speaks(m, use) || Peopled(m, use) || (!use.firm && !use.wants.empty() && Broader(m, use)))) ? "" : misfits.contains(i) ? ", though unusual here" : use.firm || b != CORE(noun) ? ", which it can't be here" : ", unusual here"));
       if (!to && b == CORE(noun) && m.whole && m.of.empty() && -cost > best) { best = -cost; likely = i + 1; }
       if (!to) { continue; }
-      const bool goes = b == CORE(noun) && (Speaks(m, use) || Peopled(m, use));
+      const bool goes = b == CORE(noun) && (Speaks(m, use) || Peopled(m, use) || (!use.firm && !use.wants.empty() && Broader(m, use)));
       if (use.firm && b == CORE(noun) && !goes && !FitsUse(to, b, use, types)) { continue; }
-      if (!goes && !FitsUse(to, b, use, types) && !misfits.contains(i)) {
+      if (!goes && !FitsUse1(to, b, use, types) && !misfits.contains(i)) {
         if (b != CORE(noun)) { continue; }
         misfits.insert(i);
         const float then = cost + (use.told ? FIT_W : HABIT_W);
@@ -4369,6 +4401,7 @@ struct Tai {
           for (uint32_t n : u.with) { if (std::ranges::find(c.use.with, n) == c.use.with.end()) { c.use.with.push_back(n); } }
           for (uint32_t n : u.said) { if (std::ranges::find(c.use.said, n) == c.use.said.end()) { c.use.said.push_back(n); } }
           c.use.wants.insert(c.use.wants.end(), u.wants.begin(), u.wants.end());
+          c.use.by.insert(c.use.by.end(), u.by.begin(), u.by.end());
           c.use.firm |= u.firm;
           c.use.told |= u.told;
           look = true;
@@ -4964,6 +4997,8 @@ struct Tai {
   bool Below(uint32_t k, uint32_t base) { const std::vector<uint32_t>& v = AboveAll(k); return std::ranges::find(v, base) != v.end(); }
   //Does being of kind n say something (food, an animal), not only that it's there to be touched (a physical thing)? The dictionary's broad
   static bool Narrow1(uint32_t n) { return n && n != CORE(thing) && !tree.Flag(n, "broad"); }
+  //Creatures and animals, one of them a base: narrow kinds with the very same cases, so the base says it
+  static bool Same1(uint32_t a, uint32_t b, const std::map<uint32_t, std::pair<float, int>>& of) { return Narrow1(a) && Narrow1(b) && tree.IsBase(a) != tree.IsBase(b) && of.at(a) == of.at(b); }
   //The kind nearly all of what a scale's words were said of has in common, 0 if none can be suspected
   uint32_t CommonBase(uint32_t scale, uint32_t at = 0, bool broadly = false) {  //broadly: all of them, however little that says
     std::map<uint32_t, float> got;
@@ -4982,7 +5017,7 @@ struct Tai {
     for (const auto& [o, c] : of) { if (c.second >= BASE_KINDS) { most = std::max(most, c.first); } }
     if (total <= 0 || most < SUSPECT_AT * total) { return 0; }
     uint32_t best = 0;
-    for (const auto& [o, c] : of) { if (c.second >= BASE_KINDS && c.first >= NEARLY * most && (!best || (depth(o) != depth(best) ? depth(o) > depth(best) : tree.IsBase(o) && !tree.IsBase(best)))) { best = o; } }
+    for (const auto& [o, c] : of) { if (c.second >= BASE_KINDS && c.first >= NEARLY * most && (!best || (Same1(o, best, of) ? tree.IsBase(o) : depth(o) != depth(best) ? depth(o) > depth(best) : tree.IsBase(o) && !tree.IsBase(best)))) { best = o; } }
     if (!Narrow1(best) && !broadly) {  //any object can be sad: too vague to be a guess. What most of them are, if that says more (animals)
       uint32_t near = 0;
       for (const auto& [o, c] : of) { if (c.second >= BASE_KINDS && Narrow1(o) && c.first >= SUSPECT_AT * total && (!near || c.first > of[near].first || (c.first == of[near].first && depth(o) > depth(near)))) { near = o; } }
@@ -5053,6 +5088,54 @@ struct Tai {
      animals can fly by themselves). What nothing imagines is asked: Can any physical object be thrown?
        PROBLEM: that a thing can do it too (the wind blows) is known only from having heard it */
   static constexpr float HEARD_PART = 0.2f;
+  /******************** WHO WOULD DO IT ***********************/
+  /* A doing just learned has been heard with next to nothing. What would do it, or have it done to it, is imagined from what kind of doing
+     it is: to land is to descend, that's to move, and nearly all that was ever heard to move in any way (go, run, fall, fly) is a physical
+     thing; so an idea wouldn't land. As it's heard itself that counts for more and more (KIN_HEARD heard are worth all its kin). The
+     narrowest kind that most come under (MOSTLY: the rest are ways of speaking, prices fall and work goes well); one as broad as physical
+     objects is said as people would, physical things.
+     A guess, worked out when asked for and never kept, so what's heard since changes it; what was told or found (Tree.h Applies) goes first.
+     A doing that's of no narrower kind than BROADEST of all that's done (an action, doing something) has no kin that tell: only itself */
+  static constexpr float KIN_HEARD = 10, KIN_LEAST = 10, BROADEST = 0.2f, MOSTLY = 0.8f;
+  static void Kin(uint32_t v, uint32_t at, std::map<uint32_t, float>& out) {
+    std::vector<uint32_t> all{v};
+    for (size_t i = 0; i < all.size(); i++) { for (const Company& c : std::as_const(tree).nodes[all[i]].heard) { if (c.at == at) { out[c.kind] += c.n; } } for (uint32_t k : std::as_const(tree).nodes[all[i]].kids) { all.push_back(k); } }
+  }
+  uint32_t Would(uint32_t v, uint32_t at) {
+    if (!v || at > 1 || !tree.IsVerbConcept(v) || Light(v)) { return 0; }
+    static uint64_t gen = 0;
+    if (gen != tree.gen.v) { tree.would.clear(); gen = tree.gen.v; }
+    if (const auto it = tree.would.find({v, at}); it != tree.would.end()) { return it->second; }
+    return tree.would[{v, at}] = Would1(v, at);
+  }
+  uint32_t Would1(uint32_t v, uint32_t at) {
+    const auto sum = [](const std::map<uint32_t, float>& m) { float t = 0; for (const auto& [k, x] : m) { t += x; } return t; };
+    std::map<uint32_t, float> all, own, kin;
+    Kin(CORE(action), at, all);
+    tree.HeardAt(v, at, own);
+    const float most = BROADEST * sum(all);
+    for (uint32_t a = v; a && a != CORE(action); a = tree.nodes[a].parent) {
+      std::map<uint32_t, float> m;
+      Kin(a, at, m);
+      const float t = sum(m);
+      if (t > most) { break; }
+      if (t >= KIN_LEAST) { kin = m; for (auto& [k, x] : kin) { x *= KIN_HEARD / t; } break; }
+    }
+    if (kin.empty() && sum(own) < TypeTree::FEWEST) { return 0; }
+    for (const auto& [k, x] : own) { kin[k] += x; }
+    std::map<uint32_t, std::pair<float, int>> of;
+    float total = 0;
+    for (const auto& [k, x] : kin) {
+      if (k == CORE(thing) || tree.BranchNode(k) != CORE(noun)) { continue; }
+      const std::vector<uint32_t> up = AboveAll(k);
+      if (up.size() < 2 && !tree.IsBase(k) && !tree.Denied(k, CORE(physical_thing))) { continue; }  //nothing's known of what it is
+      total += x;
+      for (uint32_t u : up) { of[u].first += x; of[u].second++; }
+    }
+    uint32_t best = 0;
+    for (const auto& [o, c] : of) { if (c.second >= BASE_KINDS && c.first >= MOSTLY * total && (!best || c.first < of[best].first - 1e-4f || (c.first < of[best].first + 1e-4f && (tree.IsBase(o) != tree.IsBase(best) ? tree.IsBase(o) : tree.Is(o, best))))) { best = o; } }
+    return !best || Narrow1(best) ? best : AboveAll(best).back();
+  }
   static bool Light(uint32_t v) { const uint32_t s = tree.WordFor(v, 0); return v == CORE(being) || v == CORE(having) || (s && lex.InRole("definition-light", Lower(tree.Spell(s)))); }  //get, take, put: said of all sorts
   static std::vector<uint32_t> DoingsIn(uint32_t t) {
     std::vector<uint32_t> out;
@@ -5229,7 +5312,8 @@ struct Tai {
       int n = 0;
       for (const Meant& m : got.means) { if (m.lang == "en" && PartNode(m.part) == CORE(noun) && m.forms.empty() && n++ < 3) { std::string s = m.text + " |"; for (const std::string& w : m.links) { s += " " + w; } for (const std::string& x : Defined1(s)) { most1.push_back(x); } } }
     }
-    if (!Bodily(v) && (OfPeople(defs) || OfPeople(most1))) { return {true, World::Present(MkApp(World::W(CORE(having)), {one, World::W(CORE(people))}))}; }
+    const bool ours = most || Narrow1(Would(v, at));  //what people and animals do; what any physical thing does (landing) takes no people
+    if (ours && !Bodily(v) && (OfPeople(defs) || OfPeople(most1))) { return {true, World::Present(MkApp(World::W(CORE(having)), {one, World::W(CORE(people))}))}; }
     const std::set<std::string> says = SaysIt(v);
     for (const std::string& text : defs) {
       for (const std::string& w : Source1::Words(Plainly(text))) {

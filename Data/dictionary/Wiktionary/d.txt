@@ -389,6 +389,23 @@ sound en 0 /dɪˈɹaɪvd/ | UK
 adjective en 0 1: of or from derivation; coming from ancestor or former state
 adjective en 0 1: of or pertaining to conditions unique to descendant | words: ancestral, clade, earlier, found, not, species | labels: systematics
 verb en 0 1:  | of: derive | form: PAST, PARTICIPLE
+= descend
+sound en 0 /dɪˈsɛnd/ | RP
+sound en 0 /dəˈsɛnd/ | GA
+sound en 0 /dɪˈsɛnd/ | GA
+sound en 0 /diˈsɛnd/ | GA
+verb en 0 1: senses | words: higher, lower, moving, position, relating
+verb en 0 2: to go down along or | words: flight, go down, high, low, lower, part, slope, stair, stairs, such, upon | with: descended, river, boats, ladder | labels: transitive | last: 1873
+verb en 0 2: lead (hill) | words: down, etc, road, slope, stairs | labels: transitive | last: 1957
+verb en 0 2: to come or go down | words: climb, climbing, downwards, etc, fall, flow, flowing, higher, lower, move, pass, place, position, sink, such, walk, way | labels: intransitive | opposite: ascend, climb, go up, rise | last: 2000
+verb en 0 3: move; sink | words: also, astrological, away, has, horizon, less, place, planet, sign, significance, towards, where, zenith, zodiac sign | labels: astrology, intransitive
+verb en 0 3: move; sink | words: also, away, body, celestial body, horizon, south, towards, zenith | labels: astronomy, intransitive | last: 1873
+verb en 0 3: move; move | words: abdominal, abdominal cavity, body part, cavity, development, downwards, embryo, especially, mammal, part, scrotum, specifically, testes, testis | labels: biology, physiology, intransitive
+verb en 0 2: slope | words: downwards, stretch | labels: intransitive
+verb en 0 1: senses | words: down, passing, relating, source, thing
+verb en 0 2: to be transmitted from | words: child, parent, transmit | labels: intransitive | last: 1713
+verb en 0 2: to come down or derive | words: ancestor, ancestral, followed, from, obsolete, of, originate, source, stem, stock | labels: intransitive, often, passive voice | last: 1711
+verb en 0 2: pass | words: down, etc, generation, inheritance, pass down, person, right | labels: intransitive, chiefly, law | last: 1911
 = descendant
 sound en 0 /dɪˈsɛndənt/ | UK, US, CA
 sound en 0 /dɪˈsendənt/ | AU
@@ -1815,6 +1832,21 @@ noun en 2 1: pair | words: twos | labels: poker slang
 noun en 4 1: worn | words: climates, hot, light, sailors, trousers | labels: nautical | last: 1856
 verb en 5 1:  | of: duck | form: PRESENT
 topics Clothing
+= dupe
+sound en 0 /dʒuːp/ | yod-coalescence
+sound en 0 /djuːp/ | no yod-coalescence
+sound en 0 /duːp/ | GA
+noun en 1 1: person | words: been, deceive, deceived, has
+verb en 1 1: swindle | words: deceive, trick
+noun en 2 1: duplicate; often | labels: informal
+noun en 2 2: duplicate | words: image, photographic | labels: photography, informal
+noun en 2 2: duplicate | words: kitchen, order, printed, receipt, staff | labels: food service, hospitality, informal
+noun en 2 2: word | words: appears, crossword, more, once, puzzle | labels: crosswording, informal
+noun en 2 1: a counterfeit; copy | words: cheaper, consumer, design, etc, fake, legitimate, product, typically | labels: informal | last: 2000
+noun en 2 1: method or; glitch | words: are, created, duplicates, duplication, in-game, incident, items, unanticipated | labels: video games
+noun en 2 2: item | words: created, duplication, glitch, in-game, means, was | labels: video games, Minecraft
+verb en 2 1: duplicate | labels: transitive | opposite: dedupe, halve | same: double | last: 2000
+topics People, Two
 = dwell
 sound en 0 /dwɛl/ | 
 noun en 0 1: period | words: component, given, remains, state, system, time | labels: engineering

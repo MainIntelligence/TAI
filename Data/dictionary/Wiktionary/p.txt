@@ -2256,6 +2256,23 @@ noun en 0 1: number | words: happening, sequence, space, things, time
 noun en 0 1: dismissal | words: batsman, batsmen, rapid, series | labels: cricket | last: 2000
 verb en 0 1: to take part in | labels: intransitive
 verb en 0 1: ascertain | words: boundary, establish, lands, lines, mark | labels: transitive, legal, US, North Carolina, Tennessee | last: 1856
+= prod
+sound en 1 /pɹɒd/ | RP, SSB
+sound en 1 [pɹɔd] | RP, SSB
+sound en 1 /pɹɑd/ | GA, Atlantic Canada
+sound en 1 /pɹɒd/ | CA, Boston, Maine
+sound en 1 /pɹɔd/ | AU
+sound en 1 [pɹɔ̟d] | NZ
+verb en 1 1: poke | words: push, touch | labels: transitive, intransitive
+verb en 1 1: encourage | words: prompt | labels: transitive, informal
+verb en 1 1: prick | words: goad | labels: transitive
+noun en 1 1: device to | words: electrical, goad, livestock, moving, now, often, used
+noun en 1 1: prick or | words: instrument, pointed, stab, such
+noun en 1 1: poke
+noun en 1 1: kind of crossbow; prodd | words: light | last: 1983
+noun en 2 1:  | labels: programming, slang, uncountable | of: production
+noun en 2 1: production; work | words: created | labels: demoscene, slang, countable
+noun en 3 1:  | labels: Ireland, UK, slang, sometimes, derogatory | of: Prod
 = produce
 sound en 1 /pɹəˈd͡ʒuːs/ | yod-coalescence
 sound en 1 /pɹəˈdjuːs/ | non-yod-coalescence
@@ -2398,6 +2415,12 @@ noun en 0 1: sequence | words: adding, constant, multiplying, obtained, term | l
 noun en 0 1: development , | words: evolution, increase | same: swing
 noun en 0 1: progression | words: chord, chord progression | labels: music, countable
 noun en 0 1: process | words: angle, detail, details, exercise, load, loaded, making, manipulating, more, motion, performance, range, range of motion, speed, strenuous, weight | labels: exercise
+= prohibit
+sound en 0 /pɹəˈhɪbɪt/ | RP
+sound en 0 /pɹəʊˈhɪbɪt/ | RP
+sound en 0 /pɹoʊˈhɪbɪt/ | GA, CA
+sound en 0 /pɹəˈhɪbət/ | GA, CA
+verb en 0 1: to make illegal or illicit | words: disallow, officially, proscribe | with: was, prohibited | labels: transitive | opposite: allow, authorize, permit | same: ban, disallow, forbid, proscribe, veto | last: 2000
 = projection
 sound en 0 /pɹəˈd͡ʒɛkʃən/ | 
 noun en 0 1: something | words: jut, juts, out, project, projects, protrude, protrudes, stand, stick, sticks | same: protuberance, appendix
@@ -2444,6 +2467,16 @@ sound en 0 /pɹoʊˈlɔŋd/ | GA
 sound en 0 /pɹoʊˈlɑŋd/ | cot-caught
 adjective en 0 1: lengthy in duration; extended; protracted | opposite: brief, temporary | last: 2000
 verb en 0 1:  | of: prolong | form: PAST, PARTICIPLE
+= promote
+sound en 0 /pɹəˈmoʊt/ | GA
+sound en 0 /pɹəˈməʊt/ | RP
+verb en 0 1: raise | words: important, job, more, rank, remunerative, responsible | labels: transitive | opposite: demote, relegate | same: dignify, elevate, uplift, upgrade
+verb en 0 1: advocate; attempt | words: advertising, behalf, means, popularize, publicity, sell, urge | labels: transitive | opposite: denigrate, oppose | same: pitch, peddle, forward
+verb en 0 1: encourage | words: incite, urge | labels: transitive | same: motivate, provoke | last: 2000
+verb en 0 1: elevate | words: higher, league | labels: sports, usually in passive form
+verb en 0 1: increase | words: activity, catalyst, changing, structure, surface | labels: transitive, chemistry
+verb en 0 1: exchange | words: eighth, pawn, piece, queen, rank, reaches | labels: transitive, chess
+verb en 0 1: treat | words: capable, data, data type, having, higher, more, priority, type, value | labels: transitive, programming
 = pronounce
 sound en 1 /pɹəˈnaʊns/ | GenAm, RP
 verb en 1 1: declare | words: ceremoniously, formally, officially | labels: transitive
@@ -2524,6 +2557,14 @@ adjective en 0 1: wishing to protect; defensive of somebody or something
 noun en 0 1: something | words: protects | labels: British
 noun en 0 1: condom
 topics Birth control, Personality
+= protrude
+sound en 0 /pɹəˈtɹuːd/ | RP
+sound en 0 /pɹəˈtɹud/ | GA
+sound en 0 /pɹoʊ-/ | GA
+verb en 0 2: to cause to extend above; to cause to project or | words: beyond, boundary, out, stick, stick out, surface | same: protuberate | last: 1781
+verb en 0 3: thrust; drive | words: along, force, forward | labels: also, figurative
+verb en 0 3: to put forward in | words: assertive, etc, manner, obtrude, opinion, overly, put forward | labels: figurative
+verb en 0 2: extend; bulge | words: beyond, boundary, out, outward, project, stick, surface | same: jut, protuberate | last: 1939
 = protuberance
 sound en 0 /pɹəˈtjuː.bə.ɹəns/ | UK
 sound en 0 /pɹəˈtuː.bɚ.əns/ | US
@@ -2594,6 +2635,19 @@ noun en 1 3: at Harvard University; penalty | words: communicate, communicated, 
 noun en 1 1: chiefly; presence; open | words: generally, in public, people, spectator, spectators | labels: uncountable | last: 1645
 noun en 2 1: internet publication | words: internet, publication,  an | labels: NNSE, neologism | last: 2000
 topics Collectives
+= publish
+sound en 0 /ˈpʌblɪʃ/ | 
+sound en 0 /ˈpʊblɪʃ/ | Northern England, Ireland
+verb en 0 1: issue (work) | words: distribution, print, printed, sale, such | labels: transitive | last: 2000
+verb en 0 1: announce | words: public | with: newspaper, published | labels: transitive
+verb en 0 1: issue | words: author, work | with: grove, press, published | labels: transitive
+verb en 0 1: disseminate | words: blog, etc, forum, message, newsgroup, publicly, via | labels: Internet, transitive
+verb en 0 1: issue | words: e, g, medium, publication | with: major, city, papers | labels: intransitive
+verb en 0 1: to have one's work accepted | words: publication, s | labels: intransitive
+verb en 0 1: to be made available in | words: medium, printed, publication | labels: intransitive, of content
+verb en 0 1: to make available to components (event) | words: component, information, notified, subscriber, subscribers, such, wish | labels: programming
+verb en 0 1: preach | words: jehovah, jehovah's witness, s, witness | labels: Christianity
+topics Publishing
 = pull
 sound en 0 /pʊl/ | 
 sound en 0 /pəl/ | Central England, Southern England, RP

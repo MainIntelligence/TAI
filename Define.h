@@ -248,7 +248,15 @@ struct Gist {
       phrase.insert(phrase.end(), ws.begin() + i, ws.begin() + e);
       word = b;
       node = Best(ns, phrase);
-      light = i + 1 < ws.size() && lex.InRole("definition-light", b);
+      //light = i + 1 < ws.size() && lex.InRole("definition-light", b);
+      const auto way = [](const std::string& w) { return lex.InRole("definition-light", Low(w)) || lex.InRole("definition-way", Low(w)) || In(w, CORE(adverb)) || In(w, CORE(preposition)) || In(w, CORE(conjunction)); };
+      light = i + 1 < ws.size() && lex.InRole("definition-light", b) && !std::all_of(ws.begin() + i + 1, ws.begin() + e, way);  //to come or go down: going, and which way
+      if (light) {  //to go from place to place, to go to a place: going too
+        size_t k = i + 1;
+        while (k < e && (way(ws[k]) || In(ws[k], CORE(determiner)))) { k++; }
+        std::string x;
+        if (k > i + 1 && k < e && way(ws[i + 1])) { for (uint32_t n : Nodes(ws[k], CORE(noun), x)) { if (n == CORE(place)) { light = false; } } }
+      }
       return;
     }
   }
@@ -300,6 +308,7 @@ struct Gist {
 struct Use {
   std::string part;                          //noun, action, adjective, adverb; "" can't tell
   std::vector<std::vector<uint32_t>> wants;  //one of each of these it should be
+  std::vector<std::pair<uint32_t, uint32_t>> by;  //the doings it's said to do (at 0), or to have done to it (1)
   bool firm = false;                         //...and nothing else does it, or has it done to it, as far as is known (eating: animals), not only what's usual there
   std::vector<uint32_t> with;                //concepts said with it
   std::set<std::string> words;               //the other words said with it, those that matter
@@ -348,6 +357,7 @@ struct Use {
     std::erase(u.with, node);  //itself isn't said with it
     return u;
   }
+  static bool Modal(uint32_t s) { return s && std::ranges::any_of(tree.senses[s].types, [](const auto& y) { return wtypes.types[y.first].name == "modal"; }); }
   void Look(uint32_t t, uint32_t over, int slot, bool clause, const std::set<std::string>& names) {
     const Term x = terms.Get(t);
     const auto is = [&](uint32_t s) {
@@ -367,6 +377,7 @@ struct Use {
       const bool either = vs && v != CORE(being) && slot == 1 && count < 0 && tree.IsVerbConcept(v) && std::ranges::any_of(tree.senses[vs].types, [](const auto& y) { return wtypes.types[y.first].name == "action.pred"; });  //he got emotional: what he got, or how
       if (part.empty() && !either) { part = v && v == CORE(being) && slot == 1 ? "adjective" : "noun"; if (part == "noun" && count < 0) { count = 0; } }
       if (const auto* ex = v && part == "noun" ? tree.Expect(v) : nullptr; ex && slot < (int)ex->size() && !(*ex)[slot].empty()) { wants.push_back((*ex)[slot]); firm |= tree.IsVerbConcept(v) && slot < 2 && tree.OnlyOrMost(v, slot); told |= tree.Told(v); }
+      if (v && part == "noun" && slot < 2 && tree.IsVerbConcept(v) && std::ranges::find(by, std::pair{v, (uint32_t)slot}) == by.end()) { by.push_back({v, (uint32_t)slot}); }
       return;
     }
     if (x.k != TK::App) { return; }
@@ -394,7 +405,13 @@ struct Use {
       else if (part.empty()) { part = "adjective"; before = true; }
     }
     const bool on = br == CORE(adverb) || (br == CORE(preposition) && x.args.size() == 2);  //on a clause: did John turn out?
-    if (br == CORE(action) || (clause && !tense && !on)) { for (size_t i = 1; i < x.args.size(); i++) { Look(x.args[i], x.args[0], (int)i - 1, false, names); } return; }
+    //if (br == CORE(action) || (clause && !tense && !on)) { for (size_t i = 1; i < x.args.size(); i++) { Look(x.args[i], x.args[0], (int)i - 1, false, names); } return; }
+    if (x.args.size() == 2 && n && Modal(terms.Get(x.args[0]).s)) { Look(x.args[1], 0, 0, true, names); return; }  //any animal can zorp: what it can do, no zorp animal
+    if (br == CORE(action) || (clause && !tense && !on)) {
+      const auto its = [&](uint32_t a) { const Term y = terms.Get(a); return y.k == TK::App && y.args.size() == 2 && y.args[1] == x.args[1]; };
+      for (size_t i = 1; i < x.args.size(); i++) { Look(x.args[i], x.args[0], (int)i - 1, i > 1 && i + 1 == x.args.size() && its(x.args[i]), names); }  //the dog wants to zorp: the dog's zorping
+      return;
+    }
     if ((br == CORE(determiner) || tag == "PLURAL") && x.args.size() == 2 && over && terms.Get(over).k == TK::Sym && Context::NodeOf(terms.Get(over).s) == CORE(being) && slot == 1) { over = 0; }  //is a zorp, are zorps: a thing
     for (size_t i = 1; i < x.args.size(); i++) { Look(x.args[i], x.args.size() == 2 ? over : 0, slot, tense || (clause && (!br || on)), names); }
     if (x.args.size() > 2 && br == CORE(preposition)) { Look(x.args[1], over, slot, clause, names); }

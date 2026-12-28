@@ -81,6 +81,12 @@ noun en 2 1: high seas | words: high seas | labels: now, poetic | last: 2000
 noun en 2 1:  | labels: nautical | of: mainsail | last: 2000
 noun en 3 1: shovel | words: banker, coin, coins, s
 topics Foods
+= maintain
+sound en 0 /meɪnˈteɪn/ | 
+sound en 0 /mənˈteɪn/ | 
+verb en 0 1: keep; preserve; uphold | words: condition, etc, keep up, state, up | with: appearances | labels: transitive | opposite: abandon | same: subsist | last: 2000
+verb en 0 1: declare; assert | words: affirm, clause, true | with: appearances | labels: transitive | last: 2000
+verb en 0 1: keep | words: condition, good, order, working, working order | with: appearances | labels: transitive | last: 1946
 = maintained
 sound en 0 /meɪnˈteɪnd/ | 
 adjective en 0 1: showing maintenance or attention
@@ -206,6 +212,23 @@ verb en 2 1: supply | words: crew, either, sex, staff | labels: transitive | las
 verb en 2 1: to take up position in | words: operate, order | with: machine | labels: transitive
 name en 3 1:  | words: command, display, help, operating, operating system, page, systems, unix, unix-like, used | labels: computing
 topics Male, Male animals, People
+= manage
+sound en 0 /ˈmæn.ɪd͡ʒ/ | RP
+sound en 0 /ˈmæn.ɪd͡ʒ/ | GenAm, CA, non-weak vowel
+sound en 0 /ˈmɛən.ɪd͡ʒ/ | æ-raising
+sound en 0 /ˈmæn.əd͡ʒ/ | weak vowel
+sound en 0 /ˈmɛən.əd͡ʒ/ | æ-raising
+sound en 0 /ˈmæn.ɪd͡ʒ/ | AU
+sound en 0 /ˈmɛn.əd͡ʒ/ | NZ
+verb en 0 1: direct | words: charge, in charge | with: arms | labels: transitive | same: handle | last: 1960
+verb en 0 1: handle (job) | words: control, situation | with: arms | labels: transitive
+verb en 0 1: handle (tool) | words: etc, skill, weapon, wield | with: arms | labels: transitive
+verb en 0 1: succeed | words: attempt, difficulty, spite | with: arms, managed, climb | labels: intransitive | last: 2000
+verb en 0 2: end | words: avoid, avoided, been, could, doing, end up, should | with: arms | labels: ironic, intransitive | last: 2000
+verb en 0 1: achieve | words: fuss, help, outside | with: arms | labels: ambitransitive | last: 2000
+verb en 0 1: manage; say | words: back, embarrassment, etc, fight, fighting, laughter | with: arms | labels: transitive
+verb en 0 1: train; exercise | words: action, artful, graceful, horse, manège | with: arms | labels: transitive
+noun en 0 1: manège | labels: equestrianism | last: 1622
 = manager
 sound en 0 /ˈmæn.ɪ.dʒə/ | RP
 sound en 0 /ˈmæn.ə.dʒəɹ/ | GA
@@ -238,6 +261,17 @@ noun en 0 1: movement while | words: controlled, especially, skillful, steering,
 verb en 0 1: move | words: carefully, certain, difficulty, often, oneself, position | labels: ambitransitive | same: ease, wrestle, jockey
 verb en 0 1: guide | words: manage, purposefully, steer | labels: figurative, transitive
 verb en 0 1: intrigue | words: manipulate, plot, scheme | labels: figurative, intransitive
+= manifest
+sound en 0 /ˈmæn.ɪ.fɛst/ | UK, US
+sound en 0 /ˈmæn.ə.fɛst/ | UK, US
+adjective en 0 1: to senses especially to sight; apparent; distinctly perceived | last: 2000
+adjective en 0 1: to understanding; apparent to mind; easily apprehensible; plain | words: hidden, not, obscure
+noun en 0 1: list or | words: being, carried, commercial, goods, invoice, passengers, ship, vehicle
+noun en 0 1: metadata | words: containing, describing, file, files | labels: computing
+verb en 0 1: to make to appear distinctly; to put beyond question or | words: display, doubt, exhibit, mind, plainly, usually | labels: transitive | last: 2000
+verb en 0 1: to become manifest; to be revealed | labels: intransitive
+verb en 0 1: will | words: exist, new thought | labels: transitive, informal, originally, New Thought | last: 2000
+verb en 0 1: exhibit; declare | words: customhouse, invoices, manifests, prepared | labels: transitive
 = manner
 sound en 0 /ˈmænə/ | RP
 sound en 0 /ˈmænɚ/ | GenAm
@@ -794,6 +828,13 @@ noun en 1 1: bothersome person | words: annoying, thing | labels: informal
 verb en 2 1: to make threats against; intimidate | words: threat | with: country, war | labels: transitive | last: 2000
 verb en 2 1: threaten | words: evil, inflict, inflicted
 verb en 2 1: endanger; imperil | words: jeopardize
+= menstruate
+sound en 1 /ˈmɛnstɹʊeɪt/ | RP
+sound en 1 /ˌmɛnstɹuˈeɪt/ | GA
+sound en 1 /ˈmɛnstɹəˌweɪt/ | GA
+sound en 1 /ˌmɛnˈstɹeɪt/ | GA
+verb en 1 1: undergo | words: menstruation, period | labels: intransitive | same: be on one's period, be on the rag | last: 2000
+topics Menstruation
 = mental
 sound en 0 /ˈmɛn.təl/ | RP
 sound en 0 /ˈmɛn.təl/ | GA
