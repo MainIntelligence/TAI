@@ -2831,7 +2831,7 @@ struct Math {
     uint32_t n = more ? CORE(great_magnitude) : 0;
     if (!n) { return MkTag(more ? "greater*" : "less*"); }
     uint32_t c = tree.nodes[n].name;
-    return MkApp(MkTag("COMPARATIVE"), {MkWord(tree.senses[c].sym, c)});
+    return MkApp(MkTag("COMPARATIVE"), {SenseWord(c)});
   }
   /* A comparison said as what something is: than(greater, F) (greater, more, bigger: '>'; less, smaller: '<'), or
      an amount word's range (at least three: 3..4.5..9 'g'; more than three: 3..4.8..9 '>', its typical a little

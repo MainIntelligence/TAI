@@ -801,7 +801,7 @@ struct Tai {
     for (uint32_t k : ks) { tree.Hear(n, 1, k, EXAMPLE_W / ks.size()); }
     if (!ks.empty()) { tree.Relearn(n); }
   }
-  bool Little(const std::string& w) const { return Gist::In(w, CORE(preposition)) || lex.InRole("particles-guessed", w) || std::ranges::any_of(tree.WordSenses(w, language), [](uint32_t s) { return Speaker::HasType(MkWord(tree.senses[s].sym, s), "adverb.particle"); }); }
+  bool Little(const std::string& w) const { return Gist::In(w, CORE(preposition)) || lex.InRole("particles-guessed", w) || std::ranges::any_of(tree.WordSenses(w, language), [](uint32_t s) { return Speaker::HasType(SenseWord(s), "adverb.particle"); }); }
   //all: a whole text, not cut into sentences yet (where one ends goes by what's known): only those what they're done to tells
   void TwoWordVerbs(const std::vector<std::string>& sen, bool all = false) {
     for (int i = 0; i + 1 < (int)sen.size(); i++) {
@@ -1131,6 +1131,81 @@ struct Tai {
     } stretch(*this);
     std::shared_ptr<Ops>& pending = stretch.pending;
     Heard h = ::Hear(text);  //no sentence marks: the parse finds where each ends (Parser.h SEGMENTING)
+    LendMind();
+    if (curious) { Hush(text); }
+    if (!defining) { lackNow.clear(); }
+    LookUpWords(h, text);
+    if (defining && !h.Done()) {  //a gloss is one written definition: read whole if it parses so, else found as speech
+      Reading r = ::Read(h.toks, verbose, learn);
+      if (r.full) {
+        world.heard = r.toks;
+        world.Absorb(r.terms[0]);
+        NoteLetters(r.terms[0]);  //let p be a function: how later formulas read p (Notation.h LETTER KINDS)
+        rs.push_back(r);
+        return rs;
+      }
+    }
+    while (!h.Done()) { HearSentence(h, rs, pending, learn, verbose); }  //one at a time: what one teaches, the next can use
+    if (curious && !defining && !language && hearing == 1) { Overtaken(rs); }  //THINKING BETTER OF A MEANING
+    return rs;
+  }
+  //The next sentence: read, noted (CORRECTIONS), taken in
+  void HearSentence(Heard& h, std::vector<Reading>& rs, std::shared_ptr<Ops>& pending, bool learn, bool verbose) {
+    //rs.push_back(::Read(h.Next(), verbose, learn));
+    std::vector<std::string> sen = h.Next();
+    if (!defining && !language) { Narrows(sen); }  //BECOMING MORE SPECIFIC
+    if (curious && !defining && !language) { TwoWordVerbs(sen); MeantElse(sen); }
+    if (curious && !defining && language) { ForeignElse(sen); }
+    Parser::stanceOf = 0;
+    Parser::politeOf = false;
+    rs.push_back(::Read(sen, verbose, learn));
+    world.stanceHeard = std::exchange(Parser::stanceOf, 0);  //fortunately: what the speaker thinks of it (World.h ATTITUDE)
+    world.politeHeard = std::exchange(Parser::politeOf, false);  //please, could you ...?: their tone (World.h ACQUAINTANCE)
+    regsHeard = h.lastRegs;  //its words' registers (wanna, whom), for World::NoteRegister
+    std::string asSaid = h.lastSaid;
+    //if (rs.back().full) { world.heard = rs.back().toks; world.Absorb(rs.back().terms[0]); NoteLetters(rs.back().terms[0]); }
+    if (!rs.back().full) { return; }
+    if (language && Speaker::Gendered()) { rs.back().terms[0] = Speaker::Regender(rs.back().terms[0]); }  //elle, of la pomme: it (Speak.h PRONOUN GENDER)
+    rs.back().terms[0] = InGeneral(rs.back().terms[0]);  //les chiens aboient: dogs bark
+    Speaker::Refer(rs.back().terms[0]);
+    uint32_t t = rs.back().terms[0];
+    if (!defining) { world.shortly = Parser::SaidShortly(t, rs.back().toks); }
+    bool told = !defining && world.speaker != SELF && !world.ents[world.speaker].reference;
+    if (!defining) { HearWords(t); }  //FORGETTING A WORD
+    if (told && !replaying && Admits(t)) { if (Gone(t)) { rs.pop_back(); } return; }  //I meant ..., I was wrong, oops, ... (CORRECTIONS)
+    bool kept = !defining && !world.ents[world.speaker].reference && hearing == 1;
+    if (kept) {  //what it was like before: to go back to if misunderstood
+      std::string sen;
+      for (const std::string& w : rs.back().toks) { sen += Sep(sen) + w; }
+      //journal.push_back({world.speaker, sen, t, learn, tree, world, context, {}, world.now});
+      if (!pending) { Close(); }  //the last one's done: what it did stays noted with it
+      journal.push_back({world.speaker, sen, t, learn, pending ? pending : std::make_shared<Ops>(), {}, world.now});
+      journal.back().lang = Language();
+      for (const std::string& w : rs.back().toks) { if (lackNow.contains(Lower(w))) { journal.back().lacks.push_back(Lower(w)); } }
+      for (auto it = lackNow.begin(); it != lackNow.end();) { if (it->starts_with("=")) { journal.back().lacks.push_back(*it); it = lackNow.erase(it); } else { it++; } }  //(ForeignElse)
+      if (journal.size() > JOURNAL_MAX) { journal.pop_front(); }
+      if (!pending) { Open(*journal.back().ops); }
+      pending = nullptr;
+    }
+    size_t a0 = world.absorbed.size();
+    world.heard = rs.back().toks;
+    world.Absorb(t);
+    NoteLetters(t);
+    HearSex(t, rs.back().toks);
+    if (told || defining) { Heed(t); }
+    if (told && curious && !defining && !language) { for (uint32_t a : QualitiesIn(t)) { Abstract(a, true); } for (uint32_t v : DoingsIn(t)) { AbstractDoing(v, true); } if (World::IsTagSym(World::Head(t)) || World::NodeOf(World::Head(t)) == CORE(can)) { world.Met(t); } Tied(t); }  //what may it be said of? (WHAT A PROPERTY IS SAID OF)
+    if (world.absorbed.size() == a0 + 1 && told) { world.Worded(world.absorbed.back(), asSaid, t); }  //one fact from it: how it was put, for recounting it so (World::AsSaid)
+    if (kept) { journal.back().became.assign(world.absorbed.begin() + std::min(a0, world.absorbed.size()), world.absorbed.end()); }
+  }
+  //Its unknown words, looked up before any sentence is read
+  void LookUpWords(Heard& h, const std::string& text) {
+    if (curious && !defining && !language) { if (TwoWordNouns(h.toks)) { h = ::Hear(text); } ThingsDone(h.toks); }  //one word from now on, here too
+    if (curious && !defining && !language) { TwoWordVerbs(h.toks, true); }  //before its other words, which are looked up by how they're used: put on her shoes, no shoeing
+    if (curious) { LookUpAll(h); }  //look up first: unknown words would be read as guesses when finding the sentences
+    if (curious && !defining && !language) { TwoWordVerbs(h.toks, true); }
+  }
+  //What the world model asks of the rest of the mind
+  void LendMind() {
     World::moralSaid = [this](uint32_t m) { return Say(m); };  //what is the moral of the story? (MORALS)
     World::musing = [this]() { return Musing(); };  //what are you thinking about? (THINKING)
     World::meaning = [this](uint32_t n) { return MeaningOf(n); };
@@ -1148,71 +1223,6 @@ struct Tai {
     World::math = [this](uint32_t t) { Math m(world); m.style = mathStyle; return m.Prove(t); };  //proofs (Math.h), said in mathStyle
     World::lookup = nullptr;  //reasoning looks words up only while reading (PREDICTION: hungry, a need to eat)
     if (curious) { World::lookup = [this](const std::string& w) { return LookUp(w); }; }
-    if (curious) { Hush(text); }
-    if (!defining) { lackNow.clear(); }
-    if (curious && !defining && !language) { if (TwoWordNouns(h.toks)) { h = ::Hear(text); } ThingsDone(h.toks); }  //one word from now on, here too
-    if (curious && !defining && !language) { TwoWordVerbs(h.toks, true); }  //before its other words, which are looked up by how they're used: put on her shoes, no shoeing
-    if (curious) { LookUpAll(h); }  //look up first: unknown words would be read as guesses when finding the sentences
-    if (curious && !defining && !language) { TwoWordVerbs(h.toks, true); }
-    if (defining && !h.Done()) {  //a gloss is one written definition: read whole if it parses so, else found as speech
-      Reading r = ::Read(h.toks, verbose, learn);
-      if (r.full) {
-        world.heard = r.toks;
-        world.Absorb(r.terms[0]);
-        NoteLetters(r.terms[0]);  //let p be a function: how later formulas read p (Notation.h LETTER KINDS)
-        rs.push_back(r);
-        return rs;
-      }
-    }
-    while (!h.Done()) {  //one at a time: what one teaches, the next can use
-      //rs.push_back(::Read(h.Next(), verbose, learn));
-      std::vector<std::string> sen = h.Next();
-      if (!defining && !language) { Narrows(sen); }  //BECOMING MORE SPECIFIC
-      if (curious && !defining && !language) { TwoWordVerbs(sen); MeantElse(sen); }
-      if (curious && !defining && language) { ForeignElse(sen); }
-      Parser::stanceOf = 0;
-      Parser::politeOf = false;
-      rs.push_back(::Read(sen, verbose, learn));
-      world.stanceHeard = std::exchange(Parser::stanceOf, 0);  //fortunately: what the speaker thinks of it (World.h ATTITUDE)
-      world.politeHeard = std::exchange(Parser::politeOf, false);  //please, could you ...?: their tone (World.h ACQUAINTANCE)
-      regsHeard = h.lastRegs;  //its words' registers (wanna, whom), for World::NoteRegister
-      std::string asSaid = h.lastSaid;
-      //if (rs.back().full) { world.heard = rs.back().toks; world.Absorb(rs.back().terms[0]); NoteLetters(rs.back().terms[0]); }
-      if (!rs.back().full) { continue; }
-      if (language && Speaker::Gendered()) { rs.back().terms[0] = Speaker::Regender(rs.back().terms[0]); }  //elle, of la pomme: it (Speak.h PRONOUN GENDER)
-      rs.back().terms[0] = InGeneral(rs.back().terms[0]);  //les chiens aboient: dogs bark
-      Speaker::Refer(rs.back().terms[0]);
-      uint32_t t = rs.back().terms[0];
-      if (!defining) { world.shortly = Parser::SaidShortly(t, rs.back().toks); }
-      bool told = !defining && world.speaker != SELF && !world.ents[world.speaker].reference;
-      if (!defining) { HearWords(t); }  //FORGETTING A WORD
-      if (told && !replaying && Admits(t)) { if (Gone(t)) { rs.pop_back(); } continue; }  //I meant ..., I was wrong, oops, ... (CORRECTIONS)
-      bool kept = !defining && !world.ents[world.speaker].reference && hearing == 1;
-      if (kept) {  //what it was like before: to go back to if misunderstood
-        std::string sen;
-        for (const std::string& w : rs.back().toks) { sen += Sep(sen) + w; }
-        //journal.push_back({world.speaker, sen, t, learn, tree, world, context, {}, world.now});
-        if (!pending) { Close(); }  //the last one's done: what it did stays noted with it
-        journal.push_back({world.speaker, sen, t, learn, pending ? pending : std::make_shared<Ops>(), {}, world.now});
-        journal.back().lang = Language();
-        for (const std::string& w : rs.back().toks) { if (lackNow.contains(Lower(w))) { journal.back().lacks.push_back(Lower(w)); } }
-        for (auto it = lackNow.begin(); it != lackNow.end();) { if (it->starts_with("=")) { journal.back().lacks.push_back(*it); it = lackNow.erase(it); } else { it++; } }  //(ForeignElse)
-        if (journal.size() > JOURNAL_MAX) { journal.pop_front(); }
-        if (!pending) { Open(*journal.back().ops); }
-        pending = nullptr;
-      }
-      size_t a0 = world.absorbed.size();
-      world.heard = rs.back().toks;
-      world.Absorb(t);
-      NoteLetters(t);
-      HearSex(t, rs.back().toks);
-      if (told || defining) { Heed(t); }
-      if (told && curious && !defining && !language) { for (uint32_t a : QualitiesIn(t)) { Abstract(a, true); } for (uint32_t v : DoingsIn(t)) { AbstractDoing(v, true); } if (World::IsTagSym(World::Head(t)) || World::NodeOf(World::Head(t)) == CORE(can)) { world.Met(t); } Tied(t); }  //what may it be said of? (WHAT A PROPERTY IS SAID OF)
-      if (world.absorbed.size() == a0 + 1 && told) { world.Worded(world.absorbed.back(), asSaid, t); }  //one fact from it: how it was put, for recounting it so (World::AsSaid)
-      if (kept) { journal.back().became.assign(world.absorbed.begin() + std::min(a0, world.absorbed.size()), world.absorbed.end()); }
-    }
-    if (curious && !defining && !language && hearing == 1) { Overtaken(rs); }  //THINKING BETTER OF A MEANING
-    return rs;
   }
   /* The sex of whoever is me or you in what's said ('m', 'f', 0 not known): this mind and whoever talks to it, the other
      way round when it says someone's words for them (TranslateTo: me is who said them) */
@@ -1518,7 +1528,7 @@ struct Tai {
     if (!n && Learned::Leaf(Unmarked(t))) { std::string w = Learned::Plain(Unmarked(t)); n = w.empty() ? 0 : Speaker::NodeOf(Meaning1(w)); }
     return n == CORE(ending) ? 1 : n == CORE(starting) ? -1 : 0;
   }
-  static uint32_t Meaning1(const std::string& w) { for (uint32_t s : tree.SensesOf(w)) { return MkWord(tree.senses[s].sym, s); } return MkTag(w + "*"); }
+  static uint32_t Meaning1(const std::string& w) { for (uint32_t s : tree.SensesOf(w)) { return SenseWord(s); } return MkTag(w + "*"); }
   //Told with one word taken as a name: a grammar word, a letter or two (-a), or the first (no means not), whichever makes sense of it
   bool Mentioned(Learned& l, const std::string& lang, const std::string& sentence) {
     std::vector<std::string> ws = SplitTrim(sentence, ' ');
@@ -3387,7 +3397,7 @@ struct Tai {
   bool claiming = false;  //the word being placed was said with a clause (Use.clause)
   static bool Claims(uint32_t n) {
     if (!n || n == CORE(action)) { return false; }
-    const auto on = [](uint32_t s) { return s && Speaker::HasType(MkWord(tree.senses[s].sym, s), "action.sent"); };
+    const auto on = [](uint32_t s) { return s && Speaker::HasType(SenseWord(s), "action.sent"); };
     return on(tree.nodes[n].name) || std::ranges::any_of(tree.nodes[n].syns, on);
   }
   //Does n say no more than that it's a thing? Looked up, as what it's under was, all the way: beefsteak, a cut, a thing

@@ -78,7 +78,7 @@ struct Constructions {
     return Map(t, [](uint32_t s) -> uint32_t {
       uint32_t n = ConceptOf(s), w = n ? tree.WordFor(n, language) : 0;
       if (n && !w) { w = tree.nodes[n].name; }
-      return w ? MkWord(tree.senses[w].sym, w) : 0;
+      return w ? SenseWord(w) : 0;
     });
   }
 

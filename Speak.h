@@ -250,7 +250,7 @@ struct Speaker {
       //if (Marked(t, CORE(pleasing))) { c = MkApp(WordOf(CORE(please)), {c}); }  //can you please sit?
       if (Marked(t, CORE(pleasing))) {  //can you please sit?, would you kindly sit? (its register asked of the request's own term)
         uint32_t pw = WordOf(CORE(please));
-        if (uint32_t r = Register(t, CORE(please))) { uint32_t s = tree.WordIn(CORE(please), language, r); pw = MkWord(tree.senses[s].sym, s); chosen.insert(pw); }
+        if (uint32_t r = Register(t, CORE(please))) { uint32_t s = tree.WordIn(CORE(please), language, r); pw = SenseWord(s); chosen.insert(pw); }
         c = MkApp(pw, {c});
       }
       uint32_t m = willing && !polite ? MkApp(MkTag("FUTURE"), {c}) : MkApp(WordOf(willing ? CORE(would) : polite ? CORE(could) : CORE(can)), {c});
@@ -890,43 +890,45 @@ struct Speaker {
     if (n == 1 && HasType(h, "adjective.measure") && Context::Quantity(x.args[1], *std::make_unique<Amount>())) {  //four years old
       return Order("measure", {{"amount", NP(x.args[1])}, {"adjective", NP(h)}});
     }
-    if (n == 1) {  //determiners, numbers, ordinals, adjectives, question words: the dog, two dogs, big dog, which dog
-      std::string mod = IsApp(h) ? NP(h) : NP(h);
-      if (IsClass(h, "negation")) { mod = G("negation"); }
-      bool pron = T(x.args[1]).k == TK::Sym && BranchNode(x.args[1]) == CORE(pronoun);
-      if (HasType(h, "determiner.float") && (pron || Marked(t, CORE(floated)))) {  //(the dogs all ran: FLAVOR)
-        return Order("floated", {{"pronoun", NP(x.args[1], subject)}, {"quantifier", NP(h)}});  //it all, we both: a quantifier goes after a pronoun (not all it)
-      }
-      //std::string rest = NP(x.args[1]);
-      bool adj = BranchNode(h) == CORE(adjective) || (IsApp(h) && BranchNode(Head(h)) == CORE(adverb));  //big, very(big)
-      if (T(h).k == TK::Sym && !Sense(h) && syms.Name(T(h).v).ends_with("*") && std::islower((unsigned char)syms.Name(T(h).v)[0]) && lex.HasForm("ADJ/f")) { adj = true; }  //le chien zorpu: a guessed one
-      bool was = determined;
-      determined = BranchNode(h) == CORE(determiner) || IsNumber(h) || (adj && was);  //les chiens noirs: no des under a determiner
-      std::string rest = NP(x.args[1]);
-      determined = was;
-      if (std::string agr = AgreeOf(x.args[1]); !agr.empty() && T(h).k == TK::Sym) {  //la maison, les grandes maisons (AGREEMENT)
-        if (adj) { mod = lex.Agreed(mod, "ADJ/" + agr); }
-        else if (BranchNode(h) == CORE(determiner)) { mod = lex.Agreed(mod, "DET/" + agr); }
-      } else if (std::string agr = AgreeOf(x.args[1]); !agr.empty() && adj) {  //très grande
-        std::string inner = NP(Arg(h, 0));
-        if (size_t at = mod.rfind(inner); at != std::string::npos && at + inner.size() == mod.size()) { mod = mod.substr(0, at) + lex.Agreed(inner, "ADJ/" + agr); }
-      }
-      if (!rest.empty()) {  //hundreds of dogs, a lot of dogs: plural multipliers and words flagged of take of before a noun
-        Lexicon::NumForms nf = lex.Forms();
-        const Lexicon::NumForm* f = nf.Get(mod);
-        if ((f && f->card.plural) || Flag(h, "of")) { mod += " " + G("partitive"); }
-      }
-      if (IsNumber(h) && mod == "one half" && !rest.empty() && !Plural(x.args[1])) {  //half an hour
-        return Order("half", {{"article", Article(rest)}, {"noun", rest}});
-      }
-      //if (Sense(h) && NodeOf(h) == CORE(a)) { mod = Article(rest); }
-      if (Sense(h) && NodeOf(h) == CORE(a) && !lex.articles.empty()) { mod = Article(rest); }  //a / an (morphology.txt article; French: un, une by agreement)
-      if (BranchNode(h) == CORE(adjective) && T(h).k == TK::Sym && HeardStress() && Marked(t, CORE(contrast_flavor))) { mod = Stressed(mod); }  //the *big* dog: big set against another
-      if (adj && T(x.args[1]).k == TK::Sym && HasType(x.args[1], "pronoun.open")) { return Join({rest, mod}); }  //someone small
-      if (adj && !PreAdjective(h)) { return Order("described", {{"adjective", mod}, {"head", rest}}); }  //le chien noir (grammar.txt described)
-      return Order("modified", {{"modifier", mod}, {"head", rest}});
-    }
+    if (n == 1) { return ModifiedNP(t, x, h, subject); }  //determiners, numbers, ordinals, adjectives, question words: the dog, two dogs, big dog, which dog
     return TermStr(t, true);
+  }
+  //A noun phrase with a word on it
+  std::string ModifiedNP(uint32_t t, const Term& x, uint32_t h, bool subject) {
+    std::string mod = IsApp(h) ? NP(h) : NP(h);
+    if (IsClass(h, "negation")) { mod = G("negation"); }
+    bool pron = T(x.args[1]).k == TK::Sym && BranchNode(x.args[1]) == CORE(pronoun);
+    if (HasType(h, "determiner.float") && (pron || Marked(t, CORE(floated)))) {  //(the dogs all ran: FLAVOR)
+      return Order("floated", {{"pronoun", NP(x.args[1], subject)}, {"quantifier", NP(h)}});  //it all, we both: a quantifier goes after a pronoun (not all it)
+    }
+    //std::string rest = NP(x.args[1]);
+    bool adj = BranchNode(h) == CORE(adjective) || (IsApp(h) && BranchNode(Head(h)) == CORE(adverb));  //big, very(big)
+    if (T(h).k == TK::Sym && !Sense(h) && syms.Name(T(h).v).ends_with("*") && std::islower((unsigned char)syms.Name(T(h).v)[0]) && lex.HasForm("ADJ/f")) { adj = true; }  //le chien zorpu: a guessed one
+    bool was = determined;
+    determined = BranchNode(h) == CORE(determiner) || IsNumber(h) || (adj && was);  //les chiens noirs: no des under a determiner
+    std::string rest = NP(x.args[1]);
+    determined = was;
+    if (std::string agr = AgreeOf(x.args[1]); !agr.empty() && T(h).k == TK::Sym) {  //la maison, les grandes maisons (AGREEMENT)
+      if (adj) { mod = lex.Agreed(mod, "ADJ/" + agr); }
+      else if (BranchNode(h) == CORE(determiner)) { mod = lex.Agreed(mod, "DET/" + agr); }
+    } else if (std::string agr = AgreeOf(x.args[1]); !agr.empty() && adj) {  //très grande
+      std::string inner = NP(Arg(h, 0));
+      if (size_t at = mod.rfind(inner); at != std::string::npos && at + inner.size() == mod.size()) { mod = mod.substr(0, at) + lex.Agreed(inner, "ADJ/" + agr); }
+    }
+    if (!rest.empty()) {  //hundreds of dogs, a lot of dogs: plural multipliers and words flagged of take of before a noun
+      Lexicon::NumForms nf = lex.Forms();
+      const Lexicon::NumForm* f = nf.Get(mod);
+      if ((f && f->card.plural) || Flag(h, "of")) { mod += " " + G("partitive"); }
+    }
+    if (IsNumber(h) && mod == "one half" && !rest.empty() && !Plural(x.args[1])) {  //half an hour
+      return Order("half", {{"article", Article(rest)}, {"noun", rest}});
+    }
+    //if (Sense(h) && NodeOf(h) == CORE(a)) { mod = Article(rest); }
+    if (Sense(h) && NodeOf(h) == CORE(a) && !lex.articles.empty()) { mod = Article(rest); }  //a / an (morphology.txt article; French: un, une by agreement)
+    if (BranchNode(h) == CORE(adjective) && T(h).k == TK::Sym && HeardStress() && Marked(t, CORE(contrast_flavor))) { mod = Stressed(mod); }  //the *big* dog: big set against another
+    if (adj && T(x.args[1]).k == TK::Sym && HasType(x.args[1], "pronoun.open")) { return Join({rest, mod}); }  //someone small
+    if (adj && !PreAdjective(h)) { return Order("described", {{"adjective", mod}, {"head", rest}}); }  //le chien noir (grammar.txt described)
+    return Order("modified", {{"modifier", mod}, {"head", rest}});
   }
 
   /******************** AGREEMENT ***********************/
@@ -1186,7 +1188,7 @@ struct Speaker {
      Only a plain tensed statement is restructured (not asked or under a modal); a cleft not in the future */
   std::set<uint32_t> structuring;  //clauses being said restructured: not again inside
   uint32_t relAs = 0;              //a relative's clause said for another (a denied cleft's, undenied): its marks are that one's
-  static uint32_t WordOf(uint32_t n) { uint32_t s = tree.nodes[n].name; return MkWord(tree.senses[s].sym, s); }
+  static uint32_t WordOf(uint32_t n) { uint32_t s = tree.nodes[n].name; return SenseWord(s); }
   bool Structured(uint32_t t, std::string& out) {
     if (structuring.contains(t)) { return false; }
     Parts p = Peel(t);
@@ -2319,7 +2321,7 @@ inline uint32_t Existential(uint32_t t) {
       std::string err;
       uint32_t ex = tree.Find("existing", err);
       if (ex && b.k == TK::App && b.args.size() == 3 && Speaker::NodeOf(b.args[0]) == CORE(being) && Speaker::IsGap(b.args[1])) {
-        return MkApp(c.args[0], {MkApp(MkWord(tree.senses[tree.nodes[ex].name].sym, tree.nodes[ex].name), {Existential(b.args[2])})});
+        return MkApp(c.args[0], {MkApp(NodeWord(ex), {Existential(b.args[2])})});
       }
     }
   }
@@ -2343,7 +2345,7 @@ inline uint32_t CanonTerm(uint32_t t) {
       if (v && v->range) { return MkTag(Lexicon::AmountStr({v->lo, v->typ, v->hi})); }
     }
     uint32_t c = tree.nodes[n].name;  //synonyms => the concept's name sense
-    return AsMany(MkWord(tree.senses[c].sym, c), t);  //another girl stays another
+    return AsMany(SenseWord(c), t);  //another girl stays another
   }
   if (x.k != TK::App) { return t; }
   std::vector<uint32_t> a;

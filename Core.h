@@ -341,3 +341,7 @@ inline bool IsPreposition(uint32_t n) { return tree.BranchNode(n) == CORE(prepos
 inline bool IsDeterminer(uint32_t n) { return tree.BranchNode(n) == CORE(determiner); }
 inline bool IsPronoun(uint32_t n) { return tree.BranchNode(n) == CORE(pronoun); }
 inline bool IsConjunction(uint32_t n) { return tree.BranchNode(n) == CORE(conjunction); }
+
+//A word as a term: by its sense, or a concept's name
+inline uint32_t SenseWord(uint32_t s) { return MkWord(tree.senses[s].sym, s); }
+inline uint32_t NodeWord(uint32_t n) { return SenseWord(tree.nodes[n].name); }

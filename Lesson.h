@@ -98,7 +98,7 @@ struct Lesson {
     } else {
       const uint32_t n = node(w);
       if (!n) { bad = "it doesn't say what " + w + " is"; return 0; }
-      head = MkWord(tree.senses[tree.nodes[n].name].sym, tree.nodes[n].name);
+      head = NodeWord(n);
       if (p < s.size() && s[p] == '#') {  //a second one called the same
         const int nth = p + 1 < s.size() ? s[p + 1] - '0' : 0;
         if (nth < 2 || nth > 9) { return 0; }

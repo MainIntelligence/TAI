@@ -122,7 +122,7 @@ struct CodeLang {
     return 0;
   }
   static uint32_t Concept(const std::string& key) {  //the word of a concept under computing, 0 if none
-    for (uint32_t s : tree.SensesOf(key)) { if (CORE(computing) && tree.nodes[tree.senses[s].node].live && tree.IsAnc(tree.senses[s].node, CORE(computing))) { return MkWord(tree.senses[s].sym, s); } }
+    for (uint32_t s : tree.SensesOf(key)) { if (CORE(computing) && tree.nodes[tree.senses[s].node].live && tree.IsAnc(tree.senses[s].node, CORE(computing))) { return SenseWord(s); } }
     return 0;
   }
   static std::string Trim(std::string s) {

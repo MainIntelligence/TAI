@@ -2567,7 +2567,7 @@ struct Learned {
       if (!heard.contains({a, b}) && !heard.contains({b, a})) { first[{a, b}] += 1; }
     }
     for (const Mark& m : marks) { if (m.what == "not" && no == m.word) { if (m.side) { first[m.side < 0 ? std::make_pair("not", "verb") : std::make_pair("verb", "not")] += 1; } } }
-    auto key = [](uint32_t node) { uint32_t s = tree.nodes[node].name; return MkWord(tree.senses[s].sym, s); };
+    auto key = [](uint32_t node) { uint32_t s = tree.nodes[node].name; return SenseWord(s); };
     auto slot = [](const char* s) { return Constructions::SlotSym(s); };
     auto tag = [](const char* t) { return MkTag(t); };
     auto add = [&](const std::string& result, uint32_t meaning, std::vector<Part> ps, float cost) {

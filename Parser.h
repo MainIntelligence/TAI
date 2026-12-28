@@ -1314,7 +1314,7 @@ struct Parser {
   //Concept n as its word in a meaning (being: be), 0 if the language has none
   static uint32_t WordOfNode(uint32_t n) {
     uint32_t s = tree.WordFor(n, language);
-    return s ? MkWord(tree.senses[s].sym, s) : 0;
+    return s ? SenseWord(s) : 0;
   }
   //Is t a noun phrase with the indefinite article (a lovely day)?
   static bool IsIndefinite(uint32_t t) {
@@ -1477,7 +1477,7 @@ struct Parser {
     return false;
   }
   //Concept n's word in the language read, else its key (would has no French word)
-  static uint32_t ConceptOf(uint32_t n) { uint32_t w = WordOfNode(n), s = w || !n ? 0 : tree.nodes[n].name; return w || !s ? w : MkWord(tree.senses[s].sym, s); }
+  static uint32_t ConceptOf(uint32_t n) { uint32_t w = WordOfNode(n), s = w || !n ? 0 : tree.nodes[n].name; return w || !s ? w : SenseWord(s); }
   static uint32_t Oblige(const Term& x, uint32_t h, const std::string& tag, const std::vector<uint32_t>& a) {
     auto plain = [](uint32_t u) { uint32_t in = TagArg(u, "PRESENT"); return in ? in : u; };
     auto is = [](uint32_t u) { Term y = terms.Get(u); return y.k == TK::App && y.args.size() == 2 && NodeOfSym(y.args[0]) == CORE(must); };
