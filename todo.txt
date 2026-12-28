@@ -1725,6 +1725,19 @@ MEANINGS IN STEPS (branch meaning-steps, 2026-12-27): done
  [x] memos kept by concept number went stale when numbers were given back (KeptBy): one sentence's word could answer for another's
  [x] HOLDING (World.h): who has a thing now, after giving, selling, losing, buying, stealing
  [x] a cold house doesn't want to get warm (only what lives has needs, where the kind is known)
- PROBLEM: still odd: land (an estate), shape (a condition), feature, eye (the iris, once), category, egg (the food), state (standing, once)
- PROBLEM: Gerda's empathetic tears: warm is picked before tear is known, and isn't picked again after
+ [x] egg, category, state, tear (THINKING BETTER OF A MEANING, below)
  PROBLEM: after John sold his dog, does John have a dog? is I do not know (he may have another)
+
+THINKING BETTER OF A MEANING (branch meanings-reconsidered, 2026-12-27): done
+- [x] every meaning that may be the one is worked out for what kind of thing it is (a drop can be warm, a hole can't), from the entry it already has
+- [x] weighed again once a text's words are all looked up, and when what's said later speaks for another (John saw a pitcher. the coach shouted at the
+     pitcher): its sentence is heard again so
+- [x] tear was a hole (an act), when a whole story is heard at once: not that warm was picked too early
+- [x] a word defined by itself (the edible egg of a duck) is a sort of what it mostly is, and doesn't beat it
+- [x] WordNet's place for another meaning isn't this one's (liquid: a consonant; item: the object of a verb)
+- [x] what someone was quoted saying was lost when the sentences before it were heard again: it's journaled now
+- PROBLEM: still odd: land (an estate), boundary (of what can't be touched), shape (a condition), feature, eye (sight, its first meaning's word, organ,
+     needing through), form, matter (an affair, once)
+- PROBLEM: a word meant two ways in one text (the bat hit the ball. the bat flew) is taken for one of them
+- PROBLEM: moved, a word keeps what it was heard with as the other meaning
+- next: WordNet goes; the program writes its own dictionary for when it's offline
