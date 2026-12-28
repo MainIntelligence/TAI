@@ -501,9 +501,9 @@ void RunSayTests(const std::string& dir, Tai& tai, Tally& t) {
    the second; the context cleared before each */
 /* Stories read whole, then asked about (Data/stories): ? QUESTION => what a reader would answer, = ANSWER the answer it
    gives, required (a ? with no = is one it doesn't get yet: not required, counted). One share a story */
-/* by: whose word is taken for what the stories' words mean: "" as it is, "second" the sources first and WordNet after, "alone" the sources
-   only. Then each is read till nothing more is wanted, and again with it all there (kept in mind: another than Data/mind) */
-void RunStoryTests(const std::string& dir, Tally& t, const std::string& by = "", const std::string& mind = "", bool online = true) {
+/* mind: another mind's folder, to ask the sources of every word the stories lack and keep it there: each is read till nothing more is wanted,
+   and again with it all there */
+void RunStoryTests(const std::string& dir, Tally& t, const std::string& mind = "", bool online = true) {
   std::set<std::string> files;
   std::error_code ec;
   for (const auto& f : std::filesystem::directory_iterator(dir + "/stories", ec)) { if (f.is_regular_file()) { files.insert(f.path().string()); } }
@@ -524,7 +524,7 @@ void RunStoryTests(const std::string& dir, Tally& t, const std::string& by = "",
     Tai tai;
     if (!tai.Load(dir)) { t.Check(false, "can't load"); return; }
     tai.curious = true;  //as a reader looks words up
-    if (!by.empty()) {
+    if (!mind.empty()) {
       tai.mindAt = mind;
       tai.online = online;  //-offline -stories: only what's kept
       const auto irregular = lex.irregular;
@@ -555,7 +555,7 @@ void RunStoryTests(const std::string& dir, Tally& t, const std::string& by = "",
       right += got == want;
       t.Check(got == want, "story " + name + ": " + q, "want: " + want + "\n  got:  " + got);
     }
-    for (uint32_t n = 1; !by.empty() && n < tree.nodes.size(); n++) {  //where the sources' words went
+    for (uint32_t n = 1; !mind.empty() && n < tree.nodes.size(); n++) {  //where the sources' words went
       if (!tree.nodes[n].live || !tree.nodes[n].props.contains("from")) { continue; }
       std::cerr << "  " << tree.Name(n);
       for (uint32_t p = tree.nodes[n].parent, k = 0; p && k < 3; p = tree.nodes[p].parent, k++) { std::cerr << " > " << tree.Name(p); }
@@ -1186,7 +1186,7 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     if (mode == "forget:" && input.find(" | ") != std::string::npos) { after = input.substr(input.find(" | ") + 3); input = input.substr(0, input.find(" | ")); }
     if (mode == "idle:" && !input.empty() && std::isdigit((unsigned char)input[0])) { steps = std::atoi(input.c_str()); input.erase(0, input.find(' ') + 1); }
     std::vector<std::string> replies;
-    tai.curious = mode == "read:" || mode == "story:" || mode == "wonder:" || mode == "idle:" || mode == "opinions:" || mode == "feels:" || mode == "forget:" || mode == "expects:" || mode == "whys:" || mode == "explains:";  //reading: unknown words looked up (WordNet), as a reader would
+    tai.curious = mode == "read:" || mode == "story:" || mode == "wonder:" || mode == "idle:" || mode == "opinions:" || mode == "feels:" || mode == "forget:" || mode == "expects:" || mode == "whys:" || mode == "explains:";  //reading: unknown words looked up, as a reader would
     bool math = mode == "notate:" || mode == "tex:" || mode == "speak:" || mode == "proof:" || mode == "simplify:" || mode == "laws:";  //written math (Notation.h): told, then the last written or proved
     std::string turnsGot;
     if (mode == "turns:" || mode == "thinking:") {  //turns: a | b | ...: each replied to, then a step of thought; what it said of its own (World.h SHARING)
@@ -1626,7 +1626,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     again();
     tai.curious = false;
   }
-  {  //words known broadly become more specific (TAI.h BECOMING MORE SPECIFIC): told, compared, by WordNet; taken back when it was misheard
+  {  //words known broadly become more specific (TAI.h BECOMING MORE SPECIFIC): told, compared, by its page; taken back when it was misheard
     const TypeTree dict = tree;
     const auto irregular = lex.irregular;
     const auto after = [&](const std::string& x) { tai.Forget(); tree = dict; lex.irregular = irregular; tai.looked.clear(); tai.Reply(x); std::string o; for (const std::string& l : tai.Narrowings()) { o += (o.empty() ? "" : "; ") + l; } return o; };
@@ -1648,7 +1648,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     tai.curious = true;
     tai.Reply("The dog is huge. The cat is tiny.");
     const auto on = [&](const std::string& w, const char* pole) { for (uint32_t n : tai.InBranch(w, "adjective")) { if (tree.Name(tree.nodes[n].parent) == "size" && tree.Flag(n, pole)) { return true; } } return false; };
-    t.Check(on("huge", "high") && on("tiny", "low"), "WordNet's huge is like large, tiny like small");
+    t.Check(on("huge", "high") && on("tiny", "low"), "huge is like large, tiny like small");
     tai.Reply("The rider was lazy.");
     const std::vector<uint32_t> lazy = tai.InBranch("lazy", "adjective");
     t.Check(!lazy.empty() && tree.nodes[lazy[0]].parent == CORE(adjective), "lazy: slow of a river, not of a rider: only an adjective");
@@ -1712,7 +1712,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     {
       TypeTree t2 = tree;
       bool cu = tai.curious;
-      tai.curious = false;  //as told, not as WordNet places them
+      tai.curious = false;  //as told, not as their pages place them
       tai.Reply("a sparrow is a bird. a robin is a bird. a crow is a bird. a penguin is a bird. sparrows fly. sparrows sing. robins fly. robins sing. crows fly. crows sing. penguins swim.");
       std::vector<std::string> un = tai.Unnamed();
       t.Check(un.size() == 1 && un[0] == "unnamed bird 1: sparrow, robin, crow; flying, singing", "Unnamed: a kind made of kinds sharing features", un.empty() ? "" : un[0]);
@@ -2160,7 +2160,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
   }
   std::string text = tai.ExportText();
   t.Check(tai.ImportText(text) && tai.ExportText() == text && tai.Concept("bat@tool"), "ExportText / ImportText round trip");
-  t.Check(tai.SexOf("mary", true) == 'f' && tai.SexOf("king", false) == 'm' && tai.SexOf("teacher", false) == 0, "SexOf: WordNet's definitions say he or she");
+  t.Check(tai.SexOf("mary", true) == 'f' && tai.SexOf("king", false) == 'm' && tai.SexOf("teacher", false) == 0, "SexOf: the names it knows, and what a king is, say he or she");
   tai.Forget();
   tai.curious = true;  //lazy isn't in the dictionary: its page says what it is
   tai.Reply("I am hungry. I am lazy. a salad is food. I have apples. I have a salad. a salad needs preparing. what should I eat?");
@@ -2330,10 +2330,10 @@ int main(int argc, char** argv) {
       for (const std::string& l : tai.Narrowings()) { std::cout << l << "\n"; }
       if (i + 1 == argc) { return 0; }
     }
-    else if (a == "-stories" && i + 2 < argc) {  //-stories second|alone DIR [i/n]: the stories read by what the sources say of words, kept in DIR
-      if (i + 3 < argc) { std::sscanf(argv[i + 3], "%d/%d", &shardAt, &shards); shardAt %= shards; }
+    else if (a == "-stories" && i + 1 < argc) {  //-stories DIR [i/n]: the stories read by what the sources say of words, kept in DIR
+      if (i + 2 < argc) { std::sscanf(argv[i + 2], "%d/%d", &shardAt, &shards); shardAt %= shards; }
       Tally t;
-      RunStoryTests(dir, t, argv[i + 1], argv[i + 2], tai.online);
+      RunStoryTests(dir, t, argv[i + 1], tai.online);
       std::cout << t.pass << " right, " << t.fail << " not\n";
       return 0;
     }

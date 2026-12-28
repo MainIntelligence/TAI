@@ -455,7 +455,7 @@ reply: John has a dog and a cat. the dog ran to the house. the cat ran to the tr
 reply: the dog ran. the cat ran. which animal ran first? which animal ran last? => The dog. The cat.
 //Possessives: his can be the subject (the pig saved his brothers), said back as his (the pig was called he), else their / its
 there were two dogs. the first dog saw his toy. => There were two dogs. The first dog saw his toy.
-//STORY (read: unknown words looked up in WordNet as it reads)
+//STORY (read: unknown words looked up as it reads)
 story: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => There were three little pigs once upon a time. The first pig built a house of straw. The second pig built a house of sticks. The third pig built a house of bricks. A wolf came to the first house. The wolf wanted to eat the first pig. The wolf blew the first house down. The first pig ran to the second house. The wolf blew the second house down. The two pigs ran to the third house. The wolf could not blow the third house down. The third pig saved his brothers.
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. which pig saved his brothers? which house was blown down first? which house was blown down last? who blew the house down? where did the first pig run? which pig built a house of bricks? => The third pig. The first house. The second house. The wolf. To the second house. The third pig.
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. what happened first? what happened after the wolf blew the first house down? what did the wolf want? => There were three little pigs once upon a time. The first pig ran to the second house. The wolf wanted to eat the first pig.
@@ -488,10 +488,10 @@ reply: a dog is a big animal. is a dog big? what is a dog? => Yes, a dog is big.
 //reply: dogs are big. John has a dog. is the dog big? why is the dog big? => Yes, the dog is big. The dog is big because the dog is a dog and a dog is big.
 //Relative: dogs are big as animals go; this dog, as dogs go, isn't said to be
 reply: dogs are big. John has a dog. is the dog big? => I do not know.
-//DEFINITIONS (WordNet glosses, read for each noun looked up; a reference: background, not the story)
+//DEFINITIONS (read for each noun looked up; a reference: background, not the story)
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. is a wolf carnivorous? is a pig domestic? is the wolf carnivorous? what is a brick made of? => Yes, a wolf is carnivorous. Yes, a pig is domestic. Yes, the wolf is carnivorous. A brick is made of clay.
 story: the pig saved his brothers => The pig saved his brothers.
-//A brother is a male, says WordNet, which placed brother under kinsman: a link, not a doubt to ask about
+//A brother is a male, says its definition, which placed brother under kinsman: a link, not a doubt to ask about
 wonder: the pig saved his brothers => Can any animal be saved?
 //RELATIVE ADJECTIVES (World.h MEASURES): high or low against a kind's range, worked out when asked; bare, against
 //the kind above (a kitten is small: as cats go); a referent's against its own kind (Jimmy is big: as kittens go)
@@ -556,27 +556,27 @@ read: once upon a time there were three little pigs. the first pig built a house
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. why did the wolf blow the house down? why did the wolf come to the first house? => The wolf probably blew the first house down because the wolf wanted to eat the first pig. The wolf probably came to the first house because the wolf wanted to eat the first pig.
 reply: John wanted to see Mary. he went to the park. why did John go to the park? => John probably went to the park because John wanted to see Mary.
 read: a wolf came to a house. he wanted to eat a pig. he ate the pig. why did the wolf eat the pig? => The wolf ate the pig because the wolf wanted to eat the pig.
-//A bare word WordNet knows as a person, seldom used otherwise, is a name (john: John); with a determiner it's the kind (the john)
+//A bare word the language knows as a name, seldom used otherwise, is a name (john: John); with a determiner it's the kind (the john)
 read: john wanted to see a dog. he went to the park. why did john go to the park? => John probably went to the park because John wanted to see the dog.
 read: the john was dirty. what was dirty? => The john.
 //Matching: something more general believed of the same one answers probably (carnivores eat animals, a pig is an animal)
 read: a wolf came to a house. carnivores eat animals. does a wolf eat pigs? does the wolf eat pigs? does a wolf eat rocks? => A wolf probably eats pigs. The wolf probably eats pigs. I do not know.
-//CHANGES: what acts bring about (World.h CHANGES): told causes (because, so), a particle's result, WordNet's causes (kill > die)
+//CHANGES: what acts bring about (World.h CHANGES): told causes (because, so), a particle's result, causes (kill > die)
 read: a wolf came. the pig ran because the wolf came. why did the pig run? the wolf came so the dog barked. why did the dog bark? => The pig ran because the wolf came. The dog barked because the wolf came.
 read: the first pig built a house. a wolf blew the house down. is the house down? why is the house down? => Yes, the house is down. The house is down because the wolf blew the house down.
 read: a hunter killed a wolf. did the wolf die? why did the wolf die? => Yes, the wolf died. The wolf died because the hunter killed the wolf.
 read: a hunter killed a wolf. is the wolf dead? why is the wolf dead? => Yes, the wolf is dead. The wolf is dead because the wolf died.
-//WordNet corrections (Data/wordnet.fix): beef is the meat first; hungry ends when full (not thirsty)
+//Beef is the meat first; hungry ends when full (not thirsty)
 read: the man ate beef. is beef meat? => Yes, beef is meat.
 reply: the house is down. is the house down? => Yes, the house is down.
 //A rule's conclusion takes its premises' time: the wolf was hungry => the wolf wanted to eat
 concl: if an animal is hungry it wants to eat. a dog was hungry. => The dog wanted to eat.
-//PREDICTION: how someone turned out, from how their story ended: an unmet aim stays unmet, and the need behind it (WordNet: hungry is a need or desire to eat)
+//PREDICTION: how someone turned out, from how their story ended: an unmet aim stays unmet, and the need behind it (hungry is a need or desire to eat)
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. how do you think the wolf turned out after the story ended? how did the wolf turn out? => The wolf was probably hungry because the wolf did not eat the first pig. The wolf was probably hungry because the wolf did not eat the first pig.
 read: john wanted to see a dog. how did john turn out? => John probably did not see the dog.
 //What happened to someone: the last told event done to them
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. what happened to the first house? what happened to the wolf? => The wolf blew the first house down. I do not know.
-//CHOOSING: a slot to fill (what should I eat?): what the verb expects there (eating: food), what they have, and preferences from their states (WordNet: lazy is disinclined to work, so the least preparation)
+//CHOOSING: a slot to fill (what should I eat?): what the verb expects there (eating: food), what they have, and preferences from their states (lazy is disinclined to work, so the least preparation)
 read: I am hungry. I am lazy. a salad is food. a steak is food. I have apples. I have a salad. I have a steak. a salad needs preparing. a steak needs cooking. what should I eat? what should I do? => You should eat the apples because you are lazy and the salad needs preparing and the steak needs cooking. You should eat the apples because you are lazy and the salad needs preparing and the steak needs cooking.
 read: I am hungry. a salad is food. I have a salad. what should I eat? => You should eat the salad.
 reply: what should I eat? => I do not know.
@@ -587,7 +587,7 @@ idle: 3 once upon a time there were three little pigs. the first pig built a hou
 //PROOF METHODS: construction (some number is: an example found) and counter-example (all numbers are: one that isn't), searched among small numbers
 reply: x is even if and only if x is divisible by two. is some number even? are all numbers even? is some number divisible by seven? => Yes, two is even. No, one is not even. Yes, seven is divisible by seven.
 reply: if x is divisible by two, x is even. are all numbers even? => I do not know.
-//Gender: he/she only mean someone of that sex (told by a pronoun, a kind or a name, as WordNet defines them)
+//Gender: he/she only mean someone of that sex (told by a pronoun, a kind or a name, as its definition has them)
 story: John wanted to see Mary. She went to the house. He saw her. => John wanted to see Mary. Mary went to the house. John saw Mary.
 story: the queen met the king. she loved him. => The queen met the king. The queen loved the king.
 story: a woman met a man. he saw her. => A woman met a man. The man saw the woman.

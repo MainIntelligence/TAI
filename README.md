@@ -25,15 +25,11 @@ make            # builds ./tai
 make test       # runs Data/tests.txt (parses), Data/mirror.txt (the same, every word order reversed), Data/say.txt (canonical wording), Data/flavor.txt (meaning and flavor, said back word for word), Data/world.txt (understanding, proofs)
 ```
 
-WordNet isn't in the repository. Download Princeton WordNet 3.1 and unpack its `dict` folder as `Data/wordnet`
-(the files `data.noun`, `index.noun`, ... go directly in `Data/wordnet`):
+Nothing has to be downloaded. A starter dictionary comes with it (`Data/dictionary`): what TAI noted, in its own short form, of about two thousand
+words it looked up in English Wiktionary. `Data/dictionary/plain.txt` has a few entries written by hand.
 
-```
-curl -LO https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz
-tar xzf wn3.1.dict.tar.gz && mv dict Data/wordnet
-```
-
-WordNet stays as published; TAI's corrections to it live in `Data/wordnet.fix`.
+The notes in `Data/dictionary/Wiktionary` are drawn from [English Wiktionary](https://en.wiktionary.org), whose text its contributors share under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); they are shared under the same license. Each word's page there lists who wrote it.
 
 ## Trying it
 
@@ -97,7 +93,7 @@ in `TAI.h`, which is the C++ API.
 | `Notation.h` | reading and writing formulas: precedence parsing, the notation table, told notations, indexed letters, families |
 | `Algebra.h` | algebras taught by equations: definitions over structures, laws (commutative, identity, ...) as rewriting |
 | `Rewrite.h` | the rewriting engine: rules as data, properties found by shape, ordered rewriting with cited steps, learning an algebra from definitions; number proofs' normal forms too |
-| `WordNet.h` | reading WordNet on demand: looking words up, reading their definitions |
+| `Pages.h`, `Data/dictionary/` | its own dictionary: what it notes of each word it looks up, written and read back; the starter it comes with |
 | `Code.h`, `Data/code/` | programs: reading text into a meaning and writing it back; each language's forms are rows of data |
 | `Program.h`, `Machine.h` | programs made into instructions from their meaning, and the machine that checks and runs them |
 | `Explain.h`, `Data/lang/<language>/programs.txt` | what a program comes to, checked; how its steps are said in English and French |
@@ -122,7 +118,11 @@ where whoever runs them can be reached: TAI asks you for one, and *no* is an ans
 
 It never waits for an answer: it understands a sentence as far as it can, says it will look the word up, and goes on. When the word comes it
 hears the sentence again, and answers what was asked. A word goes under what its definition turns on (to throw with great force: under throwing),
-by the meaning that fits best how it was used: first what can't be is ruled out (what the verb or an adjective is never said of, a cold or just cold), then the other words of the sentence tell (a coach near by), then how common each is, and a synonym only when two are still close; if none fits, it asks you. It keeps the other meanings that might be meant, and thinks again when the words around it are known or a later sentence says otherwise (John saw a pitcher. The coach shouted at the pitcher). A word it knows only as a verb but hears as a noun ("I saw a fly") is looked up as a noun, and verbs of two words ("put on", "take off") are learned by what they're done to: a hat, not a table. `./tai -take-back Wiktionary:yeet` undoes one. WordNet is the backup when there's no network, and a second opinion on which meaning is meant. The tests never use the network.
+by the meaning that fits best how it was used: first what can't be is ruled out (what the verb or an adjective is never said of, a cold or just cold), then the other words of the sentence tell (a coach near by), then how common each is, and a synonym only when two are still close; if none fits, it asks you. It keeps the other meanings that might be meant, and thinks again when the words around it are known or a later sentence says otherwise (John saw a pitcher. The coach shouted at the pitcher). A word it knows only as a verb but hears as a noun ("I saw a fly") is looked up as a noun, and verbs of two words ("put on", "take off") are learned by what they're done to: a hat, not a table. `./tai -take-back Wiktionary:yeet` undoes one. The tests never use the network.
+
+It keeps notes of every word it looks up: what kind of thing each meaning is, the words that tell it from the others, opposites and synonyms, never the source's
+sentences. A word it hasn't heard for a long time, with nothing it remembers resting on it, is let go; heard again, it's read back from the notes with no
+request. So it looks in what it knows, then in its notes, then asks Wiktionary, and last of all asks you.
 
 What can do what is left open: it finds out for itself that animals eat, and when it meets something else that does ("a Venus flytrap eats
 flies", "the company bought a house") that's kept beside them. Of what it hasn't met it says what it can imagine (a company can probably buy,

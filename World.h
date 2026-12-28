@@ -32,7 +32,7 @@
    Questions and commands aren't facts: nothing is told.
    Recount: what was understood, said back from this mind's side (your I is its you), minimal: each fact once,
    each referent by its shortest description that tells it apart. First mentions keep their determiner (a dog).
-   he/she check sex (World::Sex: told by a pronoun, a kind, a trait or a name, as WordNet defines them).
+   he/she check sex (World::Sex: told by a pronoun, a kind, a trait or a name, as its definition has them).
    //PROBLEM: he/she don't check gender (the tree has none) (done 2026-12-14: Sex)
    PROBLEM: it/they take the latest fit, not the most salient one.
    //PROBLEM: one world per conversation; facts have no time yet beyond their tense (Context.h has the timeline)
@@ -62,7 +62,7 @@ struct Entity {
   int last = 0;                    //when last mentioned (World::tick), for pronouns and "the"
   int since = 0;                   //the timeline when it came up (World::clock + 1: the fact it came up in)
   Sure trust = TRUST_PERSON;       //as a source: how far what it says is believed (Belief.h)
-  bool reference = false;          //a reference work looked in (WordNet): what it says is background, not the story
+  bool reference = false;          //a reference work looked in (Wiktionary): what it says is background, not the story
   bool aside = false;              //it came up only in a definition looked up (someone, in one's gloss): nothing said means it
   bool alleged = false;            //described as alleged one (World::Allege), the accusation taken
   bool shifted = false;            //described as a former / future one (World::Shift), its times told
@@ -319,7 +319,7 @@ struct World {
   /******************** GENDER ***********************/
   /* A referent's sex: 'm', 'f', 0 not known (either fits). Told (he: World::Pronoun sets it, so Zorbina is old, she
      can barely walk makes Zorbina female), else a trait (a male dog), else its kind's link to the dictionary's sex
-     classes (girl: thing +female; adjective > sex > male, female: feature classes like carnivorous), else what WordNet
+     classes (girl: thing +female; adjective > sex > male, female: feature classes like carnivorous), else what the language
      says its name or kind is (Mary: the mother of Jesus; a princess: a female aristocrat), else its kind's parents'.
      The two talking are 0: I and you aren't he or she */
   char Sex(const Entity& e) const {
@@ -809,7 +809,7 @@ struct World {
        an update       a word says it changed (he's awake now, no longer asleep: the dictionary's change), or something happened since and
                        it's a passing state: what was told before was so (Supersede)
        contradiction   said one after the other (he's asleep. he's awake), or a lasting one (tall): the same source said both, so it's asked
-     Which pass is worked out (Passing): a need, what a doing leaves (closed), or a state or feeling as WordNet has it (hunger; tallness is a
+     Which pass is worked out (Passing): a need, what a doing leaves (closed), or a state or feeling as its definition has it (hunger; tallness is a
      property); the dictionary's passing says so of a scale (temperature). Where someone is and what they're doing pass too */
   bool changing = false;  //the clause being absorbed says it's so now
   static bool ChangeWord(uint32_t h, const char* flag = "change") { const uint32_t n = NodeOf(h); return n && tree.BranchNode(n) == CORE(adverb) && tree.Flag(n, flag); }
@@ -1103,7 +1103,7 @@ struct World {
     Term x = T(t);
     if (uint32_t n = x.k == TK::App && Arity(t) == 1 ? NodeOf(Head(t)) : 0; n && tree.Is(n, CORE(titled)) && IsName(Arg(t, 1))) {  //Mr Smith: Smith, a man (GENDER)
       uint32_t id = Named(Arg(t, 1));
-      if (!ents[id].sex) { ents[id].sex = tree.Is(n, CORE(male)) ? 'm' : tree.Is(n, CORE(female)) ? 'f' : 0; }  //over what WordNet says of the name
+      if (!ents[id].sex) { ents[id].sex = tree.Is(n, CORE(male)) ? 'm' : tree.Is(n, CORE(female)) ? 'f' : 0; }  //over what the language says of the name
       ents[id].title = Head(t);
       for (uint32_t m : {CORE(married), CORE(unmarried)}) {  //Mrs Smith: married (a title that says so)
         if (m && tree.Is(n, m) && std::ranges::find(ents[id].traits, W(m)) == ents[id].traits.end()) { ents[id].traits.push_back(W(m)); }
@@ -1276,7 +1276,7 @@ struct World {
     return std::ranges::any_of(tree.senses[s].types, [](const auto& x) { return wtypes.types[x.first].name == "name"; });
   }
 
-  //PROBLEM: a name WordNet has as a word is that word when words are looked up: Zed the letter, Rust the oxide
+  //PROBLEM: a name an entry has as a word is that word when words are looked up: Zed the letter, Rust the oxide
   //Are the kinds under y called by names (programming language: Python)? What's said to be one is a kind too, not someone
   static bool HoldsNames(uint32_t y) {
     if (!y || !CORE(computer_language) || !tree.IsAnc(y, CORE(computer_language))) { return false; }  //(a people's language is talked in: TAI.h TAUGHT IN WORDS)
@@ -2583,7 +2583,7 @@ struct World {
     return Swap(Core(t) == t ? Arg(t, Arity(t)) : Core(t), w);
   }
   /* A noun that also names an absolute adjective, said of a kind not under it, is the adjective's class: a brother is
-     a male => a brother is male (male: the things that are, not WordNet's male person). A kind under it keeps it (a
+     a male => a brother is male (male: the things that are, not some narrower male person). A kind under it keeps it (a
      wolf is a canine: canine the kind) */
   static uint32_t Nominal(uint32_t sub, uint32_t p) {
     uint32_t nw = KindWord(p), k = NodeOf(KindWord(Core(sub)));
@@ -2617,7 +2617,7 @@ struct World {
 
   /* An adjective class's domain: what it's said of, as its expectation (male: [person]), so reading prefers it there.
      The nearest hand-made kind above all the kinds linked to it (brother => person; a stallion too => animal): the
-     dictionary's broad kinds, not WordNet's narrow ones. PROBLEM: only an expectation; nothing male is inferred to be
+     dictionary's broad kinds, not an entry's narrow ones. PROBLEM: only an expectation; nothing male is inferred to be
      a living thing from it yet */
   static void Domain(uint32_t y) {
     uint32_t lca = 0;
@@ -5439,8 +5439,8 @@ struct World {
                              (premise: the cause)
        a particle's result   the wolf blew the house down => the house is down (the particle said of the object, or of
                              the subject when there's none: the house fell down)
-       what the verb causes  WordNet's causes (kill > die, feed > eat, scare > fear): the effect done by what was acted on
-     A resulting state lasts until something ends it: its denial or a WordNet opposite said of the same one later, or
+       what the verb causes  causes (kill > die, feed > eat, scare > fear): the effect done by what was acted on
+     A resulting state lasts until something ends it: its denial or an opposite said of the same one later, or
      (a need) the goal it makes one want met (GOALS: a hungry wolf that eats isn't hungry after). Lasting to the end of
      its timeline it's said in the present (the house is down), else in the past (the house was down)
      PROBLEM: causes from stories (X then Y, over many) aren't counted yet; told ones stay with their story */
@@ -5512,7 +5512,7 @@ struct World {
     }
     return out;
   }
-  //Do qualities a and b mean the opposite? By what the entry it learned either from says, else by WordNet
+  //Do qualities a and b mean the opposite? By what the entry it learned either from says
   static bool Opposites(uint32_t a, uint32_t b) {
     if (Opposed(a, b)) { return true; }
     const auto says = [](uint32_t x, uint32_t y) {
@@ -5579,7 +5579,7 @@ struct World {
 
   /* A particle heard after a known verb's object (he played the story down: down(PAST(play(he, the(story))))) teaches that the
      verb takes it, so it's read before the object too (he cut down the bush: Parser.h Settle, the dictionary's
-     particles). A verb learned from WordNet with none listed starts from grammar.txt's particles-guessed, those it took
+     particles). A verb learned from an entry with none listed starts from grammar.txt's particles-guessed, those it took
      already; a guessed verb (zorp*) has no concept to keep it on, and takes those anyway. Noted like any change to the
      dictionary (Undo.h): a correction takes it back */
   void LearnParticle(uint32_t t) {
@@ -5629,7 +5629,7 @@ struct World {
   /******************** PREDICTION ***********************/
   /* How did someone turn out (THINKING stage 3)? Worked forward from how their story ended, as an opinion:
        an aim never met stays unmet (what isn't changed lasts: CHANGES)   the wolf probably did not eat the first pig
-       the need behind it stays too: told (he was hungry), or a state WordNet says is a need or desire to do the aim
+       the need behind it stays too: told (he was hungry), or a state whose definition says it's a need or desire to do the aim
        (hungry: feeling a need or desire to eat food), or one a rule says makes one want it
                                                                           the wolf was probably hungry because the
                                                                           wolf did not eat the first pig
@@ -5656,7 +5656,7 @@ struct World {
     for (int i = 1; i < x.args.size(); i++) { if (Mentions(x.args[i], id)) { return true; } }
     return false;
   }
-  //States that make one want to do aim's verb: WordNet's (hungry: a need or desire to eat) and the rules' (if an animal
+  //States that make one want to do aim's verb: by its definition (hungry: a need or desire to eat) and the rules' (if an animal
   //is hungry it wants to eat), as adjective words the tree knows
   std::vector<uint32_t> NeedsFor(uint32_t aim) {
     std::vector<uint32_t> out;
@@ -5777,12 +5777,12 @@ struct World {
   /* What should someone do (THINKING stage 4)? A goal with a slot to fill (what should I eat? eating(@2, what)):
        constraints   what the verb expects there (eating: [animal, food]): must hold
        candidates    the referents that meet them, those the chooser has first (I have apples, a salad, a steak)
-       preferences   from the chooser's states, as WordNet says them: lazy is "disinclined to work or exertion", so
+       preferences   from the chooser's states, as their definitions say them: lazy is "disinclined to work or exertion", so
                      less work is better; work is what a candidate needs done first (a steak needs cooking), as long
                      as the doing lasts (the dictionary's lasts, else CHOOSE_STEP)
        choice        the best scored, said with why: You should eat the apples because you are lazy and the steak
                      needs cooking
-     A need with no aim told (what should I do? while hungry) takes the aim it is a need for (WordNet: hungry, a need or
+     A need with no aim told (what should I do? while hungry) takes the aim it is a need for (hungry, a need or
      desire to eat).
      PROBLEM: one preference (effort); taste, health, cost, what was had last aren't known. With none, the least work
      still wins (said without a because)
@@ -5793,7 +5793,7 @@ struct World {
     return MkApp(W(CORE(and_)), {ps[0], And(std::vector<uint32_t>(ps.begin() + 1, ps.end()))});
   }
   static constexpr double CHOOSE_STEP = 60;  //seconds a needed doing counts with no duration known (one step)
-  //Verbs a state is a disinclination to (lazy: disinclined to work or exertion => work), by WordNet's senses
+  //Verbs a state is a disinclination to (lazy: disinclined to work or exertion => work), by its definitions
   static std::vector<std::string> Disinclined(uint32_t adj) {
     std::vector<std::string> out;
     bool on = false;
@@ -6148,7 +6148,7 @@ struct World {
   struct Base { uint32_t of = 0, at = 0, kind = 0; bool broad = false; bool operator==(const Base& b) const { return of == b.of && at == b.at && kind == b.kind; } };
   std::vector<Base> bases;
   std::set<uint32_t> canAsked;  //doings they asked who or what can be of, when it didn't know
-  static inline std::function<void(uint32_t)> judge;  //which of its kinds are a kind (milk: food) and which aren't (a stone), by WordNet (TAI.h Judge)
+  static inline std::function<void(uint32_t)> judge;  //which of its kinds are a kind (milk: food) and which aren't (a stone) (TAI.h Judge)
   bool resettled = false;  //one was settled: what was said before may be of what it can't be (TAI.h Tied)
   Base basesAsked;  //the one it asked them, so a yes is to that
   //What was said of a kind it can't be of, and nothing's known to go with it: what may (what, how; 0 not even a guess)
@@ -6403,7 +6403,7 @@ struct World {
   }
   /******************** WHAT GOES WITH IT ***********************/
   //How a thing is with what goes with kind k: during a time, else in, on or at it, as such things are most heard of (on a street)
-  static inline std::function<bool(uint32_t)> happens;  //is it something that happens (a hike), by WordNet (TAI.h Happens)?
+  static inline std::function<bool(uint32_t)> happens;  //is it something that happens (a hike) (TAI.h Happens)?
   static uint32_t HowWith(uint32_t k) {
     std::string err;
     if (tree.IsVerbConcept(k) || tree.Is(k, CORE(time_thing)) || (happens && happens(k))) { return tree.Find("during", err); }
@@ -8791,7 +8791,7 @@ struct World {
     return hit;
   }
   /* How much they'd want to hear conclusion f: about their goals 1; drawn from what they told (a rule of theirs, its
-     premises theirs or conclusions from theirs) 0.6; resting on background they didn't give (a WordNet definition: the pig is
+     premises theirs or conclusions from theirs) 0.6; resting on background they didn't give (a definition: the pig is
      domestic) 0.2; and what it implies counts (IMPLIED_W of the most an implication of it is worth: Tweety flies, so
      Tweety is fast, to someone who wants a fast pet) */
   static constexpr float IMPLIED_W = 0.9f;
@@ -8936,7 +8936,7 @@ struct World {
        failed their goal               disappointed (-.8) the wolf could not eat the pig
        harmed them                     sad (-1)           harm stops every goal they have, stated or not (alive, they
                                                           have some): the verb's harm flag (hit, bite, eat, kill; die:
-                                                          harm subject), or WordNet's (causes die; under kill, injure)
+                                                          harm subject), or its definition's (causes die; under kill, injure)
        a goal to harm them             afraid (-.7)       the wolf wanted to eat the first pig: the first pig
        its means, toward them          afraid (-.6)       the wolf blew the house down (the house the pig built, ran
                                                           to): the threat closes in; the owner hopeful (.3)
@@ -8985,7 +8985,7 @@ struct World {
     if (IsVerb(x.args[0])) { return c; }
     return IsClause(x.args[1]) ? VerbClause(x.args[1]) : 0;
   }
-  //Is verb word v one that harms (the dictionary's harm flag, else WordNet: causes die, or under kill, injure, ...)?
+  //Is verb word v one that harms (the dictionary's harm flag, else its definition: causes die, or under kill, injure, ...)?
   //subj: it harms its doer (die)
   static bool Harms(uint32_t v, bool& subj) {
     if (uint32_t n = NodeOf(v)) {
@@ -9271,7 +9271,7 @@ struct World {
      event is told: the mind is always predicting. Outcomes come from goals, told or guessed:
        why?        an act with no goal known to explain it (a wolf came to the first house) asks why (Anticipate):
                    what its doer's kind does (its drives: the behavior slot, carnivores eat animals; else the classes
-                   it's linked to, read in WordNet: carnivorous, feeding on animals) to someone the act is toward (the
+                   it's linked to, read in its definition: carnivorous, feeding on animals) to someone the act is toward (the
                    first pig built the first house) is guessed as its goal: probably to eat the first pig (GUESS_P).
                    Without contention (no one there) nothing is guessed. A goal told later that it is replaces it,
                    expected (it fades as what can be made again). No drive known: wondered, unanswered (whys)
@@ -9319,13 +9319,13 @@ struct World {
       if (!sl.sure.Believed() || sl.share.None() || v.k != TK::App || v.args.size() < 3) { continue; }
       if (uint32_t to = KindIn(v.args[2])) { out.push_back({v.args[0], to, sl.share.All() ? 1 : sl.share.Mid()}); }
     }
-    for (uint32_t a : tree.Lineage(k)) {  //carnivorous: feeding on animals (WordNet)
+    for (uint32_t a : tree.Lineage(k)) {  //carnivorous: feeding on animals (its definition)
       if (tree.BranchNode(a) != CORE(adjective)) { continue; }
       if (uint32_t to = Feeds(tree.Name(a))) { out.push_back({W(CORE(eating)), to, 1}); }
     }
     return out;
   }
-  //The kind an adjective's WordNet gloss says it feeds on (carnivorous: feeding on animals => animal), 0 if none
+  //The kind an adjective's definition says it feeds on (carnivorous: feeding on animals => animal), 0 if none
   static uint32_t Feeds(const std::string& adj) {
     for (uint32_t s : tree.SensesOf(adj)) {
       const Prop* p = tree.BranchNode(tree.senses[s].node) == CORE(adjective) ? tree.PropOf(tree.senses[s].node, "feeds") : nullptr;
@@ -9802,7 +9802,7 @@ struct World {
     Learn(e->term, f.term);
   }
   /* A trait told right after an act is its reason only if traits like it are about what one wants: personality or
-     conduct (kind, funny: the dictionary's personality and goodness scales), a want WordNet gives it (greedy: wanting;
+     conduct (kind, funny: the dictionary's personality and goodness scales), a want its definition gives it (greedy: wanting;
      carnivorous: feeding on animals), or a reason already known for acts like it. Otherwise (the man gave me a gift.
      he was tall) it asks: Did the man give you the gift because the man was tall? (Confirm; yes learns it, no
      doesn't); with because it's taken as said */
@@ -10818,9 +10818,9 @@ struct World {
        behind a barrier                                what it passes (the dictionary's passes: window sight, wall sound)
        across something (across the field)             see (too far to hear)
        unplaced and placed: together, unless the placed one went there (Mary went to the kitchen); else nothing
-     What someone takes in of an event (Perceives): what's said or sounds (saying, WordNet communication: barked) by
+     What someone takes in of an event (Perceives): what's said or sounds (saying, making a sound: barked) by
      hearing, the rest by sight, of whoever does it or what it's of. Acts that change something by handling it need its
-     doer to reach it (NeedsReach: put, move, hit, eat; WordNet contact and consumption; an effect on it: blew the
+     doer to reach it (NeedsReach: put, move, hit, eat; an effect on it: blew the
      house down => it's down): what brought them there is what the act rests on (Requires, for counterfactuals)
      PROBLEM: distance is only these steps (no metres, no line of sight past things in the way, no light or dark)
      PROBLEM: an act told without its doer having been brought there (Mary picked up the marble in the garden, from the
@@ -11864,7 +11864,7 @@ struct World {
 
   /******************** NEEDS ***********************/
   /* A living thing keeps its body above baseline: a need state (the dictionary's seeks: hungry seeks eating, thirsty
-     drinking, tired sleeping, cold getting warm; else WordNet's need or desire to) told of it is a goal of its own,
+     drinking, tired sleeping, cold getting warm; else its definition's need or desire to) told of it is a goal of its own,
      NEED_P likely: the wolf was hungry => the wolf will probably eat. It lasts until met or the state is denied, and
      it explains what they do (Bears: a need the aim answers)
      PROBLEM: things have rules too (cracked => fragile, shiny => slippery): told as rules (RULES) they work; they aren't
@@ -11892,7 +11892,7 @@ struct World {
     uint32_t who = RefId(Arg(c, 1));
     if (!Animate(who)) { return 0; }
     if (uint32_t aim = Seeks(Arg(c, 2), who)) { return aim; }
-    std::vector<uint32_t> vs = AimsOf(Arg(c, 2));  //WordNet: a need or desire to
+    std::vector<uint32_t> vs = AimsOf(Arg(c, 2));  //its definition: a need or desire to
     return vs.empty() ? 0 : MkApp(vs[0], {Ref(who)});
   }
   //A need told (f): a goal of its holder's own (NEEDS). Was it one?
@@ -12098,7 +12098,7 @@ struct World {
   struct Pair { uint32_t cause = 0, effect = 0; float told = 0; int followed = 0; bool operator==(const Pair&) const = default; };
   Bank<Pair> pairs;
   std::map<std::string, int> causesSeen;  //pattern key => times it happened
-  //Is fact f only from references (a WordNet definition read: background, not the story)?
+  //Is fact f only from references (a definition read: background, not the story)?
   bool Background(const Fact& f) const {
     return !f.just.empty() && std::ranges::all_of(f.just, [&](const Just& j) { return j.source < ents.size() && ents[j.source].reference; });
   }

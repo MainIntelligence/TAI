@@ -406,7 +406,7 @@ struct TypeTree {
     for (uint32_t s : nodes[n].syns) { if (IsWord(s) && senses[s].lang == lg && senses[s].reg == r) { return s; } }
     return 0;
   }
-  //A word's register: a synonym's own, or a concept's key's (its register property: a word WordNet marks as slang,
+  //A word's register: a synonym's own, or a concept's key's (its register property: a word its entry marks as slang,
   //learned as a concept of its own), 0 neutral
   uint32_t SenseReg(uint32_t s) const {
     if (!s || s >= senses.size()) { return 0; }

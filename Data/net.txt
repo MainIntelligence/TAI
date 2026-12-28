@@ -124,7 +124,7 @@ hear can a cat fly? => I do not know.
 //A doing said as a thing happens: what goes with it is so during it
 hear the walk was cold. | think => What is cold when a walk is cold?
 hear the walk was cold. | think | hear the air. | hear was the air cold? => Yes, the air was cold.
-//Opposites: what its entry says, before WordNet, and only that
+//Opposites: what its entry says, and only that
 hear the dog is murly. | arrive | opposite little murly => yes
 hear the dog is murly. | arrive | opposite murly small => no
 hear the dog is murly. | arrive | opposite hungry thirsty => no
@@ -179,7 +179,7 @@ lang fr | to en le tovar a mangé le tovar. => The cat ate the bread.
 //What it's done to tells which of a verb's meanings, and the verb which of the thing's: a shirt's put on, no folder (TAI.h ForeignElse)
 lang fr | to en la fille tolit une chavise. => The girl puts on a jerkin.
 lang fr | to en la fille tolit le livre sur la table. => The girl puts the book on the table.
-//What a word means is read whatever language is spoken: a pig is a domestic swine (WordNet's definition)
+//What a word means is read whatever language is spoken: a pig is a domestic swine
 lang fr | hear le cochon dort. | lang en | hear is a pig domestic? => Yes, a pig is domestic.
 //Two words that are one verb (TAI.h TWO-WORD VERBS): learned by what it's done to, in either order; not where they mean what they say
 hear the girl put on a hat. | hear what did the girl put on? => The hat.

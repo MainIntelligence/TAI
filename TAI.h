@@ -3900,7 +3900,6 @@ struct Tai {
       if (waits) { return 0; }
       sort();
     }
-    if (getenv("DBG")) { std::cerr << "PLACE " << word << " part=" << use.part << " dry=" << dry << " no=" << noAsking << " wants=" << use.wants.size() << " said=" << use.said.size() << " of=" << use.of << " clause=" << use.clause << "\n"; for (auto& [c, i] : order) { std::cerr << "   " << -c << " " << i + 1 << " " << got.means[i].text.substr(0, 40) << " [" << whys[i] << "]\n"; } }  //FOR TESTING
     if (order.size() > TRIED) { order.resize(TRIED); }
     float best = -1e9;  //of those that say nothing of where they go: far likelier than one that does, it's that, placed broadly
     size_t likely = 0;
@@ -4094,6 +4093,8 @@ struct Tai {
     const std::vector<Node>& ns = std::as_const(tree).nodes;
     const Node& x = ns[n];
     const std::string name = tree.Name(n);
+    const std::vector<std::string>& from = x.props.at("from").words;
+    if (const Entry* e = from.size() > 1 ? Have(from[1]) : nullptr; !e || !e->there) { return true; }  //no page to read it back from
     const Known1& h = HeardOf(n);
     if (std::ranges::any_of(HasOwn(n), [&](const std::string& s) { return !h.read.contains(s); })) { return true; }
     if (!x.kids.empty() || spoken.contains(name) || spoken.contains(tree.Ref(n)) || Used(n, true)) { return true; }
@@ -5307,7 +5308,7 @@ struct Tai {
     //if (journal.size() > JOURNAL_MAX) { journal.pop_front(); }
     uint32_t was = world.speaker;
     world.speaker = who.empty() ? SPEAKER : world.Named(MkSym(syms.Get(who + "*")));
-    if (!world.ents[world.speaker].reference && world.speaker != SELF) { world.listener = world.speaker; }  //whoever spoke last is who it answers (World.h LISTENER), not WordNet
+    if (!world.ents[world.speaker].reference && world.speaker != SELF) { world.listener = world.speaker; }  //whoever spoke last is who it answers (World.h LISTENER), not a reference work
     std::vector<Reading> rs = Understand(text, learn);
     if (admitted && admitted == world.speaker) { admitted = 0; Redo(admitAt, nullptr); }  //I was wrong (and nothing said instead): taken back
     world.speaker = was;
