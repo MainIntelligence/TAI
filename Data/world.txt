@@ -1203,3 +1203,10 @@ reply: Mary gave John a book. does John have a book? => Yes, John has a book.
 goals: the house is hot. Mary left. the house is cold. => 
 read: John is asleep. John is awake. John is not asleep. is John asleep? is John awake? => No, John is not asleep. Yes, John is awake.
 read: John is asleep. John is awake. John is asleep. is John awake? => No, John is not awake.
+//Something of kinds that's no class or habit of theirs, as it was told; not told of others: not known
+read: dogs sleep in houses. do dogs sleep in houses? do dogs sleep in trees? => Yes, dogs sleep in houses. I do not know.
+//What's usually done to a kind: boats are often made of metal
+read: houses are usually built of wood. are houses built of wood? => Most houses are built of wood.
+//Broad classes: no link means it isn't known, never that it isn't
+read: a hammer fell. is a hammer physical? is a hammer a physical thing? is an idea physical? => Yes, a hammer is physical. Yes, a hammer is a physical thing. No, an idea is not physical.
+read: wolves eat pigs. how do you know that wolves eat pigs? => You said wolves eat pigs.

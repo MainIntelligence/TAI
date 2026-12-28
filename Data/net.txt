@@ -347,3 +347,8 @@ say Bob Flarnson is my friend. | idle | known Bob Flarnson => -1
 say Bob Flarnson ran. | idle | known Bob Flarnson => 0
 say John ran. | idle | known John => -1
 say stay offline. | about wug => I was told to stay offline
+//Two who say otherwise: word against word, and then it says whose
+about wug | say do wugs sleep in houses? => Yeah, wugs sleep in houses.
+say wugs do not eat apples. | about wug | say do wugs eat apples? => Simple Wikipedia says wugs eat apples.
+about wug | say wugs do not eat apples. | say do wugs eat apples? => Simple Wikipedia says wugs eat apples.
+about wug | say wugs do not eat apples. | say how do you know that wugs eat apples? => Simple Wikipedia says wugs eat apples.

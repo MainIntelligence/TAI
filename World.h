@@ -7418,6 +7418,27 @@ struct World {
     return from == k ? SharedClaim(st.kind, st.cls, l->share) : DontKnow();
   }
 
+  //Something of kinds that's no slot or class of theirs, just as it was told: do dogs sleep in houses? 0: it isn't of kinds
+  static uint32_t Unshared(uint32_t t) {  //most houses: houses
+    if (!IsApp(t)) { return t; }
+    Share sh;
+    if (IsApp(t, 1) && ShareOf(Head(t), sh)) { return Arg(t, 1); }
+    std::vector<uint32_t> as;
+    for (uint32_t i = 1; i <= Arity(t); i++) { as.push_back(Unshared(Arg(t, i))); }
+    return MkApp(Head(t), as);
+  }
+  uint32_t AsTold(uint32_t t) {
+    if (HasWh(t)) { return 0; }
+    bool neg = false;
+    const uint32_t in = InKinds(t), k = in ? Positive(Atoms(in)[0], neg) : 0;
+    for (const Fact& f : facts) {
+      if (!k || f.term != k) { continue; }
+      if (!f.sure.Believed() && !f.sure.Doubted()) { return DontKnow(); }
+      return f.sure.Believed() != neg ? SayYes(t) : SayNo(Denied(t));
+    }
+    for (const Fact& f : facts) { if (k && f.generic && f.sure.Believed() && f.term != k && Unshared(f.term) == k) { return f.term; } }  //are houses built of wood? Most houses are
+    return k ? DontKnow() : 0;
+  }
   //The answer to a question (QUESTION(...) in normal form), 0 if it isn't one it can answer yet
   uint32_t Answer(uint32_t q) {
     q = AsNow(q);
@@ -7435,7 +7456,7 @@ struct World {
     if (!HeadIs(x.args[1], "PRESENT")) { return 0; }
     uint32_t c = Arg(x.args[1], 1);
     Statement st = Parts(c);
-    if (!st.kind || (!st.cls && !st.key)) { return 0; }
+    if (!st.kind || (!st.cls && !st.key)) { return AsTold(x.args[1]); }
     uint32_t k = NodeOf(st.kind);
     if (!k || !IsNoun(k)) { return DontKnow(); }  //zorp*: a word it doesn't know
     if (st.key == CORE(behavior) && IsWhat(st.val)) { return Behaviors(k); }  //what does a dog do?
@@ -7452,6 +7473,11 @@ struct World {
       uint32_t p = tree.nodes[k].parent;
       while (Unnamed(p)) { p = tree.nodes[p].parent; }  //a crow is a bird (the unnamed kind of birds it's in has no word: ABSTRACTION)
       return p && IsNoun(p) && p != CORE(thing) ? Present(Put(c, AKind(p))) : DontKnow();
+    }
+    if (const uint32_t base = st.cls ? BaseNamed(NodeOf(st.cls)) : 0; base && !ClassLink(k, NodeOf(st.cls))) {  //is a stone physical? as is a stone a physical thing
+      Statement as = st;
+      as.cls = NodeWord(base);
+      if (const uint32_t a = AnswerKind(c, as, k); a != DontKnow()) { return a; }
     }
     //if (uint32_t y = AdjClass(NodeOf(st.cls))) { return AnswerClass(c, st, k, y); }  //is a wolf carnivorous?
     if (uint32_t y = st.cls && FeatureClass(NodeOf(st.cls)) ? NodeOf(st.cls) : 0) { return AnswerFeature(c, st, k, y); }  //is a wolf carnivorous? is a seal a barker? (FEATURES)
@@ -7520,6 +7546,12 @@ struct World {
     return AnswerClass(c, st, k, y);
   }
   //Is a hammer a tool? By where they are in the tree, else as likely as they are alike
+  //The base an adjective names: physical, of a physical thing; 0 if none
+  static uint32_t BaseNamed(uint32_t adj) {
+    if (!adj || !IsAdjective(adj)) { return 0; }
+    for (uint32_t s : tree.SensesOf(tree.Name(adj) + " " + tree.Name(CORE(thing)))) { if (const uint32_t n = tree.senses[s].node; IsNoun(n) && tree.IsBase(n)) { return n; } }
+    return 0;
+  }
   uint32_t AnswerKind(uint32_t c, const Statement& st, uint32_t k) {
     uint32_t y = NodeOf(st.cls);
     if (!y || !IsNoun(y)) { return DontKnow(); }
@@ -7534,6 +7566,7 @@ struct World {
     if (uint32_t some = SharedClaim(st.kind, st.cls, sh); SomeKnown(k, y) || SureOf(some).Believed()) { return some; }  //is a dog a tool? Some dogs are tools
     for (const Fact& f : facts) { if (f.term == Present(c) && !f.sure.Believed() && !f.sure.Doubted()) { return DontKnow(); } }  //disputed
     if (const Link* l = tree.LinkTo(k, y); l && l->share.None() && l->sure.Believed()) { return No(Negated(c)); }  //told it isn't: a decoy is not a duck
+    if (tree.Flag(y, "broad")) { return DontKnow(); }  //is a rock a physical thing? no link to so broad a class means it isn't known, never that it isn't
     uint32_t p = tree.nodes[k].parent;  //is a dog a tool? no: a dog is an animal
     return No(MkApp(Head(c), {Arg(c, 1), AKind(p)}));
   }
@@ -7896,7 +7929,7 @@ struct World {
   }
   /******************** WHO SAID IT ***********************/
   /* How do you know that hedgehogs eat insects? where did you learn it? who told you? Whoever said it is named only when asked, or when
-     it isn't sure (Disputed): you said so, Simple Wikipedia says so; worked out by itself, its reasons (Why) */
+     it isn't sure (Disputed: a page's word against someone's): you said so, Simple Wikipedia says so; worked out by itself, its reasons (Why) */
   uint32_t askedLast = 0;  //the last thing asked: how do you know that?
   uint32_t HowKnown(uint32_t t) {
     const uint32_t h = IsApp(t, 1) ? NodeOf(Head(t)) : 0;
@@ -7917,6 +7950,19 @@ struct World {
       return Why(about);
     }
     return q == t ? 0 : DontKnow();  //who told you ...?: maybe that was told of (WHAT WAS TOLD)
+  }
+  //What a page says of kinds and someone else denies, or the other way round, neither of them surer: whose word it is; 0: no such thing
+  uint32_t Disputed(uint32_t t) {
+    if (HasWh(t)) { return 0; }
+    bool neg = false;
+    const uint32_t in = InKinds(t), k = in ? Positive(Atoms(in)[0], neg) : 0;
+    for (const Fact& f : facts) {
+      if (!k || f.term != k || f.sure.Believed() || f.sure.Doubted()) { continue; }
+      const auto page = std::ranges::find_if(f.just, [&](const Just& j) { return ents[j.source].reference; });
+      if (page == f.just.end() || std::ranges::none_of(f.just, [&](const Just& j) { return j.against != page->against; })) { continue; }
+      return SaidBy(page->source, page->against != neg ? Denied(t) : t);
+    }
+    return 0;
   }
   //You said that ..., Simple Wikipedia says ...
   uint32_t SaidBy(uint32_t who, uint32_t what) {
@@ -7994,6 +8040,7 @@ struct World {
     if (h == "QUESTION") {  //asked: answered from what's known, if it's about kinds
       //if (uint32_t r = Answer(t)) { replies.push_back({t, r}); }
       uint32_t r = Answer(t);
+      if (r == DontKnow()) { if (const uint32_t d = Disputed(Arg(t, 1))) { r = d; } }
       if (!r || r == DontKnow()) { if (uint32_t e = WillQ(t)) { r = e; } }  //will the wolf eat? what's expected (OUTCOMES)
       if (!r || r == DontKnow()) { if (const uint32_t c = CanBeQ(t); c && !SaidOfKind(t)) { r = c; } }  //can a dog eat? animals do (WHAT ELSE CAN)
       if (!r && HasWh(t) && !ents[speaker].reference && HeardAny()) { r = DontKnow(); }  //who made the mirror? nothing told says: said so
