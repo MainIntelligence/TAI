@@ -329,6 +329,28 @@ struct Use {
   std::vector<std::string> sen;              //the sentence it was said in, to read again once more of its words are known (TAI.h THINKING BETTER OF A MEANING)
   uint32_t taken = 0;                        //what it's been taken as (Of)
   std::set<std::string> names;               //...and as what it's found there: tears, tear
+  std::vector<uint32_t> is;                  //the kinds of thing someone said it is: a wug is a bird
+
+  //What t says any of names is: a kind of thing, told as so of the kind (not asked, denied or said of one of them)
+  static uint32_t SaidToBe(uint32_t t, const std::set<std::string>& names) {
+    const auto one = [](uint32_t x) -> uint32_t {  //a wug, wugs, a small bird: the last word
+      const Term y = terms.Get(x);
+      if (y.k != TK::App || y.args.size() != 2 || terms.Get(y.args[0]).k != TK::Sym) { return 0; }
+      const Term h = terms.Get(y.args[0]);
+      if (!(h.s ? tree.senses[h.s].node == CORE(a) : syms.Name(h.v) == "PLURAL")) { return 0; }
+      uint32_t in = y.args[1];
+      while (IsApp(in) && terms.Get(in).args.size() == 2) { in = terms.Get(in).args[1]; }
+      return terms.Get(in).k == TK::Sym ? in : 0;
+    };
+    const Term p = terms.Get(t), c = p.k == TK::App && p.args.size() == 2 && syms.Name(terms.Get(p.args[0]).v) == "PRESENT" ? terms.Get(p.args[1]) : Term();
+    if (c.k != TK::App || c.args.size() != 3 || terms.Get(c.args[0]).k != TK::Sym || Context::NodeOf(terms.Get(c.args[0]).s) != CORE(being)) { return 0; }
+    const uint32_t who = one(c.args[1]), what = one(c.args[2]);
+    if (!who || !what) { return 0; }
+    std::string n = Gist::Low(syms.Name(terms.Get(who).v));
+    Unstar(n);
+    const uint32_t k = Context::NodeOf(terms.Get(what).s);
+    return names.contains(n) && k && IsNoun(k) ? k : 0;
+  }
 
   //How word is used in a definition it's what the definition turns on: the soft tissue of the body
   void Around(const std::string& text, const std::string& word) {

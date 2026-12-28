@@ -104,6 +104,7 @@ struct Tai {
     for (const std::string& x : thought) { l << "worked\t" << x << "\n"; }
     for (const std::string& x : asking) { l << "asking\t" << x << "\n"; }
     if (!online) { l << "offline\n"; }
+    for (const Sought& s : sought) { if (s.who != SELF) { l << "open\t" << World::Enc(s.q) << "\t" << s.who << "\t" << (s.missed || !s.from.empty()) << "\n"; } }  //OPEN QUESTIONS
     for (const std::string& w : unwanted) { l << "unwanted\t" << w << "\n"; }
     for (const auto& [k, v] : given) { l << "given\t" << k << "\t" << v << "\n"; }
     for (const auto& [n, h] : wordHeard) { if (n < tree.nodes.size() && FromPage(n) && tree.Name(n) == h.name) { l << "heardword\t" << tree.Ref(n) << "\t" << h.at << "\t" << h.stability; for (const std::string& s : h.read) { l << "\t" << s; } l << "\n"; } }
@@ -122,6 +123,7 @@ struct Tai {
       else if (f[0] == "worked" && f.size() == 2) { thought.insert(f[1]); }
       else if (f[0] == "asking" && f.size() == 2) { asking.push_back(f[1]); }
       else if (f[0] == "offline") { online = false; }
+      else if (f[0] == "open" && f.size() == 4) { Sought s{World::Dec(f[1]), (uint32_t)std::strtoul(f[2].c_str(), nullptr, 10)}; s.missed = f[3] == "1"; if (s.q && s.who < world.ents.size()) { sought.push_back(s); } }
       else if (f[0] == "unwanted" && f.size() == 2) { unwanted.insert(f[1]); }
       else if (f[0] == "given" && f.size() == 3) { given[f[1]] = f[2]; }
       else if (f[0] == "heardword" && f.size() >= 4) { std::string e; if (const uint32_t n = tree.Find(f[1], e)) { wordHeard[n] = {std::atoi(f[2].c_str()), std::max(1.0, std::atof(f[3].c_str())), tree.Name(n), std::set<std::string>(f.begin() + 4, f.end())}; } }
@@ -1032,8 +1034,13 @@ struct Tai {
     const std::string low = Lower(h.toks[i]);
     std::set<std::string> names{low};
     for (const auto& [stem, f] : lex.Unending(low)) { names.insert(stem); }
-    uses[low] = Use::Of(ReadAside(sen), names);
+    std::vector<uint32_t> said;  //what it was said to be before, too: a wug is a bird. who eats wugs?
+    for (const std::string& n : names) { if (const auto it = uses.find(n); it != uses.end()) { for (uint32_t k : it->second.is) { AddNew(said, k); } } }
+    const Reading r = ReadAside(sen);
+    if (const uint32_t k = r.full && r.terms.size() == 1 ? Use::SaidToBe(r.terms[0], names) : 0) { AddNew(said, k); }
+    uses[low] = Use::Of(r, names);
     uses[low].sen = sen;
+    uses[low].is = said;
     //Read as what its entry says it never is (worked hard: hard, no doing): what it is, by the word before it
     std::set<uint32_t> can;
     for (const std::string& n : names) { if (const Entry* e = Have(n)) { for (const Meant& m : e->means) { if (m.lang == Language()) { can.insert(PartNode(m.part)); } } } }
@@ -1046,6 +1053,7 @@ struct Tai {
     u.words = uses[low].words;
     u.names = names;
     u.sen = sen;
+    u.is = said;
     uses[low] = u;
   }
   //Is word i of another language known only as a form (lit: he reads) where that makes no sense of its sentence (le lit est ici)?
@@ -2780,6 +2788,28 @@ struct Tai {
   //Was anything heard lately not wholly understood, for a word still being looked up?
   bool Lacking() { return std::ranges::any_of(journal, [&](const Heard1& h) { return std::ranges::any_of(h.lacks, [&](const std::string& w) { return !wanted.empty() && (!tree.SensesOf(w).size() || uses[w].again); }); }); }
   bool promised = false;  //it said it would look something up
+  std::vector<std::string> owed;  //...to answer these, as asked
+  //What's been answered lately, as said: heard again, an answer may be made of other terms, and it's the same answer
+  std::set<std::string> Answered() {
+    std::set<std::string> out;
+    for (size_t i = world.replies.size() > JOURNAL_MAX ? world.replies.size() - JOURNAL_MAX : 0; i < world.replies.size(); i++) { if (world.replies[i].second != World::DontKnow()) { out.insert(SayTerm(world.replies[i].first) + " " + SayTerm(world.replies[i].second)); } }
+    return out;
+  }
+  //The words of what it owed an answer are known now, not the answer: each looked into (OPEN QUESTIONS), and what's to be said now
+  std::vector<std::string> Owing() {
+    std::vector<uint32_t> qs;
+    const std::vector<std::string> asked = std::exchange(owed, {});
+    uint32_t last = 0;
+    for (const auto& [q, a] : world.replies) { if (a == World::DontKnow()) { last = q; if (IsIn(SayTerm(q), asked)) { AddNew(qs, q); } } }
+    if (qs.empty() && last) { qs.push_back(last); }  //the word is said otherwise now it's known
+    std::vector<std::string> out;
+    for (uint32_t q : qs) {
+      const std::string to = qs.size() > 1 ? AskedThat({q, world.listener}) : "", a = AskedOpen(q);  //more than one: which it's to
+      if (a != LOOKING) { out.push_back(to + (a.empty() ? SayReply(World::DontKnow()) : a)); }
+      else if (Sought* s = SoughtOf(q)) { s->late = qs.size() > 1; }
+    }
+    return out;
+  }
   std::vector<std::string> Arrive() {
     std::vector<std::string> out;
     if (hearing || replaying) { return out; }
@@ -2790,7 +2820,8 @@ struct Tai {
       more = true;
       for (const std::string& k : std::exchange(doubting, {})) { Rejudge(k); }
       came = false;
-      const std::vector<std::pair<uint32_t, uint32_t>> had(world.replies.begin(), world.replies.end());
+      //const std::vector<std::pair<uint32_t, uint32_t>> had(world.replies.begin(), world.replies.end());
+      const std::set<std::string> had = Answered();
       bool again = false, still = false;
       std::set<std::string> gone;  //words heard again for: one that still can't be placed isn't tried again until more comes (it was, JOURNAL_MAX times over)
       for (int tries = 0; tries < JOURNAL_MAX; tries++) {
@@ -2816,10 +2847,12 @@ struct Tai {
       if (!came) { better.clear(); }  //(what was heard again may have shown another: next)
       if (again) {
         for (const auto& r : std::vector<std::pair<uint32_t, uint32_t>>(world.replies.begin(), world.replies.end())) {
-          if (r.second != World::DontKnow() && !IsIn(r, had)) { out.push_back(SayReply(r.second)); }
+          if (r.second == World::DontKnow()) { continue; }
+          const std::string q = SayTerm(r.first);
+          if (!had.contains(q + " " + SayTerm(r.second))) { out.push_back(SayReply(r.second)); std::erase(owed, q); }
         }
-        if (promised && out.empty() && !still) { out.push_back(SayReply(World::DontKnow())); }
-        if (!still) { promised = false; }
+        if (promised && !still && (out.empty() || !owed.empty())) { for (const std::string& s : Owing()) { out.push_back(s); } }
+        if (!still) { promised = false; owed.clear(); }
       }
       for (const auto& [w, q] : std::exchange(later, {})) {
         if (wanted.contains(w)) { later.push_back({w, q}); continue; }
@@ -2837,9 +2870,12 @@ struct Tai {
   std::vector<std::string> Settle(int seconds = 60) {
     std::vector<std::string> out;
     const auto by = net::Clock::now() + std::chrono::seconds(seconds);
+    const auto look = [&]() { for (size_t had = said.size(); Promised() && !LookInto().empty(); had = said.size()) { if (said.size() > had) { out.push_back(said.back()); } } };  //OPEN QUESTIONS
+    look();
     while (Pending() && net::Clock::now() < by) {
       if (net.byHand) { net.Go(); } else if (net.Busy()) { bell->Wait(100); }
       for (const std::string& s : Arrive()) { out.push_back(s); }
+      look();
     }
     return out;
   }
@@ -2999,6 +3035,7 @@ struct Tai {
   //1 fit: can it be there at all?
   void LimitByFit(Weighing& w) {
     LimitByCount(w);
+    if (LimitByToldKind(w)) { LimitByQualities(w); return; }
     LimitByDoing(w);
     LimitByQualities(w);
   }
@@ -3008,6 +3045,16 @@ struct Tai {
     const bool mass = w.Is("mass"), count = w.Is("count");
     if ((w.u.count == 0 || w.u.count == 1) && mass != count && mass == (w.u.count == 1)) { w.Add(w.u.count ? -FIT_W : -BARE_W, w.u.count ? "can't be counted" : "always counted"); }
     if (w.u.single && mass && !count) { w.Add(-MASS_W, "a stuff, not a thing"); }
+  }
+  //What someone said it is comes before what's usually done to it: a wug is a bird. who eats wugs? False: no one said
+  bool LimitByToldKind(Weighing& w) {
+    const std::vector<uint32_t>& is = w.u.is;
+    if (w.b != CORE(noun) || !w.kind || is.empty()) { return false; }
+    const auto near = [&](uint32_t k) { return tree.Is(w.kind, k) || (tree.Is(k, w.kind) && !tree.IsBase(w.kind)); };
+    if (std::ranges::any_of(is, near)) { return true; }
+    w.misfit = true;
+    w.Add(-FIT_W, "said to be " + tree.Name(is[0]));
+    return true;
   }
   //What the verb it's said with is done to, or by
   void LimitByDoing(Weighing& w) {
@@ -5553,6 +5600,201 @@ struct Tai {
     if (a.lines.size() > 1) { a.lines.resize(1); }
     return a;
   }
+  /******************** OPEN QUESTIONS ***********************/
+  /* What it was asked and doesn't know, or wonders itself (World::Wonder), it looks into when it's of kinds (World::KindsAsked): it reads
+     what a source says of each, whoever it's asked of first, till that answers it. What's kept is read at once; what isn't is sent
+     for (its word alone: never the question), and it says it will look: a sentence a step (LookInto), and then the answer is told, or
+     that it doesn't know. Its own question it asks of whoever it's talking to only after that, or at once when nothing can be looked
+     up (offline). One asked of it that nothing answers is kept with its life: looked into once it can be, if it couldn't, asked of
+     whoever else it talks to, and answered when it's told.
+     Of someone or somewhere called by a name, what they are is looked for (WhoIs), as names are (Askable1) */
+  struct Sought {
+    uint32_t q = 0;                      //the question
+    uint32_t who = 0;                    //who asked: SELF, it wonders
+    std::vector<std::string> from = {};  //what's yet to be read about
+    uint32_t name = 0;                   //the one called from[0], if it's of a name
+    bool said = false;                   //it said it would look
+    bool missed = false;                 //something couldn't be asked for: there's more to look at once it can be
+    bool late = false;                   //they've gone on to something else since: the answer says what it's to
+    size_t facts = 0;                    //how much was known when it last tried to answer it
+    std::optional<Reading1> reading = {};
+  };
+  enum class Looks { READ, WAIT, FOUND, NONE };  //there's more to read; something's on its way; it's answered; nothing says
+  static constexpr const char* LOOKING = "I do not know yet. I will look it up.";
+  static constexpr size_t LOOK_AT = 2;  //kinds read about for one question
+  static constexpr size_t OPEN = 16;    //questions kept open
+  static constexpr float OPEN_W = 0.6f; //how much it wants to know what someone asked it
+  std::vector<Sought> sought;
+  uint32_t answer = 0;                  //what was found (AnswerNow)
+  //What a source calls each kind q asks of; name: the one called so, when it's of a name
+  std::vector<std::string> AboutWhat(uint32_t q, uint32_t& name) {
+    Speaking english(*this, "en");
+    std::vector<std::string> out;
+    name = 0;
+    for (uint32_t n : world.KindsAsked(q)) { if (out.size() < LOOK_AT && tree.nodes[n].name) { AddNew(out, Lower(tree.Spell(tree.nodes[n].name))); } }
+    if (!out.empty()) { return out; }
+    uint32_t where = 0;
+    const uint32_t c = World::AskedOf(q, where, true), who = c && !where ? World::AskedWho(c) : 0;  //who was ...?, too
+    if (!who || World::HeadNode(c) != CORE(being) || !World::HasWh(c)) { return out; }  //who is Albert Einstein? what is Norland?
+    const uint32_t id = World::RefId(who) ? World::RefId(who) : World::IsName(who) ? world.Named(who) : 0;
+    if (id && !world.ents[id].kind && Askable1(id)) { name = id; out.push_back(NameSaid(id)); }
+    return out;
+  }
+  //Can a source of topics be asked now?
+  bool TopicsReachable() { return online && !noNetwork && std::ranges::any_of(SourcesOf("topics"), [&](Source1* s) { return quiet[s->name] <= clock(); }); }
+  Sought* SoughtOf(uint32_t q) { const auto it = std::ranges::find_if(sought, [&](const Sought& s) { return s.q == q; }); return it == sought.end() ? nullptr : &*it; }
+  //Begins to look into q, asked by who; nullptr: it's not of kinds, or there's nothing to read
+  Sought* Seek(uint32_t q, uint32_t who) {
+    Sought s{q, who};
+    if (curious) { s.from = AboutWhat(q, s.name); }
+    if (s.from.empty()) { return nullptr; }
+    if (const auto old = std::ranges::find_if(sought, [](const Sought& x) { return x.from.empty(); }); sought.size() >= OPEN && old != sought.end()) { sought.erase(old); }
+    s.facts = world.facts.size();
+    sought.push_back(s);
+    return &sought.back();
+  }
+  //What it says to s as it was asked, knowing what it does now; "" if it still doesn't know
+  std::string AnswerNow(Sought& s) {
+    const size_t from = world.replies.size();
+    const uint32_t by = std::exchange(world.speaker, s.who);
+    world.Absorb(s.q);
+    world.speaker = by;
+    std::string out;
+    for (size_t i = from; i < world.replies.size(); i++) { if ((answer = world.replies[i].second) != World::DontKnow()) { out += Sep(out) + SayReply(answer); } }
+    world.replies.resize(std::min(from, world.replies.size()));
+    s.facts = world.facts.size();
+    return out;
+  }
+  //Done with the first thing to read: does it know now? out: what it says then
+  Looks LookedAt(Sought& s, std::string& out) {
+    s.reading.reset();
+    s.from.erase(s.from.begin());
+    s.name = 0;
+    out = AnswerNow(s);
+    return !out.empty() ? Looks::FOUND : s.from.empty() ? Looks::NONE : Looks::READ;
+  }
+  //Looks a little further into s: the next sentence of what it's reading, or the next thing to read
+  Looks Look(Sought& s, std::string& out) {
+    if (s.reading) {
+      Reading1& r = *s.reading;
+      if (r.at == 0 && r.fresh && WantWords(r.a) && Reachable()) { SendOut(); return Looks::WAIT; }  //what its words turn on
+      if (r.at < r.a.lines.size()) { Read1(r); return Looks::READ; }
+      Close1(r);
+      return LookedAt(s, out);
+    }
+    if (s.from.empty()) { return Looks::NONE; }
+    const std::string topic = s.from[0];
+    if (reading1 && reading1->a.topic == topic) { s.reading = std::exchange(reading1, {}); return Looks::READ; }  //it was reading that
+    const Entry* e = HaveAbout(topic);
+    if (!e && TopicsReachable() && WantAbout(topic, s.name)) { SendOut(); return Looks::WAIT; }
+    if (!e && !TopicsReachable()) { s.missed = true; }
+    if (!e || !e->there || e->several) { return LookedAt(s, out); }
+    const Entry x = *e;
+    if (s.name) {
+      if (WantWords(Opened(x)) && Reachable()) { SendOut(); return Looks::WAIT; }
+      thought.insert("about " + topic);
+      WhoIs(x, s.name);
+      return LookedAt(s, out);
+    }
+    const uint32_t n = KindMeant(x);
+    if (!n || !IsIn(n, world.KindsAsked(s.q)) || HasRead(x, n)) { return LookedAt(s, out); }  //another thing called so
+    thought.insert("about " + topic);
+    s.reading = Open1(x, n);
+    return Looks::READ;
+  }
+  //Does it still hold what the article e says of n?
+  bool HasRead(const Entry& e, uint32_t n) {
+    if (!thought.contains("about " + e.word)) { return false; }
+    const uint32_t src = Source(e.source);
+    return std::ranges::any_of(world.facts, [&](const Fact& f) { return f.generic && World::NodeOf(World::KindWord(World::Subject(f.term))) == n && std::ranges::any_of(f.just, [&](const Just& j) { return j.source == src; }); });
+  }
+  //Looks into s as far as what's kept goes: only what's just come is read a step at a time
+  Looks LookNow(Sought& s, std::string& out) {
+    Looks l = Looks::READ;
+    while (l == Looks::READ && !(s.reading && s.reading->fresh)) { l = Look(s, out); }
+    return l;
+  }
+  //Asked q, which it doesn't know: what it says to that, "" if there's nothing to look into
+  std::string AskedOpen(uint32_t q) {
+    Sought* s = SoughtOf(q);
+    if (s && s->from.empty()) { return ""; }  //it looked
+    if (!s && !(s = Seek(q, world.listener))) { return ""; }
+    std::string out;
+    const Looks l = LookNow(*s, out);
+    if (l == Looks::FOUND) { sought.erase(sought.begin() + (s - sought.data())); return out; }
+    s->who = world.listener;
+    s->said = l != Looks::NONE;
+    return s->said ? LOOKING : "";
+  }
+  //Wonders q itself: true, it's looking into it; else out is what it found, "" nothing: someone might know
+  bool WondersOpen(uint32_t q, const std::string& said1, std::string& out) {
+    if (const Sought* s = SoughtOf(q)) { return !s->from.empty(); }
+    if (world.hard.contains(q) || !thought.insert("look " + said1).second) { return false; }
+    Sought* s = Seek(q, SELF);
+    if (!s) { return false; }
+    const Looks l = LookNow(*s, out);
+    if (l == Looks::FOUND || l == Looks::NONE) { sought.erase(sought.begin() + (s - sought.data())); return false; }
+    return true;
+  }
+  //A step of looking into what's open: what it thought or said, "" if there's nothing to do but wait
+  std::string LookInto() {
+    if (const std::string s = Reopen(); !s.empty()) { return s; }
+    for (size_t i = 0; i < sought.size(); i++) {
+      std::string out;
+      for (Looks l = Looks::READ; !sought[i].from.empty() && l != Looks::WAIT;) {
+        const size_t had = sought[i].reading ? sought[i].reading->taken.size() : 0;
+        l = Look(sought[i], out);
+        if (const auto& r = sought[i].reading; r && r->taken.size() > had) { return Thinks(SayTaken(r->taken.back()), r->taken.back()); }
+        if (l != Looks::FOUND && l != Looks::NONE) { continue; }
+        const Sought s = sought[i];
+        sought[i].said = false;
+        if (l == Looks::FOUND || s.who == SELF) { sought.erase(sought.begin() + i--); }
+        if (l == Looks::FOUND) { return s.who == SELF ? Thinks(out) : Tells((s.late ? AskedThat(s) : "") + out, answer, ROOTS[1]); }
+        if (s.said) { return Tells(s.missed ? "I can not look it up now." : "I looked, but I do not know.", 0, ROOTS[1]); }
+        break;
+      }
+    }
+    return "";
+  }
+  //What couldn't be looked up may be now, and what no one knew may have been told since: said, unless whoever asked told it
+  std::string Reopen() {
+    for (size_t i = 0; i < sought.size(); i++) {
+      Sought& s = sought[i];
+      if (!s.from.empty()) { continue; }
+      if (s.missed && TopicsReachable()) { s.missed = false; s.late = true; s.from = AboutWhat(s.q, s.name); continue; }
+      if (s.facts == world.facts.size() || s.who != world.listener) { continue; }
+      const std::string a = AnswerNow(s);
+      if (a.empty()) { continue; }
+      const std::string to = AskedThat(s);
+      sought.erase(sought.begin() + i--);
+      if (!world.TheirOwn(answer)) { return Tells(to + a, answer, ROOTS[1]); }
+    }
+    return "";
+  }
+  //You asked what hedgehogs eat. "" for a yes or no, which says it all, or if there's no wording for it
+  std::string AskedThat(const Sought& s) {
+    if (!World::HasWh(s.q)) { return ""; }
+    std::vector<bool> known(world.ents.size(), true);
+    bool ok = false;
+    const std::string a = Speaker().Say(MkApp(MkTag("PAST"), {MkApp(World::W(CORE(asking)), {s.who == world.listener ? World::W(CORE(you)) : world.Speakable(World::Ref(s.who), known), s.q})}), ok);
+    return ok ? a + " " : "";
+  }
+  //What someone else asked and nothing told it: whoever it's talking to may know
+  std::string AskAround() {
+    for (const Sought& s : sought) {
+      if (!s.from.empty() || s.who == SELF || s.who == world.listener) { continue; }
+      const std::string q = SayTerm(s.q);
+      if (!thought.insert("ask " + std::to_string(world.listener) + " " + q).second || !world.Worth("ask " + q, OPEN_W)) { continue; }
+      asking.push_back(q);
+      return Tells(SayAsked(s.q), s.q, ROOTS[0]);
+    }
+    return "";
+  }
+  //Is it looking into what it said it would?
+  bool Promised() const { return std::ranges::any_of(sought, [](const Sought& s) { return s.said && !s.from.empty(); }); }
+  //What it was asked and couldn't answer, as asked
+  std::vector<std::string> OpenQuestions() { std::vector<std::string> out; for (const Sought& s : sought) { if (s.who != SELF) { out.push_back(SayTerm(s.q)); } } return out; }
+
   //What the article e opens by calling id (Paris is the capital of France: a capital), taken if nothing told of them is against it; 0 if not
   uint32_t WhoIs(const Entry& e, uint32_t id) {
     Speaking english(*this, "en");
@@ -6316,7 +6558,8 @@ struct Tai {
     world.Teach();  //what the story comes to (World.h MORALS)
     Wondered();  //why the story's acts were done, thought while reading (World.h OUTCOMES)
     for (size_t i = from; i < world.replies.size(); i++) {
-      if (world.replies[i].second == World::DontKnow() && Lacking()) { promised = true; out.push_back("I do not know yet. I will look it up."); continue; }  //answered when it's found (Arrive)
+      if (world.replies[i].second == World::DontKnow() && Lacking()) { promised = true; owed.push_back(SayTerm(world.replies[i].first)); out.push_back("I do not know yet. I will look it up."); continue; }  //answered when it's found (Arrive)
+      if (world.replies[i].second == World::DontKnow()) { if (const std::string a = AskedOpen(world.replies[i].first); !a.empty()) { out.push_back(a); continue; } }  //OPEN QUESTIONS
       out.push_back(SayReply(world.replies[i].second));
     }
     return out;
@@ -7233,14 +7476,14 @@ struct Tai {
     if (recalled) {
       Close();
       std::string l = LifeStr(), x = world.ExperienceStr();
-      context.Clear(); world.Clear(); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); said.clear(); asking.clear(); thought.clear(); taken.clear();
+      context.Clear(); world.Clear(); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); said.clear(); asking.clear(); thought.clear(); sought.clear(); taken.clear();
       LoadLife(l);
       world.LoadExperience(x);
       return;
     }
     Forget0();
   }
-  void Forget0() { anew.clear(); narrowed.clear(); askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); taken.clear(); sumLook.clear(); letterKinds.clear(); uses.clear(); chosen.clear(); better.clear(); doubting.clear(); rethought.clear(); lackNow.clear(); puzzles.clear(); later.clear(); toTell.clear(); promised = false; wordHeard.clear(); wordsGone.clear(); wordsAt = 0; }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  void Forget0() { anew.clear(); narrowed.clear(); askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sought.clear(); taken.clear(); sumLook.clear(); letterKinds.clear(); uses.clear(); chosen.clear(); better.clear(); doubting.clear(); rethought.clear(); lackNow.clear(); puzzles.clear(); later.clear(); toTell.clear(); promised = false; wordHeard.clear(); wordsGone.clear(); wordsAt = 0; }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:
@@ -7381,7 +7624,7 @@ struct Tai {
   auto Rest() {
     World& w = world;
     return std::tie(corrected, replyFrom, replaying, hearing, admitted, admitAt, relaying, mentioned, askedOf, askedText, talkedOf, became, hush, secret, needAsked,
-                    wanted, topics, names, reading1, articles, unanswered, later, promised, formed, uses, chosen, better, doubting, rethought, lackNow, anew, puzzles, toTell, curious, looked, defining, near, whysThought, branches, thoughts,
+                    wanted, topics, names, reading1, sought, answer, articles, unanswered, later, promised, owed, formed, uses, chosen, better, doubting, rethought, lackNow, anew, puzzles, toTell, curious, looked, defining, near, whysThought, branches, thoughts,
                     thoughtTerms, thoughtAt, thoughtWhy, said, asking, thought, language, letterKinds, userForms, sizeEq, sumLook, sayStyle, unfold, told, ::learned,
                     Math::learnedFor, laws, regsHeard, markFused, Parser::literal, Parser::stanceOf, Parser::politeOf, Parser::resumed, Parser::heardSex, Speaker::marked,
                     Speaker::probe, Speaker::hearing, Speaker::literals, Speaker::chosen, Speaker::stancing, Speaker::refers, Speaker::spoken, w.vague, w.onlying,
@@ -7472,12 +7715,14 @@ struct Tai {
       for (const std::string& r : Reply(b.question)) { out += Sep(out) + r; }
       return Thinks(out.empty() ? "I do not know." : out);
     }
+    if (std::string s = LookInto(); !s.empty()) { return s; }  //OPEN QUESTIONS
     //The root goals in turn: help first, unless praise has made learning weigh more (World.h SHARING: goalWeight)
     bool learnFirst = world.goalWeight[ROOTS[0]] > world.goalWeight[ROOTS[1]];
     if (learnFirst) { if (std::string k = Learn(); !k.empty()) { return k; } }
     if (std::string h = Help(); !h.empty()) { return h; }
     if (!learnFirst) { if (std::string k = Learn(); !k.empty()) { return k; } }
-    return Explore();
+    if (std::string e = Explore(); !e.empty()) { return e; }
+    return LookInto();
   }
   //Help: the one talking with a need, chosen for (CHOOSING); "" if none
   std::string Help() {
@@ -7508,6 +7753,11 @@ struct Tai {
     std::vector<uint32_t> qs = world.Wonder(&ws);
     for (size_t i = 0; i < qs.size(); i++) {  //knowledge: what it wonders, asked if hard and important (World.h SHARING)
       std::string s = SayTerm(qs[i]);
+      if (thought.contains("ask " + s)) { continue; }
+      if (const Sought* o = SoughtOf(qs[i]); o && o->who == world.listener) { continue; }  //they asked it that: they don't know
+      std::string found;
+      if (WondersOpen(qs[i], s, found)) { continue; }  //it's looking that up (OPEN QUESTIONS)
+      if (!found.empty()) { return Thinks(found, answer); }
       if (!thought.insert("ask " + s).second) { continue; }
       //if (std::string a = SelfAnswer(s); !a.empty()) { return Thinks(a, 0); }  //easy: no one need be asked
       if (!world.hard.contains(qs[i])) { if (std::string a = SelfAnswer(s); !a.empty()) { return Thinks(a, 0); } }  //easy: no one need be asked (a guess isn't easy)
@@ -7518,6 +7768,7 @@ struct Tai {
     if (!talkedOf.empty() && askedOf.empty() && learned.contains(talkedOf) && learned[talkedOf].lessons.size() >= ASK_FROM && world.Worth("ask how to say it in " + talkedOf, LANG_W)) {  //a language being learned (TAUGHT IN WORDS)
       if (std::string s = AskLesson(talkedOf); !s.empty()) { return Tells(s, 0, ROOTS[0]); }
     }
+    if (std::string s = AskAround(); !s.empty()) { return s; }
     std::vector<bool> said1(world.ents.size(), true);
     for (const Fact& f : world.facts) {  //conclusions they'd want to hear, told (World.h SHARING)
       if (f.Heard() || f.generic || f.why.empty()) { continue; }
@@ -7607,8 +7858,14 @@ struct Tai {
       if (Arrive(); std::exchange(more, false)) { thoughts = std::max(thoughts, 1); }  //what it wanted to read by is here
       if (tell()) { if (keep) { Remember(); } thoughts = ALONE; }
       if (ears.Done()) {
-        topics.clear();  //no one's left to talk of it with
-        if (!Pending()) { return; }
+        if (!Promised()) { topics.clear(); }  //no one's left to talk of it with
+        if (!Pending()) {
+          if (!Promised()) { return; }
+          const std::string s = LookInto();  //what it said it would look up
+          told = std::min(told, said.size());
+          if (!tell() && s.empty() && !Pending()) { return; }
+          continue;
+        }
         bell->Wait(THOUGHT_APART);
         continue;
       }
