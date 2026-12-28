@@ -28,7 +28,7 @@ noun en 0 2: representation | words: based, classification, individuals, period,
 noun en 0 1: surfaces or | words: flat, items, planar, surface, various
 noun en 0 2: tableland; flat , | words: elevated, region
 noun en 0 2: stratum | words: horizontal, rock | labels: geology
-noun en 0 2: length | words: bone, flat | labels: anatomy
+noun en 0 2: bone | words: flat, length | labels: anatomy
 noun en 0 3: inner and; table and | words: bones, cranium, inner table, outer, outer table, plates, up, vitreous, vitreous table | labels: anatomy
 noun en 0 2: wide , | words: flat, horse, jump, obstacle | labels: equestrian
 noun en 0 2: stringcourse; band | words: around, building, decoration, horizontal, molding | labels: architecture
@@ -37,7 +37,7 @@ noun en 0 2: facet | words: cut, diamond, flat, topmost | labels: jewelry
 noun en 0 2: supported | words: flat, gravestone, pillar, pillars
 noun en 0 2: quadrangle , | words: head, head line, heart, heart line, line, space | labels: palmistry
 noun en 0 2: surface | words: consistency, flat, ink, is, manipulate, rolled, slab, supports | labels: printing
-verb en 0 1: tabulate; to put into table | words: grid
+verb en 0 1: tabulate; to put into table | words: grid | with: fines
 verb en 0 1: to put on table; propose | words: agenda, assembly, commission, consideration, discussion, formal, legislative | labels: non-US | same: moot
 verb en 0 1: remove; shelve | words: agenda, consideration, dealing, discussion, indefinitely, postpone | labels: chiefly, US
 verb en 0 1: represent | words: booth, company, display, etc, exposition, fair, organization, usually | labels: metonym
@@ -85,7 +85,7 @@ noun en 1 1: sheep | words: first, year
 verb en 1 1: label | labels: transitive
 verb en 1 1: mark | words: graffiti, s | labels: transitive
 verb en 1 1: remove | words: dung, sheep, tags | labels: transitive
-verb en 1 1: hit | words: ball, hard | labels: transitive, baseball, colloquial
+verb en 1 1: hit | words: ball, hard | with: tagged | labels: transitive, baseball, colloquial
 verb en 1 1: to have sex with someone (man woman) | words: especially | labels: transitive, vulgar, slang, 1990s
 verb en 1 1: to put runner out | words: ball, gloved, hand, touching | labels: transitive, baseball
 verb en 1 1: mark | words: classification, metadata | labels: transitive, computing | opposite: untag
@@ -135,7 +135,7 @@ noun en 1 1: bottom or | words: lower, member, part, portion, slate, such, tile 
 noun en 1 1:  | labels: electrical engineering | of: pigtail
 noun en 1 1: fraction | words: containing, distillation, final, fusel, fusel oil, impurities, impurity, oils, run, typically | labels: chemistry | same: tailings
 verb en 1 1: hold | words: end, rests, said, support, timber, upon, wall | labels: architecture
-verb en 1 1: swing | words: anchor, certain, direction, said, stern, vessel | labels: nautical
+verb en 1 1: swing | words: anchor, certain, direction, said, stern, vessel | with: vessel, tails | labels: nautical
 verb en 1 1: follow; to be attached closely to | words: can, evaded, hang, not
 verb en 1 1: follow | words: observe, surreptitiously | labels: transitive
 verb en 1 1: pull | words: draw
@@ -166,87 +166,87 @@ sound en 0 /ˈtak/ | Wearside
 sound en 0 [ˈtʰak] | Wearside
 verb en 0 1: to get into one's hands | words: control, force, possession, s | labels: transitive | same: confiscate, seize
 verb en 0 2: seize | words: capture | labels: transitive | same: apprehend, lay hold of, rape
-verb en 0 2: catch (game) | words: fish, possession | labels: transitive
+verb en 0 2: catch (game) | words: fish, possession | with: catfish, afternoon | labels: transitive
 verb en 0 2: catch | words: ball, batsman, edged, especially, has, missed, wicket-keeper | labels: transitive, cricket
-verb en 0 2: appropriate | words: carrying, off, own, physically, possession, s, sometimes, transfer | labels: transitive
+verb en 0 2: appropriate | words: carrying, off, own, physically, possession, s, sometimes, transfer | with: billy | labels: transitive
 verb en 0 2: exact | labels: transitive
-verb en 0 2: capture | words: game, piece, trick, win | labels: transitive
-verb en 0 1: receive | words: accept, especially, given, was | labels: transitive | opposite: give | same: garner, get, obtain, win
-verb en 0 2: receive | words: accept, compensation, payment | labels: transitive
-verb en 0 2: accept | words: advice, etc, follow | labels: transitive
+verb en 0 2: capture | words: game, piece, trick, win | with: next, tricks, rook | labels: transitive
+verb en 0 1: receive | words: accept, especially, given, was | with: third, place, bribes, camera | labels: transitive | opposite: give | same: garner, get, obtain, win
+verb en 0 2: receive | words: accept, compensation, payment | with: store | labels: transitive
+verb en 0 2: accept | words: advice, etc, follow | with: advice | labels: transitive
 verb en 0 2: receive | words: relationship | labels: transitive
 verb en 0 2: receive | words: acquire, e, g, heir, law, property | labels: ambitransitive, legal, transitive
 verb en 0 2: accept | words: assume, especially, give, right, rightly, wrongly | labels: transitive
-verb en 0 1: remove | labels: transitive | same: knock off, subduct
-verb en 0 2: remove; kill | words: death, end | labels: transitive | same: do in, terminate
+verb en 0 1: remove | with: eggs, carton | labels: transitive | same: knock off, subduct
+verb en 0 2: remove; kill | words: death, end | with: earthquake, cancer, life | labels: transitive | same: do in, terminate
 verb en 0 2: subtract | labels: transitive | same: take away
 verb en 0 1: to have sex with | labels: transitive | same: have, sleep with
 verb en 0 1: defeat | words: fight | labels: transitive | same: beat
-verb en 0 1: grasp | words: grip | labels: transitive | same: grab, nim
-verb en 0 1: select; pick | words: choose | labels: transitive
+verb en 0 1: grasp | words: grip | with: hand | labels: transitive | same: grab, nim
+verb en 0 1: select; pick | words: choose | with: whichever, bag, blue | labels: transitive
 verb en 0 2: adopt | words: own, s, select | labels: transitive
 verb en 0 2: apply | words: assign, character, option | labels: transitive, role-playing games
-verb en 0 1: carry | words: lead | labels: transitive | opposite: bring
-verb en 0 2: transport; convey | words: carry, place | labels: transitive, especially of a vehicle
+verb en 0 1: carry | words: lead | with: plate | labels: transitive | opposite: bring
+verb en 0 2: transport; convey | words: carry, place | with: ride | labels: transitive, especially of a vehicle
 verb en 0 2: lead (place); serve | words: means, reach | labels: transitive, of a path, road etc.
 verb en 0 2: pass | words: around, attempt, through | labels: transitive
 verb en 0 2: escort (person) | words: conduct | labels: transitive
 verb en 0 2: go | labels: reflexive, transitive
-verb en 0 1: use | words: means, transportation | labels: transitive
+verb en 0 1: use | words: means, transportation | with: ferry | labels: transitive
 verb en 0 1: obtain | words: lease, payment, use | labels: transitive
 verb en 0 2: obtain | words: paid, receive, regularly, subscription | labels: transitive
-verb en 0 1: receive (medicine); ingest | words: body, drug, drugs, e, g, inhalation, s, swallowing | labels: transitive
+verb en 0 1: receive (medicine); ingest | words: body, drug, drugs, e, g, inhalation, s, swallowing | with: blue, pill | labels: transitive
 verb en 0 1: undergo; to put oneself into , | words: subject, subjected | labels: transitive
-verb en 0 1: experience | words: feel | labels: transitive
-verb en 0 1: submit; endure | words: failure, humor, ill, ill humor, physical, resentment | labels: transitive
-verb en 0 1: suffer; endure | words: damage, hardship | labels: transitive
+verb en 0 1: experience | words: feel | with: pride, offence | labels: transitive
+verb en 0 1: submit; endure | words: failure, humor, ill, ill humor, physical, resentment | with: pay, cut | labels: transitive
+verb en 0 1: suffer; endure | words: damage, hardship | with: career | labels: transitive
 verb en 0 1: participate | labels: transitive
 verb en 0 1: to cause to change to | words: condition, specified, state | labels: transitive
-verb en 0 1: regard | words: specified, way | labels: transitive
+verb en 0 1: regard | words: specified, way | with: news | labels: transitive
 verb en 0 1: conclude | words: decision, form, mind, opinion | labels: transitive
-verb en 0 1: understand (way) | words: especially, specified | labels: transitive
-verb en 0 1: believe | words: accept, statements | labels: transitive
+verb en 0 1: understand (way) | words: especially, specified | with: meaning | labels: transitive
+verb en 0 1: believe | words: accept, statements | with: word | labels: transitive
 verb en 0 1: assume; reckon; regard | words: consider, suppose | labels: transitive
 verb en 0 1: draw | words: deduce, derive, meaning | labels: transitive
 verb en 0 1: derive (title); obtain | words: source | labels: transitive
-verb en 0 1: catch | words: contract, etc, illness | labels: transitive
+verb en 0 1: catch | words: contract, etc, illness | with: chill, cold | labels: transitive
 verb en 0 1: to come upon or catch | words: particular, situation, state | labels: transitive
-verb en 0 1: captivate; gain | words: affection, charm, interest, secure | labels: transitive
-verb en 0 1: absorb; to be susceptible to being | words: dye, etc, impregnate, impregnated, ink, polish, treated | labels: transitive, of a material
+verb en 0 1: captivate; gain | words: affection, charm, interest, secure | with: fancy, attention | labels: transitive
+verb en 0 1: absorb; to be susceptible to being | words: dye, etc, impregnate, impregnated, ink, polish, treated | with: cloth, dye | labels: transitive, of a material
 verb en 0 1: let (water) | words: let in | labels: transitive, of a, ship
 verb en 0 1: require | labels: transitive
 verb en 0 1: proceed | words: fill | labels: transitive
 verb en 0 1: fill | words: occupy, require, space, up, use | labels: transitive
 verb en 0 1: fill; expend (amount time) | words: last, require | labels: transitive
 verb en 0 1: avail; exploit | words: oneself | labels: transitive
-verb en 0 1: practice | words: carry, carry out, do, execute, out, perform | labels: transitive
+verb en 0 1: practice | words: carry, carry out, do, execute, out, perform | with: walk, fight, drug, abuse, trip, aim, tempo | labels: transitive
 verb en 0 1: assume | words: form, perform, role | labels: transitive
-verb en 0 2: assume | words: form | labels: transitive
-verb en 0 2: perform | words: role | labels: transitive
-verb en 0 2: assume (job) | words: duties, etc, office, undertake | labels: transitive
+verb en 0 2: assume | words: form | with: form, duck, shape | labels: transitive
+verb en 0 2: perform | words: role | with: part | labels: transitive
+verb en 0 2: assume (job) | words: duties, etc, office, undertake | with: office, throne | labels: transitive
 verb en 0 1: bind | words: oneself | labels: transitive
-verb en 0 1: to go into , through | words: along | labels: transitive
-verb en 0 2: to go or move into | labels: transitive
+verb en 0 1: to go into , through | words: along | with: path, least, resistance | labels: transitive
+verb en 0 2: to go or move into | with: witness, stand, next, team, field | labels: transitive
 verb en 0 1: to have and use one's | words: recourse, s | labels: transitive
 verb en 0 1: ascertain | words: determine, examination, inquiry, measurement | labels: transitive
-verb en 0 1: write; to get in , or | words: down | labels: transitive
+verb en 0 1: write; to get in , or | words: down | with: careful | labels: transitive
 verb en 0 1: make | words: film, photograph, reproduction | labels: transitive
-verb en 0 1: obtain | words: especially, money, swindling | labels: transitive
+verb en 0 1: obtain | words: especially, money, swindling | with: grand | labels: transitive
 verb en 0 1: apply | words: oneself, study | labels: transitive, now chiefly by enrolling in a class or course
-verb en 0 1: deal | labels: transitive
+verb en 0 1: deal | with: matters, arise | labels: transitive
 verb en 0 1: consider | words: example, particular, way | labels: transitive
 verb en 0 1: decline (ball); refrain | words: allow, hitting, pass, pitched, swing | labels: transitive, baseball
 verb en 0 1: accept | words: input, relation | labels: transitive
 verb en 0 2: to have to be used | words: certain, etc, form, grammatical | labels: transitive, grammar
 verb en 0 2: accept (more) | words: argument, arguments | labels: transitive, mathematics, computing
-verb en 0 1: buy | labels: transitive, Greece, Cyprus, informal
+verb en 0 1: buy | with: ticket | labels: transitive, Greece, Cyprus, informal
 verb en 0 1: to get or accept into | words: possession, s | labels: intransitive
 verb en 0 1: engage | words: effect, hold | labels: intransitive
 verb en 0 2: look | words: enough, good, keep | labels: of a haircut, style, look, etc., intransitive
-verb en 0 2: adhere | words: absorbed, properly | labels: of ink, dye etc., intransitive
-verb en 0 2: begin; to take root , take | words: being, grafted, grow, hold, planted, take root | labels: of a plant etc., intransitive
+verb en 0 2: adhere | words: absorbed, properly | with: dye | labels: of ink, dye etc., intransitive
+verb en 0 2: begin; to take root , take | words: being, grafted, grow, hold, planted, take root | with: grafts | labels: of a plant etc., intransitive
 verb en 0 2: catch; engage | labels: of a, mechanical device, intransitive
-verb en 0 1: become; to be affected in | words: specified, way | labels: intransitive, copulative
+verb en 0 1: become; to be affected in | words: specified, way | with: ill, within, sick | labels: intransitive, copulative
 noun en 0 1: act | words: taking
 noun en 0 1: something; haul | words: is, taken
 noun en 0 2: money; profits; takings | words: illegal, income, is, legal, proceeds, taken
@@ -281,20 +281,20 @@ sound en 0 /tæɪk‿ˈən/ | NZ
 verb en 0 1: receive | labels: transitive
 verb en 0 1: receive | words: absorb, comprehend, properly | labels: transitive
 verb en 0 1: enjoy | words: appreciate | labels: transitive
-verb en 0 1: allow | words: animal, home, live, person, s | labels: transitive
+verb en 0 1: allow | words: animal, home, live, person, s | with: take, stray, cat | labels: transitive
 verb en 0 1: receive | words: fee, goods, home, process, processing, purpose, s | labels: transitive
 verb en 0 1: shorten | words: garment, smaller | labels: transitive | opposite: let out, let down
-verb en 0 1: attend | words: showing | labels: transitive
+verb en 0 1: attend | words: showing | with: take, show, movie | labels: transitive
 verb en 0 1: deceive; hoodwink | labels: transitive
 verb en 0 1: tighten | words: belaying, rope | labels: transitive, climbing | same: take up
 verb en 0 1: reef | labels: nautical
-verb en 0 1: arrest (person) | labels: transitive | same: take up
+verb en 0 1: arrest (person) | with: police, took | labels: transitive | same: take up
 = take off
-verb en 0 1: remove | labels: transitive
+verb en 0 1: remove | with: took, off | labels: transitive
 verb en 0 1: leave | words: air, ascend, flight, ground | labels: intransitive
 verb en 0 1: stand | words: begin, breaking, surf, surfboard, up, wave | labels: surfing | opposite: land
 verb en 0 1: to become successful , to | words: flourish | labels: intransitive
-verb en 0 1: depart | labels: intransitive
+verb en 0 1: depart | with: going, take, off | labels: intransitive
 verb en 0 1: imitate | words: manner, often, satirical, somebody | labels: usually, transitive
 verb en 0 1: to take as vacation (time period) | words: activity, break, specified, work | labels: transitive
 verb en 0 1: absent | words: especially, oneself, permission, responsibility, work | labels: intransitive, US
@@ -306,7 +306,7 @@ verb en 0 1: escort | words: date
 verb en 0 1: immobilize; subdue; incapacitate | words: force | labels: idiom
 verb en 0 1: obtain | words: application, legal, official, process | labels: transitive
 verb en 0 1: kill | words: destroy | labels: idiom, slang
-verb en 0 1:  | labels: idiom, slang, transitive | of: crack up
+verb en 0 1:  | with: photos, are, taking | labels: idiom, slang, transitive | of: crack up
 verb en 0 1: win | words: competition, etc, event, premiership, sporting | labels: colloquial
 noun en 0 1:  | of: takeout
 = tale
@@ -345,13 +345,13 @@ sound en 0 [tʰäk] |
 sound en 0 /tɔʊ̯k/ | AAVE
 sound en 0 /tɒk/ | CA, dialects of the US
 sound en 0 /toːk/ | AU, NZ
-verb en 1 1: communicate | words: means, speech, usually | labels: intransitive
-verb en 1 1: discuss; talk | labels: transitive, informal
-verb en 1 1: speak (language) | words: certain | labels: transitive
+verb en 1 1: communicate | words: means, speech, usually | with: sit | labels: intransitive
+verb en 1 1: discuss; talk | with: sat | labels: transitive, informal
+verb en 1 1: speak (language) | words: certain | with: french | labels: transitive
 verb en 1 1: used; thing | words: complexity, emphasise, etc, importance, mentioned, size | labels: transitive, informal, chiefly used in progressive tenses
-verb en 1 1: confess | words: especially, implicating, others | labels: intransitive, slang
-verb en 1 1: criticize | words: guilty, is, oneself | labels: intransitive
-verb en 1 1: gossip; create | words: scandal | labels: intransitive
+verb en 1 1: confess | words: especially, implicating, others | with: suppose, tried, make | labels: intransitive, slang
+verb en 1 1: criticize | words: guilty, is, oneself | with: should, look | labels: intransitive
+verb en 1 1: gossip; create | words: scandal | with: people, will | labels: intransitive
 verb en 1 1: manifest | words: action, opposed, outwardly, reality, speech | labels: transitive
 verb en 1 1: influence | words: especially, express, manner, particular, stance, viewpoint | labels: informal, chiefly used in progressive tenses
 noun en 2 1: conversation or; informal | words: discussion, serious, usually
@@ -418,12 +418,12 @@ noun en 1 1: set | words: also, culinary, especially, esthetic, etc, implicit, p
 noun en 1 1: preference; liking; predilection | words: personal | same: palate
 noun en 1 1: experience | words: amount, gives, quality, sense, small, whole | labels: figuratively
 noun en 1 1: narrow and | words: kind, ribbon, silk, thin
-verb en 1 1: sample | words: flavor, orally | labels: transitive
-verb en 1 1: to have taste; excite | words: distinguish, distinguished, flavor, is, particular, sensation | labels: intransitive, copulative
-verb en 1 1: identify | words: flavor, orally, sample, sampling | labels: transitive
-verb en 1 1: experience | labels: transitive, figurative
-verb en 1 1: to take sparingly
-verb en 1 1: to try by eating; eat | words: little, quantity, small
+verb en 1 1: sample | words: flavor, orally | with: blood | labels: transitive
+verb en 1 1: to have taste; excite | words: distinguish, distinguished, flavor, is, particular, sensation | with: blood | labels: intransitive, copulative
+verb en 1 1: identify | words: flavor, orally, sample, sampling | with: blood | labels: transitive
+verb en 1 1: experience | with: blood | labels: transitive, figurative
+verb en 1 1: to take sparingly | with: blood
+verb en 1 1: to try by eating; eat | words: little, quantity, small | with: blood
 adjective en 2 1:  | labels: internet slang | of: tasty
 topics Taste
 = tasted
@@ -446,13 +446,18 @@ noun en 2 2: person | words: brown, colour, skin | labels: probably, derogatory,
 noun en 2 1: frogmouth | words: tawny frogmouth
 noun en 2 1: owl | words: tawny owl
 topics Browns, Oranges, People, Skin, True finches
+= taxon
+sound en 0 /ˈtæksɒn/ | UK
+sound en 0 /ˈtæksən/ | UK
+sound en 0 /ˈtæksɑn/ | US
+noun en 0 1: group | words: more, organism, organisms, population, populations, taxonomist, taxonomists, treated, unit | labels: taxonomy
 = taxonomically
 adverb en 0 1: in terms of taxonomy
 = teach
 sound en 0 /tiːt͡ʃ/ | 
 sound en 0 [tʰɪi̯t͡ʃ] | 
 verb en 1 1: pass | words: knowledge | labels: ditransitive | same: educate, instruct
-verb en 1 1: pass; act | words: especially, generally, knowledge, profession, s, teacher | labels: intransitive, stative | opposite: learn
+verb en 1 1: pass; act | words: especially, generally, knowledge, profession, s, teacher | with: used | labels: intransitive, stative | opposite: learn
 verb en 1 1: to cause to learn or | words: understand | labels: ditransitive
 verb en 1 1: to cause to know | words: action, consequences, disagreeable | labels: ditransitive
 noun en 2 1: teacher | labels: informal, usually as a term of address
@@ -472,10 +477,10 @@ sound en 0 [ˈtʰɪi̯m] |
 noun en 1 1: set | words: animals, carriage, draught, draught animal, front, horses, such
 noun en 1 1: group | words: activity, especially, involved, people, same, sports, work
 noun en 1 1: group | words: binary, clear, consensus, debate, divided, favor, is, lacks, people, side, well-established
-verb en 1 1: form | words: group, sports, work | labels: intransitive | same: team up
+verb en 1 1: form | words: group, sports, work | with: teamed, complete | labels: intransitive | same: team up
 verb en 1 1: to go together well; harmonize | labels: intransitive, by extension
-verb en 1 1: convey | words: haul | labels: transitive
-verb en 1 1: form | words: together | labels: transitive
+verb en 1 1: convey | words: haul | with: lumber | labels: transitive
+verb en 1 1: form | words: together | with: oxen | labels: transitive
 verb en 1 1: to give work to | words: gang, subcontractor | labels: transitive
 interjection en 1 1: used to propose player team up with speaker | words: team up with | labels: video games, colloquial
 verb en 2 1:  | of: teem
@@ -495,11 +500,11 @@ sound en 2 /tɪəɹ/ |
 sound en 2 /tiə/ | NZ
 verb en 1 1: rend; destroy | words: apart, hold, intentional, intentionally, material, not, places, pulling, restrain, restraining, separate, solid, whether | labels: transitive
 verb en 1 1: injure | words: apart, pulling | labels: transitive
-verb en 1 1: destroy | words: abstract, coherence, emotional, political, reduce, social, such, unity | labels: transitive
+verb en 1 1: destroy | words: abstract, coherence, emotional, political, reduce, social, such, unity | with: was, conflicting | labels: transitive
 verb en 1 1: to make with force or | words: energy, opening | labels: transitive
 verb en 1 1: remove | words: force, great, sudden, tearing | labels: transitive, often, with off, out
 verb en 1 1: demolish | labels: transitive, of structures, with down
-verb en 1 1: to become torn , especially | words: accidental, accidentally | labels: intransitive
+verb en 1 1: to become torn , especially | words: accidental, accidentally | with: dress, has | labels: intransitive
 verb en 1 1: move | words: act, energy, great, speed, violence | labels: intransitive
 verb en 1 1: smash | words: enter, force, great | labels: intransitive
 verb en 1 1: to be interrupted midway through | words: interrupt | labels: computing, intransitive
@@ -544,7 +549,7 @@ sound en 0 /tɛl/ |
 sound en 0 [tʰɛɫ] | 
 sound en 0 [tʰɛl] | 
 verb en 1 1: mental | words: determining, perceiving, reckoning, related, senses
-verb en 1 2: notice | words: discern, roughly | labels: transitive, intransitive
+verb en 1 2: notice | words: discern, roughly | with: can | labels: transitive, intransitive
 verb en 1 3: pick | words: apart, difference, more, see, tell apart, up | labels: transitive, intransitive
 verb en 1 1: social | words: communicating, senses
 verb en 1 2: narrate | words: recount | labels: transitive, ditransitive
@@ -611,6 +616,23 @@ verb en 3 1: terminate | words: employment, s | labels: ambitransitive, informal
 verb en 3 1: delete | words: account, s | labels: transitive, informal, of an online moderator
 noun en 3 1: one whose | words: been, employment, has, terminate, terminated
 topics Insurance, Semantics, Time
+= terminate
+sound en 1 /ˈtɜːmɪneɪ̯t/ | RP
+sound en 1 /ˈtɝmɪneɪ̯t/ | GA
+sound en 2 /ˈtɝmɪnət/ | GA
+sound en 2 /ˈtɜːmɪnət/ | RP
+verb en 1 1: end | words: especially, incomplete, left, state | labels: transitive | opposite: continue
+verb en 1 1: set | words: boundary, limit | labels: transitive
+verb en 1 1: form | words: applying, appropriate, cable, cable terminal, end, etc, ferrule, hose, pipe, such, terminal, wire | labels: transitive
+verb en 1 1: end; fire | words: contract, employee, employment, lay, lay off, off | labels: transitive
+verb en 1 1: kill | labels: transitive, euphemistic
+verb en 1 1: to come to end | words: cease, come to an end, conclude | labels: intransitive
+verb en 1 1: mode; railway | words: end, journey, line, reach, terminus, transport | labels: intransitive
+verb en 1 1: issue | words: result | labels: intransitive
+adjective en 2 1: terminated; limited; bounded; ended
+adjective en 2 1: having definite and clear limit or boundary; having determinate size shape or magnitude
+adjective en 2 1: expressible in finite of terms; not recurring or infinite | words: decimal | labels: mathematics
+topics Death, Insurance
 = terrain
 sound en 0 /təˈɹeɪn/ | RP, GA, CA
 sound en 0 /təˈɹæɪn/ | AU, NZ
@@ -876,15 +898,15 @@ sound en 0 [ˈθɪ̝ŋk] | Upper Midwestern US, Western US, CA
 sound en 0 [ˈfɪŋk] | th-fronting
 sound en 0 [ˈtɪŋk] | India, Ireland, US, regional, th-stopping
 sound en 0 [ˈt̪ɪŋk] | India, Ireland, US, regional, th-stopping
-verb en 1 1: communicate | words: consider, example, matter, mind, oneself, order, problem, s, seek, solution | labels: intransitive
-verb en 1 1: to be of opinion; believe | labels: with a clause or in wh-questions
+verb en 1 1: communicate | words: consider, example, matter, mind, oneself, order, problem, s, seek, solution | with: therefore | labels: intransitive
+verb en 1 1: to be of opinion; believe | with: going | labels: with a clause or in wh-questions
 verb en 1 1:  | words: additional, idiomatic, of, see, senses, think of | labels: transitive, with of
-verb en 1 2: hold (object) | words: consideration, contemplation, mind, on | labels: also more rarely with on, transitive, with of
+verb en 1 2: hold (object) | words: consideration, contemplation, mind, on | with: lie | labels: also more rarely with on, transitive, with of
 verb en 1 2: recall; remember | words: mind | labels: transitive, with of
 verb en 1 2: consider (way) | words: certain | labels: transitive, with of
 verb en 1 1: to have in one's mind; say | words: mentally, oneself, s, say to oneself, statement | labels: transitive
 verb en 1 1: consider | words: judge, look, look upon, regard, upon | labels: transitive
-verb en 1 1: to bring using mind | words: condition, particular
+verb en 1 1: to bring using mind | words: condition, particular | with: try, pain
 verb en 1 1: ponder | words: mind, s | labels: transitive
 verb en 1 1: guess; reckon; believe | words: admittedly, being, uncertain | labels: transitive
 verb en 1 1: plan; to be considering; to be of mind | words: consider
@@ -928,27 +950,38 @@ noun en 0 1: unit | words: concurrently, executing, execution, lighter, memory, 
 noun en 0 1: series | words: consisting, forum, generally, initial, internet, media, message, messages, newsgroup, platform, post, posts, relating, responses, same, social, social media, subject | labels: Internet
 noun en 0 1: sequence | words: connection, connections
 noun en 0 1: condition; something | words: offers, otherwise, perceived, precarious, real, security
-verb en 0 1: pass | words: eye, needle, through | labels: transitive
-verb en 0 1: fix; string | words: bead, beads, etc, is, passed, pearl, pearls, through, upon | labels: transitive
-verb en 0 1: to make one's way through | words: constriction, obstacle, obstacles, s | labels: transitive, figurative
-verb en 0 2: cautiously (way) | words: make one's way, place, precarious, s, situation, through | labels: transitive, figurative
-verb en 0 1: pass; pierce; penetrate | words: pass through, through | labels: transitive, figurative
-verb en 0 1: interweave; intersperse | labels: transitive
-verb en 0 1: form | words: bolt, etc, hole, screw, screw thread | labels: transitive
-verb en 0 1: remove | words: facial, hair, is, looped, middle, tightly, way, wound | labels: ambitransitive
-verb en 0 1: feed | words: camera, etc, expose, exposing, film, machine, mechanism, otherwise, project, projecting, projector, sewing, sewing machine, such | labels: ambitransitive
-verb en 0 1: pass | words: correct, etc, film, path, projector, recorder, tape, through | labels: transitive
-verb en 0 1: form | words: poured, spoon, stream, syrup, threadlike | labels: intransitive
+verb en 0 1: pass | words: eye, through | with: needle | labels: transitive
+verb en 0 1: fix; string | words: bead, beads, etc, is, passed, pearl, pearls, through, upon | with: needle | labels: transitive
+verb en 0 1: to make one's way through | words: constriction, obstacle, obstacles, s | with: needle, through, narrow, passages | labels: transitive, figurative
+verb en 0 2: cautiously (way) | words: make one's way, place, precarious, s, situation, through | with: needle | labels: transitive, figurative
+verb en 0 1: pass; pierce; penetrate | words: pass through, through | with: needle | labels: transitive, figurative
+verb en 0 1: interweave; intersperse | with: needle | labels: transitive
+verb en 0 1: form | words: bolt, etc, hole, screw, screw thread | with: needle, bolt | labels: transitive
+verb en 0 1: remove | words: facial, hair, is, looped, middle, tightly, way, wound | with: needle | labels: ambitransitive
+verb en 0 1: feed | words: camera, etc, expose, exposing, film, machine, mechanism, otherwise, project, projecting, projector, sewing, sewing machine, such | with: needle | labels: ambitransitive
+verb en 0 1: pass | words: correct, etc, film, path, projector, recorder, tape, through | with: needle | labels: transitive
+verb en 0 1: form | words: poured, spoon, stream, syrup, threadlike | with: needle | labels: intransitive
 topics Fibers, Sewing
+= threat
+sound en 0 /θɹɛt/ | 
+sound en 0 /θɹet/ | AU, NZ
+sound en 0 /θɾɛt/ | Scotland, Wales
+sound en 0 /tɹɛt/ | Ireland
+sound en 0 /fɹɛt/ | th-fronting
+noun en 1 1: expression | words: injure, intent, punish
+noun en 1 1: indication | words: danger, imminent, potential
+noun en 1 1: person; menace | words: danger, is, object, regarded
+verb en 2 1: press | words: compel, urge | labels: transitive
+verb en 2 1: use | words: act, menacingly, speak, threaten, threats | labels: intransitive
 = threaten
 sound en 0 /ˈθɹɛt.ən/ | RP, GA, CA
 sound en 0 [ˈθɹɛt.n̩] | RP, GA, CA
 sound en 0 [ˈθɹɛʔ.n̩] | RP, GA, CA
 sound en 0 /ˈθɹet.ən/ | AU, NZ
 sound en 0 [ˈθɹet.n̩] | AU, NZ
-verb en 0 1: to make threat against; use | words: threats
-verb en 0 1: menace | words: dangerous
-verb en 0 1: portend | words: warning | opposite: promise
+verb en 0 1: to make threat against; use | words: threats | with: threatened
+verb en 0 1: menace | words: dangerous | with: rocks, threatened
+verb en 0 1: portend | words: warning | with: black, clouds, threatened, heavy | opposite: promise
 verb en 0 1: call (idea); challenge | words: belief, question, validity, viewpoint
 verb en 0 1: to be close to equaling; challenge | words: etc, record, surpassing | labels: figuratively
 = threatening
@@ -1016,7 +1049,7 @@ verb en 1 1: to make by shaping clay | words: pot, turns, wheel | labels: transi
 verb en 1 1: deliver (ball) | words: arm, bowler, bowling, delivery, illegally, straighten, straightening | labels: transitive, cricket, of a bowler
 verb en 1 1: send (error) | words: exception, exception-handling, interrupt, mechanism, normal, order, processing | labels: transitive, computing
 verb en 1 1: intentionally | words: game, lose | labels: sports, video games | same: take a dive
-verb en 1 1: perform (game) | words: is, match, one’s, role, specified, throwing, way, where | labels: sports, transitive
+verb en 1 1: perform (game) | words: is, match, one’s, role, specified, throwing, way, where | with: pitcher, perfect | labels: sports, transitive
 verb en 1 1: confuse | words: mislead | labels: transitive, informal
 verb en 1 1: send | words: desperately, hastily | labels: transitive, figuratively
 verb en 1 1: imprison | labels: transitive
@@ -1028,7 +1061,7 @@ verb en 1 1: lift | words: back, down, especially, ground, one’s, opponent, po
 verb en 1 1: change | words: coming, different, else, illusion, is, one’s, order, place, voice | labels: transitive
 verb en 1 1: show | words: anger, emotion, especially, sudden | labels: transitive
 verb en 1 1: project | words: forth, send, send forth | labels: transitive
-verb en 1 1: to make shape or | words: gesture, hand, hands | labels: transitive
+verb en 1 1: to make shape or | words: gesture, hand, hands | with: teens, were, throwing, gang | labels: transitive
 verb en 1 1: to put on hastily; spread | words: carelessly, put on
 verb en 1 1: prepare | words: cocktail, height, liquid, pouring, shaker, shakers | labels: transitive
 verb en 1 1: twist; twist | words: applied, class, contrary, direction, etc, filaments, form, is, more, operations, prepared, silk, singles, sometimes, thread, together, weaver, whole
@@ -1068,8 +1101,8 @@ noun en 1 1: rumbling , | words: air, around, bolt, caused, cracking, crashing, 
 noun en 1 1: deep , | words: noise, resembling, rumble, rumbling
 noun en 1 1: alarming or | words: denunciation, startling, threat
 noun en 1 1:  | labels: literature | of: thunder word
-verb en 2 1: produce; sound | words: atmospheric, discharge, electricity, rattle, roar | labels: impersonal
-verb en 2 1: to make noise like | labels: intransitive
+verb en 2 1: produce; sound | words: atmospheric, discharge, electricity, rattle, roar | with: thundered | labels: impersonal
+verb en 2 1: to make noise like | with: train, thundered, along | labels: intransitive
 verb en 2 1: move | words: fast, loud, noise, very | labels: ergative
 verb en 2 1: say | words: loud, threatening, voice | labels: intransitive, transitive
 verb en 2 1: produce | words: incredible, power
@@ -1136,6 +1169,43 @@ adjective en 0 1: very small | opposite: huge
 noun en 0 1: small child; infant
 noun en 0 1: anything | words: small, very
 topics Size
+= tip
+sound en 0 /tɪp/ | UK, US, CA, AU
+sound en 0 /təp/ | NZ
+noun en 1 1: end; e; g; end | words: especially, extreme, pencil, pointed, sharp | same: extremity
+noun en 1 1: metal , | words: cover, decoration, fabric, material, piece, protection, top, used, utility
+noun en 1 1: end | words: bow, held, instrument, is, not, stringed, stringed instrument | labels: music
+noun en 1 1: meat | words: piece, small | labels: chiefly, in the plural
+noun en 1 1: pasted | words: crown, hat, lining, piece, stiffened
+noun en 1 1: thin , | words: boarded, brush, camel, gilder, gilders, gold, gold leaf, hair, leaf, lifting, made, s, used
+noun en 1 1:  | of: eartip
+noun en 1 1: penis | words: glans, glans penis | labels: slang
+verb en 1 1: provide; cover | labels: transitive
+verb en 2 1: to become knocked over , | words: down, fall, overturn | labels: ergative
+verb en 2 1: to be , or come; to become unbalanced | words: position, sloping, tilted | labels: ergative
+verb en 2 1: to cause contents of | words: container, emptied, out, tilting
+verb en 2 1: dump | words: refuse | labels: transitive
+verb en 2 1: pour | words: container, forty, libation, liquid, liquor, malt, malt liquor, particularly | labels: US, transitive
+verb en 2 1: deflect | words: especially, fingers, fingertip, fingertips, one′s | labels: transitive
+noun en 2 1: act | words: tilting, tipping, up
+noun en 2 1: area or; heap; dump | words: dumping, place, refuse, rubbish, see, such, tipple | labels: UK, Irish, Commonwealth
+noun en 2 1: thrown | words: quarry, rubbish | labels: UK, Irish, Commonwealth
+noun en 2 1: centre | words: recycling | labels: UK, Irish, Commonwealth, by extension
+noun en 2 1: place | words: untidy, very | labels: colloquial
+noun en 2 1: act | words: deflecting, especially, fingers, fingertip, fingertips, s
+noun en 2 1: tram | words: coal, expeditiously, transferring
+verb en 4 1: to give small gratuity | words: employee, especially, provides, service
+verb en 4 1: to give , pass | labels: thieves
+noun en 4 1: small gift | words: monetary
+noun en 4 2: gratuity; money | words: amount, appreciation, bartender, bill, calculated, driver, left, often, percentage, service, small, taxi, taxi driver, token, waiter, worker
+noun en 5 1: private or | words: business, especially, etc, expert, imparted, information, knowledge, odds, performance, piece, secret, sporting
+noun en 5 1: advice | words: piece
+noun en 5 1: transmitted to | words: activity, crime, enforcement, information, interest, law, piece | labels: law
+noun en 5 1: prediction | words: competition, football, footy, footy tipping, game, participant, team, tipping, winning | labels: AU
+noun en 5 1: prediction | words: outcome | labels: AU
+verb en 5 1: to give piece of | words: clue, etc, inform, information, knowledge, private, secret
+verb en 5 1: enter | words: competition, football, footy, footy tipping, game, part, prediction, team, tipping, winning | labels: AU
+verb en 5 1: predict | words: having, outcome, particular | labels: AU
 = tire
 sound en 0 /ˈtaɪ̯ə(ɹ)/ | UK
 sound en 0 /ˈtaɪ̯ɚ/ | GA
@@ -1309,6 +1379,43 @@ topics Buildings, Buildings and structures, Incel community, Rooms
 = toilets
 noun en 0 1:  | of: toilet | form: PLURAL
 verb en 0 1:  | of: toilet | form: PRESENT
+= token
+sound en 0 /ˈtəʊkən/ | UK
+sound en 0 /ˈtoʊkən/ | 
+noun en 0 1: something | words: else, expression, serving | same: sign, symbol, pledge
+noun en 0 1: keepsake | same: memento, souvenir
+noun en 0 1: metal or; used as; voucher | words: can, currency, etc, exchanged, form, goods, piece, plastic, service, services, stamp, stamped
+noun en 0 1: physical object | words: appearance, board, board game, character, common, designed, game, often, person, represent, situation, small, thing, used
+noun en 0 1: attempt; formality | words: appearance, comply, minimally, minor, requirement, s, sake
+noun en 0 2: people | words: comply, group, included, is, larger, legal, member, requirement, social, within
+noun en 0 1: support; grounds | words: belief, opinion | same: reason, reasoning
+noun en 0 1: serving | words: event, evidence, extraordinary, power, supernatural | same: miracle
+noun en 0 1: object | words: attest, authenticate, bearer, disclosure, instruction | same: password
+noun en 0 1: seal | words: guaranteeing, item, quality
+noun en 0 1: something; sign | words: authenticity, authority, faith, given, good, guarantee, power, right, shown, symbol
+noun en 0 1: tally
+noun en 0 1: thing | words: applies, apply, concept, particular | labels: philosophy
+noun en 0 2: data , | words: atomic, infer, inferred, may, meaning, parsing, piece, such, word | labels: philosophy | same: symbol
+noun en 0 3: identified and | words: analysis, computational, data, discrete, especially, individual, output, processed, tokenizer, unit | labels: philosophy
+noun en 0 3: unit | words: ai, basic, consumption, data, generative, generative ai, inference, metric, models, often, processed, training, used | labels: AI, philosophy
+noun en 0 2: object; in order to regulate a turn-taking system such | words: can, computer, conceptual, etc, network, possess, possessed, process, ring, token ring | labels: philosophy
+noun en 0 2: placeholder | words: data, meaningless, sensitive, substitute, used | labels: philosophy
+noun en 0 2: asset | words: blockchain, contract, created, digital, existing, is, managed, smart, smart contract, using | labels: cryptocurrencies, philosophy
+noun en 0 2: lexeme; unit | words: basic, grammatically, identifier, indivisible, keyword, language, operator, such | labels: grammar, philosophy
+noun en 0 2: word | words: certain, corpus, corpus linguistics, example, item, linguistic, single, text | labels: corpus linguistics, philosophy | opposite: type
+noun en 0 2: sign; sign | words: bodily, characteristic, condition, disease, disorder, health, recovery, symptom | labels: philosophy
+noun en 0 1: quires ,; also , | words: 250, cases, commonly, half, paper, printed, quire, same, sheet, sheets, side | labels: printing
+noun en 0 2: bit of; sent | words: corf, designating, had, having, hew, hewer, leather, mark, miner, particular, peculiar, tub | labels: printing
+noun en 0 2: bed | words: coal, distance, existence, great, indicating, seam, thicker, thin | labels: printing
+noun en 0 1: physical object | words: driver, drivers, exchange, line, lines, signalman, signalmen, single, track, used | labels: rail transport
+noun en 0 1: in a loom , a colored signal to | words: show, shuttle, use, weaver | labels: weaving
+noun en 0 1: beforehand to | words: congregation, given, is, lord, lord's supper, metal, partake, permitted, person, piece, s, supper | labels: Protestantism, Church of Scotland
+adjective en 0 1: done as indication or pledge
+adjective en 0 1: perfunctory or merely symbolic; done or existing for appearance's sake or to | words: appearance, comply, minimally, requirement, s
+adjective en 0 1: included in minimal numbers in order to create | words: diversity, especially, ethnic, gender, illusion, impression | labels: of people
+verb en 0 1: betoken | words: denote, designate, indicate, portend
+verb en 0 1: betroth
+verb en 0 1: symbolize | words: instantiate | labels: philosophy
 = tomorrow
 sound en 0 /təˈmɒɹəʊ/ | RP
 sound en 0 /təˈmɔɹəw/ | SSB
@@ -1428,7 +1535,7 @@ verb en 0 1: cover
 verb en 0 1: exceed | words: height
 verb en 0 1: excel | words: beat, exceed, surpass | same: beat, better, best, exceed
 verb en 0 1: to be in lead | words: position
-verb en 0 1: cut (tree) | words: remove
+verb en 0 1: cut (tree) | words: remove | with: tail
 verb en 0 1: commit | words: commit suicide, suicide | labels: British, Australian, slang, reflexive
 verb en 0 1: to be dominant partner | words: bdsm, relationship, roleplay | labels: BDSM
 verb en 0 1: penetrate | words: intercourse, sexual | labels: LGBT slang, transitive, intransitive
@@ -1506,7 +1613,7 @@ sound en 0 /tʌt͡ʃ/ |
 sound en 0 /tɛt͡ʃ/ | 
 sound en 0 /tɑt͡ʃ/ | 
 verb en 0 1: primarily | words: physical, senses
-verb en 0 2: to make physical contact with; to bring hand , | words: body, finger, part | labels: transitive | same: contact
+verb en 0 2: to make physical contact with; to bring hand , | words: body, finger, part | with: face | labels: transitive | same: contact
 verb en 0 2: to come into contact with; meet | words: intersect, involuntary | labels: transitive
 verb en 0 2: to come into physical contact | labels: intransitive
 verb en 0 2: to make physical contact with | words: thing | labels: intransitive
@@ -1520,7 +1627,7 @@ verb en 0 2: begin | words: consume, otherwise, use | labels: transitive
 verb en 0 2: land | words: passengers, short, stop | labels: intransitive
 verb en 0 2: to bring so close to | words: leech, sail, shakes, weather, wind | labels: nautical
 verb en 0 2: to be brought , as | words: close, leech, sail, shakes, weather, wind | labels: intransitive, nautical
-verb en 0 2: keep | words: possible, ship, wind | labels: nautical
+verb en 0 2: keep | words: possible, ship, wind | with: wind | labels: nautical
 verb en 0 1: primarily | words: non-physical, senses
 verb en 0 2: imbue | words: endow, quality, specific | labels: transitive
 verb en 0 2: deal | words: briefly, speak, speech, upon, write | labels: intransitive | same: refer
@@ -1535,7 +1642,7 @@ verb en 0 2: to come close to; approach | labels: transitive | same: near
 verb en 0 2: mark | words: been, document, file, having, modified | labels: transitive, computing
 verb en 0 1: try; prove | words: touchstone | same: test
 verb en 0 1: mark; add | words: brush, delineate, pencil, slight, stroke, touches
-verb en 0 1: strike; manipulate; play
+verb en 0 1: strike; manipulate; play | with: instrument, music
 verb en 0 1: perform; play | words: tune
 verb en 0 1: influence; impel | words: forcibly, impulse
 noun en 0 1: act | words: especially, finger, hand, touching | same: contact, contaction, taction
@@ -1599,6 +1706,26 @@ noun en 1 1: brief treatise or | words: discourse, subject
 noun en 1 1: view or | words: commentator, perspective, s, subject
 noun en 1 1: continued or | words: duration, extent, length, protracted
 noun en 1 1: part | words: alleluia, celebration, christian, denomination, denominations, eucharist, instead, lenten, liturgical, mass, occasions, penitential, pre-lenten, proper, requiem, seasons, used | labels: Roman Catholicism
+= trail
+sound en 0 /tɹeɪl/ | 
+verb en 0 1: follow; tail | with: net, off | labels: transitive
+verb en 0 1: drag | words: ground | with: net, off | labels: transitive
+verb en 0 1: leave | with: net, off | labels: transitive
+verb en 0 1: show; release | words: advance, etc, film, full, preview, publication, publish, report, trailer, tv | with: net, off | labels: transitive
+verb en 0 1: hang; move | words: drag, loosely, motion, slow, sweeping | with: net, off | labels: intransitive
+verb en 0 1: run | words: certain, climb, plant, plants | with: net, off | labels: intransitive
+verb en 0 1: drag | words: along, lazily, oneself, reluctantly | with: net, off | labels: intransitive
+verb en 0 1: to be losing , to | words: competition, lose | with: net, off
+verb en 0 1: carry | words: being, breech, firearm, forward, ground, hand, held, inclined, middle, part, piece, right, upper | with: net, off | labels: military
+verb en 0 1: create | with: net, off
+verb en 0 1: travel | words: creating, following, trails | with: net, off
+verb en 0 1: transport | words: along, herding, livestock | with: net, off
+noun en 0 1: track or | words: airplane, animal, contrail, followed, footprint, footprints, has, indication, land, marking, passed, route, sky, such | same: spoor, sign
+noun en 0 1: route | words: especially, etc, hikers, horseback, land, narrow, pathway, riders, travel, unpaved, use | same: dirt track, footpath, path, track
+noun en 0 1: route or | words: circuit, generally
+noun en 0 1: broadcast | words: film, forthcoming, programme, television, trailer | labels: television
+noun en 0 1: walk | words: are, distinct, edge, edges | labels: graph theory
+noun en 0 1: distance | words: axis, ground, horizontal, intersects, steering, touches, wheel, where
 = train
 sound en 1 /ˈtɹeɪn/ | RP, GA, [[w:Standard Canadian English Standard Canadian]]
 sound en 1 [ˈtɹ̝̊ʷeɪ̯n] | RP, GA, [[w:Standard Canadian English Standard Canadian]]
@@ -1636,7 +1763,7 @@ noun en 1 2: topic , | words: behavior, inclination, interest, specified | label
 verb en 1 1: practice | words: ability | labels: intransitive
 verb en 1 1: teach; educate | words: form, practice | labels: transitive
 verb en 1 2: feed | words: algorithm, based, can, create, data, learning, machine, machine learning, model, network, neural, neural network, perform, task, usually | labels: transitive, ML
-verb en 1 1: improve | words: fitness, s | labels: intransitive
+verb en 1 1: improve | words: fitness, s | with: trained, weights | labels: intransitive
 verb en 1 1: proceed | words: sequence | labels: intransitive
 verb en 1 1: move | words: different, direction, gun, laterally, points | labels: transitive
 verb en 1 1: encourage | words: bending, branch, direction, grow, particular, plant, pruning, shape, usually | labels: transitive, horticulture
@@ -1645,6 +1772,11 @@ verb en 1 1: travel | labels: intransitive
 verb en 1 1: trace (appearance) | words: head, lode, mineral | labels: transitive, mining
 verb en 1 1: create; apply (game) | words: cheat, cheats, patch, trainer | labels: transitive, video games
 topics Clothing, Rail transportation, Vehicles
+= trained
+sound en 0 /tɹeɪnd/ | 
+adjective en 0 1: having undergone course of training | words: combination, sometimes | opposite: untrained
+adjective en 0 1: manipulated in shape or habit
+verb en 0 1:  | of: train | form: PAST, PARTICIPLE
 = trainer
 sound en 0 /ˈtɹeɪnə/ | UK
 sound en 0 /ˈtɹeɪnɚ/ | 
@@ -1678,7 +1810,7 @@ sound en 0 /ˈtɹæns.fɜː/ | RP
 sound en 0 /ˈtɹæns.fɚ/ | 
 verb en 0 1: move | words: pass, person, place, thing | labels: transitive
 verb en 0 1: convey | words: impression, surface | labels: transitive
-verb en 0 1: exit | words: belonging, board, continue, different, journey, line, mass, mass transit, mode, transit, transportation, typically, vehicle | labels: transport, of a traveler
+verb en 0 1: exit | words: belonging, board, continue, different, journey, line, mass, mass transit, mode, transit, transportation, typically, vehicle | with: blue, line | labels: transport, of a traveler
 verb en 0 1: to be or become transferred | labels: intransitive
 verb en 0 1: arrange | words: belong, control, controlled, else, official, officially, somebody | labels: transitive, legal
 verb en 0 1: carry (name) | words: anything, apply, concept, different, thing, type | labels: transitive, linguistics
@@ -1739,8 +1871,8 @@ sound en 0 /ˈtɹeə̯ns.pɔɹt/ | æ-tensing
 sound en 0 /ˈtɹɛə̯ns.pɔɹt/ | æ-tensing
 sound en 0 /ˈtɹæns.po(ː)ɹt/ | rhotic, non-horse-hoarse
 sound en 0 /ˈtɹæns.poət/ | non-rhotic, non-horse-hoarse
-verb en 0 1: carry; remove; convey | words: bear, place
-verb en 0 1: move; carry | words: away, carry away, emotion, strong | labels: figuratively
+verb en 0 1: carry; remove; convey | words: bear, place | with: troops
+verb en 0 1: move; carry | words: away, carry away, emotion, strong | with: music, transports | labels: figuratively
 noun en 0 1: act; conveyance | words: transporting
 noun en 0 1: state; rapture | words: being, emotion, transported
 noun en 0 1: vehicle to | words: etc, freight, mail, passenger, passengers, troops, used
@@ -1776,14 +1908,14 @@ noun en 1 1:  | labels: slang | of: vagina
 noun en 1 1: cubicle | words: public, toilet | labels: slang
 noun en 1 1: trapshooting | labels: gun sports
 noun en 1 1: earned | words: money, pimp, prostitute | labels: slang, uncountable
-verb en 1 1: physically | words: capture, catch, traps | labels: transitive
-verb en 1 1: ensnare; to take by stratagem; entrap | labels: transitive | same: lock
-verb en 1 1: provide | labels: transitive
-verb en 1 1: set; to make business of; travel | words: game, purpose, trapping, traps | labels: intransitive
-verb en 1 1: successfully | words: aircraft, aircraft carrier, arresting, arresting gear, carrier, gear, land, s, using | labels: aviation, military, slang, intransitive | opposite: bolter
-verb en 1 1: leave | words: flee, suddenly | labels: intransitive
-verb en 1 1: capture | words: e, error, g, handle, order, process | labels: computing, intransitive
-verb en 1 1: trick | words: appearing, having, heterosexual, man, sex, woman | labels: slang, informal, sometimes, offensive
+verb en 1 1: physically | words: capture, catch, traps | with: trace | labels: transitive
+verb en 1 1: ensnare; to take by stratagem; entrap | with: trace | labels: transitive | same: lock
+verb en 1 1: provide | with: trace | labels: transitive
+verb en 1 1: set; to make business of; travel | words: game, purpose, trapping, traps | with: trace, beaver, trapped, north, along | labels: intransitive
+verb en 1 1: successfully | words: aircraft, aircraft carrier, arresting, arresting gear, carrier, gear, land, s, using | with: trace | labels: aviation, military, slang, intransitive | opposite: bolter
+verb en 1 1: leave | words: flee, suddenly | with: trace | labels: intransitive
+verb en 1 1: capture | words: e, error, g, handle, order, process | with: trace | labels: computing, intransitive
+verb en 1 1: trick | words: appearing, having, heterosexual, man, sex, woman | with: trace | labels: slang, informal, sometimes, offensive
 noun en 2 1: rock; rock | words: coloured, dark, igneous, nongranitic | same: trap rock, traprock
 verb en 3 1: dress; adorn | words: especially, horses, ornaments, said
 noun en 4 1: muscle | words: trapezius | labels: slang, bodybuilding, anatomy
@@ -1797,16 +1929,16 @@ sound en 0 /ˈtɹævəl/ | RP, GA, AU
 sound en 0 /ˈtɹavəl/ | SSB, Northern England
 sound en 0 /ˈtɾavəl/ | Scotland, Wales
 sound en 0 /ˈtɹɛvəl/ | NZ
-verb en 1 1: to be on journey; to go from place | words: business, luggage, often, pleasure | labels: intransitive
-verb en 1 1: pass; move | words: place, transmit | labels: intransitive | same: range
+verb en 1 1: to be on journey; to go from place | words: business, luggage, often, pleasure | with: snakes | labels: intransitive
+verb en 1 1: pass; move | words: place, transmit | with: soundwaves, can, through | labels: intransitive | same: range
 verb en 1 1: move | words: ball, dribbling, illegally, running, walking | labels: intransitive, basketball
-verb en 1 1: travel (place) | words: throughout | labels: transitive
+verb en 1 1: travel (place) | words: throughout | with: i’ve, travelled | labels: transitive
 verb en 1 1: force | words: journey | labels: transitive
 noun en 2 1: act; passage | words: place, traveling
 noun en 2 1: series | words: journey, journeys | labels: in the plural
 noun en 2 1: account | words: s, travels | labels: in the plural
 noun en 2 1: activity or | words: along, given, point, route, through, traffic
-noun en 2 1: motion; length | words: machinery, mechanical, piece, stroke, working
+noun en 2 1: motion; stroke | words: length, machinery, mechanical, piece, working
 noun en 2 1: distance | words: depressed, key, keyboard, moves, s, vertically
 topics Genres, Travel
 = traveler
@@ -1844,12 +1976,12 @@ noun en 0 1: board | words: traverse board | labels: nautical
 verb en 0 1: travel | words: conditions, difficult, go through, particularly, pass, pass through, through | labels: transitive
 verb en 0 1: visit; explore | words: parts, thoroughly | labels: transitive, computing
 verb en 0 1: lay; cross | words: direction
-verb en 0 1: rotate | words: around, axis, bear, gun, military, target, upon, vertical | labels: artillery
+verb en 0 1: rotate | words: around, axis, bear, gun, military, target, upon, vertical | with: cannon | labels: artillery
 verb en 0 1: climb | words: angle, descend, hill, relative, slope, steep, wide | labels: climbing
 verb en 0 1: gradients | words: cutting, face, gradient, incline, rate, safe, slope, sloped | labels: engineering, skiing
 verb en 0 1: act; thwart | words: against, obstruct
 verb en 0 1: pass; survey | words: carefully, view
-verb en 0 1: plane | words: direction, grain, wood | labels: carpentry
+verb en 0 1: plane | words: direction, grain, wood | with: board | labels: carpentry
 verb en 0 1: deny | words: formally | labels: legal
 verb en 0 1: use | words: counteraction, motions, opposition | labels: intransitive, fencing
 adverb en 0 1: athwart; across; crosswise
@@ -1883,12 +2015,30 @@ noun en 1 1: marijuana | labels: often in the plural, slang
 noun en 1 1: mass | words: aggregate, aggregated, arborescent, crystal, crystals, forms, metal, obtained, precipitation, solution | labels: chemistry
 noun en 1 1: card | words: fifth, lenormand | labels: cartomancy
 noun en 1 1:  | labels: uncountable, math | of: TREE
-verb en 1 1: chase (animal person) | words: up | labels: transitive
+verb en 1 1: chase (animal person) | words: up | with: dog, treed | labels: transitive
 verb en 1 1: place | labels: transitive
-verb en 1 1: place; fit; stretch | words: shoe, shoe tree, upon | labels: transitive
+verb en 1 1: place; fit; stretch | words: shoe, shoe tree, upon | with: boot | labels: transitive
 verb en 1 1: to take refuge in | labels: intransitive
 number en 2 1:  | labels: colloquial | of: three
 topics Trees, Recreational drugs
+= trend
+sound en 0 /tɹɛnd/ | RP, GA, CA
+sound en 0 /tɹend/ | AU, NZ
+sound en 0 /tɹɪnd/ | US, pin-pen
+sound en 0 /tɾɛnd/ | Scotland, Wales
+noun en 1 1: inclination | words: direction, particular
+noun en 1 1: tendency
+noun en 1 1: fad or | words: fashion, style
+noun en 1 1: innovation , | words: development, innovations
+noun en 1 1: development | words: distance, general
+noun en 1 1: drawn; shift | words: approximate, approximates, curve, disparate, graph, line, point, points, represented, such, time | labels: graph theory
+noun en 1 1: end | words: anchor, arm, being, bill, distance, lower, measures, same, shank, throat | labels: nautical
+noun en 1 1: angle | words: anchor, cable, direction, is, keel, line, made, s, swinging, vessel | labels: nautical
+noun en 1 1:  | labels: US, slang | of: street takeover
+verb en 1 1: to have particular direction | words: run, stretch, tend | labels: intransitive
+verb en 1 1: to cause to turn | words: bend | labels: transitive
+verb en 1 1: to be subject of; to be currently popular , | words: interesting, relevant | labels: social media, intransitive, informal
+verb en 2 1: cleanse | words: clean, usually, wool
 = trick
 sound en 0 /ˈtɹɪk/ | 
 sound en 0 [ˈt̠ɹ̠̊˔ʷɪk] | 
@@ -2025,19 +2175,19 @@ verb en 1 1: attempt; endeavour | words: followed, infinitive
 verb en 1 1: test | words: out, work
 verb en 1 2: to make experiment | words: followed, participle, present, usually
 verb en 1 2: to put to test
-verb en 1 2: test | words: patience, s | labels: specifically
+verb en 1 2: test | words: patience, s | with: are | labels: specifically
 verb en 1 2: receive; take | words: attack, imminent, imperative | labels: figuratively, chiefly, used in the imperative
 verb en 1 2: taste | words: etc, sample
 verb en 1 2: prove; apply; examine; prove | words: determining, experiment, purpose, quality, test
 verb en 1 2: attempt | words: determine, effort, experiment | labels: with indirect interrogative clause
-verb en 1 2: to put on trial | labels: legal | same: doom, judge
+verb en 1 2: to put on trial | with: was | labels: legal | same: doom, judge
 verb en 1 1: experiment | words: strive
 verb en 1 2: to have or gain knowledge | words: experience
-verb en 1 2: work | words: best, effort, focus, one's, s, something
+verb en 1 2: work | words: best, effort, focus, one's, s, something | with: are
 verb en 1 2: settle; decide; determine | words: appeal, arms, specifically
 verb en 1 2: attempt | words: child, conceive | labels: euphemism, of a couple
 verb en 1 1: lie | words: head, heavy, just, lie to, sail, sufficient, weather, wind | labels: nautical
-verb en 1 1: strain; subject | words: excessive, tests
+verb en 1 1: strain; subject | words: excessive, tests | with: light, repeated, failures
 noun en 1 1: attempt
 noun en 1 1: act | words: sampling, tasting
 noun en 1 1: score | words: american, analogous, football, league, rugby, rugby league, rugby union, touchdown, union | labels: rugby
@@ -2061,16 +2211,16 @@ noun en 0 1: wave | words: breaking, creating, forward, hollow, pitches, space |
 noun en 0 1: television; tube and | words: cathode, compare, picture, ray | labels: North America, colloquial | same: boob tube, telly
 noun en 0 1:  | of: speaking tube
 verb en 0 1: supply | words: enclose | labels: transitive
-verb en 0 1: ride | words: inner, inner tube | labels: transitive
-verb en 0 1: intubate | labels: medicine, transitive, colloquial
+verb en 0 1: ride | words: inner, inner tube | with: tubed, colorado | labels: transitive
+verb en 0 1: intubate | with: patient, was | labels: medicine, transitive, colloquial
 = turn
 sound en 0 /tɜːn/ | 
 sound en 0 /tɔːn/ | Northumbrian
 sound en 0 /tɜɹn/ | 
 verb en 1 1: to make non-linear physical | words: movement
-verb en 1 2: move | words: about, axis, itself, through | labels: intransitive, of a body, person, etc
-verb en 1 2: change | words: direction, especially, orientation, rotation | labels: transitive
-verb en 1 2: change | words: direction, s, travel | labels: intransitive
+verb en 1 2: move | words: about, axis, itself, through | with: earth, turns, spot | labels: intransitive, of a body, person, etc
+verb en 1 2: change | words: direction, especially, orientation, rotation | with: knob | labels: transitive
+verb en 1 2: change | words: direction, s, travel | with: turned, right | labels: intransitive
 verb en 1 2: shape | words: against, cutting, lathe, rotating, stationary, symmetrically, tool | labels: transitive
 verb en 1 2: to give form to; shape; adapt | words: mould | labels: by extension
 verb en 1 2: direct | words: impel, out, place | labels: transitive
@@ -2080,26 +2230,26 @@ verb en 1 2: twist | words: sprain | labels: transitive
 verb en 1 2: bowler (ball) | words: bounce, bounces, move, off, pitch, sideways | labels: transitive, cricket
 verb en 1 2: ball | words: bounces, move, off, pitch, sideways | labels: intransitive, cricket
 verb en 1 1: change | words: attitude, condition | labels: intransitive, transitive
-verb en 1 2: become | labels: copulative, intransitive, transitive
+verb en 1 2: become | with: leaves, brown, charlie, turns, september | labels: copulative, intransitive, transitive
 verb en 1 2: change | words: autumn, color, leaf | labels: intransitive, transitive
 verb en 1 2: change; metamorphose | words: fundamentally | labels: intransitive, transitive
 verb en 1 3: sour; to go bad | words: spoil | labels: intransitive, transitive
-verb en 1 3: to make acid or sour; ferment; curdle | labels: transitive, intransitive
-verb en 1 3: change (person) | words: etc, vampire, werewolf, zombie | labels: transitive, fantasy, intransitive
+verb en 1 3: to make acid or sour; ferment; curdle | with: cider, wine | labels: transitive, intransitive
+verb en 1 3: change (person) | words: etc, vampire, werewolf, zombie | with: long, ago, was | labels: transitive, fantasy, intransitive
 verb en 1 3: transform | words: etc, vampire, werewolf, zombie | labels: intransitive, fantasy, transitive
 verb en 1 3: change | words: awaken, gender, orientation, otherwise, person, preference, sexual | labels: transitive, slang, sometimes, offensive, intransitive
 verb en 1 2: hinge; depend | labels: intransitive, transitive
-verb en 1 2: rebel; to go against something formerly | words: tolerated | labels: intransitive, transitive
+verb en 1 2: rebel; to go against something formerly | words: tolerated | with: prisoners, turned | labels: intransitive, transitive
 verb en 1 2: change | words: condition, personal | labels: intransitive, transitive
 verb en 1 3: change (guy) | words: bad, being, face, good, heel, personalities, such, versa, vice | labels: professional wrestling, intransitive, transitive
 verb en 1 3: to make or become giddy | words: brain, head, said | labels: ambitransitive, intransitive, transitive
-verb en 1 3: sicken; nauseate | labels: intransitive, transitive
+verb en 1 3: sicken; nauseate | with: sight, turned | labels: intransitive, transitive
 verb en 1 3: to be nauseated | words: said, stomach | labels: intransitive, transitive
 verb en 1 1: change; to take new approach | words: action, course, s | labels: reflexive
 verb en 1 1: complete | labels: transitive, usually with over
 verb en 1 1: make (money) | words: profit, turn a profit | labels: transitive
 verb en 1 1: player | words: ball, control, opposition, past, s | labels: transitive, soccer
-verb en 1 1: undergo | words: lathe, process, turning
+verb en 1 1: undergo | words: lathe, process, turning | with: ivory, turns
 verb en 1 1: to bring down feet | words: child, delivery, facilitate, order, womb | labels: obstetrics
 verb en 1 1: magically | words: divinely, repel, undead | labels: transitive, role-playing games
 verb en 1 1: carve | words: american, barrel-like, football-like, shapes, uniform, vegetables | labels: cooking
@@ -2130,19 +2280,19 @@ verb en 0 1: reduce | words: control, etc, heat, light, means, power, such, volu
 verb en 0 1: reposition; double | words: direction, down, downward, etc, flip, flipping, fold, turn, turning | labels: idiomatic
 = turn into
 verb en 0 1: become | labels: intransitive
-verb en 0 1: to cause to become | labels: transitive
+verb en 0 1: to cause to become | with: turned, water | labels: transitive
 = turn off
 verb en 0 1: power | words: appliance, deactivate, down, etc, functionality, light, mechanism, off, operation, out, power down, switch, switch off | labels: transitive
 verb en 0 2: deactivate | words: cooking, heat, item, particular, source | labels: transitive, by extension
-verb en 0 2: to become deactivated; to become powered down | labels: intransitive, of a machine, etc., transitive
+verb en 0 2: to become deactivated; to become powered down | with: computer, turned | labels: intransitive, of a machine, etc., transitive
 verb en 0 2: rotate | words: gas, interrupt, liquid, outflow, tap, valve | labels: transitive
-verb en 0 1: bore | words: discourage, disgust, repulse | labels: transitive
+verb en 0 1: bore | words: discourage, disgust, repulse | with: cigarette, smoking, turns | labels: transitive
 verb en 0 1: leave; exit | words: highway, main, road | labels: intransitive
 verb en 0 1: raise | words: may, proceed, signaling, train, unblocking, way | labels: transitive, of a railroad semaphore | opposite: turn on
 = turn on
-verb en 0 1: set | words: flow, fluid, gas, rotate, rotating, run, tap, valve | labels: transitive | opposite: turn off
-verb en 0 1: power | words: activate, appliance, etc, functionality, light, mechanism, operation, power up, start, up | labels: transitive
-verb en 0 1: start; power | words: on, operating, power up, up | labels: intransitive, of a device
+verb en 0 1: set | words: flow, fluid, gas, rotate, rotating, run, tap, valve | with: turn | labels: transitive | opposite: turn off
+verb en 0 1: power | words: activate, appliance, etc, functionality, light, mechanism, operation, power up, start, up | with: turn, automatic | labels: transitive
+verb en 0 1: start; power | words: on, operating, power up, up | with: computer, turn | labels: intransitive, of a device
 verb en 0 1: introduce; intoxicate (object) | words: enthusiasm, especially, excitement, fill, interest, pleasure, to | labels: transitive
 verb en 0 1: sexually | words: arouse | labels: transitive
 verb en 0 1: to take drugs | labels: intransitive, slang
@@ -2158,7 +2308,7 @@ sound en 0 /tɝnd/ | US
 sound en 0 /tɔːnd/ | Northumbrian
 sound en 0 /tɔːnt/ | Northumbrian
 verb en 0 1:  | of: turn | form: PAST, PARTICIPLE
-verb en 0 1: pattern
+verb en 0 1: pattern | with: poacher, gamekeeper, art, adviser, perfume, maker
 = turtle
 sound en 0 /ˈtɜːtl̩/ | RP
 sound en 0 /ˈtɝtl̩/ | 

@@ -10,7 +10,8 @@
      noun en 1 2: drop | words: clear crying eye liquid salty | labels: countable | of: .. | form: PLURAL | opposite: .. | same: ..
    the first number is which origin's, the second how deep (## in the source). partly: something in it wasn't understood
      PROBLEM: what a definition tells besides (a hammer is for hitting) is only in its words
-     PROBLEM: the examples it's said in aren't kept, only what they taught while it was learned */
+     PROBLEM: the examples it's said in aren't kept, only what they taught while it was learned, and with: the words a doing is usually said
+     with (bat: eye, eyelash) */
 struct Page {
   static constexpr size_t SHORT = 8;  //words kept of a meaning nothing is known of
   static std::string Joined(const std::vector<std::string>& ws, const char* by = " ") { std::string o; for (const std::string& w : ws) { o += (o.empty() ? "" : by) + w; } return o; }
@@ -48,7 +49,8 @@ struct Page {
     return Joined(out) + (to.empty() ? "" : " (" + to.substr(1) + ")");
   }
   //m as it's kept. telling: the words that tell it from the others (Tai::Telling)
-  static Meant Own(const Meant& m, uint32_t b, const std::vector<std::string>& telling) {
+  static constexpr size_t SAID = 6;  //words of an example that's more what's usually said than a sentence
+  static Meant Own(const Meant& m, uint32_t b, const std::vector<std::string>& telling, const std::string& itself) {
     Meant o = m;
     o.examples.clear();
     o.names.clear();
@@ -57,8 +59,20 @@ struct Page {
     std::set<std::string> in;
     for (const std::string& w : Source1::Words(o.text)) { std::string x; for (char c : w) { if (std::isalnum((unsigned char)c) || c == '-' || (unsigned char)c >= 0x80) { x += c; } } in.insert(Gist::Low(x)); }
     std::set<std::string> ws;
-    for (const std::string& w : telling) { if (!in.contains(Gist::Low(w)) && w.find_first_of(",;:()") == std::string::npos) { ws.insert(Gist::Low(w)); } }
+    for (const std::string& w : telling) { if (!in.contains(Gist::Low(w)) && std::ranges::find(m.with, w) == m.with.end() && w.find_first_of(",;:()") == std::string::npos) { ws.insert(Gist::Low(w)); } }
     o.links.assign(ws.begin(), ws.end());
+    o.with.clear();
+    const auto goes = [&](const std::string& w) {
+      const std::string x = Gist::Low(w);
+      if (x == itself || o.with.size() >= Source1::WITH || !std::ranges::all_of(x, [](unsigned char c) { return std::isalpha(c) || c >= 0x80; }) || x.size() < 3 || std::ranges::find(o.with, x) != o.with.end()) { return; }
+      if (std::ranges::any_of(tree.WordSenses(x, 0), [](uint32_t s) { const uint32_t b = tree.BranchNode(tree.senses[s].node); return b != CORE(noun) && b != CORE(action) && b != CORE(adjective); })) { return; }
+      if (std::ranges::any_of(lex.Analyze(x), [&](const Analysis& a) { return a.lemma == itself; })) { return; }
+      o.with.push_back(x);
+    };
+    if (b == CORE(action)) {
+      for (const std::string& w : m.with) { goes(w); }
+      for (const std::string& x : m.examples) { if (const std::vector<std::string> ws = Source1::Words(x); ws.size() <= SAID) { for (const std::string& w : ws) { goes(w); } } }  //to bat one's eyelashes
+    }
     return o;
   }
 
@@ -69,6 +83,7 @@ struct Page {
     for (const Meant& m : e.means) {
       t += (m.part.empty() ? "-" : m.part) + " " + m.lang + " " + std::to_string(m.origin) + " " + std::to_string(m.deep) + ": " + Clean(m.text);
       field("words", m.links);
+      field("with", m.with);
       field("labels", m.labels);
       if (!m.of.empty()) { field("of", {m.of}); }
       field("form", m.forms);
@@ -110,6 +125,7 @@ struct Page {
       hs >> m.origin >> m.deep;
       m.text = Source1::Trim(fs[0].substr(c + 1));
       m.links = many(by["words"]);
+      m.with = many(by["with"]);
       m.labels = many(by["labels"]);
       m.of = by["of"];
       m.forms = many(by["form"]);

@@ -21,8 +21,8 @@ adjective en 1 1: not having clear idea; uncertain
 = uncover
 sound en 0 /ʌnˈkʌvɚ/ | GA
 sound en 0 /ʌnˈkʌvə(ɹ)/ | RP
-verb en 0 1: remove | words: cover
-verb en 0 1: reveal | words: identity
+verb en 0 1: remove | words: cover | with: model, railway, was
+verb en 0 1: reveal | words: identity | with: murderer, has, finally, been
 verb en 0 1: show; disclose; reveal | words: openly
 verb en 0 1: remove | words: cap, hat, mark, respect, s | labels: reflexive, intransitive
 verb en 0 1: expose | words: genitalia | labels: reflexive, intransitive
@@ -59,8 +59,26 @@ noun en 0 1: bet | words: certain, game, particular, points, scored, sporting, s
 = undergo
 sound en 0 /ˌʌndɚˈɡoʊ/ | GA
 sound en 0 /ˌʌndəˈɡəʊ/ | RP
-verb en 0 1: experience; pass | words: pass through, phase, through | labels: transitive | same: go through, take, undercome, run, see, stand
-verb en 0 1: suffer | words: bear, endure | labels: transitive | same: brook, put up with
+verb en 0 1: experience; pass | words: pass through, phase, through | with: project, undergoing, great | labels: transitive | same: go through, take, undercome, run, see, stand
+verb en 0 1: suffer | words: bear, endure | with: victim, great | labels: transitive | same: brook, put up with
+= underground
+sound en 0 /ˌʌn.dəˈɡɹaʊnd/ | RP
+sound en 0 /ˈʌn.də.ɡɹaʊnd/ | RP
+sound en 0 /ˌʊn.dɐˈɡɹʊnd/ | Northumbria
+sound en 0 /ˌʌn.dəɹˈɡɹaʊnd/ | GA
+sound en 0 /ˈʌn.dəɹ.ɡɹaʊnd/ | GA
+adjective en 1 1: below ground; below surface of Earth | labels: not comparable | same: subterranean, hypogean, belowground
+adjective en 1 1: hidden furtive secretive | labels: figurative
+adjective en 1 1: of or relating to art forms or subculture | words: authorities, especially, hidden, is, mainstream, music, outside, such, unofficial | labels: figurative | opposite: mainstream | same: alternative, unconventional
+adverb en 1 1: below ground | same: belowground
+adverb en 1 1: secretly | same: clandestinely, in secret, on the quiet
+noun en 1 1: surface | words: beneath, caves, earth, eg, man-made, mines, natural, region, regions | labels: geography
+noun en 1 1:  | words: ground, is | labels: chiefly, British | of: subway | same: underground railway
+noun en 1 1: movement or | words: convention, organization, people, political, resist | labels: with, definite article | same: resistance
+noun en 1 1: movement or | words: artistic, convention, organization, people, resist | labels: with, definite article | same: avant-garde, counterculture
+verb en 1 1: route | words: cables, distribution, electricity
+verb en 2 1:  | of: undergrind | form: PAST, PARTICIPLE
+topics Rail transportation
 = understand
 sound en 0 /ˌʌndəˈstænd/ | RP
 sound en 0 /ˌʌndəˈstand/ | SSB
@@ -77,13 +95,13 @@ sound en 0 [ˌɐndəˈstæːnd] | non-æ-tensing
 sound en 0 [ˌɐndəˈstɛːnd] | æ-tensing
 sound en 0 [ˌɐndəˈsteːnd] | æ-tensing
 sound en 0 /ˌɐndəˈstɛnd/ | NZ
-verb en 0 1: know; parse; comprehend | words: communication, correctly, meaning, parsed | labels: transitive, intransitive, of communication or means of communication: words, statements, signs, etc. | opposite: misunderstand
-verb en 0 2: know | words: meaning | labels: transitive, generally, intransitive, of communication or means of communication: words, statements, signs, etc.
-verb en 0 1: to be thoroughly familiar with; to be able to undertake | words: properly | labels: transitive, of a skill, task, profession, etc.
-verb en 0 1: comprehend; regard | words: belief, fact, principle, such | labels: transitive, usually with clause as object
-verb en 0 1: know; know | words: causes, character, intent, motives, reasons | labels: transitive, of people
-verb en 0 1: believe | words: despite, grasps, incomplete, infer, knowledge, potentially, sufficiently, think | labels: transitive
-verb en 0 1: regard | words: not, present | labels: transitive, grammar
+verb en 0 1: know; parse; comprehend | words: communication, correctly, meaning, parsed | with: trap, assignment | labels: transitive, intransitive, of communication or means of communication: words, statements, signs, etc. | opposite: misunderstand
+verb en 0 2: know | words: meaning | with: trap, assignment | labels: transitive, generally, intransitive, of communication or means of communication: words, statements, signs, etc.
+verb en 0 1: to be thoroughly familiar with; to be able to undertake | words: properly | with: trap, assignment, students | labels: transitive, of a skill, task, profession, etc.
+verb en 0 1: comprehend; regard | words: belief, fact, principle, such | with: trap, assignment | labels: transitive, usually with clause as object
+verb en 0 1: know; know | words: causes, character, intent, motives, reasons | with: trap, assignment | labels: transitive, of people
+verb en 0 1: believe | words: despite, grasps, incomplete, infer, knowledge, potentially, sufficiently, think | with: trap, assignment | labels: transitive
+verb en 0 1: regard | words: not, present | with: trap, assignment | labels: transitive, grammar
 topics Thinking
 = underwear
 sound en 0 /ˈʌndəwɛə/ | RP
@@ -148,6 +166,19 @@ noun en 0 1: penis , | words: especially, large | labels: US, slang, vulgar
 adjective en 0 1: for unit
 adjective en 0 1: having size or magnitude of | labels: mathematics
 topics Collectives, Housing
+= united
+sound en 0 /juːˈnaɪtɪd/ | RP
+sound en 0 /jʊˈnaɪtɪd/ | RP
+sound en 0 /juˈnaɪtɪd/ | 
+sound en 0 /jʊˈnaɪtɪd/ | 
+sound en 0 [juˈnaɪ̯ɾɪ̈d] | 
+sound en 0 [ju̟ˈnaɪ̯ɾɪ̈d] | 
+sound en 0 [jʊˈnaɪ̯ɾɪ̈d] | 
+sound en 0 [jəˈnaɪ̯ɾɪ̈d] | 
+verb en 0 1:  | of: unite | form: PAST, PARTICIPLE
+adjective en 0 1: joined into single entity | opposite: disunited, nonunited, ununited
+adjective en 0 1: involving joint activity of multiple agents | words: agent, involve | opposite: disunited, nonunited, ununited
+topics One
 = unlimit
 verb en 0 1: free | words: limitation, limitations | labels: transitive
 = unlimited
@@ -251,10 +282,10 @@ noun en 0 1: opposed to | words: direction, gravity, pull | labels: uncountable 
 noun en 0 1: thing | words: are, going, positive, situation, time, well | labels: countable
 noun en 0 1: quark | words: up quark | labels: particle physics | kinds: flavor
 noun en 0 1: room | words: house, story, upstairs
-verb en 0 1: physically | words: lift, raise | labels: transitive, poetic, or in certain phrases
+verb en 0 1: physically | words: lift, raise | with: upped, anchor, sailed | labels: transitive, poetic, or in certain phrases
 verb en 0 1: increase | words: amount, level | labels: transitive, colloquial
 verb en 0 1: promote | labels: transitive, colloquial
-verb en 0 1: rise | words: act, also, extension, hence, position, see, standing, suddenly, up and | labels: intransitive, often in combination with another verb
+verb en 0 1: rise | words: act, also, extension, hence, position, see, standing, suddenly, up and | with: upped, punched | labels: intransitive, often in combination with another verb
 verb en 0 1: upload | labels: computing, slang, transitive
 topics Directions
 = up to
@@ -334,15 +365,15 @@ noun en 1 1: function; purpose for | words: employed, may
 noun en 1 1: occasion or; necessity | words: employ, need
 noun en 1 1: adopted | words: context, diocese, form, often, particular, rite, special | labels: Christianity
 noun en 1 1: slab | words: afterward, down, drawn, end, forging, hammering, iron, lengthen, shaft, side, such, welded | labels: forging
-verb en 2 1: utilize | words: employ
-verb en 2 2: employ; apply; utilize | labels: transitive
-verb en 2 2: expend; consume | words: employing | labels: transitive, often with up
-verb en 2 2: exploit | labels: transitive
-verb en 2 2: consume | words: alcohol, drugs, especially, etc, regularly | labels: transitive
-verb en 2 2: consume | words: addicted, drug, especially, is, previously, specified, substance | labels: intransitive
-verb en 2 2: benefit; to be able to employ | words: stand | labels: transitive, with auxiliary "could"
-verb en 2 2: suggest | words: employ, gender, people, pronoun, pronouns, referring, request, set, specific, subject | labels: transitive, with gender pronouns as object | same: go by
-verb en 2 1: accustom; habituate
+verb en 2 1: utilize | words: employ | with: anger, words, potty, lose, coconut, head
+verb en 2 2: employ; apply; utilize | with: anger, words, potty, lose, coconut, head | labels: transitive
+verb en 2 2: expend; consume | words: employing | with: anger, words, potty, lose, coconut, head | labels: transitive, often with up
+verb en 2 2: exploit | with: anger, words, potty, lose, coconut, head | labels: transitive
+verb en 2 2: consume | words: alcohol, drugs, especially, etc, regularly | with: anger, words, potty, lose, coconut, head, have | labels: transitive
+verb en 2 2: consume | words: addicted, drug, especially, is, previously, specified, substance | with: anger, words, potty, lose, coconut, head | labels: intransitive
+verb en 2 2: benefit; to be able to employ | words: stand | with: anger, words, potty, lose, coconut, head, could | labels: transitive, with auxiliary "could"
+verb en 2 2: suggest | words: employ, gender, people, pronoun, pronouns, referring, request, set, specific, subject | with: anger, words, potty, lose, coconut, head | labels: transitive, with gender pronouns as object | same: go by
+verb en 2 1: accustom; habituate | with: anger, words, potty, lose, coconut, head
 = used
 sound en 0 /juːzd/ | RP
 sound en 0 /juzd/ | US
@@ -387,7 +418,7 @@ sound en 0 /ˈʌtəɹ/ | GA
 sound en 0 [ˈʌɾɚ] | GA
 adjective en 1 1: to furthest or extreme extent; absolute complete total unconditional | words: far | same: utmost, uttermost, crass
 verb en 2 1: senses; disclosing | words: disclose, etc, express, expressing, relating, sound, sounds
-verb en 2 3: produce | words: cry, etc, forth, out, sometimes, sounds, speech, voice | same: let out, say, speak
+verb en 2 3: produce | words: cry, etc, forth, out, sometimes, sounds, speech, voice | with: don’t | same: let out, say, speak
 verb en 2 3: verbally (idea) | words: desire, emotion, etc, express, report, thought | same: declare, say, tell
 verb en 2 3: express | words: oneself, speech, writing | labels: reflexive
 verb en 2 3: produce; emit | words: noise, sound | labels: figurative | same: let out

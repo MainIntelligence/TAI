@@ -10,7 +10,7 @@ noun en 0 1: area | words: game, hockey, is, played, where | labels: ice hockey
 noun en 0 1: diamonds | words: diamond, more | labels: slang
 verb en 0 1: to become ice; freeze | labels: intransitive
 verb en 0 1: cool | words: beverage, body, body part, injured, part | labels: transitive
-verb en 0 1: to make icy; freeze | labels: transitive
+verb en 0 1: to make icy; freeze | with: bridge, ices | labels: transitive
 verb en 0 1: cover (milk); frost | words: cakes, egg, etc, frosting, icing, made, sugar, tarts, white | labels: transitive
 verb en 0 1: to put out team | words: match | labels: transitive, ice hockey
 verb en 0 1: shoot | words: called, causing, icing, length, play, puck, stoppage, surface | labels: transitive, ice hockey
@@ -84,12 +84,12 @@ verb en 0 1:  | of: image | form: PRESENT
 sound en 0 /ɪˈmæd͡ʒ.ɪn/ | RP, GA, CA, AU
 sound en 0 /əˈmæd͡ʒ.ɪn/ | RP, GA, CA, AU
 sound en 0 /ɘˈmɛd͡ʒ.ɘn/ | NZ
-verb en 0 1: form; envision | words: create, image, mental, mind, s | labels: transitive | same: project, see, fancy
+verb en 0 1: form; envision | words: create, image, mental, mind, s | with: try, pink | labels: transitive | same: project, see, fancy
 verb en 0 1: believe | words: create, created, false, mind, often, own, s | labels: transitive | same: fancy
 verb en 0 1: assume; suppose | labels: transitive
 verb en 0 1: conjecture; guess | labels: transitive
-verb en 0 1: use | words: imagination, s | labels: intransitive
-verb en 0 1: used | words: idea, ill, ill thought through, is, mock, ridiculous, suggesting, thought, through | labels: transitive, Internet slang, rhetorical, sarcastic
+verb en 0 1: use | words: imagination, s | with: were | labels: intransitive
+verb en 0 1: used | words: idea, ill, ill thought through, is, mock, ridiculous, suggesting, thought, through | with: thinking, would | labels: transitive, Internet slang, rhetorical, sarcastic
 noun en 0 1: short fanfic or | words: celebrity, character, insert, novel, placing, prompt, reader, scenario | labels: fandom slang
 topics Fan fiction
 = imitation
@@ -104,6 +104,24 @@ verb en 0 1: place (liquid) | words: also, fluid, gas, generally, within | label
 verb en 0 1: involve | words: deeply, engage | labels: transitive
 verb en 0 1: map | words: immersion | labels: transitive, mathematics
 topics Liquids
+= impact
+sound en 0 /ˈɪmpækt/ | 
+sound en 0 /ɪmˈpækt/ | 
+sound en 0 /ˈɪmpækt/ | 
+noun en 0 1: striking; collision | words: against, body
+noun en 0 1: force or | words: collision, energy, object
+noun en 0 1: impinging | words: forced, impinge | labels: chiefly, medicine
+verb en 0 1: collide | words: act, impinging, strike | labels: transitive
+verb en 0 1: compress; compact; press | words: pack, together | labels: transitive
+= impart
+sound en 0 /ɪmˈpɑːt/ | RP
+sound en 0 /ɪmˈpɑɹt/ | GA, CA
+sound en 0 /ɪmˈpaːt/ | AU
+verb en 0 1: to give or bestow | words: e, g, property, quality | with: sun, imparts, food, poor | labels: transitive
+verb en 0 1: to give part or | words: share | labels: transitive | same: bequeath, bestow, give
+verb en 0 1: to make known | words: etc, show, speech, writing | labels: transitive | same: disclose, tell
+verb en 0 1: hold | words: conference, consultation | labels: intransitive
+verb en 0 1: obtain; partake | words: share | labels: transitive
 = impetus
 sound en 0 /ˈɪm.pə.təs/ | 
 sound en 0 /ɪmˈpiː.təs/ | nonstandard, obsolete
@@ -149,6 +167,13 @@ adjective en 0 1: too vile | labels: informal, in particular
 = incise
 sound en 0 /ɪnˈsaɪz/ | 
 verb en 0 1: cut; carve; engrave | words: instrument, sharp | labels: transitive
+= include
+sound en 0 /ɪnˈkluːd/ | RP
+sound en 0 /ɪnˈkluːd/ | GA
+verb en 0 1: to bring into group | words: class, member, new, part, set, total | opposite: exclude
+verb en 0 1: consider; comprehend | words: part | with: vacation, package, includes, car, including, page
+verb en 0 1: use | words: allows, code, directive, file, source, source code | labels: programming
+noun en 0 1: code or | words: content, dynamic, dynamically, inclusion, is, item, piece, retrieved, source, source code | labels: programming
 = inclusion
 sound en 0 /ɪnˈkluːʒən/ | 
 noun en 0 1: addition or | words: annex, group, set, total | labels: countable | opposite: exclusion
@@ -158,6 +183,9 @@ noun en 0 1: material that | words: defect, formation, is, mineral, precious, pr
 noun en 0 1: nuclear or | words: aggregate, cytoplasmic, stainable, substance | labels: cytology
 noun en 0 1: completely | words: cyst, epidermal, epidermis, object, such, tissue | labels: histology
 noun en 0 1: mapping | words: domain, image, is, subset, where | labels: mathematics
+= incompatibility
+sound en 0 /ˌɪnkəmˌpætɪˈbɪlɪti/ | 
+noun en 0 1: quality or; inconsistency; irreconcilability | words: being, incompatible, state | opposite: compatibility
 = incorrect
 sound en 0 /ˌɪn.kəˈɹɛkt/ | RP, GA, CA
 sound en 0 /ˌɪn.kəˈɹekt/ | AU
@@ -171,7 +199,7 @@ sound en 0 /ˈɪnkɹiːs/ |
 verb en 0 1: to become larger or greater | words: etc, greaten, large, quantity | labels: intransitive | opposite: decrease, drop, fall, reduce, shrink, sink, cut, decrement
 verb en 0 1: to make larger | words: etc, quantity | labels: transitive
 verb en 0 1: multiply; to be fertile , fruitful | words: production, prolific, young
-verb en 0 1: to become more nearly full; show; wax | words: surface | labels: astronomy, intransitive | opposite: wane
+verb en 0 1: to become more nearly full; show; wax | words: surface | with: moon | labels: astronomy, intransitive | opposite: wane
 noun en 0 1: amount | words: increased, is, quantity | opposite: cut, decrease, decrement, drop, fall, loss, lowering, reduction
 noun en 0 1: for a quantity , the act or process | words: becoming, larger | opposite: decline, decrease, diminishment
 noun en 0 1: offspring , | words: progeny
@@ -237,6 +265,17 @@ noun en 0 1: formed | words: noun, verb, verbal, verbal noun | labels: grammar
 adjective en 0 1: formed with infinitive | labels: grammar
 adjective en 0 1: unlimited; not bounded or restricted; undefined
 topics Parts of speech
+= inform
+sound en 0 /ɪnˈfɔːm/ | RP
+sound en 0 /ɪnˈfoɹm/ | GA, CA
+sound en 0 /ɪnˈfoːm/ | AU
+sound en 0 /ənˈfoːm/ | NZ
+verb en 1 1: communicate | words: knowledge | labels: transitive
+verb en 1 1: impart | words: information, knowledge | labels: intransitive
+verb en 1 1: act | words: denounce, informer
+verb en 1 1: to give form or character | words: affect, etc, given, idea, influence, inspire, pervading, principle, quality | labels: transitive
+verb en 1 1: direct | words: guide | labels: transitive, formal
+adjective en 2 1: without regular form; shapeless; ugly; deformed
 = information
 sound en 0 /ˌɪn.fəˈmeɪ.ʃn̩/ | UK
 sound en 0 /ˌɪn.fɚˈmeɪ.ʃn̩/ | GA
@@ -260,7 +299,7 @@ noun en 0 1: process | words: data, import, importing, material, system
 = injure
 sound en 0 /ˈɪn.d͡ʒɚ/ | GA
 sound en 0 /ˈɪn.dʒə/ | RP
-verb en 0 1: wound | words: creature, harm, living, physical | labels: transitive | same: harm, wound, traumatize
+verb en 0 1: wound | words: creature, harm, living, physical | with: ankle, playing | labels: transitive | same: harm, wound, traumatize
 verb en 0 1: damage | words: impair | labels: transitive | same: disfigure, mar
 verb en 0 1: to do injustice to | labels: transitive | opposite: benefit, help, praise, preserve
 topics Pain
@@ -286,6 +325,33 @@ topics Insects
 = insects
 sound en 0 /ˈɪnsɛkts/ | 
 noun en 0 1:  | of: insect | form: PLURAL
+= insert
+sound en 0 /ɪnˈsɜːt/ | 
+sound en 0 /ɪnˈsɝt/ | 
+sound en 0 /ˈɪnsɜːt/ | 
+sound en 0 /ˈɪnsɝt/ | 
+verb en 0 1: to put in between or | labels: transitive | opposite: delete
+noun en 0 1: inserted | words: image, text
+noun en 0 1: promotional or | words: disk, etc, inserted, instructive, leaflet, magazine, newspaper, package, tape
+noun en 0 1: inserted | words: component, mechanical
+noun en 0 1: expression , | words: interjection, such | labels: linguistics
+noun en 0 1: sequence | words: dna, inserted, molecule | labels: genetics
+noun en 0 1: included | words: broadcast, live, part, pre-recorded, segment | labels: television
+noun en 0 1: shot to | words: attention, close-up, draw, element, larger, particular, scene, used | labels: film, television
+noun en 0 1: insert | words: childcare, diaper, diaper insert | labels: childcare, informal
+noun en 0 1: plug-in | words: adds, audio, effect, track | labels: audio effects
+noun en 0 1: key to | words: mode, overwrite, text, toggle | labels: computing
+= inspire
+sound en 0 /ɪnˈspaɪə/ | RP, SSB
+sound en 0 /ɪnˈspaɪɹ/ | GA, CA
+sound en 0 /ɪnˈspɑeə/ | AU
+sound en 0 /ənˈspaɪə/ | NZ
+sound en 0 [ənˈspɑe̯ə] | NZ
+verb en 0 1: infuse; communicate; convey; disclose | words: divine, influence, inspiration, mind, preternaturally, produce, spirit, supernatural | labels: transitive | opposite: expire
+verb en 0 1: infuse; affect; fill; communicate | words: animate, animates, enliven, enlivens, exalt, exalts, influence, inspiration, superior, supernatural | labels: transitive
+verb en 0 1: draw; inhale | words: breathing, draw in, operation | labels: ambitransitive
+verb en 0 1: infuse | words: breathing
+verb en 0 1: spread | words: indirectly, rumour | labels: transitive
 = instructor
 sound en 0 /ɪnˈstɹʌktɚ/ | GA
 noun en 0 1: one who; teacher | words: instruct, instructs
@@ -300,9 +366,17 @@ noun en 0 1: tool | words: implement, manipulation, measurement, used
 noun en 0 2:  | labels: aviation, usually, in the plural | of: flight instrument
 noun en 0 1: document , | words: can, class, contract, deed, exchanged, indenture, legal, money, mortgage, negotiable, ones, power, such, trust, value, will | labels: legal
 noun en 0 1: person | words: achieving, goal, mere, tool, used | labels: figuratively
-verb en 0 1: apply | words: devices, measuring | labels: transitive
+verb en 0 1: apply | words: devices, measuring | with: instrumented, test, article | labels: transitive
 verb en 0 1: devise | words: conceive, cook, cook up, plan, up | labels: transitive
-verb en 0 1: perform; prepare | words: upon
+verb en 0 1: perform; prepare | words: upon | with: sonata, instrumented, orchestra
+= instrumentation
+noun en 0 1: act; series or | words: adapt, adapting, combination, instrument, instruments, using
+noun en 0 1: arrangement; composition; composition | words: band, different, instrument, instrumental, instruments, military, musical, number, orchestra, performance | labels: music | same: orchestration
+noun en 0 1: act or; performance | words: instruments, manner, musical, musical instrument, play, upon | labels: music
+noun en 0 1: on a vehicle , dashboard gauges monitoring engine | words: along, essential, functions, performance | labels: automotive
+noun en 0 1: gauges | words: machine, monitoring, reactor, such
+noun en 0 1: analysis | words: behaviour, code, dynamic, injecting, performance, profiling, program, s, usually | labels: by extension, computing
+noun en 0 1: use | words: commission, crime, instrument, instruments, method, methods, technical, tool | labels: law, criminology
 = intellect
 sound en 0 /ˈɪntəlɛkt/ | RP
 sound en 0 /ˈɪntəˌlɛkt/ | GA, CA
@@ -344,6 +418,21 @@ verb en 0 1: connect | words: through | labels: ambitransitive
 verb en 0 1: serve | labels: intransitive
 verb en 0 1: meet | words: discussion | labels: business, intransitive
 topics Systems theory
+= interpret
+sound en 0 /ɪnˈtɜː.pɹɪt/ | RP
+sound en 0 /ɪnˈtɝ.pɹɪt/ | GenAm, CA
+sound en 0 /ɪnˈtɜː.pɹɪt/ | California
+sound en 0 [ɛnˈtɝ.pɹɛt] | California
+sound en 0 /ɪnˈtɜː.pɹɪt/ | AU
+sound en 0 /ənˈtøː.pɹət/ | NZ
+sound en 0 /ˈin.tɚ.pɹɛt/ | Philippine
+sound en 0 /ɪn.tɚˈpɹɛt/ | Philippine
+verb en 0 1: decode | words: act, continue, follow, further, interpretation, meaning, opposition, researching, sharing, then, through, topic, understanding, whether | same: take, understand, construe
+verb en 0 1: explain; translate | words: also, applied, conduct, dreams, especially, etc, familiar, intelligible, language, meaning, mysteries, orally, signs, tell, terms | with: indian, speech
+verb en 0 1: apprehend; show | words: art, illustrative, means, represent, representation | with: artist, interprets, landscape
+verb en 0 1: convey | words: communicating, different, finished, has, is, language, person, real, saying, shortly, signing, time, user | labels: intransitive
+verb en 0 1: analyse (program) | words: advance, are, compile, compiling, encountered, execute, in advance, instructions, rather, reading | labels: computing, transitive
+topics Talking
 = intransitive
 sound en 0 /ɪnˈtɹænsətɪv/ | 
 sound en 0 /ɪnˈtɹænzətɪv/ | 
@@ -378,7 +467,7 @@ verb en 0 1: solicit | words: appeal, attitude, favorable, petition | labels: tr
 verb en 0 1: call | words: ship | labels: transitive, nautical, of one ship | same: signal
 verb en 0 1: call | words: mind, purpose | labels: transitive | same: evoke, bring to mind, call to mind, enmind
 verb en 0 1: appeal | words: authority, cited, notably, validation | labels: transitive | same: cite, reference, appeal
-verb en 0 1: conjure | words: incantation, incantations, up | labels: transitive | same: summon
+verb en 0 1: conjure | words: incantation, incantations, up | with: satanist, ritual, invokes | labels: transitive | same: summon
 verb en 0 1: to bring about as | words: bring about, consequence, inevitable | labels: transitive | same: bring about, incite
 verb en 0 1: to cause to execute (program) | words: subroutine | labels: transitive, computing | same: call, execute, launch, run
 = invokes

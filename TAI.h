@@ -694,6 +694,7 @@ struct Tai {
         for (const std::string& w : d.with) { key += " " + w; }
         if (anew.contains(key)) { continue; }
         d.use.words = {d.with.begin(), d.with.end()};
+        if (d.use.part == "action") { d.use.to = d.use.words; }
         d.use.again = true;
         uses[d.tok] = uses[d.word] = d.use;
         if (Another(d)) { learned = true; }
@@ -944,7 +945,7 @@ struct Tai {
     for (const std::string& w : Source1::Words(all)) { in.insert(w); for (const Analysis& a : lex.Analyze(w)) { in.insert(a.lemma); } }
     return (int)std::ranges::count_if(words, [&](const std::string& w) { return in.contains(w); });
   }
-  int SaidOf1(const Meant& m, const std::set<std::string>& words) { std::string s = m.text; for (const std::string& x : m.examples) { s += " " + x; } return Saying(s, words); }
+  int SaidOf1(const Meant& m, const std::set<std::string>& words) { std::string s = m.text; for (const std::string& x : m.examples) { s += " " + x; } for (const std::string& x : m.with) { s += " " + x; } return Saying(s, words); }
   //Learns the meaning of d's word that says most of what it was said with; 0: none is new, or it's sent for (lackNow)
   uint32_t Another(const Doubt& d) {
     Hold whole;
@@ -2554,7 +2555,7 @@ struct Tai {
     Entry o = e;
     o.raw.clear();
     Speaking english(*this, "en");  //what it's explained in
-    for (Meant& m : o.means) { m = Page::Own(m, PartNode(m.part), Telling(m, e.word)); }
+    for (Meant& m : o.means) { m = Page::Own(m, PartNode(m.part), Telling(m, e.word), Lower(e.word)); }
     return o;
   }
   //Writes what this mind has of words as what a new one starts with: in English, without what's no longer said
@@ -2831,7 +2832,7 @@ struct Tai {
                     entry says, asked for once, and only of a word someone said
      What scores less is still tried, when what's better leads nowhere.
      (COMMON_W): it has the law first of all acts, but knows a team is seldom oxen */
-  static constexpr float FIT_W = 8, BARE_W = 2, SAID_W = 0.6f, HABIT_W = 1, KIN_W = 0.2f, CLUE_W = 1.5f, CLUE_OF = 0.75f, ABOUT_ANY = 0.75f, CLUE_MOST = 4, FIELD_W = 1.6f, PLACE_W = 0.25f, PLACE_MOST = 1.75f, TOPIC_W = 0.4f, TOPIC_LEAST = 0.4f, COMMON_W = 0.5f, AGAIN_W = 3, SLANG_W = 1.5f, OLD_W = 5, PART_W = 0.3f, CLOSE = 0.5f, SYN_W = 0.6f, CLEAR = 0.7f;
+  static constexpr float FIT_W = 8, BARE_W = 2, SAID_W = 0.6f, HABIT_W = 1, KIN_W = 0.2f, CLUE_W = 1.5f, CLUE_OF = 0.75f, WITH_W = 0.8f, ABOUT_ANY = 0.75f, CLUE_MOST = 4, FIELD_W = 1.6f, PLACE_W = 0.25f, PLACE_MOST = 1.75f, TOPIC_W = 0.4f, TOPIC_LEAST = 0.4f, COMMON_W = 0.5f, AGAIN_W = 3, SLANG_W = 1.5f, OLD_W = 5, PART_W = 0.3f, CLOSE = 0.5f, SYN_W = 0.6f, CLEAR = 0.7f;
   /* Why a word was taken as it was: each meaning weighed, as tried: its place in the entry, what spoke for or against it, where it led.
      Kept for words placed since it started (WEIGHED_MAX) */
   static constexpr size_t WEIGHED_MAX = 4000;
@@ -2857,6 +2858,7 @@ struct Tai {
     //3 clues
     if (u.again && SaidOf1(m, u.words)) { add(AGAIN_W, "said of the same"); }
     add(std::min(CLUE_MOST, (u.of.empty() ? CLUE_W : CLUE_OF) * Bears(Telling(m, u.itself), u, false)), "words said with it");
+    if (std::ranges::any_of(m.with, [&](const std::string& w) { return w != u.itself && u.to.contains(w); })) { add(WITH_W, "usually said with it"); }  //batting an eye
     std::vector<std::string> subjects;
     for (const std::string& l : m.labels) { if (s.LabelOf(l).empty()) { subjects.push_back(l); } }
     float about = 0;
@@ -3930,6 +3932,7 @@ struct Tai {
       const size_t a = m.text.find('('), b = m.text.find(')', a == std::string::npos ? a : a + 1);
       std::vector<uint32_t> ks;
       if (b != std::string::npos) { for (const std::string& w : Gist::Words(m.text.substr(a + 1, b - a - 1), true)) { for (uint32_t k : KindsOf(w)) { if (tree.nodes[k].parent != CORE(noun)) { ks.push_back(k); } } } }
+      if (const auto u = uses.find(Lower(e.word)); ks.empty() && u != uses.end()) { for (const std::string& w : m.with) { if (u->second.to.contains(w)) { for (uint32_t k : KindsOf(w)) { if (tree.nodes[k].parent != CORE(noun)) { ks.push_back(k); } } } } }  //batting an eye: usually said so
       for (uint32_t k : ks) { tree.Hear(n, 1, k, EXAMPLE_W / ks.size()); }
     }
     for (const std::string& x : m.examples) { Exemplify(n, x); }

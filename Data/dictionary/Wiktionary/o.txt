@@ -48,9 +48,13 @@ sound en 0 /əbˈzɜːv/ | RP
 sound en 0 /ɒbˈzɜːv/ | RP
 sound en 0 /əbˈzɝv/ | 
 verb en 0 1: notice | words: attention, careful, carefully, detail, especially, view | labels: transitive
-verb en 0 1: follow | words: custom, especially, obey, practice, religion, rules | labels: transitive
+verb en 0 1: follow | words: custom, especially, obey, practice, religion, rules | with: posted, speed | labels: transitive
 verb en 0 1: to take note of and; follow (time) | words: calendar, celebrate, holiday, keep, occurrence, reckoning, similar, type | labels: transitive
 verb en 0 1: comment; to make observation | labels: intransitive
+= obstacle
+sound en 0 /ˈɒbstəkəl/ | RP
+sound en 0 /ˈɑbstəkəl/ | GA
+noun en 0 1: something | words: either, figuratively, holds, impede, impedes, physically, progress, stand, up, way
 = obtain
 sound en 0 /əbˈteɪn/ | 
 verb en 0 1: to get hold of; gain; acquire | words: get hold of, possession, procure, way | labels: transitive
@@ -188,6 +192,16 @@ adverb en 0 1: outside current meeting in more private setting | labels: busines
 verb en 0 1: to take offline; demote | words: active, etc, online, state, system | labels: computing, transitive
 verb en 0 1: raid | words: base, currently, is, not, player, playing, s | labels: video games, Rust
 topics Systems theory
+= offspring
+sound en 0 /ˈɒfspɹɪŋ/ | UK
+sound en 0 /ˈɔfspɹɪŋ/ | US
+sound en 0 /ˈɑfspɹɪŋ/ | US
+noun en 0 1: daughter; child | words: person, s, son | opposite: genitor, parent, progenitor, father, mother
+noun en 0 1: descendants , | words: descendant, further, generations, including, person, s
+noun en 0 1: animal | words: plant, progeny, s, young
+noun en 0 1: anything; result | words: efforts, entity, produce, produced, s | labels: figuratively
+noun en 0 1: launched | words: process | labels: computing
+topics Family
 = often
 sound en 0 /ˈɒfən/ | RP, AU
 sound en 0 /ˈɒftən/ | RP, AU
@@ -410,10 +424,10 @@ adjective en 0 1: source code of computer program is not within | words: being, 
 adjective en 0 1: having component words separated by spaces as opposed; for example time slot as opposed to timeslot | words: being, hyphenated, joined, time-slot, together | labels: of a multi-word compound
 adjective en 0 1: of club bat or hitting implement angled upwards | words: clockwise, right-hander, straight | labels: especially, sports
 verb en 0 1: to make or become physically | words: etc, uncovered, unobstructed
-verb en 0 2: to make or become accessible | words: clear, moving, passage, position, shut | labels: transitive, intransitive | opposite: bare, shut
-verb en 0 2: to make or become clear | words: access, allow, objects, obstructions, passage, removal, visibility | labels: transitive, intransitive
-verb en 0 2: unseal | words: uncover, uncovered, unsealed | labels: transitive, intransitive
-verb en 0 2: spread; expand | words: loose, looser, position, wide, wider | labels: transitive, intransitive
+verb en 0 2: to make or become accessible | words: clear, moving, passage, position, shut | with: door | labels: transitive, intransitive | opposite: bare, shut
+verb en 0 2: to make or become clear | words: access, allow, objects, obstructions, passage, removal, visibility | with: icebreaker | labels: transitive, intransitive
+verb en 0 2: unseal | words: uncover, uncovered, unsealed | with: can, eyes | labels: transitive, intransitive
+verb en 0 2: spread; expand | words: loose, looser, position, wide, wider | with: closed, fist, flower, arms | labels: transitive, intransitive
 verb en 0 2: to make ready for | words: back, bed, bedcovers, folding, patient | labels: transitive, nursing
 verb en 0 2: reveal | words: hand, s | labels: transitive, intransitive, poker
 verb en 0 2: move | words: allowing, flow, fluid, position | labels: transitive, intransitive, engineering, gas and liquid flow, of valve or damper
@@ -423,15 +437,15 @@ verb en 0 1: to cause or allow | words: form, gap, widen | labels: transitive, i
 verb en 0 2: move | words: electricity, flowing, position, preventing | labels: transitive, intransitive, electricity, of a switch, fuse or circuit breaker
 verb en 0 1: to make or become available | words: interaction, use
 verb en 0 2: to make or become operative | words: available | labels: transitive, intransitive
-verb en 0 2: to make or become accessible | words: client, clients, customer, customers, visitor, visitors | labels: transitive, intransitive
+verb en 0 2: to make or become accessible | words: client, clients, customer, customers, visitor, visitors | with: shop | labels: transitive, intransitive
 verb en 0 2: to make or become receptive | words: susceptible | labels: transitive, intransitive
 verb en 0 2: connect | words: document, editing, etc, file, resource, viewing | labels: computing, transitive, intransitive
 verb en 0 1: start | words: begin
 verb en 0 2: start (event) | words: activity, actor, first, performer | labels: transitive, intransitive
-verb en 0 2: precede | words: concert, performer, show | labels: intransitive, with 'for'
+verb en 0 2: precede | words: concert, performer, show | with: band | labels: intransitive, with 'for'
 verb en 0 2: event; start | words: activity, etc, underway | labels: intransitive
 verb en 0 2: to bring up , broach | words: bring up | labels: transitive
-verb en 0 2: enter | words: begin, upon | labels: transitive
+verb en 0 2: enter | words: begin, upon | with: discussion, fire, upon, enemy, correspondence | labels: transitive
 verb en 0 2: start (program) | words: application, especially, interface, running, screen-based | labels: computing, transitive, intransitive
 verb en 0 2: begin | words: batsman, batsmen, first, innings, s, side | labels: intransitive, cricket
 verb en 0 2: bet | words: betting, game, has, particular, player, poker, round | labels: intransitive, poker
@@ -472,9 +486,9 @@ verb en 0 1: produce | words: effect | labels: intransitive
 verb en 0 2: produce; issue | words: appropriate, designed, effect, especially, human, nature, physical, result, system | labels: intransitive
 verb en 0 2: act; exert | words: effect, influence, mind, moral, power, produce | labels: intransitive
 verb en 0 1: to bring about as; cause | words: bring about, effect | labels: transitive
-verb en 0 1: perform | words: act, amputation, body, etc, health, human, instruments, lithotomy, manner, manual, methodical, restore, soundness, upon, usually, view | labels: medicine, transitive, intransitive
+verb en 0 1: perform | words: act, amputation, body, etc, health, human, instruments, lithotomy, manner, manual, methodical, restore, soundness, upon, usually, view | with: being, operated | labels: medicine, transitive, intransitive
 verb en 0 1: deal | words: commodity, profits, speculative, stock, stocks, view | labels: transitive, intransitive
-verb en 0 1: to put into , or; work | words: activity, continue, operation | labels: transitive
+verb en 0 1: to put into , or; work | words: activity, continue, operation | with: machine, system, casino | labels: transitive
 = operates
 verb en 0 1:  | of: operate | form: PRESENT
 = opportunity
@@ -490,13 +504,36 @@ noun en 0 1: circumstance or | words: favorable, occasion
 = oppose
 sound en 0 /əˈpəʊz/ | RP
 sound en 0 /əˈpoʊz/ | GenAm
-verb en 0 1: attempt; resist; contend | words: against, antagonize, arguments, etc, means, physical, progression, stop | opposite: support | same: confront, withstand, resist, hinder, obstruct, buck, react
-verb en 0 1: object | same: take issue with, speak out, contest, repugn, argue
+verb en 0 1: attempt; resist; contend | words: against, antagonize, arguments, etc, means, physical, progression, stop | with: king, battle, bill, congress | opposite: support | same: confront, withstand, resist, hinder, obstruct, buck, react
+verb en 0 1: object | with: religious, leaders, cloning | same: take issue with, speak out, contest, repugn, argue
 verb en 0 1: present; pose | words: opposition, set, up
 verb en 0 1: place; set; exhibit | words: against, front, opposite
 = opposing
 adjective en 0 1: opposes or oppose; on opposite side
 verb en 0 1:  | of: oppose | form: ING
+= orbit
+sound en 0 /ˈɔː.bɪt/ | RP
+sound en 0 /ˈɔɹ.bɪt/ | GA
+noun en 0 1: path | words: around, body, curved, object, point
+noun en 0 2: movement | words: celestial, elliptical, especially, lagrange, lagrange point, object, periodic, point, revolution | labels: astronomy
+noun en 0 3: body | words: circuit, complete, orbited, round | labels: astronomy
+noun en 0 2: state | words: moving | labels: uncountable
+noun en 0 2: path | words: around, atomic, atomic nucleus, electron, nucleus | labels: physics
+noun en 0 2: path | words: ball, connected, edge, end, entering, out, outer, playfield, usually, will | labels: pinball
+noun en 0 1: sphere; area or | words: activity, control, extent, influence, interest, sphere of influence | labels: figurative
+noun en 0 1: cavity | words: bony, containing, eyeball, skull, vertebrate | labels: anatomy | same: eye socket, cranial orbit
+noun en 0 2: eye | words: animal, area, around, bird | labels: zoology, anatomy
+noun en 0 1: collection | words: dynamical, dynamical system, evolution, function, point, points, related, system | labels: mathematics
+noun en 0 1: subset | words: act, can, element, elements, given, group, members, moved, set, specified, transformation, transformations, x | labels: geometry, group theory
+noun en 0 1: number | words: big, big blind, blind, hand, hands, has, once, player, post, posted, such, table, texas hold 'em | labels: poker, Texas hold 'em
+noun en 0 1: state | words: activity, anger, excitement, increased | labels: informal
+verb en 0 1: circle | words: around, object, position, revolve | with: earth, orbits, satellite, lagrange | labels: astronomy, transitive | opposite: deorbit
+verb en 0 2: place | words: around, e, g, object, planet, satellite | labels: transitive, astronomy | same: launch
+verb en 0 1: move | words: around, general, move around, vicinity | labels: transitive | same: circumambulate, tag along
+verb en 0 1: move | words: circle | labels: transitive
+verb en 0 1: center | words: around | labels: transitive
+verb en 0 1: continue | words: break up, breaking, by means of, engage, follow, means, media, social, social media, up | labels: transitive, dating
+topics Orbits, Systems theory
 = order
 sound en 0 /ˈɔː.də/ | RP
 sound en 0 /ˈoɹ.dɚ/ | GenAm, Canada
@@ -531,10 +568,10 @@ noun en 0 1: relation | words: equipped, is, ordered, partially, set | labels: o
 noun en 0 1: sum | words: exponent, exponents, expression, involved, monomial, variable, variables | labels: algebra, of a monomial
 noun en 0 1: order; power | words: equivalently, expression, given, involved, largest, leading, monomial, polynomial, variable | labels: algebra, of a polynomial in one variable | same: degree
 noun en 0 1: direction to; order , | words: compare, furnish, money, postal, property, written | labels: finance
-verb en 0 1: set | words: sort | labels: transitive
+verb en 0 1: set | words: sort | with: need | labels: transitive
 verb en 0 1: arrange | words: proper, set | labels: transitive
-verb en 0 1: issue; charge | words: command | labels: transitive
-verb en 0 1: request; secure | words: placing, product, service | labels: transitive
+verb en 0 1: issue; charge | words: command | with: ordered, napoleon, villeneuve, north | labels: transitive
+verb en 0 1: request; secure | words: placing, product, service | with: groceries, food, restaurant | labels: transitive
 verb en 0 1: admit; ordain; receive | words: holy, ministry, orders, ranks
 topics Collectives, Awards
 = organ
@@ -582,8 +619,8 @@ sound en 0 /ˈɔːɡənaɪz/ | RP
 sound en 0 /ˈɔɹɡənaɪz/ | GA
 verb en 0 1: arrange | words: order, working | labels: transitive | same: marshal
 verb en 0 1: constitute; systematize | words: act, function, having, office, parts, relation, special | labels: transitive
-verb en 0 1: furnish; to give organic structure; endow | words: capacity, functions, life, organs | labels: transitive, chiefly used in the past participle
-verb en 0 1: sing | words: parts | labels: transitive, music
+verb en 0 1: furnish; to give organic structure; endow | words: capacity, functions, life, organs | with: organized, being, matter | labels: transitive, chiefly used in the past participle
+verb en 0 1: sing | words: parts | with: anthem | labels: transitive, music
 verb en 0 1: band; unionize | words: act, bargain, can, collectively, group, together, union | labels: transitive, intransitive
 = organized
 sound en 0 /ˈɔɹɡənaɪzd/ | GA
@@ -591,7 +628,7 @@ sound en 0 /ˈɔːɡənaɪzd/ | RP
 adjective en 1 1: of things or settings having been organized; in good order | words: organize, setting, thing | opposite: disorganized, cluttered, disarrayed, messy, chaotic
 adjective en 1 1: of person characterized by efficient organization | opposite: disorganized, messy
 adjective en 1 1: unionized | labels: labor
-verb en 1 1:  | of: organize | form: PAST, PARTICIPLE
+verb en 1 1:  | with: crime | of: organize | form: PAST, PARTICIPLE
 adjective en 2 1: of musical instrument having keys; keyed | words: key, musical instrument, organ | labels: music, very rare
 topics Personality
 = out
@@ -688,6 +725,15 @@ noun en 0 1: money; expenditure , | words: expense, leaves, outlay, possession, 
 noun en 0 1: limit; place | words: ending, extreme
 verb en 0 1:  | of: outgo | form: ING
 topics Personality
+= outlet
+sound en 0 /ˈaʊtlɛt/ | 
+sound en 0 /ˈaʊtlɪt/ | 
+noun en 0 1: vent or | words: allow, escape, passage, similar
+noun en 0 1: something | words: allows, desire, desires, release, s
+noun en 0 1: river | words: lake, out, runs
+noun en 0 1: shop | words: manufacturer, particular, product, sells, supplier
+noun en 0 1: connected to | words: can, current, devices, electrical, power, power supply, run, socket, supply, taken, wall-mounted
+topics Shops
 = outsider
 sound en 0 /ˌaʊtˈsaɪdəɹ/ | 
 noun en 0 1: someone; person | words: coming, community, elsewhere, etc, having, is, knowledge, not, organization, part, particular, profession, special | same: outlier, stranger
@@ -713,6 +759,19 @@ noun en 0 1: chamber | words: baking, heating, used
 noun en 0 1: hot place | words: very | labels: colloquial, figurative
 verb en 0 1: cook | labels: transitive, colloquial, informal
 topics Home appliances
+= overcome
+sound en 0 /ˌəʊ.vəˈkʌm/ | RP
+sound en 0 /ˌoʊ.vəɹˈkʌm/ | GenAm, CanE
+sound en 0 /ˌəʉ.vəˈkɐm/ | AuE
+sound en 0 /ˌɐʉ.vɐˈkɐm/ | NZE
+sound en 0 /ˌo.vəɹˈkʌm/ | ScE
+sound en 0 /ˌoː.vəʳˈkəm/ | InE
+verb en 0 1: surmount; prevail | words: abstract, better, get the better of, obstacle, physical | labels: transitive | same: hurdle
+verb en 0 1: prevail | labels: intransitive
+verb en 0 1: recover | words: difficulty, get over | labels: transitive
+verb en 0 1: win | words: against, contest, etc, prevail, sort | with: enemies, battle | labels: transitive | same: vanquish
+verb en 0 1: to come or pass over | words: spread | with: was | same: overtake
+adjective en 0 1: has been overcome prevailed over | words: prevail | same: beaten, recreant, undone
 = overflow
 sound en 0 /ˈəʊvəˌfləʊ/ | 
 sound en 0 /ˌəʊvəˈfləʊ/ | 
@@ -735,6 +794,21 @@ sound en 0 /ˌoʊvɚˈfloʊɪŋ/ | US, CA
 sound en 0 /ˌovɚ-/ | US, CA
 noun en 0 1: overflow
 verb en 0 1:  | of: overflow | form: ING
+= overpower
+sound en 0 /əʊvəˈpaʊə/ | UK
+sound en 0 /oʊ.vɚˈpaʊ̯.ɚ/ | US
+verb en 0 1: subdue | words: force, superior | labels: transitive
+verb en 0 1: to cause to yield | words: exceed, power, subdue | with: bright, light, overpowers | labels: transitive | same: overbear
+verb en 0 1: render | words: etc, greater, imperceptible, intensity, means, strength | labels: transitive
+verb en 0 1: to make excessively powerful | labels: video games, transitive | opposite: nerf
+= overside
+sound en 1 /ˌəʊvə(ɹ)ˈsaɪd/ | 
+sound en 2 /ˈəʊvə(ɹ)ˌsaɪd/ | 
+adjective en 1 1: located or positioned over side especially of ship
+adjective en 1 1: on opposite side
+adverb en 1 1: over side
+noun en 2 1: side; topside; surface | words: facing, positioned, up | opposite: underside
+noun en 2 1: side | words: opposite, reverse
 = overturn
 sound en 0 /ˌəʊvə(ɹ)ˈtɜː(ɹ)n/ | 
 sound en 0 /ˈəʊvə(ɹ)ˌtɜː(ɹ)n/ | 
@@ -753,3 +827,14 @@ sound en 0 /ˈəʉ̯.vəm/ | AuE, NZE
 sound en 0 /ˈo.vəm/ | ScE
 sound en 0 /ˈo.vʌm/ | ScE
 noun en 0 1: female gamete; cell | words: animal, egg, egg cell | labels: cytology, embryology | same: egg cell, egg, megagamete | kinds: gamete
+= owner
+sound en 0 /ˈoʊnɚ/ | GA
+sound en 0 /ˈəʊnə/ | RP
+noun en 0 1: one who | words: own, owns | same: possessor, proprietor
+noun en 0 1: captain | words: ship | labels: nautical, slang
+topics People
+= ownership
+sound en 0 /ˈoʊnɚʃɪp/ | GA
+sound en 0 /ˈəʊnəʃɪp/ | RP
+noun en 0 1: state; possession; proprietorship | words: complete, control, having, legal
+noun en 0 1: responsibility | words: control | labels: business

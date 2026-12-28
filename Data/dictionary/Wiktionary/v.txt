@@ -44,6 +44,29 @@ noun en 0 1: cast | words: depression, elongated, flowing, hill, mountain, mount
 noun en 0 1: area | words: drains, river
 noun en 0 1: structure; g; formed | words: angle, e, interior, interior angle, intersection, plane, planes, resembling, roof, sloping
 topics Landforms, Types of valleys
+= value
+sound en 0 /ˈvæl.juː/ | RP
+sound en 0 /ˈvæljəbəl/ | 
+sound en 0 /ˈval.jʉw/ | SSB
+sound en 0 /ˈvæl.ju/ | US, CA
+sound en 0 /ˈvæl.jʉː/ | AU
+sound en 0 /ˈvɛl.jʉː/ | NZ
+sound en 0 /ˈval.jʉ/ | Scotland, NI
+sound en 0 /ˈvalɪʊ/ | Wales
+noun en 0 1: quality that; worth | words: desirable, renders, valuable | same: worth
+noun en 0 1: degree | words: given, importance | labels: uncountable
+noun en 0 1: that which is valued or highly esteemed , | words: belief, belief system, esteem, moral, morality, s, such, system | labels: often plural
+noun en 0 1: amount | words: considered, else, equivalent, fair, goods, is, money, services
+noun en 0 1: duration | words: musical, note, relative | labels: music
+noun en 0 1: darkness or | words: area, color, etc, lightness, painting, relative, specific | labels: arts
+noun en 0 1: quantity or | words: being, compute, computed, define, defined, definite, determined, mathematical, measured, numerical, object, otherwise | labels: mathematics, physics
+noun en 0 1: precise meaning; import
+noun en 0 1: ingredients to; specifically , | words: compound, contained, etc, gravel, ingredient, mass, metals, obtained, precious, precious metal, rock, treating, valuable | labels: in the plural
+noun en 0 1: that which one acts to gain or keep | words: objectivism | labels: objectivism
+verb en 0 1: determine; judge | words: estimate, worth | opposite: misappraise, undervalue | same: appreciate, assess, evaluate, valuate, worthen
+verb en 0 1: regard | words: highly, importance, much, place, think, upon | opposite: despise, disesteem | same: esteem, honor, look up to, respect
+verb en 0 1: hold; cherish | words: dear, hold dear | with: old | opposite: despise | same: treasure, prize
+topics Thinking, Ethics
 = various
 sound en 0 /ˈvɛəɹi.əs/ | RP
 sound en 0 /ˈvɛəɹi.əs/ | GA, non-Mary-marry-merry
@@ -212,7 +235,7 @@ topics People
 noun en 0 1:  | of: villager | form: PLURAL
 = violate
 sound en 0 /ˈvaɪəˌleɪt/ | 
-verb en 1 1: break | words: convention, disregard, rule | labels: transitive | opposite: comply, obey
+verb en 1 1: break | words: convention, disregard, rule | with: violates, accessing, unauthorized, files, security | labels: transitive | opposite: comply, obey
 verb en 1 1: rape | labels: transitive | same: ravish, viole, vitiate
 verb en 1 1: cite (person) | words: parole, violation | labels: transitive, prison slang
 adjective en 2 1: subject to violation
@@ -249,6 +272,8 @@ noun en 0 1: sketch | words: preliminary | labels: advertising
 noun en 0 1: element | words: band, besides, done, instruments, marching, playing, show | labels: music
 noun en 0 1: perceived | words: eyes, hallucination, psilocybin, seen, such | labels: usually, plural, slang
 topics Visualization
+= vocalisation
+noun en 0 1:  | of: vocalization
 = voluntary
 sound en 0 /ˈvɒl.ən.tɹi/ | RP
 sound en 0 /ˈvɑ.lənˌt(ɛ)ɹi/ | GA, dialects of Canada

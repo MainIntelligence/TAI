@@ -285,6 +285,7 @@ struct Use {
   std::set<std::string> words;               //the other words said with it, those that matter
   std::string of;                            //the word it's looked up for: it's in that one's definition
   int objects = -1;                          //a verb's: 0 none, 1 one
+  std::set<std::string> to;                  //a verb's: what it's done to, by its words: eye (batting an eye)
   bool clause = false;                       //a verb's: said with a clause (she screamed that a bear was coming)
   bool topical = false;                      //words has what the word it's for is about, too (TAI.h Place)
   bool again = false;                        //known, but not so (TAI.h ANOTHER MEANING)
@@ -367,6 +368,7 @@ struct Use {
     if (is(x.args[0])) {
       const auto told = [&](uint32_t a) { const Term y = terms.Get(a); if (y.k != TK::App || y.args.size() != 2 || terms.Get(y.args[0]).k != TK::Sym) { return false; } const std::string g = syms.Name(terms.Get(y.args[0]).v); return g == "PAST" || g == "PRESENT" || g == "FUTURE"; };
       if (x.args.size() > 2 && told(x.args.back())) { this->clause = true; }
+      for (size_t i = 2; i < x.args.size() && part.empty(); i++) { std::vector<uint32_t> cs; Context::Concepts(x.args[i], cs); for (uint32_t c : cs) { to.insert(Gist::Low(tree.Name(c))); } }
       if (clause || x.args.size() > 2) { if (part.empty()) { part = "action"; objects = this->clause ? -1 : (int)x.args.size() - 2; } }
       else if (part.empty()) { part = "adjective"; before = true; }
     }

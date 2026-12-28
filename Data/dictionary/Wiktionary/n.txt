@@ -12,7 +12,7 @@ noun en 1 1: identifier , | words: characters, generally, string, unique | label
 noun en 1 1: investor | words: bearing, liability, lloyd, london, s, unlimited | labels: UK, finance
 verb en 2 1: to give name to | labels: ditransitive
 verb en 2 1: mention | words: specify | labels: transitive
-verb en 2 1: identify | words: important, relevant | labels: transitive
+verb en 2 1: identify | words: important, relevant | with: problem | labels: transitive
 verb en 2 1: publicly | words: implicate | labels: transitive
 verb en 2 1: disclose | labels: transitive, of a person
 verb en 2 1: designate | words: role | labels: transitive | same: nominate
@@ -63,6 +63,22 @@ noun en 0 1: roll | words: 11, 7, comeout, dice, score | labels: craps
 noun en 0 1: deal | words: 8, 9, cards, totalling | labels: baccarat
 noun en 0 1:  | labels: card games | of: pontoon
 topics Hair, Whites, Yellows
+= nature
+sound en 0 /ˈneɪ̯.tʃə(ɹ)/ | 
+sound en 0 /ˈneɪ̯.tʃə/ | RP
+sound en 0 /ˈneɪ̯.t͡ʃəɹ/ | GenAm
+sound en 0 /ˈnɛː.tʃɐ/ | Northern England
+sound en 0 /ˈnæɪ̯.tʃə/ | AU, NZ
+sound en 0 [ˈnæe̯tʃɐ] | AU, NZ
+sound en 0 [ˈnae̯tʃɐ] | AU, NZ
+noun en 0 1: things | words: all, are, art, contrast, convention, conventions, distinct, especially, fauna, flora, human, in contrast, order, physical, realm, realms, spiritual, technology, their, totality, universe, way, world | labels: uncountable, often, capitalized
+noun en 0 1: someone | words: especially, is, particular, something, way
+noun en 0 2: essential or | words: always, characteristics, context, contexts, contrast, duty, effort, especially, in contrast, innate, manifest, person, personal, pretense, reason, religious, specific, tend, thing, upbringing, will
+noun en 0 2: characteristic | words: class, distinguish, distinguishing, etc, general, person, sort, thing, type, understood
+noun en 0 1: functions | words: careful, especially, force, maintenance, nourishment, regeneration, requiring, someone, something, special, strength, treatment, vital
+noun en 0 1: requirement or | words: body, especially, form, impulse, physical, powerful, s
+noun en 0 2: need to | words: defecate, urinate
+topics Christianity
 = nearly
 sound en 0 /ˈnɪəli/ | RP
 sound en 0 /ˈnɪːlɪj/ | SSB
@@ -127,7 +143,7 @@ sound en 0 /nid/ | GA, CA
 noun en 1 1: requirement; something | words: needed | labels: countable, uncountable | same: occasion, use
 noun en 1 1: desire or | words: craving, essential, perceived, primal, requirement, satisfaction
 noun en 1 1: lack; poverty; indigence; destitution | words: means, subsistence
-verb en 2 1: to have absolute requirement | labels: transitive
+verb en 2 1: to have absolute requirement | with: living, things, water | labels: transitive
 verb en 2 1: want; feel | words: must, strongly | labels: transitive
 verb en 2 1: to be obliged or required | labels: modal, chiefly in the negative and interrogative
 verb en 2 1: to be required; to be necessary | labels: intransitive
@@ -189,7 +205,7 @@ adjective en 3 1: final; end
 adverb en 3 1: after expenses or deductions | words: deduction, expense
 noun en 3 1: remaining | words: amount, are, deduction, deductions, expense, expenses, kinds, subtract, subtracted
 verb en 3 1: receive | words: profit | labels: transitive
-verb en 3 1: yield | words: profit | labels: transitive
+verb en 3 1: yield | words: profit | with: scam, netted, criminals | labels: transitive
 verb en 3 1: fully | words: hedge, position
 interjection en 5 1:  | of: nyet
 topics Fishing
@@ -199,6 +215,26 @@ sound en 3 /ˈnɛtɪŋ/ |
 noun en 1 1: something | words: acts, looks, net
 verb en 3 1:  | of: net | form: ING
 topics Bodily fluids
+= neutral
+sound en 0 /ˈnjuː.tɹəl/ | RP
+sound en 0 /ˈnuː.tɹəl/ | GA
+adjective en 0 1: not taking sides in conflict such as war; nonaligned | labels: politics
+adjective en 0 1: favoring neither supporting nor opposing viewpoint of topic; unbiased | words: debate | same: disinterested, indifferent
+adjective en 0 1: neither positive nor | words: negative
+adjective en 0 1: not biased; viewing situations objectively in way is neither positive | words: nor, situation | labels: psychology
+adjective en 0 1: neither beneficial nor harmful | same: innocuous
+adjective en 0 1: having sex; neuter | labels: biology | same: sexless
+adjective en 0 1: having obvious colour; gray | same: beige
+adjective en 0 1: neither positive nor; possessing charge or equivalent positive and charge such | words: imbalance, is, negative, there | labels: physics | same: uncharged, chargeless
+adjective en 0 1: having pH of or near 7 neither acidic | words: alkaline, nor | labels: chemistry
+adjective en 0 1: of alcoholic drink having been fermented and distilled | words: additives, alcohol, distill, ferment | labels: liquor, chemistry
+adjective en 0 1: having alignment is situated between notable possibilities such | words: chaotic, evil, good, lawful | labels: RPG
+noun en 0 1: state , | words: member, nonaligned, such
+noun en 0 1: person | words: dispute, neither, side, takes
+noun en 0 1: individual or | words: adjudicator, arbitrator, entity, serving
+noun en 0 1: hue
+noun en 0 1: position | words: cannot, drive, gear, gears, mechanism, power, set, transmitted | labels: uncountable
+noun en 0 1: terminal or | words: close, conductor, electrical, ground, has, respect, voltage
 = never
 sound en 0 /ˈnɛv.ə/ | RP
 sound en 0 /ˈnɛv.ɚ/ | GA, CA
@@ -280,6 +316,13 @@ noun en 0 1: worth | words: competitions, game, generally, s | labels: sports, c
 interjection en 0 1:  | of: good night
 verb en 0 1: spend (place) | words: overnight | labels: intransitive
 topics Night, Time, Times of day
+= nighttime
+sound en 0 /ˈnaɪtˌtaɪm/ | 
+sound en 0 [ˈnaɪʔtaɪm] | 
+noun en 0 1: hours; night | words: darkness, sunrise, sunset | opposite: day, daytime
+adjective en 0 1: pertaining to nighttime; appropriate to night | opposite: day, daytime
+adjective en 0 1: happening during night | opposite: daytime, diurnal
+topics Night, Time, Times of day
 = no longer
 sound en 0 /noʊ ˈlɑŋɡɚ/ | US, CA
 adverb en 0 1: no more | words: no more
@@ -311,6 +354,44 @@ topics Grammatical cases
 = nonmetallic
 adjective en 1 1: not metallic
 adjective en 2 1: of relating to or having properties of nonmetal | labels: chemistry
+= normal
+sound en 0 /ˈnɔː.məl/ | RP
+sound en 0 [ˈnɔː.mɫ̩] | RP
+sound en 0 /ˈnoɹ.məl/ | GA, CA
+sound en 0 [ˈnoɹ.mɫ̩] | GA, CA
+sound en 0 /ˈnɔ.məl/ | dialects of the US
+sound en 0 [ˈnɔ.mɫ̩] | dialects of the US
+sound en 0 /ˈnoː.məl/ | AU, NZ
+sound en 0 [ˈnoː.mɫ̩] | AU, NZ
+adjective en 0 1: according to norms or rules or to regular | words: norm, pattern | opposite: unconventional, nonstandard, unusual, special | same: customary, ordinary, standard, typical, usual
+adjective en 0 2: adhering to or being what is considered natural | words: context, field, particular, regular | labels: mathematics
+adjective en 0 3: in whose representation in given base b ≥ | words: 2, digits, distribution, follow, integer, n, positive, possible, strings, uniform, uniform distribution | labels: number theory, of a real number, mathematics | partly: yes
+adjective en 0 3: with cosets which form group | words: coset | labels: algebra, of a subgroup, mathematics
+adjective en 0 3: which is splitting field of family of polynomials | words: k | labels: algebra, of a field extension of a field K, mathematics
+adjective en 0 3: which has very specific bell curve shape; is or has qualities of normal distribution | words: bell curve, normal distribution | labels: probability theory, statistics, of a distribution, random variable, etc., mathematics | same: Gaussian, standard normal
+adjective en 0 3: which is pre-compact | labels: complex analysis, of a family of continuous functions, mathematics
+adjective en 0 3: which is strictly monotonically increasing and continuous with | words: order, respect, topology | labels: set theory, of a function from the ordinals to the ordinals, mathematics
+adjective en 0 3: which commutes with conjugate transpose | words: conjugate transpose | labels: linear algebra, of a matrix, mathematics
+adjective en 0 3: which commutes with adjoint | labels: functional analysis, of a Hilbert space operator, mathematics
+adjective en 0 3: which is kernel or cokernel of morphism respectively | labels: category theory, of a morphism, mathematics
+adjective en 0 3: which contains only normal morphisms | labels: category theory, of a category, mathematics
+adjective en 0 3: in which disjoint closed sets can be separated | words: neighborhoods, topological space | labels: topology, of a topology or topological space, mathematics
+adjective en 0 3: integrally closed; equal own integral closure in field of fractions | words: commutative algebra, domain | labels: commutative algebra, of a domain, mathematics
+adjective en 0 3: such of localizations at prime ideals are integrally | words: closed, commutative algebra, domains, localization, prime ideal, ring | labels: commutative algebra, of a ring, mathematics
+adjective en 0 3: such local ring at point is integrally closed | words: domain, scheme, variety | labels: algebraic geometry, of a variety or scheme, mathematics
+adjective en 0 1: usual healthy; not sick or ill or unlike oneself | opposite: ill, poorly, sick, unwell | same: hale, healthy, well
+adjective en 0 2: fervently interested in subject; obsessed | labels: fandom, sarcastic, with “about” | same: fanatical
+adjective en 0 1: teaching teachers how to teach; teaching teachers norms of education | words: norm, teacher | labels: education, of a school
+adjective en 0 1: of relating to or being solution containing equivalent | words: equivalent weight, litre, solute, weight | labels: chemistry
+adjective en 0 1: describing straight chain isomer of aliphatic hydrocarbon or | words: 1-, compound, is, position, straight chain, substituent, such | labels: organic chemistry
+adjective en 0 1: in which parts of object vibrate at same | words: frequency, mode, normal mode | labels: physics, of a mode in an oscillating system
+adjective en 0 1: in default position set for frequently used route | labels: rail transport, of points | opposite: reverse
+adjective en 0 1: perpendicular to tangent of curve or tangent plane | words: surface, tangent plane | labels: geometry | opposite: tangential | same: at right angles to, perpendicular, orthogonal
+noun en 0 1: line or | words: is, perpendicular, plane, surface, vector | labels: geometry, countable
+noun en 0 1: person | words: healthy, is, morbid, opposed | labels: medicine, countable
+noun en 0 1: person | words: alternative, alternative lifestyle, fits, is, lifestyles, live, mainstream, opposed, society | labels: slang, countable
+noun en 0 1: state | words: usual | labels: countable, uncountable
+topics Angle, Solution
 = normally
 sound en 0 /ˈnɔː.mə.li/ | RP
 sound en 0 /ˈnɔɹ.mə.li/ | GenAm, Canada
@@ -354,7 +435,7 @@ noun en 0 1: protuberance | words: are, breathe, face, housing, nostrils, smell,
 noun en 0 1: snout , | words: animal
 noun en 0 1: tip | words: object
 noun en 0 1: bulge | words: adjacent, fits, hole, jigsaw, jigsaw puzzle, piece, puzzle, side
-noun en 0 1: length | words: close, distance, finish, horse, horses, horse’s, indicate, race, used, very | labels: horse racing
+noun en 0 1: nose , | words: close, distance, finish, horse, horses, horse’s, indicate, length, race, used, very | labels: horse racing
 noun en 0 1: perfumer | labels: perfumery
 noun en 0 1: sense | words: smell
 noun en 0 1: bouquet , | words: especially, smell, wine | labels: idiomatic
@@ -363,16 +444,16 @@ noun en 0 1: skill | words: finding, information | labels: by extension
 noun en 0 1: action | words: nosing, sense, snoop | labels: idiomatic, also followed by around or about
 noun en 0 1: projection | words: cornice, downward | labels: architecture | same: drip
 noun en 0 1: informer | labels: slang | same: nark
-verb en 0 1: move | words: advancing, cautiously, end, front | labels: intransitive
+verb en 0 1: move | words: advancing, cautiously, end, front | with: ship, nosed, through | labels: intransitive
 verb en 0 1: snoop | labels: intransitive, idiomatic, also followed by around or about, in which case, ambitransitive
 verb en 0 1: detect | words: as if, smell | labels: transitive
 verb en 0 1: push; nuzzle | words: s | labels: transitive
 verb en 0 1: defeat (race) | words: contest, margin, narrow, out, sometimes | labels: transitive
-verb en 0 1: utter; pronounce | words: manner, nasal, twang | labels: transitive
-verb en 0 1: furnish | labels: transitive
+verb en 0 1: utter; pronounce | words: manner, nasal, twang | with: prayer | labels: transitive
+verb en 0 1: furnish | with: stair, tread | labels: transitive
 verb en 0 1: confront | words: closely, face, opposite | labels: transitive
 verb en 0 1: dive; nosedive | words: angle, down, steep | labels: intransitive, aviation
-verb en 0 1: travel | words: aimed, direction, particular, plane, ship | labels: intransitive, aviation, nautical
+verb en 0 1: travel | words: aimed, direction, particular, plane, ship | with: plane, nosing | labels: intransitive, aviation, nautical
 topics Face, Talking
 = notch
 sound en 0 /nɒtʃ/ | RP
@@ -503,6 +584,17 @@ verb en 1 1: to be classified or included (things) | words: among, category, cer
 adjective en 2 1:  | of: numb | form: COMPARATIVE
 noun en 3 1: something | words: numbs
 topics Arithmetic, Parts of speech
+= nun
+sound en 1 /nʌn/ | 
+sound en 1 /nʊn/ | North England, Ireland
+sound en 2 /nʊn/ | 
+sound en 2 /nuːn/ | 
+noun en 1 1: women | words: certain, christian, cloister, community, habit, live, member, religious, together, usually, vow, vows, wear | opposite: brother, friar, monk, frater | same: sister, moniale, sistren, cloistress
+noun en 1 1: member of a female community | words: confession, confessions, similar | labels: by extension
+noun en 1 1: pigeon | words: feather, feathers, head, hood, kind
+noun en 2 1: letter | words: abjad, abjads, alphabet, alphabets, arabic, aramaic, fourteenth, hebrew, others, phoenician, semitic, syriac
+pronoun en 3 1:  | of: nothing
+topics Hebrew letter names, Phoenician letter names, Arabic letter names, Monasticism, People, Catholicism, Female people, Religious occupations
 = nutritive
 sound en 0 /ˈnjuːtɹətɪv/ | UK
 adjective en 0 1: of or pertaining to nutrition | opposite: nonnutritive

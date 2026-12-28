@@ -40,7 +40,7 @@ noun en 2 2: any of the genus; jack and | words: also, australian, considered, c
 verb en 2 1: physically | words: raise, using | labels: transitive | same: jack up
 verb en 2 1: raise | words: increase | labels: transitive
 verb en 2 1: increase | words: alcohol, alcoholic, beverage, chilling, crystals, distillation, form, freezing, ice, leaving, point, portion, potency, removing, similarly, still-liquid, water
-verb en 2 1: steal; rob | words: automobile, typically | labels: transitive, colloquial
+verb en 2 1: steal; rob | words: automobile, typically | with: jacked, car | labels: transitive, colloquial
 verb en 2 1: dance | words: backward, forward, motion, moving, ripple, rippling, torso | labels: intransitive
 verb en 2 1: jack | words: jack off, masturbate, off | labels: colloquial, vulgar
 verb en 2 1: fight | labels: Memphis, African-American English, slang
@@ -104,7 +104,7 @@ verb en 1 1: to take loss , | words: demeaning, manner, submissive, usually | la
 verb en 1 1: buy; speculate | words: profit, securities, sell | labels: transitive, trading
 verb en 1 1: subcontract | words: contractors, delivery, portions, project, small | labels: transitive, often, with out
 verb en 1 1: seek; turn | words: advantage, gain, matters, pretence, private, public, service | labels: intransitive
-verb en 1 1: hire | words: let, periods, service
+verb en 1 1: hire | words: let, periods, service | with: carriage
 verb en 2 1: pierce; stab | words: object, pointed, poke, sharp, typically | labels: transitive | same: jab, run through
 verb en 2 1: hit; jab | words: punch, quick, sharp | labels: transitive, now, AU
 topics Employment
@@ -133,14 +133,22 @@ noun en 0 1: intersection | words: data, database, more, table, tables | labels:
 noun en 0 1: act | words: joining, network, such | labels: computing
 noun en 0 1: bound , | words: denoted, elements, lattice, lowest, operation, pairs, symbol, upper, ∨ | labels: algebra | opposite: meet
 noun en 0 1: space | words: containing, given, linear, linear space, smallest, spaces | labels: algebraic geometry
+= judgment
+sound en 0 /ˈd͡ʒʌd͡ʒ.mənt/ | 
+sound en 0 /ˈd͡ʒʌd͡ʒ.mɪnt/ | US, CA
+noun en 0 1: act | words: judge, judging | same: adjudication
+noun en 0 1: power or; especially , | words: deciding, faculty, judging, justly, operations, performing, rightly, such, unqualified, wisely | same: discernment, sense
+noun en 0 1: conclusion or; opinion; decision | words: judging, result | same: estimate, thinking, verdict
+noun en 0 1: act; also , | words: conformable, court, courts, decision, determination, determining, is, judge, justice, law, sentence | labels: legal | same: attaintment, condemnation
+noun en 0 1: award; last sentence | words: final | labels: theology
 = jump
 sound en 0 /d͡ʒʌmp/ | 
 sound en 0 /d͡ʒʊmp/ | Northern England
-verb en 1 1: propel | words: airborne, body, causes, direction, downward, horizontal, momentum, oneself, rapidly, such, upward | labels: intransitive
+verb en 1 1: propel | words: airborne, body, causes, direction, downward, horizontal, momentum, oneself, rapidly, such, upward | with: boy, jumped | labels: intransitive
 verb en 1 1: to cause oneself to leave | words: downward, elevated, fall, location | labels: intransitive
-verb en 1 1: pass; overleap | words: leap, means, spring | labels: transitive
+verb en 1 1: pass; overleap | words: leap, means, spring | with: stream | labels: transitive
 verb en 1 1: employ | words: aircraft, elevated, leave, location, parachute | labels: intransitive
-verb en 1 1: jerk | words: body, involuntarily, response, stimulus, sudden, unexpected | labels: intransitive
+verb en 1 1: jerk | words: body, involuntarily, response, stimulus, sudden, unexpected | with: balloon, popping, made | labels: intransitive
 verb en 1 2: drop | words: bowstring, downward, fire, gun, release, sharply, sound | labels: transitive, intransitive, hunting, of a deer, etc.
 verb en 1 1: increase | words: rise, sharply, shoot, shoot up, up | labels: intransitive, figuratively
 verb en 1 1: employ | words: board, board games, certain, game, is, legal, move, pass, passing, piece, position, where | labels: intransitive

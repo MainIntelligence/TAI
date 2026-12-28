@@ -18,6 +18,7 @@
        name 1                   text, but a name in no language of ours (Canis lupus): not a word its meaning turns on
        example 2                how a meaning's said: what it's said with counts (TAI.h Exemplify)
        against 2..              words that mean the opposite of the meaning before it
+       phrases 2..              what's said with the word: under a verb, what it's done to counts (bat an eye)
        alike 2..                words that mean the same
        nothing                  nothing in it for us
        head 1 2                 on a line of its own under a class: the word's gender, and its plural if it's no regular one
@@ -68,9 +69,11 @@ section Translations: render
 section Pronunciation: sound
 section Etymology: origin
 section Antonyms: against
+section Derived terms: phrases
 
 //Said of a meaning
 mark ux, uxi, usex, eg: example 2
+mark col, col1, col2, col3, col4, col5, der2, der3, der4: phrases 2..
 mark ant, antonyms: against 2..
 mark syn, synonyms: alike 2..
 mark hyper, hypernyms: over 2..

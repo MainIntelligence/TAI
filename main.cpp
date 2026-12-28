@@ -1597,7 +1597,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     const TypeTree dict = tree;
     const auto irregular = lex.irregular;
     const auto again = [&]() { tai.Forget(); tree = dict; lex.irregular = irregular; tai.looked.clear(); tai.curious = true; };
-    const std::string bats = "bat: batting > hitting; bat: bat > animal; bat: bat > tool; bat: batting > blinking; eye: eye > receptor", said = "I bat the bat with the bat, without batting an eye.";
+    const std::string bats = "bat: batting > hitting; bat: bat > animal; bat: bat > tool; bat: batting > fluttering; eye: eye > sense", said = "I bat the bat with the bat, without batting an eye.";
     const auto has = [&](const std::string& before) { again(); const std::string x = all(before + said); t.Check(x.ends_with(bats), "four bats: " + before + x); };
     has("");
     has("We were at a baseball game. ");
@@ -1609,7 +1609,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     again();
     t.Check(all("We were at a baseball game. The bat was old.").find("bat: bat > tool; old") != std::string::npos, "the bat: a game's");
     again();
-    t.Check(all("I batted the ball with a bat. She did it without batting an eye.") == "bat: batting > hitting; ball: ball > thing; bat: bat > tool; do: doing > action; bat: batting > blinking; eye: eye > receptor", "batting an eye, after batting a ball");
+    t.Check(all("I batted the ball with a bat. She did it without batting an eye.") == "bat: batting > hitting; ball: ball > thing; bat: bat > tool; do: doing > action; bat: batting > fluttering; eye: eye > sense", "batting an eye, after batting a ball");
     again();
     t.Check(all("A year is a period of time.").find("period: period > language mechanism") == std::string::npos, "a period of time isn't the mark");
     again();

@@ -1,3 +1,11 @@
+= yarn
+sound en 0 /jɑːn/ | 
+sound en 0 /jɑɹn/ | 
+noun en 0 1: strand | words: fibre, knit, knitting, twist, twisted, used, weaving | labels: uncountable
+noun en 0 1: bundles | words: are, bundle, fibres, form, plait, plaited, rope, strand, strands, together, turn, twisted | labels: nautical
+noun en 0 1: story | words: especially, incredible, is, tale | labels: countable
+verb en 0 1: tell | words: especially, is, lengthy, stories, story, true, unlikely | labels: intransitive
+topics Fibers
 = year
 sound en 0 /jɪə/ | RP
 sound en 0 /jɪː/ | SSB
@@ -18,9 +26,9 @@ sound en 0 /ˈ(j)ɪjə(r)/ | Indic
 noun en 1 1: period | words: akin, cycle, earth, full, seasons, taken, time, undergo | same: annum
 noun en 1 2: time; year | words: along, completing, cycle, earth, ecliptic, full, position, return, same, season, seasons, solar, solar year, taken, tropical, tropical year
 noun en 1 2: time; year | words: earth, fixed, fixed stars, orbit, respect, sidereal, sidereal year, stars, sun, taken
-noun en 1 2: length; time; year | words: happen, lunar, lunar year, lunation, lunations, moon, phase, taken
-noun en 1 2: length; year | words: 365, 366, calendar, calendar year, days, gregorian, gregorian calendar, marked
-noun en 1 2: mean length; days; year | words: 25, 365, calendar, is, julian, julian calendar, julian year, solar, solar day
+noun en 1 2: lunations; time; year | words: happen, length, lunar, lunar year, lunation, moon, phase, taken
+noun en 1 2: year; year | words: 365, 366, calendar, calendar year, days, gregorian, gregorian calendar, length, marked
+noun en 1 2: year; days; year | words: 25, 365, calendar, is, julian, julian calendar, julian year, length, mean, solar, solar day
 noun en 1 1: period; period; time | words: around, astronomical, body, comet, direct, dwarf, dwarf planet, object, orbit, orbital, particular, planet, revolution, small, small solar system body, solar, star, such, sun, system, takes | labels: by extension
 noun en 1 1: period | words: 1, 29, 30, 31, al-hijjah, calendar, date, dates, december, dhu, elul, gregorian, gregorian calendar, islamic, islamic calendar, january, jewish, jewish calendar, mark, muharram, set, such, tishri
 noun en 1 1: part | words: activity, calendar, calendar year, scheduled, specific, spent

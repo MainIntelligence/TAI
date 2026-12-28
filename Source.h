@@ -104,6 +104,7 @@ struct Meant {
   std::vector<std::string> names;    //names in it that aren't words: Canis lupus
   std::vector<std::string> examples; //sentences it's said in
   std::vector<std::string> against;  //words that mean the opposite
+  std::vector<std::string> with;     //words it's said with: eye, eyelash (to bat an eye)
   std::vector<std::string> alike;    //...and the same
   std::vector<std::string> over;     //what sort of thing it says it is, the nearest first: suid, mammal, animal
   bool whole = true;                 //nothing in it was left unread
@@ -181,7 +182,7 @@ struct Source1 {
         m.with = Words(v);
         m.doing = m.with[0];
         m.with.erase(m.with.begin());
-        if (!std::set<std::string>{"say", "name", "label", "form", "same", "sound", "by", "example", "against", "alike", "over", "topic", "which", "nothing", "head", "sense", "render", "more", "aside", "full"}.contains(m.doing)) { return bad("a mark can't " + m.doing); }
+        if (!std::set<std::string>{"say", "name", "label", "form", "same", "sound", "by", "example", "phrases", "against", "alike", "over", "topic", "which", "nothing", "head", "sense", "render", "more", "aside", "full"}.contains(m.doing)) { return bad("a mark can't " + m.doing); }
         if (of == ",") { marks[of] = m; continue; }  //a comma that's there if you like
         std::stringstream ss(of);
         for (std::string w; std::getline(ss, w, ',');) { marks[Trim(w)] = m; }
@@ -505,6 +506,23 @@ struct Source1 {
     for (char& c : t) { if (c == ';') { c = ','; } }
     for (const std::string& x : SplitTrim(t, ',')) { if (Askable(x) && x.find(' ') == std::string::npos && std::ranges::find(best->against, x) == best->against.end() && best->against.size() < EXAMPLES) { best->against.push_back(x); } }
   }
+  //{{col2|en|bat an eye|bat boy}}: the words a verb's said before, of all its meanings of that origin
+  static constexpr size_t WITH = 12;
+  void Phrases(const std::string& l, const std::string& lang, const std::string& part, int origin, Entry& e) {
+    const size_t z = End(l, 0, "{{", "}}");
+    if (z == std::string::npos) { return; }
+    const std::vector<std::string> ps = Parts(l.substr(2, z - 2));
+    const auto i = marks.find(Trim(ps[0]));
+    if (i == marks.end() || i->second.doing != "phrases") { return; }
+    for (const std::string& p : Given(ps).From(i->second.with[0])) {
+      const std::vector<std::string> ws = Words(Trim(p));
+      if (ws.size() < 2 || ws.size() > 5 || ws[0] != e.word) { continue; }
+      for (Meant& m : e.means) {
+        if (m.lang != lang || m.part != part || m.origin != origin) { continue; }
+        for (size_t k = 1; k < ws.size(); k++) { if (Askable(ws[k]) && m.with.size() < WITH && std::ranges::find(m.with, ws[k]) == m.with.end()) { m.with.push_back(ws[k]); } }
+      }
+    }
+  }
   void Read(Entry& e) {
     e.means.clear();
     e.sounds.clear();
@@ -545,6 +563,7 @@ struct Source1 {
       }
       if ((kind == "word" || kind == "render") && l.starts_with("{{")) { Alone(l, head, sense, more); if (!more.empty()) { e.more = e.word + "/" + more; more.clear(); } }
       if (kind == "against" && !l.empty() && l[0] == '*' && !part.empty()) { Opposites(l, lang, part, origin, e.means, !opposed); opposed = true; }
+      if (kind == "phrases" && part == "verb" && !l.empty() && l.find("{{") != std::string::npos) { Phrases(l.substr(l.find("{{")), lang, part, origin, e); }
       if (kind == "render" && !l.empty() && l[0] == '*' && sense != "-") { Renders(l, part, sense, e.renders); }
       if (kind == "sound" && !l.empty() && std::strchr("*:", l[0])) {
         std::vector<Sounded> s;
