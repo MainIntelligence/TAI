@@ -35,6 +35,10 @@
        apart                    only with a word that isn't in it (se jeter): not what it means by itself. fr WORDS: in that language only
        apart       only with a word it hasn't by itself (se jeter): left out
        plain                    nothing that matters here
+       when 1..                 when it was said (from 14th c.)
+     dated: NAMES               the parts of a quote its year is in
+     still: WORDS               in a when: it's still said
+     alone: LABELS              only of the meaning they're on: those under it aren't
      a label WORD *: any that starts so (often in the plural), when it has no line of its own
    A mark with no line is counted, and a meaning it's in isn't whole: something was said there that wasn't read */
 for: words
@@ -93,6 +97,9 @@ label vulgar, derogatory, offensive, ethnic slur, pejorative, disparaging, taboo
 label fr reflexive, fr pronominal, fr takes a reflexive pronoun: apart
 label fr before a noun, fr before the noun: types adjective.pre
 label obsolete, archaic, dated, historical, dialect, dialectal, dialectical, rare, nonstandard, proscribed, uncommon, now rare, regional, nonce word, Scotland, Northern England, Geordie, Early Modern, AAVE, MLE, Philippines, Singapore, India: old
+label obsolete *: old
+label archaic *, dated *: plain
+label used *, construed *, transitive *, usually, relative, relational, imperative, conjunctive, procedure word, postpositive, sentence adverb, attributively, narrowly, primarily, rarely, more generally, somewhat, mildly, loose, abstract, personal, only, etc, with, in, degree, location, focus, process, modal, hyperbole, hyperbolic, ironic, sarcastic, metonymy, metaphor, metaphorical, metaphorically, diminutive, endearing, affectionate, idiom, negative connotation, negative polarity, agent noun, gerund, reciprocal, causative, catenative, passive, intensifier, incomparable, notcomp, pluralonly, definite article, demonstrative, participle, temporal location, or establishment, or similar, sequence, multiplicity, neologism, generic, genericized trademark, abbreviation, ellipsis, onomatopoeia, jargon, technical, literally, strictly: plain
 label with *, of *, in *, often *, usually *, now *, plural *, chiefly *, especially *, followed *, preceded *, as *, not *, always *, sometimes *, mostly *, also *, only *, by *, followed by *: plain
 label literal, etc., stative, interrogative, capitalized, AU, NZ, Australian, England, Britain, originally, mostly, heading, physical, social, intellectual, collective, impersonal, ditransitive, in plural, plural, uncomparable, in combination, in general sense, in particular, most broadly, of a person, of, of a, manner, with the, with "the", passive voice, metonym, metonymically, euphemism, euphemistic, distance or position; also figurative, in the singular, singular, singulare tantum, plurale tantum, North America, now, by extension, figurative, figuratively, literally, especially, usually, often, chiefly, also, sometimes, now, broadly, generally, loosely, specifically, strictly, attributive, predicative, comparable, not comparable, in the plural, US, UK, Canada, Australia, New Zealand, Ireland, British, North America, American, reflexive, idiomatic, ergative, copulative, auxiliary: plain
 //A word, or a name, or words about words: as written
@@ -175,6 +182,12 @@ mark a, accent: by 2..
 //What a word takes (big, of someone): nothing yet, but it will say what to expect of it (the design's stage 3)
 mark +obj, see: nothing
 mark ,: nothing
+//When it's said: the years of what's quoted of it, and what's said of it
+mark defdate: when 1..
+dated: year, date
+still: from, since, present, post, now
+alone: obsolete in the general sense, archaic in the general sense, dated in the general sense
+
 //Nothing in these for us
 mark datedef, rfex, rfquote-sense, rfusex, rfv-pron: nothing
-mark senseid, sid, sense-id, defdate, rfv-sense, rfd-sense, rfdef, rfc-sense, rfclarify, attention, attn, cln, catlangname, catlangcode, cat, categorize, anchor, U, ref, refn, cite, nbsp, tcl, etymid, hypo, hyponyms, cot, coordinate terms, audio, rhymes, rhyme, enPR, homophones, homophone, hyph, hyphenation, hmp, wp, wikipedia, slim-wikipedia, also, dercat, senseno, defn, jump, only used in, qualifier-lite, nobr, zwj, tea room sense, tea room: nothing
+mark senseid, sid, sense-id, rfv-sense, rfd-sense, rfdef, rfc-sense, rfclarify, attention, attn, cln, catlangname, catlangcode, cat, categorize, anchor, U, ref, refn, cite, nbsp, tcl, etymid, hypo, hyponyms, cot, coordinate terms, audio, rhymes, rhyme, enPR, homophones, homophone, hyph, hyphenation, hmp, wp, wikipedia, slim-wikipedia, also, dercat, senseno, defn, jump, only used in, qualifier-lite, nobr, zwj, tea room sense, tea room: nothing

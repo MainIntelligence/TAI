@@ -110,6 +110,8 @@ struct Meant {
   bool whole = true;                 //nothing in it was left unread
   int deep = 1;                      //2: a sort of what the one of 1 before it means (##)
   bool full = false;                 //no word before it is shortened for it: le hérisson, not l'hérisson
+  int last = 0;                      //the latest year it's known to have been said in, STILL if it still is; 0 not known
+  static constexpr int STILL = 2000;
   std::string gender, plural;        //as its class's heading says: feminine, masculine; its plural when it's no regular one (œil: yeux)
 };
 //A word of another of our languages for one of the word's meanings (sense, as the source says it: animal)
@@ -141,6 +143,8 @@ struct Source1 {
   std::map<std::string, Mark1> marks;
   std::map<std::string, std::string> labels;  //uncountable: mass
   std::map<std::string, std::string> genders; //f: feminine
+  std::set<std::string> alone, still; //labels only of the meaning they're on, not those under it; words that say it's said yet: from, since
+  std::vector<std::string> dated;     //what a quote's year is given by: year, date
   bool isFull = false;                //the line being read says no word is shortened before it
   std::vector<std::string> by;        //who the sounds on the line being read are said by
   std::map<std::string, int> unread;  //marks with no line, how often
@@ -150,6 +154,50 @@ struct Source1 {
 
   static std::vector<std::string> Words(const std::string& s) { std::vector<std::string> o; std::stringstream ss(s); for (std::string w; ss >> w;) { o.push_back(w); } return o; }
   static std::string Trim(const std::string& s) { const size_t a = s.find_first_not_of(" \t\r\n"); return a == std::string::npos ? "" : s.substr(a, s.find_last_not_of(" \t\r\n") - a + 1); }
+  static std::vector<std::string> SplitAt(const std::string& s) { std::vector<std::string> o; std::stringstream ss(s); for (std::string w; std::getline(ss, w, ',');) { if (!(w = Trim(w)).empty()) { o.push_back(w); } } return o; }
+  /* WHEN IT'S SAID: how old a meaning is, by the dates given with it (from 14th c.: it still is; 16th to 18th c.: till 1800) and the years
+     of what's quoted of it. A label only says it's old; not how old, nor that one with no label was last quoted in 1526 */
+  int Till(const std::vector<std::string>& ps) const {  //a lone century is when it began, more likely than not: nothing's known of when it ended
+    int n = 0, most = 0;
+    for (const std::string& p : ps) {
+      for (size_t i = 0; i < p.size();) {
+        if (std::isalpha((unsigned char)p[i])) {
+          size_t z = i;
+          while (z < p.size() && std::isalpha((unsigned char)p[z])) { z++; }
+          std::string w = p.substr(i, z - i);
+          std::ranges::transform(w, w.begin(), [](unsigned char c) { return std::tolower(c); });
+          if (still.contains(w)) { return Meant::STILL; }
+          i = z;
+        }
+        else if (std::isdigit((unsigned char)p[i])) {
+          size_t z = i;
+          while (z < p.size() && std::isdigit((unsigned char)p[z])) { z++; }
+          const int y = z - i > 4 ? 0 : std::atoi(p.substr(i, z - i).c_str());
+          if (y) { n++; most = std::max(most, y < 22 ? y * 100 : y); }  //the 18th century ends in 1800
+          i = z;
+        }
+        else { i++; }
+      }
+    }
+    return n > 1 ? std::min(most, Meant::STILL) : 0;
+  }
+  int Quoted(const std::string& l) const {  //|year=1526, |date=October 21, 2010
+    int most = 0;
+    for (const std::string& k : dated) {
+      for (size_t at = l.find("|" + k + "="); at != std::string::npos; at = l.find("|" + k + "=", at + 1)) {
+        const size_t z = l.find_first_of("|}", at + 1);
+        const std::string v = l.substr(at, z == std::string::npos ? z : z - at);
+        for (size_t i = 0; i < v.size(); i++) {
+          if (!std::isdigit((unsigned char)v[i])) { continue; }
+          size_t e = i;
+          while (e < v.size() && std::isdigit((unsigned char)v[e])) { e++; }
+          if (e - i == 4) { most = std::max(most, std::atoi(v.substr(i, 4).c_str())); }
+          i = e;
+        }
+      }
+    }
+    return std::min(most, Meant::STILL);
+  }
   bool Load(const std::string& path) {
     std::ifstream in(path);
     if (!in) { err = "can't open " + path; return false; }
@@ -177,12 +225,15 @@ struct Source1 {
         for (std::string w; std::getline(ss, w, ',');) { labels[Trim(w)] = v; }
       }
       else if (what == "needs") { needs[of] = v; }
+      else if (what == "alone") { for (const std::string& w : SplitAt(v)) { alone.insert(w); } }
+      else if (what == "dated") { for (const std::string& w : SplitAt(v)) { dated.push_back(w); } }
+      else if (what == "still") { for (const std::string& w : SplitAt(v)) { still.insert(w); } }
       else if (what == "mark") {
         Mark1 m;
         m.with = Words(v);
         m.doing = m.with[0];
         m.with.erase(m.with.begin());
-        if (!std::set<std::string>{"say", "name", "label", "form", "same", "sound", "by", "example", "phrases", "against", "alike", "over", "topic", "which", "nothing", "head", "sense", "render", "more", "aside", "full"}.contains(m.doing)) { return bad("a mark can't " + m.doing); }
+        if (!std::set<std::string>{"say", "name", "label", "form", "same", "sound", "by", "example", "phrases", "against", "alike", "over", "topic", "which", "when", "nothing", "head", "sense", "render", "more", "aside", "full"}.contains(m.doing)) { return bad("a mark can't " + m.doing); }
         if (of == ",") { marks[of] = m; continue; }  //a comma that's there if you like
         std::stringstream ss(of);
         for (std::string w; std::getline(ss, w, ',');) { marks[Trim(w)] = m; }
@@ -375,6 +426,7 @@ struct Source1 {
     else if (k.doing == "against" && m) {  //Thesaurus:big is a page, not a word
       for (const std::string& x : g.From(k.with[0])) { if (const std::string w = one(x.substr(0, x.find('<'))); Askable(w) && m->against.size() < EXAMPLES) { m->against.push_back(w); } }
     }
+    else if (k.doing == "when" && m) { std::vector<std::string> ps; for (const std::string& x : g.From(k.with[0])) { ps.push_back(one(x)); } m->last = std::max(m->last, Till(ps)); return ""; }
     else if (k.doing == "alike" && m) {
       for (const std::string& x : g.From(k.with[0])) { if (const std::string w = one(x.substr(0, x.find('<'))); Askable(w) && m->alike.size() < EXAMPLES) { m->alike.push_back(w); } }
     }
@@ -598,11 +650,12 @@ struct Source1 {
         if (m.text.empty() && m.of.empty()) { continue; }
         if (m.deep > 1) {  //a sort of what no one says any more: neither is it
           const auto up = std::ranges::find_if(e.means.rbegin(), e.means.rend(), [&](const Meant& x) { return x.deep < m.deep; });
-          if (up != e.means.rend()) { for (const std::string& l : up->labels) { if (std::ranges::find(m.labels, l) == m.labels.end()) { m.labels.push_back(l); } } }
+          if (up != e.means.rend()) { for (const std::string& l : up->labels) { if (!alone.contains(l) && std::ranges::find(m.labels, l) == m.labels.end()) { m.labels.push_back(l); } } }
         }
         e.means.push_back(m);
         shown = true;
       }
+      else if (kind == "word" && l.starts_with("#") && shown && !e.means.empty() && l.find_first_not_of('#') != std::string::npos && l[l.find_first_not_of('#')] == '*') { e.means.back().last = std::max(e.means.back().last, Quoted(l)); }
       else if (kind == "word" && l.starts_with("#") && shown && !e.means.empty() && l.find_first_not_of('#') != std::string::npos && l[l.find_first_not_of('#')] == ':' && e.means.back().examples.size() < EXAMPLES) {  //#: an example of the meaning before it
         Meant m;
         Plain(l.substr(l.find_first_not_of('#') + 1), &m, nullptr);

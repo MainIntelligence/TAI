@@ -56,6 +56,7 @@ struct Page {
     o.names.clear();
     o.text.clear();
     if (b && m.of.empty()) { for (const std::string& w : Gist::Ways(m.text, b)) { std::string s = Shorter(w, b), by; if (const Gist g = Gist::Of(w, b); b == CORE(noun) && Gist::Parted(w, g.lacks.empty() ? g.word : g.lacks, &by) && Gist::Passes(by) && !s.contains(" " + lex.RoleWord("partitive") + " ")) { s = by + " " + lex.RoleWord("partitive") + " " + s; } if (!s.empty()) { o.text += (o.text.empty() ? "" : "; ") + s; } } }
+    if (const std::vector<std::string> ws = Gist::Words(m.text, false); !o.text.empty()) { if (const int n = Gist::General(ws)) { o.text = ws[n - 2] + " , " + o.text; } }
     std::set<std::string> in;
     for (const std::string& w : Source1::Words(o.text)) { std::string x; for (char c : w) { if (std::isalnum((unsigned char)c) || c == '-' || (unsigned char)c >= 0x80) { x += c; } } in.insert(Gist::Low(x)); }
     std::set<std::string> ws;
@@ -93,6 +94,7 @@ struct Page {
       if (!m.gender.empty()) { field("gender", {m.gender}); }
       if (!m.plural.empty()) { field("plural", {m.plural}); }
       if (m.full) { t += " | full: yes"; }
+      if (m.last) { t += " | last: " + std::to_string(m.last); }
       if (!m.whole) { t += " | partly: yes"; }
       t += "\n";
     }
@@ -135,6 +137,7 @@ struct Page {
       m.gender = by["gender"];
       m.plural = by["plural"];
       m.full = by.contains("full");
+      m.last = std::atoi(by["last"].c_str());
       m.whole = !by.contains("partly");
       e.means.push_back(m);
     }

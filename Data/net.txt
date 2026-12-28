@@ -70,6 +70,16 @@ read the cat blick the dog. => PAST(see(the(cat), the(dog)))
 hear John saw a glorp. | arrive | isa glorp => glorp > tool > thing
 hear the glorp ate the food. | arrive | isa glorp => glorp > animal > thing
 hear the dog barked at the animal. John saw a glorp. | arrive | isa glorp => glorp > animal > thing
+//Labels: a subject no one's talking of tells against a meaning, the first there is too, but not of an animal: philosophy's own use of a word is
+//for what can't be touched. An old one is as old as its last quote (1526); obsolete in the general sense isn't said of the sorts under it; no
+//label, but not quoted since 1540; the one that says it's the general one; a slice of bread, though its first word leads nowhere
+hear John heard a quave. | arrive | isa quave => quave > word > thing
+hear John saw a skell. | arrive | isa skell => skell > animal > thing
+hear John saw a morl. | arrive | isa morl => morl > animal > thing
+hear John saw a brund. | arrive | isa brund => brund > animal > thing
+hear John saw a fenk. | arrive | isa fenk => fenk > animal > thing
+hear John heard a dreth. | arrive | isa dreth => dreth > word > thing
+hear John ate a yusk. | arrive | isa yusk => yusk > bread > food
 //why it was taken so: each meaning tried, weighed (TAI.h WhyMeant)
 hear John saw a glorp. | arrive | whymeant glorp => 1 (+0.0) A heavy tool for hitting things. -> tool
 hear the dog barked at the animal. John saw a glorp. | arrive | whymeant glorp => 2 (+0.4: what it's about is talked about, its kind is talked about) A small animal that a dog may chase. -> animal
