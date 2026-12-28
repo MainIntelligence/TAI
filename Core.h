@@ -66,6 +66,7 @@
   X(but, "but", "") \
   X(by_near, "by", "P:near") \
   X(calling, "calling", "") \
+  X(naming, "naming", "") \
   X(can, "can", "") \
   X(coming, "coming", "") \
   X(concept_, "concept", "") \

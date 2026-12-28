@@ -14,6 +14,11 @@
    },
    {
     "fromencoded": false,
+    "from": "trind",
+    "to": "Trind"
+   },
+   {
+    "fromencoded": false,
     "from": "girl",
     "to": "Girl"
    },
@@ -70,6 +75,18 @@
     "revisions": [
      {
       "revid": 107,
+      "parentid": 0
+     }
+    ]
+   },
+   {
+    "pageid": 37,
+    "ns": 0,
+    "title": "Trind",
+    "extract": "A trind is an animal. Some live in trees. Most of them eat apples, and they can also sleep in houses. Trinds and wugs are animals. There are also big trinds. Trinds are used to hold apples. Houses are big, and cold water like apples.",
+    "revisions": [
+     {
+      "revid": 109,
       "parentid": 0
      }
     ]

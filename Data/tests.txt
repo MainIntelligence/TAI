@@ -578,3 +578,12 @@ the man that night ate the bread => PAST(on(eat(the(man), the(bread)), that(nigh
 //Said of what's done to it; and that, before a clause of many, is no word for them
 Houses are often seen => PRESENT(often(see(_, PLURAL(house))))
 I know that dogs run => PRESENT(know(I, PRESENT(run(PLURAL(dog)))))
+
+//Two words written as one; how long ago; adverbs after be, whatever's after them
+they cannot sleep => can(not(sleep(they)))
+he ran two years ago => ago(PAST(run(he)), two(PLURAL(year)))
+two days ago, the dog ran => ago(PAST(run(the(dog))), two(PLURAL(day)))
+they are also dogs => also(PRESENT(be(they, PLURAL(dog))))
+dogs are usually under the house => usually(PRESENT(be(PLURAL(dog), under(the(house)))))
+//Some and most by themselves, or of them
+some live in trees => in(PRESENT(live(some)), PLURAL(tree))

@@ -551,6 +551,13 @@ struct Parser {
     return x.k == TK::Sym && x.s && IsPronoun(tree.senses[x.s].node);
   }
 
+  //Some, most, many by themselves: they take no relative clause either without that (not: most they eat; all they eat does)
+  static bool SomeAlone(uint32_t t) {
+    const uint32_t n = NodeOfSym(t);
+    const Prop* p = n && tree.BranchNode(n) == CORE(determiner) ? tree.PropOf(n, "share") : nullptr;
+    return p && p->range && p->lo < 1;
+  }
+
   //A sentence or a verb phrase (S, Sq, Sto\NP, ...): what composition may build on
   static bool SentLike(uint32_t c) {
     Cat x = cats.Get(c);
@@ -782,7 +789,7 @@ struct Parser {
       }
       //NP S/NP => NP: a reduced relative, the relative word left out. the apple you ate => that(the(apple), ...),
       //with the implicit that (like the implicit you of commands)
-      if (n.cat == CAT_NP && c.cat == CAT_SGAP && !Pronoun(n.term)) {  //not him I saw: pronouns take no relative clause
+      if (n.cat == CAT_NP && c.cat == CAT_SGAP && !Pronoun(n.term) && !SomeAlone(n.term)) {  //not him I saw: pronouns take no relative clause
         uint32_t t = MkApp(RelThat(), {n.term, Norm(MkApp(c.term, {n.term}))});
         Put(out, true, Made(CAT_NP, t, sc - REDUCED_PEN, n.head, l.term, r.term));
       }

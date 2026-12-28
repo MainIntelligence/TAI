@@ -1798,7 +1798,7 @@ DONE 2026-12-28 STAGE 5: FACTS FROM ARTICLES (Article.h, TAI.h ARTICLES, World.h
      to do dogs sleep in houses?; Tweety flies, said flatly, though penguins (seabirds, a kind of birds) are known not to
 - [x] 635 more words in the starter dictionary, those the starter facts use: 247 of the 257 topics give facts with no network (59 before), 534 of 560 facts
 - PROBLEM: what it takes wrongly is mostly misread lists (used for milk, meat and hides), and what's said of one called so (the Moon: moons are ...)
-- PROBLEM: mostly, mainly, generally aren't shares yet; also inside a passive stays; what a which-clause says isn't a fact of its own (lives in houses)
+- PROBLEM: what a which-clause says isn't a fact of its own (lives in houses)
 - PROBLEM: plain.txt stays: no article read says that wolves are carnivores or bricks are of clay
 - next: stage 6 (done, below)
 
@@ -1810,8 +1810,24 @@ DONE 2026-12-28 STAGE 6: IT LOOKS THINGS UP FOR ITS QUESTIONS (TAI.h OPEN QUESTI
 - [x] what was told of kinds answers where, when, who, what, how many and can questions: where do bats sleep? who eats foxes? how many legs does a wolf have?
 - [x] found on the way: what someone says a word is leads its meaning (a wug is a bird. who eats wugs?: it became a hat, since birds are seldom eaten); an answer
      given while something was looked up was said twice, and the one owed forgotten
-- PROBLEM: about a fifth of an article's sentences are taken, so many looks end in I looked, but I do not know
-- PROBLEM: a French physicist and chemist (two under one a) isn't read, so most famous people's openings say nothing; why and how of a kind aren't answered by what was told
+- [x] (was a fifth of an article's sentences: ARTICLE READING, below)
+- PROBLEM: why and how of a kind aren't answered by what was told
 - PROBLEM: bats sleep during the day in caves: in caves is taken with the day, so where they sleep isn't known from it
 - PROBLEM: two unknown words at once (a wug is a hat, neither known): the first is placed before what the other means is known
+- next: article reading (done, below)
+
+DONE 2026-12-28 ARTICLE READING: MORE OF WHAT'S SAID IS TAKEN (World.h Leveled, Purposed, ManyOf, EachIs; TAI.h Simply, ThereAre, Standing, About)
+- Measured on the same 325 articles: 994 of 3941 different sentences taken (25%), 643 before (16%); 183 of the 325 opening ones, 164 before. 100 of them at random
+     read by hand: 93 right (88% before). Why the others weren't: a word not known 983, not said of kinds 687, unclear who's meant 589, not understood 279, can't be said 163
+- [x] how often, can, may, also, however, for example over more that's said: bats often sleep in caves = many bats do; used to make hats = for making hats
+- [x] some live in trees, most of them eat fish; there are also irregular galaxies: some are; sheep and goats are animals: each is; two clauses in one: each
+     that's about the topic; vegetable oils, coconut oil; the Smith family, the Netherlands; its shape is ...: they are still the pears
+- [x] basic English it lacked: cannot; two years ago; they are also dogs; usually under the house; through, across, along, against, toward; mostly, mainly, generally
+- [x] saying it: is called Rex, in the group Smith, nests called homes
+- [x] answers that were wrong: Mary saw two dogs. did Mary see three dogs? was Yes; when did Mary run? was Yes, Mary ran; was Mary a teacher? (a doctor and teacher) wasn't
+     known; what is the dog called?
+- PROBLEM: still taken wrongly (some 7 in 100): lists misread (train and work to help), like read as a verb (juice likes any other drink), a headline's fragment
+- PROBLEM: what is a young dog called? isn't answered by a puppy is a young dog; who is Rex? isn't by the dog is called Rex
+- PROBLEM: species is only a plural or only a singular (a species, many species)
+- PROBLEM: the starter facts (Data/dictionary/Simple Wikipedia) weren't made again: what's newly taken would need reading by hand first
 - next: speech (needs a design first)
