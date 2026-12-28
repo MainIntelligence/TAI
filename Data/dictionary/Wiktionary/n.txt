@@ -2,28 +2,28 @@
 sound en 0 /neɪm/ | RP, GA
 sound en 0 /nɛjm/ | SSBE
 sound en 3 /n(j)ɑmeɪ/ | 
-noun en 1 1: word | words: class, indicates, nounal, particular, person, phrase, place, thing | same: proper name
-noun en 1 1: reputation
+noun en 1 1: word | words: class, indicates, nounal, particular, person, phrase, place, thing | same: proper name | last: 2000
+noun en 1 1: reputation | last: 1902
 noun en 1 1: abusive or | words: epithet, insulting
 noun en 1 1: person | words: legal, legal person
 noun en 1 1: name; race; family | words: certain
-noun en 1 1: authority; behalf
+noun en 1 1: authority; behalf | last: 1881
 noun en 1 1: identifier , | words: characters, generally, string, unique | labels: computing
 noun en 1 1: investor | words: bearing, liability, lloyd, london, s, unlimited | labels: UK, finance
-verb en 2 1: to give name to | labels: ditransitive
-verb en 2 1: mention | words: specify | labels: transitive
+verb en 2 1: to give name to | labels: ditransitive | last: 1904
+verb en 2 1: mention | words: specify | labels: transitive | last: 2000
 verb en 2 1: identify | words: important, relevant | with: problem | labels: transitive
 verb en 2 1: publicly | words: implicate | labels: transitive
 verb en 2 1: disclose | labels: transitive, of a person
 verb en 2 1: designate | words: role | labels: transitive | same: nominate
-verb en 2 1: initiate | words: breaking, conduct, is, member, parliament, process, remove, rules, temporarily | labels: transitive, Westminster system politics
+verb en 2 1: initiate | words: breaking, conduct, is, member, parliament, process, remove, rules, temporarily | labels: transitive, Westminster system politics | last: 2000
 noun en 3 1: of true yam | words: caribbean, cooking, dioscorea, spanish, true yam, types, used
 topics Dioscoreales order plants, Onomastics
 = nation
 sound en 0 /ˈneɪʃən/ | 
 noun en 1 1: constituted , | words: base, based, common, community, constitute, culture, economic, ethnicity, form, formed, historically, language, life, manifest, manifested, people, person, religion, stable, territory | labels: collective
-noun en 1 2: community | words: constituted, especially, historically, interest, not, trait, united | labels: by extension, informal, often, jocular, collective
-noun en 1 1: state; country | words: sovereign | labels: international, legal, metonymically
+noun en 1 2: community | words: constituted, especially, historically, interest, not, trait, united | labels: by extension, informal, often, jocular, collective | last: 2000
+noun en 1 1: state; country | words: sovereign | labels: international, legal, metonymically | last: 2000
 noun en 1 1: people | words: also, federal, federally, indigenous, often, recognition, recognized, state, such, territory | labels: US, Canada
 topics Collectives, Polities
 = natural
@@ -31,36 +31,36 @@ sound en 0 /ˈnæt͡ʃ.(ə.)ɹəl/ |
 sound en 0 /ˈnatʃ(ʊ)rəl/ | Indic
 sound en 0 /ˈnetʃ(ʊ)rəl/ | Indic
 adjective en 0 1: existing in nature
-adjective en 0 2: existing in nature of person or thing; innate not acquired or learned | opposite: aberrant, abnormal, artificial | same: congenital, inborn
-adjective en 0 2: normally associated with particular person or thing; inherently related to nature of thing or creature
-adjective en 0 2: as expected; reasonable normal; naturally arising from given circumstances | opposite: unexpected, weird | same: inevitable, necessary, reasonable, ordinary, typical
-adjective en 0 2: formed by nature; not manufactured or created by artificial processes | same: crude, unprocessed, unrefined
-adjective en 0 2: pertaining to death brought about by disease or | words: accident, age, etc, old, rather, violence
-adjective en 0 2: having innate ability to fill given role or | words: character, display, profession, specified | same: natural-born
-adjective en 0 3: designating standard trigonometric function of angle as opposed | words: logarithmic
+adjective en 0 2: existing in nature of person or thing; innate not acquired or learned | opposite: aberrant, abnormal, artificial | same: congenital, inborn | last: 2000
+adjective en 0 2: normally associated with particular person or thing; inherently related to nature of thing or creature | last: 2000
+adjective en 0 2: as expected; reasonable normal; naturally arising from given circumstances | opposite: unexpected, weird | same: inevitable, necessary, reasonable, ordinary, typical | last: 2000
+adjective en 0 2: formed by nature; not manufactured or created by artificial processes | same: crude, unprocessed, unrefined | last: 2000
+adjective en 0 2: pertaining to death brought about by disease or | words: accident, age, etc, old, rather, violence | last: 2000
+adjective en 0 2: having innate ability to fill given role or | words: character, display, profession, specified | same: natural-born | last: 2000
+adjective en 0 3: designating standard trigonometric function of angle as opposed | words: logarithmic | last: 2000
 adjective en 0 3: closed under submodules direct sums and injective hulls | words: hull, submodule, sum | labels: algebra
-adjective en 0 2: neither sharp nor flat; denoted ♮ | labels: music
-adjective en 0 2: containing artificial or man-made additives; especially containing colourings flavourings or preservatives | words: additive, food | opposite: processed | same: unprocessed
-adjective en 0 2: pertaining to decoration preserves or enhances appearance of; not stained or artificially coloured | words: material, original
-adjective en 0 2: pertaining to fabric still in undyed state or | words: colour
+adjective en 0 2: neither sharp nor flat; denoted ♮ | labels: music | last: 2000
+adjective en 0 2: containing artificial or man-made additives; especially containing colourings flavourings or preservatives | words: additive, food | opposite: processed | same: unprocessed | last: 2000
+adjective en 0 2: pertaining to decoration preserves or enhances appearance of; not stained or artificially coloured | words: material, original | last: 2000
+adjective en 0 2: pertaining to fabric still in undyed state or | words: colour | last: 2000
 adjective en 0 2: pertaining to dice roll before bonuses or penalties | words: applied, been, result | labels: dice
 adjective en 0 2: not having used anabolic steroids or performance-enhancing drugs | words: anabolic steroid | labels: bodybuilding | opposite: enhanced, juiced | same: natty, unjuiced
 adjective en 0 2: uncircumcised; intact | same: foreskinned, uncut
 adjective en 0 2: bidding in intuitive way reflects one's actual hand | words: s | labels: bridge | opposite: artificial, conventional
 adjective en 0 1: pertaining to birth or descent; native
-adjective en 0 2: having given status by virtue of birth | words: authority, especially | same: trueborn
-adjective en 0 2: related genetically but not legally to one's father; born out of wedlock illegitimate | words: s | same: extramarital, misbegotten, spurious
-adjective en 0 2: related by birth; genetically related | same: akin, consanguineous, same-blooded
-noun en 0 1: note | words: accidental, is, longer, modified, not | labels: music
+adjective en 0 2: having given status by virtue of birth | words: authority, especially | same: trueborn | last: 1900
+adjective en 0 2: related genetically but not legally to one's father; born out of wedlock illegitimate | words: s | same: extramarital, misbegotten, spurious | last: 2000
+adjective en 0 2: related by birth; genetically related | same: akin, consanguineous, same-blooded | last: 2000
+noun en 0 1: note | words: accidental, is, longer, modified, not | labels: music | last: 2000
 noun en 0 1: ♮ to | words: indicate, note, such, symbol, used | labels: music
-noun en 0 1: one with an innate talent at or for
-noun en 0 1: white colour; originally | words: almost, brown, fabric, grey, tints, yellow | labels: uncountable
-noun en 0 1: life | words: s | labels: colloquial, chiefly, UK
-noun en 0 1: hairstyle | words: afro-textured, hair, is, not, otherwise, people, straightened, treated | labels: US, colloquial
-noun en 0 1: breast | words: been, has, modified, modify, not, plastic, plastic surgery, surgery | labels: chiefly, in the plural, slang
-noun en 0 1: someone | words: anabolic, anabolic steroid, has, not, performance-enhancing, steroids, substances, used | labels: bodybuilding | same: natty
+noun en 0 1: one with an innate talent at or for | last: 2000
+noun en 0 1: white colour; originally | words: almost, brown, fabric, grey, tints, yellow | labels: uncountable | last: 2000
+noun en 0 1: life | words: s | labels: colloquial, chiefly, UK | last: 1929
+noun en 0 1: hairstyle | words: afro-textured, hair, is, not, otherwise, people, straightened, treated | labels: US, colloquial | last: 2000
+noun en 0 1: breast | words: been, has, modified, modify, not, plastic, plastic surgery, surgery | labels: chiefly, in the plural, slang | last: 2000
+noun en 0 1: someone | words: anabolic, anabolic steroid, has, not, performance-enhancing, steroids, substances, used | labels: bodybuilding | same: natty | last: 2000
 noun en 0 1: roll | words: 11, 7, comeout, dice, score | labels: craps
-noun en 0 1: deal | words: 8, 9, cards, totalling | labels: baccarat
+noun en 0 1: deal | words: 8, 9, cards, totalling | labels: baccarat | last: 1953
 noun en 0 1:  | labels: card games | of: pontoon
 topics Hair, Whites, Yellows
 = nature
@@ -88,9 +88,9 @@ sound en 0 /ˈniɾle/ | Scotland
 sound en 0 /-lɪ/ | Scotland
 sound en 0 /-li/ | Scotland
 sound en 0 /ˈnɛːli/ | East Anglia, near-square
-adverb en 0 1: in close approximation; almost , virtually | same: environ
-adverb en 0 1: with close relation; intimately
-adverb en 0 1: closely in close proximity
+adverb en 0 1: in close approximation; almost , virtually | same: environ | last: 2000
+adverb en 0 1: with close relation; intimately | last: 2000
+adverb en 0 1: closely in close proximity | last: 2000
 adverb en 0 1: stingily | words: stingy
 = necessarily
 sound en 0 /ˈnɛs.ə.sə.ɹɪ.li/ | RP
@@ -98,7 +98,7 @@ sound en 0 /ˈnɛs.ə.sɛɹ.li/ | RP
 sound en 0 /ˌnɛs.əˈsɛɹ.ə.li/ | GA
 sound en 0 /ˌnes.əˈseɹ.ə.li/ | AU
 sound en 0 /ˌnes.əˈseɹ.li/ | AU
-adverb en 0 1: inevitably; of necessity | same: needs
+adverb en 0 1: inevitably; of necessity | same: needs | last: 2000
 = necessary
 sound en 0 /ˈnɛs.ə.sɹi/ | RP
 sound en 0 /ˈnɛs.əˌsɛ.ɹi/ | RP
@@ -116,7 +116,7 @@ sound en 1 [nek] | AU
 sound en 1 [ne̞k] | AU
 sound en 1 [ne̝k] | NZ
 sound en 1 [nɪk] | NZ
-noun en 1 1: part | words: animals, body, connecting, found, head, humans, trunk | labels: anatomy | same: scrag
+noun en 1 1: part | words: animals, body, connecting, found, head, humans, trunk | labels: anatomy | same: scrag | last: 2000
 noun en 1 1: part | words: anatomical, contexts, corresponding
 noun en 1 1: part; , which fits a person's neck | words: dress, etc, person, s, shirt
 noun en 1 1: part | words: bottle, opening, taper, tapered, toward
@@ -129,24 +129,24 @@ noun en 1 1: gorgerin | words: capital | labels: architecture
 noun en 1 1: plug , | words: extinct, filling, lava, solidified, vent, volcanic, volcano | labels: geology
 noun en 1 1: small part | words: chase, gun, muzzle, swell | labels: firearms
 noun en 1 1: life | words: person, s | labels: figurative
-noun en 1 1: fellatio | labels: slang | same: Kirk
+noun en 1 1: fellatio | labels: slang | same: Kirk | last: 2000
 verb en 1 1: hang | words: eliminate, kill, strangle | labels: transitive, slang
 verb en 1 1: intently; canoodle | words: cuddle, kiss | labels: intransitive, informal, chiefly, US | same: make out
-verb en 1 1: drink | words: rapidly, swallow | labels: transitive, slang | same: chug
-verb en 1 1: decrease | words: diameter | labels: intransitive
-noun en 2 1: spirit; nix | words: folklore, germanic, mythology, shapeshifting, water | labels: folklore | same: nis, nix, nixie, nixy
+verb en 1 1: drink | words: rapidly, swallow | labels: transitive, slang | same: chug | last: 2000
+verb en 1 1: decrease | words: diameter | labels: intransitive | last: 2000
+noun en 2 1: spirit; nix | words: folklore, germanic, mythology, shapeshifting, water | labels: folklore | same: nis, nix, nixie, nixy | last: 1876
 topics Mythological creatures, Cuts of meat
 = need
 sound en 0 /niːd/ | 
 sound en 0 [nɪi̯d] | 
 sound en 0 /nid/ | GA, CA
-noun en 1 1: requirement; something | words: needed | labels: countable, uncountable | same: occasion, use
+noun en 1 1: requirement; something | words: needed | labels: countable, uncountable | same: occasion, use | last: 2000
 noun en 1 1: desire or | words: craving, essential, perceived, primal, requirement, satisfaction
 noun en 1 1: lack; poverty; indigence; destitution | words: means, subsistence
-verb en 2 1: to have absolute requirement | with: living, things, water | labels: transitive
-verb en 2 1: want; feel | words: must, strongly | labels: transitive
+verb en 2 1: to have absolute requirement | with: living, things, water | labels: transitive | last: 2000
+verb en 2 1: want; feel | words: must, strongly | labels: transitive | last: 2000
 verb en 2 1: to be obliged or required | labels: modal, chiefly in the negative and interrogative
-verb en 2 1: to be required; to be necessary | labels: intransitive
+verb en 2 1: to be required; to be necessary | labels: intransitive | last: 2000
 topics Emotions
 = nest
 sound en 0 /nɛst/ | 
@@ -157,11 +157,11 @@ noun en 1 2: structure or | words: animal, created, element, elements, modified,
 noun en 1 2: depression , | words: animal, aquatic, eggs, guarding, localized, mound, prepared, spawning, structure | labels: Ichthyology, zoology
 noun en 1 1: cosy residence | words: comfortable, job, situation, snug
 noun en 1 1: retreat , | words: habitual, place, resort
-noun en 1 1: hideout; den | words: bad, frequent, haunt, people
+noun en 1 1: hideout; den | words: bad, frequent, haunt, people | last: 1895
 noun en 1 1: home | words: adult, child, guardian, parent, shares, young
 noun en 1 1: number | words: allowing, award, awarded, bid, bidder, bidding, cards, exchange, fixed, games, hand, highest | labels: cards
 noun en 1 1: position | words: fortified, weapon | labels: military
-noun en 1 1: consisting | words: calls, loops, nested, structure, structures, subroutine, such | labels: computing
+noun en 1 1: consisting | words: calls, loops, nested, structure, structures, subroutine, such | labels: computing | last: 1981
 noun en 1 1: bed; topped or | words: circular, etc, filled, foods, pasta, rice
 noun en 1 1: mass | words: aggregated, isolated, mineral, ore, rock, state, within | labels: geology
 noun en 1 1: collection | words: boxes, cases, graduated, larger, next, size, within
@@ -172,7 +172,7 @@ verb en 2 1: settle | words: home | labels: intransitive
 verb en 2 1: successively | words: fit, inside, neat, neatly, successive | labels: intransitive
 verb en 2 1: place | labels: transitive
 verb en 2 1: place | words: neat, neatly, thing, yet | labels: transitive
-verb en 2 1: hunt | words: birds, contents, nests, usually | labels: intransitive
+verb en 2 1: hunt | words: birds, contents, nests, usually | labels: intransitive | last: 1895
 topics Animal dwellings
 = nests
 noun en 0 1:  | of: nest | form: PLURAL
@@ -183,31 +183,31 @@ sound en 3 /nɛt/ |
 sound en 4 /nɛt/ | 
 noun en 1 1: mesh | words: cord, rope, string
 noun en 1 1: device | words: butterflies, catch, etc, fish, made, mesh, such, used
-noun en 1 1: device | words: generally, made, mesh, such, trap, trapping, used
+noun en 1 1: device | words: generally, made, mesh, such, trap, trapping, used | last: 1983
 noun en 1 1: anything | words: appearance, device, has, such
 noun en 1 1: trap | labels: by extension
 noun en 1 1: set | words: adjoining, along, edge, edges, folded, form, given, joined, outer, polygon, polygons, polyhedron, touch | labels: geometry
 noun en 1 1: system; transport or | words: allowing, communication, etc, interconnect, interconnects, locations, users
 noun en 1 2: conductor | words: component, interconnects, more, terminal, terminals | labels: electronics
-noun en 1 1: framework | words: backed, etc, goal, hockey, lacrosse, mesh, serving, soccer | labels: sports
+noun en 1 1: framework | words: backed, etc, goal, hockey, lacrosse, mesh, serving, soccer | labels: sports | last: 2000
 noun en 1 1: mesh to | words: badminton, court, divide, etc, stretched, tennis, volleyball | labels: sports, tennis
 noun en 1 1: area | words: close, court, divide, mesh, stretched | labels: tennis, by extension
 verb en 1 1: catch | words: means | labels: transitive
 verb en 1 1: catch | words: stratagem, trap | labels: transitive, figuratively
 verb en 1 1: enclose | words: cover
-verb en 1 1: score | words: goal | labels: transitive, football
-verb en 1 1: hit | words: ball | labels: tennis
+verb en 1 1: score | words: goal | labels: transitive, football | last: 2000
+verb en 1 1: hit | words: ball | labels: tennis | last: 2000
 verb en 1 1: form; knit | words: netting, network
-name en 2 1:  | of: Net
+name en 2 1:  | of: Net | last: 2000
 adjective en 3 1: free from extraneous substances; pure; unadulterated; neat
-adjective en 3 1: remaining after expenses or deductions | words: expense | same: clear
+adjective en 3 1: remaining after expenses or deductions | words: expense | same: clear | last: 2000
 adjective en 3 1: final; end
 adverb en 3 1: after expenses or deductions | words: deduction, expense
 noun en 3 1: remaining | words: amount, are, deduction, deductions, expense, expenses, kinds, subtract, subtracted
 verb en 3 1: receive | words: profit | labels: transitive
 verb en 3 1: yield | words: profit | with: scam, netted, criminals | labels: transitive
 verb en 3 1: fully | words: hedge, position
-interjection en 5 1:  | of: nyet
+interjection en 5 1:  | of: nyet | last: 2000
 topics Fishing
 = netting
 sound en 1 /ˈnɛtɪŋ/ | 
@@ -238,12 +238,12 @@ noun en 0 1: terminal or | words: close, conductor, electrical, ground, has, res
 = never
 sound en 0 /ˈnɛv.ə/ | RP
 sound en 0 /ˈnɛv.ɚ/ | GA, CA
-adverb en 0 1: at time; on occasion; in circumstance | words: at no time
-adverb en 0 1: not at time; not on occasion; not previously | words: other
-adverb en 0 1: negative particle | words: absolutely, also, negate, past, simple, tense, used, verbs | labels: colloquial
-verb en 0 1: did; didn't | words: didn, didn't, not, t | labels: Manglish, Singlish, auxiliary | opposite: got, ever
+adverb en 0 1: at time; on occasion; in circumstance | words: at no time | last: 1980
+adverb en 0 1: not at time; not on occasion; not previously | words: other | last: 1601
+adverb en 0 1: negative particle | words: absolutely, also, negate, past, simple, tense, used, verbs | labels: colloquial | last: 1976
+verb en 0 1: did; didn't | words: didn, didn't, not, t | labels: Manglish, Singlish, auxiliary | opposite: got, ever | last: 2000
 interjection en 0 1: statement of defiance
-interjection en 0 1: statement of disbelief or amazement | labels: UK
+interjection en 0 1: statement of disbelief or amazement | labels: UK | last: 1995
 topics Time
 = new
 sound en 0 /n(j)ʉw/ | SSBE
@@ -255,7 +255,7 @@ sound en 0 /njʉː/ | Aus, NZ
 sound en 0 /njʉ/ | Scotland
 sound en 0 /n(j)ʉ/ | Northern Ireland
 sound en 0 /nɪu̯/ | Welsh
-adjective en 0 1: made or created | opposite: ancient, dated, old | same: brand new, recent, neo-, ceno-
+adjective en 0 1: made or created | opposite: ancient, dated, old | same: brand new, recent, neo-, ceno- | last: 2000
 adjective en 0 2: of recent origin; having taken place recently
 adjective en 0 1: recently discovered | words: discover | opposite: dated, old | same: recent
 adjective en 0 1: or later as opposed to former | opposite: former, old | same: current
@@ -263,7 +263,7 @@ adjective en 0 1: used to distinguish something established more recently named 
 adjective en 0 1: in original condition; pristine; not previously worn or used | opposite: old, used, worn | same: brand new, brand spanking new, mint, pristine
 adjective en 0 1: refreshed reinvigorated reformed | words: reform, refresh, reinvigorate | opposite: old | same: born-again, reformed, refreshed, reinvigorated, revived
 adjective en 0 1: newborn | opposite: old | same: newborn, young
-adjective en 0 1: unfamiliar or not previously known | words: know | opposite: familiar, old | same: strange, unfamiliar
+adjective en 0 1: unfamiliar or not previously known | words: know | opposite: familiar, old | same: strange, unfamiliar | last: 2000
 adjective en 0 1: recently arrived or appeared | words: appear, arrive | opposite: established | same: novel, singular
 adjective en 0 1: inexperienced or unaccustomed at task | opposite: accustomed, experienced, expert | same: brand new, green
 adjective en 0 1: of period of time next; about to begin or recently begun | words: period of time
@@ -271,16 +271,16 @@ adverb en 0 1:  | words: composition, especially | of: newly | same: freshly
 adverb en 0 1: as new; from scratch | words: from scratch
 noun en 0 1: things | words: are | labels: with the, invariable plural only
 noun en 0 1: lager | words: bottom-fermentation, brewed, light-coloured, method, typically | labels: AU, uncountable | opposite: old
-noun en 0 1: cadet | words: embark, embarked, has, just, naval, training | labels: UK, naval, slang, countable
+noun en 0 1: cadet | words: embark, embarked, has, just, naval, training | labels: UK, naval, slang, countable | last: 1956
 verb en 0 1:  | labels: programming | of: new up
 topics Beer
 = newline
-noun en 0 1: character or; code or | words: control, control code, denote, end, escape, escape sequence, indicates, language, line, next, programming, programming language, sequence, text, transition, used | labels: computing
+noun en 0 1: character or; code or | words: control, control code, denote, end, escape, escape sequence, indicates, language, line, next, programming, programming language, sequence, text, transition, used | labels: computing | last: 2000
 = next
 sound en 0 /nɛkst/ | 
 adjective en 0 1: nearest in place or position having nothing similar; adjoining | words: intervening | opposite: previous
-adjective en 0 1: nearest in order succession or rank; immediately following in order | words: preceding, sometimes
-adjective en 0 1: nearest in relationship | labels: chiefly, law
+adjective en 0 1: nearest in order succession or rank; immediately following in order | words: preceding, sometimes | last: 1945
+adjective en 0 1: nearest in relationship | labels: chiefly, law | last: 1874
 determiner en 0 1:  | words: current, denotes, following, immediately, recent
 determiner en 0 1:  | words: closest, days, future, instance, is, refer, sometimes, soon, specifically, thought, very, week | labels: of days of the week or months of the year
 adverb en 0 1: in time place rank or sequence closest or | words: following | opposite: previously
@@ -304,17 +304,17 @@ sound en 0 /nɒɪ̯t/ | AU, NZ
 sound en 0 [nɒ̈ɪ̯t] | AU, NZ
 sound en 0 /niːt/ | Northumbria
 sound en 0 [nɪi̯t] | Northumbria
-noun en 0 1: time | words: dark, horizon, is, sky, sun | labels: countable
+noun en 0 1: time | words: dark, horizon, is, sky, sun | labels: countable | last: 2000
 noun en 0 1: period | words: 18, astronomical, astronomical twilight, beginning, darkness, degrees, end, evening, horizon, is, morning, sun, twilight | labels: astronomy, countable | opposite: day, brightness, daylight, light
 noun en 0 1: period | words: 30, beginning, defined, ending, legal, minutes, often, sunrise, sunset, system, time | labels: legal, countable
-noun en 0 1: evening | words: activity, particular, spent | labels: countable
+noun en 0 1: evening | words: activity, particular, spent | labels: countable | last: 2000
 noun en 0 1: day | words: least | labels: countable
 noun en 0 1: nightfall | labels: uncountable
 noun en 0 1: darkness | words: being, due, nighttime | labels: uncountable
 noun en 0 1: blue colour | words: dark, midnight, midnight blue | labels: uncountable
 noun en 0 1: worth | words: competitions, game, generally, s | labels: sports, colloquial
 interjection en 0 1:  | of: good night
-verb en 0 1: spend (place) | words: overnight | labels: intransitive
+verb en 0 1: spend (place) | words: overnight | labels: intransitive | last: 1885
 topics Night, Time, Times of day
 = nighttime
 sound en 0 /ˈnaɪtˌtaɪm/ | 
@@ -325,21 +325,21 @@ adjective en 0 1: happening during night | opposite: daytime, diurnal
 topics Night, Time, Times of day
 = no longer
 sound en 0 /noʊ ˈlɑŋɡɚ/ | US, CA
-adverb en 0 1: no more | words: no more
+adverb en 0 1: no more | words: no more | last: 2000
 = noise
 sound en 0 /ˈnoɪ̯z/ | 
 sound en 0 /ˈnɔɪ̯z/ | 
 noun en 0 1: sounds , | words: sound, unpleasant, unwanted, usually, various | labels: uncountable
 noun en 0 1: sound
-noun en 0 1: sound or | words: fluctuation, fluctuations, generated, random, signal
-noun en 0 1: part | words: clarity, data, desired, output, precision, quality, reduces, signal | labels: technology
+noun en 0 1: sound or | words: fluctuation, fluctuations, generated, random, signal | last: 1909
+noun en 0 1: part | words: clarity, data, desired, output, precision, quality, reduces, signal | labels: technology | last: 2000
 noun en 0 1: variation or | words: deviation, fluctuations, generated, random | labels: statistics
-noun en 0 1: fuss or; activity | words: bustle, unwanted, useless | labels: figurative, by extension
+noun en 0 1: fuss or; activity | words: bustle, unwanted, useless | labels: figurative, by extension | last: 2000
 noun en 0 1: level | words: among, cells, expression, gene, identical, measured, population, regardless, source, supposedly, variation, within | labels: genetics
 noun en 0 1: rumour or | words: complaint
-noun en 0 1: speech | words: attitude, is, opinion, suggestive | labels: informal
+noun en 0 1: speech | words: attitude, is, opinion, suggestive | labels: informal | last: 2000
 noun en 0 1: genre | words: also, art, art rock, influenced, music, non-musical, rock, rock music, sounds, static, uses | labels: music
-verb en 0 1: to make noise; sound | labels: intransitive
+verb en 0 1: to make noise; sound | labels: intransitive | last: 1873
 verb en 0 1: spread; spread | words: gossip, news, rumor | labels: transitive
 topics Sound
 = nominative
@@ -347,12 +347,12 @@ sound en 0 /ˈnɑm(ɪ)nətɪv/ |
 sound en 0 /ˈnɒm(ɪ)nətɪv/ | 
 adjective en 0 1: giving name; naming; designating
 adjective en 0 1: being in case or form of noun which | words: finite, finite verb, stands, subject, verb | labels: grammar
-adjective en 0 1: making selection or nomination; choosing | words: choose
+adjective en 0 1: making selection or nomination; choosing | words: choose | last: 2000
 noun en 0 1: case | words: nominative case
 noun en 0 1: noun | words: case
 topics Grammatical cases
 = nonmetallic
-adjective en 1 1: not metallic
+adjective en 1 1: not metallic | last: 2000
 adjective en 2 1: of relating to or having properties of nonmetal | labels: chemistry
 = normal
 sound en 0 /ˈnɔː.məl/ | RP
@@ -397,9 +397,9 @@ sound en 0 /ˈnɔː.mə.li/ | RP
 sound en 0 /ˈnɔɹ.mə.li/ | GenAm, Canada
 sound en 0 /ˈnɔ.mə.li/ | dialects of the US
 sound en 0 /ˈnoː.mə.li/ | AU, NZ
-adverb en 0 1: under normal conditions or circumstances; usually; most of the time | words: circumstance, condition
+adverb en 0 1: under normal conditions or circumstances; usually; most of the time | words: circumstance, condition | last: 2000
 adverb en 0 1: in expected or customary manner | words: expect
-adverb en 0 1: to usual or customary extent or degree
+adverb en 0 1: to usual or customary extent or degree | last: 1984
 adverb en 0 1: in manner of variable with Gaussian distribution | labels: mathematics, statistics
 = north
 sound en 0 /nɔːθ/ | RP
@@ -412,14 +412,14 @@ sound en 0 /nɔ(ː)ɹθ/ | non-horse-hoarse, rhotic
 noun en 0 1: pole to | words: 0°, celestial, direction, east, facing, invariable, invariable plane, left-hand, lying, northern, object, plane, side, specifically, towards | opposite: south
 noun en 0 1: up or | words: direction, positive
 noun en 0 1: positive or | words: earth, geographic, is, magnet, magnetic, north pole, pole, properties, s, seeks, south | labels: physics
-noun en 0 1:  | of: North
-noun en 0 1: in a church; direction to | words: altar, facing, left-hand, person, side | labels: ecclesiastical
+noun en 0 1:  | of: North | last: 2000
+noun en 0 1: in a church; direction to | words: altar, facing, left-hand, person, side | labels: ecclesiastical | last: 2000
 adjective en 0 1: of or pertaining to north; northern | opposite: south, austral, meridional
-adjective en 0 1: toward north; northward
+adjective en 0 1: toward north; northward | last: 1987
 adjective en 0 1: of wind from north | labels: meteorology
-adjective en 0 1: pertaining to part of corridor used by northbound | words: traffic
-adjective en 0 1: designating or situated in liturgical north | words: altar, church, direction, facing, left-hand, person, side | labels: ecclesiastical
-adjective en 0 1: more or greater than | labels: colloquial
+adjective en 0 1: pertaining to part of corridor used by northbound | words: traffic | last: 2000
+adjective en 0 1: designating or situated in liturgical north | words: altar, church, direction, facing, left-hand, person, side | labels: ecclesiastical | last: 2000
+adjective en 0 1: more or greater than | labels: colloquial | last: 2000
 adverb en 0 1: toward north; northward; northerly | opposite: south
 topics Compass points
 = nose
@@ -433,23 +433,23 @@ sound en 0 /nəʉ̯z/ | AU
 sound en 0 /nɐʉ̯z/ | NZ
 noun en 0 1: protuberance | words: are, breathe, face, housing, nostrils, smell, used
 noun en 0 1: snout , | words: animal
-noun en 0 1: tip | words: object
+noun en 0 1: tip | words: object | last: 1932
 noun en 0 1: bulge | words: adjacent, fits, hole, jigsaw, jigsaw puzzle, piece, puzzle, side
 noun en 0 1: nose , | words: close, distance, finish, horse, horses, horse’s, indicate, length, race, used, very | labels: horse racing
-noun en 0 1: perfumer | labels: perfumery
-noun en 0 1: sense | words: smell
+noun en 0 1: perfumer | labels: perfumery | last: 2000
+noun en 0 1: sense | words: smell | last: 1700
 noun en 0 1: bouquet , | words: especially, smell, wine | labels: idiomatic
 noun en 0 1: skill | words: bouquet, recognising
 noun en 0 1: skill | words: finding, information | labels: by extension
 noun en 0 1: action | words: nosing, sense, snoop | labels: idiomatic, also followed by around or about
 noun en 0 1: projection | words: cornice, downward | labels: architecture | same: drip
-noun en 0 1: informer | labels: slang | same: nark
-verb en 0 1: move | words: advancing, cautiously, end, front | with: ship, nosed, through | labels: intransitive
+noun en 0 1: informer | labels: slang | same: nark | last: 1846
+verb en 0 1: move | words: advancing, cautiously, end, front | with: ship, nosed, through | labels: intransitive | last: 2000
 verb en 0 1: snoop | labels: intransitive, idiomatic, also followed by around or about, in which case, ambitransitive
-verb en 0 1: detect | words: as if, smell | labels: transitive
+verb en 0 1: detect | words: as if, smell | labels: transitive | last: 2000
 verb en 0 1: push; nuzzle | words: s | labels: transitive
 verb en 0 1: defeat (race) | words: contest, margin, narrow, out, sometimes | labels: transitive
-verb en 0 1: utter; pronounce | words: manner, nasal, twang | with: prayer | labels: transitive
+verb en 0 1: utter; pronounce | words: manner, nasal, twang | with: prayer | labels: transitive | last: 1635
 verb en 0 1: furnish | with: stair, tread | labels: transitive
 verb en 0 1: confront | words: closely, face, opposite | labels: transitive
 verb en 0 1: dive; nosedive | words: angle, down, steep | labels: intransitive, aviation
@@ -505,9 +505,9 @@ sound en 0 /nʌʊn/ | CA, dialectal
 sound en 0 [nəu̯n] | CA, dialectal
 sound en 0 /næʊn/ | AU
 sound en 0 [næɔ̯n] | AU
-noun en 0 1: word; parts | words: animal, basic, english, functions, idea, including, languages, name, object, person, phenomenon, place, quality, set, specific, speech, substance, such, thing | labels: grammar, narrowly
-noun en 0 1: interface to | words: action, applied, certain, e, is, object, transformation, user, user interface, verb, within | labels: computing
-verb en 0 1: convert | words: word | labels: transitive
+noun en 0 1: word; parts | words: animal, basic, english, functions, idea, including, languages, name, object, person, phenomenon, place, quality, set, specific, speech, substance, such, thing | labels: grammar, narrowly | last: 2000
+noun en 0 1: interface to | words: action, applied, certain, e, is, object, transformation, user, user interface, verb, within | labels: computing | last: 2000
+verb en 0 1: convert | words: word | labels: transitive | last: 2000
 topics Parts of speech
 = now
 sound en 0 /ˈnaʊ̯/ | RP, GA, CA
@@ -517,10 +517,10 @@ sound en 0 /nuː/ | Northumbrian
 sound en 0 /ˈnɛ̈ʊ̯/ | Standard Irish, Dublin
 sound en 0 /ˈnɐʊ̯/ | Cork, Munster
 sound en 0 /ˈnɐʏ̯/ | Northern Ireland
-adjective en 1 1: present; current
-adjective en 1 1: fashionable; popular; up to date; current | words: up to date | labels: informal
+adjective en 1 1: present; current | last: 2000
+adjective en 1 1: fashionable; popular; up to date; current | words: up to date | labels: informal | last: 2000
 adverb en 1 1: at present time
-adverb en 1 1: used to introduce point qualification of what has | words: been, previously, rebuke, remonstration, said | labels: sentence adverb
+adverb en 1 1: used to introduce point qualification of what has | words: been, previously, rebuke, remonstration, said | labels: sentence adverb | last: 1949
 adverb en 1 1: differently from immediate past; differently from more remote past or possible future; differently from times
 adverb en 1 1: at time reached within narration
 adverb en 1 1: used to indicate context of urgency
@@ -531,13 +531,13 @@ conjunction en 1 1:  | words: because, fact, in light of, light, since | labels:
 interjection en 1 1: indicates signal to begin
 noun en 1 1: time | words: present | labels: uncountable
 noun en 1 1: state | words: attention, future, not, past, paying | labels: often, with the | same: here and now
-noun en 1 1: instant | words: particular, perceived, phenomenology, time | labels: countable, chiefly, in, phenomenology
+noun en 1 1: instant | words: particular, perceived, phenomenology, time | labels: countable, chiefly, in, phenomenology | last: 1982
 verb en 2 1:  | of: know
 topics Present, Time
 = nowadays
 sound en 0 /ˈnaʊ.ə.deɪz/ | RP, GA
 sound en 0 /ˈnuː.ə.deɪz/ | Northumbrian
-adverb en 0 1: at present time; in current era
+adverb en 0 1: at present time; in current era | last: 2000
 topics Present
 = numb
 sound en 0 /nʌm/ | 
@@ -559,28 +559,28 @@ sound en 2 /ˈnʌmə/ |
 sound en 2 /ˈnʌmɚ/ | 
 sound en 3 /ˈnʌmə/ | 
 sound en 3 /ˈnʌmɚ/ | 
-noun en 1 1: things | words: countable, quantity
+noun en 1 1: things | words: countable, quantity | last: 2000
 noun en 1 1: entity to | words: abstract, describe, quantity, used | labels: countable
-noun en 1 1: numeral; symbol | words: integer, non-negative | labels: countable | same: scalar, rime
+noun en 1 1: numeral; symbol | words: integer, non-negative | labels: countable | same: scalar, rime | last: 2000
 noun en 1 1: element; numbers | words: complex, complex number, etc, extensions, hypercomplex, hypercomplex numbers, integer, integers, natural, natural number, rational, rational number, real, real number, sets, sometimes, such | labels: countable, mathematics
 noun en 1 1: position; abbreviations; no or No; , no or no | words: attributive, case, indicating, list, numeral, sequence, sometimes, superscript, written | labels: Followed by a numeral; used attributively
 noun en 1 1: sequence | words: automobiles, digit, digits, items, letter, letters, people, register, used, various
-noun en 1 1: number | words: telephone, telephone number | labels: countable, informal
+noun en 1 1: number | words: telephone, telephone number | labels: countable, informal | last: 2000
 noun en 1 1: word | words: being, dual, inflection, phrase, plural, shown, singular, state | labels: grammar
 noun en 1 1: performance; especially , | words: dance, larger, routine, show, single, song, within | labels: countable
-noun en 1 1: group | words: people | labels: no plural, formal
-noun en 1 1: person | labels: countable, informal
-noun en 1 1: outfit , | words: particularly, stylish | labels: countable, informal
-noun en 1 1: cigarette ,; also , | words: bought, dealer, joint, marijuana, quantity | labels: slang, chiefly, US
-noun en 1 1: large amount; preponderance | words: contrast, numerical, smaller
+noun en 1 1: group | words: people | labels: no plural, formal | last: 2000
+noun en 1 1: person | labels: countable, informal | last: 2000
+noun en 1 1: outfit , | words: particularly, stylish | labels: countable, informal | last: 2000
+noun en 1 1: cigarette ,; also , | words: bought, dealer, joint, marijuana, quantity | labels: slang, chiefly, US | last: 2000
+noun en 1 1: large amount; preponderance | words: contrast, numerical, smaller | last: 1980
 noun en 1 1: activity; assignment; job | words: cushy, cushy number
-verb en 1 1: total; amount | words: count | labels: intransitive
-verb en 1 1: limit; reckon | words: certain, fate | labels: transitive, passive
-verb en 1 1: label; assign | words: items, numbers | labels: transitive
-verb en 1 1: call (people) | words: assign, call out, counting, dividing, either, groups, numbers, off, out, sake, series, usually | labels: transitive, with off
-verb en 1 1: enumerate | words: assigning, especially, list, numbers, off | labels: transitive, with off
-verb en 1 1: classify (things) | words: among, group, include | labels: transitive, usually with among
-verb en 1 1: to be classified or included (things) | words: among, category, certain, group | labels: intransitive, usually with among
+verb en 1 1: total; amount | words: count | labels: intransitive | last: 1977
+verb en 1 1: limit; reckon | words: certain, fate | labels: transitive, passive | last: 2000
+verb en 1 1: label; assign | words: items, numbers | labels: transitive | last: 2000
+verb en 1 1: call (people) | words: assign, call out, counting, dividing, either, groups, numbers, off, out, sake, series, usually | labels: transitive, with off | last: 2000
+verb en 1 1: enumerate | words: assigning, especially, list, numbers, off | labels: transitive, with off | last: 2000
+verb en 1 1: classify (things) | words: among, group, include | labels: transitive, usually with among | last: 2000
+verb en 1 1: to be classified or included (things) | words: among, category, certain, group | labels: intransitive, usually with among | last: 2000
 adjective en 2 1:  | of: numb | form: COMPARATIVE
 noun en 3 1: something | words: numbs
 topics Arithmetic, Parts of speech
@@ -598,4 +598,4 @@ topics Hebrew letter names, Phoenician letter names, Arabic letter names, Monast
 = nutritive
 sound en 0 /ˈnjuːtɹətɪv/ | UK
 adjective en 0 1: of or pertaining to nutrition | opposite: nonnutritive
-adjective en 0 1: nourishing providing nutrition
+adjective en 0 1: nourishing providing nutrition | last: 2000

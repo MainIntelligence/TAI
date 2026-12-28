@@ -1751,9 +1751,20 @@ DONE 2026-12-27 WITHOUT WORDNET (docs/superpowers/specs/2026-12-27-without-wordn
 - [x] what a verb is usually said with tells its meaning (batting an eye); what a clue tells is by how few pages say it
 - [x] WordNet.h, wordnet.fix, -wordnet, -correct, -definition, -alone removed
 - PROBLEM: what a definition teaches besides its kind isn't on its own page: read back, only kind, clues, opposites and synonyms are there
-- PROBLEM: still odd: idea (an archetype), craft (a power), land, boundary, shape, feature, form, matter, a steak (a thing; food only when told)
+- PROBLEM: still odd: land, boundary, shape, feature, form, matter
 - PROBLEM: what a word was heard with goes when it's forgotten, and is learned again only by hearing it
 - PROBLEM: a few things everyone knows (a wolf eats meat, a brick is of clay) are still written by hand (Data/dictionary/plain.txt), until articles are read
 - PROBLEM: does John have a dog? after he sold it; this morning isn't a word of change; the food on the plate is said in the plate
 - PROBLEM: the language learner is easily tipped: seven unseen sentences (Inuktitut 5, Swahili 2) went wrong when one-word lessons were read rightly, the whole courses scoring the same
+
+DONE 2026-12-28 MEANINGS BY THEIR LABELS (TAI.h Weighed, Studied, Where; Source.h WHEN IT'S SAID; Data/sources/Wiktionary.txt)
+- [x] a meaning of a subject no one's talking of tells against it, the first there is too (philosophy's idea); not when the subject is only the field that
+     studies such things (zoology's fly, meteorology's rain: the dictionary's studies) or it's of people, animals, things that can be touched
+- [x] the one that says it's the general one (more generally, any thought) comes before
+- [x] how old a meaning is: the dates given with it and the years of its quotes, kept in its own dictionary (last); an old one still quoted costs less
+- [x] obsolete in the general sense: not said of the sorts under it (Wiktionary.txt alone)
+- [x] a definition's next part, when the first leads nowhere (beefsteak; a slice of beef): steak is beef, a meat, a food. By what's kept only
+- [x] a sort of a meaning needs more than a trace to be meant rather than it (beef: any part of a cow)
+- PROBLEM: the craft landed on the water: a skill still (called a power); that only what can be touched lands, or is bought (she bought a craft: a trade), isn't known
+- PROBLEM: which subjects are only the field that studies such things is written in the dictionary (studies)
 - next: stage 5, facts from Simple Wikipedia's articles; then stage 6, the loop looks things up

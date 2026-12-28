@@ -127,9 +127,15 @@ struct Gist {
   //Is it a verb as the dictionary has it? A dance: likely a noun it hasn't
   static bool Doing(const std::string& w) { std::string b; return !Nodes(w, CORE(action), b).empty() && b == Low(w); }
 
+  //More generally, any thought: how many words come before what it means, when they say it's the general one (grammar.txt definition-general)
+  static int General(const std::vector<std::string>& ws) {
+    for (int i = 0; i + 2 < (int)ws.size() && i < 2; i++) { if (lex.InRole("definition-general", Low(ws[i])) && ws[i + 1] == ",") { return i + 2; } }
+    return 0;
+  }
   static Gist Of(const std::string& text, uint32_t branch, const std::set<std::string>& nots = {}) {
     Gist h;
-    const std::vector<std::string> ws = Words(text, branch == CORE(action));
+    std::vector<std::string> ws = Words(text, branch == CORE(action));
+    ws.erase(ws.begin(), ws.begin() + General(ws));
     if (branch == CORE(noun)) { h.Noun(ws, nots); }
     else if (branch == CORE(action)) { h.Verb(ws, nots); }
     else { h.Quality(ws, branch, nots); }

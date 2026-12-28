@@ -822,6 +822,159 @@
       }
      }
     ]
+   },
+   {
+    "pageid": 65,
+    "ns": 0,
+    "title": "quave",
+    "revisions": [
+     {
+      "revid": 165,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# {{lb|en|philosophy}} A [[sound]].\n# A [[word]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 66,
+    "ns": 0,
+    "title": "skell",
+    "revisions": [
+     {
+      "revid": 166,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# {{lb|en|philosophy}} A small [[animal]].\n# A [[word]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 67,
+    "ns": 0,
+    "title": "morl",
+    "revisions": [
+     {
+      "revid": 167,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# {{lb|en|obsolete}} A [[tool]].\n#* {{quote-book|en|year=1526|passage=x}}\n# A small [[animal]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 68,
+    "ns": 0,
+    "title": "brund",
+    "revisions": [
+     {
+      "revid": 168,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# {{lb|en|obsolete in the general sense}} A [[tool]].\n## A small [[animal]].\n# {{lb|en|slang}} A sweet [[food]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 69,
+    "ns": 0,
+    "title": "fenk",
+    "revisions": [
+     {
+      "revid": 169,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# A [[tool]].\n#* {{quote-book|en|year=1540|passage=x}}\n# A small [[animal]].\n#* {{quote-book|en|date=May 3, 1990|passage=x}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 70,
+    "ns": 0,
+    "title": "dreth",
+    "revisions": [
+     {
+      "revid": 170,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# A [[sound]].\n# More generally, any [[word]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 71,
+    "ns": 0,
+    "title": "yusk",
+    "revisions": [
+     {
+      "revid": 171,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# [[yuskel|Yuskel]]; a slice of [[bread]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 72,
+    "ns": 0,
+    "title": "yuskel",
+    "revisions": [
+     {
+      "revid": 172,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# A [[yuskeling]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 73,
+    "ns": 0,
+    "title": "yuskeling",
+    "revisions": [
+     {
+      "revid": 173,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# A [[thing]].\n"
+       }
+      }
+     }
+    ]
    }
   ]
  }

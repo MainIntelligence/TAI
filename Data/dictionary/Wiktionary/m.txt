@@ -13,7 +13,7 @@ verb en 0 1: to make by machinery
 verb en 0 1: shape; shape | words: finish, machine-controlled, machinery, metal-cutting, subtractively, toolpaths
 topics Genitalia
 = machine language
-noun en 0 1: set; generated | words: assembler, assembly, assembly language, compiler, computer, designed, execute, high-level, high-level language, instruction, instructions, interpreter, is, language, particular | labels: programming
+noun en 0 1: set; generated | words: assembler, assembly, assembly language, compiler, computer, designed, execute, high-level, high-level language, instruction, instructions, interpreter, is, language, particular | labels: programming | last: 1986
 = madam
 sound en 0 /ˈmædəm/ | 
 sound en 0 [ˈmædəm] | 
@@ -22,11 +22,11 @@ sound en 0 /mɐˈdam/ | Philippines, colloquial or nonstandard
 sound en 0 [mɐˈdam] | Philippines, colloquial or nonstandard
 sound en 0 /ˈmeɪdəm/ | obsolete
 sound en 0 [ˈmeɪdəm] | obsolete
-noun en 0 1: form of address | words: lady, polite, woman | same: Mdm
+noun en 0 1: form of address | words: lady, polite, woman | same: Mdm | last: 2000
 noun en 0 1: mistress | words: household | same: dame, woman, lady, matron, mistress
 noun en 0 1: quarrelsome girl | words: conceited | labels: colloquial
 noun en 0 1: woman | words: brothel, clients, finding, important, particularly, prostitutes, rich, runs, specializes | labels: slang | same: abbess, bawd, lady abbess, nookie-bookie, whoremistress, brothelkeeper
-verb en 0 1: address | labels: transitive
+verb en 0 1: address | labels: transitive | last: 2000
 topics Prostitution, Female people
 = made
 sound en 0 /meɪd/ | RP, GA
@@ -44,20 +44,20 @@ topics Dipterans
 sound en 0 /ˈmæd͡ʒɪk/ | RP, GA, AU
 sound en 0 /ˈmad͡ʒɪk/ | SSB, Northern England, Scotland, Wales
 sound en 0 /ˈmɛd͡ʒək/ | NZ
-noun en 0 1: application | words: actions, based, beings, benefit, especially, force, forces, knowledge, manipulate, natural, occult, order, ritual, rituals, subdue, supernatural | same: dwimmer, spellcraft, thaumaturgy, witchcraft, wizardry
+noun en 0 1: application | words: actions, based, beings, benefit, especially, force, forces, knowledge, manipulate, natural, occult, order, ritual, rituals, subdue, supernatural | same: dwimmer, spellcraft, thaumaturgy, witchcraft, wizardry | last: 2000
 noun en 0 2: forces | words: are, drawn, ritual, such, supernatural
 noun en 0 2: ability to | words: cast, spell | labels: gaming, countable
-noun en 0 1: something; enchanting; skill | words: especially, exceptional, fully, not, producing, quality, remarkable, results, successful, understood
-noun en 0 2: complicated or | words: code, esoteric, expected, generally, is, not, understood | labels: computing, slang
+noun en 0 1: something; enchanting; skill | words: especially, exceptional, fully, not, producing, quality, remarkable, results, successful, understood | last: 2000
+noun en 0 2: complicated or | words: code, esoteric, expected, generally, is, not, understood | labels: computing, slang | last: 2000
 noun en 0 1: art or | words: appearance, conjuring, entertainment, illusions, performing, phenomena, powers, practice, supernatural, tricks | labels: entertainment | same: illusionism, legerdemain, sleight of hand
-noun en 0 2: trick or | words: conjuring, illusion, such | labels: countable, entertainment
-adjective en 0 1: having supernatural talents properties or qualities attributed to | words: talent | same: magical
-adjective en 0 1: producing extraordinary results as though through use of | same: wonderful, amazing
-adjective en 0 1: pertaining to conjuring tricks or illusions performed for | words: entertainment, etc | same: magical
-adjective en 0 1: great; excellent | labels: colloquial
-adjective en 0 1: describing of nucleons in particularly stable isotopic nucleus; 2 8 20 28 50 82 126 and | words: 184, nucleon, number | labels: physics
-adjective en 0 1: being literal or string value with meaning or | words: constant, context, defined, not, number, variable | labels: programming
-verb en 0 1: produce | words: transform | labels: transitive | same: conjure up, magic up
+noun en 0 2: trick or | words: conjuring, illusion, such | labels: countable, entertainment | last: 2000
+adjective en 0 1: having supernatural talents properties or qualities attributed to | words: talent | same: magical | last: 2000
+adjective en 0 1: producing extraordinary results as though through use of | same: wonderful, amazing | last: 2000
+adjective en 0 1: pertaining to conjuring tricks or illusions performed for | words: entertainment, etc | same: magical | last: 2000
+adjective en 0 1: great; excellent | labels: colloquial | last: 2000
+adjective en 0 1: describing of nucleons in particularly stable isotopic nucleus; 2 8 20 28 50 82 126 and | words: 184, nucleon, number | labels: physics | last: 2000
+adjective en 0 1: being literal or string value with meaning or | words: constant, context, defined, not, number, variable | labels: programming | last: 2000
+verb en 0 1: produce | words: transform | labels: transitive | same: conjure up, magic up | last: 2000
 topics Fantasy, Fictional abilities, Occult
 = magnificent
 sound en 0 /mæɡˈnɪfəsənt/ | 
@@ -66,19 +66,19 @@ adjective en 0 1: grand or noble in action
 adjective en 0 1: exceptional for kind
 = main
 sound en 0 /meɪn/ | 
-adjective en 1 1: of chief or leading importance; prime principal
-adjective en 1 1: chief important or principal in extent size or; consisting of largest part | words: strength | same: largest
+adjective en 1 1: of chief or leading importance; prime principal | last: 2000
+adjective en 1 1: chief important or principal in extent size or; consisting of largest part | words: strength | same: largest | last: 2000
 adjective en 1 1: belonging to or connected with principal mast in | words: vessel | labels: nautical
-adjective en 1 1: extraordinary exceptional | labels: Appalachia
+adjective en 1 1: extraordinary exceptional | labels: Appalachia | last: 1991
 verb en 1 1:  | labels: transitive, slang | of: mainline
-verb en 1 1: mainly | words: character, equipment, game, play, side, specific | labels: transitive, gaming
-noun en 2 1: that which is chief or principal; chief or; bulk , | words: greater, gross, part, portion | labels: not in generic modern use
+verb en 1 1: mainly | words: character, equipment, game, play, side, specific | labels: transitive, gaming | last: 2000
+noun en 2 1: that which is chief or principal; chief or; bulk , | words: greater, gross, part, portion | labels: not in generic modern use | last: 1803
 noun en 2 2: character | words: can, game, more, play, primary, video, video game | labels: video gaming, not in generic modern use | opposite: alt
 noun en 2 2: account | labels: Internet slang, not in generic modern use | opposite: alt
-noun en 2 1: large cable or | words: area, building, electric, electric main, pipe, providing, service, such, utility, water, water main
+noun en 2 1: large cable or | words: area, building, electric, electric main, pipe, providing, service, such, utility, water, water main | last: 2000
 noun en 2 1:  | labels: informal | of: main course
-noun en 2 1: high seas | words: high seas | labels: now, poetic
-noun en 2 1:  | labels: nautical | of: mainsail
+noun en 2 1: high seas | words: high seas | labels: now, poetic | last: 2000
+noun en 2 1:  | labels: nautical | of: mainsail | last: 2000
 noun en 3 1: shovel | words: banker, coin, coins, s
 topics Foods
 = maintained
@@ -92,57 +92,57 @@ sound en 0 [meːk] | CA, MLE
 sound en 0 /mɛk/ | Northumbrian
 sound en 0 /mæk/ | Wearside
 verb en 1 1: create | labels: transitive
-verb en 1 2: build | words: construct, originate, produce | labels: transitive | same: fabricate
+verb en 1 2: build | words: construct, originate, produce | labels: transitive | same: fabricate | last: 2000
 verb en 1 2: write | words: compose | labels: transitive
-verb en 1 2: to bring about; effect | words: action, bring about, means, produce | with: war | labels: transitive
+verb en 1 2: to bring about; effect | words: action, bring about, means, produce | with: war | labels: transitive | last: 2000
 verb en 1 2: create | words: especially, nothing, universe | with: god, earth | labels: religious, transitive
 verb en 1 2: prepare (food); cook (food) | labels: transitive
 verb en 1 1: behave | words: act | labels: intransitive, now mostly, colloquial
 verb en 1 1: tend; contribute; to have effect | words: against | labels: intransitive
-verb en 1 1: constitute | with: cute, third
+verb en 1 1: constitute | with: cute, third | last: 2000
 verb en 1 1: add | words: add up to, sum, up | labels: transitive
 verb en 1 1: interpret | with: time | labels: transitive, construed with of, typically interrogative
 verb en 1 1: to bring into success | with: company | labels: transitive, usually stressed
-verb en 1 1: to cause to be | with: citizens, objections, did, scotch, will | labels: ditransitive, second object is an adjective or participle | same: render
+verb en 1 1: to cause to be | with: citizens, objections, did, scotch, will | labels: ditransitive, second object is an adjective or participle | same: render | last: 2000
 verb en 1 1: to cause to appear to; represent
 verb en 1 1: cause; compel | labels: ditransitive, second object is a verb
 verb en 1 1: force | with: don’t, let | labels: ditransitive, second object is a verb, can be stressed for emphasis or clarity
 verb en 1 1: indicate | words: suggest | labels: ditransitive, of a fact
 verb en 1 1: cover | words: bedclothes, neat, neatly | labels: transitive, of a bed
-verb en 1 1: recognise | words: identify, spot | labels: transitive, US, slang, crime, law enforcement | same: twig, notice
+verb en 1 1: recognise | words: identify, spot | labels: transitive, US, slang, crime, law enforcement | same: twig, notice | last: 1939
 verb en 1 1: arrive | words: certain, destination, time, usually | labels: transitive, colloquial
-verb en 1 1: proceed | words: direction | labels: intransitive, colloquial
-verb en 1 1: cover | words: distance, given, travelling | labels: transitive
-verb en 1 1: move | words: speed | labels: transitive
-verb en 1 1: appoint; name
-verb en 1 1: induct (man) | words: made, made man, mafia, organization, similar | labels: transitive, slang
-verb en 1 1: defecate | words: urinate | labels: intransitive, colloquial, euphemistic
-verb en 1 1: earn (money) | words: gain, membership, points, status | labels: transitive
-verb en 1 1: achieve; appear | words: coverage | labels: transitive
-verb en 1 1: pay | words: chiefly, cover, expense, expressions, inability, used | labels: transitive
+verb en 1 1: proceed | words: direction | labels: intransitive, colloquial | last: 1942
+verb en 1 1: cover | words: distance, given, travelling | labels: transitive | last: 2000
+verb en 1 1: move | words: speed | labels: transitive | last: 2000
+verb en 1 1: appoint; name | last: 1991
+verb en 1 1: induct (man) | words: made, made man, mafia, organization, similar | labels: transitive, slang | last: 1990
+verb en 1 1: defecate | words: urinate | labels: intransitive, colloquial, euphemistic | last: 2000
+verb en 1 1: earn (money) | words: gain, membership, points, status | labels: transitive | last: 2000
+verb en 1 1: achieve; appear | words: coverage | labels: transitive | last: 2000
+verb en 1 1: pay | words: chiefly, cover, expense, expressions, inability, used | labels: transitive | last: 2000
 verb en 1 1: enact; establish
 verb en 1 1: develop; prove | with: fine, classical, literature, heavy
 verb en 1 1: study; grow | words: profession, train, up | labels: Appalachia
 verb en 1 1: form | words: formulate, mind | with: plans, questionable, decision
-verb en 1 1: perform | words: feat | with: leap, pass
+verb en 1 1: perform | words: feat | with: leap, pass | last: 1945
 verb en 1 1: gain | words: audience, existence, sufficient, warrant | labels: intransitive
-verb en 1 1: to take virginity of | labels: transitive, euphemism
-verb en 1 1: to have sexual intercourse with | words: sexual intercourse | labels: transitive
+verb en 1 1: to take virginity of | labels: transitive, euphemism | last: 1896
+verb en 1 1: to have sexual intercourse with | words: sexual intercourse | labels: transitive | last: 1996
 verb en 1 1: rise | words: flow, land, toward | labels: intransitive
 verb en 1 1: establish | words: cannot, capture, captured, men, more, point | labels: transitive, backgammon
 noun en 1 1: brand; marque; manufacturer; maker
-noun en 1 1: manner or | words: construction, how, is, made, style, thing
-noun en 1 1: origin; manufacture; production | words: article, manufactured
-noun en 1 1: character or | words: disposition, person, s
-noun en 1 1: produced , | words: especially, material, quantity | labels: uncountable | same: production, output
-noun en 1 1: utility | words: applications, automatically, building, implementation, large, software | labels: computing
-noun en 1 1: identification; recognition , | words: especially, evidence, identity, police, records | labels: slang | same: ID
-noun en 1 1: promotion | labels: slang, military
-noun en 1 1: project , | words: demonstrated, homemade, particularly, television
-noun en 1 1: turn to | words: bridge, cards, declare, hand, shuffle, trump | labels: cards
+noun en 1 1: manner or | words: construction, how, is, made, style, thing | last: 1907
+noun en 1 1: origin; manufacture; production | words: article, manufactured | last: 1914
+noun en 1 1: character or | words: disposition, person, s | last: 1914
+noun en 1 1: produced , | words: especially, material, quantity | labels: uncountable | same: production, output | last: 1902
+noun en 1 1: utility | words: applications, automatically, building, implementation, large, software | labels: computing | last: 2000
+noun en 1 1: identification; recognition , | words: especially, evidence, identity, police, records | labels: slang | same: ID | last: 2000
+noun en 1 1: promotion | labels: slang, military | last: 2000
+noun en 1 1: project , | words: demonstrated, homemade, particularly, television | last: 1978
+noun en 1 1: turn to | words: bridge, cards, declare, hand, shuffle, trump | labels: cards | last: 1925
 noun en 1 1: basket | words: made | labels: basketball
-noun en 1 1: the closing | words: circuit, electrical | labels: physics | opposite: break | same: completion, actuation
-noun en 2 1: past | words: female, future, present, seduction, target, usually | labels: slang, usually in phrase "easy make"
+noun en 1 1: the closing | words: circuit, electrical | labels: physics | opposite: break | same: completion, actuation | last: 1947
+noun en 2 1: past | words: female, future, present, seduction, target, usually | labels: slang, usually in phrase "easy make" | last: 2000
 = makeshift
 sound en 1 /ˈmeɪkˌʃɪft/ | 
 noun en 1 1: substitution | words: insubstantial, temporary, usually
@@ -151,18 +151,18 @@ topics People
 = male
 sound en 0 /meɪl/ | 
 sound en 0 /meːl/ | 
-adjective en 0 1: belonging to sex which typically produces sperm or | words: associated, gender, is
-adjective en 0 1: characteristic of sex gender
+adjective en 0 1: belonging to sex which typically produces sperm or | words: associated, gender, is | last: 2000
+adjective en 0 1: characteristic of sex gender | last: 2000
 adjective en 0 1: tending to lead to or regulate development of | words: characteristics, sex, sexual, tend, typical
-adjective en 0 1: masculine; of masculine grammatical gender | labels: grammar, less common than 'masculine'
-adjective en 0 1: having F factor; able to impart DNA into bacterium which does | words: female, not | labels: of bacteria
-adjective en 0 1: of instruments tools or connectors; designed to fit into or penetrate female counterpart | words: connector, fitting, glassware, laboratory, pipe | labels: figuratively
+adjective en 0 1: masculine; of masculine grammatical gender | labels: grammar, less common than 'masculine' | last: 2000
+adjective en 0 1: having F factor; able to impart DNA into bacterium which does | words: female, not | labels: of bacteria | last: 1967
+adjective en 0 1: of instruments tools or connectors; designed to fit into or penetrate female counterpart | words: connector, fitting, glassware, laboratory, pipe | labels: figuratively | last: 2000
 noun en 0 1: one of the male sex | words: gender, masculine | opposite: female
 noun en 0 2: member of the masculine sex | words: gender, human
 noun en 0 2: animal | words: has, sex, testes
 noun en 0 2: plant | words: masculine, sex
-noun en 0 1: bacterium | words: f, factor, has
-noun en 0 1: male connector , | words: etc, fitting, pipe
+noun en 0 1: bacterium | words: f, factor, has | last: 2000
+noun en 0 1: male connector , | words: etc, fitting, pipe | last: 1981
 topics Gender, Male, Transgender
 = mammal
 sound en 0 /ˈmæməl/ | GenAm
@@ -180,29 +180,29 @@ sound en 0 /ˈmaːn/ | SSB
 sound en 0 [ˈman] | Jamaica
 sound en 0 /ˈmæːn/ | AU
 sound en 0 [ˈmɛ̝n] | NZ, [[w:White South African English phonology Broad South African]]
-noun en 1 1: male human | words: adult
-noun en 1 2: collectively; mankind | words: human, males | labels: collective
-noun en 1 2: adult; employee , | words: belongs, etc, group, male, particular, representative
-noun en 1 2: adult; mensch | words: considered, degree, devotion, eminent, family, has, integrity, male, masculine, qualities, strength, such
+noun en 1 1: male human | words: adult | last: 1889
+noun en 1 2: collectively; mankind | words: human, males | labels: collective | last: 2000
+noun en 1 2: adult; employee , | words: belongs, etc, group, male, particular, representative | last: 1913
+noun en 1 2: adult; mensch | words: considered, degree, devotion, eminent, family, has, integrity, male, masculine, qualities, strength, such | last: 2000
 noun en 1 2: adult or; anyone | words: adolescent, assistant, high-ranking, low-ranking, male, right-hand, right-hand man, servant
-noun en 1 1: member of the genus | words: especially, homo, homo sapiens, sapiens, species | labels: anthropology, archaeology, paleontology
-noun en 1 1: male person; being , | words: adult, alien, elf, etc, generally, human, sentient, supernatural, usually, whether
-noun en 1 1: husband
+noun en 1 1: member of the genus | words: especially, homo, homo sapiens, sapiens, species | labels: anthropology, archaeology, paleontology | last: 1990
+noun en 1 1: male person; being , | words: adult, alien, elf, etc, generally, human, sentient, supernatural, usually, whether | last: 2000
+noun en 1 1: husband | last: 1715
 noun en 1 1: male lover; boyfriend
 noun en 1 1: used as | words: compound, element, last
 noun en 1 2: male enthusiast or; male who | words: devoted, devotee, fond, is, kind, specified, thing, very
 noun en 1 2: person | words: associated, duties, duty, has, male, skill, skills, specified, thing, usually
-noun en 1 1: person | words: can, fulfill, male, matter, regard, requirements, s, specified, usually
-noun en 1 1: piece or | words: backgammon, board, games, such, token, used
-noun en 1 1: chances to | words: are, certain, character, dies, lost, made, mistakes, play, player, s | labels: video games | same: life
-noun en 1 1: term | words: address, authority, degree, familiar, haste, impatience, implying, often, part, speaker
+noun en 1 1: person | words: can, fulfill, male, matter, regard, requirements, s, specified, usually | last: 2000
+noun en 1 1: piece or | words: backgammon, board, games, such, token, used | last: 1961
+noun en 1 1: chances to | words: are, certain, character, dies, lost, made, mistakes, play, player, s | labels: video games | same: life | last: 1983
+noun en 1 1: term | words: address, authority, degree, familiar, haste, impatience, implying, often, part, speaker | last: 1995
 noun en 1 1: term; it works both with ones whose name is | words: address, adult, familiar, known, males, reserved, unknown, usually
-noun en 1 1: player | words: attacking, impact, intent, is, limiting, playing | labels: sports
+noun en 1 1: player | words: attacking, impact, intent, is, limiting, playing | labels: sports | last: 2000
 noun en 1 1: soldier | words: below, non-commissioned, non-commissioned officer, officer, rank | labels: military slang
-interjection en 1 1: used to place emphasis upon something or someone; sometimes but not always when actually addressing man
-pronoun en 1 1:  | words: construed, group, i, oneself, person, refer, s, third, used, we
-pronoun en 1 1:  | words: construed, person, third
-verb en 2 1: supply | words: crew, either, sex, staff | labels: transitive
+interjection en 1 1: used to place emphasis upon something or someone; sometimes but not always when actually addressing man | last: 2000
+pronoun en 1 1:  | words: construed, group, i, oneself, person, refer, s, third, used, we | last: 2000
+pronoun en 1 1:  | words: construed, person, third | last: 2000
+verb en 2 1: supply | words: crew, either, sex, staff | labels: transitive | last: 2000
 verb en 2 1: to take up position in | words: operate, order | with: machine | labels: transitive
 name en 3 1:  | words: command, display, help, operating, operating system, page, systems, unix, unix-like, used | labels: computing
 topics Male, Male animals, People
@@ -242,19 +242,19 @@ verb en 0 1: intrigue | words: manipulate, plot, scheme | labels: figurative, in
 sound en 0 /ˈmænə/ | RP
 sound en 0 /ˈmænɚ/ | GenAm
 noun en 1 1: mode; way | words: action, anything, do, perform, performing | same: method, style, form, fashion, way
-noun en 1 1: mode; bearing | words: acting, behave, behaving, characteristic | same: air, comportment, mien
+noun en 1 1: mode; bearing | words: acting, behave, behaving, characteristic | same: air, comportment, mien | last: 2000
 noun en 1 1: method; habit | words: acting, customary, s
 noun en 1 1: polite behaviour | words: good
 noun en 1 1: style; peculiarity | words: artist, author, characteristic, thought, writing
 noun en 1 1: degree | words: certain, measure
 noun en 1 1: sort; kind; style
 noun en 1 1: standards | words: conduct, cultured, mind, product
-verb en 1 1: instill | words: manners | labels: transitive
+verb en 1 1: instill | words: manners | labels: transitive | last: 2000
 = manners
 sound en 0 /ˈmæn.ɚz/ | US
 noun en 0 1:  | of: manner | form: PLURAL
 noun en 0 1: etiquette
-noun en 0 1: good manners | words: good manners
+noun en 0 1: good manners | words: good manners | last: 1936
 verb en 0 1:  | of: manner | form: PRESENT
 = mansion
 sound en 0 /ˈmæn.ʃən/ | 
@@ -263,7 +263,7 @@ noun en 0 1: large house | words: building, built, luxurious, usually, wealthy
 noun en 0 1: flat | words: apartment, luxurious | labels: UK
 noun en 0 1: building | words: apartment, apartment building | labels: Hong Kong, only used in names
 noun en 0 1: sections | words: sky, twenty-eight | labels: Chinese astronomy
-noun en 0 1: habitation or | words: 14, 2, allusion, apartment, buildings, chiefly, group, house, individual, john, large, now, within | labels: chiefly, in the plural
+noun en 0 1: habitation or | words: 14, 2, allusion, apartment, buildings, chiefly, group, house, individual, john, large, now, within | labels: chiefly, in the plural | last: 1667
 noun en 0 1: branches | words: movement, rastafari
 topics Buildings, Housing
 = many
@@ -284,15 +284,15 @@ sound en 0 [ˈmɑː.bl̩] | RP
 sound en 0 /ˈmɑɹ.bəl/ | GA
 sound en 0 [ˈmɑɹ.bəl] | GA
 sound en 0 [ˈmɑɹ.bl̩] | GA
-noun en 0 1: rock | words: crystalline, limestone, metamorphic, metamorphic rock | labels: uncountable, petrology | kinds: metamorphic rock, rock, stone, material
-noun en 0 1: small ball | words: ceramic, games, glass, now, originally, used, usually | labels: countable, games
-noun en 0 1: statues | words: made, statue | labels: in plural, archaeology
+noun en 0 1: rock | words: crystalline, limestone, metamorphic, metamorphic rock | labels: uncountable, petrology | kinds: metamorphic rock, rock, stone, material | last: 2000
+noun en 0 1: small ball | words: ceramic, games, glass, now, originally, used, usually | labels: countable, games | last: 2000
+noun en 0 1: statues | words: made, statue | labels: in plural, archaeology | last: 2000
 noun en 0 1: marbling | words: meat
-verb en 0 1: to cause streaked or | words: appearance, applying, certain, colorant, colorants, example, incompletely, ingredients, mixing, paint, swirled, types, unevenly, viscous | labels: transitive | same: marbleize
-verb en 0 1: to get or have | words: appearance, application, certain, colorant, colorants, due, example, incomplete, ingredients, mixing, paint, streaked, swirled, types, uneven, viscous | labels: intransitive
-verb en 0 1: to cause meat , usually | words: appearance, beef, fat, interlace, interlaced, lamb, pork, resembles | labels: transitive | same: marbleize
-verb en 0 1: to become interlaced with fat; interlace | words: meat, through | labels: intransitive, of meat, especially beef
-verb en 0 1: lace | words: laced, throughout | labels: by extension, figurative
+verb en 0 1: to cause streaked or | words: appearance, applying, certain, colorant, colorants, example, incompletely, ingredients, mixing, paint, swirled, types, unevenly, viscous | labels: transitive | same: marbleize | last: 1899
+verb en 0 1: to get or have | words: appearance, application, certain, colorant, colorants, due, example, incomplete, ingredients, mixing, paint, streaked, swirled, types, uneven, viscous | labels: intransitive | last: 2000
+verb en 0 1: to cause meat , usually | words: appearance, beef, fat, interlace, interlaced, lamb, pork, resembles | labels: transitive | same: marbleize | last: 2000
+verb en 0 1: to become interlaced with fat; interlace | words: meat, through | labels: intransitive, of meat, especially beef | last: 1999
+verb en 0 1: lace | words: laced, throughout | labels: by extension, figurative | last: 2000
 adjective en 0 1: made of or resembling marble
 adjective en 0 1: cold; hard; unfeeling | labels: figurative
 topics Rocks, Toys
@@ -362,10 +362,10 @@ noun en 0 1: computer language | words: content, described, is, markup, tag, tel
 sound en 0 /ˈmæɹ.ɪd/ | RP
 sound en 0 /ˈmæɹ.id/ | nMmmm
 sound en 0 /ˈmɛɹ.id/ | Mmmm
-adjective en 0 1: in state of marriage; having wife or husband | opposite: single, unmarried | same: autem, wed, wedded
+adjective en 0 1: in state of marriage; having wife or husband | opposite: single, unmarried | same: autem, wed, wedded | last: 2000
 adjective en 0 1: showing commitment or devotion normally reserved for spouse; strongly committed or attached to something | labels: figuratively
 verb en 0 1:  | of: marry | form: PAST, PARTICIPLE
-noun en 0 1: married person
+noun en 0 1: married person | last: 2000
 = marry
 sound en 0 /ˈmæɹi/ | 
 sound en 0 /ˈmɛəɹi/ | US, Mary-marry, CA
@@ -397,9 +397,9 @@ adjective en 0 2: being of masculine class or grammatical gender and | words: in
 adjective en 0 2: being inflected in agreement with masculine noun | words: part of speech | labels: of another part of speech, grammar
 adjective en 0 1: having vowel harmony of back vowel | words: back vowel, vowel harmony | labels: grammar, Mongolic languages, of any word
 adjective en 0 1: following or ending on stressed syllable | labels: prosody
-noun en 0 1: masculine gender | labels: grammar
-noun en 0 1: word | words: gender | labels: grammar
-noun en 0 1: that which is masculine
+noun en 0 1: masculine gender | labels: grammar | last: 2000
+noun en 0 1: word | words: gender | labels: grammar | last: 1905
+noun en 0 1: that which is masculine | last: 2000
 topics Male
 = mass
 sound en 1 /mæs/ | RP, US, AU
@@ -415,19 +415,19 @@ sound en 3 /mæs/ | UK, SG
 sound en 3 /mɑːs/ | UK, SG
 sound en 3 /mɑːs/ | RP
 noun en 1 1: matter , | words: material | labels: physical
-noun en 1 2: cohering so | words: aggregation, body, cohere, collectively, considerable, matter, particle, particles, quantity, size, things, usually | labels: physical
+noun en 1 2: cohering so | words: aggregation, body, cohere, collectively, considerable, matter, particle, particles, quantity, size, things, usually | labels: physical | last: 1821
 noun en 1 2: measure; unit; kilogram | words: fundamental, inertia, matter, property, si | labels: physics, physical
 noun en 1 2: substance | words: cohesive, consistency, homogeneous, lump, made, making, medicinal, pills, suitable | labels: pharmaceutical drug, physical
 noun en 1 2: palpable or | words: abnormal, globular, structure, visible | labels: medicine, physical
-noun en 1 2: mass , | words: body, especially, excess, form, hypertrophy, muscle | labels: bodybuilding, physical
-noun en 1 1: large quantity; sum
-noun en 1 2: bulk; magnitude; body; size
-noun en 1 2: part; body | words: main, principal
-noun en 1 2: large body | words: especially, individuals, persons
+noun en 1 2: mass , | words: body, especially, excess, form, hypertrophy, muscle | labels: bodybuilding, physical | last: 1988
+noun en 1 1: large quantity; sum | last: 1869
+noun en 1 2: bulk; magnitude; body; size | last: 1601
+noun en 1 2: part; body | words: main, principal | last: 1881
+noun en 1 2: large body | words: especially, individuals, persons | last: 1970
 noun en 1 2: classes | words: lower, persons | labels: in the plural
-verb en 1 1: form; form; assemble | words: body, collect, collective | with: troops, are, massing | labels: ergative
-adjective en 1 1: involving mass of things; concerning large quantity or
-adjective en 1 1: involving mass of people; of for or by masses
+verb en 1 1: form; form; assemble | words: body, collect, collective | with: troops, are, massing | labels: ergative | last: 1869
+adjective en 1 1: involving mass of things; concerning large quantity or | last: 2000
+adjective en 1 1: involving mass of people; of for or by masses | last: 2000
 noun en 2 1: especially | words: catholicism, eucharist, now, roman, roman catholicism | labels: Christianity
 noun en 2 1: celebration | words: eucharist | labels: Christianity
 noun en 2 1: service , | words: church, church service, denomination, denominations, kind, main | labels: Christianity, by extension | kinds: church service
@@ -436,10 +436,10 @@ noun en 2 1: setting | words: musical, parts
 topics Physical quantities
 = massive
 sound en 0 /ˈmæs.ɪv/ | UK, US
-adjective en 0 1: very large in size or extent | opposite: insubstantial, light
-adjective en 0 1: substantial in mass; bulky heavy and solid
-adjective en 0 1: to very great extent; total utter | labels: informal | opposite: inconsequential, insignificant, piddling, trifling, trivial, unimportant
-adjective en 0 1: of particularly exceptional quality or value; awesome | labels: colloquial
+adjective en 0 1: very large in size or extent | opposite: insubstantial, light | last: 2000
+adjective en 0 1: substantial in mass; bulky heavy and solid | last: 2000
+adjective en 0 1: to very great extent; total utter | labels: informal | opposite: inconsequential, insignificant, piddling, trifling, trivial, unimportant | last: 2000
+adjective en 0 1: of particularly exceptional quality or value; awesome | labels: colloquial | last: 2000
 adjective en 0 1: outstanding beautiful | labels: colloquial, informal, Ireland
 adjective en 0 1: affecting large portion of body or severe | labels: medicine
 adjective en 0 1: having mass | words: particle | labels: physics, of a particle
@@ -449,17 +449,17 @@ noun en 0 1: mass | words: crystal, homogeneous, layered, not, obvious, rock, st
 = material
 sound en 0 /məˈtɪə.ɹi.əl/ | RP, AU
 sound en 0 /məˈtɪɹ.i.əl/ | GenAm, CA
-adjective en 0 1: of relating to or consisting of matter especially | words: physical
+adjective en 0 1: of relating to or consisting of matter especially | words: physical | last: 1913
 adjective en 0 1: of relating to or affecting physical well-being; corporeal; bodily | opposite: spiritual
 adjective en 0 1: of or relating to matter of reasoning as | words: distinguished, empirical, especially, form | labels: logic
 adjective en 0 1: having real importance or great consequences; significant; substantial | words: consequence | labels: especially, law | opposite: immaterial
-adjective en 0 1: relating to or concerned with what is purely; materialistic | words: especially, excessively, intellectual, physical, rather, spiritual
-noun en 0 1: matter | words: building, etc, fabric, fiber, greater, is, machine, made, metal, part, physical, plastic, tool, whole, wood
-noun en 0 1: person | words: activity, are, certain, collectively, people, position, qualified, suited | labels: sometimes, collective, preceded by a qualifying word | same: appoint
+adjective en 0 1: relating to or concerned with what is purely; materialistic | words: especially, excessively, intellectual, physical, rather, spiritual | last: 1984
+noun en 0 1: matter | words: building, etc, fabric, fiber, greater, is, machine, made, metal, part, physical, plastic, tool, whole, wood | last: 1820
+noun en 0 1: person | words: activity, are, certain, collectively, people, position, qualified, suited | labels: sometimes, collective, preceded by a qualifying word | same: appoint | last: 2000
 noun en 0 1: apparatus | words: doing, making | labels: usually, plural
-noun en 0 1: something | words: arriving, basis, conclusion, conclusions, data, elaborate, elaborated, finished, form, idea, incorporate, incorporated, interpretation, interpretations, judgment, judgments, may, new, observation, observations, otherwise, perception, perceptions, rework, reworked, serve
+noun en 0 1: something | words: arriving, basis, conclusion, conclusions, data, elaborate, elaborated, finished, form, idea, incorporate, incorporated, interpretation, interpretations, judgment, judgments, may, new, observation, observations, otherwise, perception, perceptions, rework, reworked, serve | last: 2000
 noun en 0 1: fabric ,; especially , | words: can, cloth, curtain, curtains, etc, garment, garments, made, woven
-noun en 0 1: elements , | words: can, composed, constituent, constituents, element, made, non-physical, nonphysical, physical, substance
+noun en 0 1: elements , | words: can, composed, constituent, constituents, element, made, non-physical, nonphysical, physical, substance | last: 1642
 noun en 0 1: element | words: associated, certain, design, design language, display, language, rendering, style | labels: GUI
 noun en 0 1: pieces and | words: chessboard, excluding, king, pawns, player, s | labels: chess
 topics Materials
@@ -471,13 +471,13 @@ sound en 2 /mɑːθ/ | RP
 sound en 3 /mʌt/ | 
 sound en 3 /mɑːt/ | 
 verb en 1 1: perform; to do math | words: analysis, calculations, mathematical | labels: colloquial, informal
-verb en 1 1: add; to make sense | words: add up, compute, make sense, up | labels: slang
+verb en 1 1: add; to make sense | words: add up, compute, make sense, up | labels: slang | last: 2000
 noun en 3 1:  | of: matha
 topics Mathematics
 = mathematician
 sound en 0 /ˌmæθ.(ə.)məˈtɪʃ.ən/ | RP, GA, CA, AU
 sound en 0 /ˌmɛθ.(ə.)məˈtəʃ.ən/ | NZ
-noun en 0 1: expert; someone | words: mathematics, studies
+noun en 0 1: expert; someone | words: mathematics, studies | last: 2000
 topics Mathematicians, Stock characters
 = mathematics
 sound en 0 /mæθ(.ə)ˈmæt.ɪks/ | RP
@@ -489,7 +489,7 @@ sound en 0 /mæθ(.ə)ˈmæt.ɪks/ | AU
 sound en 0 [mæθ(.ə)ˈmæɾ.ɪks] | AU
 sound en 0 /mɛθ(.ə)ˈmɛt.əks/ | NZ
 sound en 0 [mɛθ(.ə)ˈmɛɾ.əks] | NZ
-noun en 0 1: numbers | words: abstract, change, quantitative, relationships, representational, shape, shapes, structure, structures, study, studying, system
+noun en 0 1: numbers | words: abstract, change, quantitative, relationships, representational, shape, shapes, structure, structures, study, studying, system | last: 2000
 noun en 0 1: ability to | words: calculate, count, different, differing, levels, person, s, systems, use
 topics Mathematics
 = matrix
@@ -499,16 +499,16 @@ sound en 0 /ˈmæɪ.tɹɪks/ | AU
 sound en 0 /mæːʈ.rɪks/ | Indian
 sound en 0 /meːʈ.rɪks/ | Indian
 noun en 0 1: cavity or | words: anything, formed, is, mold
-noun en 0 1: place | words: birth, formed, given, is, made, metaphorical, where
+noun en 0 1: place | words: birth, formed, given, is, made, metaphorical, where | last: 1920
 noun en 0 1: material or | words: are, embed, embedded, more, specialized, structures, tissue | labels: biology
 noun en 0 1: matrix | words: animals, cell, cells, extracellular, extracellular matrix, material, plants, tissue | labels: biology
 noun en 0 1: part | words: mitochondrion | labels: biology
 noun en 0 1: medium | words: are, bacterium, cultured | labels: biology
 noun en 0 1: table | words: data
-noun en 0 1: arrangement | words: algebra, coordinate, coordinates, equations, geometry, graph, graph theory, graphs, having, linear, linear algebra, linear equation, number, rectangular, represent, representing, solving, such, system, systems, term, terms, theory, transform, transforming, uses, various | labels: mathematics, graph theory
+noun en 0 1: arrangement | words: algebra, coordinate, coordinates, equations, geometry, graph, graph theory, graphs, having, linear, linear algebra, linear equation, number, rectangular, represent, representing, solving, such, system, systems, term, terms, theory, transform, transforming, uses, various | labels: mathematics, graph theory | last: 2000
 noun en 0 1: array | words: multidimensional | labels: data structure
-noun en 0 1: environment or | words: behave, conform, controlled, people, pre-determined, roles, situation, ways | labels: slang, metaphor, sci-fi | partly: yes
-noun en 0 1: arrangement | words: coding, components, decoding, electronic, especially, grid-like, information, intended, storage | labels: electronics
+noun en 0 1: environment or | words: behave, conform, controlled, people, pre-determined, roles, situation, ways | labels: slang, metaphor, sci-fi | last: 2000 | partly: yes
+noun en 0 1: arrangement | words: coding, components, decoding, electronic, especially, grid-like, information, intended, storage | labels: electronics | last: 2000
 noun en 0 1: matrix | words: geological, geological matrix | labels: geology
 noun en 0 1: surrounding and | words: artifact, artifacts, features, including, materials, sediment, site | labels: archaeology, paleontology
 noun en 0 1: environment | words: given, is, sample, taken | labels: analytical chemistry
@@ -531,11 +531,11 @@ noun en 0 2: matter | words: antiparticle, antiparticles, made, normal, not, par
 noun en 0 2: kind of substance | labels: uncountable
 noun en 0 2: printed , | words: book, especially, magazine, magazines, material | labels: uncountable
 noun en 0 2: aristotelian; subject; formlessness; form , | words: becomes, change, development, potentiality, receives, substance, undeveloped | labels: philosophy, uncountable
-noun en 0 1: affair , | words: concern, condition, especially, is, preceded, problematic, subject, the | same: res
+noun en 0 1: affair , | words: concern, condition, especially, is, preceded, problematic, subject, the | same: res | last: 2000
 noun en 0 1: amount | words: approximate, extent
 noun en 0 1: services | words: client, firm, issue, lawyer, legal, particular, provided, relation | labels: countable, law
-noun en 0 1: importance | labels: uncountable
-verb en 0 1: to be important | labels: intransitive, stative
+noun en 0 1: importance | labels: uncountable | last: 1880
+verb en 0 1: to be important | labels: intransitive, stative | last: 2000
 = mattress
 sound en 0 /ˈmætɹɪs/ | 
 noun en 0 1: pad | words: can, cloth, coil, coiled, covered, cushion, cushioning, enclosed, fabric, foam, having, inner, material, person, recline, section, sleep, spring, then, usually
@@ -548,22 +548,22 @@ sound en 0 [ˈmeɪ̯.bi] |
 sound en 0 /mɛˈbiː/ | Northumbrian
 sound en 0 /ˈmæɪ.bi/ | AU
 sound en 0 [ˈmæɪ̯.bi] | AU
-adverb en 0 1: , possibly
+adverb en 0 1: , possibly | last: 2000
 adverb en 0 1: perhaps is true | words: pro-sentence | labels: as a pro-sentence
 adverb en 0 1: certainly | labels: UK, meiotic
-adjective en 0 1: possible; uncertain
+adjective en 0 1: possible; uncertain | last: 1687
 noun en 0 1: something | words: is, possibly, true | labels: informal
 noun en 0 1: answer | words: agreement, disagreement, neither, nor, shows | labels: informal
 noun en 0 1: future event | words: happen, may, not | labels: informal
 = meagre
 sound en 0 /ˈmiːɡəɹ/ | GA
 sound en 0 /ˈmiːɡə/ | RP
-noun en 1 1: fish , | words: atlantic, black, eastern, edible, family, found, sciaenidae, sea, species
+noun en 1 1: fish , | words: atlantic, black, eastern, edible, family, found, sciaenidae, sea, species | last: 2000
 adjective en 2 1: having little flesh; lean; thin
-adjective en 2 1: deficient or inferior in amount quality or extent | same: paltry, scanty, inadequate
+adjective en 2 1: deficient or inferior in amount quality or extent | same: paltry, scanty, inadequate | last: 1964
 adjective en 2 1: of set; such considered as subset of topological space it | words: is, larger, negligible, precise, sense, small, topological space, usually | labels: set theory
 adjective en 2 1: dry and harsh to touch | words: chalk, e, g | labels: mineralogy
-verb en 2 1: to make lean | labels: transitive
+verb en 2 1: to make lean | labels: transitive | last: 1862
 topics Croakers
 = meal
 sound en 0 /ˈmiːl/ | 
@@ -571,10 +571,10 @@ sound en 0 [ˈmɪi̯l] |
 noun en 1 1: quotes | words: correct
 noun en 1 1: move to | words: english, enm, entry, middle
 noun en 1 1: New citations | words: english, obsolete, possible, real, search, senses
-noun en 1 1: food | words: comparatively, eat, is, large, prepared, quantity, specific, time, usually | labels: countable
-noun en 1 1: served or | words: eaten, food, repast | labels: countable
-noun en 1 1: break | words: eat, officer, order, police, police officer, taken | labels: uncountable, informal
-noun en 2 1: part; flour or | words: basis, blend, coarse, coarser, edible, either, feed, food, grain, grains, ground up, ground-up, used, various
+noun en 1 1: food | words: comparatively, eat, is, large, prepared, quantity, specific, time, usually | labels: countable | last: 2000
+noun en 1 1: served or | words: eaten, food, repast | labels: countable | last: 2000
+noun en 1 1: break | words: eat, officer, order, police, police officer, taken | labels: uncountable, informal | last: 2000
+noun en 2 1: part; flour or | words: basis, blend, coarse, coarser, edible, either, feed, food, grain, grains, ground up, ground-up, used, various | last: 2000
 noun en 2 1: prepared | words: bone, bones, granular, materials, similarly, sources, such, various, wood
 noun en 2 1: any of other granular | words: either, figuratively, grain, grind, humans, materials, named, nature, occurring, powdery, resemblance, various
 noun en 3 1: part; fragment; portion
@@ -586,50 +586,50 @@ sound en 0 /miːn/ | Local Dublin
 sound en 0 /mijən/ | Local Dublin
 sound en 0 /min/ | GA, CA
 verb en 1 1: intend | with: business, world, say, whole
-verb en 1 2: intend; to have as one's intention | words: plan, s | with: business, world, say, whole | labels: transitive | same: intend
-verb en 1 2: to have as intentions of | words: given, kind | with: business, world, say, whole | labels: intransitive
-verb en 1 2: intend; predestine | words: fate, given, purpose | with: business, world, say, whole | labels: transitive, usually in passive
+verb en 1 2: intend; to have as one's intention | words: plan, s | with: business, world, say, whole | labels: transitive | same: intend | last: 2000
+verb en 1 2: to have as intentions of | words: given, kind | with: business, world, say, whole | labels: intransitive | last: 2000
+verb en 1 2: intend; predestine | words: fate, given, purpose | with: business, world, say, whole | labels: transitive, usually in passive | last: 2000
 verb en 1 2: intend | words: comment, ensuing, explanation, statement | with: business, world, say, whole | labels: transitive
 verb en 1 1: convey | words: meaning | with: business, world, say, whole
-verb en 1 2: convey; signify (object idea) | words: given, indicate, sense | with: business, world, say, whole | labels: transitive | same: convey, indicate, signify
-verb en 1 2: to have reference to , | words: etc, signify, symbol | with: business, world, say, whole, does, hieroglyph | labels: transitive
+verb en 1 2: convey; signify (object idea) | words: given, indicate, sense | with: business, world, say, whole | labels: transitive | same: convey, indicate, signify | last: 2000
+verb en 1 2: to have reference to , | words: etc, signify, symbol | with: business, world, say, whole, does, hieroglyph | labels: transitive | last: 2000
 verb en 1 2: intend | words: allude, animal, etc, express, hint, imply | with: business, world, say, whole | labels: transitive | same: hint, imply, get at
-verb en 1 1: to have conviction in; to be sincere in | words: expressed, said, says | with: business, world, say, whole | labels: transitive
-verb en 1 1: to cause or produce; to bring about | words: bring about, given, result | with: business, world, say, whole, faltering, step, certain | labels: transitive | same: bring about, cause, lead to, result in
+verb en 1 1: to have conviction in; to be sincere in | words: expressed, said, says | with: business, world, say, whole | labels: transitive | last: 2000
+verb en 1 1: to cause or produce; to bring about | words: bring about, given, result | with: business, world, say, whole, faltering, step, certain | labels: transitive | same: bring about, cause, lead to, result in | last: 2000
 verb en 1 1: to be of level | words: importance | with: business, world, say, whole | labels: usually with to
 verb en 1 1: logically | words: entail, proposition, statement, statements | with: business, world, say, whole | labels: transitive | same: entail, follow, imply
 adjective en 2 1: low in quality or degree; inferior; poor; shabby | same: cheap, grotty
-adjective en 2 1: without dignity of mind; destitute of honour; low-minded; spiritless | words: base | opposite: lofty, noble, honorable | same: base, ignoble, selfish, unkind, vile
+adjective en 2 1: without dignity of mind; destitute of honour; low-minded; spiritless | words: base | opposite: lofty, noble, honorable | same: base, ignoble, selfish, unkind, vile | last: 1952
 adjective en 2 1: of little value or worth; worthy of little or regard; contemptible; despicable
 adjective en 2 1: ungenerous; stingy; tight-fisted | labels: chiefly, UK
 adjective en 2 1: disobliging; pettily offensive or unaccommodating
 adjective en 2 1: intending to cause harm successfully or otherwise; bearing ill will towards | words: ill will | same: cruel, malicious, nasty, wicked
-adjective en 2 1: powerful; fierce; strong | same: harsh, damaging, fierce
-adjective en 2 1: hearty; spicy | labels: colloquial
-adjective en 2 1: accomplished with great skill; deft; hard to compete with | labels: colloquial | same: deft, skillful, top-notch
+adjective en 2 1: powerful; fierce; strong | same: harsh, damaging, fierce | last: 2000
+adjective en 2 1: hearty; spicy | labels: colloquial | last: 2000
+adjective en 2 1: accomplished with great skill; deft; hard to compete with | labels: colloquial | same: deft, skillful, top-notch | last: 2000
 adjective en 2 1: difficult tricky | labels: informal, often, childish
-adjective en 3 1: having mean as value; average
-noun en 3 1: method or | words: achieve, action, course, means, result, used | labels: now, chiefly, in the plural form means, also in a singular sense
-noun en 3 1: something; value or; medium | words: intermediate, is, middle, range, values
-noun en 3 1: function; number; measure | words: argument, arguments, central, certain, measure of central tendency, multiple, properties, representative, satisfies, tendency, variable, variables, yielded, yields | labels: mathematics | kinds: average
-noun en 3 2: average | words: calculated, dividing, set, summing, terms, together, values | labels: statistics, mathematics | same: arithmetic mean, average | kinds: average
-noun en 3 1: numbers | words: 1, 2, 3, 6, conventionally, either, middle, presented, proportion | labels: mathematics | same: geometric mean, mean proportional
+adjective en 3 1: having mean as value; average | last: 1960
+noun en 3 1: method or | words: achieve, action, course, means, result, used | labels: now, chiefly, in the plural form means, also in a singular sense | last: 2000
+noun en 3 1: something; value or; medium | words: intermediate, is, middle, range, values | last: 2000
+noun en 3 1: function; number; measure | words: argument, arguments, central, certain, measure of central tendency, multiple, properties, representative, satisfies, tendency, variable, variables, yielded, yields | labels: mathematics | kinds: average | last: 2000
+noun en 3 2: average | words: calculated, dividing, set, summing, terms, together, values | labels: statistics, mathematics | same: arithmetic mean, average | kinds: average | last: 2000
+noun en 3 1: numbers | words: 1, 2, 3, 6, conventionally, either, middle, presented, proportion | labels: mathematics | same: geometric mean, mean proportional | last: 2000
 topics Personality
 = means
 sound en 0 /miːnz/ | RP, AU, NZ
 sound en 0 /minz/ | GA, CA
 noun en 0 1:  | of: mean | form: PLURAL
-noun en 0 1: instrument or | words: achieve, condition, result
-noun en 0 1: resources; wealth | words: financial | labels: uncountable
-noun en 0 2: wealth | words: substantial | labels: uncountable
+noun en 0 1: instrument or | words: achieve, condition, result | last: 2000 | partly: yes
+noun en 0 1: resources; wealth | words: financial | labels: uncountable | last: 1921
+noun en 0 2: wealth | words: substantial | labels: uncountable | last: 1955
 verb en 0 1:  | of: mean | form: PRESENT
 = meanwhile
 sound en 0 /ˈmiːnwaɪl/ | 
 sound en 0 /ˈmiːnʍaɪl/ | non-wine-whine
 noun en 0 1: time | words: events
 adverb en 0 1: during time something is happening often specifically in | words: different, place | same: in the meantime, meantime, meanwhilst, the while
-adverb en 0 1: during intervening time; from now until future time | same: meantime, until then, for now
-adverb en 0 1: in contrast to aspects previously mentioned | words: aspect, in contrast | same: at the same time, on the other hand
+adverb en 0 1: during intervening time; from now until future time | same: meantime, until then, for now | last: 2000
+adverb en 0 1: in contrast to aspects previously mentioned | words: aspect, in contrast | same: at the same time, on the other hand | last: 2000
 topics Time
 = measure
 sound en 0 /ˈmɛʒ.ə/ | RP
@@ -645,46 +645,46 @@ sound en 0 /ˈmɛʒ.ə(ɾ)/ | Pakistan, North India
 sound en 0 /ˈmə(j).jəɾ/ | {{w Punjab}}, also
 sound en 0 /ˈme.jəɾ/ | {{w Punjab}}, also
 noun en 0 1: quantity or | words: extent, prescribed
-noun en 0 2: limit; bound | words: cannot, chiefly, exceeded, now, phrases, set
-noun en 0 2: portion or | words: quantity, unspecified
+noun en 0 2: limit; bound | words: cannot, chiefly, exceeded, now, phrases, set | last: 2000
+noun en 0 2: portion or | words: quantity, unspecified | last: 2000
 noun en 0 1: act or | words: measuring, result
-noun en 0 2: receptacle or; as used to deal out specific quantities of | words: capacity, etc, size, standard, substance, vessel | labels: now, chiefly, cooking
-noun en 0 2: against; way; criterion | words: can, judged, measuring, standard | same: metric
-noun en 0 2: units | words: capacity, standard, various
-noun en 0 2: unit | words: measurement
-noun en 0 2: size | words: ascertained, chiefly, measuring, now
-noun en 0 2: ruler , | words: graduated, measurements, measuring, stick, tape, used
-noun en 0 2: bed or | words: stratum | labels: geology
-noun en 0 2: function; formally ,; see | words: additive, conditions, countably, countably additive, created, formal, generalize, length, mathematics, non-negative, notions, obeys, particular, probability, rigorize, set, set function, sigma-algebra, volume | labels: mathematics, measure theory
+noun en 0 2: receptacle or; as used to deal out specific quantities of | words: capacity, etc, size, standard, substance, vessel | labels: now, chiefly, cooking | last: 2000
+noun en 0 2: against; way; criterion | words: can, judged, measuring, standard | same: metric | last: 2000
+noun en 0 2: units | words: capacity, standard, various | last: 2000
+noun en 0 2: unit | words: measurement | last: 2000
+noun en 0 2: size | words: ascertained, chiefly, measuring, now | last: 2000
+noun en 0 2: ruler , | words: graduated, measurements, measuring, stick, tape, used | last: 2000
+noun en 0 2: bed or | words: stratum | labels: geology | last: 2000
+noun en 0 2: function; formally ,; see | words: additive, conditions, countably, countably additive, created, formal, generalize, length, mathematics, non-negative, notions, obeys, particular, probability, rigorize, set, set function, sigma-algebra, volume | labels: mathematics, measure theory | last: 2000
 noun en 0 1: rhythm | words: metrical
-noun en 0 2: manner; meter; rhythm; hence , | words: combining, foot, long, metrical, metrical foot, ordering, quantities, short, syllables | labels: poetry
-noun en 0 2: consisting; equal and; bar | words: bars, composition, consist, delineate, delineated, designation, division, musical, note, notes, regular, rest, rests, vertical, whole | labels: music
+noun en 0 2: manner; meter; rhythm; hence , | words: combining, foot, long, metrical, metrical foot, ordering, quantities, short, syllables | labels: poetry | last: 2000
+noun en 0 2: consisting; equal and; bar | words: bars, composition, consist, delineate, delineated, designation, division, musical, note, notes, regular, rest, rests, vertical, whole | labels: music | last: 2000
 noun en 0 1: course | words: action
-noun en 0 2: actions to; plans | words: achieve, action, designed, plan, purpose | labels: in plural
-noun en 0 2: piece of legislation
-verb en 0 1: ascertain | words: calculate, calculated, comparison, material, quantity, respect, standard, unit, via | labels: transitive | same: take, dimension
-verb en 0 1: to be of , to (size) | words: certain, have, measurement | with: window, measured, square | labels: stative
+noun en 0 2: actions to; plans | words: achieve, action, designed, plan, purpose | labels: in plural | last: 2000
+noun en 0 2: piece of legislation | last: 2000
+verb en 0 1: ascertain | words: calculate, calculated, comparison, material, quantity, respect, standard, unit, via | labels: transitive | same: take, dimension | last: 2000
+verb en 0 1: to be of , to (size) | words: certain, have, measurement | with: window, measured, square | labels: stative | last: 2000
 verb en 0 1: estimate | words: size, unit
-verb en 0 1: judge | words: appraise, value
+verb en 0 1: judge | words: appraise, value | last: 1873
 verb en 0 1: obtain; mark | words: apart, even, increment, increments, set
 verb en 0 1: adjust | words: rule, standard
 verb en 0 1: allot; set | words: apart, distribute, off, often, out | labels: often with out or off
-verb en 0 1: regulate | words: actions, carefully, control, etc, length, measuring, quantity, s, speech, were | labels: transitive
+verb en 0 1: regulate | words: actions, carefully, control, etc, length, measuring, quantity, s, speech, were | labels: transitive | last: 2000
 topics Measure theory
 = meat
 sound en 0 /miːt/ | 
 sound en 0 /mit/ | GA
 sound en 0 [mit̚] | GA
 sound en 0 [miːʔ] | Dublin
-noun en 0 1: flesh | words: animal, been, edible, food, has, killed, muscle, processed, tissue | labels: uncountable | opposite: drink | same: flesh | kinds: food
+noun en 0 1: flesh | words: animal, been, edible, food, has, killed, muscle, processed, tissue | labels: uncountable | opposite: drink | same: flesh | kinds: food | last: 2000
 noun en 0 1: food | words: cultivated, designed, plant-based, replicate, such, taste, texture
-noun en 0 1: type of meat , | words: anatomic, position, provenance | labels: countable
-noun en 0 1: solid part | words: etc, fruit, nut, relatively, thick | labels: uncountable
-noun en 0 1: penis | labels: slang, vulgar
-noun en 0 1: best or | words: part, substantial | labels: colloquial | same: crux, gist
-noun en 0 1: spot | words: baseball, bat, club, cricket, etc, golf, sweet, sweet spot | labels: sports
+noun en 0 1: type of meat , | words: anatomic, position, provenance | labels: countable | last: 2000
+noun en 0 1: solid part | words: etc, fruit, nut, relatively, thick | labels: uncountable | last: 2000
+noun en 0 1: penis | labels: slang, vulgar | last: 2000
+noun en 0 1: best or | words: part, substantial | labels: colloquial | same: crux, gist | last: 2000
+noun en 0 1: spot | words: baseball, bat, club, cricket, etc, golf, sweet, sweet spot | labels: sports | last: 2000
 noun en 0 1: meathead | labels: slang
-noun en 0 1: totem , | words: clan, clansman, uses | labels: Australian Aboriginal
+noun en 0 1: totem , | words: clan, clansman, uses | labels: Australian Aboriginal | last: 1992
 topics Foods, Genitalia, Meats, Death
 = medicine
 sound en 0 /ˈmɛd.ɪ.s(ɪ)n/ | 
@@ -694,57 +694,57 @@ sound en 0 /ˈmɛd.ə.sən/ | weak vowel
 sound en 0 /ˈmed.ɪ.s(ɪ)n/ | AU
 sound en 0 /ˈmed.s(ɪ)n/ | AU
 noun en 0 1: substance; drug | words: consumed, healing, ingest, ingested, pharmaceutical, promotes, specifically, way | labels: uncountable, countable
-noun en 0 1: treatment or | words: cure | labels: broadly, countable
+noun en 0 1: treatment or | words: cure | labels: broadly, countable | last: 1625
 noun en 0 1: study | words: diagnosis, disease, illness, prognosis, treatment | labels: uncountable
 noun en 0 1: profession and | words: including, physician, physicians, practice, surgeon, surgeons | labels: uncountable | kinds: health care, healthcare
 noun en 0 2: medicine | words: scientific, scientific medicine | labels: often, specifically, uncountable
 noun en 0 2: profession and | words: distinguished, nonsurgical, physician, physicians, practice, sometimes, surgeon, surgeons | labels: mainly historical, uncountable
 noun en 0 1: magic ,; medicine | words: desired, healing, hunting, man, medicine man, outcome, promote, ritual, traditional, traditional medicine, used, warfare | labels: uncountable
-noun en 0 1: power , | words: americans, among, believed, channel, channeled, effect, force, forces, grant, healing, influence, is, magical, native, natural, object, person, protection, provide, spiritual, such, through
+noun en 0 1: power , | words: americans, among, believed, channel, channeled, effect, force, forces, grant, healing, influence, is, magical, native, natural, object, person, protection, provide, spiritual, such, through | last: 1952
 noun en 0 1: drugs , | words: alcoholic, drink, especially, recreational, recreational drug | labels: slang
 topics Medicine
 = meet
 sound en 0 /miːt/ | 
 sound en 0 /mit/ | GA
 verb en 1 1: to make contact while in | words: proximity
-verb en 1 2: to come face to face; encounter | words: accident
+verb en 1 2: to come face to face; encounter | words: accident | last: 1899
 verb en 1 2: to come face to face | words: arrangement
 verb en 1 2: to get acquainted with someone | words: acquaint
 verb en 1 1: to come together | labels: of groups
 verb en 1 2: gather; hold | words: discussion, formal, meeting, social | labels: of groups
-verb en 1 2: to come together in conflict | labels: of groups
+verb en 1 2: to come together in conflict | labels: of groups | last: 2000
 verb en 1 2: play | words: match | labels: sports, of groups
 verb en 1 1: to make physical or perceptual | words: contact
 verb en 1 2: converge | words: finally, intersect, touch
 verb en 1 2: touch | words: hit, move
 verb en 1 2: adjoin | words: physically, touching
-verb en 1 2: counter; match | words: equally | labels: transitive
+verb en 1 2: counter; match | words: equally | labels: transitive | last: 2000
 verb en 1 3: respond; refute | words: argument, convincing, equally, etc | labels: transitive
-verb en 1 1: satisfy; comply
+verb en 1 1: satisfy; comply | last: 2000
 verb en 1 1: balance | words: correct, out | labels: intransitive
 verb en 1 1: perceive; to come to knowledge; to have personal acquaintance with; experience | words: suffer
 verb en 1 1: to be mixed with , | words: aspect, combine, combined, mix
-noun en 1 1: competition , | words: especially, field, sport, sports, swimming, track, track and field | labels: sports
+noun en 1 1: competition , | words: especially, field, sport, sports, swimming, track, track and field | labels: sports | last: 2000
 noun en 1 1: gathering; meet | words: field, field meet, foxhunting, horse, horses, hound, hounds, hunting, rider, riders | labels: hunting
 noun en 1 1: a meeting | words: cross, directions, is, let, opposite, siding, single, track, trains | labels: rail transport | opposite: pass
-noun en 1 1: a meeting | labels: informal
+noun en 1 1: a meeting | labels: informal | last: 2000
 noun en 1 1: bound , | words: denoted, elements, greatest, lattice, lower, operation, pairs, symbol, ∧ | labels: algebra | opposite: join
 = melt
 sound en 0 /mɛlt/ | 
 verb en 0 1: change | words: gradual, heat, liquid, solid, state, usually | labels: ergative
-verb en 0 1: dissolve | words: disperse, vanish | with: troubles, melted | labels: intransitive, figuratively
-verb en 0 1: soften; relax; render | words: away, bad, firmness, gentle, influence, influences, kindly, mild, sense, sometimes, susceptible, warming, weaken | labels: ambitransitive, figurative
+verb en 0 1: dissolve | words: disperse, vanish | with: troubles, melted | labels: intransitive, figuratively | last: 2000
+verb en 0 1: soften; relax; render | words: away, bad, firmness, gentle, influence, influences, kindly, mild, sense, sometimes, susceptible, warming, weaken | labels: ambitransitive, figurative | last: 1687
 verb en 0 1: to be discouraged | words: discourage | labels: intransitive
 verb en 0 1: to be emotionally softened or | words: touched | labels: intransitive, figurative
 verb en 0 1: to be very hot and | words: profuse, profusely, sweat | with: need | labels: intransitive, colloquial
-noun en 0 1: material , | words: melting, product
+noun en 0 1: material , | words: melting, product | last: 2000
 noun en 0 1: transition | words: liquid, matter, solid, state
 noun en 0 1: runoff | words: mountain, regions, snow, springtime
-noun en 0 1: sandwich | words: melt sandwich
+noun en 0 1: sandwich | words: melt sandwich | last: 2000
 noun en 0 1: evidence | words: been, having, originally, remelted, rock, showing, solidified | labels: geology
 noun en 0 1: substance | words: alternative, burner, mixing, oil, oil burner, oils, use, water, wax, wax-based | same: tart
-noun en 0 1: emotional person | words: overly, soft, soppy | labels: UK, slang, derogatory
-noun en 0 1: liberal person; critic | words: centre-left, corbyn, jeremy, labour, leftist, opposition, party, within | labels: UK, politics, slang, derogatory
+noun en 0 1: emotional person | words: overly, soft, soppy | labels: UK, slang, derogatory | last: 2000
+noun en 0 1: liberal person; critic | words: centre-left, corbyn, jeremy, labour, leftist, opposition, party, within | labels: UK, politics, slang, derogatory | last: 2000
 topics Chemistry, Temperature, Liquids, Sandwiches
 = melted
 sound en 0 /ˈmɛltɪd/ | 
@@ -757,10 +757,10 @@ sound en 1 /ˈmɛm.bə/ | RP
 sound en 1 /ˈmɛm.bɚ/ | GA, CA
 sound en 1 /ˈmɪ̟m.bɚ/ | US, pin-pen
 sound en 1 /ˈmem.bə/ | AU
-noun en 1 1: one who | words: belongs, group
+noun en 1 1: one who | words: belongs, group | last: 2000
 noun en 1 1: part | words: whole | same: integrant
 noun en 1 1: part; organ; limb | words: animal, capable, distinct, office, performing | same: limb, lith
-noun en 1 1: penis | labels: euphemism | same: pintle, tarse, virile member
+noun en 1 1: penis | labels: euphemism | same: pintle, tarse, virile member | last: 1961
 noun en 1 1: one of the syllogism | words: making, proposition, propositions, up | labels: logic | same: premise, premiss
 noun en 1 1: element | words: set | labels: set theory | same: element
 noun en 1 1: judge or | words: adjudicator, consumer, court | labels: AU, law
@@ -778,7 +778,7 @@ noun en 0 1:  | of: member | form: PLURAL
 sound en 0 /ˈmɛm.bɹeɪn/ | 
 noun en 0 1: enclosing or | words: enclose, environment, environments, film, flexible, forming, plane, separate, separating, tissue | labels: anatomy, zootomy
 noun en 0 2: flat part | words: can, deform, excite, excited, external, flexible, force, mechanical, thin, vibrate | labels: anatomy, zootomy
-noun en 0 2: flexible or | words: covering, exclude, function, is, primary, semiflexible, water, waterproof, waterproofing | labels: anatomy, zootomy
+noun en 0 2: flexible or | words: covering, exclude, function, is, primary, semiflexible, water, waterproof, waterproofing | labels: anatomy, zootomy | last: 2000
 noun en 0 2: layer | words: boundary, cell, cells, double, forming, lipid, lipids, microscopic, organelle, organelles, protein, proteins | labels: biology, anatomy, zootomy
 noun en 0 1: part | words: forming, parchment, piece, roll
 = memorize
@@ -791,7 +791,7 @@ sound en 0 /ˈmɛnɪs/ |
 noun en 1 1: threat or | words: danger, perceived
 noun en 1 1: act | words: threatening
 noun en 1 1: bothersome person | words: annoying, thing | labels: informal
-verb en 2 1: to make threats against; intimidate | words: threat | with: country, war | labels: transitive
+verb en 2 1: to make threats against; intimidate | words: threat | with: country, war | labels: transitive | last: 2000
 verb en 2 1: threaten | words: evil, inflict, inflicted
 verb en 2 1: endanger; imperil | words: jeopardize
 = mental
@@ -816,7 +816,7 @@ adjective en 2 1: of or relating to chinlike or liplike structure | labels: biol
 noun en 2 1: plate or | words: chin, covering, fish, mentum, reptile, scale | labels: zootomy
 = mentally
 sound en 0 /ˈmɛntəli/ | 
-adverb en 0 1: in mental manner; idea thought out in one's mind as opposed | words: orally, s, spoken
+adverb en 0 1: in mental manner; idea thought out in one's mind as opposed | words: orally, s, spoken | last: 2000
 = mention
 sound en 0 /ˈmɛnʃən/ | GA
 sound en 0 /ˈmɛnʃn̩/ | RP
@@ -841,8 +841,8 @@ noun en 0 1: mesh | words: polygon, polygon mesh | labels: computer graphics
 noun en 0 1: in mesh analysis; loop | words: applied, can, circuit, electric, kirchhoff, kirchhoff's voltage law, law, mesh analysis, s, voltage | labels: electronics
 noun en 0 1: topology; redundancy | words: central, connected, device, devices, failure, lieu, multiple, network, network topology, points, prevents, single, single point of failure, switch | labels: networking
 verb en 0 1: connect | words: gears, interlocking, together | labels: ambitransitive
-verb en 0 1: fit; to come together harmoniously | labels: intransitive, figurative, by extension
-verb en 0 1: catch | labels: transitive
+verb en 0 1: fit; to come together harmoniously | labels: intransitive, figurative, by extension | last: 2000
+verb en 0 1: catch | labels: transitive | last: 1547
 = mess
 sound en 0 /mɛs/ | 
 noun en 1 1: thing; bad situation | words: dirty, disagreeable, disorganised, group, hence, state | same: disorder
@@ -870,9 +870,9 @@ sound en 0 /ˈmɛs.ɪdʒ/ | RP
 sound en 0 /ˈmɛs.ɪdʒ/ | GA
 sound en 0 /ˈmɛs.ədʒ/ | GA
 sound en 0 /ˈmes.ədʒ/ | AU, NZ
-noun en 0 1: communication ,; concept or | words: communicate, communicated, conveyed, information, is
-noun en 0 1: errand
-noun en 0 1: theme or | words: conclusion, drawn, underlying
+noun en 0 1: communication ,; concept or | words: communicate, communicated, conveyed, information, is | last: 2000
+noun en 0 1: errand | last: 2000
+noun en 0 1: theme or | words: conclusion, drawn, underlying | last: 2000
 verb en 0 1: send; transmit | words: cell, e, g, phone, text, text message, via | with: messaged
 verb en 0 1: send | words: electronic, messaging, refers, usually | with: messaged, information
 verb en 0 1: send; to be capable of sending | words: messages | with: implemented, new, messaging | labels: intransitive
@@ -880,35 +880,35 @@ topics Communication
 = metabolize
 sound en 0 /mɪˈtæbəˌlaɪz/ | 
 verb en 0 1: undergo | words: metabolism | labels: biology, intransitive
-verb en 0 1: to cause substance to | words: metabolism, undergo | labels: biology, transitive
+verb en 0 1: to cause substance to | words: metabolism, undergo | labels: biology, transitive | last: 2000
 verb en 0 1: produce | words: metabolism, substance, using | labels: biology, transitive
-verb en 0 1: absorb | words: metabolism, process | labels: by extension, transitive
+verb en 0 1: absorb | words: metabolism, process | labels: by extension, transitive | last: 1887
 topics Biochemistry
 = metabolized
 verb en 0 1:  | of: metabolize | form: PAST, PARTICIPLE
 = metal
 sound en 0 /ˈmɛ.təl/ | 
 noun en 0 1: elements or | words: alloys, chemical, mines, ores, where | labels: heading
-noun en 0 2: elements; shiny , | words: atoms, bond, chemical, conductor, electricity, element, form, generally, hard, heat, malleable, metallic, metallic bond, often, periodic, somewhat, table | labels: heading | opposite: nonmetal
+noun en 0 2: elements; shiny , | words: atoms, bond, chemical, conductor, electricity, element, form, generally, hard, heat, malleable, metallic, metallic bond, often, periodic, somewhat, table | labels: heading | opposite: nonmetal | last: 2000
 noun en 0 2: material with | words: alloy, chemical, combination, elements, especially, physical, properties, similar, such | labels: heading
-noun en 0 2: element; any element other than hydrogen and helium | words: bang, big, big bang, created, directly, formed, instead, not, nuclear, reactions, through, was | labels: astronomy, heading
-noun en 0 2: rock ,; used to | words: crushed, etc, road, stones | labels: heading
+noun en 0 2: element; any element other than hydrogen and helium | words: bang, big, big bang, created, directly, formed, instead, not, nuclear, reactions, through, was | labels: astronomy, heading | last: 2000
+noun en 0 2: rock ,; used to | words: crushed, etc, road, stones | labels: heading | last: 1922
 noun en 0 2: ore | words: derived, is | labels: mining, heading
 noun en 0 1: tincture | words: argent, arms, coat, coat of arms, gold, light, or, silver, specifically, used, white | labels: heraldry
 noun en 0 1: glass | words: blown, form, is, molten, moulded, objects | labels: glassblowing
-noun en 0 1: category | words: characterized, death, death metal, distorted, distortion, drumbeat, drumbeats, encompassing, etc, genres, guitars, including, music, rock, rock music, strong, thrash, thrash metal | labels: music | same: heavy metal
+noun en 0 1: category | words: characterized, death, death metal, distorted, distortion, drumbeat, drumbeats, encompassing, etc, genres, guitars, including, music, rock, rock music, strong, thrash, thrash metal | labels: music | same: heavy metal | last: 2000
 noun en 0 1: power or | words: calibre, carried, effective, gun, guns, vessel, war
 noun en 0 1: rails | words: rail, railway | labels: UK, in the plural
 noun en 0 1: airline | words: actual, codeshare, flight, operating, operators, rather | labels: informal, travel, aviation
 adjective en 0 1: characterized by strong drum-beats and distorted guitars | labels: music
-adjective en 0 1: having emotional or social characteristics associated with metal; brash bold frank unyielding etc | words: characteristic, music
+adjective en 0 1: having emotional or social characteristics associated with metal; brash bold frank unyielding etc | words: characteristic, music | last: 2000
 verb en 0 1: to make road using | words: crushed, etc, rock, stones
 topics Types of chemical elements
 = metamorphic
 sound en 0 /ˌmɛt.əˈmɔɹ.fɪk/ | 
-adjective en 0 1: characterised by or exhibiting change in form or | words: character
-adjective en 0 1: pertaining to metamorphism; having been structurally altered as result of or | words: colliding, contact, example, exposure, heat, intense, plates, pressure, resulting, zone | labels: geology
-adjective en 0 1: pertaining to metamorphosis | labels: zoology
+adjective en 0 1: characterised by or exhibiting change in form or | words: character | last: 2000
+adjective en 0 1: pertaining to metamorphism; having been structurally altered as result of or | words: colliding, contact, example, exposure, heat, intense, plates, pressure, resulting, zone | labels: geology | last: 2000
+adjective en 0 1: pertaining to metamorphosis | labels: zoology | last: 2000
 adjective en 0 1: of or relating to Metamorphic Technique form of | words: influenced, massage, reflexology
 noun en 0 1: rock | words: been, changed, form, has, heat, original, pressure, subjection | labels: mineralogy
 = meter
@@ -927,7 +927,7 @@ topics SI units
 = mice
 sound en 0 /maɪs/ | 
 noun en 0 1:  | of: mouse | form: PLURAL
-verb en 0 1: to be distracted or inattentive (cat) | words: alluding, being, micin, mouse, possibly | labels: Bermuda, chiefly in the form micin
+verb en 0 1: to be distracted or inattentive (cat) | words: alluding, being, micin, mouse, possibly | labels: Bermuda, chiefly in the form micin | last: 2000
 = middle
 sound en 0 /ˈmɪdl̩/ | UK
 sound en 0 [ˈmɪ.dəɫ] | UK
@@ -945,11 +945,11 @@ sound en 0 [ˈmə.ɾ-] | NZ
 noun en 0 1: centre , | words: midpoint
 noun en 0 1: part | words: beginning, end
 noun en 0 1: stump | words: middle stump | labels: cricket
-noun en 0 1: part; waist | words: body, central, human
+noun en 0 1: part; waist | words: body, central, human | last: 2000
 noun en 0 1: voice | words: middle voice | labels: grammar
 noun en 0 1: center | words: political, political spectrum, spectrum | labels: politics
 noun en 0 1: essay | words: articles, issues, leading, literary, magazine, newspaper, originally, placed, reviews, social
-noun en 0 1: surreptitiously | words: card, dealt, deck, instead, top | labels: card games
+noun en 0 1: surreptitiously | words: card, dealt, deck, instead, top | labels: card games | last: 1955
 adjective en 0 1: located in middle; in between | words: in between
 adjective en 0 1: central
 adjective en 0 1: pertaining to middle voice | words: middle voice | labels: grammar
@@ -964,30 +964,30 @@ sound en 0 /ˈmɪlɪtəɹi/ | AU
 sound en 0 /ˈmɪlɪt(ə)ɾe/ | Scotland
 sound en 0 /ˈmɪlɪt(ə)ɾi/ | Wales
 sound en 0 /mɪlɪˈtaɾi/ | Philippines
-adjective en 0 1: characteristic of members of armed forces
+adjective en 0 1: characteristic of members of armed forces | last: 1920
 adjective en 0 1: relating to armed forces such as army marines | words: air, air force, armed forces, civilians, distinguished, force, marine, navy, often, police | labels: North America
-adjective en 0 1: relating to war
+adjective en 0 1: relating to war | last: 1989
 adjective en 0 1: relating to armies or ground forces
-noun en 0 1: forces | words: armed, armed forces | same: force, forces
+noun en 0 1: forces | words: armed, armed forces | same: force, forces | last: 2000
 topics Military, Collectives
 = milk
 sound en 0 /mɪlk/ | 
 sound en 0 /məlk/ | NZ
 sound en 0 /mɛlk/ | Canada, Great Lakes, for some speakers
 sound en 0 /milk/ | Southern US, for some speakers
-noun en 1 1: white liquid; from certain animals , especially cows , it | words: also, animal, beverage, butter, called, cheese, common, dairy, dairy milk, dairy product, female, food, glands, human, humans, is, mammal, mammals, mammary, mammary gland, nourish, produce, produced, products, such, used, various, yogurt, young | labels: uncountable | same: dairy milk, cowmilk, cow's milk
-noun en 1 1: white liquid | words: almond, almonds, beans, coconut, coconuts, oat, oats, obtained, rice, source, soy, soy bean, such, vegetable, whitish | labels: uncountable, by extension | same: mylk, non-dairy milk, plant milk
+noun en 1 1: white liquid; from certain animals , especially cows , it | words: also, animal, beverage, butter, called, cheese, common, dairy, dairy milk, dairy product, female, food, glands, human, humans, is, mammal, mammals, mammary, mammary gland, nourish, produce, produced, products, such, used, various, yogurt, young | labels: uncountable | same: dairy milk, cowmilk, cow's milk | last: 2000
+noun en 1 1: white liquid | words: almond, almonds, beans, coconut, coconuts, oat, oats, obtained, rice, source, soy, soy bean, such, vegetable, whitish | labels: uncountable, by extension | same: mylk, non-dairy milk, plant milk | last: 2000
 noun en 1 1: serving | words: individual | labels: countable, informal
-noun en 1 1: portion of milk | words: coffee, creamer, found, individual, such, tea | labels: countable, invariant
+noun en 1 1: portion of milk | words: coffee, creamer, found, individual, such, tea | labels: countable, invariant | last: 2000
 noun en 1 1: white color | words: cow, inspired, light, s, usually
 noun en 1 1: ripe , | words: oyster, spat, undischarged
 verb en 2 1: express | words: cow, especially, mammal | with: farmer, milked | labels: transitive
 verb en 2 1: draw (milk) | words: breasts, udder | labels: transitive, intransitive
-verb en 2 1: dairy | words: cow, produce | labels: intransitive
-verb en 2 1: express | words: creature, liquid | labels: transitive
+verb en 2 1: dairy | words: cow, produce | labels: intransitive | last: 1911
+verb en 2 1: express | words: creature, liquid | labels: transitive | last: 1966
 verb en 2 1: to make excessive use of; exploit; to take advantage of | words: etc, funds, particular, point, source, speech, take advantage of, writing | labels: transitive, figurative
 verb en 2 1: to give off small gas | words: bubble, bubbles, charge, charging, final, operation, part | labels: of an electrical storage battery
-verb en 2 1: masturbate | words: amusement, ejaculation, especially, male, masturbated, masturbator, person, rather, satisfaction | labels: transitive, BDSM, vulgar | same: masturbate
+verb en 2 1: masturbate | words: amusement, ejaculation, especially, male, masturbated, masturbator, person, rather, satisfaction | labels: transitive, BDSM, vulgar | same: masturbate | last: 2000
 topics Colors, Whites, Milk
 = millimeter
 sound en 0 /ˈmɪləˌmitɚ/ | GA, CA
@@ -1003,22 +1003,22 @@ noun en 0 1: capability | words: rational, thought | same: head, intellect, inte
 noun en 0 1: ability to | words: aware, things | same: awareness, consciousness, sentience
 noun en 0 1: ability to | words: remember, things | same: memory, recollection
 noun en 0 1: ability to | words: focus, thoughts | same: attention, concentration, focus
-noun en 0 1: somebody | words: certain, embodies, mental, qualities | same: genius, intellectual, thinker
+noun en 0 1: somebody | words: certain, embodies, mental, qualities | same: genius, intellectual, thinker | last: 2000
 noun en 0 1: characteristic | words: group, particular, thinking
 noun en 0 1: judgment , | words: opinion, view | same: judgment, judgement, idea, opinion, view
 noun en 0 1: desire , | words: inclination, intention | same: desire, disposition, idea, inclination, intention, mood
 noun en 0 1: state | words: healthy, mental | same: lucidity, sanity
-noun en 0 1: substance | words: affectivity, are, based, consciousness, judgement, material, non-, non-material, perception, process, processes, set, thinking, will | labels: philosophy | same: cognition, learning
+noun en 0 1: substance | words: affectivity, are, based, consciousness, judgement, material, non-, non-material, perception, process, processes, set, thinking, will | labels: philosophy | same: cognition, learning | last: 1854
 noun en 0 1: prayer | words: behalf, continual, dead, death, period, person, s
-noun en 0 1: attention , | words: consideration, thought | labels: uncountable | same: heed, mark, notice
-verb en 0 1: to bring or recall to; remember | words: bear, keep
+noun en 0 1: attention , | words: consideration, thought | labels: uncountable | same: heed, mark, notice | last: 2000
+verb en 0 1: to bring or recall to; remember | words: bear, keep | last: 1878
 verb en 0 1: turn; observe; notice | words: s
 verb en 0 1: regard; treat | words: attention, consequence
-verb en 0 1: pay; to make sure , to | words: attention, care, heed, hence, obey, take care | labels: chiefly, in the imperative
-verb en 0 1: look | words: care, especially, look after, period, short, take care of, time
-verb en 0 1: to be careful about
+verb en 0 1: pay; to make sure , to | words: attention, care, heed, hence, obey, take care | labels: chiefly, in the imperative | last: 2000
+verb en 0 1: look | words: care, especially, look after, period, short, take care of, time | last: 2000
+verb en 0 1: to be careful about | last: 2000
 verb en 0 1: take note; used | words: caveat, exception, out, point | labels: UK, Ireland
-verb en 0 1: dislike; to be bothered by | words: object | labels: negative polarity
+verb en 0 1: dislike; to be bothered by | words: object | labels: negative polarity | last: 2000
 topics Thinking
 = mineral
 sound en 0 /ˈmɪn.ə.ɹəl/ | RP
@@ -1028,7 +1028,7 @@ sound en 0 /ˈmɪn.ɚ.əl/ | GA, CA
 sound en 0 /ˈmɪn.ɹəl/ | GA, CA
 sound en 0 /ˈmɪn.ə.ɹəl/ | AU
 sound en 0 /ˈmɪn.ɹəl/ | AU
-noun en 0 1: solid; especially , | words: characteristic, chemical, composition, crystalline, definite, has, inorganic, less, material, more, naturally, occurring, physical, properties | labels: geology
+noun en 0 1: solid; especially , | words: characteristic, chemical, composition, crystalline, definite, has, inorganic, less, material, more, naturally, occurring, physical, properties | labels: geology | last: 2000
 noun en 0 1: inorganic | words: animal, distinguished, material, vegetable
 noun en 0 1: element | words: essential, inorganic, is, nutrition | labels: nutrition
 noun en 0 1: water | words: mineral water | labels: British
@@ -1047,20 +1047,20 @@ sound en 2 [mɪˈnjuːt] | RP
 sound en 2 [mɪˈnjʊwt] | RP
 sound en 2 [məˈn(j)u̟(ː)t] | US
 sound en 2 [mɪˈnɪwt] | Ottawa-Valley
-noun en 1 1: unit | words: hour, is, second, sixtieth, time
+noun en 1 1: unit | words: hour, is, second, sixtieth, time | last: 2000
 noun en 1 1: period | words: short, time, unspecified | labels: informal | same: instant, jiffy, mo, moment, sec, second, tic
 noun en 1 1: unit | words: angle, degree, equal, one-sixtieth | same: minute of arc, sexagesm, arcminute
-noun en 1 1: record | words: formal, meeting, minutes, part, usually, written | labels: chiefly in the plural, minutes
+noun en 1 1: record | words: formal, meeting, minutes, part, usually, written | labels: chiefly in the plural, minutes | last: 2000
 noun en 1 1: unit | words: cell, cell phone, equivalent, especially, form, gross, network, phone, purchase, roughly, seconds, similar, telephone, use
 noun en 1 1: point; moment | words: time | same: instant, moment
 noun en 1 1: nautical or | words: geographic, mile
 noun en 1 1: old coin , | words: farthing, half
 noun en 1 1: part | words: fixed, module | labels: architecture
 noun en 1 1: distance | words: can, traveled
-verb en 1 1: event | words: meeting, memo, minutes, write | with: i’ll, evening’s | labels: transitive
-verb en 1 1: set; jot; to make minute or | words: brief, down, note, short, sketch, summary
+verb en 1 1: event | words: meeting, memo, minutes, write | with: i’ll, evening’s | labels: transitive | last: 2000
+verb en 1 1: set; jot; to make minute or | words: brief, down, note, short, sketch, summary | last: 1876
 adjective en 2 1: very small | opposite: big, enormous, colossal, huge, significant, tremendous, vast | same: infinitesimal, insignificant, minuscule, tiny, trace
-adjective en 2 1: very careful and exact giving small details | words: detail | same: exact, exacting, excruciating, precise, scrupulous
+adjective en 2 1: very careful and exact giving small details | words: detail | same: exact, exacting, excruciating, precise, scrupulous | last: 2000
 topics Sixty
 = mirror
 sound en 0 /ˈmɪɹə/ | RP, AU
@@ -1079,28 +1079,28 @@ noun en 0 1: website or | words: contains, data, replicate, replicated, server, 
 noun en 0 1: carp | words: mirror carp
 verb en 0 1: reflect | labels: transitive
 verb en 0 1: act | words: being, either, identical, reflection, reversed | labels: transitive
-verb en 0 1: to be copy of; imitate | words: activity, behavior, closely, identical | labels: transitive, intransitive | same: mimic
+verb en 0 1: to be copy of; imitate | words: activity, behavior, closely, identical | labels: transitive, intransitive | same: mimic | last: 2000
 verb en 0 1: create | words: etc, identical, website | labels: transitive, computing, Internet
 topics Toiletries
 = miss
 sound en 0 /mɪs/ | RP, GA
-verb en 1 1: fail | words: catch, etc, grasp, hit | labels: ambitransitive, physical | opposite: hit, strike
+verb en 1 1: fail | words: catch, etc, grasp, hit | labels: ambitransitive, physical | opposite: hit, strike | last: 1989
 verb en 1 1: avoid | words: hitting | labels: ambitransitive, physical
 verb en 1 1: fail | words: achieve, attain | labels: transitive
 verb en 1 1: fail | words: advantage, attend, etc, experience, partake, take advantage of | with: joe, meeting | labels: transitive
 verb en 1 1: avoid | words: escape | labels: transitive
-verb en 1 1: to become aware of; feel; feel | words: absence, loss, need, regret, sadness, somebody, sometimes, want | with: come, home | labels: transitive
+verb en 1 1: to become aware of; feel; feel | words: absence, loss, need, regret, sadness, somebody, sometimes, want | with: come, home | labels: transitive | last: 1994
 verb en 1 1: fail | words: understand | with: joke | labels: transitive
 verb en 1 1: fail; to have shortcoming of | words: notice, overlook, perception | labels: transitive
-verb en 1 1: to be too late to | words: connect, deadline, etc, means, meet, transportation | labels: transitive
+verb en 1 1: to be too late to | words: connect, deadline, etc, means, meet, transportation | labels: transitive | last: 2000
 verb en 1 1: to be wanting; lack (missing) | words: adjectival, also, present, see, should | with: car, essential, jigsaw | labels: transitive, mostly continuous tenses
 verb en 1 1: fail | words: hand, help, player | labels: poker, said of a card
-verb en 1 1: fail | words: goal, score | labels: sports
-noun en 1 1: failure to | words: hit, physically
+verb en 1 1: fail | words: goal, score | labels: sports | last: 2000
+noun en 1 1: failure to | words: hit, physically | last: 1886
 noun en 1 1: failure to; failure to | words: accomplish, obtain, succeed
 noun en 1 1: act | words: avoidance
 noun en 1 1: someone | words: absence, felt, is, loss | labels: informal
-noun en 1 1: situation | words: cache, explicitly, found, is, item, load, loaded, needs, not, therefore, where | labels: computing
+noun en 1 1: situation | words: cache, explicitly, found, is, item, load, loaded, needs, not, therefore, where | labels: computing | last: 1999
 noun en 1 1: shot; in addition to conceding points for the foul | words: again, ball, can, effort, fails, has, hit, judgement, legal, made, not, play, player, referee, s, target, where | labels: snooker
 noun en 2 1: spelling | words: address, alternative, respect, term, title, used
 noun en 2 1: unmarried woman; girl
@@ -1109,7 +1109,7 @@ noun en 2 1: in the game of three-card loo , an | words: dealt, extra, hand, may
 topics Female people
 = misspeak
 sound en 0 /mɪsˈspiːk/ | RP
-verb en 0 1: fail | words: correctly, pronounce, speak, utter | with: either | labels: ambitransitive, chiefly, US | same: mistalk
+verb en 0 1: fail | words: correctly, pronounce, speak, utter | with: either | labels: ambitransitive, chiefly, US | same: mistalk | last: 2000
 topics Talking
 = mistake
 sound en 0 /mɪˈsteɪk/ | 
@@ -1117,8 +1117,8 @@ sound en 0 [mɪˈsteɪk] | US, RP
 sound en 0 [mɪˈstɛjk] | SSB
 sound en 0 [mɪˈsteːk] | CA
 sound en 0 [mɪˈstæɪk] | AU
-verb en 0 1: understand | words: person, taking, thing, wrongly | with: windmills, giants, fare, kindness | labels: transitive
-noun en 0 1: error
+verb en 0 1: understand | words: person, taking, thing, wrongly | with: windmills, giants, fare, kindness | labels: transitive | last: 2000
+noun en 0 1: error | last: 2000
 noun en 0 1: pitch | words: easy-to-hit, ends, hard-to-hit, instead, intended, location, pitched, place, up, was | labels: baseball
 = mistaken
 sound en 0 /mɪˈsteɪkn̩/ | 
@@ -1168,23 +1168,23 @@ noun en 0 1:  | of: mixture | form: PLURAL
 sound en 0 /moʊd/ | GenAm
 sound en 0 /məʊd/ | RP
 sound en 0 /mod/ | Scotland
-noun en 1 1: particular | words: accomplishing, means
+noun en 1 1: particular | words: accomplishing, means | last: 1855
 noun en 1 2: state | words: eigenfunction, is, represented, system | labels: mathematics, physics
 noun en 1 3: state to | words: related, signals, vibrations | labels: especially, engineering, mathematics, physics
 noun en 1 3: pattern | words: electromagnetic, field, wave | labels: electromagnetism, mathematics, physics
-noun en 1 2: sets; generally , | words: associated, behaviours, certain, data, more, processing, related, rules, state, system, various | labels: computing
+noun en 1 2: sets; state | words: associated, behaviours, certain, data, generally, more, processing, related, rules, system, various | labels: computing
 noun en 1 2: series | words: device, purpose, setting, settings, specific, used | labels: electronics
 noun en 1 2: variation | words: difficulty, gameplay, level, such | labels: video games
 noun en 1 2: form | words: assertion, clause, containing, depends, how, intent, reality, relates, speaker’s, verb, wish, writer’s | labels: grammar | same: mood, grammatical mood
 noun en 1 2: that which exists only as a quality of | words: substance | labels: philosophy
-noun en 1 2: particular | words: class, means, means of transportation, transportation | labels: transport, urbanism
+noun en 1 2: particular | words: class, means, means of transportation, transportation | labels: transport, urbanism | last: 1964
 noun en 1 1: state | words: being, frame, frame of mind, mind, particular, state of being
 noun en 1 1: value | words: distribution, frequently, occurring | labels: statistics | kinds: average
 noun en 1 1: scales | words: common, corresponds, major, major scale, minor, modern, music, natural, natural minor scale, scale, western | labels: music
 noun en 1 2: scales | words: ancient, greek, scale | labels: music, in particular
 noun en 1 1: in lace-making , a small decorative piece inserted | words: pattern | labels: textiles
 noun en 1 2: openwork | words: parts, pattern, solid | labels: textiles
-noun en 2 1: style or; trend | words: fashion, popular
+noun en 2 1: style or; trend | words: fashion, popular | last: 1922
 = model
 sound en 0 /ˈmɒd.l̩/ | RP
 sound en 0 [ˈmɒd.ɫ̩] | RP
@@ -1223,7 +1223,7 @@ topics Occupations, People
 = modified
 sound en 0 /ˈmɑdɪfaɪd/ | GA
 sound en 0 /ˈmɒdɪfaɪd/ | RP
-adjective en 0 1: changed; altered | opposite: unmodified
+adjective en 0 1: changed; altered | opposite: unmodified | last: 2000
 verb en 0 1:  | of: modify | form: PAST, PARTICIPLE
 noun en 0 1: vehicle | words: modified racing, racing, used
 = modify
@@ -1235,11 +1235,11 @@ verb en 0 1: set; moderate | words: bounds | labels: transitive
 verb en 0 1: qualify | words: meaning | labels: transitive, grammar
 = moist
 sound en 0 /mɔɪst/ | RP, GA
-adjective en 1 1: characterized by presence of moisture; not dry; slightly wet; damp | words: characterize | opposite: unmoist | same: moisty
-adjective en 1 1: of eyes; wet with tears; tearful; also watery due to illness or to old | words: age, eye, old age, tear | same: dewy-eyed, misty, teary, weepy, wet
-adjective en 1 1: of climate weather etc; damp humid rainy | same: dank
-adjective en 1 1: of vagina; sexually lubricated due to sexual arousal; of woman; sexually aroused turned on | words: turned on | labels: informal | same: wet
-adjective en 1 2: characterized by presence of fluid such as mucus | words: etc, pus | labels: informal
+adjective en 1 1: characterized by presence of moisture; not dry; slightly wet; damp | words: characterize | opposite: unmoist | same: moisty | last: 2000
+adjective en 1 1: of eyes; wet with tears; tearful; also watery due to illness or to old | words: age, eye, old age, tear | same: dewy-eyed, misty, teary, weepy, wet | last: 2000
+adjective en 1 1: of climate weather etc; damp humid rainy | same: dank | last: 2000
+adjective en 1 1: of vagina; sexually lubricated due to sexual arousal; of woman; sexually aroused turned on | words: turned on | labels: informal | same: wet | last: 2000
+adjective en 1 2: characterized by presence of fluid such as mucus | words: etc, pus | labels: informal | last: 2000
 adjective en 1 2: of sounds of internal organs; characterized by sound of air bubbling through fluid | words: bubble, especially, hear, organ, stethoscope | labels: informal
 topics Liquids
 = mom
@@ -1248,9 +1248,9 @@ sound en 0 /mɑm/ |
 sound en 0 [mɑ̃m] | 
 sound en 0 /mɒm/ | Canada, New England
 sound en 0 /mʌm/ | Canada, New England
-noun en 0 2: used as | words: address, s, term, wife | labels: by extension
+noun en 0 2: used as | words: address, s, term, wife | labels: by extension | last: 2000
 noun en 0 1: female owner | words: adult, pet | labels: informal
-verb en 0 1: care | words: motherly, way | labels: transitive, North America, informal
+verb en 0 1: care | words: motherly, way | labels: transitive, North America, informal | last: 2000
 topics Parents, People
 = moment
 sound en 0 /ˈməʊmənt/ | RP
@@ -1259,10 +1259,10 @@ sound en 0 /ˈmolmɛnt/ | GenAm
 sound en 0 /ˈməʊmənt̞/ | IE
 sound en 0 /ˈmʌo̞mən/ | Dublin
 noun en 0 1: point , | words: particular, region, relatively, small
-noun en 0 2: point; spot | words: particular, space | same: point, spot
-noun en 0 2: point; instant | words: particular, time | same: instant, minute
-noun en 0 1: amount of time | words: brief, unspecified | same: stound, instant, trice
-noun en 0 1: weight or | words: importance | labels: figurative
+noun en 0 2: point; spot | words: particular, space | same: point, spot | last: 1905
+noun en 0 2: point; instant | words: particular, time | same: instant, minute | last: 1976
+noun en 0 1: amount of time | words: brief, unspecified | same: stound, instant, trice | last: 2000
+noun en 0 1: weight or | words: importance | labels: figurative | last: 1951
 noun en 0 1: product | words: distance, physical, quantity | labels: physics, mechanics
 noun en 0 2:  | labels: physics, mechanics | of: moment of force | same: torque
 noun en 0 1: episode; spell | words: mal, petit, petit mal, such | labels: neurology, informal
@@ -1288,40 +1288,40 @@ sound en 0 /ˈmʌn.i/ | GA
 sound en 0 [ˈmɐni] | GA
 sound en 0 /ˈmʊn.i/ | Northern England
 sound en 0 /ˈmʌn.e/ | Scotland
-noun en 0 1: accepted | words: exchange, generally, means
+noun en 0 1: accepted | words: exchange, generally, means | last: 2000
 noun en 0 1: currency | words: can, entity, guarantee, maintained, monetary, state, such, union, value
 noun en 0 1: cash | words: banknote, banknotes, cards, cheque, cheques, coin, coins, credit, credit card, form, generally, hard, hard cash, more, opposed
 noun en 0 1: value | words: assets, available, bank, cash, deposits, economic, individual, liquid, liquid asset, such, total, unit
-noun en 0 1: wealth
-noun en 0 1: person | words: class, family, possesses, wealth
+noun en 0 1: wealth | last: 1828
+noun en 0 1: person | words: class, family, possesses, wealth | last: 2000
 noun en 0 1: item of value | words: exchange, goods, more, parties, services, used
 noun en 0 1: person | words: funds, operation
-adjective en 0 1: cool; excellent | labels: US, slang
+adjective en 0 1: cool; excellent | labels: US, slang | last: 2000
 topics Money
 = monster
 sound en 0 /ˈmɒnstə(ɹ)/ | RP
 sound en 0 /ˈmɑnstɚ/ | 
-noun en 0 1: dangerous creature | words: especially, fiction, fictional, imaginary, kind, terrifying | same: beast
-noun en 0 2: antisocial person | words: criminal, cruel, especially, heartless
+noun en 0 1: dangerous creature | words: especially, fiction, fictional, imaginary, kind, terrifying | same: beast | last: 1999
+noun en 0 2: antisocial person | words: criminal, cruel, especially, heartless | last: 2000
 noun en 0 2: person; brat | words: badly, behaved, child, especially | labels: figuratively, humorous
-noun en 0 2: prodigy; someone | words: domain, specific, talented, very | labels: informal
+noun en 0 2: prodigy; someone | words: domain, specific, talented, very | labels: informal | last: 2000
 noun en 0 1: creature | words: form, frightening, highly, impression, makes, shape, unnatural, unpleasant, unusual
-noun en 0 2: something | words: large, unusually, very | labels: informal
+noun en 0 2: something | words: large, unusually, very | labels: informal | last: 2000
 noun en 0 1: whimsical creature | words: bizarre
 noun en 0 1: character; mob | words: against, fight, games, non-player, non-player character, player, role-playing, s | labels: gaming
 adjective en 0 1: very large; worthy of monster | labels: informal | same: monstrous, gigantic
-adjective en 0 1: great; very good; excellent | labels: informal
-verb en 0 1: to make into monster; categorise; demonise | labels: transitive | same: monsterize
-verb en 0 1: behave; terrorise | labels: intransitive
-verb en 0 1: harass | labels: chiefly, Australia
+adjective en 0 1: great; very good; excellent | labels: informal | last: 2000
+verb en 0 1: to make into monster; categorise; demonise | labels: transitive | same: monsterize | last: 2000
+verb en 0 1: behave; terrorise | labels: intransitive | last: 2000
+verb en 0 1: harass | labels: chiefly, Australia | last: 2000
 verb en 0 1: play | words: characters, combatant, combatants, direct, directed, game, generally, having, hostile, limited, literal, monsters, non-player, non-player character, not, organising, responsibility, series | with: are, monstering | labels: UK, live action, RPG
 topics Horror, Stock characters, Fantasy, Mythological creatures, People
 = month
 sound en 0 /mʌnθ/ | 
 sound en 0 /mʊnt̪/ | IE
 sound en 0 /mʊnt/ | Dublin
-noun en 0 1: period | words: based, divided, historically, is, moon, phases, year
-noun en 0 1: period | words: 30, 31, alternation, day, thereof
+noun en 0 1: period | words: based, divided, historically, is, moon, phases, year | last: 2000
+noun en 0 1: period | words: 30, 31, alternation, day, thereof | last: 2000
 topics Menstruation, Moon
 = mood
 sound en 0 /muːd/ | 
@@ -1369,15 +1369,15 @@ sound en 1 /moə/ | Eastern New England
 sound en 1 /mɔə/ | 19th century RP, obsolete
 sound en 1 /moʊ/ | nonrhotic, dough-door merger, AAVE
 sound en 4 /ˈmɔː.ɹeɪ/ | 
-determiner en 1 1:  | words: discrete, greater, number | of: many | form: COMPARATIVE
-determiner en 1 1:  | words: amount, continuous, greater, proportion, quantity | of: much | form: COMPARATIVE
+determiner en 1 1:  | words: discrete, greater, number | of: many | form: COMPARATIVE | last: 2000
+determiner en 1 1:  | words: amount, continuous, greater, proportion, quantity | of: much | form: COMPARATIVE | last: 2000
 determiner en 1 1:  | words: further | opposite: fewer
 determiner en 1 1:  | words: bigger, stronger, valuable
-adverb en 1 1: to greater degree or extent
-adverb en 1 1:  | words: adjective, adverbs, comparative, form, used | of: much | form: COMPARATIVE
-adverb en 1 1: in constructions; further longer; any more | words: any more | labels: now, poetic
+adverb en 1 1: to greater degree or extent | last: 2000
+adverb en 1 1:  | words: adjective, adverbs, comparative, form, used | of: much | form: COMPARATIVE | last: 2000
+adverb en 1 1: in constructions; further longer; any more | words: any more | labels: now, poetic | last: 2000
 pronoun en 1 1:  | words: greater, number, quantity
-pronoun en 1 1:  | words: additional, extra, quantity
+pronoun en 1 1:  | words: additional, extra, quantity | last: 2000
 adjective en 1 1:  | words: discrete, greater, number | of: many | form: COMPARATIVE
 adjective en 1 1:  | words: amount, continuous, greater, proportion, quantity | of: much | form: COMPARATIVE
 verb en 3 1: root | words: root up, up | labels: transitive
@@ -1395,9 +1395,9 @@ sound en 0 /mɔːnɪŋɡ/ | Manchester
 sound en 0 /mɒnɪŋ/ | Eastern New England
 sound en 0 /mɔɹnɪŋ/ | early 20th century GA, near-obsolete
 sound en 0 /mɔːnɪŋ/ | 19th century RP
-noun en 0 1: part | words: day, early, especially, midnight, noon
-noun en 0 1: part | words: anything, early | labels: figurative
-interjection en 0 1:  | of: good morning
+noun en 0 1: part | words: day, early, especially, midnight, noon | last: 2000
+noun en 0 1: part | words: anything, early | labels: figurative | last: 2000
+interjection en 0 1:  | of: good morning | last: 2000
 topics Times of day
 = most
 sound en 0 /ˈməʊst/ | 
@@ -1407,14 +1407,14 @@ determiner en 1 1:  | of: much | form: SUPERLATIVE
 determiner en 1 1:  | words: article, comparatively, construed, definite, largest | of: many | form: SUPERLATIVE
 determiner en 1 1:  | words: 50, article, construed, definite, half, majority, more | of: many | form: SUPERLATIVE
 adverb en 1 1: forms superlative of adjectives | opposite: least
-adverb en 1 1: to great extent or degree; highly; very
-adverb en 1 1:  | of: much | form: SUPERLATIVE
+adverb en 1 1: to great extent or degree; highly; very | last: 1922
+adverb en 1 1:  | of: much | form: SUPERLATIVE | last: 2000
 adjective en 1 1:  | of: many | form: SUPERLATIVE
 pronoun en 1 1:  | words: especially, greater, group, part, people
 noun en 1 1: amount | words: greatest | labels: uncountable
-noun en 1 1: part | words: greater | labels: countable, uncountable
-noun en 1 1: amount | words: record-setting | labels: countable
-adverb en 2 1:  | labels: informal, chiefly, US | of: almost
+noun en 1 1: part | words: greater | labels: countable, uncountable | last: 2000
+noun en 1 1: amount | words: record-setting | labels: countable | last: 2000
+adverb en 2 1:  | labels: informal, chiefly, US | of: almost | last: 2000
 = mother
 sound en 0 /ˈmʌð.ə/ | RP
 sound en 0 /ˈmʌv.ə/ | th-fronting
@@ -1427,11 +1427,11 @@ sound en 0 /ˈmað.ə/ | AU, NZ
 sound en 0 /ˈmʊð.əɹ/ | Ireland
 sound en 0 /ˈmə.d̪ə(r)/ | India
 sound en 4 /ˈmɒθə(ɹ)/ | 
-noun en 1 1: female parent ,; female who | words: adopted, birth, child, especially, etc, fostered, given, has, human, parents | opposite: father
-noun en 1 1: pregnant; mother-to-be; female who | words: baby, gestate, gestates
+noun en 1 1: female parent ,; female who | words: adopted, birth, child, especially, etc, fostered, given, has, human, parents | opposite: father | last: 2000
+noun en 1 1: pregnant; mother-to-be; female who | words: baby, gestate, gestates | last: 2000
 noun en 1 1: female who | words: body, cell, clone, donate, donates, egg, fertilize, fertilized, has, resulted | same: biological mother
 noun en 1 1: female ancestor | labels: figuratively
-noun en 1 1: source or | words: origin | labels: figuratively
+noun en 1 1: source or | words: origin | labels: figuratively | last: 2000
 noun en 1 1: something | words: greatest, is, kind, significant
 noun en 1 1: woman | words: community, elderly, especially, particular, within | labels: figuratively
 noun en 1 1: person | words: entity, mothering, performs | labels: figuratively | kinds: parent
@@ -1442,26 +1442,26 @@ noun en 1 1: female superior or; abbess , | words: etc, head, house, religious
 noun en 1 1: disc | words: electrotype, electrotyped, manufacturing, master, phonograph, phonograph record, produced, records, used | kinds: master copy
 noun en 1 1: person; see; cunt | words: admired, also, community, fandom, is, looked, particular, respected, serve, stan twitter, up, within | labels: Stan Twitter, originally, drag slang
 verb en 2 1: to give birth to or | words: child, father, female, give birth, parent, produce | labels: chiefly, transitive
-verb en 2 1: treat; nurture | words: child, expected, would | labels: transitive
+verb en 2 1: treat; nurture | words: child, expected, would | labels: transitive | last: 1900
 verb en 2 1: to cause to contain mother | with: mothered, wine | labels: transitive
-verb en 2 1: develop | labels: intransitive, of an alcohol
-noun en 3 1: motherfucker | labels: euphemistic, mildly, coarse, slang
-noun en 3 1: example | words: appears, striking | labels: euphemistic, colloquial
-noun en 4 1:  | of: moth-er
+verb en 2 1: develop | labels: intransitive, of an alcohol | last: 2000
+noun en 3 1: motherfucker | labels: euphemistic, mildly, coarse, slang | last: 1976
+noun en 3 1: example | words: appears, striking | labels: euphemistic, colloquial | last: 2000
+noun en 4 1:  | of: moth-er | last: 2000
 topics Female family members, Parents
 = motion
 sound en 0 /ˈməʊ.ʃən/ | RP
 sound en 0 /ˈmoʊ.ʃən/ | GA
-noun en 0 1: something; state; change | words: goes, place, position, progression, respect, time, whereby, with respect to | labels: physics
+noun en 0 1: something; state; change | words: goes, place, position, progression, respect, time, whereby, with respect to | labels: physics | last: 1947
 noun en 0 1: action to; procedure | words: business, meeting, official, parliamentary, propose, similar | labels: countable
 noun en 0 1: from κίνησις; change; traditionally; generation and | words: alteration, augmentation, corruption, diminution, kinesis, place, types | labels: philosophy
 noun en 0 1: movement; act ,; activity | words: action, desires, impulse, internal, mental, mind, passions
 noun en 0 1: request , | words: action, behalf, court, formal, judge, law, legal, made, movant, obtain, official, oral, order, ruling, taken, written | labels: law
-noun en 0 1: movement; product | words: bowels, such | labels: euphemistic
-noun en 0 1: change | words: conjunct, contrary, degrees, direct, direction, directions, disjunct, groups, is, move, oblique, opposite, part, pitch, same, scale, similar, single, skips, sounds, stationary, successive, whether | labels: music
-noun en 0 1: mechanism , | words: locomotive, moving, piece, steam, steam locomotive, such | labels: mechanical engineering
-noun en 0 1: success; achievements , | words: achievement, cannot, especially, match, others | labels: slang, uncountable
-verb en 0 1: gesture | words: desired, indicating, movement
+noun en 0 1: movement; product | words: bowels, such | labels: euphemistic | last: 1857
+noun en 0 1: change | words: conjunct, contrary, degrees, direct, direction, directions, disjunct, groups, is, move, oblique, opposite, part, pitch, same, scale, similar, single, skips, sounds, stationary, successive, whether | labels: music | last: 1878
+noun en 0 1: mechanism , | words: locomotive, moving, piece, steam, steam locomotive, such | labels: mechanical engineering | last: 1939
+noun en 0 1: success; achievements , | words: achievement, cannot, especially, match, others | labels: slang, uncountable | last: 2000
+verb en 0 1: gesture | words: desired, indicating, movement | last: 2000
 verb en 0 1: to make proposal; offer | words: plan, plans
 topics Mechanics
 = mound
@@ -1492,16 +1492,16 @@ noun en 2 1: step | words: assist, block, horse, mounting
 noun en 2 1: signal | words: horse, mounting
 noun en 2 1: ground | words: combatant, combatants, dominant, face, grappling, head, opponent, pointing, position, s, sits, torso, towards, where | labels: martial arts
 noun en 2 1: act | words: apparatus, getting, onto | labels: gymnastics
-verb en 2 1: to get upon; ascend; climb | with: high, horse, george, stairs | labels: transitive | opposite: dismount
+verb en 2 1: to get upon; ascend; climb | with: high, horse, george, stairs | labels: transitive | opposite: dismount | last: 2000
 verb en 2 1: place; bestride | words: bicycle, etc, oneself | with: high, horse, george, rider, mounted | labels: transitive
 verb en 2 1: to cause to mount; to put on horseback; furnish | words: animals, riding | with: high, horse, george | labels: transitive
 verb en 2 1: sit; assume | words: combatant, face, grappling, ground, head, opponent, pointing, position, s, torso, towards | with: high, horse, george | labels: transitive, martial arts
 verb en 2 1: attach (object) | words: backing, etc, framework, support | with: high, horse, george, photograph, cardboard | labels: transitive
-verb en 2 1: attach | words: available, device, drive, file, file system, operating, operating system, order, system | with: high, horse, george | labels: transitive, computing
+verb en 2 1: attach | words: available, device, drive, file, file system, operating, operating system, order, system | with: high, horse, george | labels: transitive, computing | last: 1998
 verb en 2 1: increase | words: intensity, quantity | with: high, horse, george | labels: intransitive, sometimes, with up | same: build
-verb en 2 1: to get on top of | words: copulation, purpose | with: high, horse, george | labels: transitive
+verb en 2 1: to get on top of | words: copulation, purpose | with: high, horse, george | labels: transitive | last: 1981
 verb en 2 1: to have or begin sexual | words: intercourse, sexual intercourse | with: high, horse, george, mounted | labels: transitive
-verb en 2 1: begin; launch | words: assault, campaign, etc, military | with: high, horse, george | labels: transitive
+verb en 2 1: begin; launch | words: assault, campaign, etc, military | with: high, horse, george | labels: transitive | last: 2000
 verb en 2 1: prepare | words: arrange, etc, furniture, play, production, scenery, use | with: high, horse, george | labels: transitive
 verb en 2 1: incorporate | words: butter, dish, especially, fat, finish, sauce | with: high, horse, george | labels: cooking
 topics Cycle racing, Motor racing, Sex
@@ -1515,9 +1515,9 @@ sound en 0 [ˈmæ̃ʊ̯̃(n)ʔn̩] |
 sound en 0 /ˈmaʊn.tən/ | IE
 sound en 0 /ˈmæʊn.tən/ | Dublin
 sound en 0 /ˈmɛʊn.tən/ | Dublin
-noun en 0 1: elevation | words: abruptly, considerable, conspicuous, dimensions, extent, figure, forming, having, land, landscape, less, more, rising, small, summit, surface, usually | labels: countable | same: mount
-noun en 0 1: something; amount; great heap | words: huge, large, quantity, size, very | labels: countable
-noun en 0 1: task or | words: challenge, difficult | labels: figuratively
+noun en 0 1: elevation | words: abruptly, considerable, conspicuous, dimensions, extent, figure, forming, having, land, landscape, less, more, rising, small, summit, surface, usually | labels: countable | same: mount | last: 2000
+noun en 0 1: something; amount; great heap | words: huge, large, quantity, size, very | labels: countable | last: 2000
+noun en 0 1: task or | words: challenge, difficult | labels: figuratively | last: 2000
 noun en 0 1: large breast | words: s, woman | labels: countable, slang
 noun en 0 1: card | words: lenormand, twenty-first | labels: cartomancy
 topics Landforms
@@ -1529,7 +1529,7 @@ noun en 0 1: range | words: mountain, mountain range
 sound en 0 /ˈmaʊntɪd/ | 
 adjective en 0 1: on horseback
 adjective en 0 1: furnished; supplied
-verb en 0 1:  | of: mount | form: PAST, PARTICIPLE
+verb en 0 1:  | of: mount | form: PAST, PARTICIPLE | last: 1880
 = mouse
 sound en 0 /maʊs/ | 
 sound en 0 /mʌʊs/ | Canada
@@ -1538,7 +1538,7 @@ sound en 0 /maʊz/ |
 sound en 0 /mʌʊs/ | Canada
 sound en 0 /maʊz/ | Canada
 noun en 0 1: mammal | words: body, especially, families, long, muridae, rodent, small, tail | labels: broadly | kinds: muroid, myomorph, myodont, rodent, mammal, vertebrate, animal, organism
-noun en 0 2: rodent | words: genus, is, mus, such | labels: strictly, broadly | kinds: murine, murid, muroid, myomorph, myodont, rodent, mammal, vertebrate
+noun en 0 2: rodent | words: genus, is, mus, such | labels: strictly, broadly | kinds: murine, murid, muroid, myomorph, myodont, rodent, mammal, vertebrate | last: 2000
 noun en 0 2: shy person | words: quiet | labels: figurative, broadly
 noun en 0 1: device | words: corresponding, display, flat, graphical, input, is, moved, movement, pad, pointer, produce, surface | labels: computing
 noun en 0 2: pointer | words: controlled, device, on-screen | labels: computing, by extension
@@ -1550,7 +1550,7 @@ noun en 0 1: part | words: beef, hind, hind leg, leg, next, round | same: mouse 
 verb en 0 1: move | words: around, cautiously, frequently, furtively, manner, mouse around, phrasal, phrasal verb, rodent, used, verb | labels: intransitive
 verb en 0 1: hunt | words: catch, cats, mice, rodents, usually | labels: intransitive | partly: yes
 verb en 0 1: close | words: binding, careful, hook, marline, mouth, wire | labels: transitive, nautical
-verb en 0 1: navigate | words: computer, means | labels: intransitive, computing
+verb en 0 1: navigate | words: computer, means | labels: intransitive, computing | last: 2000
 topics Rodents, Murids
 = mouth
 sound en 0 /maʊθ/ | 
@@ -1561,44 +1561,44 @@ sound en 0 /maʊð/ |
 sound en 0 /mʌʊθ/ | Canada
 sound en 0 /maʊð/ | Canada
 noun en 0 1: front | words: animal, food, ingest, ingested, is, opening, through | labels: anatomy
-noun en 0 1: end; end | words: body, flows, large, out, river, sea, tributary, water | same: outlet
-noun en 0 1: outlet , | words: aperture, orifice
+noun en 0 1: end; end | words: body, flows, large, out, river, sea, tributary, water | same: outlet | last: 1895
+noun en 0 1: outlet , | words: aperture, orifice | last: 2000
 noun en 0 1: talkative person | words: loud, overly | labels: slang
-noun en 0 1: gossip | labels: slang
+noun en 0 1: gossip | labels: slang | last: 2000
 noun en 0 1: crosspiece | words: animal, bit, bridle, enters | labels: saddlery
 verb en 0 1: speak; utter | labels: transitive
-verb en 0 1: represent (words); frame | words: actions, making, producing, silently, sound, sounds, speech | labels: transitive
-verb en 0 1: move; form (air words) | words: sound | labels: transitive, intransitive
-verb en 0 1:  | words: insincerely | labels: figurative | of: mouth the words
-verb en 0 1: utter | words: is, loud, overly, swelling, voice | labels: ambitransitive
-verb en 0 1: exit (river) | words: such
-verb en 0 1: pick | words: chew, handle, lips, not, pick up, swallow, up | labels: transitive
-verb en 0 1: to take into mouth; seize; chew; devour | words: grind, teeth
-verb en 0 1: form; lick | words: bear, cleanse, cub, licks
-verb en 0 1: carry
-verb en 0 1: form | words: opening
-verb en 0 1: examine | words: teeth | labels: sheep husbandry
+verb en 0 1: represent (words); frame | words: actions, making, producing, silently, sound, sounds, speech | labels: transitive | last: 2000
+verb en 0 1: move; form (air words) | words: sound | labels: transitive, intransitive | last: 1987
+verb en 0 1:  | words: insincerely | labels: figurative | of: mouth the words | last: 2000
+verb en 0 1: utter | words: is, loud, overly, swelling, voice | labels: ambitransitive | last: 1902
+verb en 0 1: exit (river) | words: such | last: 1999
+verb en 0 1: pick | words: chew, handle, lips, not, pick up, swallow, up | labels: transitive | last: 1999
+verb en 0 1: to take into mouth; seize; chew; devour | words: grind, teeth | last: 1998
+verb en 0 1: form; lick | words: bear, cleanse, cub, licks | last: 1970
+verb en 0 1: carry | last: 1953
+verb en 0 1: form | words: opening | last: 1956
+verb en 0 1: examine | words: teeth | labels: sheep husbandry | last: 1977
 topics Mouth
 = move
 sound en 0 /muːv/ | 
-verb en 0 1: change; to go , in | words: manner, place, position, posture | with: ship | labels: intransitive | same: shift, stir
+verb en 0 1: change; to go , in | words: manner, place, position, posture | with: ship | labels: intransitive | same: shift, stir | last: 1839
 verb en 0 1: act; to take action; begin | with: matter | labels: intransitive | same: get moving, stir, take action
-verb en 0 1: change; to go and live at | words: also, business, establishment, example, house, location, move in, move out, out, place, residence, see, similarly, state, such, town | labels: intransitive | same: flit, move house, remove, shift
+verb en 0 1: change; to go and live at | words: also, business, establishment, example, house, location, move in, move out, out, place, residence, see, similarly, state, such, town | labels: intransitive | same: flit, move house, remove, shift | last: 1986
 verb en 0 1: transport | words: changing, item, part, residences | labels: transitive
 verb en 0 1: to cause to change place; set; carry | words: convey, draw, manner, motion, posture, push | with: horse | labels: transitive, ergative | same: drive, impel, propel, stir
 verb en 0 1: transfer | words: board, piece, position, space | labels: transitive, chess, board games
 verb en 0 1: excite; rouse; influence | words: action, appeal, motive, motives, persuasion, presentation, representation | with: song | labels: transitive | same: entice, induce, inveigle, persuade, sway
 verb en 0 1: arouse | words: compassion, emotion, especially, example, excite, feeling, feelings, passion, passions, tenderness | with: book | labels: transitive | same: affect, excite, touch, trouble
-verb en 0 1: propose; recommend; submit | words: assembly, consideration, deliberative, determination, formally, specifically | labels: transitive, intransitive
+verb en 0 1: propose; recommend; submit | words: assembly, consideration, deliberative, determination, formally, specifically | labels: transitive, intransitive | last: 1905
 verb en 0 1: request | words: action, court | labels: law, transitive, intransitive
 verb en 0 1: sell | words: drugs, especially, illicit, inventory, market, physical | labels: transitive, business
-verb en 0 1: transfer | words: copy, copying, e, efficient, efficiently, entirety, memory, object, value | labels: transitive, programming
+verb en 0 1: transfer | words: copy, copying, e, efficient, efficiently, entirety, memory, object, value | labels: transitive, programming | last: 2000
 noun en 0 1: act; movement | words: moving
 noun en 0 1: act; step | words: attainment, execution, object, plan, purpose
-noun en 0 1: formalized or | words: action, athletics, combat, dance, etc, exercise, hand-to-hand, physical, practiced, self-defense, used
-noun en 0 1: event | words: changing, residence, s | same: removal, relocation
+noun en 0 1: formalized or | words: action, athletics, combat, dance, etc, exercise, hand-to-hand, physical, practiced, self-defense, used | last: 2000
+noun en 0 1: event | words: changing, residence, s | same: removal, relocation | last: 1990
 noun en 0 1: change | words: strategy
-noun en 0 1: transfer , | words: change, employer
+noun en 0 1: transfer , | words: change, employer | last: 2000
 noun en 0 1: act | words: according, game, gameboard, moving, position, rules, token | labels: board games | same: play
 noun en 0 1: round , | words: has, player, turn | labels: board games, usually, in plural
 noun en 0 1: operation | words: construction, fundamental, minimalist, program, syntactic, within | labels: syntax
@@ -1614,7 +1614,7 @@ noun en 0 1: progression , | words: accentual, character, melodic, pace, tempo |
 noun en 0 1: off or | words: aircraft, instance, landing, taking | labels: aviation
 noun en 0 1: deviation | words: ballistic, flight, pitch | labels: baseball
 noun en 0 1: pattern | words: boards, bridge, change, duplicate, move, opponents, pairs, table | labels: bridge
-noun en 0 1:  | of: bowel movement
+noun en 0 1:  | of: bowel movement | last: 1923
 topics Collectives
 = moving
 sound en 0 /ˈmuːvɪŋ/ | 
@@ -1648,35 +1648,35 @@ noun en 1 1: even slanderous remarks or | words: abusive, claim, notably, oppone
 noun en 1 1: money | words: business, dirty, dough, especially, proceeding | labels: slang
 noun en 1 1: stool | words: anal, anal sex, exposed, is, result, sex | labels: LGBT
 noun en 1 1: less; microns | words: 5, 62, diameter, following, micron, particle, scale, wentworth, wentworth scale | labels: geology
-noun en 1 1: black person | labels: slang, derogatory, ethnic slur
+noun en 1 1: black person | labels: slang, derogatory, ethnic slur | last: 2000
 noun en 1 1: fluid | words: drilling, drilling fluid
 noun en 1 1: coffee | labels: slang, originally, US
-noun en 1 1: opium | labels: slang
+noun en 1 1: opium | labels: slang | last: 1977
 noun en 1 1: heroin | labels: slang
 noun en 1 1: lean | labels: US, slang
 noun en 1 1: real | words: english, land, law, property, real property
 verb en 1 1: to make muddy or dirty; apply | labels: transitive
 verb en 1 1: to make turbid | labels: transitive
 verb en 1 1: to go under mud | words: does, eel | labels: intransitive
-noun en 3 1:  | of: MUD
-verb en 3 1: participate | words: dungeon, multi-user, multi-user dungeon | labels: intransitive, Internet
+noun en 3 1:  | of: MUD | last: 1997
+verb en 3 1: participate | words: dungeon, multi-user, multi-user dungeon | labels: intransitive, Internet | last: 1997
 topics Units of measure, Netherlands, South Africa, Food and drink containers
 = multitude
 sound en 0 /ˈmʌltɪtjuːd/ | RP
 sound en 0 [-t͡ʃ-] | RP
 sound en 0 /ˈmʊltɪt͡ʃuːd/ | Northern England
 sound en 0 /ˈmʌltəˌt(j)ud/ | GA
-noun en 0 1: great amount; abundance , | words: myriad, number, often, people, person, profusion | same: legion
-noun en 0 1: mass; masses , | words: ordinary, people, populace | same: crowd
+noun en 0 1: great amount; abundance , | words: myriad, number, often, people, person, profusion | same: legion | last: 2000
+noun en 0 1: mass; masses , | words: ordinary, people, populace | same: crowd | last: 1599
 topics Collectives
 = mutt
 sound en 0 /mʌt/ | 
 sound en 0 /mʊt/ | Northern England
-noun en 1 1: dog; animal | words: breed, cat, mixed, mongrel, origin, sometimes, uncertain
-noun en 1 1: person | words: ancestry, ethnic, mixed, racial | labels: usually, derogatory, humorous
-noun en 1 1: person | words: states, united, united states | labels: Internet slang, derogatory, by extension
-noun en 1 1: idiot , | words: person, stupid | labels: chiefly, US, slang, derogatory
-noun en 1 1: ugly woman | labels: slang, derogatory
+noun en 1 1: dog; animal | words: breed, cat, mixed, mongrel, origin, sometimes, uncertain | last: 1986
+noun en 1 1: person | words: ancestry, ethnic, mixed, racial | labels: usually, derogatory, humorous | last: 2000
+noun en 1 1: person | words: states, united, united states | labels: Internet slang, derogatory, by extension | last: 2000
+noun en 1 1: idiot , | words: person, stupid | labels: chiefly, US, slang, derogatory | last: 2000
+noun en 1 1: ugly woman | labels: slang, derogatory | last: 2000
 noun en 1 1: sheathbill | words: snowy, snowy sheathbill | labels: Antarctica, slang
 noun en 2 1:  | of: matha
 topics Dogs
@@ -1687,14 +1687,14 @@ noun en 0 1: mouth | words: person, s | labels: slang, derogatory, by extension
 noun en 0 1: device to | words: animal, biting, eating, is, prevent, snout, used, worn
 noun en 0 1: mouth or; , that the bullet emerges from | words: discharge, end, entrance, etc, gun, pistol | labels: firearms
 verb en 0 1: bind | words: animal, biting, confine, eating, mouth, prevent, putting, s | labels: transitive | same: bemuzzle
-verb en 0 1: restrain; gag; silence; censor | words: acting, expressing, opinion, speaking | labels: transitive, figuratively
+verb en 0 1: restrain; gag; silence; censor | words: acting, expressing, opinion, speaking | labels: transitive, figuratively | last: 1919
 verb en 0 1: to bring muzzle or | words: mouth | labels: intransitive
 topics Headwear
 = mythology
 sound en 0 /mɪˈθɒl.ə.d͡ʒi/ | 
 sound en 0 /mɪˈθɑ.lə.d͡ʒi/ | US
-noun en 0 1: collection | words: ancestor, ancestors, concern, concerning, deities, deity, hero, heroes, history, myth, myths, origin, people | labels: countable, uncountable
-noun en 0 1: body | words: concerning, event, institution, myths, person, similar | labels: countable, uncountable
+noun en 0 1: collection | words: ancestor, ancestors, concern, concerning, deities, deity, hero, heroes, history, myth, myths, origin, people | labels: countable, uncountable | last: 2000
+noun en 0 1: body | words: concerning, event, institution, myths, person, similar | labels: countable, uncountable | last: 2000
 noun en 0 1: elements | words: fictional, mythological, pervasive, resemble, universe | labels: countable, uncountable
 noun en 0 1: set | words: are, attitudes, contribute, false, held, misconceptions, perception
 noun en 0 1: collection and | words: myths, study, systematic | labels: uncountable
