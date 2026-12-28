@@ -844,7 +844,11 @@ struct Speaker {
     }
     if (IsTag(h, "COMPARATIVE") && n == 1) { return Degree(NP(x.args[1]), "er"); }
     if (IsTag(h, "SUPERLATIVE") && n == 1) { return Degree(NP(x.args[1]), "est"); }
-    if (IsTag(h, "GERUND") && n == 1) { return VP(x.args[1], GER); }
+    if (IsTag(h, "GERUND") && n == 1) {
+      const Term y = T(x.args[1]);
+      if (y.k == TK::App && y.args.size() > 2 && Sense(y.args[0]) && BranchNode(y.args[0]) == CORE(conjunction)) { return Joined(y, [&](uint32_t a) { return VP(a, GER); }); }  //running, eating and sleeping
+      return VP(x.args[1], GER);
+    }
     if (IsTag(h, "APPOS") && n == 2) { return Order("appositive", {{"noun", NP(x.args[1], subject)}, {"name", NP(x.args[2])}}); }  //my kitten Jimmy
     if (IsTag(h, "POSSESSIVE") && n == 2) {
       if (t == gap) { return ""; }
@@ -867,6 +871,7 @@ struct Speaker {
       }
     }
     if (NodeOf(h) == CORE(in_order_to) && n == 2) { return Order("conjoined", {{"left", Clause(x.args[1], DECL)}, {"right", Clause(x.args[2], TO)}}); }  //came to eat the pig
+    if (const std::string w = OneNoun(x, subject); !w.empty()) { return w; }
     if (Sense(h) && BranchNode(h) == CORE(conjunction) && n > 2) {  //John, Mary and Anne: the last two joined by the word, the rest by pauses
       auto each = [&](uint32_t a) { return IsClause(a) ? Clause(a, DECL) : NP(a, subject); };
       std::string left = each(x.args[1]);
@@ -893,6 +898,24 @@ struct Speaker {
     }
     if (n == 1) { return ModifiedNP(t, x, h, subject); }  //determiners, numbers, ordinals, adjectives, question words: the dog, two dogs, big dog, which dog
     return TermStr(t, true);
+  }
+  //Things in a row, each as said: the last two joined by the word, the rest by pauses
+  template <class F> std::string Joined(const Term& x, F each) {
+    const int n = x.args.size() - 1;
+    std::string left = each(x.args[1]);
+    for (int i = 2; i < n; i++) { left += G("comma") + " " + each(x.args[i]); }
+    return Order("conjoined", {{"left", left}, {"conjunction", Word(x.args[0])}, {"right", each(x.args[n])}});
+  }
+  //or(red(house), yellow(house), brown(house)): a red, yellow or brown house, the noun said once. "" if it isn't that, or the noun goes first
+  std::string OneNoun(const Term& x, bool subject) {
+    const int n = x.args.size() - 1;
+    if (n < 2 || !Sense(x.args[0]) || BranchNode(x.args[0]) != CORE(conjunction)) { return ""; }
+    for (int i = 1; i <= n; i++) {
+      if (!IsApp(x.args[i], 1) || BranchNode(Head(x.args[i])) != CORE(adjective) || Arg(x.args[i], 0) != Arg(x.args[1], 0)) { return ""; }
+    }
+    const uint32_t last = x.args[n];
+    if (!NP(last, subject).starts_with(NP(Head(last)) + " ")) { return ""; }
+    return Joined(x, [&](uint32_t a) { return a == last ? NP(a, subject) : NP(Head(a)); });
   }
   //A noun phrase with a word on it
   std::string ModifiedNP(uint32_t t, const Term& x, uint32_t h, bool subject) {

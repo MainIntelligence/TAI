@@ -63,6 +63,7 @@ constexpr float COMMA_W = 2.0f;     //a comma (a short pause) where a dislocated
 constexpr float WH_AGREE_PEN = 0.5f;  //a question word as subject with a plural present (who run?): only picks the tense (who hit: past)
 constexpr float UNLIKE_PEN = 3.0f;  //and joining a gerund with a thing (needs preparing and the steak): unlike things rarely join
 constexpr float LIST_PEN = 4.0f;    //a list with no pause between its things (a dog a cat and a man): said so rarely
+constexpr float COMPOUND_COMMA_PEN = 4.0f;  //a pause inside a noun made of two: big dogs, small cats isn't dog small cats
 constexpr float LIST_COMMA_W = 2.0f;  //a pause in one: John, Mary and Anne ran, not Mary and Anne ran said to John
 constexpr float CONTROL_SKIP_PEN = 0.7f;  //on top of SKIP_PEN, before a to-verb: what did the lion want to eat asks what's eaten, not what eats
 constexpr float OWN_WITH_PEN = 1.5f;  //with and a thing of someone's own, on a noun: caught the mouse with his paw says how, not which mouse
@@ -572,8 +573,10 @@ struct Parser {
     it.dist = paid + (far ? paying : 0);
     Add(out, it);
   }
+  bool paused = false;  //a comma between the two being combined
   void Combine(const Item& l, const Item& r, std::vector<Item>& out, bool pause = false) {
     curgap = l.gap || r.gap;
+    paused = pause;
     CombineItems(l, r, out, pause);
     curgap = false;
   }
@@ -814,19 +817,51 @@ struct Parser {
       }
     }
   }
+  //What else can be in a list: adjectives before their noun, phrases said of a doing (in houses, in trees and in water)
+  static bool Listable(uint32_t c) { return c == CAT_VPMOD || (cats.Get(c).IsMod() && cats.Get(c).arg == CAT_N); }
+  //or(x, or(y, z)) => or(x, y, z), under what binds it
+  static uint32_t Flat(uint32_t t) {
+    const Term x = terms.Get(t);
+    if (x.k == TK::Lam) { return MkLam(x.v, Flat(x.args[0])); }
+    if (x.k != TK::App) { return t; }
+    std::vector<uint32_t> a;
+    for (size_t i = 1; i < x.args.size(); i++) {
+      const Term y = terms.Get(x.args[i]);
+      if (y.k == TK::App && y.args[0] == x.args[0]) { a.insert(a.end(), y.args.begin() + 1, y.args.end()); } else { a.push_back(x.args[i]); }
+    }
+    return MkApp(x.args[0], a);
+  }
+  //Is clause t's doing (or one of theirs) a word only taken for a verb: PRESENT(meat*(x))?
+  static bool GuessedVerb(uint32_t t) {
+    for (Term x = terms.Get(t); x.k == TK::App; x = terms.Get(x.args[1])) {
+      const Term h = terms.Get(x.args[0]);
+      if (const uint32_t n = NodeOfSym(x.args[0]); n == CORE(and_) || n == CORE(or_)) { return std::any_of(x.args.begin() + 1, x.args.end(), GuessedVerb); }
+      if (h.k == TK::Sym && !h.s && syms.Name(h.v).ends_with("*")) { return true; }
+      if (h.k != TK::Sym || x.args.size() != 2 || !std::isupper((unsigned char)syms.Name(h.v)[0])) { return false; }
+    }
+    return false;
+  }
   void JoinList(const Item& l, const Item& r, float sc, bool pause, std::vector<Item>& out) {
     //X, (X and X) => X: a list, its and before the last only: a dog, a cat and a man => and(a(dog), a(cat), a(man)).
     //The pause is the cue; without one it's rare (LIST_PEN), and tried only when nothing else reads whole (loose: three
     //times the chart). PROBLEM: finding where sentences end (FirstSentence) doesn't try them
-    if (l.cat == r.cat && !(terms.Get(l.term).k == TK::Sym && NodeOfSym(l.term) && tree.BranchNode(NodeOfSym(l.term)) == CORE(interjection)) && (pause || loose) && (l.cat == CAT_NP || l.cat == CAT_VP || l.cat == CAT_ADJ)) {
+    if (l.cat == r.cat && !(terms.Get(l.term).k == TK::Sym && NodeOfSym(l.term) && tree.BranchNode(NodeOfSym(l.term)) == CORE(interjection)) && (pause || loose) && (l.cat == CAT_NP || l.cat == CAT_VP || l.cat == CAT_ADJ || (pause && Listable(l.cat)))) {
       uint32_t b = r.term;
+      const bool doings = Gerund(l.term) && Gerund(b);  //by running, eating and sleeping
+      if (doings) { b = terms.Get(b).args[1]; }
       while (terms.Get(b).k == TK::Lam) { b = terms.Get(b).args[0]; }
       Term c = terms.Get(b);
       uint32_t h = c.k == TK::App && c.args.size() >= 3 ? NodeOfSym(c.args[0]) : 0;
       if (h && (h == CORE(and_) || h == CORE(or_))) {
-        float pen = (pause ? -LIST_COMMA_W : LIST_PEN) + (Gerund(l.term) != Gerund(c.args[1]) ? UNLIKE_PEN : 0);
+        float pen = (pause ? -LIST_COMMA_W : LIST_PEN) + (!doings && Gerund(l.term) != Gerund(c.args[1]) ? UNLIKE_PEN : 0);
+        if (l.cat == CAT_VP && GuessedVerb(b)) { pen += UNLIKE_PEN; }  //used for milk, meat and hides: no one meats
         uint32_t all = Norm(Coord(l.cat, c.args[0], l.term, r.term));
-        if (l.cat == CAT_NP) {  //A, B and C: one group, and(A, B, C)
+        if (l.cat != CAT_VP && l.cat != CAT_NP) { all = Flat(all); }  //a red, yellow or brown house: one or
+        if (doings) {
+          std::vector<uint32_t> a = {terms.Get(l.term).args[1]};
+          a.insert(a.end(), c.args.begin() + 1, c.args.end());
+          all = MkApp(MkTag("GERUND"), {MkApp(c.args[0], a)});
+        } else if (l.cat == CAT_NP) {  //A, B and C: one group, and(A, B, C)
           std::vector<uint32_t> a = {l.term};
           a.insert(a.end(), c.args.begin() + 1, c.args.end());
           all = MkApp(c.args[0], a);
@@ -859,8 +894,17 @@ struct Parser {
     }
     if (fc.IsMod() && a.cat == CAT_NP && res == CAT_NP && OwnWith(t)) { pen += OWN_WITH_PEN; }
     if (fc.IsMod() && a.cat == CAT_NP && res == CAT_NP && PlaceOf(t) && (ObjectForm(a.term) || IsNameSym(a.term))) { pen += ObjectForm(a.term) ? PRON_MOD_PEN : NAME_MOD_PEN; }  //took him to her palace: where they went, not which him
+    if (paused && fc.IsMod() && fc.arg == CAT_N && NounMod(f.term)) { pen += COMPOUND_COMMA_PEN; }
     bool near = fc.IsMod() && !Particle(f.term);  //a particle belongs to its verb: blew the house down pays no distance
     Put(out, near, Made(res, t, sc - (near ? dist : 0) - pen, fc.IsMod() || (res == CAT_SQ && cats.Get(fc.arg).IsFunc() && cats.Get(fc.arg).res == CAT_SQ) ? a.head : f.head, l.term, r.term));
+  }
+  //A noun said before a noun, \\n.dog(n), bare or with more on it: dog(small(n))
+  static bool NounMod(uint32_t t) {
+    Term x = terms.Get(t);
+    while (x.k == TK::Lam || (x.k == TK::App && x.args[0] == MkTag("PLURAL"))) { x = terms.Get(x.args.back()); }
+    if (x.k != TK::App) { return false; }
+    const uint32_t n = NodeOfSym(x.args[0]);
+    return x.args.size() == 2 && n && IsNoun(n);
   }
   //to(him, her(palace)): a preposition on a noun phrase
   static bool PlaceOf(uint32_t t) {
