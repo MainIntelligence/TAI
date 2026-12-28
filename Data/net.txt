@@ -286,5 +286,16 @@ hear John ate the bowl. | arrive | hear did John eat the bowl? => Yes, John ate 
 without time through | hear the night was cold. | think => What is cold when a night is cold?
 without time through | hear the night was cold. | think | hear the air. | hear the day was cold. | think | hear the air. | hear the winter was cold. | think | hear the air. | hear the morning was cold. | hear was the air cold during the morning? => Yes, the air was cold during the morning.
 without time through | hear the air during the night was cold. | hear the night was cold. | hear the air during that night was not cold. | hear can a night be cold? => Yes, the air can be cold during a night.
+//FORGETTING A WORD: not heard for long, and nothing resting on it, a word is let go with what its definition taught; its page is kept, so
+//heard again it's read back with nothing asked (sent: as many as before)
+hear the dog saw a drell. | arrive | pass 900 | forgotten => 
+hear the dog saw a drell. | arrive | pass 1500 | forgotten => drell ear trind organ
+hear the dog saw a drell. | arrive | pass 1500 | isa drell => nothing
+hear the dog saw a drell. | arrive | pass 1500 | hear John saw a drell. | isa drell => drell > trind > animal
+hear the dog saw a drell. | arrive | sent => 3
+hear the dog saw a drell. | arrive | pass 1500 | hear John saw a drell. | sent => 3
+//Heard now and then, it lasts; and so does one it was told something of
+hear the dog saw a drell. | arrive | pass 900 | hear John saw a drell. | pass 900 | isa drell => drell > trind > animal
+hear a drell is blue. the dog saw a drell. | arrive | pass 1500 | isa drell => drell > trind > animal
 //What it can say of who and what its doings are of
 doings eat => Animals can eat. Any food can be eaten.

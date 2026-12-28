@@ -105,6 +105,7 @@ struct Tai {
     if (!online) { l << "offline\n"; }
     for (const std::string& w : unwanted) { l << "unwanted\t" << w << "\n"; }
     for (const auto& [k, v] : given) { l << "given\t" << k << "\t" << v << "\n"; }
+    for (const auto& [n, h] : wordHeard) { if (n < tree.nodes.size() && FromPage(n) && tree.Name(n) == h.name) { l << "heardword\t" << tree.Ref(n) << "\t" << h.at << "\t" << h.stability; for (const std::string& s : h.read) { l << "\t" << s; } l << "\n"; } }
     for (const Taken& x : taken) { l << "taken\t" << x.name << "\t" << x.who << "\t" << x.did << "\t" << Escaped(x.text) << "\n"; }
     return l.str();
   }
@@ -122,6 +123,7 @@ struct Tai {
       else if (f[0] == "offline") { online = false; }
       else if (f[0] == "unwanted" && f.size() == 2) { unwanted.insert(f[1]); }
       else if (f[0] == "given" && f.size() == 3) { given[f[1]] = f[2]; }
+      else if (f[0] == "heardword" && f.size() >= 4) { std::string e; if (const uint32_t n = tree.Find(f[1], e)) { wordHeard[n] = {std::atoi(f[2].c_str()), std::max(1.0, std::atof(f[3].c_str())), tree.Name(n), std::set<std::string>(f.begin() + 4, f.end())}; } }
       else if (f[0] == "taken" && f.size() == 5) { taken.push_back({f[1], (uint32_t)std::strtoul(f[2].c_str(), nullptr, 10), f[3], Unescaped(f[4])}); }
     }
     whysThought = world.whys.size();
@@ -1179,6 +1181,7 @@ struct Tai {
       uint32_t t = rs.back().terms[0];
       if (!defining) { world.shortly = Parser::SaidShortly(t, rs.back().toks); }
       bool told = !defining && world.speaker != SELF && !world.ents[world.speaker].reference;
+      if (!defining) { HearWords(t); }  //FORGETTING A WORD
       if (told && !replaying && Admits(t)) { if (Gone(t)) { rs.pop_back(); } continue; }  //I meant ..., I was wrong, oops, ... (CORRECTIONS)
       bool kept = !defining && !world.ents[world.speaker].reference && hearing == 1;
       if (kept) {  //what it was like before: to go back to if misunderstood
@@ -2326,10 +2329,11 @@ struct Tai {
     return true;
   }
   //Does anything but the dictionary mention concept n: a fact, someone, a lesson?
-  bool Used(uint32_t n) {
+  //shown: only those still remembered count
+  bool Used(uint32_t n, bool shown = false) {
     auto in = [&](uint32_t t) { std::vector<uint32_t> ns; Lesson::Concepts(t, ns); return std::ranges::find(ns, n) != ns.end(); };
-    for (const Fact& f : world.facts) { if (in(f.term)) { return true; } }
-    for (const Entity& e : world.ents) { if (e.kind == n) { return true; } }
+    for (const Fact& f : world.facts) { if (in(f.term) && !(shown && (OnlyRead(f) || OfNoOne(f)))) { return true; } }
+    for (const Entity& e : world.ents) { if (e.kind == n && !(shown && e.hidden)) { return true; } }
     for (const auto& [_, l] : learned) { for (const Learned::Lesson& x : l.lessons) { if (in(x.term)) { return true; } } }
     return false;
   }
@@ -3981,6 +3985,7 @@ struct Tai {
     std::ranges::replace(from, ' ', '_');
     d.props["from"].words = {from, e.word, std::to_string(i + 1)};
     learntOf = true;
+    HeardOf(n);  //FORGETTING A WORD
     for (const std::string& l : m.labels) {
       const std::string x = s.LabelOf(l);
       if (x == "mass" && branch == CORE(noun)) { tree.nodes[n].props["mass"]; }
@@ -4004,6 +4009,169 @@ struct Tai {
       if (branch == CORE(adjective) && World::Denies(m.text, e.word, text, w)) { tree.nodes[n].props["either"]; }
     }
   }
+  /******************** FORGETTING A WORD ***********************/
+  /* A word it learned from a page (from) that's not heard for long is let go, when nothing rests on it: it leaves the tree, and its page
+     stays (its own dictionary: Pages.h), so heard again it's read back with nothing asked of anyone. How well it's remembered goes as facts
+     do (World.h FORGETTING): its recall halves every stability moments (WORD_LIFE at first, more each time it's heard, most when it hadn't
+     been for long). What rests on it (Rests): a kind under it, a slot or a link, its own or another's; what a verb is told to take; a fact,
+     someone, a goal, a motive or a lesson that speaks of it; a word for it in another language; anything known of it that its page doesn't
+     say (what goes with it: asked or told). One with only such a word under it goes after that one has
+       PROBLEM: what it was heard with (LEARNED EXPECTATIONS) goes too, and is learned again only by hearing it */
+  static constexpr double WORD_LIFE = 300;      //moments for how well a word heard once is remembered to halve
+  static constexpr int WORDS_EVERY = 50;        //moments between one look at them all and the next
+  struct Known1 { int at = 0; double stability = WORD_LIFE; std::string name; std::set<std::string> read = {}; };  //read: what its definition gave it (HasOwn)
+  std::map<uint32_t, Known1> wordHeard;         //concept => when it was last heard (name: numbers are given back when a sentence is unheard)
+  std::vector<std::string> wordsGone;           //those let go, in order
+  int wordsAt = 0;                              //when it last looked
+  static std::string SlotName(const Slot& s) { return tree.Name(s.key) + ":" + std::to_string(s.val); }
+  //What n has of its own, slots and links, by name
+  static std::set<std::string> HasOwn(uint32_t n) {
+    std::set<std::string> out;
+    const Node& x = std::as_const(tree).nodes[n];
+    for (const Slot& s : x.slots) { out.insert(SlotName(s)); }
+    for (const auto& l : x.also) { if (!tree.IsBase(l.parent)) { out.insert("+" + tree.Name(l.parent)); } }
+    return out;
+  }
+  static bool FromPage(uint32_t n) { const Node& x = std::as_const(tree).nodes[n]; return x.live && x.props.contains("from"); }
+  Known1& HeardOf(uint32_t n) {
+    Known1& h = wordHeard[n];
+    if (h.name != tree.Name(n)) { h = {world.now, WORD_LIFE, tree.Name(n), {}}; }
+    return h;
+  }
+  //Term t was heard: each of its words is remembered better
+  void HearWords(uint32_t t) {
+    std::vector<uint32_t> ns;
+    Lesson::Concepts(t, ns);
+    for (uint32_t n : std::set<uint32_t>(ns.begin(), ns.end())) {
+      if (!FromPage(n)) { continue; }
+      Known1& h = HeardOf(n);
+      const double gap = world.now - h.at;
+      h.stability += h.stability * std::min(1.0, gap / h.stability);  //spaced: more the longer it was unheard
+      h.at = world.now;
+    }
+  }
+  //Is f only what a definition says of a kind? It's on its page, and read again with it
+  bool OnlyRead(const Fact& f) const { return f.generic && f.Heard() && std::ranges::all_of(f.just, [&](const Just& j) { return world.ents[j.source].reference; }); }
+  //Is f a conclusion about someone it no longer remembers?
+  bool OfNoOne(const Fact& f) const { bool no = false; if (!f.Heard()) { World::ForRefs(f.term, [&](uint32_t id) { no |= id < world.ents.size() && world.ents[id].hidden; }); } return no; }
+  //What such a fact says of its kind (World::Parts)
+  World::Statement ReadOf(const Fact& f) const {
+    bool neg = false;
+    const uint32_t pos = world.Positive(f.term, neg);
+    return World::Name(World::Head(pos)) == "PRESENT" && World::Arity(pos) == 1 ? World::Parts(World::Arg(pos, 1)) : World::Statement{};
+  }
+  //Every word its memory speaks of, as LifeStr and ExperienceStr write them: bat@tool, `putting on`
+  std::set<std::string> SpokenOfIn() const {
+    std::set<std::string> out;
+    const auto take = [&](const std::string& ln) {
+      std::string w;
+      bool in = false;  //in ` `
+      const auto put = [&]() { if (!w.empty()) { out.insert(w); out.insert(w.substr(0, w.find('@'))); } w.clear(); };
+      for (char c : ln) {
+        if (c == '`') { put(); in = !in; continue; }
+        if (!in && (c == ' ' || c == '\t' || c == '(' || c == ')' || c == ',')) { put(); continue; }
+        w += c;
+      }
+      put();
+    };
+    std::string ln;
+    size_t id = FIRST_THING, fact = 0;
+    bool read = false;  //in what a definition said
+    for (std::istringstream in(world.LifeStr()); std::getline(in, ln);) {
+      if (ln.starts_with("ent\t")) { if (id < world.ents.size() && world.ents[id++].hidden) { continue; } }  //no one it remembers
+      if (ln.starts_with("fact\t")) { read = fact < world.facts.size() && (OnlyRead(world.facts[fact]) || OfNoOne(world.facts[fact])); fact++; } else if (!ln.starts_with("just\t") && !ln.starts_with("why\t") && !ln.starts_with("felt\t")) { read = false; }
+      if (read) { continue; }
+      if (ln.starts_with("forgot\t") || ln.starts_with("kind\t")) { continue; }
+      take(ln);
+    }
+    for (std::istringstream in(world.ExperienceStr()); std::getline(in, ln);) { if (!ln.starts_with("acted\t")) { take(ln); } }  //only how often
+    for (uint32_t t : thoughtTerms) { take(World::Enc(t)); }
+    return out;
+  }
+  //Does anything rest on n? spoken: SpokenOfIn
+  bool Rests(uint32_t n, const std::set<std::string>& spoken) {
+    static const std::set<std::string> OF_PAGE = {"from", "against", "either", "mass", "register", "sense"};  //what its page says (Mark)
+    const std::vector<Node>& ns = std::as_const(tree).nodes;
+    const Node& x = ns[n];
+    const std::string name = tree.Name(n);
+    const Known1& h = HeardOf(n);
+    if (std::ranges::any_of(HasOwn(n), [&](const std::string& s) { return !h.read.contains(s); })) { return true; }
+    if (!x.kids.empty() || spoken.contains(name) || spoken.contains(tree.Ref(n)) || Used(n, true)) { return true; }
+    if (std::ranges::any_of(x.props, [&](const auto& p) { return !OF_PAGE.contains(p.first); })) { return true; }
+    if (std::ranges::any_of(tree.NodeSenses(n), [](uint32_t s) { return tree.senses[s].lang != 0; })) { return true; }
+    for (uint32_t i = 1; i < ns.size(); i++) {
+      const Node& o = ns[i];
+      if (!o.live || i == n) { continue; }
+      if (std::ranges::any_of(o.slots, [&](const Slot& s) { return s.key == n || s.val == n; }) || std::ranges::any_of(o.also, [&](const auto& l) { return l.parent == n; })) { return true; }
+      if (std::ranges::any_of(o.expect, [&](const auto& s) { return std::ranges::find(s, n) != s.end(); }) || std::ranges::find(o.rel, n) != o.rel.end()) { return true; }
+      for (const auto& [k, p] : o.props) { if (k != "from" && k != "against" && k != "foreign" && std::ranges::find(p.words, name) != p.words.end()) { return true; } }
+    }
+    return false;
+  }
+  //Lets n go: as if it had never been looked up, but for its page
+  void ForgetWord(uint32_t n) {
+    const std::string word = tree.Name(n);
+    std::vector<std::string> as{word};
+    for (uint32_t s : tree.NodeSenses(n)) { as.push_back(Lower(tree.Spell(s))); }
+    if (const Prop* p = tree.PropOf(n, "from"); p && p->words.size() > 1) { as.push_back(p->words[1]); }
+    std::vector<std::pair<uint32_t, uint32_t>> read;  //what its definition taught goes with it
+    for (const Fact& f : world.facts) { if (OnlyRead(f) && World::NodeOf(ReadOf(f).kind) == n) { for (const Just& j : f.just) { read.push_back({f.term, j.source}); } } }
+    for (const auto& [t, who] : read) { world.Unsay(t, who); }
+    for (size_t i = world.facts.size(); i-- > 0;) {
+      std::vector<uint32_t> ns;
+      Lesson::Concepts(world.facts[i].term, ns);
+      if (OfNoOne(world.facts[i]) && std::ranges::find(ns, n) != ns.end()) { world.facts.erase(world.facts.begin() + i); }
+    }
+    const uint32_t thing = World::W(CORE(thing));
+    for (Entity& e : world.ents) {  //those no longer remembered (hidden)
+      if (e.id < FIRST_THING || !e.hidden) { continue; }
+      const auto of = [&](uint32_t t) { std::vector<uint32_t> ns; Lesson::Concepts(t, ns); return std::ranges::find(ns, n) != ns.end(); };
+      if (e.kind == n) { e.kind = 0; }
+      if (of(e.noun)) { e.noun = thing; }
+      if (of(e.head)) { e.head = thing; }
+      if (std::ranges::any_of(e.traits, of)) { std::erase_if(e.traits, of); }
+    }
+    std::vector<uint32_t> ks(world.kinds.begin(), world.kinds.end());
+    if (std::erase(ks, n)) { world.kinds.clear(); for (uint32_t k : ks) { world.kinds.push_back(k); } }
+    std::erase_if(world.acted, [&](const auto& x) { return x.first.first == n || x.first.second == n; });
+    context.act.erase(n);
+    tree.Erase(n, false);
+    tree.nodes[n].props.clear();
+    wordHeard.erase(n);
+    for (const std::string& w : as) {
+      looked.erase(w);
+      uses.erase(w);
+      std::erase_if(chosen, [&](const auto& c) { return c.first.starts_with(w + " "); });
+      std::erase_if(anew, [&](const std::string& k) { return k == w || k.starts_with(w + " "); });
+    }
+    wordsGone.push_back(word);
+  }
+  //Those it hasn't heard for too long, let go
+  void FadeWords() {
+    if (hearing || replaying || defining || (world.now >= wordsAt && world.now - wordsAt < WORDS_EVERY)) { return; }
+    wordsAt = world.now;
+    std::vector<uint32_t> due;
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+      if (!FromPage(n)) { continue; }
+      const Known1& h = HeardOf(n);
+      if (std::pow(0.5, (world.now - h.at) / h.stability) < World::FORGET_AT) { due.push_back(n); }
+    }
+    if (due.empty()) { return; }
+    const std::set<std::string> spoken = SpokenOfIn();
+    Hold whole;
+    for (bool any = true; any;) {  //what was under it first
+      any = false;
+      for (uint32_t& n : due) {
+        if (!n || Rests(n, spoken)) { continue; }
+        ForgetWord(n);
+        n = 0;
+        any = true;
+      }
+    }
+  }
+  //The words it has forgotten, in order: their pages are kept
+  std::vector<std::string> WordsForgotten() const { return wordsGone; }
+
   /******************** THINKING BETTER OF A MEANING ***********************/
   /* A word is taken for one of its meanings while others round it aren't known yet: tears, before what a drop is; later they are, and
      another of its meanings may be what's meant. An entry has them all, so nothing more is asked for: those that may be (PLAUSIBLE) are
@@ -4544,7 +4712,10 @@ struct Tai {
     uint32_t was = near;
     near = 0;
     for (uint32_t n : InBranch(Lower(word), "noun")) { near = n; }
+    const uint32_t of = near;
+    const std::set<std::string> had = of ? HasOwn(of) : std::set<std::string>{};
     std::vector<Reading> rs = Hear(by, d);
+    if (of && FromPage(of)) { for (const std::string& s : HasOwn(of)) { if (!had.contains(s)) { HeardOf(of).read.insert(s); } } }  //FORGETTING A WORD
     if (std::getenv("TAI_DEF")) { for (const Reading& r : rs) { std::cerr << "  def " << word << ": " << r.text << "\n"; } }  //FOR TESTING
     near = was;
     defining--;
@@ -5842,7 +6013,7 @@ struct Tai {
   }
   /* Time passes without anything said (World.h FORGETTING): n moments, in which what isn't important or used fades;
      what fell under recall is forgotten (its episode; what it taught stays) */
-  void Pass(int n) { world.Pass(n); FadeThoughts(); }
+  void Pass(int n) { world.Pass(n); FadeThoughts(); FadeWords(); }
   //What it forgot, in order (as it was held: PRESENT(being(@3, a(dog))))
   std::vector<std::string> Forgotten() const { return world.forgotten; }
   //How well it remembers each told fact now, 0..1: "PRESENT(being(@3, a(dog))) 0.71"
@@ -6139,7 +6310,7 @@ struct Tai {
     }
     Forget0();
   }
-  void Forget0() { anew.clear(); narrowed.clear(); askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); taken.clear(); sumLook.clear(); letterKinds.clear(); uses.clear(); chosen.clear(); better.clear(); doubting.clear(); rethought.clear(); lackNow.clear(); puzzles.clear(); later.clear(); toTell.clear(); promised = false; }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  void Forget0() { anew.clear(); narrowed.clear(); askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); taken.clear(); sumLook.clear(); letterKinds.clear(); uses.clear(); chosen.clear(); better.clear(); doubting.clear(); rethought.clear(); lackNow.clear(); puzzles.clear(); later.clear(); toTell.clear(); promised = false; wordHeard.clear(); wordsGone.clear(); wordsAt = 0; }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:
@@ -6361,6 +6532,7 @@ struct Tai {
   std::string Step() {
     world.Pass();  //a moment of thought: memories fade (World.h FORGETTING)
     FadeThoughts();
+    FadeWords();
     if (const std::vector<std::string> a = Arrive(); !a.empty()) { return a[0]; }  //what came (THE NETWORK)
     if (learntOf) { learntOf = false; while (!Renarrow().empty()) {} }  //nothing said of it: what it knows is only put better
     if (!branches.empty()) {  //a question: answered

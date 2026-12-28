@@ -803,6 +803,8 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
       else if (what == "fail") { status = std::atoi(with.c_str()); fails = std::atoi(with.substr(with.find(' ') + 1).c_str()); }
       else if (what == "later") { now += std::atoll(with.c_str()); }
       else if (what == "again") { got = std::to_string(m.Work().again - again); }
+      else if (what == "pass") { m.Pass(std::atoi(with.c_str())); }  //moments go by: what isn't heard fades (FORGETTING A WORD)
+      else if (what == "forgotten") { for (const std::string& w : m.WordsForgotten()) { got += (got.empty() ? "" : " ") + w; } }
       else if (what == "windows") { got = std::to_string(m.Work().windows - windows); }
       else if (what == "sent") { got = std::to_string(m.sent.size()); }
       else if (what == "named") { got = as; }
@@ -2497,6 +2499,7 @@ int main(int argc, char** argv) {
       tai.Pass(std::atoi(argv[i + 1]));
       for (const std::string& m : tai.Memories()) { std::cout << m << "\n"; }
       for (const std::string& f : tai.Forgotten()) { std::cout << "forgot " << f << "\n"; }
+      for (const std::string& w : tai.WordsForgotten()) { std::cout << "forgot the word " << w << "\n"; }
       std::cout << tai.Recount() << "\n";
       return 0;
     }
