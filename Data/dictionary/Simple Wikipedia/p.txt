@@ -1,0 +1,38 @@
+= paper
+says Paper is a thin material of wood fibres pressed together.
+says People write on paper with a pencil or pen.
+= parachute
+says Paratroopers are soldiers that attack by jumping from an airplane.
+= parrot
+says Parrots are birds of the order Psittaciformes.
+says Parrots are intelligent birds.
+= peanut
+says A peanut is native to South America, Central America and Mexico.
+says Peanuts are not nuts.
+= penguin
+says Penguins are seabirds in the family Spheniscidae.
+says Penguins eat fish and other seafood.
+= pig
+says Pigs are mammals in the genus Sus.
+= pigeon
+says Most pigeons make nests of sticks.
+says Doves feed on seeds, fruit and plants.
+= pillow
+says Most pillows are rectangular.
+says Pillows are covered with a fabric sheet called a pillowcase.
+= pineapple
+says A pineapple is a fruit.
+= pirate
+says Most pirates have small fast boats.
+= pizza
+says Pizza is made with different toppings.
+= planet
+says Planets are spherical.
+says Satellites are objects that orbit planets.
+= plastic
+says A plastic is a synthetic material that can change shape easily.
+= pork
+says Pork is meat that comes from pigs.
+= pumpkin
+says Some squashes are fruits.
+says Pumpkins are native to North America.

@@ -1,3 +1,23 @@
+= oak
+sound en 0 /əʊk/ | RP
+sound en 0 /oʊk/ | 
+sound en 0 /woʊk/ | 
+noun en 0 1: tree | words: acorns, america, deciduous, deeply, distinctive, england, genus, included, leaves, lobed, north, northeastern, notably, quercus, strong, typically, wood | labels: countable | same: oak tree | kinds: tree
+noun en 0 2: wood | labels: uncountable, countable | same: oakwood
+noun en 0 2: brown color | words: rich, wood | labels: countable
+noun en 0 2: flavor | labels: wine, countable
+noun en 0 1: any of the genus | words: fagaceae, family, member, quercus, species | kinds: tree
+noun en 0 1: trees | words: genus, member, oaks, quercus, resembling, species, typical, ways
+noun en 0 2: she-oaks | words: allocasuarina, casuarina, casuarinaceae, family, she-oak
+noun en 0 2: white oaks , | words: family, lagunaria, malvaceae, white oak
+noun en 0 2: oaks , | words: family, proteaceae, silky, silky oak
+noun en 0 2: oak , | words: anacardiaceae, family, poison, poison oak, toxicodendron
+noun en 0 2: oak or | words: fagaceae, family, genera, lithocarpus, notholithocarpus, species, stone, tanbark
+noun en 0 1: door | words: college, institution, lockable, often, outer, phrase, rooms, s, set, similar, sport | same: sporting door | last: 1930
+adjective en 0 1: having rich brown color like of oak wood
+adjective en 0 1: made of oak wood or timber
+verb en 0 1: expose | words: flavors, impart, order | labels: wine, transitive
+topics Browns, Oaks, Woods
 = oatmeal
 sound en 0 /ˈoʊtmil/ | GA
 sound en 0 /ˈəʊtmiːl/ | RP
@@ -68,6 +88,18 @@ sound en 0 /ɔkjəˈpæɪʃən/ | Australia
 noun en 0 1: activity or; activity ,; job | words: craft, is, occupies, occupy, oneself, paid, productive, regularly, service, specifically, task, trade, usually
 noun en 0 1: act , | words: place, possessing, process, state | last: 1960
 noun en 0 1: control | words: force, hostile, military, nation, paramilitary, region | labels: geopolitics, military | last: 2000
+= occupied
+sound en 0 /ˈɒkjʊpaɪd/ | RP
+sound en 0 /ˈɑkjəpaɪd/ | GenAm, Atlantic Canada
+sound en 0 /ˈɒkjəpaɪd/ | CA, Boston, Maine
+sound en 0 /ˈɔkjəpɑed/ | AU
+sound en 0 /ˈɒkjəpaɪd/ | NZ
+sound en 0 [ˈɔ̟kjəpɑe̯d] | NZ
+adjective en 0 1: reserved; engaged | same: preoccupied
+adjective en 0 1: busy; unavailable
+adjective en 0 1: subjugated; under control of foreign presence | words: military, subjugate, usually | last: 2000
+interjection en 0 1: used to communicate toilet is unavailable
+verb en 0 1:  | of: occupy | form: PAST, PARTICIPLE
 = occupy
 sound en 0 /ˈɒkjʊpaɪ/ | 
 sound en 0 /ˈɑkjəpaɪ/ | GenAm
@@ -106,6 +138,45 @@ sound en 0 /əˈkøː.ɹəns/ | NZ
 sound en 0 /ɜː/ | 
 noun en 0 1: instance when; event | words: actual, happening, occur, occurs, situation | same: occurring | last: 2000
 noun en 0 1: lexical | words: aktionsart, aspect, change, lexical aspect, predicate, predicates, time, verb | labels: grammar, semantics | opposite: state | last: 2000
+= ocean
+sound en 0 /ˈəʊ.ʃən/ | RP
+sound en 0 /ˈoʊ.ʃən/ | US
+sound en 0 /ˈəʉ.ʃən/ | AU
+sound en 0 /ˈɐʉ.ʃən/ | NZ
+sound en 0 /ˈo.ʃən/ | Scotland
+sound en 0 /ˈoːʃən/ | Wales, non-toe-tow
+noun en 0 1: bodies | words: continents, large, separating, water | labels: countable
+noun en 0 1: body | words: continuous, covering, earth, majority, s, salt, surface, water | same: sea
+noun en 0 1: belonging to | words: water | labels: uncountable
+noun en 0 1: expanse; space or | words: apparent, immense, limits, quantity, vast | labels: figuratively | last: 1959
+noun en 0 1: blue colour | words: also, called
+topics Bodies of water, Infinity, Landforms, Oceans
+= octopod
+sound en 0 /ˈɑktoʊpɑd/ | US
+noun en 0 1: animal | words: foot, foot-like, parts
+noun en 0 1: molluscs | words: cephalopod, mollusc, octopoda, order
+noun en 0 1: locomotive | words: railway, wheels | last: 1905
+adjective en 0 1: having feet or foot-like parts | words: foot | same: octopodal, octopodian, octopodous | last: 2000
+adjective en 0 1: of or relating to order Octopoda of cephalopod; octopoid | words: mollusc, molluscs | same: octopodan | last: 1975
+topics Eight
+= octopus
+sound en 0 /ˈɒktəpʊs/ | RP
+sound en 0 /ˈɒktəpəs/ | RP
+sound en 0 /ˈɑktəpʊs/ | GenAm
+sound en 0 /ˈɑktəpəs/ | GenAm
+noun en 0 1: molluscs | words: arms, bone, covered, cuttlefish, eight, external, having, internal, marine, mollusc, nautilus, octopoda, order, protective, shell, squid, sucker, suckers, unlike | labels: countable, loosely | last: 2000
+noun en 0 1: mollusc | words: genus | labels: countable, strictly
+noun en 0 1: flesh | words: eaten, food, marine, molluscs | labels: uncountable
+noun en 0 1: organization | words: branches, centre, controlled, has, powerful | labels: countable
+noun en 0 1: player | words: conversion, followed, immediately, instance, points, resulting, score, scoring, successful, total, touchdown, two-point, two-point conversion | labels: American football, informal
+noun en 0 1: divers to | words: air, allowing, device, diver, emergency, safety, share, supply | labels: countable, diving
+verb en 0 1: to put one's fingers , | words: arms, attempt, hands, places, roughly, s, same, things, time | last: 2000
+verb en 0 1: spread | words: arms, directions, legs, long, out | last: 2000
+verb en 0 1: plug | words: devices, electric, large, outlet, single | last: 2000
+verb en 0 1: grow | words: beyond, intended, originally, use, vastly, was | labels: by extension | last: 2000
+verb en 0 1: hunt | words: catch, octopuses | last: 1993
+verb en 0 1: behave | last: 2000
+topics Eight, Octopuses
 = odd
 sound en 0 /ɒd/ | RP, Northern England, Wales
 sound en 0 /ɔd/ | SSB, Scotland, AU
@@ -128,6 +199,11 @@ adjective en 0 1: out of way secluded | words: out of the way | last: 2000
 adjective en 0 1: on left | labels: sports
 noun en 0 1: something | words: forming, left, not, part, set | labels: informal
 noun en 0 1: odd number | words: odd number | labels: mathematics, diminutive
+= oesophagus
+sound en 0 /iːˈsɒfəɡəs/ | UK
+sound en 0 /ɪˈsɒfəɡəs/ | UK
+sound en 0 /ɪˈsɑfəɡəs/ | 
+noun en 0 1: tube | words: carries, food, pharynx, stomach | labels: anatomy | same: food pipe, gullet, weasand | last: 2000
 = off
 sound en 0 /ɒf/ | RP, Northern England, Wales
 sound en 0 /ɔːf/ | conservative RP, obsolete
@@ -227,6 +303,19 @@ sound en 0 /f/ |
 sound en 0 /s/ | 
 adverb en 0 1: frequently; times on different occasions | words: many | opposite: infrequently, occasionally, rarely, seldom, unoften | same: a lot, oftentimes, typically | last: 2000
 topics Time
+= oil
+sound en 0 /ɔɪl/ | 
+sound en 0 [ˈɔ.jəɫ] | 
+sound en 0 /ɔl/ | Southern US
+noun en 1 1: fat
+noun en 1 1: liquid | words: -based, fuel, lubricant, used
+noun en 1 1: painting | words: oil painting | labels: countable | last: 1973
+noun en 1 1:  | labels: AU, slang | of: good oil | last: 2000
+verb en 2 1: lubricate | labels: transitive | kinds: lubricate | last: 1955
+verb en 2 1: grease | words: cook, cooking | labels: transitive
+verb en 2 1: fuel | labels: transitive
+verb en 2 1: say | words: manner, unctuous | labels: intransitive, idiomatic
+topics Petroleum, Fats and oils, Liquids
 = old
 sound en 0 /əʊld/ | RP
 sound en 0 [ɒʊɫd] | RP
@@ -267,6 +356,11 @@ noun en 0 1: people; old beings; generation , | words: are, group, taken | label
 noun en 0 1: person | words: adult, especially, older, oneself, relation, teenager | labels: slang
 noun en 0 1: parents | words: s | labels: slang, most often plural
 noun en 0 1: lager | words: brewed, dark-coloured, method, top-fermentation, traditional, typically | labels: AU, uncountable | opposite: new | last: 2000
+= omnivore
+sound en 0 /ˈɒmnɪvɔː/ | RP
+sound en 0 /ˈɑmnɪvɔɹ/ | GA
+noun en 0 1: animal | words: able, carnivore, consume, herbivore, is, meat, plants
+topics Biology, Diets
 = omnivorous
 sound en 0 /ɑmˈnɪ.vɝ.əs/ | 
 adjective en 0 1: having diet which is neither exclusively carnivorous nor | words: herbivorous
@@ -274,6 +368,24 @@ adjective en 0 1: having interest in variety of subjects | labels: figuratively 
 adjective en 0 1: all-consuming | labels: figuratively
 adjective en 0 1: of parasite; attacking species; not confined to single host plant | labels: botany
 topics Diets
+= onion
+sound en 0 /ˈʌnjən/ | RP
+sound en 0 /ˈʌnj(ə)n/ | GA
+sound en 0 /ˈʌnjɪn/ | Canada
+sound en 0 /ˈʌŋjɪn/ | Canada
+sound en 0 /ˈɐnjən/ | Australia, NZ
+sound en 0 /ˈɐŋjən/ | Australia, NZ
+sound en 0 /ˈɔnɪjən/ | Indic
+sound en 0 /ˈɪŋ.ən/ | 
+sound en 0 /ˈɪn.jən/ | 
+noun en 0 1: plant , | words: allied, garlic, monocotyledonous, spice, used, vegetable | last: 2000
+noun en 0 1: bulb | words: plant, such | last: 2000
+noun en 0 1: plants , | words: allium, are, genus, less, more, more or less, mostly, similar, various
+noun en 0 1: drug , | words: ounce | labels: slang
+noun en 0 1:  | of: Onion
+noun en 0 1: soy , | words: boy, compound, particularly, related, soy boy, stereotype, used, words | labels: 4chan, slang
+noun en 0 1:  | words: anti-aircraft | of: flaming onion | last: 1942
+topics Alliums, Spices and herbs, Vegetables, Root vegetables
 = online
 sound en 0 /ˈɒnlaɪn/ | RP
 sound en 0 /ˈɔnlɑjn/ | SSB
@@ -491,6 +603,12 @@ verb en 0 1: deal | words: commodity, profits, speculative, stock, stocks, view 
 verb en 0 1: to put into , or; work | words: activity, continue, operation | with: machine, system, casino | labels: transitive | last: 2000
 = operates
 verb en 0 1:  | of: operate | form: PRESENT
+= opinion
+sound en 0 /əˈpɪn.jən/ | 
+noun en 0 1: belief , | words: either, formed, has, issue, judgment, objective, person, perspective, reasoning, subjective, thing, through, topic | same: conclusion, piece, sentiment, sight, take, verdict, view | last: 1891
+noun en 0 1: judgment or; estimation | words: forms, mind, persons, sentiment, things | same: assessment, esteem, regard
+noun en 0 1: decision , | words: called, consider, decide, doctor, expression, formal, judge, matter, officially, party, point, submitted, umpire, upon, views | same: decision, judgment, order, ruling
+noun en 0 1: opinion | words: advocate, cases, court, delivered, european, general, is, judicial, justice, legal, proposes, responsible, solution, where | labels: European Union, law
 = opportunity
 sound en 0 /ˌɒp.əˈtjuː.nɪ.tɪ/ | RP
 sound en 0 /-ˈt͡ʃuː.-/ | RP
@@ -586,6 +704,25 @@ noun en 0 1:  | of: organ pipe cactus
 noun en 0 1: organization; agency; authority | words: government
 noun en 0 1: penis | labels: slang | last: 1920
 topics Biology, Genitalia
+= organic
+sound en 0 /ɔːˈɡænɪk/ | RP
+sound en 0 /oɹˈɡænɪk/ | GA, CA
+sound en 0 [oɹˈɡɛənɪk] | GA, CA
+sound en 0 /oːˈɡænɪk/ | AU
+sound en 0 /oːˈɡɛnək/ | NZ
+adjective en 0 1: pertaining to or derived from living organisms | labels: biology | last: 2000
+adjective en 0 1: pertaining to organ of body of living organism | labels: physiology, medicine
+adjective en 0 1: relating to compounds of carbon relating to natural | words: compound, product | labels: chemistry
+adjective en 0 1: of food or food products grown in environment | words: agrichemical, agrichemicals, artificial, body, certified, free, possibly, regulatory | labels: agriculture | last: 2000
+adjective en 0 1: describing form of social solidarity theorized by Emile | words: agreements, ascribed, benefit, business, characterized, complex, depends, durkheim, engagements, family, interdependencies, is, mechanical, mutual, people, rather, relations, such, tribe, voluntary | labels: sociology
+adjective en 0 1: of military unit or formation or elements belonging | words: attached, being, contrast, organization, permanent, temporarily | labels: military | last: 1998
+adjective en 0 1: instrumental; acting as instruments of nature or of art | words: certain, destined, end, function
+adjective en 0 1: generated according to ranking algorithms of search engine; g; by advertisers | words: advertiser, algorithm, deliberate, e, opposed, promotional, rank, search engine, techniques | labels: Internet, marketing, of search results | opposite: inorganic | last: 2000
+adjective en 0 1: developing in gradual or natural fashion
+adjective en 0 1: harmonious; coherent; structured
+noun en 0 1: compound | words: organic compound | labels: chemistry
+noun en 0 1: food
+noun en 0 1: organism , | words: hologram, living, opposed, robot | labels: science fiction | last: 2000
 = organisation
 sound en 0 /ˌɔː.ɡə.naɪˈzeɪ.ʃən/ | RP
 sound en 0 /ˌoɹ.ɡə.nɪˈzeɪ.ʃən/ | GA, CA
@@ -631,6 +768,40 @@ adjective en 1 1: unionized | labels: labor | last: 1852
 verb en 1 1:  | with: crime | of: organize | form: PAST, PARTICIPLE
 adjective en 2 1: of musical instrument having keys; keyed | words: key, musical instrument, organ | labels: music, very rare
 topics Personality
+= origin
+sound en 0 /ˈɒɹ.ɪ.d͡ʒɪn/ | RP
+sound en 0 /ˈɒɹ.ə.d͡ʒən/ | RP
+sound en 0 /ˈoɹ.ɪ.d͡ʒɪn/ | GA, CA
+sound en 0 /ˈoɹ.ə.d͡ʒɪn/ | GA, CA
+sound en 0 [ˈoɹ.d͡ʒɪn] | GA, CA
+sound en 0 /ˈɑɹ.ɪ.d͡ʒɪn/ | NYC, Philadelphia, Boston
+sound en 0 /ˈɔɹ.ɪ.d͡ʒən/ | AU
+sound en 0 /ˈɔɹ.ɪ.d͡ʒɪn/ | AU
+sound en 0 /ˈɒɹ.ə.d͡ʒən/ | NZ
+sound en 0 [ˈɔ̟ɹ.ə.d͡ʒən] | NZ
+noun en 0 1: beginning | opposite: end
+noun en 0 1: source | words: etc, goods, information, river | opposite: destination | same: source | last: 2000
+noun en 0 1: point | words: axis, coordinate, intersect, system | labels: mathematics | same: zero vector
+noun en 0 1: end | words: action, attachment, bone, moved, muscle, not, proximal, will | labels: anatomy | opposite: insertion
+noun en 0 1: point | words: arbitrary, chosen, coordinates, earth, s, surface, system | labels: cartography
+noun en 0 1: ancestry | labels: in the plural
+topics Time
+= otter
+sound en 0 /ˈɒtə/ | RP, Northern England, Wales
+sound en 0 /ˈɔtə/ | SSB
+sound en 0 /ˈɔtəɾ/ | Scotland
+sound en 0 /ˈɑtɚ/ | 
+sound en 0 [(ʔ)ɑɾɚ] | 
+sound en 0 /ˈɔtə/ | AU
+sound en 0 [ˈɔɾə] | AU
+sound en 0 /ˈɒtə/ | NZ
+sound en 0 [ˈɔ̟ɾə] | NZ
+sound en 0 [ˈɞ̠ɾə] | NZ
+noun en 1 1: aquatic or | words: carnivorous, lutrinae, mammal, marine, subfamily | last: 2000
+noun en 1 2: flesh or | words: animal, fur | labels: uncountable | last: 1960
+noun en 1 1: man | words: bear, contrast, hairy, is, more, physique, slender, thickset | labels: gay slang
+noun en 3 1:  | labels: uncountable | of: attar | last: 1809
+topics Mustelids, People
 = out
 sound en 0 /ˈäʊ̯t/ | RP
 sound en 0 /ˈawt/ | SSB
@@ -827,6 +998,14 @@ sound en 0 /ˈəʉ̯.vəm/ | AuE, NZE
 sound en 0 /ˈo.vəm/ | ScE
 sound en 0 /ˈo.vʌm/ | ScE
 noun en 0 1: female gamete; cell | words: animal, egg, egg cell | labels: cytology, embryology | same: egg cell, egg, megagamete | kinds: gamete
+= owl
+sound en 0 /aʊl/ | 
+sound en 0 /aʊəl/ | 
+noun en 0 1: birds | words: are, binocular, bird of prey, eye, families, forward-looking, good, hearing, limited, movement, nocturnal, order, prey, primarily, strigidae, strigiformes, tytonidae, various, vision | last: 2000
+noun en 0 1: person | words: active, appearing, being, characteristics, especially, having, nocturnally, owl-like, seen, serious, wise | labels: by extension | opposite: lark | last: 2000
+noun en 0 1: pigeon | words: owl pigeon | last: 2000
+noun en 0 1: butterflies , | words: caligo, especially, eyespot, eyespots, genus, having, large, nymphalid, various, wings
+topics Columbids, Nymphalid butterflies, Owls
 = owner
 sound en 0 /ˈoʊnɚ/ | GA
 sound en 0 /ˈəʊnə/ | RP
@@ -838,3 +1017,25 @@ sound en 0 /ˈoʊnɚʃɪp/ | GA
 sound en 0 /ˈəʊnəʃɪp/ | RP
 noun en 0 1: state; possession; proprietorship | words: complete, control, having, legal
 noun en 0 1: responsibility | words: control | labels: business
+= oxide
+sound en 0 /ˈɒksaɪd/ | RP
+sound en 0 /ˈɑksaɪd/ | GA, Atlantic Canada
+sound en 0 /ˈɒksaɪd/ | CA, dialects of the US
+sound en 0 /ˈɔksɑed/ | AU
+sound en 0 /ˈɒksaɪd/ | NZ
+sound en 0 [ˈɔ̟ksɑe̯d] | NZ
+noun en 0 1: compound | words: binary, chemical, element, oxygen | labels: chemistry | last: 2000
+= oxygen
+sound en 0 /ˈɒk.sɪ.d͡ʒən/ | RP
+sound en 0 /ˈɔk.sɪ.d͡ʒən/ | SSB, Scotland, AU
+sound en 0 /ˈɑk.sɪ.d͡ʒən/ | GA, Atlantic Canada
+sound en 0 /ˈɑk.sə.d͡ʒən/ | GA, Atlantic Canada
+sound en 0 /ˈɒk.sɪ.d͡ʒən/ | CA, Boston, Maine
+sound en 0 /ˈɒk.sə.d͡ʒən/ | NZ
+sound en 0 [ˈɔ̟k.sə.d͡ʒən] | NZ
+noun en 0 1: element; colorless and; oxygen to | words: 15, 8, 9994, atomic, atomic number, called, chemical, distinguish, elemental, gas, is, mass, molecular, o, odorless, relative, relative atomic mass, sometimes, symbol | labels: chemistry | same: sourstuff | kinds: chalcogen, element
+noun en 0 1: oxygen , | words: colorless, gas, molecular, o2, odorless, room, temperature | labels: loose but very common, even in formal use | same: dioxygen | last: 2000
+noun en 0 1: mixture | words: administered, breathe, gases, help, patient | labels: medicine
+noun en 0 1: atom | words: element | labels: countable | last: 2000
+noun en 0 1: condition or | words: can, environment, thrive | labels: figurative | last: 2000
+topics Chalcogens

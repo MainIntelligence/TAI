@@ -17,6 +17,16 @@ verb en 0 1: shoot | words: called, causing, icing, length, play, puck, stoppage
 verb en 0 1: murder | labels: transitive, slang | last: 2000
 verb en 0 1: defeat | words: decisively | labels: transitive, slang
 topics Ice
+= icon
+sound en 0 /ˈaɪ.kɒn/ | RP
+sound en 0 /ˈaɪ.kən/ | RP
+sound en 0 /ˈaɪ.kɑn/ | GA
+noun en 0 1: image , | words: devotion, object, picture, portrait, religious, representation, symbol, usually | same: idol, graven image
+noun en 0 1: painting | words: done, often, panels, portraying, religious, saint, scene, scripture, type, wooden | labels: religion, especially, Eastern Christianity | last: 1986
+noun en 0 1: person | words: best, certain, doing, example, is, profession, thing | labels: by extension | last: 1987
+noun en 0 1: small picture | words: represents | labels: graphical user interface
+noun en 0 2: image to; profile picture | words: avatar, represent, used, user | labels: internet, informal, graphical user interface | last: 1985
+noun en 0 1: word; icons | words: are, character, determined, form, is, necessarily, onomatopoeic, referent, reflects, sign | labels: linguistics, semiotics
 = idea
 sound en 0 /aɪ̯ˈdɪə̯/ | RP
 sound en 0 [ɑjˈdɪː(‿ɹ)] | Southern England, triggers {{w Linking and intrusive R Intrusive R}}
@@ -54,6 +64,10 @@ noun en 0 1: equation | words: always, choice, holds, input, regardless, true, v
 noun en 0 1: function | words: domain, elements, map, maps | labels: algebra, computing | same: identity function
 noun en 0 1: element | words: algebraic, applied, operation, second, structure, yields | labels: algebra
 noun en 0 1: famous person | words: well-known | labels: Australia, NZ | same: celebrity, personality | last: 2000
+= illustrator
+sound en 0 /ˈɪləˌstɹeɪtəɹ/ | US
+noun en 0 1: person | words: book, draw, draws, especially, illustration, illustrations, magazine, magazines, picture
+topics Artists
 = image
 sound en 0 /ˈɪmɪd͡ʒ/ | RP, GA, CA
 sound en 0 /ˈɪməd͡ʒ/ | AU
@@ -235,6 +249,23 @@ adjective en 0 1: relating to single person or thing as opposed | words: more
 adjective en 0 1: intended for single person as opposed to more
 adjective en 0 1: not divisible without losing identity
 topics People
+= industrial
+sound en 0 /ɪnˈdʌs.tɹi.əl/ | RP, GA, CA
+sound en 0 /ɪnˈdɐs.tɹi.əl/ | AU
+sound en 0 /ənˈdɐs.tɹi.əl/ | NZ
+adjective en 0 1: of or relating to industry notably manufacturing | opposite: nonindustrial | last: 2000
+adjective en 0 1: produced by such industry
+adjective en 0 1: used by such industry | last: 2000
+adjective en 0 1: suitable for use in such industry; industrial-grade | words: grade
+adjective en 0 1: massive in scale or quantity
+adjective en 0 1: employed as manpower by such industry | last: 1913
+adjective en 0 1: having industries; industrialized | labels: of a society or country | last: 2000
+adjective en 0 1: belonging or pertaining to genre of industrial music | words: industrial music | labels: music
+noun en 0 1: goods or | words: certain, companies, enterprise, producing, providing, services, tangible | labels: business
+noun en 0 1: bond or | words: company, issued, stock, such | labels: finance
+noun en 0 1: film | words: audience, industry, made, movie-going, not, use, within | labels: film | last: 2000
+noun en 0 1:  | labels: informal, uncountable | of: industrial music
+noun en 0 1:  | labels: informal | of: industrial piercing
 = inferior
 sound en 0 /ɪnˈfɪə.ɹi.ə/ | RP
 sound en 0 /ɪnˈfɪːɹɪjə/ | SSB
@@ -296,10 +327,25 @@ verb en 0 1: to take into body (substance) | words: e, especially, food, g, gast
 verb en 0 1: to cause to enter (object) | words: engine, fluid, generally, intake, undesired, via | labels: aviation, transitive, by extension, of a jet engine
 verb en 0 1: to bring or import into | words: system | labels: transitive
 noun en 0 1: process | words: data, import, importing, material, system
+= ingredient
+sound en 0 /ɪnˈɡɹiːdi.ənt/ | 
+sound en 0 /ɪŋˈɡɹiːdi.ənt/ | 
+sound en 0 /ɪnˈɡɹiːd͡ʒənt/ | dialectal or in very rapid speech
+noun en 0 1: one of the present | words: especially, food, mixture, substance
+noun en 0 1: necessary element to; component | words: achieve, certain, goal | labels: figurative
+topics Cooking
 = inhabit
 sound en 0 /ɪnˈhæbɪt/ | 
 verb en 0 1: live | words: reside | with: inuit | labels: transitive | same: bedwell | last: 1813
 verb en 0 1: to be present in | with: strange, thoughts | labels: transitive | same: occupy
+= inject
+sound en 0 /ɪnˈd͡ʒɛkt/ | 
+verb en 0 1: push | words: cavity, especially, fluids, passage, pump | labels: transitive
+verb en 0 1: introduce | words: suddenly, violently | labels: transitive
+verb en 0 1: administer | words: drugs, especially, injection, medicine | with: blood, vessels | labels: transitive
+verb en 0 1: to take or be administered | words: drugs, especially, injection, means, medicine | labels: intransitive
+verb en 0 1: introduce | words: code, existing, integration, memory, often, program, security, sometimes, space, through, tight, vulnerability | labels: transitive, computing | last: 2000
+verb en 0 1: introduce | words: add, different, foreign, is | with: orbit, spice, life | labels: transitive | last: 2000
 = injure
 sound en 0 /ˈɪn.d͡ʒɚ/ | GA
 sound en 0 /ˈɪn.dʒə/ | RP
@@ -314,6 +360,24 @@ adjective en 0 1: relating to compound does not contain carbon | labels: chemist
 adjective en 0 1: does not originate in living organism
 adjective en 0 1: not generated by ranking algorithms of search engine | words: deliberately, promotional, techniques | labels: internet, marketing, of search results | opposite: organic
 noun en 0 1: compound | words: inorganic compound | labels: chemistry
+= input
+sound en 0 /ˈɪnpʊt/ | RP, GA, AU
+sound en 0 /ˈɪmpʊt/ | RP, GA, AU
+sound en 0 /ˈɪnpɵt/ | SSB
+sound en 0 /ˈɪmpɵt/ | SSB
+sound en 0 /ˈɪnpʉt/ | Scotland, NI
+sound en 0 /ˈɪmpʉt/ | Scotland, NI
+sound en 0 /ˈənpʊt/ | NZ
+sound en 0 /ˈəmpʊt/ | NZ
+noun en 0 1: act or; infusion | words: process, put in, putting
+noun en 0 1: that which is put in , as in | words: amount, put in
+noun en 0 1: contribution | words: advice, information, opinion, work
+noun en 0 1: fed | words: affecting, data, intention, output, process, shaping
+noun en 0 1: jack | labels: electronics
+verb en 0 1: put | labels: intransitive | last: 2000
+verb en 0 1: enter | words: data | labels: transitive | last: 2000
+verb en 0 1: accept | words: data, enter, entered, is | labels: transitive | last: 2000
+topics Systems theory
 = inquire
 sound en 0 /ɪnˈkwaɪə/ | RP
 sound en 0 /ɪŋˈkwaɪə/ | RP
@@ -396,6 +460,11 @@ noun en 0 1: on a vehicle , dashboard gauges monitoring engine | words: along, e
 noun en 0 1: gauges | words: machine, monitoring, reactor, such
 noun en 0 1: analysis | words: behaviour, code, dynamic, injecting, performance, profiling, program, s, usually | labels: by extension, computing
 noun en 0 1: use | words: commission, crime, instrument, instruments, method, methods, technical, tool | labels: law, criminology
+= insulator
+sound en 0 /ˈɪn.s(j)ə.leɪ.tə(ɹ)/ | 
+noun en 0 1: substance | words: acoustic, does, electrical, electricity, heat, not, sound, thermal, transmit | opposite: conductor
+noun en 0 1: structure , | words: coating, conductive, device, does, electricity, heat, image, non, non-conductive, not, see, sound, transmit
+noun en 0 1: person | words: installs, insulation | last: 2000
 = insult
 sound en 0 /ɪnˈsʌlt/ | 
 sound en 0 /ɪnˈsɒlt/ | hall-hull merger
@@ -413,6 +482,15 @@ noun en 0 1: faculty; faculty | words: abstract, cognitive, conceptual, judging,
 noun en 0 1: capacity | words: faculty, particular, person | labels: uncountable
 noun en 0 1: person | words: degree, faculty, great, has | same: intellectual
 topics People, Thinking
+= intelligent
+sound en 1 /ɪnˈtɛlɪd͡ʒənt/ | 
+adjective en 1 1: of high or especially quick cognitive capacity bright | words: especial | opposite: stupid | last: 1927
+adjective en 1 1: well thought-out well considered
+adjective en 1 1: characterized by thoughtful interaction
+adjective en 1 1: having at least similar level of brain power | words: humankind
+adjective en 1 1: having environment-sensing automatically-invoked built-in computer capability | labels: computing
+noun en 2 1: member of the intelligentsia; person | last: 2000
+topics Personality
 = intend
 sound en 0 /ɪnˈtɛnd/ | 
 verb en 0 1: fix; be intent upon | words: accomplished, mind | labels: ambitransitive, usually followed by particle "to" + verb, or "on"/"upon" + noun | same: calculate, purport, design, plan, think, propose, purpose, have a mind to
@@ -460,6 +538,38 @@ verb en 0 1: connect | words: through | labels: ambitransitive
 verb en 0 1: serve | labels: intransitive
 verb en 0 1: meet | words: discussion | labels: business, intransitive
 topics Systems theory
+= internal
+sound en 0 /ɪnˈtɜː.nəl/ | RP
+sound en 0 /ɪnˈtɜɹ.nəl/ | GA
+sound en 0 /ɪnˈʈəʳ.nəl/ | Indic
+sound en 0 /ˈɪn.ʈə.nəl/ | Indic
+sound en 0 [ɪɳ.ʈɜ(ː)(ɾ).nəl] | Indic
+adjective en 0 1: of or situated on inside | words: situate | opposite: external
+adjective en 0 2: within body | labels: medicine
+adjective en 0 2: concerned with domestic affairs of nation state or | words: community, political
+adjective en 0 2: concerned with non-public affairs of company or organisation
+adjective en 0 2: present or arising within organism or of parts | words: arise | labels: biology
+adjective en 0 2: applied or intended for application through stomach by | words: apply, being, intend, swallow, swallowed | labels: pharmacology
+adjective en 0 1: experienced in one's mind; inner rather than expressed | words: experience, s
+adjective en 0 1: of inner nature of thing | same: intrinsic, inherent
+adjective en 0 1: attending university as well as taking examinations | words: attend, examination, student | labels: British, education, of a student
+= international
+sound en 0 /ˌɪn.təˈnæʃ.(ə.)n(ə)l/ | RP
+sound en 0 [ˌɪntəˈnæʃ(ə)n(ə)ɫ] | RP
+sound en 0 /ˌɪn.(t)ɚˈnæʃ.(ə.)n(ə)l/ | GenAm
+sound en 0 [ˌɪntɚˈnæʃ(ə)n(ə)ɫ] | GenAm
+sound en 0 [ˌɪɾ̃ɚˈnæʃ(ə)n(ə)ɫ] | GenAm
+adjective en 0 1: of or having to do with more than | words: nation
+adjective en 0 2: between or among nations
+adjective en 0 2: participated in by or more nations | last: 2000
+adjective en 0 2: to or affecting or more nations | last: 1780
+adjective en 0 2: serving or more nations
+adjective en 0 1: of or concerning association called International
+adjective en 0 1: independent of national boundaries; common to people | last: 2000
+adjective en 0 1: of nation | last: 2000
+noun en 0 1: someone | words: country, has, particular, represented, sport | labels: sports, chiefly, Britain, Ireland, AU
+noun en 0 1: game | words: contest, more, nations | labels: sports, chiefly Britain, Ireland, AU | last: 2000
+noun en 0 1: organization | words: ideology, parties, political, political party, similar, transnational | labels: politics
 = interpret
 sound en 0 /ɪnˈtɜː.pɹɪt/ | RP
 sound en 0 /ɪnˈtɝ.pɹɪt/ | GenAm, CA
@@ -475,6 +585,18 @@ verb en 0 1: apprehend; show | words: art, illustrative, means, represent, repre
 verb en 0 1: convey | words: communicating, different, finished, has, is, language, person, real, saying, shortly, signing, time, user | labels: intransitive
 verb en 0 1: analyse (program) | words: advance, are, compile, compiling, encountered, execute, in advance, instructions, rather, reading | labels: computing, transitive
 topics Talking
+= intestine
+sound en 0 /ɪnˈtɛs.tɪn/ | 
+sound en 0 /ɪnˈtɛsˌtiːn/ | 
+sound en 0 /ɪnˈtɛs.tɪn/ | Canada
+sound en 0 /ɪnˈtɛs.taɪn/ | Canada
+sound en 0 /ˈɪn.tɛs.taɪn/ | Canada
+sound en 0 /ɪnˈtɛs.taɪn/ | Australia
+sound en 0 /ˈɪn.tɛs.tɪn/ | Philippine
+noun en 1 1: canal | words: alimentary, alimentary canal, animal, food, having, passed, passes, stomach, stomachs, through | labels: anatomy, often pluralized
+noun en 1 1: subdivisions | words: alimentary, beings, canal, certain, human, large, large intestine, part, small, small intestine, subdivision, such
+adjective en 2 1: domestic; taking place within given country or region | last: 1952
+adjective en 2 1: internal | last: 2000
 = intimidate
 sound en 0 /ɪnˈtɪmɪdeɪt/ | RP, GA
 sound en 0 [ɪnˈtʰɪmɪdeɪ̯t] | RP, GA
@@ -511,6 +633,13 @@ adjective en 0 1: easily understood or grasped by intuition
 adjective en 0 1: having marked degree of intuition | last: 2000
 noun en 0 1: one who | words: especially, has, intuition, parapsychological
 topics Personality
+= invertebrate
+sound en 0 /ɪnˈvəːtɪbrət/ | 
+noun en 0 1: animal | words: backbone, e, vertebra, vertebrae | opposite: vertebrate | kinds: animal, creature, critter | last: 2000
+noun en 0 1: person; coward | words: spineless | labels: informal, derogatory | same: gutless wonder
+adjective en 0 1: without backbone; without vertebrae | words: vertebra | opposite: vertebrated | same: spineless | last: 1860
+adjective en 0 1: cowardly uncourageous; lacking character | same: spineless | last: 2000
+topics Fear
 = invite
 sound en 1 /ɪnˈvaɪt/ | 
 sound en 2 /ˈɪnvaɪt/ | 
@@ -556,6 +685,35 @@ adjective en 0 1: complicated | last: 2000
 adjective en 0 1: associated with others be participant or make someone | words: crime, etc, process
 adjective en 0 1: having affair with someone
 verb en 0 1:  | of: involve | form: PAST, PARTICIPLE
+= iron
+sound en 0 /ˈaɪ.ən/ | RP
+sound en 0 /ˈɑjən/ | SSB
+sound en 0 /ˈaɪ.ɚn/ | 
+sound en 0 /ˈaɪ.ɹən/ | dialectal, Canada, Scotland, Northern Ireland
+sound en 0 /ˈɑɪ.ən/ | AU
+sound en 0 /əˈjɜ(r)n/ | Indic
+sound en 0 /ˈəj(ː)ən/ | Indic
+sound en 0 /ˈəjrən/ | Indic
+noun en 0 1: common ,; atomic number | words: 26, atomic number, attracted, chemical, element, fe, grey, having, inexpensive, is, magnets, making, metal, rusts, silvery, steel, symbol, untarnished, used | labels: uncountable | same: ferrum | kinds: metal, element, substance, material | last: 2000
+noun en 0 1: material , | words: elemental, made, not, predominantly, steel | labels: uncountable, countable, metallurgy | kinds: metal, substance, material
+noun en 0 1: tool; piece of metal | words: apparatus, appliance, bottom, clothing, containing, electrical, else, fitted, flat, handle, having, heat, heated, heating, is, made, now, often, press, roughly, then, thick, transfer, triangular, used, usually, wrinkle, wrinkles | labels: countable | same: clothes iron, flatiron, smoothing iron
+noun en 0 1: any of several traditionally of iron , | words: made, now, steel, tool, usually, wrought, wrought iron | kinds: tool
+noun en 0 1: shackles | words: irons, shackle | labels: usually, in the plural, irons
+noun en 0 1: firearm , | words: either, gun, handgun, long, long gun | labels: slang | same: shooting iron | last: 1959
+noun en 0 1: shade | words: color, dark, silver | labels: uncountable
+noun en 0 1: male homosexual | words: iron hoof, poof | labels: countable, Cockney rhyming slang, offensive, shortened from iron hoof, rhyming with poof | same: poof, queer
+noun en 0 1: club | words: golf, golf club, middle-distance, shots, used | labels: golf | last: 1955
+noun en 0 1: used as | words: great, material, signify, strength, strong, symbol, tough, toughness, very | labels: uncountable, figurative | last: 1980
+noun en 0 1: weight | words: purpose, resistance, strength, strength training, training, used | labels: weightlifting | last: 1986
+noun en 0 1: primarily | words: amount, composed, consisting, mainly, material, metallic, meteorite, mixed, nickel, opposed, small, stony | labels: countable, astronomy, geology
+noun en 0 1: curtain | words: safety, safety curtain, theatre
+noun en 0 1: bomb , | words: dumb, dumb bomb, guidance, system, systems | labels: military, slang
+adjective en 0 1: made of metal iron | labels: not comparable
+adjective en 0 1: strong inflexible | labels: figuratively | same: adamant, adamantine, brassbound | last: 2000
+verb en 0 1: pass | words: cloth, clothing, crease, creases, item, made, order, remove | labels: transitive | last: 1965
+verb en 0 1: engage | words: clothing, pressing, such | labels: intransitive
+verb en 0 1: furnish | words: arm, clad | with: wagon | labels: transitive
+topics Iron
 = irregular
 sound en 0 /ɪˈɹɛɡ.jʊ.lə/ | RP
 sound en 0 /ɪˈɹɛɡ.jə.lɚ/ | GA, CA
@@ -572,6 +730,29 @@ noun en 0 1: soldier | words: army, force, is, may, member, military, not, offic
 noun en 0 1: one who | words: attend, does, not, regularly, venue | last: 2000
 noun en 0 1: manufactured | words: control, especially, failed, good, has, is, quality, salable, still, usable | labels: usually plural
 topics People
+= island
+sound en 0 /ˈaɪ.lənd/ | 
+noun en 0 1: area | words: contiguous, continent, land, smaller, surround, surrounded, totally, water | last: 2000
+noun en 0 1: area; peninsula; half-island | words: contiguous, continent, land, partially, smaller, surround, surrounded, water | labels: by extension, in place names
+noun en 0 1: entity | words: are, different, entities, surround, surrounded, very | last: 2000
+noun en 0 1: superstructure | words: aircraft, aircraft carrier, carrier, deck, s
+noun en 0 1: island | words: traffic, traffic island
+noun en 0 1: roundabout; circle | words: traffic, traffic circle | labels: by extension, West Midlands
+noun en 0 1: bench ,; , that is not connected to a wall | words: can, counter, etc, furniture, side, used | last: 1936
+noun en 0 2:  | labels: by extension | of: kitchen island
+noun en 0 1: surrounded | words: area, areas, incorporated, more, unincorporated, wholly | labels: government
+noun en 0 1: phrase | words: cannot, extract, extracted, grammar, invalid, wh-word, yielding | labels: grammar
+verb en 0 1: surround | words: water | labels: transitive | last: 1956
+verb en 0 1: set | words: dot, islands | with: aegean | labels: transitive | last: 1930
+verb en 0 1: isolate | labels: transitive
+topics Landforms, Roads
+= isotope
+sound en 1 /ˈaɪ.sə.təʊp/ | RP
+sound en 1 /ˈaɪ.sə.toʊp/ | 
+sound en 2 /ˈaɪ.sə.toʊp/ | US
+noun en 1 1: any of forms of an element; thus , | words: atom, atomic, atomic number, atoms, different, isotopes, mass, mass number, more, neutron, neutrons, nuclei, proton, protons, same, where, within | labels: nuclear physics
+verb en 2 1: define | words: demonstrate, isotopy, map | labels: topology, transitive
+topics Isotopes, Neutron
 = issue
 sound en 0 /ˈɪʃuː/ | yod-coalescence
 sound en 0 /ˈɪsjuː/ | non-yod-coalescence

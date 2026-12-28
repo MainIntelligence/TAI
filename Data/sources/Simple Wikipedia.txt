@@ -1,0 +1,20 @@
+/* Simple English Wikipedia: what things are and do, an article each, in plain English. Only the opening of one is asked for. How a
+   source's file is written: Wiktionary.txt. Of topics also (TAI.h ARTICLES):
+     renamed: LISTS             where in its answer it's told that what was asked for is an article by another name (from, to)
+     several: WHERE             there when many things are called so, and none of them is meant
+     short: WORDS               words a point after doesn't end a sentence */
+for: topics
+site: simple.wikipedia.org
+ask: /w/api.php?action=query&prop=extracts%7Crevisions%7Cpageprops&ppprop=disambiguation&exintro=1&explaintext=1&exlimit=max&rvprop=ids&redirects=1&format=json&formatversion=2&titles=<WORDS>
+most: 20
+apart: 5
+again: 90
+trust: 0.7..0.92
+each: query.pages
+title: title
+missing: missing
+text: extract
+version: revisions.0.revid
+renamed: query.normalized, query.redirects
+several: pageprops.disambiguation
+short: Dr, Mr, Mrs, St, c, ca, approx, etc, vs, No, spp, sp, U.S, e.g, i.e, Jr, Sr

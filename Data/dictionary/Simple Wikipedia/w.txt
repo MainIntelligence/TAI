@@ -1,0 +1,44 @@
+= wasp
+says Wasps are members of the order Hymenoptera that includes ants, bees and sawflies also.
+= water
+says Water is a simple chemical compound made of two hydrogen atoms and one oxygen atom.
+says Water has many unique abilities.
+says Water is an excellent solvent.
+says Water is needed for digestion in animals and photosynthesis in plants.
+says Scientists have discovered water in many places in space.
+says Ice has been found on Mars.
+= wax
+says Wax is an organic chemical substance.
+says Wax is a lipid.
+says Waxes are soft.
+says People use waxes for various purposes.
+= whale
+says Whales are a group of cetacean mammals that live in the ocean.
+says Whales have been killed for meat and oil by whalers.
+= wheat
+says Wheat is a cereal grain.
+= wheel
+says A wheel is a simple machine.
+says A hub is the part of a wheel that attaches to the axle.
+says Many machines have wheels with teeth known as gears.
+= wind
+says Wind is the flow of gases.
+says Gusts are short bursts of fast winds.
+= window
+says Most windows are filled with a sheet of glass.
+= wine
+says Wine is an alcoholic drink.
+says Wine is made from the juice of grape.
+= wolf
+says A wolf is a wild dog of the order Carnivora.
+says A wolf is the domestic dog's ancestor.
+= wood
+says Wood is formed in trees and shrubs by the cambium.
+= wool
+says Wool is the hair of certain mammals.
+says Most wools come from sheep and goats.
+says Wool is a natural fibre.
+= worm
+says A worm is a bilateral animal.
+says Worms come in many different sizes.
+says Ringworm is not a worm at all.

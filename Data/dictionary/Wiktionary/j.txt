@@ -80,6 +80,23 @@ noun en 0 1: mouth | labels: pluralonly
 noun en 0 1: borders | words: anything, aspect, has, mouthlike | labels: pluralonly
 noun en 0 1: contrarian | labels: colloquial, eastern Ohio
 verb en 0 1:  | of: jaw | form: PRESENT
+= jellyfish
+sound en 0 /ˈd͡ʒɛliˌfɪʃ/ | 
+noun en 0 1: animals; especially , | words: aquatic, bodies, class, gelatinous, medusozoa, member, scyphozoa, subphylum, tentacle, tentacles, trailing, true, true jellyfish, typically, umbrella-shaped, underside, various | same: jelly, sea jelly | last: 2000
+noun en 0 2: stage; medusa | words: adult, animals | labels: in particular
+noun en 0 1: person | words: indecisive, is, weak | labels: informal
+noun en 0 1: locations; allows for | words: around, candidates, cell, columns, digit, elimination, grid, involving, only, pair, possible, rows, sudoku, technique, triple, uniquely
+noun en 0 1:  | labels: spaceflight | of: space jellyfish
+topics Cnidarians
+= jewellery
+sound en 0 /ˈd͡ʒuː(ə)lɹi/ | 
+sound en 0 /ˈd͡ʒʊ-/ | 
+sound en 0 /ˈd͡ʒuː(ə)ləɹi/ | nonstandard
+sound en 0 /dʒʋɛl(lə)ri/ | Indic
+noun en 0 1: collectively , | words: bracelet, bracelets, brooch, brooches, gemstone, gemstones, made, metal, metals, necklace, necklaces, ornamentation, personal, precious, ring, rings, set, sometimes, such | same: bling, bling-bling, tom, tomfoolery
+noun en 0 1: tools; pipe | words: devices, drill, drill pipe, etc, instruments, placed, within | labels: oil drilling, informal | last: 2000
+noun en 0 1: shop | words: jeweller, makes, trades
+topics Jewelry
 = job
 sound en 0 /d͡ʒɒb/ | RP, Northern England, Wales, CA, dialects of the US
 sound en 0 /d͡ʒɔb/ | SSB, Scotland, AU
@@ -143,6 +160,22 @@ verb en 0 1: engage; tilt | words: combat, horseback, knight, knights, lists, mo
 verb en 0 1: engage | words: equally, important, issue, less, more, participate, people, sparring, used, verbal
 verb en 0 1: touch | words: act, engaging, especially, oral, oral sex, penis, penises, sex | labels: slang
 topics Sex
+= judge
+sound en 0 /d͡ʒʌd͡ʒ/ | 
+noun en 1 1: official; justice | words: administer, duty, especially, is, judgment, judgments, law, presiding, public, render, rendering, trial, trials | same: magistrate, justice, justiciar, justiciary, chief justice, Chief Justiciar, Capital Justiciary, Chief Justiciary
+noun en 1 1: person | words: been, call, decide, decides, fate, has, question
+noun en 1 1: officiating; referee | words: contest, event, officiate, person, similar, sports
+noun en 1 1: person | words: evaluate, evaluates, forms, opinion | same: deemer, deemster
+verb en 2 1: sit; pass (person) | words: judgment, matter, sentence | labels: transitive | same: rule on, try
+verb en 2 1: sit | words: act, judgment | labels: intransitive | same: adjudicate, make a decision
+verb en 2 1: judicially | words: determine, rule | labels: transitive
+verb en 2 1: form; appraise | words: opinion | labels: transitive | same: evaluate, rate
+verb en 2 1: arbitrate; pass | words: dispute, especially, etc, opinion, settle | labels: intransitive
+verb en 2 1: to have as opinion; consider | words: suppose | labels: transitive | same: hold, regard as
+verb en 2 1: form; infer | words: opinion | labels: ambitransitive
+verb en 2 1: criticize; to be judgmental toward | words: label, person, thing | labels: ambitransitive | last: 1993
+verb en 2 1: govern | words: biblical, jurisdiction, shophet | labels: ambitransitive
+topics Legal occupations, Thinking
 = judgment
 sound en 0 /ˈd͡ʒʌd͡ʒ.mənt/ | 
 sound en 0 /ˈd͡ʒʌd͡ʒ.mɪnt/ | US, CA
@@ -151,6 +184,38 @@ noun en 0 1: power or; especially , | words: deciding, faculty, judging, justly,
 noun en 0 1: conclusion or; opinion; decision | words: judging, result | same: estimate, thinking, verdict
 noun en 0 1: act; also , | words: conformable, court, courts, decision, determination, determining, is, judge, justice, law, sentence | labels: legal | same: attaintment, condemnation
 noun en 0 1: award; last sentence | words: final | labels: theology
+= juice
+sound en 1 /d͡ʒuːs/ | RP, India
+sound en 1 /d͡ʒʉws/ | SSB
+sound en 1 /d͡ʒɪʊ̯s/ | Wales
+sound en 1 /ˈd͡ʒʉs/ | Scotland, Ni
+sound en 1 /d͡ʒus/ | US, CA, Philippines
+noun en 1 1: liquid | words: especially, fruit, made, plant | labels: countable, uncountable | last: 1940
+noun en 1 1: beverage | words: made | labels: countable | last: 1938
+noun en 1 1: liquid | words: resembling | labels: uncountable
+noun en 1 2: liquor | labels: uncountable, slang
+noun en 1 2: liquid | words: container, is, kept, submerge, substance, used | labels: informal, uncountable
+noun en 1 2: liquid | words: damp, leftover, substance, wet | labels: slang, uncountable
+noun en 1 2: secretion , | words: bodily, especially, glands, intestines, secreted, stomach | labels: physiology, uncountable
+noun en 1 1: source or | words: effects, enabler, positive, significant | labels: uncountable, slang
+noun en 1 2: vitality; strength | labels: uncountable, slang | last: 2000
+noun en 1 2: power | words: political | labels: uncountable, slang | last: 1998
+noun en 1 2: petrol; gasoline | labels: uncountable, slang | same: dino juice | last: 2000
+noun en 1 2: electricity | labels: uncountable, slang | last: 1917
+noun en 1 2: life | words: battery | labels: uncountable, slang
+noun en 1 2: steroid , | words: aid, bodybuilding, exogenous, illicit, often, supplement, supplements, testosterone | labels: bodybuilding, uncountable, slang
+noun en 1 2: gossip | labels: uncountable, slang | last: 2000
+noun en 1 1: semen | labels: uncountable, slang, vulgar, sex | last: 2000
+noun en 1 1: lubrication | words: aroused, female, naturally, produces, sexually, vaginal, vaginal fluid | labels: uncountable, slang, vulgar, sex | last: 2000
+noun en 1 1: amount | words: betting, bookmaker, charged, services | labels: uncountable, slang | last: 1976
+noun en 1 1: profit | words: coming, illegal, interest, loan | labels: uncountable, slang
+noun en 1 1: agreement | words: instrumentalists, musical | labels: uncountable, slang, music | last: 1990
+verb en 1 1: extract | labels: transitive
+verb en 1 1: energize | words: stimulate | labels: transitive | last: 2000
+verb en 1 1: to take performance-enhancing drug | labels: intransitive, slang, bodybuilding | same: juice up | last: 2000
+verb en 1 1: to have sexual intercourse with | words: sexual intercourse | labels: transitive, slang, originally, US | last: 2000
+adjective en 2 1:  | words: certain, harp, juice harp, phrases, set, used | of: Jew
+topics Beverages, Liquids
 = jump
 sound en 0 /d͡ʒʌmp/ | 
 sound en 0 /d͡ʒʊmp/ | Northern England

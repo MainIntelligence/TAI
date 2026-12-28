@@ -574,3 +574,7 @@ was the night cold? => QUESTION(PAST(during(be(the(air), cold), the(night))))
 the night was long => PAST(be(the(night), long))
 a night is cold => PRESENT(be(a(night), cold))
 the man that night ate the bread => PAST(on(eat(the(man), the(bread)), that(night)))
+
+//Said of what's done to it; and that, before a clause of many, is no word for them
+Houses are often seen => PRESENT(often(see(_, PLURAL(house))))
+I know that dogs run => PRESENT(know(I, PRESENT(run(PLURAL(dog)))))

@@ -36,6 +36,23 @@ noun en 1 2: level or | words: college, grade, school
 noun en 1 1: proportion | words: also, average, creature, dog, dog year, equivalent, human, lifespan, s, see
 noun en 2 1:  | of: here
 noun en 2 1:  | of: hear
+= yeast
+sound en 0 /jiːst/ | 
+sound en 0 /jist/ | 
+sound en 0 /iːst/ | dialectal
+noun en 0 1: humid , | words: also, beer, bread, brew, certain, fermenting, froth, leaven, malt, medicines, often, produced, used, worts, yellowish
+noun en 0 1: fungus | words: families, single-celled, taxonomic, variety, wide | kinds: fungus, organism | last: 1903
+noun en 0 2: true yeast or | words: budding, order, saccharomycetales, true yeast
+noun en 0 3: yeast | words: baker, s
+noun en 0 4: cake or | words: bread, compressed, dough, dried, flour, granule, granules, mixing, rise, substance, used
+noun en 0 3: yeast , | words: brewer, brewer's yeast, certain, principally, s, saccharomyces, species
+noun en 0 2: candida , | words: can, fungus, humans, infections, kinds, ubiquitous, various
+noun en 0 3: infection , | words: candidiasis, resulting
+noun en 0 1: foam | words: frothy | labels: figuratively
+verb en 0 1: ferment
+verb en 0 1: rise | labels: of something prepared with a yeasted dough
+verb en 0 1: exaggerate | labels: African American Vernacular English, slang
+topics Fungi
 = yellow
 sound en 0 /ˈjɛləʊ/ | Southern England
 sound en 0 /ˈjɛlo/ | Scotland, Northumbria
@@ -91,6 +108,14 @@ noun en 0 1: past | words: being, often, outdated, terms | labels: figuratively 
 adverb en 0 1: on day before today | opposite: tomorrow | same: the last day
 adverb en 0 1: as soon as possible | labels: informal | last: 2000
 topics Past, Day
+= yogurt
+sound en 0 /ˈjɒɡ.ət/ | 
+sound en 0 /ˈjoʊ.ɡɚt/ | 
+sound en 0 /ˈjəʉ.ɡət/ | 
+sound en 0 /ˈjɐʉ.ɡət/ | 
+noun en 0 1: product | words: bacterium, bacterium-aided, curdling, flavoring, fruit, milk, milk-based, mixed, process, sometimes, stiffened | same: milk food | last: 2000
+noun en 0 1: product | words: based, e, g, similar, soy, substances | labels: especially, in compounds
+topics Dairy products
 = young
 sound en 0 /jʌŋ/ | 
 sound en 0 /jʊŋɡ/ | Northern England

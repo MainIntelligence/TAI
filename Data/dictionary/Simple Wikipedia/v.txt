@@ -1,0 +1,8 @@
+= valley
+says A valley is a landform.
+says A valley is a lower part in the land that sits between two taller parts that might be hills or mountains.
+= violin
+says A violinist is a person that plays a violin.
+says A luthier is a person that makes violins or repairs violins.
+= volcano
+says Most volcanoes have a volcanic crater at the top.

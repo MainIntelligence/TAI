@@ -1,0 +1,42 @@
+= galaxy
+says A galaxy is a group of many stars with gas, dust and dark matter.
+says Most galaxies look very misty.
+= garlic
+says Garlic is related to onions, shallots and leeks.
+says A garlic has a very strong flavor and smell.
+says A garlic has side effects of heartburn, flatulence and sweating.
+says A head is the part of the garlic plant people eat.
+says A bulb is the part of the garlic plant people eat.
+says A garlic grows at a long green stalk's bottom.
+= giraffe
+says A giraffe is a mammal that lives in Africa.
+= glacier
+says A glacier moves about 50 meter per year.
+says Glaciers are the biggest sources of fresh water on earth.
+= glass
+says Most glasses are transparent.
+= glove
+says Gloves are made of many different fabrics and materials.
+= gold
+says Gold is a soft dense bright yellow metal.
+says Gold is a chemical element.
+says Gold is easy to shape.
+says Gold does not dissolve in most acids.
+says Gold has been used for coins, jewellery and art.
+= gorilla
+says Gorillas are divided into two species, the western gorilla and the eastern gorilla.
+= grape
+says Grapes are a woody grape vine's fruit.
+says Grapes come in different colors.
+= grass
+says Grasses are monocotyledon herbaceous plants.
+says Many grasses are short.
+says Seagrass is a monocotyledon in the order Alismatales.
+says Grasses are an important food for many animals.
+= grasshopper
+says Grasshoppers are in the suborder Caelifera that includes locusts.
+says Many grasshoppers eat from several host plants in one day.
+= guitar
+says Most guitars are made from wood or plastic.
+says Guitars are used for many types of music from Classical to Rock.
+says Most guitarists use standard tuning.

@@ -24,6 +24,7 @@
        head 1 2                 on a line of its own under a class: the word's gender, and its plural if it's no regular one
        sense 1                  what the words in other languages after it are for; none said: they aren't to be used
        render 1 2 3             a word in another language: which, the word, its gender
+       mass 1 -                 a heading's: every meaning of it is a stuff when part 1 is that and there's no 2
        full                     the word before it isn't shortened (le hérisson)
        more NAME                they're on a page of their own: WORD/NAME
      tag WORDS, WORDS: FORM     what a form's tags come to; - none of ours. fr WORDS: only in that language. fr 3 s *: /3 and fr * pres ind:
@@ -169,6 +170,7 @@ tag fr 2 s impr, fr 1 p impr, fr 2 p impr: -
 //A word's heading, and words in other languages
 gender m, m-p, m-s: masculine
 gender f, f-p, f-s: feminine
+mark en-noun: mass 1 -
 mark fr-noun: head 1 2
 mark trans-top, trans-top-also, trans-top-see: sense 1
 mark checktrans-top: sense

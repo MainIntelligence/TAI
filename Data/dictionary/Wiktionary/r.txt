@@ -64,6 +64,23 @@ noun en 0 1: transfer | words: energy, via
 noun en 0 1: energy | words: radioactive | last: 1986
 noun en 0 1: diversification | words: ancestral, forms, new, rapid, species | labels: evolutionary theory, countable | last: 2000
 topics Energy, Radioactivity
+= radio
+sound en 0 /ˈɹeɪ.diˌəʊ/ | RP
+sound en 0 /ˈɹeɪ.diˌoʊ/ | GA
+noun en 0 1: technology | words: allows, electromagnetic, electromagnetic wave, modulation, signals, sound, transmission, waves | labels: uncountable
+noun en 0 1: device | words: can, capture, modulated, receive, render, sent, signal, sound, waves | labels: countable
+noun en 0 2: device ,; radio | words: also, audio, capability, car, car radio, entertainment, including, media, on-board, play, receiver, recorded, see, such, system, usually, well | labels: countable, by extension | last: 2000
+noun en 0 1: device | words: can, signals, transmit | labels: countable
+noun en 0 1: broadcasting | words: broadcast, continuous, internet, sound, style, traditional, via | labels: Internet, uncountable
+verb en 0 1: use | words: message, operator, transmit, two-way | labels: ambitransitive
+verb en 0 1: order (location) | words: assist, telecommunications, using | labels: transitive | last: 2000
+topics Radio
+= radioactive
+sound en 0 /ˌɹeɪdiəʊˈaktɪv/ | RP
+sound en 0 /ˌɹeɪdioʊˈæktɪv/ | US
+adjective en 0 1: exhibiting radioactivity | last: 2000
+noun en 0 1: substance | last: 2000
+topics Radioactivity
 = railroad
 sound en 0 /ˈɹeɪlɹoʊd/ | GA
 sound en 0 /ˈɹeɪɹoʊd/ | GA
@@ -81,6 +98,15 @@ verb en 0 1: convict | words: circumventing, crime, due, due process, process | 
 verb en 0 1: procedurally | words: agreement, bully, unfair | labels: transitive | last: 2000
 verb en 0 1: force | words: alternative, dungeon, dungeon master, follow, improvise, master, planned, players, plot, rather, s, story | labels: role-playing games
 verb en 0 1: run | words: fabric, horizontally, instead, usual, vertically | labels: upholstery | last: 2000
+topics Rail transportation
+= railway
+sound en 0 /ˈɹeɪlˌweɪ/ | RP, GA
+sound en 0 /ˈɹæɪlˌweɪ/ | AU, NZ
+sound en 0 /ˈɾelˌwe/ | Scotland
+sound en 0 /ˈɾeilˌwei/ | Wales, non-pane-pain
+sound en 0 /ˈɹælˌweɪ/ | dialectal, England
+sound en 0 [ˈræu̯ˌwɛj] | dialectal, England
+noun en 0 1: rails to | words: goods, move, passenger, passengers, system, transport, used, using | labels: chiefly, UK, Ireland, Commonwealth
 topics Rail transportation
 = rain
 sound en 0 /ɹeɪn/ | RP, GA, CA
@@ -132,6 +158,31 @@ sound en 0 /ɹeɪzd/ |
 verb en 0 1:  | of: raise | form: PAST, PARTICIPLE
 adjective en 0 1: embossed in relief
 adjective en 0 1: leavened especially with yeast | labels: cooking
+= ram
+sound en 0 /ɹæm/ | RP
+sound en 0 /ɹam/ | SSB, Northern England
+sound en 0 /ɾam/ | Scotland, Wales
+sound en 0 /ɹæm/ | US, CA
+sound en 0 [ɹæm] | non-æ-tensing
+sound en 0 [ɹeə̯m] | æ-tensing
+sound en 0 [ɹɛə̯m] | æ-tensing
+sound en 0 /ɹæːm/ | AU!Australia
+sound en 0 [ɹæːm] | non-æ-tensing
+sound en 0 [ɹeːm] | æ-tensing
+sound en 0 [ɹɛːm] | æ-tensing
+sound en 0 /ɹɛm/ | NZ
+noun en 1 1: male sheep | words: adolescent, adult, intact, is, typically, uncastrated | labels: zoology, agriculture | kinds: sheep, ungulate, mammal, vertebrate, animal, organism, creature
+noun en 1 1: ram; object | words: battering, battering ram, break, door, heavy, through, used
+noun en 1 1: piston | words: hydraulic, power, powered, pressure
+noun en 1 1: act | words: ramming
+noun en 1 1: weight | words: blow, device, driver, hammer, mill, pile, pile driver, ramming, stamp, stamp mill, steam, steam hammer, strike, strikes, such | last: 1952
+verb en 2 1: collide (object) | words: damage, damaging, disable, disabling, function, intention, usually | labels: ambitransitive | last: 2000
+verb en 2 1: strike | words: especially, hard, implement | labels: transitive
+verb en 2 1: seat | words: breech, cartridge, charge, firearm, projectile, propellant, push, pushing, strike, striking | labels: transitive
+verb en 2 1: force | words: cram, through, thrust | labels: transitive, also, figuratively | last: 2000
+verb en 2 1: fill | words: compact, drive, driving, pound, pounding | labels: transitive
+verb en 2 1: thrust | words: intercourse, sexual | labels: slang
+topics Firearms, Male animals, Sex, Sheep
 = rampart
 sound en 0 /ˈɹæm.pɑː(ɹ)t/ | 
 noun en 0 1: mound; ridge; embankment | words: broad, debris, defensive, earth, parapet, purpose, stone, stones, top, usually, wall, wall-like
@@ -292,6 +343,18 @@ adjective en 0 1: harsh and rough-sounding | words: rough, sounding
 adjective en 0 1: disorderly and boisterous | last: 2000
 adjective en 0 1: loud and annoying | last: 2000
 topics Sound
+= re
+sound en 1 /ɹiː/ | 
+sound en 1 /ɹeɪ/ | 
+sound en 2 /ɹeɪ/ | 
+sound en 3 /ɹiː/ | RP
+sound en 3 /ɹiː/ | GA
+preposition en 1 1:  | words: about, case, case law, document, documents, email, emails, especially, law, letter, letters, reference, regarding, used | same: about, apropos, as for | last: 2000
+noun en 2 1: syllable | words: major, major scale, note, represent, scale, second, solfège, used | labels: uncountable, music
+noun en 3 1:  | labels: video games, slang | of: rematch
+noun en 3 1:  | labels: marketing | of: reinsurance
+noun en 3 1:  | labels: agere, informal | of: age regressor
+topics E-mail
 = reach
 sound en 0 /ɹiːt͡ʃ/ | 
 verb en 1 1: extend (object) | words: example, hand, held, limb, out, stretch, thrust | with: early, grave, sky, stars, rock, bottom, aisle | labels: intransitive
@@ -322,6 +385,13 @@ noun en 1 1: stretch | words: canal, examples, level, locks, rapids, river, wate
 noun en 1 1: portion or | words: area, extended, land, water | last: 1962
 noun en 1 1: pole or | words: axle, bolster, connecting, forward, rear, rod, wagon
 noun en 3 1:  | labels: Japanese, mahjong, pachinko | of: riichi
+= reaction
+sound en 0 /ɹiˈækʃən/ | 
+noun en 0 1: action or | words: event, response, statement, stimulus
+noun en 0 1: transformation | words: combination, convert, converted, decomposition, is, more, substance | labels: chemistry
+noun en 0 1: politics; period | words: dominant, is, reactionary, resurgent, thought | labels: politics | last: 1962
+noun en 0 1: behavior | words: misesian, praxeology | labels: Misesian praxeology, Austrian economics
+noun en 0 1: icon or | words: appended, emoji, express, feeling, message, posted, user | labels: internet
 = read
 sound en 1 /ɹiːd/ | 
 sound en 1 /ɹid/ | GA, CA
@@ -595,6 +665,24 @@ verb en 0 1: reform | words: column, line, square | labels: transitive, military
 verb en 0 1: strike | words: off, payroll | labels: transitive, military
 verb en 0 1: annul | words: legal, means | labels: transitive, Scots law
 verb en 0 1: pronounce (word) | words: effort, less, sound | labels: transitive, phonetics, phonology
+= reference
+sound en 0 /ˈɹɛf.(ə.)ɹəns/ | RP, GA, CA
+sound en 0 [ˈɹɛf.ɹn̩s] | RP, GA, CA
+sound en 0 /ˈɹɛf.ə.ɹɛns/ | obsolete
+sound en 0 /ˈɹef.(ə.)ɹəns/ | AU, NZ
+noun en 0 1: compare to | words: can, measurement
+noun en 0 1: information | words: acquainted, are, person, provided, referee, well | last: 1800
+noun en 0 1: person; referee | words: information, provides | labels: especially, US
+noun en 0 1: work | words: reference work | labels: often, attributive
+noun en 0 1: act | words: allude, alluding, etc, event, historical, media, piece, referring | same: allusion | last: 2000
+noun en 0 1: act; submitting | words: decision, information, referring
+noun en 0 1: relation | words: acts, connect, designate, designates, link, means, object | labels: semantics
+noun en 0 1: short identification | words: is, previously, published, source, text, used, work, written | labels: academic writing
+noun en 0 1: indicated; source | words: previously, published, thus, work, written | labels: academic writing
+noun en 0 1: object | words: containing, data, elsewhere, information, opposed, refers, stored | labels: computing
+noun en 0 1: sequence to; for the trade; symbol | words: characters, complex, languages, markup, represent, special, such, used | labels: programming, character entity
+verb en 0 1: provide | words: list, references, text
+verb en 0 1: contain | words: address, is, memory, stored, value | labels: programming
 = refill
 sound en 1 /ˈɹiː.fɪl/ | 
 sound en 1 [ˈɹʷɪi̯.fɪɫ] | 
@@ -903,6 +991,54 @@ noun en 1 1: stucco or | words: applied, exterior, plaster, walls | labels: coun
 noun en 1 1: stucco or | words: applied, interior, plaster, walls | labels: countable, uncountable
 noun en 1 1: image | words: digital, model, produced, rendering | labels: computer graphics
 noun en 2 1: one who | words: rend, rends | last: 1844
+= repair
+sound en 1 /ɹɪˈpɛə/ | RP
+sound en 1 [ɹʷɪˈpɛə̯] | RP
+sound en 1 [ɹʷɪˈpɛː] | RP
+sound en 1 /ɹɪˈpɛː/ | SSB
+sound en 1 [ɹʷɪˈpɛː] | SSB
+sound en 1 /ɾɪˈpɛː/ | Wales
+sound en 1 [ɾɪˈpɛː] | Wales
+sound en 1 /ɹəˈpeː/ | AU
+sound en 1 [ɹʷɪˈpeː] | AU
+sound en 1 /ɹəˈpeə/ | non-cheer-chair
+sound en 1 [ɹʷəˈpeə̯] | non-cheer-chair
+sound en 1 /ɹəˈpiə/ | cheer-chair
+sound en 1 [ɹʷəˈpiə̯] | cheer-chair
+sound en 1 /ɹɪˈpɜː(ɹ)/ | Lancashire, fair-fur
+sound en 1 [ɹʷɪˈpɜː(ɹ)] | Lancashire, fair-fur
+sound en 1 /ɹɪˈpɛɚ/ | non-weak vowel
+sound en 1 /ɹɪˈpɛɹ/ | non-weak vowel
+sound en 1 [ɹʷɪˈpɛɚ] | non-weak vowel
+sound en 1 [ɹʷɪˈpɛɹ̩] | non-weak vowel
+sound en 1 /ɹəˈpɛɚ/ | weak vowel
+sound en 1 /ɹəˈpɛɹ/ | weak vowel
+sound en 1 [ɹʷəˈpɛɚ] | weak vowel
+sound en 1 [ɹʷəˈpɛɹ̩] | weak vowel
+sound en 1 /ɾɪˈpeɾ/ | Scotland
+sound en 1 [ɾɪˈpeːɾ] | Scotland
+sound en 2 /ɹɪˈpɛə̯/ | non-weak vowel
+sound en 2 [ɹʷɪˈpɛə̯] | non-weak vowel
+sound en 2 /ɹəˈpɛə̯/ | weak vowel
+sound en 2 [ɹʷəˈpɛə̯] | weak vowel
+sound en 2 /ɹɪˈpɛɚ/ | non-weak vowel
+sound en 2 [ɹʷɪˈpɛɚ] | non-weak vowel
+sound en 2 [ɹʷɪˈpɛɹ̩] | non-weak vowel
+sound en 2 /ɹəˈpɛɚ/ | weak vowel
+sound en 2 [ɹʷəˈpɛɚ] | weak vowel
+sound en 2 [ɹʷəˈpɛɹ̩] | weak vowel
+sound en 3 /ˈɹiːpɛə̯/ | RP
+sound en 3 [ˈɹʷɪi̯pɛə̯] | RP
+sound en 3 /ˈɹiːpɛɚ/ | GA
+sound en 3 [ˈɹʷɪi̯pɛɚ] | GA
+sound en 3 [ˈɹʷɪi̯pɛɹ̩] | GA
+verb en 1 1: restore; mend; remedy | words: condition, damaged, fix, good, improve, order, working | with: shattered, fortune | same: fettle
+verb en 1 1: to make amends for ,; indemnify | words: equivalent, injury, make amends | with: loss, damage, can
+noun en 1 1: act | words: repairing | last: 2000
+noun en 1 2: act | words: correcting | labels: linguistics, communication | last: 2000
+noun en 1 1: result | words: repairing
+noun en 1 1: condition | words: need, respect | last: 2000
+verb en 3 1: pair | words: again
 = repeat
 sound en 0 /ɹɪˈpiːt/ | RP
 sound en 0 /ɹəˈpit/ | 
@@ -1037,6 +1173,13 @@ noun en 0 1: liberation , | words: freeing
 noun en 0 1: forcible; liberation | words: ending, military, peril, siege, similar
 noun en 0 1: flight to | words: airliner, are, home, passengers, special, stranded
 noun en 0 1: rescuee
+= researcher
+sound en 0 /ɹɪˈsɜː.t͡ʃə/ | RP
+sound en 0 /ˈɹiː.sɜː.t͡ʃə/ | RP
+sound en 0 /ˈɹiˌsɝ.t͡ʃɚ/ | GA
+sound en 0 /ɹiˈsɝ.t͡ʃɚ/ | GA
+noun en 0 1: one who | words: research, researches | last: 2000
+topics Occupations, People
 = resemble
 sound en 0 /ɹɪˈzɛmbəl/ | RP, GA, CA
 sound en 0 [ɹɪˈzɛmbl̩] | RP, GA, CA
@@ -1140,6 +1283,13 @@ sound en 0 /ɹɪˈzɔɹsɪz/ | US
 sound en 0 /ˌɹiˈzɔɹsɪz/ | CA
 noun en 0 1:  | of: resource | form: PLURAL
 verb en 0 1:  | of: resource | form: PRESENT
+= respiration
+sound en 0 /ɹɛspɪˈɹeɪʃən/ | 
+noun en 0 1: process | words: exhaling, inhaling | labels: uncountable | same: breathing, ventilation | last: 1822
+noun en 0 1: act; breath | words: breathing, single | labels: countable | last: 1931
+noun en 0 1: process | words: environment, exchanges, gas, gases, lacks, lungs, organism, similar
+noun en 0 1: process | words: carbon, carbon dioxide, cell, cells, chemical, consumption, dioxide, energy, obtain, oxygen, release
+topics Pulmonology
 = respiratory
 sound en 0 /ɹɪˈspɪ.ɹət.ə.ɹi/ | RP
 sound en 0 /ɹɪˈspɪ.ɹə.tɹi/ | RP
@@ -1154,6 +1304,13 @@ sound en 0 /ɹɪˈspaɪ.ɹəˌtɔɹ.i/ | GA
 sound en 0 /ˈɹɛs.pəˌtɔɹ.i/ | GA
 adjective en 0 1: relating to respiration or organs of respiration; breathing | words: organ | labels: medicine, relational | last: 2000
 topics Pulmonology
+= respire
+sound en 0 /ɹɪˈspʌɪə/ | RP
+sound en 0 /ɹɪˈspaɪɹ/ | GA
+verb en 0 1: breathe | words: breathe in, breathe out, out, successively | labels: intransitive
+verb en 0 2: recover | words: breath, breathe, easily, following, s, stress | labels: intransitive | last: 1888
+verb en 0 1: to take up oxygen and (animals) | words: carbon, carbon dioxide, dioxide, plants, produce, take up, versa, vice | labels: cytology, intransitive | last: 1964
+verb en 0 1: exhale; breathe | labels: transitive | last: 1799
 = response
 sound en 0 /ɹɪˈspɒns/ | RP
 sound en 0 /ɹɪˈspɑns/ | GA
@@ -1333,6 +1490,10 @@ verb en 0 2: move | words: order, sequence | labels: intransitive | last: 2000
 noun en 0 1: rotation | words: part, production, scenery, theatrical, within | labels: theater
 noun en 0 1: itself | words: rotating, section | labels: theater | last: 2000
 topics Rotation
+= rhino
+sound en 0 /ˈɹaɪ.nəʊ/ | UK
+sound en 0 /ˈɹaɪ.noʊ/ | 
+noun en 2 1: rhinoceros | labels: colloquial | last: 2000
 = rhythm
 sound en 0 /ˈɹɪð.əm/ | RP, GA, CA, AU
 sound en 0 [ˈɹɪð.m̩] | RP, GA, CA, AU
@@ -1345,6 +1506,22 @@ noun en 0 1: change | words: natural, notably, process, quantitative, regular, v
 noun en 0 1: repetition; creates | words: arts, controlled, effect, element, figure, incident, literature, narrative, phrase, stylistic
 noun en 0 1: natural | words: feeling, person, s
 verb en 0 1: impart | words: particular | labels: transitive
+= rice
+sound en 0 /ɹaɪs/ | RP, GA
+sound en 0 /ɹɑjs/ | SSB
+sound en 0 /ɹɑes/ | AU, NZ
+sound en 0 /ɾʌɪs/ | Scotland
+sound en 0 /ɾaɪs/ | Wales
+noun en 1 1: plants , | words: are, cereal, family, food, grass, seeds, used | labels: uncountable | last: 2000
+noun en 1 1: plant | words: specific, variety | labels: countable | last: 2000
+noun en 1 1: seeds | words: food, plant, used | labels: uncountable | last: 2000
+noun en 1 2: seeds | words: food, used, wild, wild rice | labels: uncountable | last: 1933
+noun en 1 1: characteristic | words: automobile, burner, modifications, rice burner, types | labels: uncountable, slang, ethnic slur, humorous
+noun en 1 1: instance of customization | words: interface, user | labels: computing, slang
+verb en 1 1: squeeze; mash | words: especially, pieces, potatoes, rice-sized, ricer, sized, through | labels: transitive | last: 2000
+verb en 1 1: harvest | words: spp, wild, wild rice, zizania | labels: intransitive | last: 2000
+verb en 1 1: customize | words: computer, derived, desktop, desktop environment, e, environment, g, interface, out, system, user, user interface | labels: computing, transitive
+topics Foods, Oryzeae tribe grasses, Grains
 = rich
 sound en 0 /ɹɪt͡ʃ/ | RP, GA, CA, AU
 sound en 0 /ɾɪt͡ʃ/ | Scotland, Wales
@@ -1536,6 +1713,10 @@ noun en 0 1: bicycle | words: suspension, system
 = rin
 sound en 0 /ɹɪn/ | 
 noun en 2 1: worth | words: circulation, coin, japanese, longer, yen | partly: yes
+= ringworm
+sound en 0 /ˈɹɪŋˌwɝm/ | GA
+noun en 0 1: infection | words: characterized, contagious, covered, discolored, fungal, patch, patches, ring-shaped, scales, skin, vesicle, vesicles | last: 1848
+topics Fungal diseases
 = rise
 sound en 0 /ɹaɪz/ | 
 sound en 0 /ɹaɪs/ | 
@@ -1643,6 +1824,30 @@ sound en 0 /ɹɔɹd/ |
 sound en 0 /ɹo(ː)ɹd/ | 
 sound en 0 /ɹoəd/ | non-rhotic, non-horse-hoarse
 verb en 0 1:  | of: roar | form: PAST, PARTICIPLE
+= roast
+sound en 0 /ɹoʊst/ | 
+sound en 0 /ɹəʊst/ | 
+verb en 0 1: cook | words: appearance, charred, cover, covering, crisp, even, fire, food, heat, heating, oven, possibly, resulting, slightly | with: meat, spit | labels: transitive, intransitive, ergative
+verb en 0 1: cook | words: ash, ashes, ember, embers, etc, hot, sand, surround, surrounding | with: potato, ashes | labels: transitive
+verb en 0 1: process | words: artificial, drying, exposure, heat, sun, through | with: coffee, beans, need, roasting, chestnuts, peanuts | labels: transitive, intransitive, ergative
+verb en 0 1: heat; heat; burn | words: excess, to excess, violently
+verb en 0 1: admonish | words: vigorously | labels: transitive, figuratively
+verb en 0 1: subject | words: banter, bantering, comedy, criticize, routine, severely, sometimes | labels: transitive, figuratively
+verb en 0 1: dissipate | words: heat, ore, ores, parts, volatile | labels: metalworking
+noun en 0 1: piece of meat to; meat | words: been, has, roasted, roasting, suited | kinds: cut
+noun en 0 1: consisting | words: food, meal
+noun en 0 1: degree | words: coffee, especially, is, roasted
+noun en 0 1: admonished , | words: being, criticized, instance, roasted, severely | last: 2000
+noun en 0 1: event | words: attack, comical, fraternal, is, joke, jokes, may, originally, person, praise, praised, sarcasm, subjected, verbal, where, yet
+noun en 0 1: event | words: eaten, food, is, roasted, social | labels: North America | last: 2000
+noun en 0 1: insult | words: creative, response, said | labels: slang | same: burn
+adjective en 0 1: having been cooked by roasting | words: cook | same: roasted | last: 2000
+adjective en 0 1: subjected to roasting; bantered; severely criticized | words: criticize | labels: figuratively
+topics Cooking, Meats, Fire
+= roasted
+sound en 0 /ˈɹoʊstɪd/ | GA
+adjective en 0 1: cooked by roasting | words: roast | same: roast | last: 2000
+verb en 0 1:  | of: roast | form: PAST, PARTICIPLE
 = robber
 sound en 0 /ˈɹɒb.ə(ɹ)/ | RP
 sound en 0 /ˈɹɑ.bɚ/ | GA
@@ -1856,6 +2061,25 @@ topics Foods, Rotation, Dances
 sound en 0 /ɹəʊld/ | RP
 sound en 0 /ɹoʊld/ | GenAm
 verb en 0 1:  | of: roll | form: PAST, PARTICIPLE
+= romp
+sound en 0 /ɹɒmp/ | RP, Northern England
+sound en 0 /ɹɔmp/ | SSB, AU
+sound en 0 /ɹɑmp/ | US
+sound en 0 /ɹɒmp/ | NZ
+sound en 0 [ɹɔ̟mp] | NZ
+sound en 0 [ɹɞ̠mp] | NZ
+sound en 0 /ɾɔmp/ | Scotland
+sound en 0 /ɾɒmp/ | Wales
+verb en 0 1: play | words: boisterously, energetically, roughly | with: sport | labels: intransitive
+verb en 0 1: press | words: down, encourage, forcefully, often, oppress, used, vehemently | labels: transitive, US
+verb en 0 1: to make progress or win | words: easily | with: romped, through | opposite: squeak | last: 2000
+verb en 0 1: move | words: effort, little, quickly, relatively | labels: with adverb | last: 1959
+verb en 0 1: engage | words: illicit, playful, sex | labels: slang, chiefly, newspapers | last: 2000
+noun en 0 1: period; especially , | words: activity, boisterous, bout, frolic, illicit, now, play, sexual | last: 2000
+noun en 0 1: but essentially inconsequential film , | words: enjoyable, entertainment, fast-paced, piece, play | last: 2000
+noun en 0 1: victory; game; which is won easily | words: decisive, etc, match | labels: chiefly, sport | last: 2000
+noun en 0 1: group | words: otters | labels: collective | last: 2000
+topics Sex
 = room
 sound en 0 /ɹʊm/ | RP
 sound en 0 /ɹuːm/ | RP
@@ -1882,6 +2106,81 @@ verb en 1 1: assign; allocate | labels: transitive | last: 1988
 adverb en 3 1: off from wind | labels: nautical
 noun en 4 1:  | of: roum
 topics Rooms
+= roost
+sound en 0 /ɹuːst/ | RP
+sound en 0 /ɹʉwst/ | SSB
+sound en 0 /ɹust/ | GA
+sound en 0 /ɹʉːst/ | AU, NZ
+sound en 0 /ɾuːst/ | Wales
+sound en 0 /ɾʉst/ | Scotland
+sound en 0 /ɻʉst/ | NI
+noun en 1 1: place | words: bird, branch, nest, sleep, usually, where
+noun en 1 1: group | words: birds, roosting, together | labels: collective | last: 2000
+noun en 1 1: bedroom
+noun en 1 1: kick | words: ball, causes, distance, long, travel | labels: Australian rules football
+noun en 1 1:  | of: perch
+verb en 1 1: settle | words: in order to, order, perch, rest, sleep | labels: intransitive, of flying vertebrates
+verb en 1 1: spend | words: night | labels: figurative | last: 2000
+verb en 1 1: kick (ball) | words: distance, long | labels: transitive, Australian rules football
+noun en 2 1:  | labels: Shetland, Orkney | of: roust
+verb en 3 1:  | of: roust
+topics Collectives, Ornithology, Roofing, Rooms, Sleep
+= rooster
+sound en 0 /ˈɹuːstə/ | RP
+sound en 0 /ˈɹʉwstə/ | SSB
+sound en 0 /ˈɹustɚ/ | US
+sound en 0 /ˈɹʉːstə/ | AU, NZ
+sound en 0 /ˈɾuːstə/ | Wales
+sound en 0 /ˈɾʉstəɾ/ | Scotland
+sound en 0 /ˈɻʉstəɻ/ | NI
+noun en 0 1: male chicken or | words: bird, domestic, gallinaceous, other | labels: North America, Kent, Australia, NZ | last: 1836
+noun en 0 1: bird | words: bat, is, roost, roosting, roosts | last: 1999
+noun en 0 1: pompous person | words: powerful, prideful | labels: figuratively
+noun en 0 1: man | labels: figuratively, originally, US, slang, now, chiefly, NZ
+topics Chickens, Male animals
+= root
+sound en 0 /ɹuːt/ | RP
+sound en 0 /ɹʉwt/ | SSB
+sound en 0 /ɹut/ | GA
+sound en 0 /ɹʉːt/ | AU, NZ
+sound en 0 /ɹʊt/ | Midwestern US
+sound en 0 /ɾʉt/ | Scotland
+sound en 0 /ɻʉt/ | NI
+noun en 1 1: part | words: able, absorb, absorbs, anchor, anchors, body, generally, is, nutrient, nutrients, perform, plant, plants, reproduction, store, support, supports, underground, vegetative, water | same: fang | last: 1961
+noun en 1 1: vegetable | words: root vegetable
+noun en 1 1: part | words: bone, extending, holding, place, tooth | same: fang
+noun en 1 1: part | words: hair, holds, place, skin
+noun en 1 1: part | words: been, dye, dyed, hair, has, not, otherwise, perm, permed, skin, treat, treated
+noun en 1 1: source; origin | words: primary | labels: figurative | same: basis, origin, source | last: 1936
+noun en 1 1: section | words: adjacent, fuselage, immediately, wing | labels: aviation
+noun en 1 1: bottom | words: object, thread, threaded | labels: engineering | opposite: crest
+noun en 1 1: number | words: expression, power, raise, raised, specified, specify, yield, yields | labels: arithmetic
+noun en 1 2: root | words: abbreviate, case, is, power, specified, square, square root, understood | labels: arithmetic
+noun en 1 1: a zero | words: equation | labels: algebra, analysis | opposite: pole | same: zero
+noun en 1 1: node | words: has, parent, single, tree | labels: graph theory, computing
+noun en 1 1: unit; derive | words: aspects, cannot, carries, constituents, content, inflectional, lexical, often, primary, reduced, roots, semantic, significant, smaller, stem, stems, word | labels: linguistic morphology | last: 2000
+noun en 1 1: word | words: are, derive, derived | labels: philology | same: etymon
+noun en 1 1: tone; tone | words: chord, composed, fundamental, harmonics, is, overtones | labels: music
+noun en 1 1: place | words: lowest, part, position | last: 1873
+noun en 1 1: in UNIX terminology , the first user account; person | words: access, accounts, complete, configuration, directory, found, manage, manages, operating, operating system, structure, system | labels: computing | same: superuser, root account, root user
+noun en 1 1: directory | words: contain, files, highest, may, structure, subdirectories | labels: computing
+noun en 1 1: penis , | words: base, especially | labels: slang
+verb en 1 1: grow; enter; to take root and begin | words: earth, roots, take root | with: cuttings, are, starting | last: 2000
+verb en 1 1: prepare | words: cause, cutting, cuttings, otherwise, oversee, rooting | with: rooted, cuttings
+verb en 1 1: fix; establish | words: firmly | last: 2000
+verb en 1 1: to get root or privileged | words: access, bypass, bypassing, computer, computer system, mechanism, mobile, mobile phone, often, phone, security, system, through | labels: computing, slang, transitive | same: jailbreak
+verb en 2 1: turn | words: dig, snout, up | labels: ambitransitive
+verb en 2 1: seek; fawn | words: advancement, arts, favour, grovelling, low, servility | labels: by extension
+verb en 2 1: rummage; search | words: dig, digging, soil | with: rooting, drawer | labels: intransitive | same: dig out, root out, rummage
+verb en 2 1: turn | words: food, head, mouth, open, search | labels: intransitive | last: 2000
+verb en 2 1: root; abolish | words: out, root out | labels: transitive
+verb en 2 1: tug | words: aggressive, aggressively, bit, downwards, driving, head, pull, rein, reins, wearing | labels: equestrianism, of a horse
+verb en 2 1: sexually | words: penetrate | labels: Australia, New Zealand, Ireland, vulgar, slang | same: screw, bang, drill, shag
+noun en 2 1: act | words: rummaging, searching | last: 2000
+noun en 2 1: act | words: intercourse, sexual, sexual intercourse | labels: Australia, New Zealand, vulgar, slang | same: screw, shag | last: 2000
+noun en 2 1: partner | words: sexual | labels: Australia, New Zealand, vulgar, slang | same: screw
+verb en 3 1: cheer; show | words: hope, root for, success, support | labels: intransitive, with "for" or "on", US | same: barrack, cheer on | last: 1908
+topics Hair, Plant anatomy
 = rope
 sound en 0 /ɹəʊp/ | RP
 sound en 0 /ɹoʊp/ | GA
@@ -2125,6 +2424,17 @@ noun en 0 1: in auction bridge , a royal spade | words: auction bridge, royal sp
 noun en 0 1: tuft | words: beard, lip, lower | same: imperial
 noun en 0 1: rung | words: bell, bells, changes | labels: campanology
 topics Gossamer-winged butterflies, Monarchy, Paper sizes, Beards
+= royalty
+sound en 0 /ˈɹɔɪəlti/ | UK
+noun en 0 1: rank , | words: authority, monarch, power, status
+noun en 0 1: people | words: families, group, plus, rank, royal, treated | last: 2000
+noun en 0 1: right or; granting; payment | words: exploitation, natural, natural resource, prerogative, received, resource, royal, such
+noun en 0 1: payment | words: exploitation, mineral, mineral right, owner, property, real, received, rights
+noun en 0 1: payment to; for the sale or use of intellectual property | words: composer, etc, intellectual property, invention, inventor, made, writer | labels: by extension
+noun en 0 1: money; enough | words: advance, advertising, book, campaign, cost, cover, more, received, royalties, run | labels: authorship | last: 2000
+noun en 0 1: someone | words: position, privileged | labels: figuratively | last: 2000
+noun en 0 1: king | words: em, hand, hold, queen, starting, texas, texas hold 'em | labels: poker, slang
+topics Monarchy
 = rub
 sound en 0 /ɹʌb/ | RP, US
 sound en 0 /ɹʊb/ | Northern England, Ireland
@@ -2140,6 +2450,35 @@ verb en 0 1: spread; smear | words: substance, thinly | with: meat, rubbed, spic
 verb en 0 1: scour; burnish; polish; brighten | words: cleanse, often, up | with: silver | last: 1716
 verb en 0 1: hinder; cross; thwart
 verb en 0 1: touch | words: bowl, jack | labels: transitive, bowls
+= rubber
+sound en 0 /ˈɹʌbə/ | RP
+sound en 0 /ˈɹʌbɚ/ | US
+sound en 0 /ˈɹɐbə/ | AU, NZ
+sound en 0 /ˈɹʊbə/ | Northern England
+sound en 0 /ˈɹʊbəɹ/ | Ireland
+sound en 0 /ˈɹʌbəɹ/ | Scotland, Northern Ireland
+sound en 0 /ˈrəbbə(r)/ | Indic
+noun en 1 1: derived; biopolymer | words: hydrocarbon, isoprene, material, pliable, rubber tree, sap, tree | labels: uncountable, countable | same: natural rubber
+noun en 1 1: rubber or | words: materials, natural, properties, similar, synthetic, various | labels: uncountable, countable | last: 2000
+noun en 1 1: eraser | labels: countable, South Asia, Australia, Brunei, NZ, UK | last: 2000
+noun en 1 1: condom , | words: especially, external, external condom | labels: countable, North America, slang | last: 2000
+noun en 1 1: someone | words: rub, rubs | labels: countable | last: 1949
+noun en 1 2: one who | words: down, horse, horses, rub down, rubs | labels: countable
+noun en 1 2: one who | words: massage, practises | labels: countable
+noun en 1 2: towel | words: body, coarse, rubbing | labels: countable
+noun en 1 2: abrasive; whetstone , | words: cloth, emery, emery cloth, etc, file, rubbing | labels: countable
+noun en 1 1: pad | words: mound, must, pitch, pitcher, rectangular, s | labels: countable, baseball | same: pitcher's plate, pitcher's rubber
+noun en 1 1: covers | words: galoshes, overshoe, overshoes, shoe, water-resistant | labels: North America, in the plural
+noun en 1 1: tires | words: particularly, racing, tire | labels: uncountable, slang
+adjective en 1 1: not covered by funds on account | words: check, cover, draft | labels: slang, of a draft/check
+noun en 2 1: in relation to a series of games or | words: competitor, competitors, game, individual, is, majority, match, matches, overall, where, winner, wins | labels: sports
+noun en 2 2: series , | words: are, bridge, entire, especially, games, impossible, matches, odd, tie, ties, whist | labels: sports | last: 1955
+noun en 2 2: series | words: especially, individual, match, racquet, sports, within | labels: sports | last: 2000
+noun en 2 1: match; game | words: break, played, rubber match, tie | labels: sports, North America
+noun en 2 1: game | words: bridge, rubber bridge | last: 1891
+verb en 3 1: eavesdrop | words: call, telephone | labels: telephony
+verb en 3 1: rubberneck; observe | words: curiosity, unseemly | labels: slang
+topics Birth control
 = rude
 sound en 0 /ɹuːd/ | RP
 sound en 0 /ɹʉwd/ | SSB

@@ -86,6 +86,7 @@ constexpr float GERUND_MOD_PEN = 4.0f;  //without batting an eye, on a thing (th
 constexpr float SAME_PEN = 4.5f;  //one word said twice for one thing in a clause, when it has another meaning to be. > Context.h CTX_W: what's being talked about is one of the two
 constexpr float WITH_LIFT = TypeTree::TELLING, WITH_W = 0.4f;  //a phrase with what a verb is often done with, in, to, on that verb: hit him with a stick, by how many times as often as others are
 constexpr float PIED_Q_PEN = 6.0f;  //a thing with a question for its preposition (the boy with [whom they sing]): more than the relative clause it is costs
+constexpr float MANY_PEN = 6;      //this or that of many (that dogs)
 constexpr float POINT_PEN = 0.5f;   //this by itself, before a word that may be its noun (helped this bear: not helped it to bear)
 constexpr float CASE_PEN = 2.0f;    //a preposition's object in the subject form (to he): the object form is said there
 constexpr float ADJ_FIT_W = 0.5f;   //an adjective whose expectations name what it describes (great@magnitude: [number], n is greater than m): its sense, over one that says nothing  //per noun argument outside its head's expectations (TypeTree::Fits)
@@ -354,6 +355,7 @@ struct Parser {
       //he cut the tree down. he cut down the bush
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && IsPreposition(tree.senses[h.s].node) && SubjectForm(x.args[2])) { f -= CASE_PEN; }
       if (h.k == TK::Sym && h.s && x.args.size() == 3 && IsAction(tree.senses[h.s].node) && tree.senses[h.s].node != CORE(being) && SubjectForm(x.args[2])) { f -= CASE_PEN; }  //the cat ran I: another sentence starts there
+      if (h.k == TK::Sym && h.s && x.args.size() == 2 && lex.InRole("pointing-one", syms.Name(h.v)) && IsApp(x.args[1]) && syms.Name(terms.Get(terms.Get(x.args[1]).args[0]).v) == "PLURAL") { f -= MANY_PEN; }  //that dogs bark: that they do, not those
       if (h.k == TK::Sym && h.s && x.args.size() == 4 && Pointing(x.args[2])) { const Term& v = terms.Get(x.args[3]); if (v.k == TK::App && v.args.size() == 2 && v.args[1] == x.args[2]) { f -= POINT_PEN; } }
       if (h.k == TK::Sym && x.args.size() == 3 && syms.Name(h.v) == "POSSESSIVE" && Pronoun(x.args[1])) { f -= CASE_PEN; }  //it's cold in here: whose is its, never it's
       if (h.k == TK::Sym && h.s && CORE(nominative) && IsAction(tree.senses[h.s].node)) {  //que veux-tu: tu isn't what's wanted
@@ -2589,12 +2591,13 @@ struct Heard {
   std::vector<std::string> lastRegs;  //Next's sentence's registers by its words (World::NoteRegister, through regsHeard)
   std::string lastSaid;               //Next's sentence as it was said: its contractions joined (World::AsSaid recounts it so)
   int at = 0;                     //the next sentence starts here
+  bool one = false;               //it's all one sentence, as it was written (Article.h): where it ends isn't looked for
 
   bool Done() const { return at >= toks.size(); }
   //The next sentence's tokens (a final ? for a rise at its end), moving past it
   std::vector<std::string> Next() {
     Parser p;
-    int n = p.FirstSentence(toks, at, &rise, &pause, &comma);
+    int n = one ? 0 : p.FirstSentence(toks, at, &rise, &pause, &comma);
     if (n <= 0) { n = toks.size() - at; }
     //std::vector<std::string> out(toks.begin() + at, toks.begin() + at + n);
     std::vector<std::string> out;  //its words, its commas between them (Parser::Parse hears them as pauses)

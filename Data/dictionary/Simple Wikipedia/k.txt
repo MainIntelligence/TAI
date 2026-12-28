@@ -1,0 +1,13 @@
+= kangaroo
+says A kangaroo belongs to the genus Macropus.
+says Kangaroos move by hopping.
+= key
+says A key is an object used to open locks and close locks.
+says A master key or skeleton key is a key that can open more than one lock.
+says Some keys open doors and lock doors.
+= king
+says A kingdom is a country a king or queen rules.
+says A queen is a king's wife.
+= knife
+says A knife is a metal tool with a sharpened metal blade that is used to cut all sorts of things.
+says Some knives serve various purposes.

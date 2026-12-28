@@ -116,6 +116,7 @@ struct Page {
       std::stringstream hs(fs[0]);
       std::string kind, lang;
       hs >> kind >> lang;
+      if (kind == "says") { e.says.push_back(l.substr(5)); continue; }  //of a topic (Article.h)
       if (kind == "topics") { e.topics = many(fs[0].substr(7)); continue; }
       if (kind == "more") { e.more = fs[0].substr(5); continue; }
       if (kind == "sound") { Sounded s; s.lang = lang; hs >> s.origin >> std::ws; std::getline(hs, s.ipa); if (fs.size() > 1) { s.who = many(fs[1]); } e.sounds.push_back(s); continue; }

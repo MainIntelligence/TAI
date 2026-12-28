@@ -1,0 +1,86 @@
+= baby
+says A miscarriage is a baby that dies before birth.
+says Some researchers have studied babies that receive positive touching.
+= bag
+says A bag is a soft container.
+= baker
+says A baker is somebody that makes bread.
+says Some bakers make cakes and desserts.
+= balloon
+says A balloon is a bag that is usually filled with gas that can be helium, hydrogen, nitrous oxide, oxygen or air.
+says Balloons are used for many purposes.
+= bamboo
+says Bamboo grows in clumps.
+= basket
+says A basket is a container.
+says Basketmaking is a very old practice.
+says Basketmaking features in myths from various cultures.
+= bat
+says Bats are mammals in the order Chiroptera.
+says Megabats do not echolocate.
+= battery
+says A battery converts chemical energy into electrical energy by a chemical reaction.
+= beaver
+says A beaver is a big rodent.
+= bee
+says Bees collect pollen from flowers.
+= beef
+says Beef is meat that comes from cattle.
+says Beef is very popular in Argentina.
+= beer
+says Beer is an alcoholic drink.
+says Beer is made with water, hops, barley and types of yeast.
+= beetle
+says Beetles are the biggest group of insects.
+= bicycle
+says A frame gives the bike strength.
+says A person riding on top powers a bicycle.
+= blood
+says Blood is a liquid in humans and many animals.
+says A blood brings nutrients and oxygen to the body's tissues.
+says Platelets help blood to clot.
+says Hemoglobin is in red blood cells.
+= boat
+says A boat is a vehicle used to travel on water.
+says Submarines are boats.
+= bone
+says Bones are parts of the skeleton of vertebrates.
+says Bones protect organs inside body.
+says Bones are the body's framework.
+= book
+says A book is a set of printed sheets of paper held together between two covers.
+says Pages are the sheets of paper in a book.
+says An illustrator is someone that draws the pictures in a book.
+says Many encyclopedias have separate articles written by different people.
+says A volume is a book.
+says Some books are empty inside.
+= bottle
+says A bottle is a container used to carry liquids.
+says Most bottles are made of glass or plastic.
+= bowl
+says A bowl is a container for food.
+says Some bowls hold liquids.
+says Most bowls are in a hemisphere's shape.
+says Most bowls are made from glass, ceramic, wood or plastic.
+= brain
+says A brain does some bodily functions.
+says Almost all animals have a brain.
+says A brain gets input from sense organs.
+= bread
+says Bread is a baked food.
+says Many breads are baked in an oven.
+says Bread is baked in flat rounds like tortilla or chapati.
+= brick
+says Masons build brick walls.
+= bridge
+says Many bridges are in a state of disrepair.
+= broom
+says A broom is a cleaning tool.
+= bucket
+says Some buckets are used for work.
+= bus
+says A bus is bigger than a car or van.
+says Coaches are used for long-distance services.
+= butterfly
+says Butterflies have a long history of coevolution with flowering plants.
+says A butterfly begins as an egg.

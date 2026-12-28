@@ -1,0 +1,2 @@
+= yogurt
+says Yogurt is a milk product made by bacterial fermentation of milk.

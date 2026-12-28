@@ -1,3 +1,30 @@
+= baby
+sound en 0 /ˈbeɪ.bi/ | RP, GA
+sound en 0 /ˈbɛj.bɪj/ | SSB
+sound en 0 /ˈbæɪ.bi/ | AU, NZ
+sound en 0 /ˈbeːbi/ | Wales, non-pane-pain
+sound en 0 /ˈbe.be/ | Scotland
+sound en 0 /-bɪ/ | Scotland
+sound en 0 /-bi/ | Scotland
+noun en 0 1: young human , | words: birth, couple, fully, is, master, mastered, old, particularly, until, very, walking, year
+noun en 0 2: young human , | words: born, even, not, very, yet | last: 2000
+noun en 0 1: young animal; names; see; category | words: babies, bird, cat, chick, chicks, dog, especially, kitten, kittens, more, puppies, puppy, species, specific, such, vertebrate, very
+noun en 0 1: person | words: feeble, immature, infantile, is
+noun en 0 1: person | words: inexperienced, is, new
+noun en 0 1: lastborn; sibling , | words: age, family, irrespective, young | last: 1895
+noun en 0 1: partner; term; g; girlfriend | words: address, boyfriend, e, endearment, person, refer, romantic, romantic partner, s, spouse, used | last: 1956
+noun en 0 1: form of address to | words: attractive, consider, considered, person | labels: informal
+noun en 0 1: thing | words: comparatively, is, kind, small | last: 2000
+noun en 0 1: concept or | words: creation, creator, endear, endeared
+noun en 0 1: project or | words: pet, responsibility | last: 1996
+noun en 0 1: term | words: affectionate, anything
+noun en 0 1: one who | words: community, identity, is, new | labels: often, attributive | last: 2000
+adjective en 0 1: picked when small and immature | labels: of vegetables, etc. | last: 2000
+adjective en 0 1: newest; inexperienced | words: group, overall, state | last: 2000
+adjective en 0 1: like or pertaining to baby in size or; small young | words: youth | labels: in the comparative or superlative | last: 2000
+verb en 0 1: coddle; pamper | words: infant, somebody | labels: transitive | last: 1944
+verb en 0 1: tend; to be overly attentive to | words: care, fuss, fuss over | labels: transitive | last: 1967
+topics Age, Babies, People
 = back
 sound en 0 /bæk/ | RP, GA, CA, AU
 sound en 0 /bak/ | SSB, Northern England, Scotland, Wales
@@ -59,6 +86,14 @@ verb en 1 1: carry | words: infant, one’s | labels: Nigeria, transitive
 noun en 2 1: large vat; cistern , | words: brewers, cooling, distillers, dyers, etc, glue, gluemakers, holding, hot, mixing, others, picklers, shallow, trough, tub, used, water, wort
 noun en 2 1: ferryboat
 topics Alcoholic beverages, Body parts
+= bacterial
+sound en 0 /bækˈtɪəɹiəl/ | RP, SSB
+sound en 0 [bækˈtɪəɹiəɫ] | RP, SSB
+sound en 0 /bækˈtɪɹ.i.əl/ | GA, CA
+sound en 0 [bækˈtɪɹ.i.əɫ] | GA, CA
+sound en 0 /bækˈtɪəɹiəl/ | AU
+sound en 0 [bækˈtɪəɹiəɫ] | AU
+adjective en 0 1: of relating to or caused by bacteria | labels: microbiology | last: 2000
 = bad
 sound en 0 /bæd/ | RP, GA
 sound en 0 /bæːd/ | Australia
@@ -99,6 +134,51 @@ noun en 1 1: error; mistake | labels: slang, with possessive determiner | last: 
 noun en 1 1: item of merchandise; unwanted | words: good, kind, negative, value | labels: countable, uncountable, economics
 interjection en 1 1: used to scold misbehaving child or pet
 verb en 2 1:  | labels: now, markedly less common | of: bade
+= bag
+sound en 0 /bæɡ/ | RP, GA
+sound en 0 /baɡ/ | SSB
+sound en 0 /baːɡ/ | SSB
+sound en 0 /baɡ/ | Northern England, Scotland
+sound en 0 /bæːɡ/ | AU
+sound en 0 /bɛɡ/ | NZ
+sound en 0 /beɪ̯ɡ/ | Upper Midwestern US, Pacific Northwest, CA
+noun en 0 1: container; open | words: cloth, commodities, etc, food, goods, hold, made, out, paper, plastic, soft, thin, top, used | same: sack, tote, poke
+noun en 0 1: container; bags , | words: backpack, backpacks, briefcase, briefcases, carry, clothes, etc, handbag, handbags, handle, handles, includes, items, leather, made, material, need, personal, plastic, schoolbag, schoolbags, shopping, shopping bag, suitcase, suitcases, things, travelling, usually
+noun en 0 1: preference | words: s | labels: colloquial | same: cup of tea, thing | last: 1982
+noun en 0 1: ugly woman | labels: derogatory | same: dog, hag
+noun en 0 1: pillow | words: base, cloth-covered, first, second, third, used | labels: baseball
+noun en 0 1: second | words: base, first, third | labels: baseball
+noun en 0 1: breathalyzer , | words: amount, breath, end, formerly, had, measure, named, plastic, set, the | labels: preceded by the
+noun en 0 1: collection | words: disregarding, elements, may, objects, order, repeated, set, unlike | labels: mathematics | same: multiset
+noun en 0 1: sac | words: animal, bodies, containing, fluid, substance
+noun en 0 2: udder , | words: cow, dairy, dairy cow, especially, pendulous | same: milkbag
+noun en 0 2: female breast | words: human | labels: usually, in the plural | same: milkbag, funbag
+noun en 0 1: quantity of game | words: bagged, hunt
+noun en 0 1: unit | words: 94, cement, equal, measure, pounds | labels: UK
+noun en 0 1: circle | words: addiction, caused, dark, drug, etc, eye, lack, sleep | labels: mostly, in the plural | last: 2000
+noun en 0 1: large number | words: amount | labels: informal
+noun en 0 2: in certain phrases; money | labels: countable, uncountable, informal | last: 2000
+noun en 0 2: man | words: fellow, gay, gay man | labels: US, gay slang, derogatory, informal
+noun en 0 2: small envelope | words: contains, drugs, especially, narcotics | labels: informal
+noun en 0 2: cocaine | labels: informal
+noun en 0 2: scrotum | labels: vulgar, informal
+noun en 0 2: £1000 , | words: grand, £ | labels: Cockney rhyming slang, informal | last: 2000
+verb en 0 1: to put into bag | with: off, tag, barrow | labels: transitive
+verb en 0 1: to take with oneself , | words: assume, s, score | with: off, tag, barrow | labels: transitive
+verb en 0 2: catch | words: especially, fishing, hunting, kill | with: off, tag, barrow, bagged, deer | labels: informal, transitive | last: 1936
+verb en 0 2: gain | words: claim, first, possession | with: off, tag, barrow | labels: transitive | last: 2000
+verb en 0 2: steal | with: off, tag, barrow | labels: slang, transitive
+verb en 0 2: arrest | with: off, tag, barrow | labels: slang, transitive | same: nick | last: 2000
+verb en 0 1: furnish | words: load | with: off, tag, barrow | labels: transitive
+verb en 0 2: provide | words: artificial, bag valve mask, bvm, mask, resuscitator, valve, ventilation, via | with: off, tag, barrow | labels: transitive, medicine
+verb en 0 2: fit | words: collect, urine | with: off, tag, barrow | labels: transitive, medicine | last: 1985
+verb en 0 1: expose | words: behaviour, exterior, physical, resembling, shape | with: off, tag, barrow
+verb en 0 2: hang | words: empty | with: off, tag, barrow, trousers | last: 2000
+verb en 0 2: drop | words: away, correct, course | with: off, tag, barrow | labels: nautical, intransitive
+verb en 0 1: forget | words: get rid of, ignore, rid | with: off, tag, barrow | last: 2000
+verb en 0 1: laugh | words: uncontrollably | with: off, tag, barrow | labels: slang, African American Vernacular
+verb en 0 1: criticise | words: sarcastically | with: off, tag, barrow | labels: Australia, slang
+topics Thousand, Bags, Laughter, Units of measure
 = bake
 sound en 0 /beɪk/ | RP, GA
 sound en 0 /bæɪk/ | AU, NZ
@@ -130,6 +210,15 @@ adjective en 0 1: inebriated; drunk high or stoned | labels: slang | same: cooke
 adjective en 0 1: hungover | same: cooked
 adjective en 0 1: lastingly brain-damaged from drug use | words: allegedly, either, truly | same: cooked
 adjective en 0 1: of person; crazy insane | labels: slang, pejorative, figuratively | same: cooked
+= baker
+sound en 0 /ˈbeɪ.kə/ | RP
+sound en 0 /ˈbeɪ.kɚ/ | GA
+sound en 0 /ˈbe.kəɾ/ | Scotland
+sound en 0 /ˈbeː.kə/ | Wales, non-pane-pain
+noun en 0 1: person | words: bake, bakes, bread, cake, cakes, items, sells, similar | last: 2000
+noun en 0 1: oven | words: baking, portable
+noun en 0 1: suitable | words: apple, baking | last: 1975
+topics Baking, Occupations, People
 = ball
 sound en 0 /bɔːl/ | RP
 sound en 0 /boːl/ | SSB
@@ -180,6 +269,45 @@ noun en 2 1: dance | words: formal
 noun en 2 1: time | words: enjoyable, very | labels: informal | same: blast, whale of a time
 noun en 2 1: among and; culture | words: african-american, american, are, awarded, competitive, drag, event, latin, lgbtq, people, performances, prizes, see, similar, young
 topics Toys, Sex
+= balloon
+sound en 0 /bəˈluːn/ | RP, Wales
+sound en 0 /bəˈlʉwn/ | SSB
+sound en 0 /bəˈlun/ | GA
+sound en 0 /bəˈlʉːn/ | AU, NZ
+sound en 0 /bəˈlʉn/ | Scotland, NI
+noun en 0 1: object | words: buoyant, flexible, inflatable, necessarily, not, often, round
+noun en 0 1: object | words: child’s, decoration, party, such, toy
+noun en 0 1: object | words: air, designed, equipment, people, such, through, transport | last: 1786
+noun en 0 1: sac; such | words: angioplasty, body, inserted, part, reasons, therapeutic | labels: medicine
+noun en 0 1: bubble | words: speech, speech bubble
+noun en 0 1: glass | words: brandy, etc, foot, rounded, stem, used, wide, wine | same: ballon, balloon glass
+noun en 0 1: ball | words: church, etc, globe, pillar, top | labels: architecture
+noun en 0 1: vessel ,; vessel | words: distill, distilled, form, glass, hold, is, neck, receive, round, short, spherical, usually, whatever | labels: chemistry
+noun en 0 1: bomb or | words: shell | labels: pyrotechnics
+noun en 0 1: words | words: coming, enclosing, figure, mouth, outline, pictured, represented | labels: engraving
+noun en 0 1: breast | words: s, woman | labels: slang
+noun en 0 1: small container | words: condom, drugs, etc, finger, glove, illicit, latex, made | labels: slang | last: 2000
+noun en 0 1:  | labels: finance | of: balloon payment | last: 1986
+verb en 0 1: increase | words: expand, rapidly | labels: intransitive | last: 2000
+verb en 0 1: to go up or voyage | labels: intransitive
+verb en 0 1: take | words: up | labels: transitive
+verb en 0 1: inflate | labels: transitive | last: 1944
+verb en 0 1: strike (ball) | words: air, flies, high | labels: transitive, sports
+verb en 0 1: plunge | words: alternately, down, up | labels: aviation | same: porpoise | last: 1961
+topics Aviation, Aircraft, Containers, Toys
+= bamboo
+sound en 0 /bæmˈbu/ | 
+sound en 0 /ˈbæːm.buː/ | India
+sound en 0 /ˈbambu/ | Philippine
+noun en 0 1: grasses | words: bambusoideae, characterized, fast-growing, grass, hollow, jointed, round, stem, straight, subfamily, woody | last: 2000
+noun en 0 1: wood | words: building, etc, furniture, material, plant | labels: uncountable | last: 2000
+noun en 0 1: stick , | words: cane, corporal, corporal punishment, especially, liquid, pole, punishment, rod, tool, used, vessel | labels: countable | last: 1869
+noun en 0 1: didgeridoo | labels: slang
+noun en 0 1: member of the military | words: british, british east india company, company, east, home, india, indonesia, malaysia, much, never, returned, spent, time | labels: slang
+adjective en 0 1: made of wood of bamboo
+verb en 0 1: flog | words: cane | labels: transitive | last: 1880
+verb en 0 1: paint | words: appearance, etc, furniture | labels: transitive | last: 1994
+topics Bamboos
 = bar
 sound en 0 /bɑː/ | RP
 sound en 0 /bɑɹ/ | GA
@@ -259,6 +387,11 @@ verb en 2 1: cover | words: enclose
 noun en 3 1: vessel or | words: boat, kind, sailing | labels: poetic | last: 1890
 noun en 3 1: vessel , | words: fore-, foremasts, mainmasts, masts, mizzenmast, more, schooner-rigged, square-rigged, typically | labels: watercraft | last: 1997
 topics Animal sounds, Botany, Plant anatomy
+= barley
+sound en 0 /ˈbɑɹli/ | GenAm
+sound en 0 /ˈbɑːli/ | RP
+noun en 0 1: cereal | words: beer, drinks, food, grains, malted, often, species, used
+topics Grains, Hordeeae tribe grasses
 = barrier
 sound en 0 /ˈbæɹi.ə/ | RP
 sound en 0 /ˈbaɹɪjə/ | SSB
@@ -342,6 +475,22 @@ adjective en 2 1: admirable; praiseworthy especially if simultaneously unpopular
 adjective en 2 2: admirable for rejecting political correctness or socially progressive | words: political correctness, values | labels: internet slang, originally, 4chan, sometimes, humorous | same: unwoke | last: 2000
 interjection en 2 1: indicating emphatic approval of statement or opinion often | words: controversial, unpopular | labels: Internet slang, sometimes, humorous | same: damn straight, word, right on
 interjection en 2 1: expressing positive emotional reaction | labels: youth slang, used more loosely
+= basement
+sound en 0 /ˈbeɪsmənt/ | 
+noun en 0 1: floor | words: building, ground, ground level, level | labels: architecture
+noun en 0 2:  | words: floor, grade | labels: architecture | of: semi-basement
+noun en 0 1: mass | words: forming, foundation, igneous, is, laid, metamorphic, platform, rock, rocks, sedimentary | labels: geology
+noun en 0 1: last place | words: conference, s, sports, standings | labels: sports, informal
+topics Rooms
+= basic
+sound en 0 /ˈbeɪsɪk/ | 
+adjective en 0 1: necessary essential for life or process | same: indispensable, needed | last: 2000
+adjective en 0 1: elementary simple fundamental merely functional | same: no-frills, spartan
+adjective en 0 1: of or pertaining to base; having pH greater than 7 | labels: chemistry | opposite: acidic | same: alkaline
+adjective en 0 1: unremarkable or uninteresting; boring; uncool | labels: informal | same: dull, tedious, bog-standard, ordinary | last: 2000
+noun en 0 1: necessary commodity , | words: requirement, staple | labels: usually, in the plural
+noun en 0 1: block ,; g; piece of knowledge | words: building, building block, e, elementary, fundamental | labels: usually, in the plural | same: grounding
+noun en 0 1: training | words: basic training | labels: military | last: 2000
 = basket
 sound en 0 /ˈbɑːskɪt/ | 
 sound en 0 /ˈbaskɪt/ | Northern England, Scotland
@@ -369,6 +518,8 @@ noun en 0 1:  | labels: economics | of: basket of goods
 verb en 0 1: place | words: baskets | labels: transitive
 verb en 0 1: cross-collateralize | words: achieved, advance, advances, certain, creator, is, level, multiple, not, paid, royalty, success, until, work | labels: transitive, publishing | last: 1981
 topics Containers
+= basketmaking
+noun en 0 1: construction | words: basket, baskets, especially, means, traditional | labels: uncountable
 = baskets
 noun en 0 1:  | of: basket | form: PLURAL
 verb en 0 1:  | of: basket | form: PRESENT
@@ -433,6 +584,27 @@ noun en 4 1: player | words: batting, field, now, side | labels: cricket
 noun en 4 1: strike; striker | words: now, player, receiving | labels: cricket
 noun en 4 1: player | words: bat, bowler, opposed, principally, selected, team | labels: cricket | last: 2000
 topics Violence
+= battery
+sound en 0 /ˈbæt.(ə)ɹi/ | UK
+sound en 0 /ˈbæt͡ʃɹi/ | UK
+sound en 0 /ˈbæt.əɹi/ | US
+sound en 0 [ˈbæɾə.ɹi] | US
+sound en 0 /ˈbaʈ.(ə)ri/ | Indic
+noun en 1 1: device to | words: archaically, cells, connected, consisting, devices, electric, electrically, electrochemical, electrostatic, more, power, used | labels: electrical, electronics, countable | last: 2000
+noun en 1 2: device | words: cells, has, multiple, such | labels: originally, sometimes still, strictly, electrical, electronics, countable | last: 2000
+noun en 1 1: energy | words: device, stored, such | labels: metonymically, informally, uncountable
+noun en 1 1: infliction | words: assault, distinguished, impending, involves, legally, person, physical, threat, unlawful, violence | labels: legal | kinds: violence | last: 2000
+noun en 1 1: group | words: artillery, coordinated, guns, numbers, various, weapon, weapons | labels: military, countable, collective
+noun en 1 2: group | words: artillerists, certain, guns, military, organization, schema, size, such, unit, within | labels: military, countable, collective | last: 2000
+noun en 1 1: array | words: similar, things
+noun en 1 1: set | words: are, cage, cages, egg, eggs, farm, farming, hen, hens, kept, purpose, small, where | last: 2000
+noun en 1 1: catcher and | words: pitcher, together | labels: baseball
+noun en 1 1: working | words: diagonal, file, more, pieces, rank, same, together | labels: chess
+noun en 1 1: ensemble; section | words: drumline, field, marches, marching, percussion, performance | labels: music
+noun en 1 1: group | words: barracuda | labels: collective
+noun en 1 1: state | words: cannon, firearm, fired, is, possible
+adjective en 2 1: similar to or resembling batter
+topics Artillery, Violence
 = batting
 sound en 0 /ˈbætɪŋ/ | 
 noun en 1 1: cotton , | words: etc, inside, material, mattress, quilt, silk, stuff, synthetic, used, wool | labels: sewing
@@ -496,6 +668,23 @@ verb en 1 2: occupy | words: place | with: cup | labels: intransitive
 verb en 1 2: occur | words: place | with: will, meeting | labels: intransitive
 verb en 1 2: elliptical | words: form | with: i’ve, town | labels: in perfect tenses, intransitive
 noun en 3 1: name | words: cyrillic, letter, script, Б, б
+= bean
+sound en 0 /ˈbi(ː)n/ | 
+sound en 0 [ˈbɪin] | 
+noun en 0 1: plant | words: edible, fabaceae, family, genera, large, produces, seed, seedpod, seedpods, seeds, taxonomic
+noun en 0 1: large edible | words: broad, broad bean, example, garbanzo, garbanzo bean, navy, navy bean, plant, seed, such
+noun en 0 1: seedpod | words: edible, plant, such
+noun en 0 1: bean-like | words: certain, coffee, especially, plants, seed, such, vanilla | labels: by extension
+noun en 0 1: object | words: beanbag, beanbags, items, large, made, material, numbers, often, packing, pea, plastic, resembling, shape, similar, stuffing, styrofoam, used | labels: by extension
+noun en 0 1: head or | words: brain | labels: slang | same: noggin | last: 1960
+noun en 0 1: clitoris | words: human | labels: slang | last: 2000
+noun en 0 1: person; especially , | words: baby | labels: slang, often, affectionate | last: 2000
+noun en 0 1: money | labels: British, slang, usually in the negative
+noun en 0 1:  | labels: Java programming language | of: JavaBean | last: 2000
+noun en 0 1: form of tablet , | words: benny, benzedrine, especially | labels: slang | last: 2000
+noun en 0 1:  | labels: typically, in the plural, colloquial | of: toe bean
+verb en 0 1: hit | words: aimed, blow, deliberately, especially, head, projectile | labels: transitive, baseball | last: 2000
+topics Genitalia, Legumes, Recreational drugs, Vegetables
 = bear
 sound en 1 /bɛə/ | RP
 sound en 1 /bɛː/ | RP
@@ -587,6 +776,28 @@ adjective en 0 1: affording pleasure to of senses especially of hearing; delight
 adjective en 0 1: impressing with charm in intellectual or moral way | words: elegance, inherent, suitability, through | opposite: grotesque, hideous, homely, plain, misshapen, repulsive, ugly, unbeautiful | last: 2000
 noun en 0 1: someone; be | words: address, can, is, term, used
 topics Appearance
+= beaver
+sound en 0 /ˈbiːvə/ | RP
+sound en 0 /ˈbivɚ/ | 
+noun en 1 1: rodent | words: castor, feet, flat, genus, having, hemisphere, native, northern, northern hemisphere, semiaquatic, tail, webbed, wide | labels: countable | kinds: rodent, mammal, vertebrate, animal, organism, gnawer, critter, creature | last: 1591
+noun en 1 1: fur | same: castorette | kinds: fur
+noun en 1 1: hat , | words: 1550, 1850, europe, fashionable, felted, fur, later, made, shapes, silk, various | labels: countable | same: castor, castoreum | last: 1896
+noun en 1 1: pelts | words: article, exchange, pelt, standard, value | labels: North American
+noun en 1 1: cloth , | words: chiefly, felted, heavy, making, overcoats, used, woollen | same: castor
+noun en 1 1: brown colour | same: beaver brown, castor
+noun en 1 1: move | words: again, being, board, cube, doubled, doubles, doubling, immediately, keeping, one’s, own, response, side, stakes | labels: countable, backgammon
+noun en 1 1:  | of: Beaver
+noun en 1 1: beard or | words: bearded, person | labels: countable, slang | same: beard, beardo, beardy | last: 1936
+noun en 1 1: hair; films or | words: denoting, featuring, literature, nude, pubic, pubic hair, vulva, women | labels: chiefly, North American, slang, countable | same: beav, nest | last: 2000
+noun en 1 1: woman | words: attractive, especially, is, sexually | labels: US, offensive, slang | last: 1977
+verb en 1 1: form | words: felt-like, felt-making, fur, is, similar, texture, used, way | last: 1799
+verb en 1 1: work | words: hard | last: 2000
+verb en 1 1: cut | words: around, continuous, felling, is, logging, ring, tree | labels: logging, slang
+verb en 1 1: being | words: again, board, cube, double, doubled, doubling, immediately, keeps, move, one’s, own, side, stakes | labels: backgammon
+verb en 1 1: spot | words: beard, game | labels: slang | last: 1922
+noun en 2 1:  | of: bevor | last: 1974
+noun en 3 1: butter | last: 1754
+topics Beards, Genitalia, Hair, Headwear, Browns, Greys, Colors, Rodents
 = become
 sound en 0 /bɪˈkʌm/ | Southern England
 sound en 0 /bəˈkʌm/ | Southern England
@@ -657,6 +868,14 @@ sound en 0 /ˈbɛdɹʊm/ | GA
 noun en 0 1: room | words: apartment, bed, dwelling, hotel, house, is, kept, sleeping, where
 noun en 0 1: location | words: activity, sexual | labels: euphemism | last: 2000
 topics Rooms, Sleep
+= bee
+sound en 0 /ˈbiː/ | 
+noun en 1 1: insect , | words: anthophila, apoidea, clade, collecting, fly, honey, hymenopteran, known, minority, only, organised, pollen, producing, societies, species, superfamily, though, wax, within | last: 2000
+noun en 2 1: contest ,; bee | words: especially, see, spelling | last: 2000
+noun en 2 1: gathering to; g; bee or | words: community, e, labour, quilting, sewing, share | last: 2000
+verb en 4 1:  | of: be | last: 1650
+noun en 6 1: of wood | words: bolted, bowsprit, fore-topmast, hard, pieces, reeve, sides, stays, through | labels: nautical, usually, in the plural
+topics Bees
 = beef
 sound en 0 /biːf/ | RP, AU, NZ
 sound en 0 /bɪjf/ | SSB
@@ -688,6 +907,55 @@ noun en 0 2: prepared | words: herb, leaves, plant | labels: uncountable, counta
 noun en 0 1:  | labels: countable | of: beefsteak tomato
 noun en 0 1:  | labels: countable | of: beefsteak mushroom
 topics Mint family plants, Cuts of meat, Meats, Tomatoes, Spices and herbs
+= beer
+sound en 1 /ˈbɪə̯/ | RP, AU
+sound en 1 /ˈbɪː/ | SSB
+sound en 1 /ˈbɪjə/ | SSB
+sound en 1 /ˈbɪə/ | AU!Australia
+sound en 1 /ˈbiː.ə/ | AU!Australia
+sound en 1 /ˈbiə̯/ | NZ
+sound en 1 /ˈbɛː/ | East Anglia, near-square
+sound en 1 /ˈbɪɚ/ | GA, [[w:Standard Canadian English Standard Canadian]]
+sound en 1 [ˈbɪɚ] | GA, [[w:Standard Canadian English Standard Canadian]]
+sound en 1 [ˈbɪɹ̩] | GA, [[w:Standard Canadian English Standard Canadian]]
+sound en 1 /ˈbiːɹ/ | Scotland
+sound en 1 [ˈbiːɹ] | Scotland
+sound en 1 /ˈbiːɾ/ | Scotland
+sound en 1 [ˈbiːɾ] | Scotland
+sound en 1 /bia̯(ɾ)/ | 
+sound en 1 /biː(ɾ)/ | 
+sound en 2 /ˈbi.ɚ/ | GenAm
+sound en 2 /ˈbiː.ə/ | RP
+noun en 1 1: fermented; often with | words: alcoholic, barley, bitter, commonly, drink, ferment, flavor, gruit, hop, hops, impart, malt, material, starch, substance | labels: uncountable
+noun en 1 1: extract | words: etc, fermented, ginger, parts, plants, roots, sassafras, spruce, various | labels: uncountable
+noun en 1 1: solution | words: fluid, materials, plant, produced, steeping, water | labels: uncountable
+noun en 1 1: glass , | words: beverages, bottle, can | labels: countable | last: 1991
+noun en 1 1: a variety of the above beverages | labels: countable
+verb en 1 1: to give beer to | labels: informal, transitive | last: 2000
+verb en 1 1: drink | labels: informal, intransitive | last: 2000
+topics Beer, Zymurgy
+= beetle
+sound en 0 /ˈbiːtəl/ | 
+sound en 0 [ˈbɪi̯tʰəl] | 
+sound en 0 [ˈbɪi̯tʰl̩] | 
+sound en 0 /ˈbiɾəl/ | t-flapping
+sound en 0 [ˈbɪi̯ɾəl] | t-flapping
+sound en 0 [ˈbɪi̯ɾl̩] | t-flapping
+sound en 0 /ˈbiʔəl/ | t-glottalization
+sound en 0 [ˈbɪi̯ʔəl] | t-glottalization
+sound en 0 [ˈbɪi̯ʔl̩] | t-glottalization
+noun en 1 1: species of insect | words: characterized, coleoptera, cover, front, hard, numerous, order, pair, protect, rear, rest, shell-like, wings | kinds: insect, bug, arthropod, bug, invertebrate, animal, creature, critter
+noun en 1 1: game | words: add, allowing, attempt, body, chance, complete, dice, different, drawing, game of chance, parts, players, roll, rolls, various | labels: uncountable | last: 1944
+noun en 1 1:  | of: Beetle
+verb en 1 1: move | words: away, quickly, scurry | with: beetled, off
+adjective en 2 1: protruding jutting overhanging
+verb en 2 1: loom; extend | words: jut | labels: ambitransitive | last: 1950
+noun en 3 1: type of mallet | words: beat, drive, etc, head, large, pavements, used, wedges, wooden
+noun en 3 1: machine; machine | words: are, beetling, cotton, fabric, fabrics, hammer, hammering, mills, passing, process, roller, rollers, subjected
+verb en 3 1: beat | words: heavy, mallet
+verb en 3 1: finish | words: beetling, hammering, machine, process, subjecting
+noun en 4 1:  | of: betel | last: 1835
+topics Beetles, Games, Machines, Tools
 = begin
 sound en 0 /bɪˈɡɪn/ | 
 sound en 0 /bəˈɡɪn/ | 
@@ -804,6 +1072,26 @@ noun en 0 1: hard ,; bind | words: clay, indurated | labels: mining
 noun en 0 1: thickest and | words: beams, bolted, called, futtocks, generally, knees, more, plank, planks, s, ship, sides, strongest, wale, wales | labels: nautical, in the plural
 noun en 0 1: frames or | words: body, form, keel, ribs, s, ship, sides, top | labels: nautical, in the plural
 noun en 0 1: glissando , | words: accomplished, bending, especially, glide, guitar, pitch, string, such | labels: music
+= berry
+sound en 0 /ˈbɛɹi/ | RP, GA
+sound en 0 /ˈbɛəɹi/ | US, Mary-merry
+sound en 0 /ˈbeɹi/ | AU, NZ
+sound en 0 [ˈbeɹi] | AU
+sound en 0 [ˈbe̞ɹi] | AU
+sound en 0 [ˈbe̝ɹi] | NZ
+sound en 0 [ˈbɪɹi] | NZ
+sound en 0 /ˈbɛɾi/ | Scotland, Wales
+noun en 1 1: small fruit , | words: succulent, varieties
+noun en 1 1: fruit | words: contains, develop, develops, encased, not, ovary, pit, pits, seed, seeds, single, soft | labels: botany
+noun en 1 1: bean | words: coffee, coffee bean
+noun en 1 1: one of the ova | words: crustacean, egg, eggs, fish, ovum | last: 1965
+noun en 1 1: car | words: police, police car | labels: slang, US, African American | last: 1992
+verb en 1 1: pick | words: berries | labels: intransitive | last: 1988
+verb en 1 1: bear | words: berries, produce
+noun en 3 1: excavation; military | words: mine
+verb en 4 1: beat | words: beating, thrash | labels: transitive
+verb en 4 1: thresh | words: grain | labels: transitive
+topics Berries, Plant anatomy
 = berth
 sound en 0 /bɜːθ/ | RP, AU
 sound en 0 /bɜɹθ/ | 
@@ -872,6 +1160,21 @@ adjective en 0 1: angled at slant
 adjective en 0 1: on which electrical bias is applied | labels: electrical engineering
 adjective en 0 1: exhibiting systematic distortion of results due to factor; skewed | words: allowed, derivation, not | labels: statistics
 verb en 0 1:  | of: bias | form: PAST, PARTICIPLE
+= bicycle
+sound en 0 /ˈbaɪsɪk(ə)l/ | 
+sound en 0 /ˈbʌɪsɪkəl/ | CA, idle-idol split
+sound en 0 /baj.sajkɪl/ | Indic
+noun en 0 1: vehicle | words: action, feet, handle, has, is, pedal, pedals, primary, propel, propelled, rider’s, saddle, seat, seats, steering, upon, usually, wheels | same: bike, pushbike, two-wheeler, velocipede | kinds: cycle | last: 1882
+noun en 0 1: block | words: cable, log, logs, skid, skidding, traveling, used
+noun en 0 1: hand | words: best, lowball, possible
+noun en 0 1: motorbike | labels: British, AU, NZ
+noun en 0 1: slut; woman | words: promiscuous | labels: vulgar, slang, usually in compounds specifying a context | same: town bicycle, village bicycle | last: 2000
+noun en 0 1: technique | words: down, foot, is, pulled, pushed, stabilizing, up | labels: climbing
+noun en 0 1: wheel; straight or | words: a-2-3-4-5, best, either, hand, high-low, low, lowball, lowest, poker | labels: poker slang
+noun en 0 1: molecule | words: bicyclic | labels: organic chemistry
+noun en 0 1: cycles | words: cycle, interconnected, metabolic | labels: biochemistry | last: 2000
+verb en 0 1: travel | words: exercise, using | labels: ambitransitive
+topics Bicycle types, Cycling, Two
 = big
 sound en 0 /bɪɡ/ | RP, GA, CA, AU
 sound en 0 /bəɡ/ | NZ
@@ -903,6 +1206,33 @@ verb en 2 1: build | words: erect, fashion | labels: transitive
 verb en 2 1: dwell | words: dwelling | labels: intransitive
 noun en 3 1: kinds of barley | words: especially, more, six-rowed | last: 1828
 topics Grains, Hordeeae tribe grasses, Size
+= bike
+sound en 0 /baɪk/ | 
+sound en 0 /bɐɪk/ | Canada
+sound en 0 /bɑɪ̯k/ | Australia
+noun en 1 1:  | of: bicycle | last: 2000
+noun en 1 1:  | of: motorbike
+noun en 1 1: vehicle | words: bicycle, characteristics, handlebar, motorbike, pedal, power, saddle, sharing, such | last: 2000
+noun en 1 1:  | labels: slang, derogatory | of: village bike | same: slapper, slag
+verb en 1 1: ride | labels: intransitive | last: 1975
+verb en 1 1: travel | labels: intransitive | last: 2000
+verb en 1 1: transport | words: bicycle | with: biked | labels: transitive | last: 2000
+topics Ants
+= bilateral
+sound en 0 /baɪˈlætəɹəl/ | 
+adjective en 0 1: having sides | words: side
+adjective en 0 1: involving sides equally | last: 2000
+adjective en 0 1: on of parties involved | words: agreement | labels: of an agreement
+adjective en 0 1: having bilateral symmetry | words: bilateral symmetry
+adjective en 0 1: involving descent or ascent regardless of sex and | words: family, linearity, side | labels: anthropology
+noun en 0 1: a meeting | words: groups, people
+topics Two
+= binocular
+sound en 0 /bɪˈnɔkjʊlə/ | UK
+sound en 0 /(ˌ)baɪˈnɑ.kjə.lɚ/ | US
+sound en 0 /bəˈnɑ.kjə.lɚ/ | US
+adjective en 0 1: using eyes or viewpoints; especially using eyes or viewpoints to ascertain distance | last: 2000
+noun en 0 1: pair | words: binoculars | last: 1956
 = biologist
 sound en 0 /baɪˈɒləd͡ʒɪst/ | 
 noun en 0 1: student or; versed | words: biology, professor, science | opposite: nonbiologist | kinds: scientist, person | last: 2000
@@ -923,6 +1253,13 @@ noun en 0 1: study | words: life, living, matter | same: lifelore | last: 2000
 noun en 0 1: organisms | words: living, particular, region | last: 2000
 noun en 0 1: structure , | words: behavior, function, organism, type
 topics Biology, Sciences
+= biome
+sound en 0 /ˈbaɪ.oʊm/ | 
+sound en 0 /ˈbɑjəwm/ | SSB
+sound en 0 /ˈbɑjəm/ | SSB
+noun en 0 1: community | words: biological, desert, forest, major, regional, such
+noun en 0 1: genomes | words: community, genome, such
+topics Biology, Ecology
 = bird
 sound en 0 /ˈbɜːd/ | RP
 sound en 0 /ˈbɐːd/ | RP
@@ -1015,6 +1352,11 @@ noun en 0 1: cut ,; amount of money | words: profit, profits, proportion | label
 noun en 0 1:  | labels: television | of: sound bite | last: 2000
 noun en 0 1: turn | words: bowler, impart, imparts, pitch, spin, spin bowler | labels: cricket
 topics Food and drink, Meals, Pain
+= bivalve
+sound en 0 /ˈbaɪvælv/ | 
+noun en 0 1: belonging to | words: bivalvia, characterized, clam, class, consisting, hinged, mollusc, mussel, oyster, scallop, sections, shell, such, taxonomic
+noun en 0 1: pericarp | words: opens, parts, seedcase, splits, valve, valves | labels: botany
+topics Bivalves
 = black
 sound en 0 /blæk/ | RP, GA, AU
 sound en 0 /blak/ | SSB, Northern England, Scotland, Wales
@@ -1058,6 +1400,41 @@ verb en 0 1: to make black; blacken | labels: transitive | same: blacken, darken
 verb en 0 1: apply | words: blacking | labels: transitive | last: 1861
 verb en 0 1: boycott | words: dispute, industrial, part, usually | labels: British, transitive | same: blackball, blacklist | last: 2000
 topics Blacks, Fungal diseases, Horse colors
+= blade
+sound en 0 /bleɪd/ | 
+noun en 0 1: part | words: cut, knife, razor, sharp-edged, sword, tool, typically | last: 1904
+noun en 0 2: sword or | words: knife | labels: metonymy
+noun en 0 2:  | of: razor blade
+noun en 0 1: end or | words: chisel, etc, flat, functional, hockey, hockey stick, oar, piece, propeller, screwdriver, skate, stick | last: 2000
+noun en 0 1: leaf | words: cereal, grass, narrow
+noun en 0 1: flat part | words: attached, leaf, petiole, plant, stem, thin | labels: botany | same: lamina
+noun en 0 1: bone , | words: especially, flat, shoulder, shoulder blade
+noun en 0 1: cut of beef | words: chuck, part, shoulder
+noun en 0 1: part | words: consonants, just, laminal, tip, tongue, used | labels: chiefly, phonetics, phonology
+noun en 0 1: piece of prepared ,; long flake | words: flint, ground-edge, is, knapped, least, often, sharp-edged, stone, twice, vitreous, wide | labels: archaeology
+noun en 0 1: throw | words: attitude, characterized, due, lateral, parabolic, steep, tight, trajectory | labels: ultimate frisbee
+noun en 0 1: rudder , | words: centerboard, daggerboard, vessel | labels: sailing
+noun en 0 1: bulldozer or | words: adjustable, forward, is, machine, mechanically, motion, nominally, perpendicular, surface-grading, vehicle
+noun en 0 1: homosexual , | words: male, usually | labels: slang, chiefly, US
+noun en 0 1: area | words: city, commonly, is, known, prostitution | labels: slang, chiefly, US
+noun en 0 1: plate , | words: foil, thin
+noun en 0 1: series | words: aperture, camera, plate, plates, shutter, small, up | labels: photography
+noun en 0 1: rafters | words: principal, rafter, roof | labels: architecture, in the plural
+noun en 0 1: large plates | words: best, carapace, middle, ones, sea, sea turtle, shell, sides, tortoise, tortoise shell, turtle, yield | labels: biology
+noun en 0 1:  | labels: computing | of: blade server
+noun en 0 1:  | labels: climbing | of: knifeblade
+noun en 0 1: product | words: 0-blade, 1-blade, also, called, counts, exterior, exterior product, factors, k, k-blade, may, more, scalar, vector | labels: mathematics
+noun en 0 1: part | words: inserted, is, key, lock
+noun en 0 1: foot | words: amputee, artificial, athletes, mark, question, question mark, shaped, upside-down, used | labels: athletics, informal
+noun en 0 1: cleat | words: is, longer, particularly, shoe, stud, thinner | labels: athletics | last: 2000
+noun en 0 1: boot | words: blade-type, cleats, equipped, football | labels: athletics | last: 1994
+noun en 0 1: quality of; especially | words: countertenor, pure, resonant, sing, sound | labels: uncountable, music
+verb en 0 1: skate | words: rollerblade, rollerblades | labels: informal
+verb en 0 1: furnish | labels: transitive
+verb en 0 1: to put forth or have | labels: intransitive, poetic | last: 1633
+verb en 0 1: stab | labels: transitive
+verb en 0 1: cut | words: bleed, bleeding, oneself, person, provoke, usually | labels: transitive, professional wrestling, slang | last: 2000
+topics Ultimate, Weapons, Plant anatomy
 = blame
 sound en 0 /bleɪm/ | 
 noun en 1 1: censure | same: dispraise, disapprobation, disapproval
@@ -1104,6 +1481,17 @@ noun en 0 1: whiteness; iceblink | words: caused, dazzling, fields, horizon, ice
 noun en 0 1: cast | words: are, bough, boughs, check, deer, order, pass, turn, where | labels: sports, in the plural
 noun en 0 1: ability | words: allows, distances, mostly, short, teleporting | labels: video games
 topics Eye, Facial expressions, Hypothetical means of transport
+= blizzard
+sound en 0 /ˈblɪz.əːd/ | RP
+sound en 0 [ˈbl̥ɪz.əːd] | RP
+sound en 0 /ˈblɪz.ɚd/ | GA
+sound en 0 [ˈbl̥ɪz.ɚd] | GA
+sound en 0 [ˈbl̥ɪz.ɹ̩d] | GA
+noun en 0 1: large snowstorm | words: accompanied, blowing, caused, greatly, reduced, snow, strong, visibility, winds
+noun en 0 1: amount of paperwork | words: large | labels: figuratively
+noun en 0 1: large number; especially , | words: arriving, fast, group, inundation, similar, such, thick, thick and fast, things | labels: figuratively | last: 2000
+verb en 0 1: fall | words: conditions, windy | labels: impersonal, of snow
+topics Atmospheric phenomena, Snow
 = block
 sound en 0 /blɒk/ | RP
 sound en 0 /blɑk/ | GenAm
@@ -1159,6 +1547,58 @@ verb en 1 1: shape | words: out, roughly, sketch | labels: transitive
 verb en 1 1: experience | words: creative, creative block, mental, mental block | labels: intransitive
 verb en 1 1: reject | words: improv, not, partner, play, play into, s, scene | labels: acting
 noun en 2 1:  | of: bloc
+= blood
+sound en 0 /blʌd/ | 
+sound en 0 /blʊd/ | 
+noun en 0 1: flowing; in vertebrates , it is colored red by | words: animals, arteries, artery, bodies, bone, conveyed, conveys, generated, heart, hemoglobin, liquid, marrow, nutrient, nutrients, oxygen, pumped, types, usually, vein, veins, vital | last: 1927
+noun en 0 1: due to; contrasted; relative , | words: adoption, birth, family, marriage, relation, relationship, relationships, see, sibling, siblings, such | same: background, descent, heritage, stock | last: 1690
+noun en 0 1: person; relative or | words: biological, birth, people, related, relatives, s | labels: uncountable
+noun en 0 1: lining; fluid or | words: endometrial, is, menstrual, menstrual fluid, menstruation, period, shed
+noun en 0 1: test or | words: blood sample, blood test, sample | labels: medicine, informal, countable | last: 2000
+noun en 0 1: sap or | words: flows, juice, plant, plants | last: 1916
+noun en 0 1: juice | words: anything, especially, red | labels: poetic
+noun en 0 1: temper; disposition; mood | words: mind
+noun en 0 1: horse , | words: blood horse, good, pedigree
+noun en 0 1: bloodshed | labels: figurative | last: 2000
+noun en 0 1: friend | words: acquaintance, black, especially, is, male | labels: especially <>
+noun en 0 1: lean , | words: especially, is, red | labels: US, slang
+verb en 0 1: to cause something to be; bloody | words: covered | labels: transitive
+verb en 0 1: initiate | words: blood sport, first, kill, smearing, sport, traditionally, warfare, witnessed | labels: transitive | last: 2000
+topics Bodily fluids, Blood
+= bloom
+sound en 0 /bluːm/ | RP, Wales
+sound en 0 /blʉwm/ | SSB
+sound en 0 /blum/ | GA
+sound en 0 /blʉːm/ | AU, NZ
+sound en 0 /blʉm/ | Scotland, NI
+noun en 1 1: blossom; flower; bud | words: expanded, plant | last: 2000
+noun en 1 1: flowers | labels: collective
+noun en 1 1: the opening; state | words: blossoming, flowers, general, having, open | labels: uncountable | last: 1873
+noun en 1 1: state or; opening to | words: analogous, beauty, blossoms, buds, freshness, higher, perfection, time, vigor | labels: figuratively | same: prime | last: 1992
+noun en 1 1: colour; flush or | words: cheek, glow, person, rosy, s
+noun en 1 1: delicate , | words: certain, coating, etc, fruit, fruits, grapes, growing, leaves, newly-gathered, plums, powdery, upon | same: glaucosity, glaucousness | last: 2000
+noun en 1 1: anything | words: appearance, attractive, freshness, giving
+noun en 1 1: bloom | words: algal, algal bloom | labels: countable, uncountable | last: 2000
+noun en 1 1: group; occurrence | words: are, caused, ecological, especially, has, impact, increase, jellyfish, population, shore, stranded, such, swift | labels: zoology, collective
+noun en 1 1: appearance | words: clouded, picture, sometimes, surface, takes, upon, varnish
+noun en 1 1: deposit or | words: appears, coating, leather, powdery, well-tanned, yellowish
+noun en 1 1: minerals | words: bright-hued, variety | labels: mineralogy
+noun en 1 1: white area | words: butter, chocolate, cocoa, cocoa butter, cooled, forms, surface, warmed | labels: culinary
+noun en 1 1: coating | words: eggshell, natural, protective
+noun en 1 1: effect | words: bright, dark, displayed, halo, is, may, next, occur, region, screen, undesirable, very | labels: television
+noun en 1 1: increase | words: bullet, gun, held, is, kept, s, spread, time, trigger | labels: video games | last: 2000
+noun en 1 1: large swarm | words: ladybug, ladybugs | labels: collective | last: 2000
+noun en 1 1: residue | words: chemical, left, process, result, surface | last: 1892
+verb en 2 1: to cause to blossom; to make flourish | labels: transitive
+verb en 2 1: bestow; to make blooming or radiant | words: upon | labels: transitive | last: 1873
+verb en 2 1: open | words: blooms, produce | labels: intransitive | last: 1873
+verb en 2 1: spread; expand | words: blossom, field, fits, flowers, slowly, spurts | with: shadows, bloomed, anger | labels: intransitive, figuratively
+verb en 2 1: to be in state; show | words: beauty, business, etc, flourish, freshness, growing, healthful, vigour, youth | labels: intransitive, figuratively | last: 2000
+verb en 2 1: to bring out flavor | words: cooking, oil, spice | labels: cooking
+verb en 2 1: develop | words: areas, butter, cocoa, cooling, due, layer, repeated, spotty, warming, white | labels: intransitive, cooking, of chocolate
+verb en 2 1: let | words: carbon, coffee, dioxide, escape, improve, order, taste | labels: cooking
+verb en 2 1: hydrate | words: gelatin, ingredients, such, using, yeast | labels: cooking | same: proof, rehydrate
+noun en 3 1: mass | words: formed, furnace, metal, process, smelting, spongy | last: 1957
 = blow
 sound en 0 /bləʊ/ | RP
 sound en 0 /blaː/ | Northumbria
@@ -1350,6 +1790,23 @@ verb en 0 1: travel | labels: intransitive
 verb en 0 1: transport | labels: transitive
 verb en 0 1: place | labels: transitive
 topics Watercraft
+= bodice
+sound en 0 /ˈbɒdɪs/ | RP
+sound en 0 /ˈbɑdɪs/ | GA
+noun en 0 1: overgarment | words: corset, corset-like, detachable, provided, sleeveless, sleeves, sometimes, women
+noun en 0 1: blouse; shirt | words: costume, dress, european, folk, part, particularly, similar, two-piece, upper, women | last: 1956
+noun en 0 1: dress , | words: equivalent, excluding, one-piece, portion, s, shirt, sleeves, sometimes, specifically, upper, women
+noun en 0 1: underbodice; undershirt | words: women
+topics Clothing
+= bodily
+sound en 0 /ˈbɑdɪli/ | GA
+sound en 0 /ˈbɒdɪli/ | RP
+adjective en 0 1: of relating to or concerning body
+adjective en 0 1: having body or material form; physical; corporeal | same: outer
+adjective en 0 1: real; actual; put into execution
+adverb en 0 1: in bodily form; physically corporally | last: 1883
+adverb en 0 1: pertaining to whole body or mass; wholly | last: 1958
+adverb en 0 1: forcefully vigorously
 = body
 sound en 0 /ˈbɒdi/ | RP
 sound en 0 [ˈbɒdɪi̯] | RP
@@ -1428,6 +1885,42 @@ adjective en 0 1: of person; feeling uncomfortably hot | words: feel | labels: i
 adjective en 0 1: of weather; very hot | labels: informal, hyperbole
 adverb en 0 1: extremely | labels: of adjectives associated with heat
 topics Animation, Liquids, Temperature
+= bone
+sound en 0 /bəʊn/ | RP
+sound en 0 /boʊn/ | 
+sound en 0 /bəʉn/ | AU
+sound en 0 /bɐʉn/ | NZ
+sound en 0 /bon/ | Scotland
+sound en 0 /boːn/ | Wales, non-toe-tow
+noun en 1 1: largely | words: calcium, collagen, composite, consisting, making, material, phosphate, skeleton, up, vertebrate, vertebrates | labels: uncountable | last: 1420
+noun en 1 1: components | words: endoskeleton, made, material | labels: countable
+noun en 1 1: bone; fishbone | words: fish
+noun en 1 1: bonefish | last: 2000
+noun en 1 1: parts | words: boning, corset, forms, frame, made, originally, rigid, whalebone
+noun en 1 1: fragments | words: fingers, hand, held, keep, music, rattled, time, together
+noun en 1 1: anything | words: bobbin, bone lace, lace, made, such, weaving
+noun en 1 1: framework | words: anything | labels: figurative | last: 1988
+noun en 1 1: colour | words: off-white, typical
+noun en 1 1: dollar | labels: US, informal, in the plural
+noun en 1 1: formation | words: wishbone | labels: American football, informal
+noun en 1 1: penis; boner | words: erect | labels: slang | last: 2000
+noun en 1 1: domino or | words: die | labels: slang, mostly, in the plural
+noun en 1 1: cigarette; joint | words: cannabis | labels: slang | last: 2000
+noun en 1 1: reward | labels: figurative | last: 1979
+adjective en 1 1: of off-white colour like colour of bone
+verb en 1 1: prepare | words: bones, etc, meat, remove, removing | same: debone, unbone | last: 2000
+verb en 1 1: fertilize | last: 1859
+verb en 1 1: to put whalebone into | last: 1871
+verb en 1 1: to make level , using; survey | words: line, particular, procedure | labels: civil engineering
+verb en 1 1: to have sexual intercourse | words: sexual intercourse | labels: vulgar, slang, usually of a man, ambitransitive | last: 2000
+verb en 1 1: study | labels: usually with "up" | last: 1896
+verb en 1 1: polish | words: boots, finish, shiny | last: 1980
+verb en 1 1: nag | words: debt, especially, unpaid | last: 1950
+adverb en 1 1: used before adjective as intensifier
+verb en 2 1: apprehend | words: steal | labels: transitive, slang | last: 1942
+verb en 3 1: sight | words: along, are, check, level, line, object, set, whether | labels: carpentry, masonry, surveying | last: 1846
+noun en 4 1:  | labels: slang | of: trombone
+topics Dominoes, Elopomorph fish, Genitalia, Sex, Skeleton, Whites
 = bonelike
 adjective en 0 1: resembling or characteristic of bone | last: 2000
 = book
@@ -1465,6 +1958,10 @@ verb en 2 1: record | words: bet, bets, bookmaker
 verb en 2 1: receive | words: class, grade, highest | labels: transitive, law student slang
 verb en 2 1: move | words: abruptly, hurriedly, leave, often | labels: intransitive, slang
 topics Textual division, Heraldic charges, Printing
+= bookstore
+sound en 0 /ˈbʊkstɔː/ | RP
+noun en 0 1: store | words: are, book, bought, sold, where | last: 1997
+topics Books, Shops
 = bore
 sound en 0 /bɔː/ | RP
 sound en 0 /boɹ/ | GenAm
@@ -1502,6 +1999,104 @@ verb en 0 1:  | of: bore | form: PAST, PARTICIPLE
 adjective en 0 1: suffering from boredom; mildly annoyed and restless through having nothing to | words: do | same: jaded | last: 2000
 adjective en 0 1: perforated by hole or holes
 topics Emotions
+= borrow
+sound en 0 /ˈbɒɹəʊ/ | 
+sound en 0 /ˈbɒɹə/ | Northumbria
+sound en 0 /ˈbɔɹo/ | Scotland
+sound en 0 /ˈbɑɹ.oʊ/ | 
+sound en 0 /ˈboɹ.oʊ/ | 
+verb en 1 1: receive | words: expecting, return, somebody, temporarily | with: roll, trouble | last: 2000
+verb en 1 1: receive | words: agreement, back, bank, lender, money, paid, time, will | with: roll, trouble
+verb en 1 1: adopt (idea) | words: own, s | with: roll, trouble
+verb en 1 1: adopt | words: language, word | with: roll, trouble | labels: linguistics | last: 2000
+verb en 1 1: absolute | words: add, answer, combination, deduct, digit, does, following, larger, not, numbers, order, overall, positive, same, smaller, subtraction, value, yield | with: roll, trouble | labels: arithmetic
+verb en 1 1: temporarily | words: obtain | with: roll, trouble | labels: ditransitive | last: 2000
+verb en 1 1: feign | words: counterfeit | with: roll, trouble
+verb en 1 1: receive | words: little, possibility, returning, somebody, trifling, usually, value | with: roll, trouble | labels: informal
+verb en 1 1: interrupt (person) | words: activity, away, current, etc, help, lead, order, speak | with: roll, trouble | labels: informal
+verb en 1 1: adjust | words: aim, compensate, green, order, s, slope | with: roll, trouble | labels: golf
+noun en 1 1: deviation; slope; slant | words: ball, line, path, rolling, straight | labels: golf, countable, uncountable | last: 2000
+noun en 1 1: pit | words: borrow pit | labels: construction, civil engineering | last: 1979
+noun en 1 1: in Rust and some other programming languages , | words: code, is, ownership, region, situation, temporarily, transferred, value, where | labels: programming | last: 2000
+noun en 2 1: ransom; pledge or | words: guarantee
+noun en 2 1: surety; someone | words: bail, standing | last: 1819
+= bottle
+sound en 0 /ˈbɒtəl/ | RP, Northern England, Wales
+sound en 0 [ˈbɒtɫ̩] | RP, Northern England, Wales
+sound en 0 /ˈbɔtəl/ | SSB, Scotland
+sound en 0 [ˈbɔtɫ̩] | SSB, Scotland
+sound en 0 /ˈbɑtəl/ | 
+sound en 0 [ˈbɑɾɫ̩] | 
+sound en 0 /ˈbɔtəl/ | AU
+sound en 0 [ˈbɔɾɫ̩] | AU
+sound en 0 /ˈbɒtəl/ | NZ
+sound en 0 [ˈbɔ̟ɾɫ̩] | NZ
+sound en 0 [ˈbɞ̠ɾɫ̩] | NZ
+sound en 0 /ˈbɔʈɪl/ | Indic
+sound en 0 /-əl/ | Indic
+noun en 1 1: container , | words: glass, having, holding, liquids, made, neck, plastic, primarily, tapered, typically, used | opposite: cowardice | last: 1795
+noun en 1 1: contents | words: container, such
+noun en 1 1: container | words: baby, baby bottle, giving, infants, liquids, nipple, rubber, used | last: 2000
+noun en 1 1: nerve , | words: bottle and glass, courage, glass, originally, rhyming, slang | labels: British, informal | last: 2000
+noun en 1 1: container | words: color, dye, dyeing, hair, hence, one’s, produced | labels: attributive, of a person with a particular hair color
+noun en 1 1: liquor; alcohol | words: intoxicating | labels: figurative | last: 1988
+verb en 1 1: seal (liquid) | words: also, consumption, fig, later | labels: transitive | last: 2000
+verb en 1 1: feed | words: baby, baby formula, formula, infant | labels: transitive, British
+verb en 1 1: refrain | words: courage, doing, last, loss, moment, sudden | with: rider, bottled, big | labels: British, slang
+verb en 1 1: throw | words: away, leading, position | with: arsenal, bottled, premier | labels: British, slang, sports
+verb en 1 1: strike | labels: British, slang
+verb en 1 1: pelt | words: act, bottles, disapproval, etc, musical, sign, stage | labels: British, slang
+verb en 1 1: rotate | words: folded, is, more, printed, sheet, slightly, times | labels: printing, intransitive | last: 2000
+topics Buildings, Containers, Food and drink containers
+= bottom
+sound en 0 /ˈbɒt.əm/ | RP
+sound en 0 /ˈbɑ.təm/ | GA, Atlantic Canada
+sound en 0 [ˈbɑ.ɾəm] | GA, Atlantic Canada
+sound en 0 /ˈbɒt.əm/ | CA, dialects of the US
+sound en 0 /ˈbɔt.əm/ | AU
+sound en 0 [ˈbɔ̟t.əm] | NZ
+noun en 0 1: part | words: anything, lowest | opposite: top | same: base
+noun en 0 2: lowest or | words: last, position, rank
+noun en 0 2: worn to | words: body, cover, garment, torso | labels: clothing, often, plural
+noun en 0 2: part | words: container, lowest | labels: often, figuratively | last: 2000
+noun en 0 2: spirits | words: adding, glass, poured, soda, soda water, water
+noun en 0 2: inning , | words: at bat, bat, half, home, home team, s, second, team, turn | labels: baseball
+noun en 0 2: bass or | words: band, baritone, instruments | labels: music
+noun en 0 2: plow | words: moldboard, moldboard-style, portion, working | labels: farming
+noun en 0 1: innermost part | words: remote, remotest
+noun en 0 1: part; basic | words: aspect, fundamental
+noun en 0 1: land; valley or | words: hollow, low-lying | labels: now, chiefly, US | last: 1812
+noun en 0 1: land | words: -lying, alluvial, river, soil | labels: usually, in the plural | same: bottomland, bottomlands, river bottom
+noun en 0 1: buttocks or | words: anus, buttock | labels: euphemism | last: 1986
+noun en 0 1: bed | words: body, body of water, water | same: bed
+noun en 0 1: abyss
+noun en 0 1: vessel , | words: cargo, ship | labels: nautical | last: 1881
+noun en 0 1: parts | words: always, cargo, certain, hold, is, particularly, portion, ship, underwater, vessel | labels: nautical | last: 1773
+noun en 0 1: person | words: has, intercourse, preference, receptive, role | labels: countable, slang, especially, LGBTQ slang | same: catcher, pathic, zenana | kinds: doee
+noun en 0 2: submissive | words: sexual | labels: countable, colloquial, by extension, slang, especially, LGBTQ slang | same: sub, submissive
+noun en 0 1: character , | words: dignity, integrity, judgment, power, reliability, sound, staying, staying power | labels: uncountable, British, slang
+noun en 0 1: ball; cocoon | words: skein, thread
+noun en 0 1:  | labels: particle physics | of: bottom quark | kinds: flavor
+noun en 0 1: surreptitiously | words: card, dealt, deck, instead, top | labels: card games | last: 1955
+verb en 0 1: furnish | labels: transitive | last: 2000
+verb en 0 1: pour (water) | words: glass, soda, soda water, spirits, topped, up | labels: transitive | last: 1866
+verb en 0 1: establish | words: found, upon | labels: transitive | last: 2000
+verb en 0 1: lie; underlie | words: beneath | labels: transitive, chiefly, in passive | last: 2000
+verb en 0 1: reach | words: action, against, free, impede, strike | labels: mechanics, intransitive | last: 2000
+verb en 0 1: reach | labels: transitive | last: 1902
+verb en 0 1: fall | words: lowest, point | last: 2000
+verb en 0 1: to take on receptive | words: intercourse, role | with: bottomed | labels: intransitive, especially, LGBT slang | last: 2000
+adjective en 0 1: lowest or last place or position
+adjective en 0 1: relating to genitals | labels: transgender
+topics Buttocks, Landforms, Sex
+= boulder
+sound en 0 /ˈbəʊl.də(ɹ)/ | RP
+sound en 0 /ˈboʊl.dɚ/ | GA
+noun en 0 1: large mass | words: detached, land, stone, surrounding
+noun en 0 1: particle | words: 256, diameter, following, greater, mm, scale, wentworth, wentworth scale | labels: geology
+noun en 0 1: large marble , | words: children, games, s | last: 2000
+noun en 0 1: session; involvement | words: bouldering | labels: climbing
+verb en 0 1: engage | words: bouldering | labels: climbing, ambitransitive | last: 2000
 = boundary
 sound en 0 /ˈbaʊndɹi/ | UK
 sound en 0 /ˈbaʊndəɹi/ | UK
@@ -1716,6 +2311,25 @@ noun en 1 1: composed | words: smaller, stranded, together, twisted, wire, wires
 noun en 1 1: sheath | words: against, around, braided, cable, central, electromagnetic, interference, made, metal, placed, shielding, strands, tubular
 noun en 1 1: sets | words: away, connect, corresponding, crossings, ending, further, given, is, line, lines, moves, n, never, only, parallel, point, points, positions, represent, set, starting, strand, strands, such, terminus, traversal, unique | labels: math, topology
 topics Hair
+= brain
+sound en 0 /ˈbɹeɪ̯n/ | RP, GA
+sound en 0 /ˈbɹæ̝ɪ̯n/ | AU, NZ
+sound en 0 /ˈbɾen/ | Scotland
+sound en 0 /ˈbɾein/ | Wales, non-pane-pain
+noun en 0 1: center | words: action, animal, attention, brainstem, central, central nervous system, cerebellum, cerebrum, cognition, consisting, control, emotion, is, located, memory, nervous, perception, responsible, skull, system | same: encephalon, harns | last: 2000
+noun en 0 2: part | words: abilities, associated, especially, etc, functions, mental, particular | last: 1981
+noun en 0 1: mind | labels: informal
+noun en 0 1: intellect | labels: in the plural
+noun en 0 1: person | words: intelligent | labels: informal | last: 2000
+noun en 0 2: person | words: intelligence, provides, required | labels: plurale tantum, informal
+noun en 0 2: intellectual or | words: capacity, mental | labels: in the singular, informal
+noun en 0 1: by analogy with a human brain , the | words: calculation, calculations, computer, machine, part, performs
+noun en 0 1: sex | words: oral, oral sex | labels: slang, vulgar, uncountable | last: 2000
+noun en 0 1: compartment | words: backpack, loose, opening, straps, top
+verb en 0 1: dash; kill | words: brains, out, skull, smashing | labels: transitive
+verb en 0 1: strike | words: head | labels: transitive | last: 2000
+verb en 0 1: destroy; to put end to | labels: transitive, figurative
+topics Organs, Violence
 = branch
 sound en 0 /bɹɑːnt͡ʃ/ | 
 sound en 0 /bɹænt͡ʃ/ | 
@@ -1914,6 +2528,52 @@ topics Bricks, Transphobia, Ultimate
 sound en 0 /bɹɪks/ | 
 noun en 0 1:  | of: brick | form: PLURAL
 verb en 0 1:  | of: brick | form: PRESENT
+= bridge
+sound en 0 /bɹɪd͡ʒ/ | RP, GA, CA, AU
+sound en 0 /bɾɪd͡ʒ/ | Scotland, Wales
+sound en 0 /bɹəd͡ʒ/ | NZ
+noun en 1 1: construction or | words: divide, feature, natural, span, spans
+noun en 1 2: construction | words: allowing, etc, height, passage, pedestrian, pedestrians, ravine, spanning, train, trains, valley, vehicle, vehicles, waterway | kinds: infrastructure | last: 2000
+noun en 1 2: ridge | words: bony, human, nose, upper | labels: anatomy
+noun en 1 2: prosthesis | words: adjacent, replacing, tooth | labels: dentistry | kinds: prosthesis
+noun en 1 2: gap | words: ball, bowling, holes | labels: bowling
+noun en 1 1: arch or | words: superstructure
+noun en 1 2: platform; wheelhouse , | words: activities, can, captain, controlled, deck, elevated, etc, is, mechanically, navigate, navigated, propel, propelled, quarterdeck, sailing, sailing ship, seen, ship, ships, smaller, upper, were | labels: nautical
+noun en 1 2: piece , | words: board, instruments, sounding, sounding board, string, string instrument, strings, supports | labels: music, lutherie
+noun en 1 2: hand | words: cue, form, making, particular, placed, shot, sports, support, table | labels: billiards, snooker, pool
+noun en 1 2: cue; spider | words: also, arch-shaped, attached, called, convex, end, extended, head, modified, narrow, notched, player, s, shooter, shots, support, tedious, used | labels: billiards, snooker, pool
+noun en 1 2: anything; , or which forms a platform or staging | words: conveyed, ends, engraving, etc, is, keep, object, passes, resting, serving, spanned, supported, thing, upon, watchmaking
+noun en 1 2: position | words: belly-up, defensive, dislodge, established, eventually, feet, has, head, is, opponent, order, prevent, shoulders, supported, top, touch-down, wrestler | labels: wrestling
+noun en 1 2: position | words: gymnastics, similar | labels: gymnastics
+noun en 1 1: connection , | words: abstract, real
+noun en 1 2: procedure | words: definite, rudimentary, solution | labels: medicine
+noun en 1 2: device | words: bus, buses, computer, connects, manner, more, transparent, typically | labels: computing
+noun en 1 2: component | words: connecting, more, separate, software, systems | labels: programming | last: 2000
+noun en 1 2: system | words: 2, area, connects, lan, layer, local, model, more, networks, osi, osi model | labels: networking
+noun en 1 2: bond ,; atoms so | words: atom, being, bridgehead, bridgeheads, chain, connect, connected, connects, different, intramolecular, molecule, parts, valence, valence bond | labels: physical chemistry
+noun en 1 2: connection | words: component, components, more, pins, solder, unintended | labels: electronics
+noun en 1 2: song | words: contrasting, material, original, prepares, return, section, within | labels: music
+noun en 1 2: edge | words: changes, connected, connected graph, graph, is, not, remove, removed | labels: graph theory
+noun en 1 2: point | words: break, cannot, line, occur, unit, where, word | labels: poetry
+noun en 1 2: statement , | words: accord, offer, possibility, signals, such | labels: diplomacy
+noun en 1 2: day | words: additional, consequently, designated, falling, holiday, holidays, public, public holiday
+noun en 1 2: in turtles , the connection between the plastron | words: carapace | labels: biology
+noun en 1 2: part | words: connects, glasses, lenses, pair
+noun en 1 1: devices | words: balancing, characteristics, circuit, device, different, electrical, impedance, inductance, measure, parts, such | labels: electronics
+noun en 1 1: wall; wall | words: bridge wall, chamber, deflecting, etc, fire, flame, furnace, low, partition, vertical
+noun en 1 1: situation | words: closes, front, group, lone, rider, riders, small, space, where | labels: cycling
+noun en 1 1: crust | words: salt, softener, solid, undissolved, water, water softener
+noun en 1 1: chain | words: block, blocking, connected, elongated, improved, pack, potential, teammate, teammates | labels: roller derby
+noun en 1 1: form of cheating | words: card, cheat, curve, curving, cut, hand, is, pressure, previously | labels: card games
+verb en 1 1: to be or make | last: 1947
+verb en 1 1: span | last: 2000
+verb en 1 1: transition | words: music, piece, section, stopping | labels: music
+verb en 1 1: connect | words: buses, computer, etc, more, networks | labels: computing, communication
+verb en 1 1: to go to bridge | words: position | labels: wrestling
+verb en 1 1: employ | words: noun, section, see, tactic | labels: roller derby
+noun en 2 1: games | words: card, card game, certain, family, trick, trick-taking | labels: uncountable, card games | kinds: card game, game, amusement, diversion, activity
+noun en 2 2: game | words: card, card game, played, players, playing, teams | labels: uncountable, usually, card games | same: contract bridge | kinds: bridge, card game, game, amusement, diversion, activity
+topics Bridge, Bridges
 = brief
 sound en 0 /ˈbɹiːf/ | RP
 sound en 0 [ˈbɹʷɪi̯f] | RP
@@ -1937,6 +2597,56 @@ noun en 0 1: briefs | words: swimming, swimming briefs | labels: usually, in the
 noun en 0 1: ticket | words: type | labels: slang
 verb en 0 1: summarize | words: decision-making, development, person, power, recent | with: against | labels: transitive | last: 2000
 verb en 0 1: write | words: argument, court, legal, submit | with: against | labels: transitive, legal
+= bright
+sound en 0 /ˈbɹaɪ̯t/ | RP, GA
+sound en 0 [ˈbɹʷaɪ̯t] | RP, GA
+sound en 0 [ˈbɹʷɐɪ̯t] | CA, Canadian raising
+sound en 0 [ˈbɹʷʌɪ̯t] | CA, Canadian raising
+sound en 0 [ˈbɹʷɜɪ̯t] | CA, Canadian raising
+sound en 0 [ˈbɹʷəɪ̯t] | CA, Canadian raising
+sound en 0 /ˈbɹɑɪ̯t/ | AU, NZ
+sound en 0 [ˈbɹʷɑ̟ɪ̯t] | AU, NZ
+sound en 0 /ˈbɹɒ̈ɪ̯t/ | AU, NZ
+sound en 0 [ˈbɹʷɒ̈ɪ̯t] | AU, NZ
+sound en 0 /ˈbɹaːt/ | [[w:Southern accent (United States) Inland Southern US]], ZA, [[w:Monophthongization /aɪ̯/-ungliding]]
+sound en 0 [ˈbɹʷaːt] | [[w:Southern accent (United States) Inland Southern US]], ZA, [[w:Monophthongization /aɪ̯/-ungliding]]
+adjective en 1 1: emitting much light; visually dazzling; luminous lucent radiant | words: emit | last: 1897
+adjective en 1 1: of light; brilliant intense
+adjective en 1 1: of object surface etc; reflecting much light; having high lustre; gleaming shiny | words: have, reflect | opposite: dull | same: lustrous
+adjective en 1 1: of place; not dark; well-lit
+adjective en 1 1: of climate or weather; not cloudy or gloomy; fair; also of period of time sky etc | words: characterize, characterized, good, much, sunshine
+adjective en 1 2: clearly apparent; conspicuous
+adjective en 1 2: of colours; not muted or pale; bold saturated vivid | words: colour | same: hot | last: 1838
+adjective en 1 2: of object surface etc; having vivid colour; colourful | words: s | last: 1751
+adjective en 1 2: of musical instrument sound or voice; clearly audible; clear resounding and often high-pitched | words: musical instrument
+adjective en 1 2: of room or place; having acoustic qualities tend to cause much echoing | words: frequencies, frequency, high, particularly, quality, reverberation, sound
+adjective en 1 2: of scent or taste; having agreeable balance of sweet and sour often | words: aromaticity, associations, coolness, freshness, sometimes
+adjective en 1 2: of scent or taste; not bland or mild; bold sharp strong
+adjective en 1 2: of substance; clear transparent; also pure unadulterated; of wine | words: cloudy, fine, free, not, particle, particles, suspended | last: 1728
+adjective en 1 2: glorious; illustrious | last: 1681
+adjective en 1 2: in good spirits; happy optimistic | words: good spirits
+adjective en 1 2: of face or eyes or smile; showing happiness or hopefulness; cheerful lively | words: eye, show | last: 1978
+adjective en 1 2: of person; lively vivacious
+adjective en 1 2: of period of history or time; happy prosperous successful | last: 2000
+adjective en 1 2: of opportunity or outlook; having reasonable chance of success; favourable good
+adjective en 1 2: of conversation writing etc; imaginative or sparkling with wit; clever witty | words: sparkle
+adjective en 1 2: having clear quick intellect; intelligent | last: 2000
+adjective en 1 3: of eyes; able to see clearly; of eyesight; keen sharp
+adjective en 1 3: manifest to mind as light is to eyes; clear evident plain
+adjective en 1 2: of rhythm or tempo; lively upbeat | labels: music
+adjective en 1 2: of note; slightly sharp | labels: music
+adjective en 1 1: of metal object or surface; lacking protective coating or surface treatment for prevention | words: corrosion, lack | labels: metallurgy
+noun en 1 2: brightness , | words: glow | labels: metallurgy | last: 1873
+noun en 1 2: glory , | words: splendour | labels: figuratively, metallurgy
+noun en 1 1: something | words: appearance, colour, especially, has, intend, intended, lustrous, product, sale, vivid | labels: chiefly, in the plural
+noun en 1 1: person | words: element, elements, mystical, naturalistic, supernatural, worldview | opposite: super, supernaturalist | same: humanist, nonsupernaturalist | last: 2000
+noun en 1 1: brush | words: acrylic, artist, bristle, ferrule, flat, head, long, oil, oil painting, painting, s, somewhat, tapering, used | labels: painting
+adverb en 2 1: in bright manner; brightly glowingly luminously lustrously | labels: often, literary
+adverb en 2 2: referring to colour; with bold or vivid colours; brightly boldly vividly | labels: often, literary
+verb en 3 1: cast; brighten | words: illuminate, light, often, up | labels: transitive | same: enlighten, light
+verb en 3 1: to cause to be bright; brighten | words: energetic, happy, make, often, optimistic, senses, specifically, up, various | labels: transitive, figuratively | same: embrighten, enliven, delight, gladden, please | last: 1686
+verb en 3 1: to become bright; brighten | words: often, senses, up, various | labels: intransitive, also, figuratively | last: 1915
+topics Atheism, Light, People, Personality
 = bring
 sound en 0 /ˈbɹɪŋ/ | RP, GA, CA, AU
 sound en 0 /ˈbɾɪŋ/ | Scotland, Wales
@@ -1969,6 +2679,30 @@ noun en 0 1: confection | words: caramelize, caramelized, nut, nuts, sugar
 noun en 0 1: anything | words: bar, cereal, cereal bar, confection, etc, flapjack, resembling, such | labels: by extension
 verb en 0 1: to become brittle | labels: intransitive | last: 2000
 topics Personality, Emotions
+= broom
+sound en 0 /bɹuːm/ | RP
+sound en 0 /bɹʊm/ | RP
+sound en 0 /bɹʉwm/ | SSB
+sound en 0 /bɹɵm/ | SSB
+sound en 0 /bɹum/ | GA
+sound en 0 /bɹʊm/ | GA
+sound en 0 /bɹʉːm/ | AU, NZ
+sound en 0 /bɹʊm/ | AU, NZ
+sound en 0 /bɾuːm/ | Wales
+sound en 0 /bɹʊm/ | Wales
+sound en 0 /bɾʉm/ | Scotland
+sound en 0 /bɻʉm/ | NI
+noun en 1 1: utensil | words: bound, domestic, end, fibers, handle, long, sweeping, together, used | labels: countable | kinds: utensil, tool | last: 2000
+noun en 1 1: implement; sweeper | words: curl, further, ice, less, players, stone, sweep, travel | labels: countable, curling
+noun en 1 1: shrubs | words: branches, domestic, fabaceae, family, leaves, long, shrub, small, stiff, thin, used, utensil, yellow-flowered | last: 1949
+noun en 1 2: especially , | words: cytisus, genera, genista, genisteae, including, spartium, tribe
+noun en 1 2: not related to | words: closely, genisteae, plants, tribe
+verb en 1 1: sweep | labels: transitive, intransitive | last: 1997
+verb en 1 1: improve | words: adhesive, contact, embed, embedding, ensure, membrane, out, smooth, squeegee, using | labels: roofing
+verb en 1 1: to get rid of someone | words: breaking, employee, firing, girlfriend, life, out, s, sweep, up | labels: metaphor | last: 2000
+verb en 2 1:  | labels: nautical | of: bream
+interjection en 3 1:  | words: reduplicate | labels: often used reduplicatively | of: brrm
+topics Genisteae tribe plants, Cleaning, Hygiene
 = brother
 sound en 0 /ˈbɹʌðə/ | RP
 sound en 0 /ˈbɹʌðɚ/ | GA, CA
@@ -2022,6 +2756,84 @@ verb en 0 1: to make brown or dusky | labels: transitive | same: embrown | last:
 verb en 0 1: to give bright brown | words: barrels, coating, colour, forming, gun, oxide, surface, thin | labels: transitive | last: 1860
 verb en 0 1: turn | words: context, geographic, hispanic, latino, more, population, progressively, region | labels: demography, transitive, intransitive, slang, ethnic slur, usually, derogatory, offensive
 topics Browns, Satyrine butterflies, Fire
+= bryophyte
+sound en 0 /ˈbɹʌɪ̯.əˌfʌɪt/ | UK
+sound en 0 /ˈbɹaɪ̯.əˌfaɪt/ | US, Canada
+noun en 0 1: plant | words: are, bryophyta, comprise, corresponding, defined, division, embryophyte, embryophytes, hornwort, hornworts, lato, liverwort, liverworts, moss, mosses, not, plants, sensu, sensu lato, vascular, vascular plant | labels: botany, bryology | kinds: embryophyte, plant, organism | last: 2000
+topics Mosses, Spore plants
+= buck
+sound en 0 /ˈbʌk/ | RP, GA
+sound en 0 /ˈbʊk/ | Northern England, IE, non-foot-strut split
+sound en 0 /ˈbɜk/ | Southern US, AAVE, [[w:Fronting fronting]]
+sound en 0 /ˈbäk/ | AU, NZ
+sound en 0 /ˈbɐ̞k/ | AU, NZ
+noun en 1 1: male deer , | words: animals, antelope, ferret, goat, hamster, hare, kangaroo, rabbit, salmonid, shad, sheep, skunk, sometimes, such
+noun en 1 1: sheep , | words: ram, uncastrated | labels: US
+noun en 1 1: antelope; compare | words: either, sex | labels: Africa | last: 1950 | partly: yes
+noun en 1 1: sound | words: chicken, made
+noun en 1 1: young buck; young man | words: adventurous, dashing, high-spirited, impetuous, young buck
+noun en 1 1: rank; private | words: lowest | labels: US, military slang, WWI–WWII
+noun en 1 1: unit | words: currency, particular
+noun en 1 2: dollar | words: cent | labels: US, Australia, NZ, Canada, informal | same: bill, bone, buckaroo, clam, cucumber, dead president, greenback, note | last: 1873
+noun en 1 2: rand | words: currency, unit | labels: South Africa, informal
+noun en 1 2: money | labels: by extension, Australia, South Africa, US, informal | last: 1987
+noun en 1 2: dollars | labels: finance
+noun en 1 1: one hundred | labels: US, slang | same: ton
+noun en 1 1:  | of: buckshot
+noun en 1 1: body of | words: body, due, implement, implement the, is, legged, liken, likened, maintaining, male, position, sheep, sheep’s, stiff, stiff-legged position as, stubbornness
+noun en 1 2: frame; sawhorse; sawbuck | words: firewood, is, sawed
+noun en 1 2: frame | words: gymnastic, leather-covered, used, vaulting
+noun en 1 2: wood | words: assist, automotive, bodywork, customizers, frame, metal, restorers, shaping, sheet, used | last: 2000
+noun en 1 1:  | of: mule
+verb en 1 1: copulate | words: bucks, doe, does | labels: intransitive
+verb en 2 1: bend | words: buckle | with: tiger, trend, tide | labels: intransitive
+verb en 2 1: leap | words: arching, attempt, back, coming, dislodge, forcefully, forelegs, head, hind, hind leg, kicking, legs, low, often, pack, rider, stiff, throw, upward | with: tiger, trend, tide | labels: intransitive, of a horse, or similar saddle or pack animal
+verb en 2 1: throw | words: bucking, pack, rider | with: tiger, trend, tide | labels: transitive, of a horse, or similar saddle or pack animal | last: 1886
+verb en 2 1: resist | words: object, obstinate, obstinately, oppose, strongly | with: tiger, trend, tide | labels: intransitive, by extension
+verb en 2 1: move | words: jerk, jerking, manner, operate, sharp, uneven | with: tiger, trend, tide | labels: intransitive, by extension
+verb en 2 1: overcome; force; resist | words: against, despite, e, expectation, g, goal, impediment, obstacle, proceed, pursuit, shed, through, way | with: tiger, trend, tide, plane, bucked, strong | labels: transitive, by extension | last: 1977
+verb en 2 1: subject | words: angle, arms, bent, consists, formed, knees, mode, passing, punishment, putting, stick, together, tying, wrists | with: tiger, trend, tide | labels: transitive, military
+verb en 2 1: strive; promotion | words: aspire, e, g | with: tiger, trend, tide | labels: US, military slang
+verb en 2 1: press | words: against, appropriate, bar, bucking, bucking bar, bucktail, commonly, end, factory, factory head, gun, hammer, hammered, head, heavy, is, opposite, pancake-shape, rivet, rivet gun, shape, shaped, upset | with: tiger, trend, tide | labels: metalworking, construction
+verb en 2 1: saw | words: fell, felled, firewood, lengths, shorter, tree | with: tiger, trend, tide | labels: forestry
+verb en 2 1: output | words: input, is, lower, voltage | with: tiger, trend, tide | labels: electronics
+verb en 2 1: fuck | with: tiger, trend, tide | labels: chiefly, Irish, humorous, euphemistic | last: 2000
+noun en 4 1: lye or | words: are, bleach, bleaching, cloth, clothes, is, operation, soak, soaked, suds, wash, washed
+noun en 4 1: cloth or | words: clothes, soaked, washed
+verb en 4 1: soak | words: bleaching, boil, lye, part, process, steep, suds
+verb en 4 1: wash | words: beating, clothes, later, lye, running, stones, suds, usage, water
+verb en 4 1: break | words: ores, pulverize, up | labels: mining | last: 1991
+topics Beech family plants, Coins, Money, Male animals, Native Americans, Male people
+= bucket
+sound en 0 /ˈbʌkɪt/ | 
+sound en 0 /ˈbʌk.ət/ | weak vowel
+sound en 0 /ˈbʊkɪt/ | Northern England
+noun en 0 1: container | words: carry, handle, items, liquids, made, material, often, rigid, small, used | same: pail
+noun en 0 1: amount | words: container, held
+noun en 0 1: amount of liquid | words: large | labels: informal, chiefly, in the plural
+noun en 0 1: great deal | words: anything | labels: informal, chiefly, in the plural
+noun en 0 1: part | words: container, machinery, piece, resemble, resembles | same: scoop, vane, blade
+noun en 0 1: someone | words: cocaine, crack, crack cocaine, habitually, uses | labels: MTE, slang, derogatory
+noun en 0 1: old vehicle | words: good, is, not, order, working | labels: slang | same: banger, beater, hooptie, jalopy, wreck, crock, shitbox, rustbucket
+noun en 0 1: basket | labels: basketball, informal
+noun en 0 1: goal | words: field, field goal | labels: basketball, informal | last: 2000
+noun en 0 1: mechanism | words: allocation, avoiding, cases, mismanagement, targets | labels: variation management
+noun en 0 1: space | words: hash, hash table, item, key, particular, sharing, storage, table | labels: computing
+noun en 0 1: bag | words: bucket bag | last: 1989
+noun en 0 1: socket | words: carbine, driving, holding, lance, leather, mounted, whip
+noun en 0 1: pitcher | words: certain, orchid, orchids
+noun en 0 1: helmet | labels: slang, humorous
+verb en 0 1: pour; drench; douse | words: etc, fire, water | labels: transitive | last: 2000
+verb en 0 1: carry | labels: transitive | last: 2000
+verb en 0 1: pour (water) | labels: transitive | last: 2000
+verb en 0 1: move | words: especially, fast, irregular, manner, uncontrolled | with: boat, bucketing | labels: intransitive, informal | last: 2000
+verb en 0 1: drive (person) | words: chaotically, roughly, vehicle | labels: transitive | last: 2000
+verb en 0 1: rain; pour | words: bucketfuls, down, heavily, often, though | with: it’s, bucketing | labels: intransitive, informal | last: 2000
+verb en 0 1: make | words: body, certain, forward, hurried, recovery, swing, unskillful | labels: ambitransitive, rowing | last: 2000
+verb en 0 1: deliberately | words: aim, customer, etc, execute, fail, incurred, losses, making, order, profit, sale, trade | labels: transitive, finance | last: 2000
+verb en 0 1: criticize; denigrate | words: vehemently | labels: transitive, AU, slang | last: 2000
+verb en 0 1: categorize | words: buckets, data, groups, items, related, splitting | labels: computing, transitive | last: 2000
+topics Containers, Rain, Units of measure
 = buddy
 sound en 0 /ˈbʌdi/ | RP
 sound en 0 /ˈbʊdi/ | Northern England
@@ -2063,6 +2875,15 @@ noun en 1 1: closed structure | words: roof, wall | labels: countable | same: ed
 noun en 1 1:  | labels: math | of: Tits building
 verb en 2 1:  | of: build | form: ING
 topics Buildings
+= bulb
+sound en 0 /ˈbʌlb/ | 
+sound en 0 /ˈbʌb/ | Southern US, AAVE, obsolete
+noun en 0 1: plant | words: bulb-shaped, consisting, fleshy, leaves, may, portion, regrown, rest, scale, scale leaf, shortened, stem, such, tulip, underground | last: 2000
+noun en 0 1: object | words: attached, end, larger, possibly, rounded, solid, taper, tapered, tapering
+noun en 0 2: bulb | words: bulbous, light, light bulb, necessarily, not, shape | last: 1955
+noun en 0 1: protuberance | words: bulbous, certain, forefoot, reduce, turbulence, vessels | labels: nautical
+verb en 0 1: to take shape of; swell | labels: intransitive
+topics Horticulture, Plant anatomy
 = bulge
 sound en 0 /ˈbʌldʒ/ | RP
 sound en 0 /ˈbʌldʒ/ | GA
@@ -2097,6 +2918,72 @@ verb en 0 1: sell | words: hardware, product, single, software | labels: computi
 verb en 0 1: hurry | labels: intransitive
 verb en 0 1:  | words: people, pile, upon, victim | labels: slang | of: dogpile
 verb en 0 1: hastily | words: carry, clumsily, otherwise, particular, place, push, put, send | labels: transitive | last: 2000
+= burn
+sound en 0 /bɜːn/ | 
+sound en 0 /bɔːn/ | Northumbria
+sound en 0 /bɝn/ | 
+noun en 1 1: injury | words: caused, caustic, chemical, chemicals, cold, electricity, heat, physical, radiation
+noun en 1 2: mark; scorch or | words: caused, left, scar
+noun en 1 2: abrasion | words: resembling
+noun en 1 2: disease | words: causes, discoloration, looks, vegetable, vegetables | labels: uncountable | same: brand
+noun en 1 1: sensation; quality or | words: analogous, burning, capsaicin, caused, force, heat, injury, nature, resembling
+noun en 1 2: sensation | words: acid, build-up, caused, exercise, following, lactic, lactic acid, muscle, muscles, physical, strenuous
+noun en 1 2: anger , | words: especially, intensity, mounting, slowly | labels: figurative
+noun en 1 2: sting , | words: effective, insult, intense, left, non-physical, shame | labels: slang, figurative
+noun en 1 3: insult or | words: clever, diss, effective, especially, funny | labels: slang, figurative | last: 2000
+noun en 1 1: act or; quality or | words: action, analogous, burning, fire, means, nature | last: 2000
+noun en 1 2: act; burn | words: controlled, controlled burn, eliminate, fires, fuel, low-intensity, prescribed, prescribed burn, reduce, risk, through, use, wildfire | labels: forestry, firefighting
+noun en 1 2: operation or | words: baking, brickmaking, burning, result
+noun en 1 2: firing | words: change, course, order, rockets, s, spacecraft | labels: space flight, rocketry | last: 2000
+noun en 1 2: tobacco | labels: uncountable, UK, chiefly, prison slang, metonym | last: 2000
+noun en 1 2: the writing | words: chip, compact, data, disc, medium, permanent, rom, storage | labels: computing | last: 2000
+verb en 1 1: to be consumed by fire | words: flame, flames | with: watched, house | labels: intransitive | same: burn up, combust, go up | last: 2000
+verb en 1 2: contain | words: coal, coals, fire | labels: intransitive
+verb en 1 2: to become overheated to; to become scorched | words: being, overheat, point, scorch, unusable | labels: intransitive
+verb en 1 2: to be executed by | words: chair, electric, electric chair | labels: intransitive
+verb en 1 2: to be hot , e | words: due, embarrassment, g | with: cheeks, burned | labels: intransitive
+verb en 1 2: approach; to be so near as | words: burnt, certain, concealed, especially, figuratively, games, hidden, is, object, sought, target | with: you’re, cold…, warm…, hot… | labels: figurative, intransitive | last: 1860
+verb en 1 2: desire; to be intense , as | words: ache, ache for, yearn | labels: figurative, US, intransitive
+verb en 1 2: to be converted to; undergo | words: element, especially, fission, fusion, nuclear, nuclear fission, nuclear fusion, reaction, star | labels: physics, of an element, intransitive
+verb en 1 1: warm; to put off intense heat; to be hot | with: rays, burned, hot, burning, sand, hurt | labels: ambitransitive
+verb en 1 2: to give off light; to be lit up; shine | words: bright, harm, seem | with: spotlight, burned | labels: figurative, ambitransitive
+verb en 1 2: sunburn | labels: ambitransitive
+verb en 1 2: irritate; to be or become angry | words: upset | with: comments, got, burns | labels: figurative, ambitransitive
+verb en 1 1: to cause to be consumed; destroy | words: consume, fire, flames, impact, otherwise | labels: transitive | same: burn, cinder, forsweal, incinerate, singe, torch | last: 2000
+verb en 1 2: ignite; light | words: cigarette, etc, joint, smoke | labels: transitive
+verb en 1 2: overheat | words: unusable | with: burned, blacksmith | labels: transitive | last: 1874
+verb en 1 2: kill | words: fire | with: was, burned | labels: transitive
+verb en 1 2: transform | words: fire, using | labels: transitive
+verb en 1 2: use; use; consume | words: burning, fuel, up, use up | with: need, can, candle, power, plant, burns, natural | labels: transitive | same: fritter, squander
+verb en 1 3: waste | words: money, resource, resources, time | with: have, hour | labels: transitive
+verb en 1 2: lose | words: along, chamber, combustion, fuel, ignites, leaks, motor, motor oil, oil | labels: of an engine, transitive
+verb en 1 2: cauterize | labels: surgery, transitive
+verb en 1 2: harden | words: bricks, etc, kiln, pottery | labels: pottery, transitive | same: fire
+verb en 1 2: injure (person animal) | words: analogous, flame, flames, heat, means, scorch, scorching | labels: transitive | same: scathe, vitriolize
+verb en 1 3: insult | words: defeat | with: burned | labels: slang, figurative, transitive
+verb en 1 2: to make or produce by | words: application, burning, figurative, fire, heat, light, real | labels: transitive
+verb en 1 3: write | words: chip, compact, data, disc, medium, permanent, rom, storage | labels: computing, transitive | last: 2000
+verb en 1 3: render subtitles | words: content, hardsubs, image, making, part, render, s, subtitles, transcoding, video | labels: transitive, computing, by extension
+verb en 1 3: to make area of | words: darker, darkroom, exposure, image, photograph | labels: photography, videography, transitive
+verb en 1 1: consume; affect; injure; to be painful as if | words: acid, action, change, chemical, condition, damage, does, fire, heat, hot, reactions | labels: ambitransitive | last: 1965
+verb en 1 2: to cause to combine with; consume; oxidize | words: active, agent, evolution, heat, oxygen | labels: chemistry, ambitransitive
+verb en 1 1: senses | words: action, burning, figurative
+verb en 1 2: defeat | words: overcome, score | with: rangers, burned, visiting | labels: sports
+verb en 1 2: subject; swindle | words: maltreatment, misfortune, rob | labels: transitive, usually, passive
+verb en 1 2: betray; con | words: rob | with: informant, burned | labels: transitive, slang | same: knife, sell, stab in the back
+verb en 1 2: shoot | words: firearm | labels: transitive, slang
+verb en 1 2: compromise (cover story) | words: cover story | labels: transitive, espionage | last: 2000
+verb en 1 2: blackmail | labels: transitive, espionage | last: 1979
+verb en 1 2: swap | words: card, cards, dead, deal, pair | labels: transitive, cards, pontoon
+verb en 1 2: accidentally | words: moving, stone, touch | labels: intransitive, curling
+verb en 1 2: discard | labels: intransitive, slang, card games, gambling
+topics Combustion, Fire, Injuries, Landforms, Rocketry
+= burned
+sound en 0 /ˈbɜːnd/ | RP
+sound en 0 /ˈbɝnd/ | GenAm
+sound en 0 /bɔːnd/ | Northumbria
+adjective en 0 1: damaged or consumed by heat fire oxidation or | words: consume, process, similar | last: 2000
+verb en 0 1:  | of: burn | form: PAST, PARTICIPLE
 = burst
 sound en 0 /bɜːst/ | RP
 sound en 0 /bəːst/ | SSB
@@ -2119,6 +3006,61 @@ noun en 0 1: act or | words: bursting, instance
 noun en 0 1: sudden , | words: display, expression, intense, manifestation, often | same: spurt | last: 1961
 noun en 0 1: series | words: automatic, firearm, fired, shots
 noun en 0 1: explosion | words: bomb, missile | labels: military
+= bus
+sound en 1 /bʌs/ | 
+sound en 1 /bʊs/ | Northern England, Ireland
+sound en 1 /bʌs/ | Scotland
+sound en 1 /bɐs/ | AU, NZ, Mid-Atlantic US, Philippines
+sound en 1 /bɔs/ | [[w:Inland Northern American English#Northern Cities Vowel Shift Northern Cities Vowel Shift]], Ireland
+sound en 1 /bʊz/ | [[w:Birmingham Birmingham]], [[w:Black Country Black Country]]
+noun en 1 1: vehicle | words: along, large, motor, numbers, people, road, transport, transporting | labels: automotive | same: autobus, coach, loser cruiser, motorbus, motorcoach, omnibus, Shillibeer
+noun en 1 2: coach , | words: long, travels, used | labels: chiefly, US, Canada, automotive
+noun en 1 1: conductor or | words: circuit, circuits, common, component, components, connection, electrical, interface, more, serving | labels: electronics | same: busbar, digit trunk, electrical bus
+noun en 1 1: part | words: deliver, having, mirv, missile, motor, motors, on-board, target, used, warhead
+noun en 1 1: ambulance | labels: medical industry, slang
+noun en 1 1: aeroplane | labels: military slang, 1910s–1940s
+noun en 1 1: topology | words: cable, computer, connected, network, network topology, single | labels: networking
+verb en 1 1: transport | words: motor, via | labels: transitive, automotive, transport | last: 2000
+verb en 1 1: transport | words: achieving, distant, integration, more, often, purposes, racial, school, students | labels: transitive, automotive, transport, chiefly, US | last: 2000
+verb en 1 1: travel | labels: intransitive, automotive, transport
+verb en 2 1: clear | words: meal, remains | labels: transitive, US, food service | last: 2000
+verb en 2 1: work; work | words: busboy, clearing, counters, meals, remains, tables | with: he’s, been, bussing, minimum | labels: intransitive, US, food service
+topics Vehicles
+= bush
+sound en 0 /bʊʃ/ | RP, GA, CA, AU
+sound en 0 [bʊʃ] | RP, GA, CA, AU
+sound en 0 /bɵʃ/ | SSB
+sound en 0 [bɵʃ] | SSB
+sound en 0 [bɘʃ] | SSB
+sound en 0 /bʊʃ/ | NZ
+sound en 0 [bʊʃ] | NZ
+sound en 0 [bɵʃ] | NZ
+sound en 0 [bɨ̞ʃ] | NZ
+sound en 0 /bʉʃ/ | Scotland, NI
+sound en 0 [bʉʃ] | Scotland, NI
+sound en 0 /bʌʃ/ | traditional, Scotland
+noun en 1 1: plant; rather | words: being, botanical, category, distinguished, height, horticultural, less, lower, metres, multiple, stems, strictly, tall, tree, usually, woody | labels: horticulture | same: shrub
+noun en 1 1: off , | words: branch, cut, shrub, shrublike, tree
+noun en 1 1: tracts; growing | words: covered, land, largely, natural, such, uncultivated, undeveloped, vegetation | labels: uncountable, chiefly, Africa, Australia, New Zealand, North America, often with “the” | last: 1779
+noun en 1 2: area; loosely , | words: areas, arid, australia, conurbation, conurbations, countryside, even, flora, is, less, natural, outback, remote, within | labels: Australia, uncountable, chiefly, Africa, New Zealand, North America, often with “the” | last: 2000
+noun en 1 2: area | words: covered, especially, forest, native, new, new zealand, zealand | labels: New Zealand, uncountable, chiefly, Africa, Australia, North America, often with “the”
+noun en 1 2: areas; upcountry | words: canada, forested, wild | labels: Canadian, uncountable, chiefly, Africa, Australia, New Zealand, North America, often with “the”
+noun en 1 1: lot or | words: bluff, farm, wood, wood lot | labels: Canadian | same: bushlot
+noun en 1 1: tuft or | words: especially, hair, mass, thick
+noun en 1 1: hair , | words: especially, person, pubic, pubic hair, s, woman | labels: slang, vulgar | last: 2000
+noun en 1 1: tail , | words: brush, fox | labels: hunting
+verb en 1 1: branch | words: manner, thickly | labels: intransitive | last: 1726
+verb en 1 1: set; support | words: bushes
+verb en 1 1: use; harrow | words: bush harrow, covering, land, seeds, sown
+verb en 1 1: to become bushy | words: often, up, used
+adverb en 1 1: into or towards bush | labels: Australia
+adjective en 2 1: not skilled; not professional; not major league | words: major league | labels: colloquial
+noun en 2 1:  | words: behavior, bush league | labels: baseball | of: bush league behavior
+noun en 3 1: washer or | words: cylinder, hollow, metal, thick
+noun en 3 1: attachment , | words: attached, camera, is, mechanical, mechanism, metallic, screw, socket, stand, such, thread, tripod, usually
+noun en 3 1: piece of copper , | words: bored, gun, is, screwed, through, venthole
+verb en 3 1: furnish; line | words: lining | labels: transitive
+topics Forests, Genitalia, Hair
 = bushy
 sound en 0 /ˈbʊʃi/ | RP, GA, AU
 sound en 0 /ˈbɵʃɪj/ | SSB
@@ -2129,6 +3071,36 @@ adjective en 0 1: like bush in having branches spread out densely | words: direc
 adjective en 0 1: growing thickly
 noun en 0 1:  | of: bushie
 topics Hair
+= business
+sound en 0 /ˈbɪz.nɪs/ | 
+sound en 0 /ˈbɪz.nɪz/ | 
+sound en 0 /ˈbɪz.nəs/ | weak vowel
+sound en 0 /ˈbɪz.nəz/ | weak vowel
+sound en 0 /ˈbɪz.nɪs/ | Southern American English
+sound en 0 /ˈbɪd.nɪs/ | Southern American English
+noun en 0 1: enterprise or | words: commercial, establishment, specific | labels: countable | last: 2000
+noun en 0 1: occupation , | words: person, s, trade, work | labels: countable
+noun en 0 1: industrial , | words: activity, professional | labels: uncountable
+noun en 0 1: volume or | words: amount, commercial, trade | labels: uncountable
+noun en 0 1: dealings; patronage | words: s | labels: uncountable
+noun en 0 1: collectively | words: commercial, interest, interests, private, taken | labels: uncountable | last: 2000
+noun en 0 1: management | words: commercial, enterprises, study, such | labels: uncountable
+noun en 0 1: situation or | words: activity, particular | labels: countable
+noun en 0 1: activity or; especially , | words: deal with, dealt, financial, legal, matter, needing, objective | labels: countable
+noun en 0 1: something | words: involving, personally | labels: uncountable | same: affair
+noun en 0 1: matters | words: action, body, deliberation | labels: uncountable, parliamentary procedure
+noun en 0 1: class , | words: airlines, business class, coach, first, first class, provided, seating | labels: travel, uncountable | last: 1992
+noun en 0 1:  | labels: acting, theatre | of: stage business | last: 1983
+noun en 0 1: hollywood , | words: entertainment, industry, los angeles | labels: Los Angeles, informal, with the
+noun en 0 1: prostitution | labels: slang, with the
+noun en 0 1: something; top | words: good, quality, very | labels: slang, British, with the
+noun en 0 1: act | words: animal, defecation, excrement, non-human, particularly | labels: slang, uncountable
+noun en 0 1: shenanigans | labels: slang
+noun en 0 1: matters | words: matter | labels: Australian Aboriginal
+adjective en 0 1: of to pertaining to or used for purposes | words: advocacy, commerce, conduct, conducting, governance, professional, trade | last: 2000
+adjective en 0 1: professional businesslike having concern for good business practice | last: 2000
+adjective en 0 1: supporting business conducive to conduct of business | last: 2000
+topics Collectives, Business
 = butterfly
 sound en 0 /ˈbʌ.tə(ɹ).flaɪ/ | 
 sound en 0 [ˈbʌ.tʰə.flaɪ̯] | UK

@@ -1,0 +1,41 @@
+= fern
+says Ferns are a group of about 20000 species of plants.
+says Most ferns belong to the class Leptosporangiata.
+= firefighter
+says Firefighters are people that put fires out.
+= fish
+says Fish is a group of animals that live in water and respire from gills.
+says Most fishes are covered with scales.
+says Most fishes are cold-blooded.
+says Almost all fishes live in the water.
+= flood
+says A flood is an overflow of water.
+= flower
+says Flowers have petals.
+= flute
+says Flute is a musical instrument.
+says A flautist is a person that plays flute.
+says Flutes have changed over time.
+= fly
+says A fly is an insect of the order Diptera.
+says Flies have big eyes with excellent wide-angle vision.
+says Some flies avoid most predators.
+= fog
+says Fog is a meteorological phenomenon.
+= forest
+says A forest is a land with many trees.
+says Forests are an ecosystem that includes many plants and animals.
+says Many places are too cold or too dry for forests.
+= fork
+says A fork is a tool for eating solid food.
+says A fork has a handle.
+says Most forks have three tines or four tines.
+says Many countries do not use forks.
+= fox
+says A fox is a small mammalian carnivore.
+says Some foxes eat carrion.
+says Foxes are the smallest members of the dog family Canidae.
+says A vixen is a female fox.
+= frog
+says Frogs are amphibians and vertebrates of the order Anura.
+says Tadpoles have tails and gills.

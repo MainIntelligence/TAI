@@ -1,0 +1,6 @@
+= iron
+says Iron is a chemical element and a metal.
+says Iron is the most common chemical element on earth.
+says Iron is the main ingredient used to make steel.
+= island
+says Islands are smaller than continents.

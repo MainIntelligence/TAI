@@ -25,11 +25,13 @@ make            # builds ./tai
 make test       # runs Data/tests.txt (parses), Data/mirror.txt (the same, every word order reversed), Data/say.txt (canonical wording), Data/flavor.txt (meaning and flavor, said back word for word), Data/world.txt (understanding, proofs)
 ```
 
-Nothing has to be downloaded. A starter dictionary comes with it (`Data/dictionary`): what TAI noted, in its own short form, of about two thousand
-words it looked up in English Wiktionary. `Data/dictionary/plain.txt` has a few entries written by hand.
+Nothing has to be downloaded. A starter dictionary comes with it (`Data/dictionary`): what TAI noted, in its own short form, of about 2,800
+words it looked up in English Wiktionary, and some 560 facts it read in the introductions of Simple English Wikipedia articles.
+`Data/dictionary/plain.txt` has a few entries written by hand.
 
 The notes in `Data/dictionary/Wiktionary` are drawn from [English Wiktionary](https://en.wiktionary.org), whose text its contributors share under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); they are shared under the same license. Each word's page there lists who wrote it.
+The same goes for the facts in `Data/dictionary/Simple Wikipedia`, drawn from [Simple English Wikipedia](https://simple.wikipedia.org).
 
 ## Trying it
 

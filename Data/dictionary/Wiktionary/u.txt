@@ -11,6 +11,19 @@ noun en 0 1: ugliness | labels: slang, uncountable | last: 2000
 noun en 0 1: ugly person | words: thing | labels: slang
 noun en 0 1: any whose | words: fitting, neatly, pallet, prevents, product, shape, size | labels: logistics, informal | last: 2000
 topics Appearance
+= umbrella
+sound en 0 /ʌmˈbɹɛl.ə/ | RP, GA
+sound en 0 /ˈʌm.bɹɛl.ə/ | Southern US
+noun en 0 1: frame | words: against, cloth-covered, protection, rain, sun, used | same: brelly | last: 2000
+noun en 0 1: anything | words: protection, provide, provides, similar | labels: figurative
+noun en 0 1: anything | words: concepts, coverage, etc, groups, overarching, provide, provides, purposes, range, similar | labels: figurative
+noun en 0 1: strategy | words: around, form, formation, goal, net, offensive, offensive zone, opposition, players, s, umbrella-shaped, zone | labels: ice hockey
+noun en 0 1: body | words: excluding, jellyfish, main, tentacle, tentacles
+noun en 0 1: reflector | words: diffuse, inner, light, nearby, silvery, surface, umbrella-shaped, used, white | labels: photography, television | last: 2000
+verb en 0 1: cover | words: protect | labels: transitive | last: 2000
+verb en 0 1: form | words: dome, open, shape | labels: intransitive | last: 2000
+verb en 0 1: move | words: jellyfish | labels: intransitive | last: 1997
+topics Animal body parts, Tools
 = unclear
 sound en 0 /ʌnˈklɪə(ɹ)/ | UK
 sound en 0 /ʌnˈklɪɚ/ | US
@@ -134,6 +147,14 @@ noun en 0 1: animal; mammal | words: clade, euungulata, hooved | kinds: mammal, 
 noun en 0 1: member of the clade | words: now, obsolete, ungulata | labels: especially
 = ungulates
 noun en 0 1:  | of: ungulate | form: PLURAL
+= unique
+sound en 0 /juːˈniːk/ | 
+sound en 0 /jəˈ-/ | 
+adjective en 0 1: being only of kind; unequaled unparalleled or unmatched | labels: uncomparable | same: one of a kind, sui generis, singular, one-off | last: 2000
+adjective en 0 1: of feature such only holder has it
+adjective en 0 1: particular characteristic | last: 1999
+noun en 0 1: thing; something; one of a kind | words: one of a kind, unequalled, unparallelled | last: 2000
+topics One
 = unit
 sound en 0 /ˈjuː.nɪt/ | 
 sound en 0 /ˈ(j)ɪu̯.nɪt/ | 
@@ -179,6 +200,13 @@ verb en 0 1:  | of: unite | form: PAST, PARTICIPLE
 adjective en 0 1: joined into single entity | opposite: disunited, nonunited, ununited
 adjective en 0 1: involving joint activity of multiple agents | words: agent, involve | opposite: disunited, nonunited, ununited
 topics One
+= university
+sound en 0 /junɪˈvɜːsəti/ | RP
+sound en 0 /junɪˈvɝsəti/ | GA
+sound en 0 /junɪˈvɝsɪti/ | GA
+sound en 0 [-ɾi] | GA
+noun en 0 1: institution | words: academic, conferral, degree, education, facilities, graduate, higher, higher education, level, levels, often, professional, provide, provides, research, teaching, undergraduate | last: 2000
+topics Organizations, Schools, Universities
 = unlimit
 verb en 0 1: free | words: limitation, limitations | labels: transitive
 = unlimited
@@ -384,6 +412,20 @@ verb en 0 1: used
 adjective en 0 1: is or has or have been used | words: use | opposite: unused | last: 2000
 adjective en 0 1: has or have previously been owned by someone | words: else | opposite: new | same: pre-owned, second-hand
 adjective en 0 1: in used to
+= useful
+sound en 0 /ˈjuːsfəl/ | RP
+sound en 0 [ˈjuːsfɫ̩] | RP
+sound en 0 /ˈjʉwsfəl̩/ | SSB
+sound en 0 [ˈjʉw̯sfɫ̩] | SSB
+sound en 0 /ˈjusfəl/ | GA, CA
+sound en 0 [ˈjusfɫ̩] | GA, CA
+sound en 0 /ˈjʉːsfəl/ | AU, NZ
+sound en 0 [ˈjʉːsfɫ̩] | AU, NZ
+sound en 0 /ˈjʉsfəl/ | Scotland, NI
+sound en 0 [ˈjʉsfɫ̩] | Scotland, NI
+sound en 0 /ˈɪʊsfəl/ | Wales
+sound en 0 [ˈɪʊsfɫ̩] | Wales
+adjective en 0 1: having practical or beneficial use | opposite: unuseful, useless, unusable, unutilizable, inutile | same: handy, noteful, salutary, serviceable, utilitarian, utile, purposive, profitable | last: 2000
 = useless
 sound en 0 /ˈjuːs.ləs/ | RP
 sound en 0 /ˈjʉws.ləs/ | SSB
@@ -395,6 +437,15 @@ adjective en 0 1: without use or possibility to be used | opposite: skillful, us
 adjective en 0 1: unhelpful not useful; pointless | words: action | same: void
 adjective en 0 1: good-for-nothing; not dependable | labels: pejorative, of a person
 adjective en 0 1: of person Unable to do well at particular | words: endeavor, task | labels: colloquial, somewhat, derogatory
+= user
+sound en 0 /ˈjuːzə/ | RP
+sound en 0 /ˈjuzɚ/ | 
+noun en 0 1: one who | words: client, consumer, express, free, implied, licensee, makes, something, trespasser, use | opposite: nonuser, non-user | last: 2000
+noun en 0 1: person | words: drug, drugs, especially, illegal, uses
+noun en 0 1: person | words: account, computer, computing, especially, has, network, received, uses | labels: computing
+noun en 0 1:  | labels: internet, informal | of: username
+noun en 0 1: exploiter , | words: abuser, exploits, is, others, people, person, regards, selfish, selfishly, treats, unethical, unethically, unfair, unfairly | labels: pejorative
+topics People
 = usually
 sound en 0 /ˈjuːʒʊəli/ | RP, US, CA
 sound en 0 /ˈjuːʒli/ | RP, US, CA

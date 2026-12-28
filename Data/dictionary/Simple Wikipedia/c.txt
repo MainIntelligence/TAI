@@ -1,0 +1,88 @@
+= cabbage
+says Cabbage is an edible plant.
+says Most cabbages are green.
+= camera
+says A camera is a device that takes pictures.
+says A camera is a tool of photography.
+says A lens makes the image the film or electronics see.
+= car
+says A car is a motor vehicle with wheels.
+= carrot
+says A carrot is a root vegetable and a plant.
+says Carrots are grown in the ground.
+says Carrots are served as part of many dishes.
+= castle
+says Castles are medieval buildings that were defensive homes for powerful people.
+= cat
+says Cats are small carnivorous mammals.
+says Cats have been domesticated for nearly 10000 years.
+= cave
+says Some caves have beautiful paintings on the walls.
+says Cavers are people that explore caves.
+says Speleologists are people that explore caves.
+= chair
+says A chair is furniture that is usually made out of wood or plastic.
+= cheese
+says Cheese is a dairy product that is made from the milk of cows, goats, sheep and sometimes other animals.
+says Many things affect the form, texture, color and flavor of a cheese.
+= cheetah
+says A cheetah is a medium big cat that lives in Africa and Asia.
+says Most cheetahs live in Africa's savannas.
+says Cheetahs are active during the day and hunt in the early morning or late evening.
+= cherry
+says A cherry is a fruit that grows on a tree or a bush.
+says A cherry belongs to the genus Prunus.
+says A cherry is red in color with a seed in the middle.
+= chicken
+says A chicken is raised in many places for meat and eggs.
+says A hen is a female chicken.
+says A chick is a young chicken.
+= chocolate
+says Chocolate is a food made from cacao beans.
+= clock
+says A clock is a device that tells the time.
+says Some clocks show other things.
+= cloud
+says Clouds are heavy.
+= coal
+says Coal is a hard rock that can be burned as a fossil fuel.
+= coat
+says Most coats have long sleeves.
+says Some coats have collars, shoulder straps or hoods.
+= coconut
+says A coconut is a palm tree in the family Arecaceae.
+says Women use coconut oil as oil for hair.
+says Coconuts grow in tropical countries.
+says A coconut is native to tropical areas.
+= coffee
+says Coffee is a caffeinated drink prepared from roasted coffee beans.
+says Coffee contains a number of useful nutrients.
+= coin
+says Some coins are currencies.
+= comet
+says Many comets are described as dirty snowballs.
+says Comets are very different from asteroids.
+says Comets have long tails.
+says A comet is one of the blackest things in the solar system.
+= compass
+says A compass is a navigational tool that uses magnetism.
+= concrete
+says Concrete is an important material for making different buildings and structures.
+says Concrete solidifies due to a chemical reaction known as hydration.
+= copper
+says Copper is a chemical element.
+says Copper is the 29th element in the periodic table.
+says Copper is a transition metal in the periodic table's middle.
+= corn
+says Maize is a leafy stalk whose kernels have seeds inside.
+= cotton
+says Cotton is a soft natural fiber that grows with the cotton plant's seeds.
+= cow
+says Cattle are a prominent modern member of the subfamily Bovinae.
+says Cattle have been domesticated for about 9000 years.
+= crocodile
+says A crocodile is a big amphibious reptile.
+= cucumber
+says A cucumber looks similar to a zucchini.
+says Cucumbers grow on a climbing plant.
+says Cucumbers need warm weather, sunlight and water.

@@ -16,6 +16,19 @@ noun en 0 1: power | words: physical | labels: now, limited to, Scottish, dialec
 noun en 0 1: power; faculty | words: mind, unique | labels: uncountable
 noun en 0 1: skill or; power; talent; aptitude | words: competence, doing, mental | labels: countable | last: 1884
 topics Sociology
+= able
+sound en 0 /ˈeɪ.bl̩/ | RP, GA, CA
+sound en 0 [ˈeɪ̯.bɫ̩] | RP, GA, CA
+sound en 0 [ˈeɪ̯.b(ə)w] | {{w L-vocalization L-Vocalisation}}
+sound en 0 [eːbɐl] | North India
+sound en 0 [eːbɨɭ] | South India
+adjective en 1 1: having necessary powers or needed resources to accomplish | words: resource, task | last: 2000
+adjective en 1 1: free from constraints preventing completion of task; permitted to; not prevented from | words: permit, prevent | last: 2000
+adjective en 1 1: gifted with skill intelligence knowledge or competence
+adjective en 1 1: legally qualified or competent | words: legal, qualify | labels: law
+adjective en 1 1: capable of performing requisite duties; as able seaman | words: able seaman | labels: nautical
+verb en 2 1:  | with: might | of: can | form: ING
+noun en 3 1: letter | labels: uncountable, military
 = absorption
 sound en 0 /əbˈzɔːp.ʃn̩/ | UK
 sound en 0 /əbˈsɔːp.ʃn̩/ | UK
@@ -43,6 +56,12 @@ noun en 0 1: wealth; affluence; resources | words: amount, plentiful | same: ric
 noun en 0 1: frequency , | words: amount, environment, given, ratio, sample, within
 noun en 0 1: ideology | words: construction, economic, growth, infrastructure, is, political, prioritises, progressive | labels: politics, uncountable, often capitalized
 noun en 0 1: bid to | words: more, solo, trick, tricks, whist | labels: card games
+= abundant
+sound en 0 /əˈbʌn.dənt/ | RP
+sound en 0 /əˈbʌn.dənt/ | US
+adjective en 0 1: fully sufficient; found in copious supply; in great quantity; overflowing | opposite: rare, scarce | last: 2000
+adjective en 0 1: richly supplied; wealthy; possessing in great quantity | same: flush, rife | last: 1470
+adjective en 0 1: being abundant i; e; less than sum of of divisors except itself | words: abundant number, divisor | labels: mathematics | opposite: deficient
 = accept
 sound en 0 /əkˈsɛpt/ | RP
 sound en 0 /ækˈsɛpt/ | RP
@@ -133,6 +152,20 @@ sound en 0 /əˈt͡ʃiv/ | GA
 verb en 0 2: carry; accomplish | words: carry out, conclude, out, successfully, task | same: compass, fulfil, realize, walk away with
 verb en 0 2: gain; succeed; win | words: attain, attaining, desired, effort, etc, objective, obtain, result, skill, through | same: attain, compass, get one's hands on, register
 verb en 0 2: to make effort | words: academic, especially, goal, make an effort, now, performance, strive, succeed
+= acid
+sound en 0 /ˈæsɪd/ | 
+adjective en 0 1: sour sharp or biting to taste; tart; having taste of vinegar | opposite: alkaline
+adjective en 0 1: sour-tempered | words: tempered | labels: figuratively | last: 1864
+adjective en 0 1: of or pertaining to acid; acidic | last: 1975
+adjective en 0 1: denoting musical genre is distortion of existing genre | words: acid house, acid jazz, acid rock, hallucinogenic, house, jazz, rock | labels: music
+noun en 0 1: substance | words: sour | opposite: alkali
+noun en 0 1:  | words: chemistry
+noun en 0 2: compound; acid | words: arrhenius, arrhenius acid, dissolved, h, ions, proton, protons, water, yields | last: 2000
+noun en 0 2: compound; acid | words: base, brønsted, brønsted acid, donate, donates, easily, proton, protons
+noun en 0 2: compound; acid | words: accept, bond, can, covalent, covalent bond, electron, electrons, form, lewis, lewis acid, pair
+noun en 0 1: substance | words: corrosive | last: 2000
+noun en 0 1: LSD , | words: diethylamide, lysergic, lysergic acid diethylamide | labels: uncountable, slang | last: 1967
+topics Acids, Recreational drugs
 = acquire
 sound en 0 /əˈkwaɪɚ/ | GA
 sound en 0 /əˈkwaɪə/ | RP
@@ -232,6 +265,26 @@ verb en 0 1: aerate | words: aid, decomposition, matter, order, organic, organic
 verb en 0 1: organize | words: create, military, station, unit | with: almonds, new, squadron, was | labels: transitive, military
 verb en 0 1: to bring player back | words: injury | with: almonds | labels: transitive, sports
 verb en 0 1: enter | words: active, state | with: almonds, burglar, alarm, activates | labels: intransitive
+= active
+sound en 0 /ˈæk.tɪv/ | 
+adjective en 0 1: having power or quality of acting; causing change; communicating action or motion; acting | words: passive, receives, —opposed | opposite: passive | same: acting
+adjective en 0 1: quick in physical movement; of agile and vigorous body; nimble | opposite: passive, indolent, still | same: agile, nimble
+adjective en 0 1: in action; actually proceeding; working; in force | opposite: quiescent, dormant, extinct | same: in action, working, in force
+adjective en 0 2: emitting hot materials such as lava smoke or | words: producing, steam, tremor, tremors | labels: specifically, of certain geological features, such as volcano, geysers, etc
+adjective en 0 1: given to action; constantly engaged in action; energetic; diligent | words: busy | opposite: dull, sluggish, indolent, inert | same: busy, deedful, diligent, energetic
+adjective en 0 1: requiring or implying action or exertion | opposite: passive, tranquil, sedentary | same: operative
+adjective en 0 1: given to action rather than contemplation; practical; operative | opposite: theoretical, speculative
+adjective en 0 1: brisk; lively
+adjective en 0 1: implying or producing rapid action | opposite: passive, slow
+adjective en 0 1: about verbs | labels: heading, grammar
+adjective en 0 2: applied to form of verb; — opposed to passive; see active voice | words: active voice | labels: heading, grammar
+adjective en 0 2: applied to verbs which assert subject acts upon; transitive | words: affects, else | labels: heading, grammar
+adjective en 0 2: applied to verbs express action as distinct from | words: existence, mere, state | labels: heading, grammar
+adjective en 0 1: eligible to be processed by compiler or interpreter | words: source code | labels: computing, of source code | last: 2000
+adjective en 0 1: not passive | labels: electronics
+adjective en 0 1: enjoying role in anal sex in which he | words: anal sex, being, partner, penetrate, penetrated, penetrates, rather | labels: gay slang, of a homosexual man | opposite: passive, bottom | same: top
+noun en 0 1: person | words: acting, capable, is, thing | last: 1989
+noun en 0 1: component; see | words: engineering, is, not, passive, passivity | labels: electronics | last: 2000
 = actively
 sound en 0 /ˈæktɪvli/ | 
 adverb en 0 1: in active manner | last: 2000
@@ -471,6 +524,19 @@ verb en 0 1: engage | words: advocacy | labels: intransitive, with for
 verb en 0 1: appeal | words: court, inferior, session | labels: Scots law
 verb en 0 1: call | words: case, decision | labels: Scots law, in higher courts
 topics Law, People
+= affect
+sound en 1 /əˈfɛkt/ | RP, GA
+sound en 1 /əˈfekt/ | AU, NZ
+sound en 2 /əˈfɛkt/ | 
+sound en 3 /ˈæ.fɛkt/ | 
+verb en 1 1: influence | words: alter | with: experience, affected | labels: transitive | same: alter, change, have an effect on, influence, play a role in, play a part in
+verb en 1 1: move | words: emotion | labels: transitive | same: move, touch
+verb en 1 1: illness (part body) | words: condition, harm, infect | with: hepatitis, affects | labels: transitive, pathology | same: attack, harm, infect
+verb en 1 1: burden | words: charge, condition, fixed, payment, property, restriction | labels: transitive, Scots law
+verb en 2 1: to make show of; to put on pretense; feign; assume | words: display, false | labels: transitive | same: fake, simulate, feign | last: 2000
+noun en 3 1: experienced | words: feeling, response, stimulus, subjective, thought | labels: psychology | last: 2000
+noun en 3 1: mood , | words: demonstrated, emotion, especially, external, physical, signs | labels: psychology | last: 2000
+topics Appearance
 = affection
 sound en 0 /əˈfɛk.ʃən/ | 
 noun en 0 1: act | words: affect, affecting, upon
@@ -532,6 +598,15 @@ adjective en 0 1: having age of | labels: mostly, non-US
 adjective en 0 1: having undergone improving effects of time; matured
 noun en 0 1: old people | words: collectively | labels: with, definite article, collective | same: elderly
 verb en 0 1:  | of: age | form: PAST, PARTICIPLE
+= agency
+sound en 0 /ˈeɪ.d͡ʒən.si/ | 
+noun en 0 1: capacity , | words: act, condition, exert, exerting, power, state | opposite: nonagency | same: action, activity, operation | last: 2000
+noun en 0 1: capacity | words: act, choice, choices, free, independently, individual, individuals, own | labels: sociology, philosophy, psychology | last: 2000
+noun en 0 1: through | words: achieve, achieved, end, exert, exerted, is, medium, power | same: instrumentality, means
+noun en 0 1: office or; also , | words: agent, function, person, principal, relationship, s
+noun en 0 1: establishment; also , | words: business, district, do business, doing, engage, engaged, place, place of business, such | same: management | last: 2000
+noun en 0 1: department or; also , | words: administer, administered, administrative, district, government, headquarters, office, such, unit | same: organ, service | last: 2000
+topics Collectives
 = aggregate
 sound en 0 /ˈæɡ.ɹɪ.ɡət/ | 
 sound en 0 /ˈæɡ.ɹɪˌɡeɪt/ | 
@@ -604,6 +679,23 @@ verb en 1 1: broadcast | words: etc, show, television | labels: transitive
 verb en 1 1: to be broadcast | labels: intransitive
 verb en 2 1:  | of: are
 topics Atmosphere, Air
+= airbreathing
+adjective en 0 1: using air from atmosphere for combustion | labels: aeronautics, of an engine or missile
+adjective en 0 1: which can breathe air for short period of; especially airbreathing catfishes | words: airbreathing catfish, time | labels: of fish
+= aircraft
+sound en 0 /ˈɛə.kɹɑːft/ | RP
+sound en 0 /ˈɛː.kɹɑːft/ | SSB
+sound en 0 /ˈɛɹ.kɹæft/ | GA, CA
+noun en 0 1: capable | words: air, atmospheric, buoyancy, due, flight, interaction, lift, such, vehicle | kinds: vehicle, craft, vessel | last: 2000
+noun en 0 2: one that can carry a person or persons | labels: sometimes
+topics Aircraft, Aviation
+= airplane
+sound en 0 /ˈɛəˌpleɪ̯n/ | RP
+sound en 0 /ˈɛɹˌpleɪ̯n/ | US
+noun en 0 1: objects | words: aircraft, are, aren, comparable, flyable, notionally, powered, small, such, t, various
+verb en 0 1: fly | words: aeroplane | labels: intransitive
+verb en 0 1: transport | words: aeroplane | labels: transitive
+topics Aircraft, Aviation
 = alarm
 sound en 0 /əˈlɑːm/ | RP
 sound en 0 /əˈlɑɹm/ | GA
@@ -633,6 +725,16 @@ sound en 0 /ˈæːl.koˌɦɔːl/ | South India
 noun en 0 1: compounds | words: -oh, class, containing, ethanol, functional, functional group, group, hydroxyl, organic, such | labels: organic compound, countable
 noun en 0 1: ethanol , | words: collectively, containing | labels: uncountable
 topics Alcoholic beverages, Alcoholism
+= alcoholic
+sound en 0 /ˌæl.kəˈhɒl.ɪk/ | RP
+sound en 0 /ˌæl.kəˈhɔ.lɪk/ | GA
+sound en 0 /ˌæl.kəˈhɑ.lɪk/ | cot-caught
+noun en 0 1: person | words: addict, addicted, alcohol, is | opposite: teetotaler | last: 2000
+noun en 0 1: one who | words: abuse, abuses, alcohol
+adjective en 0 1: of or pertaining to alcohol | words: pertain | opposite: nonalcoholic
+adjective en 0 1: having more than trace amount of alcohol in | words: contents | last: 2000
+adjective en 0 1: of pertaining to or affected by alcoholism
+topics Alcoholism, Drinking, People
 = alert
 sound en 0 /əˈlɜːt/ | RP
 sound en 0 /əˈlɝt/ | 
@@ -746,6 +848,17 @@ sound en 0 /ˈɔl.so/ | Scotland
 sound en 0 /ˈɔːl.soː/ | Wales, non-toe-tow
 adverb en 0 1: in addition; besides; as well; further | words: as well, in addition, too | labels: conjunctive, focus | last: 2000
 conjunction en 0 1:  | words: addition, and, in addition | labels: focus
+= aluminium
+sound en 0 /ˌæl.(j)ʊˈmɪn.i.əm/ | 
+sound en 0 /ˌæl.(j)ʊˈmɪn.jəm/ | 
+sound en 0 /ˌæl.(j)uˈmɪn.i.əm/ | 
+sound en 0 /ˌæl.(j)uˈmɪn.jəm/ | 
+sound en 0 /əˈluːmɪnəm/ | 
+sound en 0 /ˌɛl.(j)ɘˈmɘn.jɘm/ | 
+noun en 0 1: light , | words: 13, al, atomic, atomic number, bauxite, chemical, element, extracted, metal, silvery, symbol | labels: chemistry | last: 2000
+noun en 0 2: atom | words: element | labels: countable, chemistry
+noun en 0 1: partially or | words: machinery, made, wholly | labels: slang
+topics Aluminium
 = always
 sound en 0 /ˈɔːl.weɪz/ | RP
 sound en 0 /ˈɔː.weɪz/ | RP
@@ -800,10 +913,42 @@ noun en 0 1: vehicle | words: can, land, operate, water
 topics Amphibians
 = amphibians
 noun en 0 1:  | of: amphibian | form: PLURAL
+= amphibious
+sound en 0 /æmˈfɪbi.əs/ | RP, GA, AU
+sound en 0 /amˈfɪbɪjəs/ | SSB
+sound en 0 /ɛmˈfəbi.əs/ | NZ
+sound en 0 /amˈfɪbe.əs/ | Scotland
+adjective en 0 1: capable of functioning on land or in water | same: amphibic | last: 1898
+adjective en 0 1: occurring on land and water
+adjective en 0 1: ambidextrous | labels: sports, humorous | last: 2000
 = amuse
 sound en 0 /əˈmjuːz/ | 
 verb en 0 1: entertain; stir | words: emotions, manner, occupy, pleasant, pleasing | labels: transitive | last: 1786
 verb en 0 1: to cause laughter or amusement; to be funny | labels: transitive
+= amygdalin
+noun en 0 1: glycoside | words: almond, almonds, benzaldehyde, bitter, cyanide, found, fruit, hydrogen, hydrogen cyanide, kernel, kernels | labels: uncountable, biochemistry
+= ancestor
+sound en 0 /ˈæn.sɛs.tɚ/ | GA
+sound en 0 /ˈæn.sɛs.tə/ | RP
+noun en 0 1: one from whom a person is descended ,; progenitor; forefather; forebear | words: distance, father, mother, s, side, time, whether | opposite: afterbear, descendant | same: forebear, fore-elder, forefather | last: 2000
+noun en 0 1: type; progenitor | words: earlier | last: 2000
+noun en 0 1: one from whom an estate has descended; correlative | words: heir, —the | labels: legal
+noun en 0 1: one who | words: former, function, had, role, same, times | labels: figuratively | same: predecessor | last: 2000
+noun en 0 1: word | words: language, origin, phrase, serves, term | labels: linguistics | same: origin, reflex, source
+verb en 0 1: to be ancestor of | labels: transitive | last: 2000
+topics Biology
+= ancient
+sound en 0 /ˈeɪn.ʃənt/ | 
+sound en 0 /ˈeɪn.t͡ʃənt/ | 
+sound en 0 /ˈeɪŋk.ʃənt/ | 
+sound en 0 /ˈæn.(t)ʃənt/ | dialectal, obsolete
+adjective en 1 1: having lasted from remote period; having been of long duration; of great age very old | words: last | opposite: modern | last: 1749
+adjective en 1 1: existent or occurring in time long past usually; belonging to or associated with antiquity; old as opposed to modern | words: ages, occur, remote | last: 2000
+adjective en 1 1: relating to antiquity as primarily European historical period; time before Middle Ages | words: middle ages | labels: history
+noun en 1 1: person | words: is, old, very
+noun en 1 1: person | words: lived, times | last: 1981
+noun en 1 1: of Court or | words: chancery, inns, members, senior | labels: UK, legal
+topics People, Time
 = angry
 sound en 0 /ˈæŋ.ɡɹi/ | GA, RP
 sound en 0 [ˈɛŋ-] | GA, ae-raising
@@ -856,6 +1001,27 @@ adjective en 0 1: having referent is considered alive | words: also, animal, dei
 adjective en 0 1: inflected to agree with animate noun or pronoun | labels: grammar | opposite: inanimate
 verb en 0 1: impart | words: appearance, motion | labels: transitive | opposite: halt, stop, stay | same: get going, impel
 verb en 0 1: to give spirit or vigour | words: enliven, inspirit, stimulate | labels: transitive | same: enliven, vitalise
+= ankle
+sound en 0 /ˈæŋ.kəl/ | RP
+sound en 0 [ˈæŋ.kʰəl] | RP
+sound en 0 [ˈæŋ.kʰl̩] | RP
+sound en 0 /ˈaŋ.kəl/ | SSB, Northern England, Wales
+sound en 0 [ˈaŋ.kʰəl] | SSB, Northern England, Wales
+sound en 0 [ˈaŋ.kʰl̩] | SSB, Northern England, Wales
+sound en 0 /ˈaŋ.kəl/ | Scotland
+sound en 0 [ˈäŋ.kʰəl] | Scotland
+sound en 0 [ˈäŋ.kʰl̩] | Scotland
+sound en 0 /ˈeɪ̯ŋ.kəl/ | US, CA, æ-tensing
+sound en 0 [ˈeɪ̯ŋ.kʰəl] | US, CA, æ-tensing
+sound en 0 [ˈeɪ̯ŋ.kʰl̩] | US, CA, æ-tensing
+sound en 0 [ˈɛ̃ŋ-] | US, CA, æ-tensing
+sound en 0 /ˈɛŋ.kəl/ | NZ
+sound en 0 [ˈɛŋ.kʰəl] | NZ
+sound en 0 [ˈɛŋ.kʰl̩] | NZ
+noun en 0 1: joint; foot and | words: connects, contain, leg, lowermost, portion, skeletal, uppermost
+verb en 0 1: walk | labels: slang, ambitransitive | last: 2000
+verb en 0 1: cyclically | words: amount, angle, applied, foot, maximize, pedal, pedaling, revolution, work | labels: cycling
+topics Body parts
 = announce
 sound en 0 /əˈnaʊns/ | 
 sound en 0 /əˈnaʊn(t)s/ | 
@@ -931,6 +1097,18 @@ sound en 0 /ˌɛn.iˈmoə/ | non-rhotic, non-horse-hoarse
 sound en 0 /ˌæ.niˈmoːɹ/ | Ireland
 sound en 0 /ˌæ.niˈmɔːɹ/ | Ireland
 adverb en 0 1:  | labels: especially, US | of: any more
+= ape
+sound en 0 /eɪp/ | 
+noun en 1 1: primates , | words: distinguished, generally, having, hominoidea, larger, monkey, monkeys, primate, superfamily, tail
+noun en 1 1: any of the superfamily | words: exclusion, hominoidea, human, humans, member
+noun en 1 1: unsophisticated person | words: behaves, especially, irrationally, manner, uncivilised, unintelligent | labels: derogatory
+noun en 1 2: black person | labels: derogatory, highly, offensive, ethnic slur | last: 2000
+noun en 1 1: one who; imitator | words: apes, foolish
+noun en 1 1: person | words: especially, invests, meme, meme stock, r, stock, subreddit, subreddits, such, uses, wallstreetbets | labels: internet slang, Reddit | last: 2000
+verb en 1 1: behave | labels: intransitive
+verb en 1 1: imitate | words: mimic, particularly, poorly | labels: transitive | last: 2000
+adjective en 2 1: wild; crazy | labels: slang | last: 2000
+topics People, Primates
 = apparatus
 sound en 0 /ˌæp.əˈɹeɪ.təs/ | 
 sound en 0 /ˌæp.əˈɹæt.əs/ | 
@@ -1145,6 +1323,15 @@ noun en 0 1: open space , | words: access, basement, giving, ground, house, leve
 noun en 0 1: box; area | words: penalty, penalty area, penalty box | labels: soccer | last: 2000
 noun en 0 1: genitals | labels: slang
 topics Architecture, Genitalia, Physical quantities
+= arid
+sound en 0 /ˈæɹɪd/ | RP
+sound en 0 /ˈaɹɪd/ | SSB
+sound en 0 /ˈæɹɪd/ | US, nMmmm
+sound en 0 /ˈɛɚɪd/ | US, Mmmm
+sound en 0 /ˈaɾɪd/ | Scotland, Wales
+adjective en 0 1: very dry | opposite: wet, drenched, damp, moist
+adjective en 0 1: describing very dry climate; typically defined as less than 25 cm or | words: 10, annually, inches, rainfall | opposite: rainforest, humid | same: xeric | last: 2000
+adjective en 0 1: of value | labels: figurative | opposite: valuable, costly, precious
 = arise
 sound en 0 /əˈɹaɪz/ | RP, GA, CA
 sound en 0 /əˈɹɑez/ | AU
@@ -1152,6 +1339,45 @@ sound en 0 [əˈɹɑe̯z] | NZ
 verb en 0 1: to come up from | words: come up, higher, lower, position | with: kneeling, posture | labels: intransitive | same: rise, spring, stand up
 verb en 0 1: to come up from one's; to get up | words: bed, come up, get up, place, repose, s | with: early | labels: intransitive | same: awaken
 verb en 0 1: to come into action ,; to become operative , sensible | words: act, begin, being, notice, part, present, spring up, up, visible | labels: intransitive | last: 1961
+= arm
+sound en 0 /ɑːm/ | 
+sound en 0 /ɑɹm/ | 
+sound en 0 /ɐːm/ | 
+noun en 1 1: appendage , | words: hand, human, including, portion, shoulder, sometimes, upper, wrist | labels: anatomy | last: 1991
+noun en 1 1: limb , | words: elbow, extended, portion, shoulder, upper | labels: anatomy
+noun en 1 1: limb , | words: animal, invertebrate, locomotive, organ, prehensile | last: 2000
+noun en 1 1: part | words: clothing, covers, piece | same: sleeve | last: 1970
+noun en 1 1: less part | words: armchair, armrest, centre, compasses, crane, extend, extending, long, main, more, narrow, object, pair, pair of compasses, rigid, spectacles, such | last: 2000
+noun en 1 1: bay or | words: body, inlet, main, off, water | labels: geography
+noun en 1 1: branch | words: organization | last: 2000
+noun en 1 1: power; might; strength; support | labels: figurative
+noun en 1 1: pitcher | labels: baseball, slang
+noun en 1 1: parts | words: chromosome | labels: genetics
+noun en 1 1: group | words: medical, patients, trial
+noun en 1 1: rolled | words: cylinder, dagga, leaves, paper, quantity, thick, up | labels: South Africa, slang | last: 2000
+noun en 3 1: weapon | labels: usually used in the plural
+noun en 3 1: bearings or | words: bearing, heraldic, insignia | labels: in the plural
+verb en 3 1: supply | words: armour, especially, later, weapon, weapons | labels: transitive
+verb en 3 1: supply; furnish; equip | words: authority, capability, equipment, knowledge, needed, particular, task, tool | labels: transitive, figurative | last: 2000
+verb en 3 1: prepare (tool); activate | words: action, system, weapon | labels: transitive
+verb en 3 1: to become prepared for action; activate | words: system, tool, weapon | labels: intransitive, of a tool, weapon, or system | last: 2000
+verb en 3 1: cover | words: add, efficiency, force, furnish, plate, security, strength, whatever, will | labels: transitive
+verb en 3 1: to take up weapons; arm | words: oneself, take up, weapon | labels: intransitive
+verb en 3 1: fit | words: armature, magnet | labels: transitive
+topics Limbs, Poverty
+= army
+sound en 0 /ˈɑː.mi/ | 
+sound en 0 /ˈɑɹ.mi/ | 
+sound en 0 /ˈɐː.mi(ː)/ | 
+noun en 0 1: force , | words: air, concerned, ground, highly, large, mainly, military, naval, operations, organized, rather | last: 1970
+noun en 0 2: absolutely | words: armed, armed forces, branch, entire, forces, used
+noun en 0 2: military , | words: contingent, divisions, e, g, large, tactical, vast, very, within | labels: often capitalized
+noun en 0 1: agency | words: charge, governmental, s, state
+noun en 0 1: large group | words: people, purpose, same, toward, working | labels: figuratively | last: 2000
+noun en 0 1: large group | words: animal, caterpillar, caterpillars, especially, insect, insects, purpose, same, social, toward, working | labels: collective, figurative
+noun en 0 1: multitude | labels: figuratively
+noun en 0 1: military | words: whole
+topics Collectives, Military
 = around
 sound en 0 /əˈɹaʊnd/ | RP, GA, CA
 sound en 0 /əˈɹuːnd/ | Northumbrian
@@ -1434,6 +1660,12 @@ verb en 0 1: to take on position | words: duty, form, take on | with: room, temp
 verb en 0 1: adopt; claim; arrogate | words: feigned, manner, quality, right | with: room, temperature, mantle, position, assumed, air
 verb en 0 1: receive (person) | words: adopt | with: room, temperature, mantle, position
 verb en 0 1: adopt (idea) | words: cause | with: room, temperature, mantle, position
+= asteroid
+sound en 0 /ˈæst(ə)ɹɔɪd/ | 
+noun en 1 1: object | words: comet, dwarf, dwarf planet, has, irregular, is, larger, meteoroid, naturally, not, occurring, often, orbits, planet, shape, smaller, solid, star | labels: astronomy
+noun en 1 1: in the Solar System , such a body | words: jupiter, orbit, orbits, solar system, within | labels: astronomy | last: 2000
+noun en 2 1: any of the class; starfish | words: asteroidea, member, taxonomic | labels: zoology
+topics Asteroids, Echinoderms
 = athlete
 sound en 0 /ˈæθ.liːt/ | RP
 sound en 0 /ˈæθ.lit/ | GA, Canada
@@ -1458,6 +1690,24 @@ noun en 0 1: mood | words: apparent, environment, felt | labels: figurative | sa
 noun en 0 1: unit | words: 101325, approximately, atm, atmospheric, atmospheric pressure, equal, level, measurement, pa, pressure, sea, sea level, symbol
 noun en 0 1: extras | words: extra, lines, scene, spoken | labels: film, television, uncountable
 topics Atmosphere, Nature, Planetology, Units of measure
+= atom
+sound en 0 /ˈætəm/ | RP, GA, CA, AU
+sound en 0 [ˈæɾm̩] | GA
+sound en 0 [ˈæɾəm] | GA
+sound en 0 /ˈatəm/ | SSB, Northern England, Scotland, Wales
+sound en 0 /ˈɛtəm/ | NZ
+noun en 0 1: amount of matter | words: chemical, chemical element, consist, electrons, element, identity, known, now, nucleus, possible, retains, smallest, still, surrounded | labels: chemistry, physics | last: 2000
+noun en 0 1: particle | words: component, greek, hypothetical, indivisible, matter, philosopher, philosophers, posited, ultimate | labels: history of science | last: 2000
+noun en 0 1: smallest , | words: constituent, indivisible, part, unit | labels: now generally regarded, figuratively | last: 2000
+noun en 0 1: in logical atomism , a fundamental fact that | words: broken, cannot, down, further, logical atomism | labels: philosophy
+noun en 0 1: mote | words: dust, sunbeam | last: 2000
+noun en 0 1: small amount; whit | words: very | same: particle, speck | last: 2000
+noun en 0 1: number; value | words: individual, lisp, list, opposed, scalar, symbol | labels: programming, Lisp | last: 2000
+noun en 0 1: corresponding to | words: identifier, integer, particular, string, underlyingly | labels: programming, Microsoft Windows
+noun en 0 1: corresponding to | words: identifier, integer, particular, property, underlyingly, window | labels: programming, X Window System
+noun en 0 1: member of a set | words: assuming, element, has, least, non-zero, only, ordered, partially, partially ordered set, poset | labels: mathematics | opposite: coatom | last: 2000
+noun en 0 1: element; urelement | words: is, not, set | labels: mathematics, set theory | last: 2000
+noun en 0 1: division | words: age, eleven-year-olds, group, hockey, nine- | labels: Canada, usually attributive
 = atomic
 sound en 0 /əˈtɒm.ɪk/ | 
 sound en 0 /əˈtɑː.mɪk/ | 
@@ -1601,6 +1851,28 @@ sound en 0 /ɑˈθɛn.tɪ.keɪt/ | cot-caught
 verb en 1 1: render; to give authority to , | words: attestation, authentic, credit, entitle, formalities, formality, law, proof, required, sufficient | labels: transitive
 verb en 1 1: prove; determine | words: authentic, real, true | labels: transitive
 adjective en 2 1:  | of: authentic
+= authority
+sound en 0 /ɔːˈθɒɹəti/ | UK
+sound en 0 /ɔːˈθɒɹɪti/ | UK
+sound en 0 /əˈθɔɹədi/ | US
+sound en 0 /əˈθɔɹəti/ | US
+sound en 0 [əˈθɔɹəɾi] | US
+sound en 0 /əˈθɔɹti/ | US
+sound en 0 [əˈθɔɹɾi] | US
+sound en 0 /əˈθɑɹəti/ | US
+sound en 0 [əˈθɑɹəɾi] | US
+sound en 0 /əˈθɑɹti/ | US
+sound en 0 [əˈθɑɹɾi] | US
+sound en 0 /ɒːˈtɒɹɪti/ | obsolete
+sound en 0 /ɔˈt̪hɔ.rɪ.ʈi/ | North India
+sound en 0 /əˈt̪ɔ.rɪ.ʈi/ | South India
+noun en 0 1: power or; power or | words: enforce, having, impose, obligation, orders, position, right, rules, such | labels: uncountable | opposite: impotence, powerlessness | same: command, rulership, sovereignty, control | last: 2000
+noun en 0 1: persons; police or | words: collectively, enforcement, law, law enforcement, occupy, official, plural, positions, power, regarded | labels: plural | last: 2000
+noun en 0 1: reliable , | words: definitive, information, source, subject | labels: countable | last: 1961
+noun en 0 1: status; claim to | words: expertise, information, mastery, reputation, source, such, trustworthy | labels: uncountable | same: gravitas, cred | last: 1918
+noun en 0 1: permission; authorisation to | words: act, authorization, behalf, capacity, entity, official, ruling | labels: uncountable | same: jurisdiction, leave, sanction | last: 1964
+noun en 0 1: agency | words: activity, benefit, government-owned, public, revenue-generating, runs | labels: countable
+topics Collectives
 = autumn
 sound en 0 /ˈɔːtəm/ | RP
 sound en 0 /ˈɔtəm/ | GA
@@ -1716,3 +1988,18 @@ adjective en 0 1: prone to particular temptation | labels: especially, Ireland, 
 adverb en 0 1: awfully; dreadfully; terribly | last: 1933
 adverb en 0 1: very , extremely | labels: US, Canada | last: 1889
 topics Fear
+= axial
+sound en 0 /ˈæk.sɪ.əl/ | UK
+sound en 0 /ˈæk.si.əl/ | GenAm
+adjective en 0 1: relating to , resembling , or situated on | words: axis | last: 1965
+adjective en 0 1: belonging to axis of body or to axis | words: appendage, organ | labels: anatomy | last: 2000
+adjective en 0 1: in same direction as axis parallel to axis | labels: botany
+adjective en 0 1: oriented parallel to axis running through centre of; see Axial bond | words: cyclohexane, equatorial, opposed, ring | labels: physical chemistry, organic chemistry
+noun en 0 1: feather | words: appears, birds, flight, flight feather, primaries, primary, secondaries, secondary | labels: ornithology
+noun en 0 1: parallel to | words: plane, surface, tooth | labels: dentistry
+topics Shapes
+= axle
+sound en 0 /ˈæksəl/ | 
+noun en 2 1: pin or | words: revolve, revolves, spindle, wheel
+noun en 2 1: bar or; axletree | words: car, carriage, connecting, opposite, shaft, transverse, wheels
+topics Vehicles

@@ -1,3 +1,22 @@
+= kangaroo
+sound en 0 /ˌkæːŋ.ɡəˈɹʉː/ | AU
+sound en 0 /ˌkæŋ.ɡəˈɹuː/ | RP
+sound en 0 /ˌkaŋ.ɡəˈɹʉw/ | SSB
+sound en 0 /ˌkæŋ.ɡəˈɹu/ | US
+sound en 0 /ˌkeɪŋ.ɡəˈɹu/ | US
+sound en 0 /ˌkɛŋ.ɡəˈɹʉː/ | NZ
+sound en 0 /ˌkaŋ.ɡəˈɾuː/ | Wales
+sound en 0 /ˌkaŋ.ɡəˈɾʉ/ | Scotland
+sound en 0 /ˌkaŋ.ɡəˈɻʉ/ | NI
+noun en 0 1: mammals , | words: adapted, balance, certain, characterised, family, feet, head, hind, large, leaping, legs, long, macropodidae, mammal, marsupial, members, muscular, powerful, small, tail | same: roo | last: 2000
+noun en 0 1: mammals , | words: certain, dendrolagus, marsupial, potoroidae, rat, rat kangaroo, spp, such, tree, tree kangaroo | labels: with qualifying word
+noun en 0 1: jacket | words: fleece, front, hood, hooded, kangaroo jacket, material, pocket, usually | labels: Canada, attributive
+verb en 0 1: practice; hold | words: against, care, infant, kangaroo care, premature, skin
+verb en 0 1: hunt | words: kangaroos | labels: intransitive
+verb en 0 1: move | labels: intransitive
+adjective en 0 1: of or relating to Australia | last: 2000
+adjective en 0 1: characterized by rapidly jumping prices in securities markets | words: are, bear, belief, bull, contrast, unstable | labels: finance, investments
+topics Macropods, Australia
 = keep
 sound en 0 /kiːp/ | 
 sound en 0 [kiːp] | RP
@@ -28,6 +47,105 @@ verb en 1 1: observe; adhere; fulfill; swerve | words: not, violate | labels: tr
 noun en 2 1: food; support , | words: alive, healthy, maintenance, money, required, s
 noun en 2 1: state; hence ,; case | words: being, condition, kept, resulting
 noun en 2 1: cap | words: box, holding, journal, place, such | labels: engineering
+= keratin
+sound en 0 /ˈkɛɹətɪn/ | RP, GA, CA
+sound en 0 /ˈkeɹətən/ | AU, NZ
+noun en 0 1: tough , | words: component, containing, hair, insoluble, is, layer, nail, nails, outermost, principal, protein, skin, sulfur, sulfur-containing | labels: protein
+= kernel
+sound en 0 /ˈkɜː.nəl/ | UK
+sound en 0 /ˈkɝ.nəl/ | US
+noun en 0 1: core , | words: center, essence, object, system | same: crux, gist
+noun en 0 1: part | words: been, central, edible, especially, hard, has, nut, once, removed, shell, usually | labels: botany
+noun en 0 1: single | words: corn, especially, grain, seed, wheat | labels: botany
+noun en 0 1: stone | words: certain, fruits, peach, peaches, plum, plums, such | labels: botany, US
+noun en 0 1: small mass; nucleus; concretion or | words: around, concreted, flesh, hard, is, lump, matter
+noun en 0 1: part | words: central, communication, components, computer, hardware, manages, operating, operating system, resource, resources, s, software, system, systems | labels: computing | opposite: userland
+noun en 0 1: engine | words: complex, core, software, system | labels: computing
+noun en 0 1: input to | words: algorithm, has, kernelization, simplified, undergone | labels: programming
+noun en 0 1: function | words: define, integral, integral transform, transform, used | labels: calculus
+noun en 0 1: set; y iff | words: are, domain, element, elements, equiv, equivalence, equivalence relation, f, function, map, mapped, pairs, relation, same, value, x | labels: mathematics, set theory, of a function f
+noun en 0 1: set | words: algebraic structure, are, domain, element, elements, f, identity, identity element, map, mapped, morphism | labels: mathematics, algebra, loosely, of a morphism f between algebraic structures
+noun en 0 2: set | words: 0, 1, additive, additive group, are, elements, g, group, group homomorphism, h, identity, mapped, multiplicative, multiplicative group, usually, written | labels: mathematics, group theory, of a group homomorphism f\colon G\to H between groups, algebra, loosely, of a morphism f between algebraic structures
+noun en 0 2: set | words: 0, additive, additive identity, are, elements, identity, mapped, r, ring, ring homomorphism, ring theory, s | labels: mathematics, ring theory, of a ring homomorphism f\colon R\to S between rings, algebra, loosely, of a morphism f between algebraic structures
+noun en 0 2: set | words: 0, additive, are, elements, identity, linear transformation, m, mapped, module, n, vector space | labels: mathematics, linear algebra, of a linear transformation f\colon M\to N between modules or vector spaces, algebra, loosely, of a morphism f between algebraic structures | opposite: support
+noun en 0 1: equalizer | words: category, denoted, f, ker, morphism, operatorname, x, y, zero morphism | labels: mathematics, category theory, of a morphism f: X\to Y in a category with zero morphisms
+noun en 0 2: source | words: denoted, f, ker, operatorname | labels: mathematics, category theory, of a morphism f: X\to Y in a category with zero morphisms
+noun en 0 1: set | words: 1, are, e, fully, fuzzy, fuzzy set, grade, included, is, members, membership | labels: mathematics, fuzzy set theory
+noun en 0 1: clitoris | words: human | labels: slang | last: 2000
+noun en 0 1: nucleus and | words: atom, electrons, excluding, valence | labels: chemistry | last: 1916
+noun en 0 1: seed ,; concept or | words: advice, comparable, context, development, distinct, doubt, essence, etc, exists, grain, grain of truth, growth, has, kernel of truth, larger, mental, mental model, metaphor, metaphorically, model, nugget, pearl, pearl of wisdom, potential, principle, propagation, same, such, truth, wisdom, within | labels: figurative | last: 2000
+noun en 0 1:  | words: pomology | labels: horticulture, agriculture, pomology, fossil only | of: seedling
+verb en 0 1: enclose | words: within | labels: transitive
+verb en 0 1: crenellate | labels: transitive
+topics Plant anatomy
+= key
+sound en 0 /kiː/ | 
+sound en 0 /ki/ | GA
+noun en 1 1: object | words: activate, close, deactivate, designed, especially, inserted, is, keyed, length, lock, matched, metal, narrow, open | labels: countable
+noun en 1 2: card or | words: electronically, fob, lock, open, signals | labels: countable | same: key fob, keycard
+noun en 1 2: piece of information to | words: decode, e, encode, g, message, messages, passphrase, password, used | labels: figurative, cryptography, countable
+noun en 1 2: access to | words: channel, irc, password, restricting | labels: internet, countable | last: 2000
+noun en 1 2: bump | words: drug, form, is, key bump, object, portion, powdered, recreational, similar, small, snorted | labels: slang, countable
+noun en 1 2: comparable to | words: analogously, driver, end, fixture, lock, matches, s, spanner, specialized, tools, various, wrench | labels: countable
+noun en 1 1: object | words: designed, fit, maintain, mechanism, orientation, relative, shaft, such, wheel | kinds: part, component
+noun en 1 2: pin | words: cotter, cotter pin | labels: machinery
+noun en 1 2: piece of wood | words: used, wedge | labels: architecture
+noun en 1 2: last board | words: down, floor, laid | labels: architecture
+noun en 1 2: keystone | labels: masonry
+noun en 1 2: that part of the plastering which is forced | words: holds, lath, laths, place, rest, through
+noun en 1 2: wedge , | words: bullhead, bullhead rail, cast-iron, chair, driven, keep, position, rail, securely, sideways, wooden | labels: rail transport
+noun en 1 1: step | words: crucial, requirement | labels: figurative | last: 2000
+noun en 1 2: idea | words: comprehensible, explains, justifies, observation, renders, theory | labels: by extension, figurative
+noun en 1 2: factor | words: deciding | labels: figurative
+noun en 1 1: relating to | words: guide, identifies, information, senses
+noun en 1 2: small symbols , | words: abbreviation, abbreviations, chart, especially, explain, guide, legend, map, symbol, terminology
+noun en 1 2: guide to | words: answers, correct, test, worksheet | same: answer key
+noun en 1 2: series; key | words: aims, allow, correctly, discriminate, discriminating, groups, identify, information, logical, logically, organize, organized, taxon, taxonomic, user | labels: biology
+noun en 1 2: value | words: container, entry, identifies, uniquely | labels: computing
+noun en 1 2: in a relational database , a field used | words: index, necessarily, not, relational database, table, unique | labels: databases
+noun en 1 1: relating to | words: device, features, modify, output, senses, set
+noun en 1 2: buttons | words: character, characters, computer, corresponding, keyboard, mostly, small, square, text, typewriter, usually | labels: computing
+noun en 1 2: in musical instruments , one of the valve | words: hole, instrument, lever, levers, notes, opening, select, such, used, woodwind | labels: music
+noun en 1 2: in instruments with a keyboard such as an | words: are, depressed, end, especially, exposed, front, levers, note, organ, particular, piano, produced, sound
+noun en 1 1: scale or | words: basis, composition, constituting, group, musical, pitches | labels: music | last: 1881
+noun en 1 2: note; keynote | words: lowest, scale | labels: music
+noun en 1 2: in musical theory , the total melodic and; tonality | words: exist, harmonic, ideal, major, minor, relations, scale, tones | labels: music
+noun en 1 2: in musical theory and notation , the tonality | words: centering, collectively, given, major, minor, scale, taken, tone, tones | labels: music
+noun en 1 2: in musical notation , a sign at the | words: head, indicating, staff | labels: music
+noun en 1 2: pitch or | words: general, sentence, tone, utterance | labels: figurative, music
+noun en 1 3: modification | words: advertisement, demographic, group, particular, target | labels: by extension, advertising, figurative, music | last: 1998
+noun en 1 1: senses | words: group, items, keyhole, keyring, keys, similarity, visual
+noun en 1 2: item of decor | words: shaped
+noun en 1 2: indehiscent ,; samara | words: ash, fruit, furnished, maple, one-seeded, such, wing | labels: botany | same: key-fruit
+noun en 1 2: lane | words: area, been, circle, formerly, free-throw, giving, having, hole, line, narrower, shape, skeleton, skeleton key, surrounding, together | labels: basketball
+noun en 1 2: card | words: deck, features, image, lenormand, thirty-third | labels: cartomancy
+noun en 1 1: senses to | words: colors, related
+noun en 1 2: tone | words: art, color, dark, generally, high, indicating, light, low, overall, painting, visual, visual art | labels: art
+noun en 1 2: black layer ,; see | words: also, cmyk, color, cyan, especially, ink, layers, magenta, relation, yellow | labels: print and film
+noun en 1 2: color | words: made, mask, masked, transparent | labels: computer graphics, television | last: 2000
+noun en 1 1: degree | words: ability, applied, glue, liquid, paint, retain, roughness, such, surface
+adjective en 1 1: indispensable supremely important | last: 2000
+adjective en 1 1: important salient | last: 2000
+verb en 1 1: fit | words: lock | with: off
+verb en 1 1: fit | words: assembly, maintain, mechanical, orientation, pieces | with: off
+verb en 1 1: mark | words: class, indicate, indicating, membership, symbol | with: off | last: 2000
+verb en 1 1: depress | words: radio telegraphy, telegraph, telegraphy | with: off | labels: telegraphy and radio telegraphy
+verb en 1 1: operate | words: radio, switch, transmitter, two-way | with: off | labels: radio
+verb en 1 1: enter (more) | words: information, keyboard, keypad, typing, usually | with: off | labels: computing
+verb en 1 1: vandalize (car) | words: etc, implement, scratch, scratching, such | with: off | labels: colloquial
+verb en 1 1: link | words: legend, might | with: off | last: 2000
+verb en 1 1: to be identified as | words: certain, taxon, using | with: off | labels: intransitive, biology, chiefly, taxonomy
+verb en 1 1: modify | words: advertisement, demographic, group, particular, target | with: off | labels: advertising, transitive | last: 1998
+verb en 1 1: attune; set; pitch | with: off
+verb en 1 1: fasten; fasten | words: firmly, keys, secure, tighten, wedges | with: off | last: 1744
+verb en 1 1: prepare (part place) | words: adding, forced, holds, is, laths, plaster, plastering, rest, through | with: off
+verb en 1 1: provide | words: arch, keystone | with: off | last: 1950
+verb en 1 1:  | with: off | of: chromakey | last: 2000
+noun en 2 1: small islands | words: island, string
+noun en 3 1: kilogram | words: drug, especially, recreational | labels: slang | same: kay | last: 2000
+noun en 4 1:  | of: quay
+noun en 5 1: player | words: defender, forward, key position, position, tall | labels: Australian rules football | last: 2000
+topics Typing keyboards, Buttons, Plant anatomy
 = kick
 sound en 0 /kɪk/ | 
 sound en 0 [kʰɪk] | 
@@ -199,6 +317,15 @@ verb en 1 1: promote | words: backwards, being, board, checkers, draughts, forwa
 verb en 1 1: dress | words: drag, drag king, perform | last: 2000
 noun en 2 1:  | of: qing
 topics Bedding, Dragonflies and damselflies, Heads of state, Male animals, Male people, Monarchy, Occupations, People, Stock characters
+= kingdom
+sound en 0 /ˈkɪŋdəm/ | RP, GA, AU
+sound en 0 /ˈkəŋdəm/ | NZ
+sound en 0 /ˈkɪnɡdəm/ | Northern England, Midlands, non-ng-coalescence
+sound en 0 [ˈkɪŋɡdəm] | Northern England, Midlands, non-ng-coalescence
+noun en 0 1: realm | words: actual, having, king, nominal, queen, sovereign | same: kingship | last: 2000
+noun en 0 1: realm , | words: conceptual, dominant, is, region, space, where | last: 2000
+noun en 0 1: rank; taxon | words: animal, classification, domain, e, g, organism, organisms, phylum, plant | labels: taxonomy | last: 2000
+topics Monarchy
 = kiss
 sound en 0 /kɪs/ | 
 sound en 0 [kʰɪs] | 
@@ -216,6 +343,29 @@ topics Love, Sex
 = kissed
 sound en 0 /kɪst/ | 
 verb en 0 1:  | of: kiss | form: PAST, PARTICIPLE
+= kit
+sound en 0 /kɪt/ | RP, GA, CA, AU
+sound en 0 /kət/ | NZ
+noun en 1 1: vessel , | words: circular, hooped, made, stave, staves, wooden
+noun en 1 1: especially; by extension , the contents of such a | words: basket, container, fish, holding, kind, made, measure, rushes, similar, straw, used, weight
+noun en 1 1: collection | words: carried, equipment, forming, items, knapsack, soldier
+noun en 1 1: collection | words: effects, especially, items, needed, packed, personal, purpose, specific, travelling, use, workman
+noun en 1 1: collection | words: assemble, buyer, parts, sold
+noun en 1 1: set | words: accessories, clothing, equipment, players, standard, worn | labels: UK, sports | last: 2000
+noun en 1 1: clothing | labels: UK, informal | last: 2000
+noun en 1 1: distribution , | words: full, opposed, patch, software, upgrade | labels: computing, informal
+noun en 1 1: set | words: abilities, character, chosen, playable, skills | labels: video games
+noun en 1 1: kit | words: drum, drum kit | labels: music
+verb en 1 1: assemble | words: collect, kits | labels: transitive
+verb en 1 1: equip | words: somebody | labels: transitive | same: kit out, kit up
+noun en 2 1: kitten | words: cat, young
+noun en 2 1: cat | words: general | labels: by extension | last: 1890
+noun en 2 1: fox | words: kit fox
+noun en 2 1: young fox
+noun en 2 1: animal | words: beaver, ferret, fur-bearing, rabbit, skunk, squirrel, such, undersized, weasel, young
+noun en 3 1:  | of: kit violin
+noun en 4 1: flock | words: domesticated, especially, flying, pigeon, pigeons, together, trained | labels: collective | last: 2000
+topics Baby animals, Mammals
 = kitchen
 sound en 0 /ˈkɪt͡ʃ(ɪ)n/ | RP
 sound en 0 /ˈkɪt͡ʃ(ə)n/ | GA

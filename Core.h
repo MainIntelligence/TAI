@@ -164,6 +164,9 @@
   X(rule, "rule", "") \
   X(running, "running", "") \
   X(saying, "saying", "") \
+  X(learning, "learning", "") \
+  X(reading, "reading", "") \
+  X(hearing, "hearing", "") \
   X(scaled, "scaled", "") \
   X(should, "should", "") \
   X(singular, "singular", "") \

@@ -1,0 +1,38 @@
+= deer
+says A deer is an even-toed ungulate mammal in the family Cervidae.
+= desert
+says A desert is an arid biome.
+says Some deserts expand.
+= desk
+says Desks come in many different sizes.
+= diamond
+says A diamond is a mineral made out of carbon atoms.
+says Fancies are diamonds of a different color.
+says Diamonds are very effective electrical insulators.
+= dog
+says Dogs eat both meat and vegetables.
+says A pup is a baby dog.
+says A puppy is a baby dog.
+= doll
+says A doll is a child's toy that looks like a baby or other human being.
+= donkey
+says A donkey is the tame animal that people use for transportation and other work.
+says Some donkeys have hybrid children with a common horse.
+says A mule is the child of a female horse and a male donkey.
+says A hinny is the child of a female donkey and a male horse.
+says Mules are more common.
+= door
+says A door is found in houses and other buildings.
+= dress
+says A dress is one of the basic styles of female clothing.
+says A dress is a garment of a skirt with an attached bodice.
+= drum
+says A drum is a musical instrument.
+says A drum kit or drum set is a collection of drums and cymbals.
+= duck
+says Ducks are birds in the family Anatidae.
+says Ducks are not a monophyletic group.
+says A duckling is a baby duck.
+says Most ducks are aquatic birds.
+says Many ducks are migratory.
+says Some ducks are kept as pets.

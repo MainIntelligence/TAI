@@ -2201,6 +2201,10 @@ struct World {
       else { break; }
     }
     if (!IsApp(x)) { return 0; }
+    if (IsApp(x, 2) && IsPreposition(NodeOf(Head(x))) && !said && IsApp(Arg(x, 1)) && !HeadIs(Arg(x, 1), "PRESENT")) {  //boats are often made of metal: most boats are
+      const uint32_t q = Quantified(Present(Arg(x, 1)));
+      return HeadIs(q, "PRESENT") && Arity(q) == 1 ? Present(MkApp(Head(x), {Arg(q, 1), Arg(x, 2)})) : 0;
+    }
     std::string h = tree.Name(NodeOf(Head(x)));
     uint32_t k = 0, y = 0;
     if (h == "being" && Arity(x) == 2) {
@@ -2236,24 +2240,28 @@ struct World {
       if ((NodeOf(Head(c))) == CORE(being) && Arity(c) == 2) { y = KindWord(Arg(c, 2)); }
       else if (IsVerb(Head(c))) { return SharedDoes(c, k, sh); }
     } else if (IsVerb(Head(x)) && Arity(x) >= 1) {  //some dogs bite, a dog never flies, every car has wheels
-      uint32_t sub = Arg(x, 1);
+      const bool done = Arity(x) >= 2 && Name(Arg(x, 1)) == "_";  //houses are usually built: most houses are
+      uint32_t sub = Arg(x, done ? 2 : 1);
       if (!IsApp(sub)) { return 0; }
       Share w;
       if (Arity(sub) == 1 && ShareOf(Head(sub), w)) { sh = said ? Share{std::min(sh.lo, w.lo), std::min(sh.hi, w.hi)} : w; said = true; sub = Arg(sub, 1); }
       else if (!(Arity(sub) == 1 && Definiteness(Head(sub)) == 'i') && !HeadIs(sub, "PLURAL")) { return 0; }  //the dog: not a kind
       k = KindWord(sub);
       if (!said || !k || IsPronoun(NodeOf(k))) { return 0; }
-      return SharedDoes(x, k, sh);
+      return SharedDoes(x, k, sh, done ? 2 : 1);
     }
     if (!said || !k || !y) { return 0; }
     return SharedClaim(k, y, sh);
   }
 
   //Clause c (its subject the kind k) said with share: a(k) for all, Q(PLURAL(k)) for some, the negated some for none
-  static uint32_t SharedDoes(uint32_t c, uint32_t k, Share sh) {
+  //at: where in c the kind is: 1 who does it, 2 what it's done to
+  static uint32_t SharedDoes(uint32_t c, uint32_t k, Share sh, int at = 1) {
     uint32_t pl = MkTag("PLURAL");
     uint32_t sub = sh.All() ? MkApp(W(CORE(a)), {k}) : MkApp(sh.None() ? W(CORE(some)) : ShareWord(sh), {MkApp(pl, {k})});
-    uint32_t t = Present(DoneBy(c, sub));
+    uint32_t t = 0;
+    if (at == 1) { t = Present(DoneBy(c, sub)); }
+    else { Term x = T(c); std::vector<uint32_t> as(x.args.begin() + 1, x.args.end()); as[at - 1] = sub; t = Present(MkApp(x.args[0], as)); }
     return sh.None() ? Negated(t) : t;
   }
 
@@ -6995,6 +7003,7 @@ struct World {
     if (HeadIs(pos, "PRESENT") && std::ranges::any_of(facts, [&](const Fact& f) { return f.term == pos && f.ask; })) { return DontKnow(); }  //he said he's hungry, and that he isn't (CHANGING)
     if (Outgrown(pos)) { return neg ? SayYes(Negated(t)) : SayNo(Negated(t)); }  //the ducks said he was ugly; he was a beautiful swan
     if (HeadIs(pos, "PRESENT") && std::ranges::none_of(facts, [&](const Fact& f) { return f.term == pos && f.Heard(); }) && Degreed(pos) < 0) { return MkApp(neg ? W(CORE(yes)) : W(CORE(no_interjection)), {Negated(t)}); }  //told it's cold since: not hot now (OPPOSITES)
+    if (sr.Believed() && !neg) { for (const Fact& f : facts) { if (f.term == pos && Usual(f)) { return Probably(t); } } }  //almost all birds fly, and penguins are known not to
     if (sr.Believed()) { return SayYes(neg ? Negated(t) : t); }  //does Tweety not fly? Yes, Tweety does not fly
     if (sr.Doubted()) { return SayNo(neg ? t : Negated(t)); }  //No, Tweety flies
     //if (!neg && !Told(pos)) { if (uint32_t d = ByDefault(pos, t)) { return d; } }  //replaced by concluded facts (REASONS)
@@ -7208,13 +7217,15 @@ struct World {
   }
 
   //A kind's conclusion (REASONS: a sparrow has wings, birds with wings fly), answered as one about a referent
+  //Believed only by rules that have exceptions (almost all birds fly): probably so, however many follow it
+  static bool Usual(const Fact& f) { return !f.Heard() && !f.why.empty() && std::ranges::none_of(f.why, [](const Reason& r) { return r.own || r.Strict(); }); }
   uint32_t Concluded(uint32_t pos) {
     pos = Learned(pos);
     for (const Fact& f : facts) {
       if (f.term != pos || f.why.empty()) { continue; }
       std::vector<bool> said(ents.size(), true);
       uint32_t t = Speakable(pos, said);
-      if (f.sure.Believed()) { return SayYes(t); }
+      if (f.sure.Believed()) { return Usual(f) ? Probably(t) : SayYes(t); }
       if (f.sure.Doubted()) { return SayNo(Negated(t)); }
       if (f.reasoned > 0) { return Probably(t); }
     }
@@ -7318,7 +7329,7 @@ struct World {
           if (r.rule) { parts.push_back(r.rule); }
           if (parts.empty()) { continue; }
           uint32_t base = neg ? Negated(as) : as;
-          uint32_t head = f.sure.Believed() || f.sure.Doubted() ? base : Probably(base);
+          uint32_t head = (f.sure.Believed() && !Usual(f)) || f.sure.Doubted() ? base : Probably(base);
           return MkApp(because, {head, reasons(parts)});
         }
       }
@@ -7368,6 +7379,7 @@ struct World {
     bool neg = false;
     uint32_t pos = Positive(t, neg);
     Statement st = Parts(Arg(pos, 1));
+    if (st.share.All() && Quantified(pos)) { return AnswerFact(pos); }  //are most houses built by people?: what it's done to, no share of a kind's doings
     if (st.share.All()) { return Answer(MkApp(MkTag("QUESTION"), {pos})); }
     uint32_t k = st.kind ? NodeOf(st.kind) : 0, y = st.cls && !st.key ? NodeOf(st.cls) : 0;
     if (!k || !IsNoun(k) || (!y && !st.val) || (y && !IsNoun(y) && !AdjFeature(y))) { return DontKnow(); }
@@ -7409,6 +7421,27 @@ struct World {
     return from == k ? SharedClaim(st.kind, st.cls, l->share) : DontKnow();
   }
 
+  //Something of kinds that's no slot or class of theirs, just as it was told: do dogs sleep in houses? 0: it isn't of kinds
+  static uint32_t Unshared(uint32_t t) {  //most houses: houses
+    if (!IsApp(t)) { return t; }
+    Share sh;
+    if (IsApp(t, 1) && ShareOf(Head(t), sh)) { return Arg(t, 1); }
+    std::vector<uint32_t> as;
+    for (uint32_t i = 1; i <= Arity(t); i++) { as.push_back(Unshared(Arg(t, i))); }
+    return MkApp(Head(t), as);
+  }
+  uint32_t AsTold(uint32_t t) {
+    if (HasWh(t)) { return 0; }
+    bool neg = false;
+    const uint32_t in = InKinds(t), k = in ? Positive(Atoms(in)[0], neg) : 0;
+    for (const Fact& f : facts) {
+      if (!k || f.term != k) { continue; }
+      if (!f.sure.Believed() && !f.sure.Doubted()) { return DontKnow(); }
+      return f.sure.Believed() != neg ? SayYes(t) : SayNo(Denied(t));
+    }
+    for (const Fact& f : facts) { if (k && f.generic && f.sure.Believed() && f.term != k && Unshared(f.term) == k) { return f.term; } }  //are houses built of wood? Most houses are
+    return k ? DontKnow() : 0;
+  }
   //The answer to a question (QUESTION(...) in normal form), 0 if it isn't one it can answer yet
   uint32_t Answer(uint32_t q) {
     q = AsNow(q);
@@ -7426,7 +7459,7 @@ struct World {
     if (!HeadIs(x.args[1], "PRESENT")) { return 0; }
     uint32_t c = Arg(x.args[1], 1);
     Statement st = Parts(c);
-    if (!st.kind || (!st.cls && !st.key)) { return 0; }
+    if (!st.kind || (!st.cls && !st.key)) { return AsTold(x.args[1]); }
     uint32_t k = NodeOf(st.kind);
     if (!k || !IsNoun(k)) { return DontKnow(); }  //zorp*: a word it doesn't know
     if (st.key == CORE(behavior) && IsWhat(st.val)) { return Behaviors(k); }  //what does a dog do?
@@ -7443,6 +7476,11 @@ struct World {
       uint32_t p = tree.nodes[k].parent;
       while (Unnamed(p)) { p = tree.nodes[p].parent; }  //a crow is a bird (the unnamed kind of birds it's in has no word: ABSTRACTION)
       return p && IsNoun(p) && p != CORE(thing) ? Present(Put(c, AKind(p))) : DontKnow();
+    }
+    if (const uint32_t base = st.cls ? BaseNamed(NodeOf(st.cls)) : 0; base && !ClassLink(k, NodeOf(st.cls))) {  //is a stone physical? as is a stone a physical thing
+      Statement as = st;
+      as.cls = NodeWord(base);
+      if (const uint32_t a = AnswerKind(c, as, k); a != DontKnow()) { return a; }
     }
     //if (uint32_t y = AdjClass(NodeOf(st.cls))) { return AnswerClass(c, st, k, y); }  //is a wolf carnivorous?
     if (uint32_t y = st.cls && FeatureClass(NodeOf(st.cls)) ? NodeOf(st.cls) : 0) { return AnswerFeature(c, st, k, y); }  //is a wolf carnivorous? is a seal a barker? (FEATURES)
@@ -7511,6 +7549,12 @@ struct World {
     return AnswerClass(c, st, k, y);
   }
   //Is a hammer a tool? By where they are in the tree, else as likely as they are alike
+  //The base an adjective names: physical, of a physical thing; 0 if none
+  static uint32_t BaseNamed(uint32_t adj) {
+    if (!adj || !IsAdjective(adj)) { return 0; }
+    for (uint32_t s : tree.SensesOf(tree.Name(adj) + " " + tree.Name(CORE(thing)))) { if (const uint32_t n = tree.senses[s].node; IsNoun(n) && tree.IsBase(n)) { return n; } }
+    return 0;
+  }
   uint32_t AnswerKind(uint32_t c, const Statement& st, uint32_t k) {
     uint32_t y = NodeOf(st.cls);
     if (!y || !IsNoun(y)) { return DontKnow(); }
@@ -7525,6 +7569,7 @@ struct World {
     if (uint32_t some = SharedClaim(st.kind, st.cls, sh); SomeKnown(k, y) || SureOf(some).Believed()) { return some; }  //is a dog a tool? Some dogs are tools
     for (const Fact& f : facts) { if (f.term == Present(c) && !f.sure.Believed() && !f.sure.Doubted()) { return DontKnow(); } }  //disputed
     if (const Link* l = tree.LinkTo(k, y); l && l->share.None() && l->sure.Believed()) { return No(Negated(c)); }  //told it isn't: a decoy is not a duck
+    if (tree.Flag(y, "broad")) { return DontKnow(); }  //is a rock a physical thing? no link to so broad a class means it isn't known, never that it isn't
     uint32_t p = tree.nodes[k].parent;  //is a dog a tool? no: a dog is an animal
     return No(MkApp(Head(c), {Arg(c, 1), AKind(p)}));
   }
@@ -7875,6 +7920,8 @@ struct World {
       if (uint32_t r = Why(Arg(Arg(t, 1), 1))) { replies.push_back({t, r}); }
       return;
     }
+    if (h == "QUESTION" || (IsApp(t, 1) && HeadIs(Arg(t, 1), "QUESTION"))) { if (const uint32_t r = HowKnown(t)) { replies.push_back({t, r}); return; } }
+    if (h == "QUESTION") { askedLast = t; }
     if (AbsorbManners(t, attitude.sarcastic)) { return; }
     if (h != "QUESTION" && !ents[speaker].reference && NamesKind(t)) { return; }  //they are called songbirds (ABSTRACTION)
     if (AnswerSpecial(t, h)) { return; }
@@ -7882,6 +7929,48 @@ struct World {
     if (AbsorbYesNo(t, term)) { return; }
     if (AbsorbJoined(t)) { return; }
     AbsorbClause(t);
+  }
+  /******************** WHO SAID IT ***********************/
+  /* How do you know that hedgehogs eat insects? where did you learn it? who told you? Whoever said it is named only when asked, or when
+     it isn't sure (Disputed: a page's word against someone's): you said so, Simple Wikipedia says so; worked out by itself, its reasons (Why) */
+  uint32_t askedLast = 0;  //the last thing asked: how do you know that?
+  uint32_t HowKnown(uint32_t t) {
+    const uint32_t h = IsApp(t, 1) ? NodeOf(Head(t)) : 0;
+    uint32_t q = h == CORE(how) || h == CORE(where) ? Arg(t, 1) : t, about = 0;
+    if (!HeadIs(q, "QUESTION") || Arity(q) != 1 || !IsApp(Arg(q, 1), 1) || !IsApp(Arg(Arg(q, 1), 1))) { return 0; }
+    const uint32_t c = Arg(Arg(q, 1), 1), v = NodeOf(Head(c));
+    const auto me = [&](uint32_t x) { return NodeOf(x) == CORE(you) || RefId(x) == SELF; };
+    if (q != t && (v == CORE(knowing) || v == CORE(learning) || v == CORE(reading) || v == CORE(hearing)) && Arity(c) == 2 && me(Arg(c, 1))) { about = Arg(c, 2); }
+    else if (q == t && v == CORE(telling) && Arity(c) == 3 && NodeOf(Arg(c, 1)) == CORE(who)) { about = me(Arg(c, 3)) || (IsApp(Arg(c, 3), 1) && me(Arg(Arg(c, 3), 1))) ? Arg(c, 2) : Arg(c, 3); }
+    else { return 0; }
+    if (IsPronoun(NodeOf(about)) || !IsApp(about)) { about = HeadIs(askedLast, "QUESTION") ? Arg(askedLast, 1) : 0; }  //how do you know that?
+    if (!about || !IsClause(about)) { return 0; }
+    bool neg = false;
+    const uint32_t in = InKinds(about), k = Positive(in ? Atoms(in)[0] : Resolve(about, false), neg);
+    for (const Fact& f : facts) {
+      if (f.term != k) { continue; }
+      for (const Just& j : f.just) { if (j.against == neg && j.source != SELF) { return SaidBy(j.source, about); } }
+      return Why(about);
+    }
+    return q == t ? 0 : DontKnow();  //who told you ...?: maybe that was told of (WHAT WAS TOLD)
+  }
+  //What a page says of kinds and someone else denies, or the other way round, neither of them surer: whose word it is; 0: no such thing
+  uint32_t Disputed(uint32_t t) {
+    if (HasWh(t)) { return 0; }
+    bool neg = false;
+    const uint32_t in = InKinds(t), k = in ? Positive(Atoms(in)[0], neg) : 0;
+    for (const Fact& f : facts) {
+      if (!k || f.term != k || f.sure.Believed() || f.sure.Doubted()) { continue; }
+      const auto page = std::ranges::find_if(f.just, [&](const Just& j) { return ents[j.source].reference; });
+      if (page == f.just.end() || std::ranges::none_of(f.just, [&](const Just& j) { return j.against != page->against; })) { continue; }
+      return SaidBy(page->source, page->against != neg ? Denied(t) : t);
+    }
+    return 0;
+  }
+  //You said that ..., Simple Wikipedia says ...
+  uint32_t SaidBy(uint32_t who, uint32_t what) {
+    std::vector<bool> said(ents.size(), true);
+    return MkApp(MkTag(ents[who].reference ? "PRESENT" : "PAST"), {MkApp(W(CORE(saying)), {who == speaker ? W(CORE(you)) : Speakable(Ref(who), said), what})});
   }
   //Praise, requests: said of how it talks (SHARING)
   bool AbsorbManners(uint32_t t, bool sarcastic) {
@@ -7954,6 +8043,7 @@ struct World {
     if (h == "QUESTION") {  //asked: answered from what's known, if it's about kinds
       //if (uint32_t r = Answer(t)) { replies.push_back({t, r}); }
       uint32_t r = Answer(t);
+      if (r == DontKnow()) { if (const uint32_t d = Disputed(Arg(t, 1))) { r = d; } }
       if (!r || r == DontKnow()) { if (uint32_t e = WillQ(t)) { r = e; } }  //will the wolf eat? what's expected (OUTCOMES)
       if (!r || r == DontKnow()) { if (const uint32_t c = CanBeQ(t); c && !SaidOfKind(t)) { r = c; } }  //can a dog eat? animals do (WHAT ELSE CAN)
       if (!r && HasWh(t) && !ents[speaker].reference && HeardAny()) { r = DontKnow(); }  //who made the mirror? nothing told says: said so
@@ -8074,6 +8164,18 @@ struct World {
     return false;
   }
   //One clause: what it says of someone, or of a kind
+  //What t says of kinds in general, as it would be taken in; 0 if it's of anything else
+  uint32_t InKinds(uint32_t t) {
+    t = Impersonal(NoObject(Attuned(Resultative(CanonTerm(Additive(t))))));
+    if (const uint32_t q = Quantified(t)) { t = q; }
+    return IsClause(t) && (Generic(t) || MassSaid(t)) ? t : 0;
+  }
+  //Snow is a form of ice: of a stuff whole, as a reference work says it (someone's: the milk is cold is theirs)
+  static bool MassSaid(uint32_t t) {
+    if (!HeadIs(t, "PRESENT")) { return false; }
+    const uint32_t s = Subject(t), n = T(s).k == TK::Sym && T(s).s ? NodeOf(s) : 0;
+    return n && IsNoun(n) && !IsName(s);
+  }
   void AbsorbClause(uint32_t t) {
     t = NoObject(t);  //Pingu has no wings: doesn't have wings
     t = Impersonal(t);  //it rains: it is raining
@@ -8081,7 +8183,7 @@ struct World {
     if (!IsClause(t)) { return; }  //a fragment: nothing said of anything
     changing = false;
     t = Unchange(t, changing);  //awake now (CHANGING)
-    bool gen = Generic(t);
+    bool gen = Generic(t) || (ents[speaker].reference && MassSaid(t));
     if (gen) {  //a zorp is a tool for cutting wood: two beliefs, each with its own evidence
       for (uint32_t part : Atoms(t)) { Add(part, true); }
       return;

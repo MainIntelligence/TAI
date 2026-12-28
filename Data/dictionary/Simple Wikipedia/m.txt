@@ -1,0 +1,49 @@
+= magnet
+says A magnet has north and south poles.
+= map
+says Some maps are of distant worlds.
+= meat
+says Meat is animal flesh that is used for food.
+= microscope
+says A microscope is a scientific instrument.
+says A microscope makes small objects look bigger.
+= milk
+says Milk is a white liquid made by mammals.
+says Milk is made in the mammary glands of female mammals.
+= mirror
+says A mirror or looking-glass is something that reflects light.
+says Most mirrors start as float glass.
+= mole
+says Moles are found in North America, Europe and Asia.
+says Moles have velvety soft fur.
+says A mole has an extra thumb.
+says Moles have poor vision.
+= monkey
+says Monkeys are in the primate order.
+says Monkeys are intelligent social animals.
+says Apes are a sister group to old world monkeys.
+= moon
+says Some planets have moons or natural satellites.
+= moss
+says Mosses are bryophytes.
+says A moss does not make seeds.
+says A moss does not have fruit.
+says Water moves the sperm from the male moss to the female moss.
+says Scientists divide mosses into eight groups.
+= moth
+says Moths are insects of the order Lepidoptera.
+says Most moths are tiny.
+= motorcycle
+says A motorcycle is a vehicle used to transport people from one place to another.
+says A motorcycle does not have four wheels like a car.
+says A motorcycle has two wheels like a bicycle.
+= mouse
+says A mouse is a small rodent that is a kind of mammal.
+says Some mice carry diseases.
+says Mice eat weeds, seeds, berries and more.
+= muscle
+says Muscle is a tissue in animal bodies.
+= museum
+says A museum is a building that is open to the public.
+= mushroom
+says Some mushrooms are edibles.

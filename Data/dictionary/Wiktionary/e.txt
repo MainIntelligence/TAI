@@ -1,3 +1,11 @@
+= eagle
+sound en 0 /ˈiːɡəl/ | 
+sound en 0 [ˈɪi̯ɡəl] | 
+sound en 0 [ˈɪi̯ɡl̩] | 
+noun en 0 1: birds | words: accipitridae, bill, carnivorous, carrion, carrion-eating, family, having, hooked, keen, large, powerful, vision | same: erne, broadwing | last: 2000
+noun en 0 1: score | words: hole, par, two, under par | labels: golf | last: 2000
+verb en 0 1: score | labels: golf
+topics Heraldic charges, Birds of prey, Eagles, Coins, History of the United States, History of Europe, History of the United Kingdom
 = ear
 sound en 0 /ɪə̯/ | RP
 sound en 0 [ɪː] | RP
@@ -33,6 +41,20 @@ verb en 1 1: to take in with; hear | words: ears | labels: humorous, transitive
 verb en 1 1: hold | words: ears | labels: transitive | last: 2000
 noun en 2 1: body | words: fruiting, grain, plant | labels: countable | same: head, spike
 verb en 2 1: to put forth ears in; form | words: does, grain, growing | with: corn, ears | labels: intransitive
+= early
+sound en 0 /ˈɜːli/ | RP
+sound en 0 /ˈɝli/ | GA, CA
+sound en 0 /ɚ̞li/ | GA, CA
+adjective en 1 1: at time in advance of usual or expected | words: event | last: 2000
+adjective en 1 1: arriving time before expected; sooner than on time | words: arrive, on time
+adjective en 1 1: after but close to start of period of | words: close to, time | last: 2000
+adjective en 1 1: in starting hours of day
+adjective en 1 1: having begun to occur; in early stages
+adjective en 1 1: of star or class of stars hotter than | words: sun | labels: astronomy | opposite: late
+noun en 1 1: shift | words: day, period, place, scheduled, takes, work | labels: informal | opposite: late | last: 2000
+adverb en 2 1: at time before expected; sooner than usual | opposite: late, tardily | last: 2000
+adverb en 2 1: in good time; seasonably
+topics Time
 = earn
 sound en 1 /ɜːn/ | 
 sound en 1 /ɝn/ | 
@@ -102,6 +124,15 @@ verb en 0 1: move | words: carefully, slowly | with: off, mind, oneself | labels
 verb en 0 1: lessen | words: intensity | with: off, mind, oneself, pain, eased | labels: intransitive
 verb en 0 1: proceed | words: effort, little | with: off, mind, oneself, car, eased, onto | labels: intransitive
 verb en 0 1: reduce | words: speed | with: off, mind, oneself | last: 2000
+= easily
+sound en 0 /ˈiː.zɪ.li/ | RP
+sound en 0 /ˈiːz.li/ | RP
+sound en 0 /ˈi.zɪ.li/ | GA
+sound en 0 /ˈi.zə.li/ | GA
+adverb en 0 1: comfortably without discomfort or anxiety | last: 1961
+adverb en 0 1: without difficulty | same: readily, handily | last: 2000
+adverb en 0 1: without question | labels: colloquial, not comparable
+adverb en 0 1: more quickly or likely than is usual or | words: expected
 = eastern
 sound en 0 /ˈiː.stən/ | RP
 sound en 0 /ˈi.stɚn/ | GA, CA
@@ -159,6 +190,15 @@ verb en 0 1: to go quickly on | words: route | labels: transitive, slang, figura
 verb en 0 1: to be very good at; succeed; smash | words: compare, crumbs, eat, leave | labels: transitive, slang | last: 2000
 verb en 0 1: completely | words: clapback, comeback, dominate, else, especially | with: ate | labels: slang, informal
 topics Food and drink
+= echolocate
+verb en 0 1: locate | words: echolocation, means | labels: transitive, intransitive | last: 2000
+= ecosystem
+sound en 0 /ˈiːkəʊˌsɪstəm/ | RP
+sound en 0 /ˈikoʊˌsɪstəm/ | US
+noun en 0 1: system | words: community, ecological, environment, formed, function, unit
+noun en 0 1: interconnectedness | words: animals, environment, microbes, organism, organisms, plants
+noun en 0 1: network | words: complex, due, interconnect, interconnected, interdependencies, interdependency, natural, organization, organizations, people, products, resembles, services | labels: by extension | last: 2000
+topics Ecology, Geography, Nature, Sciences, Systems theory
 = edge
 sound en 0 /ɛd͡ʒ/ | RP, GA, CA
 sound en 0 /ed͡ʒ/ | AU, NZ
@@ -186,6 +226,20 @@ verb en 0 1: to make sharp or keen | words: egg, egg on, exasperate, goad, incit
 verb en 0 1: intentionally | words: close, extremely, keep, long, orgasm, period, point, stay, time | labels: intransitive, transitive, slang
 verb en 0 1: agitate | words: constant, delay, delays, due, exasperate | labels: transitive, slang, figuratively
 topics Shapes
+= edible
+sound en 0 /ˈɛdɪbəl/ | RP
+sound en 0 [ˈɛdɪbɫ̩] | RP
+sound en 0 /ˈɛdəbəl/ | GA
+sound en 0 [ˈɛdəbɫ̩] | GA
+sound en 0 /ˈedɪbəl/ | AU
+sound en 0 [ˈedɪbɫ̩] | AU
+adjective en 0 1: capable of being eaten without harm; suitable for consumption; innocuous to humans | words: eat, human | opposite: inedible | same: esculent
+adjective en 0 1: capable of being eaten without disgust or disrelish | last: 2000
+adjective en 0 1: in which edible plants are grown for human | words: consumption | last: 2000
+noun en 0 1: anything
+noun en 0 2: in particular , an edible mushroom | same: esculent
+noun en 0 1: foodstuff , | words: baked, baked good, cannabinoid, cannabinoids, cannabutter, good, infused, marijuana, tetrahydrocannabinol, usually
+topics Cannabis edibles
 = educate
 sound en 1 /ˈɛd͡ʒ.ʊˌkeɪt/ | yod-coalescence
 sound en 1 /ˈɛd.jʊˌkeɪt/ | non-yod-coalescence
@@ -196,6 +250,35 @@ sound en 1 /ˈɛd͡ʒ.u-/ | GA
 sound en 1 /ˈed͡ʒ.ɘˌkæet/ | NZ
 verb en 1 1: instruct | words: train | labels: transitive | opposite: ignorize | same: instruct, teach
 topics Education
+= effect
+sound en 0 /ɪˈfɛkt/ | RP, GA, CA
+sound en 0 /əˈfɛkt/ | weak vowel
+sound en 0 /ɪˈfekt/ | AU
+sound en 0 /əˈfekt/ | NZ
+noun en 0 1: result or | words: cause, outcome | same: consequence | last: 2000
+noun en 0 1: impression; produced | words: left, mind, sensation | last: 1832
+noun en 0 1: execution; performance; realization; operation
+noun en 0 2: state | words: being, binding, enforceable, law, policy, rule | labels: uncountable
+noun en 0 1: illusion | words: means, produced, technical | labels: filmology, computer graphics, demoscene | last: 2000
+noun en 0 1: alteration , | words: been, device, has, instrument, produced, producing, sound | labels: sound engineering
+noun en 0 1: phenomenon , | words: discoverer, named, scientific, usually | labels: science
+noun en 0 1: influence or | words: association, causal, variables | labels: science, statistics
+noun en 0 1: belongings , | words: effects, personal, personal effects, usually | labels: usually, in the plural | last: 1690
+noun en 0 1: intended; purpose; meaning; intent | words: consequence, general
+verb en 0 1: make; implement | labels: transitive | last: 1944
+verb en 0 1:  | of: affect
+= effective
+sound en 0 /ɪˈfɛktɪv/ | non-weak vowel
+sound en 0 /əˈfɛktɪv/ | weak vowel
+sound en 0 /əˈfektɪv/ | AU
+adjective en 0 1: having power to produce required effect or effects | same: efficacious | last: 2000
+adjective en 0 1: producing decided or decisive effect | same: telling
+adjective en 0 1: efficient serviceable or operative available for useful work | opposite: nominal
+adjective en 0 1: actually in effect
+adjective en 0 1: having coefficients | words: coefficient, cycle, divisor, negative | labels: geometry, of a cycle or divisor
+adjective en 0 1: such group element acts trivially | words: group action | labels: algebra, of a group action
+adjective en 0 1: approximate; not describing fundamental dynamic changes in system as | words: effective theory, happen | labels: physics, for any effective theory
+noun en 0 1: fit | words: duty, soldier | labels: military | last: 1876
 = effigy
 sound en 0 /ˈɛfəd͡ʒi/ | 
 noun en 0 1: dummy or | words: crude, group, hated, is, object, person, representation
@@ -272,6 +355,54 @@ verb en 1 1: to cause to come out | words: machine | labels: transitive
 verb en 1 2: unmount | words: drive | labels: computing, transitive, by analogy
 verb en 1 1: to come out of | words: machine | labels: intransitive
 noun en 2 1: object | words: consciousness, else, inferred, s | labels: psychology, countable
+= electrical
+sound en 0 /ɪˈlɛktɹɪkəl/ | 
+adjective en 0 1: related to electricity | words: electronics | opposite: non-electrical, nonelectrical | last: 2000
+noun en 0 1: engineer | words: electrical engineer | opposite: nonelectrical
+topics Electricity
+= electricity
+sound en 0 /ˌiːlɛkˈtɹɪsɪti/ | UK
+sound en 0 /ɪˌlɛkˈtɹɪsɪti/ | UK
+sound en 0 /ˌɛlɪkˈtɹɪsɪti/ | UK
+sound en 0 /əˌlɛkˈtɹɪs(ə)ti/ | UK
+sound en 0 /ɪˌlɛkˈtɹɪsɪti/ | US
+sound en 0 [ɪˌlɛkˈtɹɪsɪɾi] | US
+sound en 0 [ɪˌlɛkˈt͡ʃɹɪsɪɾi] | US
+sound en 0 /iˌlɛkˈtɹɪsɪti/ | US
+sound en 0 [iˌlɛkˈtɹɪsɪɾi] | US
+sound en 0 /əˌlɛkˈtɹɪsɪti/ | US
+sound en 0 [əˌlɛkˈtɹɪsəɾi] | US
+noun en 0 1: originally ,; understood to | words: amber, attract, caused, certain, charged, distribution, electromagnetic, electromagnetic field, field, interaction, lightweight, material, movement, nonconducting, now, particles, phenomenon, property, rub, rubbed, subatomic, substances | last: 2000
+noun en 0 1: study; branch | words: dealing, electrical, phenomena, science, such | labels: physics | last: 2000
+noun en 0 1: a feeling; thrill | words: excitement | last: 2000
+noun en 0 1: power , | words: electrical, generator, generators, power station, stations, supplied | last: 2000
+noun en 0 1: energy , | words: electrical, generator, generators, power, power station, stations, supplied | last: 2000
+noun en 0 1: supply | words: utility | labels: business, often, attributive
+topics Electricity, Electromagnetism, Energy
+= electrolyte
+sound en 0 /ɪˈlɛk.tɹəˌlaɪt/ | GA
+sound en 0 /əˈlɛk.tɹəˌlaɪt/ | GA
+noun en 0 1: substance | words: conduct, conducts, electricity, ionize, ionizes, molten, solution | labels: chemistry
+noun en 0 1: substances | words: also, conducts, containing, electricity, solution, such, therefore | labels: chemistry
+noun en 0 1: ions | words: concentration, ion, metonymically, solution, such, therein, various | labels: chemistry, often
+noun en 0 2: ions | words: biometal, blood, bodily, cell, cells, charge, chloride, concentration, electric, electric charge, especially, flow, fluid, ion, membrane, membranes, metonymically, noun, regulate, s, serum, sodium, such, urine, usually, various, water | labels: physiology, medicine, chemistry, often
+topics Ions
+= electronic
+sound en 0 /ˌɛl.ɛkˈtɹɒn.ɪk/ | RP
+sound en 0 /ˌɛl.ɪkˈtɹɒn.ɪk/ | RP
+sound en 0 /ɪˌlɛkˈtɹɒn.ɪk/ | RP
+sound en 0 /ɪˌlɛkˈtɹɑ.nɪk/ | GA, CA
+sound en 0 /ˌi.lɛkˈtɹɑ.nɪk/ | GA, CA
+sound en 0 /əˌlɪkˈtɹɑ.nɪk/ | GA, CA
+sound en 0 /əˌlɛkˈtɹɑ.nɪk/ | GA, CA
+adjective en 0 1: of or pertaining to electron or electrons | labels: physics, chemistry
+adjective en 0 1: operating on physical behavior of electrons especially in | words: semiconductor, semiconductors
+adjective en 0 1: generated or transmitted by electronic device
+adjective en 0 1: of or pertaining to digital or computer technology
+adjective en 0 1: denoting method analogous to named non-electronic object or | words: practice
+adjective en 0 1: of or pertaining to Internet
+noun en 0 1: device | words: electricity, runs
+topics Electronics
 = element
 sound en 0 /ˈɛlɪmənt/ | RP
 sound en 0 /ˈɛləmənt/ | GA, CA
@@ -428,6 +559,26 @@ noun en 0 1: purpose , | words: use
 noun en 0 1: activity to | words: devote, devotes, time
 noun en 0 1: number | words: people, percentage, person, work | labels: economics
 topics Employment
+= empty
+sound en 0 /ˈɛm(p).ti/ | RP, GA
+sound en 0 [ˈɛm(p).tʰi] | RP, GA
+sound en 0 /ˈɪm(p).ti/ | Southern US, AAVE, pin-pen
+sound en 0 [ˈɪm(p).tʰi] | Southern US, AAVE, pin-pen
+sound en 0 /ˈem(p).ti/ | AU
+sound en 0 [ˈem(p).tʰi] | AU
+adjective en 0 1: devoid of content; containing nothing or nobody; vacant | opposite: full | same: unoccupied, clear, leer, toom, clean | last: 2000
+adjective en 0 1: containing elements opposed to being null | words: array, element, having, set, string, valid, value | labels: computing, programming, mathematics | opposite: non-empty
+adjective en 0 1: having nothing to carry emptyhanded; unburdened
+adjective en 0 1: destitute of effect sincerity or sense; said of language | last: 1697
+adjective en 0 1: unable to satisfy; hollow; vain | last: 1713
+adjective en 0 1: destitute of reality or real existence; unsubstantial
+adjective en 0 1: destitute of or lacking sense knowledge or courtesy
+adjective en 0 1: not pregnant; not producing offspring when expected to do so | words: breeding, season | labels: of some female animals, especially cows and sheep
+adjective en 0 1: hungry
+adjective en 0 1: lacking between onset of tasting and finish | labels: oenology | same: hollow | last: 1993
+verb en 0 1: to make empty; remove | words: contents | with: clip, tank, garbage, dad, flips | labels: transitive, ergative | opposite: fill | same: evacuate | last: 2000
+verb en 0 1: drain | words: destination, duct, etc, flow, toward, ultimate | with: clip, tank, garbage, dad, flips | labels: intransitive | last: 1899
+noun en 0 1: container , | words: been, bottle, contents, especially, leaving, up, used | labels: chiefly, in the plural | last: 2000
 = encircle
 sound en 0 /ɪnˈsɜːkl̩/ | RP
 sound en 0 /ɪnˈsɝkl̩/ | GA
@@ -489,6 +640,13 @@ sound en 0 /ɛn.kəˈreː.d͡ʒ/ | Indic
 verb en 0 1: mentally; motivate | words: courage, hope, spirit, support | with: encouraged | opposite: discourage, dishearten | same: bield, embolden, hearten | last: 2000
 verb en 0 1: spur | words: recommend, spur on, strongly | same: exhort
 verb en 0 1: foster | words: help, patronage | same: promote | last: 2000
+= encyclopedia
+sound en 0 /ɪnˌsaɪkləˈpiːdi.ə/ | RP
+sound en 0 /ɪnˌsaɪkləˈpidi.ə/ | US
+sound en 0 /ənˌsəɪkləˈpidi.ə/ | Canada
+noun en 0 1: work | words: alphabetical, arranged, articles, category, comprehensive, field, general, limited, often, order, particular, printed, range, reference, reference work, sometimes, spanning, subjects, usually, volumes
+noun en 0 1: works | words: comprehensive, format, formats, similarly
+topics Reference works, Knowledge
 = end
 sound en 0 /ɛnd/ | SSB, GA, CA
 sound en 0 /ɪnd/ | US, pin-pen
@@ -540,6 +698,20 @@ verb en 0 1: tolerate | words: put up with, unpleasant, up | labels: transitive 
 verb en 0 1: to last | with: love, will | labels: intransitive | same: go on, hold on, persist
 verb en 0 1: remain; suffer; bear; hold | words: adversity, bear up, firm, hold out, out, patiently, suffering, trial, up, yielding | same: resist, survive, withstand
 verb en 0 1: suffer | words: patiently | with: endured, years | labels: transitive | same: accept, thole, withstand
+= enemy
+sound en 0 /ˈɛnəmi/ | RP, US
+sound en 0 /ˈenəmi/ | AU, NZ
+sound en 0 /ˈɛnəme/ | Scotland
+sound en 0 /-mɪ/ | Scotland
+sound en 0 /-mi/ | Scotland
+sound en 0 /ˈɛnɪmi/ | Indic
+noun en 0 1: someone | words: else, feels, hatred, hostile, injury, intends, interest, interests, is, opposes, towards | opposite: ally, friend | same: foe, unfriend, adversary, nemesis, backfriend | last: 2000
+noun en 0 1: force or; force or | words: fighting, hostile, member, nation, such | opposite: ally, friend | same: foe, adversary, nemesis
+noun en 0 1: something | words: harmful, threatening | last: 2000
+noun en 0 1: of , by , relating to , or | words: belonging | labels: attributive
+noun en 0 1: character | words: harm, non-player, non-player character, player, tries | labels: video games | same: mob | last: 2000
+verb en 0 1: to make enemy of | last: 2000
+topics People, Stock characters
 = energetic
 sound en 0 /ˌɛn.əˈdʒɛt.ɪk/ | RP
 sound en 0 /ˌɛn.əɹˈdʒɛt.ɪk/ | GA
@@ -769,6 +941,21 @@ adjective en 0 1: equal in measure but not admitting of superposition; applied t
 noun en 0 1: anything | words: else, equal, etc, force, has, is, same, value, virtually | last: 1977
 noun en 0 1: weight | words: equivalent weight | labels: chemistry
 verb en 0 1: to make equivalent to; equal | labels: transitive
+= erosion
+sound en 0 /ɪˈɹəʊʒən/ | RP
+sound en 0 /ɪˈɹoʊʒən/ | GA, CA
+sound en 0 /əˈɹoʊʒən/ | GA, CA
+sound en 0 /ɪˈɹəʉʒən/ | AU
+sound en 0 /əˈɹɐʉʒən/ | NZ
+noun en 0 1: result | words: away, been, cliff, eroded, face, glacier, having, rock, sea, worn | labels: mostly, uncountable | last: 2000
+noun en 0 1: the changing | words: action, contraction, expansion, friction, impact, mechanical, surface, thermal | labels: mostly, uncountable
+noun en 0 1: loss | words: gradual, ongoing, process, result | labels: mostly, uncountable, figurative | last: 2000
+noun en 0 1: destruction | words: abrasive, action, fluids | labels: mostly, uncountable
+noun en 0 1: operations | words: are, derived, fundamental, image, morphological, processing | labels: mathematics, image processing
+noun en 0 1: loss | words: bacteriogenic, chemical, due, enamel, non-bacteriogenic, processes, tooth | labels: dentistry
+noun en 0 1: ulceration or | words: epithelial, involving, lesion, shallow, skin, tissue, usually | labels: medicine
+noun en 0 1: in morphology , a basic operation; see | words: denoted, ⊖ | labels: math
+topics Horticulture
 = errand
 sound en 0 /ˈɛɹənd/ | RP, GA, CA
 sound en 0 /ˈeɹənd/ | AU, NZ
@@ -901,6 +1088,8 @@ adverb en 2 1: rather; is | words: correction, previous, signal, that is, used, 
 verb en 3 1: to make flat and level | labels: transitive
 verb en 3 1: to make equal; equalise | labels: transitive
 topics Times of day
+= even-toed
+adjective en 0 1: having even of toes as in artiodactyls | words: artiodactyl, toe
 = evening
 sound en 1 /ˈiːv.nɪŋ/ | RP
 sound en 1 /ˈiv.nɪŋ/ | GA
@@ -931,6 +1120,17 @@ noun en 1 1: set; subset | words: outcomes, possible, sample, sample space, spac
 noun en 1 1: episode | words: conditions, health, severe | labels: medicine
 = evoked
 verb en 0 1:  | of: evoke | form: PAST, PARTICIPLE
+= ewe
+sound en 0 /juː/ | RP
+sound en 0 /jʉw/ | SSB
+sound en 0 /ɪʊ/ | Wales
+sound en 0 /jʉ/ | Scotland
+sound en 0 /ju/ | GA
+sound en 0 /joʊ/ | Southern US, archaic
+sound en 0 /joː/ | Ireland
+sound en 0 /jʉː/ | AU, NZ
+noun en 0 1: female sheep | words: adolescent, adult, is | same: yowe | kinds: sheep, mammal, vertebrate, animal, creature
+topics Female animals, Sheep
 = examination
 sound en 0 /ɪɡˌzæm.ɪˈneɪ.ʃən/ | RP
 sound en 0 /ɛɡ-/ | RP
@@ -961,6 +1161,18 @@ sound en 0 /ɛkˈsɛl/ |
 verb en 0 1: to be better or do | labels: transitive | same: better, outclass, outperform | last: 1936
 verb en 0 1: to do much better than | words: usual | labels: reflexive
 verb en 0 1: to be much better than | words: others | labels: intransitive | same: rock, rule | last: 2000
+= excellent
+sound en 0 /ˈɛk.sə.lənt/ | RP
+sound en 0 /ˈɛk.sɪ.lənt/ | RP
+sound en 0 /ˈɛks.lənt/ | RP
+sound en 0 /ˈɛk.sə.lənt/ | GA, CA
+sound en 0 /ˈɛks.lənt/ | GA, CA
+sound en 0 /ˈek.sə.lənt/ | AU, NZ
+sound en 0 /ˈeks.lənt/ | AU, NZ
+adjective en 0 1: having excelled having surpassed | opposite: poor
+adjective en 0 1: of higher or highest quality; splendid
+adjective en 0 1: exceptionally good of kind
+adjective en 0 1: superior in kind or degree irrespective of moral | words: quality
 = exception
 sound en 0 /əkˈsɛpʃən/ | 
 sound en 0 /ɪkˈsɛpʃən/ | 
@@ -1039,6 +1251,22 @@ sound en 0 [ɪɡˈzɪst] | non-weak vowel
 sound en 0 /əɡˈzɪst/ | weak vowel
 sound en 0 [əɡˈzɪst] | weak vowel
 verb en 0 1: be | words: existence, reality | labels: intransitive, stative | last: 2000
+= expand
+sound en 0 /ɪkˈspænd/ | 
+sound en 0 /ɛkˈspænd/ | 
+verb en 0 1: change; spread | words: form, larger, lay, open, out, size, smaller | labels: transitive
+verb en 0 1: increase | words: extent, number, scope, volume | with: flower, expands | labels: transitive | last: 2000
+verb en 0 1: express | words: detail, length | labels: transitive
+verb en 0 1: rewrite | words: equivalent, expression, form, more, verbose | labels: math | opposite: factor
+verb en 0 2: rewrite | words: equivalent, expression, longer, sum, terms, yet | labels: transitive, algebra, math
+verb en 0 2: become | words: equivalent, longer, rewrite, rewriting, sum, terms, yet | labels: intransitive, algebra, of an expression, math
+verb en 0 2: multiply | words: denominator, equal, fraction, non-zero, number, numerator, same, value, yields | with: expanding, gives | labels: transitive, arithmetic, math
+verb en 0 1: change | words: form, grow, larger, size, smaller | with: materials | labels: intransitive
+verb en 0 1: increase | words: extent, scope, volume | labels: intransitive
+verb en 0 1: speak | words: at length, detail, in detail, length, write | labels: intransitive | last: 1899
+verb en 0 1: feel | words: generous, optimistic | labels: intransitive
+verb en 0 1: hierarchical (tree) | words: contents, directory, entry, list, show, subentries, such, table, table of contents | labels: transitive, computing | opposite: collapse
+topics Size
 = expect
 sound en 0 /ɪkˈspɛkt/ | 
 sound en 0 /ɛkˈspɛkt/ | 
@@ -1115,6 +1343,19 @@ verb en 0 1: break | words: delimit, delimited, php, removing, separator, separa
 verb en 0 1: decompress | words: data, implode, imploded, previously, was | labels: transitive, computing | same: unstring | last: 1992
 verb en 0 1: open | words: automobile, doors, hatches | labels: transitive
 verb en 0 1: die | words: consequently, face, highest, produce, reroll, result | labels: intransitive, board gaming
+= explore
+sound en 0 /ɪkˈsplɔː/ | 
+sound en 0 /ɪkˈsploɹ/ | 
+sound en 0 /ɪkˈsplo(ː)ɹ/ | 
+sound en 0 /ɪkˈsploə/ | non-rhotic, non-horse-hoarse
+verb en 0 1: examine | words: investigate, systematically | labels: transitive | last: 2000
+verb en 0 1: travel | words: discovery, search, somewhere | labels: transitive
+verb en 0 1: examine | words: diagnostically | labels: intransitive, medicine
+verb en 0 1: experience | words: first, first hand, hand | labels: transitive
+verb en 0 1: to be engaged exploring in | words: senses | labels: intransitive
+verb en 0 1: wander | words: aim, particular, purpose | labels: intransitive
+verb en 0 1: seek | words: oats, s, sexual, sow, sow one's wild oats, variety, wild | labels: transitive
+noun en 0 1: exploration; tour | words: is, place, see | labels: colloquial | last: 2000
 = explosion
 sound en 0 /ɪkˈspləʊ.ʒən/ | RP
 sound en 0 /ɛkˈsploʊ.ʒən/ | US
@@ -1208,6 +1449,19 @@ verb en 0 3: to bring about extinction | words: bring about, conditioned, condit
 verb en 0 2: suppress; quench | words: affairs, etc, feeling, feelings, person, s, spirit, state, state of affairs | labels: figurative, transitive | same: extinct
 verb en 0 2: abolish (law) | words: also, cancel, claim, creditor, etc, legal, licence, license, make, right, s, void | labels: figurative, chiefly, law, transitive | same: extinct | last: 2000
 verb en 0 1: die | words: die out, out | labels: intransitive, reflexive
+= extra
+sound en 0 /ˈɛkstɹə/ | 
+adjective en 0 1: beyond what is due usual expected or necessary; extraneous; additional; supernumerary | words: expect | labels: not comparable | opposite: main, principal | last: 2000
+adjective en 0 1: over top; going beyond what is normal or appropriate often | words: dramatic, manner, over the top | labels: comparable, slang | last: 2000
+adverb en 0 1: to extraordinary degree | labels: informal
+adverb en 0 1: in addition | words: in addition | last: 2000
+noun en 0 1: something | words: added, additional, beyond, bill, charge, curriculum, item, ordinary, school, such, usual | same: addition, supplement
+noun en 0 1: edition | words: cycle, event, example, important, is, late-breaking, newspaper, normal, outside, printed, printing, report
+noun en 0 1: scored | words: -, ball, bat, bye, having, hit, leg, leg bye, no ball, run, s, striker, wide | labels: cricket | same: sundry
+noun en 0 1: supernumerary or | words: film, play, walk-on | labels: acting
+noun en 0 1: state or | words: behaving, being, dramatic, manner, over the top, overly, top, trait | labels: slang
+noun en 0 1: something | words: grade, quality
+topics Newspapers, People
 = extraordinary
 sound en 0 /ɪkˈstɹɔːdən(ə)ɹi/ | UK
 sound en 0 /ˌɛkstɹəˈɔːdən(ə)ɹi/ | UK

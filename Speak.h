@@ -198,6 +198,7 @@ struct Speaker {
     return tree.Called(n, language);
   }
 
+  static inline bool asHeard = false;  //each word as it was said, not its concept's: beaver, not bevor (TAI.h ARTICLES)
   //The canonical word for a symbol: its concept's name (whom => who, afterwards => then), verbs by their lemma.
   //Guessed words lose their *
   static std::string Word(uint32_t t) {
@@ -220,7 +221,7 @@ struct Speaker {
     if (uint32_t r = Register(t, n)) { return Lower(tree.Spell(tree.WordIn(n, language, r))); }  //kid: child, casual (REGISTER)
     std::string own = Lower(tree.Spell(x.s));
     //if (own != w && tree.senses[x.s].lang == language && Marked(t, CORE(own_word))) { return own; }  //afterwards, as said (FLAVOR)
-    if (own != w && tree.senses[x.s].lang == language && !tree.senses[x.s].reg && Marked(t, CORE(own_word))) { return own; }  //afterwards, as said (FLAVOR)
+    if (own != w && tree.senses[x.s].lang == language && !tree.senses[x.s].reg && ((asHeard && IsNoun(n)) || Marked(t, CORE(own_word)))) { return own; }  //afterwards, as said (FLAVOR)
     return w;
   }
   /******************** SPEECH ACTS ***********************/
@@ -1399,7 +1400,7 @@ struct Speaker {
     bool passive = subj && IsGap(subj) && args.size() >= 2 && (mode == DECL || mode == QUEST);  //eating apples: no subject, not passive
     uint32_t doer = 0;  //VOICE: the ball was hit by the dog
     //if ((opt & VOICE) && !passive && subj && args.size() >= 2 && (mode == DECL || mode == QUEST) && IsNP(args[1]) && !IsClause(args[1]) && args[1] != gap && subj != gap) {
-    if (!passive && subj && args.size() >= 2 && (mode == DECL || mode == QUEST) && IsNP(args[1]) && !IsClause(args[1]) && args[1] != gap && subj != gap &&
+    if (!passive && subj && args.size() >= 2 && (mode == DECL || mode == QUEST) && NodeOf(verb) != CORE(being) && IsNP(args[1]) && !IsClause(args[1]) && args[1] != gap && subj != gap &&
         (Marked(subj, CORE(demoted)) || (opt & VOICE))) {  //the doer demoted (FLAVOR), or no active wording reads back
       passive = true;
       doer = subj;

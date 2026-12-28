@@ -1,0 +1,10 @@
+= necklace
+says A necklace is of ancient origin.
+= needle
+says A needle consists of a short stick with a sharp point and hole for the thread.
+= newspaper
+says A newspaper gives information and opinions about current events and news.
+says Most newspapers include political events, crime, business, sports and weather news.
+= nurse
+says Nurses work in many places.
+says Some nurses do many different jobs to help people.

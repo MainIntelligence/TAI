@@ -10,6 +10,28 @@ noun en 2 1: blow; act | words: striking
 verb en 2 1: throw; dash | words: against | labels: transitive
 noun en 3 1:  | of: daad
 topics Male family members, Parents, People
+= dairy
+sound en 0 /ˈdɛə.ɹi/ | RP
+sound en 0 /ˈdɛɚ.i/ | nMmmm
+sound en 0 /ˈdɛɹ.i/ | Mmmm
+sound en 0 /ˈdeːɹi/ | AU
+sound en 0 /ˈdeəɹi/ | NZ, non-near-square
+sound en 0 /ˈdiəɹi/ | NZ, near-square
+sound en 0 /ˈdeɹɪ/ | Scotland
+sound en 0 /deɹe/ | Scotland
+sound en 0 /ˈdɜːɹɪ/ | Lancashire, square-nurse
+noun en 0 1: products | words: also, milk, produce, produced | labels: uncountable | last: 2000
+noun en 0 1: place | words: processes, produces, products, sells, such
+noun en 0 2: place | words: butter, cheese, farm, is, milk, often, processed, products, such, turned, where
+noun en 0 2: farm | words: dairy farm
+noun en 0 2: products | words: selling, shop | same: milkhouse, milkery
+noun en 0 1: store | words: corner, corner store, minimart, superette | labels: New Zealand
+noun en 0 1: breast | words: s, woman | labels: slang, vulgar, mostly, in the plural | last: 2000
+adjective en 0 1: referring to products produced from milk
+adjective en 0 2: referring to products produced from animal milk as | words: non-milk, opposed, substitutes | labels: specifically
+adjective en 0 1: referring to milk production and processing industries
+adjective en 0 1: on food labelling containing fats only from dairy | words: cream, e, g, ice, ice cream, sources | labels: British
+topics Dairy farming, Milk
 = damage
 sound en 0 /ˈdæmɪd͡ʒ/ | 
 noun en 0 1: injury or; condition or | words: being, harm, intact, measure, not
@@ -43,6 +65,42 @@ verb en 1 1: to make repetitive movement | words: bees, communicate, honey, hone
 verb en 1 1: kick | words: being, convulse, effects, hanged | labels: figurative, euphemism | last: 2000
 noun en 2 1: fess | words: arms, been, called, center, coat, coat of arms, dexter, has, horizontal, modified, normally, sinister, stripe, zig-zag | labels: heraldiccharge | last: 1922
 topics Dance
+= dangerous
+sound en 0 /ˈdeɪn.ʒ(ə.)ɹəs/ | RP
+sound en 0 /ˈdeɪn.d͡ʒ(ə.)ɹəs/ | RP
+sound en 0 /ˈdeɪn.d͡ʒ(ə.)ɹəs/ | GA, CA
+sound en 0 /ˈdeɪn.d͡ʒɚ.əs/ | GA, CA
+sound en 0 /ˈdeɪn.d͡ʒɚs/ | GA, CA
+sound en 0 /ˈdeɪn.ʒɹəs/ | GA, CA
+sound en 0 /ˈdæɪn.ʒ(ə.)ɹəs/ | AU, NZ
+sound en 0 /ˈdæɪn.d͡ʒ(ə.)ɹəs/ | AU, NZ
+adjective en 0 1: full of danger | opposite: safe | same: hazardous, perilous, risky, unsafe | last: 2000
+adjective en 0 1: causing danger; ready to do harm or injury | last: 1696
+= dark
+sound en 0 /dɑːk/ | RP
+sound en 0 /dɑɹk/ | GA
+adjective en 1 1: having absolute or relative lack of light | words: more, often | opposite: bright, light, lit | same: dim, gloomy | last: 2000
+adjective en 1 2: extinguished | words: light | labels: of a source of light | same: doused, out, quenched
+adjective en 1 2: deprived of sight; blind | same: eyeless, sightless, unseeing
+adjective en 1 1: transmitting reflecting or receiving inadequate light to render | words: comprehension, discernment, timely | opposite: luminous, radiant | same: caliginous, darkling, dim, gloomy, lightless, sombre
+adjective en 1 1: dull or deeper in hue; not bright or light | words: deep | labels: of colour | opposite: bright, light, pale | same: deep
+adjective en 1 1: ambiguously or unclearly expressed | words: ambiguous, unclear | same: enigmatic, esoteric, mysterious, obscure, undefined | last: 1881
+adjective en 1 1: marked by or conducted with secrecy | same: clandestine, hidden, secret, sinister, surreptitious | last: 1923
+adjective en 1 2: having racing capability not widely known | labels: betting, of race horses
+adjective en 1 1: without moral or spiritual light | same: demonic, malign, sinister, malevolent | last: 1873
+adjective en 1 1: conducive to hopelessness; depressing or bleak | same: dreary, hopeless, negative, pessimistic
+adjective en 1 1: lacking progress in science or arts | labels: of a time period | same: unenlightened | last: 1668
+adjective en 1 1: extremely sad depressing or somber typically due to | words: event, marked, tragic, undesirable | same: grievous, mournful | last: 2000
+adjective en 1 1: with emphasis placed on unpleasant and macabre aspects; said of work of fiction work of nonfiction | words: either, form, life, narrative, portion, presented
+adjective en 1 1: off air; not transmitting | words: off the air, transmit | labels: broadcasting, of a television station
+noun en 2 1: complete or | words: absence, light, more, often, partial | last: 2000
+noun en 2 1: ignorance | labels: uncountable
+noun en 2 1: nightfall | labels: uncountable
+noun en 2 1: shade or | words: engraving, etc, painting, passage
+verb en 3 1: grow | words: become, darken | labels: intransitive
+verb en 3 1: remain | words: concealed, hidden, lie, lurk | labels: intransitive | last: 1873
+verb en 3 1: to make dark , darken; obscure | labels: transitive
+topics Sadness, Times of day
 = data
 sound en 0 /ˈdɑːtə/ | RP
 sound en 0 /ɖɑʈɑ/ | Indic
@@ -98,6 +156,14 @@ noun en 0 1: aside | words: activity, set, specified
 noun en 0 1: time; time; age; time | words: considered, era, existence, noun, period, person, prominence, reference, specified, thing | same: era, epoch | last: 2000
 noun en 0 1: period | words: contention, less
 topics Times of day
+= de
+sound en 1 /ˈdɛ/ | 
+sound en 2 /diː/ | Northumbrian
+sound en 2 /dɪ/ | 
+sound en 2 /dɪv/ | 
+noun en 1 1: name | words: cyrillic, letter, script, Д, д
+verb en 2 1:  | labels: Northumbria | of: dee
+interjection en 4 1: meaningless unstressed syllable used when singing tune or | words: indicating, rhythm
 = dead
 sound en 0 /dɛd/ | 
 sound en 0 /diːd/ | West Country, Northumbria
@@ -179,6 +245,17 @@ verb en 1 1: improve | words: appearance, house, interior, office, room | labels
 verb en 1 1: honor | words: adornment, medal, providing, ribbon | labels: transitive
 verb en 1 1: extend | words: attach, attaching, code, etc, further, item, method | labels: programming, transitive
 topics Appearance
+= decorative
+sound en 0 /ˈdɛk.ə.ɹə.tɪv/ | RP
+sound en 0 /ˈdɛk.ɹə.tɪv/ | RP
+sound en 0 /ˈdɛk.ə.ɹə.tɪv/ | GA
+sound en 0 [ˈdɛk.ə.ɹə.ɾɪv] | GA
+sound en 0 /ˈdɛk.ɹə.tɪv/ | GA
+sound en 0 [ˈdɛk.ɹə.ɾɪv] | GA
+sound en 0 /ˈdek.ə.ɹə.tɪv/ | AU
+adjective en 0 1: serves to decorate | last: 1962
+adjective en 0 1: has functional purpose | opposite: utilitarian
+noun en 0 1: plant ,; intended | words: decoration, etc, tile, use | last: 2000
 = deep
 sound en 0 /diːp/ | 
 adjective en 0 1: extending reaching or positioned far from point of | words: downwards, especially, reference | labels: of, distance or position; also figurative | opposite: shallow
@@ -226,6 +303,18 @@ noun en 0 2: mammal | words: cervidae, family, is, such | labels: countable, in 
 noun en 0 3: animals | words: cervidae, distinguished, elk, family, moose, smaller | labels: countable, in particular | last: 2000
 noun en 0 1: meat; venison | words: animal, farms, hunting, obtained, process, specialized, such, through | labels: uncountable
 topics Cervids
+= defensive
+sound en 0 /dɪˈfɛn.sɪv/ | RP, GA, CA
+sound en 0 /dɪˈfen.sɪv/ | AU
+sound en 0 /dəˈfen.səv/ | NZ
+adjective en 0 1: intended for defence; protective | opposite: offensive
+adjective en 0 1: intended to deter attack
+adjective en 0 1: performed so as to minimise risk
+adjective en 0 1: displaying inordinate sensitivity to criticism or intrusion; oversensitive; thin-skinned
+adjective en 0 1: of bowling or fielding tactic designed to prevent; of batting tactic designed to prevent being out | words: runs, scoring, side | labels: cricket
+adjective en 0 1: pertaining to defense as opposed to attack | labels: mostly, sports
+adjective en 0 1: in state or posture of defense
+noun en 0 1: means ,; chiefly | words: attitude, defense, position | last: 2000
 = definition
 sound en 0 /ˌdɛf.ɪˈnɪʃ.ən/ | UK, US
 sound en 0 /ˌdɛf.ə-/ | UK, US
@@ -328,6 +417,18 @@ verb en 0 1: show | words: how, use | labels: transitive
 verb en 0 1: show | words: argument, create, equation, logical, steps, taken
 verb en 0 1: participate | words: demonstration, organize | labels: intransitive
 verb en 0 1: show; prove | words: display, evident, present | labels: transitive
+= dense
+sound en 0 /ˈdɛns/ | RP, GA
+sound en 0 /ˈdɪns/ | US, pin-pen
+sound en 0 /ˈdens/ | AU, NZ
+adjective en 0 1: having relatively high density | same: solid
+adjective en 0 1: crowded together | opposite: diffuse, scattered, sparse, rarefied | same: compact, crowded, packed
+adjective en 0 1: difficult to penetrate | opposite: thin | same: thick, solid | last: 1881
+adjective en 0 1: opaque; allowing little light to pass through | opposite: clear, diaphanous, see-through, translucent, transparent | same: cloudy, opaque
+adjective en 0 1: obscure or difficult to understand | opposite: clear, comprehensible, easy, simple, straightforward, understandable | same: abstruse, difficult, hard, incomprehensible, obscure, tough | last: 2000
+adjective en 0 1: such closure in T is T | words: subset, topological space | labels: mathematics, topology, of a subset S of a topological space T, not comparable | opposite: meager
+adjective en 0 1: slow to comprehend; of low intelligence | opposite: bright, canny, intelligent, quick, quick-witted, smart | same: dumb, slow, stupid, thick | last: 2000
+noun en 0 1: thicket
 = densely
 sound en 0 /ˈdɛnsli/ | 
 adverb en 0 1: in dense manner | last: 2000
@@ -444,6 +545,25 @@ noun en 0 1: documentation | words: introducing, purpose, science, scientific, t
 noun en 0 1: act or; e; norms | words: actual, community, describing, down, given, language, laying, opposed, practice, prescription, recording, speech, speech community, usage | labels: linguistics
 noun en 0 1: survey | words: descriptive, linguistic | labels: linguistics
 topics Narratology
+= desert
+sound en 1 /ˈdɛz.ət/ | RP
+sound en 1 /ˈdɛz.ɚt/ | 
+sound en 1 /dəˈzɑɹt/ | 
+sound en 2 /dɪˈzɜːt/ | RP
+sound en 2 /dɪˈzɝt/ | GA
+sound en 2 /dəˈzɝt/ | GA
+sound en 3 /dɪˈzɜːt/ | RP
+sound en 3 /dɪˈzɝt/ | GA
+sound en 3 /dəˈzɝt/ | GA
+noun en 1 1: area; wasteland | words: barren, desolate, especially, land, little, terrain, vegetation, water
+noun en 1 2: in particular , a barren , arid area | words: ground, hot, is, land, parched, rocky, sandy | last: 1892
+noun en 1 1: place | words: barren, situation | labels: figuratively | last: 2000
+adjective en 1 1: usually of place; abandoned deserted or uninhabited | same: forsaken, peopleless, vacant | last: 1750
+verb en 2 1: leave; abandon; forsake | words: anything, contrary, depend, depends, especially, exist, obligation, presence, promise, s, succeed, survive | same: defect
+verb en 2 1: leave | words: duty, especially, military, naval, permission, post, s, unit | with: anyone, found, deserting, will
+noun en 3 1: that which is deserved or merited; punishment or | words: deserve, fossil word, just, merit, philosophy, reward | labels: often, in the plural, now, chiefly, technical (in philosophy), fossil | same: comeuppance | last: 2000
+noun en 4 1:  | of: dessert | last: 1818
+topics Deserts
 = design
 sound en 0 /dɪˈzaɪn/ | RP, GA, CA
 sound en 0 /dɪˈzɑen/ | AU
@@ -485,6 +605,25 @@ noun en 0 2: attraction , | words: particularly, romantic, sexual, strong | labe
 noun en 0 1: someone | words: wished | labels: countable | same: pleasure, mind
 noun en 0 1: motivation | labels: uncountable
 topics Emotions
+= desk
+sound en 0 /dɛsk/ | RP, GA
+noun en 0 1: table ,; drawer or | words: case, centuries, flat, frame, has, now, often, past, readers, repository, sloping, top, underneath, use, usually, writers | kinds: furniture | last: 1888
+noun en 0 1: counter or; , where staff receive , register , or | words: etc, help, hotel, library, office, station, visitors | last: 2000
+noun en 0 1: department | words: businesses, certain, financial, firms, focus, newspapers, particular, such, tasked, topic, trading, types
+noun en 0 1: place; area | words: action, are, awaiting, dealt, decision, matters, responsibility, s, where | labels: figurative | last: 2000
+noun en 0 1:  | of: mixing desk | last: 2000
+noun en 0 1: table or; also ,; hence , | words: book, clerical, differing, is, lectern, liturgical, preach, preached, profession, pulpit, read, sermon, service, support, symbolically, used
+noun en 0 1: station | words: chair, consisting, music, orchestra, player, row, stand, stations, string, such | last: 2000
+verb en 0 1: shut; treasure | words: up
+verb en 0 1: equip | words: desks | last: 2000
+verb en 0 1: reject (article) | words: academic, etc, further, initial, journal, newspaper, receipt, reviewing, submitted | labels: journalism
+topics Furniture
+= dessert
+sound en 0 /dɪˈzɜːt/ | UK
+sound en 0 /dɪˈzɝt/ | 
+noun en 0 1: last course | words: confection, confections, consisting, etc, fruit, meal, sweet
+noun en 0 1: dish or | words: confection, course, last, meal, served, sweet
+topics Desserts
 = destroy
 sound en 0 /dɪˈstɹɔɪ/ | 
 verb en 0 1: damage; damage | words: beyond, ceases, effectively, exist, point, repair, use | with: earthquake, destroyed, apartment, hooligans | labels: ambitransitive
@@ -579,6 +718,21 @@ verb en 0 1: acquire | words: period, time, usually | labels: transitive
 verb en 0 1: place | words: actively, piece, pieces, s | labels: chess, transitive
 verb en 0 1: to cause ball to | words: available, away, cushion, later, more, moving, open, pack, played, usually | labels: snooker, pool
 verb en 0 1: change | words: algebraic, certain, etc, executing, expression, form, indicated, operation, operations, value | labels: math
+= development
+sound en 0 /dɪˈvɛl.əp.mənt/ | RP, GA
+sound en 0 /ˈɖeʋᵊ.ləp.menʈ/ | India
+sound en 0 /ɖɪˈʋɛː.ləp.menʈ/ | India
+noun en 0 1: process; growth , | words: change, developing, directed | labels: uncountable | same: conversion, metamorphosis, transformation | last: 2000
+noun en 0 1: process | words: addition, cells, is, mature, multicellular, new, organism, part, produced | labels: uncountable, biology
+noun en 0 1: something | words: develop, developed, has | labels: countable
+noun en 0 1: consisting | words: buildings, commercial, more, project, residential | labels: real estate, countable
+noun en 0 1: building | words: project, such | labels: real estate, uncountable
+noun en 0 1: application | words: cf, ideas, new, practical, problems, research | labels: uncountable
+noun en 0 1: placement | words: achieving, active, pieces, process | labels: chess, uncountable
+noun en 0 1: process | words: is, material, previous, restated, transformed | labels: music
+noun en 0 1: section | words: altered, form, is, music, original, piece, revisited, second, sonata, sonata form, theme, varying | labels: music
+noun en 0 1: expression | words: form, function, series | labels: math
+noun en 0 1: processing | words: film, images, latent, out, photographic | labels: photography
 = device
 sound en 0 /dɪˈvaɪs/ | RP, GA
 sound en 0 /dəˈvaɪ̯s/ | weak vowel
@@ -600,6 +754,32 @@ noun en 0 1: technique; device; motto ,; differs | words: audience, author, badg
 noun en 0 1: image | words: mark, part, service, trademark, used, whole | labels: legal
 noun en 0 1: image or | words: authority, denoting, logo, official, proprietary, provenience | labels: printing
 noun en 0 1: class | words: crossword, cryptic, cryptic crossword, element, specific, wordplay | labels: crosswording | last: 2000
+= di
+sound en 0 /diː/ | RP, AuE, NZE
+sound en 0 /di/ | GenAm, CanE, ScE
+sound en 0 /ɖiː/ | InE
+interjection en 0 1: meaningless syllable used when singing tune or indicating | words: rhythm
+= diamond
+sound en 0 /ˈdaɪ.ə.mənd/ | 
+sound en 0 /ˈdaɪ.mənd/ | 
+noun en 0 1: mineral | words: allotrope, atom, carbon, form, glass-like, glimmer, glimmering, is, others, surrounded, tetrahedron | labels: uncountable
+noun en 0 1: gemstone | words: made, mineral | same: sparkler | last: 2000
+noun en 0 1: ring | words: diamond ring
+noun en 0 1: blue color | words: pale, very
+noun en 0 1: sable , | words: blazon, blazoning, precious, stones | labels: tincture | last: 1754
+noun en 0 1: something | words: resembles | same: adamant
+noun en 0 1: rhombus , | words: axis, especially, is, longer, oriented, vertical | labels: geometry | same: lozenge, rhomb | last: 2000
+noun en 0 1: consisting | words: consist, polyiamond, triangle, triangles | labels: geometry
+noun en 0 1: field | words: entire, game, play, used | labels: baseball | same: ball field, baseball field
+noun en 0 1: infield | words: baseball, field | labels: baseball | opposite: outfield | same: baseball diamond, infield
+noun en 0 1: card | words: diamonds, suit | labels: card games
+noun en 0 1: square | words: town | labels: Western Pennsylvania English
+adjective en 0 1: made of or containing diamond diamond or diamonds | same: diamantine | last: 2000
+adjective en 0 1: of relating to or being sixtieth anniversary
+adjective en 0 1: of relating to or being seventy-fifth anniversary
+adjective en 0 1: first-rate; excellent | labels: slang
+verb en 0 1: adorn | words: diamonds
+topics Allotropes of carbon, Birthstones, Gems, Shapes, Sports areas, Blues
 = die
 sound en 0 /daɪ/ | 
 sound en 0 [däɪ̯] | RP, US
@@ -640,6 +820,20 @@ noun en 3 1:  | of: dye | last: 1749
 verb en 3 1:  | of: dye | last: 1827
 adverb en 4 1: per day | labels: medicine, pharmacology
 topics Death, Dice games
+= diesel
+sound en 0 /ˈdiːzəl/ | RP, SSB
+sound en 0 /ˈdisəl/ | US, CA
+sound en 0 /ˈdizəl/ | US, CA
+sound en 0 /ˈdiːzəl/ | AU, NZ
+noun en 0 1: fuel; used to | words: air, burn, compress, compressed, derived, diesel engine, engines, gasoline, heat, heavier, is, oils, petrol, petroleum, power, produced, using | same: diesel fuel, DFO | kinds: fuel oil, oil, fuel | last: 2000
+noun en 0 1: vehicle | words: diesel engine, engine, powered | labels: countable | last: 1954
+noun en 0 1:  | of: diesel engine | kinds: engine
+noun en 0 1: rider | words: burst, bursts, energy, even, has, output, speed | labels: cycling, slang | kinds: rider, cyclist, bicyclist, person
+noun en 0 1:  | labels: UK, slang | of: snakebite and black
+noun en 0 1: hybrid | words: cannabis, particular | labels: slang
+verb en 0 1: ignite | words: compression, generated, heat, substance, using
+verb en 0 1: spark-ignition; occurs | words: air, been, chamber, combustion, continue, current, diesel engine, electrical, engine, enough, fuel, has, heat, ignite, ignition, internal, internal combustion engine, mixture, off, plugs, pressure, running, s, same, spark, spark plug, there, turned, way | labels: automotive
+topics Petroleum, Liquids, Vehicles, Cocktails, Beer, Drugs
 = difference
 sound en 0 /ˈdɪf.(ə.)ɹəns/ | RP
 sound en 0 /ˈdɪf.(ə.)ɹəns/ | GA, CA
@@ -656,6 +850,17 @@ noun en 0 1: quality or; differentia | words: added, attribute, constitute, genu
 noun en 0 1: operation; operation | words: are, b, boolean, different, false, input, is, otherwise, overline, scriptstyle, true, variables, xor | labels: logic circuits
 noun en 0 1: set | words: are, b, element, elements, not, overline, scriptstyle | labels: relational algebra
 verb en 0 1: modify | words: branch, distinguish, emblem, heraldic, house | labels: heraldry
+= different
+sound en 0 /ˈdɪf.ə.ɹənt/ | RP, AU, ZA
+sound en 0 /ˈdɪf.ɹənt/ | RP, AU, ZA
+sound en 0 /ˈdɪf.ɚ.ənt/ | GA, CA
+sound en 0 /ˈdɪf.ɹənt/ | GA, CA
+adjective en 0 1: not the same; exhibiting difference | opposite: undifferent | last: 2000
+adjective en 0 1: various assorted diverse | opposite: undifferent, homogeneous | last: 2000
+adjective en 0 1: distinct separate; used for emphasis after numbers and determiners of | words: quantity | opposite: undifferent | last: 2000
+adjective en 0 1: unlike others; unusual | opposite: undifferent
+noun en 0 1: ideal | words: different ideal | labels: mathematics
+adverb en 0 1: differently | last: 2000
 = difficult
 sound en 0 /ˈdɪfɪkəlt/ | 
 adjective en 0 1: hard not easy requiring much effort | last: 2000
@@ -668,6 +873,22 @@ noun en 0 1: danger | words: drowning, environment, especially, physical, risk |
 noun en 0 1: objection
 noun en 0 1: that which cannot be easily understood or believed
 noun en 0 1: situation or | words: awkward, quarrel
+= digestion
+sound en 0 /daɪˈd͡ʒɛst͡ʃən/ | 
+sound en 0 /dɪˈd͡ʒɛst͡ʃən/ | 
+noun en 0 1: process , | words: body, can, convert, converted, food, gastrointestinal, gastrointestinal tract, is, substance, tract, used | last: 2000
+noun en 0 1: result | words: process
+noun en 0 1: ability to | words: process, use
+noun en 0 1: processing | words: assisted, decay, matter, microorganism, microorganisms, organic
+noun en 0 1: assimilation and | words: idea, understanding
+noun en 0 1: dissolution | words: acid, adding, heat, means, sample, solution | labels: chemistry
+topics Metabolism
+= digestive
+sound en 0 /daɪˈdʒɛstɪv/ | UK
+adjective en 0 1: of relating to or functioning in digestion
+adjective en 0 1: causes or promotes digestion
+noun en 0 1: substance | words: aids, digestion
+noun en 0 1: biscuit | words: digestive biscuit | labels: UK, Ireland, Canada
 = dimension
 noun en 0 1: single | words: aspect, given, thing
 noun en 0 1: measure | words: breadth, depth, direction, extent, height, particular, spatial, such, width | last: 1985
@@ -789,10 +1010,58 @@ noun en 0 1: anything | words: discarded
 noun en 0 1: cards | words: card, card game, discarded, game, more, playing, playing card
 noun en 0 1: act | words: discarding
 noun en 0 1: variable to | words: importance, later, read, receive, temporary, unable, used, value | labels: programming | last: 2000
+= discharge
+sound en 0 /dɪsˈtʃɑːdʒ/ | RP
+sound en 0 /dɪsˈtʃɑɹdʒ/ | GA
+sound en 0 /ˈdɪstʃɑːdʒ/ | RP
+sound en 0 /ˈdɪstʃɑɹdʒ/ | GA
+verb en 0 1: accomplish | words: complete, obligation
+verb en 0 1: free; absolve; acquit; forgive | words: accusation, claim, clear, debt, etc, obligation, responsibility
+verb en 0 1: send; pay | words: away, creditor, debt, obligation, payment, s, satisfied
+verb en 0 1: set; annul; dismiss | words: aside
+verb en 0 1: expel | words: let, let go
+verb en 0 1: let; shoot | words: fly, let fly, missile
+verb en 0 1: release | words: accumulated, charge | labels: electricity | last: 2000
+verb en 0 1: relieve; send; dismiss | words: away, employment, office, send away, service | same: fire, let go, terminate
+verb en 0 2: release | words: hospital, inpatient | labels: medicine
+verb en 0 2: release | words: armed, armed forces, forces, member, service | labels: military
+verb en 0 1: release; set | words: confinement, legally, liberty | with: prisoner
+verb en 0 1: operate | words: fires, projectile, shotgun, sling, such, weapon | last: 1884
+verb en 0 1: release | words: argument, arguments, assumption, assumptions, auxiliary, list, main, return, used | labels: logic
+verb en 0 1: unload | words: means, means of transport, ship, transport
+verb en 0 1: to put forth , or; take | words: anything, burden, charge, filled, is, loaded, out, put forth, remove | with: cargo
+verb en 0 1: to give forth; emit | words: give forth, out, send, send out | with: pipe, discharges | same: teem, pour out | last: 1842
+verb en 0 1: let; to give expression to; utter | words: fly | with: discharged, horrible
+verb en 0 1: bleach | words: bleach out, chemical, efface, out, process, remove | labels: transitive, textiles
+noun en 0 1: act | words: expelling, letting
+noun en 0 2: act | words: hospital, inpatient, releasing | labels: medicine
+noun en 0 2: act | words: armed, forces, member, releasing, service | labels: military
+noun en 0 1: released | words: material, thus
+noun en 0 1: act | words: especially, fire, firearm, firing, projectile | same: firing
+noun en 0 1: process | words: borne, load, removing | same: unloading
+noun en 0 1: process | words: flow, flowing, out
+noun en 0 2: pus or | words: blood, changes, due, exclusively, exudate, hormonal, modern, mucus, not, orifice, or mucus, pathological, usage, usually, wound | labels: symptom, uncountable
+noun en 0 1: act | words: accumulated, charge, releasing | labels: electricity
+noun en 0 1: volume | words: amount, certain, cubic, m3, meters, river, s, second, time, transported, units, usually, water | labels: hydrology
+noun en 0 1: act; performance | words: accomplishing, debt, etc, obligation, repaying | last: 1890
+noun en 0 1: release | words: body, corporate, governors, granted, having, liability, officers, position, served, such, trust | labels: law
+topics Bodily fluids, Energy
 = disclose
 sound en 0 /dɪsˈkləʊz/ | 
 verb en 0 1: uncover | words: expose, physically, view | labels: transitive | same: reveal, unveil, expose | last: 1972
 verb en 0 1: expose; to make known | words: knowledge, openly, others, reveal, state | labels: transitive, occasionally, intransitive | same: reveal, unveil, divulge, publish, impart | last: 2000
+= discover
+sound en 0 /dɪˈskʌvə/ | RP
+sound en 0 /dɪˈskʊvə/ | Northern England
+sound en 0 /dɪˈskʌvɚ/ | GenAm, CA
+sound en 0 /dɪˈskavə/ | AU
+verb en 0 1: find | words: first, learn, time | labels: transitive | opposite: conceal, cover, hide | last: 2000
+verb en 0 1: create | words: attack, line, line of attack, move, out, piece, s | labels: transitive, chess
+verb en 0 1: question (person) | words: discovery, lawsuit, part | labels: transitive, legal | last: 2000
+= discovered
+sound en 0 /dɪsˈkʌvəd/ | RP
+sound en 0 /dɪsˈkʌvɚd/ | GenAm
+verb en 0 1:  | of: discover | form: PAST, PARTICIPLE
 = discrete
 sound en 0 /dɪˈskɹiːt/ | RP
 sound en 0 /dɪˈskɹit/ | GA, CA
@@ -815,6 +1084,19 @@ sound en 0 /dəˈskɐs/ | NZ
 verb en 0 1: converse | words: concerning, debate, particular, topic | labels: transitive | same: bespeak, betalk, debate, talk about, treat
 verb en 0 1: examine; exhaust | words: against, debtor, principal, proceeding, remedy, search, surety, thoroughly | labels: transitive, legal
 topics Talking
+= disease
+sound en 0 /dɪˈziːz/ | RP
+sound en 0 [dɪˈzɪi̯z] | RP
+sound en 0 /dɪˈziz/ | GA, CA
+sound en 0 /dəˈziz/ | GA, CA
+sound en 0 /dɪˈziːz/ | AU
+sound en 0 [dɪˈzɪi̯z] | AU
+sound en 0 /dəˈziːz/ | NZ
+noun en 0 1: condition; distinct | words: abnormal, acquired, animal, causes, discomfort, dysfunction, human, injury, insofar, instantaneous, instantaneously, is, latter, plant, usually | labels: medicine | same: disorder, illness, sickness, ailment, malady | kinds: condition | last: 2000
+noun en 0 1: abnormal or | words: attitudes, condition, etc, harmful, living, people, s, society, way | labels: metaphorically | last: 1955
+noun en 0 1: lack; uneasiness; trouble; vexation | words: disquiet, ease | last: 1596
+verb en 0 1: infect | labels: transitive
+topics Diseases
 = dish
 sound en 0 /dɪʃ/ | 
 noun en 0 1: vessel | words: depressed, flat, food, holding, middle, often, plate, region, serving, such | same: plate
@@ -842,6 +1124,21 @@ verb en 0 1: show; exhibit; demonstrate; manifest | words: conspicuously | label
 verb en 0 1: to make display | words: act, demonstration, making, show | labels: intransitive
 verb en 0 1: extend | words: bringing, column, deploy, front, line | labels: military
 topics Communication, Appearance
+= disposal
+sound en 0 /dɪsˈpəʊ.zəl/ | RP
+sound en 0 /dɪsˈpoʊ.zəl/ | GA
+sound en 0 /dɪsˈpəʉ.zəl/ | AU
+noun en 0 1: disposition; arrangement , | words: categorization, classification, things | labels: countable
+noun en 0 1: act or | words: dispose of, disposing, get rid of, getting, instance, rid | labels: countable | same: consignment
+noun en 0 2: kick or | words: ball, game, handball | labels: countable, Australian rules football | last: 2000
+noun en 0 2: paraphilia , | words: art, bodily, character, consume, consuming, defecation, digest, digesting, disposing, ejaculation, fiction, fluids, involves, remains, role-playing, sexual, typically, via | labels: Internet slang, paraphilia, furry, countable | kinds: vorarephilia | last: 2000
+noun en 0 1: power to | words: use | labels: uncountable
+noun en 0 1: disposal | words: garbage, garbage disposal | labels: countable
+topics Vorarephilia
+= disrepair
+sound en 0 /ˌdɪs.ɹɪˈpɛə(ɹ)/ | RP
+sound en 0 /ˌdɪs.ɹɪˈpɛɚ/ | GA, CA
+noun en 0 1: state | words: being, condition, need, poor, repair | same: unrepair | last: 2000
 = dissolve
 sound en 0 /dɪˈzɒlv/ | RP
 sound en 0 /dɪˈzɑlv/ | GA
@@ -899,6 +1196,20 @@ verb en 0 1: followed | words: often | labels: intransitive, reflexive
 verb en 0 2: set; move | words: away, else, oneself | labels: intransitive, reflexive
 verb en 0 2: keep; keep | words: apart, emotionally, keep one's distance, oneself, people, person, s, socially | labels: figurative, intransitive, reflexive | last: 2000
 topics Physical quantities
+= distant
+sound en 0 /ˈdɪstənt/ | UK, US, CA, AU
+adjective en 0 1: far off | words: far off, logically, mentally, physically | same: faraway
+adjective en 0 1: emotionally unresponsive or unwilling to express genuine feelings | words: feeling | same: aloof, cold
+adjective en 0 1: imported into cable television system from different market | words: cable television, copyright, incurring, possibly, royalty, thus | labels: television, not comparable | opposite: local | last: 1983
+= distinctive
+sound en 0 /dɪˈstɪŋktɪv/ | 
+adjective en 0 1: distinguishing used to or enabling distinguishing of thing | words: some | last: 1583
+adjective en 0 1: characteristic typical
+adjective en 0 1: used to separate clauses in place of stops | words: clause, in place of, stop | labels: Hebrew, grammar, of accents | last: 1874
+adjective en 0 1: distinguishing particular sense of word | labels: linguistics, of sounds | last: 1927
+noun en 0 1: thing; quality or; characteristic | words: distinguishing, permitting, property | last: 1816
+noun en 0 1: accent | labels: Hebrew, grammar | last: 1874
+noun en 0 1: belief , | words: denomination, dogma, sect, tenet | labels: theology | last: 1979
 = distinguished
 sound en 0 /dɪˈstɪŋ.ɡwɪʃt/ | 
 adjective en 0 1: celebrated well-known or eminent because of achievements or; prestigious | words: rank | opposite: despised, disrespected, mediocre | same: eminent, exceptional, remarkable
@@ -1088,6 +1399,36 @@ noun en 0 1: file | words: contains, text | labels: computing
 noun en 0 1: object | words: alongside, being, capable, conveying, index, indexed, information, means, similar, whatever | labels: information science
 verb en 0 1: record | words: documents | labels: transitive
 verb en 0 1: furnish | words: documents, establish, fact, facts, give, information, necessary, papers | labels: transitive
+= doe
+sound en 0 /dəʊ/ | UK
+sound en 0 /doʊ/ | 
+noun en 1 1: female deer; used of | words: also, animals, antelope, commonly, goat, is, less, nanny, similar, such | last: 2000
+noun en 1 1: female deer | words: fallow, fallow deer | labels: specifically
+noun en 1 1: female rabbit or | words: hare
+noun en 1 1: female squirrel
+noun en 1 1: female kangaroo
+verb en 2 1:  | of: do | last: 1620
+topics Antelopes, Cervids, Female animals, Goats, Hares, Macropods, Rabbits, Squirrels
+= doll
+sound en 0 /dɒl/ | RP
+sound en 0 /dɑl/ | GA
+sound en 0 [dɒːɫ] | CA
+sound en 0 /dɔl/ | AU
+sound en 0 /ɖɔ(w)l/ | Indic
+sound en 0 /ɖol/ | Indic
+noun en 1 1: small figure | words: being, human, human being, is, resembling, toy, used | last: 1828
+noun en 1 1: young woman | words: attractive | labels: slang | last: 1861
+noun en 1 2: woman | words: especially, feminine, has, highly, person, personal, sexual, style, transfeminine, transgender | labels: LGBTQ slang, slang
+noun en 1 2: woman | words: general, person, transfeminine, transgender | labels: LGBTQ slang, slang
+noun en 1 1: smallest or | words: litter, pet, pig
+noun en 1 1: short post | words: bracket, gantry, main, mounted, signal, signal gantry, signal post | labels: rail | last: 1943
+noun en 1 1: barbiturate or | words: amphetamine, pill | labels: slang | last: 1966
+noun en 1 1: depiction | words: art, base, customized, person, pixel, pixel art, template, typically | labels: Internet slang
+verb en 1 1:  | of: doll up
+noun en 2 1: barrier | words: horse, horse racing, racing, temporary, used | last: 1885
+verb en 2 1: place (race) | words: barrier, course, front, horse, horse race, is, omitted, section | labels: UK, transitive | last: 2000
+noun en 4 1:  | labels: uncountable | of: dal
+topics Female people, Currency, People, Pigs, Toys
 = dollar
 sound en 0 /ˈdɒl.ə/ | RP
 sound en 0 /ˈdɔː.lə/ | RP
@@ -1137,6 +1478,18 @@ noun en 1 1: boss , | words: especially, is, italian, italian-american, mafia
 noun en 1 1: title | words: especially, italian, lord, man, nobleman, respect, spanish, usually
 verb en 2 1: to put on clothing | words: article, attire, dress, oneself, personal, put on | labels: transitive | opposite: doff | same: put on, clothe, dight, enrobe
 verb en 3 1:  | of: don't
+= donkey
+sound en 0 /ˈdɒŋ.ki/ | RP
+sound en 0 /ˈdɑŋ.ki/ | GA
+sound en 0 /ˈdɔŋ.ki/ | 
+sound en 0 /ˈdʌŋ.ki/ | 
+noun en 0 1: animal | words: domestic, horse, similar | same: Jerusalem pony | kinds: ass, equine, equid, mammal, animal, creature, critter | last: 2000
+noun en 0 1: person | words: stubborn
+noun en 0 1: fool
+noun en 0 1: small engine | words: auxiliary | labels: nautical | same: donkey engine
+noun en 0 1: bad player | words: poker | labels: poker slang
+noun en 0 1: chest | words: s, sailor, storage | labels: UK, nautical | last: 1903
+topics Equids, People
 = door
 sound en 0 /do(ː)ɹ/ | rhotic
 sound en 0 /doə/ | non-rhotic
@@ -1742,6 +2095,29 @@ sound en 0 /dɹɒpt/ | UK
 verb en 0 1:  | of: drop | form: PAST, PARTICIPLE
 adjective en 0 1: allowed to drop or fall
 adjective en 0 1: suddenly disconnected | words: call, phone
+= drum
+sound en 0 /dɹʌm/ | RP, GA, CA
+sound en 0 /dɹɐm/ | AU, NZ
+sound en 0 /dɹʊm/ | Northern England
+sound en 0 /dɾʌm/ | Scotland
+sound en 0 /dɾəm/ | Wales
+noun en 1 1: instrument; membranophone | words: acoustic, chamber, covering, end, forming, least, musical, musical instrument, percussive, spanned, strike, striking, thin | labels: percussion instrument | same: skins | kinds: percussion instrument | last: 2000
+noun en 1 1: hollow , | words: cylindrical, object, similar
+noun en 1 1: barrel or | words: container, cylindrical, large, liquid, storage, transport
+noun en 1 1:  | labels: US | of: construction barrel
+noun en 1 1: wall | words: cupola, dome, encircling, support, supports | labels: architecture
+noun en 1 1: blocks | words: block, cylindrical, make up, pillar, shaft, up | labels: architecture
+noun en 1 1: drumfish | words: family, sciaenidae
+noun en 1 1: tip; piece of information | labels: AU, slang | last: 1985
+verb en 1 1: beat | labels: intransitive
+verb en 1 1: beat | words: rapid, strokes, succession | labels: ambitransitive
+verb en 1 1: drill | words: attempt, establish, memorization, review | labels: transitive
+verb en 1 1: throb | words: heart
+verb en 1 1: go | words: customers, does, draw, drummer, etc, gather, partisans, recruits, secure, used
+verb en 1 1: various | words: animals, drumming, mechanical, resembles, sound, vocalisation | last: 1886
+noun en 3 1: home; house; tavern , | words: brothel, building, especially, insalubrious, person, s | labels: slang, chiefly, UK | last: 2000
+noun en 4 1: drumstick | words: chicken, etc, turkey | labels: informal | last: 2000
+topics Containers, Croakers, Musical instruments
 = dry
 sound en 0 /ˈdɹaɪ̯/ | RP, GA, CA
 sound en 0 [ˈdɹ̝ʷaɪ̯] | RP, GA, CA
@@ -1832,6 +2208,28 @@ noun en 2 1: pair | words: twos | labels: poker slang
 noun en 4 1: worn | words: climates, hot, light, sailors, trousers | labels: nautical | last: 1856
 verb en 5 1:  | of: duck | form: PRESENT
 topics Clothing
+= due
+sound en 0 /djuː/ | no yod-coalescence
+sound en 0 /dʒuː/ | yod-coalescence
+sound en 0 /djʉw/ | no yod-coalescence
+sound en 0 /dʒʉw/ | yod-coalescence
+sound en 0 /du/ | 
+sound en 0 /dʒʉː/ | 
+sound en 0 /dʒʊ/ | Philippines
+sound en 0 /dju/ | CA
+sound en 0 /dɪu̯/ | CA
+sound en 0 /du/ | CA
+adjective en 0 1: owed or owing | same: needed, owing, to be made, required
+adjective en 0 1: appropriate
+adjective en 0 1: scheduled; expected | same: expected, forecast | last: 2000
+adjective en 0 1: having reached expected scheduled or natural time | same: expected
+adjective en 0 1: owing; ascribable as to cause | last: 1852
+adjective en 0 1: on direct bearing especially for points of compass
+adverb en 0 1: directly; exactly | labels: used with compass directions
+noun en 0 1: acknowledgment | words: deserved | same: credit | last: 2000
+noun en 0 1: fee | words: membership | labels: in the plural
+noun en 0 1: that which is owed; debt; that which belongs or may be claimed as; custom , | words: done, duty, law, morality, requires, right, whatever | last: 1918
+noun en 0 1: right; title | words: claim, just | last: 1873
 = dupe
 sound en 0 /dʒuːp/ | yod-coalescence
 sound en 0 /djuːp/ | no yod-coalescence
@@ -1847,6 +2245,45 @@ noun en 2 1: method or; glitch | words: are, created, duplicates, duplication, i
 noun en 2 2: item | words: created, duplication, glitch, in-game, means, was | labels: video games, Minecraft
 verb en 2 1: duplicate | labels: transitive | opposite: dedupe, halve | same: double | last: 2000
 topics People, Two
+= durable
+sound en 0 /ˈdʊɹəbəl/ | GenAm
+sound en 0 /ˈdjʊəɹəbəl/ | RP
+sound en 0 /ˈdʒʊəɹəbəl/ | colloquial British English
+adjective en 0 1: able to resist wear or decay; lasting; enduring | opposite: undurable, nondurable, unlasting, ephemeral, transient, transitory, consumable, perishable | last: 2000
+noun en 0 1: thing | words: especially, more, period, useful, year | labels: economics | opposite: nondurable | last: 1989
+= dust
+sound en 0 /dʌst/ | RP, GA
+sound en 0 /dʊst/ | Northern England
+noun en 0 1: particles | words: fine, particle
+noun en 0 2: fine , | words: air, cells, consist, consisting, cover, covering, dead, debris, dry, etc, fiber, found, hair, lift, lifted, matter, object, particle, particles, pollen, skin, skin cell, soil, surface, typically, up, wind | labels: uncountable | last: 2000
+noun en 0 2: substance; powder | words: fine, particles, reduce, reduced | labels: uncountable
+noun en 0 2: particles | words: carbon, compound, compounds, contribute, extinction, greatly, largely, outer, outer space, silicate, silicates, space, submicron, visible, wavelength, wavelengths | labels: uncountable, astronomy | last: 2000
+noun en 0 2: disintegration | words: silica, solid | labels: uncountable, occupational health
+noun en 0 1: act | words: clean, dusting | labels: countable | last: 2000
+noun en 0 1: act | words: sprinkle, sprinkling | labels: countable
+noun en 0 1: earth , | words: ground, sediment, soil | labels: poetic
+noun en 0 1: earth | words: dead, place, resting, resting place
+noun en 0 1: remains; remains | words: alive, body, earthly, human, once
+noun en 0 1: substance | words: body, frame, human, mortal | labels: figurative
+noun en 0 1: something | words: worthless | labels: figurative
+noun en 0 1: low or | words: condition, mean | labels: figurative
+noun en 0 1: rubbish , | words: garbage, refuse | labels: Britain, colloquial
+noun en 0 1: cloud | labels: countable
+noun en 0 1: tumult , | words: commotion, disturbance, uproar | labels: countable, figurative
+noun en 0 1: fight or | words: row | labels: countable, colloquial
+noun en 0 1: set | words: disconnected, fractal, point, points, structure, totally | labels: countable, mathematics
+noun en 0 1: amounts of cryptocurrency | words: due, error, left, rounding, rounding error, tiny, transaction | labels: cryptocurrency
+verb en 0 1: remove | labels: transitive
+verb en 0 1: remove; clean | words: removing | with: dusting, makes | labels: intransitive
+verb en 0 1: bird | words: cover, dry, dusty, earth, sand | labels: intransitive, reflexive
+verb en 0 1: spray | words: cover, fine, liquid, powder, sprinkle | labels: transitive
+verb en 0 1: sprinkle (substance) | words: form | labels: transitive
+verb en 0 1: leave; rush | words: off, quickly | labels: intransitive, chiefly, US, slang | last: 1939
+verb en 0 1: defeat | words: badly, thrash | labels: transitive, chiefly, US, slang
+verb en 0 1: kill | labels: transitive, chiefly, US, slang | last: 1984
+verb en 0 1: deliberately; brush | words: back, ball, batter, brush back, close, pitch | labels: transitive, baseball
+verb en 0 1: attempt | words: amounts, cryptocurrency, identify, owner, sending, tiny, wallet | labels: cryptocurrency
+topics Hygiene
 = dwell
 sound en 0 /dwɛl/ | 
 noun en 0 1: period | words: component, given, remains, state, system, time | labels: engineering

@@ -1,0 +1,39 @@
+= rabbit
+says Rabbits are famous for hopping and eating carrots.
+says A buck is a male rabbit.
+says A kit is a baby rabbit.
+says Rabbits have a gestation period of about 31 days.
+says Some people have rabbits as pets.
+= radio
+says A transmitter is a machine that sends radio waves.
+= rain
+says Rain is precipitation.
+says Precipitation is any kind of water that falls from clouds in the sky.
+says A rain gauge measures precipitation.
+= rat
+says A rat is a medium-sized rodent.
+says Some people keep rats as a pet.
+= rice
+says Rice is cereal and food.
+says Rice is eaten as staple food in many parts of Asia.
+= road
+says People have been making roads for a long time.
+says A railway is a special type of road using railway tracks.
+says Some roads are toll roads.
+= robot
+says Most robots do a specific job.
+= rooster
+says A rooster is raised in many places for meat and eggs.
+says A hen is a female chicken.
+says A chick is a young chicken.
+= root
+says Roots take water and nutrients.
+says Roots are very strong.
+= rose
+says A rose is a flowering shrub.
+says Some roses bloom through summer adding color to gardens.
+says Roses belong to the family of plants Rosaceae.
+says Many roses have a strong pleasant scent.
+says Some roses have decorative hips.
+= rubber
+says Many things are made from rubber.
