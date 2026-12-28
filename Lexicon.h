@@ -735,7 +735,8 @@ struct Lexicon {
         stem.pop_back();
       }
       stem += e.off;
-      if (on.empty() && !dbl && !Ends(stem, e.ends)) { continue; }  //nothing put on (PLURAL s - -: fils): read only where it was written
+      //if (on.empty() && !dbl && !Ends(stem, e.ends)) { continue; }  //nothing put on (PLURAL s - -: fils): read only where it was written
+      if (!Ends(stem, e.ends)) { continue; }  //read only where it was written: tines aren't tins, nor fils fil + s
       for (const std::string& f : e.forms) {
         std::pair<std::string, std::string> p{stem, f};
         AddNew(out, p);

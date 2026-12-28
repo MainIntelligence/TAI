@@ -40,6 +40,11 @@ struct Article {
       const std::string t = Tidy(p);
       bool opens = true;
       for (size_t i = 0, from = 0; i < t.size(); i++) {
+        if (std::strchr(":;", t[i]) && i + 1 < t.size() && t[i + 1] == ' ') {  //two said together: each by itself
+          out.push_back({t.substr(from, i - from) + ".", std::exchange(opens, false)});
+          from = i + 2;
+          continue;
+        }
         if (!std::strchr(".!?", t[i])) { continue; }
         size_t e = i + 1;
         while (e < t.size() && (t[e] == '"' || t[e] == '\'')) { e++; }

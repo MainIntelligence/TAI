@@ -5077,6 +5077,7 @@ struct Tai {
     size_t at = 0;
     uint32_t node = 0, they = 0;  //the topic, and what it and they mean now
     uint32_t topic = 0;           //the topic as many: PLURAL(hedgehog), gold
+    int own = 0;                  //the sentence being read has a subject of its own that they (2) or it (1) could be: 0 none
     std::vector<uint32_t> taken;
   };
   //What's kept of topic, article or none; nullptr: never asked
@@ -5202,6 +5203,7 @@ struct Tai {
       const uint32_t n = World::NodeOf(t);
       if (n && lex.InRole("pointing", Lower(std::string(World::Name(t))))) { bad = true; }
       if (!n || !IsPronoun(n)) { return t; }
+      if (!subject && (n == CORE(them) ? r.own == 2 : n == CORE(it) && r.own == 1)) { bad = true; }  //cloves have skin on them: on whom?
       if (n == CORE(it)) { bad |= !r.they; return r.they ? one : t; }
       if (n == CORE(them)) { bad |= !r.they || (!IsApp(r.they) && !SaidMany(World::NodeOf(r.they))); return r.they ? r.they : t; }
       const Prop* ref = tree.PropOf(n, "refers");
@@ -5221,6 +5223,12 @@ struct Tai {
     const bool verb = h && !IsDeterminer(h) && !World::IsTagSym(x.args[0]);
     for (size_t i = 1; i < x.args.size(); i++) { as.push_back(Standing(r, x.args[i], verb ? i == 1 : subject, bad)); }
     return MkApp(IsApp(x.args[0]) ? Standing(r, x.args[0], false, bad) : x.args[0], as);
+  }
+  //Being, of nothing: a misreading (sugar is been)
+  static bool NoOneIs(uint32_t t) {
+    if (!IsApp(t)) { return false; }
+    const Term x = World::T(t);
+    return (World::NodeOf(x.args[0]) == CORE(being) && std::ranges::any_of(x.args, [](uint32_t a) { return World::Name(a) == "_"; })) || std::ranges::any_of(x.args, NoOneIs);
   }
   //The first word in t that isn't known, "": none
   static std::string UnknownIn(uint32_t t) {
@@ -5298,7 +5306,8 @@ struct Tai {
     for (size_t i = base.size(); i-- > 3;) {
       if (base[i] != comma || i + 1 >= base.size() || (!lex.InRole("said-besides", Lower(base[i + 1])) && !lex.InRole("said-examples", Lower(base[i + 1])))) { continue; }  //not: if, unless, except
       const std::vector<std::string> to(base.begin(), base.begin() + i);
-      out.insert(lex.InRole("said-examples", Lower(base[i + 1])) ? out.begin() : out.end(), to);  //rain, like hail: not to like
+      if (lex.InRole("said-examples", Lower(base[i + 1]))) { out.clear(); }  //rain, like hail: not to like, nor a list to read on into
+      out.push_back(to);
     }
     return out;
   }
@@ -5307,7 +5316,11 @@ struct Tai {
     const Reading g = ::ReadAside(ws);
     if (!g.full || g.terms.size() != 1) { return "not understood"; }
     bool bad = false;
+    const uint32_t s = World::Subject(g.terms[0]);
+    r.own = !s || ws.empty() || !InBranch(Lower(ws[0]), "pronoun").empty() || IsPronoun(World::NodeOf(s)) || World::Name(s) == "_" ? 0 : World::HeadIs(s, "PLURAL") || (IsApp(s, 1) && World::HeadIs(World::Arg(s, 1), "PLURAL")) || SaidMany(World::NodeOf(s)) ? 2 : 1;
     t = Standing(r, g.terms[0], true, bad);
+    r.own = 0;
+    if (NoOneIs(t)) { return "not understood"; }
     if (bad) { return "it isn't clear who's meant"; }
     if (!Lesson::Tellable(t).empty()) { return "it isn't something told"; }
     if (const std::string w = UnknownIn(t); !w.empty()) { return "I don't know the word " + w; }
