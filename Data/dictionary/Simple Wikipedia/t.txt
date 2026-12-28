@@ -1,0 +1,54 @@
+= teacher
+says A teacher is a person that helps people learn.
+says Some teachers teach adults in colleges and universities.
+says Teachers explain new knowledge using different pedagogical strategies.
+says Some parents become teachers by homeschooling.
+= telephone
+says A telephone is a communication tool.
+= telescope
+says Some telescopes are binoculars, camera lenses or spyglasses.
+= television
+says A television set is a machine with a screen or set of lenses.
+= thunder
+says Thunder is a loud sound that is often heard during a powerful rain storm.
+= tiger
+says A tiger feeds by hunting.
+says Tigers are solitary animals.
+= tin
+says Tin has ten isotopes that are not radioactive.
+= toad
+says Frogs are amphibians and vertebrates of the order Anura.
+says Tadpoles have tails and gills.
+= toilet
+says A toilet is a human waste disposal device.
+= tomato
+says Tomatoes are shiny and smooth with many small seeds.
+says Tomatoes are very good for health.
+says Most tomatoes are red.
+says Tomatoes are a savory product.
+= tooth
+says A tooth is one of the hard white things in the mouth.
+says Most vertebrates have teeth.
+says Many invertebrates have mouthparts that act like teeth.
+says Some teeth are weapons.
+= tornado
+says Tornadoes are life-threatening weather hazards.
+says Tornadoes kill about 60 people every year.
+= toy
+says Toys are for children, adults and animals.
+says Toys include balls, plastic cars and dolls.
+= train
+says A train is a set of railway cars that are tied together with a locomotive or are tied together without a locomotive.
+says Cars are the vehicles that carry freight.
+says Wagons are the vehicles that carry freight.
+= tree
+says A tree is a tall plant with a trunk and branches made of wood.
+says A single tree has many roots.
+says Branches grow from the trunk.
+says Plants do some respiration using oxygen the way animals do.
+= truck
+says A truck is a motor vehicle used to transport cargo, goods, materials or troops.
+says Most trucks use diesel fuel.
+= turtle
+says Turtles have a hard shell that is useful for camouflage and protection from other animals.
+says Turtles come from ancient turtles that had spiked shells.

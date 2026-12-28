@@ -1,0 +1,36 @@
+= hair
+says Hair is something that grows from the skin of mammals.
+says Hair is made of keratins that are proteins.
+= ham
+says Ham is pork that comes from a leg of a pig.
+says Ham is used in SPAM.
+= hammer
+says A hammer has a long handle.
+says A sledgehammer is a hammer that has a longer shaft and a more massive head.
+= hat
+says Hats are different in different parts of the world.
+says Hatters are people that make hats for men.
+= hedgehog
+says Hedgehogs eat insects, snails, frogs and toads, snakes, bird eggs, carrion, mushrooms, berries and melons.
+= hen
+says A hen is raised in many places for meat and eggs.
+says A chick is a young chicken.
+= hippopotamus
+says A hippopotamus is one of the fiercest animals in the world.
+= honey
+says Honey is a food made by honey bees from nectar.
+says Honey is a supersaturated liquid.
+says Bees like to get nectar locally.
+= horse
+says Horses are a group of animals of the family Equidae.
+says A male horse is a stallion.
+says A young female horse is a filly.
+says A pony is a small adult horse.
+says Horses are related to the rhino and tapir in the order Perissodactyla.
+= hospital
+says A hospital has the tools and machines needed for treating the patients.
+= house
+says Most houses are built for a family.
+says Most houses are numbered.
+says Most houses are occupied by a single family or housemates.
+says Basements are common in certain climatic zones.

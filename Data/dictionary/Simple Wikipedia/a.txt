@@ -1,0 +1,10 @@
+= airplane
+says An airplane is a fixed-wing aircraft.
+says Airplanes come in many shapes and sizes.
+= aluminium
+says Aluminium is a chemical element.
+says Aluminium is the most abundant metal.
+says Aluminium is a mononuclidic element.
+= apple
+says Apples have cultural value in many cultures.
+says Apples contain amygdalin.

@@ -1,0 +1,125 @@
+= sailor
+says A sailor is a person that works at sea on a boat or ship.
+says A sailor works under a captain.
+= salmon
+says Salmon is a teleost fish.
+says Salmon belongs to the same family of fish as the trout.
+= salt
+says Electrolytes are mixtures of salts in water.
+says Electricity is able to pass through electrolytes as well as molten salts.
+says Some salts melt ice.
+= sand
+says Sand is a mixture of very small pieces of different rocks or minerals.
+says Erosion breaks big boulders into smaller rocks.
+= sandwich
+says A sandwich is a food prepared by placing different kinds of foods between two pieces of bread.
+= sausage
+says Many sausages have meat from the animal's head, lips, cheeks, ears and other parts.
+= saw
+says A saw is a tool used to cut things.
+= screwdriver
+says A screwdriver is a tool used to turn screws into something.
+says A screwdriver has an axial shaft with a tip of a certain shape that fits into a screw's head.
+= seagull
+says Seagulls are intelligent compared to other birds.
+= seed
+says A seed is the part of a seed plant that can grow into a new plant.
+says A typical seed includes three basic parts.
+= shark
+says Sharks are a superorder of fish.
+says Most sharks are predators.
+= sheep
+says Ewes are female sheep.
+says Rams are male sheep.
+says Lambs are young sheep.
+= ship
+says A ship is a big vehicle used to travel on water.
+says A ship is bigger than a boat.
+= shirt
+says Some shirts have sleeves that cover the arms.
+= shoe
+says A shoe is a footwear.
+says A shoe is a clothing.
+says Shoes come in pairs with one shoe for each foot.
+says Shoes are worn for hygiene, style and comfort.
+says Shoes are a foot protection.
+= silk
+says Silk is a natural fibre made by the silk worm in order to form cocoon.
+= silver
+says Silver is a chemical element.
+= skin
+says Skin has many important jobs.
+says Skin is a physical barrier.
+says Most animals have extra protection on skin.
+says Mammals have hair or fur.
+says Birds have feathers.
+says Skin is the biggest organ in the human body.
+says Some humans have different skin colors.
+= snake
+says Snakes are reptiles.
+= snow
+says Snow comes in all different shapes and sizes.
+says A blizzard is a dangerous type of a snowstorm.
+= soap
+says Soaps are the metallic salts of long chain fatty acids.
+says Soaps are made from animal fats or vegetable oils.
+says Soap is not toxic to water life.
+says Soap has been made in many ways.
+= sock
+says Many socks are worn on a person's feet.
+says Some socks cover only the foot and ankle.
+says Stockings are longer socks.
+says Socks are made in many colors.
+= sofa
+says Sofa is furniture that is designed to seat more than one person.
+= soldier
+says A soldier is a person that is a part of an army.
+= sparrow
+says Sparrows are small passerine birds that belong to the family Passeridae.
+says Some authorities place other genera in the sparrow group.
+= spice
+says Spice is an ingredient that adds flavor to food.
+= spider
+says Spiders are airbreathing arthropods.
+says Spiders have eight legs and mouthparts with fangs that inject venom.
+says Spiders are seventh in number of species of all animal orders.
+says Almost all spiders are predators.
+= spoon
+says A spoon is a tool for eating.
+says Humans use spoons every day.
+says A ladle is a bigger type of serving spoon used for soup, stew or other foods.
+says Some musicians use two spoons as a musical instrument like a castanet.
+says Spoons have been used as tools for eating since Paleolithic times.
+= squirrel
+says A squirrel includes tree squirrels.
+says Most squirrels are omnivores.
+says Squirrels eat seeds, berries and pine cones.
+says Some squirrels eat bird's eggs and insects.
+says Squirrels have many predators or enemies.
+= star
+says A star is a very big ball of bright glowing hot matter in space called plasma that is held together by gravity.
+= starfish
+says Starfishes have a primitive nervous system but not a brain.
+says Starfishes eat mussels, clams and other bivalves.
+= steel
+says Steel is iron mixed with carbon and sometimes other metals.
+= stomach
+says A stomach is part of the digestive system.
+says A stomach is an internal organ between the oesophagus and the small intestines.
+says A stomach is the third stage in the digestive process.
+says A stomach holds food after eating.
+= stone
+says A stone is rock.
+says Stone is a mass of hard compacted mineral.
+says A stone is bigger than a grain of sand, gravel or pebbles.
+says A boulder is a big rock or stone.
+= sugar
+says Fructose is sugar that is in fruits.
+= swamp
+says A swamp is a wetland ecosystem.
+says Swamps are one of the key wetland areas the international agency Ramsar protects.
+= swan
+says Many swans live in colder places.
+says Swans live on water.
+says Swans eat insects and other small animals.
+says A cygnet is a baby swan.

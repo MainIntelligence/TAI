@@ -1,0 +1,3 @@
+= umbrella
+says An umbrella is a hand tool that is used to stop solar radiation or rain from falling on a person.
+says An umbrella is a portable device designed in order to shield the user from weather elements such as rain or sunlight.

@@ -612,7 +612,7 @@ struct Tai {
       nouns = theirs;
     }
     if (!defining && hearing <= 1) { Reconsider(); }  //THINKING BETTER OF A MEANING
-    for (const auto& [w, d] : std::exchange(toTell, {})) { if (std::ranges::any_of(nouns, [&](const std::string& x) { return x == w || std::ranges::any_of(lex.Analyze(Lower(x)), [&](const Analysis& a) { return a.lemma == w; }); })) { ReadDefinition(w, d.second.starts_with("=") ? d.second.substr(1) : SaidOf(w, d.second), d.first); } }  //what a pig is, before the story goes on (PLACING WORDS)
+    for (const auto& [w, d] : std::exchange(toTell, {})) { if (std::ranges::any_of(nouns, [&](const std::string& x) { return x == w || std::ranges::any_of(lex.Analyze(Lower(x)), [&](const Analysis& a) { return a.lemma == w; }); })) { if (d.second.empty()) { ReadOpening(w); continue; } ReadDefinition(w, d.second.starts_with("=") ? d.second.substr(1) : SaidOf(w, d.second), d.first); } }  //what a pig is, before the story goes on (PLACING WORDS)
     if (!defining && hearing <= 1) { SendOut(); }  //all of a text's words together
   }
   /******************** ANOTHER MEANING ***********************/
@@ -2507,13 +2507,16 @@ struct Tai {
   bool plainRead = false;
   //What the articles it started with open with, of word: what it is first (ARTICLES)
   static constexpr int EVERYONE = 3;  //sentences: the rest is read when it's idle
-  std::vector<std::pair<std::string, std::string>> Opening(const std::string& word) {
-    std::vector<std::pair<std::string, std::string>> out;
+  Entry Opening(const std::string& word) {
     for (Source1* s : SourcesOf("topics")) {
       const Entry* e = Kept(*s, word);
-      for (size_t i = 0; e && i < e->says.size() && i < EVERYONE; i++) { out.push_back({s->name, e->says[i]}); }
+      if (!e || e->says.empty()) { continue; }
+      Entry x = *e;
+      x.raw.clear();
+      if (x.says.size() > EVERYONE) { x.says.resize(EVERYONE); }
+      return x;
     }
-    return out;
+    return {};
   }
   std::vector<std::string> Everyone(const std::string& word) {
     if (!std::exchange(plainRead, true)) { std::ifstream in(dir + "/dictionary/plain.txt"); for (std::string l; std::getline(in, l);) { if (const size_t c = l.find(": "); c != std::string::npos && !l.starts_with("//")) { plain[l.substr(0, c)].push_back(l.substr(c + 2)); } } }
@@ -2958,7 +2961,7 @@ struct Tai {
     for (const std::string& w : m.links) { s += " " + w; }
     return OfPeople({s});
   }
-  static constexpr float FIRST_W = 0.4f, SORT_W = 0.25f, OLD_LEAST = 0.5f, UNSAID_W = 0.75f, GENERAL_W = 0.6f;  //a meaning of a subject no one's talking of, though the first there is; an old one still quoted, as a share of OLD_W; one with no label, last quoted long ago
+  static constexpr float FIRST_W = 0.4f, SORT_W = 0.25f, OLD_LEAST = 0.5f, UNSAID_W = 0.75f, GENERAL_W = 0.6f, OTHER_W = 0.8f;  //a meaning of a subject no one's talking of, though the first there is; an old one still quoted, as a share of OLD_W; one with no label, last quoted long ago
   static constexpr int SAID_BY = 1950, READ_BY = 1700;  //what's quoted from old books people still read (bed, 1762) may well be said yet
   bool elsewhere = false;  //was the last one weighed of a subject that isn't talked of?
   /* One meaning being weighed: its score, and why. What each step finds out, those after it use */
@@ -3052,6 +3055,7 @@ struct Tai {
     w.score -= std::min(w.u.of.empty() ? PLACE_MOST : PLACE_OF, PLACE_W * w.place);
     LimitByTopic(w);
     if (w.s.Slang(w.m)) { w.Add(-SLANG_W, "slang"); }
+    if (!w.m.of.empty()) { w.Add(-OTHER_W, "another word's"); }  //a beaver, once how some wrote bevor: mostly the animal
     if (w.b == CORE(noun) && w.m.deep < 2 && w.subjects.empty() && Gist::General(Gist::Words(w.m.text, false))) { w.Add(GENERAL_W, "the general one"); }  //the broad one is seldom wrong
     LimitByAge(w);
     if (!w.m.whole) { w.Add(-PART_W, "not all understood"); }
@@ -4329,7 +4333,7 @@ struct Tai {
       if (x == "casual" || x == "formal" || x == "rude") { tree.nodes[n].props["register"].words = {x}; }
     }
     if (to == CORE(thing) && branch == CORE(noun)) { for (uint32_t b = 1; b < tree.nodes.size(); b++) { if (b != n && tree.nodes[b].live && tree.IsBase(b)) { LinkBase(n, b); } } }  //a substance: a physical thing, no animal
-    if (branch == CORE(noun)) { std::erase_if(toTell, [&](const auto& x) { return x.first == e.word; }); if (!e.own) { toTell.push_back({e.word, {s.name, m.text}}); } for (const std::string& x : Everyone(e.word)) { toTell.push_back({e.word, {s.name, "=" + x}}); } for (const auto& [by, x] : Opening(e.word)) { toTell.push_back({e.word, {by, "=" + x}}); } }
+    if (branch == CORE(noun)) { std::erase_if(toTell, [&](const auto& x) { return x.first == e.word; }); if (!e.own) { toTell.push_back({e.word, {s.name, m.text}}); } for (const std::string& x : Everyone(e.word)) { toTell.push_back({e.word, {s.name, "=" + x}}); } if (!Opening(e.word).says.empty()) { toTell.push_back({e.word, {"", ""}}); } }
     if (branch == CORE(action)) {  //to flutter (one's eyelashes or eyes): what it's done to, in brackets
       const size_t a = m.text.find('('), b = m.text.find(')', a == std::string::npos ? a : a + 1);
       std::vector<uint32_t> ks;
@@ -5120,6 +5124,13 @@ struct Tai {
     r.they = r.topic = AsMany(n);
     return r;
   }
+  //What was taken, in the words it was said with
+  std::string SayTaken(uint32_t t) {
+    const bool was = std::exchange(Speaker::asHeard, true);
+    const std::string s = SayTerm(t);
+    Speaker::asHeard = was;
+    return s;
+  }
   //Read to its end: kept as what was taken, said by this mind so that it reads back the same; never the article
   void Close1(const Reading1& r) {
     if (!r.fresh) { return; }
@@ -5128,7 +5139,7 @@ struct Tai {
     e.raw.clear();
     e.says.clear();
     for (uint32_t x : r.taken) {
-      const std::string s = SayTerm(x);
+      const std::string s = SayTaken(x);
       Heard h = HeardIn(r.a, s);
       const Reading g = h.Done() ? Reading{} : ::ReadAside(h.Next());
       if (g.full && g.terms.size() == 1 && world.InKinds(g.terms[0]) == x) { AddNew(e.says, s); }
@@ -5145,11 +5156,28 @@ struct Tai {
     const uint32_t n = World::NodeOf(t);
     return n && IsNoun(n) ? n : 0;
   }
+  //Is what it's about someone or somewhere called so (in Turkey, never a turkey)? The Sun, the Moon are what they're called
+  bool NamesOne(const Entry& e) {
+    std::string big = e.word, text = e.raw;
+    if (big.empty()) { return false; }
+    big[0] = std::toupper((unsigned char)big[0]);
+    std::ranges::replace(text, '\n', ' ');
+    int name = 0;
+    std::string was = ".";
+    for (const std::string& w : SplitTrim(text, ' ')) {
+      const std::string own = Learned::Tokens(w).empty() ? w : Learned::Tokens(w)[0];
+      if (own == e.word) { return false; }
+      if (own == big && std::isalpha((unsigned char)was.back()) && InBranch(was, "determiner").empty()) { name++; }  //not opening a sentence
+      was = w.empty() ? "." : w;
+    }
+    return name > 0;
+  }
   /* Which of the kinds topic names the article is about, by what it opens with (a bat is a mammal: not the tool); 0: none of them, it's
      about something else called so. One kind only: that */
   uint32_t KindMeant(const Entry& e) {
     Speaking english(*this, "en");
     const std::vector<uint32_t> ns = InBranch(Lower(e.word), "noun");
+    if (NamesOne(e)) { return 0; }
     if (ns.size() < 2) { return ns.empty() ? 0 : ns[0]; }
     uint32_t may = 0;
     for (uint32_t n : ns) {
@@ -5189,10 +5217,16 @@ struct Tai {
   //Wants the words its sentences have that aren't known: are any on their way?
   bool WantWords(const Article& a) {
     const auto had = puzzles;
+    const auto lacked = lackNow;  //nor is what's being heard waiting for them
+    const auto used = uses;       //nor is what someone said taken otherwise for how an article says it
+    const auto chose = chosen;
     defining++;  //in passing: no one's asked what they mean, nor told what they are
     for (const Article::Line& l : a.lines) { if (Heard h = HeardIn(a, l.text); h.toks.size() <= LONG_LINE) { LookUpAll(h); } }
     defining--;
     puzzles = had;
+    lackNow = lacked;
+    for (const auto& [w, u] : used) { uses[w] = u; }
+    for (auto& [k, c] : chosen) { if (const auto it = chose.find(k); it != chose.end()) { c = it->second; } else { c.fresh = false; } }
     return !wanted.empty();
   }
   //t with it and they as what they mean, the topic's the as a, and what's theirs as what they have. bad: someone else is meant
@@ -5417,6 +5451,15 @@ struct Tai {
     Close1(r);
     return r.a;
   }
+  //What the article on word it started with opens with, taken as any article is: nothing with a word it can't make out, nor asked about
+  void ReadOpening(const std::string& word) {
+    const Entry e = Opening(word);
+    const uint32_t n = e.says.empty() ? 0 : KindMeant(e);
+    if (!n) { return; }
+    Reading1 r = Open1(e, n);
+    WantWords(r.a);
+    while (r.at < r.a.lines.size()) { Read1(r); }
+  }
   /* When it's idle: what came up in the talk is read about, the latest first, a sentence a step (Step), ARTICLES of them at most. What
      isn't here is asked for and waited for without holding anything up: the next step looks again */
   static constexpr int ARTICLES = 3;
@@ -5445,7 +5488,7 @@ struct Tai {
     while (r.at < r.a.lines.size()) {
       const Article::Line& l = r.a.lines[r.at];
       Read1(r);
-      if (l.why.empty()) { return Thinks(SayTerm(l.term), l.term); }
+      if (l.why.empty()) { return Thinks(SayTaken(l.term), l.term); }
     }
     Close1(r);
     reading1.reset();

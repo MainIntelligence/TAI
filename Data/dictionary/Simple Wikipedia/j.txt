@@ -1,0 +1,10 @@
+= jellyfish
+says Most jellyfishes eat small plankton or small crustaceans or tiny fish.
+says A jellyfish is 97% water.
+says Some jellyfishes glow in the dark.
+says Many animals eat jellyfish.
+says Humans eat jellyfish.
+= judge
+says A judge is a person that is in control of a court of law.
+= juice
+says Juice is a liquid that comes from plants, animals or fruit.

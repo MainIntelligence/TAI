@@ -1,0 +1,26 @@
+= oak
+says Oaks are divided into subgenera.
+says An oak is a hardwood forest tree.
+= ocean
+says An ocean is a big body of water between continents.
+says Oceans cover 70% of earth.
+= octopus
+says Octopus is a genus of cephalopod mollusc in the order Octopoda.
+says Octopuses have two big eyes and eight limbs with suckers.
+says Octopuses have three hearts.
+says Octopods inhabit many regions of the ocean.
+says An octopod is venomous.
+= onion
+says Onions are eaten as vegetables.
+says Onions have a strong flavor and a very distinctive smell.
+says Onions have been grown for a long time.
+= otter
+says Otters are animals that live near water and live around water.
+says Otters are a part of the animal family Mustelid.
+says A romp is a group of otters.
+= oven
+says A kiln is an oven that is used for making pottery.
+says A furnace is an oven used for heating or industrial processes.
+says Ovens are hot inside.
+= owl
+says Owls are birds in the order Strigiformes.

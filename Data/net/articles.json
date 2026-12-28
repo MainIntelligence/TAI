@@ -14,8 +14,8 @@
    },
    {
     "fromencoded": false,
-    "from": "dog",
-    "to": "Dog"
+    "from": "girl",
+    "to": "Girl"
    },
    {
     "fromencoded": false,
@@ -77,8 +77,8 @@
    {
     "pageid": 35,
     "ns": 0,
-    "title": "Dog",
-    "extract": "A dog is a tool. Dogs like apples.",
+    "title": "Girl",
+    "extract": "A girl is a tool. Girls like apples.",
     "revisions": [
      {
       "revid": 103,

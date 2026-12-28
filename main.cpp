@@ -2276,7 +2276,7 @@ int main(int argc, char** argv) {
     if (a == "-test") { Tai::noNetwork = true; }
     if (a == "-offline") { tai.online = false; continue; }  //nothing asked of the network: only what it was told before
     if (a == "-learn-from" || a == "-take-back" || a == "-entry" || a == "-about" || a == "-ipa") { mind = true; break; }
-    if (a == "-pack" || a == "-pack-about" || a == "-look-over" || a == "-sent") { mind = nosave = true; break; }  //only what it has: nothing to keep
+    if (a == "-pack" || a == "-pack-about" || a == "-starter" || a == "-look-over" || a == "-sent") { mind = nosave = true; break; }  //only what it has: nothing to keep
     if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
@@ -2392,10 +2392,18 @@ int main(int argc, char** argv) {
       for (const std::string& l : EntryLines(*e)) { std::cout << l << "\n"; }
       return 0;
     }
+    else if (a == "-starter" && i + 2 < argc) {  //DIR FILE: what it noted of the words and topics in FILE, a line each, written as what it starts with
+      std::ifstream in(argv[i + 2]);
+      std::vector<std::string> ws;
+      for (std::string l; std::getline(in, l);) { if (!l.empty()) { ws.push_back(l); } }
+      const int n = tai.WriteStarter(argv[i + 1], ws);
+      if (n >= 0) { std::cout << n << " pages\n"; }
+      return n < 0;
+    }
     else if (a == "-about" && i + 1 < argc) {  //what an article says of a thing (Data/sources), and what's believed of it
       const Article x = tai.ReadAbout(argv[i + 1]);
       if (x.lines.empty()) { std::cerr << tai.err << "\n"; return 1; }
-      for (const Article::Line& l : x.lines) { std::cout << (l.why.empty() ? "+ " : "- ") << l.text << "\n    " << (l.why.empty() ? tai.SayTerm(l.term) : l.why) << "\n"; }
+      for (const Article::Line& l : x.lines) { std::cout << (l.why.empty() ? "+ " : "- ") << l.text << "\n    " << (l.why.empty() ? tai.SayTaken(l.term) : l.why) << "\n"; }
       std::cout << x.Taken() << " of " << x.lines.size() << " sentences of " << x.title << " (" << x.source << ")\n";
       return 0;
     }

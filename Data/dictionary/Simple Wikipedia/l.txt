@@ -1,0 +1,45 @@
+= ladder
+says Some ladders are made in one piece.
+says Some ladders are vertical.
+= lake
+says Some lakes are very big.
+= lead
+says Lead is a chemical element.
+= leaf
+says Most leaves have stomata that open and close.
+says Leaves come in many shapes and sizes.
+= leather
+says Leather is the skin of an animal made into a durable material by tanning.
+= lemon
+says A lemon is a yellow citrus fruit.
+= leopard
+says A leopard is a big cat of the genus Panthera.
+says A leopard lives in Africa and Asia.
+= letter
+says Some languages do not use letters for writing.
+= library
+says A library is a place many books are kept in.
+says Most libraries let people borrow books for several weeks.
+says Librarians are people that take care of library.
+says Some libraries have other things people might like.
+says Libraries are very important for the progress and development of a society.
+says People come to libraries for reading study or reference.
+says Libraries contain a variety of materials.
+says A library is not a bookstore.
+= lightning
+says Lightning is a very powerful electrical discharge made during a thunderstorm.
+= lion
+says Lions are an icon of courage and royalty.
+says A pride is a group of lions.
+says Lions are carnivores and scavengers.
+= lizard
+says Lizards are reptiles.
+= lobster
+says Lobsters are big crustaceans that live in the sea.
+= lock
+says A lock keeps things closed.
+says A lock keeps people from opening something.
+says Keys open locks.
+says A locksmith is a person that works on locks.
+= lung
+says A lung is an organ in many vertebrates.
