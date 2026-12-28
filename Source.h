@@ -128,6 +128,10 @@ struct Entry {
   bool own = false;                  //read back from its own dictionary (Pages.h)
   std::string more;                  //the page with more of those: black/translations
   std::vector<std::string> topics;   //what its meanings are of, all together: Male people, Insects
+  //Of a topic (Article.h): raw is its opening, as sent, till it's read
+  std::string title;                 //what the article is called: Cattle, asked for cow
+  bool several = false;              //many things are called so
+  std::vector<std::string> says;     //what was taken from it, in this mind's own words
 };
 
 /******************** SOURCES ***********************/
@@ -136,7 +140,9 @@ struct Entry {
    outside: only read, never done, and what isn't understood is counted, not guessed */
 struct Source1 {
   std::string name, use, site, ask, err;
-  std::string each, title, missing, text, version;
+  std::string each, title, missing, text, version, several;
+  std::vector<std::string> renamed;   //lists of what's an article by another name
+  std::set<std::string> shorts;       //words a point after doesn't end a sentence
   int most = 1, again = 30;
   double apart = 1, lo = 0.6, hi = 0.9;
   struct Mark1 { std::string doing; std::vector<std::string> with; };
@@ -234,7 +240,7 @@ struct Source1 {
         m.with = Words(v);
         m.doing = m.with[0];
         m.with.erase(m.with.begin());
-        if (!std::set<std::string>{"say", "name", "label", "form", "same", "sound", "by", "example", "phrases", "against", "alike", "over", "topic", "which", "when", "nothing", "head", "sense", "render", "more", "aside", "full"}.contains(m.doing)) { return bad("a mark can't " + m.doing); }
+        if (!std::set<std::string>{"say", "name", "label", "form", "same", "sound", "by", "example", "phrases", "against", "alike", "over", "topic", "which", "when", "nothing", "head", "sense", "render", "more", "aside", "full", "mass"}.contains(m.doing)) { return bad("a mark can't " + m.doing); }
         if (of == ",") { marks[of] = m; continue; }  //a comma that's there if you like
         std::stringstream ss(of);
         for (std::string w; std::getline(ss, w, ',');) { marks[Trim(w)] = m; }
@@ -251,6 +257,9 @@ struct Source1 {
       else if (what == "missing") { missing = v; }
       else if (what == "text") { text = v; }
       else if (what == "version") { version = v; }
+      else if (what == "several") { several = v; }
+      else if (what == "renamed") { renamed = SplitAt(v); }
+      else if (what == "short") { for (const std::string& w : SplitAt(v)) { shorts.insert(w); } }
       else { return bad("I don't know what " + what + " is"); }
     }
     if (site.empty() || ask.find("<WORDS>") == std::string::npos || text.empty()) { err = path + ": it doesn't say what's asked, or where"; return false; }
@@ -279,17 +288,26 @@ struct Source1 {
   bool Answered(const std::string& body, const std::vector<std::string>& words, std::vector<Entry>& out) const {
     JsonIn j;
     if (!JsonIn::Read(body, j) || j.At(each).k != JsonIn::LIST) { return false; }
+    std::map<std::string, std::vector<std::string>> asked;  //an article's title: what was asked for
+    for (const std::string& w : words) {
+      std::string x = w;
+      for (const std::string& l : renamed) { for (const auto& [_, p] : j.At(l).in) { if (p.At("from").s == x) { x = p.At("to").s; break; } } }
+      asked[x].push_back(w);
+    }
     for (const auto& [_, p] : j.At(each).in) {
+      const auto as = asked.find(p.At(title).s);
+      if (as == asked.end()) { continue; }  //not one asked for
       Entry e;
-      e.word = p.At(title).s;
-      if (!IsIn(e.word, words)) { continue; }  //not one asked for
+      e.title = as->first;
+      e.several = !several.empty() && p.At(several).k != JsonIn::NONE;
       e.source = name;
       const JsonIn& t = p.At(text);
       e.there = t.k == JsonIn::TEXT;
       if (!e.there && p.At(missing).k != JsonIn::YES) { continue; }  //neither there nor not: it hasn't said yet
-      e.raw = Ours(t.s);
+      e.raw = langs.empty() ? t.s : Ours(t.s);
       e.version = p.At(version).s;
-      out.push_back(e);
+      //out.push_back(e);
+      for (const std::string& w : as->second) { e.word = w; out.push_back(e); }
     }
     return true;
   }
@@ -509,6 +527,9 @@ struct Source1 {
     const Given g(ps);
     const std::vector<std::string>& w = it->second.with;
     if (it->second.doing == "sense") { sense = w.empty() ? "-" : Spaced(Plain(g.At(w[0]), nullptr, nullptr, 1)); }
+    else if (it->second.doing == "mass" && w.size() > 1) {  //{{en-noun|-}}: every meaning of it is a stuff, labelled so
+      if (Trim(g.At(w[0])) == w[1] && Trim(g.At("2")).empty()) { for (const auto& [l1, is] : labels) { if (is == "mass") { head.labels = {l1}; break; } } }
+    }
     else if (it->second.doing == "more" && !w.empty()) { more = w[0]; }
     else if (it->second.doing == "head" && !w.empty()) {
       if (const auto i = genders.find(g.At(w[0])); i != genders.end()) { head.gender = i->second; }
@@ -590,6 +611,7 @@ struct Source1 {
     e.more.clear();
     e.topics.clear();
     work = 0;
+    if (langs.empty()) { return; }  //an article: Article.h
     std::string lang, part, w, kind, sense, more;
     Meant head;  //what the heading of its class says of the meanings under it
     bool opposed = false;  //the opposites of its first meaning are had
@@ -640,6 +662,7 @@ struct Source1 {
         m.part = part;
         m.origin = origin;
         m.gender = head.gender;
+        m.labels = head.labels;
         m.full = full.contains({lang, 0}) || full.contains({lang, origin});
         m.plural = head.plural;
         m.deep = (int)l.find_first_not_of('#');

@@ -125,6 +125,9 @@ adverb        Sq|post:Sq      @0.3      \q.$(q)
 adverb            ((S|subj:NP)|obj:ADJ)|amid:((S|subj:NP)|obj:ADJ) @0.5 \c.\a.\s.$(c(a)(s))
 //Sequence adverbs (then, meanwhile): told events in order, mostly first in their sentence (then I ate); last, they
 //mean "at that time" (we played baseball then), which is rarer. With no period, then I ate is the next sentence
+//In a passive, before its participle: boats are often made of metal, she was also seen
+adverb        ((Sen|subj:NP)|obj:NP)|mid:((Sen|subj:NP)|obj:NP) @0.3   \v.\a.\b.$(v(a)(b))
+adverb.freq   ((Sen|subj:NP)|obj:NP)|mid:((Sen|subj:NP)|obj:NP) @0.3   \v.\a.\b.$(v(a)(b))
 adverb.seq    S|pre:S                   \x.$(x)
 adverb.seq        (S|subj:NP)|mid:(S|subj:NP) @0.5    \v.\s.$(v(s))
 adverb.seq        (S|subj:NP)|post:(S|subj:NP) @0.3    \v.\s.$(v(s))

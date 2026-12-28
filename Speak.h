@@ -1399,7 +1399,7 @@ struct Speaker {
     bool passive = subj && IsGap(subj) && args.size() >= 2 && (mode == DECL || mode == QUEST);  //eating apples: no subject, not passive
     uint32_t doer = 0;  //VOICE: the ball was hit by the dog
     //if ((opt & VOICE) && !passive && subj && args.size() >= 2 && (mode == DECL || mode == QUEST) && IsNP(args[1]) && !IsClause(args[1]) && args[1] != gap && subj != gap) {
-    if (!passive && subj && args.size() >= 2 && (mode == DECL || mode == QUEST) && IsNP(args[1]) && !IsClause(args[1]) && args[1] != gap && subj != gap &&
+    if (!passive && subj && args.size() >= 2 && (mode == DECL || mode == QUEST) && NodeOf(verb) != CORE(being) && IsNP(args[1]) && !IsClause(args[1]) && args[1] != gap && subj != gap &&
         (Marked(subj, CORE(demoted)) || (opt & VOICE))) {  //the doer demoted (FLAVOR), or no active wording reads back
       passive = true;
       doer = subj;

@@ -309,11 +309,11 @@ struct Lesson {
   }
   //How sure the mind already is that t isn't so, by what it was told of just that and what the dictionary says; clash: only
   //by what else the kind is (a dog is a tool: a doubt, to ask about)
-  static float Against(uint32_t t, bool& clash) {
+  static float Against(uint32_t t, bool& clash, bool byref = false) {
     bool neg = false;
     const uint32_t pos = World::Positive(CanonTerm(Plain(t)), neg);
     for (const Fact& f : world.facts) { if (f.term == pos) { return neg ? f.sure.lo : 1 - f.sure.hi; } }
-    const World::Prior p = World::Known(pos);
+    const World::Prior p = World::Known(pos, byref);
     clash = p.clash && !neg;
     return clash ? 0 : neg ? p.sup : p.opp;
   }
