@@ -722,7 +722,8 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
 
   const TypeTree dict = tree;
   const auto irregular = lex.irregular;
-  const std::string answer = all(dir + "/net/entries.json");
+  const std::string answer = all(dir + "/net/entries.json"), articles = all(dir + "/net/articles.json");
+  std::string titles;
   const auto wasFetch = m.fetch;
   const auto wasClock = m.clock;
   const bool wasKept = m.kept, wasCurious = m.curious;
@@ -734,12 +735,13 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
   m.net.byHand = true;
   m.kept = false;
   m.clock = [&]() { return now; };
-  m.fetch = [&](const std::string&, const std::string& by) {
+  m.fetch = [&](const std::string& to, const std::string& by) {
     as = by;
+    if (to.contains("wikipedia")) { titles += Sep(titles) + to.substr(to.rfind('=') + 1); }
     net::Answer x;
     x.status = fails > 0 ? status : 200;
     if (fails > 0 && !status) { x.err = "can't find it"; }
-    x.body = fails-- > 0 ? "<html>" : answer;
+    x.body = fails-- > 0 ? "<html>" : to.contains("wikipedia") ? articles : answer;
     return x;
   };
   std::ifstream in(dir + "/net.txt");
@@ -758,9 +760,10 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
     m.curious = true;
     m.online = true;
     m.starter = true;
-    m.looked1.clear(); m.pages++; m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.quiet.clear(); m.wanted.clear(); m.unanswered.clear(); m.unwanted.clear(); m.asked.clear(); m.uses.clear(); m.puzzles.clear(); m.toTell.clear(); m.later.clear(); m.netErr.clear(); m.came = m.promised = false; m.refused.clear(); m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
+    m.looked1.clear(); m.pages++; m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.quiet.clear(); m.wanted.clear(); m.topics.clear(); m.names.clear(); m.articles = 0; m.reading1.reset(); m.unanswered.clear(); m.unwanted.clear(); m.asked.clear(); m.uses.clear(); m.puzzles.clear(); m.toTell.clear(); m.later.clear(); m.netErr.clear(); m.came = m.promised = false; m.refused.clear(); m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
     now = NOON;
     fails = 0;
+    titles.clear();
     const long again = m.Work().again, windows = m.Work().windows;
     std::string got;
     std::string rest = line.substr(0, arrow);
@@ -808,6 +811,16 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
       else if (what == "windows") { got = std::to_string(m.Work().windows - windows); }
       else if (what == "sent") { got = std::to_string(m.sent.size()); }
       else if (what == "named") { got = as; }
+      //ARTICLES
+      else if (what == "about") {
+        const Article x = m.ReadAbout(with);
+        got = x.lines.empty() ? m.err : std::to_string(x.Taken()) + " of " + std::to_string(x.lines.size()) + ":";
+        for (const Article::Line& l : x.lines) { if (l.why.empty()) { got += " " + m.SayTerm(l.term); } }
+      }
+      else if (what == "left") { for (const Article::Line& l : m.ReadAbout(with).lines) { if (!l.why.empty()) { got += Sep(got, " ") + l.text + " (" + l.why + ")"; } } }
+      else if (what == "idle") { for (int k = 0; k < 8; k++) { for (const std::string& x : m.Run(6)) { got += Sep(got) + x; } if (m.net.Busy()) { m.Settle(); } } }
+      else if (what == "titles") { got = titles; }
+      else if (what == "known") { got = std::to_string(m.WellKnown(with)); }
       else { got = "what's " + what + "?"; }
     }
     t.Check(got == line.substr(arrow + 4), "net: " + line + "\n  got: " + got);

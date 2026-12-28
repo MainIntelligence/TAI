@@ -5134,6 +5134,16 @@ struct Tai {
     }
     unkept.insert(r.key);
   }
+  //The noun a phrase turns on: place, of a big place in the north which is old; 0 if none
+  static uint32_t NounOf(uint32_t t) {
+    for (int i = 0; i < 20 && IsApp(t); i++) {
+      const uint32_t h = World::NodeOf(World::Head(t));
+      if (!IsApp(t, 1) && !(IsApp(t, 2) && (IsPreposition(h) || lex.InRole("relative", Lower(std::string(World::Name(World::Head(t)))))))) { return 0; }
+      t = World::Arg(t, 1);
+    }
+    const uint32_t n = World::NodeOf(t);
+    return n && IsNoun(n) ? n : 0;
+  }
   /* Which of the kinds topic names the article is about, by what it opens with (a bat is a mammal: not the tool); 0: none of them, it's
      about something else called so. One kind only: that */
   uint32_t KindMeant(const Entry& e) {
@@ -5152,8 +5162,8 @@ struct Tai {
         bool bad = false;
         if (!g.full || g.terms.size() != 1) { continue; }
         for (uint32_t x : Simply(r, Standing(r, g.terms[0], true, bad))) {
-          const uint32_t c = World::Arg(x, 1), y = !bad && IsApp(c, 2) && World::NodeOf(World::Head(c)) == CORE(being) ? World::NodeOf(World::KindWord(World::Arg(c, 2))) : 0;
-          if (!y || !IsNoun(y)) { continue; }
+          const uint32_t c = World::Arg(x, 1), y = !bad && IsApp(c, 2) && World::NodeOf(World::Head(c)) == CORE(being) ? NounOf(World::Arg(c, 2)) : 0;
+          if (!y) { continue; }
           said = true;
           if (tree.Is(n, y)) { return n; }
           const World::Prior p = World::Known(MkApp(MkTag("PRESENT"), {MkApp(World::W(CORE(being)), {MkApp(World::W(CORE(a)), {NodeWord(n)}), MkApp(World::W(CORE(a)), {NodeWord(y)})})}));
@@ -5305,7 +5315,7 @@ struct Tai {
     for (uint32_t x : Simply(r, t)) {
       const uint32_t k = world.InKinds(x);
       if (!k) { return "it isn't said of a kind in general"; }
-      const uint32_t c = World::Arg(k, 1), b = IsApp(c, 2) && World::NodeOf(World::Head(c)) == CORE(being) ? World::NodeOf(World::KindWord(World::Arg(c, 2))) : 0;
+      const uint32_t c = World::Arg(k, 1), b = IsApp(c, 2) && World::NodeOf(World::Head(c)) == CORE(being) ? NounOf(World::Arg(c, 2)) : 0;
       if (b && lex.InRole("definition-word", Lower(tree.Spell(tree.nodes[b].name)))) { return "it's about the word"; }
       bool clash = false, ok = false;
       if (const float opp = Lesson::Against(k, clash, true); opp > TrustIn(world, src) + 0.001f || clash) { return "I hold otherwise"; }
@@ -5378,11 +5388,17 @@ struct Tai {
     if (!e) { return {}; }
     if (!e->there) { Fail(false, "there's no article about " + topic); return {}; }
     if (e->several) { Fail(false, "many things are called " + topic); return {}; }
-    if (InBranch(Lower(topic), "noun").empty()) { LookUp(topic); Settle(); LookUp(topic); }
+    if (InBranch(Lower(topic), "noun").empty()) {
+      const std::string low = Lower(topic);
+      Await(low);
+      uses[low].part = "noun";
+      for (int i = 0; i < 4 && InBranch(low, "noun").empty(); i++) { LookUp(low); if (wanted.empty() || !Reachable()) { break; } Settle(); }
+    }
     const Entry x = *e;  //(what's looked up moves what's kept)
     const uint32_t n = KindMeant(x);
     if (!n) { Fail(false, "I don't know what kind of thing " + topic + " is"); return {}; }
     Reading1 r = Open1(x, n);
+    if (r.a.lines.empty()) { Fail(false, "there's nothing in it for me"); return {}; }
     for (int i = 0; i < 4 && WantWords(r.a) && Reachable(); i++) { Settle(); }  //what a word turns on is looked up too
     while (r.at < r.a.lines.size()) { Read1(r); }
     Close1(r);
@@ -5439,15 +5455,17 @@ struct Tai {
      it (SendOut). No article: not well known. One: about them only if what they're told to be isn't against it (my dog Paris) */
   bool Askable1(uint32_t id) {
     const Entity& e = world.ents[id];
-    if (!e.name || e.hidden || e.aside || e.reference || id < FIRST_THING || id == world.speaker || id == world.listener) { return false; }
+    if (!e.name || e.hidden || e.aside || e.reference || id < FIRST_THING || id == world.speaker || id == world.listener || e.owner) { return false; }  //my friend
     const std::string name = NameSaid(id);
     if (name.empty() || (!name.contains(' ') && lex.NameSex(Lower(name)))) { return false; }
     if (std::ranges::any_of(world.facts, [&](const Fact& f) { return std::ranges::any_of(f.just, [&](const Just& j) { return j.source == id; }); })) { return false; }  //talked themselves
     for (const Fact& f : world.facts) {
       if (!World::Mentions(f.term, id)) { continue; }
       if (f.line) { return false; }  //someone in a story
-      if (!World::Mentions(f.term, SPEAKER)) { continue; }
-      bool place = false;  //I went to Paris: where, not who
+      bool place = false, ours = World::Mentions(f.term, SPEAKER);  //I went to Paris: where, not who; my friend: ours
+      std::function<void(uint32_t)> owned = [&](uint32_t t) { if (IsApp(t)) { for (uint32_t a : terms.Get(t).args) { owned(a); } } else if (const uint32_t n = World::NodeOf(t)) { ours |= tree.PropOf(n, "owner") != nullptr; } else if (const int r = World::RefId(t); r > 0 && r < (int)world.ents.size()) { ours |= world.ents[r].owner != 0; } };
+      owned(f.term);
+      if (!ours) { continue; }
       std::function<void(uint32_t)> look = [&](uint32_t t) { if (IsApp(t, 2) && IsPreposition(World::NodeOf(World::Head(t))) && World::RefId(World::Arg(t, 2)) == id) { place = true; } if (IsApp(t)) { for (uint32_t a : terms.Get(t).args) { look(a); } } };
       look(f.term);
       if (!place) { return false; }
@@ -5464,36 +5482,37 @@ struct Tai {
       if (thought.contains("about " + name)) { continue; }
       const Entry* e = HaveAbout(name);
       if (!e && WantAbout(name, true)) { SendOut(); continue; }
+      if (e && e->there && !e->several && WantWords(Opened(*e)) && Reachable()) { SendOut(); continue; }
       thought.insert("about " + name);
       if (!e || !e->there || e->several) { continue; }
-      if (const uint32_t t = WhoIs(Entry(*e), id)) { articles++; return Thinks(SayTerm(t), t); }
+      if (const uint32_t t = WhoIs(Entry(*e), id)) { articles++; std::vector<bool> all(world.ents.size(), true); return Thinks(SayTerm(world.Speakable(t, all)), t); }
     }
     return "";
+  }
+  //What e opens with: its first sentence
+  Article Opened(const Entry& e) {
+    Article a;
+    if (!e.raw.empty()) { a.lines = Article::Sentences(e.raw, Sources()[e.source].shorts); }
+    for (const std::string& x : e.says) { a.lines.push_back({x, true}); }
+    if (a.lines.size() > 1) { a.lines.resize(1); }
+    return a;
   }
   //What the article e opens by calling id (Paris is the capital of France: a capital), taken if nothing told of them is against it; 0 if not
   uint32_t WhoIs(const Entry& e, uint32_t id) {
     Speaking english(*this, "en");
-    Article a;
-    a.lines = e.raw.empty() ? std::vector<Article::Line>{} : Article::Sentences(e.raw, Sources()[e.source].shorts);
-    for (const std::string& x : e.says) { a.lines.push_back({x, true}); }
+    const Article a = Opened(e);
     if (a.lines.empty()) { return 0; }
     Heard h = ::Hear(a.lines[0].text);
     h.one = true;
     if (h.toks.size() > LONG_LINE) { return 0; }
-    const auto had = puzzles;
-    defining++;
-    LookUpAll(h);
-    defining--;
-    puzzles = had;
-    h.at = 0;
     const std::vector<std::string> ws = h.Next();
     for (const std::vector<std::string>& w : Readings(ws)) {
       const Reading g = ::ReadAside(w);
       if (!g.full || g.terms.size() != 1) { continue; }
       const uint32_t t = CanonTerm(g.terms[0]), c = IsApp(t, 1) ? World::Arg(t, 1) : 0;
       if (!(World::HeadIs(t, "PRESENT") || World::HeadIs(t, "PAST")) || !IsApp(c, 2) || World::NodeOf(World::Head(c)) != CORE(being) || !World::IsName(World::Arg(c, 1))) { continue; }
-      uint32_t what = World::Arg(c, 2), y = World::NodeOf(World::KindWord(what));
-      if (!y || !IsNoun(y)) { continue; }
+      const uint32_t y = NounOf(World::Arg(c, 2));
+      if (!y) { continue; }
       const uint32_t k = world.ents[id].kind;
       if (k && !tree.Is(k, y) && !tree.Is(y, k)) { return 0; }  //another one called so
       const uint32_t is = MkApp(World::Head(t), {MkApp(World::Head(c), {World::Ref(id), MkApp(World::W(CORE(a)), {NodeWord(y)})})});

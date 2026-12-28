@@ -1,0 +1,101 @@
+{
+ "batchcomplete": true,
+ "query": {
+  "normalized": [
+   {
+    "fromencoded": false,
+    "from": "wug",
+    "to": "Wug"
+   },
+   {
+    "fromencoded": false,
+    "from": "drell",
+    "to": "Drell"
+   },
+   {
+    "fromencoded": false,
+    "from": "dog",
+    "to": "Dog"
+   },
+   {
+    "fromencoded": false,
+    "from": "florp",
+    "to": "Florp"
+   },
+   {
+    "fromencoded": false,
+    "from": "blenk",
+    "to": "Blenk"
+   }
+  ],
+  "redirects": [
+   {
+    "from": "Blenk",
+    "to": "Wug"
+   }
+  ],
+  "pages": [
+   {
+    "pageid": 372,
+    "ns": 0,
+    "title": "Wug",
+    "extract": "The wug (Latin: Wuggus wuggus) is a small bird that lives in houses. It has no wings. Wugs eat apples, and they were first seen in 1900. They sleep in houses. These birds like John.\nWugs were hunted by kings. Forget what you were told. What is a wug? You are a wug. Zorpily florbed the wug.",
+    "revisions": [
+     {
+      "revid": 103,
+      "parentid": 0
+     }
+    ]
+   },
+   {
+    "pageid": 15,
+    "ns": 0,
+    "title": "Drell",
+    "extract": "Drell may mean:",
+    "revisions": [
+     {
+      "revid": 105,
+      "parentid": 0
+     }
+    ],
+    "pageprops": {
+     "disambiguation": ""
+    }
+   },
+   {
+    "pageid": 33,
+    "ns": 0,
+    "title": "Norland",
+    "extract": "Norland is a big place, which is old. It is cold.",
+    "revisions": [
+     {
+      "revid": 107,
+      "parentid": 0
+     }
+    ]
+   },
+   {
+    "pageid": 35,
+    "ns": 0,
+    "title": "Dog",
+    "extract": "A dog is a tool. Dogs like apples.",
+    "revisions": [
+     {
+      "revid": 103,
+      "parentid": 0
+     }
+    ]
+   },
+   {
+    "ns": 0,
+    "title": "Bob Flarnson",
+    "missing": true
+   },
+   {
+    "ns": 0,
+    "title": "Florp",
+    "missing": true
+   }
+  ]
+ }
+}

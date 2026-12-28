@@ -326,3 +326,24 @@ hear the dog saw a drell. | arrive | pass 900 | hear John saw a drell. | pass 90
 hear a drell is blue. the dog saw a drell. | arrive | pass 1500 | isa drell => drell > trind > animal
 //What it can say of who and what its doings are of
 doings eat => Animals can eat. Any food can be eaten.
+
+/* Articles (TAI.h ARTICLES, Article.h; Data/net/articles.json, made up)
+     about TOPIC => how many sentences were taken, and what    left TOPIC => what wasn't, and why
+     idle => what it thinks with nothing said to it           titles => what the last request asked for
+     known NAME => 1 well known, 0 not, -1 never asked */
+about wug => 4 of 10: A wug is a small bird that lives in houses. A wug does not have wings. Wugs eat apples. Wugs sleep in houses.
+left wug => These birds like John. (it isn't clear who's meant) Wugs were hunted by kings. (it isn't said of a kind in general) Forget what you were told. (it isn't clear who's meant) What is a wug? (it isn't something told) You are a wug. (it isn't clear who's meant) Zorpily florbed the wug. (I don't know the word zorpily)
+about drell => many things are called drell
+about florp => there's no article about florp
+left dog => A dog is a tool. (I hold otherwise)
+about wug | say do wugs eat apples? | say how do you know that? => Simple Wikipedia says wugs eat apples.
+about wug | back Simple Wikipedia:wug | say do wugs eat apples? => I do not know.
+about wug | back Simple Wikipedia:wug | about wug => there's nothing in it for me
+say a wug is here. | idle => Wiktionary asks programs to give an address where whoever runs them can be reached. May I give it one, and which? It would be sent each time I look something up there. A wug is a small bird that lives in houses. A wug does not have wings. Wugs eat apples. Wugs sleep in houses.
+say a wug is here. | idle | titles => wug
+say I went to Norland. | idle | titles => Norland place
+say I went to Norland. | idle | say is Norland a place? => Yes, Norland is a place.
+say Bob Flarnson is my friend. | idle | known Bob Flarnson => -1
+say Bob Flarnson ran. | idle | known Bob Flarnson => 0
+say John ran. | idle | known John => -1
+say stay offline. | about wug => I was told to stay offline
