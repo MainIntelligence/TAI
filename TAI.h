@@ -923,7 +923,7 @@ struct Tai {
       if (!e) { if (Reachable() && (wanted.contains(v) || Want(v))) { lackNow.insert("=" + v); SendOut(); } continue; }  //=: only its entry
       anew.insert(key);
       Entry got = *e;
-      for (Meant& m : got.means) { for (const std::string& l : m.labels) { if (src->LabelOf(l, lang).empty()) { m.text += " (" + l + ")"; } } }  //of clothing: what it's said of
+      for (Meant& m : got.means) { for (const std::string& l : m.labels) { if (const std::string x = src->LabelOf(l, lang); x.empty() || x == "plain") { m.text += " (" + l + ")"; } } }  //of clothing: what it's said of
       Speaking english(*this, "en");
       const Meant* best = nullptr;
       std::set<std::string> said;
@@ -935,6 +935,14 @@ struct Tai {
       Hold whole;
       std::set<std::string> in;
       bool waits = false;
+      std::set<std::string> aside;
+      for (const std::string& w : Glossing(*best, aside)) {  //to put on, of clothing: English's two words, learned as they'd be heard: put on clothing
+        std::vector<std::string> two = Source1::Words(w);
+        std::string base;
+        if (two.size() < 2 || said.empty() || !Gist::Nodes(w, CORE(action), base).empty()) { continue; }
+        two.push_back(*said.begin());
+        TwoWordVerbs(two);
+      }
       const uint32_t n = Same(*best, CORE(action), true, false, in, waits);
       if (waits) { anew.erase(key); continue; }
       if (!n) { continue; }
@@ -4037,7 +4045,10 @@ struct Tai {
     std::set<std::string> in;
     const bool was = std::exchange(noAsking, !ask);
     picked = {};
+    const auto talk = context.act;  //what it was taken for speaks for itself: a vessel is talked of only because the plonk was one
+    for (uint32_t n = c.node; n && n < tree.nodes.size() && n != tree.BranchNode(c.node); n = tree.nodes[n].parent) { context.act.erase(n); }
     const uint32_t to = Place(word, use, true, in, waits);
+    context.act = talk;
     noAsking = was;
     if (!to || waits || !picked.src || picked.i == c.i || c.left.contains(picked.i) || picked.to != to || (tree.BranchNode(c.node) != CORE(noun) && tree.nodes[c.node].parent == to) || tree.Is(to, c.node)) { return false; }
     float mine = 1e9, its = 0;

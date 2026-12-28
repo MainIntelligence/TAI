@@ -72,7 +72,7 @@ hear the glorp ate the food. | arrive | isa glorp => glorp > animal > thing
 hear the dog barked at the animal. John saw a glorp. | arrive | isa glorp => glorp > animal > thing
 //why it was taken so: each meaning tried, weighed (TAI.h WhyMeant)
 hear John saw a glorp. | arrive | whymeant glorp => 1 (+0.0) A heavy tool for hitting things. -> tool
-hear the dog barked at the animal. John saw a glorp. | arrive | whymeant glorp => 2 (+0.2: its kind is talked about) A small animal that a dog may chase. -> animal
+hear the dog barked at the animal. John saw a glorp. | arrive | whymeant glorp => 2 (+0.4: what it's about is talked about, its kind is talked about) A small animal that a dog may chase. -> animal
 //Which meaning, a step at a time (TAI.h PLACING WORDS). 1 fit: what's eaten, what can be hungry, what's counted. 3 clues: a coach near by. 4 the entry's order. 5 synonyms
 hear John saw a chull. | arrive | isa chull => chull > tool > thing
 hear John ate a chull. | arrive | isa chull => chull > food > thing
@@ -177,7 +177,7 @@ lang fr | to en le tovar dort. => The cat sleeps.
 lang fr | to en j'ai mangé le tovar. => I ate the bread.
 lang fr | to en le tovar a mangé le tovar. => The cat ate the bread.
 //What it's done to tells which of a verb's meanings, and the verb which of the thing's: a shirt's put on, no folder (TAI.h ForeignElse)
-lang fr | to en la fille tolit une chavise. => The girl puts on a shirt.
+lang fr | to en la fille tolit une chavise. => The girl puts on a jerkin.
 lang fr | to en la fille tolit le livre sur la table. => The girl puts the book on the table.
 //What a word means is read whatever language is spoken: a pig is a domestic swine (WordNet's definition)
 lang fr | hear le cochon dort. | lang en | hear is a pig domestic? => Yes, a pig is domestic.

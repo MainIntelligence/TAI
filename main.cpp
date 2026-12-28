@@ -2160,8 +2160,10 @@ void RunApiTests(Tally& t, const std::string& dir) {
   t.Check(tai.ImportText(text) && tai.ExportText() == text && tai.Concept("bat@tool"), "ExportText / ImportText round trip");
   t.Check(tai.SexOf("mary", true) == 'f' && tai.SexOf("king", false) == 'm' && tai.SexOf("teacher", false) == 0, "SexOf: WordNet's definitions say he or she");
   tai.Forget();
-  tai.Reply("I am hungry. I am lazy. a salad is food. an apple is food. I have apples. I have a salad. a salad needs preparing. what should I eat?");
+  tai.curious = true;  //lazy isn't in the dictionary: its page says what it is
+  tai.Reply("I am hungry. I am lazy. a salad is food. I have apples. I have a salad. a salad needs preparing. what should I eat?");
   t.Check(tai.Opinions().size() == 1 && tai.Opinions()[0].starts_with("You should probably eat"), "Opinions: a choice is kept as its own belief", tai.Opinions().empty() ? "none" : tai.Opinions()[0]);
+  tai.curious = false;
   tai.Forget();
   { //MATH NOTATION (Notation.h): a proof as a MathJax page, told notations given to MathJax as macros; math written in a style
     std::string page = tai.ProofHtml("\\dsum{x=a, N, f(x)} = f(a) + f(a+1) + ... + f(N) prove that 1 + 3 + ... + (2n+1) = (n+1)²");

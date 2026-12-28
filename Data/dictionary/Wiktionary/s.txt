@@ -1016,6 +1016,13 @@ noun en 2 1: amount of shininess | words: ball, cricket, cricket ball, side | la
 noun en 2 1: a liking; fancy | words: person | labels: slang | same: affinity, liking
 verb en 2 1: to cause to be smooth | words: polish, rubbing, shiny | labels: transitive | same: wax, buff, polish, furbish, burnish, smooth, smoothen
 verb en 2 1: polish | words: ball, clothing, cricket, cricket ball, one’s, saliva, using | labels: transitive, cricket
+= shirt
+sound en 0 /ʃɜːt/ | RP
+sound en 0 /ʃɜɹt/ | GA
+noun en 1 1: article | words: arms, body, clothing, cover, is, often, part, sleeve, sleeves, upper, wear | labels: clothing | same: sark
+noun en 1 1: lining | words: blast, blast furnace, furnace, interior
+noun en 1 1: member of the team | words: game, shirt-wearing, shirts, shirts and skins, skins
+verb en 2 1: cover | words: clothe
 = shoe
 sound en 0 /ʃuː/ | RP, Wales
 sound en 0 /ʃʉw/ | SSB
