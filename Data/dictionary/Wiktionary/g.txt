@@ -50,7 +50,7 @@ adjective en 2 1: injured lame | labels: of a limb
 topics Ball games
 = gamete
 sound en 0 /ˈɡæmiːt/ | 
-noun en 0 1: derived | words: cell, cells, egg, eggs, females, germ, germ cell, haploid, males, reproductive, sperma | labels: cytology | same: sex cell, reproductive cell
+noun en 0 1: cell | words: cells, derived, egg, eggs, females, germ, germ cell, haploid, males, reproductive, sperma | labels: cytology | same: sex cell, reproductive cell
 topics Biology, Sex
 = garbage collection
 noun en 0 1: service , | words: appropriate, facility, garbage, generally, government, household, local, run, transporting | labels: North America | same: rubbish collection
@@ -156,7 +156,7 @@ noun en 0 2: taxon | words: rank | labels: ellipsis, biology, taxonomy
 noun en 0 1: group | words: attribute, attributes, common
 noun en 0 1: number | words: complexity, given, graph, manifold, measures, natural, natural number, related, representing | labels: topology, graph theory, algebraic geometry
 noun en 0 1: definition | words: broader, category, concept, defined, within | labels: semantics
-noun en 0 1: tuning or | words: ancient, ancient greek, greek, intonation, tetrachord, type, used, within | labels: music
+noun en 0 1: type of tuning or | words: ancient, ancient greek, greek, intonation, tetrachord, used, within | labels: music
 = get
 sound en 0 /ɡɛt/ | RP, GA, CA
 sound en 0 /ɡɪt/ | 
@@ -307,7 +307,7 @@ verb en 1 1: allow; concede | words: admit, supposition, way | same: allow, conc
 verb en 1 1: attribute; assign; adjudge
 verb en 1 1: communicate; pronounce | words: advice, announce, etc, judgment, opinion, shout, tidings, utter
 verb en 1 1: devote | words: apply, oneself | with: soldiers | labels: reflexive
-noun en 1 1: bending; tendency to; resilience | words: amount, applied, force, is, pressure, undergoes, yield
+noun en 1 1: amount of bending; tendency to; resilience | words: applied, force, is, pressure, undergoes, yield
 noun en 2 1:  | of: gyve
 = give up
 verb en 0 1: surrender; inform | labels: transitive | same: surrender, yield
@@ -343,7 +343,7 @@ sound en 0 [ɡläs] | Ireland, Northern England, Scotland
 noun en 0 1: solid , | words: added, additive, additives, amorphous, is, lime, made, melt, melting, mixture, often, potash, purposes, sand, silica, soda, substance, transparent, usually, various | labels: usually, uncountable | kinds: material, substance, matter, stuff
 noun en 0 1: solid | words: amorphous, crystal, crystal lattice, lattice, regular | labels: countable, uncountable, by extension
 noun en 0 1: vessel | words: drink, especially, made, material, plastic, semi-, semi-translucent, similar, translucent | labels: countable
-noun en 0 1: liquid | words: contained, quantity, such, vessel | labels: metonymically
+noun en 0 1: quantity of liquid | words: contained, such, vessel | labels: metonymically
 noun en 0 1: glassware | labels: uncountable
 noun en 0 1: mirror
 noun en 0 1: glass or | words: loupe, magnifying, magnifying glass
@@ -591,7 +591,7 @@ interjection en 1 1: is good; elliptical exclamation of satisfaction or commenda
 noun en 3 1: forces or; consists | words: are, behaviour, behaviours, benevolence, enemy, evil, force, general, helping, others, usually | labels: uncountable | opposite: bad, evil
 noun en 3 1: result | words: is, positive, speaker, view | labels: countable | opposite: bad
 noun en 3 1: instantiation; that which possesses desirable qualities , promotes success | words: abstract, benevolent, etc, excellent, fit, goodness, happiness, is, kind, serviceable, welfare | labels: uncountable
-noun en 3 1: merchandise | words: item | labels: countable, usually, in the plural
+noun en 3 1: item of merchandise | labels: countable, usually, in the plural
 noun en 3 1: article | words: opposed, personal, personal property, property, real, real property | labels: countable, usually, in the plural
 verb en 4 1: thrive | words: fatten, improve, prosper | labels: intransitive
 verb en 4 1: to make good | words: improve, turn | labels: transitive
@@ -639,7 +639,7 @@ noun en 0 1: level | words: ground
 noun en 0 1: gradian | labels: mathematics
 noun en 0 1: in a linear system of divisors on an | words: divisor, free, generic, intersection, n, n-dimensional, points, variety | labels: geometry
 noun en 0 1: scraping or; grating | words: cutting, harsh
-noun en 0 1: united | words: clade, complexity, is, level, morphological, not, physiological, taxon | labels: systematics
+noun en 0 1: taxon | words: clade, complexity, is, level, morphological, not, physiological, united | labels: systematics
 noun en 0 1: degree | words: expressed, malignity, scale, tumor | labels: medicine
 verb en 0 1: assign | words: academic, component, components, overall, performance, score, scores, test | labels: chiefly, North America
 verb en 0 1: organize | words: grades | with: graded, reader
@@ -735,7 +735,7 @@ noun en 1 1: part | words: course, golf, golf course, hole, putting, putting gre
 noun en 1 1: upon | words: bowls, is, played, surface | labels: bowls | same: bowling green
 noun en 1 1: balls | words: 3, color, points, snooker, used, value | labels: snooker
 noun en 1 1: patch | words: land, middle, public, settlement | labels: British
-noun en 1 1: plain; ground | words: covered, grassy, herbage, piece, verdant
+noun en 1 1: plain; piece of ground | words: covered, grassy, herbage, verdant
 noun en 1 1: fresh or; wreaths | words: branches, leaves, plants, trees | labels: mostly, in plural
 noun en 1 1: substance | words: color, pigment
 noun en 1 1: green light | words: signal, used
@@ -848,10 +848,10 @@ noun en 1 1: place | words: activity, specified, suited | labels: in combination
 noun en 1 1: upon | words: are, artistic, composition, figure, figures, plain, set, surface
 noun en 1 1: upon | words: are, figures, flat, raised, relief, surface | labels: sculpture
 noun en 1 1: net | words: applied, embroidered, is, meshes, pattern, point lace, small, upon | labels: point lace
-noun en 1 1: substance | words: acid, eating, etched, except, gummy, is, made, metal, needle, opening, prevent, spread, surface, where | labels: etching
-noun en 1 1: of wood; attached | words: are, etc, flush, moulding, mouldings, pieces, plastering | labels: architecture, mostly, in the plural
+noun en 1 1: spread | words: acid, eating, etched, except, gummy, is, made, metal, needle, opening, prevent, substance, surface, where | labels: etching
+noun en 1 1: pieces of of wood; attached | words: are, etc, flush, moulding, mouldings, plastering | labels: architecture, mostly, in the plural
 noun en 1 1: stadium | words: soccer | labels: countable, UK
-noun en 1 1: connected to | words: chassis, conductor, earth, electrical, is, large, potential, steel, such, taken, zero | labels: electricity
+noun en 1 1: conductor to | words: chassis, connected, earth, electrical, is, large, potential, steel, such, taken, zero | labels: electricity
 noun en 1 1: area; arena; part | words: batsman, can, crease, cricket, entire, field, grass, hence, is, match, not, out, played, popping, popping crease, run, run out, s, where | labels: countable, cricket
 noun en 1 1: composition | words: bars, bass, consisting, continually, independent, is, melody, notes, repeated, varying | labels: music
 noun en 1 1: tune; song | words: are, descant, descants, plain, raised | labels: music
@@ -887,7 +887,7 @@ noun en 0 1: formation | words: air, air force, force | labels: military
 noun en 0 1: collection | words: formations, rock, strata | labels: geology
 noun en 0 1: number | words: accession, computer, computers, execution, file, files, modification, peripheral, peripherals, respect, right, rights, same, user, users | labels: computing
 noun en 0 1: element | words: espresso, hot, machine, portafilter, pours, water
-noun en 0 1: number; joined; applied to | words: eighth, etc, indefinitely, made, note, notes, ornament, rather, short, sixteenth, sometimes, stem, stems, up | labels: music
+noun en 0 1: number; notes; indefinitely applied to | words: eighth, etc, joined, made, note, ornament, rather, short, sixteenth, sometimes, stem, stems, up | labels: music
 noun en 0 1: set | words: belong, division, not, period, playing, same, sets, team, teams | labels: sports
 noun en 0 1: organization | words: commercial | labels: business
 noun en 0 1: therapy | labels: uncountable
@@ -940,7 +940,7 @@ noun en 0 1:  | labels: economics | of: economic growth
 noun en 0 1: increase; ability to | words: adversity, increased, overcome, psychological, resilience, strength
 noun en 0 1: act | words: bigger, getting, growing, higher | labels: biology
 noun en 0 1: something | words: grow, grown, grows, has | labels: biology
-noun en 0 1: such | words: abnormal, mass, tumor | labels: pathology
+noun en 0 1: mass | words: abnormal, such, tumor | labels: pathology
 = guard
 sound en 0 /ˈɡɑːd/ | RP
 sound en 0 /ˈɡäːd/ | AU, NZ

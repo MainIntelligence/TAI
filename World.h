@@ -6181,13 +6181,13 @@ struct World {
     TypeTree::Tie g;
     if (HeadNode(c) == CORE(being)) {
       const uint32_t a = Arity(c) == 2 ? Parser::QualityOf(Arg(c, 2)) : 0, k = a ? SaidKind(Arg(c, 1)) : 0;
-      if (!a || !k || tree.Applies(a, k) != 0 || !tree.Through(k, a, 0, g)) { return 0; }
+      if (!a || !k || tree.Applies(a, k) == 1 || !tree.Through(k, a, 0, g)) { return 0; }
       uint32_t it = The(g.what);
       for (int i = (int)ents.size() - 1; here && i >= FIRST_THING; i--) { if (ents[i].kind == g.what && !ents[i].plural) { it = Ref(i); break; } }  //the air there was
       return MkApp(WordTerm(g.how), {MkApp(Head(c), {it, Arg(c, 2)}), Arg(c, 1)});
     }
     const uint32_t v = NodeOf(Head(c)), k = Arity(c) >= 2 ? SaidKind(Arg(c, 2)) : 0;
-    if (!k || tree.Applies(v, k, 1) != 0 || !tree.Through(k, v, 1, g)) { return 0; }
+    if (!k || tree.Applies(v, k, 1) == 1 || !tree.Through(k, v, 1, g)) { return 0; }
     const Term x = T(c);
     std::vector<uint32_t> as(x.args.begin() + 1, x.args.end());
     as[1] = MkApp(WordTerm(g.how), {The(g.what), as[1]});
@@ -6215,7 +6215,7 @@ struct World {
     if (!With(c, a, it, at, how) || HeadNode(Arg(c, 1)) != CORE(being)) { return 0; }
     const uint32_t k = SaidKind(at), in = Arg(c, 1);
     TypeTree::Tie g;
-    if (!k || tree.Applies(a, k) != 0 || !tree.Through(k, a, 0, g) || !AlsoHow(how, g.how, k) || !tree.Is(SaidKind(it), g.what)) { return 0; }
+    if (!k || tree.Applies(a, k) == 1 || !tree.Through(k, a, 0, g) || !AlsoHow(how, g.how, k) || !tree.Is(SaidKind(it), g.what)) { return 0; }
     return MkApp(Head(in), {at, Arg(in, 2)});
   }
   //The air was cold that night, on the night, in the night: how it's known to go with it (during), so it's one thing told
@@ -6225,7 +6225,7 @@ struct World {
     if (With(t, a, it, at, how)) {
       const uint32_t k = SaidKind(at);
       TypeTree::Tie g;
-      return k && tree.Applies(a, k) == 0 && tree.Through(k, a, 0, g) && how != g.how && AlsoHow(how, g.how, k) && tree.Is(SaidKind(it), g.what) ? MkApp(WordTerm(g.how), {Arg(t, 1), at}) : t;
+      return k && tree.Applies(a, k) != 1 && tree.Through(k, a, 0, g) && how != g.how && AlsoHow(how, g.how, k) && tree.Is(SaidKind(it), g.what) ? MkApp(WordTerm(g.how), {Arg(t, 1), at}) : t;
     }
     if (Arity(t) != 1) { return t; }
     const uint32_t in = Attuned(Arg(t, 1));
@@ -6462,7 +6462,14 @@ struct World {
     else if (BranchNodeOf(Head(t)) == CORE(action) && Arity(t) >= 2) { y.of = NodeOf(Head(t)); y.at = 1; y.kind = SaidKind(Arg(t, 2)); }
     else if (Arity(t) == 1) { y.of = QualityIn(Head(t)); y.kind = y.of ? SaidKind(Arg(t, 1)) : 0; }
     TypeTree::Tie g;
-    if (y.of && y.kind && tree.Applies(y.of, y.kind, y.at) == 0 && !tree.Through(y.kind, y.of, y.at, g) && std::ranges::find(out, y) == out.end()) { out.push_back(y); }
+    const auto beyond = [&]() {  //a container: nothing read of it says it's a liquid, or not
+      if (tree.Applies(y.of, y.kind, y.at) == 0) { return true; }
+      const uint32_t base = tree.IsVerbConcept(y.of) && y.at ? (tree.Named(y.of, "anyto") ? tree.Named(y.of, "anyto") : tree.OnlyOrMost(y.of, y.at)) : 0;
+      if (!base || !imagined || tree.Is(y.kind, base) || tree.Is(base, y.kind) || tree.Applies(y.of, y.kind, y.at) == 1) { return false; }
+      const Could may = imagined(y.of, y.kind, y.at, 0);
+      return may.names && !may.so;
+    };
+    if (y.of && y.kind && beyond() && !tree.Through(y.kind, y.of, y.at, g) && std::ranges::find(out, y) == out.end()) { out.push_back(y); }
   }
   //What was heard to be so of something else at such a time or place: the air that night was cold. How often, both ways counted
   int Heard2Ways(const Tying& y, TypeTree::Tie& g) const {
@@ -6552,7 +6559,7 @@ struct World {
        imagined   or it has what the doing takes (TAI.h CouldDo: a mouth, money; to be people, for what people do together)
        told       only animals can sing; a robot can not eat: sure, till one's met that does
      In a made-up story anyone can do anything, so nothing's learned from one */
-  struct Could { bool so = false; uint32_t why = 0; bool read = false; };  //could it be, and what says so (a meaning), 0 nothing to say; read: what it is was looked at, and nothing says it could
+  struct Could { bool so = false; uint32_t why = 0; bool read = false, names = false; };  //could it be, and what says so (a meaning), 0 nothing to say; read: what it is was looked at, and nothing says it could; names: but it speaks of what can (a container for liquid)
   static inline std::function<Could(uint32_t, uint32_t, uint32_t, uint32_t)> imagined;  //could kind k, said as x, do v (at 0) or have it done to it (1)?
   static void AlsoCan(uint32_t v, uint32_t k, uint32_t at) {
     const char* key = at ? "alsoto" : "alsoby";
@@ -6660,7 +6667,7 @@ struct World {
       const int can = k ? tree.Applies(v, k, at) : -1;
       TypeTree::Tie g;
       if (can == 1) { any = true; continue; }
-      if (can == 0 && tree.Through(k, v, at, g)) { is = std::min(is, (int)OPEN); continue; }
+      if (tree.Through(k, v, at, g)) { is = std::min(is, (int)OPEN); continue; }
       if (can == 0 && tree.Told(v, k, at)) { return No(MkApp(Head(c), {Negated(b)})); }
       const std::vector<uint32_t> also = tree.Listed(v, at ? "alsoto" : "alsoby"), part = tree.Listed(v, at ? "someto" : "someby");
       const auto under = [&](uint32_t y, bool own) {  //in any of its word's senses: a plant that grows, not one that makes cars

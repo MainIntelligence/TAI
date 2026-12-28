@@ -532,7 +532,7 @@ noun en 1 1: condition or | words: being, hot, quality | labels: countable, unco
 noun en 1 1: hot spell | words: hot spell | labels: countable
 noun en 1 1: attribute | words: burning, causes, mouth, sensation, spice | labels: uncountable
 noun en 1 1: period | words: emotion, intensity, particularly | labels: uncountable | same: passion, vehemence
-noun en 1 1: attention | words: amount, undesirable | labels: uncountable
+noun en 1 1: amount of attention | words: undesirable | labels: uncountable
 noun en 1 1: fastball | labels: countable, baseball
 noun en 1 1: condition | words: aroused, eager, especially, fertile, is, mammal, mate, sexually, therefore, where | labels: uncountable | same: rut
 noun en 1 2: in omegaverse fiction , a cyclical period in | words: biological, experience, intense, irresistible, mate, omega, omegas, sometimes, urge | labels: countable, fandom, uncountable
@@ -606,7 +606,7 @@ sound en 0 [he̝ʊ̯p] | NZ, l-vocalisation
 sound en 0 /hɛp/ | 
 noun en 1 1: action to; aid | words: assistance, given, provide | labels: uncountable
 noun en 1 1: something | words: assistance, provides, task
-noun en 1 1: provided | words: accessed, computer, could, documentation, software, using | labels: computing
+noun en 1 1: documentation | words: accessed, computer, could, provided, software, using | labels: computing
 noun en 1 1: aid | words: study, study aid | labels: countable
 noun en 1 1: people | words: employed, enterprise, farm, house, maintenance, more, operation | labels: usually, uncountable
 noun en 1 1: correction | words: counseling, deficits, medication, psychological, remedial, social, support, training | labels: uncountable
@@ -727,7 +727,7 @@ adverb en 1 1: in or to elevated position
 adverb en 1 1: in or at great value
 adverb en 1 1: at pitch of great frequency
 noun en 1 1: high point or | words: achievement, are, best, elevated, etc, figuratively, greatest, heaven, height, literally, maximum, numerous, place, position, region, sky, success, superior, things, time | labels: countable
-noun en 1 2: recorded | words: 24-hour, atmospheric, especially, location, maximum, particular, period, temperature | labels: countable
+noun en 1 2: temperature | words: 24-hour, atmospheric, especially, location, maximum, particular, period, recorded | labels: countable
 noun en 1 1: period | words: drugs, euphoria, excitement, intake | labels: countable
 noun en 1 1: drug | words: give, such | labels: countable
 noun en 1 1: large area; anticyclone | words: atmospheric, elevated, pressure | labels: countable, meteorology, informal
@@ -862,7 +862,7 @@ noun en 1 1: game | words: being, break, instance, opposed, s, service | labels:
 noun en 1 1: part | words: anything, can, feet, grasp, grasping, hands, intended, is, object, use
 noun en 1 1: feature | words: allowing, fixed, fruit, fruit machine, machine, more, others, reel, reels, remain, spin
 noun en 1 1: system | words: are, busy, communication, connection, lines, maintains, queueing, similar, systems, telephones
-noun en 1 1: awarded to | words: end, game, is, lead, least, maintains, not, out, pitcher, pitching, records, relief, relief pitcher, statistic, still, team | labels: baseball
+noun en 1 1: statistic to | words: awarded, end, game, is, lead, least, maintains, not, out, pitcher, pitching, records, relief, relief pitcher, still, team | labels: baseball
 noun en 1 1: region | words: aircraft, airspace, being, holding, holding pattern, kept, pattern, reserved | labels: aviation
 noun en 2 1: area | words: aircraft, cargo, cargo hold, often, ship | labels: nautical, aviation
 topics Hair
@@ -899,7 +899,7 @@ noun en 1 1: confinement , | words: cell, high-security, often, prison, prison c
 noun en 1 1: place | words: live, undesirable, visit | labels: slang
 noun en 1 1: difficulty , | words: debt, particular | labels: figurative
 noun en 1 1: cycle | words: chordless, graph | labels: graph theory
-noun en 1 1: loop; provided | words: directions, line, opposite, pass, passing, passing loop, siding, single-track, trains, traveling | labels: slang, rail transport
+noun en 1 1: loop; siding | words: directions, line, opposite, pass, passing, passing loop, provided, single-track, trains, traveling | labels: slang, rail transport
 verb en 1 1: to make holes in (object) | words: surface | with: shrapnel, holed | labels: transitive
 verb en 1 1: destroy | with: completely, holed | labels: transitive, by extension
 verb en 1 1: to go into hole | labels: intransitive
@@ -947,7 +947,7 @@ noun en 0 2: anything | words: belonging, comfort, etc, functions, safety, sense
 noun en 0 1: land; place; place | words: ancestors, country, dwell, dwells, dwelt, native, one’s, where
 noun en 0 1: locality; habitat; seat | words: abundant, first, found, is, naturally, thing, usually, was, where
 noun en 0 1: point | words: focus
-noun en 0 2: aimed; goal | words: point, progress, ultimate | labels: board games
+noun en 0 2: point; goal | words: aimed, progress, ultimate | labels: board games
 noun en 0 2: plate | words: home plate | labels: baseball
 noun en 0 2: place; also , | words: front, goal, opponent’s, player | labels: lacrosse
 noun en 0 2: page; homepage | words: landing, landing page, s, site, website | labels: Internet
@@ -1068,7 +1068,7 @@ noun en 1 2: person | words: large, sturdy | labels: slang
 noun en 1 1: equipment | words: legs
 noun en 1 2: in gymnastics , a piece of equipment with | words: approximately, body, feet, handles, high, legs, pommel, sometimes, top
 noun en 1 2: frame | words: leg, legs, support, used
-noun en 1 1: equipment | words: type | labels: nautical
+noun en 1 1: type of equipment | labels: nautical
 noun en 1 2: yard ,; footrope | words: along, furling, men, reefing, rope, sails, stand, stretching, upon | labels: nautical
 noun en 1 2: breastband | words: leadsman | labels: nautical
 noun en 1 2: bar | words: iron, sheet, sheet traveller, slide, traveller, upon | labels: nautical
@@ -1174,7 +1174,7 @@ noun en 0 1: unit | words: day, minute, time, twenty-fourth | labels: time | sam
 noun en 0 1: season , | words: moment, time
 noun en 0 1: time | labels: poetic
 noun en 0 1: used after | words: indicate, minute, time, two-digit | labels: military, in the plural
-noun en 0 1: demanded | words: amount, employer, labor, terms, time | labels: chiefly, in the plural
+noun en 0 1: amount of labor | words: demanded, employer, terms, time | labels: chiefly, in the plural
 noun en 0 1: times | words: book, canonical, canonical hour, containing, hours, offices, prayer, prescribed, services, set | labels: Christianity, in the plural
 noun en 0 1: distance | words: can, traveled | labels: chiefly, US
 = house
@@ -1273,7 +1273,7 @@ sound en 0 /hjʉ/ | Scotland, NI
 sound en 0 [çʉː] | Scotland, NI
 sound en 0 /hɪʊ̯/ | Early Modern
 noun en 1 1: color; tint; dye | words: shade
-noun en 1 1: related to | words: appears, blue, characteristic, color, cyan, frequency, green, instance, light, magenta, red, yellow
+noun en 1 1: characteristic to | words: appears, blue, color, cyan, frequency, green, instance, light, magenta, red, related, yellow
 noun en 1 1: aspect | labels: figuratively
 verb en 1 1: tint | words: color
 = huge
@@ -1327,7 +1327,7 @@ verb en 0 1: shift | words: down, order, regularly, up | labels: bell-ringing, i
 verb en 0 1: to be in state | words: also, alternator, alternators, arc-lamp, balls, change, clutch, current, down, etc, forced, governor, has, instability, large, load, mechanism, movement, moves, oscillation, pair, parallel, rapidly, seesaw, small, up, variations, working | labels: engineering, intransitive
 noun en 0 1: act | words: hunting
 noun en 0 1: expedition | words: hunting
-noun en 0 1: devoted to | words: belonging, hunting, organization, people
+noun en 0 1: organization to | words: belonging, devoted, hunting, people
 noun en 0 1: pack | words: dog, hunting | labels: collective
 topics Death
 = hunted
@@ -1349,7 +1349,7 @@ noun en 0 1: dog; dog | words: hunting, hunting dog, used
 noun en 0 1: horse | words: bred, especially, hunting, thoroughbred, trained, used
 noun en 0 1: one who | words: anything, hunts, seeks
 noun en 0 1: person | words: aggression, bottle up, bottles, eventually, explosive, explosively, releases, up | labels: psychology
-noun en 0 1: spider , | words: hunting, hunting spider, huntsman, kind
+noun en 0 1: kind of spider , | words: hunting, hunting spider, huntsman
 noun en 0 1: watch | words: circular, closes, cover, crystal, dial, dust, metal, pocket, pocket watch, protecting, scratches, spring-hinged
 topics People, Spiders
 = hunters

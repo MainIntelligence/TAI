@@ -123,7 +123,7 @@ struct Gist {
     return std::ranges::any_of(lex.Unending(Low(w)), [&](const auto& x) { return x.first.size() > 2 && (x.second.starts_with("PAST") || x.second.starts_with("PARTICIPLE")) && !Nodes(x.first, CORE(action), b).empty(); });  //(a trind isn't)
   }
   //Does it end as what's done to something, though nothing's known of it?
-  static bool Partly(const std::string& w) { return !Known(w) && std::ranges::any_of(lex.Unending(Low(w)), [](const auto& x) { return x.first.size() > 2 && (x.second.starts_with("PAST") || x.second.starts_with("PARTICIPLE")); }); }
+  static bool Partly(const std::string& w) { return !Known(w) && std::ranges::any_of(lex.Unending(Low(w)), [&](const auto& x) { return x.first.size() > 2 && x.first.size() + 2 <= w.size() && (x.second.starts_with("PAST") || x.second.starts_with("PARTICIPLE")); }); }
   //Is it a verb as the dictionary has it? A dance: likely a noun it hasn't
   static bool Doing(const std::string& w) { std::string b; return !Nodes(w, CORE(action), b).empty() && b == Low(w); }
 
@@ -147,8 +147,12 @@ struct Gist {
     for (size_t from = 0, at = 0; from < ws.size(); at = 0) {
       at = from;
       while (at < ws.size() && !Ends(ws[at]) && !Going(ws, from, at)) { at++; }
-      for (size_t i = from + 1; i < at; i++) { if (In(ws[i], CORE(determiner)) && !lex.InRole("definition-through", Low(ws[i])) && !Numeral(ws[i])) { from = i; } }  //traditionally the third
-      size_t e = at;
+      size_t end = at;  //a vessel such as a plate: such has nothing after it, and the vessel is what's meant
+      while (end > from + 1 && at < ws.size() && lex.InRole("definition-such", Low(ws[end - 1]))) { end--; }
+      const bool such = end < at && end > from + 1;
+      if (!such) { end = at; }
+      for (size_t i = from + 1; i < end; i++) { if (In(ws[i], CORE(determiner)) && !lex.InRole("definition-through", Low(ws[i])) && !Numeral(ws[i])) { from = i; } }  //traditionally the third
+      size_t e = end;
       std::string b, gone;  //gone: the last word that isn't a noun here, as far as is known
       for (size_t i = from; i < at; i++) {  //something that ..., one who ...
         if (uint32_t n = Stands(ws[i], at < ws.size() ? ws[at] : "")) { word = Low(ws[i]); node = n; return; }
@@ -159,7 +163,7 @@ struct Gist {
       while (e > from && !(Naming(ws, from, e, at) && !nots.contains(Low(ws[e - 1]))) && (nots.contains(Low(ws[e - 1])) || Verbal(ws[e - 1]) || (e > from + 1 && !In(ws[e - 2], CORE(determiner)) && Made(ws[e - 1])) || (Known(ws[e - 1]) && !Doing(ws[e - 1]) && Nodes(ws[e - 1], CORE(noun), b).empty()))) { e--; if (gone.empty() && !nots.contains(Low(ws[e])) && !Numeral(ws[e]) && !In(ws[e], CORE(determiner)) && !lex.InRole("definition-through", Low(ws[e]))) { gone = Low(ws[e]); } }
       const bool through = at < ws.size() && ws[at] == lex.RoleWord("partitive");
       if (e == at && e > from + 1 && at < ws.size() && !through && In(ws[at], CORE(preposition)) && In(ws[e - 1], CORE(adjective)) && !In(ws[e - 2], CORE(adjective)) && !Nodes(ws[e - 2], CORE(noun), b).empty()) { e--; }  //a hard structure present in the mouth: the structure
-      if (e == at && e > from + 1 && at < ws.size() && !through && In(ws[at], CORE(preposition)) && !In(ws[e - 2], CORE(determiner)) && !Nodes(ws[e - 2], CORE(noun), b).empty() && Nodes(ws[e - 1], CORE(noun), b).empty() && Partly(ws[e - 1])) { e--; }  //liquid contained in a vessel: the liquid
+      if (e == at && e > from + 1 && at < ws.size() && !through && In(ws[at], CORE(preposition)) && !In(ws[e - 2], CORE(determiner)) && (!Nodes(ws[e - 2], CORE(noun), b).empty() || (!Known(ws[e - 2]) && !Degree(ws[e - 2]) && !Partly(ws[e - 2]))) && Nodes(ws[e - 1], CORE(noun), b).empty() && Partly(ws[e - 1])) { e--; }  //liquid contained in a vessel: the liquid
       std::vector<uint32_t> ns = e > from ? Nodes(ws[e - 1], CORE(noun), b) : std::vector<uint32_t>{};
       if (!ns.empty() && e > from + 1) { std::string b2; if (const std::vector<uint32_t> two = Nodes(ws[e - 2] + " " + b, CORE(noun), b2); !two.empty()) { ns = two; b = b2; } }  //a physical object, not any object
       if (e == from && at == from + 1 && !gone.empty() && nots.contains(Low(gone)) && at + 1 < ws.size() && Joins(ws[at]) && !In(ws[at + 1], CORE(determiner))) { from = at + 1; continue; }  //a common, round fruit
@@ -182,6 +186,12 @@ struct Gist {
       node = Best(ns, {ws.begin() + from, ws.begin() + e});
       return;
     }
+  }
+  //Is head had of something by way: an item of furniture (which is no item)
+  static bool Parted(const std::string& way, const std::string& head, std::string* by = nullptr) {
+    const std::vector<std::string> ws = Words(way, false);
+    for (size_t i = 1; i < ws.size(); i++) { if (Low(ws[i]) == head && ws[i - 1] == lex.RoleWord("partitive")) { if (by && i > 1) { *by = Low(ws[i - 2]); } return true; } }
+    return false;
   }
   //Slightly, almost: how much what's after it is so
   static bool Degree(const std::string& w) { std::string b; return (In(w, CORE(adverb)) && !Ends(w) && !lex.InRole("negation", Low(w)) && !In(w, CORE(determiner))) || (w.ends_with("ly") && Nodes(w, CORE(noun), b).empty()); }
@@ -289,6 +299,7 @@ struct Use {
   std::set<std::string> words;               //the other words said with it, those that matter
   std::string of;                            //the word it's looked up for: it's in that one's definition
   int objects = -1;                          //a verb's: 0 none, 1 one
+  bool single = false;                       //in a definition of a thing that can be counted
   std::set<std::string> to;                  //a verb's: what it's done to, by its words: eye (batting an eye)
   bool clause = false;                       //a verb's: said with a clause (she screamed that a bear was coming)
   bool topical = false;                      //words has what the word it's for is about, too (TAI.h Place)

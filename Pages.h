@@ -55,7 +55,7 @@ struct Page {
     o.examples.clear();
     o.names.clear();
     o.text.clear();
-    if (b && m.of.empty()) { for (const std::string& w : Gist::Ways(m.text, b)) { const std::string s = Shorter(w, b); if (!s.empty()) { o.text += (o.text.empty() ? "" : "; ") + s; } } }
+    if (b && m.of.empty()) { for (const std::string& w : Gist::Ways(m.text, b)) { std::string s = Shorter(w, b), by; if (const Gist g = Gist::Of(w, b); b == CORE(noun) && Gist::Parted(w, g.lacks.empty() ? g.word : g.lacks, &by) && Gist::Passes(by) && !s.contains(" " + lex.RoleWord("partitive") + " ")) { s = by + " " + lex.RoleWord("partitive") + " " + s; } if (!s.empty()) { o.text += (o.text.empty() ? "" : "; ") + s; } } }
     std::set<std::string> in;
     for (const std::string& w : Source1::Words(o.text)) { std::string x; for (char c : w) { if (std::isalnum((unsigned char)c) || c == '-' || (unsigned char)c >= 0x80) { x += c; } } in.insert(Gist::Low(x)); }
     std::set<std::string> ws;

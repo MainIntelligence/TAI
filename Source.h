@@ -484,7 +484,11 @@ struct Source1 {
     return Trim(o);
   }
   //What a meaning's labels come to: "types action.trans", "old", ..., "" for what it's about
-  std::string LabelOf(const std::string& l) const { const auto i = labels.find(l); return i == labels.end() ? "" : i->second; }
+  std::string LabelOf(const std::string& l) const {
+    auto i = labels.find(l);
+    if (const size_t s = l.find(' '); i == labels.end() && s != std::string::npos) { i = labels.find(l.substr(0, s) + " *"); }  //often with "up"
+    return i == labels.end() ? "" : i->second;
+  }
   std::string LabelOf(const std::string& l, const std::string& lang) const { const std::string x = LabelOf(lang + " " + l); return x.empty() ? LabelOf(l) : x; }
   //What an entry says: its meanings and sounds
   /* A line of the opposites of a class's meanings, given after all of them: (accessible) closed, shut: the meaning that says most of which it's

@@ -67,7 +67,7 @@ noun en 0 1: file | words: contains, copy, disk, information, live, needed, prod
 noun en 0 1: characteristic; style , | words: company, dress, etc, group, how, is, manner, others, perceived, person, wishes
 noun en 0 1: argument to | words: function, map, maps, value | labels: mathematics
 noun en 0 1: subset | words: are, codomain, comprising, domain, element, elements, function | labels: mathematics
-noun en 0 1: interference; copy | words: form, frequency, signal, weaker | labels: radio
+noun en 0 1: form of interference; copy | words: frequency, signal, weaker | labels: radio
 noun en 0 1: collection | words: coming, focus, given, light, object, points, rays | labels: optics
 verb en 0 1: represent; portray | words: symbol | labels: transitive
 verb en 0 1: reflect | words: mirror | labels: transitive
@@ -286,7 +286,7 @@ noun en 0 1: act; notification | words: imparting, informing, knowledge
 noun en 0 1: statement; in the UK , used to inform a; in the US , an accusation brought before | words: activity, criminal, grand, grand jury, indictment, judge, jury, magistrate, offence, request, warrant | labels: law, countable
 noun en 0 1: the meaning | words: assign, assigns, by means of, conventions, data, human, known, means, representation, used | labels: computing, formally
 noun en 0 1: inspiration | words: divine | labels: Christianity
-noun en 0 1: provided | words: listed, numbers, provides, service, subscriber, telephone
+noun en 0 1: service | words: listed, numbers, provided, provides, subscriber, telephone
 noun en 0 1: data , | words: abstract, being, bit, possible, smallest, unambiguous, unit | labels: information theory
 noun en 0 1: resulting | words: collection, data, format, interpretable, manipulation, organization, output, raw, structured, systematic | labels: computing, data management
 noun en 0 1: sequence | words: contain, could, message, ordered, signals, symbols | labels: information technology
@@ -319,7 +319,7 @@ verb en 0 1: ask | labels: intransitive, US, Canada, Australia | same: query
 verb en 0 1: to make inquiry or | words: investigation | labels: intransitive
 = insect
 sound en 0 /ˈɪn.sɛkt/ | 
-noun en 0 1: characterized | words: arthropod, chitin, chitinous, class, exoskeleton, insecta, leg, legs, up, wing, wings | same: bug | kinds: arthropod, bug, invertebrate, animal, creature, critter
+noun en 0 1: arthropod | words: characterized, chitin, chitinous, class, exoskeleton, insecta, leg, legs, up, wing, wings | same: bug | kinds: arthropod, bug, invertebrate, animal, creature, critter
 noun en 0 1: powerless person | words: contemptible | labels: derogatory
 topics Insects
 = insects
@@ -445,7 +445,7 @@ sound en 0 /-t͡ʃuː-/ | RP
 sound en 0 /ˌɪn.tuˈɪʃ.ən/ | GA, CA
 sound en 0 /ˌɪn.tjuˈɪʃ.ən/ | GA, CA
 noun en 0 1: cognition | words: conscious, immediate, process, processes, rational, use
-noun en 0 1: gained | words: faculty, insight, perceptive, use
+noun en 0 1: insight | words: faculty, gained, perceptive, use
 = intuitions
 noun en 0 1:  | of: intuition | form: PLURAL
 = intuitive

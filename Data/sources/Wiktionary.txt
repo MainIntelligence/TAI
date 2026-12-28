@@ -35,6 +35,7 @@
        apart                    only with a word that isn't in it (se jeter): not what it means by itself. fr WORDS: in that language only
        apart       only with a word it hasn't by itself (se jeter): left out
        plain                    nothing that matters here
+     a label WORD *: any that starts so (often in the plural), when it has no line of its own
    A mark with no line is counted, and a meaning it's in isn't whole: something was said there that wasn't read */
 for: words
 site: en.wiktionary.org
@@ -92,6 +93,7 @@ label vulgar, derogatory, offensive, ethnic slur, pejorative, disparaging, taboo
 label fr reflexive, fr pronominal, fr takes a reflexive pronoun: apart
 label fr before a noun, fr before the noun: types adjective.pre
 label obsolete, archaic, dated, historical, dialect, dialectal, dialectical, rare, nonstandard, proscribed, uncommon, now rare, regional, nonce word, Scotland, Northern England, Geordie, Early Modern, AAVE, MLE, Philippines, Singapore, India: old
+label with *, of *, in *, often *, usually *, now *, plural *, chiefly *, especially *, followed *, preceded *, as *, not *, always *, sometimes *, mostly *, also *, only *, by *, followed by *: plain
 label literal, etc., stative, interrogative, capitalized, AU, NZ, Australian, England, Britain, originally, mostly, heading, physical, social, intellectual, collective, impersonal, ditransitive, in plural, plural, uncomparable, in combination, in general sense, in particular, most broadly, of a person, of, of a, manner, with the, with "the", passive voice, metonym, metonymically, euphemism, euphemistic, distance or position; also figurative, in the singular, singular, singulare tantum, plurale tantum, North America, now, by extension, figurative, figuratively, literally, especially, usually, often, chiefly, also, sometimes, now, broadly, generally, loosely, specifically, strictly, attributive, predicative, comparable, not comparable, in the plural, US, UK, Canada, Australia, New Zealand, Ireland, British, North America, American, reflexive, idiomatic, ergative, copulative, auxiliary: plain
 //A word, or a name, or words about words: as written
 mark l, link, m, mention, m-self, l-self, ll, m+, l-lite, m-lite: say 3 2

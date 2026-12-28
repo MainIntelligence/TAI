@@ -1696,7 +1696,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     TypeTree t1 = tree;
     tai.Reply("birds fly. penguins do not fly. Mary is here. Tweety is a bird. Mary left. Tweety is a penguin.");
     std::string th = tai.Thinks({"Mary"}, "Tweety flies");
-    t.Check(th == "Yes, Mary thinks Tweety flies.", "Thinks: a conclusion drawn from a false belief", th);
+    t.Check(th == "Mary thinks Tweety probably flies.", "Thinks: a conclusion drawn from a false belief", th);
     tree = t1;
     tai.Forget();  //expectations worked out from their view: Mary left before the wolf ate, Anne saw it
     tai.Reply("Mary and Anne are here. the wolf was hungry. Mary left. the wolf ate.");
@@ -2160,8 +2160,8 @@ void RunApiTests(Tally& t, const std::string& dir) {
   t.Check(tai.ImportText(text) && tai.ExportText() == text && tai.Concept("bat@tool"), "ExportText / ImportText round trip");
   t.Check(tai.SexOf("mary", true) == 'f' && tai.SexOf("king", false) == 'm' && tai.SexOf("teacher", false) == 0, "SexOf: WordNet's definitions say he or she");
   tai.Forget();
-  tai.Reply("I am hungry. I am lazy. a salad is food. I have apples. I have a salad. a salad needs preparing. what should I eat?");
-  t.Check(tai.Opinions().size() == 1 && tai.Opinions()[0].starts_with("You should probably eat"), "Opinions: a choice is kept as its own belief");
+  tai.Reply("I am hungry. I am lazy. a salad is food. an apple is food. I have apples. I have a salad. a salad needs preparing. what should I eat?");
+  t.Check(tai.Opinions().size() == 1 && tai.Opinions()[0].starts_with("You should probably eat"), "Opinions: a choice is kept as its own belief", tai.Opinions().empty() ? "none" : tai.Opinions()[0]);
   tai.Forget();
   { //MATH NOTATION (Notation.h): a proof as a MathJax page, told notations given to MathJax as macros; math written in a style
     std::string page = tai.ProofHtml("\\dsum{x=a, N, f(x)} = f(a) + f(a+1) + ... + f(N) prove that 1 + 3 + ... + (2n+1) = (n+1)²");

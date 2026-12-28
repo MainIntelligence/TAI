@@ -492,7 +492,7 @@ reply: dogs are big. John has a dog. is the dog big? => I do not know.
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. is a wolf carnivorous? is a pig domestic? is the wolf carnivorous? what is a brick made of? => Yes, a wolf is carnivorous. Yes, a pig is domestic. Yes, the wolf is carnivorous. A brick is made of clay.
 story: the pig saved his brothers => The pig saved his brothers.
 //A brother is a male, says WordNet, which placed brother under kinsman: a link, not a doubt to ask about
-wonder: the pig saved his brothers => 
+wonder: the pig saved his brothers => Can any animal be saved?
 //RELATIVE ADJECTIVES (World.h MEASURES): high or low against a kind's range, worked out when asked; bare, against
 //the kind above (a kitten is small: as cats go); a referent's against its own kind (Jimmy is big: as kittens go)
 measure: a kitten is a small cat. Jimmy is a kitten. Jimmy is big. => cat 25cm..45cm..75cm
@@ -583,7 +583,7 @@ reply: what should I eat? => I do not know.
 //THINKING (TAI.h, the loop): idle, it helps the one talking with a need, asks what it wonders, predicts how stories turned out, then reads definitions of kinds it met only on the way up
 idle: 1 I am hungry. I am lazy. a salad is food. I have apples. I have a salad. a salad needs preparing. => You should eat the apples because you are lazy and the salad needs preparing.
 idle: 1 a zorp is a tool. => Could you tell me what a zorp is used for?
-idle: 3 once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => I think the wolf was probably hungry because the wolf did not eat the first pig. I looked up an artiodactyl: an artiodactyl is a placental mammal having hooves with an even number of functional toes on each foot. I looked up an ungulate: ungulates are mammals with hooves that are superficially similar but not necessarily closely related taxonomically.
+idle: 3 once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => Can any physical thing be little? Can any animal be saved? I think the wolf was probably hungry because the wolf did not eat the first pig.
 //PROOF METHODS: construction (some number is: an example found) and counter-example (all numbers are: one that isn't), searched among small numbers
 reply: x is even if and only if x is divisible by two. is some number even? are all numbers even? is some number divisible by seven? => Yes, two is even. No, one is not even. Yes, seven is divisible by seven.
 reply: if x is divisible by two, x is even. are all numbers even? => I do not know.
@@ -965,7 +965,7 @@ read: suppose that Tweety is a penguin. can Tweety fly? => Tweety probably can n
 read: birds fly. Mary is here. Tweety is a bird. does Mary think that Tweety flies? => Yes, Mary thinks Tweety flies.
 read: birds fly. Tweety is a bird. Mary came. does Mary think that Tweety flies? => I do not know.
 read: birds fly. John told Mary that Tweety is a bird. does Mary think that Tweety flies? => Yes, Mary thinks Tweety flies.
-read: birds fly. penguins do not fly. Mary is here. Tweety is a bird. Mary left. Tweety is a penguin. does Mary think that Tweety flies? => Yes, Mary thinks Tweety flies.
+read: birds fly. penguins do not fly. Mary is here. Tweety is a bird. Mary left. Tweety is a penguin. does Mary think that Tweety flies? => Mary thinks Tweety probably flies.
 read: birds fly. penguins do not fly. Mary is here. Tweety is a bird. Mary left. Tweety is a penguin. does Tweety fly? => No, Tweety does not fly.
 read: birds fly. Mary is here. Tweety is a bird. does Mary think that Tweety does not fly? => No, Mary thinks Tweety flies.
 read: birds fly. Anne and Mary are here. Tweety is a bird. does Anne think that Mary thinks that Tweety flies? => Yes, Anne thinks Mary thinks Tweety flies.

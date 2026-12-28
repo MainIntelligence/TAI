@@ -42,7 +42,7 @@ sound en 0 /-li/ | Scotland
 sound en 0 /ˈvɛli/ | NZ
 noun en 0 1: cast | words: depression, elongated, flowing, hill, mountain, mountains, often, river, through | opposite: levée | same: dale, vale
 noun en 0 1: area | words: drains, river
-noun en 0 1: structure; g; formed | words: angle, e, interior, interior angle, intersection, plane, planes, resembling, roof, sloping
+noun en 0 1: structure; g; angle | words: e, formed, interior, interior angle, intersection, plane, planes, resembling, roof, sloping
 topics Landforms, Types of valleys
 = value
 sound en 0 /ˈvæl.juː/ | RP
@@ -111,7 +111,7 @@ sound en 0 /ˈved͡ʒ.tə.bəl/ | AU, NZ
 sound en 0 [ˈved͡ʒ.tə.bɫ̩] | AU, NZ
 sound en 0 /ˌvɛdʒɪˈʈebəl/ | North India
 sound en 0 /ˈvɛdʒɪʈəbɪl/ | South India
-noun en 0 1: raised | words: category, considered, culinary, edible, excluding, flower, fruit, grain, herb, including, leaf, lumped, mushrooms, non-plants, part, plant, roots, same, seaweed, sense, spice, such, usually | same: veg, veggie
+noun en 0 1: plant | words: category, considered, culinary, edible, excluding, flower, fruit, grain, herb, including, leaf, lumped, mushrooms, non-plants, part, raised, roots, same, seaweed, sense, spice, such, usually | same: veg, veggie
 noun en 0 1: part | words: edible, plant, such | same: veg, veggie
 noun en 0 1: person; person | words: been, body, brain, cannot, damaged, environment, has, infrequently, interact, persistent, persistent vegetative state, point, state, surrounding, vegetative | labels: figuratively, often, derogatory | same: cabbage
 adjective en 0 1: of or relating to plants | words: plant
@@ -212,8 +212,8 @@ sound en 0 /ˈvɛsəl/ | RP, GA
 sound en 0 [ˈvɛsɫ̩] | RP, GA
 sound en 0 /ˈvesəl/ | AU, NZ
 noun en 0 1: craft | words: air, space, transportation, water
-noun en 0 2: designed | words: boat, craft, ship, submarine, such, transportation, water | labels: nautical | same: watercraft | kinds: vessel, vehicle
-noun en 0 2: designed | words: air, craft, space, through, transportation
+noun en 0 2: craft | words: boat, designed, ship, submarine, such, transportation, water | labels: nautical | same: watercraft | kinds: vessel, vehicle
+noun en 0 2: craft | words: air, designed, space, through, transportation
 noun en 0 1: container | words: bottle, bowl, cup, glass, goblet, liquid, pitcher, substance, such
 noun en 0 1: person | words: container, feelings, qualities | labels: figurative
 noun en 0 1: tube or | words: animal, canal, carries, fluid, plant | labels: biology
@@ -223,7 +223,7 @@ topics Containers
 sound en 0 /ˈvɪlɪd͡ʒ/ | RP, GA
 noun en 0 1: habitation | words: hamlet, rural, size, town
 noun en 0 1: habitation | words: church, has, market, rural | labels: British
-noun en 0 1: such | words: community, district, planned, retirement, shopping | labels: Australia
+noun en 0 1: community | words: district, planned, retirement, shopping, such | labels: Australia
 topics Places
 = villager
 sound en 0 /ˈvɪlɪd͡ʒə/ | RP
@@ -270,7 +270,7 @@ noun en 0 1: image; picture; graphic
 noun en 0 1: elements | words: audio, contrast, entertainment, multimedia, normal, presentation, text, usually | labels: in the plural
 noun en 0 1: sketch | words: preliminary | labels: advertising
 noun en 0 1: element | words: band, besides, done, instruments, marching, playing, show | labels: music
-noun en 0 1: perceived | words: eyes, hallucination, psilocybin, seen, such | labels: usually, plural, slang
+noun en 0 1: hallucination | words: eyes, perceived, psilocybin, seen, such | labels: usually, plural, slang
 topics Visualization
 = vocalisation
 noun en 0 1:  | of: vocalization
@@ -294,6 +294,6 @@ noun en 0 1: supporter; voluntarist | words: voluntarism
 = vowel
 sound en 0 /ˈvaʊ.əl/ | 
 sound en 0 /vaʊl/ | 
-noun en 0 1: produced | words: cavity, cords, forming, little, oral, oral cavity, prominent, relatively, restriction, sound, syllable, vocal, vocal cords | labels: phonetics | opposite: consonant | kinds: sonorant, resonant
+noun en 0 1: sound | words: cavity, cords, forming, little, oral, oral cavity, produced, prominent, relatively, restriction, syllable, vocal, vocal cords | labels: phonetics | opposite: consonant | kinds: sonorant, resonant
 noun en 0 1: letter or; in English , the vowels are a , | words: diacritic, e, o, rarely, representing, sometimes, sound, u, w, y | labels: orthography | opposite: consonant
 verb en 0 1: add | words: arabic, consonantal, e, g, harakat, hebrew, niqqud, points, script, vowel point | labels: linguistics | same: vowelize, vocalize

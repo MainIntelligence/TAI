@@ -170,7 +170,7 @@ noun en 1 1: performer or | words: performers, show | labels: countable
 noun en 1 1: activity | words: organized | labels: countable
 noun en 1 1: display | words: behaviour | labels: countable
 noun en 1 2: display | words: behaviour, deceive, meant | labels: countable
-noun en 1 1: maintained | words: candidate, degree, english, proficiency, public, show, student, thesis, universities
+noun en 1 1: thesis | words: candidate, degree, english, maintained, proficiency, public, show, student, universities
 noun en 1 1:  | labels: law | of: act of parliament
 noun en 1 1: regulation | words: notes, see, usage | labels: European Union law, semi-informal
 verb en 1 1: to do something | labels: intransitive
@@ -810,7 +810,7 @@ sound en 0 [ˈɐːnsə] | trap-bath split, South Australia
 noun en 1 1: response or; something | words: do, question, reaction, reply, say, statement | same: replication
 noun en 1 1: solution to | words: problem
 noun en 1 1: someone | words: fills, position, role, similar, to | labels: after a possessive, with to
-noun en 1 1: filed | words: complaint, counterpoint, counterpoints, document, point, raised, raising, responding, response | labels: legal
+noun en 1 1: document | words: complaint, counterpoint, counterpoints, filed, point, raised, raising, responding, response | labels: legal
 verb en 2 1: to make reply or | words: response | with: answered | labels: ambitransitive
 verb en 2 1: speak; reply | words: against, defence | labels: transitive
 verb en 2 1: respond | words: call, door, equipment, piece, similar, telephone | with: answered | labels: ambitransitive
@@ -898,7 +898,7 @@ noun en 0 1: way; superficial | words: aspect, looks, person, thing | same: garb
 noun en 0 1: likeness; way | words: apparent, appear, appears, others
 noun en 0 1: that which is not substance , essence ,; reality | words: hypostasis, opposed, outward, underlying | labels: philosophy, theology
 noun en 0 1: act; a coming | words: appear, appearing, character, company, particular, place, proceedings, public, society
-noun en 0 1: someone; appearance | words: attorney, coming, court, court appearance, court of law, either, in person, instance, law, lawsuit, part, person, proceeding, represented, such, trial | labels: legal
+noun en 0 1: instance of someone; appearance | words: attorney, coming, court, court appearance, court of law, either, in person, law, lawsuit, part, person, proceeding, represented, such, trial | labels: legal
 noun en 0 1: chiefly; act | words: defecation, nurse, nurses, patient, used | labels: medical
 topics Appearance
 = appendage
@@ -948,7 +948,7 @@ noun en 0 1: verbal or | words: admission, assistance, course, employment, reque
 noun en 0 1: petition , | words: adposition, denoting, entreaty, for, matter, request, subject | labels: bureaucracy, legal
 noun en 0 1: act | words: claiming, petitioning, requesting
 noun en 0 1: diligence; close or | words: attention, thought
-noun en 0 1: needlework; appliqué | words: kind
+noun en 0 1: kind of needlework; appliqué
 noun en 0 1: substitution | words: abstraction, calculus, lambda, lambda calculus, parameter, specific, value | labels: comptheory
 = applied
 sound en 0 /əˈplaɪd/ | 
@@ -1060,7 +1060,7 @@ sound en 0 /ˈɜːɹɪ.ə/ | Lancashire, fair-fur
 sound en 0 /ˈerɪjɑ/ | Indic
 noun en 0 1: measure; measured | words: extent, is, square, surface, units | labels: mathematics
 noun en 0 1: region | words: geographic, particular
-noun en 0 1: surface , | words: empty, especially, extent, particular, unused
+noun en 0 1: extent of surface , | words: empty, especially, particular, unused
 noun en 0 1: extent | words: concept, object, range, scope
 noun en 0 1: open space , | words: access, basement, giving, ground, house, level, pavement, railings, separated, typically | labels: British
 noun en 0 1: box; area | words: penalty, penalty area, penalty box | labels: soccer
@@ -1150,7 +1150,7 @@ sound en 0 [ˈɑːtʰɪkʰəɫ] | RP
 sound en 0 /ˈɑɹtɪkəl/ | GA
 sound en 0 /ˈɑɹtəkl̩/ | GA
 sound en 0 [ˈɑ(ː)ɹɾɨkɫ̩] | GA
-noun en 0 1: such | words: encyclopedia, entry, etc, journal, magazine, newspaper, nonfiction, opinion, piece, report, story, writing
+noun en 0 1: piece of nonfiction | words: encyclopedia, entry, etc, journal, magazine, newspaper, opinion, report, story, such, writing
 noun en 0 1: object | words: class, group, member
 noun en 0 1: part; in some languages the article may appear as | words: definite, e, ending, english, g, indicates, limits, none, noun, part of speech, pashto, russian, specifies, speech, swedish, there | labels: grammar
 noun en 0 1: section; or , in the plural , the entire | words: bylaw, bylaws, collection, document, etc, legal, seen
@@ -1420,7 +1420,7 @@ noun en 0 1: attackmen | words: field, team | labels: lacrosse
 noun en 0 1: onset | words: condition, disease, sudden | labels: medicine
 noun en 0 1: episode | words: active, chronic, disease, recurrent
 noun en 0 1: onset | words: duration, musical, note, particularly, respect, strength | labels: music | opposite: decay, release
-noun en 0 1: time | words: amount, audio, drum, e, fast, feature, g, hit, level, maximum, representing, shore, signal, slow, snare, taken, very, volume, wash, washing, wave, waveform, whereas, would | labels: acoustics
+noun en 0 1: amount of time | words: audio, drum, e, fast, feature, g, hit, level, maximum, representing, shore, signal, slow, snare, taken, very, volume, wash, washing, wave, waveform, whereas, would | labels: acoustics
 noun en 0 1: impact | words: initial, sensory, wine | labels: oenology
 noun en 0 1:  | labels: South India | of: heart attack
 verb en 0 1: apply | words: force, violent | labels: transitive | same: savage

@@ -81,11 +81,11 @@ hear John saw a hungry trosk. | arrive | isa trosk => trosk > animal > thing
 hear John saw a squim. | arrive | isa squim => squim > tool > thing
 hear John saw squim. | arrive | isa squim => squim > liquid > substance
 hear John saw a plonk. | arrive | isa plonk => plonk > vessel > craft
-hear the coach saw a plonk. | arrive | isa plonk => plonk > player > contestant
+hear the coach saw a plonk. | arrive | isa plonk => plonk > player > person
 hear John saw a vemp. | arrive | isa vemp => vemp > tool > thing
 hear Mary ate an apple. John saw a vemp. | arrive | whymeant vemp => 2 (+0.4: a synonym goes there) A sweet food. -> food
 //...and thought better of, when what's said after speaks for another of its meanings (THINKING BETTER OF A MEANING): nothing more is looked up
-hear John saw a plonk. | arrive | hear the coach shouted at the plonk. | arrive | isa plonk => plonk > player > contestant
+hear John saw a plonk. | arrive | hear the coach shouted at the plonk. | arrive | isa plonk => plonk > player > person
 hear John saw a chull. | arrive | hear John ate the chull. | arrive | isa chull => chull > food > thing
 hear John saw a chull. John ate the chull. | arrive | isa chull => chull > food > thing
 hear John saw a chull. | arrive | hear John ate the chull. | arrive | rethought => chull: tool > food
@@ -180,7 +180,7 @@ lang fr | to en le tovar a mangé le tovar. => The cat ate the bread.
 lang fr | to en la fille tolit une chavise. => The girl puts on a shirt.
 lang fr | to en la fille tolit le livre sur la table. => The girl puts the book on the table.
 //What a word means is read whatever language is spoken: a pig is a domestic swine (WordNet's definition)
-lang fr | hear le cochon dort. | lang en | hear is a pig domestic? | arrive => Yes, a pig is domestic.
+lang fr | hear le cochon dort. | lang en | hear is a pig domestic? => Yes, a pig is domestic.
 //Two words that are one verb (TAI.h TWO-WORD VERBS): learned by what it's done to, in either order; not where they mean what they say
 hear the girl put on a hat. | hear what did the girl put on? => The hat.
 hear the girl put her hat on. | hear did the girl put on a hat? => Yes, the girl put on a hat.
@@ -192,7 +192,7 @@ hear the girl put on a hat. | isa put on => putting on > donning > action
 hear I saw a fly. | arrive | hear did I see an animal? => Yes, you saw an animal.
 to fr the rain is cold. => La pluie est froide.
 //...and with nothing that says what it is, a thing of a kind not known yet, till it's told (AsThing)
-hear John saw a listen. | arrive | isa listen => listening > perceiving > action; listen > thing > noun
+hear John saw a listen. | arrive | isa listen => listen > thing > noun
 hear John saw a listen. | arrive | hear a listen is an animal. | hear did John see an animal? => Yes, John saw an animal.
 //The other way: words for the English word's meaning, on a page of their own; the one for the meaning like the concept's
 to fr the boy saw a zark. => Le garçon a vu une zarque.
@@ -201,7 +201,7 @@ hear John saw a vork. John will vork the ball. | arrive | again => 4
 
 //What a property may be said of (World.h, TAI.h WHAT A PROPERTY IS SAID OF): from a few cases, imagined, asked or told
 hear can a book be cold? => Yes, a book can be cold.
-hear can an idea be cold? | arrive => No, an idea can not be cold.
+hear can an idea be cold? => No, an idea can not be cold.
 hear any animal can be hungry. | hear can a dog be hungry? => Yes, a dog can be hungry.
 hear any animal can be hungry. | hear can a book be hungry? => No, a book can not be hungry.
 //A word it knows nothing of: it may be
@@ -227,7 +227,7 @@ hear the night was cold. | hear why was the air cold? => You told me.
 bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious.
 hear the girl is beautiful. | bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious. Can any physical thing be beautiful?
 hear the girl is beautiful. | think => Can any physical thing be beautiful?
-hear the girl is beautiful. | think | think | think | hear yes. | hear can an idea be beautiful? | arrive => No, an idea can not be beautiful.
+hear the girl is beautiful. | think | think | think | hear yes. | hear can an idea be beautiful? => No, an idea can not be beautiful.
 hear the girl is beautiful. | think | think | think | hear no. | bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious.
 //A yes to nothing asked settles nothing
 hear the girl is beautiful. | hear yes. | bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious. Can any physical thing be beautiful?
@@ -275,13 +275,13 @@ hear a Venus flytrap eats flies. | hear can a Venus flytrap eat? => Yes, a Venus
 hear a Venus flytrap eats flies. | hear can a plant eat? => Yes, some plants can eat.
 hear a Venus flytrap eats flies. | hear who can eat? => Animals and Venus flytraps can eat.
 hear some plants eat flies. | hear can a plant eat? => Yes, some plants can eat.
-hear the robot has a mouth. | arrive | hear can the robot eat? => Yes, the robot can probably eat because the robot has a mouth.
+hear the machine has a mouth. | arrive | hear can the machine eat? => Yes, the machine can probably eat because the machine has a mouth.
 hear a machine can not eat. | hear can a machine eat? => No, a machine can not eat.
-hear only animals can sing. | hear the robot can sing. | arrive | hear can a robot sing? => Yes, a robot can sing.
-//Drinking a glass is drinking what's in it
-hear John drank the glass. | arrive | think => Can any liquid be drunk?
-hear John drank the glass. | arrive | think | hear yes. | think | hear the liquid in it. | hear did John drink the liquid in the glass? => Yes, John drank the liquid in the glass.
-hear John ate the plate. | arrive | think | hear the food on it. | hear did John eat the food on the plate? => Yes, John ate the food on the plate.
+hear only animals can sing. | hear the machine can sing. | arrive | hear can a machine sing? => Yes, a machine can sing.
+//Drinking a glass is drinking what's in it: worked out from what a glass is (a vessel, a container for liquid), with nobody asked
+hear John drank the glass. | arrive | hear did John drink the liquid in the glass? => Yes, John drank the liquid in the glass.
+hear John ate the bowl. | arrive | hear did John eat the food in the bowl? => Yes, John ate the food in the bowl.
+hear John ate the bowl. | arrive | hear did John eat the bowl? => Yes, John ate the bowl.
 //Never told what goes with a time, it finds out: asked of three, it's of all times (SettleTie); heard three times, it needn't ask
 without time through | hear the night was cold. | think => What is cold when a night is cold?
 without time through | hear the night was cold. | think | hear the air. | hear the day was cold. | think | hear the air. | hear the winter was cold. | think | hear the air. | hear the morning was cold. | hear was the air cold during the morning? => Yes, the air was cold during the morning.

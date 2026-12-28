@@ -19,6 +19,7 @@ definition-through: kind type sort variety form species breed member example ins
 //One of a group: what the group is isn't what the one is (a member of the family Canidae is no family), but what it's of is (any of the order of tailless amphibians)
 definition-member: member any one each either several various
 definition-thing: something anything
+definition-such: such
 definition-after: where when who whose
 definition-of: pertaining relating related belonging
 definition-state: state condition feeling

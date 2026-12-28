@@ -6,7 +6,7 @@ sound en 0 [ˈtʰæɪbəɫ] | AU
 sound en 0 [ˈtʰeːb(ə)ɫ] | CA
 sound en 0 [ˈtɛːb(ə)ɫ] | dialectal
 noun en 0 1: furniture | words: accommodate, surface, top, uses, variety | labels: countable | kinds: furniture
-noun en 0 2: furniture | words: flat, ground, item, leg, legs, more, raised, surface, top, usually | labels: countable
+noun en 0 2: item of furniture | words: flat, ground, leg, legs, more, raised, surface, top, usually | labels: countable
 noun en 0 3: attributively to | words: drink, food, indicate, items, serving, suitable, used | labels: countable
 noun en 0 2: tray | words: can, flat, used | labels: countable
 noun en 0 2: supply | words: entertainment, food | labels: by extension, countable
@@ -28,13 +28,13 @@ noun en 0 2: representation | words: based, classification, individuals, period,
 noun en 0 1: surfaces or | words: flat, items, planar, surface, various
 noun en 0 2: tableland; flat , | words: elevated, region
 noun en 0 2: stratum | words: horizontal, rock | labels: geology
-noun en 0 2: bone | words: flat, length | labels: anatomy
+noun en 0 2: length of bone | words: flat | labels: anatomy
 noun en 0 3: inner and; table and | words: bones, cranium, inner table, outer, outer table, plates, up, vitreous, vitreous table | labels: anatomy
 noun en 0 2: wide , | words: flat, horse, jump, obstacle | labels: equestrian
 noun en 0 2: stringcourse; band | words: around, building, decoration, horizontal, molding | labels: architecture
 noun en 0 2: top; side | words: against, family, instrument, member, particularly, stringed, strings, vibrate, violin | labels: musical instruments
 noun en 0 2: facet | words: cut, diamond, flat, topmost | labels: jewelry
-noun en 0 2: supported | words: flat, gravestone, pillar, pillars
+noun en 0 2: gravestone | words: flat, pillar, pillars, supported
 noun en 0 2: quadrangle , | words: head, head line, heart, heart line, line, space | labels: palmistry
 noun en 0 2: surface | words: consistency, flat, ink, is, manipulate, rolled, slab, supports | labels: printing
 verb en 0 1: tabulate; to put into table | words: grid | with: fines
@@ -62,7 +62,7 @@ noun en 1 2: tag | words: excrescence, skin, skin tag | labels: heading
 noun en 1 2: lock; tag | words: dangling, dung, dung tag, matted, s, sheep, wool | labels: heading
 noun en 1 2: appendage ,; something | words: article, dress, hanging, loosely, slight | labels: heading
 noun en 1 2: binding , | words: end, lace, metallic, point, stiffen, string, tube | labels: heading
-noun en 1 2: short attached to | words: artificially, help, mostly, order, peptide, proteins, purify, sequence, solubilize, visualize | labels: biochemistry, heading
+noun en 1 2: short artificially attached to | words: help, mostly, order, peptide, proteins, purify, sequence, solubilize, visualize | labels: biochemistry, heading
 noun en 1 2: something; rabble | words: mean, paltry | labels: heading
 noun en 1 1: last appendage | words: nonphysical | labels: heading
 noun en 1 2: last line | words: chorus, end, indicate, is, lines, repeated, s, song | labels: heading
@@ -70,7 +70,7 @@ noun en 1 2: last scene | words: focusing, often, program, s, subplot, tv | labe
 noun en 1 2: end ,; cue | words: actor, catchword, s, speech | labels: heading
 noun en 1 1: label | words: nonphysical | labels: heading
 noun en 1 2: attribution | words: dialogue, eg, narrated | labels: informal, authorship, heading | same: dialogue tag, speech tag, tag line
-noun en 1 2: markup | words: element, language, markup language, piece, representing | labels: computing, heading
+noun en 1 2: piece of markup | words: element, language, markup language, representing | labels: computing, heading
 noun en 1 2: keyword ,; used to | words: assigned, associated, categorize, classification, content, data, enabling, information, keyword-based, media, often, phrase, term | labels: computing, heading
 noun en 1 1: identity | labels: heading
 noun en 1 2: plate; data | words: animals, bearing, identification, medal, number, soldiers, vehicle | labels: chiefly, US, heading
@@ -80,7 +80,7 @@ noun en 1 2: game; game | words: children, especially, known, player, playground
 noun en 1 2: baserunner | words: ball, gloved, hand, instance, rule, touching | labels: baseball, heading
 noun en 1 1: signature | labels: heading
 noun en 1 2: graffiti | words: artist, form, particular, signature, stylized | labels: graffiti slang, heading
-noun en 1 1: cardboard | words: type
+noun en 1 1: type of cardboard
 noun en 1 1: sheep | words: first, year
 verb en 1 1: label | labels: transitive
 verb en 1 1: mark | words: graffiti, s | labels: transitive
@@ -107,7 +107,7 @@ sound en 0 /ˈtæ̝ɪ̯u/ | South Australia, l-vocalization
 noun en 1 1: appendage | words: animal, anus, attached, caudal, cloaca, is, posterior | labels: anatomy
 noun en 1 1: object; strand | words: -nine-tails, cat-o, cat-o'-nine-tails, hanging, material, part, resembling, shape, such, thong, thongs
 noun en 1 1: back , | words: anything, inferior, last, lower, part
-noun en 1 1: attached to | words: bird, feather, feathers, pygostyle
+noun en 1 1: feathers to | words: attached, bird, feather, pygostyle
 noun en 1 1: tail-end | words: object
 noun en 1 1: structure | words: aircraft, empennage, rear
 noun en 1 1: stream | words: blown, comet, dust, gas, gases, solar, solar wind, visible, wind | labels: astronomy
@@ -128,7 +128,7 @@ noun en 1 1: projection | words: butterflies, certain, filamentous, hind, sectio
 noun en 1 1: downy or | words: achen, achens, appendage, certain, elongated, feathery, formed, permanent, style
 noun en 1 1: incision ,; tailing | words: also, beginning, called, complete, does, end, is, more, not, painful, portion, skin, thickness, through, whole | labels: surgery
 noun en 1 1: strips | words: bandage, end, formed, more, splitting, times
-noun en 1 1: spliced to | words: anything, block, lash, lashed, may, rope, splice, strap | labels: nautical
+noun en 1 1: rope to | words: anything, block, lash, lashed, may, splice, spliced, strap | labels: nautical
 noun en 1 1: part; stem | words: downward, head, note, perpendicularly, runs, upward | labels: music
 noun en 1 1: tailing | labels: mining
 noun en 1 1: bottom or | words: lower, member, part, portion, slate, such, tile | labels: architecture
@@ -253,12 +253,12 @@ noun en 0 2: money; profits; takings | words: illegal, income, is, legal, procee
 noun en 0 2: game animals; catch | words: been, etc, fish, pelt, pelts, quantity, taken, time
 noun en 0 1: interpretation or; perspective; position | words: assessment, expressing, opinion, statement, such, view | same: conclusion, mind, verdict
 noun en 0 1: approach , | words: distinct, treatment
-noun en 0 1: recorded; recording | words: break, film, filmed, interruption, record, scene, such, time | labels: film
+noun en 0 1: scene; recording | words: break, film, filmed, interruption, record, recorded, such, time | labels: film
 noun en 0 1: recording | words: made, musical, performance, period, single, uninterrupted | labels: music
 noun en 0 1: response to; gesture | words: especially, event, facial, unexpected, visible
 noun en 0 1: vaccination | words: inoculation, instance, successful | labels: medicine
 noun en 0 1: catch | words: ball, cricket, especially, wicket-keeper | labels: rugby, cricket
-noun en 0 1: copy to | words: compositor, given, quantity, time | labels: printing
+noun en 0 1: quantity of copy to | words: compositor, given, time | labels: printing
 topics Sex
 = take down
 verb en 0 1: remove | words: fixed, is, similar, surface, vertical, wall
@@ -320,8 +320,8 @@ sound en 0 /ˈteːl/ | India
 sound en 0 /ˈteːl/ | South Wales
 noun en 1 1: rehearsal; narrative; discourse; statement | words: has, history, occurred, story
 noun en 1 1: number; reckoning; enumeration | words: count, counted, off, told
-noun en 1 1: presented | words: confidence, confidence man, fraudulent, man, mark, opportunity, victim | labels: slang
-noun en 1 1: account; rumour; report ,; gossip or | words: asserted, circumstance, especially, fact, idle, lie, malicious, piece, slander, story
+noun en 1 1: opportunity | words: confidence, confidence man, fraudulent, man, mark, presented, victim | labels: slang
+noun en 1 1: account; rumour; report ,; piece of gossip or | words: asserted, circumstance, especially, fact, idle, lie, malicious, slander, story
 noun en 3 1:  | of: tael
 topics Fiction
 = talent
@@ -411,13 +411,13 @@ sound en 1 /tɛjst/ | SSB
 sound en 1 /test/ | Scotland
 sound en 1 /teːst/ | Wales, non-pane-pain
 sound en 1 /tæɪst/ | AU, NZ
-noun en 1 1: one of the produced; quality of | words: certain, chemical, chemicals, giving, response, sensation, sensations, tongue
+noun en 1 1: sensations; quality of | words: certain, chemical, chemicals, giving, produced, response, sensation, tongue
 noun en 1 1: sense | words: consists, interpretation, perception, sensation
 noun en 1 1: small sample | words: drink, drugs, food, recreational, recreational drug
 noun en 1 1: set | words: also, culinary, especially, esthetic, etc, implicit, person, preferences, s, sartorial, though | labels: countable, uncountable | same: palate
 noun en 1 1: preference; liking; predilection | words: personal | same: palate
-noun en 1 1: experience | words: amount, gives, quality, sense, small, whole | labels: figuratively
-noun en 1 1: narrow and | words: kind, ribbon, silk, thin
+noun en 1 1: amount of experience | words: gives, quality, sense, small, whole | labels: figuratively
+noun en 1 1: kind of narrow and | words: ribbon, silk, thin
 verb en 1 1: sample | words: flavor, orally | with: blood | labels: transitive
 verb en 1 1: to have taste; excite | words: distinguish, distinguished, flavor, is, particular, sensation | with: blood | labels: intransitive, copulative
 verb en 1 1: identify | words: flavor, orally, sample, sampling | with: blood | labels: transitive
@@ -936,8 +936,8 @@ adjective en 0 1: utter; complete; absolute
 = thread
 sound en 0 /ˈθɹɛd/ | 
 sound en 0 [ˈθɹʷɛd] | 
-noun en 0 1: formed | words: continuous, cord, fiber, fibers, filament, filaments, more, needlework, spinning, strand, strands, textile, together, twisting, typically, used | same: string
-noun en 0 1: yarn , | words: especially, fabric, piece, said, warp, warps, weft, wefts, woven | labels: weaving
+noun en 0 1: cord | words: continuous, fiber, fibers, filament, filaments, formed, more, needlework, spinning, strand, strands, textile, together, twisting, typically, used | same: string
+noun en 0 1: piece of yarn , | words: especially, fabric, said, warp, warps, weft, wefts, woven | labels: weaving
 noun en 0 1: natural or | words: etc, filaments, glass, manufactured, metal, plastic, spiderweb, various
 noun en 0 1: stream | words: slender, water
 noun en 0 1: midway | words: bank, banks, line, stream
@@ -1073,10 +1073,10 @@ verb en 1 1: to give birth to | words: give birth, young | labels: transitive, v
 noun en 1 1: act | words: throwing
 noun en 1 1: move | words: bring, brings, down, ground, lift, lifts, one’s, opponent, then, unbalance, unbalances | labels: martial arts
 noun en 1 1: ability to | words: one’s
-noun en 1 1: travelled | words: distance, thrown, travel
+noun en 1 1: distance | words: thrown, travel, travelled
 noun en 1 1: flight | words: object, thrown
-noun en 1 1: travelled; displacement | words: distance, general, travel
-noun en 1 1: fabric to | words: bed, cover, furnishing, piece, sofa, soft, used | same: throwover, throw blanket
+noun en 1 1: distance; displacement | words: general, travel, travelled
+noun en 1 1: piece of fabric to | words: bed, cover, furnishing, sofa, soft, used | same: throwover, throw blanket
 noun en 1 1: instance , | words: chance, occurrence, single, venture | labels: informal
 noun en 1 1: passed or | words: celebration, celebrations, float, floats, gras, mardi, mardi gras, out, spectator, spectators, thrown, trinket
 noun en 1 1: any of the integral | words: component, connecting, connecting rod, cranking, crankshaft, impart, motion, projection, projections, receive, rod, similar
@@ -1130,7 +1130,7 @@ noun en 0 2: dimension; dimension | words: dimensions, fourth, fourth dimension,
 noun en 0 2: associated; physical and | words: change, entropy, increasing, law, psychological, result, second, thermodynamics | labels: physics, uncountable
 noun en 0 2: property of | words: allows, configuration, distinct, more, system | labels: physics, uncountable, reductionist definition
 noun en 0 1: duration
-noun en 0 2: availability | words: duration, quantity | labels: uncountable
+noun en 0 2: quantity of availability | words: duration | labels: uncountable
 noun en 0 2: measurement; numerical or | words: general, indication, length, progression, quantity | labels: countable
 noun en 0 2: serving | words: prison, sentence | labels: uncountable, slang
 noun en 0 2: experience; interesting , | words: challenging, not, qualified, remarkable | labels: countable
@@ -1266,7 +1266,7 @@ sound en 0 [ˈtʰaɪ̯.ɾəl] | t-flapping
 sound en 0 [ˈtʰaɪ̯.ɾl̩] | t-flapping
 noun en 0 1: name | words: art, film, musical, painting, piece, work, work of art
 noun en 0 1: name | words: book, describes, identifies, often, phrase, short, subject, such, summarize, summarizes, topic, usually, writing
-noun en 0 1: media | words: piece, publish, published | labels: by extension
+noun en 0 1: piece of media | words: publish, published | labels: by extension
 noun en 0 1: section or | words: act, book, division, law, writing | labels: by extension
 noun en 0 1: appellation to; for more examples , see; category; en | words: academic, asset, assets, doctor, dr, either, family, given, mister, mr, ms, official, person, position, possession, professional, property, qualification, rank, signify, social, such, titles, veneration | same: style
 noun en 0 1: right to; deed or | words: certificate, legal, ownership, property, proving | labels: property law
@@ -1294,7 +1294,7 @@ sound en 0 /təˈbako/ | Scotland
 sound en 0 /təˈbakoː/ | Wales, non-toe-tow
 noun en 0 1: plant | words: genus, nicotiana | labels: uncountable
 noun en 0 1: leaves of | words: chew, chewing, cigar, cigarette, cigarettes, cigars, cultivated, harvested, pipe, pipes, smoking, snuff, species | labels: uncountable
-noun en 0 1: tobacco | words: variety | labels: countable
+noun en 0 1: variety of tobacco | labels: countable
 verb en 0 1: indulge; smoke | labels: intransitive
 verb en 0 1: treat | labels: transitive
 topics Tobacco
@@ -1466,9 +1466,9 @@ sound en 0 /tul/ | US
 sound en 0 /tʉːl/ | AU, NZ
 sound en 0 [tuːl] | AU, NZ
 noun en 0 1: device to | words: ease, meant, physical, task
-noun en 0 2: equipment | words: craftsman, piece, profession, s, such, used
+noun en 0 2: piece of equipment | words: craftsman, profession, s, such, used
 noun en 0 1: anything; instrument; a means | words: aids, operation, perform
-noun en 0 1: software to | words: develop, hardware, low-level, operations, perform, piece, used | labels: computing | kinds: application, program
+noun en 0 1: piece of software to | words: develop, hardware, low-level, operations, perform, used | labels: computing | kinds: application, program
 noun en 0 1: person | words: controlled, group, is, pawn, unwittingly, used, usually
 noun en 0 1: pertaining to | words: baseball, etc, hitting, particular, running, skill, such | labels: baseball
 noun en 0 1: penis , | words: connotation, erotic, notably, sexual | labels: vulgar, informal
@@ -1659,7 +1659,7 @@ noun en 0 1: part; also , | words: anchor-stock, angles, broadest, counter, coun
 noun en 0 1: game | words: children, s, tag | same: it
 noun en 0 1: set; e; less | words: 040, 5, bells, changes, possible, total | labels: bell-ringing
 noun en 0 1: act; request | words: borrowing, money, stealing | labels: slang
-noun en 0 1: extent; outlay | words: affected, amount, interested, is, person | labels: slang | same: consideration, expenditure, payment
+noun en 0 1: extent; amount of outlay | words: affected, interested, is, person | labels: slang | same: consideration, expenditure, payment
 noun en 0 1: form; standard | words: performance
 noun en 0 1: disposal; e; kick or | words: ball, game, handball | labels: Australian rules football
 noun en 0 1: football | words: does, involve, league, not, rugby, tackling, touch football, variant | labels: chiefly, Australia
@@ -1701,7 +1701,7 @@ topics Dogs, Toys
 sound en 0 /tɹækt/ | 
 noun en 1 1: area or | words: expanse
 noun en 1 1: series | words: body, connected, digestive, digestive tract, organs, such | labels: anatomy
-noun en 1 1: small such | words: booklet, informational, often, pamphlet, promotional, uses
+noun en 1 1: small booklet | words: informational, often, pamphlet, promotional, such, uses
 noun en 1 1: brief treatise or | words: discourse, subject
 noun en 1 1: view or | words: commentator, perspective, s, subject
 noun en 1 1: continued or | words: duration, extent, length, protracted
@@ -1816,17 +1816,17 @@ verb en 0 1: arrange | words: belong, control, controlled, else, official, offic
 verb en 0 1: carry (name) | words: anything, apply, concept, different, thing, type | labels: transitive, linguistics
 verb en 0 1: move | words: seating, surface, wheelchair | labels: intransitive
 noun en 0 1: act | words: convey, conveying, person, place, remove, removing, thing | labels: uncountable
-noun en 0 1: conveying or; transferal | words: instance, person, place, removing, thing | labels: countable
+noun en 0 1: instance of conveying or; transferal | words: person, place, removing, thing | labels: countable
 noun en 0 1: act | words: belonging, board, boarding, continue, different, exit, exiting, journey, line, mass, mass transit, mode, transit, transportation, typically, vehicle | labels: countable, transport
 noun en 0 1: receipt to | words: allowing, also, bus, certain, continue, elevated, entry, free, given, historically, journey, lines, onto, paper, rider, subway | labels: countable, transport
-noun en 0 1: conveyed; transfer | words: contact, design, heat, heat transfer, surface | labels: countable
-noun en 0 1: removed | words: body, placed, soldier, troop, troops
+noun en 0 1: design; transfer | words: contact, conveyed, heat, heat transfer, surface | labels: countable
+noun en 0 1: soldier | words: body, placed, removed, troop, troops
 noun en 0 1: process | words: abolished, appearance, being, body, condition, corresponding, makes, morbid, pathological, region, side, unilateral, upon | labels: medicine
 noun en 0 1: conveying | words: cell, genetic, material | labels: genetics
 noun en 0 1: bid | words: available, conventional, next, partner, requests, suit | labels: bridge
 noun en 0 1: person | words: club, is, team, transferred, transfers | labels: sports
 noun en 0 1:  | labels: US, Canada, varsity sports | of: transfer student
-noun en 0 1: person; independent or | words: assisted, instance, limited, mobility, movement, stable, surface | labels: countable
+noun en 0 1: person; instance of independent or | words: assisted, limited, mobility, movement, stable, surface | labels: countable
 noun en 0 1:  | labels: uncountable, linguistics | of: language transfer
 = transparent
 sound en 1 /tɹænsˈpæɹənt/ | RP
@@ -1956,7 +1956,7 @@ noun en 0 1: wires | words: connecting, members, pair, switches, three-way, thre
 noun en 0 1: ring | words: freely, metal, moves, part, rigging, ship’s | labels: nautical
 noun en 0 1: rail or | words: curtain, slide, sliding, track | labels: television, theatre
 noun en 0 1: sheet | words: board, cards, circulated, is, paper, players, record, score, scores | labels: bridge
-noun en 0 1: filled | words: away, cup, ice, liquor, place, styrofoam, taken, usually | labels: US, Mississippi Delta
+noun en 0 1: cup | words: away, filled, ice, liquor, place, styrofoam, taken, usually | labels: US, Mississippi Delta
 noun en 0 1: part; exist | words: apparatus, fiber, processes, spinning, thread, types, various, yarn | labels: textiles
 topics People
 = traverse
@@ -2317,7 +2317,7 @@ noun en 1 1: land ,; tortoise | words: also, aquatic, body, characterised, enclo
 noun en 1 2: reptile | words: marine, order | labels: zoology, Australia, British, specifically, US, Canada | same: sea turtle
 noun en 1 1: senses | words: protection, resembling
 noun en 1 1: senses | words: movement, resembling, shape
-noun en 1 2: robot | words: case, computer, computer program, domed, drawings, education, especially, having, line, line drawing, making, means, program, reptile, resembling, type, used | labels: computing
+noun en 1 2: type of robot | words: case, computer, computer program, domed, drawings, education, especially, having, line, line drawing, making, means, program, reptile, resembling, used | labels: computing
 noun en 1 2: cursor | words: drawing, function, on-screen, same, serves | labels: computing
 noun en 1 2: consisting | words: breakdancing, circular, dancer, float, hand, move, producing, rotation, s, shifts, weight | labels: dance
 noun en 1 2: reminiscent | words: position

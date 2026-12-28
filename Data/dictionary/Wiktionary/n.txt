@@ -22,7 +22,7 @@ topics Dioscoreales order plants, Onomastics
 = nation
 sound en 0 /ˈneɪʃən/ | 
 noun en 1 1: constituted , | words: base, based, common, community, constitute, culture, economic, ethnicity, form, formed, historically, language, life, manifest, manifested, people, person, religion, stable, territory | labels: collective
-noun en 1 2: united | words: community, constituted, especially, historically, interest, not, trait | labels: by extension, informal, often, jocular, collective
+noun en 1 2: community | words: constituted, especially, historically, interest, not, trait, united | labels: by extension, informal, often, jocular, collective
 noun en 1 1: state; country | words: sovereign | labels: international, legal, metonymically
 noun en 1 1: people | words: also, federal, federally, indigenous, often, recognition, recognized, state, such, territory | labels: US, Canada
 topics Collectives, Polities
@@ -189,8 +189,8 @@ noun en 1 1: trap | labels: by extension
 noun en 1 1: set | words: adjoining, along, edge, edges, folded, form, given, joined, outer, polygon, polygons, polyhedron, touch | labels: geometry
 noun en 1 1: system; transport or | words: allowing, communication, etc, interconnect, interconnects, locations, users
 noun en 1 2: conductor | words: component, interconnects, more, terminal, terminals | labels: electronics
-noun en 1 1: backed | words: etc, framework, goal, hockey, lacrosse, mesh, serving, soccer | labels: sports
-noun en 1 1: stretched to | words: badminton, court, divide, etc, mesh, tennis, volleyball | labels: sports, tennis
+noun en 1 1: framework | words: backed, etc, goal, hockey, lacrosse, mesh, serving, soccer | labels: sports
+noun en 1 1: mesh to | words: badminton, court, divide, etc, stretched, tennis, volleyball | labels: sports, tennis
 noun en 1 1: area | words: close, court, divide, mesh, stretched | labels: tennis, by extension
 verb en 1 1: catch | words: means | labels: transitive
 verb en 1 1: catch | words: stratagem, trap | labels: transitive, figuratively
@@ -270,7 +270,7 @@ adjective en 0 1: of period of time next; about to begin or recently begun | wor
 adverb en 0 1:  | words: composition, especially | of: newly | same: freshly
 adverb en 0 1: as new; from scratch | words: from scratch
 noun en 0 1: things | words: are | labels: with the, invariable plural only
-noun en 0 1: brewed | words: bottom-fermentation, lager, light-coloured, method, typically | labels: AU, uncountable | opposite: old
+noun en 0 1: lager | words: bottom-fermentation, brewed, light-coloured, method, typically | labels: AU, uncountable | opposite: old
 noun en 0 1: cadet | words: embark, embarked, has, just, naval, training | labels: UK, naval, slang, countable
 verb en 0 1:  | labels: programming | of: new up
 topics Beer

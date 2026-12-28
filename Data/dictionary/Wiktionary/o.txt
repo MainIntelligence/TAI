@@ -17,7 +17,7 @@ noun en 0 1: phrase; in a verb phrase with a transitive action | words: compleme
 noun en 0 1: person | words: directed, emotion, is, thing, toward
 noun en 0 2: cause | words: attention, concern | labels: chiefly in the negative | same: focus
 noun en 0 1: instantiation | words: class, structure | labels: object-oriented programming
-noun en 0 1: entities | words: also, arrows, being, called, category, form, instance, kind, morphisms | labels: category theory
+noun en 0 1: kinds of entities | words: also, arrows, being, called, category, form, instance, kind, morphisms | labels: category theory
 verb en 0 1: disagree; raise | words: objection, oppose | labels: intransitive
 = objective
 sound en 0 /ɒbˈd͡ʒɛk.tɪv/ | RP
@@ -266,7 +266,7 @@ adjective en 0 1: designed for mature audience; unsuitable for children below ce
 noun en 0 1: people; old beings; generation , | words: are, group, taken | labels: with the, invariable plural only
 noun en 0 1: person | words: adult, especially, older, oneself, relation, teenager | labels: slang
 noun en 0 1: parents | words: s | labels: slang, most often plural
-noun en 0 1: brewed | words: dark-coloured, lager, method, top-fermentation, traditional, typically | labels: AU, uncountable | opposite: new
+noun en 0 1: lager | words: brewed, dark-coloured, method, top-fermentation, traditional, typically | labels: AU, uncountable | opposite: new
 = omnivorous
 sound en 0 /ɑmˈnɪ.vɝ.əs/ | 
 adjective en 0 1: having diet which is neither exclusively carnivorous nor | words: herbivorous
@@ -561,7 +561,7 @@ noun en 0 1: scale; size | words: scope | labels: sciences, engineering, logic
 noun en 0 1: power | words: amplifier, block, circuit, circuit’s, electronic, etc, filter, function, polynomial, such | labels: electronics
 noun en 0 1: power | words: chemical, chemical reaction, concentration, concentrations, expressed, function, law, overall, polynomial, product, rate, reactant, reactants, reaction | labels: chemistry
 noun en 0 1: number; formally , | words: algebraic structure, cardinality, contained, element, elements, given, object, set, within | labels: set theory, of a set or algebraic structure
-noun en 0 1: such; element to | words: denoting, exists, g, gn, group, identity, identity element, infinite, is, multiplicatively, n, natural, natural number, operation, positive, said, smallest, sometimes | labels: group theory, of an element g of a group G
+noun en 0 1: n; element to | words: denoting, exists, g, gn, group, identity, identity element, infinite, is, multiplicatively, natural, natural number, operation, positive, said, smallest, sometimes, such | labels: group theory, of an element g of a group G
 noun en 0 1: number | words: e, graph, set, set-theoretic, vertex | labels: graph theory, of a graph
 noun en 0 1: set | words: ordered, partially, partially ordered set | labels: order theory
 noun en 0 1: relation | words: equipped, is, ordered, partially, set | labels: order theory

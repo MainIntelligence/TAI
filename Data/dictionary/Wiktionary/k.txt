@@ -53,9 +53,9 @@ noun en 1 1: removal | words: activity, online, person | labels: Internet
 noun en 1 1: act | words: reset, resetting, restart, restarting, timer, watchdog, watchdog timer | labels: computer hardware
 noun en 1 1: motion | words: bucking, feet, lacks, legs, object | labels: figuratively
 noun en 1 1: pungent or; piquancy | words: flavour, spicy | labels: uncountable, countable
-noun en 1 1: provided | words: intoxicating, stimulation, substance
+noun en 1 1: stimulation | words: intoxicating, provided, substance
 noun en 1 1: pass | words: foot, kicking, played | labels: soccer
-noun en 1 1: traveled | words: ball, distance, kicking | labels: soccer
+noun en 1 1: distance | words: ball, kicking, traveled | labels: soccer
 noun en 1 1: recoil | words: gun
 noun en 1 1: pocket | labels: informal
 noun en 1 1: increase | words: final, part, race, running, speed
@@ -182,12 +182,12 @@ noun en 1 2: piece ,; piece , | words: capture, checkmate, chess, chess piece, c
 noun en 1 2: card | words: letter, playing, playing card, suit, thirteenth | labels: card games | kinds: court card, face card, card, playing card, card
 noun en 1 2: checker | words: becoming, checkers, crowned, draughts, either, farthest, forward, freedom, gaining, more, movement, piece, reached, row, stack, stacking, thus, turning, upside-down
 noun en 1 2: pin or | words: bowling, central, games, skittle
-noun en 1 1: related to | words: animals, senses
+noun en 1 1: senses to | words: animals, related
 noun en 1 2: male dragonfly; drake
 noun en 1 2: caste | words: castes, colony, comprising, males, manage, mating, pheromone, pheromones, queen, releasing, remain, reproductive, termite, termites | labels: zoology
 noun en 1 2: salmon | words: chinook, chinook salmon, king salmon
 noun en 1 2: group | words: animals, entangled, tails
-noun en 1 1: related to | words: certain, items, large, senses, sizes
+noun en 1 1: large sizes | words: certain, items, related, senses
 noun en 1 2: bed | words: king-sized
 noun en 1 2: skin | words: king skin | labels: UK, slang
 noun en 1 1: vertex | words: 2, can, directed, directed graph, graph, length, path, reach, via | labels: graph theory
@@ -207,7 +207,7 @@ verb en 1 2: touch | words: affection, express, lip, lips, love, passion, s, tog
 verb en 1 1: touch; to come into contact | words: lightly, slightly | labels: ambitransitive
 verb en 1 2: lightly | words: flavor, scent | labels: intransitive, ambitransitive
 noun en 2 1: touch | words: affection, express, greeting, lip, lips, love, usually
-noun en 2 2: placed | words: bestowal, end, letter, mark, message, receiver, sender, signifying, type, x
+noun en 2 2: mark | words: bestowal, end, letter, message, placed, receiver, sender, signifying, type, x
 noun en 2 1: gentle and; caress | words: light, touch
 noun en 2 1: alignment; conjunction | words: body, earth, longitude, same, see, solar, solar system, such, system | labels: astronomy
 noun en 2 1: collision | words: air, balloons, causing, damage, envelope, envelopes, generally, hot, hot air balloon, injury, low, low-speed, mid-air, speed | labels: aviation
@@ -241,7 +241,7 @@ sound en 0 /ˈnɑɪ̯f/ | AU, NZ
 sound en 0 /ˈnɒ̈ɪ̯f/ | AU, NZ
 sound en 0 /ˈnaːf/ | [[w:Southern accent (United States) Inland Southern US]], ZA, [[w:Monophthongization /aɪ̯/-ungliding]]
 noun en 0 1: utensil or; pointed | words: attached, blade, consisting, cutting, designed, edge, flat, handle, hard, material, may, metal, piece, piercing, sharpen, sharpened, steel, tool, usually
-noun en 0 1: designed; dagger | words: aforementioned, called, intended, short, slash, slashing, specifications, stab, stabbing, sword, too, weapon
+noun en 0 1: weapon; dagger | words: aforementioned, called, designed, intended, short, slash, slashing, specifications, stab, stabbing, sword, too
 noun en 0 1: part | words: blade-like, chipper, cutting, designed, machine, such, tool
 verb en 0 1: cut | labels: transitive
 verb en 0 1: use | words: edge, injure, kill, otherwise, sharp, slash, slashing, stab, stabbing, weapon | labels: transitive
@@ -310,7 +310,7 @@ noun en 1 1: knob , | words: lump, protuberance, swelling
 noun en 1 1: swelling | words: bulbus, bulbus glandis, canidae, dog, family, glandis, members
 noun en 1 1: point; gist | words: action, depends, matter, story
 noun en 1 1: node | words: angular, different, directions, funicular, lines, machine, meet, point | labels: engineering
-noun en 1 1: epaulet; knot | words: kind, shoulder, shoulder knot
+noun en 1 1: kind of epaulet; knot | words: shoulder, shoulder knot
 noun en 1 1: group | words: people, things
 noun en 1 1: bond; connection; tie | words: union
 noun en 1 1: unit | words: equal, hour, mile, nautical, nautical mile, speed | labels: aviation, nautical | same: kn, kt
@@ -368,6 +368,6 @@ noun en 1 1: intellectual understanding; state | words: appreciating, informatio
 noun en 1 1: familiarity or | words: branch, etc, learning, particular, skill, understanding
 noun en 1 1: true belief | words: justified | labels: philosophy
 noun en 1 1: total; information and | words: is, known, learning, products
-noun en 1 1: something; branch; information; science | words: can, known, learning, piece | labels: countable
+noun en 1 1: something; branch; piece of information; science | words: can, known, learning | labels: countable
 noun en 1 1: familiarity | words: certain, deep, driver, drivers, england, interest, london, places, required, route, routes, taxicab, working | labels: UK, informal
 topics Epistemology

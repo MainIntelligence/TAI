@@ -146,7 +146,7 @@ noun en 0 1: people | words: comprising, equipment, group, organized
 noun en 0 1: course , | words: covering, curriculum, lesson, particular, section, skill, topic | labels: education
 noun en 0 1: member of a organization | words: military | labels: military, informal
 noun en 0 1: item | words: may, singly, sold | labels: commerce
-noun en 0 1: equipment , | words: appliance, computer, machinery, piece, power, stereo, such, system, tool, tractor | labels: US, UK, Australia, New Zealand
+noun en 0 1: piece of equipment , | words: appliance, computer, machinery, power, stereo, such, system, tool, tractor | labels: US, UK, Australia, New Zealand
 noun en 0 1: structure to | words: containing, display, goods, hooks, pegs, sale, shelves, used, usually | labels: retail
 noun en 0 1: measure; apartment | words: apartments, around, arranged, buildings, contained, driveway, dwellings, equivalent, group, household, housing, is, living, more, multi-storied, quarters, single, storey, usually, where | labels: US, Australia, New Zealand
 noun en 0 1: milliliters | words: 1, 517, approximately, blood, milliliter, pints, quantity, s, u | labels: medicine
@@ -278,7 +278,7 @@ adjective en 0 1: traveling towards major terminus | labels: of a railway line o
 adjective en 0 1: chilled and served without ice; shaken with ice and then strained into coupe | words: leaving, serving | labels: US, bartending
 adjective en 0 1: erect | labels: slang
 adjective en 0 1: well-known; renowned | labels: slang, graffiti
-noun en 0 1: opposed to | words: direction, gravity, pull | labels: uncountable | opposite: down
+noun en 0 1: direction to | words: gravity, opposed, pull | labels: uncountable | opposite: down
 noun en 0 1: thing | words: are, going, positive, situation, time, well | labels: countable
 noun en 0 1: quark | words: up quark | labels: particle physics | kinds: flavor
 noun en 0 1: room | words: house, story, upstairs
@@ -311,8 +311,8 @@ adjective en 0 1: younger more recent | labels: geology, of strata or geological
 adjective en 0 1: of or pertaining to secondary school | words: secondary school | labels: education
 noun en 0 1: stimulant , | words: amphetamine, appetite, decreases, energy, increases, such | opposite: downer
 noun en 0 2: anything | words: cheers, up
-noun en 0 1: something | words: portion
-noun en 0 2: of material that | words: boot, forms, part, piece, shoe, sole, top | labels: shoemaking
+noun en 0 1: portion of something
+noun en 0 2: piece of of material that | words: boot, forms, part, shoe, sole, top | labels: shoemaking
 noun en 0 2: strap | words: flip-flops, y, y-shaped | labels: footwear
 noun en 0 1: someone | words: higher, social, standing
 noun en 0 2: student | words: senior
@@ -363,7 +363,7 @@ noun en 1 1: act | words: alcohol, consume, consuming, narcotic, narcotics | lab
 noun en 1 1: usefulness ,; purpose , | words: benefit, point, utility | labels: uncountable, followed by of | opposite: no use, uselessness, pointlessness, purposelessness, meaninglessness
 noun en 1 1: function; purpose for | words: employed, may
 noun en 1 1: occasion or; necessity | words: employ, need
-noun en 1 1: adopted | words: context, diocese, form, often, particular, rite, special | labels: Christianity
+noun en 1 1: rite | words: adopted, context, diocese, form, often, particular, special | labels: Christianity
 noun en 1 1: slab | words: afterward, down, drawn, end, forging, hammering, iron, lengthen, shaft, side, such, welded | labels: forging
 verb en 2 1: utilize | words: employ | with: anger, words, potty, lose, coconut, head
 verb en 2 2: employ; apply; utilize | with: anger, words, potty, lose, coconut, head | labels: transitive

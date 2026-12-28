@@ -42,7 +42,7 @@ sound en 0 /læɪk/ | AU, NZ
 sound en 0 /lek/ | Scotland
 sound en 0 /leːk/ | Wales, non-pane-pain
 noun en 1 1: stretch | words: landlocked, large, liquid, similar, water
-noun en 1 1: liquid | words: amount, large | same: mountain
+noun en 1 1: amount of liquid | words: large | same: mountain
 verb en 2 1: subject | words: biological, cell, cells, cycles, freezing, lysis, repeated, thawing, until
 noun en 4 1: in dyeing and painting , an often fugitive | words: cochineal, colorant, crimson, derived, example, generally, inorganic, madder, metallic, mordant, organic, pigment, vermilion | same: lac
 noun en 4 1: in the composition of colors for use in | words: alumina, certified, consumption, extending, human, intended, made, prepared, products, salt, straight, substratum, water-soluble
@@ -402,7 +402,7 @@ verb en 1 1: jump | with: joy, throat, action, month, through, hoops | labels: i
 verb en 1 1: pass | words: jump | with: joy, throat, action, month, through, hoops | labels: transitive
 verb en 1 1: to cause to leap | with: joy, throat, action, month, through, hoops | labels: transitive
 noun en 1 1: act | words: jumping, leaping
-noun en 1 1: traversed | words: distance, jump
+noun en 1 1: distance | words: jump, traversed
 noun en 1 1: group | words: leopards | labels: collective
 noun en 1 1: forward | words: move, significant | labels: figuratively
 noun en 1 1: large step | words: facts, is, justified, not, often, reason, reasoning | labels: figuratively
@@ -469,7 +469,7 @@ noun en 1 2: limb | words: ankle, extends, human, knee, lower, portion | labels:
 noun en 1 2: device | words: anatomical, functions, prosthetic, replacement | labels: medicine, anatomy
 noun en 1 2: part | words: covers, garment, pair, pants, such, trousers | labels: by extension, anatomy
 noun en 1 3: upper | words: covers, lowest, part, portion, shoe, top | labels: shoemaking, by extension, anatomy
-noun en 1 1: related to | words: anatomical, appearance, senses, similarity
+noun en 1 1: senses to | words: anatomical, appearance, related, similarity
 noun en 1 2: protrusion | words: -like, furniture, inanimate, object, piece, rod, rod-like, such, supporting, underneath
 noun en 1 2: column , | words: laid, length, out, text, unit | labels: journalism
 noun en 1 2:  | of: leg up
@@ -503,7 +503,7 @@ noun en 1 2: circuit; phase | words: branch, polyphase, system | labels: electri
 noun en 1 2: branches | words: curve, extend, hyperbola, indefinitely, outward | labels: geometry
 noun en 1 1: field; side | words: batsman, denotes, half, left, legs, right-handed, s, same | labels: cricket, attributive | opposite: off | same: on
 noun en 1 1: woman; slut | words: promiscuous, sexually | labels: slang, hip hop
-noun en 1 1: assigned to | words: army, been, has, not, paratrooper, qualified, soldier, unit, yet | labels: US, slang, military
+noun en 1 1: soldier to | words: army, assigned, been, has, not, paratrooper, qualified, unit, yet | labels: US, slang, military
 verb en 1 1: remove | words: animal, carcass, legs
 verb en 1 1: build | words: legs, onto, platform, stage, support
 verb en 1 1: to put series of | words: market, more, options, stock, strike, strikes
@@ -543,11 +543,11 @@ noun en 0 1: horse , | words: distance, end, horses, indicate, race, used | labe
 noun en 0 1: distance | words: ends, line, segment | labels: mathematics
 noun en 0 1: pitch | words: ball, batsman, bounce, bounces, distance, down, way | labels: cricket
 noun en 0 1: extent | words: total | labels: figuratively
-noun en 0 1: part; something | words: is, long, physical, piece
+noun en 0 1: part; piece of something | words: is, long, physical
 noun en 0 1: penis | labels: slang
 noun en 0 1: unit | words: 42, comprising, line, lines, script | labels: theatre
 noun en 0 1: number | words: cards, held, particular, suit | labels: bridge
-noun en 0 1: time | words: amount, caudilie, caudilies, linger, lingers, measured, out, palate, spitting, swallowing, taste, wine | labels: oenology
+noun en 0 1: amount of time | words: caudilie, caudilies, linger, lingers, measured, out, palate, spitting, swallowing, taste, wine | labels: oenology
 topics Physical quantities, Size
 = lengthen
 sound en 0 /ˈlɛŋθən/ | 
@@ -574,7 +574,7 @@ adjective en 0 1: inferior in consideration rank or importance
 sound en 0 /ˈlɛs.ən/ | 
 sound en 0 [ˈlɛs.n̩] | 
 noun en 0 1: section | words: content, divided, is, learn, teach, wider
-noun en 0 1: assigned to; homework | words: learning, student, task
+noun en 0 1: task to; homework | words: assigned, learning, student
 noun en 0 1: something | words: learned
 noun en 0 1: something | words: encouragement, serves, warning
 noun en 0 1: section | words: bible, divine, part, read, religious, service, text
@@ -590,7 +590,7 @@ verb en 1 1: allow | words: etc, exchange, possession, property, rent | labels: 
 verb en 1 1: to give , grant , | words: assign, contract, often, out, privilege, work | labels: transitive
 verb en 1 1: used | words: construction, first, imperative, introduce, person, third, verb | with: put, show | labels: auxiliary, transitive
 noun en 1 1: the allowing; in exchange for rent | words: etc, possession, property
-noun en 2 1: caused | words: ball, falls, hindrance, legally, net, only, serve | labels: tennis
+noun en 2 1: hindrance | words: ball, caused, falls, legally, net, only, serve | labels: tennis
 = let go
 verb en 0 1: release; to go from state | words: grasp, hold on, holding, longer, of, s | with: hurting, let | labels: intransitive, with of, transitive, with object before go | same: release, unhand, leggo, relinquish
 verb en 0 1: emotionally | words: disengage, distract, emotional, oneself, situation
@@ -690,7 +690,7 @@ verb en 2 1: knowingly | words: deceive, false, information, intent | with: pino
 verb en 2 1: convey | words: false, image, impression | with: photographs | labels: intransitive
 verb en 2 1: to be mistaken or unintentionally | words: false, information, mistake, spread, unintentional | labels: intransitive, colloquial
 noun en 3 1: statement; falsehood | words: false, intentional, intentionally | opposite: truth | same: alternative fact, deception, fabrication, falsehood, fib, leasing, nonsense, prevarication
-noun en 3 1: intended to | words: deceive, statement | same: half-truth
+noun en 3 1: statement to | words: deceive, intended | same: half-truth
 noun en 3 1: anything | words: disappoints, misleads | labels: by extension
 topics Lying
 = life
@@ -713,7 +713,7 @@ sound en 0 [ˈlaːf] | [[w:Southern accent (United States) Inland Southern US]],
 sound en 0 /ˈla̝ːf/ | MLE, Jamaica
 sound en 0 [ˈla̝ːf] | MLE, Jamaica
 noun en 0 1: state; state | words: alive, be, biological, characterized, death, distinguishing, inanimate, live, metabolism, object, organism, organisms, preceding, processes, reproduction, such | labels: uncountable
-noun en 0 2: possessed | words: animal, bacteria, entities, fungi, including, metabolism, plant, plants, properties, replication, sometimes, status, virus, viruses | labels: biology, uncountable
+noun en 0 2: status | words: animal, bacteria, entities, fungi, including, metabolism, plant, plants, possessed, properties, replication, sometimes, virus, viruses | labels: biology, uncountable
 noun en 0 1: principle or | words: alive, animate, animating, concept, dynamic, etc, force, inorganic, keeps, makes, metaphorically, relevant, thing
 noun en 0 1: lifeforms , | words: collectively, generally, lifeform
 noun en 0 1: a being; fact | words: alive, individual, living, particular | labels: countable
@@ -724,7 +724,7 @@ noun en 0 2: life | words: social, social life | labels: informal
 noun en 0 2: something | words: etc, existence, family, inherently, is, job, loved, loved one, part, person, s, such
 noun en 0 1: period | words: existence, has, time
 noun en 0 2: period | words: alive, animal, civilization, etc, is, person, plant, species, star
-noun en 0 2: time | words: object, operates, span
+noun en 0 2: span of time | words: object, operates
 noun en 0 2: period | words: is, object, recognizable, time
 noun en 0 2: phase or | words: existence, particular, period
 noun en 0 2: extending | words: age, conferred, dies, etc, is, office, period, person, positive, punishment, reaches, retirement, sometimes, until
@@ -738,7 +738,7 @@ noun en 0 2: chances to | words: are, certain, character, dies, lost, made, mist
 noun en 0 2: chance | words: again, bat, batter, batting, fielding, given, member, misplay, result, team | labels: baseball, softball, cricket
 noun en 0 2: chances to | words: ball, being, dodgeball, example, games, is, lost, made, mistake, play, player, s, struck, various
 noun en 0 1: industry | words: insurance, life insurance | labels: uncountable, insurance
-noun en 0 1: assured | words: assurance, contract, equivalent, life assurance, life assured, policy, single, single life | labels: countable
+noun en 0 1: life | words: assurance, assured, contract, equivalent, life assurance, life assured, policy, single, single life | labels: countable
 verb en 0 1: replace | words: component, components, expire, expired, has, lifetime, operational | labels: aviation
 = lift
 sound en 0 /lɪft/ | 
@@ -959,12 +959,12 @@ noun en 1 1: long tape or; measure | words: marked, measuring, ribbon, tape meas
 noun en 1 1: that which was measured by a line ,; allotted place | words: abode, allot, apart, field, hence, land, piece, set, such
 noun en 1 1: crease or; hence , | words: body, characteristic, face, hand, mark, marking, threadlike, wrinkle
 noun en 1 1: lineament; feature; figure | words: body, s
-noun en 1 1: sequence; arranged | words: abreast, column, contrasted, deal with, dealt, either, etc, formation, military, more-or-less, objects, often, people, process, processed, queue, row, straight, waiting | same: lineup, queue, tail
+noun en 1 1: sequence; either | words: abreast, arranged, column, contrasted, deal with, dealt, etc, formation, military, more-or-less, objects, often, people, process, processed, queue, row, straight, waiting | same: lineup, queue, tail
 noun en 1 2:  | labels: military, nautical | of: line of battle
 noun en 1 1: infantry | words: army, artillery, cavalry, corps, distinguished, etc, guards, militia, regular, volunteer | labels: military
 noun en 1 1: series | words: bass, certain, forming, greater, melody, note, notes, part, such, work | labels: music
 noun en 1 1: series or; family or; lineage | words: ancestor, ancestors, compare, descendant, descendants, given, person, race, succession
-noun en 1 1: text; specifically | words: amount, small
+noun en 1 1: amount of text; specifically | words: small
 noun en 1 2: written or | words: blank, column, especially, extending, letter, letters, number, page, place, printed, row, such, text, word | same: row
 noun en 1 2: verse | words: poetry
 noun en 1 2: sentence | words: dialogue, especially, movie, play
@@ -1133,7 +1133,7 @@ sound en 0 [ˈlɪsən] |
 sound en 0 [ˈlɪsn̩] | 
 verb en 0 1: use; to make deliberate use of; pay | words: attention, auditory, cognition, ears, hearing, intentional, pay attention, s, sense, sound, specific, wait, wait for, way | with: half, ear, carefully | labels: intransitive, except in archaic usage | opposite: ignore | same: heed, mind, note, pay attention, attend
 verb en 0 1: accept; agree | words: advice, assent, instruction, obey | with: half, ear, good, children | labels: intransitive | opposite: disregard | same: mind
-noun en 0 1: listening | words: instance | same: play
+noun en 0 1: instance of listening | same: play
 topics Communication, Hearing
 = little
 sound en 0 /ˈlɪ.tl̩/ | 
@@ -1238,7 +1238,7 @@ sound en 0 /ləʊˈkeɪʃən/ | RP
 sound en 0 /loʊˈkeɪʃən/ | GenAm
 noun en 0 1: point or | words: particular, physical, place, space
 noun en 0 1: act | words: locate, locating
-noun en 0 1: populated; township | words: apartheid, apartheid-era, area, non-white, people, urban | labels: South Africa
+noun en 0 1: area; township | words: apartheid, apartheid-era, non-white, people, populated, urban | labels: South Africa
 noun en 0 1: leasing | words: lease, rent | labels: legal
 noun en 0 1: marking | words: according, boundaries, description, entry, etc, given, identifying, land, map, out, piece, place, plan, site | labels: legal, US
 noun en 0 1: region | words: administrative, counties, county, divided, further, kenya, subcounties, subcounty, sublocation, sublocations | labels: Kenya
@@ -1464,7 +1464,7 @@ noun en 1 2: deep or; enthusiasm | words: abiding, liking | labels: uncountable
 noun en 1 1: person; darling , | words: beloved, feelings, is, object, romantic, sweetheart | labels: countable | same: baby, darling, honey, lover, pet, sweetheart
 noun en 1 1: term | words: address, feelings, friendly, regardless | labels: colloquial, Commonwealth | same: mate, darling, lovey, sweetie, sweetheart
 noun en 1 1: thing; which is the object of one's deep liking | words: activity, enthusiasm, etc, s
-noun en 1 1: desire; based | words: attachment, attraction, sexual | labels: euphemistic | same: aphrodisia, carnality
+noun en 1 1: desire; attachment | words: attraction, based, sexual | labels: euphemistic | same: aphrodisia, carnality
 noun en 1 1: activity | words: sexual | labels: euphemistic | same: lovemaking, sex
 noun en 1 1: instance or; affair | words: being, episode, in love, love affair | same: romance
 noun en 1 1: used as | words: closing, especially, family, friends, good, letter, members, signature, young
@@ -1592,7 +1592,7 @@ noun en 0 1: lazy person | words: dull
 noun en 0 1: person | words: fat
 noun en 0 1: beating or | words: abuse, verbal | labels: informal, as plural
 noun en 0 1: end | words: barrel, beneath, breech, gun, projection
-noun en 0 1: fish , | words: kind, lumpsucker
+noun en 0 1: kind of fish , | words: lumpsucker
 verb en 0 1: treat; group | words: casual, chaotic, forming, ill-defined, items, manner, single, unit | with: lighter | labels: transitive
 verb en 0 1: bear; carry | words: awkward, burden, heavy, place, unwieldy | with: lighter | labels: transitive
 verb en 0 1: burden | words: responsibility, task, undesired | with: lighter | labels: transitive

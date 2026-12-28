@@ -34,12 +34,12 @@ sound en 0 /ˈkwæn.tɪ.ti/ | obsolete
 sound en 0 /ˈkwæn.tɪ.tɪ/ | obsolete
 sound en 0 /ˈkwɔn.tɪ.tiː/ | Australia
 noun en 0 1: fundamental , | words: amount, collection, count, denominating, generic, group, items, measurement, referring, scalar, term, used, value, vector, way
-noun en 0 1: something | words: amount, indefinite
+noun en 0 1: amount of something | words: indefinite
 noun en 0 1: amount | words: measured, specific
 noun en 0 1: measure or | words: amount, considerable
 noun en 0 1: property of | words: body, can, expressed, has, magnitude, phenomenon, reference, substance, where | labels: metrology
 noun en 0 1: indicates | words: considered, entire, expression, henceforth, is, object, preceding, single | labels: mathematics
-noun en 0 1: sounds | words: length, sound | labels: phonology
+noun en 0 1: length of sounds | words: sound | labels: phonology
 = queen
 sound en 0 /kwiːn/ | 
 sound en 0 [kʰw̥iːn] | 
@@ -141,7 +141,7 @@ sound en 0 /kwəʊt/ | UK
 sound en 0 /kwoʊt/ | US, CA
 sound en 0 /kwəʉt/ | AU
 sound en 0 /k(ʋ)oʈ/ | Indic
-noun en 0 1: attributed to; quotation | words: person, statement
+noun en 0 1: statement to; quotation | words: attributed, person
 noun en 0 1: mark | words: quotation, quotation mark
 noun en 0 1: summary; quotation | words: done, price, set, work
 noun en 0 1: set and; quotation | words: commodity, financial, offered, potential, price, security, seller

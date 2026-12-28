@@ -12,7 +12,7 @@ noun en 0 1: unit | words: equal, length, mile, nautical, nautical mile, tenth |
 noun en 0 1: fathoms , | words: 100, 185, 600, approximately, fathom, feet, imperial, m | labels: unit, chiefly, nautical
 noun en 0 1: against | words: british, currency, dollar, pair, pound, states, united | labels: finance
 noun en 0 1: moulding , | words: column, convex, made, member, resemble, rope, rounded, section, shaft, spiral, twist | labels: architecture
-noun en 0 1: achieved | words: groups, passing, pattern, stitches, textural | labels: knitting
+noun en 0 1: pattern | words: achieved, groups, passing, stitches, textural | labels: knitting
 verb en 0 1: provide | words: s | labels: transitive
 verb en 0 1: fasten | words: s | labels: transitive
 verb en 0 1: wrap | words: form, wire, wires | labels: transitive
@@ -153,8 +153,8 @@ sound en 0 /kəˈnaɪn/ |
 adjective en 0 1: of or pertaining to dog or dogs
 adjective en 0 1: dog-like | words: -like
 adjective en 0 1: of or pertaining to mammalian teeth which are | words: cuspid, cuspids, fang, fangs | labels: anatomy
-noun en 0 1: of Caninae , | words: canidae, living, member, only, subfamily
-noun en 0 1: regarded | words: are, canid, canids, certain, coyote, coyotes, distinguished, dog, etc, extant, fox, fox-like, including, jackal, jackals, similar, vulpine, vulpines, wolf | labels: formal
+noun en 0 1: member of of Caninae , | words: canidae, living, only, subfamily
+noun en 0 1: canids | words: are, canid, certain, coyote, coyotes, distinguished, dog, etc, extant, fox, fox-like, including, jackal, jackals, regarded, similar, vulpine, vulpines, wolf | labels: formal
 noun en 0 1:  | words: heterodont, incisor, incisors, mammal, mammals, pointed, premolar, premolars | of: cuspid
 noun en 0 1: king | words: due, em, hand, hold, nine, phonetic, similarity, starting, texas, texas hold 'em | labels: poker slang
 topics Dogs, Teeth, Body parts
@@ -264,7 +264,7 @@ sound en 0 [kʰɐ̝ː] | AU, NZ
 sound en 0 /kʰaɹ/ | IE
 sound en 0 /kʰʲa̞ɹ/ | [[w: Dublin_English#Local_Dublin_English Local Dublin]]
 noun en 1 1: vehicle | words: bus, driver, independently, least, lorry, mechanically, mostly, moves, personal, powered, relatively, smaller, steered, transportation, truck, wheeled, wheels | same: auto, motorcar, automobile, motor, carriage | kinds: motor vehicle, vehicle
-noun en 1 1: designed to | words: being, connected, especially, others, rails, run, tow, towed, unpowered, vehicle
+noun en 1 1: vehicle to | words: being, connected, designed, especially, others, rails, run, tow, towed, unpowered
 noun en 1 2: unit | words: cargo, either, hold, passengers, railroad, train, unpowered, used | labels: rail transport, chiefly, North America | same: railcar, wagon, carriage
 noun en 1 2: vehicle | words: contexts, mills, mines, quarries, similar, special, such, used
 noun en 1 2: vehicle , | words: individual, multiple, multiple unit, powered, unit, unpowered | labels: rail transport
@@ -384,7 +384,7 @@ noun en 0 1: manner; grip or | words: carried, is, lifting, position, transporti
 noun en 0 1: tract; portage | words: are, boat, boats, bodies, carried, goods, land, navigable, water
 noun en 0 1: bit or | words: addition, carried, digit, is, operation | labels: computing
 noun en 0 1: benefit or | words: asset, cost, owning, time | labels: finance
-noun en 0 1: travelled | words: ball, distance, ground, hits, struck, until | labels: golf
+noun en 0 1: distance | words: ball, ground, hits, struck, travelled, until | labels: golf
 noun en 0 1: interest | words: carried, carried interest | labels: finance
 noun en 0 1: something | words: disproportionately, etc, match, playthrough, regarded, responsible, round, success | labels: <>, especially <>, <>
 noun en 0 1: act | words: carrying, gun | labels: uncountable, firearms, chiefly, US
@@ -401,10 +401,10 @@ noun en 1 1: condition or | words: instance, set, specific, symptom, symptoms | 
 noun en 1 1: section | words: action, actions, code, conditional, representing, switch | labels: programming
 noun en 2 1: box | words: can, commerce, contain, contains, identical, items, manufacture
 noun en 2 1: box , | words: covering, generally, sheath
-noun en 2 1: luggage | words: apparatus, can, machine, piece, sewing, sewing machine, such, transport, used
+noun en 2 1: piece of luggage | words: apparatus, can, machine, sewing, sewing machine, such, transport, used
 noun en 2 1: frame or | words: casing, enclosing
 noun en 2 1: suitcase
-noun en 2 1: furniture , | words: can, constructed, displayed, glass, items, partially, piece, plastic, transparent, within
+noun en 2 1: piece of furniture , | words: can, constructed, displayed, glass, items, partially, plastic, transparent, within
 noun en 2 1: covering or | words: apparatus, computer, framework, outer, piece, such
 noun en 2 1: nature | words: alphabetic, lower case, piece, type, upper case, whether | labels: typography, by extension
 noun en 2 1: kind | words: four of a kind | labels: poker slang
@@ -729,7 +729,7 @@ sound en 0 /t͡ʃɛɹ̩/ | GA, CA
 sound en 0 /t͡ʃeː/ | AU
 sound en 0 /t͡ʃeə/ | non-near-square
 sound en 0 /t͡ʃiə/ | near-square
-noun en 0 1: furniture to | words: arm, back, comprising, item, legs, person, rests, seat, sit, sometimes, use, wheels
+noun en 0 1: item of furniture to | words: arm, back, comprising, legs, person, rests, seat, sit, sometimes, use, wheels
 noun en 0 1:  | labels: often with definite article, also written Chair | of: chairperson
 noun en 0 1: post or | words: chairperson, position | labels: usually with definite article
 noun en 0 1: position | words: musician, orchestra, particular, seating | labels: music
@@ -832,7 +832,7 @@ noun en 0 1: small denominations | words: denomination, exchange, given, larger,
 noun en 0 1: replacement | labels: countable
 noun en 0 2: replacement; change | words: clean, diaper, soiled | labels: countable
 noun en 0 1: balance | words: deduct, deducting, money, paid, price, purchase, returned, sum | labels: uncountable
-noun en 0 1: cash , | words: amount, coin, coins, form, inclusive, money, paper, sometimes, usually | labels: uncountable
+noun en 0 1: amount of cash , | words: coin, coins, form, inclusive, money, paper, sometimes, usually | labels: uncountable
 noun en 0 1: transfer | words: vehicles | labels: countable
 noun en 0 1: pitch | words: change-up | labels: baseball
 noun en 0 1: order | words: are, bell, bells, diatonic, scale, struck | labels: campanology
@@ -852,7 +852,7 @@ noun en 1 1: natural or | words: bar, bay, body, course, deeper, man-made, reef,
 noun en 1 1: part | words: navigable, river
 noun en 1 1: body | words: land, masses, narrow, water
 noun en 1 1: something; means of | words: conveying, passes, thing, through, transmitting
-noun en 1 1: channel; located | words: allow, cell, cell membrane, ion, ion channel, ions, membrane, pass, pore-forming, protein, proteins, specific, through | labels: biochemistry
+noun en 1 1: channel; proteins | words: allow, cell, cell membrane, ion, ion channel, ions, located, membrane, pass, pore-forming, protein, specific, through | labels: biochemistry
 noun en 1 1: gutter; groove , | words: column, fluted
 noun en 1 1: member | words: c, cross, letter, section, shaped, squared-off, structural | labels: construction, mechanical engineering
 noun en 1 1: connection | words: circuit, initiate, initiating, node, nodes, terminate, terminating | labels: electronics
@@ -924,7 +924,7 @@ sound en 0 /ˈt͡ʃɐːd͡ʒ/ | AU
 sound en 0 [ˈt͡ʃʰɐ̞ːd͡ʒ] | AU
 sound en 0 /ˈt͡ʃɑɹd͡ʒ/ | GA
 sound en 0 [ˈt͡ʃʰɑɹd͡ʒ] | GA
-noun en 0 1: money | words: amount, levied, levy, service
+noun en 0 1: amount of money | words: levied, levy, service
 noun en 0 1: attack | words: attempt, close, combat, combatants, enemy, engage, rush, towards | labels: military
 noun en 0 1: movement | words: forceful, forward
 noun en 0 1: accusation | same: count
@@ -937,11 +937,11 @@ noun en 0 1: load or; cargo | words: burden
 noun en 0 1: instruction
 noun en 0 1: mortgage | labels: property law
 noun en 0 1: foul | words: ball, defender, moves, offensive, offensive foul, player, stationary | labels: basketball
-noun en 0 1: powder and | words: amount, cartridge, measured, shot | labels: firearms
-noun en 0 1: explosive | words: amount, measured | labels: by extension
-noun en 0 1: displayed | words: escutcheon, image | labels: heraldry | kinds: bearing
-noun en 0 1: fitted | words: attack, position, weapon | labels: weaponry
-noun en 0 1: plaster or | words: ointment, sort | labels: farriery
+noun en 0 1: amount of powder and | words: cartridge, measured, shot | labels: firearms
+noun en 0 1: amount of explosive | words: measured | labels: by extension
+noun en 0 1: image | words: displayed, escutcheon | labels: heraldry | kinds: bearing
+noun en 0 1: position | words: attack, fitted, weapon | labels: weaponry
+noun en 0 1: sort of plaster or | words: ointment | labels: farriery
 noun en 0 1: address | words: church, concluding, given, service, visitation | labels: ecclesiastical
 noun en 0 1: cannabis | labels: slang, uncountable
 verb en 0 1: assign; order | words: duty, responsibility
@@ -995,7 +995,7 @@ noun en 3 1: cut; slot; chase | words: crossbow, groove, object, quarrel
 noun en 3 1: trench or; space | words: archaically, architecture, building, cables, channel, chimney, drainpipe, drainpipes, ducts, encasement, encasing, enchasing, flues, hollow, plumbing, spelled, structure, ventilation, wall, wires, wiring | labels: architecture
 noun en 3 1: part | words: front, gun, trunnions
 noun en 3 1: cavity | words: mold
-noun en 3 1: joint | words: boats, changed, clinker-built, deepening, ends, flush, gradually, is, kind, means, overlap, rabbet | labels: shipbuilding
+noun en 3 1: kind of joint | words: boats, changed, clinker-built, deepening, ends, flush, gradually, is, means, overlap, rabbet | labels: shipbuilding
 verb en 3 1: groove | words: indent | labels: transitive
 verb en 3 1: place | words: encase, encased, floor, groove, hidden, piping, space, wall, wiring, within | with: pipe | labels: transitive
 verb en 3 1: cut | words: screw, thread | labels: transitive
@@ -1207,7 +1207,7 @@ sound en 0 [ˈsɪʔi] | Scotland
 sound en 0 [ˈsɪtʰi] | Scotland
 noun en 0 1: large settlement ,; sometimes with | words: bigger, definition, depending, legal, place, specific, town
 noun en 0 1: district; downtown | words: business, central, central business district | labels: Australia
-noun en 0 1: something | words: amount, large | labels: slang
+noun en 0 1: amount of something | words: large | labels: slang
 topics Places, Cities
 = claim
 sound en 0 /ˈkleɪ̯m/ | RP, GA
@@ -1258,7 +1258,7 @@ sound en 0 /klɔː/ | RP, Northern England, Wales
 sound en 0 /kloː/ | SSB, AU, NZ
 sound en 0 /klɔ/ | Scotland
 noun en 1 1: curved , | words: bird, digit, foot, horny, mammal, pointed, projection, reptile | same: fang
-noun en 1 1: equipped | words: foot, such
+noun en 1 1: foot | words: equipped, such
 noun en 1 1: pincer | words: arthropod, chela, crustacean
 noun en 1 1: device | words: gripping, lifting, mechanical, resembling, used
 noun en 1 1: fingernail , | words: beyond, extending, fingertip, human, particularly, well | labels: colloquial
@@ -1636,7 +1636,7 @@ sound en 1 /klo(ð)z/ | Scotland
 sound en 1 /kloː(ð)z/ | Wales, non-toe-tow
 sound en 2 /kləʊðz/ | UK
 sound en 2 /kloʊðz/ | US
-noun en 1 1: clothing; apparel | words: items | labels: plural only
+noun en 1 1: items of clothing; apparel | labels: plural only
 noun en 1 1: covering; bedclothes | words: bed
 noun en 1 1: laundry | words: clothesline, hung
 verb en 2 1:  | of: clothe | form: PRESENT
@@ -1717,7 +1717,7 @@ sound en 0 /ˈkoʈ/ | Indic
 noun en 0 1: garment | words: arm, arms, cover, covering, outer, torso, upper | labels: countable, clothing
 noun en 0 1: covering | words: material, paint, such | labels: countable
 noun en 0 1: fur or | words: animal, covering, feather, feathers, s, skin | labels: countable
-noun en 0 1: painted | words: bowsprit, canvas, down, hold, leather, made, mast, now, prevent, round, rubber, running, secured, sides, tar, thick, water | labels: uncountable, nautical
+noun en 0 1: canvas | words: bowsprit, down, hold, leather, made, mast, now, painted, prevent, round, rubber, running, secured, sides, tar, thick, water | labels: uncountable, nautical
 noun en 0 1: habit or; cloth | words: indicating, men, office, order, vesture
 noun en 0 1: coat | words: arms, coat of arms
 noun en 0 1: card | words: coat card
@@ -1949,7 +1949,7 @@ verb en 0 1:  | of: color
 sound en 0 /ˈkɒləm/ | RP
 sound en 0 /ˈkɑləm/ | GA
 sound en 0 /ˈkɑljəm/ | GA, rare
-noun en 0 1: designed to | words: beam, decoration, horizontal, larger, roof, solid, sometimes, structure, such, support, upright, usually | labels: architecture
+noun en 0 1: designed usually to | words: beam, decoration, horizontal, larger, roof, solid, sometimes, structure, such, support, upright | labels: architecture
 noun en 0 1: line | words: bottom, entries, read, table, top, usually, vertical | opposite: row
 noun en 0 1: body | words: along, army, out, road, strung, troops, usually, vehicles
 noun en 0 1: body | words: adjacent, especially, has, line, material, meant, multiple, page, printed, read, single, such, text
@@ -2075,7 +2075,7 @@ sound en 0 /kəˌmjʉː.nɪˈkæɪ.ʃən/ | AU
 sound en 0 /kəˌmjʉː.nəˈkæɪ.ʃən/ | NZ
 noun en 0 1: act or; transmission | words: anything, communicating, fact | opposite: anticommunication
 noun en 0 1: concept or | words: data, entities, exchange, exchanging, information, state | labels: uncountable
-noun en 0 1: message; transferred | words: act, data, essential, transfer
+noun en 0 1: message; data | words: act, essential, transfer, transferred
 noun en 0 1: body | words: act, data, parties, transferred
 noun en 0 1: transfer; conversation or | words: discourse, information, instance
 noun en 0 1: passageway or; connection | words: locations, opening
@@ -2160,7 +2160,7 @@ noun en 0 1: act or | words: compensate, compensating, principle | same: restitu
 noun en 0 1: something; something | words: compensates, equivalent, is, loss, regarded | same: amends, remuneration, recompense, recompensation
 noun en 0 1: extinction; payment | words: amount, are, credit, creditor, creditors, credits, debt, debtor, debtors, debts, equal, persons, reciprocal, reciprocally | labels: finance | same: set-off
 noun en 0 1: recompense or | words: reward, service | same: restitution, recompensation
-noun en 0 1: stipulated; avoid , | words: contract, contracts, customary, description, equivalent, errors, estate, etc, is, not, provide, real, real estate, sale, shall, stipulate, subject | labels: real estate
+noun en 0 1: equivalent; avoid , | words: contract, contracts, customary, description, errors, estate, etc, is, not, provide, real, real estate, sale, shall, stipulate, stipulated, subject | labels: real estate
 noun en 0 1: relationship; in building control systems , the compensation curve | words: air, calculated, compensator, contained, define, defined, efficient, heating, is, outside, provision, purpose, rooms, spaces, target, temperature, water
 noun en 0 1: ability | words: brain, damaged, e, following, function, g, order, overfunction, part, stroke | labels: neuroscience
 = competition
@@ -2679,10 +2679,10 @@ sound en 0 [ˈkʰɔɾd] | Scotland
 sound en 0 /ˈkɔɹd/ | early 20th century GA, near-obsolete
 sound en 0 [ˈkʰɔɹd] | early 20th century GA, near-obsolete
 noun en 0 1: thin , | words: example, fibre, flexible, length, long, rope, strands, twisted, yarns | labels: countable
-noun en 0 1: such when | words: commodity, mass, material, quantity, viewed | labels: uncountable | same: cordage
+noun en 0 1: quantity of of such when | words: commodity, mass, material, viewed | labels: uncountable | same: cordage
 noun en 0 1: small composed; cord | words: appliance, assembled, bundles, cleaner, conductor, cover, electrical, flexible, insulated, lamp, outer, separately, sweeper, together, usually, vacuum, vacuum cleaner, wires
 noun en 0 1: unit; seen as | words: 128, 4, 8, composed, cubic, diameter, equal, feet, firewood, high, inches, is, logs, long, measurement, none, split, stack, times, usually
-noun en 0 2: firewood or | words: cut, log, logs, quantity | labels: collective, by extension
+noun en 0 2: quantity of firewood or | words: cut, log, logs | labels: collective, by extension
 noun en 0 1: influence | words: are, caught, drawn, held, persons | labels: figuratively
 noun en 0 1: structure | words: appearance, especially, having, nerve, tendon | labels: anatomy
 noun en 0 1: streak | words: caused, composition, glass, inhomogeneous, melt, temperature, variations, within | labels: glassblowing | same: stria
@@ -2831,7 +2831,7 @@ noun en 0 1: complete | words: envelope, etc, postmark, postmarks, stamp, stamps
 noun en 0 1: object | words: enemy, fire, including, protection, provides, solid, terrain | labels: military
 noun en 0 1: in commercial law , a buyer’s purchase on | words: breach, breached, commercial law, contract, contracted, deliver, failure, goods, has, identical, market, open, sale, seller, similar | labels: legal
 noun en 0 1: contract; coverage | words: insurance | labels: insurance
-noun en 0 1: maintained; story | words: cover story, operative, persona, spy, undercover | labels: espionage
+noun en 0 1: persona; story | words: cover story, maintained, operative, spy, undercover | labels: espionage
 noun en 0 1: slate , | words: course, hidden, is, overlap, portion, shingle, tile
 noun en 0 1: in a steam engine , the lap of | words: slide, slide valve, steam engine, valve
 noun en 0 1: distance | words: concrete, exterior, reinforcing, steel | labels: construction
@@ -2874,7 +2874,7 @@ verb en 1 1:  | of: cover | form: ING
 noun en 2 1: that which covers or conceals; cover; something | words: conceal, lay, spread, wrap, wrapped | labels: countable
 noun en 2 1: action | words: cover, verb | labels: uncountable
 noun en 2 1: collection; collection; collection | words: additional, contained, contains, is, open, open set, property, sets, such, u, union | labels: topology, of a given open set U
-noun en 2 1: map; formally ,; rightarrow; homeomorphism | words: -1, action, bigsqcup, continuous, copies, d, discrete, displaystyle, e, establishes, exists, is, kind, local, locally, looks, neighborhood, open, pi, point, relationship, second, see, sense, space, spaces, special, such, there, topological, topological space, u, v, x | labels: topology
+noun en 2 1: kind of map; formally ,; rightarrow; homeomorphism | words: -1, action, bigsqcup, continuous, copies, d, discrete, displaystyle, e, establishes, exists, is, local, locally, looks, neighborhood, open, pi, point, relationship, second, see, sense, space, spaces, special, such, there, topological, topological space, u, v, x | labels: topology
 = cow
 sound en 0 /ˈkaʊ̯/ | RP, GA
 sound en 0 [ˈkʰaʊ̯] | RP, GA
@@ -2885,7 +2885,7 @@ sound en 0 /ˈkɑ̈ː/ | ZA
 sound en 0 /kuː/ | Northumbrian
 noun en 1 1: adult | words: calved, especially, female, has, species | labels: strictly
 noun en 1 1: species | words: age, breed, bucking, calf, fighting, including, is, member, not, regardless, sex, steer, steers | labels: loosely, informal | same: cattle beast
-noun en 1 1: mammal , | words: bovines, elephant, elephants, female, hippo, hippos, including, large, manatee, manatees, member, moose, rhino, rhinos, seal, seals, species, whale, whales | labels: biology | opposite: bull, heifer
+noun en 1 1: species of mammal , | words: bovines, elephant, elephants, female, hippo, hippos, including, large, manatee, manatees, member, moose, rhino, rhinos, seal, seals, whale, whales | labels: biology | opposite: bull, heifer
 noun en 1 1: unpleasant | words: considered, difficult, fat, lazy, nasty, particularly, stupid, way, woman | labels: derogatory, UK, Irish, informal
 noun en 1 1: chock; wedge or | words: brake, car, machine, stop, used | labels: mining
 noun en 1 1: cadet | words: point, third-year, west, west point | labels: US, military, slang
@@ -2971,7 +2971,7 @@ noun en 0 2: items ,; handicrafts | words: decorative, domestic, especially, han
 noun en 0 1: skill , | words: art, especially, needed, particular, profession, skilfulness | labels: uncountable | same: craftsmanship, workmanship
 noun en 0 1: branch; practice | words: applied, artistic, business, calling, dexterity, equally, especially, manual, occupation, practical, profession, requiring, skill, skilled, sometimes, trade, work | labels: countable, plural crafts | same: art, trade, handicraft, business, profession
 noun en 0 1: trade or; trade or; association; union , | words: body, collectively, company, embodied, guild, handicraft, member, members, practitioners, profession, s, ‘company’ | labels: countable
-noun en 0 1: designed | words: air, navigation, outer, outer space, space, through, vehicle, water | labels: countable, plural craft
+noun en 0 1: vehicle | words: air, designed, navigation, outer, outer space, space, through, water | labels: countable, plural craft
 noun en 0 2: boats ,; applied to | words: barge, barges, boat, engaged, especially, historically, hoy, hoys, lighter, lighters, loading, primarily, ship, ships, size, smaller, unloading, vessel, vessels | labels: nautical, countable, plural craft
 noun en 0 2: attendant | words: commanded, cutter, cutters, fleet, generally, gunboat, gunboats, lieutenant, lieutenants, schooner, schooners, such, vessels | labels: nautical, British Royal Navy, countable, plural craft
 noun en 0 2: woman | labels: figurative, countable, plural craft
@@ -3167,10 +3167,10 @@ noun en 0 1: parts | words: brassiere, breast, covers
 noun en 0 2: prefixed | words: bra, breast, letter, measurement, size, used
 noun en 0 1: union and | words: denoting, operations, similar, symbol | labels: mathematics
 noun en 0 1: suit | words: arcana, cards, minor, tarot | labels: tarot
-noun en 0 1: characterized; players | words: cupping, defense, defensive, player, style, thrower | labels: ultimate frisbee
+noun en 0 1: style; players | words: characterized, cupping, defense, defensive, player, thrower | labels: ultimate frisbee
 noun en 0 1: membrane to | words: attach, concave, flat, flexible, handle, hook, means, suction, surface, temporarily, used | same: suction cup
 noun en 0 1: anything | words: shaped
-noun en 0 1: that which is to be received or indured; that which is allotted to one; blessings and | words: afflictions, portion | labels: figurative
+noun en 0 1: that which is to be received or indured; that which is allotted to one; portion of blessings and | words: afflictions | labels: figurative
 verb en 0 1: form | words: hands, particularly, shape | labels: transitive
 verb en 0 1: hold | words: cupped, hands | labels: transitive
 verb en 0 1: pour (liquid) | words: drink, etc | labels: transitive
@@ -3222,7 +3222,7 @@ sound en 0 /kɚv/ | GenAm
 sound en 0 [ˈkʰɚv] | GenAm
 noun en 0 1: bend , | words: road, such
 noun en 0 1: figure; line | words: angle, angles, containing, curved, portions, simple, straight
-noun en 0 1: based | words: actual, bell, bell curve, can, distribution, grade, grades, grading, group, higher, knowledge, lower, more, normalize, performance, receive, regardless, right-skewed, scale, scores, skewed, subject, system, used
+noun en 0 1: system | words: actual, based, bell, bell curve, can, distribution, grade, grades, grading, group, higher, knowledge, lower, more, normalize, performance, receive, regardless, right-skewed, scale, scores, skewed, subject, used
 noun en 0 1: map | words: continuous, dimensional, multidimensional, one-dimensional, space | labels: analytic geometry
 noun en 0 1: figure; graph | words: continuous, length, map, non-zero, one-dimensional, space, zero | labels: geometry
 noun en 0 1: curve; relation | words: algebraic, coordinates, planar, polynomial | labels: algebraic geometry
@@ -3324,7 +3324,7 @@ noun en 0 2: string | words: cars, coupled, railway, shorter, together, train | 
 noun en 0 2: block or; impression | words: engraved, engraving, plate, such | labels: literal, figurative
 noun en 0 2: skein | words: yarn | labels: literal, figurative
 noun en 0 2: that which is used to dilute or adulterate | words: drug, recreational | labels: slang, uncountable, literal, figurative | same: mix
-noun en 0 2: shaved | words: eyebrow, notch | labels: fashion, literal, figurative
+noun en 0 2: notch | words: eyebrow, shaved | labels: fashion, literal, figurative
 noun en 0 2: hidden , | words: place, secluded, secure | labels: slang, literal, figurative
 noun en 0 2: range | words: crude, crude oil, distill, hydrocarbon, hydrocarbons, mixture, oil, particular, temperature, temperatures, used | labels: petrochemistry, literal, figurative
 noun en 0 2: worn | words: club, members, motorcycle, motorcycle club, sleeveless, vest | labels: literal, figurative

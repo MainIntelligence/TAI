@@ -124,7 +124,7 @@ noun en 1 1: skating so | words: blocker, blockers, impede, more, opposing, team
 noun en 1 1: surfaces | words: enclosing, lode, rock, surface | labels: mining
 noun en 1 1: messages | words: board, interest, listing, message, notice, notice board, particular, personal, user | labels: Internet | same: profile
 noun en 1 1: character | words: amount, attacks, damage, defenses, has, high, opponent’s, reducing, taken, thereby | labels: role playing games
-noun en 1 1: arranged | words: draw, face-down, new, players, rows, stacked, tiles | labels: mahjong
+noun en 1 1: tiles | words: arranged, draw, face-down, new, players, rows, stacked | labels: mahjong
 noun en 1 1: stage | words: aging, appearance, attractiveness, biological, deteriorate, physical, rapidly, start, where | labels: slang, seduction community, chiefly definite
 noun en 1 1: slope | words: steep, very | labels: cycling
 verb en 1 1: enclose | with: off, walled, study | labels: transitive
@@ -132,7 +132,7 @@ verb en 1 1: use | words: wallhack | with: off | labels: video games, slang
 verb en 1 1: wallbang | with: off, walled, low | labels: video games, slang, transitive
 verb en 2 1: boil
 verb en 2 1: water | words: spring, well
-noun en 4 1: knot; knot or | words: end, kind, often, rope, used, wale, wall knot | labels: nautical
+noun en 4 1: kind of knot; knot or | words: end, often, rope, used, wale, wall knot | labels: nautical
 verb en 4 1: to make wall knot | words: end, rope | labels: transitive, nautical
 interjection en 5 1:  | labels: US | of: well
 topics Satyrine butterflies, Walls and fences
@@ -835,11 +835,11 @@ noun en 1 1: tendency or | words: trend | labels: figurative
 noun en 1 1: elements; air | words: ancient, element, four, greek, greeks, roman, romans | labels: philosophy, alchemy
 noun en 1 1: elements | words: basic, classical, india, indian, japan, japanese, models
 noun en 1 1: flatus | labels: uncountable, colloquial
-noun en 1 1: modulated | words: breath, instrument, organs, respiratory, vocal
+noun en 1 1: breath | words: instrument, modulated, organs, respiratory, vocal
 noun en 1 1: section; occasionally to | words: also, brass, include, orchestra, used, woodwind | labels: music
 noun en 1 1: instrument; occasionally to | words: also, brass, describe, used, woodwind | labels: music
 noun en 1 1: direction; point; especially , | words: blow, cardinal, cardinal point, compass, may, points
-noun en 1 1: playing-tile | words: game, mah-jongg, named, types, winds
+noun en 1 1: types of playing-tile | words: game, mah-jongg, named, winds
 noun en 1 1: disease; immediately | words: affected, air, are, distend, distended, inflammation, intestine, intestines, occurs, rather, shear, shearing, sheep, violent
 noun en 1 1: breath or; effort; words | words: empty, idle, mere, talk | labels: figurative
 noun en 1 1: bird | words: dotterel
@@ -926,7 +926,7 @@ noun en 0 1: part | words: body, building, extension, is, lesser, located, main,
 noun en 0 1: parts | words: either, similar | labels: figurative
 noun en 0 1: sides | words: crownwork, crownworks, fortification, hornwork, hornworks, longer
 noun en 0 1: anything | words: action, agitates, air, does, etc, fan, grain, is, motion, sail, ship, such, vane, windmill, winglike, winnowing
-noun en 0 1: of material on | words: diaper, hold, leakage, menstrual, pad, piece, place, prevent, protruding
+noun en 0 1: piece of of material on | words: diaper, hold, leakage, menstrual, pad, place, prevent, protruding
 noun en 0 1: worn; small epaulet or | words: knot, ornament, shoulder
 noun en 0 1: effect | words: cosmetic, curves, ends, eyeliner, outward, point, where
 noun en 0 1: faction; apart | words: center, implies, mainstream, movement, political, position, usually
@@ -999,8 +999,8 @@ sound en 0 /waɪ(ə)ɹ/ | CA
 sound en 0 /wʌɪ(ə)ɹ/ | CA
 sound en 0 [wäɪɚ] | Ontario
 sound en 0 [wəɪɚ] | Ontario
-noun en 0 1: formed | words: being, die, drawn, even, hole, metal, now, steel, thin, thread, through, usually | labels: uncountable
-noun en 0 1: such; thread or | words: cable, material, metal, piece, rod, slender
+noun en 0 1: metal | words: being, die, drawn, even, formed, hole, now, steel, thin, thread, through, usually | labels: uncountable
+noun en 0 1: piece of such; thread or | words: cable, material, metal, rod, slender
 noun en 0 1: conductor | words: carries, electricity, metal
 noun en 0 1: fence | words: barbed, made, usually
 noun en 0 1: line | words: finish, racetrack | labels: sports
@@ -1155,7 +1155,7 @@ noun en 0 2: feat | words: demonstrates, finesse, incredible, magic, performed, 
 noun en 0 2: someone | words: genius, talented, very | labels: countable
 noun en 0 2: nominalizer | words: adjective, epithet, form, head, insult, insulting, mock, mocking, noun, preceding, serves, syllable, together, two | labels: colloquial, sarcastic, following an adjective ending -less that typically has two syllables, countable | same: one
 noun en 0 1: pondering , | words: mental, thought | labels: countable, UK, informal
-noun en 0 1: donut; cruller | words: kind | labels: countable, US
+noun en 0 1: kind of donut; cruller | labels: countable, US
 verb en 0 1: to be affected with surprise; to be struck with astonishment; to be amazed; marvel | words: admiration, at, followed, often | labels: intransitive
 verb en 0 1: ponder; feel; query | words: curiosity, doubt, mind | with: has, jay, gone | labels: transitive, intransitive
 topics Emotions
@@ -1204,7 +1204,7 @@ adjective en 1 1: unclear fuzzy hazy cloudy | labels: figuratively
 adjective en 1 1: uncivilized and unruly | labels: U.S., informal
 noun en 1 1: sweater or | words: garment, made, similar, wool | labels: informal
 noun en 1 1: shorn | words: not, shear, sheep, yet | labels: US, slang
-noun en 1 1: woolwork | words: piece
+noun en 1 1: piece of woolwork
 noun en 2 1: woolly; someone | words: area, around, back, liverpool, not, woolly back | labels: Liverpool, slang, pejorative
 = word
 sound en 0 /wɜːd/ | RP
@@ -1273,7 +1273,7 @@ noun en 1 2: labour , | words: job, occupation | labels: uncountable
 noun en 1 2: place | words: employed, is, where | labels: uncountable
 noun en 1 2: employer | words: s | labels: by extension, uncountable
 noun en 1 1: effort | labels: uncountable
-noun en 1 2: expended | words: effort, particular, task | labels: uncountable
+noun en 1 2: effort | words: expended, particular, task | labels: uncountable
 noun en 1 2: effort to | words: achieve, obstacle, obstacles, overcome, result, sustained | labels: uncountable
 noun en 1 2: something | words: effort, expended, is | labels: uncountable
 noun en 1 3: surgery | words: cosmetic | labels: euphemism, uncountable
@@ -1349,7 +1349,7 @@ noun en 0 2: planet , | words: especially, inhabitable, inhabited, is | labels: 
 noun en 0 3: body | words: astronomical, inhabitable, may, natural, satellite, such | labels: by extension, countable
 noun en 0 2: in various mythologies , cosmologies , etc; realms or | words: characteristics, different, having, inhabitants, occupied, regions, separate, types | labels: countable
 noun en 0 2: realm , | words: beings, containing, especially, fictional, intelligent, multiple, ones, planet, societies, such | labels: countable
-noun en 0 1: country | words: extent, large, very
+noun en 0 1: extent of country | words: large, very
 noun en 0 1: individual or | words: group, perspective, setting, social | same: circle
 noun en 0 1: part | words: consisting, distributed, kernel, operating, operating system, programs, shell, system | labels: computing
 noun en 0 1: subdivision | words: consisting, environment, game, levels, series, share, similar, stages, theme, usually | labels: video games
@@ -1412,7 +1412,7 @@ sound en 0 /ˈwəʊ.vən/ | RP
 sound en 0 /ˈwoʊ.vən/ | GA
 adjective en 0 1: fabricated by weaving | words: fabricate, weave
 adjective en 0 1: interlaced
-noun en 0 1: formed; stretches | words: are, bias, cloth, directions, elastic, only, threads, unless, warp, weaving, weft | labels: textiles
+noun en 0 1: cloth; stretches | words: are, bias, directions, elastic, formed, only, threads, unless, warp, weaving, weft | labels: textiles
 verb en 0 1:  | of: weave | form: PARTICIPLE
 topics Weaving
 = wrap

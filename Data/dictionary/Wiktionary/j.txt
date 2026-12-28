@@ -176,7 +176,7 @@ noun en 1 1: upwards | words: instance, oneself, propel, propelling
 noun en 1 1: object; ramp | words: causes
 noun en 1 1: oneself to | words: causing, elevated, fall, instance, location
 noun en 1 1: parachute to | words: aircraft, elevated, employ, employing, instance, leave, location
-noun en 1 1: reacting to | words: body, instance, jerk, jerking, react, stimulus, sudden
+noun en 1 1: instance of reacting to | words: body, jerk, jerking, react, stimulus, sudden
 noun en 1 1: move | words: board, board game, game, jumping
 noun en 1 1: button | words: character, device, game, joypad, joystick, propel, similar, upwards, used, video, video game
 noun en 1 1: obstacle | words: cleanly, course, forms, has, horse, over, part, showjumping | labels: sports, horses

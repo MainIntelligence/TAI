@@ -177,7 +177,7 @@ sound en 0 [ɪ̟ɡ] | NZ
 sound en 0 /eɪɡ/ | Upper Midwestern US, Pacific Northwest, CA
 noun en 1 2: spherical or | words: animal, approximately, bird, body, development, ellipsoidal, embryo, house, housing, insect, insects, membrane, often, produce, produced, reptile, reptiles, shell, within
 noun en 1 3: non-developing ,; contents | words: 1, chicken, content, domestic, duck, edible, eggs, especially, food, fowl, goose, sense, such, use, usually | labels: specifically, countable | same: ey, huevo, oeuf
-noun en 1 3: item shaped to | words: 1, chocolate, chocolate egg, food, resemble, sense, shape, such | labels: by extension, countable
+noun en 1 3: item to | words: 1, chocolate, chocolate egg, food, resemble, sense, shape, shaped, such | labels: by extension, countable
 noun en 1 2:  | words: egg cell | labels: also, cytology | of: ovum
 noun en 1 1: thing | words: 1, is, look, sense, shaped | labels: countable
 noun en 1 2: swelling | words: head, injury, large, noticeable, result, resulting, s, usually | labels: countable | same: goose egg
@@ -233,7 +233,7 @@ sound en 0 /ˈɛlɪmənt/ | RP
 sound en 0 /ˈɛləmənt/ | GA, CA
 sound en 0 /ˈeləmənt/ | AU, NZ
 noun en 0 1: one of the simplest | words: anything, are, base, based, consist, consists, constitution, essential, fundamental, part, power, powers, principle, principles, upon
-noun en 0 2: of distinguished | words: atom, certain, distinguish, having, nucleus, proton, protons, types | labels: chemistry | same: chemical element | kinds: substance, material
+noun en 0 2: types of of atom | words: certain, distinguish, distinguished, having, nucleus, proton, protons | labels: chemistry | same: chemical element | kinds: substance, material
 noun en 0 2: entirely; substances | words: atom, atoms, cannot, chemical, chemical reaction, decompose, decomposed, having, made, means, proton, protons, reaction, same, simplest, substance, such, type, up | labels: chemistry | same: elementary substance, chemical element | kinds: substance, material
 noun en 0 2: blocks; water | words: air, alchemist, alchemists, ancient, basic, building, earth, fire, matter, philosopher, philosophers, theories
 noun en 0 2: basic , | words: is, made, material, out, raw, raw material, simple, substance | labels: usually, in the plural
@@ -244,7 +244,7 @@ noun en 0 2: any of a fastener | words: tooth, zip, zip fastener
 noun en 0 1: small part | words: whole
 noun en 0 1: amount of quality , | words: hint, present, small
 noun en 0 1: factor , | words: condition, conditions, contribute, contributing, result
-noun en 0 1: such | words: atmospheric, forces, rains, strong, winds | labels: in the plural only, with "the"
+noun en 0 1: forces | words: atmospheric, rains, strong, such, winds | labels: in the plural only, with "the"
 noun en 0 1: place | words: being, best, is, object, person, state, suited
 noun en 0 1: bread | words: communion, holy, holy communion, taken, wine | labels: Christianity, usually, in the plural
 noun en 0 1: group | words: characteristic, common, having, larger, particular, people, within
@@ -303,7 +303,7 @@ noun en 0 1: in the reproductive cycle , the stage after | words: development, e
 noun en 0 1: organism | words: development, earlier, egg, emerges, metamorphosis, stages
 noun en 0 1: in a viviparous animal , the young animal's | words: body, earliest, mother, s, stages
 noun en 0 1: in a human , usually the cell growth | words: body, child, end, mother, pregnancy, s, seventh, through, week, within
-noun en 0 1: contained | words: plant, rudimentary, seed | labels: botany
+noun en 0 1: plant | words: contained, rudimentary, seed | labels: botany
 noun en 0 1: beginning; stage | words: anything, first | labels: figurative
 topics Developmental biology, Embryology
 = emit
@@ -552,7 +552,7 @@ verb en 0 1: place; to put upon record in | words: court, form, order, proper, r
 verb en 0 1: to make report of at; submit | words: cargo, custom, custom house, customs, duties, entry, estimating, goods, house, imported, invoices, officer, original, proper, see, statement, vessel
 verb en 0 1: deposit (book picture) | words: copyright, description, etc, map, title | with: entered, according, act, congress
 verb en 0 1: begin (job); undertake; to take up | words: activity, regular, take up | labels: intransitive, formal
-noun en 0 1: action; entering | words: instance
+noun en 0 1: action; instance of entering
 noun en 0 1:  | labels: computing | of: Enter
 noun en 0 1:  | labels: computing | of: Enter
 topics Buttons
@@ -695,7 +695,7 @@ noun en 0 1: leakage or | words: current, defective, electric, electric current,
 noun en 0 1: something; escapee | words: escaped, has
 noun en 0 1: holiday , | words: away, life, time, vicissitudes, viewed
 noun en 0 1: key | words: escape key | labels: computing
-noun en 0 1: represented | words: 1b, 27, character, decimal, hexadecimal, text | labels: programming
+noun en 0 1: character | words: 1b, 27, decimal, hexadecimal, represented, text | labels: programming
 noun en 0 1: shot | words: position, snooker, successful | labels: snooker
 noun en 0 1: product | words: allowed, defective, facility, is, leave, manufacturing | labels: manufacturing
 noun en 0 1: apophyge | labels: architecture

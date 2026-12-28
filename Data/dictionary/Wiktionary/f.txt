@@ -151,7 +151,7 @@ noun en 1 1: height | words: cascades, falls
 noun en 1 1: event | words: circumstance, crucial | labels: sport
 noun en 1 2: action | words: batsman, being, out, wicket | labels: cricket, of a wicket, sport
 noun en 1 2: defect | words: area, causes, direction, drift, given, ice, stone, stones, thrown | labels: curling, sport
-noun en 1 2: pinned to | words: being, instance, mat, pin, wrestler | labels: wrestling, sport
+noun en 1 2: being pinned to | words: instance, mat, pin, wrestler | labels: wrestling, sport
 noun en 1 1: hairpiece | words: backing, consisting, cover, hair, intended, long, loss, primarily, strands, women, woven
 noun en 1 1: blame or | words: failure, misdeed, punishment | labels: informal, US
 noun en 1 1: part | words: applied, hoisting, is, plural, power, rope, tackle, usu | labels: nautical
@@ -266,7 +266,7 @@ topics Places, Agriculture
 sound en 0 /ˈfɑɹ.mɚ/ | GenAm
 sound en 0 /ˈfɑː.mə/ | RP
 noun en 0 1: someone | words: farms | labels: agent noun
-noun en 0 2: person; engaged | words: agriculture, anyone, farm, keeps, land, livestock, noun, works | labels: agent noun
+noun en 0 2: person; anyone | words: agriculture, engaged, farm, keeps, land, livestock, noun, works | labels: agent noun
 noun en 0 2: specifically , | words: distinguished, employee, farm, farmhand, farmworker, hired, more, owner, thereof | labels: strict, especially, Britain, agent noun
 topics Occupations, People
 = fast
@@ -318,14 +318,14 @@ adjective en 1 1: having full or rich sound with strong bass | words: low-midran
 adjective en 1 1: carrying additional data or functionality | labels: computing
 adjective en 1 1:  | of: phat
 noun en 2 1: tissue; tissue | words: animal, content, energy, high, lipid, long-term, specialized, storage, used | labels: uncountable
-noun en 2 2: tissue; meat | words: cuts, fatty, food, portion, such, trimmings | labels: uncountable
+noun en 2 2: tissue; portion of meat | words: cuts, fatty, food, such, trimmings | labels: uncountable
 noun en 2 1: lipid; sometimes , | words: also, blood, chemically, circulation, contains, found, is, lipids, naturally, occurring, refined, resembling, room, solid, substance, such, temperature, tissue | labels: countable
 noun en 2 1: that part of an organization deemed wasteful
 noun en 2 1: erection | labels: slang
 noun en 2 1: shot | words: also, ball, club, head, is, part, played, poorly, see, shank, struck, thin, toe, top, where | labels: golf
 noun en 2 1: best or; part | words: productions, richest
 noun en 2 1: person | labels: informal, derogatory
-noun en 2 1: fattened | words: beef, cattle, sale | labels: AU
+noun en 2 1: cattle | words: beef, fattened, sale | labels: AU
 verb en 2 1: hit (ball) | words: golf, shot | labels: transitive, golf
 noun en 4 1: fop or | words: dandy
 topics Fats and oils, Obesity, Size
@@ -477,7 +477,7 @@ sound en 0 [ˈfiːlɑe̯n] | NZ
 adjective en 1 1: of or pertaining to cats | words: cat
 adjective en 1 1: catlike; sleek graceful inscrutable sensual and or cunning | words: cat, resembling
 noun en 2 1: cat; member of the family | words: felidae | same: felid | kinds: mammal, vertebrate, animal, organism, creature
-noun en 2 2: of Felinae , | words: extant, felidae, member, subdivisions | kinds: felid, feline, mammal, vertebrate, animal, organism, creature
+noun en 2 2: member of of Felinae , | words: extant, felidae, subdivisions | kinds: felid, feline, mammal, vertebrate, animal, organism, creature
 topics Felids
 = female
 sound en 0 /ˈfiː.meɪl/ | 
@@ -517,7 +517,7 @@ noun en 0 1: operates | words: middleman, place, such, whence | labels: by exten
 noun en 0 1: skill | words: debate, oral
 noun en 0 1: guard or | words: guide, machinery
 noun en 0 1: barrier | words: emotional, example | labels: figuratively
-noun en 0 1: enacted to | words: more, prevent, primary, prohibition, rule, violation | labels: Jewish law
+noun en 0 1: prohibition to | words: enacted, more, prevent, primary, rule, violation | labels: Jewish law
 noun en 0 1: barrier | words: memory, memory barrier | labels: programming
 noun en 0 1: boundary | labels: cricket
 verb en 0 1: enclose | words: building, contain, separate | labels: transitive
@@ -624,7 +624,7 @@ noun en 0 1: figure | words: figure of speech, speech
 noun en 0 1: syllogism | words: form, middle, position, relative, respect, term | labels: logic
 noun en 0 1: horoscope; diagram | words: aspect, astrological, house | labels: astrology
 noun en 0 1: short succession | words: chords, complete, distinct, either, group, impression, melody, notes, produce, single | labels: music
-noun en 0 1: melody or; motif; embellishment | words: accompaniment, florid, form, kept, passage, strain, through, up | labels: music
+noun en 0 1: form of melody or; motif; embellishment | words: accompaniment, florid, kept, passage, strain, through, up | labels: music
 verb en 0 1: calculate | words: mathematical, problem, solve | labels: chiefly, US
 verb en 0 1: to come to understand | labels: chiefly, US
 verb en 0 1: think | words: assume, reckon, suppose
@@ -985,7 +985,7 @@ verb en 1 1: perform | labels: juggling
 verb en 1 1: release | words: pressure, pressurized, vessel | labels: metallurgy
 verb en 1 1: flash | words: back, flash back
 noun en 1 1: sudden , | words: burst, light, short, temporary | same: gleam, glint | kinds: light
-noun en 1 1: time | words: amount, short, very | opposite: aeon, spell | same: instant, jiffy, twinkle
+noun en 1 1: amount of time | words: short, very | opposite: aeon, spell | same: instant, jiffy, twinkle
 noun en 1 1: flashlight; torch | words: electric | labels: colloquial, US
 noun en 1 1: sudden and | words: brilliant, burst, genius, wit | labels: figuratively
 noun en 1 1: pizzazz , | words: razzle-dazzle | labels: figurative, uncountable | same: elan, flair
@@ -1078,7 +1078,7 @@ noun en 1 1: sheet | words: bed, flat sheet, use
 noun en 1 1: glossy book | words: children, pages, s | labels: publishing
 noun en 1 1: platform; carried | words: are, designs, emblematic, etc, processions, upon, wheel
 noun en 1 1: vein or; also , | words: auxiliary, deposit, elsewhere, horizontal, main, not, ore, portion | labels: mining
-noun en 1 1: covered; painted and | words: alternative, are, backcloth, backdrop, build, can, depict, doors, flats, hard-surfaced, is, lauan, masonite, modules, muslin, often, outfitted, part, produced, rectangular, scene, stage, standard, structure, surfaces, used, wall, windows, wooden | labels: technical, theatre, stagecraft
+noun en 1 1: structure; painted and | words: alternative, are, backcloth, backdrop, build, can, covered, depict, doors, flats, hard-surfaced, is, lauan, masonite, modules, muslin, often, outfitted, part, produced, rectangular, scene, stage, standard, surfaces, used, wall, windows, wooden | labels: technical, theatre, stagecraft
 noun en 1 1: butterflies | words: hesperiid, land, open, spread, various, wings | labels: entomology
 noun en 1 1:  | of: flat ride
 noun en 1 1: mirror | words: e, plane | labels: optics
@@ -1097,7 +1097,7 @@ sound en 0 /fleʃ/ | AU, NZ
 noun en 0 1: tissue | words: body, especially, fat, muscle, soft, soft tissue
 noun en 0 1: skin | words: animal, human
 noun en 0 1: arms , | words: bare, legs, torso | labels: by extension
-noun en 0 1: regarded; meat | words: animal, excluding, fish, food, sometimes, tissue
+noun en 0 1: tissue; meat | words: animal, excluding, fish, food, regarded, sometimes
 noun en 0 1: body | words: entity, human, physical
 noun en 0 1: body | words: being, contrasted, human, mortal, soul, spirit | labels: religion
 noun en 0 1: corrupting working | words: evil, man, principle | labels: religion
@@ -1145,7 +1145,7 @@ noun en 1 2: movement | words: air, ball, bounces, bowler, pitch, spinning, thro
 noun en 1 2: episode | words: dreaming, imaginative, thinking | labels: figurative
 noun en 1 1: surface | words: aids, item, purpose, s
 noun en 1 2: feathers | words: arrow, dart, even, feather, follow, help, path, used
-noun en 1 2: designed to | words: aerodynamic, aerodynamics, guide, projectile, s, surface, trajectory
+noun en 1 2: surface to | words: aerodynamic, aerodynamics, designed, guide, projectile, s, trajectory
 noun en 1 2: shaped | words: forming, material, screw, thread | labels: engineering
 noun en 1 1: thing | words: flies, moves
 noun en 1 2: unit | words: air, air force, comprising, crews, force, planes, ranked, squadron | labels: collective, military, air force
@@ -1264,11 +1264,11 @@ noun en 2 1: device to | words: buoyant, liquid, support, used, water
 noun en 2 1: mass; raft | words: board, boards, convey, conveyed, current, down, fasten, fastened, stream, timber, together
 noun en 2 1: board | words: float board
 noun en 2 1: similar to | words: rasp, tool, trade, trades, used, various
-noun en 2 1: trowel | words: concrete, finish, plaster, smooth, smoothing, sort, surface, surfaces, used
+noun en 2 1: sort of trowel | words: concrete, finish, plaster, smooth, smoothing, surface, surfaces, used
 noun en 2 1: trailer or | words: decorated, display, elaborate, elaborately, intended, pageant, parade, vehicle
 noun en 2 1: toy | words: floating, foam, made, pools, swimming, swimming pool, used
 noun en 2 1: small vehicle | words: deliveries, delivery, especially, local, milk, term, used | labels: British
-noun en 2 1: committed to | words: funds, not, paid, yet | labels: finance
+noun en 2 1: funds to | words: committed, not, paid, yet | labels: finance
 noun en 2 1: offering | words: company, exchange, followed, listing, member, members, normally, public, share, shares, stock, stock exchange, trust, unit | labels: finance, Australia, and other Commonwealth countries?
 noun en 2 1: cheques or | words: account, against, amount, bank, bank account, charge, charged, check, checks, cheque, clear, cleared, draft, drafts, not, total, write, yet | labels: banking
 noun en 2 1: premiums | words: not, out, paid, pay out, premium, take in, taken, yet | labels: insurance
@@ -1334,7 +1334,7 @@ noun en 1 1: movement | words: rising, tide
 noun en 1 1: smoothness or | words: continuity
 noun en 1 1: fluid | words: amount, movement, moves, rate
 noun en 1 1: pipe , | words: away, boiler, carrying, central, compare, fluid, liquid, plant, return
-noun en 1 1: characterized | words: concentration, enjoyment, focus, given, mental, state, task | labels: psychology
+noun en 1 1: state | words: characterized, concentration, enjoyment, focus, given, mental, task | labels: psychology
 noun en 1 1: emission | words: blood, menstruation
 noun en 1 1: skillfully rap along to | words: ability, beat | labels: rap, music, jargon
 noun en 1 1: sequence | words: action, perform, piece, software, steps, taken | labels: software
@@ -1484,7 +1484,7 @@ noun en 1 1: insect; characterized | words: also, called, diptera, except, havin
 noun en 1 1: especially , | words: common, diptera, families, family, housefly, include, insects, midge, midges, mosquito, mosquitoes, muscidae, such | labels: non-technical
 noun en 1 1: similar but | words: butterfly, closely, dragonfly, gallfly, insect, not, related, such
 noun en 1 1: lure | words: fishing, insect, lightweight, resemble, resembling | labels: fishing
-noun en 1 1: performed | words: also, arm, arms, chest, exercise, extended, flye, front, moving, sides | labels: weightlifting
+noun en 1 1: exercise | words: also, arm, arms, chest, extended, flye, front, moving, performed, sides | labels: weightlifting
 noun en 1 1: stroke | words: butterfly, butterfly stroke, flys, is, normally, plural | labels: swimming
 noun en 1 1: dance | words: 1960s, air, are, hands, popular, shake, simple | labels: preceded by definite article
 noun en 1 1: butterfly | words: combination, options | labels: finance
@@ -1509,7 +1509,7 @@ verb en 2 2: proceed | words: great, success | labels: intransitive, figurative,
 noun en 3 1: act | words: flying
 noun en 3 1: ball | words: fly ball | labels: baseball
 noun en 3 1:  | labels: American football | of: fly route
-noun en 3 1: canvas | words: covers, front, opening, piece, tent
+noun en 3 1: piece of canvas | words: covers, front, opening, tent
 noun en 3 1: strip | words: bootee, bootees, buttons, etc, front, hiding, material, pair, pants, sometimes, trousers, underpants, zippers | labels: often, in the plural, with the same meaning
 noun en 3 1: ladder | words: extendable, moving, portion
 noun en 3 2: free edge | words: flag
@@ -1724,8 +1724,8 @@ noun en 1 1: something | words: exerts, influence | labels: countable
 noun en 1 2: something | words: connotation, indirectness, influences, interacts, subtlety, system, time, underlying, underlyingness | labels: when in reference to that which it affects, countable
 noun en 1 1: will or; power; violence; coercion | words: against, compulsory, consent, exert, exerted | labels: uncountable
 noun en 1 2: violence , | words: compulsion, either, unlawful | labels: legal, uncountable
-noun en 1 1: organized | words: attack, attacking, command, constrain, constraining, control, controlling, especially, goal, group, military, particular, police, set, structure | labels: countable
-noun en 1 2: involved | words: engagement, group, large, military, organized | labels: countable
+noun en 1 1: group | words: attack, attacking, command, constrain, constraining, control, controlling, especially, goal, military, organized, particular, police, set, structure | labels: countable
+noun en 1 2: group | words: engagement, involved, large, military, organized | labels: countable
 noun en 1 2: personnel ,; broadly , | words: aircraft, altogether, collectively, including, military, more, police, ships, vehicles | labels: in the singular or plural, countable
 noun en 1 3:  | labels: usually with "the", in the singular or plural, countable | of: police force
 noun en 1 1: state | words: being, having, legal, legally, valid, weight | labels: legal, uncountable

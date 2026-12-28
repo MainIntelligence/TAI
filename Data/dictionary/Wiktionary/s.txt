@@ -65,7 +65,7 @@ sound en 0 /ˈsaːm.pəl/ | NZ
 sound en 0 [ˈsäːmpɯ] | NZ
 noun en 0 1: part; specimen | words: evidence, inspection, presented, quality, shown, snippet, taken, whole
 noun en 0 1: subset or | words: accurately, characteristic, characteristics, entire, generating, information, is, measurement, objective, observation, population, portion, questioning, reflects, select, selected, statistical, system, systematically | labels: statistics
-noun en 0 1: food | words: away, free, given, quantity, small, tasting, typically | labels: cooking
+noun en 0 1: quantity of food | words: away, free, given, small, tasting, typically | labels: cooking
 noun en 0 1: goods ,; typically | words: away, colour, determining, etc, free, given, piece, quality, small | labels: business
 noun en 0 1: borrowing | words: easily, moments, movies, music, phases, recognised, recording | labels: music
 verb en 0 1: to take or to test | words: samples | labels: transitive
@@ -329,7 +329,7 @@ sound en 0 /siːt/ |
 noun en 0 1: something | words: sat, upon
 noun en 0 2: place | words: sit
 noun en 0 2: chair or | words: designed, furniture, horizontal, portion, sitting
-noun en 0 2: furniture; place | words: bench, chair, improvised, made, piece, sitting, stool, such
+noun en 0 2: piece of furniture; place | words: bench, chair, improvised, made, sitting, stool, such
 noun en 0 3: seat | words: ejection, ejection seat | labels: aviation, military, slang
 noun en 0 2: part | words: buttock, buttocks, directly, individual, involved, object, sitting, usually
 noun en 0 2: part | words: buttocks, clothing, covering, pants, piece, trousers, usually
@@ -381,7 +381,7 @@ noun en 1 1: interval | words: accidental, adjacent, basic, diatonic, either, lo
 noun en 1 1: gear | words: engine, second gear
 noun en 1 1: base | words: second base | labels: baseball
 noun en 1 1: agent | words: arrangements, dispute, duel, honour, necessary, party, resolve, role, was
-noun en 1 1: appointed to | words: assist, cub, cub scout, scout, sixer | same: seconder
+noun en 1 1: Scout appointed to | words: assist, cub, cub scout, sixer | same: seconder
 noun en 1 1: degree | words: honours, honours degree, second-class | labels: informal
 noun en 1 1: second | words: actual, card, dealt, deck, instead, surreptitiously, top | labels: card games
 noun en 1 1: person | words: help, hired, major, match, player, preparation, tournament | labels: chess
@@ -390,7 +390,7 @@ verb en 1 1: follow; succeed | words: next, place
 verb en 1 1: climb | words: climber, lead | labels: climbing
 noun en 2 1: unit | words: 192, 631, 770, 9, absolute, absolute zero, caesium, caesium-133, commonly, corresponding, defined, defines, duration, ground, historically, hyperfine, international, levels, minute, more, periods, precisely, radiation, rest, sixtieth, state, system, temperature, time, transition
 noun en 2 1: unit | words: 3600, angle, arc, degree, equal, minute, one-sixtieth, part | same: arcsecond, second of arc
-noun en 2 1: time | words: amount, indeterminate, short | labels: informal | same: instant, jiffy, sec
+noun en 2 1: amount of time | words: indeterminate, short | labels: informal | same: instant, jiffy, sec
 verb en 3 1: transfer | words: alternative, employment, temporarily | labels: transitive, UK
 verb en 3 1: assist; to back | words: support | labels: transitive
 verb en 3 1: agree | words: 1, etymology, may, necessary, person, proposal, quorum, reach, two, usually | labels: transitive | partly: yes
@@ -581,7 +581,7 @@ sound en 0 /ˈsɛn.təns/ |
 sound en 0 [ˈsɛn.tn̩(t)s] | GA
 sound en 0 [ˈsɛn.ʔn̩(t)s] | GA
 noun en 0 1: order | words: convicted, crime, imposed, judicial, person, punishment
-noun en 0 1: imposed | words: convicted, crime, person, punishment
+noun en 0 1: punishment | words: convicted, crime, imposed, person
 noun en 0 1: series; in modern writing , when using , e; g; , Greek or | words: alphabets, beginning, capital, capital letter, complete, consisting, cyrillic, ending, even, full, full stop, grammatically, implied, is, latin, latin alphabet, letter, predicate, punctuation, stop, subject, typically, words | labels: grammar | kinds: syntagma, utterance
 noun en 0 1: formula | words: free, free variable, variables | labels: logic
 noun en 0 1: strings | words: can, formal, formal grammar, generated, given, grammar, set, string | labels: computing theory
@@ -819,12 +819,12 @@ adjective en 0 1: in position to function; ready
 sound en 0 /ˈsɛtɪŋ/ | 
 noun en 0 1: time; context; scenario | words: circumstance, is, picture, place, set, story, such
 noun en 0 1: act | words: senses, set, various
-noun en 0 1: metal | words: fixed, form, gem, is, jewelry, piece, precious, stone
+noun en 0 1: piece of metal | words: fixed, form, gem, is, jewelry, precious, stone
 noun en 0 1: level or | words: control, is, knob, placement, set
 noun en 0 1: act | words: does, game, mark, marking, position, setter
 noun en 0 1: hunting | words: setter
 noun en 0 1: something | words: inserted, set
-noun en 0 1: vocal or | words: choral, composed, music, particular, piece, set, set to music, words
+noun en 0 1: piece of vocal or | words: choral, composed, music, particular, set, set to music, words
 noun en 0 1: mounting; , for the stage | words: etc, play
 noun en 0 1: direction | words: current, wind
 verb en 0 1:  | with: room, time | of: set | form: ING
@@ -837,7 +837,7 @@ noun en 0 1: act | words: settle, settling
 noun en 0 1: state | words: being, settled
 noun en 0 1: colony; place | words: established, is, newly, region, settled
 noun en 0 1: community; place | words: city, hamlet, living, people, populated, such, together, town, village
-noun en 0 1: site; village | words: ancient, kind, live, people, simple, times, together, used, where | labels: archeology
+noun en 0 1: site; kind of village | words: ancient, live, people, simple, times, together, used, where | labels: archeology
 noun en 0 1: sinking; fractures or | words: building, caused, dislocations, gradual | labels: architecture
 noun en 0 1: delivery | words: agreed, buyer, contract, entered, goods, payment, previously, seller, trade, transaction | labels: finance
 noun en 0 1: disposition | words: act, granting, property | labels: legal
@@ -878,7 +878,7 @@ noun en 0 1: status or | words: condition
 noun en 0 1: condition | words: especially, health, muscular, personal
 noun en 0 1: representation | words: boundary, external, form, graphical, object, outline, s, surface
 noun en 0 1: form; formation
-noun en 0 1: defined | words: 2d, 3d, angles, existing, figure, geometric, lines, surfaces | labels: geometry
+noun en 0 1: figure | words: 2d, 3d, angles, defined, existing, geometric, lines, surfaces | labels: geometry
 noun en 0 1: rolled or; different | words: angle, bar, beam, cross, etc, hammered, having, iron, merchant, piece, section, such | labels: iron manufacture
 noun en 0 1: piece | words: been, completely, fitted, forged, form, has, nearly, receive, roughly, will | labels: iron manufacture
 noun en 0 1: die | words: loaded | labels: gambling
@@ -1012,7 +1012,7 @@ noun en 2 1: shoeshine | same: see shoeshine
 noun en 2 1: sunshine | same: see sunshine
 noun en 2 1: moonshine; drink | words: alcoholic, brew, brewed, illicitly | labels: slang | same: bathtub gin, bootleg, corn liquor, hooch, mountain dew, white lightning, coon-dick, coondick
 noun en 2 1: black person | labels: slang, derogatory, offensive, ethnic slur
-noun en 2 1: shininess | words: amount, ball, cricket, cricket ball, side | labels: cricket
+noun en 2 1: amount of shininess | words: ball, cricket, cricket ball, side | labels: cricket
 noun en 2 1: a liking; fancy | words: person | labels: slang | same: affinity, liking
 verb en 2 1: to cause to be smooth | words: polish, rubbing, shiny | labels: transitive | same: wax, buff, polish, furbish, burnish, smooth, smoothen
 verb en 2 1: polish | words: ball, clothing, cricket, cricket ball, one’s, saliva, using | labels: transitive, cricket
@@ -1023,7 +1023,7 @@ sound en 0 /ʃu/ | GA
 sound en 0 /ʃʉː/ | AU, NZ
 sound en 0 /ʃʉ/ | Scotland, NI
 noun en 0 1: covering; extend | words: ankle, boot, boots, bottom, composed, foot, generally, heel, leather, made, material, not, often, opposed, part, plastic, protective, shoes, softer, sole, synthetic, thick, thicker, upper | labels: footwear
-noun en 0 1: designed to; horseshoe | words: attached, foot, horse, means, metal, piece, protection, s
+noun en 0 1: piece of metal to; horseshoe | words: attached, designed, foot, horse, means, protection, s
 noun en 0 1: device | words: allowing, cards, decks, games, holding, more, multiple, played, playing, reducing, shuffle, shuffles, time | labels: card games
 noun en 0 1: something | words: brake, brake shoe, form, function, position, resembling, such
 noun en 0 2: band | words: bottom, fastened, iron, runner, ship, sleigh, slides, snow, steel, vehicle, wood
@@ -1052,7 +1052,7 @@ verb en 0 1:  | of: shoe | form: PRESENT
 sound en 0 /ʃuːp/ | 
 sound en 0 /ʃup/ | GA
 interjection en 2 1: used as scat word in song lyrics | words: lyric | labels: music
-noun en 4 1: image; amateur , | words: adobe, been, fauxtography, has, image-manipulation, impression, instance, manipulation, misleading, modified, modify, petty, photoshop, produce, similar, software, use | labels: Internet slang
+noun en 4 1: image; instance of amateur , | words: adobe, been, fauxtography, has, image-manipulation, impression, manipulation, misleading, modified, modify, petty, photoshop, produce, similar, software, use | labels: Internet slang
 verb en 4 1: digitally | words: alter, image
 = short
 sound en 0 /ʃɔːt/ | RP
@@ -1228,9 +1228,9 @@ noun en 1 1: line | words: descent, distinguished, parent, particular, relative,
 noun en 1 1: surface | words: instead, paper, sheet, used
 noun en 1 1: team | words: sports | labels: UK, Australia, Ireland
 noun en 1 1: group | words: dancers, morris, morris dancers, perform, together | labels: collective
-noun en 1 1: music; record , | words: especially, jazz, piece, recorded | labels: music
+noun en 1 1: piece of music; record , | words: especially, jazz, recorded | labels: music
 noun en 1 1: sidespin; english | labels: sports, billiards, snooker, pool
-noun en 1 1: faced | words: batter, batters, face, inning, particular, pitcher | labels: baseball
+noun en 1 1: batters | words: batter, face, faced, inning, particular, pitcher | labels: baseball
 noun en 1 1: monologue or | words: actor, audition, part, read, scene, written | labels: drama
 noun en 1 1: person | words: activity, anal, anal sex, engage, not, prefers, same-sex, sex, sexual | labels: LGBTQ, slang
 adjective en 1 1: being on left or right or toward left; lateral
@@ -1331,7 +1331,7 @@ verb en 0 1: display; stand | words: excellent, fine, out, qualities | labels: i
 verb en 0 1: to be capable of being; produce | words: certain, effect, sung | labels: ergative
 verb en 0 1: curse | words: aboriginal, culture, direct, influence, malign, person, supernatural, thing, usually | labels: AU
 noun en 0 1: act , | words: event, singing, song, songs
-noun en 0 1: likened to | words: human, singing, sound
+noun en 0 1: sound to | words: human, likened, singing
 topics Music, Singing
 = single
 sound en 0 /ˈsɪŋɡl̩/ | RP
@@ -1349,7 +1349,7 @@ noun en 0 1: one who | words: does, is, married, not, partner, romantic | opposi
 noun en 0 1: score | words: run | labels: cricket
 noun en 0 1: hit | words: advances, base, baseball, batter, first, where | labels: baseball
 noun en 0 1: tile | words: different, e, end, has, pip, pips, value | labels: dominoes
-noun en 0 1: valued | words: 1, bill | labels: US, informal
+noun en 0 1: bill | words: 1, valued | labels: US, informal
 noun en 0 1: ticket | words: one-way, one-way ticket | labels: UK
 noun en 0 1: score | words: awarded, ball, dead, end, end zone, exited, has, is, kicked, non-kicking, point, s, team, within, zone | labels: Canadian football | same: rouge
 noun en 0 1: game | words: player, side, tennis | labels: tennis, chiefly, in the plural
@@ -1405,7 +1405,7 @@ noun en 0 1: member of a order; devoted to; nun | words: active, especially, fem
 noun en 0 1: butterfly | words: adelpha, black, dark-colored, genus, habit, named, nun, nuns, resemblance, traditionally, wings, worn
 noun en 0 1: senior or | words: hospital, nurse, often, supervisory | labels: British | same: charge nurse
 noun en 0 1: woman | words: biological, bond, common, community, felt, gender, girl, is, ism, membership, organization, profession, race, religion, same, sex, through
-noun en 0 1: address to | words: form, woman | labels: informal | same: darling, dear, love, lady, miss, pet
+noun en 0 1: form of address to | words: woman | labels: informal | same: darling, dear, love, lady, miss, pet
 noun en 0 1: member of a community | words: church, etc, fellow, female, religious, trades, union
 noun en 0 1: entity | words: affectionate, has, non-hierarchical, relationship, special | labels: attributively | same: affiliate, affiliated
 noun en 0 1: node | words: data, data structure, parent, shares, structure | labels: comptheory
@@ -1480,8 +1480,8 @@ noun en 1 1: type | words: form, light-faced, thin, very | labels: printing
 noun en 1 1: minimum or | words: bare, essentials | labels: especially attributive
 noun en 1 1: network | words: leaf, veins | labels: botany
 noun en 1 1:  | labels: idiomatic | of: skeleton in the closet
-noun en 2 1: tobogganing | words: competitors, descend, down, face, first, head, lie, type | labels: sports, uncountable | same: skeleton tobogganing, skeleton sliding
-noun en 2 1: toboggan | words: form, sport, used | labels: countable
+noun en 2 1: type of tobogganing | words: competitors, descend, down, face, first, head, lie | labels: sports, uncountable | same: skeleton tobogganing, skeleton sliding
+noun en 2 1: form of toboggan | words: sport, used | labels: countable
 = sketch
 sound en 0 /ˈskɛt͡ʃ/ | RP, GA, [[w:Standard Canadian English Standard Canadian]]
 sound en 0 [ˈskɛt͡ʃ] | RP, GA, [[w:Standard Canadian English Standard Canadian]]
@@ -1562,12 +1562,12 @@ topics Vehicles
 sound en 0 /slɛd͡ʒ/ | 
 verb en 1 1: hit | words: sledgehammer
 noun en 2 1: drawn | words: animals, grass, ice, low, sled, snow, typically
-noun en 2 1: sled or | words: sleigh, type | labels: British
+noun en 2 1: type of sled or | words: sleigh | labels: British
 noun en 2 1: game; old sledge | words: all fours, card, card game, fours, old sledge, resembling, seven-up
 verb en 2 1: drag | words: draw
 verb en 2 1: ride | words: transport, travel
 verb en 3 1: verbally | words: abuse, considered, distract, insult, opponent, order, unsportsmanlike | labels: chiefly, cricket, Australian
-noun en 3 1: sledging | words: instance | labels: chiefly, cricket, Australian
+noun en 3 1: instance of sledging | labels: chiefly, cricket, Australian
 topics Card games, Vehicles, Hammers
 = sleep
 sound en 0 /sliːp/ | 
@@ -1602,8 +1602,8 @@ topics Linguistics
 sound en 0 /slaɪs/ | 
 noun en 0 1: that which is thin and broad
 noun en 0 1: thin , | words: broad, cut, off, piece | same: cutting, snippet
-noun en 0 1: anything | words: amount | labels: colloquial
-noun en 0 1: pizza , | words: circle, piece, sector, shaped
+noun en 0 1: amount of anything | labels: colloquial
+noun en 0 1: piece of pizza , | words: circle, sector, shaped
 noun en 0 1: consisting | words: filling, pastry, savoury, snack | labels: British
 noun en 0 1: broad , | words: piece, plaster, thin
 noun en 0 1: knife; also , | words: anything, blade, broad, fish, ink, paint, serving, spatula, spreading, taking, thin, up
@@ -2702,7 +2702,7 @@ sound en 0 /staː(ɹ)/ | AU
 noun en 0 1: natural and; planets , | words: astronomical, bright, dot, due, exclusion, includes, influence, is, night, now, planet, sense, sky, small, sometimes, technical, twilight, used, visible
 noun en 0 2: planet to; fate or | words: figuratively, influence, luck, s, thought | labels: astrology, typically in the plural
 noun en 0 1: ball; in strict technical usage , the Sun is | words: core, elements, enough, fusion, gravity, heavier, hydrogen, included, massive, ongoing, plasma, strong, very | labels: star
-noun en 0 1: derived | words: apparent, blurred, eyes, senses, shape, sky, streaks
+noun en 0 1: senses | words: apparent, blurred, derived, eyes, shape, sky, streaks
 noun en 0 2: shape | words: made, meeting, midpoint, shared, streaks
 noun en 0 3: asterisk or | words: celestial, comparable, e, g, inspired, symbol, ★, ☆, ✦, ✧, ✪, ✶, ✷, ⭐ | labels: printing
 noun en 0 3: topology; point | words: can, central, collision, collisions, computers, corruption, experiences, failure, free, individually, merging, multiple, network, network topology, occur, risk, single, single point of failure, switch, thus | labels: networking, figurative in origin
@@ -2734,7 +2734,7 @@ noun en 1 1: beginning | words: activity
 noun en 1 1: movement | words: involuntary, sudden
 noun en 1 1: point | words: beginning, board, board game, etc, game, race
 noun en 1 1: appearance; , from the beginning of the event | words: etc, game, horserace, sports
-noun en 1 1: young germinated | words: germinate, later, plant, pot, transplant, transplanted | labels: horticulture
+noun en 1 1: young plant | words: germinate, germinated, later, pot, transplant, transplanted | labels: horticulture
 noun en 1 1: advantage; start | words: else, head, head start, initial, somebody
 noun en 1 1:  | of: Start
 verb en 2 1: begin | words: commence, initiate | with: family, fresh, hare, running, afresh, are | labels: ergative
@@ -2837,7 +2837,7 @@ noun en 1 1: state; fixedness; stability; permanence | words: fixed
 noun en 1 1: station or | words: anchorage, fixed, vessels | labels: nautical
 noun en 1 1: restraint; prudence; moderation; caution | words: passion, sobriety, steadiness
 noun en 2 1: prop; support
-noun en 2 1: stiff , | words: clothing, material, piece, plastic, stiffen, such, used, whalebone
+noun en 2 1: piece of stiff , | words: clothing, material, plastic, stiffen, such, used, whalebone
 noun en 2 1: corset | labels: in the plural
 noun en 3 1: rope or | words: down, leading, mast, masthead, part, strong, supporting, vessel, wire | labels: nautical
 noun en 3 1:  | labels: nautical | of: gob rope
@@ -2850,7 +2850,7 @@ verb en 3 1: change | words: ship, stays, tack | labels: intransitive, nautical
 = steak
 sound en 0 /steɪk/ | 
 sound en 0 /stɛːk/ | Early Modern
-noun en 0 1: beefsteak; beef , | words: broil, broiled, broiling, cut, slice | kinds: cut
+noun en 0 1: beefsteak; slice of beef , | words: broil, broiled, broiling, cut | kinds: cut
 noun en 0 1: relatively , | words: animal, cut, etc, large, slab, slice, thick, vegetable | labels: by extension | same: plank
 noun en 0 1: cut | words: fish, grain, meat, perpendicular, slice, spine | kinds: cut
 verb en 0 1: cook | words: especially, fish
@@ -2889,7 +2889,7 @@ noun en 1 1: branch | words: family
 noun en 1 2: branch , | words: branches, cladistic, closely, family, group, is, located, more, outside, rank, related, same, taxon | labels: taxonomy
 noun en 1 1: advanced or; lookout | words: leading, position
 noun en 1 1: stalk | words: above-ground, anatomically, axis, below-ground, bulb, bulbs, certain, corm, corms, organ, organs, plant, rhizome, rhizomes, similar, such, technically, tuber, tubers, vascular | labels: botany
-noun en 1 1: member of a such; also , | words: analogy, feather, flower, individual, leaf, part, plant, shaft, slender, supporting
+noun en 1 1: member of a plant; also , | words: analogy, feather, flower, individual, leaf, part, shaft, slender, such, supporting
 noun en 1 1: part | words: certain, glass, man-made, narrow, objects, pipe, spoon, such, tobacco, wine, wine glass
 noun en 1 1: part; root; conjugations and | words: added, affix, affixes, conjugation, declension, declensions, derive, form, fundamental, has, inflection, inflections, main, may, more, often, stems, systematic, uninflected, word | labels: linguistics
 noun en 1 1: leg | words: person, s | labels: slang
@@ -2922,7 +2922,7 @@ noun en 1 1: part; ear , | words: against, digger, digging, digging stick, foot,
 noun en 1 1: button | words: foot, glass, joining, s, stem | labels: glassblowing
 noun en 1 1: part; stage; phase | words: distinct, process
 noun en 1 1: board | words: bus, off, passengers, running, running board, where
-noun en 1 1: passed | words: foot, movement, running, space, walking
+noun en 1 1: space | words: foot, movement, passed, running, walking
 noun en 1 1: small space or | words: distance
 noun en 1 1: print; footstep; footprint; track | words: foot
 noun en 1 1: gait; manner | words: walking
@@ -2952,7 +2952,7 @@ noun en 2 1: stepsibling | labels: colloquial
 topics Family members, Gaits
 = stick
 sound en 0 /stɪk/ | 
-noun en 1 1: wood | words: baton, elongated, example, material, piece, similar, typically, use, wand
+noun en 1 1: piece of wood | words: baton, elongated, example, material, similar, typically, use, wand
 noun en 1 2: branch; twig; branch | words: bush, small, thin, tree | same: branch, twig, rice, kindling, brush
 noun en 1 2: relatively , | words: long, piece, size, thin, wood
 noun en 1 2: board , | words: especially, inches, timber, two by four | labels: US | same: two by four
@@ -2981,7 +2981,7 @@ noun en 1 2: handgun | labels: slang
 noun en 1 2: clarinet | labels: jazz, slang | same: licorice stick, liquorice stick
 noun en 1 1: item | words: stick-like | labels: sports
 noun en 1 2: long implement to | words: ball, control, hockey, lacrosse, polo, puck, sports, thin, used | labels: sports, generically
-noun en 1 2: short carried | words: jockey, whip | labels: horse racing, sports
+noun en 1 2: short whip | words: carried, jockey | labels: horse racing, sports
 noun en 1 2: board | words: skateboard, snowboard, sports, such, surfboard, used | labels: boardsports, sports
 noun en 1 2: pole | words: bearing, flag, hole, marks, small | labels: golf, sports | same: pin, flagstick
 noun en 1 2: cue | words: billiards, etc, pool, snooker, used | labels: US, slang, uncountable, sports
@@ -3003,7 +3003,7 @@ verb en 1 1: cut | words: cope and stick, cope-and-stick, joint, member, piece, 
 verb en 1 1: furnish | words: set, sticks | labels: transitive
 verb en 1 1: hit
 verb en 1 1: measure | words: far, how, inserting, is, level, liquid, observing, tank, up, vessel, wet, withdrawing | labels: transitive | kinds: measure
-noun en 2 1: thrust; stab; sticking | words: instance, instrument, piercing, pointed, pricking | labels: countable
+noun en 2 1: thrust; stab; instance of sticking | words: instrument, piercing, pointed, pricking | labels: countable
 noun en 2 1: someone; g; blood or | words: draw, e, instance, iv, needle, piercing, start | labels: medicine, in particular
 noun en 2 1: person | words: blood, draw, is, iv, needle, piercing, start | labels: medicine, colloquial
 noun en 2 1: tendency to | words: remain, stickiness | labels: uncountable
@@ -3078,14 +3078,14 @@ noun en 1 2: stock | words: railroad, rolling, rolling stock
 noun en 1 2: stack | words: available, card game, cards, made, players, undealt | labels: cards, in a card game
 noun en 1 2: ranch animals; livestock | words: farm
 noun en 1 2: population | words: animal, available, captured, economic, especially, fish, given, type, use, wild
-noun en 1 1: raised; total | words: capital, company, held, individual, issue, share, shareholder, shares, through | labels: finance
+noun en 1 1: capital; total | words: company, held, individual, issue, raised, share, shareholder, shares, through | labels: finance
 noun en 1 2: price or | words: company, market, stock market, value | labels: finance
 noun en 1 2: share | words: company | labels: especially, US, finance
 noun en 1 2: measure | words: highly, how, institution, is, person, valued | labels: figurative, finance | same: reputation
-noun en 1 2: of security | words: are, marketed, similar, types | labels: finance
+noun en 1 2: types of of security | words: are, marketed, similar | labels: finance
 noun en 1 1: raw | words: are, feedstock, made, material, such, things
 noun en 1 2: broth | words: basis, bones, made, meat, originally, soup, stew, used, vegetables | labels: cooking, uncountable, countable
-noun en 1 2: paper | words: printing, type, used
+noun en 1 2: type of paper | words: printing, used
 noun en 1 2:  | of: film stock
 noun en 1 2: soap | words: coloured, is, perfumed, plain
 noun en 1 1: theater , | words: stock theater, summer, summer stock
@@ -3103,9 +3103,9 @@ noun en 1 2: tailstock | words: lathe
 noun en 1 1: bar , | words: rod, stick
 noun en 1 2: pole | words: ski, ski pole
 noun en 1 2: anchor , | words: bar, fluke, flukes, going, perpendicular, through | labels: nautical
-noun en 1 2: attached to | words: axle, helm, movement, rudder, transfers | labels: nautical
+noun en 1 2: axle to | words: attached, helm, movement, rudder, transfers | labels: nautical
 noun en 1 2: pipe | words: cylinder, ore, vertical | labels: geology
-noun en 1 1: neckwear | words: formal, now, official, type
+noun en 1 1: type of neckwear | words: formal, now, official
 noun en 1 2: necktie or | words: century, competitions, cravat, eighteenth, formal, horse, often, part, particularly, popular, riding, seen, today, wear, wide
 noun en 1 2: black worn | words: clerical, clerical collar, cloth, collar, piece
 noun en 1 1: bed; crib , | words: cot, cradle, infant, infants
@@ -3140,7 +3140,7 @@ sound en 0 /stɐʉ̯n/ | NZ, AU
 sound en 0 /ston/ | Scotland
 sound en 0 /stoːn/ | Wales, non-toe-tow
 noun en 1 1: substance; such substance | words: building, building material, can, earthen, especially, form, hard, material, regarded, rock, rocks | labels: uncountable, geology | same: rock
-noun en 1 1: such; block | words: material, pebble, piece, rock | labels: countable, geology
+noun en 1 1: piece of such; block | words: material, pebble, rock | labels: countable, geology
 noun en 1 1: gemstone , | words: diamond, especially, jewel
 noun en 1 1: unit; abbreviated | words: 14, 3503, cheese, commodities, equal, etc, formerly, kilogram, now, personal, pound, pounds, principally, st, used, various, weight, wool, ≈6 | labels: British
 noun en 1 1: part; consisting | words: central, drupe, drupes, endocarp, fruits, hard, layer, particularly, seed | labels: botany | same: pit, seed pit, pyrena, pyrene
@@ -3189,10 +3189,10 @@ verb en 1 1: quit | words: partaking, participation, use | with: heroin
 noun en 1 1: place | words: bus, buses, halt, let, marked, off, passenger, passengers, smaller, station, train, trains, tram, trams, usually, where
 noun en 1 1: action; interruption | words: stopping, travel
 noun en 1 1: that which stops , impedes , or obstructs; obstacle; impediment
-noun en 1 1: intended to | words: block, device, moving, object, path
+noun en 1 1: device to | words: block, intended, moving, object, path
 noun en 1 2: device ,; , for arresting or limiting motion , or | words: block, brought, determining, etc, part, pawl, piece, pin, position, shall | labels: engineering
 noun en 1 2: member , | words: against, door, fixed, formed, jamb, moulded, piece, plain, separate, shuts, window | labels: architecture
-noun en 1 1: consonant | words: air, blocked, glottis, is, lips, passage, sound, temporarily, tongue | labels: phonetics | same: plosive, occlusive
+noun en 1 1: sound | words: air, blocked, consonant, glottis, is, lips, passage, temporarily, tongue | labels: phonetics | same: plosive, occlusive
 noun en 1 1: symbol | words: clauses, colon, comma, full, full stop, particularly, pause, punctuation, purposes, representing, semicolon, separating, used
 noun en 1 1: knob or | words: air, flow, organ, pin, regulate, used | labels: music
 noun en 1 1: vent-holes | words: are, certain, instrument, notes, place, pressing, produced, stopping, stringed, stringed instrument, wind, wind instrument, wire | labels: music
@@ -3415,7 +3415,7 @@ noun en 0 1: delivery when | words: are, base, instead, leg, lifting, pitcher, p
 noun en 0 1: long reach | words: ball, base, baseman, catch, direction, first, foot, order, remaining, sooner | labels: baseball
 noun en 0 1: term | words: address, person, tall | labels: informal
 noun en 0 1: homestretch , | words: final, finish, leading, section, straight, track | labels: horse racing
-noun en 0 1: time | words: length
+noun en 0 1: length of time
 noun en 0 2: hours | words: compared, daylight, days, especially, evening, extended, said, shorter, springtime, winter | labels: Ireland
 noun en 0 2: period | words: beginning, deadline, playoffs, season, trade | labels: sports
 noun en 0 2: jail or | words: prison, term | labels: slang | same: stint
@@ -3498,7 +3498,7 @@ noun en 1 2: conditions and | words: collectively, contract, limitations | label
 noun en 1 2: sense , | words: controlling, emotion, etc, inner, memory | labels: figurative, countable, uncountable
 noun en 1 2: control; state | words: basketball, being, connected, game, sync, team | labels: basketball, figurative, countable, uncountable
 noun en 1 1: similar , | words: flexible, long, material, thin | labels: countable
-noun en 1 2: nylon or | words: comprising, head, lacrosse, lacrosse stick, length, material, mesh, pocket, racquet, stick, webbing | labels: sports, countable | same: stringbed
+noun en 1 2: length of nylon or | words: comprising, head, lacrosse, lacrosse stick, material, mesh, pocket, racquet, stick, webbing | labels: sports, countable | same: stringbed
 noun en 1 2: substance | words: fibrous, leguminous, pericarp, plant, plants, tough, unites, valve, valves | labels: botany, countable
 noun en 1 2: bowstring | labels: archery, countable
 noun en 1 3: sound | words: animal, bowstring, causes, jump, often, releasing, target | labels: usually used with jump, archery, countable
@@ -3507,7 +3507,7 @@ noun en 1 3: instrument | words: stringed, stringed instrument | labels: metonym
 noun en 1 3: instruments | words: bow, especially, orchestra, persons, played, playing, section, stringed, stringed instrument | labels: metonym, usually, in the plural, music, musical instrument, countable | same: string section
 noun en 1 2: handicap; used to | words: advantage, etc, form, game, golf, measure, player, providing, rope, s, string game, twine | labels: golf, countable
 noun en 1 1: thread or; line | words: are, arranged, close, cord, objects, orderly, similarly, strung, succession, things, together | labels: countable
-noun en 1 2: series; arranged; trend; sequence | words: etc, event, item, items, letters, line, sounds, words | labels: by extension, countable | same: sequence, series, succession
+noun en 1 2: series; items; trend; sequence | words: arranged, etc, event, item, letters, line, sounds, words | labels: by extension, countable | same: sequence, series, succession
 noun en 1 3: series | words: comprising, event, gunshot, gunshots, practical, practical shooting, sequence, shooting | labels: shooting, by extension, countable
 noun en 1 3: sequence | words: being, capable, character, characters, consecutively, entity, memory, ordered, processed, single, stored, text | labels: programming, by extension, countable
 noun en 1 3: citation | words: string citation | labels: law, by extension, countable
@@ -3519,7 +3519,7 @@ noun en 1 2: line | words: ball, being, cue, cue ball, knocked, must, off, out, 
 noun en 1 3: part | words: ball, billiards, bottom, can, closest, determined, end, game, is, onto, order, play, rail, shooting, testing | labels: countable, billiards, pool | same: lagging
 noun en 1 2: ramification | words: filamentous, metallic, small, vein | labels: countable, mining
 noun en 1 2: entity , | words: branch, main, object, one-dimensional, physics, string theory, string-like, study, theoretical, theoretical physics, theory, tiny | labels: countable, physics
-noun en 1 1: related to | words: acting, context, items, senses, specific, within | labels: countable
+noun en 1 1: senses to | words: acting, context, items, related, specific, within | labels: countable
 noun en 1 2: grouping | words: companies, etc, institutions | labels: loosely, countable
 noun en 1 2: in various games and competitions , a certain | words: etc, play, rounds, turns | labels: countable
 noun en 1 3: game | words: complete, frames | labels: bowling, countable | same: line
@@ -3528,7 +3528,7 @@ noun en 1 2: team or | words: are, backups, etc, first, likely, members, play, s
 noun en 1 2: group; group | words: horse, horses, kept, owner, purposes, racehorse, racehorses, stable, working | labels: collective, equestrian, countable
 noun en 1 2:  | labels: collective, slang, countable | of: stable
 noun en 1 2: group | words: animals, camels, ducks, flight, geese, generally, kind, laterally, line, moving, out, sequential, series, spread, taking | labels: collective, countable
-noun en 1 1: related to | words: planks, senses, strips | labels: countable
+noun en 1 1: senses to | words: planks, related, strips | labels: countable
 noun en 1 2: strip , | words: are, book, covers, held, leather, together | labels: countable
 noun en 1 2: steps | words: board, supporting | labels: carpentry, countable | same: stringer, stringboard, stringpiece
 noun en 1 2: an inside range of ceiling planks , corresponding | words: bolted, outside, sheer, strake | labels: shipbuilding, countable
@@ -3559,7 +3559,7 @@ noun en 1 2: the hitting; thereof; time | words: bell, clapper, clock, hammer, o
 noun en 1 2: act; also , | words: ball, done, hit, is, manner, try | labels: ball games
 noun en 1 3: action; shot | words: ball, bat, hitting | labels: cricket, ball games
 noun en 1 3: act; also , | words: ball, club, deduct, deducted, handicapping, hole, matchplay, player, result, s, score, shot, single, strike, striking, system | labels: golf, ball games
-noun en 1 3: awarded to | words: award, case, interference, obstruction, opponent, player, point | labels: squash, ball games
+noun en 1 3: point to | words: award, awarded, case, interference, obstruction, opponent, player | labels: squash, ball games
 noun en 1 3: the hitting; also , | words: arm, ball, impact, movement, produce, produces, racket | labels: tennis, ball games
 noun en 1 1: similar to | words: hitting, movement
 noun en 1 2: series | words: accomplish, accomplished, against, beat, beats, is, means, medium, movement, movements, resisting, through, upon
@@ -3572,7 +3572,7 @@ noun en 1 2: movement | words: length
 noun en 1 2: thrust | words: intercourse, penis, sexual, sexual intercourse
 noun en 1 2: hurt or | words: act, causing, death, divine, especially, punishment, see
 noun en 1 2: occurrence ,; blow , | words: calamity, damaging, especially, sudden
-noun en 1 2: work; specifically , | words: amount, business, large
+noun en 1 2: amount of work; specifically , | words: business, large
 noun en 1 2: powerful or; also ,; achievement , | words: accomplish, accomplished, do, effort, feat, is, produced, such, sudden
 noun en 1 2: movement; line or | words: chisel, implement, made, mark, paintbrush, pen, pencil, similar, single, such
 noun en 1 3: character | words: line, make up, making, up, written | labels: linguistics, calligraphy, typography
@@ -3605,7 +3605,7 @@ verb en 2 1: to give finely fluted | words: carve, carving, stone, surface, tool
 verb en 2 2: sharpen | words: against, cutting, hone, honing, instrument, knife, rub, rubbing, surface | labels: masonry
 verb en 2 2: soothe | words: also, flatter, indulge | labels: figuratively, masonry
 noun en 2 1: act; caress | words: along, direction, hand, lightly, move, object, one, s, surface, touch
-noun en 2 2: gesture; specifically; expressed to | words: analysis, assurance, desire, desires, encouragement, express, fulfil, fulfils, generally, give, need, person, positive, reaction, transactional, transactional analysis
+noun en 2 2: gesture; specifically; reaction to | words: analysis, assurance, desire, desires, encouragement, express, expressed, fulfil, fulfils, generally, give, need, person, positive, transactional, transactional analysis
 noun en 2 2: flattering or; done or | words: act, comment, do, etc, friendly, influence, make, person | labels: chiefly, US
 topics Diacritical marks, Punctuation marks
 = strong
@@ -3659,7 +3659,7 @@ noun en 0 1: whole | words: built, cohesive, distinct, parts, up | same: formati
 noun en 0 1: shape | words: solid, underlying | same: formation
 noun en 0 1: form or | words: organization, overall | same: makeup, configuration
 noun en 0 1: set | words: behaviour, defining, rules
-noun en 0 1: treated | words: data, pieces, unit | labels: computing
+noun en 0 1: pieces of data | words: treated, unit | labels: computing
 noun en 0 1: terrain or | words: attract, car, dead, fish, objects, submerged, such, tend, tree, underwater | labels: fishing, uncountable
 noun en 0 1: body | words: cohesive, outlook, party, political, political party, purpose, such
 noun en 0 1: along | words: collection, finitary, functions, relations, set | labels: logic
@@ -3775,7 +3775,7 @@ noun en 2 1: theme or | words: especially, fugue, main, melody | labels: music
 noun en 2 1: human ,; especially , | words: analyse, analysed, animal, being, clinical, clinical trial, etc, examine, examined, experiment, inanimate, is, object, scientific, studied, such, treat, treated, trial
 noun en 2 1: a being | words: consciousness, entity, experiences, has, relationship, subjective | labels: philosophy
 noun en 2 1: that of which something is stated | labels: logic
-noun en 2 1: isolated | words: equality, express, expressed, in terms of, isolate, side, terms, variable, variables | labels: math
+noun en 2 1: variable | words: equality, express, expressed, in terms of, isolate, isolated, side, terms, variables | labels: math
 verb en 3 1: to cause to undergo | words: especially, experience, is, particular, unpleasant, unwanted | labels: transitive, construed with to
 verb en 3 1: to make subordinate or subservient; subdue; subjugate | words: enslave | labels: transitive
 topics Feudalism, People
@@ -3783,7 +3783,7 @@ topics Feudalism, People
 sound en 0 /ˈsʌbstəns/ | US
 sound en 0 [ˈsʌbstənts] | US
 noun en 0 1: matter; material | words: physical | same: matter, stuff
-noun en 0 2: matter | words: characteristic, chemical, composition, constant, form, has, properties
+noun en 0 2: form of matter | words: characteristic, chemical, composition, constant, has, properties
 noun en 0 1: part; part | words: anything, essential, vital | same: crux, gist
 noun en 0 1: substantiality; solidity; firmness
 noun en 0 1: possessions; estate; property; resources | words: material
@@ -3837,8 +3837,8 @@ sound en 0 /ˈʃʊɡɚ/ |
 sound en 0 /ˈʃʉɡəɾ/ | Scotland
 sound en 0 /ˈʃʉɡəɻ/ | NI
 noun en 0 1: consisting | words: beet, cane, crystals, food, obtained, preservative, principally, small, sucrose, sugar beet, sugar cane, sweet, sweetener, used | labels: uncountable
-noun en 0 1: sugar | words: specific, variety | labels: countable
-noun en 0 1: various , | words: are, carbohydrate, carbohydrates, energy, organism, organisms, purposes, small, such, used, water-soluble | labels: countable, chemistry
+noun en 0 1: variety of sugar | words: specific | labels: countable
+noun en 0 1: any of various , | words: are, carbohydrate, carbohydrates, energy, organism, organisms, purposes, small, such, used, water-soluble | labels: countable, chemistry
 noun en 0 1: small serving | words: drink, substance, sweeten, teaspoon, typically, used | labels: countable
 noun en 0 1: bowl or | words: container
 noun en 0 1: term | words: endearment | labels: countable
@@ -3860,7 +3860,7 @@ sound en 0 /sʌm/ |
 sound en 0 /sʊm/ | Northern England
 noun en 1 1: quantity | words: addition, aggregation, obtained | same: sum total, total, totality
 noun en 1 1: computation , | words: addition, arithmetic, especially, exercise, limited, necessarily, not, posed, student | labels: often plural | same: calculation, computation
-noun en 1 1: money | words: quantity | same: amount, quantity of money, sum of money
+noun en 1 1: quantity of money | same: amount, quantity of money, sum of money
 noun en 1 1: summary; points or; substance | words: principal, thoughts, together, viewed | same: compendium, summation
 noun en 1 1: idea; gist | words: central, point
 verb en 1 1: add | words: together | labels: transitive
@@ -3932,7 +3932,7 @@ verb en 1 1: serve; to take place of | words: instead | labels: transitive
 verb en 1 1: act | words: substitute | labels: intransitive
 verb en 1 1: fill; serve; occupy; to have possession of | words: office, place, substitute, temporarily, vacant | with: pulpit | labels: transitive
 noun en 1 1: act | words: supplying | labels: uncountable
-noun en 1 1: something | words: amount, supplied | labels: countable
+noun en 1 1: amount of something | words: supplied | labels: countable
 noun en 1 1: force; itself | words: able, amount, available, bought, causes, currently, given, good, is, market, market force, measure, measured, point, price, price point, sell, seller, sellers, service, willing | labels: economics | opposite: demand
 noun en 1 1: provisions | words: provision | labels: in the plural
 noun en 1 1: provided , | words: amount, annual, congress, expenditures, meet, money, national, parliament, provide | labels: mostly, in the plural
