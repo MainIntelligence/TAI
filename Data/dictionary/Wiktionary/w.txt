@@ -12,6 +12,36 @@ verb en 1 1: insert | words: force
 verb en 1 1: stuff | words: cotton, line, soft, substance, wadding | last: 1871
 noun en 2 1: black oxide or | words: deposits, hydroxide, manganese, mineral, ore, oxidized, rich, rock, various, zone | labels: mineralogy
 topics Money
+= wagon
+sound en 0 /ˈwæɡən/ | RP, GA
+sound en 0 [ˈwæɡən] | RP, GA
+sound en 0 [ˈwæɡn̩] | RP, GA
+sound en 0 /ˈwaɡən/ | SSB, Northern England, Scotland, Wales
+sound en 0 [ˈwaɡən] | SSB, Northern England, Scotland, Wales
+sound en 0 [ˈwaɡn̩] | SSB, Northern England, Scotland, Wales
+sound en 0 /ˈwæːɡən/ | AU, [[w:bad-lad split bad-lad split]]
+sound en 0 [ˈwæːɡən] | AU, [[w:bad-lad split bad-lad split]]
+sound en 0 [ˈwæːɡn̩] | AU, [[w:bad-lad split bad-lad split]]
+sound en 0 /ˈwɛɡən/ | NZ
+sound en 0 [ˈwɛɡən] | NZ
+sound en 0 [ˈwɛɡn̩] | NZ
+sound en 0 /ˈweɪɡən/ | Upper Midwestern US, Pacific Northwest, CA
+sound en 0 [ˈweɪ̯ɡən] | Upper Midwestern US, Pacific Northwest, CA
+sound en 0 [ˈweɪ̯ɡn̩] | Upper Midwestern US, Pacific Northwest, CA
+noun en 0 1: vehicle to | words: carry, designed, four, four-wheeled, goods, heavier, horse-drawn, normally, people, sometimes, wheeled | last: 2000
+noun en 0 1: abbreviation; toy | words: 1, attached, child, front, handle, long, pull, pulled, ride, riding, s, same, sense, steer, steered, structure | last: 2000
+noun en 0 1: cart | words: shopping, shopping cart | labels: US, chiefly, New England
+noun en 0 1: vehicle to | words: designed, goods, people, railway, transport | labels: rail | same: railroad car, car, railway wagon, railway carriage, carriage, railtruck, truck, coach | kinds: rolling stock | last: 1918
+noun en 0 1:  | of: dinner wagon | last: 2000
+noun en 0 1:  | labels: slang | of: paddy wagon | last: 2000
+noun en 0 1:  | words: light, truck, van | labels: chiefly, Australia, US, Canada, informal, occasionally, loosely | of: station wagon | same: estate | last: 2000
+noun en 0 1: term | words: abuse | labels: Ireland, slang, derogatory
+noun en 0 2: woman; bitch; cow | words: obnoxious | labels: by extension, Ireland, slang, derogatory | last: 1998
+noun en 0 1: kind of prefix | words: bruijn, de, de bruijn notation, notation, used | labels: math
+noun en 0 1: buttocks | words: buttock | labels: slang
+verb en 0 1: load; transport | words: means, preparation, transportation | labels: transitive, chiefly, US | last: 1998
+verb en 0 1: travel | labels: intransitive, chiefly, US | last: 1975
+topics Toys, Vehicles, Female people
 = wait
 sound en 0 /weɪt/ | 
 sound en 0 /weɪt/ | GA
@@ -207,6 +237,47 @@ verb en 2 1: prepopulate | words: are, cache, contents, ready, user, users | lab
 verb en 2 1: send | words: domain, electronic, electronic mail, improve, mail, reputation, sending | labels: internet, transitive | same: warm up
 noun en 2 1: act; heating | words: being, heat, state, warmed, warming | labels: colloquial
 topics Temperature, Personality
+= wasp
+sound en 0 /wɒsp/ | RP
+sound en 0 /wɑsp/ | GA
+sound en 0 /waps/ | AAVE
+sound en 0 /wæsp/ | obsolete
+noun en 1 1: of insect | words: flying, hornet, resembling, stinging, types
+noun en 1 1: members of of suborder , | words: ant, anthophila, ants, apocrita, bee, bees, clade, excepting, family, formicidae | labels: entomology
+noun en 1 2: any of the family | words: members, vespidae | labels: entomology
+noun en 1 1: person | words: angry, behaves, hence, insolent, waspish, waspishly, way
+verb en 1 1: move; buzz | labels: transitive
+noun en 2 1:  | of: WASP | last: 2000
+topics Hymenopterans
+= waste
+sound en 0 /ˈweɪ̯st/ | 
+sound en 0 [ˈweɪ̯st] | 
+noun en 1 1: excess; garbage; rubbish | words: by-product, by-products, damaged, material, product, unsaleable, useless | last: 2000
+noun en 1 1: excrement or | words: urine
+noun en 1 1: wasteland; region; wilderness or | words: desert, desolate, uninhabited | last: 1992
+noun en 1 1: place | words: been, destroy, destroyed, has, laid, lay waste
+noun en 1 1: large tract | words: land, uncultivated
+noun en 1 1: expanse | words: vast, water
+noun en 1 1: disused or | words: disuse, mine, part
+noun en 1 1: action or; consumption or | words: extravagant, ineffectual, progress, use, wasting | last: 2000
+noun en 1 1: large abundance | words: being, specifically, used
+noun en 1 1: loss or | words: decay, gradual
+noun en 1 1: decaying; atrophy; wasting | words: away, body, decay, disease, wasting away
+noun en 1 1: cause | words: action, against, brought, cause of action, character, current, degrade, degrading, either, future, future interest, intentionally, interest, may, neglect, owner, prevent, property, through, value | labels: legal
+noun en 1 1: derived | words: carried, chemical, erosion, land, material, mechanical, sea, stream, streams | labels: geology
+adjective en 1 1: useless and contemptible | labels: MTE, slang, derogatory | last: 2000
+adjective en 2 1: barren; desert; empty | last: 2000
+adjective en 2 1: rejected as being defective; eliminated as being worthless; produced in excess | words: eliminate | last: 2000
+adjective en 2 1: superfluous; needless
+adjective en 2 1: dismal; gloomy; cheerless
+adjective en 2 1: unfortunate; disappointing
+verb en 3 1: devastate; destroy | with: breath, time, want | labels: transitive | last: 1586
+verb en 3 1: squander (money); spend (time); dissipate | words: idly, resources, uselessly | with: breath, time, want | labels: transitive | same: devour | last: 2000
+verb en 3 1: kill; murder | with: breath, time, want | labels: transitive, slang
+verb en 3 1: wear; impair; deteriorate; diminish | words: constant, consume, degrees, gradually, loss, out, spend, up, use, use up, wear away, wear out | with: breath, time, want | labels: transitive | same: devour
+verb en 3 1: gradually | words: frail, lose, weaken, weight | with: breath, time, want | labels: intransitive
+verb en 3 1: to be diminished; lose | words: bulk, etc, gradually, strength, substance, value | with: breath, time, want | labels: intransitive
+verb en 3 1: damage | words: allowing, buildings, decay, estate, etc, fall, fences, impair, injure, voluntarily | with: breath, time, want | labels: law
 = watch
 sound en 0 /ˈwɒt͡ʃ/ | RP
 sound en 0 /ˈwɔt͡ʃ/ | SSB, Scotland, Aus
@@ -315,6 +386,60 @@ topics Water
 = waterfowl
 noun en 0 1: birds; family | words: anatidae, duck, ducks, especially, goose, non-flying, spend, such, swan, swans, time, water | kinds: fowl, bird, animal, organism, species
 topics Birds
+= wave
+sound en 0 /weɪv/ | RP, GA
+sound en 0 /wɛjv/ | SSB
+sound en 0 /wæɪv/ | AU, NZ
+sound en 0 /wev/ | Scotland
+sound en 0 [weːv] | Scotland
+sound en 0 /weːv/ | Wales, non-pane-pain
+verb en 1 1: move | words: back, forth, loosely, repeatedly, somewhat | labels: intransitive | last: 2000
+verb en 1 1: move | words: back, departure, forth, generally, greeting, hand, s, shoulders | with: airy, hand | labels: intransitive
+verb en 1 1: call; signify; beckon; signal | words: attention, command, direction, hand, indicate, motion, waving | labels: transitive, metonymic
+verb en 1 1: to have undulating or | words: form, wavy | labels: intransitive
+verb en 1 1: raise; to give undulating form | words: inequalities, surface | labels: transitive
+verb en 1 1: style | words: hair, produce, texture, wavy | labels: transitive
+verb en 1 1: swing | words: miss, pitch | with: jones, waves, strike | labels: intransitive, baseball
+verb en 1 1: to cause to move back | words: forth, repeatedly | labels: transitive
+verb en 1 1: signal | words: movement, waving | labels: transitive, metonymic
+verb en 1 1: move; waft | words: floating | labels: intransitive, ergative
+noun en 2 1: disturbance; undulation | words: body, level, liquid, moving | last: 2000
+noun en 2 1: ocean | labels: poetic | last: 2000
+noun en 2 1: disturbance | words: energy, field, level, moving | labels: physics | last: 2000
+noun en 2 1: shape | words: alternatingly, curves, directions, opposite
+noun en 2 1: species of moths | words: geometrid, markings, sterrhinae, subfamily, wavy, wings
+noun en 2 1: movement , | words: back-and-forth, hands, loose
+noun en 2 1: sudden , | words: temporary, uptick | labels: figurative | same: rush | last: 2000
+noun en 2 1: series | words: fulfilled, interval, order, orders, part, picking, planned, short, time, wave picking | labels: logistics
+noun en 2 1: movement or | words: culture, popular, popular culture, trend | labels: figurative
+noun en 2 1: swarms | words: attack, certain, enemies, games, player, sent, successive | labels: video games, by extension | last: 2000
+noun en 2 1: activity | words: crowd, going, group, imitating, parts, people, sit, stand, stretch, successive, then, through, upward, water, where | labels: usually "the wave"
+verb en 2 1: generate | last: 2000
+verb en 3 1:  | of: waive
+topics Geometrid moths, Water
+= wax
+sound en 0 /waks/ | UK
+sound en 0 /wæks/ | US, AU
+sound en 0 /wɛks/ | NZ
+sound en 0 /wɛks/ | 
+noun en 1 1: semisolid substance; hydrocarbons , | words: alcohol, alcohols, ester, esters, hydrocarbon, long-chain, normally, oily, solid, water-resistant
+noun en 1 1: beeswax | words: bee, bees, secreted | labels: by ellipsis
+noun en 1 1: earwax | words: ear, ears, secreted | labels: by ellipsis | same: cerumen
+noun en 1 1: wax , | words: containing, polish, preparation, used | same: polish
+noun en 1 1: format | words: music, phonograph, record | labels: uncountable, music, informal | same: vinyl, record | last: 1943
+noun en 1 1: drugs; oil | words: butane, class, hash, hash oil, ingredients, main, weed | labels: US, slang
+adjective en 1 1: made of wax
+verb en 1 1: coat | words: material, similar | with: waxed, silk | labels: transitive
+verb en 1 1: form | words: maple, maple syrup, syrup, thick | labels: intransitive | last: 1932
+verb en 2 1: apply (car apple) | words: floor, shiny, shoe, such, usually | labels: transitive | same: buff, shine, polish, furbish, burnish
+verb en 2 1: remove (part body) | words: away, coating, film, hair, is, pulled, roots, sharply, skin, then | labels: transitive
+verb en 2 1: defeat | words: utterly | labels: transitive, informal | last: 2000
+verb en 2 1: kill | words: especially, murder, person | labels: transitive, slang | same: bump off, knock off, whack | last: 2000
+verb en 3 1: greaten | labels: intransitive, literary | opposite: wane | last: 1922
+verb en 3 1: increasingly | words: assume, characteristic, specified | with: poetic, wode, eloquent | labels: intransitive, copulative, literary | last: 1900
+verb en 3 1: appear | words: full, full moon, larger, moon, new, new moon, night, progression | labels: intransitive, of the moon
+verb en 3 1: move | words: high, high tide, low, low tide, tide | labels: intransitive, of the tide
+topics Hair
 = way
 sound en 0 /weɪ/ | GA, RP
 sound en 0 /wɛj/ | SSB
@@ -466,6 +591,21 @@ adjective en 0 1: resembling web
 adjective en 0 1: of feather or part of feather having vane | last: 1869
 adjective en 0 1: connected to World Wide Web | words: world wide web
 verb en 0 1:  | of: web | form: PAST, PARTICIPLE
+= weed
+sound en 0 /wiːd/ | 
+noun en 1 1: plant | words: growing, is, place, time, unwanted, where | labels: countable | last: 1993
+noun en 1 1:  | of: duckweed
+noun en 1 1: drug or | words: flowers, leaves, made, plant
+noun en 1 2: cannabis | labels: uncountable, informal, originally, slang | last: 2000
+noun en 1 2: tobacco | words: the | labels: with, the, uncountable, colloquial
+noun en 1 1: horse , | words: breed, is, therefore, unfit, weak | labels: countable
+noun en 1 1: person; one who | words: has, little, physical, puny, strength | labels: countable, British, informal
+noun en 1 1: something; anything | words: troublesome, unprofitable, useless | labels: countable, figuratively
+verb en 2 1: remove | words: area, cultivated, especially, grass, unwanted, vegetation | with: weeded, flower | labels: transitive | last: 1764
+verb en 2 1: pilfer | words: best, collection, items | labels: figurative, transitive
+verb en 2 1: systematically | words: based, collection, criteria, library, materials, remove, set | labels: library science, transitive
+verb en 5 1:  | of: wee | form: PAST, PARTICIPLE
+topics Plants, Marijuana, People
 = week
 sound en 0 /wiːk/ | 
 sound en 0 [ˈwɪi̯k] | 
@@ -536,6 +676,14 @@ noun en 2 1: region | words: contains, interface, tab, tabs | labels: GUI | last
 verb en 3 1: issue; flow; spring | words: earth, forth, water | labels: intransitive | last: 1824
 verb en 3 1: to have something seep out | words: surface | with: eyes, welled | labels: intransitive
 topics Tetris
+= western
+sound en 0 /ˈwɛstɚn/ | GA
+sound en 0 /ˈwɛstən/ | RP
+adjective en 0 1: of facing situated in or related to west
+adjective en 0 1: of wind blowing from west; westerly | words: blow
+adjective en 0 1: occidental | last: 2000
+noun en 0 1: film , | words: 1850–1910, agriculture, american, c, conflict, dramatic, farmer, farmers, focusing, historic, indians, industry, lawman, lawmen, mining, mississippi, outlaw, outlaws, railroad, railroads, rancher, ranchers, river, set, west, white, whites, work | labels: cinema | same: horse opera, oater | partly: yes
+topics Genres
 = wet
 sound en 0 /wɛt/ | RP, GA, CA, Scotland, Wales, Ireland
 sound en 0 /wet/ | AU
@@ -577,6 +725,87 @@ verb en 0 1: form | words: bond, intermetallic, metal, solder, substrate | label
 verb en 0 1: celebrate | words: alcohol, drinking | with: baby’s, head | labels: transitive, informal | last: 1826
 verb en 0 1:  | of: whet
 topics Liquids, Sex
+= wetland
+noun en 0 1: land | words: areas, covered, is, marsh, marshy, mostly, occasional, soggy, water | labels: usually, in the plural | same: waterland | kinds: habitat, place, site, location
+topics Bodies of water, Landforms, Places, Water, Wetlands
+= whale
+sound en 0 /ˈweɪl/ | RP, GA
+sound en 0 /ˈwɛj(ə)l/ | SSB
+sound en 0 /ˈwæɪl/ | AU, NZ
+sound en 0 /ˈweːl/ | Wales, non-pane-pain
+sound en 0 /ˈʍel/ | Scotland, non-wine-whine
+sound en 0 /ˈʍeːl/ | Ireland, non-wine-whine
+noun en 1 1: large cetacean , | words: dolphin, dolphins, exclusion, porpoise, porpoises, usually | kinds: whale, cetacean, marine mammal, mammal, vertebrate, animal, organism, creature | last: 2000
+noun en 1 1: species of of Cetacea , | words: dolphins, including, porpoises | labels: loosely | same: cetacean | kinds: marine mammal, mammal, vertebrate, animal, organism, creature | last: 2000
+noun en 1 1: something | words: is, large, very | labels: figuratively | last: 1947
+noun en 1 1: something | words: excellent, is | labels: figuratively, as "whale of a ___" | last: 2000
+noun en 1 1: gambler | words: amounts, large, money, routinely, wager, wagers | labels: gambling, metaphorically | same: high roller | last: 2000
+noun en 1 1: investor | words: amounts, deals, large, money, very | labels: finance, metaphorically, informal | last: 2000
+noun en 1 1: person | words: amounts, are, large, marketed, money, spends, things | labels: marketing, metaphorically | last: 2000
+noun en 1 1: person | words: overweight, usually, woman | labels: metaphorically, colloquial, pejorative | last: 1983
+verb en 1 1: hunt | words: whales | labels: intransitive
+verb en 2 1: thrash | words: beat, flog, soundly, vigorously | labels: slang, transitive | last: 2000
+topics Whales, Whaling
+= whaler
+sound en 0 /ˈweɪlə/ | RP
+sound en 0 /ˈweɪlɚ/ | 
+sound en 0 /ˈhweɪlɚ/ | 
+sound en 0 /ˈhweɪlə/ | 
+noun en 0 1: one who; person | words: employed, hunts, industry, whale, whales, whaling | kinds: worker, person | last: 2000
+noun en 0 1: vessel | words: hunting, seagoing, used, whales | labels: nautical | kinds: watercraft, vessel, vessel, vehicle | last: 2000
+noun en 0 1: one who | words: beats, flogs, whale, whales
+noun en 0 1: person | words: large, strong | labels: slang
+noun en 0 1: something | words: great, size, unusually, whacker, whopper | labels: slang
+noun en 0 1: shark; shark | words: carcharhinidae, family, requiem, requiem shark | labels: Australia | last: 2000
+noun en 0 1: beard | words: shenandoah, shenandoah beard
+topics Carcharhiniform sharks, Occupations, People, Watercraft, Whaling
+= wheat
+sound en 0 /ˈwiːt/ | wine-whine
+sound en 0 [ˈwɪi̯t] | wine-whine
+sound en 0 /ˈhwiːt/ | non-wine-whine
+sound en 0 [ˈʍɪi̯t] | non-wine-whine
+sound en 0 [ˈw̥ɪi̯t] | non-wine-whine
+noun en 0 1: grasses | words: are, cereal, genus, grain, grown, triticum, widely | labels: uncountable, countable | same: triticum
+noun en 0 1: grain | words: bakery, flour, foodstuff, mainly, plants, used | labels: uncountable, countable | last: 1790
+noun en 0 1: brown color | words: light | labels: uncountable
+noun en 0 1:  | labels: uncountable | of: wheat bread | kinds: bread, food
+adjective en 0 1: wheaten of light brown color like of wheat
+topics Browns, Grains, Hordeeae tribe grasses
+= wheel
+sound en 0 /ˈwiːl/ | wine-whine
+sound en 0 [ˈwɪi̯l] | wine-whine
+sound en 0 /ˈhwiːl/ | non-wine-whine
+sound en 0 [ˈʍɪi̯l] | non-wine-whine
+noun en 0 1: capable | words: axis, circular, device, facilitating, labour, machines, movement, performing, rotating, transportation
+noun en 0 2: wheel and | words: control, implied, steering, steering wheel, vehicle | labels: informal, with "the"
+noun en 0 2: instrument to | words: attached, is, rudder, steer, steered, vessel | labels: nautical
+noun en 0 2: wheel | words: spinning, spinning wheel
+noun en 0 2: wheel | words: potter, potter's wheel, s | last: 1878
+noun en 0 1: wheel , | words: breaking, breaking wheel, instrument, old, torture
+noun en 0 1: person; big wheel | words: big wheel, deal, great, influence, power | labels: slang
+noun en 0 1: straight; ace-2-3-4-5 | words: lowest, poker | labels: poker slang
+noun en 0 1: hand; ace-2-3-4-5 or | words: 2-3-4-5-7, best, depending, either, high-low, low, lowball, poker, split, variant | labels: poker slang
+noun en 0 1: wheelrim | labels: automotive
+noun en 0 1: portion of cheese | words: round
+noun en 0 1: firework | words: catherine, catherine wheel
+noun en 0 1: turn or; rotation; compass | words: revolution | last: 1873
+noun en 0 1: recurring or | words: course, cyclical, events | labels: figurative
+noun en 0 1: control | words: ability, course, events, steer | labels: figurative | last: 2000
+noun en 0 1: maneuver | words: change, curving, does, fashion, left, marcher, marchers, marching, not, order, right, turn
+noun en 0 1: type of algebra | words: always, defined, division, is, meaningful, particular, where | labels: math
+noun en 0 1: return to | words: end, peculiar, rhythm, stanza | labels: prosody
+noun en 0 1: in the Python programming language , a zip; whl | words: containing, extension, file, package, zip file | labels: programming
+verb en 0 1: roll | words: along, wheels | labels: transitive | last: 1959
+verb en 0 1: transport | words: mechanism, such, using, wheelchair, wheeled | labels: transitive | last: 1924
+verb en 0 1: to make circular movement | labels: intransitive
+verb en 0 1: move | words: easily, smoothly, wheels | labels: intransitive
+verb en 0 1: change | words: around, direction, pivot, quickly, turn, wheel around, whirl | labels: intransitive | last: 1922
+verb en 0 1: to cause to change direction | words: quickly, turn | labels: transitive | last: 1931
+verb en 0 1: travel | words: air, around, circles, large, particularly | with: vulture, wheeled | labels: intransitive | last: 2000
+verb en 0 1: to put into rotatory; to cause to turn or; to make or perform in | words: circle, motion, revolve | labels: transitive | last: 1873
+verb en 0 1: reload; play | words: track, wheel-up | labels: intransitive, grime music
+verb en 0 1: execute (person) | words: breaking, breaking wheel, using | labels: transitive
+topics Pyrotechnics, Ship parts, Simple machines, Torture
 = where
 sound en 0 /ˈwɛə/ | wine-whine
 sound en 0 [ˈwɛə] | wine-whine
@@ -764,6 +993,8 @@ adverb en 0 1: away from or to side of given goal
 adverb en 0 1: so as to leave or have great space; so as to form large opening | words: sides
 noun en 0 1: ball; signal; run to | words: added, arm, batsman, batting, deem, deems, extra, far, passes, s, score, side, umpire, unplayable, used | labels: cricket
 topics Size
+= wide-angle
+adjective en 0 1: of or pertaining to short focal length lens; of or pertaining to image produced with such | words: 70°, angle, focal length, greater, has, view | labels: cinematography, photography
 = wife
 sound en 0 /waɪf/ | RP, GA
 sound en 0 [wɐɪf] | CA
@@ -1196,6 +1427,30 @@ sound en 0 /ˈwɵdn̩/ | SSB
 sound en 0 /ˈwʉdn̩/ | Scotland, NI
 adjective en 0 1: made of wood | last: 2000
 adjective en 0 1: as if made of wood; moving awkwardly or speaking with dull lack of | words: emotion | labels: figuratively
+= woody
+sound en 0 /ˈwʊdi/ | 
+adjective en 1 1: covered in woods; wooded | words: cover | same: sylvan, woodsy | last: 1768
+adjective en 1 1: consisting of wood; resembling wood in appearance or texture
+adjective en 1 1: non-herbaceous | words: herbaceous, non | labels: botany
+adjective en 1 1: lignified | words: lignin | labels: botany
+noun en 2 1: wall | words: board, board climbing, climbing, climbing wall, compact, used, wooden | labels: climbing, slang | last: 2000
+noun en 2 1: penis | words: erect | labels: slang, vulgar
+= wool
+sound en 0 /wʊl/ | RP
+sound en 0 /wʊl/ | 
+sound en 0 [wʊ̠ɫ] | 
+sound en 0 [wəl] | 
+sound en 0 [wul] | 
+sound en 0 /wʉl/ | Scotland, Northern Ireland
+noun en 0 1: hair | words: llama, ruminant, ruminants, sheep | last: 2000
+noun en 0 1: cloth or | words: hair, made, such, yarn | last: 2000
+noun en 0 1: anything | words: fibrous, s, sheep, texture | last: 1975
+noun en 0 1: white color | words: dingy, inspired, natural, shade | labels: by extension
+noun en 0 1: fiber | words: certain, fine, fir, firs, leaf, obtained, pine, pines, such, tree
+noun en 0 1: yarn , | words: fibers, including, made, synthetic | labels: British, NZ
+noun en 0 1: woolly; resident; see | words: also, back, helens, liverpool, outside, satellite, st, such, town, warrington, woolly back, yonner | labels: Scouse, derogatory
+noun en 0 1: cigarette or | words: cigar, cocaine, crack, crack cocaine, laced, marijuana | labels: slang | same: wooler, woolie | last: 2000
+topics Colors, Whites, Fabrics, Fibers, Hair
 = woolly
 sound en 0 /ˈwʊli/ | 
 adjective en 1 1: made of wool | last: 1995
@@ -1358,6 +1613,35 @@ noun en 0 1: great amount | words: a lot, lot | labels: informal
 verb en 0 1: consider; consider | words: cause, compare, considered, distinction, distinctions, focus, focusing, global, globalize, making, national, perspective, rather, whole | labels: transitive | last: 2000
 verb en 0 1: to make real; to make worldly | labels: transitive
 topics Collectives
+= worm
+sound en 0 /wɜːm/ | RP
+sound en 0 /wɝm/ | 
+noun en 0 1: invertebrates; true worm | words: annelida, generally, invertebrate, phylum, true worm, tubular
+noun en 0 1: loosely ,; see; worms | words: acorn, acorn worm, annelid, annelids, appendix, closely, english, flatworm, flatworms, invertebrates, more, not, related, resembling, roundworm, roundworms, such, tubular, various, velvet, velvet worm
+noun en 0 1: contemptible or | words: being, devious | last: 1779
+noun en 0 1: program | words: code, copying, differing, executable, files, insert, inserting, network, propagate, propagates, seeks, self-replicating, through, virus | labels: computing
+noun en 0 1: representation | words: graphical, over, overs, run, score, scored, total | labels: cricket
+noun en 0 1: anything | words: especially, helical, screw, thread | last: 1683
+noun en 0 2: instrument or | words: balls, corkscrew, double, drawing, firearms, often, screw, spiral, used
+noun en 0 2: wire | words: corkscrew, spiral
+noun en 0 2: band; lytta | words: animals, dogs, muscular, such, tongue | labels: anatomy
+noun en 0 2: tube | words: condensing, curved, often, save, space, still, wound
+noun en 0 2: short screw | words: are, drive, gearing, rack, revolving, teeth, threads, wheel, worm wheel | same: worm screw
+noun en 0 1: tormentor; something | words: afflict, afflicts, gnaw, gnaws, internal, mind, one’s, remorse | labels: figuratively
+noun en 0 1: strip | words: edge, edges, linked, parallel, sharing, tile, tiles, tiling | labels: math
+noun en 0 1: lytta | labels: anatomy
+noun en 0 1: dance , | words: body, dance move, dancer, floor, horizontally, lies, move, undulate, undulates | labels: preceded by definite article
+verb en 0 1: to make with crawling (way) | words: crawl, motion, s | labels: transitive | last: 1951
+verb en 0 1: move | words: body, drag, dragging, ground, s | labels: intransitive | last: 1919
+verb en 0 1: work | words: artful, devious, means, s, way | labels: intransitive, figuratively
+verb en 0 1: work (way); insinuate | words: gradually, oneself, s, slowly | labels: transitive, figuratively | last: 2000
+verb en 0 1: effect | words: draw, drive, means, remove, secret, slow | labels: often followed by out | last: 1731
+verb en 0 1: drag | words: artful, ask, devious, information, is, means, out, plead, pleading, reluctant, repeatedly, through, unwilling | labels: transitive, figuratively, in “worm out of”
+verb en 0 1: fill | words: contline, contlines, parcel, parcelling, rope, serve, serving | labels: transitive, nautical | last: 1841
+verb en 0 1: deworm (animal) | labels: transitive
+verb en 0 1: cut (dog) | words: against, canine, checking, disposition, etc, formerly, gnaw, guard, lytta, madness, purpose, supposed, tongue | labels: transitive
+verb en 0 1: clean; draw | words: cartridge, firearm, means, wad | labels: transitive
+topics Dances, Worms, Malware
 = worn
 sound en 0 /wɔːn/ | RP
 sound en 0 /woːn/ | SSB, AU, NZ

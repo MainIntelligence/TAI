@@ -7003,6 +7003,7 @@ struct World {
     if (HeadIs(pos, "PRESENT") && std::ranges::any_of(facts, [&](const Fact& f) { return f.term == pos && f.ask; })) { return DontKnow(); }  //he said he's hungry, and that he isn't (CHANGING)
     if (Outgrown(pos)) { return neg ? SayYes(Negated(t)) : SayNo(Negated(t)); }  //the ducks said he was ugly; he was a beautiful swan
     if (HeadIs(pos, "PRESENT") && std::ranges::none_of(facts, [&](const Fact& f) { return f.term == pos && f.Heard(); }) && Degreed(pos) < 0) { return MkApp(neg ? W(CORE(yes)) : W(CORE(no_interjection)), {Negated(t)}); }  //told it's cold since: not hot now (OPPOSITES)
+    if (sr.Believed() && !neg) { for (const Fact& f : facts) { if (f.term == pos && Usual(f)) { return Probably(t); } } }  //almost all birds fly, and penguins are known not to
     if (sr.Believed()) { return SayYes(neg ? Negated(t) : t); }  //does Tweety not fly? Yes, Tweety does not fly
     if (sr.Doubted()) { return SayNo(neg ? t : Negated(t)); }  //No, Tweety flies
     //if (!neg && !Told(pos)) { if (uint32_t d = ByDefault(pos, t)) { return d; } }  //replaced by concluded facts (REASONS)
@@ -7216,13 +7217,15 @@ struct World {
   }
 
   //A kind's conclusion (REASONS: a sparrow has wings, birds with wings fly), answered as one about a referent
+  //Believed only by rules that have exceptions (almost all birds fly): probably so, however many follow it
+  static bool Usual(const Fact& f) { return !f.Heard() && !f.why.empty() && std::ranges::none_of(f.why, [](const Reason& r) { return r.own || r.Strict(); }); }
   uint32_t Concluded(uint32_t pos) {
     pos = Learned(pos);
     for (const Fact& f : facts) {
       if (f.term != pos || f.why.empty()) { continue; }
       std::vector<bool> said(ents.size(), true);
       uint32_t t = Speakable(pos, said);
-      if (f.sure.Believed()) { return SayYes(t); }
+      if (f.sure.Believed()) { return Usual(f) ? Probably(t) : SayYes(t); }
       if (f.sure.Doubted()) { return SayNo(Negated(t)); }
       if (f.reasoned > 0) { return Probably(t); }
     }
@@ -7326,7 +7329,7 @@ struct World {
           if (r.rule) { parts.push_back(r.rule); }
           if (parts.empty()) { continue; }
           uint32_t base = neg ? Negated(as) : as;
-          uint32_t head = f.sure.Believed() || f.sure.Doubted() ? base : Probably(base);
+          uint32_t head = (f.sure.Believed() && !Usual(f)) || f.sure.Doubted() ? base : Probably(base);
           return MkApp(because, {head, reasons(parts)});
         }
       }

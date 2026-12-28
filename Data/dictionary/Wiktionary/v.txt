@@ -67,6 +67,40 @@ verb en 0 1: determine; judge | words: estimate, worth | opposite: misappraise, 
 verb en 0 1: regard | words: highly, importance, much, place, think, upon | opposite: despise, disesteem | same: esteem, honor, look up to, respect
 verb en 0 1: hold; cherish | words: dear, hold dear | with: old | opposite: despise | same: treasure, prize
 topics Thinking, Ethics
+= van
+sound en 0 /væn/ | RP, GenAm
+sound en 0 /van/ | SSB
+sound en 0 /vaːn/ | SSB
+sound en 0 /van/ | Northern England, Scotland, Wales
+sound en 0 /væːn/ | AU
+sound en 0 /vɛn/ | NZ
+noun en 1 1: vehicle to | words: bigger, bus, can, car, carry, covered, cuboid, depending, goods, higher, less, longer, lorry, motor, motor vehicle, normally, persons, pickup, pickup truck, relatively, roughly, shape, smaller, suv, truck, type, used, usually | same: minivan, minibus | last: 2000
+noun en 1 1: vehicle | words: box, box van, boxcar, enclosed, goods, railway, such, transport | labels: British
+noun en 1 1: large vehicle | words: cannot, easily, equipped, moved, repair, structures, towable | labels: space flight | last: 1959
+verb en 1 1: transport | words: especially, horses, similar, vehicle | labels: transitive | last: 1999
+verb en 1 1: arrest | words: derived, enforcement, necessarily, not, party | labels: internet slang, used in passive voice | last: 2000
+noun en 2 1:  | of: vanguard | last: 1965
+noun en 3 1: shovel or | words: cleansing, ore, shovellike, tool, used | labels: mining
+verb en 3 1: wash | words: cleanse, ore, portion, shovel, small | labels: mining
+noun en 4 1: fan or | words: contrivance, grain, sieve, such, winnow, winnowing
+noun en 4 1: wing | words: air, beaten, is | last: 1930
+topics Vehicles
+= variety
+sound en 0 /vəˈɹaɪ.ɪ.ti/ | 
+sound en 0 /vəˈɹaɪ.ə.ti/ | GA
+sound en 0 /-ɾi/ | GA
+noun en 0 2: deviation or | words: difference
+noun en 0 2: variation | words: specific
+noun en 0 3: animal; strain or | words: cause, causing, characteristic, characteristics, cultivar, differ, group, plant, plants, same, species, such | labels: biology, loosely | last: 1980
+noun en 0 4: rank; hence , | words: classification, form, organism, present, species, subspecies, taxonomic | labels: botany, taxonomy, biology, loosely
+noun en 0 3: language; level | words: accent, dialect, etc, form, is, neutral, prestige, register, specific, whether | labels: linguistics | last: 2000
+noun en 0 3: stamp , | words: are, characteristics, colour, differences, differing, especially, etc, has, intentionally, introduce, introduced, issue, more, paper, same, set, stamps, such | labels: philately
+noun en 0 2: collection or | words: different, number, thing | opposite: uniformity | same: array, assortment, spread | last: 2000
+noun en 0 4: in universal algebra; class; class | words: algebraic, equational, equational class, given, identity, satisfy, satisfying, set, signature, structure, structures, universal algebra | same: equational variety, variety of algebras
+noun en 0 4:  | labels: algebraic geometry | of: algebraic variety
+noun en 0 3: number; also , | words: 2, base, distinct, logarithm, state, states, system, total | labels: cybernetics | last: 2000
+noun en 0 2: quality of; diversity | words: being, varied | opposite: sameness | last: 1976
+noun en 0 2: kind of entertainment; also , | words: give, performance, performances, production, show | labels: radio, television, theater
 = various
 sound en 0 /ˈvɛəɹi.əs/ | RP
 sound en 0 /ˈvɛəɹi.əs/ | GA, non-Mary-marry-merry
@@ -138,6 +172,18 @@ noun en 0 1: animal | words: deity, hindu, plant, rarely, rides, sits | labels: 
 verb en 0 1: transport
 verb en 0 1: travel
 topics Automobiles, Pharmacology, Vehicles
+= velvety
+sound en 0 /ˈvɛlvəti/ | 
+adjective en 0 1: like velvet; soft smooth soothing | labels: also, figuratively | last: 2000
+= venom
+sound en 0 /ˈvɛnəm/ | 
+noun en 0 1: toxin; poison; animal | words: biological, bite, defensive, deliver, delivered, etc, intend, intended, kill, offensive, prey, protect, sting, use
+noun en 0 1: feeling or; vitriol | words: malice, marked, speech, spite | labels: figuratively | last: 2000
+topics Poisons, Toxicology
+= venomous
+sound en 0 /ˈvɛnəməs/ | RP, GA
+adjective en 0 1: of animal or parts of body; producing venom which is usually injected into enemy; hence of bite or sting; injecting venom | words: inject, part, prey, produce, snake, specifically, stinging | opposite: non-venomous, venomless, unvenomous | same: venenous | last: 2000
+adjective en 0 1: of or pertaining to venom
 = verb
 sound en 1 /vɜːb/ | RP
 sound en 1 /vɝb/ | US
@@ -233,6 +279,15 @@ noun en 0 1: unit | words: strategy, worker | labels: strategy, games | same: pe
 topics People
 = villagers
 noun en 0 1:  | of: villager | form: PLURAL
+= vine
+sound en 0 /ˈvaɪ̯n/ | 
+sound en 0 [ˈvaɪ̯n] | 
+noun en 0 1: any whose | words: climbs, plant, requires, stem, support, tendrils, twining | same: climber
+noun en 0 1: stem | words: along, creeps, ground, plant
+noun en 0 1: stem; liana | words: especially, plants, rope-like, such, thick | last: 1995
+noun en 0 1: plant | words: climbing, grape, grapes, produce, produces | labels: especially, UK | same: grapevine, winetree | last: 1859
+noun en 0 1: plant | words: genus, vitis
+topics Grapevines, Plants
 = violate
 sound en 0 /ˈvaɪəˌleɪt/ | 
 verb en 1 1: break | words: convention, disregard, rule | with: violates, accessing, unauthorized, files, security | labels: transitive | opposite: comply, obey | last: 2000
@@ -258,6 +313,34 @@ adjective en 0 1: likely to use physical force
 adjective en 0 1: intensely vivid
 adjective en 0 1: produced or effected by force; not spontaneous; unnatural | last: 1873
 adjective en 0 1: extreme sharp | last: 2000
+= violin
+sound en 0 /ˌvaɪ.əˈlɪn/ | 
+sound en 0 /ˈʋaɪᵊ.lɪn/ | Indic
+sound en 0 /ˌvaɪ.oʊˈlin/ | HK
+sound en 0 [ˌwaʊˈlin] | HK
+noun en 0 1: small instrument | words: a, against, bow, chin, d, e, four, g, g-d-a-e, held, highest, lowest, play, string, stringed, stringed instrument, strings, tune, tuned, unfretted, usually | labels: string instrument
+noun en 0 1: violinist | words: group, orchestra | labels: musician, metonym
+verb en 0 1: play | labels: ambitransitive
+= violinist
+noun en 0 1: one who | words: play, violin | last: 2000
+topics Musicians, People
+= vision
+sound en 0 /ˈvɪʒ.ən/ | 
+sound en 0 [ˈvɪʒ.n̩] | 
+noun en 0 1: sense or | words: ability, sight | labels: uncountable
+noun en 0 1: something; visually | words: object, perceive, perceived, seen | labels: countable | last: 1892
+noun en 0 1: something | words: imaginary, see, think | labels: countable | last: 2000
+noun en 0 1: something; creation | words: fancy, imaginary, unreal | labels: countable, by extension | last: 1690
+noun en 0 1: future event | words: occurrence, perceive, perceived, potential | labels: countable, by extension | last: 2000
+noun en 0 1: ideal or | words: aspire, aspires, goal, toward | labels: countable | last: 2000
+noun en 0 1: aspiration; forward-thinkingness | words: forward-thinking, general | labels: uncountable | last: 1985
+noun en 0 1: religious or | words: appearance, experience, mystical, supernatural | labels: countable
+noun en 0 1: person | words: beauty, extraordinary, thing | labels: countable
+noun en 0 1: film or; footage | words: pre-recorded, record, tape | labels: uncountable
+verb en 0 1: imagine | words: true, were | labels: transitive
+verb en 0 1: present | labels: transitive
+verb en 0 1: provide | labels: transitive
+topics Vision, Senses
 = visual
 sound en 0 /ˈvɪʒuːəl/ | UK
 sound en 0 /ˈvɪzjuːəl/ | UK
@@ -272,8 +355,68 @@ noun en 0 1: sketch | words: preliminary | labels: advertising
 noun en 0 1: element | words: band, besides, done, instruments, marching, playing, show | labels: music
 noun en 0 1: hallucination | words: eyes, perceived, psilocybin, seen, such | labels: usually, plural, slang
 topics Visualization
+= vixen
+sound en 0 /ˈvɪk.sən/ | 
+noun en 0 1: female fox | same: she-fox, foxess
+noun en 0 1: temperamental woman | words: malicious, quarrelsome | last: 2000
+noun en 0 1: salacious woman; woman | words: attractive, is, racy, sexually | labels: colloquial
+noun en 0 1: wife | words: consent, has, husband, men, s, sex | labels: colloquial | last: 2000
+topics Female animals, Foxes, Stock characters
 = vocalisation
 noun en 0 1:  | of: vocalization
+= volcanic
+sound en 0 /vɒlˈkænɪk/ | RP
+sound en 0 /vɔlˈkænɪk/ | GA
+sound en 0 /vɑlˈkænɪk/ | cot-caught
+adjective en 0 1: of or pertaining to volcano or volcanoes | last: 2000
+adjective en 0 1: produced by volcano or more generally by igneous | words: agencies
+adjective en 0 1: changed or affected by heat of volcano
+adjective en 0 1: reminiscent of volcano; explosive violent full of suppressed anger energy etc | labels: figurative | last: 2000
+noun en 0 1: rock
+= volcano
+sound en 0 /vɒlˈkeɪ.nəʊ/ | RP
+sound en 0 /vɒlˈkɑː.nəʊ/ | RP
+sound en 0 /vɔlˈkɛjnəw/ | SSB
+sound en 0 /vɑlˈkeɪ.noʊ/ | GA
+sound en 0 /vɔlˈkeɪ.noʊ/ | GA
+sound en 0 /vɔlˈkæɪ.nəʉ/ | AU!Australia
+sound en 0 /vɒlˈkæɪ.nɐʉ/ | NZ
+sound en 0 /vɔlˈke.no/ | Scotland
+sound en 0 /vɒlˈkeːnoː/ | Wales
+noun en 0 1: vent or | words: attached, chamber, erupt, erupting, fissure, form, forth, gas, gases, lava, magma, mantle, moon, mountainous, onto, periodically, planet, surface, usually, volcanic | last: 2000
+noun en 0 1: kind of firework | words: plume, producing, sparks, upward
+verb en 0 1: erupt; burst | words: burst forth, forth | last: 2000
+topics Geology, Landforms
+= volcanoe
+noun en 0 1:  | of: volcano
+= volume
+sound en 0 /ˈvɒl.juːm/ | RP
+sound en 0 /ˈvɒl.jʊm/ | RP
+sound en 0 /ˈvɔljʉwm/ | SSB
+sound en 0 /ˈvɑl.jum/ | US
+sound en 0 /ˈvɑl.jəm/ | US
+sound en 0 /ˈvɔljʉːm/ | AU
+sound en 0 /ˈvɔljʉm/ | Scotland, NI
+sound en 0 /ˈvɒlɪu̯m/ | Welsh, Ottawa Valley
+noun en 0 1: measure; measured | words: centimeter, comprises, cubic, english, feet, height, inches, is, length, measurement, metric, space, three-dimensional, units, width | last: 1997
+noun en 0 1: strength; loud | words: how, is, sound | same: loudness | last: 2000
+noun en 0 1: issues | words: period, periodical, year
+noun en 0 1: book | words: bind
+noun en 0 1: book | words: encyclopedia, format, issued, multi-book, publication, single, such
+noun en 0 1: great amount | words: meaning | labels: in the plural, by extension
+noun en 0 1: quantity
+noun en 0 1: mass or | words: convolution, rounded
+noun en 0 1: supply | words: amount, circulation, credit, extended, frequently, less, market, money, national, specified, total, within, worldwide | labels: economics
+noun en 0 1: area | words: accessible, disk, file, file system, hard, hard disk, partition, resident, single, storage, system, typically | labels: computing
+noun en 0 1: total | words: muscle, muscle in, repetition, session, single, sum up, summed, training, up, weight, weight of, work | labels: bodybuilding
+noun en 0 1: foothold to | words: angular, attached, bouldering, climbing, climbing wall, grip, gripping, modular, often, pyramidal, shapes, triangular, used, wall | labels: climbing, bouldering
+noun en 0 1: sum | words: degree, set, vertex | labels: graph theory
+noun en 0 1: green stage | words: 3-d, allow, blue-screen, camera, cameras, changes, chromakey, effects, film, filming, multitude, post, production, set, sound, surrounded, virtual, visual, whole | labels: cinematography
+noun en 0 1: set; set | words: actual, background, changeable, film, form, front, has, legacy, matte, monitors, painting, projected, projection, providing, rear, sets, similar, sound, stage, structures, substituting, traditional, video, walls | labels: cinematography
+verb en 0 1: to be conveyed through | words: air, convey, waft | labels: intransitive | last: 1867
+verb en 0 1: to cause to move through | words: air, waft | labels: transitive | last: 1969
+verb en 0 1: swell | labels: intransitive
+topics Physical quantities, Sound, Geometry, Publishing
 = voluntary
 sound en 0 /ˈvɒl.ən.tɹi/ | RP
 sound en 0 /ˈvɑ.lənˌt(ɛ)ɹi/ | GA, dialects of Canada

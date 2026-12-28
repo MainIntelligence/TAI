@@ -53,6 +53,34 @@ sound en 0 /ˈhɜː(ɹ)ləs/ | Lancashire, square-nurse
 adjective en 0 1: of hair
 noun en 0 1: animal | words: breed | last: 2000
 topics Hair
+= ham
+sound en 1 /ˈhæm/ | RP
+sound en 1 [ˈhæm] | RP
+sound en 1 [ˈham] | RP
+sound en 1 /ˈham/ | SSB, Midlands
+sound en 1 [ˈham] | SSB, Midlands
+sound en 1 /ˈham/ | Northern England, Scotland, Wales
+sound en 1 [ˈham] | Northern England, Scotland, Wales
+sound en 1 [ˈhäm] | Northern England, Scotland, Wales
+sound en 1 /ˈhæm/ | US, CA
+sound en 1 [ˈhæm] | non-æ-tensing
+sound en 1 [ˈheə̯m] | æ-tensing
+sound en 1 [ˈhɛə̯m] | æ-tensing
+sound en 1 /ˈhæːm/ | AU!Australia
+sound en 1 [ˈhæːm] | non-æ-tensing
+sound en 1 [ˈheːm] | æ-tensing
+sound en 1 [ˈhɛːm] | æ-tensing
+sound en 1 /ˈhɛm/ | NZ
+sound en 1 [ˈhɛm] | NZ
+noun en 1 1: region; space; hock | words: back, joint, knee, popliteal | labels: anatomy
+noun en 1 1: thigh and; cut | words: animal, buttock, corresponding, hog, meat, occasionally, slaughtered | labels: countable | kinds: cut, meat, food | last: 1931
+noun en 1 1: meat | words: buttock, cured, food, hog, thigh | labels: uncountable | kinds: meat, food | last: 2000
+noun en 1 1: back of | words: animals, certain, humans, thigh
+noun en 2 1:  | labels: uncountable | of: home
+noun en 3 1: overacting or; actor | words: amateurish, especially, exaggerated, performer, showy, style | labels: acting | same: hambone, hamfatter, overactor, tear-cat | last: 2000
+noun en 3 1: operator | words: amateur, radio | labels: radio | same: radio amateur
+verb en 3 1: overact; act | words: emotions, exaggerated | labels: acting
+topics Cuts of meat, E-mail, People, Pigs
 = hammer
 sound en 0 /ˈhæmə/ | RP
 sound en 0 /ˈhamə/ | SSB
@@ -234,6 +262,14 @@ noun en 1 1: firm or | words: beach, convenient, hauling, out, paved, slope, ves
 noun en 1 1: tyre | words: compound, harder, is, medium, mediums, softer, superhard, superhards | labels: countable, motorsports
 noun en 1 1: cocaine | words: crack, crack cocaine | labels: uncountable, drugs, slang
 noun en 1 1: labor | words: hard labor | labels: uncountable, slang
+= hardwood
+sound en 0 /ˈhɑɹdˌwʊd/ | GA
+noun en 0 1: wood | words: dicotyledon, dicotyledonous, hardness, regard, tree | labels: countable, mostly in botany and forestry
+noun en 0 1: as the preceding , but limited to those | words: are, average, commercial, general, hardness, least, more, timber, timbers, use | labels: countable
+noun en 0 1: tree | words: preceding, species, yields | labels: countable, forestry
+noun en 0 1: term | words: commercial, distinguishing, joint, timbers | labels: uncountable
+noun en 0 1: sport; named | words: basketball, court, floor, indoor, is, made, normally, particular | labels: sports, slang
+adjective en 0 1: made of interlocking hardwood boards | words: board, floor, interlock | labels: of a floor
 = hare
 sound en 0 /hɛə/ | RP
 sound en 0 /hɛː/ | RP
@@ -311,6 +347,13 @@ topics Emotions, Hatred
 sound en 0 /hæts/ | 
 noun en 0 1:  | of: hat | form: PLURAL
 verb en 0 1:  | of: hat | form: PRESENT
+= hatter
+sound en 0 /ˈhætə(ɹ)/ | 
+noun en 1 1: person | words: hat, hats, makes, repairs, sells | same: hatmaker, milliner
+noun en 1 1: person | words: alone, bush, lives | labels: Australia, slang | last: 1892
+noun en 1 1: miner | words: works
+verb en 2 1: tire | words: worry
+topics Occupations, People
 = have
 sound en 0 /hæv/ | RP, GA, CA, AU
 sound en 0 /hav/ | SSB, Northern England, Scotland, Wales
@@ -359,6 +402,19 @@ sound en 0 [ˈhævɪŋɡ] | non-ng-coalescence
 verb en 0 1:  | of: have | form: ING
 noun en 0 1: act; ownership | words: possessing | last: 2000
 noun en 0 1: something; possession; goods; estate | words: own, owned | last: 1875
+= hazard
+sound en 0 /ˈhæzəd/ | RP, AU
+sound en 0 /ˈhæzɚd/ | GA, CA
+sound en 0 /ˈhɛzəd/ | NZ
+noun en 0 1: chance; accident , | words: unpredictability | last: 2000
+noun en 0 1: risk; danger , | words: adverse, chance, harm, loss, outcome, peril | labels: uncountable | last: 2000
+noun en 0 1: risk; person | words: danger, difficulty, harm, involving, loss, object, poses, seen, situation, source, such | labels: countable | last: 2000
+noun en 0 1: openings or | words: around, court, galleries, opening, side, various | labels: real tennis | last: 2000
+noun en 0 1: stroke | words: ball, losing, object, object ball, player, pot, potting, results, s, whether, winning | labels: billiards | last: 2000
+noun en 0 1: something | words: ball, free, obstacle, prevents, sand, striking, such, water | labels: golf | last: 2000
+noun en 0 1: problem | words: cannot, clock, clock cycle, cpu, cycle, execute, following, incorrect, instruction, leading, microarchitecture, microarchitectures, next, pipeline, potentially, results | labels: programming | last: 2000
+verb en 0 1: expose; to take risk | words: chance | last: 1676
+verb en 0 1: risk; venture | words: bring on, incur
 = head
 sound en 0 /hɛd/ | 
 sound en 0 /hed/ | AU, NZ
@@ -467,6 +523,15 @@ topics Flags
 = headwear
 sound en 0 /ˈhɛdˌweə(ɹ)/ | 
 noun en 0 1: clothing or | words: head, items, worn | labels: headwear | same: headgear, headdress | kinds: clothing
+= health
+sound en 1 /ˈhɛlθ/ | RP, GA
+sound en 1 /ˈhelθ/ | AU, NZ
+noun en 1 1: state; wellness | words: being, disease, free, illness, malfunction, physical, psychological | last: 2000
+noun en 1 1: state; level | words: also, balance, cellular, function, macro, mental, micro, often, organism, overall, physical, social, sometimes, well-being
+noun en 1 1: condition | words: physical
+noun en 1 1: toast to | words: prosperity | labels: countable | last: 2000
+noun en 1 1: withstand | words: amount, can, damage, defeated, destroyed, entity, in-game, is, killed | labels: video games | last: 2000
+topics Health, People
 = hear
 sound en 0 /ˈhɪə/ | RP
 sound en 0 /ˈhɪɚ/ | GA, CA
@@ -517,6 +582,12 @@ verb en 0 1: mark | words: comment, etc, post, reply, symbol, ❤ | labels: tran
 verb en 0 1: fill | words: breakwater, interior, rubble, wall | labels: transitive, masonry
 verb en 0 1: form | words: cabbage, cluster, dense, especially, leaves, lettuce | labels: intransitive, agriculture, botany
 topics Organs, Cardiology, Love, Shapes, Plant anatomy
+= heartburn
+sound en 0 /ˈhɑːtˌbɜːn/ | RP
+sound en 0 /ˈhɑɹtˌbɝn/ | GA
+noun en 0 1: pain | words: acid, burning, caused, chest, entering, gullet, is, stomach | labels: pathology | same: acid reflux, gastric reflux, gastroesophageal reflux, pyrosis, water brash, cardialgia, cardialgy | kinds: indigestion
+noun en 0 1: annoyance , | words: feelings, heartache, similar | labels: figuratively | last: 2000
+topics Pain
 = heat
 sound en 1 /ˈhiːt/ | 
 sound en 1 [ˈhɪi̯t] | 
@@ -596,6 +667,33 @@ verb en 1 1: sadden
 verb en 1 1: use; pressure | words: corporations, e, exert, g, governments, influence, power, wealth | labels: Australia, New Zealand, informal | last: 1985
 adjective en 2 1: having heaves
 topics People
+= hedgehog
+sound en 0 /ˈhɛd͡ʒ.hɔɡ/ | GA, SSB, AU, NZ
+sound en 0 /ˈɛd͡ʒ.ɔɡ/ | h-dropping
+sound en 0 /ˈhɛd͡ʒ.hɒɡ/ | RP, CA
+sound en 0 /ˈhɛd͡ʒ.ɒɡ/ | archaic RP
+noun en 0 1: small mammal | words: afro-eurasia, attacked, back, ball, characterized, erinaceinae, habit, native, often, rolling, spiny, subfamily, up | last: 2000
+noun en 0 1: mammals , | words: are, porcupine, similar, spiny, such | labels: US
+noun en 0 1:  | labels: military | of: Czech hedgehog | last: 2000
+noun en 0 1: cake , | words: american, brownie, chocolate, similar, slice, somewhat, type | labels: Australia | last: 2000
+noun en 0 1: machine | words: dredging, form | last: 1868
+noun en 0 1: plants | words: certain, erinaceidae, family, flowering, flowering plant, member, parts, resembling
+noun en 0 2: pods | words: are, armed, short, spines
+noun en 0 2: South | words: africa
+noun en 0 1: fungus | words: edible | same: sweet tooth, wood hedgehog | last: 1998
+noun en 0 1: transformer | words: appearance, being, bristling, circuit, core, electrical, ends, iron, kind, magnetic, open, outward, presenting, turned, wire
+noun en 0 1: way; with individual cocktail sticks of cheese and pineapple | words: cocktail stick, consisting, etc, food, half, melon, party, potato, serving, stuck
+noun en 0 1: curve; see | words: geometry, plane, plane curve, type | labels: differential geometry
+noun en 0 1: someone | words: big, has, overarching, personal, philosophy, worldview | labels: chiefly, philosophy | opposite: fox | last: 1992
+verb en 0 1: to make use of | words: barricade, defensive, maneuver | labels: military | last: 2000
+verb en 0 1: array | words: projection, projections, quill, quills, spiky | last: 2000
+verb en 0 1: curl | words: ball, curl up, defensive, up | labels: ambitransitive | last: 2000
+topics Erinaceids, Mushrooms, Trifolieae tribe plants, Lamiales order plants
+= helium
+sound en 0 /ˈhiː.li.əm/ | 
+noun en 0 1: element ,; 002602 , | words: 2, 4, atomic, atomic number, atomic weight, chemical, chemical element, colorless, gas, he, inert, noble, noble gas, odorless, second-lightest, symbol, weight | labels: chemistry, uncountable | last: 1997
+noun en 0 2: form or | words: element, sample | labels: countable, chemistry, uncountable
+topics Noble gases
 = help
 sound en 0 /hɛlp/ | RP, GA
 sound en 0 [hɛo̯p] | UK, l-vocalisation
@@ -630,6 +728,27 @@ sound en 0 [ˈhɪ̟lp] | NZ
 sound en 0 [-fl̩] | NZ
 adjective en 0 1: furnishing help; gives aid; useful | opposite: unhelpful | last: 1597
 topics Personality
+= hemisphere
+sound en 0 /ˈhɛmɪsfɪə/ | RP
+sound en 0 /ˈhɛmɪsfɪː/ | SSB
+sound en 0 /ˈhɛmɪsfɪj.ə/ | SSB
+sound en 0 /ˈhɛmɪsfɪɹ/ | 
+sound en 0 /ˈhemɪsfɪə/ | AU
+sound en 0 /ˈheməsfiə/ | NZ
+sound en 0 /ˈhɛmɪsfiɾ/ | Scotland
+sound en 0 /ˈhɛmɪsfɛː/ | East Anglia, cheer-chair
+noun en 0 1: sphere , | words: celestial, celestial equator, celestial sphere, divided, ecliptic, either, equator, half | labels: astronomy, astrology | same: celestial hemisphere | last: 2000
+noun en 0 1: realm or | words: activity, domain | labels: figuratively | same: sphere
+noun en 0 1: such | words: earth, eastern, eastern hemisphere, etc, half, land, land hemisphere, northern, northern hemisphere, southern, southern hemisphere, water, water hemisphere, western, western hemisphere | labels: geography | same: terrestrial hemisphere | last: 2000
+noun en 0 1: halfsphere , | words: center, formed, intersect, intersecting, plane, sphere | labels: geometry
+noun en 0 1: map or | words: celestial, projection, terrestrial | labels: cartography | same: planisphere
+noun en 0 1: either of the cerebrum | words: half | labels: anatomy | same: cerebral hemisphere
+= hemoglobin
+sound en 0 /ˈhiməˌɡloʊbɪn/ | 
+sound en 0 /ˌhimoʊˈɡloʊbɪn/ | 
+sound en 0 /ˌhiːmə(ʊ)ˈɡləʊbɪn/ | UK
+noun en 0 1: substance; consists | words: atom, blood, body, cells, centre, containing, globulin, haem, iron, iron-containing, lung, lungs, oxygen, porphyrin, protein, red, red blood cell, rest, ring, transport, transports | labels: American spelling | same: Hb, Hgb, HGB
+topics Proteins
 = hen
 sound en 0 /hɛn/ | RP, GA
 sound en 0 /hɪn/ | US, pin-pen
@@ -643,6 +762,14 @@ noun en 1 1: penis | words: trans, trans woman, woman | labels: transgender slan
 noun en 1 1: clam , | words: bivalve, hard, hard clam, shellfish
 verb en 1 1:  | labels: transitive, intransitive | of: mother-hen | last: 1984
 topics Birds, Chickens, Female animals, Venerida order mollusks, Genitalia
+= herbaceous
+sound en 0 /hə(ɹ)ˈbeɪ.ʃəs/ | UK
+sound en 0 /(h)ɝˈbeɪ.ʃəs/ | US
+adjective en 0 1: of related to being or being like herb
+adjective en 0 2: not woody; without lignified tissues | words: lignify, tissue | labels: botany | last: 1958
+adjective en 0 2: being used for flavor or scent in food | words: perfume
+adjective en 0 2: being used for healing properties in medicine
+adjective en 0 2: not woody in flavor | words: wine | labels: oenology, of wine
 = herbivorous
 sound en 0 /(h)ɜːɹˈbɪvəɹəs/ | US
 adjective en 0 1: feeding chiefly on plants | words: plant | last: 2000
@@ -759,6 +886,53 @@ adjective en 1 1: backward; to rear
 noun en 2 1: doe , | words: deer, especially, female, least, old, red, red deer, years | last: 1769
 noun en 2 1: fish | words: epinephelus, food, food fish, genus, spotted
 topics Cervids, Female animals, Serranids
+= hinny
+sound en 0 /ˈhɪ.ni/ | 
+noun en 1 1: offspring | words: donkey, female, horse, hybrid, male, she-ass, stallion | same: fummel | last: 2000
+verb en 2 1: whinny
+topics Equids, Horses, Hybrids
+= hip
+sound en 0 /hɪp/ | 
+noun en 1 1: parts | words: femur, outward-projecting, overlying, pelvis, tissue, top | labels: anatomy
+noun en 1 1: angle | words: external, formed, inclined, intersection, planes, roof, sloping
+noun en 1 1: in a bridge truss , the place where | words: chord, end, inclined, meets, post, top | last: 1887
+verb en 1 1: use | words: bump, hips, s | labels: chiefly, sports
+verb en 1 1: throw | words: adversary, cross-buttock, s | labels: wrestling
+verb en 1 1: dislocate | words: bone, depression, fracture, injure, manner, permanent, produce, quadruped, side, sprain, such
+verb en 1 1: to make with hip | words: hips, roof
+noun en 2 1: fruit | words: rose | same: rosehip
+verb en 3 1: inform | words: knowledgeable | labels: transitive, slang | last: 2000
+interjection en 4 1: exclamation to invoke united cheer; hip hip hooray | words: hip hip hooray | same: hip hip
+topics Roses
+= hippopotamus
+sound en 0 /ˌhɪp.əˈpɒt.ə.məs/ | UK
+sound en 0 /ˌhɪp.əˈpɑ.tə.məs/ | US, CA
+sound en 0 [ˌhɪp.əˈpɑ.ɾə.məs] | US, CA
+sound en 0 /hɪ.poˈpo.ta.mʊs/ | Philippine
+sound en 0 /hɪ.po.poˈta.mʊs/ | Philippine
+sound en 0 /ˌhi.po̞.po̞ˈte̞ː.mo̞s/ | Ghana
+sound en 0 /ˌhi.poˈpo.te.mɔs/ | Nigeria
+noun en 0 1: semi-aquatic , | words: african, family, herbivorous, hippopotamidae, hoof, hoofed, mammal | same: hippo, hippopotamid, river horse
+noun en 0 1: hippopotamus | words: common, common hippopotamus
+topics Even-toed ungulates
+= history
+sound en 0 /ˈhɪs.tə.ɹi/ | RP, GA, CA, AU
+sound en 0 /ˈhɪs.tɹi/ | RP, GA, CA, AU
+sound en 0 /ˈhɪst͡ʃ(ə)ɹɪj/ | SSB
+sound en 0 /ˈhɪst(ə)ɹɪj/ | SSB
+sound en 0 /ˈhəs.tə.ɹi/ | NZ
+sound en 0 /ˈhəs.tɹi/ | NZ
+noun en 0 1: aggregate | words: events, past, recorded, unrecorded | same: ages | last: 2000
+noun en 0 1: study; assessment | words: distinct, empirical, events, literature, myth, notable, past, scripture | last: 2000
+noun en 0 1: past | words: earlier, field, is, known, opposed, portion, preceded, recorded, study, times, unknown
+noun en 0 1: set | words: entity, events, involving | labels: countable | last: 2000
+noun en 0 1: record or | words: description, event, narrative, past | labels: countable | same: account, chronicle, story, tale
+noun en 0 1: list | words: conditions, continuing, family, individual, medical, past | labels: countable, medicine | same: medical history
+noun en 0 1: record | words: browser, especially, events, pages, previous, user, visited, web, web page | labels: countable, computing | same: log | last: 2000
+noun en 0 1: something | words: exists, is, longer, relevant | labels: informal
+noun en 0 1: experience or | words: interaction, shared | labels: uncountable
+noun en 0 1: event | words: historically, significant | labels: uncountable | last: 2000
+topics Time, History
 = hit
 sound en 0 /hɪt/ | UK, US, CA, AU
 sound en 0 /hət/ | NZ
@@ -965,6 +1139,15 @@ adverb en 0 1: at or in one's place of residence or; at home | words: at home, c
 adverb en 0 1: to full and intimate degree; to heart of matter; fully directly
 adverb en 0 1: into goal | labels: UK, soccer
 adverb en 0 1: into right proper or stowed position | labels: nautical
+= homeschool
+verb en 0 1: educate | words: children, domestic, educational, educational institution, home, in lieu, institution, is, lieu, place, private, public, public school, school, sending | with: chose | labels: transitive | last: 2000
+verb en 0 1: to be educated at home | labels: intransitive
+noun en 0 1: place | words: domestic, facility, institution, private, public, rather, school, within | last: 2000
+topics Education
+= homeschooling
+noun en 1 1: children | words: home, instead, school, sending, teach | labels: uncountable | same: home education | last: 2000
+verb en 2 1:  | of: homeschool | form: ING
+topics Schools
 = honestly
 sound en 0 /ˈɒn.ɪst.li/ | RP
 sound en 0 /ˈɑ.nɪst.li/ | GA, dialects of Canada
@@ -974,6 +1157,54 @@ adverb en 0 1: in honest manner | labels: manner | opposite: dishonestly | same:
 adverb en 0 1: to be honest | words: to be honest | labels: sentence adverb | same: as a matter of fact, in all honesty, in point of fact, in truth | last: 2000
 adverb en 0 1: expresses mild surprise or hesitation about one's own | words: conclusion, s | labels: sentence adverb, informal | last: 2000
 interjection en 0 1: used to express exasperation dismay etc
+= honey
+sound en 0 /ˈhʌni/ | RP, GA
+sound en 0 /ˈhʊni/ | Northern England
+sound en 0 /ˈhʌne/ | Scotland
+noun en 0 1: sweet , | words: bee, bees, consumed, fluid, gold-colored, humans, nectar, often, plant, produced, viscous | labels: uncountable
+noun en 0 1: substance | words: variety | labels: countable | last: 2000
+noun en 0 1: something | words: desirable, sweet | labels: figuratively
+noun en 0 1: term | words: affection | last: 2000
+noun en 0 1: woman | words: attractive, especially | labels: countable, informal | last: 2000
+noun en 0 1: spectrum | words: brownish-yellow, color, pale, substance, sweet, types, yellow
+adjective en 0 1: involving or resembling honey | words: involve, resemble | last: 2000
+adjective en 0 1: of pale yellow to brownish-yellow color like types | words: brownish | last: 1964
+adjective en 0 1: honey-sweet | last: 2000
+verb en 0 1: sweeten; to make agreeable | labels: transitive
+verb en 0 1: add | labels: transitive
+verb en 0 1: to be gentle , agreeable; talk; use | words: coaxing, endearments, fondly | labels: intransitive
+verb en 0 1: to be or become obsequiously; fawn | words: complimentary, courteous | labels: intransitive
+topics Yellows, Honey
+= hood
+sound en 0 /hʊd/ | RP, GA, AU
+sound en 0 [hʊ̈d] | GA
+sound en 0 [hɪ̈d] | GA
+sound en 0 /hɵd/ | SSB
+sound en 0 /hʉd/ | Scotland, NI
+noun en 1 1: covering | words: attached, cloak, garment, head, jacket, larger, such, usually
+noun en 1 2: covering | words: falcons, head, inhibit, placed, vision | labels: falconry
+noun en 1 2: head and | words: against, coat, covering, growth, horses, insects, neck, placed, protect, slow, sunlight, warmth | labels: horses | same: blinder
+noun en 1 1: fold | words: colored, degree, distinctively, material, representing, university
+noun en 1 1: enclosure | words: especially, protects
+noun en 1 1: parts | words: conveyances, particular
+noun en 1 2: top | words: car, carriage, convertible, soft, soft top | labels: automotive, chiefly, UK
+noun en 1 2: cover | words: bonnet, countries, engine, hinge, hinged, known, motor, motor vehicle, vehicle | labels: automotive, chiefly, US, Canada | same: cowl, motorhood, bonnet
+noun en 1 2: cover | words: driving, engine, inner, machinery, workings | labels: by extension, especially in the phrase "under the hood" | last: 2000
+noun en 1 2: covering | words: away, fumes, leads, metal, smoke, suck, vent
+noun en 1 2: planks | words: bottom, bow, endmost, ends, fits, rabbet, ship’s, stern | labels: nautical | last: 1940
+noun en 1 1: parts | words: body, various
+noun en 1 2: expansion; g; cobra and | words: e, egyptian, egyptian cobra, elapid, elapids, indian, indian cobra, neck, side, typical | labels: ophiology
+noun en 1 2: osseous or | words: back, cartilaginous, ceratopsid, dinosaur, extension, marginal, reptile, reptiles, such | labels: colloquial | same: frill | last: 1883
+noun en 1 2: in the human hand , over the extensor | words: digitorum, dorsal, expansion, joint, lateral, metacarpophalangeal, syn, tendon
+noun en 1 2: prepuce; foreskin or | words: clitoral, clitoral hood | labels: colloquial
+verb en 1 1: cover | labels: transitive | opposite: unhood
+verb en 1 1: extend | words: manner, out | labels: transitive
+verb en 1 1: grow | words: eye, eyelid, not | labels: intransitive, of skin and soft tissue
+noun en 2 1: gangster , | words: thug | labels: slang | last: 1968
+adjective en 3 1: relating to inner-city everyday life positive and aspects; especially people’s attachment to and love for neighborhoods
+noun en 3 1: suburb or | words: neighbourhood, poor | labels: slang | same: ghetto, shithole
+noun en 4 1: person | words: hoodie, wearing | labels: UK
+topics Automotive parts, Headwear
 = hoof
 sound en 0 /hʊf/ | 
 sound en 0 /huːf/ | 
@@ -992,6 +1223,35 @@ sound en 0 /hʊvz/ |
 sound en 0 /huvz/ | 
 noun en 0 1:  | of: hoof | form: PLURAL
 verb en 0 1:  | of: hoove | form: PRESENT
+= hop
+sound en 0 /hɒp/ | RP, Northern England, Wales
+sound en 0 /hɔp/ | SSB, Scotland, AU
+sound en 0 /hɑp/ | US, CA
+sound en 0 /hɒp/ | NZ
+sound en 0 [hɔ̟p] | NZ
+sound en 0 [hɞ̠p] | NZ
+noun en 1 1: short jump
+noun en 1 1: jump | words: leg
+noun en 1 1: short journey , | words: air, case, especially, place, plane, private, takes, travel | last: 2000
+noun en 1 1: brief period | words: development, progress | labels: informal, figurative
+noun en 1 1: bounce , | words: ball, batted, especially, ground, thrown | labels: sports, US
+noun en 1 1: sending | words: adjacent, data, host, journey, overall, packet, part | labels: networking
+verb en 1 1: jump | words: distance, short | with: twig, wag, pop, off | labels: intransitive | same: jump, leap
+verb en 1 1: jump | words: foot | with: twig, wag, pop, off | labels: intransitive
+verb en 1 1: to be in state of | words: activity, energetic | with: twig, wag, pop, off, got | labels: intransitive
+verb en 1 1: suddenly | words: does, drive, mode, not, often, oneself, surreptitiously, transportation | with: twig, wag, pop, off, hopped, train | labels: transitive
+verb en 1 1: jump | words: onto | with: twig, wag, pop, off | labels: transitive | last: 2000
+verb en 1 1: move | words: frequently, place, similar, situation | with: twig, wag, pop, off, were | labels: intransitive, usually in combination
+verb en 1 1: to go in quick | words: manner, sudden | with: twig, wag, pop, off | labels: informal, intransitive | last: 2000
+verb en 1 1: dance | with: twig, wag, pop, off | labels: informal
+noun en 2 1: plant | words: are, beer, brewing, europe, female, flavour, flowers, native, northern, species, types, used
+noun en 2 1: flowers | words: beer, brew, dried, plant, used | labels: usually, in the plural
+noun en 2 1: opium , | words: drug, narcotic | labels: US, slang | last: 1940
+noun en 2 1: fruit; hip | words: dog, dog rose, rose
+verb en 2 1: impregnate | words: add, agent, beer, especially, flavouring, hops, production | labels: transitive
+verb en 2 1: gather | words: hops | labels: intransitive
+noun en 3 1:  | labels: internet | of: half-op
+topics Hemp family plants, Gaits
 = hopeful
 sound en 0 /ˈhəʊpfl̩/ | RP
 sound en 0 /ˈhoʊpfl̩/ | GA
@@ -1004,6 +1264,14 @@ sound en 0 /ˈhəʊp.fə.li/ | UK
 sound en 0 /ˈhoʊp.fə.li/ | US
 adverb en 0 1: in hopeful manner | last: 2000
 adverb en 0 1: it is hoped; I hope; we hope | labels: uncomparable | last: 2000
+= hopping
+noun en 1 1: picking ,; for Londoners a holiday period working in the | words: gardens, hop, hop garden, hops, kent, londoner, practice | labels: British
+noun en 1 1: addition | words: agent, beer, flavouring, hops, production
+verb en 2 1:  | of: hop | form: ING
+noun en 2 1: act; jumping , | words: dancing, frisking, hops
+noun en 2 1: shift | words: atom, electron, energy-state | labels: countable, physics
+adjective en 2 1: uses hopping for locomotion
+adjective en 2 1: of location crowded with people | labels: US, slang
 = horn
 sound en 0 /hɔːn/ | RP
 sound en 0 /hɔɹn/ | GA
@@ -1102,6 +1370,31 @@ sound en 0 /ˈhɔːsəz/ | non-rhotic
 noun en 0 1:  | of: horse | form: PLURAL
 noun en 0 1: horsepower | labels: slang | last: 1994
 verb en 0 1:  | of: horse | form: PRESENT
+= hospital
+sound en 0 /ˈhɒs.pɪ.tl̩/ | RP
+sound en 0 /ˈɒs.pɪ.tl̩/ | obsolete, RP
+sound en 0 /ˈhɑs.pɪ.tl̩/ | GenAm
+sound en 0 /ˈhɑs.pɪ.ɾl̩/ | GenAm
+noun en 0 1: large facility , | words: are, building, extensive, floors, given, ill, injured, medical, multiple, patient, patients, seriously, surgical, treatment, usually, where | last: 2000
+topics Organizations, Buildings, Healthcare
+= host
+sound en 0 /həʊst/ | RP
+sound en 0 /hoʊst/ | GA
+noun en 1 1: one which receives or entertains a guest , | words: commercially, officially, socially
+noun en 1 1: one that provides a facility for an event
+noun en 1 1: person | words: event, organization, responsible, run
+noun en 1 1: moderator or | words: ceremonies, master, master of ceremonies, performance | same: presenter
+noun en 1 1: member of a system | words: fronts, often, primary, typically | labels: multiplicity
+noun en 1 1: computer to | words: attached, network | labels: computing, Internet
+noun en 1 1: cell or | words: biological, entity, harbor, harbors, organism, parasite, usually | labels: ecology
+noun en 1 1: genetic , | words: bearing, cells, certain, material, organism, respect | labels: evolution, genetics
+noun en 1 1: male conversation and | words: bar, cases, certain, companion, japan, offering, paid, sex, types
+verb en 1 1: perform | words: role | last: 2000
+verb en 1 1: run | words: available, made, process, remote, software, user | with: kremvax, hosts, variety | labels: computing, Internet | last: 1987
+noun en 2 1: multitude; also in; host | words: angels, army, array, arrayed, heavenly, people, religious, senses, used | last: 2000
+noun en 2 1: large number; large inventory | words: items | last: 2000
+noun en 3 1: bread | words: consecrated, eucharist | labels: Christianity | same: Body of Christ | last: 1978
+topics People, Host industry
 = hostile
 sound en 0 /ˈhɒstaɪl/ | RP
 sound en 0 /ˈhɒstəl/ | RP
@@ -1238,6 +1531,10 @@ verb en 2 1: stow; to take down and make | words: place, safe | with: upper, spa
 verb en 2 1: eat | words: down, especially, scarf, scarf down | labels: North America, slang, transitive
 noun en 3 1: music | words: house music | labels: music genre | last: 2000
 topics Buildings, Games, History, Housing, Music, Collectives, Gambling
+= housemate
+sound en 0 /ˈhaʊsˌmeɪt/ | GA
+noun en 0 1: someone | words: house, living, same | same: flatmate, roommate | last: 2000
+topics Household, People
 = how
 sound en 0 /haʊ/ | RP
 sound en 0 /huː/ | Northumbrian
@@ -1262,6 +1559,22 @@ adverb en 1 1: used as modifier to indicate surprise delight or | words: exclama
 conjunction en 1 1:  | words: certain, is, state, used, way | labels: informal | last: 2000
 noun en 1 1: means by | words: accomplished, is | last: 2000
 interjection en 3 1: greeting used in representations of Native American speech | words: native american
+= hub
+sound en 0 /hʌb/ | 
+sound en 0 /hʊb/ | Northern England, Ireland
+noun en 0 1: part; nave | words: central, cylindrical, usually, wheel | last: 2000
+noun en 0 1: point | words: dispense, dispensed, distribute, distributed, divert, diverted, is, meet, route, routes, traffic, where | last: 2000
+noun en 0 1: facility | words: central, educational, medical, provide, providing, range, related, service, services, such
+noun en 0 1: device; switch | words: computer, connecting, ethernet, network, networking, port, ports, see | labels: networking
+noun en 0 1: stake | words: mark, nail, point, temporary, used | labels: surveying
+noun en 0 1: male weasel; buck; dog; jack
+noun en 0 1: protuberance or | words: obstruction, projecting, rough | labels: US
+noun en 0 1: area | words: accessed, are, game, individual, level, levels, video, video game | labels: video games | last: 2000
+noun en 0 1: goal or; thrown | words: are, etc, mark, quoit, quoits
+noun en 0 1: hardened , | words: coin, coining, device, die, engraved, etc, impressing, punch, steel, upon, used
+noun en 0 1: hob | words: screw, screw hob
+noun en 0 1: block | words: scotch, scotching, wheel
+topics Male animals
 = hue
 sound en 0 /hjuː/ | RP
 sound en 0 [çu̟ː] | RP
@@ -1412,3 +1725,47 @@ verb en 0 1: manage | words: administer, advantage, best, carefully, economise, 
 verb en 0 1: conserve | labels: transitive
 verb en 0 1: engage | words: accept, act, assume, care, own, responsibility, s | labels: transitive
 topics Male family members, Marriage
+= hybrid
+sound en 0 /ˈhaɪ.bɹɪd/ | 
+noun en 0 1: resulting; g; species or | words: cross-breeding, different, e, entities, offspring, parent, purebred, strain, strains | labels: biology | same: bastard, crossbreed, mixing | last: 1997
+noun en 0 1: something; often , | words: benefits, combines, composition, formerly, mixed, origin, separate, technologies, technology, tool | last: 2000
+noun en 0 2: vehicle ,; vehicle | words: battery, car, diesel, electricity, energy, especially, fuel, gasoline, hybrid vehicle, runs, sun | last: 2000
+noun en 0 2: computer | words: analog, analog computer, digital, digital computer, is, part | labels: computing
+noun en 0 2: bicycle | words: bike, compromise, is, mountain, mountain bike, road, road bike | labels: cycling
+noun en 0 2: constructed | words: bonded, circuit, device, devices, electronic, individual, pcb, substrate | labels: electronics
+noun en 0 2: club | words: characteristics, combines, golf, golf club, iron, wood | labels: golf
+noun en 0 2: word | words: being, derive, derived, different, element, elements, internally, is, language, macaronic | labels: linguistics
+adjective en 0 1: of or composed of mixed origin or composition
+adjective en 0 1: of car running on fuel and electricity | words: battery, diesel, energy, gasoline, sun | last: 2000
+adjective en 0 1: involving 2D and 3D animation | labels: animation
+adjective en 0 1: relating to hybrid warfare | words: hybrid warfare | labels: military | last: 2000
+topics Hybrids, Stock characters
+= hydration
+sound en 0 /haɪˈdɹeɪʃən/ | US
+noun en 0 1: incorporation | words: complex, compound, molecule, molecules, water | labels: chemistry
+noun en 0 1: process | words: adequate, amount, body, providing, tissue, tissues, water | labels: biology | last: 2000
+noun en 0 1: reaction | words: cement, chemical, combines, crystalline, form, giving, harden, hardening, heat, off, set, setting, structure, substance, such, water | labels: construction
+noun en 0 1: process | words: data, loaded, object, populate, populating, source | labels: object-oriented programming
+noun en 0 1: rendering; g; web pages | words: client-side, data, dynamic, e, pre-rendered, server, static, web page | labels: web design | same: rehydration
+topics Liquids, Water
+= hydrogen
+sound en 0 /ˈhaɪdɹəd͡ʒ(ə)n/ | RP
+sound en 0 /ˈhɑɪdɹəd͡ʒ(ə)n/ | SSB
+sound en 0 /ˈhaɪdɹəd͡ʒ(ə)n/ | 
+sound en 0 [ˈhaɪ̯d͡ʒɹəd͡ʒən] | 
+sound en 0 [ˈhaɪ̯d͡ʒəd͡ʒən] | 
+noun en 0 1: element , | words: 008, 1, atomic, atomic number, atomic weight, chemical, chemical element, h, light, lightest, symbol, weight | labels: uncountable, chemistry | last: 1997
+noun en 0 2: atom | words: element | labels: countable, uncountable, chemistry | last: 2000
+noun en 0 1: hydrogen , | words: colourless, flammable, gas, h, molecular, odourless, room, room temperature, symbol, temperature | labels: uncountable | last: 2000 | partly: yes
+noun en 0 2: molecule | words: molecular, species | labels: countable, uncountable
+noun en 0 1:  | labels: uncountable | of: protium | last: 1969
+topics Hydrogen
+= hygiene
+sound en 0 /ˈhʌɪˌd͡ʒiːn/ | RP
+sound en 0 /ˈhaɪˌd͡ʒiːn/ | 
+sound en 0 /haɪˈd͡ʒiːn/ | 
+noun en 0 1: science | words: health, preservation, promotion
+noun en 0 1: conditions and | words: condition, health, practice, practices, preserve, promote
+noun en 0 1: cleanliness
+noun en 0 1: property of | words: accidental, capture, expansion, guarantee, guaranteed, having, identifier, identifiers, is, not | labels: computing, slang, of a macro
+topics Hygiene

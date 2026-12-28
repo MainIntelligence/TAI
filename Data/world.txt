@@ -1210,3 +1210,5 @@ read: houses are usually built of wood. are houses built of wood? => Most houses
 //Broad classes: no link means it isn't known, never that it isn't
 read: a hammer fell. is a hammer physical? is a hammer a physical thing? is an idea physical? => Yes, a hammer is physical. Yes, a hammer is a physical thing. No, an idea is not physical.
 read: wolves eat pigs. how do you know that wolves eat pigs? => You said wolves eat pigs.
+//An exception two kinds down is one all the same: probably
+read: a zorp is a bird. a wug is a zorp. birds fly. wugs do not fly. Tweety is a bird. does Tweety fly? => Tweety probably flies.

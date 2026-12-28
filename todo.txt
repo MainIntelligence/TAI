@@ -1795,7 +1795,8 @@ DONE 2026-12-28 STAGE 5: FACTS FROM ARTICLES (Article.h, TAI.h ARTICLES, World.h
      others weren't: a word not known 987, not said of kinds 868, not understood 594, unclear who's meant 551, too long 138, not sayable 114
 - [x] found on the way: a word meant otherwise because a doing had only been heard of it (climbing wants spiders, so a spider was no animal); an ending read where
      it's never written (tines: tin); beaver as bevor; a flat No for a class it was only never told of (is a rock a physical thing?); no answer at all
-     to do dogs sleep in houses?
+     to do dogs sleep in houses?; Tweety flies, said flatly, though penguins (seabirds, a kind of birds) are known not to
+- [x] 635 more words in the starter dictionary, those the starter facts use: 247 of the 257 topics give facts with no network (59 before), 534 of 560 facts
 - PROBLEM: what it takes wrongly is mostly misread lists (used for milk, meat and hides), and what's said of one called so (the Moon: moons are ...)
 - PROBLEM: mostly, mainly, generally aren't shares yet; also inside a passive stays; what a which-clause says isn't a fact of its own (lives in houses)
 - PROBLEM: plain.txt stays: no article read says that wolves are carnivores or bricks are of clay

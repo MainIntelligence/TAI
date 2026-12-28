@@ -26,6 +26,28 @@ noun en 1 2: community | words: constituted, especially, historically, interest,
 noun en 1 1: state; country | words: sovereign | labels: international, legal, metonymically | last: 2000
 noun en 1 1: people | words: also, federal, federally, indigenous, often, recognition, recognized, state, such, territory | labels: US, Canada
 topics Collectives, Polities
+= native
+sound en 0 /ˈneɪ̯tɪv/ | RP
+sound en 0 /ˈneɪ̯tɪv/ | non-weak vowel
+sound en 0 /ˈneɪ̯təv/ | weak vowel
+sound en 0 /ˈneɪ̯ɾɪv/ | non-weak vowel
+sound en 0 /ˈneɪ̯ɾəv/ | weak vowel
+adjective en 0 1: belonging to by birth or ancestry | words: belong | last: 1877
+adjective en 0 1: characteristic of or relating to people inhabiting region | words: prehistoric, times
+adjective en 0 1:  | words: americas, australia, inhabitants, relating | of: Native
+adjective en 0 1: born or grown in region in which it; not foreign or imported | words: found, is, lives | opposite: foreign, naturalized, fremd
+adjective en 0 1: which occurs of own accord in given locality | words: contrasted, humans, introduced, occur, species | labels: biology, of a species
+adjective en 0 1: pertaining to system or architecture in question | labels: computing, of software
+adjective en 0 1: occurring naturally in pure or uncombined form | labels: mineralogy
+adjective en 0 1: arising by birth; having origin; born
+adjective en 0 1: original; constituting original substance of anything | last: 1873
+adjective en 0 1: naturally related; cognate; connected
+noun en 0 1: person; person | words: born, is, place, was
+noun en 0 1:  | words: aboriginal, americas, ancestors, australia, colonizers, descent, distinguished, foreigners, inhabitant, settlers, was, were | labels: in particular | of: Native | last: 2000
+noun en 0 1: speaker | words: native speaker
+noun en 0 1: plant or | words: animal | opposite: exotic
+noun en 0 1: oyster | words: species
+topics People
 = natural
 sound en 0 /ˈnæt͡ʃ.(ə.)ɹəl/ | 
 sound en 0 /ˈnatʃ(ʊ)rəl/ | Indic
@@ -79,6 +101,8 @@ noun en 0 1: functions | words: careful, especially, force, maintenance, nourish
 noun en 0 1: requirement or | words: body, especially, form, impulse, physical, powerful, s
 noun en 0 2: need to | words: defecate, urinate
 topics Christianity
+= navigational
+adjective en 0 1: pertaining to navigation
 = nearly
 sound en 0 /ˈnɪəli/ | RP
 sound en 0 /ˈnɪːlɪj/ | SSB
@@ -136,6 +160,25 @@ verb en 1 1: drink | words: rapidly, swallow | labels: transitive, slang | same:
 verb en 1 1: decrease | words: diameter | labels: intransitive | last: 2000
 noun en 2 1: spirit; nix | words: folklore, germanic, mythology, shapeshifting, water | labels: folklore | same: nis, nix, nixie, nixy | last: 1876
 topics Mythological creatures, Cuts of meat
+= necklace
+sound en 0 /ˈneklɪs/ | RP
+sound en 0 /ˈnekləs/ | RP
+sound en 0 /ˈnɛkləs/ | SSB
+sound en 0 /ˈnɛkləs/ | US
+sound en 0 /ˈnekləs/ | AU
+sound en 0 /ˈneklæɪs/ | AU
+noun en 0 1: article | words: around, attached, bead, beads, gem, gems, having, is, jewelry, made, metal, neck, often, pearl, pearls, pendant, precious, precious metal, shell, shells, sometimes, string, worn | labels: jewelry
+noun en 0 1: anything | words: resembling, shape | labels: figuratively
+noun en 0 1: device; tyre; chest and | words: arms, around, execution, filled, fire, informal, is, necklacing, petrol, placed, rubber, s, set, used, victim | labels: South Africa | last: 2000
+verb en 0 1: informally | words: around, been, bound, execute, fire, has, informal, neck, necklacing, petrol-filled, rubber, s, setting, tyre, victim | labels: South Africa | last: 2000
+= nectar
+sound en 0 /ˈnɛk.tə/ | UK
+sound en 0 /ˈnɛk.təɹ/ | US
+noun en 0 1: drink | words: god, gods | labels: chiefly, mythology | last: 2000
+noun en 0 1: drink , | words: delicious, especially, fruit, fruit juice, juice, now, sweetened, type | labels: by extension | last: 2000
+noun en 0 1: liquid | words: attract, bird, flower, insect, insects, pollinating, secreted, sweet | labels: botany | last: 2000
+verb en 0 1: feed | labels: intransitive | last: 2000
+topics Liquids
 = need
 sound en 0 /niːd/ | 
 sound en 0 [nɪi̯d] | 
@@ -147,6 +190,42 @@ verb en 2 1: to have absolute requirement | with: living, things, water | labels
 verb en 2 1: want; feel | words: must, strongly | labels: transitive | last: 2000
 verb en 2 1: to be obliged or required | labels: modal, chiefly in the negative and interrogative
 verb en 2 1: to be required; to be necessary | labels: intransitive | last: 2000
+topics Emotions
+= needle
+sound en 0 /ˈniː.dəl/ | 
+sound en 0 [ˈnɪi̯.dəl] | 
+sound en 0 [ˈnɪi̯.dl̩] | 
+noun en 0 1: thin ,; implement | words: acupuncture, blunt, body, crafts, darning, embroidery, etc, forming, injection, injections, knit, knitting, knot, knots, long, loop, loops, medical, otherwise, pierce, piercing, sew, sewing, sharp, similar, such, suture, sutures, tatting, tattoo, tattooing, used, usually | same: neele
+noun en 0 1: slender , | words: crystal, etc, obelisk, object, pinnacle, pointed, resembling, rock, sharp, such
+noun en 0 1: indicator | words: dial, fine, graph, measurement | last: 2000
+noun en 0 1: sensor | words: phonograph, playing, record, records, stylus | labels: informal
+noun en 0 1: leaf | words: conifers, found, needle-like | last: 1994
+noun en 0 1: resting | words: beam, building, props, repairs, strong, support, temporary, used
+noun en 0 1: carried | words: death, death penalty, injection, lethal, lethal injection, out, penalty | labels: informal, usually preceded by the
+noun en 0 1: string | words: haystack, is, needle in a haystack, search, searched, see, text, within | labels: programming | last: 2000
+noun en 0 1: species of damselfly | words: australia, endemic, genus, synlestes, various | labels: entomology
+noun en 0 1: move | words: begins, floor, full, hands, kicks, leg, performer, split, then | labels: gymnastics
+verb en 0 1: pierce | words: acupuncture, especially, sewing | last: 2000
+verb en 0 1: tease; poke | words: fun, order, poke fun, provoke | labels: transitive | same: goad, tease | last: 2000
+verb en 0 1: form | words: formed, shape | with: crystals | labels: ambitransitive
+topics Damselflies, Plant anatomy, Knitting, Sewing
+= nervous
+sound en 0 /ˈnɜːvəs/ | RP
+sound en 0 /ˈnəːvəs/ | SSB
+sound en 0 /ˈnɛɾvəs/ | Scotland
+sound en 0 /ˈnøːvəs/ | Wales
+sound en 0 /ˈneːvəs/ | Scouse, fair-fur
+sound en 0 /ˈnɛːvəs/ | Humberside, Teesside, fair-fur
+sound en 0 /ˈnɝvəs/ | GA, CA
+sound en 0 /ˈnɜːvəs/ | AU
+sound en 0 /ˈnøːvəs/ | NZ
+sound en 0 /ˈnɑvəs/ | New England, obsolete
+adjective en 0 1: of sinews and tendons
+adjective en 0 1: of nerves
+adjective en 0 2: supplied with nerves; innervated | words: nerve | last: 2000
+adjective en 0 2: affecting or involving nerves or nervous system | words: nerve, nervous system | last: 2000
+adjective en 0 2: easily agitated or alarmed; edgy on edge | words: agitate, alarm, on edge | same: excitable, high-strung, hypersensitive | last: 2000
+adjective en 0 2: apprehensive anxious hesitant worried | opposite: calm, relaxed | last: 2000
 topics Emotions
 = nest
 sound en 0 /nɛst/ | 
@@ -276,6 +355,17 @@ verb en 0 1:  | labels: programming | of: new up
 topics Beer
 = newline
 noun en 0 1: character or; code or | words: control, control code, denote, end, escape, escape sequence, indicates, language, line, next, programming, programming language, sequence, text, transition, used | labels: computing | last: 2000
+= newspaper
+sound en 0 /ˈnjuːzˌpeɪpə/ | RP
+sound en 0 /ˈnjuːsˌpeɪpə/ | RP
+sound en 0 /ˈn(j)uzˌpeɪpɚ/ | 
+sound en 0 /ˈn(j)usˌpeɪpɚ/ | 
+noun en 0 1: usually published daily or; printed; digital and | words: also, article, available, cheap, containing, low-quality, news, often, paper, print, publication, today, traditionally, typically, weekly | labels: countable | same: paper, masthead | kinds: periodical, publication | last: 2000
+noun en 0 1: organization | words: news, produces, publication, such | labels: countable, metonym
+noun en 0 1: types of of paper | words: are, newspapers, printed, quantity | labels: uncountable, countable | same: newsprint | kinds: paper, stock
+verb en 0 1: cover | labels: transitive
+verb en 0 1: engage | words: business, journalism | labels: intransitive, transitive
+topics Media, Periodicals
 = next
 sound en 0 /nɛkst/ | 
 adjective en 0 1: nearest in place or position having nothing similar; adjoining | words: intervening | opposite: previous
@@ -323,6 +413,13 @@ noun en 0 1: hours; night | words: darkness, sunrise, sunset | opposite: day, da
 adjective en 0 1: pertaining to nighttime; appropriate to night | opposite: day, daytime
 adjective en 0 1: happening during night | opposite: daytime, diurnal
 topics Night, Time, Times of day
+= nitrous
+sound en 0 /ˈnaɪtɹəs/ | 
+adjective en 0 1: of relating to or derived from nitrogen especially | words: corresponding, is, lower, nitric, species, valence | labels: chemistry | last: 2000
+adjective en 0 1: of or relating to nitrous acid or derivatives | words: nitrous acid | labels: chemistry
+adjective en 0 1: having sharp odor like ammonia or nitric acid | words: nitric acid | labels: mycology, biology
+noun en 0 1: oxide | words: nitrous oxide | labels: uncountable, dentistry, automotive, informal
+noun en 0 1: system | words: engine, improve, nitrous oxide, oxide, performance, pumps, racing, vehicles | labels: uncountable, automotive, informal | last: 2000
 = no longer
 sound en 0 /noʊ ˈlɑŋɡɚ/ | US, CA
 adverb en 0 1: no more | words: no more | last: 2000
@@ -595,6 +692,68 @@ noun en 1 1: pigeon | words: feather, feathers, head, hood, kind
 noun en 2 1: letter | words: abjad, abjads, alphabet, alphabets, arabic, aramaic, fourteenth, hebrew, others, phoenician, semitic, syriac
 pronoun en 3 1:  | of: nothing
 topics Hebrew letter names, Phoenician letter names, Arabic letter names, Monasticism, People, Catholicism, Female people, Religious occupations
+= nurs
+noun en 0 1:  | of: nur | form: PLURAL
+= nurse
+sound en 0 /nɜːs/ | RP
+sound en 0 /nəːs/ | SSB
+sound en 0 /nɝs/ | GenAm
+sound en 0 /nɔːs/ | Northumbria
+noun en 1 1: person | words: care, direct, involved, providing, sick
+noun en 1 2: anyone | words: performing, profession, regardless, role, training | labels: informal
+noun en 1 2: worker | words: assistant, care, credentials, doctor, having, medical, performing, physician, physician assistant, provide, rank, role, such, trained, typically | last: 1990
+noun en 1 2: worker , | words: assistant, credentials, having, medical, nurse assistant, rank, registered, registered nurse, such, training | labels: healthcare
+noun en 1 1: one who | words: brings, causes, fosters, grow, rears, trains, up | labels: figurative
+noun en 1 1: shrub or | words: plant, protects, tree, young | labels: horticulture
+noun en 1 1: lieutenant or | words: captain, command, first, first officer, is, officer, place, takes, unfit | labels: nautical
+noun en 1 1: larva | words: asexual, asexual reproduction, cercaria, cercariae, certain, produces, reproduction, trematode, trematodes
+verb en 1 1: breastfeed; feed; suckle | words: baby, breast | labels: transitive
+verb en 1 1: breastfeed; to be fed at | words: breast, feed | labels: intransitive
+verb en 1 1: care; tend | words: care for, especially, sickness | with: nursed | labels: transitive
+verb en 1 1: tend | words: care, extra, gently | labels: transitive
+verb en 1 1: manage | words: care, economy, oversee | labels: transitive
+verb en 1 1: drink | words: beverage, last, slowly | with: rob, was, nursing, small | labels: transitive, informal
+verb en 1 1: cultivate; brood | words: attitude, entertain, mind, negative, obsess, persistently, s, usually | labels: transitive, figuratively | same: dwell on | last: 2000
+verb en 1 1: hold | words: chest, closely, s | labels: transitive
+verb en 1 1: strike (balls) | words: billiard, gently, good, keep, position, series, shot, shots | labels: transitive, billiards | last: 1866
+noun en 2 1: shark or | words: dogfish, nurse shark
+topics Babies, Breastfeeding, Healthcare occupations, People, Sharks
+= nut
+sound en 0 /nʌt/ | 
+sound en 0 [nɐt] | [[w:California English California]], New Zealand, RP
+sound en 0 /nʊt/ | Northern England
+noun en 1 1: seeds or | words: dry, families, fruit, fruits, hard, hard-shelled, plant, plants, seed, various | labels: food, broadly
+noun en 1 2: fruit | words: indehiscent, is, such | labels: botany, strictly, food, broadly
+noun en 1 1: piece of hardware , | words: bolt, having, hexagonal, hole, intended, internal, metal, onto, screw, screw thread, screwed, shaft, shape, square, threaded, threads, through, typically | labels: hardware | kinds: fastener, hardware | last: 1998
+noun en 1 1: head | labels: slang | same: coconut, bonce, noodle | last: 1891 | partly: yes
+noun en 1 1: person | words: crazy | labels: slang | same: nutjob, nut job, nutcase, nut case, nutbag, nutter, wingnut | last: 2000
+noun en 1 1: enthusiast | words: extreme | labels: colloquial
+noun en 1 1: senses to | words: genitalia, male, related | labels: anatomy
+noun en 1 2: testicle , | words: form, often, plural, used | labels: vulgar, slang, chiefly plural, anatomy | same: ball, bollock, nads
+noun en 1 2: semen , | words: cum, ejaculate | labels: vulgar, slang, uncountable, anatomy | last: 2000
+noun en 1 2: ejaculation; release; cumshot | words: especially, semen | labels: vulgar, slang, countable, anatomy | last: 2000
+noun en 1 1: expense to | words: keep, monthly, running, venture | labels: US, slang | last: 2000
+noun en 1 1: amount of money; costs | words: necessary, set, set-up, up, venture | labels: US, slang | last: 1971
+noun en 1 1: stash | words: consumption, extremely, high, investor, is, level, lost, money, owned, rich, sufficient, sustain | labels: US, slang
+noun en 1 1: on stringed instruments such as guitars and violins | words: cases, end, fingerboard, height, holds, peghead, piece, proper, small, spacing, strings | labels: musical instruments, lutherie
+noun en 1 1: en , | words: equal, half, height, measurement, type, unit, use | labels: typography, slang
+noun en 1 1: piece of metal , | words: 2, climb, crack, is, jammed, loop, machine, nuts, originally, protect, purpose, rockface, sense, shaped, threaded, used, were, wire | labels: climbing | last: 2000
+noun en 1 1: hand; nuts | words: best, certain, compare, possible, type | labels: poker, attributive
+noun en 1 1: tumbler | words: gunlock | labels: firearms
+noun en 1 1: projection | words: anchor, place, secure, shank, side, stock | labels: nautical
+verb en 1 1: gather | words: nuts | labels: mostly in the form "nutting" | last: 1978
+verb en 1 1: hit; headbutt | words: deliberately, head | labels: UK, transitive, slang | same: butt, Glasgow kiss, Liverpool kiss, loaf | last: 1999
+verb en 1 1: orgasm; ejaculate | labels: slang, mildly, vulgar | same: blow a nut, bust a nut | last: 1996
+verb en 1 1: hit | words: testicles | labels: slang
+verb en 1 1: defeat | words: thoroughly | labels: slang
+noun en 2 1:  | of: nuth
+topics Fasteners, Foods, Plant anatomy
+= nutrient
+sound en 0 /ˈnjuː.tɹi.ənt/ | UK
+sound en 0 /ˈnuː.tɹi.ənt/ | GA
+noun en 0 1: source | words: build, can, energy, food, metabolized, nourishment, organism, such, tissue | last: 2000
+adjective en 0 1: providing nourishment | words: provide
+topics Nutrition
 = nutritive
 sound en 0 /ˈnjuːtɹətɪv/ | UK
 adjective en 0 1: of or pertaining to nutrition | opposite: nonnutritive

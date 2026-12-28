@@ -36,6 +36,32 @@ verb en 2 1: to be oppressed with difficulties; to do one's work under | words: 
 verb en 2 1: suffer | words: childbirth, pangs
 verb en 2 1: pitch | words: heavily, roll, sea, ship, turbulent | labels: nautical
 topics Work
+= ladder
+sound en 0 /ˈlad.ə/ | RP
+sound en 0 /ˈlæd.ɚ/ | GA
+sound en 0 [ˈlæɾ.ɚ] | GA
+noun en 0 1: frame , | words: acting, are, ascent, consisting, cross, descent, fastened, metal, pieces, portable, rope, rounds, rungs, side, step, strips, used, usually, wood | same: stepladder | last: 2000
+noun en 0 1: series | words: better, position, progress, progresses, stage, stages | labels: figuratively | last: 2000
+noun en 0 1: hierarchy or | words: corporate, corporate ladder, organization, ranking, such, system, within | labels: figuratively | last: 2000
+noun en 0 1: fabric; run | words: especially, garment, knitted, length, nylon, stocking, stockings, unravelled | labels: chiefly, Britain | same: run | last: 2000
+noun en 0 1: sequence | words: attacked, capture, following, leading, move, pattern, stone, stones, ultimately, zigzag | labels: game of go | last: 2000
+noun en 0 1: table | words: league, league table | labels: Australia, NZ, sports
+verb en 0 1: arrange | words: form, shape | last: 2000
+verb en 0 1: ascend (building wall) | words: etc, using | labels: chiefly, firefighting | last: 2000
+verb en 0 1: develop | words: broken, garment, result, thread | last: 2000
+verb en 0 1: close | words: decreasing, increasing, necessary, range, salvos, shot, successive, target | labels: UK, naval, slang | last: 2000
+verb en 0 1: corruptly | words: actually, admit, artificially, believe, coerce, committed, consideration, convicted, crimes, increase, not, offence to be taken into consideration, offences, offender, rate, solved, taken, way | labels: UK, police, of a police officer
+topics Go, Tools
+= ladle
+sound en 0 /ˈleɪ.dəl/ | RP, GA, CA
+sound en 0 /ˈlæɪ.dəl/ | AU, NZ
+noun en 0 1: utensil | words: curved, deep-bowled, handle, long, spoonlike, usually | same: dipper | last: 1680
+noun en 0 1: container | words: foundry, metal, mill, molten, out, pour, steel, steel mill, transport, used | labels: metallurgy
+noun en 0 1: float or | words: mill, mill wheel, paddle, wheel | same: ladle board
+noun en 0 1: instrument | words: cannon, charge, drawing
+noun en 0 1: ring , | words: carrying, fitted, handle, handles, shot
+verb en 0 1: pour | words: serve | labels: transitive
+topics Cutlery
 = lake
 sound en 0 /leɪk/ | 
 sound en 0 /læɪk/ | AU, NZ
@@ -111,6 +137,11 @@ verb en 1 1: to go down well with | words: audience | labels: intransitive, figu
 noun en 2 1: lant; urine
 interjection en 3 1:  | of: land sakes
 topics Landforms
+= landform
+sound en 0 /ˈlænd.fɔːm/ | UK
+sound en 0 /ˈlænd.fɔɹm/ | US
+noun en 0 1: feature , | words: geological, mountain, such, valley
+topics Geography, Geology
 = landmass
 sound en 0 /ˈlænd.mæs/ | UK, US
 noun en 0 1: area | words: contiguous, continuous, land, large, sea, surrounded | labels: geography
@@ -474,6 +505,13 @@ noun en 0 1: value; category | words: cpuid, different, eax, information, instru
 verb en 0 1: produce | words: foliage, forth, leaves | labels: intransitive | last: 1828
 verb en 0 1: divide | words: leaves, separate, vegetable | labels: transitive
 topics Plant anatomy
+= leafy
+sound en 0 /ˈliːfi/ | 
+adjective en 0 1: having or bearing leaves
+adjective en 0 1: containing much foliage | same: lush | last: 2000
+adjective en 0 2: middle or upper-class | words: middle-, middle-class | labels: by extension, of a populated place | last: 2000
+adjective en 0 1: in form of layers or leaves | words: layer, material | same: foliated, layered
+adjective en 0 1: resembling leaf | same: leaf-shaped, leaflike, foliate, foliform | last: 2000
 = lean
 sound en 0 /ˈliːn/ | 
 sound en 0 [ˈlɪi̯n] | 
@@ -531,6 +569,27 @@ verb en 0 1: to come to know; to become informed of; find | words: find out, inf
 verb en 0 1: teach | labels: now only in, non-standard speech, dialects | last: 2000
 noun en 0 1: act | words: learning | last: 2000
 topics Education
+= leather
+sound en 0 /ˈlɛðə/ | RP
+sound en 0 /ˈlɛðɚ/ | GA
+sound en 0 /ˈleðə/ | AU, NZ
+sound en 0 /ˈlɛðəɾ/ | Scotland
+sound en 0 /ˈlʌðəɹ/ | dialectal, obsolete
+noun en 0 1: produced; g; for clothing; leather | words: animal, cattle, denotes, e, material, often, otherwise, process, qualifier, similar, skin, specifies, tan, tanning, tough, used
+noun en 0 1: a piece of the above used for polishing | words: polish
+noun en 0 1: ball | words: cricket, football | labels: colloquial | last: 1918
+noun en 0 1: clothing | words: animals, leathers, made, motorcycle, often, plural, riders, skin, worn
+noun en 0 1: good play | words: defensive | labels: baseball
+noun en 0 1: punch | labels: boxing
+noun en 0 1:  | of: fruit leather
+adjective en 0 1: made of leather | same: leathern
+adjective en 0 1: referring to subculture centered on leather clothing especially | words: 501, boots, chaps, homosexuality, jacket, jeans, motorcycle, sadomasochistic, sign | last: 2000
+adjective en 0 1: referring to establishment of familial relations through agreed sexual or | words: deviance, establishment, familial, romantic | last: 2000
+verb en 0 1: cover | labels: transitive | last: 2000
+verb en 0 1: form | words: leathery, surface | labels: ambitransitive | last: 2000
+verb en 0 1: strike | words: forcefully | labels: transitive
+verb en 0 1: spank | words: beat, belt, strap | labels: transitive | last: 2000
+topics Hides, Leatherworking
 = leave
 sound en 0 /ˈliːv/ | 
 sound en 0 [ˈlɪi̯v] | 
@@ -554,6 +613,11 @@ noun en 1 1: arrangement | words: balls, determines, either, good, has, is, made
 noun en 1 1: remaining | words: player, rack, s, tile, tiles, turn | labels: Scrabble
 noun en 2 1: permission to; time | words: absent, away, s, work | same: annual leave, holiday
 verb en 3 1: to give leave to | words: allow, grant, let, permit | labels: transitive
+= leek
+sound en 0 /liːk/ | 
+noun en 0 1: vegetable | words: -like, bulb, edible, flavour, having, leaves, mild, milder, onion, onion-like, variety
+noun en 0 1: species of of Allium , | words: appearance, broadly, domesticated, plant, resembling, wild
+topics Alliums, Spices and herbs, Vegetables, Wales, Root vegetables
 = leg
 sound en 1 /lɛɡ/ | RP, GA, CA
 sound en 1 /leɡ/ | AU, NZ
@@ -630,6 +694,23 @@ topics Legumes, Plant anatomy
 sound en 0 /lɪˈɡjuːmz/ | 
 sound en 0 /ˈlɛɡjuːmz/ | 
 noun en 0 1:  | of: legume | form: PLURAL
+= lemon
+sound en 0 /ˈlɛmən/ | 
+sound en 0 /ˈlɛmɪn/ | 
+sound en 0 /ˈlɪmɪn/ | pin-pen
+noun en 0 1: fruit | words: citrus, yellowish | last: 1680
+noun en 0 1: tree | words: bears, evergreen, fruits, semitropical, such
+noun en 0 1: more | words: associated, bright, fruits, less, shade, yellow
+noun en 0 1: shark | words: lemon shark
+noun en 0 1: defective or | words: inadequate, individual, item | labels: slang | last: 1951
+noun en 0 1: favor | words: cockney rhyming slang | labels: Cockney rhyming slang, shortened from “lemon flavour”
+noun en 0 1: sex | words: explicit, fanfiction, involving, piece | labels: fandom | last: 2000
+noun en 0 1: surface | words: 180°, angle, arc, arc’s, circular, circular arc, endpoint, endpoints, less, line, passing, revolution, rotated, straight, straight line, surface of revolution, through | labels: geometry
+adjective en 0 1: containing or having flavour flavor and or scent | words: lemons
+adjective en 0 1: of pale yellow colour color of lemons
+adjective en 0 1: smart; cheeky vocal | labels: Cockney rhyming, slang, from "lemon tart" | last: 2000
+verb en 0 1: flavour | labels: transitive
+topics Citrus subfamily plants, Erotic literature, Fan fiction, Fruits, Yellows
 = length
 sound en 0 /lɛŋ(k)θ/ | RP, GA, CA
 sound en 0 /lɛn(t)θ/ | RP, GA, CA
@@ -654,6 +735,31 @@ sound en 0 /ˈlɛŋθən/ |
 sound en 0 /ˈlɛŋkθən/ | 
 verb en 0 1: to make longer , to | words: extend, length | labels: transitive | opposite: shorten
 verb en 0 1: to become longer | labels: intransitive
+= lens
+sound en 0 /lɛnz/ | 
+noun en 0 1: object | words: defocus, defocuses, focus, focuses, glass, light, made, passes, through, usually | labels: optics | last: 2000
+noun en 0 1: device | words: acoustic, beams, defocuses, electron, explosions, explosive, focuses, lenses, microwave, radiation, sound, such, waves
+noun en 0 1: shape | words: arcs, being, bounded, circular, concave, convex, corresponding, endpoints, joined, lune | labels: geometry
+noun en 0 1: structure | words: crystalline, eye, transparent | labels: anatomy | last: 2000
+noun en 0 1: body | words: convex, ice, rock, shaped, water | labels: earth science
+noun en 0 1: layer | words: atoll, atolls, convex, coral, denser, floats, found, fresh, groundwater, island, islands, limestone, saltwater, small, usually | labels: hydrology | same: freshwater lens, Ghyben-Herzberg lens
+noun en 0 1: construct | words: access, data, data structure, functional, languages, nested, programming, statically-typed, structures, used | labels: programming
+noun en 0 1: way | words: figuratively, literally, looking | labels: by extension, figuratively | last: 2000
+verb en 0 1: film | words: shoot | labels: transitive, cinematography | last: 2000
+verb en 0 1: to become thinner towards | words: edges | labels: geology
+verb en 0 1: subject; focus | words: lensing, light | labels: science | last: 2000
+topics Shapes, Curves, Circle
+= leopard
+sound en 0 /ˈlɛp.əd/ | UK
+sound en 0 /ˈlɛp.ɚd/ | US
+noun en 0 1: large cat | words: africa, asia, coat, native, spotted, wild, wild cat | last: 2000
+noun en 0 2: male of; pardus , | words: distinguished, leopardess, p, species | labels: especially
+noun en 0 1: large named | words: cat, looking, similar, similar-looking, wild, wild cat | labels: loosely | last: 2000
+noun en 0 2: leopard , | words: asia, cat, clouded, clouded leopard, large, native, wild, wild cat | labels: loosely
+noun en 0 2: leopard , | words: asia, cat, large, native, snow, snow leopard, wild, wild cat | labels: loosely
+noun en 0 1: guardant | words: lion, passant | labels: heraldiccharge | last: 1968
+noun en 0 1: butterflies | words: base, black, genus, having, markings, nymphalid, orange, phalanta, various
+topics Male animals, Nymphalid butterflies, Panthers
 = less
 sound en 0 /lɛs/ | 
 adverb en 1 1: to smaller extent or degree | opposite: more
@@ -755,6 +861,36 @@ verb en 0 1: speak | words: honestly, openly | labels: intransitive | last: 2000
 verb en 0 1: replace; remove; regularize | words: common, complexities, form, irregular, irregularities, more, paradigm, such, within | labels: linguistics
 = levied
 verb en 0 1:  | of: levy | form: PAST, PARTICIPLE
+= librarian
+sound en 0 /laɪˈbɹɛə̯ɹi.ən/ | RP
+sound en 0 /lɑjˈbɹɛːɹɪjən/ | SSB
+sound en 0 /laɪˈbɹɛə̯ɹi.ən/ | nMmmm
+sound en 0 /laɪˈbɹeɹi.ən/ | nMmmm
+sound en 0 /laɪˈbɹɛɹi.ən/ | Mmmm
+sound en 0 /lɑeˈbɹeːɹi.ən/ | AU
+sound en 0 /lɑeˈbɹeə̯ɹi.ən/ | non-near-square
+sound en 0 /lɑeˈbɹiə̯ɹi.ən/ | near-square
+sound en 0 /laɪˈbɹɜːɹɪ.ən/ | Lancashire, fair-fur
+noun en 0 1: keeper , | words: library, manager | last: 1944
+noun en 0 1: one who; in a library , whether staff or volunteer | words: cares, etc, file, files, publication, publications
+noun en 0 1: person | words: information, organizes, process, processes
+topics Occupations, People
+= library
+sound en 0 /ˈlaɪ.bɹi/ | UK
+sound en 0 /ˈlaɪ.bɹə.ɹi/ | RP
+sound en 0 /ˈlaɪˌbɹɛɹ.i/ | GA
+sound en 0 /ˈlaɪ.bɹəɹ.i/ | GA
+sound en 0 /ˈlaɪˌbɛɹ.i/ | non-standard, often stigmatized, see below
+sound en 0 /ˈlaɪ.bəɹi/ | non-standard, often stigmatized, see below
+noun en 0 1: institution | words: book, forms, holds, lending, media, often, out, people, providing, public, qualified, services, use, users, various, well | same: bookhouse, bibliotheca, bibliotheque | last: 2000
+noun en 0 1: institution | words: community, goods, lends, out, public, use | labels: by extension | last: 2000
+noun en 0 1: collection | words: book, forms, information, stored | last: 2000
+noun en 0 1: collection | words: book, form, information, materials, not, reference | last: 2000
+noun en 0 1: dedicated storing books | words: room
+noun en 0 1: collection | words: computer, computer program, functionality, incorporated, program, provide, routine, routines, software, used | labels: programming | same: library file | last: 2000
+noun en 0 1: collection | words: disease, dna, material, organism, relative, single | labels: genetics
+noun en 0 1: deck or | words: draw, pile | labels: card games, Magic: The Gathering | last: 2000
+topics Books, Buildings, Collectible card games
 = lid
 sound en 0 /lɪd/ | 
 sound en 0 /lɛd/ | obsolete, dialectal
@@ -840,6 +976,8 @@ noun en 0 2: chances to | words: ball, being, dodgeball, example, games, is, los
 noun en 0 1: industry | words: insurance, life insurance | labels: uncountable, insurance
 noun en 0 1: life | words: assurance, assured, contract, equivalent, life assurance, life assured, policy, single, single life | labels: countable | last: 1862
 verb en 0 1: replace | words: component, components, expire, expired, has, lifetime, operational | labels: aviation | last: 2000
+= life-threatening
+adjective en 0 1: potentially fatal | last: 2000
 = lift
 sound en 0 /lɪft/ | 
 verb en 1 1: raise | words: rise | labels: ambitransitive | last: 2000
@@ -1193,6 +1331,11 @@ verb en 0 1: to make golf ball | words: cup, dropping, hit | labels: sports | la
 verb en 0 1: change | words: instrument, lips, moving, musical, note, played, sound, tensing, wind, wind instrument | labels: transitive, music
 verb en 0 1: speak | words: impertinent, lippy, manner | labels: transitive, slang | same: sass
 topics Face, Plant anatomy
+= lipid
+sound en 0 /ˈlɪpɪd/ | 
+sound en 0 /ˈlɪpəd/ | weak vowel merger
+noun en 0 1: compounds; characterized | words: are, being, compound, fat, fats, group, including, insoluble, lipids, oil, oils, organic, sterol, sterols, triglyceride, triglycerides, water, wax, waxes | labels: organic compound | last: 2000
+topics Nutrition
 = liquid
 sound en 0 /ˈlɪk.wɪd/ | 
 sound en 0 [ˈlɪk.wɪd] | 
@@ -1331,6 +1474,24 @@ noun en 2 1: financial; means of; livelihood | words: life, maintaining
 noun en 2 1: style | words: life
 noun en 2 1: those who are alive; people | labels: with "the"
 noun en 2 1: position; benefice | words: attached, church, ecclesiastical, england, has, income, source, usually | labels: canon law
+= lizard
+sound en 0 /ˈlɪzəd/ | RP, SSB, AU
+sound en 0 [ˈlɪzəd] | RP, SSB, AU
+sound en 0 /ˈləzəd/ | NZ
+sound en 0 [ˈləzəd] | NZ
+sound en 0 /ˈlɪzɚd/ | GA
+sound en 0 [ˈlɪzɚd] | GA
+sound en 0 [ˈlɪzɹ̩d] | GA
+sound en 0 /ˈlɪzəɾd/ | Scotland
+sound en 0 [ˈlɪzəɾd] | Scotland
+noun en 0 1: reptile | words: are, characterised, elevated, head, is, legless, limbs, long, mosasaur, mosasaur—typically, neck, not, order, rounded, short, snake, species, squamata, tail, torso | last: 2000
+noun en 0 1: skin , | words: attributive, reptiles | labels: chiefly, in attributive use | last: 1990
+noun en 0 1: reptile | words: cladistically, including, order, snake, squamata | labels: cladistically
+noun en 0 1: person | words: unctuous | labels: colloquial
+noun en 0 1: coward | labels: colloquial
+noun en 0 1: hand | words: forming, handshape, paper, rock, rock-paper-scissors-lizard-spock, scissors, spock | labels: rock paper scissors
+noun en 0 1: person | words: especially, idly, place, promiscuous, specified, spends, time, woman | labels: in compounds
+topics Fear, Reptiles
 = load
 sound en 1 /loʊd/ | GenAm
 sound en 1 /ləʊd/ | RP
@@ -1377,6 +1538,30 @@ noun en 1 1: act or | words: grant, granting, instance, lend, lending, temporary
 noun en 1 1: sum | words: borrow, borrows, condition, date, interest, later, legal, money, natural, person, property, repaid, returned, sometimes, time | labels: law, banking, finance | same: principal
 noun en 1 1: contract and | words: array, ethical, legal, obligations, surrounding
 noun en 1 1: permission to | words: borrow, item | last: 2000
+= lobster
+sound en 0 /ˈlɒb.stə/ | RP, Northern England, Wales
+sound en 0 /ˈlɔb.stə/ | SSB, AU
+sound en 0 /ˈlɑb.stɚ/ | GenAm
+sound en 0 /ˈlɒb.stɚ/ | CA
+sound en 0 /ˈlɔb.stəɾ/ | Scotland
+sound en 0 /ˈlɒb.stə/ | NZ
+sound en 0 [ˈlɔ̟b.stə] | NZ
+sound en 0 [ˈlɞ̠b.stə] | NZ
+noun en 0 1: crustacean | words: blue-black, bright, claws, colour, cooked, dark, family, green, hard, is, nephropidae, red, seafood, shell, turning, used
+noun en 0 1: crustaceans | words: lobsters, resemble, true, various
+noun en 0 2: lobster , | words: also, called, claws, colour, crustacean, family, hard, is, palinuridae, pinkish, red, rock, rock lobster, seafood, shell, spiny, spiny lobster, used
+noun en 0 2: lobster | words: crustacean, family, scyllaridae, slipper, slipper lobster
+noun en 0 2: lobster | words: squat, squat lobster
+noun en 0 1: note , | words: australian, colour, due, reddish-orange, twenty-dollar | labels: slang
+verb en 0 1: fish | words: lobsters
+adjective en 0 1: red-colored especially from sunburn | words: red | same: red as a lobster
+topics Astacideans, Decapods, Money, Seafood, Skin
+= locally
+sound en 0 /ˈləʊkəli/ | 
+adverb en 0 1: with respect to place; in place
+adverb en 0 1: in or from local area | last: 2000
+adverb en 0 1: in restricted part of body | labels: medicine | last: 2000
+adverb en 0 1: within sufficiently small sphere around given point | words: circle, interval, sometimes | labels: mathematics, analysis
 = locate
 sound en 0 /lə(ʊ)ˈkeɪt/ | UK
 sound en 0 /ˈloʊˌkeɪt/ | US
@@ -1395,6 +1580,52 @@ noun en 0 1: area; township | words: apartheid, apartheid-era, non-white, people
 noun en 0 1: leasing | words: lease, rent | labels: legal
 noun en 0 1: marking | words: according, boundaries, description, entry, etc, given, identifying, land, map, out, piece, place, plan, site | labels: legal, US
 noun en 0 1: region | words: administrative, counties, county, divided, further, kenya, subcounties, subcounty, sublocation, sublocations | labels: Kenya
+= lock
+sound en 0 /lɒk/ | RP
+sound en 0 /lɑk/ | 
+noun en 1 1: something | words: can, combination, fasten, fastening, key, only, opened, used
+noun en 1 1: mutex or | words: access, resource, restricting, token | labels: computing, by extension | last: 2000
+noun en 1 1: segment | words: boat, boats, canal, enclosed, gate, gates, levels, lowering, navigable, raising, used, waterway | last: 1846
+noun en 1 1: mechanism | words: firing, gun | labels: gun mechanisms
+noun en 1 1: control | words: complete, situation | last: 2000
+noun en 1 1: something | words: success, sure | last: 2000
+noun en 1 1:  | labels: gambling | of: Dutch book
+noun en 1 1: player | words: front, front row, members, row, scrum, tallest, team, usually | labels: rugby | last: 2000
+noun en 1 1: fastening or; a closing; state | words: being, fixed, immovable, interlacing, thing, together, upon
+noun en 1 1: impossible to | words: out, place
+noun en 1 1: device | words: keeping, turn, turning, wheel
+noun en 1 1: grapple | words: wrestling
+verb en 1 1: to become fastened in place | words: fasten, in place | labels: intransitive
+verb en 1 1: fasten | labels: transitive | opposite: unlock
+verb en 1 1: to be capable of becoming | words: fasten, fastened, in place, place | with: door, locks | labels: intransitive | opposite: unlock
+verb en 1 1: intertwine | words: dovetail | labels: transitive | same: braid, lace, twine
+verb en 1 1: freeze | words: body, in place, part, place, s, thereof | with: pop, routine | labels: intransitive, break dancing
+verb en 1 1: furnish | words: canal, locks
+verb en 1 1: raise | words: boat, lower
+verb en 1 1: seize | words: antagonist, arm, around, disarm, e, g, left, s, sword, turning
+verb en 1 1: modify | words: cannot, new, post, posts, thread, user, users | labels: Internet, transitive
+verb en 1 1: prevent | words: being, edit, edited, page, user, users | labels: Internet, wiki, transitive
+verb en 1 1: play | words: position | labels: intransitive, rugby | last: 1980
+noun en 2 1: tuft or | words: etc, hair, length, wool
+noun en 2 1: etc | words: quantity, small, straw
+noun en 3 1: dreadlock | words: single
+verb en 3 1: form | words: dreadlock
+topics Canals, Dance, Hair, Locks
+= locksmith
+sound en 0 /ˈlɑksmɪθ/ | GA
+sound en 0 /ˈlɒksmɪθ/ | RP
+noun en 0 1: one who | words: locksmithing, practices | last: 2000
+noun en 0 1: someone | words: are, bets, only, sure, will, win | labels: gambling, slang | same: handcuff artist
+topics Craftsmen, People
+= locomotive
+sound en 0 /ˌləʊkəˈməʊtɪv/ | RP
+sound en 0 /ˌloʊkəˈmoʊtɪv/ | GA
+noun en 0 1: unit | words: coach, coaches, power, pulls, train, wagon, wagons | labels: rail transport | same: engine, loco, railway engine, railroad engine | kinds: rolling stock | last: 1953
+noun en 0 1: cheer | words: beginning, characterized, increase, progressive, slow, speed | labels: slang
+noun en 0 1: country | words: drives, economy, having, high, imports, level, states, such, united, world | labels: economics
+adjective en 0 1: of or relating to locomotion
+adjective en 0 1: of or relating to power unit of train | words: carry, does, freight, not, passenger, passengers
+adjective en 0 1: moving or capable of motion | last: 1879
 = locus
 sound en 0 /ˈləʊkəs/ | RP
 sound en 0 /ˈloʊkəs/ | GenAm
@@ -1402,6 +1633,16 @@ noun en 0 1: place | words: activity, centre, crime, especially, locality, scene
 noun en 0 1: set | words: condition, coordinate, coordinates, equation, given, point, points, satisfy | labels: mathematics
 noun en 0 1: position | words: chromosome, dna, especially, fixed, gene, genes, may, more, occupied, rna, string | labels: genetics
 noun en 0 1: passage | words: according, ancient, arranged, collection, especially, sacred, theme, writing, writings | labels: mostly, in the plural
+= locust
+sound en 0 /ˈləʊ.kəst/ | UK
+sound en 0 /ˈloʊ.kəst/ | US
+noun en 0 1: grasshoppers , | words: acrididae, are, crop, crops, destructive, especially, family, grasshopper, locusts, migratory, migratory locust, often, polyphenic, swarming, usually, vegetation, very | last: 2000
+noun en 0 1: trees; tree | words: especially, genera, gleditsia, leguminous, locust tree, often, robinia, shrubs, various | last: 2000
+noun en 0 1: cicada | last: 2000
+noun en 0 1: mainlander | labels: Hong Kong, derogatory, offensive, ethnic slur
+noun en 0 1: anything | words: anyone, considered, nuisance, plague | labels: figurative, derogatory | last: 2000
+verb en 0 1: to come in swarm | labels: intransitive
+topics Cicadas, Crickets and grasshoppers, Legumes
 = logical
 sound en 0 /ˈlɒd͡ʒɪkəl/ | RP
 sound en 0 /ˈlɑd͡ʒɪkəl/ | GenAm
@@ -1451,6 +1692,10 @@ adverb en 2 1: long time ago | labels: between have and a past participle | last
 verb en 3 1: await | words: aspire, desire, greatly, occur, true | labels: intransitive | same: ache for, yearn | last: 1922
 noun en 5 1:  | of: longitude
 topics Size
+= long-distance
+adjective en 0 1: over great length or distance | last: 2000
+adjective en 0 1: referring to nonlocal telephone call; toll call | words: telephone call, toll call
+adjective en 0 1: referring to romantic relationship; between people with considerable distance between them | last: 2000
 = long-eared
 adjective en 0 1: of animal possessing long ears ear tufts or | words: ear tuft, possess, wattle, wattles | labels: zoology
 = look
@@ -1484,6 +1729,11 @@ verb en 0 1: obtain | words: information, seek | labels: transitive, idiomatic |
 verb en 0 2: obtain | words: book, information, reference, reference book | labels: transitive, idiomatic | same: consult
 verb en 0 2: enter | words: database, engine, query, search, search engine | labels: transitive, idiomatic | same: search
 verb en 0 1: reconnect | words: know, meet, used | labels: transitive, idiomatic | same: track down | last: 1914
+= looking-glass
+sound en 0 /ˈlʊkɪŋ ˌɡlɑːs/ | RP
+sound en 0 /ˈlʊkɪŋ ˌɡlæs/ | GA
+noun en 0 1: way | words: bizarre, world | same: rabbit hole
+topics Lewis Carroll, Toiletries
 = loose
 sound en 1 /luːs/ | RP, Wales
 sound en 1 /lʉws/ | SSB
@@ -1751,8 +2001,22 @@ verb en 0 1: bear; carry | words: awkward, burden, heavy, place, unwieldy | with
 verb en 0 1: burden | words: responsibility, task, undesired | with: lighter | labels: transitive | last: 2000
 verb en 0 1: hit (person) | words: strike | with: lighter | labels: transitive, slang | last: 1962
 verb en 0 1: form | words: lumps | with: lighter | labels: intransitive | last: 2000
+= lung
+sound en 0 /ˈlʌŋ/ | RP, US
+sound en 0 /lʊŋ/ | Northern England, Midlands
+sound en 0 /lʊŋɡ/ | Northern England, Midlands, non-ng-coalescence
+noun en 0 1: organ | words: biological, blood, breathing, controls, oxygenate, oxygenates, vertebrates | labels: anatomy
+noun en 0 1: capacity; breath | words: exercise, exertion | labels: in the plural
+noun en 0 1: that which supplies oxygen or fresh air ,; place | words: etc, forest, parkland, parklands, such, tree | last: 1898
 = lupus
 sound en 0 /ˈluːpəs/ | RP
 sound en 0 /ˈlupəs/ | GA, CA
 sound en 0 /ˈlʉːpəs/ | AU, NZ
 noun en 0 1: diseases , | words: autoimmune, common, erythematosus, is, systemic, systemic lupus erythematosus | labels: pathology | last: 2000
+= luthier
+sound en 0 /ˈluː.ti.ə/ | UK
+sound en 0 /ˈljuː.ti.ə/ | UK
+sound en 0 /ˈluː.ti.ɚ/ | US
+sound en 0 /ˈluː.θi.ɚ/ | US
+noun en 0 1: person | words: business, guitar, guitars, instruments, lute, lutes, makes, musical, musical instrument, repair, repairs, string, stringed, such, violin, violins, wooden | same: violin maker | kinds: instrument maker
+topics Craftsmen, People

@@ -11,6 +11,14 @@ noun en 2 1:  | labels: Internet slang | of: grin | last: 2000
 = gained
 sound en 0 /ɡeɪnd/ | 
 verb en 0 1:  | of: gain | form: PAST, PARTICIPLE
+= galaxy
+sound en 0 /ˈɡæl.ək.si/ | RP, GA, CA, AU
+sound en 0 /ˈɡɛl.ək.si/ | NZ
+noun en 0 1: collections; existing as | words: are, billions, black, black hole, coherent, dust, etc, galactic, holes, independent, known, millions, stars, system, systems, there, universe | labels: galaxy | last: 2000
+noun en 0 1: assemblage | words: brilliant, luminous, people, seen, things | labels: figuratively | last: 1936
+noun en 0 1: print or | words: background, blending, color, consisting, dark, generally, patches, pattern, reminiscent, semiopaque, vibrant | labels: fashion, design | last: 2000
+verb en 0 1: furnish | words: galaxies | labels: transitive | last: 2000
+topics Astronomy
 = game
 sound en 0 /ɡeɪm/ | 
 sound en 0 [ɡeɪ̯m] | 
@@ -73,6 +81,13 @@ verb en 0 1: batsman | words: bat, inspect, irregularities, lightly, out, patche
 verb en 0 1: smoke | words: marijuana | labels: slang
 adjective en 0 1: common ordinary domesticated | same: garden variety
 topics Horticulture, Gardens, Roads
+= garlic
+sound en 0 /ˈɡɑːlɪk/ | UK
+sound en 0 /ˈɡɑɹlɪk/ | 
+noun en 0 1: plant , | words: bulb, cooking, having, much, onion, pungent, related, used | last: 2000
+noun en 0 1: preparation | words: characteristics, flavor, food, ingredient, such, used | labels: uncountable
+verb en 0 1: flavor | labels: transitive | last: 1976
+topics Alliums, Spices and herbs, Vegetables, Root vegetables
 = garment
 sound en 0 /ˈɡɑːmənt/ | RP
 sound en 0 [ˈɡɑːmənt] | RP
@@ -85,6 +100,36 @@ noun en 0 1: exterior | words: embodied, invested, is, thing, visible | labels: 
 noun en 0 1:  | labels: Mormonism | of: temple garment
 verb en 0 1: clothe | labels: transitive
 topics Clothing
+= gas
+sound en 0 /ɡæs/ | 
+sound en 0 /ɡɛəs/ | ae-tensing
+sound en 0 /ɡæz/ | 
+sound en 0 /ɡɛəz/ | 
+noun en 1 1: matter; condense | words: bubble, can, contained, deposition, directly, fully, gravitational, held, intermediate, is, liquid, only, plasma, pull, rarely, solid, state, surrounded, together | labels: uncountable, physical chemistry | same: vapor, vapour | last: 2000
+noun en 1 2: hydrocarbon or; g; for cooking , heating , electricity generation or | words: combustion, e, engines, especially, flammable, fuel, gaseous, internal, mixture, natural, natural gas, used, vehicles | labels: uncountable, physical chemistry
+noun en 1 2: gas | words: poison | labels: uncountable, military, physical chemistry
+noun en 1 1: element or | words: chemical, compound, state, such | labels: countable, physical chemistry
+noun en 1 1: hob | words: cooker | labels: countable
+noun en 1 1: methane or; flatus | words: belly, digestive, gases, process, result, s, trapped, waste | labels: uncountable | same: wind | last: 2000
+noun en 1 1: supply | words: natural, natural gas, utility | labels: business, often, attributive
+noun en 1 1: frothy or; chatter | words: boastful, talk | labels: slang | last: 2000
+noun en 1 1: fastball | labels: baseball
+noun en 1 1: arterial or | words: arterial blood gas, blood, venous | labels: medicine, colloquial
+verb en 1 1: attack | words: kill, poison, poison gas, tear, tear gas | labels: transitive | last: 2000
+verb en 1 1: use | words: area, attack, kill, poison, poison gas, volume | labels: transitive | last: 2000
+verb en 1 1: talk; chatter | words: boastful, vapid, way | labels: intransitive, slang | last: 1899
+verb en 1 1: impose | words: boastfully, talk, upon | labels: transitive, slang | last: 2000
+verb en 1 1: emit | with: battery, cell, was | labels: intransitive
+verb en 1 1: impregnate | labels: transitive
+verb en 1 1: singe | words: fiber, fibers, flame, loose, remove | with: thread | labels: transitive
+noun en 2 1:  | words: throttle | labels: uncountable, by extension | of: gas pedal
+noun en 2 1: currency | words: blockchain, certain, ethereum, internal, operations, pay, such, transaction, transactions, used, virtual, virtual currency | labels: uncountable, cryptocurrencies | last: 2000
+noun en 2 1: typically | words: high, quality | labels: slang, uncountable
+verb en 2 1: increase | words: accelerate, engine, flow, fuel, order, s, vehicle | with: cops, are | labels: US | same: hit the gas, step on the gas
+verb en 2 1: fill | words: fuel, fuel tank, s, tank, vehicle | labels: US | same: refuel | last: 1947
+adjective en 2 1: of high quality | labels: slang, uncountable
+adjective en 3 1: comical zany; fun amusing | labels: slang | last: 2000
+topics Automotive, Gases, Matter, Petroleum
 = gaseous
 sound en 0 /ˈɡæsiəs/ | US
 sound en 0 /ˈɡæʃəs/ | 
@@ -128,6 +173,61 @@ noun en 1 1: tumor or; abscess | words: boil, maturate, maturated, suppurate, su
 verb en 2 1:  | of: gather | form: ING
 adjective en 2 1: gathers together | words: gather | last: 1961
 topics Collectives
+= gauge
+sound en 0 /ˈɡeɪd͡ʒ/ | RP, GA, CA
+sound en 0 /ˈɡæɪd͡ʒ/ | AU, NZ
+sound en 0 /ˈɡeːd͡ʒ/ | Scotland
+sound en 0 /ˈɡaːd͡ʒ/ | Scotland
+noun en 0 1: measure; standard; instrument to; standard | words: capacity, determine, dimensions, distance | last: 2000
+noun en 0 1: act | words: measuring
+noun en 0 1: estimate
+noun en 0 1: instrument | words: ascertaining, dimensions, forms, level, regulating, state, things
+noun en 0 1: thickness | words: designated, indicating, larger, lower, metal, numbering, numbers, schemes, sheet, sheet metal, size, wire
+noun en 0 1:  | labels: rail | of: track gauge | last: 2000
+noun en 0 1:  | labels: rail | of: loading gauge
+noun en 0 1: semi-norm; function | words: assign, assigns, non-negative, size, space, vector, vector space | labels: mathematics, analysis
+noun en 0 1: number | words: centimetre, distance, inch, stitch, stitches, unit | labels: knitting
+noun en 0 1: positions | words: more, reference, relative, vessels, wind | labels: nautical
+noun en 0 1: depth to | words: sinks, vessel, water | labels: nautical
+noun en 0 1: quantity of plaster | words: common, more, paris, plaster of paris, quickly, set, used | labels: plastering
+noun en 0 1: that part of a shingle , slate ,; also , | words: course, exposed, is, laid, shingles, slates, such, tile, tiles, weather
+noun en 0 1: unit; equivalent to; caliber | words: 12, 75, bore, can, describes, diameter, had, how, is, lead, measurement, pound, roughly, shotgun, spheres | labels: firearms
+noun en 0 1: shotgun | words: 12, chambering, combat, common, hunting, shotguns, synecdoche | labels: US, slang, by extension | last: 2000
+noun en 0 1: consisting | words: ear, embedded, hollow, lobe, piercing, ring, tunnel, tunnel-like | same: ear gauge | last: 2000
+noun en 0 1: cannabis | labels: slang, uncountable | last: 2000
+verb en 0 1: measure; measure | words: capacity, determine | labels: transitive
+verb en 0 1: estimate | labels: transitive
+verb en 0 1: appraise; judge | words: ability, character | labels: transitive
+verb en 0 1: draw | words: equidistant, gather, gathers, running, thread, through | labels: textile, transitive
+verb en 0 1: mix | words: ordinary, paris, plaster, plaster of paris, quantity | labels: transitive
+verb en 0 1: chip | words: bricks, etc, hew, polish, shape, size, standard, stones | labels: transitive
+= gear
+sound en 0 /ɡɪə/ | RP, AU
+sound en 0 /ɡɪː/ | SSB
+sound en 0 /ˈɡɪjə/ | SSB
+sound en 0 /ɡiə/ | NZ
+sound en 0 /ɡɛː/ | East Anglia, cheer-chair
+sound en 0 /ɡɪɚ/ | GA, [[w:Standard Canadian English Standard Canadian]]
+sound en 0 [ɡɪɚ] | GA, [[w:Standard Canadian English Standard Canadian]]
+sound en 0 [ɡɪɹ̩] | GA, [[w:Standard Canadian English Standard Canadian]]
+sound en 0 /ɡiɾ/ | Scotland
+sound en 0 [ɡiːɾ] | Scotland
+noun en 0 1: equipment or | words: athletic, endeavor, especially, paraphernalia, used | labels: uncountable
+noun en 0 1: clothing; garments | last: 1990
+noun en 0 1: wheel , | words: bar, can, circumference, convey, devices, engraved, grooves, interlock, motion, outer, segment, such, tooth | labels: countable
+noun en 0 1: combination or; shifter | words: achieved, choice, gear ratio, gears, interlocking, is, often, particular, ratio, select, selected, such, via | labels: countable, automotive, cycling
+noun en 0 2: configuration | words: achieve, axle, car, engine, motor, motor car, particular, ratio, torque, transmission | labels: countable, automotive, cycling
+noun en 0 1:  | labels: aviation | of: landing gear
+noun en 0 1: drugs , | words: including, recreational, recreational drug, steroid, steroids | labels: uncountable, slang | last: 2000
+verb en 0 1: provide; fit | words: achieve, desired, gear ratio, gearing, gears, order, ratio | labels: engineering, transitive
+verb en 0 1: to be in gear , | words: in gear | labels: engineering, intransitive
+verb en 0 1: dress; to put gear on; harness
+verb en 0 1: design | words: devise, particular, person, purpose, suitable, type | labels: usually with to or toward(s)
+verb en 0 1: borrow | words: assets, invest, money, order | labels: finance
+adjective en 0 1: great or fantastic | labels: mostly, Scouse
+= genera
+sound en 0 /ˈd͡ʒɛnəɹə/ | 
+noun en 0 1:  | of: genus | form: PLURAL
 = general
 sound en 0 /ˈd͡ʒɛn.(ə.)ɹəl/ | 
 sound en 0 /ˈd͡ʒen.(ə.)ɹəl/ | Australia, NZ
@@ -157,6 +257,11 @@ noun en 0 1: group | words: attribute, attributes, common | last: 1945
 noun en 0 1: number | words: complexity, given, graph, manifold, measures, natural, natural number, related, representing | labels: topology, graph theory, algebraic geometry
 noun en 0 1: definition | words: broader, category, concept, defined, within | labels: semantics
 noun en 0 1: type of tuning or | words: ancient, ancient greek, greek, intonation, tetrachord, used, within | labels: music
+= gestation
+sound en 0 /d͡ʒɛsˈteɪʃən/ | 
+noun en 0 1: period | words: animal, body, born, develops, human, is, mother, offspring, physically, s, time, until
+noun en 0 1: process | words: development, idea, plan | last: 1900
+topics Pregnancy
 = get
 sound en 0 /ɡɛt/ | RP, GA, CA
 sound en 0 /ɡɪt/ | 
@@ -239,6 +344,36 @@ noun en 0 1: footrace , | words: based, different, handicap, often, past, perfor
 verb en 0 1: to give as gift | words: donation | labels: transitive
 verb en 0 1: to give gift or | words: donation | labels: transitive
 verb en 0 1: to give away , to | words: concede, easily, give away | labels: transitive | last: 2000
+= gill
+sound en 1 /ɡɪl/ | 
+sound en 2 /d͡ʒɪl/ | 
+sound en 3 /ɡɪl/ | 
+sound en 5 /d͡ʒɪl/ | 
+noun en 1 1: organ | words: animals, aquatic, breathing, fish | labels: zootomy
+noun en 1 1: slit or | words: cover, gill cover, gill slit | labels: of a fish
+noun en 1 1: folds | words: bears, cap, mushroom, organs, radial, spore, spore-producing, surface, underside | labels: mycology | same: lamella
+noun en 1 1: flap; wattle | words: beak, fleshy, fowl, hangs | labels: animal, anatomy
+noun en 1 1: flesh; wattle | words: chin | labels: figuratively | last: 1728
+noun en 1 1: combs | words: closely, divide, fewer, fiber, filaments, flax, parallel, pins, ranged, ribbons, steel, wool | labels: spinning
+verb en 1 1: remove | words: cleaning, fish, gills, gutting, part | last: 2000
+verb en 1 1: catch | words: fish, gillnet | labels: transitive | last: 1994
+verb en 1 1: to be or become entangled | words: gillnet | labels: intransitive | last: 2000
+noun en 2 1: units | words: amount, are, pint, quarter, volume
+noun en 2 2: measure | words: amount, drink, imperial, pint, quarter, regionally, spirits, varying, wine
+noun en 3 1: rivulet , | words: small, stream | labels: British
+noun en 3 1: ravine | labels: British
+noun en 4 1: frame | words: timber, transporting, two-wheeled
+noun en 5 1:  | of: jill
+topics Female animals, Flax, Ichthyology, Landforms, Mustelids, Prostitution, Spinning, Tools, Units of measure, Vehicles, Food and drink containers, Water, Types of valleys
+= giraffe
+sound en 0 /dʒɪˈɹɑːf/ | RP
+sound en 0 /dʒɪˈɹaf/ | Northern England, Scotland
+sound en 0 /d͡ʒəˈɹæf/ | GenAm
+noun en 0 1: ruminant; animal | words: african, called, dark, elongated, form, fur, genus, giraffa, highly, horn-like, legs, living, long, more, neck, network, ossicone, ossicones, patterned, projection, projections, savannah, spots, tallest, typically, yellow | same: camelopard | last: 2000
+noun en 0 1: unicycle | words: giraffe unicycle
+noun en 0 1: laugh | labels: Cockney rhyming slang | same: bubble bath, bubble
+noun en 0 1: tall individual | words: very | labels: colloquial
+noun en 0 2: tall woman | words: very | labels: especially, derogatory, colloquial
 = girl
 sound en 0 /ˈɡɜːl/ | RP
 sound en 0 /ˈɡɛəl/ | RP
@@ -320,6 +455,16 @@ verb en 0 1: lose | words: concerning, hope | with: gave | labels: transitive
 verb en 0 1: admit; desist | words: capitulate, defeat, reason | with: give | labels: intransitive | same: capitulate, surrender, throw in the towel, wave the white flag | last: 2000
 verb en 0 1: execute | words: behalf, broker, on behalf of, trade | labels: transitive, finance
 verb en 0 1: reveal | labels: intransitive, US, slang | last: 2000
+= glacier
+sound en 0 /ˈɡlæs.jə/ | RP
+sound en 0 /ˈɡleɪs.jə/ | RP
+sound en 0 /ˈɡleɪ.ʃɚ/ | US
+sound en 0 /ˈɡleɪ.ʃɚ/ | CA
+sound en 0 /ˈɡleɪs.jɚ/ | CA
+noun en 0 1: large body | words: downhill, flows, ice, mass, own, usually | labels: geology
+noun en 0 1: area | words: is, mountain, present, snow, where, year-round | labels: mountaineering
+noun en 0 1: something | words: moves, slowly, very | labels: figurative
+topics Landforms, Ice
 = glad
 sound en 0 /ɡlæd/ | RP, GA
 sound en 0 /ɡlad/ | SSB
@@ -331,6 +476,21 @@ sound en 0 /ˈɡlɛəd/ | NYC, New Orleans, Philadelphia, Baltimore
 adjective en 1 1: pleased; happy; gratified
 noun en 2 1: gladiolus | words: plant | labels: informal | last: 2000
 topics Happiness
+= gland
+sound en 0 /ɡlænd/ | RP, GA, CA
+sound en 0 [ɡleənd] | GA, CA, æ-tensing
+sound en 0 [ɡlɛənd] | GA, CA, æ-tensing
+sound en 0 /ɡland/ | SSB, Northern England, Scotland, Wales
+sound en 0 /ɡlæːnd/ | AU!Australia
+sound en 0 [ɡleːnd] | AU!Australia, æ-tensing
+sound en 0 [ɡlɛeːnd] | AU!Australia, æ-tensing
+sound en 0 /ɡlɛnd/ | NZ
+noun en 1 1: cell , | words: animal, bloodstream, body, breast, breast milk, cavities, cavity, cells, chemical, endocrine, endocrine gland, endothelial, exocrine, exocrine gland, group, hormone, hormones, human, milk, often, organ, origin, outer, release, releases, specialize, specialized, substance, such, surface, synthesize, synthesizes | labels: zoology | same: glandule | last: 2000
+noun en 1 2: structure | words: especially, lymph, lymph node, node, resembling | labels: anatomy, zoology
+noun en 1 1: structure | words: organ, secretory, surface | labels: botany
+noun en 2 1:  | of: glans
+noun en 3 1: case | words: around, barrier, compressable, contents, cylindrical, example, faucet, fluid, intend, intended, passage, passes, past, prevent, propeller, propeller shaft, shaft, ship, ship’s, tap, through, used, valve, where | labels: mechanics
+topics Plant anatomy
 = glass
 sound en 0 /ɡlɑːs/ | 
 sound en 0 /ɡlæs/ | 
@@ -366,6 +526,46 @@ verb en 0 1: smooth | words: burnisher, etc, leather, polish, rub, rubbing | lab
 verb en 0 1: to make glassy | labels: transitive | last: 2000
 verb en 0 1: to become glassy | labels: intransitive | last: 2000
 topics Glass, Materials, Food and drink containers, Violence
+= glove
+sound en 0 /ɡlʌv/ | 
+sound en 0 /ɡlʊv/ | Northern England
+sound en 0 /ɡləv/ | 
+noun en 0 1: item of clothing , | words: allowing, covering, fingers, hand, independent, movement, part, usually
+noun en 0 1: mitt | words: baseball, baseball mitt
+noun en 0 1: ability to | words: ball, catch, hit | labels: baseball, figuratively
+noun en 0 1: condom | labels: slang
+noun en 0 1: challenge | labels: with definite article
+verb en 0 1: catch | words: ball, baseball, baseball mitt, mitt | labels: baseball, transitive
+verb en 0 1: to put glove or | words: gloves | labels: transitive
+verb en 0 1: touch | words: ball, bat, batsman, cricket, deemed, delivery, gloved, hand, hit, is, rules, s | labels: cricket
+topics Handwear
+= glow
+sound en 0 /ɡləʊ/ | RP
+sound en 0 /ɡloʊ/ | GA
+verb en 1 2: emit | words: flame, heat, light
+verb en 1 2: emit | words: heat, light | last: 1859
+verb en 1 2: emit; shine | words: brightly, heat, heated, high, light, steadily, temperature
+verb en 1 2: to be very hot; burn | words: also, fire, on fire
+verb en 1 3: to be bright; to have bright colour | words: also, color, thing | last: 1827
+verb en 1 3: display | words: emotion, intense | with: zealots, glowed, religious, are, glowing | last: 1839
+verb en 1 3: feel | words: body, due, emotional, etc, exertion, flush, hot, often, part, person, response, s, well
+verb en 1 3: to be involved in | words: agencies, agency, american, chiefly, especially, federal, involve, online, operation, sting, undercover | labels: chiefly, US, Internet slang | last: 2000
+verb en 1 3: create | words: attract, enough, investigation, involve, look, may, online, police, post, suspicious, threatening, violence | labels: chiefly, US, Internet slang, alt-right
+verb en 1 2: expose | words: authorities | labels: figurative, Internet slang, alt-right
+noun en 1 1: state | words: being, emit, emitted, heat, hot, light, object | last: 1994
+noun en 1 1: state | words: animal, being, body, emitted, heat, person, s
+noun en 1 1: state; luminescence | words: animal, being, bioluminescent, emitted, example, fungus, hot, is, light, mineral, not | last: 2000
+noun en 1 2: state; specifically ,; flush | words: brightness, color, colour, face, health, indicate, indicating, person, reddish, s, warmth, youth | last: 1730
+noun en 1 2: condition; ardour | words: ardor, being, feeling, feelings, having, passionate, warm
+topics Light
+= glowing
+sound en 0 /ˈɡloʊɪŋ/ | GA
+sound en 0 /ˈɡləʊɪŋ/ | RP
+verb en 0 1:  | of: glow | form: ING
+noun en 0 1: action | words: glow | last: 1791
+adjective en 0 1: glows or glow
+adjective en 0 1: full of praise | labels: figuratively | last: 2000
+topics Appearance, Light
 = go
 sound en 0 /ɡəʊ/ | RP
 sound en 0 /ɡə/ | weak form
@@ -623,6 +823,15 @@ noun en 0 1: value | words: assets, attributable, brand, business, consumer, der
 noun en 0 1: ability | words: asset, business, club, community, creation, directly, either, exert, group, having, individual, influence, lien, market, money, property, resort, such, type, use, within | labels: business
 noun en 0 1: willingness | words: activities, contract, employment, just, not, perform, rule, scope, strictly, within, work, work to rule, worker | labels: business, trade unionism
 verb en 0 1: voluntarily | words: cost, cover, maintain, provide | labels: transitive
+= gorilla
+sound en 0 /ɡəˈɹɪl.ə/ | RP
+sound en 0 /ɡɒˈɹɪl.ə/ | RP
+sound en 0 /ɡəˈɹɪl.ə/ | GA
+noun en 0 1: ape; endemic to | words: africa, central, forests, genus, physical, primates, relation, size, strength, superlative, typified | last: 1913
+noun en 0 1: man; goon or | words: big, brutish, ruffian, thug | last: 1983
+noun en 0 1: person; heavyweight or | words: behemoth, organization, powerful | labels: informal | last: 1977
+noun en 0 1: sterling or | words: 1000, dollar, pounds, pounds sterling | labels: slang, UK, AU
+topics Hominids, Primates
 = grade
 sound en 0 /ɡɹeɪd/ | 
 sound en 0 [ɡɹeɪd] | US, RP
@@ -649,6 +858,41 @@ verb en 0 1: increase | words: are, base, decrease, dimensions, garment, initial
 verb en 0 1: apply | words: automatic, classifying, data, label, labels, manual, process, rather, typically
 verb en 0 1: describe | words: classify, degree, inflect, modify | labels: linguistics | last: 2000
 verb en 0 1: pass | words: imperceptibly | labels: intransitive | last: 1924
+= grain
+sound en 0 /ɡɹeɪn/ | 
+noun en 1 1: seeds | words: barley, crop, crops, especially, food, grass, harvested, maize, rice, rye, seed, various, wheat | labels: uncountable
+noun en 1 1: seeds; g; buckwheat , | words: amaranth, crop, e, food, quinoa, similar | labels: uncountable
+noun en 1 1: single | words: cereal, crop, especially, food, grass, seed | labels: countable | same: corn
+noun en 1 1: crops | words: harvested, is | labels: countable, uncountable
+noun en 1 1: texture | words: linear, material, surface | labels: uncountable
+noun en 1 1: particle | words: single, substance | labels: countable
+noun en 1 1: units | words: base, based, different, including, mass, notionally, originally, place, s, small, standardized, time, unit of measure, various, variously, weight | labels: countable
+noun en 1 2: grain; mg | words: 64, 79891, avoirdupois, avoirdupois pound, english, exactly, milligram, now, pound, troy, troy pound | labels: countable | same: troy grain | partly: yes
+noun en 1 2: metric , | words: 50, carat, exactly, measuring, mg, milligram, now, pearl, pearls, precious, precious stone, stones, use | labels: countable | partly: yes
+noun en 1 1: within | words: crystal, direction, having, material, region, single, structure | labels: materials
+noun en 1 1: piece of fuel | words: engine, individual, rocket, solid, solid-fuel | labels: rocketry
+noun en 1 1: dye; hence ,; used by | words: coccus, color, crimson, equivalent, etc, hue, insect, kermes, made, poets, purple, red, reddish, scarlet, sometimes, tint, tyrian, tyrian purple
+noun en 1 1: side | words: hair, leather, marking, piece | last: 1773
+noun en 1 1: remains; , after brewing or distillation; hence , | words: etc, residuum | labels: in the plural | same: draff
+noun en 1 1: prominence | words: back, common, dock, rounded, sepal | labels: botany
+noun en 1 1: temper; disposition; inclination | words: natural
+noun en 1 1: texture | words: clouds, developed, due, dye, dye cloud, enough, film, halide, metallic, particle, particles, photographic, photons, presence, processed, received, silver, small, visual | labels: photography, videography
+noun en 1 1: fragment | words: audio, create, digital, granular, new, recording, sounds, synthesis, textures, tiny, used
+verb en 1 1: feed | labels: transitive
+verb en 1 1: to make granular; form | words: grains | labels: transitive
+verb en 1 1: form; granulate | words: assume, crystallization, grains, granular, result | labels: intransitive
+verb en 1 1: texture | words: imitation, substance, such, surface, wood
+verb en 1 1: remove | words: fat, hair, skin | labels: tanning
+verb en 1 1: soften | words: leather | labels: tanning
+verb en 1 1: yield | words: fruit
+noun en 2 1: branch; stalk or; offshoot | words: plant, stem, tree
+noun en 2 1: tine , | words: fork, prong
+noun en 2 2: branches | words: river, valley
+noun en 2 2: spear or | words: barb, fish, half-barbed, harpoon, inwardly, iron, points
+noun en 2 2: blade | words: etc, knife, sword
+noun en 2 2: arm | words: cross
+noun en 2 1: piece of metal , | words: core, mould, steady, thin, used | labels: founding
+topics Foods, Units of measure, SI units
 = gram
 sound en 0 /ˈɡɹæm/ | non-æ-tensing
 sound en 0 /ˈɡɹeə̯m/ | æ-tensing
@@ -671,6 +915,25 @@ sound en 0 /ˈɡɹɛn.jə.lə(ɹ)/ | NZ
 adjective en 0 1: consisting of or resembling granules or grains
 adjective en 0 1: grainy
 adjective en 0 1: refined or precise | labels: transferred sense
+= grape
+sound en 0 /ɡɹeɪp/ | RP, GenAm, CanE
+sound en 0 /ɡɹæɪp/ | AuE, NZE
+sound en 0 /ɡɹep/ | ScE
+noun en 1 1: round , | words: bunch, bunches, edible, female, fruit, genus, green, grows, plants, purple, red, self-fertile, small, smooth-skinned, species, usually, vines, vitis | labels: countable
+noun en 1 1: vine; grapevine | words: bears, clusters, genus, grapes, vitis, woody | labels: countable, uncountable
+noun en 1 1: fruits or | words: belonging, edible, fruit, genera, genus, necessarily, not, plant, plants, resemblances, various, varying, vitis | labels: countable
+noun en 1 1: colour | words: dark, grapes, purple, purplish-red, red | labels: countable, uncountable
+noun en 1 1:  | labels: uncountable | of: grapeshot
+noun en 1 1: tumour | words: horse, leg, mangy, s | labels: pathology
+noun en 1 1: responsible | words: aircraft, purple-shirted, refuel, refueling, technician | labels: US, naval, slang | last: 1998
+adjective en 1 1: containing grapes or having grape flavor
+adjective en 1 1: of dark purplish red colour
+verb en 1 1: pick | words: grapes | last: 1973
+verb en 1 1: livestock | words: develop, result, tubercule, tubercules, tuberculosis | last: 1898
+verb en 1 1: develop | words: clusters, contaminant, foreign, grape-like, small, substance, texture | last: 2000
+verb en 1 1: grope | labels: Northern, UK | last: 1881
+verb en 1 1: envy | words: grapes, sour | labels: Hong Kong
+topics Fruits, Grapevines, People, Purples, Rape, Violets
 = grasp
 sound en 0 /ɡɹɑːsp/ | RP
 sound en 0 /ɡɹæsp/ | RP
@@ -683,6 +946,51 @@ verb en 0 1: to take advantage of something | words: chance, jump, seize, take a
 noun en 0 1: grip | labels: sometimes, figurative
 noun en 0 1: understanding
 noun en 0 1: that which is accessible; that which is within one's reach or ability | words: s
+= grass
+sound en 0 /ɡɹɑːs/ | 
+sound en 0 [ɡɹ̠ɑːs] | RP
+sound en 0 [ɡɹ̠äːs] | AU, NZ
+sound en 0 [ɡɹ̠ɐːs] | AU, NZ
+sound en 0 /ɡɹæs/ | 
+sound en 0 [ɡɹ̠æs] | US, Canada
+sound en 0 [ɡɹ̠ɛəs] | US, Canada
+sound en 0 [ɡɹ̠eəs] | US, Canada
+sound en 0 [ɡɹ̠as] | Northern England, Ireland
+sound en 0 [ɡɹ̠äs] | Northern England, Ireland
+sound en 0 [ɡɹ̠ɛəs] | New York, New Orleans, Philadelphia, Baltimore
+noun en 0 1: plant | words: arise, around, bases, characterized, cover, especially, family, grain, ground, ground cover, grown, leaf, node, nodes, poaceae, rather, stem, wrap | labels: countable, uncountable
+noun en 0 1: plants | words: are, family, grasses, not, poaceae, resemble, various | labels: countable
+noun en 0 1: lawn | labels: uncountable
+noun en 0 1: world | words: especially, outside, outside world, phrase, touch grass | labels: uncountable
+noun en 0 1: cannabis | labels: uncountable, slang | last: 1970
+noun en 0 1: informer; snitch ,; one who | words: authorities, betrays, criminals, etc, group, police | labels: countable, Britain, slang | last: 2000
+noun en 0 1: closely spaced discontinuities | words: cathode-ray, cathode-ray tube, discontinuity, interference, produced, random, sharp, trace, tube | labels: uncountable, physics
+noun en 0 1: noise | words: a-scope, display, radar, similar, type | labels: uncountable, slang | last: 1963
+noun en 0 1: season; spring | words: fresh, summer | labels: countable, uncountable | same: breakup, spring, springtime
+noun en 0 1: asparagus; sparrowgrass | labels: countable, folk etymology | last: 1769
+noun en 0 1: surface | words: mine | labels: countable, mining
+verb en 0 1: lay; knock | words: down, etc, knock down, lay out, opponent, out | labels: transitive | same: flatten, floor, lay low, lay out, knock down, knock out, knock over, strike down | last: 1893
+verb en 0 1: act; report | words: authorities, betray, criminals, etc, informer | labels: transitive, intransitive, slang | last: 2000
+verb en 0 1: cover | words: turf | labels: transitive
+verb en 0 1: feed | labels: transitive
+verb en 0 1: expose | words: bleach, bleaching, etc, flax | labels: transitive
+verb en 0 1: to bring to grass; land | words: ground | labels: transitive | last: 2000
+topics Grasses, Marijuana, Flax
+= grasshopper
+sound en 0 /ˈɡɹɑːsˌhɒpə(ɹ)/ | UK
+sound en 0 /ɡɹæsˌhɒpə(ɹ)/ | UK
+sound en 0 /ˈɡɹæsˌhɑpəɹ/ | US
+noun en 0 1: herbivorous insect; they | words: ability, are, communicating, cricket, crickets, distances, distinct, habit, jump, long, mostly, noted, order, orthoptera, related, species, stridulation | same: grasshop | last: 1901
+noun en 0 2: in the strict sense , refers to insects | words: acrididae, caelifera, family, particularly, suborder
+noun en 0 2: in a looser sense , also includes the | words: are, bush, crickets, ensifera, family, grasshoppers, katydid, katydids, known, longhorned, members, suborder, tettigoniidae
+noun en 0 1: cocktail | words: cacao, crème, crème de cacao, crème de menthe, de, made, menthe, optionally
+noun en 0 1: young student | words: account, been, chosen, has, initial, obvious, on account of, stage, stages, talent, training | labels: figuratively
+noun en 0 1: user | words: drug, frequent, marijuana | labels: slang, drugs
+noun en 0 1: in ordinary square or upright pianos of London | words: can, escapement, jack, key, lever, made, out, piano, replaced, taken | labels: musical instrument | same: hopper | last: 1894
+noun en 0 1: piece | words: beyond, capture, chess, diagonally, fairy, fairy chess, hop, hopped, landing, move, must, orthogonally, square | labels: chess
+verb en 0 1: crop | words: destroy, destroyed, grasshoppers, ruin, ruined | labels: transitive
+verb en 0 1: move | words: obstruction, riverboat, sandbar, such | labels: transitive
+topics Cocktails, Crickets and grasshoppers
 = gratified
 sound en 0 /ˈɡrætɪfaɪd/ | 
 sound en 0 [ˈɡɹæːɾɨ.faɪːd̚] | 
@@ -692,6 +1000,38 @@ verb en 0 1:  | of: gratify | form: PAST, PARTICIPLE
 sound en 0 /ˈɡrætɪfaɪ/ | 
 verb en 0 1: to please | labels: transitive | opposite: anger, disquiet, fluster | same: happify, gladden
 verb en 0 1: to make content | words: satisfy | labels: transitive | opposite: discontent, dissatisfy | same: conciliate, placate
+= gravel
+sound en 0 /ˈɡɹævəl/ | 
+sound en 0 [ˈɡɹævl̩] | 
+sound en 0 /ˈɡɹævəɯ/ | l-vocalization
+sound en 0 [ˈɡɹævɯ] | l-vocalization
+noun en 0 1: small fragments | words: ballast, bed, beds, fragment, laying, railway, railways, road, rock, used | labels: uncountable
+noun en 0 1: type or | words: characteristics, differentiated, grade, mineral, range, rocks, size, small
+noun en 0 1: particle | words: 2, 64, diameter, following, mm, scale, wentworth, wentworth scale | labels: uncountable, geology
+noun en 0 1: lameness | words: abscess, caused, foot, horse, usually | last: 1972
+noun en 0 1: cycling , | words: bike, biking, cyclocross, dedicated, different, discipline, gravel bike, gravel cycling, gravel road, large, mountain, mountain biking, part, road, road cycling, typically | labels: uncountable, cycling
+noun en 0 1: alpha-pyrrolidinopentiophenone | words: drug, stimulant | labels: slang
+verb en 0 1: apply | words: etc, layer, road, surface | labels: transitive | last: 1905
+verb en 0 1: puzzle | words: annoy | labels: transitive | last: 1922
+verb en 0 1: run; run; to be grounded in gravel | words: aground, beach, run aground, sand, ship, upon | labels: ambitransitive | last: 1902
+= gravity
+sound en 0 /ˈɡɹævɪti/ | non-t-flapping
+sound en 0 [ˈɡɹævɪtʰɪi̯] | non-t-flapping
+sound en 0 /ˈɡɹævɪɾi/ | t-flapping
+sound en 0 [ˈɡɹævɪɾɪi̯] | t-flapping
+sound en 0 /ˈɡɹævəti/ | non-t-flapping
+sound en 0 [ˈɡɹævətʰɪi̯] | non-t-flapping
+sound en 0 /ˈɡɹævəɾi/ | t-flapping
+sound en 0 [ˈɡɹævəɾɪi̯] | t-flapping
+noun en 0 1: relating to | words: senses, seriousness
+noun en 0 2: activity; quality of; seriousness ,; thing | words: being, ceremony, comment, conduct, deeply, dignified, especially, etc, manner, matter, person, s, serious, solemn, solemnity, such | labels: uncountable | opposite: flippancy, levity, unseriousness | same: graveness, soberness, sobriety, weightiness | last: 2000
+noun en 0 2: activity ,; quality of; importance , | words: consequence, consequences, etc, having, important, serious, seriousness, situation, word | labels: uncountable | last: 2000
+noun en 0 1: relating to | words: physical, qualities, senses | last: 2000
+noun en 0 2: lowness | words: etc, note, pitch, sound | labels: uncountable, chiefly, music
+noun en 0 3:  | words: account, account for, attempt, attempting, force, law, phenomenon, physical, physical law | labels: uncountable, chiefly, music | of: gravitation | last: 2000
+noun en 0 4:  | labels: countable, uncountable, chiefly, music | of: g-force
+noun en 0 4: except; gravity or; also , | words: center of gravity, centre, dated, density, heaviness, relative, specific, specific gravity, weight | labels: uncountable, chiefly, music | same: weightfulness | last: 1750
+topics Acceleration, Gravity
 = great
 sound en 0 /ˈɡɹeɪt/ | RP, GenAm
 sound en 0 /ˈɡɹɛjt/ | SSB
@@ -978,6 +1318,29 @@ adjective en 0 2: a good outcome has fair odds of happening | words: are, close,
 adjective en 0 1: watched over; supervised
 adjective en 0 1: having guard e; g; crossguard faceguard or hatguard | words: chapeau, helmet, sword | labels: especially, heraldry | last: 2000
 topics Personality
+= guitar
+sound en 0 /ɡɪˈtɑː/ | RP
+sound en 0 /ɡɪˈtɑɹ/ | GenAm
+sound en 0 /ˈɡɪt.ɑɹ/ | Southern US
+noun en 0 1: instrument , | words: european, fingerboard, fingers, fretted, musical, musical instrument, origin, pick, played, plectrum, string, stringed, strings, usually | labels: musical instrument
+noun en 0 1: instrument | words: along, back, characterized, family, flat, is, lute, musical, musical instrument, neck, parallel, plane, same, soundboard, strings, surface, type, upper | labels: musical instrument
+verb en 0 1: play | labels: informal | last: 2000
+topics String instruments
+= guitarist
+sound en 0 /ɡɪˈtɑɹɪst/ | RP, GA
+sound en 0 /ɡɪˈtaɾɪst/ | Philippines
+sound en 0 /ˈɡitaɾɪst/ | Philippines
+noun en 0 1: someone | words: guitar, plays
+topics Musicians, People
+= gust
+sound en 0 /ɡʌst/ | 
+sound en 0 /ɡʊst/ | Northern England
+noun en 1 1: strong , | words: abrupt, rush, wind | same: windflaw
+noun en 1 1: rush or | words: by extension, emotion, etc, outburst, water | labels: by extension
+verb en 1 1: blow | words: gusts | labels: intransitive, transitive | last: 2000
+noun en 2 1: relish , | words: appreciation, enjoyment | labels: uncountable
+noun en 2 1: taste; fancy | words: intellectual | labels: uncountable
+topics Wind
 = guy
 sound en 0 /ɡaɪ/ | 
 sound en 0 [ɡaɪ] | US, RP

@@ -1,3 +1,18 @@
+= p
+sound en 1 /piː/ | 
+sound en 1 /p/ | 
+sound en 2 /piː/ | 
+preposition en 2 1:  | of: post
+preposition en 2 1:  | of: per
+noun en 2 1:  | words: plural, pp | of: page | partly: yes
+noun en 2 1:  | labels: physics | of: proton
+noun en 2 1:  | labels: statistics | of: probability
+noun en 2 1:  | labels: video compression | of: progressive scan | last: 2000
+noun en 2 1: methamphetamine | labels: NZ, slang
+noun en 2 1:  | of: piss
+verb en 2 1:  | labels: knitting | of: purl | last: 1855
+adverb en 2 1:  | labels: Internet | of: pretty
+adverb en 2 1: or pm | labels: chiefly, US | partly: yes
 = pacifist
 sound en 0 /ˈpæsɪfɪst/ | 
 noun en 0 1: one who | words: favours, loves, peace, supports | opposite: bellicist, hawk, militarist | same: dove, Gandhist
@@ -97,6 +112,14 @@ noun en 2 1: moths | words: american, colorful, genus, moth, south, species, ura
 verb en 2 1: attend | labels: transitive
 verb en 2 1: call | words: address, find, public, public address system, somebody, system, using | labels: transitive
 topics Books, Feudalism, Occupations, Children, Moths
+= painting
+sound en 0 /ˈpeɪn.tɪŋ/ | 
+sound en 0 /ˈpeɪ.nɪŋ/ | 
+noun en 0 1: illustration or | words: artwork, done, paint, use | labels: countable | last: 2000
+noun en 0 1: action | words: applying, paint, surface | labels: uncountable
+noun en 0 1: same activity | words: art, art form, form | labels: uncountable | last: 1917
+verb en 0 1:  | of: paint | form: ING
+topics Art, Artistic works
 = pair
 sound en 0 /ˈpɛə̯/ | RP
 sound en 0 [ˈpʰɛə̯] | RP
@@ -147,6 +170,31 @@ noun en 0 1: residence | words: dignitary, especially, governmental, head, head 
 noun en 0 1: residence | words: large, lavish, lavishly, ornate
 noun en 0 1: building | words: entertainment, exhibitions, large, ornate, public, used
 topics Buildings, Royal residences
+= palm
+sound en 0 /pɑːm/ | 
+sound en 0 /pɑm/ | 
+sound en 0 /pɔm/ | 
+sound en 0 /pɑlm/ | 
+sound en 0 /pɔlm/ | 
+sound en 0 /pæm/ | 
+sound en 0 [pɑm] | CA
+sound en 0 [pɒm] | CA
+sound en 0 /ˈpæm/ | Ireland
+sound en 0 /ˈpam/ | Scotland
+noun en 1 1: trees | words: are, arecaceae, evergreen, family, found, mainly, palmae, tropics, various | same: palm tree
+noun en 1 1: branch or | words: anciently, borne, leaf, rejoicing, symbol, victory, worn | last: 1918
+noun en 1 1: triumph; victory | labels: figurative, by extension
+noun en 1 1: awards | words: award, can, eagle, eagle scout, earned, generally, obtaining, old, only, rank, scout, turning, twenty-three, years | labels: Scouting
+noun en 2 1: somewhat part | words: bases, concave, extends, fingers, hand, human, inner, primate, wrist | opposite: hardel | same: loof | last: 1990
+noun en 2 1: part | words: corresponding, forefoot, mammal, nonprimate
+noun en 2 1: disk to; used to | words: attached, canvas, etc, hand, metallic, needle, push, sails, sewing, strap, through, worn | labels: sailmaking
+noun en 2 1: part; called as | words: antler, broad, deer, fallow, fingers, flattened, full-grown, hand, protruding, resembling | last: 1999
+noun en 2 1: face | words: anchor, flat, fluke, inner | labels: nautical
+verb en 2 1: hold | words: act, conceal, e, g, hand, sleight, sleight of hand, steal | last: 1955
+verb en 2 1: hold | words: bending, fingers, significantly | with: john, palmed
+verb en 2 1: move | words: hand
+verb en 2 1: use | words: checkpoint, door, identification, s, security, through | with: palmed | labels: intransitive, transitive
+topics Anatomy, Palm trees, Units of measure, Horses, Hand
 = paper
 sound en 0 /ˈpeɪ̯.pə/ | RP
 sound en 0 /ˈpeɪ̯.pəɹ/ | GenAm, CanE
@@ -181,6 +229,20 @@ verb en 0 1: enfold | labels: transitive
 verb en 0 1: paste | words: beginning, book, cover, end, endpaper, endpapers, fitting, flyleaf, flyleaves
 verb en 0 1: cover | words: house, known, otherwise, papering, s, toilet, tp, tping | labels: Northeastern US
 topics Paper
+= parachute
+sound en 0 /ˈpæɹəʃuːt/ | RP
+sound en 0 /ˈpæɹəʃut/ | US, nMmmm
+sound en 0 /ˈpɛɹəʃut/ | US, Mmmm, Canada
+sound en 0 /ˈpaɹəʃʉt/ | Scotland
+noun en 0 1: device , | words: air, causing, constructed, control, designed, employ, fabric, fall, float, generally, instead, is, object, person, resistance | labels: aviation
+noun en 0 1: web or | words: colugo, extending, flying, flying squirrel, fold, glide, gliding, legs, mammal, mammals, skin, squirrel, such | labels: zoology
+noun en 0 1: mushrooms | words: broad, caps, domed, mushroom, various
+noun en 0 1: small collar | words: around, can, fastens, hung, scrotum, weight, weights | labels: BDSM | last: 2000
+noun en 0 1: large sheet | words: allowing, children, colorful, control, education, fabric, handle, handles, motion, often, people, physical, physical education, s, used
+verb en 0 1: jump | words: descend, device, etc, fall, such, using | labels: intransitive | last: 2000
+verb en 0 1: introduce | words: device, place, such, using | labels: transitive
+verb en 0 1: place | words: authority, experience, having, organisation, position, previous, somebody, there, used | labels: transitive
+verb en 0 1: wrap | words: absorption, body, covering, dissolves, drugs, illicit, released, swallowing, will, within | labels: slang | same: bomb
 = paragraph
 sound en 0 /ˈpæɹəɡɹɑːf/ | RP, AU
 sound en 0 /ˈpæɹəɡɹæf/ | US, nMmmm
@@ -196,6 +258,13 @@ noun en 0 1: offset | words: 16, architecture, architectures, byte, bytes, intel
 verb en 0 1: sort | words: paragraphs, text | labels: transitive
 verb en 0 1: publish | words: announcement, article, brief, newspaper, notice | labels: transitive, journalism
 topics Textual division
+= paratrooper
+sound en 0 /ˈpæɹətɹuːpə/ | RP
+sound en 0 /ˈpæɹətɹupəɹ/ | US, nMmmm
+sound en 0 /ˈpɛɹətɹupəɹ/ | US, Mmmm
+sound en 0 /ˈpaɹətɹʉpəɹ/ | Scotland
+noun en 0 1: type of soldier | words: aircraft, combat, enter, is, parachute, parachuting, trained, zones
+topics Military, Occupations
 = parent
 sound en 0 /ˈpɛəɹənt/ | RP
 sound en 0 /ˈpɛːɹənt/ | SSB
@@ -257,6 +326,18 @@ verb en 0 1: invest | words: awaiting, considered, especially, free, instrument,
 verb en 0 1: register | words: domain, domain name, name, parking, see, use | labels: Internet
 verb en 0 1: enclose | words: basin, enclosed, partially | labels: transitive, oyster culture
 topics Recreation
+= parrot
+sound en 0 /ˈpæɹət/ | RP, AU
+sound en 0 /ˈpaɹət/ | SSB, Northern England
+sound en 0 /ˈpæɹət/ | nMmmm
+sound en 0 /ˈpɛɹət/ | Mmmm
+sound en 0 /ˈpaɾət/ | Scotland, Wales
+sound en 0 /ˈpɛɹət/ | NZ
+noun en 0 1: kind of bird | words: able, are, colorful, family, human, mimic, narrowly, order, psittacidae, psittaciformes, species, speech | same: psittacine, popinjay | last: 1969
+noun en 0 1: parroter; person | words: idea, others, repeat, repeats, word | labels: metaphorical | same: copycat, mimic | last: 1837
+noun en 0 1: transponder | labels: slang, aviation
+verb en 0 1: repeat | words: been, exactly, has, just, manner, necessarily, said, show, understand | labels: transitive | same: ape, copycat | last: 2000
+topics Coal, Parrots
 = part
 sound en 0 /pɑːt/ | RP
 sound en 0 /pɑɹt/ | 
@@ -464,6 +545,14 @@ verb en 2 1: execute | words: movement | labels: intransitive, dressage
 sound en 0 /ˈpæ.sɪdʒˌweɪ/ | 
 noun en 0 1: walkway , | words: building, covered, rooms
 noun en 0 1: way | words: out, passing, through
+= passerine
+sound en 0 /ˈpæsəɹaɪn/ | RP
+sound en 0 /-ɹən/ | RP
+sound en 0 /-ɹiːn/ | RP
+sound en 0 /ˈpæsəˌɹaɪn/ | GA
+adjective en 0 1: of or relating to Passeriformes order of perching | words: anisodactyl, are, back, birds, facilitate, facilitates, forward, generally, having, one, perch, perching bird, pointing, three, toe, toes | opposite: nonpasserine
+noun en 0 1: bird | words: comprise, comprises, half, more, order, passeriformes, species | opposite: nonpasserine | same: passeriform
+topics Perching birds
 = past
 sound en 0 /pɑːst/ | RP, Southern England
 sound en 0 /pɐːst/ | AU, NZ
@@ -516,6 +605,20 @@ verb en 1 1: navigate | words: desired, directory, file, file system, folder, sy
 verb en 1 1: pathfind | labels: video games, intransitive
 noun en 2 1: pathology | labels: medicine, abbreviation
 topics Curves, Functions, Roads, Shapes, Topological spaces
+= patient
+sound en 0 /ˈpeɪ̯ʃənt/ | 
+sound en 0 [ˈpʰeɪ̯ʃənt] | 
+sound en 0 [ˈpʰeɪ̯ʃn̩t] | 
+sound en 0 /ˈpɛjʃənt/ | SSB
+sound en 0 /ˈpæɪ̯ʃənt/ | AU, NZ
+sound en 0 [ˈpʰæ̝ɪ̯ʃənt] | AU, NZ
+sound en 0 [ˈpʰæ̝ɪ̯ʃn̩t] | AU, NZ
+adjective en 0 1: willing to wait if necessary; not losing one's temper while waiting | words: lose, s | labels: of a person | opposite: antsy, impatient | same: composed, forbearing | last: 2000
+adjective en 0 1: constant in pursuit or exertion; persevering; calmly diligent | same: determined, sedulous, steady | last: 2000
+noun en 0 1: person | words: allied, allied health, animal, care, dentist, doctor, educated, health, health care, nurse, practitioner, receives | last: 2000
+noun en 0 1: noun | words: action, end, is, noun phrase, on the receiving end, phrase, receiving, s, semantic, semantically, verb | labels: linguistics, grammar | opposite: agent | last: 2000
+noun en 0 1: one who; recipient | words: affected, is, passive, passively | last: 2000
+topics People, Personality
 = pattern
 sound en 0 /ˈpæ̞t(ə)n/ | RP
 sound en 0 /ˈpætɚn/ | GA
@@ -561,11 +664,85 @@ verb en 1 2: beat | words: along, draw, forefoot, ground, scrape | labels: trans
 verb en 1 1: touch | words: sexual, way | labels: transitive, by extension | same: feel up, fiddle, fondle, grope, palpate, touch up | last: 2000
 verb en 1 1: clumsily | words: clumsy, dig, through | labels: transitive, by extension | same: fumble, go through, rummage
 topics Animal body parts, Hand, Male family members
+= peanut
+sound en 0 /ˈpiːnʌt/ | 
+sound en 0 /ˈpiˌnʌt/ | GA
+noun en 0 1: legume | words: america, fruit, native, nut, plant, resembling, south, south america | same: goober, goober bean, goober pea, monkey nut, pinder | kinds: earthnut, groundnut
+noun en 0 1:  | labels: US | of: countneck
+noun en 0 1: peanuts | words: see | labels: in the plural
+verb en 0 1: pull | words: causing, knot, prank, s, somebody, tie, tighten | labels: transitive
+topics Dalbergieae tribe plants, Nuts, Venerida order mollusks
+= pebble
+sound en 0 /ˈpɛbəl/ | RP, GA, CA
+sound en 0 [ˈpʰɛbəl] | RP, GA, CA
+sound en 0 [ˈpʰɛbl̩] | RP, GA, CA
+sound en 0 /ˈpebəl/ | AU, NZ
+sound en 0 [ˈpʰebəl] | AU
+sound en 0 [ˈpʰebl̩] | AU
+sound en 0 [ˈpʰe̞b-] | AU
+sound en 0 [ˈpʰe̝bəl] | NZ
+sound en 0 [ˈpʰe̝bl̩] | NZ
+sound en 0 [ˈpʰɪb-] | NZ
+noun en 0 1: small stone , | words: action, especially, rounded, water
+noun en 0 1: particle | words: 4, 64, diameter, following, mm, scale, wentworth, wentworth scale | labels: geology
+noun en 0 1: small droplet | words: ice, intentionally, irregularities, sprayed, surface, water | labels: curling
+noun en 0 1: transparent and | words: colourless, crystal, rock, rock crystal
+noun en 0 1: gunpowder | words: cubical, form, grain, grains, large, slow-burning | same: cube powder, prismatic powder
+noun en 0 1: cocaine | words: crack, crack cocaine, piece, small | labels: UK, slang | same: peb | last: 2000
+verb en 0 1: pave | words: pebbles | labels: transitive
+verb en 0 1: deposit | words: droplets, ice, water | labels: transitive, curling
+verb en 0 1: to give rough appearance | words: leather, prominences, rounded, small | labels: transitive
+verb en 0 1: place | words: according, certain, game, graph, pebble game, rules, vertex | labels: transitive, graph theory
+= pedagogical
+sound en 0 /ˌpɛdəˈɡɑd͡ʒɪkəl/ | GA
+sound en 0 /ˌpɛdəˈɡɒd͡ʒɪkəl/ | RP
+sound en 0 /ˌpɛdəˈɡɒɡɪkəl/ | RP
+adjective en 0 1: of or relating to pedagogy; teaching | same: didactic, pedagogic | last: 2000
+adjective en 0 1: and formal | same: pedantic
 = pedantic
 sound en 0 /pəˈdæn.tɪk/ | 
 adjective en 0 1: being overly concerned with formal rules and trivial | words: learning, pedant, points | last: 2000
 adjective en 0 1: tending to show off one’s knowledge often in | words: manner, show off, tiresome | last: 1838
 topics Personality
+= pen
+sound en 0 /pɛn/ | RP, GA, CA, Scotland, Wales, Ireland
+sound en 0 [ˈpʰɛn] | RP, GA, CA, Scotland, Wales, Ireland
+sound en 0 /pɪn/ | US, pin-pen
+sound en 0 [ˈpʰɪ̟n] | US, pin-pen
+sound en 0 /pen/ | AU
+sound en 0 [ˈpʰen] | AU
+sound en 0 [ˈpʰe̞n] | AU
+sound en 0 /pen/ | NZ
+sound en 0 [ˈpʰe̝n] | NZ
+sound en 0 [ˈpʰɪn] | NZ
+noun en 1 1: contain animals | words: area, cattle, domesticated, enclose, enclosed, enclosure, especially, sheep, used
+noun en 1 1: penitentiary ,; e; state or | words: convicted, federal, felons, prison | labels: slang | last: 1957
+noun en 1 1: bullpen | labels: baseball
+verb en 2 1: enclose | labels: transitive | last: 1873
+noun en 3 1: tool | words: containing, feather, ink, instrument, made, marks, now, originally, small, tubular, used, usually, write
+noun en 3 1: writer , | words: style | labels: figurative
+noun en 3 1: marks | words: ink, left | labels: colloquial
+noun en 3 1: pen | words: light, light pen
+noun en 3 1: skeleton | words: cartilage, internal, shaped, squid | labels: zoology | last: 2000
+noun en 3 1: wing | labels: poetic | last: 1873
+noun en 3 1: device | words: dose, epinephrine, inject, injecting, insulin, medication, such, syringe, syringe-like | last: 2000
+noun en 3 1:  | of: vapor pen
+verb en 3 1: write (article book) | words: etc | labels: transitive | last: 2000
+noun en 4 1: female swan
+noun en 5 1: penalty | labels: soccer, slang
+noun en 6 1: penetration | labels: computing, informal
+noun en 7 1:  | labels: uncountable, humorous | of: pan | form: PLURAL
+topics Animal body parts, Female animals, Prison, Swans, Walls and fences, Writing instruments
+= pencil
+sound en 0 /ˈpɛn(t)səl/ | 
+sound en 0 /ˈpɛnsɪl/ | RP, South Asia, also
+noun en 0 1: utensil | words: blended, clad, clay, commonly, graphite, lead, referred, shaft, sharpened, taper, usually, wood, writing | same: lead pencil | last: 2000
+noun en 0 1: aggregate or | words: collection, converging, diverging, especially, light, point, ray, rays | labels: optics | last: 2000
+noun en 0 1: family | words: common, geometric, given, lines, objects, pass, plane, point, projective, property, set, such, through | labels: geometry | last: 2000
+noun en 0 1:  | labels: gambling | of: power of the pencil | last: 1978
+verb en 0 1: write | words: using | labels: transitive | last: 1888
+verb en 0 1: mark | labels: transitive | last: 1852
+topics Writing instruments
 = penguin
 sound en 0 /ˈpɛŋ.ɡwɪn/ | RP, GA
 sound en 0 /ˈpeɪ̯ŋ.ɡwɪn/ | US, pre-/ŋ/ tensing
@@ -667,6 +844,19 @@ adjective en 0 1: menstrual
 interjection en 0 1: that's final; that's end of matter; end of story | words: analogous, end of story, s, sentence | labels: chiefly, North America
 verb en 0 1: menstruate; excrete | words: blood, menstrual | labels: colloquial
 topics Menstruation, Punctuation marks, Time
+= periodic
+sound en 1 /ˌpɪɹiˈɒdɪk/ | RP
+sound en 1 /ˌpɪə-/ | RP
+sound en 1 /ˌpɪɹiˈɑdɪk/ | GA
+sound en 2 /ˌpɜːɹaɪˈɒdɪk/ | 
+adjective en 1 1: relative to period or periods
+adjective en 1 1: having repeated cycles | words: cycle, repeat | same: cyclic | last: 1899
+adjective en 1 1: occurring at regular intervals | words: interval | same: cyclic | last: 2000
+adjective en 1 1: pertaining to revolution of celestial object in orbit | labels: astronomy | opposite: non-periodic
+adjective en 1 1: for which return to it must occur in | words: 1, k, multiples, state, steps, time | labels: mathematics, stochastic processes, of a state | opposite: aperiodic
+adjective en 1 1: having structure characterized by periodic sentences | words: periodic sentence | labels: rhetoric
+adjective en 2 1: relating to highest oxidation state of iodine; of or derived from periodic acid | words: oxidation state, periodic acid
+topics Iodine, Time
 = persistently
 adverb en 0 1: in persistent manner | last: 1983
 = person
@@ -693,6 +883,31 @@ noun en 0 1: shoot or; polyp or; also , | words: among, animals, anthozoa, bud, 
 noun en 0 1: soulmate; someone | words: compatible, connected, especially, exceptionally, is, partner, romantic | last: 2000
 verb en 0 1: man | words: crew, staff, supply | labels: transitive, gender-neutral | last: 2000
 topics People
+= pet
+sound en 0 /pɛt/ | 
+sound en 0 [pʰɛt] | 
+sound en 0 [pʰɛʔ] | 
+sound en 0 [pʰɛʔt] | 
+noun en 1 1: animal | words: benefit, companion, kept, otherwise, pleasure, practical, rather, use
+noun en 1 1: something | words: companion, inanimate, including, kept, object | labels: by extension
+noun en 1 1: one who | words: excessively, is, loyal, preferential, receives, superior, treatment
+noun en 1 1: person; darling | words: animal, cherish, cherished, especially, indulge, indulged
+verb en 1 1: stroke (animal) | words: fondle | with: kitty | labels: transitive
+verb en 1 1: stroke (person) | words: amorously, fondle | with: kitty | labels: transitive, intransitive, informal | last: 1973
+adjective en 1 1: favourite; cherished; focus of one's attention | words: positive, s, usually | labels: figurative | last: 2000
+adjective en 1 1: kept or treated as pet | labels: literally
+noun en 2 1: fit | words: arising, been, has, impression, offended, petulance, slighted, sulk | last: 1891
+verb en 2 1: to be petulant or upset; to have problem with | last: 2000
+noun en 3 1:  | of: petition
+topics People
+= petal
+sound en 0 /ˈpɛtl̩/ | 
+noun en 0 1: parts; particularly ,; colored | words: applies, are, brightly, component, connate, connately, consists, corolla, flower, fused, is, necessarily, not, often, only, petals, separate | labels: botany
+noun en 0 1: labia | words: majora | labels: euphemistic, hypocoristic | last: 1999
+noun en 0 1: term | words: endearment | last: 2000
+noun en 0 1: lobe | words: geometric, rose, shape | labels: geometry
+verb en 0 1: spread | words: flower, out, petals | labels: ambitransitive | last: 2000
+topics Plant anatomy
 = petiole
 sound en 0 /ˈpɛti.əʊl/ | UK
 sound en 0 /ˈpɛti.oʊl/ | US
@@ -736,6 +951,15 @@ noun en 0 1: perceptible | words: aspect, is, mutable
 noun en 0 1: fact or | words: astonishing, considered, curious, event, unusual, very, witness
 noun en 0 1: person | words: remarkable, thing, very, wonderful
 noun en 0 1: object | words: conceptual, constitution, especially, experience, experienced, human, idealism, impose, imposed, kantian, mind, order, perception, powers, reflects, structure, understanding, upon | labels: philosophy, chiefly, Kantian, idealism | opposite: noumenon, thing-in-itself
+= photography
+sound en 0 /fəˈtɒɡ.ɹə.fi/ | RP
+sound en 0 /fəˈtɑ.ɡɹə.fi/ | GA, Atlantic Canada
+sound en 0 /fəˈtɒɡ.ɹə.fi/ | CA, Boston, Maine
+sound en 0 /fəˈtɔɡ.ɹə.fi/ | AU
+sound en 0 [fəˈtɔ̟ɡ.ɹə.fi] | NZ
+noun en 0 1: art and | words: counterpart, digital, images, photosensitive, producing, surface, surfaces, technology
+noun en 0 1: occupation | words: often, photograph, photographs, printing, taking
+topics Photography
 = photosynthesis
 sound en 0 /ˌfəʊ.təʊˈsɪn.θə.sɪs/ | UK
 sound en 0 [ˌfəʊ.tʰəʊˈsɪn̪.θə.sɪs] | UK
@@ -958,6 +1182,57 @@ noun en 3 1: hemorrhoid | labels: usually, in the plural
 noun en 4 1: hair ,; underfur | words: animals, certain, collective, countable, especially, fine, formerly, now, short, singular, treated, very
 noun en 4 1: hairs ,; nap | words: cloth, fabric, loops, raised, strands
 verb en 4 1: to give pile to; to make shaggy | labels: transitive
+= pillow
+sound en 0 /ˈpɪləʊ/ | RP
+sound en 0 /ˈpɪlo/ | Scotland
+sound en 0 /ˈpɪlou/ | Wales
+sound en 0 /ˈpɛloʊ/ | US, dialectal
+sound en 0 /ˈpɪləʉ/ | AU
+sound en 0 /ˈpəlɐʉ/ | NZ
+noun en 0 1: cushion to | words: bed, head, soft, support, used | last: 1996
+noun en 0 1: support | words: hard, head, neck, neck pillow, porcelain, similar, sleep, such, used
+noun en 0 1: lava | words: pillow lava | labels: geology
+noun en 0 1: piece of metal or; brass; block | words: equalize, forming, pillow block, pressure, support, wood | labels: engineering
+noun en 0 1: block | words: bowsprit, end, inner | labels: nautical
+noun en 0 1: socket | words: pivot
+noun en 0 1: kind of plain , | words: coarse, fustian | labels: uncountable
+noun en 0 1: breast , | words: especially, large, s, seemingly, soft, woman | labels: chiefly, in the plural
+verb en 0 1: rest | labels: transitive | last: 1942
+topics Bedding
+= pillowcase
+sound en 0 /ˈpɪləʊˌkeɪs/ | RP
+sound en 0 /ˈpɪləˌkeɪs/ | RP
+sound en 0 /ˈpɪloʊˌkeɪs/ | GA
+sound en 0 /ˈpɘlɐʉˌkæes/ | NZ
+sound en 0 /ˈpɘlɘˌkæes/ | NZ
+noun en 0 1: removable cover | words: cloth, easily, pillow, pillows, washable
+topics Bedding
+= pine
+sound en 0 /paɪn/ | UK, GA
+noun en 1 1: tree | words: coniferous, genus, pinus | labels: countable, uncountable | same: pine tree, pinus | last: 2000
+noun en 1 1: tree | words: coniferous, genus, member, resemble, resembles, respect, usually | labels: countable
+noun en 1 1: wood | words: tree | labels: uncountable | same: pinewood | last: 2000
+noun en 1 1: bench , | words: not, players, playing, sit, where | labels: sports, uncountable, colloquial | last: 2000
+noun en 1 1: counter or | words: bartop | labels: uncountable, colloquial
+verb en 3 1: languish; lose | words: distress, flesh, through, wear | labels: intransitive | same: languish, droop | last: 2000
+verb en 3 1: long | words: causes, much, suffering, yearn | labels: intransitive | same: long, yearn | last: 2000
+verb en 3 1: grieve | words: mourn | labels: transitive | same: bewail, lament
+verb en 3 1: inflict; torment | words: pain, upon | labels: transitive | same: afflict, torment, torture
+topics Bromeliads, Pines
+= pineapple
+sound en 0 /ˈpaɪnˌæpəl/ | 
+sound en 0 /ˈpaɪnəpəl/ | GA, also
+sound en 0 /ˌpaɪnˈæpəl/ | GA, also
+noun en 0 1: plant , | words: america, having, leaves, long, more, native, pointed, south, south america, spined, stem, surrounding, thick, tropical | same: ananas, pineapple plant
+noun en 0 1: fruit | words: core, fibrous, flesh, has, ovoid, plant, shell, spiky, sweet, tough, very, white, yellow | same: ananas, pine
+noun en 0 1: flesh | words: food, fruit, item, used | labels: uncountable | last: 1909
+noun en 0 1: note | words: australian, dollar | labels: slang
+noun en 0 1: burrfish | words: syn, web
+noun en 0 1: yellow colour | words: also, called, flesh, light
+noun en 0 1: grenade | words: hand, hand grenade | labels: slang | same: grenade, hand grenade | last: 1954
+noun en 0 1: consisting | words: hairstyle, head, imitating, leaves, ponytail, top, worn
+interjection en 0 1: common safeword | labels: chiefly, BDSM | last: 2000
+topics Bromeliads, Fruits, Hair
 = pink
 sound en 0 /ˈpɪŋk/ | RP, GA
 sound en 0 [ˈpʰɪŋk] | RP, GA
@@ -1035,6 +1310,29 @@ verb en 0 1: to have sex with | words: woman | labels: transitive, slang, of a m
 verb en 0 1: invent (story) | words: embellish | labels: US, journalism, slang | last: 2000
 verb en 0 1: hit | labels: transitive
 topics Genitalia, Pasta, Sex, Units of measure, Portugal, Food and drink containers
+= pirate
+sound en 0 /ˈpaɪɹət/ | RP
+sound en 0 /ˈpaɪ̯ɹɪt/ | RP
+sound en 0 /ˈpaɪɹət/ | GA
+sound en 0 /paiɾeːʈ/ | Indic
+noun en 0 1: criminal; vessels , | words: attack, attacking, commonly, merchant, often, pillage, pillaging, plunder, plunders, port, sea, though, towns, vessel | same: buccaneer, corsair, sea-robber
+noun en 0 1: ship or | words: armed, plunder, plundering, purpose, sail, sails, vessel, vessels | last: 1952
+noun en 0 1: one who | words: break, intellectual, intellectual property, law, permission, property, protected, reproduce, reproducing, work | labels: by extension | same: bootlegger | last: 2000
+noun en 0 1: bird | words: kleptoparasitism, practises | labels: ornithology
+noun en 0 1: kind of marble | words: children, games, s | last: 1999
+verb en 0 1: appropriate; plunder | words: piracy, sea | labels: transitive
+verb en 0 1: create | words: copy, sell, unauthorized | labels: transitive, intellectual property | last: 1904
+verb en 0 1: knowingly | words: copy, obtain, unauthorized | labels: transitive, intellectual property | last: 2000
+verb en 0 1: engage | words: piracy | labels: intransitive
+adjective en 0 1: illegally imitated or reproduced said of trademarked product | words: copyrighted, counterfeit, work
+topics Nautical occupations, Copyright
+= pizza
+sound en 0 /ˈpiː.tsə/ | RP
+sound en 0 /ˈpi.tsə/ | GA
+noun en 0 1: dish | words: baked, baking, bread, cheese, crust, ingredients, italian, meat, rolled, sauce, such, thinly, tomato, tomato sauce, top, topped, typically, vegetable, vegetables | labels: uncountable | same: 'za
+noun en 0 1: dish | words: instance, single | labels: countable | same: pizza pie, pie
+noun en 0 1: snowplow; maneuver | words: back, ends, inwards, outwards, point, skates, skis, tips | labels: skiing, skating
+topics Pizza, Foods
 = place
 sound en 0 /ˈpleɪ̯s/ | RP, GA, [[w:Standard Canadian English Standard Canadian]]
 sound en 0 [ˈpʰl̥eɪ̯s] | RP, GA, [[w:Standard Canadian English Standard Canadian]]
@@ -1106,6 +1404,11 @@ sound en 0 /ˈplænət/ | Australia
 sound en 0 /ˈplɛnət/ | NZ
 noun en 0 1: body; specifically , | words: attain, being, bodies, case, directly, dominates, earth, ellipsoid, enough, equilibrium, fusion, generally, hydrostatic, hydrostatic equilibrium, iau, international astronomical union, is, jupiter, major, mars, massive, mercury, multiple, neptune, not, nuclear, nuclear fusion, orbit, orbits, region, resulting, saturn, solar, solar system, star, system, uranus, usage, venus | labels: astronomy, current | same: world | kinds: planemo
 noun en 0 1: the Earth | partly: yes
+= plankton
+sound en 0 /ˈplæŋ(k).tən/ | 
+noun en 0 1: organisms , | words: drift, especially, microscopic, ones, organism, small, water | labels: uncountable
+noun en 0 1: plankter , | words: drifts, organism, single, water | labels: countable
+topics Marine biology
 = plant
 sound en 0 /plɑːnt/ | RP, Southern England
 sound en 0 [pʰl̥ɑːnt] | RP, Southern England
@@ -1161,6 +1464,33 @@ sound en 0 /plænts/ | GenAm
 sound en 0 /pleənts/ | æ-tensing
 noun en 0 1:  | of: plant | form: PLURAL
 verb en 0 1:  | of: plant | form: PRESENT
+= plasma
+sound en 0 /ˈplæzmə/ | 
+noun en 0 1: state | words: consisting, electron, electrons, gas, ionized, matter, partially, state of matter | labels: physics | last: 2000
+noun en 0 1: clear component | words: blood, containing, fibrin, lymph | labels: hematology
+noun en 0 1: green quartz , | words: ancient, engraved, making, ornaments, times, used, variety | labels: mineralogy | last: 1901
+noun en 0 1: effect | words: are, changing, colours, cycles, illusion, liquid, movement, organic, various, visual, warp, warped, ways | labels: computer graphics, demoscene | last: 2000
+verb en 0 1: transform | labels: scifi, transitive | same: plasmify
+= plastic
+sound en 0 /ˈplæstɪk/ | RP, GA
+sound en 0 [ˈpʰlæstɪk] | RP, GA
+sound en 0 /ˈplastɪk/ | SSB
+sound en 0 [ˈpʰlastɪk] | SSB
+noun en 0 1: synthetic , | words: hydrocarbon-based, polymer, solid, thermoplastic, thermosetting, whether | last: 2000
+noun en 0 1: credit or | words: buy, cards, cash, credit card, debit, debit card, goods, place, services, used | labels: colloquial, metonym | last: 2000
+noun en 0 1: insincerity; fakeness | labels: figurative, slang
+noun en 0 1: person; affected person | words: are, arrogant, believes, better, fake, is, narcissistic, population, rest | labels: figurative, slang | last: 2000
+noun en 0 1: surgery | words: instance, plastic surgery | labels: slang, countable | last: 1951
+noun en 0 1:  | labels: slang | of: Plastic Paddy
+adjective en 0 1: capable of being moulded; malleable flexible pliant | opposite: elastic | same: malleable, flexible, pliant | last: 2000
+adjective en 0 1: capable of adapting to varying conditions; characterized by environmental adaptability | labels: biology | last: 2000
+adjective en 0 1: of or pertaining to inelastic non-brittle deformation of | words: material | last: 2000
+adjective en 0 1: made of plastic | last: 2000
+adjective en 0 1: inferior or not real thing | labels: figurative, derogatory | same: ersatz | last: 2000
+adjective en 0 1: fake insincere especially in shallow and conformist way | words: flawlessness, glossy, pretending, smoothness | labels: figurative, informal, of a person | opposite: genuine, sincere | same: fake, insincere | last: 2000
+adjective en 0 1: escaped from captivity rather than wild | labels: informal, birdwatching, of an individual bird
+adjective en 0 1: introduced rather than native or naturally vagrant | labels: informal, birdwatching, of a species or individual bird
+topics Plastic, People
 = plate
 sound en 0 /ˈpleɪ̯t/ | RP, GA
 sound en 0 [ˈpʰl̥eɪ̯t] | RP, GA
@@ -1210,6 +1540,10 @@ verb en 2 1: identify | words: british, early, particularly, printing, stamp, st
 noun en 3 1: metal , | words: especially, precious, silver | last: 1864
 noun en 4 1: roundel | words: argent, silver | labels: heraldic charge
 topics Baseball, Cuts of meat, Food and drink, Kitchenware, Armor
+= platelet
+sound en 0 /ˈpleɪt.lət/ | 
+noun en 0 1: small particle | words: blood, blood clot, clots, colorless, disk, disk-shaped, formation, found, important, mammal, mammals, plays, role, shaped | labels: cytology, hematology | same: blood platelet, thrombocyte
+noun en 0 1: small plate , | words: armor, especially, lamellar, used | same: lamella
 = play
 sound en 0 /ple(j)/ | Indic
 verb en 0 1: act; engage | words: activities, activity, entertainment, expressly, fun, has, manner, purpose, recreation, such | with: children | labels: intransitive | last: 2000
@@ -1287,6 +1621,12 @@ adjective en 0 1: enjoying play; sportive; prone to playing frequently in manner
 adjective en 0 1: funny; humorous; jesty; frolicsome | words: frisky
 adjective en 0 1: fun; recreational; unserious
 adjective en 0 1: experimental
+topics Personality
+= pleasant
+sound en 0 /ˈplɛz.ənt/ | 
+sound en 0 [ˈplɛz.n̩t] | 
+sound en 0 /ˈplez.ənt/ | AU
+adjective en 0 1: giving pleasure; pleasing in manner | opposite: disagreeable | last: 1989
 topics Personality
 = please
 sound en 0 /pliːz/ | RP
@@ -1477,6 +1817,31 @@ topics Personality
 sound en 0 /pəˈlaɪt/ | 
 adjective en 0 1: well-mannered civilized | opposite: impolite | last: 1733
 topics Personality
+= political
+sound en 0 /pəˈlɪt.ɪ.kəl/ | RP
+sound en 0 /pəˈlɪt.ɪ.kəl/ | GA, CA
+sound en 0 [pəˈlɪɾ.ɪ.kəl] | GA, CA
+sound en 0 /pəˈlɪt.ə.kəl/ | GA, CA
+sound en 0 [pəˈlɪɾ.ə.kəl] | GA, CA
+sound en 0 /pəˈlɪt.ɪ.kəl/ | AU
+sound en 0 [pəˈlɪɾ.ɪ.kəl] | AU
+sound en 0 /pəˈlət.ə.kəl/ | NZ
+sound en 0 [pəˈləɾ.ə.kəl] | NZ
+adjective en 0 1: concerning or relating to politics art and process | words: govern, governing | opposite: nonpolitical, non-political | last: 2000
+adjective en 0 1: concerning polity or administrative components
+adjective en 0 1: inappropriately motivated by political calculation as it pertains | words: dynamics, elections, etc, ideologies, motivate, power, power dynamics | labels: pejorative
+adjective en 0 1: of or relating to views about social relationships | words: conflict, influence, involve, power, standing
+adjective en 0 1: interested in politics | labels: of a person
+noun en 0 1: agent or | words: officer | last: 1990
+noun en 0 1: focusing | words: focus, politics, publication
+noun en 0 1: prisoner | words: political prisoner
+= pollen
+sound en 0 /ˈpɒlən/ | RP
+sound en 0 /ˈpɑlən/ | GA
+noun en 0 1: fine , | words: flowers, granular, produced, substance
+noun en 0 1: grains | words: anther, anthers, flowering, microspore, microspores, plants, pollen grain, produced | labels: botany | last: 2000
+verb en 0 1: cover | labels: transitive, poetic
+topics Botany, Plant anatomy
 = pollute
 sound en 0 /pəˈluːt/ | 
 sound en 0 /pəˈljuːt/ | 
@@ -1489,6 +1854,69 @@ topics Hygiene
 = polluting
 verb en 0 1:  | of: pollute | form: ING
 adjective en 0 1: causing pollution; having tendency to pollute | last: 2000
+= pony
+sound en 0 /ˈpəʊni/ | RP
+sound en 0 /ˈpoʊni/ | GenAm
+noun en 1 1: small horse; specifically ,; hands | words: 14, 2, breed, breeds, hand, withers | same: horseling | last: 1933
+noun en 1 1: horse | words: size | labels: endearing
+noun en 1 1: contraption | words: built, enough, mount, s, strong, support, weight | same: buck
+noun en 1 1: serving; pint | words: 140, 5, beer, fl, formerly, millilitre, millilitres, oz, quarter | labels: Australia, New South Wales, Victoria, Western Australia
+noun en 1 1: pounds | words: money, twenty-five | labels: UK, slang
+noun en 1 1: translation; loosely , | words: aid, cheat-sheet, crib, study, used | labels: US, slang | last: 1931
+noun en 1 1: hairstyle | words: ponytail | labels: slang | last: 2000
+noun en 1 1: horsepower | labels: automotive, slang
+noun en 1 1: dance | words: 1960s, dancer, high-stepping, mimic, mimics, prance | labels: preceded by definite article | last: 1971
+noun en 1 1: girl | words: chorus, chorus girl, small, stature | labels: slang | last: 1941
+noun en 1 1:  | labels: slang, derogatory, video games | of: Sony pony
+verb en 1 1: lead | words: horse | labels: transitive
+verb en 1 1: use | words: cheat-sheet, crib, translate, translating
+adjective en 2 1:  | words: worth | labels: Cockney rhyming slang | of: crap
+noun en 2 1:  | words: nonsense | labels: uncountable, Cockney rhyming slang | of: crap
+noun en 3 1:  | labels: card games | of: pone | last: 1876
+topics Dances, Hair, Horses
+= poor
+sound en 0 /pʊɚ/ | non-pour-poor
+sound en 0 /pʊɹ/ | non-pour-poor
+sound en 0 /poɹ/ | pour-poor
+sound en 0 /pɔː/ | pour-poor
+sound en 0 /pʊə/ | non-pour-poor
+sound en 0 /pʉːɹ/ | Scotland, Northern Ireland
+sound en 0 /puːɐ/ | Northumbria
+sound en 0 /puːɹ/ | Ireland
+sound en 0 /poː/ | Australia, NZ
+sound en 0 /poʊ/ | nonrhotic, show-sure, AAVE
+adjective en 0 1: with or possessions or money particularly in relation | words: contemporaries, possession | opposite: rich, wealthy | same: broke, impecunious, needy | last: 2000
+adjective en 0 1: of low quality | opposite: good | same: cheap, inferior, low, sorry
+adjective en 0 1: worthy of pity | labels: attributive, only | same: pitiable, pitisome, rueful
+adjective en 0 1: deficient in specified way | opposite: rich | same: absent, devoid of, void of
+adjective en 0 1: inadequate insufficient | opposite: adequate, decent | same: dismal, meager, slender | last: 1902
+adjective en 0 1: free from self-assertion; not proud or arrogant; meek | same: demure, modest, self-effacing
+noun en 0 1: people | words: class, collectively, society, world | labels: with the
+noun en 0 1: person | labels: countable, originally, chiefly, Scottish | same: beggar, have not, penny-father | last: 2000
+topics Poverty, Tycoon
+= popular
+sound en 0 /ˈpɒp.jʊ.lə/ | RP
+sound en 0 /ˈpɑ.pjə.lɚ/ | GA
+adjective en 0 1: common among general public; generally accepted | words: accept, general public | opposite: anonymous | last: 2000
+adjective en 0 1: concerning people; public | labels: legal | last: 2000
+adjective en 0 1: pertaining to or deriving from people or general | words: public | last: 2000
+adjective en 0 1: aimed at ordinary people as opposed to specialists; intended for general consumption | words: aim, etc, specialist | last: 2000
+adjective en 0 1: liked by people; generally pleasing widely admired | words: admire, like | last: 2000
+adjective en 0 1: adapted to means of common people; cheap | words: adapt | last: 2000
+noun en 0 1: person | words: especially, is, school | last: 2000
+noun en 0 1: newspaper | words: circulation, inexpensive, wide | labels: chiefly, in the plural
+noun en 0 1: member of the | words: populares | last: 1843
+topics Ancient Rome
+= pork
+sound en 0 /pɔːk/ | RP
+sound en 0 /poɹk/ | GenAm
+sound en 0 /po(ː)ɹk/ | rhotic, non-horse-hoarse
+sound en 0 /poək/ | non-rhotic, non-horse-hoarse
+noun en 1 1: meat | words: pig | labels: mostly, uncountable | same: hog meat, pigflesh, pigmeat, swineflesh, swinemeat, the other white meat | kinds: meat, food, substance, material, stuff
+noun en 1 1: proposed or | words: congress, constituency, country, funding, good, interests, member, opposed, requested, special, whole | labels: US politics, slang, pejorative
+verb en 1 1: to have sex with | labels: transitive, slang, vulgar, usually, of a male | last: 1978
+noun en 2 1: position | words: are, fork, forked, piece, pieces, pin, pinned, player, s, same, time | labels: chess
+topics Law enforcement, Meats, Sex
 = porridge
 sound en 0 /ˈpɒɹ.ɪd͡ʒ/ | RP
 sound en 0 /ˈpɔɹɪd͡ʒ/ | GA, Canada
@@ -1736,6 +2164,18 @@ noun en 3 1: device to | words: adjust, control, electromechanical, electronic, 
 verb en 3 1: fade | words: means, out, potentiometer, volume | labels: slang, broadcasting | last: 1999
 noun en 4 1:  | labels: RPG, video games | of: potion
 topics Containers, Cookware and bakeware, Marijuana, Headwear, Armor, Paper sizes, France, Portugal, Units of measure
+= pottery
+sound en 0 /ˈpɒtəɹi/ | UK
+sound en 0 /ˈpɑtəɹi/ | US, Atlantic Canada
+sound en 0 [ˈpɑɾəɹi] | US, Atlantic Canada
+sound en 0 /ˈpɒtəɹi/ | CA
+sound en 0 /ˈpɔtəɹi/ | AU
+sound en 0 /ˈpɒtəɹi/ | NZ
+sound en 0 [ˈpɔ̟t.ə.ɹi] | NZ
+noun en 0 1: wares | words: ceramic, clay, contain, fired, formed | last: 2000
+noun en 0 1: shop or | words: is, made, potter, s, where, workshop | labels: countable
+noun en 0 1: craft or; vessels | words: art, clay, making, potter, s, vessel
+topics Ceramics
 = powder
 sound en 0 /ˈpaʊ.də(ɹ)/ | UK
 sound en 0 /ˈpuː.dɐ/ | Northumbria
@@ -1859,6 +2299,13 @@ noun en 0 1: fall | words: headlong, hurried
 noun en 0 1: reaction; precipitate so | words: bottom, container, formation, formed, heavier, leads, less, lighter, liquid, often, solid, soluble | labels: countable, uncountable, chemistry | last: 2000
 noun en 0 1: rapidity; haste | words: rash, sudden | labels: figuratively | last: 1933
 topics Atmospheric phenomena, Chemical reactions, Liquids, Matter
+= predator
+sound en 0 /ˈpɹɛd.ə.tɚ/ | GA
+sound en 0 /ˈpɹɛd.ə.tə/ | RP
+noun en 0 1: animal | words: food, hunt, hunts, kill, nonplant, organism, organisms, prey, primarily | last: 2000
+noun en 0 1: someone | words: attack, attacks, gain, plunder, plunders | labels: informal | same: vulture
+noun en 0 1: predator | words: sexual, sexual predator | labels: informal, slang
+topics Criminals, People
 = predatory
 sound en 0 /ˈpɹɛdət(ə)ɹi/ | RP
 sound en 0 /ˈpɹɛdəˌtɔɹi/ | GA
@@ -2110,6 +2557,31 @@ topics Appearance
 sound en 0 /pɹɪˈvɛnt/ | RP, GA, CA
 sound en 0 /pɹəˈvɛnt/ | weak vowel
 verb en 0 1: stop; keep | words: doing, keep from, outcome | labels: transitive | same: throttle, anticipate, avert
+= prey
+sound en 0 /pɹeɪ/ | 
+noun en 1 1: that which is or may be seized by | words: animals, devoured
+noun en 1 1: person | words: given, thing, up, victim | last: 2000
+noun en 1 1: thing | words: animal, eaten, is, living, usually | last: 2000
+noun en 1 1: victim | words: disease
+verb en 2 1: act | words: predator | labels: intransitive | last: 2000
+= pride
+sound en 0 /pɹaɪd/ | 
+sound en 0 [ˈpɹ̥ʷaɪ̯d] | 
+sound en 0 /pɾʌɪd/ | Scotland
+sound en 0 /ˈpɹɛɪd/ | Northumbria
+noun en 1 1: quality or | words: being, proud, state
+noun en 1 2: sense; self-esteem and | words: etc, family, oneself, own, reasonable, s, satisfaction, work, worth | opposite: shame, humiliation, self-pity, humility, modesty | last: 1766
+noun en 1 2: overestimation; , which comes across as being haughty ,; self-worth | words: contempt, etc, exaggerated, importance, lofty, looks, often, others, own, s, showing, superiority, talents, terms, unreasonable, wealth
+noun en 1 1: proud or; arrogance | words: attitude, behavior, disdain, disdainful, haughtiness, reflects, such, treatment | same: disdain, hubris | last: 1912
+noun en 1 1: something; that which is the source of self-congratulation and | words: arrogant, example, proud, reasonable, self-esteem, whether
+noun en 1 1: show; ostentation; glory
+noun en 1 1: level or; elevation; loftiness or | words: figurative, glory, highest, rank, reached
+noun en 1 1: consciousness; fullness; mettle; wantonness | words: animal, power, spirits
+noun en 1 1: group | words: animals, feline, felines, large, lion, lions, similar | labels: zoology, collective | last: 2000
+noun en 1 1:  | of: Pride
+verb en 1 1: to take or experience pride; to be proud of it | labels: reflexive | same: take pride | last: 2000
+noun en 2 1: small species | words: european, lamprey | labels: uncountable, zoology | same: prid, sandpiper
+topics Emotions, Jawless fish
 = primary
 sound en 0 /ˈpɹaɪ.mə.ɹi/ | RP
 sound en 0 [ˈpɹaɪ̯m.ɹi] | RP
@@ -2141,6 +2613,39 @@ noun en 0 1: coil , | words: coupled, directly, driven, induction, induction mot
 verb en 0 1: challenge | words: campaign, challenger, election, especially, extreme, ideological, ideologically, incumbent, is, more, nomination, party, political, politician, primary election, re-election, run, s, sitting, through | labels: US, politics, transitive, intransitive
 verb en 0 1: to take part in | words: election, primary election, take part | labels: US, intransitive, transitive
 topics Nuclear warfare, One
+= primate
+sound en 0 /ˈpɹaɪmeɪt/ | RP, GA, CA
+sound en 0 /ˈpɹɑemæɪt/ | AU
+sound en 0 [ˈpɹɑe̯mæɪ̯t] | NZ
+sound en 0 /ˈpɹaɪmeɪt/ | RP, GA, CA
+sound en 0 /ˈpɹaɪmət/ | RP, GA, CA
+sound en 0 /ˈpɹɑemæɪt/ | AU
+sound en 0 /ˈpɹɑemət/ | AU
+sound en 0 [ˈpɹɑe̯mæɪ̯t] | NZ
+sound en 0 [ˈpɹɑe̯mət] | NZ
+noun en 1 1: mammals | words: ape, apes, brains, characterized, etc, eye, eyes, feet, forward-facing, galago, galagos, grasping, hand, hands, including, large, lemur, lemurs, loris, lorises, mammal, monkey, monkeys, order, primates, relatively, tarsier, tarsiers | labels: zoology | last: 2000
+noun en 1 1: anthropoid; ape , | words: human, humans, including | labels: informal
+noun en 0 1: in the Catholic Church , a rare title | words: archbishop, archbishops, bishop, catholic church, certain, circumscription, claimed, conferred, highest-ranking, historical, political, present, see, usually | labels: Christianity
+noun en 0 1: in the Orthodox Church , the presiding bishop; usually ,; less | words: archdiocese, autocephalous, autonomous, diocese, ecclesiastical, expression, first, hierarch, is, jurisdiction, often, orthodox church, refer, refers, region, ruling, used | labels: Christianity
+noun en 0 1: in the Anglican Church , an archbishop , | words: anglican church, bishop, ecclesiastic, highest-ranking, province | labels: Christianity
+topics Primates, Religious occupations, Titles
+= primitive
+sound en 0 /ˈpɹɪmɪtɪv/ | 
+noun en 0 1: primary word; derived | words: derivative, not, opposed, original | labels: linguistics
+noun en 0 1: member of a society
+noun en 0 1: primitive or; innate ,; deep , | words: element, human, instinctive, layer, nature, person, precultural, primeval, within | last: 1937
+noun en 0 1: natural or; technology and | words: conditions, environment, lacking, life, modern, premodern, society | last: 1937
+noun en 0 1: person | words: simple-minded
+noun en 0 1: type | words: built, complex, data, data type, is, language, more, opposed, programming, programming language, structures | labels: programming
+noun en 0 1: any of the available | words: elements, etc, instructions, language, programming, programming language, simplest, statements | labels: programming | last: 2000
+noun en 0 1: shape | words: basic, can, complex, constructed, geometric, more, shapes
+noun en 0 1: function; antiderivative | words: derivative, given, is | labels: mathematics
+adjective en 0 1: of or pertaining to beginning or origin or; original; primordial; primeval | words: early, first, times | same: incipient, nascent, primary | last: 2000
+adjective en 0 1: of or pertaining to or harking back to; old-fashioned; characterized by simplicity | words: former, time | same: backwards, old-timey, retro
+adjective en 0 2: relating to art style characterized by asymmetrical shapes | words: colors, faded | last: 1951
+adjective en 0 1: crude obsolete | same: rudimentary, undeveloped, antiquated, outworn
+adjective en 0 1: original; primary; radical; not derived | labels: grammar | opposite: derivative, derived | same: radical | last: 1831
+adjective en 0 1: not derived from of same type | labels: maths | same: imprimitive
 = prince
 sound en 0 /pɹɪns/ | 
 sound en 0 /pɹɪnts/ | 
@@ -2184,6 +2689,42 @@ noun en 0 1: source ,; that from which anything proceeds; substance; substance |
 noun en 0 1: faculty or | words: endowment, original
 noun en 0 1:  | of: principal
 verb en 0 1: equip; establish; impress | words: certain, conduct, fix, principles, rule, tenet | labels: transitive
+= print
+sound en 0 /pɹɪnt/ | 
+adjective en 0 1: of relating to or writing for printed publications
+verb en 0 1: produce | words: copies, copy, especially, image, machine, more, surface, text | labels: transitive | last: 2000
+verb en 0 1: produce | words: circuit, image, integrated, integrated circuit, microchip, printing, process, resembling
+verb en 0 1: write | words: clearly, connecting, cursive, especially, letters, very | labels: ambitransitive
+verb en 0 1: publish | words: book, etc, newspaper | labels: ambitransitive | last: 1716
+verb en 0 1: stamp | words: coloured, figures, impress, patterns | with: calico | labels: transitive
+verb en 0 1: fix | words: character, etc, idea, impress, mark, stamp, upon | labels: transitive | last: 1701
+verb en 0 1: stamp; to make impression or | words: mark, pressure, upon | labels: transitive
+verb en 0 1: inadequately | words: conceal, imprint, is, outline, person, such, visible, weapon, wearing | labels: intransitive, slang
+verb en 0 1: display | words: string, terminal | labels: computing, transitive | last: 2000
+verb en 0 1: produce | words: observable, value | labels: finance, ambitransitive
+verb en 0 1: fingerprint (person) | labels: transitive | last: 1998
+noun en 0 1: books | words: collectively, considered, created, material, medium, presses, printing, printing press | labels: uncountable
+noun en 0 1: clear handwriting , | words: connected, cursive, especially, letters, writing | labels: uncountable | opposite: cursive
+noun en 0 1: letters | words: document, forming, letter, text | labels: uncountable
+noun en 0 1: newspaper | labels: countable | last: 1978
+noun en 0 1: impression | words: surface, visible
+noun en 0 1: fingerprint
+noun en 0 1: footprint
+noun en 0 1: picture | words: copies, copy, created, multiple, printing, was | labels: visual art | last: 1957
+noun en 0 1: photograph | words: been, has, negative, onto, paper, printed | labels: photography
+noun en 0 1: copy | words: can, film, project, projected | labels: film
+noun en 0 1: cloth | words: dye, had, has, onto, pattern, printed
+noun en 0 1: cast | words: bas, bas relief, plaster, plaster cast, relief | labels: architecture
+noun en 0 1: datum | labels: finance | last: 2000
+noun en 0 1: pattern or | words: design | last: 2000
+topics Artistic works, Printing
+= printed
+sound en 0 /ˈpɹɪn.tɪd/ | 
+sound en 0 /ˈpɹɪ.nɪd/ | 
+adjective en 0 1: put down on paper by printing press or | words: computer, printer, printing press, put down | labels: of information or a document
+adjective en 0 1: written to data file | labels: of information or a document, by extension, computing
+adjective en 0 1: written on paper by hand in noncursive script | words: by hand | labels: of information or a document
+verb en 0 1:  | of: print | form: PAST, PARTICIPLE
 = probably
 sound en 0 /ˈpɹɒb.ə.bli/ | RP, CA
 sound en 0 /ˈpɹɒb.li/ | RP, CA
@@ -2467,6 +3008,14 @@ sound en 0 /pɹoʊˈlɔŋd/ | GA
 sound en 0 /pɹoʊˈlɑŋd/ | cot-caught
 adjective en 0 1: lengthy in duration; extended; protracted | opposite: brief, temporary | last: 2000
 verb en 0 1:  | of: prolong | form: PAST, PARTICIPLE
+= prominent
+sound en 0 /ˈpɹɑmɪnənt/ | GA
+sound en 0 /ˈpɹɒmɪnənt/ | RP
+adjective en 0 1: standing out or projecting; jutting; protuberant | words: project | opposite: improminent | same: extuberant, outstanding
+adjective en 0 1: likely to attract attention from size or position; conspicuous | opposite: improminent | same: attention-grabbing, eye-catching, flashy
+adjective en 0 1: eminent; distinguished above others | opposite: improminent | same: eminent, forestanding, noteworthy
+noun en 0 1: moths | words: conspicuous, having, inner, margin, moth, projection, various, wings | same: notodontid, prominent moth
+topics Noctuoid moths
 = promote
 sound en 0 /pɹəˈmoʊt/ | GA
 sound en 0 /pɹəˈməʊt/ | RP
@@ -2547,6 +3096,17 @@ noun en 0 1: act | words: prospects | last: 1858
 sound en 0 /pɹəˈtɛkt/ | 
 verb en 0 1: keep; defend; guard; prevent | words: coming, harm, safe | with: child, danger | labels: ambitransitive | last: 2000
 verb en 0 1: book | words: able, board, chance, earlier, flight, is, later, not, passenger, reserved, there, will | labels: travel, aviation
+= protection
+sound en 0 /pɹəˈtɛkʃn̩/ | 
+noun en 0 1: process | words: keeping, safe
+noun en 0 1: state | words: being, safe
+noun en 0 1: means of | words: keeping, remaining, safe
+noun en 0 1: means , | words: condom, disease, pregnancy, preventing, sexually, such, transmitted
+noun en 0 1: coverage | labels: insurance
+noun en 0 1: immunity | words: bribery, extortion, harm, illegal, obtained, payments
+noun en 0 1: restrictions | words: ability, compete, competitors, domestic, foreign, goods, limit, producers, services | labels: economics
+noun en 0 1: token | words: associated, file, instance, resource, security, such | labels: computing
+topics Birth control
 = protective
 sound en 0 /pɹəˈtɛk.tɪv/ | UK
 sound en 0 /pɹəˈtɛk.tɪv/ | US, CA
@@ -2557,6 +3117,14 @@ adjective en 0 1: wishing to protect; defensive of somebody or something
 noun en 0 1: something | words: protects | labels: British
 noun en 0 1: condom
 topics Birth control, Personality
+= protein
+sound en 0 /ˈpɹəʊ.ti.ɪn/ | RP
+sound en 0 /ˈpɹəʊ.tiːn/ | RP
+sound en 0 /ˈpɹoʊ.tin/ | GA, CA
+sound en 0 /ˈpɹoʊ.ti.ɪn/ | US, dated
+noun en 0 1: any of numerous , | words: acid, acids, amino, amino acid, are, bonds, chain, chains, complex, composed, groups, held, large, long, molecule, molecules, more, naturally-produced, peptide, peptide bond, together | labels: biochemistry, countable | last: 2000
+noun en 0 1: classes | words: 4, abundant, animal-derived, energy, food, gram, kcal, legume, legumes, major, source, such, vegetables | labels: nutrition, uncountable | last: 2000
+noun en 0 1: rich | words: food, meat, often, substitute | labels: nutrition, countable | last: 2000
 = protrude
 sound en 0 /pɹəˈtɹuːd/ | RP
 sound en 0 /pɹəˈtɹud/ | GA
@@ -2705,6 +3273,20 @@ topics Ultimate
 sound en 0 /pʊld/ | 
 verb en 0 1:  | of: pull | form: PAST, PARTICIPLE
 adjective en 0 1: of cooked meat prepared by being torn into | words: fine, pieces
+= pumpkin
+sound en 0 /ˈpʌm(p)kɪn/ | RP
+sound en 0 /ˈpʌm(p)k(ə)n/ | GA
+sound en 0 [ˈpʰʌm(p)kʰɪn] | GA
+sound en 0 [ˈpʰʌŋ̥kɪn] | GA
+sound en 0 /ˈpɐmpkɪn/ | AU
+sound en 0 /ˈpʊmpkɪn/ | Northern England
+noun en 0 1: plant , | words: domesticated, flower, foliage, fruit, growth, melon, pattern, similar, species, squash | last: 2000
+noun en 0 1: round or | words: fruit, orange, plant, yellow | last: 1904
+noun en 0 1: color | words: fruit, plant, ripe, typical | labels: uncountable
+noun en 0 1: cultivars; known in | words: cucurbita, cultivar, genus, squash, winter, winter squash | labels: Australia
+noun en 0 1: term | words: cute, endearment, small, term of endearment | labels: US | last: 1991
+noun en 0 1: housing; housing and | words: axle, built, contents, differential, vehicle | labels: informal, automotive
+topics Cucurbitas, Fruits, Oranges, Vegetables
 = punch
 sound en 0 /pʌnt͡ʃ/ | 
 sound en 0 /pʌnʃ/ | 
@@ -2741,6 +3323,40 @@ noun en 0 1: hole | words: causing, deflate, s, tyre, vehicle | labels: specific
 verb en 0 1: pierce; break; tear | words: hole, through | with: needle, punctured, balloon | last: 2000
 verb en 0 1: destroy | words: strength, vitality | last: 2000
 topics Injuries
+= pup
+sound en 0 /pʌp/ | RP, GA
+sound en 0 /pɐp/ | AU, NZ
+sound en 0 /pʊp/ | Northern England, Midlands, Ireland
+sound en 0 /pəp/ | Wales
+noun en 0 1: young dog | words: animals, bat, certain, fox, otter, seal, shark, wolf | last: 2000
+noun en 0 1: person | words: inexperienced, young
+noun en 0 1: dog | words: age, cute, regardless
+noun en 0 1: short jointly | words: create, dolly, semi-trailer, trailer, twin, used
+noun en 0 1: new growing | words: can, plant, propagation, shoot, used | labels: horticulture
+noun en 0 1: small spotlight | words: kind | labels: film, television | last: 2000
+noun en 0 1: edition | words: distant, distribution, early, intended, locations, periodical, publication | labels: chiefly, US, newspapers, publishing
+noun en 0 1: someone | words: dog, participates, play, practice, pup play, role-playing, sexual, young | labels: sex, slang | last: 2000
+noun en 0 1: small tributary or | words: alaska, feeder, state, stream, us | labels: chiefly, Alaska | last: 2000
+verb en 0 1: to give birth to pups | words: give birth | labels: intransitive
+topics Baby animals
+= puppy
+sound en 0 /ˈpʌpi/ | RP, US
+sound en 0 /ˈpɐpi/ | AU, NZ
+sound en 0 /ˈpʌpe/ | Scotland
+sound en 0 /-pɪ/ | Scotland
+sound en 0 /-pi/ | Scotland
+sound en 0 /ˈpʊpi/ | Northern England
+sound en 0 /-pɪ/ | Northern England
+sound en 0 /-pɛ/ | Northern England
+sound en 0 /ˈpəpi/ | Wales
+noun en 0 1: young dog | words: especially, maturity, months, sexual, usually | same: pupper
+noun en 0 1: young rat
+noun en 0 1: young seal
+noun en 0 1: dog | words: appearance, youthful
+noun en 0 1: breast | words: woman’s | labels: slang, usually, in the plural
+noun en 0 1: thing; something; sucker | words: generic, is, nuisance, particularly | labels: informal
+verb en 0 1: to bring forth whelps or | words: birth, bring forth, give birth, pup, pups, whelp | labels: transitive
+topics Baby animals, Dogs
 = purchase
 sound en 0 /ˈpɜːtʃɪs/ | RP
 sound en 0 /ˈpəːtʃəs/ | SSB

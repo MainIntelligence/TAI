@@ -7099,7 +7099,7 @@ struct Tai {
     std::vector<bool> said(world.ents.size(), true);
     for (const Fact& f : world.facts) {
       if (f.Heard() || f.generic || f.why.empty() || world.Old(&f)) { continue; }  //not one drawn in an earlier session (World.h LIFE)
-      uint32_t t = f.sure.Believed() ? f.term : f.sure.Doubted() ? World::Denied(f.term) : f.reasoned > 0 ? World::Probably(f.term) : 0;
+      uint32_t t = f.sure.Believed() && !World::Usual(f) ? f.term : f.sure.Doubted() ? World::Denied(f.term) : f.reasoned > 0 ? World::Probably(f.term) : 0;
       if (!t) { continue; }
       Speaker sp;
       bool ok;
@@ -7521,7 +7521,7 @@ struct Tai {
     std::vector<bool> said1(world.ents.size(), true);
     for (const Fact& f : world.facts) {  //conclusions they'd want to hear, told (World.h SHARING)
       if (f.Heard() || f.generic || f.why.empty()) { continue; }
-      uint32_t t = f.sure.Believed() ? f.term : f.sure.Doubted() ? World::Denied(f.term) : f.reasoned > 0 ? World::Probably(f.term) : 0;
+      uint32_t t = f.sure.Believed() && !World::Usual(f) ? f.term : f.sure.Doubted() ? World::Denied(f.term) : f.reasoned > 0 ? World::Probably(f.term) : 0;
       if (!t || world.TheirOwn(f.term)) { continue; }
       //if (!t || world.TheirOwn(f.term) || world.Offends(f.term)) { continue; }
       uint32_t sp = world.Tactful(world.Speakable(t, said1));  //withheld, softened or plain (World.h PERSONALITY)
