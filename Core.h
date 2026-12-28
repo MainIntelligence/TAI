@@ -252,7 +252,9 @@
   X(only, "only", "P:adverb") \
   X(even_focus, "even", "P:adverb") \
   X(too, "too", "P:adverb") \
+  X(denying, "denying", "P:adjective") \
   X(also, "also", "P:adverb") \
+  X(linking, "linking", "P:adverb") \
   X(worded, "worded", "P:form") \
   X(please, "please", "P:adverb") \
   X(titled, "titled", "P:person") \

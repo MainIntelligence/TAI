@@ -178,7 +178,7 @@ struct Speaker {
     if ((b == "adverb" || b == "preposition" || b == "conjunction" || b == "interjection") && x.args.size() >= 2) { return IsClause(x.args[1]); }
     if (b == "noun" && x.args.size() == 2 && HasType(x.args[0], "adverb")) { return IsClause(x.args[1]); }  //the bears came home
     if (!Sense(h) && T(h).k == TK::Sym && syms.Name(T(h).v).starts_with("=") && syms.Name(T(h).v).size() > 1) { return true; }  //il faut (CONSTRUCTIONS)
-    if (!Sense(h) && T(h).k == TK::Sym && !IsTag(h, "PLURAL") && !IsTag(h, "POSSESSIVE") && !IsTag(h, "GERUND") && !IsNumber(h)) {
+    if (!Sense(h) && T(h).k == TK::Sym && !IsTag(h, "PLURAL") && !IsTag(h, "POSSESSIVE") && !IsTag(h, "GERUND") && !IsTag(h, "APPOS") && !IsNumber(h)) {
       if (x.args.size() == 2 && IsClause(x.args[1])) { return true; }  //a guessed adverb on a clause: happily*(zorp*(she))
       return x.args.size() >= 3 || (x.args.size() == 2 && FullNP(x.args[1]));  //a guessed verb: chuck*(a(woodchuck*), wood*)
     }
@@ -1406,7 +1406,11 @@ struct Speaker {
       doer = subj;
     }
     std::vector<uint32_t> rest_;  //the arguments after the subject
-    if (passive) { subj = args[1]; rest_.assign(args.begin() + 2, args.end()); }
+    if (passive && !doer && args.size() == 3 && HasType(verb, "action.ditrans") && !HasType(verb, "action.shift") && !IsClause(args[2])) {  //the dog is called Rex: call(_, Rex, the(dog)), what it's called first
+      subj = args[2];
+      rest_ = {args[1]};
+    }
+    else if (passive) { subj = args[1]; rest_.assign(args.begin() + 2, args.end()); }
     else if (!args.empty()) { rest_.assign(args.begin() + 1, args.end()); }
     /* CLITICS: a verb's pronouns said before it (grammar.txt order group: clitic; je t'aime, je le lui donne), in the
        order of clitic-order: its object (types.txt pronoun.clitic), its recipient (pronoun.dative: to(him), a third

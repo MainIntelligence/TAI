@@ -1295,10 +1295,16 @@ struct World {
     return false;
   }
 
+  //Many of a kind, some sort of them: big(PLURAL(dog)), vegetable(PLURAL(oil))
+  static bool ManyOf(uint32_t s) {
+    while (IsApp(s, 1) && (BranchNodeOf(Head(s)) == CORE(adjective) || BranchNodeOf(Head(s)) == CORE(noun)) && !tree.Is(NodeOf(Head(s)), CORE(denying))) { s = Arg(s, 1); }
+    return HeadIs(s, "PLURAL");
+  }
   //About kinds: present tense, and the subject is "a hammer" or "dogs"
   static bool Generic(uint32_t t) {
     if (!HeadIs(t, "PRESENT")) { return false; }
     uint32_t s = Subject(t);
+    if (ManyOf(s)) { return true; }  //vegetable oils are made from plants
     if (KindName(s)) { return true; }  //Python uses indentation
     if (T(s).k == TK::Sym && !T(s).s && Name(s).ends_with("*") && NodeOf(Head(Arg(t, 1))) == CORE(being) && Arity(Arg(t, 1)) == 2 && HoldsNames(NodeOf(KindWord(Arg(Arg(t, 1), 2))))) { return true; }  //Zed is a programming language: a new kind
     if (!s || !IsApp(s)) { return false; }
@@ -2244,7 +2250,7 @@ struct World {
       uint32_t sub = Arg(x, done ? 2 : 1);
       if (!IsApp(sub)) { return 0; }
       Share w;
-      if (Arity(sub) == 1 && ShareOf(Head(sub), w)) { sh = said ? Share{std::min(sh.lo, w.lo), std::min(sh.hi, w.hi)} : w; said = true; sub = Arg(sub, 1); }
+      if (Arity(sub) == 1 && ShareOf(Head(sub), w)) { sh = said ? Share{std::min(sh.lo, w.lo), std::min(sh.hi, w.hi)} : w; said = true; sub = Arg(sub, 1); if (T(sub).k == TK::Sym && (tree.Flag(NodeOf(sub), "mass") || lex.InRole("plural", Lower(std::string(Name(sub)))))) { return 0; } }  //some people: as it is
       else if (!(Arity(sub) == 1 && Definiteness(Head(sub)) == 'i') && !HeadIs(sub, "PLURAL")) { return 0; }  //the dog: not a kind
       k = KindWord(sub);
       if (!said || !k || IsPronoun(NodeOf(k))) { return 0; }
@@ -8062,7 +8068,7 @@ struct World {
     } else if (!ents[speaker].reference) { sarcasm.erase(term); }  //the cat sat. that is great: meant this time
     if (!ents[speaker].reference) { NoteRegister(term); NoteTone(); }  //the kid ran: they talk casually (REGISTER); please (ACQUAINTANCE)
     term = Because(term);  //because he is kind: what it answers left open
-    uint32_t t = Attuned(Resultative(CanonTerm(Additive(term))));  //the air was cold that night: during it (INDIRECTION)
+    uint32_t t = Purposed(Attuned(Resultative(CanonTerm(Additive(term)))));  //the air was cold that night: during it (INDIRECTION)
     std::string h = Name(Head(t));
     {
       Base b;
@@ -8328,22 +8334,77 @@ struct World {
     }
     return false;
   }
+  /* LEVELING: how often, or that it can, said over a doing with more said of it (often(in(sleeping(PLURAL(bat)), caves))) is how many do:
+     PRESENT(in(sleeping(many(PLURAL(bat))), caves)); also, in among them, is taken off. t if it isn't of a kind */
+  static uint32_t Leveled(uint32_t t) {
+    struct Over { uint32_t head, with; };  //what's said over the doing: from outside in
+    std::vector<Over> over;
+    uint32_t x = t, how = 0;
+    bool now = false, can = false, may = false;
+    for (Share w; IsApp(x);) {
+      const uint32_t h = NodeOf(Head(x));
+      if (HeadIs(x, "PRESENT") && Arity(x) == 1) { now = true; }
+      else if (Beside(x)) { over.push_back({Head(x), Arg(x, 2)}); }
+      else if (Arity(x) != 1) { break; }
+      else if (h == CORE(not_)) { return t; }  //most dogs can not fly: not that few can
+      else if (h == CORE(can) && !how) { how = Head(x); can = true; }
+      else if (Name(Head(x)) == "may" && !how) { how = W(CORE(can)); can = may = true; }  //a bag may have handles: some do
+      else if (BranchNodeOf(Head(x)) != CORE(adverb)) { break; }
+      else if (h == CORE(also) || tree.Is(h, CORE(linking))) { may = true; }
+      else if (ShareOf(Head(x), w)) { if (how) { return t; } how = Head(x); }
+      else { over.push_back({Head(x), 0}); }
+      x = Arg(x, 1);
+    }
+    if ((!now && !can) || !IsApp(x) || !IsVerb(Head(x))) { return t; }
+    const bool done = Arity(x) >= 2 && Name(Arg(x, 1)) == "_";
+    const uint32_t sub = Arg(x, done ? 2 : 1);
+    if (over.empty() && how && !may && IsApp(sub)) { return t; }  //with nothing more said: Quantified
+    if (Share w; how && T(sub).k == TK::Sym && NodeOf(sub) && IsNoun(NodeOf(sub)) && !IsName(sub)) {  //people can eat pumpkins: some people do; glass is mostly made of sand
+      ShareOf(how, w);
+      Term y = T(x);
+      std::vector<uint32_t> as(y.args.begin() + 1, y.args.end());
+      as[done] = w.All() ? sub : MkApp(ShareWord(w), {sub});
+      x = MkApp(y.args[0], as);
+    } else if (how) {
+      x = Quantified(Present(MkApp(how, {x})));
+      if (!HeadIs(x, "PRESENT") || HeadIs(Arg(x, 1), "not")) { return t; }
+      x = Arg(x, 1);
+    }
+    for (size_t i = over.size(); i-- > 0;) { x = over[i].with ? MkApp(over[i].head, {x, over[i].with}) : MkApp(over[i].head, {x}); }
+    return Present(x);
+  }
+  //Wool is used to make shirts: it's for making them, not what the wool wants
+  static uint32_t Purposed(uint32_t t) {
+    if ((IsApp(t, 2) && IsPreposition(NodeOf(Head(t))) && IsApp(Arg(t, 1))) || (IsApp(t, 1) && BranchNodeOf(Head(t)) == CORE(adverb))) {  //in Europe, bowls are used to hold food
+      const uint32_t in = Purposed(Arg(t, 1));
+      return in == Arg(t, 1) ? t : CanonTerm(Arity(t) == 1 ? MkApp(Head(t), {in}) : MkApp(Head(t), {in, Arg(t, 2)}));
+    }
+    if (NodeOf(Head(t)) != CORE(in_order_to) || Arity(t) != 2 || !IsApp(Arg(t, 2))) { return t; }
+    const uint32_t act = Arg(t, 2);
+    uint32_t u = Arg(t, 1);
+    while (IsApp(u) && NodeOf(Head(u)) != CORE(using_) && (IsTagSym(Head(u)) || Beside(u) || Arity(u) == 1)) { u = Arg(u, 1); }
+    if (!IsApp(u, 2) || NodeOf(Head(u)) != CORE(using_) || Name(Arg(u, 1)) != "_" || !IsVerb(Head(act)) || Arity(act) < 1 || Arg(act, 1) != Arg(u, 2)) { return t; }
+    return CanonTerm(Swap(Arg(t, 1), u, MkApp(W(CORE(for_)), {u, MkApp(MkTag("GERUND"), {DoneBy(act, T(u).args[1])})})));
+  }
   //One clause: what it says of someone, or of a kind
   //What t says of kinds in general, as it would be taken in; 0 if it's of anything else
   uint32_t InKinds(uint32_t t) {
-    t = Impersonal(NoObject(Attuned(Resultative(CanonTerm(Additive(t))))));
+    t = Leveled(Purposed(Impersonal(NoObject(Attuned(Resultative(CanonTerm(Additive(t))))))));
     if (const uint32_t q = Quantified(t)) { t = q; }
     return IsClause(t) && (Generic(t) || MassSaid(t)) ? t : 0;
   }
   //Snow is a form of ice: of a stuff whole, as a reference work says it (someone's: the milk is cold is theirs)
   static bool MassSaid(uint32_t t) {
     if (!HeadIs(t, "PRESENT")) { return false; }
-    const uint32_t s = Subject(t), n = T(s).k == TK::Sym && T(s).s ? NodeOf(s) : 0;
+    uint32_t s = Subject(t);
+    if (Share w; IsApp(s, 1) && ShareOf(Head(s), w)) { s = Arg(s, 1); }  //some people eat pumpkins
+    const uint32_t n = T(s).k == TK::Sym && T(s).s ? NodeOf(s) : 0;
     return n && IsNoun(n) && !IsName(s);
   }
   void AbsorbClause(uint32_t t) {
     t = NoObject(t);  //Pingu has no wings: doesn't have wings
     t = Impersonal(t);  //it rains: it is raining
+    if (const uint32_t l = Leveled(t); l != t && Generic(l)) { t = l; }  //bats often sleep in caves => many bats do
     if (uint32_t q = Quantified(t)) { t = q; }  //a dog is sometimes a tool => some dogs are tools
     if (!IsClause(t)) { return; }  //a fragment: nothing said of anything
     changing = false;

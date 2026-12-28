@@ -68,6 +68,9 @@ thing             N|mod:N       @0.35   \n.$(n)
 name              NP                    $
 //A name after a noun phrase says who it is (my kitten Jimmy, the pig Babe): the same referent, named
 name        NP|appos:NP       @0.3      \n.APPOS(n, $)
+//A name before a noun says which: the Smith family, the Arctic coast; and one said with the: the Netherlands, the Sahara
+name              N|mod:N       @0.2    \n.$(n)
+name              N             @0.1    $
 
 //Actions (*thing): subject on the left, objects on the right
 action.intrans    S|subj:NP                  \s.$(s)
