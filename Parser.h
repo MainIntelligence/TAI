@@ -63,6 +63,7 @@ constexpr float COMMA_W = 2.0f;     //a comma (a short pause) where a dislocated
 constexpr float WH_AGREE_PEN = 0.5f;  //a question word as subject with a plural present (who run?): only picks the tense (who hit: past)
 constexpr float UNLIKE_PEN = 3.0f;  //and joining a gerund with a thing (needs preparing and the steak): unlike things rarely join
 constexpr float LIST_PEN = 4.0f;    //a list with no pause between its things (a dog a cat and a man): said so rarely
+constexpr float OTHERS_OWN_PEN = 1.5f;  //an adjective on all of a list when a later one has its own: big dogs and small cats
 constexpr float COMPOUND_COMMA_PEN = 4.0f;  //a pause inside a noun made of two: big dogs, small cats isn't dog small cats
 constexpr float LIST_COMMA_W = 2.0f;  //a pause in one: John, Mary and Anne ran, not Mary and Anne ran said to John
 constexpr float CONTROL_SKIP_PEN = 0.7f;  //on top of SKIP_PEN, before a to-verb: what did the lion want to eat asks what's eaten, not what eats
@@ -817,6 +818,28 @@ struct Parser {
       }
     }
   }
+  static bool OwnAdjective(uint32_t t) {
+    const Term x = terms.Get(t);
+    const uint32_t h = x.k == TK::App && x.args.size() == 2 ? NodeOfSym(x.args[0]) : 0;
+    return h && IsAdjective(h);
+  }
+  //and(dog, small(cat)): one after the first has an adjective of its own
+  static bool OthersOwn(uint32_t t) {
+    const Term x = terms.Get(t);
+    const uint32_t h = x.k == TK::App && x.args.size() > 2 ? NodeOfSym(x.args[0]) : 0;
+    return (h == CORE(and_) || h == CORE(or_)) && !OwnAdjective(x.args[1]) && std::any_of(x.args.begin() + 2, x.args.end(), OwnAdjective);
+  }
+  //small(and(cat, bird)), after another in a list: and(small(cat), bird)
+  static uint32_t OwnEach(uint32_t t) {
+    const Term x = terms.Get(t);
+    if (!OwnAdjective(t)) { return t; }
+    Term y = terms.Get(x.args[1]);
+    const uint32_t h = y.k == TK::App && y.args.size() > 2 ? NodeOfSym(y.args[0]) : 0;
+    if (h != CORE(and_) && h != CORE(or_)) { return t; }
+    std::vector<uint32_t> a(y.args.begin() + 1, y.args.end());
+    a[0] = MkApp(x.args[0], {a[0]});
+    return MkApp(y.args[0], a);
+  }
   //What else can be in a list: adjectives before their noun, phrases said of a doing (in houses, in trees and in water)
   static bool Listable(uint32_t c) { return c == CAT_VPMOD || (cats.Get(c).IsMod() && cats.Get(c).arg == CAT_N); }
   //or(x, or(y, z)) => or(x, y, z), under what binds it
@@ -850,6 +873,7 @@ struct Parser {
       const bool doings = Gerund(l.term) && Gerund(b);  //by running, eating and sleeping
       if (doings) { b = terms.Get(b).args[1]; }
       while (terms.Get(b).k == TK::Lam) { b = terms.Get(b).args[0]; }
+      if (l.cat == CAT_NP && pause) { b = OwnEach(b); }
       Term c = terms.Get(b);
       uint32_t h = c.k == TK::App && c.args.size() >= 3 ? NodeOfSym(c.args[0]) : 0;
       if (h && (h == CORE(and_) || h == CORE(or_))) {
@@ -895,6 +919,7 @@ struct Parser {
     if (fc.IsMod() && a.cat == CAT_NP && res == CAT_NP && OwnWith(t)) { pen += OWN_WITH_PEN; }
     if (fc.IsMod() && a.cat == CAT_NP && res == CAT_NP && PlaceOf(t) && (ObjectForm(a.term) || IsNameSym(a.term))) { pen += ObjectForm(a.term) ? PRON_MOD_PEN : NAME_MOD_PEN; }  //took him to her palace: where they went, not which him
     if (paused && fc.IsMod() && fc.arg == CAT_N && NounMod(f.term)) { pen += COMPOUND_COMMA_PEN; }
+    if (fc.IsMod() && fc.arg == CAT_N && !NounMod(f.term) && OthersOwn(a.term)) { pen += OTHERS_OWN_PEN; }
     bool near = fc.IsMod() && !Particle(f.term);  //a particle belongs to its verb: blew the house down pays no distance
     Put(out, near, Made(res, t, sc - (near ? dist : 0) - pen, fc.IsMod() || (res == CAT_SQ && cats.Get(fc.arg).IsFunc() && cats.Get(fc.arg).res == CAT_SQ) ? a.head : f.head, l.term, r.term));
   }
