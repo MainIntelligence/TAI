@@ -50,15 +50,15 @@ struct Flavor {
   bool Neutral() const { return marks.empty(); }
   bool operator==(const Flavor& o) const { return marks == o.marks; }
   void Add(const Mark& m) {
-    if (!m.feat || std::ranges::find(marks, m) != marks.end()) { return; }
+    if (!m.feat || IsIn(m, marks)) { return; }
     marks.insert(std::upper_bound(marks.begin(), marks.end(), m), m);
   }
   bool Has(uint32_t feat) const { return std::ranges::any_of(marks, [&](const Mark& m) { return m.feat == feat; }); }
   //How far apart two flavors are: the marks one has and the other doesn't (Speak ranks wordings by it)
   int Mismatch(const Flavor& o) const {
     int n = 0;
-    for (const Mark& m : marks) { n += std::ranges::find(o.marks, m) == o.marks.end(); }
-    for (const Mark& m : o.marks) { n += std::ranges::find(marks, m) == marks.end(); }
+    for (const Mark& m : marks) { n += !IsIn(m, o.marks); }
+    for (const Mark& m : o.marks) { n += !IsIn(m, marks); }
     return n;
   }
   //Only the pragmatic marks: what's carried into another language (form choices are one language's)

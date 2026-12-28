@@ -402,7 +402,7 @@ inline bool LexFormula(const std::string& s, std::vector<MTok>& out) {
           size_t e = i + 1;
           for (; e < s.size(); e++) { depth += (s[e] == '{') - (s[e] == '}'); if (depth == 0) { break; } }
           if (e >= s.size()) { return false; }
-          sub += (sub.empty() ? "" : ",") + s.substr(i + 2, e - i - 2);
+          sub += Sep(sub, ",") + s.substr(i + 2, e - i - 2);
           i = e + 1;
           continue;
         }
@@ -498,7 +498,7 @@ inline std::string ShapeName(const std::string& head) {
   return f && f->kind == "shape" && !f->also.empty() ? f->also[0] : head;
 }
 inline std::string ShapeOf(const std::string& kind) {
-  for (const Form& f : notation.forms) { if (f.kind == "shape" && std::ranges::find(f.also, kind) != f.also.end()) { return f.head; } }
+  for (const Form& f : notation.forms) { if (f.kind == "shape" && IsIn(kind, f.also)) { return f.head; } }
   return "";
 }
 /* What an expression is: "number", a kind (vector, matrix, element), or "" (not known: a product of two vectors is
@@ -693,7 +693,7 @@ struct MathReader {
         std::vector<std::string> free;
         std::function<void(const Ex&, std::set<std::string>)> look = [&](const Ex& x, std::set<std::string> bound) {
           if (x.op == "Σ") { bound.insert(x.name); }
-          if (x.op == "sub") { for (const Ex& y : x.a) { if (y.IsVar() && !bound.contains(y.name) && std::ranges::find(free, y.name) == free.end()) { free.push_back(y.name); } } }
+          if (x.op == "sub") { for (const Ex& y : x.a) { if (y.IsVar() && !bound.contains(y.name) && !IsIn(y.name, free)) { free.push_back(y.name); } } }
           for (const Ex& y : x.a) { look(y, bound); }
         };
         look(e.a[0].a[0], {});
@@ -1064,7 +1064,7 @@ struct MathWriter {
     if (e.op == "of") {
       std::string s;
       //for (const Ex& x : e.a) { s += (s.empty() ? "" : ", ") + Write(x); }
-      for (const std::string& x : Corners(e.a, false)) { s += (s.empty() ? "" : ", ") + x; }
+      for (const std::string& x : Corners(e.a, false)) { s += Sep(s, ", ") + x; }
       return Fn(e.name) + "(" + s + ")";
     }
     if (e.op == "neg") { return std::string(Tex() || Ascii() ? "-" : "−") + In(e.a[0], JUXT_PREC); }
@@ -1121,8 +1121,8 @@ struct MathWriter {
     if (e.op[0] == '\\') {  //a told command, as the user writes it: \dsum{i=0, n, 2i + 1}
       std::string s;
       //for (const Ex& x : e.a) { s += (s.empty() ? "" : ", ") + (x.op == "=" ? Write(x.a[0]) + "=" + Write(x.a[1]) : Write(x)); }
-      if (HasFam(e.a)) { for (const std::string& x : Corners(e.a, false)) { s += (s.empty() ? "" : ", ") + x; } return e.op + "{" + s + "}"; }
-      for (const Ex& x : e.a) { s += (s.empty() ? "" : ", ") + (x.op == "=" ? Write(x.a[0]) + "=" + Write(x.a[1]) : Write(x)); }
+      if (HasFam(e.a)) { for (const std::string& x : Corners(e.a, false)) { s += Sep(s, ", ") + x; } return e.op + "{" + s + "}"; }
+      for (const Ex& x : e.a) { s += Sep(s, ", ") + (x.op == "=" ? Write(x.a[0]) + "=" + Write(x.a[1]) : Write(x)); }
       return e.op + "{" + s + "}";
     }
     if (e.a.size() == 2) {  //a + b, a ⊕ b, a = b: what's on the right is grouped at the same binding (a − (b + c))
@@ -1132,7 +1132,7 @@ struct MathWriter {
       return In(e.a[0], right ? p + 1 : p) + " " + Sym(e.op) + " " + In(e.a[1], right ? p : p + 1);
     }
     std::string s;
-    for (const Ex& x : e.a) { s += (s.empty() ? "" : ", ") + Write(x); }
+    for (const Ex& x : e.a) { s += Sep(s, ", ") + Write(x); }
     return e.op + "(" + s + ")";
   }
 };

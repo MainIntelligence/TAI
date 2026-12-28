@@ -25,7 +25,7 @@ struct Explain {
     return x.k == TK::Sym && x.s ? tree.Name(tree.senses[x.s].node) : "";
   }
   static std::vector<uint32_t> Args(uint32_t t) { const Term x = terms.Get(t); return x.k == TK::App ? std::vector<uint32_t>(x.args.begin() + 1, x.args.end()) : std::vector<uint32_t>(); }
-  static uint32_t Sym(const std::string& s) { return MkSym(syms.Get(s)); }
+  static uint32_t Sym(const std::string& s) { return MkTag(s); }
   static uint32_t Num(long long v) { return v < 0 ? MkApp(C("negative-of"), {Sym(std::to_string(v).substr(1))}) : Sym(std::to_string(v)); }
   static uint32_t Two(const char* key, uint32_t a, uint32_t b) { return MkApp(C(key), {a, b}); }
 

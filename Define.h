@@ -89,7 +89,7 @@ struct Gist {
       for (uint32_t s : tree.WordSenses(a.lemma, language)) {
         const uint32_t n = tree.senses[s].node;
         if (tree.BranchNode(n) != branch || tree.senses[s].types.empty() || (branch == CORE(noun) && CORE(aspect) && tree.IsAnc(n, CORE(aspect)))) { continue; }
-        if (std::ranges::find(out, n) == out.end()) { out.push_back(n); base = a.lemma; }
+        if (!IsIn(n, out)) { out.push_back(n); base = a.lemma; }
       }
     }
     return out;
@@ -100,7 +100,7 @@ struct Gist {
   static uint32_t Best(const std::vector<uint32_t>& ns, const std::vector<std::string>& phrase) {
     if (ns.size() < 2 || quick) { return ns.empty() ? 0 : ns[0]; }
     const Reading r = ReadAside(phrase.size() > MOST ? std::vector<std::string>(phrase.end() - MOST, phrase.end()) : phrase);  //PROBLEM: a definition's own words are read on the mind's time, a few ms
-    for (size_t i = r.senses.size(); i-- > 0;) { if (std::ranges::find(ns, tree.senses[r.senses[i]].node) != ns.end()) { return tree.senses[r.senses[i]].node; } }
+    for (size_t i = r.senses.size(); i-- > 0;) { if (IsIn(tree.senses[r.senses[i]].node, ns)) { return tree.senses[r.senses[i]].node; } }
     return ns[0];
   }
   //Does w end what's before it: of, that, with, and, a comma
@@ -223,7 +223,7 @@ struct Gist {
     if (lex.InRole("definition-thing", Low(w))) { return CORE(thing); }
     for (uint32_t s : tree.WordSenses(Low(w), language)) {
       const uint32_t n = tree.senses[s].node;
-      if (tree.BranchNode(n) != CORE(pronoun)) { continue; }
+      if (!IsPronoun(n)) { continue; }
       std::string err;
       if (const Prop* p = tree.PropOf(n, "refers"); p && !p->words.empty()) { return tree.Find(p->words[0], err); }
     }
@@ -262,15 +262,15 @@ struct Gist {
   }
   //The class of adjectives a noun names: size, color, temperature
   static uint32_t Named(uint32_t n) {  //the class the noun n names (hue: color), 0 if it names none
-    const Prop* p = n && tree.BranchNode(n) == CORE(noun) ? tree.PropOf(n, "names") : nullptr;
+    const Prop* p = n && IsNoun(n) ? tree.PropOf(n, "names") : nullptr;
     if (!p || p->words.empty()) { return 0; }
-    for (uint32_t s : tree.SensesOf(p->words[0])) { const uint32_t c = tree.senses[s].node; if (tree.senses[s].live && tree.BranchNode(c) == CORE(adjective) && tree.senses[s].types.empty()) { return c; } }
+    for (uint32_t s : tree.SensesOf(p->words[0])) { const uint32_t c = tree.senses[s].node; if (tree.senses[s].live && IsAdjective(c) && tree.senses[s].types.empty()) { return c; } }
     return 0;
   }
   static uint32_t Scale(const std::string& w) {
     std::string b;
     for (uint32_t n : Nodes(w, CORE(noun), b)) { if (const uint32_t c = Named(n)) { return c; } }  //of a red hue
-    for (uint32_t s : tree.SensesOf(Low(w))) { const uint32_t n = tree.senses[s].node; if (tree.senses[s].live && tree.BranchNode(n) == CORE(adjective) && tree.senses[s].types.empty()) { return n; } }
+    for (uint32_t s : tree.SensesOf(Low(w))) { const uint32_t n = tree.senses[s].node; if (tree.senses[s].live && IsAdjective(n) && tree.senses[s].types.empty()) { return n; } }
     return 0;
   }
   void Quality(const std::vector<std::string>& ws, uint32_t branch, const std::set<std::string>& nots) {
@@ -366,7 +366,7 @@ struct Use {
       if (taken && y.s && tree.senses[y.s].node == taken) { return true; }
       std::string n = Gist::Low(syms.Name(y.v));
       if (!n.ends_with("*")) { return false; }
-      while (n.ends_with("*")) { n.pop_back(); }
+      Unstar(n);
       return names.contains(n);
     };
     if (x.k == TK::Lam) { Look(x.args[0], over, slot, clause, names); return; }
@@ -377,7 +377,7 @@ struct Use {
       const bool either = vs && v != CORE(being) && slot == 1 && count < 0 && tree.IsVerbConcept(v) && std::ranges::any_of(tree.senses[vs].types, [](const auto& y) { return wtypes.types[y.first].name == "action.pred"; });  //he got emotional: what he got, or how
       if (part.empty() && !either) { part = v && v == CORE(being) && slot == 1 ? "adjective" : "noun"; if (part == "noun" && count < 0) { count = 0; } }
       if (const auto* ex = v && part == "noun" ? tree.Expect(v) : nullptr; ex && slot < (int)ex->size() && !(*ex)[slot].empty()) { wants.push_back((*ex)[slot]); firm |= tree.IsVerbConcept(v) && slot < 2 && tree.OnlyOrMost(v, slot); told |= tree.Told(v); }
-      if (v && part == "noun" && slot < 2 && tree.IsVerbConcept(v) && std::ranges::find(by, std::pair{v, (uint32_t)slot}) == by.end()) { by.push_back({v, (uint32_t)slot}); }
+      if (v && part == "noun" && slot < 2 && tree.IsVerbConcept(v) && !IsIn(std::pair{v, (uint32_t)slot}, by)) { by.push_back({v, (uint32_t)slot}); }
       return;
     }
     if (x.k != TK::App) { return; }
@@ -386,7 +386,7 @@ struct Use {
     const std::string tag = terms.Get(x.args[0]).k == TK::Sym ? syms.Name(terms.Get(x.args[0]).v) : "";
     const bool tense = !n && tag.size() > 1 && std::ranges::all_of(tag, [](unsigned char c) { return std::isupper(c) || c == '_'; }) && tag != "PLURAL";
     const auto bare = [&](uint32_t in) {  //past the adjectives: a male zorp
-      while (terms.Get(in).k == TK::App && terms.Get(in).args.size() == 2) { const Term h = terms.Get(terms.Get(in).args[0]); if (h.k != TK::Sym || !h.s || tree.BranchNode(tree.senses[h.s].node) != CORE(adjective)) { break; } in = terms.Get(in).args[1]; }
+      while (IsApp(in) && terms.Get(in).args.size() == 2) { const Term h = terms.Get(terms.Get(in).args[0]); if (h.k != TK::Sym || !h.s || !IsAdjective(tree.senses[h.s].node)) { break; } in = terms.Get(in).args[1]; }
       return in;
     };
     if (x.args.size() == 2 && br != CORE(adjective) && is(bare(x.args[1]))) {
@@ -394,8 +394,8 @@ struct Use {
     }
     if (br == CORE(adjective) && x.args.size() == 2) {  //a soft zorp, a soft old zorp
       uint32_t in = x.args[1];  //soft old zorps
-      while (terms.Get(in).k == TK::App && terms.Get(in).args.size() == 2) { in = terms.Get(in).args[1]; }
-      if (is(in) && std::ranges::find(said, n) == said.end()) { said.push_back(n); }
+      while (IsApp(in) && terms.Get(in).args.size() == 2) { in = terms.Get(in).args[1]; }
+      if (is(in) && !IsIn(n, said)) { said.push_back(n); }
     }
     if (is(x.args[0])) {
       const auto told = [&](uint32_t a) { const Term y = terms.Get(a); if (y.k != TK::App || y.args.size() != 2 || terms.Get(y.args[0]).k != TK::Sym) { return false; } const std::string g = syms.Name(terms.Get(y.args[0]).v); return g == "PAST" || g == "PRESENT" || g == "FUTURE"; };

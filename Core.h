@@ -331,3 +331,13 @@ struct Core : CoreIds {
 };
 inline Core coreset;  //the core concepts, resolved (CORE(id))
 #define CORE(id) (::coreset.Get().id)
+
+//Which part of speech node n is
+inline bool IsNoun(uint32_t n) { return tree.BranchNode(n) == CORE(noun); }
+inline bool IsAction(uint32_t n) { return tree.BranchNode(n) == CORE(action); }
+inline bool IsAdjective(uint32_t n) { return tree.BranchNode(n) == CORE(adjective); }
+inline bool IsAdverb(uint32_t n) { return tree.BranchNode(n) == CORE(adverb); }
+inline bool IsPreposition(uint32_t n) { return tree.BranchNode(n) == CORE(preposition); }
+inline bool IsDeterminer(uint32_t n) { return tree.BranchNode(n) == CORE(determiner); }
+inline bool IsPronoun(uint32_t n) { return tree.BranchNode(n) == CORE(pronoun); }
+inline bool IsConjunction(uint32_t n) { return tree.BranchNode(n) == CORE(conjunction); }

@@ -818,8 +818,8 @@ struct Math {
   }
 
   /******************** EXPRESSIONS ***********************/
-  static uint32_t Num(long long v) { return MkSym(syms.Get(std::to_string(v))); }
-  static uint32_t LetterTerm(const std::string& l) { return MkSym(syms.Get(l + "*")); }
+  static uint32_t Num(long long v) { return MkTag(std::to_string(v)); }
+  static uint32_t LetterTerm(const std::string& l) { return MkTag(l + "*"); }
   //A letter standing for a number: x*, k* (one letter, said as a name), x₀*, α* (written), ?1 (a rule's variable)
   static bool LetterName(const std::string& n) {
     if (n.empty()) { return false; }
@@ -842,7 +842,7 @@ struct Math {
     std::string n = World::Name(t);
     if (n.starts_with("?")) { l = n; return true; }
     bool star = n.ends_with("*");
-    while (n.ends_with("*")) { n.pop_back(); }
+    Unstar(n);
     //if (n.size() != 1 || !std::isalpha((unsigned char)n[0]) || n == "a" || n == "i") { return false; }
     if (!LetterName(n) || (!star && (n == "a" || n == "i"))) { return false; }  //a, i (said): words; a*, i* (written): letters
     if (x.s && World::BranchNodeOf(t) != CORE(noun)) { return false; }
@@ -855,21 +855,21 @@ struct Math {
   }
   //of(the(sum), and(A, B)) => plus, A, B; "" if t isn't one
   static std::string OfPhrase(uint32_t t, std::vector<uint32_t>& parts) {
-    if (World::T(t).k != TK::App || World::Arity(t) != 2) { return ""; }
+    if (!IsApp(t) || World::Arity(t) != 2) { return ""; }
     uint32_t n = World::Arg(t, 1), a = World::Arg(t, 2), kn = 0;
     if (World::Name(World::Head(t)) == "POSSESSIVE") { kn = a; a = n; }  //in normal form: POSSESSIVE(and(x, y), sum)
-    else if (World::NodeOf(World::Head(t)) == CORE(of) && World::T(n).k == TK::App && World::Arity(n) == 1 && World::Name(World::Head(n)) == "the") { kn = World::Arg(n, 1); }
+    else if (World::NodeOf(World::Head(t)) == CORE(of) && IsApp(n, 1) && World::Name(World::Head(n)) == "the") { kn = World::Arg(n, 1); }
     else { return ""; }
     std::string k = tree.Name(World::NodeOf(kn));
     std::string op = k == "sum" ? "plus" : k == "product" ? "times" : k == "difference" ? "minus" : "";
     if (op.empty()) { return ""; }
     parts.clear();
-    if (World::T(a).k == TK::App && World::NodeOf(World::Head(a)) == CORE(and_)) { for (int i = 1; i <= World::Arity(a); i++) { parts.push_back(World::Arg(a, i)); } }
+    if (IsApp(a) && World::NodeOf(World::Head(a)) == CORE(and_)) { for (int i = 1; i <= World::Arity(a); i++) { parts.push_back(World::Arg(a, i)); } }
     else { parts.push_back(a); }
     return op;
   }
   static bool IsWitness(uint32_t t) {
-    return World::T(t).k == TK::App && World::Arity(t) == 1 && World::NodeOf(World::Head(t)) == CORE(some) && tree.Name(World::NodeOf(World::Arg(t, 1))) == "number";
+    return IsApp(t, 1) && World::NodeOf(World::Head(t)) == CORE(some) && tree.Name(World::NodeOf(World::Arg(t, 1))) == "number";
   }
   static Ex Apply(const std::string& op, const Ex& a, const Ex& b) { return op == "plus" ? Add(a, b) : op == "minus" ? Minus(a, b) : Mul(a, b); }
   /*(before 2026-12-15: on Poly)
@@ -886,7 +886,7 @@ struct Math {
      PROBLEM: pauses would settle it (f of n, plus one); speech can't be read back yet */
   struct Tok { int k = 0; uint32_t t = 0; std::string s; };  //k: 0 a number said (t), 1 an operator (s: plus), 2 a function (s: f, said f of)
   static void Flatten(uint32_t t, std::vector<Tok>& out) {
-    if (World::T(t).k == TK::App && World::Arity(t) == 2) {
+    if (IsApp(t, 2)) {
       if (std::string op = Op(World::Head(t)); !op.empty()) {
         Flatten(World::Arg(t, 1), out);
         out.push_back({1, 0, op});
@@ -903,7 +903,7 @@ struct Math {
     out.push_back({0, t, ""});
   }
   //A term built from a written formula (Notation.h): its head is the notation's (+, ^, Σ, ⊕, \dsum)
-  static bool Written(uint32_t t) { return World::T(t).k == TK::App && World::T(World::Head(t)).k == TK::Sym && notation.IsHead(World::Name(World::Head(t))); }
+  static bool Written(uint32_t t) { return IsApp(t) && World::T(World::Head(t)).k == TK::Sym && notation.IsHead(World::Name(World::Head(t))); }
   static bool StructEx(uint32_t t, Ex& e) {
     std::string h = World::Name(World::Head(t));
     std::vector<Ex> a;
@@ -937,13 +937,13 @@ struct Math {
     if (IsLetter(t, l)) { e = Ex::Var(l); return true; }
     if (World::T(t).k == TK::Sym && World::Name(t) == "…") { e = Ex::Op("…", {}); return true; }
     if (Written(t)) { return StructEx(t, e); }
-    if (World::T(t).k == TK::App && World::Arity(t) == 2 && World::NodeOf(World::Head(t)) == CORE(of) && World::T(World::Arg(t, 1)).k == TK::Sym) {  //fib(n), f(x, y)
+    if (IsApp(t, 2) && World::NodeOf(World::Head(t)) == CORE(of) && World::T(World::Arg(t, 1)).k == TK::Sym) {  //fib(n), f(x, y)
       std::string f = World::Name(World::Arg(t, 1));
-      while (f.ends_with("*")) { f.pop_back(); }
+      Unstar(f);
       uint32_t arg = World::Arg(t, 2);
       if (f.empty() || World::T(World::Arg(t, 1)).s) { return false; }
       e = Ex::Of(f, {});
-      bool tuple = World::T(arg).k == TK::App && World::Name(World::Head(arg)) == "tuple";
+      bool tuple = IsApp(arg) && World::Name(World::Head(arg)) == "tuple";
       for (int i = 1; i <= (tuple ? World::Arity(arg) : 1); i++) {
         Ex x;
         if (!ExOf(tuple ? World::Arg(arg, i) : arg, x)) { return false; }
@@ -1262,32 +1262,32 @@ struct Math {
   }
   //An expression as a term (a meaning): +(n*, 1), of(f*, n*), Σ(i*, 1, n*, i*), ⊕(x*, y*)
   static uint32_t TermOf(const Ex& e) {
-    if (e.IsNum() && !e.name.empty()) { return MkSym(syms.Get(WriteEx(e, Style::Ascii))); }  //2.5
-    if (e.IsNum()) { return e.v < 0 ? MkApp(MkSym(syms.Get("neg")), {Num(-e.v)}) : Num(e.v); }
+    if (e.IsNum() && !e.name.empty()) { return MkTag(WriteEx(e, Style::Ascii)); }  //2.5
+    if (e.IsNum()) { return e.v < 0 ? MkApp(MkTag("neg"), {Num(-e.v)}) : Num(e.v); }
     if (e.IsVar()) { return LetterTerm(e.name); }
-    if (e.op == "…") { return MkSym(syms.Get("…")); }
+    if (e.op == "…") { return MkTag("…"); }
     if (e.op == "sub" || e.op == "fam") {  //sub(a*, i*), fam(i*, 1, n*, body): the letter (or index) first
       std::vector<uint32_t> a{LetterTerm(e.name)};
       for (const Ex& x : e.a) { a.push_back(TermOf(x)); }
-      return MkApp(MkSym(syms.Get(e.op)), a);
+      return MkApp(MkTag(e.op), a);
     }
     if (e.op == "of") {
-      uint32_t f = LetterName(e.name) ? LetterTerm(e.name) : MkSym(syms.Get(e.name + "*"));
+      uint32_t f = LetterName(e.name) ? LetterTerm(e.name) : MkTag(e.name + "*");
       std::vector<uint32_t> a;
       for (const Ex& x : e.a) { a.push_back(TermOf(x)); }
-      return MkApp(World::W(CORE(of)), {f, a.size() == 1 ? a[0] : MkApp(MkSym(syms.Get("tuple")), a)});
+      return MkApp(World::W(CORE(of)), {f, a.size() == 1 ? a[0] : MkApp(MkTag("tuple"), a)});
     }
     std::vector<uint32_t> a;
     if (e.op == "Σ") { a.push_back(LetterTerm(e.name)); }
     for (const Ex& x : e.a) { a.push_back(TermOf(x)); }
-    return MkApp(MkSym(syms.Get(e.op)), a);
+    return MkApp(MkTag(e.op), a);
   }
   /* A written relation as a statement: a = b is being (a is b), a > b greater than, a ≥ b at least, a ≠ b not */
   static uint32_t StatementOf(const Ex& e) {
     uint32_t l = TermOf(e.a[0]), r = TermOf(e.a[1]);
     //if (e.op == ">" || e.op == "<") { r = MkApp(World::W(CORE(than)), {MkSym(syms.Get(e.op == ">" ? "greater*" : "less*")), r}); }
     if (e.op == ">" || e.op == "<") { r = MkApp(World::W(CORE(than)), {Comparing(e.op == ">"), r}); }
-    else if (e.op == "≥" || e.op == "≤") { r = MkApp(World::W(CORE(at)), {MkSym(syms.Get(e.op == "≥" ? "least*" : "most*")), r}); }
+    else if (e.op == "≥" || e.op == "≤") { r = MkApp(World::W(CORE(at)), {MkTag(e.op == "≥" ? "least*" : "most*"), r}); }
     else if (e.op == "≠") { r = MkApp(World::W(CORE(not_)), {r}); }
     return World::Present(MkApp(World::Word("be", "action"), {l, r}));  //as said: be(...), being the concept (a word, not a core concept: Core.h)
   }
@@ -1712,7 +1712,7 @@ struct Math {
     auto being = [](uint32_t t, uint32_t& who, uint32_t& what) {
       bool neg = false;
       uint32_t c = World::Untensed(t, neg);
-      if (neg || World::T(c).k != TK::App || World::Arity(c) != 2 || (World::NodeOf(World::Head(c))) != CORE(being)) { return false; }
+      if (neg || !IsApp(c) || World::Arity(c) != 2 || (World::NodeOf(World::Head(c))) != CORE(being)) { return false; }
       who = World::Arg(c, 1);
       what = World::Arg(c, 2);
       return true;
@@ -1752,7 +1752,7 @@ struct Math {
       if (!f.sure.Believed()) { continue; }
       bool neg = false;
       uint32_t c = World::Untensed(f.term, neg);
-      if (neg || World::T(c).k != TK::App || World::Arity(c) != 2 || (World::NodeOf(World::Head(c))) != CORE(being)) { continue; }
+      if (neg || !IsApp(c) || World::Arity(c) != 2 || (World::NodeOf(World::Head(c))) != CORE(being)) { continue; }
       uint32_t l = World::Arg(c, 1), r = World::Arg(c, 2);
       std::vector<Tok> v;
       Flatten(l, v);
@@ -2005,7 +2005,7 @@ struct Math {
   }
   static bool HasWritten(uint32_t t) {
     if (Written(t) || (World::T(t).k == TK::Sym && World::Name(t) == "…")) { return true; }
-    if (World::T(t).k != TK::App) { return false; }
+    if (!IsApp(t)) { return false; }
     for (int i = 1; i <= World::Arity(t); i++) { if (HasWritten(World::Arg(t, i))) { return true; } }
     return false;
   }
@@ -2251,7 +2251,7 @@ struct Math {
   static uint32_t SwapLetter(uint32_t t, const std::string& v, uint32_t to) {
     std::string l;
     if (IsLetter(t, l)) { return l == v ? to : t; }
-    if (World::T(t).k != TK::App) { return t; }
+    if (!IsApp(t)) { return t; }
     std::vector<uint32_t> a;
     for (int i = 1; i <= World::Arity(t); i++) { a.push_back(SwapLetter(World::Arg(t, i), v, to)); }
     return MkApp(World::Head(t), a);
@@ -2462,7 +2462,7 @@ struct Math {
         if (!HasValue(L2, atom) && !HasValue(R2, atom)) { continue; }
         L2 = PutAt(L2, atom, put);
         R2 = PutAt(R2, atom, put);
-        because += (because.empty() ? "" : " and ") + said[i];
+        because += Sep(because, " and ") + said[i];
       }
       steps.push_back(sup + ".");
       steps.push_back(when + Eq(ls, SayP(L)) + also(defs, citeL) + ".");
@@ -2531,11 +2531,11 @@ struct Math {
       Ex from = Plus(m, i);
       steps.push_back(sup + ".");
       std::vector<std::string> both = citeL;
-      for (const std::string& c : citeR) { if (std::ranges::find(both, c) == both.end()) { both.push_back(c); } }
+      for (const std::string& c : citeR) { AddNew(both, c); }
       steps.push_back(when + Eq(ls, SayP(L)) + " and " + Eq(rs, SayP(R)) + also(defs, both) + ".");
       steps.push_back("So from " + SayP(from) + " to " + SayP(at) + ", " + ls + " grows by " + SayP(dL) + " and " + rs + (IsZero(dR) ? " does not grow." : " by " + SayP(dR) + "."));
       std::string because = bound;
-      for (const std::string& l : why) { because += (because.empty() ? "" : " and ") + AtLeast(Lt(l), Expr(Num(low[l]))); }
+      for (const std::string& l : why) { because += Sep(because, " and ") + AtLeast(Lt(l), Expr(Num(low[l]))); }
       steps.push_back(AtLeast(Capital(SayP(dL)), SayP(dR)) + (because.empty() ? "" : ", because " + because) + ".");
       steps.push_back("So " + ls + " stays " + (g.rel == '>' ? "greater than " : "at least ") + rs + ".");
       return 1;
@@ -2716,9 +2716,9 @@ struct Math {
   int Direct(const Goal& g) {
     std::string ls = Left(g), rs = Right(g);
     std::vector<std::string> sides = g.whyL, diffWhy;  //the rules reading the sides took; and their difference
-    for (const std::string& c : g.whyR) { if (std::ranges::find(sides, c) == sides.end()) { sides.push_back(c); } }
+    for (const std::string& c : g.whyR) { AddNew(sides, c); }
     Ex d;
-    { Citing c; d = Minus(g.expr, g.rhs); diffWhy = sides; Cited(c.got); for (const std::string& x : c.got) { if (std::ranges::find(diffWhy, x) == diffWhy.end()) { diffWhy.push_back(x); } } }
+    { Citing c; d = Minus(g.expr, g.rhs); diffWhy = sides; Cited(c.got); for (const std::string& x : c.got) { AddNew(diffWhy, x); } }
     std::string by = ByRules(sides), dby = ByRules(diffWhy);
     if (g.rel == '=') {
       if (IsZero(d) && Notated()) { steps.push_back(Eq(ls, SayP(g.expr)) + " and " + Eq(rs, SayP(g.rhs)) + (by.empty() ? "" : ", " + by) + "."); return 1; }
@@ -2745,7 +2745,7 @@ struct Math {
       for (const std::string& l : why) {
         std::string j = Fresh();
         q = Put(q, l, Plus(j, g.low.at(l)));
-        put += std::string(put.empty() ? "" : " and ") + Eq(Lt(l), SayP(Plus(j, g.low.at(l)))) + " for some number " + Lt(j);
+        put += std::string(Sep(put, " and ")) + Eq(Lt(l), SayP(Plus(j, g.low.at(l)))) + " for some number " + Lt(j);
       }
       steps.push_back(Capital(put) + ", so " + Eq(diff, SayP(q)) + ".");
       shown = true;
@@ -2756,7 +2756,7 @@ struct Math {
       //std::string w = AtLeast(Formula(AppEx(a)), Expr(Num(1)));
       Ex pw = ValueEx(a), zero = Ex::Op("^", {pw.a[0], Ex::Num(0)});  //3ⁿ ≥ 3⁰ = 1: a base at least one, an exponent at least zero
       std::string w = Notated() ? Formula(Ex::Op("≥", {pw, zero})) + " and " + Formula(Ex::Op("=", {zero, Ex::Num(1)})) : AtLeast(Formula(pw), Expr(Num(1)));
-      if (pows.find(w) == std::string::npos) { pows += (pows.empty() ? "" : " and ") + w; }
+      if (pows.find(w) == std::string::npos) { pows += Sep(pows, " and ") + w; }
     }
     std::string that = shown ? std::string("That") : Capital(diff);
     steps.push_back(that + " is " + (g.rel == '>' ? "more than " : "at least ") + Expr(Num(0)) + (pows.empty() ? "" : ", because " + pows) + ", so " + ls + Rel(g) + rs + ".");
@@ -2821,7 +2821,7 @@ struct Math {
   /* Comparing numbers (Parser.h ADJECTIVE SENSES): COMPARATIVE(great@magnitude) is greater, of numbers; a magnitude
      adjective high on its scale is >, low <. 1, -1, or 0 if c isn't one (greater* as guessed is read below) */
   static int Magnitude(uint32_t c) {
-    if (World::T(c).k != TK::App || World::Arity(c) != 1 || World::Name(World::Head(c)) != "COMPARATIVE") { return 0; }
+    if (!IsApp(c) || World::Arity(c) != 1 || World::Name(World::Head(c)) != "COMPARATIVE") { return 0; }
     uint32_t n = World::NodeOf(World::Arg(c, 1)), m = CORE(magnitude);
     if (!n || !m || !tree.IsAnc(n, m)) { return 0; }
     return tree.Flag(n, "high") ? 1 : tree.Flag(n, "low") ? -1 : 0;
@@ -2829,17 +2829,17 @@ struct Math {
   //greater (more: true) or less, said of numbers: COMPARATIVE(great@magnitude), less* while less has no magnitude sense
   static uint32_t Comparing(bool more) {
     uint32_t n = more ? CORE(great_magnitude) : 0;
-    if (!n) { return MkSym(syms.Get(more ? "greater*" : "less*")); }
+    if (!n) { return MkTag(more ? "greater*" : "less*"); }
     uint32_t c = tree.nodes[n].name;
-    return MkApp(MkSym(syms.Get("COMPARATIVE")), {MkWord(tree.senses[c].sym, c)});
+    return MkApp(MkTag("COMPARATIVE"), {MkWord(tree.senses[c].sym, c)});
   }
   /* A comparison said as what something is: than(greater, F) (greater, more, bigger: '>'; less, smaller: '<'), or
      an amount word's range (at least three: 3..4.5..9 'g'; more than three: 3..4.8..9 '>', its typical a little
      higher; at most three: 0..2.4..3 'l'; less than, under three: 0..2.1..3 '<'). r: what it's compared with.
      PROBLEM: a range has no open end, so more than and at least differ only by their typical value (dict.bin) */
   bool Compare(uint32_t x, char& rel, uint32_t& r) const {
-    auto plain = [](std::string n) { while (n.ends_with("*")) { n.pop_back(); } return n; };
-    if (World::T(x).k == TK::App && World::Arity(x) == 2 && World::NodeOf(World::Head(x)) == CORE(than)) {
+    auto plain = [](std::string n) { Unstar(n); return n; };
+    if (IsApp(x, 2) && World::NodeOf(World::Head(x)) == CORE(than)) {
       if (int m = Magnitude(World::Arg(x, 1))) { rel = m > 0 ? '>' : '<'; r = World::Arg(x, 2); return true; }  //greater: great@magnitude
       std::string c = plain(World::Name(World::Arg(x, 1)));
       if (c == "greater" || c == "more" || c == "bigger" || c == "larger") { rel = '>'; }
@@ -2848,7 +2848,7 @@ struct Math {
       r = World::Arg(x, 2);
       return true;
     }
-    if (World::T(x).k == TK::App && World::Arity(x) == 2 && World::Name(World::Head(x)) == "at") {  //written: n ≥ m, at(least*, m)
+    if (IsApp(x, 2) && World::Name(World::Head(x)) == "at") {  //written: n ≥ m, at(least*, m)
       std::string c = plain(World::Name(World::Arg(x, 1)));
       if (c != "least" && c != "most") { return false; }
       rel = c == "least" ? 'g' : 'l';
@@ -2903,9 +2903,9 @@ struct Math {
     }
     bool neg = false;
     uint32_t c = World::Untensed(t, neg);
-    if (World::T(c).k != TK::App || World::Arity(c) != 2 || (World::NodeOf(World::Head(c))) != CORE(being)) { return false; }
+    if (!IsApp(c) || World::Arity(c) != 2 || (World::NodeOf(World::Head(c))) != CORE(being)) { return false; }
     uint32_t e = World::Arg(c, 1), adj = World::Arg(c, 2);
-    if (World::T(adj).k == TK::App && World::Arity(adj) == 1 && World::NodeOf(World::Head(adj)) == CORE(not_)) { neg = !neg; adj = World::Arg(adj, 1); }
+    if (IsApp(adj, 1) && World::NodeOf(World::Head(adj)) == CORE(not_)) { neg = !neg; adj = World::Arg(adj, 1); }
     //if (World::BranchNodeOf(adj) != CORE(adjective)) { return false; }
     g = {};
     char rel = 0;
@@ -2923,7 +2923,7 @@ struct Math {
       uint32_t pc = World::Untensed(p, n2);
       std::string l;
       //if (n2 || World::T(pc).k != TK::App || World::Arity(pc) != 2 || !IsLetter(World::Arg(pc, 1), l) || World::BranchNodeOf(World::Arg(pc, 2)) != CORE(adjective)) { return false; }
-      if (n2 || World::T(pc).k != TK::App || World::Arity(pc) != 2 || !IsLetter(World::Arg(pc, 1), l)) { return false; }
+      if (n2 || !IsApp(pc) || World::Arity(pc) != 2 || !IsLetter(World::Arg(pc, 1), l)) { return false; }
       char pr = 0;
       uint32_t at = 0;
       Ex ap;
@@ -2949,8 +2949,8 @@ struct Math {
       for (auto& [l, v] : g.low) { free.erase(l); }
       if (!free.empty()) { g.intro.push_back(AnyNumbers(free)); }
       std::string sup;
-      for (int i = 0; i < g.hyps.size(); i++) { sup += (sup.empty() ? "" : " and ") + IsAdj(g.hyps[i].first, g.hyps[i].second); }
-      for (uint32_t b : bounds) { sup += (sup.empty() ? "" : " and ") + (Notated() || HasWritten(b) ? StatementStr(b) : Bare(Lower(Say(b)))); }
+      for (int i = 0; i < g.hyps.size(); i++) { sup += Sep(sup, " and ") + IsAdj(g.hyps[i].first, g.hyps[i].second); }
+      for (uint32_t b : bounds) { sup += Sep(sup, " and ") + (Notated() || HasWritten(b) ? StatementStr(b) : Bare(Lower(Say(b)))); }
       if (!sup.empty()) { g.intro.push_back("Suppose " + sup + "."); }
       return true;
     }
@@ -2958,13 +2958,13 @@ struct Math {
     if (std::string op = OfPhrase(e, parts); !op.empty()) {  //the sum of two even numbers
       std::vector<std::pair<uint32_t, int>> kinds;  //adjective (0: any number), how many
       for (uint32_t p : parts) {
-        if (World::T(p).k != TK::App || World::Arity(p) != 1) { return false; }
+        if (!IsApp(p) || World::Arity(p) != 1) { return false; }
         std::string d = World::Name(World::Head(p));
         double cnt = 1;
         if (!(d == "a" || d == "an" || d == "any" || (World::IsNumeral(World::Head(p)) && NumberToken(d, cnt)))) { return false; }
         uint32_t n = World::Arg(p, 1), a = 0;
-        if (World::T(n).k == TK::App && World::Arity(n) == 1 && World::BranchNodeOf(World::Head(n)) == CORE(adjective)) { a = World::Head(n); n = World::Arg(n, 1); }
-        if (World::T(n).k == TK::App && World::Arity(n) == 1 && World::Name(World::Head(n)) == "PLURAL") { n = World::Arg(n, 1); }
+        if (IsApp(n, 1) && World::BranchNodeOf(World::Head(n)) == CORE(adjective)) { a = World::Head(n); n = World::Arg(n, 1); }
+        if (IsApp(n, 1) && World::Name(World::Head(n)) == "PLURAL") { n = World::Arg(n, 1); }
         if (tree.Name(World::NodeOf(n)) != "number") { return false; }
         kinds.push_back({a, (int)cnt});
       }
@@ -3128,12 +3128,12 @@ struct Math {
     }
     bool neg = false;
     uint32_t c = World::Untensed(t, neg);
-    if (World::T(c).k == TK::App && World::Arity(c) == 2 && (World::NodeOf(World::Head(c))) == CORE(being)) {
+    if (IsApp(c, 2) && (World::NodeOf(World::Head(c))) == CORE(being)) {
       uint32_t l = World::Arg(c, 1), r = World::Arg(c, 2);
       Ex le;
       if (ExOf(l, le)) {
         std::string ls = Notated() ? Formula(le) : Expr(l);
-        if (World::T(r).k == TK::App && World::Arity(r) == 1 && World::NodeOf(World::Head(r)) == CORE(not_)) { neg = !neg; r = World::Arg(r, 1); }
+        if (IsApp(r, 1) && World::NodeOf(World::Head(r)) == CORE(not_)) { neg = !neg; r = World::Arg(r, 1); }
         if (World::BranchNodeOf(r) == CORE(adjective)) { return ls + (neg ? " is not " : " is ") + Adj(r); }
         char rel;
         uint32_t o;
@@ -3161,7 +3161,7 @@ struct Math {
       bool neg = false;
       uint32_t c = World::Untensed(f.term, neg);
       //if (neg || World::T(c).k != TK::App || World::Arity(c) != 2 || (World::NodeOf(World::Head(c))) != CORE(being) || !Written(World::Arg(c, 1))) { continue; }
-      if (neg || World::T(c).k != TK::App || World::Arity(c) != 2 || (World::NodeOf(World::Head(c))) != CORE(being)) { continue; }
+      if (neg || !IsApp(c) || World::Arity(c) != 2 || (World::NodeOf(World::Head(c))) != CORE(being)) { continue; }
       UserForm u;
       if (!ExOf(World::Arg(c, 1), u.lhs) || !ExOf(World::Arg(c, 2), u.rhs)) { continue; }
       bool plainFn = u.lhs.op == "of" && !u.lhs.a.empty();  //g(x, y) = x² + y: g by a formula (not by its values: FnDefs)
@@ -3304,8 +3304,8 @@ struct Math {
       return s.empty() ? "" : ", by " + s;
     };
     uint32_t x = 0;
-    if (asked && !neg && World::T(c).k == TK::App && World::Arity(c) == 2 && (World::NodeOf(World::Head(c))) == CORE(being) && World::Name(World::Arg(c, 2)) == "what") { x = World::Arg(c, 1); }
-    if (!asked && World::T(t).k == TK::App && World::Arity(t) == 2 && World::Name(World::Head(t)).starts_with("simplify")) { x = World::Arg(t, 2); }  //simplify (x ⊕ 0) ⊕ y
+    if (asked && !neg && IsApp(c, 2) && (World::NodeOf(World::Head(c))) == CORE(being) && World::Name(World::Arg(c, 2)) == "what") { x = World::Arg(c, 1); }
+    if (!asked && IsApp(t, 2) && World::Name(World::Head(t)).starts_with("simplify")) { x = World::Arg(t, 2); }  //simplify (x ⊕ 0) ⊕ y
     if (x) {
       Ex e;
       if (!HasWritten(x) || !ExOf(x, e)) { return false; }
@@ -3320,7 +3320,7 @@ struct Math {
       out.push_back(Capital(Eq(Formula(e), Formula(n))) + reasons() + ".");
       return true;
     }
-    if (neg || World::T(c).k != TK::App || World::Arity(c) != 2 || (World::NodeOf(World::Head(c))) != CORE(being)) { return false; }
+    if (neg || !IsApp(c) || World::Arity(c) != 2 || (World::NodeOf(World::Head(c))) != CORE(being)) { return false; }
     Ex L, R;
     Ex pl, pr;
     if (!HasWritten(c) || !ExOf(World::Arg(c, 1), L) || !ExOf(World::Arg(c, 2), R)) { return false; }
@@ -3347,7 +3347,7 @@ struct Math {
     NL = Sized(NL);
     NR = Sized(NR);
     std::string lets;
-    for (auto& [l, g] : said) { lets += (lets.empty() ? "" : " and ") + Eq(Formula(Ex::Var(l)), Formula(Sized(g))); }
+    for (auto& [l, g] : said) { lets += Sep(lets, " and ") + Eq(Formula(Ex::Var(l)), Formula(Sized(g))); }
     if (!lets.empty()) { out.push_back("Let " + lets + "."); }
     bool left = !(NL == GL && said.empty());
     if (left) { out.push_back(Capital(Eq(Formula(L), Formula(NL))) + whyL + "."); }
@@ -3538,14 +3538,14 @@ struct Math {
     Forms();
     std::string out;
     uint32_t u = t;
-    bool cmd = World::T(u).k == TK::App && World::Arity(u) == 1 && World::Name(World::Head(u)) == "COMMAND";
+    bool cmd = IsApp(u, 1) && World::Name(World::Head(u)) == "COMMAND";
     if (cmd) { u = World::Arg(u, 1); }
-    if (cmd && World::T(u).k == TK::App && World::Arity(u) == 2 && (World::NodeOf(World::Head(u))) == CORE(proving)) { u = World::Arg(u, 2); }
+    if (cmd && IsApp(u, 2) && (World::NodeOf(World::Head(u))) == CORE(proving)) { u = World::Arg(u, 2); }
     if (Ex e; ExOf(u, e)) { out = Notated() ? Formula(e) : Expr(u); }
     else {
       bool neg = false;
       uint32_t c = World::IsRule(u) ? 0 : World::Untensed(u, neg);
-      bool being = c && World::T(c).k == TK::App && World::Arity(c) == 2 && (World::NodeOf(World::Head(c))) == CORE(being);
+      bool being = c && IsApp(c, 2) && (World::NodeOf(World::Head(c))) == CORE(being);
       Ex le;
       if (World::IsRule(u) || (being && ExOf(World::Arg(c, 1), le))) { out = StatementStr(u); }
     }
@@ -3561,7 +3561,7 @@ struct Math {
     uint32_t r;
     //if (World::T(t).k == TK::Sym && Compare(t, rel, r) && (rel == '>' || rel == '<')) { return MkApp(World::W(CORE(than)), {MkSym(syms.Get(rel == '>' ? "greater*" : "less*")), r}); }
     if (World::T(t).k == TK::Sym && Compare(t, rel, r) && (rel == '>' || rel == '<')) { return MkApp(World::W(CORE(than)), {Comparing(rel == '>'), r}); }
-    if (World::T(t).k != TK::App) { return t; }
+    if (!IsApp(t)) { return t; }
     std::vector<uint32_t> a;
     for (int i = 1; i <= World::Arity(t); i++) { a.push_back(Strict(World::Arg(t, i))); }
     return MkApp(World::Head(t), a);
@@ -3584,22 +3584,22 @@ struct Math {
   std::vector<std::string> Proof(uint32_t t) {
     steps.clear();
     used.clear();
-    bool asked = World::T(t).k == TK::App && World::Arity(t) == 1 && World::Name(World::Head(t)) == "QUESTION";
-    if (World::T(t).k == TK::App && World::Arity(t) == 1 && (World::Name(World::Head(t)) == "COMMAND" || asked)) { t = World::Arg(t, 1); }
-    if (World::T(t).k == TK::App && World::Arity(t) == 2 && (World::NodeOf(World::Head(t))) == CORE(proving)) { t = World::Arg(t, 2); }
+    bool asked = IsApp(t, 1) && World::Name(World::Head(t)) == "QUESTION";
+    if (IsApp(t, 1) && (World::Name(World::Head(t)) == "COMMAND" || asked)) { t = World::Arg(t, 1); }
+    if (IsApp(t, 2) && (World::NodeOf(World::Head(t))) == CORE(proving)) { t = World::Arg(t, 2); }
     if (std::vector<std::string> a; Algebraic(t, asked, a)) { return a; }  //structures, laws, what is ...? (Algebra.h)
     bool induct = false;  //by induction, by induction on n
     std::string on;
     bool n0 = false;
-    if (uint32_t u = World::Untensed(t, n0); !n0 && u != t && World::T(u).k == TK::App && World::Arity(u) == 2 && World::Name(World::Head(u)) == "by") {  //in normal form: PRESENT(by(being(...), induction))
+    if (uint32_t u = World::Untensed(t, n0); !n0 && u != t && IsApp(u, 2) && World::Name(World::Head(u)) == "by") {  //in normal form: PRESENT(by(being(...), induction))
       t = MkApp(World::Head(t), {World::Arg(u, 1)});
       t = MkApp(World::W(CORE(by_near)), {t, World::Arg(u, 2)});
     }
-    if (World::T(t).k == TK::App && World::Arity(t) == 2 && World::Name(World::Head(t)) == "by") {
+    if (IsApp(t, 2) && World::Name(World::Head(t)) == "by") {
       uint32_t how = World::Arg(t, 2);
-      if (World::T(how).k == TK::App && World::Arity(how) == 2 && World::Name(World::Head(how)) == "on") { IsLetter(World::Arg(how, 2), on); how = World::Arg(how, 1); }
+      if (IsApp(how, 2) && World::Name(World::Head(how)) == "on") { IsLetter(World::Arg(how, 2), on); how = World::Arg(how, 1); }
       std::string hn = World::Name(how);
-      while (hn.ends_with("*")) { hn.pop_back(); }
+      Unstar(hn);
       if (hn != "induction") { return {}; }
       induct = true;
       t = World::Arg(t, 1);
@@ -3737,12 +3737,12 @@ inline bool formulaHooked = (formulaItems = FormulaItems, true);
 /* What a told sentence says a letter is (Notation.h LETTER KINDS), so later formulas read it so: let p be a function,
    p is a function, x is a number (or an integer, a real number, a variable), p(0) = 1 (defined by its values) */
 inline void NoteLetters(uint32_t t) {
-  if (World::T(t).k != TK::App) { return; }
+  if (!IsApp(t)) { return; }
   for (int i = 1; i <= World::Arity(t); i++) { NoteLetters(World::Arg(t, i)); }
   if (World::Arity(t) != 2 || (World::NodeOf(World::Head(t))) != CORE(being)) { return; }
   uint32_t l = World::Arg(t, 1), r = World::Arg(t, 2);
   std::string x;
-  if (World::T(l).k == TK::App && World::Arity(l) == 2 && World::NodeOf(World::Head(l)) == CORE(of) && Math::IsLetter(World::Arg(l, 1), x)) {
+  if (IsApp(l, 2) && World::NodeOf(World::Head(l)) == CORE(of) && Math::IsLetter(World::Arg(l, 1), x)) {
     letterKinds[x] = "function";  //p(0) = 1
     return;
   }
@@ -3750,13 +3750,13 @@ inline void NoteLetters(uint32_t t) {
   std::function<bool(uint32_t)> letters = [&](uint32_t y) {
     std::string z;
     if (Math::IsLetter(y, z)) { xs.push_back(z); return true; }
-    if (World::T(y).k != TK::App || World::NodeOf(World::Head(y)) != CORE(and_)) { return false; }
+    if (!IsApp(y) || World::NodeOf(World::Head(y)) != CORE(and_)) { return false; }
     for (int i = 1; i <= World::Arity(y); i++) { if (!letters(World::Arg(y, i))) { return false; } }
     return true;
   };
-  if (!letters(l) || World::T(r).k != TK::App || World::Arity(r) != 1) { return; }  //a(kind), PLURAL(kind)
+  if (!letters(l) || !IsApp(r) || World::Arity(r) != 1) { return; }  //a(kind), PLURAL(kind)
   if (xs.size() > 1) {
-    for (const std::string& z : xs) { NoteLetters(MkApp(World::Head(t), {Math::LetterTerm(z), MkApp(MkSym(syms.Get("a")), {World::Arg(r, 1)})})); }
+    for (const std::string& z : xs) { NoteLetters(MkApp(World::Head(t), {Math::LetterTerm(z), MkApp(MkTag("a"), {World::Arg(r, 1)})})); }
     return;
   }
   x = xs[0];
@@ -3772,9 +3772,9 @@ inline void NoteLetters(uint32_t t) {
    the notation's heads, or a relation with one in it (f(n+1) = f(n) + 1, n ≥ 3) */
 inline bool SayWritten(uint32_t t, bool clause, std::string& out) {
   auto atLeast = [](uint32_t c) {  //n ≥ 3: at(least*, 3) is only ever written
-    if (World::T(c).k != TK::App || World::Arity(c) != 2) { return false; }
+    if (!IsApp(c) || World::Arity(c) != 2) { return false; }
     uint32_t r = World::Arg(c, 2);
-    return World::T(r).k == TK::App && World::Arity(r) == 2 && World::Name(World::Head(r)) == "at" && (World::Name(World::Arg(r, 1)) == "least*" || World::Name(World::Arg(r, 1)) == "most*");
+    return IsApp(r, 2) && World::Name(World::Head(r)) == "at" && (World::Name(World::Arg(r, 1)) == "least*" || World::Name(World::Arg(r, 1)) == "most*");
   };
   if (!Math::HasWritten(t) && !(clause && atLeast(t))) { return false; }
   Style before = sayStyle;
@@ -3782,10 +3782,10 @@ inline bool SayWritten(uint32_t t, bool clause, std::string& out) {
   Ex e;
   bool ok = false;
   if (!clause) { ok = Math::ExOf(t, e); }
-  else if (World::T(t).k == TK::App && World::Arity(t) == 2 && (World::NodeOf(World::Head(t))) == CORE(being)) {
+  else if (IsApp(t, 2) && (World::NodeOf(World::Head(t))) == CORE(being)) {
     uint32_t l = World::Arg(t, 1), r = World::Arg(t, 2);
     std::string op = "=";
-    if (World::T(r).k == TK::App && World::Arity(r) == 2) {
+    if (IsApp(r, 2)) {
       std::string h = World::Name(World::Head(r)), c = World::Name(World::Arg(r, 1));
       //if (h == "than" && (c == "greater*" || c == "less*")) { op = c == "greater*" ? ">" : "<"; r = World::Arg(r, 2); }
       if (int m = h == "than" ? Math::Magnitude(World::Arg(r, 1)) : 0) { op = m > 0 ? ">" : "<"; r = World::Arg(r, 2); }

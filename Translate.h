@@ -1,4 +1,5 @@
 #pragma once
+#include "Common.h"
 #include <functional>
 #include <optional>
 #include "Loose.h"
@@ -131,7 +132,7 @@ struct Translator {
     const auto it = had.find(key);
     return it != had.end() ? it->second : had[key] = CodeLang::Concept(key);
   }
-  static uint32_t N(const std::string& s) { return MkSym(syms.Get(s)); }
+  static uint32_t N(const std::string& s) { return MkTag(s); }
   static uint32_t Head(uint32_t x) { return CodeLang::HeadOf(x); }
   static bool Is(uint32_t x, const char* key) { const uint32_t c = C(key); return c && Head(x) == c; }
   static Vec A(uint32_t x) { return ToValues::Args(x); }
@@ -225,12 +226,12 @@ struct Translator {
   /******************** SAYING A MEANING ***********************/
   const Ways::Alike* AlikeOf(const std::string& key, const Vec& a) const {
     for (const auto& w : ways.alike) {
-      if (std::ranges::find(w.keys, key) == w.keys.end()) { continue; }
+      if (!IsIn(key, w.keys)) { continue; }
       if (std::ranges::all_of(a, [&](uint32_t x) { return KindIs(x, Kin(x), w.kind); })) { return &w; }
     }
     return nullptr;
   }
-  bool SameHead(const std::string& a, const std::string& b) const { return a == b || std::ranges::any_of(ways.alike, [&](const auto& w) { return std::ranges::find(w.keys, a) != w.keys.end() && std::ranges::find(w.keys, b) != w.keys.end(); }); }
+  bool SameHead(const std::string& a, const std::string& b) const { return a == b || std::ranges::any_of(ways.alike, [&](const auto& w) { return IsIn(a, w.keys) && IsIn(b, w.keys); }); }
   using Bound = std::map<std::string, Vec>;
   bool Match(const Ways::Pat& p, uint32_t x, Bound& b) const {
     switch (p.k) {
@@ -358,7 +359,7 @@ struct Translator {
   std::set<std::string> needs;           //headers
   std::set<std::pair<std::string, Vec>> busy;
   uint32_t Say(const std::string& key, const Vec& a, const Seen& k) {
-    if (std::ranges::find(a, 0u) != a.end() || busy.size() > 60) { return 0; }
+    if (IsIn(0u, a) || busy.size() > 60) { return 0; }
     const auto me = std::pair{key, a};
     if (!busy.insert(me).second) { return 0; }
     const std::string was = why;
@@ -367,7 +368,7 @@ struct Translator {
       std::vector<const Ways::Way*> all;
       if (const auto it = ways.of.find(key); it != ways.of.end()) { for (const auto& w : it->second) { all.push_back(&w); } }
       for (const auto& f : ways.alike) {  //those of the concept its family is under
-        if (f.keys[0] == key || std::ranges::find(f.keys, key) == f.keys.end() || !ways.of.contains(f.keys[0]) || !std::ranges::all_of(a, [&](uint32_t x) { return KindIs(x, Kin(x), f.kind); })) { continue; }
+        if (f.keys[0] == key || !IsIn(key, f.keys) || !ways.of.contains(f.keys[0]) || !std::ranges::all_of(a, [&](uint32_t x) { return KindIs(x, Kin(x), f.kind); })) { continue; }
         for (const auto& w : ways.of.at(f.keys[0])) { all.push_back(&w); }
       }
       for (const auto* one : all) {
@@ -386,7 +387,7 @@ struct Translator {
     };
     tries(true);
     if (!got) { got = Direct(key, a, k); }
-    if (!got) { for (const auto& w : ways.alike) { if (got || std::ranges::find(w.keys, key) == w.keys.end() || !std::ranges::all_of(a, [&](uint32_t x) { return KindIs(x, Kin(x), w.kind); })) { continue; } for (const std::string& o : w.keys) { if (o != key && t.said.contains(C(o)) && (got = Direct(o, a, k))) { break; } } } }
+    if (!got) { for (const auto& w : ways.alike) { if (got || !IsIn(key, w.keys) || !std::ranges::all_of(a, [&](uint32_t x) { return KindIs(x, Kin(x), w.kind); })) { continue; } for (const std::string& o : w.keys) { if (o != key && t.said.contains(C(o)) && (got = Direct(o, a, k))) { break; } } } }
     if (!got) { tries(false); }
     if (!got && ways.helpers.contains(key)) { helped.insert(key); Vec b{N(HelpName(key))}; b.insert(b.end(), a.begin(), a.end()); got = App("call", b); }
     busy.erase(me);
@@ -398,7 +399,7 @@ struct Translator {
   static std::string KindSaid(const Seen& k) {
     static const std::map<char, std::string> as = {{'w', "a whole number"}, {'d', "a decimal"}, {'t', "so or not"}, {'s', "a text"}, {'l', "a list"}, {'x', "a fixed list"}, {'m', "a map"}, {'j', "an object"}, {'e', "a set"}, {'g', "a range"}, {'f', "a function"}, {'o', "a thing"}, {'k', "a kind"}, {'n', "nothing"}, {'u', "nothing"}, {'i', "what's gone through"}, {'c', "a letter"}, {'p', "a pointer"}, {'r', "an error"}};
     std::string o;
-    for (char c : k.ks) { o += (o.empty() ? "" : " or ") + as.at(c); }
+    for (char c : k.ks) { o += Sep(o, " or ") + as.at(c); }
     return o.empty() ? "what isn't known" : o;
   }
   std::string HelpName(const std::string& key) { auto& n = helpname[key]; if (n.empty()) { const std::string h = ways.helpers.at(key), l = h.substr(0, h.find('(')); n = l.substr(l.rfind(' ') + 1); used.insert(n); } return n; }
@@ -600,7 +601,7 @@ struct Translator {
       if (!styped && ttyped && b.Only("s")) { return No("a letter of a text isn't a text in " + t.name); }
       if (b.Only("j")) { return Say("element-of", {Ex(a[0]), Ex(a[1])}, k); }
     }
-    if (h == "element-of" && Is(a[1], "slice-of")) { const uint32_t v = Ex(a[0]); Vec b; for (uint32_t y : A(a[1])) { b.push_back(Ex(y)); } if (std::ranges::find(b, 0u) != b.end()) { return 0; } return Say(h, {v, MkApp(Head(a[1]), b)}, k); }
+    if (h == "element-of" && Is(a[1], "slice-of")) { const uint32_t v = Ex(a[0]); Vec b; for (uint32_t y : A(a[1])) { b.push_back(Ex(y)); } if (IsIn(0u, b)) { return 0; } return Say(h, {v, MkApp(Head(a[1]), b)}, k); }
     if ((h == "kinded-sum-of" || h == "kinded-difference-of" || h == "wrapping-sum-of" || h == "wrapping-difference-of") && !ttyped && !KindAt(a[0]).Only("wdct")) { return No("moving a pointer has nothing like it in " + t.name); }
     if (h == "value-after" || h == "value-before") { return Changed(x, a[0], h == "value-before", k); }
     if (h == "both-true" || h == "either-true") {
@@ -766,7 +767,7 @@ struct Translator {
       }
       for (const auto& w : sn.kinds) {
         if (w.name != f) { continue; }
-        if (w.made.empty()) { for (size_t i = 1; i < a.size(); i++) { b.push_back(Ex(a[i])); } const uint32_t n = KindT(f); if (!n || std::ranges::find(b, 0u) != b.end()) { return 0; } b.insert(b.begin(), n); return App(t.said.contains(C("make-new")) ? "make-new" : "call", b); }
+        if (w.made.empty()) { for (size_t i = 1; i < a.size(); i++) { b.push_back(Ex(a[i])); } const uint32_t n = KindT(f); if (!n || IsIn(0u, b)) { return 0; } b.insert(b.begin(), n); return App(t.said.contains(C("make-new")) ? "make-new" : "call", b); }
         return Doing(w.made, a, k);
       }
     }
@@ -828,7 +829,7 @@ struct Translator {
   //By a first way that looks inside: floor(a / b), type(x).__name__
   uint32_t Nested(const std::string& does, const Vec& a, const Seen& k) {
     const auto it = ways.of.find(does);
-    if (it == ways.of.end() || a.empty() || terms.Get(a[0]).k != TK::App) { return 0; }
+    if (it == ways.of.end() || a.empty() || !IsApp(a[0])) { return 0; }
     for (const auto& w : it->second) {
       if (!w.first || w.from.a.size() != a.size() || w.from.a[0].k != Ways::Pat::APP || !SameHead(DoingOf(a[0]), w.from.a[0].s)) { continue; }
       Vec c;
@@ -1275,7 +1276,7 @@ struct Translator {
     else if (b.size() == 1 && b[0].v && (b[0].look.Plain() || b[0].look.as == 'd')) { a.push_back(BitT(b[0])); }
     else if (!b.empty()) { a.push_back(WovenOf(b)); }
     if (tn.laid && !styped) { for (uint32_t& x : a) { if (x && Kin(x).Only("o")) { x = Say("text-of", {x}, {}); } } }  //a thing's own way of being a text
-    if (std::ranges::find(a, 0u) != a.end()) { return false; }
+    if (IsIn(0u, a)) { return false; }
     if (!ends) { a.push_back(App("given-as", {N("end"), TextT("")})); }
     out.push_back(App("call", a));
     return true;
@@ -1422,7 +1423,7 @@ struct Translator {
     return std::ranges::all_of(a, [&](uint32_t y) { return terms.Get(y).k == TK::Sym && !Name(y) ? true : Stays(y, body); });
   }
   static bool Called(uint32_t x, uint32_t n) { const Vec a = A(x); if (Is(x, "call") && !a.empty() && Is(a[0], "member-of") && A(a[0])[0] == n) { return true; } for (uint32_t y : a) { if (Called(y, n)) { return true; } } return false; }
-  static bool Kept(uint32_t x, uint32_t n) { const Vec a = A(x); if (Is(x, "set-to") && terms.Get(a[0]).k == TK::App && A(a[0])[0] == n && Is(a[0], "member-of")) { return true; } for (uint32_t y : a) { if (Kept(y, n)) { return true; } } return false; }
+  static bool Kept(uint32_t x, uint32_t n) { const Vec a = A(x); if (Is(x, "set-to") && IsApp(a[0]) && A(a[0])[0] == n && Is(a[0], "member-of")) { return true; } for (uint32_t y : a) { if (Kept(y, n)) { return true; } } return false; }
   uint32_t whole_ = 0;   //the function's body, as it was: where a name is mentioned after a loop
 
   bool Step(uint32_t x, Out& out) {
@@ -2123,7 +2124,7 @@ struct Translator {
     std::function<void(uint32_t)> f = [&](uint32_t x) {
       const Vec a = A(x);
       if (Is(x, "define-function") || Is(x, "define-generator") || Is(x, "function-of") || Is(x, "define-class")) { return; }
-      auto add = [&](uint32_t y) { std::function<void(uint32_t)> g = [&](uint32_t z) { if (Name(z)) { if (std::ranges::find(names, z) == names.end()) { names.push_back(z); } } else if (Is(z, "list-of") || Is(z, "fixed-list-of") || Is(z, "all-of")) { for (uint32_t w : A(z)) { g(w); } } }; g(y); };
+      auto add = [&](uint32_t y) { std::function<void(uint32_t)> g = [&](uint32_t z) { if (Name(z)) { AddNew(names, z); } else if (Is(z, "list-of") || Is(z, "fixed-list-of") || Is(z, "all-of")) { for (uint32_t w : A(z)) { g(w); } } }; g(y); };
       if (Is(x, "set-to")) { add(a[0]); }
       if (Is(x, "change-by")) { add(a[1]); }
       for (uint32_t y : a) { f(y); }
@@ -2441,7 +2442,7 @@ struct Translator {
       for (uint32_t y : globals) { all.push_back(y); }
       std::set<std::string> seen_;
       Vec early;
-      for (uint32_t f : fns) { std::function<void(uint32_t)> g = [&](uint32_t y) { const Vec a = A(y); if (Is(y, "call") && Name(a[0]) && !seen_.contains(Raw(a[0])) && a[0] != A(f)[0]) { for (uint32_t h : fns) { if (A(h)[0] == a[0] && std::ranges::find(early, h) == early.end()) { early.push_back(h); } } } for (uint32_t z : a) { g(z); } }; g(f); seen_.insert(Raw(A(f)[0])); }
+      for (uint32_t f : fns) { std::function<void(uint32_t)> g = [&](uint32_t y) { const Vec a = A(y); if (Is(y, "call") && Name(a[0]) && !seen_.contains(Raw(a[0])) && a[0] != A(f)[0]) { for (uint32_t h : fns) { if (A(h)[0] == a[0] && !IsIn(h, early)) { early.push_back(h); } } } for (uint32_t z : a) { g(z); } }; g(f); seen_.insert(Raw(A(f)[0])); }
       for (uint32_t h : early) { const Vec a = A(h); all.push_back(App("declare-function", {a[0], a[1], a[2]})); }
       all.insert(all.end(), fns.begin(), fns.end());
       all.push_back(App("define-function", {N("main"), C("signed-32"), App("takes", {}), App("block-of", steps)}));
@@ -2452,7 +2453,7 @@ struct Translator {
       else if (!styped && !s.rules.contains("names are a block's")) { Placed(all, {}, 0); }
       if (main && !start) { all.push_back(App("call", {N("main")})); }
     }
-    if (why.size() && std::ranges::find(all, 0u) != all.end()) { return 0; }
+    if (why.size() && IsIn(0u, all)) { return 0; }
     //helpers, what's brought in
     Vec before;
     for (const std::string& h : std::set<std::string>(helped)) { if (!Helper(h, before)) { return 0; } }
@@ -2482,7 +2483,7 @@ struct Translator {
     if (!p.term) { return Fail(h + ": " + p.err); }
     const uint32_t y = r.Go(p);
     if (!y) { return No(r.err.empty() ? r.why : r.err); }
-    for (uint32_t z : A(y)) { if (Is(z, "use-library") || Is(z, "use-modules")) { if (std::ranges::find(out, z) == out.end()) { out.insert(out.begin(), z); } } else { out.push_back(z); } }
+    for (uint32_t z : A(y)) { if (Is(z, "use-library") || Is(z, "use-modules")) { if (!IsIn(z, out)) { out.insert(out.begin(), z); } } else { out.push_back(z); } }
     return true;
   }
 };

@@ -1,4 +1,5 @@
 #pragma once
+#include "Common.h"
 #include "Values.h"
 
 /******************** WHAT THE MACHINE CAN DO ***********************/
@@ -107,7 +108,7 @@ template <typename F> V Each(const std::string& s, F f) { std::string o; for (si
 template <typename F> V AllOf(const std::string& s, F f) { if (s.empty()) { return Yes(false); } for (size_t i = 0; i < s.size();) { if (!f(LetterAt(s, i))) { return Yes(false); } } return Yes(true); }
 inline V Stripped(VM& m, const std::string& s, const V& of, bool left, bool right) {
   const auto w = Letters(s, false), c = of.k == TEXT ? Letters(S(of), false) : std::vector<uint32_t>();
-  auto off = [&](uint32_t x) { return of.k == TEXT ? std::ranges::find(c, x) != c.end() : Space(x); };
+  auto off = [&](uint32_t x) { return of.k == TEXT ? IsIn(x, c) : Space(x); };
   size_t a = 0, b = w.size();
   while (left && a < b && off(w[a])) { a++; }
   while (right && b > a && off(w[b - 1])) { b--; }

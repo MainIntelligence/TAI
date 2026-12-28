@@ -110,7 +110,7 @@ struct CodeLang {
   bool Lettered(char c) const { return Letter(c) || (c && letters.find(c) != std::string::npos); }
   bool Reserved(const std::string& w) const { return words.contains(w) && !softs.contains(w); }
   bool InWord(const std::string& t, size_t i) const { return Lettered(t[i]) || (tongue && t[i] == '\'' && i > 0 && i + 1 < t.size() && Letter(t[i - 1]) && Letter(t[i + 1])); }  //it's
-  static uint32_t SlotSym(const std::string& n) { return MkSym(syms.Get("\x01" + n)); }
+  static uint32_t SlotSym(const std::string& n) { return MkTag("\x01" + n); }
   static std::string SlotName(uint32_t t) {  //the slot t stands for ("..." after it: all of them), "" if none
     const Term x = terms.Get(t);
     if (x.k != TK::Sym || x.s) { return ""; }
@@ -203,7 +203,7 @@ struct CodeLang {
     i = e;
     uint32_t h = 0;
     if (std::string n = w.ends_with("...") ? w.substr(0, w.size() - 3) : w; slots.contains(n)) { h = SlotSym(w); }
-    else if (!w.empty() && std::isdigit((unsigned char)w[0])) { h = MkSym(syms.Get(w)); }
+    else if (!w.empty() && std::isdigit((unsigned char)w[0])) { h = MkTag(w); }
     else { h = Concept(w); }
     if (!h) { bad = "no concept " + w + " under computing"; return 0; }
     if (i >= s.size() || s[i] != '(') { return h; }
@@ -342,7 +342,7 @@ struct CodeLang {
     for (const SlotEntry& sl : tree.SlotEntries(lang, key)) {
       if (!sl.val || !sl.sure.Believed() || sl.share.None()) { continue; }
       uint32_t t = sl.val;
-      while (terms.Get(t).k == TK::App && terms.Get(t).args.size() == 2) { t = terms.Get(t).args[1]; }  //PLURAL(semicolon), a(period)
+      while (IsApp(t) && terms.Get(t).args.size() == 2) { t = terms.Get(t).args[1]; }  //PLURAL(semicolon), a(period)
       if (const Term x = terms.Get(t); x.k == TK::Sym && x.s) { return tree.senses[x.s].node; }
     }
     return 0;
@@ -524,10 +524,7 @@ struct CodeLang {
 
   /******************** TEXTS ***********************/
   static void PutLetter(std::string& s, uint32_t c) {
-    if (c < 0x80) { s += char(c); }
-    else if (c < 0x800) { s += char(0xC0 | c >> 6); s += char(0x80 | (c & 63)); }
-    else if (c < 0x10000) { s += char(0xE0 | c >> 12); s += char(0x80 | (c >> 6 & 63)); s += char(0x80 | (c & 63)); }
-    else { s += char(0xF0 | c >> 18); s += char(0x80 | (c >> 12 & 63)); s += char(0x80 | (c >> 6 & 63)); s += char(0x80 | (c & 63)); }
+    AddLetter(s, c);
   }
   //What a text holds, from how it's written between its marks. False: \x with no number after it
   bool Holds(const std::string& s, std::string& out) const {
@@ -866,7 +863,7 @@ struct CodeLang {
   void Hope(int at, const std::string& s) {
     if (at < far) { return; }
     if (at > far) { far = at; hoped.clear(); }
-    if (std::ranges::find(hoped, s) == hoped.end()) { hoped.push_back(s); }
+    AddNew(hoped, s);
   }
   bool IsName(const Tok& t) const { return t.k == Tok::WORD && !Reserved(t.s); }
   bool IsType(const std::string& s, int at) const { auto it = types.find(s); return it != types.end() && it->second < at; }
@@ -883,7 +880,7 @@ struct CodeLang {
     Piece p;
     p.from = at;
     p.end = at + 1;
-    p.term = MkSym(syms.Get(cat == NUMBER ? Canon(t.s) : Plain(t.s)));
+    p.term = MkTag(cat == NUMBER ? Canon(t.s) : Plain(t.s));
     return Add(p);
   }
   //Is the mark s at place at?
@@ -1064,14 +1061,14 @@ struct CodeLang {
     const Tok* b = far > 0 ? &toks[far - 1] : nullptr;
     while (b && b != &toks[0] && b->s.empty()) { b--; }
     auto line = [](const Tok& x) { return "line " + std::to_string(x.line) + ": "; };
-    auto has = [&](const char* s) { return std::ranges::find(hoped, s) != hoped.end(); };
+    auto has = [&](const char* s) { return IsIn(s, hoped); };
     if (has("<end>") && b) {
       std::string s = line(*b) + "after " + b->s + ", a statement in " + name + " ends with a " + endname + (end.empty() ? "" : " (" + end + ")");
       if (IsName(*b) && IsName(t)) { s += ", or " + b->s + " isn't a type it knows"; }
       return s;
     }
     std::string s;
-    for (const std::string& h : hoped) { s += (s.empty() ? "" : " or ") + (h == "<block>" ? indent ? "an indented block" : open : h); }
+    for (const std::string& h : hoped) { s += Sep(s, " or ") + (h == "<block>" ? indent ? "an indented block" : open : h); }
     return line(t) + (t.k == Tok::EOT ? "at the end" : t.k == Tok::IN ? "at the indented line" : t.s.empty() ? "at the end of the line" : "at " + t.s) + ", it needs " + s;
   }
 
@@ -1500,7 +1497,7 @@ struct CodeLang {
     return got;
   }
   static std::string Down(const std::string& where, const Row& w, const std::string& slot, int i, bool list) {
-    return !w.pass.empty() ? where + "^" : where + (where.empty() ? "" : ".") + slot.substr(0, slot.find(' ')) + (list ? std::to_string(i) : "");
+    return !w.pass.empty() ? where + "^" : where + Sep(where, ".") + slot.substr(0, slot.find(' ')) + (list ? std::to_string(i) : "");
   }
   //Does something follow part i of row w that a piece there could take for its own (else)?
   bool Followed(const Row& w, int i, bool closed) const {
@@ -1565,7 +1562,7 @@ struct CodeLang {
     given_ = was;
     const bool ok = Write(w, t, cat, 0, 0, where, closed);
     given_ = was;
-    if (terms.Get(t).k != TK::App) { given_.insert(t); }
+    if (!IsApp(t)) { given_.insert(t); }
     Put(w, Tok::MARK, ")", where, n);
     return ok;
   }
@@ -1631,7 +1628,7 @@ struct CodeLang {
           given_.clear();
           if (const auto g = b.find("P..."); g != b.end()) { given_.insert(g->second.begin(), g->second.end()); }
           if (const auto g = b.find("P"); g != b.end()) { given_.insert(g->second.begin(), g->second.end()); }
-          const bool ok = terms.Get(v).k == TK::App ? Bracketed(w, v, p.cat, where, false) : Write(w, v, p.cat, p.lvl, 0, where, false);
+          const bool ok = IsApp(v) ? Bracketed(w, v, p.cat, where, false) : Write(w, v, p.cat, p.lvl, 0, where, false);
           given_.clear();
           if (!ok) { return false; }
           continue;

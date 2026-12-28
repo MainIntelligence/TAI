@@ -703,7 +703,7 @@ struct ToMachine {
   }
   Var New(const std::string& n, const Kind& k, int count = 0, bool kept = false) {
     Var v{0, k, count, kept || (!cur && scopes.size() == 1)};
-    if (seen) { (*seen)[{within, MkSym(syms.Get(n))}].Join(SeenOf(k, count)); }
+    if (seen) { (*seen)[{within, MkTag(n)}].Join(SeenOf(k, count)); }
     Changed();
     if (k.nothing && !k.depth) { Fail(n + " can't be nothing"); }
     if (k.Struct() && !shapes[k.st].known) { Fail("what's in a " + shapes[k.st].name + " isn't known"); }
@@ -865,7 +865,7 @@ struct ToMachine {
     const Kind k = v ? v->kind : TypeOf(t);
     if (!err.empty()) { return; }
     (*seen)[{within, t}] = SeenOf(k, v ? v->count : 0);
-    if (d == Do::Before || d == Do::After) { for (uint32_t x : Args(a[0])) { if (terms.Get(x).k == TK::App || What(x) == Do::Name || What(x) == Do::Number) { Look(x); } } return; }
+    if (d == Do::Before || d == Do::After) { for (uint32_t x : Args(a[0])) { if (IsApp(x) || What(x) == Do::Name || What(x) == Do::Number) { Look(x); } } return; }
     for (int i = d == Do::CallOf || d == Do::Converted ? 1 : 0; i < int(a.size()) && !(d == Do::MemberOf && i) && d != Do::SizeOfKind; i++) { Look(a[i]); }
   }
   //A pointer to what can't change can't be put where it could be changed

@@ -1,4 +1,5 @@
 #pragma once
+#include "Common.h"
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
@@ -76,10 +77,7 @@ struct Markup {
 
   static std::string Utf8(uint32_t c) {
     std::string s;
-    if (c < 0x80) { s += char(c); }
-    else if (c < 0x800) { s += char(0xC0 | c >> 6); s += char(0x80 | (c & 63)); }
-    else if (c < 0x10000) { s += char(0xE0 | c >> 12); s += char(0x80 | (c >> 6 & 63)); s += char(0x80 | (c & 63)); }
-    else { s += char(0xF0 | c >> 18); s += char(0x80 | (c >> 12 & 63)); s += char(0x80 | (c >> 6 & 63)); s += char(0x80 | (c & 63)); }
+    AddLetter(s, c);
     return s;
   }
   static bool Space(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\f' || c == '\r'; }
@@ -366,7 +364,7 @@ struct Markup {
     }
     carried.push_back(n);
   }
-  bool Opened(int n) const { return std::ranges::find(open, n) != open.end(); }
+  bool Opened(int n) const { return IsIn(n, open); }
   void CarryOn() {
     int k = carried.size() - 1;
     if (k < 0 || carried[k] < 0 || Opened(carried[k])) { return; }
@@ -382,7 +380,7 @@ struct Markup {
     }
   }
   void EndCarried(const std::string& s) {
-    if (Is(Cur(), s) && std::ranges::find(carried, Cur()) == carried.end()) { Pop(); return; }
+    if (Is(Cur(), s) && !IsIn(Cur(), carried)) { Pop(); return; }
     for (int round = 0; round < 8; round++) {
       int f = -1;
       for (int k = carried.size() - 1; k >= 0 && carried[k] >= 0 && f < 0; k--) { if (ns[carried[k]].s == s) { f = carried[k]; } }

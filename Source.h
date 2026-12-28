@@ -1,4 +1,5 @@
 #pragma once
+#include "Common.h"
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
@@ -270,7 +271,7 @@ struct Source1 {
   }
   std::string Address(const std::vector<std::string>& words) const {
     std::string w, a = ask;
-    for (const std::string& x : words) { w += (w.empty() ? "" : "%7C") + Percent(x); }
+    for (const std::string& x : words) { w += Sep(w, "%7C") + Percent(x); }
     a.replace(a.find("<WORDS>"), 7, w);
     return "https://" + site + a;
   }
@@ -281,7 +282,7 @@ struct Source1 {
     for (const auto& [_, p] : j.At(each).in) {
       Entry e;
       e.word = p.At(title).s;
-      if (std::ranges::find(words, e.word) == words.end()) { continue; }  //not one asked for
+      if (!IsIn(e.word, words)) { continue; }  //not one asked for
       e.source = name;
       const JsonIn& t = p.At(text);
       e.there = t.k == JsonIn::TEXT;
@@ -388,7 +389,7 @@ struct Source1 {
         if (const size_t c = to.find(':'); c != std::string::npos && c > 0) { const std::string k = to.substr(0, c); if (k == "File" || k == "Image" || k == "Category") { continue; } }
         o += Plain(p.back(), m, s, deep + 1);
         if (const size_t h = to.find('#'); h != std::string::npos) { to = to.substr(0, h); }
-        if (m && m->links.size() < LINKS && Askable(to) && std::ranges::find(m->links, to) == m->links.end()) { m->links.push_back(to); }
+        if (m && m->links.size() < LINKS && Askable(to) && !IsIn(to, m->links)) { m->links.push_back(to); }
       }
       else if (!t.compare(i, 2, "''")) { while (i < t.size() && t[i] == '\'') { i++; } }
       else if (t[i] == '<') {  //a tag: what's round it stays
@@ -448,14 +449,14 @@ struct Source1 {
       std::vector<std::string> ts = g.From(k.with.back());
       ts.push_back(";");
       for (const std::string& x : ts) {
-        if (x != ";") { t += (t.empty() ? "" : " ") + x; continue; }
+        if (x != ";") { t += Sep(t) + x; continue; }
         /*const auto f = tags.find(t);
         if (f == tags.end()) { if (!t.empty()) { unread["tag " + t.substr(0, 50)]++; m->whole = false; } }
         else { for (const std::string& y : Words(f->second)) { if (std::ranges::find(m->forms, y) == m->forms.end()) { m->forms.push_back(y); } } }*/
         for (const std::string& u : t.empty() ? std::vector<std::string>{} : Each(t)) {
           const std::string f = TagOf(Trim(g.At("1")), u);
           if (f.empty()) { unread["tag " + u.substr(0, 50)]++; m->whole = false; }
-          else if (f != "-") { for (const std::string& y : Words(f)) { if (std::ranges::find(m->forms, y) == m->forms.end()) { m->forms.push_back(y); } } }
+          else if (f != "-") { for (const std::string& y : Words(f)) { AddNew(m->forms, y); } }
         }
         t.clear();
       }
@@ -482,7 +483,7 @@ struct Source1 {
       if (w.size() > 1 && std::ranges::all_of(w, [](unsigned char c) { return std::isdigit(c); })) { for (char c : w) { ways.push_back(std::string(1, c)); } }
       else { for (size_t a = 0, b; a != std::string::npos; a = b == std::string::npos ? b : b + 2) { b = w.find("//", a); ways.push_back(w.substr(a, b == std::string::npos ? b : b - a)); } }
       if (out.size() * ways.size() > 64) { return {t}; }
-      for (const std::string& o : out) { for (const std::string& x : ways) { next.push_back(o + (o.empty() ? "" : " ") + x); } }
+      for (const std::string& o : out) { for (const std::string& x : ways) { next.push_back(o + Sep(o) + x); } }
       out = next;
     }
     return out;
@@ -542,6 +543,9 @@ struct Source1 {
     return i == labels.end() ? "" : i->second;
   }
   std::string LabelOf(const std::string& l, const std::string& lang) const { const std::string x = LabelOf(lang + " " + l); return x.empty() ? LabelOf(l) : x; }
+  //Has m a label that comes to what: "old", "mass"?
+  bool Labelled(const Meant& m, const char* what) const { return std::ranges::any_of(m.labels, [&](const std::string& l) { return LabelOf(l) == what; }); }
+  bool Slang(const Meant& m) const { return Labelled(m, "casual") || Labelled(m, "rude"); }
   //What an entry says: its meanings and sounds
   /* A line of the opposites of a class's meanings, given after all of them: (accessible) closed, shut: the meaning that says most of which it's
      of; none does, the first line is of the first */
@@ -554,13 +558,13 @@ struct Source1 {
     for (Meant& m : ms) {
       if (m.lang != lang || m.part != part || (origin && m.origin != origin) || !m.forms.empty()) { continue; }
       const std::vector<std::string> ws = Words(m.text);
-      const int n = (int)std::ranges::count_if(which, [&](const std::string& w) { return w.size() > 3 && std::ranges::find(ws, w) != ws.end(); });
+      const int n = (int)std::ranges::count_if(which, [&](const std::string& w) { return w.size() > 3 && IsIn(w, ws); });
       if (n > most || (!best && first)) { most = n; best = &m; }
     }
     if (!best) { return; }
     std::string t = text;
     for (char& c : t) { if (c == ';') { c = ','; } }
-    for (const std::string& x : SplitTrim(t, ',')) { if (Askable(x) && x.find(' ') == std::string::npos && std::ranges::find(best->against, x) == best->against.end() && best->against.size() < EXAMPLES) { best->against.push_back(x); } }
+    for (const std::string& x : SplitTrim(t, ',')) { if (Askable(x) && x.find(' ') == std::string::npos && !IsIn(x, best->against) && best->against.size() < EXAMPLES) { best->against.push_back(x); } }
   }
   //{{col2|en|bat an eye|bat boy}}: the words a verb's said before, of all its meanings of that origin
   static constexpr size_t WITH = 12;
@@ -575,7 +579,7 @@ struct Source1 {
       if (ws.size() < 2 || ws.size() > 5 || ws[0] != e.word) { continue; }
       for (Meant& m : e.means) {
         if (m.lang != lang || m.part != part || m.origin != origin) { continue; }
-        for (size_t k = 1; k < ws.size(); k++) { if (Askable(ws[k]) && m.with.size() < WITH && std::ranges::find(m.with, ws[k]) == m.with.end()) { m.with.push_back(ws[k]); } }
+        for (size_t k = 1; k < ws.size(); k++) { if (Askable(ws[k]) && m.with.size() < WITH && !IsIn(ws[k], m.with)) { m.with.push_back(ws[k]); } }
       }
     }
   }
@@ -650,7 +654,7 @@ struct Source1 {
         if (m.text.empty() && m.of.empty()) { continue; }
         if (m.deep > 1) {  //a sort of what no one says any more: neither is it
           const auto up = std::ranges::find_if(e.means.rbegin(), e.means.rend(), [&](const Meant& x) { return x.deep < m.deep; });
-          if (up != e.means.rend()) { for (const std::string& l : up->labels) { if (!alone.contains(l) && std::ranges::find(m.labels, l) == m.labels.end()) { m.labels.push_back(l); } } }
+          if (up != e.means.rend()) { for (const std::string& l : up->labels) { if (!alone.contains(l) && !IsIn(l, m.labels)) { m.labels.push_back(l); } } }
         }
         e.means.push_back(m);
         shown = true;

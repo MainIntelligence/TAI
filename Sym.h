@@ -4,6 +4,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "Common.h"
 
 /******************** SYMBOLS ***********************/
 //Every word, inflection tag (PAST) and category atom (NP) gets a uint32_t ID. ID 0 = none

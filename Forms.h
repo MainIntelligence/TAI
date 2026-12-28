@@ -1,4 +1,5 @@
 #pragma once
+#include "Common.h"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -314,7 +315,7 @@ struct Forms {
       int now = Mixed(feats, &was).first, best = now;
       std::string pick;
       for (const std::string& f : order) {
-        if (std::ranges::find(feats, f) != feats.end()) { continue; }
+        if (IsIn(f, feats)) { continue; }
         std::vector<std::string> fs = feats;
         fs.push_back(f);
         std::map<uint32_t, int> then;
@@ -851,7 +852,7 @@ struct Forms {
           if (!r.begin.empty()) { s += " before " + r.begin; }
           for (int g = 1; g <= Matching::NEAR && match.On(); g++) {  //l{a e}r
             std::string of;
-            for (auto& [l, k] : match.group) { if (k == g) { of += (of.empty() ? "" : " ") + l; } }
+            for (auto& [l, k] : match.group) { if (k == g) { of += Sep(of) + l; } }
             for (size_t p; (p = s.find(Matching::Mark(g))) != std::string::npos;) { s.replace(p, 3, "{" + of + "}"); }
           }
           if (said.insert(s).second) { out.push_back(s + "   (" + std::to_string(r.hits) + " of " + std::to_string(r.n) + (r.ok ? "" : ", not a rule yet") + ")"); }

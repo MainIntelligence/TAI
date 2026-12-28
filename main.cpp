@@ -131,7 +131,7 @@ void RunCodeTests(const std::string& dir, Tai& tai, Tally& t) {
     if (mode == "valid") { got = tai.ValidCode(lang, src); t.Check(got == want, "code: " + line.substr(0, 100), "want: " + want + "\n  got:  " + got); continue; }
     if (mode == "differs") {  //C against C++
       const Tai::Differs d = tai.CodeDiffers("C", "C++", src);
-      for (const auto& x : {d.a, d.b}) { got += (got.empty() ? "" : " | ") + x.lang + (x.why.empty() ? " prints " + marked(x.out) : ": " + x.why); }
+      for (const auto& x : {d.a, d.b}) { got += Sep(got, " | ") + x.lang + (x.why.empty() ? " prints " + marked(x.out) : ": " + x.why); }
       if (d.same) { got = "the same"; }
       t.Check(got == want, "code: " + line.substr(0, 100), "want: " + want + "\n  got:  " + got);
       continue;
@@ -205,7 +205,7 @@ void RunIntoTests(const std::string& dir, Tai& tai, Tally& t) {
         const CodeInAnother o = tai.TranslateCode(p, l);
         if (o.text.empty()) { if (o.why.empty()) { got += " " + l + "?"; } continue; }
         const mach::Ran r = tai.RunCode(tai.ReadCode(l, o.text, s->from));
-        got += (got.empty() ? "" : " ") + l + (r.ok && r.out == s->out ? "" : "(prints something else)");
+        got += Sep(got) + l + (r.ok && r.out == s->out ? "" : "(prints something else)");
       }
     }
     else {
@@ -317,7 +317,7 @@ void RunWebTests(const std::string& dir, Tai& tai, Tally& t) {
       got = Address::Join(src.substr(0, a), src.substr(a + 3));
     } else if (mode == "needs") {
       tai.Forget();
-      for (const std::string& r : tai.Reply(src)) { got += (got.empty() ? "" : " ") + r; }
+      for (const std::string& r : tai.Reply(src)) { got += Sep(got) + r; }
     } else { got = "! no such test"; }
     t.Check(got == want, "web: " + line.substr(0, 100), "want: " + want + "\n  got:  " + got);
     if (mode == "told" || mode == "needs") { tree = saved; tai.Forget(); }
@@ -443,7 +443,7 @@ void RunMirrorTests(const std::string& dir, Tai& tai, Tally& t) {
     for (std::string w; ss >> w;) { ws.push_back(w); }
     std::ranges::reverse(ws);
     std::string back;
-    for (const std::string& w : ws) { back += (back.empty() ? "" : " ") + w; }
+    for (const std::string& w : ws) { back += Sep(back) + w; }
     context.Clear();
     std::string got = Translate(back);
     for (size_t p = got.find('\n'); p != std::string::npos; p = got.find('\n')) { got.replace(p, 1, " ; "); }  //sentences: a ; b
@@ -518,7 +518,7 @@ void RunStoryTests(const std::string& dir, Tally& t, const std::string& mind = "
       if (l.empty() || l.starts_with("//")) { continue; }
       if (l.starts_with("? ")) { qs.push_back({l.substr(2, l.find(" => ") - 2), ""}); }
       else if (l.starts_with("= ") && !qs.empty()) { qs.back().second = l.substr(2); }
-      else { all += (all.empty() ? "" : " ") + l; }
+      else { all += Sep(all) + l; }
     }
     TypeTree dict = tree;
     Tai tai;
@@ -545,12 +545,12 @@ void RunStoryTests(const std::string& dir, Tally& t, const std::string& mind = "
       tai.online = false;
     }
     std::string said;
-    for (const std::string& r : tai.Reply(all)) { said += (said.empty() ? "" : " ") + r; }
+    for (const std::string& r : tai.Reply(all)) { said += Sep(said) + r; }
     t.Check(said.empty(), "story " + name + ": read with nothing to say", said);
     int right = 0;
     for (auto& [q, want] : qs) {
       std::string got;
-      for (const std::string& r : tai.Reply(q)) { got += (got.empty() ? "" : " ") + r; }
+      for (const std::string& r : tai.Reply(q)) { got += Sep(got) + r; }
       if (want.empty()) { continue; }
       right += got == want;
       t.Check(got == want, "story " + name + ": " + q, "want: " + want + "\n  got:  " + got);
@@ -770,18 +770,18 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
       got.clear();
       if (what == "entry") { if (const Entry* x = m.Await(with)) { const std::vector<std::string> ls = EntryLines(*x); for (size_t i = 1; i < ls.size(); i++) { got += (i > 1 ? "¶" : "") + ls[i]; } } else { got = m.err; } }
       else if (what == "sound") { m.Await(with); const std::vector<Sounded> x = m.Pronounced(with); got = x.empty() ? "" : x[0].ipa; }
-      else if (what == "say") { for (const std::string& r : m.Reply(with)) { got += (got.empty() ? "" : " ") + r; } }
+      else if (what == "say") { for (const std::string& r : m.Reply(with)) { got += Sep(got) + r; } }
       else if (what == "think") { const size_t had = m.Said().size(); m.Run(1); const std::vector<std::string> x = m.Said(); got = x.size() > had ? x.back() : ""; }
       else if (what == "read") {  //read, what it lacks looked up, and read as it is then
         m.Hear("", with);
         m.Settle();
-        for (const Reading& r : m.Hear("", with)) { for (uint32_t x : r.terms) { got += (got.empty() ? "" : " ") + TermStr(x); } }
+        for (const Reading& r : m.Hear("", with)) { for (uint32_t x : r.terms) { got += Sep(got) + TermStr(x); } }
       }
-      else if (what == "hear") { for (const std::string& r : m.Reply(with)) { got += (got.empty() ? "" : " ") + r; } }
-      else if (what == "whymeant") { m.Settle(); for (const std::string& x : m.WhyMeant(with)) { got += (got.empty() ? "" : "; ") + x; } }
-      else if (what == "rethought") { for (const std::string& x : m.Rethought()) { got += (got.empty() ? "" : "; ") + x; } }
+      else if (what == "hear") { for (const std::string& r : m.Reply(with)) { got += Sep(got) + r; } }
+      else if (what == "whymeant") { m.Settle(); for (const std::string& x : m.WhyMeant(with)) { got += Sep(got, "; ") + x; } }
+      else if (what == "rethought") { for (const std::string& x : m.Rethought()) { got += Sep(got, "; ") + x; } }
       else if (what == "opposite") { std::stringstream ss(with); std::string a, b; ss >> a >> b; got = m.OneOrOther(a, b) ? "yes, one or the other" : m.Opposite(a, b) ? "yes" : "no"; }
-      else if (what == "arrive") { for (const std::string& r : m.Settle()) { got += (got.empty() ? "" : " ") + r; } }
+      else if (what == "arrive") { for (const std::string& r : m.Settle()) { got += Sep(got) + r; } }
       else if (what == "isa") { std::string why; const std::vector<uint32_t> ns = m.Senses(with); for (uint32_t x : ns) { got += got.empty() ? "" : "; "; for (uint32_t q = tree.senses[x].node, k = 0; q && k < 3; q = tree.nodes[q].parent, k++) { got += (k ? " > " : "") + tree.Name(q); } } if (got.empty()) { got = "nothing"; } }
       else if (what == "world") { got = m.Recount(); }
       else if (what == "lang") { m.Language(with); }  //FOREIGN WORDS
@@ -789,22 +789,22 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
         const std::string to = with.substr(0, with.find(' ')), text = with.substr(with.find(' ') + 1);
         std::vector<std::string> x = m.TranslateTo(text, to);
         for (int k = 0; k < 8 && m.Pending(); k++) { m.Settle(); m.Forget(); x = m.TranslateTo(text, to); }
-        for (const std::string& y : x) { got += (got.empty() ? "" : " ") + y; }
+        for (const std::string& y : x) { got += Sep(got) + y; }
       }
       else if (what == "without") { std::string e; std::istringstream in(with); std::string k, p; in >> k >> p; tree.RemoveProp(tree.Find(k, e), p, e); }  //without time through: as if it had never been told what goes with a time
-      else if (what == "doings") { for (const std::string& b : m.Bases(true)) { if (b.find(with) != std::string::npos) { got += (got.empty() ? "" : " ") + b; } } }
-      else if (what == "bases") { for (const std::string& b : m.Bases()) { got += (got.empty() ? "" : " ") + b; } }
+      else if (what == "doings") { for (const std::string& b : m.Bases(true)) { if (b.find(with) != std::string::npos) { got += Sep(got) + b; } } }
+      else if (what == "bases") { for (const std::string& b : m.Bases()) { got += Sep(got) + b; } }
       else if (what == "literal") { got = m.Literally(with); }
       else if (what == "indirect") { got = m.Indirectly(with); }
       else if (what == "heard") { got = m.HeardWith(with); std::ranges::replace(got, '\n', ' '); }
       else if (what == "alone") { m.starter = false; }  //without the dictionary it started with: what the made-up entries say by themselves
-      else if (what == "means") { m.Settle(); for (const std::string& x : m.Meanings(with)) { got += (got.empty() ? "" : "; ") + x; } }
+      else if (what == "means") { m.Settle(); for (const std::string& x : m.Meanings(with)) { got += Sep(got, "; ") + x; } }
       else if (what == "back") { std::vector<std::string> notes; got = m.TakeBack(with, &notes) ? "taken back" : m.err; for (const std::string& n : notes) { got += "; " + n; } }
       else if (what == "fail") { status = std::atoi(with.c_str()); fails = std::atoi(with.substr(with.find(' ') + 1).c_str()); }
       else if (what == "later") { now += std::atoll(with.c_str()); }
       else if (what == "again") { got = std::to_string(m.Work().again - again); }
       else if (what == "pass") { m.Pass(std::atoi(with.c_str())); }  //moments go by: what isn't heard fades (FORGETTING A WORD)
-      else if (what == "forgotten") { for (const std::string& w : m.WordsForgotten()) { got += (got.empty() ? "" : " ") + w; } }
+      else if (what == "forgotten") { for (const std::string& w : m.WordsForgotten()) { got += Sep(got) + w; } }
       else if (what == "windows") { got = std::to_string(m.Work().windows - windows); }
       else if (what == "sent") { got = std::to_string(m.sent.size()); }
       else if (what == "named") { got = as; }
@@ -870,7 +870,7 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
     m.ears.Listen(in);
     m.Live([&](const std::string& s) { said.push_back(s); }, false);
     std::string all1;
-    for (const std::string& s : said) { all1 += (all1.empty() ? "" : " | ") + s; }
+    for (const std::string& s : said) { all1 += Sep(all1, " | ") + s; }
     t.Check(all1.find("I will look it up.") != std::string::npos && all1.find("Yes, the dog saw an animal.") != std::string::npos, "net: a conversation: " + all1);
   }
   Tai::noNetwork = wasNo;
@@ -926,7 +926,7 @@ void RunLessonTests(const std::string& dir, Tai& m, Tally& t) {
       t.Check(m.LookOver(prog, "John").ok == r.ok && MindStr(m) == before, "lesson: looked over the same, nothing kept: " + line);
     }
     else if (!r.ok) { got = "refused: " + r.err; }
-    else if (mode == "against") { for (const std::string& s : r.against) { got += (got.empty() ? "" : " ") + s; } }
+    else if (mode == "against") { for (const std::string& s : r.against) { got += Sep(got) + s; } }
     else {
       const std::vector<std::string> rs = post.empty() ? std::vector<std::string>() : m.Reply(post);
       if (mode == "later") { Close(); m.journal.clear(); }
@@ -1011,7 +1011,7 @@ void RunLessonTests(const std::string& dir, Tai& m, Tally& t) {
     fresh();
     const Tai::Taught r = m.LearnFrom(prog, "Mary", "wugs");
     std::string told;
-    for (const std::string& s : r.told) { told += (told.empty() ? "" : " ") + s; }
+    for (const std::string& s : r.told) { told += Sep(told) + s; }
     t.Check(r.ok && told == "A wug is a bird. Most wugs sing. Wugs do not fly.", "lesson: about birds: " + r.err + told);
     t.Check(m.Lessons() == std::vector<std::string>{"wugs, from Mary"}, "lesson: who from");
     const mach::Ran run = m.RunCode(m.ReadCode(Tai::LESSONS, prog));
@@ -1089,7 +1089,7 @@ void RunTranslateTests(const std::string& dir, Tai& tai, Tally& t) {
     std::vector<std::string> got = tai.TranslateTo(input, to);
     tai.Language("en");
     std::string g;
-    for (const std::string& x : got) { g += (g.empty() ? "" : " ") + x; }
+    for (const std::string& x : got) { g += Sep(g) + x; }
     t.Check(g == want, "translate " + from + " => " + to + ": " + input, "want: " + want + "\n  got:  " + g);
   }
   context.Clear();
@@ -1131,7 +1131,7 @@ void RunFlavorTests(const std::string& dir, Tai& tai, Tally& t) {
   t.Check(!contracts && tai.Verbatim("She doesn't love me"), "only the form choices grammar.txt lists are made");
   t.Check(tai.Expansions("'d") == std::vector<std::string>{"would", "had"} && tai.Expansions("dog").empty(), "a joined word's expansions are grammar.txt's");
   auto pt = tai.Particles("take"), pz = tai.Particles("zorp");
-  t.Check(std::ranges::find(pt, "down") != pt.end() && std::ranges::find(pz, "down") != pz.end() && tai.Particles("run").empty(),
+  t.Check(IsIn("down", pt) && IsIn("down", pz) && tai.Particles("run").empty(),
           "a verb's particles: the dictionary's, else the guessed ones for a verb not known");
   t.Check(tai.KindSex("girl") == 'f' && tai.KindSex("king") == 'm' && tai.KindSex("person") == 0, "kinds' sex is the dictionary's links");
   std::ifstream sin(dir + "/say.txt");
@@ -1195,24 +1195,24 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
       for (size_t k = 0; k < parts.size(); k++) {
         if (mode == "thinking:" && k == 0) { tai.Think(parts[k]); continue; }
         size_t before = tai.Said().size();
-        for (const std::string& r : tai.Reply(parts[k])) { turnsGot += (turnsGot.empty() ? "" : " ") + r; }
+        for (const std::string& r : tai.Reply(parts[k])) { turnsGot += Sep(turnsGot) + r; }
         if (mode == "thinking:") { continue; }
         tai.Run(1);
         std::vector<std::string> sd = tai.Said();
-        for (size_t i = before; i < sd.size(); i++) { turnsGot += (turnsGot.empty() ? "" : " ") + sd[i]; }
+        for (size_t i = before; i < sd.size(); i++) { turnsGot += Sep(turnsGot) + sd[i]; }
       }
     } else if (mode == "think:") { tai.Think(input); } else if (!math) { replies = tai.Reply(input); }
     tai.curious = false;
     bool exact = true;
     std::string got;
     if (mode == "simplify:") { got = tai.Simplify(input); }  //the last expression's normal form (Algebra.h)
-    else if (mode == "laws:") { for (const std::string& l : tai.Laws(input, Style::Text)) { got += (got.empty() ? "" : " | ") + l; } }  //laws learned from definitions (Rewrite.h LEARNING AN ALGEBRA), lines joined
+    else if (mode == "laws:") { for (const std::string& l : tai.Laws(input, Style::Text)) { got += Sep(got, " | ") + l; } }  //laws learned from definitions (Rewrite.h LEARNING AN ALGEBRA), lines joined
     else if (math && mode != "proof:") {  //the last sentence written: Text, TeX, or said (Words)
       got = tai.Notate(input, mode == "tex:" ? Style::TeX : mode == "speak:" ? Style::Words : Style::Text);
     } else if (mode == "proof:") {  //a proof in TeX, its steps joined
-      for (const std::string& st : tai.ProveAfter(input, Style::TeX)) { got += (got.empty() ? "" : " ") + st; }
+      for (const std::string& st : tai.ProveAfter(input, Style::TeX)) { got += Sep(got) + st; }
     } else if (mode == "sure:") {  //each fact's confidence, in order
-      for (const Fact& f : tai.Situation().facts) { got += (got.empty() ? "" : "; ") + f.sure.Str(); }
+      for (const Fact& f : tai.Situation().facts) { got += Sep(got, "; ") + f.sure.Str(); }
     } else if (mode == "trust:") {  //want: Name lo..hi
       std::string who = want.substr(0, want.find(' '));
       got = who + " " + tai.Trust(who).Str();
@@ -1225,19 +1225,19 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
       got = tai.Recount();
       if (!after.empty()) { for (const std::string& r : tai.Reply(after)) { got += (got.empty() ? "| " : " | ") + r; } }
     } else if (mode == "whys:") {  //what it thought while reading: why the story's acts were done (World.h OUTCOMES)
-      for (const std::string& c : tai.thoughts) { got += (got.empty() ? "" : " | ") + c; }
+      for (const std::string& c : tai.thoughts) { got += Sep(got, " | ") + c; }
     } else if (mode == "explains:") {  //why each act was done, weighed (World.h EXPLAINING)
-      for (const std::string& c : tai.Explanations()) { got += (got.empty() ? "" : " | ") + c; }
+      for (const std::string& c : tai.Explanations()) { got += Sep(got, " | ") + c; }
     } else if (mode == "expects:") {  //what it expects next (World.h OUTCOMES)
-      for (const std::string& c : tai.Outlook()) { got += (got.empty() ? "" : " | ") + c; }
+      for (const std::string& c : tai.Outlook()) { got += Sep(got, " | ") + c; }
     } else if (mode == "feels:") {  //what told events did to whom (World.h EMOTIONS)
-      for (const std::string& c : tai.Emotions()) { got += (got.empty() ? "" : " | ") + c; }
+      for (const std::string& c : tai.Emotions()) { got += Sep(got, " | ") + c; }
     } else if (mode == "attitudes:") {  //what was told with a stance or sarcastically (World.h ATTITUDE)
-      for (const std::string& c : tai.Attitudes()) { got += (got.empty() ? "" : " | ") + c; }
+      for (const std::string& c : tai.Attitudes()) { got += Sep(got, " | ") + c; }
     } else if (mode == "hints:") {  //what negative states told hinted at, done or suggested (World.h HINTS)
-      for (const std::string& c : tai.Hints()) { got += (got.empty() ? "" : " | ") + c; }
+      for (const std::string& c : tai.Hints()) { got += Sep(got, " | ") + c; }
     } else if (mode == "implies:") {  //what its conclusions imply, thought (World.h SHARING)
-      for (const std::string& c : tai.Implications()) { got += (got.empty() ? "" : " | ") + c; }
+      for (const std::string& c : tai.Implications()) { got += Sep(got, " | ") + c; }
     } else if (mode == "personality:") {  //its traits after the text, in the situation it's in (World.h PERSONALITY)
       got = tai.Now();
       for (const std::string& p : tai.Personality()) { got += " | " + p; }
@@ -1246,21 +1246,21 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
       o << tai.Detail();
       got = o.str();
     } else if (mode == "reply:" || mode == "read:") {
-      for (const std::string& r : replies) { got += (got.empty() ? "" : " ") + r; }
+      for (const std::string& r : replies) { got += Sep(got) + r; }
     } else if (mode == "ask:" || mode == "wonder:") {  //wonder: as ask, words looked up while reading
-      for (const std::string& q : tai.Questions()) { got += (got.empty() ? "" : " ") + q; }
+      for (const std::string& q : tai.Questions()) { got += Sep(got) + q; }
     } else if (mode == "rules:") {  //the rules it believes
-      for (const std::string& c : tai.Rules()) { got += (got.empty() ? "" : " ") + c; }
+      for (const std::string& c : tai.Rules()) { got += Sep(got) + c; }
     } else if (mode == "idle:") {  //what it thinks of by itself after reading text (Tai::Run: the loop), words looked up
       tai.curious = true;
-      for (const std::string& g : tai.Run(steps)) { got += (got.empty() ? "" : " ") + g; }
+      for (const std::string& g : tai.Run(steps)) { got += Sep(got) + g; }
       tai.curious = false;
     } else if (mode == "goals:") {  //the goals told, with how each turned out (World.h GOALS)
-      for (const std::string& g : tai.Goals()) { got += (got.empty() ? "" : " ") + g; }
+      for (const std::string& g : tai.Goals()) { got += Sep(got) + g; }
     } else if (mode == "opinions:") {  //its own opinions, formed answering (World.h OPINIONS), with their ranges
-      for (const std::string& c : tai.Opinions()) { got += (got.empty() ? "" : " ") + c; }
+      for (const std::string& c : tai.Opinions()) { got += Sep(got) + c; }
     } else if (mode == "concl:") {  //what it concluded without being told
-      for (const std::string& c : tai.Conclusions()) { got += (got.empty() ? "" : " ") + c; }
+      for (const std::string& c : tai.Conclusions()) { got += Sep(got) + c; }
     } else if (mode == "slots:") {  //want: kind <slots as the text form has them>
       std::string kind = want.substr(0, want.find(' '));
       got = kind + " " + tai.Slots(kind);
@@ -1595,7 +1595,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     tai.Forget();
   }
   {  //the meanings of one word told apart by what's said with it, and what was spoken of before (TAI.h ANOTHER MEANING)
-    const auto all = [&](const std::string& x) { std::string o; for (const std::string& m : tai.Meanings(x)) { o += (o.empty() ? "" : "; ") + m; } return o; };
+    const auto all = [&](const std::string& x) { std::string o; for (const std::string& m : tai.Meanings(x)) { o += Sep(o, "; ") + m; } return o; };
     const TypeTree dict = tree;
     const auto irregular = lex.irregular;
     const auto again = [&]() { tai.Forget(); tree = dict; lex.irregular = irregular; tai.looked.clear(); tai.curious = true; };
@@ -1629,7 +1629,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
   {  //words known broadly become more specific (TAI.h BECOMING MORE SPECIFIC): told, compared, by its page; taken back when it was misheard
     const TypeTree dict = tree;
     const auto irregular = lex.irregular;
-    const auto after = [&](const std::string& x) { tai.Forget(); tree = dict; lex.irregular = irregular; tai.looked.clear(); tai.Reply(x); std::string o; for (const std::string& l : tai.Narrowings()) { o += (o.empty() ? "" : "; ") + l; } return o; };
+    const auto after = [&](const std::string& x) { tai.Forget(); tree = dict; lex.irregular = irregular; tai.looked.clear(); tai.Reply(x); std::string o; for (const std::string& l : tai.Narrowings()) { o += Sep(o, "; ") + l; } return o; };
     const std::vector<std::pair<std::string, std::string>> want = {
       {"Crimson is a color.", "crimson: adjective > color (told)"},
       {"The color of the car is glorp.", "glorp: adjective > color (told)"},
@@ -1663,7 +1663,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     tai.Reply("Mary and Anne were in the room. Mary put the marble in the basket. Mary left. Anne moved the marble into the box.");
     std::string w = tai.Where("the marble"), wm = tai.Where("the marble", {"Mary"}), wam = tai.Where("the marble", {"Anne", "Mary"});
     std::vector<std::string> mb = tai.Believes({"Mary"});
-    bool basket = std::ranges::find(mb, "The marble is in the basket.") != mb.end() && std::ranges::none_of(mb, [](const std::string& x) { return x.find("box") != std::string::npos; });
+    bool basket = IsIn("The marble is in the basket.", mb) && std::ranges::none_of(mb, [](const std::string& x) { return x.find("box") != std::string::npos; });
     std::string bs;
     for (const std::string& x : mb) { bs += x + " | "; }
     t.Check(w == "in the box" && wm == "in the basket" && wam == "in the basket" && basket, "Where, Believes: a false belief, and Anne knows Mary's", w + " / " + wm + " / " + wam + " / " + bs);
@@ -1717,7 +1717,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
       std::vector<std::string> un = tai.Unnamed();
       t.Check(un.size() == 1 && un[0] == "unnamed bird 1: sparrow, robin, crow; flying, singing", "Unnamed: a kind made of kinds sharing features", un.empty() ? "" : un[0]);
       std::vector<std::string> qs = tai.Questions();
-      bool asked = std::ranges::find(qs, std::string("What do you call birds that fly and sing?")) != qs.end();
+      bool asked = IsIn(std::string("What do you call birds that fly and sing?"), qs);
       tai.Reply("songbirds. a finch is a bird. finches sing.");
       std::vector<std::string> lk = tai.LikelyKinds("finch");
       t.Check(asked && tai.Unnamed().empty() && lk.size() == 1 && lk[0] == "songbird (0.5)", "a made kind asked its name, named by a bare answer; LikelyKinds by some of its features", (asked ? "asked " : "not asked ") + (lk.empty() ? "" : lk[0]));
@@ -1871,13 +1871,13 @@ void RunApiTests(Tally& t, const std::string& dir) {
       tai.Forget();
       auto teach = [&](std::vector<std::pair<const char*, const char*>> ls) { bool ok = true; for (auto& [f, e] : ls) { ok = tai.Teach("tik", f, e) && ok; } return ok; };
       auto say = [&](const char* e) { std::string s; for (const std::string& x : tai.TranslateTo(e, "tik")) { s += x; } return s; };
-      auto read = [&](const char* f) { tai.Language("tik"); std::string s; for (const std::string& x : tai.TranslateTo(f, "en")) { s += (s.empty() ? "" : " ") + x; } tai.Language("en"); return s; };
+      auto read = [&](const char* f) { tai.Language("tik"); std::string s; for (const std::string& x : tai.TranslateTo(f, "en")) { s += Sep(s) + x; } tai.Language("en"); return s; };
       bool ok = teach({{"bo ga", "the dog sleeps"}});
       std::vector<std::string> l = tai.Learnt("tik");
       bool doubt = std::ranges::any_of(l, [](const std::string& x) { return x.starts_with("bo =") && x.ends_with("?"); });
       ok = ok && teach({{"bo ri", "the dog runs"}, {"mu ga", "the cat sleeps"}, {"mu ri", "the cat runs"}});
       l = tai.Learnt("tik");
-      bool sure = std::ranges::find(l, "bo = dog") != l.end() && std::ranges::find(l, "ga = sleeping") != l.end();
+      bool sure = IsIn("bo = dog", l) && IsIn("ga = sleeping", l);
       ok = ok && teach({{"bo zi mu", "the dog sees the cat"}, {"mu zi bo", "the cat sees the dog"}, {"ha ri", "the man runs"}, {"ha ga", "the man sleeps"}, {"ke ri", "the man runs"}, {"ke ga", "the man sleeps"},
                         {"ke zi bo", "the man sees the dog"}, {"bo zi ha", "the dog sees the man"}});
       std::string two = read("ke ri. ha zi mu."), s1 = say("the cat sees the dog"), s2 = say("the house runs"), s3 = read("bo zi zog"), s4 = read("ri ri ri"), s5 = say("John sees the dog");
@@ -2279,7 +2279,7 @@ int main(int argc, char** argv) {
     else if (a == "-nosave" || a == "-offline") {}  //read above: what it learns isn't kept
     else if (a == "-translate" && i + 2 < argc) {  //-translate fr text: said in French (TAI.h TRANSLATING); -lang first for the language read
       std::string text;
-      for (int k = i + 2; k < argc; k++) { text += (text.empty() ? "" : " ") + std::string(argv[k]); }
+      for (int k = i + 2; k < argc; k++) { text += Sep(text) + std::string(argv[k]); }
       std::vector<std::string> said = tai.TranslateTo(text, argv[i + 1]);
       for (int k = 0; k < 8 && tai.Pending(); k++) { tai.Settle(); tai.Forget(); said = tai.TranslateTo(text, argv[i + 1]); }  //words that had to be looked up
       if (!nosave && !tai.SaveLooked()) { std::cerr << tai.err << "\n"; }  //never asked for twice

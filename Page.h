@@ -1,4 +1,5 @@
 #pragma once
+#include "Common.h"
 #include <functional>
 #include <ranges>
 #include "Code.h"
@@ -133,7 +134,7 @@ struct PageLang {
 
   bool Fail(const std::string& e) { if (err.empty()) { err = e; } return false; }
   static uint32_t C(const std::string& k) { return CodeLang::Concept(k); }
-  static uint32_t Sym(const std::string& s) { return MkSym(syms.Get(s)); }
+  static uint32_t Sym(const std::string& s) { return MkTag(s); }
   static uint32_t App(uint32_t h, const std::vector<uint32_t>& a) { return a.empty() ? h : MkApp(h, a); }
   static std::string Quote(const std::string& s) { std::string o = "\""; for (char c : s) { if (c == '"' || c == '\\') { o += '\\'; } if (c == '\n') { o += "\\n"; } else if (c == '\t') { o += "\\t"; } else { o += c; } } return o + '"'; }
   static uint32_t Q(const std::string& s) { return Sym(Quote(s)); }
@@ -616,7 +617,7 @@ struct PageLang {
     };
     auto called = [&](int n) {  //in words, or by the pictures in it, or what it's told to be called
       std::string s = said(n);
-      std::function<void(int)> go = [&](int k) { if (what[k] == "picture-of" && row[k]->args.size() > 1 && !off[k]) { s += (s.empty() ? "" : " ") + slot(k, 1); } if (m.ns[k].kind == 's' && m.In("drawing named by", m.ns[k].s) && !m.ns[k].in.empty() && !off[m.ns[k].up]) { s += (s.empty() ? "" : " ") + m.ns[m.ns[k].in[0]].s; } for (int c : m.ns[k].in) { go(c); } };
+      std::function<void(int)> go = [&](int k) { if (what[k] == "picture-of" && row[k]->args.size() > 1 && !off[k]) { s += Sep(s) + slot(k, 1); } if (m.ns[k].kind == 's' && m.In("drawing named by", m.ns[k].s) && !m.ns[k].in.empty() && !off[m.ns[k].up]) { s += Sep(s) + m.ns[m.ns[k].in[0]].s; } for (int c : m.ns[k].in) { go(c); } };
       if (s.empty()) { go(n); }
       for (const std::string& a : m.Group("named by")) { if (const std::string* v = s.empty() ? m.ns[n].Attr(a) : nullptr) { s = *v; } }
       return CodeLang::Trim(s);

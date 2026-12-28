@@ -1,4 +1,5 @@
 #pragma once
+#include "Common.h"
 #include "Define.h"
 #include "Source.h"
 
@@ -60,12 +61,12 @@ struct Page {
     std::set<std::string> in;
     for (const std::string& w : Source1::Words(o.text)) { std::string x; for (char c : w) { if (std::isalnum((unsigned char)c) || c == '-' || (unsigned char)c >= 0x80) { x += c; } } in.insert(Gist::Low(x)); }
     std::set<std::string> ws;
-    for (const std::string& w : telling) { if (!in.contains(Gist::Low(w)) && std::ranges::find(m.with, w) == m.with.end() && w.find_first_of(",;:()") == std::string::npos) { ws.insert(Gist::Low(w)); } }
+    for (const std::string& w : telling) { if (!in.contains(Gist::Low(w)) && !IsIn(w, m.with) && w.find_first_of(",;:()") == std::string::npos) { ws.insert(Gist::Low(w)); } }
     o.links.assign(ws.begin(), ws.end());
     o.with.clear();
     const auto goes = [&](const std::string& w) {
       const std::string x = Gist::Low(w);
-      if (x == itself || o.with.size() >= Source1::WITH || !std::ranges::all_of(x, [](unsigned char c) { return std::isalpha(c) || c >= 0x80; }) || x.size() < 3 || std::ranges::find(o.with, x) != o.with.end()) { return; }
+      if (x == itself || o.with.size() >= Source1::WITH || !std::ranges::all_of(x, [](unsigned char c) { return std::isalpha(c) || c >= 0x80; }) || x.size() < 3 || IsIn(x, o.with)) { return; }
       if (std::ranges::any_of(tree.WordSenses(x, 0), [](uint32_t s) { const uint32_t b = tree.BranchNode(tree.senses[s].node); return b != CORE(noun) && b != CORE(action) && b != CORE(adjective); })) { return; }
       if (std::ranges::any_of(lex.Analyze(x), [&](const Analysis& a) { return a.lemma == itself; })) { return; }
       o.with.push_back(x);

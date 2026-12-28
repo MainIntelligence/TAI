@@ -200,8 +200,8 @@ struct Lexicon {
   //say: it's what's said for it too, else only read
   void TellForm(const std::string& form, const std::string& reading, bool say) {
     std::vector<Told1>& t = told[grammar];
-    if (std::ranges::find(t, Told1{form, reading, say}) != t.end() && irregular.contains(form)) { return; }
-    if (AddForm(form, reading, say) && std::ranges::find(t, Told1{form, reading, say}) == t.end()) { t.push_back({form, reading, say}); }
+    if (IsIn(Told1{form, reading, say}, t) && irregular.contains(form)) { return; }
+    if (AddForm(form, reading, say) && !IsIn(Told1{form, reading, say}, t)) { t.push_back({form, reading, say}); }
   }
   //form as LEMMA TAG TAG says
   bool AddForm(const std::string& form, const std::string& reading, bool say = true) {
@@ -269,7 +269,7 @@ struct Lexicon {
         if (x.k == TK::Lam) { return MkLam(x.v, in(x.args[0])); }
         if (x.k != TK::App) { return t; }
         Term h = terms.Get(x.args[0]);
-        if (h.k == TK::Sym && h.s == s) { return MkApp(MkSym(syms.Get(m.when)), {t}); }
+        if (h.k == TK::Sym && h.s == s) { return MkApp(MkTag(m.when), {t}); }
         std::vector<uint32_t> as;
         for (int i = 1; i < x.args.size(); i++) { as.push_back(in(x.args[i])); }
         return MkApp(x.args[0], as);
@@ -397,7 +397,7 @@ struct Lexicon {
     for (std::string f : r) { for (char& c : f) { c = std::toupper((unsigned char)c); } out.push_back(f); }  //roles are read lowercase
     return out;
   }
-  bool InRole(const std::string& role, const std::string& w) const { const auto& r = Role(role); return std::ranges::find(r, Lower(w)) != r.end(); }
+  bool InRole(const std::string& role, const std::string& w) const { const auto& r = Role(role); return IsIn(Lower(w), r); }
   std::string RoleWord(const std::string& role) const { const auto& r = Role(role); return r.empty() ? "" : r[0]; }  //the one said
   /******************** SOUNDS ***********************/
   /* Words said otherwise beside others (grammar.txt): elided FORM: WORDS, each word said as FORM before a word starting
@@ -436,7 +436,7 @@ struct Lexicon {
       }
     }
     std::string out;
-    for (const std::string& w : ws) { out += (out.empty() ? "" : " ") + w; }
+    for (const std::string& w : ws) { out += Sep(out) + w; }
     return out;
   }
   const std::vector<std::string>* ContractedWords(const std::string& form) const {
@@ -470,7 +470,7 @@ struct Lexicon {
   }
   //The form w is said as joined (is => 's, would => 'd), "" if none
   std::string JoinedForm(const std::string& w) const {
-    for (auto& [f, ws] : joined) { if (std::ranges::find(ws, Lower(w)) != ws.end()) { return f; } }
+    for (auto& [f, ws] : joined) { if (IsIn(Lower(w), ws)) { return f; } }
     return "";
   }
   //verb's form in tense for person ('1', '3', else the others), "" if the table doesn't give one
@@ -492,7 +492,7 @@ struct Lexicon {
   //}
   std::vector<std::string> PersonsOf(const std::string& w) const {
     std::vector<std::string> out;
-    for (const Finite& f : finites) { if (f.form == Lower(w) && std::ranges::find(out, f.person) == out.end()) { out.push_back(f.person); } }
+    for (const Finite& f : finites) { if (f.form == Lower(w) && !IsIn(f.person, out)) { out.push_back(f.person); } }
     return out;
   }
   //The persons a regular present form w is for by the endings (mangeons: 1p; mange: 1 3), none if no ending says
@@ -503,13 +503,13 @@ struct Lexicon {
       Analysis a = Tagged(stem, f);
       if (!HasClass(stem, a.need)) { continue; }
       std::string p = f.substr(f.find('/') + 1);
-      if (std::ranges::find(out, p) == out.end()) { out.push_back(p); }
+      AddNew(out, p);
     }
     return out;
   }
   //Is there an ending or a listed form for form (a qualified one: PRESENT/3p)?
   bool HasForm(const std::string& form) const {
-    for (const Ending& e : endings) { if (std::ranges::find(e.forms, form) != e.forms.end()) { return true; } }
+    for (const Ending& e : endings) { if (IsIn(form, e.forms)) { return true; } }
     return false;
   }
   //w in form, a qualified one: its listed form (le DET/f: la), else by the endings, else w (Speak.h AGREEMENT)
@@ -546,7 +546,7 @@ struct Lexicon {
       for (auto& [k, f] : formsOf) { if (f == other && k.second == on) { words.push_back(k.first); } }
       for (auto& [stem, f] : Unending(other)) { if (f == on && stem.size() >= 2) { words.push_back(stem); } }
       for (const std::string& w : words) {
-        if (Known(w) && FormOf(w, form) == low && std::ranges::find(out, std::pair{w, form}) == out.end()) { out.push_back({w, form}); }
+        if (Known(w) && FormOf(w, form) == low && !IsIn(std::pair{w, form}, out)) { out.push_back({w, form}); }
       }
     }
     return out;
@@ -704,7 +704,7 @@ struct Lexicon {
   std::string Inflect(const std::string& w, const std::string& form) const { return Inflect(w, form, endings); }
   std::string Inflect(const std::string& w, const std::string& form, const std::vector<Ending>& endings) const {
     for (const Ending& e : endings) {
-      if (std::ranges::find(e.forms, form) == e.forms.end() || !Ends(w, e.ends) || !w.ends_with(e.off)) { continue; }
+      if (!IsIn(form, e.forms) || !Ends(w, e.ends) || !w.ends_with(e.off)) { continue; }
       std::string stem = w.substr(0, w.size() - e.off.size()), on = e.on;
       if (on.starts_with("@")) { on = std::string(1, stem.empty() ? ' ' : stem.back()) + on.substr(1); }
       return stem + on;
@@ -738,7 +738,7 @@ struct Lexicon {
       if (on.empty() && !dbl && !Ends(stem, e.ends)) { continue; }  //nothing put on (PLURAL s - -: fils): read only where it was written
       for (const std::string& f : e.forms) {
         std::pair<std::string, std::string> p{stem, f};
-        if (std::ranges::find(out, p) == out.end()) { out.push_back(p); }
+        AddNew(out, p);
       }
     }
     return out;
@@ -860,7 +860,7 @@ struct Lexicon {
     std::function<std::string(const std::string&)> ordinal, plural;  //four => fourth, third => thirds (morphology.txt)
     bool Is(const char* role, const std::string& w) const {
       auto it = roles.find(role);
-      return it != roles.end() && std::ranges::find(it->second, w) != it->second.end();
+      return it != roles.end() && IsIn(w, it->second);
     }
     std::string W(const char* role) const { auto it = roles.find(role); return it == roles.end() || it->second.empty() ? "" : it->second[0]; }
     const NumForm* Get(const std::string& w) const {
@@ -1297,7 +1297,7 @@ struct Lexicon {
     };
     auto det = [&](int i) {  //a determiner that isn't a number: the, my, this
       if (i < 0 || nf.Get(low[i])) { return false; }
-      for (uint32_t s : tree.SensesOf(low[i])) { if (tree.BranchNode(tree.senses[s].node) == CORE(determiner)) { return true; } }
+      for (uint32_t s : tree.SensesOf(low[i])) { if (IsDeterminer(tree.senses[s].node)) { return true; } }
       return false;
     };
     /* Fewest pieces, from the end: a joined phrase costs 1, a single number word 1, a malformed single one
@@ -1578,7 +1578,7 @@ struct Lexicon {
     uint32_t sv = FreshVar(), t = term, q = CAT_SQ;
     std::vector<uint32_t> vs;
     for (size_t i = 0; i < args.size(); i++) { vs.push_back(FreshVar()); t = MkApp(t, {MkVar(vs[i])}); }
-    t = MkApp(MkSym(syms.Get("QUESTION")), {MkApp(t, {MkVar(sv)})});
+    t = MkApp(MkTag("QUESTION"), {MkApp(t, {MkVar(sv)})});
     for (int i = (int)args.size() - 1; i >= 0; i--) { t = MkLam(vs[i], t); }
     for (int i = (int)args.size() - 1; i >= 0; i--) { q = cats.Func(q, dirs.obj, args[i]); }
     items.push_back({cats.Func(q, dirs.avp, CAT_NP), Norm(MkLam(sv, t)), w, type});
@@ -1602,7 +1602,7 @@ struct Lexicon {
           for (size_t k = from; k < items.size(); k++) { items[k].term = Constructions::Words(items[k].term); }
         }
       }
-      if ((cons.fixed.contains(a.lemma) || Twos().after.contains(a.lemma)) && filled.insert(a.lemma).second) { items.push_back({Constructions::WordCat(a.lemma), MkSym(syms.Get(a.lemma)), 1, "fixed"}); }
+      if ((cons.fixed.contains(a.lemma) || Twos().after.contains(a.lemma)) && filled.insert(a.lemma).second) { items.push_back({Constructions::WordCat(a.lemma), MkTag(a.lemma), 1, "fixed"}); }
     }
   }
   //A row read as a sentence of the language, to see what it means word by word (Parser.h IDIOMS): its slots, its verb in the present
@@ -1671,7 +1671,7 @@ struct Lexicon {
     }
     if (items.empty()) { Guess(tok, items); } else { SwitchRoles(tok, items); }
     if (tok.size() == 1 && std::isupper((unsigned char)tok[0]) && tok != "I" && !items.empty() && items.back().type != "name?") {  //let A be a matrix: a letter too (A dog: the article, if it parses so)
-      items.push_back({CAT_NP, MkSym(syms.Get(tok + "*")), UNKNOWN_W, "name?"});
+      items.push_back({CAT_NP, MkTag(tok + "*"), UNKNOWN_W, "name?"});
     }
     return items;
   }
@@ -1683,7 +1683,7 @@ struct Lexicon {
   std::string GuessOf(const std::string& low, const std::string& form) const {
     if (form == "PRESENT" || form == "PLURAL") { for (const std::string& e : nots) { if (low.ends_with(e)) { return ""; } } }
     for (const GuessRule& g : guesses) {
-      if (std::ranges::find(g.forms, form) == g.forms.end() || (int)low.size() < g.min || !low.ends_with(g.ending)) { continue; }
+      if (!IsIn(form, g.forms) || (int)low.size() < g.min || !low.ends_with(g.ending)) { continue; }
       return low.substr(0, low.size() - g.ending.size()) + g.put;
     }
     return "";
@@ -1691,7 +1691,7 @@ struct Lexicon {
   //Does low end like a guessed verb form (-ing, -ed), long enough or not (Running: not a name)?
   bool VerbEnding(const std::string& low, bool longEnough) const {
     for (const GuessRule& g : guesses) {
-      bool verb = std::ranges::find(g.forms, "ING") != g.forms.end() || std::ranges::find(g.forms, "PAST") != g.forms.end();
+      bool verb = IsIn("ING", g.forms) || IsIn("PAST", g.forms);
       if (verb && low.ends_with(g.ending) && (!longEnough || (int)low.size() >= g.min)) { return true; }
     }
     return false;
@@ -1733,7 +1733,7 @@ struct Lexicon {
     }
     if (low.size() == 1 && std::isalpha((unsigned char)low[0])) {  //x, y, n: a letter names one thing (a variable), it isn't a kind
       //items.push_back({CAT_NP, MkSym(syms.Get(low + "*")), UNKNOWN_W, "name?"});
-      items.push_back({CAT_NP, MkSym(syms.Get(tok + "*")), UNKNOWN_W, "name?"});  //A, B: matrices' letters keep their case
+      items.push_back({CAT_NP, MkTag(tok + "*"), UNKNOWN_W, "name?"});  //A, B: matrices' letters keep their case
       return;
     }
     //PROBLEM: a capital marks a name, which speech won't have (the user means to add speech: don't lean on spelling cues)
