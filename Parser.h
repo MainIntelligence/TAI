@@ -64,6 +64,7 @@ constexpr float WH_AGREE_PEN = 0.5f;  //a question word as subject with a plural
 constexpr float UNLIKE_PEN = 3.0f;  //and joining a gerund with a thing (needs preparing and the steak): unlike things rarely join
 constexpr float LIST_PEN = 4.0f;    //a list with no pause between its things (a dog a cat and a man): said so rarely
 constexpr float OTHERS_OWN_PEN = 1.5f;  //an adjective on all of a list when a later one has its own: big dogs and small cats
+constexpr float EXAMPLED_PEN = 2.0f;   //what and joins after an example is another example
 constexpr float PAIR_COMMA_PEN = 3.0f;  //a pause between two qualities joined: big, and cold
 constexpr float COMPOUND_COMMA_PEN = 4.0f;  //a pause inside a noun made of two: big dogs, small cats isn't dog small cats
 constexpr float LIST_COMMA_W = 2.0f;  //a pause in one: John, Mary and Anne ran, not Mary and Anne ran said to John
@@ -429,11 +430,16 @@ struct Parser {
     return false;
   }
   //What tells t apart in a cell (Add), worked out once a parse
-  struct Apart { uint64_t adj = 0; bool present = false; bool operator==(const Apart&) const = default; };
+  struct Apart { uint64_t adj = 0; bool present = false, many = false; bool operator==(const Apart&) const = default; };
   std::unordered_map<uint32_t, Apart> aparts;
+  //Many of a thing not known: Wugs is a name or they are, till its verb says
+  static bool GuessedMany(uint32_t t) {
+    const Term x = terms.Get(t);
+    return x.k == TK::App && x.args.size() == 2 && x.args[0] == MkTag("PLURAL") && terms.Get(x.args[1]).k == TK::Sym && !terms.Get(x.args[1]).s && syms.Name(terms.Get(x.args[1]).v).ends_with("*");
+  }
   Apart ApartOf(uint32_t t) {
     if (auto it = aparts.find(t); it != aparts.end()) { return it->second; }
-    return aparts[t] = {AdjKey(t), HasPresent(t)};
+    return aparts[t] = {AdjKey(t), HasPresent(t), GuessedMany(t)};
   }
   void Add(std::vector<Item>& cell, Item it) {
     if (lex.cons.guarded && !(it.term = Guarded(it.term))) { return; }  //il faut: no one but il
@@ -815,6 +821,7 @@ struct Parser {
       if (cc.conj && cc.res == x.cat) {
         Term ct = terms.Get(c.term);
         float pen = Gerund(x.term) != Gerund(ct.args[1]) ? UNLIKE_PEN : 0;  //preparing and the steak: two clauses (the salad needs preparing and the steak needs cooking)
+        if (x.cat == CAT_NP && Exampled(x.term)) { pen += EXAMPLED_PEN; }  //animals such as dogs and cats: cats are examples too
         if (pause && x.cat != CAT_VPMOD && (x.cat == CAT_ADJ || Listable(x.cat))) { pen += PAIR_COMMA_PEN; }  //houses are big, and cold water ...: not big and cold
         Put(out, true, Made(x.cat, Norm(Coord(x.cat, ct.args[0], x.term, ct.args[1])), sc - pen, x.head, l.term, r.term));
       }
@@ -842,6 +849,7 @@ struct Parser {
     a[0] = MkApp(x.args[0], {a[0]});
     return MkApp(y.args[0], a);
   }
+  static bool Exampled(uint32_t t) { const Term x = terms.Get(t); return x.k == TK::App && x.args.size() == 3 && NodeOfSym(x.args[0]) == CORE(such_as); }
   //What else can be in a list: adjectives before their noun, phrases said of a doing (in houses, in trees and in water)
   static bool Listable(uint32_t c) { return c == CAT_VPMOD || (cats.Get(c).IsMod() && cats.Get(c).arg == CAT_N); }
   //or(x, or(y, z)) => or(x, y, z), under what binds it
@@ -928,10 +936,11 @@ struct Parser {
   //A noun said before a noun, \\n.dog(n), bare or with more on it: dog(small(n))
   static bool NounMod(uint32_t t) {
     Term x = terms.Get(t);
-    while (x.k == TK::Lam || (x.k == TK::App && x.args[0] == MkTag("PLURAL"))) { x = terms.Get(x.args.back()); }
+    bool many = false;
+    while (x.k == TK::Lam || (x.k == TK::App && x.args[0] == MkTag("PLURAL"))) { many |= x.k == TK::App; x = terms.Get(x.args.back()); }
     if (x.k != TK::App) { return false; }
     const uint32_t n = NodeOfSym(x.args[0]);
-    return x.args.size() == 2 && n && IsNoun(n);
+    return x.args.size() == 2 && (n ? IsNoun(n) : many || (terms.Get(x.args[0]).k == TK::Sym && syms.Name(terms.Get(x.args[0]).v).ends_with("*")));  //plants* (ferns), c* (folic acid): a noun not known, likelier than a quality
   }
   //to(him, her(palace)): a preposition on a noun phrase
   static bool PlaceOf(uint32_t t) {

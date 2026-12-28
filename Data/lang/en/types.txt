@@ -129,6 +129,8 @@ adverb            ((S|subj:NP)|obj:ADJ)|amid:((S|subj:NP)|obj:ADJ) @0.5 \c.\a.\s
 //...or what else it's said to be: they are also dogs, the dog is probably in the house
 adverb            ((S|subj:NP)|obj:NP)|amid:((S|subj:NP)|obj:NP) @0.2 \c.\a.\s.$(c(a)(s))
 adverb            ((S|subj:NP)|obj:PP)|amid:((S|subj:NP)|obj:PP) @0.5 \c.\a.\s.$(c(a)(s))
+//Beside a phrase, of what the phrase says: just like butterflies, just before noon
+adverb.beside     ((S|subj:NP)|post:(S|subj:NP))|attr:((S|subj:NP)|post:(S|subj:NP)) \m.\v.\s.$(m(v)(s))
 adverb.freq       ((S|subj:NP)|obj:PP)|amid:((S|subj:NP)|obj:PP) @0.5 \c.\a.\s.$(c(a)(s))
 //Sequence adverbs (then, meanwhile): told events in order, mostly first in their sentence (then I ate); last, they
 //mean "at that time" (we played baseball then), which is rarer. With no period, then I ate is the next sentence
@@ -218,6 +220,8 @@ numeral           NP          @0.3      $
 
 //Prepositions (thing, concept): after a thing, after an action, as a predicate, or sentence-first
 preposition       (NP|left:NP)|right:NP            \o.\n.$(n, o)
+//such as: only of a thing, never of what's done
+preposition.example  (NP|left:NP)|right:NP         \o.\n.$(n, o)
 preposition       ((S|subj:NP)|post:(S|subj:NP))|pobj:NP    \o.\v.\s.$(v(s), o)
 preposition  PP|pobj:NP                 \o.$(o)
 preposition       (S|pre:S)|pobj:NP    @0.3      \o.\x.$(x, o)

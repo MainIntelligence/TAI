@@ -123,6 +123,8 @@
   X(seeing, "seeing", "P:action") \
   X(knowledge, "knowledge", "") \
   X(like_preposition, "like", "P:preposition") \
+  X(such_as, "such as", "P:preposition") \
+  X(similar, "similar", "P:likeness") \
   X(looking, "looking", "") \
   X(lying, "lying", "") \
   X(magnitude, "magnitude", "") \

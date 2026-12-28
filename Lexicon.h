@@ -47,6 +47,7 @@ constexpr float GUESS_VERB_W = 0.5f;
   static constexpr float GUESS_SENT_W = 0.5f;  //fewer verbs take a clause
 constexpr float ROLE_W = 0.5f;         //a known word in a role the tree doesn't give it (fly as a thing), relative to an unknown word
 constexpr float GUESS_WHOLE_W = 0.3f;  //an unknown -s word kept whole (news), relative to as a plural
+constexpr float GUESS_CAPITAL_W = 0.3f; //a word with a capital as many of a thing (Wugs), not a name: less than a verb that doesn't agree costs
 constexpr float GUESS_PAST_W = 0.03f;  //a past form as a thing (the accused): hardly ever (fell into the water and jumped: not two things)
 constexpr float GUESS_MOD_W = 0.3f;   //a bare unknown word describing a thing (net profit), relative to as a thing  //a bare unknown word as a verb, relative to as a thing
 
@@ -1748,6 +1749,9 @@ struct Lexicon {
     if (capitalNames && cap && !VerbEnding(low, false)) {  //a name: John
       //items.push_back({CAT_NP, MkSym(syms.Get(tok + "*")), UNKNOWN_W, "name?"});
       AddType(items, "name", syms.Get(tok + "*"), {tok}, UNKNOWN_W);  //and after a noun phrase: my kitten Jimmy
+      if (const std::string one = GuessOf(low, "PLURAL"); !one.empty()) {  //or a sentence's first word: Wugs swim (a verb for many says so)
+        AddType(items, "thing", syms.Get(one + (Known(one) ? "**" : "*")), Tagged(one, "PLURAL"), UNKNOWN_W * GUESS_CAPITAL_W);
+      }
       return;
     }
     GuessVerbs(low, items, "*", 1);

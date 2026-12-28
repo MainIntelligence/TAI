@@ -940,6 +940,7 @@ std::string MindStr(const Tai& tai) {  //all a mind holds but the time
 void RunLessonTests(const std::string& dir, Tai& m, Tally& t) {
   std::ifstream in(dir + "/lesson.txt");
   if (!in) { t.Check(false, "can't open " + dir + "/lesson.txt"); return; }
+  World::still = World::Now();  //two minds told the same a second apart are the same
   const TypeTree dict = tree;
   std::map<std::string, std::string> lets;
   m.kept = false;

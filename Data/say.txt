@@ -123,3 +123,10 @@ The dog is called Rex => The dog is called Rex.
 Birds live in nests called homes => Birds live in nests called homes.
 The dog is in the group Smith => The dog is in the group Smith.
 He ran two years ago => He ran two years ago.
+
+they live in a red, yellow or brown house => They live in a red, yellow or brown house.
+big dogs, small cats and birds run => Big dogs, small cats and birds run.
+dogs help by running, eating and sleeping => Dogs help by running, eating and sleeping.
+He ran just like a dog => He ran just like a dog.
+He just ran => He just ran.
+Animals such as dogs eat meat => Animals such as dogs eat meat.
