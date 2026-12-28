@@ -586,6 +586,18 @@ struct Parser {
     //X/Y Y => X, Y X\Y => X: application, every grammar's
     Apply(l, r, lc, true, sc, dist, l, r, out);
     Apply(r, l, rc, false, sc, dist, l, r, out);
+    Compose(l, r, lc, rc, sc, dist, out);
+    PipePhrases(l, r, lc, rc, sc, out);
+    PipeNouns(l, r, lc, rc, sc, out);
+    MoveToFront(l, r, sc, out);
+    sc -= dist;  //everything below is optional attachment
+    StrandPreposition(l, r, lc, rc, sc, out);
+    ReduceRelatives(l, r, sc, out);
+    Coordinate(l, r, sc, out);
+    JoinList(l, r, sc, pause, out);
+  }
+  //Clauses still missing something further along
+  void Compose(const Item& l, const Item& r, const Cat& lc, const Cat& rc, float sc, float dist, std::vector<Item>& out) {
     //X/Y Y/Z => X/Z when X is a sentence: a sentence still missing something further along, on the side objects go.
     //This is how a question leaves a gap for a fronted object: could a woodchuck + chuck _ => Sq/NP, then how much
     //wood fills it. Not for words that add nothing (the complementizer that: \x.x), so the house that I lived in stays a relative
@@ -620,6 +632,9 @@ struct Parser {
         Put(out, false, Made(cats.Func(CAT_S, dirs.obj, vc.arg), t, sc - COMPOSE_PEN - (Agrees(s.term, t, v.head) ? 0 : AGREE_PEN), v.head, l.term, r.term));
       }
     }
+  }
+  //Prepositions moved with what they are on (to whom did you talk)
+  void PipePhrases(const Item& l, const Item& r, const Cat& lc, const Cat& rc, float sc, std::vector<Item>& out) {
     /* Pied-piping: a clause still missing a modifier, which a fronted preposition phrase fills (to whom did you talk).
        did you + talk => Sq/Mf as well as Sq, and I + talked => S/Mf as well as S. Mf is its own atom, so ordinary
        modifiers after the clause still attach the usual way (and pay for distance). The gap is where post modifiers go */
@@ -667,6 +682,9 @@ struct Parser {
         Put(out, false, Made(gc.res, Norm(MkApp(g.term, {m.term})), sc - FRONT_PEN, g.head, l.term, r.term));
       }
     }
+  }
+  //Gaps left by a controlled object, or in a noun phrase moved whole (the cover of which book)
+  void PipeNouns(const Item& l, const Item& r, const Cat& lc, const Cat& rc, float sc, std::vector<Item>& out) {
     /* (A/B)/NP B => A/NP: a controlled object left as a gap. see _ run => (Sb\NP)/NP: who did you see run =>
        QUESTION(PAST(see(you, who, run(who)))), the man I saw run. B is a verb phrase (run, to go) */
     {
@@ -705,6 +723,9 @@ struct Parser {
         }
       }
     }
+  }
+  //Times and noun phrases said before their statement
+  void MoveToFront(const Item& l, const Item& r, float sc, std::vector<Item>& out) {
     //A time before its statement: one morning they ran, some day I will help you => on(PAST(run(they)), one(morning))
     {
       const Item &n = dirs.pre ? r : l, &g = dirs.pre ? l : r;
@@ -725,7 +746,8 @@ struct Parser {
         Put(out, false, Made(CAT_S, Norm(MkApp(g.term, {n.term})), sc - TOPIC_PEN, g.head, l.term, r.term));
       }
     }
-    sc -= dist;  //everything below is optional attachment
+  }
+  void StrandPreposition(const Item& l, const Item& r, const Cat& lc, const Cat& rc, float sc, std::vector<Item>& out) {
     //VP P/NP => VP/NP: a stranded preposition, its object fronted or relativized. talk + to _ => (Sb\NP)/NP:
     //who did you talk to => QUESTION(PAST(to(talk(you), who))), the house I lived in
     //On nouns too: a picture of _ => NP/NP: what is this a picture of => be(this, of(a(picture), what))
@@ -744,6 +766,9 @@ struct Parser {
         }
       }
     }
+  }
+  //Relative clauses with their word left out
+  void ReduceRelatives(const Item& l, const Item& r, float sc, std::vector<Item>& out) {
     {
       const Item &n = dirs.rhead ? l : r, &c = dirs.rhead ? r : l;
       /* NP Spss\NP => NP: a reduced passive relative, a block of clay baked by the sun => that(a(block), by(baking(_,
@@ -760,6 +785,9 @@ struct Parser {
         Put(out, true, Made(CAT_NP, t, sc - REDUCED_PEN, n.head, l.term, r.term));
       }
     }
+  }
+  //One and another
+  void Coordinate(const Item& l, const Item& r, float sc, std::vector<Item>& out) {
     //and X => X[conj]
     {
       const Item &c = dirs.conjr ? r : l, &x = dirs.conjr ? l : r;
@@ -776,6 +804,8 @@ struct Parser {
         Put(out, true, Made(x.cat, Norm(Coord(x.cat, ct.args[0], x.term, ct.args[1])), sc - pen, x.head, l.term, r.term));
       }
     }
+  }
+  void JoinList(const Item& l, const Item& r, float sc, bool pause, std::vector<Item>& out) {
     //X, (X and X) => X: a list, its and before the last only: a dog, a cat and a man => and(a(dog), a(cat), a(man)).
     //The pause is the cue; without one it's rare (LIST_PEN), and tried only when nothing else reads whole (loose: three
     //times the chart). PROBLEM: finding where sentences end (FirstSentence) doesn't try them
@@ -1573,6 +1603,13 @@ struct Parser {
     //}
     if (uint32_t m = a.empty() || lex.cons.all.empty() ? 0 : Idiom(MkApp(h, a))) { return m; }  //il y a un chien, it is necessary to eat
     if (tag == "PAST" && a.size() == 1 && !lex.Role("imperfect-states").empty()) { a[0] = Unprogressed(a[0]); }  //il était heureux: was, not was being
+    if (const uint32_t s = SettleClause(h, hx, a, tag)) { return s; }
+    if (const uint32_t s = SettleThings(h, hx, a, tag)) { return s; }
+    if (const uint32_t s = SettleSaid(h, hx, a, tag)) { return s; }
+    return MkApp(h, a);
+  }
+  //Denials, clefts and tenses, each where English has it
+  static uint32_t SettleClause(uint32_t h, const Term& hx, std::vector<uint32_t>& a, const std::string& tag) {
     if (a.size() == 1 && hx.k == TK::Sym && NodeOfSym(h) == CORE(not_)) {  //il n'y a pas de chien: there is not a dog, its denial where English has it
       Term e = terms.Get(a[0]);
       Term c = e.k == TK::App && e.args.size() == 2 && NodeOfSym(e.args[0]) == CORE(there) ? terms.Get(e.args[1]) : Term{};
@@ -1607,6 +1644,10 @@ struct Parser {
         return MkApp(c.args[0], ca);
       }
     }
+    return 0;
+  }
+  //Where, there were ... who, a girl called Mary
+  static uint32_t SettleThings(uint32_t h, const Term& hx, std::vector<uint32_t>& a, const std::string& tag) {
     if (tag == "PLACE" && a.size() == 2) {  //a house where they lived: they lived in it
       if (uint32_t in = WordOfNode(CORE(in_place))) { return MkApp(in, a); }
     }
@@ -1643,6 +1684,10 @@ struct Parser {
         if (cn && cn == CORE(calling)) { return MkApp(MkTag("APPOS"), {a[0], c.args[2]}); }
       }
     }
+    return 0;
+  }
+  //How it was put, not what it says: exclaimed, fortunately, please, as for; and what goes back beside its verb
+  static uint32_t SettleSaid(uint32_t h, const Term& hx, std::vector<uint32_t>& a, const std::string& tag) {
     if (a.size() == 1 && hx.k == TK::Sym && hx.s && tree.senses[hx.s].node == CORE(what) && IsIndefinite(a[0])) {  //what a lovely day: it is a lovely day, exclaimed (Speak.h ATTITUDE)
       uint32_t be = WordOfNode(CORE(being)), it = WordOfNode(CORE(it));
       if (be && it) { return MkApp(MkTag("PRESENT"), {MkApp(be, {it, a[0]})}); }
@@ -1667,7 +1712,7 @@ struct Parser {
       std::string pn = tree.Name(tree.senses[hx.s].node);
       if (uint32_t joined = JoinObject(a[0], pn, a[1])) { return MkApp(h, {joined}); }
     }
-    return MkApp(h, a);
+    return 0;
   }
   /******************** STANDING FOR ***********************/
   /* Something said of what it can't be of is said of what goes with it (World.h INDIRECTION; Tree.h Applies, Through), so it's read as

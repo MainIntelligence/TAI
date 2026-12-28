@@ -1411,70 +1411,11 @@ struct Speaker {
        by hyphens, in clitic-order-after (donne-le-moi) */
     //A denial around the verb where English has it in what follows: ils n'étaient pas heureux (be(they, not(happy))), je n'ai pas
     //de chien (no dog), in a language whose not is said around it (grammar.txt negation-after)
-    if (!p.neg && !G("negation-after").empty() && !G("partitive-article").empty() && Arity(p.core) >= 1) {
-      auto lift = [&](uint32_t& u) {
-        if (!IsApp(u) || Arity(u) != 1 || u == gap) { return; }
-        bool no = NodeOf(Head(u)) == CORE(no_determiner);
-        if (!no && !(IsClass(Head(u), "negation") && (there0 || NodeOf(verb) == CORE(being)))) { return; }
-        p.neg = true;
-        u = Arg(u, 0);
-        bool plural = false;
-        if (no && BareNoun(u, plural) && !plural) { u = MkApp(WordOf(CORE(a)), {u}); }  //a counted thing (de chien), as after any denial
-      };
-      if (there0) { lift(subj); } else if (!rest_.empty()) { lift(rest_[0]); }
-    }
+    LiftDenial(p, verb, subj, rest_, there0);
     std::string clitic, cliticAfter;
     uint32_t before = 0;  //an object said before its verb, which a perfect's participle agrees with (je l'ai vue, la pomme que j'ai mangée)
     std::vector<uint32_t> cliticMods;  //the phrases said so
-    {
-      std::vector<std::pair<std::string, std::string>> cl;  //before the verb, after a command
-      const auto& go = lex.Order("group");
-      bool has = IsIn("clitic", go);
-      auto after = [&](const std::string& w) {
-        const auto& ca = lex.Role("clitic-after");
-        for (int k = 0; k + 1 < ca.size(); k += 2) { if (ca[k] == w) { return ca[k + 1]; } }
-        return w;
-      };
-      auto said = [&](uint32_t o, const char* type) -> std::string {
-        if (!has || o == gap || T(o).k != TK::Sym || !T(o).s || BranchNode(o) != CORE(pronoun)) { return ""; }
-        uint32_t r = Register(o, NodeOf(o));
-        std::string w = NodeOf(o) != CORE(her_pronoun) && Feminine(o) ? TypedWord(NodeOf(o), type, true, r) : "";
-        return w.empty() ? TypedWord(NodeOf(o), type, false, r) : w;
-      };
-      auto toWhom = [&](uint32_t u) { return Arity(u) >= 1 && BranchNode(Head(u)) == CORE(preposition) && Word(Head(u)) == G("dative"); };
-      if (has && !rest_.empty() && rest_[0] == gap && !IsClause(rest_[0])) { before = gap; }
-      if (!rest_.empty()) {
-        if (std::string w = said(rest_[0], "pronoun.clitic"); !w.empty()) {
-          cl.push_back({w, after(w)});
-          before = rest_[0];
-          rest_.erase(rest_.begin());
-        }
-      }
-      bool person = !cl.empty() && lex.InRole("clitic-persons", cl[0].first);  //il me présente à lui
-      for (int i = 0; i < rest_.size() && !person; i++) {
-        if (!toWhom(rest_[i]) || Arity(rest_[i]) != 1) { continue; }
-        std::string w = said(Arg(rest_[i], 0), "pronoun.dative");
-        if (w.empty()) { continue; }
-        cl.push_back({w, after(w)});
-        rest_.erase(rest_.begin() + i);
-        break;
-      }
-      for (uint32_t m : p.mods) {
-        if (!lex.InRole("dative-verbs", lem0) || m == gap || !toWhom(m) || Arity(m) != 2) { continue; }
-        std::string w = said(Arg(m, 1), "pronoun.dative");
-        if (w.empty()) { continue; }
-        cl.push_back({w, after(w)});
-        cliticMods.push_back(m);
-        break;
-      }
-      if (there0 && has && !G("existential-clitic").empty()) { cl.push_back({G("existential-clitic"), G("existential-clitic")}); }
-      auto joined = [&](const char* role, bool later, const char* sep) {
-        std::string out;
-        for (const std::string& o : lex.Role(role)) { for (auto& [b, a] : cl) { if (b == o) { out += (out.empty() ? "" : sep) + (later ? a : b); } } }
-        return out;
-      };
-      if (mode == COMMAND && !p.neg) { cliticAfter = joined("clitic-order-after", true, "-"); } else { clitic = joined("clitic-order", false, " "); }
-    }
+    SayClitics(p, mode, there0, lem0, rest_, clitic, cliticAfter, before, cliticMods);
     std::string lemma = Sense(verb) ? Word(verb) : Word(verb);
     bool there = NodeOf(verb) && (NodeOf(verb)) == CORE(existing) && args.size() == 1;  //there were three pigs
     if (there) { lemma = G("copula"); }
@@ -1483,27 +1424,8 @@ struct Speaker {
     if (const size_t sp = lemma.find(' '); sp != std::string::npos && lex.Twos().after.contains(lemma.substr(sp + 1))) { little = lemma.substr(sp + 1); lemma = lemma.substr(0, sp); }
     bool be = lemma == G("copula");
     //Verb group: its words in the grammar's order (order verbs: modal perfect progressive passive verb)
-    std::vector<std::pair<std::string, std::string>> grp;  //word, kind (a slot of order verbs, or support)
     bool finite = mode == DECL || mode == QUEST;
-    if (p.prosp && !G("prospective").empty()) {  //is going to eat, va manger (Parser.h PROSPECT)
-      if (finite && !G("prospective-be").empty()) { grp.push_back({G("prospective-be"), "progressive"}); }
-      grp.push_back({G("prospective"), "prospective"});
-    }
-    for (const std::string& k : lex.Order("verbs")) {
-      if (k == "modal" && p.modal && obliged) {
-        if (p.future) { grp.push_back({G("future"), k}); }
-        if (p.would && !wsaid) { grp.push_back({Word(p.would), k}); }
-        grp.push_back({G("obliged"), "obliged"});
-      }
-      else if (k == "modal" && msaid) { if (msaid->verb != "-") { grp.push_back({msaid->verb, k}); } }  //il pourrait nager, il mangerait (grammar.txt modal)
-      else if (k == "modal" && p.modal) { grp.push_back({Word(p.modal), k}); }
-      else if (k == "modal" && p.future && !G("future").empty()) { grp.push_back({G("future"), k}); }
-      //else if (k == "perfect" && p.perfect) { grp.push_back({G("perfect"), k}); }
-      else if (k == "perfect" && p.perfect) { grp.push_back({lex.InRole("perfect-be", lemma) ? G("copula") : G("perfect"), k}); }  //elle est allée (grammar.txt perfect-be)
-      else if (k == "progressive" && p.prog) { grp.push_back({G("progressive"), k}); }
-      else if (k == "passive" && passive) { grp.push_back({G("passive"), k}); }
-      else if (k == "verb") { grp.push_back({lemma, k}); }
-    }
+    auto grp = VerbGroup(p, lemma, finite, passive, obliged, msaid, wsaid);
     bool tensed = p.past || p.present;
     //bool inv = mode == QUEST;
     const auto& qo = lex.Order("question");
@@ -1559,28 +1481,13 @@ struct Speaker {
     std::string pre, post, mid;
     bool likely = false;  //how likely (probably, possibly: flag mid), not how often
     std::string early;  //a particle before the object (took down the book: FLAVOR early-particle)
-    for (int i = p.mods.size() - 1; i >= 0; i--) {
-      if (IsIn(p.mods[i], cliticMods)) { continue; }  //je lui parle
-      if (p.mods[i] == gap) { continue; }  //moved to the front with what it asks (to whom did you talk: FLAVOR piped)
-      if (T(p.mods[i]).args.size() == 2 && HasType(Head(p.mods[i]), "adverb.particle") && !rest_.empty() && IsNP(rest_.back()) && rest_.back() != gap &&
-          Marked(p.mods[i], CORE(early_particle))) { early = Join({early, Mod(p.mods[i])}); continue; }
-      bool word = T(p.mods[i]).args.size() == 2;  //a bare adverb (happily), not a phrase (in the house)
-      if (Fronted(p.mods[i])) { pre = Join({Mod(p.mods[i]), pre}); }
-      else if (Mid(p.mods[i])) { mid = Join({Mod(p.mods[i]), mid}); likely |= !HasType(Head(p.mods[i]), "adverb.freq"); }
-      else if (word && Marked(p.mods[i], CORE(early_adverb))) { mid = Join({Mod(p.mods[i]), mid}); }  //she is happily zorping (FLAVOR)
-      else { post = Join({post, Mod(p.mods[i])}); }
-    }
+    SayMods(p, rest_, cliticMods, pre, mid, post, early, likely);
     if (byWord) { mid = Join({mid, evenW}); likely = false; }  //the dog even ran, the dog did not even run: as a mid adverb
     std::string please = mode == COMMAND ? Please(t) : "";  //please sit (POLITENESS)
     bool trailing = !please.empty() && Marked(t, CORE(trailing));
     //if (!please.empty() && !trailing) { mid = Join({please, mid}); }
     //Where not and a mid adverb go (grammar.txt order group ...): after the first auxiliary, before a lone verb
-    const char* gorder = "group";
-    if (finite && likely && p.neg && be && lex.HasOrder("group-likely-be")) { gorder = "group-likely-be"; }  //was probably not
-    else if (p.neg && mode == COMMAND) { gorder = "group-command-negated"; }
-    else if (finite && likely && p.neg && !be) { gorder = "group-likely"; }
-    else if (!finite && p.neg) { gorder = "group-nonfinite-negated"; }
-    else if (!p.neg && !be && w.size() == 1) { gorder = "group-one"; }
+    const char* gorder = GroupOrder(p, mode, finite, likely, be, w.size());
     if (!cliticAfter.empty() && !w.empty()) { w[0] += "-" + cliticAfter; }  //donne-le-moi
     if (!clitic.empty() && w.size() > 1 && (grp[0].second == "obliged" || (grp[0].second == "modal" && !obliged))) { w[1] = Join({clitic, w[1]}); clitic = ""; }  //il peut le manger
     for (int i = 0; obliged && i + 1 < w.size(); i++) { if (grp[i].second == "obliged") { w[i + 1] = Join({G("obliged-to"), w[i + 1]}); break; } }  //has to eat
@@ -1636,6 +1543,118 @@ struct Speaker {
     else { out = Order("statement", parts); }
     if (p.whadv) { out = Order("wh-adverb", {{"wh", Word(p.whadv)}, {"clause", Asked(Strip(t, p.whadv))}}); }
     return Fuse(t, out);
+  }
+  void LiftDenial(Parts& p, uint32_t verb, uint32_t& subj, std::vector<uint32_t>& rest_, bool there0) {
+    if (!p.neg && !G("negation-after").empty() && !G("partitive-article").empty() && Arity(p.core) >= 1) {
+      auto lift = [&](uint32_t& u) {
+        if (!IsApp(u) || Arity(u) != 1 || u == gap) { return; }
+        bool no = NodeOf(Head(u)) == CORE(no_determiner);
+        if (!no && !(IsClass(Head(u), "negation") && (there0 || NodeOf(verb) == CORE(being)))) { return; }
+        p.neg = true;
+        u = Arg(u, 0);
+        bool plural = false;
+        if (no && BareNoun(u, plural) && !plural) { u = MkApp(WordOf(CORE(a)), {u}); }  //a counted thing (de chien), as after any denial
+      };
+      if (there0) { lift(subj); } else if (!rest_.empty()) { lift(rest_[0]); }
+    }
+  }
+  //CLITICS, taken from what follows the verb (rest_)
+  void SayClitics(const Parts& p, Mode mode, bool there0, const std::string& lem0, std::vector<uint32_t>& rest_, std::string& clitic, std::string& cliticAfter, uint32_t& before, std::vector<uint32_t>& cliticMods) {
+    std::vector<std::pair<std::string, std::string>> cl;  //before the verb, after a command
+    const auto& go = lex.Order("group");
+    bool has = IsIn("clitic", go);
+    auto after = [&](const std::string& w) {
+      const auto& ca = lex.Role("clitic-after");
+      for (int k = 0; k + 1 < ca.size(); k += 2) { if (ca[k] == w) { return ca[k + 1]; } }
+      return w;
+    };
+    auto said = [&](uint32_t o, const char* type) -> std::string {
+      if (!has || o == gap || T(o).k != TK::Sym || !T(o).s || BranchNode(o) != CORE(pronoun)) { return ""; }
+      uint32_t r = Register(o, NodeOf(o));
+      std::string w = NodeOf(o) != CORE(her_pronoun) && Feminine(o) ? TypedWord(NodeOf(o), type, true, r) : "";
+      return w.empty() ? TypedWord(NodeOf(o), type, false, r) : w;
+    };
+    auto toWhom = [&](uint32_t u) { return Arity(u) >= 1 && BranchNode(Head(u)) == CORE(preposition) && Word(Head(u)) == G("dative"); };
+    if (has && !rest_.empty() && rest_[0] == gap && !IsClause(rest_[0])) { before = gap; }
+    if (!rest_.empty()) {
+      if (std::string w = said(rest_[0], "pronoun.clitic"); !w.empty()) {
+        cl.push_back({w, after(w)});
+        before = rest_[0];
+        rest_.erase(rest_.begin());
+      }
+    }
+    bool person = !cl.empty() && lex.InRole("clitic-persons", cl[0].first);  //il me présente à lui
+    for (int i = 0; i < rest_.size() && !person; i++) {
+      if (!toWhom(rest_[i]) || Arity(rest_[i]) != 1) { continue; }
+      std::string w = said(Arg(rest_[i], 0), "pronoun.dative");
+      if (w.empty()) { continue; }
+      cl.push_back({w, after(w)});
+      rest_.erase(rest_.begin() + i);
+      break;
+    }
+    for (uint32_t m : p.mods) {
+      if (!lex.InRole("dative-verbs", lem0) || m == gap || !toWhom(m) || Arity(m) != 2) { continue; }
+      std::string w = said(Arg(m, 1), "pronoun.dative");
+      if (w.empty()) { continue; }
+      cl.push_back({w, after(w)});
+      cliticMods.push_back(m);
+      break;
+    }
+    if (there0 && has && !G("existential-clitic").empty()) { cl.push_back({G("existential-clitic"), G("existential-clitic")}); }
+    auto joined = [&](const char* role, bool later, const char* sep) {
+      std::string out;
+      for (const std::string& o : lex.Role(role)) { for (auto& [b, a] : cl) { if (b == o) { out += (out.empty() ? "" : sep) + (later ? a : b); } } }
+      return out;
+    };
+    if (mode == COMMAND && !p.neg) { cliticAfter = joined("clitic-order-after", true, "-"); } else { clitic = joined("clitic-order", false, " "); }
+  }
+  //The verb and its helpers, unbent, in the grammar's order (order verbs: modal perfect progressive passive verb)
+  std::vector<std::pair<std::string, std::string>> VerbGroup(const Parts& p, const std::string& lemma, bool finite, bool passive, bool obliged, const Lexicon::ModalForm* msaid, const Lexicon::ModalForm* wsaid) {
+    std::vector<std::pair<std::string, std::string>> grp;  //word, kind (a slot of order verbs, or support)
+    if (p.prosp && !G("prospective").empty()) {  //is going to eat, va manger (Parser.h PROSPECT)
+      if (finite && !G("prospective-be").empty()) { grp.push_back({G("prospective-be"), "progressive"}); }
+      grp.push_back({G("prospective"), "prospective"});
+    }
+    for (const std::string& k : lex.Order("verbs")) {
+      if (k == "modal" && p.modal && obliged) {
+        if (p.future) { grp.push_back({G("future"), k}); }
+        if (p.would && !wsaid) { grp.push_back({Word(p.would), k}); }
+        grp.push_back({G("obliged"), "obliged"});
+      }
+      else if (k == "modal" && msaid) { if (msaid->verb != "-") { grp.push_back({msaid->verb, k}); } }  //il pourrait nager, il mangerait (grammar.txt modal)
+      else if (k == "modal" && p.modal) { grp.push_back({Word(p.modal), k}); }
+      else if (k == "modal" && p.future && !G("future").empty()) { grp.push_back({G("future"), k}); }
+      //else if (k == "perfect" && p.perfect) { grp.push_back({G("perfect"), k}); }
+      else if (k == "perfect" && p.perfect) { grp.push_back({lex.InRole("perfect-be", lemma) ? G("copula") : G("perfect"), k}); }  //elle est allée (grammar.txt perfect-be)
+      else if (k == "progressive" && p.prog) { grp.push_back({G("progressive"), k}); }
+      else if (k == "passive" && passive) { grp.push_back({G("passive"), k}); }
+      else if (k == "verb") { grp.push_back({lemma, k}); }
+    }
+    return grp;
+  }
+  //Adverbs and phrases: before the clause, in the middle of its verbs, after it
+  void SayMods(const Parts& p, const std::vector<uint32_t>& rest_, const std::vector<uint32_t>& cliticMods, std::string& pre, std::string& mid, std::string& post, std::string& early, bool& likely) {
+    for (int i = p.mods.size() - 1; i >= 0; i--) {
+      if (IsIn(p.mods[i], cliticMods)) { continue; }  //je lui parle
+      if (p.mods[i] == gap) { continue; }  //moved to the front with what it asks (to whom did you talk: FLAVOR piped)
+      if (T(p.mods[i]).args.size() == 2 && HasType(Head(p.mods[i]), "adverb.particle") && !rest_.empty() && IsNP(rest_.back()) && rest_.back() != gap &&
+          Marked(p.mods[i], CORE(early_particle))) { early = Join({early, Mod(p.mods[i])}); continue; }
+      bool word = T(p.mods[i]).args.size() == 2;  //a bare adverb (happily), not a phrase (in the house)
+      if (Fronted(p.mods[i])) { pre = Join({Mod(p.mods[i]), pre}); }
+      else if (Mid(p.mods[i])) { mid = Join({Mod(p.mods[i]), mid}); likely |= !HasType(Head(p.mods[i]), "adverb.freq"); }
+      else if (word && Marked(p.mods[i], CORE(early_adverb))) { mid = Join({Mod(p.mods[i]), mid}); }  //she is happily zorping (FLAVOR)
+      else { post = Join({post, Mod(p.mods[i])}); }
+    }
+  }
+  //Which of the group's orders it goes by
+  const char* GroupOrder(const Parts& p, Mode mode, bool finite, bool likely, bool be, size_t words) {
+    const char* gorder = "group";
+    if (finite && likely && p.neg && be && lex.HasOrder("group-likely-be")) { gorder = "group-likely-be"; }  //was probably not
+    else if (p.neg && mode == COMMAND) { gorder = "group-command-negated"; }
+    else if (finite && likely && p.neg && !be) { gorder = "group-likely"; }
+    else if (!finite && p.neg) { gorder = "group-nonfinite-negated"; }
+    else if (!p.neg && !be && words == 1) { gorder = "group-one"; }
+    return gorder;
   }
     //The old English order, before grammar.txt (WORD ORDER):
     ////Verb group: [modal|will] [have] [be -ing] [be -en] verb
