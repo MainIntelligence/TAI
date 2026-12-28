@@ -33,6 +33,17 @@ verb en 1 1: to take in with; hear | words: ears | labels: humorous, transitive
 verb en 1 1: hold | words: ears | labels: transitive | last: 2000
 noun en 2 1: body | words: fruiting, grain, plant | labels: countable | same: head, spike
 verb en 2 1: to put forth ears in; form | words: does, grain, growing | with: corn, ears | labels: intransitive
+= earn
+sound en 1 /ɜːn/ | 
+sound en 1 /ɝn/ | 
+sound en 1 /ɛːrn/ | Early Modern
+sound en 1 /ɛrn/ | Early Modern
+verb en 1 1: gain | words: applied, effort, recognition, reward, success, through, work | with: keep, living, corn, crust, spurs, stripes, wings | labels: transitive | last: 2000
+verb en 1 1: receive | words: applied, commensurate, deserved, effort, held, is, payment, position, regardless, remuneration, role, was, whether, work | with: keep, living, corn, crust, spurs, stripes, wings | labels: transitive | last: 2000
+verb en 1 1: receive | words: payment, work | with: keep, living, corn, crust, spurs, stripes, wings | labels: intransitive
+verb en 1 1: to cause to receive payment | words: reward | with: keep, living, corn, crust, spurs, stripes, wings, earns | labels: transitive | last: 1965
+verb en 1 1: achieve | words: being, worthy | with: keep, living, corn, crust, spurs, stripes, wings | labels: transitive
+noun en 4 1:  | of: erne
 = ears
 sound en 0 /ɪəz/ | UK
 sound en 0 /ɪə(ɹ)z/ | UK
@@ -68,6 +79,29 @@ topics Animal dwellings, Earth
 = earthenware
 sound en 0 /ˈəːθ(ə)nwɛː/ | UK
 noun en 0 1: opaque , | words: ceramic, clay, compound, compounds, made, semiporous | labels: ceramics, often, attributive | last: 2000
+= ease
+sound en 0 /iːz/ | UK
+sound en 0 /iz/ | 
+noun en 0 1: lack; ability to | words: difficulty, do, easily, something | opposite: difficulty | same: easiness, facility, lightness
+noun en 0 1: comfort , | words: lack, lacking, particularly, quality, state, unpleasantness | same: comfort, peace | last: 1918
+noun en 0 2: freedom | words: annoyance, hardship, idleness, pain, sloth, sometimes | same: indolency, inexertion
+noun en 0 2: freedom; peace; indifference | words: concern, sometimes, worry | same: peace of mind
+noun en 0 2: freedom; leisure , | words: effort, rest | same: free time, leisure, relaxation, rest
+noun en 0 2: freedom; affluence | words: effort, financial, worry | same: fortune, plenty
+noun en 0 2: freedom; grace | words: awkwardness, embarrassment | same: aplomb, composure, poise, sangfroid
+noun en 0 1: relief , | words: discomfort, end, particularly
+noun en 0 2: followed; release | words: annoyance, hardship, pain, reduction | same: liss, solace
+noun en 0 2: release | words: constrained, constraint, obligation, position
+noun en 0 2: space to | words: additional, allow, great, movement, provide, provided | labels: clothing
+verb en 0 1: free | words: agitation, etc, pain, worry | with: off, mind, oneself, eased, conscience | labels: transitive | last: 2000
+verb en 0 1: alleviate | words: assuage, lessen, pain | with: off, mind, oneself | labels: transitive | last: 1976
+verb en 0 1: to give respite to | with: off, mind, oneself | labels: transitive | last: 1961
+verb en 0 1: loosen | words: line, slacken, tension | with: off, mind, oneself | labels: nautical, transitive
+verb en 0 1: reduce | words: difficulty | with: off, mind, oneself | labels: transitive
+verb en 0 1: move | words: carefully, slowly | with: off, mind, oneself | labels: transitive | opposite: maneuver | last: 1980
+verb en 0 1: lessen | words: intensity | with: off, mind, oneself, pain, eased | labels: intransitive
+verb en 0 1: proceed | words: effort, little | with: off, mind, oneself, car, eased, onto | labels: intransitive
+verb en 0 1: reduce | words: speed | with: off, mind, oneself | last: 2000
 = eastern
 sound en 0 /ˈiː.stən/ | RP
 sound en 0 /ˈi.stɚn/ | GA, CA
@@ -152,6 +186,16 @@ verb en 0 1: to make sharp or keen | words: egg, egg on, exasperate, goad, incit
 verb en 0 1: intentionally | words: close, extremely, keep, long, orgasm, period, point, stay, time | labels: intransitive, transitive, slang
 verb en 0 1: agitate | words: constant, delay, delays, due, exasperate | labels: transitive, slang, figuratively
 topics Shapes
+= educate
+sound en 1 /ˈɛd͡ʒ.ʊˌkeɪt/ | yod-coalescence
+sound en 1 /ˈɛd.jʊˌkeɪt/ | non-yod-coalescence
+sound en 1 /ˈɛd͡ʒ.əˌkeɪt/ | GA
+sound en 1 /ˈɛd͡ʒ.ɪ-/ | GA
+sound en 1 /ˈɛd͡ʒ.ʊ-/ | GA
+sound en 1 /ˈɛd͡ʒ.u-/ | GA
+sound en 1 /ˈed͡ʒ.ɘˌkæet/ | NZ
+verb en 1 1: instruct | words: train | labels: transitive | opposite: ignorize | same: instruct, teach
+topics Education
 = effigy
 sound en 0 /ˈɛfəd͡ʒi/ | 
 noun en 0 1: dummy or | words: crude, group, hated, is, object, person, representation
@@ -292,6 +336,13 @@ adjective en 0 1: extensive in length | words: distance, physical, time | last: 
 adjective en 0 1: stretched
 adjective en 0 1: of polyhedron having been modified by placing prism | words: middle | labels: geometry
 verb en 0 1:  | of: elongate | form: PAST, PARTICIPLE
+= embellish
+sound en 0 /ɪmˈbɛlɪʃ/ | 
+sound en 0 /ɛm-/ | 
+verb en 0 1: to make more beautiful and | words: adding, attractive, decorate, ornamentation | last: 1998
+verb en 0 1: enhance | words: adding, integral, necessary, not, strictly | labels: by extension | last: 2000
+verb en 0 1: to make something sound or | words: acceptable, better, distort, embroider, even, is, lie, look, misrepresent, more, reality
+topics Appearance
 = embodiment
 noun en 0 1: process | words: embody, embodying
 noun en 0 1: entity | words: abstract, concept, physical, typify, typifying | labels: countable
@@ -351,6 +402,15 @@ adjective en 0 2: ejective consonants in Ge'ez Amharic Ethiopic Semitic language
 noun en 0 1: consonant | labels: phonology
 noun en 0 1: word | words: a lot, adding, emphasis, lot, phrase, really, such | labels: linguistics
 noun en 0 1: form or | words: certain, contrast, create, distinct, e, emphasis, found, g, goidelic, is, languages, noun, order, place, pronoun, rest, sentence, suffix, used | labels: grammar
+= employ
+sound en 0 /ɪmˈplɔɪ/ | 
+sound en 0 /ɛmˈplɔɪ/ | 
+verb en 1 1: retain | words: employee | with: company, employs, hundreds | last: 2000
+verb en 1 1: provide; hire | words: job, new | last: 2000
+verb en 1 1: use | words: job, task | same: apply, use, utilize | last: 2000
+verb en 1 1: to make busy | words: preoccupy | same: occupy, busy
+noun en 2 1: state; employment | words: being, employee | last: 1856
+topics Employment
 = employee
 sound en 0 /ˌɛm.plɔɪˈiː/ | 
 sound en 0 /ɛmˈplɔɪ.iː/ | 
@@ -451,6 +511,35 @@ verb en 0 1: conclude; to bring something to | with: smoke, tears, off, days, li
 verb en 0 1: finish | words: terminate | with: smoke, tears, off, days, life, scene | labels: transitive | last: 2000
 verb en 0 1:  | with: smoke, tears, off, days, life, scene, khia | labels: transitive, internet slang, fandom slang | of: show up
 topics Infinity
+= endeavour
+sound en 0 /ɪnˈdɛv.ə/ | RP
+sound en 0 /ɪnˈdɛv.ɚ/ | GA, CA
+sound en 0 /ɪnˈdev.ə/ | AU
+noun en 0 1:  | of: endeavor | last: 1947
+verb en 0 1:  | of: endeavor | last: 1748
+= endow
+sound en 0 /ɪnˈdaʊ/ | RP
+sound en 0 /ɛn-/ | RP
+sound en 0 /ɪnˈdaʊ/ | GA
+verb en 0 1: to give property to as | words: benefit, benefits, form, fund, gift, institution, money, permanent, person, provide, specifically, support | labels: transitive | last: 1999
+verb en 0 1: enrich | words: faculty, furnish, quality | labels: transitive, followed by, with, or rarely by, of | same: begift, endue, clothe | last: 2000
+verb en 0 1: naturally | words: furnish | labels: transitive, usually in the, passive | same: bless, gift | last: 2000
+topics Money
+= endure
+sound en 0 /ɪnˈd͡ʒʊə(ɹ)/ | yod-coalescence, non-pour-poor
+sound en 0 [ɪnˈd͡ʒʊə̯(ɹ)] | yod-coalescence, non-pour-poor
+sound en 0 /ɪnˈd͡ʒɔː(ɹ)/ | yod-coalescence, pour-poor
+sound en 0 /ɪnˈdjʊə(ɹ)/ | non-yod-coalescence, non-pour-poor
+sound en 0 [ɪnˈdjʊə̯(ɹ)] | non-yod-coalescence, non-pour-poor
+sound en 0 /ɪnˈdjɔː(ɹ)/ | non-yod-coalescence, pour-poor
+sound en 0 /ɪnˈd͡ʒoː/ | SSB
+sound en 0 /ɪnˈd(j)ʊɹ/ | GA
+sound en 0 /ɪnˈdɝ/ | GA
+verb en 0 1: continue; persist | words: carry, carry on, despite, hardship, hardships, obstacle, obstacles | with: popularity, endured | labels: intransitive | same: carry on, plug away
+verb en 0 1: tolerate | words: put up with, unpleasant, up | labels: transitive | same: bear, thole, take
+verb en 0 1: to last | with: love, will | labels: intransitive | same: go on, hold on, persist
+verb en 0 1: remain; suffer; bear; hold | words: adversity, bear up, firm, hold out, out, patiently, suffering, trial, up, yielding | same: resist, survive, withstand
+verb en 0 1: suffer | words: patiently | with: endured, years | labels: transitive | same: accept, thole, withstand
 = energetic
 sound en 0 /ˌɛn.əˈdʒɛt.ɪk/ | RP
 sound en 0 /ˌɛn.əɹˈdʒɛt.ɪk/ | GA
@@ -478,6 +567,16 @@ noun en 0 1: actions and; aspect of | words: action, affect, apprehend, apprehen
 noun en 0 1: measure; in the fantasy genre often called magic points | words: actions, can, how, magic point, mana, player, unit | labels: RPG, video games, board games | same: action points
 noun en 0 1: atmosphere , | words: aura, vibe | labels: Internet slang | last: 2000
 topics Physical quantities, Energy
+= enforce
+sound en 0 /ɪnˈfoɹs/ | 
+sound en 0 /ɛn-/ | 
+sound en 0 /ɪnˈfɔːs/ | RP
+sound en 0 /ɛn-/ | 
+sound en 0 /-ˈfo(ː)ɹs/ | 
+sound en 0 /-ˈfoəs/ | non-rhotic, non-horse-hoarse
+verb en 0 1: keep | words: effect, force, impose, necessarily, not, up | last: 2000
+verb en 0 1: apply | words: account, action, enforcement, person, rule, user
+verb en 0 1: to give strength or force | words: affirm, emphasize | last: 2000
 = engage
 sound en 0 /ɪnˈɡeɪd͡ʒ/ | 
 sound en 0 /ɛnˈɡeɪd͡ʒ/ | 
@@ -556,6 +655,14 @@ noun en 0 1: action; instance of entering
 noun en 0 1:  | labels: computing | of: Enter
 noun en 0 1:  | labels: computing | of: Enter
 topics Buttons
+= entertain
+sound en 0 /ˌɛntəˈteɪn/ | RP
+sound en 0 /ˌɛntɚˈteɪn/ | GA, CA
+sound en 0 [ˌɛ̃ɾ̃ɚˈtʰeɪn] | GA, CA
+sound en 0 /ˌentəˈtæɪn/ | AU, NZ
+verb en 0 1: amuse; engage | words: agreeable, agreeably, attention | with: friends, lively, conversation | labels: transitive
+verb en 0 1: to have someone over at | words: have over, home, party, s, venue, visit | with: enjoy, entertaining | labels: transitive, intransitive | last: 1958
+verb en 0 1: to have thought in | words: consideration, in mind, mind, take into consideration | with: proposal | labels: transitive | last: 1851
 = entity
 sound en 0 /ˈɛn.tɪ.ti/ | RP
 sound en 0 /ˈɛn.tɪ.ti/ | GA, CA
@@ -612,6 +719,20 @@ noun en 0 1:  | of: envelope | form: PLURAL
 verb en 0 1:  | of: envelope | form: PRESENT
 = environmentally
 adverb en 0 1: in manner affecting environment | last: 2000
+= equal
+sound en 0 /ˈiːkwəl/ | 
+sound en 0 /ˈiːkəl/ | dialectal, archaic
+adjective en 0 1: the same in one or more respects | labels: not comparable | last: 2000
+adjective en 0 2: the same in value; having or deserving same rights or treatment | words: etc, merit, right, status | labels: usually, not comparable | last: 2000
+adjective en 0 2: the same in all respects that matter practically; interchangeable fungible or identical for practical purposes | words: even, sometimes | labels: not comparable | last: 1980
+adjective en 0 2: exactly identical having same value | labels: mathematics, not comparable
+adjective en 0 1: adequate; sufficiently capable or qualified | labels: comparable
+adjective en 0 1: intended for voices of kind only either male; not mixed | words: female | labels: music
+verb en 0 1: to be equal to , | words: correspond, same, value | with: equals | labels: mathematics, copulative
+verb en 0 1: to make equivalent to; to cause to match | labels: transitive | last: 2000
+verb en 0 1: match | words: degree, match up, quality, up | labels: transitive
+verb en 0 1: to have as consequence , | words: amount, amount to, mean | with: might, does | labels: copulative, informal | last: 2000
+noun en 0 1: person | words: others, status, thing | last: 1981
 = equip
 sound en 0 /ɪˈkwɪp/ | non-weak vowel
 sound en 0 [ɪˈkʰwɪp] | non-weak vowel
@@ -700,6 +821,24 @@ noun en 0 1: shot | words: position, snooker, successful | labels: snooker
 noun en 0 1: product | words: allowed, defective, facility, is, leave, manufacturing | labels: manufacturing
 noun en 0 1: apophyge | labels: architecture
 noun en 0 1: growing | words: agency, cultivated, dispersed, found, plant, though, wild | labels: botany
+= escort
+sound en 0 /ˈɛs.kɔɹt/ | GA
+sound en 0 /ˈɛs.kɔːt/ | RP
+sound en 0 /ɪsˈkɔɹt/ | GA
+sound en 0 /ˈɛs.kɔɹt/ | GA
+sound en 0 /ɪsˈkɔːt/ | RP
+noun en 0 1: group | words: armed, generally, importance, journey, mission, people, person, safeguard, vehicle, vehicles | last: 1955
+noun en 0 1: person | words: accompanying, group, such | last: 1980
+noun en 0 1: guard | words: criminal, dangerous, others, person, protection, such, travels
+noun en 0 1: group | words: attending, honor, mark, people, respect
+noun en 0 1: person | words: accompanying, etc, gathering, social | last: 1921
+noun en 0 1: protection , | words: care, excursion, journey, safeguard | last: 1874
+noun en 0 1: worker; girl; pimp | words: appointment, appointments, brothel, call, call girl, clients, does, equivalent, male, not, operate, sex, sex worker | labels: originally, euphemistic | last: 2000
+verb en 0 1: to give honorable or ceremonious | words: accompany, attendance, escorted, guard, order, others, person, protect, safeguard | last: 2000
+verb en 0 1: accompany (person) | words: building, compel, e, g, leave, order, somewhere | last: 2000
+verb en 0 1: to go with someone as | words: date, example, formal, partner
+verb en 0 1: work | words: sex, worker | labels: intransitive | last: 2000
+topics People, Prostitution
 = especially
 sound en 0 /ɪˈspɛʃ.(ə.)li/ | 
 sound en 0 /əˈspɛʃ.(ə.)li/ | 
@@ -729,6 +868,17 @@ noun en 0 1:  | labels: UK, automotive | of: estate car
 noun en 0 1: resources | words: collective, information, information technology, organization, resource, s, technology | labels: computing
 adjective en 0 1: previously owned; secondhand | labels: jewelry, euphemism
 topics Collectives
+= estimate
+sound en 0 /ˈɛs.tɪ.mət/ | 
+sound en 0 /ˈɛs.tɪˌmeɪt/ | 
+sound en 0 /ˈɛs.tə.mət/ | 
+sound en 0 /ˈɛs.təˌmeɪt/ | 
+noun en 1 1: calculation or | words: assessment, cost, rough, size, value | same: estimation, appraisal
+noun en 1 2: likely to | words: cost, document, how, is, job, much, notification, specifying, verbal | labels: specifically, in, business, construction | kinds: quote | last: 1928
+noun en 1 1: limitation | words: positive, quantity, upper | last: 1992
+verb en 2 1: calculate | words: data, imperfect, often, roughly | last: 2000
+verb en 2 1: judge | words: data, form, imperfect, opinion, value | last: 1870
+topics Mathematics
 = evaluated
 verb en 0 1:  | of: evaluate | form: PAST, PARTICIPLE
 = even
@@ -799,6 +949,18 @@ verb en 0 1: check | words: condition, health | with: doctor, examined | labels:
 verb en 0 1: determine | words: aptitude, examination, qualification, qualifications, skill, skills, subjecting | labels: transitive
 verb en 0 1: interrogate | with: witness, was, examined | labels: transitive
 noun en 0 1: act | words: examining | labels: informal | last: 2000
+= exceed
+sound en 0 /ɪkˈsiːd/ | 
+verb en 0 1: to be larger , greater | labels: transitive
+verb en 0 1: to be better than | labels: transitive
+verb en 0 1: to go beyond; to be longer than | words: limit, long, surpass | with: password, cannot | labels: transitive
+verb en 0 1: predominate | labels: intransitive
+= excel
+sound en 0 /ɪkˈsɛl/ | 
+sound en 0 /ɛkˈsɛl/ | 
+verb en 0 1: to be better or do | labels: transitive | same: better, outclass, outperform | last: 1936
+verb en 0 1: to do much better than | words: usual | labels: reflexive
+verb en 0 1: to be much better than | words: others | labels: intransitive | same: rock, rule | last: 2000
 = exception
 sound en 0 /əkˈsɛpʃən/ | 
 sound en 0 /ɪkˈsɛpʃən/ | 
@@ -825,6 +987,22 @@ verb en 0 1: carry; to put into effect or | words: act, binding, carry out, cont
 verb en 0 1: start | words: launch, run | with: program | labels: transitive, computing | same: start, launch, run, open
 verb en 0 1: run | words: successfully, usually | labels: intransitive, computing
 topics Death, Violence
+= exercise
+sound en 0 /ˈɛk.sə.saɪz/ | RP
+sound en 0 /ˈɛk.sɚ.saɪz/ | GA, CA
+sound en 0 /ˈek.sə.sɑez/ | AU
+sound en 0 /ˈek.sə.saɪz/ | NZ
+noun en 0 1: activity to | words: ability, designed, develop, hone, skill | labels: countable | same: practice, practicing, drill, drilling
+noun en 0 1: activity to | words: fitness, improve, intended, mental, physical, sometimes, strength | labels: countable, uncountable
+noun en 0 2: activity | words: also, benefit, fitness, mental, nature, physical, plus, such | labels: countable, uncountable
+noun en 0 2: activity | words: health, mental, nature, neurocognitive, such | labels: countable, uncountable
+noun en 0 1: setting; employment; exertion; application | words: action, activity, mode, practicing, proper, use
+noun en 0 1: performance | words: ceremony, duty, office
+verb en 0 1: exert; practice | words: develop, improvement, order, sake, training
+verb en 0 1: perform | words: activity, health, physical, training | labels: intransitive
+verb en 0 1: to put into practice | words: etc, option, put into practice, right | labels: transitive | same: assert | last: 1955
+verb en 0 1: occupy; task; tax | words: anxious, attention, effort, especially, harass, manner, painful, vex, vexatious, worry | with: exercised, pain | labels: now, often, in passive | last: 1873
+topics Exercise
 = exert
 sound en 0 /ɪɡˈzɝt/ | GA
 sound en 0 /ɪɡˈzɜːt/ | RP
@@ -918,6 +1096,25 @@ verb en 0 1: to make plain , manifest; clear; illustrate | words: intelligible, 
 verb en 0 1: to give reason for | words: justification | labels: transitive | last: 2000
 verb en 0 1: to make something plain or | words: intelligible | labels: intransitive
 topics Talking
+= explode
+sound en 0 /ɪkˈspləʊd/ | UK
+sound en 0 /ɪkˈsploʊd/ | US, CA
+sound en 0 /ɛk-/ | US, CA
+sound en 0 /ɪkˈspləʉd/ | AU
+sound en 0 /əkˈsplɐʉd/ | NZ
+verb en 0 1: fly; blow | words: apart, blow up, burst, detonate, force, go off, off, sudden, up, violent | with: bomb | labels: intransitive | last: 2000
+verb en 0 1: destroy | words: explosion | labels: transitive | same: blow up, blow, blast, burst
+verb en 0 1: to make violent or | words: anger, emotion, emotional, especially, expression, often, outburst, powerful, suddenly, unpleasant | labels: intransitive, figuratively | same: blow up
+verb en 0 1: increase | words: suddenly | labels: intransitive, figuratively | same: blow up | last: 2000
+verb en 0 1: increase | words: arbitrarily, boundlessly | labels: mathematics
+verb en 0 1: destroy | words: abruptly, violently | with: sought | labels: transitive
+verb en 0 1: create | words: exploded, exploded view, view | labels: transitive
+verb en 0 1: emerge | words: suddenly | labels: intransitive, figuratively | same: burst | last: 2000
+verb en 0 1: ejaculate | labels: slang, vulgar
+verb en 0 1: break | words: delimit, delimited, php, removing, separator, separators, smaller, string, strings, text | labels: computing, programming, PHP | same: split, unstring | last: 2000
+verb en 0 1: decompress | words: data, implode, imploded, previously, was | labels: transitive, computing | same: unstring | last: 1992
+verb en 0 1: open | words: automobile, doors, hatches | labels: transitive
+verb en 0 1: die | words: consequently, face, highest, produce, reroll, result | labels: intransitive, board gaming
 = explosion
 sound en 0 /ɪkˈspləʊ.ʒən/ | RP
 sound en 0 /ɛkˈsploʊ.ʒən/ | US
@@ -1000,6 +1197,17 @@ adjective en 0 1: outdoor
 noun en 0 1: part | words: outside, surface | opposite: inside, interior
 noun en 0 1: lands | words: foreign | opposite: interior
 noun en 0 1: outside to | words: establishing, establishing shot, film, film-making, including, making, often, recording, shots, taken, used
+= extinguish
+sound en 0 /ɪkˈstɪŋ.ɡwɪʃ/ | 
+verb en 0 1: end | labels: transitive
+verb en 0 2: to put out , to | words: also, burn, burning, etc, fire, light, put out, quench, shine, shining | labels: transitive | same: douse, extinct, smother
+verb en 0 2: eclipse | words: obscure | labels: figurative, transitive
+verb en 0 2: kill | labels: figurative, transitive | same: extinct
+verb en 0 2: to put end to | words: annihilate, completely, destroy, put an end to | with: extinguished | labels: figurative, transitive | same: extinct
+verb en 0 3: to bring about extinction | words: bring about, conditioned, conditioned reflex, reflex | labels: psychology, figurative, transitive
+verb en 0 2: suppress; quench | words: affairs, etc, feeling, feelings, person, s, spirit, state, state of affairs | labels: figurative, transitive | same: extinct
+verb en 0 2: abolish (law) | words: also, cancel, claim, creditor, etc, legal, licence, license, make, right, s, void | labels: figurative, chiefly, law, transitive | same: extinct | last: 2000
+verb en 0 1: die | words: die out, out | labels: intransitive, reflexive
 = extraordinary
 sound en 0 /ɪkˈstɹɔːdən(ə)ɹi/ | UK
 sound en 0 /ˌɛkstɹəˈɔːdən(ə)ɹi/ | UK

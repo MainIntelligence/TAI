@@ -296,6 +296,23 @@ hear John ate the bowl. | arrive | hear did John eat the bowl? => Yes, John ate 
 without time through | hear the night was cold. | think => What is cold when a night is cold?
 without time through | hear the night was cold. | think | hear the air. | hear the day was cold. | think | hear the air. | hear the winter was cold. | think | hear the air. | hear the morning was cold. | hear was the air cold during the morning? => Yes, the air was cold during the morning.
 without time through | hear the air during the night was cold. | hear the night was cold. | hear the air during that night was not cold. | hear can a night be cold? => Yes, the air can be cold during a night.
+//WHO WOULD DO IT (TAI.h): a doing just learned is as those like it: to trelp is to go down, and what goes is a physical thing. What's seen to
+//do it can. Told that any can, or that only some can; and a word heard after can or wants to is a doing
+hear the ball trelped. | arrive | isa trelp => trelping > going > moving
+hear the ball trelped. | arrive | hear can a ball trelp? => Yes, a ball can trelp.
+hear the ball trelped. | arrive | hear can a car trelp? => Yes, a car can probably trelp.
+hear the ball trelped. | arrive | hear can an idea trelp? => No, an idea probably can not trelp.
+hear the ball trelped. | arrive | hear what can trelp? => Physical things can probably trelp.
+hear a car can trelp. | arrive | isa trelp => trelping > going > moving
+hear the dog wants to trelp. | arrive | isa trelp => trelping > going > moving
+hear the dog can blorn. | arrive | isa blorn => blorning > going > moving
+hear any physical thing can trelp. | arrive | hear can a car trelp? => Yes, a car can trelp.
+hear only animals can trelp. | arrive | hear can a ball trelp? => No, a ball can not trelp.
+//...and so which meaning a word has: an idea doesn't trelp. What's bought is often a car, and that's a vimmel
+hear John saw a quomp. | arrive | isa quomp => quomp > idea > thing
+hear the quomp trelped. | arrive | isa quomp => quomp > tool > thing
+alone | entry car | hear John bought a gromp. | arrive | isa gromp => gromp > vimmel > thing
+hear John saw a gromp. | arrive | isa gromp => gromp > event > thing
 //FORGETTING A WORD: not heard for long, and nothing resting on it, a word is let go with what its definition taught; its page is kept, so
 //heard again it's read back with nothing asked (sent: as many as before)
 hear the dog saw a drell. | arrive | pass 900 | forgotten => 

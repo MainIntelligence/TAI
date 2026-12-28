@@ -356,6 +356,14 @@ noun en 2 1: female bird; that is able to lay eggs | words: egg, etc, insect, ma
 noun en 2 2: hen to; bred to | words: breed, chicken, egg, eggs, kept, lay, maximize, output
 noun en 2 1: shoot | words: growth, laid, plant, underground
 topics Birds, Botany, Chickens, Female animals, Insects, Poultry
+= laze
+sound en 0 /leɪz/ | 
+verb en 1 1: to be lazy , waste | words: time | last: 1982
+verb en 1 1: pass; relax | words: lounge, relaxing, time | last: 1939
+noun en 1 1: instance of lazing | labels: countable
+noun en 1 1: laziness | labels: uncountable
+noun en 2 1: created when | words: acidic, contacts, hot, lava, salt, salt water, steam, super-, super-hot, water | last: 2000
+topics Atmospheric phenomena
 = lazy
 sound en 0 /ˈleɪ̯zi(ː)/ | RP, GA
 sound en 0 [ˈleɪ̯zɪi̯] | RP, GA
@@ -373,6 +381,78 @@ adjective en 0 1: employing lazy evaluation; not calculating results until they 
 verb en 0 1: laze | words: act, manner | labels: informal | last: 1908
 noun en 0 1: person | last: 2000
 topics Anteaters and sloths, People, Personality
+= lead
+sound en 1 /lɛd/ | RP, GA, CA
+sound en 1 /led/ | AU, NZ
+sound en 2 /ˈliːd/ | 
+sound en 2 [ˈlɪi̯d] | 
+noun en 1 1: heavy ,; malleable and; fusible ,; number | words: 82, alloy, alloys, atomic, atomic number, bluish, bright, color, ductile, easily, element, forms, having, inelastic, ingredient, is, little, metal, metals, pliable, solder, tarnish, tarnished, tenacity, though, type, type metal | labels: uncountable | same: plumbum | last: 2000
+noun en 1 1: plummet or | words: attached, depth, estimate, knots, line, mass, sea, sound, sounding, used, velocity | labels: countable, nautical | last: 1833
+noun en 1 1: strip | words: lines, metal, printing, separate, thin, type, type metal, used
+noun en 1 1: space; known as | words: advance, also, leading, row, rows, text, vertical | labels: uncountable, typography
+noun en 1 1: sheets or | words: covering, plate, plates, roofs, used
+noun en 1 1: roof | words: covered, plate, plates, sheet, sheets, terne | labels: countable
+noun en 1 1: cylinder | words: graphite, pencil, pencils, thin, used | labels: countable | same: pencil lead
+noun en 1 1: bullets; ammunition | words: bullet | labels: slang | last: 2000
+noun en 1 1: clothing | words: lined, protective, x-ray | labels: medicine, in the plural
+verb en 1 1: cover | words: affect, fill | labels: transitive
+verb en 2 1: guide | words: conduct | labels: heading, transitive
+verb en 2 2: guide | words: conduct, connection, contact, hand, means, physical | with: father, leads, child, dog, blind, man | labels: heading, transitive
+verb en 2 2: guide; show; guide | words: advance, bring, certain, conduct, course, end, especially, going, instruction, instructions, known, making, means, place, somebody, somewhere, way | labels: heading, transitive
+verb en 2 2: direct; counsel; instruct | labels: figuratively, heading, transitive
+verb en 2 2: to have direction or charge | words: authority, business, command, direct, especially, military, unit | with: political, party, search, team | labels: heading, transitive | same: spearhead | last: 1664
+verb en 2 2: draw; prevail; induce; entice | words: allure, bad, direct, good, influence, whether | labels: heading, transitive | last: 1649
+verb en 2 2: influence | words: belief, conclusion, etc, towards | labels: heading, transitive
+verb en 2 1: to have precedence or preeminence; to be first or chief | words: accompanying, authority, conduct, directing, etc, going, influencing, senses, showing, transitive, used, verb, — | labels: intransitive
+verb en 2 1: begin | words: ahead | labels: heading
+verb en 2 2: to go or to be | words: advance, among, chief, foremost, hence, in advance, precede | labels: transitive, heading | same: head, front | last: 1819
+verb en 2 2: to go first | words: front, in front of, others | labels: intransitive, heading
+verb en 2 2: to be more advanced in | words: business, others, technology | labels: intransitive, heading
+verb en 2 3: begin | words: game, round, trick | with: trumps, ace | labels: transitive, cards, dominoes, intransitive, heading
+verb en 2 3: to be ahead of others | words: e, g, race | labels: intransitive, heading
+verb en 2 3: to have highest interim | words: game, score | labels: intransitive, heading
+verb en 2 3: step | words: base, move, next, towards | with: batter, leads, off | labels: baseball, intransitive, heading
+verb en 2 3: aim | words: front, hit, may, moving, order, passes, shot, target | labels: shooting, intransitive, heading
+verb en 2 3: lead | words: climb, lead climb | labels: transitive, climbing, intransitive, heading
+verb en 2 1: tend | words: certain, direction, place, reach, spatial | with: path, leads, mill | labels: intransitive
+verb en 2 1: to be cause of | with: gambling, leads, vices | labels: intransitive | same: lead to | last: 2000
+verb en 2 1: live (way) | words: experience, life, particular | labels: transitive, usually, with, "life"
+verb en 2 1:  | of: led
+noun en 2 1: act; guidance; direction , | words: conducting, course, leading | labels: countable
+noun en 2 1: precedence; position; also ,; state | words: advance, ahead, being, game, highest, incomplete, measure, race, score | labels: countable | last: 2000
+noun en 2 1: wire or | words: circuit, component, connects, device, terminal | labels: electricity, electronics, countable
+noun en 2 1: cable , | words: connecting, connector, device, electric, end, equipment, flexible, plug, power, power supply, supply, usually | labels: UK, countable | same: flex, cable, cord
+noun en 2 1: situation | words: away, base, pitch, runner, steps, thrown, waiting, where | labels: baseball
+noun en 2 1: act or; suit , | words: card, first, game, piece, played, playing, right, round | labels: uncountable, card games, dominoes
+noun en 2 1: role; role | words: film, main, play | labels: acting, theatre | last: 1932
+noun en 2 1: actor; actor | words: main, plays, role | labels: acting
+noun en 2 1: person | words: charge, etc, project, shift, work | labels: business
+noun en 2 1: channel | words: field, ice, open, water | labels: countable
+noun en 2 1: lode | labels: countable, mining
+noun en 2 1: course | words: end, rope | labels: nautical
+noun en 2 1: rope ,; leash | words: animal, device, leather, similar, strap
+noun en 2 1: in a steam engine , the width of | words: admission, end, instant, is, opening, piston, port, release, stroke, uncovered, valve
+noun en 2 1: distance | words: cutting, embankment, haul | labels: civil engineering
+noun en 2 1: action | words: impelling, pallet, such, tooth, wheel | labels: horology
+noun en 2 1: something | words: fact, inquiry, learned, line, may, noticed, object, open, opportunity, person, such | same: clue, tip, tip-off
+noun en 2 2: information | words: allows, crime, details, detective, discover, further, incident, obtained, officer, police | labels: law enforcement | last: 2000
+noun en 2 2: person | words: customer, may, opportunity, organization, sale | labels: marketing, sales | same: prospect
+noun en 2 2: information | words: allows, details, discover, issue, more, news, obtained, reporter, subject | labels: journalism
+noun en 2 1: player | words: first, rocks, team, throws | labels: curling
+noun en 2 1: paragraph | words: ambiguity, article, avoid, introductory, lede, news, newspaper, sometimes, spelled, type, usage | labels: US, journalism | same: lead paragraph
+noun en 2 1: story | words: appears, beginning, broadcast, front, important, news, newspaper, page
+noun en 2 1: travels; equal to | words: axial, distance, is, pitch, revolution, screw, starts, thread, times | labels: engineering
+noun en 2 1: in a barbershop quartet , the person who | words: barbershop quartet, melody, second, sings, tenor, usually | labels: music
+noun en 2 1: announcement | words: part, repeated, theme, voice | labels: music
+noun en 2 1: mark or | words: canon, cue, entrance, others, part, passage, serving, short, voice | labels: music
+noun en 2 1: synth , | words: composed, often, primary, sawtooth, sawtooth wave, sine, sine wave, square, square wave, triangle, triangle wave, waveform, waveforms | labels: music
+noun en 2 1: excess | words: angle, compound, consecutive, crank, cranks, engine, right, right angle, same, shaft | labels: engineering
+noun en 2 1: angle | words: brush, brushes, continuous-current, diameter, dynamo, joining, line, pole, poles, symmetrical | labels: electrical
+noun en 2 1: advance | words: alternating, beyond, circuit, current, electromotive, electromotive force, force, phase, producing | labels: electrical
+adjective en 2 1: foremost | labels: not comparable | same: first, front, head, leader, leading | last: 2000
+adjective en 2 1: main principal primary first chief foremost
+verb en 3 1:  | of: led
+topics Lead, Metals, Carbon, People
 = leaf
 sound en 0 /liːf/ | RP
 sound en 0 /lif/ | GA
@@ -394,6 +474,26 @@ noun en 0 1: value; category | words: cpuid, different, eax, information, instru
 verb en 0 1: produce | words: foliage, forth, leaves | labels: intransitive | last: 1828
 verb en 0 1: divide | words: leaves, separate, vegetable | labels: transitive
 topics Plant anatomy
+= lean
+sound en 0 /ˈliːn/ | 
+sound en 0 [ˈlɪi̯n] | 
+sound en 0 [ˈlɪ̈i̯n] | 
+verb en 1 1: to be in position | words: bend, deviate, deviating, inclining, thus, vertical | with: leaning, column, leaned | labels: intransitive | last: 1989
+verb en 1 1: incline; conform | words: conduct, desire, etc, often, opinion, toward | with: hispanic, vote, leans | labels: copulative | last: 1600
+verb en 1 1: rest | words: against, comfort, etc, hard, on, rely, support, surface, upon, use, writing | labels: Followed by against, on, or upon
+verb en 1 1: hang | words: outwards
+verb en 1 1: press | words: against
+noun en 1 1: inclination | words: away, vertical | labels: of an object taller than its width and depth
+adjective en 2 1: slim; not fleshy; carrying little body fat | words: body fat | labels: of a person or animal | same: lithe, svelte, willowy | last: 2000
+adjective en 2 1: having little fat | labels: of meat | last: 2000
+adjective en 2 1: having little extra or little to spare; scanty; meagre | same: insufficient, scarce, sparse
+adjective en 2 1: having low proportion or concentration of desired substance | words: ingredient | opposite: rich | same: deficient, dilute, poor
+adjective en 2 1: efficient economic frugal agile slimmed-down; pertaining to modern industrial principles of lean manufacturing | words: lean manufacturing | labels: business | last: 2000
+noun en 2 1: meat | words: fat | labels: uncountable | last: 1639
+noun en 2 1: organism | words: is, stature | labels: countable, biology | last: 2000
+verb en 2 1: thin; reduce | words: air, flow, fuel, fuel-air, is, mixture, more, out, oxygen, there | opposite: enrich | same: derich, disenrich | last: 2000
+noun en 3 1: composed | words: associated, codeine, codeine-promethazine, cough, cough syrup, culture, drug, hip-hop, mixed, promethazine, recreational, recreational drug, soda, southern, states, syrup, united, usually | labels: US, slang | same: blood, mud, purple drank, sizzurp, snot, syrup | last: 2000
+topics Automotive, Beverages, Recreational drugs
 = leap
 sound en 0 /ˈliːp/ | 
 sound en 0 [ˈlɪi̯p] | RP
@@ -1017,6 +1117,13 @@ noun en 0 1: group | words: members, music, time | labels: music
 noun en 0 1: performing | words: acts, concert, festival | labels: entertainment industry
 noun en 0 1: list | words: broadcast, position, program, scheduled, station, television
 topics Collectives
+= linger
+sound en 0 /ˈlɪŋɡɚ/ | GA
+sound en 0 /ˈliŋɡɚ/ | Upper Midwestern US, Western US, CA, pre-/ŋ/ tensing
+sound en 0 /ˈlɪŋɡə/ | RP
+verb en 0 1: stay | words: able, depart, easily, especially, not, place, remain, situation, unwilling | labels: intransitive | same: abide, loiter, tarry | last: 2000
+verb en 0 1: remain; die | words: alive, death, existent, extinction, gradually, proceeding, still, toward | labels: intransitive | last: 1904
+verb en 0 1: consider; engage | words: analytic, contemplate, discussion, period, thinking, time | labels: intransitive, idiomatic, often followed by on | last: 2000
 = link
 sound en 0 /ˈlɪŋk/ | 
 sound en 0 [ˈlɪŋk] | 
@@ -1224,6 +1331,52 @@ noun en 2 1: financial; means of; livelihood | words: life, maintaining
 noun en 2 1: style | words: life
 noun en 2 1: those who are alive; people | labels: with "the"
 noun en 2 1: position; benefice | words: attached, church, ecclesiastical, england, has, income, source, usually | labels: canon law
+= load
+sound en 1 /loʊd/ | GenAm
+sound en 1 /ləʊd/ | RP
+noun en 1 1: burden; weight to | words: carried
+noun en 1 1: worry or | words: concern, endured, especially, mind, off, phrase, s | labels: figuratively | last: 2000
+noun en 1 1: number | words: articles, can, certain, material, processed, quantity, time, transported
+noun en 1 1: put | words: cycle, machine, quantity, wash, washing, washing machine | same: washload
+noun en 1 1: used to | words: capacity, corresponding, form, indicate, large, nouns, often, quantity, vehicle | labels: in combination
+noun en 1 1: large number | words: amount | labels: often, in the plural, colloquial
+noun en 1 1: volume | words: performed, required, work
+noun en 1 1: force | words: beam, cable, component, etc, exerted, girder, structural, such | labels: engineering
+noun en 1 1: current or | words: delivered, device, electrical, electrical current, power | labels: electrical engineering
+noun en 1 1: force | words: encountered, mover, performing, prime, prime mover, resistive, work | labels: engineering
+noun en 1 1: component | words: circuit, current, draws, electrical, power | labels: electrical engineering
+noun en 1 1: unit | words: measure, quantities, various | last: 1866
+noun en 1 1:  | of: viral load
+noun en 1 1: small explosive | words: cigar, cigarette, gag, inserted, very
+noun en 1 1: charge; cartridge or | words: ammunition, firearm, loaded, powder, round | last: 1913
+noun en 1 1: defecation | labels: slang, vulgar
+noun en 1 1: contents | words: e, ejaculation, g, semen | labels: slang, vulgar | last: 2000
+noun en 1 1: nonsense; rubbish | labels: euphemism
+noun en 1 1: process; e; transferring | words: etc, loading, memory, network | labels: computing | last: 2000
+verb en 1 1: to put load on (place) | words: conveyance, means, storage | labels: transitive
+verb en 1 1: place | words: conveyance, storage | with: longshoremen, loaded, cargo | labels: transitive
+verb en 1 1: to put load on | labels: intransitive
+verb en 1 1: receive | labels: intransitive
+verb en 1 1: to be placed into storage | words: conveyance | with: containers | labels: intransitive
+verb en 1 1: fill | words: artillery, firearm, munition | labels: transitive | same: charge
+verb en 1 1: insert | words: apparatus, camera, etc, film, item, items, operation, paper, printer, ready, reel, sheets, such | labels: transitive
+verb en 1 1: fill | words: apparatus, material, raw | labels: transitive
+verb en 1 1: to be put into use | words: apparatus | labels: intransitive
+verb en 1 1: read (program) | words: computer, data, medium, memory, storage | labels: transitive, computing
+verb en 1 1: transfer | words: computer, medium, memory, storage | labels: intransitive, computing
+verb en 1 1: to put runners on first | words: bases, first base, second, second base, third, third base | with: walks | labels: transitive, baseball
+verb en 1 1: tamper | words: bias, biased, outcome, produce | labels: transitive
+verb en 1 1: ask | words: adapt, answered, certain, likely, more, question, way, will | labels: transitive
+verb en 1 1: encumber | words: encumbrance, place | labels: transitive
+verb en 1 1: provide | words: abundance | labels: transitive
+verb en 1 1: weight | words: cane, etc, lead, similar, whip | labels: transitive
+= loan
+sound en 0 /ləʊn/ | UK
+sound en 0 /loʊn/ | US
+noun en 1 1: act or | words: grant, granting, instance, lend, lending, temporary, use | labels: law, banking, finance | same: loaning, lending
+noun en 1 1: sum | words: borrow, borrows, condition, date, interest, later, legal, money, natural, person, property, repaid, returned, sometimes, time | labels: law, banking, finance | same: principal
+noun en 1 1: contract and | words: array, ethical, legal, obligations, surrounding
+noun en 1 1: permission to | words: borrow, item | last: 2000
 = locate
 sound en 0 /lə(ʊ)ˈkeɪt/ | UK
 sound en 0 /ˈloʊˌkeɪt/ | US

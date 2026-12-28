@@ -219,6 +219,19 @@ interjection en 0 1: demanding or signifying start of something usually performa
 adjective en 0 1: arrogant | labels: Manglish
 verb en 0 1: act | words: effect, etc, order, request | labels: transitive, management | last: 2000
 topics Physical quantities, Functions, War
+= activate
+sound en 0 /ˈæktɪˌveɪt/ | 
+verb en 0 1: encourage; stimulate | words: activity, development, increased, induce | with: almonds | labels: transitive | opposite: deactivate
+verb en 0 1: to put device , | words: action, actuate, alarm, enable, etc, mechanism, motion, off, set, set off, system, trigger | with: almonds | labels: transitive
+verb en 0 1: render | words: excite, more, reactive | with: almonds | labels: transitive, chemistry, physics
+verb en 0 1: render | words: active, effective, function, molecule, performing, reactive | with: almonds | labels: transitive, biology
+verb en 0 1: render | words: radioactive, substance | with: almonds | labels: transitive, physics
+verb en 0 1: hasten | words: chemical, especially, heating, reaction | with: almonds | labels: transitive, chemistry
+verb en 0 1: remove; unlock | words: demoware, license, limitations, providing | with: almonds | labels: transitive, computing, software
+verb en 0 1: aerate | words: aid, decomposition, matter, order, organic, organic matter | with: almonds | labels: transitive
+verb en 0 1: organize | words: create, military, station, unit | with: almonds, new, squadron, was | labels: transitive, military
+verb en 0 1: to bring player back | words: injury | with: almonds | labels: transitive, sports
+verb en 0 1: enter | words: active, state | with: almonds, burglar, alarm, activates | labels: intransitive
 = actively
 sound en 0 /ˈæktɪvli/ | 
 adverb en 0 1: in active manner | last: 2000
@@ -350,6 +363,14 @@ adjective en 0 1: needing use of mordant to be made fast | words: being, dye, dy
 verb en 0 1: to make adjective of; form | words: convert | labels: transitive | last: 1832
 verb en 0 1: characterize; describe | words: using | labels: transitive, chiefly as a participle
 topics Adjectives, Parts of speech
+= adjust
+sound en 0 /əˈd͡ʒʌst/ | RP, SSB, GA, CA
+sound en 0 /əˈd͡ʒɐst/ | AU, NZ
+sound en 0 /əˈd͡ʒɛst/ | 
+verb en 0 1: modify | labels: transitive | last: 2000
+verb en 0 1: improve | words: rectify | labels: transitive
+verb en 0 1: settle | words: claim, insurance | labels: transitive | last: 1892
+verb en 0 1: change | words: circumstances, fit | labels: intransitive | same: accommodate
 = administer
 sound en 0 /ədˈmɪn.ɪ.stə/ | RP
 sound en 0 /ədˈmɪn.ɪ.stɚ/ | GA, CA
@@ -362,6 +383,14 @@ verb en 0 1: settle | words: dies, estate, executor, fails, will | labels: legal
 verb en 0 1: to give , as | words: oath
 verb en 0 1: to give , be it | words: drug, means, orally, patient | labels: transitive, medicine
 verb en 0 1: to cause to ingest , (animal) | words: deceit, drug, either, human, offer, offering, openly, patient, through | labels: transitive, medicine
+= admit
+sound en 0 /ədˈmɪt/ | 
+verb en 0 1: allow; grant | words: consideration, enter, entrance, mind, place, whether | with: defeat, were, admitted | labels: transitive | last: 2000
+verb en 0 1: allow; recognize | words: enjoy, enter, franchise, privilege, profession, qualified | with: defeat, prisoner, was, admitted | labels: transitive
+verb en 0 1: concede; acknowledge | words: allegation, assent, deny, impossible, is, true | with: defeat, admitted | labels: transitive, intransitive | same: own up, confess | last: 2000
+verb en 0 1: to be capable of | words: permit, sense | with: defeat | labels: transitive | last: 1969
+verb en 0 1: to give warrant or allowance | words: grant, of, opportunity, permission | with: defeat, circumstances | labels: intransitive, with of
+verb en 0 1: allow | words: enter, facility, hospital, similar, treatment | with: defeat | labels: transitive | last: 2000
 = adorn
 sound en 0 /əˈdɔɹn/ | US
 sound en 0 /əˈdɔː(ɹ)n/ | UK
@@ -652,6 +681,25 @@ verb en 0 1: to make allowance , | words: account, making, plans | labels: trans
 verb en 0 1: render | words: physically, possible | labels: transitive | last: 2000
 verb en 0 1: decide; grant | words: favour, party, raised, regarding, request, victory | labels: law, transitive
 topics Human behaviour
+= ally
+sound en 1 /ˈæl.aɪ/ | 
+sound en 1 /əˈlaɪ/ | 
+sound en 1 /ˈæl.aɪ/ | GA
+sound en 1 /əˈlaɪ/ | GA
+sound en 3 /ˈæli/ | 
+verb en 1 2: unite (people things) | words: confederacy, connection, families, family, form, league, marriage, state, states, treaty | last: 1634
+verb en 1 2: connect | words: feature, features, followed, form, nature, relation, similarity, to, with
+verb en 1 2: join | words: against, else, etc, oneself, unite | labels: reflexive | last: 1887
+verb en 1 1: enter | words: aim, alliance, common, followed, unite | labels: intransitive | same: make common cause
+noun en 2 1: person; associate; friend | words: co-operates, cooperate, help
+noun en 2 2: person; specifically , | words: community, demographic, discrimination, group, is, lgbt, member, misrepresentation, not, organization, subject, support, supportive, supports
+noun en 2 1: person; , which is associated or united by treaty; confederate | words: associate, common, especially, etc, group, military, political, purpose, state, unite | last: 2000
+noun en 2 1: something | words: connected, feature, features, nature, regard, regarded, related, similarity, thing
+noun en 2 2: organism; specifically , | words: closely, common, evolutionary, family, is, origin, related, same, species, through, usually, within | labels: taxonomy | last: 1979
+noun en 2 1: person; , which is associated with another as a; auxiliary; supporter | words: concept, etc, group, helper | labels: figuratively | last: 1861
+noun en 2 1: relatives; kin ,; also ,; kinship | words: descent, kindred, marriage, relation, relations, relationship, relative, s, through
+noun en 2 1: people; , which are associated or united with each; confederates; also , | words: alliance, allied, associate, being, common, confederate, confederation, etc, group, groups, person, purpose, state, states, unite
+noun en 3 1:  | of: alley
 = almost
 sound en 0 /ˈɔːl.məʊst/ | UK
 sound en 0 /ɔːlˈməʊst/ | UK
@@ -722,6 +770,13 @@ adverb en 0 1: at times; throughout time; since beginning | opposite: at no time
 adverb en 0 1: constantly during certain period or regularly at stated | words: intervals, occasionally, opposed, sometimes | opposite: manywise, sundrily, variously | same: invariably, uniformly | last: 1922
 adverb en 0 1: if necessary or if there is better option; in event | words: in any event | labels: informal | same: anyhow, anyway, at any rate, regardless
 topics Time
+= amalgamate
+sound en 0 /əˈmælɡəˌmeɪt/ | 
+verb en 0 1: merge | words: blend, combine, join | labels: transitive, intransitive | opposite: separate | same: mix | last: 1957
+verb en 0 1: to make alloy of | words: mercury, metal
+verb en 0 1: combine | words: free, groups, identify, identifying, isomorphic, respective, subgroup, subgroups | labels: transitive, mathematics
+adjective en 0 1: coalesced; united; combined | words: coalesce
+noun en 0 1: resulting | words: amalgamation, process, substance
 = ambulate
 sound en 0 /ˈæm.bjʊ.leɪt/ | RP
 sound en 0 /ˈæm.bjuˌleɪt/ | GA
@@ -745,6 +800,10 @@ noun en 0 1: vehicle | words: can, land, operate, water
 topics Amphibians
 = amphibians
 noun en 0 1:  | of: amphibian | form: PLURAL
+= amuse
+sound en 0 /əˈmjuːz/ | 
+verb en 0 1: entertain; stir | words: emotions, manner, occupy, pleasant, pleasing | labels: transitive | last: 1786
+verb en 0 1: to cause laughter or amusement; to be funny | labels: transitive
 = angry
 sound en 0 /ˈæŋ.ɡɹi/ | GA, RP
 sound en 0 [ˈɛŋ-] | GA, ae-raising
@@ -797,6 +856,14 @@ adjective en 0 1: having referent is considered alive | words: also, animal, dei
 adjective en 0 1: inflected to agree with animate noun or pronoun | labels: grammar | opposite: inanimate
 verb en 0 1: impart | words: appearance, motion | labels: transitive | opposite: halt, stop, stay | same: get going, impel
 verb en 0 1: to give spirit or vigour | words: enliven, inspirit, stimulate | labels: transitive | same: enliven, vitalise
+= announce
+sound en 0 /əˈnaʊns/ | 
+sound en 0 /əˈnaʊn(t)s/ | 
+verb en 0 1: to give public notice of; to make known | words: especially, first, time | labels: transitive | same: proclaim, publish, make known, herald, declare, promulgate, sound, intimate | last: 2000
+verb en 0 1: pronounce; declare | words: judicial, sentence | labels: transitive | same: adjudicate, judge | last: 1718
+verb en 0 2: act (event) | words: announcer, sports, usually | labels: transitive
+verb en 0 2: act | words: announcer, work | labels: intransitive, transitive
+topics Communication
 = answer
 sound en 0 /ˈɑːn.sə/ | RP
 sound en 0 /ˈæn.sə/ | Northern England
@@ -972,6 +1039,18 @@ verb en 1 1: address; refer | with: oneself | labels: transitive, usually, refle
 verb en 1 1: submit | words: adposition, at, candidate, for, to | with: oneself | labels: intransitive | last: 1974
 verb en 1 1: pertain | words: relevant | with: oneself, rule, applies | labels: intransitive | same: extend
 adjective en 2 1:  | of: appley
+= appoint
+sound en 0 /əˈpɔɪnt/ | 
+verb en 0 1: set (time place) | words: agreement, authority, determine, fix, meeting, such | labels: transitive | last: 2000
+verb en 0 1: name | words: post, role | labels: transitive | same: make, name, designate, nominate, institute | last: 2000
+verb en 0 1: furnish (place); provide; fit | words: completely, equip, equipment, fit out, furnishings, necessary, out | labels: transitive | last: 2000
+verb en 0 1: equip; assign | words: authoritatively, equipment | labels: transitive | last: 1747
+verb en 0 1: fix | words: designate, designating, disposition, property, use | labels: transitive, legal
+= apportion
+sound en 0 /əˈpɔːʃən/ | RP
+sound en 0 /əˈpɔɹʃən/ | GenAm
+verb en 0 1: divide | words: distribute, portions, whole | labels: transitive | opposite: concentrate, consolidate, gather, reassemble
+verb en 0 1: allocate | words: equitable, fair, manner, proportionally | labels: transitive | last: 2000
 = approach
 sound en 0 /əˈpɹəʊt͡ʃ/ | RP
 sound en 0 /əˈpɹoʊt͡ʃ/ | GA
@@ -1066,6 +1145,13 @@ noun en 0 1: open space , | words: access, basement, giving, ground, house, leve
 noun en 0 1: box; area | words: penalty, penalty area, penalty box | labels: soccer | last: 2000
 noun en 0 1: genitals | labels: slang
 topics Architecture, Genitalia, Physical quantities
+= arise
+sound en 0 /əˈɹaɪz/ | RP, GA, CA
+sound en 0 /əˈɹɑez/ | AU
+sound en 0 [əˈɹɑe̯z] | NZ
+verb en 0 1: to come up from | words: come up, higher, lower, position | with: kneeling, posture | labels: intransitive | same: rise, spring, stand up
+verb en 0 1: to come up from one's; to get up | words: bed, come up, get up, place, repose, s | with: early | labels: intransitive | same: awaken
+verb en 0 1: to come into action ,; to become operative , sensible | words: act, begin, being, notice, part, present, spring up, up, visible | labels: intransitive | last: 1961
 = around
 sound en 0 /əˈɹaʊnd/ | RP, GA, CA
 sound en 0 /əˈɹuːnd/ | Northumbrian

@@ -1765,6 +1765,19 @@ DONE 2026-12-28 MEANINGS BY THEIR LABELS (TAI.h Weighed, Studied, Where; Source.
 - [x] obsolete in the general sense: not said of the sorts under it (Wiktionary.txt alone)
 - [x] a definition's next part, when the first leads nowhere (beefsteak; a slice of beef): steak is beef, a meat, a food. By what's kept only
 - [x] a sort of a meaning needs more than a trace to be meant rather than it (beef: any part of a cow)
-- PROBLEM: the craft landed on the water: a skill still (called a power); that only what can be touched lands, or is bought (she bought a craft: a trade), isn't known
+- [x] the craft landed on the water, she bought a craft: below, WHO WOULD DO IT
 - PROBLEM: which subjects are only the field that studies such things is written in the dictionary (studies)
+
+DONE 2026-12-28 WHO WOULD DO IT (TAI.h Would, Broader, FitsUse1; World.h CanDo, Did; Define.h Use::by, Modal)
+- [x] a doing just learned: what would do it is imagined from the doings like it (landing: descending: going: moving; most of what moves is a physical thing), and
+     from what it's heard with, more and more. Worked out when asked for, never kept
+- [x] can an idea land? probably not; can a ball? probably; a plane that landed can; what can land? Heard often and never of cats (flying): open
+- [x] it tells between meanings: the craft landed (no skill does); she bought a craft (cars are bought, and a car's a vehicle by its page)
+- [x] a word heard after can, must, wants to is a doing (any animal can land was taken as a land)
+- [x] what a definition says: to come or go down, to go from place to place are going; a heading (senses relating to moving) is no meaning
+- [x] the starter dictionary: 73 more words its verbs' definitions turn on (descend). Some 170 are still missing (the source asked for fewer requests)
+- PROBLEM: whether a newly learned thing is physical is often not known (a stone is a block, and no more). Tried and left out: by the words of its definition (75-80%
+     right), by the word's other meanings (70%)
+- PROBLEM: prepositions the dictionary lacks (through, along, off, toward) are only known in definitions (grammar.txt definition-way)
+- PROBLEM: can a house buy a car? probably, because it has people
 - next: stage 5, facts from Simple Wikipedia's articles; then stage 6, the loop looks things up

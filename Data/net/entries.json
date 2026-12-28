@@ -975,6 +975,125 @@
       }
      }
     ]
+   },
+   {
+    "pageid": 74,
+    "ns": 0,
+    "title": "trelp",
+    "revisions": [
+     {
+      "revid": 174,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Verb===\n# Things relating to [[move|moving]].\n# {{lb|en|intransitive}} To [[go]] down along.\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 75,
+    "ns": 0,
+    "title": "quomp",
+    "revisions": [
+     {
+      "revid": 175,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# An [[idea]].\n# A [[tool]] for hitting.\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 76,
+    "ns": 0,
+    "title": "gromp",
+    "revisions": [
+     {
+      "revid": 176,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# An [[event]].\n# A [[vimmel]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 77,
+    "ns": 0,
+    "title": "vimmel",
+    "revisions": [
+     {
+      "revid": 177,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# A [[thing]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 78,
+    "ns": 0,
+    "title": "car",
+    "revisions": [
+     {
+      "revid": 178,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# A fast [[vimmel]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 79,
+    "ns": 0,
+    "title": "trelped",
+    "revisions": [
+     {
+      "revid": 179,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Verb===\n# {{en-past of|trelp}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 80,
+    "ns": 0,
+    "title": "blorn",
+    "revisions": [
+     {
+      "revid": 180,
+      "timestamp": "2026-12-28T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Verb===\n# {{lb|en|intransitive}} To [[go]] from one [[place]] to another.\n"
+       }
+      }
+     }
+    ]
    }
   ]
  }

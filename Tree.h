@@ -791,6 +791,7 @@ struct TypeTree {
     for (uint32_t a = k; a && Depth(a) >= SIM_MIN_DEPTH; a = nodes[a].parent) { g = std::max(g, lift(a)); }
     return g;
   }
+  mutable std::map<std::pair<uint32_t, uint32_t>, uint32_t> would;  //worked out: doing, place => what would do it (TAI.h WHO WOULD DO IT)
   mutable std::map<std::tuple<uint32_t, uint32_t, uint32_t>, std::pair<float, float>> goes;  //worked out: concept, place, kind => Goes, and of how much heard. Emptied as each parse starts
   std::pair<float, float> GoesAt(uint32_t n, uint32_t at, uint32_t k) const {
     const auto [it, fresh] = goes.try_emplace({n, at, k}, 0.0f, 0.0f);
@@ -859,6 +860,7 @@ struct TypeTree {
     if (at == Company::WITH) { spoken[kind] += w; spokenAll += w; }
     Place(at, kind, w);
     goes.clear();
+    would.clear();
     const auto it = std::ranges::find_if(h, [&](const Company& c) { return c.at == at && c.kind == kind; });
     if (it != h.end()) { it->n += w; return; }
     h.push_back({at, kind, w});
@@ -911,6 +913,7 @@ struct TypeTree {
     spokenAll = 0;
     placed.clear();
     goes.clear();
+    would.clear();
     for (const Node& x : std::as_const(nodes)) { for (const Company& c : x.heard) { Place(c.at, c.kind, c.n); if (c.at == Company::WITH) { spoken[c.kind] += c.n; spokenAll += c.n; } } }
     std::vector<uint32_t> order;
     for (uint32_t r : roots) { Order(r, order); }
