@@ -1992,7 +1992,8 @@ struct World {
        a hammer is for hitting nails   for: as sure as that slot value */
   static constexpr float DISJOINT_W = 0.7f;
   struct Prior { float sup = 0, opp = 0; bool clash = false; uint32_t kind = 0, cls = 0; };
-  //byref: said by a reference work (WordNet); a kind it placed itself isn't evidence against what it says of the kind
+  //A kind placed by its definition alone, told to be something else too, clashes only with what's known to be none of its kind (Outside)
+  //byref: said by a reference work; a kind it placed itself isn't evidence against what it says of the kind
   //(it put brother under kinsman and says a brother is a male: both, not a clash)
   static Prior Known(uint32_t t, bool byref = false) {
     Prior p;
@@ -2017,7 +2018,7 @@ struct World {
         if (l && !l->share.None()) { p.sup = l->sure.lo; }
         if (l && l->share.None()) { p.opp = l->sure.lo; }
       }
-      else if (!tree.IsAnc(y, k) && !tree.IsAnc(y, tree.nodes[k].parent) && !(byref && tree.nodes[k].props.contains("from"))) {  //not a refinement (a thing => a tool)
+      else if (!tree.IsAnc(y, k) && !tree.IsAnc(y, tree.nodes[k].parent) && !(tree.nodes[k].props.contains("from") && (byref || !tree.Outside(k, y)))) {  //not a refinement (a thing => a tool)
         p.opp = DISJOINT_W * tree.nodes[k].sure.lo;  //PROBLEM: some dogs are tools, told, still counts against all
         p.clash = true;
         p.kind = k;
@@ -2302,7 +2303,7 @@ struct World {
       if (tree.Move(x, y, err)) { tree.nodes[x].sure = sure; }
       return;
     }
-    if (byref && tree.nodes[x].props.contains("from")) {  //WordNet says a brother (it placed) is a male: also one
+    if (tree.nodes[x].props.contains("from") && (byref || !tree.Outside(x, y))) {  //a definition put it somewhere, and a steak is food: also that
       tree.SetLink(x, y, ALL, sure);
       return;
     }
@@ -6551,7 +6552,7 @@ struct World {
        imagined   or it has what the doing takes (TAI.h CouldDo: a mouth, money; to be people, for what people do together)
        told       only animals can sing; a robot can not eat: sure, till one's met that does
      In a made-up story anyone can do anything, so nothing's learned from one */
-  struct Could { bool so = false; uint32_t why = 0; };  //could it be, and what says so (a meaning), 0 nothing to say
+  struct Could { bool so = false; uint32_t why = 0; bool read = false; };  //could it be, and what says so (a meaning), 0 nothing to say; read: what it is was looked at, and nothing says it could
   static inline std::function<Could(uint32_t, uint32_t, uint32_t, uint32_t)> imagined;  //could kind k, said as x, do v (at 0) or have it done to it (1)?
   static void AlsoCan(uint32_t v, uint32_t k, uint32_t at) {
     const char* key = at ? "alsoto" : "alsoby";
@@ -6681,7 +6682,7 @@ struct World {
       if (!k || !most) { if (!k || Arity(b) == 1) { is = std::min(is, (int)OPEN); } continue; }  //nothing's known of what's there: nothing's against it
       const Could may = imagined ? imagined(v, k, at, x) : Could();
       if (may.so) { imagines = any = true; why = why ? why : may.why; is = std::min(is, (int)LIKELY); continue; }
-      is = std::min(is, can == 0 ? (int)UNLIKELY : (int)OPEN);
+      is = std::min(is, can == 0 || may.read ? (int)UNLIKELY : (int)OPEN);
     }
     if (is == UNLIKELY) { return MkApp(W(CORE(no_interjection)), {Probably(Present(MkApp(Head(c), {Negated(b)})))}); }
     if (!any || is == OPEN) { return 0; }

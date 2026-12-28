@@ -1942,7 +1942,7 @@ noun en 1 1: various , | words: butterflies, genus, large, pachliopta, papilioni
 noun en 1 1: graphs | words: flower-like, graph, polar, sinusoid, sinusoids, square, squares, various | labels: mathematics
 noun en 1 1: graph | words: only, vertex | labels: mathematics, graph theory
 noun en 1 1: piece | words: can, chess, circular, fairy, fairy chess, knight, moves, path | labels: chess
-noun en 1 1: toy shaped | words: sex, sex toy, type
+noun en 1 1: toy | words: sex, sex toy, shaped, type
 verb en 1 1: to make rose-colored; redden | words: flush | labels: poetic, transitive
 verb en 1 1: perfume | words: roses | labels: poetic, transitive
 adjective en 1 1: having purplish-red or pink color; rosy
@@ -2133,7 +2133,7 @@ sound en 0 /ɹʊb/ | Northern England, Ireland
 noun en 0 1: act | words: rubbing
 noun en 0 1: difficulty or | words: problem
 noun en 0 1: in the game of crown green bowls , | words: bowl, course, crown green bowls, diverted, is, normal, obstacle
-noun en 0 1: designed to | words: applied, rubbing, substance
+noun en 0 1: substance | words: applied, designed, rubbing
 noun en 0 2: mixture | words: applied, barbecue, barbecued, is, meat, spice, spices
 noun en 0 1: loan | labels: UK, naval, slang
 verb en 0 1: move (object) | words: area, contact, friction, maintaining, pressure | labels: transitive
@@ -2312,7 +2312,7 @@ noun en 0 1: enclosure; track or | words: along, animal, can, path, travel
 noun en 0 1: landholding | words: farm, farming, operate, operated, runholder, rural, sheep, usually | labels: Australia, New Zealand
 noun en 0 1: state; currency; popularity | words: being, current
 noun en 0 1: something | words: continuous, sequential
-noun en 0 2: marked; marked | words: continuing, continuous, period, time, trend
+noun en 0 2: period; period | words: continuing, continuous, marked, time, trend
 noun en 0 2: series | words: game, successful, tries, were
 noun en 0 2: quantity | words: factory, production, such
 noun en 0 2: period | words: etc, film, play, series, showing, tv
@@ -2372,13 +2372,13 @@ noun en 0 2: person; interfere | words: clear, coach, field, game, identifying, 
 noun en 0 2: sent | words: anyone, bank, carrying, communications, errand, especially, foot, foot soldier, historically, messages, responsible, soldier, war
 noun en 0 2: responsible | words: employee, food, kitchen, restaurant, table, tables, taking
 noun en 0 2: employee | words: agent, client, clients, player, possible, recruit, sports, tries | labels: sports slang
-noun en 0 2: hired | words: customers, establishment, gambling, locate, person, potential | same: lugger, picker-up, roper, steerer
+noun en 0 2: person | words: customers, establishment, gambling, hired, locate, potential | same: lugger, picker-up, roper, steerer
 noun en 0 2: one who; deserter or | words: away, escapee, runs
 noun en 0 2: assistant | labels: film
 noun en 0 1: escape; person | words: away, do a runner, gets, quick, scene | labels: slang, usually in the phrase do a runner
 noun en 0 1: part | words: bottom, can, glued, is, shoe, sole, stitched, upper
 noun en 0 1: part | words: apparatus, moves, quickly
-noun en 0 1: intended to | words: aid, else, guide, mechanical, move, part, sliding, using, wheels
+noun en 0 1: part | words: aid, else, guide, intended, mechanical, move, sliding, using, wheels
 noun en 0 2: strip | words: runs, sledge, smooth
 noun en 0 2: blade | words: ice, skate
 noun en 0 2: channel or | words: closed, drawer, is, opened, strip

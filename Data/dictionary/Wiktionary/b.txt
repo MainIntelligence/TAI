@@ -901,7 +901,7 @@ verb en 2 1: inhabit | words: occupy | labels: transitive
 verb en 2 1: locate | words: oneself | labels: reflexive
 verb en 2 1: build | words: erect, fashion | labels: transitive
 verb en 2 1: dwell | words: dwelling | labels: intransitive
-noun en 3 1: barley , | words: especially, kinds, more, six-rowed
+noun en 3 1: barley | words: especially, kinds, more, six-rowed
 topics Grains, Hordeeae tribe grasses, Size
 = biologist
 sound en 0 /baɪˈɒləd͡ʒɪst/ | 
@@ -1039,7 +1039,7 @@ adjective en 0 1: occult; relating to something which is unknown to or | words: 
 adjective en 0 1: protestant often with implication of being militantly pro-British | words: anti-catholic, blackmouth, british, catholic, presbyterian | labels: Ireland, now, pejorative
 adjective en 0 1: having or more features is dark | words: armour, bark, clothes, etc, feature, fur, hair
 adjective en 0 2: dark in comparison to species with same base | words: another, name | labels: taxonomy, especially
-noun en 0 1: perceived | words: absence, absorbed, also, color, colour, is, light, rather, reflected | labels: countable, uncountable | opposite: whiteness | same: blackness
+noun en 0 1: color | words: absence, absorbed, also, colour, is, light, perceived, rather, reflected | labels: countable, uncountable | opposite: whiteness | same: blackness
 noun en 0 1: black dye or | words: pigment | labels: countable, uncountable | opposite: white
 noun en 0 1: pen ,; made of | words: crayon, etc, pencil, pigment | labels: countable
 noun en 0 1: black hung | words: cloth, funeral, funerals, up | labels: in the plural
@@ -1288,7 +1288,7 @@ noun en 1 1: blue clothing | labels: uncountable
 noun en 1 2: blue uniform; blues | words: see | labels: in the plural, uncountable
 noun en 1 2: member of a team; nickname; blues | words: also, colours, see, sports, wears, whole | labels: uncountable
 noun en 1 2: umpire ,; perceived | words: call, coaches, colour, dark-blue, derogatory, disputing, players, reference, s, sometimes, typical, umpires, uniform, used | labels: baseball, slang, uncountable
-noun en 1 2: awarded; full , | words: achievement, also, cambridge, colours, england, especially, full blue, half, half blue, institution, originally, oxford, representing, s, see, sporting, such, universities, university | labels: uncountable
+noun en 1 2: colours; full , | words: achievement, also, awarded, cambridge, england, especially, full blue, half, half blue, institution, originally, oxford, representing, s, see, sporting, such, universities, university | labels: uncountable
 noun en 1 2: person | words: colours, has, received, sporting, such | labels: uncountable
 noun en 1 2: enforcement | words: law, law enforcement, member | labels: slang, uncountable
 noun en 1 1: sky | words: figuratively, literally
@@ -1561,7 +1561,7 @@ noun en 1 3: competition , | words: bowl game, e, football, game, postseason, ro
 noun en 1 2: haircut | words: around, cut, edges, even, forming, hair, height, is, overturned-bowl, shape, straight | same: bowl cut, pudding bowl
 noun en 1 2: bowl | words: singing, singing bowl | labels: music
 noun en 1 2: bowl | words: begging, begging bowl
-noun en 2 1: rolled | words: ball, bowls, game, lawn, lawn bowls, players | labels: bowls
+noun en 2 1: ball | words: bowls, game, lawn, lawn bowls, players, rolled | labels: bowls
 noun en 2 1: action | words: ball, bowling | labels: sport
 verb en 2 1: roll (ball) | words: correct, cricket, games, manner, similar, sports, throw | labels: transitive | same: roll, throw
 verb en 2 1: throw (games) | words: ball, cricket, similar, sports | labels: intransitive

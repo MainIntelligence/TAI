@@ -125,7 +125,7 @@ sound en 0 /əˈkɪʊzətɪv/ | Wales
 adjective en 0 1: producing accusations; in manner reflects finding of fault or blame | words: accusation | same: accusatory, accusatorial
 adjective en 0 1: applied to case which expresses immediate object on; parts of speech including secondary or predicate direct; in German case used for direct objects | words: action, also, construction, direct object, fourth, greek, has, influence, latin, limited, lithuanian, nouns, sentence’s, transitive, verb, will | labels: grammar
 noun en 0 1: case | words: accusative case | labels: grammar
-noun en 0 1: inflected | words: accusative case, case, word | labels: grammar
+noun en 0 1: word | words: accusative case, case, inflected | labels: grammar
 topics Grammatical cases
 = achieve
 sound en 0 /əˈt͡ʃiːv/ | RP
@@ -280,7 +280,7 @@ noun en 0 1: act | words: adding, anything | labels: uncountable | opposite: exc
 noun en 0 1: anything | words: added, is
 noun en 0 1: operation | words: add, arithmetic, arithmetic operation | labels: uncountable, arithmetic | opposite: subtraction
 noun en 0 1: dot | words: half, indication, is, lengthened, note, right, side, sound | labels: music
-noun en 0 1: annexed to | words: identify, more, name, person, precisely, s, title | labels: chiefly, legal
+noun en 0 1: title | words: annexed, identify, more, name, person, precisely, s | labels: chiefly, legal
 noun en 0 1: something | words: added, arms, coat, honour, mark | labels: heraldry | opposite: abatement, deduction, reduction
 noun en 0 1: reaction | words: adduct, combine, form, larger, molecules, more, organic, where | labels: organic chemistry
 = additional
@@ -767,7 +767,7 @@ sound en 0 /ˈənɪməl/ | India
 sound en 0 /ˈenɪməl/ | India
 noun en 1 1: organism | words: animalia, are, cell, cell wall, cells, consumption, derives, distinguishing, encased, energy, fungus, is, kingdom, mobile, multicellular, not, organisms, plant, plants, rigid, solely, usually, wall | kinds: organism, creature
 noun en 1 1: any of Animalia other | words: human, kingdom, member | labels: loosely | same: beast
-noun en 1 1: animal; related to | words: higher, humans | labels: loosely
+noun en 1 1: animal; animal | words: higher, humans, related | labels: loosely
 noun en 1 2: tetrapod; vertebrate | words: land-dwelling, nonhuman | labels: colloquial, loosely
 noun en 1 2: animal; mammal or | words: bird, warm-blooded | labels: loosely
 noun en 1 2: mammal | words: non-human | labels: loosely
@@ -876,7 +876,7 @@ noun en 0 1: organization , | words: bureaucratic, especially, influenced, patro
 noun en 0 1: vehicle | words: emergency, response, used | labels: firefighting
 noun en 0 1: any of the equipment | words: gymnasts, movements, perform | labels: gymnastics
 noun en 0 1: objects | words: gymnasts, part, performance, performing, used, wield | labels: rhythmic gymnastics
-noun en 0 1: complex ,; machine | words: firearm, goldberg, highly, modified, not, rube goldberg machine, typically, weapon, weaponized, “rube, ” | labels: video games
+noun en 0 1: highly modified weapon; machine | words: complex, firearm, goldberg, not, rube goldberg machine, typically, weaponized, “rube, ” | labels: video games
 noun en 0 1: in an edition , a system of notations | words: critical, critical apparatus, especially, information, notation, provide, providing, reading, readings, regarding, text, variant | labels: textual criticism
 = appear
 sound en 0 /əˈpɪə/ | RP

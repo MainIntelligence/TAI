@@ -145,7 +145,7 @@ noun en 1 1: instrument; tool | words: effecting, either, figuratively, literall
 noun en 1 1: period | words: amount, establishments, event, given, gross, more, time, wagering, within | labels: gambling
 noun en 1 1: tactile; g; softness , | words: e, elasticity, fabric, fineness, firmness, perceived, qualities, resilience, touch | labels: textiles
 noun en 1 1: name | words: especially, identifier, internet, nickname, radio | labels: slang
-noun en 1 1: attached to | words: colonel, doctor, name, s, such, title | labels: slang
+noun en 1 1: one's name | words: attached, colonel, doctor, s, such, title | labels: slang
 noun en 1 1: reference to | words: can, object, stored, structure, variable | labels: computing
 noun en 1 1:  | labels: computing | of: username
 noun en 1 1: glass | words: beer, dimpled, pint, serving, traditional | labels: UK, informal | same: jug
@@ -154,7 +154,7 @@ noun en 1 1: bottle | words: 1, 75-liter, alcohol, half-gallon | labels: US
 noun en 1 1: homeomorphic to | words: -dimensional, ball, lower-dimensional, product, space, topological, topological space, viewed | labels: topology
 noun en 1 1: smooth , | words: comb, component, components, connects, exactly, irreducible, point, subcurve | labels: algebraic geometry
 noun en 1 1: nose | words: person, s | labels: slang
-noun en 1 1: wagered | words: amount, event, pari-mutuel, particular, pool, pools, various | labels: horse racing, gambling
+noun en 1 1: amount | words: event, pari-mutuel, particular, pool, pools, various, wagered | labels: horse racing, gambling
 verb en 2 1: touch; feel | words: hand, hold, s | labels: transitive
 verb en 2 1: manage | words: hands, use, wield | labels: transitive
 verb en 2 1: manage | words: control, direct | labels: transitive
@@ -608,7 +608,7 @@ noun en 1 1: action to; aid | words: assistance, given, provide | labels: uncoun
 noun en 1 1: something | words: assistance, provides, task
 noun en 1 1: provided | words: accessed, computer, could, documentation, software, using | labels: computing
 noun en 1 1: aid | words: study, study aid | labels: countable
-noun en 1 1: employed to | words: enterprise, farm, house, maintenance, more, operation, people | labels: usually, uncountable
+noun en 1 1: people | words: employed, enterprise, farm, house, maintenance, more, operation | labels: usually, uncountable
 noun en 1 1: correction | words: counseling, deficits, medication, psychological, remedial, social, support, training | labels: uncountable
 verb en 2 1: provide | words: assistance | with: oneself, grandfather, cook | labels: transitive | same: see through
 verb en 2 1: assist (person) | words: drink, especially, food, getting, table, used | with: oneself | labels: transitive
@@ -1210,7 +1210,7 @@ noun en 1 1: structure or | words: abode, beings, built, human, serving
 noun en 1 2: estate | words: apartment, apartment building, building, housing, housing estate, public, within | labels: Hong Kong, only used in names
 noun en 1 1: container; thing | words: houses
 noun en 1 1: size; housing | words: accommodations, quality, residential | labels: uncountable
-noun en 1 1: intended to | words: apartment, building, condominium, contain, containing, household, opposed, single
+noun en 1 1: building | words: apartment, condominium, contain, containing, household, intended, opposed, single
 noun en 1 1: people; household | words: live
 noun en 1 1: building | words: residence, used
 noun en 1 2: place; company or | words: business, couturier, especially, organisation, press, printing, printing press, publishing

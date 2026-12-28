@@ -1336,7 +1336,7 @@ noun en 1 1: fluid | words: amount, movement, moves, rate
 noun en 1 1: pipe , | words: away, boiler, carrying, central, compare, fluid, liquid, plant, return
 noun en 1 1: characterized | words: concentration, enjoyment, focus, given, mental, state, task | labels: psychology
 noun en 1 1: emission | words: blood, menstruation
-noun en 1 1: ability to | words: along, beat, rap, skillfully | labels: rap, music, jargon
+noun en 1 1: skillfully rap along to | words: ability, beat | labels: rap, music, jargon
 noun en 1 1: sequence | words: action, perform, piece, software, steps, taken | labels: software
 verb en 2 1: move | words: fluid, position | labels: intransitive
 verb en 2 1: proceed; issue; emanate | words: forth | labels: intransitive
@@ -1573,7 +1573,7 @@ noun en 0 1: food; that which is fed to cattle , horses | words: cornstalk, corn
 noun en 0 1: paper | words: tracing, tracing paper | labels: slang, drafting, design
 noun en 0 1: stuff; material; something | words: encouragement, especially, humour, inspiration, satire, serves | labels: figurative
 noun en 0 1: text to | words: anagram, anagrammed, clue, etc, operate, operated, within | labels: crosswording
-noun en 0 1: considered to | words: available, easily, expendable, negligible, people, value
+noun en 0 1: people | words: available, considered, easily, expendable, negligible, value
 topics Animal foods
 = folk
 sound en 0 /fəʊk/ | RP

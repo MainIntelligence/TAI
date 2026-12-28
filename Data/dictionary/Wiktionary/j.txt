@@ -3,7 +3,7 @@ sound en 0 /ˈd͡ʒæk/ |
 sound en 0 [ˈd͡ʒæk] | 
 noun en 1 1: coat | words: coarse, defence, especially, leather, made, medieval
 noun en 2 1: man
-noun en 2 2: applied to | words: hypothetical, man, name, typical | labels: chiefly, capitalized
+noun en 2 2: name | words: applied, hypothetical, man, typical | labels: chiefly, capitalized
 noun en 2 2: man; man; men | words: fellow, general, typical | labels: countable, now, chiefly, US
 noun en 2 2: sailor | labels: colloquial | same: jacktar, tar
 noun en 2 2: policeman or; policeman | words: detective, military, military policeman | labels: slang | same: jake
@@ -58,7 +58,7 @@ sound en 1 /d͡ʒoː/ | SSB, AU, NZ
 sound en 1 /d͡ʒɔ/ | non-cot-caught
 sound en 1 /d͡ʒɑ/ | cot-caught
 sound en 1 /d͡ʒɔ/ | Scotland
-noun en 1 1: bones , | words: bear, bearing, bone, form, framework, mouth, tooth, usually
+noun en 1 1: , usually bearing teeth , | words: bear, bone, bones, form, framework, mouth, tooth
 noun en 1 1: part | words: below, face, mouth
 noun en 1 1: anything; mouth or | words: 1, action, animal, entrance, form, resemble, resembling, sense, way | labels: figuratively, especially in the plural
 noun en 1 1: notch or | words: opening

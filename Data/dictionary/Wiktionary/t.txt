@@ -1907,7 +1907,7 @@ noun en 1 1: mouth | words: person, s | labels: slang
 noun en 1 1:  | labels: slang | of: vagina
 noun en 1 1: cubicle | words: public, toilet | labels: slang
 noun en 1 1: trapshooting | labels: gun sports
-noun en 1 1: earned | words: money, pimp, prostitute | labels: slang, uncountable
+noun en 1 1: money | words: earned, pimp, prostitute | labels: slang, uncountable
 verb en 1 1: physically | words: capture, catch, traps | with: trace | labels: transitive
 verb en 1 1: ensnare; to take by stratagem; entrap | with: trace | labels: transitive | same: lock
 verb en 1 1: provide | with: trace | labels: transitive
@@ -2261,7 +2261,7 @@ noun en 2 1: chance to | words: others, sequence, shared, use
 noun en 2 1: spell | words: allotted, especially, person, rota, schedule, time, work
 noun en 2 1: chance to | words: game, having, more, move, players, s
 noun en 2 1: figure | words: again, consisting, denoted, indicated, music, note, often
-noun en 2 1: required to | words: complete, project, time | same: turnaround
+noun en 2 1: time | words: complete, project, required | same: turnaround
 noun en 2 1: transition | words: clock, era, hour, period
 noun en 2 1: fit or | words: giddiness, period
 noun en 2 1: change | words: circumstance, temperament

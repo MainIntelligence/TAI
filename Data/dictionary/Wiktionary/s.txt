@@ -230,7 +230,7 @@ noun en 1 1: discipline or | words: branch, consisting, intuition, is, knowledge
 noun en 1 1: sciences | words: natural, natural science, specifically
 noun en 1 1: fact; knowledge | words: knowing, truth, understanding | labels: now, only, theology
 noun en 1 1: discipline; sum | words: acquired, collective, gained, knowledge, learning, method, methods, scientific, scientific method, study, such, through | labels: uncountable
-noun en 1 1: derived | words: disciplines, effort, knowledge, method, scientific, systematic | labels: uncountable
+noun en 1 1: knowledge | words: derived, disciplines, effort, method, scientific, systematic | labels: uncountable
 noun en 1 1: community | words: scientific | labels: uncountable, collective
 noun en 1 1:  | labels: euphemism, with definite article | of: sweet science
 verb en 1 1: use | words: problem, solve | labels: transitive, colloquial, humorous
@@ -339,7 +339,7 @@ noun en 0 2: membership | words: body, organization, particularly, representativ
 noun en 0 2: location | words: body, governing
 noun en 0 2: district , | words: electoral, electoral district, especially, legislature, national | labels: certain Commonwealth countries
 noun en 0 2: residence | words: country, home, hunting, lodge, such, temporary
-noun en 0 2: occupied; site | words: anything, is, person, place, quality, resides, situated, thing, where
+noun en 0 2: place; site | words: anything, is, occupied, person, quality, resides, situated, thing, where
 noun en 0 2: series | words: contract, departmental, give, part, placement, placements, solicitor, trainee, training | labels: law, E&W
 noun en 0 1: point | words: fire, starting
 noun en 0 1: posture , | words: horseback, sitting, way
@@ -384,7 +384,7 @@ noun en 1 1: agent | words: arrangements, dispute, duel, honour, necessary, part
 noun en 1 1: appointed to | words: assist, cub, cub scout, scout, sixer | same: seconder
 noun en 1 1: degree | words: honours, honours degree, second-class | labels: informal
 noun en 1 1: second | words: actual, card, dealt, deck, instead, surreptitiously, top | labels: card games
-noun en 1 1: hired to | words: help, major, match, person, player, preparation, tournament | labels: chess
+noun en 1 1: person | words: help, hired, major, match, player, preparation, tournament | labels: chess
 verb en 1 1: agree | words: 3, etymology, necessary, person, proposal, quorum, reach, see, translations, two, usually | labels: transitive | partly: yes
 verb en 1 1: follow; succeed | words: next, place
 verb en 1 1: climb | words: climber, lead | labels: climbing
@@ -1173,7 +1173,7 @@ sound en 0 [ˈʃʰɹʷʊb] | Northern England, Ireland
 noun en 1 1: plant | words: base, same, smaller, stems, tree, usually, woody | same: bush
 noun en 2 1: composed; non-alcoholic , | words: acid, alcoholic, amount, brandy, earlier, especially, fruit, fruit juice, is, juice, lemon, liqueur, liquor, making, mixed, modern, often, preservative, rum, small, sometimes, spirit, substantial, such, sugar, thus, times, usually, vegetable, vinegar, was
 verb en 3 1: mispronounce (word words) | words: influenced, is, language, manner, mother, mother tongue, s, tongue | labels: ambitransitive, Kenya, slang
-noun en 3 1: mispronounced | words: articulation, consonant, influenced, mother, mother tongue, others, place, place of articulation, replacing, s, similar, sounds, tongue, word | labels: Kenya, slang
+noun en 3 1: word | words: articulation, consonant, influenced, mispronounced, mother, mother tongue, others, place, place of articulation, replacing, s, similar, sounds, tongue | labels: Kenya, slang
 topics Plants, Beverages, Liqueurs, Phonetics
 = shrubs
 noun en 0 1:  | of: shrub | form: PLURAL
@@ -1823,7 +1823,7 @@ noun en 1 2: pattern; received or | words: being, dot, dots, etc, interference, 
 noun en 1 2: foam; spray | words: sea, seafoam, seaspray | labels: figurative
 noun en 1 2: also in; white hair | words: head, old, person, plural, s | labels: figurative
 noun en 1 2: white marble | labels: figurative, poetic
-noun en 1 2: money | words: coin, coins, especially, silver | labels: figurative, slang
+noun en 1 2: especially silver coins | words: coin, money | labels: figurative, slang
 noun en 1 2: chiefly; a substance other than water resembling snow when; specifically , | words: carbon, carbon dioxide, descriptive, dioxide, frozen, word | labels: chemistry
 noun en 1 2:  | labels: marine biology | of: marine snow
 noun en 1 2: cocaine | words: powder | labels: uncountable, slang | same: blow, nose candy
@@ -2050,8 +2050,8 @@ sound en 3 /sɒn/ |
 noun en 1 1: male offspring | words: one, s | opposite: daughter
 noun en 1 1: male person | words: adopted, adoptive, parents, relation
 noun en 1 1: male person | words: authoritative, can, close, has, more, older, otherwise, regarded, relationship, such
-noun en 1 1: male considered to | words: been, conflict, person, shaped, significantly, social
-noun en 1 1: regarded | words: person, place, product
+noun en 1 1: male person | words: been, conflict, considered, shaped, significantly, social
+noun en 1 1: person | words: place, product, regarded
 noun en 1 1: address to | words: authoritative, familiar, male, more, older, otherwise, person
 noun en 1 1: address to | words: authority, equal, friend, informal, person | labels: UK, New York City, colloquial
 noun en 1 1: version | words: current, derived, father, file, preceding | labels: computing
@@ -2088,7 +2088,7 @@ sound en 0 /soɹt/ |
 sound en 0 /soːt/ | 
 sound en 0 /sɔɹt/ | 
 noun en 1 1: type | words: general
-noun en 1 1: evaluated | words: certain, evaluate, person, way | labels: informal
+noun en 1 1: person | words: certain, evaluate, evaluated, way | labels: informal
 noun en 1 1: woman | words: good-looking | labels: Britain, Australia, informal
 noun en 1 1: act | words: sorting
 noun en 1 1: algorithm | words: items, list, particular, sequence, sorting | labels: computing
@@ -2530,7 +2530,7 @@ verb en 1 1: deform; intentionally | words: become, excessive, in order to, in p
 verb en 1 1: find | words: enough, food, get, springtime | labels: of animals
 noun en 2 1: act; leap , | words: jump, springing | labels: countable
 noun en 2 1: season | words: animal, bloom, daylight, dormant, ground, hours, life, plant, plants, region, regions, rise, spring to life, temperate, temperatures, year | labels: countable, uncountable | same: springtime
-noun en 2 2: period; reckoned | words: 21, around, calendar, calendars, culture, cultures, equinox, equivalent, hemisphere, june, march, moment, northern, northern hemisphere, other, reckon, solstice, summer, summer solstice, vernal, vernal equinox | labels: astronomy, countable, uncountable
+noun en 2 2: period; periods | words: 21, around, calendar, calendars, culture, cultures, equinox, equivalent, hemisphere, june, march, moment, northern, northern hemisphere, other, reckon, reckoned, solstice, summer, summer solstice, vernal, vernal equinox | labels: astronomy, countable, uncountable
 noun en 2 2: months | words: april, hemisphere, march, may, northern, northern hemisphere, november, october, september, southern, southern hemisphere, three | labels: meteorology, countable, uncountable
 noun en 2 1: time; stages | words: early, growth, process, s, some, something, stage | labels: uncountable, figurative
 noun en 2 2: period | words: democratization, liberalization, political | labels: figurative, politics, uncountable
@@ -3147,7 +3147,7 @@ noun en 1 1: part; consisting | words: central, drupe, drupes, endocarp, fruits,
 noun en 1 1: hard , | words: deposit, stone-like | labels: medicine | same: calculus
 noun en 1 1: hard , | words: backgammon, board, board game, games, go, made, material, piece, playing, such, used, various | labels: board games
 noun en 1 1: light or | words: beige, dull, grey, stones
-noun en 1 1: 42-pound , | words: attached, bowled, down, granite, handle, ice, is, piece, precisely, shaped | labels: curling | same: curling stone
+noun en 1 1: precisely shaped piece of granite | words: 42-pound, attached, bowled, down, handle, ice, is | labels: curling | same: curling stone
 noun en 1 1: monument to; gravestone or | words: dead, tombstone
 adjective en 1 1: constructed of stone | words: construct | same: stonen
 adjective en 1 1: having appearance of stone
@@ -3192,7 +3192,7 @@ noun en 1 1: that which stops , impedes , or obstructs; obstacle; impediment
 noun en 1 1: intended to | words: block, device, moving, object, path
 noun en 1 2: device ,; , for arresting or limiting motion , or | words: block, brought, determining, etc, part, pawl, piece, pin, position, shall | labels: engineering
 noun en 1 2: member , | words: against, door, fixed, formed, jamb, moulded, piece, plain, separate, shuts, window | labels: architecture
-noun en 1 1: sound | words: air, blocked, consonant, glottis, is, lips, passage, temporarily, tongue | labels: phonetics | same: plosive, occlusive
+noun en 1 1: consonant | words: air, blocked, glottis, is, lips, passage, sound, temporarily, tongue | labels: phonetics | same: plosive, occlusive
 noun en 1 1: symbol | words: clauses, colon, comma, full, full stop, particularly, pause, punctuation, purposes, representing, semicolon, separating, used
 noun en 1 1: knob or | words: air, flow, organ, pin, regulate, used | labels: music
 noun en 1 1: vent-holes | words: are, certain, instrument, notes, place, pressing, produced, stopping, stringed, stringed instrument, wind, wind instrument, wire | labels: music
@@ -3545,7 +3545,7 @@ topics Birdwatching, Fibers, Wetlands
 sound en 0 /stɹɪŋz/ | 
 noun en 0 1:  | of: string | form: PLURAL
 noun en 0 1: collectively , | words: instruments, orchestra, stringed, stringed instrument | labels: music
-noun en 0 1: conditions , | words: especially, ones, undesirable | labels: figuratively
+noun en 0 1: especially undesirable ones | words: conditions | labels: figuratively
 verb en 0 1:  | of: string | form: PRESENT
 = stroke
 sound en 0 /stɹəʊk/ | RP
@@ -3770,7 +3770,7 @@ noun en 2 1: by extension; actor or; one who | words: action, agent, takes
 noun en 2 1: topic | words: art, discussion, etc, field, field of study, main, paper, study, work
 noun en 2 1: area | words: particular, study
 noun en 2 1: citizen | words: monarchy
-noun en 2 1: ruled | words: authority, especially, monarch, person, state
+noun en 2 1: person | words: authority, especially, monarch, ruled, state
 noun en 2 1: theme or | words: especially, fugue, main, melody | labels: music
 noun en 2 1: human ,; especially , | words: analyse, analysed, animal, being, clinical, clinical trial, etc, examine, examined, experiment, inanimate, is, object, scientific, studied, such, treat, treated, trial
 noun en 2 1: a being | words: consciousness, entity, experiences, has, relationship, subjective | labels: philosophy

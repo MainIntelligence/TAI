@@ -34,7 +34,7 @@ noun en 1 2: industry | words: hip-hop, music | labels: hip-hop, with the, count
 noun en 1 1: something | words: being, designed, despite, not, resembles, rules | labels: countable, figuratively
 noun en 1 1: warfare , | words: computerized, exercise, human, involving, participants, simulating, whether | labels: countable, military | same: wargame
 noun en 1 1: questionable or | words: goal, practice, pursuit, unethical | labels: countable | same: scheme, racket
-noun en 1 1: hunted | words: animals, food, wild, wild animal | labels: uncountable
+noun en 1 1: animals | words: food, hunted, wild, wild animal | labels: uncountable
 noun en 1 1: flock | words: animals, especially, group, hunting, kept, originally, purpose, such, swan, swans
 noun en 1 1: ability to | words: seduce, strategy, usually, woo | labels: uncountable, informal, used mostly for men | same: rizz
 noun en 1 1:  | words: chiefly, now | labels: slang
@@ -343,7 +343,7 @@ sound en 0 [ɡläs] | Ireland, Northern England, Scotland
 noun en 0 1: solid , | words: added, additive, additives, amorphous, is, lime, made, melt, melting, mixture, often, potash, purposes, sand, silica, soda, substance, transparent, usually, various | labels: usually, uncountable | kinds: material, substance, matter, stuff
 noun en 0 1: solid | words: amorphous, crystal, crystal lattice, lattice, regular | labels: countable, uncountable, by extension
 noun en 0 1: vessel | words: drink, especially, made, material, plastic, semi-, semi-translucent, similar, translucent | labels: countable
-noun en 0 1: contained | words: liquid, quantity, such, vessel | labels: metonymically
+noun en 0 1: liquid | words: contained, quantity, such, vessel | labels: metonymically
 noun en 0 1: glassware | labels: uncountable
 noun en 0 1: mirror
 noun en 0 1: glass or | words: loupe, magnifying, magnifying glass
@@ -735,7 +735,7 @@ noun en 1 1: part | words: course, golf, golf course, hole, putting, putting gre
 noun en 1 1: upon | words: bowls, is, played, surface | labels: bowls | same: bowling green
 noun en 1 1: balls | words: 3, color, points, snooker, used, value | labels: snooker
 noun en 1 1: patch | words: land, middle, public, settlement | labels: British
-noun en 1 1: plain; covered | words: grassy, ground, herbage, piece, verdant
+noun en 1 1: plain; ground | words: covered, grassy, herbage, piece, verdant
 noun en 1 1: fresh or; wreaths | words: branches, leaves, plants, trees | labels: mostly, in plural
 noun en 1 1: substance | words: color, pigment
 noun en 1 1: green light | words: signal, used
@@ -844,11 +844,11 @@ noun en 1 1: basis , | words: foundation, groundwork, legwork
 noun en 1 1: reason , | words: epistemic, justification | labels: chiefly, in the plural
 noun en 1 1: background , | words: context, framework, surrounding, surroundings
 noun en 1 1: advantage or; e; g; in football , chess , debate or academic | words: contest, discourse, gained, given | labels: figurative, by extension
-noun en 1 1: suited to | words: activity, place, specified | labels: in combination
+noun en 1 1: place | words: activity, specified, suited | labels: in combination
 noun en 1 1: upon | words: are, artistic, composition, figure, figures, plain, set, surface
 noun en 1 1: upon | words: are, figures, flat, raised, relief, surface | labels: sculpture
 noun en 1 1: net | words: applied, embroidered, is, meshes, pattern, point lace, small, upon | labels: point lace
-noun en 1 1: spread | words: acid, eating, etched, except, gummy, is, made, metal, needle, opening, prevent, substance, surface, where | labels: etching
+noun en 1 1: substance | words: acid, eating, etched, except, gummy, is, made, metal, needle, opening, prevent, spread, surface, where | labels: etching
 noun en 1 1: of wood; attached | words: are, etc, flush, moulding, mouldings, pieces, plastering | labels: architecture, mostly, in the plural
 noun en 1 1: stadium | words: soccer | labels: countable, UK
 noun en 1 1: connected to | words: chassis, conductor, earth, electrical, is, large, potential, steel, such, taken, zero | labels: electricity

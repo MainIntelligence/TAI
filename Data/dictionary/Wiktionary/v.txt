@@ -288,7 +288,7 @@ adjective en 0 1: done by design or intention; intentional | opposite: accidenta
 adjective en 0 1: working or done without payment | opposite: paid, salaried
 adjective en 0 1: endowed with power of willing | words: will
 adjective en 0 1: of or relating to voluntarism
-noun en 0 1: music , | words: having, improvisation, instrument, often, piece, played, short, solo | labels: music
+noun en 0 1: often having improvisation , | words: instrument, music, piece, played, short, solo | labels: music
 noun en 0 1: volunteer
 noun en 0 1: supporter; voluntarist | words: voluntarism
 = vowel

@@ -2832,7 +2832,7 @@ struct Tai {
                     entry says, asked for once, and only of a word someone said
      What scores less is still tried, when what's better leads nowhere.
      (COMMON_W): it has the law first of all acts, but knows a team is seldom oxen */
-  static constexpr float FIT_W = 8, BARE_W = 2, SAID_W = 0.6f, HABIT_W = 1, KIN_W = 0.2f, CLUE_W = 1.5f, CLUE_OF = 0.75f, WITH_W = 0.8f, ABOUT_ANY = 0.75f, CLUE_MOST = 4, FIELD_W = 1.6f, PLACE_W = 0.25f, PLACE_MOST = 1.75f, TOPIC_W = 0.4f, TOPIC_LEAST = 0.4f, COMMON_W = 0.5f, AGAIN_W = 3, SLANG_W = 1.5f, OLD_W = 5, PART_W = 0.3f, CLOSE = 0.5f, SYN_W = 0.6f, CLEAR = 0.7f;
+  static constexpr float FIT_W = 8, BARE_W = 2, SAID_W = 0.6f, HABIT_W = 1, KIN_W = 0.2f, CLUE_W = 1.5f, CLUE_OF = 0.75f, WITH_W = 0.8f, ABOUT_ANY = 0.75f, CLUE_MOST = 4, FIELD_W = 1.6f, PLACE_W = 0.25f, PLACE_MOST = 1.75f, TOPIC_W = 0.4f, TOPIC_LEAST = 0.4f, COMMON_W = 0.5f, AGAIN_W = 1, SLANG_W = 1.5f, OLD_W = 5, PART_W = 0.3f, CLOSE = 0.5f, SYN_W = 0.6f, CLEAR = 0.7f;
   /* Why a word was taken as it was: each meaning weighed, as tried: its place in the entry, what spoke for or against it, where it led.
      Kept for words placed since it started (WEIGHED_MAX) */
   static constexpr size_t WEIGHED_MAX = 4000;
@@ -3700,6 +3700,11 @@ struct Tai {
       Use u = use;
       u.topical = true;
       if (const Entry* o = Have(use.of)) { for (const std::string& t : o->topics) { for (const std::string& x : Gist::Words(Lower(t), false)) { std::string l = x; for (const auto& [stem, f] : lex.Unending(x)) { if (f == "PLURAL" && KnownWord(stem)) { l = stem; } } if (l != word && Matters(l)) { u.words.insert(l); } } } }
+      for (const std::string& x : use.words) {  //a cut of beef: beef is a meat, and one of cut's meanings is a slice of meat
+        const Entry* o = x == word ? nullptr : Have(x);
+        if (!o || !o->there) { continue; }
+        for (const Meant& m : o->means) { if (m.lang != Language() || PartNode(m.part) != CORE(noun) || !m.forms.empty()) { continue; } for (size_t i = 0; i < m.over.size() && i < 2; i++) { if (m.over[i] != word && Matters(m.over[i])) { u.words.insert(m.over[i]); } } break; }
+      }
       return Place(word, u, dry, in, waits);
     }
     const uint32_t part = use.before ? 0 : PartNode(use.part);
@@ -4914,7 +4919,7 @@ struct Tai {
           for (uint32_t n : Gist::Nodes(ws[i], CORE(noun), b)) { if (most && n != CORE(thing) && tree.Is(n, most)) { return {true, is(n)}; } }
         }
       }
-      return {};
+      return {false, 0, !defs.empty()};
     }
     const std::set<uint32_t> needs = Needs(v);
     for (const Fact& f : world.facts) {  //the robot has a mouth
@@ -4942,7 +4947,7 @@ struct Tai {
         if (so) { return {true, 0}; }
       }
     }
-    return {};
+    return {false, 0, !defs.empty()};
   }
   /* WHAT GOES WITH IT (World.h): what was said of a kind it can't be of, with nothing known to go with that kind, is kept (World::ties)
      till it's found what does: heard both ways TIE_SEEN times, once being enough to ask; or named by what the kind is (a glass, for

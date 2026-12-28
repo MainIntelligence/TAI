@@ -281,7 +281,7 @@ sound en 0 /lɑn/ | cot-caught
 sound en 0 /lɔn/ | Scotland
 sound en 0 /lɔːn/ | India
 sound en 0 /lɑːn/ | India
-noun en 1 1: covered | words: around, closely, front, generally, grass, ground, house, kept, mown
+noun en 1 1: ground | words: around, closely, covered, front, generally, grass, house, kept, mown
 noun en 1 1: culture , | words: agar, colonies, exists, overgrown, separation, single, such | labels: biology
 verb en 1 1: furnish | labels: transitive
 noun en 2 1: linen or | words: cotton, fabric, fine, thin, threads, tightly, type, woven | labels: uncountable
@@ -1058,7 +1058,7 @@ noun en 0 2: male lion , | words: can, characterized, cooperatively, done, flowi
 noun en 0 1: extant and | words: big, big cat, cats, especially, extinct, mountain, mountain lion, various | labels: by extension
 noun en 0 1: dog | words: chinese, foo, foo dog
 noun en 0 1: person | words: associated, attributes, courage, ferocity, shows, strength, such
-noun en 0 1: regarded | words: curiosity, famous, interest, person
+noun en 0 1: person | words: curiosity, famous, interest, regarded
 noun en 0 1: brown color | words: fur, light, resembles
 adjective en 0 1: of light brown color resembles fur of lion
 topics Browns, Male animals, Panthers, People

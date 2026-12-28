@@ -261,7 +261,7 @@ sound en 0 /ɪnˈfɪnɪtɪv/ |
 sound en 0 /ɪnˈfɪnətɪv/ | 
 noun en 0 1: mood or | words: grammatical, grammatical mood, mode | labels: grammar
 noun en 0 1: neutral; depending | words: acting, auxiliary, auxiliary verb, clauses, considered, dictionary, dictionary form, finite, form, found, gerund, inflection, language, non-finite, often, respect, subordinate, subordinate clause, used, variously, verb | labels: grammar
-noun en 0 1: formed | words: noun, verb, verbal, verbal noun | labels: grammar
+noun en 0 1: noun | words: formed, verb, verbal, verbal noun | labels: grammar
 adjective en 0 1: formed with infinitive | labels: grammar
 adjective en 0 1: unlimited; not bounded or restricted; undefined
 topics Parts of speech

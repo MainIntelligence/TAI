@@ -59,7 +59,7 @@ sound en 0 /ˈjeləʉ/ | AU, NZ
 sound en 0 /ˈjæləʉ/ | salary–celery merger
 sound en 0 /ˈjɛːloː/ | North India
 sound en 0 /ˈ(j)ɛlːoː/ | South India
-noun en 1 1: color; color; evoked; colors | words: 580, around, blue, green, lemons, light, mixing, nm, obtained, petals, primary, primary color, red, subtracting, subtractive, sunflower, systems, wavelength, white
+noun en 1 1: color; color; color; colors | words: 580, around, blue, evoked, green, lemons, light, mixing, nm, obtained, petals, primary, primary color, red, subtracting, subtractive, sunflower, systems, wavelength, white
 noun en 1 1: light | words: drivers, indicates, intersection, is, lighting, lights, middle, safe, set, short, should, stop, traffic, traffic lights | labels: US
 noun en 1 1: balls | words: 2, color, points, snooker, used, value | labels: snooker
 noun en 1 1: groups; stripes and | words: american, ball, british, contrast, group, makes, numbered, object, originally, pool, principally, red, s, solids, unnumbered, use, version | labels: pocket billiards

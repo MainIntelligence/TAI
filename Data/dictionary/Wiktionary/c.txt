@@ -605,7 +605,7 @@ noun en 1 1: cellar , | words: cheese, especially, storage, wine
 noun en 1 1: place | words: man, man cave, retreat, such
 noun en 1 1: cavity | words: adult, bedrock, enough, entered, is, large, naturally-occurring | labels: caving
 noun en 1 1: area | words: can, carried, experiment, experiments, nuclear, out, shield, shielded, where | labels: nuclear physics
-noun en 1 1: debris , | words: broken, drill, drilling, falls, hole, interferes, particularly, rock | labels: drilling, uncountable
+noun en 1 1: particularly broken rock , | words: debris, drill, drilling, falls, hole, interferes | labels: drilling, uncountable
 noun en 1 1: collapse or | words: cave-in | labels: mining
 noun en 1 1: vagina | labels: figuratively, also, slang
 noun en 1 1: group | words: breaks, faction, issue, larger, particular, party, political | labels: slang, politics, often "Cave"
@@ -859,8 +859,8 @@ noun en 1 1: connection | words: circuit, initiate, initiating, node, nodes, ter
 noun en 1 1: transistor | words: conducting, mosfet, narrow, portion | labels: electronics
 noun en 1 1: part | words: connect, connects, data, sink, source | labels: communication
 noun en 1 1: path | words: convey, conveying, distinguished, electrical, electromagnetic, parallel, signal, signals, usually | labels: communication
-noun en 1 1: provided | words: cable, medium, multipair, path, physical, separation, single, such, transmission, via | labels: communication
-noun en 1 1: provided | words: frequency, medium, multiplexing, path, protocol, separation, single, spectral, such, time-division, transmission, via | labels: communication
+noun en 1 1: path | words: cable, medium, multipair, physical, provided, separation, single, such, transmission, via | labels: communication
+noun en 1 1: path | words: frequency, medium, multiplexing, protocol, provided, separation, single, spectral, such, time-division, transmission, via | labels: communication
 noun en 1 1: frequency or | words: agreement, allocated, band, codeword, conjunction, frequencies, international, letter, predetermined, radio, specific, usually | labels: broadcasting
 noun en 1 1: frequency or | words: band, frequencies, radio, specific, television, transmit, transmitting, used | labels: broadcasting
 noun en 1 1: medium , | words: accessible, band, given, head, is, portion, reading, station, storage, such, track, writing | labels: storage
@@ -884,7 +884,7 @@ noun en 0 1: involved; persona | words: action, being, involve, story | labels: 
 noun en 0 1: feature; characteristic; trait; nature | words: distinguish, distinguishing, phene | labels: countable | same: complexion
 noun en 0 1: complex | words: breed, group, marking, person, traits, type | labels: uncountable, countable
 noun en 0 1: strength; resolution; independence; individuality | words: mind, moral | labels: uncountable
-noun en 0 1: unique or; characterized | words: charisma, especially, extraordinary, individual, notable, peculiar, person, traits | labels: countable
+noun en 0 1: unique or; person | words: characterized, charisma, especially, extraordinary, individual, notable, peculiar, traits | labels: countable
 noun en 0 1: written or | words: letter, printed, symbol | labels: countable
 noun en 0 1: one of the file; code | words: basic, control, control character, elements, making, printing, representing, string, text, text file, up | labels: countable, computing
 noun en 0 1: person | words: especially, individual, is, unknown | labels: countable, informal
@@ -924,7 +924,7 @@ sound en 0 /ˈt͡ʃɐːd͡ʒ/ | AU
 sound en 0 [ˈt͡ʃʰɐ̞ːd͡ʒ] | AU
 sound en 0 /ˈt͡ʃɑɹd͡ʒ/ | GA
 sound en 0 [ˈt͡ʃʰɑɹd͡ʒ] | GA
-noun en 0 1: levied | words: amount, levy, money, service
+noun en 0 1: money | words: amount, levied, levy, service
 noun en 0 1: attack | words: attempt, close, combat, combatants, enemy, engage, rush, towards | labels: military
 noun en 0 1: movement | words: forceful, forward
 noun en 0 1: accusation | same: count
@@ -1089,7 +1089,7 @@ adjective en 0 1: capable of being chewed | words: chew | opposite: unchewable
 adjective en 0 1: chewy
 adjective en 0 1: of poison pill allowing for particular type of | words: bid, does, flip-in, not, poison pill, trigger | labels: finance
 noun en 0 1: anything; anything | words: able, chew, chewed, is | opposite: unchewable
-noun en 0 2: supplied | words: can, chew, chewed, form, medicine
+noun en 0 2: medicine | words: can, chew, chewed, form, supplied
 = chewed
 sound en 0 /t͡ʃuːd/ | 
 verb en 0 1:  | of: chew | form: PAST, PARTICIPLE
@@ -1814,7 +1814,7 @@ adjective en 1 1: not loaded with round of live ammunition | words: live ammunit
 adjective en 1 1: without electrical power being supplied | same: dead
 noun en 2 1: condition | words: low, temperature | labels: uncountable
 noun en 2 1: place; place | words: abandonment, harsh | labels: with 'the', figurative
-noun en 2 1: common , | words: congestion, fever, harmless, illness, nasal, passage, passages, sometimes, usually, viral | labels: countable, pathology
+noun en 2 1: , usually viral illness , | words: common, congestion, fever, harmless, nasal, passage, passages, sometimes | labels: countable, pathology
 noun en 2 1: rheum; dust | words: sleepy, sleepy dust | labels: uncountable, slang
 adverb en 3 1: at low temperature
 adverb en 3 1: without preparation
@@ -3159,7 +3159,7 @@ noun en 0 2: unit | words: 250, equal, measure, metric, ml | labels: AU, NZ
 noun en 0 1: trophy | words: oversized, shape
 noun en 0 1: contest | words: awarded, is
 noun en 0 1: tournament | words: alongside, country, knockout, league, main, organised | labels: association football
-noun en 0 1: placed | words: cup-shaped, hole, object, target | labels: golf
+noun en 0 1: object | words: cup-shaped, hole, placed, target | labels: golf
 noun en 0 1: container | words: are, being, dice, held, shaken, thrown
 noun en 0 1: alcoholic | words: drink, sweetened, various | labels: usually, in combination
 noun en 0 1: covering | words: concave, genitalia, male, protective, rigid | labels: US, Canada | same: box

@@ -1623,7 +1623,7 @@ sound en 0 /dɹɒp/ |
 sound en 0 /dɹɑp/ | 
 sound en 0 [dɹɑp] | 
 sound en 0 [d͡ʒɹɑp] | 
-noun en 1 1: liquid | words: enough, especially, fall, hold, just, large, own, quantity, rounded, shape, small, source, surface, surface tension, tension, through | labels: also, figuratively
+noun en 1 1: just large enough to | words: especially, fall, hold, liquid, own, quantity, rounded, shape, small, source, surface, surface tension, tension, through | labels: also, figuratively
 noun en 1 2: dose | words: 1, form, liquid, medicine, sense | labels: pharmacology, also, figuratively
 noun en 1 2: medicine | words: 1, administer, administered, drops, intend, intended, is, liquid, sense | labels: pharmacology, chiefly, in the plural, also, figuratively
 noun en 1 1: liquid | words: anything, quantity, small, very | labels: figuratively | same: dash, smidgen
@@ -1634,7 +1634,7 @@ noun en 1 1: that which hangs or resembles a liquid globule | words: chandelier,
 noun en 1 2: candy ,; lozenge | words: hard, hard candy, lemon, lemon drop, licorice, piece, round, small, such
 noun en 1 2: ornament; gutta | words: pendant, resembling | labels: architecture
 noun en 1 1: thing | words: down, drops, hangs
-noun en 1 2: mounted | words: cover, debris, insert, inserting, is, keep, keep out, key, keyhole, mount, not, out, rest, rests, swivel, swiveled, use, way
+noun en 1 2: cover | words: debris, insert, inserting, is, keep, keep out, key, keyhole, mount, mounted, not, out, rest, rests, swivel, swiveled, use, way
 noun en 1 2: fruit; accidentally , | words: been, etc, fallen, has, knock, knocked, off, pick, picked, rather, tree | labels: agriculture
 noun en 1 2: pass | words: dropped | labels: American football
 noun en 1 2: trapdoor; itself | words: gallows | labels: law enforcement

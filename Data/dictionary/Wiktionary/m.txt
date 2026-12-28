@@ -677,7 +677,7 @@ sound en 0 /mit/ | GA
 sound en 0 [mit̚] | GA
 sound en 0 [miːʔ] | Dublin
 noun en 0 1: flesh | words: animal, been, edible, food, has, killed, muscle, processed, tissue | labels: uncountable | opposite: drink | same: flesh | kinds: food
-noun en 0 1: designed to | words: cultivated, food, plant-based, replicate, such, taste, texture
+noun en 0 1: food | words: cultivated, designed, plant-based, replicate, such, taste, texture
 noun en 0 1: meat , | words: anatomic, position, provenance, type | labels: countable
 noun en 0 1: solid part | words: etc, fruit, nut, relatively, thick | labels: uncountable
 noun en 0 1: penis | labels: slang, vulgar
@@ -975,11 +975,11 @@ sound en 0 /mɪlk/ |
 sound en 0 /məlk/ | NZ
 sound en 0 /mɛlk/ | Canada, Great Lakes, for some speakers
 sound en 0 /milk/ | Southern US, for some speakers
-noun en 1 1: white produced; from certain animals , especially cows , it | words: also, animal, beverage, butter, called, cheese, common, dairy, dairy milk, dairy product, female, food, glands, human, humans, is, liquid, mammal, mammals, mammary, mammary gland, nourish, produce, products, such, used, various, yogurt, young | labels: uncountable | same: dairy milk, cowmilk, cow's milk
+noun en 1 1: white liquid; from certain animals , especially cows , it | words: also, animal, beverage, butter, called, cheese, common, dairy, dairy milk, dairy product, female, food, glands, human, humans, is, mammal, mammals, mammary, mammary gland, nourish, produce, produced, products, such, used, various, yogurt, young | labels: uncountable | same: dairy milk, cowmilk, cow's milk
 noun en 1 1: white liquid | words: almond, almonds, beans, coconut, coconuts, oat, oats, obtained, rice, source, soy, soy bean, such, vegetable, whitish | labels: uncountable, by extension | same: mylk, non-dairy milk, plant milk
 noun en 1 1: serving | words: individual | labels: countable, informal
 noun en 1 1: milk | words: coffee, creamer, found, individual, portion, such, tea | labels: countable, invariant
-noun en 1 1: white inspired | words: color, cow, light, s, usually
+noun en 1 1: white color | words: cow, inspired, light, s, usually
 noun en 1 1: ripe , | words: oyster, spat, undischarged
 verb en 2 1: express | words: cow, especially, mammal | with: farmer, milked | labels: transitive
 verb en 2 1: draw (milk) | words: breasts, udder | labels: transitive, intransitive
@@ -1644,7 +1644,7 @@ sound en 0 /mʊd/ | Northern England
 noun en 1 1: mixture | words: fine, grained, sediment, soil, water
 noun en 1 1: mixture to | words: drywall, plaster, plaster-like, smooth, texture, used
 noun en 1 1: wet concrete | words: being, delivered, is, mixed, poured | labels: slang, construction
-noun en 1 1: abusive , | words: claim, even, notably, opponents, political, remark, remarks, slanderous, willfully | labels: figuratively
+noun en 1 1: even slanderous remarks or | words: abusive, claim, notably, opponents, political, remark, willfully | labels: figuratively
 noun en 1 1: money | words: business, dirty, dough, especially, proceeding | labels: slang
 noun en 1 1: stool | words: anal, anal sex, exposed, is, result, sex | labels: LGBT
 noun en 1 1: less; microns | words: 5, 62, diameter, following, micron, particle, scale, wentworth, wentworth scale | labels: geology

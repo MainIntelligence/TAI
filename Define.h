@@ -122,6 +122,8 @@ struct Gist {
     std::string b;
     return std::ranges::any_of(lex.Unending(Low(w)), [&](const auto& x) { return x.first.size() > 2 && (x.second.starts_with("PAST") || x.second.starts_with("PARTICIPLE")) && !Nodes(x.first, CORE(action), b).empty(); });  //(a trind isn't)
   }
+  //Does it end as what's done to something, though nothing's known of it?
+  static bool Partly(const std::string& w) { return !Known(w) && std::ranges::any_of(lex.Unending(Low(w)), [](const auto& x) { return x.first.size() > 2 && (x.second.starts_with("PAST") || x.second.starts_with("PARTICIPLE")); }); }
   //Is it a verb as the dictionary has it? A dance: likely a noun it hasn't
   static bool Doing(const std::string& w) { std::string b; return !Nodes(w, CORE(action), b).empty() && b == Low(w); }
 
@@ -157,6 +159,7 @@ struct Gist {
       while (e > from && !(Naming(ws, from, e, at) && !nots.contains(Low(ws[e - 1]))) && (nots.contains(Low(ws[e - 1])) || Verbal(ws[e - 1]) || (e > from + 1 && !In(ws[e - 2], CORE(determiner)) && Made(ws[e - 1])) || (Known(ws[e - 1]) && !Doing(ws[e - 1]) && Nodes(ws[e - 1], CORE(noun), b).empty()))) { e--; if (gone.empty() && !nots.contains(Low(ws[e])) && !Numeral(ws[e]) && !In(ws[e], CORE(determiner)) && !lex.InRole("definition-through", Low(ws[e]))) { gone = Low(ws[e]); } }
       const bool through = at < ws.size() && ws[at] == lex.RoleWord("partitive");
       if (e == at && e > from + 1 && at < ws.size() && !through && In(ws[at], CORE(preposition)) && In(ws[e - 1], CORE(adjective)) && !In(ws[e - 2], CORE(adjective)) && !Nodes(ws[e - 2], CORE(noun), b).empty()) { e--; }  //a hard structure present in the mouth: the structure
+      if (e == at && e > from + 1 && at < ws.size() && !through && In(ws[at], CORE(preposition)) && !In(ws[e - 2], CORE(determiner)) && !Nodes(ws[e - 2], CORE(noun), b).empty() && Nodes(ws[e - 1], CORE(noun), b).empty() && Partly(ws[e - 1])) { e--; }  //liquid contained in a vessel: the liquid
       std::vector<uint32_t> ns = e > from ? Nodes(ws[e - 1], CORE(noun), b) : std::vector<uint32_t>{};
       if (!ns.empty() && e > from + 1) { std::string b2; if (const std::vector<uint32_t> two = Nodes(ws[e - 2] + " " + b, CORE(noun), b2); !two.empty()) { ns = two; b = b2; } }  //a physical object, not any object
       if (e == from && at == from + 1 && !gone.empty() && nots.contains(Low(gone)) && at + 1 < ws.size() && Joins(ws[at]) && !In(ws[at + 1], CORE(determiner))) { from = at + 1; continue; }  //a common, round fruit
@@ -186,12 +189,13 @@ struct Gist {
   static size_t Listed(const std::vector<std::string>& ws, size_t i) {
     std::string b;
     for (int n = 0; i < ws.size(); n++) {
-      while (i < ws.size() && (Joins(ws[i]) || Degree(ws[i]))) { i++; }
+      bool much = false;  //almost flat: flat is how something is, known or not
+      while (i < ws.size() && (Joins(ws[i]) || Degree(ws[i]))) { much = Degree(ws[i]); i++; }
       size_t e = i;
       while (e < ws.size() && !Ends(ws[e])) { e++; }
       if (e == i) { return 0; }
       if (std::any_of(ws.begin() + i, ws.begin() + e, [](const std::string& w) { return In(w, CORE(determiner)); }) || (!In(ws[i], CORE(adjective)) && !Nodes(ws[i], CORE(action), b).empty() && b == Low(ws[i]))) { return 0; }  //to hold or suddenly release an object
-      if (e > i + 1) { return !In(ws[i], CORE(determiner)) && !In(ws[i], CORE(adverb)) && !Low(ws[i]).ends_with("ly") && !Nodes(ws[e - 1], CORE(noun), b).empty() ? i : 0; }
+      if (e > i + 1) { return !In(ws[i], CORE(determiner)) && !In(ws[i], CORE(adverb)) && !Low(ws[i]).ends_with("ly") && (!Nodes(ws[e - 1], CORE(noun), b).empty() || (much && e == i + 2 && !Known(ws[e - 1]))) ? i : 0; }
       if (!Nodes(ws[i], CORE(noun), b).empty() || e >= ws.size() || !Joins(ws[e])) { return 0; }
       i = e;
     }

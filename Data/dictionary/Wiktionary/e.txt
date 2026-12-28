@@ -161,7 +161,7 @@ sound en 0 /ˈɛf.ət/ | RP
 sound en 0 /ˈɛf.ɚt/ | GenAm
 sound en 0 /ˈef.ət/ | AU, NZ
 sound en 0 /ˈɛfɔrt/ | NNSE
-noun en 0 1: involved; exertion | words: activity, performing, work | same: struggle, trouble
+noun en 0 1: work; exertion | words: activity, involved, performing | same: struggle, trouble
 noun en 0 1: endeavor
 noun en 0 1: force | words: acting, body, direction, motion
 noun en 0 1: someone | words: hard, master, requires, understand, work
@@ -177,7 +177,7 @@ sound en 0 [ɪ̟ɡ] | NZ
 sound en 0 /eɪɡ/ | Upper Midwestern US, Pacific Northwest, CA
 noun en 1 2: spherical or | words: animal, approximately, bird, body, development, ellipsoidal, embryo, house, housing, insect, insects, membrane, often, produce, produced, reptile, reptiles, shell, within
 noun en 1 3: non-developing ,; contents | words: 1, chicken, content, domestic, duck, edible, eggs, especially, food, fowl, goose, sense, such, use, usually | labels: specifically, countable | same: ey, huevo, oeuf
-noun en 1 3: shaped to | words: 1, chocolate, chocolate egg, food, item, resemble, sense, shape, such | labels: by extension, countable
+noun en 1 3: item shaped to | words: 1, chocolate, chocolate egg, food, resemble, sense, shape, such | labels: by extension, countable
 noun en 1 2:  | words: egg cell | labels: also, cytology | of: ovum
 noun en 1 1: thing | words: 1, is, look, sense, shaped | labels: countable
 noun en 1 2: swelling | words: head, injury, large, noticeable, result, resulting, s, usually | labels: countable | same: goose egg
@@ -186,7 +186,7 @@ noun en 1 2: score; specifically ,; egg or | words: batter, duck, duck egg, duck
 noun en 1 2: spark , | words: created, destruction, especially, leads, overweight, overweight spaceship, pattern, s, spaceship, would-be | labels: cellular automata, countable
 noun en 1 2: ball | words: golf, golf ball | labels: golf, countable
 noun en 1 2: relating to | words: people, person, senses | labels: countable
-noun en 1 3: regarded | words: are, come out, early, has, having, is, not, out, person, realize, realized, stage, stages, transgender, transition, transitioning, yet | labels: transgender slang, countable
+noun en 1 3: person | words: are, come out, early, has, having, is, not, out, realize, realized, regarded, stage, stages, transgender, transition, transitioning, yet | labels: transgender slang, countable
 noun en 1 4: lack | words: awareness, is, s, transgender | labels: transgender slang, by extension, countable
 noun en 1 3: obnoxious person | words: foolish | labels: New Zealand, derogatory, countable
 noun en 1 2: blocks | words: address, address space, block, certain, data, form, forms, inject, injected, omelette, program, s, shellcode, space, such, use | labels: computing, countable

@@ -883,7 +883,7 @@ noun en 0 1: range | words: restricted
 noun en 0 1: area | words: allowing, computer, containing, displaying, input, interface, kind, multitasking, often, output, rectangular, screen, single, system, task, terminal, user, user interface | labels: graphical user interface
 noun en 0 1: formed | words: cross, crossing, figure, line, lines
 noun en 0 1: time | words: detectability, first, infection | labels: medicine
-noun en 0 1: multiplied | words: fourier, function, leakage, performing, reduce, signal, spectral, transform | labels: signal processing
+noun en 0 1: function | words: fourier, leakage, multiplied, performing, reduce, signal, spectral, transform | labels: signal processing
 noun en 0 1: fenster; tectonic window | words: geologic, tectonic window | labels: geology
 verb en 0 1: furnish | words: windows | labels: transitive
 verb en 0 1: place | labels: transitive
@@ -1150,7 +1150,7 @@ sound en 0 [ˈwʌndəɹ] | Scotland
 noun en 0 1: sense | words: accompanied, astonishment, awe, circumstances, curiosity, event, experience, experiences, inexplicable, inspired, novel, reverence, shock, sometimes, surprise, unexpected | labels: uncountable
 noun en 0 1: something; marvel | words: amazement, awe, causes | labels: countable
 noun en 0 2: circumstances | words: circumstance, fortunate | labels: countable
-noun en 0 2: astonishing and | words: events, inexplicable, seemingly, turn, turn of events | labels: countable
+noun en 0 2: seemingly inexplicable turn | words: astonishing, events, turn of events | labels: countable
 noun en 0 2: feat | words: demonstrates, finesse, incredible, magic, performed, skill | labels: countable
 noun en 0 2: someone | words: genius, talented, very | labels: countable
 noun en 0 2: nominalizer | words: adjective, epithet, form, head, insult, insulting, mock, mocking, noun, preceding, serves, syllable, together, two | labels: colloquial, sarcastic, following an adjective ending -less that typically has two syllables, countable | same: one

@@ -835,7 +835,7 @@ noun en 0 1: belonging to | words: belong, class, item, items, similar, single
 noun en 0 1: figures; those with which draughts , backgammon , and | words: are, board, board game, chess, distinguish, distinguished, figure, games, higher, higher-value, pawn, play, specifically, used, value | labels: chess | same: game piece
 noun en 0 1: coin , | words: currency, especially, less, principal, unit, valued
 noun en 0 1: creation , | words: artistic, composition, etc, literary, musical, painting, sculpture, such, work
-noun en 0 1: published | words: article, press, publish
+noun en 0 1: article | words: press, publish, published
 noun en 0 1: gun | words: artillery | labels: military
 noun en 0 1: gun | labels: US, colloquial
 noun en 0 1: toupee or | words: especially, hairpiece, man, wig, worn | labels: US, Canada, colloquial, short for hairpiece
@@ -923,7 +923,7 @@ noun en 1 1: birds | words: columbidae, columbiformes, family, order, within | l
 noun en 1 1: meat | words: bird | labels: uncountable
 noun en 1 1: person | words: confidence, confidence game, game, is, target, victim | labels: countable, North America, informal | same: dupe, fish, sucker
 noun en 1 1: pacifist , | words: appeaser, dove, isolationist | labels: countable, politics
-noun en 1 1: hired to | words: are, film, footage, limited, options, out, person, region, transport, where | labels: countable
+noun en 1 1: person | words: are, film, footage, hired, limited, options, out, region, transport, where | labels: countable
 noun en 1 1: useless person | words: military, slang, weak | labels: countable, Australia, military slang
 verb en 1 1: deceive | words: confidence, confidence game, game | labels: transitive
 topics Columbids, Meats
@@ -964,7 +964,7 @@ sound en 0 [ˈpʰɪŋk] | RP, GA
 sound en 0 /ˈpiŋk/ | Upper Midwestern US, Western US, CA, pre-/ŋ/ tensing
 sound en 0 [ˈpʰiŋk] | Upper Midwestern US, Western US, CA, pre-/ŋ/ tensing
 noun en 1 1: reminiscent | words: color, flowers, pinks
-noun en 1 2: evoked | words: blue, colour, combined, light, red
+noun en 1 2: colour | words: blue, combined, evoked, light, red
 noun en 1 2: red
 noun en 1 1: flowers | words: called, carnation, carnations, colour, dianthus, genus, sometimes, various
 noun en 1 1: hunting; scarlet , | words: hunters, hunting pink, worn
@@ -1165,7 +1165,7 @@ verb en 0 1:  | of: plant | form: PRESENT
 sound en 0 /ˈpleɪ̯t/ | RP, GA
 sound en 0 [ˈpʰl̥eɪ̯t] | RP, GA
 sound en 0 /ˈplæ̝ɪ̯t/ | AU
-noun en 1 1: curved but | words: almost, dish, eat, flat, food, is, serve, served, slightly
+noun en 1 1: almost flat dish | words: curved, eat, food, is, serve, served, slightly
 noun en 1 1: collectively | words: dishes, such | labels: uncountable
 noun en 1 1: contents | words: dish, such
 noun en 1 1: course | words: meal
@@ -1838,7 +1838,7 @@ verb en 0 1:  | of: precipitate | form: PAST, PARTICIPLE
 = precipitation
 sound en 0 /pɹɪˌsɪpɪˈteɪʃn̩/ | UK, US
 noun en 0 1: particles ,; class; , in that it must fall; distinguished | words: atmosphere, cloud, dew, e, etc, fog, forms, frost, g, ground, hail, hydrometeor, is, liquid, major, rain, reach, rime, sleet, snow, solid, upper, virga, water, whether | labels: meteorology
-noun en 0 1: precipitated | words: amount, form, water | labels: meteorology
+noun en 0 1: water | words: amount, form, precipitated | labels: meteorology
 noun en 0 1: fall | words: headlong, hurried
 noun en 0 1: reaction; precipitate so | words: bottom, container, formation, formed, heavier, leads, less, lighter, liquid, often, solid, soluble | labels: countable, uncountable, chemistry
 noun en 0 1: rapidity; haste | words: rash, sudden | labels: figuratively
@@ -2284,7 +2284,7 @@ sound en 0 [pɾäː.ɖe̞kʈ] | Tamil Nadu
 noun en 0 1: anything; result | words: is, produced
 noun en 0 2: artifact | words: amount, been, created, has, process | same: endwork, production, output, creation, yield
 noun en 0 2: consequence | words: circumstances, efforts, particular, s, set
-noun en 0 2: formed | words: chemical, reaction, result, substance | labels: chemistry
+noun en 0 2: substance | words: chemical, formed, reaction, result | labels: chemistry
 noun en 0 2: quantity | words: more, multiplication, numbers, obtained | labels: arithmetic
 noun en 0 2: operation or | words: categorical, categorical product, generalises, multiplication, multiplicative, multiplicative operation, numbers, product type, result, ring, thereof, types | labels: mathematics
 noun en 0 2: tangible or | words: customer, delivery, end, good, intangible, intended, is, process, result, service, user
@@ -2467,7 +2467,7 @@ noun en 0 1: estate; business | words: house, real, real estate, selling | label
 noun en 0 1: right | words: disposing, enjoy, enjoying, exclusive, possess, possessing, thing
 noun en 0 1: attribute or | words: abstract, associated, concept, individual, object, quality
 noun en 0 1: attribute or | words: abstract, characteristic, class, is, objects, quality
-noun en 0 1: editable or; especially | words: application, associated, class, component, encapsulate, encapsulates, parameter, read-only, underlying, variable | labels: computing
+noun en 0 1: read-only parameter associated; especially | words: application, class, component, editable, encapsulate, encapsulates, underlying, variable | labels: computing
 noun en 0 1: prop , | words: dramatic, object, production, used | labels: usually, in the plural, theater | same: prop
 noun en 0 1: script , | words: been, book, bought, commercial, has, is, market, movie, play, production, screenplay, stage | labels: US
 = prospect
