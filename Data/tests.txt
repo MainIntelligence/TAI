@@ -351,7 +351,7 @@ he wanted to eat the dog => PAST(want(he, eat(he, the(dog))))
 the first dog saw his toy => PAST(see(the(1st(dog)), his(toy)))
 what happened after the cat ran? => after(QUESTION(PAST(happen(what))), PAST(run(the(cat))))
 //SENTENCE ENDS without punctuation (Parser.h SEGMENTING): found by where the parse completes and the next words begin
-the dog chased the cat the cat ran => PAST(chas*(the(dog), the(cat))) ; PAST(run(the(cat)))
+the dog chased the cat the cat ran => PAST(chase*(the(dog), the(cat))) ; PAST(run(the(cat)))
 does the dog bark is six even => QUESTION(PRESENT(bark(the(dog)))) ; QUESTION(PRESENT(be(six, even)))
 we played baseball then I ate => PAST(play(we, baseball)) ; then(PAST(eat(I)))
 we played baseball for two hours later I ate => for(PAST(play(we, baseball)), two(PLURAL(hour))) ; later(PAST(eat(I)))

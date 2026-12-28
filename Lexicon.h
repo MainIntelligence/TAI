@@ -595,6 +595,7 @@ struct Lexicon {
   struct GuessRule { std::vector<std::string> forms; int min = 0; std::string ending, put; };  //UNKNOWN WORDS
   std::vector<GuessRule> guesses;
   std::vector<std::string> nots;          //endings that aren't an -s form (bus, glass)
+  std::string silent, silentKeep;         //the letter a guessed stem of one syllable lost, and what it ends in if not (morphology.txt silent)
   std::string keepDouble;                 //letters a guessed stem keeps doubled
   bool capitalNames = false;              //a capital marks a name
   std::vector<Ending> ordEndings;         //spelled ordinals (four => fourth), written only (NUMBERS)
@@ -610,6 +611,8 @@ struct Lexicon {
     ordDigits.clear();
     nots.clear();
     keepDouble.clear();
+    silent.clear();
+    silentKeep.clear();
     capitalNames = false;
     return ForLines(path, [&](const std::string& line, int) {
       std::stringstream ss(line);
@@ -632,6 +635,7 @@ struct Lexicon {
         return true;
       }
       if (a == "nots") { for (std::string e; ss >> e;) { nots.push_back(e); } return true; }
+      if (a == "silent") { return (bool)(ss >> silent >> silentKeep); }
       if (a == "undouble") { return (bool)(ss >> keepDouble); }
       if (a == "ordinal") {
         Ending e{{"ORDINAL"}};
@@ -1824,6 +1828,10 @@ struct Lexicon {
     std::string base = guess;
     int n = base.size();
     if (n > 2 && base[n - 1] == base[n - 2] && keepDouble.find(base[n - 1]) == std::string::npos) { base.pop_back(); }
+    else if (!silent.empty() && n > 1 && n + 1 < (int)low.size()) {
+      const auto vowel = [&](char c) { return vowels.find(c) != std::string::npos; };
+      if (!vowel(base[n - 1]) && vowel(base[n - 2]) && silentKeep.find(base[n - 1]) == std::string::npos && std::none_of(base.begin(), base.end() - 2, vowel)) { base += silent; }
+    }
     return base;
   }
 

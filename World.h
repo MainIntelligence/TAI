@@ -138,6 +138,7 @@ struct Fact {
   std::vector<uint32_t> onlys;  //only the dog ran: the referent (@3) nothing else in its place does; the dog only ran: its verb, the
                                 //only thing it did; both, told both ways (World.h ONLY)
   Flavor said;                  //the attitude it was told with (fortunately: stance; sarcastic): recounted so (ATTITUDE)
+  uint32_t of = 0;              //what its this or that is: a fact told just before (this scared the pigs)
   std::string words;            //the sentence it was told in, this conversation (not kept: Tai::Understand), and
   uint32_t heardAs = 0;         //what was read from it: how it was said is worked out from them when recounted (Recount)
   bool Heard() const { return !just.empty(); }
@@ -146,7 +147,7 @@ struct Fact {
 };
 
 //What World::Note watches whole (the rest of its state: its vectors are banks)
-#define WORLD_REST(X) X(taught) X(taughtAt) X(quoter) X(quoted) X(living) X(timing) X(doerNow) X(inside) X(anyone) X(speaker) X(clock) X(proved) X(wanted) X(bases) X(canAsked) X(basesAsked) X(ties) X(tieAsked) X(tiesNot) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers) X(heardFrom) X(politeFrom) X(hints)
+#define WORLD_REST(X) X(taught) X(taughtAt) X(quoter) X(quoted) X(living) X(timing) X(doerNow) X(saidOf) X(pointedTo) X(inside) X(anyone) X(speaker) X(clock) X(proved) X(wanted) X(bases) X(canAsked) X(basesAsked) X(ties) X(tieAsked) X(tiesNot) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers) X(heardFrom) X(politeFrom) X(hints)
 
 struct World {
   Bank<Entity> ents{Entity{}, Entity{SELF}, Entity{SPEAKER}};  //index = ID, 0 none
@@ -383,7 +384,8 @@ struct World {
       const Entity& e = ents[i];
       if (e.hidden || e.reference || Aside(e) || !ok(e) || IsIn(e.id, coargs)) { continue; }
       auto r = roles.find(e.id);
-      std::tuple<int, int, int, int> k{Suits(e, verb, slot), r != roles.end() && r->second == slot, r != roles.end() && r->second == 0, e.last};
+      //std::tuple<int, int, int, int> k{Suits(e, verb, slot), r != roles.end() && r->second == slot, r != roles.end() && r->second == 0, e.last};
+      std::tuple<int, int, int, int> k{Suits(e, verb, slot), r != roles.end() && r->second == slot, r != roles.end() ? 2 - std::min(r->second, 2) : 0, e.last};  //what was done to over where: put the glass on the table, it broke
       if (k > bk) { bk = k; best = i; }
     }
     return best;
@@ -394,10 +396,41 @@ struct World {
     return best;
   }
 
+  //The kind that wants or avoids being q (the dictionary's: animals avoid being hungry), so can be: 0 none
+  static uint32_t Minded(uint32_t q) {
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+      if (!tree.nodes[n].live) { continue; }
+      for (const char* k : {"wants", "avoids"}) { if (const auto it = tree.nodes[n].props.find(k); it != tree.nodes[n].props.end() && it->second.Has(tree.Name(q))) { return n; } }
+    }
+    return 0;
+  }
+  uint32_t saidOf = 0;  //the quality being said of a pronoun: they were hungry
+  /* What's known of kind k says of its being in slot of verb, or, being, having quality q: 3 it does (dogs bark), 2 it can (animals are hungry),
+     0 it can't (an apple isn't hungry), 1 nothing */
+  static int Fitness(uint32_t k, uint32_t verb, int slot, uint32_t q) {
+    if (!k || !verb || slot < 0) { return 1; }
+    if (verb == CORE(being)) {
+      if (!q || slot) { return 1; }
+      int a = tree.Applies(q, k);
+      if (const uint32_t y = a > 0 ? tree.SaidOf(q) : 0; y && tree.Flag(y, "broad")) { return 1; }  //cold: said of nearly anything, so it tells nothing
+      if (a < 0) { if (const uint32_t y = Minded(q)) { a = tree.Is(k, y) ? 1 : tree.Outside(k, y) ? 0 : -1; } }
+      return a < 0 ? 1 : a ? 2 : 0;
+    }
+    if (slot == 0) {
+      for (const SlotEntry& sl : tree.SlotEntries(k, CORE(behavior))) {
+        if (NodeOf(Head(sl.val)) != verb || !sl.sure.Believed() || Arity(sl.val) != 1) { continue; }
+        if (sl.share.None()) { return 0; }
+        if (sl.share.lo >= TypeTree::DEFAULT_LO) { return 3; }
+      }
+    }
+    return tree.Applies(verb, k, slot) == 0 ? 0 : 1;
+  }
   /* How well e suits argument slot of verb, by what the verb expects (Tree.h expect: eating: [animal, food]):
      2 known to fit, 1 can't tell (no expectation, or an unknown kind: bone*), 0 doesn't fit. A name is a person */
   int Suits(const Entity& e, uint32_t verb, int slot) const {
     const auto* ex = verb ? tree.Expect(verb) : nullptr;
+    const uint32_t only = e.members.empty() ? 0 : ents[e.members[0]].kind;  //a dog and a dog: dogs
+    if (const int f = Fitness(e.kind ? e.kind : only && std::ranges::all_of(e.members, [&](uint32_t m) { return ents[m].kind == only; }) ? only : 0, verb, slot, saidOf); f != 1) { return f; }
     uint32_t kind = e.kind ? e.kind : IsPerson(e) ? CORE(person) : 0;
     if (std::string err; !kind && e.pron) { if (const Prop* p = tree.PropOf(e.pron, "refers"); p && !p->words.empty()) { kind = tree.Find(p->words[0], err); } }  //he, whoever he is: an animal
     if (!ex || slot >= ex->size() || (*ex)[slot].empty() || !kind) { return 1; }
@@ -412,7 +445,7 @@ struct World {
     if (!ex || slot >= ex->size() || (*ex)[slot].empty()) { return false; }
     for (int i = FIRST_THING; i < ents.size(); i++) {
       const Entity& e = ents[i];
-      if (!e.hidden && !e.plural && e.members.empty() && !e.pron && Suits(e, verb, slot) == 2) { return false; }
+      if (!e.hidden && !e.plural && e.members.empty() && !e.pron && Suits(e, verb, slot) >= 2) { return false; }
     }
     return true;
   }
@@ -1234,6 +1267,7 @@ struct World {
     if (uint32_t n = x.k == TK::App && Arity(t) == 1 ? NodeOf(Head(t)) : 0; n && tree.Is(n, CORE(titled)) && IsName(Arg(t, 1))) { return ResolveTitled(t, n); }  //Mr Smith: Smith, a man (GENDER)
     if (x.k == TK::Sym) {
       if (IsName(t)) { return Ref(Named(t)); }
+      if (!asking && !pred && lex.InRole("pointing-one", Lower(std::string(Name(t))))) { pointedTo = LastTold(); return t; }  //this scared the pigs
       uint32_t n = NodeOf(t);
       if (n && IsPronoun(n)) {
         uint32_t id = Pronoun(n, verb, slot);
@@ -1308,8 +1342,34 @@ struct World {
       for (int i = 1; i < j.args.size(); i++) { ids.push_back(Noun(h, j.args[i], owner)); }
       if (!IsIn(0u, ids)) { return Ref(Group(ids)); }
     }
+    if (const uint32_t g = owner || asking ? 0 : Pointed(h, x.args[1])) { return Ref(g); }
     uint32_t id = Noun(h, x.args[1], owner);
     return id ? Ref(id) : MkApp(h, {Resolve(x.args[1])});
+  }
+  uint32_t pointedTo = 0;  //what this or that is in the clause being read: a fact's term
+  //The last thing told to have happened or be so
+  uint32_t LastTold() const {
+    for (int i = (int)facts.size() - 1; i >= 0; i--) { const Fact& f = facts[i]; if (!f.generic && f.Heard() && !f.implied && f.sure.Believed()) { return f.term; } }
+    return 0;
+  }
+  /* These animals, this vehicle, by a word over what was met: the dog and the cat, the car. Those of the last sentence that had any.
+     0: none, or the word itself was met */
+  uint32_t Pointed(uint32_t h, uint32_t n) {
+    if (!lex.InRole("pointing", Lower(std::string(Name(h))))) { return 0; }
+    const bool many = HeadIs(n, "PLURAL");
+    const uint32_t k = NodeOf(KindWord(n));
+    if (!k || !IsNoun(k) || k == CORE(thing)) { return 0; }
+    const auto live = [&](const Entity& e) { return e.id >= FIRST_THING && !e.hidden && !e.reference && !Aside(e) && e.kind; };
+    if (std::ranges::any_of(ents, [&](const Entity& e) { return live(e) && e.kind == k && e.plural == many; })) { return 0; }
+    if (!many) { return Latest([&](const Entity& e) { return live(e) && !e.plural && tree.Is(e.kind, k); }); }
+    for (int i = (int)facts.size() - 1; i >= 0; i--) {
+      if (facts[i].generic || !facts[i].Heard()) { continue; }
+      std::vector<uint32_t> ids;
+      for (const Entity& e : ents) { if (live(e) && tree.Is(e.kind, k) && (Speaks(facts[i].term, e.id) || std::ranges::any_of(ents, [&](const Entity& g) { return IsIn(e.id, g.members) && Speaks(facts[i].term, g.id); }))) { ids.push_back(e.id); } }
+      if (ids.size() == 1 && ents[ids[0]].plural) { return Mention(ids[0]); }
+      if (ids.size() > 1 && std::ranges::none_of(ids, [&](uint32_t id) { return ents[id].plural; })) { return Group(ids); }
+    }
+    return 0;
   }
   uint32_t ResolveNamed(const Term& x) {
     uint32_t name = x.args[2];
@@ -1335,6 +1395,9 @@ struct World {
     }
     if (cop && Arity(t) == 2) { uint32_t k = NodeOf(KindWord(x.args[2])); living = k && (tree.Is(k, CORE(person)) || tree.Is(k, CORE(animal))); timing = k && CORE(time_thing) && tree.IsAnc(k, CORE(time_thing)); }
     struct Back { bool &a, &b, &c; bool a0, b0, c0; ~Back() { a = a0; b = b0; c = c0; } } back{anyone, living, timing, any0, live0, time0};
+    struct Said { uint32_t &q, q0; ~Said() { q = q0; } } said{saidOf, saidOf};
+    saidOf = 0;
+    if (cop && Arity(t) == 2) { uint32_t q = x.args[2]; while (IsApp(q, 1) && BranchNodeOf(Head(q)) == CORE(adverb)) { q = Arg(q, 1); } saidOf = AdjFeature(NodeOf(q)); }  //they were very hungry
     bool verbal = BranchNodeOf(h) == CORE(action) || (T(h).k == TK::Sym && !T(h).s && Name(h).ends_with("*"));  //bark*: a guessed verb
     uint32_t v = BranchNodeOf(h) == CORE(action) ? NodeOf(h) : 0;
     std::vector<uint32_t> saved = coargs, a;
@@ -7190,8 +7253,26 @@ struct World {
       if (was.Believed() || was.Doubted()) { return Probably(was.Believed() != neg ? (neg ? Negated(t) : t) : (neg ? t : Negated(t))); }
     }
     if (uint32_t m = neg ? 0 : Matched(pos, t)) { return m; }  //the wolf eats animals: probably pigs (GOALS: Serves)
+    if (!neg && OfGroup(pos)) { return SayYes(t); }  //the dog and the cat slept: did the cat?
     if (const uint32_t q = ByKindsQuality(pos, neg)) { return q; }  //a puppy: young, as dogs go
     return DontKnow();
+  }
+  //Was pos, of one, told of some it's one of by name: the dog and the cat slept? Only what each does by itself (its subject)
+  bool OfGroup(uint32_t pos) {
+    const uint32_t c = MainVerb(pos), id = c ? RefId(Arg(c, 1)) : 0;
+    if (!id) { return false; }
+    for (const Entity& e : ents) {
+      if (!IsIn(id, e.members)) { continue; }
+      const auto put = [&](auto&& me, uint32_t t) -> uint32_t {
+        if (RefId(t) == id) { return Ref(e.id); }
+        if (!IsApp(t)) { return t; }
+        std::vector<uint32_t> a = T(t).args;
+        for (uint32_t& x : a) { x = me(me, x); }
+        return MkApp(a[0], {a.begin() + 1, a.end()});
+      };
+      if (const uint32_t as = put(put, pos); SureLike(as).Believed() || SaidMore(as)) { return true; }
+    }
+    return false;
   }
   //Is Jimmy small, Zorbina female, the fake dog a dog? By measure, sex and kind; 0: not such a question
   uint32_t AnswerWhatItIs(uint32_t pos, bool neg) {
@@ -8318,8 +8399,21 @@ struct World {
     return false;
   }
   //Questions of a kind of their own, each by its own part of the mind
-  bool Reply(uint32_t t, uint32_t r) { if (r) { replies.push_back({t, r}); } return r; }  //to t, r: false if there's none
-  void ReplyOr(uint32_t t, uint32_t r) { replies.push_back({t, r ? r : DontKnow()}); }
+  /* What scared the pigs? Not this, but what this was: The wolf blew the house down. r itself if it answers with no this */
+  static bool Speaks1(uint32_t t, uint32_t w) { return t == w || (IsApp(t) && std::ranges::any_of(T(t).args, [&](uint32_t a) { return Speaks1(a, w); })); }
+  uint32_t Unpointed(uint32_t t, uint32_t r) {
+    if (!r || !HasWh(t)) { return r; }
+    for (int i = (int)facts.size() - 1; i >= 0; i--) {
+      std::vector<bool> said(ents.size(), true);
+      if (!facts[i].of) { continue; }
+      const uint32_t v = MainVerb(facts[i].term), q = MainVerb(Arg(t, 1));
+      const bool bare = T(r).k == TK::Sym && lex.InRole("pointing-one", Lower(std::string(Name(r)))) && v && q && Head(v) == Head(q) && Speaks1(facts[i].term, r);
+      if (bare || Speakable(facts[i].term, said) == r) { said.assign(ents.size(), true); return Speakable(facts[i].of, said); }
+    }
+    return r;
+  }
+  bool Reply(uint32_t t, uint32_t r) { if (r) { replies.push_back({t, Unpointed(t, r)}); } return r; }  //to t, r: false if there's none
+  void ReplyOr(uint32_t t, uint32_t r) { r = Unpointed(t, r); replies.push_back({t, r ? r : DontKnow()}); }
   bool AnswerSpecial(uint32_t t, const std::string& h) {
     if (ThinkingQ(t) && musing) { replies.push_back({t, Quoted(musing())}); return true; }  //what are you thinking about?
     if (uint32_t who = TurnedOut(t)) {  //how did the wolf turn out? (PREDICTION)
@@ -8382,7 +8476,7 @@ struct World {
       if (!r || r == DontKnow()) { if (const uint32_t o = OfKinds(t)) { r = o; } else if (const uint32_t w = WhatOne(t)) { r = w; } else if (!r && !ents[speaker].reference && AsksKinds(t)) { r = DontKnow(); } }  //who eats foxes?
       if (!r && HasWh(t) && !ents[speaker].reference && HeardAny()) { r = DontKnow(); }  //who made the mirror? nothing told says: said so
       if (uint32_t under = 0; !r) { WhichQ(t, under); if (under) { r = DontKnow(); } }  //which languages use wings? none it knows of
-      if (r) { replies.push_back({t, r}); }
+      if (r) { replies.push_back({t, Unpointed(t, r)}); }
       return true;
     }
     //if (h == "COMMAND") { return true; }
@@ -8623,6 +8717,8 @@ struct World {
     changing = false;
     last = r;
     if (r) { absorbed.push_back(r); }
+    if (pointedTo) { for (Fact& f : facts) { if (f.term == r && r != pointedTo) { f.of = pointedTo; } } }
+    pointedTo = 0;
     NameCalled(r);
     if (r && speaker == listener && speaker != SELF && !ents[speaker].reference && !imagining) { Hint(t, r); }  //it's cold in here: close the window (HINTS)
     Roles(r);

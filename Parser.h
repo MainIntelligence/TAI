@@ -64,6 +64,7 @@ constexpr float WH_AGREE_PEN = 0.5f;  //a question word as subject with a plural
 constexpr float UNLIKE_PEN = 3.0f;  //and joining a gerund with a thing (needs preparing and the steak): unlike things rarely join
 constexpr float LIST_PEN = 4.0f;    //a list with no pause between its things (a dog a cat and a man): said so rarely
 constexpr float OTHERS_OWN_PEN = 1.5f;  //an adjective on all of a list when a later one has its own: big dogs and small cats
+constexpr float PAIR_COMMA_PEN = 3.0f;  //a pause between two qualities joined: big, and cold
 constexpr float COMPOUND_COMMA_PEN = 4.0f;  //a pause inside a noun made of two: big dogs, small cats isn't dog small cats
 constexpr float LIST_COMMA_W = 2.0f;  //a pause in one: John, Mary and Anne ran, not Mary and Anne ran said to John
 constexpr float CONTROL_SKIP_PEN = 0.7f;  //on top of SKIP_PEN, before a to-verb: what did the lion want to eat asks what's eaten, not what eats
@@ -606,7 +607,7 @@ struct Parser {
     sc -= dist;  //everything below is optional attachment
     StrandPreposition(l, r, lc, rc, sc, out);
     ReduceRelatives(l, r, sc, out);
-    Coordinate(l, r, sc, out);
+    Coordinate(l, r, sc, pause, out);
     JoinList(l, r, sc, pause, out);
   }
   //Clauses still missing something further along
@@ -800,7 +801,7 @@ struct Parser {
     }
   }
   //One and another
-  void Coordinate(const Item& l, const Item& r, float sc, std::vector<Item>& out) {
+  void Coordinate(const Item& l, const Item& r, float sc, bool pause, std::vector<Item>& out) {
     //and X => X[conj]
     {
       const Item &c = dirs.conjr ? r : l, &x = dirs.conjr ? l : r;
@@ -814,6 +815,7 @@ struct Parser {
       if (cc.conj && cc.res == x.cat) {
         Term ct = terms.Get(c.term);
         float pen = Gerund(x.term) != Gerund(ct.args[1]) ? UNLIKE_PEN : 0;  //preparing and the steak: two clauses (the salad needs preparing and the steak needs cooking)
+        if (pause && x.cat != CAT_VPMOD && (x.cat == CAT_ADJ || Listable(x.cat))) { pen += PAIR_COMMA_PEN; }  //houses are big, and cold water ...: not big and cold
         Put(out, true, Made(x.cat, Norm(Coord(x.cat, ct.args[0], x.term, ct.args[1])), sc - pen, x.head, l.term, r.term));
       }
     }
