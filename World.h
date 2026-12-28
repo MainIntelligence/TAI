@@ -4882,6 +4882,7 @@ struct World {
       if (e.id < FIRST_THING || !ArgFits(subj, Ref(e.id), rest)) { continue; }
       for (uint32_t v : e.traits) { if (uint32_t r = of(v)) { return MkApp(Head(in), {MkApp(Head(c), {Speakable(Ref(e.id), said), r})}); } }
     }
+    if (const uint32_t o = OfKinds(MkApp(MkTag("QUESTION"), {in}))) { return o; }  //what color is a fox? (QUESTIONS OF KINDS)
     return DontKnow();
   }
   uint32_t WhoseIs(uint32_t mine, const std::vector<const Fact*>& ev, std::vector<bool>& said) {
@@ -7491,6 +7492,167 @@ struct World {
     }
     return AnswerKind(c, st, k);
   }
+  /******************** QUESTIONS OF KINDS ***********************/
+  /* What no slot or class of a kind answers is looked for in what was told of kinds, part by part (OfKinds): where do bats sleep? who
+     eats foxes? how many legs does a spider have? The answer is what was told, as it was: of the kind itself first, else of one above it
+     (what does my fox eat? Foxes eat mice). What's asked of may be of the kind told (who does it), or the other way round (what it's done
+     to: what eats animals? Wolves eat foxes).
+       PROBLEM: why and how aren't found this way: nothing told says which reason is a kind's */
+  //What a noun phrase says, without its article or number: PLURAL(fox), my(fox), some(PLURAL(fox)) => fox
+  static uint32_t Named1(uint32_t x) {
+    while (IsApp(x, 1) && (IsTagSym(Head(x)) || IsDeterminer(NodeOf(Head(x))) || ShareSaid(Head(x)) || Numbered(x))) { x = Arg(x, 1); }
+    return x;
+  }
+  static bool ShareSaid(uint32_t h) { Share sh; return ShareOf(h, sh); }
+  static bool SameNamed(uint32_t a, uint32_t b) { a = Named1(a); b = Named1(b); return a == b || (T(a).k == TK::Sym && T(b).k == TK::Sym && NodeOf(a) && NodeOf(a) == NodeOf(b)); }
+  //A word only just met, no one having said what it is: hive*
+  static bool OnlyMet(uint32_t x) { x = Named1(x); return T(x).k == TK::Sym && !NodeOf(x) && Name(x).ends_with("*"); }
+  //Is of a kind by its place, or by a quality its word names (red, of color)?
+  static bool Valued(uint32_t n, uint32_t of) {
+    const Prop* p = tree.PropOf(of, "names");
+    std::string err;
+    const uint32_t cls = p && !p->words.empty() ? tree.Find(p->words[0], err) : 0;
+    return tree.Is(n, of) || (cls && n != cls && tree.Is(n, cls));
+  }
+  static bool Numbered(uint32_t x) { return IsApp(x, 1) && std::isdigit((unsigned char)Name(Head(x))[0]); }
+  //The kind x is, or one of a kind is; 0: none
+  uint32_t KindMeant(uint32_t x) const {
+    const uint32_t b = Named1(x), id = RefId(b);
+    const uint32_t n = id ? (id < ents.size() ? ents[id].kind : 0) : T(b).k == TK::Sym ? NodeOf(b) : 0;
+    return n && IsNoun(n) && !IsPronoun(n) ? n : 0;
+  }
+  //Does part f of what was told suit part q of a question? doer: whoever does it
+  bool Suits(uint32_t q, uint32_t f, bool doer) const {
+    if (q == f) { return true; }
+    if (IsApp(f) && BranchNodeOf(Head(f)) == CORE(conjunction)) {  //mice and frogs: either
+      for (int i = 1; i <= Arity(f); i++) { if (Suits(q, Arg(f, i), doer)) { return true; } }
+      return false;
+    }
+    if (Name(f) == "_") { return false; }
+    const uint32_t n = T(Named1(f)).k == TK::Sym ? NodeOf(Named1(f)) : 0;
+    if (HasWh(q)) {
+      if (!IsApp(q)) { return NodeOf(q) == CORE(who) ? n && tree.Is(n, CORE(animal)) : !n || IsNoun(n); }  //who, what
+      if (!IsApp(q, 1)) { return false; }
+      const uint32_t of = NodeOf(Named1(Arg(q, 1)));
+      if (HeadNode(q) == CORE(what)) { return n && of && Valued(n, of); }  //what color, what animals
+      return Numbered(f) && SameNamed(f, Arg(q, 1));  //how many legs
+    }
+    const uint32_t k = KindMeant(q);
+    if (!Numbered(q) && !Numbered(f) && SameNamed(q, f)) { return true; }
+    if (!k || !n || !IsNoun(n) || Numbered(q)) { return false; }
+    return k == n || (doer ? tree.Is(k, n) : tree.Is(n, k));
+  }
+  //Does clause f, or the clause something more is said of in f (in caves), answer clause q?
+  bool Answers(uint32_t q, uint32_t f) const {
+    if (!IsApp(q) || !IsApp(f)) { return false; }
+    if (NodeOf(Head(f)) && NodeOf(Head(q)) == NodeOf(Head(f)) && Arity(q) == Arity(f)) {
+      const bool verb = IsVerb(Head(f)), done = verb && Name(Arg(f, 1)) == "_";
+      bool all = true;
+      for (int i = 1; i <= Arity(q) && all; i++) {
+        all = !verb && i == 1 && IsApp(Arg(q, 1)) && IsVerb(Head(Arg(q, 1))) ? Answers(Arg(q, 1), Arg(f, 1)) : Suits(Arg(q, i), Arg(f, i), verb && i == (done ? 2 : 1));
+      }
+      if (all) { return true; }
+    }
+    return Beside(f) && Answers(q, Arg(f, 1));
+  }
+  //Sleeping in caves: a doing, and more said of it
+  static bool Beside(uint32_t f) { return IsApp(f, 2) && IsPreposition(NodeOf(Head(f))) && IsApp(Arg(f, 1)) && IsClause(Present(Arg(f, 1))); }
+  //Is f told of a place, or (time) a time, that q is asked of?
+  bool AnswersWhere(uint32_t q, uint32_t f, bool time) const {
+    if (!Beside(f)) { return false; }
+    const uint32_t at = IsApp(Arg(f, 2), 2) ? Arg(Arg(f, 2), 1) : Arg(f, 2), n = T(Named1(at)).k == TK::Sym ? NodeOf(Named1(at)) : 0;  //in forests in Europe
+    const bool in = !time && OnlyMet(at) ? true : n && IsNoun(n) && (time ? tree.Is(n, CORE(time_thing)) : !tree.Is(n, CORE(time_thing)) && tree.Is(n, CORE(physical_thing)));
+    return (in && Answers(q, Arg(f, 1))) || AnswersWhere(q, Arg(f, 1), time);
+  }
+  //The clause a question asks of, its can and its tense taken off, if it's of how things are (past: or were); 0 if not. where: NodeOf where or when, else 0
+  static uint32_t AskedOf(uint32_t t, uint32_t& where, bool past = false) {
+    where = 0;
+    if (IsApp(t, 1) && !HeadIs(t, "QUESTION") && HeadIs(Arg(t, 1), "QUESTION")) { where = NodeOf(Head(t)); t = Arg(t, 1); }
+    if (!HeadIs(t, "QUESTION") || Arity(t) != 1) { return 0; }
+    t = Arg(t, 1);
+    bool now = false;
+    for (; IsApp(t, 1) && (HeadIs(t, "PRESENT") || (past && HeadIs(t, "PAST")) || NodeOf(Head(t)) == CORE(can)); t = Arg(t, 1)) { now = true; }
+    return now && IsApp(t) && !IsTagSym(Head(t)) && NodeOf(Head(t)) != CORE(not_) ? t : 0;
+  }
+  //Who or what clause c is said of: under in, at, during ..., its doer, or what it's done to
+  static uint32_t AskedWho(uint32_t c) {
+    while (Beside(c)) { c = Arg(c, 1); }
+    return !IsApp(c) || !Arity(c) ? 0 : Arity(c) > 1 && Name(Arg(c, 1)) == "_" ? Arg(c, 2) : Arg(c, 1);
+  }
+  static bool OfAKind(uint32_t x) { return IsApp(x, 1) && (HeadIs(x, "PLURAL") || Definiteness(Head(x)) == 'i') && !HasWh(x); }
+  //A brick is made of clay, bricks are made of clay
+  static bool SaysSame(uint32_t a, uint32_t b) {
+    if (a == b || (OfAKind(a) && OfAKind(b) && SameNamed(a, b))) { return true; }
+    if (!IsApp(a) || !IsApp(b) || Arity(a) != Arity(b) || Head(a) != Head(b)) { return false; }
+    for (int i = 1; i <= Arity(a); i++) { if (!SaysSame(Arg(a, i), Arg(b, i))) { return false; } }
+    return true;
+  }
+  //What was told of kinds that answers t; 0 if nothing does, or it isn't asked of how kinds are
+  uint32_t OfKinds(uint32_t t) const {
+    static constexpr size_t SAID = 3;  //things: no more are said of it
+    uint32_t where = 0;
+    const uint32_t c = AskedOf(t, where);
+    if (!c || (where && where != CORE(where) && where != CORE(when))) { return 0; }
+    const uint32_t who = AskedWho(c), k = who ? KindMeant(who) : 0;
+    if (!where && !HasWh(c) && (OfAKind(who) || HeadNode(Arg(HeadIs(Arg(t, 1), "PRESENT") ? Arg(t, 1) : t, 1)) != CORE(can))) { return 0; }  //do foxes swim? by how many do; is my dog big? isn't its kind's to say
+    if (const uint32_t id = who ? RefId(Named1(who)) : 0; id && DenyOf(id)) { return 0; }  //a fake dog
+    std::vector<uint32_t> own, above;
+    for (const Fact& f : facts) {
+      if (!f.generic || f.ask || !f.sure.Believed() || !HeadIs(f.term, "PRESENT") || Arity(f.term) != 1) { continue; }
+      const uint32_t x = Arg(f.term, 1);
+      if (!(where ? AnswersWhere(c, x, where == CORE(when)) : Answers(c, x))) { continue; }
+      std::vector<uint32_t>& to = !k || KindMeant(AskedWho(x)) == k ? own : above;
+      if (std::ranges::none_of(to, [&](uint32_t o) { return SaysSame(o, f.term); })) { to.push_back(f.term); }
+    }
+    std::vector<uint32_t>& all = own.empty() ? above : own;
+    if (all.size() > SAID) { all.resize(SAID); }
+    return all.empty() ? 0 : all.size() == 1 ? all[0] : MkApp(W(CORE(and_)), all);
+  }
+  //What is Norland? who is John? What they were said to be, by anyone; 0: no one said, or it isn't asked
+  uint32_t WhatOne(uint32_t t) {
+    uint32_t where = 0;
+    const uint32_t c = AskedOf(t, where, true), who = c && !where && HeadNode(c) == CORE(being) && Arity(c) == 2 ? Arg(c, 1) : 0;
+    if (!who || HasWh(who) || (NodeOf(Arg(c, 2)) != CORE(what) && NodeOf(Arg(c, 2)) != CORE(who))) { return 0; }
+    asking = true;
+    const uint32_t id = RefId(Resolve(who));
+    asking = false;
+    std::vector<bool> said(ents.size(), true);
+    for (size_t i = facts.size(); id && i-- > 0;) {
+      const uint32_t x = facts[i].sure.Believed() && (HeadIs(facts[i].term, "PRESENT") || HeadIs(facts[i].term, "PAST")) ? Arg(facts[i].term, 1) : 0;  //was a physicist
+      if (IsApp(x, 2) && HeadNode(x) == CORE(being) && RefId(Arg(x, 1)) == id && IsApp(Arg(x, 2)) && (KindMeant(Arg(x, 2)) || OnlyMet(Arg(x, 2)))) { return Speakable(facts[i].term, said); }
+    }
+    return 0;
+  }
+  //Does t ask of kinds, if only of one no one's said anything of (where do wugs sleep?)?
+  bool AsksKinds(uint32_t t) const {
+    uint32_t where = 0;
+    const uint32_t c = AskedOf(t, where);
+    uint32_t who = c ? AskedWho(c) : 0;
+    if (who && HasWh(who) && Arity(c) == 2) { who = Arg(c, 2); }
+    return who && ((OfAKind(who) && OnlyMet(who)) || !KindsAsked(t).empty());
+  }
+  /* The kinds t asks of, whoever it's said of first: what reading about them might answer. Of one in particular, its kind, but not what
+     it is or has, which is its own (where is my dog?), nor a person's */
+  std::vector<uint32_t> KindsAsked(uint32_t t) const {
+    uint32_t where = 0;
+    const uint32_t c = AskedOf(t, where), who = c ? AskedWho(c) : 0;
+    std::vector<uint32_t> out;
+    if (!who) { return out; }
+    const auto add = [&](uint32_t n) { if (n && IsNoun(n) && !IsPronoun(n) && !tree.IsBase(n) && !Unnamed(n) && !tree.Is(n, CORE(time_thing))) { AddNew(out, n); } };
+    if (!HasWh(who) && !OfAKind(who) && !MassSaid(Present(c))) {  //one in particular
+      const uint32_t k = KindMeant(who), v = MainVerb(c) ? HeadNode(MainVerb(c)) : 0;
+      if (k && !tree.Is(k, CORE(person)) && v != CORE(being) && v != CORE(having)) { add(k); }
+      return out;
+    }
+    const auto look = [&](auto&& me, uint32_t x) -> void {
+      if (T(x).k == TK::Sym) { if (!HasWh(x)) { add(NodeOf(x)); } return; }
+      if (!IsApp(x) || HasWh(Head(x))) { return; }  //what color: no color's asked of
+      for (int i = 1; i <= Arity(x); i++) { me(me, Arg(x, i)); }
+    };
+    look(look, who);
+    look(look, c);
+    return out;
+  }
   uint32_t AnswerWhom(const Statement& st, uint32_t k) {
     std::vector<uint32_t> os;
     bool own = true;
@@ -7944,6 +8106,7 @@ struct World {
     else if (q == t && v == CORE(telling) && Arity(c) == 3 && NodeOf(Arg(c, 1)) == CORE(who)) { about = me(Arg(c, 3)) || (IsApp(Arg(c, 3), 1) && me(Arg(Arg(c, 3), 1))) ? Arg(c, 2) : Arg(c, 3); }
     else { return 0; }
     if (IsPronoun(NodeOf(about)) || !IsApp(about)) { about = HeadIs(askedLast, "QUESTION") ? Arg(askedLast, 1) : 0; }  //how do you know that?
+    if (about && HasWh(about)) { about = OfKinds(askedLast); }  //what do hedgehogs eat? ... how do you know that?: what answered it
     if (!about || !IsClause(about)) { return 0; }
     bool neg = false;
     const uint32_t in = InKinds(about), k = Positive(in ? Atoms(in)[0] : Resolve(about, false), neg);
@@ -8029,6 +8192,7 @@ struct World {
     if (Reply(t, WhichKinds(t))) { return true; }  //which languages use indentation? (WHICH KINDS)
     if (Reply(t, Story(t))) { return true; }  //which pig saved his brothers? what happened first?
     if (Reply(t, NeedQ(t, true))) { return true; }  //for nothing it knows of
+    if (h != "QUESTION" && !ents[speaker].reference && (HeadNode(t) == CORE(where) || HeadNode(t) == CORE(when)) && AsksKinds(t)) { ReplyOr(t, OfKinds(t)); return true; }  //where do bats sleep? (QUESTIONS OF KINDS)
     if (!ents[speaker].reference && TellPair(t)) { return true; }  //when china is dropped it breaks (PAIRS)
     if ((h == "QUESTION" || h == "COMMAND") && math) {  //prove that the sum of two even numbers is even (Math.h)
       std::vector<std::string> steps = math(t);
@@ -8046,6 +8210,7 @@ struct World {
       if (r == DontKnow()) { if (const uint32_t d = Disputed(Arg(t, 1))) { r = d; } }
       if (!r || r == DontKnow()) { if (uint32_t e = WillQ(t)) { r = e; } }  //will the wolf eat? what's expected (OUTCOMES)
       if (!r || r == DontKnow()) { if (const uint32_t c = CanBeQ(t); c && !SaidOfKind(t)) { r = c; } }  //can a dog eat? animals do (WHAT ELSE CAN)
+      if (!r || r == DontKnow()) { if (const uint32_t o = OfKinds(t)) { r = o; } else if (const uint32_t w = WhatOne(t)) { r = w; } else if (!r && !ents[speaker].reference && AsksKinds(t)) { r = DontKnow(); } }  //who eats foxes?
       if (!r && HasWh(t) && !ents[speaker].reference && HeardAny()) { r = DontKnow(); }  //who made the mirror? nothing told says: said so
       if (uint32_t under = 0; !r) { WhichQ(t, under); if (under) { r = DontKnow(); } }  //which languages use wings? none it knows of
       if (r) { replies.push_back({t, r}); }

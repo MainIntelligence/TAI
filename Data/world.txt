@@ -1212,3 +1212,18 @@ read: a hammer fell. is a hammer physical? is a hammer a physical thing? is an i
 read: wolves eat pigs. how do you know that wolves eat pigs? => You said wolves eat pigs.
 //An exception two kinds down is one all the same: probably
 read: a zorp is a bird. a wug is a zorp. birds fly. wugs do not fly. Tweety is a bird. does Tweety fly? => Tweety probably flies.
+//Asked of kinds: answered by what was told of them, of whoever does it or whatever it's done to (QUESTIONS OF KINDS)
+read: bats sleep in caves. where do bats sleep? => Bats sleep in caves.
+read: bats sleep during the day. when do bats sleep? => Bats sleep during the day.
+read: bats sleep during the day. where do bats sleep? => I do not know.
+read: wolves eat foxes. who eats foxes? => Wolves eat foxes.
+read: wolves eat foxes. what eats animals? => Wolves eat foxes.
+read: wolves eat foxes. who eats birds? => I do not know.
+read: a wolf has four legs. how many legs does a wolf have? => A wolf has four legs.
+read: wolves are grey. what color are wolves? => Wolves are grey.
+read: birds sleep in trees. where does a sparrow sleep? => Birds sleep in trees.
+read: wolves eat mice. I have a wolf. what does my wolf eat? => Wolves eat mice.
+read: hammers are made of metal. what is made of metal? => Hammers are made of metal.
+read: hammers are made of metal. a hammer is made of metal. what is made of metal? => Hammers are made of metal.
+Marie Curie was a physicist. who was Marie Curie? => Marie Curie was a physicist.
+Marie Curie was a physicist. who is Marie Curie? => Marie Curie was a physicist.

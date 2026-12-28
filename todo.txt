@@ -1800,4 +1800,18 @@ DONE 2026-12-28 STAGE 5: FACTS FROM ARTICLES (Article.h, TAI.h ARTICLES, World.h
 - PROBLEM: what it takes wrongly is mostly misread lists (used for milk, meat and hides), and what's said of one called so (the Moon: moons are ...)
 - PROBLEM: mostly, mainly, generally aren't shares yet; also inside a passive stays; what a which-clause says isn't a fact of its own (lives in houses)
 - PROBLEM: plain.txt stays: no article read says that wolves are carnivores or bricks are of clay
-- next: stage 6, the loop looks things up for its own open questions, or asks when it's offline
+- next: stage 6 (done, below)
+
+DONE 2026-12-28 STAGE 6: IT LOOKS THINGS UP FOR ITS QUESTIONS (TAI.h OPEN QUESTIONS, World.h QUESTIONS OF KINDS)
+- [x] asked what it doesn't know of a kind, it says it will look, reads what an article says of the kind (its word alone goes out), and tells the answer or that it doesn't know
+- [x] its own questions the same way, before it asks anyone; asked at once when nothing can be looked up
+- [x] what couldn't be looked up stays open (kept with its life): looked into once it can be, asked of whoever else it talks to, answered when it's told;
+     a late answer says what it's to (You asked what wugs eat. ...). Tai::OpenQuestions
+- [x] what was told of kinds answers where, when, who, what, how many and can questions: where do bats sleep? who eats foxes? how many legs does a wolf have?
+- [x] found on the way: what someone says a word is leads its meaning (a wug is a bird. who eats wugs?: it became a hat, since birds are seldom eaten); an answer
+     given while something was looked up was said twice, and the one owed forgotten
+- PROBLEM: about a fifth of an article's sentences are taken, so many looks end in I looked, but I do not know
+- PROBLEM: a French physicist and chemist (two under one a) isn't read, so most famous people's openings say nothing; why and how of a kind aren't answered by what was told
+- PROBLEM: bats sleep during the day in caves: in caves is taken with the day, so where they sleep isn't known from it
+- PROBLEM: two unknown words at once (a wug is a hat, neither known): the first is placed before what the other means is known
+- next: speech (needs a design first)

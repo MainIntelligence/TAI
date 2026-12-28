@@ -820,11 +820,13 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
       else if (what == "left") { for (const Article::Line& l : m.ReadAbout(with).lines) { if (!l.why.empty()) { got += Sep(got, " ") + l.text + " (" + l.why + ")"; } } }
       else if (what == "idle") { for (int k = 0; k < 8; k++) { for (const std::string& x : m.Run(6)) { got += Sep(got) + x; } if (m.net.Busy()) { m.Settle(); } } }
       else if (what == "titles") { got = titles; }
+      else if (what == "open") { for (const std::string& x : m.OpenQuestions()) { got += Sep(got) + x; } }  //OPEN QUESTIONS
       else if (what == "known") { got = std::to_string(m.WellKnown(with)); }
       else { got = "what's " + what + "?"; }
     }
     t.Check(got == line.substr(arrow + 4), "net: " + line + "\n  got: " + got);
   }
+  m.Settle();  //nothing left on its way: what's next isn't done by hand
   m.starter = true;
   m.Forget();
   m.looked1.clear(); m.pages++; m.unkept.clear(); m.sent.clear(); m.sentKept = 0; m.last.clear(); m.served.clear(); m.given.clear(); m.needAsked.clear(); m.secret.clear();
@@ -885,6 +887,37 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
     std::string all1;
     for (const std::string& s : said) { all1 += Sep(all1, " | ") + s; }
     t.Check(all1.find("I will look it up.") != std::string::npos && all1.find("Yes, the dog saw an animal.") != std::string::npos, "net: a conversation: " + all1);
+  }
+  {  //a question about a kind: it says it will look, and tells the answer when it has it, though no one says anything more (OPEN QUESTIONS)
+    m.Forget();
+    tree = dict;
+    m.quiet.clear(); m.refused.clear(); m.looked1.clear(); m.pages++; m.unanswered.clear(); m.last.clear();
+    for (auto& [n, s] : m.Sources()) { s.apart = 0; }
+    m.fetch = [&](const std::string& to, const std::string&) { std::this_thread::sleep_for(std::chrono::milliseconds(50)); net::Answer x; x.status = 200; x.body = to.contains("wikipedia") ? articles : answer; return x; };
+    std::stringstream in("a wug is a bird.\nwhat do wugs eat?\nwhat do birds have?\n");
+    std::vector<std::string> said;
+    m.ears = Ears(m.bell);
+    m.ears.Listen(in);
+    m.Live([&](const std::string& s) { said.push_back(s); }, false);
+    std::string all1;
+    for (const std::string& s : said) { all1 += Sep(all1, " | ") + s; }
+    t.Check(all1.starts_with("I do not know yet. I will look it up.") && all1.ends_with("A wug eats apples."), "net: a question looked into: " + all1);
+    //One it couldn't look up is still open when it wakes again
+    m.Forget();
+    tree = dict;
+    m.looked1.clear(); m.pages++;
+    m.online = false;
+    m.Reply("a wug is a bird.");
+    m.Reply("what do wugs eat?");
+    const std::string life = m.LifeStr();
+    m.Forget();
+    m.LoadLife(life);
+    const std::vector<std::string> open = m.OpenQuestions();
+    t.Check(open == std::vector<std::string>{"What do wugs eat?"}, "net: an open question is kept: " + (open.empty() ? "" : open[0]));
+    m.online = true;
+    m.Forget();
+    m.sourced = false;
+    m.sources.clear();
   }
   Tai::noNetwork = wasNo;
   m.wanted.clear(); m.unanswered.clear(); m.looked1.clear(); m.pages++; m.sent.clear(); m.last.clear(); m.served.clear(); m.unkept.clear();

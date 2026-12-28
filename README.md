@@ -29,6 +29,10 @@ Nothing has to be downloaded. A starter dictionary comes with it (`Data/dictiona
 words it looked up in English Wiktionary, and some 560 facts it read in the introductions of Simple English Wikipedia articles.
 `Data/dictionary/plain.txt` has a few entries written by hand.
 
+Asked something of a kind it doesn't know (`./tai -nosave -talk`, *what do penguins eat?*), it looks before it asks: it says it will look it up,
+reads what an article's introduction says of the kind, and answers, or says that it doesn't know. Only the word goes out, never the question.
+Offline (*stay offline*) the question stays open, and it may ask whoever else it talks to.
+
 The notes in `Data/dictionary/Wiktionary` are drawn from [English Wiktionary](https://en.wiktionary.org), whose text its contributors share under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); they are shared under the same license. Each word's page there lists who wrote it.
 The same goes for the facts in `Data/dictionary/Simple Wikipedia`, drawn from [Simple English Wikipedia](https://simple.wikipedia.org).

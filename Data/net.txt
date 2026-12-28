@@ -330,7 +330,7 @@ doings eat => Animals can eat. Any food can be eaten.
 /* Articles (TAI.h ARTICLES, Article.h; Data/net/articles.json, made up)
      about TOPIC => how many sentences were taken, and what    left TOPIC => what wasn't, and why
      idle => what it thinks with nothing said to it           titles => what the last request asked for
-     known NAME => 1 well known, 0 not, -1 never asked */
+     known NAME => 1 well known, 0 not, -1 never asked       open => what it was asked and couldn't answer */
 about wug => 4 of 10: A wug is a small bird that lives in houses. A wug does not have wings. Wugs eat apples. Wugs sleep in houses.
 left wug => These birds like John. (it isn't clear who's meant) Wugs were hunted by kings. (it isn't said of a kind in general) Forget what you were told. (it isn't clear who's meant) What is a wug? (it isn't something told) You are a wug. (it isn't clear who's meant) Zorpily florbed the wug. (I don't know the word zorpily)
 about drell => many things are called drell
@@ -352,3 +352,43 @@ about wug | say do wugs sleep in houses? => Yeah, wugs sleep in houses.
 say wugs do not eat apples. | about wug | say do wugs eat apples? => Simple Wikipedia says wugs eat apples.
 about wug | say wugs do not eat apples. | say do wugs eat apples? => Simple Wikipedia says wugs eat apples.
 about wug | say wugs do not eat apples. | say how do you know that wugs eat apples? => Simple Wikipedia says wugs eat apples.
+//What it's asked and doesn't know of a kind is looked into: only the kind's word goes out; it says when it knows (OPEN QUESTIONS)
+hear does a wug eat apples? | arrive => Yeah, a wug eats apples.
+hear what does a wug eat? => I do not know yet. I will look it up.
+hear what does a wug eat? | arrive => A wug eats apples.
+hear where does a wug sleep? | arrive => Wugs sleep in houses.
+say a wug is a bird. | say who eats wugs? | arrive | say who eats apples? => Wugs eat apples.
+//Something else asked meanwhile: said once, and what was promised isn't forgotten
+hear where does a wug sleep? | hear what is a dog? | arrive => Wugs sleep in houses.
+hear where does a wug sleep? | hear what does a florbed eat? | hear what is a dog? | arrive => You asked what a florbed eats. I do not know. You asked where a wug sleeps. Wugs sleep in houses.
+//What someone said it is comes before what's usually eaten
+say a wug is a bird. | say who eats wugs? | arrive | isa wug => wug > bird > animal
+say a glorp is an animal. | say who hits glorps? | arrive | isa glorp => glorp > animal > thing
+hear what does a wug eat? | arrive | titles => wug
+hear what does a wug eat? | arrive | hear how do you know that? => Simple Wikipedia says wugs eat apples.
+hear why does a wug swim? | arrive => I looked, but I do not know.
+hear does a wug swim? | arrive => I looked, but I do not know.
+hear does a wug swim? | arrive | hear does a wug swim? => I do not know.
+hear does a wug swim? | arrive | open => Does a wug swim?
+hear does a wug swim? | arrive | hear wugs swim. | think | open => 
+say a wug is here. | arrive | hear what does the wug eat? | arrive => Wugs eat apples.
+//Of one in particular, not what's its own to know, nor what happened
+say a wug is here. | arrive | hear where is the wug? | arrive | titles => 
+say a wug is here. | arrive | hear did the wug eat an apple? | arrive | titles => 
+//Offline it's kept open, and looked into once it can be
+say a wug is a bird. | say stay offline. | say what do wugs eat? => I do not know.
+say a wug is a bird. | say stay offline. | say what do wugs eat? | say go online. | idle | open => 
+say a wug is a bird. | say stay offline. | say what do wugs eat? | say go online. | idle | say what do wugs eat? => A wug eats apples.
+say a wug is a bird. | say stay offline. | say what do wugs eat? | say go online. | idle => Wiktionary asks programs to give an address where whoever runs them can be reached. May I give it one, and which? It would be sent each time I look something up there. A wug is a small bird that lives in houses. A wug does not have wings. Wugs eat apples. Wugs sleep in houses. A wug eats apples.
+say a wug is a bird. | say stay offline. | say where do wugs sleep? | say go online. | think | arrive | idle => Wiktionary asks programs to give an address where whoever runs them can be reached. May I give it one, and which? It would be sent each time I look something up there. A wug is a small bird that lives in houses. A wug does not have wings. Wugs eat apples. Wugs sleep in houses. You asked where wugs sleep. Wugs sleep in houses.
+say a wug is a bird. | fail 429 9 | say what do wugs eat? | arrive => I can not look it up now.
+//Someone else may know, and whoever asked is told once anyone says
+say [John] do wugs swim? | arrive | say [Mary] the dog ran. | think => Do wugs swim?
+say [John] do wugs swim? | arrive | say [Mary] wugs swim. | say [John] the dog ran. | think => Yes, wugs swim.
+//Of a name: what they're called, by the name alone
+say what is Norland? | arrive => Norland is a place.
+say what is Norland? | arrive | titles => Norland
+say who is Bob Flarnson? | arrive => I looked, but I do not know.
+say Bob Flarnson is my friend. | say who is Bob Flarnson? | arrive | titles => 
+//What it wonders it looks into before it asks
+say a wug is a tool. | think | arrive | titles => wug
