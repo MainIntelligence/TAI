@@ -391,7 +391,7 @@ struct Speaker {
       for (const std::string& w : f.words) { words += Sep(words) + w; }
       std::string padded = " " + out + " ";
       size_t at = padded.find(" " + words + " ");
-      if (at == std::string::npos || !HeardWord(f.form)) { continue; }
+      if (f.reg.empty() || at == std::string::npos || !HeardWord(f.form)) { continue; }
       std::string err;
       uint32_t r = tree.Find(f.reg, err);
       if (!r || !Marked(t, r)) { continue; }

@@ -1272,7 +1272,12 @@ struct World {
     Term x = T(t);
     if (x.k != TK::App) { return 0; }
     if (IsTagSym(x.args[0]) || Name(x.args[0]) == "not") { return x.args.size() == 2 ? Subject(x.args[1]) : 0; }
-    if (BranchNodeOf(x.args[0]) == CORE(preposition) && x.args.size() > 1 && IsVerbal(x.args[1])) { return Subject(x.args[1]); }  //for(using(...), Z)
+    //if (BranchNodeOf(x.args[0]) == CORE(preposition) && x.args.size() > 1 && IsVerbal(x.args[1])) { return Subject(x.args[1]); }  //for(using(...), Z)
+    if (BranchNodeOf(x.args[0]) == CORE(preposition) && x.args.size() > 1) {  //for(using(...), Z), in(for(using(...), Z), Europe)
+      uint32_t in = x.args[1];
+      while (IsApp(in, 2) && BranchNodeOf(Head(in)) == CORE(preposition)) { in = Arg(in, 1); }
+      if (IsVerbal(in)) { return Subject(in); }
+    }
     if (x.args.size() > 2 && Name(x.args[1]) == "_") { return x.args.back(); }  //using(_, a(hammer)): a passive's subject
     return x.args.size() > 1 ? x.args[1] : 0;  //the verb, known or guessed
   }
@@ -3434,6 +3439,21 @@ struct World {
     return w && NodeOf(w) && tree.Is(NodeOf(w), k);
   }
 
+  //Are there as many in t as pattern pat asks for? Two dogs seen: one, two, not three; two days ago: only two
+  mutable bool anyCount = false;  //for the while, any number does (Miscounted)
+  bool EnoughOf(uint32_t pat, uint32_t t) const {
+    const int n = IsApp(pat, 1) && !anyCount ? CountOf(Head(pat)) : 0, id = RefId(t);
+    if (!n) { return true; }
+    const int m = id && id < ents.size() ? ents[id].count : IsApp(t, 1) ? CountOf(Head(t)) : 0;
+    const uint32_t k = NodeOf(KindWord(pat));
+    return !m || (k && tree.Is(k, CORE(time_thing)) ? m == n : m >= n);
+  }
+  //What was told that's as pat says but for how many: PAST(seeing(@3, 2(PLURAL(dog)))), 0 if nothing
+  uint32_t Miscounted(uint32_t pat) const {
+    struct Any { bool& b; ~Any() { b = false; } } any{anyCount = true};
+    const Fact* f = Like(pat);
+    return f && f->sure.Believed() ? f->term : 0;
+  }
   //Matches pattern pat against t, binding variables (b: variable => what it stands for)
   bool Unify(uint32_t pat, uint32_t t, std::map<uint32_t, uint32_t>& b) const {
     if (IsVar(pat)) {
@@ -3447,6 +3467,7 @@ struct World {
     if (uint32_t id = RefId(t); id && id < ents.size() && T(pat).k == TK::Sym && BranchNodeOf(pat) == CORE(pronoun) && ents[id].head == pat) { return true; }  //it rains: the weather's it
     Term x = T(pat);
     if (x.k == TK::App && x.args.size() == 2 && (Definiteness(x.args[0]) == 'i' || Name(x.args[0]) == "PLURAL") && KindWord(pat)) {
+      if (!EnoughOf(pat, t)) { return false; }
       if (uint32_t id = RefId(t)) {  //wings: Tweety's wings (@4), described so or of that kind
         if (id >= ents.size()) { return false; }
         uint32_t k = NodeOf(KindWord(pat));
@@ -3738,7 +3759,7 @@ struct World {
       //if (!d.kind || !e->kind || !tree.Is(e->kind, d.kind)) { return false; }
       if (d.kind && e->kind ? !tree.Is(e->kind, d.kind) : !e->head || Describe(e->head).base != d.base) { return false; }  //a kind not known (zorp*): the same word
       if (d.ord && e->ord != d.ord) { return false; }
-      if (d.plural != e->plural) { return false; }
+      if (d.plural != e->plural || !EnoughOf(p, a)) { return false; }
       for (uint32_t tr : d.traits) { if (!IsIn(tr, e->traits)) { return false; } }
       return true;
     }
@@ -6349,11 +6370,13 @@ struct World {
       if (f.generic || (!f.sure.Believed() && !no) || !Tense(f.term) || Head(f.term) != Head(t)) { continue; }
       bool fn = no;
       const uint32_t in = Untensed(f.term, fn);
-      if (!IsApp(in) || Arity(in) != 2 || BranchNodeOf(Head(in)) != CORE(preposition)) { continue; }
+      if (!IsApp(in)) { continue; }
+      const bool by = BranchNodeOf(Head(in)) == CORE(adverb);  //yesterday, two days ago
+      if (by ? !tree.Flag(NodeOf(Head(in)), "dated") : Arity(in) != 2 || BranchNodeOf(Head(in)) != CORE(preposition)) { continue; }
       bool inside = false;  //during(be(the(air), not(cold)), the(night))
       const uint32_t said = Untensed(MkApp(Head(f.term), {Arg(in, 1)}), inside);
       if ((fn != inside) != n || said != c) { continue; }
-      if (const uint32_t k = SaidKind(Arg(in, 2)); k && tree.Is(k, CORE(time_thing))) { return no ? Negated(f.term) : f.term; }
+      if (const uint32_t k = by ? 0 : SaidKind(Arg(in, 2)); by || (k && tree.Is(k, CORE(time_thing)))) { return no ? Negated(f.term) : f.term; }
     }
     return 0;
   }
@@ -6384,7 +6407,7 @@ struct World {
     struct Asks { bool& b; ~Asks() { b = false; } } asks{asking = true};
     const uint32_t f = Dated(Resolve(SameTime(Arg(Arg(t, 1), 1))));
     std::vector<bool> said(ents.size(), true);
-    return f ? Speakable(f, said) : 0;
+    return f ? Speakable(f, said) : HeadIs(Arg(Arg(t, 1), 1), "PAST") ? DontKnow() : 0;  //she ran, no one said when
   }
   /* What any of a kind can be, do, or have done to it, or (only) only that kind: can(be(any(physical thing), cold)), can(eat(_, any(food))),
      can(sleep(only(PLURAL(animal)))). false if t isn't that */
@@ -7013,6 +7036,7 @@ struct World {
     if (sr.Believed() && !neg) { for (const Fact& f : facts) { if (f.term == pos && Usual(f)) { return Probably(t); } } }  //almost all birds fly, and penguins are known not to
     if (sr.Believed()) { return SayYes(neg ? Negated(t) : t); }  //does Tweety not fly? Yes, Tweety does not fly
     if (sr.Doubted()) { return SayNo(neg ? t : Negated(t)); }  //No, Tweety flies
+    if (const uint32_t f = neg ? 0 : Miscounted(pos)) { std::vector<bool> fresh(ents.size(), false); return SayNo(Speakable(f, fresh)); }  //did Mary see three dogs? No, Mary saw two dogs
     //if (!neg && !Told(pos)) { if (uint32_t d = ByDefault(pos, t)) { return d; } }  //replaced by concluded facts (REASONS)
     if (const Fact* f = SaidMore(pos)) { return f->hedge > 0 ? (neg ? Probably(t) : Hedged(t, f->hedge)) : MkApp(neg ? W(CORE(no_interjection)) : W(CORE(yes)), {t}); }  //the dog ran quickly: it ran
     if (const uint32_t d = neg ? 0 : Dated(Negated(pos))) { return SayNo(Speakable(d, said)); }  //the air wasn't cold during the night
@@ -7203,9 +7227,9 @@ struct World {
   static uint32_t Bare(uint32_t c, std::set<std::pair<uint32_t, uint32_t>>& mods) {
     while (IsApp(c)) {
       const uint32_t h = Head(c), b = BranchNodeOf(h), n = NodeOf(h);
-      const bool how = b == CORE(adverb) && Arity(c) == 1 && !tree.PropOf(n, "share") && !tree.Flag(n, "mid"), where = b == CORE(preposition) && Arity(c) == 2 && Agent(Arg(c, 1));  //(never came, probably came: not that it did)
+      const bool how = b == CORE(adverb) && (Arity(c) == 1 || (Arity(c) == 2 && IsApp(Arg(c, 1)))) && !tree.PropOf(n, "share") && !tree.Flag(n, "mid"), where = b == CORE(preposition) && Arity(c) == 2 && Agent(Arg(c, 1));  //(never came, probably came: not that it did)
       if (!how && !where) { break; }
-      mods.insert({h, where ? Arg(c, 2) : 0});
+      mods.insert({h, Arity(c) == 2 ? Arg(c, 2) : 0});  //in the house; two days ago
       c = Arg(c, 1);
     }
     return c;

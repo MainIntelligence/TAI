@@ -97,7 +97,7 @@ inline void PushWord(std::vector<std::string>& out, const std::string& w) {
   //  return;
   //}
   if (const Lexicon::Fused* f = lex.FusedForm(low)) {  //gonna => going to (Lexicon.h FUSED)
-    if (markFused) { out.push_back(std::string(1, FUSED_MARK) + low); }  //heard: its sentence is in its register (Heard.regs)
+    if (markFused && !f->reg.empty()) { out.push_back(std::string(1, FUSED_MARK) + low); }  //heard: its sentence is in its register (Heard.regs)
     for (const std::string& x : f->words) { out.push_back(x); }
     //fusedHeard.push_back(low);
     return;
