@@ -337,6 +337,7 @@ struct Lexicon {
         Fused f;
         if (!(hs >> f.form >> f.reg)) { return false; }
         f.form = Lower(f.form);
+        if (f.reg == "-") { f.reg.clear(); }  //cannot: only how it's written
         for (std::string w; ws >> w;) { f.words.push_back(Lower(w)); }
         if (f.words.empty()) { return false; }
         fused.push_back(f);

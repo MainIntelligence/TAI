@@ -68,6 +68,9 @@ thing             N|mod:N       @0.35   \n.$(n)
 name              NP                    $
 //A name after a noun phrase says who it is (my kitten Jimmy, the pig Babe): the same referent, named
 name        NP|appos:NP       @0.3      \n.APPOS(n, $)
+//A name before a noun says which: the Smith family, the Arctic coast; and one said with the: the Netherlands, the Sahara
+name              N|mod:N       @0.2    \n.$(n)
+name              N             @0.1    $
 
 //Actions (*thing): subject on the left, objects on the right
 action.intrans    S|subj:NP                  \s.$(s)
@@ -123,6 +126,10 @@ adverb        S|pre:S         @0.5      \x.$(x)
 adverb        Sq|post:Sq      @0.3      \q.$(q)
 //After the copula, before its adjective (the wolf was probably hungry): about the whole statement
 adverb            ((S|subj:NP)|obj:ADJ)|amid:((S|subj:NP)|obj:ADJ) @0.5 \c.\a.\s.$(c(a)(s))
+//...or what else it's said to be: they are also dogs, the dog is probably in the house
+adverb            ((S|subj:NP)|obj:NP)|amid:((S|subj:NP)|obj:NP) @0.2 \c.\a.\s.$(c(a)(s))
+adverb            ((S|subj:NP)|obj:PP)|amid:((S|subj:NP)|obj:PP) @0.5 \c.\a.\s.$(c(a)(s))
+adverb.freq       ((S|subj:NP)|obj:PP)|amid:((S|subj:NP)|obj:PP) @0.5 \c.\a.\s.$(c(a)(s))
 //Sequence adverbs (then, meanwhile): told events in order, mostly first in their sentence (then I ate); last, they
 //mean "at that time" (we played baseball then), which is rarer. With no period, then I ate is the next sentence
 //In a passive, before its participle: boats are often made of metal, she was also seen
@@ -143,6 +150,9 @@ adverb.later      (S|subj:NP)|post:(S|subj:NP)         \v.\s.$(v(s))
 adverb.later  S|pre:S                   \x.$(x)
 adverb.later      (S|pre:S)|later:NP              \n.\x.$(x, n)
 adverb.later      ((S|subj:NP)|post:(S|subj:NP))|later:NP    \n.\v.\s.$(v(s), n)
+//How long before now, always with the amount: two days ago
+adverb.ago        (S|pre:S)|later:NP              \n.\x.$(x, n)
+adverb.ago        ((S|subj:NP)|post:(S|subj:NP))|later:NP    \n.\v.\s.$(v(s), n)
 //How often (their share property, Belief.h): a dog always barks, sometimes a dog is a tool, a dog is sometimes a
 //tool, the dog is always happy. Normal form moves them out of a predicate: being(x, sometimes(y)) => sometimes(being(x, y))
 adverb.freq       (S|subj:NP)|post:(S|subj:NP)         \v.\s.$(v(s))

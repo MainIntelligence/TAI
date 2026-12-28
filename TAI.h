@@ -5276,12 +5276,16 @@ struct Tai {
     for (auto& [k, c] : chosen) { if (const auto it = chose.find(k); it != chose.end()) { c = it->second; } else { c.fresh = false; } }
     return !wanted.empty();
   }
+  //Some, most, all said by themselves
+  static bool HowMany(uint32_t t) { Share s; return World::T(t).k == TK::Sym && IsDeterminer(World::NodeOf(t)) && World::ShareOf(t, s); }
+  static bool Many(uint32_t t) { return World::HeadIs(t, "PLURAL") || (t && !IsApp(t) && SaidMany(World::NodeOf(t))); }
   //t with it and they as what they mean, the topic's the as a, and what's theirs as what they have. bad: someone else is meant
   uint32_t Standing(const Reading1& r, uint32_t t, bool subject, bool& bad) {
     const Term x = World::T(t);
     const uint32_t one = IsApp(r.they, 1) && World::HeadIs(r.they, "PLURAL") ? MkApp(World::W(CORE(a)), {World::Arg(r.they, 1)}) : r.they;
     if (x.k != TK::App) {
       const uint32_t n = World::NodeOf(t);
+      if (subject && HowMany(t)) { bad |= !Many(r.they); return Many(r.they) ? MkApp(t, {r.they}) : t; }  //some live in trees
       if (n && lex.InRole("pointing", Lower(std::string(World::Name(t))))) { bad = true; }
       if (!n || !IsPronoun(n)) { return t; }
       if (!subject && (n == CORE(them) ? r.own == 2 : n == CORE(it) && r.own == 1)) { bad = true; }  //cloves have skin on them: on whom?
@@ -5292,6 +5296,10 @@ struct Tai {
       return t;
     }
     const uint32_t h = World::NodeOf(World::Head(t));
+    if (h == CORE(of) && x.args.size() == 3 && HowMany(x.args[1])) {  //most of them, most of the wolves
+      const uint32_t o = x.args[2], in = World::NodeOf(o) == CORE(them) ? r.they : IsApp(o, 1) && World::NodeOf(World::Head(o)) == CORE(the) && World::NodeOf(World::KindWord(World::Arg(o, 1))) == r.node ? World::Arg(o, 1) : 0;
+      if (Many(in)) { return MkApp(x.args[1], {in}); }
+    }
     if (h && x.args.size() == 2 && IsDeterminer(h)) {
       if (h == CORE(the) && World::NodeOf(World::KindWord(x.args[1])) == r.node) {  //the wolf, the spiders: any of them
         const uint32_t in = Standing(r, x.args[1], false, bad);
@@ -5331,9 +5339,34 @@ struct Tai {
   /* What a sentence says of kinds, put as it's held: a shoe is a type of footwear: is footwear (grammar.txt definition-through, as in a
      definition); horses are a group of animals: animals (definition-group, of many only); a young chicken is called a chick: a chick is
      one; pigs or domestic pigs: the topic, if it's one of them */
+  //There are also irregular galaxies: some are irregular. t itself: there are some, of which nothing's said; 0: not that
+  static uint32_t ThereAre(uint32_t t) {
+    const uint32_t as = t;
+    t = CanonTerm(t);
+    uint32_t c = World::HeadIs(t, "PRESENT") ? World::Arg(t, 1) : 0;
+    bool there = false;
+    while (IsApp(c, 1) && World::BranchNodeOf(World::Head(c)) == CORE(adverb)) { there |= World::NodeOf(World::Head(c)) == CORE(there); c = World::Arg(c, 1); }
+    if (!there || !IsApp(c, 2) || World::NodeOf(World::Head(c)) != CORE(being)) { return 0; }
+    const uint32_t s = World::Arg(c, 1), q = World::Arg(c, 2);
+    if (!World::HeadIs(s, "PLURAL") || !IsAdjective(World::NodeOf(q)) || IsApp(q)) { return as; }
+    return MkApp(MkTag("PRESENT"), {MkApp(World::W(CORE(being)), {MkApp(World::W(CORE(some)), {s}), q})});
+  }
   std::vector<uint32_t> Simply(const Reading1& r, uint32_t t) {
+    if (const uint32_t h = World::NodeOf(World::Head(t)); (h == CORE(and_) || h == CORE(because)) && World::IsClause(World::Arg(t, 1))) {  //they eat fish and live in caves: two; roots aren't green because ...: that they aren't
+      std::vector<uint32_t> out;
+      const uint32_t first = World::Subject(CanonTerm(World::Arg(t, 1)));
+      for (int i = 1; i <= (h == CORE(and_) ? World::Arity(t) : 1); i++) {
+        const uint32_t s = World::Subject(CanonTerm(World::Arg(t, i)));
+        if (i > 1 && s != first && World::NodeOf(World::KindWord(s)) != r.node) { continue; }  //of something else: (made of a) thin and stretchy material like rubber
+        for (uint32_t x : Simply(r, World::Arg(t, i))) { out.push_back(x); }
+      }
+      return out;
+    }
+    if (const uint32_t x = ThereAre(t)) { return x == t ? std::vector<uint32_t>{} : Simply(r, x); }
     if (!World::HeadIs(t, "PRESENT") || World::Arity(t) != 1) { return {t}; }
-    const uint32_t c = World::Arg(t, 1), h = IsApp(c) ? World::NodeOf(World::Head(c)) : 0;
+    uint32_t c = World::Arg(t, 1);
+    for (Share w; IsApp(c, 1) && World::NodeOf(World::Head(World::Arg(c, 1))) == CORE(calling) && (World::ShareOf(World::Head(c), w) || World::NodeOf(World::Head(c)) == CORE(also));) { c = World::Arg(c, 1); }  //sometimes called a barge
+    const uint32_t h = IsApp(c) ? World::NodeOf(World::Head(c)) : 0;
     const auto is = [&](uint32_t a, uint32_t b) { return MkApp(MkTag("PRESENT"), {MkApp(World::W(CORE(being)), {a, b})}); };
     const auto isOr = [&](uint32_t x) { return IsApp(x) && World::NodeOf(World::Head(x)) == CORE(or_); };
     if (h == CORE(calling) && IsApp(c, 3) && World::Name(World::Arg(c, 1)) == "_") {
@@ -5351,6 +5384,12 @@ struct Tai {
         else { w = MkApp(World::W(CORE(a)), {w}); }
         out.push_back(is(w, of));
       }
+      return out;
+    }
+    if ((h == CORE(being) || h == CORE(having)) && World::Arity(c) == 2 && IsApp(World::Arg(c, 1)) && World::NodeOf(World::Head(World::Arg(c, 1))) == CORE(and_)) {  //sheep and goats are animals: each is; not what they do, that may be together
+      std::vector<uint32_t> out;
+      const uint32_t all = World::Arg(c, 1);
+      for (int i = 1; i <= World::Arity(all); i++) { for (uint32_t x : Simply(r, MkApp(World::Head(t), {MkApp(World::Head(c), {World::Arg(all, i), World::Arg(c, 2)})}))) { out.push_back(x); } }
       return out;
     }
     if (h != CORE(being) || !IsApp(c, 2)) { return {t}; }
@@ -5406,24 +5445,28 @@ struct Tai {
     if (!Lesson::Tellable(t).empty()) { return "it isn't something told"; }
     if (const std::string w = UnknownIn(t); !w.empty()) { return "I don't know the word " + w; }
     const uint32_t src = Source(r.a.source);
+    std::string why;
     for (uint32_t x : Simply(r, t)) {
       const uint32_t k = world.InKinds(x);
-      if (!k) { return "it isn't said of a kind in general"; }
-      const uint32_t c = World::Arg(k, 1), b = IsApp(c, 2) && World::NodeOf(World::Head(c)) == CORE(being) ? NounOf(World::Arg(c, 2)) : 0;
-      if (b && lex.InRole("definition-word", Lower(tree.Spell(tree.nodes[b].name)))) { return "it's about the word"; }
-      bool clash = false, ok = false;
-      if (const float opp = Lesson::Against(k, clash, true); opp > TrustIn(world, src) + 0.001f || clash) { return "I hold otherwise"; }
-      Speaker sp;
-      sp.Say(k, ok);
-      if (!ok) { return "I can't put it in words of mine"; }
-      is.push_back(k);
+      const std::string w = k ? Untaken(k, src) : "it isn't said of a kind in general";
+      if (w.empty()) { is.push_back(k); } else if (why.empty()) { why = w; }
     }
-    return is.empty() ? "it says nothing new" : "";
+    return !is.empty() ? "" : why.empty() ? "it says nothing new" : why;
+  }
+  //Why k, said of kinds by src, isn't taken; "" it is
+  std::string Untaken(uint32_t k, uint32_t src) {
+    const uint32_t c = World::Arg(k, 1), b = IsApp(c, 2) && World::NodeOf(World::Head(c)) == CORE(being) ? NounOf(World::Arg(c, 2)) : 0;
+    if (b && lex.InRole("definition-word", Lower(tree.Spell(tree.nodes[b].name)))) { return "it's about the word"; }
+    bool clash = false, ok = false;
+    if (const float opp = Lesson::Against(k, clash, true); opp > TrustIn(world, src) + 0.001f || clash) { return "I hold otherwise"; }
+    Speaker().Say(k, ok);
+    return ok ? "" : "I can't put it in words of mine";
   }
   /* Who it and they are in the next sentence: what this one (t, if it was understood) was about. The topic, said by itself; the subject
      otherwise, if it's a kind by itself. More was said of whom (bricks used outdoors, most of them, what they're called): not clear */
   uint32_t About(const Reading1& r, const Heard& h, uint32_t t) {
     const auto alone = [&](uint32_t x) { return !IsApp(x) || (IsApp(x, 1) && !IsApp(World::Arg(x, 1)) && (World::HeadIs(x, "PLURAL") || World::NodeOf(World::Head(x)) == CORE(a) || World::NodeOf(World::Head(x)) == CORE(the))); };
+    if (!h.toks.empty() && std::ranges::any_of(InBranch(Lower(h.toks[0]), "determiner"), [](uint32_t n) { return tree.PropOf(n, "owner") != nullptr; })) { return r.they; }  //its shape is ...: still it
     if (t) {
       const uint32_t s = World::Subject(t), k = World::NodeOf(World::KindWord(s));
       if (!k || k == CORE(you) || tree.PropOf(k, "includes")) { return r.they; }  //you can wear them outside: still them
@@ -5796,6 +5839,13 @@ struct Tai {
   std::vector<std::string> OpenQuestions() { std::vector<std::string> out; for (const Sought& s : sought) { if (s.who != SELF) { out.push_back(SayTerm(s.q)); } } return out; }
 
   //What the article e opens by calling id (Paris is the capital of France: a capital), taken if nothing told of them is against it; 0 if not
+  //Each noun said of someone in t: a French physicist and chemist, the capital of France
+  static void EachNoun(uint32_t t, std::vector<uint32_t>& out) {
+    const uint32_t h = IsApp(t) ? World::NodeOf(World::Head(t)) : 0;
+    if (h == CORE(and_)) { for (int i = 1; i <= World::Arity(t); i++) { EachNoun(World::Arg(t, i), out); } return; }
+    if (IsApp(t, 1) && IsApp(World::Arg(t, 1))) { EachNoun(World::Arg(t, 1), out); return; }
+    if (const uint32_t y = NounOf(t)) { AddNew(out, y); }
+  }
   uint32_t WhoIs(const Entry& e, uint32_t id) {
     Speaking english(*this, "en");
     const Article a = Opened(e);
@@ -5809,16 +5859,21 @@ struct Tai {
       if (!g.full || g.terms.size() != 1) { continue; }
       const uint32_t t = CanonTerm(g.terms[0]), c = IsApp(t, 1) ? World::Arg(t, 1) : 0;
       if (!(World::HeadIs(t, "PRESENT") || World::HeadIs(t, "PAST")) || !IsApp(c, 2) || World::NodeOf(World::Head(c)) != CORE(being) || !World::IsName(World::Arg(c, 1))) { continue; }
-      const uint32_t y = NounOf(World::Arg(c, 2));
-      if (!y) { continue; }
+      //const uint32_t y = NounOf(World::Arg(c, 2));
+      std::vector<uint32_t> ys;
+      EachNoun(World::Arg(c, 2), ys);  //a French physicist and chemist: both
+      if (ys.empty()) { continue; }
       const uint32_t k = world.ents[id].kind;
-      if (k && !tree.Is(k, y) && !tree.Is(y, k)) { return 0; }  //another one called so
-      const uint32_t is = MkApp(World::Head(t), {MkApp(World::Head(c), {World::Ref(id), MkApp(World::W(CORE(a)), {NodeWord(y)})})});
+      if (std::ranges::any_of(ys, [&](uint32_t y) { return k && !tree.Is(k, y) && !tree.Is(y, k); })) { return 0; }  //another one called so
+      const auto of = [&](uint32_t x) { return MkApp(World::Head(t), {MkApp(World::Head(c), {World::Ref(id), x})}); };
+      std::vector<uint32_t> as;
+      for (uint32_t y : ys) { as.push_back(MkApp(World::W(CORE(a)), {NodeWord(y)})); }
+      const uint32_t is = of(as.size() > 1 ? MkApp(World::W(CORE(and_)), as) : as[0]);
       const uint32_t by = world.speaker, src = Source(e.source);
       world.ents[src].reference = true;
       const size_t replies = world.replies.size();
       world.speaker = src;
-      world.Absorb(is);
+      for (uint32_t x : as) { world.Absorb(of(x)); }
       world.speaker = by;
       world.replies.resize(std::min(replies, world.replies.size()));
       return is;

@@ -100,6 +100,8 @@ joined 's: has is
 //Words said as one in a register (Lexicon.h FUSED): heard as the first line's words, said where they come together in a
 //clause marked with the register (Speak.h REGISTER)
 register formal: whom
+//(with no register, only read so: cannot)
+fused cannot -: can not
 fused wanna casual: want to
 fused gonna casual: going to
 fused ain't casual: is not

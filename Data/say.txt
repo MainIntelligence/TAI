@@ -118,3 +118,8 @@ he was not going to eat => He was not going to eat.
 I am going to have to go => I am going to have to go.
 //Often and usually before what's done to it
 Houses are often made of wood => Houses are often made of wood.
+//What something's called, and what's in a group by name
+The dog is called Rex => The dog is called Rex.
+Birds live in nests called homes => Birds live in nests called homes.
+The dog is in the group Smith => The dog is in the group Smith.
+He ran two years ago => He ran two years ago.

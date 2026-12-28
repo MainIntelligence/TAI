@@ -66,6 +66,7 @@
   X(but, "but", "") \
   X(by_near, "by", "P:near") \
   X(calling, "calling", "") \
+  X(naming, "naming", "") \
   X(can, "can", "") \
   X(coming, "coming", "") \
   X(concept_, "concept", "") \
@@ -252,7 +253,9 @@
   X(only, "only", "P:adverb") \
   X(even_focus, "even", "P:adverb") \
   X(too, "too", "P:adverb") \
+  X(denying, "denying", "P:adjective") \
   X(also, "also", "P:adverb") \
+  X(linking, "linking", "P:adverb") \
   X(worded, "worded", "P:form") \
   X(please, "please", "P:adverb") \
   X(titled, "titled", "P:person") \

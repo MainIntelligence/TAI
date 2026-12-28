@@ -1227,3 +1227,20 @@ read: hammers are made of metal. what is made of metal? => Hammers are made of m
 read: hammers are made of metal. a hammer is made of metal. what is made of metal? => Hammers are made of metal.
 Marie Curie was a physicist. who was Marie Curie? => Marie Curie was a physicist.
 Marie Curie was a physicist. who is Marie Curie? => Marie Curie was a physicist.
+
+//When something happened, and how many: two isn't three, though it's one
+reply: Mary ran two days ago. when did Mary run? => Mary ran two days ago.
+reply: Mary ran two days ago. did Mary run? => Yes, Mary ran.
+reply: Mary ran two days ago. did Mary run ten days ago? => No, Mary ran two days ago.
+reply: Mary ran. when did Mary run? => I do not know.
+reply: Mary saw two dogs. did Mary see three dogs? => No, Mary saw two dogs.
+reply: Mary has three dogs. does Mary have two dogs? => Yes, Mary has two dogs.
+//Said of kinds with more to it: how often, can, what for (LEVELING)
+reply: bats often sleep in caves. where do bats sleep? => Many bats sleep in caves.
+reply: bats can sleep in houses. do bats sleep in houses? => Some bats sleep in houses.
+reply: houses are used to hold food. what are houses used for? => Houses are used for holding food.
+reply: big dogs are dangerous. are dogs dangerous? => I do not know.
+//Each thing someone is, and what they're called
+reply: Mary was a French doctor and teacher. was Mary a teacher? => Yes, Mary was a teacher.
+reply: the dog is called Rex. what is the dog called? => The dog is called Rex.
+reply: the dog is called Rex. Rex ran. did the dog run? => Yes, Rex ran.
