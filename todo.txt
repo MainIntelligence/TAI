@@ -1828,7 +1828,7 @@ DONE 2026-12-28 ARTICLE READING: MORE OF WHAT'S SAID IS TAKEN (World.h Leveled, 
      known; what is the dog called?
 - PROBLEM: still taken wrongly (some 7 in 100): lists misread (train and work to help), like read as a verb (juice likes any other drink), a headline's fragment
 - [x] (what is a young dog called? who is Rex?: LISTS, LIKENESS, REFERENCE, below)
-- PROBLEM: species is only a plural or only a singular (a species, many species)
+- [x] species is only a plural or only a singular (a species, many species)
 - PROBLEM: the starter facts (Data/dictionary/Simple Wikipedia) weren't made again: what's newly taken would need reading by hand first
 - next: speech (needs a design first)
 
@@ -1849,4 +1849,16 @@ DONE 2026-12-28 LISTS, LIKENESS, REFERENCE, KINDS BY WHAT THEY ARE (Parser.h Joi
 - PROBLEM: two kinds told the same (a crow and a raven are black birds): what is a black bird? is I do not know, not a crow or a raven
 - PROBLEM: what ran up a tree? after the cat ran up a tree isn't answered (what ran? is)
 - PROBLEM: does John have a stallion? after John has a male horse isn't known
-- next: are individuals (and words) kinds of the tree too? (a decision); speech (needs a design first)
+- [x] are individuals (and words) kinds of the tree too? INDIVIDUALS IN THE TREE, below
+
+INDIVIDUALS IN THE TREE (docs/superpowers/specs/2026-12-28-individuals-in-the-tree-design.md, 8 stages)
+DONE 2026-12-28 stage 1: ONES IN THE TREE (Tree.h ONES; World.h Entity.node, CLASSES OF KINDS)
+- [x] everyone and everything met is a node, tree.nodes[ONES + referent]: its kind the parent, its sex a link, a group's members its ones; kept, undone and copied
+     inside its referent, so no dictionary has any and nothing that goes over kinds finds it
+- [x] one of, apart from a kind of (Link.one, +^species in the text form, dict.bin 18): dogs are a species, and Rex isn't one; a poodle is a breed of dog: a dog, and one
+     of the breeds; a kind of animal: an animal; the wolf is a species: the kind
+- Measured: the longest stories come out word for word the same, in the same memory, about 5% slower
+- PROBLEM: dogs are a zorp, a cat is a zorp: whether each cat is one or cats are is asked about, not worked out
+- PROBLEM: what is a dog? after Rex is a dog is answered A dog. (as before this)
+- PROBLEM: wugs are a small breed of dog (a word not known, as the subject of a breed of) is read as someone called Wugs
+- next: stage 2, qualities and having on the node (traits, owner, measured): which dogs are brown? what is Rex like? does John have a horse? a zorp is like Rex

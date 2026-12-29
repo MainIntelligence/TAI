@@ -304,13 +304,14 @@ struct Node {
    forgotten with it, and no dictionary saved or copied has any. Its number is ONES + the referent's; what goes over the whole tree
    (n < nodes.size()), or over a kind's kids, finds only kinds */
 constexpr uint32_t ONES = 1u << 30;
-inline const Node& OneAt(uint32_t id);  //the node of referent id (World.h)
-inline Node& OneToChange(uint32_t id);  //the same, noted (Undo.h)
+//Out of line: nodes[n] is read more than anything else, and n is hardly ever a one
+[[gnu::noinline, gnu::cold]] inline const Node& OneAt(uint32_t id);  //the node of referent id (World.h)
+[[gnu::noinline, gnu::cold]] inline Node& OneToChange(uint32_t id);  //the same, noted (Undo.h)
 struct Nodes : Bank<Node> {
   using Bank<Node>::Bank;
   using Bank<Node>::operator=;
-  const Node& operator[](size_t i) const { return i >= ONES ? OneAt(i - ONES) : Bank<Node>::operator[](i); }
-  Node& operator[](size_t i) { return i >= ONES ? OneToChange(i - ONES) : Bank<Node>::operator[](i); }
+  const Node& operator[](size_t i) const { if (i >= ONES) [[unlikely]] { return OneAt(i - ONES); } return v[i]; }
+  Node& operator[](size_t i) { if (i >= ONES) [[unlikely]] { return OneToChange(i - ONES); } Touch(i); return v[i]; }
 };
 
 //Which load of a dictionary a tree is (Core.h: core concepts are resolved again for another); copies keep it, and
@@ -505,13 +506,7 @@ struct TypeTree {
   //Is n one of y (ONES)? Rex: of dogs and all they are; a kind: only of what it's itself said to be one of, and all that is
   bool OneOf(uint32_t n, uint32_t y) const {
     if (IsOne(n)) { return Is(n, y); }
-    return n && std::ranges::any_of(nodes[n].also, [&](const Link& l) { return l.one && l.sure.Believed() && Is(l.parent, y); });
-  }
-  //Has y a kind as one of it (species)? (World.h OfKinds: or it's a sort of kind)
-  bool HasKindsAsOnes(uint32_t y) const {
-    if (!y) { return false; }
-    for (uint32_t n = 1; n < nodes.size(); n++) { if (nodes[n].live && OneOf(n, y)) { return true; } }
-    return false;
+    return n && std::ranges::any_of(nodes[n].also, [&](const Link& l) { return l.one && !l.share.None() && l.sure.Believed() && Is(l.parent, y); });
   }
 
   //n and everything it is, nearest first (primary parents, then the other full links)

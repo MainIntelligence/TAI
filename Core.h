@@ -102,6 +102,7 @@
   X(in, "in", "") \
   X(interjection, "interjection", "") \
   X(it, "it", "") \
+  X(kind, "kind", "P:thing") \
   X(kind_adjective, "kind", "P:adjective") \
   X(knowing, "knowing", "") \
   X(language, "language", "") \

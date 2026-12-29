@@ -42,8 +42,9 @@ one thing, or by the class being known to have kinds as its ones.
 ## 2. A one
 A one is a node in the tree with the same slots, links, properties, sureness and share as any node.
 
-- It's listed by its kind apart from the kinds under it (`Node.ones`, beside `Node.kids`). The code that counts kinds, estimates from them or makes
-  new ones reads `kids` (53 places), so it's unaffected. The 51 loops over the whole tree go through one helper that skips ones unless asked.
+- It's inside its referent (`Entity.node`), and the tree reaches it by number: `tree.nodes[ONES + id]`. It knows its kind; a kind doesn't list its ones, so there's
+  one truth. The code that counts kinds, estimates from them or makes new ones reads `kids`, and the loops over the whole tree stop before `ONES`: neither
+  finds one, unless it asks. (Changed while building stage 1: the first plan was a list on the kind and a helper for the loops.)
 - With no kind known it's under the narrowest thing its use allows (a person, an animal, else a thing), and moves down when told.
 - What it's told overrides its kind, as an exception does today: a dog has four legs, Rex has three.
 - It has no spelling in the dictionary. Its name is its own, so a Rose never becomes a meaning of "rose".
@@ -173,7 +174,7 @@ Within the first, ones could sit among a kind's `kids`. Rejected: every count, e
 ## Stages
 Each ends with the whole suite passing and its own tests.
 
-1. **Ones in the tree.** Node, "is one of", moving when told more, saving, undoing, others' views. Kind, sex and members move. Answers are the same as
+1. **Ones in the tree (done 2026-12-28).** Node, "is one of", moving when told more, saving, undoing, others' views. Kind, sex and members move. Answers are the same as
    before, except: Rex isn't a species.
 2. **Qualities and having.** The rest moves. The table's first five rows are answered, by the kinds' machinery.
 3. **Events as ones.** Doings joined to `event`; what happened at the party; the meal is the eating.
@@ -186,7 +187,7 @@ Each ends with the whole suite passing and its own tests.
 
 ## Risks
 - **Two homes for one truth.** While fields move, a test build checks that referent and node agree after every sentence. The old field goes at each stage's end.
-- **Nodes found where only kinds were expected.** The helper for whole-tree loops, plus a test that tells it of many ones and compares every kind's estimates.
+- **Nodes found where only kinds were expected.** Their numbers are out of every loop's reach, plus a test that tells it of many ones and compares every kind's estimates.
 - **Memory and time.** Measured at each stage on the longest stories; folding should make long conversations smaller than now.
 - **Events are most of what it holds.** Making each a node costs memory, and what goes over facts is large. Stage 3 is measured before stage 4 starts.
 - **A tale believed.** The tests have made-up and true stories with the same sentences, and check what each leaves behind.

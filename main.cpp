@@ -1587,6 +1587,12 @@ void RunTreeTests(Tally& t) {
 
 /******************** API TESTS ***********************/
 //The C++ API (TAI.h), as another program would use it. Restores the tree and context after
+//The first line where two texts differ
+static std::string Differ(const std::string& a, const std::string& b) {
+  std::istringstream x(a), y(b);
+  for (std::string p, q; std::getline(x, p) && std::getline(y, q);) { if (p != q) { return " " + p + " => " + q; } }
+  return "";
+}
 void RunApiTests(Tally& t, const std::string& dir) {
   TypeTree saved = tree;
   Tai tai;
@@ -1640,6 +1646,41 @@ void RunApiTests(Tally& t, const std::string& dir) {
     t.Check(n == 4 && diff.empty(), "undoing what was heard puts the mind back as it was", "undid " + std::to_string(n) + ", differs:" + diff);
     t.Check(noted > 0 && noted < (world.facts.size() + tree.nodes.size()) / 2, "what's kept to undo is what changed, not the whole mind", std::to_string(noted) + " kept, " + std::to_string(world.facts.size() + tree.nodes.size()) + " in the mind");
     tai.Forget();
+  }
+  {  //something in particular is a concept too, under its kind (Tree.h ONES)
+    const TypeTree dict = tree;
+    tai.Forget();
+    tai.Reply("Zorbina sat. she slept. Rex is a dog. Zorbina and Rex ran.");
+    const auto one = [&](const std::string& name) { for (const Entity& e : std::as_const(world.ents)) { if (e.name && World::Name(e.name) == name + "*") { return e.One(); } } return 0u; };
+    const uint32_t rex = one("Rex"), zor = one("Zorbina"), dog = tai.Concept("dog"), animal = tai.Concept("animal"), species = tai.Concept("species");
+    t.Check(rex && tree.IsOne(rex) && tree.nodes[rex].parent == dog && tree.Is(rex, animal) && tree.OneOf(rex, animal), "Rex is one of dogs, so of animals");
+    t.Check(zor && tree.Is(zor, CORE(person)) && !world.ents[zor - ONES].Kind() && tree.Is(zor, CORE(female)), "a name is taken for a person, not said to be one; she: female");
+    t.Check(std::ranges::any_of(std::as_const(world.ents), [&](const Entity& e) { return e.node.ones == std::vector<uint32_t>{zor, rex}; }), "Zorbina and Rex: a group, its ones in order");
+    t.Check(tree.nodes.size() == dict.nodes.size() && !IsIn(rex, std::as_const(tree).nodes[dog].kids), "a one is no kind: nothing that goes over kinds finds it");
+    tai.Reply("Rex is a poodle.");
+    t.Check(tree.Is(rex, dog), "told more, still a dog");
+    tai.Reply("dogs are a species.");
+    t.Check(tree.OneOf(dog, species) && !tree.OneOf(rex, species) && !tree.Is(dog, species), "dogs are one of the species, and Rex isn't");
+    TypeTree e, x;
+    std::string ee;
+    t.Check(e.FromBytes(tree.Bytes()) && e.OneOf(e.Find("dog", ee), e.Find("species", ee)) && e.Text() == tree.Text() && x.FromText(tree.Text()) && x.OneOf(x.Find("dog", ee), x.Find("species", ee)),
+            "what a kind is one of survives dict.bin and the text form");
+    const std::string life = world.LifeStr();
+    t.Check(tree.Text().find("Zorbina") == std::string::npos && life.find("Zorbina") != std::string::npos, "a one is kept with its life, never in the dictionary");
+    t.Check(World::Name(World::W(rex)) == "@" + std::to_string(rex - ONES) && World::OneOrKind(World::W(rex)) == rex, "a one as a term, and back");
+    tai.Forget();
+    tree = dict;
+    std::string many;
+    for (int i = 0; i < 40; i++) { many += "a dog ran. a bird sang. "; }
+    const auto kinds = [&]() { std::string o; for (const char* q : {"is a dog an animal?", "do birds fly?", "what is a dog?"}) { for (const std::string& r : tai.Reply(q)) { o += r + "|"; } } return o; };
+    const std::string before = kinds();
+    tai.Forget();
+    tree = dict;
+    tai.Reply(many);
+    const std::string after = kinds();
+    t.Check(before == after && tree.Text() == dict.Text(), "many ones met change nothing of their kinds", before + " / " + after + Differ(dict.Text(), tree.Text()));
+    tai.Forget();
+    tree = dict;
   }
   {  //the meanings of one word told apart by what's said with it, and what was spoken of before (TAI.h ANOTHER MEANING)
     const auto all = [&](const std::string& x) { std::string o; for (const std::string& m : tai.Meanings(x)) { o += Sep(o, "; ") + m; } return o; };

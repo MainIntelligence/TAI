@@ -1860,6 +1860,7 @@ struct World {
     }
     if (st.cls && !st.key) {  //a sparrow is a bird
       uint32_t y = NodeOf(st.cls);
+      if (tree.OneOf(k, y)) { return neg ? 0 : 1; }  //dogs are a species
       if (!y || !tree.Is(k, y)) { return 0; }
       return neg ? 0 : Chain(k, y).lo;
     }
@@ -2416,6 +2417,11 @@ struct World {
       else if (l && l->share.None()) { p.opp = l->sure.lo; }
       return p;
     }
+    if (st.one) {  //dogs are a species: no clash with what each dog is
+      const uint32_t y = NodeOf(st.cls);
+      if (const Link* l = y ? tree.LinkTo(k, y) : nullptr; l && l->one) { (l->share.None() ? p.opp : p.sup) = l->sure.lo; }
+      return p;
+    }
     if (uint32_t y = st.cls ? NodeOf(st.cls) : 0; y && IsNoun(y)) {
       const Link* l = tree.LinkTo(k, y);
       if (tree.Is(k, y)) { p.sup = Chain(k, y).lo; }  //all are: so some are too
@@ -2743,6 +2749,7 @@ struct World {
   struct Statement {
     uint32_t kind = 0, cls = 0, key = 0, val = 0;  //kind, cls: words (a(X) taken off); key: slot concept
     Share share = ALL;                              //how many of the kind: some dogs are tools 0.01..0.99
+    bool one = false;                               //the kind itself is one of cls (dogs are a species: CLASSES OF KINDS)
   };
   /* ADJECTIVES: three sorts, by where the dictionary has them (Data: adjective > relative / denying):
        absolute (carnivorous, male, wet): names a class, the things it's true of: a kind said to be one links to it
@@ -2857,6 +2864,7 @@ struct World {
         if (Arity(p) == 2) { st.cls = KindWord(Arg(p, 1)); }
       } else {
         st.cls = KindWord(p);
+        st.one = st.cls && OneAs(sub, p, NodeOf(st.cls));
       }
     } else if (BranchNodeOf(h) == CORE(preposition) && IsApp(Arg(c, 1))) {  //for(using(_, a(hammer)), Z)
       uint32_t v = Arg(c, 1);
@@ -2873,6 +2881,50 @@ struct World {
     }
     if (!st.key) { st.val = 0; }
     return st;
+  }
+
+  /******************** CLASSES OF KINDS ***********************/
+  /* What a kind itself is one of (Tree.h ONES): dogs are a species, a poodle is a breed. None of its own are (Rex is a dog, and no species).
+     Told by the class: what the dictionary has under kind (species, breed) has kinds as its ones, nothing else. A class it knows nothing of
+     is taken so when many are called one of it (dogs are a zorp: prop ofkinds), till something is said to be one by itself (Rex is a
+     zorp: Ordinary). A kind of, a breed of dog: under dog, and one of the breeds (Sorted) */
+  static bool ClassOfKinds(uint32_t y) { return y && CORE(kind) && tree.IsAnc(y, CORE(kind)); }
+  static bool OneAs(uint32_t sub, uint32_t p, uint32_t y) {
+    if (ClassOfKinds(y)) { return true; }
+    const bool many = HeadIs(sub, "PLURAL") && IsApp(p, 1) && !HeadIs(p, "PLURAL");
+    return many && (!y || tree.Flag(y, "ofkinds"));
+  }
+  //Something is a y by itself: y is no class of kinds, and the kinds said to be one of it are kinds of it
+  static void Ordinary(uint32_t y) {
+    if (!y || !tree.nodes[y].props.contains("ofkinds")) { return; }
+    tree.nodes[y].props.erase("ofkinds");
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) { if (const Link* l = std::as_const(tree).LinkTo(n, y); l && l->one) { tree.SetLink(n, y, l->share, l->sure); } }
+  }
+  //t's noun replaced by w, its determiner and number off, what describes it kept: a(small(breed)), PLURAL(dog) => small(PLURAL(dog))
+  static uint32_t Renoun(uint32_t t, uint32_t w) {
+    if (!IsApp(t, 1)) { return w; }
+    const uint32_t in = Renoun(Arg(t, 1), w);
+    return HeadIs(t, "PLURAL") || BranchNodeOf(Head(t)) == CORE(determiner) ? in : MkApp(Head(t), {in});
+  }
+  //The wolf is a species: the kind, whoever has been met (only kinds are)
+  static uint32_t TheKind(uint32_t t) {
+    if (!IsApp(t)) { return t; }
+    if (HeadIs(t, "PRESENT") || HeadIs(t, "QUESTION") || (NodeOf(Head(t)) == CORE(not_) && IsApp(t, 1))) { return Arity(t) == 1 ? MkApp(Head(t), {TheKind(Arg(t, 1))}) : t; }
+    if (NodeOf(Head(t)) != CORE(being) || Arity(t) != 2 || !ClassOfKinds(NodeOf(KindWord(Arg(t, 2))))) { return t; }
+    const uint32_t s = Arg(t, 1);
+    if (!IsApp(s, 1) || NodeOf(Head(s)) != CORE(the) || !KindWord(Arg(s, 1))) { return t; }
+    return MkApp(Head(t), {MkApp(W(CORE(a)), {Arg(s, 1)}), Arg(t, 2)});
+  }
+  //What a sort of kind is of (sub is p): a small breed of dog => a small dog, and of: a breed (0: a bare kind of dog). p as it was when it's none
+  static uint32_t Sorted(uint32_t sub, uint32_t p, uint32_t& of) {
+    of = 0;
+    if (!IsApp(p, 2) || NodeOf(Head(p)) != CORE(of)) { return p; }
+    const uint32_t sort = KindWord(Core(Arg(p, 1))), w = KindWord(Core(Arg(p, 2)));
+    if (!sort || !w || !ClassOfKinds(NodeOf(sort))) { return p; }
+    if (NodeOf(sort) != CORE(kind)) { of = MkApp(W(CORE(a)), {sort}); }
+    const bool many = HeadIs(Core(sub), "PLURAL");
+    const uint32_t np = Renoun(Arg(p, 1), Renoun(Arg(p, 2), many ? MkApp(MkTag("PLURAL"), {w}) : w));
+    return many ? np : MkApp(W(CORE(a)), {np});
   }
 
   /* What a kind does: its behavior slot, the clause with the kind taken out (_ where it was):
@@ -2944,6 +2996,9 @@ struct World {
     std::vector<uint32_t> out;
     auto say = [&](uint32_t pred) { out.push_back(MkApp(pres, {MkApp(be, {s, pred})})); };
     if (Alike(c).x) { return {t}; }  //similar to a dog: whole
+    uint32_t sort = 0;
+    p = Sorted(s, p, sort);  //a poodle is a breed of dog: a dog, and one of the breeds (CLASSES OF KINDS)
+    if (sort) { say(sort); }
     if (IsApp(p) && BranchNodeOf(Head(p)) == CORE(preposition) && Arity(p) == 2 && KindWord(Core(Arg(p, 1)))) {  //a tool for cutting wood
       if (!Names(Arg(p, 2))) { say(MkApp(Head(p), {Arg(p, 2)})); }
       p = Arg(p, 1);
@@ -2969,7 +3024,7 @@ struct World {
     if (deny == 'r') { out.push_back(Negated(MkApp(pres, {MkApp(be, {s, p})}))); return out; }  //a decoy is not a duck
     if (deny) { return out.empty() ? std::vector<uint32_t>{t} : out; }  //a former wife: not one now (PROBLEM: was one, said of a kind)
     uint32_t last = Nominal(s, p);
-    if (out.empty() && last == p) { return {t}; }
+    if (out.empty() && last == Arg(c, 2)) { return {t}; }
     say(last);
     return out;
   }
@@ -3067,6 +3122,15 @@ struct World {
       }
     }
     if (!st.kind || (!st.cls && !st.key)) { return; }
+    if (st.one) {  //dogs are a species: the kind is one of them (CLASSES OF KINDS)
+      const uint32_t y = Kind(st.cls, 0, sure), k = Kind(st.kind, 0, sure);
+      if (!k || !y || k == y) { return; }
+      if (!ClassOfKinds(y)) { tree.nodes[y].props["ofkinds"] = Prop{}; }
+      tree.SetLink(k, y, denied ? Share{0, 0} : ALL, sure, true);
+      Saw(k);
+      return;
+    }
+    if (st.cls && !st.key && !denied) { Ordinary(NodeOf(st.cls)); }  //a cat is a zorp
     if (denied) {
       //A denial of something new stages it: no penguin flies makes a penguin (a thing, for now) that doesn't fly; a
       //penguin is a bird moves it under bird, where it's an exception to birds flying
@@ -3171,7 +3235,7 @@ struct World {
       if (!up) { out.push_back({sl.key, sl.val}); }
     }
     for (const Link& l : tree.nodes[n].also) {
-      if (!l.share.All() || !l.sure.Believed() || (p && tree.Is(p, l.parent)) || tree.IsBase(l.parent)) { continue; }
+      if (l.one || !l.share.All() || !l.sure.Believed() || (p && tree.Is(p, l.parent)) || tree.IsBase(l.parent)) { continue; }
       out.push_back({0, l.parent});
     }
     std::ranges::sort(out);
@@ -7456,6 +7520,11 @@ struct World {
   uint32_t AnswerWhatItIs(uint32_t pos, bool neg) {
     if (HeadIs(pos, "PRESENT") && Arity(pos) == 1 && (NodeOf(Head(Arg(pos, 1)))) == CORE(being) && Arity(Arg(pos, 1)) == 2) {
       uint32_t c = Arg(pos, 1);
+      if (const uint32_t id = RefId(Arg(c, 1)), y = NodeOf(KindWord(Arg(c, 2))); id && id < ents.size() && ClassOfKinds(y) && !Like(pos)) {  //is Rex a species? Only kinds are
+        std::vector<bool> said(ents.size(), true);
+        const uint32_t k = ents[id].Kind();
+        return SayNo(Speakable(k && !ents[id].plural ? Present(MkApp(Head(c), {Arg(c, 1), AKind(k)})) : Negated(pos), said));
+      }
       if (int m = RefId(Arg(c, 1)) ? Measured(RefId(Arg(c, 1)), 0, Arg(c, 2)) : -1; m >= 0 && !Like(pos)) {  //is Jimmy a small cat?
         std::vector<bool> said(ents.size(), true);
         uint32_t t = Speakable(pos, said);
@@ -7885,7 +7954,8 @@ struct World {
     if (uint32_t n = Quantified(x.args[1])) { return AnswerShare(n); }  //can a dog be a tool? are some dogs tools?
     if (!HasWh(x.args[1]) && !Generic(x.args[1])) { return AnswerFact(x.args[1]); }  //did the dog run?
     if (!HeadIs(x.args[1], "PRESENT")) { return 0; }
-    uint32_t c = Arg(x.args[1], 1);
+    uint32_t c = Arg(x.args[1], 1), sort = 0;
+    if (NodeOf(Head(c)) == CORE(being) && Arity(c) == 2) { c = MkApp(Head(c), {Arg(c, 1), Sorted(Arg(c, 1), Arg(c, 2), sort)}); }  //is a dog a kind of animal?
     Statement st = Parts(c);
     if (!st.kind || (!st.cls && !st.key)) { return AsTold(x.args[1]); }
     uint32_t k = NodeOf(st.kind);
@@ -7916,6 +7986,11 @@ struct World {
       Statement as = st;
       as.cls = a;
       return AnswerClass(MkApp(Head(c), {Arg(c, 1), a}), as, k, NodeOf(a));
+    }
+    if (const uint32_t y = st.cls ? NodeOf(st.cls) : 0; y && !st.key) {  //are dogs a species? (CLASSES OF KINDS)
+      const Link* l = tree.LinkTo(k, y);
+      if (l && l->one && l->sure.Believed()) { return l->share.None() ? No(Negated(c)) : Yes(c); }
+      if (st.one || (l && l->one)) { return DontKnow(); }
     }
     return AnswerKind(c, st, k);
   }
@@ -8491,7 +8566,7 @@ struct World {
     } else if (!ents[speaker].reference) { sarcasm.erase(term); }  //the cat sat. that is great: meant this time
     if (!ents[speaker].reference) { NoteRegister(term); NoteTone(); }  //the kid ran: they talk casually (REGISTER); please (ACQUAINTANCE)
     term = Because(term);  //because he is kind: what it answers left open
-    uint32_t t = Purposed(Attuned(Resultative(CanonTerm(Additive(term)))));  //the air was cold that night: during it (INDIRECTION)
+    uint32_t t = TheKind(Purposed(Attuned(Resultative(CanonTerm(Additive(term))))));  //the air was cold that night: during it (INDIRECTION)
     std::string h = Name(Head(t));
     {
       Base b;
@@ -8828,7 +8903,7 @@ struct World {
   //One clause: what it says of someone, or of a kind
   //What t says of kinds in general, as it would be taken in; 0 if it's of anything else
   uint32_t InKinds(uint32_t t) {
-    t = Leveled(Purposed(Impersonal(NoObject(Attuned(Resultative(CanonTerm(Additive(t))))))));
+    t = Leveled(TheKind(Purposed(Impersonal(NoObject(Attuned(Resultative(CanonTerm(Additive(t)))))))));
     if (const uint32_t q = Quantified(t)) { t = q; }
     return IsClause(t) && (Generic(t) || MassSaid(t)) ? t : 0;
   }

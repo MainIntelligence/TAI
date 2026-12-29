@@ -72,6 +72,7 @@ children: child PLURAL
 Messrs: Mr PLURAL
 men: man PLURAL
 women: woman PLURAL
+species: species PLURAL
 
 /******************** ADJECTIVES ***********************/
 better: good COMPARATIVE
