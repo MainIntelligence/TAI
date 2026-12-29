@@ -1877,8 +1877,12 @@ DONE 2026-12-28 stage 2: QUALITIES AND HAVING (World.h Entity Traits, Owner, Mea
 - [x] Rex was brown. Rex is black: black now (OnlyWas, NoLonger); was he brown? Yes
 - [x] John gave the dog to Mary: he probably has no dog, if that was all he was told to have (GaveAll)
 - [x] what is a dog? isn't answered by Rex being one; the pig who built a house: the pig's house (Maker)
-- PROBLEM: I have a stone house: what it's made of isn't known till stone is a word it knows (looked up when online)
-- PROBLEM: of says parts and belonging too (the leg of the table), which isn't told apart from being about something
+- [x] what of says goes by what's wondered first of its kind (Speak.h WHAT'S WONDERED; the dictionary's wonders, on thing: whose it is, what it's made of, what's
+     in it; story and picture: what it's about; what's for holding things: what's in it), leaving out what's known already: a box of wood has wood in it, a house of
+     wood is made of it, my house of brick is made of brick; there are apples in the box of wood: it's made of it
+- [x] my stone house, stone not known: possibly of stone; what is in the box? what is the story about? what is the picture of?
+- [x] dogs have tails: Rex has a tail; both dogs were brown: Rex was
+- PROBLEM: the order of what's wondered is the dictionary's, not learned from what's asked and told of each kind
 - [x] stage 3, below
 DONE 2026-12-29 stage 3: EVENTS (World.h EVENTS, Occurrence, Fact.event)
 - [x] what happens is one of its doing and of event, its parts its slots; facts say it did (two tellers, one event), kept with a life
@@ -1887,8 +1891,10 @@ DONE 2026-12-29 stage 3: EVENTS (World.h EVENTS, Occurrence, Fact.event)
 - [x] what events happened? how many events? how many times did John run (again, twice, three times)? what happened during the storm?
 - [x] -ing nouns keep their word: cried at the wedding; the duckling was ugly (was: cried at the; the was ugly)
 - Measured before stage 4: goldilocks, duckling, snowqueen, lion take 1 to 4% more memory than before stage 1, and between 3% less and 7% more time
-- PROBLEM: arrival, journey: what doing they name isn't taken from their definition yet (the act of arriving); only the dictionary's doing prop says it
-- PROBLEM: the cook, the guard: a doer named by the verb's own word is taken for the doing, if one was told of and no such thing is known
-- PROBLEM: the first fight, both fights: a noun means the latest one only
+- [x] arrival, movement, dancer: words made from a doing, by their endings (Lexicon.h WORDS FROM DOINGS, morphology.txt doing, doer); else what the definition says
+     it's an act of (Define.h DoneIn)
+- [x] the cook, the guard, the dancer: whoever last did it, when what's said is said of the living (DoerCalled)
+- [x] the first fight, the second fight, both fights, the fights (EventsCalled, Meant1)
+- PROBLEM: the last fight, the fight between John and Tom; a journey after he went to France (going is told, not travelling)
 - PROBLEM: most code still goes over facts, not events (to move a section at a time)
 - next: stage 4, what matters

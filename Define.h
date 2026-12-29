@@ -141,6 +141,22 @@ struct Gist {
     else { h.Quality(ws, branch, nots); }
     return h;
   }
+  /* The verb a noun's definition says it's the doing of: the act of arriving; a set amount of travelling. "" if none; one not known as
+     its -ing leaves it: arriv */
+  static std::string DoneIn(const std::string& way) {
+    const std::vector<std::string> ws = Words(way, false);
+    const auto verb = [](const std::string& w) -> std::string {
+      std::string b;
+      if (!Nodes(w, CORE(action), b).empty()) { return b != Low(w) ? b : ""; }
+      for (const auto& [stem, form] : lex.Unending(Low(w))) { if (form.starts_with("ING") && stem.size() > 2) { return stem; } }
+      return "";
+    };
+    for (size_t i = 0; i + 2 < ws.size(); i++) {
+      if (Low(ws[i + 1]) != lex.RoleWord("partitive")) { continue; }
+      if (lex.InRole("definition-doing", Low(ws[i])) || Passes(ws[i])) { return verb(ws[i + 2]); }
+    }
+    return "";
+  }
   //nots: words looked up that turned out to be no word of this kind
   static bool Many(const std::string& w) {  //dogs, canines; not class
     const std::string l = Low(w);

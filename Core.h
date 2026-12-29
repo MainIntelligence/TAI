@@ -131,8 +131,10 @@
   X(magnitude, "magnitude", "") \
   X(making, "making", "") \
   X(substance, "substance", "") \
-  X(material, "material", "") \
+  X(material, "material", "") X(liquid, "liquid", "") \
   X(holding, "holding", "") \
+  X(containing, "containing", "") X(ownership, "ownership", "") X(contents, "contents", "") X(theme, "theme", "") X(full, "full", "") \
+  X(both, "both", "") \
   X(building_, "building", "action") \
   X(me, "me", "") \
   X(meaning, "meaning", "") \

@@ -69,6 +69,30 @@ undouble aeioulsfz
 silent e wxy
 names capital
 
+/* Words from doings (Lexicon.h WORDS FROM DOINGS): a noun ending in ENDING, PUT on instead, names what the verb does (he arrived, the
+   arrival) or who does it (she danced, the dancer). Tried only against what was told to have happened
+     doing ENDING PUT
+     doer ENDING PUT */
+doing al -
+doing ment -
+doing ation -
+doing ation e
+doing ition e
+doing ion -
+doing ion e
+doing sion d
+doing ssion t
+doing ssion d
+doing ance -
+doing ence -
+doing ure -
+doing th -
+doing y -
+doer er -
+doer or -
+doer ier y
+doer ant -
+
 /* Number words (Lexicon.h NUMBERS): a cardinal's ordinal when the dictionary gives none (four => fourth, twenty =>
    twentieth; first, second are told), and a numeral's ordinal suffix by the digits it ends in, longest listed first
      ordinal ENDS OFF ON          as the endings above, for spelled ordinals

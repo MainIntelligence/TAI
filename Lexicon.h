@@ -603,6 +603,24 @@ struct Lexicon {
   static inline std::vector<std::pair<std::string, std::string>> ordDigits;  //21 => st: digits a numeral ends in, suffix
   std::vector<std::pair<std::string, std::vector<std::string>>> articles;  //a / an by the next word's beginning
   std::string vowels = "aeiou";
+  /* WORDS FROM DOINGS: a noun made from a verb names its doing (arrival, movement) or who does it (dancer), by its ending (morphology.txt
+     doing, doer). Not kept as what a word means, only tried against what was told of: after John arrived, the arrival is his */
+  struct FromDoing { bool who = false; std::string ending, put; };
+  std::vector<FromDoing> fromDoing;
+  //Are a and b one verb, either of them maybe only guessed from a form of it: arrive, arriv; run, runn?
+  static bool SameVerb(std::string a, std::string b) {
+    const auto bare = [](std::string& w) { if (w.size() > 3 && w.back() == 'e') { w.pop_back(); } };
+    bare(a);
+    bare(b);
+    const auto doubled = [](const std::string& l, const std::string& s) { return l.size() == s.size() + 1 && l.starts_with(s) && l.back() == s.back(); };
+    return a.size() > 1 && b.size() > 1 && (a == b || doubled(a, b) || doubled(b, a));
+  }
+  //Is noun made from verb, as its doing, or with who its doer?
+  bool MadeFrom(const std::string& noun, const std::string& verb, bool who) const {
+    return std::ranges::any_of(fromDoing, [&](const FromDoing& d) {
+      return d.who == who && noun.size() > d.ending.size() + 1 && noun.ends_with(d.ending) && SameVerb(noun.substr(0, noun.size() - d.ending.size()) + d.put, verb);
+    });
+  }
   bool LoadMorphology(const std::string& path) {
     endings.clear();
     builtOn.clear();
@@ -611,6 +629,7 @@ struct Lexicon {
     ordEndings.clear();
     ordDigits.clear();
     nots.clear();
+    fromDoing.clear();
     keepDouble.clear();
     silent.clear();
     silentKeep.clear();
@@ -638,6 +657,13 @@ struct Lexicon {
       if (a == "nots") { for (std::string e; ss >> e;) { nots.push_back(e); } return true; }
       if (a == "silent") { return (bool)(ss >> silent >> silentKeep); }
       if (a == "undouble") { return (bool)(ss >> keepDouble); }
+      if (a == "doing" || a == "doer") {  //WORDS FROM DOINGS
+        FromDoing d{a == "doer"};
+        if (!(ss >> d.ending >> d.put)) { return false; }
+        if (d.put == "-") { d.put.clear(); }
+        fromDoing.push_back(d);
+        return true;
+      }
       if (a == "ordinal") {
         Ending e{{"ORDINAL"}};
         if (!(ss >> e.ends >> e.off >> e.on)) { return false; }

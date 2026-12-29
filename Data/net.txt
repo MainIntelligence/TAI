@@ -296,6 +296,9 @@ hear John ate the bowl. | arrive | hear did John eat the bowl? => Yes, John ate 
 without time through | hear the night was cold. | think => What is cold when a night is cold?
 without time through | hear the night was cold. | think | hear the air. | hear the day was cold. | think | hear the air. | hear the winter was cold. | think | hear the air. | hear the morning was cold. | hear was the air cold during the morning? => Yes, the air was cold during the morning.
 without time through | hear the air during the night was cold. | hear the night was cold. | hear the air during that night was not cold. | hear can a night be cold? => Yes, the air can be cold during a night.
+//A noun its definition says is an act of doing something means that, when it was told of (World.h EVENTS)
+hear John jumped. the glent was long. | arrive | hear who did the glent? => John.
+
 //WHO WOULD DO IT (TAI.h): a doing just learned is as those like it: to trelp is to go down, and what goes is a physical thing. What's seen to
 //do it can. Told that any can, or that only some can; and a word heard after can or wants to is a doing
 hear the ball trelped. | arrive | isa trelp => trelping > going > moving
