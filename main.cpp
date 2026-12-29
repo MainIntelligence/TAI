@@ -1651,7 +1651,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     has("");
     has("We were at a baseball game. ");
     has("There was a bat flying around my house. ");
-    const auto count = std::ranges::count_if(world.ents, [&](const Entity& e) { return e.kind && !e.hidden && tree.Name(e.kind) == "bat"; });
+    const auto count = std::ranges::count_if(world.ents, [&](const Entity& e) { return e.Kind() && !e.hidden && tree.Name(e.Kind()) == "bat"; });
     t.Check(count == 2, "the bat is the one spoken of, and the one it's done with another", std::to_string(count));
     again();
     t.Check(all("There was a bat flying around my house. The bat was old.").find("bat: bat > animal; old") != std::string::npos, "the bat: the one flying");
