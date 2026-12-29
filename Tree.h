@@ -304,6 +304,7 @@ struct Node {
    forgotten with it, and no dictionary saved or copied has any. Its number is ONES + the referent's; what goes over the whole tree
    (n < nodes.size()), or over a kind's kids, finds only kinds */
 constexpr uint32_t ONES = 1u << 30;
+constexpr uint32_t EVENTS = 1u << 29;  //...of which ONES + EVENTS + n is something that happened (World.h EVENTS)
 //Out of line: nodes[n] is read more than anything else, and n is hardly ever a one
 [[gnu::noinline, gnu::cold]] inline const Node& OneAt(uint32_t id);  //the node of referent id (World.h)
 [[gnu::noinline, gnu::cold]] inline Node& OneToChange(uint32_t id);  //the same, noted (Undo.h)

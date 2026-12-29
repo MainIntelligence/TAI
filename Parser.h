@@ -959,7 +959,10 @@ struct Parser {
     Term x = terms.Get(t);
     if (x.k != TK::App || x.args.size() != 2) { return false; }
     uint32_t d = NodeOfSym(x.args[0]);
-    if (!d || !IsDeterminer(d) || d == CORE(a)) { return false; }
+    const Term dx = terms.Get(x.args[0]);
+    const std::string num = !d && dx.k == TK::Sym ? syms.Name(dx.v) : "";
+    const bool counted = !num.empty() && std::ranges::all_of(num, [](unsigned char c) { return std::isdigit(c); });  //3 times
+    if (!counted && (!d || !IsDeterminer(d) || d == CORE(a))) { return false; }
     Term n = terms.Get(x.args[1]);
     bool which = d != CORE(the);
     while (n.k == TK::App && n.args.size() == 2) {

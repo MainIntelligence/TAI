@@ -7154,6 +7154,32 @@ struct Tai {
     if (o) { out += "; of " + say(World::Ref(o)); }
     return out + (at ? "; " + Lower1(say(at)) : "");
   }
+  //Everything told to have happened (World.h EVENTS), of one doing if it's given (eating): their numbers
+  std::vector<uint32_t> Happened(const std::string& doing = "") {
+    const uint32_t k = doing.empty() ? 0 : Concept(doing);
+    std::vector<uint32_t> out;
+    if (!doing.empty() && !k) { return out; }
+    for (const Fact& f : world.facts) { if (f.event && (!k || tree.Is(ONES + EVENTS + f.event, k)) && !IsIn(f.event, out)) { out.push_back(f.event); } }
+    return out;
+  }
+  //One event, as a line: The wolf ate the pig.; the meal; during the night; told by 2
+  std::string EventStr(uint32_t e) {
+    std::vector<bool> all(world.ents.size(), true);
+    const auto say = [&](uint32_t t) { return Unend(SayTerm(world.Speakable(t, all))); };
+    std::string out;
+    uint32_t when = 0;
+    std::set<uint32_t> by;
+    for (const Fact& f : world.facts) {
+      if (f.event != e || !e) { continue; }
+      if (const std::string w = say(f.term); w.size() > out.size()) { out = w; }  //told twice: the fuller
+      if (!when) { when = world.WhenOf(f); }
+      for (const Just& j : f.just) { by.insert(j.source); }
+    }
+    if (out.empty()) { return ""; }
+    if (const uint32_t m = world.events[e].meant) { out += "; " + Lower1(say(World::Ref(m))); }
+    if (when) { out += "; " + Lower1(say(when)); }
+    return out + (by.size() > 1 ? "; told by " + std::to_string(by.size()) : "");
+  }
   //Where a thing is (World.h WORLDS: Spot), or where a chain of holders thinks it is: "in the box"; "" if not known
   std::string Where(const std::string& thing, const std::vector<std::string>& chain = {}) {
     uint32_t id = Referent(thing);

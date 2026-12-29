@@ -1674,6 +1674,23 @@ void RunApiTests(Tally& t, const std::string& dir) {
     t.Check(tree.SlotEntries(r2, CORE(quality)).size() && World::NodeOf(tree.SlotEntries(r2, CORE(quality))[0].val) == tai.Concept("brown") && tree.PropOf(r2, "age"), "what one is like and measures is read as a kind's is");
     t.Check(tai.Ones("animal") == std::vector<uint32_t>{r2 - ONES} && tai.Ones().size() == 3, "those met, all or of a kind", std::to_string(tai.Ones().size()));
     t.Check(tai.OneStr(r2 - ONES) == "Rex: a dog; brown; in the house", "one met, as a line", tai.OneStr(r2 - ONES));
+    //What happens is one of its doing, and of event (World.h EVENTS)
+    {
+      tai.Forget();
+      tai.Reply("[John] The wolf ate the pig. The meal was good. [Mary] The wolf ate the pig in the house. Tom sang at the party. The party was on Monday.");
+      const std::vector<uint32_t> all = tai.Happened(), ate = tai.Happened("eating");
+      t.Check(all.size() == 2 && ate.size() == 1, "two who tell of it tell of one event", std::to_string(all.size()) + " " + std::to_string(ate.size()));
+      const uint32_t e = ate.empty() ? 0 : ONES + EVENTS + ate[0];
+      t.Check(e && tree.Is(e, tai.Concept("eating")) && tree.Is(e, tai.Concept("event")) && !tree.Is(e, tai.Concept("animal")), "an event is one of its doing, and of event");
+      t.Check(!ate.empty() && tai.EventStr(ate[0]) == "The wolf ate the pig in the house; the meal; told by 2", "an event, as a line", ate.empty() ? "" : tai.EventStr(ate[0]));
+      t.Check(all.size() == 2 && tai.EventStr(all[1]) == "Tom sang at the party; on Monday", "when what it was part of was", all.size() == 2 ? tai.EventStr(all[1]) : "");
+      const std::string life = world.LifeStr();
+      World w = world;
+      world.Clear();
+      world.LoadLife(life);
+      t.Check(world.events == w.events, "events are kept with a life");
+      tai.Forget();
+    }
     tai.Forget();
     tree = dict;
     std::string many;
@@ -2358,7 +2375,7 @@ int main(int argc, char** argv) {
     if (a == "-offline") { tai.online = false; continue; }  //nothing asked of the network: only what it was told before
     if (a == "-learn-from" || a == "-take-back" || a == "-entry" || a == "-about" || a == "-ipa") { mind = true; break; }
     if (a == "-pack" || a == "-pack-about" || a == "-starter" || a == "-look-over" || a == "-sent") { mind = nosave = true; break; }  //only what it has: nothing to keep
-    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones") { mind = true; break; }
+    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-events") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
   if ((mind || recall) && !tai.Recall()) { std::cerr << tai.err << "\n"; }
@@ -2401,6 +2418,11 @@ int main(int argc, char** argv) {
     else if (a == "-ones" && i + 1 < argc) {  //-ones "Rex is a brown dog.": everyone and everything it tells of, and what each is (World.h QUESTIONS OF ONES)
       tai.Reply(argv[i + 1]);
       for (uint32_t id : tai.Ones()) { std::cout << tai.OneStr(id) << "\n"; }
+      return 0;
+    }
+    else if (a == "-events" && i + 1 < argc) {  //-events "The wolf ate the pig. The meal was good.": what happened, a line each (World.h EVENTS)
+      tai.Reply(argv[i + 1]);
+      for (uint32_t e : tai.Happened()) { std::cout << tai.EventStr(e) << "\n"; }
       return 0;
     }
     else if (a == "-abstract") { tai.AbstractAll(); if (!tai.Save()) { std::cerr << tai.err << "\n"; return 1; } if (i + 1 == argc) { return 0; } }  //settles what it can by imagining alone, for the dictionary
