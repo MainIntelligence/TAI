@@ -342,6 +342,7 @@ struct Use {
   bool told = false;                         //...or it was told so, not only what's been heard there so far (few things have: a nest is built too)
   bool before = false;                       //said of a noun: an adjective, or a noun as one (animal tissue)
   std::vector<uint32_t> said;                //adjectives said of it: soft
+  bool where = false;                        //something was at or in it: at the party
   int count = -1;                            //one or some counted (a cold, colds) 1, none said (blue with cold) 0, can't tell (the cold) -1
   std::vector<std::string> sen;              //the sentence it was said in, to read again once more of its words are known (TAI.h THINKING BETTER OF A MEANING)
   uint32_t taken = 0;                        //what it's been taken as (Of)
@@ -454,6 +455,9 @@ struct Use {
     }
     if ((br == CORE(determiner) || tag == "PLURAL") && x.args.size() == 2 && over && terms.Get(over).k == TK::Sym && Context::NodeOf(terms.Get(over).s) == CORE(being) && slot == 1) { over = 0; }  //is a zorp, are zorps: a thing
     for (size_t i = 1; i < x.args.size(); i++) { Look(x.args[i], x.args.size() == 2 ? over : 0, slot, tense || (clause && (!br || on)), names); }
-    if (x.args.size() > 2 && br == CORE(preposition)) { Look(x.args[1], over, slot, clause, names); }
+    if (x.args.size() > 2 && br == CORE(preposition)) {
+      if (n == CORE(at) || n == CORE(in) || n == CORE(in_place)) { uint32_t in = x.args[2]; while (IsApp(in) && terms.Get(in).args.size() == 2) { in = terms.Get(in).args[1]; } where |= is(in); }
+      Look(x.args[1], over, slot, clause, names);
+    }
   }
 };

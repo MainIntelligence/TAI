@@ -2985,7 +2985,7 @@ struct Tai {
                     entry says, asked for once, and only of a word someone said
      What scores less is still tried, when what's better leads nowhere.
      (COMMON_W): it has the law first of all acts, but knows a team is seldom oxen */
-  static constexpr float FIT_W = 8, BARE_W = 2, SAID_W = 0.6f, HABIT_W = 1, KIN_W = 0.2f, CLUE_W = 1.0f, CLUE_OF = 0.6f, SPEAKS_W = 0.4f, MASS_W = 0.2f, PLACE_OF = 0.85f, WITH_W = 0.8f, ABOUT_ANY = 0.5f, CLUE_MOST = 4, FIELD_W = 1.6f, PLACE_W = 0.25f, PLACE_MOST = 1.75f, TOPIC_W = 0.4f, TOPIC_LEAST = 0.4f, COMMON_W = 0.5f, AGAIN_W = 0.3f, SLANG_W = 1.5f, OLD_W = 5, PART_W = 0.3f, CLOSE = 0.5f, SYN_W = 0.6f, CLEAR = 0.7f;
+  static constexpr float WHERE_W = 2, FIT_W = 8, BARE_W = 2, SAID_W = 0.6f, HABIT_W = 1, KIN_W = 0.2f, CLUE_W = 1.0f, CLUE_OF = 0.6f, SPEAKS_W = 0.4f, MASS_W = 0.2f, PLACE_OF = 0.85f, WITH_W = 0.8f, ABOUT_ANY = 0.5f, CLUE_MOST = 4, FIELD_W = 1.6f, PLACE_W = 0.25f, PLACE_MOST = 1.75f, TOPIC_W = 0.4f, TOPIC_LEAST = 0.4f, COMMON_W = 0.5f, AGAIN_W = 0.3f, SLANG_W = 1.5f, OLD_W = 5, PART_W = 0.3f, CLOSE = 0.5f, SYN_W = 0.6f, CLEAR = 0.7f;
   /* Why a word was taken as it was: each meaning weighed, as tried: its place in the entry, what spoke for or against it, where it led.
      Kept for words placed since it started (WEIGHED_MAX) */
   static constexpr size_t WEIGHED_MAX = 4000;
@@ -3101,6 +3101,7 @@ struct Tai {
     if (w.speaks) { w.Add(SPEAKS_W, "speaks of what's done"); }
     if (w.broader) { w.Add(SPEAKS_W, "what's usual there is one"); }  //cars are bought, and a car is a vehicle
     if (!w.kind) { return; }
+    if (u.where && w.b == CORE(noun) && tree.Is(w.kind, CORE(animal))) { w.Add(-WHERE_W, "no place to be"); }  //at the party: not a person
     if (!w.Excused() && !FitsUse1(w.kind, w.b, u, "")) {
       const bool sister = SisterFits(w), sure = u.firm || u.told;
       w.misfit = !sister;
@@ -7410,6 +7411,22 @@ struct Tai {
   /* Time passes without anything said (World.h FORGETTING): n moments, in which what isn't important or used fades;
      what fell under recall is forgotten (its episode; what it taught stays) */
   void Pass(int n) { world.Pass(n); FadeThoughts(); FadeWords(); }
+  //What's left of what it forgot: the groups it was folded into (World.h FOLDING): Some trees in the forest: 2 (1 tall, 1 old)
+  std::vector<std::string> Folded() {
+    std::vector<std::string> out;
+    std::vector<bool> said(world.ents.size(), true);
+    for (uint32_t id = FIRST_THING; id < world.ents.size(); id++) {
+      const Entity& e = world.ents[id];
+      if (!e.folded || e.hidden) { continue; }
+      std::string s = Unend(SayTerm(e.det ? MkApp(e.det, {e.head}) : e.head)), of;
+      if (const uint32_t at = world.GroupAt(id)) { s += " " + Lower1(Unend(SayTerm(world.Speakable(at, said)))); }
+      std::map<std::string, int> were;
+      for (const auto& [q, n] : e.were) { were[Lower1(Unend(SayTerm(q)))] = n; }
+      for (const auto& [q, n] : were) { of += Sep(of, ", ") + std::to_string(n) + " " + q; }
+      out.push_back(s + ": " + std::to_string(e.folded) + (of.empty() ? "" : " (" + of + ")"));
+    }
+    return out;
+  }
   //What it forgot, in order (as it was held: PRESENT(being(@3, a(dog))))
   std::vector<std::string> Forgotten() const { return world.forgotten; }
   //How well it remembers each told fact now, 0..1: "PRESENT(being(@3, a(dog))) 0.71"

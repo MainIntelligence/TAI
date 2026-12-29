@@ -1909,7 +1909,7 @@ DONE 2026-12-29 stage 4: WHAT MATTERS (World.h THE SCENE, WHAT MATTERS)
 - [x] who was the most important? does Tom matter? what was the story about, when nobody said: whoever matters most in it
 - [x] promised to help: she will (the dictionary's foretells); asked him to help: nothing said to be so
 - Checked on the stories: the lion then the mouse; the duckling; Goldilocks then the little bear; Gerda then Kay; the wolf then the first pig
-- PROBLEM: forgetting doesn't use it yet, and never forgets a name (stage 5)
+- [x] forgetting uses it, and forgets names (stage 5)
 - [x] a scene ends by time too: the next day, a year later, that night (World.h TimeAt: three hours or more); later alone, with no amount, doesn't
 - [x] became (turned into, grew into) a swan: is one from then on, and the swan is him. In sight again once the telling follows who left
 - [x] the fight between John and Tom, John's fight with Tom: called so from then on, not the first fight
@@ -1917,4 +1917,16 @@ DONE 2026-12-29 stage 4: WHAT MATTERS (World.h THE SCENE, WHAT MATTERS)
 - [x] woke up: awake, no longer asleep (Ends goes by what an act leaves)
 - PROBLEM: the car turned into the street reads as becoming the street (nothing's concluded from it)
 - PROBLEM: Kay's heart is still said to be cold as ice after the ice in it melted
-- next: stage 5, folding and unfolding
+- [x] stage 5, below
+DONE 2026-12-29 stage 5: FOLDING AND UNFOLDING (World.h FOLDING, Tai::Folded, ./tai -pass, test modes forget: folded:)
+- [x] what nothing's remembered of any more becomes one of a group of its kind where it was: some trees were in the forest, counted, with how many were tall, old
+- [x] names too: you met Tom at the party, then some people at the party, then nothing; whoever helped, hurt or taught us stays, though the details go
+- [x] the tall tree, said later, is one of them taken out again, probably where they were
+- [x] which tree was old? it doesn't remember which; was one old? how many were there (at least)?
+- [x] it repeats: the village forgotten, some houses were in the valley the village was in
+- [x] what was felt by, or moved things for, those who matter lasts longer (Fade); what's in sight stays while it's being told of
+- [x] at, in: where one can be, so not a person (Define.h Use::where): the party was read as the one in a lawsuit
+- PROBLEM: a name said again after it's gone is someone new: whether it's the one from the party isn't asked
+- PROBLEM: who was in the garden? is answered The people, once they're a group: it should say it doesn't remember who
+- PROBLEM: how long each thing lasts was set by trying a few texts and two stories, not measured against people
+- next: stage 6, accounts

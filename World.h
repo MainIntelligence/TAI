@@ -69,6 +69,15 @@ struct Entity {
   uint32_t taken = 0;              //the noun a denying adjective took back: teacher (John is a former teacher)
   uint32_t event = 0;              //what happened, that it is: the fight (World::events)
   uint32_t as = 0;                 //the referent it turned out to be: the same wolf in a story told again (LIFE)
+  /* Forgetting (World.h FOLDING): what was known of it that's gone in detail; how often it dealt with this mind or whoever it talks to; when
+     what was last known of it was heard (a name's). A group others fold into: how many did, and of how many each quality is known */
+  std::vector<uint32_t> faded;
+  int bond = 0;
+  int quiet = 0;                   //World::now then, 0: something's remembered
+  int folded = 0;                  //how many this group stands for, 0: no such group
+  uint32_t home = 0;               //...and what it was in, or whose
+  std::map<uint32_t, int> were;    //...tall: 2
+  uint32_t from = 0;               //the group it was taken out of again
   //std::map<std::string, Prop> measured;  //ranges told of it (Rex is four years old, Tom is bigger than a dog): MEASURES  (Measures)
   /* What it is, as a concept (Tree.h ONES: tree.nodes[One()]), each where a kind has it: its kind the parent, its sex a link (male), a
      group's members its ones, what it's like its quality slot (as said, in order: big, of(straw)), whose it is its owner slot, what it
@@ -1445,9 +1454,11 @@ struct World {
     const uint32_t happened = how == 'd' && !d.plural && !d.ord ? EventCalled(noun, owner) : 0;  //the fight: John fought Tom (EVENTS)
     if (happened && events[happened].meant) { return Mention(events[happened].meant); }
     if (how == 'd' && !d.plural && !d.ord && !happened) { if (const uint32_t who = DoerCalled(noun)) { return Mention(who); } }  //the cook: John cooked
+    const uint32_t from = how == 'd' && !d.plural && !d.ord && !happened ? FoldOf(d, owner) : 0;  //the tall tree, forgotten: one of the forest's (FOLDING)
     Entity& e = New();
     Saw(d.kind);
     e.SetKind(d.kind);
+    e.from = from;
     if (happened) { Mean(e, happened); }
     e.noun = noun;
     e.head = d.head;
@@ -2092,6 +2103,7 @@ struct World {
     for (Fact& f : facts) { f.why.clear(); }
     for (int i = 0; i < proved.size(); i++) { Derive(proved[i].first, proved[i].second, Generic(proved[i].first)); }  //worked back to before
     for (int i = 0; i < opined.size(); i++) { Derive(opined[i].first, opined[i].second, false); }  //its own opinions (OPINIONS)
+    InferUnfolded();   //one of the forest's trees: in it
     InferLike();       //a robber girl: likely a robber
     InferDerived();    //a young dog: likely a puppy (KINDS BY WHAT THEY ARE)
     InferOpposites();  //not asleep: awake (OPPOSITES)
@@ -8703,7 +8715,7 @@ struct World {
       if (!pl) { continue; }
       if (!neg) { at = pl; } else if (at && Arg(at, 1) == Arg(pl, 1)) { at = 0; }
     }
-    return at;
+    return at || !ents[id].from ? at : PlaceNow(ents[id].from);  //one of the forest's trees (FOLDING)
   }
   //Is id in, on or at place, or in something that is?
   bool Within(uint32_t id, uint32_t place) const {
@@ -9047,7 +9059,7 @@ struct World {
        named        NAMED_W        someone thought it worth naming, no more than that
        belongs      BELONGS_W      of its owner's: Rex's bone
        told so      TOLD_SO_W      John is important
-     PROBLEM: it's not used yet: forgetting goes by facts (FADING), and never forgets a name (stage 5 of the design) */
+     Forgetting goes by it: what was felt by those who matter lasts longer (Fade), those it had dealings with aren't folded (FOLDING) */
   static constexpr double TOLD_W = 1, FADED_W = 0.3, USED_W = 0.25, CAME_W = 0.5, DEAL_W = 2, AGAIN_W = 0.5, WANTED_W = 1, UNLIKE_W = 0.5, NAMED_W = 0.2, BELONGS_W = 0.2, TOLD_SO_W = 2;
   static constexpr int USED_MOST = 8, AGAIN_MOST = 4;  //more of the same says little more
   static constexpr double MATTERS_AT = 3;  //what matters, asked outright
@@ -9128,10 +9140,10 @@ struct World {
     for (uint32_t id = FIRST_THING; id < ents.size(); id++) {
       Matter& m = out[id];
       if (!IsMet(id)) { continue; }
-      m.Add("told of", IsIn(id, sight) || used[id] ? TOLD_W : FADED_W);
+      m.Add("told of", IsIn(id, sight) || used[id] || ents[id].bond ? TOLD_W : FADED_W);
       m.Add("used", USED_W * std::min(used[id], USED_MOST));
       m.Add("felt", felt[id]);
-      m.Add("dealings", DEAL_W * dealt[id]);
+      m.Add("dealings", DEAL_W * (dealt[id] + ents[id].bond));  //bond: those whose details are gone
       m.Add("met again", in[id].empty() ? 0 : AGAIN_W * std::min((int)in[id].size() - 1, AGAIN_MOST));
       m.Add("wanted", wanted.contains(id) ? WANTED_W : 0);
       m.Add("unlike", Unlike(id) ? UNLIKE_W : 0);
@@ -9903,8 +9915,8 @@ struct World {
     }
     return r;
   }
-  bool Reply(uint32_t t, uint32_t r) { if (r) { replies.push_back({t, Unpointed(t, r)}); } return r; }  //to t, r: false if there's none
-  void ReplyOr(uint32_t t, uint32_t r) { r = Unpointed(t, r); replies.push_back({t, r ? r : DontKnow()}); }
+  bool Reply(uint32_t t, uint32_t r) { if (r == DontKnow()) { if (const uint32_t g = FoldedQ(t)) { r = g; } } if (r) { replies.push_back({t, Unpointed(t, r)}); } return r; }  //to t, r: false if there's none
+  void ReplyOr(uint32_t t, uint32_t r) { if (!r || r == DontKnow()) { r = FoldedQ(t); } r = Unpointed(t, r); replies.push_back({t, r ? r : DontKnow()}); }  //(FOLDING)
   bool AnswerSpecial(uint32_t t, const std::string& h) {
     if (IsApp(t, 1) && NodeOf(Head(t)) == CORE(how) && Reply(t, LikeQ(t))) { return true; }  //how are dogs like wolves? (ALIKE)
     if (ThinkingQ(t) && musing) { replies.push_back({t, Quoted(musing())}); return true; }  //what are you thinking about?
@@ -9975,6 +9987,7 @@ struct World {
       if (r == DontKnow()) { if (const uint32_t d = Disputed(Arg(t, 1))) { r = d; } }
       if (!r || r == DontKnow()) { if (uint32_t e = WillQ(t)) { r = e; } }  //will the wolf eat? what's expected (OUTCOMES)
       if (!r || r == DontKnow()) { if (const uint32_t o = OfOnes(t)) { r = o; } }  //which dogs are brown? (QUESTIONS OF ONES)
+      if (!r || r == DontKnow()) { if (const uint32_t g = FoldedQ(t)) { r = g; } }  //which tree was old? it doesn't remember which (FOLDING)
       if (!r || r == DontKnow()) { if (const uint32_t a = OneOfMany(t)) { r = a; } }  //dogs have tails: does Rex have a tail?
       if (!r || r == DontKnow()) { if (const uint32_t l = ByLikeness(t)) { r = l; } }  //a zorp is like a wolf: does it eat meat?
       if (!r || r == DontKnow()) { if (const uint32_t c = CanBeQ(t); c && !SaidOfKind(t)) { r = c; } }  //can a dog eat? animals do (WHAT ELSE CAN)
@@ -12678,6 +12691,11 @@ struct World {
       o << "ent\t" << NodeEnc(e.Kind()) << "\t" << Enc(e.noun) << "\t" << Enc(e.head) << "\t" << Enc(e.det) << "\t" << Enc(e.name) << "\t" << NodeEnc(e.pron) << "\t" << e.Owner() << "\t" << ms
         << "\t" << Terms(e.Traits()) << "\t" << e.ord << "\t" << e.count << "\t" << e.in << "\t" << e.plural << "\t" << (e.ToldSex() ? std::string(1, e.ToldSex()) : "-") << "\t" << e.hidden << "\t" << e.seen
         << "\t" << e.last << "\t" << e.since << "\t" << sure(e.trust) << "\t" << e.reference << "\t" << e.alleged << "\t" << e.shifted << "\t" << Enc(e.taken) << "\t" << e.as << "\t" << Enc(e.title) << "\t" << e.aside << "\t" << e.event << "\n";
+      if (!e.faded.empty() || e.bond || e.quiet || e.folded || e.from) {  //(FOLDING)
+        o << "folded\t" << Terms(e.faded) << "\t" << e.bond << "\t" << e.quiet << "\t" << e.folded << "\t" << e.home << "\t" << e.from;
+        for (const auto& [q, n] : e.were) { o << "\t" << Enc(q) << "\t" << n; }
+        o << "\n";
+      }
       for (const auto& [k, m] : e.Measures()) {  //Rex is four years old (MEASURES)
         std::string ws;
         for (const std::string& w : m.words) { ws += Sep(ws) + w; }
@@ -12729,6 +12747,11 @@ struct World {
         if (k == "world" && f.size() >= 4) { clock = std::stoi(f[1]); tick = std::stoi(f[2]); now = std::stoi(f[3]); if (f.size() > 4) { away = std::max(0.0, Now() - std::stod(f[4])); } }
         else if (k == "line" && f.size() == 8) { lines.push_back({f[1], IsSet(f[2]), std::stoi(f[3]), std::stoi(f[4]), (uint32_t)std::stoul(f[5]), std::stoi(f[6]), IsSet(f[7])}); }
         else if (k == "ent" && f.size() >= 25 && f.size() <= 29) { LoadEntity(f); } else if (k == "fact" && (f.size() >= 29 && f.size() <= 32)) { LoadFact(f); } else if (k == "just" && f.size() == 5 && !facts.empty()) { facts.back().just.push_back({(uint32_t)std::stoul(f[1]), IsSet(f[2]), std::stoi(f[3]), std::stof(f[4])}); }
+        else if (k == "folded" && f.size() >= 7 && !ents.empty()) {
+          Entity& e = ents.back();
+          e.faded = UnTerms(f[1]); e.bond = std::stoi(f[2]); e.quiet = std::stoi(f[3]); e.folded = std::stoi(f[4]); e.home = std::stoul(f[5]); e.from = std::stoul(f[6]);
+          for (size_t i = 7; i + 1 < f.size(); i += 2) { if (const uint32_t q = Dec(f[i])) { e.were[q] = std::stoi(f[i + 1]); } }
+        }
         else if (k == "why" && f.size() == 10 && !facts.empty()) {  //why rule premises sure.lo sure.hi share.lo share.hi against support own
           facts.back().why.push_back({Dec(f[1]), UnTerms(f[2]), SureAt(f, 3), Share{std::stof(f[5]), std::stof(f[6])}, IsSet(f[7]), IsSet(f[8]), IsSet(f[9])});
         }
@@ -13722,6 +13745,7 @@ struct World {
       uint32_t id = RefId(Arg(c, 1));
       if (!id) { return 0; }
       uint32_t at = Spot(id, View(chain, LineOf(id)));
+      if (const uint32_t g = at || !chain.empty() ? 0 : ents[id].from) { if (const uint32_t pl = PlaceNow(g)) { return Probably(MkApp(Head(pl), {Speakable(Arg(pl, 1), said)})); } }  //the forest's trees were there (FOLDING)
       if (!at) { return chain.empty() ? 0 : DontKnow(); }
       if (chain.empty()) { return MkApp(Head(at), {Speakable(Arg(at, 1), said)}); }
       return say(MkApp(Head(c), {Arg(c, 1), at}));
@@ -14561,7 +14585,10 @@ struct World {
       ForRefs(facts[i].term, [&](uint32_t id) { if (id >= FIRST_THING && !first.contains(id)) { first[id] = i; } });
     }
     std::vector<int> uses(facts.size(), 0), brought(facts.size(), 0);
-    for (auto [id, i] : first) { brought[i]++; }
+    for (auto [id, i] : first) {
+      brought[i]++;
+      if (id < ents.size()) { uses[i] += std::ranges::count_if(ents[id].faded, [&](uint32_t t) { return t != facts[i].term; }); }  //what it was used for counts once that's forgotten too
+    }
     for (size_t j = 0; j < facts.size(); j++) {
       if (!facts[j].Heard() || facts[j].generic) { continue; }
       std::set<size_t> from;
@@ -14589,6 +14616,7 @@ struct World {
       bool quoted = std::ranges::all_of(f.just, [&](const Just& j) { return j.source >= FIRST_THING && j.source < ents.size() && !ents[j.source].reference; });
       if ((vn && tree.Is(vn, CORE(saying))) || quoted) { g *= QUOTE_W; }  //the wolf said let me come in; the pig said no; and what they said
       bool used = std::ranges::any_of(facts, [&](const Fact& o) { return std::ranges::any_of(o.why, [&](const Reason& r) { return IsIn(f.term, r.premises); }); });
+      if (Dealing(f)) { g *= DEALT_W; }  //John helped me: whom it has dealt with it remembers (FOLDING)
       bool goal = AimOf(c) != 0;
       bool exists = vn && tree.Is(vn, CORE(existing));  //there were three little pigs: a setting, used or not
       if (brought[i] > 0 && uses[i] == 0 && f.felt.empty() && f.surprise < SURPRISED_AT && !used && !goal && !exists) { g *= DETAIL_W; }
@@ -14637,7 +14665,8 @@ struct World {
     return std::pow(0.5, (now - f.at) / (f.stability * f.gist));
   }
   //Moments pass (a sentence heard, a step of thought, time let go by): memories fade, the faded are forgotten
-  void Pass(int n = 1) { now += n; Fade(); }
+  void Pass(int n = 1) { for (; n > PASS_STEP; n -= PASS_STEP) { now += PASS_STEP; Fade(); } now += n; Fade(); }
+  static constexpr int PASS_STEP = 30;  //moments: a long time goes by a little at a time (what folds, then fades itself)
   /* What a forgotten fact taught about an individual goes with it (Tweety is a bird: Tweety's kind; the dog is big: its
      trait), unless something remembered says it too. What it taught about kinds stays (the dictionary) */
   void Unlearn(const Fact& gone) {
@@ -14676,27 +14705,253 @@ struct World {
     const uint32_t y = StatedClass(st) ? StatedClass(st) : st.cls && !st.key ? NodeOf(st.cls) : 0;
     if (y) { std::erase_if(tree.nodes[k].also, [&](const Link& l) { return l.parent == y; }); }
   }
+  static constexpr double MATTERS_MOST = 3;       //how many times MATTERS_AT adds to how long what happened to one lasts
+  static constexpr double SIGHT_LIFE = HALF_LIFE;  //moments since anything was heard for which what's in sight stays whole
   void Fade() {
     Weigh();  //what each is worth keeping, as the timeline stands (FADING)
-    bool gone = false;
-    for (size_t i = 0; i < facts.size();) {
-      if (facts[i].Heard() && Recall(facts[i]) < FORGET_AT) {
-        forgotten.push_back(TermStr(facts[i].term));
-        Unlearn(facts[i]);
-        facts.erase(facts.begin() + i);
-        gone = true;
-        continue;
+    std::vector<size_t> go;
+    for (size_t i = 0; i < facts.size(); i++) { if (facts[i].Heard() && Recall(facts[i]) < FORGET_AT) { go.push_back(i); } }
+    if (!go.empty()) {  //what was felt, or moved things, by those who matter lasts longer (WHAT MATTERS)
+      const std::vector<Matter> ms = Matters();
+      std::erase_if(go, [&](size_t i) {
+        const Fact& f = facts[i];
+        if (f.generic || f.stability <= 0) { return false; }
+        double most = 0;
+        for (const auto& [id, part] : PartIn(f)) { if (id < ms.size()) { most = std::max(most, part * (ms[id].is - TOLD_W)); } }
+        const double longer = 1 + Moved(f) * std::clamp(most / MATTERS_AT, 0.0, MATTERS_MOST);
+        return std::pow(0.5, (now - f.at) / (f.stability * f.gist * longer)) >= FORGET_AT;
+      });
+    }
+    if (!go.empty()) {  //where someone was met is which one they are: the last to go
+      std::set<uint32_t> had;
+      for (size_t k = go.size(); k-- > 0;) {
+        const Fact& f = facts[go[k]];
+        bool keep = false;
+        if (f.sure.Believed() && !f.generic && now - f.at < NAME_LIFE) { ForRefs(f.term, [&](uint32_t id) { keep |= id >= FIRST_THING && id < ents.size() && ents[id].name && !ents[id].reference && HomeSaid(f.term, id) && had.insert(id).second; }); }
+        if (keep) { go.erase(go.begin() + k); }
       }
-      i++;
     }
-    if (!gone) { return; }
-    for (uint32_t id = FIRST_THING; id < ents.size(); id++) {  //a referent nothing remembered mentions
-      if (ents[id].hidden || ents[id].name) { continue; }  //a name stays known (John)
-      bool kept = false;
-      for (const Fact& f : facts) { if (f.Heard()) { ForRefs(f.term, [&](uint32_t o) { if (o == id) { kept = true; } }); } }
-      if (!kept) { ents[id].hidden = true; }
+    if (!go.empty() && Awake()) {  //the scene being told of stays whole
+      const std::vector<uint32_t> sight = InSight();
+      std::erase_if(go, [&](size_t i) { bool in = false; ForRefs(facts[i].term, [&](uint32_t id) { in |= IsIn(id, sight); }); return in && Counts(facts[i]); });
     }
+    for (size_t k = go.size(); k-- > 0;) {
+      const Fact f = facts[go[k]];
+      Kept(f);
+      Unlearn(facts[go[k]]);
+      facts.erase(facts.begin() + go[k]);
+      if ((int)go[k] < since) { since--; }
+    }
+    if (!Folds(!go.empty()) && go.empty()) { return; }
     Review();  //what rested on it goes
+  }
+  //Was something heard lately?
+  bool Awake() const {
+    int at = 0;
+    for (const Fact& f : facts) { if (f.Heard() && !f.generic) { at = std::max(at, f.at); } }
+    return now - at < SIGHT_LIFE;
+  }
+
+  /******************** FOLDING ***********************/
+  /* Someone or something nothing remembered tells of any more isn't deleted: it's folded into a group of its kind where it was, or of whoever was
+     told to have it: the forest's trees, John's dogs (docs: individuals in the tree, 6). What was told of it is told of the group from then on (trees were in the forest,
+     birds sang there, you met some people at the party), what it was like is counted (tall: 2 of the 3), and the group fades as anything does,
+     only slower (FOLD_LIFE), more so the more it stands for. With nowhere it was, it's gone as before.
+       names      no protection: someone nothing's remembered of is only a name for NAME_LIFE moments, then one of the people there
+       dealings   whoever helped, hurt, taught or promised something to this mind or whoever it talks to is never folded; the details fade
+       unfolding  the tall tree, said later, is one of the group taken out again (from): where they were is likely where it was
+     Asked which one was old, it says it doesn't remember which; whether any was, how many there were (at least), it does
+       PROBLEM: a name said again after it's gone is someone new: whether it's the one from the party isn't asked yet
+       repeating  a group nothing's remembered of any more goes on into its place's own place, if that has one: some houses were in the mountains */
+  static constexpr double FOLD_LIFE = 8 * HALF_LIFE;
+  static constexpr int NAME_LIFE = 300;
+  static constexpr double DEALT_W = 10;  //what was between someone and this mind, or whoever it talks to, lasts so much longer
+  //What goes with fact f: kept with who and what it's of, till they're folded
+  void Kept(const Fact& f) {
+    forgotten.push_back(TermStr(f.term));
+    if (!Counts(f)) { return; }
+    const bool deal = Dealing(f);
+    ForRefs(f.term, [&](uint32_t id) {
+      if (id < FIRST_THING || id >= ents.size()) { return; }
+      ents[id].bond += deal && Animate(id);
+      if (ents[id].name) { ents[id].quiet = std::max(ents[id].quiet, f.at); }
+      if (f.sure.Believed() && !IsIn(f.term, ents[id].faded)) { ents[id].faded.push_back(f.term); }
+    });
+  }
+  //Folds or lets go everything nothing remembered mentions; false if nothing changed. some: something was just forgotten
+  bool Folds(bool some) {
+    const auto told = [&]() {
+      std::set<uint32_t> out;
+      for (const Fact& f : facts) { if (f.Heard()) { ForRefs(f.term, [&](uint32_t id) { out.insert(id); if (id < ents.size()) { for (uint32_t m : ents[id].Members()) { out.insert(m); } } }); } }
+      for (uint32_t id = FIRST_THING; id < ents.size(); id++) {  //where a group's place was itself, for when the group goes there
+        if (ents[id].folded && !ents[id].hidden && out.contains(id)) { if (const uint32_t up = HomeSaid(HomeIn(ents[id].home), ents[id].home)) { out.insert(up); } }
+      }
+      return out;
+    };
+    const std::set<uint32_t> before = told();
+    std::vector<uint32_t> go;
+    for (uint32_t id = FIRST_THING; id < ents.size(); id++) {
+      const Entity& e = ents[id];
+      if (e.hidden) { continue; }
+      if (before.contains(id)) { if (e.quiet) { ents[id].quiet = 0; } continue; }
+      if (e.bond || (e.name && (e.reference || e.faded.empty())) || (e.faded.empty() && !some)) { continue; }  //one that mattered; a name only heard
+      if (e.name && now - e.quiet < NAME_LIFE) { continue; }
+      go.push_back(id);
+    }
+    if (go.empty()) { return false; }
+    for (uint32_t id : go) { if (IsMet(id) && ents[id].folded) { Rehome(id); } }
+    for (uint32_t id : go) { if (IsMet(id) && !ents[id].folded) { Fold(id); } }
+    const std::set<uint32_t> after = told();  //the forest, by its trees
+    for (uint32_t id : go) { if (!after.contains(id)) { ents[id].hidden = true; } }
+    return true;
+  }
+  //What t says id was in, at or on: at(@3, @5) of 3; 0 if nothing that's still known
+  uint32_t HomeSaid(uint32_t t, uint32_t id) const {
+    if (!IsApp(t)) { return 0; }
+    if (IsApp(t, 2) && IsPreposition(NodeOf(Head(t))) && Mentions(Arg(t, 1), id) && !SaysWhen(MkApp(Head(t), {Arg(t, 2)}))) {
+      if (const uint32_t h = RefId(Arg(t, 2)); h >= FIRST_THING && h < ents.size() && h != id && !ents[h].hidden && !OneAlive(h)) { return h; }
+    }
+    if (IsApp(t, 2) && NodeOf(Head(t)) == CORE(having) && RefId(Arg(t, 2)) == id) { const uint32_t h = RefId(Arg(t, 1)); return h >= FIRST_THING && h < ents.size() && !ents[h].hidden ? h : 0; }  //John's dogs
+    if (IsApp(t, 2) && NodeOf(Head(t)) == CORE(being) && RefId(Arg(t, 1)) == id && IsApp(Arg(t, 2), 1) && IsPreposition(NodeOf(Head(Arg(t, 2))))) { return HomeSaid(MkApp(Head(Arg(t, 2)), {Arg(t, 1), Arg(Arg(t, 2), 1)}), id); }
+    for (int i = 1; i <= Arity(t); i++) { if (const uint32_t h = HomeSaid(Arg(t, i), id)) { return h; } }
+    return 0;
+  }
+  //What was told of where id was: being(@4, in(@9)), of the village; 0 if nothing
+  uint32_t HomeIn(uint32_t id) const {
+    if (id < FIRST_THING || id >= ents.size()) { return 0; }
+    for (size_t i = ents[id].faded.size(); i-- > 0;) {
+      bool neg = false;
+      const uint32_t c = Untensed(ents[id].faded[i], neg);
+      if (!neg && IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) && RefId(Arg(c, 1)) == id && HomeSaid(c, id)) { return c; }
+    }
+    return 0;
+  }
+  //Where group g was, as it's told of: at(@4) of you met some people at the party; 0 if no preposition says
+  uint32_t GroupAt(uint32_t g) const {
+    if (const uint32_t at = PlaceNow(g)) { return at; }
+    uint32_t out = 0;
+    const std::function<void(uint32_t)> find = [&](uint32_t t) {
+      if (out || !IsApp(t)) { return; }
+      if (IsApp(t, 2) && IsPreposition(NodeOf(Head(t))) && Arg(t, 2) == Ref(ents[g].home) && Mentions(Arg(t, 1), g)) { out = MkApp(Head(t), {Arg(t, 2)}); return; }
+      for (int i = 1; i <= Arity(t); i++) { find(Arg(t, i)); }
+    };
+    for (const Fact& f : facts) { if (f.Heard() && Mentions(f.term, g)) { find(f.term); } }
+    return out;
+  }
+  //A group goes on into its place's own place: the village's houses were in the mountains, where the village was
+  void Rehome(uint32_t g) {
+    const uint32_t c = HomeIn(ents[g].home), up = c ? HomeSaid(c, ents[g].home) : 0;
+    if (!up || up == g) { return; }
+    const uint32_t t = MkApp(MkTag("PAST"), {Swap(c, Ref(ents[g].home), Ref(g))});
+    ents[g].home = up;
+    Refold(t, g, up);
+  }
+  void Fold(uint32_t id) {
+    const Entity e = ents[id];
+    uint32_t home = 0;
+    for (size_t i = e.faded.size(); i-- > 0 && !home;) { home = HomeSaid(e.faded[i], id); }
+    const uint32_t base = e.name && !e.Kind() ? W(CORE(person)) : e.name ? W(e.Kind()) : e.head ? Describe(e.head).base : 0;
+    if (!home || !base || e.event || (e.in && !ents[e.in].hidden)) { return; }  //the first pig: of the three little pigs already
+    uint32_t g = 0;
+    for (uint32_t i = FIRST_THING; i < ents.size(); i++) { if (ents[i].folded && !ents[i].hidden && ents[i].home == home && (NodeOf(base) ? ents[i].Kind() == NodeOf(base) : Describe(ents[i].head).base == base)) { g = i; } }
+    if (!g) {
+      Entity& n = New();
+      g = n.id;
+      n.aside = false;
+      n.home = home;
+      n.SetKind(NodeOf(base));
+    }
+    ents[g].folded += !e.plural ? 1 : e.count ? e.count : 2;
+    const bool many = ents[g].folded > 1;
+    ents[g].plural = many;
+    ents[g].noun = ents[g].head = !many ? base : NodeOf(base) == CORE(person) ? W(CORE(people)) : MkApp(MkTag("PLURAL"), {base});
+    ents[g].det = many ? W(CORE(some)) : W(CORE(a));
+    std::vector<uint32_t> of = e.Traits(), ts = e.faded;
+    for (uint32_t t : e.faded) {
+      bool neg = false;
+      const uint32_t c = Untensed(t, neg);
+      if (IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) && RefId(Arg(c, 1)) == id && BranchNodeOf(Arg(c, 2)) == CORE(adjective)) { AddNew(of, Arg(c, 2)); }
+    }
+    for (uint32_t q : of) { if (!IsApp(q)) { ents[g].were[q] += !e.plural ? 1 : e.count ? e.count : 2; } }
+    for (uint32_t t : ts) { Refold(Swap(t, Ref(id), Ref(g)), g, home); }
+  }
+  //What was told of one of a group, told of the group: only what's of it, where it was and those talking
+  void Refold(uint32_t t, uint32_t g, uint32_t home) {
+    bool ours = Mentions(t, home), neg = false;
+    ForRefs(t, [&](uint32_t id) { ours &= id == g || id == home || IsUs(id); });
+    if (!ours || !Tense(t) || HeadIs(t, "QUESTION")) { return; }
+    for (Fact& f : facts) { if (f.term == t) { Rehearse(f); return; } }
+    if (Untensed(t, neg); neg) { return; }
+    int at = clock, l = line;
+    for (const Fact& f : facts) { if (Mentions(f.term, home) && f.Heard()) { at = f.when; l = f.line; break; } }
+    Fact n;
+    n.term = t;
+    n.just.push_back({SPEAKER});
+    n.line = l;
+    n.when = at;
+    n.at = now;
+    n.stability = FOLD_LIFE;
+    facts.push_back(n);
+  }
+  //The group the tall tree would be one of: of its kind, none of which is known to be otherwise; 0 if none
+  uint32_t FoldOf(const Desc& d, uint32_t owner) const {
+    if (!d.base || std::ranges::any_of(d.traits, [](uint32_t t) { return IsApp(t); })) { return 0; }
+    uint32_t g = 0;
+    for (uint32_t i = FIRST_THING; i < ents.size(); i++) {
+      const Entity& e = ents[i];
+      if (e.folded < 2 || e.hidden || (owner && e.home != owner) || !(d.kind && e.Kind() ? tree.Is(e.Kind(), d.kind) : Describe(e.head).base == d.base)) { continue; }
+      if (std::ranges::all_of(d.traits, [&](uint32_t t) { return e.were.contains(t); }) || !g) { g = i; }  //one that had such before one it isn't known of
+    }
+    return g;
+  }
+  void InferUnfolded() {
+    for (uint32_t id = FIRST_THING; id < ents.size(); id++) {
+      const uint32_t g = ents[id].hidden ? 0 : ents[id].from;
+      if (!g || g >= ents.size()) { continue; }
+      std::vector<uint32_t> ts;
+      for (const Fact& f : facts) { if (f.Heard() && f.sure.Believed() && Mentions(f.term, g) && NodeOf(Head(Untensed(f.term))) == CORE(being) && HomeSaid(f.term, g)) { ts.push_back(f.term); } }
+      for (uint32_t t : ts) {
+        Reason r;
+        r.premises = {t};
+        Derive(Swap(t, Ref(g), Ref(id)), r, false);
+      }
+    }
+  }
+  /* What's asked of ones gone into a group: which tree was old? (it doesn't remember which), was a tree old? is there an old tree there? (one
+     was), how many trees were there? (at least so many). 0 if no group says */
+  uint32_t FoldedQ(uint32_t t) {
+    const uint32_t in = HeadIs(t, "QUESTION") && Arity(t) == 1 ? Arg(t, 1) : 0;
+    if (!in || std::ranges::none_of(ents, [](const Entity& e) { return e.folded && !e.hidden; })) { return 0; }
+    asking = true;
+    const uint32_t c = Untensed(Resolve(in));
+    asking = false;
+    uint32_t x = 0;  //which(tree), a(tree), a(old(tree))
+    const std::function<void(uint32_t)> find = [&](uint32_t s) { if (x || !IsApp(s)) { return; } if (IsApp(s, 1) && (HasWh(Head(s)) || SomeNoun(s))) { x = s; return; } for (int i = 1; i <= Arity(s); i++) { find(Arg(s, i)); } };
+    find(c);
+    if (!x) { return 0; }
+    const bool wh = HasWh(Head(x));
+    const Desc d = Describe(Named1(wh ? Arg(x, 1) : x));
+    std::vector<uint32_t> qs = d.traits;
+    if (IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) && Arg(c, 1) == x && BranchNodeOf(Arg(c, 2)) == CORE(adjective)) { qs.push_back(Arg(c, 2)); }
+    std::set<uint32_t> at;  //in the forest
+    ForRefs(c, [&](uint32_t id) { at.insert(id); });
+    int n = 0;
+    for (uint32_t i = FIRST_THING; i < ents.size(); i++) {
+      const Entity& e = ents[i];
+      if (!e.folded || e.hidden || (!at.empty() && !at.contains(e.home)) || !(d.kind && e.Kind() ? tree.Is(e.Kind(), d.kind == CORE(people) ? CORE(person) : d.kind) : Describe(e.head).base == d.base)) { continue; }
+      int k = e.folded;
+      for (uint32_t q : qs) { const auto it = e.were.find(q); k = std::min(k, it == e.were.end() ? 0 : it->second); }
+      n += k;
+    }
+    if (!n) { return 0; }
+    if (NodeOf(Head(x)) == CORE(how_many)) {
+      std::ostringstream o;
+      o << n << ".." << 1.5 * n << ".." << 3 * n;  //at least so many (the dictionary's at least)
+      const uint32_t noun = HeadIs(Arg(x, 1), "PLURAL") && n == 1 ? Arg(Arg(x, 1), 1) : Arg(x, 1);
+      return MkApp(MkTag(o.str()), {noun});
+    }
+    if (wh) { return Present(MkApp(W(CORE(not_)), {MkApp(W(CORE(remembering)), {W(CORE(me)), t})})); }
+    return SayYes(Said1(in));
   }
 
   /******************** RECOUNT ***********************/
@@ -14804,7 +15059,16 @@ struct World {
     struct Back { uint32_t& b; uint32_t was; ~Back() { b = was; } } back{unnamed, unnamed};
     if (const uint32_t id = x.args.size() == 4 && (NodeOf(x.args[0]) == CORE(calling) || NodeOf(x.args[0]) == CORE(naming)) ? RefId(x.args[3]) : 0; id && ents[id].name == x.args[2]) { unnamed = id; }  //the dog is called Rex, not Rex is
     std::vector<uint32_t> a;
-    for (int i = 1; i < x.args.size(); i++) { a.push_back(Speakable(x.args[i], said)); }
+    for (int i = 1; i < x.args.size(); i++) {
+      const uint32_t y = x.args[i];
+      if (i > 1 && RefId(x.args[1]) && IsApp(y) && IsVerb(x.args[0]) && IsVerb(Head(y)) && Arity(y) && Arg(y, 1) == x.args[1]) {  //a lion wanted to eat: the same one, said once
+        std::vector<uint32_t> in{a[0]};
+        for (int k = 2; k <= Arity(y); k++) { in.push_back(Speakable(Arg(y, k), said)); }
+        a.push_back(MkApp(Speakable(Head(y), said), in));
+        continue;
+      }
+      a.push_back(Speakable(y, said));
+    }
     return MkApp(Speakable(x.args[0], said), a);
   }
 

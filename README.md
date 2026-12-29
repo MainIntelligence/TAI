@@ -75,6 +75,13 @@ How much each of them matters is worked out from what happened, and who is in si
 ./tai -nosave -world "Tom helped me. A bird sang. Who matters most?"        # Probably Tom.
 ```
 
+What fades isn't lost whole: it becomes some of what was there. People met once go the same way, but not those who helped or hurt you:
+
+```
+./tai -nosave -pass 120 "There was a forest. A tall tree was in the forest. An old tree was in the forest."     # Some trees in the forest: 2 (1 old, 1 tall)
+./tai -nosave -pass 450 "I met Tom at the party. I met Sam at the party. Anne taught me."                      # Some people at the party; Anne still by name
+```
+
 The notes in `Data/dictionary/Wiktionary` are drawn from [English Wiktionary](https://en.wiktionary.org), whose text its contributors share under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); they are shared under the same license. Each word's page there lists who wrote it.
 The same goes for the facts in `Data/dictionary/Simple Wikipedia`, drawn from [Simple English Wikipedia](https://simple.wikipedia.org).
