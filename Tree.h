@@ -255,7 +255,9 @@ struct Link {
   Sure sure = GIVEN;
   Share told{-1, -1};  //as said (birds are carnivorous: all), when share is estimated from exceptions (World::Revise); unset: share
                        //PROBLEM: not saved in dict.bin: a link loaded keeps its estimate and isn't estimated again
+  bool one = false;    //the kind itself is one of parent, not each of its own (dogs are a species: Rex isn't one). See ONES
   Share Told() const { return told.lo < 0 ? share : told; }
+  bool IsKind() const { return !one && share.All() && sure.Believed(); }  //each of it is one of parent too
   bool operator==(const Link&) const = default;
 };
 
@@ -288,7 +290,28 @@ struct Node {
   std::vector<Slot> slots;            //see SLOTS. Inherited: TypeTree::SlotVals, Missing
   Sure sure = GIVEN;                  //how sure it is that this concept is under its parent (GIVEN: entered by hand)
   std::vector<Link> also;             //more parents (see LINKS): all knives are weapons, some dogs are tools
+  std::vector<uint32_t> ones;         //a group met (my sister and I): who or what is one of it, in order. See ONES
   bool operator==(const Node&) const = default;
+};
+
+/******************** ONES ***********************/
+/* Something in particular (Rex, a tree in the forest) is a concept too: a node like any other, under its kind, with its own links,
+   slots and properties. Two ways of being under something:
+     a kind of   dog under animal: what's under dog is under animal too (Is)
+     one of      Rex, of dogs: so one of animals, and of whatever else dogs are a kind of. A kind can be one of something as well
+                 (dogs are a species: Link.one), which goes no further: Rex is no species (OneOf)
+   A one lives with who told of it, not in the dictionary: it's inside its referent (World.h Entity.node), so it's kept, undone and
+   forgotten with it, and no dictionary saved or copied has any. Its number is ONES + the referent's; what goes over the whole tree
+   (n < nodes.size()), or over a kind's kids, finds only kinds */
+constexpr uint32_t ONES = 1u << 30;
+//Out of line: nodes[n] is read more than anything else, and n is hardly ever a one
+[[gnu::noinline, gnu::cold]] inline const Node& OneAt(uint32_t id);  //the node of referent id (World.h)
+[[gnu::noinline, gnu::cold]] inline Node& OneToChange(uint32_t id);  //the same, noted (Undo.h)
+struct Nodes : Bank<Node> {
+  using Bank<Node>::Bank;
+  using Bank<Node>::operator=;
+  const Node& operator[](size_t i) const { if (i >= ONES) [[unlikely]] { return OneAt(i - ONES); } return v[i]; }
+  Node& operator[](size_t i) { if (i >= ONES) [[unlikely]] { return OneToChange(i - ONES); } Touch(i); return v[i]; }
 };
 
 //Which load of a dictionary a tree is (Core.h: core concepts are resolved again for another); copies keep it, and
@@ -302,7 +325,7 @@ struct TreeGen {
 struct TypeTree {
   //std::vector<Node> nodes{Node{}};
   //std::vector<Sense> senses{Sense{}};
-  Bank<Node> nodes{Node{}};    //what changes is noted (Undo.h): a correction puts it back
+  Nodes nodes{Node{}};         //what changes is noted (Undo.h): a correction puts it back
   Bank<Sense> senses{Sense{}};
   std::vector<uint32_t> roots;
   //std::unordered_map<std::string, std::vector<uint32_t>> spell;  //lowercase spelling => live sense IDs
@@ -475,8 +498,15 @@ struct TypeTree {
     if (!n || !anc || depth > 32) { return false; }
     if (n == anc) { return true; }
     if (Is(nodes[n].parent, anc, depth + 1)) { return true; }
-    for (const Link& l : nodes[n].also) { if (l.share.All() && l.sure.Believed() && Is(l.parent, anc, depth + 1)) { return true; } }
+    //for (const Link& l : nodes[n].also) { if (l.share.All() && l.sure.Believed() && Is(l.parent, anc, depth + 1)) { return true; } }
+    for (const Link& l : nodes[n].also) { if (l.IsKind() && Is(l.parent, anc, depth + 1)) { return true; } }
     return false;
+  }
+  static bool IsOne(uint32_t n) { return n >= ONES; }
+  //Is n one of y (ONES)? Rex: of dogs and all they are; a kind: only of what it's itself said to be one of, and all that is
+  bool OneOf(uint32_t n, uint32_t y) const {
+    if (IsOne(n)) { return Is(n, y); }
+    return n && std::ranges::any_of(nodes[n].also, [&](const Link& l) { return l.one && !l.share.None() && l.sure.Believed() && Is(l.parent, y); });
   }
 
   //n and everything it is, nearest first (primary parents, then the other full links)
@@ -486,7 +516,7 @@ struct TypeTree {
       uint32_t c = out[i];
       auto add = [&](uint32_t p) { if (p && !IsIn(p, out)) { out.push_back(p); } };
       add(nodes[c].parent);
-      for (const Link& l : nodes[c].also) { if (l.share.All() && l.sure.Believed()) { add(l.parent); } }
+      for (const Link& l : nodes[c].also) { if (l.IsKind()) { add(l.parent); } }
     }
     return out;
   }
@@ -613,21 +643,24 @@ struct TypeTree {
   }
 
   //Sets n's other link to y (added, or its share and confidence updated)
-  void SetLink(uint32_t n, uint32_t y, Share share, Sure sure) {
-    for (Link& l : nodes[n].also) { if (l.parent == y) { l.share = share; l.sure = sure; return; } }
+  void SetLink(uint32_t n, uint32_t y, Share share, Sure sure, bool one = false) {
+    for (Link& l : nodes[n].also) { if (l.parent == y) { l.share = share; l.sure = sure; l.one = one; return; } }
     nodes[n].also.push_back({y, share, sure});
+    nodes[n].also.back().one = one;
   }
 
-  //+tool%0.01..0.99~0.6..1 (share and confidence shown when not all / given)
+  //+tool%0.01..0.99~0.6..1 (share and confidence shown when not all / given); +^species: it's one of them itself (ONES)
   std::string LinksStr(uint32_t n) const {
     std::string out;
     for (const Link& l : nodes[n].also) {
-      out += " +" + Ref(l.parent) + (l.share.All() ? "" : "%" + l.share.Str()) + (l.sure.Given() ? "" : "~" + l.sure.Str());
+      out += std::string(" +") + (l.one ? "^" : "") + Ref(l.parent) + (l.share.All() ? "" : "%" + l.share.Str()) + (l.sure.Given() ? "" : "~" + l.sure.Str());
     }
     return out;
   }
-  bool ParseLink(uint32_t n, const std::string& tok, std::string& err) {  //tok without the +
+  bool ParseLink(uint32_t n, const std::string& tok0, std::string& err) {  //tok0 without the +
     Link l;
+    l.one = tok0.starts_with("^");
+    const std::string tok = l.one ? tok0.substr(1) : tok0;
     size_t pc = tok.find('%'), tl = tok.find('~');
     std::string ref = tok.substr(0, std::min(pc, tl));
     if (pc != std::string::npos && !Share::Parse(tok.substr(pc + 1, tl == std::string::npos || tl < pc ? std::string::npos : tl - pc - 1), l.share)) { err = "bad share in +" + tok; return false; }
@@ -1899,7 +1932,7 @@ struct TypeTree {
      sense: sense ID, spelling, type count, per type: type name, weight * 100 (0.3 => 30), then uses
      Spellings, comments and type names are indexes into the string table, so each is stored once.
      Concept and sense IDs are kept, so they mean the same thing every run */
-  static constexpr uint8_t BIN_VERSION = 17;  //16: grammatical features  //15: registers  //14: languages  //6 (no slots), 7 (slot values as text), 8 (no confidence), 9 (one parent), 10-12 load
+  static constexpr uint8_t BIN_VERSION = 18;  //17: no ones (Link.one)  //16: grammatical features  //15: registers  //14: languages  //6 (no slots), 7 (slot values as text), 8 (no confidence), 9 (one parent), 10-12 load
 
   struct BinOut {
     std::vector<uint8_t> body;
@@ -2064,7 +2097,7 @@ struct TypeTree {
       }
       o.Sure_(x.sure);
       o.U(x.also.size());
-      for (const Link& l : x.also) { o.U(l.parent); o.Sure_({l.share.lo, l.share.hi}); o.Sure_(l.sure); }
+      for (const Link& l : x.also) { o.U(l.parent); o.Sure_({l.share.lo, l.share.hi}); o.Sure_(l.sure); o.U(l.one); }
     }
     o.Str(tail);
     o.U(langs.size());
@@ -2198,6 +2231,7 @@ struct TypeTree {
         Sure sh = in.Sure_();
         l.share = {sh.lo, sh.hi};
         l.sure = in.Sure_();
+        l.one = b[4] >= 18 && in.U();
         nodes[n].also.push_back(l);
       }
     }

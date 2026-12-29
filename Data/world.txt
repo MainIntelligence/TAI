@@ -1262,3 +1262,17 @@ reply: wolves can not fly. a zorp is like a wolf. can a zorp fly? => A zorp poss
 reply: dogs eat meat. cats eat meat. how are dogs like cats? => Dogs and cats eat meat.
 reply: zorps and blips are alike. are blips like zorps? => Yes, blips are like zorps.
 reply: John likes animals such as dogs and blips. is a blip an animal? => Yes, a blip is an animal.
+
+//What a kind itself is one of, and what each of it is (World.h CLASSES OF KINDS)
+reply: Rex is a dog. dogs are a species. is Rex a species? => No, Rex is a dog.
+reply: Rex is a dog. dogs are a species. is a dog a species? => Yes, a dog is a species.
+reply: Rex is a dog. dogs are a species. is Rex an animal? => Yes, Rex is an animal.
+reply: a poodle is a breed of dog. Rex is a poodle. is Rex a dog? => Yes, Rex is a dog.
+reply: a poodle is a breed of dog. Rex is a poodle. is Rex a breed? => No, Rex is a poodle.
+reply: a poodle is a breed of dog. is a poodle a breed? => Yes, a poodle is a breed.
+reply: a wug is a type of bird. is a wug a bird? => Yes, a wug is a bird.
+reply: is a dog a kind of animal? => Yes, a dog is an animal.
+reply: dogs are not a species. is a dog a species? => No, a dog is not a species.
+reply: the wolf ate a pig. the wolf is a species. is a wolf a species? => Yes, a wolf is a species.
+reply: dogs are a zorp. Rex is a dog. is Rex a zorp? => I do not know.
+reply: dogs are a zorp. is a dog a zorp? => Yes, a dog is a zorp.

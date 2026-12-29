@@ -40,6 +40,12 @@ eats meat if wolves do, and never that it is one:
 ./tai -nosave -world "Wolves eat meat. A zorp is like a wolf. Does a zorp eat meat? Is a zorp a wolf?"
 ```
 
+Everyone and everything it's told of becomes a concept of its own, one of its kind. What's said of the kind itself isn't said of each one:
+
+```
+./tai -nosave -world "Rex is a dog. Dogs are a species. Is a dog a species? Is Rex a species?"
+```
+
 The notes in `Data/dictionary/Wiktionary` are drawn from [English Wiktionary](https://en.wiktionary.org), whose text its contributors share under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); they are shared under the same license. Each word's page there lists who wrote it.
 The same goes for the facts in `Data/dictionary/Simple Wikipedia`, drawn from [Simple English Wikipedia](https://simple.wikipedia.org).

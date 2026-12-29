@@ -1266,7 +1266,7 @@ struct Tai {
       if (!lex.InRole("perfect-be", v)) { id = c.args.size() > 2 ? who(c.args[2]) : 0; base = ""; }  //il m'a vue: the object before it
     }
     if (!id || id >= world.ents.size() || fem == base) { return; }
-    if (heard(fem)) { world.ents[id].sex = 'f'; } else if (heard(base) && !world.Sex(world.ents[id])) { world.ents[id].sex = 'm'; }
+    if (heard(fem)) { world.ents[id].SetSex('f'); } else if (heard(base) && !world.Sex(world.ents[id])) { world.ents[id].SetSex('m'); }
   }
   /* A kind said with the article a language gives it (Speak.h ARTICLES, grammar.txt generic-article): les chiens aboient,
      j'aime les pommes are dogs bark, I love apples, where no such things have come up. The subject of a plain present
@@ -1285,7 +1285,7 @@ struct Tai {
       Term d = terms.Get(a);
       if (d.k != TK::App || d.args.size() != 2 || Speaker::NodeOf(d.args[0]) != CORE(the) || (!Speaker::Plural(d.args[1]) && !Mass(d.args[1]))) { return 0; }
       uint32_t s = ::ArgSense(a), n = s ? tree.senses[s].node : 0;
-      return n && !world.Latest([&](const Entity& e) { return e.kind == n; }) ? d.args[1] : 0;
+      return n && !world.Latest([&](const Entity& e) { return e.Kind() == n; }) ? d.args[1] : 0;
     };
     std::vector<uint32_t> a(c.args.begin() + 1, c.args.end());
     uint32_t vs = Speaker::Sense(c.args[0]);
@@ -1294,7 +1294,7 @@ struct Tai {
       Term d = terms.Get(a[0]), k = terms.Get(a[1]);
       uint32_t s = ::ArgSense(a[0]), o = ::ArgSense(a[1]), n = s ? tree.senses[s].node : 0, m = o ? tree.senses[o].node : 0;
       if (d.k == TK::App && d.args.size() == 2 && k.k == TK::App && k.args.size() == 2 && Speaker::NodeOf(d.args[0]) == CORE(the) && Speaker::NodeOf(k.args[0]) == CORE(a) &&
-          n && m && n != m && !Speaker::Plural(d.args[1]) && tree.Is(n, m) && !world.Latest([&](const Entity& e) { return e.kind == n; })) { a[0] = MkApp(k.args[0], {d.args[1]}); }
+          n && m && n != m && !Speaker::Plural(d.args[1]) && tree.Is(n, m) && !world.Latest([&](const Entity& e) { return e.Kind() == n; })) { a[0] = MkApp(k.args[0], {d.args[1]}); }
     }
     bool alone = p.mods.empty() && !p.question;  //nothing else definite, no place or time
     for (int i = 1; i < a.size(); i++) { alone &= Speaker::NodeOf(Speaker::Head(a[i])) != CORE(the); }
@@ -2357,7 +2357,7 @@ struct Tai {
   bool Used(uint32_t n, bool shown = false) {
     auto in = [&](uint32_t t) { std::vector<uint32_t> ns; Lesson::Concepts(t, ns); return IsIn(n, ns); };
     for (const Fact& f : world.facts) { if (in(f.term) && !(shown && (OnlyRead(f) || OfNoOne(f)))) { return true; } }
-    for (const Entity& e : world.ents) { if (e.kind == n && !(shown && e.hidden)) { return true; } }
+    for (const Entity& e : world.ents) { if (e.Kind() == n && !(shown && e.hidden)) { return true; } }
     for (const auto& [_, l] : learned) { for (const Learned::Lesson& x : l.lessons) { if (in(x.term)) { return true; } } }
     return false;
   }
@@ -4516,7 +4516,7 @@ struct Tai {
     for (Entity& e : world.ents) {  //those no longer remembered (hidden)
       if (e.id < FIRST_THING || !e.hidden) { continue; }
       const auto of = [&](uint32_t t) { std::vector<uint32_t> ns; Lesson::Concepts(t, ns); return IsIn(n, ns); };
-      if (e.kind == n) { e.kind = 0; }
+      if (e.Kind() == n) { e.SetKind(0); }
       if (of(e.noun)) { e.noun = thing; }
       if (of(e.head)) { e.head = thing; }
       if (std::ranges::any_of(e.traits, of)) { std::erase_if(e.traits, of); }
@@ -5631,7 +5631,7 @@ struct Tai {
   //The kinds of things talked about, the latest first, by the word for each: not what only a reference spoke of
   std::vector<std::pair<std::string, uint32_t>> CameUp() {
     std::vector<uint32_t> ns;
-    for (size_t i = world.ents.size(); i-- > FIRST_THING;) { if (const Entity& e = world.ents[i]; e.kind && !e.hidden && !e.aside && !e.reference) { AddNew(ns, e.kind); } }
+    for (size_t i = world.ents.size(); i-- > FIRST_THING;) { if (const Entity& e = world.ents[i]; e.Kind() && !e.hidden && !e.aside && !e.reference) { AddNew(ns, e.Kind()); } }
     for (size_t i = world.facts.size(); i-- > 0;) {
       const Fact& f = world.facts[i];
       if (f.generic && std::ranges::any_of(f.just, [&](const Just& j) { return j.source != SELF && j.source < world.ents.size() && !world.ents[j.source].reference; })) { AddNew(ns, World::NodeOf(World::KindWord(World::Subject(f.term)))); }
@@ -5724,7 +5724,7 @@ struct Tai {
     const uint32_t c = World::AskedOf(q, where, true), who = c && !where ? World::AskedWho(c) : 0;  //who was ...?, too
     if (!who || World::HeadNode(c) != CORE(being) || !World::HasWh(c)) { return out; }  //who is Albert Einstein? what is Norland?
     const uint32_t id = World::RefId(who) ? World::RefId(who) : World::IsName(who) ? world.Named(who) : 0;
-    if (id && !world.ents[id].kind && Askable1(id)) { name = id; out.push_back(NameSaid(id)); }
+    if (id && !world.ents[id].Kind() && Askable1(id)) { name = id; out.push_back(NameSaid(id)); }
     return out;
   }
   //Can a source of topics be asked now?
@@ -5907,7 +5907,7 @@ struct Tai {
       std::vector<uint32_t> ys;
       EachNoun(World::Arg(c, 2), ys);  //a French physicist and chemist: both
       if (ys.empty()) { continue; }
-      const uint32_t k = world.ents[id].kind;
+      const uint32_t k = world.ents[id].Kind();
       if (std::ranges::any_of(ys, [&](uint32_t y) { return k && !tree.Is(k, y) && !tree.Is(y, k); })) { return 0; }  //another one called so
       const auto of = [&](uint32_t x) { return MkApp(World::Head(t), {MkApp(World::Head(c), {World::Ref(id), x})}); };
       std::vector<uint32_t> as;
@@ -7557,7 +7557,7 @@ struct Tai {
     for (const World::Goal& g : world.Goals()) {
       if (world.Old(g.fact)) { continue; }  //held in an earlier session's story (World.h LIFE)
       const Entity& e = world.ents[g.owner];
-      std::string nm = e.name ? World::Name(e.name) : e.kind ? tree.Name(e.kind) : "";
+      std::string nm = e.name ? World::Name(e.name) : e.Kind() ? tree.Name(e.Kind()) : "";
       Unstar(nm);
       if (!who.empty() && Lower(nm) != Lower(who)) { continue; }
       Speaker sp;
@@ -7888,13 +7888,13 @@ struct Tai {
   //Explore: how stories turned out, definitions of kinds met on the way up; "" if nothing
   std::string Explore() {
     for (int id = FIRST_THING; id < world.ents.size(); id++) {  //how the stories turned out
-      if (!world.ents[id].kind || !thought.insert("predict " + std::to_string(id)).second) { continue; }
+      if (!world.ents[id].Kind() || !thought.insert("predict " + std::to_string(id)).second) { continue; }
       if (uint32_t r = world.Predict(id)) { return Thinks("I think " + Lower1(SayTerm(r)), r); }
     }
     std::vector<uint32_t> near;  //kinds met only on the way up: those above what was told of first (canine, with wolf)
     for (int id = FIRST_THING; id < world.ents.size(); id++) {
-      if (!world.ents[id].kind || world.ents[id].hidden) { continue; }
-      for (uint32_t a : tree.Lineage(world.ents[id].kind)) { AddNew(near, a); }
+      if (!world.ents[id].Kind() || world.ents[id].hidden) { continue; }
+      for (uint32_t a : tree.Lineage(world.ents[id].Kind())) { AddNew(near, a); }
     }
     for (uint32_t n = 1; n < tree.nodes.size(); n++) { AddNew(near, n); }
     for (uint32_t n : near) {
