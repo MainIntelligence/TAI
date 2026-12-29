@@ -33,6 +33,13 @@ Asked something of a kind it doesn't know (`./tai -nosave -talk`, *what do pengu
 reads what an article's introduction says of the kind, and answers, or says that it doesn't know. Only the word goes out, never the question.
 Offline (*stay offline*) the question stays open, and it may ask whoever else it talks to.
 
+Told that a puppy is a young dog, it takes a young dog to be, probably, a puppy. Told that a zorp is like a wolf, it says that a zorp possibly
+eats meat if wolves do, and never that it is one:
+
+```
+./tai -nosave -world "Wolves eat meat. A zorp is like a wolf. Does a zorp eat meat? Is a zorp a wolf?"
+```
+
 The notes in `Data/dictionary/Wiktionary` are drawn from [English Wiktionary](https://en.wiktionary.org), whose text its contributors share under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); they are shared under the same license. Each word's page there lists who wrote it.
 The same goes for the facts in `Data/dictionary/Simple Wikipedia`, drawn from [Simple English Wikipedia](https://simple.wikipedia.org).

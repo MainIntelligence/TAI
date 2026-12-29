@@ -1827,7 +1827,26 @@ DONE 2026-12-28 ARTICLE READING: MORE OF WHAT'S SAID IS TAKEN (World.h Leveled, 
 - [x] answers that were wrong: Mary saw two dogs. did Mary see three dogs? was Yes; when did Mary run? was Yes, Mary ran; was Mary a teacher? (a doctor and teacher) wasn't
      known; what is the dog called?
 - PROBLEM: still taken wrongly (some 7 in 100): lists misread (train and work to help), like read as a verb (juice likes any other drink), a headline's fragment
-- PROBLEM: what is a young dog called? isn't answered by a puppy is a young dog; who is Rex? isn't by the dog is called Rex
+- [x] (what is a young dog called? who is Rex?: LISTS, LIKENESS, REFERENCE, below)
 - PROBLEM: species is only a plural or only a singular (a species, many species)
 - PROBLEM: the starter facts (Data/dictionary/Simple Wikipedia) weren't made again: what's newly taken would need reading by hand first
 - next: speech (needs a design first)
+
+DONE 2026-12-28 LISTS, LIKENESS, REFERENCE, KINDS BY WHAT THEY ARE (Parser.h JoinList, Coordinate; World.h ALIKE, KINDS BY WHAT THEY ARE; TAI.h Standing, PointedAt)
+- [x] lists: a red, yellow or brown house (each a house, the noun said once); by running, eating and sleeping; in houses, in trees and in water; big dogs, small cats
+     and birds; a pause isn't inside a compound. such as (preposition.example: only of a thing): animals such as mice, and mice are taken to be animals (World::Examples)
+- [x] kinds by what they are: a puppy is a young dog: a young dog is probably a puppy, Rex the puppy is young, what is a young dog called? (props defined, meaning)
+- [x] alike: is like, is similar to, are alike are one meaning (World::Alike; prop like on the kind): what is like a wolf? how are dogs like cats? is a zorp a wolf? No, it's
+     like one; what isn't known of it is possibly what its like has or does (ByLikeness), nothing it's told against
+- [x] it, they, this and these by what fits (World.h Fitness: what the kind does, can, or can't; Minded; what was done to; what was just told): these animals, this scared
+     the pigs. In articles: they, their, this means that; these birds only when they're the topic
+- [x] just like, unlike; Wugs swim: a capital plural by its verb; a guessed stem's silent e (chased: chase)
+- Measured on the same 325 articles: 1049 taken of 4000 (187 opening ones). The gain is small: some 40 new, 5 lost; what stops most is still a word not known and
+     what isn't said of kinds. The new ones were read by hand: 34 of 40 right
+- PROBLEM: many types of animals live in oceans, such as carp: carp is taken for an ocean (the nearest thing said, not the one meant)
+- PROBLEM: in what they're alike isn't kept (like a wolf in its size); different from isn't used to tell two apart
+- PROBLEM: these words, this material, as the last sentence described them, are left (not any words)
+- PROBLEM: two kinds told the same (a crow and a raven are black birds): what is a black bird? is I do not know, not a crow or a raven
+- PROBLEM: what ran up a tree? after the cat ran up a tree isn't answered (what ran? is)
+- PROBLEM: does John have a stallion? after John has a male horse isn't known
+- next: are individuals (and words) kinds of the tree too? (a decision); speech (needs a design first)

@@ -51,6 +51,8 @@ article a    *
                                   form (adverb) makes the whole word one (quickly)
      nots ENDINGS                 words ending these aren't an -s form (bus, glass, this)
      undouble LETTERS             a guessed stem's doubled last letter is undone (zorpped => zorp) unless it's one of these
+     silent LETTER KEEP           a guessed stem of one short syllable lost this letter, unless it ends in one of KEEP: chased => chase,
+                                  scared => scare (a short vowel would double: scarred)
      names capital                a capitalized word is a name (unless it ends like a verb form: Running) */
 guess PRESENT,PLURAL    5  ies   y
 guess PRESENT,PLURAL    4  ches  ch
@@ -64,6 +66,7 @@ guess ING               6  ing   -
 guess PAST,PARTICIPLE   5  ed    -
 guess adverb            5  ly    -
 undouble aeioulsfz
+silent e wxy
 names capital
 
 /* Number words (Lexicon.h NUMBERS): a cardinal's ordinal when the dictionary gives none (four => fourth, twenty =>

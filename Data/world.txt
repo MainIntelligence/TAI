@@ -1244,3 +1244,21 @@ reply: big dogs are dangerous. are dogs dangerous? => I do not know.
 reply: Mary was a French doctor and teacher. was Mary a teacher? => Yes, Mary was a teacher.
 reply: the dog is called Rex. what is the dog called? => The dog is called Rex.
 reply: the dog is called Rex. Rex ran. did the dog run? => Yes, Rex ran.
+
+//Kinds by what they are, alike, examples, and it, they, this and these by what fits (World.h)
+reply: a puppy is a young dog. what is a young dog? => A young dog is probably a puppy.
+reply: a puppy is a young dog. is a young dog a puppy? => A young dog is probably a puppy.
+reply: a puppy is a young dog. Rex is a young dog. is Rex a puppy? => Rex is probably a puppy.
+reply: a puppy is a young dog. Rex is a puppy. is Rex young? => Yes, Rex is a young dog.
+reply: the wolf blew the house down. this scared the pigs. what scared the pigs? => The wolf blew the house down.
+reply: John has a dog and a cat. these animals sleep in the house. does the cat sleep? => Yes, the cat sleeps.
+reply: the boys ate the apples. they were hungry. who was hungry? => The boys.
+reply: Mary put the glass on the table. it broke. what broke? => The glass.
+reply: dogs are like wolves. what is like a wolf? => A dog is like a wolf.
+reply: wolves eat meat. a zorp is like a wolf. does a zorp eat meat? => A zorp possibly eats meat.
+reply: wolves eat meat. a zorp is like a wolf. is a zorp a wolf? => No, a zorp is like a wolf.
+reply: a zorp is similar to a dog. what is a zorp? => A zorp is like a dog.
+reply: wolves can not fly. a zorp is like a wolf. can a zorp fly? => A zorp possibly can not fly.
+reply: dogs eat meat. cats eat meat. how are dogs like cats? => Dogs and cats eat meat.
+reply: zorps and blips are alike. are blips like zorps? => Yes, blips are like zorps.
+reply: John likes animals such as dogs and blips. is a blip an animal? => Yes, a blip is an animal.

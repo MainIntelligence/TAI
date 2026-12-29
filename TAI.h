@@ -5128,6 +5128,7 @@ struct Tai {
     size_t at = 0;
     uint32_t node = 0, they = 0;  //the topic, and what it and they mean now
     uint32_t topic = 0;           //the topic as many: PLURAL(hedgehog), gold
+    bool some1 = false, somes = false;  //the last sentence spoke of one of something, of many: who it, they could be if it isn't clear
     int own = 0;                  //the sentence being read has a subject of its own that they (2) or it (1) could be: 0 none
     std::vector<uint32_t> taken;
   };
@@ -5280,8 +5281,41 @@ struct Tai {
   static bool HowMany(uint32_t t) { Share s; return World::T(t).k == TK::Sym && IsDeterminer(World::NodeOf(t)) && World::ShareOf(t, s); }
   static bool Many(uint32_t t) { return World::HeadIs(t, "PLURAL") || (t && !IsApp(t) && SaidMany(World::NodeOf(t))); }
   //t with it and they as what they mean, the topic's the as a, and what's theirs as what they have. bad: someone else is meant
+  /* These birds: the topic, if it's one. 0: it isn't clear. PROBLEM: these words, this material, those the last sentence spoke of, are
+     only the ones it described, not any of them: left */
+  uint32_t PointedAt(const Reading1& r, uint32_t n) {
+    const bool many = World::HeadIs(n, "PLURAL");
+    const uint32_t k = World::NodeOf(World::KindWord(n)), on = r.they ? World::NodeOf(World::KindWord(r.they)) : 0;
+    if (!k || !IsNoun(k)) { return 0; }
+    const uint32_t is = on && on != k && tree.Is(on, k) ? r.they : 0;
+    return !is ? 0 : many || !World::HeadIs(is, "PLURAL") ? is : MkApp(World::W(CORE(a)), {World::Arg(is, 1)});
+  }
+  //What sentence t spoke of, for the next
+  void Met(Reading1& r, uint32_t t) {
+    r.some1 = r.somes = false;
+    const auto look = [&](auto&& me, uint32_t x) -> void {
+      if (!IsApp(x)) { const uint32_t n = World::NodeOf(x); if (n && IsNoun(n) && !IsPronoun(n)) { r.some1 = true; } return; }
+      const uint32_t k = World::NodeOf(World::KindWord(x));
+      if (World::HeadIs(x, "PLURAL")) { r.somes = true; } else if (IsApp(x, 1) && World::Definiteness(World::Head(x)) == 'i') { r.some1 = true; }
+      if (k && IsNoun(k) && !IsPronoun(k)) { return; }
+      for (int i = 1; i <= World::Arity(x); i++) { me(me, World::Arg(x, i)); }
+    };
+    if (t) { look(look, t); } else { r.some1 = r.somes = true; }  //not understood: anyone
+  }
   uint32_t Standing(const Reading1& r, uint32_t t, bool subject, bool& bad) {
     const Term x = World::T(t);
+    if (x.k == TK::App && x.args.size() == 3 && World::NodeOf(x.args[0]) == CORE(meaning) && World::IsClause(x.args[2]) && !IsApp(x.args[1]) && lex.InRole("pointing-one", Lower(std::string(World::Name(x.args[1]))))) {
+      return Standing(r, x.args[2], true, bad);  //this means that they eat meat: they do
+    }
+    if (const uint32_t own = x.k == TK::App && x.args.size() == 3 && subject && World::NodeOf(x.args[0]) == CORE(being) && IsApp(x.args[1], 1) && !IsApp(x.args[2]) && IsAdjective(World::NodeOf(x.args[2])) ? World::NodeOf(World::Head(x.args[1])) : 0; own && tree.PropOf(own, "owner")) {  //their teeth are sharp: they have sharp teeth
+      const std::vector<std::string>& ow = tree.PropOf(own, "owner")->words;
+      const uint32_t what = World::Arg(x.args[1], 1), who = ow.empty() ? 0 : World::Concept(ow[0]);
+      if ((who == CORE(it) || who == CORE(them)) && World::KindWord(what)) {
+        const bool many = World::HeadIs(what, "PLURAL");
+        const uint32_t with = MkApp(x.args[2], {what});
+        return MkApp(World::W(CORE(having)), {Standing(r, World::W(who), true, bad), many || tree.Flag(World::NodeOf(World::KindWord(what)), "mass") ? with : MkApp(World::W(CORE(a)), {with})});
+      }
+    }
     const uint32_t one = IsApp(r.they, 1) && World::HeadIs(r.they, "PLURAL") ? MkApp(World::W(CORE(a)), {World::Arg(r.they, 1)}) : r.they;
     if (x.k != TK::App) {
       const uint32_t n = World::NodeOf(t);
@@ -5289,6 +5323,7 @@ struct Tai {
       if (n && lex.InRole("pointing", Lower(std::string(World::Name(t))))) { bad = true; }
       if (!n || !IsPronoun(n)) { return t; }
       if (!subject && (n == CORE(them) ? r.own == 2 : n == CORE(it) && r.own == 1)) { bad = true; }  //cloves have skin on them: on whom?
+      if (!r.they && !r.own && ((n == CORE(them) && !r.somes && Many(r.topic)) || (n == CORE(it) && !r.some1 && !Many(r.topic)))) { return r.topic; }  //a thick shell covers its body. they ...: no one else is many
       if (n == CORE(it)) { bad |= !r.they; return r.they ? one : t; }
       if (n == CORE(them)) { bad |= !r.they || (!IsApp(r.they) && !SaidMany(World::NodeOf(r.they))); return r.they ? r.they : t; }
       const Prop* ref = tree.PropOf(n, "refers");
@@ -5305,7 +5340,10 @@ struct Tai {
         const uint32_t in = Standing(r, x.args[1], false, bad);
         return World::HeadIs(in, "PLURAL") || tree.Flag(r.node, "mass") ? in : MkApp(World::W(CORE(a)), {in});
       }
-      if (lex.InRole("pointing", Lower(World::Name(x.args[0])))) { bad = true; }
+      if (lex.InRole("pointing", Lower(World::Name(x.args[0])))) {
+        if (const uint32_t is = PointedAt(r, x.args[1])) { return is; }
+        bad = true;
+      }
       if (tree.PropOf(h, "owner")) { bad |= subject; return Standing(r, x.args[1], false, bad); }
     }
     std::vector<uint32_t> as;
@@ -5411,6 +5449,7 @@ struct Tai {
   }
   /* The ways a sentence may be read, whole first: without what's said in passing between commas before its verb (cats, also called
      domestic cats, are ...), and as far as a comma with a word like which or and after it (grammar.txt said-besides): what's left is so by itself */
+  static bool Examples1(const std::string& w) { return lex.InRole("said-examples", Lower(w.substr(0, w.find(' ')))); }  //like, such as
   std::vector<std::vector<std::string>> Readings(const std::vector<std::string>& ws) {
     std::vector<std::vector<std::string>> out{ws};
     const std::string comma = lex.RoleWord("comma");
@@ -5424,9 +5463,9 @@ struct Tai {
       out.push_back(base);
     }
     for (size_t i = base.size(); i-- > 3;) {
-      if (base[i] != comma || i + 1 >= base.size() || (!lex.InRole("said-besides", Lower(base[i + 1])) && !lex.InRole("said-examples", Lower(base[i + 1])))) { continue; }  //not: if, unless, except
+      if (base[i] != comma || i + 1 >= base.size() || (!lex.InRole("said-besides", Lower(base[i + 1])) && !Examples1(base[i + 1]))) { continue; }  //not: if, unless, except
       const std::vector<std::string> to(base.begin(), base.begin() + i);
-      if (lex.InRole("said-examples", Lower(base[i + 1]))) { out.clear(); }  //rain, like hail: not to like, nor a list to read on into
+      if (Examples1(base[i + 1]) && !lex.InRole("definition-such", Lower(base[i + 1].substr(0, base[i + 1].find(' '))))) { out.clear(); }  //rain, like hail: not to like, nor a list to read on into
       out.push_back(to);
     }
     return out;
@@ -5437,7 +5476,7 @@ struct Tai {
     if (!g.full || g.terms.size() != 1) { return "not understood"; }
     bool bad = false;
     const uint32_t s = World::Subject(g.terms[0]);
-    r.own = !s || ws.empty() || !InBranch(Lower(ws[0]), "pronoun").empty() || IsPronoun(World::NodeOf(s)) || World::Name(s) == "_" ? 0 : World::HeadIs(s, "PLURAL") || (IsApp(s, 1) && World::HeadIs(World::Arg(s, 1), "PLURAL")) || SaidMany(World::NodeOf(s)) ? 2 : 1;
+    r.own = !s || ws.empty() || !InBranch(Lower(ws[0]), "pronoun").empty() || IsPronoun(World::NodeOf(s)) || World::Name(s) == "_" ? 0 : World::HeadIs(s, "PLURAL") || (IsApp(s, 1) && (World::HeadIs(World::Arg(s, 1), "PLURAL") || SaidMany(World::NodeOf(World::Arg(s, 1))))) || SaidMany(World::NodeOf(s)) ? 2 : 1;
     t = Standing(r, g.terms[0], true, bad);
     r.own = 0;
     if (NoOneIs(t)) { return "not understood"; }
@@ -5446,6 +5485,10 @@ struct Tai {
     if (const std::string w = UnknownIn(t); !w.empty()) { return "I don't know the word " + w; }
     const uint32_t src = Source(r.a.source);
     std::string why;
+    std::vector<uint32_t> each;
+    t = World::Examples(t, each);  //animals such as mice: and mice are animals
+    each.insert(each.begin(), t);
+    for (size_t i = 1; i < each.size(); i++) { if (const uint32_t k = world.InKinds(each[i]); k && Untaken(k, src).empty()) { is.push_back(k); } }
     for (uint32_t x : Simply(r, t)) {
       const uint32_t k = world.InKinds(x);
       const std::string w = k ? Untaken(k, src) : "it isn't said of a kind in general";
@@ -5505,6 +5548,7 @@ struct Tai {
       is.clear();
     }
     r.they = About(r, h, l.term);
+    Met(r, l.term);
     if (is.empty()) { return; }
     l.term = is[0];
     const uint32_t by = world.speaker;

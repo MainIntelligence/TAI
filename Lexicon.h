@@ -47,6 +47,7 @@ constexpr float GUESS_VERB_W = 0.5f;
   static constexpr float GUESS_SENT_W = 0.5f;  //fewer verbs take a clause
 constexpr float ROLE_W = 0.5f;         //a known word in a role the tree doesn't give it (fly as a thing), relative to an unknown word
 constexpr float GUESS_WHOLE_W = 0.3f;  //an unknown -s word kept whole (news), relative to as a plural
+constexpr float GUESS_CAPITAL_W = 0.3f; //a word with a capital as many of a thing (Wugs), not a name: less than a verb that doesn't agree costs
 constexpr float GUESS_PAST_W = 0.03f;  //a past form as a thing (the accused): hardly ever (fell into the water and jumped: not two things)
 constexpr float GUESS_MOD_W = 0.3f;   //a bare unknown word describing a thing (net profit), relative to as a thing  //a bare unknown word as a verb, relative to as a thing
 
@@ -595,6 +596,7 @@ struct Lexicon {
   struct GuessRule { std::vector<std::string> forms; int min = 0; std::string ending, put; };  //UNKNOWN WORDS
   std::vector<GuessRule> guesses;
   std::vector<std::string> nots;          //endings that aren't an -s form (bus, glass)
+  std::string silent, silentKeep;         //the letter a guessed stem of one syllable lost, and what it ends in if not (morphology.txt silent)
   std::string keepDouble;                 //letters a guessed stem keeps doubled
   bool capitalNames = false;              //a capital marks a name
   std::vector<Ending> ordEndings;         //spelled ordinals (four => fourth), written only (NUMBERS)
@@ -610,6 +612,8 @@ struct Lexicon {
     ordDigits.clear();
     nots.clear();
     keepDouble.clear();
+    silent.clear();
+    silentKeep.clear();
     capitalNames = false;
     return ForLines(path, [&](const std::string& line, int) {
       std::stringstream ss(line);
@@ -632,6 +636,7 @@ struct Lexicon {
         return true;
       }
       if (a == "nots") { for (std::string e; ss >> e;) { nots.push_back(e); } return true; }
+      if (a == "silent") { return (bool)(ss >> silent >> silentKeep); }
       if (a == "undouble") { return (bool)(ss >> keepDouble); }
       if (a == "ordinal") {
         Ending e{{"ORDINAL"}};
@@ -1744,6 +1749,9 @@ struct Lexicon {
     if (capitalNames && cap && !VerbEnding(low, false)) {  //a name: John
       //items.push_back({CAT_NP, MkSym(syms.Get(tok + "*")), UNKNOWN_W, "name?"});
       AddType(items, "name", syms.Get(tok + "*"), {tok}, UNKNOWN_W);  //and after a noun phrase: my kitten Jimmy
+      if (const std::string one = GuessOf(low, "PLURAL"); !one.empty()) {  //or a sentence's first word: Wugs swim (a verb for many says so)
+        AddType(items, "thing", syms.Get(one + (Known(one) ? "**" : "*")), Tagged(one, "PLURAL"), UNKNOWN_W * GUESS_CAPITAL_W);
+      }
       return;
     }
     GuessVerbs(low, items, "*", 1);
@@ -1824,6 +1832,10 @@ struct Lexicon {
     std::string base = guess;
     int n = base.size();
     if (n > 2 && base[n - 1] == base[n - 2] && keepDouble.find(base[n - 1]) == std::string::npos) { base.pop_back(); }
+    else if (!silent.empty() && n > 1 && n + 1 < (int)low.size()) {
+      const auto vowel = [&](char c) { return vowels.find(c) != std::string::npos; };
+      if (!vowel(base[n - 1]) && vowel(base[n - 2]) && silentKeep.find(base[n - 1]) == std::string::npos && std::none_of(base.begin(), base.end() - 2, vowel)) { base += silent; }
+    }
     return base;
   }
 
