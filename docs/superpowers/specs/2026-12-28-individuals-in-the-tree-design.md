@@ -176,7 +176,7 @@ Each ends with the whole suite passing and its own tests.
 
 1. **Ones in the tree (done 2026-12-28).** Node, "is one of", moving when told more, saving, undoing, others' views. Kind, sex and members move. Answers are the same as
    before, except: Rex isn't a species.
-2. **Qualities and having.** The rest moves. The table's first five rows are answered, by the kinds' machinery.
+2. **Qualities and having (done 2026-12-28).** The rest moves, but for where it is, which is worked out from what was told (`World::PlaceNow`). The table's first five rows are answered, by the kinds' machinery.
 3. **Events as ones.** Doings joined to `event`; what happened at the party; the meal is the eating.
 4. **What matters.** The measure, the scene, and a way to list both (`Tai::Importance`).
 5. **Folding and unfolding.** Things, events and people, names too. The table's last row, and stories recounted after a long time.

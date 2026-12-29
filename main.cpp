@@ -1669,6 +1669,12 @@ void RunApiTests(Tally& t, const std::string& dir) {
     t.Check(tree.Text().find("Zorbina") == std::string::npos && life.find("Zorbina") != std::string::npos, "a one is kept with its life, never in the dictionary");
     t.Check(World::Name(World::W(rex)) == "@" + std::to_string(rex - ONES) && World::OneOrKind(World::W(rex)) == rex, "a one as a term, and back");
     tai.Forget();
+    tai.Reply("Rex is a dog. Rex is brown. Rex is four years old. John has a stone house. Rex is in the house.");
+    const uint32_t r2 = one("Rex");
+    t.Check(tree.SlotEntries(r2, CORE(quality)).size() && World::NodeOf(tree.SlotEntries(r2, CORE(quality))[0].val) == tai.Concept("brown") && tree.PropOf(r2, "age"), "what one is like and measures is read as a kind's is");
+    t.Check(tai.Ones("animal") == std::vector<uint32_t>{r2 - ONES} && tai.Ones().size() == 3, "those met, all or of a kind", std::to_string(tai.Ones().size()));
+    t.Check(tai.OneStr(r2 - ONES) == "Rex: a dog; brown; in the house", "one met, as a line", tai.OneStr(r2 - ONES));
+    tai.Forget();
     tree = dict;
     std::string many;
     for (int i = 0; i < 40; i++) { many += "a dog ran. a bird sang. "; }
@@ -2352,7 +2358,7 @@ int main(int argc, char** argv) {
     if (a == "-offline") { tai.online = false; continue; }  //nothing asked of the network: only what it was told before
     if (a == "-learn-from" || a == "-take-back" || a == "-entry" || a == "-about" || a == "-ipa") { mind = true; break; }
     if (a == "-pack" || a == "-pack-about" || a == "-starter" || a == "-look-over" || a == "-sent") { mind = nosave = true; break; }  //only what it has: nothing to keep
-    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk") { mind = true; break; }
+    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
   if ((mind || recall) && !tai.Recall()) { std::cerr << tai.err << "\n"; }
@@ -2392,6 +2398,11 @@ int main(int argc, char** argv) {
     else if (a == "-mind" && i + 1 < argc) { i++; }  //read above: which mind
     else if (a == "-heard" && i + 1 < argc) { std::cout << tai.HeardWith(argv[++i]) << "\n"; if (i + 1 == argc) { return 0; } }  //-heard eating: what it's been heard with, and what it expects (Uses.h)
     else if (a == "-bases") { for (const std::string& l : tai.Bases(true)) { std::cout << l << "\n"; } if (i + 1 == argc) { return 0; } }  //what its qualities can be said of, and who and what its doings can be of (TAI.h WHAT A PROPERTY IS SAID OF)
+    else if (a == "-ones" && i + 1 < argc) {  //-ones "Rex is a brown dog.": everyone and everything it tells of, and what each is (World.h QUESTIONS OF ONES)
+      tai.Reply(argv[i + 1]);
+      for (uint32_t id : tai.Ones()) { std::cout << tai.OneStr(id) << "\n"; }
+      return 0;
+    }
     else if (a == "-abstract") { tai.AbstractAll(); if (!tai.Save()) { std::cerr << tai.err << "\n"; return 1; } if (i + 1 == argc) { return 0; } }  //settles what it can by imagining alone, for the dictionary
     else if ((a == "-literal" || a == "-indirect") && i + 1 < argc) {  //-literal "The night was cold.": what's meant; -indirect: the short way of saying it
       const std::string x = argv[++i];
