@@ -154,6 +154,7 @@
   X(personality, "personality", "") \
   X(place, "place", "") \
   X(event, "event", "") \
+  X(twice, "twice", "") \
   X(physical_thing, "physical thing", "") \
   X(plus, "plus", "") \
   X(possibly, "possibly", "") \

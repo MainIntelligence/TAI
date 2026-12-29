@@ -53,6 +53,13 @@ It can be asked which of them something is so of, how many there are, and what e
 ./tai -nosave -ones "John has a brown dog. Rex is a big cat. Rex ran into the forest."     # everyone and everything met, a line each
 ```
 
+What happens is something in particular too, so a noun can mean it, and it can be asked about:
+
+```
+./tai -nosave -world "The wolf ate the pig. The meal was good. Whose meal was good? What was the meal?"
+./tai -nosave -events "John danced at the party. The party was on Monday. John fought Tom. The fight was long."     # what happened, a line each
+```
+
 The notes in `Data/dictionary/Wiktionary` are drawn from [English Wiktionary](https://en.wiktionary.org), whose text its contributors share under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); they are shared under the same license. Each word's page there lists who wrote it.
 The same goes for the facts in `Data/dictionary/Simple Wikipedia`, drawn from [Simple English Wikipedia](https://simple.wikipedia.org).
