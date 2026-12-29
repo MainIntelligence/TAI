@@ -22,6 +22,8 @@ definition-group: group set family class order genus collection  //of many: hors
 said-besides: which who where and but because while so although though  //after a comma: what's before it is so without it
 definition-word: word term name phrase  //cattle is a word for some mammals: of the word
 pointing: this these that those
+//Said alone, it ends a story (World.h ACCOUNTS)
+story-end: the end
 pointing-one: this that  //never before many
 said-examples: like such including especially  //after a comma: what's before it is so of all
 definition-member: member any one each either several various

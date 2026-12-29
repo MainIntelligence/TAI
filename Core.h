@@ -27,6 +27,7 @@
   X(online, "online", "adjective") X(offline, "offline", "adjective") X(pronouncing, "pronouncing", "action") \
   X(changing_a_mind, "changing-a-mind", "") \
   X(valid, "valid", "") \
+  X(really, "really", "") X(making_up, "making up", "") X(true_, "true", "") \
   X(a, "a", "") \
   X(about, "about", "") \
   X(acting, "acting", "") \
@@ -158,7 +159,7 @@
   X(place, "place", "") \
   X(event, "event", "") \
   X(twice, "twice", "") \
-  X(physical_thing, "physical thing", "") \
+  X(physical_thing, "physical thing", "") X(physical_object, "physical object", "") \
   X(plus, "plus", "") \
   X(possibly, "possibly", "") \
   X(preposition, "preposition", "") \

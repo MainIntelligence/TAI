@@ -1221,7 +1221,7 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     size_t arrow = line.find("=>");
     if (line.empty() || line.starts_with("//") || arrow == std::string::npos || !Mine(k++)) { continue; }
     std::string input = line.substr(0, arrow), want = line.substr(arrow + 2), mode;
-    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:", "turns:", "thinking:", "personality:", "implies:", "forget:", "feels:", "attitudes:", "hints:", "expects:", "whys:", "explains:", "matters:", "scene:", "folded:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
+    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:", "turns:", "thinking:", "personality:", "implies:", "forget:", "feels:", "attitudes:", "hints:", "expects:", "whys:", "explains:", "matters:", "scene:", "folded:", "accounts:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
     while (!input.empty() && input.back() == ' ') { input.pop_back(); }
     while (!input.empty() && input.front() == ' ') { input.erase(0, 1); }
     while (!want.empty() && std::isspace((unsigned char)want.front())) { want.erase(0, 1); }
@@ -1271,6 +1271,8 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
       tai.Pass(passing);
       got = tai.Recount();
       if (!after.empty()) { for (const std::string& r : tai.Reply(after)) { got += (got.empty() ? "| " : " | ") + r; } }
+    } else if (mode == "accounts:") {  //who told what, and whether it was so (World.h ACCOUNTS)
+      for (const std::string& a : tai.Accounts()) { got += Sep(got, " | ") + a; }
     } else if (mode == "folded:") {  //what's left of what faded in N moments (World.h FOLDING)
       tai.Pass(passing);
       for (const std::string& g : tai.Folded()) { got += Sep(got, " | ") + g; }
@@ -2382,7 +2384,7 @@ int main(int argc, char** argv) {
     if (a == "-offline") { tai.online = false; continue; }  //nothing asked of the network: only what it was told before
     if (a == "-learn-from" || a == "-take-back" || a == "-entry" || a == "-about" || a == "-ipa") { mind = true; break; }
     if (a == "-pack" || a == "-pack-about" || a == "-starter" || a == "-look-over" || a == "-sent") { mind = nosave = true; break; }  //only what it has: nothing to keep
-    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-events" || a == "-wonders" || a == "-matters") { mind = true; break; }
+    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-events" || a == "-wonders" || a == "-matters" || a == "-accounts") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
   if ((mind || recall) && !tai.Recall()) { std::cerr << tai.err << "\n"; }
@@ -2425,6 +2427,12 @@ int main(int argc, char** argv) {
     else if (a == "-ones" && i + 1 < argc) {  //-ones "Rex is a brown dog.": everyone and everything it tells of, and what each is (World.h QUESTIONS OF ONES)
       tai.Reply(argv[i + 1]);
       for (uint32_t id : tai.Ones()) { std::cout << tai.OneStr(id) << "\n"; }
+      return 0;
+    }
+    else if (a == "-accounts" && i + 1 < argc) {  //-accounts "Once upon a time ...": who told what, whether it was so, and what in it goes against what's known (World.h ACCOUNTS)
+      tai.curious = true;
+      tai.Reply(argv[i + 1]);
+      for (const std::string& l : tai.Accounts()) { std::cout << l << "\n"; }
       return 0;
     }
     else if (a == "-matters" && i + 1 < argc) {  //-matters "Tom helped me. A bird sang.": how much everyone, everything and every event matters, and who is in sight (World.h WHAT MATTERS)

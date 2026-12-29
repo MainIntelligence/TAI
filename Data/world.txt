@@ -1373,6 +1373,36 @@ folded: 120 there was a forest. a tall tree was in the forest. an old tree was i
 folded: 450 I met Tom at the party. I met Sam at the party. Anne taught me. => Some people at the party: 2
 //...and, when their place is forgotten too, into the place that was in
 forget: 3000 a big house was in the village. a small house was in the village. the village was in the valley. => Some houses were in the valley.
+//...what they were called is known when it's heard again, though it's not told any more
+forget: 450 I met Tom at the party. I met Sam at the party. | who did I meet at the party? => You met some people at the party. | I do not remember who I met at the party.
+forget: 450 John was in the garden. Mary was in the garden. | who was in the garden? => Some people were in the garden. | I do not remember who was in the garden.
+//Accounts (World.h ACCOUNTS): someone's word for what kinds do is only that
+reply: Mary told me that wolves eat pigs. do wolves eat pigs? how do you know? => Mary said wolves eat pigs. Mary said wolves eat pigs.
+reply: Mary said that wolves are bad. are wolves bad? => Mary said wolves are bad.
+reply: Mary told me that Tom is tall. is Tom tall? how do you know? => Yes, Tom is tall. Mary said Tom is tall.
+//...a tale's is, once it's over; what's in it is so while it's told
+reply: once upon a time there was a fox. foxes eat hens. do foxes eat hens? => Yes, foxes eat hens.
+reply: once upon a time there was a fox. foxes eat hens. the end. hens eat worms. do foxes eat hens? do hens eat worms? => The story says foxes eat hens. Yes, hens eat worms.
+reply: wolves eat pigs. once upon a time there was a wolf. wolves eat pigs. the end. do wolves eat pigs? => Yes, wolves eat pigs.
+//...did it happen?
+reply: once upon a time there was a pig. the pig talked. did the pig really talk? did that really happen? is the story true? => The pig talked in the story. No, that did not happen. No, the story is not true.
+reply: once upon a time there was a king. the king died. the story is true. is the story true? did that really happen? => Yes, the story is true. Yes, that happened.
+reply: once upon a time there was a pig. the pig ran. is the story made up? => Yes, the story is made up.
+reply: a dog talked. did that really happen? did the dog really talk? can dogs talk? => No, that probably did not happen. No, the dog probably did not talk. I do not know.
+reply: a dog talked. it really happened. did the dog really talk? => Yes, the dog talked.
+reply: a wolf ate a pig. did that really happen? => You said the wolf ate the pig.
+reply: Mary told me a story about a dog. the dog talked. is the story true? => No, the story is probably not true because the dog talked.
+//...a real one in a tale is the tale's version; the end of it is the end
+reply: John is my brother. once upon a time there was a king. John killed the king. the end. did John kill the king? is John my brother? => John killed the king in the story. Yes, John is your brother.
+reply: John is my brother. once upon a time there was a boy called John. John died. the end. did John die? => John died in the story.
+reply: John is my brother. once upon a time there was a king. John killed the king. the story is true. the end. did John kill the king? => Yes, John killed the king.
+accounts: once upon a time there was a cat. the cat talked. foxes eat hens. the end. a dog talked. a cat ran. => Told as true: doubted. Against what is known: The dog talked. | You told a story: made up. Against what is known: The cat talked. Its word only: Foxes eat hens.
+accounts: a dog talked. the dog was old. I made it up. => A story: made up. Against what is known: The dog talked.
+reply: I am tall. am I tall? => Yes, you are tall.
+//...what only people do is odd of animals and things; two kinds of animals do, and the animals there are like people
+accounts: once upon a time there was a dog. a cat talked. the dog built a house. the dog saw a ball. the dog wanted the ball. the cat died. the dog fell. => You told a story: made up. Against what is known: The cat talked. The dog built the house. The animals are like people.
+reply: once upon a time there was a dog. a cat talked. the dog built a house. there was a bird. can the bird talk? can a bird talk? => The bird can probably talk. I do not know.
+reply: once upon a time there was a dog. the dog talked. there was a bird. can the bird talk? => I do not know.
 //Who and what is in sight: the scene being told of (World.h THE SCENE)
 scene: John is in the garden. a tree stood in the garden. John went to the kitchen. Mary was in the kitchen. => John, The kitchen, Mary
 scene: there was a forest. a tall tree fell on John. an old tree stood in the forest. => The forest, The tall tree, John, The old tree

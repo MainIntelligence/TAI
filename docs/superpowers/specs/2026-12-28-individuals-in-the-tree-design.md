@@ -179,8 +179,8 @@ Each ends with the whole suite passing and its own tests.
 2. **Qualities and having (done 2026-12-28).** The rest moves, but for where it is, which is worked out from what was told (`World::PlaceNow`). The table's first five rows are answered, by the kinds' machinery.
 3. **Events as ones (done 2026-12-29).** Doings joined to `event`; what happened at the party; the meal is the eating.
 4. **What matters (done 2026-12-29).** The measure, the scene, and a way to list both (`Tai::Importance`).
-5. **Folding and unfolding (done 2026-12-29, but for asking whether a returned name is the one forgotten).** Things, events and people, names too. The table's last row, and stories recounted after a long time.
-6. **Accounts.** Teller and claim on every world, departures, what flows out. "Do wolves eat pigs?" after Mary said so: "Mary says so."
+5. **Folding and unfolding (done 2026-12-29).** Things, events and people, names too. The table's last row, and stories recounted after a long time.
+6. **Accounts (done 2026-12-29; departures are only of what kinds do).** Teller and claim on every world, departures, what flows out. "Do wolves eat pigs?" after Mary said so: "Mary says so."
 7. **Conjectures.**
 8. **Words as ones, and what's sent.** "Dog" is one of the words, with its spelling, sound and language; a word's meanings stay as they are. Before
    speech, which needs words to have sounds. Lessons take along the ones they rest on.

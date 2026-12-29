@@ -1926,7 +1926,24 @@ DONE 2026-12-29 stage 5: FOLDING AND UNFOLDING (World.h FOLDING, Tai::Folded, ./
 - [x] it repeats: the village forgotten, some houses were in the valley the village was in
 - [x] what was felt by, or moved things for, those who matter lasts longer (Fade); what's in sight stays while it's being told of
 - [x] at, in: where one can be, so not a person (Define.h Use::where): the party was read as the one in a lawsuit
-- PROBLEM: a name said again after it's gone is someone new: whether it's the one from the party isn't asked
-- PROBLEM: who was in the garden? is answered The people, once they're a group: it should say it doesn't remember who
-- PROBLEM: how long each thing lasts was set by trying a few texts and two stories, not measured against people
-- next: stage 6, accounts
+- [x] a name said again after it's gone: Did you meet Tom at the party? is asked, and yes or no taken (World.h MetBefore, Entity.names)
+- [x] who was in the garden?: I do not remember who was in the garden (WhoGone)
+- [x] how long each thing lasts, over 14 of the 15 stories (149 events; not snowqueen): of a kept event and a forgotten one, the kept one mattered more 64% of the time
+     after 100 moments, 82% after 200, 77% after 400. The constants were left as they were. Nothing here is measured against people
+- [x] stage 6, below
+DONE 2026-12-29 stage 6: ACCOUNTS (World.h ACCOUNTS, Tai::Accounts, ./tai -accounts, test mode accounts:)
+- [x] every timeline has its teller and whether it's claimed so (told true, made up by its opening or its teller, not known)
+- [x] what a tale or someone says kinds do is their word only: Mary said wolves eat pigs; The story says foxes eat hens. In the tale it's so (BeingTold)
+- [x] the end (grammar.txt story-end), said alone, ends it
+- [x] a real one in a tale is the tale's version, linked to the real one: did John kill the king? John killed the king in the story
+- [x] departures: what's told of one that its kind isn't known to do, when only people were heard to (OfPeople): the cat talked, the house talked, the pig built a house
+     (not falling, dying, wanting, seeing, hearing). Two kinds of animals do: the animals are like people, so the wolf there can probably talk
+- [x] did that really happen? is the story true? it really happened, I made it up; wonders whether an odd thing told as true was so
+- [x] the dog did not really run, did not only run: a not over an adverb stays over it when said (Speak.h Parts.over)
+- [x] am I tall? Yes, you are tall
+- [x] a lion was a person (Simple Wikipedia's icon of courage): the starter fact dropped
+- PROBLEM: a story told without once upon a time is taken as this mind's life till asked or told otherwise
+- PROBLEM: motives and pairs learned from a tale still go outward as if real
+- PROBLEM: departures are only of what kinds do, by what was heard so far; a stone floating or a man living 900 years isn't noticed
+- PROBLEM: in the house, the dog does not really (or usually) run: the not inside in the house has no wording that reads back (one article sentence of 325 articles lost by it)
+- next: stage 7, conjectures

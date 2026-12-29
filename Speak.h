@@ -1167,6 +1167,7 @@ struct Speaker {
     uint32_t would = 0;          //would on having to (would(must(x)): she would have to eat), modal the must
     uint32_t negt = 0;           //the negated part, not(...): where a contraction is marked (FLAVOR)
     std::vector<uint32_t> mods;  //modifier terms around the clause, outermost first
+    int over = 0;                //how many of them are over the not: it really did not run, not it did not really run
   };
 
   //Peels tags, modals, negation and modifiers off a clause down to its verb
@@ -1185,7 +1186,7 @@ struct Speaker {
         continue;
       }
       if (n == 1 && IsClass(h, "modal") && IsClause(x.args[1])) { if (p.modal && NodeOf(p.modal) == CORE(would) && NodeOf(h) == CORE(must)) { p.would = p.modal; } p.modal = h; t = x.args[1]; continue; }
-      if (n == 1 && IsClass(h, "negation") && IsClause(x.args[1])) { p.neg = true; p.negt = t; t = x.args[1]; continue; }
+      if (n == 1 && IsClass(h, "negation") && IsClause(x.args[1])) { p.neg = true; p.negt = t; p.over = p.mods.size(); t = x.args[1]; continue; }
       if (n == 1 && HasType(h, "adverb.wh") && IsClause(x.args[1])) { p.whadv = h; t = x.args[1]; continue; }
       std::string b = Branch(h);
       bool guessed = !Sense(h) && T(h).k == TK::Sym && !ClauseTag(h) && n == 1;  //happily*(...)
@@ -1777,7 +1778,7 @@ struct Speaker {
           Marked(p.mods[i], CORE(early_particle))) { early = Join({early, Mod(p.mods[i])}); continue; }
       bool word = T(p.mods[i]).args.size() == 2;  //a bare adverb (happily), not a phrase (in the house)
       if (Fronted(p.mods[i])) { pre = Join({Mod(p.mods[i]), pre}); }
-      else if (Mid(p.mods[i])) { mid = Join({Mod(p.mods[i]), mid}); likely |= !HasType(Head(p.mods[i]), "adverb.freq"); }
+      else if (Mid(p.mods[i])) { mid = Join({Mod(p.mods[i]), mid}); likely |= i < p.over && !HasType(Head(p.mods[i]), "adverb.freq"); }
       else if (word && Marked(p.mods[i], CORE(early_adverb))) { mid = Join({Mod(p.mods[i]), mid}); }  //she is happily zorping (FLAVOR)
       else if (word && HasType(Head(p.mods[i]), "adverb.beside")) {  //swims just like a fish; else he just ran
         const bool phrase = i + 1 < (int)p.mods.size() && T(p.mods[i + 1]).args.size() == 3 && !post.empty();
