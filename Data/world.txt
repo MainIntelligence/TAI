@@ -1363,6 +1363,29 @@ scene: the ball is in the box. the box is in the kitchen. Mary was in the kitche
 scene: John went to the park. Mary went to the shop. => Mary, The shop
 scene: Mary was in the garden. John was in the garden. John left. => Mary, The garden
 scene: Mary was in the garden. she put the cake in the box. Tom sang. => Mary, The garden, The cake, The box, Tom
+scene: Mary was in the garden. John was in the garden. John left. John saw a dog. => Mary, The garden, John, The dog
+//...and by time: a while later is another scene; a short while, or the same time said again, isn't
+scene: John was in the garden. the next day Mary sang. => Mary
+scene: John was in the garden. a year later Mary sang. Tom ran. => Mary, Tom
+scene: John slept. that night Mary sang. that night Tom ran. => Mary, Tom
+scene: John ran for an hour. Mary sang. => John, Mary
+//Becoming something is being it from then on
+reply: a frog became a prince. the prince was happy. who was happy? => The frog.
+reply: a frog became a prince. is the frog a prince? => Yes, the frog is a prince.
+reply: a frog turned into a prince. is the frog a prince? => Yes, the frog is a prince.
+reply: a frog turned into a prince. the prince was happy. who was happy? => The frog.
+reply: the car turned. did the car turn? => Yes, the car turned.
+reply: John became a doctor. the doctor slept. who slept? => John.
+reply: John became a doctor. is John a doctor? => Yes, John is a doctor.
+reply: John did not become a doctor. is John a doctor? => I do not know.
+reply: John wants to become a doctor. is John a doctor? => I do not know.
+reply: John fell asleep. is John asleep? => Yes, John is asleep.
+reply: John fell asleep. John woke up. is John asleep? => No, John is not asleep.
+reply: John fell asleep. the bears woke John. is John awake? => Yes, John is awake.
+she grew crops. => She grew crops.
+//A fight is called what it was called
+reply: John fought Tom. Mary fought Anne. the fight between John and Tom was long. which fight was long? => The fight between John and Tom.
+reply: John fought Tom. Mary fought Anne. the first fight was long. which fight was long? => The first fight.
 //How much each matters, the most first (WHAT MATTERS): dealings with us, what was felt, being used later, met again; a name is little
 matters: a bird sang. I saw a tree. Tom helped me. => Tom, The bird, The tree
 matters: I met Sam. Anne hurt me. => Anne, Sam
@@ -1411,9 +1434,8 @@ reply: John arrived. the arrival was late. who did the arrival? => John.
 reply: John fought Tom. the fight was long. who had the fight? => John.
 reply: John made a cake. the cake was good. who made the cake? => John.
 reply: John fought Tom. Mary fought Anne. the last fight was long. who did the last fight? => Mary.
-reply: John fought Tom. Mary fought Anne. the fight between John and Tom was long. which fight was long? => The first fight.
 reply: John fought Tom. Mary fought Anne. the fight between John and Mary was long. was the first fight long? => I do not know.
-reply: John fought Tom. Mary fought Anne. John's fight with Tom was long. which fight was long? => The first fight.
+reply: John fought Tom. Mary fought Anne. John's fight with Tom was long. which fight was long? => John's fight with Tom.
 reply: John danced in the garden. Mary danced in the house. the dance in the garden was long. who did the dance in the garden? => John.
 reply: John moved the chair. the movement scared Mary. who did the movement? => John.
 reply: John cooked. the cook was happy. who was happy? => John.

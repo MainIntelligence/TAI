@@ -2425,6 +2425,7 @@ int main(int argc, char** argv) {
       return 0;
     }
     else if (a == "-matters" && i + 1 < argc) {  //-matters "Tom helped me. A bird sang.": how much everyone, everything and every event matters, and who is in sight (World.h WHAT MATTERS)
+      tai.curious = true;  //as a reader looks words up: grey is a color, so the last duckling was one
       tai.Reply(argv[i + 1]);
       for (const std::string& l : tai.MattersList()) { std::cout << l << "\n"; }
       std::string in;
