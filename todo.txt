@@ -1861,4 +1861,17 @@ DONE 2026-12-28 stage 1: ONES IN THE TREE (Tree.h ONES; World.h Entity.node, CLA
 - PROBLEM: dogs are a zorp, a cat is a zorp: whether each cat is one or cats are is asked about, not worked out
 - PROBLEM: what is a dog? after Rex is a dog is answered A dog. (as before this)
 - PROBLEM: wugs are a small breed of dog (a word not known, as the subject of a breed of) is read as someone called Wugs
-- next: stage 2, qualities and having on the node (traits, owner, measured): which dogs are brown? what is Rex like? does John have a horse? a zorp is like Rex
+- [x] stage 2, below
+DONE 2026-12-28 stage 2: QUALITIES AND HAVING (World.h Entity Traits, Owner, Measures; QUESTIONS OF ONES)
+- [x] what one is like, measures and whose it is are where a kind keeps them: its quality slot, properties, owner (its slot of having)
+- [x] which dogs are brown? who has a horse? how many trees are in the forest? is there a brown dog? does the forest have trees? whose dog is brown? what is Rex
+     like?: each one met is put in the question and judged as any claim is (OfOnes, SoOf)
+- [x] a zorp is like Rex, Jane is like Mary: possibly what they are and do (LikeWhom, by what was told: no kind keeps one)
+- [x] Mary has a cat. Mary's cat is white: the same cat; taking something to a place puts it there
+- Measured: the 325 articles come out the same; the lion story word for word the same, 9% slower than before stage 1 (5% was stage 1's), 2% more memory
+- PROBLEM: only those met are known, so how many and which are of them; it says two dogs, not at least two
+- PROBLEM: how many people are tall? people is a kind of its own under person, so John, a man, isn't counted
+- PROBLEM: Rex was brown. Rex is black: he's said to be both (a trait told of the past is kept as one of now)
+- PROBLEM: John gave the dog to Mary. does John have a dog? is I do not know (he may have another)
+- PROBLEM: the house of straw fell is read as Straw's house, someone called Straw (a house of straw isn't)
+- next: stage 3, events as ones

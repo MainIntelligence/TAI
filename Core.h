@@ -200,6 +200,9 @@
   X(with, "with", "") \
   X(wanting, "wanting", "") \
   X(what, "what", "") \
+  X(which, "which", "") \
+  X(whose, "whose", "") \
+  X(how_many, "how many", "") \
   X(where, "where", "") \
   X(who, "who", "") \
   X(why, "why", "") \

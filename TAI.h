@@ -7120,6 +7120,30 @@ struct Tai {
     for (uint32_t t : world.BelievedBy(ids)) { out.push_back(SayTerm(t)); }
     return out;
   }
+  //Everyone and everything met (World.h QUESTIONS OF ONES), of one kind if it's given (dog): their referents
+  std::vector<uint32_t> Ones(const std::string& kind = "") {
+    const uint32_t k = kind.empty() ? 0 : Concept(kind);
+    std::vector<uint32_t> out;
+    if (!kind.empty() && !k) { return out; }
+    for (uint32_t id = FIRST_THING; id < world.ents.size(); id++) {
+      const uint32_t its = world.IsMet(id) ? world.ents[id].Kind() : 0;
+      if (world.IsMet(id) && (!k || (its && tree.Is(its, k) && !world.DenyOf(id)))) { out.push_back(id); }
+    }
+    return out;
+  }
+  //What one met is, as a line: Rex: a dog; brown, big; John's; in the forest
+  std::string OneStr(uint32_t id) {
+    if (id >= world.ents.size()) { return ""; }
+    std::vector<bool> all(world.ents.size(), true);
+    const auto say = [&](uint32_t t) { return Unend(SayTerm(world.Speakable(t, all))); };
+    const uint32_t k = world.ents[id].Kind(), o = world.OwnerNow(id), at = world.PlaceNow(id);
+    std::string out = say(World::Ref(id)) + ":", qs;
+    if (k) { out += " " + Lower1(say(World::AKind(k))); }
+    for (uint32_t q : world.Qualities(id)) { qs += Sep(qs, ", ") + tree.Name(World::NodeOf(q)); }
+    if (!qs.empty()) { out += "; " + qs; }
+    if (o) { out += "; of " + say(World::Ref(o)); }
+    return out + (at ? "; " + Lower1(say(at)) : "");
+  }
   //Where a thing is (World.h WORLDS: Spot), or where a chain of holders thinks it is: "in the box"; "" if not known
   std::string Where(const std::string& thing, const std::vector<std::string>& chain = {}) {
     uint32_t id = Referent(thing);

@@ -46,6 +46,13 @@ Everyone and everything it's told of becomes a concept of its own, one of its ki
 ./tai -nosave -world "Rex is a dog. Dogs are a species. Is a dog a species? Is Rex a species?"
 ```
 
+It can be asked which of them something is so of, how many there are, and what each is like:
+
+```
+./tai -nosave -world "Rex is a brown dog. Tom is a black dog. Which dogs are brown? How many dogs are there? What is Rex like?"
+./tai -nosave -ones "John has a brown dog. Rex is a big cat. Rex ran into the forest."     # everyone and everything met, a line each
+```
+
 The notes in `Data/dictionary/Wiktionary` are drawn from [English Wiktionary](https://en.wiktionary.org), whose text its contributors share under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); they are shared under the same license. Each word's page there lists who wrote it.
 The same goes for the facts in `Data/dictionary/Simple Wikipedia`, drawn from [Simple English Wikipedia](https://simple.wikipedia.org).
