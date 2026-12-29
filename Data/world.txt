@@ -1356,6 +1356,33 @@ reply: dogs have tails. does a dog have a tail? => Yes, a dog has a tail.
 reply: the big box fell. what is the big box made of? the small box fell. what is the small box made of? the red box fell. what is the red box made of? the green box of wood fell. what is the green box made of? => I do not know. I do not know. I do not know. I do not know.
 reply: the big box fell. what is the big box made of? the small box fell. what is the small box made of? the red box fell. what is the red box made of? the old box fell. what is the old box made of? the blue box fell. what is the blue box made of? the green box of wood fell. what is the green box made of? => I do not know. I do not know. I do not know. I do not know. I do not know. Probably wood.
 
+//Who and what is in sight: the scene being told of (World.h THE SCENE)
+scene: John is in the garden. a tree stood in the garden. John went to the kitchen. Mary was in the kitchen. => John, The kitchen, Mary
+scene: there was a forest. a tall tree fell on John. an old tree stood in the forest. => The forest, The tall tree, John, The old tree
+scene: the ball is in the box. the box is in the kitchen. Mary was in the kitchen. => The ball, The box, The kitchen, Mary
+scene: John went to the park. Mary went to the shop. => Mary, The shop
+scene: Mary was in the garden. John was in the garden. John left. => Mary, The garden
+scene: Mary was in the garden. she put the cake in the box. Tom sang. => Mary, The garden, The cake, The box, Tom
+//How much each matters, the most first (WHAT MATTERS): dealings with us, what was felt, being used later, met again; a name is little
+matters: a bird sang. I saw a tree. Tom helped me. => Tom, The bird, The tree
+matters: I met Sam. Anne hurt me. => Anne, Sam
+matters: John is in the garden. a tree stood in the garden. John went to the kitchen. => John, The garden, The kitchen, The tree
+matters: a pig built a house. a bird sang. the pig ran. the wolf hurt the pig. => The pig, The wolf, The house, The bird
+matters: Rex is a dog. Tom is a dog. Bob is a dog. Rex is brown. Tom is brown. Bob is black. => Bob, Rex, Tom
+matters: a stone fell. a dog barked. the dog is important. => The dog, The stone
+reply: Tom helped me. a bird sang. who matters most? => Probably Tom.
+reply: Tom helped me. a bird sang. does Tom matter? => Tom probably matters.
+most animals have legs. => Most animals have legs.
+reply: a stone is matter. is a stone a substance? => Yes, a stone is a substance.
+reply: Tom helped me. a bird sang. does the bird matter? => The bird probably does not matter.
+reply: Tom helped me. is Tom important? => Tom is probably important.
+reply: once upon a time there was a wolf. a pig built a house. the wolf wanted to eat the pig. the wolf ate the pig. who was the most important? => Probably the wolf.
+reply: once upon a time there was a wolf. a pig built a house. the wolf wanted to eat the pig. the wolf ate the pig. what was the story about? => Probably the wolf.
+//A promise is of what who made it will do; what's asked of someone isn't so for that
+reply: Mary promised to help me. will Mary help me? => Yes, Mary will help you.
+reply: Mary promised to help me. did Mary help me? => I do not know.
+reply: Mary asked John to help Tom. did John help Tom? => I do not know.
+
 //What happened, as something in particular (World.h EVENTS)
 reply: John fought Tom. the fight was long. who did the fight? => John.
 reply: John fought Tom. the fight was long. what was the fight? => John fought Tom.

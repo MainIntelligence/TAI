@@ -96,6 +96,7 @@
   X(stopping, "stopping", "") \
   X(giving, "giving", "") \
   X(helping, "helping", "") \
+  X(mattering, "mattering", "") X(important, "important", "") X(most_, "most_", "") \
   X(hurting, "hurting", "") \
   X(if_, "if", "") \
   X(if_and_only_if, "if and only if", "") \

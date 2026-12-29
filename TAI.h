@@ -7180,6 +7180,36 @@ struct Tai {
     if (o) { out += "; of " + say(World::Ref(o)); }
     return out + (at ? "; " + Lower1(say(at)) : "");
   }
+  //Who and what was met, the one that matters most first (World.h WHAT MATTERS); on the timeline being told (now), or all
+  std::vector<uint32_t> ByImportance(bool now = false) const { return world.ByMatter(world.Matters(), now ? world.line : -1); }
+  //How much one met matters, and what makes it so: told of 1, used 0.5
+  double Importance(uint32_t id) const { return id < world.ents.size() ? world.Matters()[id].is : 0; }
+  std::vector<std::pair<std::string, double>> WhyImportant(uint32_t id) const { return id < world.ents.size() ? world.Matters()[id].why : std::vector<std::pair<std::string, double>>{}; }
+  //...and of what happened (Happened)
+  double EventImportance(uint32_t e) const { return e && e < world.events.size() ? world.EventMatters(e).is : 0; }
+  //Who and what is in sight: in the scene being told of (World.h THE SCENE)
+  std::vector<uint32_t> Scene() const { return world.InSight(); }
+  //One met, as it's said: the tall tree
+  std::string Called1(uint32_t id) {
+    std::vector<bool> all(world.ents.size(), true);
+    return id < world.ents.size() ? Unend(SayTerm(world.Speakable(World::Ref(id), all))) : "";
+  }
+  //Everyone, everything and then every event, a line each, what matters most first: The pig: 3.5 (told of 1, felt 2.5)
+  std::vector<std::string> MattersList() {
+    std::vector<std::string> out;
+    const auto line = [&](const std::string& what, const World::Matter& m) {
+      std::ostringstream o;
+      o << what << ": " << std::round(m.is * 100) / 100 << " (";
+      for (size_t i = 0; i < m.why.size(); i++) { o << (i ? ", " : "") << m.why[i].first << " " << std::round(m.why[i].second * 100) / 100; }
+      out.push_back(o.str() + ")");
+    };
+    const std::vector<World::Matter> ms = world.Matters();
+    for (uint32_t id : world.ByMatter(ms)) { line(Called1(id), ms[id]); }
+    std::vector<uint32_t> es = Happened();
+    std::ranges::stable_sort(es, std::greater<>{}, [&](uint32_t e) { return EventImportance(e); });
+    for (uint32_t e : es) { line(EventStr(e), world.EventMatters(e)); }
+    return out;
+  }
   //What's wondered first, second ... of one of kind (Speak.h WHAT'S WONDERED), as heard so far: WondersOf("box"): contents, ownership, material
   std::vector<std::string> WondersOf(const std::string& kind) {
     std::vector<std::string> out;

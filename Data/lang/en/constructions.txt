@@ -10,3 +10,5 @@ quality: *necessary [c: clause] = necessary(c)   (whole)
 //it is necessary to eat, it was not necessary that you eat
 idiom statement: it *be necessary to [v: action] = must(v(_))   (whole)
 idiom statement: it *be necessary [c: clause] = must(c)   (whole, read)
+//How much something matters beside others (World.h WHAT MATTERS): who matters most?
+statement: [s: thing] *matter most = most_(mattering(s))

@@ -1901,4 +1901,15 @@ DONE 2026-12-29 stage 3: EVENTS (World.h EVENTS, Occurrence, Fact.event)
 - [x] who made the journey? who had the fight? (grammar.txt event-light)
 - PROBLEM: the fight between John and Tom is said back by its place (the first fight)
 - PROBLEM: most code still goes over facts, not events (to move a section at a time)
-- next: stage 4, what matters
+- [x] stage 4, below
+DONE 2026-12-29 stage 4: WHAT MATTERS (World.h THE SCENE, WHAT MATTERS)
+- [x] how much everyone, everything and every event matters, worked out when asked: told of, used later, felt, dealings with us, met again, wanted, unlike its kind,
+     named, belonging to one that matters, told so (Tai::Importance, WhyImportant, EventImportance, ByImportance; ./tai -matters)
+- [x] the scene: who and what is in sight, by where it's told of (Tai::Scene); a box is no scene, a room and its house are one
+- [x] who was the most important? does Tom matter? what was the story about, when nobody said: whoever matters most in it
+- [x] promised to help: she will (the dictionary's foretells); asked him to help: nothing said to be so
+- Checked on the stories: the lion then the mouse; the duckling; Goldilocks then the little bear; Gerda then Kay; the wolf then the first pig
+- PROBLEM: forgetting doesn't use it yet, and never forgets a name (stage 5)
+- PROBLEM: a scene that ends by time alone (the next day) isn't told apart
+- PROBLEM: the duckling isn't in sight at the end of his story: the new swan isn't known to be him
+- next: stage 5, folding and unfolding

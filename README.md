@@ -68,6 +68,13 @@ What happens is something in particular too, so a noun can mean it, and it can b
 ./tai -nosave -events "John danced at the party. The party was on Monday. John fought Tom. The fight was long."     # what happened, a line each
 ```
 
+How much each of them matters is worked out from what happened, and who is in sight from where it's told of:
+
+```
+./tai -nosave -matters "Tom helped me. A bird sang. I saw a tree."          # Tom first: he had dealings with you
+./tai -nosave -world "Tom helped me. A bird sang. Who matters most?"        # Probably Tom.
+```
+
 The notes in `Data/dictionary/Wiktionary` are drawn from [English Wiktionary](https://en.wiktionary.org), whose text its contributors share under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); they are shared under the same license. Each word's page there lists who wrote it.
 The same goes for the facts in `Data/dictionary/Simple Wikipedia`, drawn from [Simple English Wikipedia](https://simple.wikipedia.org).
