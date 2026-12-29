@@ -1221,7 +1221,7 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     size_t arrow = line.find("=>");
     if (line.empty() || line.starts_with("//") || arrow == std::string::npos || !Mine(k++)) { continue; }
     std::string input = line.substr(0, arrow), want = line.substr(arrow + 2), mode;
-    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:", "turns:", "thinking:", "personality:", "implies:", "forget:", "feels:", "attitudes:", "hints:", "expects:", "whys:", "explains:", "matters:", "scene:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
+    for (const char* m : {"think:", "ask:", "slot:", "reply:", "sure:", "trust:", "links:", "slots:", "concl:", "rules:", "read:", "story:", "wonder:", "measure:", "goals:", "idle:", "opinions:", "notate:", "tex:", "speak:", "proof:", "simplify:", "laws:", "detail:", "turns:", "thinking:", "personality:", "implies:", "forget:", "feels:", "attitudes:", "hints:", "expects:", "whys:", "explains:", "matters:", "scene:", "folded:"}) { if (input.starts_with(m)) { mode = m; input.erase(0, mode.size()); } }
     while (!input.empty() && input.back() == ' ') { input.pop_back(); }
     while (!input.empty() && input.front() == ' ') { input.erase(0, 1); }
     while (!want.empty() && std::isspace((unsigned char)want.front())) { want.erase(0, 1); }
@@ -1229,11 +1229,11 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
     int steps = IDLE_TEST_STEPS;  //idle: 3 text: three steps
     int passing = 0;  //forget: N text: N moments pass after reading, then what it recounts (World.h FORGETTING)
     std::string after;  //forget: N text | question: asked after the moments pass
-    if (mode == "forget:" && !input.empty() && std::isdigit((unsigned char)input[0])) { passing = std::atoi(input.c_str()); input.erase(0, input.find(' ') + 1); }
+    if ((mode == "forget:" || mode == "folded:") && !input.empty() && std::isdigit((unsigned char)input[0])) { passing = std::atoi(input.c_str()); input.erase(0, input.find(' ') + 1); }
     if (mode == "forget:" && input.find(" | ") != std::string::npos) { after = input.substr(input.find(" | ") + 3); input = input.substr(0, input.find(" | ")); }
     if (mode == "idle:" && !input.empty() && std::isdigit((unsigned char)input[0])) { steps = std::atoi(input.c_str()); input.erase(0, input.find(' ') + 1); }
     std::vector<std::string> replies;
-    tai.curious = mode == "read:" || mode == "story:" || mode == "wonder:" || mode == "idle:" || mode == "opinions:" || mode == "feels:" || mode == "forget:" || mode == "expects:" || mode == "whys:" || mode == "explains:" || mode == "matters:";  //reading: unknown words looked up, as a reader would
+    tai.curious = mode == "read:" || mode == "story:" || mode == "wonder:" || mode == "idle:" || mode == "opinions:" || mode == "feels:" || mode == "forget:" || mode == "folded:" || mode == "expects:" || mode == "whys:" || mode == "explains:" || mode == "matters:";  //reading: unknown words looked up, as a reader would
     bool math = mode == "notate:" || mode == "tex:" || mode == "speak:" || mode == "proof:" || mode == "simplify:" || mode == "laws:";  //written math (Notation.h): told, then the last written or proved
     std::string turnsGot;
     if (mode == "turns:" || mode == "thinking:") {  //turns: a | b | ...: each replied to, then a step of thought; what it said of its own (World.h SHARING)
@@ -1271,6 +1271,9 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
       tai.Pass(passing);
       got = tai.Recount();
       if (!after.empty()) { for (const std::string& r : tai.Reply(after)) { got += (got.empty() ? "| " : " | ") + r; } }
+    } else if (mode == "folded:") {  //what's left of what faded in N moments (World.h FOLDING)
+      tai.Pass(passing);
+      for (const std::string& g : tai.Folded()) { got += Sep(got, " | ") + g; }
     } else if (mode == "matters:") {  //who and what matters, the most first (World.h WHAT MATTERS)
       for (uint32_t id : tai.ByImportance()) { got += Sep(got, ", ") + tai.Called1(id); }
     } else if (mode == "scene:") {  //who and what is in sight (World.h THE SCENE)
@@ -2652,6 +2655,7 @@ int main(int argc, char** argv) {
       tai.Reply(text);
       tai.Pass(std::atoi(argv[i + 1]));
       for (const std::string& m : tai.Memories()) { std::cout << m << "\n"; }
+      for (const std::string& g : tai.Folded()) { std::cout << "left of what faded: " << g << "\n"; }
       for (const std::string& f : tai.Forgotten()) { std::cout << "forgot " << f << "\n"; }
       for (const std::string& w : tai.WordsForgotten()) { std::cout << "forgot the word " << w << "\n"; }
       std::cout << tai.Recount() << "\n";
