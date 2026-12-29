@@ -4519,7 +4519,7 @@ struct Tai {
       if (e.Kind() == n) { e.SetKind(0); }
       if (of(e.noun)) { e.noun = thing; }
       if (of(e.head)) { e.head = thing; }
-      if (std::ranges::any_of(e.traits, of)) { std::erase_if(e.traits, of); }
+      if (std::ranges::any_of(e.Traits(), of)) { e.DropTraits(of); }
     }
     std::vector<uint32_t> ks(world.kinds.begin(), world.kinds.end());
     if (std::erase(ks, n)) { world.kinds.clear(); for (uint32_t k : ks) { world.kinds.push_back(k); } }
@@ -5645,7 +5645,7 @@ struct Tai {
      it (SendOut). No article: not well known. One: about them only if what they're told to be isn't against it (my dog Paris) */
   bool Askable1(uint32_t id) {
     const Entity& e = world.ents[id];
-    if (!e.name || e.hidden || e.aside || e.reference || id < FIRST_THING || id == world.speaker || id == world.listener || e.owner) { return false; }  //my friend
+    if (!e.name || e.hidden || e.aside || e.reference || id < FIRST_THING || id == world.speaker || id == world.listener || e.Owner()) { return false; }  //my friend
     const std::string name = NameSaid(id);
     if (name.empty() || (!name.contains(' ') && lex.NameSex(Lower(name)))) { return false; }
     if (std::ranges::any_of(world.facts, [&](const Fact& f) { return std::ranges::any_of(f.just, [&](const Just& j) { return j.source == id; }); })) { return false; }  //talked themselves
@@ -5653,7 +5653,7 @@ struct Tai {
       if (!World::Mentions(f.term, id)) { continue; }
       if (f.line) { return false; }  //someone in a story
       bool place = false, ours = World::Mentions(f.term, SPEAKER);  //I went to Paris: where, not who; my friend: ours
-      std::function<void(uint32_t)> owned = [&](uint32_t t) { if (IsApp(t)) { for (uint32_t a : terms.Get(t).args) { owned(a); } } else if (const uint32_t n = World::NodeOf(t)) { ours |= tree.PropOf(n, "owner") != nullptr; } else if (const int r = World::RefId(t); r > 0 && r < (int)world.ents.size()) { ours |= world.ents[r].owner != 0; } };
+      std::function<void(uint32_t)> owned = [&](uint32_t t) { if (IsApp(t)) { for (uint32_t a : terms.Get(t).args) { owned(a); } } else if (const uint32_t n = World::NodeOf(t)) { ours |= tree.PropOf(n, "owner") != nullptr; } else if (const int r = World::RefId(t); r > 0 && r < (int)world.ents.size()) { ours |= world.ents[r].Owner() != 0; } };
       owned(f.term);
       if (!ours) { continue; }
       std::function<void(uint32_t)> look = [&](uint32_t t) { if (IsApp(t, 2) && IsPreposition(World::NodeOf(World::Head(t))) && World::RefId(World::Arg(t, 2)) == id) { place = true; } if (IsApp(t)) { for (uint32_t a : terms.Get(t).args) { look(a); } } };
