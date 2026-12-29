@@ -53,6 +53,13 @@ It can be asked which of them something is so of, how many there are, and what e
 ./tai -nosave -ones "John has a brown dog. Rex is a big cat. Rex ran into the forest."     # everyone and everything met, a line each
 ```
 
+What *of* says depends on what's wondered first about that kind of thing, leaving out what's already known:
+
+```
+./tai -nosave -world "The box of wood fell. What is in the box?"                      # Probably wood.
+./tai -nosave -world "My house of brick fell. What is my house made of?"              # Probably brick.
+```
+
 What happens is something in particular too, so a noun can mean it, and it can be asked about:
 
 ```

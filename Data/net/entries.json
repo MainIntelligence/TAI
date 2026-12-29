@@ -1094,6 +1094,40 @@
       }
      }
     ]
+   },
+   {
+    "pageid": 81,
+    "ns": 0,
+    "title": "glent",
+    "revisions": [
+     {
+      "revid": 181,
+      "timestamp": "2026-12-29T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# The [[act]] of [[jump]]ing.\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 82,
+    "ns": 0,
+    "title": "jump",
+    "revisions": [
+     {
+      "revid": 182,
+      "timestamp": "2026-12-29T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Verb===\n# To [[move]] up.\n"
+       }
+      }
+     }
+    ]
    }
   ]
  }

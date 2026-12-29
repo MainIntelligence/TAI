@@ -17,6 +17,7 @@ means-object: whom
 not-prefix: un non-
 definition-through: kind type sort variety form species breed member example instance any one each either several various quantity amount length span extent piece slice cut slab item portion lump
 //One of a group: what the group is isn't what the one is (a member of the family Canidae is no family), but what it's of is (any of the order of tailless amphibians)
+definition-doing: act action process event occasion  //an arrival is an act of arriving: what's done (World.h EVENTS)
 definition-group: group set family class order genus collection  //of many: horses are a group of animals
 said-besides: which who where and but because while so although though  //after a comma: what's before it is so without it
 definition-word: word term name phrase  //cattle is a word for some mammals: of the word

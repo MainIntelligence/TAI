@@ -30,6 +30,7 @@ struct Page {
     std::set<std::string> nots;
     Gist is = Gist::Of(Joined(ws), b);
     for (int i = 0; i < 4 && b == CORE(noun) && !is.lacks.empty() && thing && !nots.contains(is.lacks) && !thing(is.lacks); i++) { nots.insert(is.lacks); is = Gist::Of(Joined(ws), b, nots); }  //a common, round fruit
+    if (b == CORE(noun) && !Gist::DoneIn(way).empty()) { for (size_t i = 1; i + 1 < ws.size(); i++) { if (Gist::Low(ws[i]) == lex.RoleWord("partitive")) { return Joined({ws.begin() + i - 1, ws.begin() + i + 2}); } } }  //act of arriving
     if (b != CORE(noun) && b != CORE(action)) {  //of great size, not in a state of sleep: how it's put says it
       for (const std::string& w : ws) { if (w != "," && out.size() < SHORT && !Gist::In(w, CORE(determiner))) { out.push_back(w); } }
       if (Same(Gist::Of(Joined(out), b), is)) { return Joined(out); }

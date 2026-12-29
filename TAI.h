@@ -1218,6 +1218,7 @@ struct Tai {
     World::moralSaid = [this](uint32_t m) { return Say(m); };  //what is the moral of the story? (MORALS)
     World::musing = [this]() { return Musing(); };  //what are you thinking about? (THINKING)
     World::meaning = [this](uint32_t n) { return MeaningOf(n); };
+    World::doneIn = [](const std::string& text) { const std::vector<std::string> ways = Gist::Ways(text); return ways.empty() ? std::string() : Gist::DoneIn(ways[0]); };
     World::against = [this](uint32_t n) { return AgainstOf(n); };
     World::judge = [this](uint32_t k) { Judge(k); };
     Page::thing = [this](const std::string& w) { const Entry* e = Have(w); for (size_t i = 0; e && i < e->means.size(); i++) { if (e->means[i].lang == "en" && e->means[i].forms.empty()) { return PartNode(e->means[i].part) != CORE(adjective); } } return true; };

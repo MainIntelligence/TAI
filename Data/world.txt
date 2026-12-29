@@ -1326,6 +1326,32 @@ reply: John has a dog. John gave the dog to Mary. does John have a dog? => John 
 reply: John has two dogs. John gave a dog to Mary. does John have a dog? => Yes, John has a dog.
 reply: the first pig built a house of straw. the second pig built a house of wood. what was the first pig's house made of? => Probably straw.
 
+//...the first thing wondered of its kind that isn't known yet (Speak.h WHAT'S WONDERED): of a box what's in it, of a house whose it is and what it's made of
+reply: the box of wood fell. what is in the box? => Probably wood.
+reply: the box of wood fell. what is the box made of? => I do not know.
+reply: the box of wood fell. is there wood in the box? => There is probably wood in the box.
+reply: the box of wood fell. does the box hold wood? => The box probably holds wood.
+reply: the house of wood fell. what is the house made of? => Probably wood.
+reply: my house of brick fell. what is my house made of? => Probably brick.
+reply: my house of brick fell. whose house fell? => Your house.
+reply: John's house of straw fell. what is John's house made of? => Probably straw.
+reply: Straw is a man. the box of straw fell. what is in the box? => Probably straw.
+reply: Straw is a man. the house of straw fell. whose house fell? => Straw's house.
+reply: the box of the girl fell. whose box fell? => The girl's box.
+reply: there are apples in the box of wood. what is the box made of? => Probably wood.
+reply: a zorp is for holding things. the zorp of wood fell. what is in the zorp? => Probably wood.
+reply: the box has apples in it. what is in the box? => The apples.
+reply: the box was full of apples. what is in the box? => The apples.
+the box has apples in it. => The box has apples in it.
+reply: the picture of John fell. what is the picture of? => John.
+reply: the picture of John fell. whose picture fell? => I do not know.
+reply: the story of the wolf was long. what was the story about? => The wolf.
+reply: John told a story about a wolf. what was the story about? => The wolf.
+reply: Mary read the book of John. whose book did Mary read? => John's book.
+reply: my zorp house fell. what is my house made of? => Possibly zorp.
+reply: dogs have tails. Rex is a dog. does Rex have a tail? => Yes, Rex has a tail.
+reply: dogs have tails. does a dog have a tail? => Yes, a dog has a tail.
+
 //What happened, as something in particular (World.h EVENTS)
 reply: John fought Tom. the fight was long. who did the fight? => John.
 reply: John fought Tom. the fight was long. what was the fight? => John fought Tom.
@@ -1345,6 +1371,16 @@ reply: there was a storm. the storm broke the house. what happened during the st
 reply: John kicked the ball. the ball broke the window. what events happened? => John kicked the ball and the ball broke the window.
 reply: John kicked the ball. the ball broke the window. how many events happened? => Two events.
 reply: John ran. Mary left. John ran again. how many times did John run? => Two times.
+reply: John fought Tom. Mary fought Anne. the first fight was long. who did the first fight? => John.
+reply: John fought Tom. Mary fought Anne. the second fight was long. which fight was long? => The second fight.
+reply: John fought Tom. Mary fought Anne. both fights were long. how many fights were long? => Two fights.
+reply: John fought Tom. Mary fought Anne. the first fight was long. was the second fight long? => I do not know.
+reply: Rex is a dog. Tom is a dog. both dogs were brown. is Rex brown? => Rex is probably brown.
+reply: John arrived. the arrival was late. who did the arrival? => John.
+reply: John moved the chair. the movement scared Mary. who did the movement? => John.
+reply: John cooked. the cook was happy. who was happy? => John.
+reply: John guarded the house. the guard slept. who slept? => John.
+reply: Mary danced. the dancer was tired. who was tired? => Mary.
 reply: John ran three times. how many times did John run? => Three times.
 reply: John ran twice. Mary left. how many times did John run? => Two times.
 reply: John could run. John wanted to eat. Mary is tall. how many events happened? => I do not know.

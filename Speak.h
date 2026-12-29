@@ -148,8 +148,84 @@ struct Speaker {
     if (!(Arity(a) == 1 && Sense(Head(a)) && NodeOf(Head(a)) == CORE(the) && !IsClause(x.args[2]) && IsNP(x.args[2]))) { return false; }
     uint32_t y = x.args[2];  //a bare noun isn't an owner: the house of bricks (what it's made of), not the bricks' house
     if (Postmodified(y)) { return false; }  //the cover of the book she wrote, not the book she wrote's cover
-    if (JustAWord(y)) { return false; }  //the house of straw: of the stuff, not of someone called Straw
-    return !(IsApp(y) && IsTag(Head(y), "PLURAL")) && !(T(y).k == TK::Sym && BranchNode(y) == CORE(noun));
+    //if (JustAWord(y)) { return false; }  //the house of straw: of the stuff, not of someone called Straw
+    //return !(IsApp(y) && IsTag(Head(y), "PLURAL")) && !(T(y).k == TK::Sym && BranchNode(y) == CORE(noun));
+    const OfY o = AsOf(y);
+    if (!o.owns) { return false; }
+    const uint32_t w = OfWhat(KindSaid(Arg(a, 0)), o);  //the picture of John: what it shows, not whose it is
+    return !w || w == CORE(ownership);
+  }
+  /******************** WHAT'S WONDERED ***********************/
+  /* Of one thing we wonder some things before others: of a box what's in it, of a house whose it is, then what it's made of (that there's
+     furniture in it goes without saying), of a story what it's about. x of y tells the first of these that y can be and that isn't known
+     already: a box of wood has wood in it, a house of wood is made of it, my house of brick is made of brick, being mine already. The order is
+     the dictionary's (wonders, on thing and on what differs from it: aspects), changed by what's known of the kind:
+       what it's for goes first (serves: anything told to be for holding things is wondered of for what's in it)
+       what y would only say again is said of nothing (all windows are made of glass: a window of glass), so it's looked for last
+       PROBLEM: the order isn't learned from what people ask and tell of each kind */
+  static std::vector<uint32_t> Wondered(uint32_t k) {
+    std::vector<uint32_t> out;
+    const Prop* p = tree.PropOf(k ? k : CORE(thing), "wonders");
+    if (!p) { p = tree.PropOf(CORE(thing), "wonders"); }
+    std::string err;
+    for (const std::string& w : p ? p->words : std::vector<std::string>{}) { if (const uint32_t n = tree.Find(w, err)) { out.push_back(n); } }
+    std::ranges::stable_partition(out, [&](uint32_t a) { return Serves(k, a); });
+    return out;
+  }
+  //Is k for something that aspect a is what matters of: holding things, what's in it?
+  static bool Serves(uint32_t k, uint32_t a) {
+    const Prop* p = k ? tree.PropOf(a, "serves") : nullptr;
+    std::string err;
+    return p && std::ranges::any_of(tree.SlotEntries(k, CORE(purpose)), [&](const SlotEntry& s) {
+      uint32_t v = s.val;
+      while (IsApp(v) && IsTagHead(Head(v)) && Arity(v) == 1) { v = Arg(v, 0); }
+      const uint32_t does = IsApp(v) ? NodeOf(Head(v)) : 0;
+      return does && std::ranges::any_of(p->words, [&](const std::string& w) { const uint32_t n = tree.Find(w, err); return n && tree.Is(does, n); });
+    });
+  }
+  static bool IsTagHead(uint32_t h) { const Term x = T(h); return x.k == TK::Sym && !x.s; }
+  //y, as what x is said to be of
+  struct OfY {
+    uint32_t n = 0;     //its kind, 0 not known
+    bool owns = false;  //it may be someone, or something with x as its own
+    bool one = false;   //it's one in particular: the cat, John
+    bool many = false;
+  };
+  static OfY AsOf(uint32_t y) {
+    OfY o;
+    const bool many = IsApp(y) && IsTag(Head(y), "PLURAL"), bare = T(y).k == TK::Sym && BranchNode(y) == CORE(noun);
+    o.owns = !many && !bare && !JustAWord(y);
+    o.one = (T(y).k == TK::Sym && o.owns) || (IsApp(y) && (IsTag(Head(y), "POSSESSIVE") || NodeOf(Head(y)) == CORE(the) || (NodeOf(Head(y)) && tree.PropOf(NodeOf(Head(y)), "owner"))));
+    while (IsApp(y) && (Arity(y) == 1 || IsTag(Head(y), "POSSESSIVE"))) { o.many |= IsTag(Head(y), "PLURAL"); y = Arg(y, Arity(y) - 1); }
+    o.n = T(y).k == TK::Sym && IsNoun(NodeOf(y)) ? NodeOf(y) : 0;
+    return o;
+  }
+  //The kind a noun phrase names: my(old(house))
+  static uint32_t KindSaid(uint32_t t) { while (IsApp(t) && Arity(t) == 1) { t = Arg(t, 0); } return T(t).k == TK::Sym && IsNoun(NodeOf(t)) ? NodeOf(t) : 0; }
+  static bool Alive(uint32_t k) { return k && (tree.Is(k, CORE(person)) || tree.Is(k, CORE(animal))); }
+  static bool IsStuff(uint32_t n) { return IsNoun(n) && (tree.PropOf(n, "mass") || tree.Is(n, CORE(material)) || tree.Is(n, CORE(substance))) && !tree.Is(n, CORE(animal)); }
+  //Can y be aspect a of a k: what it's made of, what's in it?
+  static bool CanBeOf(uint32_t a, uint32_t k, const OfY& y) {
+    if (a == CORE(ownership)) { return y.owns; }
+    if (a == CORE(theme)) { return true; }
+    if (Alive(k) || (k && tree.Outside(k, CORE(physical_thing)))) { return false; }  //the king of dogs, the color of straw
+    if (a == CORE(material)) { return !y.one && (!y.n || (IsStuff(y.n) ? !tree.Is(y.n, CORE(liquid)) : k && y.many && tree.Is(y.n, CORE(physical_thing)) && !tree.Is(y.n, CORE(animal)))); }  //a wall of books; no glass is made of water
+    if (a == CORE(contents)) { return k && (y.n ? (IsStuff(y.n) || tree.Is(y.n, CORE(physical_thing))) && !(y.one && Alive(y.n)) : !y.one); }  //the box of the girl: hers
+    return false;
+  }
+  //Does everyone know it of all of kind k: windows are made of glass?
+  static bool GoesWithoutSaying(uint32_t k, uint32_t a, const OfY& y) {
+    return k && y.n && std::ranges::any_of(tree.SlotEntries(k, a), [&](const SlotEntry& s) { return s.share.lo >= TypeTree::DEFAULT_LO && KindSaid(s.val) && tree.Is(y.n, KindSaid(s.val)); });
+  }
+  //What y says of the k it's of (an aspect), had being known already; 0 nothing it can be
+  static uint32_t OfWhat(uint32_t k, const OfY& y, const std::vector<uint32_t>& had = {}) {
+    uint32_t known = 0;
+    for (uint32_t a : Wondered(k)) {
+      if (IsIn(a, had) || !CanBeOf(a, k, y)) { continue; }
+      if (!GoesWithoutSaying(k, a, y)) { return a; }
+      if (!known) { known = a; }
+    }
+    return known;
   }
   /* Is y a word not known, with nothing that makes it someone's name: no capital, and not a first name anyone has (names.txt)? Hardly
      anyone is called Straw, so after of it's what a thing is made of, holds or is about. Someone met by that name is World's to know */
