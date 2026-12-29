@@ -130,6 +130,10 @@
   X(lying, "lying", "") \
   X(magnitude, "magnitude", "") \
   X(making, "making", "") \
+  X(substance, "substance", "") \
+  X(material, "material", "") \
+  X(holding, "holding", "") \
+  X(building_, "building", "action") \
   X(me, "me", "") \
   X(meaning, "meaning", "") \
   X(minus_operator, "minus", "P:operator") \

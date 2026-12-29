@@ -148,7 +148,17 @@ struct Speaker {
     if (!(Arity(a) == 1 && Sense(Head(a)) && NodeOf(Head(a)) == CORE(the) && !IsClause(x.args[2]) && IsNP(x.args[2]))) { return false; }
     uint32_t y = x.args[2];  //a bare noun isn't an owner: the house of bricks (what it's made of), not the bricks' house
     if (Postmodified(y)) { return false; }  //the cover of the book she wrote, not the book she wrote's cover
+    if (JustAWord(y)) { return false; }  //the house of straw: of the stuff, not of someone called Straw
     return !(IsApp(y) && IsTag(Head(y), "PLURAL")) && !(T(y).k == TK::Sym && BranchNode(y) == CORE(noun));
+  }
+  /* Is y a word not known, with nothing that makes it someone's name: no capital, and not a first name anyone has (names.txt)? Hardly
+     anyone is called Straw, so after of it's what a thing is made of, holds or is about. Someone met by that name is World's to know */
+  static bool JustAWord(uint32_t y) {
+    const Term x = T(y);
+    std::string w = x.k == TK::Sym && !x.s ? syms.Name(x.v) : "";
+    if (!w.ends_with("*")) { return false; }
+    Unstar(w);
+    return w.size() > 1 && std::ranges::all_of(w, [](unsigned char c) { return c >= 0x80 || std::islower(c) || c == '-'; }) && !lex.NameSex(w);
   }
   //Does a noun phrase end in what's said after its noun: a relative (the book she wrote) or a phrase (the dog in the house)?
   static bool Postmodified(uint32_t t) {
