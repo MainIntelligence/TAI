@@ -1352,6 +1352,10 @@ reply: my zorp house fell. what is my house made of? => Possibly zorp.
 reply: dogs have tails. Rex is a dog. does Rex have a tail? => Yes, Rex has a tail.
 reply: dogs have tails. does a dog have a tail? => Yes, a dog has a tail.
 
+//...an order that follows what's asked of the kind (World.h WHAT'S ASKED OF A KIND): five boxes asked what they're made of, and that comes first
+reply: the big box fell. what is the big box made of? the small box fell. what is the small box made of? the red box fell. what is the red box made of? the green box of wood fell. what is the green box made of? => I do not know. I do not know. I do not know. I do not know.
+reply: the big box fell. what is the big box made of? the small box fell. what is the small box made of? the red box fell. what is the red box made of? the old box fell. what is the old box made of? the blue box fell. what is the blue box made of? the green box of wood fell. what is the green box made of? => I do not know. I do not know. I do not know. I do not know. I do not know. Probably wood.
+
 //What happened, as something in particular (World.h EVENTS)
 reply: John fought Tom. the fight was long. who did the fight? => John.
 reply: John fought Tom. the fight was long. what was the fight? => John fought Tom.
@@ -1377,6 +1381,13 @@ reply: John fought Tom. Mary fought Anne. both fights were long. how many fights
 reply: John fought Tom. Mary fought Anne. the first fight was long. was the second fight long? => I do not know.
 reply: Rex is a dog. Tom is a dog. both dogs were brown. is Rex brown? => Rex is probably brown.
 reply: John arrived. the arrival was late. who did the arrival? => John.
+reply: John fought Tom. the fight was long. who had the fight? => John.
+reply: John made a cake. the cake was good. who made the cake? => John.
+reply: John fought Tom. Mary fought Anne. the last fight was long. who did the last fight? => Mary.
+reply: John fought Tom. Mary fought Anne. the fight between John and Tom was long. which fight was long? => The first fight.
+reply: John fought Tom. Mary fought Anne. the fight between John and Mary was long. was the first fight long? => I do not know.
+reply: John fought Tom. Mary fought Anne. John's fight with Tom was long. which fight was long? => The first fight.
+reply: John danced in the garden. Mary danced in the house. the dance in the garden was long. who did the dance in the garden? => John.
 reply: John moved the chair. the movement scared Mary. who did the movement? => John.
 reply: John cooked. the cook was happy. who was happy? => John.
 reply: John guarded the house. the guard slept. who slept? => John.

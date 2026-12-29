@@ -1882,7 +1882,8 @@ DONE 2026-12-28 stage 2: QUALITIES AND HAVING (World.h Entity Traits, Owner, Mea
      wood is made of it, my house of brick is made of brick; there are apples in the box of wood: it's made of it
 - [x] my stone house, stone not known: possibly of stone; what is in the box? what is the story about? what is the picture of?
 - [x] dogs have tails: Rex has a tail; both dogs were brown: Rex was
-- PROBLEM: the order of what's wondered is the dictionary's, not learned from what's asked and told of each kind
+- [x] the order of what's wondered moves with what's asked and told of each kind (World.h WHAT'S ASKED OF A KIND, kept with what it learned): after five boxes were
+     asked what they're made of, a box of wood is made of it. Whose something is counts only when asked (John has a box only brings it in)
 - [x] stage 3, below
 DONE 2026-12-29 stage 3: EVENTS (World.h EVENTS, Occurrence, Fact.event)
 - [x] what happens is one of its doing and of event, its parts its slots; facts say it did (two tellers, one event), kept with a life
@@ -1895,6 +1896,9 @@ DONE 2026-12-29 stage 3: EVENTS (World.h EVENTS, Occurrence, Fact.event)
      it's an act of (Define.h DoneIn)
 - [x] the cook, the guard, the dancer: whoever last did it, when what's said is said of the living (DoerCalled)
 - [x] the first fight, the second fight, both fights, the fights (EventsCalled, Meant1)
-- PROBLEM: the last fight, the fight between John and Tom; a journey after he went to France (going is told, not travelling)
+- [x] the last fight; the fight between John and Tom, John's fight with Tom, the dance in the garden (EventWith)
+- [x] the journey after he went to France: its definition says travelling, which is looked up too (TAI.h DoingsNamed) and is a way of going (EventsNear)
+- [x] who made the journey? who had the fight? (grammar.txt event-light)
+- PROBLEM: the fight between John and Tom is said back by its place (the first fight)
 - PROBLEM: most code still goes over facts, not events (to move a section at a time)
 - next: stage 4, what matters
