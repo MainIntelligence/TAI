@@ -1910,6 +1910,11 @@ DONE 2026-12-29 stage 4: WHAT MATTERS (World.h THE SCENE, WHAT MATTERS)
 - [x] promised to help: she will (the dictionary's foretells); asked him to help: nothing said to be so
 - Checked on the stories: the lion then the mouse; the duckling; Goldilocks then the little bear; Gerda then Kay; the wolf then the first pig
 - PROBLEM: forgetting doesn't use it yet, and never forgets a name (stage 5)
-- PROBLEM: a scene that ends by time alone (the next day) isn't told apart
-- PROBLEM: the duckling isn't in sight at the end of his story: the new swan isn't known to be him
+- [x] a scene ends by time too: the next day, a year later, that night (World.h TimeAt: three hours or more); later alone, with no amount, doesn't
+- [x] became (turned into, grew into) a swan: is one from then on, and the swan is him. In sight again once the telling follows who left
+- [x] the fight between John and Tom, John's fight with Tom: called so from then on, not the first fight
+- [x] a verb known only in a pair (turn into) is still not known by itself, and is looked up; its little word is never left out
+- [x] woke up: awake, no longer asleep (Ends goes by what an act leaves)
+- PROBLEM: the car turned into the street reads as becoming the street (nothing's concluded from it)
+- PROBLEM: Kay's heart is still said to be cold as ice after the ice in it melted
 - next: stage 5, folding and unfolding

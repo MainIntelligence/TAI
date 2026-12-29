@@ -1424,13 +1424,13 @@ struct World {
         if (d.kind && e.Kind() && d.kind != e.Kind() && tree.IsAnc(d.kind, e.Kind())) { e.SetKind(d.kind); e.head = d.head; }  //the poodle
         return Mention(best);
       }
-      if (d.kind && !d.plural) {  //he was a beautiful swan ... the new swan: him, told to be one
+      if (d.base && !d.plural) {  //he was a beautiful swan (or became one) ... the new swan: him, told to be one
         for (const Fact* f : Events()) {
           bool n = false;
           uint32_t c = Untensed(f->term, n);
-          if (n || f->line != line || !IsApp(c) || Arity(c) != 2 || NodeOf(Head(c)) != CORE(being) || !RefId(Arg(c, 1)) || ents[RefId(Arg(c, 1))].plural) { continue; }
+          if (n || f->line != line || !IsApp(c) || Arity(c) != 2 || (NodeOf(Head(c)) != CORE(being) && NodeOf(Head(c)) != CORE(becoming)) || !RefId(Arg(c, 1)) || ents[RefId(Arg(c, 1))].plural) { continue; }
           uint32_t w = Arg(c, 2);
-          if (IsApp(w, 1) && Definiteness(Head(w)) == 'i' && Describe(Arg(w, 1)).kind == d.kind && !Describe(Arg(w, 1)).plural) { return Mention(RefId(Arg(c, 1))); }
+          if (IsApp(w, 1) && Definiteness(Head(w)) == 'i' && Describe(Arg(w, 1)).kind == d.kind && (d.kind || Describe(Arg(w, 1)).base == d.base) && !Describe(Arg(w, 1)).plural) { return Mention(RefId(Arg(c, 1))); }
         }
       }
     }
@@ -1590,7 +1590,12 @@ struct World {
       const auto has = [&](uint32_t id) { return std::ranges::any_of(events[all[i]].node.slots, [&](const Slot& s) {
         return (took ? s.key == CORE(who) || s.key == CORE(what) || s.key == CORE(with) : s.key == NodeOf(p)) && (RefId(s.val) == id || (RefId(s.val) && IsIn(id, ents[RefId(s.val)].Members())));
       }); };
-      if (std::ranges::all_of(who, has)) { return Meant1({all[i]}, noun, all.size() > 1 ? i + 1 : 0); }
+      if (std::ranges::all_of(who, has)) {
+        const uint32_t id = Meant1({all[i]}, noun, all.size() > 1 ? i + 1 : 0);
+        if (owner && all.size() > 1) { ents[id].SetOwner(owner); ents[id].det = 0; }
+        if (const uint32_t as = MkApp(p, {Ref(o)}); all.size() > 1 && !HasTrait(ents[id].Traits(), as)) { ents[id].AddTrait(as); }  //called so from now on, not the first fight
+        return id;
+      }
     }
     return 0;
   }
@@ -1720,7 +1725,7 @@ struct World {
         a.push_back(MkApp(Head(x.args[i]), {Resolve(Arg(x.args[i], 1)), Arg(x.args[i], 2)}));
         continue;
       }
-      a.push_back(Resolve(x.args[i], (cop && i == 2) || (NodeOf(h) == CORE(like_preposition) && i + 1 == x.args.size()), v, i - 1));  //like a wolf: any
+      a.push_back(Resolve(x.args[i], (cop && i == 2) || (v == CORE(becoming) && i == 2) || (NodeOf(h) == CORE(like_preposition) && i + 1 == x.args.size()), v, i - 1));  //like a wolf: any
       doerNow = doer0;
       inside = in0;
       for (uint32_t b : held) { bind.erase(b); }
@@ -6112,6 +6117,7 @@ struct World {
                              (premise: the cause)
        a particle's result   the wolf blew the house down => the house is down (the particle said of the object, or of
                              the subject when there's none: the house fell down)
+       becoming              became a swan: is one
        what the verb causes  causes (kill > die, feed > eat, scare > fear): the effect done by what was acted on
      A resulting state lasts until something ends it: its denial or an opposite said of the same one later, or
      (a need) the goal it makes one want met (GOALS: a hungry wolf that eats isn't hungry after). Lasting to the end of
@@ -6175,6 +6181,7 @@ struct World {
       x = T(v);
     }
     uint32_t vn = NodeOf(x.args[0]);
+    if (vn == CORE(becoming) && x.args.size() == 3 && RefId(x.args[1]) && !RefId(x.args[2])) { out.push_back(MkApp(W(CORE(being)), {x.args[1], x.args[2]})); }
     if (vn && IsAction(vn) && x.args.size() >= 3 && RefId(x.args[2])) {
       for (uint32_t e : Named1(vn, "causes")) { out.push_back(MkApp(e, {x.args[2]})); }  //kill > die: what was killed dies
     }
@@ -6206,6 +6213,9 @@ struct World {
     if (IsApp(c, 2) && Head(c) == Head(s) && Arg(c, 1) == who && NodeOf(Arg(s, 2))) {  //alive, after dead
       //for (uint32_t o : LinkedTo(NodeOf(Arg(s, 2)), 'a', "!")) { if (o == Arg(c, 2)) { return true; } }
       if (NodeOf(Arg(c, 2)) && Opposites(NodeOf(Arg(s, 2)), NodeOf(Arg(c, 2)))) { return true; }
+    }
+    if (NodeOf(Head(c)) != CORE(being) && NodeOf(Arg(s, 2))) {  //woke up: awake, so no longer asleep
+      for (uint32_t e : EffectsOf(c)) { if (IsApp(e, 2) && NodeOf(Head(e)) == CORE(being) && Ends(s, Present(e))) { return true; } }
     }
     for (auto [rule, sure] : Rules()) {  //a need met: if an animal is hungry it wants to eat, and it ate
       bool n1 = false, n2 = false;
@@ -8930,12 +8940,13 @@ struct World {
   }
   /******************** THE SCENE ***********************/
   /* What's told is told of somewhere: the scene is where those spoken of are. It lasts till someone goes elsewhere (Mary went to the garden),
-     the telling moves to another place, or the story or the talk ends; a room and the house it's in are one. In sight is who and what was
+     the telling moves to another place or time (the next day, a year later), or the story or the talk ends; a room and the house it's in are one. In sight is who and what was
      spoken of in the scene, and what was told to be there, but for those who left it (docs: individuals in the tree, 5)
-     PROBLEM: a scene ended by time alone (the next day) is told apart only when its place changes */
+     PROBLEM: later with no amount said (later Mary sang) is taken as the same scene */
   struct Setting {
     int line = 0;
     uint32_t place = 0;          //0: nowhere said
+    uint32_t time = 0;           //0: no time said
     std::set<uint32_t> here;     //spoken of in it
   };
   bool OnePlace(uint32_t a, uint32_t b) const { return a == b || Within(a, b) || Within(b, a); }
@@ -8956,6 +8967,26 @@ struct World {
     for (uint32_t p : at) { if (const uint32_t q = PlaceOf(p); q && RefId(Arg(q, 1)) && !OneAlive(RefId(Arg(q, 1)))) { return RefId(Arg(q, 1)); } }  //the tree fell on John: no place
     return 0;
   }
+  static constexpr double SCENE_SPAN = 3 * 3600;  //seconds: what's told of a time this long, or after it, is another scene; a minute later isn't
+  //The time told clause c is set at, 0 if it says none or a short one: the(next(day)), a(year) of a year later
+  uint32_t TimeAt(uint32_t c) const {
+    std::vector<uint32_t> at;
+    c = Peeled(c, at);
+    if (IsApp(c, 2) && IsClause(Arg(c, 1)) && NodeOf(Head(c)) && tree.PropOf(NodeOf(Head(c)), "gap")) { at.push_back(MkApp(Head(c), {Arg(c, 2)})); }  //a year later
+    for (uint32_t p : at) {
+      const uint32_t y = Arg(p, 1), k = SaidKind(y);
+      if (tree.Flag(NodeOf(Head(p)), "duration") || !(SaysWhen(p) || (k && tree.Is(k, CORE(time_thing))))) { continue; }  //for an hour: how long
+      const Prop* s = k ? tree.PropOf(k, "span") : nullptr;
+      if (!s || !s->range || s->typ >= SCENE_SPAN) { return y; }
+    }
+    return 0;
+  }
+  //Said again, does time y mean the same time (that night, the winter), not one more (the next day, one day, a year later)?
+  bool TimeAgain(uint32_t y) const {
+    if (!IsApp(y, 1)) { return true; }  //winter, Monday
+    const uint32_t in = Arg(y, 1);
+    return (NodeOf(Head(y)) == CORE(the) || lex.InRole("pointing", Lower(std::string(Name(Head(y)))))) && !(IsApp(in, 1) && tree.Flag(NodeOf(Head(in)), "picks"));
+  }
   static constexpr int NO_SCENE = -1;
   //The scenes told of, in order; of: which each fact is in (NO_SCENE: of kinds, looked up, denied)
   std::vector<Setting> Scenes(std::vector<int>* of = nullptr) const {
@@ -8965,9 +8996,9 @@ struct World {
       const Fact& f = facts[i];
       if (!Counts(f)) { continue; }
       bool neg = false, went = false;
-      const uint32_t place = Ahead(f.term) ? 0 : SetAt(Untensed(f.term, neg), went);
+      const uint32_t place = Ahead(f.term) ? 0 : SetAt(Untensed(f.term, neg), went), time = Ahead(f.term) ? 0 : TimeAt(Untensed(f.term, neg));
       const Setting* now = out.empty() ? nullptr : &out.back();
-      if (!now || now->line != f.line || i == since || (place && !neg && (now->place ? !OnePlace(place, now->place) : went))) { out.push_back({f.line, neg ? 0 : place}); }
+      if (!now || now->line != f.line || i == since || (time && (time != now->time || !TimeAgain(time))) || (place && !neg && (now->place ? !OnePlace(place, now->place) : went))) { out.push_back({f.line, neg ? 0 : place, time}); }
       else if (place && !neg && !now->place) { out.back().place = place; }
       ForRefs(f.term, [&](uint32_t id) { out.back().here.insert(id); });
       if (of) { (*of)[i] = (int)out.size() - 1; }
@@ -8991,7 +9022,11 @@ struct World {
       bool neg = false;
       const uint32_t c = of[i] == (int)all.size() - 1 ? Untensed(facts[i].term, neg) : 0;
       if (!c || neg || !facts[i].sure.Believed() || Ahead(facts[i].term)) { continue; }
-      for (uint32_t id : s.here) { if (const int l = Leaves(c, id)) { if (l > 0) { left.insert(id); } else { left.erase(id); } } }
+      const uint32_t core = VerbClause(c), doer = core ? Agent(core) : 0;
+      for (uint32_t id : s.here) {
+        if (const int l = Leaves(c, id)) { if (l > 0) { left.insert(id); } else { left.erase(id); } }
+        else if (id == doer) { left.erase(id); }  //flew away, and then saw three swans: the telling went with him
+      }
     }
     for (uint32_t id : s.here) { if (IsMet(id) && !left.contains(id)) { out.push_back(id); } }
     for (uint32_t id = FIRST_THING; s.place && id < ents.size(); id++) { if (IsMet(id) && LineOf(id) == s.line && !left.contains(id) && Within(id, s.place)) { AddNew(out, id); } }
@@ -14698,8 +14733,9 @@ struct World {
     }
     bool unique = Unique(e);
     uint32_t noun = first ? e.noun : unique ? e.head : Described(e);  //later traits are facts, said as such
-    if (((!first && !unique) || e.event) && e.ord) { noun = OrdinalNoun(e); }  //the third pig; the first fight
     bool phrase = std::ranges::any_of(e.Traits(), [](uint32_t tr) { return IsApp(tr); });
+    const bool called = e.event && e.ord && phrase;  //the fight between John and Tom, as it was first called
+    if (((!first && !unique) || e.event) && e.ord && !called) { noun = OrdinalNoun(e); }  //the third pig; the first fight
     if (!first && !unique && !e.ord && phrase) { noun = e.head; }  //the house of bricks: the phrase tells it apart
     uint32_t np;
     const uint32_t own = e.det && (first || (unique && e.Owner() != SPEAKER && e.Owner() != SELF)) ? 0 : e.Owner();  //Mary has a cat; then Mary's cat, if there's another
@@ -14715,7 +14751,7 @@ struct World {
     else if (own) { np = MkApp(MkTag("POSSESSIVE"), {Words(own, said), noun}); }
     else if (first) { np = e.det ? MkApp(e.det, {noun}) : noun; }
     else { np = MkApp(W(CORE(the)), {noun}); }
-    if (first || (!unique && !e.ord)) {  //a house of straw; later the house of straw, if that tells it apart
+    if (first || called || (!unique && !e.ord)) {  //a house of straw; later the house of straw, if that tells it apart
       for (uint32_t tr : e.Traits()) { if (IsApp(tr)) { np = MkApp(Head(tr), {np, Speakable(Arg(tr, 1), said)}); } }
     }
     return np;

@@ -4913,7 +4913,7 @@ struct Tai {
   bool KnownWord(const std::string& tok) {
     if (std::isdigit((unsigned char)tok[0]) || tok == "?") { return true; }
     Scratch tried;  //(Term.h LETTING TERMS GO)
-    for (const LexItem& li : lex.Lookup(tok)) { if (TermStr(li.term).find('*') == std::string::npos) { return true; } }
+    for (const LexItem& li : lex.Lookup(tok, false)) { if (TermStr(li.term).find('*') == std::string::npos) { return true; } }
     return false;
   }
   //Concepts word names in branch (noun, action, adjective, adverb)
@@ -5027,7 +5027,7 @@ struct Tai {
       int lg = tree.LangId(to);
       for (const std::string& w : Tokenize(text)) {
         bool lacks = !KnownWord(w);
-        for (const LexItem& li : lacks ? std::vector<LexItem>{} : lex.Lookup(w)) {
+        for (const LexItem& li : lacks ? std::vector<LexItem>{} : lex.Lookup(w, false)) {
           uint32_t s = Parser::HeadSense(li.term);
           lacks |= s && !tree.WordFor(tree.senses[s].node, lg);
         }

@@ -90,6 +90,7 @@ struct Constructions {
     return it == atoms.end() ? 0 : cats.Atom(it->second);
   }
   static uint32_t WordCat(const std::string& w) { return cats.Atom("W:" + w); }
+  static bool IsWordCat(uint32_t c) { return !cats.Get(c).IsFunc() && CatStr(c).starts_with("W:"); }  //filled by that word alone, never left out
   static bool Noun(const std::string& w) {  //is w a noun phrase of the language by itself (il, it)?
     for (uint32_t s : tree.WordSenses(w, language)) { for (auto [ti, x] : tree.senses[s].types) { if (wtypes.types[ti].cls == "pronoun") { return true; } } }
     return false;

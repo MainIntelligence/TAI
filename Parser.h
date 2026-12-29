@@ -481,7 +481,7 @@ struct Parser {
         Add(cell, {cats.Func(CAT_STO, dirs.subj, CAT_NP), it.term, it.score, it.head, false, it.dist});
       }
       //PROBLEM: only arguments after their word are gaps at the end; a grammar with objects first would leave them at the start
-      if (atend && c.IsFunc() && !c.left && !c.IsMod() && it.cat != CAT_N && it.cat != CAT_SINGVP) {  //I loves => love(I, _)
+      if (atend && c.IsFunc() && !c.left && !c.IsMod() && it.cat != CAT_N && it.cat != CAT_SINGVP && !Constructions::IsWordCat(c.arg)) {  //I loves => love(I, _)
         Item g = Made(c.res, Norm(MkApp(it.term, {MkSym(SYM_GAP)})), it.score - GAP_PEN, it.head, it.term);
         g.dist = it.dist;
         Add(cell, g);
@@ -2730,7 +2730,7 @@ struct Heard {
 //A word the lexicon only guesses at (zorp*, North*)
 inline bool Unknown(const std::string& tok) {
   Scratch tried;  //(Term.h LETTING TERMS GO)
-  for (const LexItem& li : lex.Lookup(tok)) { if (TermStr(li.term).find('*') == std::string::npos) { return false; } }
+  for (const LexItem& li : lex.Lookup(tok, false)) { if (TermStr(li.term).find('*') == std::string::npos) { return false; } }
   return true;
 }
 inline Heard Hear(const std::string& text) {

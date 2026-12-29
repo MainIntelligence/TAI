@@ -779,6 +779,7 @@ struct Lexicon {
 
   bool HasClass(const std::string& lemma, const std::string& need) {
     if (cons.Heads(lemma, [&](const std::string& cls) { return ClassFits(need, cls); })) { return true; }  //falloir (CONSTRUCTIONS)
+    if (pairing && need == "verb" && Twos().of.contains(lemma)) { return true; }  //turned into (TWO-WORD VERBS)
     for (uint32_t s : tree.WordSenses(lemma, language)) {
       for (auto [ti, wt] : tree.senses[s].types) { if (ClassFits(need, wtypes.types[ti].cls) || (need == "verb" && !modals.empty() && wtypes.types[ti].cls == "modal")) { return true; } }  //pouvait: a modal's form (ModalForm)
     }
@@ -805,7 +806,7 @@ struct Lexicon {
         if (a.lemma == low) { listed = true; }
       }
     }
-    if (Known(low)) {
+    if (Known(low) || (pairing && Twos().of.contains(low))) {  //turn, known only in turn into (TWO-WORD VERBS)
       out.insert({low, {}, 0, "nonverb"});
       //A verb's base form is finite present (I love) or bare (to love, do love, love me!)
       //if (!listed) { out.insert(Tagged(low, "PRESENT")); out.insert(Tagged(low, "BARE")); }
@@ -1538,6 +1539,7 @@ struct Lexicon {
      as well, right after it (put on a hat) or after its object (put a hat on, APART_W). So the parse has both, the words' own meanings
      and theirs together, and what's said with them tells. Learned from a source when met: TAI.h TWO-WORD VERBS */
   static constexpr float APART_W = 0.8f;
+  bool pairing = false;  //looking a word up for the parse: a verb known only in a pair has its forms (elsewhere it's a word not known yet, to be looked up)
   struct TwoWords {
     std::map<std::string, std::vector<std::pair<std::string, uint32_t>>> of;  //put => on, its sense
     std::set<std::string> after;                                              //on
@@ -1660,7 +1662,8 @@ struct Lexicon {
   //bat the club) are decided by order here. Needs context: what the verb expects of its arguments
   static constexpr float JOINED_IS = 0.1f;  //is, joined, with a thing or a quality after it: the woman's book is hers, though the woman's a teacher is one; the man's small cat is beautiful
   static constexpr float JOINED_W = 0.9f;  //each later word a joined form can be is this much less likely (a tie goes to the first)
-  std::vector<LexItem> Lookup(const std::string& tok) {
+  //pairs: with what the word is in a two-word verb; without, whether the word itself is known can be told
+  std::vector<LexItem> Lookup(const std::string& tok, bool pairs = true) {
     std::vector<LexItem> items;
     if (!tok.empty() && RowItems(tok, items)) { return items; }
     if (const std::vector<std::string>& ws = JoinedWords(tok); !ws.empty() && !joining) {  //'s: has, is (grammar.txt order: JOINED)
@@ -1682,8 +1685,12 @@ struct Lexicon {
       if (formulaItems) { formulaItems(tok.substr(1, tok.size() - 2), items); }
       return items;
     }
-    for (const Analysis& a : Analyze(Lower(tok))) {
-      TwoItems(items, a);  //put on (TWO-WORD VERBS)
+    std::vector<LexItem> two;  //put on (TWO-WORD VERBS)
+    pairing = pairs;
+    const std::vector<Analysis> as = Analyze(Lower(tok));
+    pairing = false;
+    for (const Analysis& a : as) {
+      if (pairs) { TwoItems(two, a); }
       for (uint32_t s : tree.WordSenses(a.lemma, language)) {  //words of the language read (Tree.h LANGUAGES)
         const Sense& x = tree.senses[s];
         for (auto [ti, w] : x.types) {
@@ -1702,7 +1709,8 @@ struct Lexicon {
       std::string o = OrdStr(v);
       AddType(items, "ordinal", syms.Get(o), {o}, 1);
     }
-    if (items.empty()) { Guess(tok, items); } else { SwitchRoles(tok, items); }
+    if (items.empty()) { Guess(tok, items); } else { SwitchRoles(tok, items); }  //turned, known only in turn into: guessed by itself
+    items.insert(items.end(), two.begin(), two.end());
     if (tok.size() == 1 && std::isupper((unsigned char)tok[0]) && tok != "I" && !items.empty() && items.back().type != "name?") {  //let A be a matrix: a letter too (A dog: the article, if it parses so)
       items.push_back({CAT_NP, MkTag(tok + "*"), UNKNOWN_W, "name?"});
     }
