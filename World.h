@@ -8890,7 +8890,13 @@ struct World {
     Wonders(id, CORE(theme));
     if (!HasWh(y)) { return OfSays(c) ? SayYes(Said1(MkApp(Head(in), {c}))) : 0; }
     const std::vector<uint32_t> of = About(id);
-    return of.empty() ? 0 : Said1(of.size() == 1 ? of[0] : MkApp(W(CORE(and_)), of));
+    if (of.empty()) {  //nobody said: whoever matters most in it (WHAT MATTERS)
+      int l = 0;
+      for (int i = 1; i < lines.size(); i++) { if (lines[i].story == id) { l = i; } }
+      const uint32_t r = l ? MostMatters(l, true) : 0;
+      return r ? Probably(r) : 0;
+    }
+    return Said1(of.size() == 1 ? of[0] : MkApp(W(CORE(and_)), of));
   }
   //Does how one was called say clause c: the box of wood, is wood in it? is the house of straw made of straw? is the story of the wolf about a wolf?
   bool OfSays(uint32_t c) const {
@@ -8922,6 +8928,237 @@ struct World {
     if (of.empty()) { const uint32_t m = id ? MaybeMadeOf(id) : 0; return m ? Possibly(m) : 0; }  //my zorp house: a word not known may say anything of it
     return Probably(of.size() == 1 ? of[0] : MkApp(W(CORE(and_)), of));
   }
+  /******************** THE SCENE ***********************/
+  /* What's told is told of somewhere: the scene is where those spoken of are. It lasts till someone goes elsewhere (Mary went to the garden),
+     the telling moves to another place, or the story or the talk ends; a room and the house it's in are one. In sight is who and what was
+     spoken of in the scene, and what was told to be there, but for those who left it (docs: individuals in the tree, 5)
+     PROBLEM: a scene ended by time alone (the next day) is told apart only when its place changes */
+  struct Setting {
+    int line = 0;
+    uint32_t place = 0;          //0: nowhere said
+    std::set<uint32_t> here;     //spoken of in it
+  };
+  bool OnePlace(uint32_t a, uint32_t b) const { return a == b || Within(a, b) || Within(b, a); }
+  bool OneAlive(uint32_t id) const { return id && id < ents.size() && (IsUs(id) || IsPerson(ents[id]) || IsAnimal(ents[id])); }  //known to be: a park, a word not known, may be a place
+  //Where told clause c is set, 0 if it doesn't say: where it puts someone or something, or was done; went: they went there
+  uint32_t SetAt(uint32_t c, bool& went) const {
+    uint32_t pl = 0;
+    bool neg = false;
+    if (const uint32_t id = Puts(c, pl, neg)) {
+      const uint32_t p = pl ? RefId(Arg(pl, 1)) : 0, core = VerbClause(c), by = core ? Agent(core) : 0;
+      went = Animate(id) && Went(c, id);
+      if (neg || !p || OneAlive(p) || Speaker::Serves(ents[p].Kind(), CORE(contents))) { return 0; }  //in the box: no scene
+      return by && by != id && !Animate(id) ? 0 : p;  //she threw the ball into the river: she's where she was
+    }
+    std::vector<uint32_t> at;
+    const uint32_t core = VerbClause(Peeled(c, at));
+    went = core && NodeOf(Head(core)) && tree.Is(NodeOf(Head(core)), CORE(moving));  //walked through, ran to
+    for (uint32_t p : at) { if (const uint32_t q = PlaceOf(p); q && RefId(Arg(q, 1)) && !OneAlive(RefId(Arg(q, 1)))) { return RefId(Arg(q, 1)); } }  //the tree fell on John: no place
+    return 0;
+  }
+  static constexpr int NO_SCENE = -1;
+  //The scenes told of, in order; of: which each fact is in (NO_SCENE: of kinds, looked up, denied)
+  std::vector<Setting> Scenes(std::vector<int>* of = nullptr) const {
+    std::vector<Setting> out;
+    if (of) { of->assign(facts.size(), NO_SCENE); }
+    for (int i = 0; i < facts.size(); i++) {
+      const Fact& f = facts[i];
+      if (!Counts(f)) { continue; }
+      bool neg = false, went = false;
+      const uint32_t place = Ahead(f.term) ? 0 : SetAt(Untensed(f.term, neg), went);
+      const Setting* now = out.empty() ? nullptr : &out.back();
+      if (!now || now->line != f.line || i == since || (place && !neg && (now->place ? !OnePlace(place, now->place) : went))) { out.push_back({f.line, neg ? 0 : place}); }
+      else if (place && !neg && !now->place) { out.back().place = place; }
+      ForRefs(f.term, [&](uint32_t id) { out.back().here.insert(id); });
+      if (of) { (*of)[i] = (int)out.size() - 1; }
+    }
+    return out;
+  }
+  //Was f told, and of someone or something in particular, by someone who isn't a reference work?
+  bool Counts(const Fact& f) const {
+    return f.Heard() && !f.generic && !f.implied && (f.sure.Believed() || f.sure.Doubted()) && !std::ranges::all_of(f.just, [&](const Just& j) { return ents[j.source].reference; });
+  }
+  //Who and what is in sight, those spoken of first
+  std::vector<uint32_t> InSight() const {
+    std::vector<uint32_t> out;
+    const std::vector<Setting> all = Scenes();
+    if (all.empty()) { return out; }
+    const Setting& s = all.back();
+    std::set<uint32_t> left;  //went away, and not back
+    std::vector<int> of;
+    Scenes(&of);
+    for (int i = 0; i < facts.size(); i++) {
+      bool neg = false;
+      const uint32_t c = of[i] == (int)all.size() - 1 ? Untensed(facts[i].term, neg) : 0;
+      if (!c || neg || !facts[i].sure.Believed() || Ahead(facts[i].term)) { continue; }
+      for (uint32_t id : s.here) { if (const int l = Leaves(c, id)) { if (l > 0) { left.insert(id); } else { left.erase(id); } } }
+    }
+    for (uint32_t id : s.here) { if (IsMet(id) && !left.contains(id)) { out.push_back(id); } }
+    for (uint32_t id = FIRST_THING; s.place && id < ents.size(); id++) { if (IsMet(id) && LineOf(id) == s.line && !left.contains(id) && Within(id, s.place)) { AddNew(out, id); } }
+    return out;
+  }
+
+  /******************** WHAT MATTERS ***********************/
+  /* How much everyone, everything and every event met matters, worked out when asked and never kept: what happened first, then who and what
+     took part in it, then what belongs to those (docs: individuals in the tree, 4). What adds up:
+       told of      TOLD_W         why mention a tree? Out of sight with nothing come of it, FADED_W
+       used         USED_W         for each thing that happened later that it's in
+       felt         what it took part in was felt, or changed what could happen (EMOTIONS, OUTCOMES), or something came of it: as strongly as that was,
+                    half if it was only there (the house it happened in)
+       dealings     DEAL_W         for each thing between it and this mind or whoever it talks to: helped, hurt, taught, promised (benefits, harm, dealing)
+       met again    AGAIN_W        for each other scene it's in
+       wanted       WANTED_W       it's in a goal still open
+       unlike       UNLIKE_W       it differs from the others of its kind: the one ugly duckling
+       named        NAMED_W        someone thought it worth naming, no more than that
+       belongs      BELONGS_W      of its owner's: Rex's bone
+       told so      TOLD_SO_W      John is important
+     PROBLEM: it's not used yet: forgetting goes by facts (FADING), and never forgets a name (stage 5 of the design) */
+  static constexpr double TOLD_W = 1, FADED_W = 0.3, USED_W = 0.25, CAME_W = 0.5, DEAL_W = 2, AGAIN_W = 0.5, WANTED_W = 1, UNLIKE_W = 0.5, NAMED_W = 0.2, BELONGS_W = 0.2, TOLD_SO_W = 2;
+  static constexpr int USED_MOST = 8, AGAIN_MOST = 4;  //more of the same says little more
+  static constexpr double MATTERS_AT = 3;  //what matters, asked outright
+  struct Matter {
+    double is = 0;
+    std::vector<std::pair<std::string, double>> why;
+    void Add(const std::string& w, double v) { if (v) { why.push_back({w, v}); is += v; } }
+  };
+  //How strongly what fact f tells is felt, or moved things
+  double Moved(const Fact& f) const {
+    const bool came = std::ranges::any_of(causes, [&](const auto& c) { return c.first == f.term || IsIn(f.term, c.second); });
+    return EMOTION_W * Intensity(f) + SHIFT_W * std::min(1.0f, f.shift) + (came ? CAME_W : 0);
+  }
+  bool IsUs(uint32_t id) const { return id == SELF || id == SPEAKER || id == listener; }
+  //Is what f tells something between this mind, or whoever it talks to, and someone else: John helped me?
+  bool Dealing(const Fact& f) const {
+    bool neg = false, near = false;
+    const uint32_t c = VerbClause(Told(f, neg, near)), v = c ? NodeOf(Head(c)) : 0;
+    bool us = false, other = false, subj = false;
+    if (neg || near || !v || Ahead(f.term) || !f.sure.Believed()) { return false; }
+    ForRefs(c, [&](uint32_t id) { (IsUs(id) ? us : other) |= IsUs(id) || Animate(id); });
+    return us && other && (tree.Flag(v, "benefits") || tree.Flag(v, "dealing") || Harms(Head(c), subj));
+  }
+  //Is id unlike the others of its kind, or its kind: a different value of a quality two or more of them have?
+  bool Unlike(uint32_t id) const {
+    const uint32_t k = ents[id].Kind();
+    if (!k || ents[id].plural) { return false; }
+    std::vector<uint32_t> others;
+    for (uint32_t o = FIRST_THING; o < ents.size(); o++) { if (o != id && IsMet(o) && !ents[o].plural && ents[o].Kind() == k) { others.push_back(o); } }
+    const auto differs = [](uint32_t a, uint32_t b) { return a && b && a != b && tree.nodes[a].parent == tree.nodes[b].parent && !SameWay(a, b); };
+    for (uint32_t q : Qualities(id)) {
+      const uint32_t n = NodeOf(q);
+      int apart = 0, same = 0;
+      for (uint32_t o : others) { for (uint32_t oq : Qualities(o)) { apart += differs(n, NodeOf(oq)); same += SameWay(n, NodeOf(oq)); } }
+      if (apart > 1 && !same) { return true; }
+      for (uint32_t u = k; u; u = tree.nodes[u].parent) { if (std::ranges::any_of(tree.nodes[u].also, [&](const Link& l) { return l.IsKind() && l.share.lo >= TypeTree::DEFAULT_LO && differs(n, l.parent); })) { return true; } }
+    }
+    return false;
+  }
+  //Whom and what fact f is of: does, or has done to it (whole), or is only there; a group's are its members
+  std::map<uint32_t, double> PartIn(const Fact& f) const {
+    std::map<uint32_t, double> out;
+    const std::function<void(uint32_t, double)> add = [&](uint32_t id, double w) {
+      if (id >= ents.size()) { return; }
+      out[id] = std::max(out[id], w);
+      for (uint32_t m : ents[id].Members()) { add(m, w); }
+    };
+    const uint32_t c = VerbClause(Untensed(f.term));
+    ForRefs(f.term, [&](uint32_t id) { add(id, 0.5); });
+    for (int i = 1; c && i <= Arity(c); i++) { if (const uint32_t id = RefId(Arg(c, i))) { add(id, 1); } }
+    return out;
+  }
+  //How much each referent matters, by its number
+  std::vector<Matter> Matters() const {
+    std::vector<Matter> out(ents.size());
+    std::vector<double> felt(ents.size(), 0);
+    std::vector<int> used(ents.size(), 0), dealt(ents.size(), 0), so(ents.size(), 0);
+    std::vector<std::set<int>> in(ents.size());
+    std::vector<int> scene;
+    Scenes(&scene);
+    for (int i = 0; i < facts.size(); i++) {
+      const Fact& f = facts[i];
+      if (!Counts(f)) { continue; }
+      const double moved = Moved(f);
+      const bool deal = Dealing(f);
+      for (const auto& [id, part] : PartIn(f)) {
+        felt[id] += part * moved;
+        used[id] += f.event && !in[id].empty();
+        dealt[id] += deal && !IsUs(id) && Animate(id);
+        in[id].insert(scene[i]);
+      }
+      bool neg = false;
+      if (const uint32_t c = Untensed(f.term, neg); IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) && NodeOf(Arg(c, 2)) == CORE(important) && RefId(Arg(c, 1))) { so[RefId(Arg(c, 1))] += neg || f.sure.Doubted() ? -1 : 1; }
+    }
+    std::set<uint32_t> wanted;
+    for (const Goal& g : Goals()) { if (g.status == 'o') { ForRefs(g.aim, [&](uint32_t id) { wanted.insert(id); }); } }
+    const std::vector<uint32_t> sight = InSight();
+    for (uint32_t id = FIRST_THING; id < ents.size(); id++) {
+      Matter& m = out[id];
+      if (!IsMet(id)) { continue; }
+      m.Add("told of", IsIn(id, sight) || used[id] ? TOLD_W : FADED_W);
+      m.Add("used", USED_W * std::min(used[id], USED_MOST));
+      m.Add("felt", felt[id]);
+      m.Add("dealings", DEAL_W * dealt[id]);
+      m.Add("met again", in[id].empty() ? 0 : AGAIN_W * std::min((int)in[id].size() - 1, AGAIN_MOST));
+      m.Add("wanted", wanted.contains(id) ? WANTED_W : 0);
+      m.Add("unlike", Unlike(id) ? UNLIKE_W : 0);
+      m.Add("named", ents[id].name ? NAMED_W : 0);
+      m.Add("told so", TOLD_SO_W * so[id]);
+    }
+    const std::vector<Matter> own = out;
+    for (uint32_t id = FIRST_THING; id < ents.size(); id++) {  //what belongs to those
+      const uint32_t o = IsMet(id) ? ents[id].Owner() : 0;
+      if (o && o < ents.size() && o != id) { out[id].Add("belongs", BELONGS_W * (IsUs(o) ? MATTERS_AT : own[o].is)); }
+    }
+    return out;
+  }
+  //How much event e matters: as felt, by what came of it, and whether it was between us
+  Matter EventMatters(uint32_t e) const {
+    Matter m;
+    m.Add("told of", TOLD_W);
+    for (const Fact& f : facts) { if (f.event == e && Counts(f)) { m.Add("felt", Moved(f)); m.Add("dealings", Dealing(f) ? DEAL_W : 0); break; } }
+    if (const uint32_t id = events[e].meant) { for (const Fact& f : facts) { if (Counts(f) && Mentions(f.term, id)) { m.Add("used", USED_W); } } }
+    return m;
+  }
+  //Who and what was met, what matters most first; on one timeline if it's given
+  std::vector<uint32_t> ByMatter(const std::vector<Matter>& ms, int line = -1) const {
+    std::vector<uint32_t> out;
+    for (uint32_t id = FIRST_THING; id < ents.size(); id++) { if (IsMet(id) && (line < 0 || LineOf(id) == line)) { out.push_back(id); } }
+    std::ranges::stable_sort(out, [&](uint32_t a, uint32_t b) { return ms[a].is > ms[b].is; });
+    return out;
+  }
+  //Who (living) or what matters most on a timeline, as said; 0 if nothing stands out
+  uint32_t MostMatters(int line, bool who, bool any = false) {
+    const std::vector<Matter> ms = Matters();
+    std::vector<uint32_t> ids = ByMatter(ms, line);
+    if (!any) { std::erase_if(ids, [&](uint32_t id) { return Animate(id) != who; }); }
+    return ids.empty() || (ids.size() > 1 && ms[ids[0]].is - ms[ids[1]].is < 1e-6) ? 0 : Said1(Ref(ids[0]));
+  }
+  //Who was the most important? who matters most? does Tom matter? was the ring important?
+  uint32_t MattersQ(uint32_t t) {
+    const uint32_t in = HeadIs(t, "QUESTION") && Arity(t) == 1 ? Arg(t, 1) : 0;
+    std::vector<uint32_t> at;
+    uint32_t c = in ? Peeled(Untensed(in), at) : 0;
+    const bool mosts = IsApp(c, 1) && NodeOf(Head(c)) == CORE(most_);  //who matters most?
+    if (mosts) { c = Untensed(Arg(c, 1)); }
+    if (!c || !IsApp(c)) { return 0; }
+    const uint32_t v = NodeOf(Head(c));
+    const auto most = [&](uint32_t x) { while (IsApp(x, 1) && NodeOf(Head(x)) == CORE(the)) { x = Arg(x, 1); } return HeadIs(x, "SUPERLATIVE") && NodeOf(Arg(x, 1)) == CORE(important); };
+    const auto asks = [&](uint32_t x) { return NodeOf(x) == CORE(who) || IsWhat(x); };
+    uint32_t wh = 0;
+    if (v == CORE(being) && Arity(c) == 2) { wh = asks(Arg(c, 1)) && most(Arg(c, 2)) ? Arg(c, 1) : asks(Arg(c, 2)) && most(Arg(c, 1)) ? Arg(c, 2) : 0; }
+    else if (v == CORE(mattering) && mosts && asks(Arg(c, 1))) { wh = Arg(c, 1); }  //who matters most?
+    int l = line;
+    if (wh && !l && !at.empty()) { for (int i = (int)lines.size() - 1; i > 0 && !l; i--) { l = lines[i].real ? 0 : i; } }  //in the story, once it's over
+    if (wh) { const uint32_t r = MostMatters(l, NodeOf(wh) == CORE(who)); return r ? Probably(r) : 0; }
+    const bool matters = v == CORE(mattering) && Arity(c) == 1 && !mosts;
+    if (!at.empty() || (!matters && !(v == CORE(being) && Arity(c) == 2 && NodeOf(Arg(c, 2)) == CORE(important)))) { return 0; }
+    asking = true;
+    const uint32_t id = RefId(Resolve(Arg(c, 1)));
+    asking = false;
+    if (id < FIRST_THING || id >= ents.size() || !IsMet(id)) { return 0; }
+    const uint32_t say = matters ? MkApp(Head(c), {Ref(id)}) : MkApp(Head(c), {Ref(id), Arg(c, 2)});
+    return Said1(MkApp(Head(in), {MkApp(W(CORE(probably)), {Matters()[id].is >= MATTERS_AT ? say : MkApp(W(CORE(not_)), {say})})}));
+  }
+
   /******************** WHAT'S ASKED OF A KIND ***********************/
   /* What people ask of things of a kind, and tell of them, is what's wondered of that kind (Speak.h WHAT'S WONDERED): what is in the box? what is
      the house made of? whose dog is this? Each one asked about counts once for an aspect, however often it's asked. Whose something is counts only
@@ -9673,6 +9910,7 @@ struct World {
     if (Reply(t, NeedQ(t))) { return true; }  //what do I need to make the text red? (WHAT SERVES)
     if (Reply(t, ValidQ(t))) { return true; }  //is C valid C++? (VALID AS)
     if (Reply(t, WhichKinds(t))) { return true; }  //which languages use indentation? (WHICH KINDS)
+    if (Reply(t, MattersQ(t))) { return true; }  //who was the most important? (WHAT MATTERS)
     if (Reply(t, EventQ(t))) { return true; }  //who did the attack? how many times did John run? (EVENTS)
     if (const uint32_t p = PlaceAsked(t)) { ReplyOr(t, OfOnes(t)); return p; }  //what is in the box? what's there now (QUESTIONS OF ONES)
     if (Reply(t, Story(t))) { return true; }  //which pig saved his brothers? what happened first?
@@ -9991,10 +10229,15 @@ struct World {
     if (!said || !said->sure.Believed()) { return; }
     if (!heardFrom.contains(who) && Denied(Arg(c, 2), said->line, said->when)) { return; }  //there was none, whoever tells it says (TRUST)
     if (Lying(who, Arg(c, 2), said->line, said->when)) { return; }  //they knew otherwise: a lie, not their word (WORLDS)
+    uint32_t claimed = Arg(c, 2);
+    if (IsVerb(Head(claimed))) {  //promised to help: she will; asked him to help: nothing said to be so
+      if (!tree.Flag(v, "foretells")) { return; }
+      claimed = MkApp(MkTag("FUTURE"), {claimed});
+    }
     uint32_t was = speaker;
     speaker = who;
     inside++;
-    uint32_t claim = Add(Arg(c, 2), false);
+    uint32_t claim = Add(claimed, false);
     inside--;
     speaker = was;
     for (Fact& f : facts) {
