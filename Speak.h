@@ -162,7 +162,10 @@ struct Speaker {
      the dictionary's (wonders, on thing and on what differs from it: aspects), changed by what's known of the kind:
        what it's for goes first (serves: anything told to be for holding things is wondered of for what's in it)
        what y would only say again is said of nothing (all windows are made of glass: a window of glass), so it's looked for last
-       PROBLEM: the order isn't learned from what people ask and tell of each kind */
+       what people ask and tell of a kind moves up (heardWondered: World.h WHAT'S ASKED OF A KIND), the order it began with counting as if
+         each place in it had been heard of ORDER_W times more than the next */
+  static constexpr int ORDER_W = 2;
+  static inline std::function<int(uint32_t, uint32_t)> heardWondered;  //how many of kind k aspect a was asked or told of
   static std::vector<uint32_t> Wondered(uint32_t k) {
     std::vector<uint32_t> out;
     const Prop* p = tree.PropOf(k ? k : CORE(thing), "wonders");
@@ -170,6 +173,11 @@ struct Speaker {
     std::string err;
     for (const std::string& w : p ? p->words : std::vector<std::string>{}) { if (const uint32_t n = tree.Find(w, err)) { out.push_back(n); } }
     std::ranges::stable_partition(out, [&](uint32_t a) { return Serves(k, a); });
+    if (!k || !heardWondered) { return out; }
+    std::vector<std::pair<int, uint32_t>> by;
+    for (size_t i = 0; i < out.size(); i++) { by.push_back({ORDER_W * (int)(out.size() - i) + heardWondered(k, out[i]), out[i]}); }
+    std::ranges::stable_sort(by, std::greater<>{}, &std::pair<int, uint32_t>::first);
+    for (size_t i = 0; i < out.size(); i++) { out[i] = by[i].second; }
     return out;
   }
   //Is k for something that aspect a is what matters of: holding things, what's in it?

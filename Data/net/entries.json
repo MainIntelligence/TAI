@@ -1128,6 +1128,57 @@
       }
      }
     ]
+   },
+   {
+    "pageid": 83,
+    "ns": 0,
+    "title": "vorn",
+    "revisions": [
+     {
+      "revid": 183,
+      "timestamp": "2026-12-29T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# A set [[amount]] of [[trelling]], seen as one thing.\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 84,
+    "ns": 0,
+    "title": "trelling",
+    "revisions": [
+     {
+      "revid": 184,
+      "timestamp": "2026-12-29T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Verb===\n{{head|en|verb form}}\n\n# {{infl of|en|trel||ing-form}}\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 85,
+    "ns": 0,
+    "title": "trel",
+    "revisions": [
+     {
+      "revid": 185,
+      "timestamp": "2026-12-29T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Verb===\n# To [[go]] from one place to another.\n"
+       }
+      }
+     }
+    ]
    }
   ]
  }

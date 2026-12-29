@@ -2375,7 +2375,7 @@ int main(int argc, char** argv) {
     if (a == "-offline") { tai.online = false; continue; }  //nothing asked of the network: only what it was told before
     if (a == "-learn-from" || a == "-take-back" || a == "-entry" || a == "-about" || a == "-ipa") { mind = true; break; }
     if (a == "-pack" || a == "-pack-about" || a == "-starter" || a == "-look-over" || a == "-sent") { mind = nosave = true; break; }  //only what it has: nothing to keep
-    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-events") { mind = true; break; }
+    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-events" || a == "-wonders") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
   if ((mind || recall) && !tai.Recall()) { std::cerr << tai.err << "\n"; }
@@ -2418,6 +2418,11 @@ int main(int argc, char** argv) {
     else if (a == "-ones" && i + 1 < argc) {  //-ones "Rex is a brown dog.": everyone and everything it tells of, and what each is (World.h QUESTIONS OF ONES)
       tai.Reply(argv[i + 1]);
       for (uint32_t id : tai.Ones()) { std::cout << tai.OneStr(id) << "\n"; }
+      return 0;
+    }
+    else if (a == "-wonders" && i + 1 < argc) {  //-wonders box ["What is in the box?"]: what's wondered of one first, second ..., after what's said if any is (Speak.h WHAT'S WONDERED)
+      if (i + 2 < argc) { tai.Reply(argv[i + 2]); }
+      for (const std::string& w : tai.WondersOf(argv[i + 1])) { std::cout << w << "\n"; }
       return 0;
     }
     else if (a == "-events" && i + 1 < argc) {  //-events "The wolf ate the pig. The meal was good.": what happened, a line each (World.h EVENTS)

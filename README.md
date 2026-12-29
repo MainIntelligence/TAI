@@ -58,6 +58,7 @@ What *of* says depends on what's wondered first about that kind of thing, leavin
 ```
 ./tai -nosave -world "The box of wood fell. What is in the box?"                      # Probably wood.
 ./tai -nosave -world "My house of brick fell. What is my house made of?"              # Probably brick.
+./tai -nosave -wonders box                                                          # the order for a box; it moves with what people ask
 ```
 
 What happens is something in particular too, so a noun can mean it, and it can be asked about:

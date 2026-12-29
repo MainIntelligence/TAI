@@ -148,6 +148,7 @@ struct Gist {
     const auto verb = [](const std::string& w) -> std::string {
       std::string b;
       if (!Nodes(w, CORE(action), b).empty()) { return b != Low(w) ? b : ""; }
+      for (const auto& [stem, form] : lex.Unending(Low(w))) { if (form.starts_with("ING") && stem.size() > 2 && !Nodes(stem, CORE(action), b).empty()) { return b; } }  //travelling, a noun of its own: travel
       for (const auto& [stem, form] : lex.Unending(Low(w))) { if (form.starts_with("ING") && stem.size() > 2) { return stem; } }
       return "";
     };

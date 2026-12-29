@@ -958,6 +958,30 @@ struct Tai {
       DoneTo(n, said);
     }
   }
+  /* A noun its definition says is a doing (a journey: a set amount of travelling) means what was done (World.h EVENTS) only if that doing is
+     known, so it's looked up too: by the form it's said in there, whose page says of which verb it is */
+  void DoingsNamed(const std::vector<std::string>& sen) {
+    for (const std::string& w : sen) {
+      std::string base;
+      for (uint32_t n : Gist::Nodes(Lower(w), CORE(noun), base)) {
+        const Meant* m = MeaningOf(n);
+        const std::string v = World::DoingNamed(n);
+        std::string is;
+        if (!m || v.empty() || !Gist::Nodes(v, CORE(action), is).empty() || !anew.insert("doing " + v).second) { continue; }
+        std::string form;
+        for (std::string x : Source1::Words(Lower(m->text))) { while (!x.empty() && std::ispunct((unsigned char)x.back())) { x.pop_back(); } if (form.empty() && std::ranges::any_of(lex.Unending(x), [&](const auto& a) { return a.first == v && a.second.starts_with("ING"); })) { form = x; } }
+        const auto lacking = [&](const std::string& x) { lackNow.insert("=" + x); anew.erase("doing " + v); SendOut(); };
+        std::string verb = v;
+        if (const Entry* e = form.empty() ? nullptr : Have(form)) { for (const Meant& f : e->means) { if (f.lang == "en" && !f.of.empty() && PartNode(f.part) == CORE(action)) { verb = f.of; break; } } }
+        else if (!form.empty() && Reachable() && (wanted.contains(form) || Want(form))) { lacking(form); continue; }
+        Hold whole;
+        uses[verb] = Use{.part = "action", .itself = verb};
+        if (Gist::Nodes(verb, CORE(action), is).empty()) { LookUp(verb); }
+        if (lackNow.erase(verb)) { lacking(verb); }
+        if (!form.empty() && !Gist::Nodes(verb, CORE(action), is).empty() && Gist::Nodes(form, CORE(action), is).empty()) { lex.TellForm(form, verb + " ING", false); }  //travelling: no ending says it's travel's
+      }
+    }
+  }
   //How many of words text says
   int Saying(const std::string& text, const std::set<std::string>& words) {
     std::set<std::string> in;
@@ -1163,7 +1187,7 @@ struct Tai {
     //rs.push_back(::Read(h.Next(), verbose, learn));
     std::vector<std::string> sen = h.Next();
     if (!defining && !language) { Narrows(sen); }  //BECOMING MORE SPECIFIC
-    if (curious && !defining && !language) { TwoWordVerbs(sen); MeantElse(sen); }
+    if (curious && !defining && !language) { TwoWordVerbs(sen); MeantElse(sen); DoingsNamed(sen); }
     if (curious && !defining && language) { ForeignElse(sen); }
     Parser::stanceOf = 0;
     Parser::politeOf = false;
@@ -1218,6 +1242,7 @@ struct Tai {
     World::moralSaid = [this](uint32_t m) { return Say(m); };  //what is the moral of the story? (MORALS)
     World::musing = [this]() { return Musing(); };  //what are you thinking about? (THINKING)
     World::meaning = [this](uint32_t n) { return MeaningOf(n); };
+    Speaker::heardWondered = [this](uint32_t k, uint32_t a) { return world.HeardWondered(k, a); };
     World::doneIn = [](const std::string& text) { const std::vector<std::string> ways = Gist::Ways(text); return ways.empty() ? std::string() : Gist::DoneIn(ways[0]); };
     World::against = [this](uint32_t n) { return AgainstOf(n); };
     World::judge = [this](uint32_t k) { Judge(k); };
@@ -7154,6 +7179,14 @@ struct Tai {
     if (!qs.empty()) { out += "; " + qs; }
     if (o) { out += "; of " + say(World::Ref(o)); }
     return out + (at ? "; " + Lower1(say(at)) : "");
+  }
+  //What's wondered first, second ... of one of kind (Speak.h WHAT'S WONDERED), as heard so far: WondersOf("box"): contents, ownership, material
+  std::vector<std::string> WondersOf(const std::string& kind) {
+    std::vector<std::string> out;
+    const uint32_t k = Concept(kind);
+    if (!k) { return out; }
+    for (uint32_t a : Speaker::Wondered(k)) { out.push_back(tree.Name(a)); }
+    return out;
   }
   //Everything told to have happened (World.h EVENTS), of one doing if it's given (eating): their numbers
   std::vector<uint32_t> Happened(const std::string& doing = "") {
