@@ -1869,9 +1869,14 @@ DONE 2026-12-28 stage 2: QUALITIES AND HAVING (World.h Entity Traits, Owner, Mea
 - [x] a zorp is like Rex, Jane is like Mary: possibly what they are and do (LikeWhom, by what was told: no kind keeps one)
 - [x] Mary has a cat. Mary's cat is white: the same cat; taking something to a place puts it there
 - Measured: the 325 articles come out the same; the lion story word for word the same, 9% slower than before stage 1 (5% was stage 1's), 2% more memory
-- PROBLEM: only those met are known, so how many and which are of them; it says two dogs, not at least two
-- PROBLEM: how many people are tall? people is a kind of its own under person, so John, a man, isn't counted
-- PROBLEM: Rex was brown. Rex is black: he's said to be both (a trait told of the past is kept as one of now)
-- PROBLEM: John gave the dog to Mary. does John have a dog? is I do not know (he may have another)
-- PROBLEM: the house of straw fell is read as Straw's house, someone called Straw (a house of straw isn't)
+- [x] the house of straw fell: a house made of straw, not Straw's. A word not known, with no capital and no first name anyone has, is what a thing is
+     of, not who (Speak.h JustAWord), unless someone met is called that (World::CalledSo); what is it made of? Probably straw (MadeOf: not what holds things,
+     nor someone, nor what can't be touched: a box of apples, the color of straw)
+- [x] there may be more than it was told of: I know of two dogs
+- [x] how many people are tall? men and women are people
+- [x] Rex was brown. Rex is black: black now (OnlyWas, NoLonger); was he brown? Yes
+- [x] John gave the dog to Mary: he probably has no dog, if that was all he was told to have (GaveAll)
+- [x] what is a dog? isn't answered by Rex being one; the pig who built a house: the pig's house (Maker)
+- PROBLEM: I have a stone house: what it's made of isn't known till stone is a word it knows (looked up when online)
+- PROBLEM: of says parts and belonging too (the leg of the table), which isn't told apart from being about something
 - next: stage 3, events as ones

@@ -1556,12 +1556,22 @@ struct Tai {
     }
     return false;
   }
+  //The feminine of lequel is lequel's, as when it's a word known: words of another language are no stuff a thing is made of (Speak.h JustAWord)
+  static uint32_t OfAWord(uint32_t t) {
+    const Term x = terms.Get(t);
+    if (x.k != TK::App) { return t; }
+    std::vector<uint32_t> a;
+    for (size_t i = 1; i < x.args.size(); i++) { a.push_back(OfAWord(x.args[i])); }
+    if (a.size() == 2 && World::NodeOf(x.args[0]) == CORE(of) && Speaker::JustAWord(a[1]) && IsApp(a[0], 1) && World::NodeOf(World::Head(a[0])) == CORE(the)) { return MkApp(MkTag("POSSESSIVE"), {a[1], World::Arg(a[0], 1)}); }
+    return MkApp(OfAWord(x.args[0]), a);
+  }
   bool Tell(const std::string& lang, const std::string& sentence) {
     if (std::ifstream(dir + "/lang/" + lang + "/grammar.txt")) { return Fail(false, lang + " has a grammar already"); }
     Shown(lang);
     Learned& l = learned[lang];
     if (IsIn(sentence, l.told)) { return true; }
     uint32_t t = Meaning(sentence);
+    if (t) { t = OfAWord(t); }
     bool ok = (t && Told(l, Within(t, lang), sentence)) || Mentioned(l, lang, sentence);
     if (!ok && !t) { return Fail(false, "can't read \"" + sentence + "\" whole"); }
     if (!ok) { return Fail(false, "\"" + sentence + "\" says nothing I can use of " + lang + ": " + TermStr(t)); }

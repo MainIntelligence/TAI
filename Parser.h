@@ -1639,6 +1639,19 @@ struct Parser {
     for (size_t i = tags.size(); i-- > 0;) { in = MkApp(tags[i], {in}); }
     return asked ? MkApp(q.args[0], {in}) : in;
   }
+  /* what was [John's house made] of?: the same as what was the house made of. in: PAST(be(that(x, make(_, x)), of(what))), the made of a
+     relative clause with no word of its own; of(QUESTION(PAST(make(_, x))), what). 0 if in is no such thing */
+  static uint32_t MadeOfWhat(uint32_t in) {
+    const Term tn = terms.Get(in), be = tn.k == TK::App && tn.args.size() == 2 ? terms.Get(tn.args[1]) : Term{};
+    if (be.k != TK::App || be.args.size() != 3 || HeadNode1(be.args[0]) != CORE(being)) { return 0; }
+    const Term rel = terms.Get(be.args[1]), p = terms.Get(be.args[2]);
+    if (rel.k != TK::App || rel.args.size() != 3 || p.k != TK::App || p.args.size() != 2) { return 0; }
+    const Term w = terms.Get(p.args[1]), v = terms.Get(rel.args[2]);
+    if (w.k != TK::Sym || HeadNode1(p.args[1]) != CORE(what) || HeadNode1(p.args[0]) != CORE(of)) { return 0; }
+    if (v.k != TK::App || v.args.size() != 3 || v.args[2] != rel.args[1] || terms.Get(v.args[1]).v != SYM_GAP) { return 0; }
+    return MkApp(p.args[0], {MkApp(MkTag("QUESTION"), {MkApp(tn.args[0], {rel.args[2]})}), p.args[1]});
+  }
+  static uint32_t HeadNode1(uint32_t t) { const Term x = terms.Get(t); return x.k == TK::Sym && x.s ? tree.senses[x.s].node : 0; }
   static uint32_t Settle(uint32_t t) {
     Term x = terms.Get(t);
     if (x.k != TK::App) { return t; }
@@ -1653,6 +1666,7 @@ struct Parser {
       }
     }
     std::string tag = hx.k == TK::Sym && !hx.s ? syms.Name(hx.v) : "";
+    if (tag == "QUESTION" && a.size() == 1) { if (const uint32_t q = MadeOfWhat(a[0])) { return q; } }
     if (tag == "COMPARATIVE" && a.size() == 1) {  //more beautiful than Mary: than(COMPARATIVE(beautiful), Mary), as bigger than Mary is
       Term th = terms.Get(a[0]);
       if (th.k == TK::App && th.args.size() == 3 && NodeOfSym(th.args[0]) == CORE(than)) { return MkApp(th.args[0], {MkApp(h, {th.args[1]}), th.args[2]}); }
