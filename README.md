@@ -117,6 +117,8 @@ What it was told of a kind can be packed for another mind. Whoever and whatever 
 ./tai -mind DIR -pack-about glorp -to Anne -may Mary   # DIR: a folder with a mind that was told so
 ```
 
+In conversation (`./tai -talk`) it's "write a lesson about birds for Anne", and it asks before it says anything about someone you know. The lesson is a file for you to give Anne; TAI doesn't send it anywhere itself.
+
 Every physical thing has an age and a size, within those of the universe:
 
 ```

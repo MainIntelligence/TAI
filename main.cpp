@@ -931,6 +931,7 @@ void RunNetTests(const std::string& dir, Tai& m, Tally& t) {
 
 /* Lesson programs (Lesson.h, TAI.h LESSON PROGRAMS), Data/lesson.txt, and languages passed from one mind to another: the one
    taught by program knows just what the one taught by lessons does */
+static std::string Joined1(const std::vector<std::string>& ss) { std::string o; for (const std::string& s : ss) { o += Sep(o) + s; } return o; }
 std::string MindStr(const Tai& tai) {  //all a mind holds but the time
   std::string l = tai.LifeStr();
   l = l.substr(l.find('\n'));
@@ -1071,6 +1072,45 @@ void RunLessonTests(const std::string& dir, Tai& m, Tally& t) {
     t.Check(m.held.size() == 1 && m.AskToSend(m.held[0], "John") == "May I tell John about Tom? I would say: Wugs do not like Tom.", "sent: asks first", m.held.empty() ? "nothing held" : m.AskToSend(m.held[0], "John"));
     std::string h = heard(p);
     t.Check(h == "Wugs are birds. Wugs like someone.", "sent: someone will do", h);
+    //one of whom two things are said is one and the same there, not named
+    p = packed("Mary has a dog. wugs are birds. wugs like Mary. dogs help Mary.", "animal");
+    t.Check(!p.contains("Mary") && p.contains("one \"someone@1\" under \"person\", \"\", \"\""), "sent: the same someone", p);
+    h = heard(p);
+    const uint32_t one1 = world.Latest([](const Entity& e) { return e.Kind() == CORE(person) && !e.name && e.id >= FIRST_THING; });
+    t.Check(one1 && std::ranges::count_if(world.facts, [&](const Fact& f) { return World::Mentions(f.term, one1); }) == 2, "sent: the same someone there", h + " | " + Joined1(m.Reply("who do wugs like? who do dogs help?")));
+    Close();
+    m.journal.clear();
+    t.Check(m.TakeBack("sent") && world.Latest([](const Entity& e) { return e.Kind() == CORE(person) && !e.name && !e.hidden && e.id >= FIRST_THING; }) == 0, "sent: taken back, someone too");
+    //asked and answered in conversation
+    const auto talk = [&](const std::vector<std::string>& ls) { fresh(); std::string last; for (const std::string& l : ls) { last = Joined1(m.Reply(l)); } return last; };
+    const std::string know = "wugs are birds. Tom has a dog. wugs do not like Tom.", ask = "write a lesson about birds for Anne.";
+    h = talk({know, ask});
+    t.Check(h == "May I tell Anne about Tom? I would say: Wugs do not like Tom." && m.written.empty(), "sending: asks", h);
+    h = talk({know, ask, "yes"});
+    t.Check(h == "I wrote it for Anne. It says: Wugs are birds. Wugs do not like Tom." && m.written["bird for Anne"].contains("Tom"), "sending: yes", h);
+    h = talk({know, ask, "no"});
+    t.Check(h == "I wrote it for Anne. It says: Wugs are birds." && !m.written["bird for Anne"].contains("Tom"), "sending: no", h);
+    h = talk({know, ask, "the cat ran.", "yes"});
+    t.Check(m.written.empty(), "sending: only a yes to it counts", h);
+    h = talk({know, ask, "yes John ran."});
+    t.Check(m.written.empty(), "sending: a bare yes", h);
+    h = talk({know, "you may tell Anne about Tom.", "tell Anne about birds."});
+    t.Check(h == "I wrote it for Anne. It says: Wugs are birds. Wugs do not like Tom.", "sending: allowed before", h);
+    h = talk({know, "you may tell anyone about Tom.", "do not tell Anne about Tom.", "send Anne a lesson about birds."});
+    t.Check(h == "I wrote it for Anne. It says: Wugs are birds." && !m.written["bird for Anne"].contains("Tom"), "sending: told not to", h);
+    h = talk({know, "do not tell anyone about birds.", ask});
+    t.Check(h == "I was told not to tell Anne about that.", "sending: not of birds", h);
+    h = talk({"wugs are birds. wugs like Mary. Mary has a dog.", "do not tell anyone about Mary.", ask});
+    t.Check(h == "I wrote it for Anne. It says: Wugs are birds.", "sending: nor as someone", h);
+    h = talk({"wugs are birds.", "write a lesson about birds for ../../x."});
+    t.Check(std::ranges::none_of(m.written, [](const auto& x) { return x.first.contains('/') || x.first.contains('.'); }), "sending: no path", h);
+    //words of a language only lessons taught
+    fresh();
+    m.ShowLessons("zop", dir + "/learn/zop.txt");
+    for (const auto& [q, a] : std::vector<std::pair<std::string, std::string>>{{"what language is kato in?", "Zop."}, {"is kato a Zop word?", "Yes, “kato” is a Zop word."}, {"is dog a Zop word?", "No, “dog” is not a Zop word."}, {"what is dog in Zop?", "“kato”."}, {"what language is dog in?", "English."}}) {
+      const std::string got = Joined1(m.Reply(q));
+      t.Check(got == a, "taught words: " + q, got);
+    }
     p = packed("wugs are birds. wugs do not like Tom.", "bird", "Tom");
     t.Check(p.contains("Tom") && m.held.empty(), "sent: allowed", p);
     h = heard(p);

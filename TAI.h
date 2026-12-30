@@ -106,6 +106,8 @@ struct Tai {
     if (!online) { l << "offline\n"; }
     for (const Sought& s : sought) { if (s.who != SELF) { l << "open\t" << World::Enc(s.q) << "\t" << s.who << "\t" << (s.missed || !s.from.empty()) << "\n"; } }  //OPEN QUESTIONS
     for (const std::string& w : unwanted) { l << "unwanted\t" << w << "\n"; }
+    for (const auto& [w, to] : maySend) { l << "maysend\t" << w << "\t" << to << "\n"; }
+    for (const auto& [w, to] : notSend) { l << "notsend\t" << w << "\t" << to << "\n"; }
     for (const auto& [k, v] : given) { l << "given\t" << k << "\t" << v << "\n"; }
     for (const auto& [n, h] : wordHeard) { if (n < tree.nodes.size() && FromPage(n) && tree.Name(n) == h.name) { l << "heardword\t" << tree.Ref(n) << "\t" << h.at << "\t" << h.stability; for (const std::string& s : h.read) { l << "\t" << s; } l << "\n"; } }
     for (const Taken& x : taken) { l << "taken\t" << x.name << "\t" << x.who << "\t" << x.did << "\t" << Escaped(x.text) << "\n"; }
@@ -125,6 +127,8 @@ struct Tai {
       else if (f[0] == "offline") { online = false; }
       else if (f[0] == "open" && f.size() == 4) { Sought s{World::Dec(f[1]), (uint32_t)std::strtoul(f[2].c_str(), nullptr, 10)}; s.missed = f[3] == "1"; if (s.q && s.who < world.ents.size()) { sought.push_back(s); } }
       else if (f[0] == "unwanted" && f.size() == 2) { unwanted.insert(f[1]); }
+      else if (f[0] == "maysend" && f.size() == 3) { maySend.insert({f[1], f[2]}); }
+      else if (f[0] == "notsend" && f.size() == 3) { notSend.insert({f[1], f[2]}); }
       else if (f[0] == "given" && f.size() == 3) { given[f[1]] = f[2]; }
       else if (f[0] == "heardword" && f.size() >= 4) { std::string e; if (const uint32_t n = tree.Find(f[1], e)) { wordHeard[n] = {std::atoi(f[2].c_str()), std::max(1.0, std::atof(f[3].c_str())), tree.Name(n), std::set<std::string>(f.begin() + 4, f.end())}; } }
       else if (f[0] == "taken" && f.size() == 5) { taken.push_back({f[1], (uint32_t)std::strtoul(f[2].c_str(), nullptr, 10), f[3], Unescaped(f[4])}); }
@@ -1262,6 +1266,10 @@ struct Tai {
     ws = out;
     return true;
   }
+  bool Uncounted(const std::string& w) {  //hair, by its page: what it is mostly can't be counted
+    const Entry* e = Have(w);
+    return e && !e->means.empty() && e->means[0].part == "noun" && std::ranges::any_of(e->means[0].labels, [](const std::string& l) { return l == "uncountable"; });
+  }
   void WordsSpoken1(const std::vector<std::string>& ws, size_t from, size_t to, std::set<size_t>& said, std::set<size_t>& gone) {
     size_t n = to - from;
     while (n && Unmarked1(ws[from + n - 1]).empty()) { n--; }  //a mark by itself
@@ -1279,6 +1287,16 @@ struct Tai {
     const auto like = [&](size_t i) { return at(i, {CORE(opposite), CORE(synonym), CORE(plural), CORE(singular), CORE(past), CORE(present), CORE(infinitive)}); };
     const auto put = [&](size_t i) { if (one(i)) { said.insert(from + i); } };
     const auto letters = [&](size_t i) { put(i); asSaid.insert(from + i); };
+    const auto spoken = [&](size_t i) {  //two, too, cat: any word by itself, but what's no word for what it is to the ear (rain, him)
+      const std::string w = low(i);
+      if (w.empty() || !std::ranges::all_of(w, [](unsigned char c) { return std::isalpha(c) || c > 127; }) || std::isupper((unsigned char)Unmarked1(ws[from + i])[0]) || article(i)) { return false; }
+      return !is(i, [](uint32_t x) { return tree.BranchNode(x) == CORE(pronoun) || (IsNoun(x) && World::IsStuff(x)); });
+    };
+    const auto bareword = [&](size_t i) {  //one of a kind, with no a or the: the word, not the thing
+      return one(i) && !is(i, [](uint32_t x) { return IsNoun(x) && World::IsStuff(x); }) && !Uncounted(low(i)) && std::ranges::none_of(lex.Analyze(low(i)), [](const Analysis& a) { return std::ranges::any_of(a.tags, [](uint32_t g) { return syms.Name(g) == "PLURAL"; }); });
+    };
+    const auto lengthy = [&](size_t i, const char* form) { return i < n && World::LengthSaid(MkTag(low(i) + "**"), form) != 0; };
+    const auto longer = [&](size_t i) { return lengthy(i, "COMPARATIVE") || (low(i) == low(i + 2) && !low(i).empty()); };  //the word dog longer than, as long as
     const auto last = [&](size_t i) { return i + 1 == n || (i + 3 == n && at(i + 1, {CORE(in)}) && tongue(i + 2)); };  //or it's in French
     const auto fact = [&](size_t i) {  //what's said of a word from i on: a (French) noun, the plural of mice
       if (article(i) && (i + 2 == n || i + 3 == n) && cls(n - 1)) { return true; }  //a noun, a French word, a short word
@@ -1291,7 +1309,7 @@ struct Tai {
       if (in.size() > 2 && in[0] == '"' && in.back() == '"' && (!std::isupper((unsigned char)in[1]) || lex.KnownForm(low(i))) && !(i && at(i - 1, {CORE(saying), CORE(calling), CORE(naming), CORE(asking)})) && !(i && ws[from + i - 1].ends_with(','))) { said.insert(from + i); }  //"dog"
       if (at(i, {CORE(the)}) && at(i + 1, {CORE(word)}) && i + 2 < n) {  //the word dog has ...; the word dog.
         const bool quoted = ws[from + i + 2].starts_with('"') || ws[from + i + 2].starts_with(MENTION_L);
-        if (quoted || (one(i + 2) && (i + 3 == n || is(i + 3, [](uint32_t x) { return IsAction(x) || IsPreposition(x) || tree.BranchNode(x) == CORE(conjunction); }) || !lex.JoinedWords(low(i + 3)).empty()) && (i + 3 == n || !at(i + 2, {CORE(meaning)})))) {
+        if (quoted || (one(i + 2) && (i + 3 == n || is(i + 3, [](uint32_t x) { return IsAction(x) || IsPreposition(x) || tree.BranchNode(x) == CORE(conjunction); }) || !lex.JoinedWords(low(i + 3)).empty() || longer(i + 3)) && (i + 3 == n || !at(i + 2, {CORE(meaning)})))) {
           if (!quoted) { said.insert(from + i + 2); }
           gone.insert({from + i, from + i + 1});
         }
@@ -1304,11 +1322,19 @@ struct Tai {
         letters(i + 2);
         if (i && !cls(i - 1)) { letters(i - 1); }
       }
+      if (at(i, {CORE(sounding)}) && at(i + 1, {CORE(like_preposition)}) && i + 3 == n && i && spoken(i + 2) && (at(i - 1, {CORE(what), CORE(word)}) || spoken(i - 1))) {  //what sounds like two? does two sound like too?
+        const bool other = !at(i - 1, {CORE(what), CORE(word)});
+        for (const size_t k : {i + 2, other ? i - 1 : i + 2}) { if (curious && !language && !Have(low(k)) && Want(low(k))) { unheard = low(k); } said.insert(from + k); asSaid.insert(from + k); }
+        if (!unheard.empty()) { SendOut(); }
+      }
       if (at(i, {CORE(starting), CORE(ending)}) && at(i + 1, {CORE(with)}) && i + 3 == n && ((i && at(i - 1, {CORE(word)})) || low(i + 2).size() == 1)) { letters(i + 2); if (i && !cls(i - 1)) { letters(i - 1); } }  //which words start with z?
       if (at(i, {CORE(meaning)}) && i + 1 == n && i >= 2 && at(0, {CORE(what)}) && i == 3) { if (one(2)) { put(2); } }  //what does zorp mean?
       if (at(i, {CORE(having)}) && i + 1 == n && i >= 3 && cls(i - 3) && at(0, {CORE(how), CORE(how_many)})) { letters(i - 1); }  //how many letters does dog have?
       if (at(i, {CORE(in)}) && i + 2 == n && tongue(i + 1) && i && (at(i - 2, {CORE(being)}) || at(i - 2, {CORE(saying)})) && (at(0, {CORE(what)}) || at(0, {CORE(how)}))) { put(i - 1); }  //dog in French
     }
+    if (n == 5 && at(0, {CORE(being)}) && lengthy(2, "COMPARATIVE") && at(3, {CORE(than)}) && bareword(1) && bareword(4)) { letters(1); letters(4); }  //is elephant longer than dog?
+    if (n == 6 && at(0, {CORE(being)}) && low(2) == low(4) && is(3, [](uint32_t x) { return World::LengthOf(NodeWord(x)) != 0; }) && bareword(1) && bareword(5)) { letters(1); letters(5); }  //is dog as long as cat?
+    if (n > 5 && at(1, {CORE(word)}) && at(2, {CORE(being)}) && (lengthy(3, "COMPARATIVE") || (at(3, {CORE(the)}) && lengthy(4, "SUPERLATIVE")))) { for (size_t i = 4; i < n; i++) { if (bareword(i)) { letters(i); } } }  //which word is longer, elephant or dog?
     const bool small = is(1, [](uint32_t x) { return x == CORE(a) || x == CORE(the) || IsPreposition(x) || tree.BranchNode(x) == CORE(conjunction); });  //is the an article? is in a preposition?
     if (n > 3 && at(0, {CORE(being)}) && (one(1) || small) && fact(2)) { said.insert(from + 1); }  //is dog a noun?
     if (n > 3 && at(1, {CORE(being)}) && one(0) && fact(2)) { put(0); }  //zorp is a noun
@@ -1394,6 +1420,29 @@ struct Tai {
     if (curious) { LookUpAll(h); }  //look up first: unknown words would be read as guesses when finding the sentences
     if (curious && !defining && !language) { TwoWordVerbs(h.toks, true); }
   }
+  //The languages it was shown lessons of, now or before, that have no grammar here
+  std::vector<std::string> LearnedHere() const {
+    std::vector<std::string> out;
+    for (const auto& [l, _] : learned) { if (!l.empty()) { AddNew(out, l); } }
+    std::error_code ec;
+    if (kept) { for (const auto& f : std::filesystem::directory_iterator(MindDir() + "/lang", ec)) { if (f.path().extension() == ".txt") { AddNew(out, f.path().stem().string()); } } }
+    return out;
+  }
+  std::vector<std::string> TaughtFor(const std::string& l, const std::string& w) {  //lang's words for what w means, those heard most first
+    std::vector<std::string> out;
+    if (!IsIn(l, LearnedHere()) || !Shown(l)) { return out; }
+    Learned& k = learned[l];
+    k.Fit();
+    for (uint32_t s : tree.WordSenses(w, language)) {
+      const auto it = k.saidAs.find(World::W(tree.senses[s].node));
+      if (it == k.saidAs.end()) { continue; }
+      std::vector<std::pair<int, std::string>> ws;
+      for (const auto& [x, n] : it->second) { ws.push_back({-n, x}); }
+      std::ranges::sort(ws);
+      for (const auto& [n, x] : ws) { AddNew(out, x); }
+    }
+    return out;
+  }
   //What the world model asks of the rest of the mind
   void LendMind() {
     World::moralSaid = [this](uint32_t m) { return Say(m); };  //what is the moral of the story? (MORALS)
@@ -1404,6 +1453,9 @@ struct Tai {
     World::against = [this](uint32_t n) { return AgainstOf(n); };
     World::entry = [this](const std::string& w) { const Entry* e = Have(w); return e && e->there ? e : nullptr; };
     WordFacts::LoadTongues(dir);
+    for (const std::string& l : LearnedHere()) { std::string n = l; n[0] = std::toupper((unsigned char)n[0]); WordFacts::tongues[l].push_back(n); }  //Zop
+    World::taughtIn = [this](const std::string& w) { std::vector<std::string> out; for (const std::string& l : LearnedHere()) { if (Shown(l)) { learned[l].Fit(); if (learned[l].words.contains(w)) { out.push_back(l); } } } return out; };
+    World::taughtFor = [this](const std::string& l, const std::string& w) { return TaughtFor(l, w); };
     World::judge = [this](uint32_t k) { Judge(k); };
     Page::thing = [this](const std::string& w) { const Entry* e = Have(w); for (size_t i = 0; e && i < e->means.size(); i++) { if (e->means[i].lang == "en" && e->means[i].forms.empty()) { return PartNode(e->means[i].part) != CORE(adjective); } } return true; };
     World::imagined = [this](uint32_t v, uint32_t k, uint32_t at, uint32_t x) { return CouldDo(v, k, at, x); };
@@ -2274,9 +2326,12 @@ struct Tai {
   struct HeldBack { std::string who, why, would; };
   std::vector<HeldBack> held;  //by the last PackAbout
   std::set<std::pair<std::string, std::string>> maySend;  //who, to whom ("" anyone)
-  void MaySend(const std::string& who, const std::string& to = "") { maySend.insert({Lower(who), Lower(to)}); }
-  bool MaySendTo(const std::string& who, const std::string& to) const { return maySend.contains({Lower(who), Lower(to)}) || maySend.contains({Lower(who), ""}); }
-  std::string AskToSend(const HeldBack& h, const std::string& to = "") const { return "May I tell " + (to.empty() ? "them" : to) + " about " + h.who + "? I would say: " + h.would; }
+  std::set<std::pair<std::string, std::string>> notSend;  //...and whom it was told not to tell of, or what: over any yes
+  bool NotToSend(const std::string& who, const std::string& to) const { return notSend.contains({Lower(who), Lower(to)}) || notSend.contains({Lower(who), ""}); }
+  void MaySend(const std::string& who, const std::string& to = "") { maySend.insert({Lower(who), Lower(to)}); std::erase_if(notSend, [&](const auto& x) { return x.first == Lower(who) && (to.empty() || x.second == Lower(to)); }); }
+  void MayNotSend(const std::string& who, const std::string& to = "") { notSend.insert({Lower(who), Lower(to)}); std::erase_if(maySend, [&](const auto& x) { return x.first == Lower(who) && (to.empty() || x.second == Lower(to)); }); }
+  bool MaySendTo(const std::string& who, const std::string& to) const { return NotToSend(who, to) ? false : maySend.contains({Lower(who), Lower(to)}) || maySend.contains({Lower(who), ""}); }
+  std::string AskToSend(const HeldBack& h, const std::string& to = "") const { return (to.empty() ? "May I write" : "May I tell " + to) + " about " + h.who + "? I would say: " + h.would; }
   std::string OneSaid(uint32_t id) { std::vector<bool> all(world.ents.size(), true); const std::string n = NameSaid(id); return n.empty() ? Unend(Lower1(SayTerm(world.Speakable(World::Ref(id), all)))) : IsMention(n) ? MentionedIn(n) : n; }
   //Why one isn't for others to be told of, "" if it is
   std::string Stays(uint32_t id) {
@@ -2291,12 +2346,13 @@ struct Tai {
   }
   //t with whoever id is not said: someone, a dog. 0 where that would say something else: only what's done, to or by them, is still so
   //(dogs fear Mary: dogs fear someone; dogs that like Mary bark, or dogs do not fear Mary, say more of someone than was meant)
+  std::set<uint32_t> same;  //those said of more than once: put as one and the same someone each time (Lesson.h unnamed)
   uint32_t Without(uint32_t t, uint32_t id) {
     if (IsApp(t, 1) && World::Tense(t)) { const uint32_t x = Without(World::Arg(t, 1), id); return x ? MkApp(World::Head(t), {x}) : 0; }
     const Term x = terms.Get(t);
     if (x.k != TK::App || (!World::IsVerb(x.args[0]) && !(x.args.size() == 3 && IsPreposition(World::NodeOf(x.args[0]))))) { return 0; }
     const Entity& e = world.ents[id];
-    const uint32_t k = e.Kind(), as = k && !tree.Is(k, CORE(person)) ? World::AKind(k) : World::W(CORE(someone));
+    const uint32_t k = e.Kind(), as = same.contains(id) ? World::Ref(id) : k && !tree.Is(k, CORE(person)) ? World::AKind(k) : World::W(CORE(someone));
     std::vector<uint32_t> a;
     for (size_t i = 1; i < x.args.size(); i++) {
       if (x.args[i] == World::Ref(id)) { a.push_back(as); continue; }
@@ -2321,22 +2377,130 @@ struct Tai {
     if (const uint32_t id = World::RefId(t)) { AddNew(ids, id); }
     else if (World::IsName(t) && WordFacts::Tongue(std::string(World::Name(t))).empty()) { AddNew(names, Lesson::Called(t)); }
   }
+  std::string WhoSaid(uint32_t id) { return id == world.speaker || id == SPEAKER ? "you" : OneSaid(id); }
   //t as it can go to whom: 0 if it can't, held saying why
-  uint32_t Sendable(uint32_t t, const std::string& to) {
+  uint32_t Sendable(uint32_t t, const std::string& to, std::vector<uint32_t>& put) {  //put: those said as someone
     const auto hold = [&](const std::string& who, const std::string& why) { std::vector<bool> all(world.ents.size(), true); if (std::ranges::none_of(held, [&](const HeldBack& h) { return h.who == who; })) { held.push_back({who, why, SayTerm(world.Speakable(t, all))}); } return 0u; };
     std::vector<uint32_t> ids;
     std::vector<std::string> names;
     OnesIn(t, ids, names);
+    std::vector<uint32_t> ns;
+    Lesson::Concepts(t, ns);
+    if (std::ranges::any_of(names, [&](const std::string& n) { return NotToSend(n, to); }) || std::ranges::any_of(ids, [&](uint32_t id) { return NotToSend(WhoSaid(id), to); })) { return 0; }  //told not to: nor as someone
+    if (!notSend.empty() && std::ranges::any_of(ns, [&](uint32_t n) { return std::ranges::any_of(tree.Lineage(n), [&](uint32_t k) { return NotToSend(tree.Name(k), to); }); })) { return 0; }
     for (const std::string& n : names) { if (!MaySendTo(n, to)) { return hold(n, "I don't know who or what that is"); } }
     uint32_t out = t;
     for (uint32_t id : ids) {
       const std::string why = Stays(id);
-      if (why.empty() || MaySendTo(OneSaid(id), to)) { continue; }
+      if (why.empty() || MaySendTo(WhoSaid(id), to)) { continue; }
       out = Without(out, id);
-      if (!out) { return hold(id == world.speaker || id == SPEAKER ? "you" : OneSaid(id), why); }
+      if (!out) { return hold(WhoSaid(id), why); }
+      put.push_back(id);
     }
     return out;
   }
+  std::vector<std::string> packed;  //what the last PackAbout tells, said
+  static uint32_t MapRefs(uint32_t t, const std::function<uint32_t(uint32_t)>& to) {
+    if (World::RefId(t)) { return to(t); }
+    const Term x = terms.Get(t);
+    if (x.k != TK::App) { return t; }
+    std::vector<uint32_t> a;
+    for (size_t i = 1; i < x.args.size(); i++) { a.push_back(MapRefs(x.args[i], to)); }
+    return MkApp(MapRefs(x.args[0], to), a);
+  }
+  static uint32_t Unnamed(uint32_t id) { const uint32_t k = Lesson::KindUnnamed(ONES + id); return k == CORE(person) ? World::W(CORE(someone)) : World::AKind(k); }
+  /* Sending in conversation: write a lesson about birds for Anne; tell Anne about birds, Anne not being here. What it would have to ask
+     is asked, one at a time (sending), and only a bare yes lets it be said; anything else, and nothing's written. Then it's a lesson
+     program for her in the mind's own lessons, for whoever it is to give her: nothing here sends it anywhere. You may (not) tell Anne
+     about Mary: said once, it holds from then on (maySend, notSend)
+     PROBLEM: taken from whoever talks: that it's Mary's to say, not John's, isn't thought of */
+  struct Sending { std::string kind, to; std::vector<std::string> no; HeldBack ask; };
+  Sending sending;                              //what waits for a yes: kind "" nothing does
+  std::map<std::string, std::string> written;   //lessons written: birds for Anne, the program
+  static bool SaysYes(const std::vector<std::string>& ws, bool& yes) {  //a bare yes or no, please or you may beside it
+    const auto is = [](const std::string& w, uint32_t n) { return std::ranges::any_of(tree.WordSenses(Lower(w), language), [&](uint32_t s) { return tree.senses[s].node == n; }); };
+    if (ws.empty() || ws.size() > 4) { return false; }
+    yes = is(ws[0], CORE(yes));
+    if (!yes) { return is(ws[0], CORE(no_interjection)); }
+    return std::ranges::all_of(ws.begin() + 1, ws.end(), [&](const std::string& w) { return is(w, CORE(please)) || is(w, CORE(you)) || is(w, CORE(may)) || is(w, CORE(can)); });
+  }
+  bool SendTalk(const std::string& text, std::vector<std::string>& out) {
+    if (Language() != "en") { return false; }
+    const std::vector<std::string> ws = Learned::Tokens(text);
+    if (!sending.kind.empty()) {
+      Sending s = std::exchange(sending, Sending());
+      bool yes = false;
+      if (SaysYes(ws, yes)) {
+        if (yes) { MaySend(s.ask.who, s.to); } else { s.no.push_back(s.ask.who); }
+        return SendOn(s, out);
+      }
+    }
+    bool about = false, does = false;
+    for (const std::string& w : ws) { for (const Analysis& a : lex.Analyze(Lower(w))) { for (uint32_t x : tree.WordSenses(a.lemma, language)) { const uint32_t n = tree.senses[x].node; about |= n == CORE(about); does |= SendsBy(n); } } }
+    if (!about || !does || text.contains('?')) { return false; }
+    bool may = false, no = false, order = false;
+    uint32_t t = Meaning(text);
+    for (; IsApp(t, 1); t = World::Arg(t, 1)) {
+      const uint32_t n = World::NodeOf(World::Head(t));
+      if (World::HeadIs(t, "COMMAND")) { order = true; } else if (n == CORE(not_)) { no = !no; } else if (n == CORE(may) || n == CORE(can)) { may = true; } else { return false; }
+    }
+    if (!t || order == may) { return false; }
+    std::string to;
+    uint32_t what = 0, verb = 0;
+    bool lesson = false, mine = false, whole = true;
+    const auto who = [&](uint32_t x) {
+      const uint32_t n = World::NodeOf(x);
+      if (n == CORE(me)) { mine = true; } else if (n == CORE(anyone) || n == CORE(everyone)) { mine = false; } else if (World::IsName(x)) { to = Lesson::Called(x); } else { whole = false; }
+    };
+    std::function<void(uint32_t)> look = [&](uint32_t x) {
+      if (!IsApp(x)) { lesson |= World::NodeOf(x) == CORE(moral); return; }
+      const uint32_t h = World::Head(x), n = World::NodeOf(h);
+      if (SendsBy(n)) {
+        verb = n;
+        if (IsApp(x, 3) && World::Arg(x, 2) && !IsApp(World::Arg(x, 2))) { who(World::Arg(x, 2)); }
+        else if (IsApp(x, 2) && (n == CORE(telling) || n == CORE(teaching)) && !IsApp(World::Arg(x, 2))) { who(World::Arg(x, 2)); }
+      }
+      if ((n == CORE(to_preposition) || n == CORE(for_) || World::HeadIs(x, "DATIVE")) && World::Arity(x)) { who(World::Arg(x, World::Arity(x))); }
+      if (n == CORE(about) && !what && World::Arity(x)) { what = World::Arg(x, World::Arity(x)); while (IsApp(what, 2) && (World::NodeOf(World::Head(what)) == CORE(for_) || World::NodeOf(World::Head(what)) == CORE(to_preposition))) { who(World::Arg(what, 2)); what = World::Arg(what, 1); } }
+      for (size_t i = 1; i < terms.Get(x).args.size(); i++) { look(terms.Get(x).args[i]); }
+    };
+    look(t);
+    while (IsApp(what, 1)) { what = World::Arg(what, 1); }  //birds, a bird
+    if (!verb || !what || IsApp(what) || !whole) { return false; }
+    const uint32_t n = World::NodeOf(what);
+    const std::string of = n == CORE(me) ? "you" : World::IsName(what) ? Lesson::Called(what) : n ? tree.Name(n) : Lesson::Called(what);
+    const std::string said = n == CORE(me) ? "you" : World::IsName(what) ? of : lex.FormOf(KindWord1(what), "PLURAL"), whom = to.empty() ? "anyone" : to;
+    if (may || no) {  //you may tell Anne about Mary
+      if (mine || (to.empty() && !SaysAnyone(t))) { return false; }
+      if (no) { MayNotSend(of, to); } else { MaySend(of, to); }
+      out.push_back(no ? "I will not tell " + whom + " about " + said + "." : "I may tell " + whom + " about " + said + " now.");
+      return true;
+    }
+    if (!lesson && (mine || to.empty())) { return false; }  //tell me about birds: said, not written
+    return SendOn({of, to, {}, {}}, out);
+  }
+  static bool SendsBy(uint32_t n) { return n && (n == CORE(telling) || n == CORE(teaching) || n == CORE(writing) || n == CORE(making) || n == CORE(sending)); }
+  static bool SaysAnyone(uint32_t t) { if (IsApp(t)) { return std::ranges::any_of(terms.Get(t).args, SaysAnyone); } const uint32_t n = World::NodeOf(t); return n && (n == CORE(anyone) || n == CORE(everyone)); }
+  static std::string KindWord1(uint32_t t) { std::string s = World::NodeOf(t) ? tree.Spell(tree.WordFor(World::NodeOf(t), language)) : std::string(World::Name(t)); Unstar(s); return s; }
+  bool SendOn(Sending s, std::vector<std::string>& out) {
+    const std::string to = s.to.empty() ? "" : " for " + s.to;
+    if (NotToSend(s.kind, s.to)) { out.push_back("I was told not to tell " + (s.to.empty() ? "anyone" : s.to) + " about that."); return true; }
+    const std::string lang = Lower(s.kind);
+    const bool tongue = !tree.Find(s.kind, err) && Shown(lang);
+    const std::string prog = tongue ? PackLanguage(lang) : PackAbout(s.kind, s.to);
+    if (tongue) { held.clear(); packed.clear(); }
+    for (const HeldBack& h : held) { if (std::ranges::none_of(s.no, [&](const std::string& n) { return n == h.who; })) { s.ask = h; sending = s; out.push_back(AskToSend(h, s.to)); return true; } }
+    if (prog.empty()) { out.push_back(s.no.empty() ? "I know nothing about that to tell." : "Then I have nothing to tell."); return true; }
+    const std::string name = FileSafe(s.kind) + (s.to.empty() ? "" : " for " + FileSafe(s.to));
+    written[name] = prog;
+    std::string said = "I wrote it" + to + ".";
+    if (!packed.empty()) { said += " It says:"; for (size_t i = 0; i < packed.size() && i < SHOWN; i++) { said += " " + packed[i]; } if (packed.size() > SHOWN) { said += " And " + std::to_string(packed.size() - SHOWN) + " more."; } }
+    if (kept) { const std::string f = MindDir() + "/lessons/" + name + ".lesson"; Keep(f, prog); said += " It is in " + f + "."; }
+    out.push_back(said);
+    return true;
+  }
+  static constexpr size_t SHOWN = 5;  //statements of a lesson said back, at most
+  static std::string FileSafe(const std::string& s) { std::string o; for (unsigned char c : s) { o += std::isalnum(c) || c == ' ' || c == '-' || c > 127 ? (char)c : '_'; } return o; }  //no path of anyone's making
   //What's told of written symbols (x ⊕ y = x + y + 1), in f: those it says what is
   static void Symbols(uint32_t t, std::vector<uint32_t>& out) {
     const Term x = terms.Get(t);
@@ -2387,14 +2551,26 @@ struct Tai {
     }
     Lesson l;
     int k = 0;
-    for (uint32_t x : tell) {
+    packed.clear();
+    same.clear();
+    const auto meant = [&](uint32_t x, std::vector<uint32_t>& put) -> uint32_t {
       const auto f = std::ranges::find_if(world.facts, [&](const Fact& g) { return g.term == x; });
       uint32_t t = AsOnes(x);
       t = f->sure.Doubted() ? World::Negated(t) : f->hedge > 0 ? World::Probably(t) : t;
-      if (!Lesson::Tellable(t).empty()) { continue; }
-      t = Sendable(t, to);
+      return Lesson::Tellable(t).empty() ? Sendable(t, to, put) : 0;
+    };
+    std::map<uint32_t, int> times;  //wugs like someone, dogs fear someone: that it's the same one is said too
+    for (uint32_t x : tell) { std::vector<uint32_t> put; if (meant(x, put)) { for (uint32_t id : put) { times[id]++; } } }
+    for (const auto& [id, n1] : times) { if (n1 > 1) { same.insert(id); l.unnamed.insert(ONES + id); } }
+    held.clear();
+    std::vector<bool> all(world.ents.size(), true);
+    for (uint32_t x : tell) {
+      std::vector<uint32_t> put;
+      const uint32_t t = meant(x, put);
       if (!t) { continue; }
       l.Step("tell-that", {l.Said(t)});
+      std::string s = SayTerm(world.Speakable(MapRefs(t, [&](uint32_t r) { return same.contains(World::RefId(r)) ? Unnamed(World::RefId(r)) : r; }), all));
+      packed.push_back(s);
       k++;
     }
     if (!k) { Fail(false, held.empty() ? "I wasn't told anything of " + kind + " to teach" : "I'd have to ask first"); return ""; }
@@ -2671,6 +2847,7 @@ struct Tai {
     const auto all = Doings(t.text);
     Lesson l;
     l.looking = true;
+    l.who = t.who;
     std::vector<uint32_t> made, met;
     for (size_t i = 0; i < all.size() && i < t.did.size(); i++) {
       if (all[i].first == "know-concept" && l.Concept(all[i].second[0], all[i].second[1], all[i].second[2]) && t.did[i] == '1') { made.push_back(l.at[all[i].second[0]]); }
@@ -7053,6 +7230,7 @@ struct Tai {
     {
       Hold whole;
       if (std::vector<std::string> l; NetTalk(text, l)) { return l; }  //of looking things up (THE NETWORK)
+      if (std::vector<std::string> l; SendTalk(text, l)) { return l; }  //of what may go to another mind (WHAT'S SENT)
       if (std::vector<std::string> l; LanguageTalk(text, l)) { return l; }  //of a language it's learning (TAUGHT IN WORDS)
     }
     size_t from = world.replies.size();
@@ -8155,7 +8333,7 @@ struct Tai {
     }
     Forget0();
   }
-  void Forget0() { anew.clear(); narrowed.clear(); askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sought.clear(); taken.clear(); sumLook.clear(); letterKinds.clear(); uses.clear(); chosen.clear(); better.clear(); doubting.clear(); rethought.clear(); lackNow.clear(); puzzles.clear(); later.clear(); toTell.clear(); promised = false; wordHeard.clear(); wordsGone.clear(); notes.clear(); wordsAt = 0; }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  void Forget0() { sending = Sending(); maySend.clear(); notSend.clear(); written.clear(); anew.clear(); narrowed.clear(); askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sought.clear(); taken.clear(); sumLook.clear(); letterKinds.clear(); uses.clear(); chosen.clear(); better.clear(); doubting.clear(); rethought.clear(); lackNow.clear(); puzzles.clear(); later.clear(); toTell.clear(); promised = false; wordHeard.clear(); wordsGone.clear(); notes.clear(); wordsAt = 0; }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:

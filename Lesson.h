@@ -53,11 +53,25 @@ struct Lesson {
      sender's to say (TAI.h WHAT'S SENT); here each is only written */
   const std::string& NameOne(uint32_t n) {
     const Entity& e = world.ents[n - ONES];
+    if (unnamed.contains(n)) { return NameUnnamed(n); }
     if (e.Kind()) { Name(e.Kind()); }
     if (e.Owner()) { Name(ONES + e.Owner()); }
     const std::string as = e.name ? Called(e.name) : e.Kind() ? "the " + tree.Name(e.Kind()) : "one";
     std::string s = as;
     for (int k = 2; at.contains(s); k++) { s = as + "@" + std::to_string(k); }
+    at[s] = n;
+    named.push_back(n);
+    return called[n] = s;
+  }
+  //One said of more than once, who isn't to be told of: someone, one dog. Which one isn't said, only that it's the same one each time
+  std::set<uint32_t> unnamed;
+  static uint32_t KindUnnamed(uint32_t n) { const uint32_t k = world.ents[n - ONES].Kind(); return k && !tree.Is(k, CORE(person)) ? k : CORE(person); }
+  const std::string& NameUnnamed(uint32_t n) {
+    const uint32_t k = KindUnnamed(n);
+    Name(k);
+    const std::string as = k == CORE(person) ? "someone" : "one " + tree.Name(k);
+    std::string s = as;
+    for (int i = 1; i == 1 || at.contains(s); i++) { s = as + "@" + std::to_string(i); }
     at[s] = n;
     named.push_back(n);
     return called[n] = s;
@@ -158,6 +172,7 @@ struct Lesson {
     for (uint32_t n : std::vector<uint32_t>(named)) {
       if (tree.IsOne(n)) {
         const Entity& e = world.ents[n - ONES];
+        if (unnamed.contains(n)) { all.push_back(Do("know-one", {own[n], own[KindUnnamed(n)], "", ""})); continue; }
         all.push_back(Do("know-one", {own[n], e.Kind() ? own[e.Kind()] : "", e.name ? Called(e.name) : "", e.Owner() ? own[ONES + e.Owner()] : ""}));
         continue;
       }
@@ -248,6 +263,7 @@ struct Lesson {
   /* One in particular: found here by what it's called, when it's of a kind that can be (and someone of the talk isn't it, nor anyone's own),
      else met now, known only by what the program says */
   std::vector<uint32_t> met;  //those there weren't
+  uint32_t who = 0;           //looking: who sent it
   bool One(const std::string& name, const std::string& under, const std::string& as, const std::string& whose) {
     if (at.contains(name)) { return No(name + " is told of twice"); }
     uint32_t kind = 0, own = 0, word = 0;
@@ -257,8 +273,18 @@ struct Lesson {
       if (!Spelling(as)) { return No("\"" + as + "\" can't be a name"); }
       word = kind && tree.Is(kind, CORE(word)) ? MkTag(MentionOf(as)) : MkTag(as + "*");
       if (!World::IsOneWord(word) && !World::IsName(word)) { return No("\"" + as + "\" can't be a name"); }
-    } else if (!own) { return No("nothing says which " + name + " is"); }
-    for (uint32_t id = FIRST_THING; id < world.ents.size(); id++) {
+    } else if (!own && !kind) { return No("nothing says which " + name + " is"); }
+    const bool some = !word && !own;  //someone, the sender not saying who: no one known here
+    if (some && looking) {  //who that was: met through the sender alone
+      for (uint32_t id = FIRST_THING; id < world.ents.size(); id++) {
+        const Entity& e = world.ents[id];
+        if (e.hidden || e.name || e.Owner() || e.Kind() != kind || std::ranges::any_of(at, [&](const auto& x) { return x.second == ONES + id; })) { continue; }
+        bool any = false, else_ = false;
+        for (const Fact& f : world.facts) { if (World::Mentions(f.term, id)) { any = true; else_ |= std::ranges::any_of(f.just, [&](const Just& j) { return j.source != who; }); } }
+        if (any && !else_) { at[name] = ONES + id; return true; }
+      }
+    }
+    for (uint32_t id = FIRST_THING; !some && id < world.ents.size(); id++) {
       const Entity& e = world.ents[id];
       if (e.hidden || e.reference || e.as || e.line || e.name != word || e.Owner() != own || id == world.speaker || id == world.listener) { continue; }
       if (kind && e.Kind() && !tree.Is(e.Kind(), kind) && !tree.IsAnc(e.Kind(), kind)) { continue; }

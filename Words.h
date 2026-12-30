@@ -64,6 +64,32 @@ struct WordFacts {
     }
     return same;
   }
+  //How many sounds would have to be changed, put in or left out to make one the other: cat, hat 1
+  static size_t Apart(const std::string& a, const std::string& b) {
+    std::vector<std::string> x = Sounds(a), y = Sounds(b);
+    std::erase(x, "ˈ");
+    std::erase(y, "ˈ");
+    std::vector<size_t> row(y.size() + 1);
+    for (size_t j = 0; j <= y.size(); j++) { row[j] = j; }
+    for (size_t i = 1; i <= x.size(); i++) {
+      size_t was = std::exchange(row[0], i);
+      for (size_t j = 1; j <= y.size(); j++) { was = std::exchange(row[j], std::min({row[j] + 1, row[j - 1] + 1, was + (x[i - 1] != y[j - 1])})); }
+    }
+    return row[y.size()];
+  }
+  static constexpr size_t NEARLY = 3;  //sounds a word needs for one other sound to still be like it
+  //Does one sound like the other: just the same (two, too), or all but one sound of it (cat, hat). 1, 0, -1 not known
+  static int Alike(const std::vector<Sounded>& a, const std::vector<Sounded>& b) {
+    if (a.empty() || b.empty()) { return -1; }
+    for (const Sounded& x : a) {
+      for (const Sounded& y : b) {
+        if (!x.who.empty() && !y.who.empty() && std::ranges::none_of(x.who, [&](const std::string& w) { return IsIn(w, y.who); })) { continue; }
+        const size_t n = Apart(x.ipa, y.ipa), most = std::max(Sounds(x.ipa).size(), Sounds(y.ipa).size());
+        if (!n || (n == 1 && most >= NEARLY)) { return 1; }
+      }
+    }
+    return 0;
+  }
 
   /******************** WHAT LANGUAGES ARE CALLED ***********************/
   static inline std::map<std::string, std::vector<std::string>> tongues;  //fr: French français (each language's grammar.txt, language-name)

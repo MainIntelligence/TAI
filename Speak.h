@@ -986,7 +986,9 @@ struct Speaker {
       return Order("possessive", {{"owner", Owner(x.args[2])}, {"possessed", NP(Arg(x.args[1], 0))}});
     }
     if ((BranchNode(h) == CORE(operator_) || BranchNode(h) == CORE(preposition)) && n == 2) {  //x plus y (Math.h), the dog in the house
-      return Order("infix", {{"left", NP(x.args[1], subject)}, {"head", Word(h)}, {"right", NP(x.args[2])}});
+      const std::string left = NP(x.args[1], subject);
+      const bool equal = HasType(h, "preposition.than") && HasType(h, "adverb.equal");  //as big as the cat: the first as could be left out and still be understood, but no one says it so
+      return Order("infix", {{"left", equal ? Join({Word(h), left}) : left}, {"head", Word(h)}, {"right", NP(x.args[2])}});
     }
     if (BranchNode(h) == CORE(preposition) && n == 1) { return Order("prepositional", {{"head", Word(h)}, {"object", NP(x.args[1])}}); }  //(gave it) to the dog
     if (n == 1 && HasType(h, "adjective.measure") && Context::Quantity(x.args[1], *std::make_unique<Amount>())) {  //four years old

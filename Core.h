@@ -50,7 +50,6 @@
   X(when, "when", "") \
   X(living, "living", "") \
   X(nobody, "nobody", "") \
-  X(moral, "moral", "") \
   X(creature, "creature", "") \
   X(believing, "believing", "") \
   X(laughing, "laughing", "") \
@@ -230,6 +229,15 @@
   X(must, "must", "") \
   X(necessary, "necessary", "") \
   X(yes, "yes", "") \
+  X(sounding, "sounding", "") \
+  X(sending, "sending", "") \
+  X(writing, "writing", "") \
+  X(teaching, "teaching", "") \
+  X(length, "length", "") \
+  X(may, "may", "") \
+  X(moral, "moral", "") \
+  X(anyone, "anyone", "") \
+  X(everyone, "everyone", "") \
   X(you, "you", "") \
   X(your, "your", "") \
   /*FLAVOR (Flavor.h): how a meaning was said, beside what it says*/ \
