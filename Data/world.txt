@@ -1586,3 +1586,26 @@ reply: Mary sent John a letter. who sent the letter? => Mary.
 reply: is a hole a physical thing? => No, a hole is an absence.
 reply: is a gap an animal? => No, a gap is an absence.
 reply: can a hole fall? => No, a hole probably can not fall.
+
+//Who did it to whom: each in its own place (World.h Fits, TurnedRound)
+reply: the wolf ate the pig. did the pig eat the wolf? => No, the wolf ate the pig.
+reply: the wolf ate the pig. did the pig eat? => I do not know.
+reply: John bought a book. did a book buy John? => No, John bought a book.
+reply: John helped Mary. did Mary help John? => I do not know.
+reply: John met Mary. did Mary meet John? => Yes, Mary met John.
+reply: John broke the window. did the window break? => Yes, the window broke.
+reply: the wolf ate the pig. was the pig eaten? => Yes, the pig was eaten.
+//Where, by which way as well as what (World.h PlacedSo)
+reply: the dog is under the table. is the dog on the table? => No, the dog is under the table.
+reply: the dog is under the table. is the dog under the table? => Yes, the dog is under the table.
+reply: Mary is in the kitchen. the kitchen is in the house. is Mary in the house? => Yes, Mary is in the house.
+reply: the ball is in the box. the box is on the table. is the ball in the box? => Yes, the ball is in the box.
+//Few and many (World.h FewOrMany)
+reply: Tom has few friends. does Tom have many friends? => No, Tom has few friends.
+reply: Tom has many friends. does Tom have few friends? => No, Tom has many friends.
+reply: Tom has few friends. does Tom have friends? => Yes, Tom has friends.
+reply: Tom has three friends. does Tom have many friends? => No, Tom has three friends.
+reply: Tom has some friends. does Tom have many friends? => I do not know.
+reply: Tom has twelve friends. does Tom have many friends? => Yes, Tom has many friends.
+reply: Tom has five friends. does Tom have many friends? => I do not know.
+reply: Mary is on the roof. the roof is on the house. is Mary in the house? => No, Mary is on the roof.

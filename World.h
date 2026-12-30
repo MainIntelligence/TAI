@@ -4269,7 +4269,22 @@ struct World {
 
   //Are there as many in t as pattern pat asks for? Two dogs seen: one, two, not three; two days ago: only two
   mutable bool anyCount = false;  //for the while, any number does (Miscounted)
+  mutable bool vagueCount = false;  //...and whether how many there were can't be told from what was said (some friends: many?)
+  static constexpr int FEW_MOST = 3, MANY_LEAST = 10;  //told a number: few up to one, many from the other, between them who can say
+  //Told t, are there as few or as many as pat asks? 1, -1, 0 can't tell; 2: pat asks for neither
+  int FewOrMany(uint32_t pat, uint32_t t) const {
+    const uint32_t ask = IsApp(pat, 1) ? NodeOf(Head(pat)) : 0;
+    if (!ask || (ask != CORE(few) && ask != CORE(many))) { return 2; }
+    const int id = RefId(t);
+    const Entity* e = id && id < ents.size() ? &ents[id] : nullptr;
+    const uint32_t det = e ? NodeOf(e->det) : IsApp(t, 1) ? NodeOf(Head(t)) : 0;
+    if (det == CORE(few) || det == CORE(many)) { return det == ask ? 1 : -1; }
+    const int m = e ? e->count : IsApp(t, 1) ? CountOf(Head(t)) : 0;
+    if (!m) { return 0; }
+    return m <= FEW_MOST ? (ask == CORE(few) ? 1 : -1) : m >= MANY_LEAST ? (ask == CORE(many) ? 1 : -1) : 0;
+  }
   bool EnoughOf(uint32_t pat, uint32_t t) const {
+    if (const int f = FewOrMany(pat, t); f != 2) { vagueCount |= anyCount && !f; return anyCount || f > 0; }
     const int n = IsApp(pat, 1) && !anyCount ? CountOf(Head(pat)) : 0, id = RefId(t);
     if (!n) { return true; }
     const int m = id && id < ents.size() ? ents[id].count : IsApp(t, 1) ? CountOf(Head(t)) : 0;
@@ -4279,8 +4294,9 @@ struct World {
   //What was told that's as pat says but for how many: PAST(seeing(@3, 2(PLURAL(dog)))), 0 if nothing
   uint32_t Miscounted(uint32_t pat) const {
     struct Any { bool& b; ~Any() { b = false; } } any{anyCount = true};
+    vagueCount = false;
     const Fact* f = Like(pat);
-    return f && f->sure.Believed() ? f->term : 0;
+    return f && !vagueCount && f->sure.Believed() ? f->term : 0;
   }
   //Matches pattern pat against t, binding variables (b: variable => what it stands for)
   bool Unify(uint32_t pat, uint32_t t, std::map<uint32_t, uint32_t>& b) const {
@@ -4606,6 +4622,21 @@ struct World {
       if (!ok) { return false; }
     }
     if (any) { return true; }
+    /* Each asked argument fits the event's in its own place: the wolf ate the pig, and the pig ate no wolf. But what a doing is done to may be
+       said alone of it, if it does nothing: John broke the window, the window broke (not: the pig ate). Some doings go both ways (the
+       dictionary's mutual: John met Mary) */
+    if (!tree.Flag(q.verb < tree.nodes.size() ? q.verb : 0, "mutual")) {
+      const auto blank = [&](const std::vector<uint32_t>& v, size_t i) { return i < v.size() && Name(v[i]) == "_" && T(v[i]).k == TK::Sym; };
+      const auto thing = [&](uint32_t a) { const uint32_t id = RefId(a); return id && id < ents.size() && !Animate(ents[id]); };
+      const auto fits = [&](uint32_t a, uint32_t b) { uint32_t w = wh; if (!ArgFits(a, b, w)) { return false; } wh = w; return true; };
+      if (q.args.size() == 1 && f.args.size() == 2 && !blank(q.args, 0)) { return (!blank(f.args, 0) && fits(q.args[0], f.args[0])) || (thing(f.args[1]) && fits(q.args[0], f.args[1])); }
+      if (q.args.size() == 2 && f.args.size() == 1 && blank(q.args, 0)) { return thing(f.args[0]) && fits(q.args[1], f.args[0]); }  //was the window broken? it broke
+      for (size_t i = 0; i < q.args.size(); i++) {
+        if (blank(q.args, i)) { continue; }
+        if (i >= f.args.size() || blank(f.args, i) || !fits(q.args[i], f.args[i])) { return false; }
+      }
+      return true;
+    }
     std::vector<bool> used(f.args.size(), false);  //each asked argument fits a different one of the event's
     for (uint32_t a : q.args) {
       if (Name(a) == "_" && T(a).k == TK::Sym) { continue; }
@@ -7912,6 +7943,7 @@ struct World {
     if (!neg && OfGroup(pos)) { return SayYes(t); }  //the dog and the cat slept: did the cat?
     if (!neg && SoOf(pos)) { return OfSays(Untensed(pos)) ? Probably(t) : SayYes(t); }  //my dog: do I have a dog? the trees stood in it: does the forest have trees? (QUESTIONS OF ONES)
     if (const uint32_t q = ByKindsQuality(pos, neg)) { return q; }  //a puppy: young, as dogs go
+    if (const uint32_t f = neg ? 0 : TurnedRound(inner)) { std::vector<bool> fresh(ents.size(), false); return SayNo(Speakable(f, fresh)); }
     return DontKnow();
   }
   //Was pos, of one, told of some it's one of by name: the dog and the cat slept? Only what each does by itself (its subject)
@@ -8001,6 +8033,25 @@ struct World {
       if (!more) { out = never ? -1 : 1; }
     }
     return out;
+  }
+  /* What was told the other way round, when that settles it: did the pig eat the wolf? No, the wolf ate the pig: what's eaten or killed does it to
+     no one after; did a book buy John? No, John bought a book: a thing does nothing. (John hit Mary: she may have hit him too.) 0 if nothing */
+  uint32_t TurnedRound(uint32_t q) const {
+    if (!HeadIs(q, "PAST")) { return 0; }
+    Shape s;
+    Flatten(q, s);
+    if (s.neg || s.any || s.args.size() != 2 || s.verb >= tree.nodes.size() || tree.Flag(s.verb, "mutual") || HasWh(q)) { return 0; }
+    const bool ends = tree.Is(s.verb, CORE(eating)) || tree.PropOf(s.verb, "causes");  //(killing causes dying)
+    std::swap(s.args[0], s.args[1]);
+    for (const Fact* f : Events()) {
+      Shape fs;
+      uint32_t wh = 0;
+      Flatten(f->term, fs);
+      if (fs.neg || fs.args.size() != 2 || !fs.mods.empty() || Ahead(f->term) || !Fits(s, fs, wh)) { continue; }
+      const uint32_t id = RefId(fs.args[1]);
+      if (ends || (id && id < ents.size() && !Animate(ents[id]))) { return f->term; }
+    }
+    return 0;
   }
   //t with its can / could taken off: could(not(x)) => not(x)
   static uint32_t Unmodal(uint32_t t) {
@@ -9458,6 +9509,10 @@ struct World {
   }
   //Are ids as many as noun asks for: any for dogs, four(dogs)? Some of no said number may be
   bool Enough(uint32_t noun, const std::vector<uint32_t>& ids) const {
+    if (IsApp(noun, 1) && FewOrMany(noun, 0) != 2) {  //many friends? as many as were said to be
+      const int all = CountAll(ids);
+      return !ids.empty() && FewOrMany(noun, ids.size() == 1 ? Ref(ids[0]) : all ? MkApp(MkTag(std::to_string(all)), {Arg(noun, 1)}) : 0) > 0;
+    }
     const int n = CountOf(IsApp(noun, 1) ? Head(noun) : noun), all = CountAll(ids);
     return !ids.empty() && (!n || (all && all >= n));
   }
@@ -14100,6 +14155,26 @@ struct World {
     return 0;
   }
   //Where thing id is in view v (in(@6)), 0 if it doesn't say
+  /* Is what's at place at (under(@4)) also at pl (on(@4), in(@7))? In the same place, each its own way: under it isn't on it, though it's near
+     it. In a place is in what that's in: in the kitchen, in the house; on it isn't (THE SKETCH, when there is one:
+     docs/superpowers/specs/2026-12-30-scene-body-order-design.md) */
+  bool PlacedSo(uint32_t at, uint32_t pl) const {
+    const auto way = [&](uint32_t p) {
+      const std::string n = NodeName(Head(p));
+      return n == "below" ? std::string("under") : n == "over" ? std::string("above") : n == "by" || n == "beside" ? std::string("near") : n;
+    };
+    const std::string is = way(at), ask = way(pl);
+    if (Arg(at, 1) == Arg(pl, 1)) { return is == ask || ask == "near" || (is == "at" && (ask == "in" || ask == "on")) || (ask == "at" && (is == "in" || is == "on" || is == "near")); }
+    if (ask != "in" && ask != "at") { return false; }
+    uint32_t p = RefId(Arg(at, 1));
+    for (int i = 0; p && i < PLACES_DEEP; i++) {
+      const uint32_t up = PlaceNow(p);
+      if (!up) { return false; }
+      if (Arg(up, 1) == Arg(pl, 1)) { return way(up) == "in" || way(up) == "at" || way(up) == ask; }
+      p = RefId(Arg(up, 1));
+    }
+    return false;
+  }
   uint32_t Spot(uint32_t id, const std::vector<Held>& v) const {
     uint32_t at = 0;
     for (const Held& h : v) {
@@ -14817,7 +14892,8 @@ struct World {
       if (!id || HeadNode(c) != CORE(being) || tense != "PRESENT") { return 0; }
       uint32_t at = Spot(id, View({}, LineOf(id)));
       if (!at) { return 0; }
-      bool so = (Arg(at, 1) == Arg(pl, 1)) != pn;
+      //bool so = (Arg(at, 1) == Arg(pl, 1)) != pn;  //under the table, on the table: the same
+      bool so = PlacedSo(at, pl) != pn;
       if (so != neg) { return SayYes(Speakable(r, said)); }
       return SayNo(Speakable(Present(MkApp(Head(c), {Arg(c, 1), at})), said));
     }

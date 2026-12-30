@@ -2012,4 +2012,13 @@ DONE 2026-12-30 WHAT A VERB TAKES (TAI.h WHAT A VERB TAKES, TakenBy, DoneThere; 
 - PROBLEM: some got worse: returned to their base, pushed the boat with a pole, the tire of the car burst
 - PROBLEM: what a page's examples show is read by the parser, so some of it is wrong (to stop: done to process); only a few were checked by hand
 - PROBLEM: where both meanings can do the same thing it still can't tell (The boy told a lie)
-- next: speech stage 2, saying
+DONE 2026-12-30 WHO, WHERE AND HOW MANY (World.h Fits, TurnedRound, PlacedSo, FewOrMany): three wrong answers an audit of the semantic primes found
+- [x] did the pig eat the wolf? No, the wolf ate the pig: each argument in its own place (the dictionary's mutual: meeting goes both ways; the window broke, after John broke it)
+- [x] is the dog on the table? No, it's under it: the preposition counts; in the kitchen is in the house the kitchen's in
+- [x] few friends aren't many: as said, else up to 3 are few, 10 or more many, between them not known
+- PROBLEM: few and many go by fixed numbers, not by what's usual (the design's stage 2)
+- PROBLEM: only meeting is marked mutual; a verb looked up (marry, kiss) isn't: did Mary marry John? I do not know
+- PROBLEM: above, below, near aren't turned round or chained yet (the design's stage 4)
+- PROBLEM: tire's page only says it's another spelling of tyre, and that counts against the meaning (another word's) rather than being tyre's own
+- designed: docs/superpowers/specs/2026-12-30-scene-body-order-design.md (order, scene, body; 7 stages; three decisions for the user at its end)
+- next: the design's stage 1, or speech stage 2, as the user decides
