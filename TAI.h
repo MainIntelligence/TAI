@@ -1178,9 +1178,18 @@ struct Tai {
         return rs;
       }
     }
-    while (!h.Done()) { HearSentence(h, rs, pending, learn, verbose); }  //one at a time: what one teaches, the next can use
+    while (!h.Done()) { if (!TheEnd(h)) { HearSentence(h, rs, pending, learn, verbose); } }  //one at a time: what one teaches, the next can use
     if (curious && !defining && !language && hearing == 1) { Overtaken(rs); }  //THINKING BETTER OF A MEANING
     return rs;
+  }
+  //The end., said alone (grammar.txt story-end): what's told next is no part of the story (World.h ACCOUNTS)
+  bool TheEnd(Heard& h) {
+    const std::vector<std::string>& end = lex.Role("story-end");
+    const size_t n = end.size();
+    if (defining || !n || h.at + n > h.toks.size() || !(h.at + n == h.toks.size() || h.pause[h.at + n - 1])) { return false; }
+    for (size_t i = 0; i < n; i++) { if (Lower(h.toks[h.at + i]) != end[i]) { return false; } }
+    if (!h.at || h.pause[h.at - 1]) { h.at += n; world.EndStory(); return true; }
+    return false;
   }
   //The next sentence: read, noted (CORRECTIONS), taken in
   void HearSentence(Heard& h, std::vector<Reading>& rs, std::shared_ptr<Ops>& pending, bool learn, bool verbose) {
@@ -1225,7 +1234,7 @@ struct Tai {
     world.Absorb(t);
     NoteLetters(t);
     HearSex(t, rs.back().toks);
-    if (told || defining) { Heed(t); }
+    if ((told || defining) && std::ranges::none_of(world.facts, [&](const Fact& f) { return f.odd && f.term == world.last; })) { Heed(t); }  //a pig talked: not what pigs do (World.h ACCOUNTS)
     if (told && curious && !defining && !language) { for (uint32_t a : QualitiesIn(t)) { Abstract(a, true); } for (uint32_t v : DoingsIn(t)) { AbstractDoing(v, true); } if (World::IsTagSym(World::Head(t)) || World::NodeOf(World::Head(t)) == CORE(can)) { world.Met(t); } Tied(t); }  //what may it be said of? (WHAT A PROPERTY IS SAID OF)
     if (world.absorbed.size() == a0 + 1 && told) { world.Worded(world.absorbed.back(), asSaid, t); }  //one fact from it: how it was put, for recounting it so (World::AsSaid)
     if (kept) { journal.back().became.assign(world.absorbed.begin() + std::min(a0, world.absorbed.size()), world.absorbed.end()); }
@@ -5760,7 +5769,7 @@ struct Tai {
     uint32_t where = 0;
     const uint32_t c = World::AskedOf(q, where, true), who = c && !where ? World::AskedWho(c) : 0;  //who was ...?, too
     if (!who || World::HeadNode(c) != CORE(being) || !World::HasWh(c)) { return out; }  //who is Albert Einstein? what is Norland?
-    const uint32_t id = World::RefId(who) ? World::RefId(who) : World::IsName(who) ? world.Named(who) : 0;
+    const uint32_t id = World::RefId(who) ? World::RefId(who) : World::IsName(who) ? world.Real1(who) : 0;
     if (id && !world.ents[id].Kind() && Askable1(id)) { name = id; out.push_back(NameSaid(id)); }
     return out;
   }
@@ -6006,7 +6015,8 @@ struct Tai {
   static std::vector<uint32_t> QualitiesIn(uint32_t t) {
     std::vector<uint32_t> out;
     const Term x = terms.Get(t);
-    if (const uint32_t a = x.k == TK::Sym ? World::QualityIn(t) : 0) { out.push_back(a); }
+    if (const uint32_t a = x.k == TK::Sym ? World::QualityIn(t) : 0; a && a != CORE(true_)) {  //the story is true: no quality of things (World.h ACCOUNTS)
+      out.push_back(a); }
     for (uint32_t a : x.args) { for (uint32_t q : QualitiesIn(a)) { AddNew(out, q); } }
     return out;
   }
@@ -6614,7 +6624,7 @@ struct Tai {
     //journal.push_back({who, text, learn, tree, world, context});  //what it was like before: to go back to if misunderstood
     //if (journal.size() > JOURNAL_MAX) { journal.pop_front(); }
     uint32_t was = world.speaker;
-    world.speaker = who.empty() ? SPEAKER : world.Named(MkTag(who + "*"));
+    world.speaker = who.empty() ? SPEAKER : world.Real1(MkTag(who + "*"));
     if (!world.ents[world.speaker].reference && world.speaker != SELF) { world.listener = world.speaker; }  //whoever spoke last is who it answers (World.h LISTENER), not a reference work
     std::vector<Reading> rs = Understand(text, learn);
     if (admitted && admitted == world.speaker) { admitted = 0; Redo(admitAt, nullptr); }  //I was wrong (and nothing said instead): taken back
@@ -6655,7 +6665,7 @@ struct Tai {
   //How far a source is trusted (lo..hi, Belief.h). "" = whoever is talking, "me" = this mind
   Sure Trust(const std::string& who) { return world.TrustOf(Source(who)); }
   void SetTrust(const std::string& who, Sure t) { world.ents[Source(who)].trust = t; }
-  uint32_t Source(const std::string& who) { return who.empty() ? SPEAKER : who == "me" ? SELF : world.Named(MkTag(who + "*")); }
+  uint32_t Source(const std::string& who) { return who.empty() ? SPEAKER : who == "me" ? SELF : world.Real1(MkTag(who + "*")); }
 
   /* Thought: text this mind says to itself (inner speech while solving a problem). No one else is talking: its
      "I" is this mind (@1), and "you" is it too. Joins the situation model and the context like Understand */
@@ -7411,6 +7421,25 @@ struct Tai {
   /* Time passes without anything said (World.h FORGETTING): n moments, in which what isn't important or used fades;
      what fell under recall is forgotten (its episode; what it taught stays) */
   void Pass(int n) { world.Pass(n); FadeThoughts(); FadeWords(); }
+  /* What it was told as whole accounts (World.h ACCOUNTS), a line each: who told it, whether it was so, what in it goes against what's known,
+     and what it says of kinds that nothing else does:
+       You told a story: made up. Against what is known: The pig talked. Its word only: Foxes eat hens. */
+  std::vector<std::string> Accounts() {
+    std::vector<std::string> out;
+    const auto say = [&](uint32_t t) { std::vector<bool> said(world.ents.size(), true); return Unend(SayTerm(world.Speakable(t, said))) + "."; };
+    for (int l = 0; l < (int)world.lines.size(); l++) {
+      const std::vector<uint32_t> odd = world.Departures(l), says = world.TakenFrom(l);
+      if (world.lines[l].same >= 0 || (!l && odd.empty())) { continue; }
+      const uint32_t by = world.TellerOf(l), title = world.Title(l);
+      const int c = world.lines[l].claim;
+      std::string s = !l ? "Told as true: doubted." : (by ? Unend(SayTerm(MkApp(MkTag("PAST"), {MkApp(World::W(CORE(telling)), {by == SPEAKER ? World::W(CORE(you)) : world.ents[by].name ? world.ents[by].name : World::W(CORE(someone)), MkApp(World::W(CORE(a)), {World::W(CORE(story))})})}))) : "A story") + (title ? " (" + Unend(SayTerm(title)) + ")" : "") + (c < 0 ? ": made up." : c > 0 ? ": true." : ": not known if it is true.");
+      if (!odd.empty()) { s += " Against what is known:"; for (uint32_t t : odd) { s += " " + say(t); } }
+      if (world.LikePeople(l)) { s += " The animals are like people."; }
+      if (!says.empty()) { s += " Its word only:"; for (uint32_t t : says) { s += " " + say(t); } }
+      out.push_back(s);
+    }
+    return out;
+  }
   //What's left of what it forgot: the groups it was folded into (World.h FOLDING): Some trees in the forest: 2 (1 tall, 1 old)
   std::vector<std::string> Folded() {
     std::vector<std::string> out;

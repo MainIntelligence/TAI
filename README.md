@@ -75,6 +75,13 @@ How much each of them matters is worked out from what happened, and who is in si
 ./tai -nosave -world "Tom helped me. A bird sang. Who matters most?"        # Probably Tom.
 ```
 
+Everything it's told is someone's account: who tells it, and whether they claim it's so. What a tale says of foxes is the tale's word only:
+
+```
+./tai -nosave -accounts "Once upon a time there was a cat. The cat talked. Foxes eat hens. The end."
+./tai -nosave -world "Once upon a time there was a cat. The cat talked. The end. Did the cat really talk?"   # The cat talked in the story.
+```
+
 What fades isn't lost whole: it becomes some of what was there. People met once go the same way, but not those who helped or hurt you:
 
 ```

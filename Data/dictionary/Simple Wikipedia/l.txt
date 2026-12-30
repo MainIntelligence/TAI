@@ -29,7 +29,6 @@ says A library is not a bookstore.
 = lightning
 says Lightning is a very powerful electrical discharge made during a thunderstorm.
 = lion
-says Lions are an icon of courage and royalty.
 says A pride is a group of lions.
 says Lions are carnivores and scavengers.
 = lizard

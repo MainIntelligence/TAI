@@ -5,6 +5,10 @@
 //Canonical words and forms
 I loved my girlfriend => I loved my girlfriend.
 afterwards the bat flew => Then the bat flew.
+did the cat really talk? => Did the cat really talk?
+the dog did not really run => The dog did not really run.
+the dog really did not run => The dog really did not run.
+the dog did not only run => The dog did not only run.
 what sort of dog is that => What kind of dog is that?
 She doesn't love me => She does not love me.
 You love me? => Do you love me?
