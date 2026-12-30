@@ -134,9 +134,9 @@ In a quiet moment it marks what stood out, and a rest moves that to where it las
 
 The notes in `Data/dictionary/Wiktionary` are drawn from [English Wiktionary](https://en.wiktionary.org), whose text its contributors share under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); they are shared under the same license. Each word's page there lists who wrote it.
+The same goes for the facts in `Data/dictionary/Simple Wikipedia`, drawn from [Simple English Wikipedia](https://simple.wikipedia.org).
 
 How English words sound comes from the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), © 1993–2015 Carnegie Mellon University (Data/speech/en/LICENSE.cmudict).
-The same goes for the facts in `Data/dictionary/Simple Wikipedia`, drawn from [Simple English Wikipedia](https://simple.wikipedia.org).
 
 ## Trying it
 
