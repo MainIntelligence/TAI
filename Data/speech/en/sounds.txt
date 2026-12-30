@@ -1,0 +1,196 @@
+/* The sounds of English (Sound.h). A sound is called as the CMU Pronouncing Dictionary calls it (words.txt, letters.bin)
+     sound NAME KIND IPA [IPA UNSTRESSED]   KIND: vowel, or voiced / voiceless (consonants)
+     read IPA = NAME...                     how sources write them, in whatever accent: said as these. The longest that fits is taken first,
+                                            the sounds' own IPA too. 0 after a vowel: never stressed
+     drop MARK...                           marks that tell nothing here (length, ties)
+     onset NAME...                          consonants a syllable can begin with, more than one: where the stress mark goes
+     ending FORMS  AFTER...  =  NAME...     how a form's ending is said, by the last sound of what it's put on (* any). First fit
+     among VARIANTS | WHAT: FEATURE...      several ways to say a word: WHAT (action, or * any other) is the one with the FEATUREs
+                                            early / late: where the stress is; voiced / voiceless: its last consonant; full / weak: the vowel before a last T
+     WORD: WHEN = NAME...; NAME...          a word whose sound goes by what's meant, where none of that tells. WHEN: a form (PAST) or a concept it's under,
+                                            first fit; no WHEN: any other. A capital: only written so */
+sound AA vowel ɑ
+sound AE vowel æ
+sound AH vowel ʌ ə
+sound AO vowel ɔ
+sound AW vowel aʊ
+sound AY vowel aɪ
+sound EH vowel ɛ
+sound ER vowel ɝ ɚ
+sound EY vowel eɪ
+sound IH vowel ɪ
+sound IY vowel i
+sound OW vowel oʊ
+sound OY vowel ɔɪ
+sound UH vowel ʊ
+sound UW vowel u
+sound B voiced b
+sound CH voiceless tʃ
+sound D voiced d
+sound DH voiced ð
+sound F voiceless f
+sound G voiced ɡ
+sound HH voiceless h
+sound JH voiced dʒ
+sound K voiceless k
+sound L voiced l
+sound M voiced m
+sound N voiced n
+sound NG voiced ŋ
+sound P voiceless p
+sound R voiced ɹ
+sound S voiceless s
+sound SH voiceless ʃ
+sound T voiceless t
+sound TH voiceless θ
+sound V voiced v
+sound W voiced w
+sound Y voiced j
+sound Z voiced z
+sound ZH voiced ʒ
+
+drop ː ˑ ͡ ͜ ̯ ̞ ̝ ̟ ̠ ̪ ̃ ̈ ̚ ʰ ̥ ̊ ˞ ʷ . ( ) ‿ ’ ' - ‑
+
+read ɒ = AA
+read a = AE
+read ɑɪ = AY
+read ʌɪ = AY
+read æʊ = AW
+read æɔ = AW
+read əʊ = OW
+read ɔʊ = OW
+read ɵʊ = OW
+read əʉ = OW
+read o = OW
+read oɹ = AO R
+read e = EH
+read ɛɪ = EY
+read æɪ = EY
+read ɪi = IY
+read ʉ = UW
+read ʊu = UW
+read ʊ = UH
+read ɔi = OY
+read oɪ = OY
+read ɜ = ER
+read ɜɹ = ER
+read əː = ER
+read əːɹ = ER
+read ɝɹ = ER
+read əɹ = ER0
+read ər = ER0
+read ɚɹ = ER0
+read ɚ = ER0
+read ə = AH0
+read ɐ = AH
+read ɘ = IH0
+read ɨ = IH0
+read ᵻ = IH0
+read ɪə = IH R
+read ɛə = EH R
+read ɛəɹ = EH R
+read eə = EH R
+read eəɹ = EH R
+read ɪəɹ = IH R
+read ʊə = UH R
+read ʊəɹ = UH R
+read r = R
+read ɻ = R
+read g = G
+read ɫ = L
+read ɾ = T
+read ʔ = T
+read x = K
+read ʍ = W
+read hw = W
+read n̩ = AH0 N
+read l̩ = AH0 L
+read ɫ̩ = AH0 L
+read m̩ = AH0 M
+read ŋ̍ = AH0 NG
+
+onset P L
+onset P R
+onset P Y
+onset B L
+onset B R
+onset B Y
+onset T R
+onset T W
+onset D R
+onset D W
+onset K L
+onset K R
+onset K W
+onset K Y
+onset G L
+onset G R
+onset G W
+onset F L
+onset F R
+onset F Y
+onset V Y
+onset TH R
+onset TH W
+onset SH R
+onset HH Y
+onset HH W
+onset M Y
+onset N Y
+onset T Y
+onset D Y
+onset S P
+onset S T
+onset S K
+onset S M
+onset S N
+onset S L
+onset S W
+onset S F
+onset S P L
+onset S P R
+onset S P Y
+onset S T R
+onset S K L
+onset S K R
+onset S K W
+onset S K Y
+
+ending PLURAL PRESENT POSSESSIVE  S Z SH ZH CH JH  =  IH0 Z
+ending PLURAL PRESENT POSSESSIVE  P T K F TH  =  S
+ending PLURAL PRESENT POSSESSIVE  *  =  Z
+ending PAST PARTICIPLE  T D  =  IH0 D
+ending PAST PARTICIPLE  P K F TH S SH CH  =  T
+ending PAST PARTICIPLE  *  =  D
+ending ING  *  =  IH0 NG
+ending COMPARATIVE  *  =  ER0
+ending SUPERLATIVE  *  =  AH0 S T
+
+among action: late voiced full
+among *: early voiceless weak
+
+read: PAST = R EH1 D; PARTICIPLE = R EH1 D; R IY1 D
+lead: metal = L EH1 D; L IY1 D
+live: action = L IH1 V; L AY1 V
+wind: action = W AY1 N D; W IH1 N D
+wound: PAST = W AW1 N D; PARTICIPLE = W AW1 N D; W UW1 N D
+tear: action = T EH1 R; liquid = T IH1 R; T IH1 R
+bow: action = B AW1; B OW1
+sow: action = S OW1; S AW1
+bass: fish = B AE1 S; B EY1 S
+dove: PAST = D OW1 V; D AH1 V
+does: PLURAL = D OW1 Z; D AH1 Z
+house: action = HH AW1 Z; HH AW1 S
+mouth: action = M AW1 DH; M AW1 TH
+minute: adjective = M AY0 N UW1 T; M IH1 N AH0 T
+content: adjective = K AH0 N T EH1 N T; K AA1 N T EH0 N T
+invalid: adjective = IH2 N V AE1 L AH0 D; IH1 N V AH0 L AH0 D
+moped: PAST = M OW1 P T; M OW1 P EH0 D
+polish: P AA1 L IH0 SH
+Polish: P OW1 L IH0 SH
+buffet: action = B AH1 F AH0 T; B AH0 F EY1
+resume: action = R IH0 Z UW1 M; R EH1 Z AH0 M EY2
+sewer: S UW1 ER0
+row: R OW1
+learned: adjective = L ER1 N AH0 D; L ER1 N D
+use: action = Y UW1 Z; Y UW1 S

@@ -1670,6 +1670,7 @@ struct Lexicon {
   static constexpr float JOINED_IS = 0.1f;  //is, joined, with a thing or a quality after it: the woman's book is hers, though the woman's a teacher is one; the man's small cat is beautiful
   static constexpr float JOINED_W = 0.9f;  //each later word a joined form can be is this much less likely (a tie goes to the first)
   //pairs: with what the word is in a two-word verb; without, whether the word itself is known can be told
+  std::function<bool(const Analysis&, uint32_t)> only;  //the next word looked up is only what this lets it be: a form of a sense (Parser::onlyAs)
   std::vector<LexItem> Lookup(const std::string& tok, bool pairs = true) {
     std::vector<LexItem> items;
     if (!tok.empty() && RowItems(tok, items)) { return items; }
@@ -1700,6 +1701,7 @@ struct Lexicon {
     for (const Analysis& a : as) {
       if (pairs) { TwoItems(two, a); }
       for (uint32_t s : tree.WordSenses(a.lemma, language)) {  //words of the language read (Tree.h LANGUAGES)
+        if (only && !only(a, s)) { continue; }
         const Sense& x = tree.senses[s];
         for (auto [ti, w] : x.types) {
           if (helping && IsVerbClass(wtypes.types[ti].cls) && wtypes.types[ti].cls != "aux" && wtypes.types[ti].cls != "copula") { continue; }  //the woman's book: her book, not that she has one

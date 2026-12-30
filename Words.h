@@ -4,6 +4,7 @@
 #include <vector>
 #include "Lexicon.h"
 #include "Source.h"
+#include "Sound.h"
 
 /* What's so of a word as written and as said, whatever it means (World.h WORDS AS ONES): its letters, its sound, and what
    the languages are called. Sounds are IPA, as a source gives them (Source.h Sounded) */
@@ -40,14 +41,15 @@ struct WordFacts {
     }
     return out;
   }
-  //What a rhyme goes by: from the stressed vowel on (from the first, if none's marked), and the sound before it in on
+  //What a rhyme goes by: from the stressed vowel on (from the first, if none's marked), and the sounds before it in on
   static std::string Tail(const std::string& ipa, std::string& on) {
     const std::vector<std::string> s = Sounds(ipa);
     size_t at = 0;
     for (size_t i = 0; i < s.size(); i++) { if (s[i] == "ˈ") { at = i + 1; } }
     std::string out;
     on.clear();
-    for (size_t i = at; i < s.size(); i++) { if (!out.empty() || VowelSound(s[i])) { out += s[i]; } else { on = s[i]; } }
+    //for (size_t i = at; i < s.size(); i++) { if (!out.empty() || VowelSound(s[i])) { out += s[i]; } else { on = s[i]; } }
+    for (size_t i = at; i < s.size(); i++) { (!out.empty() || VowelSound(s[i]) ? out : on) += s[i]; }  //bread, read: they rhyme
     return out;
   }
   //Do two rhyme, as someone who says both would say them: the same from the stressed vowel on, but not before it. 1, 0, -1 not known
@@ -66,6 +68,7 @@ struct WordFacts {
   }
   //How many sounds would have to be changed, put in or left out to make one the other: cat, hat 1
   static size_t Apart(const std::string& a, const std::string& b) {
+    if (const Phones p = voicing.Read(a), q = voicing.Read(b); !p.empty() && !q.empty()) { return Voicing::Apart(p, q); }  //a language whose sounds are known (Sound.h)
     std::vector<std::string> x = Sounds(a), y = Sounds(b);
     std::erase(x, "ˈ");
     std::erase(y, "ˈ");

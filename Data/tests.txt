@@ -538,6 +538,9 @@ but he was kind => but(PAST(be(he, kind)))
 so they went for a walk => so(for(PAST(go(they)), a(walk)))
 //A phrase after a question whose object is asked goes with its verb
 what did the dog see in the house? => in(QUESTION(PAST(see(the(dog), what))), the(house))
+//a time gone by makes one that may be either the past
+I read the book yesterday => yesterday(PAST(read(I, the(book))))
+I hit the ball two days ago => ago(PAST(hit(I, the(ball))), two(PLURAL(day)))
 what did Mary eat yesterday? => yesterday(QUESTION(PAST(eat(Mary*, what))))
 //Lists, names given, places, times
 John, Mary and Anne ran => PAST(run(and(John*, Mary*, Anne*)))
