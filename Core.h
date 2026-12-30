@@ -64,7 +64,7 @@
   X(before, "before", "") \
   X(behavior, "behavior", "") \
   X(being, "being", "") \
-  X(but, "but", "") \
+  X(but, "but", "") X(definitely, "definitely", "") X(all_, "all", "") X(most, "most", "") \
   X(by_near, "by", "P:near") \
   X(calling, "calling", "") \
   X(naming, "naming", "") \
@@ -186,7 +186,7 @@
   X(some, "some", "") \
   X(someone, "someone", "") \
   X(something, "something", "") \
-  X(starting, "starting", "") \
+  X(starting, "starting", "") X(opening, "opening", "") X(fictional, "fictional", "") \
   X(step, "step", "") \
   X(story, "story", "") \
   X(subject, "subject", "") \

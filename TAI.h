@@ -130,6 +130,7 @@ struct Tai {
       else if (f[0] == "taken" && f.size() == 5) { taken.push_back({f[1], (uint32_t)std::strtoul(f[2].c_str(), nullptr, 10), f[3], Unescaped(f[4])}); }
     }
     whysThought = world.whys.size();
+    world.Rested(world.away);  //World.h KEEPING: what mattered is moved to where it lasts, and the rest fades
     if (world.away >= 60) { Thinks("It has been " + Duration(world.away) + " since I last talked with anyone."); }  //time has passed
   }
   //Seconds as said roughly: three hours, a day, two weeks
@@ -1163,7 +1164,7 @@ struct Tai {
       }
     } stretch(*this);
     std::shared_ptr<Ops>& pending = stretch.pending;
-    Heard h = ::Hear(text);  //no sentence marks: the parse finds where each ends (Parser.h SEGMENTING)
+    Heard h = ::Hear(Mentions1(text));  //no sentence marks: the parse finds where each ends (Parser.h SEGMENTING)
     LendMind();
     if (curious) { Hush(text); }
     if (!defining) { lackNow.clear(); }
@@ -1181,6 +1182,49 @@ struct Tai {
     while (!h.Done()) { if (!TheEnd(h)) { HearSentence(h, rs, pending, learn, verbose); } }  //one at a time: what one teaches, the next can use
     if (curious && !defining && !language && hearing == 1) { Overtaken(rs); }  //THINKING BETTER OF A MEANING
     return rs;
+  }
+  /* Words spoken of, not used (Lexicon.h MENTIONED WORDS), put in quotes where nothing else could be meant: what something begins with
+     (fairy tales begin with once upon a time) that's no thing, but says when or where on its own. It ends where its sentence does, or
+     where what's said of those that begin so starts (stories that begin with long ago are made up) */
+  std::string Mentions1(const std::string& text) {
+    std::vector<std::string> ws = Spaced(text);
+    const auto bare = [](std::string w) { while (!w.empty() && std::ispunct((unsigned char)w.back())) { w.pop_back(); } while (!w.empty() && std::ispunct((unsigned char)w[0])) { w.erase(0, 1); } return Lower(w); };
+    const auto is = [&](const std::string& w, uint32_t node) { return std::ranges::any_of(lex.Analyze(bare(w)), [&](const Analysis& a) { return std::ranges::any_of(tree.WordSenses(a.lemma, language), [&](uint32_t s) { return tree.senses[s].node == node; }); }); };
+    bool any = false;
+    for (size_t i = 0; i + 2 < ws.size(); i++) {
+      if (!is(ws[i + 1], CORE(with)) || !(is(ws[i], CORE(starting)) || is(ws[i], CORE(opening))) || ws[i + 2].starts_with(MENTION_L)) { continue; }
+      std::string said;
+      size_t end = 0;
+      for (size_t k = i + 2; k < ws.size() && k < i + 14; k++) {  //the longest that opens a sentence
+        if (k > i + 2 && is(ws[k], CORE(being))) { break; }
+        said += Sep(said) + bare(ws[k]);
+        if (ws[k][0] == '"' && ws[k].back() == '"') { end = k; break; }
+        if (k > i + 2 && Opener(said)) { end = k; }
+        if (std::string(".!?;").find(ws[k].back()) != std::string::npos) { break; }
+      }
+      if (!end) { continue; }
+      std::string mark;
+      while (!ws[end].empty() && std::string(".,!?;").find(ws[end].back()) != std::string::npos) { mark = ws[end].back() + mark; ws[end].pop_back(); }
+      ws[i + 2] = MENTION_L + (ws[i + 2][0] == '"' ? ws[i + 2].substr(1) : ws[i + 2]);
+      if (ws[end].ends_with('"')) { ws[end].pop_back(); }
+      ws[end] += MENTION_R + mark;
+      any = true;
+    }
+    if (!any) { return text; }
+    std::string out;
+    for (const std::string& w : ws) { out += Sep(out) + w; }
+    return out;
+  }
+  //Can words open a sentence, saying when or where it's set: once upon a time, in a far country?
+  static bool Opener(const std::string& words) {
+    if (const std::vector<std::string> one = lex.Phrases(Spaced(words)); one.size() == 1 && one[0].contains(' ')) { return std::ranges::any_of(tree.WordSenses(one[0], language), [](uint32_t s) { return tree.Branch(tree.senses[s].node) == "adverb"; }); }
+    static const std::string REST = " there was a dog";
+    const Reading r = ::Read(Tokenize(words + REST), false, false);
+    if (!r.full || r.terms.empty()) { return false; }
+    World w;
+    w.heard = Tokenize(words + REST);
+    const std::vector<std::string> os = w.Openings(r.terms[0]);
+    return std::ranges::any_of(os, [&](const std::string& o) { return o == Lower(words); });
   }
   //The end., said alone (grammar.txt story-end): what's told next is no part of the story (World.h ACCOUNTS)
   bool TheEnd(Heard& h) {
@@ -4476,7 +4520,9 @@ struct Tai {
   void HearWords(uint32_t t) {
     std::vector<uint32_t> ns;
     Lesson::Concepts(t, ns);
-    for (uint32_t n : std::set<uint32_t>(ns.begin(), ns.end())) {
+    std::set<uint32_t> all(ns.begin(), ns.end());
+    for (uint32_t n : ns) { for (uint32_t a : tree.Lineage(n)) { all.insert(a); } }  //thinking of a poodle is thinking of a dog: leaves go first
+    for (uint32_t n : all) {
       if (!FromPage(n)) { continue; }
       Known1& h = HeardOf(n);
       const double gap = world.now - h.at;
@@ -7421,6 +7467,12 @@ struct Tai {
   /* Time passes without anything said (World.h FORGETTING): n moments, in which what isn't important or used fades;
      what fell under recall is forgotten (its episode; what it taught stays) */
   void Pass(int n) { world.Pass(n); FadeThoughts(); FadeWords(); }
+  //What it makes of kinds by the ones it met (World.h CONJECTURES): I think all swans are white, but definitely most swans are white.
+  std::vector<std::string> Conjectures() {
+    std::vector<std::string> out;
+    for (const auto& [k, claim] : world.Conjectured()) { out.push_back(SayTerm(world.SayGuess(k, claim, world.Suspects(k, claim)))); }
+    return out;
+  }
   /* What it was told as whole accounts (World.h ACCOUNTS), a line each: who told it, whether it was so, what in it goes against what's known,
      and what it says of kinds that nothing else does:
        You told a story: made up. Against what is known: The pig talked. Its word only: Foxes eat hens. */
@@ -7432,7 +7484,7 @@ struct Tai {
       if (world.lines[l].same >= 0 || (!l && odd.empty())) { continue; }
       const uint32_t by = world.TellerOf(l), title = world.Title(l);
       const int c = world.lines[l].claim;
-      std::string s = !l ? "Told as true: doubted." : (by ? Unend(SayTerm(MkApp(MkTag("PAST"), {MkApp(World::W(CORE(telling)), {by == SPEAKER ? World::W(CORE(you)) : world.ents[by].name ? world.ents[by].name : World::W(CORE(someone)), MkApp(World::W(CORE(a)), {World::W(CORE(story))})})}))) : "A story") + (title ? " (" + Unend(SayTerm(title)) + ")" : "") + (c < 0 ? ": made up." : c > 0 ? ": true." : ": not known if it is true.");
+      std::string s = !l ? "Told as true: doubted." : (by ? Unend(SayTerm(MkApp(MkTag("PAST"), {MkApp(World::W(CORE(telling)), {by == SPEAKER ? World::W(CORE(you)) : world.ents[by].name ? world.ents[by].name : World::W(CORE(someone)), MkApp(World::W(CORE(a)), {World::W(CORE(story))})})}))) : "A story") + (title ? " (" + Unend(SayTerm(title)) + ")" : "") + (c < 0 && world.lines[l].likely < 0.8f ? ": probably made up." : c < 0 ? ": made up." : c > 0 ? ": true." : ": not known if it is true.");
       if (!odd.empty()) { s += " Against what is known:"; for (uint32_t t : odd) { s += " " + say(t); } }
       if (world.LikePeople(l)) { s += " The animals are like people."; }
       if (!says.empty()) { s += " Its word only:"; for (uint32_t t : says) { s += " " + say(t); } }
@@ -8031,7 +8083,7 @@ struct Tai {
       //if (std::string a = SelfAnswer(s); !a.empty()) { return Thinks(a, 0); }  //easy: no one need be asked
       if (!world.hard.contains(qs[i])) { if (std::string a = SelfAnswer(s); !a.empty()) { return Thinks(a, 0); } }  //easy: no one need be asked (a guess isn't easy)
       //if (world.Worth("ask " + s, ws[i])) { asking.push_back(s); return Tells(s, qs[i], ROOTS[0]); }
-      if (world.Worth("ask " + s, ws[i])) { asking.push_back(s); world.AskedBase(qs[i]); return Tells(SayAsked(qs[i]), qs[i], ROOTS[0]); }  //could you tell me ...? (SPEECH ACTS)
+      if (world.Worth("ask " + s, ws[i])) { asking.push_back(s); world.AskedBase(qs[i]); world.AskedAll(qs[i]); return Tells(SayAsked(qs[i]), qs[i], ROOTS[0]); }  //could you tell me ...? (SPEECH ACTS)
       return Thinks(s, qs[i]);  //wondered, not asked: not worth their while
     }
     if (!talkedOf.empty() && askedOf.empty() && learned.contains(talkedOf) && learned[talkedOf].lessons.size() >= ASK_FROM && world.Worth("ask how to say it in " + talkedOf, LANG_W)) {  //a language being learned (TAUGHT IN WORDS)

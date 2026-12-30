@@ -301,6 +301,7 @@ struct Speaker {
     if (!x.s) {
       if (x.v == SYM_GAP) { return ""; }  //a missing word stays unsaid: I want to
       std::string w = syms.Name(x.v);
+      if (IsMention(w)) { return MENTION_L + MentionedIn(w) + MENTION_R; }  //(Lexicon.h MENTIONED WORDS)
       if (w.starts_with("=") && w.size() > 1) { return w.substr(1); }  //a construction's own word (CONSTRUCTIONS)
       Unstar(w);  //zorp* (unknown), fly** (known, in a role the tree doesn't give it)
       return w;
