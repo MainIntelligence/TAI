@@ -182,7 +182,7 @@ Each ends with the whole suite passing and its own tests.
 5. **Folding and unfolding (done 2026-12-29).** Things, events and people, names too. The table's last row, and stories recounted after a long time.
 6. **Accounts (done 2026-12-29; departures widened with stage 7: ages, sizes, how long, in what).** Teller and claim on every world, departures, what flows out. "Do wolves eat pigs?" after Mary said so: "Mary says so."
 7. **Conjectures (done 2026-12-29; who told of the ones isn't weighed).**
-8. **Words as ones, and what's sent.** "Dog" is one of the words, with its spelling, sound and language; a word's meanings stay as they are. Before
+8. **Words as ones, and what's sent (done 2026-12-30; asking is by the command line and the API, not yet in conversation).** "Dog" is one of the words, with its spelling, sound and language; a word's meanings stay as they are. Before
    speech, which needs words to have sounds. Lessons take along the ones they rest on.
 
 ## Risks

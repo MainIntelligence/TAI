@@ -1971,4 +1971,12 @@ DONE 2026-12-29 PRECURSORS (World.h PAIRS, Tai::WillSay, ./tai -will-say, test m
   what someone says when something happens or back to what's said (for hearing speech)
 - [x] how do fairy tales begin? what will Mary say? what does Mary say when the dog barks? when it rains, the road is wet: is the road wet?
 - PROBLEM: only the one thing just before counts, not several together, and only the very same words said again
-- next: stage 8, words as ones and what's sent
+- [x] stage 8, words as ones and what's sent: below
+DONE 2026-12-30 stage 8: WORDS AS ONES (World.h, Words.h, TAI.h WordsSpoken, ./tai -about-word): a word spoken of is one of the words; spelling, letters, kind, forms,
+  language, opposite, rhyme (from its page), meaning; "dog" is a short word is of the word, and a zorp told to mean a small dog is one
+DONE 2026-12-30 WHAT'S SENT (TAI.h, Lesson.h, ./tai -pack-about KIND -to WHO -may NAME): a lesson takes along the ones it rests on (know-one); whoever is known only from
+  talk stays, is sent as someone / a dog, or asked about. Before this, a packed lesson sent people's names, and what the user said word for word (the prop told): both fixed
+- PROBLEM: it asks what may be sent by the API and the command line only: nothing is sent in conversation yet
+- PROBLEM: two statements about the same someone don't say so once sent
+- PROBLEM: no way to compare words by length, nor say sounds like; common words' sounds need the network; a language learned from lessons isn't one it names words of
+- next: the design for speech

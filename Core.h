@@ -110,6 +110,14 @@
   X(language, "language", "") \
   X(last, "last", "") \
   X(nounword, "nounword", "") \
+  X(adverbword, "adverbword", "") \
+  X(pronounword, "pronounword", "") \
+  X(conjunctionword, "conjunctionword", "") \
+  X(opposite, "opposite", "") \
+  X(synonym, "synonym", "") \
+  X(letter, "letter", "") \
+  X(spelling, "spelling", "") \
+  X(rhyming, "rhyming", "") \
   X(object, "object", "") \
   X(past, "past", "") \
   X(plural, "plural", "") \

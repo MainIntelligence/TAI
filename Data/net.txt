@@ -158,6 +158,12 @@ hear John saw a glorp. | arrive | world => John saw a glorp.
 hear stay offline. | hear John saw a glorp. | hear did John see a tool? => I do not know.
 hear how do you pronounce wug? => I will look it up.
 hear how do you pronounce wug? | arrive => /wʌɡ/
+//what's asked of how words sound waits for their pages (World.h WORDS AS ONES)
+hear does wug rhyme with bug? => I will look it up.
+hear does wug rhyme with wug? => No, “wug” does not rhyme with “wug”.
+hear what does wug mean? => I do not know yet. I will look it up.
+hear what does wug mean? | arrive => “wug” means a bird.
+hear does wug rhyme with florp? | arrive => I do not know.
 
 //Taken back: as if never known, and not used again
 hear John saw a glorp. | arrive | back Wiktionary:glorp | isa glorp => nothing

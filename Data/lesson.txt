@@ -45,6 +45,17 @@ refused: | {bird}{wug}of "wug", "link wug %1..1". => line 7: wug can't be told o
 refused: | {bird}{wug}of "wug", "property size 1kg". => line 7: wug: size 1kg isn't within what it inherits (size 5cm..20cm..1.5m)
 refused: | => there's nothing in it
 
+//One in particular (TAI.h WHAT'S SENT): met there, or the one it knows of already
+let being = concept "being" under "action", "".¶concept "city" under "thing", "thing".¶concept "determiner" under "concept", "".¶concept "a" under "determiner", "determiner".¶
+taken: | {bird}{fly}{being}one "Paris" under "city", "Paris", "".¶tell "$PRESENT(being(Paris, a(city)))". | what is Paris? => A city.
+taken: Paris is a city. | {bird}{fly}{being}one "Paris" under "city", "Paris", "".¶tell "$PRESENT(flying(Paris))". | does Paris fly? => Yes, Paris flies.
+refused: | {bird}one "Rex" under "bird", "@1", "". => line 6: "@1" can't be a name
+refused: | {bird}one "Rex" under "bird", "", "". => line 6: nothing says which Rex is
+refused: | {bird}one "Rex" under "bird", "Rex", "Mary". => line 6: it doesn't say what Mary is
+refused: | {bird}one "Rex" under "bird", "Rex", "".¶concept "wug" under "Rex", "thing". => line 7: Rex is one in particular: nothing is under it
+refused: | {bird}{wug}one "Rex" under "bird", "Rex", "".¶of "wug", "topic Rex". => line 8: a concept can't rest on one in particular
+back: | {bird}one "Rex" under "bird", "Rex", "". | the cat ran. what is Rex? => I do not know.
+
 //Against what's held: by who's surer
 refused: | {bird}{not}concept "action" under "concept", "".¶concept "being" under "action", "".¶concept "determiner" under "concept", "".¶concept "a" under "determiner", "determiner".¶tell "$PRESENT(not(being(a(bird), a(animal))))". => it says what I hold more surely isn't so: A bird is not an animal.
 against: birds do not fly. | {bird}{fly}tell "$PRESENT(flying($PLURAL(bird)))". => Birds fly.

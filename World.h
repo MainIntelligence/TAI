@@ -7,6 +7,7 @@
 #include "Speak.h"
 #include "Persona.h"
 #include "Source.h"
+#include "Words.h"
 
 /******************** SITUATION MODEL ***********************/
 /* What the mind holds about the world it has been told of: particular things (referents) and what is true of them
@@ -1710,6 +1711,7 @@ struct World {
     if (uint32_t n = x.k == TK::App && Arity(t) == 1 ? NodeOf(Head(t)) : 0; n && tree.Is(n, CORE(titled)) && IsName(Arg(t, 1))) { return ResolveTitled(t, n); }  //Mr Smith: Smith, a man (GENDER)
     if (x.k == TK::Sym) {
       if (IsName(t)) { return Ref(Named(t)); }
+      if (IsOneWord(t)) { return asking && !Latest([&](const Entity& e) { return e.name == t; }) ? t : Ref(WordHere(t)); }  //“dog”: the word (WORDS AS ONES)
       if (!asking && !pred && lex.InRole("pointing-one", Lower(std::string(Name(t))))) { pointedTo = LastTold(); return t; }  //this scared the pigs
       uint32_t n = NodeOf(t);
       if (n && IsPronoun(n)) {
@@ -10494,6 +10496,7 @@ struct World {
     if (h != "QUESTION" && (Reply(t, BeginQ(t)) || Reply(t, SayQ(t)))) { return true; }  //how do fairy tales begin? what does Mary say when the dog barks? (PRECURSORS)
     if (IsApp(t, 1) && NodeOf(Head(t)) == CORE(how) && Reply(t, LikeQ(t))) { return true; }  //how are dogs like wolves? (ALIKE)
     if (ThinkingQ(t) && musing) { replies.push_back({t, Quoted(musing())}); return true; }  //what are you thinking about?
+    if (Reply(t, WordQ(t))) { return true; }  //how do you spell dog? what rhymes with cat? (WORDS AS ONES)
     if (uint32_t who = TurnedOut(t)) {  //how did the wolf turn out? (PREDICTION)
       uint32_t r = Predict(who);
       ReplyOr(t, r);
@@ -10811,6 +10814,7 @@ struct World {
       t = less;
       for (uint32_t x : more) { AbsorbClause(x); }
     }
+    t = ToldWord(t);  //zorp means a small dog (WORDS AS ONES)
     t = NoObject(t);  //Pingu has no wings: doesn't have wings
     t = Impersonal(t);  //it rains: it is raining
     if (const uint32_t l = Leveled(t); l != t && Generic(l)) { t = l; }  //bats often sleep in caves => many bats do
@@ -16244,6 +16248,323 @@ struct World {
     }
     if (wh) { return Present(MkApp(W(CORE(not_)), {MkApp(W(CORE(remembering)), {W(CORE(me)), t})})); }
     return SayYes(Said1(in));
+  }
+
+  /******************** WORDS AS ONES ***********************/
+  /* A word spoken of ("dog", Lexicon.h MENTIONED WORDS) is one of the words, met as anyone is: what's told of it is a fact of it ("dog" is
+     short; I like the word dog). What's so of it anyway is never kept, so there's one home for it: how it's written (Words.h), its sound and
+     class (its page), its languages and what it means (its senses in the tree). WordSo judges one claim about a word by those, and a question
+     puts words in the claim's place, as QUESTIONS OF ONES does: teach WordSo a new way something is so of a word, not each question */
+  static inline std::function<const Entry*(const std::string&)> entry;  //what's kept of a word, nullptr: nothing (never asks for it)
+  static constexpr size_t WORDS_MOST = 5;  //words named in an answer, at most
+  static bool IsOneWord(uint32_t t) { return T(t).k == TK::Sym && IsMention(std::string(Name(t))) && !MentionedIn(std::string(Name(t))).contains(' '); }
+  uint32_t WordHere(uint32_t t) {
+    if (const uint32_t of = Latest([&](const Entity& e) { return e.name == t; })) { return Mention(of); }
+    Entity& e = New();
+    e.name = t;
+    e.SetKind(CORE(word));
+    return e.id;
+  }
+  std::string WordOf(uint32_t t) const {  //the word t speaks of, "" if it's none
+    if (const uint32_t id = t ? RefId(t) : 0; id && id < ents.size()) { t = ents[id].name; }
+    return t && IsOneWord(t) ? MentionedIn(std::string(Name(t))) : "";
+  }
+  static uint32_t WordNamed(const std::string& w) { return MkTag(MentionOf(w)); }
+
+  //A clause about words, taken apart: rhyme(“cat”) with “hat”, asked, denied
+  struct WordClaim { uint32_t verb = 0, a = 0, b = 0, prep = 0, with = 0; bool neg = false, asks = false, how = false; };
+  static WordClaim Claimed(uint32_t t) {
+    WordClaim w;
+    while (IsApp(t)) {
+      const uint32_t h = Head(t), n = NodeOf(h);
+      if (IsApp(t, 1) && (HeadIs(t, "QUESTION") || Tense(t) || n == CORE(how) || n == CORE(not_))) {
+        w.asks |= HeadIs(t, "QUESTION");
+        w.how |= n == CORE(how);
+        w.neg ^= n == CORE(not_);
+        t = Arg(t, 1);
+      } else if (IsApp(t, 2) && BranchNodeOf(h) == CORE(preposition) && !w.prep) { w.prep = n; w.with = Arg(t, 2); t = Arg(t, 1); }
+      else if (IsVerb(h)) { w.verb = n; w.a = Arity(t) ? Arg(t, 1) : 0; w.b = Arity(t) > 1 ? Arg(t, 2) : 0; return w; }
+      else { break; }
+    }
+    return WordClaim();
+  }
+  //What a noun phrase wants of a word: the French word for, a noun, the plural of
+  struct WordKind { uint32_t kind = 0, of = 0, like = 0; std::string lang, name; };  //name: a language named that's none known here
+  static WordKind WordKindOf(uint32_t t) {
+    WordKind k;
+    if (IsApp(t, 2) && (NodeOf(Head(t)) == CORE(of) || NodeOf(Head(t)) == CORE(for_))) { k.of = Arg(t, 2); t = Arg(t, 1); }
+    if (IsApp(t, 2) && HeadIs(t, "POSSESSIVE")) { k.of = Arg(t, 1); t = Arg(t, 2); }  //the opposite of big, in normal form
+    while (IsApp(t, 1)) {
+      const std::string l = NodeOf(Head(t)) ? "" : std::string(Name(Head(t)));
+      if (!l.empty() && std::isupper((unsigned char)l[0]) && l.ends_with("*")) { k.lang = WordFacts::Tongue(l); if (k.lang.empty()) { k.name = l; } }
+      else if (BranchNodeOf(Head(t)) == CORE(adjective) || !l.empty()) { k.like = Head(t); }  //a short word: only what's told says
+      t = Arg(t, 1);
+    }
+    k.kind = NodeOf(t);
+    return k;
+  }
+  static bool OfWords(uint32_t kind) { return kind && (tree.Is(kind, CORE(word)) || kind == CORE(letter)); }
+
+  /* Its class, by the tree and by its page: 1 is, 0 isn't, -1 not known. Dogs is a plural by how it's formed */
+  static std::vector<std::pair<uint32_t, uint32_t>> Classes() {  //a class's name, and the concepts whose words are of it
+    return {{CORE(nounword), CORE(noun)}, {CORE(verb), CORE(action)}, {CORE(adjectiveword), CORE(adjective)}, {CORE(adverbword), CORE(adverb)}, {CORE(prepositionword), CORE(preposition)},
+            {CORE(pronounword), CORE(pronoun)}, {CORE(conjunctionword), CORE(conjunction)}};
+  }
+  static std::vector<std::pair<uint32_t, const char*>> FormsNamed() { return {{CORE(plural), "PLURAL"}, {CORE(past), "PAST"}, {CORE(present), "PRESENT"}}; }
+  static std::vector<uint32_t> ClassesOf(const std::string& w) {  //the names of its classes, the likeliest first
+    std::vector<uint32_t> out;
+    if (language == 0 && std::ranges::any_of(tree.WordSenses(Lower(w), 0), [](uint32_t s) { return tree.senses[s].node == CORE(a) || tree.senses[s].node == CORE(the); })) { out.push_back(CORE(article)); }
+    const auto add = [&](uint32_t branch) { for (const auto& [name, b] : Classes()) { if (b == branch) { AddNew(out, name); } } };
+    for (const Analysis& a : lex.Analyze(Lower(w))) { for (uint32_t s : tree.WordSenses(a.lemma, language)) { if (a.lemma == Lower(w) || !a.tags.empty() || a.swap) { add(tree.BranchNode(tree.senses[s].node)); } } }
+    if (const Entry* e = entry ? entry(Lower(w)) : nullptr) {
+      for (const Meant& m : e->means) { if (m.lang != tree.langs[language]) { continue; } for (const auto& [name, b] : Classes()) { if (m.part == tree.Spell(tree.WordFor(name, 0))) { AddNew(out, name); } } }
+    }
+    return out;
+  }
+  static bool HasFormTag(const std::string& w, const std::string& form) {
+    return std::ranges::any_of(lex.Analyze(Lower(w)), [&](const Analysis& a) { return a.lemma != Lower(w) && !tree.WordSenses(a.lemma, language).empty() && std::ranges::any_of(a.tags, [&](uint32_t g) { return Name(g) == form; }); });
+  }
+  static std::vector<std::string> Tongues(const std::string& w) {  //the languages it's a word of, by their codes
+    std::vector<std::string> out;
+    for (uint32_t s : tree.SensesOf(Lower(w))) { if (tree.IsWord(s)) { AddNew(out, tree.langs[tree.senses[s].lang]); } }
+    if (const Entry* e = entry ? entry(Lower(w)) : nullptr) { for (const Meant& m : e->means) { AddNew(out, m.lang); } }
+    if (out.empty() && lex.KnownForm(Lower(w))) { out.push_back(tree.langs[language]); }  //dogs
+    return out;
+  }
+  static int InTongue(const std::string& w, const std::string& lang) {
+    const std::vector<std::string> ls = Tongues(w);
+    if (IsIn(lang, ls)) { return 1; }
+    const int lg = tree.LangOf(lang);
+    if (lg < 0) { return -1; }
+    for (uint32_t s : tree.SensesOf(Lower(w))) { if (tree.IsWord(s) && tree.WordFor(tree.senses[s].node, lg)) { return 0; } }  //dog: the French for it is chien
+    return -1;
+  }
+  //The words that are the kind of one asked for of w: its opposite, its plural, another word for it, the French one
+  static std::vector<std::string> WordsFor(const WordKind& k, const std::string& w) {
+    std::vector<std::string> out;
+    const std::string low = Lower(w);
+    const auto put = [&](uint32_t s) { if (s && Lower(tree.Spell(s)) != low) { AddNew(out, tree.Spell(s)); } };
+    const int lg = k.lang.empty() ? language : tree.LangOf(k.lang);
+    if (lg < 0 || !k.name.empty()) { return out; }
+    std::vector<uint32_t> ns;
+    for (const std::string& l : tree.langs) { if (const int g = tree.LangOf(l); g == language || tree.WordSenses(low, language).empty()) { for (uint32_t s : tree.WordSenses(low, g)) { AddNew(ns, tree.senses[s].node); } } }
+    for (const auto& [name, form] : FormsNamed()) {
+      if (k.kind != name) { continue; }
+      const uint32_t cls = name == CORE(plural) ? CORE(nounword) : CORE(verb);
+      if (IsIn(cls, ClassesOf(low))) { out.push_back(lex.FormOf(low, form)); }
+      return out;
+    }
+    if (k.kind == CORE(singular) || k.kind == CORE(infinitive)) { for (const Analysis& a : lex.Analyze(low)) { if (a.lemma != low && !tree.WordSenses(a.lemma, language).empty()) { AddNew(out, a.lemma); } } return out; }
+    const Entry* e = entry ? entry(low) : nullptr;
+    const auto page = [&](const std::vector<std::string> Meant::* of) {  //what its page lists beside its first meaning that lists any, those known here
+      if (!e) { return; }
+      for (const Meant& m : e->means) { if (m.lang != tree.langs[language] || (m.*of).empty()) { continue; } for (const std::string& x : m.*of) { if (x != low && !tree.WordSenses(x, language).empty()) { AddNew(out, x); } } if (!out.empty()) { return; } }
+    };
+    if (k.kind == CORE(opposite)) {
+      std::vector<uint32_t> same, other;
+      for (uint32_t n : ns) { if (tree.BranchNode(n) == CORE(noun)) { continue; } for (uint32_t m = 1; m < tree.nodes.size(); m++) { if (m != n && tree.nodes[m].live && tree.BranchNode(m) == tree.BranchNode(n) && Opposed(n, m)) { (tree.nodes[m].parent == tree.nodes[n].parent ? same : other).push_back(tree.WordFor(m, lg)); } } }
+      for (uint32_t s : same.empty() ? other : same) { put(s); }  //small, on big's own scale, before young
+      if (!out.empty()) { return out; }
+      page(&Meant::against);
+      return out;
+    }
+    if (k.kind != CORE(synonym) && k.kind != CORE(word)) { return out; }
+    for (uint32_t n : ns) {
+      std::vector<uint32_t> ss = tree.nodes[n].syns;
+      ss.insert(ss.begin(), tree.nodes[n].name);
+      for (uint32_t s : ss) { if (tree.senses[s].live && tree.IsWord(s) && tree.senses[s].lang == lg) { put(s); } }
+    }
+    if (lg == language && out.empty()) { page(&Meant::alike); }
+    return out;
+  }
+  //Is what's claimed of a word so? 1, 0, -1: nothing here tells
+  int WordSo(const WordClaim& c) const {
+    const std::string a = WordOf(c.a), b = WordOf(c.b), with = WordOf(c.with);
+    if (a.empty()) { return -1; }
+    if (c.verb == CORE(rhyming) && c.prep == CORE(with) && !with.empty()) { return Lower(a) == Lower(with) ? 0 : entry ? WordFacts::Rhyme(SoundsOf(a), SoundsOf(with)) : -1; }
+    if ((c.verb == CORE(starting) || c.verb == CORE(ending)) && !with.empty()) { return c.verb == CORE(starting) ? Lower(a).starts_with(Lower(with)) : Lower(a).ends_with(Lower(with)); }
+    if (c.verb == CORE(having) && c.b && IsApp(c.b, 1)) {
+      const int n = LettersAsked(a, c.b);
+      const std::string want(Name(Head(c.b)));
+      if (n < 0) { return -1; }
+      if (Definiteness(Head(c.b)) == 'i') { return n > 0; }
+      const uint32_t num = NumberOf1(Head(c.b));
+      return num ? n == (int)num : -1;
+    }
+    if (c.verb == CORE(meaning) && c.b) { return MeansSo(a, c.b); }
+    if (c.verb != CORE(being) || !c.b) { return -1; }
+    if (IsApp(c.b, 1) && NodeOf(Head(c.b)) == CORE(in)) { const std::string l = NodeOf(Arg(c.b, 1)) ? "" : WordFacts::Tongue(std::string(Name(Arg(c.b, 1)))); return l.empty() ? -1 : InTongue(a, l); }
+    const WordKind k = WordKindOf(c.b);
+    if (!OfWords(k.kind) || !k.name.empty() || k.like) { return -1; }
+    if (k.of) {
+      const std::string of = WordOf(k.of);
+      const std::vector<std::string> ws = of.empty() ? std::vector<std::string>{} : WordsFor(k, of);
+      if (std::ranges::any_of(ws, [&](const std::string& x) { return Lower(x) == Lower(a); })) { return 1; }
+      if (k.kind == CORE(opposite) && OppositeWords(a, of)) { return 1; }
+      return ws.empty() ? -1 : 0;
+    }
+    if (!k.lang.empty()) { const int in = InTongue(a, k.lang); if (in != 1 || k.kind == CORE(word)) { return in; } }
+    if (k.kind == CORE(word)) { return lex.KnownForm(Lower(a)) || !Tongues(a).empty() ? 1 : -1; }
+    if (k.kind == CORE(letter) || k.kind == CORE(vowel) || k.kind == CORE(consonant)) { return WordFacts::Letters(a).size() == 1 && (k.kind == CORE(letter) || WordFacts::Vowel(a) == (k.kind == CORE(vowel))); }
+    for (const auto& [name, form] : FormsNamed()) { if (k.kind == name) { return HasFormTag(a, form); } }
+    const std::vector<uint32_t> cs = ClassesOf(a);
+    if (k.kind != CORE(article) && std::ranges::none_of(Classes(), [&](const auto& x) { return x.first == k.kind; })) { return -1; }
+    return IsIn(k.kind, cs) ? 1 : cs.empty() ? -1 : 0;
+  }
+  static bool OppositeWords(const std::string& a, const std::string& b) {
+    for (uint32_t x : tree.WordSenses(Lower(a), language)) { for (uint32_t y : tree.WordSenses(Lower(b), language)) { if (Opposites(tree.senses[x].node, tree.senses[y].node)) { return true; } } }
+    return false;
+  }
+  static std::vector<Sounded> SoundsOf(const std::string& w) {
+    std::vector<Sounded> out;
+    if (const Entry* e = entry ? entry(Lower(w)) : nullptr) { std::ranges::copy_if(e->sounds, std::back_inserter(out), [](const Sounded& s) { return s.lang == tree.langs[language]; }); }
+    return out;
+  }
+  static uint32_t NounIn(uint32_t t) { while (IsApp(t, 1)) { t = Arg(t, 1); } return t; }
+  static int LettersAsked(const std::string& w, uint32_t phrase) {  //how many letters, vowels or consonants it has; -1: something else is asked of
+    const uint32_t n = NodeOf(NounIn(phrase));
+    if (n != CORE(letter) && n != CORE(vowel) && n != CORE(consonant)) { return -1; }
+    const std::vector<std::string> ls = WordFacts::Letters(w);
+    return n == CORE(letter) ? ls.size() : std::ranges::count_if(ls, [&](const std::string& l) { return WordFacts::Vowel(l) == (n == CORE(vowel)); });
+  }
+  static uint32_t NumberOf1(uint32_t h) { const std::string n(Name(h)), w = NodeOf(h) ? tree.Name(NodeOf(h)) : n; return !w.empty() && std::isdigit((unsigned char)w[0]) ? std::strtoul(w.c_str(), nullptr, 10) : CountOf(h); }
+  static int MeansSo(const std::string& w, uint32_t what) {  //does bat mean an animal?
+    const uint32_t k = NodeOf(KindWord(what));
+    if (!k) { return -1; }
+    const std::vector<uint32_t> ss = tree.WordSenses(Lower(w), language);
+    if (std::ranges::any_of(ss, [&](uint32_t s) { return tree.Is(tree.senses[s].node, k); })) { return 1; }
+    return ss.empty() ? -1 : 0;
+  }
+  //What it means, each of its meanings by what it's a kind of, or by what it's not
+  static std::vector<uint32_t> Meanings1(const std::string& w) {
+    std::vector<uint32_t> out;
+    for (uint32_t s : tree.WordSenses(Lower(w), language)) {
+      const uint32_t n = tree.senses[s].node, b = tree.BranchNode(n);
+      uint32_t up = tree.nodes[n].parent;
+      while (up && b != CORE(adjective) && !tree.WordFor(up, language)) { up = tree.nodes[up].parent; }
+      if (!up) { continue; }
+      if (b == CORE(noun)) {
+        uint32_t as = W(up);
+        const std::vector<uint32_t> qs = DefinedBy(n);
+        for (size_t i = qs.size(); i-- > 0;) { as = MkApp(W(qs[i]), {as}); }  //a small dog
+        AddNew(out, IsStuff(up) ? as : qs.empty() ? AKind(up) : MkApp(W(CORE(a)), {as}));
+      }
+      else if (b == CORE(action) && up != CORE(action)) { AddNew(out, MkApp(MkTag("GERUND"), {MkApp(W(up), {MkTag("_")})})); }
+      else if (b == CORE(adjective)) { for (uint32_t m = 1; m < tree.nodes.size(); m++) { if (m != n && tree.nodes[m].live && IsAdjective(m) && Opposed(n, m) && tree.WordFor(m, language)) { AddNew(out, MkApp(W(CORE(not_)), {W(m)})); break; } } }
+      if (out.size() >= WORDS_MOST) { break; }
+    }
+    return out;
+  }
+  static uint32_t ListOf(const std::vector<uint32_t>& ts, uint32_t how) { return ts.empty() ? 0 : ts.size() == 1 ? ts[0] : MkApp(W(how), ts); }
+  static uint32_t WordList(std::vector<std::string> ws) {
+    if (ws.size() > WORDS_MOST) { ws.resize(WORDS_MOST); }
+    std::vector<uint32_t> ts;
+    for (const std::string& w : ws) { ts.push_back(WordNamed(w)); }
+    return ListOf(ts, CORE(and_));
+  }
+  //Asked of a word: its answer, 0 if that isn't what t asks (or only what was told of it can say: QUESTIONS OF ONES)
+  uint32_t WordQ(uint32_t t) const {
+    const WordClaim c = Claimed(t);
+    if (!c.asks || !c.a) { return 0; }
+    const std::string b = WordOf(c.b), with = WordOf(c.with);
+    if (c.how) {
+      if (c.verb == CORE(spelling) && !b.empty()) { return Quoted(WordFacts::Spelt(b) + "."); }
+      if (c.verb != CORE(saying)) { return 0; }
+      return SaidIn(c.b);
+    }
+    const uint32_t wa = AsksFor(c.a), wb = c.b ? AsksFor(c.b) : 0;
+    if (const std::string a = WordOf(c.a); !a.empty()) {
+      if (c.verb == CORE(meaning) && c.b && IsWhat(c.b)) {
+        uint32_t np = 0;
+        std::vector<uint32_t> qs;
+        for (const Fact& f : facts) {  //a small dog, told as a dog, and small
+          const uint32_t x = f.generic && f.Heard() && f.sure.Believed() ? ToldMeaning(a, f.term) : 0;
+          if (x && IsApp(x) && !np) { np = x; } else if (x && !IsApp(x) && IsAdjective(NodeOf(x))) { qs.push_back(x); }
+        }
+        if (IsApp(np, 1)) {
+          uint32_t in = Arg(np, 1);
+          for (size_t i = qs.size(); i-- > 0;) { in = MkApp(qs[i], {in}); }
+          return Present(MkApp(W(CORE(meaning)), {WordNamed(a), MkApp(Head(np), {in})}));
+        }
+        const uint32_t m = ListOf(Meanings1(a), CORE(or_));
+        return m ? Present(MkApp(W(CORE(meaning)), {WordNamed(a), m})) : DontKnow();
+      }
+      if (c.verb == CORE(having) && c.b && IsApp(c.b, 1) && NodeOf(Head(c.b)) == CORE(how_many)) { const int n = LettersAsked(a, c.b); return n < 0 ? 0 : MkApp(MkTag(std::to_string(n)), {n == 1 ? NounIn(c.b) : MkApp(MkTag("PLURAL"), {NounIn(c.b)})}); }
+      if (c.verb == CORE(being) && c.b && IsApp(c.b, 1) && NodeOf(Head(c.b)) == CORE(in) && wb && NodeOf(NounIn(c.b)) == CORE(language)) { return TonguesSaid(a); }  //what language is it in?
+      if (c.verb == CORE(being) && c.b && IsApp(c.b, 1) && wb && NodeOf(Arg(c.b, 1)) == CORE(word)) {  //what kind of word is it?
+        std::vector<uint32_t> ks;
+        for (uint32_t k : ClassesOf(a)) { ks.push_back(AKind(k)); }
+        return ks.empty() ? DontKnow() : ListOf(ks, CORE(and_));
+      }
+      if (wb || HasWh(t)) { return 0; }
+      const int so = WordSo(c);
+      if (so < 0) { return 0; }
+      WordClaim p = c;
+      p.asks = false;
+      return YesOrNo(so, c.neg, ClaimSaid(p));
+    }
+    if (c.verb == CORE(being) && c.b && IsWhat(c.b)) {  //what is the opposite of big? what is dog in French?
+      const WordKind k = WordKindOf(c.a);
+      if (IsApp(c.a, 2) && NodeOf(Head(c.a)) == CORE(in)) { return SaidIn(c.a); }
+      const std::string of = k.of ? WordOf(k.of) : "";
+      if (of.empty() || !OfWords(k.kind)) { return 0; }
+      const uint32_t ws = WordList(WordsFor(k, of));
+      return ws ? ws : DontKnow();
+    }
+    if (!wa || c.neg || (!IsWhat(c.a) && !(IsApp(c.a, 1) && OfWords(NodeOf(NounIn(c.a)))))) { return 0; }
+    if (with.empty() && b.empty()) { return 0; }
+    std::vector<std::string> found;  //which words rhyme with cat? those known here
+    for (const std::string& w : Vocabulary()) {
+      WordClaim one = c;
+      one.a = WordNamed(w);
+      if (found.size() < WORDS_MOST && WordSo(one) == 1) { found.push_back(w); }
+    }
+    return found.empty() ? DontKnow() : WordList(found);
+  }
+  static std::vector<std::string> Vocabulary() {
+    std::vector<std::string> out;
+    std::set<std::string> had;
+    for (uint32_t s = 1; s < tree.senses.size(); s++) {
+      if (!tree.senses[s].live || tree.senses[s].lang != language || !tree.IsWord(s)) { continue; }
+      const std::string w = tree.Spell(s);
+      if (w.size() > 1 && std::ranges::all_of(w, [](unsigned char ch) { return std::islower(ch) || ch > 127; }) && had.insert(w).second) { out.push_back(w); }
+    }
+    return out;
+  }
+  uint32_t SaidIn(uint32_t t) const {  //“dog” in French: chien
+    if (!IsApp(t, 2) || NodeOf(Head(t)) != CORE(in) || WordOf(Arg(t, 1)).empty() || NodeOf(Arg(t, 2))) { return 0; }
+    WordKind k;
+    k.kind = CORE(word);
+    k.lang = WordFacts::Tongue(std::string(Name(Arg(t, 2))));
+    const uint32_t ws = k.lang.empty() ? 0 : WordList(WordsFor(k, WordOf(Arg(t, 1))));
+    return ws ? ws : DontKnow();
+  }
+  static uint32_t TonguesSaid(const std::string& w) {
+    std::vector<uint32_t> ts;
+    for (const std::string& l : Tongues(w)) { if (const std::string n = WordFacts::TongueName(l); !n.empty()) { ts.push_back(MkTag(n + "*")); } }
+    return ts.empty() ? DontKnow() : ListOf(ts, CORE(and_));
+  }
+  static uint32_t ClaimSaid(const WordClaim& c) {
+    std::vector<uint32_t> as = {c.a};
+    if (c.b) { as.push_back(c.b); }
+    const uint32_t v = MkApp(W(c.verb), as);
+    return Present(c.prep ? MkApp(W(c.prep), {v, c.with}) : v);
+  }
+  //zorp means a small dog: a zorp is a small dog. What such a fact f says w is, 0 if it's no such one
+  static uint32_t ToldMeaning(const std::string& w, uint32_t f) {
+    const uint32_t c = Untensed(f), k = IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) ? KindWord(Arg(c, 1)) : 0;
+    if (!k || HeadIs(f, "PAST")) { return 0; }
+    std::string s = NodeOf(k) ? tree.Name(NodeOf(k)) : std::string(Name(k));
+    Unstar(s);
+    return s == w ? Arg(c, 2) : 0;
+  }
+  uint32_t ToldWord(uint32_t t) const {  //as what's meant; t if it tells no word's meaning
+    const uint32_t c = HeadIs(t, "PRESENT") ? Arg(t, 1) : 0;
+    if (!c || !IsApp(c, 2) || NodeOf(Head(c)) != CORE(meaning) || HasWh(c)) { return t; }
+    const std::string w = WordOf(Arg(c, 1));
+    if (w.empty() || !IsApp(Arg(c, 2), 1) || Definiteness(Head(Arg(c, 2))) != 'i') { return t; }
+    const std::vector<uint32_t> ss = tree.WordSenses(Lower(w), language);
+    return Present(MkApp(W(CORE(being)), {MkApp(W(CORE(a)), {ss.empty() ? MkTag(w + "*") : SenseWord(ss[0])}), Arg(c, 2)}));
   }
 
   /******************** RECOUNT ***********************/

@@ -247,6 +247,7 @@ struct Speaker {
   //Does a noun phrase end in what's said after its noun: a relative (the book she wrote) or a phrase (the dog in the house)?
   static bool Postmodified(uint32_t t) {
     Term x = T(t);
+    if (x.k == TK::Sym && IsMention(syms.Name(x.v))) { return true; }  //the opposite of “big”
     if (x.k != TK::App) { return false; }
     uint32_t h = x.args[0];
     if (x.args.size() == 3 && (IsClass(h, "relative") || BranchNode(h) == CORE(preposition))) { return true; }
