@@ -2654,6 +2654,11 @@ int main(int argc, char** argv) {
       for (const std::string& l : tai.Meanings(argv[++i])) { std::cout << l << "\n"; }
       if (i + 1 == argc) { return 0; }
     }
+    else if (a == "-takes" && i + 1 < argc) {  //-takes VERB: what it's done to and by, as its page says
+      const std::vector<std::string> ls = tai.TakesOf(argv[++i]);
+      for (const std::string& l : ls) { std::cout << l << "\n"; }
+      if (ls.empty()) { std::cout << (tai.err.empty() ? "its page doesn't say" : tai.err) << "\n"; }
+    }
     else if (a == "-why-meant" && i + 2 < argc) {  //-why-meant WORD TEXT: TEXT heard, why WORD was taken as it was: each meaning weighed
       tai.curious = true;
       const std::string w = argv[++i];

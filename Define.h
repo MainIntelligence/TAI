@@ -419,7 +419,7 @@ struct Use {
       const bool either = vs && v != CORE(being) && slot == 1 && count < 0 && tree.IsVerbConcept(v) && std::ranges::any_of(tree.senses[vs].types, [](const auto& y) { return wtypes.types[y.first].name == "action.pred"; });  //he got emotional: what he got, or how
       if (part.empty() && !either) { part = v && v == CORE(being) && slot == 1 ? "adjective" : "noun"; if (part == "noun" && count < 0) { count = 0; } }
       //(What's only wanted for its having been heard here before says nothing of what it is: climbing, by spiders)
-      if (const auto* ex = v && part == "noun" ? tree.Expect(v) : nullptr; ex && slot < (int)ex->size() && !(*ex)[slot].empty() && !(taken && IsIn(taken, (*ex)[slot]))) { wants.push_back((*ex)[slot]); firm |= tree.IsVerbConcept(v) && slot < 2 && tree.OnlyOrMost(v, slot); told |= tree.Told(v); }
+      if (const auto* ex = v && part == "noun" ? tree.Expect(v) : nullptr; ex && slot < (int)ex->size() && !(*ex)[slot].empty() && !(taken && IsIn(taken, (*ex)[slot]))) { wants.push_back((*ex)[slot]); firm |= tree.IsVerbConcept(v) && slot < 2 && (slot ? tree.Named(v, "onlyto") : tree.OnlyOrMost(v, 0));  /*what's mostly eaten is food, but a frog eats flies*/ told |= tree.Told(v); }
       if (v && part == "noun" && slot < 2 && tree.IsVerbConcept(v) && !IsIn(std::pair{v, (uint32_t)slot}, by)) { by.push_back({v, (uint32_t)slot}); }
       return;
     }

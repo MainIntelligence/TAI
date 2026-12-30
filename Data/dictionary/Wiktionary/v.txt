@@ -2,6 +2,18 @@
 noun en 0 1: plant | words: alight, alights, bordered, carolina, close, hairs, hinge, hinged, insect, insectivorous, leaves, north, north carolina, savanna, savannas, south, south carolina, stiff | same: tipitiwitchet, dionaea
 noun en 0 1: trap | words: barbed, kind, used, vietnam, vietnam war, war
 topics Carnivorous plants, Caryophyllales order plants
+= vacate
+sound en 0 /veɪˈkeɪt/ | 
+sound en 0 /ˈveɪ.keɪt/ | 
+sound en 0 /vəˈkeɪt/ | 
+verb en 0 1: move | words: choice, dwelling, either, eviction, move out, out, property | last: 2000
+verb en 0 1: leave | words: office, position
+verb en 0 1: to have court judgement; annul | words: aside, set, set aside | labels: law, transitive | last: 2000
+verb en 0 1: leave | words: area, authorities, disaster, event, natural, natural disaster, order, orders, public, public authority, result, riot, usually
+= vaccinate
+sound en 0 /ˈvæksɪneɪt/ | 
+verb en 0 1: treat (person animal) | words: disease, immunity, produce, vaccine | to: person, animal | labels: transitive | same: vaccine, vax | last: 2000
+topics Immunology
 = vagina
 sound en 0 /vəˈdʒaɪ.nə/ | 
 noun en 0 1: organ | words: birth, cervix, consisting, copulation, female, found, mammal, mammals, passage, sex, sex organ, therian, uterus, vestibule, vulval, vulval vestibule | labels: anatomy | kinds: internal genitalia, Müllerian duct, paramesonephric duct, urogenital sinus | last: 1991
@@ -33,6 +45,12 @@ adjective en 0 1: related to current topic or presented within context | words: 
 adjective en 0 1: genuine as distinguished from efficient or regular sacrament | words: - | labels: Christianity, theology
 adjective en 0 1: of formula or system; such it evaluates to true regardless of input | words: values | labels: logic
 adjective en 0 1: whose conclusion cannot be false if premises are | words: true | labels: logic, of a deductive argument | last: 2000
+= validate
+sound en 1 /ˈvæl.ɪ.deɪt/ | 
+sound en 1 /ˈvæl.ə.deɪt/ | weak vowel
+verb en 1 1: render | words: valid | labels: transitive | opposite: disprove | last: 2000
+verb en 1 1: check | words: prove, validity, verify | labels: transitive
+verb en 1 1: to have validity successfully | words: proven | labels: ergative
 = valley
 sound en 0 /ˈvæli/ | RP, GA, AU!Australia
 sound en 0 /ˈvalɪj/ | SSB
@@ -64,8 +82,8 @@ noun en 0 1: precise meaning; import
 noun en 0 1: ingredients to; specifically , | words: compound, contained, etc, gravel, ingredient, mass, metals, obtained, precious, precious metal, rock, treating, valuable | labels: in the plural
 noun en 0 1: that which one acts to gain or keep | words: objectivism | labels: objectivism
 verb en 0 1: determine; judge | words: estimate, worth | opposite: misappraise, undervalue | same: appreciate, assess, evaluate, valuate, worthen
-verb en 0 1: regard | words: highly, importance, much, place, think, upon | opposite: despise, disesteem | same: esteem, honor, look up to, respect
-verb en 0 1: hold; cherish | words: dear, hold dear | with: old | opposite: despise | same: treasure, prize
+verb en 0 1: regard | words: highly, importance, much, place, think, upon | seen to: advice | seen by: person | opposite: despise, disesteem | same: esteem, honor, look up to, respect
+verb en 0 1: hold; cherish | words: dear, hold dear | with: old | seen to: photograph | seen by: person | opposite: despise | same: treasure, prize
 topics Thinking, Ethics
 = van
 sound en 0 /væn/ | RP, GenAm
@@ -85,6 +103,9 @@ verb en 3 1: wash | words: cleanse, ore, portion, shovel, small | labels: mining
 noun en 4 1: fan or | words: contrivance, grain, sieve, such, winnow, winnowing
 noun en 4 1: wing | words: air, beaten, is | last: 1930
 topics Vehicles
+= vandalize
+sound en 0 /ˈvændəlaɪz/ | 
+verb en 0 1:  | of: vandalise
 = variety
 sound en 0 /vəˈɹaɪ.ɪ.ti/ | 
 sound en 0 /vəˈɹaɪ.ə.ti/ | GA
@@ -108,6 +129,24 @@ sound en 0 /ˈvæɹi.əs/ | GA, non-Mary-marry-merry
 sound en 0 /ˈvɛɹi.əs/ | GA, Mary-marry-merry
 determiner en 0 1:  | words: indeterminate, more, set, things
 adjective en 0 1: having broad range | words: different, elements | opposite: monotonous | last: 1922
+= vary
+sound en 0 /ˈvɛəɹi/ | RP, GA, CA
+sound en 0 /ˈvɛːɹɪj/ | SSB
+sound en 0 /ˈvæɹi/ | US, rare, hypercorrection
+sound en 0 /ˈveːɹi/ | AU
+sound en 0 /ˈveəɹi/ | non-near-square
+sound en 0 /ˈviəɹi/ | near-square
+sound en 0 /ˈveɾe/ | Scotland
+sound en 0 /ˈveɾɪ/ | Scotland
+sound en 0 /ˈveɾi/ | Scotland
+sound en 0 /ˈvɜːɹɪ/ | Lancashire, square-nurse
+verb en 0 1: change | words: parameter, similar, time | labels: transitive
+verb en 0 1: institute; modify | words: change, current, state | labels: transitive
+verb en 0 1: change | words: constant, not, parameter, similar, time | with: mood, varies | seen by: mood, function | labels: intransitive
+verb en 0 1: display | words: difference | labels: of the members of a group, intransitive | last: 1960
+verb en 0 1: to be or act different | words: usual | labels: intransitive
+verb en 0 1: to make of different kinds; to make different from; diversify; variegate | labels: transitive | last: 1873
+verb en 0 1: embellish; change; present | words: aspects, etc, fancifully, form, key, measure, new, see, variation | labels: transitive, music
 = vast
 sound en 0 /vɑːst/ | 
 sound en 0 /vast/ | Northern England, Scotland
@@ -131,9 +170,9 @@ noun en 0 2: molecule to | words: carry, dna, genetic, information, organism, us
 noun en 0 2: person | words: along, entity, legend, meme, passes, urban, urban legend | labels: sociology, epidemiology | last: 2000
 noun en 0 2: issue | words: development, growth, personality, psychosocial, recurring, stimulates | labels: psychology, epidemiology
 noun en 0 1: forces ,; which influence the trajectory of history | words: developments, e, etc, g, imperialism, phenomena, processes, systems | labels: history
-verb en 0 1: set | words: aircraft, course, particularly, point, selected, toward | last: 1994
+verb en 0 1: set | words: aircraft, course, particularly, point, selected, toward | to: aircraft | last: 1994
 verb en 0 1: redirect | words: code, entry, point | labels: computing
-verb en 0 1: spread | words: disease | last: 2000
+verb en 0 1: spread | words: disease | to: disease | last: 2000
 topics Biology, People, Physics
 = vegetable
 sound en 0 /ˈvɛd͡ʒ.tə.bəl/ | RP, GA, CA
@@ -184,6 +223,18 @@ topics Poisons, Toxicology
 sound en 0 /ˈvɛnəməs/ | RP, GA
 adjective en 0 1: of animal or parts of body; producing venom which is usually injected into enemy; hence of bite or sting; injecting venom | words: inject, part, prey, produce, snake, specifically, stinging | opposite: non-venomous, venomless, unvenomous | same: venenous | last: 2000
 adjective en 0 1: of or pertaining to venom
+= venture
+sound en 0 /ˈvɛn.t͡ʃə/ | RP
+sound en 0 /ˈvɛn.t͡ʃɚ/ | GA
+noun en 0 1: risky or | words: daring, journey, undertaking | same: enterprise, pursuit
+noun en 0 1: event | words: cannot, foreseen, is, not | same: accident, chance, contingency
+noun en 0 1: risked; especially , | words: sea, sent, thing, trade | same: stake
+verb en 0 1: undertake | words: daring, journey, risky | with: capital | labels: intransitive
+verb en 0 1: risk | words: offer | with: capital, funds, guess | seen to: fund, guess | labels: transitive | last: 1939
+verb en 0 1: dare; attempt | words: at, certainty, engage, on, success | with: capital | labels: intransitive, with at or on
+verb en 0 1: to put or send on | words: chance | with: capital | seen to: horse | labels: transitive
+verb en 0 1: confide; rely; trust | with: capital | labels: transitive | last: 1711
+verb en 0 1: say; offer | words: opinion | with: capital | labels: transitive | last: 2000
 = verb
 sound en 1 /vɜːb/ | RP
 sound en 1 /vɝb/ | US
@@ -207,6 +258,11 @@ sound en 0 /vəˈbɐʉs/ | NZ
 adjective en 0 1: containing or using more words than necessary; long-winded wordy | words: word | last: 2000 | partly: yes
 adjective en 0 1: producing detailed output for diagnostic purposes | labels: computing | last: 2000
 topics Talking, Writing
+= verify
+sound en 0 /ˈvɛɹɪfaɪ/ | 
+verb en 0 1: substantiate | words: prove, truth | labels: transitive
+verb en 0 1: confirm | words: accuracy, test, truth | labels: transitive | last: 1984
+verb en 0 1: affirm | words: formally, oath | labels: transitive, legal
 = vertebrate
 sound en 0 /ˈvɜː.tɪ.bɹeɪt/ | RP
 sound en 0 /ˈvɜː.tɪ.bɹeɪt/ | SSB
@@ -265,6 +321,49 @@ noun en 0 1: person | words: container, feelings, qualities | labels: figurative
 noun en 0 1: tube or | words: animal, canal, carries, fluid, plant | labels: biology | last: 2000
 verb en 0 1: to put into vessel | labels: transitive | last: 1662
 topics Containers
+= veto
+sound en 0 /ˈviːtəʊ/ | RP
+sound en 0 /ˈvi.toʊ/ | US
+sound en 0 [ˈviɾoʊ] | US
+sound en 0 /ˈviˌtoʊ/ | US
+sound en 0 [ˈviˌtʰoʊ] | US
+noun en 0 1: right to | words: decision, disapprove, etc, law, political, process, stop, thereby
+noun en 0 1: invocation | words: right | last: 2000
+noun en 0 1: prohibition or; forbidding; interdiction | words: authoritative, forbid
+noun en 0 1: technique or | words: constitute, discarding, experiment, false, false positive, mechanism, otherwise, positive, scientific, would
+verb en 0 1: use | with: president, vetoed | seen to: bill | seen by: president | labels: transitive | last: 2000
+verb en 0 1: countermand | seen by: mother, father | labels: transitive
+= vibrate
+sound en 0 /vaɪˈbɹeɪt/ | UK
+sound en 0 /ˈvaɪ.bɹeɪt/ | US
+verb en 0 1: shake | words: fro, movements, rapid, small, to and fro | labels: intransitive | same: thrill | last: 1951
+verb en 0 1: resonate | with: mind, was, vibrating | labels: intransitive | last: 1899
+verb en 0 1: brandish; swing | words: fro | labels: transitive
+verb en 0 1: mark | words: fro, measure, moving | labels: transitive
+verb en 0 1: affect; set | words: motion, vibration, vibratory | labels: transitive
+verb en 0 1: use | words: vibrato | labels: intransitive, music
+verb en 0 1: pleasure | words: using, vibrator | labels: transitive, slang | last: 1999
+noun en 0 1: setting , | words: alarm, alarms, causes, device, electronic, needed, portable, rather, sound | labels: uncountable | same: vibrate mode
+= view
+sound en 0 /vjuː/ | 
+sound en 0 /vɪu̯/ | 
+noun en 0 1: perception | words: visual | labels: physical
+noun en 0 2: act of seeing | words: look, see | labels: physical
+noun en 0 2: range | words: vision | labels: physical | same: sight, eyeshot
+noun en 0 2: something | words: look, scenery, such | labels: physical | same: vista | last: 1962
+noun en 0 2: viewing; by a user | words: etc, individual, page, video, web | labels: Internet, physical | same: pageview, play | last: 2000
+noun en 0 1: picture; sketch | words: drawn, painted
+noun en 0 1: opinion , | words: belief, idea, imagination, judgement
+noun en 0 2: image | words: mental
+noun en 0 2: way | words: opinion, theory, understand | same: conclusion, mind, take | last: 2000
+noun en 0 2: point | words: point of view | last: 2000
+noun en 0 2: intention or | words: prospect | last: 1903
+noun en 0 1: virtual or | words: compose, composed, database, databases, logical, query, relational, result, set, table | labels: computing, databases
+noun en 0 1: part | words: can, computer, interact, interacted, is, program, user, visible | labels: computing, programming | opposite: model, controller
+noun en 0 1: wake
+verb en 0 1: look | words: look at | labels: transitive | last: 2000
+verb en 0 1: regard | words: stated, way | seen by: person | labels: transitive
+topics Communication
 = village
 sound en 0 /ˈvɪlɪd͡ʒ/ | RP, GA
 noun en 0 1: habitation | words: hamlet, rural, size, town | last: 2000
@@ -290,9 +389,9 @@ noun en 0 1: plant | words: genus, vitis
 topics Grapevines, Plants
 = violate
 sound en 0 /ˈvaɪəˌleɪt/ | 
-verb en 1 1: break | words: convention, disregard, rule | with: violates, accessing, unauthorized, files, security | labels: transitive | opposite: comply, obey | last: 2000
+verb en 1 1: break | words: convention, disregard, rule | with: violates, accessing, unauthorized, files, security | to: rule | seen to: law | labels: transitive | opposite: comply, obey | last: 2000
 verb en 1 1: rape | labels: transitive | same: ravish, viole, vitiate | last: 1914
-verb en 1 1: cite (person) | words: parole, violation | labels: transitive, prison slang | last: 2000
+verb en 1 1: cite (person) | words: parole, violation | to: person | labels: transitive, prison slang | last: 2000
 adjective en 2 1: subject to violation | last: 1945
 adjective en 2 1:  | of: violated | last: 2000
 topics Violence
@@ -341,6 +440,17 @@ verb en 0 1: imagine | words: true, were | labels: transitive
 verb en 0 1: present | labels: transitive
 verb en 0 1: provide | labels: transitive
 topics Vision, Senses
+= visit
+sound en 0 /ˈvɪzɪt/ | 
+verb en 0 1: habitually | words: comfort, distress, etc, generally, go, later, merged, now, senses, sickness | with: spell | to: person | labels: transitive | last: 2000
+verb en 0 1: to go and meet as (person) | words: act, friendliness, sociability | with: spell | to: person | seen to: grandparent | seen by: animal | labels: transitive, intransitive | last: 2000
+verb en 0 1: appear | words: bless, chastise, comfort, generally, later, merged, now, punish, senses | with: spell | to: person | labels: transitive | last: 2000
+verb en 0 1: afflict | words: etc, misfortune | with: spell | to: person | labels: transitive | last: 2000
+verb en 0 1: inflict | words: offense, punishment, upon, vengeance | with: spell | labels: transitive | last: 2000
+verb en 0 1: to go to for worship | words: etc, generally, later, merged, now, senses, shrine, temple | with: spell | labels: transitive | last: 2000
+verb en 0 1: to go to for pleasure (place) | words: errand, etc | with: spell | to: place | labels: transitive | last: 2000
+noun en 0 1: act of visiting | words: single | last: 1899
+noun en 0 1: a meeting | words: doctor, home, s, surgery | labels: medicine, insurance
 = visual
 sound en 0 /ˈvɪʒuːəl/ | UK
 sound en 0 /ˈvɪzjuːəl/ | UK
@@ -364,6 +474,27 @@ noun en 0 1: wife | words: consent, has, husband, men, s, sex | labels: colloqui
 topics Female animals, Foxes, Stock characters
 = vocalisation
 noun en 0 1:  | of: vocalization
+= voice
+sound en 0 /vɔɪs/ | RP, GA
+sound en 0 /vɔjs/ | Indic
+sound en 0 /vɑjs/ | Indic
+noun en 1 1: sound; considered | words: beings, character, especially, human, mouth, possessing, quality, song, special, speech, thus, utter, uttered | same: steven, reard | last: 2000
+noun en 1 1: sound; sonant ,; tone; — | words: breath, consonants, cords, distinguished, heard, intonated, made, mere, utterance, vibration, vocal, voiceless, whispering | labels: phonetics
+noun en 1 1: tone or | words: emitted, object, sound | last: 1712
+noun en 1 1: faculty or | words: power, utterance
+noun en 1 1: that which is communicated; message; meaning
+noun en 1 1: opinion ,; right or | words: ability, choice, consider, considered, desire, express, expressed, expression, have, make, such, will, wish | labels: figurative | same: steven, vote, say-so | last: 1899
+noun en 1 1: one who; speaker | words: speak, speaks | last: 2000
+noun en 1 1: style or | words: certain, expresses, feeling, particular, tone, way, writing | labels: literature
+noun en 1 1: way | words: action, conjugating, expresses, form, indicates, inflecting, particular, relation, subject, verb | labels: grammar | same: diathesis, gender, grammatical voice, verbal voice | last: 2000
+noun en 1 1: in harmony , an independent vocal or instrumental | words: composition, part, piece | labels: music
+noun en 1 1: flag | words: associated, can, channel, determining, irc, messages, send, user, whether | labels: Internet, IRC | last: 1999
+verb en 2 1: to give utterance or expression; utter; publish; announce | labels: transitive | last: 1893
+verb en 2 1: utter | words: audibly, breath, just, not, tone | labels: transitive, phonology
+verb en 2 1: fit; regulate | words: producing, proper, sound, tone | with: pipes, organ | seen to: pipe | seen by: person | labels: transitive
+verb en 2 1: assign | words: channel, flag, irc, messages, permitting, send, user | labels: transitive, Internet, IRC | last: 2000
+verb en 2 1: act | words: actor, character, portray, voice actor | labels: television, film
+topics Communication, Sound
 = volcanic
 sound en 0 /vɒlˈkænɪk/ | RP
 sound en 0 /vɔlˈkænɪk/ | GA
@@ -434,6 +565,49 @@ adjective en 0 1: of or relating to voluntarism
 noun en 0 1: often having improvisation , | words: instrument, music, piece, played, short, solo | labels: music
 noun en 0 1: volunteer
 noun en 0 1: supporter; voluntarist | words: voluntarism
+= volunteer
+sound en 0 /ˌvɒl(ə)nˈtɪə/ | RP
+sound en 0 /ˌvɒl(ə)nˈtɪː/ | SSB
+sound en 0 /ˌvɑlənˈtɪ(ə)ɹ/ | GA, Atlantic Canada
+sound en 0 /ˌvɒlənˈtɪɹ/ | CA
+sound en 0 /ˌvɔlənˈtɪə/ | AU
+sound en 0 [ˌvɔ̟lənˈtiə] | NZ
+noun en 0 1: one who | words: done, enter into, enters, especially, free, free will, offer, offers, own, pay, service, will | last: 2000
+noun en 0 1: one who | words: conscript, discipline, enter into, enters, is, military, opposed, regulation, regulations, service, soldiers, subject, voluntarily | labels: military
+noun en 0 1: member of a country | words: army, distinguished, militia, organize, organized, regular, standing, standing army, voluntary | labels: military | last: 2000
+noun en 0 1: person | words: act, donor, legal, obligation, out, own, such, will | labels: legal
+noun en 0 1: plant; plant | words: being, cultivate, cultivated, grow, grows, on purpose, purpose, see, spontaneously, wikipedia | labels: botany, agriculture
+noun en 0 1: native or | words: american, resident, state, tennessee | labels: US
+verb en 0 1: enlist | words: oneself | labels: intransitive
+verb en 0 1: to do or offer to | words: voluntarily | with: doing, dishes | labels: ambitransitive | last: 2000
+verb en 0 1: offer | words: unprompted, usually | with: explanation | seen to: explanation | labels: transitive
+verb en 0 1: offer | words: else, services, someone else | to: person | seen to: person | seen by: sister | labels: transitive, informal
+verb en 0 1: grow | words: cultivation, human, intentional, sowing | labels: intransitive, botany
+topics American demonyms, People
+= vomit
+sound en 0 /ˈvɒmɪt/ | 
+sound en 0 /ˈvɑmɪt/ | 
+verb en 0 1: regurgitate | words: contents, eject, mouth, puke, stomach | with: blood | labels: intransitive
+verb en 0 1: regurgitate; spew | words: discharge, swallowed | with: blood | labels: transitive | last: 1988
+verb en 0 1: eject; belch; emit | words: forth, hollow, place | with: blood | seen to: curse | last: 2000
+noun en 0 1: regurgitated; vomitus | words: contents, former, regurgitate, stomach
+noun en 0 1: act of regurgitating
+noun en 0 1: act of vomiting
+noun en 0 1: anything; rubbish; trash | words: is, worthless | labels: informal | last: 1936
+topics Bodily fluids, Vomit
+= vote
+sound en 0 /vəʊt/ | RP
+sound en 0 /voʊt/ | GA
+sound en 0 /vəʉt/ | AU
+sound en 0 /(ʋ)oːʈ/ | India
+noun en 0 1: choice | words: appointment, dispute, employment, formalized, legal, legally, measure, measures, office, proceeding, relevant, such | last: 2000
+noun en 0 1: instance of participating; g; , by submitting a ballot | words: choice, e, participate, submit, such | last: 2000
+noun en 0 1: judgment | words: also, choice, formal, intellect, leading, legally, measure, not, only, opinion, particular, point, point of view, published, relevant, view
+noun en 0 1: area or | words: appropriation, appropriations, areas, budget, departments, functional, group, national, representing, sectors, specific, spending, within | labels: NZ
+verb en 0 1: cast; assert | words: choice, election, formalized | seen by: director | labels: intransitive | last: 2000
+verb en 0 1: choose | words: consent, general, grant, means, objective | to: objective | seen to: increase | seen by: director | labels: transitive
+verb en 0 1: exercise | words: ballot, right, s, share, stock, upon, voting | to: share | labels: transitive | last: 1845
+topics Democracy
 = vowel
 sound en 0 /ˈvaʊ.əl/ | 
 sound en 0 /vaʊl/ | 

@@ -32,8 +32,8 @@ noun en 0 1: portion of surface | words: curved, delimited, frustum, parallel, p
 noun en 0 1: frustum | words: meronymy, sphere | labels: geometry, loosely, perhaps by meronymy
 noun en 0 1: circuit; circumference | last: 1667
 verb en 0 1: divide | words: areas, assign, sections | labels: transitive | last: 2000
-verb en 0 1: define | words: area, classification, property, use | labels: transitive
-verb en 0 1: enter; doze | words: boredom, daydream, doze off, fatigue, instance, intoxication, off, result, state, temporarily | labels: intransitive, slang
+verb en 0 1: define | words: area, classification, property, use | to: area | labels: transitive
+verb en 0 1: enter; doze | words: boredom, daydream, doze off, fatigue, instance, intoxication, off, result, state, temporarily | seen by: person | labels: intransitive, slang
 verb en 0 1: assign | words: category, restricted
 topics Ultimate
 = zucchini

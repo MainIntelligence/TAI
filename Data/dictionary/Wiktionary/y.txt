@@ -53,6 +53,15 @@ verb en 0 1: ferment
 verb en 0 1: rise | labels: of something prepared with a yeasted dough
 verb en 0 1: exaggerate | labels: African American Vernacular English, slang
 topics Fungi
+= yell
+sound en 0 /jɛl/ | 
+verb en 1 1: shout | words: anger, emotions, especially, excitement, express, holler, intense, loud, sound, such, voice | labels: intransitive
+verb en 1 1: convey | words: shouting | seen to: direction | seen by: animal | labels: transitive
+verb en 1 1: tell | words: angry, at, loud, manner, off, rebuke, scold, tell off, typically | seen by: father | labels: informal, usually followed by at | last: 2000
+noun en 1 1: shout
+noun en 1 1: phrase to | words: shouted | last: 1912
+adjective en 2 1: dry | labels: Ulster
+topics Vocalizations
 = yellow
 sound en 0 /ˈjɛləʊ/ | Southern England
 sound en 0 /ˈjɛlo/ | Scotland, Northumbria
@@ -108,6 +117,30 @@ noun en 0 1: past | words: being, often, outdated, terms | labels: figuratively 
 adverb en 0 1: on day before today | opposite: tomorrow | same: the last day
 adverb en 0 1: as soon as possible | labels: informal | last: 2000
 topics Past, Day
+= yield
+sound en 0 /jiːld/ | 
+verb en 0 1: to give as result; produce | words: outcome, render | with: method, yields, better | seen to: result | seen by: method, variety | same: bear, afford | last: 2000
+verb en 0 2: produce | words: investment, return | seen by: security
+verb en 0 2: produce | words: result | seen to: result | labels: mathematics | same: make
+verb en 0 2: produce | words: law, particular, result, sound, sound law | with: yields, germanic | labels: linguistics
+verb en 0 1: give; surrender | words: capitulate, give up, up | same: submit, cede, give up
+verb en 0 2: to give as demanded; relinquish | seen to: point | seen by: animal | labels: ambitransitive | same: give way, give in, trade away | last: 1873
+verb en 0 2: to give way so as | words: allow, first, give way, pass | labels: ambitransitive, especially, US, Canada
+verb en 0 2: to give way under force; succumb | words: give way | labels: intransitive
+verb en 0 2: to give control back to | words: allowed, can, operating, operating system, parent, process, processes, program, run, system, thread, threads | labels: computing, intransitive
+verb en 0 2: pass | words: deformation, material, plastic, plastic deformation, point, s, undergo, yield point | labels: engineering, materials science, of a material specimen
+noun en 0 1: product | last: 1902
+noun en 0 1: quantity of something | words: produced
+noun en 0 2: measurement | words: amount, animal, area, crop, harvested, land, meat, milk, produced, products, such, unit, wool | labels: agriculture
+noun en 0 2: growth | words: ecosystem, harvestable, population | labels: forestry, fishery
+noun en 0 2: amount of product | words: chemical, obtained, reaction | labels: chemistry
+noun en 0 2: volume | words: escaping, spring, water | labels: hydrology
+noun en 0 2: value | words: bomb, energy, equivalent, especially, explosive, expressed, nuclear, nuclear weapon, tnt, tons, usually, weapon
+noun en 0 2: earned; return | words: investment, return on investment | labels: finance | last: 2000
+noun en 0 2: return | words: bond, current, percentage, price, stock | labels: law | last: 2000
+noun en 0 1: strength | words: material | labels: engineering, material science
+noun en 0 1: situation | words: allow, execute, processor, relinquish, relinquishes, thread, threads, where | labels: programming
+topics Nuclear warfare
 = yogurt
 sound en 0 /ˈjɒɡ.ət/ | 
 sound en 0 /ˈjoʊ.ɡɚt/ | 

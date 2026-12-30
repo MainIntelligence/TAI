@@ -37,10 +37,10 @@ noun en 2 2: white mango | words: 4, etymology, see
 noun en 2 2: capitalized | words: arisaema, jack-in-the-pulpit, often | labels: colloquial | last: 2000
 noun en 2 2: spadix | words: also, capitalized, plant | labels: colloquial | last: 2000
 noun en 2 2: any of the genus; jack and | words: also, australian, considered, containing, emex, english, lesser, little, member, not, prickly, rumex, species, syn, synonymous, then, three-corner | labels: apparently does not occur standalone for the genus per se
-verb en 2 1: physically | words: raise, using | labels: transitive | same: jack up | last: 2000
+verb en 2 1: physically | words: raise, using | seen to: car | seen by: animal | labels: transitive | same: jack up | last: 2000
 verb en 2 1: raise | words: increase | labels: transitive
 verb en 2 1: increase | words: alcohol, alcoholic, beverage, chilling, crystals, distillation, form, freezing, ice, leaving, point, portion, potency, removing, similarly, still-liquid, water | last: 2000
-verb en 2 1: steal; rob | words: automobile, typically | with: jacked, car | labels: transitive, colloquial | last: 2000
+verb en 2 1: steal; rob | words: automobile, typically | with: jacked, car | to: person | seen to: night | seen by: person | labels: transitive, colloquial | last: 2000
 verb en 2 1: dance | words: backward, forward, motion, moving, ripple, rippling, torso | labels: intransitive
 verb en 2 1: jack | words: jack off, masturbate, off | labels: colloquial, vulgar | last: 2000
 verb en 2 1: fight | labels: Memphis, African-American English, slang
@@ -49,9 +49,60 @@ adjective en 2 1: tired disillusioned; fed up | words: fed up | labels: AU | las
 noun en 3 1: jackfruit | words: syn | last: 2000
 noun en 4 1: white mango | words: fruit-bearing, plant, plants
 noun en 5 1: run | words: home, home run | labels: slang, baseball | last: 2000
-verb en 5 1: hit (ball) | words: especially, field, hard, home, home run, out, producing, run | labels: transitive, slang, baseball | last: 2000
+verb en 5 1: hit (ball) | words: especially, field, hard, home, home run, out, producing, run | to: ball | labels: transitive, slang, baseball | last: 2000
 noun en 6 1: pattern | words: appear, column, consecutively, more, note, notes, same, usually, vsrg, where | labels: VSRG | kinds: chordjack, longjack, minijack
 topics Buckwheat family plants, Flags, Jackfish, Male animals, Mulberry family plants, People, Rabbits, Sebastids, Sumac family plants, Tools, Armor, Alcohol production
+= jail
+sound en 0 /d͡ʒeɪl/ | 
+noun en 0 1: place | words: are, confinement, custody, detention, especially, future, held, institution, judicial, lawful, minor, offense, offenses, people, persons, proceeding, reference, where, will | same: slammer, hoosegow | kinds: correctional facility, correctional institution | last: 2000
+noun en 0 1: confinement | labels: uncountable | last: 2000
+noun en 0 1: condition | words: 30, claimed, claiming, claiming race, created, days, horse, not, period, race, requirement, run, time, track, usually | labels: horse racing, uncountable
+noun en 0 1: in dodgeball and related games , the area | words: are, ball, been, confined, player, players, struck, where
+noun en 0 1: kind of sandbox | words: freebsd, guest, instance, operating, operating system, running, system | labels: computing, FreeBSD, usually uncountable
+verb en 0 1: imprison | words: enjail, incarcerate | labels: transitive | last: 2000
+topics Prison
+= jam
+sound en 0 /ˈd͡ʒæm/ | RP, US
+sound en 0 [ˈd͡ʒeəm] | US, æ-tensing
+sound en 0 [ˈd͡ʒɛəm] | US, æ-tensing
+sound en 0 /ˈd͡ʒam/ | SSB
+sound en 0 /ˈd͡ʒaːm/ | SSB
+sound en 0 /ˈdʒæːm/ | AU!Australia
+sound en 0 [ˈd͡ʒeːm] | AU!Australia, æ-tensing
+sound en 0 [ˈd͡ʒɛːm] | AU!Australia, æ-tensing
+noun en 1 1: mixture; spread | words: allowed, boiled, bread, congeal, fruit, jam tart, often, sugar, sweet, tarts, toast, used | labels: less common in the, US | same: conserve, jelly, preserve
+noun en 1 1: situation | words: difficult | labels: countable | last: 1977
+noun en 1 2: situation | words: defending, difficult, pitcher, team | labels: countable, baseball
+noun en 1 1: blockage , | words: congestion, immobilization | labels: countable | same: jam-up | last: 2000
+noun en 1 1: informal , | words: impromptu, performance, rehearsal | labels: countable, popular music
+noun en 1 1: song; track | labels: countable, by extension, informal | last: 2000
+noun en 1 1: event | words: brainstorm, collaborate, informal, people, project, projects, where | labels: countable, by extension | last: 2000
+noun en 1 1: that which one particularly prefers , desires , | words: cares, enjoys | labels: countable, slang | same: cup of tea
+noun en 1 1: dunk | words: forceful | labels: countable, basketball
+noun en 1 1: play | words: can, points, scored | labels: countable, roller derby
+noun en 1 1: any of several requiring of an extremity | words: manoeuvres, space, tight, wedging | labels: countable, climbing
+noun en 1 1: tree | words: fruity-smelling, hard, timber | labels: AU | same: raspberry jam tree, stinking acacia
+noun en 1 1: luck | labels: UK, slang
+noun en 1 1: balls | words: bollocks, courage, machismo | labels: Canada, slang
+noun en 1 1: relations or | words: contemplation, sexual, sexual relations | labels: slang
+noun en 1 1: something; situation or | words: delightful, enjoyable, outcome | labels: slang | last: 1939
+verb en 1 1: to get something stuck , | words: confined, necessarily, not, often, space, though | with: band, brakes, hype | seen by: person
+verb en 1 1: brusquely; cram | words: force, into, space, squeeze | with: band, brakes, hype | seen to: piece, train
+verb en 1 1: render | words: move, unable | with: band, brakes, hype | last: 2000
+verb en 1 1: to cause congestion or blockage | words: often, used | with: band, brakes, hype | seen to: road | seen by: accident
+verb en 1 1: block | words: confuse, frequency, more-powerful, radar, radio, same, signal, transmit, transmitting | with: band, brakes, hype, government, jams, foreign, propaganda | seen by: government
+verb en 1 1: turn | words: fruit | with: band, brakes, hype | to: fruit
+verb en 1 1: add; cover | with: band, brakes, hype | last: 1936
+verb en 1 1: throw | words: batter, hand, hands, pitch, s | with: band, brakes, hype, jones, was, jammed | seen by: pitch | labels: baseball
+verb en 1 1: dunk | with: band, brakes, hype | labels: basketball
+verb en 1 1: play | words: especially, group, improvisation, informal, music, session, unrehearsed | with: band, brakes, hype | labels: music
+verb en 1 1: injure | words: compression, digit, finger, s, sudden, tip, toe | with: band, brakes, hype | seen to: toe | seen by: animal
+verb en 1 1: attempt | words: point, points, score | with: band, brakes, hype | seen to: time | labels: roller derby
+verb en 1 1: to bring so close to | words: aback, are, close to the wind, half, lay, sail, sails, upper, vessel, wind | with: band, brakes, hype | to: vessel | labels: nautical, transitive
+verb en 1 1: to give up on; stand | words: chicken, chicken out, date, endeavour, give up, jam out, joint, out, stand up | with: band, brakes, hype | labels: Canadian, informal
+verb en 1 1: to be of high quality | words: especially, music | with: band, brakes, hype | labels: colloquial
+noun en 3 1:  | labels: mining | of: jamb
+topics Clothing, Foods
 = jaw
 sound en 1 /d͡ʒɔː/ | RP, Northern England, Wales
 sound en 1 /d͡ʒoː/ | SSB, AU, NZ
@@ -70,7 +121,7 @@ noun en 1 1: part | words: curved, cushion, entry, mark, marking, pocket | label
 verb en 1 1: assail | words: abuse, scold, scolding | labels: transitive
 verb en 1 1: scold; clamor | labels: intransitive | last: 1748
 verb en 1 1: talk; converse | labels: intransitive, informal | same: chat, discourse, parley | last: 1952
-verb en 1 1: stick (ball) | words: jaws, pocket | labels: snooker, transitive, intransitive
+verb en 1 1: stick (ball) | words: jaws, pocket | by: ball | labels: snooker, transitive, intransitive
 topics Anatomy, Talking
 = jaws
 sound en 0 /d͡ʒɔːz/ | 
@@ -121,9 +172,9 @@ verb en 1 1: to take loss , | words: demeaning, manner, submissive, usually | la
 verb en 1 1: buy; speculate | words: profit, securities, sell | labels: transitive, trading
 verb en 1 1: subcontract | words: contractors, delivery, portions, project, small | labels: transitive, often, with out
 verb en 1 1: seek; turn | words: advantage, gain, matters, pretence, private, public, service | labels: intransitive | last: 1733
-verb en 1 1: hire | words: let, periods, service | with: carriage
-verb en 2 1: pierce; stab | words: object, pointed, poke, sharp, typically | labels: transitive | same: jab, run through | last: 2000
-verb en 2 1: hit; jab | words: punch, quick, sharp | labels: transitive, now, AU | last: 2000
+verb en 1 1: hire | words: let, periods, service | with: carriage | seen to: carriage
+verb en 2 1: pierce; stab | words: object, pointed, poke, sharp, typically | to: person | labels: transitive | same: jab, run through | last: 2000
+verb en 2 1: hit; jab | words: punch, quick, sharp | to: person | labels: transitive, now, AU | last: 2000
 topics Employment
 = john
 sound en 0 /ˈd͡ʒɑn/ | GenAm
@@ -138,18 +189,50 @@ sound en 0 /ˈd͡ʒɔɪn/ |
 verb en 0 1: to put together | words: combine | labels: transitive
 verb en 0 1: to come together | words: meet | labels: intransitive
 verb en 0 1: enter | words: alliance, association, common, purpose, unite | labels: intransitive
-verb en 0 1: start | words: participating, project, working | labels: transitive
+verb en 0 1: start | words: participating, project, working | seen by: animal | labels: transitive
 verb en 0 1: to come into company | labels: transitive
-verb en 0 1: to become member of | labels: transitive
+verb en 0 1: to become member of | seen to: party | seen by: politician | labels: transitive
 verb en 0 1: produce | words: data, database, intersection, more, table, tables | labels: computing, databases, transitive
 verb en 0 1: unite | words: marriage
-verb en 0 1: accept | words: contest, engage
+verb en 0 1: accept | words: contest, engage | seen to: encounter, battle, issue
 noun en 0 1: act; junction or | words: being, joined, joining, state
 noun en 0 1: intersection; interconnect | words: piping, wiring
 noun en 0 1: intersection | words: data, database, more, table, tables | labels: computing, databases
 noun en 0 1: act | words: joining, network, such | labels: computing
 noun en 0 1: bound , | words: denoted, elements, lattice, lowest, operation, pairs, symbol, upper, ∨ | labels: algebra | opposite: meet
 noun en 0 1: space | words: containing, given, linear, linear space, smallest, spaces | labels: algebraic geometry
+= joint
+sound en 0 /d͡ʒɔɪnt/ | 
+adjective en 1 1: united combined
+adjective en 1 1: done by or more people or organizations working | words: organization, together | same: mutual, shared
+noun en 1 1: point | words: able, are, components, join, rotate, still, structure, where | same: hinge, pivot
+noun en 1 1: point | words: components, join, rigidly, structure, where
+noun en 1 1: part | words: abut, abutted, allowing, animalian, are, bent, body, bone, bones, cases, exoskeleton, segments, straighten, straightened, where | labels: anatomy | same: arthrosis, articulation
+noun en 1 1: means of | words: components, meeting, securing, structure, surfaces, together
+noun en 1 1: cut of meat , | words: articulation, b, containing, especially, necessarily, not, rolled, sense, tied, up | kinds: cut
+noun en 1 1: part | words: articulations, included, joints, knots, nodes, space
+noun en 1 1: fracture; joint | words: are, geologic, geologic joint, not, offset, strata | labels: geology
+noun en 1 1: cigarette | words: marijuana | labels: US, slang
+verb en 1 1: unite; fit; prepare | words: joints, together | with: boards, jointing, plane | seen to: board | labels: transitive | last: 1848
+verb en 1 1: join; connect; unite; combine | labels: transitive
+verb en 1 1: provide; articulate | words: joints | labels: transitive
+verb en 1 1: separate; divide; disjoint | words: cut, joints, meat, up | labels: transitive
+verb en 1 1: fit; coalesce | words: joints | with: stones | seen by: stone | labels: intransitive
+topics Cuts of meat, Genitalia, Marijuana, Places, Prison, Recreational drugs, Body parts
+= joke
+sound en 0 /d͡ʒəʊk/ | RP
+sound en 0 /d͡ʒoʊk/ | GA, CA
+sound en 0 /d͡ʒəʉk/ | AU
+sound en 0 /d͡ʒɐʉk/ | NZ
+sound en 0 /d͡ʒok/ | Scotland
+sound en 0 /d͡ʒouk/ | Wales
+noun en 0 1: story; calculated to | words: etc, funny, quip, riddle | last: 1708
+noun en 0 1: something | words: amusement, done, not, said, seriousness
+noun en 0 1: thing; sham | words: laughably, person, worthless | labels: figuratively | last: 1943
+noun en 0 1: something | words: challenging, easier, expected, far, is, less | labels: figuratively
+verb en 0 1: to do or say something | words: amusement, rather, seriously | labels: intransitive | same: jest
+verb en 0 1: dupe; mess | words: amusement, followed, friendly, intransitive, manner, mess with, play, play with, with
+topics Comedy
 = joust
 sound en 0 /d͡ʒaʊst/ | 
 sound en 0 /d͡ʒʌʊst/ | Canada
@@ -169,10 +252,10 @@ noun en 1 1: person | words: evaluate, evaluates, forms, opinion | same: deemer,
 verb en 2 1: sit; pass (person) | words: judgment, matter, sentence | labels: transitive | same: rule on, try
 verb en 2 1: sit | words: act, judgment | labels: intransitive | same: adjudicate, make a decision
 verb en 2 1: judicially | words: determine, rule | labels: transitive
-verb en 2 1: form; appraise | words: opinion | labels: transitive | same: evaluate, rate
+verb en 2 1: form; appraise | words: opinion | seen by: person | labels: transitive | same: evaluate, rate
 verb en 2 1: arbitrate; pass | words: dispute, especially, etc, opinion, settle | labels: intransitive
 verb en 2 1: to have as opinion; consider | words: suppose | labels: transitive | same: hold, regard as
-verb en 2 1: form; infer | words: opinion | labels: ambitransitive
+verb en 2 1: form; infer | words: opinion | seen by: person | labels: ambitransitive
 verb en 2 1: criticize; to be judgmental toward | words: label, person, thing | labels: ambitransitive | last: 1993
 verb en 2 1: govern | words: biblical, jurisdiction, shophet | labels: ambitransitive
 topics Legal occupations, Thinking
@@ -219,19 +302,19 @@ topics Beverages, Liquids
 = jump
 sound en 0 /d͡ʒʌmp/ | 
 sound en 0 /d͡ʒʊmp/ | Northern England
-verb en 1 1: propel | words: airborne, body, causes, direction, downward, horizontal, momentum, oneself, rapidly, such, upward | with: boy, jumped | labels: intransitive | last: 2000
-verb en 1 1: to cause oneself to leave | words: downward, elevated, fall, location | labels: intransitive
-verb en 1 1: pass; overleap | words: leap, means, spring | with: stream | labels: transitive
+verb en 1 1: propel | words: airborne, body, causes, direction, downward, horizontal, momentum, oneself, rapidly, such, upward | with: boy, jumped | seen by: boy, high | labels: intransitive | last: 2000
+verb en 1 1: to cause oneself to leave | words: downward, elevated, fall, location | seen by: animal | labels: intransitive
+verb en 1 1: pass; overleap | words: leap, means, spring | with: stream | seen to: stream | labels: transitive
 verb en 1 1: employ | words: aircraft, elevated, leave, location, parachute | labels: intransitive | last: 2000
-verb en 1 1: jerk | words: body, involuntarily, response, stimulus, sudden, unexpected | with: balloon, popping, made | labels: intransitive
-verb en 1 2: drop | words: bowstring, downward, fire, gun, release, sharply, sound | labels: transitive, intransitive, hunting, of a deer, etc.
+verb en 1 1: jerk | words: body, involuntarily, response, stimulus, sudden, unexpected | with: balloon, popping, made | seen by: person | labels: intransitive
+verb en 1 2: drop | words: bowstring, downward, fire, gun, release, sharply, sound | by: deer | seen by: deer | labels: transitive, intransitive, hunting, of a deer, etc.
 verb en 1 1: increase | words: rise, sharply, shoot, shoot up, up | labels: intransitive, figuratively
 verb en 1 1: employ | words: board, board games, certain, game, is, legal, move, pass, passing, piece, position, where | labels: intransitive
-verb en 1 1: move | words: forward, further, is, line, position, queue | labels: transitive
-verb en 1 1: pass | words: indicating, is, light, should, stop, traffic, traffic light | labels: transitive | last: 1955
-verb en 1 1: attack | words: suddenly, violently | labels: transitive
-verb en 1 1: engage (person) | words: intercourse, sexual, sexual intercourse | labels: transitive, slang | last: 1983
-verb en 1 1: to cause to jump | labels: transitive
+verb en 1 1: move | words: forward, further, is, line, position, queue | seen to: queue | seen by: people | labels: transitive
+verb en 1 1: pass | words: indicating, is, light, should, stop, traffic, traffic light | to: light | labels: transitive | last: 1955
+verb en 1 1: attack | words: suddenly, violently | seen to: woman | seen by: hoodlum | labels: transitive
+verb en 1 1: engage (person) | words: intercourse, sexual, sexual intercourse | to: person | labels: transitive, slang | last: 1983
+verb en 1 1: to cause to jump | seen to: horse | seen by: rider | labels: transitive
 verb en 1 1: move | words: distance, opposing, subjects | labels: transitive
 verb en 1 1: increase | words: base, crane, height, inserting, jacking, section, tower, tower crane, up | labels: transitive
 verb en 1 1: increase | words: aggressively, speed, warning | labels: cycling, intransitive
@@ -240,7 +323,7 @@ verb en 1 1: thicken; upset | words: blows, endwise, enlarge
 verb en 1 1: bore | words: jumper | labels: quarrying
 verb en 1 1: jump-start | words: battery, cables, car, dead, jumper, jumper cable, vehicle | last: 2000
 verb en 1 1: start | words: code, counter, different, execute, executing, following, location, program, program counter, rather | labels: intransitive, programming | last: 2000
-verb en 1 1: shift | words: attitude, especially, position, s, significantly, suddenly | labels: intransitive, figurative
+verb en 1 1: shift | words: attitude, especially, position, s, significantly, suddenly | seen by: administration, hard | labels: intransitive, figurative
 verb en 1 1: switch | words: chromosome, chromosomes, locations | labels: intransitive, biology, of DNA
 verb en 1 1: commit | words: commit suicide, suicide | labels: intransitive, slang
 noun en 1 1: act; leap; spring; bound | words: jumping
@@ -293,3 +376,13 @@ adverb en 1 1: exactly precisely perfectly | last: 2000
 interjection en 1 1: expressing dismay or discontent | labels: slang
 noun en 2 1: joust , | words: tournament | last: 1928
 verb en 2 1: joust | words: fight, tournament
+= justify
+sound en 0 /ˈd͡ʒʌstɪfaɪ/ | 
+verb en 0 1: provide | words: acceptable, explanation | seen by: person | labels: transitive | last: 2000
+verb en 0 1: to be good reason; warrant | words: action, normally-unacceptable | seen to: night | labels: transitive | last: 1956
+verb en 0 1: arrange | words: align, aligned, are, computer, ends, left, line, lines, page, paragraph, right, screen, such, text, within | with: text, will, look, better | labels: transitive, typography
+verb en 0 1: absolve | words: blame, declare, free, sin | labels: transitive
+verb en 0 1: to give reasons for one’s; to make argument to | words: action, actions, in the right, is, prove, reason, right | labels: reflexive | last: 1848
+verb en 0 1: prove; ratify; confirm | labels: transitive | last: 1918
+verb en 0 1: show (person) | words: accusation, act, been, charge, had, has, legal, made, reason, subject, sufficient | to: person | labels: legal
+verb en 0 1: qualify | words: oath, oneself, ownership, property, sufficient, surety, taking | labels: legal | last: 1839

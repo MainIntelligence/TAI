@@ -11,14 +11,44 @@ noun en 1 1: authority; behalf | last: 1881
 noun en 1 1: identifier , | words: characters, generally, string, unique | labels: computing
 noun en 1 1: investor | words: bearing, liability, lloyd, london, s, unlimited | labels: UK, finance
 verb en 2 1: to give name to | labels: ditransitive | last: 1904
-verb en 2 1: mention | words: specify | labels: transitive | last: 2000
-verb en 2 1: identify | words: important, relevant | with: problem | labels: transitive
-verb en 2 1: publicly | words: implicate | labels: transitive
-verb en 2 1: disclose | labels: transitive, of a person
-verb en 2 1: designate | words: role | labels: transitive | same: nominate
+verb en 2 1: mention | words: specify | seen to: demand, pocket | seen by: animal, person | labels: transitive | last: 2000
+verb en 2 1: identify | words: important, relevant | with: problem | seen to: problem | labels: transitive
+verb en 2 1: publicly | words: implicate | seen to: painter | labels: transitive
+verb en 2 1: disclose | by: person | labels: transitive, of a person
+verb en 2 1: designate | words: role | seen to: neighbor | labels: transitive | same: nominate
 verb en 2 1: initiate | words: breaking, conduct, is, member, parliament, process, remove, rules, temporarily | labels: transitive, Westminster system politics | last: 2000
 noun en 3 1: of true yam | words: caribbean, cooking, dioscorea, spanish, true yam, types, used
 topics Dioscoreales order plants, Onomastics
+= narrate
+sound en 0 /nəˈɹeɪt/ | RP
+sound en 0 /ˈnæɹeɪt/ | GA
+sound en 0 /ˈnɛɹ.eɪt/ | GA
+sound en 0 /nəˈɹæɪt/ | AU
+verb en 0 1: relate (story events) | words: series, speech, writing | to: story, series | seen to: rise | seen by: documentary | labels: transitive | same: tell
+verb en 0 1: to give account | same: report
+topics Talking
+= narrow
+sound en 0 /ˈnæɹəʊ/ | RP
+sound en 0 /ˈnæɹoʊ/ | nMmmm
+sound en 0 /ˈnɛɹoʊ/ | Mmmm
+sound en 0 /ˈnaɾo/ | Scotland
+sound en 0 /ˈnaɾou/ | Wales, non-toe-tow
+adjective en 1 1: having small width; not wide; having opposite edges or sides are close especially | words: comparison, depth, length | opposite: wide | last: 2000
+adjective en 1 1: of little extent; very limited; circumscribed | last: 1675
+adjective en 1 1: without flexibility or latitude | labels: figuratively
+adjective en 1 1: contracted; of limited scope; bigoted
+adjective en 1 1: having small margin or degree | last: 2000
+adjective en 1 1: parsimonious; niggardly; covetous; selfish | last: 1719
+adjective en 1 1: scrutinizing in detail; close; accurate; exact | last: 1873
+adjective en 1 1: formed by close position of part of tongue; or by tense condition of pharynx; distinguished from wide | words: according, bell, palate, relation, vowel | labels: phonetics
+adjective en 1 1: of or supporting only text characters can fit | words: 8-bit, character, representation, traditional | labels: computing | opposite: wide
+noun en 1 1: passage ,; strait | words: bodies, connecting, contracted, especially, lake, part, sea, stream, water | labels: chiefly, in the plural
+verb en 2 1: reduce; contract | words: extent, width | with: need | seen to: search | seen by: person | labels: transitive
+verb en 2 1: to get narrower | with: road | seen by: road | labels: intransitive
+verb en 2 1: partially | words: aggressive, defensive, eyelids, look, lower, penetrating, s, suggest, taken, usually, way | by: person | seen by: finger | labels: of a person or eyes
+verb en 2 1: contract | words: size, stitches, stocking, taking | labels: knitting
+verb en 2 1: convert | words: cannot, data, data type, distinct, hold, type, values | labels: transitive, programming | opposite: widen
+topics Eye, Size
 = nation
 sound en 0 /ˈneɪʃən/ | 
 noun en 1 1: constituted , | words: base, based, common, community, constitute, culture, economic, ethnicity, form, formed, historically, language, life, manifest, manifested, people, person, religion, stable, territory | labels: collective
@@ -26,6 +56,11 @@ noun en 1 2: community | words: constituted, especially, historically, interest,
 noun en 1 1: state; country | words: sovereign | labels: international, legal, metonymically | last: 2000
 noun en 1 1: people | words: also, federal, federally, indigenous, often, recognition, recognized, state, such, territory | labels: US, Canada
 topics Collectives, Polities
+= nationalize
+sound en 0 /ˈnæʃənəlaɪz/ | 
+verb en 0 1: to bring private company | words: companies, comprising, control, government, industry, specific, such | opposite: denationalize, privatize | same: deprivatize
+verb en 0 1: to bring concept such | words: attention, campaign, commercial, country, entire, issue, political
+verb en 0 1: change | words: being, character, having, local, national, regional, scope, variation | labels: politics | last: 2000
 = native
 sound en 0 /ˈneɪ̯tɪv/ | RP
 sound en 0 /ˈneɪ̯tɪv/ | non-weak vowel
@@ -101,8 +136,44 @@ noun en 0 1: functions | words: careful, especially, force, maintenance, nourish
 noun en 0 1: requirement or | words: body, especially, form, impulse, physical, powerful, s
 noun en 0 2: need to | words: defecate, urinate
 topics Christianity
+= navigate
+sound en 0 /ˈnæv.ɪ.ɡeɪt/ | UK
+sound en 0 /ˈnæv.ɪ.ɡeɪt/ | US
+verb en 0 1: plan; follow | words: aircraft, control, course, etc, journey, planned, position, record, ship, vehicle | labels: transitive | last: 2000
+verb en 0 1: to give directions , as | words: driving, map, vehicle | labels: intransitive
+verb en 0 1: travel; sail | words: ship, water | labels: intransitive
+verb en 0 1: move | words: click, clicks, etc, hyperlink, hyperlinks, means, mechanism, menu, menus, mouse, pages, web, web page | labels: transitive, computing
+verb en 0 1: find | words: difficult, process, situation, way | labels: ambitransitive, figurative | last: 2000
 = navigational
 adjective en 0 1: pertaining to navigation
+= near
+sound en 0 /nɪə/ | RP
+sound en 0 [nɪə̯] | RP
+sound en 0 /nɪː/ | SSB
+sound en 0 /nɪj.ə/ | SSB
+sound en 0 /nɛː/ | East Anglia, near-square
+sound en 0 /nɪə̯/ | 
+sound en 0 [nɪː] | 
+sound en 0 /niə̯/ | 
+sound en 0 /nɪɹ/ | 
+sound en 0 /niɾ/ | Scotland
+sound en 0 [niːɾ] | Scotland
+adjective en 1 1: physically close | opposite: remote | same: close | last: 1914
+adjective en 1 1: close in time
+adjective en 1 1: closely connected or related
+adjective en 1 1: close to one's interests affection etc; intimate; dear | words: s | last: 2000
+adjective en 1 1: close to anything followed or imitated; not free loose or rambling
+adjective en 1 1: so as barely to avoid or pass injury; close; narrow | words: loss
+adjective en 1 1: approximate almost
+adjective en 1 1: on side nearest to kerb | words: drives, left, left-hand | labels: British, in relation to a vehicle | opposite: off
+adjective en 1 1: within currently selected segment in segmented memory architecture | labels: programming, not comparable | opposite: far
+adverb en 1 1: at or towards position close in space or | words: time
+adverb en 1 1: nearly; almost | last: 2000
+preposition en 1 1:  | words: close, physically, proximity | last: 2000
+preposition en 1 1:  | words: close, time
+preposition en 1 1:  | words: close, degree, nature | last: 2000
+verb en 1 1: to come closer to; approach | with: ship, nears | seen to: land | seen by: ship | labels: ambitransitive | last: 2000
+noun en 1 1: side | words: carriage, etc, horse, horses, left, pulling, team | opposite: off side | same: near side
 = nearly
 sound en 0 /ˈnɪəli/ | RP
 sound en 0 /ˈnɪːlɪj/ | SSB
@@ -186,9 +257,9 @@ sound en 0 /nid/ | GA, CA
 noun en 1 1: requirement; something | words: needed | labels: countable, uncountable | same: occasion, use | last: 2000
 noun en 1 1: desire or | words: craving, essential, perceived, primal, requirement, satisfaction
 noun en 1 1: lack; poverty; indigence; destitution | words: means, subsistence
-verb en 2 1: to have absolute requirement | with: living, things, water | labels: transitive | last: 2000
-verb en 2 1: want; feel | words: must, strongly | labels: transitive | last: 2000
-verb en 2 1: to be obliged or required | labels: modal, chiefly in the negative and interrogative
+verb en 2 1: to have absolute requirement | with: living, things, water | seen to: water | seen by: thing, animal | labels: transitive | last: 2000
+verb en 2 1: want; feel | words: must, strongly | seen to: shower, shave | seen by: person | labels: transitive | last: 2000
+verb en 2 1: to be obliged or required | seen to: person | seen by: person | labels: modal, chiefly in the negative and interrogative
 verb en 2 1: to be required; to be necessary | labels: intransitive | last: 2000
 topics Emotions
 = needle
@@ -207,8 +278,30 @@ noun en 0 1: species of damselfly | words: australia, endemic, genus, synlestes,
 noun en 0 1: move | words: begins, floor, full, hands, kicks, leg, performer, split, then | labels: gymnastics
 verb en 0 1: pierce | words: acupuncture, especially, sewing | last: 2000
 verb en 0 1: tease; poke | words: fun, order, poke fun, provoke | labels: transitive | same: goad, tease | last: 2000
-verb en 0 1: form | words: formed, shape | with: crystals | labels: ambitransitive
+verb en 0 1: form | words: formed, shape | with: crystals | seen to: crystal | labels: ambitransitive
 topics Damselflies, Plant anatomy, Knitting, Sewing
+= neglect
+sound en 0 /nɪˈɡlɛkt/ | 
+verb en 0 1: fail | words: attend, care | labels: transitive | opposite: care, mind, reck | last: 2000
+verb en 0 1: omit; forbear; slight | words: attention, notice, respect, treat | with: strangers | seen to: stranger | labels: transitive | opposite: consider, notice, regard
+verb en 0 1: fail | words: carelessness, carry, carry out, due, out, oversight | labels: transitive | same: slack
+verb en 0 1: ignore | words: accuracy, affecting, calculation, calculations, sake, significantly, simplify, simplifying | labels: transitive, mathematics
+noun en 0 1: act of neglecting | opposite: consideration
+noun en 0 1: state | words: being, neglected
+noun en 0 1: lack | words: care, habitual | last: 2000
+= negotiate
+sound en 0 /nɪˈɡəʊ.ʃi.eɪt/ | RP
+sound en 0 /nɪˈɡəʊ.si.eɪt/ | RP
+sound en 0 /nɪˈɡoʊ.ʃi.eɪt/ | Northern England
+sound en 0 /nɪˈɡoː.ʃi.eɪt/ | Northern England
+sound en 0 /nəˈɡoʊ.ʃi.eɪt/ | GA, CA
+sound en 0 /nɪˈɡoʊ.ʃi.eɪt/ | GA, CA
+sound en 0 /nɪˈɡəʉ.ʃi.æɪt/ | AU
+sound en 0 /nɪˈɡəʉ.si.æɪt/ | AU
+verb en 0 1: confer | words: agreement, order, others, reach, term, terms | labels: intransitive | same: treat, parley
+verb en 0 1: arrange | words: agreement, mutual, settle | seen to: protocol | seen by: client, computer | labels: transitive | last: 2000
+verb en 0 1: succeed | words: cope, coping, getting, hazard, navigating, obstacle | seen to: very | seen by: animal | labels: transitive | last: 2000
+verb en 0 1: transfer; pass | words: bill, holder, original, person, rights | labels: transitive
 = nervous
 sound en 0 /ˈnɜːvəs/ | RP
 sound en 0 /ˈnəːvəs/ | SSB
@@ -246,8 +339,8 @@ noun en 1 1: mass | words: aggregated, isolated, mineral, ore, rock, state, with
 noun en 1 1: collection | words: boxes, cases, graduated, larger, next, size, within
 noun en 1 1: group; working | words: collectively, compact, etc, gears, pulleys, springs, together
 noun en 1 1: hair | words: pubic, pubic hair, vulva | labels: vulgar, slang, now, US | same: beav, beaver
-verb en 2 1: build | words: settle | labels: intransitive, of animals
-verb en 2 1: settle | words: home | labels: intransitive
+verb en 2 1: build | words: settle | by: animal | labels: intransitive, of animals
+verb en 2 1: settle | words: home | seen by: person | labels: intransitive
 verb en 2 1: successively | words: fit, inside, neat, neatly, successive | labels: intransitive
 verb en 2 1: place | labels: transitive
 verb en 2 1: place | words: neat, neatly, thing, yet | labels: transitive
@@ -274,7 +367,7 @@ noun en 1 1: area | words: close, court, divide, mesh, stretched | labels: tenni
 verb en 1 1: catch | words: means | labels: transitive
 verb en 1 1: catch | words: stratagem, trap | labels: transitive, figuratively
 verb en 1 1: enclose | words: cover
-verb en 1 1: score | words: goal | labels: transitive, football | last: 2000
+verb en 1 1: score | words: goal | seen to: winner | labels: transitive, football | last: 2000
 verb en 1 1: hit | words: ball | labels: tennis | last: 2000
 verb en 1 1: form; knit | words: netting, network
 name en 2 1:  | of: Net | last: 2000
@@ -283,9 +376,9 @@ adjective en 3 1: remaining after expenses or deductions | words: expense | same
 adjective en 3 1: final; end
 adverb en 3 1: after expenses or deductions | words: deduction, expense
 noun en 3 1: remaining | words: amount, are, deduction, deductions, expense, expenses, kinds, subtract, subtracted
-verb en 3 1: receive | words: profit | labels: transitive
-verb en 3 1: yield | words: profit | with: scam, netted, criminals | labels: transitive
-verb en 3 1: fully | words: hedge, position
+verb en 3 1: receive | words: profit | seen to: number | seen by: company | labels: transitive
+verb en 3 1: yield | words: profit | with: scam, netted, criminals | seen by: scam | labels: transitive
+verb en 3 1: fully | words: hedge, position | seen to: position | seen by: party
 interjection en 5 1:  | of: nyet | last: 2000
 topics Fishing
 = netting
@@ -294,6 +387,19 @@ sound en 3 /ˈnɛtɪŋ/ |
 noun en 1 1: something | words: acts, looks, net
 verb en 3 1:  | of: net | form: ING
 topics Bodily fluids
+= network
+sound en 0 /ˈnɛt.wɜːk/ | UK
+sound en 0 /ˈnɛt.wɝk/ | GA
+noun en 0 1: group or | words: interconnect, interconnected, system
+noun en 0 2: set; especially , | words: business, connections, consisting, occupational, people, sociocultural, such
+noun en 0 2: group | words: affiliated, broadcast, common, company, parent, program, stations, television | labels: broadcasting
+noun en 0 2: network; computers and | words: computer, computer network, connected, device, devices, information, multiple, share, together | labels: computing, Internet
+noun en 0 1: fabric or; process of making | words: act, attached, elements, fibrous, intervals, object, regular, structure, such | labels: literal | last: 1911
+verb en 0 1: interact | words: advance, advancement, connections, getting, personal, purpose, social, socially | labels: intransitive | last: 1997
+verb en 0 1: connect | words: computer, computerized, computers, devices, more | labels: transitive
+verb en 0 1: interconnect | words: group, system | labels: transitive
+verb en 0 1: broadcast | words: affiliates, entire, same, stations, time | labels: transitive, broadcasting
+topics Collectives
 = neutral
 sound en 0 /ˈnjuː.tɹəl/ | RP
 sound en 0 /ˈnuː.tɹəl/ | GA
@@ -314,6 +420,13 @@ noun en 0 1: individual or | words: adjudicator, arbitrator, entity, serving
 noun en 0 1: hue
 noun en 0 1: position | words: cannot, drive, gear, gears, mechanism, power, set, transmitted | labels: uncountable
 noun en 0 1: terminal or | words: close, conductor, electrical, ground, has, respect, voltage
+= neutralize
+sound en 0 /ˈnjuːtɹəlaɪz/ | RP
+sound en 0 /ˈnutɹəˌlaɪz/ | GA
+verb en 0 1: make | words: even, inactive, ineffective | with: antidote, neutralized | labels: transitive | same: counteract, counterweigh | last: 2000
+verb en 0 1: to make politically neutral | words: etc, territory | to: territory | labels: transitive | last: 1965
+verb en 0 1: to make chemically neutral (substance) | words: acidic, alkaline | to: substance | labels: transitive, chemistry
+verb en 0 1: kill | labels: transitive, military, euphemism | last: 2000
 = never
 sound en 0 /ˈnɛv.ə/ | RP
 sound en 0 /ˈnɛv.ɚ/ | GA, CA
@@ -363,7 +476,7 @@ sound en 0 /ˈn(j)usˌpeɪpɚ/ |
 noun en 0 1: usually published daily or; printed; digital and | words: also, article, available, cheap, containing, low-quality, news, often, paper, print, publication, today, traditionally, typically, weekly | labels: countable | same: paper, masthead | kinds: periodical, publication | last: 2000
 noun en 0 1: organization | words: news, produces, publication, such | labels: countable, metonym
 noun en 0 1: types of of paper | words: are, newspapers, printed, quantity | labels: uncountable, countable | same: newsprint | kinds: paper, stock
-verb en 0 1: cover | labels: transitive
+verb en 0 1: cover | seen by: animal | labels: transitive
 verb en 0 1: engage | words: business, journalism | labels: intransitive, transitive
 topics Media, Periodicals
 = next
@@ -439,6 +552,21 @@ noun en 0 1: genre | words: also, art, art rock, influenced, music, non-musical,
 verb en 0 1: to make noise; sound | labels: intransitive | last: 1873
 verb en 0 1: spread; spread | words: gossip, news, rumor | labels: transitive
 topics Sound
+= nominate
+sound en 1 /ˈnɒmɪneɪt/ | RP
+sound en 1 /ˈnɑmɪneɪt/ | GA, Canada
+sound en 1 /ˈnɑməneɪt/ | GA, Canada
+sound en 1 /ˈnɔmɪnæɪt/ | AU
+sound en 1 /ˈnɔmənæɪt/ | AU
+sound en 2 /ˈnɒmɪnət/ | RP
+sound en 2 /ˈnɑmɪnət/ | GA, Canada
+sound en 2 /ˈnɑmənət/ | GA, Canada
+verb en 1 1: name | words: candidate, including, office, particular, position, role
+verb en 1 1: specify; call; name | words: advance, ball, pocket, potted, will | labels: cue sports
+verb en 1 1: designate | words: corresponding, description, oneself, peer, positive, potentially | to: positive | labels: sociology | last: 2000
+adjective en 2 1: name called; nominated appointed etc | words: call | labels: EME, as a participle
+adjective en 2 1: nominotypical | labels: zoology
+noun en 2 1: nominee
 = nominative
 sound en 0 /ˈnɑm(ɪ)nətɪv/ | 
 sound en 0 /ˈnɒm(ɪ)nətɪv/ | 
@@ -489,6 +617,21 @@ noun en 0 1: person | words: healthy, is, morbid, opposed | labels: medicine, co
 noun en 0 1: person | words: alternative, alternative lifestyle, fits, is, lifestyles, live, mainstream, opposed, society | labels: slang, countable
 noun en 0 1: state | words: usual | labels: countable, uncountable
 topics Angle, Solution
+= normalize
+sound en 0 /ˈnɔː.mə.laɪz/ | RP
+sound en 0 /ˈnɔɹ.mə.laɪz/ | GA, CA
+sound en 0 /ˈnoː.mə.lɑɪz/ | AU
+verb en 0 1: to make normal , to | words: alignment, established, standard | labels: transitive | last: 2000
+verb en 0 1: consider | words: face, normal, norms, older, standard, treat | labels: transitive
+verb en 0 1: format | words: consistent, manner, standard, standardized | seen to: statement | seen by: person | labels: transitive
+verb en 0 1: to become normal; return | words: state | labels: intransitive
+verb en 0 1: reduce | words: aspects, exclude, excluding, irrelevant, variation, variations | labels: statistics, transitive | last: 2000
+verb en 0 1: return | words: normal, points, position, railroad switch, set, switches | labels: rail transport, transitive | opposite: reverse
+verb en 0 1: return | words: normal, position, reverse | labels: rail transport, intransitive, of points | opposite: reverse
+verb en 0 1: subject; eliminate | words: data, model, normalization, redundancy, storing | to: model | labels: computing, database, transitive
+verb en 0 1: anneal | words: brittleness, decreasing, ductility, increasing, purpose, steel | to: steel | labels: metallurgy, transitive | last: 2000
+verb en 0 1: divide | words: magnitude, produce, unit, unit vector, vector | labels: mathematics, transitive
+verb en 0 1: constrain | words: 1, absolute, absolute value, generally, magnitude, mathematical, maximum, more, quantity, s, value | labels: mathematics, transitive
 = normally
 sound en 0 /ˈnɔː.mə.li/ | RP
 sound en 0 /ˈnɔɹ.mə.li/ | GenAm, Canada
@@ -541,17 +684,35 @@ noun en 0 1: skill | words: finding, information | labels: by extension
 noun en 0 1: action | words: nosing, sense, snoop | labels: idiomatic, also followed by around or about
 noun en 0 1: projection | words: cornice, downward | labels: architecture | same: drip
 noun en 0 1: informer | labels: slang | same: nark | last: 1846
-verb en 0 1: move | words: advancing, cautiously, end, front | with: ship, nosed, through | labels: intransitive | last: 2000
-verb en 0 1: snoop | labels: intransitive, idiomatic, also followed by around or about, in which case, ambitransitive
+verb en 0 1: move | words: advancing, cautiously, end, front | with: ship, nosed, through | seen by: ship | labels: intransitive | last: 2000
+verb en 0 1: snoop | seen by: animal | labels: intransitive, idiomatic, also followed by around or about, in which case, ambitransitive
 verb en 0 1: detect | words: as if, smell | labels: transitive | last: 2000
 verb en 0 1: push; nuzzle | words: s | labels: transitive
 verb en 0 1: defeat (race) | words: contest, margin, narrow, out, sometimes | labels: transitive
-verb en 0 1: utter; pronounce | words: manner, nasal, twang | with: prayer | labels: transitive | last: 1635
+verb en 0 1: utter; pronounce | words: manner, nasal, twang | with: prayer | seen to: prayer | labels: transitive | last: 1635
 verb en 0 1: furnish | with: stair, tread | labels: transitive
 verb en 0 1: confront | words: closely, face, opposite | labels: transitive
 verb en 0 1: dive; nosedive | words: angle, down, steep | labels: intransitive, aviation
-verb en 0 1: travel | words: aimed, direction, particular, plane, ship | with: plane, nosing | labels: intransitive, aviation, nautical
+verb en 0 1: travel | words: aimed, direction, particular, plane, ship | with: plane, nosing | seen by: plane | labels: intransitive, aviation, nautical
 topics Face, Talking
+= not
+sound en 0 /nɒt/ | RP
+sound en 0 /nɔt/ | SSB
+sound en 0 /nɑt/ | GA
+sound en 0 /nɒt/ | CA
+sound en 0 /nɔt/ | AU
+sound en 0 /nɒt/ | NZ
+sound en 0 [nɔ̟t] | NZ
+sound en 0 [nɞt] | Ireland
+sound en 0 [näʔ] | Dublin
+adverb en 0 1: negates meaning of modified verb
+adverb en 0 1: to degree
+adverb en 0 1: used to indicate opposite or near opposite often | words: form, understatement | labels: litotes
+adverb en 0 1: used before determiner phrase pronominal phrase etc; to convey attitude towards something | words: anger, denial, determiner phrase, e, g, negative, pronominal phrase, sadness
+conjunction en 0 1: 
+interjection en 0 1: used to indicate previous phrase was meant sarcastically | words: ironically | labels: slang | last: 1995
+noun en 0 1: instance of using; negation or | words: denial | last: 1922
+noun en 0 1:  | of: NOT
 = notch
 sound en 0 /nɒtʃ/ | RP
 sound en 0 /nɑtʃ/ | GA
@@ -568,12 +729,49 @@ noun en 0 1: change | words: discontinuous, schedule, taxation | labels: finance
 noun en 0 1: level or | words: degree | labels: informal
 noun en 0 1: phone; space | words: camera, edge, etc, house, maximizing, mobile, mobile phone, overlaps, portion, screen, sensor, sensors, used | labels: electronics
 verb en 0 1: cut | labels: transitive | same: indent
-verb en 0 1: record | words: making, notches, score, similar | labels: transitive
+verb en 0 1: record | words: making, notches, score, similar | to: similar | labels: transitive
 verb en 0 1: join | words: means, notches | labels: transitive
-verb en 0 1: achieve; add | words: record, s, score, successes | labels: transitive, informal | same: notch up
+verb en 0 1: achieve; add | words: record, s, score, successes | seen by: team | labels: transitive, informal | same: notch up
 verb en 0 1:  | labels: transitive | of: nock
-verb en 0 1: change | words: graduations, small | labels: transitive
+verb en 0 1: change | words: graduations, small | seen to: salary | labels: transitive
 topics Types of valleys
+= note
+sound en 0 /nəʊ̯t/ | RP
+sound en 0 /noʊ̯t/ | GA, CA
+sound en 0 /nəʉ̯t/ | AU
+sound en 0 /nɐʉ̯t/ | NZ
+noun en 1 1: symbol or | words: annotation
+noun en 1 2: mark or; sign; character; mark or | words: characteristic, distinctive, feature, known, may, quality, thing, token, visible | last: 1962
+noun en 1 2: mark ,; sign , | words: attention, call, evidence, giving, made, notice, out, point, proving, token
+noun en 1 2: brief remark; comment or; hence ,; comment | words: annotation, author, critical, explanation, explanatory, illustrative, marginal, observation, text
+noun en 1 1: written or | words: commitment, communication, printed
+noun en 1 2: piece of writing; memorandum; minute | words: assist, brief, memory
+noun en 1 2: short letter; billet | words: informal | last: 2000
+noun en 1 2: treatise; treatment; paper; contribution to | words: academic, discourse, discussion, length, loosely, often, regard | labels: academic
+noun en 1 2: missive | words: certain, class, communication, diplomatic, formality, written | kinds: document, communication
+noun en 1 2: written or | words: acknowledging, debt, digital, equivalent, paper, payment, printed, promising | labels: finance | last: 1974
+noun en 1 2: polymer money; banknote | words: paper, piece | same: bill | last: 1990
+noun en 1 2: small size | words: letters, notes, paper, used, writing | labels: extension
+noun en 1 1: sound | labels: music
+noun en 1 2: character , | words: formed, indicate, length, pitch, placed, staff, tone, upon, variously | labels: music
+noun en 1 2: sound; tone; utterance; tune | words: beat, drum, musical | labels: music | last: 1922
+noun en 1 2: key | words: organ, piano | labels: by extension, music
+noun en 1 2: call or | words: bird, song | labels: by extension, music | last: 1886
+noun en 1 2: indicator to | words: correctly, input, must, player, time | labels: rhythm games, music
+noun en 1 1: element | words: category, descriptor, especially, fragrance, perfume, scent | labels: perfumery | last: 1987
+noun en 1 1: observation; notice; heed | labels: uncountable | last: 1625
+noun en 1 1: reputation; distinction | labels: uncountable
+noun en 1 1: comment | words: critical
+verb en 1 1: notice; observe; remark; heed | words: care | labels: transitive
+verb en 1 1: record; to make memorandum of | words: writing | with: noted | labels: transitive
+verb en 1 1: denote; designate | labels: transitive
+verb en 1 1: annotate | labels: transitive
+verb en 1 1: set | words: characters, down, musical | labels: transitive
+verb en 1 1: record | words: acceptance, back, bill, done, draft, etc, ground, is, notary, officially, protest, refusal | labels: transitive, law
+noun en 2 1: that which is needed or necessary; business; duty; work | labels: uncountable | last: 1962
+noun en 2 1: milk-giving; period | words: calving, cow, farrowing, following, is, productive, sow, useful | last: 1996
+noun en 2 1: milk | words: cow, given, period, sow, such | labels: by extension
+topics Communication
 = notice
 sound en 0 /ˈnəʊ.tɪs/ | RP
 sound en 0 /ˈnoʊ.tɪs/ | GenAm, CA
@@ -595,6 +793,9 @@ verb en 0 1: to become aware of | words: observe | labels: transitive
 verb en 0 1: to be noticeable | words: show | labels: intransitive
 verb en 0 1: perceive | words: influence, jewish, responsibility | labels: intransitive, internet slang, conspiracy theory, religious slur
 topics Communication
+= notify
+sound en 0 /ˈnoʊtɪfaɪ/ | GA
+verb en 0 1: to give notice | words: event | to: person | by: event | labels: transitive | last: 2000
 = noun
 sound en 0 /naʊn/ | UK, US
 sound en 0 /nɒ(ʊ)n/ | MLE
@@ -641,8 +842,8 @@ sound en 0 /nʌm/ |
 adjective en 0 1: physically unable to feel not having power of | words: physical, sensation | opposite: sensible, sensitive | same: deadened, insensible, nerveless, dead, asleep
 adjective en 0 1: emotionally unable to feel or respond in normal | words: emotion, way | same: stunned, dead
 adjective en 0 1: dumb or stupid | labels: Maine
-verb en 0 1: to cause to become numb | words: emotionally, physically | labels: transitive | same: benumb
-verb en 0 1: to cause to be less | words: feeling, intense | labels: transitive | same: dull
+verb en 0 1: to cause to become numb | words: emotionally, physically | seen to: tooth, person | seen by: dentist, shock | labels: transitive | same: benumb
+verb en 0 1: to cause to be less | words: feeling, intense | to: feeling | seen to: pain | seen by: animal | labels: transitive | same: dull
 verb en 0 1: to cause to be less | words: acute, etc, faculties, faculty, mind | labels: transitive | same: dull
 verb en 0 1: to become numb | words: especially, physically | labels: intransitive
 = number
@@ -672,7 +873,7 @@ noun en 1 1: cigarette ,; also , | words: bought, dealer, joint, marijuana, quan
 noun en 1 1: large amount; preponderance | words: contrast, numerical, smaller | last: 1980
 noun en 1 1: activity; assignment; job | words: cushy, cushy number
 verb en 1 1: total; amount | words: count | labels: intransitive | last: 1977
-verb en 1 1: limit; reckon | words: certain, fate | labels: transitive, passive | last: 2000
+verb en 1 1: limit; reckon | words: certain, fate | seen to: day | labels: transitive, passive | last: 2000
 verb en 1 1: label; assign | words: items, numbers | labels: transitive | last: 2000
 verb en 1 1: call (people) | words: assign, call out, counting, dividing, either, groups, numbers, off, out, sake, series, usually | labels: transitive, with off | last: 2000
 verb en 1 1: enumerate | words: assigning, especially, list, numbers, off | labels: transitive, with off | last: 2000
@@ -707,15 +908,15 @@ noun en 1 1: one who | words: brings, causes, fosters, grow, rears, trains, up |
 noun en 1 1: shrub or | words: plant, protects, tree, young | labels: horticulture
 noun en 1 1: lieutenant or | words: captain, command, first, first officer, is, officer, place, takes, unfit | labels: nautical
 noun en 1 1: larva | words: asexual, asexual reproduction, cercaria, cercariae, certain, produces, reproduction, trematode, trematodes
-verb en 1 1: breastfeed; feed; suckle | words: baby, breast | labels: transitive
+verb en 1 1: breastfeed; feed; suckle | words: baby, breast | to: baby | labels: transitive
 verb en 1 1: breastfeed; to be fed at | words: breast, feed | labels: intransitive
-verb en 1 1: care; tend | words: care for, especially, sickness | with: nursed | labels: transitive
+verb en 1 1: care; tend | words: care for, especially, sickness | with: nursed | to: person | labels: transitive
 verb en 1 1: tend | words: care, extra, gently | labels: transitive
 verb en 1 1: manage | words: care, economy, oversee | labels: transitive
-verb en 1 1: drink | words: beverage, last, slowly | with: rob, was, nursing, small | labels: transitive, informal
+verb en 1 1: drink | words: beverage, last, slowly | with: rob, was, nursing, small | to: beverage | labels: transitive, informal
 verb en 1 1: cultivate; brood | words: attitude, entertain, mind, negative, obsess, persistently, s, usually | labels: transitive, figuratively | same: dwell on | last: 2000
-verb en 1 1: hold | words: chest, closely, s | labels: transitive
-verb en 1 1: strike (balls) | words: billiard, gently, good, keep, position, series, shot, shots | labels: transitive, billiards | last: 1866
+verb en 1 1: hold | words: chest, closely, s | seen to: puppy | seen by: person | labels: transitive
+verb en 1 1: strike (balls) | words: billiard, gently, good, keep, position, series, shot, shots | to: ball | labels: transitive, billiards | last: 1866
 noun en 2 1: shark or | words: dogfish, nurse shark
 topics Babies, Breastfeeding, Healthcare occupations, People, Sharks
 = nut
