@@ -793,12 +793,12 @@ reply: the idea was great. that was great => Thank you.
 forget: 30 the dog ran. I am hungry. I want to eat an apple. => The dog ran. You are hungry. You want to eat an apple.
 forget: 60 the dog ran. I am hungry. I want to eat an apple. => You are hungry. You want to eat an apple.
 forget: 120 the dog ran. I am hungry. I want to eat an apple. => You are hungry. You want to eat an apple.
-forget: 120 Tweety is a bird. birds fly. | does Tweety fly? =>  | I do not know.
-forget: 120 Tweety is a bird. birds fly. | does a bird fly? =>  | Yes, a bird flies.
+forget: 120 Tweety is a bird. birds fly. | does Tweety fly? => Birds fly. | I do not know.
+forget: 120 Tweety is a bird. birds fly. | does a bird fly? => Birds fly. | Yes, a bird flies.
 forget: 120 the dog ran. | did the dog run? =>  | I do not know.
 forget: 75 Tweety is a bird. Tweety is a bird. Tweety is a bird. => Tweety is a bird.
 forget: 75 Tweety is a bird. => 
-forget: 200 Tweety is a bird. Tweety is a bird. Tweety is a bird. => 
+forget: 400 Tweety is a bird. Tweety is a bird. Tweety is a bird. => 
 personality: you are funny. be cold. => talk | humor -0.2 (serious..funny) | verbosity 0 (straightforward..talkative) | sociability 0.3 (reserved..outgoing) | perception 0 (observant..intuitive) | warmth -0.2 (blunt..empathetic) | approach 0.3 (avoidant..prospecting) | energy 0 (calm..energetic)
 personality: it is snowing. be cold. => talk | humor -0.2 (serious..funny) | verbosity 0 (straightforward..talkative) | sociability 0.3 (reserved..outgoing) | perception 0 (observant..intuitive) | warmth 0.3 (blunt..empathetic) | approach 0.3 (avoidant..prospecting) | energy 0 (calm..energetic)
 personality: prove that 2 + 2 = 4 => math | humor -0.7 (serious..funny) | verbosity 0 (straightforward..talkative) | sociability 0.3 (reserved..outgoing) | perception 0 (observant..intuitive) | warmth 0.1 (blunt..empathetic) | approach 0.3 (avoidant..prospecting) | energy 0 (calm..energetic)
@@ -822,8 +822,8 @@ proof: prove that 2^n > n => By induction on \(n\). When \(n = 0\), \(2^{n} = 1\
 //habit), a near miss leaves a lesson; FADING: a story fades to its setting, what was felt and its outcome (quotes, habits, dead ends first)
 feels: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => The wolf came to the first house: the first pig afraid | The wolf wanted to eat the first pig: the first pig afraid | The wolf blew the first house down: the first pig afraid, the wolf hopeful | The wolf blew the second house down: the first pig afraid, the wolf hopeful | The wolf could not blow the third house down: the wolf disappointed, the first pig relieved, surprised 0.67 | The third pig saved his brothers: the third pig's brothers relieved, the first pig relieved, surprised 0.4
 read: once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. how did the first pig feel? how did the wolf feel? how did the third pig feel? => The first pig was relieved because the third pig saved his brothers. The wolf was disappointed because the wolf could not blow the third house down. I do not know.
-forget: 130 once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => There were three little pigs once upon a time. The first pig built a house of straw. The second pig built a house of sticks. The third pig built a house of bricks. A wolf came to the first house. The wolf wanted to eat the first pig. The wolf blew the first house down. The wolf blew the second house down. The wolf could not blow the third house down. The third pig saved his brothers.
-forget: 80 once upon a time there were three little pigs. the first pig built a house of straw. a wolf came to the house. he wanted to eat the pig. the wolf said little pig let me come in. the pig said no. the wolf blew the house down. the wolf climbed down the chimney into a pot of boiling water. => There were three little pigs once upon a time. The first pig built a house of straw. A wolf came to the house. The wolf wanted to eat the pig. The wolf blew the house down.
+forget: 130 once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => There were three little pigs once upon a time. The first pig built a house of straw. The third pig built a house of bricks. A wolf came to the first house. The wolf wanted to eat the first pig. The wolf blew the first house down. The wolf blew a house of sticks down. The wolf could not blow the third house down. The third pig saved his brothers.
+forget: 80 once upon a time there were three little pigs. the first pig built a house of straw. a wolf came to the house. he wanted to eat the pig. the wolf said little pig let me come in. the pig said no. the wolf blew the house down. the wolf climbed down the chimney into a pot of boiling water. => There were three little pigs once upon a time. The first pig built a house of straw. A wolf came to the house. The wolf wanted to eat the pig. The wolf said little pig let you come in. The wolf blew the house down.
 feels: I ran into the road. a car almost hit me. => The car nearly hit you: you afraid
 opinions: I ran into the road. a car almost hit me. => You probably should not run into the road. (0.42..1)
 read: I ran into the road. a car almost hit me. why should I not run into the road? => You probably should not run into the road because you ran into the road and the car nearly hit you.
@@ -1372,7 +1372,7 @@ forget: 450 Mary helped a dog. a lion wanted to eat a mouse. the lion laughed. |
 folded: 120 there was a forest. a tall tree was in the forest. an old tree was in the forest. => Some trees in the forest: 2 (1 old, 1 tall)
 folded: 450 I met Tom at the party. I met Sam at the party. Anne taught me. => Some people at the party: 2
 //...and, when their place is forgotten too, into the place that was in
-forget: 3000 a big house was in the village. a small house was in the village. the village was in the valley. => Some houses were in the valley.
+forget: 2200 a big house was in the village. a small house was in the village. the village was in the valley. => Some houses were in the valley.
 //...what they were called is known when it's heard again, though it's not told any more
 forget: 450 I met Tom at the party. I met Sam at the party. | who did I meet at the party? => You met some people at the party. | I do not remember who I met at the party.
 forget: 450 John was in the garden. Mary was in the garden. | who was in the garden? => Some people were in the garden. | I do not remember who was in the garden.
@@ -1493,3 +1493,29 @@ reply: John ran twice. Mary left. how many times did John run? => Two times.
 reply: John could run. John wanted to eat. Mary is tall. how many events happened? => I do not know.
 reply: John did not run. how many times did John run? => I do not know.
 John ran three times => John ran three times.
+
+//HOW STORIES BEGIN (World.h): fairy tales begin so, told or found out; what's opened so is made up. Words spoken of are in quotes
+Fairy tales often begin with once upon a time. => Many fairy tales start with “once upon a time”.
+reply: Once upon a time there was a pig. the pig talked. is the story true? => No, the story is not true.
+reply: Stories that begin with long ago are usually made up. Long ago there was a king. the king had a dog. is the story true? => No, the story is not true.
+reply: Long ago there was a king. the king had a dog. is the story true? => I do not know.
+reply: Tom told me a fairy tale. a dog talked. is the story true? => No, the story is probably not true.
+reply: A long time ago there was a man. the man had a dog. I made it up. A long time ago there was a king. the king had a cat. I made it up. A long time ago there was a girl. the girl had a cow. is the story true? => No, the story is probably not true.
+Fables are made up. => Fables are fictional.
+//EXPECTED OF ITS KIND (World.h Odd): what goes against it is asked about
+wonder: The man was 900 years old. => Was the man really 900 years old?
+wonder: The man slept for 300 years. => Did the man really sleep for 300 years?
+wonder: The house was in the box. => Was the house really in the box?
+wonder: John ate a house. => What do you eat when you eat a house?
+wonder: Penguins do not fly. A penguin flew. => Did the penguin really fly?
+wonder: The dog was bigger than the house. => Was the dog really bigger than the house? Can any physical thing be big?
+concl: Dogs have four legs. Rex has three legs. Rex is a dog. => 
+//CONJECTURES (World.h): what the ones met say of their kind
+conjectures: I saw a white cat in a garden. I saw a white cat in a forest. I saw a white cat in a house. => I think all cats are white.
+conjectures: I saw a white cat. I saw a white cat. I saw a white cat. I saw a white cat. I saw a white cat. I saw a white cat. => I think all cats are white but most cats are definitely white.
+conjectures: I saw ten white cats in a garden. => 
+reply: I saw ten white cats in a garden. are cats white? => Some cats are white.
+reply: I saw a white cat in a garden. I saw a white cat in a forest. I saw a white cat in a house. are cats white? => I think all cats are white.
+reply: I saw a white cat in a garden. I saw a white cat in a forest. I saw a white cat in a house. Tom is a cat. is Tom white? => I think Tom is white.
+reply: I saw a white cat in a garden. I saw a white cat in a forest. I saw a white cat in a house. I saw a black cat in a car. are all cats white? => No, some cats are not white.
+reply: once upon a time there was a white cat. there was a white cat in a garden. there was a white cat in a house. there was a white cat in a car. the end. are cats white? => I do not know.

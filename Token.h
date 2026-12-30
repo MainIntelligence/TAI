@@ -143,6 +143,12 @@ inline std::vector<std::string> Tokenize(std::string line, bool pauses = false) 
   //Curly apostrophe (UTF-8 E2 80 99) => '
   for (size_t p = line.find("\xE2\x80\x99"); p != std::string::npos; p = line.find("\xE2\x80\x99")) { line.replace(p, 3, "'"); }
   std::vector<std::string> out;
+  if (const size_t a = line.find(MENTION_L), b = a == std::string::npos ? a : line.find(MENTION_R, a); b != std::string::npos) {  //“once upon a time”: the words, as one (Lexicon.h MENTIONED WORDS)
+    out = Tokenize(line.substr(0, a), pauses);
+    out.push_back(MentionOf(line.substr(a + MENTION_L.size(), b - a - MENTION_L.size())));
+    for (const std::string& w : Tokenize(line.substr(b + MENTION_R.size()), pauses)) { out.push_back(w); }
+    return out;
+  }
   for (const Piece& pc : SplitFormulas(line)) {
     if (pc.math) { out.push_back("$" + pc.s + "$"); continue; }
     for (const std::string& w : TokenizeWords(pc.s, pauses)) { out.push_back(w); }

@@ -1367,7 +1367,7 @@ struct TypeTree {
     while (w.ends_with(' ')) { w.pop_back(); }
     if (w.empty()) { return 0; }
     uint32_t head;
-    bool raw = (std::isupper((unsigned char)w[0]) && !w.contains('@')) || w == "_" || w.ends_with("*") || std::isdigit((unsigned char)w[0]) || w[0] == '-' || w[0] == '?' || w[0] == '%';  //?1: a rule's variable; %a1, %164.1: a pattern's roles (World.h MOTIVES, PAIRS)
+    bool raw = (std::isupper((unsigned char)w[0]) && !w.contains('@')) || w == "_" || w.ends_with("*") || std::isdigit((unsigned char)w[0]) || w[0] == '-' || w[0] == '?' || w[0] == '%' || w.starts_with("\xE2\x80\x9C");  //?1: a rule's variable; %a1, %164.1: a pattern's roles (World.h MOTIVES, PAIRS)
     uint32_t n = raw ? 0 : Find(w, err);
     if (n) {
       uint32_t s = nodes[n].name;

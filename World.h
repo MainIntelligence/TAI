@@ -78,6 +78,7 @@ struct Entity {
   uint32_t home = 0;               //...and what it was in, or whose
   std::map<uint32_t, int> were;    //...tall: 2
   uint32_t from = 0;               //the group it was taken out of again
+  uint32_t in1 = 0;                //the group it was put into (Fold)
   std::vector<uint32_t> names;     //...what those in it were called: no longer told, but known when heard
   int line = 0;                    //the timeline it was met on
   uint32_t version = 0;            //the real one a story's one is its version of: Paris, in a tale (ACCOUNTS)
@@ -188,6 +189,9 @@ struct Fact {
   Flavor said;                  //the attitude it was told with (fortunately: stance; sarcastic): recounted so (ATTITUDE)
   uint32_t event = 0;           //what happened, that it says did (World::events): 0 if it's no happening (Rex is brown)
   bool odd = false;             //it went against what was known of its kind when it was told (ACCOUNTS): a pig talked
+  float mark = 0;               //how strongly a quiet moment bookmarked it, 0..1 (KEEPING)
+  bool kept = false;            //moved to where memories last, by a rest (KEEPING)
+  std::string opens;            //the words it was opened with, if a story could be (HOW STORIES BEGIN): once upon a time
   uint32_t of = 0;              //what its this or that is: a fact told just before (this scared the pigs)
   std::string words;            //the sentence it was told in, this conversation (not kept: Tai::Understand), and
   uint32_t heardAs = 0;         //what was read from it: how it was said is worked out from them when recounted (Recount)
@@ -197,7 +201,7 @@ struct Fact {
 };
 
 //What World::Note watches whole (the rest of its state: its vectors are banks)
-#define WORLD_REST(X) X(taught) X(taughtAt) X(quoter) X(quoted) X(living) X(timing) X(doerNow) X(saidOf) X(pointedTo) X(inside) X(anyone) X(speaker) X(clock) X(proved) X(wanted) X(bases) X(canAsked) X(basesAsked) X(ties) X(tieAsked) X(tiesNot) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers) X(heardFrom) X(politeFrom) X(hints) X(vouched) X(wonderings) X(wonderedOf)
+#define WORLD_REST(X) X(taught) X(taughtAt) X(quoter) X(quoted) X(living) X(timing) X(doerNow) X(saidOf) X(pointedTo) X(inside) X(anyone) X(speaker) X(clock) X(proved) X(wanted) X(bases) X(canAsked) X(basesAsked) X(ties) X(tieAsked) X(tiesNot) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers) X(heardFrom) X(politeFrom) X(hints) X(vouched) X(cues) X(taleAt) X(markedAt) X(tallies) X(testing) X(asked1) X(wonderings) X(wonderedOf)
 
 struct World {
   Bank<Occurrence> events{Occurrence{}};  //what happened (EVENTS): index = its number, 0 none
@@ -248,6 +252,7 @@ struct World {
     int same = -1;       //a story heard before (the line first heard): told again
     bool known = false;  //compared with the stories heard before
     int claim = 0;       //does whoever told it say it was so? 1 yes, -1 it's made up, 0 not said (ACCOUNTS)
+    float likely = 1;    //how likely that is, when it's only by how it was opened (HOW STORIES BEGIN); 1 once told
     bool operator==(const Line&) const = default;
   };
   Bank<Line> lines{{"reality", true}};
@@ -269,18 +274,178 @@ struct World {
   }
   //A story begins (once upon a time: a fiction): what follows goes on its own line
   void Opens(uint32_t t) {
-    std::function<bool(uint32_t)> fiction = [&](uint32_t x) {
-      Term y = T(x);
-      if (y.k == TK::Sym) { return NodeOf(x) && tree.Flag(NodeOf(x), "fiction"); }
-      for (uint32_t a : y.args) { if (fiction(a)) { return true; } }
-      return false;
-    };
-    if (!fiction(t)) { return; }
+    //std::function<bool(uint32_t)> fiction = [&](uint32_t x) {  //(was: the dictionary's flag fiction on once upon a time)
+    //  Term y = T(x);
+    //  if (y.k == TK::Sym) { return NodeOf(x) && tree.Flag(NodeOf(x), "fiction"); }
+    //  for (uint32_t a : y.args) { if (fiction(a)) { return true; } }
+    //  return false;
+    //};
+    //if (!fiction(t)) { return; }
+    float tale = 0;
+    for (const std::string& o : Openings(t)) { tale = std::max(tale, TaleLikely(o)); }
+    if (taleAt && !MadeUp(line) && NewHere(t)) { tale = std::max(tale, TALE_AT); }  //Tom told me a fairy tale. a dog talked: this is it
+    if (tale < TALE_AT) { return; }
+    taleAt = 0;
     if (asThem) { return; }  //their view of a story is on the story's line (ThinkAs): once upon a time doesn't open another
     //lines.push_back({"story " + std::to_string(lines.size()), false});
     //line = lines.size() - 1;
     Branch();
+    lines[line].likely = tale;
   }
+  /******************** HOW STORIES BEGIN ***********************/
+  /* That a story isn't of the real world is told by how it opens, which is learned:
+       told         fairy tales often begin with once upon a time (the kind's prop opens), and fairy tales are fictional: so what opens so likely
+                    is. Stories that begin with long ago are usually made up: the words themselves (cues)
+       experience   each time what was opened so turned out made up (I made it up, that was a fairy tale; or, told so, by what went against
+                    what's known in it) or so (it's a true story), it's counted (cues): after two that were made up, the third is taken so
+     What's taken so opens a timeline of its own (Opens), as made up as that is likely; told otherwise, it's as told, and counts
+       PROBLEM: only opening words tell, not who tells it, nor how it's told
+       PROBLEM: how do fairy tales begin? isn't answered from it (do they begin with once upon a time? is) */
+  struct Cue { float made = 0, so = 0; bool operator==(const Cue&) const = default; };
+  std::map<std::string, Cue> cues;  //words a telling was opened with => how those turned out
+  uint32_t taleAt = 0;              //a made-up story just said to have been told: what comes next may be it (0 none)
+  static constexpr float TALE_AT = 0.7f;   //how likely it must be to be taken for a made-up story
+  static constexpr float TOLD_CUE = 6;     //how many times being told of an opening counts for
+  static bool Fictional(uint32_t k) {
+    if (!k || !tree.Is(k, CORE(story))) { return false; }
+    const Link* l = ClassLink(k, CORE(fictional));
+    return l && !l->share.None() && l->share.lo >= TypeTree::DEFAULT_LO;
+  }
+  //How likely what's opened with these words is made up; 0 if nothing says
+  float TaleLikely(const std::string& words) const {
+    float made = 0, so = 0;
+    if (const auto it = cues.find(words); it != cues.end()) { made = it->second.made; so = it->second.so; }
+    const std::string one = MentionedIn1(words);
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+      const Prop* p = tree.nodes[n].live ? tree.PropOf(n, "opens") : nullptr;
+      if (p && IsIn(one, p->words)) { (Fictional(n) ? made : so) += TOLD_CUE; }
+    }
+    return made + so <= 0 ? 0 : (made + 0.5f) / (made + so + 1.5f);  //1 made up of 1: 0.6, 2 of 2: 0.71; told: 0.87
+  }
+  static std::string MentionedIn1(std::string words) { std::ranges::replace(words, ' ', '_'); return words; }
+  //The words t's sentence opens with that tell when or where it's set, before what it says: once upon a time, a long time ago; each part of them that's known of too
+  std::vector<std::string> Openings(uint32_t t) const {
+    std::vector<std::string> out;
+    std::set<std::string> in;  //the words of what's round the clause
+    const std::function<void(uint32_t)> words = [&](uint32_t x) {
+      const Term y = T(x);
+      if (y.k == TK::App) { for (uint32_t a : y.args) { words(a); } return; }
+      std::string w = Lower(y.s ? tree.Spell(y.s) : Name(x));
+      while (w.ends_with('*')) { w.pop_back(); }
+      for (std::istringstream ws(w); ws >> w;) { in.insert(w); }
+    };
+    for (uint32_t x = t; IsApp(x);) {
+      const uint32_t h = NodeOf(Head(x));
+      if (IsApp(x, 1) && (IsTagSym(Head(x)) || h == CORE(there))) { x = Arg(x, 1); continue; }
+      if (IsApp(x, 1) && BranchNodeOf(Head(x)) == CORE(adverb) && IsClause(Arg(x, 1))) {
+        if (const std::string n = tree.Name(h); n.contains(' ')) { AddNew(out, n); }  //wherever it's said: there was once upon a time a king
+        words(Head(x));
+        x = Arg(x, 1);
+        continue;
+      }
+      if (IsApp(x, 2) && BranchNodeOf(Head(x)) != CORE(action) && IsClause(Arg(x, 1)) && !IsClause(Arg(x, 2))) { words(Head(x)); words(Arg(x, 2)); x = Arg(x, 1); continue; }  //ago(..., a(long(time)))
+      break;
+    }
+    std::string said;
+    int n = 0;
+    for (const std::string& w : heard) {
+      std::string one, low = Lower(w);
+      bool of = true;
+      for (std::istringstream ws(low); ws >> one;) { of &= in.contains(one); n++; }
+      if (!of) { break; }
+      said += Sep(said) + low;
+      if (n > 1) { AddNew(out, said); }  //one word (then, yesterday) opens anything
+    }
+    return out;
+  }
+  //Does clause t bring in someone or something new, saying nothing of those met: a dog talked, there was a king?
+  bool NewHere(uint32_t t) const {
+    bool met = false, some = false;
+    const std::function<void(uint32_t)> look = [&](uint32_t x) {
+      if (!IsApp(x)) { met |= IsPronoun(NodeOf(x)) || RefId(x) || IsName(x); return; }
+      if (IsApp(x, 1) && Definiteness(Head(x)) == 'd') { met = true; }
+      if (IsApp(x, 1) && Definiteness(Head(x)) == 'i') { some = true; }
+      for (int i = 1; i <= Arity(x); i++) { look(Arg(x, i)); }
+    };
+    look(t);
+    return some && !met;
+  }
+  //What was opened with words turned out made up, or so
+  void Turned(const std::string& words, bool made1, float by = 1) { if (!words.empty()) { Cue& c = cues[words]; (made1 ? c.made : c.so) += by; } }
+  //The words the account on line l, or fact f of this mind's life, was opened with: its scene's, for one
+  std::string OpenedWith(int l, const Fact* f = nullptr) const {
+    if (!f) { for (const Fact& o : facts) { if (o.line == l && !o.opens.empty()) { return o.opens; } } return ""; }
+    for (const Fact* o = f; o >= facts.data(); o--) { if (o->line == f->line && o->Heard() && !o->generic && !o->opens.empty()) { return o->opens; } }
+    return "";
+  }
+  //The words t says something begins with, and what does (PLURAL(fairy tale)); "" if it says no such thing
+  static std::string BeginsWith(uint32_t t, uint32_t& what) {
+    if (!IsApp(t)) { return ""; }
+    if (IsApp(t, 2) && NodeOf(Head(t)) == CORE(with) && IsMention(Name(Arg(t, 2)))) {
+      uint32_t c = Arg(t, 1);
+      while (IsApp(c, 1) && !IsVerb(Head(c))) { c = Arg(c, 1); }
+      if (IsApp(c) && (NodeOf(Head(c)) == CORE(starting) || NodeOf(Head(c)) == CORE(opening))) { what = Arg(c, 1); return MentionedIn(Name(Arg(t, 2))); }
+    }
+    for (int i = 1; i <= Arity(t); i++) { if (const std::string w = BeginsWith(Arg(t, i), what); !w.empty()) { return w; } }
+    return "";
+  }
+  /* What's told of how stories of a kind begin (fairy tales often begin with once upon a time: kept with the kind), or of what those that
+     begin so are (stories that begin with long ago are usually made up, are fairy tales: kept with the words). true if t said such a thing */
+  bool ToldOpening(uint32_t t) {
+    uint32_t what = 0;
+    const std::string words = BeginsWith(t, what);
+    if (words.empty() || HasWh(t)) { return false; }
+    Share sh = ALL;
+    bool neg = false;
+    for (uint32_t x = t; IsApp(x) && Arity(x) <= 2 && !IsVerb(Head(x)); x = Arg(x, 1)) { Share s; if (ShareOf(Head(x), s)) { sh = s; } if (NodeOf(Head(x)) == CORE(not_)) { neg = !neg; } }
+    if (IsApp(what, 1)) { Share s; if (ShareOf(Head(what), s)) { sh = s; } }
+    neg |= sh.hi < TypeTree::DEFAULT_LO;  //rarely, never
+    const uint32_t main = MainVerb(t), sub = main && Arity(main) ? Arg(main, Name(Arg(main, 1)) == "_" && Arity(main) > 1 ? 2 : 1) : 0;
+    uint32_t in = 0;
+    if (sub && !BeginsWith(sub, in).empty()) {  //stories that begin so are ...
+      const int made1 = SaidMade(t);
+      if (!made1) { return false; }
+      Turned(words, (made1 > 0) != neg, TOLD_CUE);
+      return true;
+    }
+    const uint32_t w = KindWord(IsApp(what, 1) && ShareSaid(Head(what)) ? Arg(what, 1) : what);
+    if (!w) { return false; }
+    const uint32_t k = Kind(w, CORE(story), Sure{TrustOf(speaker).lo, 1});
+    if (!k || !tree.Is(k, CORE(story))) { return false; }
+    std::vector<std::string> ws = tree.nodes[k].props.contains("opens") ? tree.nodes[k].props["opens"].words : std::vector<std::string>{};
+    if (neg) { std::erase(ws, MentionedIn1(words)); } else { AddNew(ws, MentionedIn1(words)); }
+    if (ws.empty()) { tree.nodes[k].props.erase("opens"); } else { tree.nodes[k].props["opens"].words = ws; }
+    return true;
+  }
+  //Does t say of what it's about that it's made up (1), or true (-1)? 0 neither
+  static int SaidMade(uint32_t t) {
+    const uint32_t c = MainVerb(t);
+    if (!c || Arity(c) < 2) { return 0; }
+    const std::string both = CORE(making_up) ? tree.Name(CORE(making_up)) : "";
+    if (NodeOf(Head(c)) == CORE(making_up) || (NodeOf(Head(c)) == CORE(making) && !both.empty() && UpIn(t, both.substr(both.find(' ') + 1)))) { return 1; }
+    if (NodeOf(Head(c)) != CORE(being)) { return 0; }
+    uint32_t q = Arg(c, 2);
+    const bool neg = IsApp(q, 1) && NodeOf(Head(q)) == CORE(not_);
+    if (neg) { q = Arg(q, 1); }
+    const int is = NodeOf(q) == CORE(fictional) || Fictional(NodeOf(KindWord(q))) ? 1 : NodeOf(q) == CORE(true_) ? -1 : 0;
+    return neg ? -is : is;
+  }
+  //Fables are made up, myths aren't true: they're fictional, the one way it's kept
+  static uint32_t MadeUpKind(uint32_t t) {
+    const uint32_t c = MainVerb(t);
+    if (!c || Arity(c) < 2 || !Generic(t) || HeadIs(t, "QUESTION")) { return t; }
+    const uint32_t s = Arg(c, Name(Arg(c, 1)) == "_" ? 2 : 1), k = NodeOf(KindWord(s));
+    const int is = k && tree.Is(k, CORE(story)) ? SaidMade(t) : 0;
+    if (!is || (NodeOf(Head(c)) == CORE(being) && NodeOf(Arg(c, 2)) == CORE(fictional))) { return t; }
+    const uint32_t f = Present(MkApp(W(CORE(being)), {s, W(CORE(fictional))}));
+    return is > 0 ? f : Negated(f);
+  }
+  //Tom told me a fairy tale: what comes next may be it
+  void TaleTold(uint32_t r) {
+    const uint32_t s = Telling(r) ? RefId(ToldThing(Untensed(r))) : 0;
+    if (s && Fictional(ents[s].Kind()) && std::ranges::none_of(lines.Vec(), [&](const Line& l) { return l.story == s; })) { taleAt = s; }
+  }
+  static bool IsStory(uint32_t k) { return k && tree.Is(k, CORE(story)); }
   /* A former teacher was one and isn't now; a future one will be and isn't yet (their adjective's when): said as
      facts at those times, the speaker's word */
   void Shift() {
@@ -2143,6 +2308,20 @@ struct World {
     Effects();  //what the told events changed (CHANGES)
     InferRules();
   }
+  //Was one told to have another number of what its kind has some number of?
+  bool ToldFewer(uint32_t id, uint32_t claim) const {
+    if (!IsApp(claim, 2)) { return false; }
+    const auto many = [&](uint32_t x) -> int { const uint32_t o = RefId(x); return o && o < ents.size() ? ents[o].count : IsApp(x, 1) ? CountOf(Head(x)) : 0; };
+    const auto kind = [&](uint32_t x) -> uint32_t { const uint32_t o = RefId(x); if (o && o < ents.size()) { x = ents[o].head; } return KindWord(IsApp(x, 1) && CountOf(Head(x)) ? Arg(x, 1) : x); };
+    const uint32_t what = Arg(claim, 2), k = kind(what);
+    const int n = many(what);
+    if (!n || !k) { return false; }
+    return std::ranges::any_of(facts, [&](const Fact& f) {
+      bool neg = false;
+      const uint32_t c = f.generic || !f.Heard() || !f.sure.Believed() || !HeadIs(f.term, "PRESENT") ? 0 : Untensed(f.term, neg);
+      return IsApp(c, 2) && !neg && Head(c) == Head(claim) && RefId(Arg(c, 1)) == id && kind(Arg(c, 2)) == k && many(Arg(c, 2)) && many(Arg(c, 2)) != n;
+    });
+  }
   void InferByKind() {
     for (int id = FIRST_THING; id < ents.size(); id++) {  //one of a kind does what its kind does: Tweety flies, has wings
       const Entity& e = ents[id];
@@ -2171,6 +2350,7 @@ struct World {
           r.share = sl.share.None() ? ALL : sl.share;  //none: all of them don't
           r.against = sl.share.None();
           Derive(Present(DoneBy(claim, Ref(id))), r, false);*/
+          if (ToldFewer(id, claim)) { continue; }  //Rex has three legs, though dogs have four
           DeriveFeature(id, is, claim, fw, sl.share, sl.sure);
         }
       }
@@ -2659,7 +2839,7 @@ struct World {
     if (!generic && !ents[speaker].reference) { lastTold = r; }
     if (!generic && !neg && !onlying) { Unonly(r); }  //the cat ran too: no longer only the dog (ONLY)
     if (f && !generic && !f->Heard() && !f->when && !ents[speaker].reference) { f->when = ++clock; Place(*f); }  //worked out before, told only now: it takes its place then
-    if (f) { Rehearse(*f); }  //said again: remembered better (FORGETTING)
+    if (f) { Rehearse(*f); f->mark = std::max(f->mark, std::min(1.0f, f->mark + 0.25f)); }  //said again: remembered better (FORGETTING), and marked (KEEPING)
     if (!f) {
       facts.push_back({r, generic});
       f = &facts.back();
@@ -7185,7 +7365,7 @@ struct World {
   }
   //What's said of a kind it can't be of with nothing known to go with it, in t (a cold walk, the walk was cold, ate the plate)
   void Untied(uint32_t t, std::vector<Tying>& out) const {
-    if (!IsApp(t)) { return; }
+    if (!IsApp(t) || (Arity(t) == 1 && HasTypeW(Head(t), "adjective.measure"))) { return; }  //40 years old: no year is old
     for (int i = 1; i <= Arity(t); i++) { Untied(Arg(t, i), out); }
     Tying y;
     if (HeadNode(t) == CORE(being) && Arity(t) == 2) { y.of = Parser::QualityOf(Arg(t, 2)); y.kind = SaidKind(Arg(t, 1)); }
@@ -9515,6 +9695,227 @@ struct World {
     return No(MkApp(Head(c), {Arg(c, 1), AKind(p)}));
   }
 
+  /******************** CONJECTURES ***********************/
+  /* What the ones it met say of their kind (docs: individuals in the tree, 8). One white swan is enough for some swans are white. Many, and none
+     otherwise, make a conjecture: what it suspects, and what it's sure of: I think all swans are white, but definitely most swans are.
+       how sure    counted: with n met, all alike and fairly drawn, it's 95% sure at least 0.05^(1/n) of all of them are: 5 give 55% (most), 10 74%,
+                   14 81% (almost all). Those met in one place are nearly one case, each after the first a tenth (SAME_PLACE)
+       suspected   from CASES cases on; from two with a reason: those beside it are so too (ducks are), or it was told because (Reasoned)
+       exceptions  one not so ends all: I think most swans are white, by how many of those met were (Wilson's bound), or some
+       tested      each one met counts for it or against it as the question's asked: nothing's kept but the counts of those forgotten
+                   (Tally1). With time, it asks whether they all are (Testing; TAI.h looks it up first)
+     Never proof: it's no fact, nothing's concluded from it, and what it says of one is said so: I think Rex is white. What's told of the kind goes
+     first, always. Ones of a made-up story, or that went against what's known, say nothing
+       PROBLEM: whoever told it isn't weighed: ten swans someone told of are ten cases, however much they'd like to say so
+       PROBLEM: what's done counts for some only, or most when most of those met did: that one didn't bark is seldom said */
+  static constexpr double CASES = 3, CASES_WHY = 2, SAME_PLACE = 0.1, MOST_AT = 0.5, ALMOST_AT = 0.8;
+  struct Tally1 { uint32_t kind = 0, claim = 0; float n = 0; bool operator==(const Tally1&) const = default; };  //claim: being(?one, white); 0: met
+  std::vector<Tally1> tallies;    //of those forgotten
+  uint32_t asked1 = 0;           //the one just asked aloud: a yes or no is to it
+  std::set<uint32_t> testing;    //conjectures it has asked whether they hold
+  struct Cases1 { double so = 0, not_ = 0, met = 0; };
+  //What clause c says of id, without its time: being(?one, white); 0 if it's of someone else in particular too
+  uint32_t ClaimOf(uint32_t c, uint32_t id) const {
+    const uint32_t x = Swap(c, Ref(id), Hole());
+    bool other = false;
+    ForRefs(x, [&](uint32_t) { other = true; });
+    if (other || !IsApp(x) || !Arity(x) || Arg(x, 1) != Hole() || (!IsVerb(Head(x)) && NodeOf(Head(x)) != CORE(being))) { return 0; }
+    if (NodeOf(Head(x)) != CORE(being)) { return IsClause(Present(x)) ? x : 0; }
+    const uint32_t q = NodeOf(Arg(x, 2));
+    return Arity(x) == 2 && q && IsAdjective(q) && !Denying(q) && !Relative(q) && !tree.Is(q, CORE(mood)) && !IsPassing(q) ? x : 0;  //big, sad, wet now: of the one, or of the time
+  }
+  static bool IsPassing(uint32_t q) { for (uint32_t a = q; a; a = tree.nodes[a].parent) { if (tree.Flag(a, "passing") || tree.PropOf(a, "seeks")) { return true; } } return false; }
+  //Everything told of id by itself, as claims
+  std::vector<uint32_t> ClaimsOf(uint32_t id) const {
+    std::vector<uint32_t> out;
+    for (uint32_t q : Qualities(id)) { if (const uint32_t x = ClaimOf(MkApp(W(CORE(being)), {Ref(id), q}), id)) { AddNew(out, x); } }
+    for (const Fact& f : facts) {
+      bool neg = false;
+      if (f.generic || !f.Heard() || !f.sure.Believed() || f.odd || Ahead(f.term) || !Mentions(f.term, id)) { continue; }
+      const uint32_t x = ClaimOf(Untensed(f.term, neg), id);
+      if (x && !neg) { AddNew(out, x); }
+    }
+    return out;
+  }
+  static bool Against1(uint32_t claim, uint32_t other) {  //white, black
+    return claim != other && IsApp(claim, 2) && IsApp(other, 2) && NodeOf(Head(claim)) == CORE(being) && NodeOf(Head(other)) == CORE(being) && Clashes1(NodeOf(Arg(claim, 2)), NodeOf(Arg(other, 2)));
+  }
+  //Two qualities of one sort, or opposites: no one thing is both
+  static bool Clashes1(uint32_t a, uint32_t b) {
+    if (!a || !b || a == b || tree.IsAnc(a, b) || tree.IsAnc(b, a)) { return false; }
+    const uint32_t p = tree.nodes[a].parent;
+    return Opposed(a, b) || (p == tree.nodes[b].parent && p != CORE(adjective) && p != CORE(relative));
+  }
+  static bool Says(uint32_t claim, uint32_t of) { return claim == of || SaysSame(claim, of); }
+  //Is id one that says something of its kind: met, of this life, and really one
+  bool OfLife(uint32_t id) const { return IsMet(id) && !MadeUp(LineOf(id)) && !MadeUp(ents[id].line) && ents[id].Kind() && !DenyOf(id); }
+  //How many times over n met together count
+  static double Together1(double n) { return n <= 0 ? 0 : 1 + SAME_PLACE * (n - 1); }
+  Cases1 CasesOf(uint32_t k, uint32_t claim) const {
+    Cases1 out;
+    std::map<uint32_t, std::array<double, 3>> at;  //where => so, not so, met
+    for (uint32_t id = FIRST_THING; id < ents.size(); id++) {
+      if (!OfLife(id) || !tree.Is(ents[id].Kind(), k)) { continue; }
+      const Entity& e = ents[id];
+      const uint32_t pl = e.folded ? e.home : PlaceNow(id) ? RefId(Arg(PlaceNow(id), 1)) : 0;
+      const double many = e.folded ? e.folded : !e.plural ? 1 : e.count ? e.count : 2;
+      double so = 0, no = 0;
+      if (e.folded) {
+        for (const auto& [q, n] : e.were) { const uint32_t c = MkApp(W(CORE(being)), {Hole(), q}); if (Says(claim, c)) { so += n; } else if (Against1(claim, c)) { no += n; } }
+      } else {
+        for (uint32_t c : ClaimsOf(id)) { if (Says(claim, c)) { so = many; } else if (Against1(claim, c)) { no = many; } }
+        if (!so && Strength(Present(Swap(claim, Hole(), Ref(id))), true) >= MERGE_AT) { no = many; }  //said not to be
+      }
+      auto& a = at[pl ? pl : ONES + id];  //where isn't said: apart
+      a[0] += so; a[1] += no; a[2] += many;
+    }
+    for (const auto& [pl, a] : at) { out.so += Together1(a[0]); out.not_ += Together1(a[1]); out.met += Together1(a[2]); }
+    for (const Tally1& t : tallies) {
+      if (!tree.nodes[t.kind].live || !tree.Is(t.kind, k)) { continue; }
+      if (!t.claim) { out.met += t.n; } else if (Says(claim, t.claim)) { out.so += t.n; } else if (Against1(claim, t.claim)) { out.not_ += t.n; }
+    }
+    return out;
+  }
+  //One nothing's remembered of any more, as it goes: what it said of its kind is counted
+  void Counted(uint32_t id) {
+    const Entity& e = ents[id];
+    if (!e.Kind() || e.name || e.aside || e.event || MadeUp(e.line) || DenyOf(id)) { return; }
+    std::map<uint32_t, double> cs;
+    for (const auto& [q, n] : e.were) { if (const uint32_t c = ClaimOf(MkApp(W(CORE(being)), {Ref(id), q}), id)) { cs[c] = Together1(n); } }
+    const double many = Together1(e.folded ? e.folded : !e.plural ? 1 : e.count ? e.count : 2);
+    if (!e.folded) {
+      for (uint32_t q : e.Traits()) { if (const uint32_t c = IsApp(q) ? 0 : ClaimOf(MkApp(W(CORE(being)), {Ref(id), q}), id)) { cs[c] = many; } }
+      for (uint32_t t : e.faded) { bool neg = false; const uint32_t c = ClaimOf(Untensed(t, neg), id); if (c && !neg) { cs[c] = many; } }
+    }
+    if (cs.empty()) { return; }
+    cs[0] = many;
+    for (const auto& [c, n] : cs) {
+      const auto it = std::ranges::find_if(tallies, [&](const Tally1& t) { return t.kind == e.Kind() && t.claim == c; });
+      if (it != tallies.end()) { it->n += n; } else { tallies.push_back({e.Kind(), c, (float)n}); }
+    }
+  }
+  //Is there something known that would make all of kind k so: those beside it are, or one is because it's a k?
+  bool Reasoned(uint32_t k, uint32_t claim) const {
+    int so = 0, no = 0;
+    for (uint32_t o : tree.nodes[tree.nodes[k].parent].kids) {
+      if (o == k || !tree.nodes[o].live || !IsNoun(o)) { continue; }
+      const Prior p = Known(Present(Swap(claim, Hole(), MkApp(W(CORE(a)), {NodeWord(o)}))));
+      so += p.sup > MERGE_AT; no += p.opp > MERGE_AT;
+    }
+    if (so && !no) { return true; }
+    for (const auto& [e, cs] : causes) {
+      bool n = false;
+      const uint32_t c = Untensed(e, n), who = IsApp(c) && Arity(c) ? RefId(Arg(c, 1)) : 0;
+      if (!who || n || !Says(claim, Swap(c, Ref(who), Hole()))) { continue; }
+      for (uint32_t w : cs) { const uint32_t x = Untensed(w, n); if (IsApp(x, 2) && NodeOf(Head(x)) == CORE(being) && RefId(Arg(x, 1)) == who && NodeOf(KindWord(Arg(x, 2))) == k) { return true; } }
+    }
+    return false;
+  }
+  struct Guess1 { Share sure{0, 1}; bool all = false; Cases1 of; };  //all: suspected of every one of them
+  Guess1 Suspects(uint32_t k, uint32_t claim) const {
+    Guess1 g;
+    g.of = CasesOf(k, claim);
+    const double n = g.of.so, m = g.of.not_;
+    if (n <= 0) { g.sure = {0, m > 0 ? 0.99f : 1.0f}; return g; }
+    const bool does = NodeOf(Head(claim)) != CORE(being) && NodeOf(Head(claim)) != CORE(having);
+    if (m <= 0 && !(does && n < MOST_AT * g.of.met)) {
+      g.sure = {(float)std::pow(0.05, 1 / n), 1};
+      g.all = n >= CASES - 1e-6 || (n >= CASES_WHY && Reasoned(k, claim));
+      return g;
+    }
+    const double t = does ? std::max(g.of.met, n + m) : n + m, p = n / t, z = 1.645, mid = p + z * z / (2 * t), by = z * std::sqrt(p * (1 - p) / t + z * z / (4 * t * t)), all = 1 + z * z / t;
+    g.sure = {(float)std::max(0.01, (mid - by) / all), (float)std::min(0.99, (mid + by) / all)};
+    return g;
+  }
+  //Claim said of so many of kind k: all(PLURAL(swan))
+  static uint32_t ManySo(uint32_t det, uint32_t k, uint32_t claim, bool neg = false) {
+    const uint32_t t = Present(Swap(claim, Hole(), MkApp(det, {MkApp(MkTag("PLURAL"), {NodeWord(k)})})));
+    return neg ? MkApp(Head(t), {MkApp(W(CORE(not_)), {Arg(t, 1)})}) : t;
+  }
+  static uint32_t IThink(uint32_t t) { return Present(MkApp(W(CORE(thinking)), {W(CORE(me)), t})); }
+  //What it makes of kind k by g: I think all swans are white, but most swans certainly are; 0 if nothing
+  uint32_t SayGuess(uint32_t k, uint32_t claim, const Guess1& g) const {
+    if (g.of.so <= 0) { return 0; }
+    const uint32_t most = g.sure.lo >= ALMOST_AT ? W(CORE(almost_all)) : g.sure.lo >= MOST_AT ? W(CORE(most)) : 0;
+    if (g.all) {
+      const uint32_t all = IThink(ManySo(W(CORE(all_)), k, claim));
+      return most ? MkApp(W(CORE(but)), {all, MkApp(W(CORE(definitely)), {ManySo(most, k, claim)})}) : all;
+    }
+    if (g.of.not_ > 0 && g.of.so / (g.of.so + g.of.not_) >= 0.65 && g.of.so >= CASES - 1e-6) { return most ? ManySo(most, k, claim) : IThink(ManySo(W(CORE(most)), k, claim)); }
+    return ManySo(W(CORE(some)), k, claim);
+  }
+  //The kind and claim t asks of, and how many of them (share); false if it isn't of what a kind's ones are
+  bool AsksGuess(uint32_t t, uint32_t& k, uint32_t& claim, Share& sh, bool& many) const {
+    const uint32_t in = HeadIs(t, "QUESTION") && Arity(t) == 1 ? Arg(t, 1) : 0;
+    if (!HeadIs(in, "PRESENT") || Arity(in) != 1 || !IsApp(Arg(in, 1)) || !Arity(Arg(in, 1))) { return false; }
+    const uint32_t c = Arg(in, 1), sub = Arg(c, 1);
+    many = IsApp(sub, 1) && NodeOf(Head(sub)) == CORE(how_many);
+    sh = ALL;
+    if (!many && (!Generic(in) || HasWh(in))) { return false; }
+    if (IsApp(sub, 1)) { ShareOf(Head(sub), sh); }
+    k = NodeOf(Named1(many ? Arg(sub, 1) : sub));
+    if (!k || !IsNoun(k) || tree.IsOne(k)) { return false; }
+    std::vector<uint32_t> as;
+    for (int i = 1; i <= Arity(c); i++) { as.push_back(Arg(c, i)); }
+    as[0] = Hole();
+    claim = Learned(MkApp(Head(c), as));
+    return true;
+  }
+  //Are swans white? are all of them? how many are? By those it met; 0 if none say
+  uint32_t GuessQ(uint32_t t) const {
+    uint32_t k = 0, claim = 0;
+    Share sh;
+    bool many = false;
+    if (!AsksGuess(t, k, claim, sh, many)) { return GuessOne(t); }
+    const Guess1 g = Suspects(k, claim);
+    const uint32_t says = SayGuess(k, claim, g);
+    if (!says) { return 0; }
+    const uint32_t in = Arg(t, 1), sub = Arg(Arg(in, 1), 1);
+    const bool all = !many && IsApp(sub, 1) && ShareSaid(Head(sub)) && sh.All();
+    if (all && g.of.not_ > 0) { return SayNo(ManySo(W(CORE(some)), k, claim, true)); }  //some swans are not white
+    if (!many && !sh.All() && !sh.None() && sh.lo < MOST_AT) { return SayYes(ManySo(W(CORE(some)), k, claim)); }  //are some? one is enough
+    return says;
+  }
+  //Is Rex white? The swans it met were, all of them or most: I think so
+  uint32_t GuessOne(uint32_t t) const {
+    const uint32_t in = HeadIs(t, "QUESTION") && Arity(t) == 1 ? Arg(t, 1) : 0;
+    if (!HeadIs(in, "PRESENT") || Arity(in) != 1 || HasWh(in) || !IsApp(Arg(in, 1)) || !Arity(Arg(in, 1))) { return 0; }
+    World* self = const_cast<World*>(this);
+    self->asking = true;
+    const uint32_t r = self->Resolve(in);
+    self->asking = false;
+    const uint32_t c = Arg(r, 1), id = RefId(Arg(c, 1)), claim = id && id < ents.size() ? ClaimOf(c, id) : 0, k = claim ? KindFor(id) : 0;
+    if (!k || MadeUp(LineOf(id))) { return 0; }
+    for (uint32_t x : ClaimsOf(id)) { if (Against1(claim, x)) { return 0; } }  //it's black
+    const Guess1 g = Suspects(k, claim);
+    std::vector<bool> said(ents.size(), true);
+    return g.all || (g.of.so >= CASES && g.sure.lo >= MOST_AT) ? IThink(self->Speakable(r, said)) : 0;
+  }
+  void AskedAll(uint32_t q) { if (q == Testing()) { testing.insert(q); asked1 = q; } }  //asked aloud
+  //Every conjecture it has: (kind, claim)
+  std::vector<std::pair<uint32_t, uint32_t>> Conjectured() const {
+    std::vector<std::pair<uint32_t, uint32_t>> out;
+    const auto put = [&](uint32_t k, uint32_t claim) {
+      if (!claim || std::ranges::any_of(out, [&](const auto& o) { return o.first == k && Says(o.second, claim); })) { return; }
+      const Prior p = Known(Present(Swap(claim, Hole(), MkApp(W(CORE(a)), {NodeWord(k)}))));
+      if (p.sup <= 0 && p.opp <= 0 && Suspects(k, claim).of.so >= CASES_WHY) { out.push_back({k, claim}); }  //told already: no guess
+    };
+    for (uint32_t id = FIRST_THING; id < ents.size(); id++) {
+      if (!OfLife(id)) { continue; }
+      for (uint32_t c : ClaimsOf(id)) { put(ents[id].Kind(), c); }
+      for (const auto& [q, n] : ents[id].were) { put(ents[id].Kind(), ClaimOf(MkApp(W(CORE(being)), {Ref(id), q}), id)); }
+    }
+    for (const Tally1& t : tallies) { if (tree.nodes[t.kind].live) { put(t.kind, t.claim); } }
+    return out;
+  }
+  //One worth asking whether it holds, not asked yet: are all swans white? 0 if none
+  uint32_t Testing() const {
+    for (const auto& [k, claim] : Conjectured()) {
+      const uint32_t q = MkApp(MkTag("QUESTION"), {ManySo(W(CORE(all_)), k, claim)});
+      if (Suspects(k, claim).all && !testing.contains(q)) { return q; }
+    }
+    return 0;
+  }
   /******************** MEASURES ***********************/
   /* A relative adjective places a thing on its scale against a kind (RELATIVE): a kitten is a small cat puts kittens
      in the lower part of the cat's range, and Jimmy, a big kitten, in the upper part of the kitten's: between a
@@ -9744,6 +10145,7 @@ struct World {
       hard.insert(q);
       put(q, 0.8f);
     }
+    if (const uint32_t q = Testing()) { hard.insert(q); put(q, 0.5f); }  //are all swans white? (CONJECTURES)
     for (uint32_t u : made) {  //a kind it made: what do you call birds that fly and sing? (ABSTRACTION)
       if (u >= tree.nodes.size() || !tree.nodes[u].live || !Unnamed(u)) { continue; }
       if (uint32_t q = NameQ(u)) { hard.insert(q); put(q, 0.6f); }
@@ -10031,6 +10433,7 @@ struct World {
       if (r == DontKnow()) { if (const uint32_t d = Disputed(Arg(t, 1))) { r = d; } }
       if (!r || r == DontKnow()) { if (uint32_t e = WillQ(t)) { r = e; } }  //will the wolf eat? what's expected (OUTCOMES)
       if (!r || r == DontKnow()) { if (const uint32_t o = OfOnes(t)) { r = o; } }  //which dogs are brown? (QUESTIONS OF ONES)
+      if (!r || r == DontKnow()) { if (const uint32_t g = GuessQ(t)) { r = g; } }  //are swans white? those it met were (CONJECTURES)
       if (!r || r == DontKnow()) { if (const uint32_t g = FoldedQ(t)) { r = g; } }  //which tree was old? it doesn't remember which (FOLDING)
       if (const uint32_t g = WhoGone(t, r)) { r = g; }
       if (!r || r == DontKnow()) { if (const uint32_t s = Hearsay(Arg(t, 1))) { r = s; } }  //do wolves eat pigs? Mary said so
@@ -10066,6 +10469,14 @@ struct World {
       for (uint32_t w : wanted) {
         if (Strength(w, false) >= MERGE_AT || Strength(w, true) >= MERGE_AT) { continue; }
         Absorb(yes ? w : Negated(w));
+        return true;
+      }
+      if (const uint32_t q = asked1) {  //are all swans white?
+        asked1 = 0;
+        uint32_t k = 0, claim = 0;
+        Share sh;
+        bool many = false;
+        if (AsksGuess(q, k, claim, sh, many)) { Absorb(yes ? Arg(q, 1) : ManySo(W(CORE(some)), k, claim, true)); }
         return true;
       }
       for (const Base b : bases) { if (b == basesAsked) { basesAsked = Base(); SettleBase(b, yes); return true; } }  //can any physical thing be cold?
@@ -10273,6 +10684,8 @@ struct World {
     changing = false;
     t = Unchange(t, changing);  //awake now (CHANGING)
     if (TeachLike(t)) { t = Learned(t); }  //a zorp is like a wolf (ALIKE)
+    if (!ents[speaker].reference && ToldOpening(t)) { for (uint32_t part : Atoms(t)) { Add(part, true); } return; }  //fairy tales often begin with once upon a time
+    t = MadeUpKind(t);
     bool gen = Generic(t) || (ents[speaker].reference && MassSaid(t));
     if (gen) {  //a zorp is a tool for cutting wood: two beliefs, each with its own evidence
       if (MadeUp(line) && !ents[speaker].reference && !asThem && !imagining && lines[line].story) { Conjecture(t); return; }  //foxes eat hens, a tale says (ACCOUNTS)
@@ -10283,7 +10696,10 @@ struct World {
     Opens(t);  //once upon a time: a story's own timeline
     t = Unhedged(t, hedge);  //the wolf was probably hungry: said less than sure (HEDGES)
     Implied(t);
+    const std::vector<std::string> opened = Openings(t);
     uint32_t r = Add(t, false);
+    if (!opened.empty() && !ents[speaker].reference) { for (Fact& f : facts) { if (f.term == r && f.Heard()) { f.opens = opened.back(); } } }
+    if (r && !ents[speaker].reference) { TaleTold(r); }
     hedge = 1;
     changing = false;
     last = r;
@@ -10352,12 +10768,79 @@ struct World {
   static bool Lifeless(uint32_t k) { return !tree.Is(k, CORE(animal)) && (tree.Is(k, CORE(physical_thing)) || tree.Is(k, CORE(place)) || tree.Is(k, CORE(physical_object))); }
   //Does told fact f go against what's known of its kind?
   bool Departs(const Fact& f) const { return f.odd && f.Heard() && f.sure.Believed() && !vouched.contains(f.term); }
-  bool Odd(const Fact& f) const {  //as it's told: before hearing it counts for what its kind does
+  /* What's told of one is against what's expected of its kind (Odd) when any of what's known of kinds says it isn't so:
+       doings     only people were heard to do it (a cat talked), or its kind can't (a stone slept)
+       told       what's known of the kind itself says none do, or are (a penguin flew) (Unlikely2)
+       qualities  it's the opposite of what they all are (AgainstKind). What can't be said of such a thing (the game was cold) or done to it (ate a house), is asked about on its own: what goes with it
+       how much   an age, a size, a speed outside what its kind ever has; anything done for longer than one lives (a man 900 years old, who
+                  slept for 300 years); more than what it's compared with ever is (a mouse bigger than a house) (OutOfRange)
+       where      in something too small to hold it (a house in a box) (TooBigFor) */
+  bool Odd(const Fact& f) const { return !f.generic && (OddDoing(f) || Unlikely2(f) || AgainstKind(f) || OutOfRange(f) || TooBigFor(f)); }
+  //The kind something told of is, a person if it's only named; 0 not known, or it's one that isn't really that (a toy dog)
+  uint32_t KindFor(uint32_t id) const {
+    if (id < FIRST_THING || id >= ents.size() || ents[id].plural || DenyOf(id)) { return 0; }
+    return ents[id].Kind() ? ents[id].Kind() : ents[id].name ? CORE(person) : 0;
+  }
+  //What's told of its kind says otherwise: a penguin flew, and no penguins fly
+  static constexpr float KNOWN_NOT = 0.5f;
+  bool Unlikely2(const Fact& f) const {
+    bool neg = false, near = false;
+    const uint32_t c = Event(f.term, neg, near), who = c && Arity(c) ? RefId(Arg(c, 1)) : 0, k = KindFor(who);
+    if (!k || neg || near || Ahead(f.term)) { return false; }
+    std::vector<uint32_t> as;
+    for (int i = 1; i <= Arity(c); i++) { as.push_back(Arg(c, i)); }
+    as[0] = MkApp(W(CORE(a)), {NodeWord(k)});
+    const uint32_t said = MkApp(Head(c), as);
+    if (IsVerb(Head(c)) && Arity(c) == 1) {  //flying(_)
+      const Prior p = Known(Present(said));
+      return p.opp >= KNOWN_NOT && p.sup <= 0 && !p.clash;
+    }
+    return false;
+  }
+  //A quality all of its kind have the opposite of
+  bool AgainstKind(const Fact& f) const {
+    bool neg = false;
+    const uint32_t c = Untensed(f.term, neg), k = IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) ? KindFor(RefId(Arg(c, 1))) : 0, q = k ? NodeOf(Arg(c, 2)) : 0;
+    if (!q || neg || !IsAdjective(q)) { return false; }
+    //if (tree.Applies(q, k) == 0) { return !tree.Through(k, q, 0, g); }  //the game was cold: asked what of it is (WHAT GOES WITH IT), not whether
+    for (uint32_t a : tree.Lineage(k)) {
+      for (const Link& l : tree.nodes[a].also) { if (l.IsKind() && l.share.All() && l.sure.Believed() && Opposed(q, l.parent)) { return true; } }
+    }
+    return false;
+  }
+  //How much of something, outside what its kind ever has
+  bool OutOfRange(const Fact& f) const {
+    std::vector<uint32_t> at;
+    bool neg = false;
+    const uint32_t c = Peeled(Untensed(f.term, neg), at), in = Tense(c) ? Untensed(c) : c;  //for(PAST(living(@3)), 900(PLURAL(year)))
+    const uint32_t who = IsApp(in) && Arity(in) ? RefId(Arg(in, 1)) : 0, k = KindFor(who);
+    if (!k || neg || Ahead(f.term)) { return false; }
+    Prop has, out;
+    std::string key;
+    if (IsApp(in, 2) && NodeOf(Head(in)) == CORE(being) && Folded(Arg(in, 2), key, [&](Prop& r) { return Measure(k, key, r); }, out) && Measure(k, key, has)) {
+      if (out.lo > has.hi || out.hi < has.lo) { return true; }
+    }
+    for (uint32_t p : at) {
+      Amount a;
+      if (!tree.Flag(NodeOf(Head(p)), "duration") || !Context::Quantity(Arg(p, 1), a) || !Living(k) || !Measure(k, "age", has)) { continue; }
+      if (a.lo > has.hi) { return true; }  //no one does anything for longer than they live
+    }
+    return false;
+  }
+  //In something smaller than it ever is
+  bool TooBigFor(const Fact& f) const {
+    uint32_t pl = 0;
+    bool neg = false;
+    const uint32_t id = Ahead(f.term) ? 0 : Puts(Untensed(f.term, neg), pl, neg), k = KindFor(id), at = pl && NodeOf(Head(pl)) == CORE(in) ? KindFor(RefId(Arg(pl, 1))) : 0;
+    Prop x, y;
+    return k && at && !neg && MeasureRef(id, "size", x) && Measure(at, "size", y) && x.lo > y.hi;
+  }
+  bool OddDoing(const Fact& f) const {  //as it's told: before hearing it counts for what its kind does
     if (f.generic) { return false; }
     bool neg = false, near = false;
     const uint32_t c = Event(f.term, neg, near), v = c ? NodeOf(Head(c)) : 0, who = c ? Agent(c) : 0, k = who >= FIRST_THING && who < ents.size() ? ents[who].Kind() : 0;
+    TypeTree::Tie g;  //(John ate a house: asked what of it he ate, WHAT GOES WITH IT)
     if (!v || neg || near || !k || ents[who].name || !tree.IsVerbConcept(v) || tree.IsAnc(k, CORE(person))) { return false; }
-    TypeTree::Tie g;
     if (tree.Applies(v, k, 0) == 0) { return !tree.Through(k, v, 0, g); }  //a stone slept
     return (tree.Is(k, CORE(animal)) || Lifeless(k)) && OfPeople(v) && HeardOf(v, k, 0) <= 0;
   }
@@ -10404,7 +10887,12 @@ struct World {
   }
   //It was so, or it was made up, and what it's told with then too
   void Vouch(uint32_t t, bool so) { if (so) { vouched.insert(t); } else { Aside1(t); } }
-  void EndStory() { if (line) { line = lines[line].parent; Review(); } }  //the end
+  void EndStory() {  //the end
+    if (!line) { return; }
+    if (!Departures(line).empty()) { Turned(OpenedWith(line), true, 0.5f); }  //one more that wasn't of the real world, for all anyone said
+    line = lines[line].parent;
+    Review();
+  }
   //Is source the made-up story being told? In it, what it says is so (inward)
   bool BeingTold(uint32_t source) const { return line && source && lines[line].story == source && MadeUp(line); }
   //Fact t of this mind's life was made up: it's a story's, with all that's told of those in it
@@ -10518,6 +11006,8 @@ struct World {
       if (IsApp(q, 1) && NodeOf(Head(q)) == CORE(not_)) { neg = !neg; q = Arg(q, 1); }
       const uint32_t in = IsApp(q, 1) && Definiteness(Head(q)) == 'i' ? Arg(q, 1) : 0;  //a true story
       if (in && IsApp(in, 1) && NodeOf(Arg(in, 1)) == CORE(story) && NodeOf(Head(in)) == CORE(true_)) { of = Arg(x, 1); a.story = true; }
+      else if (in && (Fictional(NodeOf(in)) || (IsApp(in, 1) && IsStory(NodeOf(Arg(in, 1))) && NodeOf(Head(in)) == CORE(fictional)))) { of = Arg(x, 1); a.story = up = true; }  //that was a fairy tale
+      else if (NodeOf(q) == CORE(fictional)) { of = Arg(x, 1); up = true; }
       else if (NodeOf(q) == CORE(true_)) { of = Arg(x, 1); }
       else { return false; }
     } else { return false; }
@@ -10544,7 +11034,10 @@ struct World {
     const int claim = a.line ? lines[a.line].claim : vouched.contains(a.event->term) ? 1 : 0;
     const std::vector<uint32_t> odd = Departures(a.line);
     if (claim > 0) { return a.so > 0 ? SayYes(yes) : SayNo(no); }
-    if (claim < 0) { return a.so > 0 ? SayNo(no) : SayYes(in); }
+    if (claim < 0) {  //by how it was opened: likely
+      const bool sure = !a.line || lines[a.line].likely >= 0.8f;
+      return a.so > 0 ? SayNo(sure ? no : Probably(no)) : SayYes(sure ? in : Probably(in));
+    }
     if (!odd.empty()) {  //against what's known: likely made up
       const uint32_t p = Probably(a.so > 0 ? no : in), why = Speakable(odd.back(), said);
       const uint32_t r = a.event && a.event->term == odd.back() && !a.story ? p : MkApp(W(CORE(because)), {p, why});
@@ -10571,8 +11064,10 @@ struct World {
   bool AccountSaid(uint32_t t) {
     Account a;
     if (ents[speaker].reference || HeadIs(t, "QUESTION") || !OfAccount(t, a)) { return false; }
+    Turned(a.line ? OpenedWith(a.line) : OpenedWith(0, a.event), a.so < 0);
     if (a.line) {
       lines[a.line].claim = a.so;
+      lines[a.line].likely = 1;
       if (a.so > 0) { for (uint32_t id = FIRST_THING; id < ents.size(); id++) { if (ents[id].line == a.line) { TrueOne(id); } } }
       Review();
       return true;
@@ -11322,7 +11817,7 @@ struct World {
     std::vector<uint32_t> used = usedNow;
     used.insert(used.end(), usedBefore.begin(), usedBefore.end());
     for (uint32_t t : used) { ForRefs(t, [&](uint32_t id) { if (id >= FIRST_THING && id < ents.size()) { ents[id].seen = std::max(1, ents[id].seen + v); } }); }
-    if (v > 0) { for (uint32_t t : used) { for (Fact& f : facts) { if (f.term == t) { Rehearse(f); f.stability *= PRAISE_GAIN; } } } }  //praised memories last (FORGETTING)
+    if (v > 0) { for (uint32_t t : used) { for (Fact& f : facts) { if (f.term == t) { Rehearse(f); f.stability *= PRAISE_GAIN; f.mark = std::max(f.mark, 0.5f); } } } }  //praised memories last (FORGETTING)
     if (!lastGoal.empty()) { goalWeight[lastGoal] += v; }
   }
   template <typename F> static void ForRefs(uint32_t t, F f) {
@@ -12498,6 +12993,9 @@ struct World {
        evidn   <motive claim>  <times>
        pair    <cause>  <effect>  <told>  <followed>
        seen    <pattern>  <times>
+       tally   <kind>  <claim | ->  <times>            (CONJECTURES)
+       tested  <question>                              (CONJECTURES: asked aloud whether all are)
+       cue     <opening words>  <made up>  <so>        (HOW STORIES BEGIN)
      PROBLEM: kinds in patterns are node IDs (%164.1): a dictionary rebuilt with other IDs mismatches them */
   std::map<std::string, uint32_t> keyTerm;  //motive key / pattern key => its term (to write)
   std::string ExperienceStr() const {
@@ -12510,6 +13008,9 @@ struct World {
     for (const auto& [k, vs] : evid) { std::string t = kt(k); if (t.empty()) { continue; } for (auto [v, n] : vs) { o << "evid\t" << t << "\t" << ref(v) << "\t" << n << "\n"; } }
     for (const auto& [k, n] : evidN) { std::string t = kt(k); if (!t.empty()) { o << "evidn\t" << t << "\t" << n << "\n"; } }
     for (const Pair& x : pairs) { o << "pair\t" << MeaningStr(x.cause) << "\t" << MeaningStr(x.effect) << "\t" << x.told << "\t" << x.followed << "\n"; }
+    for (const Tally1& t : tallies) { o << "tally\t" << ref(t.kind) << "\t" << (t.claim ? MeaningStr(t.claim) : "-") << "\t" << t.n << "\n"; }
+    for (uint32_t q : testing) { o << "tested\t" << MeaningStr(q) << "\n"; }
+    for (const auto& [k, c] : cues) { o << "cue\t" << k << "\t" << c.made << "\t" << c.so << "\n"; }
     for (const auto& [k, n] : causesSeen) { std::string t = kt(k); if (!t.empty()) { o << "seen\t" << t << "\t" << n << "\n"; } }
     return o.str();
   }
@@ -12548,6 +13049,14 @@ struct World {
         uint32_t c = ParseMeaning(f[1]), e = ParseMeaning(f[2]);
         if (!c || !e) { continue; }
         pairs.push_back({c, e, std::stof(f[3]), std::stoi(f[4])});
+      } else if (f[0] == "tally" && f.size() == 4) {
+        const uint32_t k = node(f[1]), c = f[2] == "-" ? 0 : ParseMeaning(f[2]);
+        if (!k || (!c && f[2] != "-")) { continue; }
+        tallies.push_back({k, c, std::stof(f[3])});
+      } else if (f[0] == "tested" && f.size() == 2) {
+        if (const uint32_t q = ParseMeaning(f[1])) { testing.insert(q); }
+      } else if (f[0] == "cue" && f.size() == 4) {
+        cues[f[1]] = {std::stof(f[2]), std::stof(f[3])};
       } else if (f[0] == "seen" && f.size() == 3) {
         uint32_t c = ParseMeaning(f[1]);
         if (!c) { continue; }
@@ -12593,7 +13102,7 @@ struct World {
     retoldFrom = ents.size();
     uint32_t sk = CORE(story), id = 0;
     for (uint32_t i = ents.size() - 1; i >= FIRST_THING && !id; i--) {  //a story just spoken of: I will tell you a story called the three little pigs
-      if (ents[i].Kind() != sk || ents[i].hidden || ents[i].since + 1 < clock) { continue; }
+      if (!IsStory(ents[i].Kind()) || ents[i].hidden || ents[i].since + 1 < clock) { continue; }
       if (std::ranges::none_of(lines.Vec(), [&](const Line& l) { return l.story == i; })) { id = i; }
     }
     if (!id) {
@@ -12642,15 +13151,14 @@ struct World {
   //Does t speak of a story told (a referent that is one: I will tell you a story, it was called X)?
   bool AboutStory(uint32_t t) const {
     bool about = false;
-    uint32_t sk = CORE(story);
-    ForRefs(t, [&](uint32_t id) { about |= id < ents.size() && ents[id].Kind() == sk; });
+    ForRefs(t, [&](uint32_t id) { about |= id < ents.size() && IsStory(ents[id].Kind()); });
     return about;
   }
   //Does fact term t give a story's title (it was called X)?
   bool TitleOf(uint32_t t) const {
     uint32_t st = 0;
     if (!TitleIn(t, &st) || !RefId(st) || RefId(st) >= ents.size()) { return false; }
-    return ents[RefId(st)].Kind() == CORE(story);
+    return IsStory(ents[RefId(st)].Kind());
   }
   //A title as compared: its words, guessed or known (pig*, pig)
   static std::string TitleKey(uint32_t t) { std::string k = Lower(TermStr(t)); std::erase(k, '*'); return k; }
@@ -12763,7 +13271,7 @@ struct World {
     uint32_t c = Untensed(t, n);
     //return T(c).k == TK::App && Arity(c) == 3 && (NodeOf(Head(c))) == CORE(telling) && RefId(Arg(c, 3)) && ents[RefId(Arg(c, 3))].kind == CORE(story);
     uint32_t s = ToldThing(c);
-    return RefId(s) && ents[RefId(s)].Kind() == CORE(story);
+    return RefId(s) && RefId(s) < ents.size() && IsStory(ents[RefId(s)].Kind());
   }
   //The retelling's referents taken for the first's (alias) everywhere; the retelling's facts said again merged into the
   //first's, the rest moved to its line (L0)
@@ -13037,7 +13545,8 @@ struct World {
     std::ostringstream o;
     auto sure = [&](const Sure& x) { return Num(x.lo) + "\t" + Num(x.hi); };
     o << "world\t" << clock << "\t" << tick << "\t" << now << "\t" << (long long)Now() << "\n";  //the wall clock: how long it's been, when read back
-    for (int l = 1; l < lines.size(); l++) { const Line& x = lines[l]; o << "line\t" << x.name << "\t" << x.real << "\t" << x.parent << "\t" << x.from << "\t" << x.story << "\t" << x.same << "\t" << x.known << "\t" << x.claim << "\n"; }
+    for (int l = 1; l < lines.size(); l++) { const Line& x = lines[l]; o << "line\t" << x.name << "\t" << x.real << "\t" << x.parent << "\t" << x.from << "\t" << x.story << "\t" << x.same << "\t" << x.known << "\t" << x.claim << "\t" << Num(x.likely) << "\n"; }
+    o << "gone over\t" << markedAt << "\n";
     for (uint32_t t : vouched) { o << "vouched\t" << Enc(t) << "\n"; }
     for (uint32_t id = FIRST_THING; id < ents.size(); id++) {
       const Entity& e = ents[id];
@@ -13065,6 +13574,8 @@ struct World {
       for (const Just& j : f.just) { o << "just\t" << j.source << "\t" << j.against << "\t" << j.times << "\t" << Num(j.likely) << "\n"; }
       for (const Reason& r : f.why) { o << "why\t" << Enc(r.rule) << "\t" << Terms(r.premises) << "\t" << sure(r.sure) << "\t" << Num(r.share.lo) << "\t" << Num(r.share.hi) << "\t" << r.against << "\t" << r.support << "\t" << r.own << "\n"; }
       if (f.odd) { o << "odd\n"; }
+      if (f.mark || f.kept) { o << "marked\t" << Num(f.mark) << "\t" << f.kept << "\n"; }
+      if (!f.opens.empty()) { o << "opens\t" << f.opens << "\n"; }
       for (const Feeling& x : f.felt) { o << "felt\t" << x.who << "\t" << Num(x.val) << "\t" << x.kind << "\t" << Enc(x.about) << "\n"; }
     }
     for (uint32_t k : kinds) { o << "kind\t" << NodeEnc(k) << "\n"; }
@@ -13104,7 +13615,7 @@ struct World {
         if (k == "world" && f.size() >= 4) { clock = std::stoi(f[1]); tick = std::stoi(f[2]); now = std::stoi(f[3]); if (f.size() > 4) { away = std::max(0.0, Now() - std::stod(f[4])); } }
         else if (k == "vouched" && f.size() == 2) { vouched.insert(Dec(f[1])); }
         else if (k == "met" && f.size() == 4 && !ents.empty()) { ents.back().line = std::stoi(f[1]); ents.back().version = std::stoul(f[2]); ents.back().names = UnTerms(f[3]); }
-        else if (k == "line" && (f.size() == 8 || f.size() == 9)) { lines.push_back({f[1], IsSet(f[2]), std::stoi(f[3]), std::stoi(f[4]), (uint32_t)std::stoul(f[5]), std::stoi(f[6]), IsSet(f[7]), f.size() == 9 ? std::stoi(f[8]) : IsSet(f[2]) ? 0 : -1}); }
+        else if (k == "line" && f.size() >= 8 && f.size() <= 10) { lines.push_back({f[1], IsSet(f[2]), std::stoi(f[3]), std::stoi(f[4]), (uint32_t)std::stoul(f[5]), std::stoi(f[6]), IsSet(f[7]), f.size() >= 9 ? std::stoi(f[8]) : IsSet(f[2]) ? 0 : -1, f.size() > 9 ? std::stof(f[9]) : 1}); }
         else if (k == "ent" && f.size() >= 25 && f.size() <= 29) { LoadEntity(f); } else if (k == "fact" && (f.size() >= 29 && f.size() <= 32)) { LoadFact(f); } else if (k == "just" && f.size() == 5 && !facts.empty()) { facts.back().just.push_back({(uint32_t)std::stoul(f[1]), IsSet(f[2]), std::stoi(f[3]), std::stof(f[4])}); }
         else if (k == "folded" && f.size() >= 7 && !ents.empty()) {
           Entity& e = ents.back();
@@ -13115,6 +13626,9 @@ struct World {
           facts.back().why.push_back({Dec(f[1]), UnTerms(f[2]), SureAt(f, 3), Share{std::stof(f[5]), std::stof(f[6])}, IsSet(f[7]), IsSet(f[8]), IsSet(f[9])});
         }
         else if (k == "odd" && !facts.empty()) { facts.back().odd = true; }
+        else if (k == "marked" && f.size() == 3 && !facts.empty()) { facts.back().mark = std::stof(f[1]); facts.back().kept = IsSet(f[2]); }
+        else if (k == "gone over" && f.size() == 2) { markedAt = std::stoi(f[1]); }
+        else if (k == "opens" && f.size() == 2 && !facts.empty()) { facts.back().opens = f[1]; }
         else if (k == "felt" && f.size() == 5 && !facts.empty()) { facts.back().felt.push_back({(uint32_t)std::stoul(f[1]), std::stof(f[2]), Intern(f[3]), Dec(f[4])}); }
         else if (k == "kind" && f.size() == 2) { if (uint32_t n = NodeDec(f[1])) { kinds.push_back(n); } }
         else if (k == "cause" && f.size() == 3) { if (uint32_t e = Dec(f[1])) { causes.push_back({e, UnTerms(f[2])}); } }
@@ -14999,6 +15513,56 @@ struct World {
      went
      PROBLEM: what was said to a listener (toldThem), thoughts and the questions it asked don't fade yet
      PROBLEM: no reminding: a cue (the wolf, again) doesn't bring back a faded fact's referent */
+  /******************** KEEPING ***********************/
+  /* Not everything's kept as long. As it's thought people's memories go: what's felt or rewarding is bookmarked in the quiet after it, and what's bookmarked
+     is what a rest moves to where it lasts:
+       a quiet moment   nothing heard for QUIET moments: what was told since the last one is gone over, and what stands out most (Salience: felt, surprising,
+                        moved things, had to do with those talking), REPLAYED at most, is marked. So of what's told without a pause little is
+       nearby           what was told just before or after goes along, half as strongly each step away (CARRY): what the weather was when it happened
+       a rest           REST moments of quiet, or the hours between talks (Rested): what's marked enough (KEEP_AT), and what was told of kinds,
+                        is kept (Fact.kept). Its timer runs slower: KEPT_LIFE for what happened, KNOWN_LIFE for having been told of kinds
+     What was told of kinds is in the dictionary besides, and stays there: a kind only goes once nothing's under it and no one's thought of
+     it for far longer (TAI.h FORGETTING A WORD). Things go before what they're one of, and where they were (FOLDING): leaves first
+       PROBLEM: what's gone over is only once; thinking back to something in a later quiet moment doesn't mark it again */
+  static constexpr int QUIET = 5, REST = 60, REPLAYED = 4, CARRIED = 1;  //moments; events; steps away
+  /* Measured on the 14 stories of Data/stories, 100, 200 and 400 moments after: how often one still remembered matters more (WHAT MATTERS) than
+     one forgotten: 74%, 81%, 81% (64%, 82%, 77% without this). Going over 7, or carrying 2 away, kept too much of everything */
+  static constexpr double CARRY = 0.5, MARK_AT = 0.6, KEEP_AT = 0.45, MARK_W = 1, KEPT_LIFE = 2.5, KNOWN_LIFE = 8, UNMARKED = 0.75;
+  static constexpr double HOUR = 4, AWAY_MOST = 2000;  //moments an hour away counts for, and all of it at most
+  int markedAt = 0;  //what was heard up to then has been gone over
+  double Salience(const Fact& f) const { return Moved(f) + (Dealing(f) ? 1 : 0) + (f.odd ? 0.5 : 0) + (Pertinent(f.term) ? 0.25 : 0); }
+  double Lasting(const Fact& f) const { return (1 + MARK_W * f.mark) * (!f.kept ? (f.at <= markedAt && !f.mark && !f.generic ? UNMARKED : 1) : f.generic ? KNOWN_LIFE : KEPT_LIFE); }
+  int LastHeardAt() const { int at = 0; for (const Fact& f : facts) { if (f.Heard() && !f.generic) { at = std::max(at, f.at); } } return at; }
+  void Settle(bool rest = false) {
+    const int quiet = now - LastHeardAt();
+    if (quiet < QUIET && !rest) { return; }
+    Bookmark();
+    if (quiet < REST && !rest) { return; }
+    for (Fact& f : facts) { if (f.Heard() && !f.kept && (f.generic || f.mark >= KEEP_AT)) { f.kept = true; } }
+  }
+  void Bookmark() {
+    std::vector<size_t> since1, top;
+    for (size_t i = 0; i < facts.size(); i++) { if (facts[i].Heard() && !facts[i].generic && facts[i].at > markedAt) { since1.push_back(i); } }
+    markedAt = now;
+    if (since1.empty()) { return; }
+    std::vector<double> how(since1.size());
+    for (size_t k = 0; k < since1.size(); k++) { how[k] = Salience(facts[since1[k]]); if (how[k] >= MARK_AT) { top.push_back(k); } }
+    std::ranges::stable_sort(top, [&](size_t a, size_t b) { return how[a] > how[b]; });
+    if (top.size() > REPLAYED) { top.resize(REPLAYED); }
+    for (size_t k : top) {
+      for (int by = -CARRIED; by <= CARRIED; by++) {
+        const int o = (int)k + by;
+        if (o < 0 || o >= (int)since1.size() || facts[since1[o]].line != facts[since1[k]].line) { continue; }
+        Fact& f = facts[since1[o]];
+        f.mark = std::max(f.mark, (float)(std::min(1.0, how[k]) * std::pow(CARRY, std::abs(by))));
+      }
+    }
+  }
+  //Some hours away (seconds): a quiet moment, and with enough of them a rest; and time goes by
+  void Rested(double secs) {
+    const int n = (int)std::min(AWAY_MOST, secs / 3600 * HOUR);
+    if (n >= 1) { Settle(n >= HOUR); Pass(n); }
+  }
   static constexpr double HALF_LIFE = 30;    //moments for an ordinary fact's recall to halve
   static constexpr double FORGET_AT = 0.1;   //recall under which it's forgotten (about 3.3 half-lives unused)
   static constexpr double MASSED = 0.2;      //what a rehearsal right after the last adds (said three times in a row: 1.44x)
@@ -15022,10 +15586,10 @@ struct World {
   //How well a told fact is remembered now, 0..1 (1 for conclusions: they aren't memories)
   double Recall(const Fact& f) const {
     if (!f.Heard() || f.stability <= 0) { return 1; }
-    return std::pow(0.5, (now - f.at) / (f.stability * f.gist));
+    return std::pow(0.5, (now - f.at) / (f.stability * f.gist * Lasting(f)));
   }
   //Moments pass (a sentence heard, a step of thought, time let go by): memories fade, the faded are forgotten
-  void Pass(int n = 1) { for (; n > PASS_STEP; n -= PASS_STEP) { now += PASS_STEP; Fade(); } now += n; Fade(); }
+  void Pass(int n = 1) { for (; n > PASS_STEP; n -= PASS_STEP) { now += PASS_STEP; Settle(); Fade(); } now += n; Settle(); Fade(); }
   static constexpr int PASS_STEP = 30;  //moments: a long time goes by a little at a time (what folds, then fades itself)
   /* What a forgotten fact taught about an individual goes with it (Tweety is a bird: Tweety's kind; the dog is big: its
      trait), unless something remembered says it too. What it taught about kinds stays (the dictionary) */
@@ -15079,7 +15643,7 @@ struct World {
         double most = 0;
         for (const auto& [id, part] : PartIn(f)) { if (id < ms.size()) { most = std::max(most, part * (ms[id].is - TOLD_W)); } }
         const double longer = 1 + Moved(f) * std::clamp(most / MATTERS_AT, 0.0, MATTERS_MOST);
-        return std::pow(0.5, (now - f.at) / (f.stability * f.gist * longer)) >= FORGET_AT;
+        return std::pow(0.5, (now - f.at) / (f.stability * f.gist * longer * Lasting(f))) >= FORGET_AT;
       });
     }
     if (!go.empty()) {  //where someone was met is which one they are: the last to go
@@ -15163,7 +15727,7 @@ struct World {
     for (uint32_t id : go) { if (IsMet(id) && ents[id].folded) { Rehome(id); } }
     for (uint32_t id : go) { if (IsMet(id) && !ents[id].folded) { Fold(id); } }
     const std::set<uint32_t> after = told();  //the forest, by its trees
-    for (uint32_t id : go) { if (!after.contains(id)) { ents[id].hidden = true; } }
+    for (uint32_t id : go) { if (!after.contains(id)) { if (IsMet(id) && !ents[id].in1) { Counted(id); } ents[id].hidden = true; } }
     return true;
   }
   //What t says id was in, at or on: at(@3, @5) of 3; 0 if nothing that's still known
@@ -15222,6 +15786,7 @@ struct World {
       n.home = home;
       n.SetKind(NodeOf(base));
     }
+    ents[id].in1 = g;
     ents[g].folded += !e.plural ? 1 : e.count ? e.count : 2;
     if (e.name) { AddNew(ents[g].names, e.name); }
     const bool many = ents[g].folded > 1;

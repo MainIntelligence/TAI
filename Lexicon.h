@@ -39,6 +39,13 @@ struct LexItem {
   std::string type;
 };
 
+/* MENTIONED WORDS: words spoken of, not used (fairy tales begin with “once upon a time”): one token, and one symbol in a meaning, the words in
+   curly quotes, _ for spaces. Which words are is worked out where it matters (TAI.h Mentions1), since a voice has no quotes */
+inline const std::string MENTION_L = "\xE2\x80\x9C", MENTION_R = "\xE2\x80\x9D";
+inline bool IsMention(const std::string& w) { return w.size() > 6 && w.starts_with(MENTION_L) && w.ends_with(MENTION_R); }
+inline std::string MentionOf(std::string words) { std::ranges::replace(words, ' ', '_'); return MENTION_L + words + MENTION_R; }
+//The words of a mention: “once_upon_a_time” => once upon a time
+inline std::string MentionedIn(const std::string& w) { std::string s = w.substr(MENTION_L.size(), w.size() - MENTION_L.size() - MENTION_R.size()); std::ranges::replace(s, '_', ' '); return s; }
 //A formula token ($...$, Token.h) and what it means: Math.h reads it (an expression: NP; a relation: S)
 inline bool IsFormula(const std::string& tok) { return tok.size() > 2 && tok.front() == '$' && tok.back() == '$'; }
 inline std::function<void(const std::string&, std::vector<LexItem>&)> formulaItems;
@@ -1681,6 +1688,7 @@ struct Lexicon {
       joining = false;
       return items;
     }
+    if (IsMention(tok)) { items.push_back({CAT_NP, MkTag(tok), 1, "mention"}); return items; }
     if (IsFormula(tok)) {  //$n² + n$: read whole (Math.h: an expression, or a statement)
       if (formulaItems) { formulaItems(tok.substr(1, tok.size() - 2), items); }
       return items;

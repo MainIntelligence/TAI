@@ -82,7 +82,20 @@ Everything it's told is someone's account: who tells it, and whether they claim 
 ./tai -nosave -world "Once upon a time there was a cat. The cat talked. The end. Did the cat really talk?"   # The cat talked in the story.
 ```
 
-What fades isn't lost whole: it becomes some of what was there. People met once go the same way, but not those who helped or hurt you:
+How made-up stories begin is learned, from being told or from how earlier ones turned out. What goes against what it knows of a kind is asked about:
+
+```
+./tai -nosave -world "Stories that begin with long ago are usually made up. Long ago there was a king. The king had a dog. Is the story true?"   # No, the story is not true.
+./tai -nosave -world "The man was 900 years old."                                               # Was the man really 900 years old?
+```
+
+The ones it meets make it suspect things of their kind:
+
+```
+./tai -nosave -conjectures "I saw a white cat in a garden. I saw a white cat in a forest. I saw a white cat in a house."   # I think all cats are white.
+```
+
+In a quiet moment it marks what stood out, and a rest moves that to where it lasts longer. What fades isn't lost whole: it becomes some of what was there. People met once go the same way, but not those who helped or hurt you:
 
 ```
 ./tai -nosave -pass 120 "There was a forest. A tall tree was in the forest. An old tree was in the forest."     # Some trees in the forest: 2 (1 old, 1 tall)

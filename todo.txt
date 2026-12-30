@@ -1942,8 +1942,21 @@ DONE 2026-12-29 stage 6: ACCOUNTS (World.h ACCOUNTS, Tai::Accounts, ./tai -accou
 - [x] the dog did not really run, did not only run: a not over an adverb stays over it when said (Speak.h Parts.over)
 - [x] am I tall? Yes, you are tall
 - [x] a lion was a person (Simple Wikipedia's icon of courage): the starter fact dropped
-- PROBLEM: a story told without once upon a time is taken as this mind's life till asked or told otherwise
+- [x] what opens a made-up story is learned, below
 - PROBLEM: motives and pairs learned from a tale still go outward as if real
-- PROBLEM: departures are only of what kinds do, by what was heard so far; a stone floating or a man living 900 years isn't noticed
+- [x] ages, sizes, how long, in what, told of the kind: below (a stone floating: only once it's told that stones don't, or sink)
 - PROBLEM: in the house, the dog does not really (or usually) run: the not inside in the house has no wording that reads back (one article sentence of 325 articles lost by it)
-- next: stage 7, conjectures
+- [x] stage 7, below
+DONE 2026-12-29 HOW STORIES BEGIN (World.h, TAI.h Mentions1, Lexicon.h MENTIONED WORDS): what opens a made-up story is learned, no longer a flag on once upon a time:
+  told (fairy tales often begin with X: the kind's prop opens; stories that begin with X are usually made up) or by how those opened so turned out
+  (cues in experience.txt: two made up, and the third is taken so, probably). that was a fairy tale / Tom told me a fairy tale settle it too
+DONE 2026-12-29 EXPECTATIONS (World.h Odd): against what's told of the kind, opposite qualities, ages, sizes, durations, comparisons, and what's too big to be in something
+- PROBLEM: only with a range in the dictionary: a tree 900 years old is fine because nothing's known of trees' ages; amounts of speed (ran at 500 kilometers an hour) don't parse
+DONE 2026-12-29 KEEPING (World.h): bookmarks in quiet moments (4 at most, their neighbours half as strongly), a rest or time away moves them to where they last,
+  what was told of kinds longer still; said again marks too. Words go leaves first: thinking of a kind is thinking of those above it (TAI.h HearWords)
+- PROBLEM: a kind only told of (no page to read it back from) is never forgotten
+- PROBLEM: what's gone over is gone over once; thinking back to something later doesn't mark it again
+DONE 2026-12-29 stage 7: CONJECTURES (World.h, Tai::Conjectures, ./tai -conjectures, test mode conjectures:)
+- PROBLEM: who told of the ones isn't weighed (ten told of by one are ten); what kinds do counts what was said only, that one didn't bark is seldom said
+- PROBLEM: how do fairy tales begin? isn't answered (do they begin with once upon a time? is)
+- next: stage 8, words as ones and what's sent
