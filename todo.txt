@@ -1984,4 +1984,5 @@ DONE 2026-12-30 one of whom several things are said goes as one unnamed someone 
   words of a language learned from lessons (World::taughtIn, taughtFor); as big as said with both its as
 - PROBLEM: common words' sounds need the network (the first stage of speech); which word is the longest, a, b or c? isn't read
 - PROBLEM: Television also uses radio signals to send pictures and sound: not taken any more, now that send is known (1 of 1050 article facts)
-- next: the design for speech
+- speech designed: docs/superpowers/specs/2026-12-30-speech-design.md (7 stages; four decisions wait for the user)
+- next: speech stage 1, how words sound
