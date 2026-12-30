@@ -172,6 +172,7 @@ How English words sound comes from the [CMU Pronouncing Dictionary](https://gith
 ./tai -bases                                      # what it worked out its adjectives can be said of, and who and what its verbs can be of
 ./tai -nosave -why-meant tear "her warm tears fell on his heart."  # why a word it looked up was taken the way it was
 ./tai -nosave -world "John has a dog. John gave the dog to Mary. who has the dog?"
+./tai -nosave -doubts "John saw a bat."            # words it can't tell the meaning of, and what it would ask
 ./tai -nosave -literal "The night was cold."      # what's meant: The air was cold during the night.
 ./tai -nosave -indirect "The air was cold during the night."
 ./tai -entry yeet                            # all an entry says of it, as understood

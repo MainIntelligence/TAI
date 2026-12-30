@@ -1989,7 +1989,18 @@ DONE 2026-12-30 SPEECH 1, HOW WORDS SOUND (Sound.h, TAI.h HOW WORDS SOUND, Data/
   page (its sounds by origin), made from its stem or its two words, else guessed from its letters (71% of 6180 unseen words wholly right, as in ~/Source/Speech); which way by form,
   origin and kind (read, lead, record). Wiktionary's sounds for 2549 words read: 94% the same as the dictionary's, 99% within one sound
 - [x] I read the book yesterday is the past (the dictionary's bygone: Parser::NowThen)
-- PROBLEM: last week, last night aren't known as gone by; the nurse cleaned the wound: only wind's past, so never looked up as a thing; her tears fell: taken as rips when heard alone
+- PROBLEM: last week, last night aren't known as gone by
 - PROBLEM: the dictionary is American: British and other accents only by a word's page, and those aren't used once the dictionary has the word
 - PROBLEM: French has no sounds yet (Data/speech/fr)
+DONE 2026-12-30 WHICH IS MEANT (TAI.h WHICH IS MEANT, FORMS THAT ARE WORDS; Companions.h; Data/senses.txt; ./tai -doubts TEXT): the meaning of a word, from its sentence
+- [x] a word that's another word's form may be a thing by itself (the wound, a rose); the, a and my need their noun (Parser ALONE_PEN)
+- [x] expectation compares: how much oftener a kind is heard at a verb's place than anywhere (Usual); never heard there says nothing. seeing is of any physical thing
+- [x] what words keep company in the dictionary's own pages and the starter articles; a known word's other meanings are weighed too, each time it's said
+- [x] what it can't tell it asks (By bat, do you mean a mammal or a club?), and hears the sentence again as answered
+- measured, 144 sentences: tuned 36 => 54 of 62, held out 51 => 58 of 82 (the page's first meaning always: 43 and 57). In doubt: 17 of those 144, 4 of 191 story sentences
+- tried and left out, no better than the dictionary alone: word vectors, co-occurrence and self-training over 2.2 million Simple Wikipedia sentences; how common a meaning is
+- PROBLEM: of the 32 of 144 it still gets wrong it asks about 9, and is sure of 23 (the copper arrested the thief: the metal). It lacks what people know of the world, not a better sum
+- PROBLEM: held out, it's hardly better than the first meaning (58, 57): what's gained is on the kinds of sentence tuned on, and knowing when to ask
+- PROBLEM: only things; and a noun before a noun it doesn't know is read as two (John saw a kitchen lamp: a kitchen, lamp the verb), as before
+- PROBLEM: reading the snow queen takes 25 s, 22 before
 - next: speech stage 2, saying

@@ -1671,6 +1671,8 @@ struct Lexicon {
   static constexpr float JOINED_W = 0.9f;  //each later word a joined form can be is this much less likely (a tie goes to the first)
   //pairs: with what the word is in a two-word verb; without, whether the word itself is known can be told
   std::function<bool(const Analysis&, uint32_t)> only;  //the next word looked up is only what this lets it be: a form of a sense (Parser::onlyAs)
+  std::map<std::string, uint32_t> meant;  //in the sentence being read, what a word that may be several things is (TAI.h WHICH IS MEANT): its concept
+  std::function<bool(const std::string&)> ownThing;  //is this form of another word a thing by itself too, as far as can be told: a wound, a rose (TAI.h FORMS THAT ARE WORDS)?
   std::vector<LexItem> Lookup(const std::string& tok, bool pairs = true) {
     std::vector<LexItem> items;
     if (!tok.empty() && RowItems(tok, items)) { return items; }
@@ -1702,6 +1704,7 @@ struct Lexicon {
       if (pairs) { TwoItems(two, a); }
       for (uint32_t s : tree.WordSenses(a.lemma, language)) {  //words of the language read (Tree.h LANGUAGES)
         if (only && !only(a, s)) { continue; }
+        if (const auto it = meant.empty() ? meant.end() : meant.find(a.lemma); it != meant.end() && tree.senses[s].node != it->second && tree.BranchNode(tree.senses[s].node) == tree.BranchNode(it->second)) { continue; }
         const Sense& x = tree.senses[s];
         for (auto [ti, w] : x.types) {
           if (helping && IsVerbClass(wtypes.types[ti].cls) && wtypes.types[ti].cls != "aux" && wtypes.types[ti].cls != "copula") { continue; }  //the woman's book: her book, not that she has one
@@ -1775,6 +1778,7 @@ struct Lexicon {
       return;
     }
     GuessIrregular(low, items);
+    if (!items.empty() && ownThing && ownThing(low)) { GuessNouns(low, items, "*", 1); }  //a wound, knowing neither it nor to wind
     if (!items.empty()) { return; }
     //if (low.size() > 4 && low.ends_with("ly")) {  //quickly
     for (const GuessRule& g : guesses) {  //a word type guessed whole by its ending (guess adverb 5 ly: quickly)
@@ -1896,6 +1900,7 @@ struct Lexicon {
     }
     std::string low = Lower(tok);
     GuessIrregular(low, items);
+    if (irregular.count(low) && !Known(low) && !noun && ownThing && ownThing(low)) { GuessNouns(low, items, "*", 1); }  //the nurse cleaned the wound
     if (irregular.count(low) && !Known(low)) { return; }  //ran, geese: an irregular form keeps the role it inflects
     if (!noun) { GuessNouns(low, items, "**", ROLE_W); }
     if (!verb) { GuessVerbs(low, items, "**", ROLE_W); }

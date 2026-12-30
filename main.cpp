@@ -250,6 +250,54 @@ void RunSoundTests(const std::string& dir, Tai& tai, Tally& t) {
   }
 }
 
+//Which meaning a word is heard in (TAI.h WHICH IS MEANT, Data/senses.txt): a mind each
+void RunSenseTests(const std::string& dir, Tai& tai, Tally& t) {
+  std::ifstream in(dir + "/senses.txt");
+  if (!in) { t.Check(false, "can't open " + dir + "/senses.txt"); return; }
+  const TypeTree dict = tree;
+  const bool was[] = {std::exchange(tai.noNetwork, true), std::exchange(tai.curious, true), std::exchange(tai.starter, true)};
+  bool note = false;
+  int k = 0, yet = 0;
+  for (std::string line; std::getline(in, line);) {
+    if (note || line.starts_with("/*")) { note = !line.contains("*/"); continue; }
+    const size_t c = line.find(": "), arrow = line.rfind(" => ");
+    if (c == std::string::npos || arrow == std::string::npos || line.starts_with("//") || !Mine(k++)) { continue; }
+    std::string word = line.substr(0, c), want = line.substr(arrow + 4);
+    const std::string said = line.substr(c + 2, arrow - c - 2);
+    const bool open = word.starts_with("open "), miss = want.starts_with("? ");
+    if (open) { word = word.substr(5); }
+    if (miss) { want = want.substr(2); }
+    tai.Forget();
+    tree = dict;
+    tai.Reply(said);
+    tai.Settle();
+    const auto meant = [&](const std::string& ws) {
+      std::set<std::string> is;
+      std::string x;
+      for (char ch : tai.HeardAs(word) + " ") { if (std::isalpha((unsigned char)ch)) { x += std::tolower((unsigned char)ch); } else if (!x.empty()) { is.insert(x); x.clear(); } }
+      return std::ranges::any_of(SplitTrim(ws, ','), [&](const std::string& w) { return is.contains(w); });
+    };
+    if (open) {  //asked which, then told: ANSWER = WORDS
+      const size_t eq = want.find(" = ");
+      const std::vector<std::string> doubts = tai.InDoubt();
+      t.Check(std::ranges::any_of(doubts, [&](const std::string& d) { return d.starts_with(word + ": "); }), "senses: " + line, "it isn't in doubt");
+      const size_t had = tai.Said().size();
+      tai.Run(1);
+      const std::string asks = tai.Said().size() > had ? tai.Said().back() : "";
+      t.Check(asks.starts_with("By " + word + ", do you mean "), "senses: " + line, "it says: " + asks);
+      tai.Reply(want.substr(0, eq));
+      tai.Settle();
+      t.Check(meant(want.substr(eq + 3)) && tai.InDoubt().empty(), "senses: " + line, "told, it's: " + tai.HeardAs(word));
+      continue;
+    }
+    const bool ok = meant(want);
+    if (miss) { yet += !ok; if (ok) { std::cout << "senses: right now, take its ? off: " << line << "\n"; } continue; }
+    t.Check(ok, "senses: " + line, "it's: " + tai.HeardAs(word));
+  }
+  if (yet) { std::cout << "senses: " << yet << " not right yet\n"; }
+  tai.noNetwork = was[0], tai.curious = was[1], tai.starter = was[2];
+}
+
 void RunExplainTests(const std::string& dir, Tai& tai, Tally& t) {
   auto lines = [](std::string s) { for (size_t p; (p = s.find("¶")) != std::string::npos;) { s.replace(p, 2, "\n"); } return s; };
   auto marked = [](std::string s) { while (s.ends_with("\n")) { s.pop_back(); } for (size_t p; (p = s.find('\n')) != std::string::npos;) { s.replace(p, 1, "¶"); } return s; };
@@ -1844,7 +1892,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     const TypeTree dict = tree;
     const auto irregular = lex.irregular;
     const auto again = [&]() { tai.Forget(); tree = dict; lex.irregular = irregular; tai.looked.clear(); tai.curious = true; };
-    const std::string bats = "bat: batting > hitting; bat: bat > animal; bat: bat > tool; bat: batting > fluttering; eye: eye > sense", said = "I bat the bat with the bat, without batting an eye.";
+    const std::string bats = "bat: batting > hitting; bat: bat > animal; bat: bat > tool; bat: batting > fluttering; eye: eye > thing", said = "I bat the bat with the bat, without batting an eye.";
     const auto has = [&](const std::string& before) { again(); const std::string x = all(before + said); t.Check(x.ends_with(bats), "four bats: " + before + x); };
     has("");
     has("We were at a baseball game. ");
@@ -1856,7 +1904,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     again();
     t.Check(all("We were at a baseball game. The bat was old.").find("bat: bat > tool; old") != std::string::npos, "the bat: a game's");
     again();
-    t.Check(all("I batted the ball with a bat. She did it without batting an eye.") == "bat: batting > hitting; ball: ball > thing; bat: bat > tool; do: doing > action; bat: batting > fluttering; eye: eye > sense", "batting an eye, after batting a ball");
+    t.Check(all("I batted the ball with a bat. She did it without batting an eye.") == "bat: batting > hitting; ball: ball > thing; bat: bat > tool; do: doing > action; bat: batting > fluttering; eye: eye > thing", "batting an eye, after batting a ball");
     again();
     t.Check(all("A year is a period of time.").find("period: period > language mechanism") == std::string::npos, "a period of time isn't the mark");
     again();
@@ -2615,6 +2663,14 @@ int main(int argc, char** argv) {
       if (tai.WhyMeant(w).empty()) { std::cout << "no entry of " << w << " was weighed" << (tai.err.empty() ? " (known already, unreachable, or not found)" : ": " + tai.err) << "\n"; }
       if (i + 1 == argc) { return 0; }
     }
+    else if (a == "-doubts" && i + 1 < argc) {  //-doubts TEXT: words of TEXT that may be meant two ways, and what it would ask first
+      tai.curious = true;
+      tai.Reply(argv[++i]);
+      tai.Settle();
+      for (const std::string& l : tai.InDoubt()) { std::cout << l << "\n"; }
+      if (tai.InDoubt().empty()) { std::cout << "it's sure what each word means\n"; } else if (tai.Run(1); !tai.Said().empty()) { std::cout << tai.Said().back() << "\n"; }
+      if (i + 1 == argc) { return 0; }
+    }
     else if (a == "-narrowed" && i + 1 < argc) {  //-narrowed TEXT: words placed better by what TEXT tells
       tai.Reply(argv[++i]);
       for (const std::string& m : tai.Meanings(argv[i])) { std::cout << m << "\n"; }
@@ -2981,6 +3037,7 @@ int main(int argc, char** argv) {
       {"learn", [&]() { RunLearnTests(dir, tai, t); }},
       {"world", [&]() { RunWorldTests(dir, tai, t); }},
       {"sound", [&]() { RunSoundTests(dir, tai, t); }},
+      {"sense", [&]() { RunSenseTests(dir, tai, t); }},
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
       {"interrupt", [&]() { RunInterruptTests(tai, t); }},
       {"net", [&]() { RunNetTests(dir, tai, t); }}};

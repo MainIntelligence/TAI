@@ -1354,7 +1354,7 @@ noun en 0 1: turn | words: bowler, impart, imparts, pitch, spin, spin bowler | l
 topics Food and drink, Meals, Pain
 = bivalve
 sound en 0 /ˈbaɪvælv/ | 
-noun en 0 1: belonging to | words: bivalvia, characterized, clam, class, consisting, hinged, mollusc, mussel, oyster, scallop, sections, shell, such, taxonomic
+noun en 0 1: mollusc | words: bivalvia, characterized, clam, class, consisting, hinged, mollusc, mussel, oyster, scallop, sections, shell, such, taxonomic
 noun en 0 1: pericarp | words: opens, parts, seedcase, splits, valve, valves | labels: botany
 topics Bivalves
 = black

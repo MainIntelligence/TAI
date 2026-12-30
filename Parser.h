@@ -54,6 +54,7 @@ constexpr float TOPIC_PEN = 1.5f;    //a noun phrase moved before its statement 
                                      //noun phrase (REDUCED_PEN + FRAG_PEN), so a whole input reads as a statement
 constexpr float CROSS_PEN = 0.5f;    //on top of COMPOSE_PEN: a subject gap inside a sentence (say _ ate it)
 constexpr float GAP_PEN = 2.0f;   //per missing argument filled with the placeholder _ (I loves => love(I, _))
+constexpr float ALONE_PEN = 6.0f; //on top of it: the, a, my, every with no noun after it. Those that may (some, his) are pronouns too
 constexpr float PASS_PEN = 0.5f;   //a participle read as passive (baked _: Spss\NP)
 constexpr float AGREE_PEN = 3.0f;   //a subject and present verb that don't agree (some number prove that, the dogs runs): rare, though understood (Parser::Agrees)
 constexpr float VOC_COMMA_W = 3.5f;  //a pause between whoever's addressed and what's said to them: the usual cue (did you eat, John?), above COMMA_W
@@ -461,6 +462,12 @@ struct Parser {
     cell.push_back(it);
   }
 
+  //A determiner by itself, wanting its noun
+  static bool Alone(const Cat& c, uint32_t t) {
+    if (c.arg != CAT_N || c.res != CAT_NP) { return false; }
+    const uint32_t s = HeadSense(t);
+    return s && tree.BranchNode(tree.senses[s].node) == CORE(determiner) && std::ranges::any_of(tree.senses[s].types, [](const auto& x) { return wtypes.types[x.first].name == "determiner"; });
+  }
   //Rules that change one item's category. atend: the span ends the sentence, so missing right arguments can be gaps
   void Unary(std::vector<Item>& cell, bool atend) {
     for (int i = 0; i < cell.size(); i++) {
@@ -483,7 +490,7 @@ struct Parser {
       }
       //PROBLEM: only arguments after their word are gaps at the end; a grammar with objects first would leave them at the start
       if (atend && c.IsFunc() && !c.left && !c.IsMod() && it.cat != CAT_N && it.cat != CAT_SINGVP && !Constructions::IsWordCat(c.arg)) {  //I loves => love(I, _)
-        Item g = Made(c.res, Norm(MkApp(it.term, {MkSym(SYM_GAP)})), it.score - GAP_PEN, it.head, it.term);
+        Item g = Made(c.res, Norm(MkApp(it.term, {MkSym(SYM_GAP)})), it.score - GAP_PEN - (Alone(c, it.term) ? ALONE_PEN : 0), it.head, it.term);
         g.dist = it.dist;
         Add(cell, g);
       }

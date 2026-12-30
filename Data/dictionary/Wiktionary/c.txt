@@ -490,7 +490,7 @@ sound en 0 /ˈkɑː.nɪ.vɔː/ | RP
 sound en 0 /ˈkɑɹ.nɪ.voɹ/ | GA, CA
 sound en 0 /ˈkaː.nɪ.voː/ | AU
 noun en 0 1: organism; animal | words: animals, chiefly, diet, feeds, main, meat, part | same: meateater, zoophage
-noun en 0 1: belonging to | words: carnivora, mammal, order | labels: zoology | same: carnivoran
+noun en 0 1: mammal | words: carnivora, mammal, order | labels: zoology | same: carnivoran
 noun en 0 1: person | words: is, not, vegetarian | labels: informal | same: meateater, meatarian, meatatarian, kreophagist, nonvegetarian, bloodmouth | last: 1990
 noun en 0 1: follower | words: carnivore diet, diet | labels: informal
 topics Diets, Ecology
@@ -1005,7 +1005,7 @@ topics Writing, Awards, Law
 sound en 0 /sɪˈteɪʃən/ | 
 adjective en 0 1: pertaining to zoologic infraorder Cetacea or associated with | words: falling, hierarchy, species, taxonomic | last: 2000
 adjective en 0 1: resembling or relating to large aquatic mammals | words: mammal | labels: by extension, sometimes, figurative | last: 2000
-noun en 0 1: belonging to | words: blowhole, blowholes, body, cetacea, characterized, dolphin, dolphins, fin, fin-like, fluke, flukes, forelimb, forelimbs, hind, hind limb, including, infraorder, limbs, mammal, marine, marine mammal, porpoise, porpoises, streamlined, tail, whale, whales | same: whale | kinds: marine mammal, mammal, vertebrate, animal, organism, creature
+noun en 0 1: mammal | words: blowhole, blowholes, body, cetacea, characterized, dolphin, dolphins, fin, fin-like, fluke, flukes, forelimb, forelimbs, hind, hind limb, including, infraorder, limbs, mammal, marine, marine mammal, porpoise, porpoises, streamlined, tail, whale, whales | same: whale | kinds: marine mammal, mammal, vertebrate, animal, organism, creature
 topics Cetaceans
 = chain
 sound en 0 /ˈt͡ʃeɪn/ | 

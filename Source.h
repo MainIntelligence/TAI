@@ -151,6 +151,7 @@ struct Source1 {
   std::map<std::string, std::string> labels;  //uncountable: mass
   std::map<std::string, std::string> genders; //f: feminine
   std::set<std::string> alone, still; //labels only of the meaning they're on, not those under it; words that say it's said yet: from, since
+  std::set<std::string> everyday;  //labels of what everyone says when talking (everyday: informal): hardly less likely for it
   std::vector<std::string> dated;     //what a quote's year is given by: year, date
   bool isFull = false;                //the line being read says no word is shortened before it
   std::vector<std::string> by;        //who the sounds on the line being read are said by
@@ -232,6 +233,7 @@ struct Source1 {
         for (std::string w; std::getline(ss, w, ',');) { labels[Trim(w)] = v; }
       }
       else if (what == "needs") { needs[of] = v; }
+      else if (what == "everyday") { for (const std::string& w : SplitAt(v)) { everyday.insert(w); } }
       else if (what == "alone") { for (const std::string& w : SplitAt(v)) { alone.insert(w); } }
       else if (what == "dated") { for (const std::string& w : SplitAt(v)) { dated.push_back(w); } }
       else if (what == "still") { for (const std::string& w : SplitAt(v)) { still.insert(w); } }
@@ -574,6 +576,8 @@ struct Source1 {
   //Has m a label that comes to what: "old", "mass"?
   bool Labelled(const Meant& m, const char* what) const { return std::ranges::any_of(m.labels, [&](const std::string& l) { return LabelOf(l) == what; }); }
   bool Slang(const Meant& m) const { return Labelled(m, "casual") || Labelled(m, "rude"); }
+  //...but only as everyone talks (informal: a kid, a child), no slang
+  bool Everyday(const Meant& m) const { return Slang(m) && std::ranges::all_of(m.labels, [&](const std::string& l) { const std::string x = LabelOf(l); return (x != "casual" && x != "rude") || everyday.contains(l); }); }
   //What an entry says: its meanings and sounds
   /* A line of the opposites of a class's meanings, given after all of them: (accessible) closed, shut: the meaning that says most of which it's
      of; none does, the first line is of the first */
