@@ -1976,7 +1976,13 @@ DONE 2026-12-30 stage 8: WORDS AS ONES (World.h, Words.h, TAI.h WordsSpoken, ./t
   language, opposite, rhyme (from its page), meaning; "dog" is a short word is of the word, and a zorp told to mean a small dog is one
 DONE 2026-12-30 WHAT'S SENT (TAI.h, Lesson.h, ./tai -pack-about KIND -to WHO -may NAME): a lesson takes along the ones it rests on (know-one); whoever is known only from
   talk stays, is sent as someone / a dog, or asked about. Before this, a packed lesson sent people's names, and what the user said word for word (the prop told): both fixed
-- PROBLEM: it asks what may be sent by the API and the command line only: nothing is sent in conversation yet
-- PROBLEM: two statements about the same someone don't say so once sent
-- PROBLEM: no way to compare words by length, nor say sounds like; common words' sounds need the network; a language learned from lessons isn't one it names words of
-- next: the design for speech
+- [x] asking in conversation, the same someone, comparing words, sounds like, words of learned languages: below
+DONE 2026-12-30 SENDING IN CONVERSATION (TAI.h SendTalk): write a lesson about birds for Anne; what's only its own life's is asked about, one at a time; you may / do not tell
+  Anne about Mary holds from then on (life.txt maysend, notsend). Written to the mind's lessons folder: nothing sends it anywhere
+- PROBLEM: whoever talks may allow it: that it's Mary's to say isn't thought of; someone never met (glorps like Zed) is asked about, not said as someone
+DONE 2026-12-30 one of whom several things are said goes as one unnamed someone (Lesson.h unnamed); words by length and by sound (World.h LongestQ, Words.h Alike);
+  words of a language learned from lessons (World::taughtIn, taughtFor); as big as said with both its as
+- PROBLEM: common words' sounds need the network (the first stage of speech); which word is the longest, a, b or c? isn't read
+- PROBLEM: Television also uses radio signals to send pictures and sound: not taken any more, now that send is known (1 of 1050 article facts)
+- speech designed: docs/superpowers/specs/2026-12-30-speech-design.md (7 stages; four decisions wait for the user)
+- next: speech stage 1, how words sound
