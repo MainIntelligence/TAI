@@ -182,6 +182,7 @@ struct Gist {
       }
       bool name = false;
       while (e > from + 1 && std::isupper((unsigned char)ws[e - 1][0])) { e--; name = true; }  //the family Canidae
+      while (e == at && at < ws.size() && In(ws[at], CORE(preposition)) && e > from + 1 && !In(ws[e - 2], CORE(determiner)) && lex.InRole("definition-of", Low(ws[e - 1]))) { e--; }  //a mammal belonging to the order: not a feeling of belonging
       //one that's a verb's form or no noun at all isn't it: an animal related to
       while (e > from && !(Naming(ws, from, e, at) && !nots.contains(Low(ws[e - 1]))) && (nots.contains(Low(ws[e - 1])) || Verbal(ws[e - 1]) || (e > from + 1 && !In(ws[e - 2], CORE(determiner)) && Made(ws[e - 1])) || (Known(ws[e - 1]) && !Doing(ws[e - 1]) && Nodes(ws[e - 1], CORE(noun), b).empty()))) { e--; if (gone.empty() && !nots.contains(Low(ws[e])) && !Numeral(ws[e]) && !In(ws[e], CORE(determiner)) && !lex.InRole("definition-through", Low(ws[e]))) { gone = Low(ws[e]); } }
       const bool through = at < ws.size() && ws[at] == lex.RoleWord("partitive");
@@ -345,6 +346,7 @@ struct Use {
   bool where = false;                        //something was at or in it: at the party
   int count = -1;                            //one or some counted (a cold, colds) 1, none said (blue with cold) 0, can't tell (the cold) -1
   std::vector<std::string> sen;              //the sentence it was said in, to read again once more of its words are known (TAI.h THINKING BETTER OF A MEANING)
+  std::vector<std::string> since;            //...and what else has been said with it since
   uint32_t taken = 0;                        //what it's been taken as (Of)
   std::set<std::string> names;               //...and as what it's found there: tears, tear
   std::vector<uint32_t> is;                  //the kinds of thing someone said it is: a wug is a bird

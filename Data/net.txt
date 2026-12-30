@@ -76,7 +76,8 @@ hear the dog barked at the animal. John saw a glorp. | arrive | isa glorp => glo
 //Labels: a subject no one's talking of tells against a meaning, the first there is too, but not of an animal: philosophy's own use of a word is
 //for what can't be touched. An old one is as old as its last quote (1526); obsolete in the general sense isn't said of the sorts under it; no
 //label, but not quoted since 1540; the one that says it's the general one; a slice of bread, though its first word leads nowhere
-hear John heard a quave. | arrive | isa quave => quave > word > thing
+//(a quave heard is the sound all the same: what's heard mostly is)
+hear John heard a quave. | arrive | isa quave => quave > sound > thing
 hear John saw a skell. | arrive | isa skell => skell > animal > thing
 hear John saw a morl. | arrive | isa morl => morl > animal > thing
 hear John saw a brund. | arrive | isa brund => brund > animal > thing
@@ -84,8 +85,8 @@ hear John saw a fenk. | arrive | isa fenk => fenk > animal > thing
 hear John heard a dreth. | arrive | isa dreth => dreth > word > thing
 hear John ate a yusk. | arrive | isa yusk => yusk > bread > food
 //why it was taken so: each meaning tried, weighed (TAI.h WhyMeant)
-hear John saw a glorp. | arrive | whymeant glorp => 1 (+0.0) A heavy tool for hitting things. -> tool
-hear the dog barked at the animal. John saw a glorp. | arrive | whymeant glorp => 2 (+0.4: what it's about is talked about, its kind is talked about) A small animal that a dog may chase. -> animal
+hear John saw a glorp. | arrive | whymeant glorp => 1 (+0.2: see~tool) A heavy tool for hitting things. -> tool; 2 (-0.2: see~dog) A small animal that a dog may chase. -> less likely; 3 (-5.5: old) A king. -> less likely
+hear the dog barked at the animal. John saw a glorp. | arrive | whymeant glorp => 2 (+0.4: see~dog, what it's about is talked about, its kind is talked about) A small animal that a dog may chase. -> animal; 1 (+0.2: see~tool) A heavy tool for hitting things. -> less likely; 3 (-5.5: old) A king. -> less likely
 //Which meaning, a step at a time (TAI.h PLACING WORDS). 1 fit: what's eaten, what can be hungry, what's counted. 3 clues: a coach near by. 4 the entry's order. 5 synonyms
 hear John saw a chull. | arrive | isa chull => chull > tool > thing
 hear John ate a chull. | arrive | isa chull => chull > food > thing
@@ -96,7 +97,7 @@ hear John saw squim. | arrive | isa squim => squim > liquid > substance
 hear John saw a plonk. | arrive | isa plonk => plonk > vessel > craft
 hear the coach saw a plonk. | arrive | isa plonk => plonk > player > person
 hear John saw a vemp. | arrive | isa vemp => vemp > tool > thing
-hear Mary ate an apple. John saw a vemp. | arrive | whymeant vemp => 2 (+0.4: a synonym goes there) A sweet food. -> food
+hear Mary ate an apple. John saw a vemp. | arrive | whymeant vemp => 2 (+0.4: a synonym goes there) A sweet food. -> food; 1 (+0.1: see~tool) A small tool. -> less likely
 //...and thought better of, when what's said after speaks for another of its meanings (THINKING BETTER OF A MEANING): nothing more is looked up
 hear John saw a plonk. | arrive | hear the coach shouted at the plonk. | arrive | isa plonk => plonk > player > person
 hear John saw a chull. | arrive | hear John ate the chull. | arrive | isa chull => chull > food > thing
@@ -332,7 +333,7 @@ hear John saw a gromp. | arrive | isa gromp => gromp > event > thing
 //FORGETTING A WORD: not heard for long, and nothing resting on it, a word is let go with what its definition taught; its page is kept, so
 //heard again it's read back with nothing asked (sent: as many as before)
 hear the dog saw a drell. | arrive | pass 900 | forgotten => 
-hear the dog saw a drell. | arrive | pass 1500 | forgotten => drell ear trind organ
+hear the dog saw a drell. | arrive | pass 1500 | forgotten => drell ear trind
 hear the dog saw a drell. | arrive | pass 1500 | isa drell => nothing
 hear the dog saw a drell. | arrive | pass 1500 | hear John saw a drell. | isa drell => drell > trind > animal
 //...and so is a kind it was only told of, by a page of its own making: what was said of it

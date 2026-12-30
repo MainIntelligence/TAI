@@ -283,7 +283,7 @@ sound en 0 /ɹat/ | SSB
 sound en 0 /ɾat/ | Scotland, Wales
 sound en 0 /ɹɛt/ | NZ
 noun en 1 1: families | words: 12, 5, body, cm, greater, hairless, inches, length, limbs, long, members, numerous, pointy, rodent, short, snout, tail, usually | last: 2000
-noun en 1 1: belonging to | words: genus, medium-sized, rattus, rodent | labels: zoology | last: 2000
+noun en 1 1: rodent | words: genus, medium-sized, rattus, rodent | labels: zoology | last: 2000
 noun en 1 1: person | words: betrayal, is, known | labels: informal | same: fink, ratfink, betrayer | kinds: jerk, person | last: 1936
 noun en 1 1: informant or | words: snitch | labels: informal | same: fink, ratfink, stool pigeon
 noun en 1 1: scab; worker | words: acts, against, policies, trade, union | labels: informal | same: fink, ratfink, blackleg, knobstick, scalie

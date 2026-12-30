@@ -220,7 +220,7 @@ sound en 0 /ˈvɜː.tə.bɹæɪt/ | AU
 sound en 0 /ˈvøː.tə.bɹæɪt/ | NZ
 adjective en 1 1: having backbone | opposite: spineless | same: backboned, vertebrated
 adjective en 1 1: of being or pertaining to Vertebrata animals with | words: backbones
-noun en 2 1: animal; belonging to | words: backbone, having, subphylum, vertebrata | opposite: invertebrate | kinds: animal, creature, critter | last: 2000
+noun en 2 1: animal | words: backbone, having, subphylum, vertebrata | opposite: invertebrate | kinds: animal, creature, critter | last: 2000
 = vertebrates
 noun en 0 1:  | of: vertebrate | form: PLURAL
 = vertical

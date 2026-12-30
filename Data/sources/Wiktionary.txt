@@ -93,6 +93,8 @@ label ambitransitive, transitive or intransitive: types action.trans, action.int
 label uncountable: mass
 label countable: count
 label slang, informal, colloquial, internet slang, US slang, UK slang, childish, humorous, jocular: casual
+//...what everyone says when talking, no slang: as likely meant as any
+everyday: informal, colloquial
 label formal, literary, poetic, legal: formal
 label vulgar, derogatory, offensive, ethnic slur, pejorative, disparaging, taboo: rude
 label fr reflexive, fr pronominal, fr takes a reflexive pronoun: apart
