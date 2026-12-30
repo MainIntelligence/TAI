@@ -324,6 +324,13 @@ hear the dog saw a drell. | arrive | pass 900 | forgotten =>
 hear the dog saw a drell. | arrive | pass 1500 | forgotten => drell ear trind organ
 hear the dog saw a drell. | arrive | pass 1500 | isa drell => nothing
 hear the dog saw a drell. | arrive | pass 1500 | hear John saw a drell. | isa drell => drell > trind > animal
+//...and so is a kind it was only told of, by a page of its own making: what was said of it
+hear a quibber is a tool. | hear a quibber is used for hitting nails. | pass 1500 | forgotten => quibber
+hear a quibber is a tool. | pass 1500 | isa quibber => nothing
+hear a quibber is a tool. | hear a quibber is used for hitting nails. | pass 1500 | hear John saw a quibber. | isa quibber => quibber > tool > thing
+hear a quibber is a tool. | hear a quibber is used for hitting nails. | pass 1500 | hear John saw a quibber. | hear what is a quibber used for? => A quibber is used for hitting nails.
+hear a quibber is a tool. | hear a quibber is used for hitting nails. | pass 1500 | hear John saw two quibbers. | hear is a quibber a tool? => Yes, a quibber is a tool.
+hear a quibber is a tool. | hear John saw a quibber. | pass 200 | forgotten => 
 hear the dog saw a drell. | arrive | sent => 3
 hear the dog saw a drell. | arrive | pass 1500 | hear John saw a drell. | sent => 3
 //Heard now and then, it lasts; and so does one it was told something of

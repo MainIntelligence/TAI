@@ -95,6 +95,20 @@ The ones it meets make it suspect things of their kind:
 ./tai -nosave -conjectures "I saw a white cat in a garden. I saw a white cat in a forest. I saw a white cat in a house."   # I think all cats are white.
 ```
 
+It learns what hints at what: how stories of a kind open, what follows what, and what someone tends to say when something happens:
+
+```
+./tai -nosave -world "how do fairy tales begin?"   # Many fairy tales start with “once upon a time”.
+./tai -nosave -world "When the dog barks, Mary says hello. The dog barked. what will Mary say?"   # Mary will probably say hello.
+./tai -nosave -will-say Mary "[John] hello. [Mary] hello. [John] how are you? [Mary] I am good. [John] hello."   # Hello., then I am good.
+```
+
+Every physical thing has an age and a size, within those of the universe:
+
+```
+./tai -nosave -world "what is the oldest thing? is a dog bigger than the universe?"
+```
+
 In a quiet moment it marks what stood out, and a rest moves that to where it lasts longer. What fades isn't lost whole: it becomes some of what was there. People met once go the same way, but not those who helped or hurt you:
 
 ```

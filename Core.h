@@ -159,7 +159,7 @@
   X(place, "place", "") \
   X(event, "event", "") \
   X(twice, "twice", "") \
-  X(physical_thing, "physical thing", "") X(physical_object, "physical object", "") \
+  X(physical_thing, "physical thing", "") X(universe, "universe", "") X(physical_object, "physical object", "") \
   X(plus, "plus", "") \
   X(possibly, "possibly", "") \
   X(preposition, "preposition", "") \
@@ -183,7 +183,7 @@
   X(scaled, "scaled", "") \
   X(should, "should", "") \
   X(singular, "singular", "") \
-  X(some, "some", "") \
+  X(some, "some", "") X(many, "many", "") \
   X(someone, "someone", "") \
   X(something, "something", "") \
   X(starting, "starting", "") X(opening, "opening", "") X(fictional, "fictional", "") \

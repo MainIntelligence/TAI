@@ -201,7 +201,7 @@ struct Fact {
 };
 
 //What World::Note watches whole (the rest of its state: its vectors are banks)
-#define WORLD_REST(X) X(taught) X(taughtAt) X(quoter) X(quoted) X(living) X(timing) X(doerNow) X(saidOf) X(pointedTo) X(inside) X(anyone) X(speaker) X(clock) X(proved) X(wanted) X(bases) X(canAsked) X(basesAsked) X(ties) X(tieAsked) X(tiesNot) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers) X(heardFrom) X(politeFrom) X(hints) X(vouched) X(cues) X(taleAt) X(markedAt) X(tallies) X(testing) X(asked1) X(wonderings) X(wonderedOf)
+#define WORLD_REST(X) X(taught) X(taughtAt) X(quoter) X(quoted) X(living) X(timing) X(doerNow) X(saidOf) X(pointedTo) X(inside) X(anyone) X(speaker) X(clock) X(proved) X(wanted) X(bases) X(canAsked) X(basesAsked) X(ties) X(tieAsked) X(tiesNot) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers) X(heardFrom) X(politeFrom) X(hints) X(vouched) X(taleAt) X(spoke) X(markedAt) X(tallies) X(testing) X(asked1) X(wonderings) X(wonderedOf)
 
 struct World {
   Bank<Occurrence> events{Occurrence{}};  //what happened (EVENTS): index = its number, 0 none
@@ -285,24 +285,24 @@ struct World {
     for (const std::string& o : Openings(t)) { tale = std::max(tale, TaleLikely(o)); }
     if (taleAt && !MadeUp(line) && NewHere(t)) { tale = std::max(tale, TALE_AT); }  //Tom told me a fairy tale. a dog talked: this is it
     if (tale < TALE_AT) { return; }
-    taleAt = 0;
+    const uint32_t of = std::exchange(taleAt, 0);
     if (asThem) { return; }  //their view of a story is on the story's line (ThinkAs): once upon a time doesn't open another
     //lines.push_back({"story " + std::to_string(lines.size()), false});
     //line = lines.size() - 1;
     Branch();
     lines[line].likely = tale;
+    if (const std::vector<std::string> os = Openings(t); !os.empty()) { Began(of ? ents[of].Kind() : CORE(story), os.back()); }
   }
   /******************** HOW STORIES BEGIN ***********************/
   /* That a story isn't of the real world is told by how it opens, which is learned:
        told         fairy tales often begin with once upon a time (the kind's prop opens), and fairy tales are fictional: so what opens so likely
-                    is. Stories that begin with long ago are usually made up: the words themselves (cues)
+                    is. Stories that begin with long ago are usually made up: the words themselves (PRECURSORS)
        experience   each time what was opened so turned out made up (I made it up, that was a fairy tale; or, told so, by what went against
-                    what's known in it) or so (it's a true story), it's counted (cues): after two that were made up, the third is taken so
+                    what's known in it) or so (it's a true story), it's counted (PRECURSORS): after two that were made up, the third is taken so
      What's taken so opens a timeline of its own (Opens), as made up as that is likely; told otherwise, it's as told, and counts
-       PROBLEM: only opening words tell, not who tells it, nor how it's told
-       PROBLEM: how do fairy tales begin? isn't answered from it (do they begin with once upon a time? is) */
-  struct Cue { float made = 0, so = 0; bool operator==(const Cue&) const = default; };
-  std::map<std::string, Cue> cues;  //words a telling was opened with => how those turned out
+       and back     how stories of a kind begin is what they were told or found to begin with, the likeliest first (BeginQ)
+       PROBLEM: only opening words tell, not who tells it, nor how it's told */
+  //(was: std::map<std::string, Cue> cues, counts of its own; now what the words lead to, as anything leads to anything: PRECURSORS)
   uint32_t taleAt = 0;              //a made-up story just said to have been told: what comes next may be it (0 none)
   static constexpr float TALE_AT = 0.7f;   //how likely it must be to be taken for a made-up story
   static constexpr float TOLD_CUE = 6;     //how many times being told of an opening counts for
@@ -314,7 +314,8 @@ struct World {
   //How likely what's opened with these words is made up; 0 if nothing says
   float TaleLikely(const std::string& words) const {
     float made = 0, so = 0;
-    if (const auto it = cues.find(words); it != cues.end()) { made = it->second.made; so = it->second.so; }
+    if (const Pair* x = Leads(MkTag(MentionOf(words)), W(CORE(fictional)))) { made = x->followed; }
+    if (const Pair* x = Leads(MkTag(MentionOf(words)), W(CORE(true_)))) { so = x->followed; }
     const std::string one = MentionedIn1(words);
     for (uint32_t n = 1; n < tree.nodes.size(); n++) {
       const Prop* p = tree.nodes[n].live ? tree.PropOf(n, "opens") : nullptr;
@@ -371,7 +372,9 @@ struct World {
     return some && !met;
   }
   //What was opened with words turned out made up, or so
-  void Turned(const std::string& words, bool made1, float by = 1) { if (!words.empty()) { Cue& c = cues[words]; (made1 ? c.made : c.so) += by; } }
+  void Turned(const std::string& words, bool made1, float by = 1) { if (!words.empty()) { Led(MkTag(MentionOf(words)), W(made1 ? CORE(fictional) : CORE(true_)), by); } }
+  //One of kind k was opened with words
+  void Began(uint32_t k, const std::string& words) { if (k && !words.empty()) { Led(NodeWord(k), MkTag(MentionOf(words))); } }
   //The words the account on line l, or fact f of this mind's life, was opened with: its scene's, for one
   std::string OpenedWith(int l, const Fact* f = nullptr) const {
     if (!f) { for (const Fact& o : facts) { if (o.line == l && !o.opens.empty()) { return o.opens; } } return ""; }
@@ -3083,6 +3086,7 @@ struct World {
     uint32_t n = tree.Define(name, parent ? parent : CORE(thing), called ? "name" : "thing", err);
     if (!n) { std::cerr << "can't learn " << name << ": " << err << "\n"; return 0; }
     tree.nodes[n].sure = sure;  //learned: as sure as what taught it
+    if (!called) { tree.nodes[n].props["told"] = Prop{}; }  //known only by what's told of it (TAI.h FORGETTING A WORD: its page)
     return n;
   }
 
@@ -3483,6 +3487,7 @@ struct World {
   void Teach(uint32_t t, Sure sure, bool denied = false) {
     Term x = T(t);
     if (!HeadIs(t, "PRESENT") || x.args.size() != 2) { return; }
+    if (!denied) { TellLifetime(t, sure); }
     Statement st = Parts(x.args[1]);
     if (!denied && st.kind && (NodeOf(Head(x.args[1]))) == CORE(being) && Arity(x.args[1]) == 2) {  //a puppy is under 18 months old
       std::string key;
@@ -3490,6 +3495,11 @@ struct World {
       uint32_t k = 0;
       auto base = [&](Prop& r) { k = Kind(st.kind, 0, sure); return k && Measure(k, key, r); };
       if (Folded(Arg(x.args[1], 2), key, base, out) && (k || (k = Kind(st.kind, 0, sure)))) {
+        Prop own, up;
+        if (out.lo == out.hi && (!Ends(tree.nodes[k].parent, key, up) || (out.lo >= up.lo && out.hi <= up.hi))) {  //dogs are five years old: what's usual, not all there is
+          Extend(k, key, out);
+          if (OwnRange(k, key, own)) { own.typ = out.typ; out = own; }
+        }
         if (Prop up; Measure(tree.nodes[k].parent, key, up)) { out.lo = std::max(out.lo, up.lo); out.hi = std::min(out.hi, up.hi); }  //within what it is
         out.typ = std::clamp(out.typ, out.lo, out.hi);
         std::string err;
@@ -9954,6 +9964,86 @@ struct World {
     }
     return true;
   }
+  /* WHAT EVERY PHYSICAL THING HAS: an age and a size (and a speed). What there is, is in the universe: nothing's older or bigger than it, so its ends
+     (physical thing's own ranges, in the dictionary) are the ends of every kind nothing nearer is known of. A kind's range is within those of
+     what it's one of: one told or seen beyond them widens them too (Extend). What was only seen or told of so far (trees are 900 years old, can
+     live for 5000 years) says how much there can be, not how much there can't: such a range is open (prop open), and its ends no reason
+     to doubt anything (Ends) */
+  static bool Limit(uint32_t n, const std::string& key, Prop& out) {
+    const uint32_t all = CORE(physical_thing);
+    if (!n || !all || !tree.Is(n, all)) { return false; }
+    const auto it = tree.nodes[all].props.find(key);
+    if (it == tree.nodes[all].props.end() || !it->second.range) { return false; }
+    out = it->second;
+    return true;
+  }
+  static bool OwnRange(uint32_t n, const std::string& key, Prop& out) {
+    const auto it = tree.nodes[n].props.find(key);
+    if (it == tree.nodes[n].props.end() || !it->second.range) { return false; }
+    out = it->second;
+    return true;
+  }
+  static bool OpenRange(uint32_t n, const std::string& key) { const auto it = tree.nodes[n].props.find("open"); return it != tree.nodes[n].props.end() && IsIn(key, it->second.words); }
+  //What no one of kind n is known to be beyond: the nearest range known whole, else what any thing's is
+  static bool Ends(uint32_t n, const std::string& key, Prop& out) {
+    for (uint32_t a : tree.Lineage(n)) { if (!OpenRange(a, key) && OwnRange(a, key, out)) { return true; } }
+    return Limit(n, key, out);
+  }
+  //One of kind k is as much as v on scale key: k's range takes it in, and so do those of what it's one of
+  static void Extend(uint32_t k, const std::string& key, const Prop& v) {
+    Prop all, r;
+    if (!k || !Limit(k, key, all) || v.hi > all.hi || v.lo < all.lo) { return; }  //nothing is
+    std::string err;
+    std::vector<uint32_t> up = tree.Lineage(k);
+    std::ranges::reverse(up);  //what it's one of first: none may be beyond that (Tree.h CheckProps)
+    for (uint32_t a : up) {
+      if (a == k && !OwnRange(k, key, r)) {
+        if (tree.SetProp(k, key, v, err)) { AddNew(tree.nodes[k].props["open"].words, key); }
+        continue;
+      }
+      if (!OwnRange(a, key, r) || (v.lo >= r.lo && v.hi <= r.hi)) { continue; }
+      r.lo = std::min(r.lo, v.lo);
+      r.hi = std::max(r.hi, v.hi);
+      tree.SetProp(a, key, r, err);
+    }
+  }
+  //Kinds whose range isn't within that of what they're one of: none, if all's well
+  static std::vector<std::string> Outsized() {
+    std::vector<std::string> out;
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+      if (!tree.nodes[n].live) { continue; }
+      for (const auto& [key, r] : tree.nodes[n].props) {
+        Prop up;
+        if (r.range && Ends(tree.nodes[n].parent, key, up) && (r.lo < up.lo || r.hi > up.hi)) { out.push_back(tree.Name(n) + " " + key); }
+        else if (r.range && Limit(n, key, up) && r.hi > up.hi) { out.push_back(tree.Name(n) + " " + key); }
+      }
+    }
+    return out;
+  }
+  //Trees can live for 5000 years: how old they get. false: t says no such thing
+  bool TellLifetime(uint32_t t, Sure sure) {
+    std::vector<uint32_t> at;
+    const uint32_t c = Peeled(Arg(t, 1), at);
+    if (!IsApp(c, 1) || NodeOf(Head(c)) != CORE(living)) { return false; }
+    uint32_t s = Arg(c, 1);
+    Share sh;
+    if (IsApp(s, 1) && ShareOf(Head(s), sh)) { if (sh.None()) { return false; } s = Arg(s, 1); }
+    for (uint32_t x : at) {
+      Amount a;
+      if (!tree.Flag(NodeOf(Head(x)), "duration") || !Context::Quantity(Arg(x, 1), a) || !KindWord(s)) { continue; }
+      const uint32_t k = Kind(KindWord(s), 0, sure);
+      if (!k) { return false; }
+      Prop v;
+      v.range = true;
+      v.dim = DimOf("age");
+      v.typ = a.typ / 2;
+      v.hi = a.hi;
+      if (Prop own; OwnRange(k, "age", own)) { v.lo = own.lo; }
+      Extend(k, "age", v);
+      return true;
+    }
+    return false;
+  }
   //Referent id's range on scale key: its kind's, moved by its traits (Jimmy is big)
   bool MeasureRef(uint32_t id, const std::string& key, Prop& out) const {
     if (!id || id >= ents.size()) { return false; }
@@ -10019,7 +10109,16 @@ struct World {
       }
     }
     Prop rx, ry;
-    if (!RangeOf(x, key, rx) || (than && !RangeOf(y, key, ry))) { return DontKnow(); }
+    if (!RangeOf(x, key, rx) || (than && !RangeOf(y, key, ry))) {
+      const int more = than ? Contained(x, y, key) : 0;  //nothing's measured, but one is in the other
+      if (!more) { return DontKnow(); }
+      const bool yes = tree.Flag(a, "low") ? more < 0 : more > 0;
+      const uint32_t told = Speakable(Present(MkApp(W(CORE(being)), {x, MkApp(ph, {Arg(p, 1), y})})), said);
+      return yes != neg ? SayYes(neg ? Negated(told) : told) : SayNo(neg ? told : Negated(told));
+    }
+    if (const uint32_t k = how && !RefId(x) ? NodeOf(KindWord(Core(x))) : 0; k && OpenRange(k, key) && rx.typ < rx.hi) {  //a tree can be 5000 years old: how old they get, not what's usual
+      return Speakable(Present(MkApp(W(CORE(can)), {MkApp(W(CORE(being)), {x, MkApp(adj, {QtyTerm(rx.hi, rx.dim)})})})), said);
+    }
     if (how) {  //Jimmy is about 39 centimeters
       return Speakable(Present(MkApp(W(CORE(being)), {x, MkApp(W(CORE(about)), {QtyTerm(rx.typ, rx.dim)})})), said);
     }
@@ -10027,6 +10126,37 @@ struct World {
     uint32_t told = Speakable(Present(MkApp(W(CORE(being)), {x, MkApp(ph, {Arg(p, 1), y})})), said);
     if (yes != neg) { return SayYes(neg ? Negated(told) : told); }
     return SayNo(neg ? told : Negated(told));
+  }
+  //Is x more than y (1) or less (-1) on scale key as one is in the other: all there is in the universe, a zorp in the box? 0: can't tell
+  int Contained(uint32_t x, uint32_t y, const std::string& key) const {
+    const auto kind = [&](uint32_t t) { return RefId(t) ? KindFor(RefId(t)) : NodeOf(KindWord(Core(t))); };
+    const uint32_t kx = kind(x), ky = kind(y), all = CORE(universe);
+    Prop r;
+    if (all && kx != ky && (kx == all || ky == all) && Limit(kx, key, r) && Limit(ky, key, r)) { return kx == all ? 1 : -1; }
+    if (key != "size" || !RefId(x) || !RefId(y)) { return 0; }
+    return Within(RefId(y), RefId(x)) ? 1 : Within(RefId(x), RefId(y)) ? -1 : 0;
+  }
+  /* What is the oldest thing? the biggest animal? Of the kinds with a range of their own that are one, the one it's usually the most (least) of.
+     The universe is everything's; else it's what's known: I think. 0 if t asks no such thing */
+  uint32_t MostQ(uint32_t t) const {
+    const uint32_t in = HeadIs(t, "QUESTION") && Arity(t) == 1 ? Arg(t, 1) : 0, c = HeadIs(in, "PRESENT") && Arity(in) == 1 ? Arg(in, 1) : 0;
+    if (!IsApp(c, 2) || NodeOf(Head(c)) != CORE(being)) { return 0; }
+    const uint32_t what = IsWhat(Arg(c, 1)) ? Arg(c, 2) : IsWhat(Arg(c, 2)) ? Arg(c, 1) : 0, sup = IsApp(what, 1) && NodeOf(Head(what)) == CORE(the) ? Arg(what, 1) : 0;
+    if (!IsApp(sup, 1) || !HeadIs(Head(sup), "SUPERLATIVE")) { return 0; }
+    const uint32_t a = NodeOf(Arg(Head(sup), 1)), k = NodeOf(KindWord(Arg(sup, 1)));
+    const std::string key = ScaleOf(a);
+    if (key.empty() || !k || !IsNoun(k)) { return 0; }
+    const bool low = tree.Flag(a, "low");
+    uint32_t best = 0;
+    Prop r, br;
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+      if (!tree.nodes[n].live || n == k || tree.IsBase(n) || !tree.Is(n, k) || !OwnRange(n, key, r)) { continue; }
+      if (!best || (low ? r.typ < br.typ : r.typ > br.typ)) { best = n; br = r; }
+    }
+    if (!best) { return 0; }
+    const bool all = best == CORE(universe);
+    const uint32_t s = Present(MkApp(W(CORE(being)), {what, MkApp(W(all ? CORE(the) : CORE(a)), {NodeWord(best)})}));
+    return all ? s : IThink(s);
   }
   /* A measure told (p: what the thing is said to be), folded into its range: out, on scale key. base gives the range
      it had (its kind's, or as told before). false if p isn't one
@@ -10361,6 +10491,7 @@ struct World {
   bool Reply(uint32_t t, uint32_t r) { if (r == DontKnow()) { if (const uint32_t g = FoldedQ(t)) { r = g; } } if (const uint32_t g = WhoGone(t, r)) { r = g; } if (r) { replies.push_back({t, Unpointed(t, r)}); } return r; }  //to t, r: false if there's none
   void ReplyOr(uint32_t t, uint32_t r) { if (!r || r == DontKnow()) { r = FoldedQ(t); } if (const uint32_t g = WhoGone(t, r)) { r = g; } r = Unpointed(t, r); replies.push_back({t, r ? r : DontKnow()}); }  //(FOLDING)
   bool AnswerSpecial(uint32_t t, const std::string& h) {
+    if (h != "QUESTION" && (Reply(t, BeginQ(t)) || Reply(t, SayQ(t)))) { return true; }  //how do fairy tales begin? what does Mary say when the dog barks? (PRECURSORS)
     if (IsApp(t, 1) && NodeOf(Head(t)) == CORE(how) && Reply(t, LikeQ(t))) { return true; }  //how are dogs like wolves? (ALIKE)
     if (ThinkingQ(t) && musing) { replies.push_back({t, Quoted(musing())}); return true; }  //what are you thinking about?
     if (uint32_t who = TurnedOut(t)) {  //how did the wolf turn out? (PREDICTION)
@@ -10433,6 +10564,10 @@ struct World {
       if (r == DontKnow()) { if (const uint32_t d = Disputed(Arg(t, 1))) { r = d; } }
       if (!r || r == DontKnow()) { if (uint32_t e = WillQ(t)) { r = e; } }  //will the wolf eat? what's expected (OUTCOMES)
       if (!r || r == DontKnow()) { if (const uint32_t o = OfOnes(t)) { r = o; } }  //which dogs are brown? (QUESTIONS OF ONES)
+      if (!r || r == DontKnow()) { if (const uint32_t g = MostQ(t)) { r = g; } }  //what is the oldest thing? (MEASURES)
+      if (!r || r == DontKnow()) { if (const uint32_t g = BeginQ(t)) { r = g; } }  //how do fairy tales begin? (PRECURSORS)
+      if (!r || r == DontKnow()) { if (const uint32_t g = SayQ(t)) { r = g; } }    //what will Mary say?
+      if (!r || r == DontKnow()) { if (const uint32_t g = FollowsQ(t)) { r = g; } }  //is the road wet? it rained
       if (!r || r == DontKnow()) { if (const uint32_t g = GuessQ(t)) { r = g; } }  //are swans white? those it met were (CONJECTURES)
       if (!r || r == DontKnow()) { if (const uint32_t g = FoldedQ(t)) { r = g; } }  //which tree was old? it doesn't remember which (FOLDING)
       if (const uint32_t g = WhoGone(t, r)) { r = g; }
@@ -10815,17 +10950,34 @@ struct World {
     const uint32_t c = Peeled(Untensed(f.term, neg), at), in = Tense(c) ? Untensed(c) : c;  //for(PAST(living(@3)), 900(PLURAL(year)))
     const uint32_t who = IsApp(in) && Arity(in) ? RefId(Arg(in, 1)) : 0, k = KindFor(who);
     if (!k || neg || Ahead(f.term)) { return false; }
-    Prop has, out;
+    Prop out, has;
     std::string key;
-    if (IsApp(in, 2) && NodeOf(Head(in)) == CORE(being) && Folded(Arg(in, 2), key, [&](Prop& r) { return Measure(k, key, r); }, out) && Measure(k, key, has)) {
-      if (out.lo > has.hi || out.hi < has.lo) { return true; }
-    }
-    for (uint32_t p : at) {
+    //(was: against Measure(k, key, has), which says nothing of a kind with no range, and is moved by what's usual: MEASURES Ends)
+    return HowMuch(k, in, at, key, out) && Ends(k, key, has) && (out.lo > has.hi || out.hi < has.lo);
+  }
+  //How much of what clause c (at: what it was at, for how long) says one of kind k has or did: 900 years old, lived for 900 years
+  bool HowMuch(uint32_t k, uint32_t c, const std::vector<uint32_t>& at, std::string& key, Prop& out) const {
+    if (IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) && Folded(Arg(c, 2), key, [&](Prop& r) { return Measure(k, key, r) || Ends(k, key, r); }, out)) { return true; }
+    for (uint32_t p : at) {  //no one does anything for longer than they live
       Amount a;
-      if (!tree.Flag(NodeOf(Head(p)), "duration") || !Context::Quantity(Arg(p, 1), a) || !Living(k) || !Measure(k, "age", has)) { continue; }
-      if (a.lo > has.hi) { return true; }  //no one does anything for longer than they live
+      if (!tree.Flag(NodeOf(Head(p)), "duration") || !Context::Quantity(Arg(p, 1), a)) { continue; }
+      key = "age";
+      out = Prop{};
+      out.range = true;
+      out.dim = DimOf(key);
+      out.lo = a.lo; out.typ = a.typ; out.hi = a.hi;
+      return true;
     }
     return false;
+  }
+  //It was so, said again when doubted: there are such ones, and its kind's range takes it in
+  void TakeIn(const Fact& f) {
+    std::vector<uint32_t> at;
+    bool neg = false;
+    const uint32_t c = Peeled(Untensed(f.term, neg), at), in = Tense(c) ? Untensed(c) : c, k = IsApp(in) && Arity(in) ? KindFor(RefId(Arg(in, 1))) : 0;
+    std::string key;
+    Prop v;
+    if (k && !neg && OutOfRange(f) && HowMuch(k, in, at, key, v)) { Extend(k, key, v); }
   }
   //In something smaller than it ever is
   bool TooBigFor(const Fact& f) const {
@@ -10833,7 +10985,10 @@ struct World {
     bool neg = false;
     const uint32_t id = Ahead(f.term) ? 0 : Puts(Untensed(f.term, neg), pl, neg), k = KindFor(id), at = pl && NodeOf(Head(pl)) == CORE(in) ? KindFor(RefId(Arg(pl, 1))) : 0;
     Prop x, y;
-    return k && at && !neg && MeasureRef(id, "size", x) && Measure(at, "size", y) && x.lo > y.hi;
+    if (!k || !at || neg || !MeasureRef(id, "size", x)) { return false; }
+    const auto& told = ents[RefId(Arg(pl, 1))].Measures();
+    if (const auto it = told.find("size"); it != told.end()) { y = it->second; } else if (!Ends(at, "size", y)) { return false; }
+    return x.lo > y.hi;
   }
   bool OddDoing(const Fact& f) const {  //as it's told: before hearing it counts for what its kind does
     if (f.generic) { return false; }
@@ -10886,7 +11041,11 @@ struct World {
     return MkApp(Head(t), as);
   }
   //It was so, or it was made up, and what it's told with then too
-  void Vouch(uint32_t t, bool so) { if (so) { vouched.insert(t); } else { Aside1(t); } }
+  void Vouch(uint32_t t, bool so) {
+    if (!so) { Aside1(t); return; }
+    vouched.insert(t);
+    for (const Fact& f : facts) { if (f.term == t && f.odd) { TakeIn(f); break; } }  //a man did live to 130: so men can
+  }
   void EndStory() {  //the end
     if (!line) { return; }
     if (!Departures(line).empty()) { Turned(OpenedWith(line), true, 0.5f); }  //one more that wasn't of the real world, for all anyone said
@@ -10976,7 +11135,7 @@ struct World {
   }
   /* What t says or asks is so, or made up, of an account: line its timeline, event the one thing told it's of (0: all of it), so what's
      said of it. false if it's of nothing told */
-  struct Account { int line = 0; const Fact* event = nullptr; int so = 0; bool story = false; };
+  struct Account { int line = 0; const Fact* event = nullptr; int so = 0; bool story = false; uint32_t kind = 0; };  //kind: the kind of story it was, if said (a fairy tale)
   //The word w that t is said with, 0 if none: up, of up(PAST(making(I, it)))
   static uint32_t UpIn(uint32_t t, const std::string& w) {
     if (!IsApp(t)) { return 0; }
@@ -11006,7 +11165,7 @@ struct World {
       if (IsApp(q, 1) && NodeOf(Head(q)) == CORE(not_)) { neg = !neg; q = Arg(q, 1); }
       const uint32_t in = IsApp(q, 1) && Definiteness(Head(q)) == 'i' ? Arg(q, 1) : 0;  //a true story
       if (in && IsApp(in, 1) && NodeOf(Arg(in, 1)) == CORE(story) && NodeOf(Head(in)) == CORE(true_)) { of = Arg(x, 1); a.story = true; }
-      else if (in && (Fictional(NodeOf(in)) || (IsApp(in, 1) && IsStory(NodeOf(Arg(in, 1))) && NodeOf(Head(in)) == CORE(fictional)))) { of = Arg(x, 1); a.story = up = true; }  //that was a fairy tale
+      else if (in && (Fictional(NodeOf(in)) || (IsApp(in, 1) && IsStory(NodeOf(Arg(in, 1))) && NodeOf(Head(in)) == CORE(fictional)))) { of = Arg(x, 1); a.story = up = true; if (const uint32_t k = NodeOf(IsApp(in, 1) ? Arg(in, 1) : in); k != CORE(story)) { a.kind = k; } }  //that was a fairy tale
       else if (NodeOf(q) == CORE(fictional)) { of = Arg(x, 1); up = true; }
       else if (NodeOf(q) == CORE(true_)) { of = Arg(x, 1); }
       else { return false; }
@@ -11064,7 +11223,9 @@ struct World {
   bool AccountSaid(uint32_t t) {
     Account a;
     if (ents[speaker].reference || HeadIs(t, "QUESTION") || !OfAccount(t, a)) { return false; }
-    Turned(a.line ? OpenedWith(a.line) : OpenedWith(0, a.event), a.so < 0);
+    const std::string opened = a.line ? OpenedWith(a.line) : OpenedWith(0, a.event);
+    Turned(opened, a.so < 0);
+    if (a.kind || !a.line) { Began(a.kind ? a.kind : CORE(story), opened); }
     if (a.line) {
       lines[a.line].claim = a.so;
       lines[a.line].likely = 1;
@@ -12995,9 +13156,10 @@ struct World {
        seen    <pattern>  <times>
        tally   <kind>  <claim | ->  <times>            (CONJECTURES)
        tested  <question>                              (CONJECTURES: asked aloud whether all are)
-       cue     <opening words>  <made up>  <so>        (HOW STORIES BEGIN)
      PROBLEM: kinds in patterns are node IDs (%164.1): a dictionary rebuilt with other IDs mismatches them */
   std::map<std::string, uint32_t> keyTerm;  //motive key / pattern key => its term (to write)
+  //Is it of someone in particular with no name: only their life knows who (LifeStr)
+  static bool HasRefs(uint32_t t) { bool has = false; ForRefs(t, [&](uint32_t id) { has |= id >= FIRST_THING; }); return has; }
   std::string ExperienceStr() const {
     std::ostringstream o;
     auto ref = [](uint32_t n) { return n ? tree.Ref(n) : std::string("-"); };
@@ -13007,10 +13169,9 @@ struct World {
     for (const auto& [vk, n] : acted) { o << "acted\t" << ref(vk.first) << "\t" << ref(vk.second) << "\t" << n << "\n"; }
     for (const auto& [k, vs] : evid) { std::string t = kt(k); if (t.empty()) { continue; } for (auto [v, n] : vs) { o << "evid\t" << t << "\t" << ref(v) << "\t" << n << "\n"; } }
     for (const auto& [k, n] : evidN) { std::string t = kt(k); if (!t.empty()) { o << "evidn\t" << t << "\t" << n << "\n"; } }
-    for (const Pair& x : pairs) { o << "pair\t" << MeaningStr(x.cause) << "\t" << MeaningStr(x.effect) << "\t" << x.told << "\t" << x.followed << "\n"; }
+    for (const Pair& x : pairs) { if (HasRefs(x.cause) || HasRefs(x.effect)) { continue; } o << "pair\t" << MeaningStr(x.cause) << "\t" << MeaningStr(x.effect) << "\t" << x.told << "\t" << x.followed << "\n"; }
     for (const Tally1& t : tallies) { o << "tally\t" << ref(t.kind) << "\t" << (t.claim ? MeaningStr(t.claim) : "-") << "\t" << t.n << "\n"; }
     for (uint32_t q : testing) { o << "tested\t" << MeaningStr(q) << "\n"; }
-    for (const auto& [k, c] : cues) { o << "cue\t" << k << "\t" << c.made << "\t" << c.so << "\n"; }
     for (const auto& [k, n] : causesSeen) { std::string t = kt(k); if (!t.empty()) { o << "seen\t" << t << "\t" << n << "\n"; } }
     return o.str();
   }
@@ -13048,7 +13209,7 @@ struct World {
       } else if (f[0] == "pair" && f.size() == 5) {
         uint32_t c = ParseMeaning(f[1]), e = ParseMeaning(f[2]);
         if (!c || !e) { continue; }
-        pairs.push_back({c, e, std::stof(f[3]), std::stoi(f[4])});
+        pairs.push_back({c, e, std::stof(f[3]), std::stof(f[4])});
       } else if (f[0] == "tally" && f.size() == 4) {
         const uint32_t k = node(f[1]), c = f[2] == "-" ? 0 : ParseMeaning(f[2]);
         if (!k || (!c && f[2] != "-")) { continue; }
@@ -13056,7 +13217,9 @@ struct World {
       } else if (f[0] == "tested" && f.size() == 2) {
         if (const uint32_t q = ParseMeaning(f[1])) { testing.insert(q); }
       } else if (f[0] == "cue" && f.size() == 4) {
-        cues[f[1]] = {std::stof(f[2]), std::stof(f[3])};
+        const uint32_t c = MkTag(MentionOf(f[1]));  //as it was written before 2026-12-30
+        if (const float n = std::stof(f[2])) { pairs.push_back({c, W(CORE(fictional)), 0, n}); }
+        if (const float n = std::stof(f[3])) { pairs.push_back({c, W(CORE(true_)), 0, n}); }
       } else if (f[0] == "seen" && f.size() == 3) {
         uint32_t c = ParseMeaning(f[1]);
         if (!c) { continue; }
@@ -13547,6 +13710,7 @@ struct World {
     o << "world\t" << clock << "\t" << tick << "\t" << now << "\t" << (long long)Now() << "\n";  //the wall clock: how long it's been, when read back
     for (int l = 1; l < lines.size(); l++) { const Line& x = lines[l]; o << "line\t" << x.name << "\t" << x.real << "\t" << x.parent << "\t" << x.from << "\t" << x.story << "\t" << x.same << "\t" << x.known << "\t" << x.claim << "\t" << Num(x.likely) << "\n"; }
     o << "gone over\t" << markedAt << "\n";
+    for (const Pair& x : pairs) { if (HasRefs(x.cause) || HasRefs(x.effect)) { o << "leads\t" << Enc(x.cause) << "\t" << Enc(x.effect) << "\t" << Num(x.told) << "\t" << Num(x.followed) << "\n"; } }
     for (uint32_t t : vouched) { o << "vouched\t" << Enc(t) << "\n"; }
     for (uint32_t id = FIRST_THING; id < ents.size(); id++) {
       const Entity& e = ents[id];
@@ -13627,6 +13791,7 @@ struct World {
         }
         else if (k == "odd" && !facts.empty()) { facts.back().odd = true; }
         else if (k == "marked" && f.size() == 3 && !facts.empty()) { facts.back().mark = std::stof(f[1]); facts.back().kept = IsSet(f[2]); }
+        else if (k == "leads" && f.size() == 5) { pairs.push_back({Dec(f[1]), Dec(f[2]), std::stof(f[3]), std::stof(f[4])}); }
         else if (k == "gone over" && f.size() == 2) { markedAt = std::stoi(f[1]); }
         else if (k == "opens" && f.size() == 2 && !facts.empty()) { facts.back().opens = f[1]; }
         else if (k == "felt" && f.size() == 5 && !facts.empty()) { facts.back().felt.push_back({(uint32_t)std::stoul(f[1]), std::stof(f[2]), Intern(f[3]), Dec(f[4])}); }
@@ -15248,7 +15413,7 @@ struct World {
      confused; nothing generalizes up the tree (a cup breaks, a glass breaks => brittle things break) */
   static constexpr float PAIR_TOLD = 0.85f;  //a told pairing, said of kinds
   static constexpr int PAIR_SEEN = 2;       //followings seen before it's expected
-  struct Pair { uint32_t cause = 0, effect = 0; float told = 0; int followed = 0; bool operator==(const Pair&) const = default; };
+  struct Pair { uint32_t cause = 0, effect = 0; float told = 0; float followed = 0; bool operator==(const Pair&) const = default; };
   Bank<Pair> pairs;
   std::map<std::string, int> causesSeen;  //pattern key => times it happened
   //Is fact f only from references (a definition read: background, not the story)?
@@ -15320,6 +15485,7 @@ struct World {
       b[p] = c;
       return true;
     }
+    if (const uint32_t id = RefId(c); id && id < ents.size() && ents[id].name && ents[id].name == p) { return true; }  //Mary, whoever she is here
     Term x = T(p), y = T(c);
     if (x.k != y.k) { return false; }
     if (x.k == TK::Sym) { return p == c || (NodeOf(p) && NodeOf(p) == NodeOf(c)); }
@@ -15339,7 +15505,10 @@ struct World {
       return best ? Ref(best) : k ? AKind(k) : W(CORE(something));
     }
     Term x = T(e);
-    if (x.k != TK::App) { return e; }
+    if (x.k != TK::App) {
+      if (IsName(e)) { for (uint32_t id = FIRST_THING; id < ents.size(); id++) { if (ents[id].name == e && !ents[id].hidden) { return Ref(id); } } }
+      return e;
+    }
     std::vector<uint32_t> as;
     for (int i = 1; i < x.args.size(); i++) { as.push_back(Make(x.args[i], b)); }
     return MkApp(x.args[0], as);
@@ -15356,7 +15525,15 @@ struct World {
       return false;
     };
     uint32_t eff = Arg(t, 1), cause = Arg(t, 2);
-    if (!IsClause(eff) || !IsClause(cause) || definite(t)) { return false; }
+    if (!IsClause(eff) || !IsClause(cause)) { return false; }
+    if (definite(t)) {  //when the dog barks, Mary says hello: what they do each time, told of them alone
+      if (!HeadIs(eff, "PRESENT") || !HeadIs(cause, "PRESENT") || HasWh(eff) || HasWh(cause)) { return false; }
+      const uint32_t c1 = Particular(Arg(Resolve(cause), 1)), e1 = Particular(Arg(Resolve(eff), 1));
+      if (NodeOf(Head(c1)) == CORE(not_) || NodeOf(Head(e1)) == CORE(not_)) { return false; }
+      for (Pair& p : pairs) { if (p.cause == c1 && p.effect == e1) { p.told = PAIR_TOLD; return true; } }
+      pairs.push_back({c1, e1, PAIR_TOLD, 0});
+      return true;
+    }
     bool n1 = false, r1 = false, n2 = false, r2 = false;
     std::map<uint32_t, int> roles;
     uint32_t cp = Pattern(Event(cause, n1, r1), roles, true), ep = Pattern(Event(eff, n2, r2), roles, false);
@@ -15365,6 +15542,173 @@ struct World {
     for (Pair& p : pairs) { if (p.cause == cp && p.effect == ep) { p.told = PAIR_TOLD; return true; } }
     pairs.push_back({cp, ep, PAIR_TOLD, 0});
     return true;
+  }
+  /* PRECURSORS: anything that hints at a certain thing to follow is a pair, not only events:
+       opening words         that it's made up, or so            “once upon a time” => fictional      (HOW STORIES BEGIN)
+       a kind of story       how it opens                        fairy tale => “once upon a time”     (BeginQ: how do fairy tales begin?)
+       what happened         what someone says of it             the dog barked => saying(Mary, hello)
+       what someone said     what's said back                    saying(someone, hello) => saying(Mary, hello)
+     Those speaking are kept as who they are, by name: it's their way. So what someone's likely to say next is known before they've said it
+     (WillSay: for hearing speech, what fits best is likeliest)
+       PROBLEM: only the one thing just before counts, not several together; and only the very same words said again */
+  static constexpr size_t PAIRS_MOST = 600;  //those seen once go first when there are more
+  static constexpr int SAID_WITHIN = 3;      //moments after something happened that what's said may be of it
+  static constexpr float HABIT_W = 0.3f;     //how much what one often says counts, whatever came before
+  struct Spoken1 { uint32_t who = 0, what = 0; int at = 0; bool operator==(const Spoken1&) const = default; } spoke;  //the last thing said aloud
+  const Pair* Leads(uint32_t cause, uint32_t effect) const { for (const Pair& x : pairs) { if (x.cause == cause && x.effect == effect) { return &x; } } return nullptr; }
+  void Led(uint32_t cause, uint32_t effect, float by = 1) {
+    if (!cause || !effect) { return; }
+    causesSeen[TermStr(cause)]++;
+    keyTerm[TermStr(cause)] = cause;
+    LedTo(cause, effect, by);
+  }
+  void LedTo(uint32_t cause, uint32_t effect, float by = 1) {
+    for (size_t i = 0; i < pairs.size(); i++) { if (std::as_const(pairs)[i].cause == cause && std::as_const(pairs)[i].effect == effect) { pairs[i].followed += by; return; } }
+    if (pairs.size() >= PAIRS_MOST) {
+      std::vector<Pair> left;
+      for (size_t i = 0; i < pairs.size(); i++) { const Pair& x = std::as_const(pairs)[i]; if (x.told > 0 || x.followed >= PAIR_SEEN || i * 2 > pairs.size()) { left.push_back(x); } }
+      pairs = left;
+    }
+    pairs.push_back({cause, effect, 0, by});
+  }
+  //Who someone is in a pair: their name, else the one they are
+  uint32_t AsWho(uint32_t id) const { return id < ents.size() && ents[id].name ? ents[id].name : Ref(id); }
+  uint32_t SayingOf(uint32_t who, uint32_t what) const { return MkApp(W(CORE(saying)), {who, what}); }
+  //t with everyone and everything in particular as who it is (Mary, @5), for what's told of them, not of kinds
+  uint32_t Particular(uint32_t t) const {
+    if (const uint32_t id = RefId(t)) { return AsWho(id); }
+    if (!IsApp(t)) { return t; }
+    std::vector<uint32_t> as;
+    for (int i = 1; i <= Arity(t); i++) { as.push_back(Particular(Arg(t, i))); }
+    return MkApp(Head(t), as);
+  }
+  //The last thing that happened before now in this mind's life, if what's said now may be of it; nullptr if none
+  const Fact* JustHappened() const {
+    for (size_t i = facts.size(); i-- > 0;) {
+      const Fact& f = std::as_const(facts)[i];
+      if (f.generic || !f.Heard() || !f.when || f.line != line || Background(f)) { continue; }
+      return now - f.at <= SAID_WITHIN && Happens(f.term) ? &f : nullptr;
+    }
+    return nullptr;
+  }
+  //Whoever's speaking says t: what came before may be what they say it to. Not each sentence of a story: an answer, a greeting, a question
+  void Spoke(uint32_t t) {
+    const bool turn = spoke.who && spoke.who != speaker;
+    if (turn) { Led(SayingOf(W(CORE(someone)), spoke.what), SayingOf(AsWho(speaker), t)); }
+    const bool tells = IsClause(t) && !HeadIs(t, "QUESTION") && !HeadIs(t, "COMMAND");
+    if (const Fact* f = turn || !tells ? JustHappened() : nullptr) {
+      bool n = false, r = false;
+      std::map<uint32_t, int> roles;
+      const uint32_t c = Told(*f, n, r);
+      if (!n && !r) { LedTo(Pattern(c, roles, true), SayingOf(AsWho(speaker), t)); }
+    }
+    spoke = {speaker, t, now};
+  }
+  /* What who is likely to say next, the likeliest first: what they were told or heard to say after what was just said or happened, and what they
+     often say at all (HABIT_W). known: only what was told, or heard so more than once */
+  std::vector<std::pair<uint32_t, float>> WillSay(uint32_t who, bool known = false) const {
+    std::map<uint32_t, float> ps, habit;
+    float all = 0;
+    const uint32_t as = AsWho(who);
+    const Fact* f = JustHappened();
+    bool n = false, r = false;
+    const uint32_t c = f ? Told(*f, n, r) : 0;
+    for (const Pair& x : pairs) {
+      if (NodeOf(Head(x.effect)) != CORE(saying) || Arity(x.effect) != 2 || Arg(x.effect, 1) != as) { continue; }
+      const uint32_t what = Arg(x.effect, 2);
+      all += x.followed;
+      habit[what] += x.followed;
+      if (known && x.told <= 0 && x.followed < PAIR_SEEN) { continue; }
+      std::map<uint32_t, uint32_t> b;
+      const bool now1 = (spoke.who && spoke.who != who && x.cause == SayingOf(W(CORE(someone)), spoke.what)) || (c && !n && !r && Match(x.cause, c, b));
+      if (!now1) { continue; }
+      const auto it = causesSeen.find(TermStr(x.cause));
+      const float seen = it == causesSeen.end() ? x.followed : std::max((float)it->second, x.followed);
+      ps[what] = std::max({ps[what], x.told, x.followed / (seen + 1)});
+    }
+    if (!known) { for (const auto& [what, k] : habit) { ps[what] = std::max(ps[what], HABIT_W * k / (all + 1)); } }
+    std::vector<std::pair<uint32_t, float>> out(ps.begin(), ps.end());
+    std::ranges::stable_sort(out, [](const auto& a, const auto& b) { return a.second > b.second; });
+    return out;
+  }
+  //What will Mary say? What does Mary say when the dog barks? 0 if t asks neither, or nothing's known
+  uint32_t SayQ(uint32_t t) {
+    const auto who = [&](uint32_t c) -> uint32_t {  //of saying(Mary, what)
+      if (!IsApp(c, 2) || NodeOf(Head(c)) != CORE(saying) || !IsWhat(Arg(c, 2))) { return 0; }
+      asking = true;
+      const uint32_t id = RefId(Resolve(Arg(c, 1)));
+      asking = false;
+      return id;
+    };
+    std::vector<bool> said(ents.size(), true);
+    if (HeadIs(t, "QUESTION") && Arity(t) == 1) {
+      const uint32_t in = Will(Arg(t, 1)), id = HeadIs(in, "FUTURE") && Arity(in) == 1 ? who(Arg(in, 1)) : 0;
+      const std::vector<std::pair<uint32_t, float>> ws = id ? WillSay(id, true) : std::vector<std::pair<uint32_t, float>>{};
+      return ws.empty() || ws[0].second < 0.3f ? 0 : MkApp(MkTag("FUTURE"), {Probably(SayingOf(Speakable(Ref(id), said), ws[0].first))});
+    }
+    if (!IsApp(t, 2) || (NodeOf(Head(t)) != CORE(when) && tree.Name(NodeOf(Head(t))) != "whenever") || !HeadIs(Arg(t, 1), "QUESTION")) { return 0; }
+    const uint32_t q = Arg(Arg(t, 1), 1), id = HeadIs(q, "PRESENT") ? who(Arg(q, 1)) : 0;
+    if (!id || !HeadIs(Arg(t, 2), "PRESENT")) { return 0; }
+    asking = true;
+    const uint32_t cause = Arg(Resolve(Arg(t, 2)), 1);
+    asking = false;
+    const Pair* best = nullptr;
+    for (const Pair& x : pairs) {
+      std::map<uint32_t, uint32_t> b;
+      if (NodeOf(Head(x.effect)) != CORE(saying) || Arg(x.effect, 1) != AsWho(id) || !Match(x.cause, cause, b)) { continue; }
+      if (!best || x.told > best->told || (x.told == best->told && x.followed > best->followed)) { best = &x; }
+    }
+    return best ? Present(SayingOf(Speakable(Ref(id), said), Arg(best->effect, 2))) : 0;
+  }
+  //It rained, and when it rains the road is wet: is the road wet? Probably. 0 if no such pair's cause has just happened
+  uint32_t FollowsQ(uint32_t t) {
+    if (!HeadIs(t, "QUESTION") || Arity(t) != 1 || HasWh(t)) { return 0; }
+    asking = true;
+    const uint32_t in = Resolve(Arg(t, 1));
+    asking = false;
+    bool neg = false;
+    const uint32_t c = Untensed(in, neg);
+    const Fact* f = c ? JustHappened() : nullptr;
+    bool n = false, r = false;
+    const uint32_t did = f ? Told(*f, n, r) : 0;
+    if (!did || n || r) { return 0; }
+    for (const Pair& x : pairs) {
+      std::map<uint32_t, uint32_t> b;
+      if (x.told <= 0 || !IsApp(x.effect) || !Match(x.cause, did, b) || !Match(x.effect, c, b)) { continue; }
+      std::vector<bool> said(ents.size(), true);
+      return YesOrNo(true, neg, Probably(Speakable(neg ? Positive(in, neg) : in, said)));
+    }
+    return 0;
+  }
+  /* How do fairy tales begin? What do stories start with? By what they were told to, and how those met did, the likeliest first: not all the
+     ways there are, so many or some of them do. 0 if t asks no such thing, or nothing's known */
+  static constexpr size_t WAYS_SAID = 3;
+  uint32_t BeginQ(uint32_t t) const {
+    uint32_t c = t, k = 0;
+    bool what = false;
+    for (;;) {
+      if (IsApp(c, 2) && NodeOf(Head(c)) == CORE(with) && IsWhat(Arg(c, 2))) { what = true; c = Arg(c, 1); continue; }
+      if (IsApp(c, 1) && NodeOf(Head(c)) == CORE(how)) { what = true; c = Arg(c, 1); continue; }
+      if (IsApp(c, 1) && (IsTagSym(Head(c)) || BranchNodeOf(Head(c)) == CORE(adverb))) { c = Arg(c, 1); continue; }  //usually
+      break;
+    }
+    if (what && IsApp(c) && (NodeOf(Head(c)) == CORE(starting) || NodeOf(Head(c)) == CORE(opening))) { for (int i = 1; i <= Arity(c); i++) { if (const uint32_t n = NodeOf(KindWord(Arg(c, i)))) { k = n; } } }
+    if (!IsStory(k)) { return 0; }
+    std::map<uint32_t, float> ways;
+    bool told = false;
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+      const Prop* p = tree.nodes[n].live && tree.Is(n, k) ? tree.PropOf(n, "opens") : nullptr;
+      if (p && tree.nodes[n].props.contains("opens")) { for (const std::string& w : p->words) { ways[MkTag(MentionOf(w))] += TOLD_CUE; told |= n == k; } }
+    }
+    for (const Pair& x : pairs) { if (NodeOf(x.cause) && tree.Is(NodeOf(x.cause), k) && IsMention(Name(x.effect))) { ways[x.effect] += x.followed; } }
+    if (ways.empty()) { return 0; }
+    std::vector<std::pair<uint32_t, float>> best(ways.begin(), ways.end());
+    std::ranges::stable_sort(best, [](const auto& a, const auto& b) { return a.second > b.second; });
+    if (best.size() > WAYS_SAID) { best.resize(WAYS_SAID); }
+    std::vector<uint32_t> ms;
+    for (const auto& [m, n] : best) { ms.push_back(m); }
+    const uint32_t with1 = ms.size() == 1 ? ms[0] : MkApp(W(CORE(or_)), ms);
+    return Present(MkApp(W(CORE(with)), {MkApp(W(CORE(starting)), {MkApp(W(told ? CORE(many) : CORE(some)), {MkApp(MkTag("PLURAL"), {NodeWord(k)})})}), with1}));
   }
   //Told event e and the one told just before it on its line: one more following seen
   void Observe(const Fact& e) {
@@ -15385,6 +15729,7 @@ struct World {
       if (!pv || !ev || Head(pv) == Head(ev)) { return; }  //the first pig built a house, the second pig built a house: one after another, not one because of the other
       std::map<uint32_t, int> roles;
       uint32_t cp = Pattern(pc, roles, true), ep = Pattern(c, roles, false);
+      if (NodeOf(Head(ep)) == CORE(saying) && Arity(ep) == 2 && RefId(Arg(c, 1)) && ents[RefId(Arg(c, 1))].name) { ep = SayingOf(AsWho(RefId(Arg(c, 1))), Arg(ep, 2)); }  //Mary said hello: her way (PRECURSORS)
       for (Pair& x : pairs) { if (x.cause == cp && x.effect == ep) { x.followed++; return; } }
       pairs.push_back({cp, ep, 0, 1});
       return;
@@ -15396,7 +15741,7 @@ struct World {
     if (x.followed >= PAIR_SEEN) {
       auto it = causesSeen.find(TermStr(x.cause));
       int n = it == causesSeen.end() ? 0 : it->second;
-      seen = x.followed / (float)std::max(n, x.followed + 1);  //followed of the times seen, this one too (not followed yet)
+      seen = x.followed / std::max((float)n, x.followed + 1);  //followed of the times seen, this one too (not followed yet)
     }
     return std::max(x.told, seen);
   }
@@ -15405,7 +15750,7 @@ struct World {
     std::vector<Outcome> out;
     for (const Pair& x : pairs) {
       float p = PairP(x);
-      if (p < 0.3f) { continue; }
+      if (p < 0.3f || (x.told <= 0 && NodeOf(Head(x.effect)) == CORE(saying))) { continue; }  //what someone's likely to say is no outcome (WillSay)
       const Fact* cause = nullptr;
       std::map<uint32_t, uint32_t> b;
       for (const Fact& h : facts) {

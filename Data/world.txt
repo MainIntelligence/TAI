@@ -1519,3 +1519,22 @@ reply: I saw a white cat in a garden. I saw a white cat in a forest. I saw a whi
 reply: I saw a white cat in a garden. I saw a white cat in a forest. I saw a white cat in a house. Tom is a cat. is Tom white? => I think Tom is white.
 reply: I saw a white cat in a garden. I saw a white cat in a forest. I saw a white cat in a house. I saw a black cat in a car. are all cats white? => No, some cats are not white.
 reply: once upon a time there was a white cat. there was a white cat in a garden. there was a white cat in a house. there was a white cat in a car. the end. are cats white? => I do not know.
+
+//WHAT EVERY PHYSICAL THING HAS (World.h MEASURES): an age and a size, within the universe's; what's told of a kind says how much there can be
+reply: what is the oldest thing? what is the biggest thing? => The oldest thing is the universe. The biggest thing is the universe.
+reply: is the universe older than a dog? is a dog bigger than the universe? => Yes, the universe is older than a dog. No, a dog is not bigger than the universe.
+reply: A tree is a plant. Trees can live for 5000 years. how old is a tree? => A tree can be 5000 years old.
+reply: Dogs are five years old. how old is a dog? => A dog is about five years.
+wonder: A tree is a plant. There is a tree. The tree is 900 years old. =>
+wonder: A tree is a plant. Rex is a tree. Rex is 20 billion years old. => Is Rex really 20000000000 years old?
+wonder: John is a man. John is 130 years old. It really happened. Bob is a man. Bob is 125 years old. =>
+
+//PRECURSORS (World.h PAIRS): what hints at what: how stories of a kind begin, what someone says when something happens, or back
+reply: how do fairy tales begin? what do stories start with? => Many fairy tales start with “once upon a time”. Some stories start with “once upon a time”.
+reply: Long ago, a wolf ate a pig. I made it up. how do stories begin? => Some stories start with “once upon a time” or “long ago”.
+reply: When the dog barks, Mary says hello. The dog barked. what will Mary say? what does Mary say when the dog barks? => Mary will probably say hello. Mary says hello.
+reply: The dog barked. Mary said hello. The dog barked. Mary said hello. The dog barked. what will Mary say? => Mary will probably say hello.
+reply: The dog barked. what will Mary say? => I do not know.
+reply: When it rains, the road is wet. It rained. is the road wet? => Yes, the road is probably wet.
+willsay: [John] hello. [Mary] hello. [John] how are you? [Mary] I am good. [John] hello. | Mary => Hello. | I am good.
+willsay: [John] hello. [Mary] goodbye. | Mary => Goodbye.
