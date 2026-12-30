@@ -15,6 +15,7 @@ program: [O: outcome+] = outcomes(O...)
 item: [S: statement] = S
 //Ce qu'un programme de leçons demande à un esprit (Lesson.h)
 item: reconnaître en [K: text] une sorte de [P: text], de type [T: text].<end> = know-concept(K, P, T)
+item: connaître [K: text], une sorte de [P: text] nommée [N: text], de [W: text].<end> = know-one(K, P, N, W)
 item: appeler [K: text] [W: text] en [L: text], de type [T: text].<end> = give-word(K, L, W, T)
 item: retenir de [K: text] : [D: text].<end> = say-of-concept(K, D)
 item: apprendre qu'en [L: text] [F: text] veut dire [M: text], soit [G: text].<end> = show-sentence(L, F, M, G)

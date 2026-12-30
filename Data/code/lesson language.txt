@@ -3,6 +3,8 @@
    the tree has any. All it's given is texts:
        K, P     a concept: its key, and the one it's under, told of before it ("" for the root). bat@tool: what tells it
                 from another of the same key, only in this program
+       O        one in particular: a program's name for it, what it's a kind of, what it's called ("" for no name) and whose it is, one told of
+                before it ("" for no one's). Only what others can know of too, or what the one sending it was allowed to say
        T        types (types.txt), as in the dictionary's text form
        M        a meaning, by the concepts told of: PRESENT(sleeping(the(dog))) */
 comments: //
@@ -11,6 +13,7 @@ text: "
 program: [S: item*] = whole-program(S...)
 item: concept [K: text] under [P: text], [T: text]<end> = know-concept(K, P, T)
 item: word [W: text] in [L: text] for [K: text], [T: text]<end> = give-word(K, L, W, T)
+item: one [O: text] under [P: text], [N: text], [W: text]<end> = know-one(O, P, N, W)
 item: of [K: text], [D: text]<end> = say-of-concept(K, D)
 item: in [L: text], [F: text] means [M: text] like [G: text]<end> = show-sentence(L, F, M, G)
 item: in [L: text], [F: text] is [A: text] and [B: text]<end> = show-two-in-one(L, F, A, B)

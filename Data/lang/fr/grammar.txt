@@ -2,6 +2,8 @@
    language's words, by role, and its word order. types.txt is English's (shared: the dictionary keeps word types by
    their place in it), its slashes' directions from the orders below (Types.h DIRECTIONS). Verb forms by person are
    irregular.txt's (suis: être PRESENT/1) and morphology.txt's (mangeons: PRESENT/1p) */
+//What the language is called (Words.h Tongue), English's word first
+language-name: French français
 //Person and number of a noun phrase (Parser.h AGREEMENT, Speak.h PersonKey): their words
 first: je me moi
 second: tu te toi

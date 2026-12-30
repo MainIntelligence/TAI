@@ -103,6 +103,20 @@ It learns what hints at what: how stories of a kind open, what follows what, and
 ./tai -nosave -will-say Mary "[John] hello. [Mary] hello. [John] how are you? [Mary] I am good. [John] hello."   # Hello., then I am good.
 ```
 
+A word is one of the things it knows, too: how it's spelled, what kind of word it is, what language it's in, what it rhymes with (once it has looked up how both sound):
+
+```
+./tai -nosave -world "how do you spell dog? is run a verb? what is the opposite of big? what is dog in French?"
+./tai -nosave -about-word dog
+```
+
+What it was told of a kind can be packed for another mind. Whoever and whatever is known only from your talk stays: Mary becomes "someone", or it asks (`-may Mary` lets her name go):
+
+```
+./tai -nosave -world "a glorp is an animal. Glorps like Mary."
+./tai -mind DIR -pack-about glorp -to Anne -may Mary   # DIR: a folder with a mind that was told so
+```
+
 Every physical thing has an age and a size, within those of the universe:
 
 ```

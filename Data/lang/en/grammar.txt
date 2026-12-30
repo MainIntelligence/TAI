@@ -2,6 +2,8 @@
      ROLE: WORDS                    the words that play the role (the code names roles; each language lists its words)
      finite VERB TENSE PERSON: FORM a verb's form by person that its endings don't give: 1 first singular, 3 third
                                     singular, * the others. Spoken (Speak.h Finite) and heard (Parser.h Agree) */
+//What the language is called (Words.h Tongue), English's word first
+language-name: English anglais
 //Person and number of a noun phrase (Parser.h AGREEMENT, Speak.h): their words; plural nouns with no plural ending
 first: I me
 second: you

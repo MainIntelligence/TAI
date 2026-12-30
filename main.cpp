@@ -1051,6 +1051,57 @@ void RunLessonTests(const std::string& dir, Tai& m, Tally& t) {
     t.Check(r.ok && m.learned["zop"].lessons.size() > 10, "lesson: beside its own: " + r.err);
     t.Check(m.TakeBack("zop") && MindStr(m) == before, "lesson: its own lessons stay");
   }
+  {  //what's sent of those only this mind knows (TAI.h WHAT'S SENT)
+    const auto packed = [&](const std::string& told, const std::string& kind, const std::string& may = "") {
+      fresh();
+      m.maySend.clear();
+      if (!may.empty()) { m.MaySend(may, "John"); }
+      m.Reply(told);
+      return m.PackAbout(kind, "John");
+    };
+    const auto heard = [&](const std::string& prog) {
+      fresh();
+      const Tai::Taught r = m.LearnFrom(prog, "Mary", "sent");
+      std::string told = r.err;
+      for (const std::string& s : r.told) { told += Sep(told) + s; }
+      return told;
+    };
+    std::string p = packed("wugs are birds. wugs like Mary. Mary has a dog. wugs do not like Tom.", "bird");
+    t.Check(!p.contains("Mary") && !p.contains("Tom"), "sent: no one only it knows", p);
+    t.Check(m.held.size() == 1 && m.AskToSend(m.held[0], "John") == "May I tell John about Tom? I would say: Wugs do not like Tom.", "sent: asks first", m.held.empty() ? "nothing held" : m.AskToSend(m.held[0], "John"));
+    std::string h = heard(p);
+    t.Check(h == "Wugs are birds. Wugs like someone.", "sent: someone will do", h);
+    p = packed("wugs are birds. wugs do not like Tom.", "bird", "Tom");
+    t.Check(p.contains("Tom") && m.held.empty(), "sent: allowed", p);
+    h = heard(p);
+    t.Check(h == "Wugs are birds. Wugs do not like Tom.", "sent: Tom goes along", h);
+    p = packed("wugs are birds. wugs do not like Tom.", "bird", "");
+    t.Check(!p.contains("Tom"), "sent: allowed once isn't for good", p);
+    p = packed("Tom is my dog. Tom likes wugs. John ran.", "dog");
+    t.Check(p.empty(), "sent: my dog stays", p);
+    p = packed("\"dog\" is a short word. \"dog\" has three letters.", "word");
+    t.Check(p.contains("know-one") == false && p.contains("one \"dog\" under \"word\""), "sent: a word goes", p);
+    h = heard(p);
+    t.Check(m.Reply("is dog a short word?") == std::vector<std::string>{"Yes, “dog” is a short word."}, "sent: and it's the word there", h);
+    p = packed("x ⊗ y = x + y + 1. x ⊙ y = 2(x ⊗ y).", "⊙");
+    t.Check(p.contains("⊗"), "sent: what an equation rests on", p);
+    h = heard(p);
+    const std::vector<std::string> r = m.Reply("what is 2 ⊙ 3?");
+    t.Check(!r.empty() && r[0].starts_with("2 ⊙ 3 = 12"), "sent: an equation is used there", h + (r.empty() ? "" : " | " + r[0]));
+    fresh();
+    m.Reply("\"hat\" is a good word.");
+    std::string w;
+    for (const std::string& x : m.AboutWord("hat")) { w += x + "; "; }
+    t.Check(w.contains("spelled: H-A-T; ") && w.contains("language: English; ") && w.contains("kind: noun") && w.contains("/hæt/") && w.contains("plural: hats; ") && w.contains("told: “hat” is a good word.; "), "about a word", w);
+    p = packed("wugs do not like Tom. wugs are birds.", "bird", "Tom");
+    fresh();
+    m.LearnFrom(p, "Mary", "sent");
+    Close();
+    m.journal.clear();
+    m.TakeBack("sent");
+    t.Check(world.Latest([](const Entity& e) { return World::Name(e.name) == "Tom*"; }) == 0, "sent: taken back, Tom too");
+    m.maySend.clear();
+  }
   {  //what was told of a kind, passed on
     fresh();
     m.Reply("a wug is a bird. most wugs sing. wugs do not fly. the wug ran. I like wugs.");
@@ -2434,6 +2485,10 @@ int main(int argc, char** argv) {
       for (uint32_t id : tai.Ones()) { std::cout << tai.OneStr(id) << "\n"; }
       return 0;
     }
+    else if (a == "-about-word" && i + 1 < argc) {  //-about-word dog: the word itself: its letters, sound, kind, languages (World.h WORDS AS ONES)
+      for (const std::string& l : tai.AboutWord(argv[i + 1])) { std::cout << l << "\n"; }
+      return 0;
+    }
     else if (a == "-will-say" && i + 2 < argc) {  //-will-say Mary "[John] hello. [Mary] hello. [John] hello.": what Mary's likely to say next, and how likely (World.h PRECURSORS)
       tai.curious = true;
       tai.Converse(argv[i + 2]);
@@ -2517,7 +2572,10 @@ int main(int argc, char** argv) {
     }
     //-pack french: a language it was taught, as a program for another mind (Lesson.h); -pack-about bird: what it was told of a kind
     else if ((a == "-pack" || a == "-pack-about") && i + 1 < argc) {
-      const std::string s = a == "-pack" ? tai.PackLanguage(argv[i + 1]) : tai.PackAbout(argv[i + 1]);
+      std::string to;  //-pack-about dog -to John -may Mary: who it's for, and whom it may tell of that only this mind knows
+      for (int k = i + 2; k + 1 < argc; k += 2) { const std::string o = argv[k]; if (o == "-to") { to = argv[k + 1]; } else if (o == "-may") { tai.MaySend(argv[k + 1], to); } else { std::cerr << "no option " << o << "\n"; return 1; } }
+      const std::string s = a == "-pack" ? tai.PackLanguage(argv[i + 1]) : tai.PackAbout(argv[i + 1], to);
+      for (const Tai::HeldBack& h : tai.held) { std::cerr << tai.AskToSend(h, to) << "\n"; }
       if (s.empty()) { std::cerr << tai.err << "\n"; return 1; }
       std::cout << s;
       return 0;

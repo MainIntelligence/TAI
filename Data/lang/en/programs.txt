@@ -12,6 +12,7 @@ program: [O: outcome+] = outcomes(O...)
 item: [S: statement] = S
 //What a lesson program asks of a mind (Lesson.h)
 item: know [K: text] as one kind of [P: text], of type [T: text].<end> = know-concept(K, P, T)
+item: know of [K: text], one [P: text] called [N: text], of [W: text].<end> = know-one(K, P, N, W)
 item: call [K: text] [W: text] in [L: text], of type [T: text].<end> = give-word(K, L, W, T)
 item: remember of [K: text]: [D: text].<end> = say-of-concept(K, D)
 item: learn that in [L: text] [F: text] means [M: text], which is [G: text].<end> = show-sentence(L, F, M, G)

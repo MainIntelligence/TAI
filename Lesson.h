@@ -40,6 +40,7 @@ struct Lesson {
   //The program's name for n, told of from the root down
   const std::string& Name(uint32_t n) {
     if (const auto it = called.find(n); it != called.end()) { return it->second; }
+    if (tree.IsOne(n)) { return NameOne(n); }
     if (tree.nodes[n].parent) { Name(tree.nodes[n].parent); }
     std::string s = tree.Name(n);
     for (int k = 0; at.contains(s); k++) { s = tree.Name(n) + "@" + (k ? std::to_string(k) : tree.Name(tree.nodes[n].parent)); }
@@ -48,6 +49,21 @@ struct Lesson {
     return called[n] = s;
   }
 
+  /* One in particular (World.h Entity; its node ONES + its id), told of after what it's a kind of and whose it is. Which ones may go is the
+     sender's to say (TAI.h WHAT'S SENT); here each is only written */
+  const std::string& NameOne(uint32_t n) {
+    const Entity& e = world.ents[n - ONES];
+    if (e.Kind()) { Name(e.Kind()); }
+    if (e.Owner()) { Name(ONES + e.Owner()); }
+    const std::string as = e.name ? Called(e.name) : e.Kind() ? "the " + tree.Name(e.Kind()) : "one";
+    std::string s = as;
+    for (int k = 2; at.contains(s); k++) { s = as + "@" + std::to_string(k); }
+    at[s] = n;
+    named.push_back(n);
+    return called[n] = s;
+  }
+  static std::string Called(uint32_t name) { std::string s(World::Name(name)); if (IsMention(s)) { return MentionedIn(s); } Unstar(s); return s; }
+
   /******************** MEANINGS ***********************/
   /* World::Enc's form by the program's names: `lying down`, $PAST for what's no concept, and boy#2 for a second boy
      (Term.h SECOND REFERENTS). name: how a concept is written */
@@ -55,6 +71,7 @@ struct Lesson {
     const Term x = terms.Get(t);
     auto tok = [](const std::string& w) { return w.empty() || w.find_first_of(" (),`#\t\n") != std::string::npos ? "`" + w + "`" : w; };
     if (x.k == TK::Sym) {
+      if (const uint32_t id = World::RefId(t)) { return tok(name(ONES + id)); }  //one in particular
       int nth = 1;
       for (uint32_t k = First(t); k != t; k = nextOf[k]) { nth++; }
       if (x.s && x.s < tree.senses.size() && tree.senses[x.s].live) { return tok(name(tree.senses[x.s].node)) + (nth > 1 ? "#" + std::to_string(nth) : ""); }
@@ -98,7 +115,7 @@ struct Lesson {
     } else {
       const uint32_t n = node(w);
       if (!n) { bad = "it doesn't say what " + w + " is"; return 0; }
-      head = NodeWord(n);
+      head = World::W(n);  //a concept's word, or one in particular
       if (p < s.size() && s[p] == '#') {  //a second one called the same
         const int nth = p + 1 < s.size() ? s[p + 1] - '0' : 0;
         if (nth < 2 || nth > 9) { return 0; }
@@ -139,12 +156,18 @@ struct Lesson {
     std::vector<uint32_t> all;
     std::map<uint32_t, std::string> own = called;
     for (uint32_t n : std::vector<uint32_t>(named)) {
+      if (tree.IsOne(n)) {
+        const Entity& e = world.ents[n - ONES];
+        all.push_back(Do("know-one", {own[n], e.Kind() ? own[e.Kind()] : "", e.name ? Called(e.name) : "", e.Owner() ? own[ONES + e.Owner()] : ""}));
+        continue;
+      }
       const Node& x = tree.nodes[n];
       all.push_back(Do("know-concept", {own[n], x.parent ? own[x.parent] : "", Marks(x.name)}));
       for (uint32_t s : x.syns) { all.push_back(Do("give-word", {own[n], tree.langs[tree.senses[s].lang], tree.Spell(s), Marks(s)})); }
     }
     auto known = [&](uint32_t m) { return own.contains(m); };
     for (uint32_t n : std::vector<uint32_t>(named)) {  //once all are named: what's said of them by those the program tells of anyway
+      if (tree.IsOne(n)) { continue; }  //what's told of it is said
       const Node& x = tree.nodes[n];
       auto say = [&](const std::string& s) { all.push_back(Do("say-of-concept", {own[n], s})); };
       if (!x.expect.empty() && std::ranges::all_of(x.expect, [&](const auto& v) { return std::ranges::all_of(v, known); })) {
@@ -153,16 +176,22 @@ struct Lesson {
         say("expects " + s);
       }
       for (uint32_t m : x.rel) { if (known(m)) { say("topic " + own[m]); } }
-      for (const auto& [k, p] : x.props) { say("property " + PropStr(k, p)); }
+      for (const auto& [k, p] : x.props) { if (k != "told") { say("property " + PropStr(k, p)); } }  //told: this mind's own talk, word for word (TAI.h WHAT IT WAS TOLD A WORD IS), never sent
       for (const Link& l : x.also) { if (known(l.parent) && l.sure.Believed()) { say("link " + own[l.parent] + " %" + l.share.Str()); } }
       for (const Slot& sl : x.slots) {
         std::vector<uint32_t> ns = {sl.key};
         Concepts(sl.val, ns);
+        if (Particular(sl.val)) { continue; }  //dogs fear Mary: told, where she may be told of
         if (std::ranges::all_of(ns, known) && (!sl.val || sl.sure.Believed())) { say(sl.val ? "slot " + own[sl.key] + " %" + sl.share.Str() + ": " + Write(sl.val, [&](uint32_t m) { return own[m]; }) : std::string(sl.need ? "needs " : "has ") + own[sl.key]); }
       }
     }
     all.insert(all.end(), steps.begin(), steps.end());
     return MkApp(CodeLang::Concept("whole-program"), all);
+  }
+  //Is anyone or anything in particular in t, met or only named?
+  static bool Particular(uint32_t t) {
+    const Term x = terms.Get(t);
+    return x.k == TK::App ? std::ranges::any_of(x.args, Particular) : t && (World::RefId(t) || World::IsName(t));
   }
   static void Concepts(uint32_t t, std::vector<uint32_t>& out) {
     if (!t) { return; }
@@ -188,6 +217,7 @@ struct Lesson {
       const auto it = at.find(under);
       if (it == at.end()) { return No("it doesn't say what " + under + " is, before saying " + name + " is one"); }
       up = it->second;
+      if (tree.IsOne(up)) { return No(under + " is one in particular: nothing is under it"); }
     }
     std::vector<uint32_t> fit;
     for (uint32_t s : tree.SensesOf(key)) {
@@ -215,6 +245,36 @@ struct Lesson {
     making.push_back(n);
     return true;
   }
+  /* One in particular: found here by what it's called, when it's of a kind that can be (and someone of the talk isn't it, nor anyone's own),
+     else met now, known only by what the program says */
+  std::vector<uint32_t> met;  //those there weren't
+  bool One(const std::string& name, const std::string& under, const std::string& as, const std::string& whose) {
+    if (at.contains(name)) { return No(name + " is told of twice"); }
+    uint32_t kind = 0, own = 0, word = 0;
+    if (!under.empty()) { kind = Told(under); if (!kind) { return false; } if (tree.IsOne(kind) || !IsNoun(kind)) { return No(under + " isn't what one can be a kind of"); } }
+    if (!whose.empty()) { own = Told(whose); if (!own) { return false; } if (!tree.IsOne(own)) { return No(whose + " isn't someone"); } own -= ONES; }
+    if (!as.empty()) {
+      if (!Spelling(as)) { return No("\"" + as + "\" can't be a name"); }
+      word = kind && tree.Is(kind, CORE(word)) ? MkTag(MentionOf(as)) : MkTag(as + "*");
+      if (!World::IsOneWord(word) && !World::IsName(word)) { return No("\"" + as + "\" can't be a name"); }
+    } else if (!own) { return No("nothing says which " + name + " is"); }
+    for (uint32_t id = FIRST_THING; id < world.ents.size(); id++) {
+      const Entity& e = world.ents[id];
+      if (e.hidden || e.reference || e.as || e.line || e.name != word || e.Owner() != own || id == world.speaker || id == world.listener) { continue; }
+      if (kind && e.Kind() && !tree.Is(e.Kind(), kind) && !tree.IsAnc(e.Kind(), kind)) { continue; }
+      at[name] = ONES + id;
+      return true;
+    }
+    if (looking) { return No("there's no " + name + " here"); }
+    Entity& e = world.New();
+    e.name = word;
+    e.SetKind(kind);
+    if (kind) { e.head = e.noun = NodeWord(kind); }
+    if (own) { e.SetOwner(own); }
+    at[name] = ONES + e.id;
+    met.push_back(e.id);
+    return true;
+  }
   bool Types(const std::string& s, TypeList& tl, std::string& marks) {
     const size_t p = s.find('(');
     if (p != std::string::npos) { marks = s.substr(p + 1, s.find(')', p) - p - 1); }
@@ -237,6 +297,7 @@ struct Lesson {
   bool Word(const std::string& name, const std::string& lang, const std::string& word, const std::string& types) {
     const uint32_t n = Told(name);
     if (!n) { return false; }
+    if (tree.IsOne(n)) { return No(name + " is one in particular, not a concept"); }
     if (!made.contains(n)) { return true; }  //this mind has its own words for it
     if (!Spelling(word)) { return No("\"" + word + "\" can't be a word"); }
     if (lang.size() < 2 || lang.size() > 3 || !std::ranges::all_of(lang, [](char c) { return c >= 'a' && c <= 'z'; })) { return No("\"" + lang + "\" isn't a language's code"); }
@@ -252,6 +313,7 @@ struct Lesson {
   bool Say(const std::string& name, const std::string& what) {
     const uint32_t n = Told(name);
     if (!n) { return false; }
+    if (tree.IsOne(n)) { return No(name + " is one in particular, not a concept"); }
     if (!made.contains(n)) { return true; }  //...and knows what it's like
     const size_t sp = what.find(' ');
     if (sp == std::string::npos) { return No("nothing said of " + name); }
@@ -267,7 +329,7 @@ struct Lesson {
       for (std::string sl; std::getline(ss, sl, ',');) {
         ex.emplace_back();
         std::stringstream os(sl.substr(std::min(sl.size(), sl.find_first_not_of(' '))));
-        for (std::string o; std::getline(os, o, '|');) { if (o != "_") { const uint32_t m = Told(o); if (!m) { return false; } ex.back().push_back(m); } }
+        for (std::string o; std::getline(os, o, '|');) { if (o != "_") { const uint32_t m = Told(o); if (!m || tree.IsOne(m)) { return No("nothing expects " + o); } ex.back().push_back(m); } }
       }
       tree.nodes[n].expect = ex;
       return true;
@@ -277,6 +339,7 @@ struct Lesson {
     if (pc != std::string::npos && !Share::Parse(rest.substr(pc + 2, c == std::string::npos ? c : c - pc - 2), share)) { return No("a bad share: " + rest); }
     const uint32_t m = Told(rest.substr(0, std::min(pc, c)));
     if (!m) { return false; }
+    if (tree.IsOne(m)) { return No("a concept can't rest on one in particular"); }
     if (m == n) { return No(name + " can't be told of by itself"); }
     const Sure sure{trust.lo, 1};
     if (kind == "topic") { tree.nodes[n].rel.push_back(m); return true; }
@@ -284,6 +347,7 @@ struct Lesson {
     if (kind == "has" || kind == "needs") { tree.DeclareSlot(n, m, kind == "needs"); return true; }
     if (kind == "slot" && c != std::string::npos) {
       const uint32_t v = Means(rest.substr(c + 2));
+      if (v && TermStr(v).contains('@')) { return No("a concept can't rest on one in particular"); }
       if (v) { tree.FillSlot(n, m, v, sure, share); }
       return v != 0;
     }
