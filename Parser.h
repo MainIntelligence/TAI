@@ -60,6 +60,7 @@ constexpr float VOC_COMMA_W = 3.5f;  //a pause between whoever's addressed and w
 constexpr float VOC_PEN = 3.0f;     //a name or sir / madam said to whoever's addressed, before or after a whole utterance (John, sit down; yes sir): Parser::Close
 constexpr float DISLOC_PEN = 2.5f;  //a noun phrase before a whole sentence that takes it up (the dog it ran): Parser::Close. Rare without a pause: the first pig he blew ... is two
 constexpr float COMMA_W = 2.0f;     //a comma (a short pause) where a dislocated noun phrase ends: the dog, it ran
+constexpr float NOW_THEN_PEN = 1.5f;  //a present verb with a word for a time gone by (I read it yesterday: the past, though read may be either)
 constexpr float WH_AGREE_PEN = 0.5f;  //a question word as subject with a plural present (who run?): only picks the tense (who hit: past)
 constexpr float UNLIKE_PEN = 3.0f;  //and joining a gerund with a thing (needs preparing and the steak): unlike things rarely join
 constexpr float LIST_PEN = 4.0f;    //a list with no pause between its things (a dog a cat and a man): said so rarely
@@ -926,12 +927,23 @@ struct Parser {
       if (!RelAgrees(a.term, t, f.head)) { pen = AGREE_PEN; }  //Eurasia that hunt: on the mammals
       if (NameRel(a, t)) { pen += NAME_REL_PEN; }  //told Mary that ...: a clause told, not which Mary
     }
+    if (fc.IsMod() && NowThen(t)) { pen += NOW_THEN_PEN; }
     if (fc.IsMod() && a.cat == CAT_NP && res == CAT_NP && OwnWith(t)) { pen += OWN_WITH_PEN; }
     if (fc.IsMod() && a.cat == CAT_NP && res == CAT_NP && PlaceOf(t) && (ObjectForm(a.term) || IsNameSym(a.term))) { pen += ObjectForm(a.term) ? PRON_MOD_PEN : NAME_MOD_PEN; }  //took him to her palace: where they went, not which him
     if (paused && fc.IsMod() && fc.arg == CAT_N && NounMod(f.term)) { pen += COMPOUND_COMMA_PEN; }
     if (fc.IsMod() && fc.arg == CAT_N && !NounMod(f.term) && OthersOwn(a.term)) { pen += OTHERS_OWN_PEN; }
     bool near = fc.IsMod() && !Particle(f.term);  //a particle belongs to its verb: blew the house down pays no distance
     Put(out, near, Made(res, t, sc - (near ? dist : 0) - pen, fc.IsMod() || (res == CAT_SQ && cats.Get(fc.arg).IsFunc() && cats.Get(fc.arg).res == CAT_SQ) ? a.head : f.head, l.term, r.term));
+  }
+  //yesterday(PRESENT(...)), ago(PRESENT(...), two(PLURAL(day))): now, at a time gone by (the dictionary's bygone)
+  static bool NowThen(uint32_t t) {
+    const auto in = [](uint32_t x) { while (terms.Get(x).k == TK::Lam) { x = terms.Get(x).args[0]; } return x; };
+    const Term x = terms.Get(in(t));
+    if (x.k != TK::App) { return false; }
+    const Term c = terms.Get(in(x.args[1]));
+    if (c.k != TK::App || terms.Get(c.args[0]).k != TK::Sym || syms.Name(terms.Get(c.args[0]).v) != "PRESENT") { return false; }
+    const uint32_t n = NodeOfSym(x.args[0]);
+    return n && tree.Flag(n, "bygone");
   }
   //A noun said before a noun, \\n.dog(n), bare or with more on it: dog(small(n))
   static bool NounMod(uint32_t t) {
@@ -2250,6 +2262,16 @@ struct Parser {
     std::ranges::stable_sort(cell, [](const Item& a, const Item& b) { return a.score > b.score; });
     cell.resize(CHART_FEW);
   }
+  /* Which word a token was taken for, when that isn't in the meaning (did you read it? is read BARE, not PAST): read again with that token
+     only so, the meaning is the same if it was (TAI.h SoundsIn). The onlyNth of the tokens that are onlyWord may only be what onlyAs lets */
+  static bool IsGuess(uint32_t t) {  //a word not known, or one in a role the tree doesn't give it: zorp*, live**
+    const Term x = terms.Get(t);
+    return x.k == TK::Sym ? std::string_view(syms.Name(x.v)).ends_with("*") : std::ranges::any_of(x.args, [](uint32_t a) { return IsGuess(a); });
+  }
+  static inline std::string onlyWord;
+  static inline int onlyNth = 0;
+  static inline std::function<bool(const Analysis&, uint32_t)> onlyAs;  //a form of a sense
+  static inline std::function<bool(const LexItem&)> onlyGuess;          //or a guess (a known word in another role: a wind**)
   //The chart for tokens t: every reading of every span
   void Fill(const std::vector<std::string>& t) {
     toks = t;
@@ -2259,7 +2281,14 @@ struct Parser {
     aparts.clear();
     chart.assign(n, std::vector<std::vector<Item>>(n + 1));
     std::vector<std::vector<LexItem>> look(n);
-    for (int i = 0; i < n; i++) { look[i] = lex.Lookup(toks[i]); }
+    //for (int i = 0; i < n; i++) { look[i] = lex.Lookup(toks[i]); }
+    for (int i = 0, met = 0; i < n; i++) {
+      const bool only = onlyAs && Lower(toks[i]) == onlyWord && met++ == onlyNth;
+      if (only) { lex.only = onlyAs; }
+      look[i] = lex.Lookup(toks[i]);
+      lex.only = nullptr;
+      if (only) { std::erase_if(look[i], [](const LexItem& li) { return IsGuess(li.term) && !onlyGuess(li); }); }
+    }
     pronAt.assign(n, false);
     for (int i = 0; i < n; i++) {
       for (const LexItem& li : look[i]) { if (uint32_t s = HeadSense(li.term); s && IsPronoun(tree.senses[s].node)) { pronAt[i] = true; } }

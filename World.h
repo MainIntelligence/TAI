@@ -16256,6 +16256,7 @@ struct World {
      short; I like the word dog). What's so of it anyway is never kept, so there's one home for it: how it's written (Words.h), its sound and
      class (its page), its languages and what it means (its senses in the tree). WordSo judges one claim about a word by those, and a question
      puts words in the claim's place, as QUESTIONS OF ONES does: teach WordSo a new way something is so of a word, not each question */
+  static inline std::function<std::vector<Sounded>(const std::string&, bool)> sounds;  //how a word is said (TAI.h HOW WORDS SOUND); true: guessed, if that's all there is
   static inline std::function<const Entry*(const std::string&)> entry;  //what's kept of a word, nullptr: nothing (never asks for it)
   static inline std::function<std::vector<std::string>(const std::string&)> taughtIn;  //the languages learned from lessons (Learn.h) that w is a word of
   static inline std::function<std::vector<std::string>(const std::string&, const std::string&)> taughtFor;  //...and lang's words for w, "" lang: none
@@ -16432,6 +16433,12 @@ struct World {
     }
     return out.empty() ? DontKnow() : WordList(out);
   }
+  //Do they rhyme, or sound alike, when one's sound can only be guessed? -1: not asked, or its page is on its way
+  int SoundGuessed(const WordClaim& c) const {
+    const std::string a = WordOf(c.a), with = WordOf(c.with);
+    if (!sounds || with.empty() || c.neg || (c.verb != CORE(rhyming) && c.verb != CORE(sounding))) { return -1; }
+    return c.verb == CORE(rhyming) ? WordFacts::Rhyme(sounds(a, true), sounds(with, true)) : WordFacts::Alike(sounds(a, true), sounds(with, true));
+  }
   //Is what's claimed of a word so? 1, 0, -1: nothing here tells
   int WordSo(const WordClaim& c) const {
     const std::string a = WordOf(c.a), b = WordOf(c.b), with = WordOf(c.with);
@@ -16479,6 +16486,8 @@ struct World {
   }
   static std::vector<Sounded> SoundsOf(const std::string& w) {
     std::vector<Sounded> out;
+    if (sounds) { out = sounds(w, false); }  //HOW WORDS SOUND
+    if (!out.empty()) { return out; }
     if (const Entry* e = entry ? entry(Lower(w)) : nullptr) { std::ranges::copy_if(e->sounds, std::back_inserter(out), [](const Sounded& s) { return s.lang == tree.langs[language]; }); }
     return out;
   }
@@ -16561,10 +16570,13 @@ struct World {
         return ks.empty() ? DontKnow() : ListOf(ks, CORE(and_));
       }
       if (wb || HasWh(t)) { return 0; }
-      const int so = WordSo(c);
-      if (so < 0) { return 0; }
       WordClaim p = c;
       p.asks = false;
+      const int so = WordSo(c);
+      if (so < 0) {
+        if (const int g = SoundGuessed(c); g >= 0) { return g ? SayYes(Probably(ClaimSaid(p))) : SayNo(Probably(Negated(ClaimSaid(p)))); }
+        return 0;
+      }
       return YesOrNo(so, c.neg, ClaimSaid(p));
     }
     if (c.verb == CORE(being) && c.b && IsWhat(c.b)) {  //what is the opposite of big? what is dog in French?

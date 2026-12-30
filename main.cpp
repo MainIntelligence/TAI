@@ -221,6 +221,35 @@ void RunIntoTests(const std::string& dir, Tai& tai, Tally& t) {
 /* Data/run.txt: programs run on the machine (Program.h, Machine.h); MILang's benchmarks, their answers from the original
    compiler; and instructions given to the machine as they are */
 //Data/explain.txt: what programs do, in words (Explain.h); every program of run.txt and the benchmarks, said in each language, reads back as itself
+/* How words sound (Sound.h; TAI.h HOW WORDS SOUND), Data/sounds.txt:
+     ways: WORD => IPA (WHEN), IPA    every way it's said      in: SENTENCE => IPA IPA ...   as its words are said there
+     guess: WORD => IPA               one no dictionary has     read: IPA => NAMES            as a source writes it, in this language's sounds */
+void RunSoundTests(const std::string& dir, Tai& tai, Tally& t) {
+  std::ifstream in(dir + "/sounds.txt");
+  if (!in) { t.Check(false, "can't open " + dir + "/sounds.txt"); return; }
+  if (!tai.Voiced()) { t.Check(false, "no sounds"); return; }
+  bool note = false;
+  for (std::string line; std::getline(in, line);) {
+    if (note || line.starts_with("/*")) { note = !line.contains("*/"); continue; }
+    const size_t c = line.find(": "), arrow = line.rfind(" => ");
+    if (line.empty() || line.starts_with("//") || c == std::string::npos || arrow == std::string::npos) { continue; }
+    const std::string mode = line.substr(0, c), of = line.substr(c + 2, arrow - c - 2), want = line.substr(arrow + 4);
+    std::string got;
+    if (mode == "ways") { for (const Said1& s : tai.Sounds(of)) { got += Sep(got, ", ") + voicing.Ipa(s.phones) + (s.when.empty() ? "" : " (" + s.when + ")"); } }
+    else if (mode == "in") { got = tai.SayIpa(of); }
+    else if (mode == "learned") {
+      const bool was[] = {std::exchange(tai.noNetwork, true), std::exchange(tai.curious, true), std::exchange(tai.starter, true)};
+      tai.Hear("", of);
+      tai.Settle();
+      got = tai.SayIpa(of);
+      tai.noNetwork = was[0], tai.curious = was[1], tai.starter = was[2];
+    }
+    else if (mode == "guess") { const std::vector<Said1> s = tai.Sounds(of); got = s.empty() ? "" : (s[0].Guess() ? "" : s[0].from + " ") + voicing.Ipa(s[0].phones); }
+    else if (mode == "read") { got = voicing.Names(voicing.Read(of)); }
+    t.Check(got == want, "sounds: " + line.substr(0, 100), "want: " + want + "\n  got:  " + got);
+  }
+}
+
 void RunExplainTests(const std::string& dir, Tai& tai, Tally& t) {
   auto lines = [](std::string s) { for (size_t p; (p = s.find("¶")) != std::string::npos;) { s.replace(p, 2, "\n"); } return s; };
   auto marked = [](std::string s) { while (s.ends_with("\n")) { s.pop_back(); } for (size_t p; (p = s.find('\n')) != std::string::npos;) { s.replace(p, 1, "¶"); } return s; };
@@ -2660,8 +2689,18 @@ int main(int argc, char** argv) {
       return 0;
     }
     else if (a == "-ipa" && i + 1 < argc) {  //how a word is said
+      const std::string of = argv[i + 1];
+      if (of.contains(' ')) {  //each word as it's meant there: I read the book yesterday
+        for (const Tai::Sound1& s : tai.SoundsIn(of)) { std::cout << s.word << "  " << (s.said.phones.empty() ? "?" : voicing.Ipa(s.said.phones)) << (s.said.Guess() ? "  (guessed)" : "") << "\n"; }
+        return 0;
+      }
+      if (tai.SoundKnown(of)) {
+        for (const Said1& s : tai.Sounds(of)) { std::cout << voicing.Ipa(s.phones) << (s.when.empty() ? "" : "  " + s.when) << "\n"; }
+        return 0;
+      }
       tai.Await(argv[i + 1]);
       const std::vector<Sounded> ss = tai.Pronounced(argv[i + 1]);
+      if (ss.empty()) { if (const std::string g = tai.SoundsSaid(of); !g.empty()) { std::cout << g << "\n"; return 0; } }  //by its letters
       if (ss.empty()) { std::cerr << (tai.err.empty() ? "it doesn't say" : tai.err) << "\n"; return 1; }
       for (const Sounded& s : ss) { std::cout << s.ipa; for (const std::string& w : s.who) { std::cout << "  " << w; } std::cout << "\n"; }
       return 0;
@@ -2941,6 +2980,7 @@ int main(int argc, char** argv) {
       {"stories", [&]() { RunStoryTests(dir, t); }},
       {"learn", [&]() { RunLearnTests(dir, tai, t); }},
       {"world", [&]() { RunWorldTests(dir, tai, t); }},
+      {"sound", [&]() { RunSoundTests(dir, tai, t); }},
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
       {"interrupt", [&]() { RunInterruptTests(tai, t); }},
       {"net", [&]() { RunNetTests(dir, tai, t); }}};

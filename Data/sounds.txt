@@ -1,0 +1,67 @@
+/* How words sound (Sound.h, TAI.h HOW WORDS SOUND; Data/speech): main.cpp RunSoundTests
+     ways: WORD => IPA (WHEN), ...   every way it's said     in: SENTENCE => IPA ...   each word as it's meant there
+     guess: WORD => [FROM] IPA       one not in the pronouncing dictionary: built from its parts, or by its letters (no FROM)
+     read: IPA => NAMES              as a source writes it, in this language's sounds
+     learned: SENTENCE => IPA ...    heard first, its words looked up in the starter dictionary */
+
+//The dictionary, and what tells ways apart: its form, whether it's done or is a thing, what kind it is
+ways: dog => /dɔɡ/
+ways: hedgehog => /ˈhɛdʒˌhɑɡ/
+ways: around => /əˈɹaʊnd/, /əˈɹaʊn/
+ways: the => /ðə/, /ðʌ/, /ði/
+ways: read => /ɹid/, /ɹɛd/ (PAST)
+ways: use => /jus/, /juz/ (action)
+ways: minute => /ˈmɪnət/, /maɪˈnut/ (adjective), /maɪˈnjut/
+ways: record => /ˈɹɛkɚd/ (thing), /ɹəˈkɔɹd/ (action), /ɹɪˈkɔɹd/
+
+//Read: the same letters, by the form
+in: I read the book yesterday. => aɪ ɹɛd ðə bʊk ˈjɛstɚˌdeɪ
+in: I have read the book. => aɪ hæv ɹɛd ðə bʊk
+in: did you read the book? => dɪd ju ɹid ðə bʊk
+in: I want to read. => aɪ wɑnt tu ɹid
+in: she reads a book. => ʃi ɹidz ə bʊk
+in: I read what she read. => aɪ ɹid wʌt ʃi ɹɛd
+
+//Done, or a thing: by where the stress is, the last consonant, the vowel
+in: she records the record. => ʃi ɹəˈkɔɹdz ðə ˈɹɛkɚd
+in: they present the book. => ðeɪ pɹiˈzɛnt ðə bʊk
+in: the present is here. => ðə ˈpɹɛzənt ɪz hiɹ
+in: use the tool. => juz ðə tul
+in: they close the door. => ðeɪ kloʊz ðə dɔɹ
+in: the house is close. => ðə haʊs ɪz kloʊs
+in: we live in a house. => wi lɪv ɪn ə haʊs
+in: the live dog ran. => ðə laɪv dɔɡ ɹæn
+in: he lives in London. => hi lɪvz ɪn ˈlʌndən
+in: the cat has nine lives. => ðə kæt hæz naɪn laɪvz
+in: wind the clock. => waɪnd ðə klɑk
+in: the wind is cold. => ðə wɪnd ɪz koʊld
+in: do not tear the book. => du nɑt tɛɹ ðə bʊk
+in: a tear fell from the eye. => ə tɪɹ fɛl fɹʌm ðə aɪ
+//A capital tells, but not one that only starts the sentence
+in: Polish the Polish table. => ˈpɑlɪʃ ðə ˈpoʊlɪʃ ˈteɪbəl
+in: I have 3 dogs. => aɪ hæv θɹi dɔɡz
+in: the BBC is old. => ðə ˌbibiˈsi ɪz oʊld
+in:  => 
+
+//Not in the dictionary: from its parts, by how its stem ends, or its letters
+guess: snowdog => built /ˈsnoʊˌdɔɡ/
+guess: hedgehog's => built /ˈhɛdʒˌhɑɡz/
+guess: wug => /wʌɡ/
+guess: glorps => /ɡlɔɹps/
+guess: zorps => /zɔɹps/
+guess: florped => /flɔɹpt/
+guess: 12 => 
+
+//As sources write them, whatever the accent
+read: /ˈheə(ɹ)/ => HH EH1 R
+read: [t͡ʃɜːt͡ʃ] => CH ER1 CH
+read: /ɡəʊt/ => G OW1 T
+read: /ˈbʌtn̩/ => B AH1 T AH0 N
+read: /əˈɹaʊnd/ => ER0 AW1 N D
+read: /ðə/ => DH AH0
+read: /ʋɜk/ => 
+
+//A word looked up is said as its origin is, on its page: lead the metal, a dog's lead (each in turn, in one mind; a word keeps the meaning it's had)
+learned: The pipe was made of lead. => ðə paɪp wɑz meɪd ʌv lɛd
+learned: The men had a row in the street. => ðə mɛn hæd ə ɹoʊ ɪn ðə stɹit
+learned: The dove flew to the tree. => ðə dʌv flu tu ðə tɹi

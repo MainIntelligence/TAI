@@ -1317,14 +1317,14 @@ struct Tai {
       if ((like(i) && at(i + 1, {CORE(of), CORE(for_)})) || (at(i, {CORE(word)}) && at(i + 1, {CORE(for_)}))) { if (last(i + 2)) { put(i + 2); } }  //the opposite of big; another word for big
       if (at(i, {CORE(spelling)}) && i + 2 == n) { letters(i + 1); }
       if (at(i, {CORE(rhyming)}) && at(i + 1, {CORE(with)})) {
-        for (const size_t k : {i + 2, i ? i - 1 : i + 2}) { if (one(k) && !cls(k) && curious && !language && !Have(low(k)) && Want(low(k))) { unheard = low(k); } }  //how it sounds, on its page
+        for (const size_t k : {i + 2, i ? i - 1 : i + 2}) { if (one(k) && !cls(k) && curious && !language && !SoundKnown(low(k)) && !Have(low(k)) && Want(low(k))) { unheard = low(k); } }  //how it sounds, on its page
         if (!unheard.empty()) { SendOut(); }
         letters(i + 2);
         if (i && !cls(i - 1)) { letters(i - 1); }
       }
       if (at(i, {CORE(sounding)}) && at(i + 1, {CORE(like_preposition)}) && i + 3 == n && i && spoken(i + 2) && (at(i - 1, {CORE(what), CORE(word)}) || spoken(i - 1))) {  //what sounds like two? does two sound like too?
         const bool other = !at(i - 1, {CORE(what), CORE(word)});
-        for (const size_t k : {i + 2, other ? i - 1 : i + 2}) { if (curious && !language && !Have(low(k)) && Want(low(k))) { unheard = low(k); } said.insert(from + k); asSaid.insert(from + k); }
+        for (const size_t k : {i + 2, other ? i - 1 : i + 2}) { if (curious && !language && !SoundKnown(low(k)) && !Have(low(k)) && Want(low(k))) { unheard = low(k); } said.insert(from + k); asSaid.insert(from + k); }
         if (!unheard.empty()) { SendOut(); }
       }
       if (at(i, {CORE(starting), CORE(ending)}) && at(i + 1, {CORE(with)}) && i + 3 == n && ((i && at(i - 1, {CORE(word)})) || low(i + 2).size() == 1)) { letters(i + 2); if (i && !cls(i - 1)) { letters(i - 1); } }  //which words start with z?
@@ -1453,6 +1453,7 @@ struct Tai {
     World::against = [this](uint32_t n) { return AgainstOf(n); };
     World::entry = [this](const std::string& w) { const Entry* e = Have(w); return e && e->there ? e : nullptr; };
     WordFacts::LoadTongues(dir);
+    World::sounds = [this](const std::string& w, bool guess) { std::vector<Sounded> out; if (guess && wanted.contains(Lower(w))) { return out; } for (const Said1& s : Sounds(w)) { if (guess || !s.Guess()) { out.push_back({Language(), voicing.Ipa(s.phones)}); } } return out; };
     for (const std::string& l : LearnedHere()) { std::string n = l; n[0] = std::toupper((unsigned char)n[0]); WordFacts::tongues[l].push_back(n); }  //Zop
     World::taughtIn = [this](const std::string& w) { std::vector<std::string> out; for (const std::string& l : LearnedHere()) { if (Shown(l)) { learned[l].Fit(); if (learned[l].words.contains(w)) { out.push_back(l); } } } return out; };
     World::taughtFor = [this](const std::string& l, const std::string& w) { return TaughtFor(l, w); };
@@ -3416,6 +3417,230 @@ struct Tai {
   std::vector<Sounded> Pronounced(const std::string& word) {
     std::vector<Sounded> out;
     if (const Entry* e = EntryOf(word)) { std::ranges::copy_if(e->sounds, std::back_inserter(out), [&](const Sounded& s) { return s.lang == Language(); }); }
+    return out;
+  }
+
+  /******************** HOW WORDS SOUND (Sound.h) ***********************/
+  /* How a word is said goes by which it is: read the past, lead the metal, a record and to record.
+       Sounds(word)      every way it's said, each with what it's said so for: its own line (sounds.txt), the pronouncing dictionary, its page,
+                         made from its stem (wugs: wug) or its two words, else a guess from its letters
+       SaidAs            the one for a form of a meaning. A word whose page tells its origins apart (lead) goes by the origin its meaning is of
+       SoundsIn(text)    each word of what's said, by what it was understood as
+     Nothing here asks the network: a page counts once it's kept.
+     PROBLEM: a word met only on its page, of a meaning not learned from it, is said as its first origin is */
+  bool Voiced() { return voicing.lang == Language() || voicing.Load(dir, Language()); }  //are the language's sounds known? loaded when first needed
+  bool SoundKnown(const std::string& word) { return Voiced() && (voicing.ways.contains(word) || !voicing.Listed(word).empty()); }
+  static bool FitsAs(const std::string& when, const std::string& form, uint32_t node) {
+    if (std::isupper((unsigned char)when[0])) { return when == form; }
+    std::string e;
+    const uint32_t k = tree.Find(when, e);
+    return k && node && tree.IsAnc(node, k);
+  }
+  //Which origin of word's page the concept is of, by the meaning it was made from (prop from). 0 not known
+  int OriginOf(const std::string& word, uint32_t node) {
+    if (!node || node >= tree.nodes.size()) { return 0; }
+    const auto& props = std::as_const(tree).nodes[node].props;
+    const auto it = props.find("from");
+    const Entry* e = it == props.end() || it->second.words.size() != 3 || it->second.words[1] != word ? nullptr : Have(word);
+    const int i = e ? std::atoi(it->second.words[2].c_str()) : 0;
+    return i > 0 && i <= e->means.size() ? e->means[i - 1].origin : 0;
+  }
+  //As that origin of it is said: the dictionary's way most like all its page gives for it (an odd or old one among them counts for little)
+  Said1 SaidOfOrigin(const std::string& word, const std::vector<Phones>& list, int origin) {
+    std::vector<Said1> page = OnPage(word);
+    if (std::ranges::all_of(page, [&](const Said1& p) { return p.origin == page[0].origin; })) { return {}; }  //all of it is said alike
+    std::erase_if(page, [&](const Said1& p) { return p.origin != origin; });
+    if (page.empty() || list.empty()) { return page.empty() ? Said1{} : page[0]; }
+    const auto off = [&](const Phones& l) { size_t n = 0; for (const Said1& p : page) { n += Voicing::Apart(l, p.phones); } return n; };
+    return {*std::ranges::min_element(list, {}, off), "dictionary", "", origin};
+  }
+  std::vector<Said1> OnPage(const std::string& word) {  //as its page says it, each once
+    std::vector<Said1> out;
+    if (const Entry* e = Have(word)) {
+      for (const Sounded& s : e->sounds) {
+        Said1 x{s.lang == Language() ? voicing.Read(s.ipa) : Phones{}, "page", "", s.origin};
+        if (!x.phones.empty() && std::ranges::none_of(out, [&](const Said1& o) { return o.phones == x.phones && o.origin == x.origin; })) { out.push_back(x); }
+      }
+    }
+    return out;
+  }
+  Said1 SaidAs(const std::string& word, const std::string& lemma, const std::string& form, uint32_t node, int deep = 0) {
+    if (!Voiced() || word.empty() || deep > 2) { return {}; }
+    const auto fits = [&](const std::string& when) { return FitsAs(when, form, node); };
+    const Voicing::Way* own = voicing.Own(word, fits);
+    const std::vector<Phones> list = voicing.Listed(word);
+    if (own && !own->when.empty() && std::isupper((unsigned char)own->when[0])) { return {own->phones, "dictionary", own->when}; }  //read, the past
+    if (const int o = word == lemma && list.size() != 1 ? OriginOf(word, node) : 0) { if (const Said1 s = SaidOfOrigin(word, list, o); !s.phones.empty()) { return s; } }
+    if (own) { return {own->phones, "dictionary", own->when}; }
+    if (list.size() == 1) { return {list[0], "dictionary"}; }
+    if (!lemma.empty() && lemma != word && !form.empty()) {  //lives, of live or of life
+      const Said1 stem = SaidAs(lemma, lemma, "", node, deep + 1);
+      if (const Phones made = voicing.Ended(stem.phones, form); !made.empty()) {
+        if (!list.empty()) { return {list[Voicing::Nearest(list, made)], "dictionary"}; }
+        const std::vector<Said1> page = OnPage(word);
+        return !page.empty() ? page[0] : Said1{made, stem.Guess() ? stem.from : "built"};
+      }
+    }
+    if (!list.empty()) { return {list[voicing.Which(list, fits)], "dictionary"}; }
+    if (const std::vector<Said1> page = OnPage(word); !page.empty()) { return page[0]; }
+    if (word.ends_with("'s")) {
+      const std::string of = word.substr(0, word.size() - 2);
+      const Said1 stem = SaidAs(of, of, "", node, deep + 1);
+      return {voicing.Ended(stem.phones, "POSSESSIVE"), stem.Guess() ? stem.from : "built"};
+    }
+    for (size_t i = 3; i + 3 <= word.size(); i++) {  //two words known here, as one: snowdog
+      const std::string a = word.substr(0, i), b = word.substr(i);
+      if (!KnownWord(a) || !KnownWord(b)) { continue; }
+      const std::vector<Phones> x = voicing.Listed(a), y = voicing.Listed(b);
+      if (!x.empty() && !y.empty()) { return {voicing.Together(x[0], y[0]), "built"}; }
+    }
+    return {voicing.Guess(word), "letters"};
+  }
+  //What a word may be here: each form of each meaning
+  std::vector<std::tuple<std::string, std::string, uint32_t>> FormsAs(const std::string& word) const {
+    std::vector<std::tuple<std::string, std::string, uint32_t>> out;
+    for (const Analysis& a : lex.Analyze(word)) { for (uint32_t s : tree.WordSenses(a.lemma, language)) { AddNew(out, std::tuple{a.lemma, Lexicon::TagForm(a), tree.senses[s].node}); } }
+    return out;
+  }
+  std::vector<Said1> Sounds(std::string word) {
+    word = Lower(word);
+    std::vector<Said1> out;
+    if (!Voiced()) { return out; }
+    const auto add = [&](Said1 s) { if (!s.phones.empty() && std::ranges::none_of(out, [&](const Said1& o) { return o.phones == s.phones; })) { out.push_back(std::move(s)); } };
+    if (const auto it = voicing.ways.find(word); it != voicing.ways.end()) {
+      for (const Voicing::Way& w : it->second) { if (w.when.empty()) { add({w.phones, "dictionary"}); } }  //the usual first
+      for (const Voicing::Way& w : it->second) { if (!w.when.empty()) { add({w.phones, "dictionary", w.when}); } }
+    }
+    const std::vector<Phones> list = voicing.Listed(word);
+    const auto is = FormsAs(word);
+    const auto doing = [](const auto& f) { return IsAction(std::get<2>(f)); };
+    if (out.empty() && list.size() > 1) {
+      const size_t as = voicing.Which(list, [](const std::string& w) { return w == "action"; }), other = voicing.Which(list, [](const std::string&) { return false; });
+      const bool both = as != other && std::ranges::any_of(is, doing) && !std::ranges::all_of(is, doing);
+      if (as != other && !both && !is.empty()) { add({list[doing(is[0]) ? as : other], "dictionary"}); }
+      else if (as != other) { add({list[other], "dictionary", "thing"}); add({list[as], "dictionary", "action"}); }
+    }
+    for (const Phones& p : list) { add({p, "dictionary"}); }
+    if (!out.empty()) { return out; }
+    out = OnPage(word);
+    for (const auto& [lemma, form, n] : is) { if (out.empty() || out[0].from == "built") { add(SaidAs(word, lemma, form, n)); } }
+    if (out.empty()) { add(SaidAs(word, word, "", 0)); }
+    if (std::ranges::any_of(out, [](const Said1& s) { return !s.Guess(); })) { std::erase_if(out, [](const Said1& s) { return s.Guess(); }); }
+    return out;
+  }
+  //Said in answer to how it's pronounced: /ˈɹɛkɚd/ (noun), /ɹəˈkɔɹd/ (verb). A guess with probably
+  std::string SoundsSaid(const std::string& word) {
+    const std::vector<Said1> all = Sounds(word);
+    if (all.empty()) { return ""; }
+    const auto when = [](const std::string& w) { return w == "action" ? "verb" : w == "thing" ? "noun" : Lower(w); };
+    std::string out;
+    for (const Said1& s : all) { if (&s == &all[0] || !s.when.empty()) { out += Sep(out, ", ") + voicing.Ipa(s.phones) + (s.when.empty() ? "" : std::string(" (") + when(s.when) + ")"); } }
+    return all[0].Guess() ? "Probably " + out + "." : out;
+  }
+  struct Sound1 { std::string word; Said1 said; };
+  //The words of text as they're said, their capitals kept: 3 is three, snow-white two words unless it's known as one
+  std::vector<std::string> WordsSaid(const std::string& text) {
+    std::vector<std::string> out;
+    std::stringstream ss(text);
+    const auto in = [](char c) { return std::isalnum((unsigned char)c) || (unsigned char)c >= 0x80; };
+    for (std::string w; ss >> w;) {
+      if (IsMention(w)) { w = MentionedIn(w); }
+      while (!w.empty() && !in(w[0])) { w.erase(0, 1); }
+      while (!w.empty() && !in(w.back())) { w.pop_back(); }
+      if (w.empty()) { continue; }
+      const std::string said = std::isdigit((unsigned char)w[0]) ? lex.Spell(w) : w;
+      if (said == w && voicing.Listed(Lower(w)).size()) { out.push_back(w); continue; }
+      std::string part;
+      for (char c : said + " ") { if (c != ' ' && c != '-') { part += c; } else if (!part.empty()) { out.push_back(std::exchange(part, "")); } }
+    }
+    return out;
+  }
+  std::vector<Sound1> SoundsIn(const std::string& text) {
+    std::vector<Sound1> out;
+    if (!Voiced()) { return out; }
+    Context ctx = context;
+    std::vector<std::vector<std::string>> sens;
+    for (Heard h = ::Hear(text); !h.Done();) { sens.push_back(h.Next()); }
+    size_t at = 0, from = 0;  //the sentence and the token of it the next word is looked for from
+    std::map<std::string, Reading> read;  //each sentence as it's understood, once that's needed
+    for (const std::string& w : WordsSaid(text)) {
+      const std::string low = Lower(w);
+      size_t s = at, i = from;
+      while (s < sens.size() && (i >= sens[s].size() || Lower(sens[s][i]) != low)) { if (++i >= sens[s].size()) { s++; i = 0; } }
+      if (s == sens.size()) { out.push_back({w, SaidAlone(w)}); continue; }  //joined with another (doesn't: does not)
+      for (; at < s; at++) { ::Read(sens[at]); Parser::stanceOf = 0; Parser::politeOf = false; }  //what's said before tells what's talked about
+      from = i + 1;
+      const std::string as = i ? w : low;  //a capital that only starts the sentence tells nothing
+      const std::vector<Said1> ways = WaysHere(low);
+      if (ways.size() < 2 || (as != low && voicing.ways.contains(as))) { out.push_back({w, ways.size() == 1 && as == low ? ways[0] : SaidAlone(as)}); continue; }
+      const int nth = std::count_if(sens[s].begin(), sens[s].begin() + i, [&](const std::string& x) { return Lower(x) == low; });
+      out.push_back({w, SaidHere(low, sens[s], nth, ways, read)});
+    }
+    context = ctx;
+    return out;
+  }
+  //A known word in a role the tree doesn't give it, or one not known: what's guessed of it (to wind; a wind)
+  Said1 SaidAsGuess(const std::string& low, const LexItem& li) {
+    std::string form, lemma;
+    std::function<void(uint32_t)> look = [&](uint32_t t) {
+      const Term x = terms.Get(t);
+      if (x.k == TK::Sym) {
+        std::string n = std::string(syms.Name(x.v));
+        if (n == "PAST" || n == "PLURAL") { form = n; } else if (n.ends_with("*") && lemma.empty()) { Unstar(n); lemma = n; }
+      }
+      for (uint32_t a : x.args) { look(a); }
+    };
+    look(li.term);
+    if (lemma.empty()) { return {}; }
+    if (form.empty() && lemma != low) { form = low.ends_with("ing") ? "ING" : low.ends_with("s") ? "PRESENT" : "PARTICIPLE"; }
+    const std::string cls = li.type.substr(0, li.type.find_first_of(".?"));
+    return SaidAs(low, lemma, form, cls == "action" ? CORE(action) : cls == "adjective" ? CORE(adjective) : CORE(thing));
+  }
+  std::vector<Said1> WaysHere(const std::string& low) {
+    std::vector<Said1> out;
+    if (!voicing.ways.contains(low) && voicing.Listed(low).size() < 2) { return out; }  //one way only, however it's meant
+    const auto add = [&](const Said1& s) { if (!s.phones.empty() && std::ranges::none_of(out, [&](const Said1& x) { return x.phones == s.phones; })) { out.push_back(s); } };
+    for (const auto& [lemma, form, n] : FormsAs(low)) { add(SaidAs(low, lemma, form, n)); }
+    for (const LexItem& li : lex.Lookup(low)) { if (Parser::IsGuess(li.term)) { add(SaidAsGuess(low, li)); } }
+    return out;
+  }
+  Said1 SaidAlone(const std::string& w) {
+    if (voicing.ways.contains(w) && w != Lower(w)) { return SaidAs(w, w, "", 0); }  //Polish
+    const std::vector<Said1> all = Sounds(w);
+    if (w.size() > 1 && std::ranges::all_of(w, [](unsigned char c) { return std::isupper(c); }) && (all.empty() || all[0].Guess())) {  //TAX is a word, BBC its letters
+      Phones ps;
+      for (char c : w) { const std::vector<Phones> l = voicing.Listed(std::string(1, std::tolower((unsigned char)c))); if (!l.empty()) { ps = voicing.Together(ps, l.back()); } }
+      voicing.OneStress(ps);
+      return {ps, "built"};
+    }
+    return all.empty() ? Said1{} : all[0];
+  }
+  //As it is in this sentence: read with it only as each way would have it, the meaning stays what it is for the right one
+  Said1 SaidHere(const std::string& low, const std::vector<std::string>& toks, int nth, const std::vector<Said1>& ways, std::map<std::string, Reading>& read) {
+    const Context was = context;
+    std::string key;
+    for (const std::string& t : toks) { key += t + " "; }
+    if (!read.contains(key)) { read[key] = ::ReadAside(toks); }
+    const Reading& as = read[key];
+    Said1 best = SaidAlone(low);
+    float most = -1e9f;
+    for (const Said1& way : ways) {
+      context = was;
+      Parser::onlyWord = low;
+      Parser::onlyNth = nth;
+      Parser::onlyAs = [&](const Analysis& a, uint32_t s) { return SaidAs(low, a.lemma, Lexicon::TagForm(a), tree.senses[s].node).phones == way.phones; };
+      Parser::onlyGuess = [&](const LexItem& li) { return SaidAsGuess(low, li).phones == way.phones; };
+      const Reading r = ::ReadAside(toks);
+      Parser::onlyAs = nullptr;
+      if (as.full && r.full && r.terms == as.terms && r.score > most) { most = r.score; best = way; }
+    }
+    context = was;
+    return best;
+  }
+  //Each word's sounds, as IPA: ðə dɔɡ ɹæn
+  std::string SayIpa(const std::string& text) {
+    std::string out;
+    for (const Sound1& s : SoundsIn(text)) { const std::string i = voicing.Ipa(s.said.phones); out += Sep(out) + (s.said.phones.empty() ? "?" : i.substr(1, i.size() - 2)); }
     return out;
   }
 
@@ -5437,9 +5662,12 @@ struct Tai {
     last1(say);
     for (const std::string& w : ws) { if (Lower(w) != Lower(word) && std::ranges::any_of(lex.Analyze(Lower(w)), [&](const Analysis& a) { return a.lemma == word; })) { word = Lower(w); } }  //wolves, not wolf
     if (word.empty()) { return false; }
-    const std::vector<Sounded> s = Pronounced(word);
+    const std::vector<Sounded> s = SoundKnown(word) ? std::vector<Sounded>{} : Pronounced(word);
+    if (const std::string known = SoundKnown(word) ? SoundsSaid(word) : ""; !known.empty()) { out.push_back(known); return true; }
     if (s.empty() && wanted.contains(word) && netErr.empty()) { later.push_back({word, text}); out.push_back("I will look it up."); return true; }
-    out.push_back(s.empty() ? "I do not know." : s[0].ipa);
+    //out.push_back(s.empty() ? "I do not know." : s[0].ipa);
+    const std::string guess = s.empty() ? SoundsSaid(word) : s[0].ipa;  //its page, or by its letters: Probably /flɔɹp/.
+    out.push_back(guess.empty() ? "I do not know." : guess);
     return true;
   }
 

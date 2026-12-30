@@ -1984,5 +1984,12 @@ DONE 2026-12-30 one of whom several things are said goes as one unnamed someone 
   words of a language learned from lessons (World::taughtIn, taughtFor); as big as said with both its as
 - PROBLEM: common words' sounds need the network (the first stage of speech); which word is the longest, a, b or c? isn't read
 - PROBLEM: Television also uses radio signals to send pictures and sound: not taken any more, now that send is known (1 of 1050 article facts)
-- speech designed: docs/superpowers/specs/2026-12-30-speech-design.md (7 stages; four decisions wait for the user)
-- next: speech stage 1, how words sound
+- speech designed: docs/superpowers/specs/2026-12-30-speech-design.md (7 stages; the user's decisions at its end)
+DONE 2026-12-30 SPEECH 1, HOW WORDS SOUND (Sound.h, TAI.h HOW WORDS SOUND, Data/speech/en, Data/sounds.txt; ./tai -ipa WORD or "SENTENCE"): the CMU dictionary's 126052 words, a word's
+  page (its sounds by origin), made from its stem or its two words, else guessed from its letters (71% of 6180 unseen words wholly right, as in ~/Source/Speech); which way by form,
+  origin and kind (read, lead, record). Wiktionary's sounds for 2549 words read: 94% the same as the dictionary's, 99% within one sound
+- [x] I read the book yesterday is the past (the dictionary's bygone: Parser::NowThen)
+- PROBLEM: last week, last night aren't known as gone by; the nurse cleaned the wound: only wind's past, so never looked up as a thing; her tears fell: taken as rips when heard alone
+- PROBLEM: the dictionary is American: British and other accents only by a word's page, and those aren't used once the dictionary has the word
+- PROBLEM: French has no sounds yet (Data/speech/fr)
+- next: speech stage 2, saying

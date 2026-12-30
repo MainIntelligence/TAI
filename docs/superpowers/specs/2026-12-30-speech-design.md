@@ -35,7 +35,7 @@ words misheard compared to sound alone.
 
 ## 1. How words sound
 One place answers "how is this said?", for saying and hearing both.
-- **From:** the word's page (Wiktionary, by origin and accent), then the CMU dictionary, then a guess from its letters (Speech's rules or small network).
+- **From:** the CMU dictionary (its page's origin says which way, when there are several), then the word's page, then a guess from its letters (Speech's rules or small network).
   A guess is marked, like a guessed word, and gives way when the word is heard or looked up.
 - **By sense and form, not spelling:** *lead* the metal, *read* the past, a *record* and to *record*. The page gives sounds by origin. What it doesn't
   separate (a verb's past, a noun against its verb) goes in a small data file per language.
@@ -119,7 +119,15 @@ A microphone hears people who never chose to talk to it, so this is part of the 
 - A voice's shape is known only from this mind's life, so it stays, by the rule for what's sent. "Forget my voice" removes it.
 - "Stop listening" closes the microphone, and only typing or a click opens it again. While it's closed nothing can be heard, not even a name.
 - It says when it's listening, on screen, and in words when asked.
-- Talk between other people: see decision 2.
+
+**What it listens to is a contest, not a rule.** Everything heard pulls at its attention: more so the louder and clearer it is, if it's said to it or has its
+name in it, if it's about what's being talked or thought about, or about someone it knows, or if it's surprising. What it's doing pulls the other way.
+- The greatest pull is understood fully. A lesser one is followed in part: its words are had, and thought about only if there's time. Under a
+  floor that rises with how busy it is, it's let go. This is what `Glance` and `Matters` weigh today for one interruption, for all that's heard.
+- Talk between others is learned from. Whoever said it is its source, it's believed as any report is, and "you" in it is whoever they were talking to, not TAI.
+- It doesn't answer what wasn't said to it, unless what it knows matters enough to them (`Worth`), and then rarely.
+- What it overheard of someone's life stays with it, by the rule for what's sent. "Forget what you just heard" takes it back.
+- "Don't listen to them" is someone asking it to occupy itself: that pull is held down until they leave or it's told otherwise.
 
 ## Approaches weighed
 1. **Sounds, then the mind chooses the words (chosen).** Small enough to teach here. Uses what TAI is good at. Homophones, names and unknown words have a
@@ -132,13 +140,13 @@ A microphone hears people who never chose to talk to it, so this is part of the 
 ## Stages
 Each is a pull request, with the whole suite passing and its own tests.
 
-1. **How words sound.** Section 1: the pronunciations as data, by sense and form, and `Tai::Sounds`. Rhymes and "sounds like" work offline.
+1. **How words sound.** (built 2026-12-30) Section 1: the pronunciations as data, by sense and form, and `Tai::Sounds`. Rhymes and "sounds like" work offline.
 2. **Saying.** Speech's engine in TAI, driven by meaning. `Tai::Voice`, `-aloud`. Tested by the sounds, stress and pitch it's given; how it sounds is for the user to judge.
 3. **Sound in and out.** The threads, telling speech from silence, pitch and pauses, being interrupted. Tested from files.
 4. **Ears.** The training program and the network, one speaker and then many. Measured: sounds wrong per hundred, on speakers it never heard.
 5. **Words and meaning.** Guesses, read by the mind. Measured: words wrong per hundred, by sound alone and then with the mind. That's the number this design stands on.
-6. **What the voice adds.** Strengths for rises, pauses and stress; names, new words, restarts; who's talking.
-7. **Conversation.** All of it at once, with the user's own voice: taking turns, interrupting, asking when unsure, its own voice left out, listening and not listening.
+6. **What the voice adds.** Strengths for rises, pauses and stress; names, new words, restarts; who's talking, and to whom.
+7. **Conversation.** All of it at once, with the user's own voice: taking turns, interrupting, asking when unsure, its own voice left out, what it listens to when several things pull at it.
 
 Speaking comes first: it's nearly there, it's useful by itself, and it makes the test sentences for hearing.
 
@@ -150,9 +158,8 @@ Speaking comes first: it's nearly there, it's useful by itself, and it makes the
   lift a guess over, and tests include unexpected sentences said clearly.
 - **Slowness.** 20 guesses at 0.03 s is over half a second before thought. Most of that time is loading, which happens once, but it has to be measured on long sentences.
 
-## Decisions for the user
-1. **The recordings:** download LibriSpeech's 100 hours (6.3 GB, outside the repository)? *I'd say yes: without many speakers it will mostly hear one man.*
-2. **Talk not meant for it:** when people near it talk to each other, does it (a) let it all go unless spoken to by name or in a conversation already going,
-   or (b) listen and learn from it? *I'd start with (a).*
-3. **Its voice:** keep the recorded one? *I'd keep it; the artificial voices stay as a choice.*
-4. **Hearing the user:** would you read some 50 sentences aloud for stage 4? They'd stay on this machine, out of the repository. *It would help most of anything you could do.*
+## Decided by the user (2026-12-30)
+1. **The recordings:** any set that's free to use with credit. LibriSpeech's 100 hours to begin with, and more if stage 4 shows they're needed.
+2. **Talk not meant for it is learned from,** as people do: a stimulus isn't ignored, unless one is busy with something else or a greater one is there (section 7).
+3. **Its voice** stays the recorded one.
+4. **Hearing the user:** they'll read some 50 sentences for stage 4. Those stay on this machine.

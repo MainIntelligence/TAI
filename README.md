@@ -136,6 +136,8 @@ The notes in `Data/dictionary/Wiktionary` are drawn from [English Wiktionary](ht
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); they are shared under the same license. Each word's page there lists who wrote it.
 The same goes for the facts in `Data/dictionary/Simple Wikipedia`, drawn from [Simple English Wikipedia](https://simple.wikipedia.org).
 
+How English words sound comes from the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), © 1993–2015 Carnegie Mellon University (Data/speech/en/LICENSE.cmudict).
+
 ## Trying it
 
 ```
@@ -162,7 +164,8 @@ The same goes for the facts in `Data/dictionary/Simple Wikipedia`, drawn from [S
 ./tai -nosave -lessons zop Data/learn/zop.txt -pack zop > /tmp/zop.lesson   # a language it was taught, as a program for another mind
 ./tai -mind /tmp/mary -learn-from /tmp/zop.lesson John   # another mind (its folder) takes it, from John: all of it or nothing (-look-over: only what it would do)
 ./tai -mind /tmp/mary -take-back zop            # ...and undoes it
-./tai -ipa hedgehog                          # how a word is said (looked up in Wiktionary once, then kept)
+./tai -ipa hedgehog                          # how a word is said: a pronouncing dictionary, its Wiktionary page, or a guess from its letters
+./tai -ipa "I read the book yesterday."      # each word as it's meant there: read, the past
 ./tai -mind /tmp/mary -talk                  # a conversation; it goes on answering and thinking while words are looked up
 ./tai -nosave -meanings "I bat the bat with the bat, without batting an eye"   # which meaning each word is taken in
 ./tai -nosave -narrowed "Glorp means very big."   # a word it placed better by what it was told
