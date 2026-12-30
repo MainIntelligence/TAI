@@ -1275,7 +1275,9 @@ struct Tai {
     }
     size_t a0 = world.absorbed.size();
     world.heard = rs.back().toks;
+    if (kept && !language) { world.Spoke(t); }  //what they say, and to what (World.h PRECURSORS)
     world.Absorb(t);
+    if (told && !language) { Note(); }  //what kinds it's told of are (WHAT IT WAS TOLD A WORD IS)
     NoteLetters(t);
     HearSex(t, rs.back().toks);
     if ((told || defining) && std::ranges::none_of(world.facts, [&](const Fact& f) { return f.odd && f.term == world.last; })) { Heed(t); }  //a pig talked: not what pigs do (World.h ACCOUNTS)
@@ -1287,6 +1289,7 @@ struct Tai {
   void LookUpWords(Heard& h, const std::string& text) {
     if (curious && !defining && !language) { if (TwoWordNouns(h.toks)) { h = ::Hear(text); } ThingsDone(h.toks); }  //one word from now on, here too
     if (curious && !defining && !language) { TwoWordVerbs(h.toks, true); }  //before its other words, which are looked up by how they're used: put on her shoes, no shoeing
+    if (!curious && !language) { FromNotes(h); }  //its own notes need no asking
     if (curious) { LookUpAll(h); }  //look up first: unknown words would be read as guesses when finding the sentences
     if (curious && !defining && !language) { TwoWordVerbs(h.toks, true); }
   }
@@ -4510,7 +4513,66 @@ struct Tai {
     for (const auto& l : x.also) { if (!tree.IsBase(l.parent)) { out.insert("+" + tree.Name(l.parent)); } }
     return out;
   }
-  static bool FromPage(uint32_t n) { const Node& x = std::as_const(tree).nodes[n]; return x.live && x.props.contains("from"); }
+  static bool FromPage(uint32_t n) { const Node& x = std::as_const(tree).nodes[n]; return x.live && (x.props.contains("from") || ToldPage(n)); }
+  /* WHAT IT WAS TOLD A WORD IS: a kind it was only told of (a zorp is a tool) has a page too, of its own making: what was said of it, in this mind's
+     words (prop told, kept with the kind while it's known, so what's taken back leaves it). Let go, the page is kept where looked-up ones are
+     (looked/told/WORD.txt), and the word heard again is told itself what it says, as one's own notes are read. One it knows only from how it was used
+     (AsThing) has nothing to keep */
+  static constexpr const char* NOTES = "my dictionary";  //who says what such a page says
+  std::map<std::string, std::vector<std::string>> notes;  //word => what its page says, of those let go
+  static bool ToldPage(uint32_t n) { const Node& x = std::as_const(tree).nodes[n]; return x.live && x.props.contains("told"); }
+  static bool OnlyUsed(uint32_t n) { const Node& x = std::as_const(tree).nodes[n]; const auto it = x.props.find("from"); return it != x.props.end() && !it->second.words.empty() && it->second.words[0] == "use"; }
+  //Is f something told of a kind that's on such a page?
+  bool OnNotes(const Fact& f) const { if (!f.generic || !f.Heard()) { return false; } const uint32_t k = KindRead(f); return k && ToldPage(k); }
+  uint32_t KindRead(const Fact& f) const { return World::NodeOf(World::Learned(ReadOf(f).kind)); }
+  //What was just told of such kinds goes on their pages
+  void Note() {
+    for (const Fact& f : std::as_const(world.facts)) {
+      if (f.at != world.now || !f.generic || !f.Heard() || (!f.sure.Believed() && !f.sure.Doubted())) { continue; }
+      const uint32_t k = KindRead(f);
+      if (!k || !ToldPage(k)) { continue; }
+      HeardOf(k);  //remembered from now
+      const std::string s = SayTerm(World::Learned(f.sure.Doubted() ? World::Negated(f.term) : f.term)), on = Source1::Percent(s);
+      if (s.empty() || IsIn(on, std::as_const(tree).nodes[k].props.at("told").words)) { continue; }
+      tree.nodes[k].props["told"].words.push_back(on);
+    }
+  }
+  const std::vector<std::string>& NotesOf(const std::string& word) {
+    if (!notes.contains(word) && kept) {
+      std::vector<std::string>& ws = notes[word];
+      std::ifstream in(LookedFile("told/" + word));
+      for (std::string l; std::getline(in, l);) { if (l.starts_with("says ")) { ws.push_back(l.substr(5)); } }
+    }
+    return notes[word];
+  }
+  //Any form of it: quibbers
+  uint32_t NotedAs(const std::string& low) {
+    if (const uint32_t n = FromNotes(low)) { return n; }
+    for (const auto& [stem, f] : lex.Unending(low)) { if (const uint32_t n = stem != low && stem.size() > 2 && !lex.Known(stem) ? FromNotes(stem) : 0) { return n; } }
+    return 0;
+  }
+  //What's unknown of what was heard, by such pages alone
+  void FromNotes(const Heard& h) {
+    std::set<std::string> back;
+    for (const std::string& w : h.toks) {
+      if (!std::isalpha((unsigned char)w[0]) || KnownWord(w)) { continue; }
+      if (const uint32_t n = NotedAs(Lower(w))) { back.insert(tree.Name(n)); }
+    }
+    if (back.empty()) { return; }
+    for (const auto& [w, d] : std::exchange(toTell, {})) { if (back.contains(w)) { ReadDefinition(w, d.second.substr(1), d.first); } else { toTell.push_back({w, d}); } }
+  }
+  //A word let go that it was told of: known again by its page. 0 if it has none
+  uint32_t FromNotes(const std::string& word) {
+    const std::vector<std::string> says = NotesOf(word);
+    if (says.empty()) { return 0; }
+    std::string why;
+    const uint32_t n = tree.Define(word, CORE(thing), "thing", why);
+    if (!n) { return 0; }
+    tree.nodes[n].props["told"] = Prop{};
+    world.ents[Source(NOTES)].trust = {TRUST_PERSON.lo, TRUST_PERSON.hi - 0.001f};  //someone's word, as it was (ReadDefinition makes a plain one's a reference's)
+    for (const std::string& s : says) { toTell.push_back({word, {NOTES, "=" + s}}); }
+    return n;
+  }
   Known1& HeardOf(uint32_t n) {
     Known1& h = wordHeard[n];
     if (h.name != tree.Name(n)) { h = {world.now, WORD_LIFE, tree.Name(n), {}}; }
@@ -4559,7 +4621,7 @@ struct Tai {
     bool read = false;  //in what a definition said
     for (std::istringstream in(world.LifeStr()); std::getline(in, ln);) {
       if (ln.starts_with("ent\t")) { if (id < world.ents.size() && world.ents[id++].hidden) { continue; } }  //no one it remembers
-      if (ln.starts_with("fact\t")) { read = fact < world.facts.size() && (OnlyRead(world.facts[fact]) || OfNoOne(world.facts[fact])); fact++; } else if (!ln.starts_with("just\t") && !ln.starts_with("why\t") && !ln.starts_with("felt\t")) { read = false; }
+      if (ln.starts_with("fact\t")) { read = fact < world.facts.size() && (OnlyRead(world.facts[fact]) || OnNotes(world.facts[fact]) || OfNoOne(world.facts[fact])); fact++; } else if (!ln.starts_with("just\t") && !ln.starts_with("why\t") && !ln.starts_with("felt\t")) { read = false; }
       if (read) { continue; }
       if (ln.starts_with("forgot\t") || ln.starts_with("kind\t")) { continue; }
       take(ln);
@@ -4574,12 +4636,13 @@ struct Tai {
     const std::vector<Node>& ns = std::as_const(tree).nodes;
     const Node& x = ns[n];
     const std::string name = tree.Name(n);
-    const std::vector<std::string>& from = x.props.at("from").words;
-    if (const Entry* e = from.size() > 1 ? Have(from[1]) : nullptr; !e || !e->there) { return true; }  //no page to read it back from
+    const std::vector<std::string> from = x.props.contains("from") ? x.props.at("from").words : std::vector<std::string>{};
+    const bool told = ToldPage(n) || OnlyUsed(n);  //its page says what was said of it, whatever that came to
+    if (const Entry* e = !told && from.size() > 1 ? Have(from[1]) : nullptr; !told && (!e || !e->there)) { return true; }  //no page to read it back from
     const Known1& h = HeardOf(n);
-    if (std::ranges::any_of(HasOwn(n), [&](const std::string& s) { return !h.read.contains(s); })) { return true; }
+    if (!told && std::ranges::any_of(HasOwn(n), [&](const std::string& s) { return !h.read.contains(s); })) { return true; }
     if (!x.kids.empty() || spoken.contains(name) || spoken.contains(tree.Ref(n)) || Used(n, true)) { return true; }
-    if (std::ranges::any_of(x.props, [&](const auto& p) { return !OF_PAGE.contains(p.first); })) { return true; }
+    if (!told && std::ranges::any_of(x.props, [&](const auto& p) { return !OF_PAGE.contains(p.first); })) { return true; }
     if (std::ranges::any_of(tree.NodeSenses(n), [](uint32_t s) { return tree.senses[s].lang != 0; })) { return true; }
     for (uint32_t i = 1; i < ns.size(); i++) {
       const Node& o = ns[i];
@@ -4596,8 +4659,15 @@ struct Tai {
     std::vector<std::string> as{word};
     for (uint32_t s : tree.NodeSenses(n)) { as.push_back(Lower(tree.Spell(s))); }
     if (const Prop* p = tree.PropOf(n, "from"); p && p->words.size() > 1) { as.push_back(p->words[1]); }
+    if (ToldPage(n)) {
+      std::vector<std::string>& ws = notes[word];
+      ws.clear();
+      std::string all = "word: " + word + "\n\n";
+      for (const std::string& w : std::as_const(tree).nodes[n].props.at("told").words) { ws.push_back(Source1::Unpercent(w)); all += "says " + ws.back() + "\n"; }
+      if (kept) { Keep(LookedFile("told/" + word), all); }
+    }
     std::vector<std::pair<uint32_t, uint32_t>> read;  //what its definition taught goes with it
-    for (const Fact& f : world.facts) { if (OnlyRead(f) && World::NodeOf(ReadOf(f).kind) == n) { for (const Just& j : f.just) { read.push_back({f.term, j.source}); } } }
+    for (const Fact& f : world.facts) { if ((OnlyRead(f) || OnNotes(f)) && KindRead(f) == n) { for (const Just& j : f.just) { read.push_back({f.term, j.source}); } } }
     for (const auto& [t, who] : read) { world.Unsay(t, who); }
     for (size_t i = world.facts.size(); i-- > 0;) {
       std::vector<uint32_t> ns;
@@ -5103,6 +5173,7 @@ struct Tai {
     }
     std::string low = Lower(word);
     looked.insert(low);
+    if (const uint32_t n = NotedAs(low)) { return n; }  //told of once, and let go (FORGETTING A WORD)
     return FromEntries(low);  //PLACING WORDS
   }
   //action.trans, action.intrans at 0.5 => action.trans@0.5, action.intrans@0.5
@@ -5190,7 +5261,7 @@ struct Tai {
     if (d.empty() || Source1::Words(d).size() > LONG_DEF) { return false; }
     uint32_t src = Source(by);
     world.ents[src].reference = true;  //no one a pronoun in the story could mean (World::Pronoun)
-    if (world.ents[src].trust == TRUST_PERSON) { world.ents[src].trust = TRUST_REFERENCE; }
+    if (world.ents[src].trust == TRUST_PERSON && by != NOTES) { world.ents[src].trust = TRUST_REFERENCE; }
     defining++;
     uint32_t was = near;
     near = 0;
@@ -7467,6 +7538,16 @@ struct Tai {
   /* Time passes without anything said (World.h FORGETTING): n moments, in which what isn't important or used fades;
      what fell under recall is forgotten (its episode; what it taught stays) */
   void Pass(int n) { world.Pass(n); FadeThoughts(); FadeWords(); }
+  //What who (a name; none: whoever spoke last) is likely to say next, and how likely (World.h PRECURSORS): for hearing speech
+  std::vector<std::pair<std::string, float>> WillSay(const std::string& who = "") {
+    uint32_t id = who.empty() ? world.speaker : 0;
+    for (uint32_t i = FIRST_THING; i < world.ents.size(); i++) { if (world.ents[i].name && World::Name(world.ents[i].name) == who + "*") { id = i; } }
+    std::vector<std::pair<std::string, float>> out;
+    if (id) { for (const auto& [t, p] : world.WillSay(id)) { out.push_back({SayTerm(t), p}); } }
+    return out;
+  }
+  //Kinds with an age or a size beyond that of what they're one of (World.h MEASURES): should be none
+  std::vector<std::string> Outsized() const { return World::Outsized(); }
   //What it makes of kinds by the ones it met (World.h CONJECTURES): I think all swans are white, but definitely most swans are white.
   std::vector<std::string> Conjectures() {
     std::vector<std::string> out;
@@ -7804,7 +7885,7 @@ struct Tai {
     }
     Forget0();
   }
-  void Forget0() { anew.clear(); narrowed.clear(); askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sought.clear(); taken.clear(); sumLook.clear(); letterKinds.clear(); uses.clear(); chosen.clear(); better.clear(); doubting.clear(); rethought.clear(); lackNow.clear(); puzzles.clear(); later.clear(); toTell.clear(); promised = false; wordHeard.clear(); wordsGone.clear(); wordsAt = 0; }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  void Forget0() { anew.clear(); narrowed.clear(); askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sought.clear(); taken.clear(); sumLook.clear(); letterKinds.clear(); uses.clear(); chosen.clear(); better.clear(); doubting.clear(); rethought.clear(); lackNow.clear(); puzzles.clear(); later.clear(); toTell.clear(); promised = false; wordHeard.clear(); wordsGone.clear(); notes.clear(); wordsAt = 0; }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:

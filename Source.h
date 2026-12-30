@@ -273,6 +273,13 @@ struct Source1 {
     return !s.empty() && s.size() <= 80 && s.front() != ' ' && s.back() != ' ' && s.front() != ':' && std::ranges::all_of(s, [](unsigned char c) { return std::isalpha(c) || c >= 0x80 || c == ' ' || c == '-' || c == '\''; }) &&
            std::ranges::any_of(s, [](unsigned char c) { return std::isalpha(c) || c >= 0x80; });
   }
+  static std::string Unpercent(const std::string& s) {
+    std::string o;
+    for (size_t i = 0; i < s.size(); i++) {
+      if (s[i] == '%' && i + 2 < s.size()) { o += (char)std::strtol(s.substr(i + 1, 2).c_str(), nullptr, 16); i += 2; } else { o += s[i]; }
+    }
+    return o;
+  }
   static std::string Percent(const std::string& s) {
     std::string o;
     for (unsigned char c : s) { if (std::isalnum(c) || c == '-' || c == '.') { o += c; } else { o += '%'; o += "0123456789ABCDEF"[c >> 4]; o += "0123456789ABCDEF"[c & 15]; } }
