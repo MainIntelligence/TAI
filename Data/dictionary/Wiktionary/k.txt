@@ -24,23 +24,23 @@ sound en 0 [kʰɪjp] | RP
 sound en 0 [kʰɪjp] | SSB, Southern US
 sound en 0 [k̟çi(ː)p] | US
 sound en 0 [k(ʰ)i(ː)p] | CA, Scotland
-verb en 1 1: continue; intermit; uphold | words: action, course, fall, maintain, mode, not | with: possession | labels: transitive
-verb en 1 1: remain | words: faithful, given, promise, word | labels: transitive | same: fullfill, hold, honor
+verb en 1 1: continue; intermit; uphold | words: action, course, fall, maintain, mode, not | with: possession | to: course, mode | seen to: possession | labels: transitive
+verb en 1 1: remain | words: faithful, given, promise, word | seen by: person | labels: transitive | same: fullfill, hold, honor
 verb en 1 1: hold | words: status | labels: transitive
-verb en 1 2: maintain | words: possession | labels: transitive
-verb en 1 2: maintain; preserve | words: certain, condition, state | labels: ditransitive, transitive | last: 1935
+verb en 1 2: maintain | words: possession | seen to: stock | seen by: person | labels: transitive
+verb en 1 2: maintain; preserve | words: certain, condition, state | seen to: specimen, dog | seen by: person, abundance | labels: ditransitive, transitive | last: 1935
 verb en 1 2: record | words: account, accounts, event, transaction, transactions | with: used | labels: transitive
 verb en 1 2: enter | words: account, accounts, book, etc, record, records | labels: transitive
-verb en 1 2: restrain | labels: transitive
-verb en 1 2: watch | words: guard, look, look after, protect, watch over | labels: with from, transitive
-verb en 1 2: supply (person) | words: financially, necessities, necessity, support | labels: transitive
-verb en 1 2: raise; care | labels: of living things, transitive | last: 2000
+verb en 1 2: restrain | seen to: gerbil | seen by: person | labels: transitive
+verb en 1 2: watch | words: guard, look, look after, protect, watch over | seen to: person | labels: with from, transitive
+verb en 1 2: supply (person) | words: financially, necessities, necessity, support | to: person | labels: transitive
+verb en 1 2: raise; care | seen to: since | seen by: animal | labels: of living things, transitive | last: 2000
 verb en 1 2: refrain | words: disclose, disclosing, freely, secret | labels: transitive | last: 2000
 verb en 1 2: maintain; conduct; manage | words: establishment, institution | labels: transitive | last: 1630
 verb en 1 2: to have habitually in stock | words: sale | labels: transitive
 verb en 1 1: hold | words: held, state | labels: intransitive
-verb en 1 2: continue | labels: intransitive | last: 2000
-verb en 1 2: remain | words: edible, otherwise, usable | with: latex, paint | labels: intransitive | last: 1707
+verb en 1 2: continue | seen by: person | labels: intransitive | last: 2000
+verb en 1 2: remain | words: edible, otherwise, usable | with: latex, paint | seen by: paint | labels: intransitive | last: 1707
 verb en 1 2: remain | words: state | labels: copulative, intransitive
 verb en 1 1: act | words: wicket-keeper | labels: intransitive, cricket
 verb en 1 1: observe; adhere; fulfill; swerve | words: not, violate | labels: transitive | last: 1873
@@ -126,19 +126,19 @@ noun en 1 2: color | words: made, mask, masked, transparent | labels: computer g
 noun en 1 1: degree | words: ability, applied, glue, liquid, paint, retain, roughness, such, surface
 adjective en 1 1: indispensable supremely important | last: 2000
 adjective en 1 1: important salient | last: 2000
-verb en 1 1: fit | words: lock | with: off
+verb en 1 1: fit | words: lock | with: off | to: lock
 verb en 1 1: fit | words: assembly, maintain, mechanical, orientation, pieces | with: off
 verb en 1 1: mark | words: class, indicate, indicating, membership, symbol | with: off | last: 2000
-verb en 1 1: depress | words: radio telegraphy, telegraph, telegraphy | with: off | labels: telegraphy and radio telegraphy
+verb en 1 1: depress | words: radio telegraphy, telegraph, telegraphy | with: off | to: key | labels: telegraphy and radio telegraphy
 verb en 1 1: operate | words: radio, switch, transmitter, two-way | with: off | labels: radio
-verb en 1 1: enter (more) | words: information, keyboard, keypad, typing, usually | with: off | labels: computing
-verb en 1 1: vandalize (car) | words: etc, implement, scratch, scratching, such | with: off | labels: colloquial
+verb en 1 1: enter (more) | words: information, keyboard, keypad, typing, usually | with: off | to: information | labels: computing
+verb en 1 1: vandalize (car) | words: etc, implement, scratch, scratching, such | with: off | to: car | seen by: animal | labels: colloquial
 verb en 1 1: link | words: legend, might | with: off | last: 2000
 verb en 1 1: to be identified as | words: certain, taxon, using | with: off | labels: intransitive, biology, chiefly, taxonomy
 verb en 1 1: modify | words: advertisement, demographic, group, particular, target | with: off | labels: advertising, transitive | last: 1998
 verb en 1 1: attune; set; pitch | with: off
 verb en 1 1: fasten; fasten | words: firmly, keys, secure, tighten, wedges | with: off | last: 1744
-verb en 1 1: prepare (part place) | words: adding, forced, holds, is, laths, plaster, plastering, rest, through | with: off
+verb en 1 1: prepare (part place) | words: adding, forced, holds, is, laths, plaster, plastering, rest, through | with: off | to: part, rest
 verb en 1 1: provide | words: arch, keystone | with: off | last: 1950
 verb en 1 1:  | with: off | of: chromakey | last: 2000
 noun en 2 1: small islands | words: island, string
@@ -149,20 +149,20 @@ topics Typing keyboards, Buttons, Plant anatomy
 = kick
 sound en 0 /kɪk/ | 
 sound en 0 [kʰɪk] | 
-verb en 1 1: strike | words: extremity, foot, hit, leg | with: did | labels: transitive | last: 2000
+verb en 1 1: strike | words: extremity, foot, hit, leg | with: did | seen to: brother | seen by: person | labels: transitive | last: 2000
 verb en 1 1: to make sharp jerking | words: leg, movement, strike | labels: intransitive
 verb en 1 1: direct | words: blow, foot, leg, particular, place | with: ball | labels: transitive | last: 1905
 verb en 1 1: eject | words: summarily | labels: with "off" or "out" | last: 1992
-verb en 1 1: forcibly | words: activity, online, participant, remove | labels: transitive, Internet
-verb en 1 1: overcome; free | words: bothersome, difficult, issue, obstacle, oneself, problem | labels: transitive, slang
-verb en 1 1: move | words: push, suddenly, violently | last: 2000
+verb en 1 1: forcibly | words: activity, online, participant, remove | seen to: animal | labels: transitive, Internet
+verb en 1 1: overcome; free | words: bothersome, difficult, issue, obstacle, oneself, problem | to: issue, obstacle | seen by: person | labels: transitive, slang
+verb en 1 1: move | words: push, suddenly, violently | seen by: force | last: 2000
 verb en 1 1: recoil; push | words: recoiling | labels: of a firearm | last: 2000
-verb en 1 1: attack | words: force, move, order, piece | labels: chess, transitive
+verb en 1 1: attack | words: force, move, order, piece | to: piece | labels: chess, transitive
 verb en 1 1: accelerate | words: away, break, effort, pedal, quickly, riders, stroke, strokes | labels: intransitive, cycling
 verb en 1 1: show | words: opposition, resistance | labels: intransitive | same: balk, object
 verb en 1 1: start | words: engage | last: 1954
 verb en 1 1: reset | words: timer, watchdog, watchdog timer | labels: computing, transitive | last: 2000
-verb en 1 1: reproach | words: making, missing, mistake, oneself, opportunity | labels: reflexive, informal | same: beat oneself up, live to regret
+verb en 1 1: reproach | words: making, missing, mistake, oneself, opportunity | seen by: animal | labels: reflexive, informal | same: beat oneself up, live to regret
 noun en 1 1: hit or | words: foot, knee, leg, strike | same: calcation | last: 2000
 noun en 1 1: action | words: foot, leg, swing, swinging
 noun en 1 2: motion | words: kicking, stroke, swim, used | labels: swimming | last: 1935
@@ -181,7 +181,7 @@ noun en 1 1:  | labels: film, television | of: kicker
 noun en 1 1: shoe | labels: colloquial | last: 2000
 noun en 1 1:  | words: 808 | labels: music | of: kickdrum
 verb en 2 1: die | labels: intransitive | last: 2000
-verb en 3 1: to be emphatically excellent | with: band | labels: slang, intransitive | same: bang, rock, rule, slap
+verb en 3 1: to be emphatically excellent | with: band | seen by: band | labels: slang, intransitive | same: bang, rock, rule, slap
 topics Buttons, Violence
 = kid
 sound en 0 /ˈkɪd/ | 
@@ -197,12 +197,17 @@ noun en 1 2: meat | words: goat, young | labels: uncountable | same: cabrito, ca
 noun en 1 1: young antelope
 noun en 1 1: small tub | words: food, mess, received, sailor, sailors, wooden | labels: nautical | last: 1830
 verb en 1 1: dupe | words: deceive | labels: transitive, colloquial, usually present participle | last: 1965
-verb en 1 2: deceive | words: dupe, joke | with: stop, kidding | labels: transitive, colloquial, usually present participle
+verb en 1 2: deceive | words: dupe, joke | with: stop, kidding | seen to: person | seen by: person | labels: transitive, colloquial, usually present participle
 verb en 1 2: deceive | words: expectations, having, oneself, unrealistic | labels: reflexive, usually present participle, transitive, colloquial
-verb en 1 1: mock | words: fool, playful, way | labels: transitive, colloquial, usually present participle
+verb en 1 1: mock | words: fool, playful, way | to: person | seen to: animal | seen by: person | labels: transitive, colloquial, usually present participle
 verb en 1 1: joke | labels: intransitive, colloquial, usually present participle | same: fun
-verb en 1 1: to give birth | words: give birth | labels: intransitive | last: 2000
+verb en 1 1: to give birth | words: give birth | by: goat | labels: intransitive | last: 2000
 topics Antelopes, Baby animals, Children, Comedy, Family members, Goats, Hides, Meats, People, Deception, Human behaviour
+= kidnap
+sound en 0 /ˈkɪdnæp/ | 
+sound en 0 /kɪdˈnæp/ | {{w English language in Northern England Northern England}}, [[Appendix:Glossary#dated dated]]
+verb en 0 1: seize (person) | words: conceal, detain, ransom, sometimes, transport, unlawfully | to: person | labels: transitive | last: 2000
+noun en 0 1: crime , | words: instance, kidnapping
 = kill
 sound en 0 /ˈkɪl/ | RP, US, CA
 sound en 0 [ˈkʰɪɫ] | RP, US, CA
@@ -210,19 +215,19 @@ sound en 0 [ˈkʰɪʊ̯] | l-vocalization
 sound en 0 [ˈkɪɤ̯] | l-vocalization
 verb en 1 1: to put to death; extinguish | words: life | labels: transitive | last: 2000
 verb en 1 1: render; shut | words: extinguish, inoperative, off, out, put out, shut off | labels: transitive | last: 1978
-verb en 1 1: stop; terminate | words: cease, render, void | labels: transitive, figuratively | last: 2000
-verb en 1 1: amaze | words: exceed, incapacitate, otherwise, stun | with: joke | labels: transitive, figuratively, hyperbole
-verb en 1 1: to cause great pain ,; hurt | words: discomfort, distress | labels: transitive, intransitive, figuratively, hyperbole | last: 2000
+verb en 1 1: stop; terminate | words: cease, render, void | seen to: story, plan | seen by: editor, house | labels: transitive, figuratively | last: 2000
+verb en 1 1: amaze | words: exceed, incapacitate, otherwise, stun | with: joke | seen to: person | seen by: animal, joke | labels: transitive, figuratively, hyperbole
+verb en 1 1: to cause great pain ,; hurt | words: discomfort, distress | seen to: foot | seen by: shoe | labels: transitive, intransitive, figuratively, hyperbole | last: 2000
 verb en 1 1: produce | words: dissatisfaction, feeling, feelings, revulsion | labels: transitive, figuratively | last: 2000
-verb en 1 1: use | words: up, use up, waste | labels: transitive | last: 2000
+verb en 1 1: use | words: up, use up, waste | seen to: time | seen by: person | labels: transitive | last: 2000
 verb en 1 1: overpower | words: defeat, overwhelm | labels: transitive, figuratively, informal
 verb en 1 1: force | words: business, company, out | labels: transitive
-verb en 1 1: punish | words: severely | labels: figuratively, informal, hyperbole, transitive
-verb en 1 1: strike (ball) | words: against, defend, etc, force, impossible, is, placement, point, shot, such, usually, winning | labels: transitive, sports | last: 2000
-verb en 1 1: to cause to be out (ball) | words: etc, gameplay, out of play, play, resulting, stoppage | labels: transitive, sports
+verb en 1 1: punish | words: severely | seen to: person | seen by: parent | labels: figuratively, informal, hyperbole, transitive
+verb en 1 1: strike (ball) | words: against, defend, etc, force, impossible, is, placement, point, shot, such, usually, winning | to: ball | labels: transitive, sports | last: 2000
+verb en 1 1: to cause to be out (ball) | words: etc, gameplay, out of play, play, resulting, stoppage | to: ball | labels: transitive, sports
 verb en 1 1: succeed | words: audience, comedy, especially | last: 2000
 verb en 1 1: to cause to assume | words: value | labels: mathematics, transitive, informal
-verb en 1 1: disconnect | words: involuntarily, irc, network, user | labels: computing, Internet, IRC, transitive
+verb en 1 1: disconnect | words: involuntarily, irc, network, user | to: user | labels: computing, Internet, IRC, transitive
 verb en 1 1: deadmelt | labels: metallurgy
 verb en 1 1: sexually | words: penetrate, skillful, way | labels: slang | last: 1992
 verb en 1 1: exert | words: degree, excessive, oneself | labels: reflexive, informal
@@ -237,7 +242,7 @@ sound en 0 /kɪln/ | RP
 sound en 0 /kɪl/ | RP
 sound en 0 /kɪl(n)/ | GA
 noun en 0 1: oven or; for example , firing ceramics , curing or | words: anything, burning, calcining, ceramic, chamber, cure, drying, fire, furnace, grain, harden, hardening, heated, preserving, purpose, tobacco | last: 2000
-verb en 0 1: bake; fire | labels: transitive
+verb en 0 1: bake; fire | seen by: person | labels: transitive
 topics Combustion
 = kilogram
 sound en 0 /ˈkɪləɡɹæm/ | 
@@ -309,7 +314,7 @@ noun en 1 1: large sizes | words: certain, items, related, senses
 noun en 1 2: bed | words: king-sized | last: 2000
 noun en 1 2: skin | words: king skin | labels: UK, slang
 noun en 1 1: vertex | words: 2, can, directed, directed graph, graph, length, path, reach, via | labels: graph theory
-verb en 1 1: crown (person) | last: 2000
+verb en 1 1: crown (person) | to: person | last: 2000
 verb en 1 1: rule
 verb en 1 1: perform | words: duties | last: 2000
 verb en 1 1: assume; lord | words: lord it over, preeminence, pretend | last: 1917
@@ -331,8 +336,8 @@ sound en 0 /kɪs/ |
 sound en 0 [kʰɪs] | 
 verb en 1 1: touch | words: affection, against, greeting, lip, lips, love, part, passion, press, show, usually | with: saw, jerry, kissing | labels: transitive | last: 2000
 verb en 1 2: touch | words: affection, express, lip, lips, love, passion, s, together, usually | labels: reciprocal, of two or more people, transitive | last: 1990
-verb en 1 1: touch; to come into contact | words: lightly, slightly | labels: ambitransitive
-verb en 1 2: lightly | words: flavor, scent | labels: intransitive, ambitransitive
+verb en 1 1: touch; to come into contact | words: lightly, slightly | to: cause | seen by: ball | labels: ambitransitive
+verb en 1 2: lightly | words: flavor, scent | seen to: cake | labels: intransitive, ambitransitive
 noun en 2 1: touch | words: affection, express, greeting, lip, lips, love, usually | last: 1889
 noun en 2 2: mark | words: bestowal, end, letter, message, placed, receiver, sender, signifying, type, x | last: 1966
 noun en 2 1: gentle and; caress | words: light, touch
@@ -357,7 +362,7 @@ noun en 1 1: distribution , | words: full, opposed, patch, software, upgrade | l
 noun en 1 1: set | words: abilities, character, chosen, playable, skills | labels: video games
 noun en 1 1: kit | words: drum, drum kit | labels: music
 verb en 1 1: assemble | words: collect, kits | labels: transitive
-verb en 1 1: equip | words: somebody | labels: transitive | same: kit out, kit up
+verb en 1 1: equip | words: somebody | to: person | labels: transitive | same: kit out, kit up
 noun en 2 1: kitten | words: cat, young
 noun en 2 1: cat | words: general | labels: by extension | last: 1890
 noun en 2 1: fox | words: kit fox
@@ -381,6 +386,12 @@ verb en 0 1: to do kitchen work; prepare | words: food | last: 1979
 verb en 0 1: embellish; season | words: add, basic, condiment, condiments, etc, food | last: 1907
 verb en 0 1: embellish; dress | words: dress up, up | labels: by extension | last: 2000
 topics Kitchen, Rooms, Cooking
+= kneel
+sound en 0 /niːl/ | 
+sound en 0 /kniːl/ | Early Modern
+verb en 0 1: rest; move | words: bent, knee, knees, only, position, s, sometimes, such | labels: intransitive
+verb en 0 1: sink | words: down, easier, enter, entrance, is, level, making, passenger, passengers, pavement | by: bus, vehicle | labels: intransitive, of a bus or other vehicle
+verb en 0 1: to cause to kneel | seen to: doll | seen by: animal | labels: transitive
 = knife
 sound en 0 /ˈnaɪ̯f/ | RP, GA
 sound en 0 /ˈnɐɪ̯f/ | CA, Canadian raising
@@ -393,12 +404,37 @@ sound en 0 /ˈnaːf/ | [[w:Southern accent (United States) Inland Southern US]],
 noun en 0 1: utensil or; pointed | words: attached, blade, consisting, cutting, designed, edge, flat, handle, hard, material, may, metal, piece, piercing, sharpen, sharpened, steel, tool, usually | last: 2000
 noun en 0 1: weapon; dagger | words: aforementioned, called, designed, intended, short, slash, slashing, specifications, stab, stabbing, sword, too
 noun en 0 1: part | words: blade-like, chipper, cutting, designed, machine, such, tool
-verb en 0 1: cut | labels: transitive
-verb en 0 1: use | words: edge, injure, kill, otherwise, sharp, slash, slashing, stab, stabbing, weapon | labels: transitive
+verb en 0 1: cut | seen by: boat | labels: transitive
+verb en 0 1: use | words: edge, injure, kill, otherwise, sharp, slash, slashing, stab, stabbing, weapon | seen to: animal | labels: transitive
 verb en 0 1: cut | words: through | with: boat, knifed, through | labels: intransitive
 verb en 0 1: betray | words: context, especially, political, slate | labels: transitive | same: burn, quisle, stab in the back
 verb en 0 1: positively | words: compare, cut, denigrate, especially, ignore, order | labels: transitive
 topics Cutlery, Knives, Violence, Weapons
+= knight
+sound en 0 /ˈnaɪ̯t/ | GA, RP
+sound en 0 [ˈnaɪ̯t] | GA, RP
+sound en 0 /ˈnɐɪ̯t/ | 
+sound en 0 [ˈnɐɪ̯t] | 
+sound en 0 /ˈnɜɪ̯t/ | 
+sound en 0 [ˈnɜɪ̯t] | 
+sound en 0 /ˈnʌɪ̯t/ | 
+sound en 0 [ˈnʌɪ̯t] | 
+sound en 0 /ˈnəɪ̯t/ | 
+sound en 0 [ˈnəɪ̯t] | 
+sound en 0 /ˈnɑɪ̯t/ | AU, NZ
+sound en 0 [ˈnɑ̟ɪ̯t] | AU, NZ
+sound en 0 /ˈnɒɪ̯t/ | AU, NZ
+sound en 0 [ˈnɒ̈ɪ̯t] | AU, NZ
+noun en 1 1: armored and | words: ages, middle, middle ages, mounted, warrior | labels: by extension | last: 1980
+noun en 1 1: person | words: been, conferred, has, knighthood, monarch | labels: modern
+noun en 1 1: brave , | words: chivalrous, devoted, honorable, interest, love, love interest, man, noble | labels: literary
+noun en 1 1: piece , | words: angles, chess, chess piece, direction, head, horse, intervening, is, leaping, move, often, pieces, right, s, shape, single, squares | labels: chess | last: 2000
+noun en 1 1: butterflies | words: genus, nymphalid, various, ypthima | labels: entomology
+noun en 1 1: mushroom to | words: belonging, genus, tricholoma | labels: modern
+noun en 1 1: butterfly , | words: asia, found, nymphalid, species, subtropical, tropical | last: 2000
+verb en 2 1: confer | words: knighthood, upon | with: king, knighted, young | seen to: squire | seen by: king | labels: transitive | same: beknight | last: 1971
+verb en 2 1: promote | words: pawn | labels: chess, transitive
+topics Euagarics, Feudalism, People, Satyrine butterflies, Stock characters
 = knob
 sound en 0 /nɒb/ | 
 sound en 0 /nɑb/ | 
@@ -419,7 +455,7 @@ noun en 0 1: bulb | words: clove, cloves, consisting, garlic, multiple, plant
 noun en 0 1: freshman | words: carolina, citadel, college, military, south | labels: slang, US
 verb en 0 1: protrude | labels: intransitive
 verb en 0 1: furnish | words: knobble, produce | labels: transitive
-verb en 0 1: to have sex with | words: have sex | labels: British, slang, vulgar, transitive, of a man
+verb en 0 1: to have sex with | words: have sex | by: man | labels: British, slang, vulgar, transitive, of a man
 topics Genitalia, Landforms
 = knock
 sound en 0 /nɒk/ | RP
@@ -468,8 +504,8 @@ noun en 1 1: unit | words: aircraft, airspeed, ambient, atmospheric, calibrated,
 noun en 1 1: mile | words: nautical, nautical mile | labels: nautical | same: nm
 noun en 1 1: glandis | words: bulbus, bulbus glandis | labels: slang
 noun en 1 1: group | words: intertwined, snake | labels: collective | last: 2000
-verb en 1 1: form; tie | words: knots | labels: transitive | opposite: loosen, unbind, unknot, untie
-verb en 1 1: form | words: concentration, concern, etc, forehead, sign, surprise, wrinkles | labels: transitive
+verb en 1 1: form; tie | words: knots | seen by: person | labels: transitive | opposite: loosen, unbind, unknot, untie
+verb en 1 1: form | words: concentration, concern, etc, forehead, sign, surprise, wrinkles | seen to: brow | seen by: animal | labels: transitive
 verb en 1 1: unite; knit | words: closely, together
 verb en 1 1: form | words: knots | labels: intransitive
 verb en 1 1: knit | words: fringe, knots | labels: intransitive
@@ -490,16 +526,16 @@ sound en 0 /nəʉ/ | Australia
 sound en 3 /noʊ/ | SG
 sound en 3 [noː˨˦] | SG
 sound en 3 [ˈno(˧˨)] | SG
-verb en 1 1: perceive; to be certain of; to be certain | words: factuality, truth | labels: transitive
+verb en 1 1: perceive; to be certain of; to be certain | words: factuality, truth | seen by: person | labels: transitive
 verb en 1 1: to be or become aware | words: cognizant | labels: intransitive
-verb en 1 1: to be aware of; to be cognizant of | labels: transitive
-verb en 1 1: to be acquainted or familiar; to have encountered | words: encounter | labels: transitive
-verb en 1 1: experience | with: relationship, ups | labels: transitive | last: 1991
-verb en 1 1: understand | words: experience, grasp, study, through | with: enemy | last: 2000
-verb en 1 1: to be able to distinguish; recognize | words: comparison, contrast, discern, nature, particularly | with: right, wrong | labels: transitive
+verb en 1 1: to be aware of; to be cognizant of | seen by: animal, person | labels: transitive
+verb en 1 1: to be acquainted or familiar; to have encountered | words: encounter | seen to: mother | seen by: person | labels: transitive
+verb en 1 1: experience | with: relationship, ups | seen to: ups, down | seen by: relationship | labels: transitive | last: 1991
+verb en 1 1: understand | words: experience, grasp, study, through | with: enemy | seen to: enemy, person | seen by: animal, person | last: 2000
+verb en 1 1: to be able to distinguish; recognize | words: comparison, contrast, discern, nature, particularly | with: right, wrong | seen to: right, number | seen by: person | labels: transitive
 verb en 1 1: recognize | words: absence, change, encountered, previously, same | labels: transitive | last: 1688
-verb en 1 1: to have knowledge; to have information , be | words: informed | with: century | labels: intransitive | last: 2000
-verb en 1 1: to be able to play | words: music, perform, piece, song | labels: transitive
+verb en 1 1: to have knowledge; to have information , be | words: informed | with: century | seen to: vital | seen by: animal | labels: intransitive | last: 2000
+verb en 1 1: to be able to play | words: music, perform, piece, song | to: song, piece | seen to: hill | seen by: person | labels: transitive
 verb en 1 1: to have indexed and have | words: database, information, s, within | labels: transitive
 verb en 1 1: maintain; hold | words: belief, definition, given, justified, knowledge, philosophical, subject, true | labels: transitive, philosophy
 noun en 1 1: knowledge; state | words: confined, fixed, now, phrase

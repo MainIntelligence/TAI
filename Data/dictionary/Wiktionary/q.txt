@@ -4,6 +4,25 @@ sound en 0 /ˈkwɑdɹəˌpɛd/ | GA
 noun en 0 1: four-legged animal | words: four-footed | same: tetrapod | last: 2000
 noun en 0 1: ambulating | words: fours, mammal, on all fours
 topics Four
+= qualify
+sound en 0 /ˈkwɒl.ɪ.faɪ/ | RP
+sound en 0 /ˈkwɑ.lɪ.faɪ/ | GA, dialects of Canada
+sound en 0 /ˈkwɑ.lə.faɪ/ | GA, dialects of Canada
+sound en 0 /ˈkwɒl.ɪ.faɪ/ | CA, dialects of the US
+sound en 0 /ˈkwɔl.ɪ.fɑe/ | AU
+sound en 0 /ˈkwɒl.ə.faɪ/ | NZ
+sound en 0 [ˈkwɔ̟l.ə.fɑe̯] | NZ
+sound en 0 /ˈkwæl.ɪ.faɪ/ | obsolete
+verb en 0 1: describe | words: characterize, listing, qualities | labels: transitive
+verb en 0 1: successfully | words: category, conditions, description, fall, meeting, requisite | labels: intransitive | last: 2000
+verb en 0 1: to make someone competent or | words: eligible, position, task | labels: transitive
+verb en 0 1: to become competent or eligible | words: position, task | labels: intransitive, reflexive
+verb en 0 1: certify | words: license | labels: transitive
+verb en 0 1: modify | words: add, assertion, condition, conditions, especially, limit, moderate, requirement, requirements, restrict, true | labels: transitive
+verb en 0 1: compete | words: competition, eligible, next, stage, successfully | labels: intransitive
+verb en 0 1: to give individual quality to; modulate; vary; regulate | labels: transitive
+verb en 0 1: throw | words: catch, least, object, twice | seen to: ball | seen by: person | labels: transitive, juggling
+noun en 0 1: instance of throwing | words: catching, least, prop, twice | labels: juggling
 = quality
 sound en 0 /ˈkwɒlɪti/ | RP
 sound en 0 /ˈkwɔlɪtɪj/ | SSB
@@ -40,6 +59,25 @@ noun en 0 1: measure or | words: amount, considerable
 noun en 0 1: property of | words: body, can, expressed, has, magnitude, phenomenon, reference, substance, where | labels: metrology
 noun en 0 1: indicates | words: considered, entire, expression, henceforth, is, object, preceding, single | labels: mathematics | last: 2000
 noun en 0 1: length of sounds | words: sound | labels: phonology
+= quarantine
+sound en 0 /ˈkwɔɹ.ən.tin/ | GA
+sound en 0 /ˈkɔɹ.ən.tin/ | GA
+sound en 0 /ˈkwɑɹ.ən.tin/ | NYC
+sound en 0 /ˈkwɒɹ.ən.tiːn/ | RP
+sound en 0 /ˈkwɒrn̩tiːn/ | RP
+noun en 0 1: period | words: 40, day, particularly
+noun en 0 1: period | words: any, contagious, disease, enact, enacted, flora, general, general public, instance, isolation, livestock, native, prevent, public, spread, state | last: 2000
+noun en 0 1: similar period | words: detention, enforced, instance, isolation, rigidly, self-, self-enforced, state | labels: figurative | last: 1667
+noun en 0 1: place | words: enforced, is, isolation, lazaret, such, where
+noun en 0 1: period | words: allowed, are, contain, disease, homes, infectious, infectious disease, leave, not, people, spread, time, where | labels: colloquial | same: lockdown, stay-at-home order
+noun en 0 1: blockade | words: action, another, country, diplomatic, diplomatic relations, isolate, one, other, relations, seek, seeks, suspension, trade, whereby | labels: politics, figurative
+noun en 0 1: isolation; from the rest of a computer network to | words: bug, computer virus, damage, drive, etc, limit, program, virus | labels: computing, figurative
+noun en 0 1: program; isolated | words: computer, drive, etc, thus | labels: computing, figurative
+verb en 0 1: place | words: any, contagious, disease, isolation, prevent, spread | labels: transitive
+verb en 0 1: enter | words: avoid, disease, epidemic, particularly, self-quarantine, stay | labels: intransitive
+verb en 0 1:  | words: generally, more | labels: figurative, transitive | of: isolate
+verb en 0 1:  | labels: figurative, transitive | of: restrict | last: 1912
+topics Forty, Venice, Public safety, Healthcare, Medicine
 = queen
 sound en 0 /kwiːn/ | 
 sound en 0 [kʰw̥iːn] | 
@@ -69,7 +107,7 @@ verb en 0 1: to make queen or | words: figuratively, status | labels: transitive
 verb en 0 1: promote | words: pawn | labels: chess | last: 2000
 verb en 0 1: to be queen bee | words: colony | labels: beekeeping | last: 1957
 verb en 0 1: provide | words: bee, new | labels: beekeeping | opposite: dequeen | last: 2000
-verb en 0 1: sit | words: face, head, oral, oral sex, person’s, receive, sex, straddling, typically | labels: BDSM, slang, transitive, usually, of a woman | same: face-sit, king | last: 2000
+verb en 0 1: sit | words: face, head, oral, oral sex, person’s, receive, sex, straddling, typically | by: woman | labels: BDSM, slang, transitive, usually, of a woman | same: face-sit, king | last: 2000
 topics Bedding, Cats, Danaine butterflies, Female animals, Female people, Heads of state, Monarchy, Occupations, People, Sex positions, Stone fruits, Stock characters
 = question
 sound en 0 /ˈkwɛs.tʃən/ | UK
@@ -129,13 +167,26 @@ adjective en 0 1: not busy of low quantity | same: slow, unbusy
 adjective en 0 1: not talking much or not talking loudly; reserved | opposite: garrulous, prolix | same: reticent
 adjective en 0 1: not showy; undemonstrative | same: modest, plain, simple | last: 2000
 adjective en 0 1: requiring little or interaction | labels: software | same: silent, unattended
-verb en 0 1: to cause to become quiet | labels: transitive | same: quiet down, quieten
-verb en 0 1: to become quiet or calm | labels: intransitive | same: quiet down, quieten
+verb en 0 1: to cause to become quiet | to: person | seen to: crowd | seen by: umpire | labels: transitive | same: quiet down, quieten
+verb en 0 1: to become quiet or calm | seen to: person | seen by: person | labels: intransitive | same: quiet down, quieten
 noun en 0 1: absence; quietness | words: sound | last: 1989
 noun en 0 1: absence; stillness , | words: movement, tranquility
 noun en 0 1: absence; peace , | words: disturbance, security, trouble
 interjection en 0 1: be quiet
 topics Silence, Sound, Personality
+= quit
+sound en 0 /kwɪt/ | 
+sound en 0 [kʰw̥ɪt] | 
+adjective en 1 1: released from obligation penalty etc; free clear or rid | words: of, release | labels: usually followed by of | last: 1990
+verb en 1 1: leave (place) | with: scores, ahead, buddy, claim, deed, lit, oxygen, habit | to: place | labels: transitive | last: 1943
+verb en 1 1: set; free; relieve; clear | words: anything, harmful, liberate, oppressive, rest | with: scores, ahead, buddy, claim, deed, lit, oxygen, habit | labels: transitive | last: 1688
+verb en 1 1: release; absolve; acquit | words: accusation, etc, obligation, penalty | with: scores, ahead, buddy, claim, deed, lit, oxygen, habit | labels: transitive
+verb en 1 1: abandon (thing) | words: renounce | with: scores, ahead, buddy, claim, deed, lit, oxygen, habit | to: thing | labels: transitive
+verb en 1 1: resign (job) | words: etc, office, position | with: scores, ahead, buddy, claim, deed, lit, oxygen, habit | to: job, position | seen to: job | seen by: person | labels: ambitransitive
+verb en 1 1: stop | words: activity, give up, up | with: scores, ahead, buddy, claim, deed, lit, oxygen, habit, john, planning | to: activity | labels: ambitransitive
+verb en 1 1: close | words: application | with: scores, ahead, buddy, claim, deed, lit, oxygen, habit | to: application | labels: transitive, computing
+noun en 2 1: small native to | words: america, birds, numerous, passerine, species, tropical | last: 2000
+topics Tanagers
 = quote
 sound en 0 /kwəʊt/ | UK
 sound en 0 /kwoʊt/ | US, CA
@@ -145,7 +196,7 @@ noun en 0 1: statement to; quotation | words: attributed, person
 noun en 0 1: mark | words: quotation, quotation mark
 noun en 0 1: summary; quotation | words: done, price, set, work
 noun en 0 1: set and; quotation | words: commodity, financial, offered, potential, price, security, seller
-verb en 0 1: repeat (words person) | words: exact | with: writer, quoted | labels: transitive
+verb en 0 1: repeat (words person) | words: exact | with: writer, quoted | to: word | labels: transitive
 verb en 0 1: prepare; estimate | words: done, price, set, summary, work | labels: transitive
 verb en 0 1: name | words: current, financial, notably, price, security | labels: commerce, transitive
 verb en 0 1: indicate | words: equivalent, means, quotation, start, verbally | labels: intransitive

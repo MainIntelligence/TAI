@@ -1582,3 +1582,7 @@ reply: is dog a long word? => No, “dog” is not a long word.
 reply: is dogs a plural? => Yes, “dogs” is a plural.
 reply: the dog sounds happy. does the dog sound happy? => Yes, the dog sounds happy.
 reply: Mary sent John a letter. who sent the letter? => Mary.
+//Absences, and what only a physical thing does (TAI.h WHAT A VERB TAKES)
+reply: is a hole a physical thing? => No, a hole is an absence.
+reply: is a gap an animal? => No, a gap is an absence.
+reply: can a hole fall? => No, a hole probably can not fall.

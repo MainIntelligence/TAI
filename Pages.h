@@ -11,6 +11,7 @@
      noun en 1 2: drop | words: clear crying eye liquid salty | labels: countable | of: .. | form: PLURAL | opposite: .. | same: ..
    the first number is which origin's, the second how deep (## in the source). partly: something in it wasn't understood
      PROBLEM: what a definition tells besides (a hammer is for hitting) is only in its words
+     to, by: what a doing's definition says it's done to and by; seen to, seen by: what its examples show (TAI.h WHAT A VERB TAKES)
      PROBLEM: the examples it's said in aren't kept, only what they taught while it was learned, and with: the words a doing is usually said
      with (bat: eye, eyelash) */
 struct Page {
@@ -87,6 +88,10 @@ struct Page {
       t += (m.part.empty() ? "-" : m.part) + " " + m.lang + " " + std::to_string(m.origin) + " " + std::to_string(m.deep) + ": " + Clean(m.text);
       field("words", m.links);
       field("with", m.with);
+      field("to", m.to);
+      field("by", m.by);
+      field("seen to", m.seento);
+      field("seen by", m.seenby);
       field("labels", m.labels);
       if (!m.of.empty()) { field("of", {m.of}); }
       field("form", m.forms);
@@ -131,6 +136,10 @@ struct Page {
       m.text = Source1::Trim(fs[0].substr(c + 1));
       m.links = many(by["words"]);
       m.with = many(by["with"]);
+      m.to = many(by["to"]);
+      m.by = many(by["by"]);
+      m.seento = many(by["seen to"]);
+      m.seenby = many(by["seen by"]);
       m.labels = many(by["labels"]);
       m.of = by["of"];
       m.forms = many(by["form"]);

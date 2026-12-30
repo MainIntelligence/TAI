@@ -1,3 +1,8 @@
+= uck
+sound en 1 /ʌk/ | 
+sound en 2 /ʔʌk/ | 
+sound en 2 /ʌk/ | 
+interjection en 1 1:  | of: yuck | last: 2000
 = ugly
 sound en 0 /ˈʌɡli/ | 
 sound en 0 /ˈɜɡli/ | Southern US, AAVE, [[w: Fronting fronting]]
@@ -11,6 +16,21 @@ noun en 0 1: ugliness | labels: slang, uncountable | last: 2000
 noun en 0 1: ugly person | words: thing | labels: slang
 noun en 0 1: any whose | words: fitting, neatly, pallet, prevents, product, shape, size | labels: logistics, informal | last: 2000
 topics Appearance
+= ule
+sound en 0 /ˈuleɪ/ | 
+sound en 0 /ˈuli/ | 
+noun en 0 1: tree | words: american, breadfruit, caoutchouc, central, central america, contains, juice, mexican, milky, related
+topics Mulberry family plants
+= umber
+sound en 0 /ˈʌmbə/ | RP
+sound en 0 /ˈʌmbɚ/ | 
+noun en 0 1: brown clay , | words: contains, darker, iron, manganese, ochre, oxides, somewhat
+noun en 0 1:  | of: umbrere
+noun en 0 1: grayling
+noun en 0 1: brown bird; hamerkop | words: african, allied, dusky, heron, herons, shoebill, wading
+adjective en 0 1: of reddish brown colour like of pigment | words: red | last: 1819
+verb en 0 1: to give reddish-brown colour | labels: transitive | last: 1807
+topics Browns, Freshwater birds
 = umbrella
 sound en 0 /ʌmˈbɹɛl.ə/ | RP, GA
 sound en 0 /ˈʌm.bɹɛl.ə/ | Southern US
@@ -34,8 +54,8 @@ adjective en 1 1: not having clear idea; uncertain
 = uncover
 sound en 0 /ʌnˈkʌvɚ/ | GA
 sound en 0 /ʌnˈkʌvə(ɹ)/ | RP
-verb en 0 1: remove | words: cover | with: model, railway, was
-verb en 0 1: reveal | words: identity | with: murderer, has, finally, been
+verb en 0 1: remove | words: cover | with: model, railway, was | seen to: railway
+verb en 0 1: reveal | words: identity | with: murderer, has, finally, been | seen to: murderer
 verb en 0 1: show; disclose; reveal | words: openly | last: 2000
 verb en 0 1: remove | words: cap, hat, mark, respect, s | labels: reflexive, intransitive | last: 1824
 verb en 0 1: expose | words: genitalia | labels: reflexive, intransitive | last: 1936
@@ -72,8 +92,8 @@ noun en 0 1: bet | words: certain, game, particular, points, scored, sporting, s
 = undergo
 sound en 0 /ˌʌndɚˈɡoʊ/ | GA
 sound en 0 /ˌʌndəˈɡəʊ/ | RP
-verb en 0 1: experience; pass | words: pass through, phase, through | with: project, undergoing, great | labels: transitive | same: go through, take, undercome, run, see, stand | last: 2000
-verb en 0 1: suffer | words: bear, endure | with: victim, great | labels: transitive | same: brook, put up with
+verb en 0 1: experience; pass | words: pass through, phase, through | with: project, undergoing, great | seen by: project | labels: transitive | same: go through, take, undercome, run, see, stand | last: 2000
+verb en 0 1: suffer | words: bear, endure | with: victim, great | seen to: trauma | seen by: victim | labels: transitive | same: brook, put up with
 = underground
 sound en 0 /ˌʌn.dəˈɡɹaʊnd/ | RP
 sound en 0 /ˈʌn.də.ɡɹaʊnd/ | RP
@@ -92,6 +112,13 @@ noun en 1 1: movement or | words: artistic, convention, organization, people, re
 verb en 1 1: route | words: cables, distribution, electricity
 verb en 2 1:  | of: undergrind | form: PAST, PARTICIPLE
 topics Rail transportation
+= undermine
+sound en 0 /ˌʌn.dəˈmaɪn/ | RP
+sound en 0 /ˌʌn.dɚˈmaɪn/ | GA
+verb en 0 1: dig; sap | words: destructive, military, passage, purposes, underneath | opposite: undergird | last: 2000
+verb en 0 1: weaken; hinder | words: sabotage, work | labels: figuratively | same: corrode, undercut | last: 2000
+verb en 0 1: erode | words: action, base, e, foundation, g, water | last: 2000
+verb en 0 1: regard | words: compose, object, object-oriented, ontology, parts, sum | labels: philosophy | last: 2000
 = understand
 sound en 0 /ˌʌndəˈstænd/ | RP
 sound en 0 /ˌʌndəˈstand/ | SSB
@@ -108,14 +135,22 @@ sound en 0 [ˌɐndəˈstæːnd] | non-æ-tensing
 sound en 0 [ˌɐndəˈstɛːnd] | æ-tensing
 sound en 0 [ˌɐndəˈsteːnd] | æ-tensing
 sound en 0 /ˌɐndəˈstɛnd/ | NZ
-verb en 0 1: know; parse; comprehend | words: communication, correctly, meaning, parsed | with: trap, assignment | labels: transitive, intransitive, of communication or means of communication: words, statements, signs, etc. | opposite: misunderstand | last: 2000
-verb en 0 2: know | words: meaning | with: trap, assignment | labels: transitive, generally, intransitive, of communication or means of communication: words, statements, signs, etc.
-verb en 0 1: to be thoroughly familiar with; to be able to undertake | words: properly | with: trap, assignment, students | labels: transitive, of a skill, task, profession, etc.
+verb en 0 1: know; parse; comprehend | words: communication, correctly, meaning, parsed | with: trap, assignment | by: communication, mean | labels: transitive, intransitive, of communication or means of communication: words, statements, signs, etc. | opposite: misunderstand | last: 2000
+verb en 0 2: know | words: meaning | with: trap, assignment | by: communication, mean | labels: transitive, generally, intransitive, of communication or means of communication: words, statements, signs, etc.
+verb en 0 1: to be thoroughly familiar with; to be able to undertake | words: properly | with: trap, assignment, students | by: task | seen to: assignment | seen by: student | labels: transitive, of a skill, task, profession, etc.
 verb en 0 1: comprehend; regard | words: belief, fact, principle, such | with: trap, assignment | labels: transitive, usually with clause as object | last: 2000
-verb en 0 1: know; know | words: causes, character, intent, motives, reasons | with: trap, assignment | labels: transitive, of people
-verb en 0 1: believe | words: despite, grasps, incomplete, infer, knowledge, potentially, sufficiently, think | with: trap, assignment | labels: transitive
+verb en 0 1: know; know | words: causes, character, intent, motives, reasons | with: trap, assignment | by: people | labels: transitive, of people
+verb en 0 1: believe | words: despite, grasps, incomplete, infer, knowledge, potentially, sufficiently, think | with: trap, assignment | seen by: person | labels: transitive
 verb en 0 1: regard | words: not, present | with: trap, assignment | labels: transitive, grammar
 topics Thinking
+= undertake
+sound en 0 /ˌʌndəˈteɪk/ | RP
+sound en 0 /ˌʌndɚˈteɪk/ | GA, CA
+sound en 0 /ˌɐndəˈtæɪk/ | AU, NZ
+verb en 0 1: to take upon oneself; start | words: embark, take upon oneself | seen by: person | labels: transitive | same: tackle, take on, set about | last: 1873
+verb en 0 1: commit | words: activity, etc, obligation, oneself | seen by: animal, person | labels: intransitive
+verb en 0 1: pass | words: closest, curbside, moving, oncoming, rather, side, slower, traffic, vehicle | labels: Britain, informal | opposite: overtake
+noun en 0 1: passing | words: closest, curbside, oncoming, rather, side, slower, traffic | labels: Britain, informal | opposite: overtake
 = underwear
 sound en 0 /ˈʌndəwɛə/ | RP
 sound en 0 /ˈʌndɚˌwɛɹ/ | GA
@@ -147,6 +182,16 @@ noun en 0 1: animal; mammal | words: clade, euungulata, hooved | kinds: mammal, 
 noun en 0 1: member of the clade | words: now, obsolete, ungulata | labels: especially
 = ungulates
 noun en 0 1:  | of: ungulate | form: PLURAL
+= unify
+sound en 0 /ˈjuːnɪfaɪ/ | RP
+sound en 0 /ˈjʉwnɪfɑj/ | SSB
+sound en 0 /ˈjunəfaɪ/ | GA
+sound en 0 /-nɪ-/ | GA
+sound en 0 /ˈjʉːnəfɑe/ | AU, NZ
+sound en 0 /ˈjʉnɪfaɪ/ | Scotland, NI
+sound en 0 /ˈɪʊnɪfaɪ/ | Wales
+verb en 0 1: cause to become; make into unit; consolidate; merge | words: combine, one | labels: transitive | opposite: divide
+verb en 0 1: become | labels: intransitive | last: 2000
 = unique
 sound en 0 /juːˈniːk/ | 
 sound en 0 /jəˈ-/ | 
@@ -187,6 +232,18 @@ noun en 0 1: penis , | words: especially, large | labels: US, slang, vulgar
 adjective en 0 1: for unit
 adjective en 0 1: having size or magnitude of | labels: mathematics | last: 1990
 topics Collectives, Housing
+= unite
+sound en 0 /juˈnaɪt/ | 
+sound en 0 /jʊˈnaɪt/ | 
+sound en 0 [ju̟ˈnaɪ̯ʔ] | 
+sound en 0 [ju̟ˈnaɪ̯(ʔ)t̚] | 
+sound en 0 [jʊˈnaɪ̯ʔ] | 
+sound en 0 [jʊˈnaɪ̯(ʔ)t̚] | 
+sound en 0 [jəˈnaɪ̯ʔ] | 
+sound en 0 [jəˈnaɪ̯(ʔ)t̚] | 
+verb en 0 1: to bring together as | seen to: faction | seen by: government | labels: transitive
+verb en 0 1: to come together as | seen by: person | labels: reciprocal
+topics One
 = united
 sound en 0 /juːˈnaɪtɪd/ | RP
 sound en 0 /jʊˈnaɪtɪd/ | RP
@@ -214,6 +271,39 @@ sound en 0 /ʌnˈlɪm.ɪ.tɪd/ |
 adjective en 1 1: limitless or without bounds; unrestricted | words: bound | opposite: limited | last: 1960
 verb en 2 1:  | of: unlimit | form: PAST, PARTICIPLE
 topics Infinity
+= unload
+sound en 0 /ʌnˈləʊd/ | RP
+sound en 0 /ʌnˈloʊd/ | GenAm
+verb en 0 1: remove | words: cargo, etc, load, vehicle | with: ship, camel | to: vehicle | seen to: ship, camel | labels: transitive | opposite: load up | same: offload, download | last: 2000
+verb en 0 1: remove | words: cargo, etc, load, vehicle | to: load, cargo | seen to: bale | labels: transitive | opposite: load up | same: offload, download
+verb en 0 1: deposit | words: cargo, load, s | labels: intransitive | last: 1998
+verb en 0 1: to give vent to or; unburden | words: express, give vent to, oneself | labels: transitive, intransitive, figuratively | last: 2000
+verb en 0 1: remove | words: loaded, memory, previously | labels: transitive, computing | last: 1993
+verb en 0 1: discharge | words: expel, pour | labels: transitive
+verb en 0 1: to get rid of or | words: dispose, dispose of, get rid of | labels: transitive
+verb en 0 1: sell; attempt | words: counterfeit, deceive, dispose, genuine, inferior, intent, off, pass, product | labels: idiomatic, ambitransitive | same: offload, palm off, pawn off, pass off, foist, fob off
+verb en 0 1: reduce | words: airplane, amount, angle, angle of attack, attack, decrease, downwards, factor, generate, generated, ground, lift, lifting, load, load factor, pitch, pitching, s, surface, typically, vertical, wing | to: wing, surface | labels: transitive, aviation | last: 1999
+verb en 0 1: deliver | words: forcefully | labels: transitive
+verb en 0 1: ejaculate | words: orifice, particularly, within | labels: transitive, slang
+verb en 0 1: remove; discharge | words: charge | seen to: revolver | seen by: animal | labels: transitive
+noun en 0 1: process of unloading | last: 1972
+= unlock
+sound en 0 /ʌnˈlɒk/ | RP
+sound en 0 /ʌnˈlɔk/ | SSB, Scotland
+sound en 0 /ʊnˈlɒk/ | Northern England
+sound en 0 /ʌnˈlɑk/ | US
+sound en 0 /ɐnˈlɔk/ | AU
+sound en 0 /ɐnˈlɒk/ | NZ
+sound en 0 [ɐnˈlɔ̟k] | NZ
+verb en 0 1: undo | words: combination, example, key, lock, locked, open, selecting, turning | seen to: door | seen by: person | labels: transitive
+verb en 0 1: obtain; meet | words: access, protection, requirement, requirements, security, system | seen to: article | seen by: person | labels: transitive | last: 2000
+verb en 0 1: configure | words: bound, carrier, is, mobile, mobile phone, not, particular, phone | labels: transitive, mobile telephony
+verb en 0 1: disclose | words: knowledge, potential, previously, reveal, unknown | seen to: mystery | seen by: discovery | labels: transitive | last: 2000
+verb en 0 1: to be or become unfastened | words: unrestrained | labels: intransitive
+verb en 0 1: to make available | labels: transitive, figurative | last: 2000
+verb en 0 1: undermine; find | words: control, counter, has, oppose, situation, way | labels: transitive
+noun en 0 1: act of unlocking | last: 2000
+noun en 0 1: feature | words: achievement, available, hidden, initially, is, made, player, reward | labels: video games | same: unlockable | last: 2000
 = unmarried
 sound en 0 /ʌnˈmæɹ.id/ | RP
 sound en 0 /ʌnˈmæɹ.id/ | nMmmm
@@ -241,6 +331,11 @@ preposition en 0 1:  | words: available, completed, foods, need, out, run, run o
 conjunction en 0 1:  | words: becomes, condition, time, true, up | last: 2000
 conjunction en 0 1:  | words: becoming, before, condition, true
 topics Time
+= unveil
+sound en 0 /ʌnˈveɪl/ | 
+verb en 0 1: remove; uncover; reveal | words: hidden, veil | labels: transitive | same: expose, uncloak
+verb en 0 1: show | words: especially, first, time | labels: transitive | last: 2000
+verb en 0 1: remove; reveal | words: oneself, veil | labels: intransitive
 = up
 sound en 0 /ʌp/ | 
 sound en 0 [ʌʔp] | 
@@ -310,10 +405,10 @@ noun en 0 1: direction to | words: gravity, opposed, pull | labels: uncountable 
 noun en 0 1: thing | words: are, going, positive, situation, time, well | labels: countable
 noun en 0 1: quark | words: up quark | labels: particle physics | kinds: flavor
 noun en 0 1: room | words: house, story, upstairs
-verb en 0 1: physically | words: lift, raise | with: upped, anchor, sailed | labels: transitive, poetic, or in certain phrases
-verb en 0 1: increase | words: amount, level | labels: transitive, colloquial | last: 2000
-verb en 0 1: promote | labels: transitive, colloquial | last: 2000
-verb en 0 1: rise | words: act, also, extension, hence, position, see, standing, suddenly, up and | with: upped, punched | labels: intransitive, often in combination with another verb | last: 1991
+verb en 0 1: physically | words: lift, raise | with: upped, anchor, sailed | seen to: anchor | seen by: person | labels: transitive, poetic, or in certain phrases
+verb en 0 1: increase | words: amount, level | seen to: price | seen by: person | labels: transitive, colloquial | last: 2000
+verb en 0 1: promote | seen to: animal | seen by: person | labels: transitive, colloquial | last: 2000
+verb en 0 1: rise | words: act, also, extension, hence, position, see, standing, suddenly, up and | with: upped, punched | seen by: animal | labels: intransitive, often in combination with another verb | last: 1991
 verb en 0 1: upload | labels: computing, slang, transitive
 topics Directions
 = up to
@@ -329,6 +424,73 @@ preposition en 0 1:  | words: do, involved
 preposition en 0 2:  | words: devise, devising, inappropriate, mischievous, planning, scheme, scheming
 preposition en 0 1:  | words: class, considering, equivalence, equivalence class, member, members, same | labels: mathematics
 preposition en 0 1:  | words: class, taught | labels: Eton College | last: 2000
+= update
+sound en 0 /ˈʌp.deɪt/ | 
+sound en 0 /ʌpˈdeɪt/ | 
+sound en 0 /ʌpˈdeɪt/ | 
+sound en 0 /ˈʌp.deɪt/ | 
+noun en 0 1: piece of information , | words: addition, additional, existing
+noun en 0 2: information | words: advisement, currently, known, more, provide, providing, up-to-date
+noun en 0 1: change | words: data, existing, information, known, modification
+noun en 0 2: modification; upgrade | words: minor, more, recent, software, up-to-date, version
+noun en 0 2: adjustment | words: adjusted, are, model, parameter, parameters, rule | labels: statistics, computing
+noun en 0 1: version | words: is, newer, versions | labels: software | last: 2000
+verb en 0 1: to bring up to date (thing) | words: up to date | with: priors | to: thing | seen to: record | seen by: person | labels: transitive
+verb en 0 1: to bring up to date (person); inform (person) | words: developments, recent | with: priors | to: person | labels: transitive
+verb en 0 1: change | words: credence, epistemology, evidence, new, proposition, response, s | with: priors, can | seen to: prior | seen by: person | labels: ambitransitive, Bayesian epistemology
+topics Software
+= upgrade
+sound en 0 /ˈʌp.ɡɹeɪd/ | 
+sound en 0 /əpˈɡɹeɪd/ | 
+sound en 0 /ˈʌp.ɡɹeɪd/ | 
+noun en 0 1: grade or | words: slope, upward | kinds: grade, gradient, slope | last: 1931
+noun en 0 1: component or | words: applied, improved, item, replacement, technology, usually | last: 2000
+noun en 0 1: improvement | last: 2000
+verb en 0 1: improve | words: applied, complete, components, generally, more, replacement, technology, usually | seen to: standard | seen by: person | labels: transitive
+verb en 0 1: replace | words: better | seen to: software | seen by: person | labels: transitive
+verb en 0 1: improve | words: equipment, furnishings, rendered, services | with: were, upgraded | labels: transitive | last: 2000
+verb en 0 1: improve | words: condition, status | labels: intransitive
+verb en 0 1: replace | words: having, higher, later, marketed, more, name, product, program, recent, version, version number | labels: intransitive, transitive, computing
+adverb en 0 1: up slope or grade | last: 2000
+= uplift
+sound en 0 /ʌpˈlɪft/ | 
+sound en 0 /ˈʌp.lɪft/ | 
+verb en 0 1: raise | words: emotional, higher, intellectual, level, moral, physical, social, spiritual | same: dignify, elevate, enlighten, enrich, lift | last: 2000
+verb en 0 2: raise (species) | words: nonsentient, sentience | to: species | labels: scifi | last: 2000
+verb en 0 1: aggravate; increase | labels: law, of a penalty | same: exacerbate, worsen | last: 2000
+verb en 0 1: to be accepted for carriage | words: flight | labels: aviation, travel
+verb en 0 1: remove (child) | words: damaging, environment, home, organization, social, welfare | to: child | labels: NZ | last: 2000
+verb en 0 1: remove | words: current, document, own, possession, possessor, s | to: document | labels: legal, Australia, transitive
+verb en 0 1: backport | labels: software engineering | last: 2000
+noun en 0 1: act or | words: result, senses, uplifting, various | last: 2000
+noun en 0 1: upheaval , | words: building, especially, mountain, place, process, takes, tectonic | labels: geology | last: 1971
+noun en 0 1: picking and | words: goods, load, loading, mover, pick up, transport, transported, up | labels: transport
+noun en 0 1: brassiere | words: breast, breasts, raises | labels: colloquial | last: 1950
+noun en 0 1: increase | words: aggravating, circumstances, due, fine, penalty | labels: legal | last: 2000
+topics Underwear
+= upload
+sound en 0 /ˌʌpˈləʊd/ | RP
+sound en 0 /ˈʌpˌloʊd/ | US
+sound en 0 /əpˈloʊd/ | US
+sound en 0 /ˌʊpˈləʊd/ | Northern England
+sound en 0 [ˌʊpˈloːd] | Northern England
+sound en 0 [ˌʊpˈlɔʊd] | Northern England
+sound en 0 /ˌɐpˈləʉd/ | AU
+sound en 0 /ˌɐpˈlɐʉd/ | NZ
+sound en 0 /ˌʌpˈlod/ | Scotland
+sound en 0 /ˌʌpˈloːd/ | Wales, non-toe-tow
+sound en 0 /ˈʌpˌləʊd/ | RP
+sound en 0 /ˈʌpˌloʊd/ | US
+sound en 0 /ˈʊplˌəʊd/ | Northern England
+sound en 0 [ˈʊpˌloːd] | Northern England
+sound en 0 [ˈʊpˌlɔʊd] | Northern England
+sound en 0 /ˈɐpˌləʉd/ | AU
+sound en 0 /ˈɐpˌlɐʉd/ | NZ
+sound en 0 /ˈʌpˌlod/ | Scotland
+sound en 0 /ˈʌpˌloːd/ | Wales, non-toe-tow
+verb en 0 1: transfer | words: computer, data, especially, internet, network, server | labels: transitive, intransitive, computing | opposite: download
+verb en 0 1: transfer | words: asset, government, higher, jurisdiction, level, responsibility, service | labels: Canada | last: 2000
+noun en 0 1: transfer | words: file, such | opposite: download
 = upper
 sound en 0 /ˈʌpə/ | 
 sound en 0 /ˈʌpɚ/ | GenAm
@@ -349,6 +511,28 @@ noun en 0 2: tooth | words: jaw | last: 2000
 noun en 0 2: denture or | words: jaw, retainer, teeth | last: 2000
 noun en 0 2: berth or | words: bunk | last: 2000
 noun en 0 1: through | words: can, consciousness, dimension, higher, passageway, reach, spiritual | labels: Taoism | last: 2000
+= upset
+sound en 0 /ˈʌp.sɛt/ | 
+sound en 0 /ˈɐp.set/ | AU, NZ
+sound en 0 /ʌpˈsɛt/ | 
+sound en 0 /ɐpˈset/ | AU, NZ
+adjective en 0 1: angry distressed or unhappy | labels: of a person, predicative, only | same: sore, unstrung
+adjective en 0 1: feeling unwell nauseated or ready to vomit | words: gastrointestinal tract, stomach | labels: of a stomach or gastrointestinal tract
+noun en 0 1: disturbance or | words: disruption | labels: uncountable
+noun en 0 1: victory | words: candidate, competitor, favored, not, unexpected, was, win | labels: countable, sports, politics | last: 2000
+noun en 0 1: overturn | labels: automobile insurance
+noun en 0 1: stomach | last: 1958
+noun en 0 1: set; subset | words: is, ordered, partially, partially ordered, property, then, u, upper, upper set, x, x≤y, y, ≤ | labels: mathematics
+noun en 0 1: situation | words: aircraft, airspeed, attitude, bounds, control, dangerous, designed, flight, is, loss, operation, outside, possibly, resulting, where | labels: aviation | last: 1965
+noun en 0 1: row | words: basket, foundation, rod, rods, supporting, upright, uprights, woven | labels: basketry | last: 1972
+verb en 0 1: to make angry , distressed (person) | words: unhappy | with: applecart, natives | to: person | labels: transitive | same: anger, distress, forset, sadden
+verb en 0 1: disturb | words: adversely, alter, disrupt | with: applecart, natives, fatty, meat | seen to: ecological, stomach | seen by: species, meat | labels: transitive | same: disrupt, disturb, forset, turn upside down, upend, derange
+verb en 0 1: tip | words: overturn | with: applecart, natives | labels: transitive | same: invert, overturn, forset, tip, tip over, tip up, turn over, turn upside down
+verb en 0 1: defeat | words: unexpectedly | with: applecart, natives | labels: transitive | same: upend
+verb en 0 1: to be upset or knocked | with: applecart, natives | seen by: carriage | labels: intransitive | last: 1880
+verb en 0 1: thicken | words: combustion, end, engine, example, forge, forging, hammering, heated, internal, internal combustion engine, metal, piece, rivet, rivets, shape, shorten, soft, valve, valves | with: applecart, natives | labels: metalworking
+verb en 0 1: shorten | words: cutting, ends, hammering, originally, process, resetting, tire | with: applecart, natives | to: tire
+verb en 0 1: support (type) | words: row, woven | with: applecart, natives | to: type | labels: transitive, basketry | last: 2000
 = upward
 sound en 0 /ˈʌpwɚd/ | GA
 sound en 0 /ˈʌpwəd/ | RP
@@ -372,6 +556,12 @@ adjective en 0 1: of pertaining to characteristic of or happening or; of pertain
 adjective en 0 1: living in city or town | words: live
 adjective en 0 1: having authority or jurisdiction over city or town | words: have
 adjective en 0 1: of inhabitant or resident; black; african-american | labels: US, UK, euphemism, offensive
+= urinate
+sound en 0 /ˈjʊəɹɪneɪt/ | RP
+sound en 0 /ˈjʊɹɪneɪt/ | GA
+sound en 0 /ˈjʊəɹɪneɪt/ | GA
+verb en 0 1: pass | words: body, urine | seen by: puppy | labels: intransitive, urology | last: 1961
+topics Urine
 = use
 sound en 1 /juːs/ | 
 sound en 1 /jus/ | 
@@ -394,14 +584,14 @@ noun en 1 1: occasion or; necessity | words: employ, need
 noun en 1 1: rite | words: adopted, context, diocese, form, often, particular, special | labels: Christianity
 noun en 1 1: slab of iron to | words: afterward, down, drawn, end, forging, hammering, lengthen, shaft, side, such, welded | labels: forging
 verb en 2 1: utilize | words: employ | with: anger, words, potty, lose, coconut, head
-verb en 2 2: employ; apply; utilize | with: anger, words, potty, lose, coconut, head | labels: transitive | last: 2000
-verb en 2 2: expend; consume | words: employing | with: anger, words, potty, lose, coconut, head | labels: transitive, often with up
+verb en 2 2: employ; apply; utilize | with: anger, words, potty, lose, coconut, head | seen to: knife, formula | seen by: person | labels: transitive | last: 2000
+verb en 2 2: expend; consume | words: employing | with: anger, words, potty, lose, coconut, head | seen by: person | labels: transitive, often with up
 verb en 2 2: exploit | with: anger, words, potty, lose, coconut, head | labels: transitive | last: 2000
-verb en 2 2: consume | words: alcohol, drugs, especially, etc, regularly | with: anger, words, potty, lose, coconut, head, have | labels: transitive
+verb en 2 2: consume | words: alcohol, drugs, especially, etc, regularly | with: anger, words, potty, lose, coconut, head, have | to: alcohol | seen to: cocaine, drug | seen by: animal, person | labels: transitive
 verb en 2 2: consume | words: addicted, drug, especially, is, previously, specified, substance | with: anger, words, potty, lose, coconut, head | labels: intransitive
-verb en 2 2: benefit; to be able to employ | words: stand | with: anger, words, potty, lose, coconut, head, could | labels: transitive, with auxiliary "could"
+verb en 2 2: benefit; to be able to employ | words: stand | with: anger, words, potty, lose, coconut, head, could | seen to: coat | seen by: person, car | labels: transitive, with auxiliary "could"
 verb en 2 2: suggest | words: employ, gender, people, pronoun, pronouns, referring, request, set, specific, subject | with: anger, words, potty, lose, coconut, head | labels: transitive, with gender pronouns as object | same: go by | last: 2000
-verb en 2 1: accustom; habituate | with: anger, words, potty, lose, coconut, head | last: 1873
+verb en 2 1: accustom; habituate | with: anger, words, potty, lose, coconut, head | seen to: person, soldier | last: 1873
 = used
 sound en 0 /juːzd/ | RP
 sound en 0 /juzd/ | US
@@ -446,6 +636,13 @@ noun en 0 1: person | words: account, computer, computing, especially, has, netw
 noun en 0 1:  | labels: internet, informal | of: username
 noun en 0 1: exploiter , | words: abuser, exploits, is, others, people, person, regards, selfish, selfishly, treats, unethical, unethically, unfair, unfairly | labels: pejorative
 topics People
+= ush
+sound en 1 /ʌʃ/ | 
+sound en 2 /juːʒ/ | 
+adjective en 2 1:  | of: usual
+noun en 2 1:  | of: usual
+= ust
+adjective en 0 1:  | of: used
 = usually
 sound en 0 /ˈjuːʒʊəli/ | RP, US, CA
 sound en 0 /ˈjuːʒli/ | RP, US, CA
@@ -470,13 +667,13 @@ sound en 0 [ˈʌɾɚ] | GA
 adjective en 1 1: to furthest or extreme extent; absolute complete total unconditional | words: far | same: utmost, uttermost, crass | last: 2000
 verb en 2 1: senses; disclosing | words: disclose, etc, express, expressing, relating, sound, sounds
 verb en 2 3: produce | words: cry, etc, forth, out, sometimes, sounds, speech, voice | with: don’t | same: let out, say, speak | last: 1997
-verb en 2 3: verbally (idea) | words: desire, emotion, etc, express, report, thought | same: declare, say, tell | last: 1959
+verb en 2 3: verbally (idea) | words: desire, emotion, etc, express, report, thought | to: desire, idea | same: declare, say, tell | last: 1959
 verb en 2 3: express | words: oneself, speech, writing | labels: reflexive | last: 1711
 verb en 2 3: produce; emit | words: noise, sound | labels: figurative | same: let out
 verb en 2 3: speak | last: 1995
-verb en 2 3: to be spoken | words: etc, word
+verb en 2 3: to be spoken | words: etc, word | by: word
 verb en 2 1: senses | words: issue, issuing, relating
-verb en 2 3: to put into circulation; use | words: cheque, counterfeit, currency, etc, forged, genuine, item, items, legal, legal tender, off, pass, pass off, specifically, tender, valuable | labels: law | same: circulate | last: 1914
+verb en 2 3: to put into circulation; use | words: cheque, counterfeit, currency, etc, forged, genuine, item, items, legal, legal tender, off, pass, pass off, specifically, tender, valuable | to: currency | labels: law | same: circulate | last: 1914
 verb en 2 4: pass | words: fake, genuine, item, off | labels: figurative, law
 adverb en 3 1: further apart away or out; outside without | words: far
 adverb en 3 1: to extreme extent; altogether quite

@@ -9701,7 +9701,7 @@ struct World {
     if (uint32_t some = SharedClaim(st.kind, st.cls, sh); SomeKnown(k, y) || SureOf(some).Believed()) { return some; }  //is a dog a tool? Some dogs are tools
     for (const Fact& f : facts) { if (f.term == Present(c) && !f.sure.Believed() && !f.sure.Doubted()) { return DontKnow(); } }  //disputed
     if (const Link* l = tree.LinkTo(k, y); l && l->share.None() && l->sure.Believed()) { return No(Negated(c)); }  //told it isn't: a decoy is not a duck
-    if (tree.Flag(y, "broad")) { return DontKnow(); }  //is a rock a physical thing? no link to so broad a class means it isn't known, never that it isn't
+    if (tree.Flag(y, "broad") && !tree.Denied(k, y)) { return DontKnow(); }  //(a hole is an absence, and that's said to be none) is a rock a physical thing? no link to so broad a class means it isn't known, never that it isn't
     uint32_t p = tree.nodes[k].parent;  //is a dog a tool? no: a dog is an animal
     if (p == CORE(thing) && !LikeWhom(Arg(c, 1)).empty()) { return DontKnow(); }  //all that's known of a zorp is what it's like
     return No(MkApp(Head(c), {Arg(c, 1), AKind(p)}));

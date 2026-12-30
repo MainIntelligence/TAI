@@ -36,6 +36,8 @@ struct Companions {
     std::string x;
     for (char c : text + " ") {
       if (std::isalpha((unsigned char)c)) { x += std::tolower((unsigned char)c); continue; }
+      if (c == '-' && !x.empty()) { x += c; continue; }  //a cat-o'-nine-tails is no cat
+      if (x.contains('-')) { x.clear(); continue; }
       if (x.size() > 1) { if (const std::string& b = Base(x); !b.empty()) { out.insert(b); } }
       x.clear();
     }
