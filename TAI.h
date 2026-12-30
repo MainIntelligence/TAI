@@ -5412,7 +5412,12 @@ struct Tai {
     std::string* Why(size_t i) { return dry ? nullptr : &whys[i]; }
     void Sort() { std::ranges::stable_sort(order, [](const auto& a, const auto& b) { return a.first < b.first; }); }
     //Does a definition use the word itself? The iris of the eye
-    bool SaysItself(size_t i) const { const std::vector<std::string> ways = Gist::Ways(got.means[i].text); return std::ranges::any_of(ways, [&](const std::string& way) { return std::ranges::any_of(Gist::Words(way, false), [&](const std::string& w) { return Lower(w) == word; }); }); }
+    bool SaysItself(size_t i) const { const std::vector<std::string> ways = Gist::Ways(got.means[i].text); 
+      const auto says = [&](const std::string& way) { return std::ranges::any_of(Gist::Words(way, false), [&](const std::string& w) { return Lower(w) == word; }); };
+      if (ways.empty() || says(ways[0])) { return !ways.empty(); }
+      const Gist g = Gist::Of(ways[0], CORE(noun));  //one whose grace suggests a swan: the first part says no kind of thing (but a necktie; a tie)
+      return (!g.node || g.node == CORE(thing) || g.node == CORE(person)) && g.lacks.empty() && std::ranges::any_of(ways, says);
+    }
     void Note(size_t i, float cost, const std::string& what) {
       if (dry) { return; }
       char w[32];

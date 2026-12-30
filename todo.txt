@@ -1999,8 +1999,17 @@ DONE 2026-12-30 WHICH IS MEANT (TAI.h WHICH IS MEANT, FORMS THAT ARE WORDS; Comp
 - [x] what it can't tell it asks (By bat, do you mean a mammal or a club?), and hears the sentence again as answered
 - measured, 144 sentences: tuned 36 => 54 of 62, held out 51 => 58 of 82 (the page's first meaning always: 43 and 57). In doubt: 17 of those 144, 4 of 191 story sentences
 - tried and left out, no better than the dictionary alone: word vectors, co-occurrence and self-training over 2.2 million Simple Wikipedia sentences; how common a meaning is
-- PROBLEM: of the 32 of 144 it still gets wrong it asks about 9, and is sure of 23 (the copper arrested the thief: the metal). It lacks what people know of the world, not a better sum
+- of the 32 of 144 it still got wrong it asked about 9, and was sure of 23. It lacks what people know of the world, not a better sum (next: WHAT A VERB TAKES)
 - PROBLEM: held out, it's hardly better than the first meaning (58, 57): what's gained is on the kinds of sentence tuned on, and knowing when to ask
 - PROBLEM: only things; and a noun before a noun it doesn't know is read as two (John saw a kitchen lamp: a kitchen, lamp the verb), as before
 - PROBLEM: reading the snow queen takes 25 s, 22 before
+DONE 2026-12-30 WHAT A VERB TAKES (TAI.h WHAT A VERB TAKES, TakenBy, DoneThere; Data/senses.txt; ./tai -takes VERB): what the world lets things do, for which meaning is meant
+- [x] a verb's page says who does it and what it's done to (in brackets, its labels, its examples): kept in the starter for 1165 more common verbs and 3322 meanings it had
+- [x] absence (dictionary): a hole, a gap is no physical thing, and probably can't fall; who does what by hand on common verbs (mostby animal, falling: physical thing)
+- [x] what's done there: the princess danced at the ball; a thing met there isn't unusual (a wolf ate the sheep); no one chases a species; one defined by itself (a swan: one whose grace
+  suggests a swan) never beats the plain one
+- measured, 212 sentences: 157 => 168. Tuned 54 => 58 of 62; the old held-out part 58 => 61 of 82 (looked at while doing it, so no longer held out); 68 new ones never looked at 45 => 49
+- PROBLEM: some got worse: returned to their base, pushed the boat with a pole, the tire of the car burst
+- PROBLEM: what a page's examples show is read by the parser, so some of it is wrong (to stop: done to process); only a few were checked by hand
+- PROBLEM: where both meanings can do the same thing it still can't tell (The boy told a lie)
 - next: speech stage 2, saying
