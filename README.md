@@ -183,6 +183,9 @@ How English words sound comes from the [CMU Pronouncing Dictionary](https://gith
 ./tai -nosave -offline -needs seeing               # what a doing needs
 ./tai -nosave -offline -can John seeing "John closed his eyes."  # whether someone can, and why
 ./tai -nosave -offline -world "John is blind. The dog is in the garden. Can John see the dog? Why can John not see the dog?"
+./tai -nosave -offline -felt John "John touched the hot stove with his finger."  # what someone feels, where, and what says so
+./tai -nosave -offline -read "John touched the hot stove. Why does John's hand hurt?"
+./tai -nosave -offline -read "Why can you not see me?"
 ./tai -nosave -offline -length party "The party lasted three hours."  # how long something was, and what says so (~: only what's usual)
 ./tai -nosave -offline -compare Tom Sue age "Tom is two years older than Ann. Ann is older than Sue."  # how one stands to the other, and what says so
 ./tai -nosave -offline -related pole  # a word's meanings, each under the one it springs from; * the general one of each origin

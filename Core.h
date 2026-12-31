@@ -189,6 +189,7 @@
   X(learning, "learning", "") \
   X(reading, "reading", "") \
   X(hearing, "hearing", "") \
+  X(feeling, "feeling", "") X(tasting, "tasting", "") X(touching, "touching", "") X(pain, "pain", "") X(body, "body", "") \
   X(scaled, "scaled", "") \
   X(should, "should", "") \
   X(singular, "singular", "") \
