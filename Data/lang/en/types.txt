@@ -98,6 +98,9 @@ action.dsent      ((S|subj:NP)|obj:Sc)|obj:NP        \o.\p.\s.$(s, o, p)
 //adjective     N|mod:N                   \n.#($)(n)
 adjective     N|attr:N                  \n.#($)(n)
 adjective         ADJ                   #($)
+//Ran faster, slept longer than John (only of a comparative: Lexicon::Lookup)
+adverb.than       (S|subj:NP)|post:(S|subj:NP)       \v.\s.#($)(v(s))
+adverb.than       Sq|post:Sq                  @0.5  \q.#($)(q)
 //The oldest, with no noun: whoever's most so (only of a superlative: Lexicon::Lookup)
 adjective.alone   N                     #($)
 //Two years younger, much bigger: by how much (only of a comparative)
@@ -118,6 +121,7 @@ preposition.than  (ADJ|left:ADJ)|right:NP          \o.\a.$(a, o)
 //More apples than Tom (Settle, World.h AMOUNTS)
 preposition.than  (NP|left:NP)|right:NP   @0.3     \o.\n.$(n, o)
 //How much older is Ann than Sue? The than after it all: Parser::Settle puts it back
+preposition.than  (S|left:S)|right:NP     @0.3     \o.\q.$(q, o)
 preposition.than  (Sq|left:Sq)|right:NP   @0.3     \o.\q.$(q, o)
 //The as before the adjective (as cold as ice => as(cold, ice)): the one after it says it all
 adverb.equal      ADJ|mod:ADJ   @0.3    \a.a

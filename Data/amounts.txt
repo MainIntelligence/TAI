@@ -59,3 +59,6 @@ There are five apples. Ann ate two of the apples. | How many apples are left? =>
 There are three pigs. The wolf did not eat two pigs. | How many pigs are left? => ~three
 Ann has five apples. Ann ate two apples. | How many apples does Ann have left? => Ann has three apples
 Ann has five apples. Ann ate two apples. | Does Ann have five apples? => No
+
+//Why, of what was answered
+Ann has five apples. Ann ate two apples. How many apples does Ann have? | Why? => ~because Ann had five apples

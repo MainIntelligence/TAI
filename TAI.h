@@ -9399,6 +9399,12 @@ struct Tai {
       for (int id = FIRST_THING; id < world.ents.size(); id++) { if (!world.ents[id].name && world.ents[id].Kind() == n) { return World::Ref(id); } }
       return NodeWord(n);
     }
+    for (int id = FIRST_THING; id < world.ents.size(); id++) {  //the party: a word not known
+      if (world.ents[id].name || world.ents[id].Kind() || !world.ents[id].head) { continue; }
+      std::string nm = TermStr(world.ents[id].head);
+      Unstar(nm);
+      if (Lower(nm) == Lower(w)) { return World::Ref(id); }
+    }
     return 0;
   }
   /* How many of a thing there are now, by what was told and what took from them or added to them since (World.h AMOUNTS), and those facts:
@@ -9408,6 +9414,20 @@ struct Tai {
     const uint32_t x = who.empty() ? 0 : Called1(who);
     if (!who.empty() && !World::RefId(x)) { Fail(false, "I don't know of " + who); return ""; }
     const std::string s = world.LevelStr(NounSaid(thing), World::RefId(x));
+    if (s.empty()) { Fail(false, "nothing says"); }
+    return s;
+  }
+  /* How long something was, by what was told of it and of what it lay by, and those facts (World.h LENGTHS): Length("party") =>
+     "3h: The party lasted three hours."; with nothing told, what's usual of such things: "~10min..1h..4h". "" if not known.
+     what: a word for it, or a sentence: "John slept." */
+  std::string Length(const std::string& what) {
+    uint32_t k = what.contains(' ') ? 0 : Called1(what);
+    if (!k) {
+      world.asking = true;
+      k = world.Happening(world.Resolve(CanonTerm(Meaning(what))));
+      world.asking = false;
+    }
+    const std::string s = k ? world.LengthStr(k) : "";
     if (s.empty()) { Fail(false, "nothing says"); }
     return s;
   }
