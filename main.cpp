@@ -255,6 +255,7 @@ void RunSoundTests(const std::string& dir, Tai& tai, Tally& t) {
 inline void RunAnswerTests(const std::string& dir, const std::string& file, Tai& tai, Tally& t) {
   std::ifstream in(dir + "/" + file);
   if (!in) { t.Check(false, "can't open " + dir + "/" + file); return; }
+  const TypeTree dict = tree;
   bool note = false;
   int k = 0, yet = 0;
   for (std::string line; std::getline(in, line);) {
@@ -265,14 +266,24 @@ inline void RunAnswerTests(const std::string& dir, const std::string& file, Tai&
     const bool miss = want.starts_with("? ");
     if (miss) { want = want.substr(2); }
     tai.Forget();
+    if (tai.curious) { tree = dict; }  //what it looked up for the last one
     tai.Reply(line.substr(0, bar));
+    if (tai.curious) { tai.Settle(); }
     std::string got;
     for (const std::string& r : tai.Reply(line.substr(bar + 3, arrow - bar - 3))) { got += Sep(got) + r; }
+    if (tai.curious) { for (const std::string& r : tai.Settle()) { got += Sep(got) + r; } }
     const bool ok = want.starts_with("~") ? Lower(got).contains(Lower(want.substr(1))) : got.starts_with(want);
     if (miss) { yet += !ok; if (ok) { std::cout << file << ": right now, take its ? off: " << line << "\n"; } continue; }
     t.Check(ok, file + ": " + line, "it says: " + got);
   }
+  if (tai.curious) { tree = dict; }
   if (yet) { std::cout << file << ": " << yet << " not right yet\n"; }
+}
+//Bodies (World.h BODY), as it is in use: words not known looked up, in the starter only
+void RunBodyTests(const std::string& dir, Tai& tai, Tally& t) {
+  const bool was[] = {std::exchange(tai.noNetwork, true), std::exchange(tai.curious, true), std::exchange(tai.starter, true)};
+  RunAnswerTests(dir, "body.txt", tai, t);
+  tai.noNetwork = was[0], tai.curious = was[1], tai.starter = was[2];
 }
 void RunSenseTests(const std::string& dir, Tai& tai, Tally& t) {
   std::ifstream in(dir + "/senses.txt");
@@ -1522,6 +1533,7 @@ void RunWorldTests(const std::string& dir, Tai& tai, Tally& t) {
       for (const std::string& c : tai.Conclusions()) { got += Sep(got) + c; }
     } else if (mode == "slots:") {  //want: kind <slots as the text form has them>
       std::string kind = want.substr(0, want.find(' '));
+      std::erase_if(tree.nodes[tree.Find(kind, tai.err)].slots, [](const Slot& sl) { return sl.key == CORE(part) && sl.sure == GIVEN; });  //what it knew of its body already isn't what was told
       got = kind + " " + tai.Slots(kind);
     } else if (mode == "measure:") {  //want: kind-or-name [scale] lo..typ..hi (its size, or that scale, worked out)
       std::stringstream ws(want);
@@ -1923,7 +1935,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     const TypeTree dict = tree;
     const auto irregular = lex.irregular;
     const auto again = [&]() { tai.Forget(); tree = dict; lex.irregular = irregular; tai.looked.clear(); tai.curious = true; };
-    const std::string bats = "bat: batting > hitting; bat: bat > animal; bat: bat > tool; bat: batting > fluttering; eye: eye > thing", said = "I bat the bat with the bat, without batting an eye.";
+    const std::string bats = "bat: batting > hitting; bat: bat > animal; bat: bat > tool; bat: batting > fluttering; eye: eye > body part", said = "I bat the bat with the bat, without batting an eye.";
     const auto has = [&](const std::string& before) { again(); const std::string x = all(before + said); t.Check(x.ends_with(bats), "four bats: " + before + x); };
     has("");
     has("We were at a baseball game. ");
@@ -1935,7 +1947,7 @@ void RunApiTests(Tally& t, const std::string& dir) {
     again();
     t.Check(all("We were at a baseball game. The bat was old.").find("bat: bat > tool; old") != std::string::npos, "the bat: a game's");
     again();
-    t.Check(all("I batted the ball with a bat. She did it without batting an eye.") == "bat: batting > hitting; ball: ball > thing; bat: bat > tool; do: doing > action; bat: batting > fluttering; eye: eye > thing", "batting an eye, after batting a ball");
+    t.Check(all("I batted the ball with a bat. She did it without batting an eye.") == "bat: batting > hitting; ball: ball > thing; bat: bat > tool; do: doing > action; bat: batting > fluttering; eye: eye > body part", "batting an eye, after batting a ball");
     again();
     t.Check(all("A year is a period of time.").find("period: period > language mechanism") == std::string::npos, "a period of time isn't the mark");
     again();
@@ -2769,6 +2781,24 @@ int main(int argc, char** argv) {
       std::cout << tai.LearnRelations(in) << " relations\n";
       return tai.Save() ? 0 : 1;
     }
+    else if (a == "-learn-parts" && i + 1 < argc) {  //-learn-parts Data/parts.txt: bodies, from plain sentences, into the dictionary (World.h BODY)
+      std::ifstream in(argv[i + 1]);
+      std::cout << tai.LearnParts(in) << " learned" << (tai.err.empty() ? "" : "; not: " + tai.err) << "\n";
+      return tai.Save() ? 0 : 1;
+    }
+    else if (a == "-parts" && i + 1 < argc) {  //-parts dog
+      for (const std::string& l : tai.PartsOf(argv[i + 1])) { std::cout << l << "\n"; }
+      return 0;
+    }
+    else if (a == "-needs" && i + 1 < argc) {  //-needs seeing
+      for (const std::string& l : tai.Needs(argv[i + 1])) { std::cout << l << "\n"; }
+      return 0;
+    }
+    else if (a == "-can" && i + 3 < argc) {  //-can John running "John broke his leg."
+      tai.Reply(argv[i + 3]);
+      std::cout << tai.Can(argv[i + 1], argv[i + 2]) << "\n";
+      return 0;
+    }
     else if (a == "-relations" && i + 1 < argc) {  //-relations "Ann is an ancestor of Tom. ...": how each goes, as far as it's learned
       tai.Reply(argv[i + 1]);
       for (const std::string& l : tai.Relations()) { std::cout << l << "\n"; }
@@ -3128,6 +3158,7 @@ int main(int argc, char** argv) {
       {"sound", [&]() { RunSoundTests(dir, tai, t); }},
       {"sense", [&]() { RunSenseTests(dir, tai, t); }},
       {"order", [&]() { RunAnswerTests(dir, "order.txt", tai, t); RunAnswerTests(dir, "amounts.txt", tai, t); RunAnswerTests(dir, "lengths.txt", tai, t); RunAnswerTests(dir, "scene.txt", tai, t); RunAnswerTests(dir, "sizes.txt", tai, t); RunAnswerTests(dir, "sides.txt", tai, t); }},
+      {"body", [&]() { RunBodyTests(dir, tai, t); }},
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
       {"interrupt", [&]() { RunInterruptTests(tai, t); }},
       {"net", [&]() { RunNetTests(dir, tai, t); }}};

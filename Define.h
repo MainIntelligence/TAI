@@ -349,6 +349,7 @@ struct Use {
   std::vector<std::string> sen;              //the sentence it was said in, to read again once more of its words are known (TAI.h THINKING BETTER OF A MEANING)
   std::vector<std::string> since;            //...and what else has been said with it since
   std::set<std::string> whose;               //whose it is, or what it's of, by their words: the tire of the car, the soldiers returned to their base
+  std::vector<uint32_t> has;                 //what's said to be its own: the horse broke its leg
   std::set<std::string> onto;                  //the doings said to be done to something else: pushed the boat (with a pole)
   uint32_t taken = 0;                        //what it's been taken as (Of)
   std::set<std::string> names;               //...and as what it's found there: tears, tear
@@ -424,6 +425,13 @@ struct Use {
     if (x.args.size() > 2 && terms.Get(h).k == TK::Sym && (n ? IsAction(n) : syms.Name(terms.Get(h).v).ends_with("*"))) {  //known or guessed
       const std::string o = Said1(First(x.args[2]));
       if (!o.empty() && o != "_" && !Itself(Bare(x.args[1])) && !Itself(First(x.args[2]))) { onto.insert(Said1(h)); }
+    }
+    if (x.args.size() > 2 && n && IsAction(n) && Itself(Bare(x.args[1]))) {  //its leg
+      const Term y = terms.Get(x.args[2]);
+      const uint32_t d = y.k == TK::App && y.args.size() == 2 && terms.Get(y.args[0]).k == TK::Sym ? Context::NodeOf(terms.Get(y.args[0]).s) : 0, p = d && tree.PropOf(d, "owner") ? Bare(y.args[1]) : 0;
+      const bool asked = terms.Get(all).k == TK::App && terms.Get(terms.Get(all).args[0]).k == TK::Sym && syms.Name(terms.Get(terms.Get(all).args[0]).v) == "QUESTION";
+      const uint32_t o = n == CORE(having) && asked ? Bare(x.args[2]) : p;  //how many ears does a horse have? Told of a machine, a mouth is news
+      if (o && terms.Get(o).k == TK::Sym && terms.Get(o).s) { AddNew(has, (uint32_t)Context::NodeOf(terms.Get(o).s)); }
     }
     const auto add = [&](uint32_t o) { const std::string w = Said1(o); if (!w.empty() && !names.contains(w) && !std::isupper((unsigned char)w[0])) { whose.insert(w); } };
     if (n == CORE(of) && x.args.size() == 3 && Itself(Bare(x.args[1]))) { add(Bare(x.args[2])); }
