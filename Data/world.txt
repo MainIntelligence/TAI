@@ -583,7 +583,7 @@ reply: what should I eat? => I do not know.
 //THINKING (TAI.h, the loop): idle, it helps the one talking with a need, asks what it wonders, predicts how stories turned out, then reads definitions of kinds it met only on the way up
 idle: 1 I am hungry. I am lazy. a salad is food. I have apples. I have a salad. a salad needs preparing. => You should eat the apples because you are lazy and the salad needs preparing.
 idle: 1 a zorp is a tool. => Could you tell me what a zorp is used for?
-idle: 3 once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => Can any physical thing be little? Can any animal be saved? I think the wolf was probably hungry because the wolf did not eat the first pig.
+idle: 3 once upon a time there were three little pigs. the first pig built a house of straw. the second pig built a house of sticks. the third pig built a house of bricks. a wolf came to the first house. he wanted to eat the first pig. he blew the house down. the first pig ran to the second house. the wolf blew the second house down. the two pigs ran to the third house. the wolf could not blow the third house down. the third pig saved his brothers. => Can any animal be saved? I think the wolf was probably hungry because the wolf did not eat the first pig. Pigs are mammals in the genus Sus.
 //PROOF METHODS: construction (some number is: an example found) and counter-example (all numbers are: one that isn't), searched among small numbers
 reply: x is even if and only if x is divisible by two. is some number even? are all numbers even? is some number divisible by seven? => Yes, two is even. No, one is not even. Yes, seven is divisible by seven.
 reply: if x is divisible by two, x is even. are all numbers even? => I do not know.
@@ -826,7 +826,7 @@ forget: 130 once upon a time there were three little pigs. the first pig built a
 forget: 80 once upon a time there were three little pigs. the first pig built a house of straw. a wolf came to the house. he wanted to eat the pig. the wolf said little pig let me come in. the pig said no. the wolf blew the house down. the wolf climbed down the chimney into a pot of boiling water. => There were three little pigs once upon a time. The first pig built a house of straw. A wolf came to the house. The wolf wanted to eat the pig. The wolf said little pig let you come in. The wolf blew the house down.
 feels: I ran into the road. a car almost hit me. => The car nearly hit you: you afraid
 opinions: I ran into the road. a car almost hit me. => You probably should not run into the road. (0.42..1)
-read: I ran into the road. a car almost hit me. why should I not run into the road? => You probably should not run into the road because you ran into the road and the car nearly hit you.
+read: I ran into the road. a car almost hit me. why should I not run into the road? => You probably should not run into the road because you ran into the road and you were nearly hit by the car.
 feels: Tweety is a bird. birds fly. Tweety does not fly. => Tweety does not fly: surprised 0.6
 feels: a wolf came to a house. he wanted to eat a pig. he ate the pig. => The wolf wanted to eat the pig: the pig afraid | The wolf ate the pig: the pig sad, the wolf happy
 feels: a wolf came to a house. he wanted to eat a pig. he could not eat the pig. => The wolf wanted to eat the pig: the pig afraid | The wolf could not eat the pig: the pig relieved, the wolf disappointed, surprised 0.6
@@ -1508,7 +1508,7 @@ wonder: The man slept for 300 years. => Did the man really sleep for 300 years?
 wonder: The house was in the box. => Was the house really in the box?
 wonder: John ate a house. => What do you eat when you eat a house?
 wonder: Penguins do not fly. A penguin flew. => Did the penguin really fly?
-wonder: The dog was bigger than the house. => Was the dog really bigger than the house? Can any physical thing be big?
+wonder: The dog was bigger than the house. => Was the dog really bigger than the house?
 concl: Dogs have four legs. Rex has three legs. Rex is a dog. => 
 //CONJECTURES (World.h): what the ones met say of their kind
 conjectures: I saw a white cat in a garden. I saw a white cat in a forest. I saw a white cat in a house. => I think all cats are white.

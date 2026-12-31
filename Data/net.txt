@@ -246,13 +246,13 @@ hear the air was cold during the night. | hear when was the air cold? => The air
 hear the boy slept in the morning. | hear when did the boy sleep? => The boy slept in the morning.
 hear the night was cold. | hear why was the air cold? => You told me.
 //Asked when it can't be imagined; yes and no settle it
-bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious.
-hear the girl is beautiful. | bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious. Can any physical thing be beautiful?
+bases => Any physical thing can be big. Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious.
+hear the girl is beautiful. | bases => Any physical thing can be big. Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious. Can any physical thing be beautiful?
 hear the girl is beautiful. | think => Can any physical thing be beautiful?
 hear the girl is beautiful. | think | think | think | hear yes. | hear can an idea be beautiful? => No, an idea can not be beautiful.
-hear the girl is beautiful. | think | think | think | hear no. | bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious.
+hear the girl is beautiful. | think | think | think | hear no. | bases => Any physical thing can be big. Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious.
 //A yes to nothing asked settles nothing
-hear the girl is beautiful. | hear yes. | bases => Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious. Can any physical thing be beautiful?
+hear the girl is beautiful. | hear yes. | bases => Any physical thing can be big. Any physical object can be new. Any physical thing can be fast. Any physical thing can be cold. Any animal can be serious. Can any physical thing be beautiful?
 
 //Said to be so or denied, the night was cold is read as said of the air, during it; and so is the air that night (Parser.h STANDING FOR)
 literal the night was not cold. => The air was not cold during the night.
@@ -424,3 +424,17 @@ say a wug is a tool. | think | arrive | titles => wug
 hear John saw a tolm. | arrive | hear how big is a tolm? => A tolm is probably about 24 centimeters.
 hear John saw a tolm. | arrive | hear is a tolm bigger than a house? => No, a tolm is not bigger than a house.
 hear John saw a plunt. | arrive | hear how big is a plunt? => A plunt is about 30 centimeters.
+
+//WHAT SIZE IT IS (TAI.h): wondered about because a question turned on it. What everyone knows, at once
+hear John saw a spoon. | arrive | hear how big is a spoon? => A spoon is about 17 centimeters.
+hear how big is a spoon? => A spoon is about 17 centimeters.
+hear is a lake bigger than a spoon? => Yes, a lake is bigger than a spoon.
+//Its article
+say how big is a drusk? | arrive => A drusk is about 30 centimeters.
+say is a drusk bigger than a house? | arrive => No, a drusk is not bigger than a house.
+//Whoever's there, when nothing says
+say is a snarf bigger than a cup? | arrive | say the dog ran. | think => How big is a snarf?
+say is a snarf bigger than a cup? | arrive | say the dog ran. | think | say about thirty centimeters. | say is a snarf bigger than a cup? => Yes, a snarf is bigger than a cup.
+say is a snarf bigger than a cup? | arrive | say the dog ran. | think | say about thirty centimeters. | say how big is a snarf? => A snarf is about 30 centimeters.
+//Not wondered of what has none
+hear is an idea bigger than a cup? | hear the dog ran. | think => 
