@@ -2,10 +2,16 @@
      WORD: SENTENCE => WORDS     one of WORDS is in what the meaning taken says, or is a kind it's under
      WORD: SENTENCE => ? WORDS   it isn't got yet: only counted
      open WORD: SENTENCE => ANSWER = WORDS   truly either: it asks which, is told ANSWER, and takes that one
+     general: WORD => WORDS      WORDS are in what one of its origins mostly means, that the others are turns of (./tai -related WORD)
    Under `held out`, words nothing was tuned on: what a change does for words in general. Don't look at those one by one while tuning. The first
    such part has been looked at since (what verbs take); the second, from bee on, hasn't */
 
 tuned
+general: base => foundation
+general: pole => originally
+lie: She told him a lie. => statement, falsehood
+base: The base of the statue was cracked. => foundation, supporting, lowermost, bottom
+pole: The horse pulled the carriage by its pole. => carriage, harness
 wound: The nurse cleaned the wound. => injury, hurt
 wound: John wound the string around the stick. => wind, turn, winding
 tears: Her tears fell on his heart. => drop, liquid
@@ -76,7 +82,7 @@ held out
 ball: The girl threw the ball. => hollow, sphere, object, solid
 ball: The princess danced at the ball. => dance, formal
 bar: He bent the iron bar. => object, metal, cross-section
-base: The soldiers returned to their base. => ? military, site
+base: The soldiers returned to their base. => military, site
 bat: The bat flew out of the cave. => animal, mammal
 bat: The boy hit the ball with a bat. => tool, club
 block: The child stacked the wooden block. => cuboid, piece, substantial
@@ -92,8 +98,8 @@ game: The children played a game. => activity, playful, amusement
 grain: The horse ate the grain. => seeds, crop, food, seed
 hood: The hood of the coat covered her head. => covering, garment
 kit: The doctor opened his kit. => ? collection, equipment, items
-lay: The poet sang a lay. => ? ballad, poem, lyrical
-lie: The boy told a lie. => ? statement, falsehood
+lay: The poet sang a lay. => ballad, poem, lyrical
+lie: The boy told a lie. => statement, falsehood
 mean: The mean of the numbers is six. => average, measure, function, value
 miss: The miss married the farmer. => ? woman, girl, unmarried
 mount: The knight rode his mount. => animal, horse
@@ -112,7 +118,7 @@ plant: The workers built cars at the plant. => ? factory, industrial
 plate: She put the meat on a plate. => dish, flat
 point: The teacher drew a point on the board. => ? dot, mark, small
 pole: The explorer walked to the pole. => ? points, point, extremes, axis
-pole: He pushed the boat with a pole. => ? long, rod, implement
+pole: He pushed the boat with a pole. => long, rod, implement
 post: The farmer tied the horse to a post. => ? dowel, fencepost, pole, plank
 pot: She cooked the soup in a pot. => vessel, container
 punch: The guests drank the punch. => beverage, alcoholic, liquid
@@ -141,7 +147,7 @@ spring: The flowers bloom in spring. => season, period, months
 squash: She cooked the squash. => plant, fruit, food, cucurbita
 squash: They played squash at the club. => sport
 star: The star shone in the sky. => natural, luminous, astronomical, planets
-stick: The dog fetched the stick. => ? wood, branch, twig, piece
+stick: The dog fetched the stick. => wood, branch, twig, piece
 stock: The shop sold its stock. => ? store, inventory, goods, supply
 story: Mother told a story. => account, sequence, events
 strike: The workers ended their strike. => stoppage, activity
@@ -149,7 +155,7 @@ table: The family ate at the table. => ? furniture
 tail: The dog wagged its tail. => appendage, animal
 tie: He wore a tie with his shirt. => necktie, clothing
 tip: The tip of the pencil broke. => end
-tire: The tire of the car burst. => ? rubber, wheel, covering
+tire: The tire of the car burst. => rubber, wheel, covering
 trunk: The elephant lifted the trunk of the tree. => ? part, tree
 watch: She looked at the watch on her wrist. => portable, timepiece, wearable
 wave: The wave broke on the shore. => disturbance, undulation, ocean
@@ -195,7 +201,7 @@ glass: The window is made of glass. => solid
 hare: The dog chased the hare. => mammal, mammals, animal
 iron: She pressed the shirt with an iron. => clothing, appliance, tool
 jack: He lifted the car with a jack. => device, lifting
-judge: The judge sent the thief to prison. => ? official, justice
+judge: The judge sent the thief to prison. => official, justice
 marble: The statue is made of marble. => ? rock
 marble: The boy lost his marble in the grass. => ball
 meal: They ate a meal. => food

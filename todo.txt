@@ -2009,9 +2009,9 @@ DONE 2026-12-30 WHAT A VERB TAKES (TAI.h WHAT A VERB TAKES, TakenBy, DoneThere; 
 - [x] what's done there: the princess danced at the ball; a thing met there isn't unusual (a wolf ate the sheep); no one chases a species; one defined by itself (a swan: one whose grace
   suggests a swan) never beats the plain one
 - measured, 212 sentences: 157 => 168. Tuned 54 => 58 of 62; the old held-out part 58 => 61 of 82 (looked at while doing it, so no longer held out); 68 new ones never looked at 45 => 49
-- PROBLEM: some got worse: returned to their base, pushed the boat with a pole, the tire of the car burst
+- //PROBLEM: some got worse: returned to their base, pushed the boat with a pole, the tire of the car burst (done: MEANINGS THAT GO TOGETHER)
 - PROBLEM: what a page's examples show is read by the parser, so some of it is wrong (to stop: done to process); only a few were checked by hand
-- PROBLEM: where both meanings can do the same thing it still can't tell (The boy told a lie)
+- //PROBLEM: where both meanings can do the same thing it still can't tell (The boy told a lie) (done: MadeBy)
 DONE 2026-12-30 WHO, WHERE AND HOW MANY (World.h Fits, TurnedRound, PlacedSo, FewOrMany): three wrong answers an audit of the semantic primes found
 - [x] did the pig eat the wolf? No, the wolf ate the pig: each argument in its own place (the dictionary's mutual: meeting goes both ways; the window broke, after John broke it)
 - [x] is the dog on the table? No, it's under it: the preposition counts; in the kitchen is in the house the kitchen's in
@@ -2019,6 +2019,15 @@ DONE 2026-12-30 WHO, WHERE AND HOW MANY (World.h Fits, TurnedRound, PlacedSo, Fe
 - PROBLEM: few and many go by fixed numbers, not by what's usual (the design's stage 2)
 - PROBLEM: only meeting is marked mutual; a verb looked up (marry, kiss) isn't: did Mary marry John? I do not know
 - PROBLEM: above, below, near aren't turned round or chained yet (the design's stage 4)
-- PROBLEM: tire's page only says it's another spelling of tyre, and that counts against the meaning (another word's) rather than being tyre's own
-- designed: docs/superpowers/specs/2026-12-30-scene-body-order-design.md (order, scene, body; 7 stages; three decisions for the user at its end)
+- //PROBLEM: tire's page only says it's another spelling of tyre, and that counts against the meaning (another word's) rather than being tyre's own (done: SPELLED_W)
+- designed: docs/superpowers/specs/2026-12-30-scene-body-order-design.md (order, scene, body; 7 stages, all before speech stage 2; decided: sides go by the speaker's viewpoint, or where they'd be in what's imagined; body parts learned where possible, a short list for the rest)
 - next: the design's stage 1, or speech stage 2, as the user decides
+DONE 2026-12-30 MEANINGS THAT GO TOGETHER (TAI.h Fundamental, LimitByFundamental, Supposed, MadeBy; Define.h Use::whose, onto; ./tai -related WORD)
+- [x] each origin of a word has a general meaning, found by which one the others' words go with most (the first is only favored); a narrower one is meant when its situation is there:
+  a base is what things extend from, the soldiers' base is the army's
+- [x] what a meaning supposes and isn't there counts against it (a carriage's pole, with no carriage); what's done to one thing says less of another (pushed the boat with a pole)
+- [x] what's told is something said (a lie), by following definitions up to a saying; a word spelled another way isn't marked down for it (tire)
+- [x] a definition cut at e.g. isn't read as turning on g (a declaration was a gram)
+- measured, the same 212 sentences: 168 => 175. Tuned 58 of 62 as before, the old held-out part 61 => 67 of 82, the unseen 49 => 50 of 68
+- PROBLEM: most of what's gained is where it was looked at; on sentences never looked at, one more
+- PROBLEM: only a saying is known to leave something of its own kind; singing a song, building a building aren't

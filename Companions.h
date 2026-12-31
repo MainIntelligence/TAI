@@ -23,7 +23,7 @@ struct Companions {
   std::unordered_map<std::string, uint32_t> ids;
   std::vector<std::vector<uint32_t>> in;  //word: the lines it's in, in order
   uint32_t lines = 0;
-  std::vector<std::vector<uint32_t>> words;  //line: the words in it, once asked for (Nearest)
+  std::vector<std::vector<uint32_t>> holds;  //line: the words in it, once asked for (Nearest)
   std::unordered_map<uint64_t, float> had;
   std::function<std::string(const std::string&)> base;
   std::unordered_map<std::string, std::string> bases;
@@ -51,7 +51,7 @@ struct Companions {
       in[it->second].push_back(lines);
     }
     lines++;
-    words.clear();
+    holds.clear();
     had.clear();
   }
   size_t Times(const std::string& w) const { const auto it = ids.find(w); return it == ids.end() ? 0 : in[it->second].size(); }
@@ -76,8 +76,8 @@ struct Companions {
     if (it == ids.end()) { return out; }
     //Only the words in its own lines are looked at, and nothing is remembered: with Go, every pair of words would be
     std::vector<uint32_t> mine(in.size(), 0);
-    if (words.empty()) { words.resize(lines); for (uint32_t x = 0; x < in.size(); x++) { for (uint32_t l : in[x]) { words[l].push_back(x); } } }
-    for (uint32_t l : in[it->second]) { for (uint32_t x : words[l]) { mine[x]++; } }
+    if (holds.empty()) { holds.resize(lines); for (uint32_t x = 0; x < in.size(); x++) { for (uint32_t l : in[x]) { holds[l].push_back(x); } } }
+    for (uint32_t l : in[it->second]) { for (uint32_t x : holds[l]) { mine[x]++; } }
     std::vector<std::pair<float, uint32_t>> all;
     for (uint32_t x = 0; x < in.size(); x++) {
       const float n = mine[x];

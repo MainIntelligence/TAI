@@ -47,6 +47,7 @@ struct Gist {
     int deep = 0;
     for (char c : text) { deep += (c == '(') - (c == ')'); if (deep <= 0 && (c == ';' || c == '.' || c == ':')) { out.emplace_back(); } else { out.back() += c; } }
     std::erase_if(out, [](const std::string& s) { return std::ranges::none_of(s, [](unsigned char c) { return std::isalpha(c); }); });
+    if (std::vector<std::string> ws = out; std::erase_if(ws, [](const std::string& s) { return std::ranges::count_if(s, [](unsigned char c) { return std::isalpha(c); }) < 2; }) && !ws.empty()) { out = ws; }  //what's left of e.g. is no meaning
     if (out.size() > 4) { out.resize(4); }
     return out;
   }
@@ -348,6 +349,7 @@ struct Use {
   std::vector<std::string> sen;              //the sentence it was said in, to read again once more of its words are known (TAI.h THINKING BETTER OF A MEANING)
   std::vector<std::string> since;            //...and what else has been said with it since
   std::set<std::string> whose;               //whose it is, or what it's of, by their words: the tire of the car, the soldiers returned to their base
+  std::set<std::string> onto;                  //the doings said to be done to something else: pushed the boat (with a pole)
   uint32_t taken = 0;                        //what it's been taken as (Of)
   std::set<std::string> names;               //...and as what it's found there: tears, tear
   std::vector<uint32_t> is;                  //the kinds of thing someone said it is: a wug is a bird
@@ -403,6 +405,8 @@ struct Use {
   }
   //Is t, past its determiners, plural and adjectives, the word?
   static uint32_t Bare(uint32_t t) { while (IsApp(t) && terms.Get(t).args.size() == 2) { t = terms.Get(t).args[1]; } return t; }
+  //What's meant by what may have something said of it: the boat, of the boat with a pole
+  static uint32_t First(uint32_t t) { for (t = Bare(t); IsApp(t) && terms.Get(t).args.size() > 2; t = Bare(terms.Get(t).args[1])) {} return t; }
   static std::string Said1(uint32_t t) { const Term y = terms.Get(t); std::string n = y.k == TK::Sym ? Gist::Low(syms.Name(y.v)) : ""; Unstar(n); return n; }
   bool Itself(uint32_t t) const {
     const Term y = terms.Get(t);
@@ -417,6 +421,10 @@ struct Use {
     if (x.k != TK::App) { return; }
     for (size_t i = 1; i < x.args.size(); i++) { Whose(x.args[i], all); }
     const uint32_t h = x.args[0], n = terms.Get(h).k == TK::Sym ? Context::NodeOf(terms.Get(h).s) : 0;
+    if (x.args.size() > 2 && terms.Get(h).k == TK::Sym && (n ? IsAction(n) : syms.Name(terms.Get(h).v).ends_with("*"))) {  //known or guessed
+      const std::string o = Said1(First(x.args[2]));
+      if (!o.empty() && o != "_" && !Itself(Bare(x.args[1])) && !Itself(First(x.args[2]))) { onto.insert(Said1(h)); }
+    }
     const auto add = [&](uint32_t o) { const std::string w = Said1(o); if (!w.empty() && !names.contains(w) && !std::isupper((unsigned char)w[0])) { whose.insert(w); } };
     if (n == CORE(of) && x.args.size() == 3 && Itself(Bare(x.args[1]))) { add(Bare(x.args[2])); }
     if (x.args.size() == 3 && syms.Name(terms.Get(h).v) == "POSSESSIVE" && Itself(Bare(x.args[2]))) { add(Bare(x.args[1])); return; }  //the soldier's base
