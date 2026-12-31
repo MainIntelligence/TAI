@@ -15165,8 +15165,11 @@ struct World {
     if (x.k != TK::App || x.args.size() != 2 || BranchNodeOf(x.args[0]) != CORE(preposition)) { return 0; }
     std::string p = NodeName(x.args[0]);
     if (p == "into" || p == "inside") { p = "in"; } else if (p == "onto") { p = "on"; } else if (p == "to") { p = "at"; }
-    if (p != "in" && p != "on" && p != "under" && p != "at" && p != "behind" && p != "near" && p != "by" && p != "over" && p != "below" && p != "above" && p != "beside" && p != "across") { return 0; }
-    return MkApp(Word(p, "preposition"), {x.args[1]});
+//if (p != "in" && p != "on" && p != "under" && p != "at" && p != "behind" && p != "near" && p != "by" && p != "over" && p != "below" && p != "above" && p != "beside" && p != "across") { return 0; }
+    const uint32_t w = p == NodeName(x.args[0]) ? x.args[0] : Word(p, "preposition");
+    const Prop* a = AsksFor1(w);
+    if (!a || a->Has("none")) { return 0; }  //it says nothing of where (THE SKETCH)
+    return MkApp(w, {x.args[1]});
   }
   //Where clause c puts something: (thing, place) for the cake is in the box, Mary put the marble in the basket,
   //the pig ran to the house; neg: the cake is not in the box. 0 if it says nothing of where
@@ -15191,6 +15194,8 @@ struct World {
     if (!v && Arity(c) == 2 && IsClause(Arg(c, 1)) && (place = PlaceOf(MkApp(Head(c), {Arg(c, 2)})))) {  //ran to(the pig ran, the house)
       uint32_t vc = VerbClause(Arg(c, 1));
       uint32_t n = vc ? NodeOf(Head(vc)) : 0;
+      const Prop* body = n && Arity(vc) == 1 ? tree.PropOf(n, "uses") : nullptr;
+      if (body && body->Has("body")) { return RefId(Arg(vc, 1)); }  //Mary stood behind the door
       if (n && tree.Flag(n, "places") && Arity(vc) >= 1) { return RefId(Arg(vc, Arity(vc) == 2 ? 2 : 1)); }  //put(Mary, marble) in the basket: the object
     }
     place = 0;
@@ -15257,24 +15262,181 @@ struct World {
        What moves leaves how it lay by others behind, but takes what's in and on it along. When what held a thing up is taken away it's held by
      nothing, and what then happens to it is what a doing flagged unheld says (falling). The newest told counts, where two can't both be so
        How near is near goes by the size of what it's near (HOW NEAR IS NEAR). Was the lamp above the table? is looked for before what moved too */
+  enum Side : int { NOSIDE = -1, RIGHT = 0, AHEAD = 1, LEFT = 2, BEHIND = 3 };  //quarter turns from the right, as one sees it standing there
   struct Lies {
     uint32_t x = 0, y = 0;
     bool inside = false, held = false, higher = false, lower = false, near = false, far = false, touching = false, neg = false;
+    int side = NOSIDE;  //which way from the other, as seen from someone's place (SIDES)
+    uint32_t from = 0;  //whose place that is, 0: whoever's saying it
+    uint32_t y2 = 0;    //between y and y2
+    bool facing = false, opposite = false;  //turned to it; across from it, each turned to the other
     double apart = -1;  //how many meters: two meters from the plate. -1: not told
     uint32_t t = 0;  //the fact that says so
     int when = 0;
-    bool Any() const { return inside || held || higher || lower || near || far || touching || apart >= 0; }
-    bool Only() const { return !higher && !lower && !near && !far && !touching && apart < 0; }  //of in or on alone
+    bool Any() const { return inside || held || higher || lower || near || far || touching || apart >= 0 || Sided(); }
+    bool Sided() const { return side != NOSIDE || y2 || facing || opposite; }
+    bool Only() const { return !higher && !lower && !near && !far && !touching && apart < 0 && !Sided(); }  //of in or on alone
     void Ask(const Prop& p) {
-      for (auto [w, b] : {std::pair{"inside", &inside}, {"held", &held}, {"higher", &higher}, {"lower", &lower}, {"near", &near}, {"far", &far}, {"touching", &touching}}) { *b = p.Has(w); }
+      for (auto [w, b] : {std::pair{"inside", &inside}, {"held", &held}, {"higher", &higher}, {"lower", &lower}, {"near", &near}, {"far", &far}, {"touching", &touching}, {"facing", &facing}, {"opposite", &opposite}}) { *b = p.Has(w); }
+      for (auto [w, d] : {std::pair{"right", (int)RIGHT}, {"ahead", (int)AHEAD}, {"left", (int)LEFT}, {"behind", (int)BEHIND}}) { if (p.Has(w)) { side = d; } }
     }
   };
   struct Sketch1 {
     std::vector<Lies> all;               //oldest first
     std::map<uint32_t, uint32_t> lost;   //what lost what held it up => the fact that took it
     order::Line up;                      //a way's reason: its place in all, and one
+    std::map<uint32_t, int> stands;      //who went round to another side of things => which side, as they saw it at first (SIDES)
     bool Has(uint32_t x) const { return lost.contains(x) || std::ranges::any_of(all, [&](const Lies& r) { return r.x == x || r.y == x; }); }
   };
+  /******************** SIDES ***********************/
+  /* Left, right, behind and in front go by where they're seen from:
+       my left, to Mary's left     hers
+       behind the house            the house's own, if things like it have a front (the dictionary's front: people, animals, houses, cars)
+       left of, behind the tree    whoever says it (or asks), from where they are, or would be: if I stood behind the plate, ...
+     From one place, there's a line from left to right and one from here to farther away (ORDER). Someone's own four sides are quarter turns; who
+     goes round to the other side of things sees them half a turn round; two facing one another, or across from one another, see each other's
+     left as right (Turn). Places not told of like that have nothing to do with one another: what's in front of the car may be anywhere to the house
+       Between two is told so, or it's after the one and before the other on a line, up and down too
+       PROBLEM: someone facing another who isn't facing them, or beside them, says nothing yet; nor what's round a corner */
+  //r filled in with whose side it is, and who's between whom
+  void SideOf(Lies& r, bool between) const {
+    if (between) {  //between(and(@3, @4))
+      const uint32_t both = r.y;
+      if (IsApp(both, 2) && NodeOf(Head(both)) == CORE(and_)) { r.y = Arg(both, 1); r.y2 = Arg(both, 2); }
+      else if (const uint32_t g = RefId(both); g && g < ents.size() && ents[g].Members().size() == 2) { r.y = Ref(ents[g].Members()[0]); r.y2 = Ref(ents[g].Members()[1]); }  //taken as two together
+      return;
+    }
+    const uint32_t y = RefId(r.y);
+    if (!y || y >= ents.size()) { return; }
+    if (r.side == NOSIDE) {  //on(@7), her left: that side of her
+      const Prop* p = ents[y].Owner() && ents[y].Kind() ? tree.PropOf(ents[y].Kind(), "asks") : nullptr;
+      if (!p) { return; }
+      Lies own;
+      own.Ask(*p);
+      if (own.side == NOSIDE) { return; }
+      const uint32_t x = r.x;
+      r = Lies{};
+      r.x = x;
+      r.side = own.side;
+      r.from = ents[y].Owner();
+      r.y = Ref(r.from);
+      return;
+    }
+    if (r.side == AHEAD || r.side == BEHIND) {
+      if (HasFront(y)) { r.from = y; }
+      else { r.side = r.side == AHEAD ? BEHIND : AHEAD; }  //behind the tree, as I see it: farther away
+    }
+  }
+  bool HasFront(uint32_t id) const { const uint32_t k = KindFor(id); return id == SELF || id == SPEAKER || id == listener || (k && tree.Flag(k, "front")); }  //a thing not known hasn't, for all it knows
+  //Who said fact t: from where they are is how it's meant
+  uint32_t SaidBy(uint32_t t) const {
+    for (const Fact& f : facts) { if (f.term == t && !f.just.empty() && f.just[0].source && f.just[0].source < ents.size()) { return ents[f.just[0].source].reference ? speaker : f.just[0].source; } }
+    return speaker;
+  }
+  //A side as who sees it from where they stand, as they'd have seen it at first: one behind things sees them the other way round
+  static int AtFirst(const Sketch1& s, uint32_t who, int side) { const auto it = s.stands.find(who); return it == s.stands.end() ? side : (side + it->second - BEHIND + 4) % 4; }
+  //How many quarter turns from b's sides to a's: 2 when they face one another. -1: nothing told
+  int Turn(const Sketch1& s, uint32_t a, uint32_t b, std::vector<uint32_t>* why = nullptr) const {
+    struct Way { int turn; std::vector<uint32_t> why; };
+    std::map<uint32_t, Way> to{{a, {0, {}}}};
+    std::vector<uint32_t> next = {a};
+    for (size_t i = 0; i < next.size() && !to.contains(b); i++) {
+      for (const Lies& r : s.all) {
+        const uint32_t x = RefId(r.x), y = RefId(r.y), at = next[i];
+        if (r.neg || !(r.facing || r.opposite) || (x != at && y != at)) { continue; }
+        const bool both = r.opposite || y == SaidBy(r.t) || std::ranges::any_of(s.all, [&](const Lies& o) { return !o.neg && o.facing && o.x == r.y && o.y == r.x; });
+        const uint32_t o = x == at ? y : x;
+        if (!both || to.contains(o)) { continue; }
+        Way w{(to[at].turn + 2) % 4, to[at].why};
+        AddNew(w.why, r.t);
+        to[o] = w;
+        next.push_back(o);
+      }
+    }
+    if (!to.contains(b)) { return -1; }
+    if (why) { for (uint32_t w : to[b].why) { AddNew(*why, w); } }
+    return to[b].turn;
+  }
+  //The lines who sees: from left to right, and from here to farther. A way's reason: its place in s.all, and one
+  struct Views { order::Line right, away; std::map<int, std::vector<uint32_t>> turned; };
+  Views ViewsOf(const Sketch1& s, uint32_t who) const {
+    Views v;
+    const auto add = [&](order::Line& l, uint32_t a, uint32_t b, size_t i) { order::Line m = l; m.More(a, b, i + 1); if (m.Loop().empty()) { l = m; } };
+    for (size_t i = s.all.size(); i-- > 0;) {
+      const Lies& r = s.all[i];
+      if (r.neg || r.side == NOSIDE) { continue; }
+      std::vector<uint32_t> why;
+      const int turn = Turn(s, who, r.from, &why);
+      if (turn < 0) { continue; }
+      v.turned[i] = why;
+      const int side = (r.side + turn) % 4;
+      order::Line& l = side == RIGHT || side == LEFT ? v.right : v.away;
+      if (side == RIGHT || side == AHEAD) { add(l, r.y, r.x, i); } else { add(l, r.x, r.y, i); }
+    }
+    for (size_t i = s.all.size(); i-- > 0;) {  //the wall is between John and Mary: after the one and before the other
+      const Lies& r = s.all[i];
+      if (r.neg || !r.y2) { continue; }
+      for (order::Line* l : {&v.right, &v.away}) {
+        if (!l->Has(r.y) || !l->Has(r.y2)) { continue; }
+        const order::Span p = l->Between(r.y, r.y2);
+        if (!p.More() && !p.Less()) { continue; }
+        add(*l, p.More() ? r.y : r.y2, r.x, i);
+        add(*l, r.x, p.More() ? r.y2 : r.y, i);
+      }
+    }
+    return v;
+  }
+  //Is x more than y on line l, by themselves or what they're in or on? 1, 0 less, -1 not known
+  int MoreOn(const Sketch1& s, const order::Line& l, uint32_t x, uint32_t y, const Views* v = nullptr, std::vector<uint32_t>* why = nullptr) const {
+    std::vector<uint32_t> ways;
+    const std::vector<uint32_t> as = InWith(s, x, true, &ways), bs = InWith(s, y, true, &ways);
+    for (uint32_t a : as) {
+      for (uint32_t b : bs) {
+        if (IsIn(a, bs) || IsIn(b, as) || !l.Has(a) || !l.Has(b)) { continue; }
+        const order::Span p = l.Between(b, a);
+        if (!p.More() && !p.Less()) { continue; }
+        if (why) {
+          for (uint32_t w : p.More() ? p.whyLo : p.whyHi) {
+            if (!w) { continue; }
+            AddNew(*why, s.all[w - 1].t);
+            if (v) { if (const auto it = v->turned.find(w - 1); it != v->turned.end()) { for (uint32_t t : it->second) { AddNew(*why, t); } } }
+          }
+          if (a != x || b != y) { for (uint32_t t : ways) { AddNew(*why, t); } }
+        }
+        return p.More();
+      }
+    }
+    return -1;
+  }
+  //Which side of y is x, as r asks, seen by who (whoever's asking)? And is x between two? 1, 0, -1 not known
+  int SideSo(const Sketch1& s, const Lies& r, uint32_t who, std::vector<uint32_t>* why = nullptr) const {
+    const auto same = [&](const Lies& o) { return o.x == r.x && ((o.y == r.y && o.y2 == r.y2) || (r.y2 && o.y == r.y2 && o.y2 == r.y)); };
+    if (r.y2) {
+      for (size_t i = s.all.size(); i-- > 0;) {
+        const Lies& o = s.all[i];
+        if (!o.y2) { continue; }
+        if (same(o)) { if (why) { AddNew(*why, o.t); } return !o.neg; }
+        if (!o.neg && ((o.x == r.y && (o.y == r.x || o.y2 == r.x) && (o.y == r.y2 || o.y2 == r.y2)) || (o.x == r.y2 && (o.y == r.x || o.y2 == r.x) && (o.y == r.y || o.y2 == r.y)))) { if (why) { AddNew(*why, o.t); } return 0; }  //one of the two is between it and the other
+      }
+      const Views v = ViewsOf(s, who);
+      int is = -1;
+      for (const order::Line* l : {&v.right, &v.away, &s.up}) {
+        std::vector<uint32_t> by;
+        const int a = MoreOn(s, *l, r.x, r.y, &v, &by), b = MoreOn(s, *l, r.x, r.y2, &v, &by);
+        if (a < 0 || b < 0) { continue; }
+        is = a != b;
+        if (why) { for (uint32_t t : by) { AddNew(*why, t); } }
+        break;
+      }
+      return is;
+    }
+    for (const Lies& o : s.all) { if (o.neg && same(o) && o.side == r.side && o.from == r.from) { if (why) { AddNew(*why, o.t); } return 0; } }
+    const Views v = ViewsOf(s, r.from);
+    const bool across = r.side == RIGHT || r.side == LEFT;
+    const int more = MoreOn(s, across ? v.right : v.away, r.x, r.y, &v, why);
+    return more < 0 ? -1 : more == (r.side == RIGHT || r.side == AHEAD);
+  }
+
   //Two meters (away) from the plate: being(@3, from(two meters, @4)), from(away(being(@3, two meters)), @4)
   static bool FarFrom(uint32_t c, Lies& r) {
     if (!IsApp(c, 2)) { return false; }
@@ -15313,7 +15475,9 @@ struct World {
   //How big it is, in meters: its own measure, or its kind's usual. 0: not known (any thing at all has a size, but that tells nothing)
   double SizeNow(uint32_t id) const {
     Prop p, all;
-    if (!id || id >= ents.size() || !MeasureRef(id, "size", p) || !p.range) { return 0; }
+    if (!id || id >= ents.size()) { return 0; }
+    if (!ents[id].Kind() && Measure(KindFor(id), "size", p) && p.range) { return p.typ; }  //John: a person
+    if (!MeasureRef(id, "size", p) || !p.range) { return 0; }
     if (!ents[id].Measures().contains("size") && Limit(ents[id].Kind(), "size", all) && all.lo == p.lo && all.hi == p.hi) { return 0; }
     return p.typ;
   }
@@ -15441,7 +15605,15 @@ struct World {
       if (IsApp(a, 1) && NodeOf(Head(a)) == CORE(not_)) { neg = !neg; a = Arg(a, 1); }
       if (T(a).k == TK::Sym && (p = AsksFor1(a))) { r.x = Arg(Arg(c, 1), 1); r.y = Arg(c, 2); }
     }
+    else if (IsApp(c, 2) && BranchNodeOf(Head(c)) == CORE(preposition) && (p = AsksFor1(Head(c)))) {  //stood behind the plate
+      uint32_t v = Arg(c, 1);
+      while (IsApp(v, 1) && IsTagSym(Head(v))) { v = Arg(v, 1); }
+      Lies w;
+      w.Ask(*p);
+      if (IsApp(v, 1) && IsVerb(Head(v)) && !w.Only()) { r.x = Arg(v, 1); r.y = Arg(c, 2); } else { p = nullptr; }
+    }
     if (p) { r.Ask(*p); }
+    SideOf(r, p && p->Has("between"));
     r.neg = neg;
     if (r.held && RefId(r.y) && ents[RefId(r.y)].Kind() && tree.Flag(ents[RefId(r.y)].Kind(), "upright")) { r.higher = r.lower = false; }  //the picture is on the wall
     return r;
@@ -15458,10 +15630,15 @@ struct World {
         const uint32_t x = Ref(id);
         drop([&](const Lies& o) { return o.x == x || (o.y == x && !o.held && !o.inside); });
         s.lost.erase(x);
-        if (const Prop* p = AsksFor1(Head(pl))) { r.Ask(*p); r.x = x; r.y = Arg(pl, 1); r.neg = false; }
+        r = LiesIn(MkApp(W(CORE(being)), {x, pl}));
       }
       if (r.Any() && RefId(r.x) && RefId(r.y) && r.x != r.y) {
         r.t = h.t;
+        if (r.side != NOSIDE) {
+          if (!r.from) { r.from = RefId(r.x) == speaker ? speaker : SaidBy(h.t); }  //if I stood behind it: only imagined, but by me
+          if (!r.neg && RefId(r.x) == r.from && RefId(r.y) != r.from) { s.stands[r.from] = AtFirst(s, r.from, r.side); continue; }  //I stood behind the plate: where I see things from
+          r.side = AtFirst(s, r.from, r.side);
+        }
         r.when = h.when;
         if (!r.neg) { drop([&](const Lies& o) { return o.x == r.x && ((r.held && o.held) || (r.inside && o.inside && o.y != r.y)); }); s.lost.erase(r.x); }  //on one thing at a time
         s.all.push_back(r);
@@ -15508,6 +15685,7 @@ struct World {
   }
   //Does x lie by y as r asks? 1, 0, -1 not known. why: the facts that say so
   int LieSo(const Sketch1& s, const Lies& r, std::vector<uint32_t>* why = nullptr) const {
+    if (r.side != NOSIDE || r.y2) { return SideSo(s, r, r.from ? r.from : speaker, why); }
     const uint32_t x = r.x, y = r.y;
     const auto by = [&](uint32_t t) { if (why) { AddNew(*why, t); } };
     const auto told = [&](auto&& of) -> int { for (size_t i = s.all.size(); i-- > 0;) { const Lies& o = s.all[i]; if (((o.x == x && o.y == y) || (o.x == y && o.y == x)) && of(o)) { by(o.t); return o.neg ? 0 : 1; } } return -1; };
@@ -15557,13 +15735,18 @@ struct World {
     return -1;
   }
   //So by the sketch: pos, resolved. -1: it isn't of where, or only in or on (PlacedSo), or it's not known
-  int SketchSo(uint32_t pos, std::vector<uint32_t>* why = nullptr, bool* of = nullptr) const {
+  int SketchSo(uint32_t pos, std::vector<uint32_t>* why = nullptr, bool* of = nullptr, uint32_t who = 0) const {
     if ((!HeadIs(pos, "PRESENT") && !HeadIs(pos, "PAST")) || Arity(pos) != 1) { return -1; }
     const uint32_t in = HeadIs(Arg(pos, 1), "PROGRESSIVE") ? Arg(Arg(pos, 1), 1) : Arg(pos, 1);
-    const Lies r = LiesIn(in);
+    Lies r = LiesIn(in);
     if (!r.Any() || r.held || r.inside || !RefId(r.x) || !RefId(r.y)) { return -1; }
     const int l = LineOf(RefId(r.x));
     const Sketch1 s = SketchNow(l);
+    const int asked = r.side;
+    if (r.side != NOSIDE) {
+      if (!r.from) { r.from = who ? who : speaker; }
+      r.side = AtFirst(s, r.from, asked);
+    }
     if (of) { *of = s.Has(r.x) || s.Has(r.y); }
     int is = LieSo(s, r, why);
     if (HeadIs(pos, "PAST") && is != 1) {  //before it was moved: the latest it was so, else as it was last known
@@ -15572,6 +15755,7 @@ struct World {
       for (auto w = whens.rbegin(); w != whens.rend() && is != 1; ++w) {
         std::vector<uint32_t> by;
         const Sketch1 then = SketchNow(l, *w);
+        if (asked != NOSIDE) { r.side = AtFirst(then, r.from, asked); }
         if (of) { *of |= then.Has(r.x) || then.Has(r.y); }
         const int so = LieSo(then, r, &by);
         if (so == 1 || (so == 0 && is < 0)) { is = so; if (why) { *why = by; } }
@@ -15612,10 +15796,27 @@ struct World {
   }
   /* Is the lamp above the rug? is the door near the box? did the cup fall? (t: as asked). 0: it isn't of where, or nothing's told of either */
   uint32_t SketchQ(uint32_t t) {
+    uint32_t who = 0;
+    if (HeadIs(t, "QUESTION") && !JustWhy(t)) { askedBy = 0; }
+    if (IsApp(t, 2) && HeadIs(Arg(t, 1), "QUESTION") && AsksFor1(Head(t)) && AsksFor1(Head(t))->Has("viewer")) {  //for Mary: as she sees it (SIDES)
+      const bool was = asking;
+      asking = true;
+      who = RefId(Resolve(Arg(t, 2)));
+      asking = was;
+      if (!who || !Animate(who)) { return 0; }
+      t = Arg(t, 1);
+    }
     if (IsApp(t, 2) && HeadIs(Arg(t, 1), "QUESTION")) { t = InOne(t); }  //from(QUESTION(PRESENT(being(x, far))), y)
     if (!HeadIs(t, "QUESTION") || Arity(t) != 1 || HasWh(t)) { return 0; }
     bool neg = false, of = false;
-    const uint32_t raw = Positive(Arg(t, 1), neg);
+    uint32_t raw = Positive(Arg(t, 1), neg);
+    if (const uint32_t at = LiesIn(HeadIs(raw, "PRESENT") || HeadIs(raw, "PAST") ? Arg(raw, 1) : raw).y; !who && IsApp(at, 2) && AsksFor1(Head(at)) && AsksFor1(Head(at))->Has("viewer")) {  //left of the plate for Mary: for her, not the plate's
+      const bool was = asking;
+      asking = true;
+      const uint32_t w = RefId(Resolve(Arg(at, 2)));
+      asking = was;
+      if (w && Animate(w)) { who = w; raw = Swapped(raw, at, Arg(at, 1)); t = Swapped(t, at, Arg(at, 1)); }
+    }
     if ((!HeadIs(raw, "PRESENT") && !HeadIs(raw, "PAST")) || Arity(raw) != 1) { return 0; }
     const uint32_t in = HeadIs(Arg(raw, 1), "PROGRESSIVE") ? Arg(Arg(raw, 1), 1) : Arg(raw, 1), v = VerbClause(in);
     const bool falls = v && NodeOf(Head(v)) && tree.Flag(NodeOf(Head(v)), "unheld") && HeadIs(raw, "PAST");
@@ -15632,15 +15833,17 @@ struct World {
       if (!s.lost.contains(x)) { return 0; }
       return neg ? Probably(Speakable(pos, said)) : Probably(Speakable(pos, said));
     }
-    const int is = SketchSo(pos, nullptr, &of);
+    const int is = SketchSo(pos, nullptr, &of, who);
     if (is < 0) { return of && !LiesIn(in).held ? DontKnow() : 0; }
     askedLast = t;
-    return YesOrNo(is, neg, Speakable(pos, said));
+    askedBy = who;
+    return YesOrNo(is, neg, Speakable(who ? MkApp(Word("for", "preposition"), {pos, Ref(who)}) : pos, said));
   }
+  uint32_t askedBy = 0;  //who the last was asked for: left of the plate for Mary? (SIDES)
   //Why is the lamp above the rug? 0: told so, or it isn't
   uint32_t WhySketch(uint32_t pos, bool neg) {
     std::vector<uint32_t> why, ps;
-    const int is = SketchSo(pos, &why);
+    const int is = SketchSo(pos, &why, nullptr, askedBy);
     if (is < 0 || is == neg || why.empty()) { return 0; }
     std::vector<bool> said(ents.size(), true);
     for (uint32_t w : why) { if (w != pos) { AddNew(ps, Speakable(w, said)); } }
@@ -15685,6 +15888,10 @@ struct World {
       add("near", worked(&Lies::near));
       add("far from", worked(&Lies::far));
       add("touching", worked(&Lies::touching));
+      const auto side = [&](int d) { return [&, d](uint32_t y) { Lies r; r.x = x; r.y = y; r.side = d; r.from = speaker; return SideSo(s, r, speaker) == 1; }; };
+      add("left of", side(LEFT));
+      add("farther than", side(AHEAD));
+      for (const Lies& r : s.all) { if (r.x == x && r.y2 && !r.neg) { l += Sep(l, "; ") + std::string("between ") + name(r.y) + " and " + name(r.y2); } }
       if (s.lost.contains(x)) { l += Sep(l, "; ") + std::string("held by nothing"); }
       if (!l.empty()) { out.push_back(name(x) + ": " + l); }
     }
@@ -15786,24 +15993,45 @@ struct World {
     r.hear = p->Has("sound");
     return r;
   }
+  //What's in the way of seeing or hearing b past o: a barrier lets through what the dictionary says (passes), anything else is seen past if it's smaller
+  Reach Past(uint32_t o, uint32_t b) const {
+    if (o < ents.size() && ents[o].Kind() && tree.PropOf(ents[o].Kind(), "passes")) { return Passes(o); }
+    const double by = SizeNow(o), of = SizeNow(b);
+    return Reach{by > 0 && of > 0 && by < of, true};
+  }
+  //What was told to be between a and b, and that none of them has left since. 0: nothing
+  uint32_t InTheWay(uint32_t a, uint32_t b, const std::vector<Held>& real) const {
+    uint32_t w = 0;
+    for (const Held& h : real) {
+      const Lies r = LiesIn(h.c, h.neg);
+      if (r.y2) {
+        if ((RefId(r.y) == a && RefId(r.y2) == b) || (RefId(r.y) == b && RefId(r.y2) == a)) { w = r.neg ? 0 : RefId(r.x); }
+        continue;
+      }
+      uint32_t pl = 0;
+      bool n = h.neg;
+      if (const uint32_t id = w ? Puts(h.c, pl, n) : 0; id && !n && HeadNode(h.c) != CORE(being) && (id == w || id == a || id == b)) { w = 0; }
+    }
+    return w;
+  }
   //What passes between a and b on the timeline real holds, before when
   Reach Between(uint32_t a, uint32_t b, int when, const std::vector<Held>& real) const {
     Reach r;
     if (a == b) { return Reach{true, true, true}; }
     Pos pa = PosOf(a, when, real), pb = PosOf(b, when, real);
     if (pa.k == 'g' || pb.k == 'g') { return r; }
-    auto prep = [](const Pos& p) { return p.k == 'p' ? NodeName(Head(p.pl)) : std::string(); };
+    auto is = [](const Pos& p, const char* w) { const Prop* a = p.k == 'p' ? AsksFor1(Head(p.pl)) : nullptr; return a && a->Has(w); };
     auto at = [](const Pos& p, uint32_t o) { return p.k == 'p' && RefId(Arg(p.pl, 1)) == o; };
-    auto close = [](const std::string& pr) { return pr == "near" || pr == "beside" || pr == "by"; };
+    if (const uint32_t w = InTheWay(a, b, real)) { return Past(w, b); }  //the wall is between them (SIDES)
     if (at(pa, b) || at(pb, a)) { return Reach{true, true, true}; }  //at the house: within reach of it
     std::vector<uint32_t> ca = Chain(pa, when, real), cb = Chain(pb, when, real);
     for (auto [p, q, cq] : {std::tuple{pa, pb, &cb}, std::tuple{pb, pa, &ca}}) {  //behind the window, across the field
-      if (prep(p) == "behind" && !(prep(q) == "behind" && Arg(q.pl, 1) == Arg(p.pl, 1))) { return Passes(RefId(Arg(p.pl, 1))); }
-      if (prep(p) == "across" && !(prep(q) == "across" && Arg(q.pl, 1) == Arg(p.pl, 1))) { r.see = true; return r; }
+      if (is(p, "behind") && !(is(q, "behind") && Arg(q.pl, 1) == Arg(p.pl, 1))) { return Past(RefId(Arg(p.pl, 1)), b); }
+      if (is(p, "across") && !(is(q, "across") && Arg(q.pl, 1) == Arg(p.pl, 1))) { r.see = true; return r; }
       (void)cq;
     }
     if (!ca.empty() && !cb.empty()) {
-      if (ca[0] == cb[0]) { return Reach{true, true, close(prep(pa)) || close(prep(pb))}; }  //in the same room
+      if (ca[0] == cb[0]) { return Reach{true, true, is(pa, "near") || is(pb, "near")}; }  //in the same room
       for (uint32_t x : ca) {
         if (!IsIn(x, cb)) { continue; }
         if (x == ca[0] || x == cb[0]) { return Reach{true, true, false}; }  //one in the room the other's in something in (the box in the kitchen)
@@ -16535,6 +16763,13 @@ struct World {
   /* Supposed: p made so in the mind (inside Imagine). Against what was told (if John had not been hungry), it goes
      back there: what was told against it goes, and what's known to depend on that (DependsOn: what's to be imagined
      again); what isn't stays */
+  //t with I and me said as who
+  static uint32_t FirstAs(uint32_t t, uint32_t who) {
+    if (!IsApp(t)) { return T(t).k == TK::Sym && lex.InRole("first", Name(t)) ? who : t; }
+    std::vector<uint32_t> a = T(t).args;
+    for (uint32_t& x : a) { x = FirstAs(x, who); }
+    return MkApp(a[0], {a.begin() + 1, a.end()});
+  }
   void Suppose(uint32_t p) {
     p = Unperfect(p);
     bool neg = false;
@@ -16552,6 +16787,7 @@ struct World {
       if (fn != neg) { back = f.line; at = f.when; }
     }
     uint32_t was = speaker;
+    if (was != SELF && was < ents.size()) { p = FirstAs(p, Ref(was)); }  //if I stood there: whoever says it, not this mind
     speaker = SELF;
     if (back < 0) { Absorb(p); speaker = was; return; }  //not against anything told: as if told
     //uint32_t subj = SubjectOf(c);
