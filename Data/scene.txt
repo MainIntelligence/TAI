@@ -1,0 +1,70 @@
+/* What's where, roughly: up and down, near and far, touching, held up, going along (World.h THE SKETCH; stage 4 of the order, scene and body
+   design). TEXT | QUESTION => what the answer begins with (~: has in it; ?: not right yet, only counted). Written before the work */
+
+//tuned on
+The lamp is above the table. The table is above the rug. | Is the lamp above the rug? => Yes
+The lamp is above the table. The table is above the rug. | Is the rug above the lamp? => No
+The lamp is above the table. | Is the table below the lamp? => Yes
+The lamp is above the table. | Is the table under the lamp? => Yes
+The lamp is above the table. The bird is above the table. | Is the lamp above the bird? => I do not know
+The box is near the door. | Is the door near the box? => Yes
+The box is far from the door. | Is the box near the door? => No
+The box is far from the door. | Is the door far from the box? => Yes
+The cup is on the table. | Is the cup above the table? => Yes
+The cup is on the table. | Is the cup touching the table? => Yes
+The cup is on the table. | Is the table under the cup? => Yes
+The cup is on the table. The table is on the rug. | Is the cup above the rug? => Yes
+The cup is on the table. The table is on the rug. | Is the cup touching the rug? => I do not know
+The cup is on the table. John moved the table into the garden. | Where is the cup? => ~garden
+The cup is on the table. John took the table to the kitchen. | Is the cup in the kitchen? => Yes
+The marble is in the box. The box is on the table. | Is the marble above the table? => Yes
+The marble is in the box. The box is on the shelf. The shelf is above the bed. | Is the marble above the bed? => Yes
+The cup is on the table. John took the table away. | Did the cup fall? => ~probably fell
+The cup is on the table. | What is under the cup? => ~the table
+The lamp is above the table. The table is above the rug. | What is above the rug? => ~the lamp
+The lamp is above the table. The table is above the rug. Is the lamp above the rug? | Why? => ~because
+The box is near the door. The door is near the bed. | Is the box near the bed? => I do not know
+The cup is under the table. | Is the cup above the table? => No
+The lamp is not above the table. | Is the lamp above the table? => No
+The marble is in the box. The box is near the door. | Is the marble near the door? => Yes
+
+//held out
+The plane is above the cloud. The cloud is above the hill. | Is the plane above the hill? => Yes
+The plane is above the cloud. The cloud is above the hill. | Is the hill below the plane? => Yes
+The plane is above the cloud. The cloud is above the hill. | Is the cloud above the plane? => No
+The picture is above the bed. The clock is above the bed. | Is the picture above the clock? => I do not know
+The dog is under the bed. The bed is under the picture. | Is the dog below the picture? => Yes
+The tree is near the house. | Is the house near the tree? => Yes
+The hill is far from the house. | Is the house near the hill? => No
+The book is on the desk. | Is the desk below the book? => Yes
+The book is on the desk. | Is the desk touching the book? => Yes
+The book is on the desk. The desk is under the clock. | Is the book under the clock? => ~I do not know
+The key is in the bag. The bag is on the chair. | Is the key above the chair? => Yes
+The key is in the bag. Ann carried the bag to the garden. | Is the key in the garden? => Yes
+The book is on the chair. Ann took the chair to the garden. | Where is the book? => ~garden
+The cat is on the chair. The chair is on the rug. The rug is above the cellar. | Is the cat above the cellar? => Yes
+The book is on the desk. | What is on the desk? => ~the book
+The book is on the desk. Ann took the desk away. | Did the book fall? => ~probably fell
+The picture is above the bed. | What is below the picture? => ~the bed
+The dog is under the bed. The cat is on the bed. | Is the cat above the dog? => Yes
+The dog is under the bed. The cat is on the bed. | Is the dog above the cat? => No
+The dog is under the bed. The cat is on the bed. Is the cat above the dog? | Why? => ~because
+The key is in the bag. The bag is near the tree. | Is the key near the tree? => Yes
+The ball is touching the wall. | Is the wall touching the ball? => Yes
+The ball is touching the wall. | Is the ball near the wall? => Yes
+The hill is far from the house. The tree is near the house. | Is the hill above the tree? => I do not know
+
+//Found along the way: on a wall is no higher; what fell; near what it's on; what moved leaves how it lay by others
+The picture is on the wall. | Is the picture above the wall? => I do not know
+The picture is on the wall. | Is the picture touching the wall? => Yes
+The cup is on the table. The cup fell. | Is the cup above the table? => I do not know
+The lamp is above the table. John moved the table into the garden. | Is the lamp above the table? => I do not know
+The cup is on the table. John took the table away. | Where is the cup? => I do not know
+The key is in the box. | Is the key above the box? => No
+The box is far from the door. | Is the box touching the door? => No
+The cup is on the table. The table is near the door. | Is the cup near the door? => Yes
+The cup is on the table. The lamp is above the table. | Is the cup above the lamp? => I do not know
+The lamp is above the table. The table is above the rug. Is the lamp above the rug? | Why? => ~the lamp is above the table
+The cup is on the table. John took the table away. | Is the cup on the table? => ~probably not on the table
+The cup is on the table. The cup fell. | Is the cup on the table? => No
+The cup is on the table. The table is on the rug. | Is the cup above the rug? Why? What is under the cup? => ~the table and the rug

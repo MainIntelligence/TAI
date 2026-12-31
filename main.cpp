@@ -2597,7 +2597,7 @@ int main(int argc, char** argv) {
     if (a == "-offline") { tai.online = false; continue; }  //nothing asked of the network: only what it was told before
     if (a == "-learn-from" || a == "-take-back" || a == "-entry" || a == "-about" || a == "-ipa") { mind = true; break; }
     if (a == "-pack" || a == "-pack-about" || a == "-starter" || a == "-look-over" || a == "-sent") { mind = nosave = true; break; }  //only what it has: nothing to keep
-    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-compare" || a == "-how-many" || a == "-length" || a == "-events" || a == "-wonders" || a == "-matters" || a == "-accounts" || a == "-conjectures" || a == "-will-say") { mind = true; break; }
+    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-compare" || a == "-how-many" || a == "-length" || a == "-sketch" || a == "-events" || a == "-wonders" || a == "-matters" || a == "-accounts" || a == "-conjectures" || a == "-will-say") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
   if ((mind || recall) && !tai.Recall()) { std::cerr << tai.err << "\n"; }
@@ -2640,6 +2640,11 @@ int main(int argc, char** argv) {
     else if (a == "-ones" && i + 1 < argc) {  //-ones "Rex is a brown dog.": everyone and everything it tells of, and what each is (World.h QUESTIONS OF ONES)
       tai.Reply(argv[i + 1]);
       for (uint32_t id : tai.Ones()) { std::cout << tai.OneStr(id) << "\n"; }
+      return 0;
+    }
+    else if (a == "-sketch" && i + 1 < argc) {  //-sketch "The cup is on the table. The table is on the rug.": what's where, worked out (World.h THE SKETCH)
+      tai.Reply(argv[i + 1]);
+      for (const std::string& l : tai.Sketch()) { std::cout << l << "\n"; }
       return 0;
     }
     else if (a == "-length" && i + 2 < argc) {  //-length party "The party lasted three hours.": how long it was, and what says so; ~ what's usual (World.h LENGTHS)
@@ -3106,7 +3111,7 @@ int main(int argc, char** argv) {
       {"world", [&]() { RunWorldTests(dir, tai, t); }},
       {"sound", [&]() { RunSoundTests(dir, tai, t); }},
       {"sense", [&]() { RunSenseTests(dir, tai, t); }},
-      {"order", [&]() { RunAnswerTests(dir, "order.txt", tai, t); RunAnswerTests(dir, "amounts.txt", tai, t); RunAnswerTests(dir, "lengths.txt", tai, t); }},
+      {"order", [&]() { RunAnswerTests(dir, "order.txt", tai, t); RunAnswerTests(dir, "amounts.txt", tai, t); RunAnswerTests(dir, "lengths.txt", tai, t); RunAnswerTests(dir, "scene.txt", tai, t); }},
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
       {"interrupt", [&]() { RunInterruptTests(tai, t); }},
       {"net", [&]() { RunNetTests(dir, tai, t); }}};

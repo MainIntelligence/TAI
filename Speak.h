@@ -262,6 +262,8 @@ struct Speaker {
     return IsTag(h, "PLURAL") || IsTag(h, "POSSESSIVE") || IsTag(h, "GERUND") || BranchNode(h) == CORE(determiner) || IsClass(h, "relative");
   }
 
+  //Longer, said of a doing: COMPARATIVE(long)
+  static bool HowMuchSo(uint32_t h) { return IsApp(h) && T(h).args.size() == 2 && IsTag(Head(h), "COMPARATIVE"); }
   //Something with a verb: a tagged clause, a verb (or modal) applied to its arguments, a modifier on one
   static bool IsClause(uint32_t t) {
     Term x = T(t);
@@ -272,6 +274,7 @@ struct Speaker {
     if (b == "action") { return true; }
     if ((b == "adverb" || b == "preposition" || b == "conjunction" || b == "interjection") && x.args.size() >= 2) { return IsClause(x.args[1]); }
     if (b == "noun" && x.args.size() == 2 && HasType(x.args[0], "adverb")) { return IsClause(x.args[1]); }  //the bears came home
+    if (HowMuchSo(h)) { return x.args.size() == 2 && IsClause(x.args[1]); }  //slept longer
     if (!Sense(h) && T(h).k == TK::Sym && syms.Name(T(h).v).starts_with("=") && syms.Name(T(h).v).size() > 1) { return true; }  //il faut (CONSTRUCTIONS)
     if (!Sense(h) && T(h).k == TK::Sym && !IsTag(h, "PLURAL") && !IsTag(h, "POSSESSIVE") && !IsTag(h, "GERUND") && !IsTag(h, "APPOS") && !IsNumber(h)) {
       if (x.args.size() == 2 && IsClause(x.args[1])) { return true; }  //a guessed adverb on a clause: happily*(zorp*(she))
@@ -1207,7 +1210,7 @@ struct Speaker {
       if (n == 1 && HasType(h, "adverb.wh") && IsClause(x.args[1])) { p.whadv = h; t = x.args[1]; continue; }
       std::string b = Branch(h);
       bool guessed = !Sense(h) && T(h).k == TK::Sym && !ClauseTag(h) && n == 1;  //happily*(...)
-      if (n >= 1 && (b == "adverb" || b == "preposition" || guessed) && IsClause(x.args[1]) && !IsClass(h, "relative")) {
+      if (n >= 1 && (b == "adverb" || b == "preposition" || guessed || HowMuchSo(h)) && IsClause(x.args[1]) && !IsClass(h, "relative")) {
         p.mods.push_back(t);
         t = x.args[1];
         continue;
@@ -1243,6 +1246,7 @@ struct Speaker {
   std::string Mod(uint32_t m) {
     Term x = T(m);
     uint32_t h = x.args[0];
+    if (HowMuchSo(h)) { return NP(h); }
     if (BranchNode(h) == CORE(preposition) || IsClass(h, "preposition")) {
       std::string o = x.args.size() > 2 ? NP(x.args[2]) : "";
       if (x.args.size() > 2 && NodeOf(h) == CORE(on_place) && Parser::TimePhrase(x.args[2])) { return o; }  //it broke one day
