@@ -9,6 +9,13 @@
 tuned
 general: base => foundation
 general: pole => originally
+general: horse => mammal
+horse: What is a horse? => mammal
+horse: The horse died. => mammal
+horse: How many legs does a horse have? => mammal
+horse: Does a horse have hooves? => mammal
+wolf: How many legs does a wolf have? => member
+wolf: What is a wolf? => member
 lie: She told him a lie. => statement, falsehood
 base: The base of the statue was cracked. => foundation, supporting, lowermost, bottom
 pole: The horse pulled the carriage by its pole. => carriage, harness

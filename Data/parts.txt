@@ -9,6 +9,10 @@ Most animals have a heart.
 Most animals have a nose.
 Most animals have a tail.
 Most animals have legs.
+Most animals have skin.
+Most animals have a neck.
+Most animals have a tongue.
+Most animals have teeth.
 A person has two eyes.
 A person has two ears.
 A person has a mouth.
@@ -20,16 +24,38 @@ A person has two hands.
 A person has ten fingers.
 A person has two legs.
 A person has two feet.
+A person has two knees.
 A person has no tail.
+A person has no claws.
+A person has no hooves.
+A person has no horns.
+A person has no fins.
+A person has no feathers.
+A person has no fur.
 A dog has four legs.
+A dog has four paws.
+A dog has fur.
 A dog has a tail.
 A cat has four legs.
+A cat has four paws.
+A cat has claws.
+A cat has fur.
 A cat has a tail.
 A bird has two wings.
 A bird has two legs.
 A bird has a beak.
+A bird has feathers.
+A bird has claws.
+A bird has no teeth.
 A bat has two wings.
 A snake has no legs.
+A fish has fins.
+A fish has a tail.
+A fish has no legs.
+A fish has no arms.
+A fish has no fur.
+A fish has no neck.
+A snake has no fur.
 //What each is for
 An eye is for seeing.
 An ear is for hearing.
@@ -43,7 +69,7 @@ Seeing needs an eye.
 Hearing needs an ear.
 Eating needs a mouth.
 Drinking needs a mouth.
-Biting needs a mouth.
+Biting needs teeth.
 Barking needs a mouth.
 Walking needs legs.
 Running needs legs.

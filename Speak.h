@@ -970,6 +970,8 @@ struct Speaker {
       return Order("possessive", {{"owner", Owner(x.args[1])}, {"possessed", NP(x.args[2])}});
     }
     if (IsTag(h, "QUESTION") && n == 1) { return Embedded(t); }
+    if (IsApp(h) && IsTag(Head(h), "ATTRIBUTIVE") && n == 1) { return Order("attributive", {{"participle", syms.Name(T(Arg(h, 0)).v)}, {"head", NP(x.args[1])}}); }  //broken leg
+    if (IsClass(h, "relative") && n == 2) { if (const std::string w = AttributeSaid(x.args[1], x.args[2]); !w.empty()) { return w; } }
     if (IsClass(h, "relative") && n == 2) { return Relative(x.args[1], x.args[2], h); }
     if (Sense(h) && BranchNode(h) == CORE(conjunction) && n == 2 && Word(h) == G("number-or")) {  //one thousand two thousand dogs (FLAVOR number-run)
       uint32_t a = x.args[1], b = x.args[2];
@@ -1041,6 +1043,33 @@ struct Speaker {
     const uint32_t last = x.args[n];
     if (!NP(last, subject).starts_with(NP(Head(last)) + " ")) { return ""; }
     return Joined(x, [&](uint32_t a) { return a == last ? NP(a, subject) : NP(Head(a)); });
+  }
+  /* A leg that is broken => a broken leg, the dog that is sleeping => the sleeping dog: the participle on the noun, inside all that's round it;
+     "" if it can't be put so, or it was said the long way (FLAVOR that-said) */
+  std::string AttributeSaid(uint32_t n, uint32_t clause) {
+    if (!lex.HasOrder("attributive") || n == gap || !IsApp(clause) || T(Head(clause)).k != TK::Sym || Arity(clause) != 1 || Marked(clause, CORE(that_said))) { return ""; }
+    uint32_t c = Arg(clause, 0);
+    const bool fell = IsTag(Head(clause), "PAST") && IsApp(c) && Arity(c) == 1 && Sense(Head(c)) && lex.FormOf(Word(Head(c)), "PARTICIPLE") != lex.FormOf(Word(Head(c)), "PAST");  //the tree that fell: the fallen tree
+    if (!fell && !IsTag(Head(clause), "PRESENT")) { return ""; }
+    const bool going = IsApp(c) && IsTag(Head(c), "PROGRESSIVE") && Arity(c) == 1;
+    if (going) { c = Arg(c, 0); }
+    if (!IsApp(c) || T(Head(c)).k != TK::Sym || Arg(c, Arity(c) - 1) != n) { return ""; }
+    if (Sense(Head(c)) ? BranchNode(Head(c)) != CORE(action) : !syms.Name(T(Head(c)).v).ends_with("*")) { return ""; }
+    if (going || fell ? Arity(c) != 1 : Arity(c) != 2 || T(Arg(c, 0)).v != SYM_GAP) { return ""; }
+    const std::string said = Word(Head(c)), verb = said.substr(0, said.find('*')), word = lex.FormOf(verb, going ? "ING" : "PARTICIPLE");
+    if (verb.contains(' ') || word.empty()) { return ""; }
+    std::vector<uint32_t> up;  //down to the noun itself
+    uint32_t in = n;
+    while (IsApp(in) && (Arity(in) == 1 || (Arity(in) == 2 && IsTag(Head(in), "POSSESSIVE")))) { up.push_back(in); in = Arg(in, Arity(in) - 1); }
+    if (T(in).k != TK::Sym || BranchNode(in) == CORE(pronoun) || (T(in).k == TK::Sym && !Sense(in) && std::isupper((unsigned char)syms.Name(T(in).v)[0]))) { return ""; }
+    uint32_t out = MkApp(MkApp(MkTag("ATTRIBUTIVE"), {MkTag(word)}), {in});
+    for (size_t i = up.size(); i-- > 0;) {
+      const Term y = T(up[i]);
+      std::vector<uint32_t> as(y.args.begin() + 1, y.args.end());
+      as.back() = out;
+      out = MkApp(Head(up[i]), as);
+    }
+    return NP(out);
   }
   //A noun phrase with a word on it
   std::string ModifiedNP(uint32_t t, const Term& x, uint32_t h, bool subject) {

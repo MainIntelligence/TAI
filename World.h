@@ -1551,6 +1551,31 @@ struct World {
       if (g.sure.Believed()) { for (size_t j = 0; j < i; j++) { if (facts[j].term == was && facts[j].sure.Doubted()) { std::swap(facts[j].just, facts[i].just); } } }  //it wasn't, then was, now isn't: it was
     }
   }
+  //What r tells of mending (the dictionary's starts: working): fixed the leg => the leg
+  static uint32_t Mends(uint32_t r) {
+    const uint32_t c = HeadIs(r, "PAST") ? VerbClause(Arg(r, 1)) : 0, d = c ? NodeOf(Head(c)) : 0;
+    return d && Arity(c) && ByProp(d, 0, "starts") ? RefId(Arg(c, Arity(c))) : 0;
+  }
+  //x, of PRESENT(break(_, x)): what's had something done to it that stops it working
+  static uint32_t Stopped(uint32_t t) {
+    const uint32_t s = HeadIs(t, "PRESENT") && Arity(t) == 1 ? Arg(t, 1) : 0;
+    return s && IsApp(s, 2) && T(Arg(s, 1)).v == SYM_GAP && ByProp(NodeOf(Head(s)), 0, "stops") ? RefId(Arg(s, 2)) : 0;
+  }
+  //It's no longer broken, though it was
+  void Mended(uint32_t r) {
+    const uint32_t x = Mends(r);
+    if (!x) { return; }
+    for (Fact& f : facts) {
+      if (f.generic || f.line != line || !f.Heard() || Stopped(f.term) != x) { continue; }
+      f.term = MkApp(MkTag("PAST"), {Arg(f.term, 1)});
+      f.words.clear();
+      f.heardAs = 0;
+    }
+  }
+  bool Mended1(uint32_t pos) const {
+    const uint32_t x = Stopped(pos);
+    return x && std::ranges::any_of(facts, [&](const Fact& f) { return !f.generic && f.sure.Believed() && Mends(f.term) == x; });
+  }
   static bool SaidBy(const Fact& f, uint32_t who) { return std::ranges::any_of(f.just, [&](const Just& j) { return j.source == who; }); }
   bool clashing = false;  //what's being told goes against what they said just before
 
@@ -1970,6 +1995,7 @@ struct World {
   }
   //Is what pos says one is like only what they were, being otherwise now? Rex was brown, and is black: is he brown?
   bool NoLonger(uint32_t pos) const {
+    if (Mended1(pos)) { return true; }
     const uint32_t c = HeadIs(pos, "PRESENT") ? Arg(pos, 1) : 0, id = c && NodeOf(Head(c)) == CORE(being) && Arity(c) == 2 ? RefId(Arg(c, 1)) : 0, q = id ? Arg(c, 2) : 0;
     if (!id || id >= ents.size() || BranchNodeOf(q) != CORE(adjective) || !OnlyWas(id, q)) { return false; }
     return std::ranges::any_of(ents[id].Traits(), [&](uint32_t o) { return o != q && SameQuality(o, q) && !OnlyWas(id, o); });
@@ -2854,6 +2880,7 @@ struct World {
     if (!generic && retold >= 0 && line == retold && !ents[speaker].reference) { r = Retold(r); }  //a story told again: its referents the first telling's (LIFE)
     clashing = false;
     if (!generic && !ents[speaker].reference && !neg) { Parted(r); }  //gave it away: had it (HOLDING)
+    if (!generic && !neg) { Mended(r); }
     if (!generic && !ents[speaker].reference) { Supersede(r, neg); }  //awake now: it was asleep (CHANGING)
     Fact* f = nullptr;
     for (Fact& o : facts) { if (o.term == r) { f = &o; } }
@@ -7535,6 +7562,7 @@ struct World {
   struct Could { bool so = false; uint32_t why = 0; bool read = false, names = false; };  //could it be, and what says so (a meaning), 0 nothing to say; read: what it is was looked at, and nothing says it could; names: but it speaks of what can (a container for liquid)
   static inline std::function<uint32_t(uint32_t, uint32_t)> would;  //what would do v (at 0), or have it done to it (1), as far as can be guessed (TAI.h WHO WOULD DO IT); 0 can't
   static inline std::function<Could(uint32_t, uint32_t, uint32_t, uint32_t)> imagined;  //could kind k, said as x, do v (at 0) or have it done to it (1)?
+  static inline std::function<bool(uint32_t, uint32_t)> named;  //does the page of a part of the body say kind k has it? A hoof: a horse
   static inline std::function<bool(uint32_t, uint32_t)> unable;  //does what's read of kind k say it can't do v? A flightless bird
   static void AlsoCan(uint32_t v, uint32_t k, uint32_t at) {
     const char* key = at ? "alsoto" : "alsoby";
@@ -9060,6 +9088,23 @@ struct World {
   }
   static constexpr int PLACES_DEEP = 5;  //the ball in the box in the kitchen in the house
   //Is pos, of ones, so? What's told or known of it (Strength), said more fully, or by whose it is and where it is
+  //Is id doing something now that one of quality q does it in (sleeping: asleep; the dictionary's amid)?
+  bool Amid(uint32_t id, uint32_t q) const {
+    return q && std::ranges::any_of(facts, [&](const Fact& f) {
+      if (f.generic || !f.sure.Believed() || !HeadIs(f.term, "PRESENT") || !HeadIs(Arg(f.term, 1), "PROGRESSIVE") || f.line != LineOf(id)) { return false; }
+      const uint32_t c = Arg(Arg(f.term, 1), 1);
+      const Prop* p = IsApp(c, 1) && RefId(Arg(c, 1)) == id ? tree.PropOf(NodeOf(Head(c)), "amid") : nullptr;
+      return p && IsIn(std::string(tree.Name(q)), p->words);
+    });
+  }
+  //t with those named in it as the ones met: bite(@4, John*) => bite(@4, @3)
+  uint32_t NamesMet(uint32_t t) const {
+    if (T(t).k == TK::Sym) { for (uint32_t id = FIRST_THING; !T(t).s && id < ents.size(); id++) { if (ents[id].name == t && IsMet(id)) { return Ref(id); } } return t; }
+    if (!IsApp(t)) { return t; }
+    std::vector<uint32_t> a = T(t).args;
+    for (size_t i = 1; i < a.size(); i++) { a[i] = NamesMet(a[i]); }
+    return MkApp(a[0], {a.begin() + 1, a.end()});
+  }
   bool SoOf(uint32_t pos) const {
     bool neg = false;
     const uint32_t c = Untensed(pos, neg);
@@ -9076,15 +9121,18 @@ struct World {
     const uint32_t a = RefId(Arg(c, 1)), x = Arg(c, 2), b = RefId(x);
     if (!a || a >= ents.size()) { return false; }
     if (NodeOf(Head(c)) == CORE(being) && HeadIs(pos, "PRESENT") && T(x).k == TK::Sym && HasTrait(Qualities(a), x)) { return true; }
+    if (NodeOf(Head(c)) == CORE(being) && HeadIs(pos, "PRESENT") && Amid(a, NodeOf(x))) { return true; }  //sleeping: asleep
     if (NodeOf(Head(c)) == CORE(being)) { const uint32_t pl = PlaceOf(x); return pl && RefId(Arg(pl, 1)) && Within(a, RefId(Arg(pl, 1))); }  //the tree is in the forest
     if (NodeOf(Head(c)) != CORE(having) || !HeadIs(pos, "PRESENT")) { return false; }
     const auto its = [&](uint32_t id) { return id != a && (OwnerNow(id) == a || (!ents[a].name && !Living(ents[a].Kind()) && Within(id, a))) && Strength(Present(MkApp(Head(c), {Ref(a), Ref(id)})), true) < MERGE_AT; };
     if (b) { return b < ents.size() && its(b); }
-    if (HasWh(x) || !SomeNoun(x)) { return false; }
-    std::vector<uint32_t> ids = OnesLike(x);
-    std::erase_if(ids, [&](uint32_t id) { return !its(id); });
+    const bool that = IsApp(x, 2) && T(Head(x)).k == TK::Sym && lex.InRole("relative", std::string(Name(Head(x)))) && IsClause(Arg(x, 2));  //has he a leg that is broken, a dog that bit Sue?
+    const uint32_t noun = that ? Arg(x, 1) : x;
+    if (HasWh(noun) || !SomeNoun(noun)) { return false; }
+    std::vector<uint32_t> ids = OnesLike(noun);
+    std::erase_if(ids, [&](uint32_t id) { return !its(id) || (that && !SoOf(NamesMet(Swapped(Arg(x, 2), noun, Ref(id))))); });
     EachOnce(ids);
-    return Enough(x, ids);  //I have a dog; the forest has trees
+    return Enough(noun, ids);  //I have a dog; the forest has trees
   }
   /* What x of y says of id, each y with which aspect of it that is (Speak.h WHAT'S WONDERED): a house of straw what it's made of, a box of
      straw what's in it, unless something else is known to be there. A noun of stuff before it is what it's made of: a stone house */
@@ -15534,12 +15582,15 @@ struct World {
   struct Has1 { int is = -1, n = 0; bool most = false; uint32_t of = 0, val = 0; bool given = false; };  //given: the dictionary's, everyone knows
   static uint32_t PartNoun(uint32_t x) { return Learned(Describe(Named1(x)).base); }
   static bool SamePart(uint32_t a, uint32_t b) { return a && b && SameNamed(PartNoun(a), PartNoun(b)); }
+  static bool PartOfBody(uint32_t n) { return CORE(body_part) && tree.Is(n, CORE(body_part)) && n != CORE(body_part); }
   static int PartCount(uint32_t x) { return HeadIs(x, "PLURAL") ? 0 : std::max(1, Describe(x).count); }  //legs: not said; a leg, one
+  //Do most have it: so by what's counted, or told so and more than half of what's counted do (fish and snakes have no legs: animals mostly still do)
+  static bool MostHave(const Slot& sl) { return sl.share.lo >= TypeTree::DEFAULT_LO || (sl.told.lo >= TypeTree::DEFAULT_LO && sl.share.Mid() > TypeTree::DEFAULT_LO); }
   static Has1 PartOf(uint32_t k, uint32_t noun) {
     if (!k) { return {}; }
     for (uint32_t a : tree.Lineage(k)) {  //the nearest told: a person has two legs, whatever most animals have
       for (const Slot& sl : tree.nodes[a].slots) {
-        if (sl.key != CORE(part) || !sl.val || !sl.sure.Believed() || !SamePart(sl.val, noun) || (a != k && !sl.share.None() && sl.share.lo < TypeTree::DEFAULT_LO)) { continue; }
+        if (sl.key != CORE(part) || !sl.val || !sl.sure.Believed() || !SamePart(sl.val, noun) || (a != k && !sl.share.None() && !MostHave(sl))) { continue; }
         return {sl.share.None() ? 0 : 1, PartCount(sl.val), !sl.share.All(), a, sl.val, sl.sure == GIVEN};
       }
     }
@@ -15570,7 +15621,8 @@ struct World {
       any = true;
       apart &= tree.Is(n, CORE(animal));
     }
-    return any && (own || (apart && tree.nodes[k].parent != CORE(thing) && !tree.Is(k, CORE(animal)) && !tree.Is(CORE(animal), k)));
+    const auto* phys = tree.LinkTo(k, CORE(animal));  //told to be none: weather
+    return any && (own || (apart && (tree.nodes[k].parent != CORE(thing) || (phys && phys->share.None())) && !tree.Is(k, CORE(animal)) && !tree.Is(CORE(animal), k)));
   }
   //Are doings v and of (as said: walking, zorp*) one, or v a kind of the other?
   static bool SameDoing(uint32_t v, uint32_t of) {
@@ -15659,7 +15711,9 @@ struct World {
     out.none = h.is == 0;
     uint32_t none = 0;
     const auto its = [&](uint32_t x) { return x && x < ents.size() && (ents[x].noun || ents[x].head) && SamePart(ents[x].noun ? ents[x].noun : ents[x].head, noun); };
-    const auto of = [&](uint32_t x, uint32_t doer) { return its(x) && (ents[x].Owner() ? ents[x].Owner() == who : doer == who || is.contains(x)); };
+    std::set<uint32_t> had;  //he has a leg that is broken: it's his
+    for (const Held& e : real) { if (IsApp(e.c, 2) && NodeOf(Head(e.c)) == CORE(having) && !e.neg && RefId(Arg(e.c, 1)) == who) { if (const uint32_t x = RefId(Arg(e.c, 2)); its(x)) { had.insert(x); } } }
+    const auto of = [&](uint32_t x, uint32_t doer) { return its(x) && (ents[x].Owner() ? ents[x].Owner() == who : doer == who || is.contains(x) || had.contains(x)); };
     for (uint32_t x = FIRST_THING; x < ents.size(); x++) {  //with a closed eye
       if (of(x, 0)) { for (uint32_t q : ents[x].Traits()) { if (const uint32_t n = QualityIn(q); n && v && Stops(n, v, NodeOf(noun))) { is[x].off[n] = Present(MkApp(W(CORE(being)), {Ref(x), q})); } } }
     }
@@ -15882,6 +15936,8 @@ struct World {
     const Has1 h = PartOf(k, noun);
     const Left1 l = id ? PartNow(id, noun, 0, Real(LineOf(id))) : Left1{h.is == 0, h.is == 0, h.is > 0 ? h.n : 0};
     if (h.is < 0) {
+      const uint32_t p = NodeOf(noun);
+      if (late && !count && p && named && PartOfBody(p) && (!IsApp(what, 1) || HeadIs(what, "PLURAL") || NodeOf(Head(what)) == CORE(a)) && named(p, k)) { const uint32_t s = tell(what, true); return neg ? SayNo(s) : SayYes(s); }  //does a horse have hooves?
       if (late && !count && NotIts(k, noun)) { return neg ? SayYes(Probably(Speakable(Present(Negated(MkApp(have, {me, what}))), said))) : SayNo(Probably(Speakable(Present(Negated(MkApp(have, {me, what}))), said))); }
       return 0;
     }

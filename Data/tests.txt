@@ -606,6 +606,16 @@ Blips swim. => PRESENT(swim(PLURAL(blip*)))
 James ran. => PAST(run(James*))
 the pigs were scared => PAST(be(the(PLURAL(pig*)), scared))
 the wolf chased the pigs => PAST(chase*(the(wolf*), the(PLURAL(pig*))))
+//What's done to a thing, or what it's doing, said before it: a relative clause (Parser.h Attributive), and said back so
+John has a broken leg. => PRESENT(have(John*, that(a(leg), PRESENT(break(_, a(leg))))))
+The sleeping dog barked. => PAST(bark(that(the(dog), PRESENT(PROGRESSIVE(sleep(the(dog)))))))
+Two broken cups fell. => PAST(fall(that(two(PLURAL(cup)), PRESENT(break(_, two(PLURAL(cup)))))))
+John's broken leg hurt. => PAST(hurt(that(POSSESSIVE(John*, leg), PRESENT(break(_, POSSESSIVE(John*, leg))))))
+The fallen tree is big. => PRESENT(be(that(the(tree), PAST(fall(the(tree)))), big))
+The frozen lake melted. => PAST(melt*(that(the(lake*), PRESENT(freeze*(_, the(lake*))))))
+//not where the verb is one
+The boy lost dogs. => PAST(lose(the(boy), PLURAL(dog)))
+I like eating apples. => PRESENT(like(I, GERUND(eat(_, PLURAL(apple)))))
 //A fronted if and the clause it goes with (Parser.h Beside): never a subject after its verb, nor one thing joined to itself
 If Ann is behind Tom and Tom is behind Sue, then Ann is behind Sue. => if(PRESENT(be(Ann*, behind(Sue*))), and(PRESENT(be(Ann*, behind(Tom*))), PRESENT(be(Tom*, behind(Sue*)))))
 If Ann is an ancestor of Tom and Tom is an ancestor of Sue, then Ann is an ancestor of Sue. => if(PRESENT(be(Ann*, of(an(ancestor*), Sue*))), and(PRESENT(be(Ann*, of(an(ancestor*), Tom*))), PRESENT(be(Tom*, of(an(ancestor*), Sue*)))))

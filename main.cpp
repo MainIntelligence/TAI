@@ -2338,7 +2338,8 @@ void RunApiTests(Tally& t, const std::string& dir) {
     tai.LoadLife(l);
     std::string l2 = tai.LifeStr();
     std::vector<std::string> a = tai.Reply("tell me the story called the dog and the cat.");
-    t.Check(l2 == l, "a mind's life is kept and read back whole", l + "\n---\n" + l2);
+    const auto timeless = [](std::string s) { const size_t e = s.find('\n'), at = s.rfind('\t', e); return at < e ? s.erase(at, e - at) : s; };  //its first line ends with when it was written: a second may have gone by
+    t.Check(timeless(l2) == timeless(l), "a mind's life is kept and read back whole", l + "\n---\n" + l2);
     t.Check(a.size() == 1 && a[0] == "There was a dog once upon a time. The dog built a house. A cat came to the house. The cat was hungry.", "a story told twice is one story, by its title", a.empty() ? "" : a[0]);
     tai.Forget();
   }
