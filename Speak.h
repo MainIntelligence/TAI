@@ -994,6 +994,7 @@ struct Speaker {
     if (n == 1 && HasType(h, "adjective.measure") && Context::Quantity(x.args[1], *std::make_unique<Amount>())) {  //four years old
       return Order("measure", {{"amount", NP(x.args[1])}, {"adjective", NP(h)}});
     }
+    if (n == 1 && IsApp(h) && Arity(h) == 1 && IsTag(Head(h), "COMPARATIVE") && (HasType(x.args[1], "adverb.amount") || Context::Quantity(x.args[1], *std::make_unique<Amount>()))) { return Order("measure", {{"amount", NP(x.args[1])}, {"adjective", NP(h)}}); }  //two years older, much older
     if (n == 1) { return ModifiedNP(t, x, h, subject); }  //determiners, numbers, ordinals, adjectives, question words: the dog, two dogs, big dog, which dog
     return TermStr(t, true);
   }

@@ -98,6 +98,10 @@ action.dsent      ((S|subj:NP)|obj:Sc)|obj:NP        \o.\p.\s.$(s, o, p)
 //adjective     N|mod:N                   \n.#($)(n)
 adjective     N|attr:N                  \n.#($)(n)
 adjective         ADJ                   #($)
+//The oldest, with no noun: whoever's most so (only of a superlative: Lexicon::Lookup)
+adjective.alone   N                     #($)
+//Two years younger, much bigger: by how much (only of a comparative)
+adjective.more    ADJ|amount:NP         \n.#($)(n)
 //Adjectives said before the noun where most go after (French: le grand chien, but le chien noir)
 adjective.pre N|mod:N                   \n.#($)(n)
 adjective.pre     ADJ                   #($)
@@ -111,6 +115,8 @@ adjective.measure ADJ|amount:NP                \n.#($)(n)
 adjective.as ADJ|obj:NP                 \n.#($)(n)
 //Comparison: bigger than a cat => than(COMPARATIVE(big), a(cat))
 preposition.than  (ADJ|left:ADJ)|right:NP          \o.\a.$(a, o)
+//How much older is Ann than Sue? The than after it all: Parser::Settle puts it back
+preposition.than  (Sq|left:Sq)|right:NP   @0.3     \o.\q.$(q, o)
 //The as before the adjective (as cold as ice => as(cold, ice)): the one after it says it all
 adverb.equal      ADJ|mod:ADJ   @0.3    \a.a
 
@@ -186,6 +192,8 @@ adverb.most       ADJ|mod:ADJ               \a.SUPERLATIVE(a)
 adverb.most       N|mod:ADJ     @0.1      \a.SUPERLATIVE(a)
 adverb.most       (N|attr:N)|mod:(N|attr:N)         \f.\n.SUPERLATIVE(f)(n)
 adverb.more       ADJ|mod:ADJ               \a.COMPARATIVE(a)
+//Much older: by how much (adjective.more, adjective.measure)
+adverb.amount     NP            @0.3      $
 adverb.more       (N|attr:N)|mod:(N|attr:N)         \f.\n.COMPARATIVE(f)(n)
 adverb.degree     (N|attr:N)|mod:(N|attr:N)         \f.\n.$(f)(n)
 adverb.degree     (N|mod:N)|mod:(N|mod:N)           \f.\n.$(f)(n)

@@ -251,6 +251,29 @@ void RunSoundTests(const std::string& dir, Tai& tai, Tally& t) {
 }
 
 //Which meaning a word is heard in (TAI.h WHICH IS MEANT, Data/senses.txt): a mind each
+//Data/order.txt: TEXT | QUESTION => ANSWER, its answer beginning so, or (~) having it in it (Order.h, World.h ORDER)
+inline void RunAnswerTests(const std::string& dir, const std::string& file, Tai& tai, Tally& t) {
+  std::ifstream in(dir + "/" + file);
+  if (!in) { t.Check(false, "can't open " + dir + "/" + file); return; }
+  bool note = false;
+  int k = 0, yet = 0;
+  for (std::string line; std::getline(in, line);) {
+    if (note || line.starts_with("/*")) { note = !line.contains("*/"); continue; }
+    const size_t bar = line.find(" | "), arrow = line.rfind(" => ");
+    if (bar == std::string::npos || arrow == std::string::npos || line.starts_with("//") || !Mine(k++)) { continue; }
+    std::string want = line.substr(arrow + 4);
+    const bool miss = want.starts_with("? ");
+    if (miss) { want = want.substr(2); }
+    tai.Forget();
+    tai.Reply(line.substr(0, bar));
+    std::string got;
+    for (const std::string& r : tai.Reply(line.substr(bar + 3, arrow - bar - 3))) { got += Sep(got) + r; }
+    const bool ok = want.starts_with("~") ? got.contains(want.substr(1)) : got.starts_with(want);
+    if (miss) { yet += !ok; if (ok) { std::cout << file << ": right now, take its ? off: " << line << "\n"; } continue; }
+    t.Check(ok, file + ": " + line, "it says: " + got);
+  }
+  if (yet) { std::cout << file << ": " << yet << " not right yet\n"; }
+}
 void RunSenseTests(const std::string& dir, Tai& tai, Tally& t) {
   std::ifstream in(dir + "/senses.txt");
   if (!in) { t.Check(false, "can't open " + dir + "/senses.txt"); return; }
@@ -2564,7 +2587,7 @@ int main(int argc, char** argv) {
     if (a == "-offline") { tai.online = false; continue; }  //nothing asked of the network: only what it was told before
     if (a == "-learn-from" || a == "-take-back" || a == "-entry" || a == "-about" || a == "-ipa") { mind = true; break; }
     if (a == "-pack" || a == "-pack-about" || a == "-starter" || a == "-look-over" || a == "-sent") { mind = nosave = true; break; }  //only what it has: nothing to keep
-    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-events" || a == "-wonders" || a == "-matters" || a == "-accounts" || a == "-conjectures" || a == "-will-say") { mind = true; break; }
+    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-compare" || a == "-events" || a == "-wonders" || a == "-matters" || a == "-accounts" || a == "-conjectures" || a == "-will-say") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
   if ((mind || recall) && !tai.Recall()) { std::cerr << tai.err << "\n"; }
@@ -2607,6 +2630,12 @@ int main(int argc, char** argv) {
     else if (a == "-ones" && i + 1 < argc) {  //-ones "Rex is a brown dog.": everyone and everything it tells of, and what each is (World.h QUESTIONS OF ONES)
       tai.Reply(argv[i + 1]);
       for (uint32_t id : tai.Ones()) { std::cout << tai.OneStr(id) << "\n"; }
+      return 0;
+    }
+    else if (a == "-compare" && i + 4 < argc) {  //-compare Tom Sue age "Tom is older than Ann. ...": how one stands to the other, and what says so (World.h ORDER)
+      tai.Reply(argv[i + 4]);
+      const std::string s = tai.Compare(argv[i + 1], argv[i + 2], argv[i + 3]);
+      std::cout << (s.empty() ? tai.err : s) << "\n";
       return 0;
     }
     else if (a == "-about-word" && i + 1 < argc) {  //-about-word dog: the word itself: its letters, sound, kind, languages (World.h WORDS AS ONES)
@@ -3055,6 +3084,7 @@ int main(int argc, char** argv) {
       {"world", [&]() { RunWorldTests(dir, tai, t); }},
       {"sound", [&]() { RunSoundTests(dir, tai, t); }},
       {"sense", [&]() { RunSenseTests(dir, tai, t); }},
+      {"order", [&]() { RunAnswerTests(dir, "order.txt", tai, t); }},
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
       {"interrupt", [&]() { RunInterruptTests(tai, t); }},
       {"net", [&]() { RunNetTests(dir, tai, t); }}};

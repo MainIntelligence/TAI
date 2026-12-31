@@ -2031,3 +2031,11 @@ DONE 2026-12-30 MEANINGS THAT GO TOGETHER (TAI.h Fundamental, LimitByFundamental
 - measured, the same 212 sentences: 168 => 175. Tuned 58 of 62 as before, the old held-out part 61 => 67 of 82, the unseen 49 => 50 of 68
 - PROBLEM: most of what's gained is where it was looked at; on sentences never looked at, one more
 - PROBLEM: only a saying is known to leave something of its own kind; singing a song, building a building aren't
+DONE 2026-12-30 ORDER (Order.h; World.h ORDER; Data/order.txt; ./tai -compare; stage 1 of the order, scene and body design)
+- [x] comparisons are put on a line as distances, so what wasn't said of two follows from others (Tom is older than Sue, through Ann), either way round (younger), with its reasons
+- [x] amounts add up (two years older than one who's six), as old as, not older, the oldest, how much older; two years younger is read
+- [x] comparisons that can't all be true: the least sure doesn't count; as sure, it doesn't know, and asks about the last told
+- [x] why?, said alone, is of what was asked last
+- PROBLEM: tall, long and big are one line (size): taller is bigger to it
+- PROBLEM: an individual isn't on a line with what's known of its kind: my dog and an elephant are still compared by what's typical (MEASURES), apart from what's told
+- PROBLEM: how many years older is Ann than Sue? isn't read

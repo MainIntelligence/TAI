@@ -8,6 +8,7 @@
 #include "Persona.h"
 #include "Source.h"
 #include "Words.h"
+#include "Order.h"
 
 /******************** SITUATION MODEL ***********************/
 /* What the mind holds about the world it has been told of: particular things (referents) and what is true of them
@@ -1723,6 +1724,10 @@ struct World {
     if (x.k != TK::App) { return t; }
     uint32_t h = x.args[0];
     if (pred && IsApp(h)) { return t; }  //best friends: SUPERLATIVE(good)(PLURAL(friend)), what they are
+    if (uint32_t adj = 0, noun = 0; pred && Superlative(t, adj, noun)) {  //the oldest, the tallest boy: how one stands among them (ORDER), no one else
+      bool low = false;
+      if (!LineOf(adj, low).empty()) { return t; }
+    }
     std::string hn = Name(h);
     Amount q;
     if (Context::Quantity(t, q)) { return t; }  //two hours: an amount
@@ -1981,8 +1986,10 @@ struct World {
       }
       std::string key;
       if (Prop m; Folded(p, key, [&](Prop& r) { return MeasureRef(id, key, r); }, m)) { ents[id].Measures()[key] = m; return; }  //Rex is four years old
-      if (IsApp(p, 1) && Definiteness(Head(p)) == 'i') {
-        Desc d = Describe(Arg(p, 1));
+      uint32_t adj = 0, noun = 0;
+      const bool most = Superlative(p, adj, noun) && noun;  //the tallest boy: a boy
+      if (most || (IsApp(p, 1) && Definiteness(Head(p)) == 'i')) {
+        Desc d = Describe(most ? noun : Arg(p, 1));
         for (uint32_t tr : d.traits) {  //John is a former teacher: former, of teacher
           if (!Denying(NodeOf(tr)) || IsIn(tr, e.Traits())) { continue; }
           e.AddTrait(tr);
@@ -8273,6 +8280,7 @@ struct World {
       std::vector<uint32_t> seen, missing;
       Prove(pos, neg, PROVE_DEPTH, seen, missing);
     }
+    if (const uint32_t w = WhyOrdered(pos, neg)) { return w; }  //(ORDER)
     std::vector<bool> said(ents.size(), true);
     uint32_t because = W(CORE(because));
     auto reasons = [&](const std::vector<uint32_t>& all) {  //Tweety is a bird and almost all birds fly
@@ -8411,6 +8419,7 @@ struct World {
     if (const uint32_t a = DerivedQ(q)) { return a; }  //what is a young dog?
     if (const uint32_t a = LikeQ(q)) { return a; }     //what is a wolf like?
     if (const uint32_t same = SameTime(x.args[1]); same != x.args[1]) { x.args[1] = same; }  //the air was cold that night. was the night cold?
+    if (const uint32_t a = OrderQ(x.args[1])) { return a; }  //is Tom older than Sue? through Ann (ORDER)
     if (uint32_t a = AnswerScale(x.args[1])) { return a; }  //how big is Jimmy? is a dog bigger than a cat?
     if (uint32_t t = x.args[1]; Generic(t) && HeadIs(t, "PRESENT") && Arity(t) == 1 && (NodeOf(Head(Arg(t, 1)))) == CORE(being) && Arity(Arg(t, 1)) == 2) {
       uint32_t c = Arg(t, 1), k = NodeOf(KindWord(Arg(c, 1)));  //is a kitten a small cat?
@@ -9036,6 +9045,7 @@ struct World {
     }
     if (Strength(pos, false) >= MERGE_AT || SaidMore(pos)) { return true; }
     if (Strength(pos, true) >= MERGE_AT) { return false; }
+    if (const int o = neg ? -1 : OrderedSo(pos); o >= 0) { return o; }  //who is older than Sue? (ORDER)
     if (neg || Ahead(pos) || !IsApp(c, 2)) { return false; }
     if (OfSays(c)) { return true; }  //the house of straw is made of straw
     if (OfGroup(pos)) { return true; }  //both fights were long: the first was
@@ -10141,6 +10151,298 @@ struct World {
     return Judge(r, base, a);
   }
 
+  /******************** ORDER ***********************/
+  /* What was said of two (Tom is older than Ann, two years older, as old, six years old), put on a line together (Order.h), so what wasn't said of
+     them follows: Tom is older than Sue, through Ann. Worked out from the facts when asked, never kept. An adjective's scale is its line, and
+     which way it goes its high or low (younger: less on the line old is more on); one with no scale is a line of its own.
+       What's as old as something, or six, is where that is. What isn't older is as old at most. What can't all be true (Tom is older than Ann,
+     Ann than Sue, Sue than Tom) is doubted at the least sure of it, and if that can't be told it's not known */
+  struct Comparison {
+    uint32_t adj = 0, y = 0;           //more adj than y, or as much; y 0: it's by, and no more is said
+    bool same = false, some = false;   //as adj as y; by an amount
+    Amount by;
+  };
+  static bool Compares(uint32_t p, Comparison& q) {
+    if (!IsApp(p)) { return false; }
+    const uint32_t h = Head(p);
+    if (Arity(p) == 1 && HasTypeW(h, "adjective.measure")) { q.adj = h; q.some = Context::Quantity(Arg(p, 1), q.by); return q.some; }  //six years old
+    if (Arity(p) != 2) { return false; }
+    q.y = Arg(p, 2);
+    if (NodeOf(h) != CORE(than)) { q.adj = Arg(p, 1); q.same = NodeOf(h) == CORE(equalling) && BranchNodeOf(q.adj) == CORE(adjective); return q.same; }
+    uint32_t m = Arg(p, 1);
+    if (IsApp(m, 1) && HeadIs(Head(m), "COMPARATIVE")) { q.some = Context::Quantity(Arg(m, 1), q.by); m = Head(m); }  //two years older; much older
+    if (!HeadIs(m, "COMPARATIVE")) { return false; }
+    q.adj = Arg(m, 1);
+    return true;
+  }
+  //The line adj is on, and whether it's less of it (young)
+  static std::string LineOf(uint32_t adj, bool& low) {
+    const uint32_t a = NodeOf(adj);
+    low = a && tree.Flag(a, "low");
+    if (const std::string key = ScaleOf(a); !key.empty()) { return key; }
+    if (a && (low || tree.Flag(a, "high"))) { return tree.Name(tree.nodes[a].parent); }
+    std::string w = T(adj).k == TK::Sym ? Name(adj) : "";
+    Unstar(w);
+    return w;
+  }
+  //What stands for x on a line: itself, or its kind's word (a dog, dogs)
+  static uint32_t PointOf(uint32_t x) { if (RefId(x)) { return x; } const uint32_t k = KindWord(Core(x)); return k ? k : x; }
+  //Told of the past, does it hold of now? How much older one is never changes; how old, and how tall, does
+  static bool Steady(const std::string& key, const Comparison& q) { return key == "age" && q.y; }
+  static void PutOn(order::Line& l, uint32_t x, const Comparison& q, bool low, bool no, uint32_t why) {
+    using order::FAR;
+    Amount v;
+    if (!q.y) { if (!no) { l.Add(0, x, q.by.lo, q.by.hi, why); } return; }
+    uint32_t a = PointOf(q.y), b = x;
+    if (!RefId(q.y) && Context::Quantity(q.y, v)) { l.Add(0, a, v.lo, v.hi, 0); }  //older than five years
+    if (q.same) { if (!no) { l.Same(a, b, why); } return; }
+    if (low) { std::swap(a, b); }
+    if (q.some) { if (!no) { l.Add(a, b, q.by.lo, q.by.hi, why); } }
+    else if (no) { l.Add(a, b, -FAR, 0, why); }
+    else { l.More(a, b, why); }
+  }
+  //All that's told on line key, of now or as it was. out: which, left out for what it can't be true with
+  order::Line LineFor(const std::string& key, bool past, std::vector<uint32_t>* doubtful = nullptr) const {
+    std::set<uint32_t> out;
+    for (;;) {
+      order::Line l;
+      for (uint32_t i = 0; i < facts.size(); i++) {
+        const Fact& f = facts[i];
+        const bool was = HeadIs(f.term, "PAST");
+        if (out.contains(i) || (!f.sure.Believed() && !f.sure.Doubted()) || (!was && !HeadIs(f.term, "PRESENT")) || Arity(f.term) != 1) { continue; }
+        const uint32_t c = Arg(f.term, 1);
+        Comparison q;
+        bool low = false;
+        if (!IsApp(c, 2) || NodeOf(Head(c)) != CORE(being) || !Compares(Arg(c, 2), q) || LineOf(q.adj, low) != key || (was != past && !Steady(key, q))) { continue; }
+        PutOn(l, PointOf(Arg(c, 1)), q, low, f.sure.Doubted(), i + 1);
+      }
+      const std::vector<uint32_t> loop = l.Loop();
+      if (loop.empty()) { return l; }
+      const auto sure = [&](uint32_t w) { const Sure& s = facts[w - 1].sure; return s.Believed() ? s.lo : 1 - s.hi; };
+      std::vector<uint32_t> ws;
+      for (uint32_t w : loop) { if (w) { ws.push_back(w); } }
+      if (ws.empty()) { return l; }
+      const float least = sure(*std::ranges::min_element(ws, {}, sure));
+      const bool all = std::ranges::all_of(ws, [&](uint32_t w) { return sure(w) - least < 0.05f; });
+      for (uint32_t w : ws) { if (all || sure(w) - least < 0.05f) { out.insert(w - 1); if (doubtful) { doubtful->push_back(w - 1); } } }  //none surer than another: none of them counts
+    }
+  }
+  //Is x what p says, by its place on the line? 1, 0, or -1 not known. why: the facts it comes from
+  int Ordered(uint32_t x, uint32_t p, bool past, std::vector<uint32_t>* why = nullptr) const {
+    Comparison q;
+    bool low = false;
+    if (!Compares(p, q) || HasWh(x) || HasWh(p)) { return -1; }
+    const std::string key = LineOf(q.adj, low);
+    if (key.empty()) { return -1; }
+    order::Line l = LineFor(key, past);
+    uint32_t a = q.y ? PointOf(q.y) : 0;
+    if (Amount v; q.y && !RefId(q.y) && Context::Quantity(q.y, v)) { l.Add(0, a, v.lo, v.hi, 0); }
+    if (uint32_t z = 0; q.y && !q.some && !q.same) {  //Tom is the oldest: older than Ann
+      for (const bool less : {false, true}) {
+        for (const bool mine : {true, false}) {  //x told to be it, or the other one
+          const uint32_t f = x == q.y ? 0 : ToldMost(key, less, past, mine ? q.y : x, z);
+          if (!f || z != (mine ? x : q.y)) { continue; }
+          if (why) { *why = {facts[f - 1].term}; }
+          return (less == low) == mine;
+        }
+      }
+    }
+    order::Span s = l.Between(a, PointOf(x));
+    if (!s.Known()) { return -1; }
+    int is = -1;
+    std::vector<uint32_t>* by = &s.why;
+    if (!q.y || q.some) {
+      if (q.y && low) { std::swap(s.lo, s.hi); std::swap(s.whyLo, s.whyHi); }
+      const double lo = s.Lo(), hi = s.Hi();
+      if (s.Exact()) { is = order::End::Same(hi, q.by.typ); } else if (q.by.lo > hi || q.by.hi < lo) { is = 0; }
+    }
+    else if (q.same) { is = s.Same() ? 1 : s.More() || s.Less() ? 0 : -1; }
+    else if (low ? s.Less() : s.More()) { is = 1; by = low ? &s.whyHi : &s.whyLo; }
+    else if (low ? s.NotLess() : s.NotMore()) { is = 0; by = low ? &s.whyLo : &s.whyHi; }
+    if (why) { why->clear(); for (uint32_t w : *by) { if (w) { why->push_back(facts[w - 1].term); } } }
+    return is;
+  }
+  //So by its place on the line, asked as a clause (being(@3, than(COMPARATIVE(old), @5)) in its tense)
+  int OrderedSo(uint32_t pos, std::vector<uint32_t>* why = nullptr) const {
+    const bool past = HeadIs(pos, "PAST");
+    const uint32_t c = (past || HeadIs(pos, "PRESENT")) && Arity(pos) == 1 ? Arg(pos, 1) : 0;
+    if (!c || !IsApp(c, 2) || NodeOf(Head(c)) != CORE(being)) { return -1; }
+    const int is = Ordered(Arg(c, 1), Arg(c, 2), past, why);
+    return is >= 0 ? is : MostSo(Arg(c, 1), Arg(c, 2), past, why);
+  }
+  /* Is Tom older than Sue? How old is Ann? Who is the oldest? 0: nothing on any line says */
+  uint32_t OrderQ(uint32_t t) {
+    bool neg = false;
+    const uint32_t raw = Positive(t, neg);
+    const bool past = HeadIs(raw, "PAST");
+    const uint32_t c = (past || HeadIs(raw, "PRESENT")) && Arity(raw) == 1 ? Arg(raw, 1) : 0;
+    if (!c || !IsApp(c, 2) || NodeOf(Head(c)) != CORE(being)) { return 0; }
+    if (const uint32_t m = MostOf(c, past)) { return m; }
+    const uint32_t p = Arg(c, 2);
+    const bool how = IsApp(p, 1) && NodeOf(Head(p)) == CORE(how);
+    Comparison q;
+    if (const uint32_t f = HowFar(raw, c, past)) { return f; }
+    uint32_t adj = 0, noun = 0;
+    if (HasWh(Arg(c, 1)) || (!how && ((!Compares(p, q) && !Superlative(p, adj, noun)) || HasWh(p)))) { return 0; }
+    asking = true;
+    const uint32_t pos = Resolve(raw);
+    asking = false;
+    std::vector<bool> said(ents.size(), true);
+    const uint32_t d = Arg(pos, 1), x = Arg(d, 1);
+    if (how) { return HowMuch(pos, x, Arg(Arg(d, 2), 1), past, said); }
+    const int is = OrderedSo(pos);
+    if (is < 0) { return 0; }
+    return YesOrNo(is, neg, Speakable(pos, said));
+  }
+  //How much older is Ann than Sue? (being(Ann, than(how much(COMPARATIVE(old)), Sue)))
+  uint32_t HowFar(uint32_t raw, uint32_t c, bool past) {
+    const uint32_t p = Arg(c, 2), m = IsApp(p, 2) && NodeOf(Head(p)) == CORE(than) ? Arg(p, 1) : 0;
+    if (!IsApp(m, 1) || NodeOf(Head(m)) != CORE(how_much) || !HeadIs(Arg(m, 1), "COMPARATIVE") || HasWh(Arg(c, 1))) { return 0; }
+    asking = true;
+    const uint32_t pos = Resolve(raw);
+    asking = false;
+    const uint32_t d = Arg(pos, 1), x = Arg(d, 1), y = Arg(Arg(d, 2), 2), more = Arg(m, 1);
+    bool low = false;
+    const std::string key = LineOf(Arg(more, 1), low);
+    if (!DimOf(key)) { return DontKnow(); }
+    order::Span s = LineFor(key, past).Between(PointOf(y), PointOf(x));
+    if (low) { std::swap(s.lo, s.hi); }
+    if (!s.Exact()) { return DontKnow(); }
+    std::vector<bool> said(ents.size(), true);
+    const double by = std::abs(s.Hi());
+    const uint32_t say = by == 0 ? MkApp(W(CORE(equalling)), {Arg(more, 1), y}) : MkApp(Head(p), {MkApp(more, {QtyTerm(by, DimOf(key))}), s.Hi() < 0 ? x : y});
+    return Speakable(MkApp(Head(pos), {MkApp(Head(d), {s.Hi() < 0 ? y : x, say})}), said);  //the other way round: Ann is four years older than Tom
+  }
+  //How old is Ann? Eight, two more than Sue; or more than six. Told so itself is for MEASURES
+  uint32_t HowMuch(uint32_t pos, uint32_t x, uint32_t adj, bool past, std::vector<bool>& said) {
+    bool low = false;
+    const std::string key = LineOf(adj, low);
+    const char dim = DimOf(key);
+    if (!dim || !RefId(x)) { return 0; }
+    const order::Span s = LineFor(key, past).Between(0, x);
+    if (!s.Known() || s.why.size() < 2) { return 0; }
+    const uint32_t be = Head(Arg(pos, 1)), more = MkApp(MkTag("COMPARATIVE"), {adj});
+    const auto say = [&](uint32_t what) { return Speakable(MkApp(Head(pos), {MkApp(be, {x, what})}), said); };
+    if (s.Exact()) { return say(MkApp(adj, {QtyTerm(s.Hi(), dim)})); }
+    if (s.lo.Known() && s.Lo() > 0) { return say(MkApp(W(CORE(than)), {more, QtyTerm(s.Lo(), dim)})); }
+    return 0;
+  }
+  /* Who is the oldest? which box is the biggest? (c: being(who, the(SUPERLATIVE(old)))): of those on the line that may be meant, the one that's
+     more than each of the others. 0 if one can't be told from another */
+  uint32_t MostOf(uint32_t c, bool past) {
+    const auto wh = [&](uint32_t x) { const uint32_t h = NodeOf(IsApp(x, 1) ? Head(x) : x); return h && (h == CORE(who) || h == CORE(which) || h == CORE(what)); };
+    const uint32_t who = wh(Arg(c, 1)) ? Arg(c, 1) : wh(Arg(c, 2)) ? Arg(c, 2) : 0;
+    if (!who) { return 0; }
+    const uint32_t most = who == Arg(c, 1) ? Arg(c, 2) : Arg(c, 1);
+    uint32_t noun = 0, adj = 0;
+    bool two = HeadIs(most, "COMPARATIVE") && IsApp(most, 1), low = false;  //which is bigger?
+    if (two) { adj = Arg(most, 1); } else if (!Superlative(most, adj, noun)) { return 0; }
+    if (IsApp(who, 1)) { noun = Arg(who, 1); }
+    const std::string key = LineOf(adj, low);
+    if (key.empty()) { return 0; }
+    const order::Line l = LineFor(key, past);
+    const std::vector<uint32_t> may = Contenders(l, noun, NodeOf(who) == CORE(who));
+    if (may.size() < 2 || (two && may.size() != 2)) { return 0; }
+    for (uint32_t x : may) { if (std::ranges::all_of(may, [&](uint32_t y) { return y == x || Beyond(l, x, y, low); })) { return SayOnes({RefId(x)}); } }
+    return DontKnow();
+  }
+  //Is x more than y, for sure (low: less)?
+  static bool Beyond(const order::Line& l, uint32_t x, uint32_t y, bool low) { const order::Span s = l.Between(y, x); return low ? s.Less() : s.More(); }
+  //p: the oldest (the(SUPERLATIVE(old))), the oldest dog
+  static bool Superlative(uint32_t p, uint32_t& adj, uint32_t& noun) {
+    if (!IsApp(p, 1) || NodeOf(Head(p)) != CORE(the)) { return false; }
+    p = Arg(p, 1);
+    if (IsApp(p, 1) && HeadIs(Head(p), "SUPERLATIVE")) { noun = Arg(p, 1); p = Head(p); }
+    if (!IsApp(p, 1) || !HeadIs(p, "SUPERLATIVE")) { return false; }
+    adj = Arg(p, 1);
+    return true;
+  }
+  //Those on line l that may be meant by a noun (0: any; person: only who can be one)
+  std::vector<uint32_t> Contenders(const order::Line& l, uint32_t noun, bool person) const {
+    std::vector<uint32_t> may;
+    const std::vector<uint32_t> like = noun ? OnesLike(noun) : std::vector<uint32_t>{};
+    for (const auto& [p, w] : l.ways) {
+      const uint32_t id = p ? RefId(p) : 0;
+      if (id && (!noun || IsIn(id, like)) && (!person || !ents[id].Kind() || Living(ents[id].Kind()))) { may.push_back(p); }
+    }
+    return may;
+  }
+  //The one told to be the most so (on line key, that way) of those y may be one of: the fact's place + 1, 0 none. x: who
+  uint32_t ToldMost(const std::string& key, bool low, bool past, uint32_t y, uint32_t& x) const {
+    for (uint32_t i = 0; i < facts.size(); i++) {
+      const uint32_t c = facts[i].sure.Believed() && HeadIs(facts[i].term, past ? "PAST" : "PRESENT") && Arity(facts[i].term) == 1 ? Arg(facts[i].term, 1) : 0;
+      uint32_t adj = 0, noun = 0;
+      bool l = false;
+      if (!c || !IsApp(c, 2) || NodeOf(Head(c)) != CORE(being) || !RefId(Arg(c, 1)) || !Superlative(Arg(c, 2), adj, noun) || LineOf(adj, l) != key || l != low) { continue; }
+      if (noun && (!RefId(y) || !IsIn(RefId(y), OnesLike(noun)))) { continue; }  //the tallest boy, taller than Ann?
+      x = Arg(c, 1);
+      return i + 1;
+    }
+    return 0;
+  }
+  //Is x the oldest? 1 more than each other that may be, 0 one is more than it, or is told to be the most; -1 not known
+  int MostSo(uint32_t x, uint32_t p, bool past, std::vector<uint32_t>* why = nullptr) const {
+    uint32_t adj = 0, noun = 0, z = 0;
+    bool low = false;
+    if (HasWh(x) || !RefId(x) || !Superlative(p, adj, noun)) { return -1; }
+    const std::string key = LineOf(adj, low);
+    if (key.empty()) { return -1; }
+    if (const uint32_t f = ToldMost(key, low, past, x, z)) { if (why) { *why = {facts[f - 1].term}; } return z == x; }
+    const order::Line l = LineFor(key, past);
+    std::vector<uint32_t> may = Contenders(l, noun, false), by;
+    std::erase(may, x);
+    for (uint32_t y : may) {
+      if (!Beyond(l, y, x, low)) { continue; }
+      if (why) { const order::Span s = l.Between(x, y); why->clear(); for (uint32_t w : low ? s.whyHi : s.whyLo) { if (w) { why->push_back(facts[w - 1].term); } } }
+      return 0;
+    }
+    if (may.empty() || !l.Has(x)) { return -1; }
+    for (uint32_t y : may) {
+      const order::Span s = l.Between(y, x);
+      if (low ? !s.Less() : !s.More()) { return -1; }
+      for (uint32_t w : low ? s.whyHi : s.whyLo) { if (w) { AddNew(by, facts[w - 1].term); } }
+    }
+    if (why) { *why = by; }
+    return 1;
+  }
+  //How x stands to y on line key: more, less, same, or how much more at least and at most; then the facts that say so. "" if none do
+  std::string CompareStr(uint32_t x, uint32_t y, const std::string& key, bool past = false) {
+    const order::Span s = LineFor(key, past).Between(PointOf(y), PointOf(x));
+    if (!s.Known()) { return ""; }
+    const char dim = DimOf(key);
+    const auto qty = [&](double v) { return dim ? QtyStr(v, dim) : Num(v); };
+    std::string out;
+    if (s.Same()) { out = "same"; }
+    else if (s.Exact()) { out = qty(std::abs(s.Hi())) + (s.Hi() > 0 ? " more" : " less"); }
+    else if (s.More()) { out = s.Lo() > 0 ? "more, by over " + qty(s.Lo()) : "more"; }
+    else if (s.Less()) { out = s.Hi() < 0 ? "less, by over " + qty(-s.Hi()) : "less"; }
+    else if (s.NotMore()) { out = "not more"; }
+    else if (s.NotLess()) { out = "not less"; }
+    else { return ""; }
+    std::vector<bool> said(ents.size(), true);
+    std::string why;
+    for (uint32_t w : s.More() ? s.whyLo : s.Less() ? s.whyHi : s.why) {
+      if (!w) { continue; }
+      Speaker sp;
+      bool ok;
+      const Fact& f = facts[w - 1];
+      why += Sep(why) + sp.Say(Speakable(f.sure.Doubted() ? Denied(f.term) : f.term, said), ok);
+    }
+    return out + (why.empty() ? "" : ": " + why);
+  }
+  //Why is Tom older than Sue? He's older than Ann, and Ann is older than Sue. 0: it was told, or isn't so by any line
+  uint32_t WhyOrdered(uint32_t pos, bool neg) {
+    std::vector<uint32_t> why;
+    const int is = OrderedSo(pos, &why);
+    if (is < 0 || why.empty() || IsIn(pos, why)) { return 0; }
+    std::vector<bool> said(ents.size(), true);
+    const uint32_t as = Speakable(pos, said);
+    if (is == neg) { return neg ? as : Negated(as); }  //it isn't
+    std::vector<uint32_t> ps;
+    for (uint32_t w : why) { ps.push_back(Speakable(SureOf(w).Doubted() ? Denied(w) : w, said)); }
+    return MkApp(W(CORE(because)), {neg ? Negated(as) : as, ps.size() == 1 ? ps[0] : MkApp(W(CORE(and_)), ps)});
+  }
+
   /* How big is Jimmy? Is a dog faster than a cat? (t: PRESENT(being(x, how(big))) or being(x, than(COMPARATIVE(fast),
      y)), unresolved). Measured (MEASURES): the typical value, said with about; the typicals compared. 0: not one */
   uint32_t AnswerScale(uint32_t t, bool neg = false) {
@@ -10179,6 +10481,7 @@ struct World {
     if (how) {  //Jimmy is about 39 centimeters
       return Speakable(Present(MkApp(W(CORE(being)), {x, MkApp(W(CORE(about)), {QtyTerm(rx.typ, rx.dim)})})), said);
     }
+    if (rx.typ == ry.typ && (rx.lo < rx.hi || ry.lo < ry.hi)) { return DontKnow(); }  //two dogs: as big as dogs are, both, and which is bigger isn't told
     bool yes = tree.Flag(a, "low") ? rx.typ < ry.typ : rx.typ > ry.typ;  //a dog is bigger than a cat: 60cm > 45cm
     uint32_t told = Speakable(Present(MkApp(W(CORE(being)), {x, MkApp(ph, {Arg(p, 1), y})})), said);
     if (yes != neg) { return SayYes(neg ? Negated(told) : told); }
@@ -10310,6 +10613,20 @@ struct World {
       uint32_t sp = Speakable(f.term, said);
       if (IsRule(f.term)) { put(MkApp(Head(sp), {MkApp(MkTag("QUESTION"), {Arg(sp, 1)}), Arg(sp, 2)}), 0.8f); continue; }  //does a bird fly if it has wings?
       put(MkApp(MkTag("QUESTION"), {sp}), 0.8f);  //is a blorp a tool?
+    }
+    {  //Tom is older than Ann, Ann than Sue, Sue than Tom: is Sue older than Tom? (ORDER)
+      std::set<std::string> keys;
+      for (const Fact& f : facts) {
+        const uint32_t c = IsApp(f.term, 1) ? Arg(f.term, 1) : 0;
+        Comparison q;
+        bool low = false;
+        if (c && IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) && Compares(Arg(c, 2), q)) { keys.insert(LineOf(q.adj, low)); }
+      }
+      for (const std::string& key : keys) {
+        std::vector<uint32_t> bad;
+        LineFor(key, false, &bad);
+        if (!bad.empty()) { put(MkApp(MkTag("QUESTION"), {Speakable(facts[*std::ranges::max_element(bad)].term, said)}), 0.8f); }
+      }
     }
     for (auto [k, y] : doubts) {  //a dog is a tool? Can a dog be a tool? and what being one would need: its purpose
       if (!tree.nodes[k].live || !tree.nodes[y].live || tree.IsAnc(k, y)) { continue; }
@@ -10452,6 +10769,12 @@ struct World {
       if (took) { if (a) { replies.push_back({t, a}); } return; }
       if (!supposed.empty() && h != "QUESTION" && !(Arity(t) == 1 && HeadIs(Arg(t, 1), "QUESTION"))) { supposed.clear(); }  //something told: the supposition is over
     }
+    if (BareWhy(t)) {  //is Tom older than Sue? Yes. why?
+      const bool no = !replies.empty() && IsApp(replies.back().second, 1) && NodeOf(Head(replies.back().second)) == CORE(no_interjection);
+      const uint32_t q = Arg(askedLast, 1);
+      if (const uint32_t r = Why(no ? Negated(q) : q)) { replies.push_back({t, r}); }
+      return;
+    }
     if ((NodeOf(Head(t))) == CORE(why) && Arity(t) == 1 && HeadIs(Arg(t, 1), "QUESTION")) {  //why does Tweety fly?
       if (uint32_t r = Why(Arg(Arg(t, 1), 1))) { replies.push_back({t, r}); }
       return;
@@ -10470,6 +10793,8 @@ struct World {
   /* How do you know that hedgehogs eat insects? where did you learn it? who told you? Whoever said it is named only when asked, or when
      it isn't sure (Disputed: a page's word against someone's): you said so, Simple Wikipedia says so; worked out by itself, its reasons (Why) */
   uint32_t askedLast = 0;  //the last thing asked: how do you know that?
+  //Why?, said alone, of what was asked last and answered yes or no
+  bool BareWhy(uint32_t t) const { while (HeadIs(t, "QUESTION") && Arity(t) == 1) { t = Arg(t, 1); } return T(t).k == TK::Sym && NodeOf(t) == CORE(why) && HeadIs(askedLast, "QUESTION") && !HasWh(askedLast); }
   uint32_t HowKnown(uint32_t t) {
     const uint32_t h = IsApp(t, 1) ? NodeOf(Head(t)) : 0;
     uint32_t q = h == CORE(how) || h == CORE(where) ? Arg(t, 1) : t, about = 0;
