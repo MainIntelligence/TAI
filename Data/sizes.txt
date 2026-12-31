@@ -1,0 +1,24 @@
+/* Sizes learned (World.h HOW BIG), test section order. As scene.txt. Written before the work */
+//tuned on
+A spoon is smaller than a plate. A spoon is bigger than an apple. | How big is a spoon? => ~probably about 14 centimeters
+A village is smaller than a town. A village is bigger than a house. The farm is two kilometers from the village. | Is the farm near the village? => ~near the village
+The marble is in the cup. | Is the marble smaller than the cup? => Yes
+The marble is in the cup. | Is the cup smaller than the marble? => No
+The marble is in the cup. The marble is fifty meters from the spoon. The spoon is in the cup. | Is the marble near the spoon? => ~not near the spoon
+The zorp is in the box. | Is the zorp bigger than a house? => No
+The zorp is thirty centimeters long. | Is the zorp bigger than a house? => No
+A zorp is a small house. | Is a zorp smaller than a house? => Yes
+John put the blick in his bag. | Is the blick smaller than a car? => Yes
+The zorp is twice as big as the house. | Is the zorp bigger than a car? => Yes
+//held out
+A spoon is in the cup. A spoon is bigger than a marble. | Is a marble smaller than a cup? => I do not know
+The dax is in the bottle. | Is the dax bigger than a car? => No
+The dax is near the wug. | Is the dax bigger than the wug? => I do not know
+The wug is bigger than a house. The dax is in the bag. | Is the dax smaller than the wug? => Yes
+John is holding the wug. | Is the wug smaller than a house? => Yes
+A dax is bigger than a city. The wug is one kilometer from the dax. | Is the wug near the dax? => ~near the dax
+A wug is a big dog. | Is a wug bigger than a dog? => Yes
+The dax is in the cup. The wug is one hundred meters from the dax. | Is the wug near the dax? => ~not near the dax
+//after the work (and above, a marble only smaller than what fits in some cup: at first I expected Yes)
+The blick is in the cup. | How big is the blick? => ~smaller than
+The blick is on the table. | Is the blick smaller than the table? => I do not know

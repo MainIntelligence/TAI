@@ -12,6 +12,7 @@
    the first number is which origin's, the second how deep (## in the source). partly: something in it wasn't understood
      PROBLEM: what a definition tells besides (a hammer is for hitting) is only in its words
      to, by: what a doing's definition says it's done to and by; seen to, seen by: what its examples show (TAI.h WHAT A VERB TAKES)
+     sized: how big a thing's definition says it is, by others or in meters (TAI.h HOW BIG IT SAYS)
      PROBLEM: the examples it's said in aren't kept, only what they taught while it was learned, and with: the words a doing is usually said
      with (bat: eye, eyelash) */
 struct Page {
@@ -92,6 +93,7 @@ struct Page {
       field("by", m.by);
       field("seen to", m.seento);
       field("seen by", m.seenby);
+      field("sized", m.sized);
       field("labels", m.labels);
       if (!m.of.empty()) { field("of", {m.of}); }
       field("form", m.forms);
@@ -140,6 +142,7 @@ struct Page {
       m.by = many(by["by"]);
       m.seento = many(by["seen to"]);
       m.seenby = many(by["seen by"]);
+      m.sized = many(by["sized"]);
       m.labels = many(by["labels"]);
       m.of = by["of"];
       m.forms = many(by["form"]);

@@ -1666,7 +1666,7 @@ struct Tai {
     if (!defining) { world.shortly = Parser::SaidShortly(t, rs.back().toks); }
     bool told = !defining && world.speaker != SELF && !world.ents[world.speaker].reference;
     if (!defining) { HearWords(t); }  //FORGETTING A WORD
-    if (told && !replaying && Admits(t)) { if (Gone(t)) { rs.pop_back(); } return; }  //I meant ..., I was wrong, oops, ... (CORRECTIONS)
+    if (told && !replaying && !world.WhoseLeft(t) && !world.SideNamed(t) && Admits(t)) { if (Gone(t)) { rs.pop_back(); } return; }  //I meant ..., I was wrong, oops, ... (CORRECTIONS)
     bool kept = !defining && !world.ents[world.speaker].reference && hearing == 1;
     if (kept) {  //what it was like before: to go back to if misunderstood
       std::string sen;
@@ -3408,6 +3408,41 @@ struct Tai {
     }
     return true;
   }
+  /******************** HOW BIG IT SAYS ***********************/
+  /* A thing's definition may say how big it is, next to others or in units: a village, smaller than a town; of a size between a hamlet and a town;
+     about 25 cm long. Kept on its page (Meant.sized: under town, over hamlet, about 0.25) and with the kind (prop sized), where SizeOf goes by it
+     (World.h HOW BIG) */
+  void Sizes(Meant& m) {
+    if (m.part != "noun" || m.lang != "en" || !m.of.empty()) { return; }
+    const std::vector<std::string> ws = Gist::Words(m.text, false);
+    const auto node = [&](const std::string& w, auto is) { return std::ranges::any_of(tree.WordSenses(w, 0), [&](uint32_t p) { return is(tree.senses[p].node); }); };
+    const auto rest = [&](size_t i) { std::string x; for (; i < ws.size(); i++) { x += (x.empty() ? "" : " ") + ws[i]; } return ThingsSaid(x); };
+    const auto put = [&](const char* k, const std::string& w) { AddNew(m.sized, std::string(k) + " " + w); };
+    bool ofsize = false;  //of a size between
+    for (size_t i = 0; i < ws.size(); i++) {
+      const std::string w = Lower(ws[i]);
+      ofsize |= node(w, [](uint32_t n) { return tree.Name(n) == "size"; });
+      for (const Analysis& a : lex.Analyze(w)) {
+        if (std::ranges::none_of(a.tags, [](uint32_t t) { return syms.Name(t) == "COMPARATIVE"; }) || i + 1 >= ws.size() || !node(Lower(ws[i + 1]), [](uint32_t n) { return n == CORE(than); })) { continue; }
+        const bool low = node(a.lemma, [](uint32_t n) { return World::ScaleOf(n) == "size" && tree.Flag(n, "low"); });
+        if (!low && !node(a.lemma, [](uint32_t n) { return World::ScaleOf(n) == "size" && tree.Flag(n, "high"); })) { continue; }
+        if (const std::vector<std::string> ts = rest(i + 2); !ts.empty()) { put(low ? "under" : "over", ts[0]); }
+        break;
+      }
+      if (ofsize && node(w, [](uint32_t n) { const Prop* p = tree.PropOf(n, "asks"); return p && p->Has("between"); })) {
+        if (const std::vector<std::string> ts = rest(i + 1); ts.size() == 2) { put("over", ts[0]); put("under", ts[1]); }
+      }
+      char* end = nullptr;
+      const double v = std::strtod(w.c_str(), &end);
+      if (v <= 0 || end == w.c_str() || *end || i + 2 >= ws.size()) { continue; }
+      std::string unit = Lower(ws[i + 1]);
+      for (const Analysis& a : lex.Analyze(unit)) { if (!a.lemma.empty()) { unit = a.lemma; break; } }
+      double by = 0;
+      node(unit, [&](uint32_t n) { const Prop* p = tree.PropOf(n, "span"); if (p && p->dim == 'l') { by = p->typ; } return by > 0; });
+      const bool across = node(Lower(ws[i + 2]), [](uint32_t n) { bool less = false; return tree.BranchNode(n) == CORE(adjective) && tree.Flag(n, "high") && (World::ScaleOf(n) == "size" || !World::LineOf(World::W(n), less).empty()); });  //long, tall
+      if (by > 0 && across) { std::ostringstream o; o << v * by; put("about", o.str()); }
+    }
+  }
   /******************** WHAT A VERB TAKES ***********************/
   /* What does a doing, and what it's done to, as its page says: in brackets after it, to seize (someone); its labels, of a person; before
      it, (of clothing) to trail; else what its examples show: the police have arrested a suspect. Each in the words for what it is, kept on
@@ -3530,7 +3565,7 @@ struct Tai {
     Entry o = e;
     o.raw.clear();
     Speaking english(*this, "en");  //what it's explained in
-    for (Meant& m : o.means) { if (!e.own) { Takes(m, Lower(e.word)); } m = Page::Own(m, PartNode(m.part), Telling(m, e.word), Lower(e.word)); }
+    for (Meant& m : o.means) { if (!e.own) { Takes(m, Lower(e.word)); Sizes(m); } m = Page::Own(m, PartNode(m.part), Telling(m, e.word), Lower(e.word)); }
     return o;
   }
   //Writes what this mind has of words as what a new one starts with: in English, without what's no longer said
@@ -5981,6 +6016,11 @@ struct Tai {
     }
     if (to == CORE(thing) && branch == CORE(noun)) { for (uint32_t b = 1; b < tree.nodes.size(); b++) { if (b != n && tree.nodes[b].live && tree.IsBase(b)) { LinkBase(n, b); } } }  //a substance: a physical thing, no animal
     if (branch == CORE(noun)) { std::erase_if(toTell, [&](const auto& x) { return x.first == e.word; }); if (!e.own) { toTell.push_back({e.word, {s.name, m.text}}); } for (const std::string& x : Everyone(e.word)) { toTell.push_back({e.word, {s.name, "=" + x}}); } if (!Opening(e.word).says.empty()) { toTell.push_back({e.word, {"", ""}}); } }
+    if (branch == CORE(noun)) {
+      Meant t = m;
+      if (!e.own) { Sizes(t); }  //HOW BIG IT SAYS
+      if (!t.sized.empty()) { std::vector<std::string>& w = tree.nodes[n].props["sized"].words; w.clear(); for (const std::string& x : t.sized) { std::stringstream ss(x); for (std::string y; ss >> y;) { w.push_back(std::isdigit((unsigned char)y[0]) ? "m" + y : y); }  /*a number alone is read as a range*/ } }
+    }
     if (branch == CORE(action)) {  //to flutter (one's eyelashes or eyes): what it's done to, in brackets
       const size_t a = m.text.find('('), b = m.text.find(')', a == std::string::npos ? a : a + 1);
       std::vector<uint32_t> ks;
@@ -8325,7 +8365,7 @@ struct Tai {
     world.BeginTurn();  //what praise in this text is for: what was said since (World.h SHARING)
     //Converse(text);
     //bool waiting = !world.wanted.empty();  //it asked something: a bare answer (a hammer, yes) is meant
-    bool waiting = !world.wanted.empty() || world.NameAsked() || world.tieAsked.of;  //it asked something: a bare answer (a hammer, yes, songbirds) is meant
+    bool waiting = !world.wanted.empty() || world.NameAsked() || world.tieAsked.of || world.leftAsked || world.sideAsked;  //it asked something: a bare answer (a hammer, yes, songbirds, my left) is meant
     std::vector<Reading> rs = Converse(text);
     std::vector<std::string> out;
     if (!corrected.empty()) { out.push_back(corrected); corrected.clear(); from = replyFrom; }  //understood again (CORRECTIONS): what's said after it answered as usual
@@ -9086,6 +9126,62 @@ struct Tai {
   //Kinds with an age or a size beyond that of what they're one of (World.h MEASURES): should be none
   std::vector<std::string> Outsized() const { return World::Outsized(); }
   //What it makes of kinds by the ones it met (World.h CONJECTURES): I think all swans are white, but definitely most swans are white.
+  /* How relations go (World.h HOW RELATIONS GO), learned from stories, one a line of in: what each showed is counted for good, on the relation's own
+     concept (props chains, turns: times it did, times it didn't). How many learned of */
+  int LearnRelations(std::istream& in) {
+    std::map<std::string, World::Goes1> all;
+    const TypeTree kept = tree;  //only what's learned of relations stays
+    const World was = world;
+    for (std::string l; std::getline(in, l);) {
+      if (l.empty() || l.starts_with("//")) { continue; }
+      world = was;
+      ResetContext();
+      world.goes.clear();
+      Reply(l);
+      for (const auto& [k, g] : world.goes) { World::Goes1& o = all[k]; o.chain += g.chain; o.unchain += g.unchain; o.turn += g.turn; o.unturn += g.unturn; }
+    }
+    world = was;
+    ResetContext();
+    tree = kept;
+    std::string none;
+    int n = 0;
+    const auto put = [](uint32_t at, const char* key, double yes, double no) { if (yes + no > 0) { std::ostringstream a, b; a << yes; b << no; tree.nodes[at].props[key].words = {"yes" + a.str(), "no" + b.str()}; } };
+    for (const auto& [k, g] : all) {
+      const uint32_t at = tree.Find(k, none);
+      if (!at) { continue; }
+      put(at, "chains", g.chain, g.unchain);
+      put(at, "turns", g.turn, g.unturn);
+      n++;
+    }
+    return n;
+  }
+  //Whether what's in such a relation carries on, and goes both ways, as likely as it's learned: friend 0.33 0.75 (-1: not met)
+  std::vector<std::string> Relations() const {
+    std::vector<std::string> out;
+    std::set<std::string> ks;
+    for (const auto& [k, g] : world.goes) { ks.insert(k); }
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) { if (tree.nodes[n].live && (tree.nodes[n].props.contains("chains") || tree.nodes[n].props.contains("turns"))) { ks.insert(tree.Ref(n)); } }
+    for (const std::string& k : ks) {
+      World::Rel1 r;
+      std::string none;
+      const uint32_t at = tree.Find(k, none);
+      r.word = at ? World::W(at) : MkTag(k);
+      const auto say = [&](bool turn, const char* yes) { const double p = world.GoesSo(r, turn); std::ostringstream o; o.precision(2); if (p >= 0) { o << " " << yes << " " << p; } return o.str(); };
+      out.push_back(k + ":" + say(false, "carries on") + say(true, "goes both ways"));
+    }
+    return out;
+  }
+  //How big a thing or kind is, in meters, as told, usual or guessed: 0.14 (0.08 to 0.25), guessed (World.h HOW BIG)
+  std::string SizeSaid(const std::string& what) {
+    const uint32_t x = Called1(what);
+    if (!x) { return "not known"; }
+    const World::Size1 z = world.SizeOf(x);
+    std::ostringstream o;
+    o.precision(2);
+    if (z.typ > 0) { o << z.typ; }
+    if (z.lo > 0 || z.hi > 0) { o << " ("; if (z.lo > 0) { o << z.lo; } o << " to "; if (z.hi > 0) { o << z.hi; } o << ")"; }
+    return o.str().empty() ? "not known" : o.str() + (z.known ? "" : ", guessed");
+  }
   std::vector<std::string> Conjectures() {
     std::vector<std::string> out;
     for (const auto& [k, claim] : world.Conjectured()) { out.push_back(SayTerm(world.SayGuess(k, claim, world.Suspects(k, claim)))); }
