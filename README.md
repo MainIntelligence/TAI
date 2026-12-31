@@ -172,6 +172,7 @@ How English words sound comes from the [CMU Pronouncing Dictionary](https://gith
 ./tai -bases                                      # what it worked out its adjectives can be said of, and who and what its verbs can be of
 ./tai -nosave -why-meant tear "her warm tears fell on his heart."  # why a word it looked up was taken the way it was
 ./tai -nosave -offline -takes arrest  # who does a verb and what it's done to, as its page says
+./tai -nosave -offline -how-many apple Ann "Ann has five apples. Ann ate two apples."  # how many there are now, and what says so
 ./tai -nosave -offline -compare Tom Sue age "Tom is two years older than Ann. Ann is older than Sue."  # how one stands to the other, and what says so
 ./tai -nosave -offline -related pole  # a word's meanings, each under the one it springs from; * the general one of each origin
 ./tai -nosave -world "John has a dog. John gave the dog to Mary. who has the dog?"

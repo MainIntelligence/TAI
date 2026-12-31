@@ -115,6 +115,8 @@ adjective.measure ADJ|amount:NP                \n.#($)(n)
 adjective.as ADJ|obj:NP                 \n.#($)(n)
 //Comparison: bigger than a cat => than(COMPARATIVE(big), a(cat))
 preposition.than  (ADJ|left:ADJ)|right:NP          \o.\a.$(a, o)
+//More apples than Tom (Settle, World.h AMOUNTS)
+preposition.than  (NP|left:NP)|right:NP   @0.3     \o.\n.$(n, o)
 //How much older is Ann than Sue? The than after it all: Parser::Settle puts it back
 preposition.than  (Sq|left:Sq)|right:NP   @0.3     \o.\q.$(q, o)
 //The as before the adjective (as cold as ice => as(cold, ice)): the one after it says it all
@@ -219,6 +221,9 @@ determiner    NP|mod:N                  \n.$(n)
 //Quantifiers on a whole noun phrase: before it (all the dogs) or floated after it (I ate it all, the dogs all ran)
 //After another determiner: the other dogs, his other dog
 determiner.inner  N|mod:N       @0.5      \n.$(n)
+//More apples, fewer apples (only of a comparative: Lexicon::Lookup); how many more apples
+adjective.count   NP|mod:N                  \n.#($)(n)
+adjective.count   N|mod:N       @0.5      \n.#($)(n)
 determiner.pre    NP|mod:NP                 \n.$(n)
 determiner.float  NP|float:NP                 \n.$(n)
 //Numbers count a thing (two dogs), follow a determiner (the two dogs, the first two dogs) or stand alone (I saw two)

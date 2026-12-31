@@ -219,6 +219,7 @@
   X(which, "which", "") \
   X(whose, "whose", "") \
   X(how_many, "how many", "") X(how_much, "how much", "") \
+  X(going, "going", "") X(leaving, "leaving", "") \
   X(where, "where", "") \
   X(who, "who", "") \
   X(why, "why", "") \

@@ -1697,6 +1697,9 @@ struct Parser {
     if (hx.s && NodeOfSym(h) == CORE(than) && a.size() == 2 && IsTagged(a[0], "QUESTION", 1)) {  //how much older is Ann than Sue? what she is than Sue
       const uint32_t q = a[0], in = terms.Get(q).args[1], c = IsTagged(in, "PRESENT", 1) || IsTagged(in, "PAST", 1) ? terms.Get(in).args[1] : 0;
       const Term be = c ? terms.Get(c) : Term{};
+      if (c && be.k == TK::App && be.args.size() == 3 && NodeOfSym(be.args[0]) == CORE(having)) {  //how many more apples does Ann have than Tom?
+        return MkApp(terms.Get(q).args[0], {MkApp(terms.Get(in).args[0], {MkApp(be.args[0], {be.args[1], MkApp(h, {be.args[2], a[1]})})})});
+      }
       if (c && be.k == TK::App && be.args.size() == 3 && NodeOfSym(be.args[0]) == CORE(being)) {
         return MkApp(terms.Get(q).args[0], {MkApp(terms.Get(in).args[0], {MkApp(be.args[0], {be.args[1], MkApp(h, {be.args[2], a[1]})})})});
       }
