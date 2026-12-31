@@ -420,3 +420,7 @@ say who is Bob Flarnson? | arrive => I looked, but I do not know.
 say Bob Flarnson is my friend. | say who is Bob Flarnson? | arrive | titles => 
 //What it wonders it looks into before it asks
 say a wug is a tool. | think | arrive | titles => wug
+//How big a definition says it is (TAI.h HOW BIG IT SAYS)
+hear John saw a tolm. | arrive | hear how big is a tolm? => A tolm is probably about 24 centimeters.
+hear John saw a tolm. | arrive | hear is a tolm bigger than a house? => No, a tolm is not bigger than a house.
+hear John saw a plunt. | arrive | hear how big is a plunt? => A plunt is about 30 centimeters.

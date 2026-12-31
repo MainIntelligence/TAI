@@ -2038,14 +2038,28 @@ DONE 2026-12-30 ORDER (Order.h; World.h ORDER; Data/order.txt; ./tai -compare; s
 - PROBLEM: an individual isn't on a line with what's known of its kind: my dog and an elephant are still compared by what's typical (MEASURES), apart from what's told
 - [x] how many years older is Ann than Sue? tall, long and short are a line apart from big and small; what's usual of a kind joins in where nothing told settles it
 
+DONE 2026-12-31 WHOSE LEFT, WHICH WAY IT FACES, HOW RELATIONS GO, HOW BIG (World.h; Data/sides.txt, Data/sizes.txt, Data/relations.txt)
+- [x] left is as one sees it facing the thing: the same for someone not there, beside one, or back to back; facing one another it asks whose was meant
+- [x] what someone thinks is left is as they see it
+- [x] facing, facing away, seeing the front, back or a side of a car: how it's turned; asked when an answer turns on it
+- [x] in front of, behind carry on through others; learned of any relation from what's told (ancestor), or in words (an ancestor of an ancestor is an ancestor)
+- [x] what's in the way follows from who's before whom
+- [x] a size guessed from comparisons, what it was in or who held it, and what its definition says (smaller than a village)
+- PROBLEM: only quarter turns; round a corner isn't known
+- PROBLEM: if Ann is behind Tom and Tom is behind Sue, then Ann is behind Sue: read wrong, so not learned from
+- PROBLEM: one relation being another's other way round (parent of, child of) isn't learned
+- PROBLEM: the starter dictionary was written before definitions' sizes were kept: only words looked up from now on have them
+- PROBLEM: sizes from pictures, beside something of a known size: with vision
+- PROBLEM: from where I stand, from my side: read, but not taken as whose left it is (for me is)
+
 DONE 2026-12-31 SIDES AND SIGHT (World.h SIDES; Data/sides.txt; stage 5)
 - [x] left, right, behind, in front: from where who says it is, or would be; a thing's own front; someone's own left
 - [x] facing and across from one another: each other's left is right
 - [x] between, told or worked out on a line; what's between blocks sight or sound as it should; PRESENCE goes by the dictionary's asks
-- PROBLEM: someone facing another who isn't facing them says nothing yet; nor what's round a corner
-- PROBLEM: in front of the car, and the car in front of the house: which way the car faces isn't asked
-- PROBLEM: what's in the way is only what's told to be between two or what one's behind, not what follows from the lines
-- PROBLEM: what someone thinks is left of what is taken from where the speaker is, not from where they are
+- //PROBLEM: someone facing another who isn't facing them says nothing yet; nor what's round a corner (done above)
+- //PROBLEM: in front of the car, and the car in front of the house: which way the car faces isn't asked (done above)
+- //PROBLEM: what's in the way is only what's told to be between two or what one's behind, not what follows from the lines (done above)
+- //PROBLEM: what someone thinks is left of what is taken from where the speaker is, not from where they are (done above)
 
 DONE 2026-12-30 THE SKETCH (World.h THE SKETCH; Data/scene.txt; ./tai -sketch; stage 4)
 - [x] above, below, under, over: a line, so the lamp is above the rug through the table, and what's in the box is above what the box is above
@@ -2054,7 +2068,7 @@ DONE 2026-12-30 THE SKETCH (World.h THE SKETCH; Data/scene.txt; ./tai -sketch; s
 - [x] the table taken away, the cup probably fell
 - [x] how near is near goes by the size of what it's near, on a scale of powers of ten, and is learned (2026-12-30)
 - [x] what's carried goes along; what someone thinks is above what; what was above before it moved
-- PROBLEM: near something whose kind has no size known isn't judged by how far it is (sizes aren't learned from pages yet)
+- //PROBLEM: near something whose kind has no size known isn't judged by how far it is (sizes aren't learned from pages yet) (done above)
 - PROBLEM: what's bigger than what it's said to be in isn't doubted by the sketch, only odd (ACCOUNTS)
 
 DONE 2026-12-30 LENGTHS (World.h LENGTHS; Data/lengths.txt; ./tai -length; stage 3)

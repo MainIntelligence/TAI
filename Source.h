@@ -109,6 +109,7 @@ struct Meant {
   std::vector<std::string> alike;    //...and the same
   std::vector<std::string> to, by;   //a doing's: what it says it's done to, (someone), and by, of a person (TAI.h WHAT A VERB TAKES)
   std::vector<std::string> seento, seenby;  //...and what its examples show
+  std::vector<std::string> sized;    //a thing's: under town, over hamlet, about 0.25 (meters): how big what it says makes it (TAI.h HOW BIG IT SAYS)
   std::vector<std::string> over;     //what sort of thing it says it is, the nearest first: suid, mammal, animal
   bool whole = true;                 //nothing in it was left unread
   int deep = 1;                      //2: a sort of what the one of 1 before it means (##)

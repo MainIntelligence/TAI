@@ -1179,6 +1179,40 @@
       }
      }
     ]
+   },
+   {
+    "pageid": 86,
+    "ns": 0,
+    "title": "tolm",
+    "revisions": [
+     {
+      "revid": 190,
+      "timestamp": "2026-12-31T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# A [[tool]] larger than a [[cup]] but smaller than a [[dog]].\n"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "pageid": 87,
+    "ns": 0,
+    "title": "plunt",
+    "revisions": [
+     {
+      "revid": 191,
+      "timestamp": "2026-12-31T00:00:00Z",
+      "slots": {
+       "main": {
+        "contentmodel": "wikitext",
+        "content": "==English==\n===Noun===\n# A [[tool]] about 30 centimeters long.\n"
+       }
+      }
+     }
+    ]
    }
   ]
  }

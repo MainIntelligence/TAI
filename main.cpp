@@ -682,6 +682,7 @@ std::vector<std::string> EntryLines(const Entry& e) {
     if (!m.of.empty()) { l += m.forms.empty() ? " the same as" : ""; for (const std::string& f : m.forms) { l += " " + f; } l += " " + m.of; }
     if (!m.gender.empty() || !m.plural.empty()) { l += " [" + m.gender + (m.plural.empty() ? "" : (m.gender.empty() ? "" : ", ") + m.plural) + "]"; }
     if (!m.text.empty()) { l += ": " + m.text; }
+    for (const std::string& x : m.sized) { l += " [" + x + "]"; }  //how big it says
     out.push_back(l + (m.whole ? "" : " (not all of it was understood)"));
   }
   for (const Rendered& r : e.renders) { out.push_back("in " + r.lang + " " + r.part + " " + r.word + (r.gender.empty() ? "" : " [" + r.gender + "]") + ": " + r.sense); }
@@ -2597,7 +2598,7 @@ int main(int argc, char** argv) {
     if (a == "-offline") { tai.online = false; continue; }  //nothing asked of the network: only what it was told before
     if (a == "-learn-from" || a == "-take-back" || a == "-entry" || a == "-about" || a == "-ipa") { mind = true; break; }
     if (a == "-pack" || a == "-pack-about" || a == "-starter" || a == "-look-over" || a == "-sent") { mind = nosave = true; break; }  //only what it has: nothing to keep
-    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-compare" || a == "-how-many" || a == "-length" || a == "-sketch" || a == "-events" || a == "-wonders" || a == "-matters" || a == "-accounts" || a == "-conjectures" || a == "-will-say") { mind = true; break; }
+    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-compare" || a == "-size" || a == "-relations" || a == "-how-many" || a == "-length" || a == "-sketch" || a == "-events" || a == "-wonders" || a == "-matters" || a == "-accounts" || a == "-conjectures" || a == "-will-say") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
   if ((mind || recall) && !tai.Recall()) { std::cerr << tai.err << "\n"; }
@@ -2761,6 +2762,21 @@ int main(int argc, char** argv) {
       int k = 1, n = 1;
       if (i + 2 < argc && (std::sscanf(argv[i + 2], "%d/%d", &k, &n) != 2 || n < 1 || k < 1 || k > n)) { std::cerr << "no share " << argv[i + 2] << "\n"; return 1; }
       tai.ReadUses(argv[i + 1], std::cout, k - 1, n);
+      return 0;
+    }
+    else if (a == "-learn-relations" && i + 1 < argc) {  //-learn-relations Data/relations.txt: which relations carry on, and go both ways, from told ones
+      std::ifstream in(argv[i + 1]);
+      std::cout << tai.LearnRelations(in) << " relations\n";
+      return tai.Save() ? 0 : 1;
+    }
+    else if (a == "-relations" && i + 1 < argc) {  //-relations "Ann is an ancestor of Tom. ...": how each goes, as far as it's learned
+      tai.Reply(argv[i + 1]);
+      for (const std::string& l : tai.Relations()) { std::cout << l << "\n"; }
+      return 0;
+    }
+    else if (a == "-size" && i + 2 < argc) {  //-size spoon "A spoon is smaller than a plate. ..."
+      tai.Reply(argv[i + 2]);
+      std::cout << tai.SizeSaid(argv[i + 1]) << "\n";
       return 0;
     }
     else if (a == "-learn-uses" && i + 1 < argc) {
@@ -3111,7 +3127,7 @@ int main(int argc, char** argv) {
       {"world", [&]() { RunWorldTests(dir, tai, t); }},
       {"sound", [&]() { RunSoundTests(dir, tai, t); }},
       {"sense", [&]() { RunSenseTests(dir, tai, t); }},
-      {"order", [&]() { RunAnswerTests(dir, "order.txt", tai, t); RunAnswerTests(dir, "amounts.txt", tai, t); RunAnswerTests(dir, "lengths.txt", tai, t); RunAnswerTests(dir, "scene.txt", tai, t); RunAnswerTests(dir, "sides.txt", tai, t); }},
+      {"order", [&]() { RunAnswerTests(dir, "order.txt", tai, t); RunAnswerTests(dir, "amounts.txt", tai, t); RunAnswerTests(dir, "lengths.txt", tai, t); RunAnswerTests(dir, "scene.txt", tai, t); RunAnswerTests(dir, "sizes.txt", tai, t); RunAnswerTests(dir, "sides.txt", tai, t); }},
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
       {"interrupt", [&]() { RunInterruptTests(tai, t); }},
       {"net", [&]() { RunNetTests(dir, tai, t); }}};

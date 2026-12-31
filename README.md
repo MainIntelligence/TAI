@@ -175,6 +175,9 @@ How English words sound comes from the [CMU Pronouncing Dictionary](https://gith
 ./tai -nosave -offline -how-many apple Ann "Ann has five apples. Ann ate two apples."  # how many there are now, and what says so
 ./tai -nosave -offline -sketch "The cup is on the table. The table is on the rug."  # what's where, worked out
 ./tai -nosave -offline -world "The cup is to the left of the plate. If I stood behind the plate, would the cup be to the right of the plate?"
+./tai -nosave -offline -world "The ball is on the car's left. I see the front of the car. Is the ball to the left of the car?"
+./tai -nosave -offline -relations "Ann is an ancestor of Tom. Tom is an ancestor of Sue. Ann is an ancestor of Sue."
+./tai -nosave -offline -size spoon "A spoon is smaller than a plate. A spoon is bigger than an apple."
 ./tai -nosave -offline -length party "The party lasted three hours."  # how long something was, and what says so (~: only what's usual)
 ./tai -nosave -offline -compare Tom Sue age "Tom is two years older than Ann. Ann is older than Sue."  # how one stands to the other, and what says so
 ./tai -nosave -offline -related pole  # a word's meanings, each under the one it springs from; * the general one of each origin

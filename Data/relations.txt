@@ -1,0 +1,11 @@
+//How relations go (World.h HOW RELATIONS GO), by a few told of each: which carry on (behind what's behind it is behind it), which go both ways.
+//Each line is its own little world. Counted by ./tai -learn-relations Data/relations.txt, kept on the words' concepts (chains, turns).
+//Not here, it's learned from who's talked with, or not known: is a friend of a friend a friend?
+The dog is in front of the car. The car is in front of the house. The dog is in front of the house.
+The tree is in front of the box. The box is in front of the wall. The tree is in front of the wall. The wall is not in front of the box.
+The ball is in front of the plate. The plate is in front of the cup. The ball is in front of the cup. The cup is not in front of the ball.
+Ann is in front of Tom. Tom is in front of Sue. Ann is in front of Sue. Sue is not in front of Ann.
+The dog is behind the car. The car is behind the house. The dog is behind the house.
+The tree is behind the box. The box is behind the wall. The tree is behind the wall. The wall is not behind the box.
+The ball is behind the plate. The plate is behind the cup. The ball is behind the cup. The cup is not behind the ball.
+Ann is behind Tom. Tom is behind Sue. Ann is behind Sue. Sue is not behind Ann.
