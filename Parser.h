@@ -1750,6 +1750,15 @@ struct Parser {
   }
   //Denials, clefts and tenses, each where English has it
   static uint32_t SettleClause(uint32_t h, const Term& hx, std::vector<uint32_t>& a, const std::string& tag) {
+    if (a.size() == 1 && hx.k == TK::Sym && NodeOfSym(h) == CORE(how_long)) {  //how long was the party, how long is the river: it was how long
+      const auto of = [](uint32_t t, size_t n) { const Term x = terms.Get(t); return x.k == TK::App && x.args.size() == n + 1; };
+      const uint32_t q = a[0], in = of(q, 1) ? terms.Get(q).args[1] : 0, be = in && of(in, 1) ? terms.Get(in).args[1] : 0;
+      const Term b = be ? terms.Get(be) : Term{};
+      const uint32_t how = WordOfNode(CORE(how)), lng = WordOfNode(CORE(long_));
+      if (b.k == TK::App && b.args.size() == 3 && NodeOfSym(b.args[0]) == CORE(being) && terms.Get(b.args[2]).k == TK::Sym && terms.Get(b.args[2]).v == SYM_GAP && how && lng) {
+        return MkApp(terms.Get(q).args[0], {MkApp(terms.Get(in).args[0], {MkApp(b.args[0], {b.args[1], MkApp(how, {lng})})})});
+      }
+    }
     if (a.size() == 1 && hx.k == TK::Sym && NodeOfSym(h) == CORE(not_)) {  //il n'y a pas de chien: there is not a dog, its denial where English has it
       Term e = terms.Get(a[0]);
       Term c = e.k == TK::App && e.args.size() == 2 && NodeOfSym(e.args[0]) == CORE(there) ? terms.Get(e.args[1]) : Term{};

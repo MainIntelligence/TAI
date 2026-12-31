@@ -2305,6 +2305,16 @@ void RunApiTests(Tally& t, const std::string& dir) {
     t.Check(why && !tall, "a correction drops the thoughts resting on what was misread, keeps the rest", ts);
     tai.Forget();
   }
+  {  //what went on with what is kept with a life (World.h LENGTHS)
+    tai.Forget();
+    tai.Reply("John ate while Mary slept. Mary slept before Tom left.");
+    const std::string l = tai.LifeStr();
+    tai.Forget();
+    tai.LoadLife(l);
+    const std::vector<std::string> a = tai.Reply("Did John eat before Tom left?");
+    t.Check(a.size() == 1 && a[0].starts_with("Yes"), "when things were is remembered", a.empty() ? "" : a[0]);
+    tai.Forget();
+  }
   {  //a mind's life and thoughts written and read back (Tai::LifeStr): a story told again kept once, all of it the same
     tai.Forget();
     std::string p = "once upon a time there was a dog. the dog built a house. a cat came to the house. ";
@@ -2587,7 +2597,7 @@ int main(int argc, char** argv) {
     if (a == "-offline") { tai.online = false; continue; }  //nothing asked of the network: only what it was told before
     if (a == "-learn-from" || a == "-take-back" || a == "-entry" || a == "-about" || a == "-ipa") { mind = true; break; }
     if (a == "-pack" || a == "-pack-about" || a == "-starter" || a == "-look-over" || a == "-sent") { mind = nosave = true; break; }  //only what it has: nothing to keep
-    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-compare" || a == "-how-many" || a == "-events" || a == "-wonders" || a == "-matters" || a == "-accounts" || a == "-conjectures" || a == "-will-say") { mind = true; break; }
+    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-compare" || a == "-how-many" || a == "-length" || a == "-events" || a == "-wonders" || a == "-matters" || a == "-accounts" || a == "-conjectures" || a == "-will-say") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
   if ((mind || recall) && !tai.Recall()) { std::cerr << tai.err << "\n"; }
@@ -2630,6 +2640,12 @@ int main(int argc, char** argv) {
     else if (a == "-ones" && i + 1 < argc) {  //-ones "Rex is a brown dog.": everyone and everything it tells of, and what each is (World.h QUESTIONS OF ONES)
       tai.Reply(argv[i + 1]);
       for (uint32_t id : tai.Ones()) { std::cout << tai.OneStr(id) << "\n"; }
+      return 0;
+    }
+    else if (a == "-length" && i + 2 < argc) {  //-length party "The party lasted three hours.": how long it was, and what says so; ~ what's usual (World.h LENGTHS)
+      tai.Reply(argv[i + 2]);
+      const std::string s = tai.Length(argv[i + 1]);
+      std::cout << (s.empty() ? tai.err : s) << "\n";
       return 0;
     }
     else if (a == "-how-many" && i + 3 < argc) {  //-how-many apple Ann "Ann has five apples. She ate two apples.": how many now, and what says so (who "": all there are; World.h AMOUNTS)
@@ -3090,7 +3106,7 @@ int main(int argc, char** argv) {
       {"world", [&]() { RunWorldTests(dir, tai, t); }},
       {"sound", [&]() { RunSoundTests(dir, tai, t); }},
       {"sense", [&]() { RunSenseTests(dir, tai, t); }},
-      {"order", [&]() { RunAnswerTests(dir, "order.txt", tai, t); RunAnswerTests(dir, "amounts.txt", tai, t); }},
+      {"order", [&]() { RunAnswerTests(dir, "order.txt", tai, t); RunAnswerTests(dir, "amounts.txt", tai, t); RunAnswerTests(dir, "lengths.txt", tai, t); }},
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
       {"interrupt", [&]() { RunInterruptTests(tai, t); }},
       {"net", [&]() { RunNetTests(dir, tai, t); }}};

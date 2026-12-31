@@ -2040,6 +2040,16 @@ DONE 2026-12-30 ORDER (Order.h; World.h ORDER; Data/order.txt; ./tai -compare; s
 - PROBLEM: an individual isn't on a line with what's known of its kind: my dog and an elephant are still compared by what's typical (MEASURES), apart from what's told
 - PROBLEM: how many years older is Ann than Sue? isn't read
 
+DONE 2026-12-30 LENGTHS (World.h LENGTHS; Data/lengths.txt; ./tai -length; stage 3)
+- [x] what happened has a start and an end: before, after, during, while and until put on a line of time, so what wasn't said follows
+- [x] how long: lasted, for two hours, longer than; what's usual of such things when nothing's told, with probably
+- [x] did the pig run before the wolf came? was Yes both ways round
+- [x] a bare why? after who or how many is of the answer
+- PROBLEM: since is not in the dictionary yet (Spans::Put knows how it lies: it only needs lies since; it means because too)
+- PROBLEM: the party lasted three hours, John left after two hours: after two hours of what isn't worked out
+- PROBLEM: Mary slept longer than John, told, isn't used yet; nor a long party being long for a party
+- PROBLEM: two told one after the other are taken in that order even when the telling needn't be (she was cold, it snowed)
+
 DONE 2026-12-30 AMOUNTS (World.h AMOUNTS; Data/amounts.txt; ./tai -how-many; stage 2)
 - [x] how many are left, does Ann have, are in the garden: by what took from them or added to them since, as a range (ate some of five: fewer than five)
 - [x] more and fewer: who has more, does Tom have more than Ann (through others too), how many more

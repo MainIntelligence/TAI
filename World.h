@@ -189,6 +189,7 @@ struct Fact {
   std::vector<uint32_t> onlys;  //only the dog ran: the referent (@3) nothing else in its place does; the dog only ran: its verb, the
                                 //only thing it did; both, told both ways (World.h ONLY)
   Flavor said;                  //the attitude it was told with (fortunately: stance; sarcastic): recounted so (ATTITUDE)
+  std::vector<uint32_t> amid;   //what was said to be going on, or start, with it: while(PAST(sleeping(@4))) (LENGTHS)
   uint32_t event = 0;           //what happened, that it says did (World::events): 0 if it's no happening (Rex is brown)
   bool odd = false;             //it went against what was known of its kind when it was told (ACCOUNTS): a pig talked
   float mark = 0;               //how strongly a quiet moment bookmarked it, 0..1 (KEEPING)
@@ -8282,6 +8283,7 @@ struct World {
       Prove(pos, neg, PROVE_DEPTH, seen, missing);
     }
     if (const uint32_t w = WhyOrdered(pos, neg)) { return w; }  //(ORDER)
+    if (const uint32_t w = WhyLies(pos, neg)) { return w; }     //(LENGTHS)
     std::vector<bool> said(ents.size(), true);
     uint32_t because = W(CORE(because));
     auto reasons = [&](const std::vector<uint32_t>& all) {  //Tweety is a bird and almost all birds fly
@@ -10444,6 +10446,260 @@ struct World {
     return MkApp(W(CORE(because)), {neg ? Negated(as) : as, ps.size() == 1 ? ps[0] : MkApp(W(CORE(and_)), ps)});
   }
 
+  /******************** LENGTHS ***********************/
+  /* What happens has a start and an end, two points on the line of time (ORDER), and what's told says how those of two lie: John ate before
+     Mary slept, so his eating ended by when her sleeping started. How words like before put them is the dictionary's (lies):
+       before, after   one's over by when the other starts
+       within          during, while: one's inside the other
+       until, since    one ends, or starts, as the other starts
+     What lasted three hours ends that long after it starts. So John ate before Tom left, if Mary slept in between; and two that nothing was
+     said of are as they were told, the first first. Nothing told of how long: about as long as such things last (the dictionary's lasts), probably.
+       What happened is its clause without when it was (eating(@3)), or the one it's called by (the party) */
+  struct Spans {
+    order::Line l;
+    std::map<uint32_t, uint32_t> at;            //what happened => its start; its end is one more
+    std::map<uint32_t, int> toldAt;             //told by itself, and when
+    std::set<uint32_t> placed;                  //said to lie some way by another
+    bool Has(uint32_t k) const { return at.contains(k); }
+    uint32_t Start(uint32_t k) {
+      const auto [it, is] = at.insert({k, 2 * (uint32_t)at.size() + 1});
+      if (is) { l.More(it->second, it->second + 1, 0); }
+      return it->second;
+    }
+    uint32_t End(uint32_t k) { return Start(k) + 1; }
+    void Put(std::string_view how, uint32_t a, uint32_t b, uint32_t why) {
+      constexpr double FAR = order::FAR;
+      if (how == "after") { std::swap(a, b); how = "before"; }
+      placed.insert(a);
+      placed.insert(b);
+      if (how == "before") { l.Add(End(a), Start(b), 0, FAR, why); }
+      else if (how == "within") { l.Add(Start(b), Start(a), 0, FAR, why); l.Add(End(a), End(b), 0, FAR, why); }
+      else if (how == "until") { l.Same(End(a), Start(b), why); }
+      else if (how == "since") { l.Same(Start(a), Start(b), why); }
+    }
+    //Does a lie so by b? 1, 0, -1 not known
+    int Lie(std::string_view how, uint32_t a, uint32_t b, std::vector<uint32_t>* why = nullptr) {
+      if (!Has(a) || !Has(b) || a == b) { return -1; }
+      if (how == "after") { std::swap(a, b); how = "before"; }
+      const auto so = [&](uint32_t p, uint32_t q) { const order::Span s = l.Between(p, q); if (!s.NotLess()) { return false; } if (why) { for (uint32_t w : s.whyLo) { AddNew(*why, w); } } return true; };  //q no sooner than p
+      if (how == "before") { return so(End(a), Start(b)) ? 1 : so(Start(b), Start(a)) || so(End(b), End(a)) ? 0 : -1; }
+      if (how == "within") { return so(Start(b), Start(a)) && so(End(a), End(b)) ? 1 : so(End(a), Start(b)) || so(End(b), Start(a)) ? 0 : -1; }
+      const order::Span s = l.Between(how == "until" ? End(a) : Start(a), Start(b));
+      return s.Same() ? 1 : s.More() || s.Less() ? 0 : -1;
+    }
+    order::Span Long(uint32_t k) { return Has(k) ? l.Between(Start(k), End(k)) : order::Span{}; }
+  };
+  //How a word puts what it's said of by another: before, within, ...; "" if it doesn't
+  static std::string LiesHow(uint32_t h) {
+    const Prop* p = NodeOf(h) ? tree.PropOf(NodeOf(h), "lies") : nullptr;
+    if (!p) { return ""; }
+    for (const char* w : {"before", "after", "within", "until", "since"}) { if (p->Has(w)) { return w; } }
+    return "";
+  }
+  static bool ForHowLong(uint32_t h) { return NodeOf(h) && tree.Flag(NodeOf(h), "duration"); }
+  //What clause c (resolved) says happened, without when; or who's meant: the party. rels: how it lies by what (before(_, x) => {before, x})
+  uint32_t Happening(uint32_t c, std::vector<std::pair<uint32_t, uint32_t>>* rels = nullptr) const {
+    if (RefId(c)) { return c; }
+    bool neg = false;
+    c = Untensed(c, neg);
+    while (IsApp(c, 2) && IsClause(Arg(c, 1)) && (ForHowLong(Head(c)) || !LiesHow(Head(c)).empty())) {
+      if (rels) { rels->push_back({Head(c), Arg(c, 2)}); }
+      c = Untensed(Arg(c, 1), neg);
+    }
+    return neg || !IsApp(c) ? 0 : c;
+  }
+  //How long something's said to have been: for(_, two hours), lasting(@3, two hours), being(@3, long(three hours))
+  static bool SaidLong(uint32_t c, uint32_t& who, Amount& v) {
+    if (!IsApp(c, 2)) { return false; }
+    who = Arg(c, 1);
+    const uint32_t p = Arg(c, 2), h = NodeOf(Head(c));
+    if (h == CORE(lasting)) { return Context::Quantity(p, v); }
+    return h == CORE(being) && IsApp(p, 1) && LineOfTime(Head(p)) && Context::Quantity(Arg(p, 1), v);
+  }
+  static bool LineOfTime(uint32_t adj) { const uint32_t a = NodeOf(adj); return a && tree.nodes[a].parent == CORE(length); }  //long, short
+  Spans SpansTold(std::vector<uint32_t>& from) const {
+    Spans s;
+    from.assign(1, 0);
+    for (const Fact& f : facts) {
+      if (f.generic || f.line != line || !f.Heard() || f.hedge > 0 || !f.sure.Believed() || Ahead(f.term)) { continue; }
+      std::vector<std::pair<uint32_t, uint32_t>> rels;
+      const uint32_t c = Happening(f.term, &rels);
+      if (!c) { continue; }
+      from.push_back(f.term);
+      const uint32_t why = from.size() - 1;
+      uint32_t k = c, who = 0;
+      Amount v;
+      const auto lasts = [&](uint32_t x, const Amount& a) { s.l.Add(s.Start(x), s.End(x), a.lo, a.hi, why); };
+      if (SaidLong(c, who, v)) { if (RefId(who)) { lasts(who, v); } continue; }
+      if (NodeOf(Head(c)) == CORE(being)) {  //the meeting was before the party
+        const uint32_t p = Arg(c, 2);
+        if (!RefId(Arg(c, 1)) || !IsApp(p, 1) || LiesHow(Head(p)).empty()) { continue; }
+        rels.push_back({Head(p), Arg(p, 1)});
+        k = Arg(c, 1);
+      } else if (HeadIs(f.term, "PRESENT")) { continue; }
+      else if (rels.empty() && f.amid.empty()) { s.toldAt.insert({c, f.when}); s.Start(c); continue; }
+      for (uint32_t a : f.amid) { rels.push_back({Head(a), Arg(a, 1)}); }
+      for (const auto& [h, y] : rels) {
+        if (Context::Quantity(y, v)) { if (ForHowLong(h)) { lasts(k, v); } continue; }
+        const uint32_t o = Happening(y);
+        if (o && !ForHowLong(h) && (RefId(o) || IsClause(o))) { s.Put(LiesHow(h), k, o, why); }
+      }
+    }
+    return s;
+  }
+  //before(QUESTION(PAST(x)), y), QUESTION(PAST(before(x, y))) and the question whether one was before the other, as one: QUESTION(PAST(before(x, y)))
+  static uint32_t InOne(uint32_t t) {
+    if (HeadIs(t, "QUESTION") && Arity(t) == 1 && IsApp(Arg(t, 1), 2) && Tense(Arg(Arg(t, 1), 1)) && Arity(Arg(Arg(t, 1), 1)) == 1) {  //QUESTION(than(PAST(x), y))
+      const uint32_t in = Arg(t, 1), x = Arg(in, 1);
+      return MkApp(Head(t), {MkApp(Head(x), {MkApp(Head(in), {Arg(x, 1), Arg(in, 2)})})});
+    }
+    if (!IsApp(t, 2) || !HeadIs(Arg(t, 1), "QUESTION")) { return t; }
+    const uint32_t q = Arg(t, 1), in = Arg(q, 1);
+    return Tense(in) && Arity(in) == 1 ? MkApp(Head(q), {MkApp(Head(in), {MkApp(Head(t), {Arg(in, 1), Arg(t, 2)})})}) : t;
+  }
+  /* Did John eat before Tom left? how long was the party? did Mary sleep longer than John? did the war last two years? (t: as asked)
+     0: it isn't of when or how long, or nothing's known of either */
+  uint32_t LengthQ(uint32_t t) {
+    if (!IsApp(t)) { return 0; }
+    if (NodeOf(Head(t)) == CORE(how_long) && Arity(t) == 1 && HeadIs(Arg(t, 1), "QUESTION")) { return HowLong(Arg(Arg(t, 1), 1)); }
+    const uint32_t q = InOne(t);
+    if (!HeadIs(q, "QUESTION") || Arity(q) != 1) { return 0; }
+    bool neg = false;
+    const uint32_t raw = Positive(Arg(q, 1), neg);
+    if (!Tense(raw) || Arity(raw) != 1 || HeadIs(raw, "FUTURE")) { return 0; }
+    const uint32_t c = Arg(raw, 1);
+    if (!IsApp(c, 2)) { return 0; }
+    const uint32_t p = Arg(c, 2);
+    const bool be = NodeOf(Head(c)) == CORE(being);
+    if (be && IsApp(p, 1) && NodeOf(Head(p)) == CORE(how) && LineOfTime(Arg(p, 1))) { return HowLong(MkApp(Head(raw), {Arg(c, 1)})); }
+    if (NodeOf(Head(c)) == CORE(than) || (be && IsApp(p, 2) && NodeOf(Head(p)) == CORE(than))) { return Longer(raw, neg); }
+    const bool lies = !LiesHow(Head(c)).empty() && !HasWh(c), lasted = ForHowLong(Head(c)) || NodeOf(Head(c)) == CORE(lasting);
+    if (!lies && !lasted && !(be && IsApp(p, 1) && !HasWh(c) && !LiesHow(Head(p)).empty())) { return 0; }
+    asking = true;
+    const uint32_t pos = Resolve(raw);
+    asking = false;
+    std::vector<uint32_t> from;
+    Spans s = SpansTold(from);
+    std::vector<bool> said(ents.size(), true);
+    if (lasted) {
+      std::vector<std::pair<uint32_t, uint32_t>> rels;
+      uint32_t k = Happening(pos, &rels);
+      Amount v;
+      if (NodeOf(Head(k)) == CORE(lasting)) { if (!SaidLong(k, k, v)) { return 0; } }
+      else if (rels.size() != 1 || !Context::Quantity(rels[0].second, v)) { return 0; }
+      const order::Span l = s.Long(k);
+      if (!l.hi.Known()) { return 0; }
+      return l.Exact() || l.Hi() < v.lo || l.Lo() > v.hi ? YesOrNo(l.Hi() >= v.lo && l.Lo() <= v.hi, neg, Speakable(pos, said)) : DontKnow();
+    }
+    askedLast = q;  //why?
+    int is = LiesSo(pos, s);
+    if (is < 0) {
+      uint32_t a = 0, b = 0;
+      Lying2(pos, a, b);
+      if (!s.Has(a) && !s.Has(b)) { return 0; }
+      return DontKnow();
+    }
+    return YesOrNo(is, neg, Speakable(pos, said));
+  }
+  //pos (resolved): what lies by what, and how
+  std::string Lying2(uint32_t pos, uint32_t& a, uint32_t& b) const {
+    bool neg = false;
+    uint32_t c = Untensed(pos, neg), h = 0;
+    if (!IsApp(c, 2)) { return ""; }
+    if (NodeOf(Head(c)) == CORE(being) && IsApp(Arg(c, 2), 1)) { h = Head(Arg(c, 2)); a = Arg(c, 1); b = Happening(Arg(Arg(c, 2), 1)); }
+    else { h = Head(c); a = Happening(Arg(c, 1)); b = Happening(Arg(c, 2)); }
+    return LiesHow(h);
+  }
+  int LiesSo(uint32_t pos, Spans& s, std::vector<uint32_t>* why = nullptr) const {
+    uint32_t a = 0, b = 0;
+    const std::string how = Lying2(pos, a, b);
+    if (how.empty() || !a || !b) { return -1; }
+    if (const int is = s.Lie(how, a, b, why); is >= 0) { return is; }
+    const auto x = s.toldAt.find(a), y = s.toldAt.find(b);  //told one after the other, and no more said of either
+    if (x == s.toldAt.end() || y == s.toldAt.end() || s.placed.contains(a) || s.placed.contains(b) || x->second == y->second || (how != "before" && how != "after")) { return -1; }
+    return (x->second < y->second) == (how == "before");
+  }
+  //in: PAST(sleeping(x)), PAST(lasting(x)), PAST(x)
+  uint32_t HowLong(uint32_t in) {
+    if (!Tense(in) || Arity(in) != 1) { return 0; }
+    asking = true;
+    const uint32_t pos = Resolve(in), whole = RefId(Arg(pos, 1)) ? pos : MkApp(Head(in), {Resolve(Arg(in, 1))});
+    asking = false;
+    bool neg = false;
+    uint32_t k = RefId(Arg(whole, 1)) ? Arg(whole, 1) : Happening(whole);
+    if (IsApp(k) && NodeOf(Head(k)) == CORE(lasting)) { k = Arg(k, 1); }
+    if (!k || neg) { return 0; }
+    std::vector<uint32_t> from;
+    Spans s = SpansTold(from);
+    const auto say = [&](uint32_t n) { return MkApp(Head(in), {RefId(k) ? MkApp(W(CORE(lasting)), {k, n}) : MkApp(W(CORE(for_)), {k, n})}); };
+    std::vector<bool> said(ents.size(), true);
+    if (const order::Span l = s.Long(k); l.hi.Known()) { return l.Exact() ? Speakable(say(QtyTerm(l.Hi(), 't')), said) : DontKnow(); }
+    const uint32_t kind = RefId(k) ? KindFor(RefId(k)) : NodeOf(Head(k));
+    const Prop* usual = kind && (s.Has(k) || RefId(k)) ? tree.PropOf(kind, "lasts") : nullptr;
+    if (usual && usual->range) { return Probably(Speakable(say(MkApp(W(CORE(about)), {QtyTerm(usual->typ, 't')})), said)); }  //nothing said: as long as such things do
+    return 0;
+  }
+  //Was the party longer than the meeting? did Mary sleep longer than John? raw: PAST(being(x, than(longer, y))), PAST(than(longer(sleeping(x)), y))
+  uint32_t Longer(uint32_t raw, bool neg) {
+    const uint32_t c = Arg(raw, 1), be = NodeOf(Head(c)) == CORE(being) ? Arg(c, 2) : 0, m = be ? Arg(be, 1) : Arg(c, 1);
+    const uint32_t adj = be ? (HeadIs(m, "COMPARATIVE") ? Arg(m, 1) : 0) : IsApp(m, 1) && HeadIs(Head(m), "COMPARATIVE") ? Arg(Head(m), 1) : 0;
+    if (!adj || !LineOfTime(adj)) { return 0; }
+    asking = true;
+    const uint32_t y = Resolve(be ? Arg(be, 2) : Arg(c, 2)), a = be ? Resolve(Arg(c, 1)) : Happening(Resolve(MkApp(Head(raw), {Arg(m, 1)})));
+    asking = false;
+    const uint32_t b = be ? y : a && Arity(a) ? Happening(MkApp(Head(a), With(a, 1, y))) : 0;  //longer than John: than John slept
+    std::vector<uint32_t> from;
+    Spans s = SpansTold(from);
+    const order::Span x = s.Long(a), z = b ? s.Long(b) : order::Span{};
+    if (!x.hi.Known() || !z.hi.Known()) { return 0; }
+    const bool more = x.Lo() > z.Hi(), not1 = x.Hi() <= z.Lo(), low = tree.Flag(NodeOf(adj), "low"), less = x.Hi() < z.Lo(), notl = x.Lo() >= z.Hi();
+    if (low ? !less && !notl : !more && !not1) { return DontKnow(); }
+    std::vector<bool> said(ents.size(), true);
+    return YesOrNo(low ? less : more, neg, Speakable(raw, said));
+  }
+  //t's arguments, the ith one x
+  static std::vector<uint32_t> With(uint32_t t, int i, uint32_t x) { Term y = T(t); std::vector<uint32_t> as(y.args.begin() + 1, y.args.end()); as[i - 1] = x; return as; }
+  //Why did John eat before Tom left? What puts them so. 0: told as it is, or it isn't so
+  uint32_t WhyLies(uint32_t pos, bool neg) {
+    std::vector<uint32_t> from, why;
+    Spans s = SpansTold(from);
+    const int is = LiesSo(pos, s, &why);
+    std::erase(why, 0u);
+    if (is < 0 || is == neg || why.empty()) { return 0; }
+    std::vector<uint32_t> ps;
+    std::vector<bool> said(ents.size(), true);
+    for (uint32_t w : why) { if (from[w] != pos) { AddNew(ps, Speakable(from[w], said)); } }
+    const uint32_t as = Speakable(pos, said);
+    return ps.empty() ? 0 : MkApp(W(CORE(because)), {neg ? Negated(as) : as, ps.size() == 1 ? ps[0] : MkApp(W(CORE(and_)), ps)});
+  }
+  //Is what t asks only told of beside something else: did Mary sleep? John ate before she did
+  uint32_t BesideQ(uint32_t t) {
+    const uint32_t raw = HeadIs(t, "QUESTION") && Arity(t) == 1 ? Arg(t, 1) : 0;
+    if (!HeadIs(raw, "PAST") || HasWh(raw)) { return 0; }
+    asking = true;
+    const uint32_t pos = Resolve(raw), k = Happening(pos);
+    asking = false;
+    if (!k || RefId(k)) { return 0; }
+    std::vector<uint32_t> from;
+    std::vector<bool> said(ents.size(), true);
+    return SpansTold(from).Has(k) ? SayYes(Speakable(pos, said)) : 0;
+  }
+  //How long k was, by what's told, and what says so; "~" before what's only usual of such things
+  std::string LengthStr(uint32_t k) {
+    std::vector<uint32_t> from;
+    Spans s = SpansTold(from);
+    std::vector<bool> said(ents.size(), true);
+    if (const order::Span l = s.Long(k); l.hi.Known()) {
+      std::string out = (l.Exact() ? "" : QtyStr(std::max(0.0, l.Lo()), 't') + "..") + QtyStr(l.Hi(), 't') + ":";
+      std::set<uint32_t> why(l.whyHi.begin(), l.whyHi.end());
+      for (uint32_t w : why) { if (w) { Speaker sp; bool ok; out += " " + sp.Say(Speakable(from[w], said), ok); } }
+      return out;
+    }
+    const uint32_t kind = RefId(k) ? KindFor(RefId(k)) : IsApp(k) ? NodeOf(Head(k)) : NodeOf(k);
+    const Prop* usual = kind ? tree.PropOf(kind, "lasts") : nullptr;
+    return usual && usual->range ? "~" + QtyStr(usual->lo, 't') + ".." + QtyStr(usual->typ, 't') + ".." + QtyStr(usual->hi, 't') : "";
+  }
+
   /******************** AMOUNTS ***********************/
   /* How many there are now: what was told there to be (Ann has five apples, there are three pigs, six dogs were in the garden), and each event
      since that took from it or added to it. Worked out from the facts when asked, as a range lo..hi (some of five: fewer than five).
@@ -11061,7 +11317,9 @@ struct World {
     }
     if (BareWhy(t)) {  //is Tom older than Sue? Yes. why?
       const bool no = !replies.empty() && IsApp(replies.back().second, 1) && NodeOf(Head(replies.back().second)) == CORE(no_interjection);
-      const uint32_t q = Arg(askedLast, 1);
+      //const uint32_t q = Arg(askedLast, 1);
+      const uint32_t q = WhyOf();
+      if (const uint32_t r = WhyAmount(q)) { replies.push_back({t, r}); return; }  //how many apples does Ann have? Three. why?
       if (const uint32_t r = Why(no ? Negated(q) : q)) { replies.push_back({t, r}); }
       return;
     }
@@ -11085,7 +11343,15 @@ struct World {
      it isn't sure (Disputed: a page's word against someone's): you said so, Simple Wikipedia says so; worked out by itself, its reasons (Why) */
   uint32_t askedLast = 0;  //the last thing asked: how do you know that?
   //Why?, said alone, of what was asked last and answered yes or no
-  bool BareWhy(uint32_t t) const { while (HeadIs(t, "QUESTION") && Arity(t) == 1) { t = Arg(t, 1); } return T(t).k == TK::Sym && NodeOf(t) == CORE(why) && HeadIs(askedLast, "QUESTION") && !HasWh(askedLast); }
+  //What a bare why is of: what was asked, or who or how many answered: how many apples does Ann have? Ann has three apples. 0: nothing
+  uint32_t WhyOf() const {
+    if (!HeadIs(askedLast, "QUESTION")) { return 0; }
+    if (!HasWh(askedLast)) { return Arg(askedLast, 1); }
+    uint32_t a = 0;
+    for (size_t i = replies.size(); i-- > 0 && !a;) { if (replies[i].first == askedLast) { a = replies[i].second; } }
+    return a && Tense(a) && Arity(a) == 1 && IsClause(Arg(a, 1)) ? a : 0;
+  }
+  bool BareWhy(uint32_t t) const { while (HeadIs(t, "QUESTION") && Arity(t) == 1) { t = Arg(t, 1); } return T(t).k == TK::Sym && NodeOf(t) == CORE(why) && WhyOf(); }
   uint32_t HowKnown(uint32_t t) {
     const uint32_t h = IsApp(t, 1) ? NodeOf(Head(t)) : 0;
     uint32_t q = h == CORE(how) || h == CORE(where) ? Arg(t, 1) : t, about = 0;
@@ -11210,6 +11476,7 @@ struct World {
     if (Reply(t, WhichKinds(t))) { return true; }  //which languages use indentation? (WHICH KINDS)
     if (Reply(t, MattersQ(t))) { return true; }  //who was the most important? (WHAT MATTERS)
     if (Reply(t, EventQ(t))) { return true; }  //who did the attack? how many times did John run? (EVENTS)
+    if (Reply(t, LengthQ(t))) { return true; }  //did John eat before Tom left? how long was the party? (LENGTHS)
     if (Reply(t, HeadIs(t, "QUESTION") && Arity(t) == 1 ? AmountQ(Arg(t, 1)) : 0)) { return true; }  //how many pigs are left? (AMOUNTS)
     if (const uint32_t p = PlaceAsked(t)) { ReplyOr(t, OfOnes(t)); return p; }  //what is in the box? what's there now (QUESTIONS OF ONES)
     if (Reply(t, Story(t))) { return true; }  //which pig saved his brothers? what happened first?
@@ -11237,6 +11504,7 @@ struct World {
       //if (uint32_t r = Answer(t)) { replies.push_back({t, r}); }
       uint32_t r = Answer(t);
       if (r == DontKnow()) { if (const uint32_t d = Disputed(Arg(t, 1))) { r = d; } }
+      if (!r || r == DontKnow()) { if (uint32_t e = BesideQ(t)) { r = e; } }  //did Mary sleep? John ate before she did (LENGTHS)
       if (!r || r == DontKnow()) { if (uint32_t e = WillQ(t)) { r = e; } }  //will the wolf eat? what's expected (OUTCOMES)
       if (!r || r == DontKnow()) { if (const uint32_t o = OfOnes(t)) { r = o; } }  //which dogs are brown? (QUESTIONS OF ONES)
       if (!r || r == DontKnow()) { if (const uint32_t g = MostQ(t)) { r = g; } }  //what is the oldest thing? (MEASURES)
@@ -11373,7 +11641,17 @@ struct World {
       }
       bool all = true;
       for (int i = 1; i < x.args.size(); i++) { all &= IsClause(x.args[i]); }
-      if (all) { for (int i = 1; i < x.args.size(); i++) { Absorb(x.args[i]); } return true; }
+      if (all) {
+        std::vector<uint32_t> each;  //the fact each became
+        for (int i = 1; i < x.args.size(); i++) { const size_t n0 = absorbed.size(); Absorb(x.args[i]); each.push_back(absorbed.size() > n0 ? absorbed.back() : 0); }
+        if (each.size() == 2 && !LiesHow(Head(t)).empty()) {  //John ate while Mary slept (LENGTHS)
+          Fact* a = nullptr;
+          bool b = false;
+          for (Fact& f : facts) { if (f.term == each[0]) { a = &f; } b |= f.term == each[1]; }
+          if (a && b && each[0] != each[1]) { AddNew(a->amid, MkApp(Head(t), {each[1]})); }
+        }
+        return true;
+      }
     }
     return false;
   }
@@ -14416,6 +14694,7 @@ struct World {
       for (const Reason& r : f.why) { o << "why\t" << Enc(r.rule) << "\t" << Terms(r.premises) << "\t" << sure(r.sure) << "\t" << Num(r.share.lo) << "\t" << Num(r.share.hi) << "\t" << r.against << "\t" << r.support << "\t" << r.own << "\n"; }
       if (f.odd) { o << "odd\n"; }
       if (f.mark || f.kept) { o << "marked\t" << Num(f.mark) << "\t" << f.kept << "\n"; }
+      if (!f.amid.empty()) { o << "amid\t" << Terms(f.amid) << "\n"; }  //while Mary slept (LENGTHS)
       if (!f.opens.empty()) { o << "opens\t" << f.opens << "\n"; }
       for (const Feeling& x : f.felt) { o << "felt\t" << x.who << "\t" << Num(x.val) << "\t" << x.kind << "\t" << Enc(x.about) << "\n"; }
     }
@@ -14470,6 +14749,7 @@ struct World {
         else if (k == "marked" && f.size() == 3 && !facts.empty()) { facts.back().mark = std::stof(f[1]); facts.back().kept = IsSet(f[2]); }
         else if (k == "leads" && f.size() == 5) { pairs.push_back({Dec(f[1]), Dec(f[2]), std::stof(f[3]), std::stof(f[4])}); }
         else if (k == "gone over" && f.size() == 2) { markedAt = std::stoi(f[1]); }
+        else if (k == "amid" && f.size() == 2 && !facts.empty()) { facts.back().amid = UnTerms(f[1]); }
         else if (k == "opens" && f.size() == 2 && !facts.empty()) { facts.back().opens = f[1]; }
         else if (k == "felt" && f.size() == 5 && !facts.empty()) { facts.back().felt.push_back({(uint32_t)std::stoul(f[1]), std::stof(f[2]), Intern(f[3]), Dec(f[4])}); }
         else if (k == "kind" && f.size() == 2) { if (uint32_t n = NodeDec(f[1])) { kinds.push_back(n); } }

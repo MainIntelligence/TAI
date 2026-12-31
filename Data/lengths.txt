@@ -1,0 +1,59 @@
+/* Events with a start and an end: before, after, during, while, until, and how long (World.h LENGTHS; stage 3 of the order, scene and body
+   design). TEXT | QUESTION => what the answer begins with (~: has in it; ?: not right yet, only counted). Written before the work */
+
+//tuned on
+John ate before Mary slept. Mary slept before Tom left. | Did John eat before Tom left? => Yes
+John ate before Mary slept. Mary slept before Tom left. | Did Tom leave before John ate? => No
+John ate before Mary slept. | Did Mary sleep after John ate? => Yes
+John ate before Mary slept. Tom left before Mary slept. | Did John eat before Tom left? => I do not know
+John ate after Mary slept. Mary slept after Tom left. | Did John eat after Tom left? => Yes
+The party lasted three hours. | How long was the party? => ~three hours
+The party lasted three hours. | How long did the party last? => ~three hours
+The party lasted three hours. The meeting lasted two hours. | Was the party longer than the meeting? => Yes
+The party lasted three hours. The meeting lasted two hours. | Was the meeting longer than the party? => No
+John slept for two hours. | How long did John sleep? => ~two hours
+John slept for two hours. Mary slept for three hours. | Did Mary sleep longer than John? => Yes
+John ate during the party. Tom came after the party. | Did John eat before Tom came? => Yes
+John ate during the party. Tom came after the party. | Did Tom come before John ate? => No
+John ate while Mary slept. Mary slept before Tom left. | Did John eat before Tom left? => Yes
+John slept until Mary came. | Did John sleep before Mary came? => Yes
+The meeting was before the party. The party was before the game. | Was the meeting before the game? => Yes
+The war lasted three years. | Did the war last two years? => No
+The party lasted three hours. John left after two hours. | Did John leave during the party? => ? Yes
+Tom ate for one hour. | Did Tom eat for two hours? => No
+John ate before Mary slept. Mary slept before Tom left. Did John eat before Tom left? | Why? => ~because
+
+//held out
+Kate sang before Jack danced. Jack danced before Bill cried. | Did Kate sing before Bill cried? => Yes
+Kate sang before Jack danced. Jack danced before Bill cried. | Did Bill cry before Kate sang? => No
+Kate sang after Jack danced. | Did Jack dance before Kate sang? => Yes
+Kate sang after Jack danced. Bill cried after Jack danced. | Did Kate sing after Bill cried? => I do not know
+Jack danced before Kate sang. Bill cried after Kate sang. | Did Jack dance before Bill cried? => Yes
+The storm lasted two days. | How long was the storm? => ~two days
+The storm lasted two days. | How long did the storm last? => ~two days
+The storm lasted two days. The rain lasted five hours. | Was the storm longer than the rain? => Yes
+The storm lasted two days. The rain lasted five hours. | Was the rain shorter than the storm? => Yes
+Bill worked for six hours. | How long did Bill work? => ~six hours
+Bill worked for six hours. Sue worked for four hours. | Did Bill work longer than Sue? => Yes
+Sue cried during the storm. Bill came after the storm. | Did Sue cry before Bill came? => Yes
+Sue cried during the storm. Jack left before the storm. | Did Jack leave before Sue cried? => Yes
+Kate sang while Jack danced. Bill left before Jack danced. | Did Bill leave before Kate sang? => Yes
+Kate danced until Bill left. | Did Bill leave after Kate danced? => Yes
+The game lasted ten minutes. | Did the game last one hour? => No
+Sue worked for four hours. | Did Sue work for four hours? => Yes
+Kate sang while Jack danced. Bill cried while Jack danced. | Did Kate sing before Bill cried? => I do not know
+Kate sang during the party. Jack danced during the party. | Did Kate sing before Jack danced? => I do not know
+Kate sang before Jack danced. Jack danced before Bill cried. Bill cried before Sue left. | Did Kate sing before Sue left? => Yes
+
+//Found along the way: nothing told of how long is as long as such things last; why, by what was between; told one after the other
+The wolf came. The pig ran. | Did the wolf come before the pig ran? => Yes
+The wolf came. The pig ran. | Did the pig run before the wolf came? => No
+There was a game. | How long was the game? => ~probably
+John ate before Mary slept. | Did Mary sleep? => Yes
+John ate while Mary slept. | Did John eat while Mary slept? => Yes
+Kate danced until Bill left. | Did Kate dance after Bill left? => No
+John ate before Mary slept. Mary slept before Tom left. Did John eat before Tom left? | Why? => ~John ate before Mary slept
+The party lasted three hours. The meeting lasted two hours. | Was the party shorter than the meeting? => No
+The party lasted three hours. | Did the party last three hours? => Yes
+John slept for two hours. | Did John sleep for three hours? => No
+John slept for two hours. | Did John sleep for two hours? => Yes
