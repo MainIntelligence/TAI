@@ -664,7 +664,7 @@ struct Tai {
         words(words, r.terms[0], d.with);
         std::erase(d.with, d.word);
         d.use.part = "noun";
-        d.use.with = Named(d.with);
+        for (uint32_t n : Named(d.with)) { AddNew(d.use.with, n); }  //(given its whole sentence here, more words went wrong than right: 6 of 212, 2; it's weighed by it after, WhichOne)
         out.push_back(d);
       }
       std::string w = h.k == TK::Sym ? syms.Name(h.v) : "";
@@ -4143,6 +4143,7 @@ struct Tai {
   }
   static constexpr float FIRST_W = 0.4f, SORT_W = 0.25f, OLD_LEAST = 0.5f, UNSAID_W = 0.75f, GENERAL_W = 0.6f, OTHER_W = 0.8f;  //a meaning of a subject no one's talking of, though the first there is; an old one still quoted, as a share of OLD_W; one with no label, last quoted long ago
   static constexpr int SAID_BY = 1950, READ_BY = 1700;  //what's quoted from old books people still read (bed, 1762) may well be said yet
+  bool situated = false;   //...or its subject, its kind or what it's about talked of: the situation it's for
   bool elsewhere = false;  //was the last one weighed of a subject that isn't talked of?
   /* One meaning being weighed: its score, and why. What each step finds out, those after it use */
   struct Weighing {
@@ -4155,12 +4156,12 @@ struct Tai {
     bool worked = false;  //is that kind worked out (Place), not read off the definition?
     float score = 0;
     bool misfit = false;  //unusual, or impossible, where the word was said
-    bool speaks = false, peopled = false, broader = false;  //reasons it may be there though its kind isn't
+    bool speaks = false, peopled = false, broader = false, made = false;  //reasons it may be there though its kind isn't
     std::vector<std::string> subjects;  //what it's about: baseball
     float about = 0;  //...and how much the words round it are too
     void Add(float w, const std::string& what) { score += w; if (why && w) { *why += Sep(*why, ", ") + what; } }
     bool Is(const char* what) const { return s.Labelled(m, what); }
-    bool Excused() const { return speaks || peopled || broader; }
+    bool Excused() const { return speaks || peopled || broader || made; }
   };
   float Weighed(const Source1& s, const Meant& m, const Use& u, int place, bool& misfit, std::string* why = nullptr, uint32_t is1 = 0) {  //is1: the kind of thing it is, when that's been worked out (Place)
     Weighing w{s, m, u, place, why};
@@ -4214,6 +4215,10 @@ struct Tai {
       std::string by;
       for (const auto& [v, at] : u.by) { x = std::max(x, TakenBy(w.m, w.kind, v, at, u, by)); }
       w.Add(TAKEN_W * x, by);
+      float made = 0;
+      for (const auto& [v, at] : u.by) { if (at) { made = std::max(made, MadeBy(w.m, v, u.itself)); } }
+      w.Add(MADE_W * made, "what's had by doing it");
+      w.made = made > 0;
     }
     if (!w.kind) { if (w.b == CORE(noun) && u.of.empty() && !u.sen.empty() && !w.Excused() && std::ranges::any_of(u.by, [](const auto& p) { return Mostly(p.first, p.second); })) { w.Add(-UNTOLD_W, "can't tell whether it can"); } return; }
     if (w.b == CORE(noun) && u.of.empty() && !u.sen.empty() && !u.by.empty() && World::ClassOfKinds(w.kind) && std::ranges::none_of(u.by, [](const auto& p) { return p.first == CORE(being); })) { w.Add(-HABIT_W, "no one thing"); }  //the wolf chased a sheep: no species
@@ -4250,19 +4255,36 @@ struct Tai {
   static bool Twice(const Use& u) {
     return std::ranges::count_if(u.sen, [&](const std::string& w) { return Lower(w) == u.itself || std::ranges::any_of(lex.Analyze(Lower(w)), [&](const Analysis& a) { return a.lemma == u.itself; }); }) > 1;
   }
+  //...and whose it is, or what it's of: the soldiers' base, the tire of the car. Not for a meaning of some subject no one's talking of: the
+  //village's sheep are no Christians
+  void LimitByWhose(Weighing& w) {
+    const Use& u = w.u;
+    if (u.whose.empty() || w.b != CORE(noun) || !u.of.empty() || u.sen.empty() || language || Twice(u)) { return; }
+    if (!w.subjects.empty() && w.about <= 0 && std::ranges::none_of(w.subjects, [&](const std::string& l) { return SubjectTalked(l); })) { return; }
+    std::set<std::string> of;
+    for (const std::string& o : u.whose) { of.merge(company.Bases(o)); }
+    std::string its;
+    const float y = WHOSE_W * company.Bear(Says(w.m), of, w.why ? &its : nullptr);
+    w.Add(y, "of " + its);
+    clue += y;
+  }
   void LimitByClues(Weighing& w) {
     const Meant& m = w.m;
     const Use& u = w.u;
     if (u.again && SaidOf1(m, u.words)) { w.Add(AGAIN_W, "said of the same"); }
     if (w.b == CORE(noun) && u.of.empty() && !u.sen.empty() && !language && !Twice(u)) {  //WORDS THAT KEEP COMPANY (things only: a doing's meanings are told by what it's done to. A mirror reflects light: not "to mirror")
       std::string by;
-      const float x = COMPANY_W * Keeps(m, u, w.why ? &by : nullptr);
+      const std::set<std::string> gone = Supposed(m, u);  //the carriage of a carriage's pole, where there's none
+      const float x = COMPANY_W * Keeps(m, u, w.why ? &by : nullptr, &gone);
       w.Add(x, by);
+      if (!gone.empty()) { w.Add(-SUPPOSED_W * std::min(1.0f, gone.size() / 2.0f), "there's no " + *gone.begin()); }
+      clue = x;
     } else { w.Add(std::min(CLUE_MOST, (u.of.empty() ? CLUE_W : CLUE_OF) * Bears(Telling(m, u.itself), u, false)), "words said with it"); }
     if (!u.of.empty() && IsIn(u.of, m.links)) { w.Add(SPEAKS_W, "speaks of what it's said of"); }  //a glass is a vessel, and a vessel is a container such as a glass
     if (std::ranges::any_of(m.with, [&](const std::string& x) { return x != u.itself && u.to.contains(x); })) { w.Add(WITH_W, "usually said with it"); }  //batting an eye
     for (const std::string& l : w.subjects) { w.about = std::max(w.about, About(l, u)); }
     if (w.about > 0) { w.Add((u.of.empty() && !u.sen.empty() ? FIELD_SAID : FIELD_W) * w.about, "its subject"); }
+    LimitByWhose(w);
   }
   //4 prior: how common it is, and what's been talked about
   void LimitByPrior(Weighing& w) {
@@ -4270,7 +4292,7 @@ struct Tai {
     if (OFTEN_W > 0 && w.b == CORE(noun) && w.u.of.empty() && !w.u.sen.empty() && !language) { w.Add(OFTEN_W * std::log((Common(w.u.itself, w.m) + 0.1f) / 1.1f), "seldom said"); }
     LimitByTopic(w);
     if (w.s.Slang(w.m)) { w.Add(w.s.Everyday(w.m) ? -SLANG_W * EVERYDAY : -SLANG_W, "slang"); }
-    if (!w.m.of.empty()) { w.Add(-OTHER_W, "another word's"); }  //a beaver, once how some wrote bevor: mostly the animal
+    if (!w.m.of.empty()) { w.Add(w.m.links.empty() ? -OTHER_W : -SPELLED_W, "another word's"); }  //one that says what it means all the same (tire: tyre, the rubber on a wheel) is only spelled so  //a beaver, once how some wrote bevor: mostly the animal
     if (w.b == CORE(noun) && w.m.deep < 2 && w.subjects.empty() && Gist::General(Gist::Words(w.m.text, false))) { w.Add(GENERAL_W, "the general one"); }  //the broad one is seldom wrong
     LimitByAge(w);
     if (!w.m.whole) { w.Add(-PART_W, "not all understood"); }
@@ -4292,6 +4314,7 @@ struct Tai {
     const bool here = w.u.of.empty() && !w.u.sen.empty() && !language;  //its sentence's words tell better (WORDS THAT KEEP COMPANY): palm, a part of the hand, is anatomy's
     if (elsewhere && (!here || w.place)) { w.Add(here ? -ELSE_SAID : w.place ? -TOPIC_W * 2 : -FIRST_W, "of another subject"); }
     if (told >= TOPIC_LEAST) { w.Add(TOPIC_W * std::min(2.0f, told), "what it's about is talked about"); }  //a trace of it says nothing (a general: military, and the first there is)
+    situated = topic || alike || told >= TOPIC_LEAST;
     if (alike) { w.Add(TOPIC_W, "its kind is talked about"); }  //an animal, where animals are talked about
   }
   //Hardly said any more, by its label, or by when it was last quoted
@@ -4352,6 +4375,7 @@ struct Tai {
     for (const std::string& l : m.links) { out.insert(Lower(l)); }
     for (const std::string& w : Turns(m.text)) { if (std::ranges::none_of(lex.Analyze(w), [&](const Analysis& a) { return a.lemma != w && out.contains(a.lemma); })) { out.insert(w); } }
     out.erase(itself);
+    std::erase_if(out, [&](const std::string& w) { return std::ranges::any_of(lex.Analyze(w), [&](const Analysis& a) { return a.lemma == itself; }); });  //lying doesn't tell what a lie is
     if (const std::vector<std::string> ways = Gist::Ways(m.text); !ways.empty()) { const Gist g = Gist::Of(ways[0], PartNode(m.part)); out.erase(Lower(g.word)); out.erase(Lower(g.lacks)); }
     return {out.begin(), out.end()};
   }
@@ -4599,15 +4623,173 @@ struct Tai {
     }
     return out;
   }
-  float Keeps(const Meant& m, const Use& u, std::string* by = nullptr) {
+  /* WHAT A MEANING SUPPOSES. A definition may need other things about: what a carriage is harnessed by needs a carriage, or a horse. Where
+     nothing said is one, or goes with one, that meaning hardly comes to mind; and that carriages are pushed says nothing of it, when it's a boat
+     that is. What's supposed are the things it names, by their pages: not what sort of thing it is, what it's made of (a stuff), nor people,
+     who are always about */
+  static inline float SUPPOSED_W = 0.3f, SUPPOSED_GO = 0.3f;  //so much a thing said must go with one supposed for it to be about
+  static inline float SPRUNG_W = 0.2f, SPRUNG_CLUE = 0.1f, MADE_W = 1.2f, SPELLED_W = 0, WHOSE_W = 1.2f, ASIDE_W = 0.5f, CORE_W = 0.4f, CORE_FAR = 0.1f, SITUATED = 0.15f;
+  static inline bool NOPAGE_THING = true;
+  static constexpr int NEAREST = 7;
+  float clue = 0;  //how far what was said spoke for the last meaning weighed
+  //Has one of what w names been talked about: a dog, two sentences ago?
+  static bool Spoken(const std::string& w) {
+    return std::ranges::any_of(tree.WordSenses(w, language), [](uint32_t s) { const auto it = context.act.find(tree.senses[s].node); return it != context.act.end() && it->second > 0 && IsNoun(it->first); });
+  }
+  std::set<std::string> Supposed(const Meant& m, const Use& u) {
+    std::set<std::string> out;
+    if (!Kept1()) { return out; }
+    std::set<std::string> with;
+    for (const auto* v : {&u.sen, &u.since}) { for (const std::string& w : Loose1(*v)) { with.merge(company.Bases(Lower(w))); } }
+    with.erase(company.Base(Lower(u.itself)));
+    std::erase_if(with, [&](const std::string& w) { return !IsThing(w); });
+    std::set<std::string> head;
+    for (const std::string& way : Gist::Ways(m.text)) { const Gist g = Gist::Of(way, CORE(noun)); head.insert(company.Base(Lower(g.word))); head.insert(company.Base(Lower(g.lacks))); }
+    for (const std::string& l : m.links) {
+      for (const std::string& w : company.Bases(l)) {
+        if (l.contains(' ') || w == u.itself || head.contains(w) || !IsThing(w)) { continue; }
+        bool about = with.contains(w) || Spoken(w);
+        for (const std::string& c : with) { about = about || company.Go(c, w) >= SUPPOSED_GO; }
+        if (!about) { out.insert(w); }
+      }
+    }
+    return out;
+  }
+  //Is a word mostly one of some kind of thing one can meet (a carriage, a horse; not wood, a purpose, a person)?
+  std::map<std::string, bool> things;
+  bool IsThing(const std::string& w) {
+    if (const auto it = things.find(w); it != things.end()) { return it->second; }
+    bool is = false;
+    const Entry* e = Have(w);
+    for (size_t i = 0; e && e->there && i < e->means.size(); i++) {
+      const Meant& m = e->means[i];
+      if (m.lang != "en" || !m.forms.empty() || !m.of.empty() || !PartNode(m.part)) { continue; }
+      const uint32_t k = PartNode(m.part) == CORE(noun) && Single(m) ? KindSaid(m, CORE(noun)) : 0;
+      is = k && tree.Applies(k, k) >= 0 && tree.Is(k, CORE(physical_thing)) && k != CORE(physical_thing) && !tree.Is(k, CORE(person)) && !tree.Is(CORE(person), k);
+      break;
+    }
+    if (!e && NOPAGE_THING && tree.WordSenses(w, language).empty()) {  //no page of it (a carriage): what it keeps company with tells (a horse, a wheel; a deduction: logic)
+      int n = 0, yes = 0;
+      for (const std::string& c : company.Nearest(w, NEAREST)) { if (Have(c) || !tree.WordSenses(c, language).empty()) { n++; yes += IsThing(c); } }
+      is = n >= 3 && 2 * yes > n;
+    }
+    if (!e) { for (uint32_t s : tree.WordSenses(w, language)) { const uint32_t n = tree.senses[s].node; is |= IsNoun(n) && tree.Is(n, CORE(physical_thing)) && !tree.Is(n, CORE(person)) && !tree.Is(CORE(person), n); } }
+    return things[w] = is;
+  }
+  /* MEANINGS THAT SPRING FROM ONE ANOTHER. The meanings of one word, of one origin, aren't strangers: a soldier's base is what he goes out
+     from, as a foundation is what a thing extends from. Up[i]: the one meaning i is a narrower turn of, itself if none: the one it's a sort of
+     on the page; else, of those broader (a kind over its kind, or no kind said: something), the one whose words go best with its own, the
+     earlier of two as good. So where the broad one fits, one that springs from it and that what's said speaks for is meant (LimitBySprung) */
+  std::vector<size_t> Sprung(const std::vector<Meant>& ms) {
+    std::vector<size_t> up(ms.size());
+    std::vector<uint32_t> kind(ms.size(), 0);
+    const auto may = [&](size_t i) { return ms[i].lang == Language() && PartNode(ms[i].part) == CORE(noun) && ms[i].forms.empty() && ms[i].of.empty() && !ms[i].text.empty(); };
+    for (size_t i = 0; i < ms.size(); i++) { up[i] = i; if (may(i)) { kind[i] = KindSaid(ms[i], CORE(noun)); } }
+    const auto loose = [&](size_t j) { const std::string h = HeadOf(ms[j]); return lex.InRole("definition-thing", h) || (kind[j] && kind[j] == CORE(thing)); };  //(not one whose kind just isn't known: a chemical element)
+    for (size_t i = 0; i < ms.size(); i++) {
+      if (!may(i)) { continue; }
+      if (ms[i].deep > 1) {
+        size_t j = i;
+        while (j > 0 && ms[j].deep >= ms[i].deep) { j--; }
+        if (ms[j].deep < ms[i].deep && may(j) && ms[j].origin == ms[i].origin) { up[i] = j; continue; }
+      }
+      float best = -1;
+      for (size_t j = 0; j < i; j++) {
+        if (!may(j) || ms[j].origin != ms[i].origin || ms[j].deep > 1) { continue; }
+        if (!(loose(j) || (kind[i] && kind[i] != kind[j] && tree.Is(kind[i], kind[j])))) { continue; }
+        const float x = Kept1() ? company.Bear(Says(ms[i]), Says(ms[j])) : 0;
+        if (x > best) { best = x; up[i] = j; }
+      }
+    }
+    return up;
+  }
+  /* The FUNDAMENTAL meaning of each origin: the one the others are turns of. A carriage's pole, a fishing pole, a pole to vault with are all the
+     long stick, put to some use. It's the one whose words the others' go with most, all told, the earlier when as good; an origin's only
+     one is its own. It's meant unless what's said speaks for a narrower one: a base, unless soldiers return to it (LimitByFundamental) */
+  std::map<std::string, std::map<int, size_t>> cores;  //word: origin: which
+  const std::map<int, size_t>& Fundamental(const std::string& word, const std::vector<Meant>& ms) {
+    if (const auto it = cores.find(word); it != cores.end()) { return it->second; }
+    std::map<int, std::vector<size_t>> by;
+    for (size_t i = 0; i < ms.size(); i++) { if (ms[i].lang == "en" && PartNode(ms[i].part) == CORE(noun) && ms[i].forms.empty() && ms[i].of.empty() && ms[i].deep < 2 && !ms[i].text.empty()) { by[ms[i].origin].push_back(i); } }
+    std::map<int, size_t> out;
+    if (!Kept1()) { return cores[word]; }
+    for (const auto& [o, is] : by) {
+      if (is.size() < 2) { out[o] = is[0]; continue; }
+      std::vector<std::set<std::string>> says;
+      for (size_t i : is) { says.push_back(Says(ms[i])); says.back().erase(company.Base(word)); }
+      float best = 0;
+      for (size_t j = 0; j < is.size(); j++) {
+        if (!ms[is[j]].labels.empty() && ms[is[j]].labels != std::vector<std::string>{"countable"} && j) { continue; }  //of some subject: a use of it
+        float x = 0;
+        for (size_t k = 0; k < is.size(); k++) { if (k != j) { x += company.Bear(says[j], says[k]) / std::max<size_t>(1, says[k].size()); } }
+        x = x / (is.size() - 1) * (1 - CORE_FAR * std::min<size_t>(j, 5));
+        if (x > best) { best = x; out[o] = is[j]; }
+      }
+    }
+    return cores[word] = out;
+  }
+  //Does meaning i spring from meaning j, at however many steps?
+  static bool SprungFrom(const std::vector<size_t>& up, size_t i, size_t j) { for (size_t k = i; up[k] != k; k = up[k]) { if (up[k] == j) { return true; } } return false; }
+  //The meanings of word that is a thing, each under the one it springs from; * the FUNDAMENTAL one of its origin: base
+  std::vector<std::string> Related(const std::string& word) {
+    std::vector<std::string> out;
+    const Entry* e = Have(Lower(word));
+    if (!e || !e->there) { Fail(false, "it has no page of " + word); return out; }
+    const std::vector<size_t> up = Sprung(e->means);
+    const auto& f = Fundamental(Lower(word), e->means);
+    const auto say = [&](auto&& me, size_t i, int deep) -> void {
+      const auto it = f.find(e->means[i].origin);
+      out.push_back(std::string(2 * deep, ' ') + std::to_string(i + 1) + (it != f.end() && it->second == i ? "* " : " ") + e->means[i].text);
+      for (size_t k = 0; k < up.size(); k++) { if (k != i && up[k] == i) { me(me, k, deep + 1); } }
+    };
+    for (size_t i = 0; i < up.size(); i++) { if (up[i] == i && e->means[i].lang == Language() && PartNode(e->means[i].part) == CORE(noun) && e->means[i].forms.empty()) { say(say, i, 0); } }
+    return out;
+  }
+  /* WHAT'S MADE BY DOING IT. What's told is something said: a lie, a statement, by its page a declaration, which is had by telling. So what a
+     doing makes, or its like (telling is a kind of saying), goes where that doing's object is. How far from the word: 1, less a page on */
+  float MadeBy(const Meant& m, uint32_t v, const std::string& itself) {
+    uint32_t c = v;
+    while (c && tree.nodes[c].parent && tree.nodes[c].parent != CORE(action)) { c = tree.nodes[c].parent; }
+    if (!c || c != CORE(saying)) { return 0; }  //only a saying leaves what's said: what's looked at, a watch, is no looking
+    std::string b;
+    //(means, a plural there, is no meaning; nor does the word tell of itself)
+    const auto many = [&](const std::string& w) { return std::ranges::any_of(lex.Unending(w), [](const auto& x) { return x.second.starts_with("PLURAL"); }); };
+    const auto does = [&](const std::string& w) { return w != itself && !many(w) && std::ranges::none_of(lex.Analyze(w), [&](const Analysis& a) { return a.lemma == itself; }) && std::ranges::any_of(Gist::Nodes(w, CORE(action), b), [&](uint32_t n) { return tree.Is(n, c); }); };
+    std::vector<const Meant*> now{&m};
+    float x = 1;
+    for (int i = 0; i < 3 && !now.empty(); i++, x *= 0.8f) {
+      std::vector<const Meant*> next;
+      for (const Meant* at : now) {
+        if (std::ranges::any_of(at->links, does)) { return x; }
+        for (const std::string& way : Gist::Ways(at->text)) {  //a statement; a falsehood: whichever has a page
+          const Gist g = Gist::Of(way, CORE(noun));
+          const std::string h = Lower(g.node ? g.word : g.lacks);
+          if (g.node && tree.nodes[g.node].parent != CORE(thing) && !tree.PropOf(g.node, "from")) { continue; }  //what the dictionary has placed is known for what it is
+          const Entry* e = h.empty() || h == m.of || lex.InRole("definition-thing", h) ? nullptr : Have(h);
+          if (e && e->there) { for (const Meant& o : e->means) { if (o.lang == "en" && PartNode(o.part) == CORE(noun) && o.forms.empty() && !o.text.empty()) { next.push_back(&o); break; } } }
+        }
+      }
+      now = next;
+    }
+    return 0;
+  }
+  float Keeps(const Meant& m, const Use& u, std::string* by = nullptr, const std::set<std::string>* gone = nullptr) {
     if (!Kept1()) { return 0; }
     std::set<std::string> says = Says(m), with, own{company.Base(Lower(u.itself))};
     for (const std::string& n : u.names) { own.insert(company.Base(n)); own.insert(n); }
     for (const auto* v : {&u.sen, &u.since}) { for (const std::string& w : Loose1(*v)) { with.merge(company.Bases(Lower(w))); } }
     const auto its = [&](const std::string& w) { return own.contains(w) || std::ranges::any_of(lex.Unending(w), [&](const auto& f) { return own.contains(f.first); }); };  //tears, of tear
     std::erase_if(says, its);
+    if (gone) { std::erase_if(says, [&](const std::string& w) { return gone->contains(w); }); }
     std::erase_if(with, its);
+    /* What's done to one thing says less of another there: that carriages are pushed says nothing of what a boat's pushed with, unless that's said
+       to be for pushing (but they danced at the party, died of a stroke: nothing else is there for the doing to be about)
+       (was: of all that neither does it nor has it done to it) What's done tells of what does it, and what it's done to. Of anything else there (with a pole, at the shop) it tells less: that carriages
+       are pushed says nothing of what a boat's pushed with, unless that's said to be for pushing */
+    std::set<std::string> aside;
+    for (const std::string& w : u.onto) { const std::string& b = company.Base(w); if (with.contains(b) && !says.contains(b)) { aside.insert(b); with.erase(b); } }
     float x = company.Bear(says, with, by);
+    if (!aside.empty()) { x += ASIDE_W * company.Bear(says, aside, by && by->empty() ? by : nullptr); }
     for (const std::string& l : m.labels) {
       float most = 0;
       for (const std::string& b : company.Bases(l)) { for (const std::string& c : with) { most = std::max(most, company.Go(c, b) * company.Rare(c)); } }
@@ -5408,6 +5590,8 @@ struct Tai {
     std::set<size_t> misfits;  //no kind of what the verb it was said with is known to take: that costs, but if nothing else goes there, it was said all the same
     std::map<size_t, std::string> whys;
     std::map<size_t, int> had;  //its place
+    std::map<size_t, float> clue;  //how far what was said speaks for it
+    std::set<size_t> situated;     //those whose situation is what's talked about
     std::vector<std::string> notes;
     std::string* Why(size_t i) { return dry ? nullptr : &whys[i]; }
     void Sort() { std::ranges::stable_sort(order, [](const auto& a, const auto& b) { return a.first < b.first; }); }
@@ -5442,12 +5626,14 @@ struct Tai {
     c.at.itself = word;
     if (const uint32_t n = PlaceAsForm(c); n || waits) { return n; }
     WeighMeanings(c);  //by fit, clues, and how common each is (Weighed)
+    LimitByFundamental(c);
     LimitByItself(c);
     LimitBySorts(c);
     c.Sort();
     if (!LimitByWorkingOut(c)) { return 0; }
     LimitByItself(c);  //(worked out, they've been weighed again)
     c.Sort();
+    LimitBySprung(c);
     PreferBetter(c);
     if (!LimitBySynonyms(c)) { return 0; }
     if (c.order.size() > TRIED) { c.order.resize(TRIED); }
@@ -5556,9 +5742,24 @@ struct Tai {
       bool no = false;
       const auto has = knownAs.find((int)i);  //one it knows: what kind that is, is known
       c.order.push_back({-Weighed(c.src, m, c.at, seen, no, c.dry && !noAsking ? nullptr : &c.whys[i], has != knownAs.end() ? has->second : 0), i});
+      c.clue[i] = clue;
+      if (situated) { c.situated.insert(i); }
       if (no) { c.misfits.insert(i); }
       if (m.deep < 2 && !c.src.Labelled(m, "old") && !elsewhere) { seen++; }  //what's no longer said, of another subject, or a sort of the one before, doesn't push what follows down
     }
+  }
+  /* The likeliest is a turn of something more general, and nothing said puts it to that use (SITUATED): then the general one is meant, if it's
+     about as likely. Only among one origin's: that a rock is a stone says nothing of the rock that's a sway */
+  void LimitByFundamental(Choosing& c) {
+    if (!c.use.of.empty() || c.use.sen.empty() || language || c.part != CORE(noun) || c.order.empty()) { return; }
+    const auto top = std::ranges::min_element(c.order);
+    const auto& f = Fundamental(c.word, c.got.means);
+    const auto it = f.find(c.got.means[top->second].origin);
+    if (it == f.end() || it->second == top->second || c.situated.contains(top->second) || c.clue[top->second] - c.clue[it->second] >= SITUATED) { return; }
+    const auto core = std::ranges::find_if(c.order, [&](const auto& o) { return o.second == it->second; });
+    if (core == c.order.end() || c.misfits.contains(core->second) || core->first > top->first + CORE_W) { return; }
+    core->first = top->first - 0.01f;
+    if (!c.dry || noAsking) { c.whys[core->second] += Sep(c.whys[core->second], ", ") + std::string("the fundamental one"); }
   }
   //One said by the word itself is a sort of what the word mostly is: an edible egg of a duck, the iris of the eye. What speaks for it speaks for
   //that too, and the broader is never wrong
@@ -5609,6 +5810,25 @@ struct Tai {
     c.Sort();
     return true;
   }
+  //The broad meaning of a word takes in those that spring from it: when it's the likeliest, the likeliest of those that what's said speaks for
+  //is meant, if it's near (a soldier's base: the site, not only a foundation)
+  void LimitBySprung(Choosing& c) {
+    if (!c.use.of.empty() || c.use.sen.empty() || c.order.size() < 2 || language) { return; }
+    const size_t top = c.order[0].second;
+    if (!lex.InRole("definition-thing", HeadOf(c.got.means[top]))) { return; }  //only one that says no more than that it's something
+    const std::vector<size_t> up = Sprung(c.got.means);
+    const float least = c.order[0].first, most = c.clue[top];
+    std::pair<float, size_t> best{-1, 0};
+    for (size_t k = 1; k < c.order.size() && c.order[k].first - least <= SPRUNG_W; k++) {
+      const size_t i = c.order[k].second;
+      if (c.misfits.contains(i) || !SprungFrom(up, i, top) || c.clue[i] < SPRUNG_CLUE || c.clue[i] < most) { continue; }
+      if (c.clue[i] > best.first) { best = {c.clue[i], k}; }
+    }
+    if (!best.second) { return; }
+    c.order[best.second].first = least - 0.01f;
+    if (std::string* why = c.Why(c.order[best.second].second)) { *why += Sep(*why, ", ") + ("springs from " + std::to_string(top + 1)); }
+    c.Sort();
+  }
   //One thought better of goes first (THINKING BETTER OF A MEANING)
   void PreferBetter(Choosing& c) {
     const auto it = c.use.of.empty() ? better.find(c.word) : better.end();
@@ -5631,8 +5851,10 @@ struct Tai {
     c.Sort();
     return true;
   }
+  //Is m what the doing it's said with leaves: told a lie?
+  bool Made1(const Meant& m, const Use& u) { return std::ranges::any_of(u.by, [&](const auto& p) { return p.second == 1 && MadeBy(m, p.first, u.itself) > 0; }); }
   //May meaning m be there though its kind usually isn't? (LimitByDoing)
-  bool Excused(const Meant& m, const Use& use) { return PartNode(m.part) == CORE(noun) && (Speaks(m, use) || Peopled(m, use) || UsuallySoThere(m, use)); }
+  bool Excused(const Meant& m, const Use& use) { return PartNode(m.part) == CORE(noun) && (Speaks(m, use) || Peopled(m, use) || UsuallySoThere(m, use) || Made1(m, use)); }
   //The first of them that leads somewhere, put there
   uint32_t PlaceLikeliest(Choosing& c) {
     const Use& use = c.use;

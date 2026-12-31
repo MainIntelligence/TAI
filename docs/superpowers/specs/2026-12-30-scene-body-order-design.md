@@ -150,8 +150,9 @@ existing tests and stories must stay as they are, and reading a long story may t
 The audit found four more gaps that don't belong to these systems: *the same* and *other* (which of two dogs), *know* (what's known is true),
 whether an act is good or bad, and causes nobody told. The last two get easier once there are bodies to be hurt.
 
-## Decisions for the user
-1. **When to do it.** All seven stages before speech, or speech stage 2 (saying) after stage 3? Recommended: stages 1 to 3, then saying, then the
-   rest. Hearing (speech stages 4 and 5) gains from the body; saying doesn't.
-2. **Viewpoint.** *Left of the box*, with nobody named: from the speaker's side? Recommended: yes.
-3. **Body parts by hand.** Is a short list for people and animals fine, with the rest learned? Recommended: yes.
+## Decisions (made by the user, 2026-12-30)
+1. **When to do it.** All seven stages before speech: good semantics comes first.
+2. **Viewpoint.** *Left of the box* is ambiguous until there's a frame of reference. People mostly mean it from where they are, or from where they'd
+   be in what's being imagined: so the speaker's viewpoint, or that of whoever they put themselves in the place of in a supposition or a story.
+3. **Body parts.** Yes, a short list for people and animals is allowed, but the system should learn them where it can (from definitions, articles
+   and what it's told); the list is only what learning doesn't reach.

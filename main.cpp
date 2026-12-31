@@ -264,6 +264,13 @@ void RunSenseTests(const std::string& dir, Tai& tai, Tally& t) {
     if (c == std::string::npos || arrow == std::string::npos || line.starts_with("//") || !Mine(k++)) { continue; }
     std::string word = line.substr(0, c), want = line.substr(arrow + 4);
     const std::string said = line.substr(c + 2, arrow - c - 2);
+    if (word == "general") {  //general: WORD => WORDS: what one of its origins mostly means has WORDS
+      std::string all;
+      bool ok = false;
+      for (const std::string& l : tai.Related(said)) { all += Sep(all, " | ") + l; ok |= l.contains("* ") && l.contains(want); }
+      t.Check(ok, "senses: " + line, all);
+      continue;
+    }
     const bool open = word.starts_with("open "), miss = want.starts_with("? ");
     if (open) { word = word.substr(5); }
     if (miss) { want = want.substr(2); }
@@ -2653,6 +2660,11 @@ int main(int argc, char** argv) {
       tai.curious = true;
       for (const std::string& l : tai.Meanings(argv[++i])) { std::cout << l << "\n"; }
       if (i + 1 == argc) { return 0; }
+    }
+    else if (a == "-related" && i + 1 < argc) {  //-related WORD: its meanings, each under the one it springs from; * what an origin's others are turns of
+      const std::vector<std::string> ls = tai.Related(argv[++i]);
+      for (const std::string& l : ls) { std::cout << l << "\n"; }
+      if (ls.empty()) { std::cout << tai.err << "\n"; }
     }
     else if (a == "-takes" && i + 1 < argc) {  //-takes VERB: what it's done to and by, as its page says
       const std::vector<std::string> ls = tai.TakesOf(argv[++i]);
