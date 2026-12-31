@@ -2038,6 +2038,17 @@ DONE 2026-12-30 ORDER (Order.h; World.h ORDER; Data/order.txt; ./tai -compare; s
 - PROBLEM: an individual isn't on a line with what's known of its kind: my dog and an elephant are still compared by what's typical (MEASURES), apart from what's told
 - [x] how many years older is Ann than Sue? tall, long and short are a line apart from big and small; what's usual of a kind joins in where nothing told settles it
 
+DONE 2026-12-31 SENSATIONS AND ITS OWN SENSES (World.h SENSATIONS; Data/parts.txt, Data/feel.txt; ./tai -felt; stage 7, the last before speech stage 2)
+- [x] what someone feels, where, and whether it hurts: from what touched what and what that was like then; why; healed, or dead, it doesn't
+- [x] which sense tells of a quality and which hurt: plain sentences, or told in conversation, of words not known too (blick things hurt)
+- [x] how did the stove feel, the lemon taste, the bell sound; what hurts, where, what hurt him; what do people taste with; can a stone feel pain
+- [x] pain is sad (EMOTIONS); is John sad? by what last happened to him
+- [x] its own: it hears and talks, and can't see, walk or hold a cup, having no eyes, legs or hands; no pain, not tired
+- [x] cold things, not saying which, aren't blunt ones (Parser.h AdjGoes)
+- PROBLEM: how much something hurts and for how long isn't judged: a pain lasts till it's healed
+- PROBLEM: what's between isn't thought of: gloves, a cup that keeps the heat in
+- PROBLEM: falling isn't known to hurt
+
 DONE 2026-12-31 A BROKEN LEG, WHAT A HORSE IS, MORE PARTS (Parser.h Attributive, Hoisted; Speak.h AttributeSaid; TAI.h LimitByBody, Named1; World.h Mended)
 - [x] a participle or -ing form before a noun: a broken leg is a leg that is broken, the sleeping dog, the fallen tree; one term with the relative clause, said the short way
 - [x] has he a leg that is broken, a dog that bit John: what one has is judged by the clause too; asleep while sleeping

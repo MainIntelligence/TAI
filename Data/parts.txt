@@ -5,6 +5,7 @@ Most animals have two eyes.
 Most animals have two ears.
 Most animals have a mouth.
 Most animals have a head.
+Most animals have skin.
 Most animals have a heart.
 Most animals have a nose.
 Most animals have a tail.
@@ -64,9 +65,13 @@ A leg is for walking.
 A leg is for running.
 A wing is for flying.
 A hand is for holding.
+A tongue is for tasting.
+A nose is for smelling.
 //What a doing needs: an eye, one will do; legs, all of them
 Seeing needs an eye.
 Hearing needs an ear.
+Tasting needs a tongue.
+Smelling needs a nose.
 Eating needs a mouth.
 Drinking needs a mouth.
 Biting needs teeth.
@@ -87,3 +92,20 @@ Asleep animals can not walk.
 Asleep animals can not run.
 Asleep animals can not eat.
 Dead animals can not live.
+//Which sense tells of a quality (World.h SENSATIONS)
+Hot things are felt.
+Cold things are felt.
+Wet things are felt.
+Dry things are felt.
+Sharp things are felt.
+Soft things are felt.
+Rough things are felt.
+Smooth things are felt.
+Sour things are tasted.
+Sweet things are tasted.
+Bitter things are tasted.
+Salty things are tasted.
+Loud things are heard.
+//What hurts whoever it touches
+Hot things hurt.
+Sharp things hurt.

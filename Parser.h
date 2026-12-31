@@ -52,6 +52,7 @@ constexpr float SKIP_PEN = 0.5f;     //a verb skipping its object to leave a gap
 constexpr float GERUND_PEN = 0.2f;   //an -ing verb used as a thing (her singing): a verb reading wins a tie (I heard her singing)
 constexpr float TOPIC_PEN = 1.5f;    //a noun phrase moved before its statement (that book I read): less than a lone
                                      //noun phrase (REDUCED_PEN + FRAG_PEN), so a whole input reads as a statement
+constexpr float TOPIC_GUESS_PEN = 2.0f;  //on top of it, a word not known, that may only have its capital from starting the sentence (Blick things hurt)
 constexpr float CROSS_PEN = 0.5f;    //on top of COMPOSE_PEN: a subject gap inside a sentence (say _ ate it)
 constexpr float GAP_PEN = 2.0f;   //per missing argument filled with the placeholder _ (I loves => love(I, _))
 constexpr float ALONE_PEN = 6.0f; //on top of it: the, a, my, every with no noun after it. Those that may (some, his) are pronouns too
@@ -216,6 +217,7 @@ struct Parser {
     std::string err;
     uint32_t k = Numeric(subj) ? tree.Find("number@thing", err) : a ? tree.senses[a].node : 0;
     if (!k || (!IsNoun(k) && !tree.PropOf(k, "describes"))) { return 0; }  //I, he: either
+    if (k == CORE(thing) && CORE(physical_thing)) { k = CORE(physical_thing); }  //cold things, not saying of what kind: not what only people can be (blunt)
     float best = 0;
     for (uint32_t o : s->second) { if (o != adj && tree.senses[o].live && tree.senses[o].lang == tree.senses[adj].lang && IsAdjective(tree.senses[o].node)) { best = std::max(best, AdjGoes(o, k).first); } }
     const auto [mine, t] = AdjGoes(adj, k);
@@ -229,6 +231,7 @@ struct Parser {
     auto g = tree.GoesAt(n, 0, k);
     int can = tree.Applies(n, k);
     if (TypeTree::Tie t; can == 0 && tree.Through(k, n, 0, t)) { g = tree.GoesAt(n, 0, t.what); can = 1; }  //a cold night: its air
+    if (const uint32_t of = can == -1 ? tree.SaidOf(n) : 0; of && tree.Is(of, k)) { can = 0; }  //k is broader than all it's said of: cold things, not saying which, isn't what only animals can be (blunt)
     if (can == 1) { g.first = std::max(g.first, 1.0f); }
     if (can == 0) { g.first = 0; g.second = std::max(g.second, SETTLED_T); }  //known, however little was heard of it (warm tears: not someone's warmth)
     return g;
@@ -830,7 +833,7 @@ struct Parser {
     {
       const Item &n = dirs.pre ? r : l, &g = dirs.pre ? l : r;
       if (n.cat == CAT_NP && g.cat == CAT_SGAP) {
-        Put(out, false, Made(CAT_S, Norm(MkApp(g.term, {n.term})), sc - TOPIC_PEN, g.head, l.term, r.term));
+        Put(out, false, Made(CAT_S, Norm(MkApp(g.term, {n.term})), sc - TOPIC_PEN - (IsNameSym(n.term) && !NameSex(n.term) ? TOPIC_GUESS_PEN : 0), g.head, l.term, r.term));
       }
     }
   }

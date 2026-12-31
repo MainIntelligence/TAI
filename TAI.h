@@ -9347,7 +9347,10 @@ struct Tai {
       for (const Fact& f : world.facts) {
         uint32_t v = 0, q = 0, noun = 0;
         if (const World::Need1 d = f.generic ? World::Need1() : world.NeedTold(f.term, v); d.noun && World::NodeOf(v) && World::NodeOf(d.noun)) { put(World::NodeOf(v), d.every ? "every" : "needs", World::NodeOf(d.noun)); got = true; }
-        else if (world.StopTold(f.term, q, noun, v) && World::NodeOf(v)) { put(q, "stops", World::NodeOf(v)); got = true; }
+        else if (uint32_t of = 0, s = 0; f.generic && world.SensedTold(f.term, of, s) && World::NodeOf(of)) {  //hot things hurt, sour things are tasted (SENSATIONS)
+          if (s) { put(World::NodeOf(of), "sensed", s); } else { kept.nodes[World::NodeOf(of)].props["hurts"]; }
+          got = true;
+        } else if (world.StopTold(f.term, q, noun, v) && World::NodeOf(v)) { put(q, "stops", World::NodeOf(v)); got = true; }
       }
       tree = before;
       if (got) { n++; } else { skipped += Sep(skipped, "; ") + l; }
@@ -9383,6 +9386,21 @@ struct Tai {
     if (c.is == 2) { out = "not known"; }
     std::vector<bool> said(world.ents.size(), true);
     for (uint32_t w : c.why) { out += (out.find(':') == std::string::npos ? ": " : "; ") + SayTerm(world.Speakable(w, said)); }
+    return out;
+  }
+  //What who feels, as told of so far, each with where and what says so: hot, hand, hurts: John touched the stove; the stove was hot
+  std::vector<std::string> Sensations(const std::string& who) {
+    const uint32_t x = Called1(who), id = World::RefId(x);
+    std::vector<std::string> out;
+    if (!id) { Fail(false, "I don't know of " + who); return out; }
+    for (const World::Sensation& s : world.Sensed(id)) {
+      std::vector<bool> said(world.ents.size(), true);
+      std::string l = s.q ? SayTerm(s.q) : "";
+      if (s.part) { l += Sep(l, ", ") + SayTerm(s.part); }
+      if (s.hurts) { l += Sep(l, ", ") + std::string("hurts"); }
+      for (size_t i = 0; i < s.why.size(); i++) { l += (i ? "; " : ": ") + SayTerm(world.Speakable(s.why[i], said)); }
+      out.push_back(l);
+    }
     return out;
   }
   //Whether what's in such a relation carries on, and goes both ways, as likely as it's learned: friend 0.33 0.75 (-1: not met)

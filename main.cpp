@@ -280,9 +280,9 @@ inline void RunAnswerTests(const std::string& dir, const std::string& file, Tai&
   if (yet) { std::cout << file << ": " << yet << " not right yet\n"; }
 }
 //Bodies (World.h BODY), as it is in use: words not known looked up, in the starter only
-void RunBodyTests(const std::string& dir, Tai& tai, Tally& t) {
+void RunBodyTests(const std::string& dir, Tai& tai, Tally& t, const std::string& file = "body.txt") {
   const bool was[] = {std::exchange(tai.noNetwork, true), std::exchange(tai.curious, true), std::exchange(tai.starter, true)};
-  RunAnswerTests(dir, "body.txt", tai, t);
+  RunAnswerTests(dir, file, tai, t);
   tai.noNetwork = was[0], tai.curious = was[1], tai.starter = was[2];
 }
 void RunSenseTests(const std::string& dir, Tai& tai, Tally& t) {
@@ -2800,6 +2800,11 @@ int main(int argc, char** argv) {
       std::cout << tai.Can(argv[i + 1], argv[i + 2]) << "\n";
       return 0;
     }
+    else if (a == "-felt" && i + 2 < argc) {  //-felt John "John touched the hot stove."
+      tai.Reply(argv[i + 2]);
+      for (const std::string& l : tai.Sensations(argv[i + 1])) { std::cout << l << "\n"; }
+      return 0;
+    }
     else if (a == "-relations" && i + 1 < argc) {  //-relations "Ann is an ancestor of Tom. ...": how each goes, as far as it's learned
       tai.Reply(argv[i + 1]);
       for (const std::string& l : tai.Relations()) { std::cout << l << "\n"; }
@@ -3160,6 +3165,7 @@ int main(int argc, char** argv) {
       {"sense", [&]() { RunSenseTests(dir, tai, t); }},
       {"order", [&]() { RunAnswerTests(dir, "order.txt", tai, t); RunAnswerTests(dir, "amounts.txt", tai, t); RunAnswerTests(dir, "lengths.txt", tai, t); RunAnswerTests(dir, "scene.txt", tai, t); RunAnswerTests(dir, "sizes.txt", tai, t); RunAnswerTests(dir, "sides.txt", tai, t); }},
       {"body", [&]() { RunBodyTests(dir, tai, t); }},
+      {"feel", [&]() { RunBodyTests(dir, tai, t, "feel.txt"); }},  //sensations (World.h SENSATIONS)
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
       {"interrupt", [&]() { RunInterruptTests(tai, t); }},
       {"net", [&]() { RunNetTests(dir, tai, t); }}};
