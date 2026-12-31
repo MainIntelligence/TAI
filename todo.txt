@@ -2043,9 +2043,9 @@ DONE 2026-12-30 THE SKETCH (World.h THE SKETCH; Data/scene.txt; ./tai -sketch; s
 - [x] near, far and touching both ways round; what a word asks for is the dictionary's asks
 - [x] what's on or in something goes along with it; where is the cup? on the table in the garden
 - [x] the table taken away, the cup probably fell
-- PROBLEM: how near is near isn't measured (near a cup, near a city); nothing follows from near and near
-- PROBLEM: only of how things are now, or were when all was told; what someone thinks is above what isn't sketched
-- PROBLEM: carried in the hands isn't on or in anything: what someone holds doesn't go along with them
+- [x] how near is near goes by the size of what it's near, on a scale of powers of ten, and is learned (2026-12-30)
+- [x] what's carried goes along; what someone thinks is above what; what was above before it moved
+- PROBLEM: near something whose kind has no size known isn't judged by how far it is (sizes aren't learned from pages yet)
 - PROBLEM: what's bigger than what it's said to be in isn't doubted by the sketch, only odd (ACCOUNTS)
 
 DONE 2026-12-30 LENGTHS (World.h LENGTHS; Data/lengths.txt; ./tai -length; stage 3)
