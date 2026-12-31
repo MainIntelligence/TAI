@@ -1731,6 +1731,7 @@ struct World {
     std::string hn = Name(h);
     Amount q;
     if (Context::Quantity(t, q)) { return t; }  //two hours: an amount
+    if (uint32_t noun = 0, y = 0; Arity(t) == 1) { if (bool low = false; MoreThings(t, noun, y, low)) { return t; } }  //more apples: how many, none in particular (AMOUNTS)
     if (Arity(t) == 1 && (BranchNodeOf(h) == CORE(determiner) || IsNumeral(h))) { 
       struct At { uint32_t& v; int& s; uint32_t v0; int s0; ~At() { v = v0; s = s0; } } at{atVerb, atSlot, atVerb, atSlot};
       atVerb = verb;
@@ -10443,6 +10444,295 @@ struct World {
     return MkApp(W(CORE(because)), {neg ? Negated(as) : as, ps.size() == 1 ? ps[0] : MkApp(W(CORE(and_)), ps)});
   }
 
+  /******************** AMOUNTS ***********************/
+  /* How many there are now: what was told there to be (Ann has five apples, there are three pigs, six dogs were in the garden), and each event
+     since that took from it or added to it. Worked out from the facts when asked, as a range lo..hi (some of five: fewer than five).
+       What does so is the dictionary's: parts and gains (who has it now: HOLDING), removes (eating, killing, breaking: there's one less, or of its
+     doer, removes subject: dying), adds (finding: its doer likely has one more); and leaving a place, or going away or out of it.
+     Two amounts are put on a line (ORDER), so who has more follows through others too */
+  struct Level {
+    bool told = false, changed = false;
+    double lo = 0, hi = 0;
+    std::vector<uint32_t> why;  //the facts it's from
+    bool Exact() const { return told && lo == hi; }
+    void Add(double a, double b, uint32_t by) { lo += a; hi += b; told = true; AddNew(why, by); }
+    void Take(double a, double b, uint32_t by) { lo = std::max(0.0, lo - b); hi = std::max(0.0, hi - a); changed = true; AddNew(why, by); }
+  };
+  //Whose, or where, what's counted is; neither: all there are
+  struct Among1 { uint32_t noun = 0, who = 0, place = 0; std::vector<uint32_t> ids; };
+  Among1 Counted(uint32_t noun, uint32_t who = 0, uint32_t place = 0) const { return {noun, who, place, OnesLike(noun)}; }
+  static uint32_t MoreOf(uint32_t adj) { return MkApp(MkTag("COMPARATIVE"), {adj}); }
+  //How many x is of those counted: @5 (two apples), of(two, @4), 4(PLURAL(leg)). false if it's none of them
+  bool HowManyOf(const Among1& g, uint32_t x, double& lo, double& hi) const {
+    if (IsApp(x, 2) && NodeOf(Head(x)) == CORE(of) && IsIn(RefId(Arg(x, 2)), g.ids)) { lo = hi = CountOf(Arg(x, 1)); if (!lo) { lo = 1; hi = order::FAR; } return true; }
+    if (const uint32_t id = RefId(x)) {
+      if (!IsIn(id, g.ids)) { return false; }
+      const Entity& e = ents[id];
+      const int n = e.count ? e.count : !e.plural ? 1 : e.folded;  //eight sheep: said as one is
+      lo = n ? n : 1;
+      hi = n ? n : order::FAR;
+      return true;
+    }
+    if (!IsApp(x, 1) || !CountOf(Head(x)) || !SameNamed(x, g.noun)) { return false; }
+    lo = hi = CountOf(Head(x));
+    return true;
+  }
+  //Who x is told to have of them: PRESENT(having(@3, @4)) => @3, and what (g: @4)
+  static uint32_t HasSome(uint32_t c, uint32_t& what) {
+    if (!IsApp(c, 2) || NodeOf(Head(c)) != CORE(having) || !RefId(Arg(c, 1))) { return 0; }
+    what = Arg(c, 2);
+    return RefId(Arg(c, 1));
+  }
+  //What there's told to be, and where: existing(in(@3, @4)), being(@3, in(@4)) => @3, 4
+  static uint32_t IsThere(uint32_t c, uint32_t& place) {
+    place = 0;
+    uint32_t x = IsApp(c, 1) && NodeOf(Head(c)) == CORE(existing) ? Arg(c, 1) : 0;
+    if (IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) && IsApp(Arg(c, 2), 1) && PlaceOf(Arg(c, 2))) { place = RefId(Arg(Arg(c, 2), 1)); return Arg(c, 1); }
+    if (x && IsApp(x, 2) && PlaceOf(MkApp(Head(x), {Arg(x, 2)}))) { place = RefId(Arg(x, 2)); return Arg(x, 1); }
+    return x;
+  }
+  static bool Goes(uint32_t v) { return tree.Is(v, CORE(going)) || tree.Is(v, CORE(leaving)); }
+  Level LevelOf(const Among1& g) const {
+    std::vector<uint32_t> at;
+    for (uint32_t i = 0; i < facts.size(); i++) { if (!facts[i].generic && facts[i].line == line && facts[i].hedge <= 0 && facts[i].sure.Believed()) { at.push_back(i); } }
+    std::ranges::stable_sort(at, {}, [&](uint32_t i) { return facts[i].when; });
+    Level l;
+    std::set<uint32_t> owners, whole, gone;  //who has any; those told to be there; those already taken
+    bool there = false, fresh = false;       //are there some, no one's?; was what's there told since it last changed?
+    for (uint32_t i : at) {
+      const Fact& f = facts[i];
+      if (Ahead(f.term) || HeadIs(f.term, "QUESTION")) { continue; }
+      bool neg = false, near = false;
+      const uint32_t ev = Event(f.term, neg, near), c = VerbClause(ev);
+      if (neg || near || !c) { continue; }
+      double lo = 0, hi = 0;
+      uint32_t what = 0, place = 0;
+      const auto told = [&](uint32_t x, bool here) {
+        if (!here || !HowManyOf(g, x, lo, hi) || (!f.Heard() && RefId(x)) || (RefId(x) && whole.contains(RefId(x)) && !l.changed)) { return; }
+        if (l.changed && !fresh) { const bool ch = l.changed; l = Level(); l.changed = ch; }  //counted again since
+        l.Add(lo, hi, f.term);
+        fresh = true;
+        if (RefId(x)) { whole.insert(RefId(x)); }
+      };
+      if (const uint32_t o = HasSome(c, what)) {
+        if (!HowManyOf(g, what, lo, hi)) { continue; }
+        if (f.Heard() || !RefId(what)) { owners.insert(o); }  //not who's only concluded to
+        told(what, g.who ? o == g.who : !g.place && !there);
+        continue;
+      }
+      if (const uint32_t x = IsThere(ev, place)) {
+        if (HowManyOf(g, x, lo, hi)) { told(x, g.place ? place == g.place : !g.who); there = true; }
+        continue;
+      }
+      if (!f.Heard()) { continue; }
+      const uint32_t v = NodeOf(Head(c)), doer = RefId(Arg(c, 1)), x = Arity(c) >= 2 ? Arg(c, 2) : 0;
+      const uint32_t to = Arity(c) >= 3 && IsApp(Arg(c, 3), 1) ? RefId(Arg(Arg(c, 3), 1)) : 0;
+      const Prop* ends = tree.PropOf(v, "removes");
+      const bool parts = tree.Flag(v, "parts"), gains = tree.Flag(v, "gains"), adds = tree.Flag(v, "adds");
+      const auto change = [&](uint32_t y, int by) {
+        if (!by || !HowManyOf(g, y, lo, hi)) { return; }
+        const uint32_t id = RefId(y);
+        if (by > 0) { l.Add(lo, hi, f.term); l.changed = true; fresh = false; return; }
+        if (!l.told || (id && gone.contains(id))) { return; }
+        if (id && whole.contains(id)) { lo = hi = order::FAR; }  //the wolf ate the pigs: all of them
+        else if (id) { gone.insert(id); }
+        l.Take(lo, hi, f.term);
+        fresh = false;
+      };
+      if (ends && ends->Has("subject")) { change(Arg(c, 1), -1); continue; }
+      if (Goes(v)) {  //three birds flew away; two dogs left the garden
+        const bool left = Named(ev, "away") || Named(ev, "out") || (v == CORE(leaving) && (!x || !g.place || RefId(x) == g.place));
+        change(Arg(c, 1), left && !g.who ? -1 : 0);
+        continue;
+      }
+      if (!x || !(ends || parts || gains || adds)) { continue; }
+      const bool only = owners.size() == 1 && owners.contains(g.who);  //whose they'd be, when it isn't said
+      const bool takes = g.who ? (doer == g.who ? ends || parts : (ends || gains) && only) : ends || (!there && ((parts && owners.contains(doer) && !owners.contains(to)) || (gains && !owners.contains(doer))));
+      const bool gives = g.who && ((parts && to == g.who) || ((gains || (adds && l.told)) && doer == g.who));
+      change(x, takes ? -1 : gives ? 1 : 0);
+    }
+    return l;
+  }
+  std::string LevelStr(uint32_t noun, uint32_t who) {
+    const Level l = LevelOf(Counted(noun, who));
+    if (!l.told) { return ""; }
+    std::string out = Num(l.lo) + (l.lo == l.hi ? "" : ".." + (l.hi < order::FAR ? Num(l.hi) : "")) + ":";
+    std::vector<bool> said(ents.size(), true);
+    for (uint32_t id = FIRST_THING; id < ents.size(); id++) { said[id] = ents[id].count < 2; }
+    for (uint32_t w : l.why) {
+      Speaker sp;
+      bool ok;
+      out += " " + sp.Say(Speakable(w, said), ok);
+    }
+    return out;
+  }
+  //l of a noun, as said: three(PLURAL(apple)), no(PLURAL(apple)); some of five: fewer than five. 0: can't be said
+  uint32_t SayLevel(const Level& l, uint32_t noun) const {
+    noun = Named1(noun);
+    const bool alike = std::ranges::any_of(OnesLike(noun), [&](uint32_t id) { return ents[id].count > 1 && !ents[id].plural; });  //eight sheep
+    const auto some = [&](uint32_t n, bool one) { return MkApp(n, {one || alike ? noun : MkApp(MkTag("PLURAL"), {noun})}); };
+    if (l.hi == 0) { return some(W(CORE(no_determiner)), false); }
+    if (l.lo == l.hi) { return some(MkTag(std::to_string((int)l.lo)), l.lo == 1); }
+    return l.lo == 0 && l.hi < order::FAR ? some(MkApp(W(CORE(than)), {MoreOf(W(CORE(few))), MkTag(std::to_string((int)l.hi + 1))}), false) : 0;
+  }
+  //More apples (more: than y): COMPARATIVE(many)(PLURAL(apple)), than(COMPARATIVE(many)(PLURAL(apple)), Tom). low: fewer
+  static bool MoreThings(uint32_t p, uint32_t& noun, uint32_t& y, bool& low, int* by = nullptr) {
+    y = 0;
+    if (IsApp(p, 2) && NodeOf(Head(p)) == CORE(than)) { y = Arg(p, 2); p = Arg(p, 1); }
+    if (const int n = IsApp(p, 1) && IsApp(Arg(p, 1), 1) ? CountOf(Head(p)) : 0; n && HeadIs(Head(Arg(p, 1)), "COMPARATIVE")) { if (by) { *by = n; } p = Arg(p, 1); }  //three more apples
+    if (!IsApp(p, 1) || !HeadIs(Head(p), "COMPARATIVE") || !IsApp(Head(p), 1)) { return false; }
+    const uint32_t a = NodeOf(Arg(Head(p), 1));
+    low = a == CORE(few);
+    noun = Arg(p, 1);
+    return a == CORE(many) || low;
+  }
+  //Who has how many, all on one line. A way's reason is a number in from: the facts it goes by
+  order::Line AmountLine(uint32_t noun, std::vector<std::vector<uint32_t>>& from) const {
+    order::Line l;
+    from.assign(1, {});
+    const auto by = [&](const std::vector<uint32_t>& w) { from.push_back(w); return (uint32_t)from.size() - 1; };
+    std::set<uint32_t> owners;
+    const Among1 all = Counted(noun);
+    for (const Fact& f : facts) {
+      if (f.generic || f.line != line || !f.sure.Believed() || Ahead(f.term)) { continue; }
+      bool neg = false, near = false, low = false;
+      const uint32_t c = VerbClause(Event(f.term, neg, near));
+      uint32_t what = 0, n = 0, y = 0;
+      double lo, hi;
+      int more = 0;
+      if (neg || near || !c) { continue; }
+      const uint32_t o = HasSome(c, what);
+      if (o && MoreThings(what, n, y, low, &more) && RefId(y) && SameNamed(n, noun)) {
+        const uint32_t a = low ? Ref(o) : y, b = low ? y : Ref(o);
+        if (more) { l.Add(a, b, more, more, by({f.term})); } else { l.More(a, b, by({f.term})); }
+      }
+      else if (o && HowManyOf(all, what, lo, hi)) { owners.insert(o); }
+      else if (!o && Arity(c) >= 2 && HowManyOf(all, Arg(c, 2), lo, hi)) {  //gave two apples to Tom
+        if (RefId(Arg(c, 1))) { owners.insert(RefId(Arg(c, 1))); }
+        if (Arity(c) >= 3 && IsApp(Arg(c, 3), 1) && RefId(Arg(Arg(c, 3), 1))) { owners.insert(RefId(Arg(Arg(c, 3), 1))); }
+      }
+    }
+    for (uint32_t o : owners) {
+      if (const Level v = LevelOf(Counted(noun, o)); v.told) { l.Add(0, Ref(o), v.lo, v.hi, by(v.why)); }
+    }
+    return l;
+  }
+  /* What's usual of a noun for one like who: dogs have four legs. 0: nothing says. Of those over it, the nearest told */
+  double UsualOf(uint32_t who, uint32_t noun) const {
+    const uint32_t k = who && who < ents.size() ? KindFor(who) : 0;
+    double n = 0;
+    uint32_t best = 0;
+    for (const Fact& f : facts) {
+      bool neg = false;
+      const uint32_t c = f.generic && f.sure.Believed() ? Untensed(f.term, neg) : 0, x = c && !neg && IsApp(c, 2) && NodeOf(Head(c)) == CORE(having) ? NodeOf(KindWord(Core(Arg(c, 1)))) : 0;
+      const uint32_t w = x ? Arg(c, 2) : 0;
+      if (!k || !w || !tree.Is(k, x) || !IsApp(w, 1) || !CountOf(Head(w)) || !SameNamed(w, noun) || (best && !tree.Is(x, best))) { continue; }
+      n = CountOf(Head(w));
+      best = x;
+    }
+    return n;
+  }
+  /* How many pigs are left? how many apples does Ann have? who has more? does Tom have more apples than Ann? does Bill have eight eggs?
+     (t: as asked, unresolved.) 0: it isn't of an amount, or nothing's told that it goes by but what's simply so */
+  uint32_t AmountQ(uint32_t t) {
+    bool neg = false;
+    const uint32_t raw = Positive(t, neg), in = HeadIs(raw, "PRESENT") && Arity(raw) == 1 ? Arg(raw, 1) : 0;
+    uint32_t c = HeadIs(in, "PERFECT") && Arity(in) == 1 ? Arg(in, 1) : in;
+    if (!IsApp(c)) { return 0; }
+    if (NodeOf(Head(c)) == CORE(leaving) && Arity(c) == 2 && Name(Arg(c, 1)) != "_") { c = MkApp(W(CORE(having)), {Arg(c, 1), Arg(c, 2)}); }  //how many does Ann have left?
+    const uint32_t v = NodeOf(Head(c));
+    std::vector<bool> said(ents.size(), true);
+    const auto met = [&](uint32_t x) { asking = true; const uint32_t r = Resolve(x); asking = false; return r; };
+    if (v == CORE(having) && Arity(c) == 2) { return HasQ(c, neg, met(Arg(c, 1))); }
+    const uint32_t wh = AsksFor(c);
+    if (!wh || !Counting(wh)) { return 0; }
+    uint32_t place = 0;
+    if (v == CORE(leaving) && Arity(c) == 2 && Arg(c, 2) == wh) {}  //are left
+    else if (IsThere(c, place) == wh && IsApp(Arg(c, 2), 1)) { place = RefId(met(Arg(Arg(c, 2), 1))); if (!place) { return 0; } }
+    else { return 0; }
+    const Level l = LevelOf(Counted(Arg(wh, 1), 0, place));
+    const uint32_t n = l.told && (l.changed || !place) ? SayLevel(l, Arg(wh, 1)) : 0;
+    return n ? Speakable(Present(Swapped(c, wh, n)), said) : l.told && l.changed ? DontKnow() : 0;
+  }
+  uint32_t HasQ(uint32_t c, bool neg, uint32_t who) {
+    const uint32_t what = Arg(c, 2);
+    std::vector<bool> said(ents.size(), true);
+    const auto has = [&](uint32_t x, uint32_t y) { return Present(MkApp(Head(c), {x, y})); };
+    uint32_t noun = 0, y = 0;
+    bool low = false;
+    //how many more apples does Ann have than Tom?
+    const uint32_t gap = IsApp(what, 2) && NodeOf(Head(what)) == CORE(than) && Counting(Arg(what, 1)) ? Arg(Arg(what, 1), 1) : 0;
+    if (const uint32_t more = gap ? MkApp(Head(what), {gap, Arg(what, 2)}) : what; MoreThings(more, noun, y, low)) {
+      std::vector<std::vector<uint32_t>> from;
+      const order::Line l = AmountLine(noun, from);
+      asking = true;
+      if (y) { y = Resolve(y); }
+      asking = false;
+      if (!y && NodeOf(who) == CORE(who)) {  //who has more?
+        std::vector<uint32_t> may;
+        for (const auto& [p, w] : l.ways) { if (p) { may.push_back(p); } }
+        if (may.size() != 2) { return 0; }
+        for (int i = 0; i < 2; i++) { if (Beyond(l, may[i], may[1 - i], low)) { return Speakable(has(may[i], what), said); } }
+        return DontKnow();
+      }
+      if (!RefId(who) || !RefId(y) || (!l.Has(who) && !l.Has(y))) { return 0; }
+      const order::Span s = l.Between(y, who);
+      const uint32_t is = has(who, MkApp(W(CORE(than)), {gap ? gap : Arg(what, 1), y}));
+      if (!gap) { return !s.Known() || (!s.More() && !s.Less() && !s.Same() && !(low ? s.NotLess() : s.NotMore())) ? DontKnow() : YesOrNo(low ? s.Less() : s.More(), neg, Speakable(is, said)); }
+      if (!s.Exact()) { return DontKnow(); }
+      const double by = s.Hi();
+      const uint32_t adj = by == 0 ? 0 : MoreOf(W((by > 0) != low ? CORE(many) : CORE(few)));  //none more: fewer, or as many
+      if (!adj) { return SayNo(Speakable(Denied(is), said)); }
+      return Speakable(has(who, MkApp(W(CORE(than)), {MkApp(MkTag(std::to_string((int)std::abs(by))), {MkApp(adj, {Arg(gap, 1)})}), y})), said);
+    }
+    if (!RefId(who) || !IsApp(what, 1)) { return 0; }
+    const uint32_t n = NodeOf(Head(what));
+    Level l = LevelOf(Counted(Arg(what, 1), RefId(who)));
+    if (!l.told) {  //three more than Ann, who has five
+      std::vector<std::vector<uint32_t>> from;
+      const order::Line line1 = AmountLine(Arg(what, 1), from);
+      const order::Span s = line1.Has(who) ? line1.Between(0, who) : order::Span{};
+      if (s.lo.Known() && (s.lo.by < 0 || s.lo.under)) {  //counted by ones: more than five is six at least
+        l.told = l.changed = true;
+        l.lo = -s.lo.by + s.lo.under;
+        l.hi = s.hi.Known() ? s.hi.by - s.hi.under : order::FAR;
+      }
+    }
+    if (Counting(what)) {
+      const uint32_t a = l.told && (l.changed || !RefId(OnlyRef(l))) ? SayLevel(l, Arg(what, 1)) : 0;
+      return a ? Speakable(has(who, a), said) : 0;
+    }
+    if (!l.told) { return 0; }
+    const uint32_t is = has(who, what);
+    if (n == CORE(few) || n == CORE(many)) {  //by what's usual for whoever has them: a dog with two legs
+      const double usual = UsualOf(RefId(who), Arg(what, 1));
+      if (!usual || !l.Exact()) { return 0; }
+      if (l.lo == usual) { return SayNo(Speakable(Denied(is), said)); }
+      return YesOrNo((l.lo < usual) == (n == CORE(few)), neg, Speakable(is, said));
+    }
+    const int k = CountOf(Head(what));  //does Bill have eight eggs?
+    if (!k || !l.changed || NodeOf(Head(what)) == CORE(a)) { return 0; }  //a dog: any, not how many
+    return l.Exact() || l.hi < k || l.lo > k ? YesOrNo(l.lo <= k && k <= l.hi, neg, Speakable(is, said)) : DontKnow();
+  }
+  //The one group a level is simply the count of, as told (@4 of PRESENT(having(@3, @4))), 0 if more went into it
+  static uint32_t OnlyRef(const Level& l) { const uint32_t c = l.why.size() == 1 && IsApp(l.why[0], 1) ? Arg(l.why[0], 1) : 0; return IsApp(c, 2) ? Arg(c, 2) : 0; }
+  //Why does Ann have three apples? She had five and ate two. pos: as resolved to ask; t: as said
+  uint32_t WhyAmount(uint32_t t) {
+    const uint32_t c = HeadIs(t, "PRESENT") && Arity(t) == 1 ? Arg(t, 1) : 0;
+    if (!IsApp(c, 2) || !IsApp(Arg(c, 2), 1) || !CountOf(Head(Arg(c, 2)))) { return 0; }
+    asking = true;
+    const uint32_t who = Resolve(Arg(c, 1));
+    asking = false;
+    if (NodeOf(Head(c)) != CORE(having) || !RefId(who)) { return 0; }
+    const Level l = LevelOf(Counted(Arg(Arg(c, 2), 1), RefId(who)));
+    if (!l.changed || !l.Exact() || l.lo != CountOf(Head(Arg(c, 2)))) { return 0; }
+    std::vector<bool> said(ents.size(), true);
+    std::vector<uint32_t> ps;
+    for (uint32_t id = FIRST_THING; id < ents.size(); id++) { said[id] = ents[id].count < 2; }  //five apples, not the apples
+    for (uint32_t w : l.why) { ps.push_back(Speakable(HasSome(Untensed(w), *std::make_unique<uint32_t>()) ? MkApp(MkTag("PAST"), {Untensed(w)}) : w, said)); }  //had five, then
+    return MkApp(W(CORE(because)), {Speakable(Present(MkApp(Head(c), {who, Arg(c, 2)})), said), ps.size() == 1 ? ps[0] : MkApp(W(CORE(and_)), ps)});
+  }
+
   /* How big is Jimmy? Is a dog faster than a cat? (t: PRESENT(being(x, how(big))) or being(x, than(COMPARATIVE(fast),
      y)), unresolved). Measured (MEASURES): the typical value, said with about; the typicals compared. 0: not one */
   uint32_t AnswerScale(uint32_t t, bool neg = false) {
@@ -10776,6 +11066,7 @@ struct World {
       return;
     }
     if ((NodeOf(Head(t))) == CORE(why) && Arity(t) == 1 && HeadIs(Arg(t, 1), "QUESTION")) {  //why does Tweety fly?
+      if (uint32_t r = WhyAmount(Arg(Arg(t, 1), 1))) { replies.push_back({t, r}); return; }  //why does Ann have three apples? (AMOUNTS)
       if (uint32_t r = Why(Arg(Arg(t, 1), 1))) { replies.push_back({t, r}); }
       return;
     }
@@ -10919,6 +11210,7 @@ struct World {
     if (Reply(t, WhichKinds(t))) { return true; }  //which languages use indentation? (WHICH KINDS)
     if (Reply(t, MattersQ(t))) { return true; }  //who was the most important? (WHAT MATTERS)
     if (Reply(t, EventQ(t))) { return true; }  //who did the attack? how many times did John run? (EVENTS)
+    if (Reply(t, HeadIs(t, "QUESTION") && Arity(t) == 1 ? AmountQ(Arg(t, 1)) : 0)) { return true; }  //how many pigs are left? (AMOUNTS)
     if (const uint32_t p = PlaceAsked(t)) { ReplyOr(t, OfOnes(t)); return p; }  //what is in the box? what's there now (QUESTIONS OF ONES)
     if (Reply(t, Story(t))) { return true; }  //which pig saved his brothers? what happened first?
     if (Reply(t, NeedQ(t, true))) { return true; }  //for nothing it knows of

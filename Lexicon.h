@@ -1724,6 +1724,7 @@ struct Lexicon {
       if (!most && tag != "COMPARATIVE") { continue; }
       for (uint32_t s : tree.WordSenses(a.lemma, language)) {
         const auto is = [&](const char* type) { return std::ranges::any_of(tree.senses[s].types, [&](const auto& t) { return wtypes.types[t.first].name == type; }); };
+        if (!most && is("determiner") && (tree.senses[s].node == CORE(many) || tree.senses[s].node == CORE(few))) { AddType(items, "adjective.count", tree.senses[s].sym, a, 1, s); }  //more apples, fewer
         if (is("adjective") && (most || !is("adjective.measure"))) { AddType(items, most ? "adjective.alone" : "adjective.more", tree.senses[s].sym, a, most ? ALONE_W : 1, s); }
       }
     }

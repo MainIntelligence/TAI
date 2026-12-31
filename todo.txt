@@ -2039,3 +2039,12 @@ DONE 2026-12-30 ORDER (Order.h; World.h ORDER; Data/order.txt; ./tai -compare; s
 - PROBLEM: tall, long and big are one line (size): taller is bigger to it
 - PROBLEM: an individual isn't on a line with what's known of its kind: my dog and an elephant are still compared by what's typical (MEASURES), apart from what's told
 - PROBLEM: how many years older is Ann than Sue? isn't read
+
+DONE 2026-12-30 AMOUNTS (World.h AMOUNTS; Data/amounts.txt; ./tai -how-many; stage 2)
+- [x] how many are left, does Ann have, are in the garden: by what took from them or added to them since, as a range (ate some of five: fewer than five)
+- [x] more and fewer: who has more, does Tom have more than Ann (through others too), how many more
+- [x] few and many by what's usual of the kind, when it's been told: a dog with two legs has few
+- [x] better, worse and best are said so (they were gooder, badder)
+- PROBLEM: what's usual isn't known of most kinds yet (a cat's eyes): with stage 6, parts of the body. Till then few is 3 at most, many 10 at least
+- PROBLEM: coming into a place doesn't add to those there
+- PROBLEM: less and more of what isn't counted (more money, less water) isn't read

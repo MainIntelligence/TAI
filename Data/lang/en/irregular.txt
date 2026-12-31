@@ -76,6 +76,8 @@ species: species PLURAL
 
 /******************** ADJECTIVES ***********************/
 better: good COMPARATIVE
+more: many COMPARATIVE
+fewer: few COMPARATIVE
 best: good SUPERLATIVE
 worse: bad COMPARATIVE
 worst: bad SUPERLATIVE

@@ -639,6 +639,14 @@ struct Speaker {
     return best;
   }
 
+  //The form irregular.txt lists for a word with only that tag: good COMPARATIVE => better. "" if none
+  static std::string Tagged1(const std::string& lemma, std::string_view tag) {
+    for (auto& [form, as] : lex.irregular) {
+      if (std::ranges::any_of(as, [&](const Analysis& a) { return a.lemma == lemma && !a.swap && a.tags.size() == 1 && syms.Name(a.tags[0]) == tag; })) { return form; }
+    }
+    return "";
+  }
+
   //A word in a form: love PAST => loved, run ING => running, dog PLURAL => dogs, go S3 => goes
   static std::string Inflect(const std::string& w, Form f) {
     if (f == BASE || w.empty()) { return w; }
@@ -676,6 +684,7 @@ struct Speaker {
 
   //big => bigger, biggest; happy => happier; large => larger
   static std::string Degree(const std::string& w, const std::string& suf) {
+    if (const std::string f = Tagged1(w, suf == "er" ? "COMPARATIVE" : "SUPERLATIVE"); !f.empty()) { return f; }  //better, best, more
     const char* role = suf == "er" ? "more" : "most";
     if (!G(role).empty() && lex.LongAdjective(w)) { return Join({std::string(G(role)), w}); }  //the most beautiful (grammar.txt)
     return lex.Inflect(w, suf == "er" ? "COMPARATIVE" : "SUPERLATIVE");  //morphology.txt

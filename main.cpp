@@ -268,7 +268,7 @@ inline void RunAnswerTests(const std::string& dir, const std::string& file, Tai&
     tai.Reply(line.substr(0, bar));
     std::string got;
     for (const std::string& r : tai.Reply(line.substr(bar + 3, arrow - bar - 3))) { got += Sep(got) + r; }
-    const bool ok = want.starts_with("~") ? got.contains(want.substr(1)) : got.starts_with(want);
+    const bool ok = want.starts_with("~") ? Lower(got).contains(Lower(want.substr(1))) : got.starts_with(want);
     if (miss) { yet += !ok; if (ok) { std::cout << file << ": right now, take its ? off: " << line << "\n"; } continue; }
     t.Check(ok, file + ": " + line, "it says: " + got);
   }
@@ -2587,7 +2587,7 @@ int main(int argc, char** argv) {
     if (a == "-offline") { tai.online = false; continue; }  //nothing asked of the network: only what it was told before
     if (a == "-learn-from" || a == "-take-back" || a == "-entry" || a == "-about" || a == "-ipa") { mind = true; break; }
     if (a == "-pack" || a == "-pack-about" || a == "-starter" || a == "-look-over" || a == "-sent") { mind = nosave = true; break; }  //only what it has: nothing to keep
-    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-compare" || a == "-events" || a == "-wonders" || a == "-matters" || a == "-accounts" || a == "-conjectures" || a == "-will-say") { mind = true; break; }
+    if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-compare" || a == "-how-many" || a == "-events" || a == "-wonders" || a == "-matters" || a == "-accounts" || a == "-conjectures" || a == "-will-say") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
   if ((mind || recall) && !tai.Recall()) { std::cerr << tai.err << "\n"; }
@@ -2630,6 +2630,12 @@ int main(int argc, char** argv) {
     else if (a == "-ones" && i + 1 < argc) {  //-ones "Rex is a brown dog.": everyone and everything it tells of, and what each is (World.h QUESTIONS OF ONES)
       tai.Reply(argv[i + 1]);
       for (uint32_t id : tai.Ones()) { std::cout << tai.OneStr(id) << "\n"; }
+      return 0;
+    }
+    else if (a == "-how-many" && i + 3 < argc) {  //-how-many apple Ann "Ann has five apples. She ate two apples.": how many now, and what says so (who "": all there are; World.h AMOUNTS)
+      tai.Reply(argv[i + 3]);
+      const std::string s = tai.HowMany(argv[i + 1], argv[i + 2]);
+      std::cout << (s.empty() ? tai.err : s) << "\n";
       return 0;
     }
     else if (a == "-compare" && i + 4 < argc) {  //-compare Tom Sue age "Tom is older than Ann. ...": how one stands to the other, and what says so (World.h ORDER)
@@ -3084,7 +3090,7 @@ int main(int argc, char** argv) {
       {"world", [&]() { RunWorldTests(dir, tai, t); }},
       {"sound", [&]() { RunSoundTests(dir, tai, t); }},
       {"sense", [&]() { RunSenseTests(dir, tai, t); }},
-      {"order", [&]() { RunAnswerTests(dir, "order.txt", tai, t); }},
+      {"order", [&]() { RunAnswerTests(dir, "order.txt", tai, t); RunAnswerTests(dir, "amounts.txt", tai, t); }},
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
       {"interrupt", [&]() { RunInterruptTests(tai, t); }},
       {"net", [&]() { RunNetTests(dir, tai, t); }}};

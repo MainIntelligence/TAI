@@ -1,0 +1,61 @@
+/* What takes from a group, or adds to it, and few and many by what's usual (World.h AMOUNTS; stage 2 of the order, scene and body design).
+   TEXT | QUESTION => what the answer begins with (~: has in it; ?: not right yet, only counted). Written before the work */
+
+//tuned on
+There are three pigs. The wolf ate two pigs. | How many pigs are left? => ~one
+There are three pigs. The wolf ate one pig. | How many pigs are left? => ~two
+There are five apples. Ann ate two apples. | How many apples are left? => ~three
+Ann has five apples. Ann ate two apples. | How many apples does Ann have? => ~three
+Ann has five apples. Ann gave two apples to Tom. | How many apples does Ann have? => ~three
+Ann has five apples. Ann gave two apples to Tom. | How many apples does Tom have? => ~two
+Tom has three books. Tom lost one book. | How many books does Tom have? => ~two
+Tom has three books. Tom bought two books. | How many books does Tom have? => ~five
+Ann has four cups. Ann broke one cup. | How many cups are left? => ~three
+There were ten birds in the tree. Three birds flew away. | How many birds are left? => ~seven
+There were six dogs in the garden. Two dogs left the garden. | How many dogs are in the garden? => ~four
+There are three pigs. The wolf ate three pigs. | How many pigs are left? => ~no
+Ann has five apples. Ann ate some apples. | How many apples does Ann have? => ~fewer than five
+Ann has five apples. Tom has three apples. | Who has more apples? => ~Ann
+Ann has five apples. Tom has three apples. | Does Tom have more apples than Ann? => No
+Ann has five apples. Tom has three apples. | How many more apples does Ann have than Tom? => ~two
+Ann has five apples. Ann ate two apples. | Why does Ann have three apples? => ~ate two apples
+Tom has one hundred dollars. Tom spent thirty dollars. | How many dollars does Tom have? => ~70
+The dog has two legs. | Does the dog have few legs? => Yes
+Ann has two fingers. | Does Ann have few fingers? => Yes
+
+//held out
+There are four mice. The cat ate three mice. | How many mice are left? => ~one
+There are nine cookies. Tom ate four cookies. | How many cookies are left? => ~five
+Kate has six pens. Kate gave three pens to Jack. | How many pens does Kate have? => ~three
+Kate has six pens. Kate gave three pens to Jack. | How many pens does Jack have? => ~three
+Jack has two pens. Kate gave three pens to Jack. | How many pens does Jack have? => ~five
+Bill has seven eggs. Bill lost two eggs. | How many eggs does Bill have? => ~five
+Bill has eight eggs. Bill sold five eggs. | How many eggs does Bill have? => ~three
+Sue has two hats. Sue found one hat. | How many hats does Sue have? => ~three
+There were five children in the room. One child went out. | How many children are in the room? => ~four
+There were eight sheep in the field. The wolf killed two sheep. | How many sheep are left? => ~six
+Sue has four coins. A thief stole four coins. | How many coins does Sue have? => ~no
+Kate has six pens. Jack has nine pens. | Who has more pens? => ~Jack
+Kate has six pens. Jack has nine pens. | Does Kate have fewer pens than Jack? => Yes
+Kate has six pens. Jack has nine pens. | How many more pens does Jack have than Kate? => ~three
+Bill has eight eggs. Bill sold some eggs. | Does Bill have eight eggs? => No
+Kate has more pens than Jack. Jack has more pens than Sue. | Does Kate have more pens than Sue? => Yes
+Kate has more pens than Jack. Sue has more pens than Jack. | Does Kate have more pens than Sue? => I do not know
+Bill has eight eggs. Sue ate two apples. | How many eggs does Bill have? => ~eight
+Kate has six pens. Kate wants to give two pens to Jack. | How many pens does Kate have? => ~six
+The cat has one eye. | Does the cat have few eyes? => Yes
+
+//after
+Kate has fewer pens than Jack. | Does Jack have more pens than Kate? => Yes, Jack has more pens than Kate
+There are eight sheep. The wolf killed eight sheep. | How many sheep are left? => No sheep
+Dogs have four legs. Rex is a dog. | How many legs does Rex have? => Rex has four legs
+Dogs have four legs. Rex is a dog. Rex has two legs. | Does Rex have few legs? => Yes
+Dogs have four legs. Rex is a dog. Rex has four legs. | Does Rex have few legs? => No
+Ann has five apples. Tom has three more apples than Ann. | How many apples does Tom have? => ~eight
+Ann has five apples. Tom has more apples than Ann. | Does Tom have six apples? => I do not know
+Ann has five apples. Tom has more apples than Ann. | Does Tom have two apples? => No
+There are three pigs. The wolf ate the pigs. | How many pigs are left? => No pigs are left
+There are five apples. Ann ate two of the apples. | How many apples are left? => Three
+There are three pigs. The wolf did not eat two pigs. | How many pigs are left? => ~three
+Ann has five apples. Ann ate two apples. | How many apples does Ann have left? => Ann has three apples
+Ann has five apples. Ann ate two apples. | Does Ann have five apples? => No

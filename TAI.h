@@ -4725,6 +4725,7 @@ struct Tai {
         x = x / (is.size() - 1) * (1 - CORE_FAR * std::min<size_t>(j, 5));
         if (x > best) { best = x; out[o] = is[j]; }
       }
+      for (size_t i : is) { if (Gist::General(Gist::Words(ms[i].text, false))) { out[o] = i; break; } }  //more generally, any word: it says so itself
     }
     return cores[word] = out;
   }
@@ -9387,22 +9388,38 @@ struct Tai {
     if (!ok) { return ""; }
     return QtyStr(r.lo, r.dim) + ".." + QtyStr(r.typ, r.dim) + ".." + QtyStr(r.hi, r.dim);
   }
+  //Who or what a name, or a kind's word, means: one met called that, else one of that kind, else the kind; 0 if nothing
+  uint32_t Called1(const std::string& w) {
+    for (int id = FIRST_THING; id < world.ents.size(); id++) {
+      std::string nm = world.ents[id].name ? World::Name(world.ents[id].name) : "";
+      Unstar(nm);
+      if (!nm.empty() && Lower(nm) == Lower(w)) { return World::Ref(id); }
+    }
+    for (uint32_t n : InBranch(Lower(w), "noun")) {
+      for (int id = FIRST_THING; id < world.ents.size(); id++) { if (!world.ents[id].name && world.ents[id].Kind() == n) { return World::Ref(id); } }
+      return NodeWord(n);
+    }
+    return 0;
+  }
+  /* How many of a thing there are now, by what was told and what took from them or added to them since (World.h AMOUNTS), and those facts:
+     HowMany("apple", "Ann") => "3: Ann has five apples. Ann ate two apples."; 0..4 when it can't be told closer. "" if nothing says.
+     thing: a word, singular; who: whose, "" for all there are */
+  std::string HowMany(const std::string& thing, const std::string& who = "") {
+    const uint32_t x = who.empty() ? 0 : Called1(who);
+    if (!who.empty() && !World::RefId(x)) { Fail(false, "I don't know of " + who); return ""; }
+    const std::string s = world.LevelStr(NounSaid(thing), World::RefId(x));
+    if (s.empty()) { Fail(false, "nothing says"); }
+    return s;
+  }
+  //A noun as what's said has it: its concept's word, or as it's kept when it isn't known (pig*)
+  uint32_t NounSaid(const std::string& w) {
+    for (uint32_t n : InBranch(Lower(w), "noun")) { return NodeWord(n); }
+    return MkTag(Lower(w) + "*");
+  }
   /* How a stands to b on a line (scale: age, size, ...), by all that was told of them and of others between them (World.h ORDER), and what
      says so: Compare("Tom", "Sue", "age") => "more: Tom is older than Ann. Ann is older than Sue." "" if not known. a, b: names, or kinds */
   std::string Compare(const std::string& a, const std::string& b, const std::string& scale) {
-    const auto who = [&](const std::string& w) -> uint32_t {
-      for (int id = FIRST_THING; id < world.ents.size(); id++) {
-        std::string nm = world.ents[id].name ? World::Name(world.ents[id].name) : "";
-        Unstar(nm);
-        if (!nm.empty() && Lower(nm) == Lower(w)) { return World::Ref(id); }
-      }
-      for (uint32_t n : InBranch(Lower(w), "noun")) {
-        for (int id = FIRST_THING; id < world.ents.size(); id++) { if (!world.ents[id].name && world.ents[id].Kind() == n) { return World::Ref(id); } }
-        return NodeWord(n);
-      }
-      return 0;
-    };
-    const uint32_t x = who(a), y = who(b);
+    const uint32_t x = Called1(a), y = Called1(b);
     if (!x || !y) { Fail(false, "I don't know of " + (x ? b : a)); return ""; }
     const std::string s = world.CompareStr(x, y, scale);
     if (s.empty()) { Fail(false, "nothing says"); }
