@@ -68,3 +68,51 @@ The lamp is above the table. The table is above the rug. Is the lamp above the r
 The cup is on the table. John took the table away. | Is the cup on the table? => ~probably not on the table
 The cup is on the table. The cup fell. | Is the cup on the table? => No
 The cup is on the table. The table is on the rug. | Is the cup above the rug? Why? What is under the cup? => ~the table and the rug
+
+//How near is near (THE SKETCH): written before the work. Tuned on
+The cup is ten centimeters from the plate. | Is the cup near the plate? => Yes
+The cup is fifty meters from the plate. | Is the cup near the plate? => No
+The house is two kilometers from the city. | Is the house near the city? => Yes
+The house is five hundred kilometers from the city. | Is the house near the city? => No
+The cup is near the house. The house is near the city. | Is the cup near the city? => Yes
+The cup is near the plate. The plate is near the bottle. | Is the cup near the bottle? => I do not know
+The cup is two meters from the plate. | How far is the cup from the plate? => ~two meters
+The house is close to the city. | Is the house near the city? => Yes
+The cup is fifty meters from the plate. | Is the cup far from the plate? => Yes
+John is holding the cup. John went to the kitchen. | Where is the cup? => ~the kitchen
+John is holding the cup. John went to the kitchen. | Is the cup in the kitchen? => Yes
+The cup is on the table. John picked up the cup. | Is the cup on the table? => No
+John is holding the cup. | Where is the cup? => ~with John
+John picked up the cup. John went to the kitchen. John put down the cup. John went to the garden. | Where is the cup? => ~the kitchen
+Mary thinks the lamp is above the table. Mary thinks the table is above the rug. | Does Mary think the lamp is above the rug? => Yes
+Mary thinks the lamp is above the table. | Does Mary think the table is above the lamp? => No
+The lamp is above the table. John moved the lamp into the garden. | Was the lamp above the table? => Yes
+//held out
+The car is ten kilometers from the city. | Is the car near the city? => Yes
+The car is ten kilometers from the house. | Is the car near the house? => No
+The bottle is near the car. The car is near the city. | Is the bottle near the city? => Yes
+The apple is five centimeters from the cup. | Is the apple near the cup? => Yes
+The dog is one hundred meters from the box. | Is the dog near the box? => No
+The dog is one hundred meters from the box. | How far is the dog from the box? => ~100 meters
+The town is fifty kilometers from the country. | Is the town near the country? => Yes
+The ball is close to the box. | Is the box close to the ball? => Yes
+Ann is carrying the bag. The key is in the bag. Ann went to the garden. | Where is the key? => ~garden
+Ann is holding the ball. Ann gave the ball to John. John went to the kitchen. | Is the ball in the kitchen? => Yes
+Ann picked up the ball. Ann dropped the ball. Ann went to the garden. | Is the ball in the garden? => ~do not know
+Ann is holding the ball. Ann put the ball in the box. Ann went to the garden. | Where is the ball? => ~in the box
+The cat is on the chair. Ann picked up the cat. Ann went to the garden. | Is the cat on the chair? => No
+John thinks the key is in the bag. John thinks the bag is near the tree. | Does John think the key is near the tree? => Yes
+The cup is on the table. John took the table away. | Was the cup above the table? => Yes
+The box was near the door. Ann moved the box into the garden. | Was the box near the door? => Yes
+//How near people mean is learned; what's with someone; measured both ways
+The cup is near the plate. The cup is three meters from the plate. The key is two meters from the bottle. | Is the key near the bottle? => Yes
+The key is two meters from the bottle. | Is the key near the bottle? => No
+The cup is near the plate. The cup is three meters from the plate. The house is three hundred kilometers from the city. | Is the house near the city? => No
+The cup is on the table. John picked up the cup. | Where is the cup? => ~with John
+The dog is in the garden. The cat is in the garden. | Is the dog near the cat? => I do not know
+The cup is ten centimeters from the plate. The plate is near the bottle. | Is the cup near the bottle? => ~do not know
+The box is near the tree. | How far is the box from the tree? => ~near the tree
+John is holding the cup. John put the cup on the table. | Is John holding the cup? => No
+John picked up the ball. John dropped the ball. | Is John carrying the ball? => No
+John is holding the cup. John went to the kitchen. Is the cup in the kitchen? | Why? => ~John is holding the cup
+The cup is not near the plate. | Is the cup far from the plate? => I do not know

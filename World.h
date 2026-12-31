@@ -204,7 +204,7 @@ struct Fact {
 };
 
 //What World::Note watches whole (the rest of its state: its vectors are banks)
-#define WORLD_REST(X) X(taught) X(taughtAt) X(quoter) X(quoted) X(living) X(timing) X(doerNow) X(saidOf) X(pointedTo) X(inside) X(anyone) X(speaker) X(clock) X(proved) X(wanted) X(bases) X(canAsked) X(basesAsked) X(ties) X(tieAsked) X(tiesNot) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers) X(heardFrom) X(politeFrom) X(hints) X(vouched) X(taleAt) X(spoke) X(markedAt) X(tallies) X(testing) X(asked1) X(wonderings) X(wonderedOf)
+#define WORLD_REST(X) X(taught) X(taughtAt) X(quoter) X(quoted) X(living) X(timing) X(doerNow) X(saidOf) X(pointedTo) X(inside) X(anyone) X(speaker) X(clock) X(proved) X(wanted) X(bases) X(canAsked) X(basesAsked) X(ties) X(tieAsked) X(tiesNot) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers) X(heardFrom) X(politeFrom) X(hints) X(vouched) X(taleAt) X(spoke) X(markedAt) X(tallies) X(closeness) X(testing) X(asked1) X(wonderings) X(wonderedOf)
 
 struct World {
   Bank<Occurrence> events{Occurrence{}};  //what happened (EVENTS): index = its number, 0 none
@@ -8285,6 +8285,7 @@ struct World {
     if (const uint32_t w = WhyOrdered(pos, neg)) { return w; }  //(ORDER)
     if (const uint32_t w = WhyLies(pos, neg)) { return w; }     //(LENGTHS)
     if (const uint32_t w = WhySketch(pos, neg)) { return w; }   //(THE SKETCH)
+    if (const uint32_t w = WhyCarried(pos, neg)) { return w; }  //(CARRYING)
     std::vector<bool> said(ents.size(), true);
     uint32_t because = W(CORE(because));
     auto reasons = [&](const std::vector<uint32_t>& all) {  //Tweety is a bird and almost all birds fly
@@ -8998,6 +8999,10 @@ struct World {
       }
       if (!pl) { continue; }
       if (!neg) { at = pl; } else if (at && Arg(at, 1) == Arg(pl, 1)) { at = 0; }
+    }
+    if (std::ranges::any_of(facts, [&](const Fact& f) { return !f.generic && f.line == l && DoesA(f.term, "carries"); })) {  //gone along with whoever holds it (CARRYING)
+      const std::vector<Held> real = Real(l);
+      if (const uint32_t is = Spot(id, real); is || std::ranges::any_of(real, [&](const Held& h) { uint32_t pl = 0; bool n = h.neg; return Puts(h.c, pl, n) == id; })) { return is; }
     }
     return at || !ents[id].from ? at : PlaceNow(ents[id].from);  //one of the forest's trees (FOLDING)
   }
@@ -11535,7 +11540,7 @@ struct World {
     if (Reply(t, WantQ(t))) { return true; }  //does a pig want to live? (KIND GOALS)
     if (Reply(t, KnowQ(t))) { return true; }  //does Mary know about birds? (KNOWLEDGE PROFILES)
     if (Reply(t, ToldTogether(t))) { return true; }  //what color was the duckling? (WHAT WAS TOLD)
-    if (Reply(t, SketchQ(t))) { return true; }  //is the lamp above the rug? did the cup fall? (THE SKETCH)
+    if (Reply(t, SketchQ(t)) || Reply(t, HowFarQ(t)) || Reply(t, CarryQ(t))) { return true; }  //is the lamp above the rug? did the cup fall? how far is it? (THE SKETCH)
     if (Reply(t, WorldQ(t))) { return true; }  //where does Mary think the marble is? (WORLDS)
     //if (uint32_t who = DoQ(t)) { uint32_t r = WhatNext(who); ReplyOr(t, r); return true; }  //what will the dog do? (WORLDS)
     if (uint32_t who = DoQ(t)) {  //what will the dog do? (WORLDS) what they're after, else what they'd do about a harm they foresee (KIND GOALS)
@@ -13440,6 +13445,7 @@ struct World {
     size_t fi = &f - facts.data();
     //Each may add facts, and the list then moves: f is asked for again
     Observe(facts[fi]);     //what followed what (PAIRS)
+    LearnNear(facts[fi]);   //how near is near (THE SKETCH)
     const uint32_t was = facts[fi].term;
     const size_t n = facts.size();
     Recognize(facts[fi]);   //a story heard before? (LIFE)
@@ -14197,6 +14203,7 @@ struct World {
        seen    <pattern>  <times>
        tally   <kind>  <claim | ->  <times>            (CONJECTURES)
        tested  <question>                              (CONJECTURES: asked aloud whether all are)
+       near    <meters: how big>  <meters: how far from it>  <1 near, 0 not>   (THE SKETCH, how near is near)
      PROBLEM: kinds in patterns are node IDs (%164.1): a dictionary rebuilt with other IDs mismatches them */
   std::map<std::string, uint32_t> keyTerm;  //motive key / pattern key => its term (to write)
   //Is it of someone in particular with no name: only their life knows who (LifeStr)
@@ -14212,6 +14219,7 @@ struct World {
     for (const auto& [k, n] : evidN) { std::string t = kt(k); if (!t.empty()) { o << "evidn\t" << t << "\t" << n << "\n"; } }
     for (const Pair& x : pairs) { if (HasRefs(x.cause) || HasRefs(x.effect)) { continue; } o << "pair\t" << MeaningStr(x.cause) << "\t" << MeaningStr(x.effect) << "\t" << x.told << "\t" << x.followed << "\n"; }
     for (const Tally1& t : tallies) { o << "tally\t" << ref(t.kind) << "\t" << (t.claim ? MeaningStr(t.claim) : "-") << "\t" << t.n << "\n"; }
+    for (const Close1& c : closeness) { o << "near\t" << c.size << "\t" << c.apart << "\t" << c.near << "\n"; }
     for (uint32_t q : testing) { o << "tested\t" << MeaningStr(q) << "\n"; }
     for (const auto& [k, n] : causesSeen) { std::string t = kt(k); if (!t.empty()) { o << "seen\t" << t << "\t" << n << "\n"; } }
     return o.str();
@@ -14255,6 +14263,8 @@ struct World {
         const uint32_t k = node(f[1]), c = f[2] == "-" ? 0 : ParseMeaning(f[2]);
         if (!k || (!c && f[2] != "-")) { continue; }
         tallies.push_back({k, c, std::stof(f[3])});
+      } else if (f[0] == "near" && f.size() == 4) {
+        if (const double size = std::stod(f[1]); size > 0) { AddNew(closeness, Close1{size, std::stod(f[2]), f[3] == "1"}); }
       } else if (f[0] == "tested" && f.size() == 2) {
         if (const uint32_t q = ParseMeaning(f[1])) { testing.insert(q); }
       } else if (f[0] == "cue" && f.size() == 4) {
@@ -14987,7 +14997,56 @@ struct World {
       if (!nr) { out.push_back({c, neg, f.when, f.term}); }
     }
     std::ranges::stable_sort(out, [](const Held& a, const Held& b) { return a.when < b.when; });
+    if (std::ranges::any_of(out, [](const Held& h) { return DoesA(h.c, "carries"); })) { return GoAlong(out); }
     return out;
+  }
+  static bool DoesA(uint32_t c, const char* f) { const uint32_t vc = VerbClause(c), v = vc ? NodeOf(Head(vc)) : 0; return v && tree.Flag(v, f); }
+  /* CARRYING: what's held goes where who holds it goes. Holding, carrying and picking up (the dictionary's carries) take a thing along; putting it
+     somewhere, putting it down, dropping it (releases) and giving it away (parts) don't any more, and then it's where they were. So what's told is
+     filled in with where that puts it: John went to the kitchen, and the cup he's holding is in the kitchen, when he went and because he did.
+     with: who has each at the end */
+  std::vector<Held> GoAlong(const std::vector<Held>& all, std::map<uint32_t, uint32_t>* with = nullptr) const {
+    std::vector<Held> out;
+    std::map<uint32_t, uint32_t> has, at;  //what => who has it; whoever or whatever => where it was told to be (in(@6))
+    const uint32_t be = W(CORE(being));
+    const auto put = [&](const Held& h, uint32_t id, uint32_t pl) { out.push_back({MkApp(be, {Ref(id), pl}), false, h.when, h.t}); at[id] = pl; };
+    const auto take = [&](const Held& h, uint32_t who, uint32_t id) {
+      const uint32_t was = at.contains(id) ? at[id] : 0, here = at.contains(who) ? at[who] : 0;
+      has[id] = who;
+      if (here) { if (here != was) { put(h, id, here); } }
+      else if (was) { out.push_back({MkApp(be, {Ref(id), was}), true, h.when, h.t}); at.erase(id); }  //picked up from the table: not on it now
+    };
+    for (const Held& h : all) {
+      out.push_back(h);
+      if (h.neg) { continue; }
+      uint32_t pl = 0;
+      bool neg = false;
+      if (const uint32_t id = Puts(h.c, pl, neg)) {
+        if (neg) { continue; }
+        at[id] = pl;
+        if (HeadNode(h.c) != CORE(being) || !has.contains(id)) { has.erase(id); }
+        for (const auto& [x, who] : std::map(has)) { if (who == id) { put(h, x, pl); } }
+        continue;
+      }
+      const uint32_t vc = VerbClause(h.c), v = vc ? NodeOf(Head(vc)) : 0, who = vc && Arity(vc) >= 2 ? RefId(Arg(vc, 1)) : 0, x = who ? RefId(Arg(vc, 2)) : 0;
+      if (!v || !x) { continue; }
+      if (tree.Flag(v, "carries")) { if (Animate(who)) { take(h, who, x); } continue; }
+      if (!has.contains(x)) { continue; }
+      if (tree.Flag(v, "parts")) {
+        has.erase(x);
+        const uint32_t to = Arity(vc) >= 3 && IsApp(Arg(vc, 3), 1) ? RefId(Arg(Arg(vc, 3), 1)) : 0;
+        if (to && Animate(to)) { take(h, to, x); }
+      }
+      else if (tree.Flag(v, "releases") || (tree.Flag(v, "places") && !ParticlesOf(h.c).empty())) { has.erase(x); }
+    }
+    if (with) { *with = has; }
+    return out;
+  }
+  //Who has id with them now (0: no one told of)
+  uint32_t Carrier(uint32_t id) const {
+    std::map<uint32_t, uint32_t> has;
+    GoAlong(Real(LineOf(id)), &has);
+    return has.contains(id) ? has[id] : 0;
   }
   //An attitude toward a clause (thinking, believing, knowing, saying: not supposing, lying): its holder and clause
   bool Attitude(uint32_t c, uint32_t& who, uint32_t& p) const {
@@ -15197,15 +15256,15 @@ struct World {
      dictionary's upright) it's beside it, no higher.
        What moves leaves how it lay by others behind, but takes what's in and on it along. When what held a thing up is taken away it's held by
      nothing, and what then happens to it is what a doing flagged unheld says (falling). The newest told counts, where two can't both be so
-       PROBLEM: how near is near isn't measured: near a cup, near a city. Nothing follows from near and near
-       PROBLEM: only what's so now, or was when all was told: not what someone thinks is where, nor how it lay before something moved */
+       How near is near goes by the size of what it's near (HOW NEAR IS NEAR). Was the lamp above the table? is looked for before what moved too */
   struct Lies {
     uint32_t x = 0, y = 0;
     bool inside = false, held = false, higher = false, lower = false, near = false, far = false, touching = false, neg = false;
+    double apart = -1;  //how many meters: two meters from the plate. -1: not told
     uint32_t t = 0;  //the fact that says so
     int when = 0;
-    bool Any() const { return inside || held || higher || lower || near || far || touching; }
-    bool Only() const { return !higher && !lower && !near && !far && !touching; }
+    bool Any() const { return inside || held || higher || lower || near || far || touching || apart >= 0; }
+    bool Only() const { return !higher && !lower && !near && !far && !touching && apart < 0; }  //of in or on alone
     void Ask(const Prop& p) {
       for (auto [w, b] : {std::pair{"inside", &inside}, {"held", &held}, {"higher", &higher}, {"lower", &lower}, {"near", &near}, {"far", &far}, {"touching", &touching}}) { *b = p.Has(w); }
     }
@@ -15216,11 +15275,161 @@ struct World {
     order::Line up;                      //a way's reason: its place in all, and one
     bool Has(uint32_t x) const { return lost.contains(x) || std::ranges::any_of(all, [&](const Lies& r) { return r.x == x || r.y == x; }); }
   };
+  //Two meters (away) from the plate: being(@3, from(two meters, @4)), from(away(being(@3, two meters)), @4)
+  static bool FarFrom(uint32_t c, Lies& r) {
+    if (!IsApp(c, 2)) { return false; }
+    uint32_t q = 0, b = 0;
+    if (NodeOf(Head(c)) == CORE(being) && IsApp(Arg(c, 2), 2) && NodeOf(Head(Arg(c, 2))) == CORE(from)) { b = c; q = Arg(Arg(c, 2), 1); r.y = Arg(Arg(c, 2), 2); }
+    else if (NodeOf(Head(c)) == CORE(from)) {
+      for (b = Arg(c, 1); IsApp(b, 1); b = Arg(b, 1)) { }
+      if (!IsApp(b, 2) || NodeOf(Head(b)) != CORE(being)) { return false; }
+      q = Arg(b, 2);
+      r.y = Arg(c, 2);
+    }
+    Amount a;
+    if (!q || HasWh(q) || !Context::Quantity(q, a)) { return false; }
+    uint32_t unit = q;
+    while (IsApp(unit)) { unit = T(unit).args.back(); }
+    if (const Prop* sp = NodeOf(unit) ? tree.PropOf(NodeOf(unit), "span") : nullptr; !sp || sp->dim != 'l') { return false; }  //of length
+    r.x = Arg(b, 1);
+    r.apart = a.typ;
+    return true;
+  }
   static const Prop* AsksFor1(uint32_t h) { return NodeOf(h) ? tree.PropOf(NodeOf(h), "asks") : nullptr; }
+  /******************** HOW NEAR IS NEAR ***********************/
+  /* Near a cup is a few cups away, near a city less than a city: as many of its sizes as NEAR_SIZES at a meter, fewer the bigger it is, on a scale of
+     powers of ten (reach = size * (NEAR_ONE / size) ^ NEAR_POW, never under one size: 10cm: 40cm, 1m: 3m, a house of 12m: 27m, a city of 10km: 10km).
+     Not near is NOT_NEAR reaches or more; between the two it doesn't know. How near people mean is learned: two said to be near, and how far apart they
+     are, told as well (Closeness), move the reach of things about as big, on the same scale.
+       A distance isn't only told: near is within reach, on is none, in a garden is within the garden. They add up through what's between (Apart): a cup
+     near a house near a city is near the city, but two things near a plate aren't near one another for all it knows */
+  static constexpr double NEAR_ONE = 1e4;    //meters: the size of things near which is within one of their own size
+  static constexpr double NEAR_POW = 0.12;   //how fast it grows for smaller ones: 10^0.12 = 1.3 times as many sizes each ten times smaller
+  static constexpr double NOT_NEAR = 2;
+  static constexpr double NEAR_EDGE = 1.25;  //no one means a line: a little over is near too
+  static constexpr double NEAR_LIKE = 1;     //powers of ten: how much bigger or smaller a thing may be for what's learned of one to count much for the other
+  struct Close1 { double size = 0, apart = 0; bool near = true; bool operator==(const Close1&) const = default; };
+  std::vector<Close1> closeness;
+  //How big it is, in meters: its own measure, or its kind's usual. 0: not known (any thing at all has a size, but that tells nothing)
+  double SizeNow(uint32_t id) const {
+    Prop p, all;
+    if (!id || id >= ents.size() || !MeasureRef(id, "size", p) || !p.range) { return 0; }
+    if (!ents[id].Measures().contains("size") && Limit(ents[id].Kind(), "size", all) && all.lo == p.lo && all.hi == p.hi) { return 0; }
+    return p.typ;
+  }
+  //How far from one of this size is still near it (both in meters)
+  double Reach1(double size) const {
+    const double at = std::log10(size);
+    const double sizes = std::max(0.0, NEAR_POW * (std::log10(NEAR_ONE) - at));  //powers of ten of its own size
+    double sum = sizes, n = 1;
+    for (const Close1& c : closeness) {
+      const double of = std::log10(std::max(c.apart, 1e-6) / c.size), d = (std::log10(c.size) - at) / NEAR_LIKE;
+      if (c.near ? of <= sizes : of >= sizes) { continue; }  //as thought already
+      const double w = std::exp(-d * d / 2);
+      sum += w * of;
+      n += w;
+    }
+    return size * std::pow(10, sum / n);
+  }
+  double ReachOf(uint32_t id) const { const double s = SizeNow(id); return s > 0 ? Reach1(s) : 0; }
+  //Told that two are near (or far apart), and how far: that's how near is meant of such things
+  void LearnNear(const Fact& e) {
+    if (e.generic || !e.when) { return; }
+    bool neg = false, near = false;
+    const Lies r = LiesIn(Event(e.term, neg, near), neg);
+    if (!(r.near || r.far || r.apart >= 0) || !RefId(r.x) || !RefId(r.y)) { return; }
+    for (const Lies& o : SketchNow(e.line).all) {
+      if (o.t == e.term || !((o.x == r.x && o.y == r.y) || (o.x == r.y && o.y == r.x))) { continue; }
+      const Lies &said = r.apart >= 0 ? o : r, &far = r.apart >= 0 ? r : o;
+      if (far.apart < 0 || !(said.near || said.far) || said.apart >= 0) { continue; }
+      const double size = SizeNow(RefId(said.y));
+      if (size > 0) { AddNew(closeness, Close1{size, far.apart, said.near != said.neg}); }
+    }
+  }
+  //Meters from x to y, at least and at most, by all that's told, and what it goes by. lo 0, hi -1: nothing known
+  struct Apart1 { double lo = 0, hi = -1; std::vector<uint32_t> why; };
+  Apart1 Apart(const Sketch1& s, uint32_t x, uint32_t y) const {
+    struct Way { double far = 0; std::vector<uint32_t> why; bool done = false; };
+    const auto from = [&](uint32_t a) {  //the least it's sure to be within of each
+      std::map<uint32_t, Way> d;
+      d[a] = {};
+      for (;;) {
+        uint32_t at = 0;
+        for (const auto& [t, w] : d) { if (!w.done && (!at || w.far < d[at].far)) { at = t; } }
+        if (!at) { return d; }
+        d[at].done = true;
+        const double across = at == a ? 0 : SizeNow(RefId(at));
+        if (at != a && across <= 0) { continue; }  //how big what's between is isn't known
+        for (const Lies& r : s.all) {
+          if (r.neg || (r.x != at && r.y != at)) { continue; }
+          const double by = r.apart >= 0 ? r.apart : r.touching || r.held || r.inside ? 0 : r.near ? ReachOf(RefId(r.y)) : -1;
+          if (by < 0 || (r.near && r.apart < 0 && !r.touching && by == 0)) { continue; }
+          const uint32_t to = r.x == at ? r.y : r.x;
+          const double far = d[at].far + across + by;
+          if (const auto it = d.find(to); it != d.end() && it->second.far <= far) { continue; }
+          Way w{far, d[at].why};
+          AddNew(w.why, r.t);
+          d[to] = w;
+        }
+      }
+    };
+    Apart1 out;
+    const std::map<uint32_t, Way> fx = from(x), fy = from(y);
+    if (const auto it = fx.find(y); it != fx.end()) { out.hi = it->second.far; out.why = it->second.why; }
+    for (const Lies& r : s.all) {  //far from something each is near one side of
+      if (r.neg ? !r.near : !(r.far || r.apart > 0)) { continue; }
+      const double least = r.apart >= 0 ? r.apart : (r.neg ? 1 : NOT_NEAR) * ReachOf(RefId(r.y));  //not near: beyond its reach
+      for (const auto& [a, b] : {std::pair{r.x, r.y}, std::pair{r.y, r.x}}) {
+        const auto i = fx.find(a), j = fy.find(b);
+        if (i == fx.end() || j == fy.end()) { continue; }
+        const double sa = a == x ? 0 : SizeNow(RefId(a)), sb = b == y ? 0 : SizeNow(RefId(b));
+        if ((a != x && sa <= 0) || (b != y && sb <= 0)) { continue; }
+        const double lo = least - i->second.far - j->second.far - sa - sb;
+        if (lo <= out.lo) { continue; }
+        out.lo = lo;
+        if (out.hi < 0 || out.lo > 0) { out.why = i->second.why; for (uint32_t w : j->second.why) { AddNew(out.why, w); } AddNew(out.why, r.t); }
+      }
+    }
+    return out;
+  }
+  //Is x near y by how far apart they are? 1, 0, -1: not known
+  int NearBy(const Sketch1& s, uint32_t x, uint32_t y, std::vector<uint32_t>* why = nullptr) const {
+    const double reach = ReachOf(RefId(y));
+    if (reach <= 0) { return -1; }
+    const Apart1 a = Apart(s, x, y);
+    const int is = a.hi >= 0 && a.hi <= reach * NEAR_EDGE ? 1 : a.lo >= NOT_NEAR * reach ? 0 : -1;
+    if (why && is >= 0) { for (uint32_t w : a.why) { AddNew(*why, w); } }
+    return is;
+  }
+  /* How far is the cup from the plate? Told, or added up exactly: The cup is two meters from the plate. Else near it, as far as that's known */
+  uint32_t HowFarQ(uint32_t t) {
+    if (!HeadIs(t, "QUESTION") || Arity(t) != 1) { return 0; }
+    const uint32_t raw = Arg(t, 1), c = (HeadIs(raw, "PRESENT") || HeadIs(raw, "PAST")) && Arity(raw) == 1 ? Arg(raw, 1) : 0;
+    if (!IsApp(c, 2) || NodeOf(Head(c)) != CORE(being) || !IsApp(Arg(c, 1), 2) || NodeOf(Head(Arg(c, 1))) != CORE(from) || !IsApp(Arg(c, 2), 1) || NodeOf(Head(Arg(c, 2))) != CORE(how)) { return 0; }
+    const Prop* p = AsksFor1(Arg(Arg(c, 2), 1));
+    if (!p || !p->Has("far")) { return 0; }
+    asking = true;
+    const uint32_t pos = Resolve(MkApp(Head(raw), {MkApp(Head(c), {Arg(Arg(c, 1), 1), MkApp(Head(Arg(c, 1)), {Arg(Arg(c, 1), 2)})})}));
+    asking = false;
+    const uint32_t d = Arg(pos, 1), x = Arg(d, 1), y = Arg(Arg(d, 2), 1);
+    if (!RefId(x) || !RefId(y)) { return DontKnow(); }
+    const Sketch1 s = SketchNow(LineOf(RefId(x)));
+    std::vector<bool> said(ents.size(), true);
+    const auto say = [&](uint32_t where) { return Speakable(MkApp(Head(pos), {MkApp(Head(d), {x, where})}), said); };
+    for (size_t i = s.all.size(); i-- > 0;) {
+      const Lies& r = s.all[i];
+      if (r.apart >= 0 && ((r.x == x && r.y == y) || (r.x == y && r.y == x))) { return say(MkApp(Head(Arg(d, 2)), {QtyTerm(r.apart, 'l'), y})); }
+    }
+    if (NearBy(s, x, y) == 1 || LieSo(s, NearTo(x, y)) == 1) { return say(MkApp(Word("near", "preposition"), {y})); }
+    return DontKnow();
+  }
+  static Lies NearTo(uint32_t x, uint32_t y) { Lies r; r.x = x; r.y = y; r.near = true; return r; }
+
   //What clause c (untensed) says of how one lies by another: being(@3, above(@4)), from(being(@3, far), @4), touching(@3, @4)
   Lies LiesIn(uint32_t c, bool neg = false) const {
     Lies r;
     const Prop* p = nullptr;
+    if (FarFrom(c, r)) { r.neg = neg; return r; }
     if (IsApp(c, 2) && NodeOf(Head(c)) == CORE(being)) {
       uint32_t a = Arg(c, 2);
       if (IsApp(a, 1) && NodeOf(Head(a)) == CORE(not_)) { neg = !neg; a = Arg(a, 1); }
@@ -15237,10 +15446,10 @@ struct World {
     if (r.held && RefId(r.y) && ents[RefId(r.y)].Kind() && tree.Flag(ents[RefId(r.y)].Kind(), "upright")) { r.higher = r.lower = false; }  //the picture is on the wall
     return r;
   }
-  Sketch1 SketchNow(int l) const {
+  Sketch1 SketchNow(int l, int upto = 0) const {
     Sketch1 s;
     const auto drop = [&](auto&& of) { std::erase_if(s.all, of); };
-    for (const Held& h : Real(l)) {
+    for (const Held& h : Real(l, upto)) {
       Lies r = LiesIn(h.c, h.neg);
       uint32_t pl = 0;
       bool neg = h.neg;
@@ -15337,10 +15546,12 @@ struct World {
         const Lies& o = s.all[i];
         if (!((IsIn(o.x, as) && IsIn(o.y, bs)) || (IsIn(o.y, as) && IsIn(o.x, bs))) || !(o.near || o.far || o.touching)) { continue; }
         if (o.neg && o.touching) { continue; }
+        if (o.neg && o.near && r.far && !r.near) { continue; }  //not near isn't far yet
         is = (o.near || o.touching) != o.neg;
         by(o.t);
       }
-      if (is >= 0) { for (uint32_t w : ways) { by(w); } }
+      if (is < 0) { is = NearBy(s, x, y, why); }
+      else { for (uint32_t w : ways) { by(w); } }
       return is < 0 ? -1 : is == r.near;
     }
     return -1;
@@ -15351,10 +15562,53 @@ struct World {
     const uint32_t in = HeadIs(Arg(pos, 1), "PROGRESSIVE") ? Arg(Arg(pos, 1), 1) : Arg(pos, 1);
     const Lies r = LiesIn(in);
     if (!r.Any() || r.held || r.inside || !RefId(r.x) || !RefId(r.y)) { return -1; }
-    const Sketch1 s = SketchNow(LineOf(RefId(r.x)));
+    const int l = LineOf(RefId(r.x));
+    const Sketch1 s = SketchNow(l);
     if (of) { *of = s.Has(r.x) || s.Has(r.y); }
-    const int is = LieSo(s, r, why);
+    int is = LieSo(s, r, why);
+    if (HeadIs(pos, "PAST") && is != 1) {  //before it was moved: the latest it was so, else as it was last known
+      std::set<int> whens;
+      for (const Held& h : Real(l)) { whens.insert(h.when); }
+      for (auto w = whens.rbegin(); w != whens.rend() && is != 1; ++w) {
+        std::vector<uint32_t> by;
+        const Sketch1 then = SketchNow(l, *w);
+        if (of) { *of |= then.Has(r.x) || then.Has(r.y); }
+        const int so = LieSo(then, r, &by);
+        if (so == 1 || (so == 0 && is < 0)) { is = so; if (why) { *why = by; } }
+      }
+    }
     return is < 0 ? -1 : is != r.neg;
+  }
+  //Is John holding the cup? Not since he put it down (CARRYING). 0: not of that, or as he was last told to be
+  uint32_t CarryQ(uint32_t t) {
+    if (!HeadIs(t, "QUESTION") || Arity(t) != 1 || HasWh(t)) { return 0; }
+    bool neg = false;
+    const uint32_t raw = Positive(Arg(t, 1), neg), v = VerbClause(raw);
+    if (!HeadIs(raw, "PRESENT") || !v || Arity(v) != 2 || !DoesA(v, "carries")) { return 0; }
+    asking = true;
+    const uint32_t pos = Resolve(raw), c = VerbClause(pos), who = RefId(Arg(c, 1)), x = RefId(Arg(c, 2));
+    asking = false;
+    if (!who || !x || Carrier(x) == who) { return 0; }
+    if (!std::ranges::any_of(facts, [&](const Fact& f) { const uint32_t h = f.generic || !f.sure.Believed() ? 0 : VerbClause(f.term); return h && Arity(h) == 2 && DoesA(h, "carries") && RefId(Arg(h, 1)) == who && RefId(Arg(h, 2)) == x; })) { return 0; }
+    std::vector<bool> said(ents.size(), true);
+    return YesOrNo(false, neg, Speakable(pos, said));
+  }
+  //Why is the cup in the kitchen? John's holding it, and he went there. 0: it isn't there for being carried
+  uint32_t WhyCarried(uint32_t pos, bool neg) {
+    const uint32_t c = HeadIs(pos, "PRESENT") && Arity(pos) == 1 ? Arg(pos, 1) : 0;
+    uint32_t pl = 0, held = 0, went = 0;
+    bool n = false;
+    const uint32_t id = c && HeadNode(c) == CORE(being) ? Puts(c, pl, n) : 0;
+    if (!id || neg || n) { return 0; }
+    for (const Held& h : Real(LineOf(id))) {
+      uint32_t at = 0;
+      bool hn = h.neg;
+      if (const uint32_t v = VerbClause(h.c); v && !hn && Arity(v) == 2 && DoesA(v, "carries") && RefId(Arg(v, 2)) == id) { held = h.t; }
+      if (Puts(h.c, at, hn) == id) { went = !hn && Arg(at, 1) == Arg(pl, 1) && !Mentions(h.t, id) ? h.t : 0; }
+    }
+    if (!held || !went) { return 0; }
+    std::vector<bool> said(ents.size(), true);
+    return MkApp(W(CORE(because)), {Speakable(pos, said), MkApp(W(CORE(and_)), {Speakable(held, said), Speakable(went, said)})});
   }
   /* Is the lamp above the rug? is the door near the box? did the cup fall? (t: as asked). 0: it isn't of where, or nothing's told of either */
   uint32_t SketchQ(uint32_t t) {
@@ -16100,6 +16354,7 @@ struct World {
       if (!id) { return 0; }
       uint32_t at = Spot(id, View(chain, LineOf(id)));
       if (const uint32_t g = at || !chain.empty() ? 0 : ents[id].from) { if (const uint32_t pl = PlaceNow(g)) { return Probably(MkApp(Head(pl), {Speakable(Arg(pl, 1), said)})); } }  //the forest's trees were there (FOLDING)
+      if (const uint32_t who = at || !chain.empty() ? 0 : Carrier(id)) { return MkApp(Word("with", "preposition"), {Speakable(Ref(who), said)}); }  //he's holding it (CARRYING)
       if (!at) { return chain.empty() ? 0 : DontKnow(); }
       if (chain.empty()) {  //on the table, and where that was taken since
         at = WhereSince(id, at);
@@ -16129,6 +16384,10 @@ struct World {
     if (chain.empty()) {  //is the marble in the basket? where it is now
       if (!id || HeadNode(c) != CORE(being) || tense != "PRESENT") { return 0; }
       uint32_t at = Spot(id, View({}, LineOf(id)));
+      if (const uint32_t who = at ? 0 : Carrier(id)) {  //picked up from the table: No, the cup is with John (CARRYING)
+        const uint32_t with = Speakable(Present(MkApp(Head(c), {Arg(c, 1), MkApp(Word("with", "preposition"), {Ref(who)})})), said);
+        return neg != pn ? SayYes(with) : SayNo(with);
+      }
       if (!at) { return 0; }
       const Sketch1 sk = SketchNow(LineOf(id));
       if (const auto l = sk.lost.find(Ref(id)); l != sk.lost.end() && Arg(at, 1) == Arg(pl, 1)) {  //the table was taken away, or it fell off
@@ -16142,6 +16401,7 @@ struct World {
     }
     std::vector<Held> v = View(chain, line0);
     int h = tense == "FUTURE" ? -1 : Holds(c, v);  //what will be isn't held: it's expected, as they would (ThinkAs)
+    if (h == 0 && LiesIn(c).Any() && !LiesIn(c).Only()) { h = -1; }  //above something else: as they'd work it out (THE SKETCH)
     //if (h < 0) { return 0; }
     if (h < 0) { return ThinkAs(chain, line0, c, tense, neg); }  //not held as such: what they'd make of what they hold
     bool so = (h == 1) != neg;
