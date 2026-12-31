@@ -606,3 +606,8 @@ Blips swim. => PRESENT(swim(PLURAL(blip*)))
 James ran. => PAST(run(James*))
 the pigs were scared => PAST(be(the(PLURAL(pig*)), scared))
 the wolf chased the pigs => PAST(chase*(the(wolf*), the(PLURAL(pig*))))
+//A fronted if and the clause it goes with (Parser.h Beside): never a subject after its verb, nor one thing joined to itself
+If Ann is behind Tom and Tom is behind Sue, then Ann is behind Sue. => if(PRESENT(be(Ann*, behind(Sue*))), and(PRESENT(be(Ann*, behind(Tom*))), PRESENT(be(Tom*, behind(Sue*)))))
+If Ann is an ancestor of Tom and Tom is an ancestor of Sue, then Ann is an ancestor of Sue. => if(PRESENT(be(Ann*, of(an(ancestor*), Sue*))), and(PRESENT(be(Ann*, of(an(ancestor*), Tom*))), PRESENT(be(Tom*, of(an(ancestor*), Sue*)))))
+If I stood behind the plate, would the cup be big? => if(QUESTION(would(be(the(cup), big))), behind(PAST(stand(I)), the(plate)))
+if n is at least three then n times n is greater than two times n => if(PRESENT(be(times(n*, n*), than(COMPARATIVE(great), times(two, n*)))), PRESENT(be(n*, 3..4.5..9)))

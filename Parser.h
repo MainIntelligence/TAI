@@ -47,7 +47,7 @@ constexpr float REDUCED_PEN = 1.0f;  //a relative clause without its relative wo
 constexpr float PIED_PEN = 0.2f;     //a clause missing a modifier, for a fronted preposition phrase (to whom did you talk)
 constexpr float PIED_SUBJ_PEN = 0.8f;  //the same gap on a whole finite verb phrase (I + will talk _): more than the deepest
                                        //verb (I will + talk _, with COMPOSE_PEN), so the gap sits where the phrase would
-constexpr float FRONT_PEN = 0.3f;    //a preposition phrase moved before its clause (to him I talked)
+constexpr float FRONT_PEN = 0.35f;   //a preposition phrase moved before its clause (to him I talked): with PIED_PEN more than one step of DIST_W, so if I stood behind the plate, would ... is where I stood
 constexpr float SKIP_PEN = 0.5f;     //a verb skipping its object to leave a gap (did you see _ run)
 constexpr float GERUND_PEN = 0.2f;   //an -ing verb used as a thing (her singing): a verb reading wins a tie (I heard her singing)
 constexpr float TOPIC_PEN = 1.5f;    //a noun phrase moved before its statement (that book I read): less than a lone
@@ -64,6 +64,9 @@ constexpr float COMMA_W = 2.0f;     //a comma (a short pause) where a dislocated
 constexpr float NOW_THEN_PEN = 1.5f;  //a present verb with a word for a time gone by (I read it yesterday: the past, though read may be either)
 constexpr float WH_AGREE_PEN = 0.5f;  //a question word as subject with a plural present (who run?): only picks the tense (who hit: past)
 constexpr float UNLIKE_PEN = 3.0f;  //and joining a gerund with a thing (needs preparing and the steak): unlike things rarely join
+constexpr float FAR_IF = 3.0f;    //the most a clause that goes with a sentence (if ...) pays for how far off it starts: a long condition is no odder
+constexpr float OF_ONE_PEN = 3.0f;  //something said to be of someone (is an ancestor of Sue?: [an ancestor] is [of Sue])
+constexpr float TWICE_PEN = 3.0f;   //one thing twice in a list (Tom and Tom is ...: the next clause), or a preposition in front of a clause that has it (to Tom Tom is married to Ann)
 constexpr float LIST_PEN = 4.0f;    //a list with no pause between its things (a dog a cat and a man): said so rarely
 constexpr float OTHERS_OWN_PEN = 1.5f;  //an adjective on all of a list when a later one has its own: big dogs and small cats
 constexpr float EXAMPLED_PEN = 2.0f;   //what and joins after an example is another example
@@ -86,6 +89,7 @@ constexpr int SEG_MARGIN = 4;  //a plan ending within this many tokens of a cut-
 constexpr float SEG_DIST = 1.0f;
 constexpr float PAST_PAUSE_W = 2.5f;  //going on past a pause: rarer than ending where there was none (they did not know where he was | a crow helped her)
 constexpr float PAUSE_W = 1.5f;    //a sentence ending at a pause (a written . or !), or paid for each pause inside one: a cue, never a rule
+constexpr float FLAT_PEN = 1.5f;   //a question that ends with no rise, where pauses and rises are heard at all
 constexpr float RISE_W = 1.0f;     //a sentence ending where the voice rose (a written ?): a hint, never needed   //how much of the distance paid finding sentence ends leaves out (Item::dist)     //tokens read ahead to place the first sentence's end
 constexpr float MISFIT_PEN = 1.0f;
 constexpr float GERUND_MOD_PEN = 4.0f;  //without batting an eye, on a thing (the bat without batting): it says how something's done, however far back (DIST_W)
@@ -131,6 +135,7 @@ inline uint32_t ArgSense(uint32_t t) {
 struct Parser {
   std::vector<std::string> toks;
   std::vector<bool> pauses;  //pauses[i]: a comma before token i
+  std::vector<bool> stops;   //stops[i]: a written . or ! before token i (FirstSentence)
   std::vector<bool> pronAt;  //pronAt[i]: token i can be a pronoun (left dislocation needs one: Close)
   std::vector<std::vector<std::vector<Item>>> chart;
   std::unordered_map<uint32_t, float> fits;  //term ID => Fit (per parse: the tree can change between parses)
@@ -307,6 +312,13 @@ struct Parser {
     const Prop* p = tree.PropOf(tree.senses[x.s].node, "subject");
     return p && p->Has(tree.Spell(x.s));
   }
+  //Is some x (an ancestor) said to be of y, one in particular: of(Sue*), of(the(pig))? A house is of wood
+  static bool OfOne(uint32_t x, uint32_t q) {
+    const Term a = terms.Get(x), p = terms.Get(q);
+    if (a.k != TK::App || a.args.size() != 2 || NodeOfSym(a.args[0]) != CORE(a) || p.k != TK::App || p.args.size() != 2 || NodeOfSym(p.args[0]) != CORE(of)) { return false; }
+    const Term y = terms.Get(p.args[1]);
+    return y.k == TK::Sym ? !y.s && syms.Name(y.v).ends_with("*") : y.k == TK::App && y.args.size() == 2 && NodeOfSym(y.args[0]) == CORE(the);
+  }
   /* Penalty for every argument in t that doesn't fit what its head expects (negative or 0).
      Item scores include Fit of their term: combining adds Fit(new) - Fit(parts), so nothing is counted twice */
   float Fit(uint32_t t) {
@@ -319,6 +331,7 @@ struct Parser {
       Term h = terms.Get(x.args[0]);
       if (h.k == TK::Sym && h.s) {
         for (int i = 1; i < x.args.size() && tree.senses[h.s].node != CORE(being); i++) { f -= MISFIT_PEN * tree.Misfit(h.s, i - 1, ArgSense(x.args[i])); }
+        if (tree.senses[h.s].node == CORE(being) && x.args.size() == 3 && OfOne(x.args[1], x.args[2])) { f -= OF_ONE_PEN; }  //is an ancestor of Sue?: no ancestor's made of her
         if (const uint32_t a = x.args.size() == 3 ? ArgSense(Unphrased(x.args[2])) : 0; a && IsPreposition(tree.senses[h.s].node) && SameThing(x.args[1], x.args[2]) && Ambiguous(a)) { f -= SAME_PEN; }  //the bat with the bat: one thing would be itself
         //what it's done with, in, to: hit the ball with a bat: the club (a with-phrase's object, by the verb it's on)
         if (const uint32_t b = tree.BranchNode(tree.senses[h.s].node); x.args.size() == 3 && b == CORE(preposition)) {
@@ -509,6 +522,30 @@ struct Parser {
   }
 
   //\x.x: a word that passes its argument through unchanged
+  //Is it a question, whatever it's said with: if(QUESTION(..), ..)?
+  static bool Asks(uint32_t t) {
+    for (Term x = terms.Get(t); x.k == TK::App && x.args.size() > 1; x = terms.Get(x.args[1])) { if (syms.Name(terms.Get(x.args[0]).v) == "QUESTION") { return true; } }
+    return false;
+  }
+  //Is clause t said with one preposition twice over: then(to(to(being(Tom*, married), Ann*), Tom*))?
+  static bool TwiceTo(uint32_t t) {
+    const auto under = [](Term c) { while (c.k == TK::App && c.args.size() == 2) { c = terms.Get(c.args[1]); } return c; };
+    const Term o = under(terms.Get(t));
+    if (o.k != TK::App || o.args.size() != 3 || !NodeOfSym(o.args[0]) || !IsPreposition(NodeOfSym(o.args[0]))) { return false; }
+    const Term i = under(terms.Get(o.args[1]));
+    return i.k == TK::App && i.args.size() == 3 && i.args[0] == o.args[0];
+  }
+  static bool Thens(uint32_t t) { return NodeOfSym(t) == CORE(then); }
+  //Is it a clause that goes with what it's put to: \x.if(x, ...)? Not \x.PRESENT(thinking(I, x)), nor in the house, after which a verb may come first (ran the dog)
+  static bool Beside(uint32_t t) {
+    const Term x = terms.Get(t);
+    if (x.k != TK::Lam) { return false; }
+    const Term b = terms.Get(x.args[0]);
+    if (b.k != TK::App || b.args.size() < 2) { return false; }
+    Term a = terms.Get(b.args[1]);
+    while (a.k == TK::App && a.args.size() == 2 && NodeOfSym(a.args[0]) && tree.BranchNode(NodeOfSym(a.args[0])) == CORE(adverb)) { a = terms.Get(a.args[1]); }  //if ..., then x
+    return a.k == TK::Var && a.v == x.v && NodeOfSym(b.args[0]) && tree.BranchNode(NodeOfSym(b.args[0])) == CORE(conjunction);
+  }
   static bool Identity(uint32_t t) {
     Term x = terms.Get(t);
     if (x.k != TK::Lam) { return false; }
@@ -642,7 +679,10 @@ struct Parser {
       }
       //X/S S\NP => X/NP: a clause missing its subject inside a verb that takes a sentence (crossed composition).
       //who did you say ate the apple => QUESTION(PAST(say(you, PAST(eat(who, the(apple))))))
-      if (fc.IsFunc() && fc.left == o && fc.arg == CAT_S && g.cat == CAT_VP && SentLike(fc.res) && !Identity(f.term)) {
+      //Not after a clause that goes with a sentence (if Ann ran): that says it's missing nothing. Read so, if Ann is behind Tom and Tom is
+      //behind Sue, ... was if Ann is behind Tom and Tom, [is behind Sue] with its subject after it
+      //if (fc.IsFunc() && fc.left == o && fc.arg == CAT_S && g.cat == CAT_VP && SentLike(fc.res) && !Identity(f.term)) {
+      if (fc.IsFunc() && fc.left == o && fc.arg == CAT_S && g.cat == CAT_VP && SentLike(fc.res) && !Identity(f.term) && !Beside(f.term)) {
         uint32_t z = FreshVar();
         uint32_t t = Norm(MkLam(z, MkApp(f.term, {MkApp(g.term, {MkVar(z)})})));
         Put(out, false, Made(cats.Func(fc.res, o, CAT_NP), t, sc - COMPOSE_PEN - CROSS_PEN, f.head, l.term, r.term));
@@ -707,7 +747,8 @@ struct Parser {
       const Item &m = dirs.pre ? r : l, &g = dirs.pre ? l : r;  //pre takes the clause after it (/): the fronted phrase first
       Cat gc = cats.Get(g.cat);
       if (m.cat == CAT_VPMOD && gc.IsFunc() && gc.left == !dirs.post && gc.arg == CAT_FRONT) {
-        Put(out, false, Made(gc.res, Norm(MkApp(g.term, {m.term})), sc - FRONT_PEN, g.head, l.term, r.term));
+        const uint32_t t = Norm(MkApp(g.term, {m.term}));
+        Put(out, false, Made(gc.res, t, sc - FRONT_PEN - (TwiceTo(t) ? TWICE_PEN : 0), g.head, l.term, r.term));
       }
     }
   }
@@ -829,6 +870,7 @@ struct Parser {
       if (cc.conj && cc.res == x.cat) {
         Term ct = terms.Get(c.term);
         float pen = Gerund(x.term) != Gerund(ct.args[1]) ? UNLIKE_PEN : 0;  //preparing and the steak: two clauses (the salad needs preparing and the steak needs cooking)
+        if (x.cat == CAT_NP && x.term == ct.args[1]) { pen += TWICE_PEN; }  //behind Tom and Tom
         if (x.cat == CAT_NP && Exampled(x.term)) { pen += EXAMPLED_PEN; }  //animals such as dogs and cats: cats are examples too
         if (pause && x.cat != CAT_VPMOD && (x.cat == CAT_ADJ || Listable(x.cat))) { pen += PAIR_COMMA_PEN; }  //houses are big, and cold water ...: not big and cold
         Put(out, true, Made(x.cat, Norm(Coord(x.cat, ct.args[0], x.term, ct.args[1])), sc - pen, x.head, l.term, r.term));
@@ -939,6 +981,8 @@ struct Parser {
     if (fc.IsMod() && a.cat == CAT_NP && res == CAT_NP && PlaceOf(t) && (ObjectForm(a.term) || IsNameSym(a.term))) { pen += ObjectForm(a.term) ? PRON_MOD_PEN : NAME_MOD_PEN; }  //took him to her palace: where they went, not which him
     if (paused && fc.IsMod() && fc.arg == CAT_N && NounMod(f.term)) { pen += COMPOUND_COMMA_PEN; }
     if (fc.IsMod() && fc.arg == CAT_N && !NounMod(f.term) && OthersOwn(a.term)) { pen += OTHERS_OWN_PEN; }
+    if (fc.IsMod() && fc.left == dirs.pre && Beside(f.term)) { paying = dist = std::min(dist, FAR_IF); }  //if ..., X: however long the condition is
+    if (fc.IsMod() && fc.left == dirs.pre && Thens(f.term)) { paying = dist = std::min(dist, DIST_W); }  //..., then X: it only opens it, however late its verb comes
     bool near = fc.IsMod() && !Particle(f.term);  //a particle belongs to its verb: blew the house down pays no distance
     Put(out, near, Made(res, t, sc - (near ? dist : 0) - pen, fc.IsMod() || (res == CAT_SQ && cats.Get(fc.arg).IsFunc() && cats.Get(fc.arg).res == CAT_SQ) ? a.head : f.head, l.term, r.term));
   }
@@ -1388,6 +1432,7 @@ struct Parser {
     std::vector<std::string> t;
     tree.goes.clear();
     pauses.clear();
+    stops.clear();
     bool pausing = false;
     for (const std::string& w : in) {
       //if (w == ",") { pausing = !t.empty(); continue; }
@@ -1691,6 +1736,10 @@ struct Parser {
       for (uint32_t s : dw.empty() ? std::vector<uint32_t>{} : tree.WordSenses(dw, language)) {
         if (IsPreposition(tree.senses[s].node)) { return MkApp(MkWord(syms.Get(dw), s), a); }
       }
+    }
+    if (NodeOfSym(h) == CORE(if_) && a.size() == 2) {  //if x is even, then y is odd: then adds nothing
+      const Term c = terms.Get(a[0]);
+      if (c.k == TK::App && c.args.size() == 2 && NodeOfSym(c.args[0]) == CORE(then)) { a[0] = c.args[1]; }
     }
     std::string tag = hx.k == TK::Sym && !hx.s ? syms.Name(hx.v) : "";
     if (tag == "QUESTION" && a.size() == 1) { if (const uint32_t q = MadeOfWhat(a[0])) { return q; } }
@@ -2372,6 +2421,7 @@ struct Parser {
   bool NameRun(const std::vector<std::vector<LexItem>>& look, int i, int j) const {
     for (int k = i; k < j; k++) {
       if (k > i && k < pauses.size() && pauses[k]) { return false; }  //Mary, John and Anne: three names
+      if (k > i && k < stops.size() && stops[k]) { return false; }  //an ancestor of Sue. Kay is ...: nor one name
       if (toks[k].empty() || !std::isupper((unsigned char)toks[k][0])) { return false; }
       for (const LexItem& li : look[k]) { if (TermStr(li.term).find('*') == std::string::npos) { return false; } }
     }
@@ -2528,12 +2578,16 @@ struct Parser {
       int n = std::min(total, w);
       pauses.clear();
       for (int k = 0; comma && k < n; k++) { pauses.push_back(k > 0 && (*comma)[from + k]); }  //the dog, it ran
+      stops.clear();
+      for (int k = 0; pause && k < n; k++) { stops.push_back(k > 0 && (*pause)[from + k - 1]); }
       Fill(std::vector<std::string>(all.begin() + from, all.begin() + from + n));
       constexpr float NONE = -1e30f;
       std::vector<float> best(n + 1, NONE);
       std::vector<int> back(n + 1, 0);
       std::vector<bool> whole(n + 1, false);
       best[0] = 0;
+      const auto any = [](const std::vector<bool>* v) { return v && std::ranges::find(*v, true) != v->end(); };
+      const bool cued = any(rise) || any(pause);
       for (int j = 1; j <= n; j++) {
         for (int i = 0; i < j; i++) {
           if (best[i] == NONE) { continue; }
@@ -2544,6 +2598,7 @@ struct Parser {
           float sc = best[i] + r.score + SEG_DIST * (nd - r.score) - SENT_PEN;
           //if (rise && (*rise)[from + j - 1]) { sc += RISE_W; }
           if (rise && RoseAt(*rise, from + j)) { sc += RISE_W; }
+          else if (cued && r.Full() && Asks(r.pieces[0])) { sc -= FLAT_PEN; }  //is an ancestor of Sue, with no rise where they're heard
           if (pause) {  //the speaker paused here (a written . or !): likely an end; a pause inside costs
             if ((*pause)[from + j - 1]) { sc += PAUSE_W; }
             for (int k = i; k < j - 1; k++) { if ((*pause)[from + k]) { sc -= PAST_PAUSE_W; } }

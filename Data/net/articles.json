@@ -31,6 +31,11 @@
     "fromencoded": false,
     "from": "blenk",
     "to": "Blenk"
+   },
+   {
+    "fromencoded": false,
+    "from": "drusk",
+    "to": "Drusk"
    }
   ],
   "redirects": [
@@ -112,6 +117,18 @@
     "ns": 0,
     "title": "Florp",
     "missing": true
+   },
+   {
+    "pageid": 88,
+    "ns": 0,
+    "title": "Drusk",
+    "extract": "A drusk is a tool. Drusks are about thirty centimeters long.",
+    "revisions": [
+     {
+      "revid": 111,
+      "parentid": 0
+     }
+    ]
    }
   ]
  }

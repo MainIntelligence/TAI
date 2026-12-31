@@ -2038,6 +2038,15 @@ DONE 2026-12-30 ORDER (Order.h; World.h ORDER; Data/order.txt; ./tai -compare; s
 - PROBLEM: an individual isn't on a line with what's known of its kind: my dog and an elephant are still compared by what's typical (MEASURES), apart from what's told
 - [x] how many years older is Ann than Sue? tall, long and short are a line apart from big and small; what's usual of a kind joins in where nothing told settles it
 
+DONE 2026-12-31 IF-SENTENCES READ RIGHT, FROM WHERE I STAND, SIZES WONDERED (Parser.h; World.h; TAI.h WHAT SIZE IT IS; Data/dictionary/sizes.txt)
+- [x] if Ann is behind Tom and Tom is behind Sue, then Ann is behind Sue: was read as behind [Tom and Tom], [is behind Sue ...] with its subject after it; read right, and learned from (GoesIf)
+- [x] from where I stand, from here, from my side, from my point of view: whose left it is
+- [x] sizes of about 230 kinds of thing by hand, taken when the word is looked up or its size is wondered
+- [x] a question that turned on a size it doesn't know: everyone's, its definition's (fetched again if its page is a starter's), an article's, else it asks: How big is a snarf? About thirty centimeters.
+- [x] an amount is no class: a snarf is a tool. a snarf is thirty centimeters
+- PROBLEM: round a corner, and any turn but a quarter: waits for the model of the 3D world
+- PROBLEM: sizes are found only for what's wondered about; pages kept from before aren't read again otherwise
+
 DONE 2026-12-31 WHOSE LEFT, WHICH WAY IT FACES, HOW RELATIONS GO, HOW BIG (World.h; Data/sides.txt, Data/sizes.txt, Data/relations.txt)
 - [x] left is as one sees it facing the thing: the same for someone not there, beside one, or back to back; facing one another it asks whose was meant
 - [x] what someone thinks is left is as they see it
@@ -2046,11 +2055,11 @@ DONE 2026-12-31 WHOSE LEFT, WHICH WAY IT FACES, HOW RELATIONS GO, HOW BIG (World
 - [x] what's in the way follows from who's before whom
 - [x] a size guessed from comparisons, what it was in or who held it, and what its definition says (smaller than a village)
 - PROBLEM: only quarter turns; round a corner isn't known
-- PROBLEM: if Ann is behind Tom and Tom is behind Sue, then Ann is behind Sue: read wrong, so not learned from
+- //PROBLEM: if Ann is behind Tom and Tom is behind Sue, then Ann is behind Sue: read wrong, so not learned from (done above)
 - PROBLEM: one relation being another's other way round (parent of, child of) isn't learned
-- PROBLEM: the starter dictionary was written before definitions' sizes were kept: only words looked up from now on have them
+- //PROBLEM: the starter dictionary was written before definitions' sizes were kept: only words looked up from now on have them (done above)
 - PROBLEM: sizes from pictures, beside something of a known size: with vision
-- PROBLEM: from where I stand, from my side: read, but not taken as whose left it is (for me is)
+- //PROBLEM: from where I stand, from my side: read, but not taken as whose left it is (for me is) (done above)
 
 DONE 2026-12-31 SIDES AND SIGHT (World.h SIDES; Data/sides.txt; stage 5)
 - [x] left, right, behind, in front: from where who says it is, or would be; a thing's own front; someone's own left

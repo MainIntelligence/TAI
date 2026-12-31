@@ -3681,7 +3681,7 @@ struct Tai {
       if (asked.contains(s->name) || quiet[s->name] > clock()) { continue; }
       std::vector<std::string> some;
       for (const std::string& w : WantedOf(*s)) {
-        if (Kept(*s, w) || some.size() >= (size_t)s->most) { continue; }
+        if ((Kept(*s, w) && !(s->use == "words" && afresh.contains(w))) || some.size() >= (size_t)s->most) { continue; }
         if (s->use != "words" && names.contains(w)) { if (some.empty()) { some.push_back(w); break; } continue; }  //two together would say they go together
         some.push_back(w);
       }
@@ -3732,7 +3732,7 @@ struct Tai {
       pages++;
       unkept.insert(c.name + "/" + e.word);
     }
-    for (const std::string& w : some) { WantedOf(c).erase(w); }
+    for (const std::string& w : some) { WantedOf(c).erase(w); if (c.use == "words") { afresh.erase(w); } }
     //unanswered.insert(left.begin(), left.end());
     for (const std::string& w : left) { unanswered.insert(c.use == "words" ? w : c.name + "/" + w); }
     came = true;
@@ -6002,6 +6002,69 @@ struct Tai {
     return n;
   }
   //What's kept with n of its being word e.word's meaning m
+  /******************** WHAT SIZE IT IS ***********************/
+  /* A question that turned on how big a kind is, which it doesn't know (World.h lacking: is the farm near the pond?), sends it to find out, the
+     cheapest way first:
+       what everyone knows    Data/dictionary/sizes.txt, by hand (WORD@KIND: SIZE): at once, and the question's answered by it
+       what's said of it      its definition, read again if its page is from the starter, which says no sizes (HOW BIG IT SAYS), then what an
+                              encyclopedia says of it: looked into as any open question is (OPEN QUESTIONS: Look), in its own time
+       whoever's there        How big is a pond? About twenty meters.
+     Sizes are given only once they're wondered about: a kind placed oddly takes none it can't have (within what it's under is) */
+  std::map<std::string, std::vector<std::pair<std::string, Prop>>> sizes1;  //word => (of which kind, how big)
+  bool sizesRead = false;
+  void ReadSizes() {
+    if (std::exchange(sizesRead, true)) { return; }
+    std::ifstream in(dir + "/dictionary/sizes.txt");
+    for (std::string l; std::getline(in, l);) {
+      const size_t c = l.find(": "), at = l.find('@');
+      if (c == std::string::npos || l.starts_with("//")) { continue; }
+      std::string key, err;
+      Prop p;
+      if (!ParseProp("size " + l.substr(c + 2), key, p, err)) { std::cerr << "sizes.txt: " << l << ": " << err << "\n"; continue; }
+      sizes1[l.substr(0, std::min(at, c))].push_back({at < c ? l.substr(at + 1, c - at - 1) : "", p});
+    }
+  }
+  //What everyone knows of how big one of kind n is, kept with it. Was there anything?
+  bool GiveSize(uint32_t n) {
+    ReadSizes();
+    if (!starter || !World::NoOwnSize(n)) { return false; }
+    Speaking english(*this, "en");
+    for (const std::string& w : World::Spellings(n)) {
+      const auto it = sizes1.find(Lower(w));
+      if (it == sizes1.end()) { continue; }
+      for (auto [kind, p] : it->second) {
+        std::string err;
+        const uint32_t k = kind.empty() ? 0 : tree.Find(kind, err);
+        if (!kind.empty() && (!k || !tree.Is(n, k))) { continue; }
+        if (Prop up; World::Ends(tree.nodes[n].parent, "size", up)) { p.lo = std::max(p.lo, up.lo); p.hi = std::min(p.hi, up.hi); }
+        if (p.lo <= p.typ && p.typ <= p.hi && tree.SetProp(n, "size", p, err)) { return true; }
+      }
+    }
+    return false;
+  }
+  //Answers since from that turned on a size everyone knows: answered again by it
+  void SizedNow(size_t from) {
+    if (!curious) { return; }
+    for (size_t i = from; i < world.replies.size(); i++) {
+      const auto it = world.sizing.find(world.replies[i].first);
+      if (it == world.sizing.end()) { continue; }
+      bool any = false;
+      for (uint32_t k : std::vector<uint32_t>(it->second)) { any |= GiveSize(k); }
+      if (!any) { continue; }
+      const size_t had = world.replies.size();
+      const uint32_t q = world.replies[i].first;
+      world.lacking.erase(q);
+      world.Absorb(q);
+      if (world.replies.size() > had) { world.replies[i].second = world.replies.back().second; }
+      world.replies.resize(std::min(had, world.replies.size()));
+    }
+    world.sizing.clear();
+  }
+  static void KeepSized(uint32_t n, const Meant& t) {
+    std::vector<std::string>& w = tree.nodes[n].props["sized"].words;
+    w.clear();
+    for (const std::string& x : t.sized) { std::stringstream ss(x); for (std::string y; ss >> y;) { w.push_back(std::isdigit((unsigned char)y[0]) ? "m" + y : y); } }
+  }
   void Mark(uint32_t n, const Source1& s, const Entry& e, const Meant& m, size_t i, uint32_t to, uint32_t branch) {
     Node& d = tree.nodes[n];
     std::string from = s.name;
@@ -6019,7 +6082,7 @@ struct Tai {
     if (branch == CORE(noun)) {
       Meant t = m;
       if (!e.own) { Sizes(t); }  //HOW BIG IT SAYS
-      if (!t.sized.empty()) { std::vector<std::string>& w = tree.nodes[n].props["sized"].words; w.clear(); for (const std::string& x : t.sized) { std::stringstream ss(x); for (std::string y; ss >> y;) { w.push_back(std::isdigit((unsigned char)y[0]) ? "m" + y : y); }  /*a number alone is read as a range*/ } }
+      if (!t.sized.empty()) { KeepSized(n, t); }  //a number alone is read as a range
     }
     if (branch == CORE(action)) {  //to flutter (one's eyelashes or eyes): what it's done to, in brackets
       const size_t a = m.text.find('('), b = m.text.find(')', a == std::string::npos ? a : a + 1);
@@ -7478,6 +7541,20 @@ struct Tai {
     out = AnswerNow(s);
     return !out.empty() ? Looks::FOUND : s.from.empty() ? Looks::NONE : Looks::READ;
   }
+  std::set<std::string> afresh;  //words looked up again, though there's a page of them
+  /* Does s turn on how big what's called topic is, and may its definition say? true: it's on its way. Once it's here what it says is kept with
+     the kind */
+  bool SizeOnWay(const Sought& s, const std::string& topic) {
+    if (s.name) { return false; }
+    for (uint32_t k : world.KindsAsked(s.q)) {
+      if (!world.Sizeless(k) || tree.nodes[k].props.contains("sized") || (s.q != World::HowBig(k) && !world.lacking.contains(s.q)) || !IsIn(topic, World::Spellings(k))) { continue; }
+      if (afresh.contains(topic)) { return Reachable() && !unanswered.contains(topic); }
+      const Entry* e = Have(topic);
+      if (e && e->there && e->when == "0" && Reachable() && thought.insert("size of " + topic).second) { afresh.insert(topic); wanted.insert(topic); return true; }
+      if (const Meant* m = thought.contains("size of " + topic) ? MeaningOf(k) : nullptr; m && !m->sized.empty()) { KeepSized(k, *m); }
+    }
+    return false;
+  }
   //Looks a little further into s: the next sentence of what it's reading, or the next thing to read
   Looks Look(Sought& s, std::string& out) {
     if (s.reading) {
@@ -7490,6 +7567,7 @@ struct Tai {
     if (s.from.empty()) { return Looks::NONE; }
     const std::string topic = s.from[0];
     if (reading1 && reading1->a.topic == topic) { s.reading = std::exchange(reading1, {}); return Looks::READ; }  //it was reading that
+    if (SizeOnWay(s, topic)) { SendOut(); return Looks::WAIT; }  //how big it is, as its definition has it (WHAT SIZE IT IS)
     const Entry* e = HaveAbout(topic);
     if (!e && TopicsReachable() && WantAbout(topic, s.name)) { SendOut(); return Looks::WAIT; }
     if (!e && !TopicsReachable()) { s.missed = true; }
@@ -8365,7 +8443,7 @@ struct Tai {
     world.BeginTurn();  //what praise in this text is for: what was said since (World.h SHARING)
     //Converse(text);
     //bool waiting = !world.wanted.empty();  //it asked something: a bare answer (a hammer, yes) is meant
-    bool waiting = !world.wanted.empty() || world.NameAsked() || world.tieAsked.of || world.leftAsked || world.sideAsked;  //it asked something: a bare answer (a hammer, yes, songbirds, my left) is meant
+    bool waiting = !world.wanted.empty() || world.NameAsked() || world.tieAsked.of || world.leftAsked || world.sideAsked || world.sizeAsked;  //it asked something: a bare answer (a hammer, yes, songbirds, my left) is meant
     std::vector<Reading> rs = Converse(text);
     std::vector<std::string> out;
     if (!corrected.empty()) { out.push_back(corrected); corrected.clear(); from = replyFrom; }  //understood again (CORRECTIONS): what's said after it answered as usual
@@ -8378,6 +8456,7 @@ struct Tai {
     }
     world.Teach();  //what the story comes to (World.h MORALS)
     Wondered();  //why the story's acts were done, thought while reading (World.h OUTCOMES)
+    SizedNow(from);
     for (size_t i = from; i < world.replies.size(); i++) {
       if (world.replies[i].second == World::DontKnow() && !unheard.empty()) { later.push_back({unheard, text}); unheard.clear(); out.push_back("I will look it up."); continue; }  //how cat sounds
       if (world.replies[i].second == World::DontKnow() && Lacking()) { promised = true; owed.push_back(SayTerm(world.replies[i].first)); out.push_back("I do not know yet. I will look it up."); continue; }  //answered when it's found (Arrive)
@@ -9577,7 +9656,7 @@ struct Tai {
     }
     Forget0();
   }
-  void Forget0() { unsure.clear(); whichAsked = {}; sending = Sending(); maySend.clear(); notSend.clear(); written.clear(); anew.clear(); narrowed.clear(); askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sought.clear(); taken.clear(); sumLook.clear(); letterKinds.clear(); uses.clear(); chosen.clear(); better.clear(); doubting.clear(); rethought.clear(); lackNow.clear(); puzzles.clear(); later.clear(); toTell.clear(); promised = false; wordHeard.clear(); wordsGone.clear(); notes.clear(); wordsAt = 0; }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
+  void Forget0() { unsure.clear(); whichAsked = {}; sending = Sending(); maySend.clear(); notSend.clear(); written.clear(); anew.clear(); afresh.clear(); narrowed.clear(); askedOf.clear(); askedText.clear(); talkedOf.clear(); Close(); Speaker::refers.clear(); Speaker::spoken.clear(); World old; if (recalled) { old = world; } context.Clear(); world.Clear(); KeepExperience(old); journal.clear(); branches.clear(); thoughts.clear(); thoughtTerms.clear(); thoughtAt.clear(); thoughtWhy.clear(); whysThought = 0; said.clear(); asking.clear(); thought.clear(); sought.clear(); taken.clear(); sumLook.clear(); letterKinds.clear(); uses.clear(); chosen.clear(); better.clear(); doubting.clear(); rethought.clear(); lackNow.clear(); puzzles.clear(); later.clear(); toTell.clear(); promised = false; wordHeard.clear(); wordsGone.clear(); notes.clear(); wordsAt = 0; }  //sums read: Math.h SUMS; letters told: Notation.h LETTER KINDS
 
   /******************** THINKING (the loop) ***********************/
   /* THINKING stage 5: thinking goes on all the time, as branches on a stack; Step works the top one a step:
@@ -9718,7 +9797,7 @@ struct Tai {
   auto Rest() {
     World& w = world;
     return std::tie(corrected, replyFrom, replaying, hearing, admitted, admitAt, relaying, mentioned, askedOf, askedText, talkedOf, became, hush, secret, needAsked,
-                    wanted, topics, names, reading1, sought, answer, articles, unanswered, later, promised, owed, formed, uses, chosen, better, doubting, rethought, lackNow, anew, puzzles, toTell, curious, looked, defining, near, unsure, whichAsked, whysThought, branches, thoughts,
+                    wanted, topics, names, reading1, sought, answer, articles, unanswered, later, promised, owed, formed, uses, chosen, better, doubting, rethought, lackNow, anew, afresh, puzzles, toTell, curious, looked, defining, near, unsure, whichAsked, whysThought, branches, thoughts,
                     thoughtTerms, thoughtAt, thoughtWhy, said, asking, thought, language, letterKinds, userForms, sizeEq, sumLook, sayStyle, unfold, told, ::learned,
                     Math::learnedFor, laws, regsHeard, markFused, Parser::literal, Parser::stanceOf, Parser::politeOf, Parser::resumed, Parser::heardSex, Speaker::marked,
                     Speaker::probe, Speaker::hearing, Speaker::literals, Speaker::chosen, Speaker::stancing, Speaker::refers, Speaker::spoken, w.vague, w.onlying,

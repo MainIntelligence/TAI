@@ -119,3 +119,19 @@ The ball is on the car's left. Is the ball to the left of the car? I see the fro
 turns: the ball is on the car's left. is the ball to the left of the car? | the front. => No, the ball is not left of the car.
 turns: the ball is on the car's left. is the ball to the left of the car? | I see the back of it. => Yes, the ball is left of the car.
 The ball is on the car's left. | Is the ball to the left of the car? => I do not know. Which side do you see of the car?
+//Rules told with if, and from where someone stands (2026-12-31; from If A is above B on, held out)
+If Ann is an ancestor of Tom and Tom is an ancestor of Sue, then Ann is an ancestor of Sue. Kay is an ancestor of Jim. Jim is an ancestor of Bob. | Is Kay an ancestor of Bob? => ~Yes
+If Ann is married to Tom, then Tom is married to Ann. Kay is married to Jim. | Is Jim married to Kay? => ~Yes
+If Ann is a friend of Tom and Tom is a friend of Sue, Ann is not a friend of Sue. Kay is a friend of Jim. Jim is a friend of Bob. | Is Kay a friend of Bob? => No
+[John] Mary is facing me. From where I stand, the cup is to the left of the plate. | [Mary] Is the cup to the right of the plate? => Yes
+[John] Mary is facing me. The cup is to the left of the plate from my side. | [Mary] Is the cup to the right of the plate? => Yes
+[John] Mary is facing me. From here, the cup is to the left of the plate. | [Mary] Is the cup to the right of the plate? => Yes
+Mary and John are facing each other. From where Mary is standing, the cup is to the left of the plate. | Is the cup to the right of the plate for John? => Yes
+If A is above B and B is above C, then A is above C. The cup is above the box. The box is above the rug. | Is the cup above the rug? => Yes
+If Ann is related to Tom, Tom is related to Ann. Kay is related to Jim. | Is Jim related to Kay? => ~Yes
+If the dog is a relative of the cat and the cat is a relative of the pig, then the dog is a relative of the pig. Kay is a relative of Jim. Jim is a relative of Bob. | Is Kay a relative of Bob? => ~Yes
+[John] Mary is facing me. From my point of view, the cup is to the left of the plate. | [Mary] Is the cup to the right of the plate? => Yes
+[John] Mary is facing me. The cup is to the left of the plate from where I am standing. | [Mary] Is the cup to the right of the plate? => Yes
+[John] Mary is facing me. From where you stand, the cup is to the left of the plate. | [Mary] Is the cup to the right of the plate? => No
+Mary and John are facing each other. From Mary's side, the cup is to the left of the plate. | Is the cup to the right of the plate for John? => Yes
+Mary is facing John. From where Mary stands, the cup is to the left of the plate. | Is the cup to the right of the plate for John? => I do not know

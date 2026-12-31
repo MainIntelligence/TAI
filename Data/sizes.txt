@@ -22,3 +22,11 @@ The dax is in the cup. The wug is one hundred meters from the dax. | Is the wug 
 //after the work (and above, a marble only smaller than what fits in some cup: at first I expected Yes)
 The blick is in the cup. | How big is the blick? => ~smaller than
 The blick is on the table. | Is the blick smaller than the table? => I do not know
+//An amount, as big as, and what everyone knows (2026-12-31; the last three held out)
+A spoon is fifteen centimeters. | How big is a spoon? => ~about 15 centimeters
+A dax is as big as a cup. | How big is a dax? => ~centimeters
+The dog ran to the wall. | Is a wall bigger than a cup? => Yes
+A blick is two meters. | How big is a blick? => ~about two meters
+A wug is as small as a cup. | Is a wug smaller than a house? => Yes
+The book is near the cup. | Is a river longer than a book? => Yes
+A snarf is a tool. A snarf is about thirty centimeters. | How big is a snarf? => ~about 30 centimeters
