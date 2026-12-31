@@ -82,6 +82,8 @@ constexpr float PRON_MOD_PEN = 2.0f;  //a preposition phrase on a pronoun (him t
 constexpr float NAME_MOD_PEN = 1.0f;  //on a name (Gerda to the palace)
 constexpr float NAMED_TWO_PEN = 3.0f;  //called two names, one with its own noun (called Kay and a girl called Gerda): a boy and a girl
 constexpr float NAME_REL_PEN = 1.0f;  //a relative clause with that on a name (told Mary that ...: the clause is told): Parser::NameRel
+constexpr float ATTR_PEN = 1.0f;   //a doing's form before what does it, or has it done to it (a broken leg, the sleeping dog): an adjective of the same word first
+constexpr float ATTR_DONE_PEN = 1.0f;  //on top of it, what it did (the fallen tree): fewer verbs are said so
 constexpr float RPASS_PEN = 1.5f;  //it after a noun, the relative and be left out (a block baked by the sun): rarer than is a tool used
 constexpr float SENT_PEN = 1.0f;   //per sentence, finding where sentences end (Parser::FirstSentence)
 constexpr int SEG_WINDOW = 24;
@@ -481,8 +483,22 @@ struct Parser {
     const uint32_t s = HeadSense(t);
     return s && tree.BranchNode(tree.senses[s].node) == CORE(determiner) && std::ranges::any_of(tree.senses[s].types, [](const auto& x) { return wtypes.types[x.first].name == "determiner"; });
   }
+  /* Broken, sleeping before a noun: what's so of it (a broken leg is a leg that is broken, the sleeping dog is the dog that is sleeping), read
+     as that relative clause. It's on the noun by itself, that(leg, ATTRIBUTIVE(...)), till Settle has what's round it inside (Hoisted) */
+  static bool AttributeWord(uint32_t cat) { return cat == CAT_PASSVP || cat == CAT_SINGVP; }
+  //Done, and with nothing it's done to: a fallen tree is a tree that fell
+  static uint32_t DoneCat() { static const uint32_t c = cats.Func(CAT_SEN, dirs.subj, CAT_NP); return c; }
+  static uint32_t AdjectiveCat() { for (const WordType& t : wtypes.types) { if (t.name == "adjective" && !t.senses.empty()) { return t.senses[0].cat; } } return 0; }
+  Item Attributive(const Item& it) {
+    const uint32_t n = FreshVar(), clause = Norm(MkApp(it.term, {MkVar(n)}));
+    const bool done = it.cat == DoneCat();
+    const uint32_t is = MkApp(MkTag(done ? "PAST" : "PRESENT"), {it.cat == CAT_SINGVP ? MkApp(MkTag("PROGRESSIVE"), {clause}) : clause});
+    Item g = Made(AdjectiveCat(), MkLam(n, MkApp(RelThat(), {MkVar(n), MkApp(MkTag("ATTRIBUTIVE"), {is})})), it.score - ATTR_PEN - (done ? ATTR_DONE_PEN : 0), it.head, it.term);
+    g.dist = it.dist;
+    return g;
+  }
   //Rules that change one item's category. atend: the span ends the sentence, so missing right arguments can be gaps
-  void Unary(std::vector<Item>& cell, bool atend) {
+  void Unary(std::vector<Item>& cell, bool atend, bool word = false) {  //word: the span is one word
     for (int i = 0; i < cell.size(); i++) {
       Item it = cell[i];
       Cat c = cats.Get(it.cat);
@@ -498,6 +514,8 @@ struct Parser {
         g.dist = it.dist;
         Add(cell, g);
       }
+      if (word && it.cat == DoneCat() && lex.HasOrder("attributive") && std::ranges::none_of(cell, [](const Item& o) { const uint32_t r = cats.Get(o.cat).res; return r == CAT_S || r == CAT_SB; })) { Add(cell, Attributive(it)); }  //the fallen tree, not the walked dog: a form of its own
+      if (word && AttributeWord(it.cat) && lex.HasOrder("attributive")) { Add(cell, Attributive(it)); }  //a broken leg
       if (it.cat == CAT_BVP && lex.RoleWord("infinitive").empty() && lex.InRole("base-forms", "BARE")) {  //je veux manger: the infinitive needs no to (French)
         Add(cell, {cats.Func(CAT_STO, dirs.subj, CAT_NP), it.term, it.score, it.head, false, it.dist});
       }
@@ -1724,11 +1742,50 @@ struct Parser {
     const Term x = terms.Get(t), h = x.k == TK::App ? terms.Get(x.args[0]) : Term{};
     return x.k == TK::App && x.args.size() == n + 1 && h.k == TK::Sym && !h.s && syms.Name(h.v) == tag;
   }
-  static uint32_t Settle(uint32_t t) {
+  static uint32_t Settle(uint32_t t) { return Unhoisted(Settle1(t)); }
+  //that(n, ATTRIBUTIVE(c)): c, else 0
+  static uint32_t AttributeOf(uint32_t t) {
+    const Term x = terms.Get(t);
+    return x.k == TK::App && x.args.size() == 3 && IsTagged(x.args[2], "ATTRIBUTIVE", 1) ? terms.Get(x.args[2]).args[1] : 0;
+  }
+  //All that's round the noun is inside: that(a(leg), PRESENT(break(_, a(leg))))
+  static uint32_t Unhoisted(uint32_t t) {
+    const uint32_t c = AttributeOf(t);
+    return c ? MkApp(terms.Get(t).args[0], {terms.Get(t).args[1], c}) : t;
+  }
+  //h on a noun with such a word: a(that(leg, ATTRIBUTIVE(...))) => that(a(leg), ATTRIBUTIVE(...)), said of a(leg); 0 if h isn't a noun's (with, not)
+  static uint32_t Hoisted(uint32_t h, const Term& hx, const std::vector<uint32_t>& a) {
+    const uint32_t c = a.empty() ? 0 : AttributeOf(a.back());
+    if (!c) { return 0; }
+    const uint32_t n = NodeOfSym(h);
+    const std::string tag = hx.k == TK::Sym && !hx.s ? syms.Name(hx.v) : "";
+    const bool on = a.size() == 2 ? tag == "POSSESSIVE" : a.size() == 1 && (hx.k == TK::App || tag == "PLURAL" || (n && (IsDeterminer(n) || IsAdjective(n))) || (!n && tag != "" && (std::isdigit((unsigned char)tag[0]) || std::islower((unsigned char)tag[0]))));
+    if (!on) { return 0; }
+    const uint32_t in = terms.Get(a.back()).args[1];
+    std::vector<uint32_t> as = a;
+    as.back() = in;
+    const uint32_t whole = MkApp(h, as);
+    const auto put = [&](auto&& me, uint32_t t) -> uint32_t {
+      if (t == in) { return whole; }
+      const Term x = terms.Get(t);
+      if (x.k != TK::App) { return t; }
+      std::vector<uint32_t> ys;
+      for (size_t i = 1; i < x.args.size(); i++) { ys.push_back(me(me, x.args[i])); }
+      return MkApp(x.args[0], ys);
+    };
+    return MkApp(terms.Get(a.back()).args[0], {whole, MkApp(MkTag("ATTRIBUTIVE"), {put(put, c)})});
+  }
+  static uint32_t Settle1(uint32_t t, bool verb = false) {  //verb: t is what's tensed, a guessed word its verb (the frozen lake melted), not a quality
     Term x = terms.Get(t);
     if (x.k != TK::App) { return t; }
     std::vector<uint32_t> a;
-    for (int i = 1; i < x.args.size(); i++) { a.push_back(Settle(x.args[i])); }
+    const Term h0 = terms.Get(x.args[0]);
+    const std::string t0 = h0.k == TK::Sym && !h0.s ? syms.Name(h0.v) : "";
+    const bool tensed = ClauseTagName(t0) || t0 == "PROGRESSIVE" || t0 == "PERFECT" || t0 == "GERUND" || t0 == "PROSPECTIVE" || (verb && NodeOfSym(x.args[0]) == CORE(not_));
+    for (int i = 1; i < x.args.size(); i++) { a.push_back(Settle1(x.args[i], tensed)); }
+    if (AttributeOf(t)) { return MkApp(x.args[0], a); }
+    if (const uint32_t up = verb && t0.contains('*') ? 0 : Hoisted(x.args[0], terms.Get(x.args[0]), a)) { return up; }
+    for (uint32_t& y : a) { y = Unhoisted(y); }
     uint32_t h = Settle(x.args[0]);
     Term hx = terms.Get(h);
     if (hx.k == TK::Sym && !hx.s && syms.Name(hx.v) == "DATIVE" && a.size() == 1) {  //the dative's preposition
@@ -2393,7 +2450,7 @@ struct Parser {
         float ctx = Rival(look[i], s) ? (s && IsAction(tree.senses[s].node) ? CTX_DOING_W : CTX_W) * local.Affinity(s) : 0;
         Add(chart[i][i + 1], {li.cat, li.term, std::log(li.weight) + ctx, i});
       }
-      Unary(chart[i][i + 1], i + 1 == n);
+      Unary(chart[i][i + 1], i + 1 == n, true);
     }
     for (int len = 2; len <= n; len++) {
       for (int i = 0; i + len <= n; i++) {

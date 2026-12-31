@@ -1742,6 +1742,7 @@ struct Tai {
     World::taughtFor = [this](const std::string& l, const std::string& w) { return TaughtFor(l, w); };
     World::judge = [this](uint32_t k) { Judge(k); };
     Page::thing = [this](const std::string& w) { const Entry* e = Have(w); for (size_t i = 0; e && i < e->means.size(); i++) { if (e->means[i].lang == "en" && e->means[i].forms.empty()) { return PartNode(e->means[i].part) != CORE(adjective); } } return true; };
+    World::named = [this](uint32_t part, uint32_t k) { return Named1(part, k); };
     World::unable = [this](uint32_t k, uint32_t v) { return Unable(k, v); };
     World::imagined = [this](uint32_t v, uint32_t k, uint32_t at, uint32_t x) { return CouldDo(v, k, at, x); };
     World::would = [this](uint32_t v, uint32_t at) { return Would(v, at); };
@@ -3369,8 +3370,10 @@ struct Tai {
     const uint32_t b = tree.BranchNode(n);
     const Prop* f = tree.nodes[n].props.contains("from") ? tree.PropOf(n, "from") : nullptr;
     if (f && f->words.size() > 2) { if (const Entry* e = Have(f->words[1]); e && e->there) { const size_t i = std::strtoul(f->words[2].c_str(), nullptr, 10); if (i && i <= e->means.size()) { out = &e->means[i - 1]; } } }
+    const Prop* nth = !out && tree.nodes[n].props.contains("meaning") ? tree.PropOf(n, "meaning") : nullptr;  //the dictionary says which: hoof (meaning 1)
     for (const std::string& w : out ? std::vector<std::string>{} : World::Spellings(n)) {
       const Entry* e = Have(w);
+      if (nth && nth->range && nth->typ >= 1 && e && e->there && nth->typ <= e->means.size()) { out = &e->means[(size_t)nth->typ - 1]; break; }
       for (size_t i = 0; e && e->there && i < e->means.size(); i++) {
         const Meant& m = e->means[i];
         if (m.lang != "en" || PartNode(m.part) != b || !m.forms.empty() || (m.text.empty() && m.over.empty())) { continue; }
@@ -4190,6 +4193,7 @@ struct Tai {
     int place = 0;  //in its entry
     std::string* why = nullptr;
     uint32_t b = 0, kind = 0;  //its part of speech, and the kind of thing it is
+    uint32_t over = 0;  //what the meaning it's a sort of is
     bool worked = false;  //is that kind worked out (Place), not read off the definition?
     float score = 0;
     bool misfit = false;  //unusual, or impossible, where the word was said
@@ -4200,11 +4204,12 @@ struct Tai {
     bool Is(const char* what) const { return s.Labelled(m, what); }
     bool Excused() const { return speaks || peopled || broader || made; }
   };
-  float Weighed(const Source1& s, const Meant& m, const Use& u, int place, bool& misfit, std::string* why = nullptr, uint32_t is1 = 0) {  //is1: the kind of thing it is, when that's been worked out (Place)
+  float Weighed(const Source1& s, const Meant& m, const Use& u, int place, bool& misfit, std::string* why = nullptr, uint32_t is1 = 0, uint32_t over = 0) {  //is1: the kind of thing it is, when that's been worked out (Place)
     Weighing w{s, m, u, place, why};
     w.b = PartNode(m.part);
     w.kind = is1 ? is1 : w.b == CORE(noun) ? KindSaid(m, w.b) : 0;
     w.worked = is1;
+    w.over = over;
     w.subjects = SubjectsOf(s, m);
     LimitByFit(w);
     //LimitBySound(w);  //when it's heard, not read
@@ -4316,8 +4321,9 @@ struct Tai {
       });
       if (none) { w.Add(-NOT_ITS, "it has no " + tree.Name(it->second)); }
     }
-    if (w.b != CORE(noun) || !w.kind || !tree.Is(w.kind, CORE(animal))) { return; }
-    for (uint32_t p : w.u.has) { if (World::PartOf(w.kind, World::WordTerm(p)).is == 1) { w.Add(BODY_W, "has a " + tree.Name(p)); return; } }
+    //(was: more for an animal that has it. But one whose kind isn't worked out yet lost by that: how many legs does a wolf have, a man?)
+    if (w.b != CORE(noun) || (!w.kind && !w.over)) { return; }
+    for (uint32_t p : w.u.has) { if (World::NotIts(w.kind, World::WordTerm(p)) || (!tree.Is(w.kind, CORE(animal)) && World::NotIts(w.over, World::WordTerm(p)))) { w.Add(-BODY_W, "has no " + tree.Name(p)); return; } }
   }
   void LimitByClues(Weighing& w) {
     const Meant& m = w.m;
@@ -4632,11 +4638,13 @@ struct Tai {
     const float t = sum(), all = tree.Else(at, 0);
     if (t < TypeTree::FEWEST || all <= 0) { return 0; }
     float out = 0;
+    bool been = false;
     for (uint32_t a = k; a && a != CORE(thing) && a != CORE(noun); a = tree.nodes[a].parent) {
       float m = 0;
       for (const auto& [x, n] : got) { if (IsNoun(x) && tree.Is(x, a)) { m += n; } }
       const float base = (tree.Else(at, a) + 1) / (all + 1), x = std::log((m + 2 * base) / (t + 2) / base) * t / (t + HEARD_HALF);
-      if (std::abs(x) > std::abs(out)) { out = x; }
+      if ((m > 0 && !been) || std::abs(x) > std::abs(out)) { out = x; }  //mammals haven't been heard of there, but animals have, and it's one
+      been |= m > 0;
     }
     return std::clamp(out, -2.0f, 2.0f);
   }
@@ -4680,7 +4688,7 @@ struct Tai {
      that is. What's supposed are the things it names, by their pages: not what sort of thing it is, what it's made of (a stuff), nor people,
      who are always about */
   static inline float SUPPOSED_W = 0.3f, SUPPOSED_GO = 0.3f;  //so much a thing said must go with one supposed for it to be about
-  static inline float SPRUNG_W = 0.2f, SPRUNG_CLUE = 0.1f, MADE_W = 1.2f, SPELLED_W = 0, WHOSE_W = 1.2f, ASIDE_W = 0.5f, CORE_W = 0.4f, CORE_FAR = 0.1f, SITUATED = 0.15f;
+  static inline float SPRUNG_W = 0.2f, SPRUNG_CLUE = 0.1f, MADE_W = 1.2f, SPELLED_W = 0, WHOSE_W = 1.2f, ASIDE_W = 0.5f, CORE_W = 0.4f, CORE_FAR = 0.1f, CORE_FIRST = 1.5f, CORE_TRADE = 0.4f, SITUATED = 0.15f;
   static inline bool NOPAGE_THING = true;
   static constexpr int NEAREST = 7;
   float clue = 0;  //how far what was said spoke for the last meaning weighed
@@ -4769,12 +4777,14 @@ struct Tai {
       if (is.size() < 2) { out[o] = is[0]; continue; }
       std::vector<std::set<std::string>> says;
       for (size_t i : is) { says.push_back(Says(ms[i])); says.back().erase(company.Base(word)); }
+      const auto own = [&](size_t k) { const std::vector<std::string>& l = ms[is[k]].labels; return l.empty() || l == std::vector<std::string>{"countable"}; };
       float best = 0;
       for (size_t j = 0; j < is.size(); j++) {
-        if (!ms[is[j]].labels.empty() && ms[is[j]].labels != std::vector<std::string>{"countable"} && j) { continue; }  //of some subject: a use of it
+        if (!own(j) && j) { continue; }  //of some subject: a use of it
         float x = 0;
-        for (size_t k = 0; k < is.size(); k++) { if (k != j) { x += company.Bear(says[j], says[k]) / std::max<size_t>(1, says[k].size()); } }
-        x = x / (is.size() - 1) * (1 - CORE_FAR * std::min<size_t>(j, 5));
+        float n = 0;  //some trade's use of the word says less of what it mostly is: a ship's horses are equipment, too
+        for (size_t k = 0; k < is.size(); k++) { if (k != j) { const float by = own(k) ? 1 : CORE_TRADE; n += by; x += by * company.Bear(says[j], says[k]) / std::max<size_t>(1, says[k].size()); } }
+        x = x / n * (1 - CORE_FAR * std::min<size_t>(j, 5)) * (j ? 1 : CORE_FIRST);
         if (x > best) { best = x; out[o] = is[j]; }
       }
       for (size_t i : is) { if (Gist::General(Gist::Words(ms[i].text, false))) { out[o] = i; break; } }  //more generally, any word: it says so itself
@@ -5780,10 +5790,32 @@ struct Tai {
   //Each weighed by itself (Weighed), its place counted within its origin: another origin's first meaning isn't after all of the first's (tears
   //cried, after tears torn). What part of speech isn't known: as the entry has them all
   std::map<int, uint32_t> knownAs;  //the word's meanings it has a concept of, by place on its page (WhichOne)
+  //Is it an animal, by its definition or that of what it is: a horse, a mammal?
+  bool Bodied(const Meant& m) {
+    if (const uint32_t k = KindSaid(m, CORE(noun))) { return tree.Is(k, CORE(animal)); }
+    for (const std::string& text : Defined1(m.text)) {
+      for (const std::string& w : Source1::Words(Plainly(text.substr(0, text.find(" |"))))) {
+        if (std::ranges::any_of(tree.WordSenses(Lower(w), 0), [](uint32_t s) { return tree.Is(tree.senses[s].node, CORE(animal)); })) { return true; }
+      }
+    }
+    return false;
+  }
+  //What the meaning that the ith is a sort of is: in gymnastics, a piece of equipment: equipment. Only when what it has is asked (LimitByBody)
+  uint32_t Over(const Choosing& c, size_t i) {
+    const std::vector<Meant>& ms = c.got.means;
+    if (c.at.has.empty() || ms[i].deep < 2) { return 0; }
+    for (size_t j = i, deep = ms[i].deep; j-- > 0 && deep > 1;) {
+      if (ms[j].part != ms[i].part || ms[j].deep >= deep) { continue; }
+      if (const uint32_t k = KindSaid(ms[j], PartNode(ms[j].part))) { return k; }
+      deep = ms[j].deep;
+    }
+    return 0;
+  }
   void WeighMeanings(Choosing& c) {
     struct Placed1 { int seen = 0, last = 0, origins = 0; };
     std::map<uint32_t, Placed1> places;
     NoteSisters(c);
+    if (!c.at.has.empty() && std::ranges::none_of(c.got.means, [&](const Meant& m) { return PartNode(m.part) == CORE(noun) && MayMean(c, m) && Bodied(m); })) { c.at.has.clear(); }  //no table has ears, whichever is meant
     for (size_t i = 0; i < c.got.means.size(); i++) {
       const Meant& m = c.got.means[i];
       if (!MayMean(c, m)) { continue; }
@@ -5794,7 +5826,7 @@ struct Tai {
       if (!c.at.kind) { c.at.kind = KindSaid(m, b); }
       bool no = false;
       const auto has = knownAs.find((int)i);  //one it knows: what kind that is, is known
-      c.order.push_back({-Weighed(c.src, m, c.at, seen, no, c.dry && !noAsking ? nullptr : &c.whys[i], has != knownAs.end() ? has->second : 0), i});
+      c.order.push_back({-Weighed(c.src, m, c.at, seen, no, c.dry && !noAsking ? nullptr : &c.whys[i], has != knownAs.end() ? has->second : 0, Over(c, i)), i});
       c.clue[i] = clue;
       if (situated) { c.situated.insert(i); }
       if (no) { c.misfits.insert(i); }
@@ -5857,7 +5889,7 @@ struct Tai {
       if (!to || to == CORE(thing) || to == KindSaid(m, CORE(noun))) { continue; }
       bool no = false;
       c.whys[i].clear();
-      cost = -Weighed(c.src, m, c.at, c.had[i], no, c.dry && !noAsking ? nullptr : &c.whys[i], to);
+      cost = -Weighed(c.src, m, c.at, c.had[i], no, c.dry && !noAsking ? nullptr : &c.whys[i], to, Over(c, i));
       if (no) { c.misfits.insert(i); } else { c.misfits.erase(i); }
     }
     c.Sort();
@@ -8226,6 +8258,12 @@ struct Tai {
     const std::string w = h.lacks.empty() ? h.word : h.lacks;
     if (!w.empty() && !lex.InRole("definition-light", w)) { out.insert(w); }
     return out;
+  }
+  //Does the page of a part of the body name kind k as having it? A hoof: of a horse, an ox. Only by its own name: that mammals have claws says
+  //nothing of a horse
+  bool Named1(uint32_t part, uint32_t k) {
+    const std::string name = WordTo(k);
+    return tree.Is(k, CORE(animal)) && std::ranges::any_of(Source1::Words(Plainly(Meant1st(WordTo(part), CORE(noun), part))), [&](const std::string& w) { return Lower(w) == name; });
   }
   /* Does what a kind's page says of it, or a word there, say that it can't do v? A penguin is flightless: unable to fly. What says no is not, or
      a word made with a not (grammar.txt not-prefix: unable) */

@@ -278,6 +278,7 @@ outgrown: outgrow PARTICIPLE
 mice: mouse PLURAL
 teeth: tooth PLURAL
 feet: foot PLURAL
+fish: fish PLURAL
 geese: goose PLURAL
 oxen: ox PLURAL
 lice: louse PLURAL

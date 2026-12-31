@@ -192,6 +192,8 @@ order group-command-negated: support negation mid first rest
 order modified: modifier head
 //Adjectives before the noun too (the big dog; French says most after it: le chien noir)
 order described: adjective head
+//A verb's participle or -ing form before what it's so of (a broken leg, the sleeping dog: Parser.h Attributive, Speak.h AttributeSaid)
+order attributive: participle head
 //No object pronouns before the verb in English; types.txt's clitic slash needs a direction (French: je t'aime)
 order clitic: clitic first
 order floated: pronoun quantifier
