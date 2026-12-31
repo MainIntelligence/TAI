@@ -1674,6 +1674,11 @@ struct Parser {
     return MkApp(p.args[0], {MkApp(MkTag("QUESTION"), {MkApp(tn.args[0], {rel.args[2]})}), p.args[1]});
   }
   static uint32_t HeadNode1(uint32_t t) { const Term x = terms.Get(t); return x.k == TK::Sym && x.s ? tree.senses[x.s].node : 0; }
+  //Is t tag(...) of n arguments?
+  static bool IsTagged(uint32_t t, const char* tag, size_t n) {
+    const Term x = terms.Get(t), h = x.k == TK::App ? terms.Get(x.args[0]) : Term{};
+    return x.k == TK::App && x.args.size() == n + 1 && h.k == TK::Sym && !h.s && syms.Name(h.v) == tag;
+  }
   static uint32_t Settle(uint32_t t) {
     Term x = terms.Get(t);
     if (x.k != TK::App) { return t; }
@@ -1689,6 +1694,13 @@ struct Parser {
     }
     std::string tag = hx.k == TK::Sym && !hx.s ? syms.Name(hx.v) : "";
     if (tag == "QUESTION" && a.size() == 1) { if (const uint32_t q = MadeOfWhat(a[0])) { return q; } }
+    if (hx.s && NodeOfSym(h) == CORE(than) && a.size() == 2 && IsTagged(a[0], "QUESTION", 1)) {  //how much older is Ann than Sue? what she is than Sue
+      const uint32_t q = a[0], in = terms.Get(q).args[1], c = IsTagged(in, "PRESENT", 1) || IsTagged(in, "PAST", 1) ? terms.Get(in).args[1] : 0;
+      const Term be = c ? terms.Get(c) : Term{};
+      if (c && be.k == TK::App && be.args.size() == 3 && NodeOfSym(be.args[0]) == CORE(being)) {
+        return MkApp(terms.Get(q).args[0], {MkApp(terms.Get(in).args[0], {MkApp(be.args[0], {be.args[1], MkApp(h, {be.args[2], a[1]})})})});
+      }
+    }
     if (tag == "COMPARATIVE" && a.size() == 1) {  //more beautiful than Mary: than(COMPARATIVE(beautiful), Mary), as bigger than Mary is
       Term th = terms.Get(a[0]);
       if (th.k == TK::App && th.args.size() == 3 && NodeOfSym(th.args[0]) == CORE(than)) { return MkApp(th.args[0], {MkApp(h, {th.args[1]}), th.args[2]}); }

@@ -1668,6 +1668,7 @@ struct Lexicon {
   //PROBLEM: the parser keeps one item per category per span, so two same-category homographs (bat the animal,
   //bat the club) are decided by order here. Needs context: what the verb expects of its arguments
   static constexpr float JOINED_IS = 0.1f;  //is, joined, with a thing or a quality after it: the woman's book is hers, though the woman's a teacher is one; the man's small cat is beautiful
+  static constexpr float ALONE_W = 0.3f;   //the oldest, with no noun after it
   static constexpr float JOINED_W = 0.9f;  //each later word a joined form can be is this much less likely (a tie goes to the first)
   //pairs: with what the word is in a two-word verb; without, whether the word itself is known can be told
   std::function<bool(const Analysis&, uint32_t)> only;  //the next word looked up is only what this lets it be: a form of a sense (Parser::onlyAs)
@@ -1715,6 +1716,15 @@ struct Lexicon {
           else if (wtypes.types[ti].cls == "modal" && a.need == "verb" && a.swap && InRole("modal-forms", TagForm(a))) { AddSenses(items, wtypes.types[ti], x.sym, s, a, w); }  //il va devoir manger
           else if (wtypes.types[ti].cls == "modal" && a.need == "verb" && !a.swap) { ModalItems(items, wtypes.types[ti], a, w); }  //pouvait, devrait
         }
+      }
+    }
+    for (const Analysis& a : as) {  //the oldest; two years younger
+      const std::string_view tag = a.tags.size() == 1 ? syms.Name(a.tags[0]) : "";
+      const bool most = tag == "SUPERLATIVE";
+      if (!most && tag != "COMPARATIVE") { continue; }
+      for (uint32_t s : tree.WordSenses(a.lemma, language)) {
+        const auto is = [&](const char* type) { return std::ranges::any_of(tree.senses[s].types, [&](const auto& t) { return wtypes.types[t.first].name == type; }); };
+        if (is("adjective") && (most || !is("adjective.measure"))) { AddType(items, most ? "adjective.alone" : "adjective.more", tree.senses[s].sym, a, most ? ALONE_W : 1, s); }
       }
     }
     ConsItems(tok, items);

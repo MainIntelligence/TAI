@@ -199,7 +199,7 @@
   X(subject, "subject", "") \
   X(sum, "sum", "") \
   X(telling, "telling", "") \
-  X(than, "than", "") \
+  X(than, "than", "") X(equalling, "equalling", "preposition") \
   X(thanking, "thanking", "") \
   X(that_something, "that", "P:something") \
   X(the, "the", "") \
@@ -218,7 +218,7 @@
   X(what, "what", "") \
   X(which, "which", "") \
   X(whose, "whose", "") \
-  X(how_many, "how many", "") \
+  X(how_many, "how many", "") X(how_much, "how much", "") \
   X(where, "where", "") \
   X(who, "who", "") \
   X(why, "why", "") \

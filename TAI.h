@@ -8329,7 +8329,7 @@ struct Tai {
     std::vector<std::string> out;
     if (!corrected.empty()) { out.push_back(corrected); corrected.clear(); from = replyFrom; }  //understood again (CORRECTIONS): what's said after it answered as usual
     for (const Reading& r : rs) {
-      if (Meaningful(r, waiting)) { continue; }
+      if (Meaningful(r, waiting) || (r.terms.size() == 1 && world.BareWhy(r.terms[0]))) { continue; }
       world.replies.resize(std::min(from, world.replies.size()));  //what came with it was likely misheard too: not answered
       //return {NOT_UNDERSTOOD};
       return {NotUnderstood()};
@@ -9386,6 +9386,27 @@ struct Tai {
     if (!ok) { for (uint32_t n : InBranch(Lower(what), "noun")) { ok = World::Measure(n, scale, r); } }
     if (!ok) { return ""; }
     return QtyStr(r.lo, r.dim) + ".." + QtyStr(r.typ, r.dim) + ".." + QtyStr(r.hi, r.dim);
+  }
+  /* How a stands to b on a line (scale: age, size, ...), by all that was told of them and of others between them (World.h ORDER), and what
+     says so: Compare("Tom", "Sue", "age") => "more: Tom is older than Ann. Ann is older than Sue." "" if not known. a, b: names, or kinds */
+  std::string Compare(const std::string& a, const std::string& b, const std::string& scale) {
+    const auto who = [&](const std::string& w) -> uint32_t {
+      for (int id = FIRST_THING; id < world.ents.size(); id++) {
+        std::string nm = world.ents[id].name ? World::Name(world.ents[id].name) : "";
+        Unstar(nm);
+        if (!nm.empty() && Lower(nm) == Lower(w)) { return World::Ref(id); }
+      }
+      for (uint32_t n : InBranch(Lower(w), "noun")) {
+        for (int id = FIRST_THING; id < world.ents.size(); id++) { if (!world.ents[id].name && world.ents[id].Kind() == n) { return World::Ref(id); } }
+        return NodeWord(n);
+      }
+      return 0;
+    };
+    const uint32_t x = who(a), y = who(b);
+    if (!x || !y) { Fail(false, "I don't know of " + (x ? b : a)); return ""; }
+    const std::string s = world.CompareStr(x, y, scale);
+    if (s.empty()) { Fail(false, "nothing says"); }
+    return s;
   }
   /* Goals held (World.h GOALS), as said, with how each turned out so far: "The wolf wanted to eat the first pig.
      (open)", met or failed. who: a referent's name or kind (wolf), "" for everyone's */
