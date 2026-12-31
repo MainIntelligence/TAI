@@ -2038,6 +2038,15 @@ DONE 2026-12-30 ORDER (Order.h; World.h ORDER; Data/order.txt; ./tai -compare; s
 - PROBLEM: an individual isn't on a line with what's known of its kind: my dog and an elephant are still compared by what's typical (MEASURES), apart from what's told
 - [x] how many years older is Ann than Sue? tall, long and short are a line apart from big and small; what's usual of a kind joins in where nothing told settles it
 
+DONE 2026-12-31 SIDES AND SIGHT (World.h SIDES; Data/sides.txt; stage 5)
+- [x] left, right, behind, in front: from where who says it is, or would be; a thing's own front; someone's own left
+- [x] facing and across from one another: each other's left is right
+- [x] between, told or worked out on a line; what's between blocks sight or sound as it should; PRESENCE goes by the dictionary's asks
+- PROBLEM: someone facing another who isn't facing them says nothing yet; nor what's round a corner
+- PROBLEM: in front of the car, and the car in front of the house: which way the car faces isn't asked
+- PROBLEM: what's in the way is only what's told to be between two or what one's behind, not what follows from the lines
+- PROBLEM: what someone thinks is left of what is taken from where the speaker is, not from where they are
+
 DONE 2026-12-30 THE SKETCH (World.h THE SKETCH; Data/scene.txt; ./tai -sketch; stage 4)
 - [x] above, below, under, over: a line, so the lamp is above the rug through the table, and what's in the box is above what the box is above
 - [x] near, far and touching both ways round; what a word asks for is the dictionary's asks
