@@ -1704,6 +1704,14 @@ struct Parser {
         return MkApp(terms.Get(q).args[0], {MkApp(terms.Get(in).args[0], {MkApp(be.args[0], {be.args[1], MkApp(h, {be.args[2], a[1]})})})});
       }
     }
+    if (NodeOfSym(h) == CORE(than) && a.size() == 2) {  //Mary slept longer than John: PAST(than(COMPARATIVE(long)(sleep(Mary)), John))
+      const Term m = terms.Get(a[0]);
+      const Term in = m.k == TK::App && m.args.size() == 2 && terms.Get(m.args[0]).k == TK::App ? terms.Get(m.args[1]) : Term{};
+      const Term c = m.k == TK::App ? terms.Get(m.args[0]) : Term{};
+      if (in.k == TK::App && in.args.size() == 2 && !terms.Get(in.args[0]).s && syms.Name(terms.Get(in.args[0]).v) == "PAST" && c.k == TK::App && syms.Name(terms.Get(c.args[0]).v) == "COMPARATIVE") {
+        return MkApp(in.args[0], {MkApp(h, {MkApp(m.args[0], {in.args[1]}), a[1]})});
+      }
+    }
     if (tag == "COMPARATIVE" && a.size() == 1) {  //more beautiful than Mary: than(COMPARATIVE(beautiful), Mary), as bigger than Mary is
       Term th = terms.Get(a[0]);
       if (th.k == TK::App && th.args.size() == 3 && NodeOfSym(th.args[0]) == CORE(than)) { return MkApp(th.args[0], {MkApp(h, {th.args[1]}), th.args[2]}); }

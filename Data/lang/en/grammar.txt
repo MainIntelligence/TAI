@@ -214,3 +214,4 @@ order relative-of: head relative-of owner clause
 obliged: have
 obliged-to: to
 after obliged: BARE
+fewer-mass: less  //less water, fewer apples

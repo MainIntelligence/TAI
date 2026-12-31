@@ -2016,7 +2016,6 @@ DONE 2026-12-30 WHO, WHERE AND HOW MANY (World.h Fits, TurnedRound, PlacedSo, Fe
 - [x] did the pig eat the wolf? No, the wolf ate the pig: each argument in its own place (the dictionary's mutual: meeting goes both ways; the window broke, after John broke it)
 - [x] is the dog on the table? No, it's under it: the preposition counts; in the kitchen is in the house the kitchen's in
 - [x] few friends aren't many: as said, else up to 3 are few, 10 or more many, between them not known
-- PROBLEM: few and many go by fixed numbers, not by what's usual (the design's stage 2)
 - PROBLEM: only meeting is marked mutual; a verb looked up (marry, kiss) isn't: did Mary marry John? I do not know
 - PROBLEM: above, below, near aren't turned round or chained yet (the design's stage 4)
 - //PROBLEM: tire's page only says it's another spelling of tyre, and that counts against the meaning (another word's) rather than being tyre's own (done: SPELLED_W)
@@ -2036,19 +2035,18 @@ DONE 2026-12-30 ORDER (Order.h; World.h ORDER; Data/order.txt; ./tai -compare; s
 - [x] amounts add up (two years older than one who's six), as old as, not older, the oldest, how much older; two years younger is read
 - [x] comparisons that can't all be true: the least sure doesn't count; as sure, it doesn't know, and asks about the last told
 - [x] why?, said alone, is of what was asked last
-- PROBLEM: tall, long and big are one line (size): taller is bigger to it
 - PROBLEM: an individual isn't on a line with what's known of its kind: my dog and an elephant are still compared by what's typical (MEASURES), apart from what's told
-- PROBLEM: how many years older is Ann than Sue? isn't read
+- [x] how many years older is Ann than Sue? tall, long and short are a line apart from big and small; what's usual of a kind joins in where nothing told settles it
 
 DONE 2026-12-30 LENGTHS (World.h LENGTHS; Data/lengths.txt; ./tai -length; stage 3)
 - [x] what happened has a start and an end: before, after, during, while and until put on a line of time, so what wasn't said follows
 - [x] how long: lasted, for two hours, longer than; what's usual of such things when nothing's told, with probably
 - [x] did the pig run before the wolf came? was Yes both ways round
 - [x] a bare why? after who or how many is of the answer
-- PROBLEM: since is not in the dictionary yet (Spans::Put knows how it lies: it only needs lies since; it means because too)
-- PROBLEM: the party lasted three hours, John left after two hours: after two hours of what isn't worked out
-- PROBLEM: Mary slept longer than John, told, isn't used yet; nor a long party being long for a party
-- PROBLEM: two told one after the other are taken in that order even when the telling needn't be (she was cold, it snowed)
+- [x] since: from when the other was over; since he was tired is no time
+- [x] left after two hours: of what was being told of, how long it lasted or what happened last; an untold length is within what such doings take (leaving: minutes)
+- [x] slept longer than, told: a line of lengths; a long game is long for a game
+- [x] what happened is in the order told, a state (she was cold) isn't
 
 DONE 2026-12-30 AMOUNTS (World.h AMOUNTS; Data/amounts.txt; ./tai -how-many; stage 2)
 - [x] how many are left, does Ann have, are in the garden: by what took from them or added to them since, as a range (ate some of five: fewer than five)
@@ -2056,5 +2054,5 @@ DONE 2026-12-30 AMOUNTS (World.h AMOUNTS; Data/amounts.txt; ./tai -how-many; sta
 - [x] few and many by what's usual of the kind, when it's been told: a dog with two legs has few
 - [x] better, worse and best are said so (they were gooder, badder)
 - PROBLEM: what's usual isn't known of most kinds yet (a cat's eyes): with stage 6, parts of the body. Till then few is 3 at most, many 10 at least
-- PROBLEM: coming into a place doesn't add to those there
-- PROBLEM: less and more of what isn't counted (more money, less water) isn't read
+- [x] coming into a place adds to those there
+- [x] more money, less water (fewer of what's counted: grammar.txt fewer-mass)

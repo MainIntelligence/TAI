@@ -123,3 +123,14 @@ Sue is six years old. Ann is older than Sue. | How old is Ann? => Ann is older t
 Tom is older than Ann. Ann is older than Sue. Is Sue older than Tom? | Why? => ~because
 Tom is the tallest boy. | Is Tom a boy? => Yes
 Rex is a dog. Ben is a dog. | Is Rex bigger than Ben? => I do not know
+
+//Tall and long aren't big; what's usual of a kind joins in where nothing told settles it; by how many years
+Tom is taller than Ann. | Is Tom bigger than Ann? => I do not know
+Tom is taller than Ann. | Is Ann shorter than Tom? => Yes
+The box is bigger than the bag. | Is the bag smaller than the box? => Yes
+The river is longer than the road. The road is longer than the path. | Is the path shorter than the river? => Yes
+Rex is bigger than a house. | Is Rex bigger than a cup? => Yes
+Rex is smaller than a cup. | Is Rex bigger than a house? => No
+Rex is bigger than a cup. | Is Rex bigger than a house? => I do not know
+Ann is two years older than Sue. | How many years older is Ann than Sue? => ~two years
+Sue is six years old. Ann is ten years old. | How many years older is Ann than Sue? => ~four years

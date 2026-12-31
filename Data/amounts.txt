@@ -62,3 +62,13 @@ Ann has five apples. Ann ate two apples. | Does Ann have five apples? => No
 
 //Why, of what was answered
 Ann has five apples. Ann ate two apples. How many apples does Ann have? | Why? => ~because Ann had five apples
+
+//Coming to where they're counted; what isn't counted by ones
+There are three dogs in the garden. Two dogs came into the garden. | How many dogs are in the garden? => ~five
+There were two birds in the tree. Three birds flew into the tree. One bird left the tree. | How many birds are in the tree? => ~four
+Two dogs came into the garden. | How many dogs are in the garden? => ~two
+Tom has more money than Ann. Ann has more money than Sue. | Does Tom have more money than Sue? => Yes
+Tom has less water than Ann. | Does Ann have more water than Tom? => Yes
+Tom has less water than Ann. | Does Tom have less water than Ann? => Yes, Tom has less water
+Tom has fewer apples than Ann. | Does Tom have fewer apples than Ann? => Yes, Tom has fewer apples
+Tom has less water than Ann. Sue has less water than Ann. | Does Tom have less water than Sue? => I do not know
