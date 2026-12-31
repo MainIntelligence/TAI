@@ -8284,6 +8284,7 @@ struct World {
     }
     if (const uint32_t w = WhyOrdered(pos, neg)) { return w; }  //(ORDER)
     if (const uint32_t w = WhyLies(pos, neg)) { return w; }     //(LENGTHS)
+    if (const uint32_t w = WhySketch(pos, neg)) { return w; }   //(THE SKETCH)
     std::vector<bool> said(ents.size(), true);
     uint32_t because = W(CORE(because));
     auto reasons = [&](const std::vector<uint32_t>& all) {  //Tweety is a bird and almost all birds fly
@@ -9043,6 +9044,7 @@ struct World {
   bool SoOf(uint32_t pos) const {
     bool neg = false;
     const uint32_t c = Untensed(pos, neg);
+    if (const Lies r = LiesIn(c); !neg && r.Any() && !r.Only() && !r.held && RefId(r.x) && RefId(r.y)) { return SketchSo(pos) == 1; }  //what is under the cup? (THE SKETCH)
     if (!neg && HeadIs(pos, "PRESENT") && IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) && RefId(Arg(c, 1)) < ents.size() && PlaceNow(RefId(Arg(c, 1)))) {  //the ball was in the box, and taken to the garden: where it is now
       if (const uint32_t pl = PlaceOf(Arg(c, 2)); pl && RefId(Arg(pl, 1))) { return Within(RefId(Arg(c, 1)), RefId(Arg(pl, 1))); }
     }
@@ -11433,7 +11435,8 @@ struct World {
     for (size_t i = replies.size(); i-- > 0 && !a;) { if (replies[i].first == askedLast) { a = replies[i].second; } }
     return a && Tense(a) && Arity(a) == 1 && IsClause(Arg(a, 1)) ? a : 0;
   }
-  bool BareWhy(uint32_t t) const { while (HeadIs(t, "QUESTION") && Arity(t) == 1) { t = Arg(t, 1); } return T(t).k == TK::Sym && NodeOf(t) == CORE(why) && WhyOf(); }
+  static bool JustWhy(uint32_t t) { while (HeadIs(t, "QUESTION") && Arity(t) == 1) { t = Arg(t, 1); } return T(t).k == TK::Sym && NodeOf(t) == CORE(why); }
+  bool BareWhy(uint32_t t) const { return JustWhy(t) && WhyOf(); }
   uint32_t HowKnown(uint32_t t) {
     const uint32_t h = IsApp(t, 1) ? NodeOf(Head(t)) : 0;
     uint32_t q = h == CORE(how) || h == CORE(where) ? Arg(t, 1) : t, about = 0;
@@ -11532,6 +11535,7 @@ struct World {
     if (Reply(t, WantQ(t))) { return true; }  //does a pig want to live? (KIND GOALS)
     if (Reply(t, KnowQ(t))) { return true; }  //does Mary know about birds? (KNOWLEDGE PROFILES)
     if (Reply(t, ToldTogether(t))) { return true; }  //what color was the duckling? (WHAT WAS TOLD)
+    if (Reply(t, SketchQ(t))) { return true; }  //is the lamp above the rug? did the cup fall? (THE SKETCH)
     if (Reply(t, WorldQ(t))) { return true; }  //where does Mary think the marble is? (WORLDS)
     //if (uint32_t who = DoQ(t)) { uint32_t r = WhatNext(who); ReplyOr(t, r); return true; }  //what will the dog do? (WORLDS)
     if (uint32_t who = DoQ(t)) {  //what will the dog do? (WORLDS) what they're after, else what they'd do about a harm they foresee (KIND GOALS)
@@ -15181,6 +15185,258 @@ struct World {
     return r;
   }
 
+  /******************** THE SKETCH ***********************/
+  /* What's where, roughly: up and down as a line (ORDER), what's near or far, what touches, what's in or on what. Worked out from the facts when
+     asked, as far as they say, never a picture made up. What a word asks for is the dictionary's (asks), said of a preposition (above), an
+     adjective (far from) or a doing (touching):
+       higher, lower      one's further up than the other
+       near, far, touching
+       inside             in it: where that is, it is too
+       held               on it: it's kept up by it, and goes along with it
+     So the lamp is above the rug through the table; what's in the box is above what the box is above. On what's upright (a wall: the
+     dictionary's upright) it's beside it, no higher.
+       What moves leaves how it lay by others behind, but takes what's in and on it along. When what held a thing up is taken away it's held by
+     nothing, and what then happens to it is what a doing flagged unheld says (falling). The newest told counts, where two can't both be so
+       PROBLEM: how near is near isn't measured: near a cup, near a city. Nothing follows from near and near
+       PROBLEM: only what's so now, or was when all was told: not what someone thinks is where, nor how it lay before something moved */
+  struct Lies {
+    uint32_t x = 0, y = 0;
+    bool inside = false, held = false, higher = false, lower = false, near = false, far = false, touching = false, neg = false;
+    uint32_t t = 0;  //the fact that says so
+    int when = 0;
+    bool Any() const { return inside || held || higher || lower || near || far || touching; }
+    bool Only() const { return !higher && !lower && !near && !far && !touching; }
+    void Ask(const Prop& p) {
+      for (auto [w, b] : {std::pair{"inside", &inside}, {"held", &held}, {"higher", &higher}, {"lower", &lower}, {"near", &near}, {"far", &far}, {"touching", &touching}}) { *b = p.Has(w); }
+    }
+  };
+  struct Sketch1 {
+    std::vector<Lies> all;               //oldest first
+    std::map<uint32_t, uint32_t> lost;   //what lost what held it up => the fact that took it
+    order::Line up;                      //a way's reason: its place in all, and one
+    bool Has(uint32_t x) const { return lost.contains(x) || std::ranges::any_of(all, [&](const Lies& r) { return r.x == x || r.y == x; }); }
+  };
+  static const Prop* AsksFor1(uint32_t h) { return NodeOf(h) ? tree.PropOf(NodeOf(h), "asks") : nullptr; }
+  //What clause c (untensed) says of how one lies by another: being(@3, above(@4)), from(being(@3, far), @4), touching(@3, @4)
+  Lies LiesIn(uint32_t c, bool neg = false) const {
+    Lies r;
+    const Prop* p = nullptr;
+    if (IsApp(c, 2) && NodeOf(Head(c)) == CORE(being)) {
+      uint32_t a = Arg(c, 2);
+      if (IsApp(a, 1) && NodeOf(Head(a)) == CORE(not_)) { neg = !neg; a = Arg(a, 1); }
+      if (IsApp(a, 1) && (p = AsksFor1(Head(a)))) { r.x = Arg(c, 1); r.y = Arg(a, 1); }
+    }
+    else if (IsApp(c, 2) && IsVerb(Head(c)) && (p = AsksFor1(Head(c)))) { r.x = Arg(c, 1); r.y = Arg(c, 2); }
+    else if (IsApp(c, 2) && BranchNodeOf(Head(c)) == CORE(preposition) && IsApp(Arg(c, 1), 2) && NodeOf(Head(Arg(c, 1))) == CORE(being)) {  //far from the door
+      uint32_t a = Arg(Arg(c, 1), 2);
+      if (IsApp(a, 1) && NodeOf(Head(a)) == CORE(not_)) { neg = !neg; a = Arg(a, 1); }
+      if (T(a).k == TK::Sym && (p = AsksFor1(a))) { r.x = Arg(Arg(c, 1), 1); r.y = Arg(c, 2); }
+    }
+    if (p) { r.Ask(*p); }
+    r.neg = neg;
+    if (r.held && RefId(r.y) && ents[RefId(r.y)].Kind() && tree.Flag(ents[RefId(r.y)].Kind(), "upright")) { r.higher = r.lower = false; }  //the picture is on the wall
+    return r;
+  }
+  Sketch1 SketchNow(int l) const {
+    Sketch1 s;
+    const auto drop = [&](auto&& of) { std::erase_if(s.all, of); };
+    for (const Held& h : Real(l)) {
+      Lies r = LiesIn(h.c, h.neg);
+      uint32_t pl = 0;
+      bool neg = h.neg;
+      uint32_t id = r.Any() ? 0 : Puts(h.c, pl, neg);
+      if (id && !neg && RefId(Arg(pl, 1))) {  //put, went: what it lay by before is behind it
+        const uint32_t x = Ref(id);
+        drop([&](const Lies& o) { return o.x == x || (o.y == x && !o.held && !o.inside); });
+        s.lost.erase(x);
+        if (const Prop* p = AsksFor1(Head(pl))) { r.Ask(*p); r.x = x; r.y = Arg(pl, 1); r.neg = false; }
+      }
+      if (r.Any() && RefId(r.x) && RefId(r.y) && r.x != r.y) {
+        r.t = h.t;
+        r.when = h.when;
+        if (!r.neg) { drop([&](const Lies& o) { return o.x == r.x && ((r.held && o.held) || (r.inside && o.inside && o.y != r.y)); }); s.lost.erase(r.x); }  //on one thing at a time
+        s.all.push_back(r);
+        continue;
+      }
+      if (h.neg || id) { continue; }
+      const uint32_t c = VerbClause(h.c), v = c ? NodeOf(Head(c)) : 0;
+      if (!v) { continue; }
+      if (tree.Flag(v, "unheld") && RefId(Arg(c, 1))) {  //it fell: from where it was, and it's held by nothing
+        const uint32_t x = Arg(c, 1);
+        drop([&](const Lies& o) { return o.x == x; });
+        s.lost[x] = h.t;
+        continue;
+      }
+      const bool away = Named(h.c, "away") || Named(h.c, "out");
+      const uint32_t x = away && tree.Flag(v, "places") && Arity(c) >= 2 && RefId(Arg(c, 2)) ? Arg(c, 2) : Agent(c) && Leaves(h.c, Agent(c)) > 0 ? Ref(Agent(c)) : 0;
+      if (!x) { continue; }
+      const bool taken = x != Arg(c, 1);
+      if (taken) { for (const Lies& o : s.all) { if (o.y == x && o.held && !o.neg) { s.lost[o.x] = h.t; } } }  //the table was taken away: what was on it
+      drop([&](const Lies& o) { return o.x == x || (o.y == x && !o.inside && (taken || !o.held)); });
+    }
+    for (size_t i = s.all.size(); i-- > 0;) {  //the newest first: what can't be with it doesn't count
+      const Lies& r = s.all[i];
+      if (r.neg || (!r.higher && !r.lower)) { continue; }
+      order::Line m = s.up;
+      if (r.higher) { m.More(r.y, r.x, i + 1); } else { m.More(r.x, r.y, i + 1); }
+      if (m.Loop().empty()) { s.up = m; }
+    }
+    return s;
+  }
+  //x and what it's in, and what that's in; on: what it's on too. No place (a kitchen: what's in it may be anywhere in it) unless it's x itself
+  std::vector<uint32_t> InWith(const Sketch1& s, uint32_t x, bool on, std::vector<uint32_t>* why = nullptr) const {
+    std::vector<uint32_t> out = {x};
+    for (size_t i = 0; i < out.size() && i < PLACES_DEEP; i++) {
+      for (const Lies& r : s.all) {
+        if (r.x != out[i] || r.neg || !(r.inside || (on && r.held)) || IsIn(r.y, out)) { continue; }
+        const uint32_t k = ents[RefId(r.y)].Kind();
+        if (on && k && tree.Is(k, CORE(place))) { continue; }
+        out.push_back(r.y);
+        if (why) { AddNew(*why, r.t); }
+      }
+    }
+    return out;
+  }
+  //Does x lie by y as r asks? 1, 0, -1 not known. why: the facts that say so
+  int LieSo(const Sketch1& s, const Lies& r, std::vector<uint32_t>* why = nullptr) const {
+    const uint32_t x = r.x, y = r.y;
+    const auto by = [&](uint32_t t) { if (why) { AddNew(*why, t); } };
+    const auto told = [&](auto&& of) -> int { for (size_t i = s.all.size(); i-- > 0;) { const Lies& o = s.all[i]; if (((o.x == x && o.y == y) || (o.x == y && o.y == x)) && of(o)) { by(o.t); return o.neg ? 0 : 1; } } return -1; };
+    if (r.higher || r.lower) {
+      for (const Lies& o : s.all) { if (o.neg && o.x == x && o.y == y && o.higher == r.higher && o.lower == r.lower && o.held == r.held) { by(o.t); return 0; } }  //told it isn't
+      const std::vector<uint32_t> as = InWith(s, x, false), bs = InWith(s, y, false);
+      if (IsIn(x, bs) || IsIn(y, as)) { return 0; }  //in it
+      for (uint32_t a : as) {
+        for (uint32_t b : bs) {
+          if (IsIn(a, bs) || IsIn(b, as) || !s.up.Has(a) || !s.up.Has(b)) { continue; }
+          const order::Span p = s.up.Between(b, a);
+          if (!p.More() && !p.Less()) { continue; }
+          for (uint32_t w : p.More() ? p.whyLo : p.whyHi) { if (w) { by(s.all[w - 1].t); } }
+          for (const auto& [z, top] : {std::pair{x, a}, std::pair{y, b}}) {  //the marble's in the box
+            for (uint32_t at = z; at != top;) {
+              const auto in = std::ranges::find_if(s.all, [&](const Lies& o) { return o.x == at && o.inside && !o.neg; });
+              if (in == s.all.end()) { break; }
+              by(in->t);
+              at = in->y;
+            }
+          }
+          return p.More() == r.higher;
+        }
+      }
+      return -1;
+    }
+    if (r.touching) {
+      if (const int is = told([](const Lies& o) { return o.touching; }); is >= 0) { return is; }
+      return told([](const Lies& o) { return o.far && !o.neg; }) == 1 ? 0 : -1;
+    }
+    if (r.near || r.far) {
+      std::vector<uint32_t> ways;
+      const std::vector<uint32_t> as = InWith(s, x, true, &ways), bs = InWith(s, y, true, &ways);
+      int is = IsIn(y, as) || IsIn(x, bs) ? 1 : -1;  //near, 1; far, 0
+      for (size_t i = s.all.size(); i-- > 0 && is < 0;) {
+        const Lies& o = s.all[i];
+        if (!((IsIn(o.x, as) && IsIn(o.y, bs)) || (IsIn(o.y, as) && IsIn(o.x, bs))) || !(o.near || o.far || o.touching)) { continue; }
+        if (o.neg && o.touching) { continue; }
+        is = (o.near || o.touching) != o.neg;
+        by(o.t);
+      }
+      if (is >= 0) { for (uint32_t w : ways) { by(w); } }
+      return is < 0 ? -1 : is == r.near;
+    }
+    return -1;
+  }
+  //So by the sketch: pos, resolved. -1: it isn't of where, or only in or on (PlacedSo), or it's not known
+  int SketchSo(uint32_t pos, std::vector<uint32_t>* why = nullptr, bool* of = nullptr) const {
+    if ((!HeadIs(pos, "PRESENT") && !HeadIs(pos, "PAST")) || Arity(pos) != 1) { return -1; }
+    const uint32_t in = HeadIs(Arg(pos, 1), "PROGRESSIVE") ? Arg(Arg(pos, 1), 1) : Arg(pos, 1);
+    const Lies r = LiesIn(in);
+    if (!r.Any() || r.held || r.inside || !RefId(r.x) || !RefId(r.y)) { return -1; }
+    const Sketch1 s = SketchNow(LineOf(RefId(r.x)));
+    if (of) { *of = s.Has(r.x) || s.Has(r.y); }
+    const int is = LieSo(s, r, why);
+    return is < 0 ? -1 : is != r.neg;
+  }
+  /* Is the lamp above the rug? is the door near the box? did the cup fall? (t: as asked). 0: it isn't of where, or nothing's told of either */
+  uint32_t SketchQ(uint32_t t) {
+    if (IsApp(t, 2) && HeadIs(Arg(t, 1), "QUESTION")) { t = InOne(t); }  //from(QUESTION(PRESENT(being(x, far))), y)
+    if (!HeadIs(t, "QUESTION") || Arity(t) != 1 || HasWh(t)) { return 0; }
+    bool neg = false, of = false;
+    const uint32_t raw = Positive(Arg(t, 1), neg);
+    if ((!HeadIs(raw, "PRESENT") && !HeadIs(raw, "PAST")) || Arity(raw) != 1) { return 0; }
+    const uint32_t in = HeadIs(Arg(raw, 1), "PROGRESSIVE") ? Arg(Arg(raw, 1), 1) : Arg(raw, 1), v = VerbClause(in);
+    const bool falls = v && NodeOf(Head(v)) && tree.Flag(NodeOf(Head(v)), "unheld") && HeadIs(raw, "PAST");
+    if (!falls && (!LiesIn(in).Any() || LiesIn(in).Only())) { return 0; }
+    asking = true;
+    const uint32_t pos = Resolve(raw);
+    asking = false;
+    std::vector<bool> said(ents.size(), true);
+    if (falls) {
+      const uint32_t x = Arg(VerbClause(Untensed(pos)), 1);
+      const Fact* f = Like(pos);
+      if (!RefId(x) || (f && f->Heard())) { return 0; }
+      const Sketch1 s = SketchNow(LineOf(RefId(x)));
+      if (!s.lost.contains(x)) { return 0; }
+      return neg ? Probably(Speakable(pos, said)) : Probably(Speakable(pos, said));
+    }
+    const int is = SketchSo(pos, nullptr, &of);
+    if (is < 0) { return of && !LiesIn(in).held ? DontKnow() : 0; }
+    askedLast = t;
+    return YesOrNo(is, neg, Speakable(pos, said));
+  }
+  //Why is the lamp above the rug? 0: told so, or it isn't
+  uint32_t WhySketch(uint32_t pos, bool neg) {
+    std::vector<uint32_t> why, ps;
+    const int is = SketchSo(pos, &why);
+    if (is < 0 || is == neg || why.empty()) { return 0; }
+    std::vector<bool> said(ents.size(), true);
+    for (uint32_t w : why) { if (w != pos) { AddNew(ps, Speakable(w, said)); } }
+    const uint32_t as = Speakable(pos, said);
+    return ps.empty() ? 0 : MkApp(W(CORE(because)), {neg ? Negated(as) : as, ps.size() == 1 ? ps[0] : MkApp(W(CORE(and_)), ps)});
+  }
+  //Where id is now, at (on(@4)) with where that went since: on(in(@4, @6)). 0: what held it up was taken away
+  uint32_t WhereSince(uint32_t id, uint32_t at) const {
+    const uint32_t x = Ref(id), y = Arg(at, 1);
+    const Sketch1 s = SketchNow(LineOf(id));
+    if (s.lost.contains(x)) { return 0; }
+    int since = 0;
+    for (const Lies& r : s.all) { if (r.x == x && r.y == y) { since = r.when; } }
+    for (const Lies& r : s.all) {
+      if (since && r.x == y && r.when > since && !r.neg && (r.inside || r.held || r.near)) {
+        const uint32_t up = RefId(y) ? PlaceNow(RefId(y)) : 0;
+        if (up) { return MkApp(Head(at), {MkApp(Head(up), {y, Arg(up, 1)})}); }
+      }
+    }
+    return at;
+  }
+  //The sketch, a line for each thing: "cup: above table, rug; near table; touching table"
+  std::vector<std::string> SketchStr() const {
+    const Sketch1 s = SketchNow(line);
+    std::vector<uint32_t> xs;
+    std::vector<std::string> out;
+    for (const Lies& r : s.all) { AddNew(xs, r.x); AddNew(xs, r.y); }
+    for (const auto& [x, w] : s.lost) { AddNew(xs, x); }
+    const auto name = [&](uint32_t x) { const Entity& e = ents[RefId(x)]; std::string n = e.name ? Name(e.name) : TermStr(e.head); Unstar(n); return n; };
+    for (uint32_t x : xs) {
+      std::string l;
+      const auto add = [&](const std::string& how, auto&& so) {
+        std::string ys;
+        for (uint32_t y : xs) { if (y != x && so(y)) { ys += Sep(ys, ", ") + name(y); } }
+        if (!ys.empty()) { l += Sep(l, "; ") + std::string(how) + " " + ys; }
+      };
+      const auto direct = [&](bool Lies::* w) { return [&, w](uint32_t y) { return std::ranges::any_of(s.all, [&](const Lies& r) { return r.x == x && r.y == y && r.*w && !r.neg; }); }; };
+      const auto worked = [&](bool Lies::* w) { return [&, w](uint32_t y) { Lies r; r.x = x; r.y = y; r.*w = true; return LieSo(s, r) == 1; }; };
+      add("in", direct(&Lies::inside));
+      add("on", direct(&Lies::held));
+      add("above", worked(&Lies::higher));
+      add("near", worked(&Lies::near));
+      add("far from", worked(&Lies::far));
+      add("touching", worked(&Lies::touching));
+      if (s.lost.contains(x)) { l += Sep(l, "; ") + std::string("held by nothing"); }
+      if (!l.empty()) { out.push_back(name(x) + ": " + l); }
+    }
+    return out;
+  }
+
   /******************** PRESENCE ***********************/
   /* Who is where, and what reaches whom (World.h WORLDS). Each referent, at a moment on a timeline, is (Pos):
        gone      not in the context yet, or left (left, went out / away) and not back
@@ -15845,7 +16101,10 @@ struct World {
       uint32_t at = Spot(id, View(chain, LineOf(id)));
       if (const uint32_t g = at || !chain.empty() ? 0 : ents[id].from) { if (const uint32_t pl = PlaceNow(g)) { return Probably(MkApp(Head(pl), {Speakable(Arg(pl, 1), said)})); } }  //the forest's trees were there (FOLDING)
       if (!at) { return chain.empty() ? 0 : DontKnow(); }
-      if (chain.empty()) { return MkApp(Head(at), {Speakable(Arg(at, 1), said)}); }
+      if (chain.empty()) {  //on the table, and where that was taken since
+        at = WhereSince(id, at);
+        return at ? MkApp(Head(at), {Speakable(Arg(at, 1), said)}) : DontKnow();
+      }
       return say(MkApp(Head(c), {Arg(c, 1), at}));
     }
     //if (HasWh(c)) { return 0; }
@@ -15871,6 +16130,11 @@ struct World {
       if (!id || HeadNode(c) != CORE(being) || tense != "PRESENT") { return 0; }
       uint32_t at = Spot(id, View({}, LineOf(id)));
       if (!at) { return 0; }
+      const Sketch1 sk = SketchNow(LineOf(id));
+      if (const auto l = sk.lost.find(Ref(id)); l != sk.lost.end() && Arg(at, 1) == Arg(pl, 1)) {  //the table was taken away, or it fell off
+        const uint32_t not1 = Speakable(MkApp(MkTag(tense), {Negated(MkApp(Head(c), {Arg(c, 1), MkApp(Head(pl), {Arg(pl, 1)})}))}), said);
+        return Mentions(l->second, id) ? (neg ? SayYes(not1) : SayNo(not1)) : Probably(not1);
+      }
       //bool so = (Arg(at, 1) == Arg(pl, 1)) != pn;  //under the table, on the table: the same
       bool so = PlacedSo(at, pl) != pn;
       if (so != neg) { return SayYes(Speakable(r, said)); }

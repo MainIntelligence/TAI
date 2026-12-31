@@ -173,6 +173,7 @@ How English words sound comes from the [CMU Pronouncing Dictionary](https://gith
 ./tai -nosave -why-meant tear "her warm tears fell on his heart."  # why a word it looked up was taken the way it was
 ./tai -nosave -offline -takes arrest  # who does a verb and what it's done to, as its page says
 ./tai -nosave -offline -how-many apple Ann "Ann has five apples. Ann ate two apples."  # how many there are now, and what says so
+./tai -nosave -offline -sketch "The cup is on the table. The table is on the rug."  # what's where, worked out
 ./tai -nosave -offline -length party "The party lasted three hours."  # how long something was, and what says so (~: only what's usual)
 ./tai -nosave -offline -compare Tom Sue age "Tom is two years older than Ann. Ann is older than Sue."  # how one stands to the other, and what says so
 ./tai -nosave -offline -related pole  # a word's meanings, each under the one it springs from; * the general one of each origin

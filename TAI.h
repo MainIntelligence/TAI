@@ -8331,6 +8331,7 @@ struct Tai {
     if (!corrected.empty()) { out.push_back(corrected); corrected.clear(); from = replyFrom; }  //understood again (CORRECTIONS): what's said after it answered as usual
     for (const Reading& r : rs) {
       if (Meaningful(r, waiting) || (r.terms.size() == 1 && world.BareWhy(r.terms[0]))) { continue; }
+      if (r.terms.size() == 1 && World::JustWhy(r.terms[0]) && std::ranges::any_of(world.replies, [](const auto& q) { return World::JustWhy(q.first); })) { continue; }  //answered, and more asked since
       world.replies.resize(std::min(from, world.replies.size()));  //what came with it was likely misheard too: not answered
       //return {NOT_UNDERSTOOD};
       return {NotUnderstood()};
@@ -9417,6 +9418,8 @@ struct Tai {
     if (s.empty()) { Fail(false, "nothing says"); }
     return s;
   }
+  //What's where, roughly, by what was told (World.h THE SKETCH): "cup: on table; above table, rug; near table; touching table"
+  std::vector<std::string> Sketch() const { return world.SketchStr(); }
   /* How long something was, by what was told of it and of what it lay by, and those facts (World.h LENGTHS): Length("party") =>
      "3h: The party lasted three hours."; with nothing told, what's usual of such things: "~10min..1h..4h". "" if not known.
      what: a word for it, or a sentence: "John slept." */
