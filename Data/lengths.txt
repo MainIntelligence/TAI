@@ -66,8 +66,8 @@ The party lasted three hours. John left after two hours. | Did John leave during
 The party lasted three hours. John left after four hours. | Did John leave after the party? => Yes
 The party lasted three hours. John left after four hours. | Did John leave during the party? => No
 The party lasted three hours. Ann left after one hour. Tom left after two hours. | Did Ann leave before Tom left? => Yes
-Mary slept longer than John. John slept longer than Sue. | Did Mary sleep longer than Sue? => Yes
-Mary slept longer than John. John slept for two hours. Sue slept for one hour. | Did Mary sleep longer than Sue? => Yes
+Mary slept longer than John. John slept longer than Sue. | Did Mary sleep longer than Sue? => Yes, Mary slept longer than Sue
+Mary slept longer than John. John slept for two hours. Sue slept for one hour. | Did Mary sleep longer than Sue? => Yes, Mary slept longer than Sue
 Mary slept longer than John. | Did John sleep longer than Mary? => No
 The party was longer than the meeting. The meeting lasted two hours. The game lasted one hour. | Was the party longer than the game? => Yes
 The game lasted ten hours. | Was the game long? => Yes
