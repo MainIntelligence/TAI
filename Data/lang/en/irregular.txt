@@ -78,6 +78,7 @@ species: species PLURAL
 better: good COMPARATIVE
 more: many COMPARATIVE
 fewer: few COMPARATIVE
+less: few COMPARATIVE
 best: good SUPERLATIVE
 worse: bad COMPARATIVE
 worst: bad SUPERLATIVE

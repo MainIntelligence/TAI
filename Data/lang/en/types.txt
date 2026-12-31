@@ -328,6 +328,8 @@ wh.det            (Sq|wh:(S|subj:NP))|mod:N         \n.\v.QUESTION(v($(n)))
 adverb.wh         Sq|wh:Sq                 \x.$(x)
 //How much of a scale: how big is Jimmy? => QUESTION(PRESENT(be(Jimmy, how(big))))
 wh.degree         (Sq|wh:(Sq|obj:ADJ))|mod:ADJ     \a.\f.f($(a))
+//How many years older is Ann than Sue?
+wh.howfar         ((Sq|wh:(Sq|obj:ADJ))|mod:ADJ)|mod:N     \n.\a.\f.f($(n)(a))
 //How someone is or felt fills the adjective slot (how did the pig feel? => how(QUESTION(PAST(feel(pig, _))))): whole, so
 //two in a row are two questions, not one taking the other (feel how ...)
 wh.manner  Sq|wh:(Sq|obj:ADJ)           \f.$(f(_))

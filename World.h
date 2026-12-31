@@ -10182,7 +10182,7 @@ struct World {
   static std::string LineOf(uint32_t adj, bool& low) {
     const uint32_t a = NodeOf(adj);
     low = a && tree.Flag(a, "low");
-    if (const std::string key = ScaleOf(a); !key.empty()) { return key; }
+    if (const std::string key = ScaleOf(a); !key.empty()) { const uint32_t sc = tree.nodes[a].parent; return tree.PropOf(sc, "measures") ? tree.Name(sc) : key; }  //taller isn't bigger: length, though it measures size
     if (a && (low || tree.Flag(a, "high"))) { return tree.Name(tree.nodes[a].parent); }
     std::string w = T(adj).k == TK::Sym ? Name(adj) : "";
     Unstar(w);
@@ -10230,6 +10230,21 @@ struct World {
       for (uint32_t w : ws) { if (all || sure(w) - least < 0.05f) { out.insert(w - 1); if (doubtful) { doubtful->push_back(w - 1); } } }  //none surer than another: none of them counts
     }
   }
+  /* What's usual of those on l, and of also, on adj's scale (MEASURES): a kind is as big as it mostly is, one of a kind somewhere in its range.
+     What can't be true with what's told isn't put there: a cup said to be bigger than a house */
+  void AddUsual(order::Line& l, uint32_t adj, std::vector<uint32_t> also) const {
+    const std::string key = ScaleOf(NodeOf(adj));
+    if (key.empty()) { return; }
+    for (const auto& [p, w] : l.ways) { if (p) { AddNew(also, p); } }
+    for (uint32_t p : also) {
+      Prop r;
+      if (!p || !RangeOf(p, key, r)) { continue; }
+      order::Line m = l;
+      const bool one = RefId(p);
+      m.Add(0, p, one ? r.lo : r.typ, one ? r.hi : r.typ, 0);
+      if (m.Loop().empty()) { l = m; }
+    }
+  }
   //Is x what p says, by its place on the line? 1, 0, or -1 not known. why: the facts it comes from
   int Ordered(uint32_t x, uint32_t p, bool past, std::vector<uint32_t>* why = nullptr) const {
     Comparison q;
@@ -10251,6 +10266,10 @@ struct World {
       }
     }
     order::Span s = l.Between(a, PointOf(x));
+    if (q.y && !q.some && !q.same && (l.Has(a) || l.Has(PointOf(x))) && !(low ? s.Less() || s.NotLess() : s.More() || s.NotMore())) {  //nothing told settles it: with what's usual
+      AddUsual(l, q.adj, {a, PointOf(x)});
+      s = l.Between(a, PointOf(x));
+    }
     if (!s.Known()) { return -1; }
     int is = -1;
     std::vector<uint32_t>* by = &s.why;
@@ -10300,7 +10319,8 @@ struct World {
   //How much older is Ann than Sue? (being(Ann, than(how much(COMPARATIVE(old)), Sue)))
   uint32_t HowFar(uint32_t raw, uint32_t c, bool past) {
     const uint32_t p = Arg(c, 2), m = IsApp(p, 2) && NodeOf(Head(p)) == CORE(than) ? Arg(p, 1) : 0;
-    if (!IsApp(m, 1) || NodeOf(Head(m)) != CORE(how_much) || !HeadIs(Arg(m, 1), "COMPARATIVE") || HasWh(Arg(c, 1))) { return 0; }
+    const bool many = IsApp(m, 1) && IsApp(Head(m), 1) && NodeOf(Head(Head(m))) == CORE(how_many);  //how many years older
+    if (!IsApp(m, 1) || (NodeOf(Head(m)) != CORE(how_much) && !many) || !HeadIs(Arg(m, 1), "COMPARATIVE") || HasWh(Arg(c, 1))) { return 0; }
     asking = true;
     const uint32_t pos = Resolve(raw);
     asking = false;
@@ -10451,7 +10471,7 @@ struct World {
      Mary slept, so his eating ended by when her sleeping started. How words like before put them is the dictionary's (lies):
        before, after   one's over by when the other starts
        within          during, while: one's inside the other
-       until, since    one ends, or starts, as the other starts
+       until, since    one ends as the other starts, or starts as it ends
      What lasted three hours ends that long after it starts. So John ate before Tom left, if Mary slept in between; and two that nothing was
      said of are as they were told, the first first. Nothing told of how long: about as long as such things last (the dictionary's lasts), probably.
        What happened is its clause without when it was (eating(@3)), or the one it's called by (the party) */
@@ -10460,6 +10480,8 @@ struct World {
     std::map<uint32_t, uint32_t> at;            //what happened => its start; its end is one more
     std::map<uint32_t, int> toldAt;             //told by itself, and when
     std::set<uint32_t> placed;                  //said to lie some way by another
+    struct More { uint32_t a, b, why; };
+    std::vector<More> longer;                   //a took longer than b
     bool Has(uint32_t k) const { return at.contains(k); }
     uint32_t Start(uint32_t k) {
       const auto [it, is] = at.insert({k, 2 * (uint32_t)at.size() + 1});
@@ -10475,7 +10497,7 @@ struct World {
       if (how == "before") { l.Add(End(a), Start(b), 0, FAR, why); }
       else if (how == "within") { l.Add(Start(b), Start(a), 0, FAR, why); l.Add(End(a), End(b), 0, FAR, why); }
       else if (how == "until") { l.Same(End(a), Start(b), why); }
-      else if (how == "since") { l.Same(Start(a), Start(b), why); }
+      else if (how == "since") { l.Same(Start(a), End(b), why); }
     }
     //Does a lie so by b? 1, 0, -1 not known
     int Lie(std::string_view how, uint32_t a, uint32_t b, std::vector<uint32_t>* why = nullptr) {
@@ -10483,9 +10505,16 @@ struct World {
       if (how == "after") { std::swap(a, b); how = "before"; }
       const auto so = [&](uint32_t p, uint32_t q) { const order::Span s = l.Between(p, q); if (!s.NotLess()) { return false; } if (why) { for (uint32_t w : s.whyLo) { AddNew(*why, w); } } return true; };  //q no sooner than p
       if (how == "before") { return so(End(a), Start(b)) ? 1 : so(Start(b), Start(a)) || so(End(b), End(a)) ? 0 : -1; }
-      if (how == "within") { return so(Start(b), Start(a)) && so(End(a), End(b)) ? 1 : so(End(a), Start(b)) || so(End(b), Start(a)) ? 0 : -1; }
-      const order::Span s = l.Between(how == "until" ? End(a) : Start(a), Start(b));
+      if (how == "within") { return so(Start(b), Start(a)) && (so(End(a), End(b)) || (!RefId(a) && so(Start(a), End(b)) && l.Between(Start(a), End(b)).More())) ? 1 : so(End(a), Start(b)) || so(End(b), Start(a)) ? 0 : -1; }
+      const order::Span s = l.Between(how == "until" ? End(a) : Start(a), how == "until" ? Start(b) : End(b));
       return s.Same() ? 1 : s.More() || s.Less() ? 0 : -1;
+    }
+    //Who took how long, on a line of its own: what's told of each, and which took longer
+    order::Line Longs() {
+      order::Line m;
+      for (const auto& [k, p] : at) { if (const order::Span x = Long(k); x.hi.Known()) { m.Add(0, k, x.Lo(), x.Hi(), 0); } }
+      for (const More& x : longer) { m.More(x.b, x.a, x.why); }
+      return m;
     }
     order::Span Long(uint32_t k) { return Has(k) ? l.Between(Start(k), End(k)) : order::Span{}; }
   };
@@ -10517,8 +10546,21 @@ struct World {
     return h == CORE(being) && IsApp(p, 1) && LineOfTime(Head(p)) && Context::Quantity(Arg(p, 1), v);
   }
   static bool LineOfTime(uint32_t adj) { const uint32_t a = NodeOf(adj); return a && tree.nodes[a].parent == CORE(length); }  //long, short
+  //What's said to take longer than what: being(@3, than(COMPARATIVE(long), @4)), than(COMPARATIVE(long)(sleeping(@3)), @4). low: shorter
+  bool LongerSaid(uint32_t c, uint32_t& a, uint32_t& b, bool& low) const {
+    if (!IsApp(c, 2)) { return false; }
+    const uint32_t be = NodeOf(Head(c)) == CORE(being) ? Arg(c, 2) : 0, p = be ? be : c;
+    if (!IsApp(p, 2) || NodeOf(Head(p)) != CORE(than)) { return false; }
+    const uint32_t m = Arg(p, 1), adj = be ? (HeadIs(m, "COMPARATIVE") ? Arg(m, 1) : 0) : IsApp(m, 1) && HeadIs(Head(m), "COMPARATIVE") ? Arg(Head(m), 1) : 0;
+    if (!adj || !LineOfTime(adj)) { return false; }
+    low = tree.Flag(NodeOf(adj), "low");
+    a = be ? Arg(c, 1) : Happening(Arg(m, 1));
+    b = be ? Arg(p, 2) : a && Arity(a) ? Happening(MkApp(Head(a), With(a, 1, Arg(p, 2)))) : 0;  //longer than John: than John slept
+    return a && b;
+  }
   Spans SpansTold(std::vector<uint32_t>& from) const {
     Spans s;
+    uint32_t going = 0;  //what's being told of when it's said that something came after two hours: of a party, else of what happened last
     from.assign(1, 0);
     for (const Fact& f : facts) {
       if (f.generic || f.line != line || !f.Heard() || f.hedge > 0 || !f.sure.Believed() || Ahead(f.term)) { continue; }
@@ -10527,21 +10569,31 @@ struct World {
       if (!c) { continue; }
       from.push_back(f.term);
       const uint32_t why = from.size() - 1;
+      if (uint32_t a = 0, b = 0; HeadNode(c) == CORE(than) || HeadNode(c) == CORE(being)) {
+        bool low = false;
+        if (LongerSaid(c, a, b, low)) { s.longer.push_back({low ? b : a, low ? a : b, why}); continue; }
+        if (HeadNode(c) == CORE(than)) { continue; }
+      }
       uint32_t k = c, who = 0;
       Amount v;
       const auto lasts = [&](uint32_t x, const Amount& a) { s.l.Add(s.Start(x), s.End(x), a.lo, a.hi, why); };
-      if (SaidLong(c, who, v)) { if (RefId(who)) { lasts(who, v); } continue; }
+      if (SaidLong(c, who, v)) { if (RefId(who)) { lasts(who, v); going = who; } continue; }
       if (NodeOf(Head(c)) == CORE(being)) {  //the meeting was before the party
         const uint32_t p = Arg(c, 2);
         if (!RefId(Arg(c, 1)) || !IsApp(p, 1) || LiesHow(Head(p)).empty()) { continue; }
         rels.push_back({Head(p), Arg(p, 1)});
-        k = Arg(c, 1);
-      } else if (HeadIs(f.term, "PRESENT")) { continue; }
-      else if (rels.empty() && f.amid.empty()) { s.toldAt.insert({c, f.when}); s.Start(c); continue; }
+        going = k = Arg(c, 1);
+      } else if (HeadIs(f.term, "PRESENT") && !HasTag(f.term, "PERFECT")) { continue; }
+      else if (rels.empty() && f.amid.empty()) { if (f.event) { s.toldAt.insert({c, f.when}); } s.Start(c); if (!RefId(going)) { going = c; } continue; }  //a state may have been so before what was told first
       for (uint32_t a : f.amid) { rels.push_back({Head(a), Arg(a, 1)}); }
       for (const auto& [h, y] : rels) {
-        if (Context::Quantity(y, v)) { if (ForHowLong(h)) { lasts(k, v); } continue; }
+        if (Context::Quantity(y, v)) { 
+          if (ForHowLong(h)) { lasts(k, v); }
+          else if (going && going != k && LiesHow(h) == "after") { s.l.Add(s.Start(going), s.Start(k), v.lo, v.hi, why); s.placed.insert(k); s.placed.insert(going); }  //left after two hours of it
+          continue;
+        }
         const uint32_t o = Happening(y);
+        if (o && !RefId(o) && LiesHow(h) == "since" && NodeOf(Head(o)) == CORE(being)) { continue; }  //since he was tired: because
         if (o && !ForHowLong(h) && (RefId(o) || IsClause(o))) { s.Put(LiesHow(h), k, o, why); }
       }
     }
@@ -10573,6 +10625,7 @@ struct World {
     const bool be = NodeOf(Head(c)) == CORE(being);
     if (be && IsApp(p, 1) && NodeOf(Head(p)) == CORE(how) && LineOfTime(Arg(p, 1))) { return HowLong(MkApp(Head(raw), {Arg(c, 1)})); }
     if (NodeOf(Head(c)) == CORE(than) || (be && IsApp(p, 2) && NodeOf(Head(p)) == CORE(than))) { return Longer(raw, neg); }
+    if (be && LineOfTime(p)) { return LongFor(raw, neg); }
     const bool lies = !LiesHow(Head(c)).empty() && !HasWh(c), lasted = ForHowLong(Head(c)) || NodeOf(Head(c)) == CORE(lasting);
     if (!lies && !lasted && !(be && IsApp(p, 1) && !HasWh(c) && !LiesHow(Head(p)).empty())) { return 0; }
     asking = true;
@@ -10615,6 +10668,15 @@ struct World {
     const std::string how = Lying2(pos, a, b);
     if (how.empty() || !a || !b) { return -1; }
     if (const int is = s.Lie(how, a, b, why); is >= 0) { return is; }
+    if (s.placed.contains(a) || s.placed.contains(b)) {  //how long either took isn't told: within what such things take (leaving: minutes)
+      Spans u = s;
+      for (uint32_t k : {a, b}) {
+        const uint32_t kind = RefId(k) ? KindFor(RefId(k)) : NodeOf(Head(k));
+        const Prop* usual = kind && u.Has(k) && !u.Long(k).hi.Known() ? tree.PropOf(kind, "lasts") : nullptr;
+        if (usual && usual->range) { u.l.Add(u.Start(k), u.End(k), usual->lo, usual->hi, 0); }
+      }
+      if (u.l.Loop().empty()) { if (const int is = u.Lie(how, a, b, why); is >= 0) { return is; } }
+    }
     const auto x = s.toldAt.find(a), y = s.toldAt.find(b);  //told one after the other, and no more said of either
     if (x == s.toldAt.end() || y == s.toldAt.end() || s.placed.contains(a) || s.placed.contains(b) || x->second == y->second || (how != "before" && how != "after")) { return -1; }
     return (x->second < y->second) == (how == "before");
@@ -10641,21 +10703,37 @@ struct World {
   }
   //Was the party longer than the meeting? did Mary sleep longer than John? raw: PAST(being(x, than(longer, y))), PAST(than(longer(sleeping(x)), y))
   uint32_t Longer(uint32_t raw, bool neg) {
-    const uint32_t c = Arg(raw, 1), be = NodeOf(Head(c)) == CORE(being) ? Arg(c, 2) : 0, m = be ? Arg(be, 1) : Arg(c, 1);
-    const uint32_t adj = be ? (HeadIs(m, "COMPARATIVE") ? Arg(m, 1) : 0) : IsApp(m, 1) && HeadIs(Head(m), "COMPARATIVE") ? Arg(Head(m), 1) : 0;
-    if (!adj || !LineOfTime(adj)) { return 0; }
     asking = true;
-    const uint32_t y = Resolve(be ? Arg(be, 2) : Arg(c, 2)), a = be ? Resolve(Arg(c, 1)) : Happening(Resolve(MkApp(Head(raw), {Arg(m, 1)})));
+    const uint32_t pos = Resolve(raw);
     asking = false;
-    const uint32_t b = be ? y : a && Arity(a) ? Happening(MkApp(Head(a), With(a, 1, y))) : 0;  //longer than John: than John slept
+    uint32_t a = 0, b = 0;
+    bool low = false;
+    if (!LongerSaid(Arg(pos, 1), a, b, low)) { return 0; }
     std::vector<uint32_t> from;
     Spans s = SpansTold(from);
-    const order::Span x = s.Long(a), z = b ? s.Long(b) : order::Span{};
-    if (!x.hi.Known() || !z.hi.Known()) { return 0; }
-    const bool more = x.Lo() > z.Hi(), not1 = x.Hi() <= z.Lo(), low = tree.Flag(NodeOf(adj), "low"), less = x.Hi() < z.Lo(), notl = x.Lo() >= z.Hi();
-    if (low ? !less && !notl : !more && !not1) { return DontKnow(); }
+    const order::Line l = s.Longs();
+    if (!l.Has(a) || !l.Has(b)) { return 0; }
+    const order::Span x = l.Between(b, a);
+    if (low ? !x.Less() && !x.NotLess() : !x.More() && !x.NotMore()) { return DontKnow(); }
     std::vector<bool> said(ents.size(), true);
-    return YesOrNo(low ? less : more, neg, Speakable(raw, said));
+    return YesOrNo(low ? x.Less() : x.More(), neg, Speakable(raw, said));
+  }
+  //Was the game long? For a game: against how long such things last (the dictionary's lasts). 0: how long it was isn't known, or they are
+  uint32_t LongFor(uint32_t raw, bool neg) {
+    asking = true;
+    const uint32_t pos = Resolve(raw);
+    asking = false;
+    const uint32_t k = Arg(Arg(pos, 1), 1), kind = RefId(k) ? KindFor(RefId(k)) : 0;
+    std::vector<uint32_t> from;
+    Spans s = SpansTold(from);
+    const order::Span l = s.Long(k);
+    const Prop* usual = kind ? tree.PropOf(kind, "lasts") : nullptr;
+    if (!l.hi.Known() || !usual || !usual->range) { return 0; }
+    const bool low = tree.Flag(NodeOf(Arg(Arg(pos, 1), 2)), "low");
+    const double lim = Toward(usual->typ, low ? usual->lo : usual->hi, 0.5);
+    std::vector<bool> said(ents.size(), true);
+    return low ? (l.Hi() <= lim || l.Lo() > lim ? YesOrNo(l.Hi() <= lim, neg, Speakable(pos, said)) : DontKnow())
+               : (l.Lo() >= lim || l.Hi() < lim ? YesOrNo(l.Lo() >= lim, neg, Speakable(pos, said)) : DontKnow());
   }
   //t's arguments, the ith one x
   static std::vector<uint32_t> With(uint32_t t, int i, uint32_t x) { Term y = T(t); std::vector<uint32_t> as(y.args.begin() + 1, y.args.end()); as[i - 1] = x; return as; }
@@ -10797,6 +10875,10 @@ struct World {
       };
       if (ends && ends->Has("subject")) { change(Arg(c, 1), -1); continue; }
       if (Goes(v)) {  //three birds flew away; two dogs left the garden
+        if (g.place && !neg) {  //two dogs came into the garden
+          const uint32_t pl = IsApp(ev, 2) && IsPreposition(NodeOf(Head(ev))) ? PlaceOf(MkApp(Head(ev), {Arg(ev, 2)})) : 0;
+          if (pl && RefId(Arg(pl, 1)) == g.place && (NodeOf(Head(pl)) == CORE(in_place) || NodeOf(Head(pl)) == CORE(on_place))) { change(Arg(c, 1), 1); gone.erase(RefId(Arg(c, 1))); continue; }
+        }
         const bool left = Named(ev, "away") || Named(ev, "out") || (v == CORE(leaving) && (!x || !g.place || RefId(x) == g.place));
         change(Arg(c, 1), left && !g.who ? -1 : 0);
         continue;
@@ -11102,7 +11184,7 @@ struct World {
   }
   //The unit kind of a scale: size in lengths, age in times
   static char DimOf(const std::string& key) {
-    if (key == "size") { return 'l'; }
+    if (key == "size" || key == "length") { return 'l'; }
     if (key == "age") { return 't'; }
     if (key == "speed") { return 'v'; }
     if (key == "temperature") { return 'c'; }

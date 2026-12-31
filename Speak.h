@@ -642,7 +642,7 @@ struct Speaker {
   //The form irregular.txt lists for a word with only that tag: good COMPARATIVE => better. "" if none
   static std::string Tagged1(const std::string& lemma, std::string_view tag) {
     for (auto& [form, as] : lex.irregular) {
-      if (std::ranges::any_of(as, [&](const Analysis& a) { return a.lemma == lemma && !a.swap && a.tags.size() == 1 && syms.Name(a.tags[0]) == tag; })) { return form; }
+      if (std::ranges::any_of(as, [&](const Analysis& a) { return a.lemma == lemma && !a.swap && a.tags.size() == 1 && syms.Name(a.tags[0]) == tag; }) && form != G("fewer-mass")) { return form; }  //fewer; less is of what isn't counted
     }
     return "";
   }
@@ -1002,6 +1002,9 @@ struct Speaker {
     if (BranchNode(h) == CORE(preposition) && n == 1) { return Order("prepositional", {{"head", Word(h)}, {"object", NP(x.args[1])}}); }  //(gave it) to the dog
     if (n == 1 && HasType(h, "adjective.measure") && Context::Quantity(x.args[1], *std::make_unique<Amount>())) {  //four years old
       return Order("measure", {{"amount", NP(x.args[1])}, {"adjective", NP(h)}});
+    }
+    if (n == 1 && IsApp(h) && Arity(h) == 1 && IsTag(Head(h), "COMPARATIVE") && NodeOf(terms.Get(h).args[1]) == CORE(few) && !IsTag(IsApp(x.args[1]) ? Head(x.args[1]) : x.args[1], "PLURAL") && !G("fewer-mass").empty()) {
+      return Join({std::string(G("fewer-mass")), NP(x.args[1])});  //less water, fewer apples
     }
     if (n == 1 && IsApp(h) && Arity(h) == 1 && IsTag(Head(h), "COMPARATIVE") && (HasType(x.args[1], "adverb.amount") || Context::Quantity(x.args[1], *std::make_unique<Amount>()))) { return Order("measure", {{"amount", NP(x.args[1])}, {"adjective", NP(h)}}); }  //two years older, much older
     if (n == 1) { return ModifiedNP(t, x, h, subject); }  //determiners, numbers, ordinals, adjectives, question words: the dog, two dogs, big dog, which dog

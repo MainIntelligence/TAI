@@ -19,7 +19,7 @@ John ate while Mary slept. Mary slept before Tom left. | Did John eat before Tom
 John slept until Mary came. | Did John sleep before Mary came? => Yes
 The meeting was before the party. The party was before the game. | Was the meeting before the game? => Yes
 The war lasted three years. | Did the war last two years? => No
-The party lasted three hours. John left after two hours. | Did John leave during the party? => ? Yes
+The party lasted three hours. John left after two hours. | Did John leave during the party? => Yes
 Tom ate for one hour. | Did Tom eat for two hours? => No
 John ate before Mary slept. Mary slept before Tom left. Did John eat before Tom left? | Why? => ~because
 
@@ -57,3 +57,20 @@ The party lasted three hours. The meeting lasted two hours. | Was the party shor
 The party lasted three hours. | Did the party last three hours? => Yes
 John slept for two hours. | Did John sleep for three hours? => No
 John slept for two hours. | Did John sleep for two hours? => Yes
+
+//Since; after so long; longer than, told; long for what it is; a state isn't in the order it's told
+John has slept since Mary came. | Did Mary come before John slept? => Yes
+John has slept since Mary came. | Did John sleep before Mary came? => No
+Tom left before Mary came. John has slept since Mary came. | Did Tom leave before John slept? => Yes
+The party lasted three hours. John left after two hours. | Did John leave during the party? => Yes
+The party lasted three hours. John left after four hours. | Did John leave after the party? => Yes
+The party lasted three hours. John left after four hours. | Did John leave during the party? => No
+The party lasted three hours. Ann left after one hour. Tom left after two hours. | Did Ann leave before Tom left? => Yes
+Mary slept longer than John. John slept longer than Sue. | Did Mary sleep longer than Sue? => Yes
+Mary slept longer than John. John slept for two hours. Sue slept for one hour. | Did Mary sleep longer than Sue? => Yes
+Mary slept longer than John. | Did John sleep longer than Mary? => No
+The party was longer than the meeting. The meeting lasted two hours. The game lasted one hour. | Was the party longer than the game? => Yes
+The game lasted ten hours. | Was the game long? => Yes
+The game lasted ten minutes. | Was the game long? => No
+The game lasted ten minutes. | Was the game short? => Yes
+Ann was cold. It snowed. | Did it snow after Ann was cold? => I do not know
