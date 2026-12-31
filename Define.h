@@ -347,6 +347,7 @@ struct Use {
   int count = -1;                            //one or some counted (a cold, colds) 1, none said (blue with cold) 0, can't tell (the cold) -1
   std::vector<std::string> sen;              //the sentence it was said in, to read again once more of its words are known (TAI.h THINKING BETTER OF A MEANING)
   std::vector<std::string> since;            //...and what else has been said with it since
+  std::set<std::string> whose;               //whose it is, or what it's of, by their words: the tire of the car, the soldiers returned to their base
   uint32_t taken = 0;                        //what it's been taken as (Of)
   std::set<std::string> names;               //...and as what it's found there: tears, tear
   std::vector<uint32_t> is;                  //the kinds of thing someone said it is: a wug is a bird
@@ -396,8 +397,42 @@ struct Use {
     u.names = names;
     for (uint32_t t : r.terms) { Context::Concepts(t, u.with); u.Look(t, 0, 0, false, names); }
     if (u.count == 2) { u.count = -1; }  //the: either
+    for (uint32_t t : r.terms) { u.Whose(t, t); }
     std::erase(u.with, node);  //itself isn't said with it
     return u;
+  }
+  //Is t, past its determiners, plural and adjectives, the word?
+  static uint32_t Bare(uint32_t t) { while (IsApp(t) && terms.Get(t).args.size() == 2) { t = terms.Get(t).args[1]; } return t; }
+  static std::string Said1(uint32_t t) { const Term y = terms.Get(t); std::string n = y.k == TK::Sym ? Gist::Low(syms.Name(y.v)) : ""; Unstar(n); return n; }
+  bool Itself(uint32_t t) const {
+    const Term y = terms.Get(t);
+    if (y.k != TK::Sym) { return false; }
+    return (taken && y.s && tree.senses[y.s].node == taken) || names.contains(Said1(t));
+  }
+  //Whose the word is, or what it's of, in t (within all): the tire of the car; the soldier's base; the soldiers returned to their base: the
+  //first thing said there
+  void Whose(uint32_t t, uint32_t all) {
+    const Term x = terms.Get(t);
+    if (x.k == TK::Lam) { Whose(x.args[0], all); return; }
+    if (x.k != TK::App) { return; }
+    for (size_t i = 1; i < x.args.size(); i++) { Whose(x.args[i], all); }
+    const uint32_t h = x.args[0], n = terms.Get(h).k == TK::Sym ? Context::NodeOf(terms.Get(h).s) : 0;
+    const auto add = [&](uint32_t o) { const std::string w = Said1(o); if (!w.empty() && !names.contains(w) && !std::isupper((unsigned char)w[0])) { whose.insert(w); } };
+    if (n == CORE(of) && x.args.size() == 3 && Itself(Bare(x.args[1]))) { add(Bare(x.args[2])); }
+    if (x.args.size() == 3 && syms.Name(terms.Get(h).v) == "POSSESSIVE" && Itself(Bare(x.args[2]))) { add(Bare(x.args[1])); return; }  //the soldier's base
+    if (x.args.size() != 2 || !Itself(Bare(x.args[1]))) { return; }
+    if (!n || !tree.PropOf(n, "owner")) { return; }  //their
+    const auto first = [&](auto&& me, uint32_t y) -> uint32_t {
+      const Term z = terms.Get(y);
+      if (z.k == TK::Sym) { const uint32_t k = Context::NodeOf(z.s); return !Itself(y) && ((k && IsNoun(k)) || (!k && syms.Name(z.v).ends_with("*") && std::islower((unsigned char)syms.Name(z.v)[0]))) ? y : 0; }
+      if (z.k != TK::App) { return 0; }
+      const Term f = terms.Get(z.args[0]);
+      const uint32_t v = f.k == TK::Sym ? Context::NodeOf(f.s) : 0;
+      (void)v;
+      for (size_t i = 1; i < z.args.size(); i++) { if (const uint32_t o = me(me, z.args[i])) { return o; } }
+      return 0;
+    };
+    if (const uint32_t o = first(first, all)) { add(o); }
   }
   static bool Modal(uint32_t s) { return s && std::ranges::any_of(tree.senses[s].types, [](const auto& y) { return wtypes.types[y.first].name == "modal"; }); }
   void Look(uint32_t t, uint32_t over, int slot, bool clause, const std::set<std::string>& names) {

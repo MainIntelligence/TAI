@@ -23,6 +23,7 @@ struct Companions {
   std::unordered_map<std::string, uint32_t> ids;
   std::vector<std::vector<uint32_t>> in;  //word: the lines it's in, in order
   uint32_t lines = 0;
+  std::vector<std::vector<uint32_t>> words;  //line: the words in it, once asked for (Nearest)
   std::unordered_map<uint64_t, float> had;
   std::function<std::string(const std::string&)> base;
   std::unordered_map<std::string, std::string> bases;
@@ -50,6 +51,7 @@ struct Companions {
       in[it->second].push_back(lines);
     }
     lines++;
+    words.clear();
     had.clear();
   }
   size_t Times(const std::string& w) const { const auto it = ids.find(w); return it == ids.end() ? 0 : in[it->second].size(); }
@@ -66,6 +68,27 @@ struct Companions {
     for (size_t p = 0, q = 0; p < x.size() && q < y.size();) { if (x[p] == y[q]) { n++; p++; q++; } else if (x[p] < y[q]) { p++; } else { q++; } }
     const float g = n > 0 ? std::log(n * n / (n + FEW) * lines / ((float)x.size() * y.size())) / MOST_E : 0;
     return had[key] = std::clamp(g, 0.0f, 1.0f);
+  }
+  //The words that go best with w, k of them at most
+  std::vector<std::string> Nearest(const std::string& w, size_t k) {
+    std::vector<std::string> out;
+    const auto it = ids.find(w);
+    if (it == ids.end()) { return out; }
+    //Only the words in its own lines are looked at, and nothing is remembered: with Go, every pair of words would be
+    std::vector<uint32_t> mine(in.size(), 0);
+    if (words.empty()) { words.resize(lines); for (uint32_t x = 0; x < in.size(); x++) { for (uint32_t l : in[x]) { words[l].push_back(x); } } }
+    for (uint32_t l : in[it->second]) { for (uint32_t x : words[l]) { mine[x]++; } }
+    std::vector<std::pair<float, uint32_t>> all;
+    for (uint32_t x = 0; x < in.size(); x++) {
+      const float n = mine[x];
+      if (x != it->second && n > 0) { all.push_back({-std::log(n * n / (n + FEW) * lines / ((float)in[x].size() * in[it->second].size())), x}); }
+    }
+    std::ranges::sort(all);
+    if (all.size() > k) { all.resize(k); }
+    std::vector<std::string> names(in.size());
+    for (const auto& [x, id] : ids) { names[id] = x; }
+    for (const auto& [g, x] : all) { if (g < 0) { out.push_back(names[x]); } }
+    return out;
   }
   /* How often word w is said in each of its meanings, by what each says of itself: every line w is in goes to the meaning most of whose words
      are there too, those seldom said counting for more. A line that has none of them is no one's */
