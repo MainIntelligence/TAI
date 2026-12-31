@@ -390,7 +390,7 @@ if a bird has wings, it can fly. => A bird flies if it has wings.
 rules: if birds have wings, they can fly. => A bird flies if it has wings.
 rules: if a bird has wings then it can fly. => A bird flies if it has wings.
 rules: a bird can not fly if it has no wings. => A bird does not fly if it does not have wings.
-slots: if a bird has wings, it can fly. => bird <rule: if(PRESENT(flying(?1(bird))), PRESENT(having(?1(bird), PLURAL(wing*)))) ~0.6..1>
+slots: if a bird has wings, it can fly. => bird <rule: if(PRESENT(flying(?1(bird))), PRESENT(having(?1(bird), PLURAL(wing)))) ~0.6..1>
 reply: if a bird has wings, it can fly. Tweety is a bird. Tweety has wings. can Tweety fly? => Yes, Tweety flies.
 reply: if a bird has wings, it can fly. Tweety is a bird. does Tweety fly? => I do not know.
 //Premises from the dictionary: a bird has wings (birds do)
@@ -961,7 +961,7 @@ read: John was hungry. John wanted to eat. John ate an apple. If John had not be
 read: once upon a time there was a wolf. the wolf was hungry. the wolf came to the house of the pig. what would happen if the wolf was not hungry? => The wolf probably would not eat.
 read: the dog is hungry. what would happen if the dog was not hungry? what will the dog do? => The dog probably would not eat. The dog will probably eat.
 read: If the dog is hungry, what will it do? => The dog will probably eat.
-read: suppose that Tweety is a penguin. can Tweety fly? => Tweety probably can not fly.
+read: suppose that Tweety is a penguin. can Tweety fly? => No, Tweety probably can not fly.
 read: birds fly. Mary is here. Tweety is a bird. does Mary think that Tweety flies? => Yes, Mary thinks Tweety flies.
 read: birds fly. Tweety is a bird. Mary came. does Mary think that Tweety flies? => I do not know.
 read: birds fly. John told Mary that Tweety is a bird. does Mary think that Tweety flies? => Yes, Mary thinks Tweety flies.

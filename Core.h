@@ -49,6 +49,7 @@
   X(bat_tool, "bat", "P:tool") \
   X(when, "when", "") \
   X(living, "living", "") \
+  X(part, "part", "") X(working, "working", "") X(without, "without", "") X(food, "food", "") \
   X(nobody, "nobody", "") \
   X(creature, "creature", "") \
   X(believing, "believing", "") \

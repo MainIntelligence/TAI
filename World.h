@@ -1082,6 +1082,7 @@ struct World {
     const auto has = [&](uint32_t n, uint32_t key, uint32_t val) { return n && std::ranges::any_of(tree.SlotEntries(n, key), [&](const SlotEntry& e) { return e.val == val && e.sure.Believed() && e.share.lo >= TypeTree::DEFAULT_LO; }); };
     for (uint32_t key : SlotKeys(a)) {
       for (const SlotEntry& sl : tree.SlotEntries(a, key)) {
+        if (key == CORE(part) && sl.sure == GIVEN) { continue; }  //eyes and ears: everyone knows (BODY)
         if (!sl.val || !has(a, key, sl.val) || !has(b, key, sl.val) || has(over, key, sl.val)) { continue; }
         if (const uint32_t claim = ClaimOf(key, sl.val, who)) { AddNew(out, Present(claim)); }
       }
@@ -2350,6 +2351,7 @@ struct World {
         if (DenyOf(id) == 'r' && !Keeps(DenyAdj(id), tree.Name(key))) { continue; }  //a fake dog has a dog's parts, doesn't bark
         for (const SlotEntry& sl : tree.SlotEntries(e.Kind(), key)) {
           if (!sl.sure.Believed() || (sl.share.lo < TypeTree::DEFAULT_LO && !sl.share.None())) { continue; }  //some birds fly: says nothing of Tweety
+          if (key == CORE(part) && sl.sure == GIVEN) { continue; }  //its eyes, ears and legs aren't listed till one matters (BODY)
           if (key == CORE(quality) && Relative(NodeOf(sl.val))) { continue; }  //kittens are small (as cats go): Jimmy, as kittens go, isn't (MEASURES)
           uint32_t claim = ClaimOf(key, sl.val, MkTag("_"));
           if (!claim) { continue; }
@@ -2374,7 +2376,7 @@ struct World {
         for (const Link& l : tree.nodes[u].also) { if (l.share.All() && tree.IsProperty(l.parent)) { ss.insert(ss.end(), tree.nodes[l.parent].slots.begin(), tree.nodes[l.parent].slots.end()); } }  //and the properties it has (PROPERTIES)
         //for (const Slot& sl : tree.nodes[u].slots) {
         for (const Slot& sl : ss) {
-          if (!sl.val || !sl.share.All() || !sl.sure.Believed()) { continue; }
+          if (!sl.val || !sl.share.All() || !sl.sure.Believed() || (sl.key == CORE(part) && sl.sure == GIVEN)) { continue; }
           if (std::ranges::any_of(tree.SlotEntries(e.Kind(), sl.key), [&](const SlotEntry& o) { return o.val == sl.val; })) { continue; }  //its kind says already
           uint32_t claim = ClaimOf(sl.key, sl.val, MkTag("_"));
           if (!claim) { continue; }
@@ -2708,8 +2710,9 @@ struct World {
         if (sub.kinds) { est = Estimate(ch, key, val, told, false, depth + 1); known = true; }
       }
       for (const Slot& sl : tree.nodes[ch].slots) {
-        if (sl.key != key || sl.val != val || !sl.sure.Believed()) { continue; }
-        bool r = sl.told.lo >= TypeTree::DEFAULT_LO || sl.told.None();
+        const bool some = sl.val != val && key == CORE(part) && sl.key == key && !PartCount(val) && SamePart(sl.val, val);  //two legs, four legs: legs all the same (BODY)
+        if (sl.key != key || (sl.val != val && !some) || !sl.sure.Believed()) { continue; }
+        bool r = !some && (sl.told.lo >= TypeTree::DEFAULT_LO || sl.told.None());
         est = r ? Estimate(ch, key, val, sl.told, false, depth + 1) : sl.told;
         known = true;
       }
@@ -2751,6 +2754,11 @@ struct World {
       out = {std::max(0.f, typ - 2 * sd), std::min(1.f, typ + 2 * sd)};
       if (c.except > 0.001f) { out.hi = std::min(out.hi, 1 - 0.5f / tot); }  //one doesn't: not all
       if (c.follow > 0.001f) { out.lo = std::max(out.lo, 0.5f / tot); }      //one does: not none
+      for (float* x : {&out.lo, &out.hi}) {
+        float y = std::round(*x * 1000) / 1000;
+        if (std::round(y * 100) != std::round(*x * 100)) { y += y > *x ? -0.001f : 0.001f; }  //0.3949 is 0.39 either way
+        if (y > 0 && y < 1) { *x = y; }
+      }  //as it's kept (Tree.h Sure_), so it's written the same after
     }
     Share w;
     if (out.All() && c.brokeAll) { out = ShareOf(W(CORE(almost_all)), w) ? w : Share{0.8f, 0.99f}; }  //Tweety doesn't fly
@@ -7527,6 +7535,7 @@ struct World {
   struct Could { bool so = false; uint32_t why = 0; bool read = false, names = false; };  //could it be, and what says so (a meaning), 0 nothing to say; read: what it is was looked at, and nothing says it could; names: but it speaks of what can (a container for liquid)
   static inline std::function<uint32_t(uint32_t, uint32_t)> would;  //what would do v (at 0), or have it done to it (1), as far as can be guessed (TAI.h WHO WOULD DO IT); 0 can't
   static inline std::function<Could(uint32_t, uint32_t, uint32_t, uint32_t)> imagined;  //could kind k, said as x, do v (at 0) or have it done to it (1)?
+  static inline std::function<bool(uint32_t, uint32_t)> unable;  //does what's read of kind k say it can't do v? A flightless bird
   static void AlsoCan(uint32_t v, uint32_t k, uint32_t at) {
     const char* key = at ? "alsoto" : "alsoby";
     const uint32_t most = tree.OnlyOrMost(v, at);
@@ -8258,6 +8267,7 @@ struct World {
      About a kind, by what it inherits: a sparrow probably flies because a sparrow is a bird and almost all birds fly.
      Only told: who said it (John told me). Believed false: that it isn't (Tweety does not fly). Else I do not know */
   uint32_t Why(uint32_t t) {
+    if (const uint32_t w = WhyCan(t)) { return w; }  //he can not see because he is blind (BODY)
     bool neg = false;
     uint32_t pos = Able(Positive(t, neg));  //why can Tweety fly? as why does it
     uint32_t raw = pos;  //as asked, before its referents are put in (an event found by shape: GOALS)
@@ -11787,6 +11797,7 @@ struct World {
     if ((NodeOf(Head(t))) == CORE(how) && Arity(t) == 1 && HeadIs(Arg(t, 1), "QUESTION")) { replies.push_back({t, DontKnow()}); return true; }  //how did ...? not a fact
     if (Reply(t, ShouldQ(t))) { return true; }  //what should I eat? (CHOOSING)
     if (uint32_t who = HappenedQ(t)) { uint32_t r = HappenedTo(who); ReplyOr(t, r); return true; }  //what happened to the first house?
+    if (Reply(t, BodyQ(t))) { return true; }  //can John see? how many legs does he have? (BODY)
     if (Reply(t, WantQ(t))) { return true; }  //does a pig want to live? (KIND GOALS)
     if (Reply(t, KnowQ(t))) { return true; }  //does Mary know about birds? (KNOWLEDGE PROFILES)
     if (Reply(t, ToldTogether(t))) { return true; }  //what color was the duckling? (WHAT WAS TOLD)
@@ -11846,6 +11857,7 @@ struct World {
       //if (uint32_t r = Answer(t)) { replies.push_back({t, r}); }
       uint32_t r = Answer(t);
       if (r == DontKnow()) { if (const uint32_t d = Disputed(Arg(t, 1))) { r = d; } }
+      if (!r || r == DontKnow()) { if (const uint32_t b = BodyQ(t, true)) { r = b; } }  //does a dog have legs? (BODY)
       if (!r || r == DontKnow()) { if (uint32_t e = BesideQ(t)) { r = e; } }  //did Mary sleep? John ate before she did (LENGTHS)
       if (!r || r == DontKnow()) { if (uint32_t e = WillQ(t)) { r = e; } }  //will the wolf eat? what's expected (OUTCOMES)
       if (!r || r == DontKnow()) { if (const uint32_t o = OfOnes(t)) { r = o; } }  //which dogs are brown? (QUESTIONS OF ONES)
@@ -11862,6 +11874,7 @@ struct World {
       if (!r || r == DontKnow()) { if (const uint32_t l = ByLikeness(t)) { r = l; } }  //a zorp is like a wolf: does it eat meat?
       if (!r || r == DontKnow()) { if (const uint32_t c = CanBeQ(t); c && !SaidOfKind(t)) { r = c; } }  //can a dog eat? animals do (WHAT ELSE CAN)
       if (!r || r == DontKnow()) { if (const uint32_t o = OfKinds(t)) { r = o; } else if (const uint32_t w = WhatOne(t)) { r = w; } else if (!r && !ents[speaker].reference && AsksKinds(t)) { r = DontKnow(); } }  //who eats foxes?
+      if (!r || r == DontKnow()) { if (const uint32_t b = HasItQ(t)) { r = b; } }  //can the wolf run? it has legs (BODY)
       if (!r && HasWh(t) && !ents[speaker].reference && HeardAny()) { r = DontKnow(); }  //who made the mirror? nothing told says: said so
       if (uint32_t under = 0; !r) { WhichQ(t, under); if (under) { r = DontKnow(); } }  //which languages use wings? none it knows of
       if (r) { replies.push_back({t, Unpointed(t, r)}); }
@@ -15506,6 +15519,467 @@ struct World {
     return r;
   }
 
+  /******************** BODY ***********************/
+  /* What someone can do now goes by what doing it needs. A kind has parts (its part slots: a person has two eyes), a part is for something, and a
+     doing needs things (needs: one will do; every: all of them; or a part that's for it); what's in some state can't (stops: blind, closed, asleep;
+     what a doing leaves undone, breaking, is undone by one that starts it, healing). Dying ends living, and every doing of an animal's rests on that.
+       All of it is told: in conversation (walking needs legs; closed eyes can not see), or before that in plain sentences learned into the
+     dictionary (Data/parts.txt, Tai::LearnParts); no part or state is named here.
+       Worked out from the facts when asked, never kept. Someone's own parts aren't listed till one matters: John broke his leg makes that one leg,
+     and the other is his kind's.
+       What isn't known is left open: how many of a zorp's eyes are left when one is lost isn't, unless it's known how many it had.
+       PROBLEM: only a part lost by its owner is gone; the wolf ate John's leg isn't followed
+       PROBLEM: a state learned from its word's own page (mute) stops nothing until it's told what one so can't do */
+  //A kind's part: is 1 it has it, 0 it's told not to, -1 nothing says. n: how many, 0 not said; most: only most of them do
+  struct Has1 { int is = -1, n = 0; bool most = false; uint32_t of = 0, val = 0; bool given = false; };  //given: the dictionary's, everyone knows
+  static uint32_t PartNoun(uint32_t x) { return Learned(Describe(Named1(x)).base); }
+  static bool SamePart(uint32_t a, uint32_t b) { return a && b && SameNamed(PartNoun(a), PartNoun(b)); }
+  static int PartCount(uint32_t x) { return HeadIs(x, "PLURAL") ? 0 : std::max(1, Describe(x).count); }  //legs: not said; a leg, one
+  static Has1 PartOf(uint32_t k, uint32_t noun) {
+    if (!k) { return {}; }
+    for (uint32_t a : tree.Lineage(k)) {  //the nearest told: a person has two legs, whatever most animals have
+      for (const Slot& sl : tree.nodes[a].slots) {
+        if (sl.key != CORE(part) || !sl.val || !sl.sure.Believed() || !SamePart(sl.val, noun) || (a != k && !sl.share.None() && sl.share.lo < TypeTree::DEFAULT_LO)) { continue; }
+        return {sl.share.None() ? 0 : 1, PartCount(sl.val), !sl.share.All(), a, sl.val, sl.sure == GIVEN};
+      }
+    }
+    return {};
+  }
+  //The parts kind k has, its own first
+  static std::vector<Has1> PartsFor(uint32_t k) {
+    std::vector<Has1> out, all;
+    for (uint32_t a : k ? tree.Lineage(k) : std::vector<uint32_t>()) {
+      for (const Slot& sl : tree.nodes[a].slots) {
+        if (sl.key != CORE(part) || !sl.val || !sl.sure.Believed() || std::ranges::any_of(all, [&](const Has1& h) { return SamePart(h.val, sl.val); })) { continue; }
+        all.push_back(PartOf(k, sl.val));
+        if (all.back().is < 0) { all.back().val = sl.val; } else if (all.back().is) { out.push_back(all.back()); }
+      }
+    }
+    return out;
+  }
+  /* Is it a part only others have? What k's own body has is known (a person has two legs), and this isn't of it; or k is no such thing as any that
+     has it (a stone has no eyes). A horse, of which nothing's told, may have a tail */
+  static bool NotIts(uint32_t k, uint32_t noun) {
+    if (!k || PartOf(k, noun).is >= 0) { return false; }
+    const auto has = [](uint32_t n) { return std::ranges::any_of(tree.nodes[n].slots, [](const Slot& sl) { return sl.key == CORE(part) && sl.val && !sl.share.None(); }); };
+    bool own = false, any = false, apart = true;
+    for (uint32_t a : tree.Lineage(k)) { own |= a != CORE(animal) && has(a); }
+    for (uint32_t n = 1; n < tree.nodes.size(); n++) {
+      if (!tree.nodes[n].live || !has(n) || PartOf(n, noun).is <= 0) { continue; }
+      if (tree.Is(n, k)) { return false; }  //some animals have wings
+      any = true;
+      apart &= tree.Is(n, CORE(animal));
+    }
+    return any && (own || (apart && tree.nodes[k].parent != CORE(thing) && !tree.Is(k, CORE(animal)) && !tree.Is(CORE(animal), k)));
+  }
+  //Are doings v and of (as said: walking, zorp*) one, or v a kind of the other?
+  static bool SameDoing(uint32_t v, uint32_t of) {
+    const uint32_t a = NodeOf(v), b = NodeOf(of);
+    const auto word = [](uint32_t n, uint32_t x) { std::string w = Name(x); Unstar(w); return IsIn(w, Spellings(n)); };  //roll*: heard before it was looked up
+    return v == of || (a && b ? tree.Is(a, b) || tree.Name(a) == tree.Name(b) : a ? word(a, of) : b && word(b, v));  //rolling, looked up twice and taken in two of its meanings: what was said of it goes for the word
+  }
+  //GERUND(walking(_)): walking, as it's said; 0 if it's not a doing alone
+  static uint32_t DoingIn(uint32_t x) { return HeadIs(x, "GERUND") && Arity(x) == 1 && IsApp(Arg(x, 1), 1) && Name(Arg(Arg(x, 1), 1)) == "_" ? Head(Arg(x, 1)) : 0; }
+  struct Need1 { uint32_t noun = 0; bool every = false; };
+  //Seeing needs an eye, walking needs legs (all of them): t (a fact's term) => v and what it needs; {} if it says no such thing
+  Need1 NeedTold(uint32_t t, uint32_t& v) const {
+    const uint32_t c = HeadIs(t, "PRESENT") && Arity(t) == 1 ? Arg(t, 1) : 0;
+    v = c && IsApp(c, 2) && NodeOf(Head(c)) == CORE(needing) ? DoingIn(Arg(c, 1)) : 0;
+    if (!v) { return {}; }
+    const uint32_t x = Arg(c, 2), id = RefId(x);
+    if (id) { return ents[id].noun || ents[id].head ? Need1{PartNoun(ents[id].noun ? ents[id].noun : ents[id].head), ents[id].plural} : Need1{}; }
+    return IsClause(x) || HasWh(x) ? Need1{} : Need1{PartNoun(x), HeadIs(x, "PLURAL")};
+  }
+  //Blind animals can not see, closed eyes can not see: t => the state, whose, and what they can't; false if it says no such thing
+  bool StopTold(uint32_t t, uint32_t& q, uint32_t& noun, uint32_t& v) const {
+    if (HeadIs(t, "PRESENT") && Arity(t) == 1) { t = Arg(t, 1); }
+    if (IsApp(t, 1) && NodeOf(Head(t)) == CORE(can)) { t = Arg(t, 1); }
+    const uint32_t c = IsApp(t, 1) && NodeOf(Head(t)) == CORE(not_) ? Arg(t, 1) : 0;
+    if (!c || !IsApp(c, 1) || !IsVerb(Head(c))) { return false; }
+    const uint32_t x = Arg(c, 1), id = RefId(x);
+    Desc d = id ? Desc() : Describe(Named1(x));
+    if (id && (!ents[id].plural || ents[id].count || ents[id].Owner() || ents[id].Traits().size() != 1)) { return false; }  //these two cats: not what all are
+    const std::vector<uint32_t> ts = id ? ents[id].Traits() : d.traits;
+    if (ts.size() != 1 || !QualityIn(ts[0]) || (!id && !HeadIs(x, "PLURAL") && !IsApp(x, 1))) { return false; }
+    q = QualityIn(ts[0]);
+    noun = id ? PartNoun(ents[id].noun ? ents[id].noun : ents[id].head) : d.base;
+    v = Head(c);
+    return true;
+  }
+  //Does being in state q, or having had doing q done to it (n: which), keep one from doing v? w: "stops", or "starts": lets it again
+  static bool ByProp(uint32_t q, uint32_t v, const char* w) {
+    std::string no;
+    for (uint32_t a = q; a; a = tree.nodes[a].parent) {
+      const Prop* p = tree.PropOf(a, w);
+      if (!p) { continue; }
+      return std::ranges::any_of(p->words, [&](const std::string& s) { const uint32_t n = tree.Find(s, no); return n && (n == CORE(working) || n == CORE(living) || (v && SameDoing(v, WordTerm(n)))); });
+    }
+    return false;
+  }
+  bool Stops(uint32_t q, uint32_t v, uint32_t kind) const {
+    if (!q) { return false; }
+    if (ByProp(q, v, "stops")) { return true; }
+    return std::ranges::any_of(facts, [&](const Fact& f) {
+      uint32_t of = 0, noun = 0, not1 = 0;
+      return f.sure.Believed() && f.Heard() && StopTold(f.term, of, noun, not1) && of == q && ((v && SameDoing(v, not1)) || NodeOf(not1) == CORE(living)) && (!kind || !NodeOf(noun) || tree.Is(kind, NodeOf(noun)));
+    });
+  }
+  //Does being so end living?
+  static bool EndsLiving(uint32_t q) { const Prop* p = tree.PropOf(q, "stops"); return p && std::ranges::any_of(p->words, [](const std::string& s) { std::string no; return tree.Find(s, no) == CORE(living); }); }
+  //What doing v needs, told or learned. One of kind k's parts that's for it is needed too, when nothing else is said
+  std::vector<Need1> NeedsOf(uint32_t v, uint32_t k = 0) const {
+    std::vector<Need1> out;
+    const auto add = [&](Need1 n) { if (n.noun && std::ranges::none_of(out, [&](const Need1& o) { return SamePart(o.noun, n.noun); })) { out.push_back(n); } };
+    for (const Fact& f : facts) { uint32_t of = 0; if (f.sure.Believed() && f.Heard()) { if (const Need1 n = NeedTold(f.term, of); n.noun && SameDoing(v, of)) { add(n); } } }
+    const bool told = !out.empty();
+    for (uint32_t a = NodeOf(v); a && tree.IsVerbConcept(a); a = tree.nodes[a].parent) {
+      for (uint32_t n : tree.Listed(a, "every")) { add({WordTerm(n), true}); }
+      for (uint32_t n : tree.Listed(a, "needs")) { add({WordTerm(n), false}); }
+    }
+    if (told) { return out; }
+    for (const Has1& h : PartsFor(k)) {  //a zorp hears with its flonk, whatever most animals hear with: what's nearer goes first
+      const uint32_t n = NodeOf(PartNoun(h.val));
+      const std::vector<SlotEntry> does = n ? tree.SlotEntries(n, CORE(purpose)) : std::vector<SlotEntry>();
+      if (std::ranges::none_of(does, [&](const SlotEntry& sl) { const uint32_t of = DoingIn(sl.val); return of && sl.sure.Believed() && SameDoing(v, of); })) { continue; }
+      std::erase_if(out, [&](const Need1& o) { const Has1 has = PartOf(k, o.noun); return has.is == 1 && has.of != h.of && tree.Is(h.of, has.of); });
+      if (out.empty()) { add({PartNoun(h.val), false}); }
+    }
+    return out;
+  }
+  //What of someone's is as it should be: of n (0: not known) gone and off are how many no longer do for it (all: every one), and why
+  struct Left1 { bool none = false, all = false; int n = 0, bad = 0, gone = 0; std::vector<uint32_t> why; bool met = false; };  //met: one of its own has been spoken of
+  //what: the part (0: who themselves); v: for doing that (0: only whether it's there). told: only what's told to have been so (could they?)
+  Left1 PartNow(uint32_t who, uint32_t noun, uint32_t v, const std::vector<Held>& real, bool told = false) const {
+    Left1 out;
+    const uint32_t k = KindFor(who);
+    const Has1 h = PartOf(k, noun);
+    struct State { bool gone = false; std::map<uint32_t, uint32_t> off; };  //what's the matter with it => what says so
+    std::map<uint32_t, State> is;
+    out.n = h.is > 0 ? h.n : 0;
+    out.none = h.is == 0;
+    uint32_t none = 0;
+    const auto its = [&](uint32_t x) { return x && x < ents.size() && (ents[x].noun || ents[x].head) && SamePart(ents[x].noun ? ents[x].noun : ents[x].head, noun); };
+    const auto of = [&](uint32_t x, uint32_t doer) { return its(x) && (ents[x].Owner() ? ents[x].Owner() == who : doer == who || is.contains(x)); };
+    for (uint32_t x = FIRST_THING; x < ents.size(); x++) {  //with a closed eye
+      if (of(x, 0)) { for (uint32_t q : ents[x].Traits()) { if (const uint32_t n = QualityIn(q); n && v && Stops(n, v, NodeOf(noun))) { is[x].off[n] = Present(MkApp(W(CORE(being)), {Ref(x), q})); } } }
+    }
+    for (const Held& e : real) {
+      const uint32_t c = VerbClause(e.c), dv = c ? NodeOf(Head(c)) : 0;
+      if (!c || !Arity(c)) { continue; }
+      const uint32_t doer = RefId(Arg(c, 1)), last = Arg(c, Arity(c) > 2 ? 2 : Arity(c)), x = RefId(last);
+      if (dv == CORE(having) && doer == who && Arity(c) == 2) {
+        if (!x && SamePart(last, noun)) { out.none = e.neg; none = e.neg ? e.t : 0; if (!e.neg && PartCount(last)) { out.n = PartCount(last); } continue; }  //has no legs
+        if (its(x)) {
+          if (!e.neg && ents[x].count && !HeadIs(e.t, "PAST")) { out.n = ents[x].count; out.none = false; }  //he has one leg
+          is[x].gone = e.neg;
+          if (e.neg) { is[x].off[0] = e.t; }
+        }
+        continue;
+      }
+      if (told) { continue; }
+      const uint32_t whose = x ? x : doer;
+      if (!of(whose, doer)) { continue; }
+      State& s = is[whose];
+      if (dv == CORE(being) && Arity(c) == 2 && doer) {  //his eyes are closed
+        const uint32_t q = QualityIn(Arg(c, 2));
+        if (q) { Turn1(s.off, q, e.neg, v && Stops(q, v, NodeOf(noun)), e.t); }
+        continue;
+      }
+      if (e.neg) { s.off.erase(dv); continue; }  //it isn't broken now
+      if (dv && ByProp(dv, v, "starts")) { std::erase_if(s.off, [](const auto& o) { return o.first != 0; }); }
+      if (dv && v && ByProp(dv, v, "stops")) { s.off[dv] = e.t; }
+      if (dv && doer == who && tree.Flag(dv, "parts")) { s.gone = true; s.off[0] = e.t; }
+      for (uint32_t f : EffectsOf(e.c)) { if (const uint32_t q = HeadNode(f) == CORE(being) && Arity(f) == 2 && RefId(Arg(f, 1)) == whose ? QualityIn(Arg(f, 2)) : 0) { Turn1(s.off, q, false, v && Stops(q, v, NodeOf(noun)), e.t); } }
+    }
+    if (out.none) { out.all = true; if (none) { out.why.push_back(none); } return out; }
+    out.met = !is.empty();
+    for (const auto& [x, s] : is) {
+      if (s.off.empty()) { continue; }
+      const int n = ents[x].count ? ents[x].count : ents[x].plural ? 0 : 1;  //his eyes: all of them
+      if (!n) { out.all = true; }
+      out.bad += n;
+      if (s.gone) { out.gone += n ? n : out.n; }
+      for (const auto& [q, t] : s.off) { AddNew(out.why, t); }
+    }
+    if (out.n && out.bad >= out.n) { out.all = true; }
+    return out;
+  }
+  //What's the matter, now it's told to be q, or not q (neg): what's the opposite is over
+  static void Turn1(std::map<uint32_t, uint32_t>& off, uint32_t q, bool neg, bool stops, uint32_t t) {
+    if (neg) { off.erase(q); return; }
+    std::erase_if(off, [&](const auto& o) { return o.first && IsAdjective(o.first) && o.first != q && Opposites(o.first, q); });
+    if (stops) { off[q] = t; }
+  }
+  //What state who is in keeps them from doing v, and what says so (0: none does): John is blind; the dog is dead
+  uint32_t KeptFrom(uint32_t who, uint32_t v, const std::vector<Held>& real, bool told = false) const {
+    std::map<uint32_t, uint32_t> off;
+    std::string no;
+    const uint32_t k = KindFor(who);
+    const auto turn = [&](uint32_t q, bool neg, uint32_t t) { Turn1(off, q, neg, !neg && Stops(q, v, k), t); };
+    for (uint32_t q : ents[who].Traits()) { if (const uint32_t n = QualityIn(q)) { turn(n, false, Present(MkApp(W(CORE(being)), {Ref(who), q}))); } }  //the blind man
+    for (const Held& e : real) {
+      const uint32_t c = VerbClause(e.c), dv = c ? NodeOf(Head(c)) : 0;
+      if (!c || !Arity(c)) { continue; }
+      if (dv == CORE(being) && Arity(c) == 2 && RefId(Arg(c, 1)) == who) { if (const uint32_t q = QualityIn(Arg(c, 2))) { turn(q, e.neg, e.t); } continue; }
+      if (told || e.neg) { continue; }
+      for (uint32_t f : EffectsOf(e.c)) {
+        const uint32_t vn = HeadNode(f);
+        if (vn != CORE(being)) { for (uint32_t g : EffectsOf(f)) { Leaves1(g, who, turn); } continue; }  //killed: died, so dead
+        Leaves1(f, who, turn);
+      }
+      const Prop* amid = dv && RefId(Arg(c, 1)) == who && HeadIs(e.t, "PRESENT") && HeadIs(Arg(e.t, 1), "PROGRESSIVE") ? tree.PropOf(dv, "amid") : nullptr;  //is sleeping: asleep
+      if (amid) { for (const std::string& w : amid->words) { if (const uint32_t q = tree.Find(w, no)) { turn(q, false, e.t); } } }
+    }
+    for (const auto& [q, t] : off) { if (EndsLiving(q)) { return t; } }
+    return off.empty() ? 0 : off.begin()->second;
+  }
+  template <typename F> static void Leaves1(uint32_t f, uint32_t who, F& turn) {
+    if (HeadNode(f) != CORE(being) || Arity(f) != 2 || RefId(Arg(f, 1)) != who) { return; }
+    if (const uint32_t q = QualityIn(Arg(f, 2))) { turn(q, false, Present(f)); }
+  }
+  //Is who no longer living? What says so, else 0
+  uint32_t NotLiving(uint32_t who, const std::vector<Held>& real) const { const uint32_t t = KeptFrom(who, W(CORE(living)), real); return t; }
+  //Can who do v? is 1: they did; 0 not, why: what says so; -1 nothing against it's known; 2 it can't be told
+  struct Can1 { int is = -1; std::vector<uint32_t> why; uint32_t part = 0; };
+  Can1 CanNow(uint32_t who, uint32_t v, const std::vector<Held>& real, bool could = false) const {
+    const uint32_t k = KindFor(who);
+    if (const uint32_t t = KeptFrom(who, v, real, could)) { return {0, {t}}; }
+    Can1 out;
+    for (const Need1& n : NeedsOf(v, k)) {
+      const Left1 l = PartNow(who, n.noun, v, real, could);
+      if (l.all || (n.every && l.bad)) { return {0, l.why, n.noun}; }
+      if (l.bad && !l.n) { out = {2, l.why, n.noun}; }
+    }
+    return out;
+  }
+  //What someone did, they can: Tom swam. what: it was done to that. The fact, else 0
+  uint32_t DidOnce(uint32_t who, uint32_t v, uint32_t what) const {
+    const int l = LineOf(who);
+    for (const Fact& f : facts) {
+      if (f.generic || f.line != l || !f.Heard() || !f.sure.Believed() || Ahead(f.term) || (!HeadIs(f.term, "PAST") && !HeadIs(f.term, "PRESENT")) || HeadIs(Arg(f.term, 1), "PROSPECTIVE")) { continue; }
+      uint32_t c = f.term;
+      while (IsApp(c) && Arity(c) >= 1 && (IsTagSym(Head(c)) || (Arity(c) == 2 && IsPreposition(NodeOf(Head(c)))))) { c = Arg(c, 1); }
+      if (IsApp(c) && IsVerb(Head(c)) && RefId(Arg(c, 1)) == who && SameDoing(Head(c), v) && (!what || (Arity(c) >= 2 && Arg(c, 2) == what))) { return f.term; }
+    }
+    return 0;
+  }
+  /* Has kind k all that doing v needs, and is it something animals are often heard to do? A wolf has legs, so it can run. Not when it was told what
+     kinds do it, or when (if a bird has wings, it can fly): then that says */
+  bool HasIt(uint32_t k, uint32_t v) const {
+    const std::vector<Need1> ns = NeedsOf(v, k);
+    if (ns.empty() || !NodeOf(v) || !tree.Is(k, CORE(animal)) || !std::ranges::all_of(ns, [&](const Need1& n) { return PartOf(k, n.noun).is == 1; })) { return false; }
+    if (HeardOf(NodeOf(v), CORE(animal), 0) < TypeTree::FEWEST) { return false; }
+    const std::string doing = std::string(tree.Name(NodeOf(v)));
+    for (uint32_t a : tree.Lineage(k)) { for (const Slot& sl : tree.nodes[a].slots) { if ((sl.key == CORE(behavior) || sl.key == CORE(rule)) && sl.val && Named(sl.val, doing)) { return false; } } }
+    return std::ranges::none_of(facts, [&](const Fact& f) { return (f.generic || HeadIs(f.term, "if")) && Named(f.term, doing); });
+  }
+  //can(see(John, the(dog))), can(not(...)), could: what's asked. in: under not and how or where; act: the doing itself
+  static bool CanAsked(uint32_t c, uint32_t& in, uint32_t& act, bool& neg, bool& could) {
+    if (HeadIs(c, "PRESENT") && Arity(c) == 1) { c = Arg(c, 1); }
+    neg = false;
+    if (IsApp(c, 1) && NodeOf(Head(c)) == CORE(not_)) { neg = true; c = Arg(c, 1); }
+    could = IsApp(c, 1) && NodeOf(Head(c)) == CORE(could);
+    if (!IsApp(c, 1) || (!could && NodeOf(Head(c)) != CORE(can))) { return false; }
+    in = Arg(c, 1);
+    if (IsApp(in, 1) && NodeOf(Head(in)) == CORE(not_)) { neg = !neg; in = Arg(in, 1); }
+    act = VerbClause(in);
+    return act && Arity(act) && !HasWh(act) && HeadNode(act) != CORE(being);
+  }
+  uint32_t AsMet(uint32_t x) { asking = true; x = Resolve(x); asking = false; return x; }
+  uint32_t SayCan(uint32_t in, bool so, bool neg, bool could, bool probably = false) {
+    std::vector<bool> said(ents.size(), true);
+    const uint32_t md = W(could ? CORE(could) : CORE(can));
+    const uint32_t t = MkApp(md, {so ? in : MkApp(W(CORE(not_)), {in})});
+    const uint32_t s = Speakable(probably ? Probably(Present(t)) : t, said);
+    return so != neg ? SayYes(s) : SayNo(s);
+  }
+  //Can John see the dog? Can a dog see without eyes? What's needed is missing, or it was done before; else 0, and it goes by the kind
+  uint32_t CanQ(uint32_t t, bool late) {
+    uint32_t in = 0, act = 0;
+    bool neg = false, could = false;
+    if (!CanAsked(t, in, act, neg, could)) { return 0; }
+    const uint32_t v = Head(act), raw = Arg(act, 1), without = IsApp(in, 2) && NodeOf(Head(in)) == CORE(without) && Arg(in, 1) == act ? Arg(in, 2) : 0;
+    const uint32_t x = AsMet(raw), id = RefId(x), k = id ? KindFor(id) : NodeOf(KindWord(raw));
+    if (without) {
+      if (IsClause(without) || !k) { return 0; }
+      for (const Need1& n : NeedsOf(v, k)) { if (SamePart(n.noun, without) && (PartOf(k, n.noun).is == 1 || tree.Is(k, CORE(animal)))) { return SayCan(id ? Swapped(in, raw, x) : in, false, neg, could); } }
+      return 0;
+    }
+    if (!id) {  //any of a kind: can a blind man see? can a snake walk?
+      if (!k || !SomeNoun(raw)) { return 0; }
+      const bool kept = std::ranges::any_of(Describe(Named1(raw)).traits, [&](uint32_t q) { return QualityIn(q) && Stops(QualityIn(q), v, k); });
+      const bool lacks = std::ranges::any_of(NeedsOf(v, k), [&](const Need1& n) { return PartOf(k, n.noun).is == 0; });
+      if (kept || lacks) { return SayCan(in, false, neg, could); }
+      return 0;
+    }
+    if (id == SELF) { return 0; }
+    const Can1 c = CanNow(id, v, Real(LineOf(id)), could);
+    const uint32_t as = c.is == 2 ? 0 : Swapped(in, act, AsMet(act));
+    if (c.is == 2) { return DontKnow(); }
+    if (c.is == 0) { return SayCan(as, false, neg, could); }
+    const uint32_t y = Arity(act) >= 2 ? Arg(AsMet(act), 2) : 0;
+    if (in != act) { return 0; }
+    if (DidOnce(id, v, y)) { return SayCan(as, true, neg, could); }
+    if (!late || !k || !could) { return 0; }  //by what his kind does: the dog could bark, before it died
+    std::vector<uint32_t> xs{AKind(k)};
+    for (int i = 2; i <= Arity(act); i++) { xs.push_back(Arg(act, i)); }
+    const uint32_t r = CanDo(MkApp(W(CORE(can)), {MkApp(v, xs)}));
+    return IsApp(r) && NodeOf(Head(r)) == CORE(yes) ? SayCan(as, true, neg, could, true) : 0;
+  }
+  //Can the wolf run? can a wolf? When nothing else says: it has all it takes
+  uint32_t HasItQ(uint32_t t) {
+    uint32_t in = 0, act = 0;
+    bool neg = false, could = false;
+    if (!HeadIs(t, "QUESTION") || Arity(t) != 1 || !CanAsked(Arg(t, 1), in, act, neg, could) || in != act) { return 0; }
+    const uint32_t raw = Arg(act, 1), id = RefId(AsMet(raw)), k = id ? KindFor(id) : NodeOf(KindWord(raw));
+    if (!k || id == SELF || (!id && (!SomeNoun(raw) || !Describe(Named1(raw)).traits.empty())) || !HasIt(k, Head(act))) { return 0; }
+    if (id && CanNow(id, Head(act), Real(LineOf(id)), could).is != -1) { return 0; }
+    return SayCan(id ? AsMet(act) : in, !unable || !unable(k, NodeOf(Head(act))), neg, could, true);
+  }
+  //Why can John not see the dog? What he lacks, or the state he's in, or that he did it before. t: can(...), as asked
+  uint32_t WhyCan(uint32_t t) {
+    uint32_t in = 0, act = 0;
+    bool neg = false, could = false;
+    if (!CanAsked(t, in, act, neg, could)) { return 0; }
+    const uint32_t id = RefId(AsMet(Arg(act, 1)));
+    if (!id || id == SELF) { return 0; }
+    const uint32_t as = Swapped(in, act, AsMet(act));
+    Can1 c = CanNow(id, Head(act), Real(LineOf(id)), could);
+    if (c.is == -1) { if (const uint32_t f = DidOnce(id, Head(act), Arity(act) >= 2 ? Arg(AsMet(act), 2) : 0)) { c = {1, {f}}; } }
+    if ((c.is != 0 && c.is != 1) || c.why.empty()) { return 0; }
+    std::vector<bool> said(ents.size(), true);
+    const uint32_t head = Speakable(MkApp(W(could ? CORE(could) : CORE(can)), {c.is ? as : MkApp(W(CORE(not_)), {as})}), said);
+    std::vector<uint32_t> ps;
+    for (uint32_t w : c.why) { ps.push_back(Speakable(SureOf(w).Doubted() ? Denied(w) : w, said)); }
+    return MkApp(W(CORE(because)), {head, ps.size() == 1 ? ps[0] : MkApp(W(CORE(and_)), ps)});
+  }
+  //n eyes: PLURAL(eye), 2(PLURAL(eye)), no(PLURAL(eye)), an(eye)
+  static uint32_t SomeParts(uint32_t noun, int n) {
+    if (n == 1) { return MkApp(MkTag("1"), {noun}); }
+    const uint32_t many = MkApp(MkTag("PLURAL"), {noun});
+    return n < 0 ? many : MkApp(n ? MkTag(std::to_string(n)) : W(CORE(no_determiner)), {many});
+  }
+  /* How many legs does John have? does he have eyes? By his kind, less what he lost. late: what else answers (what was told of it) had nothing.
+     c: having(x, legs), as asked */
+  uint32_t PartsQ(uint32_t c, bool neg, bool late) {
+    const uint32_t what = Arg(c, 2), raw = Arg(c, 1);
+    if (!IsApp(what) && T(what).k != TK::Sym) { return 0; }
+    const uint32_t x = AsMet(raw), id = RefId(x), k = id ? KindFor(id) : SomeNoun(raw) ? NodeOf(KindWord(raw)) : 0;
+    if (!k || id == SELF || HasWh(raw)) { return 0; }
+    std::vector<bool> said(ents.size(), true);
+    const uint32_t have = Head(c), me = id ? x : raw;
+    const auto tell = [&](uint32_t y, bool most) { const uint32_t s = Speakable(Present(MkApp(have, {me, y})), said); return most ? Probably(s) : s; };
+    if (IsWhat(what)) {  //what does a bird have?
+      std::vector<uint32_t> ps;
+      bool most = false;
+      for (const Has1& h : late ? PartsFor(k) : std::vector<Has1>()) { if (h.of != CORE(animal) || k == CORE(animal)) { ps.push_back(h.val); most |= h.most; } }
+      return ps.empty() ? 0 : tell(ps.size() == 1 ? ps[0] : MkApp(W(CORE(and_)), ps), most);
+    }
+    const bool count = Counting(what);
+    if (HasWh(what) && !count) { return 0; }
+    const uint32_t noun = PartNoun(count ? Arg(what, 1) : what), whole = count ? Arg(what, 1) : Named1(what);
+    if (!noun || !Describe(whole).traits.empty()) { return 0; }  //brown eyes
+    const Has1 h = PartOf(k, noun);
+    const Left1 l = id ? PartNow(id, noun, 0, Real(LineOf(id))) : Left1{h.is == 0, h.is == 0, h.is > 0 ? h.n : 0};
+    if (h.is < 0) {
+      if (late && !count && NotIts(k, noun)) { return neg ? SayYes(Probably(Speakable(Present(Negated(MkApp(have, {me, what}))), said))) : SayNo(Probably(Speakable(Present(Negated(MkApp(have, {me, what}))), said))); }
+      return 0;
+    }
+    if (h.is < 0) { return 0; }  //apples: what was told of them (AMOUNTS)
+    if (!late && (id ? !l.met && !l.none : h.is != 1 || !h.given)) { return 0; }
+    const int n = l.all && (l.none || l.gone || !l.n) ? 0 : l.n - l.gone;
+    if (count) { return l.n || l.none || l.all ? tell(SomeParts(noun, std::max(0, n)), h.most && !l.none) : 0; }
+    const int asks = CountOf(Head(IsApp(what) ? what : MkTag("0")));
+    const bool any = !IsApp(what, 1) || HeadIs(what, "PLURAL") || NodeOf(Head(what)) == CORE(a) || NodeOf(Head(what)) == CORE(any_);  //not few, many (AMOUNTS)
+    if (!any && !asks) { return 0; }  //the leg
+    if (!l.n && !l.none && !l.all) { return any && h.is == 1 && (!l.gone) ? SayYes(tell(what, h.most)) : 0; }
+    const bool so = asks > 1 ? n == asks : n > 0;
+    if (asks > 1 && so != neg) { return SayYes(tell(neg ? SomeParts(noun, n) : what, h.most)); }
+    if (asks > 1) { return SayNo(tell(SomeParts(noun, n), h.most)); }
+    const uint32_t s = so ? tell(what, h.most && !l.gone) : Speakable(Present(Negated(MkApp(have, {me, what}))), said);
+    return so != neg ? SayYes(s) : SayNo(s);
+  }
+  //The needs of a doing, as said: a mouth, legs, food
+  static uint32_t SayNeeds(const std::vector<Need1>& ns) {
+    std::vector<uint32_t> ps;
+    for (const Need1& n : ns) { ps.push_back(n.every ? MkApp(MkTag("PLURAL"), {n.noun}) : NodeOf(n.noun) && tree.Flag(NodeOf(n.noun), "mass") ? n.noun : tree.Is(NodeOf(n.noun), CORE(food)) ? n.noun : MkApp(W(CORE(a)), {n.noun})); }
+    return ps.empty() ? 0 : ps.size() == 1 ? ps[0] : MkApp(W(CORE(and_)), ps);
+  }
+  //What does seeing need? does a dog need food? what does a dog need? What lives needs what living does
+  uint32_t NeedingQ(uint32_t c, bool neg) {
+    const uint32_t x = Arg(c, 1), what = Arg(c, 2), v = DoingIn(x);
+    const uint32_t id = v ? 0 : RefId(AsMet(x)), k = v ? 0 : id ? KindFor(id) : SomeNoun(x) ? NodeOf(KindWord(x)) : 0;
+    if (!v && (!k || !tree.Is(k, CORE(animal)))) { return 0; }
+    if (id && NotLiving(id, Real(LineOf(id)))) { return 0; }
+    const std::vector<Need1> ns = NeedsOf(v ? v : W(CORE(living)), k);
+    std::vector<bool> said(ents.size(), true);
+    const uint32_t me = id ? Ref(id) : x;
+    if (IsWhat(what)) { const uint32_t s = SayNeeds(ns); return s ? Speakable(Present(MkApp(Head(c), {me, s})), said) : 0; }
+    if (IsClause(what) || HasWh(what)) { return 0; }
+    if (std::ranges::none_of(ns, [&](const Need1& n) { return SamePart(n.noun, what); })) { return 0; }
+    const uint32_t s = Speakable(Present(MkApp(Head(c), {me, what})), said);
+    return neg ? SayNo(s) : SayYes(s);
+  }
+  /* What's asked of bodies (as asked, unresolved), 0 if it isn't, or nothing says. late: nothing else answered */
+  //Is Kate blind? Told that she was, and since then that she can see: not any more
+  uint32_t OverQ(uint32_t c, bool neg) {
+    const uint32_t x = AsMet(Arg(c, 1)), id = RefId(x), q = QualityIn(Arg(c, 2));
+    if (!id || id == SELF || !q) { return 0; }
+    bool was = false, over = false;
+    for (const Held& e : Real(LineOf(id))) {
+      if (IsApp(e.c, 2) && NodeOf(Head(e.c)) == CORE(being) && RefId(Arg(e.c, 1)) == id && QualityIn(Arg(e.c, 2)) == q) { was = !e.neg; over = false; continue; }
+      uint32_t in = 0, act = 0;
+      bool not1 = false, could = false;
+      if (was && !e.neg && CanAsked(e.t, in, act, not1, could) && !not1 && !could && RefId(Arg(act, 1)) == id && Stops(q, Head(act), KindFor(id))) { over = true; }
+    }
+    std::vector<bool> said(ents.size(), true);
+    return was && over ? YesOrNo(false, neg, Speakable(Present(MkApp(Head(c), {x, Arg(c, 2)})), said)) : 0;
+  }
+  uint32_t BodyQ(uint32_t t, bool late = false) {
+    if (!HeadIs(t, "QUESTION") || Arity(t) != 1 || !CORE(part)) { return 0; }
+    const uint32_t q = Arg(t, 1);
+    if (const uint32_t r = CanQ(q, late)) { return r; }
+    bool neg = false;
+    const uint32_t c = Untensed(q, neg), v = IsApp(c) ? NodeOf(Head(c)) : 0;
+    if (!v || !IsApp(q, 1)) { return 0; }
+    if (late && HeadIs(q, "PAST")) {
+      if (NodeOf(Head(c)) == CORE(with) && Arity(c) == 2 && IsWhat(Arg(c, 2))) { return SeenWith(c); }
+      const uint32_t y = IsVerb(Head(c)) && Arity(c) >= 2 ? Arg(c, Arity(c)) : 0;  //hear the bell with what, read as the bell with something
+      if (y && IsApp(y, 2) && NodeOf(Head(y)) == CORE(with) && IsWhat(Arg(y, 2))) { return SeenWith(MkApp(Head(y), {Swapped(c, y, Arg(y, 1)), Arg(y, 2)})); }
+    }
+    if (!HeadIs(q, "PRESENT") || !IsApp(c, 2)) { return 0; }
+    if (v == CORE(having)) { return PartsQ(c, neg, late); }
+    if (v == CORE(being) && !late) { if (const uint32_t r = OverQ(c, neg)) { return r; } }
+    if (v == CORE(needing)) { return NeedingQ(c, neg); }
+    std::vector<bool> said(ents.size(), true);
+    if (Name(Arg(c, 1)) == "_" && tree.PropOf(v, "stops")) {  //is John's leg broken?
+      const uint32_t y = AsMet(Arg(c, 2)), id = RefId(y), o = id ? ents[id].Owner() : 0;
+      if (!id || !o) { return 0; }
+      const Left1 l = PartNow(o, ents[id].noun ? ents[id].noun : ents[id].head, W(CORE(living)), Real(LineOf(id)));
+      const bool so = std::ranges::any_of(l.why, [&](uint32_t w) { const uint32_t e = VerbClause(Untensed(w)); return e && NodeOf(Head(e)) == v && RefId(Arg(e, Arity(e))) == id; });
+      return so ? YesOrNo(true, neg, Speakable(Present(MkApp(Head(c), {Arg(c, 1), y})), said)) : 0;
+    }
+    if (v != CORE(being)) { return 0; }
+    if (const uint32_t p = Arg(c, 2); IsApp(p, 2) && NodeOf(Head(p)) == CORE(of) && NodeOf(Named1(Arg(p, 1))) == CORE(part) && SomeNoun(Arg(p, 2))) {  //is a leg part of a dog?
+      const uint32_t k = NodeOf(KindWord(Arg(p, 2)));
+      const int is = k ? PartOf(k, Arg(c, 1)).is : -1;
+      return is < 0 ? 0 : YesOrNo(is == 1, neg, Arg(q, 1) == c ? q : Present(c));
+    }
+    //is the dog hungry? the dead need nothing, and are neither awake nor asleep
+    const uint32_t s = QualityIn(Arg(c, 2)), id = s ? RefId(AsMet(Arg(c, 1))) : 0;
+    if (!id || id == SELF || EndsLiving(s) || std::ranges::any_of(Opposing(s), [](const Opposite1& o) { return EndsLiving(o.node); }) || (!tree.PropOf(s, "seeks") && !Passing(s)) || tree.Applies(s, CORE(physical_thing)) == 1) { return 0; }
+    return NotLiving(id, Real(LineOf(id))) ? YesOrNo(false, neg, Speakable(Present(MkApp(Head(c), {Ref(id), Arg(c, 2)})), said)) : 0;
+  }
+  //What did John see the dog with? His eyes: what seeing needs of a body, if he did. c: with(see(...), what)
+  uint32_t SeenWith(uint32_t c) {
+    const uint32_t act = VerbClause(Arg(c, 1)), on = act ? AsMet(act) : 0, id = on ? RefId(Arg(on, 1)) : 0, k = KindFor(id);
+    if (!k || !DidOnce(id, Head(on), Arity(on) >= 2 ? Arg(on, 2) : 0)) { return 0; }
+    std::vector<uint32_t> ps;
+    for (const Need1& n : NeedsOf(Head(on), k)) { if (const Has1 h = PartOf(k, n.noun); h.is == 1) { ps.push_back(MkApp(MkTag("POSSESSIVE"), {Ref(id), h.n == 1 ? n.noun : MkApp(MkTag("PLURAL"), {n.noun})})); } }
+    std::vector<bool> said(ents.size(), true);
+    return ps.empty() ? 0 : Speakable(MkApp(MkTag("PAST"), {MkApp(Head(c), {on, ps.size() == 1 ? ps[0] : MkApp(W(CORE(and_)), ps)})}), said);
+  }
+
   /******************** THE SKETCH ***********************/
   /* What's where, roughly: up and down as a line (ORDER), what's near or far, what touches, what's in or on what. Worked out from the facts when
      asked, as far as they say, never a picture made up. What a word asks for is the dictionary's (asks), said of a preposition (above), an
@@ -16731,6 +17205,20 @@ struct World {
     for (const char* w : {"saying", "telling", "talking"}) { if (uint32_t k = Concept(w); k && tree.Is(vn, k)) { return true; } }
     return MeansBy(vn, "definition-sound");  //bark, shout: a loud noise
   }
+  //Was who able to take things in that way then? Not asleep, blind, or with their eyes closed (BODY)
+  bool Senses(uint32_t who, uint32_t v, int when, const std::vector<Held>& real) const {
+    if (who < FIRST_THING || who >= ents.size()) { return true; }
+    const auto matters = [&](const Held& e) {  //most of what's told is nothing to it
+      const uint32_t c = VerbClause(e.c), dv = c && Arity(c) ? NodeOf(Head(c)) : 0;
+      if (!dv || dv == CORE(having)) { return false; }
+      if (dv == CORE(being)) { const uint32_t q = Arity(c) == 2 ? QualityIn(Arg(c, 2)) : 0; return q && tree.PropOf(q, "stops") != nullptr; }
+      return tree.PropOf(dv, "stops") || tree.PropOf(dv, "amid") || tree.PropOf(dv, "causes") || tree.PropOf(dv, "leaves") || tree.Flag(dv, "parts") || Left(dv);
+    };
+    if (ents[who].Traits().empty() && std::ranges::none_of(real, matters)) { return true; }
+    std::vector<Held> then;
+    std::ranges::copy_if(real, std::back_inserter(then), [&](const Held& e) { return e.when <= when; });
+    return CanNow(who, WordTerm(v), then).is != 0;
+  }
   //Does who take in held event h (on the timeline real holds): about them, or reaching them by the sense it needs
   bool Perceives(uint32_t who, const Held& h, const std::vector<Held>& real) const {
     if (Mentions(h.c, who)) { return true; }
@@ -16738,7 +17226,9 @@ struct World {
     if (!src && IsApp(h.c) && Arity(h.c) >= 1) { src = RefId(Arg(h.c, 1)); }  //the marble is in the box: the marble
     if (!src) { return There(who, 0, h.when, &real); }
     Reach r = Between(who, src, h.when, real);
-    return Heard(h.c) ? r.hear : r.see;
+    //return Heard(h.c) ? r.hear : r.see;
+    const bool hears = Heard(h.c);
+    return (hears ? r.hear : r.see) && Senses(who, hears ? CORE(hearing) : CORE(seeing), h.when, real);
   }
   //Does act c need its doer to reach what it's done to (obj): it handles it or changes it
   bool NeedsReach(uint32_t c, uint32_t& obj) const {
@@ -16784,6 +17274,9 @@ struct World {
     std::vector<Held> real = Real(ln);
     Reach r = Between(a, b, EVER, real);
     if ((w == "touch" || w == "reach") && !r.sure) { return 0; }
+    if (w == "see" || w == "hear") {  //a stone has no eyes (BODY)
+      for (const Need1& n : NeedsOf(Head(c))) { if (NotIts(KindFor(a), n.noun)) { return SayCan(c, false, neg, false, true); } }
+    }
     bool so = (w == "see" ? r.see : w == "hear" ? r.hear : w == "reach" ? r.Get() : r.touch) != neg;
     std::vector<bool> said(ents.size(), true);
     uint32_t md = W(CORE(can)), nt = W(CORE(not_));  //can(not(seeing(...))): Mary can not see Anne

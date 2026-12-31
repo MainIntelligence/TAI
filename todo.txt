@@ -2038,6 +2038,17 @@ DONE 2026-12-30 ORDER (Order.h; World.h ORDER; Data/order.txt; ./tai -compare; s
 - PROBLEM: an individual isn't on a line with what's known of its kind: my dog and an elephant are still compared by what's typical (MEASURES), apart from what's told
 - [x] how many years older is Ann than Sue? tall, long and short are a line apart from big and small; what's usual of a kind joins in where nothing told settles it
 
+DONE 2026-12-31 BODIES (World.h BODY; Data/parts.txt, Data/body.txt; ./tai -parts, -needs, -can; stage 6)
+- [x] what a kind has, how many, and what each is for; learned from plain sentences, and from what's told of cars and carts too
+- [x] what a doing needs, and what state keeps one from it: blind John can't see the dog, and why
+- [x] broke, lost, closed, opened, healed: what's left is his kind's less that; one of two legs broken, not known where that leaves it open
+- [x] what's dead can do nothing, and could before; what someone did, they can
+- [x] which meaning: the horse broke its leg (an animal), an ear of corn (not a body's)
+- [x] Jack woke up: a name with a page of its own as a word isn't looked up
+- PROBLEM: John has a broken leg isn't taken as a leg of his that's broken
+- PROBLEM: only what Data/parts.txt says is known of animals' bodies: skin, claws and fins aren't there; articles read add theirs only as told
+- PROBLEM: a wolf, a horse asked of with nothing else said may still be taken for another meaning of the word
+
 DONE 2026-12-31 IF-SENTENCES READ RIGHT, FROM WHERE I STAND, SIZES WONDERED (Parser.h; World.h; TAI.h WHAT SIZE IT IS; Data/dictionary/sizes.txt)
 - [x] if Ann is behind Tom and Tom is behind Sue, then Ann is behind Sue: was read as behind [Tom and Tom], [is behind Sue ...] with its subject after it; read right, and learned from (GoesIf)
 - [x] from where I stand, from here, from my side, from my point of view: whose left it is

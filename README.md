@@ -179,6 +179,10 @@ How English words sound comes from the [CMU Pronouncing Dictionary](https://gith
 ./tai -nosave -offline -relations "Ann is an ancestor of Tom. Tom is an ancestor of Sue. Ann is an ancestor of Sue."
 ./tai -nosave -offline -size spoon "A spoon is smaller than a plate. A spoon is bigger than an apple."
 ./tai -nosave -offline -world "The dog ran to the wall. Is a wall bigger than a cup?"   # sizes it knows, looks up or asks for
+./tai -nosave -offline -parts bird                 # what a kind's body has
+./tai -nosave -offline -needs seeing               # what a doing needs
+./tai -nosave -offline -can John seeing "John closed his eyes."  # whether someone can, and why
+./tai -nosave -offline -world "John is blind. The dog is in the garden. Can John see the dog? Why can John not see the dog?"
 ./tai -nosave -offline -length party "The party lasted three hours."  # how long something was, and what says so (~: only what's usual)
 ./tai -nosave -offline -compare Tom Sue age "Tom is two years older than Ann. Ann is older than Sue."  # how one stands to the other, and what says so
 ./tai -nosave -offline -related pole  # a word's meanings, each under the one it springs from; * the general one of each origin

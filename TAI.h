@@ -608,6 +608,7 @@ struct Tai {
         continue;
       }
       if (i == 0 && std::isupper((unsigned char)h.toks[i][0]) && std::ranges::any_of(world.ents, [&](const Entity& e) { return e.name && syms.Name(terms.Get(e.name).v) == h.toks[i] + "*"; })) { continue; }  //Goldilocks woke up: whoever is called that, not the plant
+      if (!i && !language && std::isupper((unsigned char)h.toks[i][0]) && lex.NameSex(h.toks[i]) && !lex.Known(Lower(h.toks[i])) && (h.toks.size() < 2 || InBranch(Lower(h.toks[1]), "determiner").empty())) { continue; }  //Jack woke up: no jack
       hush = i == 0 && std::isupper((unsigned char)h.toks[i][0]);  //maybe someone's name: not sent anywhere
       UsedAs(h, i, from);
       uint32_t n = LookUp(h.toks[i]);
@@ -1741,6 +1742,7 @@ struct Tai {
     World::taughtFor = [this](const std::string& l, const std::string& w) { return TaughtFor(l, w); };
     World::judge = [this](uint32_t k) { Judge(k); };
     Page::thing = [this](const std::string& w) { const Entry* e = Have(w); for (size_t i = 0; e && i < e->means.size(); i++) { if (e->means[i].lang == "en" && e->means[i].forms.empty()) { return PartNode(e->means[i].part) != CORE(adjective); } } return true; };
+    World::unable = [this](uint32_t k, uint32_t v) { return Unable(k, v); };
     World::imagined = [this](uint32_t v, uint32_t k, uint32_t at, uint32_t x) { return CouldDo(v, k, at, x); };
     World::would = [this](uint32_t v, uint32_t at) { return Would(v, at); };
     World::happens = [this](uint32_t k) { return Happens(k); };  //the air during the hike (WHAT GOES WITH IT)
@@ -4303,6 +4305,20 @@ struct Tai {
     w.Add(y, "of " + its);
     clue += y;
   }
+  //...and what it has of its own: the horse broke its leg, and animals have legs (World.h BODY); a frame with legs is only said to
+  static constexpr float BODY_W = 1, NOT_ITS = 1.5f;
+  void LimitByBody(Weighing& w) {
+    const auto it = knownAs.find(w.place);
+    if (it != knownAs.end() && !w.u.whose.empty() && World::PartOf(CORE(animal), World::WordTerm(it->second)).is == 1) {  //an ear of corn: corn has no such ears
+      const bool none = std::ranges::all_of(w.u.whose, [&](const std::string& o) {
+        const auto ss = tree.WordSenses(o, language);
+        return !ss.empty() && std::ranges::all_of(ss, [&](uint32_t s) { const uint32_t n = tree.senses[s].node; return !IsNoun(n) || (tree.nodes[n].parent != CORE(thing) && World::NotIts(n, World::WordTerm(it->second))); });
+      });
+      if (none) { w.Add(-NOT_ITS, "it has no " + tree.Name(it->second)); }
+    }
+    if (w.b != CORE(noun) || !w.kind || !tree.Is(w.kind, CORE(animal))) { return; }
+    for (uint32_t p : w.u.has) { if (World::PartOf(w.kind, World::WordTerm(p)).is == 1) { w.Add(BODY_W, "has a " + tree.Name(p)); return; } }
+  }
   void LimitByClues(Weighing& w) {
     const Meant& m = w.m;
     const Use& u = w.u;
@@ -4320,6 +4336,7 @@ struct Tai {
     for (const std::string& l : w.subjects) { w.about = std::max(w.about, About(l, u)); }
     if (w.about > 0) { w.Add((u.of.empty() && !u.sen.empty() ? FIELD_SAID : FIELD_W) * w.about, "its subject"); }
     LimitByWhose(w);
+    LimitByBody(w);
   }
   //4 prior: how common it is, and what's been talked about
   void LimitByPrior(Weighing& w) {
@@ -6677,9 +6694,10 @@ struct Tai {
   bool Special(uint32_t n) { return IsNoun(n) && SaidAs(n, "thing") && !tree.nodes[n].props.contains("from") && tree.IsAnc(n, CORE(mechanism)); }
   static bool SaidAs(uint32_t n, const std::string& type) { return std::ranges::any_of(tree.senses[tree.nodes[n].name].types, [&](const auto& t) { return wtypes.types[t.first].name == type; }); }
   /* May the word of n mean something else here? It's never been heard as n, and what's said with it (with) has nothing to do with n: a
-     period of time, to one who only knows the mark */
+     period of time, to one who only knows the mark. One the dictionary says which of its page's meanings it is (meaning 1)
+     is weighed with the others there (WHICH IS MEANT) */
   bool Doubted(uint32_t n, const std::vector<uint32_t>& with) const {
-    if (!IsNoun(n) || !SaidAs(n, "thing") || !tree.nodes[n].heard.empty() || tree.nodes[n].props.contains("from") || (CORE(aspect) && tree.IsAnc(n, CORE(aspect)))) { return false; }
+    if (!IsNoun(n) || !SaidAs(n, "thing") || !tree.nodes[n].heard.empty() || tree.nodes[n].props.contains("from") || tree.nodes[n].props.contains("meaning") || (CORE(aspect) && tree.IsAnc(n, CORE(aspect)))) { return false; }
     const uint32_t up = tree.nodes[n].parent;
     if (!up || up == CORE(thing) || with.empty()) { return false; }
     const auto about = [&](uint32_t c) { return c != n && (tree.Is(c, up) || tree.Sim(n, c) > 0 || tree.Linked(up, c)); };
@@ -8209,6 +8227,31 @@ struct Tai {
     if (!w.empty() && !lex.InRole("definition-light", w)) { out.insert(w); }
     return out;
   }
+  /* Does what a kind's page says of it, or a word there, say that it can't do v? A penguin is flightless: unable to fly. What says no is not, or
+     a word made with a not (grammar.txt not-prefix: unable) */
+  bool Unable(uint32_t k, uint32_t v) {
+    const std::string doing = WordTo(v);
+    const auto quality = [&](const std::string& w, auto&& so) {  //of its first meaning as one: flightless
+      const Entry* e = Have(w);
+      if (!e || !e->there) { return false; }
+      for (const Meant& m : e->means) { if (m.lang == "en" && PartNode(m.part) == CORE(adjective)) { return so(Source1::Words(Plainly(m.text))); } }
+      return false;
+    };
+    const auto no = [&](const std::string& w) {
+      const std::string low = Lower(w);
+      if (std::ranges::any_of(tree.WordSenses(low, 0), [](uint32_t s) { return tree.senses[s].node == CORE(not_) || tree.senses[s].node == CORE(never_); })) { return true; }
+      return std::ranges::any_of(lex.Role("not-prefix"), [&](const std::string& p) { return low.starts_with(p) && low.size() > p.size() + 2 && (lex.Known(low.substr(p.size())) || Have(low.substr(p.size()))); });
+    };
+    const auto says = [&](const std::vector<std::string>& ws) {
+      bool off = false;
+      for (const std::string& w : ws) { if (off && Lower(w) == doing) { return true; } off |= no(w); }
+      return false;
+    };
+    for (const std::string& text : Defined(k)) {
+      for (const std::string& w : Source1::Words(Plainly(text))) { if (quality(Lower(w), says)) { return true; } }
+    }
+    return false;
+  }
   World::Could CouldDo(uint32_t v, uint32_t k, uint32_t at, uint32_t x) {
     const std::vector<std::string> defs = Defined(k);
     const uint32_t most = tree.OnlyOrMost(v, at);
@@ -9233,6 +9276,76 @@ struct Tai {
       n++;
     }
     return n;
+  }
+  /* Bodies (World.h BODY), learned from plain sentences, one a line of in: what kinds have which parts and what they're for (as told: slots), what doings
+     need (props needs, every) and what states stop (stops), kept in the dictionary as known. How many lines were taken; those that weren't are in err */
+  int LearnParts(std::istream& in) {
+    const World was = world;
+    TypeTree kept = tree;
+    int n = 0;
+    err.clear();
+    std::string skipped;
+    const auto put = [&](uint32_t at, const char* key, uint32_t what) {
+      std::vector<std::string>& ws = kept.nodes[at].props[key].words;
+      if (IsIn(kept.Name(what), ws)) { return; }
+      if (!ws.empty() && std::string(key) != "stops") { ws.push_back("or"); }  //as Tree.h Listed reads them
+      ws.push_back(kept.Name(what));
+    };
+    for (std::string l; std::getline(in, l);) {
+      if (l.empty() || l.starts_with("//")) { continue; }
+      world = was;
+      ResetContext();
+      const TypeTree before = tree;
+      Reply(l);
+      bool got = false;
+      for (uint32_t i = 1; i < before.nodes.size(); i++) {  //who has it, what it's for: what telling it did to the tree
+        for (Slot sl : tree.nodes[i].slots) {
+          if ((sl.key != CORE(part) && sl.key != CORE(purpose)) || !sl.val || std::ranges::any_of(before.nodes[i].slots, [&](const Slot& o) { return o.key == sl.key && o.val == sl.val; })) { continue; }
+          sl.sure = GIVEN;
+          got = true;
+          if (std::ranges::none_of(kept.nodes[i].slots, [&](const Slot& o) { return o.key == sl.key && o.val == sl.val; })) { kept.nodes[i].slots.push_back(sl); }
+        }
+      }
+      for (const Fact& f : world.facts) {
+        uint32_t v = 0, q = 0, noun = 0;
+        if (const World::Need1 d = f.generic ? World::Need1() : world.NeedTold(f.term, v); d.noun && World::NodeOf(v) && World::NodeOf(d.noun)) { put(World::NodeOf(v), d.every ? "every" : "needs", World::NodeOf(d.noun)); got = true; }
+        else if (world.StopTold(f.term, q, noun, v) && World::NodeOf(v)) { put(q, "stops", World::NodeOf(v)); got = true; }
+      }
+      tree = before;
+      if (got) { n++; } else { skipped += Sep(skipped, "; ") + l; }
+    }
+    world = was;
+    ResetContext();
+    tree = kept;
+    err = skipped;
+    return n;
+  }
+  /* What kind has for parts, and how many: two eyes, a mouth. Hedged (probably) when only most of what it's one of do */
+  static std::string PartSaid(std::string s) { while (!s.empty() && s.back() == '.') { s.pop_back(); } return Lower(s); }  //two eyes, not Two eyes.
+  std::vector<std::string> PartsOf(const std::string& kind) {
+    std::vector<std::string> out;
+    const uint32_t k = tree.Find(kind, err);
+    for (const World::Has1& h : World::PartsFor(k)) { out.push_back(PartSaid(SayTerm(h.val)) + (h.most ? " (most " : " (") + PartSaid(SayTerm(MkApp(MkTag("PLURAL"), {World::WordTerm(h.of)}))) + ")"); }
+    return out;
+  }
+  //What doing it needs, as said: seeing => an eye; walking => legs (all of them)
+  std::vector<std::string> Needs(const std::string& doing) {
+    std::vector<std::string> out;
+    const uint32_t v = tree.Find(doing, err);
+    for (const World::Need1& n : v ? world.NeedsOf(World::WordTerm(v)) : std::vector<World::Need1>()) { out.push_back(PartSaid(SayTerm(World::SayNeeds({n})))); }
+    return out;
+  }
+  //Can who, as told of so far, do that? yes, no, or not known, and what says so: no: John broke his leg
+  std::string Can(const std::string& who, const std::string& doing) {
+    const uint32_t x = Called1(who), id = World::RefId(x), v = tree.Find(doing, err);
+    if (!id || !v) { Fail(false, "I don't know of " + (id ? doing : who)); return ""; }
+    World::Can1 c = world.CanNow(id, World::WordTerm(v), world.Real(world.LineOf(id)));
+    if (c.is == -1) { if (const uint32_t f = world.DidOnce(id, World::WordTerm(v), 0)) { c.is = 1; c.why = {f}; } }
+    std::string out = c.is == 0 ? "no" : c.is == 1 ? "yes" : "nothing against it";
+    if (c.is == 2) { out = "not known"; }
+    std::vector<bool> said(world.ents.size(), true);
+    for (uint32_t w : c.why) { out += (out.find(':') == std::string::npos ? ": " : "; ") + SayTerm(world.Speakable(w, said)); }
+    return out;
   }
   //Whether what's in such a relation carries on, and goes both ways, as likely as it's learned: friend 0.33 0.75 (-1: not met)
   std::vector<std::string> Relations() const {

@@ -1,0 +1,63 @@
+//Bodies in plain sentences, what no article says since everyone knows it (World.h BODY). Learned into the dictionary by
+//  ./tai -learn-parts Data/parts.txt
+//Who has what, and how many
+Most animals have two eyes.
+Most animals have two ears.
+Most animals have a mouth.
+Most animals have a head.
+Most animals have a heart.
+Most animals have a nose.
+Most animals have a tail.
+Most animals have legs.
+A person has two eyes.
+A person has two ears.
+A person has a mouth.
+A person has a head.
+A person has a heart.
+A person has a nose.
+A person has two arms.
+A person has two hands.
+A person has ten fingers.
+A person has two legs.
+A person has two feet.
+A person has no tail.
+A dog has four legs.
+A dog has a tail.
+A cat has four legs.
+A cat has a tail.
+A bird has two wings.
+A bird has two legs.
+A bird has a beak.
+A bat has two wings.
+A snake has no legs.
+//What each is for
+An eye is for seeing.
+An ear is for hearing.
+A mouth is for eating.
+A leg is for walking.
+A leg is for running.
+A wing is for flying.
+A hand is for holding.
+//What a doing needs: an eye, one will do; legs, all of them
+Seeing needs an eye.
+Hearing needs an ear.
+Eating needs a mouth.
+Drinking needs a mouth.
+Biting needs a mouth.
+Barking needs a mouth.
+Walking needs legs.
+Running needs legs.
+Dancing needs legs.
+Flying needs wings.
+Living needs food.
+Living needs water.
+Living needs a heart.
+//What one in some state can't do
+Blind animals can not see.
+Deaf animals can not hear.
+Closed eyes can not see.
+Asleep animals can not see.
+Asleep animals can not walk.
+Asleep animals can not run.
+Asleep animals can not eat.
+Dead animals can not live.

@@ -333,7 +333,7 @@ hear John saw a gromp. | arrive | isa gromp => gromp > event > thing
 //FORGETTING A WORD: not heard for long, and nothing resting on it, a word is let go with what its definition taught; its page is kept, so
 //heard again it's read back with nothing asked (sent: as many as before)
 hear the dog saw a drell. | arrive | pass 900 | forgotten => 
-hear the dog saw a drell. | arrive | pass 1500 | forgotten => drell ear trind
+hear the dog saw a drell. | arrive | pass 1500 | forgotten => drell trind
 hear the dog saw a drell. | arrive | pass 1500 | isa drell => nothing
 hear the dog saw a drell. | arrive | pass 1500 | hear John saw a drell. | isa drell => drell > trind > animal
 //...and so is a kind it was only told of, by a page of its own making: what was said of it
