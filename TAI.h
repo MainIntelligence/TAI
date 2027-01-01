@@ -4438,9 +4438,9 @@ struct Tai {
     return {out.begin(), out.end()};
   }
   //What sort of thing meaning m is of, by what it's said to be a sort of: the nearest one known. 0: none is
-  static uint32_t KindOver(const Meant& m) {
+  static uint32_t KindOver(const Meant& m) {  //never a cut or a slice (of beef): what it's of is
     std::string b;
-    for (const std::string& w : m.over) { for (uint32_t n : Gist::Nodes(w, CORE(noun), b)) { if (n != CORE(thing) && !tree.IsAnc(CORE(aspect), n)) { return n; } } }
+    for (const std::string& w : m.over) { if (Gist::Passes(w)) { continue; } for (uint32_t n : Gist::Nodes(w, CORE(noun), b)) { if (n != CORE(thing) && !tree.IsAnc(CORE(aspect), n)) { return n; } } }
     return 0;
   }
   uint32_t KindSaid(const Meant& m, uint32_t b) { const uint32_t n = KindSaid(m.text, b); return n || b != CORE(noun) ? n : KindOver(m); }
@@ -5188,6 +5188,7 @@ struct Tai {
     std::set<std::string> nots;
     for (int tries = 0; tries < 4; tries++) {
       h = Gist::Of(way, b, nots);
+      if (h.node && b == CORE(noun) && Gist::Passes(h.word) && std::ranges::any_of(tree.SensesOf(Lower(h.word)), [&](uint32_t s) { return tree.senses[s].node == h.node; })) { h.node = CORE(thing); }  //a cut, not saying of what: nothing but a thing, and no injury
       if (h.node && b == CORE(noun) && h.word != word && !in.contains(h.word) && in.size() < DEPTH + formed && Doubted(h.node, Named(m.links))) {  //a period of time: not the mark
         const uint32_t x = Place(h.word, InDefinition(m, b, way, h.word, word), dry, in, waits);
         if (waits) { return false; }
@@ -9350,6 +9351,8 @@ struct Tai {
         else if (uint32_t of = 0, s = 0; f.generic && world.SensedTold(f.term, of, s) && World::NodeOf(of)) {  //hot things hurt, sour things are tasted (SENSATIONS)
           if (s) { put(World::NodeOf(of), "sensed", s); } else { kept.nodes[World::NodeOf(of)].props["hurts"]; }
           got = true;
+        } else if (uint32_t fall = 0; World::FallTold(f.term, fall)) { kept.nodes[fall].props["hurts"]; got = true;  //falling hurts
+        } else if (ReachTold(f.term, put)) { got = true;  //gloves cover hands, lead stops most rays (WHAT REACHES THE BODY)
         } else if (world.StopTold(f.term, q, noun, v) && World::NodeOf(v)) { put(q, "stops", World::NodeOf(v)); got = true; }
       }
       tree = before;
@@ -9360,6 +9363,21 @@ struct Tai {
     tree = kept;
     err = skipped;
     return n;
+  }
+  //What comes off things, stops it, covers a part, brings a state on, as told of kinds: kept with their concepts. false if t says no such thing
+  template <class P> bool ReachTold(uint32_t t, P&& put) {
+    uint32_t x = 0, y = 0;
+    double lo = 0, hi = 0;
+    std::vector<uint32_t> ws;
+    bool got = false;
+    const auto add = [&](uint32_t at, const char* key, uint32_t of) { if (World::NodeOf(at) && World::NodeOf(of)) { put(World::NodeOf(at), key, World::NodeOf(of)); got = true; } };
+    const auto each = [&](const char* key, uint32_t at, uint32_t of) { if (World::NodeOf(World::Head(of)) == CORE(and_)) { for (int i = 1; i <= World::Arity(of); i++) { add(at, key, world.InfOf(World::Arg(of, i))); } } else { add(at, key, world.InfOf(of)); } };
+    if (world.BringsTold(t, ws, y)) { for (uint32_t w : ws) { add(w, "brings", y); } }
+    else if (world.BarTold(t, x, y, lo, hi)) { add(world.InfOf(x), lo >= 0.5 ? "lets" : hi > 0 ? "dimmed" : "barred", y); }
+    else if (World::DoesTold(t, "covers", x, y)) { each("over", world.InfOf(x), y); }
+    else if (World::DoesTold(t, "gives", x, y)) { each("emits", world.InfOf(x), y); }
+    else if (World::DoesTold(t, "enters", x, y)) { each("gets", world.InfOf(x), y); }
+    return got;
   }
   /* What kind has for parts, and how many: two eyes, a mouth. Hedged (probably) when only most of what it's one of do */
   static std::string PartSaid(std::string s) { while (!s.empty() && s.back() == '.') { s.pop_back(); } return Lower(s); }  //two eyes, not Two eyes.
@@ -9399,6 +9417,22 @@ struct Tai {
       if (s.part) { l += Sep(l, ", ") + SayTerm(s.part); }
       if (s.hurts) { l += Sep(l, ", ") + std::string("hurts"); }
       for (size_t i = 0; i < s.why.size(); i++) { l += (i ? "; " : ": ") + SayTerm(world.Speakable(s.why[i], said)); }
+      out.push_back(l);
+    }
+    return out;
+  }
+  /* What would hurt who or bring something on them, how much of it gets there (0..1) and what's in between that it goes by (World.h WHAT REACHES
+     THE BODY): sick 0..0.4, ray, the suit: lead stops most rays */
+  std::vector<std::string> Reaching(const std::string& who) {
+    const uint32_t x = Called1(who), id = World::RefId(x);
+    std::vector<std::string> out;
+    if (!id) { Fail(false, "I don't know of " + who); return out; }
+    for (const World::Way& w : world.Ways1(id)) {
+      std::vector<bool> said(world.ents.size(), true);
+      std::string l = std::format("{} {:.2g}..{:.2g}", SayTerm(w.state), w.d.lo, w.d.hi);
+      if (w.d.inf) { l += ", " + SayTerm(w.d.inf); }
+      if (w.d.by) { l += ", " + SayTerm(world.Speakable(w.d.by, said)); }
+      for (size_t i = 0; i < w.d.why.size(); i++) { if (w.d.why[i]) { l += (i ? "; " : ": ") + SayTerm(world.Speakable(w.d.why[i], said)); } }
       out.push_back(l);
     }
     return out;

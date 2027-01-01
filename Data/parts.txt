@@ -109,3 +109,32 @@ Loud things are heard.
 //What hurts whoever it touches
 Hot things hurt.
 Sharp things hurt.
+Radioactive things make animals sick.
+Radiation makes animals sick.
+Falling hurts.
+
+//What comes off things, which part it gets in by, and what stops it (World.h WHAT REACHES THE BODY)
+Hot things give off heat.
+Radioactive things emit rays.
+Radioactive things emit particles.
+Rays pass through air.
+Particles pass through air.
+Particles enter the mouth.
+Rays pass through cloth.
+Cloth stops most particles.
+Plastic stops most particles.
+Lead stops most rays.
+Lead stops most particles.
+Steel stops most rays.
+A gas mask stops most particles.
+Rays pass through a gas mask.
+Soft things weaken falls.
+
+//What's worn where
+Gloves cover hands.
+Shoes cover feet.
+Boots cover feet.
+Socks cover feet.
+A hat covers the head.
+A mask covers the mouth.
+A suit covers the body.

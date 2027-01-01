@@ -8297,6 +8297,7 @@ struct World {
      Only told: who said it (John told me). Believed false: that it isn't (Tweety does not fly). Else I do not know */
   uint32_t Why(uint32_t t) {
     if (const uint32_t w = WhyCan(t)) { return w; }  //he can not see because he is blind (BODY)
+    if (const uint32_t w = WhyBrought(t)) { return w; }  //he got sick because the room emits rays (WHAT REACHES THE BODY)
     if (const uint32_t w = WhyHurt(t)) { return w; }  //his hand hurts because the stove was hot (SENSATIONS)
     bool neg = false;
     uint32_t pos = Able(Positive(t, neg));  //why can Tweety fly? as why does it
@@ -11613,6 +11614,9 @@ struct World {
       put(q, 1.0f);
     }
     for (uint32_t w : wanted) {  //what a proof was missing: does Tweety have wings?
+      uint32_t by = 0, inf = 0;
+      double lo = 0, hi = 0;
+      if (Dose d; BarTold(w, by, inf, lo, hi) && RefId(by) && Lets(by, inf, d) && (d.No() || d.Yes())) { continue; }  //does the suit stop rays? told of lead since
       if (Strength(w, false) >= MERGE_AT || Strength(w, true) >= MERGE_AT) { continue; }  //answered since
       put(MkApp(MkTag("QUESTION"), {Speakable(w, said)}), 1.0f);
     }
@@ -16051,6 +16055,469 @@ struct World {
     return ps.empty() ? 0 : Speakable(MkApp(MkTag("PAST"), {MkApp(Head(c), {on, ps.size() == 1 ? ps[0] : MkApp(W(CORE(and_)), ps)})}), said);
   }
 
+  /******************** WHAT REACHES THE BODY ***********************/
+  /* A hot thing hurts by its heat getting to the body, a radioactive one makes sick by its rays and particles getting there. So what does
+     something to someone goes step by step, and each step can be asked about:
+       what it gives off   hot things give off heat (the dictionary's emits); sharp things nothing: it's being sharp itself that gets there
+       how it gets there   by touch, or through the air, if air lets it through: then being where it is is enough
+       where it gets in    the part touched, else the body, and what else it enters (particles enter the mouth)
+       what's in between   what's worn over that part, what it was held with, what was fallen on
+       what gets through   nothing (gloves stop heat), less (lead stops most rays), all (rays pass through cloth), or it isn't known: then it's
+                           doubtful, and it depends on what's in between, and that's asked about
+     Each is told in plain sentences, in conversation or before (Data/parts.txt): about a thing, what it's made of, its kind, what it's like (thick
+     gloves). What's nearest it counts. No influence, garment or stuff is named here; which doings say so is the dictionary's (bars, dims, crosses,
+     gives, enters, covers, worn, unworn).
+     API: Tai::Reaching.
+       PROBLEM: a business suit isn't a sealed one, and how long someone was there isn't thought of
+       PROBLEM: a thing its page calls a being (a mechanical being) is taken as living */
+  struct Dose {
+    double lo = 1, hi = 1;      //how much of it gets there
+    uint32_t inf = 0;           //what: heat
+    uint32_t by = 0;            //what's in between that it goes by (@4, the stick), 0: nothing is
+    std::vector<uint32_t> why;  //what says so
+    bool No() const { return hi <= 0.4; }
+    bool Yes() const { return lo >= 0.5; }
+  };
+  static bool DoingHas(uint32_t v, const char* f) { return NodeOf(v) && IsVerb(v) && tree.PropOf(NodeOf(v), f); }
+  uint32_t AsSaidOf(uint32_t x) const { const uint32_t id = RefId(x); return id && id < ents.size() && ents[id].noun ? ents[id].noun : x; }
+  uint32_t InfOf(uint32_t x) const {  //rays => ray; sharp things => sharp; falls => falling
+    const Desc d = Describe(Named1(AsSaidOf(x)));
+    return NodeOf(d.base) == CORE(thing) && d.traits.size() == 1 ? d.traits[0] : Learned(d.base);
+  }
+  //Is what's told of a said of b too: rays are radiation
+  static bool SameInf(uint32_t a, uint32_t b) { return SameQ(a, b) || (NodeOf(a) && NodeOf(b) ? tree.Is(NodeOf(b), NodeOf(a)) : SameNamed(a, b)); }
+  //Gloves stop heat, lead stops most rays, rays pass through cloth: what (as said), which influence, and how much gets through
+  bool BarTold(uint32_t t, uint32_t& x, uint32_t& inf, double& lo, double& hi) const {
+    bool neg = false;
+    if (!HeadIs(t, "PRESENT") && !(IsApp(t, 2) && HeadIs(Arg(t, 1), "PRESENT"))) { return false; }
+    uint32_t c = Untensed(t, neg), of = 0;
+    bool through = false;
+    if (IsApp(c, 2) && NodeOf(Head(c)) == CORE(through)) { x = Arg(c, 2); through = true; c = Untensed(Arg(c, 1), neg); if (!IsApp(c, 1) || !DoingHas(Head(c), "crosses")) { return false; } of = Arg(c, 1); }
+    else if (IsApp(c, 2) && DoingHas(Head(c), "bars")) { x = Arg(c, 1); of = Arg(c, 2); lo = hi = 0; }
+    else if (IsApp(c, 2) && DoingHas(Head(c), "dims")) { x = Arg(c, 1); of = Arg(c, 2); lo = 0.1, hi = 0.4; }
+    else { return false; }
+    if (HasWh(x) || HasWh(of) || T(x).v == SYM_GAP || IsClause(of)) { return false; }
+    float share = 1;
+    if (Share sh; IsApp(of, 1) && ShareOf(Head(of), sh)) { share = sh.Mid(); of = Arg(of, 1); }  //most rays
+    const bool most = share >= 0.6, all = share >= 1;
+    if (through) { lo = all ? 0.9 : most ? 0.6 : 0.1; hi = most ? 1 : 0.6; }
+    else if (!all) { lo = most ? 0 : 0.4; hi = most ? 0.4 : 0.9; }
+    if (neg) { if (through) { lo = hi = 0; } else { lo = 0.9, hi = 1; } }
+    inf = InfOf(of);
+    return inf != 0;
+  }
+  //Hot things give off heat; particles enter the mouth; gloves cover hands: a doing with that flag. false if t says no such thing
+  static bool DoesTold(uint32_t t, const char* flag, uint32_t& x, uint32_t& y) {
+    const uint32_t c = HeadIs(t, "PRESENT") && Arity(t) == 1 ? Arg(t, 1) : 0;
+    if (!IsApp(c, 2) || !DoingHas(Head(c), flag) || HasWh(c) || T(Arg(c, 1)).v == SYM_GAP) { return false; }
+    x = Arg(c, 1), y = Arg(c, 2);
+    return true;
+  }
+  //The things a prop lists, or-ed: emits ray or particle, as terms
+  static std::vector<uint32_t> PropTerms(uint32_t n, const char* key) {
+    std::vector<uint32_t> out;
+    const Prop* p = n ? tree.PropOf(n, key) : nullptr;
+    std::string name, no;
+    const auto end = [&]() { if (const uint32_t k = name.empty() ? 0 : tree.Find(name, no)) { out.push_back(WordTerm(k)); } name.clear(); };
+    if (p) { for (const std::string& w : p->words) { if (w == "or") { end(); } else { name += Sep(name) + w; } } }
+    end();
+    return out;
+  }
+  template <class F> void Generics(F&& f) const { 
+    for (const Fact& x : facts) {
+      if (!x.Heard() || (!x.sure.Believed() && !x.sure.Doubted())) { continue; }
+      uint32_t t = x.term;
+      if (x.sure.Doubted()) {  //gloves do not stop heat
+        const uint32_t n = W(CORE(not_));
+        if (Tense(t) && Arity(t) == 1) { t = MkApp(Head(t), {MkApp(n, {Arg(t, 1)})}); }
+        else if (IsApp(t, 2) && Tense(Arg(t, 1))) { t = MkApp(Head(t), {MkApp(Head(Arg(t, 1)), {MkApp(n, {Arg(Arg(t, 1), 1)})}), Arg(t, 2)}); }
+        else { continue; }
+      }
+      f(t);
+    }
+  }
+  //What a thing that's q gives off; q itself if nothing's said to come off it
+  std::vector<uint32_t> GivenOff(uint32_t q) const {
+    std::vector<uint32_t> out;
+    Generics([&](uint32_t t) { uint32_t x = 0, y = 0; if (DoesTold(t, "gives", x, y) && !RefId(x) && SameQ(InfOf(x), q)) { AddNew(out, InfOf(y)); } });
+    for (uint32_t i : PropTerms(NodeOf(q), "emits")) { AddNew(out, i); }
+    if (out.empty()) { out.push_back(q); }
+    return out;
+  }
+  //Parts it gets in by besides the skin
+  std::vector<uint32_t> Enters(uint32_t inf) const {
+    std::vector<uint32_t> out;
+    const auto add = [&](uint32_t y) { if (NodeOf(Head(y)) == CORE(and_)) { for (int i = 1; i <= Arity(y); i++) { AddNew(out, PartNoun(Arg(y, i))); } } else { AddNew(out, PartNoun(y)); } };
+    Generics([&](uint32_t t) { uint32_t x = 0, y = 0; if (DoesTold(t, "enters", x, y) && !RefId(x) && !RefId(y) && SameInf(InfOf(x), inf)) { add(y); } });
+    for (uint32_t p : PropTerms(NodeOf(inf), "gets")) { AddNew(out, p); }
+    return out;
+  }
+  /* How much of inf gets through x (a thing, or a stuff: x's term). false if it isn't known. Told of that very thing, then of its kind when it's as
+     told (thick gloves), then what it's made of or like, then its kind at large; of those alike near, what lets least through */
+  bool Lets(uint32_t x, uint32_t inf, Dose& r) const {
+    const uint32_t id = RefId(x);
+    const std::vector<uint32_t> like = id ? LikeOf(id) : Describe(Named1(x)).traits, made = id ? StuffOf(id) : std::vector<uint32_t>();
+    const uint32_t noun = Learned(id ? PartNoun(ents[id].noun ? ents[id].noun : ents[id].head) : Describe(Named1(x)).base);
+    int best = -1;
+    const auto take = [&](int near, double lo, double hi, uint32_t why) {
+      if (near < best || (near == best && hi >= r.hi)) { return; }
+      best = near, r.lo = lo, r.hi = hi, r.why = {why};
+    };
+    Generics([&](uint32_t t) {
+      uint32_t y = 0, i = 0;
+      double lo = 0, hi = 1;
+      if (!BarTold(t, y, i, lo, hi) || !SameInf(i, inf)) { return; }
+      if (const uint32_t o = RefId(y)) { if (o == id) { take(9, lo, hi, t); } else if (!id || !ents[o].Traits().empty() || !ents[o].plural || !SamePart(PartNoun(ents[o].head), noun)) { return; } }
+      const Desc d = Describe(Named1(RefId(y) ? ents[RefId(y)].noun : y));
+      const uint32_t b = Learned(d.base);
+      if (std::ranges::any_of(d.traits, [&](uint32_t q) { return std::ranges::none_of(like, [&](uint32_t o) { return SameQ(o, q); }); })) { return; }
+      const auto is = [&](uint32_t n) { return n && (SameNamed(b, n) || (NodeOf(b) && NodeOf(n) && tree.Is(NodeOf(n), NodeOf(b)))); };
+      if (is(noun) || (NodeOf(b) == CORE(thing) && !d.traits.empty())) { take(d.traits.empty() ? 4 : 6, lo, hi, t); }
+      else if (std::ranges::any_of(made, is)) { take(5, lo, hi, t); }
+    });
+    const auto known = [&](int near, uint32_t n, uint32_t as) {
+      for (const auto& [key, lo, hi] : {std::tuple{"barred", 0.0, 0.0}, std::tuple{"dimmed", 0.0, 0.4}, std::tuple{"lets", 0.9, 1.0}}) {
+        for (uint32_t i : PropTerms(n, key)) { if (SameInf(i, inf)) { take(near, lo, hi, BarSaid(as, inf, lo, hi)); } }
+      }
+    };
+    if (NodeOf(noun)) { known(4, NodeOf(noun), noun); }
+    for (uint32_t m : made) { known(5, NodeOf(m), m); }
+    for (uint32_t q : like) { known(5, NodeOf(q), MkApp(q, {MkApp(MkTag("PLURAL"), {W(CORE(thing))})})); }
+    return best >= 0;
+  }
+  //Lead stops most rays, said of kinds
+  static uint32_t BarSaid(uint32_t x, uint32_t inf, double lo, double hi) {
+    std::string no;
+    const auto all = [&](uint32_t n) { return IsApp(n) || !NodeOf(n) || tree.nodes[NodeOf(n)].props.contains("mass") || !IsNoun(NodeOf(n)) ? n : MkApp(MkTag("PLURAL"), {n}); };
+    const uint32_t i = NodeOf(inf) && IsAdjective(NodeOf(inf)) ? MkApp(inf, {MkApp(MkTag("PLURAL"), {W(CORE(thing))})}) : all(inf);
+    if (lo >= 0.5) { return MkApp(W(CORE(through)), {Present(MkApp(WordTerm(tree.Find("passing", no)), {i})), all(x)}); }
+    return Present(MkApp(W(CORE(stopping)), {all(x), hi > 0 ? MkApp(WordTerm(tree.Find("most", no)), {i}) : i}));
+  }
+  //What it's made of: told (the suit was made of lead), or said before it (a lead suit)
+  std::vector<uint32_t> StuffOf(uint32_t id) const {
+    std::vector<uint32_t> out = MadeOf(id);
+    for (uint32_t tr : ents[id].Traits()) { if (NodeOf(tr) && IsNoun(NodeOf(tr))) { AddNew(out, tr); } else if (IsApp(tr, 1) && NodeOf(Arg(tr, 1)) && IsPreposition(NodeOf(Head(tr)))) { AddNew(out, Arg(tr, 1)); } }
+    for (const Fact& f : facts) {  //of(making(_, @4), lead)
+      bool neg = false;
+      const uint32_t c = f.generic || !f.sure.Believed() ? 0 : Untensed(f.term, neg), in = IsApp(c, 2) && NodeOf(Head(c)) == CORE(of) ? Untensed(Arg(c, 1), neg) : 0;
+      if (in && !neg && IsApp(in, 2) && NodeOf(Head(in)) == CORE(making) && RefId(Arg(in, 2)) == id) { AddNew(out, Learned(Arg(c, 2))); }
+    }
+    return out;
+  }
+  //Is part under what x is worn as (gloves, a hand)?
+  bool CoversPart(uint32_t id, uint32_t part) const {
+    const uint32_t noun = PartNoun(ents[id].noun ? ents[id].noun : ents[id].head);
+    bool so = false;
+    Generics([&](uint32_t t) {
+      uint32_t x = 0, y = 0;
+      if (so || !DoesTold(t, "covers", x, y) || RefId(y)) { return; }
+      if (RefId(x) ? RefId(x) != id : !SameNamed(PartNoun(x), noun)) { return; }
+      for (uint32_t p : NodeOf(Head(y)) == CORE(and_) ? std::vector<uint32_t>(T(y).args.begin() + 1, T(y).args.end()) : std::vector<uint32_t>{y}) { so |= SamePart(p, part); }
+    });
+    const uint32_t k = ents[id].Kind() ? ents[id].Kind() : NodeOf(noun);
+    for (uint32_t p : PropTerms(k, "over")) { so |= SamePart(p, part); }
+    return so;
+  }
+  //What who had on over part, when: what was put on before, and what was worn, told before or after. With what says so
+  std::vector<std::pair<uint32_t, uint32_t>> Worn(uint32_t who, uint32_t part, int when, const std::vector<Held>& real) const {
+    std::vector<std::pair<uint32_t, uint32_t>> on;
+    for (const Held& e : real) {
+      const uint32_t c = VerbClause(e.c), v = c ? NodeOf(Head(c)) : 0;
+      if (!v || Arity(c) != 2 || RefId(Arg(c, 1)) != who) { continue; }
+      bool off = tree.Flag(v, "unworn");
+      for (uint32_t u = e.c; u != c && IsApp(u, 1); u = Arg(u, 1)) { off |= NodeOf(Head(u)) && tree.Flag(NodeOf(Head(u)), "unworn"); }  //took them off
+      off &= !e.neg;
+      const bool worn = !off && tree.Flag(v, "worn") && !e.neg;
+      if ((!worn && !off) || (e.when > when && (off || !tree.Flag(v, "state")))) { continue; }
+      std::vector<uint32_t> ids, at;  //gloves, and where: on his hands
+      const std::function<void(uint32_t)> each = [&](uint32_t x) {
+        const uint32_t id = RefId(x);
+        if (id) { if (!PartHas(who, id, real)) { AddNew(ids, id); for (uint32_t m : ents[id].Members()) { AddNew(ids, m); } } else { at.push_back(PartHas(who, id, real)); } return; }
+        if (IsApp(x)) { for (int i = 1; i <= Arity(x); i++) { each(Arg(x, i)); } }
+      };
+      each(Arg(c, 2));
+      for (uint32_t u = e.c; u != c && IsApp(u, 2); u = Arg(u, 1)) { if (const uint32_t p = PartHas(who, RefId(Arg(u, 2)), real)) { at.push_back(p); } }
+      for (uint32_t id : ids) {
+        if (off) { std::erase_if(on, [&](const auto& o) { return o.first == Ref(id); }); continue; }
+        for (uint32_t tr : ents[id].Traits()) { if (IsApp(tr, 1)) { if (const uint32_t p = PartHas(who, RefId(Arg(tr, 1)), real)) { at.push_back(p); } } }
+        if (std::ranges::any_of(at, [&](uint32_t p) { return SamePart(p, part); }) || CoversPart(id, part)) { AddNew(on, std::pair(Ref(id), e.t)); }
+      }
+    }
+    return on;
+  }
+  //How much of inf gets through these, one after the other
+  Dose PastAll(uint32_t inf, const std::vector<std::pair<uint32_t, uint32_t>>& between) const {
+    Dose out;
+    out.inf = inf;
+    double least = 2;
+    for (const auto& [id, t] : between) {
+      Dose r;
+      r.lo = 0, r.hi = 1;
+      const bool known = Lets(id, inf, r);
+      out.lo *= r.lo, out.hi *= r.hi;
+      const double by = known ? r.hi : 0.95;  //what it goes by: what stops most, else what isn't known
+      if (by < least) { least = by; out.by = id; out.why.clear(); if (t) { out.why.push_back(t); } for (uint32_t w : r.why) { out.why.push_back(w); } }
+    }
+    return out;
+  }
+  //Does what's q get to who's part, by touch? with: what it was held with
+  Dose ByTouch(uint32_t who, uint32_t part, uint32_t q, uint32_t with, int when, const std::vector<Held>& real) const {
+    std::vector<std::pair<uint32_t, uint32_t>> between;
+    if (part) { between = Worn(who, part, when, real); }
+    if (with) { between.push_back({with, 0}); }
+    Dose out;
+    out.lo = out.hi = -1;
+    for (uint32_t inf : GivenOff(q)) { const Dose r = PastAll(inf, between); if (r.hi > out.hi || (r.hi == out.hi && r.lo > out.lo)) { const double lo = std::max(out.lo, r.lo); out = r; out.lo = lo; } else { out.lo = std::max(out.lo, r.lo); } }
+    return out;
+  }
+  //Does air let it through: being where it is is enough
+  bool InAir(uint32_t inf) const {
+    std::string no;
+    const uint32_t air = tree.NounCalled("air");
+    Dose r;
+    return air && Lets(WordTerm(air), inf, r) && r.Yes();
+  }
+  //Does what's q get to who, being where it is? By any way in: the body, and what else it enters
+  Dose ByAir(uint32_t who, uint32_t q, int when, const std::vector<Held>& real) const {
+    Dose out;
+    out.lo = out.hi = 0;
+    for (uint32_t inf : GivenOff(q)) {
+      if (!InAir(inf)) { continue; }
+      std::vector<uint32_t> ways = Enters(inf);
+      ways.insert(ways.begin(), W(CORE(body)));
+      for (uint32_t p : ways) {
+        const Dose r = PastAll(inf, Worn(who, p, when, real));
+        const double lo = std::max(out.lo, r.lo);
+        if (r.hi > out.hi || !out.inf || (r.hi == out.hi && r.lo > out.lo)) { out = r; }
+        out.lo = lo;
+      }
+    }
+    return out;
+  }
+  /* What's told to bring a state on: radioactive things make animals sick; animals get sick when they touch radioactive things. what: the
+     qualities and influences, state: sick */
+  bool BringsTold(uint32_t t, std::vector<uint32_t>& what, uint32_t& state) const {
+    what.clear();
+    const auto add = [&](uint32_t x) { const Desc d = Describe(Named1(AsSaidOf(x))); if (d.traits.size() == 1 && !IsApp(d.traits[0])) { AddNew(what, d.traits[0]); } else if (d.traits.empty()) { AddNew(what, Learned(d.base)); } };
+    if (IsApp(t, 2) && NodeOf(Head(t)) == CORE(when) && HeadIs(Arg(t, 1), "PRESENT")) {
+      const uint32_t c = Arg(Arg(t, 1), 1), cause = HeadIs(Arg(t, 2), "PRESENT") ? VerbClause(Arg(Arg(t, 2), 1)) : 0;
+      if (!IsApp(c, 2) || !HeadIs(Arg(c, 1), "PLURAL") || !QualityIn(Arg(c, 2)) || !IsApp(cause, 2) || !tree.PropOf(NodeOf(Head(cause)), "asks")) { return false; }
+      const uint32_t o = Arg(cause, 2);
+      if (IsApp(o) && NodeOf(Head(o)) == CORE(or_)) { for (int i = 1; i <= Arity(o); i++) { uint32_t x = Arg(o, i); if (HeadIs(x, "that")) { x = Arg(x, 1); } add(x); } } else { add(o); }
+      std::erase_if(what, [](uint32_t w) { return NodeOf(w) == CORE(thing); });
+      state = Arg(c, 2);
+      return !what.empty();
+    }
+    const uint32_t c = HeadIs(t, "PRESENT") && Arity(t) == 1 ? Arg(t, 1) : 0;
+    if (!IsApp(c, 3) || NodeOf(Head(c)) != CORE(making)) { return false; }
+    const uint32_t whom = AsSaidOf(Arg(c, 2)), so = AsSaidOf(Arg(c, 3));
+    if (!HeadIs(whom, "PLURAL") || !IsApp(so, 1) || (RefId(Arg(c, 1)) && !ents[RefId(Arg(c, 1))].plural)) { return false; }
+    const uint32_t k = NodeOf(KindWord(whom));
+    if (!k || (!tree.Is(k, CORE(animal)) && !tree.Is(k, CORE(person)))) { return false; }
+    what = {InfOf(Arg(c, 1))};
+    state = Head(so);
+    return what[0] != 0;
+  }
+  bool Brings(uint32_t q, uint32_t state) const {
+    for (uint32_t s : PropTerms(NodeOf(q), "brings")) { if (SameQ(s, state)) { return true; } }
+    bool so = false;
+    Generics([&](uint32_t t) { std::vector<uint32_t> ws; uint32_t s = 0; so |= BringsTold(t, ws, s) && SameQ(s, state) && std::ranges::any_of(ws, [&](uint32_t w) { return SameQ(w, q); }); });
+    return so;
+  }
+  /* What would put who in that state, as told so far, and how much of it got there: they touched what brings it, or were where it is. false: nothing
+     told would */
+  bool Brought(uint32_t who, uint32_t state, Dose& out) const {
+    const std::vector<Held> real = Real(LineOf(who));
+    bool any = false;
+    const auto take = [&](Dose r, uint32_t thing, uint32_t e, uint32_t q) {
+      if (any && r.hi < out.hi) { return; }
+      const std::vector<uint32_t> by = r.why;
+      r.why = {e, Present(MkApp(W(CORE(being)), {Ref(thing), q}))};
+      if (r.inf && !SameQ(r.inf, q)) { std::string no; r.why.back() = Present(MkApp(WordTerm(tree.Find("giving off", no)), {Ref(thing), NodeOf(r.inf) && tree.nodes[NodeOf(r.inf)].props.contains("mass") ? r.inf : MkApp(MkTag("PLURAL"), {r.inf})})); }
+      if (r.No()) { r.why = by; } else { for (uint32_t w : by) { AddNew(r.why, w); } }
+      out = r;
+      any = true;
+    };
+    std::map<uint32_t, uint32_t> where;  //who or what => where it is
+    for (const Held& e : real) {
+      uint32_t part = 0, thing = 0, with = 0, pl = 0;
+      bool neg = false;
+      if (Meets(e, who, real, part, thing, &with)) { for (uint32_t q : LikeOf(thing, e.when)) { if (Brings(q, state)) { take(ByTouch(who, part, q, with, e.when, real), thing, e.t, q); } } }
+      const uint32_t x = e.neg ? 0 : Puts(e.c, pl, neg), at = x && !neg ? RefId(IsApp(pl) ? Arg(pl, 1) : pl) : 0;
+      if (!at) { continue; }
+      where[x] = at;
+      if (x != who && where[who] != at) { continue; }
+      for (uint32_t q : LikeOf(at, e.when)) { if (x == who && Brings(q, state)) { take(ByAir(who, q, e.when, real), at, e.t, q); } }  //the radioactive room
+      for (const auto& [y, p] : where) { if (y != who && p == at) { for (uint32_t q : LikeOf(y, e.when)) { if (Brings(q, state)) { take(ByAir(who, q, e.when, real), y, e.t, q); } } } }  //a radioactive rock in it
+    }
+    return any && (out.inf || out.hi > 0);
+  }
+  //All that would bring a state on who, or hurt them: of what, by what, how much gets there and what's in between
+  struct Way { uint32_t thing = 0, q = 0, state = 0; Dose d; };
+  std::vector<Way> Ways1(uint32_t who) const {
+    std::vector<Way> out;
+    for (const Sensation& s : Sensed(who)) { if (s.would) { Dose d; d.lo = s.lo, d.hi = s.hi, d.by = s.by, d.inf = s.inf, d.why = s.why; out.push_back({s.thing, s.q, W(CORE(hurting)), d}); } }
+    std::vector<uint32_t> states;
+    const auto add = [&](uint32_t s) { if (std::ranges::none_of(states, [&](uint32_t o) { return SameQ(o, s); })) { states.push_back(s); } };
+    for (const Entity& e : ents) { for (uint32_t q : e.Traits()) { for (uint32_t s : PropTerms(NodeOf(q), "brings")) { add(s); } } }
+    Generics([&](uint32_t t) { std::vector<uint32_t> ws; uint32_t s = 0; if (BringsTold(t, ws, s)) { add(s); } });
+    for (uint32_t s : states) { Dose d; if (Brought(who, s, d)) { out.push_back({0, 0, s, d}); } }
+    return out;
+  }
+  //It depends on the gloves: and that's asked about (Do the gloves stop heat?)
+  uint32_t Depends(uint32_t by, uint32_t inf, bool ask = true) {
+    std::vector<bool> said(ents.size(), true);
+    std::string no;
+    const uint32_t i = NodeOf(inf) && IsAdjective(NodeOf(inf)) ? MkApp(inf, {MkApp(MkTag("PLURAL"), {W(CORE(thing))})}) : NodeOf(inf) && tree.nodes[NodeOf(inf)].props.contains("mass") ? inf : MkApp(MkTag("PLURAL"), {inf});
+    const uint32_t m = Present(MkApp(W(CORE(stopping)), {by, i}));
+    if (ask && !IsIn(m, wanted)) { wanted.push_back(m); }
+    return Speakable(MkApp(W(CORE(on_place)), {Present(MkApp(W(CORE(depending)), {W(CORE(it))})), by}), said);
+  }
+  //Did John get sick? is he? will he? c: getting(x, sick), being(x, sick)
+  uint32_t BroughtQ(uint32_t q, uint32_t c, bool neg) {
+    const uint32_t id = IsApp(c, 2) && IsVerb(Head(c)) && T(Arg(c, 2)).k == TK::Sym ? RefId(AsMet(Arg(c, 1))) : 0, s = id ? Arg(c, 2) : 0;
+    if (!id || (!QualityIn(s) && NodeOf(s)) || !Feels(id) || !IsAlive(id) || std::ranges::any_of(LikeOf(id), [&](uint32_t o) { return SameQ(o, s); })) { return 0; }  //said of animals: a robot isn't known to be one
+    Dose r;
+    if (!Brought(id, s, r)) { return 0; }
+    if (!r.No() && !r.Yes()) { return r.by ? Depends(r.by, r.inf) : 0; }
+    std::vector<bool> said(ents.size(), true);
+    const uint32_t as = Speakable(MkApp(Head(q), {MkApp(Head(c), {Ref(id), s})}), said);
+    return r.Yes() != neg ? SayYes(Probably(neg ? Negated(as) : as)) : SayNo(Probably(neg ? as : Negated(as)));
+  }
+  /* What it knows of kinds this way: do gloves cover hands? do hot things give off heat? does lead stop rays? do rays pass through cloth? does
+     radiation make animals sick? By the dictionary: what was told is answered as any fact is */
+  uint32_t KindsReachQ(uint32_t q, bool can) {
+    bool neg = false;
+    uint32_t x = 0, y = 0;
+    double lo = 0, hi = 0;
+    std::vector<uint32_t> ws;
+    const uint32_t t = can ? Present(Untensed(q, neg)) : q;
+    std::vector<bool> said(ents.size(), true);
+    const auto yes = [&](bool is) { return is ? SayYes(Speakable(q, said)) : 0; };
+    if (BringsTold(t, ws, y)) { return yes(std::ranges::any_of(ws, [&](uint32_t w) { return Brings(w, y); })); }
+    if (BarTold(t, x, y, lo, hi) && !RefId(x) && Definiteness(IsApp(x) ? Head(x) : x) != 'd') {
+      Dose d;
+      if (!Lets(x, y, d) || (!d.No() && !d.Yes())) { return 0; }
+      const uint32_t s = Speakable(BarSaid(Learned(Describe(Named1(x)).base), y, d.lo, d.hi), said);
+      return (lo >= 0.5) == d.Yes() ? SayYes(s) : SayNo(s);
+    }
+    const auto has = [&](const char* key, uint32_t of, const std::function<bool(uint32_t)>& f) { for (uint32_t p : PropTerms(NodeOf(of), key)) { if (f(p)) { return true; } } return false; };
+    if (DoesTold(t, "covers", x, y)) { return yes(has("over", PartNoun(x), [&](uint32_t p) { return SamePart(p, y); })); }
+    if (DoesTold(t, "gives", x, y)) { return yes(has("emits", InfOf(x), [&](uint32_t p) { return SameInf(InfOf(y), p); })); }
+    if (DoesTold(t, "enters", x, y)) { return yes(has("gets", InfOf(x), [&](uint32_t p) { return SamePart(p, y); })); }
+    return 0;
+  }
+  uint32_t SayWhy(uint32_t as, const std::vector<uint32_t>& why) {
+    std::vector<bool> said(ents.size(), true);
+    std::vector<uint32_t> ps;
+    for (uint32_t w : why) { if (w) { ps.push_back(Speakable(w, said)); } }
+    if (ps.empty()) { return 0; }
+    uint32_t all = ps.back();
+    for (int i = (int)ps.size() - 2; i >= 0; i--) { all = MkApp(W(CORE(and_)), {ps[i], all}); }  //said with and between each
+    return MkApp(W(CORE(because)), {Speakable(as, said), all});
+  }
+  //Why did John get sick? why did he not?
+  uint32_t WhyBrought(uint32_t t) {
+    bool neg = false;
+    const uint32_t c = Untensed(t, neg), id = IsApp(c, 2) && IsVerb(Head(c)) && QualityIn(Arg(c, 2)) && Tense(t) ? RefId(AsMet(Arg(c, 1))) : 0;
+    Dose r;
+    if (!id || !Feels(id) || !IsAlive(id) || !Brought(id, Arg(c, 2), r) || (neg ? !r.No() : !r.Yes())) { return 0; }
+    const uint32_t as = MkApp(Head(c), {Ref(id), Arg(c, 2)});
+    return SayWhy(MkApp(Head(t), {neg ? MkApp(W(CORE(not_)), {as}) : as}), r.why);
+  }
+
+  /******************** INJURIES ***********************/
+  /* What a doing leaves (the dictionary's injury: cutting, a cut; falling, a bruise), and how long such hurt (its lasts), or as told (a zorp hurts for
+     ten years). So a scrape of a month ago probably doesn't hurt any more, and a broken arm of two weeks ago does */
+  struct Aches { double lo = 0, typ = 0, hi = 0; bool told = false; };
+  static uint32_t InjuryBy(uint32_t v) { const std::vector<uint32_t> is = v ? tree.Listed(v, "injury") : std::vector<uint32_t>(); return is.empty() ? 0 : is[0]; }
+  //x: an injury (a cut), or what has one (a broken bone)
+  bool AchesFor(uint32_t x, Aches& a) const {
+    const uint32_t noun = Learned(Describe(Named1(x)).base);
+    bool got = false;
+    for (const Fact& f : facts) {  //a zorp hurts for ten years
+      bool neg = false;
+      const uint32_t c = f.sure.Believed() ? Untensed(f.term, neg) : 0, h = c && !neg && IsApp(c, 2) && NodeOf(Head(c)) == CORE(for_) ? Untensed(Arg(c, 1), neg) : 0;
+      Amount v;
+      if (h && IsApp(h, 1) && NodeOf(Head(h)) == CORE(hurting) && !RefId(Arg(h, 1)) && SameNamed(PartNoun(Arg(h, 1)), noun) && Context::Quantity(Arg(c, 2), v)) { a = {v.lo, v.typ, v.hi, true}; got = true; }
+    }
+    if (got) { return true; }
+    uint32_t n = NodeOf(noun);
+    if (HeadIs(x, "that") || (IsApp(x, 2) && IsClause(Arg(x, 2)))) { const uint32_t c = VerbClause(Tense(Arg(x, 2)) ? Arg(Arg(x, 2), 1) : Arg(x, 2)); n = c ? InjuryBy(NodeOf(Head(c))) : 0; }
+    const Prop* p = n && tree.Is(n, CORE(injury)) ? tree.PropOf(n, "lasts") : nullptr;
+    if (!p || !p->range) { return false; }
+    a = {p->lo, p->typ, p->hi};
+    return true;
+  }
+  //How likely it still hurts, after so long
+  static double Still(const Aches& a, double since) { return since <= a.lo ? 1 : since >= a.hi ? 0.1 : since <= a.typ ? 0.8 : 0.3; }
+  //How long ago, at least, what's told as t was (seconds): 0 if it isn't said
+  double Since1(uint32_t t) const {
+    for (const Fact& f : facts) {  //two weeks ago
+      if (f.term != t || f.generic || !f.heardAs) { continue; }
+      double v = 0;
+      const std::function<void(uint32_t)> look = [&](uint32_t u) {
+        Amount a;
+        if (!IsApp(u) || v) { return; }
+        if (IsApp(u, 2) && NodeOf(Head(u)) && BranchNodeOf(Head(u)) == CORE(adverb) && tree.Flag(NodeOf(Head(u)), "bygone") && Context::Quantity(Arg(u, 2), a)) { v = a.typ; return; }
+        for (int i = 1; i <= Arity(u); i++) { look(Arg(u, i)); }
+      };
+      look(f.heardAs);
+      if (v) { return v + std::max(0.0, std::isfinite(f.thi) ? Now() - f.thi : 0); }
+    }
+    for (const Fact& f : facts) { if (f.term == t && !f.generic && std::isfinite(f.tlo) && std::isfinite(f.thi)) { return std::max(0.0, Now() - f.thi); } }
+    return 0;
+  }
+  static uint32_t LongTerm(double v) {  //eight weeks, not 56 days
+    const double w = 7 * 86400.0, n = std::round(v / w);
+    if (v < w || v > 26 * w) { return QtyTerm(v, 't'); }
+    const uint32_t week = Word("week", "noun");
+    return n == 1 ? MkApp(W(CORE(a)), {week}) : MkApp(MkTag(std::to_string((int)n)), {MkApp(MkTag("PLURAL"), {week})});
+  }
+  /* How long will John's arm hurt? how long does a bruise hurt? does a broken bone hurt longer than a cut? which hurts longer? */
+  uint32_t AchesQ(uint32_t t) {
+    std::vector<bool> said(ents.size(), true);
+    if (IsApp(t, 1) && NodeOf(Head(t)) == CORE(how_long) && HeadIs(Arg(t, 1), "QUESTION")) {
+      bool neg = false;
+      const uint32_t q = Arg(Arg(t, 1), 1), c = Untensed(q, neg), x = neg ? 0 : PainOf(c);
+      uint32_t who = 0, part = 0;
+      Aches a;
+      if (!x || IsWhat(x)) { return 0; }
+      const auto say = [&](uint32_t of) {
+        const uint32_t n = LongTerm(a.typ), as = MkApp(Head(q), {MkApp(W(CORE(for_)), {MkApp(W(CORE(hurting)), {of}), a.told ? n : MkApp(W(CORE(about)), {n})})});
+        return Speakable(a.told ? as : Probably(as), said);
+      };
+      if (AchesFor(x, a) && !RefId(AsMet(x))) { return say(x); }
+      Sensation by;
+      if (!WhoseIs(x, who, part) || HurtsAt(who, part, &by) != 1 || !by.injury || !AchesFor(WordTerm(by.injury), a)) { return 0; }
+      return say(PartSaid1(who, part));
+    }
+    if (!HeadIs(t, "QUESTION") || Arity(t) != 1) { return 0; }
+    bool neg = false;
+    const uint32_t q = Arg(t, 1), c = Untensed(q, neg);
+    if (!IsApp(c) || NodeOf(Head(c)) != CORE(hurting) || neg) { return 0; }
+    const uint32_t last = Arg(c, Arity(c));
+    if (Arity(c) == 2 && IsApp(last, 2) && NodeOf(Head(last)) == CORE(than) && LongMore(Arg(last, 1))) {
+      Aches a, b;
+      if (!AchesFor(Arg(c, 1), a) || !AchesFor(Arg(last, 2), b)) { return 0; }
+      return YesOrNo(a.typ > b.typ, false, q);
+    }
+    if (Arity(c) == 2 && IsApp(last, 3) && NodeOf(Head(last)) == CORE(or_) && LongMore(Arg(last, 1)) && HasWh(Arg(c, 1))) {
+      Aches a, b;
+      if (!AchesFor(Arg(last, 2), a) || !AchesFor(Arg(last, 3), b) || a.typ == b.typ) { return 0; }
+      return Speakable(a.typ > b.typ ? Arg(last, 2) : Arg(last, 3), said);
+    }
+    return 0;
+  }
+  //Longer: COMPARATIVE(long), or as a word by itself
+  static bool LongMore(uint32_t x) {
+    if (HeadIs(x, "COMPARATIVE")) { x = Arg(x, 1); return LineOfTime(x) && !tree.Flag(NodeOf(x), "low"); }
+    std::string n(Name(x));
+    while (n.ends_with("*")) { n.pop_back(); }
+    for (const auto& [stem, f] : lex.Unending(n)) { if (f == "COMPARATIVE") { for (uint32_t s : tree.SensesOf(stem)) { if (IsAdjective(tree.senses[s].node) && LineOfTime(W(tree.senses[s].node))) { return true; } } } }
+    return false;
+  }
+
   /******************** SENSATIONS ***********************/
   /* What someone feels, and where. A thing's qualities are each told of by a sense (the dictionary's sensed: hot things are felt, sour things
      tasted), and some hurt whoever they touch (hurts: hot, sharp). Which are is told: in conversation (blick things hurt), or before that in plain
@@ -16061,8 +16528,8 @@ struct World {
        Worked out from the facts when asked, never kept. Pain is against what every animal wants, so EMOTIONS takes it from there.
        Its own: this mind has the senses it has a way in for (OwnSense: what it's told is what it hears), and no body, so nothing that takes a part
      of one can be done by it or felt by it. A camera would be one more there.
-       PROBLEM: how much it hurts, and for how long, isn't judged; a pain lasts till it's healed
-       PROBLEM: what's worn between (gloves) isn't thought of: a hand in a glove feels what it touches */
+       What's worn or held between may keep it out (WHAT REACHES THE BODY above), and a hurt passes in time (INJURIES).
+       PROBLEM: how much it hurts isn't judged */
   struct Sensation {
     uint32_t part = 0;   //a noun: hand; 0: not known where
     uint32_t thing = 0;  //what's felt (an id), 0: only the pain is known
@@ -16070,6 +16537,10 @@ struct World {
     uint32_t sense = 0;  //the doing that tells of it: feeling, tasting; 0: q's isn't known
     bool hurts = false;
     std::vector<uint32_t> why;  //the facts it's from
+    double lo = 1, hi = 1;      //how likely it hurts, if it's one that would: what's in between, how long ago it was
+    uint32_t by = 0, inf = 0;   //what's in between, and what it may keep out (WHAT REACHES THE BODY)
+    uint32_t injury = 0;        //what it left: a cut (INJURIES)
+    bool would = false;         //it hurts whoever it gets to
   };
   //Hot things hurt, sour things are tasted: t => the quality, and the sense that tells of it (0: it hurts); false if it says no such thing
   bool SensedTold(uint32_t t, uint32_t& q, uint32_t& sense) const {
@@ -16152,7 +16623,7 @@ struct World {
   static bool Bodypart(uint32_t noun) { return NodeOf(noun) && CORE(part) && tree.Is(NodeOf(noun), CORE(part)); }
   /* What clause e says touches what: who, with which part of theirs, and the thing. John touched the stove with his finger; Mary stepped on a stone;
      the needle touched Mary's finger. false if nothing touches anything */
-  bool Meets(const Held& e, uint32_t who, const std::vector<Held>& real, uint32_t& part, uint32_t& thing) const {
+  bool Meets(const Held& e, uint32_t who, const std::vector<Held>& real, uint32_t& part, uint32_t& thing, uint32_t* by = nullptr) const {
     const uint32_t c = VerbClause(e.c), v = c ? NodeOf(Head(c)) : 0;
     if (!v || !Arity(c) || e.neg) { return false; }
     const Prop *uses = tree.PropOf(v, "uses"), *asks = tree.PropOf(v, "asks");
@@ -16164,11 +16635,23 @@ struct World {
       const Prop* a = p ? tree.PropOf(p, "asks") : nullptr;
       if (x && p == CORE(with)) { with = x; } else if (x && a && a->Has("touching")) { on = x; }
     }
-    const uint32_t doer = RefId(Arg(c, 1)), x = Arity(c) >= 2 ? RefId(Arg(c, 2)) : on;
+    uint32_t o1 = Arity(c) >= 2 ? Arg(c, 2) : 0;
+    while (o1 && IsApp(o1, 2) && NodeOf(Head(o1)) && IsPreposition(NodeOf(Head(o1)))) {  //grabbed the pan from the oven, held it with a towel
+      if (NodeOf(Head(o1)) == CORE(with) && RefId(Arg(o1, 2))) { with = RefId(Arg(o1, 2)); }
+      else if (const uint32_t p = RefId(Arg(o1, 2)); p && !with) { for (uint32_t tr : ents[p].Traits()) { if (IsApp(tr, 1) && NodeOf(Head(tr)) == CORE(with)) { if (RefId(Arg(tr, 1))) { with = RefId(Arg(tr, 1)); } else if (by) { *by = IsApp(Arg(tr, 1), 1) ? MkApp(W(CORE(the)), {Arg(Arg(tr, 1), 1)}) : Arg(tr, 1); } } } }  //from the oven with a towel
+      o1 = Arg(o1, 1);
+    }
+    const uint32_t doer = RefId(Arg(c, 1)), x = o1 ? RefId(o1) : on;
     if (doer == who) {
       if (!x || (Arity(c) < 2 ? !on : !touch && (!uses || uses->Has("mind") || uses->Has("body")))) { return false; }
       thing = x;
       part = with ? PartHas(who, with, real) : 0;
+      if (by && with && !part) { *by = Ref(with); }
+      for (uint32_t tr : ents[x].Traits()) {  //held the pan with a towel, read as the pan's
+        const uint32_t o = with || !IsApp(tr, 1) || NodeOf(Head(tr)) != CORE(with) ? 0 : Arg(tr, 1);
+        if (o && RefId(o)) { part = PartHas(who, RefId(o), real); }
+        if (o && by && !part) { *by = RefId(o) || !IsApp(o, 1) ? o : MkApp(W(CORE(the)), {Arg(o, 1)}); }
+      }  //with a stick: that's what touches it
       if (!part && uses) { for (const std::string& w : uses->words) { if (const uint32_t n = PartCalled(w); n && PartOfBody(n) && !part) { part = WordTerm(n); } } }
       return true;
     }
@@ -16203,20 +16686,48 @@ struct World {
         }
         continue;
       }
+      const auto ago = [&](Sensation& s) {  //how long such hurt, and how long it's been (INJURIES)
+        Aches a;
+        if (!s.would) { return; }
+        if (const double since = Since1(e.t); since > 0 && AchesFor(WordTerm(s.injury ? s.injury : CORE(injury)), a)) { const double p = Still(a, since); s.lo *= p, s.hi *= p; }
+        s.hurts = s.lo >= 0.5;
+        if (healed && s.hurts) { std::erase_if(*healed, [&](uint32_t h) { return !h || !s.part || SamePart(h, s.part); }); }
+      };
       if (Hurt1(e, who, real, part)) {
         out.push_back({part, 0, 0, CORE(feeling), true, {e.t}});
-        if (healed) { std::erase_if(*healed, [&](uint32_t h) { return !h || !part || SamePart(h, part); }); }
+        out.back().would = true, out.back().injury = InjuryBy(v);
+        ago(out.back());
         continue;
       }
-      if (!Meets(e, who, real, part, thing)) { continue; }
+      if (!e.neg && Arity(c) == 1 && RefId(Arg(c, 1)) == who && DoingHurts(v)) {  //he fell: on what?
+        uint32_t on = 0;
+        for (uint32_t u = e.c; u != c && IsApp(u, 2); u = Arg(u, 1)) { const Prop* a = NodeOf(Head(u)) ? tree.PropOf(NodeOf(Head(u)), "asks") : nullptr; if (a && (a->Has("touching") || a->Has("inside"))) { on = RefId(Arg(u, 2)); } }
+        Sensation s{0, 0, 0, CORE(feeling), true, {e.t}};
+        s.lo = 0.6, s.hi = 0.9, s.would = true, s.injury = InjuryBy(v);
+        if (Dose d; on && Lets(Ref(on), WordTerm(v), d)) { s.lo *= d.lo, s.hi *= d.hi; if (d.No()) { s.by = Ref(on); s.inf = WordTerm(v); s.why = {e.t}; for (uint32_t x : d.why) { s.why.push_back(x); } } }
+        ago(s);
+        out.push_back(s);
+        continue;
+      }
+      uint32_t with = 0;
+      if (!Meets(e, who, real, part, thing, &with)) { continue; }
       bool any = false;
       for (uint32_t q : LikeOf(thing, e.when)) {
         const bool hurts = Painful(q);
         const uint32_t s = SenseOf(q);
         if (!s && !hurts) { continue; }
         any = true;
-        out.push_back({part, thing, q, s, hurts, {e.t, Present(MkApp(W(CORE(being)), {Ref(thing), q}))}});
-        if (HeadIs(e.t, "PAST")) { out.back().why[1] = MkApp(MkTag("PAST"), {Arg(out.back().why[1], 1)}); }
+        Sensation f{part, thing, q, s, false, {e.t, Present(MkApp(W(CORE(being)), {Ref(thing), q}))}};
+        if (HeadIs(e.t, "PAST")) { f.why[1] = MkApp(MkTag("PAST"), {Arg(f.why[1], 1)}); }
+        if (hurts || with || part) {  //does it get to his hand? (WHAT REACHES THE BODY)
+          const Dose d = ByTouch(who, part, q, with, e.when, real);
+          f.lo = d.lo, f.hi = d.hi, f.by = d.by, f.inf = d.inf, f.would = hurts;
+          if (d.No()) { f.why = {e.t}; for (uint32_t x : d.why) { AddNew(f.why, x); } }
+          if (!d.Yes()) { f.sense = 0; }
+          if (const std::vector<uint32_t> is = hurts && NodeOf(q) ? tree.Listed(NodeOf(q), "injury") : std::vector<uint32_t>(); !is.empty()) { f.injury = is[0]; }
+          ago(f);
+        }
+        out.push_back(f);
       }
       if (!any) { out.push_back({part, thing, 0, 0, false, {e.t}}); }
     }
@@ -16236,7 +16747,17 @@ struct World {
     if (HeadIs(x, "POSSESSIVE") && Arity(x) == 2 && RefId(Arg(x, 1))) { who = RefId(Arg(x, 1)); part = PartNoun(Arg(x, 2)); return true; }
     return false;
   }
-  //Does it hurt there? 1 it does (by: which), 0 it doesn't, -1 not known
+  //Falling hurts
+  bool DoingHurts(uint32_t v) const {
+    if (tree.PropOf(v, "hurts")) { return true; }
+    return std::ranges::any_of(facts, [&](const Fact& f) { uint32_t of = 0; return f.sure.Believed() && FallTold(f.term, of) && of == v; });
+  }
+  static bool FallTold(uint32_t t, uint32_t& v) {
+    const uint32_t c = HeadIs(t, "PRESENT") && Arity(t) == 1 ? Arg(t, 1) : 0, x = IsApp(c, 1) && NodeOf(Head(c)) == CORE(hurting) ? Arg(c, 1) : 0;
+    v = HeadIs(x, "GERUND") && IsApp(Arg(x, 1)) ? NodeOf(Head(Arg(x, 1))) : 0;
+    return v != 0;
+  }
+  //Does it hurt there? 1 it does (by: which), 0 it doesn't (by: what kept it out), 2 it depends on what's in between (by), -1 not known
   int HurtsAt(uint32_t who, uint32_t part, Sensation* by = nullptr) const {
     if (who == SELF) { return 0; }  //it has no body
     const std::vector<Held> real = Real(LineOf(who));
@@ -16246,7 +16767,8 @@ struct World {
     int is = -1;
     for (const Sensation& s : Sensed(who, real, &healed)) {
       if (s.hurts && (!part || SamePart(s.part, part))) { if (by) { *by = s; } return 1; }
-      if (part && s.q && s.sense == CORE(feeling) && SamePart(s.part, part)) { is = 0; }  //it's soft, or cold: nothing that hurts
+      if (s.would && (!part || SamePart(s.part, part)) && is != 2) { if (by) { *by = s; } is = s.hi <= 0.4 ? 0 : s.by ? 2 : is; continue; }
+      if (part && is < 0 && s.q && s.sense == CORE(feeling) && SamePart(s.part, part)) { is = 0; }  //it's soft, or cold: nothing that hurts
     }
     return std::ranges::any_of(healed, [&](uint32_t h) { return !h || !part || SamePart(h, part); }) ? 0 : is;
   }
@@ -16269,6 +16791,7 @@ struct World {
   /* Does John's hand hurt? is he in pain? what hurts? where does he hurt? how did the stove feel, the lemon taste, the bell sound? what did he
      taste? how does he feel, if in pain? what do people taste with? can a stone feel pain? */
   uint32_t SenseQ(uint32_t t) {
+    if (const uint32_t a = AchesQ(t)) { return a; }  //how long will it hurt? (INJURIES)
     std::vector<bool> said(ents.size(), true);
     const uint32_t h = NodeOf(Head(t));
     if ((h == CORE(how) || h == CORE(where)) && Arity(t) == 1 && HeadIs(Arg(t, 1), "QUESTION")) {
@@ -16310,11 +16833,13 @@ struct World {
     uint32_t can = 0, f = 0;
     bool could = false, cn = false;
     if (CanAsked(q, can, f, cn, could)) {  //can a stone feel pain?
+      if (const uint32_t b = can == f ? KindsReachQ(q, true) : 0) { return b; }  //can lead stop rays?
       if (can != f || !IsApp(f, 2) || NodeOf(Head(f)) != CORE(feeling) || NodeOf(Arg(f, 2)) != CORE(pain)) { return 0; }
       const uint32_t id = RefId(AsMet(Arg(f, 1))), k = id ? BodyOf(id) : NodeOf(KindWord(Arg(f, 1)));
       if (id == SELF || (id && Feels(id) && NotLiving(id, Real(LineOf(id))))) { return SayCan(id ? AsMet(f) : f, false, cn, could); }
       return k ? SayCan(id ? AsMet(f) : f, tree.Is(k, CORE(animal)), cn, could) : 0;
     }
+    if (HeadIs(q, "FUTURE")) { return BroughtQ(q, c, neg); }  //will John get sick?
     if (!HeadIs(q, "PRESENT") && !HeadIs(q, "PAST")) { return 0; }
     if (IsApp(c, 2) && IsWhat(Arg(c, 2)) && ASense(NodeOf(Head(c)))) {  //what did John taste, feel? What his mouth met, what he touched
       const uint32_t id = RefId(AsMet(Arg(c, 1))), v = NodeOf(Head(c));
@@ -16325,6 +16850,9 @@ struct World {
       return xs.empty() ? 0 : Speakable(xs.size() == 1 ? xs[0] : MkApp(W(CORE(and_)), xs), said);
     }
     if (const uint32_t m = MoodQ(q, c, neg)) { return m; }
+    if (const uint32_t b = BroughtQ(q, c, neg)) { return b; }  //did John get sick?
+    if (const uint32_t b = KindsReachQ(q, false)) { return b; }  //does lead stop rays?
+    if (uint32_t v = 0; FallTold(q, v) && DoingHurts(v)) { return YesOrNo(true, neg, q); }  //does falling hurt?
     if (IsApp(c, 2) && NodeOf(Head(c)) == CORE(hurting) && !neg) {  //what hurt John? did the stove hurt him? does anything hurt you?
       uint32_t who = 0, part = 0;
       const uint32_t by = Arg(c, 1), id = IsWhat(by) || !SomeNoun(by) ? RefId(AsMet(by)) : 0;
@@ -16346,10 +16874,14 @@ struct World {
     }
     uint32_t who = 0, part = 0;
     if (!WhoseIs(x, who, part)) { return 0; }
-    const int is = HurtsAt(who, part);
+    Sensation by;
+    const int is = HurtsAt(who, part, &by);
     if (is < 0) { return 0; }
+    if (is == 2) { return Depends(by.by, by.inf); }
     const uint32_t as = IsApp(c, 1) ? MkApp(Head(c), {PartSaid1(who, part)}) : MkApp(Head(c), {PartSaid1(who, part), Arg(c, 2)});
-    return YesOrNo(is == 1, neg, Speakable(MkApp(Head(q), {as}), said));
+    const uint32_t s = Speakable(MkApp(Head(q), {as}), said);
+    if (by.would && (is ? by.lo < 0.95 : by.hi > 0)) { return (is == 1) != neg ? SayYes(Probably(neg ? Negated(s) : s)) : SayNo(Probably(neg ? s : Negated(s))); }
+    return YesOrNo(is == 1, neg, s);
   }
   //Is John sad, was he happy? By what last happened to him (EMOTIONS): of moods one has one at a time
   uint32_t MoodQ(uint32_t q, uint32_t c, bool neg) {
@@ -16375,17 +16907,14 @@ struct World {
   //Why does John's hand hurt? What touched it and what that was like, or what was done to it
   uint32_t WhyHurt(uint32_t t) {
     bool neg = false;
-    const uint32_t c = Untensed(t, neg), x = neg ? 0 : PainOf(c);
+    const uint32_t c = Untensed(t, neg), x = PainOf(c);
     uint32_t who = 0, part = 0;
     Sensation by;
-    if (!x || IsWhat(x) || !WhoseIs(x, who, part) || HurtsAt(who, part, &by) != 1) { return 0; }
+    if (!x || IsWhat(x) || !WhoseIs(x, who, part) || HurtsAt(who, part, &by) != (neg ? 0 : 1) || (neg && !by.by)) { return 0; }
     std::erase(by.why, MkApp(MkTag("PRESENT"), {c}));
     if (by.why.empty() || PainOf(Untensed(by.why[0], neg))) { return 0; }  //only told that it does
-    std::vector<bool> said(ents.size(), true);
-    std::vector<uint32_t> ps;
-    for (uint32_t w : by.why) { ps.push_back(Speakable(w, said)); }
     const uint32_t as = IsApp(c, 1) ? MkApp(Head(c), {PartSaid1(who, part)}) : MkApp(Head(c), {PartSaid1(who, part), Arg(c, 2)});
-    return MkApp(W(CORE(because)), {Speakable(MkApp(Head(t), {as}), said), ps.size() == 1 ? ps[0] : MkApp(W(CORE(and_)), ps)});
+    return SayWhy(MkApp(Head(t), {neg ? MkApp(W(CORE(not_)), {as}) : as}), by.why);
   }
   //Whom does told event e hurt, by what touched them or was done to a part of theirs? (EMOTIONS)
   std::vector<uint32_t> Pained(const Fact& e, uint32_t c) const {
@@ -16394,8 +16923,8 @@ struct World {
     std::vector<uint32_t> of;
     ForRefs(c, [&](uint32_t id) { if (Feels(id)) { AddNew(of, id); } if (id < ents.size() && ents[id].Owner() && Feels(ents[id].Owner())) { AddNew(of, ents[id].Owner()); } });
     for (uint32_t id : of) {
-      uint32_t part = 0, thing = 0;
-      if (Hurt1(h, id, {}, part) || (Meets(h, id, {}, part, thing) && std::ranges::any_of(LikeOf(thing, e.when), [&](uint32_t q) { return Painful(q); }))) { out.push_back(id); }
+      uint32_t part = 0, thing = 0, with = 0;
+      if (Hurt1(h, id, {}, part) || (Meets(h, id, {}, part, thing, &with) && std::ranges::any_of(LikeOf(thing, e.when), [&](uint32_t q) { return Painful(q) && ByTouch(id, part, q, with, e.when, Real(LineOf(id))).Yes(); }))) { out.push_back(id); }
     }
     return out;
   }

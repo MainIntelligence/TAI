@@ -185,6 +185,9 @@ How English words sound comes from the [CMU Pronouncing Dictionary](https://gith
 ./tai -nosave -offline -world "John is blind. The dog is in the garden. Can John see the dog? Why can John not see the dog?"
 ./tai -nosave -offline -felt John "John touched the hot stove with his finger."  # what someone feels, where, and what says so
 ./tai -nosave -offline -read "John touched the hot stove. Why does John's hand hurt?"
+./tai -nosave -offline -read "John wore gloves. John touched the hot stove. Does John's hand hurt? The gloves stop heat. Why does John's hand not hurt?"
+./tai -nosave -offline -reaching John "John wore a lead suit and a gas mask. John walked into the radioactive room."  # what gets to someone, and what's in between
+./tai -nosave -offline -read "John broke his arm. How long will John's arm hurt?"
 ./tai -nosave -offline -read "Why can you not see me?"
 ./tai -nosave -offline -length party "The party lasted three hours."  # how long something was, and what says so (~: only what's usual)
 ./tai -nosave -offline -compare Tom Sue age "Tom is two years older than Ann. Ann is older than Sue."  # how one stands to the other, and what says so

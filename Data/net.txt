@@ -206,7 +206,7 @@ lang fr | hear le cochon dort. | lang en | hear is a pig domestic? => Yes, a pig
 //Two words that are one verb (TAI.h TWO-WORD VERBS): learned by what it's done to, in either order; not where they mean what they say
 hear the girl put on a hat. | hear what did the girl put on? => The hat.
 hear the girl put her hat on. | hear did the girl put on a hat? => Yes, the girl put on a hat.
-to en she put it on. he took off his hat. the girl did not put on a coat. => She put it on. He took off his hat. The girl did not put on a coat.
+to en she put it on. he took off his hat. the girl did not put on a coat. => She put it on. He took his hat off. The girl did not put on a coat.
 to en John ran up the hill. the boy put the book on the table. => John ran up the hill. The boy put the book on the table.
 to en she wants to put on her shoes. => She wants to put on her shoes.
 hear the girl put on a hat. | isa put on => putting on > donning > action
