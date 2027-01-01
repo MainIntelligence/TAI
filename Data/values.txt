@@ -1,0 +1,5 @@
+//What matters more than what, in plain sentences (World.h WHY THEY LIED). Learned into the dictionary by
+//  ./tai -learn-values Data/values.txt
+//What it starts with: whoever it trusts can tell it otherwise as they talk
+Living is more important than being honest.
+Being honest is more important than being happy.

@@ -139,6 +139,7 @@
   X(similar, "similar", "P:likeness") \
   X(looking, "looking", "") \
   X(lying, "lying", "") \
+  X(honest, "honest", "") X(happy, "happy", "") X(angry, "angry", "") \
   X(magnitude, "magnitude", "") \
   X(making, "making", "") \
   X(substance, "substance", "") \

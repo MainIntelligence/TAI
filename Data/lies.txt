@@ -1,0 +1,66 @@
+//Why someone lied, whether the reason they give makes sense, and whether it was worth a lie (World.h WHY THEY LIED). Written before it was built
+//  TEXT | QUESTION => ANSWER   as in primes.txt; born: a mind no one has talked to, asked by Ann (raised.txt)
+//The best guess: who would have minded the truth
+Mike ate John's cake. Mike said that he did not eat the cake. | Why did Mike lie? => ~did not want John to be angry
+Mike ate John's cake. Mike said that he did not eat the cake. | Why did Mike lie about eating the cake? => ~did not want John to be angry
+Mike ate John's cake. Mike said that he did not eat the cake. | Why did Mike say that he did not eat the cake? => ~did not want John to be angry
+Mike broke Sue's cup. Mike said that Tom broke the cup. | Why did Mike lie? => ~did not want Sue to be angry
+Mike ate the cake. Mike said that he did not eat the cake. | Why did Mike lie? => ~possibly
+Mike ate the cake. Mike loves cake. Mike said that he did not eat the cake. | Why did Mike eat the cake? => ~loves cake
+Tom is Mike's friend. Tom broke the cup. Mike knew that Tom broke the cup. Mike said that Tom did not break the cup. | Why did Mike lie? => ~friend
+John wants to sell the car. The car is bad. John knows that the car is bad. John said that the car is good. | Why did John lie? => ~wants to sell
+Mike lied because he was afraid. | Why did Mike lie? => ~afraid
+Mike ate the cake. | Why did Mike lie? => ~not
+born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. [Mike] I did not eat the cake. | [Ann] Why did Mike lie? => ~did not want John to be angry
+//What they say of it: would it have gone so?
+born: [Ann] Hello. You can mostly trust Mike. Mike ate the cake. [Mike] I did not eat the cake. | [Mike] Because I thought that you would be angry. => ~I would not have been angry
+born: [Ann] Hello. You can mostly trust Mike. Mike ate the cake. [Mike] I did not eat the cake. | [Mike] I lied because I knew that you would be angry. => ~I would not have been angry
+born: [Ann] Hello. You can mostly trust Mike. Mike ate the cake. [Mike] I did not eat the cake. | [Mike] I lied because I knew that you would overreact. => ~I would not have
+born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. [Mike] I did not eat the cake. | [Mike] Because I did not want John to be angry. => ~eing honest is more important than being happy
+born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. John was not angry. [Mike] I did not eat the cake. | [Mike] Because I did not want John to be angry. => ~John was not angry
+born: [Ann] Hello. You can mostly trust Mike. Mike ate the cake. [Mike] I did not eat the cake. | [Mike] Because I thought that Sue would be angry. => ~not know
+born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. [Mike] I did not eat the cake. [Mike] Because I did not want John to be angry. | Why did Mike lie? => ~did not want John to be angry
+//Was it worth it?
+born: [Ann] Hello. You can mostly trust Mike. The wolf wanted to eat Tom. Tom was in the house. Mike knew that Tom was in the house. [Mike] Tom was not in the house. | [Mike] Because the wolf would eat Tom. => ~iving is more important than being honest
+born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. Being happy is more important than being honest. [Mike] I did not eat the cake. | [Mike] Because I did not want John to be angry. => ~eing happy is more important than being honest
+| Is living more important than being honest? => ~es
+| Is being happy more important than being honest? => ~o
+born: [Ann] Hello. [Sue] Being happy is more important than being honest. | Is being happy more important than being honest? => ~o
+//How it feels about it
+born: [Ann] Hello. You can mostly trust Mike. Mike ate the cake. [Mike] I did not eat the cake. | [Ann] Are you upset with Mike? => ~es
+born: [Ann] Hello. You can mostly trust Mike. | [Ann] Are you upset with Mike? => ~o
+born: [Ann] Hello. You can mostly trust Mike. The wolf wanted to eat Tom. Tom was in the house. Mike knew that Tom was in the house. [Mike] Tom was not in the house. [Mike] Because the wolf would eat Tom. | [Ann] Are you upset with Mike? => ~o
+born: [Ann] Hello. You can mostly trust Mike. The wolf wanted to eat Tom. Tom was in the house. Mike knew that Tom was in the house. [Mike] Tom was not in the house. [Mike] Because the wolf would eat Tom. | [Ann] How much do you trust Mike? => ~69 percent
+born: [Ann] Hello. You can mostly trust Mike. Mike ate the cake. [Mike] I did not eat the cake. | [Ann] How much do you trust Mike? => ~24 percent
+//Values it can't rank: asked of someone trusted, not of who lied
+born: [Ann] Hello. You can mostly trust Mike. Mike ate the cake. [Mike] I did not eat the cake. [Mike] Because I wanted to help Tom. | [Ann] Hello. => ~more important than being honest
+
+//What was done that was wrong already, and words in one breath
+born: [Ann] Hello. You can mostly trust Mike. Mike ate the cake. [Mike] I did not eat the cake. | [Mike] Because I was afraid. => What were you afraid of?
+born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. [Mike] I did not eat the cake. [Mike] Because I did not want John to be angry. Hello. | [Ann] How much do you trust Mike? => ~32 percent
+born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. [Mike] I did not eat the cake. [Mike] Because I did not want John to be angry. [Ann] Being happy is more important than being honest. | Are you upset with Mike? => ~o, I am not upset
+born: [Ann] Hello. You can mostly trust Mike. Mike ate the cake. [Mike] I did not eat the cake. [Mike] Because I thought that you would be angry. | [Ann] Why did Mike lie? => ~Mike said
+Mike ate the cake. Mike loves cake. Mike said that he did not eat the cake. | Why did Mike lie? => ~loves cake
+Mike ate the cake. Mike said that he did not eat the cake. | Why did Mike lie? => ~possibly likes cake
+Mike saw John's cake. Mike said that he did not see the cake. | Why did Mike lie? => ~possibly did not want someone
+//That it was so isn't that it was because of it
+Kate slept. Kate was tired. | Did Kate sleep because she was hungry? => ~probably wanted to sleep
+Kate slept because she was tired. | Did Kate sleep because she was tired? => ~es
+Kate slept because she was tired. | Did Kate sleep because she was hungry? => ~because Kate was tired
+Mike ate John's cake. Mike said that he did not eat the cake. | Did Mike lie because he did not want John to be angry? => ~probably did not want John to be angry
+born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. [Mike] I did not eat the cake. | [Ann] Do you forgive Mike? => ~o, I do not forgive
+
+//held out: not to be tuned on
+Kate broke Bill's lamp. Kate said that she did not break the lamp. | Why did Kate lie? => ~did not want Bill to be angry
+Kate ate Bill's apple. Kate said that Jane ate the apple. | Why did Kate lie about eating the apple? => ~did not want Bill to be angry
+Jane is Kate's friend. Jane ate the apple. Kate knew that Jane ate the apple. Kate said that Jane did not eat the apple. | Why did Kate lie? => ~friend
+Kate slept. | Why did Kate lie? => ~not
+born: [Ann] Hello. You can mostly trust Kate. Kate broke the lamp. [Kate] I did not break the lamp. | [Kate] I lied because I thought you would be angry. => ~I would not have been angry
+born: [Ann] Hello. You can mostly trust Kate. Kate broke Bill's lamp. [Kate] I did not break the lamp. | [Kate] Because Bill would be angry. => ~eing honest is more important than being happy
+born: [Ann] Hello. You can mostly trust Kate. Kate broke Bill's lamp. Bill was not angry. [Kate] I did not break the lamp. | [Kate] I lied because I did not want Bill to be angry. => ~Bill was not angry
+born: [Ann] Hello. You can mostly trust Kate. The bear wanted to eat Jane. Jane was in the cave. Kate knew that Jane was in the cave. [Kate] Jane was not in the cave. | [Kate] I lied because the bear would eat Jane. => ~iving is more important than being honest
+born: [Ann] Hello. You can mostly trust Kate. Kate broke the lamp. [Kate] I did not break the lamp. [Kate] Because I thought that you would be angry. | [Ann] Are you upset with Kate? => ~es
+born: [Ann] Hello. You can mostly trust Kate. Kate broke the lamp. [Kate] I did not break the lamp. | [Kate] Because the lamp is big. => ~not
+born: [Ann] Hello. You can mostly trust Kate. Kate broke the lamp. [Kate] I did not break the lamp. [Kate] Because I wanted to help Jane. | [Ann] Good morning. => ~more important than being honest
+born: [Ann] Hello. You can mostly trust Kate. Kate broke Bill's lamp. [Kate] I did not break the lamp. [Kate] Because I did not want Bill to be angry. | [Ann] How much do you trust Kate? => ~32 percent
+Kate took the book. Kate said that she did not take the book. | Did Kate lie because she was hungry? => ~not
