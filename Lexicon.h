@@ -1596,6 +1596,15 @@ struct Lexicon {
   /******************** LOOKUP ***********************/
   //Items for every category + template of type wt, with the analysis' inflection applied.
   //sense: the word's sense ID in the tree (0 for guessed words), carried into the term
+  /* FORMS BY MEANING: one word, two doings, each its own past (the dictionary's past PAST PARTICIPLE on the doing: lying, past lied lied; reclining,
+     past lay lain). The forms both have (lie, lies, lying) go by where it is (Parser.h PLACED) */
+  static bool FormOfIt(const std::string& tok, const Analysis& a, uint32_t node) {
+    const Prop* p = node && tree.IsVerbConcept(node) ? tree.PropOf(node, "past") : nullptr;
+    const std::string low = Lower(tok);
+    if (!p || low == a.lemma) { return true; }
+    const bool past = a.swap == CAT_SEN || (!a.swap && a.tags.size() == 1 && syms.Name(a.tags[0]) == "PAST");
+    return !past || IsIn(low, p->words);
+  }
   void AddSenses(std::vector<LexItem>& items, const WordType& wt, uint32_t wsym, uint32_t sense, const Analysis& a, float w) {
     for (const TypeSense& ts : wt.senses) {
       uint32_t cat = a.swap ? SwapResult(ts.cat, CAT_S, a.swap) : ts.cat;
@@ -1705,6 +1714,7 @@ struct Lexicon {
       if (pairs) { TwoItems(two, a); }
       for (uint32_t s : tree.WordSenses(a.lemma, language)) {  //words of the language read (Tree.h LANGUAGES)
         if (only && !only(a, s)) { continue; }
+        if (!FormOfIt(tok, a, tree.senses[s].node)) { continue; }  //lay is no form of saying what isn't so
         if (const auto it = meant.empty() ? meant.end() : meant.find(a.lemma); it != meant.end() && tree.senses[s].node != it->second && tree.BranchNode(tree.senses[s].node) == tree.BranchNode(it->second)) { continue; }
         const Sense& x = tree.senses[s];
         for (auto [ti, w] : x.types) {

@@ -1,0 +1,26 @@
+//What doings leave behind, in plain sentences (World.h LEFT BEHIND). Learned into the dictionary by
+//  ./tai -learn-acts Data/acts.txt
+//When you eat a thing, it is gone: how many there are goes down by it. Add a sentence here, never a mark on the verb by hand
+When you eat a thing, it is gone.
+When you drink a thing, it is gone.
+When you spend a thing, it is gone.
+When you break a thing, it is gone.
+When you kill a thing, it is gone.
+When someone dies, they are gone.
+//The state it leaves one in
+When someone dies, they are dead.
+When someone wakes, they are awake.
+//Who has it after
+When you buy a thing, you have it.
+When you steal a thing, you have it.
+When you sell a thing, you do not have it.
+When you give a thing, you do not have it.
+When you lose a thing, you do not have it.
+When you lend a thing, you do not have it.
+When you find a thing, you have one more.
+//What can't be done as well
+When someone stays, they do not leave.
+//What time does
+Living makes someone older.
+//What's wrong to do: one may say someone else did it (WHY THEY SAY IT)
+It is bad to steal.

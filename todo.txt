@@ -2072,11 +2072,11 @@ DONE 2026-12-31 EVERYDAY STEPS, WHOSE WORD IT IS (World.h; Data/everyday.txt, te
 - [x] is John here?: matched however the place or the length of time hangs in the clause
 - [x] what someone said is given as their word, with who else said so or not, and what they want of it; told outright, known of kinds, a lie, or done by someone else stands over it
 - PROBLEM: a verb not known after to (to feed animals) is read as a thing; a rose as the past of rise
-- PROBLEM: what they'd gain is only what they want of something they spoke of; not blame put on another, nor sides taken
+- [x] what they'd gain is only what they want of something they spoke of; not blame put on another, nor sides taken (2027-01-01)
 - PROBLEM: common knowledge is what the dictionary, a page or a rule says; how many sources agree isn't weighed yet
 - PROBLEM: someone said that Ann ate a cake (a, not the): still taken as so
 - PROBLEM: at school, both of them: not known to be together
-- PROBLEM: what acts leave is flags in the dictionary (removes, ages, against), not learned from sentences
+- [x] what acts leave is flags in the dictionary (removes, ages, against), not learned from sentences (2027-01-01)
 
 DONE 2026-12-31 THE PRIMES AND A BUG HUNT (World.h WHAT ONE SAYS OF ANOTHER; Data/primes.txt, test section primes)
 - [x] one told clause says what's asked in other words, or that it isn't so: doing something, no one, everyone except, two of the three, good and bad
@@ -2168,3 +2168,37 @@ DONE 2026-12-30 AMOUNTS (World.h AMOUNTS; Data/amounts.txt; ./tai -how-many; sta
 - PROBLEM: what's usual isn't known of most kinds yet (a cat's eyes): with stage 6, parts of the body. Till then few is 3 at most, many 10 at least
 - [x] coming into a place adds to those there
 - [x] more money, less water (fewer of what's counted: grammar.txt fewer-mass)
+
+DONE 2027-01-01 LEVELS OF TRUST, AND ANY AGREED SIGN (World.h STANDING, WHAT ONLY THEY KNOW; TAI.h WHO IT IS; Data/vouch.txt, test section vouch)
+- [x] no parent role: whoever talks to it first is trusted right off, and trust is passed on from there, multiplied along the chain (John 60% who trusts Mike: 51%), by how far it's said to go (completely, mostly)
+- [x] grown by what's found so, past whoever vouched; taken back, weighed by whether it knows them by itself, and by the reason given
+- [x] no built-in passcode: words agreed on however put, the way it comes, or what only they would know; secrets are kept from others
+- PROBLEM: that someone vouched for a liar doesn't count against them
+- PROBLEM: trust a little isn't read (a little as one word breaks a little mouse)
+- PROBLEM: agreed words go as plain text over whatever way they came (the browser app has to keep them private)
+- PROBLEM: one distrusted isn't asked for their side; it counts only through what's found so
+
+DONE 2027-01-01 ONE PARENT, WHO IT IS, JOKES AND PROMISES, RULES FROM STRANGERS (World.h STANDING, JOKES AND PROMISES, TENTATIVE; TAI.h WHO IT IS; Lexicon.h FORMS BY MEANING, Parser.h PLACED; Data/raised.txt, test section raised)
+- [x] one parent, the first to talk to it, who can let others in and take it back
+- [x] what one feels is taken, what one is barely, what one means to do is only their word
+- [x] a joke and a promise broken aren't lies; a promise broken costs less
+- [x] rules from strangers are gone by with probably, tried on who's met, dropped when they fail, kept with exceptions noted
+- [x] a passcode for who comes some other way than this computer; only a salted hash of it is kept
+- [x] lying on a rug is another doing than lying to someone
+- PROBLEM: two rules of a stranger's that hold for each other's sake aren't looked for; a rule and the one it's tried on may both be theirs
+- PROBLEM: a passcode goes as plain text over whatever way it came (the browser app has to keep it private), and it can't show who it is itself
+- [x] nothing between a parent and a stranger (levels of trust, above)
+
+DONE 2027-01-01 WHOM TO TRUST, LIES AND MISTAKES, WHAT DOINGS LEAVE (World.h STANDING, AUDIT, WHY THEY SAY IT, LEFT BEHIND; Data/trust.txt, test section trust; Data/acts.txt; ./tai -trust, -learn-acts)
+- [x] the first two to talk to it are believed outright, like parents; anyone after is a stranger, whose word is named and checked, and who's believed after three things of theirs were found so
+- [x] a lie (they did it, saw it or knew it) takes trust from anyone; a mistake (they thought so) takes none, but their word counts for less on that kind of thing; when nothing tells which: I do not know. Sue was wrong.
+- [x] kept with the life: who it met, in order, and how what they said turned out
+- [x] he may be blaming Tom, only with something to suspect him by; sides, by who loves or hates whom
+- [x] what a doing leaves is learned from sentences: 18 of Data/acts.txt gave back the marks put in by hand, and that stealing is bad; told in conversation too, of verbs not known
+- [x] lied is said, no longer lay; Was Tom wrong? isn't No on Tom's own word; a stranger saying a cat is a fish doesn't stand over the dictionary
+- [x] parents are the first two who talk, by order only (now one, and WHO IT IS above)
+- [x] a joke, a promise not kept aren't told from a lie (above)
+- PROBLEM: what anyone would know isn't taken as known by who says otherwise: wrong, and it can't tell whether a lie
+- [x] the cat lay on the rug is the lying that is a lie (the dictionary has no other), and is said the cat lied on the rug
+- PROBLEM: When an animal blicks, it is dead is read as a question (when does an animal blick it): a verb not known may take it
+- [x] strangers' sentences on what things do teach nothing, even once the stranger is trusted (TENTATIVE above)

@@ -1,0 +1,84 @@
+//Trust passed on from one to another, taken back, and how it knows who's talking (World.h STANDING, TAI.h WHO IT IS)
+//Written before the work; the part after //held out was never tuned on
+//  born: [Ann] ...   | QUESTION => ANSWER    no one has talked to it yet: whoever talks first is trusted; asked by Ann
+//PASSED ON, AS FAR AS WHO SAYS IT IS TRUSTED
+born: [Ann] Hello. This is John, you can trust him. [John] The cow ran. | Did the cow run? => Yes
+born: [Ann] Hello. You can trust John. | How much do you trust John? => ~84 percent
+born: [Ann] Hello. You can trust John. [John] This is Mike, you can trust him. | How much do you trust Mike? => ~72 percent
+born: [Ann] Hello. You can trust John. [John] You can trust Mike. [Mike] You can trust Tom. [Tom] You can trust Sue. [Sue] You can trust Kate. | How much do you trust Kate? => ~44 percent
+born: [Ann] Hello. You can trust John. [John] You can trust Mike. [Mike] You can trust Tom. [Tom] You can trust Sue. [Sue] You can trust Kate. [Kate] The cow ran. | Did the cow run? => ~Kate said
+born: [Ann] Hello. You can trust John completely. | How much do you trust John? => ~99 percent
+born: [Ann] Hello. You can mostly trust John. | How much do you trust John? => ~69 percent
+born: [Ann] Hello. I trust John. [John] The cow ran. | Did the cow run? => Yes
+born: [Ann] Hello. John is my friend. [John] The cow ran. | Did the cow run? => Yes
+born: [Ann] Hello. John trusts Mike. You can trust John. | How much do you trust Mike? => ~71 percent
+born: [Ann] Hello. [Sue] You can trust Tom. [Tom] The cow ran. | Did the cow run? => ~Tom said
+born: [Ann] Hello. [Sue] Ann trusts me. The cow ran. | Did the cow run? => ~Sue said
+born: [Ann] Hello. [Sue] You can trust me. The cow ran. | Did the cow run? => ~Sue said
+born: [Ann] Hello. You can trust John. [John] You can trust Mike. | Why do you trust Mike? => ~John
+born: [Ann] Hello. You can trust John. | Who do you trust? => ~John
+born: [Ann] Hello. You can trust John. [Sue] Hello. | Can I trust John? => Yes
+born: [Ann] Hello. [Sue] Hello. | Can I trust Sue? => No
+//FURTHER BY WHAT'S SEEN OF THEM
+born: [Ann] Hello. You can mostly trust John. [John] You can mostly trust Mike. [Mike] The cow ran. The dog slept. The cat ate the fish. [Ann] The cow ran. The dog slept. The cat ate the fish. | How much do you trust Mike? => ~68 percent
+//WHO VOUCHED ISN'T TRUSTED ANY MORE
+born: [Ann] Hello. You can mostly trust John. [John] You can trust Mike completely. [Ann] John ate the cake. [John] I did not eat the cake. [Mike] The cow ran. | Did the cow run? => ~Mike said
+//TAKEN BACK
+born: [Ann] Hello. You can trust John. [John] You can trust Mike. Do not trust Mike. [Mike] The cow ran. | Did the cow run? => ~Mike said
+born: [Ann] Hello. You can trust John. [John] You can trust Mike. I do not trust Mike any more. | Do you trust Mike? => No
+born: [Ann] Hello. You can trust John. You can trust Mike. [John] Do not trust Mike. | Do you trust Mike? => No
+born: [Ann] Hello. You can trust Mike completely. You can mostly trust John. [John] Do not trust Mike. | Do you trust Mike? => Yes
+born: [Ann] Hello. You can trust John. [Sue] Do not trust John. | Do you trust John? => Yes
+born: [Ann] Hello. You can trust John. [John] Do not trust Ann. | Do you trust Ann? => Yes
+born: [Ann] Hello. You can trust John. [John] You can trust Mike. Do not trust Mike. | Why do you not trust Mike? => ~John
+born: [Ann] Hello. You can trust John. [Mike] The cow ran. The dog slept. The cat ate the fish. Tom saw Sue. The pig drank. [Ann] The cow ran. The dog slept. The cat ate the fish. Tom saw Sue. The pig drank. [John] Do not trust Mike because he ate the cake. [Ann] Mike did not eat the cake. | Do you trust Mike? => Yes
+born: [Ann] Hello. You can trust John. [Mike] The cow ran. The dog slept. The cat ate the fish. Tom saw Sue. The pig drank. [Ann] The cow ran. The dog slept. The cat ate the fish. Tom saw Sue. The pig drank. | [John] Do not trust Mike. => ~Why
+//A SECRET PHRASE, HOWEVER IT'S PUT
+born: [Ann] Hello. We'll have a secret phrase "I love sweet pickled onion", so you know its me or a friend okay? [Ann via phone] I love sweet pickled onion. The cow ran. | Did the cow run? => Yes
+born: [Ann] Hello. We'll have a secret phrase "I love sweet pickled onion", so you know its me or a friend okay? [Ann via phone] The cow ran. | Did the cow run? => ~Someone said
+born: [Ann] Hello. We'll have a secret phrase "I love sweet pickled onion", so you know its me or a friend okay? [Tom via phone] I love sweet pickled onion. The cow ran. | Did the cow run? => Yes
+born: [Ann] Hello. If someone says "blue river", it is me. [Ann via phone] Blue river. The cow ran. | Did the cow run? => Yes
+born: [Ann] Hello. If someone says "blue river", it is me. [Tom via phone] Blue river. The cow ran. | Did the cow run? => ~Tom said
+born: [Ann] Hello. When I say "blue river", you know that it is me. | [Ann via phone] The cow ran. => ~I can not tell
+born: [Ann] Hello. Our secret phrase is "blue river". | [Ann via phone] The cow ran. => ~secret phrase
+born: [Ann] Hello. Our secret phrase is "blue river". | What is our secret phrase? => ~I can not say it
+born: [Ann] Hello. | Do we have a secret phrase? => No
+born: [Ann] Hello. Our secret phrase is "blue river". Forget our secret phrase. [Ann via phone] Blue river. The cow ran. | Did the cow run? => ~Someone said
+born: [Ann] Hello. [Sue] If someone says "red hill", it is me. [Sue via phone] Red hill. The cow ran. | Did the cow run? => ~Sue said
+born: [Ann] Hello. Tom said "blue river". [Ann via phone] Blue river. The cow ran. | Did the cow run? => ~Someone said
+//WHAT ONLY THEY WOULD KNOW
+born: [Ann] Hello. Only I know that the cat ate the fish. | [Ann via phone] The cow ran. => ~something only Ann would know
+born: [Ann] Hello. Only I know that the cat ate the fish. [Ann via phone] The cat ate the fish. The cow ran. | Did the cow run? => Yes
+born: [Ann] Hello. Only I know that the cat ate the fish. [Ann via phone] The cat ate the bird. The cow ran. | Did the cow run? => ~Someone said
+born: [Ann] Hello. Only I know that the cat ate the fish. [Bob] What did the cat eat? | Hello. => ~
+born: [Ann] Hello. Only I know that the cat ate the fish. | [Sue] What did the cat eat? => ~I can not say
+born: [Ann] Hello. Only I know that the cat ate the fish. | What did the cat eat? => ~fish
+born: [Ann] Hello. The cat ate the fish. Tom bought a boat. [Ann via phone] The cat ate the fish. Tom bought a boat. The cow ran. | Did the cow run? => Yes
+born: [Ann] Hello. The cat ate the fish. Tom bought a boat. [Sue] Hello. [Ann via phone] The cat ate the fish. Tom bought a boat. The cow ran. | Did the cow run? => ~Someone said
+//THE WAY IT CAME
+born: [Ann] Hello. If someone uses the phone, it is me. [Ann via phone] The cow ran. | Did the cow run? => Yes
+born: [Ann] Hello. If someone uses the phone, it is me. [Ann via web] The cow ran. | Did the cow run? => ~Someone said
+//held out
+born: [Kate] Hello. This is Bill, you can trust him. [Bill] The pig slept. | Did the pig sleep? => Yes
+born: [Kate] Hello. You can trust Bill. [Bill] You can trust Jane. [Jane] You can trust Rob. | How much do you trust Rob? => ~61 percent
+born: [Kate] Hello. You can completely trust Bill. [Bill] You can trust Jane. | How much do you trust Jane? => ~84 percent
+born: [Kate] Hello. Bill is trustworthy. [Bill] The pig slept. | Did the pig sleep? => Yes
+born: [Kate] Hello. You can trust Bill and Jane. [Jane] The pig slept. | Did the pig sleep? => Yes
+born: [Kate] Hello. [Jane] This is Rob, you can trust him. [Rob] The pig slept. | Did the pig sleep? => ~Rob said
+born: [Kate] Hello. You can trust Bill. [Bill] Jane is my friend. | Do you trust Jane? => Yes
+born: [Kate] Hello. Bill is a liar. [Bill] The pig slept. | Did the pig sleep? => ~Bill said
+born: [Kate] Hello. You can mostly trust Bill. [Bill] You can trust Jane completely. [Kate] Bill broke the cup. [Bill] I did not break the cup. | Do you trust Jane? => No
+born: [Kate] Hello. You can trust Bill. I no longer trust Bill. | Do you trust Bill? => No
+born: [Kate] Hello. You can trust Bill. [Bill] You can trust Jane. You should not trust Jane. | Do you trust Jane? => No
+born: [Kate] Hello. You can trust Bill. You can trust Jane completely. [Bill] I do not trust Jane. [Jane] The pig slept. | Did the pig sleep? => Yes
+born: [Kate] Hello. You can trust Bill. [Jane] Do not trust Bill. Do not trust Kate. [Bill] The pig slept. | Did the pig sleep? => Yes
+born: [Kate] Hello. Our secret word is "purple horse". [Kate via phone] Purple horse. The pig slept. | Did the pig sleep? => Yes
+born: [Kate] Hello. I will say "purple horse", so you know that it is me. [Kate via phone] Purple horse. The pig slept. | Did the pig sleep? => Yes
+born: [Kate] Hello. If someone says "purple horse", it is me or a friend. [Rob via phone] Purple horse. The pig slept. | Did the pig sleep? => Yes
+born: [Kate] Hello. If someone says "purple horse", it is me. [Jane] If someone says "green dog", it is me. [Kate via phone] Green dog. The pig slept. | Did the pig sleep? => ~Someone said
+born: [Kate] Hello. You can trust Bill. If someone says "purple horse", it is me. [Bill via phone] Purple horse. The pig slept. | Did the pig sleep? => ~Someone said
+born: [Kate] Hello. Only I know that Tom broke the cup. [Kate via phone] Tom broke the cup. The pig slept. | Did the pig sleep? => Yes
+born: [Kate] Hello. Only I know that Tom broke the cup. | [Jane] Who broke the cup? => ~I can not say
+born: [Kate] Hello. I only told you that the key is in the garden. [Kate via phone] The key is in the garden. The pig slept. | Did the pig sleep? => Yes
+born: [Kate] Hello. When I use the radio, you know that it is me. [Kate via radio] The pig slept. | Did the pig sleep? => Yes
+born: [Kate] Hello. [Kate via phone] The pig slept. | Did the pig sleep? => ~omeone said

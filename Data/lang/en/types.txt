@@ -257,6 +257,8 @@ conjunction       CONJ                  $
 conjunction.open  OPEN                  $
 conjunction.sub   (S|conjl:S)|conjr:S               \b.\a.$(a, b)
 conjunction.sub   (S|pre:S)|conjr:S               \b.\a.$(a, b)
+//...of a command: sit down because he is here
+conjunction.sub   ((Sb|subj:NP)|post:(Sb|subj:NP))|conjr:S @0.05 \b.\v.\s.$(v(s), b)
 //A question with a condition: how much wood could a woodchuck chuck if a woodchuck could chuck wood
 conjunction.sub   (Sq|conjl:Sq)|conjr:S             \b.\a.$(a, b)
 //Fronted before a question: if Tweety had wings, could Tweety fly? => if(QUESTION(could(fly(Tweety))), ...) (World.h WORLDS: imagined)
