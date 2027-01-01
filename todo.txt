@@ -2260,3 +2260,15 @@ DONE 2027-01-01 VALUES, WHAT'S LEFT, 1: WHAT THINGS COST (World.h SILENCE OR A L
  PROBLEM: that silence shows Tom can be found isn't counted as a danger to him
  PROBLEM: whether the one who owned up knew of the evidence, or how easy it was to look into, isn't worked out
  PROBLEM: "is reading more important than sleeping" is read as reading more
+
+DONE 2027-01-01 VALUES, WHAT'S LEFT, 2: FEELINGS, REASONS, ASKING, OBJECTING (World.h SAD AND AFRAID, DOES IT FOLLOW, OBJECTING; Data/objects.txt, test section objects)
+- [x] sad needs only a loss, whoever did it; afraid needs someone who means them harm; how would John feel? gives each that's likely. How sad losing it would leave them counts in what a choice does
+- [x] a reason has to lead to what it's given for, or it moves nothing and is asked about once: How does that make being happy more important than caring?
+- [x] Ann's thing, and nothing told of whether she'd mind: ask Ann
+- [x] what someone gave up for one is given back, weighed against what it costs
+- [x] objecting to what someone says they'll do, when what's at stake outweighs the quarrel; what they may not know (the chair is broken) is just told them
+ PROBLEM: asking first isn't drawn from a story's moral (Goldilocks), it's from whose the thing is
+ PROBLEM: a reason is only followed when it says something of either value itself, not through other things known
+ PROBLEM: what they may not know is only that something's broken
+ PROBLEM: gave up the cake for Tom is said back as chose Tom over the cake
+ PROBLEM: it objects once and doesn't argue: what they answer isn't weighed as a side of a disagreement

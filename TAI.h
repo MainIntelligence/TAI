@@ -1667,7 +1667,7 @@ struct Tai {
     if (!defining) { world.shortly = Parser::SaidShortly(t, rs.back().toks); }
     bool told = !defining && world.speaker != SELF && !world.ents[world.speaker].reference;
     if (!defining) { HearWords(t); }  //FORGETTING A WORD
-    if (told && !replaying && !world.WhoseLeft(t) && !world.SideNamed(t) && Admits(t)) { if (Gone(t)) { rs.pop_back(); } return; }  //I meant ..., I was wrong, oops, ... (CORRECTIONS)
+    if (told && !replaying && !world.WhoseLeft(t) && !world.SideNamed(t) && !World::HeadIs(t, "QUESTION") && Admits(t)) { if (Gone(t)) { rs.pop_back(); } return; }  //I meant ..., I was wrong, oops, ... (CORRECTIONS)
     bool kept = !defining && !world.ents[world.speaker].reference && hearing == 1;
     if (kept) {  //what it was like before: to go back to if misunderstood
       std::string sen;

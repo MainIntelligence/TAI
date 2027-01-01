@@ -3228,6 +3228,7 @@ int main(int argc, char** argv) {
       {"minds", [&]() { RunBodyTests(dir, tai, t, "minds.txt"); }},  //what others value and would mind (World.h WHAT OTHERS MIND)
       {"reasons", [&]() { RunBodyTests(dir, tai, t, "reasons.txt"); }},  //is it really why they lied (World.h IS IT REALLY WHY)
       {"costs", [&]() { RunBodyTests(dir, tai, t, "costs.txt"); }},  //silence or a lie, owning up, losses, what choices say (World.h SILENCE OR A LIE)
+      {"objects", [&]() { RunBodyTests(dir, tai, t, "objects.txt"); }},  //sad and afraid, reasons that follow, asking first, objecting (World.h OBJECTING)
       {"choices", [&]() { RunBodyTests(dir, tai, t, "choices.txt"); }},  //firm values, and what someone should do (World.h FIRM, CHOOSING BY VALUES)
       {"everyday", [&]() { RunBodyTests(dir, tai, t, "everyday.txt"); }},  //rules applied, what's left, whose word it is (World.h EVERYDAY STEPS)
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
