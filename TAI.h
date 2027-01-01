@@ -8748,6 +8748,8 @@ struct Tai {
     if (w && !w->shown) { return; }
     const uint32_t me = name.empty() ? SPEAKER : Source(name);
     std::erase_if(warned, [&](const auto& x) { if (x.first == me) { atOnce.push_back(x.second); } return x.first == me; });
+    bool told = false;
+    if (const uint32_t q = world.AskSide(me, told)) { atOnce.push_back((told ? "I was told not to trust you. " : "") + SayReply(q)); }  //their side (World.h STANDING)
   }
   //Text with speakers marked: "[John] the dog ran. [Mary] the dog didn't run." Unmarked text is the speaker's (@2)
   static constexpr std::string_view VIA = " via ";  //[Ann via phone]: how it came (WHO IT IS)
@@ -8817,7 +8819,7 @@ struct Tai {
     world.BeginTurn();  //what praise in this text is for: what was said since (World.h SHARING)
     //Converse(text);
     //bool waiting = !world.wanted.empty();  //it asked something: a bare answer (a hammer, yes) is meant
-    bool waiting = !world.wanted.empty() || world.NameAsked() || world.tieAsked.of || world.leftAsked || world.sideAsked || world.sizeAsked;  //it asked something: a bare answer (a hammer, yes, songbirds, my left) is meant
+    bool waiting = !world.wanted.empty() || world.NameAsked() || world.tieAsked.of || world.leftAsked || world.sideAsked || world.sizeAsked || world.side.who;  //it asked something: a bare answer (a hammer, yes, songbirds, my left) is meant
     atOnce.clear();
     std::vector<Reading> rs = Converse(text);
     std::vector<std::string> out = std::exchange(atOnce, {});
@@ -8827,7 +8829,9 @@ struct Tai {
       if (r.terms.size() == 1 && World::JustWhy(r.terms[0]) && std::ranges::any_of(world.replies, [](const auto& q) { return World::JustWhy(q.first); })) { continue; }  //answered, and more asked since
       world.replies.resize(std::min(from, world.replies.size()));  //what came with it was likely misheard too: not answered
       //return {NOT_UNDERSTOOD};
-      return {NotUnderstood()};
+      //return {NotUnderstood()};
+      out.push_back(NotUnderstood());  //what it had to say anyway isn't lost
+      return out;
     }
     world.Teach();  //what the story comes to (World.h MORALS)
     Wondered();  //why the story's acts were done, thought while reading (World.h OUTCOMES)

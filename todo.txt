@@ -2173,10 +2173,11 @@ DONE 2027-01-01 LEVELS OF TRUST, AND ANY AGREED SIGN (World.h STANDING, WHAT ONL
 - [x] no parent role: whoever talks to it first is trusted right off, and trust is passed on from there, multiplied along the chain (John 60% who trusts Mike: 51%), by how far it's said to go (completely, mostly)
 - [x] grown by what's found so, past whoever vouched; taken back, weighed by whether it knows them by itself, and by the reason given
 - [x] no built-in passcode: words agreed on however put, the way it comes, or what only they would know; secrets are kept from others
-- PROBLEM: that someone vouched for a liar doesn't count against them
-- PROBLEM: trust a little isn't read (a little as one word breaks a little mouse)
-- PROBLEM: agreed words go as plain text over whatever way they came (the browser app has to keep them private)
-- PROBLEM: one distrusted isn't asked for their side; it counts only through what's found so
+- [x] that someone vouched for a liar counts against their vouching (JudgeOf), not their word: they were wrong, no liar
+- [x] trust him a little (Lexicon.h Phrases: one word only where no thing or quality follows: a little mouse)
+- agreed words go as plain text: fine on this computer (http); over a network the browser app goes by https
+- [x] one distrusted, or caught lying, is asked for their side (AskSide, SideHeard); what they say weighs as much as they were trusted before
+- PROBLEM: why someone lied is kept as they tell it, but a liar's word isn't taken for it, so why did Mike lie? is not known
 
 DONE 2027-01-01 ONE PARENT, WHO IT IS, JOKES AND PROMISES, RULES FROM STRANGERS (World.h STANDING, JOKES AND PROMISES, TENTATIVE; TAI.h WHO IT IS; Lexicon.h FORMS BY MEANING, Parser.h PLACED; Data/raised.txt, test section raised)
 - [x] one parent, the first to talk to it, who can let others in and take it back
