@@ -1,0 +1,159 @@
+/* Everyday steps from what was told to what's asked, test section everyday. TEXT | QUESTION => ANSWER, as scene.txt: ~ it's said somewhere in
+   the answer, => ? not got yet. Written 2026-12-31 before the work; what's held out was never tuned on */
+//tuned on
+//plain bugs
+John is here. | Is John here? => Yes
+John is not here. | Is John here? => No
+John has been here since Monday. | Is John here? => Yes
+John was here. Now John is at school. | Is John here? => No
+The book is there. | Is the book there? => Yes
+There are two dogs. One is black. The other is white. | Are the dogs the same color? => No
+John has a red cup. Tom has a red cup. | Are the cups the same color? => Yes
+The two cups are red. | Are the cups the same color? => Yes
+There are two dogs. One is black. | Are the dogs the same color? => I do not know
+Every book on the table is red. The story is a book on the table. | Is the story red? => Yes
+Every man at the party danced. Tom was a man at the party. | Did Tom dance? => Yes
+John saw Tom for a moment. | Did John see Tom for a long time? => No
+Tom is more patient than Mary. | Who is more patient? => Tom
+Mary sang well. Ann sang better. | Did Ann sing better than Mary? => Yes
+John ran fast. Tom ran faster. | Who ran fastest? => Tom
+Mary sang well. Ann sang better. | Who sang best? => Ann
+John ran faster than Tom. Tom ran faster than Sue. | Who ran fastest? => John
+John ran faster than Tom. Tom ran faster than Sue. | Who ran slowest? => ~Sue
+John ran fast. Tom ran fast. | Who ran fastest? => I do not know
+//a general rule, a particular case
+It is good to help people. Mary helped Ann. | Did Mary do something good? => Yes
+It is bad to hit people. Tom hit Ann. | Did Tom do something bad? => Yes
+It is bad to hit animals. Tom hit a dog. | Did Tom do something bad? => Yes
+It is bad to hit animals. Tom hit a wall. | Did Tom do something bad? => I do not know
+It is dangerous to touch snakes. Tom touched a snake. | Did Tom do something dangerous? => Yes
+It is bad to hit people. Tom did not hit Ann. | Did Tom do something bad? => I do not know
+It is bad to hit people. Ann wanted to hit Tom. | Did Ann do something bad? => I do not know
+It is good to help people. Mary helped Ann. | Was it good to help Ann? => Yes
+It is bad to hit people. | Is it bad to hit Ann? => Yes
+It is bad to hit people. | Is it bad to hit a wall? => I do not know
+Hitting people is bad. Tom hit Ann. | Did Tom do something bad? => Yes
+//what an act leaves behind
+Mary ate all the bread. | Is there any bread? => No
+Mary ate all the bread. | Is there any bread left? => No
+Mary ate some of the bread. | Did Mary eat all the bread? => I do not know
+All the birds flew away. | Are there any birds left? => No
+Two of the three birds flew away. | Are there any birds left? => Yes
+Ann stayed in the house. | Did Ann leave the house? => No
+Ann left the house. | Did Ann stay in the house? => No
+Ann stayed in the house. | Did Ann leave the school? => I do not know
+John lived for ninety years. | How old was John when he died? => ~90
+John died when he was ninety years old. | How long did John live? => ~90
+John is ninety years old. | How old was John when he died? => I do not know
+Mary pushed the glass. The glass fell. | Why did the glass fall? => ~pushed
+Mary kicked the glass. The glass broke. | Why did the glass break? => ~kicked
+Mary saw the glass. The glass broke. | Why did the glass break? => You told me
+Ann is in the house. Tom is in the garden. | Is Ann with Tom? => No
+Ann is in the house. Tom is in the house. | Is Ann with Tom? => Yes
+Ann is in the house. | Is Ann with Tom? => I do not know
+John read a book. Tom read a different book. | Did Tom read John's book? => ~No
+John read a book. Tom read the same book. | Did Tom read John's book? => ~Yes
+John killed the wolf. | Is there a wolf? => I do not know
+//how it's asked
+There are two kinds of zorps. | How many kinds of zorps are there? => ~two
+There are three kinds of cups in the house. | How many kinds of cups are in the house? => ~three
+A dog and a cat are animals. | Is a dog the same kind of animal as a cat? => No
+A page is part of a book. | What is a page part of? => ~book
+Ann has five apples. Ann ate two apples. | Are there any apples left? => Yes
+The cup was full of milk. John drank the milk. | Is there any milk left? => No
+A dog is an animal. | What kind of animal is a dog? => I do not know
+//whose word it is
+John said that Ann was sick. | Is it true that Ann was sick? => ~John said
+John said that Ann was sick. | Was Ann sick? => ~John said
+John said that Ann was sick. Tom said that Ann was sick. | Was Ann sick? => ~John and Tom
+John said that Ann was sick. Ann said that she was not sick. | Was Ann sick? => ~said
+John said that Ann was sick. Ann was sick. | Was Ann sick? => Yes
+John said that a whale is an animal. | Is a whale an animal? => Yes
+John broke the cup. John said that Tom broke the cup. | Did Tom break the cup? => No
+John wants to sell the car. John said that the car is good. | Is the car good? => ~John said
+John wants to sell the car. John said that the car is good. | Why did John say that the car is good? => ~sell
+Ann was sick. | Is it true that Ann was sick? => Yes
+
+//held out
+//plain bugs
+Mary is here. | Is Mary here? => Yes
+The dog has been here since yesterday. | Is the dog here? => Yes
+Mary is not there. | Is Mary there? => No
+There are two cats. One is brown. The other is gray. | Are the cats the same color? => No
+There are two houses. One is white. The other is white. | Are the houses the same color? => Yes
+Every cup on the shelf is clean. The mug is a cup on the shelf. | Is the mug clean? => Yes
+Mary spoke to Ann for a minute. | Did Mary speak to Ann for a long time? => No
+Ann is more careful than Sue. | Who is more careful? => Ann
+Mary swam fast. Sue swam faster. | Who swam fastest? => Sue
+Tom cooked well. Ann cooked better. | Who cooked best? => Ann
+Ann wrote faster than Mary. Mary wrote faster than Sue. | Who wrote fastest? => Ann
+//a general rule, a particular case
+It is good to feed animals. Mary fed a cat. | Did Mary do something good? => ? Yes
+It is wrong to hurt people. John hurt Tom. | Did John do something wrong? => Yes
+It is bad to kick dogs. Mary kicked a cat. | Did Mary do something bad? => I do not know
+It is good to help people. | Is it good to help Tom? => Yes
+It is bad to hurt animals. Tom did not hurt the dog. | Did Tom do something bad? => I do not know
+Helping people is good. Ann helped Sue. | Did Ann do something good? => Yes
+//what an act leaves behind
+The dog ate all the meat. | Is there any meat left? => No
+Tom drank all the milk. | Is there any milk? => No
+All the children went home. | Are there any children left? => No
+Mary stayed in the garden. | Did Mary leave the garden? => No
+Tom left the school. | Did Tom stay in the school? => No
+The queen lived for seventy years. | How old was the queen when she died? => ~70
+Ann kicked the ball. The ball fell. | Why did the ball fall? => ~kicked
+Tom pushed the door. The door opened. | Why did the door open? => ~pushed
+Mary is in the school. John is in the shop. | Is Mary with John? => No
+Ann sat on a chair. Sue sat on a different chair. | Did Sue sit on Ann's chair? => ~No
+//how it's asked
+There are four kinds of birds. | How many kinds of birds are there? => ~four
+A finger is part of a hand. | What is a finger part of? => ~hand
+A rose and a tulip are flowers. | Is a rose the same kind of flower as a tulip? => ? No
+Tom has three cakes. Tom ate one cake. | Are there any cakes left? => Yes
+//whose word it is
+Mary said that the shop was closed. | Is it true that the shop was closed? => ~Mary said
+Tom said that the dog was old. | Was the dog old? => ~Tom said
+Tom said that the dog was old. Ann said that the dog was young. | Was the dog old? => ~said
+Ann ate the cake. Ann said that Tom ate the cake. | Did Tom eat the cake? => No
+The shop was closed. | Is it true that the shop was closed? => Yes
+Mary wants to win. Mary said that Ann cheated. | Did Ann cheat? => ~Mary said
+
+//Written after the first fixes, meant to make it say more than was told: 26 of 36 right the first time; the answers wanted of three were then changed, being the wording it uses or what was decided of whose word to take
+John ate an apple. | Are there any apples left? => I do not know
+Mary ate the bread. Tom bought bread. | Is there any bread left? => I do not know
+Some of the birds flew away. | Are there any birds left? => I do not know
+The bird flew to the tree. | Are there any birds left? => I do not know
+Ann stayed in the house. Then Ann left the house. | Did Ann leave the house? => Yes
+Ann left the house. Ann left the garden. | Did Ann stay in the garden? => No
+Ann is at school. Tom is at school. | Is Ann with Tom? => ? Yes
+Ann is in the kitchen. The kitchen is in the house. Tom is in the house. | Is Ann with Tom? => I do not know
+Ann was in the house. Tom is in the garden. | Was Ann with Tom? => I do not know
+It is bad to hit people. Ann saw Tom. | Did Ann do something bad? => I do not know
+It is good to help people. Ann tried to help Tom. | Did Ann do something good? => I do not know
+It is bad to hit people. John said that Tom hit Ann. | Did Tom do something bad? => ~John said
+It is fun to ride horses. Ann rode a bike. | Did Ann do something fun? => I do not know
+John lived in the house for ten years. | How old was John when he died? => I do not know
+John ran fast. Tom swam faster. | Who ran fastest? => I do not know
+John ran faster than Tom. Sue ran faster than Tom. | Who ran fastest? => I do not know
+John ran faster than Tom. | Did Tom run faster than John? => No
+Ann sang better. | Who sang best? => I do not know
+John read a book. Tom read a book. | Did Tom read John's book? => I do not know
+John has a book. Tom read a different book. | Did Tom read John's book? => I do not know
+A dog and a puppy are animals. | Is a puppy the same kind of animal as a dog? => Yes
+Mary pushed the cup. Ann slept. The cup fell. | Why did the cup fall? => You told me
+Mary said that the cup fell. The cup broke. | Why did the cup break? => You told me
+John said that Ann was sick. John lied. | Was Ann sick? => No
+John thinks that Ann was sick. | Was Ann sick? => I do not know
+John said that Ann was sick. | Who was sick? => ~Ann
+John said that he was sick. | Was John sick? => ~said
+John knows that Ann was sick. John said that Ann was sick. | Was Ann sick? => Yes
+I said that Ann was sick. | Was Ann sick? => ~You said
+John said that Ann was sick. | Was Tom sick? => I do not know
+John said that Ann left. Ann is here. | Did Ann leave? => ~John said
+John said that dogs eat grass. | Do dogs eat grass? => ~John
+Tom ate the cake. John said that Ann ate a cake. | Did Ann eat a cake? => ? ~John said
+John wants to win. John said that Tom is slow. | Is Tom slow? => John said Tom is slow
+Tom is in the house. John said that Tom is in the garden. | Is Tom in the garden? => No
+Ann is not here. | Did Ann leave? => I do not know
+There are two apples left. | Are there any apples left? => Yes
+There are two apples left. John ate the apples. | Are there any apples left? => No

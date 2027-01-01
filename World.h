@@ -10468,11 +10468,17 @@ struct World {
     if (Arity(p) != 2) { return false; }
     q.y = Arg(p, 2);
     if (NodeOf(h) != CORE(than)) { q.adj = Arg(p, 1); q.same = NodeOf(h) == CORE(equalling) && BranchNodeOf(q.adj) == CORE(adjective); return q.same; }
-    uint32_t m = Arg(p, 1);
+    uint32_t m = AsOne(Arg(p, 1));
     if (IsApp(m, 1) && HeadIs(Head(m), "COMPARATIVE")) { q.some = Context::Quantity(Arg(m, 1), q.by); m = Head(m); }  //two years older; much older
     if (!HeadIs(m, "COMPARATIVE")) { return false; }
     q.adj = Arg(m, 1);
     return true;
+  }
+  //More patient, most patient: said with a word of its own, as older is; milk, of more milk, isn't
+  static uint32_t AsOne(uint32_t m) {
+    if (!IsApp(m, 1) || !IsApp(Head(m), 1) || NodeOf(Arg(Head(m), 1)) != CORE(many) || !(HeadIs(Head(m), "COMPARATIVE") || HeadIs(Head(m), "SUPERLATIVE"))) { return m; }
+    const uint32_t a = Arg(m, 1), n = T(a).k == TK::Sym ? NodeOf(a) : 0;
+    return T(a).k != TK::Sym || RefId(a) || (n && !IsAdjective(n) && tree.nodes[n].props.contains("mass")) ? m : MkApp(Head(Head(m)), {a});
   }
   //The line adj is on, and whether it's less of it (young)
   static std::string LineOf(uint32_t adj, bool& low) {
@@ -10652,7 +10658,7 @@ struct World {
     const auto wh = [&](uint32_t x) { const uint32_t h = NodeOf(IsApp(x, 1) ? Head(x) : x); return h && (h == CORE(who) || h == CORE(which) || h == CORE(what)); };
     const uint32_t who = wh(Arg(c, 1)) ? Arg(c, 1) : wh(Arg(c, 2)) ? Arg(c, 2) : 0;
     if (!who) { return 0; }
-    const uint32_t most = who == Arg(c, 1) ? Arg(c, 2) : Arg(c, 1);
+    const uint32_t most = AsOne(who == Arg(c, 1) ? Arg(c, 2) : Arg(c, 1));
     uint32_t noun = 0, adj = 0;
     bool two = HeadIs(most, "COMPARATIVE") && IsApp(most, 1), low = false;  //which is bigger?
     if (two) { adj = Arg(most, 1); } else if (!Superlative(most, adj, noun)) { return 0; }
@@ -11860,6 +11866,8 @@ struct World {
       ReplyOr(t, r);
       return true;
     }
+    if (const uint32_t r = TheirWordQ(t)) { replies.push_back({t, r}); for (uint32_t g : std::exchange(gains, {})) { replies.push_back({t, g}); } return true; }  //was she sick? John said so (WHOSE WORD IT IS)
+    if (Reply(t, EverydayQ(t))) { return true; }
     if (Reply(t, WhereBefore(t)) || Reply(t, TellsQ(t, true))) { return true; }  //did he do anything? does he know that? (WHAT ONE SAYS OF ANOTHER)
     if (Reply(t, SenseQ(t))) { return true; }  //does his hand hurt? how did the lemon taste? (SENSATIONS)
     if (uint32_t who = FeelQ(t)) {  //how did the first pig feel? (EMOTIONS)
@@ -12338,6 +12346,7 @@ struct World {
   int OneOf(uint32_t x, const Np& p) const {
     if (x >= ents.size()) { return 0; }
     if (IsIn(x, p.but)) { return -1; }
+    if (SuchAs(x, p)) { return !p.like || HasTrait(ents[x].Traits(), p.like); }
     if (p.id) { return x == p.id || ents[x].in == p.id || IsIn(x, ents[p.id].Members()) ? 1 : 0; }
     if (p.person && !(ents[x].name || Animate(ents[x]))) { return 0; }
     if (p.noun) {
@@ -12426,6 +12435,16 @@ struct World {
     }
     while (s.args.size() > 1 && IsBlank(s.args.back())) { s.args.pop_back(); }  //lost: what isn't said
     if (s.args.size() == 2 && s.verb == CORE(being) && IsBlank(s.args[0]) && RefId(s.args[1])) { s.args.erase(s.args.begin()); }  //is John here? here(being(_, John))
+    if (s.verb == CORE(being) && s.args.size() == 2 && NodeOf(s.args[1]) && IsAdverb(NodeOf(s.args[1]))) { s.mods.push_back(NodeOf(s.args[1])); s.args.pop_back(); }  //is John here? being(John, here)
+    std::vector<std::pair<uint32_t, uint32_t>> lasting;
+    const auto apart = [&](uint32_t& x) {  //see Tom for a long time, speak to Ann for a minute: doing it for so long, not them for so long
+      if (!IsApp(x, 2) || !NodeOf(Head(x)) || !IsPreposition(NodeOf(Head(x))) || !tree.Flag(NodeOf(Head(x)), "duration")) { return; }
+      lasting.push_back({NodeOf(Head(x)), Arg(x, 2)});
+      x = Arg(x, 1);
+    };
+    for (uint32_t& x : s.args) { apart(x); }
+    for (auto& [p, x] : s.pps) { apart(x); }
+    s.pps.insert(s.pps.end(), lasting.begin(), lasting.end());
     for (size_t i = 0; i < s.mods.size(); i++) {  //lives far from Ann: far(x), from y
       if (!Verbed(s.mods[i]) || !tree.PropOf(s.mods[i], "asks")) { continue; }
       for (auto& [p, y] : s.pps) { if (p == CORE(from)) { p = s.mods[i]; s.mods.erase(s.mods.begin() + i); return o; } }
@@ -12510,7 +12529,7 @@ struct World {
       const uint32_t of = NodeOf(quality ? Arg(x, 1) : x);
       const Prop* l = Verbed(v) ? tree.PropOf(v, "lasts") : nullptr;
       const Prop* s = of ? tree.PropOf(of, "span") : nullptr;
-      if (quality && of == CORE(time_thing)) {
+      if (quality && (of == CORE(time_thing) || (of && tree.Name(of) == tree.Name(CORE(time_thing))))) {
         const double usual = l && l->range ? l->typ : 60000, at = std::max(WELL_PAST * usual, 60000.0);  //ms
         if (tree.Flag(NodeOf(Head(x)), "high")) { lo = at; hi = INFINITY; return true; }
         if (tree.Flag(NodeOf(Head(x)), "low")) { lo = 0; hi = at; return true; }
@@ -12534,7 +12553,7 @@ struct World {
       Flatten(Arg(Arg(is, 1), 1), g);
       if (!Verbed(g.verb) || g.neg || !Verbed(c.verb) || !tree.Is(c.verb, g.verb)) { continue; }
       bool fits = true;
-      for (size_t i = 0; i < g.args.size(); i++) { fits &= IsBlank(g.args[i]) || (i < c.args.size() && (Arged(g.args[i], c.args[i]) == 1 || Part1(c.args[i], g.args[i]))); }
+      for (size_t i = 0; i < g.args.size(); i++) { fits &= IsBlank(g.args[i]) || (i < c.args.size() && (Arged(g.args[i], c.args[i]) == 1 || Part1(c.args[i], g.args[i]) || AnyOfKind(g.args[i], c.args[i]))); }
       if (fits) { return true; }
     }
     return false;
@@ -12569,6 +12588,10 @@ struct World {
       for (size_t i = b.s.args.size(); i < n; i++) { if (b.any || b.happens) { break; } }
       if (Extras(b.s, a.s) != 1) { return 0; }
       return opposite ? sign : -sign;
+    }
+    if (Against(a.s.verb, b.s.verb) && n + b.s.args.size() == 3 && Arged(a.s.args[0], b.s.args[0]) == 1) {  //stayed in the house: did not leave it
+      const uint32_t at = n == 2 ? a.s.args[1] : b.s.args[1];
+      for (const auto& [p, y] : n == 2 ? b.s.pps : a.s.pps) { if ((p == CORE(in_place) || p == CORE(at)) && Arged(at, y) == 1) { return -sign; } }
     }
     if (Against(a.s.verb, b.s.verb) && n == b.s.args.size()) {  //stayed: did not leave
       for (size_t i = 0; i < n; i++) { if (Arged(a.s.args[i], b.s.args[i]) != 1) { return 0; } }
@@ -12664,7 +12687,11 @@ struct World {
     if (!HeadIs(t, "QUESTION") || Arity(t) != 1 || (!early && HasWh(t))) { return 0; }
     uint32_t raw = Arg(t, 1);
     bool turned = false;
-    if (IsApp(raw, 1) && !Tense(raw) && Tense(Arg(raw, 1)) && NodeOf(Head(raw)) && NodeOf(Head(raw)) != CORE(not_)) { raw = MkApp(Head(Arg(raw, 1)), {MkApp(Head(raw), {Arg(Arg(raw, 1), 1)})}); turned = true; }  //here(PRESENT(x))
+    if (IsApp(raw, 1) && !Tense(raw) && Tense(Arg(raw, 1)) && NodeOf(Head(raw)) && NodeOf(Head(raw)) != CORE(not_)) { raw = Righted(MkApp(Head(Arg(raw, 1)), {MkApp(Head(raw), {Arg(Arg(raw, 1), 1)})})); turned = true; }  //here(PRESENT(x))
+    if (const uint32_t x = Tense(raw) && IsApp(raw, 1) && IsApp(Arg(raw, 1), 1) && NodeOf(Head(Arg(raw, 1))) == CORE(existing) ? Arg(Arg(raw, 1), 1) : 0; x && (IsName(x) || (IsApp(x, 1) && NodeOf(Head(x)) == CORE(the)))) {  //is the book there?: where that is, not whether there is one
+      raw = MkApp(Head(raw), {MkApp(W(CORE(there)), {MkApp(W(CORE(being)), {x, MkTag("_")})})});
+      turned = true;
+    }
     const uint32_t c0 = Untensed(raw), v = HeadNode(c0);
     if (!HeadIs(raw, "PRESENT") && !HeadIs(raw, "PAST")) { return 0; }
     if (early) {
@@ -12697,6 +12724,8 @@ struct World {
     if (!r && HeadIs(pos, "PRESENT") && IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) && NotOfThem(RefId(Arg(c, 1)), Arg(c, 2), by)) { r = -1; }
     if (!r && HeadIs(pos, "PRESENT") && ThereNone(raw)) { r = -1; }
     if (!r && Yet(pos)) { r = -1; }
+    if (!r && ElsewhereNow(pos)) { r = -1; }
+    if (Shape s; !r && IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) && HeadIs(Arg(c, 1), "GERUND")) { Flatten(Arg(Arg(c, 1), 1), s); r = DoneLike(s, Arg(c, 2)); }  //is it bad to hit Ann? it is to hit people
     if (!r) { r = InOnePlace(pos); }
     if (!r) { r = Ranked(pos); }
     if (!r) { r = ByIf(pos); }
@@ -12728,9 +12757,12 @@ struct World {
       if (IsApp(in, 1) && NodeOf(Head(in)) == CORE(same)) { noun = Arg(in, 1); who = Arg(c, 3 - i); }
     }
     if (!noun) { return 0; }
-    std::vector<uint32_t> ids;
-    if (IsApp(who) && NodeOf(Head(who)) == CORE(and_)) { for (int i = 1; i <= Arity(who); i++) { AddNew(ids, RefId(AsMet(Arg(who, i)))); } }
-    else if (const uint32_t g = RefId(AsMet(who))) { ids = ents[g].Members(); }
+    uint32_t group = 0;
+    std::vector<uint32_t> ids = Each(who, group);
+    if (group && v == CORE(being)) {  //the two cups are red: each is
+      const uint32_t of = NodeOf(noun) ? NodeOf(noun) : NodeOf(BareNoun1(noun));
+      for (uint32_t q : Qualities(group)) { if (NodeOf(q) && Valued(NodeOf(q), of)) { return SayYes(raw); } }
+    }
     if (ids.size() < 2 || IsIn(0u, ids)) { return 0; }
     std::vector<std::vector<uint32_t>> has;
     for (uint32_t id : ids) {
@@ -12782,7 +12814,10 @@ struct World {
       return out;
     };
     const auto p = at(x), q = at(y);
-    return std::ranges::any_of(p, [&](const auto& u) { return (u.first == CORE(here) || u.first == CORE(in_place) || u.first == CORE(at)) && IsIn(u, q); });
+    if (std::ranges::any_of(p, [&](const auto& u) { return (u.first == CORE(here) || u.first == CORE(in_place) || u.first == CORE(at)) && IsIn(u, q); })) { return 1; }
+    const auto place = [&](uint32_t id) { const uint32_t at = PlaceNow(id); return !at ? 0 : RefId(at) ? RefId(at) : IsApp(at, 1) ? RefId(Arg(at, 1)) : 0; };
+    const uint32_t xp = Animate(ents[x]) && Animate(ents[y]) ? place(x) : 0, yp = xp ? place(y) : 0;
+    return yp && xp != yp && !p.empty() && !q.empty() && !Within(xp, yp) && !Within(yp, xp) ? -1 : 0;  //one in the house, one in the garden
   }
   //Is John taller than Tom? He is tall, or very; Tom isn't, or is short: how each was said to be, when nothing measures them. 1, -1, 0
   int Ranked(uint32_t pos) const {
@@ -12889,6 +12924,401 @@ struct World {
     std::vector<bool> said(ents.size(), true);
     return at.size() < 2 ? 0 : MkApp(W(CORE(in_place)), {Speakable(Ref(at[at.size() - 2]), said)});
   }
+  /******************** EVERYDAY STEPS ***********************/
+  /* From what was told to what's asked, where the two are put apart: all the bread was eaten (is there any left?), he lived for ninety years (how
+     old was he when he died?), it is bad to hit people and he hit Ann (did he do something bad?), she sang better (who sang best?). Worked out when
+     asked; what a word brings is the dictionary's (removes, ages, each), never the word's name */
+  //be(_, John) as being(John, _): is John here?
+  static uint32_t Righted(uint32_t t) {
+    if (!IsApp(t)) { return t; }
+    if (IsApp(t, 2) && NodeOf(Head(t)) == CORE(being) && IsBlank(Arg(t, 1)) && !IsBlank(Arg(t, 2))) { return MkApp(Head(t), {Arg(t, 2), Arg(t, 1)}); }
+    std::vector<uint32_t> a;
+    for (int i = 1; i <= Arity(t); i++) { a.push_back(Righted(Arg(t, i))); }
+    return MkApp(Head(t), a);
+  }
+  //The ones a noun phrase is of: the cup and the book, the two dogs, the cups (each met). group: what they are together, 0 none
+  std::vector<uint32_t> Each(uint32_t who, uint32_t& group) {
+    std::vector<uint32_t> ids;
+    group = 0;
+    if (IsApp(who) && NodeOf(Head(who)) == CORE(and_)) { for (int i = 1; i <= Arity(who); i++) { AddNew(ids, RefId(AsMet(Arg(who, i)))); } return ids; }
+    const size_t had = ents.size();
+    group = RefId(AsMet(who));
+    if (group >= had) { group = 0; }  //none met as one
+    if (group) {
+      ids = ents[group].Members();
+      for (const Entity& e : ents) { if (e.in == group) { AddNew(ids, e.id); } }
+      if (ids.size() > 1) { return ids; }
+    }
+    const uint32_t in = IsApp(who, 1) && NodeOf(Head(who)) == CORE(the) ? Arg(who, 1) : 0;
+    if (!IsApp(in, 1) || !HeadIs(in, "PLURAL")) { return ids; }
+    ids.clear();
+    for (uint32_t id : OnesLike(Arg(in, 1))) { if (!ents[id].plural && id < had) { AddNew(ids, id); } }
+    return ids;
+  }
+  //Is y one of kind k, said of all of them (people, snakes)?
+  bool AnyOfKind(uint32_t k, uint32_t y) const {
+    uint32_t n = 0;
+    if (const uint32_t id = RefId(k)) {
+      const Entity& e = ents[id];
+      if (!e.plural || e.count || !e.Members().empty() || !HeadIs(e.head, "PLURAL") || !e.Traits().empty() || e.det) { return false; }
+      n = e.Kind();
+    } else if (HeadIs(k, "PLURAL")) { n = NodeOf(Arg(k, 1)); } else if (T(k).k == TK::Sym) { n = NodeOf(k); }
+    if (!n || !IsNoun(n)) { return false; }
+    if (tree.Flag(n, "each")) { n = tree.nodes[n].parent; }  //people: each a person
+    const uint32_t x = RefId(y), m = x ? KindFor(x) : NodeOf(KindWord(Core(y)));
+    return m && tree.Is(m, n);
+  }
+  //Is the only one fact f puts there, by what it is as well: the story is a book on the table, Tom was a man at the party
+  bool SuchAs(uint32_t x, const Np& p) const {
+    return p.at && p.noun && std::ranges::any_of(facts, [&](const Fact& f) {
+      bool n = false;
+      const uint32_t c = f.generic || !f.sure.Believed() || (!HeadIs(f.term, "PRESENT") && !HeadIs(f.term, "PAST")) ? 0 : Untensed(f.term, n);
+      const uint32_t y = IsApp(c, 2) && !n && NodeOf(Head(c)) == CORE(being) && RefId(Arg(c, 1)) == x ? Arg(c, 2) : 0;
+      if (!y || !IsApp(y, 2) || NodeOf(Head(y)) != NodeOf(Head(p.at)) || Arg(y, 2) != Arg(p.at, 1)) { return false; }
+      const uint32_t z = RefId(Arg(y, 1)), k = Describe(Named1(p.noun)).kind;
+      return z ? FitsNoun(z, p.noun) : k && NodeOf(KindWord(Arg(y, 1))) && tree.Is(NodeOf(KindWord(Arg(y, 1))), k);
+    });
+  }
+  /* Is a dog the same kind of animal as a cat? Two kinds, neither one of the other: no */
+  uint32_t SameKindQ(uint32_t raw) {
+    const uint32_t c = Untensed(raw), p = IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) && IsApp(Arg(c, 2), 1) ? Arg(Arg(c, 2), 1) : 0;
+    if (!IsApp(p, 2) || NodeOf(Head(p)) != CORE(equalling) || !IsApp(Arg(p, 1), 1) || NodeOf(Head(Arg(p, 1))) != CORE(same)) { return 0; }
+    const uint32_t a = KindMeant(Arg(c, 1)), b = KindMeant(Arg(p, 2)), n = NodeOf(Arg(Arg(p, 1), 1));
+    if (!a || !b || !n || !tree.Is(a, n) || !tree.Is(b, n)) { return 0; }
+    return YesOrNo(tree.Is(a, b) || tree.Is(b, a), false, raw);
+  }
+  static bool SameWord1(uint32_t a, uint32_t b) {
+    if (NodeOf(a) || NodeOf(b)) { return NodeOf(a) == NodeOf(b); }
+    std::string x = T(a).k == TK::Sym ? Name(a) : "", y = T(b).k == TK::Sym ? Name(b) : "";
+    Unstar(x);
+    Unstar(y);
+    return !x.empty() && x == y;
+  }
+  //How many kinds of zorps are there? There are two kinds of zorps
+  uint32_t KindsQ(uint32_t raw) {
+    uint32_t of = 0;
+    const auto find = [&](auto&& me, uint32_t t) -> void {
+      if (!IsApp(t)) { return; }
+      if (IsApp(t, 2) && NodeOf(Head(t)) == CORE(of) && Counting(Arg(t, 1)) && NodeOf(BareNoun1(Arg(t, 1))) == CORE(kind)) { of = t; }
+      for (int i = 1; i <= Arity(t); i++) { me(me, Arg(t, i)); }
+    };
+    find(find, raw);
+    if (!of) { return 0; }
+    uint32_t out = 0;
+    const auto told = [&](auto&& me, uint32_t t) -> void {
+      if (!IsApp(t)) { return; }
+      if (IsApp(t, 2) && NodeOf(Head(t)) == CORE(of)) {
+        const uint32_t k = RefId(Arg(t, 1)), y = IsApp(Arg(t, 2), 2) ? Arg(Arg(t, 2), 1) : Arg(t, 2);
+        const uint32_t of1 = RefId(y) ? ents[RefId(y)].head : y;
+        if (k && ents[k].Kind() == CORE(kind) && ents[k].count && SameWord1(BareNoun1(of1), BareNoun1(Arg(of, 2)))) { out = MkApp(Head(of), {MkApp(MkTag(std::to_string(ents[k].count)), {Arg(Arg(of, 1), 1)}), Arg(of, 2)}); }
+      }
+      for (int i = 1; i <= Arity(t); i++) { me(me, Arg(t, i)); }
+    };
+    for (const Fact& f : facts) { if (f.Heard() && f.sure.Believed()) { told(told, f.term); } }
+    return out;
+  }
+  /* Are there any left? None, when all of them went, were eaten or died, or all there was of a mass; some, when only so many of them did, or so many
+     are still there by what was told (AMOUNTS). 1, -1, 0 not known, GONE: the only one met is gone, and there may be others */
+  static constexpr int GONE = 2;
+  int AnyLeft(uint32_t noun) const {
+    const Among1 g = Counted(noun);
+    int out = 0;
+    for (const Fact& f : facts) {
+      if (f.generic || f.hedge > 0 || !f.sure.Believed() || Ahead(f.term) || Unsure1(f.term)) { continue; }
+      bool neg = false, near = false;
+      const uint32_t ev = Event(f.term, neg, near), c = VerbClause(ev), v = c ? NodeOf(Head(c)) : 0;
+      if (neg || near || !v || v >= tree.nodes.size()) { continue; }
+      const Prop* ends = tree.PropOf(v, "removes");
+      const bool gone = v == CORE(leaving) || (Goes(v) && (v == CORE(going) ? !Named(ev, "into") : Named(ev, "away") || Named(ev, "out")));
+      const uint32_t y = (ends && ends->Has("subject")) || gone ? Arg(c, 1) : ends && Arity(c) >= 2 ? Arg(c, 2) : 0;
+      if (!y) {
+        if ((tree.Flag(v, "adds") || tree.Flag(v, "gains")) && Arity(c) >= 2 && (IsIn(RefId(Arg(c, 2)), g.ids) || SameWord1(BareNoun1(Arg(c, 2)), BareNoun1(noun)))) { out = 0; }  //more was bought since
+        continue;
+      }
+      const Np p = NpOf(y);
+      if (!p.id || !IsIn(p.id, g.ids)) { continue; }
+      const Entity& e = ents[p.id];
+      const int all = std::max(e.count, (int)e.Members().size());
+      const bool mass = !e.plural && e.Kind() && tree.nodes[e.Kind()].props.contains("mass"), the = NodeOf(e.det) == CORE(the);
+      if (p.q == 'a') { out = p.but.empty() ? -1 : 1; }
+      else if (p.q == '1' && the && (mass || e.plural) && !e.in) { out = -1; }
+      else if (p.q == '1' && the && g.ids.size() == 1) { out = GONE; }
+      else if (p.q == 'n' && all) { out = p.n < all ? 1 : -1; }
+      else if (p.q == 'm') { out = 1; }
+    }
+    if (out) { return out; }
+    const Level l = LevelOf(g);
+    const bool so = std::ranges::any_of(g.ids, [&](uint32_t id) { return std::ranges::any_of(ents[id].Traits(), [](uint32_t tr) { return NodeOf(tr) == CORE(remaining); }); });  //there are two left
+    return !l.told || (!l.changed && !so) ? 0 : l.hi <= 0 ? -1 : l.lo > 0 ? 1 : 0;
+  }
+  uint32_t LeftQ(uint32_t raw) {
+    if (!IsApp(raw, 1) || !HeadIs(raw, "PRESENT")) { return 0; }
+    const uint32_t c = Arg(raw, 1);
+    uint32_t x = ThereIs(raw);
+    if (!x && IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) && IsApp(Arg(c, 1), 1) && ThereIs(MkApp(Head(c), {Head(Arg(c, 1)), Arg(Arg(c, 1), 1)}))) { x = Arg(Arg(c, 1), 1); }  //is there milk left in the cup?
+    bool left = false;
+    while (IsApp(x, 1) && !HeadIs(x, "PLURAL")) {
+      const uint32_t h = NodeOf(Head(x));
+      if (h == CORE(remaining)) { left = true; } else if (!h || (h != CORE(a) && NpOf(MkApp(Head(x), {MkTag("_")})).q != 's')) { return 0; }
+      x = Arg(x, 1);
+    }
+    if (!x || RefId(x)) { return 0; }
+    const int is = AnyLeft(x);
+    if (is == GONE) { return DontKnow(); }  //the wolf was killed: is there one?
+    if (!is || (is > 0 && !left)) { return 0; }
+    return is > 0 ? SayYes(raw) : SayNo(MkApp(Head(raw), {MkApp(W(CORE(not_)), {c})}));
+  }
+  /* How old was he when he died? As long as he lived: a doing that ages (the dictionary's ages: living) for so long is being so old, and what it ends
+     with is dying. The other way round too: he died when he was ninety */
+  uint32_t AgedQ(uint32_t t) {
+    const bool how = IsApp(t, 1) && NodeOf(Head(t)) == CORE(how_long);
+    const uint32_t q = IsApp(t) && Arity(t) ? Arg(t, 1) : 0, raw = IsApp(q, 1) && HeadIs(q, "QUESTION") ? Arg(q, 1) : 0, c = IsApp(raw, 1) && HeadIs(raw, "PAST") ? Untensed(raw) : 0;
+    if (!c) { return 0; }
+    const auto dies = [&](uint32_t x) { const uint32_t d = VerbClause(Untensed(x)); const Prop* p = d ? tree.PropOf(HeadNode(d), "removes") : nullptr; return p && p->Has("subject"); };
+    const auto ages = [&](uint32_t v) { return v && v < tree.nodes.size() && tree.Flag(v, "ages"); };
+    std::vector<bool> said(ents.size(), true);
+    if (how && IsApp(c, 1) && ages(NodeOf(Head(c)))) {
+      const uint32_t x = RefId(AsMet(Arg(c, 1)));
+      int died = -1;
+      for (const Fact& f : facts) { if (!f.generic && f.Heard() && f.sure.Believed() && dies(f.term) && Agent(VerbClause(Untensed(f.term))) == x) { died = f.when; } }
+      for (const Fact& f : facts) {
+        const uint32_t d = x && died >= 0 && f.Heard() && f.sure.Believed() && HeadIs(f.term, "PAST") && std::abs(f.when - died) <= 1 ? Untensed(f.term) : 0;
+        Comparison m;
+        if (!IsApp(d, 2) || NodeOf(Head(d)) != CORE(being) || RefId(Arg(d, 1)) != x || !IsApp(Arg(d, 2), 1) || !Compares(Arg(d, 2), m) || ScaleOf(NodeOf(m.adj)) != "age") { continue; }
+        return Speakable(MkApp(Head(raw), {MkApp(W(CORE(for_)), {MkApp(Head(c), {Ref(x)}), Arg(Arg(d, 2), 1)})}), said);
+      }
+      return 0;
+    }
+    const uint32_t old = IsApp(t, 2) && IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) && IsApp(Arg(c, 2), 1) && NodeOf(Head(Arg(c, 2))) == CORE(how) ? Arg(Arg(c, 2), 1) : 0;
+    if (!old || ScaleOf(NodeOf(old)) != "age" || !dies(Arg(t, 2))) { return 0; }
+    const uint32_t x = RefId(AsMet(Arg(c, 1)));
+    for (const Fact& f : facts) {
+      Shape s;
+      if (!x || f.generic || !f.Heard() || !f.sure.Believed() || !HeadIs(f.term, "PAST")) { continue; }
+      Flatten(f.term, s);
+      if (s.neg || !ages(s.verb) || s.args.size() != 1 || s.pps.size() != 1 || !s.mods.empty() || RefId(s.args[0]) != x) { continue; }  //lived in the house for ten years: not all his life
+      for (const auto& [p, y] : s.pps) { if (Amount v; p < tree.nodes.size() && tree.Flag(p, "duration") && Context::Quantity(y, v)) { return Speakable(MkApp(Head(raw), {MkApp(Head(c), {Ref(x), MkApp(old, {y})})}), said); } }
+    }
+    return 0;
+  }
+  /* Did Tom read John's book? John has none told of: the one he did the same with. Tom read a different one: probably not that one */
+  uint32_t TheirsQ(uint32_t raw) {
+    uint32_t p = 0;
+    const auto find = [&](auto&& me, uint32_t t) -> void { if (!IsApp(t)) { return; } if (HeadIs(t, "POSSESSIVE") && Arity(t) == 2 && IsName(Arg(t, 1))) { p = t; } for (int i = 1; i <= Arity(t); i++) { me(me, Arg(t, i)); } };
+    find(find, raw);
+    const uint32_t v = p ? HeadNode(VerbClause(Untensed(raw)) ? VerbClause(Untensed(raw)) : raw) : 0, x = v ? RefId(AsMet(Arg(p, 1))) : 0;
+    if (!x || StateVerb(v) || HasWh(raw) || std::ranges::any_of(ents, [&](const Entity& e) { return e.id >= FIRST_THING && OwnerNow(e.id) == x && FitsNoun(e.id, Arg(p, 2)); })) { return 0; }
+    bool neg = false;
+    const uint32_t asks = Positive(raw, neg), who = Agent(VerbClause(Untensed(AsMet(Swapped(asks, p, MkTag("_"))))));
+    if (!who || who == x) { return 0; }
+    uint32_t his = 0, other = 0;
+    for (const Fact& f : facts) {
+      Shape s;
+      if (f.generic || !f.Heard() || !f.sure.Believed() || Name(Head(f.term)) != Name(Head(asks))) { continue; }
+      Flatten(f.term, s);
+      if (s.neg || s.verb != v || s.args.empty()) { continue; }
+      const uint32_t by = RefId(s.args[0]);
+      uint32_t z = 0;
+      for (size_t i = 1; i < s.args.size(); i++) { if (RefId(s.args[i]) && FitsNoun(RefId(s.args[i]), Arg(p, 2))) { z = RefId(s.args[i]); } }
+      for (const auto& [pr, y] : s.pps) { if (RefId(y) && FitsNoun(RefId(y), Arg(p, 2))) { z = RefId(y); } }
+      if (z && by == x) { his = z; }
+      if (z && by == who) { other = z; }
+    }
+    if (!his || !other) { return 0; }
+    std::vector<bool> said(ents.size(), true);
+    const uint32_t t = Speakable(AsMet(Swapped(asks, p, Ref(his))), said);
+    if (his == other) { return YesOrNo(true, neg, t); }
+    const Entity& e = ents[other];
+    const bool apart = (NodeOf(e.det) && tree.Flag(NodeOf(e.det), "otherthan")) || std::ranges::any_of(e.Traits(), [](uint32_t tr) { return NodeOf(tr) && tree.Flag(NodeOf(tr), "otherthan"); });
+    return apart && !neg ? SayNo(Probably(Negated(asks))) : 0;
+  }
+  //How something was done, beside how another did it: sang better (than Mary), ran fast
+  struct Way1 { uint32_t verb = 0, who = 0, adj = 0, than = 0; bool more = false, most = false, neg = false; };
+  static bool WayOf(uint32_t t, Way1& w) {
+    const auto how = [&](uint32_t h) {
+      if (IsApp(h, 1) && IsApp(Head(h), 1) && NodeOf(Arg(Head(h), 1)) == CORE(many)) { h = MkApp(Head(Head(h)), {Arg(h, 1)}); }  //more carefully
+      const bool more = HeadIs(h, "COMPARATIVE"), most = HeadIs(h, "SUPERLATIVE");
+      if ((!more && !most) || Arity(h) != 1) { return false; }
+      w.more = more, w.most = most, w.adj = Arg(h, 1);
+      return true;
+    };
+    while (IsApp(t)) {
+      if (IsApp(t, 2) && NodeOf(Head(t)) == CORE(than) && (IsClause(Arg(t, 1)) || HeadIs(Arg(t, 1), "QUESTION"))) { w.than = Arg(t, 2); t = Arg(t, 1); continue; }
+      if (IsVerb(Head(t))) {
+        w.verb = NodeOf(Head(t)) ? NodeOf(Head(t)) : Head(t);
+        w.who = Arity(t) ? Arg(t, 1) : 0;
+        for (int i = 2; i <= Arity(t); i++) { how(Arg(t, i)); }
+        return w.verb && w.who && NodeOf(Head(t)) != CORE(being);
+      }
+      if (!IsApp(t, 1)) { return false; }
+      if (NodeOf(Head(t)) == CORE(not_)) { w.neg = !w.neg; } else if (!how(Head(t)) && !IsTagSym(Head(t)) && Name(Head(t)) != "QUESTION") { w.adj = Head(t); }
+      t = Arg(t, 1);
+    }
+    return false;
+  }
+  //Who sang best? did Ann sing better than Mary? Better than no one said is than whoever was told to do it last
+  uint32_t WayQ(uint32_t t) {
+    Way1 q;
+    if (!(HeadIs(t, "QUESTION") || (IsApp(t, 2) && IsApp(Arg(t, 1)) && HeadIs(Arg(t, 1), "QUESTION"))) || !WayOf(t, q) || (!q.more && !q.most) || q.neg) { return 0; }
+    const bool who = NodeOf(q.who) == CORE(who) || (IsApp(q.who, 1) && NodeOf(Head(q.who)) == CORE(which));
+    if (!who && (q.most || !q.than || HasWh(t))) { return 0; }
+    bool low = false;
+    const std::string key = LineOf(q.adj, low);
+    order::Line l;
+    std::vector<uint32_t> did;  //who did it, in the order told
+    for (const Fact* f : Events()) {
+      Way1 w;
+      bool less = false;
+      if (!f->Heard() || Unsure1(f->term) || !WayOf(f->term, w) || w.neg || w.verb != q.verb || !RefId(w.who)) { continue; }
+      if (w.more && LineOf(w.adj, less) == key) {
+        uint32_t y = w.than ? (RefId(w.than) ? w.than : 0) : 0;
+        for (size_t i = did.size(); i-- > 0 && !w.than && !y;) { if (did[i] != w.who) { y = did[i]; } }
+        if (y) { less ? l.More(w.who, y, f->term) : l.More(y, w.who, f->term); AddNew(did, y); }
+      }
+      std::erase(did, w.who);
+      did.push_back(w.who);
+    }
+    std::vector<bool> said(ents.size(), true);
+    if (!who) {
+      const uint32_t x = AsMet(q.who), y = AsMet(q.than);
+      const order::Span s = l.Between(y, x);
+      const bool more = low ? s.Less() : s.More(), less = low ? s.More() : s.Less();
+      if (!more && !less) { return 0; }
+      uint32_t as = t;
+      if (HeadIs(Arg(t, 1), "QUESTION")) { as = MkApp(Head(t), {Arg(Arg(t, 1), 1), Arg(t, 2)}); } else { as = Arg(t, 1); }
+      return more ? SayYes(as) : SayNo(MkApp(W(CORE(not_)), {as}));
+    }
+    if (did.size() < 2 || (q.more && did.size() != 2 && !q.than)) { return 0; }
+    for (uint32_t x : did) { if (std::ranges::all_of(did, [&](uint32_t y) { return y == x || Beyond(l, x, y, low); })) { return SayOnes({RefId(x)}); } }
+    return 0;
+  }
+  //John was here, and is at school now: not here
+  bool ElsewhereNow(uint32_t pos) const {
+    const auto here = [&](uint32_t u) { const ToldIn1 a = TakenApart(u); return a.s.verb == CORE(being) && !a.s.neg && a.s.args.size() == 1 && IsIn(CORE(here), a.s.mods) ? RefId(a.s.args[0]) : 0; };
+    const uint32_t x = HeadIs(pos, "PRESENT") ? here(pos) : 0;
+    if (!x) { return false; }
+    int was = -1;
+    for (const Fact& f : facts) {
+      bool n = false;
+      if (f.generic || !f.sure.Believed()) { continue; }
+      if (HeadIs(f.term, "PAST") && here(f.term) == x) { was = f.when; continue; }
+      const uint32_t d = was >= 0 && f.when >= was && HeadIs(f.term, "PRESENT") ? Untensed(f.term, n) : 0;
+      if (IsApp(d, 2) && !n && NodeOf(Head(d)) == CORE(being) && RefId(Arg(d, 1)) == x && IsApp(Arg(d, 2), 1) && PlaceOf(Arg(d, 2))) { return true; }
+    }
+    return false;
+  }
+  //What was told besides one clause at a time: early, before what would take it for something else
+  uint32_t EverydayQ(uint32_t t) {
+    if (const uint32_t r = AgedQ(t)) { return r; }
+    if (const uint32_t r = WayQ(t)) { return r; }
+    if (!HeadIs(t, "QUESTION") || Arity(t) != 1) { return 0; }
+    const uint32_t raw = Arg(t, 1);
+    if (const uint32_t r = KindsQ(raw)) { return r; }
+    if (HasWh(t)) { return 0; }
+    if (const uint32_t r = SameKindQ(raw)) { return r; }
+    if (const uint32_t r = LeftQ(raw)) { return r; }
+    return TheirsQ(raw);
+  }
+
+  /******************** WHOSE WORD IT IS ***********************/
+  /* What someone in what was told said is their word, and no more: was Ann sick? John said that Ann was sick. It's so, flatly, when whoever talks to it
+     said it themselves, or it's known of kinds (the dictionary, a page: what no source has a reason to say otherwise of). Who said so is
+     named, those who said otherwise too, and what they'd have to gain by it, when they want something of what they spoke of: he wants to sell the
+     car. What was told otherwise stands over anyone's word, and one it was told of who did a thing that's only done once (broke it, ate it) leaves
+     no one else to have */
+  struct Word1 { uint32_t who = 0, claim = 0, f = 0; bool neg = false; };
+  std::vector<Word1> WordsOf(uint32_t pos) const {
+    std::vector<Word1> out;
+    for (const Fact& g : facts) {
+      Word1 w;
+      if (g.generic || !(w.who = Claim(g, w.claim)) || (heardFrom.contains(w.who) && w.who != speaker) || !Tense(w.claim)) { continue; }
+      const uint32_t c = Positive(w.claim, w.neg);
+      if (c != pos && Follows(pos, c, false) != 1) { continue; }
+      w.f = g.term;
+      std::erase_if(out, [&](const Word1& o) { return o.who == w.who; });  //what they said last
+      out.push_back(w);
+    }
+    return out;
+  }
+  //Is it so by more than someone's word: told outright, or known of its kind?
+  bool OwnWord(const Fact& f) const { return f.generic || std::ranges::any_of(f.just, [&](const Just& j) { return heardFrom.contains(j.source) || ents[j.source].reference; }); }
+  //What's told that leaves no one else to have done pos: John broke the cup (did Tom?). 0 none
+  uint32_t DoneBy(uint32_t pos) const {
+    const uint32_t c = Untensed(pos), v = IsApp(c, 2) ? NodeOf(Head(c)) : 0;
+    if (!v || !HeadIs(pos, "PAST") || v >= tree.nodes.size() || !RefId(Arg(c, 1)) || !RefId(Arg(c, 2)) || !(tree.PropOf(v, "removes") || tree.PropOf(v, "leaves"))) { return 0; }
+    for (const Fact& f : facts) {
+      bool n = false;
+      const uint32_t d = f.generic || !f.sure.Believed() || !OwnWord(f) || !HeadIs(f.term, "PAST") ? 0 : Untensed(f.term, n);
+      if (IsApp(d, 2) && !n && NodeOf(Head(d)) == v && Arg(d, 2) == Arg(c, 2) && RefId(Arg(d, 1)) && Arg(d, 1) != Arg(c, 1)) { return f.term; }
+    }
+    return 0;
+  }
+  //What who wants of what they spoke of, as told: what they'd gain by being believed. 0 nothing known
+  uint32_t GainOf(const Word1& w) const {
+    for (const Goal& g : Goals(w.who)) {
+      if (!g.told || g.guessed) { continue; }
+      for (uint32_t id : RefsIn(g.aim)) { if (id != w.who && HasRef(w.claim, id)) { return g.fact; } }
+    }
+    return 0;
+  }
+  //Is who told outright to have lied, when claim was the last they said?
+  bool Lied1(const Word1& w) const {
+    int at = -1;
+    for (const Fact& f : facts) { if (f.term == w.f) { at = f.when; } }
+    return std::ranges::any_of(facts, [&](const Fact& f) {
+      bool n = false;
+      const uint32_t c = f.generic || !f.sure.Believed() || !OwnWord(f) || f.when < at ? 0 : VerbClause(Untensed(f.term, n));
+      return c && !n && NodeOf(Head(c)) == CORE(lying) && Agent(c) == w.who;
+    });
+  }
+  //Told outright to be somewhere else than pos says: in the house, and someone said in the garden. 0 no
+  uint32_t ToldElsewhere(uint32_t pos) const {
+    const uint32_t c = HeadIs(pos, "PRESENT") ? Untensed(pos) : 0, x = IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) ? RefId(Arg(c, 1)) : 0, at = x && IsApp(Arg(c, 2), 1) && PlaceOf(Arg(c, 2)) ? RefId(Arg(Arg(c, 2), 1)) : 0;
+    uint32_t out = 0;
+    for (const Fact& f : facts) {
+      bool n = false;
+      const uint32_t d = !at || f.generic || !f.sure.Believed() || !OwnWord(f) || !HeadIs(f.term, "PRESENT") ? 0 : Untensed(f.term, n);
+      const uint32_t y = IsApp(d, 2) && !n && NodeOf(Head(d)) == CORE(being) && RefId(Arg(d, 1)) == x && IsApp(Arg(d, 2), 1) && PlaceOf(Arg(d, 2)) ? RefId(Arg(Arg(d, 2), 1)) : 0;
+      if (y) { out = y != at && !Within(y, at) && !Within(at, y) ? f.term : 0; }
+    }
+    return out;
+  }
+  uint32_t TheirWordQ(uint32_t t) {
+    if (!HeadIs(t, "QUESTION") || Arity(t) != 1 || HasWh(t) || (!HeadIs(Arg(t, 1), "PAST") && !HeadIs(Arg(t, 1), "PRESENT")) || InKinds(Arg(t, 1))) { return 0; }
+    if (std::ranges::none_of(facts, [&](const Fact& g) { uint32_t c = 0; const uint32_t who = g.generic ? 0 : Claim(g, c); return who && (!heardFrom.contains(who) || who == speaker); })) { return 0; }
+    const uint32_t raw = Arg(t, 1);
+    const auto owns = [&](auto&& me, uint32_t x) -> bool { if (!IsApp(x)) { return false; } if (HeadIs(x, "POSSESSIVE")) { return true; } for (int i = 1; i <= Arity(x); i++) { if (me(me, Arg(x, i))) { return true; } } return false; };
+    if (owns(owns, raw)) { return 0; }  //Mary's house: looked up, it would be hers (Resolve)
+    bool neg = false;
+    const uint32_t pos = Positive(AsMet(raw), neg);
+    const std::vector<Word1> ws = WordsOf(pos);
+    if (ws.empty()) { return 0; }
+    for (const Fact& f : facts) { if (!Claimed(f) && f.term == pos && !f.just.empty()) { return 0; } if (f.term == pos && OwnWord(f)) { return 0; } }
+    std::vector<bool> said(ents.size(), true);
+    for (const Fact& f : facts) {  //John knows that she was: not only said
+      bool n = false;
+      uint32_t c = 0;
+      const uint32_t in = f.generic || !f.Heard() || !OwnWord(f) || Claim(f, c) || !(f.sure.Believed() || f.sure.Doubted()) ? 0 : Entailed(f.term, f.sure.Doubted(), n);
+      if (in && !n && Follows(pos, in, false) == 1) { return 0; }
+    }
+    if (const uint32_t at = ToldElsewhere(pos)) { return neg ? SayYes(Speakable(at, said)) : SayNo(Speakable(at, said)); }
+    if (std::ranges::all_of(ws, [&](const Word1& w) { return Lied1(w); })) { return YesOrNo(ws[0].neg, neg, Speakable(pos, said)); }  //a lie: it wasn't so
+    if (const uint32_t by = DoneBy(pos)) { return neg ? SayYes(Speakable(by, said)) : SayNo(Speakable(by, said)); }
+    std::vector<uint32_t> out;
+    for (bool no : {false, true}) {
+      std::vector<uint32_t> who;
+      uint32_t as = 0, told = 0;
+      for (const Word1& w : ws) { if (w.neg == no) { AddNew(who, Ref(w.who)); as = w.claim; told = w.f; } }
+      if (who.empty()) { continue; }
+      if (who.size() == 1) { out.push_back(Speakable(told, said)); continue; }  //as it was told: John says the dog ran
+      for (uint32_t& w : who) { w = Speakable(w, said); }
+      out.push_back(MkApp(MkTag("PAST"), {MkApp(W(CORE(saying)), {who.size() == 1 ? who[0] : MkApp(W(CORE(and_)), who), Speakable(as, said)})}));
+    }
+    for (const Word1& w : ws) { if (const uint32_t g = GainOf(w)) { gains.push_back(Speakable(g, said)); } }
+    return out.size() == 1 ? out[0] : MkApp(W(CORE(and_)), out);
+  }
+  std::vector<uint32_t> gains;  //what those just named want, said after: John wants to sell the car
+
   //What's asked, when nothing else answers it
   uint32_t FromTold(uint32_t t) {
     if (!HeadIs(t, "QUESTION") || Arity(t) != 1) { return 0; }
@@ -13050,6 +13480,12 @@ struct World {
     const uint32_t w = Why(MkApp(Head(raw), {Arg(c, 3)}));
     return IsApp(w, 2) && NodeOf(Head(w)) == CORE(because) ? Arg(w, 2) : 0;
   }
+  //Is clause d a doing done to x: moving it, or anything that isn't seeing it, knowing it or speaking of it?
+  static bool ActsOn(uint32_t d, uint32_t x) {
+    const uint32_t v = Verbed(NodeOf(Head(d)));
+    if (!v) { return Arity(d) >= 2 && RefId(Arg(d, 2)) == x; }
+    return tree.Is(v, CORE(moving)) || tree.Is(v, CORE(doing)) || (Arity(d) >= 2 && RefId(Arg(d, 2)) == x && !tree.Flag(v, "witness") && !tree.Flag(v, "factive") && !tree.Is(v, CORE(thinking)) && !tree.Is(v, CORE(saying)) && !tree.Is(v, CORE(wanting)) && !tree.Is(v, CORE(feeling)));
+  }
   //It broke: whoever did something with it just before, what they did; 0 if no one did
   uint32_t JustBefore(uint32_t pos) const {
     const uint32_t c = HeadIs(pos, "PAST") ? Untensed(pos) : 0, x = IsApp(c, 1) && IsVerb(Head(c)) && !StateVerb(NodeOf(Head(c))) ? RefId(Arg(c, 1)) : 0;
@@ -13059,7 +13495,7 @@ struct World {
     if (at >= ev.size() || !at) { return 0; }
     bool n = false;
     const uint32_t d = VerbClause(Untensed(ev[at - 1]->term, n));
-    return d && !n && ev[at - 1]->line == ev[at]->line && HeadIs(ev[at - 1]->term, "PAST") && !Unsure1(ev[at - 1]->term) && !StateVerb(NodeOf(Head(d))) && (tree.Is(NodeOf(Head(d)), CORE(moving)) || tree.Is(NodeOf(Head(d)), CORE(doing))) && Agent(d) != x && HasRef(d, x) ? ev[at - 1]->term : 0;
+    return d && !n && ev[at - 1]->line == ev[at]->line && HeadIs(ev[at - 1]->term, "PAST") && !Unsure1(ev[at - 1]->term) && !StateVerb(NodeOf(Head(d))) && ActsOn(d, x) && Agent(d) != x && HasRef(d, x) ? ev[at - 1]->term : 0;
   }
   //Is John right? By the last he was told to think or say
   uint32_t RightQ(uint32_t raw) {
@@ -14430,6 +14866,7 @@ struct World {
     bool neg = false;
     uint32_t c = Untensed(t, neg);
     if (HeadIs(c, "COMMAND") && Arity(c) == 1) { c = Untensed(Arg(c, 1), neg); }
+    if (const uint32_t d = IsApp(c, 1) ? VerbClause(c) : 0; d && d != c && Arity(d) && !IsBlank(Arg(d, 1)) && NodeName(Arg(d, 1)) != "you" && RefId(Arg(d, 1)) != SELF) { return 0; }  //Ann sang better: of her; Tom is well
     if (Flagged(c, "praise") && IsApp(c) && Arity(c) >= 2 && (IsApp(Arg(c, 1)) || IsName(Arg(c, 1))) && RefId(Arg(c, 1)) != SPEAKER) { return 0; }  //the lion thanked the mouse: told, not said to it
     if (Flagged(c, "praise")) { return neg ? 0 : 1; }  //thank you, well done
     if (!IsApp(c)) { return 0; }

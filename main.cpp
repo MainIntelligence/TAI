@@ -2805,6 +2805,11 @@ int main(int argc, char** argv) {
       for (const std::string& l : tai.Sensations(argv[i + 1])) { std::cout << l << "\n"; }
       return 0;
     }
+    else if (a == "-claims" && i + 1 < argc) {  //-claims "John wants to sell the car. John said that the car is good."
+      tai.Reply(argv[i + 1]);
+      for (const std::string& l : tai.Claims()) { std::cout << l << "\n"; }
+      return 0;
+    }
     else if (a == "-reaching" && i + 2 < argc) {  //-reaching John "John wore gloves. John touched the hot stove."
       tai.Reply(argv[i + 2]);
       for (const std::string& l : tai.Reaching(argv[i + 1])) { std::cout << l << "\n"; }
@@ -3173,6 +3178,7 @@ int main(int argc, char** argv) {
       {"feel", [&]() { RunBodyTests(dir, tai, t, "feel.txt"); }},  //sensations (World.h SENSATIONS)
       {"cause", [&]() { RunBodyTests(dir, tai, t, "cause.txt"); }},  //what reaches a body, injuries (World.h WHAT REACHES THE BODY)
       {"primes", [&]() { RunBodyTests(dir, tai, t, "primes.txt"); }},  //every semantic prime, by what the mind does with it
+      {"everyday", [&]() { RunBodyTests(dir, tai, t, "everyday.txt"); }},  //rules applied, what's left, whose word it is (World.h EVERYDAY STEPS)
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
       {"interrupt", [&]() { RunInterruptTests(tai, t); }},
       {"net", [&]() { RunNetTests(dir, tai, t); }}};

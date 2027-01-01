@@ -543,8 +543,8 @@ reply: John is a former teacher. is John a teacher? was John a teacher? => No, J
 story: John is a former teacher => John is a former teacher.
 reply: Mary is a future teacher. is Mary a teacher? will Mary be a teacher? => No, Mary is not a teacher. Yes, Mary will be a teacher.
 //REPORTS: what someone says is their word for it; an alleged claim with no claimant asks who says it
-reply: John says the dog ran. did the dog run? => Yes, the dog ran.
-reply: John saw an alleged thief. Mary says the thief is a thief. is the thief a thief? => Yes, the thief is a thief.
+reply: John says the dog ran. did the dog run? => John says the dog ran.
+reply: John saw an alleged thief. Mary says the thief is a thief. is the thief a thief? => Mary says the thief is a thief.
 ask: John saw an alleged thief => Who says the thief is a thief?
 //Goals (World.h GOALS): a goal verb (want, try, need) with a clause is its subject's goal; met when it happens after, failed when denied
 goals: a wolf came to a house. the wolf wanted to eat a pig. the wolf could not eat the pig. => The wolf wanted to eat the pig. (failed)
@@ -1379,7 +1379,7 @@ forget: 450 John was in the garden. Mary was in the garden. | who was in the gar
 //Accounts (World.h ACCOUNTS): someone's word for what kinds do is only that
 reply: Mary told me that wolves eat pigs. do wolves eat pigs? how do you know? => Mary said wolves eat pigs. Mary said wolves eat pigs.
 reply: Mary said that wolves are bad. are wolves bad? => Mary said wolves are bad.
-reply: Mary told me that Tom is tall. is Tom tall? how do you know? => Yes, Tom is tall. Mary said Tom is tall.
+reply: Mary told me that Tom is tall. is Tom tall? how do you know? => Mary told you that Tom is tall. Mary said Tom is tall.
 //...a tale's is, once it's over; what's in it is so while it's told
 reply: once upon a time there was a fox. foxes eat hens. do foxes eat hens? => Yes, foxes eat hens.
 reply: once upon a time there was a fox. foxes eat hens. the end. hens eat worms. do foxes eat hens? do hens eat worms? => The story says foxes eat hens. Yes, hens eat worms.

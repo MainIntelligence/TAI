@@ -9421,6 +9421,19 @@ struct Tai {
     }
     return out;
   }
+  /* Who said what, as told, each only their word (World.h WHOSE WORD IT IS), with what they want of what they spoke of:
+     "John said the car is good. (John wants to sell the car.)" */
+  std::vector<std::string> Claims() {
+    std::vector<std::string> out;
+    for (const Fact& f : world.facts) {
+      World::Word1 w;
+      if (f.generic || world.Old(f.term) || !(w.who = world.Claim(f, w.claim))) { continue; }
+      std::vector<bool> said(world.ents.size(), true);
+      const uint32_t gain = world.GainOf(w);
+      out.push_back(SayTerm(world.Speakable(f.term, said)) + (gain ? " (" + SayTerm(world.Speakable(gain, said)) + ")" : ""));
+    }
+    return out;
+  }
   /* What would hurt who or bring something on them, how much of it gets there (0..1) and what's in between that it goes by (World.h WHAT REACHES
      THE BODY): sick 0..0.4, ray, the suit: lead stops most rays */
   std::vector<std::string> Reaching(const std::string& who) {

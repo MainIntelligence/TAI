@@ -134,3 +134,7 @@ dogs help by running, eating and sleeping => Dogs help by running, eating and sl
 He ran just like a dog => He ran just like a dog.
 He just ran => He just ran.
 Animals such as dogs eat meat => Animals such as dogs eat meat.
+
+//What's said of something comes after it
+John did something bad => John did something bad.
+something bad happened => Something bad happened.
