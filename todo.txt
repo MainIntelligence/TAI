@@ -2169,6 +2169,15 @@ DONE 2026-12-30 AMOUNTS (World.h AMOUNTS; Data/amounts.txt; ./tai -how-many; sta
 - [x] coming into a place adds to those there
 - [x] more money, less water (fewer of what's counted: grammar.txt fewer-mass)
 
+DONE 2027-01-01 WHY THEY LIED (World.h WHY THEY LIED; Data/lies.txt, test section lies; Data/values.txt; ./tai -learn-values)
+- [x] why did Mike lie (about eating the cake)?: who would have minded (it was John's), a friend he was covering for, what he wants; and why he did the thing: he loves cake, possibly likes it
+- [x] the reason they give is thought through: had this mind been told the truth, would it have been angry (it imagines having been told); would John, was he; was the harm coming
+- [x] no sense in it: what would have happened is said. Sense in it: what was had by lying against being honest, by what matters more: forgiven (costs nothing, and not who vouched for them either), or understood and still upset (half the cost)
+- [x] what matters more is learned from sentences and told by who's trusted, asked when it isn't known; changing it changes what's forgiven
+- PROBLEM: values are of kinds of things (being happy, living), not how much of it: a small lie for a great joy is weighed as a great lie for a small one
+- PROBLEM: everyone is taken to mind what's theirs being eaten or broken, as much; what John is like (easily angry, his own past reactions) isn't used
+- PROBLEM: whether helping Tom is really why they lied isn't checked, only whether it would be worth it
+
 DONE 2027-01-01 LEVELS OF TRUST, AND ANY AGREED SIGN (World.h STANDING, WHAT ONLY THEY KNOW; TAI.h WHO IT IS; Data/vouch.txt, test section vouch)
 - [x] no parent role: whoever talks to it first is trusted right off, and trust is passed on from there, multiplied along the chain (John 60% who trusts Mike: 51%), by how far it's said to go (completely, mostly)
 - [x] grown by what's found so, past whoever vouched; taken back, weighed by whether it knows them by itself, and by the reason given
@@ -2177,7 +2186,7 @@ DONE 2027-01-01 LEVELS OF TRUST, AND ANY AGREED SIGN (World.h STANDING, WHAT ONL
 - [x] trust him a little (Lexicon.h Phrases: one word only where no thing or quality follows: a little mouse)
 - agreed words go as plain text: fine on this computer (http); over a network the browser app goes by https
 - [x] one distrusted, or caught lying, is asked for their side (AskSide, SideHeard); what they say weighs as much as they were trusted before
-- PROBLEM: why someone lied is kept as they tell it, but a liar's word isn't taken for it, so why did Mike lie? is not known
+- [x] why someone lied: the best guess, and what to make of the reason they give (WHY THEY LIED, above)
 
 DONE 2027-01-01 ONE PARENT, WHO IT IS, JOKES AND PROMISES, RULES FROM STRANGERS (World.h STANDING, JOKES AND PROMISES, TENTATIVE; TAI.h WHO IT IS; Lexicon.h FORMS BY MEANING, Parser.h PLACED; Data/raised.txt, test section raised)
 - [x] one parent, the first to talk to it, who can let others in and take it back

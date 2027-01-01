@@ -2794,6 +2794,11 @@ int main(int argc, char** argv) {
       std::cout << tai.LearnActs(in) << " learned" << (tai.err.empty() ? "" : "; not: " + tai.err) << "\n";
       return tai.Save() ? 0 : 1;
     }
+    else if (a == "-learn-values" && i + 1 < argc) {  //-learn-values Data/values.txt: what matters more than what, from plain sentences (World.h WHY THEY LIED)
+      std::ifstream in(argv[i + 1]);
+      std::cout << tai.LearnValues(in) << " learned" << (tai.err.empty() ? "" : "; not: " + tai.err) << "\n";
+      return tai.Save() ? 0 : 1;
+    }
     else if (a == "-learn-parts" && i + 1 < argc) {  //-learn-parts Data/parts.txt: bodies, from plain sentences, into the dictionary (World.h BODY)
       std::ifstream in(argv[i + 1]);
       std::cout << tai.LearnParts(in) << " learned" << (tai.err.empty() ? "" : "; not: " + tai.err) << "\n";
@@ -3199,6 +3204,7 @@ int main(int argc, char** argv) {
       {"vouch", [&]() { RunBodyTests(dir, tai, t, "vouch.txt"); }},  //trust passed on and taken back, and what shows who's talking
       {"raised", [&]() { RunBodyTests(dir, tai, t, "raised.txt"); }},  //one parent, rules from strangers, jokes and promises (World.h STANDING, TENTATIVE), who it is (TAI.h)
       {"trust", [&]() { RunBodyTests(dir, tai, t, "trust.txt"); }},  //whose word to take, what doings leave behind (World.h STANDING, AUDIT, LEFT BEHIND)
+      {"lies", [&]() { RunBodyTests(dir, tai, t, "lies.txt"); }},  //why someone lied, and was it worth it (World.h WHY THEY LIED)
       {"everyday", [&]() { RunBodyTests(dir, tai, t, "everyday.txt"); }},  //rules applied, what's left, whose word it is (World.h EVERYDAY STEPS)
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
       {"interrupt", [&]() { RunInterruptTests(tai, t); }},

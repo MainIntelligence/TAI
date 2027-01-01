@@ -9766,6 +9766,42 @@ struct Tai {
     err = skipped;
     return n;
   }
+  /* What matters more than what (World.h WHY THEY LIED), from plain sentences, kept with each value in the dictionary: living is more important
+     than being honest. How many were learned; err: those that weren't */
+  int LearnValues(std::istream& in) {
+    const World was = world;
+    const bool all = std::exchange(World::raised, false);
+    TypeTree kept = tree;  //only the values are taken: hearing them counts other things too
+    int n = 0;
+    std::string skipped;
+    for (std::string l; std::getline(in, l);) {
+      if (l.empty() || l.starts_with("//")) { continue; }
+      world = was;
+      ResetContext();
+      tree = kept;
+      Reply(l);
+      uint32_t more = 0, less = 0;
+      bool got = false;
+      for (const Fact& f : world.facts) { got |= World::RankTold(f.term, more, less); if (got) { break; } }
+      if (!got || std::max(more, less) >= kept.nodes.size()) { skipped += Sep(skipped, "; ") + l; continue; }
+      tree = kept;
+      std::vector<std::string>& ws = tree.nodes[more].props["above"].words;
+      if (!IsIn(tree.Name(less), ws)) { ws.push_back(tree.Name(less)); }
+      if (Prop* p = tree.nodes[less].props.contains("above") ? &tree.nodes[less].props["above"] : nullptr) { std::erase(p->words, tree.Name(more)); if (p->words.empty()) { tree.nodes[less].props.erase("above"); } }  //the other way round before
+      kept = tree;
+      n++;
+    }
+    tree = kept;
+    world = was;
+    World::raised = all;
+    err = skipped;
+    return n;
+  }
+  //Is it upset with who, and what of: "Mike lied.", "" if it isn't (World.h WHY THEY LIED)
+  std::string UpsetWith(const std::string& who) {
+    const World::Checked* k = world.Resents(Source(who));
+    return !k ? "" : who + (k->is == 'b' ? " broke a promise." : k->gain ? " lied, and I understand why." : " lied.");
+  }
   /* Who said what, as told, each only their word (World.h WHOSE WORD IT IS), with what they want of what they spoke of:
      "John said the car is good. (John wants to sell the car.)" */
   std::vector<std::string> Claims() {
