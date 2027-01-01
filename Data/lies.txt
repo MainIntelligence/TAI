@@ -23,8 +23,8 @@ born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. [Mike] I did
 //Was it worth it?
 born: [Ann] Hello. You can mostly trust Mike. The wolf wanted to eat Tom. Tom was in the house. Mike knew that Tom was in the house. [Mike] Tom was not in the house. | [Mike] Because the wolf would eat Tom. => ~iving is more important than being honest
 born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. Being happy is more important than being honest. [Mike] I did not eat the cake. | [Mike] Because I did not want John to be angry. => ~eing happy is more important than being honest
-| Is living more important than being honest? => ~es
-| Is being happy more important than being honest? => ~o
+Tom slept. | Is living more important than being honest? => ~es
+Tom slept. | Is being happy more important than being honest? => ~o
 born: [Ann] Hello. [Sue] Being happy is more important than being honest. | Is being happy more important than being honest? => ~o
 //How it feels about it
 born: [Ann] Hello. You can mostly trust Mike. Mike ate the cake. [Mike] I did not eat the cake. | [Ann] Are you upset with Mike? => ~es
@@ -37,12 +37,26 @@ born: [Ann] Hello. You can mostly trust Mike. Mike ate the cake. [Mike] I did no
 
 //What was done that was wrong already, and words in one breath
 born: [Ann] Hello. You can mostly trust Mike. Mike ate the cake. [Mike] I did not eat the cake. | [Mike] Because I was afraid. => What were you afraid of?
-born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. [Mike] I did not eat the cake. [Mike] Because I did not want John to be angry. Hello. | [Ann] How much do you trust Mike? => ~32 percent
+born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. [Mike] I did not eat the cake. [Mike] Because I did not want John to be angry. Hello. | [Ann] How much do you trust Mike? => ~40 percent
 born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. [Mike] I did not eat the cake. [Mike] Because I did not want John to be angry. [Ann] Being happy is more important than being honest. | Are you upset with Mike? => ~o, I am not upset
 born: [Ann] Hello. You can mostly trust Mike. Mike ate the cake. [Mike] I did not eat the cake. [Mike] Because I thought that you would be angry. | [Ann] Why did Mike lie? => ~Mike said
 Mike ate the cake. Mike loves cake. Mike said that he did not eat the cake. | Why did Mike lie? => ~loves cake
 Mike ate the cake. Mike said that he did not eat the cake. | Why did Mike lie? => ~possibly likes cake
 Mike saw John's cake. Mike said that he did not see the cake. | Why did Mike lie? => ~possibly did not want someone
+//How unworthy: how far honesty matters more, and how much was at stake (the percentages worked out by hand from the design's formula)
+born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. Being honest is much more important than being happy. [Mike] I did not eat the cake. [Mike] Because I did not want John to be angry. | [Ann] How much do you trust Mike? => ~27 percent
+born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. Being honest is slightly more important than being happy. [Mike] I did not eat the cake. [Mike] Because I did not want John to be angry. | [Ann] How much do you trust Mike? => ~55 percent
+born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. Being honest is a little more important than being happy. [Mike] I did not eat the cake. [Mike] Because I did not want John to be angry. | [Ann] How much do you trust Mike? => ~49 percent
+born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. Being honest is far more important than being happy. [Mike] I did not eat the cake. | [Mike] Because I did not want John to be angry. => ~much more important
+born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. Being honest is slightly more important than being happy. [Mike] I did not eat the cake. [Mike] Because I did not want John to be angry. | [Ann] Are you upset with Mike? => ~a little
+born: [Ann] Hello. You can mostly trust Mike. Mike broke John's car. [Mike] I did not break the car. | [Ann] How much do you trust Mike? => ~19 percent
+born: [Ann] Hello. You can mostly trust Mike. Mike broke John's house. [Mike] I did not break the house. | [Ann] Are you upset with Mike? => ~very upset
+Being honest is much more important than being happy. | Is being honest much more important than being happy? => ~es
+Tom slept. | Is being honest much more important than being happy? => ~not know
+Being honest is much more important than being happy. | Is being happy more important than being honest? => ~o
+born: [Ann] Hello. You can mostly trust Mike. Mike ate John's cake. [Mike] I did not eat the cake. [Mike] Because I did not want John to be very angry. | [Ann] Are you upset with Mike? => ~es, I am a little upset
+born: [Ann] Hello. You can mostly trust Mike. Mike broke John's house. Being happy is more important than being honest. [Mike] I did not break the house. | [Mike] Because I did not want John to be angry. => ~a lot to lie about
+Tom is slightly older than Ann. | Is Tom older than Ann? => ~es
 //That it was so isn't that it was because of it
 Kate slept. Kate was tired. | Did Kate sleep because she was hungry? => ~probably wanted to sleep
 Kate slept because she was tired. | Did Kate sleep because she was tired? => ~es
@@ -62,5 +76,11 @@ born: [Ann] Hello. You can mostly trust Kate. The bear wanted to eat Jane. Jane 
 born: [Ann] Hello. You can mostly trust Kate. Kate broke the lamp. [Kate] I did not break the lamp. [Kate] Because I thought that you would be angry. | [Ann] Are you upset with Kate? => ~es
 born: [Ann] Hello. You can mostly trust Kate. Kate broke the lamp. [Kate] I did not break the lamp. | [Kate] Because the lamp is big. => ~not
 born: [Ann] Hello. You can mostly trust Kate. Kate broke the lamp. [Kate] I did not break the lamp. [Kate] Because I wanted to help Jane. | [Ann] Good morning. => ~more important than being honest
-born: [Ann] Hello. You can mostly trust Kate. Kate broke Bill's lamp. [Kate] I did not break the lamp. [Kate] Because I did not want Bill to be angry. | [Ann] How much do you trust Kate? => ~32 percent
+born: [Ann] Hello. You can mostly trust Kate. Kate broke Bill's lamp. [Kate] I did not break the lamp. [Kate] Because I did not want Bill to be angry. | [Ann] How much do you trust Kate? => ~40 percent
 Kate took the book. Kate said that she did not take the book. | Did Kate lie because she was hungry? => ~not
+born: [Ann] Hello. You can mostly trust Kate. Kate broke Bill's lamp. Being honest is a lot more important than being happy. [Kate] I did not break the lamp. | [Kate] Because I did not want Bill to be angry. => ~much more important
+born: [Ann] Hello. You can mostly trust Kate. Kate broke Bill's ring. Losing a ring is much worse than losing a book. [Kate] I did not break the ring. | [Ann] Are you upset with Kate? => ~very upset
+born: [Ann] Hello. You can mostly trust Kate. Kate killed Bill. [Kate] I did not kill Bill. | [Ann] Are you upset with Kate? => ~very upset
+born: [Ann] Hello. You can mostly trust Kate. Kate broke Bill's lamp. Being happy is slightly more important than being honest. [Kate] Jane broke the lamp. [Kate] Because I did not want Bill to be angry. | [Ann] Are you upset with Kate? => ~es
+born: [Ann] Hello. You can mostly trust Kate. Kate broke Bill's lamp. Being happy is slightly more important than being honest. [Kate] I did not break the lamp. [Kate] Because I did not want Bill to be angry. | [Ann] Are you upset with Kate? => ~o, I am not
+Being kind is more important than being rich. | Is being kind slightly more important than being rich? => ~not know

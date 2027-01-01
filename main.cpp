@@ -2620,7 +2620,7 @@ int main(int argc, char** argv) {
     if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-compare" || a == "-size" || a == "-relations" || a == "-how-many" || a == "-length" || a == "-sketch" || a == "-events" || a == "-wonders" || a == "-matters" || a == "-accounts" || a == "-conjectures" || a == "-will-say") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
-  Tai::Raised(mind || std::ranges::any_of(std::vector<std::string>(argv + 1, argv + argc), [](const std::string& a) { return a == "-trust"; }));  //a mind that lives on: who to believe (World.h STANDING)
+  Tai::Raised(mind || std::ranges::any_of(std::vector<std::string>(argv + 1, argv + argc), [](const std::string& a) { return a == "-trust" || a == "-lies"; }));  //a mind that lives on: who to believe (World.h STANDING)
   if ((mind || recall) && !tai.Recall()) { std::cerr << tai.err << "\n"; }
   struct Keep { Tai& t; bool on; ~Keep() { if (on && !t.Remember()) { std::cerr << t.err << "\n"; } } } keep{tai, mind && !nosave};
 
@@ -2826,6 +2826,11 @@ int main(int argc, char** argv) {
       tai.Reply(argv[i + 2]);
       std::cout << tai.Trust(argv[i + 1]).Str() << "\n";
       for (const std::string& l : tai.Checked(argv[i + 1])) { std::cout << l << "\n"; }
+      return 0;
+    }
+    else if (a == "-lies" && i + 2 < argc) {  //-lies Mike "[Ann] Hello. Mike ate the cake. [Mike] I did not eat the cake."
+      tai.Reply(argv[i + 2]);
+      for (const std::string& l : tai.LiesOf(argv[i + 1])) { std::cout << l << "\n"; }
       return 0;
     }
     else if (a == "-claims" && i + 1 < argc) {  //-claims "John wants to sell the car. John said that the car is good."

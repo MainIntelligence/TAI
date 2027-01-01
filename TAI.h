@@ -9781,13 +9781,16 @@ struct Tai {
       tree = kept;
       Reply(l);
       uint32_t more = 0, less = 0;
+      double by = 1;  //how far: much more important
       bool got = false;
-      for (const Fact& f : world.facts) { got |= World::RankTold(f.term, more, less); if (got) { break; } }
+      for (const Fact& f : world.facts) { got |= World::RankTold(f.term, more, less); if (got) { by = 1 - std::pow(2.0, -World::StepsIn(f.term)); break; } }
       if (!got || std::max(more, less) >= kept.nodes.size()) { skipped += Sep(skipped, "; ") + l; continue; }
       tree = kept;
-      std::vector<std::string>& ws = tree.nodes[more].props["above"].words;
+      for (const char* key : {"above", "wellabove", "justabove"}) {  //said anew: as it's said now
+        for (const auto& [a, b] : {std::pair{more, less}, {less, more}}) { if (auto it = tree.nodes[a].props.find(key); it != tree.nodes[a].props.end()) { std::erase(it->second.words, tree.Name(b)); if (it->second.words.empty()) { tree.nodes[a].props.erase(it); } } }
+      }
+      std::vector<std::string>& ws = tree.nodes[more].props[by >= World::MUCH ? "wellabove" : by <= World::LITTLE + 0.05 ? "justabove" : "above"].words;
       if (!IsIn(tree.Name(less), ws)) { ws.push_back(tree.Name(less)); }
-      if (Prop* p = tree.nodes[less].props.contains("above") ? &tree.nodes[less].props["above"] : nullptr) { std::erase(p->words, tree.Name(more)); if (p->words.empty()) { tree.nodes[less].props.erase("above"); } }  //the other way round before
       kept = tree;
       n++;
     }
@@ -9801,6 +9804,18 @@ struct Tai {
   std::string UpsetWith(const std::string& who) {
     const World::Checked* k = world.Resents(Source(who));
     return !k ? "" : who + (k->is == 'b' ? " broke a promise." : k->gain ? " lied, and I understand why." : " lied.");
+  }
+  //Each lie of who found out, how big it was against a usual one and how much of it counts (World.h WHY THEY LIED): "Mike did not eat the cake: size 1, counts 50%"
+  std::vector<std::string> LiesOf(const std::string& who) {
+    std::vector<std::string> out;
+    for (const World::Checked& k : world.checks) {
+      if (k.who != Source(who) || k.is != 'l') { continue; }
+      std::vector<bool> said(world.ents.size(), true);
+      char buf[64];
+      std::snprintf(buf, sizeof buf, ": size %.1f, counts %.0f%%", world.LieWeight(k), 100 * world.LieShare(k));
+      out.push_back(SayTerm(world.Speakable(k.neg ? World::Negated1(k.claim) : k.claim, said)) + buf);
+    }
+    return out;
   }
   /* Who said what, as told, each only their word (World.h WHOSE WORD IT IS), with what they want of what they spoke of:
      "John said the car is good. (John wants to sell the car.)" */

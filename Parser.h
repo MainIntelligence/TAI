@@ -1790,7 +1790,47 @@ struct Parser {
     const Term x = terms.Get(t), h = x.k == TK::App ? terms.Get(x.args[0]) : Term{};
     return x.k == TK::App && x.args.size() == n + 1 && h.k == TK::Sym && !h.s && syms.Name(h.v) == tag;
   }
-  static uint32_t Settle(uint32_t t) { return Placed(Unhoisted(Settle1(t))); }
+  static uint32_t Settle(uint32_t t) { return Placed(Unhoisted(Amounted(Settle1(t)))); }
+  /* AMOUNTED: by how much is said of the comparison, wherever it was put: slightly(Tom is older), than(more patient, Ann)(much) and older(a(little)) are
+     than(COMPARATIVE(old)(slightly), Ann), as much older is */
+  static bool TypedAs(uint32_t t, const char* type) {
+    const Term h = terms.Get(t);
+    return h.k == TK::Sym && h.s && std::ranges::any_of(tree.senses[h.s].types, [&](const auto& y) { return wtypes.types[y.first].name == type; });
+  }
+  //a(little): the word a little, if there is one that's an amount; else w
+  static uint32_t AmountWord(uint32_t w) {
+    const Term x = terms.Get(w);
+    if (x.k != TK::App || x.args.size() != 2 || NodeOfSym(x.args[0]) != CORE(a) || terms.Get(x.args[1]).k != TK::Sym) { return w; }
+    std::string s = TermStr(x.args[1]);
+    Unstar(s);
+    for (uint32_t i : tree.WordSenses(TermStr(x.args[0]) + " " + s, language)) { if (TypedAs(SenseWord(i), "adverb.amount")) { return SenseWord(i); } }
+    return w;
+  }
+  static uint32_t Amounted(uint32_t t) {
+    const Term x = terms.Get(t);
+    if (x.k != TK::App) { return t; }
+    const auto more = [](uint32_t m) { return IsTagged(m, "COMPARATIVE", 1); };
+    if (x.args.size() == 2) {
+      const Term h = terms.Get(x.args[0]);
+      if (h.k == TK::App && h.args.size() == 3 && NodeOfSym(h.args[0]) == CORE(than) && more(h.args[1])) { return MkApp(h.args[0], {MkApp(h.args[1], {AmountWord(x.args[1])}), h.args[2]}); }  //much more patient than Ann
+      if (more(x.args[0])) { const uint32_t w = AmountWord(x.args[1]); return w == x.args[1] ? t : MkApp(x.args[0], {w}); }  //a little older
+      if (TypedAs(x.args[0], "adverb.amount")) {  //slightly, of the whole clause
+        std::function<uint32_t(uint32_t)> put = [&](uint32_t u) -> uint32_t {
+          const Term c = terms.Get(u);
+          if (c.k != TK::App) { return 0; }
+          if (c.args.size() == 3 && NodeOfSym(c.args[0]) == CORE(than) && more(c.args[1])) { return MkApp(c.args[0], {MkApp(c.args[1], {x.args[0]}), c.args[2]}); }
+          const bool be = c.args.size() == 3 && NodeOfSym(c.args[0]) == CORE(being), tag = c.args.size() == 2 && !terms.Get(c.args[0]).s && terms.Get(c.args[0]).k == TK::Sym;
+          const uint32_t in = be || tag ? put(c.args.back()) : 0;
+          return !in ? 0 : be ? MkApp(c.args[0], {c.args[1], in}) : MkApp(c.args[0], {in});
+        };
+        if (const uint32_t r = put(x.args[1])) { return r; }
+      }
+    }
+    std::vector<uint32_t> ys;
+    bool same = true;
+    for (size_t i = 1; i < x.args.size(); i++) { ys.push_back(Amounted(x.args[i])); same &= ys.back() == x.args[i]; }
+    return same ? t : MkApp(x.args[0], ys);
+  }
   /* PLACED: of two doings one word says, one only ever somewhere (the dictionary's placed: lying on the rug), which is meant goes by whether a place
      is said (a preposition that asks where, where?): lie on the rug, lie to Tom. A past form that's only the other's says it already (he lied
      in the garden) */
