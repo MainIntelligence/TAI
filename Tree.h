@@ -46,7 +46,8 @@ inline std::string Gerund(const std::string& v) {
   //FIX: longer words depend on stress (begin => beginning, visit => visiting), which spelling can't show
   int groups = 0;
   for (int i = 0; i < n; i++) { if (vowel(v[i]) && (i == 0 || !vowel(v[i - 1]))) { groups++; } }
-  if (groups == 1 && n >= 3 && !vowel(v[n - 1]) && vowel(v[n - 2]) && !vowel(v[n - 3]) && !std::string("wxy").contains(v[n - 1])) {
+  const bool second = groups == 2 && n > 4 && (v.starts_with("be") || v.starts_with("for"));  //said hard at the end: begin, forget
+  if ((groups == 1 || second) && n >= 3 && !vowel(v[n - 1]) && vowel(v[n - 2]) && !vowel(v[n - 3]) && !std::string("wxy").contains(v[n - 1])) {
     return v + v[n - 1] + "ing";
   }
   return v + "ing";

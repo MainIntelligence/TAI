@@ -103,6 +103,7 @@ adverb.than       (S|subj:NP)|post:(S|subj:NP)       \v.\s.#($)(v(s))
 adverb.than       Sq|post:Sq                  @0.5  \q.#($)(q)
 //The oldest, with no noun: whoever's most so (only of a superlative: Lexicon::Lookup)
 adjective.alone   N                     #($)
+determiner.alone  N             @0.3    $
 //Two years younger, much bigger: by how much (only of a comparative)
 adjective.more    ADJ|amount:NP         \n.#($)(n)
 //Adjectives said before the noun where most go after (French: le grand chien, but le chien noir)

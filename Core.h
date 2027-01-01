@@ -206,7 +206,7 @@
   X(thanking, "thanking", "") \
   X(that_something, "that", "P:something") \
   X(the, "the", "") \
-  X(any_, "any", "P:determiner") \
+  X(any_, "any", "P:determiner") X(other, "other", "P:determiner") X(same, "same", "") X(except_, "except", "") X(here, "here", "") \
   X(then, "then", "") \
   X(there, "there", "") \
   X(thing, "thing", "") \

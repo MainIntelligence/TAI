@@ -3172,6 +3172,7 @@ int main(int argc, char** argv) {
       {"body", [&]() { RunBodyTests(dir, tai, t); }},
       {"feel", [&]() { RunBodyTests(dir, tai, t, "feel.txt"); }},  //sensations (World.h SENSATIONS)
       {"cause", [&]() { RunBodyTests(dir, tai, t, "cause.txt"); }},  //what reaches a body, injuries (World.h WHAT REACHES THE BODY)
+      {"primes", [&]() { RunBodyTests(dir, tai, t, "primes.txt"); }},  //every semantic prime, by what the mind does with it
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
       {"interrupt", [&]() { RunInterruptTests(tai, t); }},
       {"net", [&]() { RunNetTests(dir, tai, t); }}};

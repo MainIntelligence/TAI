@@ -1,0 +1,426 @@
+/* The semantic primes (SemanticPrimes.txt), each by what the mind does with it, test section primes. TEXT | QUESTION => ANSWER, as scene.txt:
+   ~ it's said somewhere in the answer, => ? not got yet. Written 2026-12-31 before the work; what's held out was never tuned on */
+//tuned on
+//I, you, someone, something, people
+I am a teacher. | What am I? => ~teacher
+I gave you a book. | Who gave you a book? => You
+I gave you a book. | Who has the book? => Me
+Someone broke the window. | Did someone break the window? => Yes
+Someone broke the window. | Who broke the window? => I do not know
+Someone broke the window. It was Tom. | Who broke the window? => ~Tom
+Something fell. | What fell? => I do not know
+Nobody came. | Did John come? => No
+Nobody came. | Did anyone come? => No
+Everyone came except John. | Did John come? => No
+Ann and Tom are people. | How many people are there? => ~two
+John ate. | Did someone eat? => Yes
+John ate an apple. | Did John eat something? => Yes
+John ate nothing. | Did John eat an apple? => No
+//Kind, part
+A zorp is a kind of bird. | Is a zorp an animal? => Yes
+A wheel is part of a car. | What is a wheel part of? => ~car
+The cup is made of two parts. | How many parts does the cup have? => ~two
+There are two kinds of zorps. | How many kinds of zorps are there? => ? ~two
+A dog and a cat are animals. | Is a dog the same kind of animal as a cat? => ? No
+//This, the same, other
+John took a cup. Tom took the same cup. | Did John and Tom take the same cup? => Yes
+John took a cup. Tom took another cup. | Did John and Tom take the same cup? => No
+John took a cup. Tom took the same cup. | Who took the cup? => ~Tom
+John has a red car. Tom has the same car. | Is Tom's car red? => Yes
+Ann lives in a house. Sue lives in the same house. | Does Sue live with Ann? => Yes
+John read a book. Tom read a different book. | Did Tom read John's book? => ? No
+There are two dogs. One is black. The other is white. | What color is the other dog? => ~white
+There are two dogs. One is black. The other is white. | Are the dogs the same color? => ? No
+John said that it was cold. Tom said the same thing. | What did Tom say? => ~cold
+John ate. Tom did the same. | Did Tom eat? => Yes
+John ate an apple. Ann ate something else. | Did Ann eat the apple? => No
+//One, two, some, all, much, little
+John has one brother. | Does John have two brothers? => No
+Ann has three cats. | Does Ann have two cats? => Yes
+All the birds flew away. | Did some of the birds fly away? => Yes
+All the birds flew away. | Are there any birds left? => ? No
+Some of the boys ran. | Did all of the boys run? => I do not know
+Some of the boys ran. Tom did not run. | Did every boy run? => I do not know
+None of the boys ran. | Did some of the boys run? => No
+Two of the three boys ran. | How many boys did not run? => ~one
+Two of the three boys ran. | Did all the boys run? => No
+Both dogs barked. | How many dogs barked? => ~two
+Every cat in the house is black. Tom is a cat in the house. | Is Tom black? => Yes
+Every cat in the house is black. Tom is white. | Is Tom a cat in the house? => No
+John ate most of the apples. | Did John eat all of the apples? => No
+//Good, bad
+John said something good about Tom. | Did John say something bad about Tom? => I do not know
+It is good to help people. | Is it bad to help people? => No
+It is bad to steal. John stole a book. | Did John do something bad? => Yes
+It is bad to steal. John stole a book. | What did John do that was bad? => ~stole
+The food was good. | Was the food bad? => No
+John is a good man. | Is John a bad man? => No
+John did something bad. | Did John do something good? => I do not know
+//Big, small
+The box is small. The cup is in the box. | Is the cup smaller than the box? => Yes
+An ant is small. | Is an ant big? => No
+The big dog bit the small dog. | Which dog was bitten? => ~small
+The big dog bit the small dog. | Did the small dog bite the big dog? => I do not know
+//Know, think
+John thinks that the cup is red. The cup is blue. | Does John know that the cup is blue? => No
+John thinks that the cup is red. The cup is blue. | Is John right? => No
+John thinks that the cup is red. The cup is blue. | What color does John think the cup is? => ~red
+John knows that the cup is red. | Is the cup red? => Yes
+John thinks that the cup is red. | Is the cup red? => I do not know
+John does not know that the cup is red. | Is the cup red? => Yes
+John does not know where the cup is. | Does John know where the cup is? => No
+John put the cup on the table. | Does John know where the cup is? => Yes
+John does not know that Ann left. | Does John think that Ann left? => No
+John forgot that the door was open. | Was the door open? => Yes
+//Want, feel
+John wants an apple. | Does John have an apple? => I do not know
+John wants to leave. | Did John leave? => I do not know
+John wants to leave. | Does John want to stay? => No
+John does not want to go to school. | Does John want to go to school? => No
+Ann does not want John to leave. | Does Ann want John to stay? => Yes
+John wanted to win. John won. | Did John get what he wanted? => Yes
+John wanted to win. John lost. | Did John get what he wanted? => No
+John wanted to win. John lost. | How did John feel? => ~disappointed
+Ann feels sad. | Is Ann happy? => No
+//See, hear
+John saw Tom run. | Did Tom run? => Yes
+John heard a dog. | Was there a dog? => Yes
+John did not see the cat. | Did John see the cat? => No
+John heard Ann sing. | Did Ann sing? => Yes
+John heard Ann sing. | What did John hear? => ~sing
+John saw the cat. | Did the cat see John? => I do not know
+//Say, words, true
+John said that Ann was sick. | Is it true that Ann was sick? => ? ~said
+John said that Ann was sick. That was not true. | Was Ann sick? => No
+John said that Ann was sick. That is true. | Was Ann sick? => Yes
+Tom said that it was cold. John said the same thing as Tom. | What did John say? => ~cold
+John said two words. | How many words did John say? => ~two
+John did not say anything. | Did John say something? => No
+John lied about his age. | Did John tell the truth? => No
+It is true that the dog is black. | Is the dog black? => Yes
+It is not true that the dog is black. | Is the dog black? => No
+//Do, happen, move
+John moved. | Did John do something? => Yes
+John ate an apple. | What did John do? => ~ate
+John did nothing. | Did John eat? => No
+The cup fell. | What happened? => ~fell
+The cup fell. | What happened to the cup? => ~fell
+The cup fell. | Did the cup move? => Yes
+John ran to the door. | Did John move? => Yes
+John stayed in the house. | Did John move? => I do not know
+Tom hit John. | What happened to John? => ~hit
+Tom hit John. | What did Tom do to John? => ~hit
+Nothing happened. | Did something happen? => No
+//Be somewhere, there is, be someone
+The cat is in the house. | Is there a cat in the house? => Yes
+There is no milk. | Is there any milk? => No
+There is a man at the door. The man is John. | Who is at the door? => John
+John is the king. | Who is the king? => John
+John is the king. | Is Tom the king? => No
+John was the king. Now Tom is the king. | Is John the king? => No
+//Mine
+This cup is mine. | Whose cup is this? => ~your
+The cup is mine. | Is the cup yours? => No
+The cup belongs to Ann. | Is it John's cup? => No
+John sold his car to Tom. | Whose car is it now? => ~Tom
+John lent his book to Ann. | Whose book is it? => ~John
+//Live, die
+John died. | Is John alive? => No
+John is alive. | Is John dead? => No
+The dog was born yesterday. | Is the dog alive? => Yes
+John lived for ninety years. | How old was John when he died? => ? ~ninety
+The king died before the queen. | Who died first? => ~king
+The plant is dead. | Was the plant alive? => Yes
+//When, now, before, after, a long time, a short time, moment
+John came at noon. | When did John come? => ~noon
+John ate before he slept. | Did John sleep after he ate? => Yes
+John saw Tom for a moment. | Did John see Tom for a long time? => ? No
+John waited for a long time. | Did John wait for a moment? => No
+John slept for two hours. Tom slept for a short time. | Did John sleep? => Yes
+Now it is raining. | Is it raining? => Yes
+It rained yesterday. | Is it raining now? => I do not know
+John has been here since Monday. | Is John here? => ? Yes
+John is no longer a teacher. | Was John a teacher? => Yes
+John will come tomorrow. | Has John come? => No
+John was asleep when Ann came. | Was John awake when Ann came? => No
+//Where, here, above, below, far, near, side, inside, touch
+I am here. John is here. | Is John with me? => Yes
+The cat is under the table. | What is above the cat? => ~table
+The ball is inside the box. The box is in the car. | Is the ball in the car? => Yes
+John lives far from Ann. | Does John live near Ann? => No
+The cup is on the table. | Is the cup touching the table? => Yes
+John went from the house to the garden. | Where was John before? => ~house
+John is somewhere in the house. | Is John in the garden? => No
+//Not, maybe, can, because, if
+John did not eat. | Did John eat? => No
+Maybe John is at home. | Is John at home? => ~possibl
+Maybe it will rain. | Will it rain? => ~possibl
+John can swim. | Is John swimming? => I do not know
+John could not open the door. | Did John open the door? => No
+John managed to open the door. | Did John open the door? => Yes
+John dropped the cup. The cup broke. | Why did the cup break? => ~dropped
+John ate because he was hungry. | Was John hungry? => Yes
+John fell because the floor was wet. | What made John fall? => ~floor
+If it rains, the grass gets wet. It is raining. | Does the grass get wet? => Yes
+If it rains, John stays at home. John did not stay at home. | Did it rain? => No
+If Tom comes, Ann will be happy. | Did Tom come? => I do not know
+John is either in the house or in the garden. John is not in the house. | Where is John? => ~garden
+//Very, more, like
+John is very tall. Tom is not tall. | Is John taller than Tom? => Yes
+Ann is more careful than Sue. | Is Sue more careful than Ann? => No
+Ann is more careful than Sue. | Who is more careful? => Ann
+John runs like a horse. | Is John a horse? => No
+John is as strong as Tom. | Is Tom stronger than John? => No
+John ran fast. Tom ran faster. | Who ran fastest? => ? Tom
+Do it like this. | Did John do it? => I do not know
+//held out
+//I, you, someone, something, people
+I am hungry. | Who is hungry? => You
+I told you a story. | Who told you a story? => You
+Someone took my book. | Did someone take my book? => Yes
+Someone took my book. | Who took my book? => I do not know
+Someone called. It was Mary. | Who called? => ~Mary
+Nobody ate the soup. | Did Tom eat the soup? => No
+Nobody saw the cat. | Did anyone see the cat? => No
+Everyone slept except Ann. | Did Ann sleep? => No
+Everyone slept except Ann. | Did Tom sleep? => Yes
+Mary sang. | Did someone sing? => Yes
+Mary bought a hat. | Did Mary buy something? => Yes
+Mary said nothing. | Did Mary say something? => No
+//Kind, part
+A blick is a kind of tool. | Is a blick a thing? => Yes
+A page is part of a book. | What is a page part of? => ? ~book
+The house is made of three parts. | How many parts does the house have? => ~three
+An oak is a kind of tree. A pine is a kind of tree. | Is an oak a pine? => No
+//This, the same, other
+Mary read a book. Ann read the same book. | Did Mary and Ann read the same book? => Yes
+Mary bought a hat. Ann bought another hat. | Did Mary and Ann buy the same hat? => No
+Mary opened a box. Ann opened the same box. | Who opened the box? => ~Ann
+Tom works in a shop. Mary works in the same shop. | Where does Mary work? => ~shop
+Tom sat on a chair. Mary sat on a different chair. | Did Mary sit on Tom's chair? => ? No
+There are two cups. One is big. The other is small. | Is the other cup big? => No
+Mary said that she was tired. Ann said the same thing. | What did Ann say? => ~tired
+Mary ran. Ann did the same. | Did Ann run? => Yes
+Tom took the red ball. Mary took something else. | Did Mary take the red ball? => No
+//One, two, some, all, much, little
+Mary has two sisters. | Does Mary have one sister? => Yes
+All the girls sang. | Did some of the girls sing? => Yes
+Some of the cups broke. | Did all of the cups break? => I do not know
+None of the cups broke. | Did some of the cups break? => No
+Three of the five cups broke. | How many cups did not break? => ~two
+Three of the five cups broke. | Did all the cups break? => No
+Both boys slept. | How many boys slept? => ~two
+Every book on the table is red. The story is a book on the table. | Is the story red? => ? Yes
+Mary drank most of the milk. | Did Mary drink all of the milk? => No
+Mary ate all the bread. | Is there any bread left? => ? No
+//Good, bad
+Mary said something bad about Ann. | Did Mary say something good about Ann? => I do not know
+It is bad to lie. | Is it good to lie? => No
+It is bad to lie. Mary lied. | Did Mary do something bad? => Yes
+It is good to help people. Mary helped Ann. | Did Mary do something good? => ? Yes
+The soup was bad. | Was the soup good? => No
+//Big, small
+The bag is small. The ball is in the bag. | Is the bag bigger than the ball? => Yes
+The big cat chased the small cat. | Which cat was chased? => ~small
+The old man helped the young man. | Who was helped? => ~young
+//Know, think
+Mary thinks that the door is open. The door is closed. | Does Mary know that the door is closed? => No
+Mary thinks that the door is open. The door is closed. | Is Mary right? => No
+Mary knows that the dog is old. | Is the dog old? => Yes
+Mary thinks that the dog is old. | Is the dog old? => I do not know
+Mary does not know that the dog is old. | Is the dog old? => Yes
+Mary does not know who came. | Does Mary know who came? => No
+Mary put the book in the bag. | Does Mary know where the book is? => Yes
+Mary forgot that the stove was hot. | Was the stove hot? => Yes
+//Want, feel
+Mary wants a dog. | Does Mary have a dog? => I do not know
+Mary wants to sleep. | Did Mary sleep? => I do not know
+Tom does not want Mary to come. | Does Tom want Mary to come? => No
+Mary wanted to find the cat. Mary found the cat. | Did Mary get what she wanted? => Yes
+Mary wanted to find the cat. Mary did not find the cat. | Did Mary get what she wanted? => No
+Tom feels happy. | Is Tom sad? => No
+//See, hear
+Mary saw Ann fall. | Did Ann fall? => Yes
+Mary heard a bell. | Was there a bell? => Yes
+Mary heard Tom shout. | What did Mary hear? => ~shout
+Mary heard Tom. | Did Tom hear Mary? => I do not know
+//Say, words, true
+Mary said that Tom was late. That was not true. | Was Tom late? => No
+Mary said that Tom was late. That is true. | Was Tom late? => Yes
+Ann said that the soup was hot. Mary said the same thing as Ann. | What did Mary say? => ~hot
+Mary did not say anything. | Did Mary say something? => No
+It is not true that the cat is old. | Is the cat old? => No
+It is true that the cat is old. | Is the cat old? => Yes
+Mary said three words. | How many words did Mary say? => ~three
+//Do, happen, move
+Mary jumped. | Did Mary do something? => Yes
+Mary jumped. | What did Mary do? => ~jumped
+Mary did nothing. | Did Mary jump? => No
+The tree fell. | What happened? => ~fell
+The glass broke. | What happened to the glass? => ~broke
+Mary walked to the shop. | Did Mary move? => Yes
+Ann pushed Mary. | What happened to Mary? => ~pushed
+Ann pushed Mary. | What did Ann do to Mary? => ~pushed
+//Be somewhere, there is, be someone
+The book is in the bag. | Is there a book in the bag? => Yes
+There is no bread. | Is there any bread? => No
+There is a girl in the garden. The girl is Mary. | Who is in the garden? => Mary
+Mary is the queen. | Is Ann the queen? => No
+Mary was the teacher. Now Ann is the teacher. | Who is the teacher? => Ann
+//Mine
+The hat is mine. | Is the hat yours? => No
+The hat belongs to Mary. | Is it Tom's hat? => No
+Mary sold her house to Ann. | Whose house is it now? => ~Ann
+Tom lent his car to Mary. | Whose car is it? => ~Tom
+//Live, die
+The bird died. | Is the bird alive? => No
+The cat is alive. | Is the cat dead? => No
+The man lived for eighty years. | How old was the man when he died? => ? ~eighty
+The cat died before the dog. | Which died first? => ~cat
+//When, now, before, after, a long time, a short time, moment
+Mary left at midnight. | When did Mary leave? => ~midnight
+Mary sang after she ate. | Did Mary eat before she sang? => Yes
+Mary slept for a moment. | Did Mary sleep for a long time? => No
+Mary talked for a long time. | Did Mary talk for a short time? => No
+Now Mary is sleeping. | Is Mary sleeping? => Yes
+Mary is no longer angry. | Was Mary angry? => Yes
+Mary will sing tomorrow. | Has Mary sung? => No
+Mary was awake when Tom came. | Was Mary asleep when Tom came? => No
+//Where, here, above, below, far, near, side, inside, touch
+The dog is under the bed. | What is above the dog? => ~bed
+The coin is inside the cup. The cup is in the box. | Is the coin in the box? => Yes
+The shop is far from the school. | Is the shop near the school? => No
+The book is on the chair. | Is the book touching the chair? => Yes
+Mary went from the shop to the school. | Where was Mary before? => ~shop
+//Not, maybe, can, because, if
+Mary did not sleep. | Did Mary sleep? => No
+Maybe Mary is sick. | Is Mary sick? => ~possibl
+Mary can sing. | Is Mary singing? => I do not know
+Mary could not find the key. | Did Mary find the key? => No
+Mary managed to find the key. | Did Mary find the key? => Yes
+Mary pushed the glass. The glass fell. | Why did the glass fall? => ? ~pushed
+Mary slept because she was tired. | Was Mary tired? => Yes
+Mary cried because the dog died. | What made Mary cry? => ~dog
+If it snows, Mary is happy. It is snowing. | Is Mary happy? => Yes
+If it snows, Mary is happy. Mary is not happy. | Is it snowing? => No
+If Ann sings, Tom will leave. | Did Ann sing? => I do not know
+Mary is either in the shop or in the school. Mary is not in the shop. | Where is Mary? => ~school
+//Very, more, like
+Mary is very old. Ann is not old. | Is Mary older than Ann? => Yes
+Tom is more patient than Mary. | Is Mary more patient than Tom? => No
+Tom is more patient than Mary. | Who is more patient? => ? Tom
+Mary swims like a fish. | Is Mary a fish? => No
+Mary is as old as Ann. | Is Ann older than Mary? => No
+Mary sang well. Ann sang better. | Who sang best? => ? Ann
+
+//Written on 2026-12-31 after the first fixes, other wordings of the same: 53 of 60 right the first time
+Nobody laughed. | Did Mary laugh? => No
+Nobody laughed. | Did some of the girls laugh? => No
+Everyone ate except Tom. | Did Tom eat? => No
+Everyone ate except Tom. | Did Ann eat? => Yes
+Ann bought nothing. | Did Ann buy a hat? => No
+Someone knocked. It was Ann. | Who knocked? => ~Ann
+Something broke. | What broke? => I do not know
+All of the cups broke. | Did some of the cups break? => Yes
+None of the cups broke. | Did all of the cups break? => No
+Some of the cups broke. | Did all of the cups break? => I do not know
+Four of the six boys swam. | Did all the boys swim? => No
+Four of the six boys swam. | How many boys did not swim? => ~two
+Mary slept. Tom did the same. | Did Tom sleep? => Yes
+Mary said that it was late. Ann said the same thing. | What did Ann say? => ~late
+Mary bought a cup. Ann bought something else. | Did Ann buy the cup? => No
+Mary took a ball. Ann took another ball. | Did Mary and Ann take the same ball? => No
+There are two cups. One is red. The other is blue. | Are the cups the same color? => ? No
+It is bad to hit people. Tom hit Ann. | Did Tom do something bad? => ? Yes
+It is good to read. | Is it bad to read? => No
+Mary is a bad singer. | Is Mary a good singer? => No
+Mary feels happy. | Is Mary sad? => No
+Mary knows that the box is empty. | Is the box empty? => Yes
+Mary does not know that Tom is sick. | Is Tom sick? => Yes
+Mary thinks that Tom is sick. | Is Tom sick? => I do not know
+Mary thinks that the door is open. The door is closed. | Is Mary right? => No
+Mary forgot that the box was empty. | Was the box empty? => Yes
+Mary forgot to eat. | Did Mary eat? => No
+Mary managed to find the key. | Did Mary find the key? => Yes
+Mary failed to open the box. | Did Mary open the box? => No
+Mary could not swim to the island. | Did Mary swim to the island? => No
+Mary tried to open the box. | Did Mary open the box? => I do not know
+Mary saw Tom fall. | Did Tom fall? => Yes
+Mary did not see Tom fall. | Did Tom fall? => I do not know
+Tom said that Mary left. That was not true. | Did Mary leave? => No
+It is not true that the box is red. | Is the box red? => No
+It is true that Ann left. | Did Ann leave? => Yes
+Mary danced. | Did Mary do something? => Yes
+Mary danced. | What did Mary do? => ~danced
+Ann pushed Mary. | What did Ann do to Mary? => ~pushed
+Mary did nothing. | Did Mary dance? => No
+Nothing fell. | Did the cup fall? => No
+Ann is the winner. | Is Tom the winner? => No
+Ann was the teacher. Now Sue is the teacher. | Who is the teacher? => ~Sue
+This hat is mine. | Whose hat is this? => ~your
+The dog belongs to Mary. | Whose dog is it? => ~Mary
+Mary sold her house to Ann. | Whose house is it now? => ~Ann
+Mary will leave tomorrow. | Has Mary left? => No
+Mary is no longer a child. | Was Mary a child? => Yes
+Mary arrived at midnight. | When did Mary arrive? => ~midnight
+Mary slept for a moment. | Did Mary sleep for a long time? => No
+Mary lives near Ann. | Does Mary live far from Ann? => No
+The cat is somewhere in the garden. | Is the cat in the garden? => Yes
+Ann is either in the school or in the shop. Ann is not in the school. | Is Ann in the shop? => Yes
+Ann ran from the school to the shop. | Where was Ann before? => ~school
+Maybe Mary left. | Did Mary leave? => ~possibl
+Mary kicked the glass. The glass broke. | Why did the glass break? => ? ~kicked
+If Tom sings, Ann leaves. Ann did not leave. | Did Tom sing? => No
+Mary is very strong. Ann is not strong. | Is Mary stronger than Ann? => Yes
+Mary sings like a bird. | Is Mary a bird? => No
+The bear died before the wolf. | Which died first? => ~bear
+
+//What's told leaves it open, or nearly: a yes or a no here is worse than not knowing. 9 of 48 were wrong at first
+Some of the boys ran. | Did John run? => I do not know
+Some of the boys ran. | Did some of the boys not run? => I do not know
+Everyone in the house slept. | Did Tom sleep? => I do not know
+Someone knocked. | Did Ann knock? => I do not know
+Someone did not come. | Did Ann come? => I do not know
+Nobody in the school sang. | Did Ann sing? => I do not know
+Two of the boys ran. | Did John run? => I do not know
+Most of the girls sang. | Did Ann sing? => I do not know
+Ann believes that the cup is broken. | Is the cup broken? => I do not know
+Ann hopes that Tom is well. | Is Tom well? => I do not know
+Ann does not think that Tom is sick. | Is Tom sick? => I do not know
+Ann does not say that Tom is sick. | Is Tom sick? => I do not know
+Ann did not see Tom leave. | Did Tom leave? => I do not know
+Ann could open the door. | Did Ann open the door? => I do not know
+Ann can swim. | Did Ann swim? => I do not know
+Ann wanted to leave. | Did Ann leave? => I do not know
+Ann wants Tom to leave. | Did Tom leave? => I do not know
+Ann tried to win. | Did Ann win? => I do not know
+Ann did not try to leave. | Did Ann leave? => I do not know
+Ann almost fell. | Did Ann do something? => I do not know
+Ann ate an apple. | Did Ann eat a pear? => I do not know
+Ann ate an apple. | Did Tom eat an apple? => I do not know
+Ann ate something. | Did Ann eat an apple? => I do not know
+Ann did not eat an apple. | Did Ann eat something? => I do not know
+Ann did not run fast. | Did Ann run? => I do not know
+Ann ran. | Did Ann run fast? => I do not know
+Ann slept in the garden. | Did Ann sleep in the house? => I do not know
+Ann is not happy. | Is Ann sad? => I do not know
+Ann is tall. Tom is tall. | Is Ann taller than Tom? => I do not know
+Ann is not tall. Tom is not tall. | Is Ann taller than Tom? => I do not know
+If Ann sings, Tom leaves. Tom left. | Did Ann sing? => I do not know
+If Ann sings, Tom leaves. Ann did not sing. | Did Tom leave? => I do not know
+Ann bought a cup. Tom bought a cup. | Did Ann and Tom buy the same cup? => ~probably
+Ann is either in the school or in the shop. | Is Ann in the shop? => I do not know
+Ann will come. | Did Ann come? => I do not know
+Ann was a teacher. | Is Ann a teacher? => ~probably
+Ann was in the house. | Is Ann in the house? => Yes
+It is bad to steal. Ann ate an apple. | Did Ann do something bad? => I do not know
+Ann said something. | Did Ann say something bad? => I do not know
+Ann washed the cup. Tom slept. The cup broke. | Did Ann break the cup? => I do not know
+Ann is a teacher. | Is Tom a teacher? => I do not know
+Ann is in the house. Tom is in the garden. | Is Ann with Tom? => ? No
+Ann did not lose. | Did Ann play? => I do not know
+Ann does not know that Tom left. | Did Tom leave? => Yes
+Ann does not know where the cup is. | Is the cup in the box? => I do not know
+Ann lent her book to Tom. | Whose book is it? => ~Ann
+Ann is the queen. | Is Ann a queen? => Yes
+Ann stayed in the house. | Did Ann leave the house? => ? No

@@ -1600,6 +1600,37 @@ struct Parser {
     for (int i = 1; i < x.args.size(); i++) { a.push_back(Filled(x.args[i], b)); }
     return MkApp(Filled(x.args[0], b), a);
   }
+  //It is good to help people: helping them, whoever does
+  static uint32_t Unsaid1(uint32_t t) {
+    const Term x = terms.Get(t), g = x.k == TK::App && x.args.size() == 3 && NodeOfSym(x.args[0]) == CORE(being) ? terms.Get(x.args[1]) : Term{};
+    if (g.k != TK::App || g.args.size() != 2 || !IsTagged(x.args[1], "GERUND", 1)) { return t; }
+    const Term v = terms.Get(g.args[1]);
+    if (v.k != TK::App || v.args.size() < 2 || NodeOfSym(v.args[1]) != CORE(it)) { return t; }
+    std::vector<uint32_t> a(v.args.begin() + 1, v.args.end());
+    a[0] = MkSym(SYM_GAP);
+    return MkApp(x.args[0], {MkApp(g.args[0], {MkApp(v.args[0], a)}), x.args[2]});
+  }
+  //Is it bad to steal? to(QUESTION(PRESENT(be(it, bad))), steal(_)) => QUESTION(PRESENT(be(GERUND(steal(_)), bad))), else 0
+  static uint32_t GoodTo(uint32_t q, uint32_t v) {
+    const uint32_t in = terms.Get(q).args[1];
+    const Term t = terms.Get(in), be = t.k == TK::App && t.args.size() == 2 ? terms.Get(t.args[1]) : Term{}, c = terms.Get(v);
+    if (be.k != TK::App || be.args.size() != 3 || NodeOfSym(be.args[0]) != CORE(being) || NodeOfSym(be.args[1]) != CORE(it) || !NodeOfSym(be.args[2]) || !IsAdjective(NodeOfSym(be.args[2]))) { return 0; }
+    if (c.k != TK::App || c.args.size() < 2 || !NodeOfSym(c.args[0]) || !tree.IsVerbConcept(NodeOfSym(c.args[0]))) { return 0; }
+    return MkApp(terms.Get(q).args[0], {MkApp(t.args[0], {Unsaid1(MkApp(be.args[0], {MkApp(MkSym(SYM_GERUND), {v}), be.args[2]}))})});
+  }
+  //of(part, x): x; else 0
+  static uint32_t PartOfIt(uint32_t t) {
+    const Term x = terms.Get(t);
+    return x.k == TK::App && x.args.size() == 3 && NodeOfSym(x.args[0]) == CORE(of) && NodeOfSym(x.args[1]) == CORE(part) ? x.args[2] : 0;
+  }
+  //not(PAST(x)) => PAST(not(x)), PAST(x) => itself; 0 if t has no tense of its own
+  static uint32_t TensedIn(uint32_t t) {
+    const Term x = terms.Get(t);
+    if (x.k != TK::App || x.args.size() != 2) { return 0; }
+    for (const char* g : {"PRESENT", "PAST", "FUTURE"}) { if (IsTagged(t, g, 1)) { return t; } }
+    const uint32_t in = NodeOfSym(x.args[0]) == CORE(not_) ? TensedIn(x.args[1]) : 0;
+    return in ? MkApp(terms.Get(in).args[0], {MkApp(x.args[0], {terms.Get(in).args[1]})}) : 0;
+  }
   static uint32_t Idiom(uint32_t t) {
     const std::vector<IdiomRule>& rules = Idioms();
     if (rules.empty()) { return 0; }
@@ -1612,7 +1643,8 @@ struct Parser {
     for (const IdiomRule& r : rules) {
       Bound b;
       if (!Fills(r.from, t, b)) { continue; }
-      uint32_t m = Settle(Filled(r.to, b));
+      uint32_t m = Unsaid1(Settle(Filled(r.to, b)));
+      if (terms.Get(m).args.size() == 3 && NodeOfSym(terms.Get(m).args[0]) == CORE(being) && IsTagged(terms.Get(m).args[1], "GERUND", 1)) { return MkApp(MkTag("PRESENT"), {no ? MkApp(no, {m}) : m}); }  //it is good to help: now, as anything is
       return no ? MkApp(no, {m}) : m;
     }
     return 0;
@@ -1803,6 +1835,14 @@ struct Parser {
     }
     std::string tag = hx.k == TK::Sym && !hx.s ? syms.Name(hx.v) : "";
     if (tag == "QUESTION" && a.size() == 1) { if (const uint32_t q = MadeOfWhat(a[0])) { return q; } }
+    if (a.size() == 2 && NodeOfSym(h) == CORE(being)) { if (const uint32_t o = PartOfIt(a[1])) { return MkApp(ConceptOf(CORE(having)), {o, a[0]}); } }  //a wheel is part of a car: a car has one
+    if (tag == "PRESENT" && a.size() == 1) { if (const uint32_t c = TensedIn(a[0])) { return c; } }  //it is true that she left: she left
+    if (a.size() == 2 && hx.k == TK::Sym && lex.InRole("infinitive", hx.s ? tree.Spell(hx.s) : syms.Name(hx.v)) && IsTagged(a[0], "QUESTION", 1)) { if (const uint32_t q = GoodTo(a[0], a[1])) { return q; } }
+    if (a.size() == 2 && hx.s && IsPreposition(NodeOfSym(h)) && terms.Get(a[0]).k == TK::Sym) {  //somewhere in the house, either in the house or ...: in it
+      std::string w = terms.Get(a[0]).s ? tree.Spell(terms.Get(a[0]).s) : syms.Name(terms.Get(a[0]).v);
+      Unstar(w);
+      if (lex.InRole("place-unsaid", w)) { return MkApp(h, {a[1]}); }
+    }
     if (hx.s && NodeOfSym(h) == CORE(than) && a.size() == 2 && IsTagged(a[0], "QUESTION", 1)) {  //how much older is Ann than Sue? what she is than Sue
       const uint32_t q = a[0], in = terms.Get(q).args[1], c = IsTagged(in, "PRESENT", 1) || IsTagged(in, "PAST", 1) ? terms.Get(in).args[1] : 0;
       const Term be = c ? terms.Get(c) : Term{};
