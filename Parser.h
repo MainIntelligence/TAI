@@ -2181,6 +2181,7 @@ struct Parser {
     Term c = terms.Get(v);
     if (c.k != TK::App || c.args.size() < 2 || !IsNode(c.args[1], CORE(you)) || !terms.Get(c.args[0]).s) { return 0; }
     if (NodeOfSym(m.args[1]) == CORE(not_)) { return 0; }  //can't you sit?: not a plain request
+    if (NodeOfSym(c.args[0]) == CORE(trusting)) { return 0; }  //can you trust Mike?: asked, no one's told to
     return m.args[1];
   }
   //Q, if t asks to be told it (tell(you, Q, to(me))), else 0

@@ -267,11 +267,11 @@ inline void RunAnswerTests(const std::string& dir, const std::string& file, Tai&
     if (miss) { want = want.substr(2); }
     tai.Forget();
     if (tai.curious) { tree = dict; }  //what it looked up for the last one
-    const bool raised = line.starts_with("raised: "), born = line.starts_with("born: ");  //a mind Ann and Bob are the parents of, or one no one has talked to (World.h STANDING); asked by Ann
+    const bool raised = line.starts_with("raised: "), born = line.starts_with("born: ");  //a mind Ann talked to first, who trusts Bob, or one no one has talked to (World.h STANDING); asked by Ann
     Tai::Raised(raised || born);
     tai.ways.clear();
     tai.warned.clear();
-    if (raised) { tai.Meet("Ann"); tai.Meet("Bob"); tai.LetIn("Bob", "Ann"); }
+    if (raised) { tai.Meet("Ann"); tai.Meet("Bob"); tai.Vouch("Bob", "Ann", 1); }
     tai.Reply(line.substr(raised ? 8 : born ? 6 : 0, bar - (raised ? 8 : born ? 6 : 0)));
     if (tai.curious) { tai.Settle(); }
     std::string got;
@@ -3196,6 +3196,7 @@ int main(int argc, char** argv) {
       {"feel", [&]() { RunBodyTests(dir, tai, t, "feel.txt"); }},  //sensations (World.h SENSATIONS)
       {"cause", [&]() { RunBodyTests(dir, tai, t, "cause.txt"); }},  //what reaches a body, injuries (World.h WHAT REACHES THE BODY)
       {"primes", [&]() { RunBodyTests(dir, tai, t, "primes.txt"); }},  //every semantic prime, by what the mind does with it
+      {"vouch", [&]() { RunBodyTests(dir, tai, t, "vouch.txt"); }},  //trust passed on and taken back, and what shows who's talking
       {"raised", [&]() { RunBodyTests(dir, tai, t, "raised.txt"); }},  //one parent, rules from strangers, jokes and promises (World.h STANDING, TENTATIVE), who it is (TAI.h)
       {"trust", [&]() { RunBodyTests(dir, tai, t, "trust.txt"); }},  //whose word to take, what doings leave behind (World.h STANDING, AUDIT, LEFT BEHIND)
       {"everyday", [&]() { RunBodyTests(dir, tai, t, "everyday.txt"); }},  //rules applied, what's left, whose word it is (World.h EVERYDAY STEPS)

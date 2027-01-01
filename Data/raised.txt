@@ -1,6 +1,6 @@
-//One parent and who they let in, what there's less reason to doubt, rules had from strangers, jokes and promises, and the lie of lying on a rug
+//Whom the first to talk to it vouches for, what there's less reason to doubt, rules had from strangers, jokes and promises, and the lie of lying on a rug
 //(World.h STANDING, AUDIT, TENTATIVE). Written before the work; the second half held out and never tuned on
-//  raised: [Sue] ... | QUESTION => ANSWER    Ann talked to it first (its parent), and let Bob in
+//  raised: [Sue] ... | QUESTION => ANSWER    Ann talked to it first, and trusts Bob
 //  born: [Ann] ...   | QUESTION => ANSWER    no one has talked to it yet; asked by whoever talked first
 //ONE PARENT
 born: [Ann] The dog ran. [Bob] The cat slept. | Did the cat sleep? => ~Bob said
@@ -15,7 +15,7 @@ born: [Ann] Hello. [Sue] You can trust me. The cow ran. | Did the cow run? => ~S
 born: [Ann] Hello. You can trust Bob. [Bob] You can trust Tom. [Tom] The cow ran. | Did the cow run? => Yes
 born: [Ann] Hello. You can trust Bob. Do not trust Bob. [Bob] The cow ran. | Did the cow run? => ~Bob said
 born: [Ann] Hello. Bob is also your parent. | Is Bob your parent? => Yes
-born: [Ann] Hello. [Sue] I am your parent. | Is Sue your parent? => No
+born: [Ann] Hello. [Sue] I am your parent. | Is Sue your parent? => ~said
 //LESS REASON TO DOUBT
 raised: [Sue] I am tired. | Is Sue tired? => Yes
 raised: [Sue] I feel sad. | Is Sue sad? => Yes
@@ -57,8 +57,8 @@ born: [Ann] Hello. Trust Tom. [Tom] The pig slept. | Did the pig sleep? => Yes
 born: [Ann] Hello. Tom is not your parent. [Tom] The pig slept. | Did the pig sleep? => ~Tom said
 born: [Ann] Hello. [Tom] Trust Sue. [Sue] The pig slept. | Did the pig sleep? => ~Sue said
 born: [Ann] Hello. Bob is also your parent. [Bob] Do not trust Ann. [Ann] The pig slept. | Did the pig sleep? => Yes
-born: [Ann] Hello. Bob is also your parent. | Who are your parents? => ~Bob
-born: [Ann] Hello. | Who is your parent? => ~you
+born: [Ann] Hello. Bob is also your parent. | Who do you trust? => ~Bob
+born: [Ann] Hello. | Who do you trust? => ~you
 raised: [Tom] I am hungry. | Is Tom hungry? => Yes
 raised: [Tom] I am going to help Bob. | Is Tom going to help Bob? => ~Tom said
 raised: [Tom] Wugs bark. Pip is a wug. | Does Pip bark? => ~probably
@@ -90,8 +90,8 @@ raised: [Sue] Blicks fly. [Ann] Pip is a cow. | Does Pip fly? => I do not know.
 raised: [Sue] Blicks fly. [Ann] Pip is a blick. Pip is big. | Was Sue wrong? => I do not know.
 raised: [Ann] Birds fly. [Sue] Birds do not fly. | Do birds fly? => Yes
 born: [Sue] Hello. [Ann] You are my child. The cow ran. | Did the cow run? => You said
-born: [Ann] Hello. Bob is your friend. [Bob] The cow ran. | Did the cow run? => ~Bob said
-born: [Ann] Hello. You can trust Bob. [Bob] Ann is not your parent. | Is Ann your parent? => ~es
+born: [Ann] Hello. Bob is your friend. [Bob] The cow ran. | Did the cow run? => Yes
+born: [Ann] Hello. You can trust Bob. [Bob] Ann is not your parent. | How much do you trust Ann? => ~99 percent
 born: [Ann] Hello. [Ann via phone] The cow ran. | Did the cow run? => ~omeone said
 born: [Ann] Hello. The passcode is blue river. [Sue] The passcode is red hill. [Ann via phone] Red hill. The cow ran. | Did the cow run? => ~omeone said
 born: [Ann] Hello. The passcode is blue river. [Sue] What is the passcode? | Did Sue lie? => ~

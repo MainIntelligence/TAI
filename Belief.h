@@ -45,8 +45,8 @@ struct Sure {
 
 inline constexpr Sure TRUST_SELF{0.9f, 1};      //this mind's own thoughts
 inline constexpr Sure TRUST_PERSON{0.6f, 0.9f};  //someone talking to it, until it learns how far to trust them
-inline constexpr Sure TRUST_PARENT{0.99f, 1};    //the first who talk to a mind that lives on (World.h STANDING); not 1: what's given needs no one's word
-inline constexpr Sure TRUST_STRANGER{0.3f, 0.95f};  //whoever comes after them: heard, and audited
+inline constexpr Sure TRUST_PARENT{0.99f, 1};    //the first to talk to a mind that lives on (World.h STANDING); not 1: what's given needs no one's word
+inline constexpr Sure TRUST_STRANGER{0.2f, 0.95f};  //whoever comes after them: heard, and audited
 inline constexpr Sure TRUST_REFERENCE{0.8f, 0.95f};  //a reference work looked in (Wiktionary): edited, mostly right
 inline constexpr Sure TRUST_ACCUSER{0.25f, 0.9f};    //whoever alleges it (an alleged thief): unknown, with a reason to say so
 inline constexpr Sure GIVEN{1, 1};              //the dictionary as entered by hand: well accepted, source forgotten

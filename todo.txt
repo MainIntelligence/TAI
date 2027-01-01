@@ -2169,6 +2169,15 @@ DONE 2026-12-30 AMOUNTS (World.h AMOUNTS; Data/amounts.txt; ./tai -how-many; sta
 - [x] coming into a place adds to those there
 - [x] more money, less water (fewer of what's counted: grammar.txt fewer-mass)
 
+DONE 2027-01-01 LEVELS OF TRUST, AND ANY AGREED SIGN (World.h STANDING, WHAT ONLY THEY KNOW; TAI.h WHO IT IS; Data/vouch.txt, test section vouch)
+- [x] no parent role: whoever talks to it first is trusted right off, and trust is passed on from there, multiplied along the chain (John 60% who trusts Mike: 51%), by how far it's said to go (completely, mostly)
+- [x] grown by what's found so, past whoever vouched; taken back, weighed by whether it knows them by itself, and by the reason given
+- [x] no built-in passcode: words agreed on however put, the way it comes, or what only they would know; secrets are kept from others
+- PROBLEM: that someone vouched for a liar doesn't count against them
+- PROBLEM: trust a little isn't read (a little as one word breaks a little mouse)
+- PROBLEM: agreed words go as plain text over whatever way they came (the browser app has to keep them private)
+- PROBLEM: one distrusted isn't asked for their side; it counts only through what's found so
+
 DONE 2027-01-01 ONE PARENT, WHO IT IS, JOKES AND PROMISES, RULES FROM STRANGERS (World.h STANDING, JOKES AND PROMISES, TENTATIVE; TAI.h WHO IT IS; Lexicon.h FORMS BY MEANING, Parser.h PLACED; Data/raised.txt, test section raised)
 - [x] one parent, the first to talk to it, who can let others in and take it back
 - [x] what one feels is taken, what one is barely, what one means to do is only their word
@@ -2178,7 +2187,7 @@ DONE 2027-01-01 ONE PARENT, WHO IT IS, JOKES AND PROMISES, RULES FROM STRANGERS 
 - [x] lying on a rug is another doing than lying to someone
 - PROBLEM: two rules of a stranger's that hold for each other's sake aren't looked for; a rule and the one it's tried on may both be theirs
 - PROBLEM: a passcode goes as plain text over whatever way it came (the browser app has to keep it private), and it can't show who it is itself
-- PROBLEM: you can trust Bob lets Bob in as a parent: there's nothing between that and a stranger but the passcode
+- [x] nothing between a parent and a stranger (levels of trust, above)
 
 DONE 2027-01-01 WHOM TO TRUST, LIES AND MISTAKES, WHAT DOINGS LEAVE (World.h STANDING, AUDIT, WHY THEY SAY IT, LEFT BEHIND; Data/trust.txt, test section trust; Data/acts.txt; ./tai -trust, -learn-acts)
 - [x] the first two to talk to it are believed outright, like parents; anyone after is a stranger, whose word is named and checked, and who's believed after three things of theirs were found so

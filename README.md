@@ -183,9 +183,10 @@ How English words sound comes from the [CMU Pronouncing Dictionary](https://gith
 ./tai -nosave -offline -world "John broke the cup. John said that Tom broke the cup. Did John lie?"  # a lie: he knew
 ./tai -nosave -offline -world "John was in the kitchen. The cup was in the kitchen. John said that Tom broke the cup. Did Tom break the cup?"  # and why he may say so
 ./tai -nosave -offline -trust Sue "[Ann] Sue ate the cake. [Bob] The cat slept. [Sue] I did not eat the cake. [Ann] The cow ran."  # whom it trusts: the first to talk to it outright, others as what they say turns out
-./tai -nosave -offline -world "[Ann] Hello. You can trust Bob. [Sue] The cat slept. [Bob] The cow ran. Who are your parents? Did the cow run? Did the cat sleep?"  # a parent lets others in
+./tai -nosave -offline -world "[Ann] Hello. You can trust John. [John] This is Mike, you can trust him. [Mike] The cow ran. Did the cow run? How much do you trust Mike? Why do you trust Mike?"  # trust passed on, multiplied out along the chain
 ./tai -nosave -offline -world "[Ann] Hello. [Sue] Blicks fly. [Ann] Pip is a blick. Does Pip fly?"  # a rule from a stranger: gone by, with probably, till it fails
-./tai -nosave -offline -world "[Ann] Hello. The passcode is blue river. [Ann via phone] The cow ran. [Ann via web] Hello. Blue river. The pig slept. [Ann] Did the cow run? Did the pig sleep?"  # who it is, when it came another way
+./tai -nosave -offline -world "[Ann] Hello. We will have a secret phrase \"I love sweet pickled onion\", so you know it is me or a friend. [Ann via phone] The cow ran. I love sweet pickled onion. The pig slept. Did the pig sleep?"  # who it is, when it came another way: by whatever was agreed on
+./tai -nosave -offline -world "[Ann] Hello. Only I know that the cat ate the fish. [Ann via phone] Hello. The cat ate the fish. The pig slept. Did the pig sleep?"  # or by what only they would know
 ./tai -nosave -offline -world "When you zorp a thing, it is gone. Tom had three apples. Tom zorped one apple. How many apples does Tom have?"  # what a doing leaves, told
 ./tai -nosave -offline -size spoon "A spoon is smaller than a plate. A spoon is bigger than an apple."
 ./tai -nosave -offline -world "The dog ran to the wall. Is a wall bigger than a cup?"   # sizes it knows, looks up or asks for

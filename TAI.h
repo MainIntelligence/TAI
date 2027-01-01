@@ -1682,6 +1682,9 @@ struct Tai {
       if (!pending) { Open(*journal.back().ops); }
       pending = nullptr;
     }
+    if (told && World::raised) {  //if someone uses the phone, it is me (WHO IT IS)
+      if (const std::string c = WayTold(t); !c.empty()) { Agree(world.speaker, {Agreed::WORDS, "", "", true}, c); atOnce.push_back("I will know that it is you when it comes that way."); return; }
+    }
     size_t a0 = world.absorbed.size();
     world.heard = rs.back().toks;
     if (kept && !language) { world.Spoke(t); }  //what they say, and to what (World.h PRECURSORS)
@@ -8465,113 +8468,286 @@ struct Tai {
     return rs;
   }
   /******************** WHO IT IS ***********************/
-  /* A name typed shows nothing by itself. What does is how it came:
-       this computer     whoever could log on to it: taken for who they say ([Ann] hello)
-       anywhere else     [Ann via phone]: if Ann is someone it knows, it's only someone who says so till they give the passcode, asked for
-                         once; heard meanwhile as a stranger, by themselves. TRIES wrong, and nothing more is taken for it from there. One
-                         it doesn't know has nothing to gain by the name, and is heard as any stranger
-     The passcode is between its parents and whoever they trust with it: told by a parent (our passcode is blue river), on this computer or
-     once shown. It's never kept, said back, looked up or read as a sentence: only a salted hash of it is (SLOW rounds). One it doesn't
-     know who gives it is vouched for. A parent is told of who failed, the next time they talk here.
-       PROBLEM: it goes as plain text: the channel has to keep it private (the app's work), and short ones can be guessed by whoever has the mind's files
-       PROBLEM: it can't show who it is itself, to them */
+  /* A name typed shows nothing by itself. Who it is goes by signs (Sign): anything that only they, or only who they trust with it, would say, do or
+     know. None is built in as the way: each is agreed on in words, whoever's it is, and read by its meaning (SignIn, WayTold), or comes of
+     what it knows:
+       this computer      whoever could log on to it: taken for who they say ([Ann] hello)
+       words agreed on    we'll have a secret phrase "...", so you know it's me or a friend; if someone says "...", it is me; the passcode is ...
+       the way it comes   if someone uses the phone, it is me ([Ann via phone])
+       what only they know   only I know that the cat ate the fish; things they alone told it (World.h WHAT ONLY THEY KNOW): tell me something
+                          only Ann would know. Needs nothing agreed on beforehand
+     Whoever claims a name it knows over anything else, with no sign of it, is someone: heard as a stranger, and asked for what would show it.
+     Once it's shown, what they said till then is theirs. Words that are a friend's too bring whoever says them in on the trust of whose
+     they are (World.h STANDING: passed on), not as them. TRIES wrong answers, and no words are taken from there any more.
+     The words themselves are never kept, said back, looked up or read: the sentence is read with something else in their place, and only a salted
+     hash of them is kept (SLOW rounds).
+       PROBLEM: words go as plain text: the channel has to keep them private (the app's work), and short ones can be guessed by whoever has the mind's files
+       PROBLEM: the way it comes is only as good as the channel's word for it
+       PROBLEM: it can't show who it is itself, to them
+       PROBLEM: words agreed on, of more than one sentence, have to be all that's said */
   static constexpr int TRIES = 3;
-  static constexpr int SLOW = 20000;
-  struct Way { uint32_t as = 0, says = 0; bool shown = false, asked = false; int tries = 0; };
+  static constexpr int CHECKS = 30;        //sentences tried as the words, from one place
+  static constexpr int SLOW = 5000;
+  struct Way { uint32_t as = 0, says = 0; bool shown = false, asked = false; int tries = 0, checks = 0; std::string by; };
   std::map<std::string, Way> ways;       //channel and name => who it's taken for; only while it runs
+  std::set<uint32_t> here;               //who talked on this computer since it woke
   std::vector<std::string> atOnce;       //to say with the answers
-  std::vector<std::string> warned;       //to tell a parent
+  std::vector<std::pair<uint32_t, std::string>> warned;  //whom to tell what
   static std::string CodeOf(const std::string& s) {  //as compared: words, in lower case
     std::string out;
-    for (const std::string& w : Learned::Tokens(s)) { if (std::isalnum((unsigned char)w[0]) || (unsigned char)w[0] >= 128) { out += Sep(out, " ") + Lower(w); } }
+    for (const std::string& w : Learned::Tokens(s)) {
+      std::string k;
+      for (const char c : Lower(w)) { if (std::isalnum((unsigned char)c) || (unsigned char)c >= 128) { k += c; } }
+      if (!k.empty()) { out += Sep(out, " ") + k; }
+    }
+    return out;
+  }
+  static std::string Hex1(const auto& h) {
+    std::string out;
+    for (const unsigned char c : h) { out += "0123456789abcdef"[c >> 4]; out += "0123456789abcdef"[c & 15]; }
     return out;
   }
   static std::string HashOf(const std::string& salt, const std::string& code) {
     seal::Bytes h = seal::Hmac(salt, code);
     for (int i = 0; i < SLOW; i++) { h = seal::Hmac(h, code); }
-    std::string out;
-    for (const unsigned char c : h) { out += "0123456789abcdef"[c >> 4]; out += "0123456789abcdef"[c & 15]; }
-    return out;
+    return Hex1(h);
   }
-  bool SetPasscode(const std::string& code) {
-    uint8_t r[16];
-    if (CodeOf(code).empty() || !seal::Random(r, sizeof r)) { return false; }
-    world.codeSalt.clear();
-    for (const uint8_t c : r) { world.codeSalt += "0123456789abcdef"[c >> 4]; world.codeSalt += "0123456789abcdef"[c & 15]; }
-    world.codeHash = HashOf(world.codeSalt, CodeOf(code));
+  //What s agrees on, if it does
+  struct Agreed {
+    enum { NO, WORDS, ASKS, HAVE, FORGET } is = NO;
+    std::string code, called;  //the words, as compared; what they were called: secret phrase
+    bool only = false;         //it shows the one who says so, no friend of theirs
+  };
+  static Agreed SignIn(const std::string& s) {
+    Agreed a;
+    //What's quoted, or after is (the passcode is blue river), or between says and the comma (if someone says blue river, it is me)
+    std::string rest = s;
+    size_t from = std::string::npos, to = 0;
+    const auto between = [&](const std::string& l, const std::string& r) {
+      const size_t i = s.find(l), j = i == std::string::npos ? i : s.find(r, i + l.size());
+      if (j != std::string::npos && from == std::string::npos) { a.code = CodeOf(s.substr(i + l.size(), j - i - l.size())); from = i, to = j + r.size(); }
+    };
+    between("\"", "\"");
+    between("\u201c", "\u201d");
+    const bool quoted = from != std::string::npos;
+    struct Word { std::string w; size_t at, end; };
+    std::vector<Word> ws;
+    for (size_t i = 0; i < s.size();) {
+      while (i < s.size() && !std::isalnum((unsigned char)s[i])) { i++; }
+      size_t j = i;
+      while (j < s.size() && (std::isalnum((unsigned char)s[j]) || s[j] == '\'' || s[j] == '-' || (unsigned char)s[j] >= 128)) { j++; }
+      if (j > i && !(quoted && i >= from && i < to)) { ws.push_back({Lower(s.substr(i, j - i)), i, j}); }
+      i = std::max(j, i + 1);
+    }
+    const auto is = [](const std::string& w, const auto& f) { return std::ranges::any_of(lex.Analyze(w), [&](const Analysis& x) { return std::ranges::any_of(tree.WordSenses(x.lemma, language), [&](uint32_t n) { return f(tree.senses[n].node); }); }); };
+    size_t named = 0;  //the word after what it's called
+    for (size_t i = 0; i < ws.size() && !named; i++) {
+      if (!is(ws[i].w, [](uint32_t n) { return tree.Flag(n, "secret"); })) { continue; }
+      const bool noun = is(ws[i].w, [](uint32_t n) { return tree.Flag(n, "secret") && IsNoun(n); });
+      if (noun) { a.called = ws[i].w; named = i + 1; }
+      else if (i + 1 < ws.size() && !is(ws[i + 1].w, [](uint32_t n) { return n == CORE(that) || n == CORE(being); })) { a.called = ws[i].w + " " + ws[i + 1].w; named = i + 2; }
+    }
+    const auto copula = [&](size_t i) { return i < ws.size() && std::ranges::any_of(lex.Analyze(ws[i].w), [](const Analysis& x) { return lex.InRole("copula", x.lemma); }); };
+    const bool asks = s.contains('?');
+    if (!quoted && named && !asks && copula(named) && named + 1 < ws.size()) { from = ws[named + 1].at; to = std::min(s.find(',', from), s.size()); while (to > from && std::ispunct((unsigned char)s[to - 1])) { to--; } a.code = CodeOf(s.substr(from, to - from)); }
+    if (!quoted && !named) {
+      for (size_t i = 1; i + 1 < ws.size() && from == std::string::npos; i++) {
+        const size_t e = s.find(',', ws[i].end);
+        if (is(ws[0].w, [](uint32_t n) { return n == CORE(if_) || n == CORE(when); }) && is(ws[i].w, [](uint32_t n) { return n == CORE(saying); }) && e != std::string::npos && e > ws[i + 1].at) { from = ws[i + 1].at; to = e; a.code = CodeOf(s.substr(from, to - from)); }
+      }
+    }
+    if (from == std::string::npos && !named) { return a; }
+    if (from != std::string::npos) {  //read with something else there
+      const bool beside = quoted && named && (named == ws.size() || ws[named].at > from) && ws[named - 1].end <= from;  //a secret phrase "..."
+      std::string l = s.substr(0, from);
+      if (beside) { while (!l.empty() && l.back() == ' ') { l.pop_back(); } }
+      rest = l + (beside ? "" : MENTION_L + "words" + MENTION_R) + s.substr(to);
+    }
+    const Reading r = ::Read(::Hear(rest).toks, false, false);
+    bool says = false, me = false, other = false, friend1 = false, forget = false, no = false, wh = false;
+    std::function<void(uint32_t)> walk = [&](uint32_t t) {
+      const Term x = terms.Get(t);
+      if (x.k != TK::App) { return; }
+      const uint32_t n = World::NodeOf(x.args[0]);
+      says |= n == CORE(saying) && x.args.size() == 3 && IsMention(World::Name(x.args[2]));
+      forget |= n == CORE(forgetting);
+      no |= n == CORE(not_) || (n && tree.Flag(n, "ending"));
+      if (n == CORE(being) && x.args.size() == 3 && World::BranchNodeOf(x.args[1]) == CORE(pronoun)) {  //it is me, or a friend
+        std::function<void(uint32_t)> who = [&](uint32_t y) {
+          const uint32_t k = World::NodeOf(y);
+          me |= k == CORE(me) || k == CORE(i);
+          other |= World::IsName(y);
+          friend1 |= k && IsNoun(k) && tree.PropOf(k, "credit");
+          if (const Term z = terms.Get(y); z.k == TK::App) { for (uint32_t q : z.args) { who(q); } }
+        };
+        who(x.args[2]);
+      }
+      for (uint32_t y : x.args) { walk(y); }
+    };
+    for (uint32_t t : r.terms) { walk(t); wh |= World::HasWh(t); }
+    if (from == std::string::npos) {  //our secret phrase, not what it is
+      if (forget || (no && !asks)) { a.is = Agreed::FORGET; }
+      else if (asks) { a.is = wh ? Agreed::ASKS : Agreed::HAVE; }
+      return a;
+    }
+    if (a.code.empty() || !(named || (says && me)) || other) { return a; }  //Tom said "hello"
+    a.is = Agreed::WORDS;
+    a.only = me && !friend1;
+    return a;
+  }
+  //If someone uses the phone, it is me: the channel, "" if t says no such thing
+  static std::string WayTold(uint32_t t) {
+    if (!IsApp(t, 2) || !(World::NodeOf(World::Head(t)) == CORE(if_) || World::NodeOf(World::Head(t)) == CORE(when))) { return ""; }
+    const auto isme = [](uint32_t y) {
+      uint32_t c = World::VerbClause(y);
+      if (IsApp(c, 2) && World::NodeOf(World::Head(c)) == CORE(knowing)) { c = World::VerbClause(World::Arg(c, 2)); }
+      return IsApp(c, 2) && World::NodeOf(World::Head(c)) == CORE(being) && (World::NodeOf(World::Arg(c, 2)) == CORE(me) || World::NodeOf(World::Arg(c, 2)) == CORE(i));
+    };
+    const int w = isme(World::Arg(t, 1)) ? 2 : isme(World::Arg(t, 2)) ? 1 : 0;  //it's me when I use the phone; when it's me, I use the phone
+    if (!w) { return ""; }
+    std::string out;
+    std::function<void(uint32_t)> walk = [&](uint32_t y) {
+      const Term x = terms.Get(y);
+      if (x.k != TK::App) { return; }
+      if (x.args.size() == 2 && World::NodeOf(x.args[0]) == CORE(the) && terms.Get(x.args[1]).k == TK::Sym) { out = World::Name(x.args[1]); Unstar(out); }
+      for (uint32_t z : x.args) { walk(z); }
+    };
+    walk(World::Arg(t, w));
+    return Lower(out);
+  }
+  bool Agree(uint32_t by, const Agreed& a, const std::string& channel = "") {
+    World::Sign g{by, a.only, a.called, channel};
+    if (channel.empty()) {
+      std::array<uint8_t, 16> r;
+      if (a.code.empty() || !seal::Random(r.data(), r.size())) { return false; }
+      g.salt = Hex1(r);
+      g.hash = HashOf(g.salt, a.code);
+    }
+    std::erase_if(world.signs, [&](const World::Sign& o) { return o.by == by && o.channel == channel; });  //a new one takes the old one's place
+    world.signs.push_back(g);
     return true;
   }
-  bool IsPasscode(const std::string& code) const { return !world.codeHash.empty() && seal::Same(HashOf(world.codeSalt, CodeOf(code)), world.codeHash); }
-  //Our passcode is blue river: what's after is. "?" if it's asked for, "" if s is neither. Found by its words, never read
-  static std::string PassIn(const std::string& s) {
-    const std::vector<std::string> ws = Learned::Tokens(s);
-    for (size_t i = 0; i < ws.size(); i++) {
-      const std::vector<uint32_t> ss = tree.SensesOf(Lower(ws[i]));
-      if (std::ranges::none_of(ss, [](uint32_t x) { return tree.Flag(tree.senses[x].node, "secret"); })) { continue; }
-      if (s.contains('?')) { return "?"; }
-      if (i + 2 < ws.size() && std::ranges::any_of(lex.Analyze(Lower(ws[i + 1])), [](const Analysis& a) { return lex.InRole("copula", a.lemma); })) {
-        std::string out;
-        for (size_t k = i + 2; k < ws.size(); k++) { out += Sep(out, " ") + ws[k]; }
-        return CodeOf(out);
-      }
-    }
-    return "";
+  //Does g show someone it takes for who? Their own, or one they're trusted with by whose it is
+  bool SignOf(const World::Sign& g, uint32_t who) const {
+    return g.by == who || (!g.only && std::ranges::any_of(world.backings, [&](const World::Backing& b) { return b.by == g.by && b.who == who && b.how > 0; }));
   }
-  //Who name is, heard over channel ("": this computer). part: what they said, less any passcode in it
-  std::string HeardAs(const std::string& name, const std::string& channel, std::string& part) {
-    const auto know = [&](const std::string& n) { const uint32_t t = MkTag(n + "*"); for (uint32_t id : world.met) { if (world.ents[id].name == t) { return id; } } for (const auto& [id, by] : world.parents) { if (world.ents[id].name == t) { return id; } } return 0u; };
-    std::string rest, said1;
-    Way* w = nullptr;
-    if (!channel.empty() && World::raised) {
-      w = &ways[channel + "/" + name];
-      if (!w->as) { w->says = know(name); w->shown = !w->says; }
+  const World::Sign* Matches(const std::string& code) const {
+    for (const World::Sign& g : world.signs) { if (!g.hash.empty() && seal::Same(HashOf(g.salt, code), g.hash)) { return &g; } }
+    return nullptr;
+  }
+  uint32_t KnownAs(const std::string& name) const {
+    const uint32_t t = MkTag(name + "*");
+    for (uint32_t id : world.met) { if (world.ents[id].name == t) { return id; } }
+    for (const World::Backing& b : world.backings) { if (world.ents[b.who].name == t) { return b.who; } }
+    return 0;
+  }
+  //What would show who, in words; "" if nothing would yet
+  std::string WouldShow(uint32_t who, const std::string& name) const {
+    for (const World::Sign& g : world.signs) { if (!g.hash.empty() && SignOf(g, who)) { return g.called.empty() ? "What did we agree that you would say?" : "What is our " + g.called + "?"; } }
+    return world.HasSecrets(who) ? "Tell me something only " + name + " would know." : "";
+  }
+  void Shown(Way& w, const std::string& name, const std::string& by) {
+    w.shown = true;
+    w.by = by;
+    atOnce.push_back("Hello, " + name + ".");
+    if (w.as) { world.claimants.erase(w.as); world.SameOne(w.as, w.says); }
+  }
+  static std::vector<std::string> Pieces(const std::string& part) {  //its sentences; a mark in quotes ends none
+    std::vector<std::string> out(1);
+    bool in = false;
+    for (const char c : part) {
+      out.back() += c;
+      in ^= c == '"';
+      if (!in && (c == '.' || c == '!' || c == '?' || c == '\n')) { out.push_back(""); }
     }
-    //Sentence by sentence: one with the passcode in it goes no further
-    for (size_t p = 0; p < part.size();) {
-      size_t e = part.find_first_of(".!?\n", p);
-      e = e == std::string::npos ? part.size() : e + 1;
-      const std::string s = part.substr(p, e - p);
-      p = e;
-      std::string code = World::raised ? PassIn(s) : "";
-      const bool told = !code.empty();
-      if (code == "?") { atOnce.push_back("I can not say it. I only keep enough to know it when I hear it."); continue; }
-      const std::vector<std::string> ws = Learned::Tokens(s);
-      const auto is = [](const std::string& x, const char* cls) { return std::ranges::any_of(lex.Analyze(Lower(x)), [&](const Analysis& a) { return lex.HasClass(a.lemma, cls); }); };
-      //Only a few words that say nothing of anyone are an answer to what was asked (blue river); a passcode that's a sentence: the passcode is ...
-      const bool answer = w && !w->shown && !world.codeHash.empty() && !told && !ws.empty() && ws.size() <= 6 && std::ranges::none_of(ws, [&](const std::string& x) { return is(x, "verb") || is(x, "interjection"); });
-      if (!told && !answer) { rest += s; continue; }
-      if (answer) { code = CodeOf(s); if (code.empty()) { continue; } }
-      const uint32_t id = w ? (w->shown ? know(name) : 0) : name.empty() ? SPEAKER : know(name);
-      if (told && (world.parents.contains(id) || (world.parents.empty() && !w))) {
-        if (world.parents.empty()) { world.Meet(name.empty() ? SPEAKER : world.Real1(MkTag(name + "*"))); }
-        atOnce.push_back(SetPasscode(code) ? "I will know it when I hear it." : "I could not keep it.");
+    if (out.back().empty()) { out.pop_back(); }
+    return out;
+  }
+  //Who name is, heard over channel ("": this computer). part: what they said, less any words agreed on in it
+  std::string HeardAs(const std::string& name, const std::string& channel, std::string& part) {
+    if (!World::raised) { return name; }
+    Way* w = nullptr;
+    if (!channel.empty()) {
+      w = &ways[channel + "/" + name];
+      if (!w->as && !w->shown) {
+        w->says = KnownAs(name);
+        if (!w->says) { w->shown = true; }
+        for (const World::Sign& g : world.signs) { if (!w->shown && g.channel == Lower(channel) && SignOf(g, w->says)) { w->shown = true; w->by = "You use the " + g.channel + "."; } }
+      }
+    }
+    const auto id = [&] { return name.empty() ? SPEAKER : world.Real1(MkTag(name + "*")); };
+    if (!w) { if (here.insert(id()).second && here.size() > 1) { world.Overheard(); } }
+    //Who says the words: shown, or brought in by whose they are. 1 they were, 0 not, -1 theirs already
+    const auto said = [&](const std::string& code) {
+      const World::Sign* g = Matches(code);
+      if (!g) { return 0; }
+      if (w && !w->shown) { if (!SignOf(*g, w->says)) { return 0; } Shown(*w, name, "You said what we agreed on."); return 1; }
+      const uint32_t me = id();
+      if (me == g->by) { return -1; }
+      if (g->only) { return 0; }
+      world.Meet(me);
+      world.Back({g->by, me, World::VOUCHED, g->by});
+      atOnce.push_back("Thank you.");
+      return 1;
+    };
+    const auto wrong = [&] {
+      if (!w) { return; }
+      w->tries++;
+      atOnce.push_back(w->tries > TRIES ? "I will not take it from here any more." : "That is not it.");
+      if (w->tries == TRIES && w->says) { warned.push_back({w->says, "Someone said that they were you, and did not know what we agreed on."}); }
+    };
+    const auto words = [](const std::string& s, const char* cls) { return std::ranges::any_of(Learned::Tokens(s), [&](const std::string& x) { return std::ranges::any_of(lex.Analyze(Lower(x)), [&](const Analysis& a) { return lex.HasClass(a.lemma, cls); }); }); };
+    std::vector<std::string> ss = Pieces(part);
+    if (ss.size() > 1 && !world.signs.empty() && (!w || w->tries < TRIES) && said(CodeOf(part)) != 0) { ss.clear(); }
+    std::string rest;
+    for (const std::string& s : ss) {
+      const Agreed a = SignIn(s);
+      const bool can = !w || w->shown;
+      if (a.is == Agreed::ASKS) { atOnce.push_back("I can not say it. I only keep enough to know it when I hear it."); continue; }
+      if (a.is == Agreed::HAVE) { atOnce.push_back(can && std::ranges::any_of(world.signs, [&](const World::Sign& g) { return !g.hash.empty() && SignOf(g, id()); }) ? "Yes." : "No."); continue; }
+      if (a.is == Agreed::FORGET) { if (can) { const uint32_t me = id(); std::erase_if(world.signs, [&](const World::Sign& g) { return g.by == me && !g.hash.empty(); }); atOnce.push_back("I will not go by it any more."); } continue; }
+      if (a.is == Agreed::WORDS) {
+        if (w && w->tries >= TRIES) { wrong(); continue; }
+        if (const int k = said(a.code)) { if (k < 0) { atOnce.push_back("I know it already."); } continue; }
+        if (!can) { wrong(); continue; }
+        world.Meet(id());
+        atOnce.push_back(!Agree(id(), a) ? "I could not keep it." : a.only ? "I will know that it is you when I hear it." : "I will know that it is you or a friend when I hear it.");
         continue;
       }
-      if (w && w->tries >= TRIES) { atOnce.push_back("I will not take it from here any more."); continue; }
-      if (world.codeHash.empty()) { if (told) { atOnce.push_back("I have no passcode."); } else { rest += s; } continue; }
-      if (IsPasscode(code)) {
-        if (w && w->says) { w->shown = true; atOnce.push_back("Hello, " + name + "."); }
-        else { const uint32_t v = name.empty() ? SPEAKER : world.Real1(MkTag(name + "*")); world.passed.insert(v); world.Meet(v); world.ents[v].trust = world.Standing(v); atOnce.push_back("Thank you. I trust who knows it."); }
-        continue;
-      }
-      if (w) { w->tries++; }
-      atOnce.push_back("That is not it.");
-      if (w && w->tries == TRIES && w->says) { warned.push_back("Someone said they were " + name + ", and did not know the passcode."); }
+      const std::string code = CodeOf(s);
+      const bool few = !code.empty() && std::ranges::count(code, ' ') < 12;
+      if (few && !world.signs.empty() && (!w || (w->tries < TRIES && ++w->checks <= CHECKS)) && said(code) != 0) { continue; }
+      //A few words that say nothing of anyone (red river) answer what was asked, or would be
+      if (few && w && !w->shown && std::ranges::count(code, ' ') < 6 && !words(s, "verb") && !words(s, "interjection") && std::ranges::any_of(world.signs, [&](const World::Sign& g) { return !g.hash.empty() && SignOf(g, w->says); })) { wrong(); continue; }
+      rest += s;
     }
     part = rest;
-    if (!w || w->shown) { return name; }
+    if (!w || w->shown) {
+      world.shownBy = !w ? "You talk to me on my own computer." : w->by;
+      world.showWith.clear();
+      return name;
+    }
+    const std::string show = WouldShow(w->says, name);
     if (!w->as) {  //someone who says so: no name of their own
       Entity& e = world.New();
       e.SetKind(CORE(person));
       w->as = e.id;
       world.claimants.insert(w->as);
-      if (world.codeHash.empty()) { warned.push_back("Someone said they were " + name + ", and I could not tell. We need a passcode."); }
+      if (show.empty()) { warned.push_back({w->says, "Someone said that they were you, and I could not tell. How can I know that it is you?"}); }
     }
-    if (!w->asked) {
-      w->asked = true;
-      atOnce.push_back(world.codeHash.empty() ? "I can not tell whether you are " + name + "." : "I can not tell whether you are " + name + ". What is the passcode?");
-    }
+    if (!w->asked) { w->asked = true; atOnce.push_back("I can not tell whether you are " + name + "." + (show.empty() ? "" : " " + show)); }
+    world.shownBy.clear();
+    world.showWith = show.empty() ? "" : show.starts_with("Tell") ? "You can tell me something only " + name + " would know." : "You can say what we agreed on.";
     return "@" + std::to_string(w->as);
+  }
+  //After they were heard: was it what only they'd know? a way to know them by? And what they're to be told
+  void NowShown(const std::string& name, const std::string& channel) {
+    if (!World::raised) { return; }
+    Way* w = channel.empty() ? nullptr : &ways[channel + "/" + name];
+    if (w && !w->shown && w->as && world.Shows1(w->as, w->says)) { Shown(*w, name, "You told me something only you would know."); }
+    if (w && !w->shown) { return; }
+    const uint32_t me = name.empty() ? SPEAKER : Source(name);
+    std::erase_if(warned, [&](const auto& x) { if (x.first == me) { atOnce.push_back(x.second); } return x.first == me; });
   }
   //Text with speakers marked: "[John] the dog ran. [Mary] the dog didn't run." Unmarked text is the speaker's (@2)
   static constexpr std::string_view VIA = " via ";  //[Ann via phone]: how it came (WHO IT IS)
@@ -8597,9 +8773,10 @@ struct Tai {
       std::string part = text.substr(p, open == std::string::npos ? std::string::npos : open - p);
       if (part.find_first_not_of(" \t\n") != std::string::npos) {
         const size_t v = who.find(VIA);
-        const std::string name = who.substr(0, v), as = HeardAs(name, v == std::string::npos ? "" : who.substr(v + VIA.size()), part);  //(WHO IT IS)
+        const std::string name = who.substr(0, v), via = v == std::string::npos ? "" : who.substr(v + VIA.size());
+        std::string as = HeardAs(name, via, part);  //(WHO IT IS)
         if (part.find_first_not_of(" \t\n") != std::string::npos) { for (Reading& r : Hear(as, part, learn)) { out.push_back(r); } }
-        if (v == std::string::npos && !warned.empty() && world.parents.contains(name.empty() ? SPEAKER : Source(name))) { for (const std::string& s : std::exchange(warned, {})) { atOnce.push_back(s); } }
+        NowShown(name, via);
       }
       if (open == std::string::npos) { break; }
       size_t close = text.find(']', open);
@@ -8656,6 +8833,7 @@ struct Tai {
     Wondered();  //why the story's acts were done, thought while reading (World.h OUTCOMES)
     SizedNow(from);
     for (size_t i = from; i < world.replies.size(); i++) {
+      if (world.Withheld(world.replies[i].first, world.replies[i].second)) { out.push_back("I can not say that."); continue; }  //it's someone else's to know (World.h WHAT ONLY THEY KNOW)
       if (world.replies[i].second == World::DontKnow() && !unheard.empty()) { later.push_back({unheard, text}); unheard.clear(); out.push_back("I will look it up."); continue; }  //how cat sounds
       if (world.replies[i].second == World::DontKnow() && Lacking()) { promised = true; owed.push_back(SayTerm(world.replies[i].first)); out.push_back("I do not know yet. I will look it up."); continue; }  //answered when it's found (Arrive)
       if (world.replies[i].second == World::DontKnow()) { if (const std::string a = AskedOpen(world.replies[i].first); !a.empty()) { out.push_back(a); continue; } }  //OPEN QUESTIONS
@@ -8712,6 +8890,7 @@ struct Tai {
     uint32_t t = r.terms[0];
     if (Speaker::IsClause(t) || waiting || World::Praise(t)) { return true; }  //good job: praise (World.h SHARING)
     if (World::T(t).k == TK::Sym && World::Goodness(t)) { return true; }  //great.: that is great, said of what just happened (World.h ATTITUDE)
+    if (IsApp(t, 1) && World::HeadIs(World::Arg(t, 1), "QUESTION")) { return true; }  //how much do you trust John?
     uint32_t h = IsApp(t) ? World::Head(t) : t;
     std::string n = World::T(h).k == TK::Sym ? World::Name(h) : "";
     return n == "QUESTION" || n == "COMMAND" || Speaker::Branch(h) == "interjection" || Speaker::Branch(h) == "conjunction";
@@ -9537,12 +9716,14 @@ struct Tai {
     }
     return out;
   }
-  /* A mind that lives on trusts as one raised does (World.h STANDING): the first two to talk to it believed outright, like parents, anyone after a stranger
+  /* A mind that lives on trusts as one raised does (World.h STANDING): the first to talk to it believed outright, others as far as they're vouched for, anyone else a stranger
      whose word is checked before it's believed. Off: everyone alike, as what's told in a story is */
   static void Raised(bool on) { World::raised = on; }
   void Meet(const std::string& who) { world.heardFrom[Source(who)]++; world.Meet(Source(who)); }
-  //who is a parent from now, as by said ("": whoever talked first); what you can trust Bob does, said by a parent
-  void LetIn(const std::string& who, const std::string& by = "") { const uint32_t id = Source(who); world.parents.try_emplace(id, by.empty() ? 0 : Source(by)); world.ents[id].trust = world.Standing(id); }
+  //by says that who can be trusted, so far (0..1; less than 0: that they can't); what you can trust Bob does
+  void Vouch(const std::string& who, const std::string& by, float how = World::VOUCHED) { world.Back({Source(by), Source(who), how, Source(by)}); }
+  //How far who is trusted, 0..1
+  float Trusted(const std::string& who) { return world.Standing(Source(who)).lo; }
   /* How what who said turned out (World.h AUDIT): "right: The dog ran.", "lied: Sue did not eat the cake. (Sue ate the cake.)", mistaken, wrong (and
      nothing says which). who "": everyone told of or talking */
   std::vector<std::string> Checked(const std::string& who = "") {
