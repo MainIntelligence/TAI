@@ -1,6 +1,6 @@
 # Values: weighing what matters, to whom, and how much
 
-Status: for approval. Nothing here is built yet.
+Status: approved 2027-01-01, with the three decisions at the end.
 
 ## Why
 TAI can say that living matters more than being honest, and forgives a lie by it. But it only knows *more* or *less*: a lie for something nearly as
@@ -44,7 +44,7 @@ Two questions, kept apart: **how much does this value matter to this person** (w
 | 3. Tolerate until it hurts | A difference in values that costs no one anything gets no objection. It starts to count when something of someone's is at stake, and hurting counts the same whoever it's done to |
 | 4. Reciprocity | What they gave way on for us, and we for them, is counted from what happened, as trust is. It changes how far we go out of our way for them. It never makes hurting them matter less |
 | 5. Consequence | This is the sum itself, over what's likely to follow |
-| 6. Firm and flexible | A firm value isn't traded for a flexible one, however large. Two firm ones are weighed against each other. Learned from "I would never ...", "very important to me", and from what someone refused to give up |
+| 6. Firm and flexible | Firm is a level, not an absolute: a firm value isn't traded for a flexible one, however large, and two firm ones are weighed against each other like any two. So there's always a choice, and neither stops being firm. Whose is whose is learned of each person, from "I would never ...", "very important to me", and what they refused to give up |
 
 ## The three problems
 **1. Scale: what a lie costs.** With *g* how many doublings honesty is above what was gained, counting the sizes of both (a lie that got Tom blamed is a
@@ -85,9 +85,12 @@ Advice uses the asker's values, with harm to others always counted. Example:
 > Probably. John will probably be angry, but being honest is more important than being happy.
 
 ## Guards
-- Not hurting people is firm for TAI from the start, and telling it otherwise doesn't change that, however trusted the teller. Other values can be taught.
+- Care (of people, and of things and tasks) is firm for TAI from the start, taught by a sentence like any value. Only one firm value to start with means none can clash;
+  caring for Ann against caring for Tom is one value, weighed by size. Harmony (not hurting people) is high, and flexible.
+- A firm value moves only by reasons, never by being told, however often.
 - This decides what TAI says, advises and thinks of people. It gives it no new power to act.
-- TAI itself doesn't lie. It may keep something back or soften it, as it does now, and says that it is when asked.
+- TAI may lie when it deems it moral, by the same sum as anyone's. It always knows that it did: its own facts stay as they are, what it said is kept as said, and
+  `Tai::Lies` lists each with its reasons, so whoever runs it can see them.
 - What it concludes of someone's values is a guess about them, said as one, and never sent to others.
 
 ## Stages
@@ -98,13 +101,12 @@ Each has its questions written first, part held out, and existing tests stay as 
 4. **Firm, and why.** Firm and flexible values, and a value's reason giving it weight.
 5. **Choosing.** Should I ...?, what should I do?, harmony, reciprocity, middle ways.
 
-Failed if: it says yes or no where the ranges cross; someone can talk it out of not hurting people; a value is ranked in code; reading a long story takes over a tenth longer.
+Failed if: it says yes or no where the ranges cross; a firm value is moved by telling alone; it says something false that `Tai::Lies` doesn't list; a value is ranked in code; reading a long story takes over a tenth longer.
 
 ## Not in this
 Values of groups or cultures, law, and learning values from articles. Moral words (fair, right, wrong) get only what the sum gives them.
 
-## For you to decide
-1. **Is not hurting people the only firm value TAI starts with?** Recommended: yes. Honesty starts strong but can be outweighed, as with the wolf.
-2. **May TAI itself lie, if the sum says so?** Recommended: no, only keep back or soften. It can still judge that someone else's lie was worth it.
-3. **When someone trusted tells it a value without a reason, how far does it move?** Recommended: partly, by how far they're trusted, and the rest once they give a reason
-   that holds. Today it moves all the way at once.
+## Decided (2027-01-01)
+1. Firm values differ between people and are learned. TAI starts with care as firm; harmony high, but flexible.
+2. TAI may lie, as people do, if it deems it moral.
+3. A value told without a reason moves it partly, by how far the teller is trusted; with one, more, by how strong the reason is.
