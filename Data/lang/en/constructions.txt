@@ -33,3 +33,8 @@ thing: *someone else = else(someone)
 statement: [s: thing] *tell the truth = not(lying(s))   (read)
 //A wheel is part of a car (Parser.h PartOfIt: a car has one)
 quality: *part of [o: thing] = of(part, o)   (read)
+//So many kinds of something (World.h EVERYDAY STEPS)
+kind: *kinds of [x: thing] = of(PLURAL(kind), x)   (read)
+kind: *same kind of [k: kind] as [x: thing] = equalling(same(k), x)   (read)
+//What's still there: is there any bread left?
+kind: [k: kind] *left = remaining(k)   (read)

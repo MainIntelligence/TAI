@@ -1618,6 +1618,19 @@ struct Parser {
     if (c.k != TK::App || c.args.size() < 2 || !NodeOfSym(c.args[0]) || !tree.IsVerbConcept(NodeOfSym(c.args[0]))) { return 0; }
     return MkApp(terms.Get(q).args[0], {MkApp(t.args[0], {Unsaid1(MkApp(be.args[0], {MkApp(MkSym(SYM_GERUND), {v}), be.args[2]}))})});
   }
+  //A page part is of what: what has a page (the two nouns aren't one thing). 0 if it isn't such
+  static uint32_t Halved(uint32_t who, uint32_t p) {
+    const Term w = terms.Get(who), o = terms.Get(p);
+    const Term n = w.k == TK::App && w.args.size() == 2 ? terms.Get(w.args[1]) : Term{};
+    if (n.k != TK::Sym || o.k != TK::App || o.args.size() != 2 || NodeOfSym(o.args[0]) != CORE(of)) { return 0; }
+    const std::string s = syms.Name(n.v), end = " " + syms.Name(terms.Get(WordOfNode(CORE(part))).v);
+    if (!s.ends_with(end) || s.size() == end.size()) { return 0; }
+    const std::string word = s.substr(0, s.size() - end.size());
+    std::string err;
+    const uint32_t k = tree.Find(word, err);
+    const uint32_t named = k ? ConceptOf(k) : MkSym(syms.Get(word + "*"));  //a word not known is written so
+    return MkApp(ConceptOf(CORE(having)), {o.args[1], MkApp(w.args[0], {named})});
+  }
   //of(part, x): x; else 0
   static uint32_t PartOfIt(uint32_t t) {
     const Term x = terms.Get(t);
@@ -1835,6 +1848,10 @@ struct Parser {
     }
     std::string tag = hx.k == TK::Sym && !hx.s ? syms.Name(hx.v) : "";
     if (tag == "QUESTION" && a.size() == 1) { if (const uint32_t q = MadeOfWhat(a[0])) { return q; } }
+    if (const Term y = a.size() == 1 ? terms.Get(a[0]) : Term{}; y.k == TK::App && y.args.size() == 3 && NodeOfSym(y.args[0]) == CORE(of) && IsTagged(y.args[1], "PLURAL", 1) && NodeOfSym(terms.Get(y.args[1]).args[1]) == CORE(kind) && !IsTagged(t, "QUESTION", 1)) {
+      return MkApp(y.args[0], {MkApp(h, {y.args[1]}), y.args[2]});  //how many kinds of cups, two kinds of cups: so many kinds, of them
+    }
+    if (const uint32_t o = a.size() == 2 && NodeOfSym(h) == CORE(being) ? Halved(a[0], a[1]) : 0) { return o; }  //what is a page part of?
     if (a.size() == 2 && NodeOfSym(h) == CORE(being)) { if (const uint32_t o = PartOfIt(a[1])) { return MkApp(ConceptOf(CORE(having)), {o, a[0]}); } }  //a wheel is part of a car: a car has one
     if (tag == "PRESENT" && a.size() == 1) { if (const uint32_t c = TensedIn(a[0])) { return c; } }  //it is true that she left: she left
     if (a.size() == 2 && hx.k == TK::Sym && lex.InRole("infinitive", hx.s ? tree.Spell(hx.s) : syms.Name(hx.v)) && IsTagged(a[0], "QUESTION", 1)) { if (const uint32_t q = GoodTo(a[0], a[1])) { return q; } }

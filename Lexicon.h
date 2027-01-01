@@ -1725,7 +1725,7 @@ struct Lexicon {
       for (uint32_t s : tree.WordSenses(a.lemma, language)) {
         const auto is = [&](const char* type) { return std::ranges::any_of(tree.senses[s].types, [&](const auto& t) { return wtypes.types[t.first].name == type; }); };
         if (!most && is("determiner") && (tree.senses[s].node == CORE(many) || tree.senses[s].node == CORE(few))) { AddType(items, "adjective.count", tree.senses[s].sym, a, 1, s); }  //more apples, fewer
-        if (!most && is("adjective")) { AddType(items, "adverb.than", tree.senses[s].sym, a, ALONE_W, s); }  //slept longer
+        if (is("adjective")) { AddType(items, "adverb.than", tree.senses[s].sym, a, ALONE_W, s); }  //slept longer, swam fastest
         if (is("adjective") && (most || !is("adjective.measure"))) { AddType(items, most ? "adjective.alone" : "adjective.more", tree.senses[s].sym, a, most ? ALONE_W : 1, s); }
       }
     }

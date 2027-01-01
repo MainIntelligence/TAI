@@ -2064,6 +2064,20 @@ DONE 2026-12-31 SENSATIONS AND ITS OWN SENSES (World.h SENSATIONS; Data/parts.tx
 - [x] what's between, gloves (above)
 - [x] falling hurts (above)
 
+DONE 2026-12-31 EVERYDAY STEPS, WHOSE WORD IT IS (World.h; Data/everyday.txt, test section everyday; ./tai -claims)
+- [x] a general rule goes for the one case: it is bad to hit people, he hit Ann; every book on the table, the story is one
+- [x] what an act leaves: all eaten, none left; stayed, so did not leave; lived for ninety years, so ninety when he died; pushed, and it fell
+- [x] who ran fastest, who sang best: ways of doing something in order, as qualities were
+- [x] how many kinds of, is there any left, what is a page part of, the same kind of animal as
+- [x] is John here?: matched however the place or the length of time hangs in the clause
+- [x] what someone said is given as their word, with who else said so or not, and what they want of it; told outright, known of kinds, a lie, or done by someone else stands over it
+- PROBLEM: a verb not known after to (to feed animals) is read as a thing; a rose as the past of rise
+- PROBLEM: what they'd gain is only what they want of something they spoke of; not blame put on another, nor sides taken
+- PROBLEM: common knowledge is what the dictionary, a page or a rule says; how many sources agree isn't weighed yet
+- PROBLEM: someone said that Ann ate a cake (a, not the): still taken as so
+- PROBLEM: at school, both of them: not known to be together
+- PROBLEM: what acts leave is flags in the dictionary (removes, ages, against), not learned from sentences
+
 DONE 2026-12-31 THE PRIMES AND A BUG HUNT (World.h WHAT ONE SAYS OF ANOTHER; Data/primes.txt, test section primes)
 - [x] one told clause says what's asked in other words, or that it isn't so: doing something, no one, everyone except, two of the three, good and bad
 - [x] he knows, forgot, saw, managed, failed, could not: what the clause inside is then (the dictionary's factive, witness, achieves, fails)
