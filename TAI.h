@@ -9817,6 +9817,27 @@ struct Tai {
     }
     return out;
   }
+  //What matters to who, as told or seen (World.h WHAT OTHERS MIND): what's dear to them, how they rank things, what they're like, how they took things
+  std::vector<std::string> ValuesOf(const std::string& who) {
+    std::vector<std::string> out;
+    const uint32_t id = Source(who);
+    std::vector<bool> said(world.ents.size(), true);
+    const auto add = [&](uint32_t f) { AddNew(out, SayTerm(world.Speakable(f, said))); };
+    for (const World::Dear1& d : world.DearTo(id)) { add(d.neg ? World::Negated1(d.by) : d.by); }
+    for (const Fact& f : world.facts) {
+      uint32_t w = 0;
+      World::Edge e;
+      bool chose = false;
+      if (f.sure.Believed() && World::RankFor(f.term, w, e, chose) && World::RefId(w) == id) { add(f.term); }
+    }
+    uint32_t by = 0;
+    if (world.TemperOf(id, by) >= 0) { add(by); }
+    const auto took = world.TookIt(id);
+    int n = 0, all = 0;
+    for (const World::Took& k : took) { n += k.angry, all += k.angry + k.not1; }
+    if (all) { out.push_back("angry " + std::to_string(n) + " of " + std::to_string(all) + " times there was cause"); }
+    return out;
+  }
   /* Who said what, as told, each only their word (World.h WHOSE WORD IT IS), with what they want of what they spoke of:
      "John said the car is good. (John wants to sell the car.)" */
   std::vector<std::string> Claims() {

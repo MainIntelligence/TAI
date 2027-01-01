@@ -2169,6 +2169,17 @@ DONE 2026-12-30 AMOUNTS (World.h AMOUNTS; Data/amounts.txt; ./tai -how-many; sta
 - [x] coming into a place adds to those there
 - [x] more money, less water (fewer of what's counted: grammar.txt fewer-mass)
 
+DONE 2027-01-01 VALUES, STAGE 2: OTHER PEOPLE'S VALUES (World.h WHAT OTHERS MIND; Data/minds.txt, test section minds; ./tai -values WHO TEXT)
+- [x] what matters to someone: told (important to, cares about, values, more important to John than), or seen in what they chose (only likely)
+- [x] would John be angry, mind: by what he's like, what it was, how he took things; probably, probably not, or not known
+- [x] a reason like I did not want John to be angry is judged by what John's like
+- [x] stage 1's leftovers: a bite of it eaten is a lie when they say they ate none; how long a hurt lasts, mended, what a thing is worth (precious, cheap, dear to its owner)
+- PROBLEM: only anger is judged so, not being sad or afraid
+- PROBLEM: gave up this for that, would rather, prefers aren't taken as what someone values
+- PROBLEM: what someone values is taken from what's told of them by anyone trusted enough to be believed, not from whoever might know best
+- PROBLEM: a loss that can be bought again isn't told from one that can't, but by what's told of its worth
+- NEXT: stage 3, is it really why
+
 DONE 2027-01-01 VALUES, STAGE 1: SCALE (docs/superpowers/specs/2027-01-01-values-design.md; World.h WHY THEY LIED; Parser.h AMOUNTED; Data/lies.txt; ./tai -lies WHO TEXT)
 - [x] how much more one value matters than another, in steps (Gap): much, slightly, a little, a lot, far by the word's degree, through what's between
 - [x] what a lie costs by how unworthy it was (LieShare): nothing when what was had matters as much, half for honesty mattering more, nearly all for much more
@@ -2176,9 +2187,6 @@ DONE 2027-01-01 VALUES, STAGE 1: SCALE (docs/superpowers/specs/2027-01-01-values
 - [x] a liar counts against who vouched for them only as far as the lie does
 - [x] much more patient, slightly older, a little older are one shape and said back right
 - PROBLEM: what a thing is worth is guessed from its size when it isn't told: a ring is small
-- PROBLEM: how long a loss lasts and whether it can be mended aren't counted (a broken cup, a broken leg)
-- PROBLEM: I did not eat the cake, of someone who ate a bite of it, isn't found to be a lie
-- NEXT: stage 2, other people's values
 
 DONE 2027-01-01 WHY THEY LIED (World.h WHY THEY LIED; Data/lies.txt, test section lies; Data/values.txt; ./tai -learn-values)
 - [x] why did Mike lie (about eating the cake)?: who would have minded (it was John's), a friend he was covering for, what he wants; and why he did the thing: he loves cake, possibly likes it
