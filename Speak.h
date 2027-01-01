@@ -1662,6 +1662,9 @@ struct Speaker {
           if (std::string a = lex.Agreed(v, "PARTICIPLE/" + agr); a != v) { f = a; }  //none where the language has no such form (English: loved)
         }
       }
+      if (const Prop* x = k == "verb" ? tree.PropOf(NodeOf(Head(p.core)), "past") : nullptr; x && x->words.size() == 2) {  //lied, lay: by which is meant (Lexicon.h FORMS BY MEANING)
+        if (i == 0 && f == Inflect(v, PAST)) { f = x->words[0]; } else if (i && f == Inflect(v, PART)) { f = x->words[1]; }
+      }
       w.push_back(f);
     }
     if (emph && !w.empty() && !(lone && Marked(t, CORE(unstressed)))) { w[0] = Stressed(w[0]); }  //(the dog did hit the ball: unstressed)

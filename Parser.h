@@ -1790,7 +1790,35 @@ struct Parser {
     const Term x = terms.Get(t), h = x.k == TK::App ? terms.Get(x.args[0]) : Term{};
     return x.k == TK::App && x.args.size() == n + 1 && h.k == TK::Sym && !h.s && syms.Name(h.v) == tag;
   }
-  static uint32_t Settle(uint32_t t) { return Unhoisted(Settle1(t)); }
+  static uint32_t Settle(uint32_t t) { return Placed(Unhoisted(Settle1(t))); }
+  /* PLACED: of two doings one word says, one only ever somewhere (the dictionary's placed: lying on the rug), which is meant goes by whether a place
+     is said (a preposition that asks where, where?): lie on the rug, lie to Tom. A past form that's only the other's says it already (he lied
+     in the garden) */
+  static uint32_t Placed(uint32_t t, bool at = false, bool shown = false, bool asked = false) {
+    const Term x = terms.Get(t);
+    if (x.k != TK::App) { return t; }
+    const Term h = terms.Get(x.args[0]);
+    const uint32_t n = NodeOfSym(x.args[0]);
+    const std::string tag = h.k == TK::Sym && !h.s ? syms.Name(h.v) : "";
+    if (n == CORE(where)) { at = true; }
+    if (n && IsPreposition(n) && tree.PropOf(n, "asks")) { at = true; }
+    if (h.k == TK::Sym && h.s && std::ranges::any_of(tree.senses[h.s].types, [](const auto& y) { return wtypes.types[y.first].name == "adverb.particle"; })) { at = true; }  //lie down
+    if (tag == "QUESTION") { asked = true; }
+    if (tag == "PAST" || tag == "PERFECT") { shown = !asked; }
+    if (tag == "PROGRESSIVE" || n == CORE(not_) || tag == "PROSPECTIVE") { shown = false; }
+    uint32_t head = x.args[0];
+    if (n && !shown && h.k == TK::Sym && h.s && tree.IsVerbConcept(n) && at != tree.Flag(n, "placed")) {
+      const Sense& own = tree.senses[h.s];
+      for (uint32_t s : tree.WordSenses(syms.Name(own.sym), language)) {
+        const uint32_t o = tree.senses[s].node;
+        if (o != n && o && tree.IsVerbConcept(o) && tree.Flag(o, "placed") == at && (tree.Flag(o, "placed") || tree.Flag(n, "placed"))) { head = SenseWord(s); break; }
+      }
+    }
+    bool same = head == x.args[0];
+    std::vector<uint32_t> ys;
+    for (size_t i = 1; i < x.args.size(); i++) { ys.push_back(Placed(x.args[i], at, shown, asked)); same &= ys.back() == x.args[i]; }
+    return same ? t : MkApp(head, ys);
+  }
   //that(n, ATTRIBUTIVE(c)): c, else 0
   static uint32_t AttributeOf(uint32_t t) {
     const Term x = terms.Get(t);

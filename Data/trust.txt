@@ -14,7 +14,7 @@ raised: [Ann] Sue ate the cake. [Sue] I did not eat the cake. | Did Sue lie? => 
 raised: [Ann] Sue saw the dog in the garden. [Sue] The dog was not in the garden. | Did Sue lie? => Yes
 raised: [Ann] The cup is in the house. [Sue] The cup is in the garden. | Is the cup in the garden? => No
 raised: [Ann] The cup is in the house. [Sue] The cup is in the garden. | Did Sue lie? => I do not know
-raised: [Sue] A wolf is a bird. | Is a wolf a bird? => ~Sue said
+raised: [Sue] A wolf is a bird. | Is a wolf a bird? => No
 raised: [Sue] A wolf is a bird. | Was Sue wrong? => Yes
 raised: [Sue] I am tired. | Is Sue tired? => Yes
 raised: [Ann] The dog ran. | Do you trust Ann? => Yes
@@ -99,3 +99,5 @@ John said that Tom broke the cup. John was in the garden. The cup was in the hou
 John said that Tom broke the cup. John was in the kitchen. The cup was in the kitchen. | Did John break the cup? => I do not know.
 When you zorp a thing, it is gone. Tom had three apples. Tom zorped one apple. | How many apples does Tom have? => ~two
 When you zorp a thing, it is big. Tom zorped the ball. | Is the ball gone? => I do not know.
+raised: [Sue] Cows fly. [Ann] Pip is a cow. Kit is a cow. | Do you trust Sue? => No, I do not trust Sue.
+raised: [Sue] Cows fly. [Ann] Pip is a cow. | Do cows fly? => ~Sue said

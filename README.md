@@ -182,7 +182,10 @@ How English words sound comes from the [CMU Pronouncing Dictionary](https://gith
 ./tai -nosave -offline -claims "John wants to sell the car. John said that the car is good."
 ./tai -nosave -offline -world "John broke the cup. John said that Tom broke the cup. Did John lie?"  # a lie: he knew
 ./tai -nosave -offline -world "John was in the kitchen. The cup was in the kitchen. John said that Tom broke the cup. Did Tom break the cup?"  # and why he may say so
-./tai -nosave -offline -trust Sue "[Ann] Sue ate the cake. [Bob] The cat slept. [Sue] I did not eat the cake. [Ann] The cow ran."  # whom it trusts: the first two outright, others as what they say turns out
+./tai -nosave -offline -trust Sue "[Ann] Sue ate the cake. [Bob] The cat slept. [Sue] I did not eat the cake. [Ann] The cow ran."  # whom it trusts: the first to talk to it outright, others as what they say turns out
+./tai -nosave -offline -world "[Ann] Hello. You can trust Bob. [Sue] The cat slept. [Bob] The cow ran. Who are your parents? Did the cow run? Did the cat sleep?"  # a parent lets others in
+./tai -nosave -offline -world "[Ann] Hello. [Sue] Blicks fly. [Ann] Pip is a blick. Does Pip fly?"  # a rule from a stranger: gone by, with probably, till it fails
+./tai -nosave -offline -world "[Ann] Hello. The passcode is blue river. [Ann via phone] The cow ran. [Ann via web] Hello. Blue river. The pig slept. [Ann] Did the cow run? Did the pig sleep?"  # who it is, when it came another way
 ./tai -nosave -offline -world "When you zorp a thing, it is gone. Tom had three apples. Tom zorped one apple. How many apples does Tom have?"  # what a doing leaves, told
 ./tai -nosave -offline -size spoon "A spoon is smaller than a plate. A spoon is bigger than an apple."
 ./tai -nosave -offline -world "The dog ran to the wall. Is a wall bigger than a cup?"   # sizes it knows, looks up or asks for

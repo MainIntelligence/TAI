@@ -105,7 +105,7 @@
   X(in, "in", "") \
   X(interjection, "interjection", "") \
   X(it, "it", "") \
-  X(kind, "kind", "P:thing") X(remaining, "remaining", "") X(gone, "gone", "") X(blaming, "blaming", "") X(trusting, "trusting", "") X(wrong, "wrong", "") X(old_, "old", "") X(well, "well", "") X(friend_, "friend", "") X(liking, "liking", "") X(hating, "hating", "") X(bad, "bad", "") \
+  X(kind, "kind", "P:thing") X(remaining, "remaining", "") X(gone, "gone", "") X(parent, "parent", "") X(promise, "promise", "") X(keeping, "keeping", "") X(breaking, "breaking", "") X(her, "her", "") X(his, "his", "") X(i, "I", "") X(this_, "this", "") X(that, "that", "") X(promising, "promising", "") X(blaming, "blaming", "") X(trusting, "trusting", "") X(wrong, "wrong", "") X(old_, "old", "") X(well, "well", "") X(friend_, "friend", "") X(liking, "liking", "") X(hating, "hating", "") X(bad, "bad", "") \
   X(kind_adjective, "kind", "P:adjective") \
   X(knowing, "knowing", "") \
   X(language, "language", "") \

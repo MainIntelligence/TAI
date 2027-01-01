@@ -2169,6 +2169,17 @@ DONE 2026-12-30 AMOUNTS (World.h AMOUNTS; Data/amounts.txt; ./tai -how-many; sta
 - [x] coming into a place adds to those there
 - [x] more money, less water (fewer of what's counted: grammar.txt fewer-mass)
 
+DONE 2027-01-01 ONE PARENT, WHO IT IS, JOKES AND PROMISES, RULES FROM STRANGERS (World.h STANDING, JOKES AND PROMISES, TENTATIVE; TAI.h WHO IT IS; Lexicon.h FORMS BY MEANING, Parser.h PLACED; Data/raised.txt, test section raised)
+- [x] one parent, the first to talk to it, who can let others in and take it back
+- [x] what one feels is taken, what one is barely, what one means to do is only their word
+- [x] a joke and a promise broken aren't lies; a promise broken costs less
+- [x] rules from strangers are gone by with probably, tried on who's met, dropped when they fail, kept with exceptions noted
+- [x] a passcode for who comes some other way than this computer; only a salted hash of it is kept
+- [x] lying on a rug is another doing than lying to someone
+- PROBLEM: two rules of a stranger's that hold for each other's sake aren't looked for; a rule and the one it's tried on may both be theirs
+- PROBLEM: a passcode goes as plain text over whatever way it came (the browser app has to keep it private), and it can't show who it is itself
+- PROBLEM: you can trust Bob lets Bob in as a parent: there's nothing between that and a stranger but the passcode
+
 DONE 2027-01-01 WHOM TO TRUST, LIES AND MISTAKES, WHAT DOINGS LEAVE (World.h STANDING, AUDIT, WHY THEY SAY IT, LEFT BEHIND; Data/trust.txt, test section trust; Data/acts.txt; ./tai -trust, -learn-acts)
 - [x] the first two to talk to it are believed outright, like parents; anyone after is a stranger, whose word is named and checked, and who's believed after three things of theirs were found so
 - [x] a lie (they did it, saw it or knew it) takes trust from anyone; a mistake (they thought so) takes none, but their word counts for less on that kind of thing; when nothing tells which: I do not know. Sue was wrong.
@@ -2176,9 +2187,9 @@ DONE 2027-01-01 WHOM TO TRUST, LIES AND MISTAKES, WHAT DOINGS LEAVE (World.h STA
 - [x] he may be blaming Tom, only with something to suspect him by; sides, by who loves or hates whom
 - [x] what a doing leaves is learned from sentences: 18 of Data/acts.txt gave back the marks put in by hand, and that stealing is bad; told in conversation too, of verbs not known
 - [x] lied is said, no longer lay; Was Tom wrong? isn't No on Tom's own word; a stranger saying a cat is a fish doesn't stand over the dictionary
-- PROBLEM: parents are the first two who talk, by order only: no voice, no login; whoever types a name is that person (the browser app, speech)
-- PROBLEM: a joke, a promise not kept, a thing said of a story aren't told from a lie
+- [x] parents are the first two who talk, by order only (now one, and WHO IT IS above)
+- [x] a joke, a promise not kept aren't told from a lie (above)
 - PROBLEM: what anyone would know isn't taken as known by who says otherwise: wrong, and it can't tell whether a lie
-- PROBLEM: the cat lay on the rug is the lying that is a lie (the dictionary has no other), and is said the cat lied on the rug
+- [x] the cat lay on the rug is the lying that is a lie (the dictionary has no other), and is said the cat lied on the rug
 - PROBLEM: When an animal blicks, it is dead is read as a question (when does an animal blick it): a verb not known may take it
-- PROBLEM: strangers' sentences on what things do teach nothing, even once the stranger is trusted: they aren't gone back to
+- [x] strangers' sentences on what things do teach nothing, even once the stranger is trusted (TENTATIVE above)

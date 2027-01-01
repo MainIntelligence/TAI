@@ -267,13 +267,15 @@ inline void RunAnswerTests(const std::string& dir, const std::string& file, Tai&
     if (miss) { want = want.substr(2); }
     tai.Forget();
     if (tai.curious) { tree = dict; }  //what it looked up for the last one
-    const bool raised = line.starts_with("raised: ");  //a mind two have talked to before (World.h STANDING); asked by one of them
-    Tai::Raised(raised);
-    if (raised) { tai.Meet("Ann"); tai.Meet("Bob"); }
-    tai.Reply(line.substr(raised ? 8 : 0, bar - (raised ? 8 : 0)));
+    const bool raised = line.starts_with("raised: "), born = line.starts_with("born: ");  //a mind Ann and Bob are the parents of, or one no one has talked to (World.h STANDING); asked by Ann
+    Tai::Raised(raised || born);
+    tai.ways.clear();
+    tai.warned.clear();
+    if (raised) { tai.Meet("Ann"); tai.Meet("Bob"); tai.LetIn("Bob", "Ann"); }
+    tai.Reply(line.substr(raised ? 8 : born ? 6 : 0, bar - (raised ? 8 : born ? 6 : 0)));
     if (tai.curious) { tai.Settle(); }
     std::string got;
-    for (const std::string& r : tai.Reply((raised ? "[Ann] " : "") + line.substr(bar + 3, arrow - bar - 3))) { got += Sep(got) + r; }
+    for (const std::string& r : tai.Reply(((raised || born) && line[bar + 3] != '[' ? "[Ann] " : "") + line.substr(bar + 3, arrow - bar - 3))) { got += Sep(got) + r; }
     if (tai.curious) { for (const std::string& r : tai.Settle()) { got += Sep(got) + r; } }
     const bool ok = want.starts_with("~") ? Lower(got).contains(Lower(want.substr(1))) : got.starts_with(want);
     if (miss) { yet += !ok; if (ok) { std::cout << file << ": right now, take its ? off: " << line << "\n"; } continue; }
@@ -3194,6 +3196,7 @@ int main(int argc, char** argv) {
       {"feel", [&]() { RunBodyTests(dir, tai, t, "feel.txt"); }},  //sensations (World.h SENSATIONS)
       {"cause", [&]() { RunBodyTests(dir, tai, t, "cause.txt"); }},  //what reaches a body, injuries (World.h WHAT REACHES THE BODY)
       {"primes", [&]() { RunBodyTests(dir, tai, t, "primes.txt"); }},  //every semantic prime, by what the mind does with it
+      {"raised", [&]() { RunBodyTests(dir, tai, t, "raised.txt"); }},  //one parent, rules from strangers, jokes and promises (World.h STANDING, TENTATIVE), who it is (TAI.h)
       {"trust", [&]() { RunBodyTests(dir, tai, t, "trust.txt"); }},  //whose word to take, what doings leave behind (World.h STANDING, AUDIT, LEFT BEHIND)
       {"everyday", [&]() { RunBodyTests(dir, tai, t, "everyday.txt"); }},  //rules applied, what's left, whose word it is (World.h EVERYDAY STEPS)
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},

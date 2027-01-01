@@ -5,10 +5,10 @@ cd "$(dirname "$0")" || exit 1
 {
   for s in parse mirror tree code run into explain web api learn lesson sound interrupt net order; do echo "$s"; done
   for i in 1 2 3 4; do echo "translate $i/4"; done
-  for i in 1 2 3 4; do echo "sense $i/4"; echo "body $i/4"; echo "feel $i/4"; echo "cause $i/4"; echo "primes $i/4"; echo "everyday $i/4"; echo "trust $i/4"; done
+  for i in 1 2 3 4; do echo "sense $i/4"; echo "body $i/4"; echo "feel $i/4"; echo "cause $i/4"; echo "primes $i/4"; echo "everyday $i/4"; echo "trust $i/4"; echo "raised $i/4"; done
   for i in 1 2 3 4 5 6; do echo "stories $i/6"; done
   for i in 1 2 3 4 5 6 7 8; do echo "say $i/8"; echo "flavor $i/8"; done
   for i in 1 2 3 4 5 6 7 8 9 10 11 12; do echo "world $i/12"; done
 } | xargs -P "${JOBS:-4}" -L 1 sh -c 'r=$("${TAI:-./tai}" -test "$@" 2>&1); printf "%s\n" "$r" | sed "s|^|[$*] |"' sh |
 awk '/ passed, [0-9]+ failed$/ { p += $(NF-3); f += $(NF-1); n++; next } { print }
-     END { print n " of 81 parts: " p " passed, " f " failed"; exit (f > 0 || n != 81) }'
+     END { print n " of 85 parts: " p " passed, " f " failed"; exit (f > 0 || n != 85) }'
