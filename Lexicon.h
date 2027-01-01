@@ -1383,6 +1383,20 @@ struct Lexicon {
     return out;
   }
 
+  //Is mw an adverb of how far that starts as a thing does (a little, a lot; not no longer)?
+  bool HowFar1(const std::vector<std::string>& mw) const {
+    std::string w;
+    for (const std::string& x : mw) { w += Sep(w, " ") + x; }
+    const auto of = [](const std::string& x, uint32_t what) { return std::ranges::any_of(tree.WordSenses(x, language), [&](uint32_t s) { const uint32_t n = tree.senses[s].node; return tree.BranchNode(n) == what && (what != CORE(adverb) || tree.PropOf(n, "degree")); }); };
+    return of(w, CORE(adverb)) && of(mw[0], CORE(determiner));
+  }
+  //Can w go on with a thing begun: mouse, brown, of?
+  bool Goes(const std::string& w) const {
+    Lexicon& me = const_cast<Lexicon&>(*this);  //(Analyze only remembers what it looked up)
+    const auto as = me.Analyze(w);
+    if (!w.empty() && std::isalpha((unsigned char)w[0]) && std::ranges::none_of(as, [&](const Analysis& a) { return !tree.WordSenses(a.lemma, language).empty(); })) { return true; }  //not known: most likely a thing
+    return std::ranges::any_of(as, [&](const Analysis& a) { return std::ranges::any_of(tree.WordSenses(a.lemma, language), [&](uint32_t s) { const uint32_t n = tree.senses[s].node, b = tree.BranchNode(n); return b == CORE(noun) || b == CORE(adjective) || n == CORE(of); }); });
+  }
   /* Tokens with the tree's multi-word spellings joined: {how, much, wood} => {how much, wood}. Longest first.
      Number and approximation words are left to Numbers (per cent joins only after a number) */
   std::vector<std::string> Phrases(const std::vector<std::string>& toks) const {
@@ -1407,6 +1421,7 @@ struct Lexicon {
         for (int k = 0; k + 1 < mw.size() && same; k++) { same = Lower(toks[i + k]) == mw[k]; }
         const std::string last = Lower(toks[i + mw.size() - 1]);
         if (!same || (last != mw.back() && last != Lower(Inflect(mw.back(), "PLURAL")))) { continue; }  //web pages, as web page
+        if (i + mw.size() < toks.size() && HowFar1(mw) && Goes(Lower(toks[i + mw.size()]))) { continue; }  //a little mouse, a lot of dogs: not a little
         std::string j;
         for (int k = 0; k < mw.size(); k++) { j += (k ? " " : "") + toks[i + k]; }
         out.push_back(j);
