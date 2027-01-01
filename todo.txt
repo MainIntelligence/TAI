@@ -2072,11 +2072,11 @@ DONE 2026-12-31 EVERYDAY STEPS, WHOSE WORD IT IS (World.h; Data/everyday.txt, te
 - [x] is John here?: matched however the place or the length of time hangs in the clause
 - [x] what someone said is given as their word, with who else said so or not, and what they want of it; told outright, known of kinds, a lie, or done by someone else stands over it
 - PROBLEM: a verb not known after to (to feed animals) is read as a thing; a rose as the past of rise
-- PROBLEM: what they'd gain is only what they want of something they spoke of; not blame put on another, nor sides taken
+- [x] what they'd gain is only what they want of something they spoke of; not blame put on another, nor sides taken (2027-01-01)
 - PROBLEM: common knowledge is what the dictionary, a page or a rule says; how many sources agree isn't weighed yet
 - PROBLEM: someone said that Ann ate a cake (a, not the): still taken as so
 - PROBLEM: at school, both of them: not known to be together
-- PROBLEM: what acts leave is flags in the dictionary (removes, ages, against), not learned from sentences
+- [x] what acts leave is flags in the dictionary (removes, ages, against), not learned from sentences (2027-01-01)
 
 DONE 2026-12-31 THE PRIMES AND A BUG HUNT (World.h WHAT ONE SAYS OF ANOTHER; Data/primes.txt, test section primes)
 - [x] one told clause says what's asked in other words, or that it isn't so: doing something, no one, everyone except, two of the three, good and bad
@@ -2168,3 +2168,17 @@ DONE 2026-12-30 AMOUNTS (World.h AMOUNTS; Data/amounts.txt; ./tai -how-many; sta
 - PROBLEM: what's usual isn't known of most kinds yet (a cat's eyes): with stage 6, parts of the body. Till then few is 3 at most, many 10 at least
 - [x] coming into a place adds to those there
 - [x] more money, less water (fewer of what's counted: grammar.txt fewer-mass)
+
+DONE 2027-01-01 WHOM TO TRUST, LIES AND MISTAKES, WHAT DOINGS LEAVE (World.h STANDING, AUDIT, WHY THEY SAY IT, LEFT BEHIND; Data/trust.txt, test section trust; Data/acts.txt; ./tai -trust, -learn-acts)
+- [x] the first two to talk to it are believed outright, like parents; anyone after is a stranger, whose word is named and checked, and who's believed after three things of theirs were found so
+- [x] a lie (they did it, saw it or knew it) takes trust from anyone; a mistake (they thought so) takes none, but their word counts for less on that kind of thing; when nothing tells which: I do not know. Sue was wrong.
+- [x] kept with the life: who it met, in order, and how what they said turned out
+- [x] he may be blaming Tom, only with something to suspect him by; sides, by who loves or hates whom
+- [x] what a doing leaves is learned from sentences: 18 of Data/acts.txt gave back the marks put in by hand, and that stealing is bad; told in conversation too, of verbs not known
+- [x] lied is said, no longer lay; Was Tom wrong? isn't No on Tom's own word; a stranger saying a cat is a fish doesn't stand over the dictionary
+- PROBLEM: parents are the first two who talk, by order only: no voice, no login; whoever types a name is that person (the browser app, speech)
+- PROBLEM: a joke, a promise not kept, a thing said of a story aren't told from a lie
+- PROBLEM: what anyone would know isn't taken as known by who says otherwise: wrong, and it can't tell whether a lie
+- PROBLEM: the cat lay on the rug is the lying that is a lie (the dictionary has no other), and is said the cat lied on the rug
+- PROBLEM: When an animal blicks, it is dead is read as a question (when does an animal blick it): a verb not known may take it
+- PROBLEM: strangers' sentences on what things do teach nothing, even once the stranger is trusted: they aren't gone back to

@@ -653,8 +653,11 @@ struct Speaker {
   //A word in a form: love PAST => loved, run ING => running, dog PLURAL => dogs, go S3 => goes
   static std::string Inflect(const std::string& w, Form f) {
     if (f == BASE || w.empty()) { return w; }
-    if (std::string irr = Irregular(w, f); !irr.empty()) { return irr; }
     static const char* tags[] = {"", "PAST", "PARTICIPLE", "ING", "PRESENT", "PLURAL"};  //by Form
+    if (std::string irr = Irregular(w, f); !irr.empty()) {  //of two listed, the first: lied, lay
+      const auto it = f == PAST || f == PART ? lex.formsOf.find({w, tags[f]}) : lex.formsOf.end();
+      return it != lex.formsOf.end() ? it->second : irr;
+    }
     return lex.Inflect(w, tags[f]);  //the language's endings (Lexicon.h MORPHOLOGY, morphology.txt)
     //int n = w.size();
     //bool cy = n > 1 && w[n - 1] == 'y' && !Vowel(w[n - 2]);

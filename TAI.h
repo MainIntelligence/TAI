@@ -1329,7 +1329,7 @@ struct Tai {
     std::vector<uint32_t> said;  //what it was said to be before, too: a wug is a bird. who eats wugs?
     for (const std::string& n : names) { if (const auto it = uses.find(n); it != uses.end()) { for (uint32_t k : it->second.is) { AddNew(said, k); } } }
     const Reading r = ReadAside(sen);
-    if (const uint32_t k = r.full && r.terms.size() == 1 ? Use::SaidToBe(r.terms[0], names) : 0) { AddNew(said, k); }
+    if (const uint32_t k = r.full && r.terms.size() == 1 && !world.Stranger(world.speaker) ? Use::SaidToBe(r.terms[0], names) : 0) { AddNew(said, k); }
     uses[low] = Use::Of(r, names);
     uses[low].sen = sen;
     uses[low].is = said;
@@ -8458,6 +8458,7 @@ struct Tai {
     uint32_t was = world.speaker;
     world.speaker = who.empty() ? SPEAKER : world.Real1(MkTag(who + "*"));
     if (!world.ents[world.speaker].reference && world.speaker != SELF) { world.listener = world.speaker; }  //whoever spoke last is who it answers (World.h LISTENER), not a reference work
+    world.Meet(world.speaker);  //World.h STANDING
     std::vector<Reading> rs = Understand(text, learn);
     if (admitted && admitted == world.speaker) { admitted = 0; Redo(admitAt, nullptr); }  //I was wrong (and nothing said instead): taken back
     world.speaker = was;
@@ -8496,7 +8497,7 @@ struct Tai {
   }
   //How far a source is trusted (lo..hi, Belief.h). "" = whoever is talking, "me" = this mind
   Sure Trust(const std::string& who) { return world.TrustOf(Source(who)); }
-  void SetTrust(const std::string& who, Sure t) { world.ents[Source(who)].trust = t; }
+  void SetTrust(const std::string& who, Sure t) { world.ents[Source(who)].trust = t; if (World::raised) { world.stood[Source(who)] = t; } }
   uint32_t Source(const std::string& who) { return who.empty() ? SPEAKER : who == "me" ? SELF : world.Real1(MkTag(who + "*")); }
 
   /* Thought: text this mind says to itself (inner speech while solving a problem). No one else is talking: its
@@ -9420,6 +9421,48 @@ struct Tai {
       out.push_back(l);
     }
     return out;
+  }
+  /* A mind that lives on trusts as one raised does (World.h STANDING): the first two to talk to it believed outright, like parents, anyone after a stranger
+     whose word is checked before it's believed. Off: everyone alike, as what's told in a story is */
+  static void Raised(bool on) { World::raised = on; }
+  void Meet(const std::string& who) { world.heardFrom[Source(who)]++; world.Meet(Source(who)); }
+  /* How what who said turned out (World.h AUDIT): "right: The dog ran.", "lied: Sue did not eat the cake. (Sue ate the cake.)", mistaken, wrong (and
+     nothing says which). who "": everyone told of or talking */
+  std::vector<std::string> Checked(const std::string& who = "") {
+    std::vector<std::string> out;
+    const uint32_t x = who.empty() ? 0 : Source(who);
+    std::vector<World::Checked> cs = world.Wrongs(x);
+    for (const World::Checked& c : world.checks) { if (c.is == 'r' && (!x || c.who == x)) { cs.push_back(c); } }
+    for (const World::Checked& c : cs) {
+      std::vector<bool> said(world.ents.size(), true);
+      const std::string as = c.is == 'r' ? "right" : c.is == 'l' ? "lied" : c.is == 'm' ? "mistaken" : "wrong";
+      out.push_back((who.empty() ? SayTerm(World::Ref(c.who)) + " " : "") + as + ": " + SayTerm(world.Speakable(c.neg ? World::Negated(c.claim) : c.claim, said)) + (c.by && c.by != c.claim ? " (" + SayTerm(world.Speakable(c.by, said)) + ")" : ""));
+    }
+    return out;
+  }
+  /* What doings leave behind (World.h LEFT BEHIND), learned from plain sentences, one a line of in, into the dictionary. How many were taken; the others
+     are in err */
+  int LearnActs(std::istream& in) {
+    const World was = world;
+    const bool all = std::exchange(World::raised, false);
+    TypeTree kept = tree;
+    int n = 0;
+    std::string skipped;
+    for (std::string l; std::getline(in, l);) {
+      if (l.empty() || l.starts_with("//")) { continue; }
+      world = was;
+      ResetContext();
+      tree = kept;
+      Reply(l);
+      bool got = world.leftTold;
+      for (uint32_t i = 1; i < kept.nodes.size(); i++) { if (got && !(tree.nodes[i].props == kept.nodes[i].props)) { kept.nodes[i].props = tree.nodes[i].props; } }
+      if (got) { n++; } else { skipped += Sep(skipped, "; ") + l; }
+    }
+    tree = kept;
+    world = was;
+    World::raised = all;
+    err = skipped;
+    return n;
   }
   /* Who said what, as told, each only their word (World.h WHOSE WORD IT IS), with what they want of what they spoke of:
      "John said the car is good. (John wants to sell the car.)" */

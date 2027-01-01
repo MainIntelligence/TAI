@@ -175,6 +175,8 @@ laid: lay PAST; lay PARTICIPLE
 led: lead PAST; lead PARTICIPLE
 leapt: leap PAST; leap PARTICIPLE
 lent: lend PAST; lend PARTICIPLE
+//The first listed is the one said (PROBLEM: whichever lying it is: the cat lied on the rug)
+lied: lie PAST; lie PARTICIPLE
 lay: lie PAST; lay PRESENT; lay BARE
 lain: lie PARTICIPLE
 lit: light PAST; light PARTICIPLE
@@ -367,4 +369,3 @@ retook: retake PAST
 retaken: retake PARTICIPLE
 partook: partake PAST
 unwound: unwind PAST; unwind PARTICIPLE
-lied: lie PAST; lie PARTICIPLE

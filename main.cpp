@@ -267,15 +267,19 @@ inline void RunAnswerTests(const std::string& dir, const std::string& file, Tai&
     if (miss) { want = want.substr(2); }
     tai.Forget();
     if (tai.curious) { tree = dict; }  //what it looked up for the last one
-    tai.Reply(line.substr(0, bar));
+    const bool raised = line.starts_with("raised: ");  //a mind two have talked to before (World.h STANDING); asked by one of them
+    Tai::Raised(raised);
+    if (raised) { tai.Meet("Ann"); tai.Meet("Bob"); }
+    tai.Reply(line.substr(raised ? 8 : 0, bar - (raised ? 8 : 0)));
     if (tai.curious) { tai.Settle(); }
     std::string got;
-    for (const std::string& r : tai.Reply(line.substr(bar + 3, arrow - bar - 3))) { got += Sep(got) + r; }
+    for (const std::string& r : tai.Reply((raised ? "[Ann] " : "") + line.substr(bar + 3, arrow - bar - 3))) { got += Sep(got) + r; }
     if (tai.curious) { for (const std::string& r : tai.Settle()) { got += Sep(got) + r; } }
     const bool ok = want.starts_with("~") ? Lower(got).contains(Lower(want.substr(1))) : got.starts_with(want);
     if (miss) { yet += !ok; if (ok) { std::cout << file << ": right now, take its ? off: " << line << "\n"; } continue; }
     t.Check(ok, file + ": " + line, "it says: " + got);
   }
+  Tai::Raised(false);
   if (tai.curious) { tree = dict; }
   if (yet) { std::cout << file << ": " << yet << " not right yet\n"; }
 }
@@ -2614,6 +2618,7 @@ int main(int argc, char** argv) {
     if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-compare" || a == "-size" || a == "-relations" || a == "-how-many" || a == "-length" || a == "-sketch" || a == "-events" || a == "-wonders" || a == "-matters" || a == "-accounts" || a == "-conjectures" || a == "-will-say") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
+  Tai::Raised(mind || std::ranges::any_of(std::vector<std::string>(argv + 1, argv + argc), [](const std::string& a) { return a == "-trust"; }));  //a mind that lives on: who to believe (World.h STANDING)
   if ((mind || recall) && !tai.Recall()) { std::cerr << tai.err << "\n"; }
   struct Keep { Tai& t; bool on; ~Keep() { if (on && !t.Remember()) { std::cerr << t.err << "\n"; } } } keep{tai, mind && !nosave};
 
@@ -2782,6 +2787,11 @@ int main(int argc, char** argv) {
       std::cout << tai.LearnRelations(in) << " relations\n";
       return tai.Save() ? 0 : 1;
     }
+    else if (a == "-learn-acts" && i + 1 < argc) {  //-learn-acts Data/acts.txt: what doings leave behind, from plain sentences (World.h LEFT BEHIND)
+      std::ifstream in(argv[i + 1]);
+      std::cout << tai.LearnActs(in) << " learned" << (tai.err.empty() ? "" : "; not: " + tai.err) << "\n";
+      return tai.Save() ? 0 : 1;
+    }
     else if (a == "-learn-parts" && i + 1 < argc) {  //-learn-parts Data/parts.txt: bodies, from plain sentences, into the dictionary (World.h BODY)
       std::ifstream in(argv[i + 1]);
       std::cout << tai.LearnParts(in) << " learned" << (tai.err.empty() ? "" : "; not: " + tai.err) << "\n";
@@ -2803,6 +2813,12 @@ int main(int argc, char** argv) {
     else if (a == "-felt" && i + 2 < argc) {  //-felt John "John touched the hot stove."
       tai.Reply(argv[i + 2]);
       for (const std::string& l : tai.Sensations(argv[i + 1])) { std::cout << l << "\n"; }
+      return 0;
+    }
+    else if (a == "-trust" && i + 2 < argc) {  //-trust Sue "[Ann] The dog ran. [Bob] The cat slept. [Sue] The dog did not run."
+      tai.Reply(argv[i + 2]);
+      std::cout << tai.Trust(argv[i + 1]).Str() << "\n";
+      for (const std::string& l : tai.Checked(argv[i + 1])) { std::cout << l << "\n"; }
       return 0;
     }
     else if (a == "-claims" && i + 1 < argc) {  //-claims "John wants to sell the car. John said that the car is good."
@@ -3178,6 +3194,7 @@ int main(int argc, char** argv) {
       {"feel", [&]() { RunBodyTests(dir, tai, t, "feel.txt"); }},  //sensations (World.h SENSATIONS)
       {"cause", [&]() { RunBodyTests(dir, tai, t, "cause.txt"); }},  //what reaches a body, injuries (World.h WHAT REACHES THE BODY)
       {"primes", [&]() { RunBodyTests(dir, tai, t, "primes.txt"); }},  //every semantic prime, by what the mind does with it
+      {"trust", [&]() { RunBodyTests(dir, tai, t, "trust.txt"); }},  //whose word to take, what doings leave behind (World.h STANDING, AUDIT, LEFT BEHIND)
       {"everyday", [&]() { RunBodyTests(dir, tai, t, "everyday.txt"); }},  //rules applied, what's left, whose word it is (World.h EVERYDAY STEPS)
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
       {"interrupt", [&]() { RunInterruptTests(tai, t); }},
