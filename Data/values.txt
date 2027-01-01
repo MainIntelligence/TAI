@@ -3,3 +3,8 @@
 //What it starts with: whoever it trusts can tell it otherwise as they talk
 Living is more important than being honest.
 Being honest is more important than being happy.
+Being honest is slightly more important than being kind.
+Being kind is more important than being happy.
+//Care is firm: never given up for a value that isn't, and not moved by being told otherwise, only by reasons (World.h FIRM). Living is as important, as caring for someone is for
+Caring is as important as living.
+Caring is a firm value.

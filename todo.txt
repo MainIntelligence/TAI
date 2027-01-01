@@ -2238,3 +2238,15 @@ DONE 2027-01-01 WHOM TO TRUST, LIES AND MISTAKES, WHAT DOINGS LEAVE (World.h STA
 - [x] the cat lay on the rug is the lying that is a lie (the dictionary has no other), and is said the cat lied on the rug
 - PROBLEM: When an animal blicks, it is dead is read as a question (when does an animal blick it): a verb not known may take it
 - [x] strangers' sentences on what things do teach nothing, even once the stranger is trusted (TENTATIVE above)
+
+DONE 2027-01-01 VALUES, STAGES 4 AND 5: FIRM, AND CHOOSING (World.h FIRM, CHOOSING BY VALUES; Data/choices.txt, test section choices)
+- [x] caring is firm, taught by a sentence (Data/values.txt), as important as living; being kind just under being honest, over being happy
+- [x] told ranks move the learned ones as far as they're believed, a reason that bears on them further; a firm one only by a reason about it, part of the way
+- [x] John would never lie: being honest is important to John; what matters most to you? why is caring more important than being rich?
+- [x] should Mike tell John the truth? lie to him? hit him? what should Mike do? gently, when they'd be angry; help back who helped; give back what's theirs
+- [x] someone who means to harm Tom isn't told of him, and is told that they aren't; nothing false is said, so there's no list of its lies
+- [x] fixed: an answer given again once a size was known took its last line (the reason) for its first
+ PROBLEM: whether a reason bears on a value is only whether it speaks of it, not whether it follows
+ PROBLEM: only telling, lying, harming, costing, helping, giving back and wanting are weighed, and only what comes of them at once
+ PROBLEM: what someone gave way on isn't counted in reciprocity, only help; objecting to what someone does isn't asked about yet
+ PROBLEM: using someone's thing (should Mike read Ann's book?) isn't known: asking them first should be what's advised

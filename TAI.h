@@ -6108,7 +6108,7 @@ struct Tai {
       const uint32_t q = world.replies[i].first;
       world.lacking.erase(q);
       world.Absorb(q);
-      if (world.replies.size() > had) { world.replies[i].second = world.replies.back().second; }
+      if (world.replies.size() > had) { world.replies[i].second = world.replies[had].second; }  //its first: why comes after
       world.replies.resize(std::min(had, world.replies.size()));
     }
     world.sizing.clear();
@@ -9783,14 +9783,25 @@ struct Tai {
       uint32_t more = 0, less = 0;
       double by = 1;  //how far: much more important
       bool got = false;
+      for (const Fact& f : world.facts) {
+        if (const uint32_t v = World::FirmTold(f.term); v && v < kept.nodes.size()) {  //caring is a firm value
+          kept.nodes[v].props["firm"];
+          more = less = v;
+        }
+        else if (World::SameTold(f.term, more, less) && std::max(more, less) < kept.nodes.size()) { AddNew(kept.nodes[more].props["beside"].words, kept.Ref(less)); }
+        else { continue; }
+        got = true;
+        break;
+      }
+      if (got) { tree = kept; n++; continue; }
       for (const Fact& f : world.facts) { got |= World::RankTold(f.term, more, less); if (got) { by = 1 - std::pow(2.0, -World::StepsIn(f.term)); break; } }
       if (!got || std::max(more, less) >= kept.nodes.size()) { skipped += Sep(skipped, "; ") + l; continue; }
       tree = kept;
       for (const char* key : {"above", "wellabove", "justabove"}) {  //said anew: as it's said now
-        for (const auto& [a, b] : {std::pair{more, less}, {less, more}}) { if (auto it = tree.nodes[a].props.find(key); it != tree.nodes[a].props.end()) { std::erase(it->second.words, tree.Name(b)); if (it->second.words.empty()) { tree.nodes[a].props.erase(it); } } }
+        for (const auto& [a, b] : {std::pair{more, less}, {less, more}}) { if (auto it = tree.nodes[a].props.find(key); it != tree.nodes[a].props.end()) { std::erase(it->second.words, tree.Name(b)); std::erase(it->second.words, tree.Ref(b)); if (it->second.words.empty()) { tree.nodes[a].props.erase(it); } } }
       }
       std::vector<std::string>& ws = tree.nodes[more].props[by >= World::MUCH ? "wellabove" : by <= World::LITTLE + 0.05 ? "justabove" : "above"].words;
-      if (!IsIn(tree.Name(less), ws)) { ws.push_back(tree.Name(less)); }
+      if (!IsIn(tree.Ref(less), ws)) { ws.push_back(tree.Ref(less)); }  //kind@kindness, not a kind of thing
       kept = tree;
       n++;
     }
@@ -9814,6 +9825,23 @@ struct Tai {
       char buf[64];
       std::snprintf(buf, sizeof buf, ": size %.1f, counts %.0f%%", world.LieWeight(k), 100 * world.LieShare(k));
       out.push_back(SayTerm(world.Speakable(k.neg ? World::Negated1(k.claim) : k.claim, said)) + buf);
+    }
+    return out;
+  }
+  //Should Mike tell John the truth?, as it's weighed (World.h CHOOSING BY VALUES): each thing that comes of it, good or bad, and what it counts
+  std::vector<std::string> WeighUp(const std::string& question) {
+    std::vector<std::string> out;
+    const std::vector<Reading> rs = Understand(question);
+    if (rs.size() != 1 || rs[0].terms.size() != 1 || !World::HeadIs(rs[0].terms[0], "QUESTION")) { return out; }
+    uint32_t c = World::Arg(rs[0].terms[0], 1);
+    if (World::NodeOf(World::Head(c)) != CORE(should) || World::Arity(c) != 1) { return out; }
+    c = world.AsMet(World::Arg(c, 1));
+    const uint32_t in = World::Arity(c) == 2 && IsPreposition(World::NodeOf(World::Head(c))) ? World::Arg(c, 1) : c, who = IsApp(in) ? World::RefId(World::Arg(in, 1)) : 0;
+    std::vector<bool> said(world.ents.size(), true);
+    for (const World::Effect& e : who ? world.EffectsOf(who, c) : std::vector<World::Effect>()) {
+      char b[48];
+      std::snprintf(b, sizeof b, ": %+.1f (%.0f%% likely)", world.WorthOf1(who, e), 100 * e.p);
+      out.push_back(std::string(Unend(SayTerm(e.value))) + b);
     }
     return out;
   }
