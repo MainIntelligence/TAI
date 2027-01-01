@@ -199,6 +199,8 @@ adverb.most       ADJ|mod:ADJ               \a.SUPERLATIVE(a)
 adverb.most       N|mod:ADJ     @0.1      \a.SUPERLATIVE(a)
 adverb.most       (N|attr:N)|mod:(N|attr:N)         \f.\n.SUPERLATIVE(f)(n)
 adverb.more       ADJ|mod:ADJ               \a.COMPARATIVE(a)
+//Much more patient, slightly more important
+adverb.more       (ADJ|amount:NP)|mod:ADJ   \a.\n.COMPARATIVE(a)(n)
 //Much older: by how much (adjective.more, adjective.measure)
 adverb.amount     NP            @0.3      $
 adverb.more       (N|attr:N)|mod:(N|attr:N)         \f.\n.COMPARATIVE(f)(n)
