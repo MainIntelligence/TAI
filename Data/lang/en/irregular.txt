@@ -367,3 +367,4 @@ retook: retake PAST
 retaken: retake PARTICIPLE
 partook: partake PAST
 unwound: unwind PAST; unwind PARTICIPLE
+lied: lie PAST; lie PARTICIPLE

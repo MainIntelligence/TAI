@@ -177,6 +177,7 @@ How English words sound comes from the [CMU Pronouncing Dictionary](https://gith
 ./tai -nosave -offline -world "The cup is to the left of the plate. If I stood behind the plate, would the cup be to the right of the plate?"
 ./tai -nosave -offline -world "The ball is on the car's left. I see the front of the car. Is the ball to the left of the car?"
 ./tai -nosave -offline -relations "Ann is an ancestor of Tom. Tom is an ancestor of Sue. Ann is an ancestor of Sue."
+./tai -nosave -offline -world "Everyone came except Tom. Did Tom come? Did Ann come? Ann forgot that the door was open. Was the door open?"  # what one sentence says of another
 ./tai -nosave -offline -size spoon "A spoon is smaller than a plate. A spoon is bigger than an apple."
 ./tai -nosave -offline -world "The dog ran to the wall. Is a wall bigger than a cup?"   # sizes it knows, looks up or asks for
 ./tai -nosave -offline -parts bird                 # what a kind's body has

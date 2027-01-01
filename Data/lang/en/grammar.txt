@@ -30,6 +30,8 @@ pointing-one: this that  //never before many
 said-examples: like such including especially  //after a comma: what's before it is so of all
 definition-member: member any one each either several various
 definition-thing: something anything
+//Said before where something is, and not where (somewhere in the house; either in it or not): left out
+place-unsaid: somewhere anywhere either
 definition-such: such
 definition-general: generally broadly
 definition-after: where when who whose

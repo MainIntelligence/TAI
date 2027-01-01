@@ -14,3 +14,22 @@ idiom statement: it *be necessary to [v: action] = must(v(_))   (whole)
 idiom statement: it *be necessary [c: clause] = must(c)   (whole, read)
 //How much something matters beside others (World.h WHAT MATTERS): who matters most?
 statement: [s: thing] *matter most = most_(mattering(s))
+//What's so, said of a clause: it is true that the dog is black, is it true that she left?
+quality: *true [c: clause] = true(c)   (read, whole)
+quality: *false [c: clause] = false(c)   (read, whole)
+idiom statement: it *be true [c: clause] = c   (read, whole)
+idiom statement: it *be false [c: clause] = not(c)   (read)
+//It is good to help people: helping people is good
+idiom statement: it *be [q: quality] to [v: action] = being(GERUND(v(_)), q)   (read)
+//Something bad, someone old
+thing: *something [q: quality] = q(something)
+thing: *someone [q: quality] = q(someone)
+thing: *nothing [q: quality] = q(nothing)
+thing: *anyone [q: quality] = q(anyone)
+//Something else, someone else: not what was just spoken of (World.h WHAT ONE SAYS OF ANOTHER)
+thing: *something else = else(something)
+thing: *someone else = else(someone)
+//Telling the truth is not lying
+statement: [s: thing] *tell the truth = not(lying(s))   (read)
+//A wheel is part of a car (Parser.h PartOfIt: a car has one)
+quality: *part of [o: thing] = of(part, o)   (read)

@@ -2064,6 +2064,16 @@ DONE 2026-12-31 SENSATIONS AND ITS OWN SENSES (World.h SENSATIONS; Data/parts.tx
 - [x] what's between, gloves (above)
 - [x] falling hurts (above)
 
+DONE 2026-12-31 THE PRIMES AND A BUG HUNT (World.h WHAT ONE SAYS OF ANOTHER; Data/primes.txt, test section primes)
+- [x] one told clause says what's asked in other words, or that it isn't so: doing something, no one, everyone except, two of the three, good and bad
+- [x] he knows, forgot, saw, managed, failed, could not: what the clause inside is then (the dictionary's factive, witness, achieves, fails)
+- [x] told by pointing back: did the same, something else, it was Tom, the man is John, that was not true, one is black and the other is white
+- [x] whose it is now, who is king now, is he right, does he know, did he get what he wanted, where he was before, why it broke
+- [x] bugs from before: can swim isn't swam (LENGTHS took it as having happened), was a teacher is probably one still, asking about Mary's house made it hers, which with no noun crashed
+- PROBLEM: not got yet (Data/primes.txt, => ?): how many kinds of, are there any left, fastest by two told apart, how old when he died, John's book after a different one, the same color of two cups, hitting Ann as hitting people
+- PROBLEM: someone who was in the house is taken to be there still, flatly (WORLDS); said that she was sick is taken as so
+- PROBLEM: one clause at a time; some never says that not all did
+
 DONE 2026-12-31 A BROKEN LEG, WHAT A HORSE IS, MORE PARTS (Parser.h Attributive, Hoisted; Speak.h AttributeSaid; TAI.h LimitByBody, Named1; World.h Mended)
 - [x] a participle or -ing form before a noun: a broken leg is a leg that is broken, the sleeping dog, the fallen tree; one term with the relative clause, said the short way
 - [x] has he a leg that is broken, a dog that bit John: what one has is judged by the clause too; asleep while sleeping

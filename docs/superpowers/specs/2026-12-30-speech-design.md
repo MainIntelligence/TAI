@@ -109,6 +109,8 @@ where today it's yes or no: a weak rise is a weak hint.
 - rise at the end => question; pause => sentence or clause end; stressed word => contrast or emphasis
 - flat or drawn-out praise after bad news => more reason to take it as sarcasm (the guess `Sarcastic` makes from meaning alone today)
 - **who's talking,** from the voice's average shape: the same person as before, or someone new it can ask the name of. Then what's told goes to the right source.
+  Several cues are weighed together, not the voice alone, so others can be added. One to come with the 3D world (agreed 2026-12-31): where the sound is.
+  Footsteps, how far away two alike voices are, and which way someone faces when they speak tell them apart even with no camera.
 
 Mood from the voice is a hint about that sentence, not a fact kept about the person.
 
