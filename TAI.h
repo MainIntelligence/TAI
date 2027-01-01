@@ -9828,6 +9828,14 @@ struct Tai {
     }
     return out;
   }
+  //Every untrue thing it has said, with who to, what was so and why (World.h SILENCE OR A LIE): it only ever says that it doesn't know
+  std::vector<std::string> Lies() {
+    std::vector<std::string> out;
+    std::vector<bool> said(world.ents.size(), true);
+    const auto say = [&](uint32_t x) { return SayTerm(world.Speakable(x, said)); };
+    for (const World::OwnLie& l : world.lies) { out.push_back("To " + OneSaid(l.to) + ", asked " + say(l.asked) + " It said: I do not know. So: " + say(l.truth) + " Because: " + say(l.why)); }
+    return out;
+  }
   //Should Mike tell John the truth?, as it's weighed (World.h CHOOSING BY VALUES): each thing that comes of it, good or bad, and what it counts
   std::vector<std::string> WeighUp(const std::string& question) {
     std::vector<std::string> out;

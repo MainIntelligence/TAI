@@ -2250,3 +2250,13 @@ DONE 2027-01-01 VALUES, STAGES 4 AND 5: FIRM, AND CHOOSING (World.h FIRM, CHOOSI
  PROBLEM: only telling, lying, harming, costing, helping, giving back and wanting are weighed, and only what comes of them at once
  PROBLEM: what someone gave way on isn't counted in reciprocity, only help; objecting to what someone does isn't asked about yet
  PROBLEM: using someone's thing (should Mike read Ann's book?) isn't known: asking them first should be what's advised
+
+DONE 2027-01-01 VALUES, WHAT'S LEFT, 1: WHAT THINGS COST (World.h SILENCE OR A LIE, OWNING UP, LOST FOR GOOD, WHAT A CHOICE SAYS; Data/costs.txt, test section costs)
+- [x] I can not say that shows it knows and refuses: harmony lost, as likely as they'd be upset; I do not know is a lie: honesty lost. Whichever costs less; each lie listed (Tai::Lies, ./tai -own-lies)
+- [x] settled by who asked, as it's asked: an answer was given by whoever spoke last
+- [x] a lie taken back by oneself costs less, by how likely they wanted to come clean: nothing showed it, someone had seen, it was known already
+- [x] what family or a friend gave isn't bought again; what stops what living things avoid (a house, cold) is a danger to lose; another one bought puts it right
+- [x] gave up this for that, prefers, would rather, instead of: choices; what they say of values (helping: caring; the truth though they'd be angry: being honest)
+ PROBLEM: that silence shows Tom can be found isn't counted as a danger to him
+ PROBLEM: whether the one who owned up knew of the evidence, or how easy it was to look into, isn't worked out
+ PROBLEM: "is reading more important than sleeping" is read as reading more
