@@ -2805,6 +2805,11 @@ int main(int argc, char** argv) {
       for (const std::string& l : tai.Sensations(argv[i + 1])) { std::cout << l << "\n"; }
       return 0;
     }
+    else if (a == "-reaching" && i + 2 < argc) {  //-reaching John "John wore gloves. John touched the hot stove."
+      tai.Reply(argv[i + 2]);
+      for (const std::string& l : tai.Reaching(argv[i + 1])) { std::cout << l << "\n"; }
+      return 0;
+    }
     else if (a == "-relations" && i + 1 < argc) {  //-relations "Ann is an ancestor of Tom. ...": how each goes, as far as it's learned
       tai.Reply(argv[i + 1]);
       for (const std::string& l : tai.Relations()) { std::cout << l << "\n"; }
@@ -3166,6 +3171,7 @@ int main(int argc, char** argv) {
       {"order", [&]() { RunAnswerTests(dir, "order.txt", tai, t); RunAnswerTests(dir, "amounts.txt", tai, t); RunAnswerTests(dir, "lengths.txt", tai, t); RunAnswerTests(dir, "scene.txt", tai, t); RunAnswerTests(dir, "sizes.txt", tai, t); RunAnswerTests(dir, "sides.txt", tai, t); }},
       {"body", [&]() { RunBodyTests(dir, tai, t); }},
       {"feel", [&]() { RunBodyTests(dir, tai, t, "feel.txt"); }},  //sensations (World.h SENSATIONS)
+      {"cause", [&]() { RunBodyTests(dir, tai, t, "cause.txt"); }},  //what reaches a body, injuries (World.h WHAT REACHES THE BODY)
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
       {"interrupt", [&]() { RunInterruptTests(tai, t); }},
       {"net", [&]() { RunNetTests(dir, tai, t); }}};

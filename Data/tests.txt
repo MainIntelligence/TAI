@@ -621,3 +621,6 @@ If Ann is behind Tom and Tom is behind Sue, then Ann is behind Sue. => if(PRESEN
 If Ann is an ancestor of Tom and Tom is an ancestor of Sue, then Ann is an ancestor of Sue. => if(PRESENT(be(Ann*, of(an(ancestor*), Sue*))), and(PRESENT(be(Ann*, of(an(ancestor*), Tom*))), PRESENT(be(Tom*, of(an(ancestor*), Sue*)))))
 If I stood behind the plate, would the cup be big? => if(QUESTION(would(be(the(cup), big))), behind(PAST(stand(I)), the(plate)))
 if n is at least three then n times n is greater than two times n => if(PRESENT(be(times(n*, n*), than(COMPARATIVE(great), times(two, n*)))), PRESENT(be(n*, 3..4.5..9)))
+John came into contact with the hot stove. => PAST(touch(John*, the(hot(stove*))))
+Hot things give off heat. => PRESENT(give off(hot(PLURAL(thing)), heat))
+The boy led the horse. => PAST(lead(the(boy), the(horse*)))

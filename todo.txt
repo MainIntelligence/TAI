@@ -2038,6 +2038,21 @@ DONE 2026-12-30 ORDER (Order.h; World.h ORDER; Data/order.txt; ./tai -compare; s
 - PROBLEM: an individual isn't on a line with what's known of its kind: my dog and an elephant are still compared by what's typical (MEASURES), apart from what's told
 - [x] how many years older is Ann than Sue? tall, long and short are a line apart from big and small; what's usual of a kind joins in where nothing told settles it
 
+DONE 2026-12-31 WHAT REACHES THE BODY, INJURIES (World.h, the sections of those names; Data/parts.txt, Data/cause.txt; ./tai -reaching)
+- [x] step by step: what a thing gives off (hot things heat, radioactive ones rays and particles), whether by touch or through air, where it gets in, what's in between
+- [x] what's worn over the part, what it was held with, what was fallen on: stops it (No, and why not), or it isn't known (It depends on the gloves. Do the gloves stop heat?)
+- [x] by the thing itself, its kind, what it's made of, what it's like (thick gloves); told in conversation, of words not known too
+- [x] radiation makes sick: a gas mask alone, a cloth suit don't keep it out; a lead suit and a gas mask do
+- [x] falling hurts, probably not on something soft
+- [x] injuries by what was done (a cut, a bruise, a broken bone) and how long such hurt: how long will it hurt, which hurts longer, five years ago it broke
+- [x] come into contact with; give off; take off; lead the horse
+- [x] a steak is a cut of beef, no injury: a cut, not saying of what, tells nothing in a definition (TAI.h FollowWay, KindOver)
+- PROBLEM: took the cap off the bottle is read as a hat; it was before too, the test passing only because hats were covers (Data/senses.txt: now => ?)
+- PROBLEM: a suit is a suit: a business suit isn't known to leave gaps. How long someone was there, how near and how strong isn't thought of
+- PROBLEM: what's stopped or not is by how much gets through, not by how hot it is: a warm cup and a furnace are alike hot
+- PROBLEM: a thing its page calls a being (a mechanical being: robot, now in the dictionary) is taken as living
+- PROBLEM: the rays they emit: they is read as the rays, not what's radioactive, when it's told back
+
 DONE 2026-12-31 SENSATIONS AND ITS OWN SENSES (World.h SENSATIONS; Data/parts.txt, Data/feel.txt; ./tai -felt; stage 7, the last before speech stage 2)
 - [x] what someone feels, where, and whether it hurts: from what touched what and what that was like then; why; healed, or dead, it doesn't
 - [x] which sense tells of a quality and which hurt: plain sentences, or told in conversation, of words not known too (blick things hurt)
@@ -2045,9 +2060,9 @@ DONE 2026-12-31 SENSATIONS AND ITS OWN SENSES (World.h SENSATIONS; Data/parts.tx
 - [x] pain is sad (EMOTIONS); is John sad? by what last happened to him
 - [x] its own: it hears and talks, and can't see, walk or hold a cup, having no eyes, legs or hands; no pain, not tired
 - [x] cold things, not saying which, aren't blunt ones (Parser.h AdjGoes)
-- PROBLEM: how much something hurts and for how long isn't judged: a pain lasts till it's healed
-- PROBLEM: what's between isn't thought of: gloves, a cup that keeps the heat in
-- PROBLEM: falling isn't known to hurt
+- PROBLEM: how much something hurts isn't judged (for how long: done above)
+- [x] what's between, gloves (above)
+- [x] falling hurts (above)
 
 DONE 2026-12-31 A BROKEN LEG, WHAT A HORSE IS, MORE PARTS (Parser.h Attributive, Hoisted; Speak.h AttributeSaid; TAI.h LimitByBody, Named1; World.h Mended)
 - [x] a participle or -ing form before a noun: a broken leg is a leg that is broken, the sleeping dog, the fallen tree; one term with the relative clause, said the short way

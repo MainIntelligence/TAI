@@ -55,7 +55,7 @@ think: we ate apples. => We ate apples.
 slot: a hammer is a tool for hitting nails => hammer purpose: GERUND(hitting(_, PLURAL(nail*)))
 slot: a hammer is for hitting nails => hammer purpose: GERUND(hitting(_, PLURAL(nail*)))
 slot: hammers are used for hitting nails => hammer purpose: GERUND(hitting(_, PLURAL(nail*)))
-slot: a knife is made of metal => knife material: metal*
+slot: a knife is made of metal => knife material: metal
 slot: a car has wheels => car part: PLURAL(wheel*)
 //Fillings are inherited by the kinds under
 slot: a hammer is a tool for hitting nails. a mallet is a hammer. => mallet purpose: GERUND(hitting(_, PLURAL(nail*)))
