@@ -206,7 +206,7 @@ struct Fact {
 };
 
 //What World::Note watches whole (the rest of its state: its vectors are banks)
-#define WORLD_REST(X) X(taught) X(taughtAt) X(quoter) X(quoted) X(living) X(timing) X(doerNow) X(saidOf) X(pointedTo) X(inside) X(anyone) X(speaker) X(clock) X(proved) X(wanted) X(bases) X(canAsked) X(basesAsked) X(ties) X(tieAsked) X(tiesNot) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers) X(heardFrom) X(met) X(backings) X(presented) X(whyNot) X(whyOf1) X(sides) X(side) X(claimants) X(introduced) X(lent) X(checks) X(lies) X(leftTold) X(stood) X(politeFrom) X(hints) X(vouched) X(taleAt) X(spoke) X(markedAt) X(tallies) X(closeness) X(goes) X(lacking) X(sizing) X(sizeAsked) X(viewer) X(seenBy) X(leftOf) X(leftAsked) X(leftTo) X(asksAfter) X(leftQ) X(sideAsked) X(sideQ) X(testing) X(asked1) X(wonderings) X(wonderedOf)
+#define WORLD_REST(X) X(taught) X(taughtAt) X(quoter) X(quoted) X(living) X(timing) X(doerNow) X(saidOf) X(pointedTo) X(inside) X(anyone) X(speaker) X(clock) X(proved) X(wanted) X(bases) X(canAsked) X(basesAsked) X(ties) X(tieAsked) X(tiesNot) X(asking) X(tick) X(now) X(bind) X(roles) X(heard) X(coargs) X(byref) X(doubts) X(line) X(accuser) X(last) X(hedge) X(hard) X(listener) X(toldThem) X(liked) X(goalWeight) X(lastGoal) X(lastAct) X(motives) X(acted) X(actOther) X(evid) X(evidN) X(resolved) X(telling) X(keyTerm) X(recognized) X(since) X(causesSeen) X(lastTold) X(speaking) X(retold) X(retoldFrom) X(alias) X(matched) X(lastMatch) X(away) X(supposed) X(made) X(registers) X(heardFrom) X(met) X(backings) X(presented) X(whyNot) X(whyOf1) X(sides) X(side) X(claimants) X(introduced) X(lent) X(checks) X(lies) X(reasons) X(objected) X(leant) X(leftTold) X(stood) X(politeFrom) X(hints) X(vouched) X(taleAt) X(spoke) X(markedAt) X(tallies) X(closeness) X(goes) X(lacking) X(sizing) X(sizeAsked) X(viewer) X(seenBy) X(leftOf) X(leftAsked) X(leftTo) X(asksAfter) X(leftQ) X(sideAsked) X(sideQ) X(testing) X(asked1) X(wonderings) X(wonderedOf)
 
 struct World {
   Bank<Occurrence> events{Occurrence{}};  //what happened (EVENTS): index = its number, 0 none
@@ -11755,6 +11755,7 @@ struct World {
     if (uint32_t o = h != "QUESTION" && !onlying ? OnlyIn(t) : 0) { TellOnly(t, o); return; }  //only the dog ran (ONLY)
     if (h != "QUESTION" && !ents[speaker].reference) { LearnParticle(t); }  //he played the story down: playing takes down
     if (ents[speaker].reference && (h == "QUESTION" || (Arity(t) == 1 && HeadIs(Arg(t, 1), "QUESTION")))) { return; }  //a definition misread as a question: a reference asks nothing
+    if (!ents[speaker].reference && !Stranger(speaker) && supposed.empty() && LessonTold(t)) { leftTold = true; return; }  //people are angry when you use their things without asking (WHAT PEOPLE MIND)
     if (Stranger(speaker) ? WouldGo(t) && Lend(t) : GoesIf(t)) { return; }  //if Ann is behind Tom and Tom is behind Sue, then ... (HOW RELATIONS GO)
     if (!imagining && !ents[speaker].reference) {  //if Tweety had wings, ... / suppose that ...: a world imagined (WORLDS)
       bool took = false;
@@ -11772,6 +11773,7 @@ struct World {
       return;
     }
     if (const uint32_t r = OwnLieQ(t)) { replies.push_back({t, r}); for (uint32_t g : std::exchange(gains, {})) { replies.push_back({t, g}); } return; }  //did you lie to Bob? (SILENCE OR A LIE)
+    if (IsApp(t, 1) && NodeOf(Head(t)) == CORE(why) && IsApp(Arg(t, 1), 1) && IsApp(Arg(Arg(t, 1), 1), 1) && NodeOf(Head(Arg(Arg(t, 1), 1))) == CORE(should)) { if (const uint32_t r = AdviseQ(t)) { replies.push_back({t, r}); return; } }  //why should Mike ask Ann? (CHOOSING BY VALUES)
     if (const uint32_t r = TruthWhy(t)) { replies.push_back({t, r}); return; }  //why did Mike tell the truth? (OWNING UP)
     if (const uint32_t r = WorseQ(t)) { replies.push_back({t, r}); for (uint32_t g : std::exchange(gains, {})) { replies.push_back({t, g}); } return; }  //is losing a house worse than losing a cup? (LOST FOR GOOD)
     if (const uint32_t r = SadQ(t)) { replies.push_back({t, r}); for (uint32_t g : std::exchange(gains, {})) { replies.push_back({t, g}); } return; }  //would John be sad? how would he feel? (SAD AND AFRAID)
@@ -14048,9 +14050,9 @@ struct World {
   }
   /******************** OWNING UP ***********************/
   /* I did not eat the cake. I ate the cake: of their own doing nobody's mistaken, so the first was a lie, and they say so themselves. Why: they wanted to come
-     clean, or they'd been caught. By how plain it was without them: already known, they'd hardly have got away with it; someone had seen them, it may have
-     come out; nothing showed it, they'd no need to. Coming clean takes most of a lie's cost away (Owned), being caught hardly any.
-       PROBLEM: what they knew of the evidence isn't worked out, only what there was; nor whether looking into it would have been easy */
+     clean, or they'd been caught. Coming clean takes most of a lie's cost away (Owned), being caught hardly any.
+     So it's only whether this mind knew, and whether they knew that it did: it had asked them why they said so (AskSide), or it was said where they heard it.
+       PROBLEM: how easy it would have been to find out isn't worked out */
   void OwnUp(int i) {
     const Fact& f = std::as_const(facts)[i];
     for (size_t n = 0; n < f.just.size(); n++) {
@@ -14058,7 +14060,7 @@ struct World {
       if (!f.just[n].against || !IsIn(who, met) || DoneBy1(f.term, who) == 0) { continue; }
       if (std::none_of(f.just.begin() + n + 1, f.just.end(), [&](const Just& j) { return j.source == who && !j.against && j.likely >= 1; })) { continue; }
       const auto it = std::ranges::find_if(checks, [&](const Checked& c) { return c.who == who && c.claim == f.term && c.neg; });
-      const char how = (it != checks.end() && it->is == 'l') || Stands(f, who) > 0 ? 3 : Seen1(who) ? 2 : 1;
+      const char how = (it != checks.end() && it->is == 'l') || Stands(f, who) > 0 ? (KnewWeKnew(who, f) ? 3 : 2) : 1;
       Checked k = it != checks.end() ? *it : Checked{who, f.term, true};
       k.by = f.term, k.is = 'l', k.owned = how;
       if (it != checks.end()) { *it = k; } else { checks.push_back(k); }
@@ -14066,13 +14068,20 @@ struct World {
       return;
     }
   }
+  bool KnewWeKnew(uint32_t who, const Fact& f) const {
+    if (std::ranges::any_of(sides, [&](const Hearing& s) { return s.who == who && s.lie; })) { return true; }  //asked why they said it
+    size_t denied = f.just.size();
+    for (size_t i = 0; i < f.just.size(); i++) { if (f.just[i].source == who && f.just[i].against) { denied = i; } }
+    for (size_t i = denied + 1; i < f.just.size(); i++) { if (f.just[i].source != who && !f.just[i].against) { return true; } }  //said to their face
+    return false;
+  }
   bool Seen1(uint32_t who) const {  //did anyone see who?
     return std::ranges::any_of(facts, [&](const Fact& f) {
       const uint32_t c = f.generic || !f.sure.Believed() || !HeadIs(f.term, "PAST") ? 0 : VerbClause(Untensed(f.term)), v = c ? NodeOf(Head(c)) : 0;
       return v && tree.Flag(v, "witness") && Arity(c) >= 2 && RefId(Arg(c, 1)) != who && HasRef(Arg(c, 2), who);
     });
   }
-  static constexpr double CLEAN[4] = {0, 0.85, 0.5, 0.1}, OWNED = 0.7;  //how likely they wanted to come clean, by Checked.owned; how much of the cost that takes away
+  static constexpr double CLEAN[4] = {0, 0.85, 0.7, 0.1}, OWNED = 0.7;  //how likely they wanted to come clean, by Checked.owned; how much of the cost that takes away
   static double Owned(const Checked& k) { return 1 - OWNED * CLEAN[(int)std::clamp(k.owned, (char)0, (char)3)]; }
   //Why did Mike tell the truth? 0: not asked, or he never took a lie back
   uint32_t TruthWhy(uint32_t t) {
@@ -14710,27 +14719,101 @@ struct World {
   }
   //How far telling f moves what it's of, 0..1
   /******************** DOES IT FOLLOW ***********************/
-  /* A reason has to lead to what it's given for: caring matters less because caring hurts people, since what hurts is worth less; because the sky is blue is
-     no reason, and because caring helps people speaks against it. Leans: 1 it leads there, -1 the other way, 0 it can't tell. Anything but 1 moves nothing
-     by itself, and whoever said it is asked once: How does that make being happy more important than caring? What they answer is a reason like any.
-       PROBLEM: only what a reason says straight of either value is followed, not through other things known (rules, pairs) */
-  static int Leans(uint32_t g, const Edge& e) {
+  /* A reason has to lead to what it's given for. It says something good or bad (Good) of something, and what that is stands for one of the two values or
+     against it (Bears): lying hurts people speaks for being honest, since lying is against it, and hurting is bad. Neither needs to be said straight:
+       Bears   the value itself; what goes against it (the dictionary's breaks; hurting, against caring and being kind); what it means, as told (the
+               dictionary's means: being kind means helping people, doing what people like, so whatever they're said to like is being kind)
+       Good    hurting, helping; a state no one wants or everyone does (KIND GOALS, moods, goodness); making someone so; what people like or hate; and what
+               that leads to in turn, by what was told of it (helping makes friends, friends make people happy), a few steps on
+     Leans: 1 it leads there, -1 the other way, 0 it can't tell. Anything but 1 moves nothing by itself, and whoever said it is asked once: How does that
+     make being happy more important than caring? What they answer is a reason like any.
+       PROBLEM: how much good or bad it does isn't weighed, only which */
+  static constexpr int STEPS_ON = 3;
+  static bool Hurts1(uint32_t h) { return tree.Flag(h, "harm") || tree.Flag(h, "bad") || tree.Flag(h, "deprives"); }
+  static int GoodState(uint32_t q) {
+    if (!q) { return 0; }
+    if (tree.Is(q, CORE(goodness))) { return tree.Flag(q, "high") ? 1 : tree.Flag(q, "low") ? -1 : 0; }
+    if (tree.Is(q, CORE(mood))) { return Unhappy(Present(MkApp(W(CORE(being)), {W(CORE(you)), W(q)}))) ? -1 : 1; }
+    const uint32_t an = CORE(animal);
+    if (const Prop* p = tree.PropOf(an, "avoids"); p && p->Has(tree.Name(q))) { return -1; }
+    const Prop *st = tree.PropOf(q, "stops"), *wants = tree.PropOf(an, "wants");  //dead: living stops, which everything wants
+    return st && wants && std::ranges::any_of(st->words, [&](const std::string& x) { return wants->Has(x); }) ? -1 : 0;
+  }
+  //What's told of x, a doing or a kind of thing, in general: is it good?
+  int GoodThing(uint32_t x, int deep) const {
+    if (!x || deep <= 0) { return 0; }
+    for (const Fact& f : facts) {
+      if (!f.sure.Believed()) { continue; }
+      const uint32_t u = HeadIs(f.term, "PRESENT") ? Arg(f.term, 1) : 0, s = u && IsApp(u) && Arity(u) ? Arg(u, 1) : 0;
+      if (!s || (RefId(s) && !f.generic) || (ValueOf(s) != x && KindIn(s) != x)) { continue; }
+      if (const int g = Good(f.term, deep - 1)) { return g; }
+    }
+    return 0;
+  }
+  int Good(uint32_t t, int deep = STEPS_ON) const {
     bool neg = false;
-    const uint32_t c = Untensed(g, neg);
-    if (!IsApp(c) || Arity(c) < 1) { return 0; }
-    const uint32_t v = ValueOf(Arg(c, 1)), h = NodeOf(Head(c)), side = v == e.more ? 1 : v == e.less ? -1 : 0;
-    if (!v || !side || !h) { return 0; }
-    int good = tree.Flag(h, "harm") || tree.Flag(h, "bad") || tree.Flag(h, "deprives") ? -1 : tree.Flag(h, "benefits") || tree.Flag(h, "prevents") ? 1 : 0;
-    if (h == CORE(being) && Arity(c) == 2) { uint32_t a = Arg(c, 2); while (IsApp(a, 1)) { a = Arg(a, 1); } const uint32_t n = NodeOf(a); good = n && tree.Is(n, CORE(goodness)) ? (tree.Flag(n, "high") ? 1 : tree.Flag(n, "low") ? -1 : 0) : 0; }
-    return side * good * (neg ? -1 : 1);
+    uint32_t c = Untensed(t, neg);
+    while (IsApp(c, 1) && HeadIs(c, "PROSPECTIVE")) { c = Arg(c, 1); }
+    c = Stripped(c);
+    if (!IsApp(c) || !Arity(c)) { return 0; }
+    const uint32_t h = NodeOf(Head(c)), s = Arg(c, 1), y = Arity(c) >= 2 ? Arg(c, 2) : 0;
+    if (!h) { return 0; }
+    if (const Prop* p = NodeOf(s) ? tree.PropOf(NodeOf(s), "share") : nullptr; p && p->typ == 0) { neg = !neg; }  //no one trusts them
+    int g = 0;
+    if (Hurts1(h)) { g = -1; }
+    else if (tree.Flag(h, "benefits") || tree.Flag(h, "prevents") || tree.Flag(h, "good")) { g = 1; }
+    else if (h == CORE(being) && y) { uint32_t a = y; while (IsApp(a, 1)) { a = Arg(a, 1); } g = GoodState(NodeOf(a)); }
+    else if (h == CORE(making) && Arity(c) == 3) { uint32_t a = Arg(c, 3); while (IsApp(a, 1) && !IsAdjective(NodeOf(Head(a)))) { a = Arg(a, 1); } g = GoodState(NodeOf(IsApp(a) ? Head(a) : a)); }
+    else if (y) { g = GoodThing(RefId(y) ? ents[RefId(y)].Kind() : KindIn(y), deep); }  //makes friends, brings money
+    return neg ? -g : g;
+  }
+  //What's said to be good or bad, as said: lying, when people lie, kind people
+  static uint32_t SaidOfIt(uint32_t t, uint32_t& main) {
+    main = t;
+    if (IsApp(t, 2) && (NodeOf(Head(t)) == CORE(when) || NodeOf(Head(t)) == CORE(if_))) { main = Arg(t, 1); return Arg(t, 2); }
+    const uint32_t c = Untensed(t);
+    return IsApp(c) && Arity(c) ? (Likes(c) ? Arg(c, 2) : Arg(c, 1)) : 0;
+  }
+  static int Likes(uint32_t c) { const uint32_t h = IsApp(c, 2) ? NodeOf(Head(c)) : 0; return h == CORE(liking) ? 1 : h == CORE(hating) ? -1 : 0; }
+  //Does x (lying, people lying, kind people) stand for value v, 1, or go against it, -1. liked: it's what people are said to like
+  int Bears(uint32_t x, uint32_t v, bool liked) const {
+    if (ValueOf(x) == v) { return 1; }
+    if (!HeadIs(x, "GERUND") && IsApp(x, 1) && NodeOf(Head(x)) == v && IsAdjective(v)) { return 1; }  //kind people
+    uint32_t c = HeadIs(x, "GERUND") ? Arg(x, 1) : Untensed(x);
+    c = Stripped(c);
+    const uint32_t h = IsApp(c) ? NodeOf(Head(c)) : 0;
+    if (!h) { return 0; }
+    if (h == CORE(being) && Arity(c) == 2 && NodeOf(Arg(c, 2)) == v) { return 1; }  //when people are kind
+    if (!IsVerb(Head(c))) { return 0; }
+    if (tree.PropOf(h, "breaks") && ValueOf(BrokenBy(h)) == v) { return -1; }
+    if (tree.Flag(h, "harm") && (v == CORE(caring) || v == CORE(kind_kindness))) { return -1; }
+    const Prop* p = v < tree.nodes.size() ? tree.PropOf(v, "means") : nullptr;
+    std::string no;
+    for (const std::string& w : p ? p->words : std::vector<std::string>()) {
+      const uint32_t m = tree.Find(w, no);
+      if (m == CORE(liking) ? liked : m && (tree.Is(h, m) || (tree.Flag(m, "benefits") && tree.Flag(h, "benefits")))) { return 1; }
+    }
+    return 0;
+  }
+  int Leans(uint32_t g, const Edge& e) const {
+    uint32_t main = 0;
+    const uint32_t x = SaidOfIt(g, main), c = Untensed(main);
+    if (!x) { return 0; }
+    const int likes = Likes(c), good = likes ? likes : Good(main);
+    return std::clamp(good * (Bears(x, e.more, likes > 0) - Bears(x, e.less, likes > 0)), -1, 1);
   }
   //Told because something that doesn't lead there: ask how it does, once
+  std::vector<std::pair<uint32_t, uint32_t>> leant;  //a rank told, and a reason that leads there, kept though the reason is of kinds (in the dictionary, no fact)
   void DoubtWhy(uint32_t t) {
     Edge e;
     if (!raised || !IsIn(speaker, met) || !IsApp(t, 2) || NodeOf(Head(t)) != CORE(because) || !RankTold(Arg(t, 1), e.more, e.less)) { return; }
-    for (const auto& [of, cs] : std::vector<std::pair<uint32_t, std::vector<uint32_t>>>(causes.begin(), causes.end())) {
+    const uint32_t g = AsMet(Arg(t, 2));
+    const int lean = Leans(g, e);
+    for (const Fact& f : std::vector<Fact>(facts.begin(), facts.end())) {
+      const uint32_t of = f.term;
       Edge x;
-      if (!RankTold(of, x.more, x.less) || x.more != e.more || x.less != e.less || std::ranges::any_of(cs, [&](uint32_t c) { return Leans(c, e) > 0; })) { continue; }
+      if (!RankTold(of, x.more, x.less) || x.more != e.more || x.less != e.less) { continue; }
+      if (lean > 0) { AddNew(leant, std::pair{of, g}); return; }
       const Hearing h{speaker, of, false, false, true};
       if (IsIn(h, sides)) { continue; }
       sides.push_back(h);
@@ -14747,6 +14830,7 @@ struct World {
       if (of != f.term) { continue; }
       for (uint32_t c : cs) { for (const Fact& g : facts) { if (g.term == c && g.sure.Believed() && Leans(g.term, e) > 0) { why = std::max(why, REASON_W * (g.sure.lo + g.sure.hi) / 2); } } }
     }
+    if (std::ranges::any_of(leant, [&](const auto& l) { return l.first == f.term; })) { why = std::max(why, REASON_W * sure); }
     return firm ? why * sure / 2 : sure + (1 - sure) * why;
   }
   //Caring is a firm value: what, 0 none
@@ -14917,13 +15001,17 @@ struct World {
   static constexpr double CARED = 2, MENDED = 2;  //what's dear to its owner; what was put right again
   /* How much was at stake in what lie k hid, in steps: what was lost by it, all or some; someone hurt (HURT), or dead by it (DEATH); someone else blamed (BLAME) */
   static constexpr double HURT = 2, DEATH = 5, BLAME = 1, SOME = 2;
+  static double HarmSize(uint32_t v) {  //how bad it is to have v done to one: killed, or hurt for as long as that lasts
+    const Prop* p = tree.PropOf(v, "leaves");
+    return tree.PropOf(v, "removes") || (p && p->Has("dead")) ? DEATH : LongHurt(v);
+  }
   double LieSize(const Checked& k) const {
     double out = 0;
     uint32_t c = Hid(k);
     if (const uint32_t d = c ? DoneBy1(k.by, k.who) : 0; d && Head(d) == Head(c) && Partly(d)) { c = d; }  //he ate a bite of it
     if (c) {
       const uint32_t x = Victim(c), v = NodeOf(Head(c));
-      if (x && x != k.who && (IsPerson(ents[x]) || IsAnimal(ents[x]))) { const Prop* p = tree.PropOf(v, "leaves"); out = tree.PropOf(v, "removes") || (p && p->Has("dead")) ? DEATH : LongHurt(v); }
+      if (x && x != k.who && (IsPerson(ents[x]) || IsAnimal(ents[x]))) { out = HarmSize(v); }
       else if (Costs(v)) {
         const uint32_t y = Arg(c, 2);
         const double hurt = HurtOf(v, y);
@@ -15792,6 +15880,24 @@ struct World {
     p = Bothered(z, c);
     return p >= LIKELY ? MkApp(MkTag("FUTURE"), {Probably(Angry(Ref(z)))}) : 0;
   }
+  static bool SameAct(uint32_t a, uint32_t b) {  //the same doing of the same ones, whichever way the verb was said
+    if (a == b) { return true; }
+    if (!IsApp(a) || !IsApp(b) || Arity(a) != Arity(b)) { return NodeOf(a) && NodeOf(a) == NodeOf(b); }
+    for (int i = 0; i <= Arity(a); i++) { if (!SameAct(T(a).args[i], T(b).args[i])) { return false; } }
+    return true;
+  }
+  //What reason g makes of doing c: stopping who it's done to from hurting someone, or the good or bad it says it does. That he hit me undoes nothing
+  void Because1(uint32_t c, uint32_t g, std::vector<Effect>& out) const {
+    const uint32_t x = Victim(c);
+    uint32_t w = g;
+    bool ahead = false;
+    for (; IsApp(w, 1) && (HeadIs(w, "PRESENT") || HeadIs(w, "FUTURE") || HeadIs(w, "PROSPECTIVE") || HeadIs(w, "PROGRESSIVE")); w = Arg(w, 1)) { ahead |= HeadIs(w, "FUTURE") || HeadIs(w, "PROSPECTIVE"); }
+    if (IsApp(w, 2) && NodeOf(Head(w)) == CORE(wanting)) { ahead = true, w = Arg(w, 2); }
+    const uint32_t y = IsApp(w) ? Victim(w) : 0;
+    if (ahead && y && x && RefId(Arg(VerbClause(w), 1)) == x && y != x) { out.push_back({Value(CORE(caring)), HarmSize(NodeOf(Head(VerbClause(w)))), 0.7, true, g}); return; }
+    if (HeadIs(g, "PAST")) { return; }
+    if (const int is = Good(g)) { const uint32_t h = NodeOf(Head(w)); out.push_back({h && tree.Flag(h, "benefits") ? Value(CORE(kind_kindness)) : Value(CORE(happy)), 0, 0.7, is > 0, g}); }
+  }
   void Sadden(uint32_t z, uint32_t y, std::vector<Effect>& out) const {  //how losing y would leave z
     const double p = SadFor(LossOf(y));
     if (p >= LIKELY) { out.push_back({Value(CORE(happy)), 1, p, false, MkApp(MkTag("FUTURE"), {Probably(MkApp(W(CORE(being)), {Ref(z), W(CORE(sad))}))})}); }
@@ -15829,7 +15935,8 @@ struct World {
       if (deed) { double p = 0; const uint32_t say = AngryAt(z, deed, p); out.push_back({happy, 0, p, lie, say}); }
       return out;
     }
-    if (const uint32_t x = Victim(c); x && x != who && (IsPerson(ents[x]) || IsAnimal(ents[x]))) { out.push_back({Value(CORE(caring)), HURT, 1, false, 0}); return out; }
+    for (const Reason1& r : reasons) { if (r.who == who && SameAct(r.c, c)) { Because1(c, r.g, out); } }  //what they said it's for (OBJECTING)
+    if (const uint32_t x = Victim(c); x && x != who && (IsPerson(ents[x]) || IsAnimal(ents[x]))) { out.push_back({Value(CORE(caring)), HarmSize(v), 1, false, 0}); return out; }
     for (uint32_t z : Minds(c)) { double p = 0; const uint32_t say = AngryAt(z, c, p); out.push_back({Value(CORE(kind_kindness)), 1, p, false, say}); }  //it's John's
     for (int i = 2; !out.empty() && i <= Arity(c); i++) { const uint32_t y = RefId(Whole(Arg(c, i))), o = Whose(y); if (o && o != who) { Sadden(o, y, out); } }
     if (breaks) { out.push_back({breaks, 0, 1, false, 0}); }
@@ -15846,9 +15953,10 @@ struct World {
       if (!out.empty()) { out.push_back({happy, LossOf(y), 1, false, 0}); }
       return out;
     }
-    if (v == CORE(asking) && Arity(c) >= 2) {  //ask Ann, of something of hers he means to use
-      for (const Goal& g : Goals()) { if (g.owner == who && g.status == 'o' && AskFirst(who, g.aim) == RefId(Arg(c, 2))) { out.push_back({Value(CORE(kind_kindness)), 0, 1, true, g.fact}); } }
-      return out;
+    if (Arity(c) == 2 && RefId(Arg(c, 2))) {  //ask Ann, of something of hers he means to use; call her, before visiting
+      const uint32_t z = RefId(Arg(c, 2));
+      for (const Goal& g : Goals()) { if (const FirstDo d = g.owner == who && g.status == 'o' ? DoFirst(who, g.aim) : FirstDo(); d.z == z && d.act == v) { out.push_back({Value(CORE(kind_kindness)), 0, 1, true, d.why ? d.why : g.fact}); } }
+      if (!out.empty() || v == CORE(asking)) { return out; }
     }
     const auto asked = [&](uint32_t aim) {  //the aim is what's asked of: wants to sell a hat, should he sell a hat?
       if (aim == c) { return true; }
@@ -15891,27 +15999,49 @@ struct World {
      Not helping them is the same in both, so it doesn't count. Whichever costs less, as this mind ranks the two by then: nearly always silence, unless
      it's learned that getting along matters much more. I do not know is the only untrue thing it ever says, and each is kept (lies, Tai::Lies) with why:
      its own facts stay as they are, and anyone else who asks is told that it lied.
-       PROBLEM: that silence shows Tom can be found isn't counted as a danger to him */
+     Silence is a danger to Tom too: it says he can be found, so they may press for it, or go to someone else who knows (Leak): as likely as there are others
+     who do, and as bad as what's meant for him, beside what honesty is worth. If the one asking knew already, there's nothing to give away */
   struct OwnLie { uint32_t to = 0, asked = 0, truth = 0, why = 0; bool operator==(const OwnLie&) const = default; };
   std::vector<OwnLie> lies;  //what this mind said that it didn't know
   static constexpr double FOUND_P = 0.25, FOUND_W = 2;  //how likely a lie is found out, and how much worse that goes than silence
   //What asker means to do to someone q, or its answer r, is about: wanting(asker, hitting(asker, Tom)); 0: nothing
   uint32_t HarmMeant(uint32_t asker, uint32_t q, uint32_t r) {
     if (!asker || asker == SELF || !(HasWh(q) || HeadIs(q, "QUESTION"))) { return 0; }
+    if (HeadIs(q, "QUESTION") && IsApp(Arg(q, 1), 1) && NodeOf(Head(Arg(q, 1))) == CORE(should)) { return 0; }  //should I hit Tom?: what it thinks of it, nothing that helps them do it
     for (const Goal& g : Goals()) {
       const uint32_t x = g.owner == asker && g.status == 'o' && !g.guessed ? Victim(g.aim) : 0;
       if (!x || x == asker || !(IsPerson(ents[x]) || IsAnimal(ents[x])) || !(HasRef(AsMet(q), x) || (ents[x].name && r && Parser::Mentions(r, ents[x].name)))) { continue; }
       bool known = false;
       if (Gap(Value(CORE(caring)), Honest(), known) > 0) { return Present(MkApp(W(CORE(wanting)), {Ref(asker), g.aim})); }
     }
+    for (const Fact& f : facts) {  //a stranger says so: no one need be trusted to be taken at their word on that
+      const uint32_t c = f.generic || std::ranges::none_of(f.just, [&](const Just& j) { return j.source == asker && !j.against; }) ? 0 : Intends(f.term, asker), x = c ? Victim(c) : 0;
+      bool known = false;
+      if (x && x != asker && (HasRef(AsMet(q), x) || (ents[x].name && r && Parser::Mentions(r, ents[x].name))) && Gap(Value(CORE(caring)), Honest(), known) > 0) { return Present(MkApp(W(CORE(wanting)), {Ref(asker), c})); }
+    }
     return 0;
   }
-  std::pair<double, double> SilenceOrLie(uint32_t asker) const {
+  static constexpr double PRESS_P = 0.03, ASK_P = 0.15;  //how likely it's got out of this mind, and out of each other one who knows
+  double Leak(uint32_t asker, uint32_t x) const {  //how likely they find x after being refused
+    std::set<uint32_t> know;
+    for (const Fact& f : facts) {
+      if (f.generic || !f.sure.Believed() || !HasRef(f.term, x) || !HeadIs(f.term, "PRESENT")) { continue; }
+      const uint32_t c = Untensed(f.term);
+      if (!IsApp(c, 2) || NodeOf(Head(c)) != CORE(being) || RefId(Arg(c, 1)) != x || !IsApp(Arg(c, 2)) || !IsPreposition(NodeOf(Head(Arg(c, 2))))) { continue; }  //where x is
+      for (const Just& j : f.just) { if (!j.against && j.source != SELF && IsIn(j.source, met)) { know.insert(j.source); } }
+    }
+    return know.contains(asker) ? 0 : 1 - (1 - PRESS_P) * std::pow(1 - ASK_P, know.size());
+  }
+  std::pair<double, double> SilenceOrLie(uint32_t asker, uint32_t meant = 0) const {
     uint32_t by = 0;
     bool known = false;
     const double temper = TemperOf(asker, by);  //beside what honesty is worth (1)
     const double lost = (temper >= 0 ? temper : ANGRY_P) * std::pow(2.0, Gap(Value(CORE(kind_kindness)), Honest(), known) + (Side1(asker, SELF) > 0 ? 1 : 0));
-    return {lost, 1 + FOUND_P * FOUND_W * lost};
+    double danger = 0;
+    if (const uint32_t aim = meant && IsApp(Arg(meant, 1), 2) ? Arg(Arg(meant, 1), 2) : 0; aim && Victim(aim)) {
+      danger = Leak(asker, Victim(aim)) * std::pow(2.0, Gap(Value(CORE(caring)), Honest(), known) + HarmSize(NodeOf(Head(VerbClause(aim)))));
+    }
+    return {lost + danger, 1 + FOUND_P * (FOUND_W * lost + danger)};
   }
   void Deal(uint32_t t, size_t from) {
     if (replies.size() <= from || speaker == SELF || supposed.size()) { return; }
@@ -15922,7 +16052,7 @@ struct World {
       if (std::string q; !IsQuoted(told, q)) { why = HarmMeant(speaker, t, told); }
     }
     if (!why) { return; }
-    const auto [silence, lie] = SilenceOrLie(speaker);
+    const auto [silence, lie] = SilenceOrLie(speaker, why);
     const bool before = std::ranges::any_of(lies, [&](const OwnLie& l) { return l.to == speaker; });  //said so once: silence now would show it
     replies.resize(from);
     gains.clear();
@@ -15950,6 +16080,12 @@ struct World {
   }
   static constexpr double SETTLED = 1.25;  //one side this many times the other, or it isn't known
   uint32_t AdviseQ(uint32_t t) {
+    if (IsApp(t, 1) && NodeOf(Head(t)) == CORE(why)) {  //why should Mike ask Ann?: what decided it
+      const size_t had = gains.size();
+      const uint32_t r = AdviseQ(Arg(t, 1)), by = r && gains.size() > had ? gains[had] : 0;
+      gains.resize(had);
+      return by ? MkApp(W(CORE(because)), {MkTag("_"), by}) : 0;
+    }
     const uint32_t m = HeadIs(t, "QUESTION") && Arity(t) == 1 ? Arg(t, 1) : 0;
     if (!IsApp(m, 1) || NodeOf(Head(m)) != CORE(should)) { return 0; }
     uint32_t c = Arg(m, 1);
@@ -15972,7 +16108,10 @@ struct World {
     c = AsMet(c);
     const uint32_t in = IsApp(c, 2) && IsPreposition(NodeOf(Head(c))) ? Arg(c, 1) : c, who = IsApp(in) && Arity(in) ? RefId(Arg(in, 1)) : 0;
     if (!who || who == SELF) { return 0; }
-    if (const uint32_t z = AskFirst(who, c)) { return be(Probably(MkApp(W(CORE(asking)), {Ref(who), Ref(z)}))); }  //Ann's book, and nothing says she wouldn't mind
+    if (const FirstDo d = DoFirst(who, c); d.z) {  //Ann's book, and people mind that without asking (WHAT PEOPLE MIND)
+      if (d.why) { gains.push_back(Speakable(d.why, said)); }
+      return be(Probably(MkApp(W(d.act), {Ref(who), Ref(d.z)})));
+    }
     const int is = SumUp(who, c);
     if (!is) { return 0; }
     const uint32_t x = be(Probably(is > 0 ? c : Negated(c)));
@@ -16007,17 +16146,164 @@ struct World {
     if (won && !won->say && !lost) { gains.push_back(Speakable(MkApp(ToWord(), {Present(MkApp(W(CORE(mattering)), {won->value})), Ref(SELF)}), said)); }  //caring matters to me
     return is ? 1 : -1;
   }
-  /* Whether Mike may use Ann's book turns on whether she'd mind, and only she knows: with nothing told of that, the thing to do is ask. Nothing of hers is
-     gone by it, or it's weighed as any loss is (SumUp) */
-  uint32_t AskFirst(uint32_t who, uint32_t c) const {
-    const uint32_t v = NodeOf(Head(c));
-    if (!IsApp(c) || tree.Flag(v, "parts") || Costs(v) || Benefits(c) || (v && tree.nodes[v].props.count("witness")) || v == CORE(asking) || v == CORE(having)) { return 0; }  //seeing it takes nothing of it; reading does
-    for (int i = 2; i <= Arity(c); i++) {
-      const uint32_t z = Whose(RefId(Whole(Arg(c, i))));
-      if (z && z != who && Animate(z)) { return Fine(z) ? 0 : z; }
+  /******************** WHAT PEOPLE MIND ***********************/
+  /* Whether to ask before using Ann's book is learned, not built in: nothing here says what people mind, only how it's taught and what follows from it.
+       told     people are angry when you use their things without asking; do not use people's things without asking; you should call people before you
+                visit them: kept on the doing in the dictionary (minded: done with what's theirs; mindedwho: done to them), with what's to be done first.
+                Data/acts.txt teaches the dictionary's own so, anyone trusted teaches more
+       what     when you read a thing, you use it: what's told of using is so of reading (the dictionary's counts)
+       seen     Tom wore Kate's hat, and she was angry: a case (Case1). One teaches of that doing; two different ones of what they have in common, as
+                likely as they come out, (bad + 1) / (all + 2); someone who wasn't angry is a case against
+     Seen with nothing said of what would have made it right: what they'd mind is only theirs to say, so what's to be done first is asking them.
+     Then it's the doer's turn to do that, unless it's known they don't mind (Fine). With nothing learned, it isn't known.
+       PROBLEM: a case is an owner's mood told after the deed, or because of it; what else may have made them angry isn't weighed
+       PROBLEM: what was asked, and answered, is only known as Ann does not mind */
+  struct FirstDo { uint32_t z = 0, act = 0, why = 0; };  //ask Ann, because
+  struct Case1 { uint32_t verb = 0; bool bad = false; uint32_t by = 0; };  //by: how they took it
+  static constexpr double CASE_AT = 0.6;  //from which what's seen is gone by: one case with none against is 2 / 3
+  static const Prop* MindedAs(uint32_t v, const char* key) {  //on it, what it's a kind of, or what it counts as
+    if (const Prop* p = tree.PropOf(v, key)) { return p; }
+    std::string no;
+    if (const Prop* c = tree.PropOf(v, "counts")) { for (const std::string& u : c->words) { if (const uint32_t n = tree.Find(u, no)) { if (const Prop* p = tree.PropOf(n, key)) { return p; } } } }
+    return nullptr;
+  }
+  static uint32_t Stripped(uint32_t c) { while (IsApp(c, 2) && IsPreposition(NodeOf(Head(c)))) { c = Arg(c, 1); } return c; }
+  //What c is done with: its objects, and where (sit on Ann's chair)
+  static std::vector<uint32_t> DoneWith(uint32_t c) {
+    std::vector<uint32_t> out;
+    for (; IsApp(c, 2) && IsPreposition(NodeOf(Head(c))); c = Arg(c, 1)) { out.push_back(Arg(c, 2)); }
+    for (int i = 2; IsApp(c) && i <= Arity(c); i++) { out.push_back(Arg(c, i)); }
+    return out;
+  }
+  std::vector<Case1> MindCases() const {  //things of someone's that were used, and how they took it
+    std::vector<Case1> out;
+    std::vector<std::tuple<uint32_t, uint32_t, uint32_t>> did;  //whose, the doing, the fact
+    const auto owners = [&](uint32_t t, auto&& f) {
+      const uint32_t c = HasTag(t, "PAST") || HasTag(t, "PERFECT") || HasTag(t, "PROGRESSIVE") ? Untensed(t) : 0, d = Stripped(c ? VerbClause(c) : 0), who = d && IsApp(d) && Arity(d) ? RefId(Arg(d, 1)) : 0;
+      if (!d || !IsApp(d) || !Arity(d) || (!who && NodeOf(Arg(d, 1)) != CORE(someone)) || !NodeOf(Head(d)) || !IsVerb(Head(d)) || NodeOf(Head(d)) == CORE(being)) { return; }
+      uint32_t all = t;
+      while (IsApp(all, 1)) { all = Arg(all, 1); }
+      for (uint32_t x : DoneWith(all)) { const uint32_t y = RefId(Whole(x)), z = Whose(y); if (z && z != who && y != z) { f(z, NodeOf(Head(d))); } }
+    };
+    for (const Fact& f : facts) {
+      if (f.generic || (!f.sure.Believed() && !f.sure.Doubted())) { continue; }
+      bool n = false;
+      const uint32_t c = HasTag(f.term, "PAST") ? Untensed(f.term, n) : 0;
+      uint32_t z = c ? RefId(AngryIn(c)) : 0;
+      bool bad = z != 0;
+      if (!z && IsApp(c, 2) && NodeOf(Head(c)) == CORE(being) && tree.Is(NodeOf(Arg(c, 2)), CORE(mood))) { z = RefId(Arg(c, 1)), bad = Unhappy(f.term); }
+      if (!z) { if (f.sure.Believed()) { owners(f.term, [&](uint32_t o, uint32_t v) { did.push_back({o, v, f.term}); }); } continue; }
+      if (n || f.sure.Doubted()) { bad = !bad; }
+      bool told = false;
+      const auto add = [&](uint32_t v) { out.push_back({v, bad, f.term}); };
+      for (const auto& [e, cs] : causes) { if (e == f.term) { for (uint32_t k : cs) { owners(k, [&](uint32_t o, uint32_t u) { if (o == z) { add(u), told = true; } }); } } }  //because Tom wore her hat
+      for (const auto& [o, u, by] : did) { if (o == z && !told) { add(u); } }  //all that was done with their things since they last were
+      std::erase_if(did, [&](const auto& k) { return std::get<0>(k) == z; });
+    }
+    return out;
+  }
+  //Is v, done to someone (who) or with what's theirs, something they'd mind: what to do first, 0 not known to be. why: the lesson, or the case
+  uint32_t MindedDoing(uint32_t v, bool who, uint32_t& why) const {
+    if (const Prop* p = MindedAs(v, who ? "mindedwho" : "minded")) {
+      std::string no;
+      const uint32_t act = p->words.empty() ? 0 : tree.Find(p->words[0], no);
+      why = MindedSaid(v, who, act);
+      return act ? act : CORE(asking);
+    }
+    if (who) { return 0; }
+    const std::vector<Case1> ks = MindCases();
+    const auto rate = [&](uint32_t over) { int m = 0, n = 0; for (const Case1& k : ks) { if (tree.Is(k.verb, over)) { n++, m += k.bad; } } return m ? (m + 1.0) / (n + 2) : 0; };
+    for (const Case1& k : ks) { if (k.bad && (tree.Is(v, k.verb) || Counts(v, k.verb)) && rate(k.verb) >= CASE_AT) { why = k.by; return CORE(asking); } }
+    for (const Case1& a : ks) {
+      for (const Case1& b : ks) {
+        if (!a.bad || !b.bad || a.verb == b.verb) { continue; }
+        uint32_t over = a.verb;
+        while (over && !tree.Is(b.verb, over)) { over = tree.nodes[over].parent; }
+        if (over && tree.Is(over, CORE(action)) && tree.Is(v, over) && rate(over) >= CASE_AT) { why = b.by; return CORE(asking); }
+      }
     }
     return 0;
   }
+  static bool Counts(uint32_t v, uint32_t as) { const Prop* p = tree.PropOf(v, "counts"); return p && IsIn(tree.Name(as), p->words); }
+  //The lesson as it's told: people are angry when you use their things without asking
+  static uint32_t MindedSaid(uint32_t v, bool who, uint32_t act) {
+    std::string no;
+    if (!tree.PropOf(v, who ? "mindedwho" : "minded")) { if (const Prop* c = tree.PropOf(v, "counts")) { for (const std::string& u : c->words) { const uint32_t n = tree.Find(u, no); if (n && tree.PropOf(n, who ? "mindedwho" : "minded")) { v = n; break; } } } }
+    const uint32_t their = tree.Find("their", no), ob = who || !their ? W(CORE(them)) : MkApp(W(their), {MkApp(MkTag("PLURAL"), {W(CORE(thing))})});
+    uint32_t c = Present(MkApp(W(v), {W(CORE(you)), ob}));
+    if (act) { c = MkApp(W(CORE(without)), {c, MkApp(MkTag("GERUND"), {MkApp(W(act), {MkTag("_"), MkTag("_")})})}); }
+    return MkApp(W(CORE(when)), {Present(MkApp(W(CORE(being)), {W(CORE(people)), W(CORE(angry))})), c});
+  }
+  FirstDo DoFirst(uint32_t who, uint32_t c) const {
+    const uint32_t d = Stripped(c), v = IsApp(d) ? NodeOf(Head(d)) : 0;
+    if (!v || tree.Flag(v, "parts") || Costs(v) || Benefits(d) || v == CORE(asking)) { return {}; }  //a loss, or good: weighed as that
+    for (uint32_t x : DoneWith(c)) {
+      const uint32_t y = RefId(Whole(x)), z = Whose(y) ? Whose(y) : y && Animate(y) ? y : 0;  //hers, or she herself
+      FirstDo o{z};
+      if (!z || z == who || !Animate(z) || !(o.act = MindedDoing(v, z == y, o.why))) { continue; }
+      return Fine(z) ? FirstDo() : o;
+    }
+    return {};
+  }
+  //People are angry when you use their things without asking; you should call people before you visit them; when you read a thing, you use it; being kind
+  //means helping people: kept in the dictionary. false: t teaches no such thing
+  bool LessonTold(uint32_t t) {
+    const auto put = [&](uint32_t v, const char* key, uint32_t what) {
+      if (!v) { return false; }
+      std::vector<std::string>& ws = tree.nodes[v].props[key].words;
+      if (what && !IsIn(tree.Ref(what), ws)) { ws.push_back(tree.Ref(what)); }
+      return true;
+    };
+    const auto doing = [&](uint32_t c) { c = HeadIs(c, "GERUND") ? Arg(c, 1) : c; return IsApp(c) ? DoingOf(Head(c)) : NodeOf(c) && IsVerb(c) ? NodeOf(c) : 0; };
+    const auto anyone = [&](uint32_t x) { const uint32_t n = NodeOf(x); return n == CORE(people) || n == CORE(someone) || n == CORE(them) || (IsApp(x, 1) && IsAny1(Arg(x, 1), CORE(person))); };
+    //Of whom: 't' something of theirs, 'w' themselves, 0 neither
+    const auto whose = [&](uint32_t c) -> char {
+      for (uint32_t x : DoneWith(c)) {
+        if (anyone(x)) { return 'w'; }
+        if (HeadIs(x, "POSSESSIVE") && Arity(x) == 2 && (anyone(Arg(x, 1)) || HasNode(Arg(x, 1), CORE(people)) || HasNode(Arg(x, 1), CORE(someone)))) { return 't'; }
+        if (IsApp(x, 1) && NodeOf(Head(x)) && tree.Name(NodeOf(Head(x))) == "their") { return 't'; }
+      }
+      return 0;
+    };
+    const auto teach = [&](uint32_t c, uint32_t first) {
+      const char o = whose(c);
+      const uint32_t d = Stripped(c);
+      return o && IsApp(d) && Arity(d) && (NodeOf(Arg(d, 1)) == CORE(you) || NodeOf(Arg(d, 1)) == CORE(someone)) && put(DoingOf(Head(d)), o == 'w' ? "mindedwho" : "minded", first);
+    };
+    //without asking, wherever it was put: taken off, and which doing it was
+    uint32_t first = 0;
+    std::function<uint32_t(uint32_t)> off = [&](uint32_t x) -> uint32_t {
+      if (!IsApp(x)) { return x; }
+      if (IsApp(x, 2) && NodeOf(Head(x)) == CORE(without) && doing(Arg(x, 2))) { first = doing(Arg(x, 2)); return off(Arg(x, 1)); }
+      std::vector<uint32_t> as;
+      for (int i = 1; i <= Arity(x); i++) { as.push_back(off(Arg(x, i))); }
+      return MkApp(Head(x), as);
+    };
+    const auto untensed = [&](uint32_t x) { while (IsApp(x, 1) && (HeadIs(x, "PRESENT") || HeadIs(x, "PROGRESSIVE"))) { x = Arg(x, 1); } if (IsApp(x, 2) && IsPreposition(NodeOf(Head(x))) && HeadIs(Arg(x, 1), "PRESENT")) { x = MkApp(Head(x), {Arg(Arg(x, 1), 1), Arg(x, 2)}); } return x; };
+    if (IsApp(t, 2) && NodeOf(Head(t)) == CORE(when)) {
+      const uint32_t e = untensed(Arg(t, 1)), c = untensed(off(Arg(t, 2)));
+      if (RefId(AngryIn(e)) == 0 && AngryIn(e) && anyone(AngryIn(e)) && NodeOf(Head(e)) == CORE(being)) { return teach(c, first); }  //people are angry when ...
+      const uint32_t d = Stripped(c);
+      const auto you = [&](uint32_t x) { return NodeOf(x) == CORE(you); };
+      if (first || !IsApp(e, 2) || !IsApp(d) || !Arity(d) || !you(Arg(e, 1)) || !you(Arg(d, 1)) || !IsVerb(Head(e)) || NodeOf(Head(e)) == CORE(being) || NodeOf(Head(e)) == CORE(having) || NodeOf(Arg(e, 2)) != CORE(it)) { return false; }
+      const std::vector<uint32_t> ys = DoneWith(c);  //when you read a thing, you use it
+      return ys.size() == 1 && IsApp(ys[0], 1) && NodeOf(Arg(ys[0], 1)) == CORE(thing) && NodeOf(Head(e)) != DoingOf(Head(d)) && put(DoingOf(Head(d)), "counts", NodeOf(Head(e)));
+    }
+    const uint32_t bf = IsApp(t, 1) && NodeOf(Head(t)) == CORE(should) ? Arg(t, 1) : t;
+    if (IsApp(bf, 2) && NodeOf(Head(bf)) == CORE(before)) {  //you should call people before you visit them: should(before(..)), or before(should(..))
+      const uint32_t m = Arg(bf, 1), a = bf != t ? m : IsApp(m, 1) && NodeOf(Head(m)) == CORE(should) ? Arg(m, 1) : 0;
+      return a && IsApp(a) && Arity(a) >= 1 && NodeOf(Arg(a, 1)) == CORE(you) && doing(a) && teach(untensed(Arg(bf, 2)), doing(a));
+    }
+    const uint32_t k = off(t);
+    if (first && IsApp(k, 1) && (HeadIs(k, "COMMAND") || NodeOf(Head(k)) == CORE(should))) { const uint32_t n = Arg(k, 1); return IsApp(n, 1) && NodeOf(Head(n)) == CORE(not_) && teach(Arg(n, 1), first); }
+    //What a value means: being kind means helping people, doing things that people like
+    const uint32_t m = HeadIs(t, "PRESENT") ? Arg(t, 1) : 0;
+    const bool means = IsApp(m, 2) && NodeOf(Head(m)) == CORE(meaning), is = HeadIs(m, "PROGRESSIVE") && IsApp(Arg(m, 1)) && Arity(Arg(m, 1));
+    const uint32_t v = means ? ValueOf(Arg(m, 1)) : is ? ValueOf(Arg(Arg(m, 1), 1)) : 0, d = means ? Arg(m, 2) : is ? Arg(m, 1) : 0;
+    if (!v || !doing(d) || doing(d) == v || doing(d) == CORE(being)) { return false; }
+    return doing(d) == CORE(doing) ? HasNode(d, CORE(liking)) && put(v, "means", CORE(liking)) : put(v, "means", doing(d));
+  }
+  static bool IsAny1(uint32_t x, uint32_t k) { return NodeOf(x) && tree.Is(NodeOf(x), k); }
   bool Fine(uint32_t z) const {  //Ann does not mind
     for (const Fact& f : facts) { bool n = false; const uint32_t c = f.sure.Believed() || f.sure.Doubted() ? Untensed(f.term, n) : 0; if (c && IsApp(c) && NodeOf(Head(c)) == CORE(minding) && RefId(Arg(c, 1)) == z && (n || f.sure.Doubted())) { return true; } }
     return false;
@@ -16027,8 +16313,22 @@ struct World {
      So it says so when what's at stake, as likely as they are to listen, is over what that costs: always for harm, for little things only to someone who
      takes it well. Ask Ann is hardly an objection, and neither is telling them what they may not know: I am going to sit on the chair, when it's broken and
      they weren't the one to say so; those cost nothing.
-       PROBLEM: what they may not know is only that something's broken, not that their plan rests on something else untrue */
+     A stranger hardly cares what it thinks, so to them it seldom does, unless what's at stake is a friend, or it's one to speak its mind (warmth: blunt).
+     What they answer is weighed: a reason is one more thing that comes of it (Because1), and what they tell may change what's known (Mike does not mind). If
+     it's no longer bad it says so, else that it still thinks so, with why; nothing said instead of a reason is let be.
+       PROBLEM: what they may not know is only that something's broken, not that their plan rests on something else untrue
+ */
   static constexpr double LISTEN = 0.4, MILD = 0.5;  //how likely they'd heed it; how much of a quarrel it is beside refusing to answer
+  static constexpr double LISTEN_STRANGER = 0.02, SPEAKS_MIND = 0.3;  //how likely a stranger would; what saying it is worth to who's blunt, as if they'd listened
+  struct Reason1 { uint32_t who = 0, c = 0, g = 0; bool operator==(const Reason1&) const = default; };
+  std::vector<Reason1> reasons;  //what they said they'd do it for
+  struct Objection { uint32_t who = 0, c = 0; bool operator==(const Objection&) const = default; };
+  Objection objected;            //what it last spoke against
+  double Listens(uint32_t who, uint32_t c) const {
+    const uint32_t x = Victim(c);
+    const double to = Stranger(who) ? LISTEN_STRANGER * (x && Side1(SELF, x) > 0 ? 4 : 1) : LISTEN;
+    return std::min(1.0, to + SPEAKS_MIND * std::max(0.0, -Trait("warmth")));
+  }
   //What who said they'll do: PRESENT(PROSPECTIVE(c)), FUTURE(c), or want to: c, done by who
   static uint32_t Intends(uint32_t t, uint32_t who) {
     bool ahead = false;
@@ -16050,12 +16350,37 @@ struct World {
     return 0;
   }
   void Object(uint32_t t, size_t from) {
-    if (!raised || !IsIn(speaker, met) || supposed.size() || replies.size() > from || ents[speaker].reference || HasTag(t, "QUESTION") || !Intends(AsMet(t), speaker)) { return; }
-    const uint32_t c = Intends(AsMet(t), speaker);
+    t = Because(t);
+    if (!raised || !IsIn(speaker, met) || supposed.size() || replies.size() > from || ents[speaker].reference || HasTag(t, "QUESTION")) { return; }
+    const uint32_t g = IsApp(t, 2) && NodeOf(Head(t)) == CORE(because) && Name(Arg(t, 1)) == "_" ? AsMet(Arg(t, 2)) : 0, meant = g ? 0 : Intends(AsMet(t), speaker);
+    const bool arguing = !meant && objected.who == speaker;  //what they say to its objection
+    if (!meant && !arguing) { return; }
+    const uint32_t c = arguing ? objected.c : meant;
     std::vector<bool> said(ents.size(), true);
     const auto say = [&](uint32_t x) { replies.push_back({t, Speakable(x, said)}); };
+    if (arguing) {
+      const std::vector<uint32_t> had = std::exchange(gains, {});
+      const int was = DoFirst(speaker, c).z ? -1 : SumUp(speaker, c);
+      if (g) { AddNew(reasons, Reason1{speaker, c, g}); }
+      gains.clear();
+      const int is = DoFirst(speaker, c).z ? -1 : SumUp(speaker, c);
+      const std::vector<uint32_t> why = std::exchange(gains, had);
+      if (is >= 0) { objected = {}; replies.push_back({t, Quoted(g ? "I see. That is a good reason." : "I see.")}); }
+      else if (g || is != was) {
+        const uint32_t no = Speakable(MkApp(W(CORE(should)), {Negated(c)}), said);
+        replies.push_back({t, Present(MkApp(W(CORE(still)), {MkApp(W(CORE(thinking)), {W(CORE(me)), no})}))});
+        for (uint32_t x : why) { replies.push_back({t, x}); }
+      }
+      return;
+    }
     if (const uint32_t f = Unheard1(speaker, c)) { say(f); return; }
-    if (const uint32_t z = AskFirst(speaker, c)) { say(MkApp(W(CORE(should)), {Probably(MkApp(W(CORE(asking)), {Ref(speaker), Ref(z)}))})); return; }
+    if (const FirstDo d = DoFirst(speaker, c); d.z) {
+      if (arguing) { return; }
+      objected = {speaker, c};
+      say(MkApp(W(CORE(should)), {Probably(MkApp(W(d.act), {Ref(speaker), Ref(d.z)}))}));
+      if (d.why) { say(d.why); }
+      return;
+    }
     const std::vector<uint32_t> was = std::exchange(gains, {});
     double over = 0;
     bool known = false;
@@ -16063,7 +16388,8 @@ struct World {
     const int is = SumUp(speaker, c, &over);
     const double temper = TemperOf(speaker, by), cost = MILD * (temper >= 0 ? temper : ANGRY_P) * std::pow(2.0, Gap(Value(CORE(kind_kindness)), Value(CORE(happy)), known) + (Side1(speaker, SELF) > 0 ? 1 : 0));
     const std::vector<uint32_t> why = std::exchange(gains, was);
-    if (is >= 0 || over * LISTEN <= cost) { return; }
+    if (is >= 0 || over * Listens(speaker, c) <= cost) { return; }
+    objected = {speaker, c};
     say(MkApp(W(CORE(should)), {Probably(Negated(c))}));
     for (uint32_t g : why) { replies.push_back({t, g}); }
   }
@@ -16083,7 +16409,7 @@ struct World {
       const uint32_t who = d && IsApp(d) && Arity(d) ? RefId(Arg(d, 1)) : DoerIn(f.term);
       if (!d) { d = Intends(f.term, who); }
       if (!who || who == SELF || !d || !Animate(who)) { continue; }
-      if (const uint32_t z = AskFirst(who, d)) { return Speakable(MkApp(W(CORE(should)), {Probably(MkApp(W(CORE(asking)), {Ref(who), Ref(z)}))}), said); }
+      if (const FirstDo o = DoFirst(who, d); o.z) { if (o.why) { gains.push_back(Speakable(o.why, said)); } return Speakable(MkApp(W(CORE(should)), {Probably(MkApp(W(o.act), {Ref(who), Ref(o.z)}))}), said); }
       const int is = SumUp(who, d);
       if (!is) { return DontKnow(); }
       const uint32_t s = Speakable(MkApp(W(CORE(should)), {Probably(is > 0 ? d : Negated(d))}), said);
@@ -16126,7 +16452,7 @@ struct World {
       const uint32_t c = Arg(t, 1), g = HeadIs(Arg(c, 1), "GERUND") && IsApp(Arg(Arg(c, 1), 1)) ? Head(Arg(Arg(c, 1), 1)) : 0;
       if (!g) { return false; }
       for (int i = 1; i <= Arity(Arg(Arg(c, 1), 1)); i++) { if (!IsBlank(Arg(Arg(Arg(c, 1), 1), i))) { return false; } }  //hitting people: of them, not of hitting
-      if (NodeOf(Head(c)) == CORE(being)) { return NodeOf(Arg(c, 2)) == CORE(bad) && put(doing(g), "bad"); }
+      if (NodeOf(Head(c)) == CORE(being)) { return (NodeOf(Arg(c, 2)) == CORE(bad) && put(doing(g), "bad")) || (NodeOf(Arg(c, 2)) == CORE(good) && put(doing(g), "good")); }
       const uint32_t old = MkApp(MkTag("COMPARATIVE"), {W(CORE(old_))});
       return NodeOf(Head(c)) == CORE(making) && Within1(c, old) && put(doing(g), "ages");
     }
@@ -19535,6 +19861,8 @@ struct World {
     for (const Sign& s : signs) { const auto or_ = [](const std::string& x) { return x.empty() ? std::string("-") : x; }; o << "sign\t" << s.by << "\t" << s.only << "\t" << or_(s.called) << "\t" << or_(s.channel) << "\t" << or_(s.salt) << "\t" << or_(s.hash) << "\n"; }
     for (const auto& [w, s] : stood) { o << "stood\t" << w << "\t" << sure(s) << "\n"; }
     for (const Checked& c : checks) { o << "checked\t" << c.who << "\t" << Enc(c.claim) << "\t" << c.neg << "\t" << Enc(c.by) << "\t" << c.is << "\t" << Enc(c.gain) << "\t" << c.sense << "\t" << c.much << "\t" << Enc(c.why) << "\t" << (int)c.owned << "\n"; }
+    for (const auto& [of, g] : leant) { o << "leant\t" << Enc(of) << "\t" << Enc(g) << "\n"; }
+    for (const Reason1& r : reasons) { o << "forwhy\t" << r.who << "\t" << Enc(r.c) << "\t" << Enc(r.g) << "\n"; }
     for (const OwnLie& l : lies) { o << "ownlie\t" << l.to << "\t" << Enc(l.asked) << "\t" << Enc(l.truth) << "\t" << Enc(l.why) << "\n"; }
     for (const Goal& g : guesses) {
       o << "guess\t" << g.owner << "\t" << Enc(g.fact) << "\t" << Enc(g.aim) << "\t" << g.when << "\t" << g.line << "\t" << g.status << "\t" << g.told << "\t" << g.guessed << "\t" << Enc(g.act) << "\t" << Num(g.p) << "\t" << g.hyp << "\n";
@@ -19615,6 +19943,8 @@ struct World {
         else if (k == "lent" && f.size() == 5) { lent.push_back({(uint32_t)std::stoul(f[1]), Dec(f[2]), Dec(f[3]), Dec(f[4])}); }
         else if (k == "stood" && f.size() == 4) { stood[(uint32_t)std::stoul(f[1])] = SureAt(f, 2); }
         else if (k == "checked" && (f.size() == 6 || f.size() >= 8)) { if (const uint32_t c = Dec(f[2])) { checks.push_back({(uint32_t)std::stoul(f[1]), c, IsSet(f[3]), Dec(f[4]), f[5][0], f.size() >= 8 ? Dec(f[6]) : 0, f.size() >= 9 ? std::stof(f[8]) : 0, f.size() >= 8 ? std::stoi(f[7]) : 0, f.size() >= 10 ? Dec(f[9]) : 0, f.size() >= 11 ? (char)std::stoi(f[10]) : (char)0}); } }
+        else if (k == "leant" && f.size() == 3) { leant.push_back({Dec(f[1]), Dec(f[2])}); }
+        else if (k == "forwhy" && f.size() == 4) { reasons.push_back({(uint32_t)std::stoul(f[1]), Dec(f[2]), Dec(f[3])}); }
         else if (k == "ownlie" && f.size() == 5) { lies.push_back({(uint32_t)std::stoul(f[1]), Dec(f[2]), Dec(f[3]), Dec(f[4])}); }
         else if (k == "guess" && f.size() == 12) {
           Goal g;

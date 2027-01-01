@@ -24,3 +24,18 @@ When someone stays, they do not leave.
 Living makes someone older.
 //What's wrong to do: one may say someone else did it (WHY THEY SAY IT)
 It is bad to steal.
+//What people mind, and what to do first (World.h WHAT PEOPLE MIND)
+People are angry when you use their things without asking.
+//What counts as using a thing
+When you read a thing, you use it.
+When you wear a thing, you use it.
+When you sit on a thing, you use it.
+When you sleep in a thing, you use it.
+When you drive a thing, you use it.
+When you ride a thing, you use it.
+When you open a thing, you use it.
+//What a value means
+Being kind means helping people.
+Being kind means doing things that people like.
+Caring means helping people.
+It is good to trust.

@@ -121,3 +121,8 @@ Values of groups or cultures, law, and learning values from articles. Moral word
 - Not knowing how Ann would take it, recommend asking her.
 - Help is returned, and giving way is, as long as it isn't against one's own values: both are weighed.
 - It may object: telling someone what they may not know costs little; an argument costs harmony, against how much it values what they'd go against.
+- What to do first (asking, before using someone's things) is learned from lessons and cases, never a rule in code.
+- A reason may advocate for a value indirectly: through what the value means, and what things lead to.
+- Owning up comes down to whether we knew, and whether we think they knew that we did.
+- Refusing to say is a danger to who's asked about, and is weighed: a lie may cost less.
+- Reasons given against an objection are weighed, and may change its mind. Strangers are seldom objected to; it depends on personality and what's at stake.
