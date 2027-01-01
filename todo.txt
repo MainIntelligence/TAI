@@ -2169,6 +2169,14 @@ DONE 2026-12-30 AMOUNTS (World.h AMOUNTS; Data/amounts.txt; ./tai -how-many; sta
 - [x] coming into a place adds to those there
 - [x] more money, less water (fewer of what's counted: grammar.txt fewer-mass)
 
+DONE 2027-01-01 VALUES, STAGE 3: IS IT REALLY WHY (World.h IS IT REALLY WHY; Data/reasons.txt, test section reasons)
+- [x] the reason someone gives for a lie, beside what else explains it: what ties whom it was for to the lie, their friends, what they knew, other lies
+- [x] how did that help Tom? asked, and the answer weighed as only their word; I am not sure that is why
+- [x] the lie costs as much as it would for their reason, as far as that's likely, and in full for the rest
+- PROBLEM: whether they owned up before they were found out isn't counted
+- PROBLEM: whether the lie could have done it is only that something ties them, not imagined with and without
+- NEXT: stage 4, firm and why
+
 DONE 2027-01-01 VALUES, STAGE 2: OTHER PEOPLE'S VALUES (World.h WHAT OTHERS MIND; Data/minds.txt, test section minds; ./tai -values WHO TEXT)
 - [x] what matters to someone: told (important to, cares about, values, more important to John than), or seen in what they chose (only likely)
 - [x] would John be angry, mind: by what he's like, what it was, how he took things; probably, probably not, or not known
@@ -2178,7 +2186,6 @@ DONE 2027-01-01 VALUES, STAGE 2: OTHER PEOPLE'S VALUES (World.h WHAT OTHERS MIND
 - PROBLEM: gave up this for that, would rather, prefers aren't taken as what someone values
 - PROBLEM: what someone values is taken from what's told of them by anyone trusted enough to be believed, not from whoever might know best
 - PROBLEM: a loss that can be bought again isn't told from one that can't, but by what's told of its worth
-- NEXT: stage 3, is it really why
 
 DONE 2027-01-01 VALUES, STAGE 1: SCALE (docs/superpowers/specs/2027-01-01-values-design.md; World.h WHY THEY LIED; Parser.h AMOUNTED; Data/lies.txt; ./tai -lies WHO TEXT)
 - [x] how much more one value matters than another, in steps (Gap): much, slightly, a little, a lot, far by the word's degree, through what's between

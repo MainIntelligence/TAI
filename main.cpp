@@ -3216,6 +3216,7 @@ int main(int argc, char** argv) {
       {"trust", [&]() { RunBodyTests(dir, tai, t, "trust.txt"); }},  //whose word to take, what doings leave behind (World.h STANDING, AUDIT, LEFT BEHIND)
       {"lies", [&]() { RunBodyTests(dir, tai, t, "lies.txt"); }},  //why someone lied, and was it worth it (World.h WHY THEY LIED)
       {"minds", [&]() { RunBodyTests(dir, tai, t, "minds.txt"); }},  //what others value and would mind (World.h WHAT OTHERS MIND)
+      {"reasons", [&]() { RunBodyTests(dir, tai, t, "reasons.txt"); }},  //is it really why they lied (World.h IS IT REALLY WHY)
       {"everyday", [&]() { RunBodyTests(dir, tai, t, "everyday.txt"); }},  //rules applied, what's left, whose word it is (World.h EVERYDAY STEPS)
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},
       {"interrupt", [&]() { RunInterruptTests(tai, t); }},
