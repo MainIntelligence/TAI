@@ -1590,6 +1590,16 @@ verb en 0 1: solve; conjecture | words: correct, rightly | with: guessed, right 
 verb en 0 1: suppose | words: imagine, introducing, plausibility, proposition, uncertain
 verb en 0 1: think | words: conclude, connotation, decide, first, person, uncertainty, usually | labels: colloquial
 noun en 0 1: prediction | words: evidence, factual, made, outcome, support, typically | same: estimate, hypothesis, prediction | last: 2000
+= guff
+sound en 0 /ɡʌf/ | RP, GA
+sound en 0 /ɡɐf/ | AU, NZ
+sound en 0 /ɡʊf/ | Northern England
+noun en 0 1: talk or | words: nonsensical, thinking | labels: informal, uncountable | last: 1913
+noun en 0 1: information | words: superfluous | labels: informal, uncountable
+noun en 0 1: insolent or | words: otherwise, remark, remarks, unacceptable | labels: informal, uncountable | last: 2000
+noun en 0 1: fart; act of breaking | words: break wind, flatulence, wind | labels: slang, countable
+verb en 0 1: fart | labels: slang
+verb en 0 1: mislead | labels: slang | last: 1955
 = guide
 sound en 0 /ɡaɪd/ | 
 sound en 0 /ɡɛɪd/ | Northumbria

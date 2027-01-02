@@ -393,6 +393,20 @@ noun en 2 2: conversation | words: black, child, customary, especially, explain,
 noun en 2 1: boasting , | words: article, claims, empty, promises | labels: uncountable, not preceded by an article
 noun en 2 1: meeting to | words: discuss, matter, particular | labels: usually, in the plural | same: conference, debate, discussion, meeting
 topics Talking, Racism
+= talk shop
+verb en 0 1: discuss | words: boring, especially, extension, hobby, insider, insiders, is, listener, only, s, sometimes, tedious, understand, way, work, would | labels: intransitive, informal | says: work | last: 2000
+noun en 0 1: shop | words: talking, talking shop | says: talking shop
+topics Talking
+= talk smack
+verb en 0 1: talk; to make insulting comments about | words: aggressive, confrontational, especially, manner, talk trash, trash | labels: US | says: insulting comments | last: 2000
+topics Talking
+= talk trash
+verb en 0 1: untruthfully | words: absentia, another, belittling, deprecative, either, in absentia, in person, manner, person, slighting, speak | labels: slang, idiomatic | same: slander, talk shit, trash-talk | says: untruthful speech
+verb en 0 1: speak | words: boast, boastfully, contrast, oneself, people, person, taunt, tauntingly | labels: slang, idiomatic | same: brag, talk smack | says: boastful speech | last: 2000
+topics Talking
+= talk turkey
+verb en 0 1: talk | words: frankly, negotiate, plainly, seriously | labels: chiefly, US, idiomatic | says: plain speech | last: 2000
+topics Talking
 = talkative
 sound en 0 /ˈtɔː.kə.tɪv/ | RP
 sound en 0 /ˈtɔ.kə.ɾɪv/ | GA
@@ -2890,6 +2904,31 @@ topics Carriages, Face, Prostitution, Transgender, Trapping
 adjective en 0 1: caught in trap | opposite: untrapped, unsnared | same: snared
 adjective en 0 1: in state of stagnation or despair; unable to move forward | labels: psychology
 verb en 0 1:  | of: trap | form: PAST, PARTICIPLE
+= trash
+sound en 0 /tɹæʃ/ | 
+noun en 0 1: physical things; rubbish; refuse | words: discard, discarded, useless | labels: chiefly, North American
+noun en 0 1: container | words: are, discarded, things | labels: chiefly, North American, metonym | same: trashcan, trash can, trashbin, trash bin, garbage can, rubbish bin, bin
+noun en 0 1: something | words: poor, quality, worthless | labels: chiefly, North American, figurative
+noun en 0 1: media , | words: aimed, are, common, crass, denominator, entertaining, lowest, lowest common denominator, movie, movies, novel, novels, such, unsophisticated | labels: chiefly, North American, figurative | last: 2000
+noun en 0 1: assertion , | words: appearing, being, boastful, dubious, either, excessively, untrue | same: garbage, rubbish
+noun en 0 1: stems , | words: burning, crop, disused, either, grazing, green, green manure, leaves, manure, mixed, plowed, raking, removed, sometimes, vines, weeds, will | labels: chiefly, Southern US, agriculture
+noun en 0 1: tobacco | words: commercial, grade, grades, less, loose-leaf, low, much, principal, value | labels: agriculture, uncountable | same: scrap
+noun en 0 1: people | words: class, eurotrash, low, social, status, white trash | labels: chiefly, North American, slang, derogatory
+noun en 0 1: fan | words: excessively, fandom, fanwork, fanworks, is, obsessed | labels: chiefly, North American, fandom, humorous, uncountable
+noun en 0 1: storage | words: allowing, delete, deleted, disk, files, has, necessary, recover, recovered, temporary, user | labels: computing | same: recycle bin
+verb en 0 1: discard | labels: US | last: 1989
+verb en 0 1: to make into mess | with: burglars, trashed | seen to: house | seen by: burglar | labels: US
+verb en 0 1: beat | words: game, soundly | labels: US
+verb en 0 1: treat | words: disrespect, hence, humiliate, matter, spurn, worthless | labels: transitive
+verb en 0 1: free; crop | words: hence, lop, matter, worthless | same: detrash | last: 1793
+verb en 0 1: hold; clog; hinder | words: back, dog, encumber, game, hence, leash, pursuing, restrain, retard, vexatiously
+term 0 talk trash
+term 0 trash talk
+term 0 trash talking
+topics Containers
+= trash talk
+noun en 0 1:  | of: trash-talk
+verb en 0 1:  | of: trash-talk
 = travel
 sound en 0 /ˈtɹævəl/ | RP, GA, AU
 sound en 0 /ˈtɹavəl/ | SSB, Northern England
@@ -3516,6 +3555,23 @@ noun en 0 2: calibration | words: instrument, musical, musical instrument, pitch
 noun en 0 2:  | labels: music | of: tuning system
 noun en 0 2: adjustment | words: circuit, optimum, performance, secure, system | labels: engineering
 verb en 0 1:  | of: tune | form: ING
+= turkey
+sound en 0 /ˈtɜːki/ | RP
+sound en 0 /ˈtɝki/ | GA
+noun en 0 1: bird | words: fan, fan-shaped, genus, meleagris, neck, shaped, tail, usually, wattled | labels: countable
+noun en 0 2: turkey | words: wild, wild turkey | labels: countable
+noun en 0 2: bird | words: domesticated, domesticus | labels: countable
+noun en 0 1: flesh or | words: bird, eat, food, meat | labels: uncountable
+noun en 0 1: with a distinguishing word; bird | words: brush, brush turkey, bush, bush turkey, example, resemble, resembling, water, water turkey | labels: countable
+noun en 0 1: act of throwing | words: in a row, row, strike, strikes, three, throw | labels: countable, bowling
+noun en 0 1: patient symptoms; person; malingerer | words: fake, faking, feign, feigning, illness, injury, symptom | labels: countable, medicine, slang, derogatory | last: 1976
+noun en 0 1: failure | labels: countable, US, slang | same: flop | last: 2000
+noun en 0 1: inept person | words: foolish | labels: countable, US, slang, usually, mildly, derogatory
+term 0 talk turkey
+term 0 turkey drop
+term 0 turkey dropping
+term 0 walk turkey
+topics Food and drink, Fowls, People, Poultry
 = turn
 sound en 0 /tɜːn/ | 
 sound en 0 /tɔːn/ | Northumbrian

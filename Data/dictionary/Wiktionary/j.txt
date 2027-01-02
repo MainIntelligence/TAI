@@ -148,6 +148,18 @@ noun en 0 1: collectively , | words: bracelet, bracelets, brooch, brooches, gems
 noun en 0 1: tools; pipe | words: devices, drill, drill pipe, etc, instruments, placed, within | labels: oil drilling, informal | last: 2000
 noun en 0 1: shop | words: jeweller, makes, trades
 topics Jewelry
+= jive
+sound en 0 /ˈd͡ʒaɪv/ | 
+verb en 1 1: deceive; to be deceptive | labels: transitive, intransitive, US, colloquial | last: 1964
+verb en 1 1: dance | words: blues, disco, etc, jazz, later, music, originally, rhythm, rhythm and blues, rock, rock and roll, roll, swing | labels: intransitive, colloquial | last: 2000
+verb en 1 1: speak | words: hipster, jazz, slang | labels: intransitive
+noun en 1 1: popular | words: 1940–50s, dance, style | labels: uncountable
+noun en 1 1: swing , | words: jazz, music, style | labels: uncountable
+noun en 1 1: slang; patois or | words: associated, hepcat, hipster, jargon, jazz, musicians | labels: uncountable | last: 1972
+noun en 1 1:  | words: deceptive, patent, talk, transparently | labels: US, colloquial | of: bullshit | same: flummery
+noun en 1 1: african-american | words: african-american vernacular english, english, vernacular | labels: US, colloquial, often, pejorative | last: 2000
+verb en 2 1: jibe; accord | words: agree | labels: US
+topics Dance, Dances, Jazz
 = job
 sound en 0 /d͡ʒɒb/ | RP, Northern England, Wales, CA, dialects of the US
 sound en 0 /d͡ʒɔb/ | SSB, Scotland, AU

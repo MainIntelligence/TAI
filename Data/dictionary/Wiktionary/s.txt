@@ -3634,6 +3634,32 @@ sound en 0 /ˈsloʊli/ | GenAm
 sound en 0 /ˈsləʉliː/ | AU
 sound en 0 /ˈslɐʉliː/ | NZ
 adverb en 0 1: at slow pace | labels: manner | opposite: quickly | last: 2000
+= smack
+sound en 0 /smæk/ | 
+noun en 1 1: flavor , | words: distinct, especially, slight
+noun en 1 1: trace; smattering | words: slight | last: 1906
+noun en 1 1:  | labels: slang, uncountable | of: heroin | last: 2000
+verb en 1 1: to get flavor of | labels: transitive
+verb en 1 1: to have particular taste | words: used | labels: intransitive
+verb en 1 1: indicate | words: suggest, used | with: reckless, behavior, smacks | seen by: behavior | labels: intransitive | same: reek
+noun en 2 1: small vessel , | words: called, chiefly, coasting, commonly, fishing, often, rigged, sailing, sloop, trade, used | last: 2000
+noun en 2 1: group | words: jellyfish | labels: collective | last: 2000
+noun en 3 1: sharp blow; slap; see; spank | words: also
+noun en 3 1: sound | words: kiss, loud | last: 1886
+noun en 3 1: sharp noise | words: lips, quick, separated, suddenly, whip
+verb en 3 1: slap | words: hit
+verb en 3 1: to make smacking sound | last: 1832
+verb en 3 1: strike | words: america, buttocks, canadian, child, discipline, especially, form, normal, north, outside, s, spank, term, u, usually
+verb en 3 1: wetly | words: expectation, lips, making, noise, separate, tasting, treat | last: 1763
+verb en 3 1: kiss | words: close, compression, lips, separate, sound
+adverb en 3 1: as if with smack or slap; smartly; sharply
+term 1 like smack
+term 3 talk smack
+term 3 smack talk
+topics Collectives, Heroin, Hit, Sounds, Watercraft
+= smack talk
+noun en 0 1: speech , | words: annoy, especially, insult, intended, irritate | labels: uncountable, slang | says: insulting speech
+verb en 0 1: talk | words: annoy, insulting, intended, irritate, way | labels: slang | says: insulting speech | last: 2000
 = small
 sound en 0 /smɔl/ | non-cot-caught
 sound en 0 /smɑl/ | cot-caught
@@ -4879,6 +4905,23 @@ verb en 0 1: to make inference based | words: conjecture, evidence, inconclusive
 verb en 0 1: to make risky trade | words: gamble, hope, making, profit, venture | labels: intransitive, business, finance
 verb en 0 1: anticipate | words: advance, branch, chosen, code, execute, in advance, will | labels: intransitive, programming
 topics Thinking
+= speech
+sound en 0 /spiːt͡ʃ/ | 
+sound en 0 /spiːt͡ʃ/ | Early Modern
+sound en 0 /spɛːt͡ʃ/ | Early Modern
+noun en 0 1: ability to; faculty | words: articulate, communicate, sound, speak, uttering, vocalizations, word | labels: uncountable
+noun en 0 1: act of speaking | words: certain, style | labels: uncountable | last: 2000
+noun en 0 1: session | words: especially, formal, given, long, message, oral, person, publicly, speak, speaking | labels: countable | same: address, allocution, monologue, oration, soliloquy | last: 1720
+noun en 0 1: dialect , | words: language, vernacular | labels: countable | last: 1542
+noun en 0 1: orally , | words: language, rather, used, writing | labels: uncountable
+noun en 0 1: utterance; speech , | words: direct, is, quote, quoted, reported, see | labels: grammar
+noun en 0 1: talk , | words: gossip, news, public, rumour | labels: uncountable
+verb en 0 1: make; harangue | to: speech | labels: transitive, intransitive | last: 1905
+term 0 hate speech
+term 0 opening speech
+term 0 running speech
+term 0 speech act
+topics Talking
 = speed
 sound en 0 /spiːd/ | 
 noun en 1 1: state | words: capacity, motion, moving, quickly, rapid | same: celerity, rapidity, velocity
@@ -8195,6 +8238,9 @@ noun en 0 1: chubs | words: family, kyphosidae, scorpidinae, sea, sea chub, subf
 noun en 0 1: expanse or | words: land, strip, swath
 noun en 0 1: act | words: encampment, homeless, police, possibly, public, regional, removing, space
 topics Kyphosid fish
+= sweet talk
+noun en 0 1: flattery; cajolery | labels: informal | says: flattery
+verb en 0 1:  | of: sweet-talk
 = sweeten
 sound en 0 /ˈswiːtən/ | 
 sound en 0 [ˈswiːtn̩] | 

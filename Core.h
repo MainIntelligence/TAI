@@ -89,7 +89,7 @@
   X(for_, "for", "") \
   X(from, "from", "") \
   X(getting, "getting", "") \
-  X(goodness, "goodness", "") X(sad, "sad", "") X(afraid, "afraid", "") X(still, "still", "") X(again, "again", "") X(up_particle, "up", "P:adverb") X(secret, "secret", "") X(losing, "losing", "") X(reason, "reason", "") X(good, "good", "") \
+  X(goodness, "goodness", "") X(sad, "sad", "") X(afraid, "afraid", "") X(funny, "funny", "") X(still, "still", "") X(again, "again", "") X(up_particle, "up", "P:adverb") X(secret, "secret", "") X(losing, "losing", "") X(reason, "reason", "") X(good, "good", "") \
   X(great_magnitude, "great", "P:magnitude") \
   X(happening, "happening", "") \
   X(having, "having", "") \

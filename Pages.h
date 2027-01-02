@@ -13,6 +13,7 @@
      PROBLEM: what a definition tells besides (a hammer is for hitting) is only in its words
      to, by: what a doing's definition says it's done to and by; seen to, seen by: what its examples show (TAI.h WHAT A VERB TAKES)
      sized: how big a thing's definition says it is, by others or in meters (TAI.h HOW BIG IT SAYS)
+     term 3 talk smack: what it's said with, as a thing (TAI.h BY WHAT'S SAID WITH IT); from: a meaning its page doesn't say, had from one of those; says: of two words, what it means without one of them
      PROBLEM: the examples it's said in aren't kept, only what they taught while it was learned, and with: the words a doing is usually said
      with (bat: eye, eyelash) */
 struct Page {
@@ -103,11 +104,14 @@ struct Page {
       if (!m.gender.empty()) { field("gender", {m.gender}); }
       if (!m.plural.empty()) { field("plural", {m.plural}); }
       if (m.full) { t += " | full: yes"; }
+      if (!m.says.empty()) { field("says", {m.says}); }
+      if (!m.from.empty()) { field("from", {m.from}); }
       if (m.last) { t += " | last: " + std::to_string(m.last); }
       if (!m.whole) { t += " | partly: yes"; }
       t += "\n";
     }
     for (const Rendered& r : e.renders) { t += "said " + r.lang + " " + Clean(r.word) + " | part: " + r.part + (r.gender.empty() ? "" : " | gender: " + r.gender) + " | sense: " + Clean(r.sense) + "\n"; }
+    for (const SaidWith& x : e.terms) { t += "term " + std::to_string(x.origin) + " " + Clean(x.text) + "\n"; }
     if (!e.topics.empty()) { t += "topics " + Clean(Joined(e.topics, ", ")) + "\n"; }
     if (!e.more.empty()) { t += "more " + e.more + "\n"; }
     return t;
@@ -126,6 +130,7 @@ struct Page {
       hs >> kind >> lang;
       if (kind == "says") { e.says.push_back(l.substr(5)); continue; }  //of a topic (Article.h)
       if (kind == "topics") { e.topics = many(fs[0].substr(7)); continue; }
+      if (kind == "term") { SaidWith x; std::stringstream ts(l.substr(5)); ts >> x.origin >> std::ws; std::getline(ts, x.text); e.terms.push_back(x); continue; }
       if (kind == "more") { e.more = fs[0].substr(5); continue; }
       if (kind == "sound") { Sounded s; s.lang = lang; hs >> s.origin >> std::ws; std::getline(hs, s.ipa); if (fs.size() > 1) { s.who = many(fs[1]); } e.sounds.push_back(s); continue; }
       if (kind == "said") { Rendered r; r.lang = lang; hs >> std::ws; std::getline(hs, r.word); r.part = by["part"]; r.gender = by["gender"]; r.sense = by["sense"]; e.renders.push_back(r); continue; }
@@ -151,6 +156,8 @@ struct Page {
       m.over = many(by["kinds"]);
       m.gender = by["gender"];
       m.plural = by["plural"];
+      m.says = by["says"];
+      m.from = by["from"];
       m.full = by.contains("full");
       m.last = std::atoi(by["last"].c_str());
       m.whole = !by.contains("partly");
