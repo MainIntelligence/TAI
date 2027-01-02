@@ -2284,3 +2284,14 @@ DONE 2027-01-01 LESSONS, REASONS FOLLOWED, AND BEING ARGUED WITH (World.h WHAT P
  PROBLEM: that a reason is good or bad is followed, not how much
  PROBLEM: how likely they are to press for it, or ask someone else (PRESS_P, ASK_P), is guessed, not learned
  PROBLEM: a change of mind about one deed isn't taken as a rule for others like it
+
+DONE 2027-01-01 WHAT PEOPLE TEND TO DO, HOW GOOD A REASON IS, AND ANSWERING BY WHO ASKS (World.h; Data/tends.txt, test section tends; Data/people.txt)
+- [x] how likely someone is to go on asking, do what they say, keep a secret or win a fight: from people in general, what they are, others of their kind, what's said of them, and what they did. Learned from sentences
+- [x] how good a reason is, is how likely it makes what's wanted, step by step, and by the cases told of; more reasons add up; is that a good reason?
+- [x] asked, it always says something, if only that it doesn't know
+- [x] answering who means harm: refusing, a lie, the truth, or asking if they're kidding, by personality, what's known of both, and how it feels about both
+- [x] test.sh names a part that died
+ PROBLEM: Bob talks a lot of smack isn't read (Bob boasts a lot is)
+ PROBLEM: how good or bad what a reason leads to is isn't weighed, only which
+ PROBLEM: what a laugh is worth (JOKE) and how well it keeps from telling when pressed (HOLDS) are set, not learned
+ PROBLEM: each thing known of someone is weighed as if it had nothing to do with the others

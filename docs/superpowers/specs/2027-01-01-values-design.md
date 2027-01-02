@@ -126,3 +126,6 @@ Values of groups or cultures, law, and learning values from articles. Moral word
 - Owning up comes down to whether we knew, and whether we think they knew that we did.
 - Refusing to say is a danger to who's asked about, and is weighed: a lie may cost less.
 - Reasons given against an objection are weighed, and may change its mind. Strangers are seldom objected to; it depends on personality and what's at stake.
+- How likely someone is to press for an answer is a guess from what's usual of their kind, learned from examples, and from what's known of them.
+- How good a reason is, is how likely it makes the outcome.
+- Lying to who means harm is the default; it varies with personality, what's known of the two, and how this mind feels about them: it may tell them, teasingly, or ask if they're kidding.

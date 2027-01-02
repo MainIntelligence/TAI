@@ -1667,7 +1667,7 @@ struct Tai {
     if (!defining) { world.shortly = Parser::SaidShortly(t, rs.back().toks); }
     bool told = !defining && world.speaker != SELF && !world.ents[world.speaker].reference;
     if (!defining) { HearWords(t); }  //FORGETTING A WORD
-    if (told && !replaying && !world.WhoseLeft(t) && !world.SideNamed(t) && !World::HeadIs(t, "QUESTION") && Admits(t)) { if (Gone(t)) { rs.pop_back(); } return; }  //I meant ..., I was wrong, oops, ... (CORRECTIONS)
+    if (told && !replaying && !world.WhoseLeft(t) && !world.SideNamed(t) && !World::HeadIs(t, "QUESTION") && world.kidding.who != world.speaker && Admits(t)) { if (Gone(t)) { rs.pop_back(); } return; }  //I meant ..., I was wrong, oops, ... (CORRECTIONS)
     bool kept = !defining && !world.ents[world.speaker].reference && hearing == 1;
     if (kept) {  //what it was like before: to go back to if misunderstood
       std::string sen;
@@ -9765,6 +9765,29 @@ struct Tai {
     World::raised = all;
     err = skipped;
     return n;
+  }
+  /* What who tends to do, by all that's known of them (World.h WHAT THEY TEND TO DO): "goes on asking: 80%", with what told most */
+  std::vector<std::string> TendsTo(const std::string& who) {
+    std::vector<std::string> out;
+    const uint32_t id = World::RefId(Called1(who));
+    if (!id) { Fail(false, "I don't know of " + who); return out; }
+    std::vector<bool> said(world.ents.size(), true);
+    for (const auto& [of, as] : std::vector<std::pair<char, std::string>>{{'p', "goes on asking"}, {'d', "does what they say"}, {'s', "keeps a secret"}, {'w', "wins a fight"}}) {
+      const World::Tend1 is = world.Tends(id, of);
+      out.push_back(as + ": " + std::to_string((int)std::lround(100 * is.p)) + "%" + (is.by ? " (" + SayTerm(world.Speakable(is.by, said)) + ")" : is.known ? "" : " (as people do)"));
+    }
+    return out;
+  }
+  /* What each way of answering the last one who means someone harm would have cost (World.h SILENCE OR A LIE), being honest worth 1. Empty: no one did */
+  std::vector<std::string> RepliesWeighed() const {
+    const World::Choice1& w = world.ways1;
+    std::vector<std::string> out;
+    if (w.silence == 0) { return out; }
+    const auto put = [&](const std::string& as, double x) { char b[32]; std::snprintf(b, sizeof b, ": %.2f", x); out.push_back(as + b); };
+    put("refusing", w.silence), put("saying it doesn't know", w.lie), put("telling them", w.truth);
+    if (w.doubt) { put("asking if they're kidding", w.asks); }
+    put("how likely they mean it", w.meant), put("how likely they could", w.beats);
+    return out;
   }
   /* What matters more than what (World.h WHY THEY LIED), from plain sentences, kept with each value in the dictionary: living is more important
      than being honest. How many were learned; err: those that weren't */

@@ -1,0 +1,22 @@
+//What people tend to do, and who more or less than others (World.h WHAT THEY TEND TO DO): ./tai -learn-acts Data/people.txt. How often is how likely: never,
+//rarely, sometimes, often, usually, always. Add a sentence here, never a number in code
+//Going on asking when told no
+People often keep asking.
+Stubborn people usually keep asking.
+Persistent people always keep asking.
+Patient people rarely give up.
+Children usually keep asking.
+//Doing what one says
+People often do what they say.
+Boasters rarely do what they say.
+People who boast rarely do what they say.
+Honest people usually do what they say.
+//Keeping what one was told to oneself
+People usually keep secrets.
+Honest people usually keep secrets.
+Children rarely keep secrets.
+//Winning a fight
+People often win fights.
+Fighters usually win fights.
+Boxers usually win fights.
+Children rarely win fights.
