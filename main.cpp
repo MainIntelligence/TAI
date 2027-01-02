@@ -2633,7 +2633,7 @@ int main(int argc, char** argv) {
     if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-compare" || a == "-size" || a == "-relations" || a == "-how-many" || a == "-length" || a == "-sketch" || a == "-events" || a == "-wonders" || a == "-matters" || a == "-accounts" || a == "-conjectures" || a == "-will-say") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
-  Tai::Raised(mind || std::ranges::any_of(std::vector<std::string>(argv + 1, argv + argc), [](const std::string& a) { return a == "-trust" || a == "-lies" || a == "-own-lies" || a == "-tends" || a == "-weigh-reply"; }));  //a mind that lives on: who to believe (World.h STANDING)
+  Tai::Raised(mind || std::ranges::any_of(std::vector<std::string>(argv + 1, argv + argc), [](const std::string& a) { return a == "-trust" || a == "-reason" || a == "-lies" || a == "-own-lies" || a == "-tends" || a == "-weigh-reply"; }));  //a mind that lives on: who to believe (World.h STANDING)
   if ((mind || recall) && !tai.Recall()) { std::cerr << tai.err << "\n"; }
   struct Keep { Tai& t; bool on; ~Keep() { if (on && !t.Remember()) { std::cerr << t.err << "\n"; } } } keep{tai, mind && !nosave};
 
