@@ -2272,3 +2272,15 @@ DONE 2027-01-01 VALUES, WHAT'S LEFT, 2: FEELINGS, REASONS, ASKING, OBJECTING (Wo
  PROBLEM: what they may not know is only that something's broken
  PROBLEM: gave up the cake for Tom is said back as chose Tom over the cake
  PROBLEM: it objects once and doesn't argue: what they answer isn't weighed as a side of a disagreement
+
+DONE 2027-01-01 LESSONS, REASONS FOLLOWED, AND BEING ARGUED WITH (World.h WHAT PEOPLE MIND, DOES IT FOLLOW, OWNING UP, SILENCE OR A LIE, OBJECTING; Data/argues.txt, test section argues)
+- [x] asking first isn't built in any more: told (people are angry when you use their things without asking; you should call people before you visit them), what counts as using, or seen in what happened to others: one case teaches that doing, two what they share. Goldilocks alone teaches it
+- [x] a reason is followed by what a value means (being kind means helping people, doing things that people like), what goes against it, and what things lead to, three steps on
+- [x] owning up: whether we knew, and whether they knew that we did
+- [x] refusing is a danger to who's asked about: as likely as it is they're found anyway, by how many others know
+- [x] someone's word that they mean harm is enough, a stranger's too
+- [x] what's answered to an objection is weighed, and may change its mind; strangers are seldom objected to (warmth: blunt, or a friend at stake)
+ PROBLEM: what else may have made an owner angry isn't weighed in a case
+ PROBLEM: that a reason is good or bad is followed, not how much
+ PROBLEM: how likely they are to press for it, or ask someone else (PRESS_P, ASK_P), is guessed, not learned
+ PROBLEM: a change of mind about one deed isn't taken as a rule for others like it

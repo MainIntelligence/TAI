@@ -268,16 +268,19 @@ inline void RunAnswerTests(const std::string& dir, const std::string& file, Tai&
     tai.Forget();
     if (tai.curious) { tree = dict; }  //what it looked up for the last one
     const bool raised = line.starts_with("raised: "), born = line.starts_with("born: ");  //a mind Ann talked to first, who trusts Bob, or one no one has talked to (World.h STANDING); asked by Ann
+    const bool untaught = line.starts_with("untaught: ");  //without what Data/acts.txt teaches of what people mind (World.h WHAT PEOPLE MIND)
+    if (untaught) { for (Node& n : tree.nodes) { for (const char* key : {"minded", "mindedwho", "counts"}) { n.props.erase(key); } } }
     Tai::Raised(raised || born);
     tai.ways.clear();
     tai.warned.clear();
     if (raised) { tai.Meet("Ann"); tai.Meet("Bob"); tai.Vouch("Bob", "Ann", 1); }
-    tai.Reply(line.substr(raised ? 8 : born ? 6 : 0, bar - (raised ? 8 : born ? 6 : 0)));
+    const size_t skip = raised ? 8 : born ? 6 : untaught ? 10 : 0;
+    tai.Reply(line.substr(skip, bar - skip));
     if (tai.curious) { tai.Settle(); }
     std::string got;
     for (const std::string& r : tai.Reply(((raised || born) && line[bar + 3] != '[' ? "[Ann] " : "") + line.substr(bar + 3, arrow - bar - 3))) { got += Sep(got) + r; }
     if (tai.curious) { for (const std::string& r : tai.Settle()) { got += Sep(got) + r; } }
-    const bool ok = want.starts_with("~") ? Lower(got).contains(Lower(want.substr(1))) : got.starts_with(want);
+    const bool ok = want == "(nothing)" ? got.empty() : want.starts_with("~") ? Lower(got).contains(Lower(want.substr(1))) : got.starts_with(want);
     if (miss) { yet += !ok; if (ok) { std::cout << file << ": right now, take its ? off: " << line << "\n"; } continue; }
     t.Check(ok, file + ": " + line, "it says: " + got);
   }
@@ -2620,7 +2623,7 @@ int main(int argc, char** argv) {
     if (a == "-world" || a == "-think" || a == "-read" || a == "-idle" || a == "-pass" || a == "-detail" || a == "-talk" || a == "-ones" || a == "-compare" || a == "-size" || a == "-relations" || a == "-how-many" || a == "-length" || a == "-sketch" || a == "-events" || a == "-wonders" || a == "-matters" || a == "-accounts" || a == "-conjectures" || a == "-will-say") { mind = true; break; }
     if (!a.starts_with("-")) { break; }
   }
-  Tai::Raised(mind || std::ranges::any_of(std::vector<std::string>(argv + 1, argv + argc), [](const std::string& a) { return a == "-trust" || a == "-lies"; }));  //a mind that lives on: who to believe (World.h STANDING)
+  Tai::Raised(mind || std::ranges::any_of(std::vector<std::string>(argv + 1, argv + argc), [](const std::string& a) { return a == "-trust" || a == "-lies" || a == "-own-lies"; }));  //a mind that lives on: who to believe (World.h STANDING)
   if ((mind || recall) && !tai.Recall()) { std::cerr << tai.err << "\n"; }
   struct Keep { Tai& t; bool on; ~Keep() { if (on && !t.Remember()) { std::cerr << t.err << "\n"; } } } keep{tai, mind && !nosave};
 
@@ -3228,6 +3231,7 @@ int main(int argc, char** argv) {
       {"minds", [&]() { RunBodyTests(dir, tai, t, "minds.txt"); }},  //what others value and would mind (World.h WHAT OTHERS MIND)
       {"reasons", [&]() { RunBodyTests(dir, tai, t, "reasons.txt"); }},  //is it really why they lied (World.h IS IT REALLY WHY)
       {"costs", [&]() { RunBodyTests(dir, tai, t, "costs.txt"); }},  //silence or a lie, owning up, losses, what choices say (World.h SILENCE OR A LIE)
+      {"argues", [&]() { RunBodyTests(dir, tai, t, "argues.txt"); }},  //lessons, reasons followed, what each knew, being argued with (World.h WHAT PEOPLE MIND, OBJECTING)
       {"objects", [&]() { RunBodyTests(dir, tai, t, "objects.txt"); }},  //sad and afraid, reasons that follow, asking first, objecting (World.h OBJECTING)
       {"choices", [&]() { RunBodyTests(dir, tai, t, "choices.txt"); }},  //firm values, and what someone should do (World.h FIRM, CHOOSING BY VALUES)
       {"everyday", [&]() { RunBodyTests(dir, tai, t, "everyday.txt"); }},  //rules applied, what's left, whose word it is (World.h EVERYDAY STEPS)
