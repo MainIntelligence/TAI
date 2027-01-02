@@ -1,0 +1,51 @@
+//What others mind, and what matters to them (World.h WHAT OTHERS MIND; docs/superpowers/specs/2027-01-01-values-design.md, stage 2). Written before it was built
+//Would they mind? By what's theirs, how they took such things before, what they're like
+Mike broke John's cup. | Would John be angry? => ~probably
+Mike broke Tom's cup. | Would John be angry? => ~not know
+John was angry because Mike broke his cup. Mike broke John's lamp. | Will John be angry? => ~probably
+John never gets angry. Mike broke John's cup. | Would John be angry? => ~o, John would probably not
+John gets angry easily. Mike broke John's cup. | Would John be angry? => ~es, John would probably
+John is patient. Mike broke John's cup. | Would John be angry? => ~o, John would probably not
+Mike broke John's cup. John was not angry. Mike broke John's lamp. John was not angry. Mike broke John's plate. | Will John be angry? => ~will probably not
+Mike broke John's cup. John was angry. | Was John angry? => ~es
+John gets angry easily. | Would John be angry if Mike broke his cup? => ~probably
+John never gets angry. | Would John be angry if Mike broke his cup? => ~o, John would probably not
+Mike broke John's cup. | Would John mind? => ~probably
+John does not care about the cup. Mike broke John's cup. | Would John be angry? => ~not
+//And so why someone lied, and whether they had to
+John never gets angry. Mike ate John's cake. Mike said that he did not eat the cake. | Why did Mike lie? => ~possibly
+born: [Ann] Hello. You can mostly trust Mike. John never gets angry. Mike ate John's cake. [Mike] I did not eat the cake. | [Mike] Because I did not want John to be angry. => ~would probably not have been angry
+born: [Ann] Hello. You can mostly trust Mike. John gets angry easily. Mike ate John's cake. [Mike] I did not eat the cake. | [Mike] Because I did not want John to be angry. => ~understand
+//What matters to them
+Being honest is important to John. | What does John value? => ~eing honest
+Being honest is important to John. | What matters to John? => ~eing honest
+John cares about the garden. | What is important to John? => ~garden
+Being honest is more important to John than being happy. | Is being honest more important to John than being happy? => ~es
+Being honest is more important to John than being happy. | Is being happy more important to John than being honest? => ~o
+Being honest is more important to John than being happy. Being happy is more important to John than being rich. | Is being honest more important to John than being rich? => ~es
+John chose being honest over being rich. | Is being honest more important to John than being rich? => ~probably
+Tom slept. | Is being honest more important to John than being happy? => ~not know
+Being happy is more important to John than being honest. | Is being happy more important than being honest? => ~o
+//How much was lost: for how long, mended or not, worth how much
+born: [Ann] Hello. You can mostly trust Mike. Mike broke John's leg. [Mike] I did not break the leg. | [Ann] Are you upset with Mike? => ~very upset
+born: [Ann] Hello. You can mostly trust Mike. John's ring was precious. Mike broke the ring. [Mike] I did not break the ring. | [Ann] Are you upset with Mike? => ~very upset
+born: [Ann] Hello. You can mostly trust Mike. Mike ate a bite of John's cake. [Mike] I did not eat the cake. | [Ann] Did Mike lie? => ~es
+Mike ate a bite of John's cake. | Did Mike eat the cake? => ~a bite
+John cares about the garden. Mike broke the garden. | Would John be angry? => ~probably
+John does not care about cups. Mike broke John's cup. | Would John be angry? => ~does not care
+Mike broke his cup. | Would John be angry? => I do not know.
+
+//held out: not to be tuned on
+Kate took Bill's hat. | Would Bill be angry? => ~probably
+Kate saw Bill's hat. | Would Bill be angry? => ~not know
+Bill often gets angry. Kate broke Bill's plate. | Will Bill be angry? => ~es, Bill will probably
+Bill rarely gets angry. Kate broke Bill's plate. | Will Bill be angry? => ~o, Bill will probably not
+Bill was angry because Kate took his hat. Jane took Bill's book. | Would Bill mind? => ~probably
+Bill is patient. | Would Bill be angry if Kate broke his lamp? => ~o, Bill would probably not
+born: [Ann] Hello. You can mostly trust Kate. Bill is patient. Kate broke Bill's lamp. [Kate] I did not break the lamp. | [Kate] I lied because Bill would be angry. => ~would probably not have been angry
+Being kind is important to Jane. | What does Jane care about? => ~eing kind
+Jane values the book. | What matters to Jane? => ~book
+Being kind is much more important to Jane than being rich. | Is being rich more important to Jane than being kind? => ~o
+Jane chose being kind over being rich. | Is being rich more important to Jane than being kind? => ~o
+born: [Ann] Hello. You can mostly trust Kate. Kate broke Bill's arm. [Kate] I did not break the arm. | [Ann] Are you upset with Kate? => ~very upset
+born: [Ann] Hello. You can mostly trust Kate. Kate broke Bill's car. Kate fixed the car. [Kate] I did not break the car. | [Ann] Are you upset with Kate? => ~I am upset
