@@ -98,7 +98,7 @@
   X(stopping, "stopping", "") \
   X(giving, "giving", "") \
   X(helping, "helping", "") \
-  X(mattering, "mattering", "") X(sometimes, "sometimes", "") X(important, "important", "") X(most_, "most_", "") \
+  X(mattering, "mattering", "") X(sometimes, "sometimes", "") X(caring, "caring", "") X(gently, "gently", "") X(truth, "truth", "") X(kind_kindness, "kind", "P:kindness") X(a_value, "value", "") X(important, "important", "") X(most_, "most_", "") \
   X(hurting, "hurting", "") \
   X(if_, "if", "") \
   X(if_and_only_if, "if and only if", "") \
