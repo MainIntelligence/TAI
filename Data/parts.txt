@@ -138,3 +138,7 @@ Socks cover feet.
 A hat covers the head.
 A mask covers the mouth.
 A suit covers the body.
+
+//What keeps one from what living things avoid (World.h LOST FOR GOOD)
+A house stops cold.
+A home stops cold.

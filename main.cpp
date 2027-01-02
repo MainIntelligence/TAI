@@ -2828,6 +2828,11 @@ int main(int argc, char** argv) {
       for (const std::string& l : tai.Checked(argv[i + 1])) { std::cout << l << "\n"; }
       return 0;
     }
+    else if (a == "-own-lies") {  //-own-lies [TEXT]: what it said that wasn't so, and why
+      if (i + 1 < argc) { tai.Reply(argv[i + 1]); }
+      for (const std::string& l : tai.Lies()) { std::cout << l << "\n"; }
+      return 0;
+    }
     else if (a == "-weigh" && i + 2 < argc) {  //-weigh "Should Mike tell John the truth?" "Mike broke John's cup. John gets angry easily."
       tai.Reply(argv[i + 2]);
       for (const std::string& l : tai.WeighUp(argv[i + 1])) { std::cout << l << "\n"; }
@@ -3222,6 +3227,7 @@ int main(int argc, char** argv) {
       {"lies", [&]() { RunBodyTests(dir, tai, t, "lies.txt"); }},  //why someone lied, and was it worth it (World.h WHY THEY LIED)
       {"minds", [&]() { RunBodyTests(dir, tai, t, "minds.txt"); }},  //what others value and would mind (World.h WHAT OTHERS MIND)
       {"reasons", [&]() { RunBodyTests(dir, tai, t, "reasons.txt"); }},  //is it really why they lied (World.h IS IT REALLY WHY)
+      {"costs", [&]() { RunBodyTests(dir, tai, t, "costs.txt"); }},  //silence or a lie, owning up, losses, what choices say (World.h SILENCE OR A LIE)
       {"choices", [&]() { RunBodyTests(dir, tai, t, "choices.txt"); }},  //firm values, and what someone should do (World.h FIRM, CHOOSING BY VALUES)
       {"everyday", [&]() { RunBodyTests(dir, tai, t, "everyday.txt"); }},  //rules applied, what's left, whose word it is (World.h EVERYDAY STEPS)
       {"lesson", [&]() { RunLessonTests(dir, tai, t); }},

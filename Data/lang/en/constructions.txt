@@ -38,3 +38,8 @@ kind: *kinds of [x: thing] = of(PLURAL(kind), x)   (read)
 kind: *same kind of [k: kind] as [x: thing] = equalling(same(k), x)   (read)
 //What's still there: is there any bread left?
 kind: [k: kind] *left = remaining(k)   (read)
+//One over another, however it's put (World.h WHAT A CHOICE SAYS): gave up the book for the cake, gave up the cake to help Ann, prefers, would rather
+statement: [s: thing] *give up [x: thing] for [y: thing] = choosing(s, over(y, x))   (read)
+statement: [s: thing] *give up [x: thing] to [v: action] = choosing(s, over(GERUND(v(s)), x))   (read)
+statement: [s: thing] *prefer [x: thing] to [y: thing] = choosing(s, over(x, y))   (read)
+statement: [s: thing] would *rather [v: action] than [w: action] = PRESENT(choosing(s, over(GERUND(v(_)), GERUND(w(_)))))   (read)
