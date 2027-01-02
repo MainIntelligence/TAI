@@ -127,5 +127,6 @@ Values of groups or cultures, law, and learning values from articles. Moral word
 - Refusing to say is a danger to who's asked about, and is weighed: a lie may cost less.
 - Reasons given against an objection are weighed, and may change its mind. Strangers are seldom objected to; it depends on personality and what's at stake.
 - How likely someone is to press for an answer is a guess from what's usual of their kind, learned from examples, and from what's known of them.
-- How good a reason is, is how likely it makes the outcome.
+- How good a reason is, is how likely it makes the outcome, times how good or bad that is and how big: an estimate of expected value, with a guess for the outcomes no one told of (2027-01-02).
+- What a laugh is worth is how much this mind values being funny, which goes with how funny it tries to be; it holds out for as long as what it protects is worth more than being left in peace (2027-01-02).
 - Lying to who means harm is the default; it varies with personality, what's known of the two, and how this mind feels about them: it may tell them, teasingly, or ask if they're kidding.

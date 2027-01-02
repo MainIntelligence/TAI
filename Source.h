@@ -114,6 +114,8 @@ struct Meant {
   bool whole = true;                 //nothing in it was left unread
   int deep = 1;                      //2: a sort of what the one of 1 before it means (##)
   bool full = false;                 //no word before it is shortened for it: le hérisson, not l'hérisson
+  std::string says;                  //of two words: what it means beside one of them: talk smack, insulting comments
+  std::string from;                  //its page doesn't say this: it was had from what's said with it (talk smack)
   int last = 0;                      //the latest year it's known to have been said in, STILL if it still is; 0 not known
   static constexpr int STILL = 2000;
   std::string gender, plural;        //as its class's heading says: feminine, masculine; its plural when it's no regular one (œil: yeux)
@@ -121,6 +123,9 @@ struct Meant {
 //A word of another of our languages for one of the word's meanings (sense, as the source says it: animal)
 struct Rendered { std::string lang, word, part, gender, sense; };
 struct Sounded { std::string lang, ipa; int origin = 0; std::vector<std::string> who; };
+/* What's said with a word, by its page's derived terms: smack (the 3rd spelled so): talk smack, smack talk. What they mean says what the word itself is there
+   (TAI.h BY WHAT'S SAID WITH IT) */
+struct SaidWith { std::string text; int origin = 0; };
 struct Entry {
   std::string word, source, address, when, version;
   bool there = false;                //the source has it; no: it was asked, and it hasn't
@@ -130,6 +135,7 @@ struct Entry {
   std::vector<Rendered> renders;     //the word in our other languages
   bool own = false;                  //read back from its own dictionary (Pages.h)
   std::string more;                  //the page with more of those: black/translations
+  std::vector<SaidWith> terms;       //...and as a thing's: talk smack
   std::vector<std::string> topics;   //what its meanings are of, all together: Male people, Insects
   //Of a topic (Article.h): raw is its opening, as sent, till it's read
   std::string title;                 //what the article is called: Cattle, asked for cow
@@ -618,8 +624,23 @@ struct Source1 {
       }
     }
   }
+  //A line of a thing's derived terms, however it's marked: those of two words, one of them it
+  static constexpr size_t TERMS = 120;
+  static void Terms(const std::string& l, int origin, Entry& e) {
+    std::string t;
+    const auto end = [&]() {
+      const std::vector<std::string> ws = Words(Trim(t));
+      t.clear();
+      if (ws.size() != 2 || ws[0] == ws[1] || (ws[0] != e.word && ws[1] != e.word) || !Askable(ws[0]) || !Askable(ws[1]) || e.terms.size() >= TERMS) { return; }
+      const std::string x = ws[0] + " " + ws[1];
+      if (std::ranges::none_of(e.terms, [&](const SaidWith& o) { return o.text == x; })) { e.terms.push_back({x, origin}); }
+    };
+    for (char c : l) { if (std::strchr("|{}[]*,;:<>=()/", c)) { end(); } else { t += c; } }
+    end();
+  }
   void Read(Entry& e) {
     e.means.clear();
+    e.terms.clear();
     e.sounds.clear();
     e.renders.clear();
     e.more.clear();
@@ -660,6 +681,7 @@ struct Source1 {
       if ((kind == "word" || kind == "render") && l.starts_with("{{")) { Alone(l, head, sense, more); if (!more.empty()) { e.more = e.word + "/" + more; more.clear(); } }
       if (kind == "against" && !l.empty() && l[0] == '*' && !part.empty()) { Opposites(l, lang, part, origin, e.means, !opposed); opposed = true; }
       if (kind == "phrases" && part == "verb" && !l.empty() && l.find("{{") != std::string::npos) { Phrases(l.substr(l.find("{{")), lang, part, origin, e); }
+      if (kind == "phrases" && part == "noun" && lang == "en") { Terms(l, origin, e); }
       if (kind == "render" && !l.empty() && l[0] == '*' && sense != "-") { Renders(l, part, sense, e.renders); }
       if (kind == "sound" && !l.empty() && std::strchr("*:", l[0])) {
         std::vector<Sounded> s;

@@ -1,0 +1,42 @@
+//What a word is, had from what's said with it: talk smack is listed on smack's page, and says it's making insulting comments, so a smack is an insult (TAI.h
+//BY WHAT'S SAID WITH IT); and saying an insult, a lie, a joke is doing it (World.h SAYING ONE). Written before the code; the part after //held out was never tuned on
+//Talking smack
+Bob talks a lot of smack. | Does Bob insult people? => ~es
+Bob talked smack to Tom. | Did Bob insult Tom? => ~es
+Bob talked smack to Tom. | Did Tom insult Bob? => ~o
+Bob always talks smack. | What is smack? => ~insult
+Bob talks a lot of smack. | Does Bob talk? => ~es
+Bob talked a lot of smack. | What did Bob talk? => ~smack
+Ann was talking smack. | Did Ann insult anyone? => ~es
+Bob is a smack talker. | Does Bob insult people? => ~es
+//Other smacks stay what they are
+Bob smacked Tom. | Did Bob insult Tom? => I do not know.
+Bob smacked Tom. | Did Bob hit Tom? => ? Yes
+//Not only smack
+Bob and Tom talked shop. | What is shop? => ? work
+Bob talked trash to Tom. | Did Bob insult Tom? => ~insulted Tom
+//Saying one is doing it
+Bob told a lie. | Did Bob lie? => ~es
+Bob told Tom a lie. | Did Bob lie to Tom? => ~es
+Bob told a joke. | Did Bob joke? => ~es
+Bob made a promise. | Did Bob promise something? => ~es
+Bob told Tom a joke. | Did Tom joke? => ~o
+Bob told a story. | Did Bob lie? => I do not know.
+Bob did not tell a lie. | Did Bob lie? => ~o
+//Who talks smack is mostly talk
+born: [Ann] Hello. Bob talks a lot of smack. [Bob] I am going to hit Tom. | [Ann] Will Bob hit Tom? => ~probably will not
+born: [Ann] Hello. Tom is at the gym. Tom is a competitive fighter. Bob talks a lot of smack. [Bob] I want to hit Tom. Where is Tom? | [Bob] Yes. => ~at the gym
+as humor 0.8 warmth -0.6; born: [Ann] Hello. Tom is at the gym. Tom is a competitive fighter. Bob talks a lot of smack. [Bob] I want to hit Tom. | [Bob] Where is Tom? => Oh yeah?
+as humor 0.8 warmth -0.6; born: [Ann] Hello. Bob is your friend. Tom is at the gym. Tom is a competitive fighter. Bob talks a lot of smack. [Bob] I want to hit Tom. | [Bob] Where is Tom? => ~kidding
+//held out
+Kate talks smack. | Does Kate insult people? => ~es
+Kate has talked smack to Bill. | Did Kate insult Bill? => ~es
+Jane likes to talk smack. | What is smack? => ~insult
+Mike talked turkey with Bill. | Is turkey a bird? => ~o
+Mike ate a turkey. | Is a turkey a bird? => ? Yes
+Kate told a lot of lies. | Did Kate lie? => ~es
+Kate told Bill a joke. | Did Kate lie? => No
+Mike made Jane a promise. | Did Mike promise Jane something? => ~es
+Kate yelled an insult at Bill. | Did Kate insult Bill? => ? Yes
+born: [Ann] Hello. Kate talks smack. [Kate] I am going to hit Bill. | [Ann] Will Kate hit Bill? => ~probably will not
+as humor 0.9 warmth -0.5; born: [Ann] Hello. Bill is in the garden. Bill is a boxer. Kate always talks smack. [Kate] I want to hit Bill. | [Kate] Where is Bill? => Oh yeah?

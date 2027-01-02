@@ -2293,5 +2293,20 @@ DONE 2027-01-01 WHAT PEOPLE TEND TO DO, HOW GOOD A REASON IS, AND ANSWERING BY W
 - [x] test.sh names a part that died
  PROBLEM: Bob talks a lot of smack isn't read (Bob boasts a lot is)
  PROBLEM: how good or bad what a reason leads to is isn't weighed, only which
- PROBLEM: what a laugh is worth (JOKE) and how well it keeps from telling when pressed (HOLDS) are set, not learned
+ (solved after: what a laugh is worth and how well it holds out were set, JOKE and HOLDS: see BEING FUNNY)
+-BY WHAT'S SAID WITH IT (TAI.h, 2027-01-02): a word's meaning had from the phrases its page lists, smack from talk smack: an insult. Kept with the
+ word as one more meaning of that origin (Meant.from), so Ann may be tired of his smack. Data/phrases.txt, written first
+ SAYING ONE (World.h): who told a lie lied, who made a promise promised, a smack talker insults people
+ PROBLEM: most starter pages list no phrases (they were written before); a phrase that means something else altogether (kick the bucket) is still read by its words
+ PROBLEM: talked shop: weighed, shop is work, but it's filed as some thing by another of its meanings when it's kept; and a turkey someone ate is
+ only some thing (its page says flesh, and flesh isn't known)
+ PROBLEM: Bob smacked Tom isn't known to be hitting him: to slap is to strike, and strike's first meaning is to delete. Who yelled an insult isn't
+ known to insult: yelling is filed under conveying, which is moving
+-BEING FUNNY (World.h, 2027-01-02): what a laugh is worth is what being funny is worth to this mind, by how funny it is (humor) and what it was taught
+ (Data/values.txt), times how little they mean it or could do it. Holding out (Yields): what another refusal costs against the danger of telling; each
+ refusal costs more than the last
+-WHAT'S TO BE EXPECTED (World.h, 2027-01-02): a reason is worth how good or bad what it leads to is, times how likely, with what else is told to come of it
+ and a guess at the rest. ./tai -reason TEXT. Data/worth.txt
+ PROBLEM: how many people it happens to isn't counted
+ PROBLEM: almost always isn't taken as how often (lying almost always makes people happy)
  PROBLEM: each thing known of someone is weighed as if it had nothing to do with the others

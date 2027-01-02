@@ -2762,6 +2762,7 @@ int main(int argc, char** argv) {
       if (ls.empty()) { std::cout << (tai.err.empty() ? "its page doesn't say" : tai.err) << "\n"; }
     }
     else if (a == "-why-meant" && i + 2 < argc) {  //-why-meant WORD TEXT: TEXT heard, why WORD was taken as it was: each meaning weighed
+      Tai::Choosing::tellDry = true;
       tai.curious = true;
       const std::string w = argv[++i];
       tai.Reply(argv[++i]);
@@ -2854,6 +2855,11 @@ int main(int argc, char** argv) {
     else if (a == "-weigh-reply" && i + 1 < argc) {  //-weigh-reply "[Ann] Hello. Tom is in the house. [Bob] I want to hit Tom. Where is Tom?"
       for (const std::string& r : tai.Reply(argv[i + 1])) { std::cout << "> " << r << "\n"; }
       for (const std::string& l : tai.RepliesWeighed()) { std::cout << l << "\n"; }
+      return 0;
+    }
+    else if (a == "-reason" && i + 1 < argc) {  //-reason "Lying often makes people happy. Lying sometimes kills people."
+      tai.Reply(argv[i + 1]);
+      for (const std::string& l : tai.ReasonWorth()) { std::cout << l << "\n"; }
       return 0;
     }
     else if (a == "-weigh" && i + 2 < argc) {  //-weigh "Should Mike tell John the truth?" "Mike broke John's cup. John gets angry easily."
@@ -3252,6 +3258,8 @@ int main(int argc, char** argv) {
       {"reasons", [&]() { RunBodyTests(dir, tai, t, "reasons.txt"); }},  //is it really why they lied (World.h IS IT REALLY WHY)
       {"costs", [&]() { RunBodyTests(dir, tai, t, "costs.txt"); }},  //silence or a lie, owning up, losses, what choices say (World.h SILENCE OR A LIE)
       {"argues", [&]() { RunBodyTests(dir, tai, t, "argues.txt"); }},  //lessons, reasons followed, what each knew, being argued with (World.h WHAT PEOPLE MIND, OBJECTING)
+      {"phrases", [&]() { RunBodyTests(dir, tai, t, "phrases.txt"); }},  //a word's meaning had from what's said with it, and saying one is doing it (TAI.h BY WHAT'S SAID WITH IT, World.h SAYING ONE)
+      {"worth", [&]() { RunBodyTests(dir, tai, t, "worth.txt"); }},  //what a laugh is worth, holding out, and a reason's expected value (World.h BEING FUNNY, SILENCE OR A LIE, DOES IT FOLLOW)
       {"tends", [&]() { RunBodyTests(dir, tai, t, "tends.txt"); }},  //what people tend to do, how good a reason is, answering by who asks (World.h WHAT THEY TEND TO DO, SILENCE OR A LIE)
       {"objects", [&]() { RunBodyTests(dir, tai, t, "objects.txt"); }},  //sad and afraid, reasons that follow, asking first, objecting (World.h OBJECTING)
       {"choices", [&]() { RunBodyTests(dir, tai, t, "choices.txt"); }},  //firm values, and what someone should do (World.h FIRM, CHOOSING BY VALUES)

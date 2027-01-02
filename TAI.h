@@ -3573,6 +3573,8 @@ struct Tai {
     Entry o = e;
     o.raw.clear();
     Speaking english(*this, "en");  //what it's explained in
+    if (!e.own && e.word.contains(' ')) { for (Meant& m : o.means) { if (m.lang == "en" && m.forms.empty() && m.of.empty()) { m.says = Abstracted(m, e.word); } } }
+    std::erase_if(o.terms, [&](const SaidWith& x) { const std::string y = OtherOf(x.text, e.word); return std::ranges::none_of(lex.Analyze(y), [](const Analysis& a) { return a.need == "verb" && lex.HasClass(a.lemma, "verb"); }); });  //those said with a doing
     for (Meant& m : o.means) { if (!e.own) { Takes(m, Lower(e.word)); Sizes(m); } m = Page::Own(m, PartNode(m.part), Telling(m, e.word), Lower(e.word)); }
     return o;
   }
@@ -4250,6 +4252,7 @@ struct Tai {
   void LimitByDoing(Weighing& w) {
     const Use& u = w.u;
     w.speaks = Speaks(w.m, u);
+    if (!w.m.from.empty() && w.b == CORE(noun) && !u.sen.empty() && SaidThere(OtherOf(w.m.from, u.itself), u.sen)) { w.speaks = true; w.Add(TERM_W, "said so: " + w.m.from); }
     w.peopled = !w.speaks && Peopled(w.m, u);
     w.broader = w.b == CORE(noun) && !w.speaks && !w.peopled && UsuallySoThere(w.m, u);
     if (w.speaks) { w.Add(SPEAKS_W, "speaks of what's done"); }
@@ -4349,8 +4352,9 @@ struct Tai {
   }
   //4 prior: how common it is, and what's been talked about
   void LimitByPrior(Weighing& w) {
-    w.score -= std::min(w.u.of.empty() ? PLACE_MOST : PLACE_OF, (OFTEN_W > 0 && w.u.of.empty() && !w.u.sen.empty() ? PLACE_SAID : PLACE_W) * w.place);
-    if (OFTEN_W > 0 && w.b == CORE(noun) && w.u.of.empty() && !w.u.sen.empty() && !language) { w.Add(OFTEN_W * std::log((Common(w.u.itself, w.m) + 0.1f) / 1.1f), "seldom said"); }
+    const bool there = !w.m.from.empty() && w.speaks;  //had from a phrase said here: it has no place of its own on the page
+    if (!there) { w.score -= std::min(w.u.of.empty() ? PLACE_MOST : PLACE_OF, (OFTEN_W > 0 && w.u.of.empty() && !w.u.sen.empty() ? PLACE_SAID : PLACE_W) * w.place); }
+    if (!there && OFTEN_W > 0 && w.b == CORE(noun) && w.u.of.empty() && !w.u.sen.empty() && !language) { w.Add(OFTEN_W * std::log((Common(w.u.itself, w.m) + 0.1f) / 1.1f), "seldom said"); }
     LimitByTopic(w);
     if (w.s.Slang(w.m)) { w.Add(w.s.Everyday(w.m) ? -SLANG_W * EVERYDAY : -SLANG_W, "slang"); }
     if (!w.m.of.empty()) { w.Add(w.m.links.empty() ? -OTHER_W : -SPELLED_W, "another word's"); }  //one that says what it means all the same (tire: tyre, the rubber on a wheel) is only spelled so  //a beaver, once how some wrote bevor: mostly the animal
@@ -4375,7 +4379,7 @@ struct Tai {
     const bool here = w.u.of.empty() && !w.u.sen.empty() && !language;  //its sentence's words tell better (WORDS THAT KEEP COMPANY): palm, a part of the hand, is anatomy's
     if (elsewhere && (!here || w.place)) { w.Add(here ? -ELSE_SAID : w.place ? -TOPIC_W * 2 : -FIRST_W, "of another subject"); }
     if (told >= TOPIC_LEAST) { w.Add(TOPIC_W * std::min(2.0f, told), "what it's about is talked about"); }  //a trace of it says nothing (a general: military, and the first there is)
-    situated = topic || alike || told >= TOPIC_LEAST;
+    situated = topic || alike || told >= TOPIC_LEAST || (!w.m.from.empty() && w.speaks);
     if (alike) { w.Add(TOPIC_W, "its kind is talked about"); }  //an animal, where animals are talked about
   }
   //Hardly said any more, by its label, or by when it was last quoted
@@ -5669,8 +5673,9 @@ struct Tai {
       const Gist g = Gist::Of(ways[0], CORE(noun));  //one whose grace suggests a swan: the first part says no kind of thing (but a necktie; a tie)
       return (!g.node || g.node == CORE(thing) || g.node == CORE(person)) && g.lacks.empty() && std::ranges::any_of(ways, says);
     }
+    static inline bool tellDry = false;  //what was weighed though nothing came of it, too (-why-meant)
     void Note(size_t i, float cost, const std::string& what) {
-      if (dry) { return; }
+      if (dry && !tellDry) { return; }
       char w[32];
       std::snprintf(w, sizeof w, "%+.1f", -cost);
       notes.push_back(std::to_string(i + 1) + " (" + w + (whys[i].empty() ? "" : ": " + whys[i]) + ") " + got.means[i].text + " -> " + what);
@@ -5686,6 +5691,7 @@ struct Tai {
     const Entry* e = PageOf(word, src);
     if (!e && use.of.empty()) { if (const uint32_t n = PlaceByStemsPage(word, use, part, dry, in, waits); n || waits) { return n; } }
     if (!e) { waits |= (noAsking && (wanted.contains(word) || Reachable())) || wanted.contains(word) || Want(word); return 0; }  //by what's kept only, it can't be told yet
+    if (e->there && !FromTerms(word, use, waits)) { return 0; }
     in.insert(word);
     struct Out { std::set<std::string>& in; const std::string& w; ~Out() { in.erase(w); } } out{in, word};
     if (!e->there) { return in.size() == 1 ? PlaceByStem(word, use, dry, in, waits) : 0; }
@@ -5704,7 +5710,142 @@ struct Tai {
     PreferBetter(c);
     if (!LimitBySynonyms(c)) { return 0; }
     if (c.order.size() > TRIED) { c.order.resize(TRIED); }
-    return PlaceLikeliest(c);
+    const uint32_t n = PlaceLikeliest(c);
+    if (dry && Choosing::tellDry && !c.notes.empty()) { weighed[word] = c.notes; }
+    if (!n && (!dry || !weighed.contains(word)) && (weighed.contains(word) || weighed.size() < WEIGHED_MAX)) { weighed[word] = c.notes, weighed[word].push_back(waits ? "waiting for a word of it" : "none fits"); }
+    return n;
+  }
+  /******************** BY WHAT'S SAID WITH IT ***********************/
+  /* A word may mean something its page only shows by what it lists as said with it: nothing there says what the smack is that Bob talks, but talk smack is
+     listed, and its page says it's making insulting comments. So a smack is an insult, or insulting comments: what the phrase means, without what its other word
+     already says (Abstracted). That's one more meaning of the word, had from that phrase (Meant.from), of the origin it's listed under, weighed like the rest,
+     and far likelier where it's said with that word (TERM_W). Kept with the word, it's then a meaning anywhere: Ann is tired of his smack.
+       When it's looked for: a listed phrase's other word is in the sentence (talk), or a doing of the same kind is (yell)
+       PROBLEM: a phrase that means something else altogether (kick the bucket) says nothing of its words, and is still read by them
+       PROBLEM: most pages it starts with were written before this, and list nothing: there, only a phrase it has the page of already is thought of */
+  static constexpr float TERM_W = 3;
+  static constexpr size_t BESIDE = 4;  //how near its other word is, where the page doesn't list them: talks a lot of smack
+  static std::string OtherOf(const std::string& phrase, const std::string& word) { const size_t sp = phrase.find(' '); const std::string a = phrase.substr(0, sp), b = sp == std::string::npos ? "" : phrase.substr(sp + 1); return a == word ? b : a; }
+  static uint32_t DoingOfWord(const std::string& w) { for (uint32_t s : tree.WordSenses(w, 0)) { if (const uint32_t n = tree.senses[s].node; IsAction(n)) { return n; } } return 0; }
+  //Is phrase word y in sentence sen, or a doing of its kind?
+  static bool SaidThere(const std::string& y, const std::vector<std::string>& sen) {
+    const uint32_t v = DoingOfWord(y), up = v ? tree.nodes[v].parent : 0;
+    for (const std::string& w : sen) {
+      if (Lower(w) == y || lex.MadeFrom(Lower(w), y, true)) { return true; }  //a talker
+      for (const Analysis& a : lex.Analyze(Lower(w))) {
+        if (a.lemma == y) { return true; }
+        const uint32_t n = up && up != CORE(doing) && up != CORE(action) && a.need == "verb" ? DoingOfWord(a.lemma) : 0;
+        if (n && n != CORE(asking) && (n == up || tree.nodes[n].parent == up)) { return true; }
+      }
+    }
+    return false;
+  }
+  /* What's left of what a phrase means without its other word: to talk smack, to make insulting comments about someone: insulting comments; to talk turkey, to
+     talk plainly: plain speech; to speak in a belittling manner: belittling speech. Worked out while its whole text is there, and kept (Meant.says). "": nothing */
+  std::string Abstracted(const Meant& m, const std::string& phrase) {
+    if (!m.says.empty()) { return m.says; }
+    std::string other;  //to talk trash, of talk smack: only another such saying, if it says nothing more
+    const uint32_t b = PartNode(m.part);
+    for (const std::string& way : Gist::Ways(m.text)) {
+      const std::vector<std::string> ws = Gist::Words(way, false);
+      std::vector<std::string> np;
+      size_t i = 0;
+      if (b == CORE(action)) {  //after its doing; what's of or about someone is no part of it
+        if (i < ws.size() && lex.InRole("infinitive", Lower(ws[i]))) { i++; }
+        while (i < ws.size() && !Quality1(ws[i]).empty()) { i++; }
+        while (i + 2 < ws.size() && Gist::Joins(ws[i + 1])) { i += 2; }
+        if (i + 2 == ws.size() && IsIn(Lower(ws[i]), Source1::Words(phrase))) { if (other.empty()) { other = Lower(ws[i + 1]); } continue; }
+        i++;
+      }
+      std::string how;  //in a belittling manner, else plainly: how it's done
+      for (size_t k = 0; b == CORE(action) && k + 2 < ws.size() && how.empty(); k++) {
+        if (!Gist::In(ws[k], CORE(preposition)) || !Gist::In(ws[k + 1], CORE(determiner))) { continue; }
+        size_t e = k + 2;
+        while (e < ws.size() && !lex.InRole("definition-manner", Lower(ws[e])) && !Gist::In(ws[e], CORE(preposition))) { e++; }
+        if (e < ws.size() && e > k + 2 && lex.InRole("definition-manner", Lower(ws[e]))) { how = Lower(ws[k + 2]); }
+      }
+      for (size_t k = 0; b == CORE(action) && k < ws.size() && how.empty(); k++) { how = Quality1(ws[k]); }
+      for (; i < ws.size(); i++) {
+        const std::string w = Lower(ws[i]);
+        if (ws[i] == "," || Gist::In(w, CORE(preposition)) || Gist::In(w, CORE(conjunction)) || Gist::In(w, CORE(adverb)) || !Quality1(w).empty()) { if (!np.empty() || b == CORE(action)) { break; } continue; }
+        if (Gist::In(w, CORE(determiner)) || Gist::In(w, CORE(pronoun)) || w.ends_with("'s")) { continue; }
+        np.push_back(w);
+      }
+      if (np.empty() && !how.empty()) { np = {how, lex.RoleWord("definition-said")}; }
+      if (!np.empty()) { return Page::Joined(np); }
+    }
+    return other;
+  }
+  //Insulting comments: an insult, where that's what someone insulting makes. Else ""
+  std::string TwinOf(const std::string& said) {
+    const std::string first = said.substr(0, said.find(' '));
+    if (first == said) { return ""; }
+    for (const auto& [stem, f] : lex.Unending(first)) {
+      if (stem == first || !first.starts_with(stem.substr(0, stem.size() - 1))) { continue; }
+      const Entry* e = Have(stem);
+      if (DoingOfWord(stem) && (std::ranges::any_of(tree.WordSenses(stem, 0), [](uint32_t s) { return IsNoun(tree.senses[s].node); }) || (e && e->there && Own(*e, CORE(noun))))) { return stem; }
+    }
+    return "";
+  }
+  //Boastfully: boastful, where that's a word; insulting, in an insulting way. Else ""
+  std::string Quality1(const std::string& w0) {
+    const std::string w = Lower(w0);
+    if (!w.ends_with("ly") || w.size() < 5) { return ""; }
+    for (const std::string& s : {w.substr(0, w.size() - 2), w.substr(0, w.size() - 3) + "y", w.substr(0, w.size() - 1) + "e"}) {
+      const Entry* e = Have(s);
+      if (Gist::In(s, CORE(adjective)) || (e && e->there && Own(*e, CORE(adjective)))) { return s; }
+    }
+    if (w.size() > 6 && tree.WordSenses(w, 0).empty() && !Have(w)) { return w.substr(0, w.size() - 2); }  //untruthfully: not met, but it can hardly be anything else
+    return "";
+  }
+  //Takes what the phrases said here say word is into its page. False: one's being looked up
+  bool FromTerms(const std::string& word, const Use& use, bool& waits) {
+    if (!use.of.empty() || use.sen.empty() || language || PartNode(use.part) == CORE(action)) { return true; }
+    Entry* e = nullptr;
+    for (Source1* s : WordSources()) { if (Entry* k = Kept(*s, word); k && k->there) { e = k; break; } }
+    if (!e) { return true; }
+    std::vector<SaidWith> terms = e->terms;
+    for (size_t i = 0; i < use.sen.size(); i++) {  //those its page doesn't list (the pages it starts with list none) but that have a page here
+      if (std::ranges::none_of(lex.Analyze(Lower(use.sen[i])), [&](const Analysis& a) { return Lower(use.sen[i]) == word || a.lemma == word; })) { continue; }
+      for (size_t j = i < BESIDE ? 0 : i - BESIDE; j < std::min(use.sen.size(), i + BESIDE + 1); j++) {
+        for (const Analysis& a : j == i ? std::vector<Analysis>() : lex.Analyze(Lower(use.sen[j]))) {
+          if (a.need != "verb" || !DoingOfWord(a.lemma)) { continue; }
+          for (const std::string& x : {a.lemma + " " + word, word + " " + a.lemma}) {
+            if (std::ranges::any_of(terms, [&](const SaidWith& o) { return o.text == x; })) { continue; }
+            if (const Entry* q = Have(x); q && q->there) { terms.push_back({x, -1}); }
+          }
+        }
+      }
+    }
+    bool asked = false;
+    for (const SaidWith& t : terms) {
+      if (std::ranges::any_of(e->means, [&](const Meant& m) { return m.from == t.text; })) { continue; }
+      const std::string y = OtherOf(t.text, word);
+      if (!DoingOfWord(y) || !SaidThere(y, use.sen)) { continue; }
+      const Entry* p = Have(t.text);
+      if (!p) { if (!noAsking && Want(t.text)) { asked = waits = true; } continue; }
+      for (const Meant& m : std::vector<Meant>(p->there ? p->means : std::vector<Meant>())) {
+        if (m.lang != "en" || !m.forms.empty() || !m.of.empty() || (PartNode(m.part) != CORE(noun) && PartNode(m.part) != CORE(action))) { continue; }
+        Meant x;
+        x.lang = m.lang, x.part = "noun", x.origin = t.origin >= 0 ? t.origin : e->means.empty() ? 0 : e->means[0].origin, x.labels = m.labels, x.last = m.last, x.from = t.text;
+        x.text = Abstracted(m, t.text);
+        std::string twin = TwinOf(x.text);
+        for (const Meant& o : std::vector<Meant>(p->means)) {  //talk trash: as talk smack is
+          for (const std::string& w : o.alike) {
+            const Entry* q = twin.empty() && w != t.text && (w.starts_with(y + " ") || w.ends_with(" " + y)) ? Have(w) : nullptr;
+            if (!q || !q->there) { continue; }
+            for (const Meant& o2 : std::vector<Meant>(q->means)) { if (const std::string is = Abstracted(o2, w); twin.empty() && !is.empty()) { if (const std::string tw = TwinOf(is); !tw.empty()) { twin = tw, x.text = is; } } }
+          }
+        }
+        if (!twin.empty()) { x.text = twin + "; " + x.text; }
+        if (x.text.empty() || std::ranges::any_of(e->means, [&](const Meant& o) { return !o.from.empty() && o.text == x.text; })) { continue; }
+        for (const std::string& w : Telling(m, word)) { x.links.push_back(w); }
+        e->means.push_back(x);
+        for (Source1* s : WordSources()) { if (s->name == e->source) { unkept.insert(s->name + "/" + word); } }
+        break;
+      }
+    }
+    return !asked;
   }
   const Entry* PageOf(const std::string& word, Source1*& src) {
     const Entry* e = nullptr;
@@ -5943,7 +6084,9 @@ struct Tai {
   //Is m what the doing it's said with leaves: told a lie?
   bool Made1(const Meant& m, const Use& u) { return std::ranges::any_of(u.by, [&](const auto& p) { return p.second == 1 && MadeBy(m, p.first, u.itself) > 0; }); }
   //May meaning m be there though its kind usually isn't? (LimitByDoing)
-  bool Excused(const Meant& m, const Use& use) { return PartNode(m.part) == CORE(noun) && (Speaks(m, use) || Peopled(m, use) || UsuallySoThere(m, use) || Made1(m, use)); }
+  bool Excused(const Meant& m, const Use& use) { return PartNode(m.part) == CORE(noun) && (Speaks(m, use) || Peopled(m, use) || UsuallySoThere(m, use) || Made1(m, use) || PhraseThere(m, use)); }
+  //Is m had from a phrase said here: work, where they talked shop?
+  static bool PhraseThere(const Meant& m, const Use& use) { return !m.from.empty() && !use.sen.empty() && std::ranges::all_of(Source1::Words(m.from), [&](const std::string& w) { return SaidThere(w, use.sen); }); }
   //The first of them that leads somewhere, put there
   uint32_t PlaceLikeliest(Choosing& c) {
     const Use& use = c.use;
@@ -9778,6 +9921,23 @@ struct Tai {
     }
     return out;
   }
+  /* What the last reason told is worth (World.h WHAT'S TO BE EXPECTED): what it says comes of a doing and what else is told to, each with how likely and how
+     good (someone happy is 1, hurt -4, dead -32), a guess at the rest, and all of it together. Empty: nothing told was good or bad */
+  std::vector<std::string> ReasonWorth() {
+    std::vector<std::string> out;
+    for (size_t i = world.facts.size(); i-- > 0;) {
+      const uint32_t t = std::as_const(world.facts)[i].term;
+      if (World::HeadIs(t, "PAST")) { continue; }
+      const World::Expect1 x = world.Expected(t);
+      if (x.all.empty() || x.all[0].first.v == 0) { continue; }
+      char b[96];
+      for (const auto& [o, by] : x.all) { std::snprintf(b, sizeof b, " (%.2f likely, worth %.1f)", o.p, o.v); out.push_back((by ? Say(by) : std::string("as it went otherwise")) + b); }
+      std::snprintf(b, sizeof b, "anything else (%.2f likely, guessed worth %.1f)", x.rest, x.guess), out.push_back(b);
+      std::snprintf(b, sizeof b, "expected: %.2f", x.ev), out.push_back(b);
+      break;
+    }
+    return out;
+  }
   /* What each way of answering the last one who means someone harm would have cost (World.h SILENCE OR A LIE), being honest worth 1. Empty: no one did */
   std::vector<std::string> RepliesWeighed() const {
     const World::Choice1& w = world.ways1;
@@ -9787,6 +9947,7 @@ struct Tai {
     put("refusing", w.silence), put("saying it doesn't know", w.lie), put("telling them", w.truth);
     if (w.doubt) { put("asking if they're kidding", w.asks); }
     put("how likely they mean it", w.meant), put("how likely they could", w.beats);
+    put("what a laugh would be worth", w.laugh), put("how likely it gives in, asked again", w.yields);
     return out;
   }
   /* What matters more than what (World.h WHY THEY LIED), from plain sentences, kept with each value in the dictionary: living is more important
