@@ -110,3 +110,14 @@ Values of groups or cultures, law, and learning values from articles. Moral word
 1. Firm values differ between people and are learned. TAI starts with care as firm; harmony high, but flexible.
 2. TAI may lie, as people do, if it deems it moral.
 3. A value told without a reason moves it partly, by how far the teller is trusted; with one, more, by how strong the reason is.
+
+## Decided after stage 5 (the user, 2027-01-01)
+
+- Silence isn't free: "I can not say that" shows it knows and refuses, and loses harmony. Silence or a lie is a choice between two losses, harmony and honesty, and is weighed as one.
+- Some losses can't be bought again (sentimental value), and some threaten what can't be (a house, in winter).
+- Values are learned from choices: what was chosen over what.
+- Owning up costs less by how likely they wanted to come clean, rather than knew they were caught.
+- A reason needs a sense of cause and effect; where that's unsure, ask.
+- Not knowing how Ann would take it, recommend asking her.
+- Help is returned, and giving way is, as long as it isn't against one's own values: both are weighed.
+- It may object: telling someone what they may not know costs little; an argument costs harmony, against how much it values what they'd go against.

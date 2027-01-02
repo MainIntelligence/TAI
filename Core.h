@@ -89,7 +89,7 @@
   X(for_, "for", "") \
   X(from, "from", "") \
   X(getting, "getting", "") \
-  X(goodness, "goodness", "") \
+  X(goodness, "goodness", "") X(sad, "sad", "") X(afraid, "afraid", "") \
   X(great_magnitude, "great", "P:magnitude") \
   X(happening, "happening", "") \
   X(having, "having", "") \
